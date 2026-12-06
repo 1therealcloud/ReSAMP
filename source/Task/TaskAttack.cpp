@@ -156,9 +156,9 @@ bool CTaskSimpleFight::MakeAbortable(CPed* pPed, const int iPriority, const CEve
             if (m_pIdleAnim->GetBlendAmount() > 0.0f && m_pIdleAnim->GetBlendDelta() >= 0.0f)
             {
                 if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-                    CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+                    CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
                 else
-                    CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 16.0f);
+                    CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 16.0f);
             }
             m_pIdleAnim = NULL;
         }
@@ -186,7 +186,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
         {
             m_pIdleAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             if (m_pIdleAnim->GetBlendAmount() > 0.0f && m_pIdleAnim->GetBlendDelta() >= 0.0f)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
             m_pIdleAnim = NULL;
         }
         return true;
@@ -208,7 +208,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
     else if (m_pIdleAnim == NULL && m_pAnim == NULL && (pPed->GetMoveState() <= PEDMOVE_WALK || !pPed->IsPlayer()))
     {
         m_nComboSet = GetAvailableComboSet(pPed, MCOMMAND_IDLE);
-        m_pIdleAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 4.0f);
+        m_pIdleAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 4.0f);
         m_pIdleAnim->SetDeleteCallback(FinishMeleeAnimCB, this);
         pPed->SetMoveState(PEDMOVE_STILL);
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
@@ -453,7 +453,7 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
         case MCOMMAND_ATTACK_4:
             m_nCurrentMove = nNewMove;
             m_nContinueStrike = 1;
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup,
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup,
                                                    (AnimationId)(ANIM_MELEE_ATTACK_1 + m_nCurrentMove), 8.0f);
             m_pAnim->SetFinishCallback(FinishMeleeAnimCB, this);
             if (m_nCurrentMove == MATTACK_GROUND && m_pAnim->GetCurrentTime() != 0.0f)
@@ -474,12 +474,12 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
                 m_nComboSet = GetAvailableComboSet(pPed, MCOMMAND_IDLE);
                 if (!m_pIdleAnim)
                 {
-                    m_pIdleAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 8.0f);
+                    m_pIdleAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 8.0f);
                     m_pIdleAnim->SetDeleteCallback(FinishMeleeAnimCB, this);
                 }
                 else if (m_pIdleAnim->GetBlendAmount() < 1.0f && m_pIdleAnim->GetBlendDelta() <= 0.0f)
                 {
-                    m_pIdleAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 8.0f);
+                    m_pIdleAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 8.0f);
                 }
                 if (pPed->IsPlayer())
                 {
@@ -508,12 +508,12 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
                 if (m_nNextCommand == MCOMMAND_SHUFFLE_FWD)
                 {
                     m_nCurrentMove = 0;
-                    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FIGHT_SHUFFLE_F, 8.0f);
+                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FIGHT_SHUFFLE_F, 8.0f);
                 }
                 else if (m_nNextCommand == MCOMMAND_SHUFFLE_BACK)
                 {
                     m_nCurrentMove = 2;
-                    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FIGHT_SHUFFLE_B, 8.0f);
+                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FIGHT_SHUFFLE_B, 8.0f);
                 }
                 else
                 {
@@ -523,7 +523,7 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
                         m_nCurrentMove = 2;
                     else
                         m_nCurrentMove = m_nNextCommand - MCOMMAND_MOVE_FWD;
-                    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)(ANIM_STD_MELEE_FWD + m_nCurrentMove), 8.0f);
+                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)(ANIM_STD_MELEE_FWD + m_nCurrentMove), 8.0f);
                 }
                 if (m_nNextCommand == MCOMMAND_MOVE_FWD)
                 {
@@ -544,7 +544,7 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
             m_nContinueStrike = 0;
             if (!(m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags & MCOMBO_FLAG_BLOCK))
                 m_nComboSet = MCOMBO_UNARMED_1;
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_BLOCK, 8.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_BLOCK, 8.0f);
             m_pAnim->SetFinishCallback(FinishMeleeAnimCB, this);
             break;
         case MCOMMAND_END_SLOW:
@@ -574,15 +574,15 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
                 pPed->m_eMoveStateAnim = pPed->GetMoveState();
             }
             if (nStoredCommand == MCOMMAND_END_SPRINTAWAY)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN, 8.0f);
             else if (nStoredCommand == MCOMMAND_END_RUNAWAY)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 8.0f);
             else if (nStoredCommand == MCOMMAND_END_QUICK)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
             else if (nStoredCommand == MCOMMAND_END_DUCK && pPed->m_nPedFlags.bIsDucking && pPed->GetPedIntelligence()->GetTaskDuck(true))
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_CROUCH, 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_CROUCH, 4.0f);
             else
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 2.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 2.0f);
             if (m_pIdleAnim)
                 m_pIdleAnim->ClearFlag(ABA_FLAG_ISPLAYING);
             else
@@ -661,10 +661,10 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed* pPed, int8 nNextCommand)
 
 void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed* pPlayerPed)
 {
-    CAnimBlendAssociation* pAnimFwd = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_FWD);
-    CAnimBlendAssociation* pAnimLeft = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_LEFT);
-    CAnimBlendAssociation* pAnimBack = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_BACK);
-    CAnimBlendAssociation* pAnimRight = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_RIGHT);
+    CAnimBlendAssociation* pAnimFwd = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_FWD);
+    CAnimBlendAssociation* pAnimLeft = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_LEFT);
+    CAnimBlendAssociation* pAnimBack = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_BACK);
+    CAnimBlendAssociation* pAnimRight = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_RIGHT);
     if ((m_nNextCommand == MCOMMAND_IDLE && m_nComboSet == MCOMBO_IDLE) || pPlayerPed->GetPlayerData()->m_vecFightMovement.Magnitude() < FIGHT_PLAYER_MIN_MOVE)
     {
         if (pAnimFwd)
@@ -687,7 +687,7 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed* pPlayerPed)
         if (pAnimLeft)
             pAnimLeft->SetBlendAmount(0.0f);
         if (pAnimRight == NULL)
-            pAnimRight = CAnimManager::AddAnimation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_RIGHT);
+            pAnimRight = CAnimManager::AddAnimation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_RIGHT);
         pAnimRight->SetBlendAmount(fBlendX);
     }
     else if (fBlendX < 0.0f)
@@ -695,7 +695,7 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed* pPlayerPed)
         if (pAnimRight)
             pAnimRight->SetBlendAmount(0.0f);
         if (pAnimLeft == NULL)
-            pAnimLeft = CAnimManager::AddAnimation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_LEFT);
+            pAnimLeft = CAnimManager::AddAnimation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_LEFT);
         pAnimLeft->SetBlendAmount(-fBlendX);
     }
     if (fBlendY < 0.0f)
@@ -703,7 +703,7 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed* pPlayerPed)
         if (pAnimBack)
             pAnimBack->SetBlendAmount(0.0f);
         if (pAnimFwd == NULL)
-            pAnimFwd = CAnimManager::AddAnimation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_FWD);
+            pAnimFwd = CAnimManager::AddAnimation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_FWD);
         pAnimFwd->SetBlendAmount(-fBlendY);
     }
     else if (fBlendY > 0.0f)
@@ -711,7 +711,7 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed* pPlayerPed)
         if (pAnimFwd)
             pAnimFwd->SetBlendAmount(0.0f);
         if (pAnimBack == NULL)
-            pAnimBack = CAnimManager::AddAnimation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_BACK);
+            pAnimBack = CAnimManager::AddAnimation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_BACK);
         pAnimBack->SetBlendAmount(fBlendY);
     }
     m_nComboSet = MCOMBO_MOVE;
@@ -820,9 +820,9 @@ void CTaskSimpleFight::FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHi
     if (weaponType == WEAPONTYPE_CHAINSAW)
     {
         CVector vecMoveSpeed(0.0f, 0.0f, 0.0f);
-        RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
+        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
         // bone 24: the right hand
-        RwMatrix* boneMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND)];
+        rw::Matrix* boneMat = &pHierarchy->matrices[pHierarchy->getIndex(BONETAG_R_HAND)];
         CVector sparkDir(boneMat->at);
         float sparkSpeed = 5.0f;
         g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, FIGHT_CHAINSAW_NUM_SPARKS, vecMoveSpeed, true, FIGHT_CHAINSAW_SPARK_SPREAD, 1.0f);
@@ -982,7 +982,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
                 if (pHitPed)
                 {
                     int nCountLoops = 0;
-                    CColModel* pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pHitPed->m_nModelIndex))->AnimatePedColModelSkinnedWorld((RpClump*)pHitPed->m_pRwObject);
+                    CColModel* pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pHitPed->m_nModelIndex))->AnimatePedColModelSkinnedWorld((rw::Clump*)pHitPed->m_pRwObject);
                     CCollisionData* pColData = pColModel->GetCollisionData();
                     nHit = false;
                     while (nCountLoops < 2)
@@ -1044,7 +1044,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
     {
         CAnimBlendAssociation* pBeKneedAnim = NULL;
         if (pConnectWithPed)
-            pBeKneedAnim = RpAnimBlendClumpGetAssociation((RpClump*)pConnectWithPed->m_pRwObject, ANIM_MELEE_HIT_2);
+            pBeKneedAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pConnectWithPed->m_pRwObject, ANIM_MELEE_HIT_2);
         if (pBeKneedAnim == NULL)
         {
             m_pAnim->SetBlendDelta(-4.0f);
@@ -1214,7 +1214,7 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
     {
         if (m_pTargetEntity->GetIsTypePed())
         {
-            ((CPed*)m_pTargetEntity)->GetBonePosition((RwV3d&)vecTorsoPos, BONETAG_SPINE1, false);
+            ((CPed*)m_pTargetEntity)->GetBonePosition((rw::V3d&)vecTorsoPos, BONETAG_SPINE1, false);
 
             bool bPedOnGround = false;
             if (!((CPed*)m_pTargetEntity)->IsAlive() || vecTorsoPos.z < pPed->GetPosition().z - FIGHT_GROUND_TARGET_TORSO_DROP)
@@ -1262,7 +1262,7 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
             if (pTestPed == NULL)
                 continue;
 
-            pTestPed->GetBonePosition((RwV3d&)vecTorsoPos, BONETAG_SPINE1, false);
+            pTestPed->GetBonePosition((rw::V3d&)vecTorsoPos, BONETAG_SPINE1, false);
             if (pTestPed->GetPedState() == PED_DEAD || vecTorsoPos.z < pPed->GetPosition().z - FIGHT_GROUND_TARGET_TORSO_DROP)
             {
                 vecDelta = pTestPed->GetPosition() - pPed->GetPosition();
@@ -1622,7 +1622,7 @@ bool CTaskSimpleUseGun::MakeAbortable(CPed* pPed, const int iPriority, const CEv
     {
         RemoveStanceAnims(pPed, -4.0f);
         if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
         if (m_pAnim)
         {
             if (iPriority == ABORT_PRIORITY_IMMEDIATE)
@@ -1938,7 +1938,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* pPed)
             {
                 if (m_pTargetEntity->GetIsTypePed())
                 {
-                    ((CPed*)m_pTargetEntity)->GetBonePosition((RwV3d&)vecTempTarget, BONETAG_SPINE1, false);
+                    ((CPed*)m_pTargetEntity)->GetBonePosition((rw::V3d&)vecTempTarget, BONETAG_SPINE1, false);
                     if (((CPed*)m_pTargetEntity)->m_nHealth <= 0.0f)
                         targetDead = true;
                 }
@@ -2156,9 +2156,9 @@ void CTaskSimpleUseGun::StartAnim(CPed* pPed)
             if (m_nNextCommand == GCOMMAND_FIREBURST)
                 m_nBurstShots = m_nBurstLength;
             if (pPed->m_nPedFlags.bIsDucking && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE))
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_ATTACK_CROUCH, 8.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_ATTACK_CROUCH, 8.0f);
             else
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_ATTACK, 8.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_ATTACK, 8.0f);
             if (m_nLastCommand == GCOMMAND_RELOAD && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_RELOAD2START))
             {
                 m_pAnim->SetCurrentTime(m_pWeaponInfo->GetAnimLoopStart(pPed->m_nPedFlags.bIsDucking));
@@ -2174,9 +2174,9 @@ void CTaskSimpleUseGun::StartAnim(CPed* pPed)
             if (m_nBurstShots > 0)
             {
                 if (pPed->m_nPedFlags.bIsDucking && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE))
-                    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_RELOAD_CROUCH, 8.0f);
+                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_RELOAD_CROUCH, 8.0f);
                 else
-                    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_RELOAD, 8.0f);
+                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_RELOAD, 8.0f);
                 m_pAnim->Start(0.0f);
                 m_pAnim->SetFinishCallback(FinishGunAnimCB, this);
                 m_nBurstShots--;
@@ -2190,7 +2190,7 @@ void CTaskSimpleUseGun::StartAnim(CPed* pPed)
                 return;
             tMeleeComboSet& currentCombo = CTaskSimpleFight::m_aComboData[MCOMBO_PISTOL_WHIP - MCOMBO_UNARMED_1];
             AnimationId animId = pPed->m_nPedFlags.bIsDucking ? ANIM_MELEE_ATTACK_2 : ANIM_MELEE_ATTACK_1;
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, currentCombo.nAnimGroup, animId, 8.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, currentCombo.nAnimGroup, animId, 8.0f);
             m_pAnim->SetFinishCallback(FinishGunAnimCB, this);
         }
         break;
@@ -2214,11 +2214,11 @@ void CTaskSimpleUseGun::StartAnim(CPed* pPed)
 void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
 {
     float fMoveLength, fRealMoveLength;
-    CAnimBlendAssociation* pAnimStance = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE);
-    CAnimBlendAssociation* pAnimFwd = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD);
-    CAnimBlendAssociation* pAnimLeft = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT);
-    CAnimBlendAssociation* pAnimBack = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK);
-    CAnimBlendAssociation* pAnimRight = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT);
+    CAnimBlendAssociation* pAnimStance = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE);
+    CAnimBlendAssociation* pAnimFwd = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD);
+    CAnimBlendAssociation* pAnimLeft = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT);
+    CAnimBlendAssociation* pAnimBack = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK);
+    CAnimBlendAssociation* pAnimRight = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT);
 
     if (pPed->m_nPedFlags.bIsDucking)
     {
@@ -2247,12 +2247,12 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
         {
             pPed->SetMoveState(PEDMOVE_STILL);
             if ((pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG9) || pPed->GetPedType() == PEDTYPE_COP)
-                pAnimStance = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
+                pAnimStance = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
             else
-                pAnimStance = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+                pAnimStance = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
         }
         else
-            pAnimStance = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_STANCE, 8.0f);
+            pAnimStance = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_STANCE, 8.0f);
 
         if (pAnimFwd)
             pAnimFwd->ClearFlag(ABA_FLAG_ISPLAYING);
@@ -2283,13 +2283,13 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
     {
         // pAnimFwd holds whichever move anim is blended in (its location list and the line table's columns)
         if (m_vecMoveCommand.x > USE_GUN_SIDE_MOVE)
-            pAnimFwd = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_RIGHT, 8.0f);
+            pAnimFwd = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_RIGHT, 8.0f);
         else if (m_vecMoveCommand.x < -USE_GUN_SIDE_MOVE)
-            pAnimFwd = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_LEFT, 8.0f);
+            pAnimFwd = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_LEFT, 8.0f);
         else if (m_vecMoveCommand.y > 0.0f)
-            pAnimFwd = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_BACK, 8.0f);
+            pAnimFwd = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_BACK, 8.0f);
         else
-            pAnimFwd = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD, 8.0f);
+            pAnimFwd = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD, 8.0f);
         pAnimFwd->SetFlag(ABA_FLAG_ISPLAYING);
         pPed->SetMoveState(PEDMOVE_NONE);
         return;
@@ -2318,7 +2318,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
             pAnimLeft->SetBlendDelta(0.0f);
         }
         if (pAnimRight == NULL)
-            pAnimRight = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_RIGHT);
+            pAnimRight = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_RIGHT);
         pAnimRight->SetBlendAmount(fBlendX);
         pAnimRight->SetBlendDelta(0.0f);
         pAnimRight->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
@@ -2332,7 +2332,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
             pAnimRight->SetBlendDelta(0.0f);
         }
         if (pAnimLeft == NULL)
-            pAnimLeft = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_LEFT);
+            pAnimLeft = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_LEFT);
         pAnimLeft->SetBlendAmount(-fBlendX);
         pAnimLeft->SetBlendDelta(0.0f);
         pAnimLeft->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
@@ -2347,7 +2347,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
             pAnimBack->SetBlendDelta(0.0f);
         }
         if (pAnimFwd == NULL)
-            pAnimFwd = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD);
+            pAnimFwd = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD);
         pAnimFwd->SetBlendAmount(-fBlendY);
         pAnimFwd->SetBlendDelta(0.0f);
         pAnimFwd->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
@@ -2361,7 +2361,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
             pAnimFwd->SetBlendDelta(0.0f);
         }
         if (pAnimBack == NULL)
-            pAnimBack = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_BACK);
+            pAnimBack = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_BACK);
         pAnimBack->SetBlendAmount(fBlendY);
         pAnimBack->SetBlendDelta(0.0f);
         pAnimBack->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
@@ -2388,27 +2388,27 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* pPed, float fBlendDelta)
     CAnimBlendAssociation* pAnim;
     bool bFoundAnim = false;
 
-    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE)))
+    if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD)))
+    if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT)))
+    if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK)))
+    if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT)))
+    if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
@@ -2423,7 +2423,7 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* pPed, float fBlendDelta)
             (pPad->GetPedWalkUpDown() > USE_GUN_PAD_WALK_THRESHOLD || pPad->GetPedWalkUpDown() < -USE_GUN_PAD_WALK_THRESHOLD ||
              pPad->GetPedWalkLeftRight() > USE_GUN_PAD_WALK_THRESHOLD || pPad->GetPedWalkLeftRight() < -USE_GUN_PAD_WALK_THRESHOLD))
         {
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 8.0f)->SetFlag(ABA_FLAG_ISPLAYING);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 8.0f)->SetFlag(ABA_FLAG_ISPLAYING);
             pPed->SetMoveState(PEDMOVE_WALK);
             pPed->m_eMoveStateAnim = PEDMOVE_WALK;
             if (pPed->GetPlayerData())
@@ -2431,10 +2431,10 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* pPed, float fBlendDelta)
         }
         else
         {
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f)->SetFlag(ABA_FLAG_ISPLAYING);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f)->SetFlag(ABA_FLAG_ISPLAYING);
             if (m_nNextCommand == GCOMMAND_END_LEISURE && pPed->m_motionAnimGroup != ANIM_PLAYER_ROCKET_PED && pPed->m_motionAnimGroup != ANIM_PLAYER_FAT_ROCKET_PED &&
                 pPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_ROCKET_PED)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_2IDLE, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_2IDLE, 8.0f);
         }
     }
 }
@@ -2522,10 +2522,10 @@ void CTaskSimpleUseGun::AimGun(CPed* pPed)
             if (pPed->GetPlayerData())
             {
                 posn = pPed->GetPlayerData()->m_vecTargetBoneOffset;
-                ((CPed*)m_pTargetEntity)->GetTransformedBonePosition((RwV3d&)posn, pPed->GetPlayerData()->m_nTargetBone, false);
+                ((CPed*)m_pTargetEntity)->GetTransformedBonePosition((rw::V3d&)posn, pPed->GetPlayerData()->m_nTargetBone, false);
             }
             else
-                ((CPed*)m_pTargetEntity)->GetBonePosition((RwV3d&)posn, BONETAG_SPINE1, false);
+                ((CPed*)m_pTargetEntity)->GetBonePosition((rw::V3d&)posn, BONETAG_SPINE1, false);
         }
         else
             posn = m_pTargetEntity->GetPosition();
@@ -2573,12 +2573,12 @@ void CTaskSimpleUseGun::AimGun(CPed* pPed)
             TheCamera.Find3rdPersonCamTargetVector(ATTACK_CAM_TARGET_RANGE, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecStart, vecTarget);
             if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
             {
-                g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (RwV3d*)&vecTarget, true, LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY, false);
+                g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (rw::V3d*)&vecTarget, true, LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY, false);
                 m_lookIkInUse = true;
             }
-            g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (RwV3d*)&vecTarget, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
+            g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (rw::V3d*)&vecTarget, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
             if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && !pPed->m_nPedFlags.bLeftArmBlocked)
-                g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_LEFT_ARM, pPed, NULL, -1, (RwV3d*)&vecTarget, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
+                g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_LEFT_ARM, pPed, NULL, -1, (rw::V3d*)&vecTarget, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
             m_armIkInUse = true;
             pPed->m_ik.RotateTorsoForArm(vecTarget);
         }
@@ -2587,14 +2587,14 @@ void CTaskSimpleUseGun::AimGun(CPed* pPed)
             if (m_vecCoords.x != 0.0f && m_vecCoords.y != 0.0f)
             {
                 if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
-                    g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (RwV3d*)&m_vecCoords, true, LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY, false);
-                g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (RwV3d*)&m_vecCoords, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
+                    g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (rw::V3d*)&m_vecCoords, true, LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY, false);
+                g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (rw::V3d*)&m_vecCoords, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
                 if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && !pPed->m_nPedFlags.bLeftArmBlocked)
-                    g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_LEFT_ARM, pPed, NULL, -1, (RwV3d*)&m_vecCoords, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
+                    g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_LEFT_ARM, pPed, NULL, -1, (rw::V3d*)&m_vecCoords, armIKAimRate, armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
             }
             else
             {
-                RwV3d offset = {0.0f, 2.0f, 0.0f};
+                rw::V3d offset = {0.0f, 2.0f, 0.0f};
                 if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN && !m_lookIkInUse)
                 {
                     g_ikChainMan.LookAt("TaskUseGun", pPed, pPed, USE_GUN_LOOK_TIME, BONETAG_R_UPPERARM, &offset, true, LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY,
@@ -2717,9 +2717,9 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* pPed)
         (pPed->GetPedType() == PEDTYPE_COP && pPed->GetMoveState() == PEDMOVE_STILL && pPed->m_eMoveStateAnim == PEDMOVE_STILL && pTaskUseGun && pTaskUseGun->GetWeaponInfo() &&
          pTaskUseGun->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM)))
     {
-        CAnimBlendAssociation* pSpecialIdle = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_GANG_WEAPON_IDLE);
+        CAnimBlendAssociation* pSpecialIdle = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_GANG_WEAPON_IDLE);
         if (!pSpecialIdle || (pSpecialIdle->GetBlendAmount() < 1.0f && pSpecialIdle->GetBlendDelta() <= 0.0f))
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
     }
     if (pTaskUseGun)
         m_bBlockedLOS = pTaskUseGun->IsLineOfSightBlocked();
@@ -2960,10 +2960,10 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed* pPed)
                     m_vecTargetPos = m_pTargetEntity->GetPosition();
 
                 CVector vec = pWeaponInfo->GetWeaponFireOffset();
-                RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
-                int32 nBone = RpHAnimIDGetIndex(pHierarchy, pPed->m_aPedFrames[PED_HANDR]->boneTag);
-                RwMatrix* pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
-                RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
+                rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
+                int32 nBone = pHierarchy->getIndex(pPed->m_aPedFrames[PED_HANDR]->boneTag);
+                rw::Matrix* pMatrix = pHierarchy->matrices + nBone;
+                rw::V3d::transformPoints(&vec, &vec, 1, pMatrix);
 
                 if (m_vecTargetPos != CVector(0.0f, 0.0f, 0.0f))
                     pPed->GetWeapon()->Fire(pPed, &vec, &vec, NULL, &m_vecTargetPos, NULL);
@@ -3001,13 +3001,13 @@ void CTaskSimpleThrowProjectile::StartAnim(CPed* pPed)
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
 
     if (!m_bStartThrowFinished)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_THROW_START, 16.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_THROW_START, 16.0f);
     else if ((m_pTargetEntity && (m_pTargetEntity->GetPosition() - pPed->GetPosition()).MagnitudeSqr() > THROW_HIGH_RANGE_SQR) ||
              (m_vecTargetPos != CVector(0.0f, 0.0f, 0.0f) && (m_vecTargetPos - pPed->GetPosition()).MagnitudeSqr() > THROW_HIGH_RANGE_SQR) ||
              (!m_bButtonReleased && pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_REMOTE_SATCHEL_CHARGE))
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_THROW_HI, 1000.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_THROW_HI, 1000.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_THROW_LO, 1000.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_WEAPON_THROW_LO, 1000.0f);
 
     m_pAnim->SetFinishCallback(FinishAnimThrowProjectileCB, this);
 }
@@ -3133,8 +3133,8 @@ void CTaskSimpleBeKickedOnGround::StartAnim(CPed* pPed)
         m_bIsFinished = true;
         return;
     }
-    iCurrentAnimId = RpAnimBlendClumpGetFirstAssociation((RpClump*)pPed->m_pRwObject, ABA_FLAG_USER4) == NULL ? ANIM_STD_HIT_FLOOR : ANIM_STD_HIT_FLOOR_FRONT;
-    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)iCurrentAnimId, 8.0f);
+    iCurrentAnimId = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPed->m_pRwObject, ABA_FLAG_USER4) == NULL ? ANIM_STD_HIT_FLOOR : ANIM_STD_HIT_FLOOR_FRONT;
+    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)iCurrentAnimId, 8.0f);
     m_pAnim->SetCurrentTime(0.0f);
     m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
     m_pAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
@@ -3142,10 +3142,10 @@ void CTaskSimpleBeKickedOnGround::StartAnim(CPed* pPed)
     if (CLocalisation::KickingWhenDown())
     {
         CVector vec(0.0f, 0.0f, 0.0f);
-        RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
-        int32 nBone = RpHAnimIDGetIndex(pHierarchy, pPed->m_aPedFrames[PED_HEAD]->boneTag);
-        RwMatrix* pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
+        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
+        int32 nBone = pHierarchy->getIndex(pPed->m_aPedFrames[PED_HEAD]->boneTag);
+        rw::Matrix* pMatrix = &pHierarchy->matrices[nBone];
+        rw::V3d::transformPoints(&vec, &vec, 1, pMatrix);
     }
     m_pAnim->SetFinishCallback(FinishAnimBeKickedOnGroundCB, this);
 }
@@ -3248,7 +3248,7 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed* pPed)
                 pPed->ClearAimFlag();
                 if (nAnim != ANIM_STD_NUM)
                 {
-                    pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, nAnim);
+                    pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, nAnim);
                     if (pAnim)
                     {
                         pAnim->SetCurrentTime(0.0f);
@@ -3257,13 +3257,13 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed* pPed)
                         pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                     }
                     else
-                        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
+                        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
                 }
                 else if (pPed->IsPlayer())
                 {
-                    pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_ROLLOUT_LHS);
+                    pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_ROLLOUT_LHS);
                     if (pAnim == NULL)
-                        pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_ROLLOUT_RHS);
+                        pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_ROLLOUT_RHS);
                 }
                 if (pPed->IsPlayer() && pAnim)
                 {
@@ -3283,9 +3283,9 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed* pPed)
         }
         else
         {
-            m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, nAnim);
+            m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, nAnim);
             if (!m_pAnim || m_pAnim->GetBlendDelta() < 0.0f)
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
             m_pAnim->SetCurrentTime(0.0f);
             m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
             m_pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
@@ -3313,9 +3313,9 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed* pPed)
                 iCurrentAnimId = ANIM_STD_HITBYGUN_FRONT;
                 break;
         }
-        m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, iCurrentAnimId);
+        m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, iCurrentAnimId);
         if (!m_pAnim || m_pAnim->GetBlendDelta() < 0.0f)
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)iCurrentAnimId, 8.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)iCurrentAnimId, 8.0f);
         m_pAnim->SetCurrentTime(0.0f);
         m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
         m_pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
@@ -3400,7 +3400,7 @@ bool CTaskSimpleChoking::ProcessPed(CPed* pPed)
         m_nTimeRemaining = 0;
     if (m_pAnim == NULL)
     {
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CHOKING_GAS, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CHOKING_GAS, 4.0f);
         m_pAnim->SetFinishCallback(DeleteAnimChokeCB, this);
         m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(CHOKING_ANIM_MIN_SPEED, 1.0f));
     }
@@ -3409,7 +3409,7 @@ bool CTaskSimpleChoking::ProcessPed(CPed* pPed)
         if (m_pAnim->GetAnimId() == ANIM_STD_CHOKING_GAS)
         {
             m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
             m_pAnim->SetFinishCallback(DeleteAnimChokeCB, this);
             m_nTimeRemaining = CTimer::GetTimeInMilliseconds() - m_nTimeStarted;
             m_nTimeRemaining = m_nTimeRemaining < CGeneral::GetRandomNumberInRange(CHOKING_TIRED_MIN_TIME, CHOKING_TIRED_MAX_TIME)
@@ -3442,7 +3442,7 @@ void CTaskSimpleChoking::UpdateChoke(CPed* pPed, CPed* pAttacker, bool isTeargas
     if (m_pAnim && m_pAnim->GetAnimId() != ANIM_STD_CHOKING_GAS)
     {
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CHOKING_GAS, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CHOKING_GAS, 4.0f);
         m_pAnim->SetFinishCallback(DeleteAnimChokeCB, this);
         m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(CHOKING_RESTART_ANIM_MIN_SPEED, CHOKING_RESTART_ANIM_MAX_SPEED));
         m_nTimeStarted = CTimer::GetTimeInMilliseconds() - m_nTimeRemaining;
@@ -3544,13 +3544,13 @@ void CTaskSimpleBeHit::StartAnim(CPed* pPed)
     }
     if (!m_bAnimAdded)
     {
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_nAnimGroup, m_nAnimId, 8.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_nAnimGroup, m_nAnimId, 8.0f);
         m_pAnim->SetCurrentTime(0.0f);
         m_bAnimAdded = true;
     }
     else
     {
-        m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_nAnimId);
+        m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_nAnimId);
         if (m_pAnim == NULL)
         {
             m_bIsFinished = true;
@@ -5604,7 +5604,7 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed* pPed)
             m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
             bStraightToStart = true;
         }
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_nRequiredAnimGroup, m_nRequiredAnim, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_nRequiredAnimGroup, m_nRequiredAnim, 4.0f);
         m_pAnim->SetDeleteCallback(FinishAnimGangDriveByCB, this);
         if (m_nNextCommand == GCOMMAND_FIREBURST && m_nBurstShots <= 1)
             m_nBurstShots = CGeneral::GetRandomNumberInRange(2, m_pWeaponInfo->m_nAmmo);
@@ -5631,10 +5631,10 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed* pPed)
 void CTaskSimpleGangDriveBy::FireGun(CPed* pPed)
 {
     CVector vec = m_pWeaponInfo->GetWeaponFireOffset();
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
-    int32 nBone = RpHAnimIDGetIndex(pHierarchy, pPed->m_aPedFrames[PED_HANDR]->boneTag);
-    RwMatrix* pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
-    RwV3dTransformPoints((RwV3d*)&vec, (RwV3d*)&vec, 1, pMatrix);
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
+    int32 nBone = pHierarchy->getIndex(pPed->m_aPedFrames[PED_HANDR]->boneTag);
+    rw::Matrix* pMatrix = pHierarchy->matrices + nBone;
+    rw::V3d::transformPoints((rw::V3d*)&vec, (rw::V3d*)&vec, 1, pMatrix);
     CColModel& colModel = CModelInfo::GetColModel(pPed->m_pMyVehicle->GetModelIndex());
     float fOffset, fSideFrac;
     CVector vecShot, vecOffset;
@@ -6772,12 +6772,12 @@ void CTaskSimpleStealthKill::ManageAnim(CPed* pPed)
         return;
     }
     if (m_bAttacker)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_nAnimGroup, ANIM_STEALTH_ATTACK, 8.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_nAnimGroup, ANIM_STEALTH_ATTACK, 8.0f);
     else if (!m_bAnimAdded)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_nAnimGroup, ANIM_STEALTH_HIT_PART1, 8.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_nAnimGroup, ANIM_STEALTH_HIT_PART1, 8.0f);
     else
     {
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_nAnimGroup, ANIM_STEALTH_HIT_PART2, 8.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_nAnimGroup, ANIM_STEALTH_HIT_PART2, 8.0f);
         CPedDamageResponseCalculator damageResponseCalculator(m_pOtherPed, CPedDamageResponseCalculator::ms_fStealthKillDamage, m_pOtherPed->GetWeapon()->GetWeaponType(),
                                                               PED_SPHERE_CHEST, false);
         CEventDamage event(m_pOtherPed, CTimer::GetTimeInMilliseconds(), m_pOtherPed->GetWeapon()->GetWeaponType(), PED_SPHERE_CHEST, 0, false, pPed->m_nPedFlags.bInVehicle);

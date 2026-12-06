@@ -128,7 +128,7 @@ static void FrameUpdateCallBackCompressedNonSkinned(AnimBlendFrameData* pFrameDa
 static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBlendFrameData* pFrameData, void* pData);
 static void RpAnimBlendNodeUpdateKeyframes(AnimBlendFrameData* pFrameData, AnimBlendUpdateData* pAnimBlendUpdateData, int32 numBones);
 
-void RpAnimBlendClumpUpdateAnimations(RpClump* pClump, float fTimeStep, bool bOnScreen)
+void RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump, float fTimeStep, bool bOnScreen)
 {
     AnimBlendUpdateData animBlendUpdateData;
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
@@ -219,7 +219,7 @@ void RpAnimBlendClumpUpdateAnimations(RpClump* pClump, float fTimeStep, bool bOn
             ANIMBLENDASSOC_FROM_LINK(pList)->UpdateTime(fTimeStep, blendSum / averageTime);
     }
 
-    RwFrameUpdateObjects(RpClumpGetFrame(pClump));
+    pClump->getFrame()->updateObjects();
 }
 
 static void RpAnimBlendNodeUpdateKeyframes(AnimBlendFrameData* pFrameData, AnimBlendUpdateData* pAnimBlendUpdateData, int32 numBones)
@@ -294,10 +294,10 @@ static void FrameUpdateCallBackSkinned(AnimBlendFrameData* pFrameData, void* pDa
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
         tempQuat.Normalise();
-        pStdKeyFrame->q.imag.x = tempQuat.x;
-        pStdKeyFrame->q.imag.y = tempQuat.y;
-        pStdKeyFrame->q.imag.z = tempQuat.z;
-        pStdKeyFrame->q.real = tempQuat.w;
+        pStdKeyFrame->q.x = tempQuat.x;
+        pStdKeyFrame->q.y = tempQuat.y;
+        pStdKeyFrame->q.z = tempQuat.z;
+        pStdKeyFrame->q.w = tempQuat.w;
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
@@ -392,10 +392,10 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData*
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
         quat.Normalise();
-        pStdKeyFrame->q.imag.x = quat.x;
-        pStdKeyFrame->q.imag.y = quat.y;
-        pStdKeyFrame->q.imag.z = quat.z;
-        pStdKeyFrame->q.real = quat.w;
+        pStdKeyFrame->q.x = quat.x;
+        pStdKeyFrame->q.y = quat.y;
+        pStdKeyFrame->q.z = quat.z;
+        pStdKeyFrame->q.w = quat.w;
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
@@ -495,15 +495,15 @@ static void FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameDat
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
         quat.Normalise();
-        pStdKeyFrame->q.imag.x = quat.x;
-        pStdKeyFrame->q.imag.y = quat.y;
-        pStdKeyFrame->q.imag.z = quat.z;
-        pStdKeyFrame->q.real = quat.w;
+        pStdKeyFrame->q.x = quat.x;
+        pStdKeyFrame->q.y = quat.y;
+        pStdKeyFrame->q.z = quat.z;
+        pStdKeyFrame->q.w = quat.w;
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
     {
-        RwV3d& OutPosition = pStdKeyFrame->t;
+        rw::V3d& OutPosition = pStdKeyFrame->t;
 
         *(CVector*)gpAnimBlendClump->GetVelocityPtr() = translationAfter - translationBefore;
         if (hasLooped)
@@ -566,10 +566,10 @@ static void FrameUpdateCallBackCompressedSkinned(AnimBlendFrameData* pFrameData,
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
         tempQuat.Normalise();
-        pStdKeyFrame->q.imag.x = tempQuat.x;
-        pStdKeyFrame->q.imag.y = tempQuat.y;
-        pStdKeyFrame->q.imag.z = tempQuat.z;
-        pStdKeyFrame->q.real = tempQuat.w;
+        pStdKeyFrame->q.x = tempQuat.x;
+        pStdKeyFrame->q.y = tempQuat.y;
+        pStdKeyFrame->q.z = tempQuat.z;
+        pStdKeyFrame->q.w = tempQuat.w;
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
@@ -646,15 +646,15 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedSkinned(AnimBlend
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
         quat.Normalise();
-        pStdKeyFrame->q.imag.x = quat.x;
-        pStdKeyFrame->q.imag.y = quat.y;
-        pStdKeyFrame->q.imag.z = quat.z;
-        pStdKeyFrame->q.real = quat.w;
+        pStdKeyFrame->q.x = quat.x;
+        pStdKeyFrame->q.y = quat.y;
+        pStdKeyFrame->q.z = quat.z;
+        pStdKeyFrame->q.w = quat.w;
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
     {
-        RwV3d& OutPosition = pStdKeyFrame->t;
+        rw::V3d& OutPosition = pStdKeyFrame->t;
 
         *(CVector*)gpAnimBlendClump->GetVelocityPtr() = translationAfter - translationBefore;
         if (hasLooped)
@@ -679,8 +679,8 @@ static void FrameUpdateCallBackNonSkinned(AnimBlendFrameData* pFrameData, void* 
         return;
     }
 
-    RwFrame* pFrame = pFrameData->pFrame;
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
+    rw::Frame* pFrame = pFrameData->pFrame;
+    rw::Matrix* pMatrix = (&pFrame->matrix);
     CAnimBlendNode** ppAnimBlendNode;
     bool partial = false;
     float partialBlend = 0.0f;
@@ -722,26 +722,26 @@ static void FrameUpdateCallBackNonSkinned(AnimBlendFrameData* pFrameData, void* 
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
-        RwMatrixSetIdentityMacro(pMatrix);
+        pMatrix->setIdentity();
         tempQuat.Normalise();
         tempQuat.Get(pMatrix);
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
     {
-        *RwMatrixGetPos(pMatrix) = tempTrans;
+        *(&pMatrix->pos) = tempTrans;
         pMatrix->pos.x += pFrameData->posn.x * (1.0f - blendWithTrans);
         pMatrix->pos.y += pFrameData->posn.y * (1.0f - blendWithTrans);
         pMatrix->pos.z += pFrameData->posn.z * (1.0f - blendWithTrans);
     }
 
-    RwMatrixUpdate(pMatrix);
+    pMatrix->update();
 }
 
 static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData* pFrameData, void* pData)
 {
-    RwFrame* pFrame = pFrameData->pFrame;
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
+    rw::Frame* pFrame = pFrameData->pFrame;
+    rw::Matrix* pMatrix = (&pFrame->matrix);
     CAnimBlendNode** ppAnimBlendNode;
     bool partial = false;
     float partialBlend = 0.0f;
@@ -810,7 +810,7 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
-        RwMatrixSetIdentityMacro(pMatrix);
+        pMatrix->setIdentity();
         tempQuat.Normalise();
         tempQuat.Get(pMatrix);
     }
@@ -827,16 +827,16 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
 
         tempTrans.x -= translationAfter.x;
         tempTrans.y -= translationAfter.y;
-        *RwMatrixGetPos(pMatrix) = tempTrans;
+        *(&pMatrix->pos) = tempTrans;
     }
 
-    RwMatrixUpdate(pMatrix);
+    pMatrix->update();
 }
 
 static void FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData* pFrameData, void* pData)
 {
-    RwFrame* pFrame = pFrameData->pFrame;
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
+    rw::Frame* pFrame = pFrameData->pFrame;
+    rw::Matrix* pMatrix = (&pFrame->matrix);
     CAnimBlendNode** ppAnimBlendNode;
     bool partial = false;
     float partialBlend = 0.0f;
@@ -901,7 +901,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrame
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
-        RwMatrixSetIdentityMacro(pMatrix);
+        pMatrix->setIdentity();
         tempQuat.Normalise();
         tempQuat.Get(pMatrix);
     }
@@ -913,13 +913,13 @@ static void FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrame
             *(CVector*)gpAnimBlendClump->GetVelocityPtr() += endTrans;
 
         tempTrans -= translationAfter;
-        *RwMatrixGetPos(pMatrix) = tempTrans;
+        *(&pMatrix->pos) = tempTrans;
         pMatrix->pos.x += pFrameData->posn.x;
         pMatrix->pos.y += pFrameData->posn.y;
         pMatrix->pos.z += pFrameData->posn.z;
     }
 
-    RwMatrixUpdate(pMatrix);
+    pMatrix->update();
 }
 
 static void FrameUpdateCallBackCompressedNonSkinned(AnimBlendFrameData* pFrameData, void* pData)
@@ -930,8 +930,8 @@ static void FrameUpdateCallBackCompressedNonSkinned(AnimBlendFrameData* pFrameDa
         return;
     }
 
-    RwFrame* pFrame = pFrameData->pFrame;
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
+    rw::Frame* pFrame = pFrameData->pFrame;
+    rw::Matrix* pMatrix = (&pFrame->matrix);
     CAnimBlendNode** ppAnimBlendNode;
     bool partial = false;
     float partialBlend = 0.0f;
@@ -969,26 +969,26 @@ static void FrameUpdateCallBackCompressedNonSkinned(AnimBlendFrameData* pFrameDa
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
-        RwMatrixSetIdentityMacro(pMatrix);
+        pMatrix->setIdentity();
         tempQuat.Normalise();
         tempQuat.Get(pMatrix);
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
     {
-        *RwMatrixGetPos(pMatrix) = tempTrans;
+        *(&pMatrix->pos) = tempTrans;
         pMatrix->pos.x += pFrameData->posn.x * (1.0f - blendWithTrans);
         pMatrix->pos.y += pFrameData->posn.y * (1.0f - blendWithTrans);
         pMatrix->pos.z += pFrameData->posn.z * (1.0f - blendWithTrans);
     }
 
-    RwMatrixUpdate(pMatrix);
+    pMatrix->update();
 }
 
 static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBlendFrameData* pFrameData, void* pData)
 {
-    RwFrame* pFrame = pFrameData->pFrame;
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
+    rw::Frame* pFrame = pFrameData->pFrame;
+    rw::Matrix* pMatrix = (&pFrame->matrix);
     CAnimBlendNode** ppAnimBlendNode;
     bool partial = false;
     float partialBlend = 0.0f;
@@ -1053,7 +1053,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBl
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
-        RwMatrixSetIdentityMacro(pMatrix);
+        pMatrix->setIdentity();
         tempQuat.Normalise();
         tempQuat.Get(pMatrix);
     }
@@ -1065,16 +1065,16 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBl
             *(CVector*)gpAnimBlendClump->GetVelocityPtr() += endTrans;
 
         tempTrans -= translationAfter;
-        *RwMatrixGetPos(pMatrix) = tempTrans;
+        *(&pMatrix->pos) = tempTrans;
         pMatrix->pos.x += pFrameData->posn.x;
         pMatrix->pos.y += pFrameData->posn.y;
         pMatrix->pos.z += pFrameData->posn.z;
     }
 
-    RwMatrixUpdate(pMatrix);
+    pMatrix->update();
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(RpClump* pClump)
+CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(rw::Clump* pClump)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 

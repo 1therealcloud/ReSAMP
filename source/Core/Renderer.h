@@ -4,7 +4,6 @@
 #include "../Maths/Vector.h"
 #include "dma.h"
 
-#include <rwplcore.h>
 
 class CBaseModelInfo;
 class CEntity;
@@ -88,8 +87,8 @@ public:
     static bool SetupVehiclePedLights(CPhysical* pEntity);
     static void RemoveVehiclePedLights(CPhysical* pEntity, bool ResetColours);
     static void RequestObjectsInDirection(const CVector& posn, float heading, int32 flags);
-    static void RequestObjectsInFrustum(RwMatrix* pMatrix, int32 flags);
-    static int32 GetObjectsInFrustum(CEntity** pEntityList, float farPlane, RwMatrix* pMatrix);
+    static void RequestObjectsInFrustum(rw::Matrix* pMatrix, int32 flags);
+    static int32 GetObjectsInFrustum(CEntity** pEntityList, float farPlane, rw::Matrix* pMatrix);
     enum VisibilityState
     {
         ENTITY_INVISIBLE,

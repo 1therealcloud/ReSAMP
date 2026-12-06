@@ -20,11 +20,10 @@
 #include "../Peds/copped.h"
 #include "../Vehicles/Automobile.h"
 
-#include <rwcore.h>
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
-static RwImVertexIndex WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];
-static RwIm3DVertex WaterCannonVertices[NUM_WATERCANNON_QUADS * 4];
+static uint16 WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];
+static rw::RWDEVICE::Im3DVertex WaterCannonVertices[NUM_WATERCANNON_QUADS * 4];
 
 void CWaterCannon::Init()
 {
@@ -108,16 +107,16 @@ void CWaterCannon::Render()
     bool bOffsetCalculated;
     CVector Offset[NUM_WATERCANNON_QUADS];
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
 
     TextCo = (CGeneral::GetRandomNumber() & 255) / 256.0f;
 
@@ -169,19 +168,23 @@ void CWaterCannon::Render()
 
                 for (int32 vtx = 0; vtx < NUM_WATERCANNON_QUADS * 4; vtx++)
                 {
-                    RwIm3DVertexSetRGBA(&WaterCannonVertices[vtx], 200, 200, 255, alpha);
+                    WaterCannonVertices[vtx].setColor(200, 200, 255, alpha);
                 }
 
                 for (int32 offId = 0; offId < NUM_WATERCANNON_QUADS; offId++)
                 {
-                    RwIm3DVertexSetPos(&WaterCannonVertices[offId * 4 + 0], aPoints[Index].x - Wider * Offset[offId].x, aPoints[Index].y - Wider * Offset[offId].y,
-                                       aPoints[Index].z - Wider * Offset[offId].z);
-                    RwIm3DVertexSetPos(&WaterCannonVertices[offId * 4 + 1], aPoints[Index].x + Wider * Offset[offId].x, aPoints[Index].y + Wider * Offset[offId].y,
-                                       aPoints[Index].z + Wider * Offset[offId].z);
-                    RwIm3DVertexSetPos(&WaterCannonVertices[offId * 4 + 2], aPoints[NextIndex].x - Wider * Offset[offId].x, aPoints[NextIndex].y - Wider * Offset[offId].y,
-                                       aPoints[NextIndex].z - Wider * Offset[offId].z);
-                    RwIm3DVertexSetPos(&WaterCannonVertices[offId * 4 + 3], aPoints[NextIndex].x + Wider * Offset[offId].x, aPoints[NextIndex].y + Wider * Offset[offId].y,
-                                       aPoints[NextIndex].z + Wider * Offset[offId].z);
+                    WaterCannonVertices[offId * 4 + 0].setX(aPoints[Index].x - Wider * Offset[offId].x);
+                    WaterCannonVertices[offId * 4 + 0].setY(aPoints[Index].y - Wider * Offset[offId].y);
+                    WaterCannonVertices[offId * 4 + 0].setZ(aPoints[Index].z - Wider * Offset[offId].z);
+                    WaterCannonVertices[offId * 4 + 1].setX(aPoints[Index].x + Wider * Offset[offId].x);
+                    WaterCannonVertices[offId * 4 + 1].setY(aPoints[Index].y + Wider * Offset[offId].y);
+                    WaterCannonVertices[offId * 4 + 1].setZ(aPoints[Index].z + Wider * Offset[offId].z);
+                    WaterCannonVertices[offId * 4 + 2].setX(aPoints[NextIndex].x - Wider * Offset[offId].x);
+                    WaterCannonVertices[offId * 4 + 2].setY(aPoints[NextIndex].y - Wider * Offset[offId].y);
+                    WaterCannonVertices[offId * 4 + 2].setZ(aPoints[NextIndex].z - Wider * Offset[offId].z);
+                    WaterCannonVertices[offId * 4 + 3].setX(aPoints[NextIndex].x + Wider * Offset[offId].x);
+                    WaterCannonVertices[offId * 4 + 3].setY(aPoints[NextIndex].y + Wider * Offset[offId].y);
+                    WaterCannonVertices[offId * 4 + 3].setZ(aPoints[NextIndex].z + Wider * Offset[offId].z);
                 }
 
                 CColPoint testColPoint;
@@ -210,10 +213,10 @@ void CWaterCannon::Render()
                     bFinished = true;
                 }
 
-                if (RwIm3DTransform(WaterCannonVertices, NUM_WATERCANNON_QUADS * 4, NULL, rwIM3D_VERTEXRGBA))
+                rw::im3d::Transform(WaterCannonVertices, NUM_WATERCANNON_QUADS * 4, NULL, rw::im3d::VERTEXRGBA);
                 {
-                    RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, NUM_WATERCANNON_QUADS * 6);
-                    RwIm3DEnd();
+                    rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, WaterCannonIndexList, NUM_WATERCANNON_QUADS * 6);
+                    rw::im3d::End();
                 }
             }
         }
@@ -226,9 +229,9 @@ void CWaterCannon::Render()
             NextIndex += NUM_WATERCANNON_POINTS;
     }
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 }
 
 static TweakFloat WATER_CANNON_SPEED_FRACTION = 0.1f;
@@ -293,9 +296,9 @@ void CWaterCannon::PushPeds()
                             if (fPush * aSpeed[Point].y > 0.0f)
                                 pPed->m_vecMoveSpeed.y += fPush;
 
-                            RwV3d pos = pPed->GetPosition();
-                            RwV3d vel1 = 0.3f * pPed->m_vecMoveSpeed;
-                            RwV3d vel2 = CVector(0.0f, 0.0f, 0.5f) + -0.3f * pPed->m_vecMoveSpeed;
+                            rw::V3d pos = pPed->GetPosition();
+                            rw::V3d vel1 = 0.3f * pPed->m_vecMoveSpeed;
+                            rw::V3d vel2 = CVector(0.0f, 0.0f, 0.5f) + -0.3f * pPed->m_vecMoveSpeed;
 
                             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.2f);
 
@@ -496,7 +499,7 @@ void CAutomobile::FireTruckControl(CFire* pFire)
 
         if (m_aCarNodes[CAR_MISC_A])
         {
-            XFormed = RwFrameGetLTM(m_aCarNodes[CAR_MISC_A])->pos;
+            XFormed = m_aCarNodes[CAR_MISC_A]->getLTM()->pos;
         }
         else
         {

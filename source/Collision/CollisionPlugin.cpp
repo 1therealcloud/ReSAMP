@@ -5,8 +5,6 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "ColModel.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (849390-849430, #383)
 #include "../Vehicles/handlingMgr.h"
 
@@ -21,17 +19,17 @@
 static CClumpModelInfo* gpCollisionModelInfo;
 static int32 gPluginOffset;
 
-void* ClumpCollisionConstructor(void* pClump, RwInt32 offset, RwInt32 size)
+void* ClumpCollisionConstructor(void* pClump, int32 offset, int32 size)
 {
     return pClump;
 }
 
-void* ClumpCollisionCopyConstructor(void* pDestClump, const void* pSrcClump, RwInt32 offset, RwInt32 size)
+void* ClumpCollisionCopyConstructor(void* pDestClump, void* pSrcClump, int32 offset, int32 size)
 {
     return pDestClump;
 }
 
-void* ClumpCollisionDestructor(void* pClump, RwInt32 offset, RwInt32 size)
+void* ClumpCollisionDestructor(void* pClump, int32 offset, int32 size)
 {
     return pClump;
 }
@@ -58,12 +56,12 @@ enum
     COLLTYPE3,
 };
 
-static RwStream* ClumpCollisionStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt32 offset, RwInt32 size)
+static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
     CMemoryMgr::LockScratchPad();
 
     uint8* pBuffer = (uint8*)PC_Scratch;
-    RwStreamRead(pStream, pBuffer, len);
+    pStream->read8(pBuffer, len);
 
     CColModel* pColModel = new CColModel;
 
@@ -117,21 +115,21 @@ static RwStream* ClumpCollisionStreamRead(RwStream* pStream, RwInt32 len, void* 
     return pStream;
 }
 
-static RwStream* ClumpCollisionStreamWrite(RwStream* pStream, RwInt32 len, const void* pData, RwInt32 offset, RwInt32 size)
+static rw::Stream* ClumpCollisionStreamWrite(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
     return pStream;
 }
 
-static int32 ClumpCollisionStreamGetSize(const void* pData, RwInt32 offset, RwInt32 size)
+static int32 ClumpCollisionStreamGetSize(void* pData, int32 offset, int32 size)
 {
     return -1;
 }
 
 bool CCollisionPlugin::PluginAttach()
 {
-    gPluginOffset = RpClumpRegisterPlugin(0, rwID_COLLISIONPLUGIN, ClumpCollisionConstructor, ClumpCollisionDestructor, ClumpCollisionCopyConstructor);
+    gPluginOffset = rw::Clump::registerPlugin(0, rwID_COLLISIONPLUGIN, ClumpCollisionConstructor, ClumpCollisionDestructor, ClumpCollisionCopyConstructor);
 
-    RpClumpRegisterPluginStream(rwID_COLLISIONPLUGIN, ClumpCollisionStreamRead, ClumpCollisionStreamWrite, ClumpCollisionStreamGetSize);
+    rw::Clump::registerPluginStream(rwID_COLLISIONPLUGIN, ClumpCollisionStreamRead, ClumpCollisionStreamWrite, ClumpCollisionStreamGetSize);
 
     return true;
 }

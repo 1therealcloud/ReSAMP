@@ -10,7 +10,7 @@ CMatrix::CMatrix(const CMatrix& m) : m_pRwMat(NULL), m_owner(false)
     *this = m;
 }
 
-CMatrix::CMatrix(RwMatrix* pRwMat, bool owner)
+CMatrix::CMatrix(rw::Matrix* pRwMat, bool owner)
 {
     m_pRwMat = NULL;
     Attach(pRwMat, owner);
@@ -19,13 +19,13 @@ CMatrix::CMatrix(RwMatrix* pRwMat, bool owner)
 CMatrix::~CMatrix()
 {
     if (m_owner && m_pRwMat)
-        RwMatrixDestroy(m_pRwMat);
+        m_pRwMat->destroy();
 }
 
-void CMatrix::Attach(RwMatrix* pRwMat, bool owner)
+void CMatrix::Attach(rw::Matrix* pRwMat, bool owner)
 {
     if (m_pRwMat && m_owner)
-        RwMatrixDestroy(m_pRwMat);
+        m_pRwMat->destroy();
     m_pRwMat = pRwMat;
     m_owner = owner;
     Update();
@@ -34,11 +34,11 @@ void CMatrix::Attach(RwMatrix* pRwMat, bool owner)
 void CMatrix::Detach()
 {
     if (m_pRwMat && m_owner)
-        RwMatrixDestroy(m_pRwMat);
+        m_pRwMat->destroy();
     m_pRwMat = NULL;
 }
 
-void CMatrix::UpdateMatrix(RwMatrix* pMatrix)
+void CMatrix::UpdateMatrix(rw::Matrix* pMatrix)
 {
     xx = pMatrix->right.x;
     yx = pMatrix->right.y;
@@ -54,7 +54,7 @@ void CMatrix::UpdateMatrix(RwMatrix* pMatrix)
     tz = pMatrix->pos.z;
 }
 
-void CMatrix::UpdateRwMatrix(RwMatrix* pRwMatrix) const
+void CMatrix::UpdateRwMatrix(rw::Matrix* pRwMatrix) const
 {
     pRwMatrix->right.x = xx;
     pRwMatrix->right.y = yx;
@@ -68,7 +68,7 @@ void CMatrix::UpdateRwMatrix(RwMatrix* pRwMatrix) const
     pRwMatrix->pos.x = tx;
     pRwMatrix->pos.y = ty;
     pRwMatrix->pos.z = tz;
-    RwMatrixUpdate(pRwMatrix);
+    pRwMatrix->update();
 }
 
 CMatrix& CMatrix::operator+=(const CMatrix& m)
@@ -463,13 +463,13 @@ CMatrix Invert(const CMatrix& m)
     return Invert(m, mat);
 }
 
-RwMatrix* CMatrix::CopyToRwMatrix(RwMatrix* pMatrix) const
+rw::Matrix* CMatrix::CopyToRwMatrix(rw::Matrix* pMatrix) const
 {
-    pMatrix->right = *(const RwV3d*)&xx;
-    pMatrix->up = *(const RwV3d*)&xy;
-    pMatrix->at = *(const RwV3d*)&xz;
-    pMatrix->pos = *(const RwV3d*)&tx;
-    RwMatrixUpdate(pMatrix);
+    pMatrix->right = *(const rw::V3d*)&xx;
+    pMatrix->up = *(const rw::V3d*)&xy;
+    pMatrix->at = *(const rw::V3d*)&xz;
+    pMatrix->pos = *(const rw::V3d*)&tx;
+    pMatrix->update();
     return pMatrix;
 }
 
@@ -552,7 +552,7 @@ void CMatrix::UpdateRW() const
 CMatrix& CMatrix::operator=(const CMatrix& m)
 {
     // the 16 floats, keeping this matrix's own RwMatrix pointer and owner flag
-    memcpy(this, &m, sizeof(RwMatrix));
+    memcpy(this, &m, sizeof(rw::Matrix));
     UpdateRW();
     return *this;
 }

@@ -14,7 +14,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-RwTexture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
+rw::Texture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
 uint32 g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
 
 static const float g_textDrawHalf = 0.5f;
@@ -58,7 +58,7 @@ static bool GameLoadTextureDictionary(const char* name, const char* filename, ui
     return FALSE;
 }
 
-static RwTexture* GameLoadDictionaryTexture(const char* dictionary, const char* name)
+static rw::Texture* GameLoadDictionaryTexture(const char* dictionary, const char* name)
 {
     int index = CTxdStore::FindTxdSlot(dictionary);
     if (index == -1)
@@ -68,7 +68,7 @@ static RwTexture* GameLoadDictionaryTexture(const char* dictionary, const char* 
     // a one-pointer sprite on the stack, its texture is handed out
     CSprite2d sprite;
     sprite.SetTexture((char*)name);
-    RwTexture* texture = sprite.mpTexture;
+    rw::Texture* texture = sprite.mpTexture;
     sprite.mpTexture = nullptr;
     CTxdStore::PopCurrentTxd();
     return texture;
@@ -96,18 +96,18 @@ void GameReleaseTextDrawTexture(int slot)
     }
 }
 
-void GameDestroyTextDrawTexture(RwTexture* texture)
+void GameDestroyTextDrawTexture(rw::Texture* texture)
 {
     CSprite2d sprite;
     sprite.mpTexture = texture;
     sprite.Delete();
 }
 
-static void GameDrawTextDrawTexture(RwTexture* texture, const CRect& rect, uint32 color)
+static void GameDrawTextDrawTexture(rw::Texture* texture, const CRect& rect, uint32 color)
 {
     if (texture)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+        rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
         CSprite2d sprite;
         sprite.mpTexture = texture;
         sprite.Draw(rect, TextDrawColor(color));
@@ -382,7 +382,7 @@ void CTextDraw::PrepareModelPreview()
         return;
     short* model = &data.format.model;
 #pragma todo("custom models: unknown custom ped models fall back to 0, unloadable custom objects to 18631")
-    RwTexture* created;
+    rw::Texture* created;
     if (IsPedModel(*model))
     {
         if (!HasModelInfo(*model))

@@ -4,12 +4,11 @@
 #include "../Core/dma.h"
 #include "../Templates/Pool.h"
 
-#include <rwcore.h>
 
 // 0xc bytes here (CPlayerSkin::GetSkinTexture): Android's has its database name and keepCPU after these
 typedef struct
 {
-    RwTexDictionary* pTxd;
+    rw::TexDictionary* pTxd;
     int16 refCount;
     int16 parentId;
     uint32 m_hashKey;
@@ -25,7 +24,7 @@ private:
     static CPool<TxdDef, TxdDef>* ms_pTxdPool;
 
 public:
-    static RwTexDictionary* ms_pStoredTxd;
+    static rw::TexDictionary* ms_pStoredTxd;
 
 private:
     static int32 ms_lastSlotFound;
@@ -41,7 +40,7 @@ public:
     {
         return ms_pTxdPool->GetSlot(index) != NULL;
     }
-    static RwTexDictionary* GetTxd(int32 index)
+    static rw::TexDictionary* GetTxd(int32 index)
     {
         return ms_pTxdPool->GetSlot(index)->pTxd;
     }
@@ -56,9 +55,9 @@ public:
     static int32 FindTxdSlot(const char* pName);
     static void Create(int32 index);
     static bool LoadTxd(int32 index, const char* pFilename);
-    static bool LoadTxd(int32 index, RwStream* pStream);
-    static bool StartLoadTxd(int32 index, RwStream* pStream);
-    static bool FinishLoadTxd(int32 index, RwStream* pStream);
+    static bool LoadTxd(int32 index, rw::Stream* pStream);
+    static bool StartLoadTxd(int32 index, rw::Stream* pStream);
+    static bool FinishLoadTxd(int32 index, rw::Stream* pStream);
     static void RemoveTxd(int32 index);
     static void SetCurrentTxd(int32 index);
     static void PushCurrentTxd();
@@ -68,10 +67,10 @@ public:
     static void RemoveRefWithoutDelete(int32 index);
     static int32 GetNumRefs(int32 index);
     static int32 GetSpecialTxdSlot(int32 index);
-    static RwTexture* TxdStoreFindCB(const char* pTexname);
+    static rw::Texture* TxdStoreFindCB(const char* pTexname);
 
 private:
-    static void SetTxdParent(RwTexDictionary* pTxd, RwTexDictionary* pParent);
-    static RwTexDictionary* GetTxdParent(RwTexDictionary* pTxd);
+    static void SetTxdParent(rw::TexDictionary* pTxd, rw::TexDictionary* pParent);
+    static rw::TexDictionary* GetTxdParent(rw::TexDictionary* pTxd);
     static void SetupTxdParent(int32 index);
 };

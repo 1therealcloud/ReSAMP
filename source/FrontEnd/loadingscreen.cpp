@@ -103,7 +103,7 @@ void CLoadingScreen::RenderSplash()
     CRect ScreenRect(-5.0f, -5.0f, RsGlobal.screenWidth + 5, RsGlobal.screenHeight + 5);
     CRGBA ScreenColor(255, 255, 255, 255);
 
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     // Keep the single title image; never index into the random/legal splash sequence.
     // sa-mp: display only title during loading
@@ -201,12 +201,12 @@ void CLoadingScreen::DisplayPCScreen()
 {
     // Render the same title texture for startup fades and throughout loading.
     // sa-mp: keep only title on the loading screen
-    if (RwCameraBeginUpdate(Scene.camera))
+    Scene.camera->beginUpdate();
     {
         DefinedState2d();
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
         RenderSplash();
-        RwCameraEndUpdate(Scene.camera);
+        Scene.camera->endUpdate();
         RsCameraShowRaster(Scene.camera);
     }
 }

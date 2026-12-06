@@ -2,8 +2,6 @@
 
 #include "../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 // The plate designs (plateback1-3), by the region whose plates they are, from Android's DWARF: an anonymous enum in the
 // original's CustomCarPlateMgr.h
@@ -30,8 +28,8 @@ public:
     CCustomCarPlateMgr();
 
 private:
-    static RwTexture* pCharsetTex;
-    static RwTexture* pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
+    static rw::Texture* pCharsetTex;
+    static rw::Texture* pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
     static uint16* pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
 
 public:
@@ -42,11 +40,11 @@ private:
     static uint8 GetMapRegionPlateDesign();
 
 public:
-    static RpMaterial* SetupClump(RpClump* pClump, char* pText, uint8 plateDesign);
-    static bool SetupClumpAfterVehicleUpgrade(RpClump* pClump, RpMaterial* pCarPlateMaterial, uint8 plateDesign);
-    static RpMaterial* SetupMaterialPlateTexture(RpMaterial* pMaterial, char* PlateText, uint8 plateDesign);
-    static RwTexture* CreatePlateTexture(char* PlateText, uint8 plateDesign);
-    static RpMaterial* SetupMaterialPlatebackTexture(RpMaterial* pMaterial, uint8 plateDesign);
+    static rw::Material* SetupClump(rw::Clump* pClump, char* pText, uint8 plateDesign);
+    static bool SetupClumpAfterVehicleUpgrade(rw::Clump* pClump, rw::Material* pCarPlateMaterial, uint8 plateDesign);
+    static rw::Material* SetupMaterialPlateTexture(rw::Material* pMaterial, char* PlateText, uint8 plateDesign);
+    static rw::Texture* CreatePlateTexture(char* PlateText, uint8 plateDesign);
+    static rw::Material* SetupMaterialPlatebackTexture(rw::Material* pMaterial, uint8 plateDesign);
     static bool GeneratePlateText(char* pDestBuf, int32 maxNumChars);
     // libGTASA's DWARF declares these two (CustomCarPlateMgr.h:80, public, and :84, private); no libGTASA unit defines
     // them

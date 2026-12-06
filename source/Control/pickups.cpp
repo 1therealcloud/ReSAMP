@@ -999,7 +999,7 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
         {
             if (NumMessages < NUMPICKUPMESSAGES)
             {
-                RwV3d ScreenCoors, In;
+                rw::V3d ScreenCoors, In;
                 float ScaleX, ScaleY;
 
                 In.x = pEntity->GetPosition().x;

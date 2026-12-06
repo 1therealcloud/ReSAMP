@@ -1,4 +1,6 @@
 #include "skeleton.h"
+#include "../win/osw.h"
+#include <SDL3/SDL.h>
 
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
@@ -9,7 +11,7 @@
 #include <string.h>
 
 // PC's tables are bytes (the code indexes them a byte at a time), each key code cut to its low byte
-static RwUInt8 KeysNormal[256] = {
+static uint8 KeysNormal[256] = {
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, 13,       rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,   rsNULL, ' ',    '!',    '"',    '#',    '$',    '%',    '&',    '\'',
     '(',     ')',       '*',    '+',    ',',    '-',    '.',    '/',    '0',    '1',    '2',      '3',    '4',    '5',    '6',    '7',    '8',    '9',    ':',    ';',
@@ -25,7 +27,7 @@ static RwUInt8 KeysNormal[256] = {
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,   rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,
 };
 
-static RwUInt8 KeysShifted[256] = {
+static uint8 KeysShifted[256] = {
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, 13,       rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,   rsNULL, ' ',    '!',    '"',    '#',    '$',    '%',    '&',    '"',
     '(',     ')',       '*',    '+',    '<',    '_',    '>',    '?',    ')',    '!',    '@',      '#',    '$',    '%',    '^',    '&',    '*',    '(',    ':',    ':',
@@ -46,8 +48,6 @@ static RwUInt8 KeysShifted[256] = {
 #define RS_DEFAULT_SCREEN_HEIGHT 480 // real name unknown
 #define RS_DEFAULT_MAX_FPS 30        // real name unknown
 
-// the resource arena RsRwInitialize asks RwEngineInit for: 4 MB
-#define RS_RESOURCE_ARENA_SIZE 0x400000 // real name unknown
 
 // a line of the preset views file, and the numbers a view's line starts with (position, elevation, azimuth and the
 // near and far clip planes; a description may follow)
@@ -58,27 +58,27 @@ typedef struct PresetView PresetView;
 
 struct PresetView
 {
-    RwV3d pos;           // 0x0
-    RwReal el;           // 0xc
-    RwReal az;           // 0x10
-    RwReal nearClip;     // 0x14
-    RwReal farClip;      // 0x18
-    RwChar* description; // 0x1c
+    rw::V3d pos;           // 0x0
+    float el;           // 0xc
+    float az;           // 0x10
+    float nearClip;     // 0x14
+    float farClip;      // 0x18
+    char* description; // 0x1c
     PresetView* next;    // 0x20
 };
 
-static RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
-static RwV3d Yaxis = {0.0f, 1.0f, 0.0f};
-static RwV3d Zaxis = {0.0f, 0.0f, 1.0f};
+static rw::V3d Xaxis = {1.0f, 0.0f, 0.0f};
+static rw::V3d Yaxis = {0.0f, 1.0f, 0.0f};
+static rw::V3d Zaxis = {0.0f, 0.0f, 1.0f};
 
-static RwChar ViewsFileName[] = "./views.txt";
+static char ViewsFileName[] = "./views.txt";
 
 static PresetView* PresetViews = NULL;
-static RwInt32 NumPresetViews = 0;
-static RwInt32 CurrentPresetView = -1;
+static int32 NumPresetViews = 0;
+static int32 CurrentPresetView = -1;
 
 // PC only: the name is the asm's label. "-vms" on the command line clears it
-RwBool DefaultVideoMode = TRUE;
+rw::bool32 DefaultVideoMode = TRUE;
 
 RsGlobalType RsGlobal;
 float gfHudScaleX = 1.0f / DEFAULT_SCREEN_WIDTH;
@@ -92,70 +92,70 @@ GlobalScene Scene;
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_415() {}
 
-RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown)
+uint8 RsKeyFromScanCode(uint8 scan, rw::bool32 shiftKeyDown)
 {
     return shiftKeyDown ? KeysShifted[scan] : KeysNormal[scan];
 }
 
-RwUInt32 RsTimer()
+uint32 RsTimer()
 {
     return psTimer();
 }
 
-void RsWindowSetText(const RwChar* text)
+void RsWindowSetText(const char* text)
 {
     psWindowSetText(text);
 }
 
-RwChar RsPathGetSeparator()
+char RsPathGetSeparator()
 {
     return psPathGetSeparator();
 }
 
-void RsCameraShowRaster(RwCamera* camera)
+void RsCameraShowRaster(rw::Camera* camera)
 {
     psCameraShowRaster(camera);
 }
 
-RwBool RsCameraBeginUpdate(RwCamera* camera)
+rw::bool32 RsCameraBeginUpdate(rw::Camera* camera)
 {
     return psCameraBeginUpdate(camera);
 }
 
-RwBool RsAlwaysOnTop(RwBool alwaysOnTop)
+rw::bool32 RsAlwaysOnTop(rw::bool32 alwaysOnTop)
 {
     return psAlwaysOnTop(alwaysOnTop);
 }
 
-RwBool RsRegisterImageLoader()
+rw::bool32 RsRegisterImageLoader()
 {
     return TRUE;
 }
 
-static RwBool RsSetDebug()
+static rw::bool32 RsSetDebug()
 {
     return TRUE;
 }
 
-void RsMouseSetVisibility(RwBool visible)
+void RsMouseSetVisibility(rw::bool32 visible)
 {
     psMouseSetVisibility(visible);
 }
 
 bool gbMouseSetPosDisabled;
 
-void RsMouseSetPos(RwV2d* pos)
+void RsMouseSetPos(rw::V2d* pos)
 {
     if (!gbMouseSetPosDisabled)
         psMouseSetPos(pos);
 }
 
-RwBool RsSelectDevice()
+rw::bool32 RsSelectDevice()
 {
     return psSelectDevice();
 }
 
-RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler)
+rw::bool32 RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler)
 {
     switch (inputDevice)
     {
@@ -178,14 +178,14 @@ RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler in
     return TRUE;
 }
 
-static RwBool rsCommandLine(RwChar* arg)
+static rw::bool32 rsCommandLine(char* arg)
 {
     RsEventHandler(rsFILELOAD, arg);
 
     return TRUE;
 }
 
-static RwBool rsPreInitCommandLine(RwChar* arg)
+static rw::bool32 rsPreInitCommandLine(char* arg)
 {
     if (!strcmp(arg, "-vms"))
     {
@@ -220,21 +220,21 @@ RsEventStatus RsPadEventHandler(RsEvent event, void* param)
     return rsEVENTNOTPROCESSED;
 }
 
-void RsPathnameDestroy(RwChar* buffer)
+void RsPathnameDestroy(char* buffer)
 {
     psPathnameDestroy(buffer);
 }
 
-RwChar* RsPathnameCreate(const RwChar* srcBuffer)
+char* RsPathnameCreate(const char* srcBuffer)
 {
     return psPathnameCreate(srcBuffer);
 }
 
 void RsRwTerminate()
 {
-    RwEngineStop();
-    RwEngineClose();
-    RwEngineTerm();
+    rw::Engine::stop();
+    rw::Engine::close();
+    rw::Engine::term();
 }
 
 void RsTerminate()
@@ -242,9 +242,9 @@ void RsTerminate()
     psTerminate();
 }
 
-RwBool RsInitialize()
+rw::bool32 RsInitialize()
 {
-    RwBool result;
+    rw::bool32 result;
 
     RsGlobal.appName = "GTA: San Andreas";
     RsGlobal.screenWidth = RS_DEFAULT_SCREEN_WIDTH;
@@ -270,18 +270,18 @@ RwBool RsInitialize()
     return result;
 }
 
-RwBool RsSetModelTexturePath(const RwChar* objectPathName)
+rw::bool32 RsSetModelTexturePath(const char* objectPathName)
 {
-    RwChar separator;
-    RwChar imagePath[1024];
-    RwChar texturesPath[1024];
-    RwChar temp[16];
-    RwInt32 i;
+    char separator;
+    char imagePath[1024];
+    char texturesPath[1024];
+    char temp[16];
+    int32 i;
 
     separator = RsPathGetSeparator();
-    rwstrcpy(imagePath, objectPathName);
+    strcpy(imagePath, objectPathName);
 
-    i = (int32)rwstrlen(imagePath) - 1;
+    i = (int32)strlen(imagePath) - 1;
 
     for (; i >= 0; i--)
     {
@@ -294,9 +294,9 @@ RwBool RsSetModelTexturePath(const RwChar* objectPathName)
         }
     }
 
-    rwstrcpy(texturesPath, objectPathName);
+    strcpy(texturesPath, objectPathName);
 
-    i = (int32)rwstrlen(texturesPath) - 1;
+    i = (int32)strlen(texturesPath) - 1;
 
     for (; i >= 0; i--)
     {
@@ -307,23 +307,23 @@ RwBool RsSetModelTexturePath(const RwChar* objectPathName)
         }
     }
 
-    rwsprintf(temp, "textures%c", separator);
+    sprintf(temp, "textures%c", separator);
 
-    rwstrcat(imagePath, texturesPath);
-    rwstrcat(imagePath, temp);
+    strcat(imagePath, texturesPath);
+    strcat(imagePath, temp);
 
-    RwImageSetPath(imagePath);
+    rw::Image::setSearchPath(imagePath);
 
     return TRUE;
 }
 
-RwBool RsSetPresetView(RwCamera* camera, RwInt32 viewNum)
+rw::bool32 RsSetPresetView(rw::Camera* camera, int32 viewNum)
 {
-    RwFrame* frame;
-    RwMatrix* matrix;
-    RwV3d* pos;
+    rw::Frame* frame;
+    rw::Matrix* matrix;
+    rw::V3d* pos;
     PresetView* view;
-    RwInt32 count;
+    int32 count;
 
     if (!camera || !NumPresetViews || viewNum >= NumPresetViews || viewNum < 0)
     {
@@ -332,26 +332,27 @@ RwBool RsSetPresetView(RwCamera* camera, RwInt32 viewNum)
 
     CurrentPresetView = viewNum;
 
-    frame = RwCameraGetFrame(camera);
+    frame = camera->getFrame();
 
     view = PresetViews;
     count = NumPresetViews - viewNum;
     while (--count > 0 && view)
         view = view->next;
 
-    RwFrameSetIdentity(frame);
-    RwFrameRotate(frame, &Xaxis, -view->el, rwCOMBINEREPLACE);
-    RwFrameRotate(frame, &Yaxis, view->az, rwCOMBINEPOSTCONCAT);
-    RwFrameTranslate(frame, &view->pos, rwCOMBINEPOSTCONCAT);
-    RwFrameUpdateObjects(frame);
+    frame->matrix.setIdentity();
+    frame->updateObjects();
+    frame->rotate(&Xaxis, -view->el, rw::COMBINEREPLACE);
+    frame->rotate(&Yaxis, view->az, rw::COMBINEPOSTCONCAT);
+    frame->translate(&view->pos, rw::COMBINEPOSTCONCAT);
+    frame->updateObjects();
 
-    RwCameraSetNearClipPlane(camera, view->nearClip);
-    RwCameraSetFarClipPlane(camera, view->farClip);
+    camera->setNearPlane(view->nearClip);
+    camera->setFarPlane(view->farClip);
 
     return TRUE;
 }
 
-RwBool RsSetNextPresetView(RwCamera* camera)
+rw::bool32 RsSetNextPresetView(rw::Camera* camera)
 {
     if (!camera || !NumPresetViews)
     {
@@ -371,7 +372,7 @@ RwBool RsSetNextPresetView(RwCamera* camera)
     return TRUE;
 }
 
-RwBool RsSetPreviousPresetView(RwCamera* camera)
+rw::bool32 RsSetPreviousPresetView(rw::Camera* camera)
 {
     if (!camera || !NumPresetViews)
     {
@@ -391,7 +392,7 @@ RwBool RsSetPreviousPresetView(RwCamera* camera)
     return TRUE;
 }
 
-RwBool RsDestroyPresetViews()
+rw::bool32 RsDestroyPresetViews()
 {
     PresetView *view, *ptr;
 
@@ -418,48 +419,48 @@ RwBool RsDestroyPresetViews()
     return TRUE;
 }
 
-static void CameraElAzPosFromLTM(RwCamera* camera, RwReal* elevation, RwReal* azimuth, RwV3d* pos)
+static void CameraElAzPosFromLTM(rw::Camera* camera, float* elevation, float* azimuth, rw::V3d* pos)
 {
-    RwMatrix* matrix;
-    RwV3d *at, projAt;
-    RwReal dot;
-    RwFrame* frame;
+    rw::Matrix* matrix;
+    rw::V3d *at, projAt;
+    float dot;
+    rw::Frame* frame;
 
-    frame = RwCameraGetFrame(camera);
-    matrix = RwFrameGetLTM(frame);
-    at = RwMatrixGetAt(matrix);
+    frame = camera->getFrame();
+    matrix = frame->getLTM();
+    at = (&matrix->at);
 
-    *pos = *RwMatrixGetPos(matrix);
+    *pos = *(&matrix->pos);
 
-    dot = RwV3dDotProduct(at, &Yaxis);
+    dot = rw::dot(*at, Yaxis);
     if (dot > 1.0f)
         dot = 1.0f;
     else if (dot < -1.0f)
         dot = -1.0f;
 
     // the product is a float one (fmul dword by 180 / pi), so acos's result is a float here
-    *elevation = -(RwReal)acos(dot) * 180.0f / rwPI + 90.0f;
+    *elevation = -(float)acos(dot) * 180.0f / ((float)M_PI) + 90.0f;
 
-    RwV3dScale(&projAt, &Yaxis, dot);
-    RwV3dSub(&projAt, at, &projAt);
+    projAt = rw::scale(Yaxis, dot);
+    projAt = rw::sub(*at, projAt);
 
-    RwV3dNormalize(&projAt, &projAt);
+    V3dNormalize(&projAt, &projAt);
 
-    dot = RwV3dDotProduct(&projAt, &Zaxis);
+    dot = rw::dot(projAt, Zaxis);
     if (dot > 1.0f)
         dot = 1.0f;
     else if (dot < -1.0f)
         dot = -1.0f;
 
-    *azimuth = (RwReal)acos(dot) * 180.0f / rwPI;
-    if (RwV3dDotProduct(&projAt, &Xaxis) < 0.0f)
+    *azimuth = (float)acos(dot) * 180.0f / ((float)M_PI);
+    if (rw::dot(projAt, Xaxis) < 0.0f)
         *azimuth = -*azimuth;
 }
 
-RwChar* RsGetPresetViewDescription()
+char* RsGetPresetViewDescription()
 {
     PresetView* view;
-    RwInt32 count;
+    int32 count;
 
     if (!NumPresetViews || CurrentPresetView == -1)
     {
@@ -477,12 +478,12 @@ RwChar* RsGetPresetViewDescription()
     return view->description;
 }
 
-RwImage* RsGrabScreen(RwCamera* camera)
+rw::Image* RsGrabScreen(rw::Camera* camera)
 {
     return psGrabScreen(camera);
 }
 
-void RsErrorMessage(const RwChar* text)
+void RsErrorMessage(const char* text)
 {
     RsKeyStatus ks;
 
@@ -492,7 +493,7 @@ void RsErrorMessage(const RwChar* text)
     psErrorMessage(text);
 }
 
-void RsWarningMessage(const RwChar* text)
+void RsWarningMessage(const char* text)
 {
     RsKeyStatus ks;
 
@@ -520,10 +521,10 @@ RsEventStatus RsEventHandler(RsEvent event, void* param)
                 result = (RsSelectDevice() ? rsEVENTPROCESSED : rsEVENTERROR);
                 break;
             case rsCOMMANDLINE:
-                result = (rsCommandLine((RwChar*)param) ? rsEVENTPROCESSED : rsEVENTERROR);
+                result = (rsCommandLine((char*)param) ? rsEVENTPROCESSED : rsEVENTERROR);
                 break;
             case rsPREINITCOMMANDLINE:
-                result = (rsPreInitCommandLine((RwChar*)param) ? rsEVENTPROCESSED : rsEVENTERROR);
+                result = (rsPreInitCommandLine((char*)param) ? rsEVENTPROCESSED : rsEVENTERROR);
                 break;
             case rsINITDEBUG:
                 result = (RsSetDebug() ? rsEVENTPROCESSED : rsEVENTERROR);
@@ -556,11 +557,12 @@ RsEventStatus RsEventHandler(RsEvent event, void* param)
     return result;
 }
 
-RwBool RsRwInitialize(void* displayID)
+rw::bool32 RsRwInitialize(void* displayID)
 {
-    RwEngineOpenParams openParams;
+    rw::EngineOpenParams openParams;
 
-    if (!RwEngineInit(psGetMemoryFunctions(), 0, RS_RESOURCE_ARENA_SIZE))
+    // librw has no resource arena, the original asked for 4 mb
+    if (!rw::Engine::init(psGetMemoryFunctions()))
         return FALSE;
 
     RsEventHandler(rsINITDEBUG, NULL);
@@ -573,25 +575,33 @@ RwBool RsRwInitialize(void* displayID)
     if (RsEventHandler(rsINPUTDEVICEATTACH, NULL) == rsEVENTERROR)
         return FALSE;
 
-    openParams.displayID = displayID;
+    // deviation: the platform's sdl window in place of the win32 handle (displayID), librw's gl3 device makes its
+    // context in it and leaves its size and fullscreen to the platform
+    static SDL_Window* window;
+    window = OswGetWindow();
+    openParams.window = &window;
+    openParams.fullscreen = FALSE;
+    openParams.width = RsGlobal.screenWidth;
+    openParams.height = RsGlobal.screenHeight;
+    openParams.windowtitle = RsGlobal.appName;
 
-    if (!RwEngineOpen(&openParams))
+    if (!rw::Engine::open(&openParams))
     {
-        RwEngineTerm();
+        rw::Engine::term();
         return FALSE;
     }
 
     if (RsEventHandler(rsSELECTDEVICE, displayID) == rsEVENTERROR)
     {
-        RwEngineClose();
-        RwEngineTerm();
+        rw::Engine::close();
+        rw::Engine::term();
         return FALSE;
     }
 
-    if (!RwEngineStart())
+    if (!rw::Engine::start())
     {
-        RwEngineClose();
-        RwEngineTerm();
+        rw::Engine::close();
+        rw::Engine::term();
         return FALSE;
     }
 
@@ -599,45 +609,43 @@ RwBool RsRwInitialize(void* displayID)
 
     psNativeTextureSupport();
 
-    RwTextureSetMipmapping(TRUE);
-    RwTextureSetAutoMipmapping(FALSE);
+    rw::Texture::setMipmapping(TRUE);
+    rw::Texture::setAutoMipmapping(FALSE);
 
     return TRUE;
 }
 
-RwBool RsLoadPresetViews()
+rw::bool32 RsLoadPresetViews()
 {
-    RwChar* path;
-    RwFileFunctions* fileFuncs;
-    RwChar line[PRESET_VIEW_LINE_LENGTH];
-    void* fp;
-    RwReal el, az;
-    RwV3d pos;
-    RwReal farClip;
-    RwReal nearClip;
+    char* path;
+    char line[PRESET_VIEW_LINE_LENGTH];
+    FILE* fp;
+    float el, az;
+    rw::V3d pos;
+    float farClip;
+    float nearClip;
     PresetView* view;
-    RwChar description[64];
-    RwInt32 result;
-    RwInt32 length;
+    char description[64];
+    int32 result;
+    int32 length;
 
     RsDestroyPresetViews();
 
     CurrentPresetView = -1;
 
-    fileFuncs = RwOsGetFileInterface();
-    if (fileFuncs)
+    // deviation: stdio in place of renderware's file functions
     {
         path = RsPathnameCreate(ViewsFileName);
-        fp = fileFuncs->rwfopen(path, "r");
+        fp = fopen(path, "r");
         RsPathnameDestroy(path);
 
         if (fp)
         {
-            while (fileFuncs->rwfgets(line, PRESET_VIEW_LINE_LENGTH - 1, fp))
+            while (fgets(line, PRESET_VIEW_LINE_LENGTH - 1, fp))
             {
-                RwChar *dst, *src;
+                char *dst, *src;
 
-                length = (RwInt32)rwstrlen(line);
+                length = (int32)strlen(line);
 
                 src = dst = line;
                 while (*src)
@@ -648,11 +656,11 @@ RwBool RsLoadPresetViews()
                 }
                 *dst = '\0';
 
-                result = rwsscanf(line, "%f%f%f%f%f%f%f %[^\0]", &pos.x, &pos.y, &pos.z, &el, &az, &nearClip, &farClip, description);
+                result = sscanf(line, "%f%f%f%f%f%f%f %[^\0]", &pos.x, &pos.y, &pos.z, &el, &az, &nearClip, &farClip, description);
                 if (result >= PRESET_VIEW_NUM_VALUES)
                 {
                     if (result == PRESET_VIEW_NUM_VALUES)
-                        rwsprintf(description, "%s%d", "View", NumPresetViews);
+                        sprintf(description, "%s%d", "View", NumPresetViews);
 
                     view = (PresetView*)CMemoryMgr::Malloc(sizeof(PresetView), 0);
                     if (!view)
@@ -667,7 +675,7 @@ RwBool RsLoadPresetViews()
                     view->nearClip = nearClip;
                     view->farClip = farClip;
 
-                    view->description = (RwChar*)CMemoryMgr::Malloc(rwstrlen(description) + 1, 0);
+                    view->description = (char*)CMemoryMgr::Malloc(strlen(description) + 1, 0);
                     if (!view->description)
                     {
                         RsErrorMessage("Out of memory - not all preset views loaded");
@@ -675,7 +683,7 @@ RwBool RsLoadPresetViews()
                         return FALSE;
                     }
 
-                    rwstrcpy(view->description, description);
+                    strcpy(view->description, description);
 
                     view->next = PresetViews;
                     PresetViews = view;
@@ -683,41 +691,39 @@ RwBool RsLoadPresetViews()
                 }
             }
 
-            fileFuncs->rwfclose(fp);
+            fclose(fp);
         }
     }
 
     return NumPresetViews != 0 ? TRUE : FALSE;
 }
 
-RwBool RsSavePresetView(RwCamera* camera)
+rw::bool32 RsSavePresetView(rw::Camera* camera)
 {
-    RwChar* path;
-    RwFileFunctions* fileFuncs;
-    RwChar line[PRESET_VIEW_LINE_LENGTH];
-    void* fp;
-    RwReal el, az;
-    RwV3d pos;
-    RwUInt32 length;
-    RwBool result = FALSE;
+    char* path;
+    char line[PRESET_VIEW_LINE_LENGTH];
+    FILE* fp;
+    float el, az;
+    rw::V3d pos;
+    uint32 length;
+    rw::bool32 result = FALSE;
 
-    fileFuncs = RwOsGetFileInterface();
-    if (fileFuncs)
+    // deviation: stdio in place of renderware's file functions
     {
         path = RsPathnameCreate(ViewsFileName);
-        fp = fileFuncs->rwfopen(path, "a");
+        fp = fopen(path, "a");
         RsPathnameDestroy(path);
 
         if (fp)
         {
             CameraElAzPosFromLTM(camera, &el, &az, &pos);
 
-            rwsprintf(line, "%0.6f %0.6f %0.6f  %0.6f %0.6f  %0.6f %0.6f %s%d\n", pos.x, pos.y, pos.z, el, az, RwCameraGetNearClipPlane(camera), RwCameraGetFarClipPlane(camera),
+            sprintf(line, "%0.6f %0.6f %0.6f  %0.6f %0.6f  %0.6f %0.6f %s%d\n", pos.x, pos.y, pos.z, el, az, camera->nearPlane, camera->farPlane,
                       "View", NumPresetViews);
 
-            length = (RwUInt32)rwstrlen(line);
+            length = (uint32)strlen(line);
 
-            if (fileFuncs->rwfputs(line, fp) > 0)
+            if (fputs(line, fp) > 0)
             {
                 result = RsLoadPresetViews();
                 if (result)
@@ -729,7 +735,7 @@ RwBool RsSavePresetView(RwCamera* camera)
                 RsErrorMessage("Cannot write to preset view file");
             }
 
-            fileFuncs->rwfclose(fp);
+            fclose(fp);
         }
         else
             RsErrorMessage("Cannot open preset view file");

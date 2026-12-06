@@ -1,168 +1,290 @@
-// PC's D3D9 render helpers the three custom pipelines share: CCustomCarEnvMapPipeline's, CCustomBuildingPipeline's and
-// CCustomBuildingDNPipeline's CustomPipeRenderCB call them. libGTASA has a CustomPipelinesCommon.cpp in Pipes/MBR with
-// no code (its driver is OpenGL), between CustomCarEnvMapPipeline.cpp and the removed plant renderer, and that is where the
-// original has these four functions (5da640-5daae0) and the data they use (8d12d8-8d132c).
+// the gl3 render code the three custom pipelines share: CCustomCarEnvMapPipeline's, CCustomBuildingPipeline's and
+// CCustomBuildingDNPipeline's render callbacks call CustomPipeRender. The original's file (5da640-5daae0) has PC's d3d9
+// helpers here: a fixed-function material with an extra specular light and the texture stages of the env map passes.
+// The shader below does the same sums per vertex and per pixel
 #include "CustomPipelinesCommon.h"
 
 #include "CustomCarEnvMapPipeline.h"
 
-// The DirectX 9.0b SDK's d3d9.h (#3339's way to deps), as CustomBuildingDNPipeline.cpp reads it; the original's file has
-// none of its IIDs (no <initguid.h>)
-#include "d3d9.h"
+// deviation: lighting goes through librw's gl3 lights (u_ambLight and the dynamic lights), not d3d9's fixed function
+static const char* s_pipeVertSrc =
+    "uniform vec4 u_pipeEnv;\n"       // x: env mode, y: the env factor is the lit colour
+    "uniform vec4 u_pipeEnvXform;\n"  // scale x, scale y, offset x, offset y
+    "uniform vec4 u_pipeSpec;\n"      // x: specular term, y: power
+    "uniform vec4 u_pipeSpecDir;\n"   // xyz: the specular light's direction
+    "uniform mat4 u_pipeCamNormal;\n" // world normal to d3d camera space
+    "VSIN(ATTRIB_POS) vec3 in_pos;\n"
+    "VSOUT vec4 v_color;\n"
+    "VSOUT vec2 v_tex0;\n"
+    "VSOUT vec3 v_tex1;\n"
+    "VSOUT vec3 v_spec;\n"
+    "VSOUT float v_fog;\n"
+    "void main(void)\n"
+    "{\n"
+    "    vec4 Vertex = u_world * vec4(in_pos, 1.0);\n"
+    "    gl_Position = u_proj * u_view * Vertex;\n"
+    "    vec3 Normal = mat3(u_world) * in_normal;\n"
+    "    v_tex0 = in_tex0;\n"
+    "    v_color = in_color;\n"
+    "    v_color.rgb += u_ambLight.rgb * surfAmbient;\n"
+    "    v_color.rgb += DoDynamicLight(Vertex.xyz, Normal) * surfDiffuse;\n"
+    "    v_spec = vec3(0.0);\n"
+    "    if (u_pipeSpec.x > 0.0) {\n"
+    // the original's specular light: diffuse 0.25, ambient 0.75, specular 0.65, non-local viewer
+    "        vec3 N = normalize(Normal);\n"
+    "        vec3 L = -u_pipeSpecDir.xyz;\n"
+    "        vec3 E = -vec3(u_pipeCamNormal[0][2], u_pipeCamNormal[1][2], u_pipeCamNormal[2][2]);\n"
+    "        v_color.rgb += 0.25 * max(dot(N, L), 0.0) * surfDiffuse;\n"
+    "        v_color.rgb += 0.75 * u_ambLight.rgb * surfAmbient;\n"
+    "        float s = max(dot(N, normalize(L + E)), 0.0);\n"
+    "        if (dot(N, L) > 0.0)\n"
+    "            v_spec = vec3(0.65 * u_pipeSpec.x * pow(s, max(u_pipeSpec.y, 1.0)));\n"
+    "    }\n"
+    "    v_color = clamp(v_color, 0.0, 1.0);\n"
+    "    v_color *= u_matColor;\n"
+    "    int mode = int(u_pipeEnv.x);\n"
+    "    vec3 cn = (u_pipeCamNormal * vec4(Normal, 0.0)).xyz;\n"
+    "    if (mode == 2)\n"
+    "        v_tex1 = vec3(cn.x * u_pipeEnvXform.x + cn.z * u_pipeEnvXform.z, cn.y * u_pipeEnvXform.y + cn.z * u_pipeEnvXform.w, cn.z);\n"
+    "    else if (mode == 3)\n"
+    "        v_tex1 = vec3(in_tex1 + u_pipeEnvXform.zw, 1.0);\n"
+    "    else\n"
+    "        v_tex1 = vec3(cn.xy, 1.0);\n"
+    "    v_fog = DoFog(gl_Position.w);\n"
+    "}\n";
 
-#include <rwcore.h>
+static const char* s_pipeFragSrc =
+    "uniform sampler2D tex0;\n"
+    "uniform sampler2D tex1;\n"
+    "uniform vec4 u_pipeEnv;\n"
+    "uniform vec4 u_pipeEnvFactor;\n"
+    "FSIN vec4 v_color;\n"
+    "FSIN vec2 v_tex0;\n"
+    "FSIN vec3 v_tex1;\n"
+    "FSIN vec3 v_spec;\n"
+    "FSIN float v_fog;\n"
+    "void main(void)\n"
+    "{\n"
+    "    vec4 color = v_color * texture(tex0, vec2(v_tex0.x, 1.0 - v_tex0.y));\n"
+    "    int mode = int(u_pipeEnv.x);\n"
+    "    if (mode != 0) {\n"
+    "        vec2 uv = mode == 2 ? v_tex1.xy / v_tex1.z : v_tex1.xy;\n"
+    "        vec4 env = texture(tex1, vec2(uv.x, 1.0 - uv.y));\n"
+    "        if (mode == 3)\n"
+    "            color.rgb = mix(color.rgb, env.rgb, u_pipeEnvFactor.a);\n"
+    "        else\n"
+    "            color.rgb = clamp(color.rgb + env.rgb * (u_pipeEnv.y > 0.5 ? v_color.rgb : u_pipeEnvFactor.rgb), 0.0, 1.0);\n"
+    "    }\n"
+    "    color.rgb = clamp(color.rgb + v_spec, 0.0, 1.0);\n"
+    "    color.rgb = mix(u_fogColor.rgb, color.rgb, v_fog);\n"
+    "    DoAlphaTest(color.a);\n"
+    "    FRAGCOLOR(color);\n"
+    "}\n";
 
-// 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material SetSurfacePropertiesWithSpecular fills in, and the surface
-// RestoreSurfaceProperties puts back. They're the file's .data (8d12d8-8d132c), in definition order; asm's unnamed
-// labels inside material were its colours' members, each colour's alpha 1.0f
-D3DMATERIAL9 material = {{0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, 0.0f};
-RwSurfaceProperties surfaceProps = {1.0f, 0.0f, 0.0f};
-// real name unknown: named from its value and its use in RestoreSurfaceProperties (was unk_8d1328)
-RwRGBA whiteColour = {255, 255, 255, 255};
+static rw::gl3::Shader* s_pipeShader;
+static rw::gl3::Shader* s_pipeShaderNoAT;
+static rw::gl3::Shader* s_pipeShaderFullLight;
+static rw::gl3::Shader* s_pipeShaderFullLightNoAT;
+static int32 s_pipeOpenCount;
 
-void D3D9RenderNotLit(RxD3D9ResEntryHeader* resEntryHeader, RxD3D9InstanceData* instancedData)
+static int32 u_pipeEnv = -1;
+static int32 u_pipeEnvFactor = -1;
+static int32 u_pipeEnvXform = -1;
+static int32 u_pipeSpec = -1;
+static int32 u_pipeSpecDir = -1;
+static int32 u_pipeCamNormal = -1;
+
+// the specular light's direction (the original's specularLight, a D3DLIGHT9)
+static float s_specularDir[4];
+
+void CustomPipeRegisterUniforms()
 {
-    _rwD3D9SetPixelShader(NULL);
-    _rwD3D9SetVertexShader(instancedData->vertexShader);
+    if (u_pipeEnv >= 0)
+        return;
 
-    if (resEntryHeader->indexBuffer != NULL)
-        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices, instancedData->startIndex, instancedData->numPrimitives);
-    else
-        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
+    u_pipeEnv = rw::gl3::registerUniform("u_pipeEnv", rw::gl3::UNIFORM_VEC4);
+    u_pipeEnvFactor = rw::gl3::registerUniform("u_pipeEnvFactor", rw::gl3::UNIFORM_VEC4);
+    u_pipeEnvXform = rw::gl3::registerUniform("u_pipeEnvXform", rw::gl3::UNIFORM_VEC4);
+    u_pipeSpec = rw::gl3::registerUniform("u_pipeSpec", rw::gl3::UNIFORM_VEC4);
+    u_pipeSpecDir = rw::gl3::registerUniform("u_pipeSpecDir", rw::gl3::UNIFORM_VEC4);
+    u_pipeCamNormal = rw::gl3::registerUniform("u_pipeCamNormal", rw::gl3::UNIFORM_MAT4);
 }
 
-// PreLit ends with NotLit's statements written out: by cl 13's inliner model (#2452) a call to NotLit here has
-// weight 77 at f = 1, over the 74 limit, and lowering its cost would inline the render callback's call too (#837)
-void D3D9RenderPreLit(RxD3D9ResEntryHeader* resEntryHeader, RxD3D9InstanceData* instancedData, RwUInt32 flags, RwTexture* texture)
+bool CustomPipeOpen()
 {
-    if (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2))
-    {
-        RwD3D9SetTexture(texture, 0);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-    }
-    else
-    {
-        RwD3D9SetTexture(NULL, 0);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-    }
+    if (s_pipeOpenCount++ > 0)
+        return true;
 
-    _rwD3D9SetPixelShader(NULL);
-    _rwD3D9SetVertexShader(instancedData->vertexShader);
+    CustomPipeRegisterUniforms();
 
-    if (resEntryHeader->indexBuffer != NULL)
-        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices, instancedData->startIndex, instancedData->numPrimitives);
-    else
-        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
+    const char* vs[] = {rw::gl3::shaderDecl, rw::gl3::header_vert_src, s_pipeVertSrc, NULL};
+    const char* vsFullLight[] = {rw::gl3::shaderDecl, "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n", rw::gl3::header_vert_src, s_pipeVertSrc, NULL};
+    const char* fs[] = {rw::gl3::shaderDecl, rw::gl3::header_frag_src, s_pipeFragSrc, NULL};
+    const char* fsNoAT[] = {rw::gl3::shaderDecl, "#define NO_ALPHATEST\n", rw::gl3::header_frag_src, s_pipeFragSrc, NULL};
+
+    s_pipeShader = rw::gl3::Shader::create(vs, fs);
+    s_pipeShaderNoAT = rw::gl3::Shader::create(vs, fsNoAT);
+    s_pipeShaderFullLight = rw::gl3::Shader::create(vsFullLight, fs);
+    s_pipeShaderFullLightNoAT = rw::gl3::Shader::create(vsFullLight, fsNoAT);
+
+    return s_pipeShader && s_pipeShaderNoAT && s_pipeShaderFullLight && s_pipeShaderFullLightNoAT;
 }
 
-// 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
-// RwD3D9SetSurfaceProperties does it. Not in Android's source, so its name is invented
-// real name unknown: named from what it does, after RwD3D9SetSurfaceProperties (was sub_5da790)
-RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties* pSurfaceProps, const RwRGBA* pColor, RwUInt32 flags, float fSpecular, float fPower)
+void CustomPipeClose()
 {
-    material.Specular.b = fSpecular;
-    material.Specular.g = fSpecular;
-    material.Specular.r = fSpecular;
-    material.Power = fPower;
+    if (s_pipeOpenCount <= 0 || --s_pipeOpenCount > 0)
+        return;
 
-    flags &= rxGEOMETRY_MODULATE | rxGEOMETRY_PRELIT;
-
-    if ((flags & rxGEOMETRY_MODULATE) && *(const RwUInt32*)pColor != 0xFFFFFFFF)
+    rw::gl3::Shader** shaders[] = {&s_pipeShader, &s_pipeShaderNoAT, &s_pipeShaderFullLight, &s_pipeShaderFullLightNoAT};
+    for (rw::gl3::Shader** ppShader : shaders)
     {
-        float fDiffuse = pSurfaceProps->diffuse * (1.0f / 255.0f);
-        material.Diffuse.r = pColor->red * fDiffuse;
-        material.Diffuse.g = pColor->green * fDiffuse;
-        material.Diffuse.b = pColor->blue * fDiffuse;
-        material.Diffuse.a = pColor->alpha * (1.0f / 255.0f);
-
-        float fAmbient = pSurfaceProps->ambient * (1.0f / 255.0f);
-
-        if (flags & rxGEOMETRY_PRELIT)
+        if (*ppShader)
         {
-            RwD3D9SetRenderState(D3DRS_AMBIENT, D3DCOLOR_ARGB(pColor->alpha, pColor->red, pColor->green, pColor->blue));
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, TRUE);
-            RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_COLOR1);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+            (*ppShader)->destroy();
+            *ppShader = NULL;
+        }
+    }
+}
 
-            material.Ambient.r = 0.0f;
-            material.Ambient.g = 0.0f;
-            material.Ambient.b = 0.0f;
+void CustomPipeSetSpecularLight(const rw::V3d& dir)
+{
+    s_specularDir[0] = dir.x;
+    s_specularDir[1] = dir.y;
+    s_specularDir[2] = dir.z;
+    s_specularDir[3] = 0.0f;
+}
 
-            material.Emissive.r = pColor->red * AmbientSaturated.red * fAmbient;
-            material.Emissive.g = pColor->green * AmbientSaturated.green * fAmbient;
-            material.Emissive.b = pColor->blue * AmbientSaturated.blue * fAmbient;
+// world normals to d3d's camera space: x = -right, y = up, z = at (rw's camera looks down at, its right points left)
+static void SetCameraNormalMatrix()
+{
+    float m[16] = {0.0f};
+    rw::Camera* pCamera = rw::engine->currentCamera;
+    if (pCamera)
+    {
+        const rw::Matrix* pLtm = pCamera->getFrame()->getLTM();
+        m[0] = -pLtm->right.x;
+        m[4] = -pLtm->right.y;
+        m[8] = -pLtm->right.z;
+        m[1] = pLtm->up.x;
+        m[5] = pLtm->up.y;
+        m[9] = pLtm->up.z;
+        m[2] = pLtm->at.x;
+        m[6] = pLtm->at.y;
+        m[10] = pLtm->at.z;
+    }
+    m[15] = 1.0f;
+    rw::gl3::setUniform(u_pipeCamNormal, m);
+}
+
+void CustomPipeRender(rw::Atomic* pAtomic, rw::gl3::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
+{
+    static const rw::RGBA black = {0, 0, 0, 255};
+
+    const uint32 flags = pAtomic->geometry->flags;
+    rw::gl3::setWorldMatrix(pAtomic->getFrame()->getLTM());
+    const int32 vsBits = rw::gl3::lightingCB(pAtomic);
+    // the original reads d3d's lighting state, which rw's lighting callback turns on for geometry with normals and lights
+    const bool lighting = (flags & rw::Geometry::LIGHT) != 0;
+    const bool noLighting = !lighting && !(flags & rw::Geometry::PRELIT);
+
+    SetCameraNormalMatrix();
+    rw::gl3::setUniform(u_pipeSpecDir, s_specularDir);
+
+    rw::gl3::setupVertexInput(pHeader);
+
+    rw::gl3::InstanceData* pInst = pHeader->inst;
+    for (int32 n = pHeader->numMeshes; n > 0; n--, pInst++)
+    {
+        rw::Material* pMaterial = pInst->material;
+
+        CPipeMeshParams params;
+        memset(&params, 0, sizeof(params));
+        rw::RGBA colour = pMaterial->color;
+        getParams(pAtomic, pInst, &params, &colour);
+
+        if (!lighting)
+        {
+            params.fSpecular = 0.0f;
+            params.fSpecPower = 0.0f;
+        }
+
+        if (noLighting)
+        {
+            // the original draws these black, with no texture
+            rw::gl3::setMaterial(black, pMaterial->surfaceProps);
+            rw::gl3::setTexture(0, NULL);
+            params.envMode = PIPE_ENV_NONE;
         }
         else
         {
-            RwD3D9SetRenderState(D3DRS_AMBIENT, 0xFFFFFFFF);
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, FALSE);
-            RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-
-            material.Ambient.r = pColor->red * AmbientSaturated.red * fAmbient;
-            material.Ambient.g = pColor->green * AmbientSaturated.green * fAmbient;
-            material.Ambient.b = pColor->blue * AmbientSaturated.blue * fAmbient;
-
-            material.Emissive.r = 0.0f;
-            material.Emissive.g = 0.0f;
-            material.Emissive.b = 0.0f;
+            rw::gl3::setMaterial(flags, colour, pMaterial->surfaceProps);
+            rw::gl3::setTexture(0, (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pMaterial->texture : NULL);
         }
-    }
-    else
-    {
-        float fDiffuse = pSurfaceProps->diffuse;
-        material.Diffuse.r = fDiffuse;
-        material.Diffuse.g = fDiffuse;
-        material.Diffuse.b = fDiffuse;
-        material.Diffuse.a = 1.0f;
 
-        RwD3D9SetRenderState(D3DRS_AMBIENT, 0xFFFFFFFF);
-        RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
-
-        if (flags & rxGEOMETRY_PRELIT)
+        float env[4] = {(float)params.envMode, params.envFactorDiffuse ? 1.0f : 0.0f, 0.0f, 0.0f};
+        float spec[4] = {params.fSpecular, params.fSpecPower, 0.0f, 0.0f};
+        rw::gl3::setUniform(u_pipeEnv, env);
+        rw::gl3::setUniform(u_pipeEnvFactor, params.envFactor);
+        rw::gl3::setUniform(u_pipeEnvXform, params.envXform);
+        rw::gl3::setUniform(u_pipeSpec, spec);
+        if (params.envMode != PIPE_ENV_NONE)
         {
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, TRUE);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
+            rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
+            rw::gl3::setTexture(1, params.pEnvTexture);
+        }
+
+        rw::SetRenderState(rw::VERTEXALPHA, pInst->vertexAlpha || pMaterial->color.alpha != 0xFF);
+
+        // the specular light is a directional, so it needs the shader with all lights
+        if ((vsBits & rw::gl3::VSLIGHT_MASK) == 0 && params.fSpecular <= 0.0f)
+        {
+            if (rw::gl3::getAlphaTest())
+                s_pipeShader->use();
+            else
+                s_pipeShaderNoAT->use();
         }
         else
         {
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, FALSE);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-
-            material.Emissive.r = 0.0f;
-            material.Emissive.g = 0.0f;
-            material.Emissive.b = 0.0f;
+            if (rw::gl3::getAlphaTest())
+                s_pipeShaderFullLight->use();
+            else
+                s_pipeShaderFullLightNoAT->use();
         }
 
-        if (pSurfaceProps->ambient != 1.0f)
-        {
-            material.Ambient.r = AmbientSaturated.red * pSurfaceProps->ambient;
-            material.Ambient.g = AmbientSaturated.green * pSurfaceProps->ambient;
-            material.Ambient.b = AmbientSaturated.blue * pSurfaceProps->ambient;
-        }
-        else
-        {
-            material.Ambient.r = AmbientSaturated.red;
-            material.Ambient.g = AmbientSaturated.green;
-            material.Ambient.b = AmbientSaturated.blue;
-        }
+        rw::gl3::drawInst(pHeader, pInst);
+
+        if (params.envMode != PIPE_ENV_NONE)
+            rw::gl3::setTexture(1, NULL);
     }
 
-    RwD3D9SetMaterial(&material);
-
-    return TRUE;
+    rw::gl3::teardownVertexInput(pHeader);
 }
 
-// 0x5DAAC0: not in Android's source, so its name is invented
-void RestoreSurfaceProperties() // real name unknown: named from what it does (was sub_5daac0)
+rw::gl3::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rw::gl3::InstanceDataHeader*))
 {
-    RwD3D9SetSurfaceProperties(&surfaceProps, &whiteColour, rxGEOMETRY_MODULATE >> 1);
+    if (!CustomPipeOpen())
+        return NULL;
+
+    rw::gl3::ObjPipeline* pipe = rw::gl3::ObjPipeline::create();
+    if (!pipe)
+        return NULL;
+
+    pipe->instanceCB = rw::gl3::defaultInstanceCB;
+    pipe->uninstanceCB = rw::gl3::defaultUninstanceCB;
+    pipe->renderCB = renderCB;
+    pipe->pluginID = pipeId;
+    pipe->pluginData = pipeId;
+    return pipe;
+}
+
+rw::Texture* GetFXMatEnvTexture(rw::Material* pMaterial)
+{
+    if (!pMaterial)
+        return NULL;
+
+    rw::MatFX* pMatFX = rw::MatFX::get(pMaterial);
+    if (!pMatFX)
+        return NULL;
+
+    return pMatFX->getEnvTexture();
 }

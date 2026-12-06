@@ -948,8 +948,8 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* pPed)
         return m_pSubTask;
     }
 
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WALK);
-    CAnimBlendAssociation* pTargetAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pTargetPed->m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation* pTargetAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pTargetPed->m_pRwObject, ANIM_STD_WALK);
 
     int eTargetMoveState = m_pTargetPed->GetPedIntelligence()->GetMoveStateFromGoToTask();
     bool bTargetIsMoving = eTargetMoveState == PEDMOVE_WALK || eTargetMoveState == PEDMOVE_RUN || eTargetMoveState == PEDMOVE_SPRINT;

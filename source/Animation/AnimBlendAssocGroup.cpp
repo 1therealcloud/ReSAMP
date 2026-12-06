@@ -49,14 +49,14 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName)
             continue;
         }
 
-        RpClump* pClump = (RpClump*)pModelInfo->CreateInstance();
+        rw::Clump* pClump = (rw::Clump*)pModelInfo->CreateInstance();
         RpAnimBlendClumpInit(pClump);
 
         m_aAssociationArray[i].Init(pClump, pHierarchy);
 
         if (IsClumpSkinned(pClump))
-            RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
-        RpClumpDestroy(pClump);
+            FORLIST(lnk, pClump->atomics) if (!AtomicRemoveAnimFromSkinCB(rw::Atomic::fromClump(lnk), NULL)) break;
+        pClump->destroy();
 
         m_aAssociationArray[i].SetAnimId(i + m_idOffset);
         m_aAssociationArray[i].SetAnimGrp(m_grpId);
@@ -112,14 +112,14 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, const 
         if (pModelInfo == NULL)
             continue;
 
-        RpClump* pClump = (RpClump*)pModelInfo->CreateInstance();
+        rw::Clump* pClump = (rw::Clump*)pModelInfo->CreateInstance();
         RpAnimBlendClumpInit(pClump);
 
         m_aAssociationArray[m_numAssociations].Init(pClump, pHierarchy);
 
         if (IsClumpSkinned(pClump))
-            RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
-        RpClumpDestroy(pClump);
+            FORLIST(lnk, pClump->atomics) if (!AtomicRemoveAnimFromSkinCB(rw::Atomic::fromClump(lnk), NULL)) break;
+        pClump->destroy();
 
         m_aAssociationArray[m_numAssociations].SetAnimId(i + m_idOffset);
         m_aAssociationArray[m_numAssociations].SetAnimGrp(m_grpId);
@@ -128,7 +128,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, const 
     }
 }
 
-void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, RpClump* pClump)
+void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, rw::Clump* pClump)
 {
     DestroyAssociations();
 
@@ -149,7 +149,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, RpClum
     m_numAssociations = m_pAnimBlock->m_numAnims;
 }
 
-void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, RpClump* pClump, const char** ppRequiredAnims, int32 num)
+void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, rw::Clump* pClump, const char** ppRequiredAnims, int32 num)
 {
     DestroyAssociations();
 

@@ -25,13 +25,12 @@
 #include "InteriorGroup.h"
 #include "InteriorManager.h"
 
-#include <rwcore.h>
 
 Interior_c::Interior_c() {}
 
 Interior_c::~Interior_c() {}
 
-int32 Interior_c::Init(RwV3d* pos)
+int32 Interior_c::Init(rw::V3d* pos)
 {
     CalcMatrix(pos);
 
@@ -121,10 +120,10 @@ bool Interior_c::GetBoundingBox(FurnitureEntity_c* pFurnitureEntity, CVector* pC
         FindBoundingBox(tileX, tileY, &minX, &maxX, &minY, &maxY, &tileInfo[0][0]);
 
         const float fTolerance = CPedGeometryAnalyser::ms_fPedNominalRadius;
-        GetTileCentre(minX - 0.5f - fTolerance, maxY + 0.5f + fTolerance, (RwV3d*)&pCorner[0]);
-        GetTileCentre(minX - 0.5f - fTolerance, minY - 0.5f - fTolerance, (RwV3d*)&pCorner[1]);
-        GetTileCentre(maxX + 0.5f + fTolerance, minY - 0.5f - fTolerance, (RwV3d*)&pCorner[2]);
-        GetTileCentre(maxX + 0.5f + fTolerance, maxY + 0.5f + fTolerance, (RwV3d*)&pCorner[3]);
+        GetTileCentre(minX - 0.5f - fTolerance, maxY + 0.5f + fTolerance, (rw::V3d*)&pCorner[0]);
+        GetTileCentre(minX - 0.5f - fTolerance, minY - 0.5f - fTolerance, (rw::V3d*)&pCorner[1]);
+        GetTileCentre(maxX + 0.5f + fTolerance, minY - 0.5f - fTolerance, (rw::V3d*)&pCorner[2]);
+        GetTileCentre(maxX + 0.5f + fTolerance, maxY + 0.5f + fTolerance, (rw::V3d*)&pCorner[3]);
 
         return true;
     }
@@ -167,14 +166,14 @@ void Interior_c::FindBoundingBox(int32 x, int32 y, int32* minX, int32* maxX, int
     }
 }
 
-bool Interior_c::IsPtInside(RwV3d* pos, float widthBias, float depthBias, float heightBias)
+bool Interior_c::IsPtInside(rw::V3d* pos, float widthBias, float depthBias, float heightBias)
 {
-    RwV3d vec;
-    RwV3dSub(&vec, pos, &m_mat.pos);
+    rw::V3d vec;
+    vec = rw::sub(*pos, m_mat.pos);
 
-    float dotWidth = CMaths::Abs(RwV3dDotProduct(&vec, &m_mat.right));
-    float dotDepth = CMaths::Abs(RwV3dDotProduct(&vec, &m_mat.up));
-    float dotHeight = CMaths::Abs(RwV3dDotProduct(&vec, &m_mat.at));
+    float dotWidth = CMaths::Abs(rw::dot(vec, m_mat.right));
+    float dotDepth = CMaths::Abs(rw::dot(vec, m_mat.up));
+    float dotHeight = CMaths::Abs(rw::dot(vec, m_mat.at));
 
     if (dotWidth > m_box->m_width * 0.5f + widthBias || dotDepth > m_box->m_depth * 0.5f + depthBias || dotHeight > m_box->m_height * 0.5f + heightBias)
         return false;
@@ -182,21 +181,21 @@ bool Interior_c::IsPtInside(RwV3d* pos, float widthBias, float depthBias, float 
     return true;
 }
 
-void Interior_c::CalcMatrix(RwV3d* pos)
+void Interior_c::CalcMatrix(rw::V3d* pos)
 {
-    RwV3d rotAxis = {0.0f, 0.0f, 1.0f};
+    rw::V3d rotAxis = {0.0f, 0.0f, 1.0f};
 
-    RwMatrixSetIdentityMacro(&m_mat);
-    RwMatrixRotate(&m_mat, &rotAxis, m_box->m_rot, rwCOMBINEREPLACE);
-    RwMatrixTranslate(&m_mat, pos, rwCOMBINEPOSTCONCAT);
+    m_mat.setIdentity();
+    m_mat.rotate(&rotAxis, m_box->m_rot, rw::COMBINEREPLACE);
+    m_mat.translate(pos, rw::COMBINEPOSTCONCAT);
 
     // m_mat is passed as both matrices
-    RwMatrixMultiply(&m_mat, &m_mat, m_pInteriorGroup->GetEntity()->GetRwMatrix());
+    rw::Matrix::mult(&m_mat, &m_mat, m_pInteriorGroup->GetEntity()->GetRwMatrix());
 }
 
 void Interior_c::CalcExitPts()
 {
-    RwV3d internalPos;
+    rw::V3d internalPos;
 
     if (m_box->m_door > -1)
     {
@@ -241,7 +240,7 @@ void Interior_c::CalcExitPts()
         m_exitPts[0].pos.y = internalPos.y;
         m_exitPts[0].pos.z = internalPos.z;
 
-        RwV3d doorPos;
+        rw::V3d doorPos;
         GetTileCentre(doorTileX, -0.25f, &doorPos);
         m_exitPts[1].pos.x = doorPos.x;
         m_exitPts[1].pos.y = doorPos.y;
@@ -284,7 +283,7 @@ void Interior_c::CalcExitPts()
         m_exitPts[2].pos.y = internalPos.y;
         m_exitPts[2].pos.z = internalPos.z;
 
-        RwV3d doorPos;
+        rw::V3d doorPos;
         GetTileCentre(-0.25f, doorTileY, &doorPos);
         m_exitPts[3].pos.x = doorPos.x;
         m_exitPts[3].pos.y = doorPos.y;
@@ -335,7 +334,7 @@ void Interior_c::CalcExitPts()
         m_exitPts[4].pos.y = internalPos.y;
         m_exitPts[4].pos.z = internalPos.z;
 
-        RwV3d doorPos;
+        rw::V3d doorPos;
         GetTileCentre(doorTileX, m_box->m_depth - 1 + 0.25f, &doorPos);
         m_exitPts[5].pos.x = doorPos.x;
         m_exitPts[5].pos.y = doorPos.y;
@@ -378,7 +377,7 @@ void Interior_c::CalcExitPts()
         m_exitPts[6].pos.y = internalPos.y;
         m_exitPts[6].pos.z = internalPos.z;
 
-        RwV3d doorPos;
+        rw::V3d doorPos;
         GetTileCentre(m_box->m_width - 1 + 0.25f, doorTileY, &doorPos);
         m_exitPts[7].pos.x = doorPos.x;
         m_exitPts[7].pos.y = doorPos.y;
@@ -390,7 +389,7 @@ bool Interior_c::IsVisible()
 {
     CVector camPos = TheCamera.GetPosition();
 
-    if (IsPtInside((RwV3d*)&camPos, 5.0f, 5.0f, 0.0f))
+    if (IsPtInside((rw::V3d*)&camPos, 5.0f, 5.0f, 0.0f))
         return true;
 
     if (m_box->m_door > 0)
@@ -1009,13 +1008,13 @@ int32 Interior_c::GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size)
     return numEmpty;
 }
 
-void Interior_c::GetTileCentre(float x, float y, RwV3d* centre)
+void Interior_c::GetTileCentre(float x, float y, rw::V3d* centre)
 {
     centre->x = (-m_box->m_width * 0.5f) + x + 0.5f;
     centre->y = (-m_box->m_depth * 0.5f) + y + 0.5f;
     centre->z = (-m_box->m_height * 0.5f);
 
-    RwV3dTransformPoints(centre, centre, 1, &m_mat);
+    rw::V3d::transformPoints(centre, centre, 1, &m_mat);
 }
 
 bool Interior_c::FindEmptyTiles(int32 w, int32 h, int32* x, int32* y)
@@ -1046,7 +1045,7 @@ void Interior_c::AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offset
     {
         if (GetTileStatus(tileX, tileY) == TILE_ROUTE || GetTileStatus(tileX, tileY) == TILE_DOORWAY)
         {
-            RwV3d pos;
+            rw::V3d pos;
             GetTileCentre(tileX + offsetX, tileY + offsetY, &pos);
 
             m_gotoPts[m_numGotoPts].pos = pos;

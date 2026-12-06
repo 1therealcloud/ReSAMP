@@ -3,7 +3,6 @@
 
 #include "dma.h"
 
-#include <rwcore.h>
 
 // CPad::Phase's values, the PS2 pad's set-up steps
 enum
@@ -79,7 +78,7 @@ public:
     bool m_bMsFirstXButton;
     bool m_bMsSecondXButton;
     float m_fWheelMoved;
-    RwV2d m_AmountMoved;
+    rw::V2d m_AmountMoved;
     CMouseControllerState();
     void Clear();
     bool CheckForInput();
@@ -550,7 +549,7 @@ public:
     bool GetRightArrowJustUp();
     // Frontend_PC.cpp, its only user, defines it
     bool GetLeftArrow();
-    static RwInt32* EditCodesForControls(RwInt32* pRwKeyCode, int32 MaxCodeLength);
+    static int32* EditCodesForControls(int32* pRwKeyCode, int32 MaxCodeLength);
     bool DPadLeftDown()
     {
         return NewState.DPadLeft ? true : false;
@@ -613,7 +612,7 @@ public:
     {
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }
-    RwV2d GetAmountMouseMoved()
+    rw::V2d GetAmountMouseMoved()
     {
         return NewMouseControllerState.m_AmountMoved;
     }

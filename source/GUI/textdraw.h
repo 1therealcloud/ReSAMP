@@ -2,7 +2,6 @@
 
 #include <windows.h>
 
-#include <rwcore.h>
 
 #include <stddef.h>
 
@@ -89,10 +88,10 @@ static_assert(offsetof(TextDrawState, hovered) == 0x9d1, "TextDrawState::hovered
 static_assert(sizeof(CTextDraw) == 0x9d6, "CTextDraw size");
 
 // texture slots shared by style 4 sprites and style 5 previews, each a CSprite2d's texture
-extern RwTexture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
+extern rw::Texture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
 extern uint32 g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
 
 int GameAllocateTextDrawTexture();
 void GameReleaseTextDrawTexture(int slot);
-void GameDestroyTextDrawTexture(RwTexture* texture);
+void GameDestroyTextDrawTexture(rw::Texture* texture);
 bool GameInitializeTextDrawTextures();

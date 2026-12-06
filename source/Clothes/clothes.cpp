@@ -345,10 +345,10 @@ void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc& clothesDesc)
 
     CPedModelInfo* pPedModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(modelId);
     CClumpModelInfo* pBonesModelInfo = pPedModelInfo;
-    RpClump* pBonesClump = pBonesModelInfo->GetClump();
-    RwTexDictionary* pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
+    rw::Clump* pBonesClump = pBonesModelInfo->GetClump();
+    rw::TexDictionary* pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
 
-    RpClump* pPedClump = CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc);
+    rw::Clump* pPedClump = CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc);
     if (pPedClump)
     {
         RequestMotionGroupAnims();

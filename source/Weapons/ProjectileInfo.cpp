@@ -314,8 +314,8 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
         }
         else if (ProjType == WEAPONTYPE_TEARGAS)
         {
-            RwV3d offset = {0.0f, 0.0f, 0.0f};
-            RwMatrix* pParentMat = ms_apProjectile[i]->GetRwMatrix();
+            rw::V3d offset = {0.0f, 0.0f, 0.0f};
+            rw::Matrix* pParentMat = ms_apProjectile[i]->GetRwMatrix();
             if (pParentMat)
             {
                 gaProjectileInfo[i].m_fxSystem = g_fxMan.CreateFxSystem("teargasAD", &offset, pParentMat, false);

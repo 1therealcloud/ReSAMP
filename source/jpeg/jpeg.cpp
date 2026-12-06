@@ -43,37 +43,38 @@ static void HDWrite(void* context, void* data, int size)
         CFileMgr::Write(gFileId, (char*)data, size);
 }
 
-static void JPegCompressScreen(RwCamera* pCamera, stbi_write_func* func)
+static void JPegCompressScreen(rw::Camera* pCamera, stbi_write_func* func)
 {
-    RwImage* pImage = RsGrabScreen(pCamera);
+    rw::Image* pImage = RsGrabScreen(pCamera);
     if (!pImage)
         return;
 
-    stbi_write_jpg_to_func(func, NULL, pImage->width, pImage->height, JPEG_BYTES_PER_PIXEL, pImage->cpPixels, JPEG_QUALITY);
+    stbi_write_jpg_to_func(func, NULL, pImage->width, pImage->height, JPEG_BYTES_PER_PIXEL, pImage->pixels, JPEG_QUALITY);
 
-    RwImageDestroy(pImage);
+    pImage->destroy();
 }
 
-bool CopyCameraRasterScanlineToTexture(RwRaster* pRaster, int32 scanline, uint32 start_x, uint32 end_x)
+bool CopyCameraRasterScanlineToTexture(rw::Raster* pRaster, int32 scanline, uint32 start_x, uint32 end_x)
 {
     for (uint32 i = start_x; i < end_x; i++)
     {
-        RwRGBA rgb = {gJPegScanline[i * JPEG_BYTES_PER_PIXEL], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 1], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 2], 255};
-        *pDst = RwRGBAToPixel(&rgb, RwRasterGetFormat(pRaster));
+        rw::RGBA rgb = {gJPegScanline[i * JPEG_BYTES_PER_PIXEL], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 1], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 2], 255};
+        // gl3's 32 bit rasters are rgba in memory
+        *pDst = rgb.red | (rgb.green << 8) | (rgb.blue << 16) | ((uint32)rgb.alpha << 24);
         pDst++;
     }
 
     return true;
 }
 
-bool JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size)
+bool JPegDecompressToRaster(rw::Raster* pRaster, const uint8* pData, int32 size)
 {
     int width, height, comp;
     uint8* pPixels = stbi_load_from_memory(pData, size, &width, &height, &comp, JPEG_BYTES_PER_PIXEL);
     if (!pPixels)
         return false;
 
-    pDst = (uint32*)RwRasterLock(pRaster, 0, rwRASTERLOCKWRITE);
+    pDst = (uint32*)pRaster->lock(0, rw::Raster::LOCKWRITE);
 
     int32 rowSize = width * JPEG_BYTES_PER_PIXEL;
     if (rowSize > JPEG_SCANLINE_BUFFER_SIZE)
@@ -87,7 +88,7 @@ bool JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size)
         CopyCameraRasterScanlineToTexture(pRaster, scanline, JPEG_CAPTURE_START_X, JPEG_CAPTURE_END_X);
     }
 
-    RwRasterUnlock(pRaster);
+    pRaster->unlock(0);
     pDst = NULL;
 
     stbi_image_free(pPixels);
@@ -95,7 +96,7 @@ bool JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size)
     return height > 0;
 }
 
-void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* size)
+void JPegCompressScreenToBuffer(rw::Camera* pCamera, char** buffer, unsigned int* size)
 {
     g_tmp_buffer = buffer;
     g_tmp_buffer_size = *size;
@@ -108,7 +109,7 @@ void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* 
 
 // decodes the menu's gallery image: buffer is only checked for NULL, the data comes from
 // FrontEndMenuManager.gallery_image_buffer
-bool JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer)
+bool JPegDecompressToVramFromBuffer(rw::Raster* pRaster, char** buffer)
 {
     if (buffer == NULL)
         return false;
@@ -118,7 +119,7 @@ bool JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer)
     return true;
 }
 
-void JPegCompressScreenToFile(RwCamera* pCamera, const char* pFilename)
+void JPegCompressScreenToFile(rw::Camera* pCamera, const char* pFilename)
 {
     gFileId = CFileMgr::OpenFile(pFilename, "wb");
     if (gFileId <= 0)

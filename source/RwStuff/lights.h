@@ -3,23 +3,21 @@
 
 #include "../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
-extern RpLight* pAmbient;
-extern RpLight* pDirect;
-extern RpLight* pExtraDirectionals[6];
-extern RwRGBAReal AmbientLightColourForFrame;
-extern RwRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects;
-extern RwRGBAReal DirectionalLightColourForFrame;
+extern rw::Light* pAmbient;
+extern rw::Light* pDirect;
+extern rw::Light* pExtraDirectionals[6];
+extern rw::RGBAf AmbientLightColourForFrame;
+extern rw::RGBAf AmbientLightColourForFrame_PedsCarsAndObjects;
+extern rw::RGBAf DirectionalLightColourForFrame;
 
-void SetLightsWithTimeOfDayColour(RpWorld* world);
-void LightsEnable(RwBool enable);
-RpWorld* LightsDestroy(RpWorld* world);
-void WorldReplaceNormalLightsWithScorched(RpWorld* world, float Darkness);
-void WorldReplaceScorchedLightsWithNormal(RpWorld* world);
-void AddAnExtraDirectionalLight(RpWorld* world, float DirX, float DirY, float DirZ, float R, float G, float B);
-void RemoveExtraDirectionalLights(RpWorld* world);
+void SetLightsWithTimeOfDayColour(rw::World* world);
+void LightsEnable(rw::bool32 enable);
+rw::World* LightsDestroy(rw::World* world);
+void WorldReplaceNormalLightsWithScorched(rw::World* world, float Darkness);
+void WorldReplaceScorchedLightsWithNormal(rw::World* world);
+void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float DirZ, float R, float G, float B);
+void RemoveExtraDirectionalLights(rw::World* world);
 void SetAmbientAndDirectionalColours(float Mult);
 void SetFlashyColours(float Mult);
 void SetFlashyColours_Mild(float Mult);
@@ -30,8 +28,8 @@ void ActivateDirectional();
 void SetAmbientColoursToIndicateRoadGroup(int32 Number);
 void SetFullAmbient();
 void SetAmbientColours();
-void SetAmbientColours(RwRGBAReal* pRgba);
-void SetDirectionalColours(RwRGBAReal* pRgba);
+void SetAmbientColours(rw::RGBAf* pRgba);
+void SetDirectionalColours(rw::RGBAf* pRgba);
 void SetLightColoursForPedsCarsAndObjects(float Mult);
 void SetLightsForInfraredVisionHeatObjects();
 void StoreAndSetLightsForInfraredVisionHeatObjects();

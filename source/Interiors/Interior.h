@@ -6,7 +6,6 @@
 #include "../Renderer/2DEffect.h"
 #include "FurnitureManager.h"
 
-#include <rwplcore.h>
 
 class CEntity;
 
@@ -39,7 +38,7 @@ typedef struct
     int8 tileY;
     int8 link1;
     int8 link2;
-    RwV3d pos;
+    rw::V3d pos;
 } GotoPt_t;
 
 // Android's names (its Interior.h)
@@ -59,14 +58,14 @@ public:
     InteriorGroup_c* m_pInteriorGroup;
     int32 m_areaCode;
     CInteriorAttr* m_box;
-    RwMatrix m_mat;
+    rw::Matrix m_mat;
     float m_distSq;
     List_c m_furnitureEntityList;
     uint8 m_tiles[MAX_INTERIOR_TILES][MAX_INTERIOR_TILES];
     CNodeAddress m_exitAddr;
     CNodeAddress m_doorAddr;
-    RwV3d m_exitPos;
-    RwV3d m_doorPos;
+    rw::V3d m_exitPos;
+    rw::V3d m_doorPos;
     int8 m_numGotoPts;
     GotoPt_t m_gotoPts[MAX_INTERIOR_GOTO_PTS];
     GotoPt_t m_exitPts[MAX_INTERIOR_EXIT_PTS];
@@ -75,15 +74,15 @@ public:
     int8 m_style2;
     Interior_c();
     ~Interior_c();
-    int32 Init(RwV3d* pos);
+    int32 Init(rw::V3d* pos);
     void Exit();
     FurnitureEntity_c* GetFurnitureEntity(CEntity* pEntity);
     bool GetBoundingBox(FurnitureEntity_c* pFurnitureEntity, CVector* pCorner);
     void FindBoundingBox(int32 x, int32 y, int32* minX, int32* maxX, int32* minY, int32* maxY, int32* tileInfo);
-    bool IsPtInside(RwV3d* pos, float widthBias, float depthBias, float heightBias);
+    bool IsPtInside(rw::V3d* pos, float widthBias, float depthBias, float heightBias);
 
 private:
-    void CalcMatrix(RwV3d* pos);
+    void CalcMatrix(rw::V3d* pos);
     void CalcExitPts();
     bool IsVisible();
     void Furnish();
@@ -100,7 +99,7 @@ private:
     void SetCornerTiles(int32 wallId, int32 size, int32 status, bool force);
     int32 GetTileStatus(int32 x, int32 y);
     int32 GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size);
-    void GetTileCentre(float x, float y, RwV3d* centre);
+    void GetTileCentre(float x, float y, rw::V3d* centre);
     bool FindEmptyTiles(int32 w, int32 h, int32* x, int32* y);
     void AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offsetY);
     void FurnishShop(int32 subType);

@@ -83,7 +83,6 @@
 #include "pedplacement.h"
 #include "population.h"
 
-#include <rphanim.h>
 
 int32 CPed::nCloseBlockedLosWaitTime = 1500;
 int32 CPed::nFarBlockedLosWaitTime = 3000;
@@ -439,9 +438,9 @@ void CPed::SetModelIndex(uint32 index)
 
     CEntity::SetModelIndex(index);
 
-    RpAnimBlendClumpInit((RpClump*)m_pRwObject);
+    RpAnimBlendClumpInit((rw::Clump*)m_pRwObject);
 
-    RpAnimBlendClumpFillFrameArray((RpClump*)m_pRwObject, m_aPedFrames);
+    RpAnimBlendClumpFillFrameArray((rw::Clump*)m_pRwObject, m_aPedFrames);
 
     CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     SetPedStats(pModelInfo->GetDefaultPedStats());
@@ -458,7 +457,7 @@ void CPed::SetModelIndex(uint32 index)
         m_MoneyCarried = 400;
 
     m_motionAnimGroup = pModelInfo->GetMotionAnimGroup();
-    CAnimManager::AddAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE);
+    CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE);
 
     if (!CanUseTorsoWhenLooking())
         m_ik.SetFlag(PEDIK_TORSO_USED);
@@ -466,7 +465,7 @@ void CPed::SetModelIndex(uint32 index)
     RPANIMBLENDCLUMPDATAPTR(m_pRwObject)->SetVelocityPtr(&m_extractedVelocity.x);
 
     if (pModelInfo->GetHitColModel() == NULL)
-        pModelInfo->CreateHitColModelSkinned((RpClump*)m_pRwObject);
+        pModelInfo->CreateHitColModelSkinned((rw::Clump*)m_pRwObject);
 
     UpdateRpHAnim();
 }
@@ -843,7 +842,7 @@ void CPed::SetMoveAnim()
             else if (m_eMoveState == PEDMOVE_SPRINT)
                 nAnim = ANIM_STD_RUNFAST;
 
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, nAnim);
+            pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, nAnim);
             if (pAnim && !m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask)
                 SetMoveAnimSpeed(pAnim);
         }
@@ -862,7 +861,7 @@ void CPed::SetMoveAnim()
 
     if (m_eMoveState == PEDMOVE_WALK || m_eMoveState == PEDMOVE_RUN || m_eMoveState == PEDMOVE_SPRINT)
     {
-        CAnimBlendAssociation* pTempAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pRwObject, ABA_FLAG_ISPARTIAL);
+        CAnimBlendAssociation* pTempAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pRwObject, ABA_FLAG_ISPARTIAL);
         while (pTempAnim)
         {
             if (!pTempAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) && !pTempAnim->IsFlagSet(ABA_FLAG_USER3))
@@ -880,29 +879,29 @@ void CPed::SetMoveAnim()
     switch (m_eMoveState)
     {
         case PEDMOVE_STILL:
-            pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, MotionAnimGroup, ANIM_STD_IDLE, 4.0f);
+            pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_IDLE, 4.0f);
             break;
         case PEDMOVE_TURN_L:
-            pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
+            pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
             break;
         case PEDMOVE_TURN_R:
-            pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
+            pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
             break;
         case PEDMOVE_WALK:
-            pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, MotionAnimGroup, ANIM_STD_WALK, 1.0f);
+            pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_WALK, 1.0f);
             break;
         case PEDMOVE_RUN:
             if (m_nPedState == PED_FLEE_ENTITY)
-                pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 3.0f);
+                pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 3.0f);
             else
-                pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 1.0f);
+                pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 1.0f);
             break;
         case PEDMOVE_SPRINT:
             if (CPedGroups::IsInPlayersGroup(this) && CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader() &&
                 CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader()->GetMoveState() >= PEDMOVE_RUN)
-                pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_PLAYER_PED, ANIM_STD_RUNFAST, 1.0f);
+                pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_PLAYER_PED, ANIM_STD_RUNFAST, 1.0f);
             else
-                pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUNFAST, 1.0f);
+                pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUNFAST, 1.0f);
             break;
         default:
             break;
@@ -926,7 +925,7 @@ void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* pAnim)
 
 void CPed::StopNonPartialAnims()
 {
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pRwObject);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pRwObject);
     while (pAnim)
     {
         if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
@@ -937,7 +936,7 @@ void CPed::StopNonPartialAnims()
 
 void CPed::RestartNonPartialAnims()
 {
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pRwObject);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pRwObject);
     while (pAnim)
     {
         if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
@@ -1440,9 +1439,9 @@ void CPed::ProcessControl()
             {
                 if (pWeapon->m_pWeaponFxSys == NULL)
                 {
-                    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)GetRwObject());
-                    int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-                    RwMatrix* pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+                    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)GetRwObject());
+                    int32 boneId = pHierarchy->getIndex(BONETAG_R_HAND);
+                    rw::Matrix* pPedHandMat = &pHierarchy->matrices[boneId];
 
                     CVector offsetPos(0.0f, 0.0f, 0.0f);
 
@@ -1470,7 +1469,7 @@ void CPed::ProcessControl()
     if (((CTimer::m_FrameCounter + RandomSeed) % 32) == 0)
         PruneReferences();
 
-    int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)GetRwObject());
+    int32 alpha = CVisibilityPlugins::GetClumpAlpha((rw::Clump*)GetRwObject());
 
     if (m_nPedFlags.bFadeOut)
     {
@@ -1485,7 +1484,7 @@ void CPed::ProcessControl()
             alpha = 255;
     }
 
-    CVisibilityPlugins::SetClumpAlpha((RpClump*)GetRwObject(), alpha);
+    CVisibilityPlugins::SetClumpAlpha((rw::Clump*)GetRwObject(), alpha);
 
     if (m_nPedFlags.bKnockedOffBike)
     {
@@ -1842,7 +1841,7 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
                 fHurtSpdVert = FALL_HURT_SPEED_V * 1.5f;
             }
 
-            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_FALL);
+            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_FALL);
 
             CVector vecLandSpeed = m_vecMoveSpeed;
             if (pEntity->GetIsPhysical())
@@ -2037,11 +2036,11 @@ static void particleProduceFootSplash(CPed* ThePed, const CVector& Position, flo
         pos.x += CGeneral::GetRandomNumberInRange(-SPLASH_RADIUS, SPLASH_RADIUS);
         pos.y += CGeneral::GetRandomNumberInRange(-SPLASH_RADIUS, SPLASH_RADIUS);
 
-        RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
+        rw::V3d zeroVec = {0.0f, 0.0f, 0.0f};
         CVector speed = ThePed->GetMatrix().GetForward() * 1.5f;
 
-        g_fx.m_fxSysSplash->AddParticle((RwV3d*)&pos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-        g_fx.m_fxSysSplash->AddParticle((RwV3d*)&pos, (RwV3d*)&speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+        g_fx.m_fxSysSplash->AddParticle((rw::V3d*)&pos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+        g_fx.m_fxSysSplash->AddParticle((rw::V3d*)&pos, (rw::V3d*)&speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
     }
 }
 
@@ -2078,7 +2077,7 @@ static void particleProduceFootDust(CPed* ThePed, const CVector& Position, float
 
             if (!g_bUsingAnimViewer)
             {
-                g_fx.m_fxSysSmoke2->AddParticle((RwV3d*)&pos, (RwV3d*)&speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+                g_fx.m_fxSysSmoke2->AddParticle((rw::V3d*)&pos, (rw::V3d*)&speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }
@@ -2092,9 +2091,9 @@ void CPed::DoFootLanded(bool left, bool doWobble)
     CVector vec;
 
     if (left)
-        GetBonePosition((RwV3d&)vec, BONETAG_L_FOOT, false);
+        GetBonePosition((rw::V3d&)vec, BONETAG_L_FOOT, false);
     else
-        GetBonePosition((RwV3d&)vec, BONETAG_R_FOOT, false);
+        GetBonePosition((rw::V3d&)vec, BONETAG_R_FOOT, false);
 
     {
         const CVector vecFwd = GetMatrix().GetForward();
@@ -2165,7 +2164,7 @@ void CPed::DoFootLanded(bool left, bool doWobble)
 
 void CPed::PlayFootSteps()
 {
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pRwObject);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pRwObject);
     CAnimBlendAssociation* pWalk = NULL;
     CAnimBlendAssociation* pSkid = NULL;
     float partialBlend = 0.0f;
@@ -2500,7 +2499,7 @@ void CPed::AddWeaponModel(int32 weaponId)
     if (m_pWeaponClump)
         RemoveWeaponModel(-1);
 
-    m_pWeaponClump = (RpClump*)pModelInfo->CreateInstance();
+    m_pWeaponClump = (rw::Clump*)pModelInfo->CreateInstance();
 
     if (m_pWeaponClump)
         m_pWeaponFlashFrame = CClumpModelInfo::GetFrameFromName(m_pWeaponClump, "gunflash");
@@ -2523,9 +2522,9 @@ void CPed::AddWeaponModel(int32 weaponId)
         {
             if (pWeapon->m_pWeaponFxSys == NULL)
             {
-                RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)GetRwObject());
-                int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-                RwMatrix* pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+                rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)GetRwObject());
+                int32 boneId = pHierarchy->getIndex(BONETAG_R_HAND);
+                rw::Matrix* pPedHandMat = &pHierarchy->matrices[boneId];
 
                 CVector offsetPos(0.0f, 0.0f, 0.0f);
 
@@ -2562,9 +2561,9 @@ void CPed::RemoveWeaponModel(int32 weaponId)
             pModelInfo->RemoveRef();
 
             if (IsClumpSkinned(m_pWeaponClump))
-                RpClumpForAllAtomics(m_pWeaponClump, AtomicRemoveAnimFromSkinCB, NULL);
+                FORLIST(lnk, m_pWeaponClump->atomics) if (!AtomicRemoveAnimFromSkinCB(rw::Atomic::fromClump(lnk), NULL)) break;
 
-            RpClumpDestroy(m_pWeaponClump);
+            m_pWeaponClump->destroy();
             m_pWeaponClump = NULL;
             m_pWeaponFlashFrame = NULL;
         }
@@ -2585,7 +2584,7 @@ void CPed::AddGogglesModel(int32 weaponId, bool* pbEffectFlag)
     if (m_pGogglesClump)
         RemoveGogglesModel();
 
-    m_pGogglesClump = (RpClump*)pModelInfo->CreateInstance();
+    m_pGogglesClump = (rw::Clump*)pModelInfo->CreateInstance();
     pModelInfo->AddRef();
 
     m_pbGogglesEffect = pbEffectFlag;
@@ -2600,9 +2599,9 @@ void CPed::RemoveGogglesModel()
         pModelInfo->RemoveRef();
 
         if (IsClumpSkinned(m_pGogglesClump))
-            RpClumpForAllAtomics(m_pGogglesClump, AtomicRemoveAnimFromSkinCB, NULL);
+            FORLIST(lnk, m_pGogglesClump->atomics) if (!AtomicRemoveAnimFromSkinCB(rw::Atomic::fromClump(lnk), NULL)) break;
 
-        RpClumpDestroy(m_pGogglesClump);
+        m_pGogglesClump->destroy();
         m_pGogglesClump = NULL;
 
         if (m_pbGogglesEffect)
@@ -2912,10 +2911,10 @@ bool CPed::DoGunFlash(int32 nDuration, bool bLHand)
 
     {
         float fAngle = CGeneral::GetRandomNumberInRange(-360.0f, 360.0f);
-        RwMatrix* pFlashMatrix = RwFrameGetMatrix(m_pWeaponFlashFrame);
-        RwV3d vPos;
+        rw::Matrix* pFlashMatrix = (&m_pWeaponFlashFrame->matrix);
+        rw::V3d vPos;
 
-        RwMatrixRotate(pFlashMatrix, &CPedIK::XaxisIK, fAngle, rwCOMBINEPRECONCAT);
+        pFlashMatrix->rotate(&CPedIK::XaxisIK, fAngle, rw::COMBINEPRECONCAT);
     }
 
     return true;
@@ -2927,7 +2926,7 @@ void CPed::SetGunFlashAlpha(bool bLHand)
 
     if (m_pWeaponFlashFrame && (m_nGunFlashBlendAmount >= 0 || m_nGunFlashBlendAmount2 >= 0))
     {
-        RpAtomic* pFlashAtomic = (RpAtomic*)GetFirstObject(m_pWeaponFlashFrame);
+        rw::Atomic* pFlashAtomic = (rw::Atomic*)GetFirstObject(m_pWeaponFlashFrame);
         if (pFlashAtomic)
         {
             static int32 FLASH_BLEND_MULT = 350;
@@ -2938,7 +2937,7 @@ void CPed::SetGunFlashAlpha(bool bLHand)
 
             CVehicle::SetComponentAtomicAlpha(pFlashAtomic, nAlpha);
 
-            RpAtomicSetFlags(pFlashAtomic, rpATOMICRENDER);
+            pFlashAtomic->setFlags(rw::Atomic::RENDER);
         }
 
         if (!bLHand && m_nGunFlashBlendAmount == 0)
@@ -2952,10 +2951,10 @@ void CPed::ResetGunFlashAlpha()
 {
     if (m_pWeaponFlashFrame)
     {
-        RpAtomic* pFlashAtomic = (RpAtomic*)GetFirstObject(m_pWeaponFlashFrame);
+        rw::Atomic* pFlashAtomic = (rw::Atomic*)GetFirstObject(m_pWeaponFlashFrame);
         if (pFlashAtomic)
         {
-            RpAtomicSetFlags(pFlashAtomic, 0);
+            pFlashAtomic->setFlags(0);
             CVehicle::SetComponentAtomicAlpha(pFlashAtomic, 0);
         }
     }
@@ -3007,27 +3006,27 @@ float CPed::GetBikeRidingSkill()
     return fBikeSkill;
 }
 
-void CPed::ShoulderBoneRotation(RpClump* pClump)
+void CPed::ShoulderBoneRotation(rw::Clump* pClump)
 {
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
-    RwMatrix* pMatrix;
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    rw::Matrix* pMatrix;
     int32 nBone;
     const int32 rotationOrder = 21;
     // halves the shoulders' x rotation while set
     static bool bPlayerShoulderRotation = true;
     float rx, ry, rz;
-    RwMatrix* pMatrix2;
+    rw::Matrix* pMatrix2;
 
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
-    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = pHierarchy->getIndex(BONETAG_L_BREAST);
+    pMatrix = &pHierarchy->matrices[nBone];
+    nBone = pHierarchy->getIndex(BONETAG_L_UPPERARM);
+    pMatrix2 = &pHierarchy->matrices[nBone];
     *pMatrix = *pMatrix2;
 
     CMatrix mat(pMatrix, false);
 
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = pHierarchy->getIndex(BONETAG_L_CLAVICLE);
+    pMatrix = &pHierarchy->matrices[nBone];
     CMatrix pedMat(pMatrix, false);
     CMatrix invPedMat(Invert(pedMat));
 
@@ -3041,16 +3040,16 @@ void CPed::ShoulderBoneRotation(RpClump* pClump)
     mat = pedMat * mat;
     mat.UpdateRW();
 
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
-    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = pHierarchy->getIndex(BONETAG_R_BREAST);
+    pMatrix = &pHierarchy->matrices[nBone];
+    nBone = pHierarchy->getIndex(BONETAG_R_UPPERARM);
+    pMatrix2 = &pHierarchy->matrices[nBone];
     *pMatrix = *pMatrix2;
 
     mat.Attach(pMatrix, false);
 
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CLAVICLE);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = pHierarchy->getIndex(BONETAG_R_CLAVICLE);
+    pMatrix = &pHierarchy->matrices[nBone];
     pedMat.Attach(pMatrix, false);
     invPedMat = Invert(pedMat);
 
@@ -3102,11 +3101,11 @@ void CPed::PreRenderAfterTest()
     {
         if (m_pWeaponClump && GetPlayerData() && GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN)
         {
-            RwFrame* pBarrelFrame = CClumpModelInfo::GetFrameFromName(m_pWeaponClump, "minigun2");
+            rw::Frame* pBarrelFrame = CClumpModelInfo::GetFrameFromName(m_pWeaponClump, "minigun2");
             if (pBarrelFrame)
             {
                 float fAddAngle = RADTODEG(CTimer::GetTimeStep() * GetPlayerData()->m_fGunSpinSpeed);
-                RwMatrixRotate(RwFrameGetMatrix(pBarrelFrame), &CPedIK::XaxisIK, fAddAngle, rwCOMBINEPRECONCAT);
+                pBarrelFrame->matrix.rotate(&CPedIK::XaxisIK, fAddAngle, rw::COMBINEPRECONCAT);
             }
         }
     }
@@ -3200,12 +3199,12 @@ void CPed::PreRenderAfterTest()
     // MODEL_NULL (peds.ide's `null`): the player's (CJ's) skinned model
     if (GetModelIndex() == MODEL_NULL)
     {
-        ShoulderBoneRotation((RpClump*)m_pRwObject);
+        ShoulderBoneRotation((rw::Clump*)m_pRwObject);
         m_nFlags.bDontUpdateHierarchy = true;
     }
 
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
-    RwMatrix* pMatrix;
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
+    rw::Matrix* pMatrix;
     int32 nBone;
 
     bool bWindyDay = false, bOnBike = false;
@@ -3234,66 +3233,66 @@ void CPed::PreRenderAfterTest()
         if (bWindyDay && CMaths::Abs(fWindMod - 1.0f) > fForwardSpeed)
             fForwardSpeed = CMaths::Abs(fWindMod - 1.0f);
 
-        RwV3d vecScale;
+        rw::V3d vecScale;
         vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeNeckWobble, 1.0f + fForwardSpeed * fBikeNeckWobble);
         vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeNeckWobble, 1.0f + fForwardSpeed * fBikeNeckWobble);
         vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeNeckWobble, 1.0f + fForwardSpeed * fBikeNeckWobble);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_NECK);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_NECK);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->scale(&vecScale, rw::COMBINEPRECONCAT);
 
         vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeBodyWobble, 1.0f + fForwardSpeed * fBikeBodyWobble);
         vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeBodyWobble, 1.0f + fForwardSpeed * fBikeBodyWobble);
         vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeBodyWobble, 1.0f + fForwardSpeed * fBikeBodyWobble);
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_L_CLAVICLE);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->scale(&vecScale, rw::COMBINEPRECONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CLAVICLE);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_R_CLAVICLE);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->scale(&vecScale, rw::COMBINEPRECONCAT);
 
         if (bOnBike || !GetPedIntelligence()->GetTaskJetPack())
         {
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_SPINE1);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+            nBone = pHierarchy->getIndex(BONETAG_SPINE1);
+            pMatrix = &pHierarchy->matrices[nBone];
+            pMatrix->scale(&vecScale, rw::COMBINEPRECONCAT);
         }
 
         vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeUpperArmWobble, 1.0f + fForwardSpeed * fBikeUpperArmWobble);
         vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeUpperArmWobble, 1.0f + fForwardSpeed * fBikeUpperArmWobble);
         vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeUpperArmWobble, 1.0f + fForwardSpeed * fBikeUpperArmWobble);
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_L_UPPERARM);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->scale(&vecScale, rw::COMBINEPRECONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_R_UPPERARM);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->scale(&vecScale, rw::COMBINEPRECONCAT);
     }
 
     // 2: the head (m_nLimbRemoveIndex)
     if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2)
     {
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_HEAD);
+        pMatrix = &pHierarchy->matrices[nBone];
         {
             CVector vZero(0.0f, 0.0f, 0.0f);
-            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_JAW);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BROW);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BROW);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
+            pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
+            nBone = pHierarchy->getIndex(BONETAG_JAW);
+            pMatrix = &pHierarchy->matrices[nBone];
+            pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
+            nBone = pHierarchy->getIndex(BONETAG_L_BROW);
+            pMatrix = &pHierarchy->matrices[nBone];
+            pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
+            nBone = pHierarchy->getIndex(BONETAG_R_BROW);
+            pMatrix = &pHierarchy->matrices[nBone];
+            pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
         }
     }
 
-    RwV3d axis = {0.0f, 0.0f, 1.0f};
+    rw::V3d axis = {0.0f, 0.0f, 1.0f};
     float angleWobble;
     // nothing writes it
     static float wobbleDepth = 5.0f;
@@ -3305,18 +3304,18 @@ void CPed::PreRenderAfterTest()
 
         if (!IsPlayer())
         {
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwMatrixRotate(pMatrix, &axis, angleWobble, rwCOMBINEPRECONCAT);
+            nBone = pHierarchy->getIndex(BONETAG_L_BREAST);
+            pMatrix = &pHierarchy->matrices[nBone];
+            pMatrix->rotate(&axis, angleWobble, rw::COMBINEPRECONCAT);
 
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwMatrixRotate(pMatrix, &axis, angleWobble, rwCOMBINEPRECONCAT);
+            nBone = pHierarchy->getIndex(BONETAG_R_BREAST);
+            pMatrix = &pHierarchy->matrices[nBone];
+            pMatrix->rotate(&axis, angleWobble, rw::COMBINEPRECONCAT);
         }
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_BELLY);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, angleWobble, rwCOMBINEPRECONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_BELLY);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, angleWobble, rw::COMBINEPRECONCAT);
     }
 
     if (CWeather::Earthquake > 0.0f)
@@ -3324,57 +3323,57 @@ void CPed::PreRenderAfterTest()
         float EQuake = CGeneral::GetRandomNumberInRange(-CWeather::Earthquake, CWeather::Earthquake);
         EQuake *= 0.0025f;
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CALF);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_L_CALF);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CALF);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_R_CALF);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOREARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_L_FOREARM);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOREARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_R_FOREARM);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_L_UPPERARM);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_R_UPPERARM);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_L_FOOT);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_R_FOOT);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_L_HAND);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_R_HAND);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+        nBone = pHierarchy->getIndex(BONETAG_HEAD);
+        pMatrix = &pHierarchy->matrices[nBone];
+        pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
     }
 
     // bleed from the neck four frames in eight once the head is off
     if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck && (CTimer::m_FrameCounter & 7) > 3)
     {
-        RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
-        int32 nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
-        RwMatrix* pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
+        int32 nBone = pHierarchy->getIndex(BONETAG_HEAD);
+        rw::Matrix* pMatrix = &pHierarchy->matrices[nBone];
 
         CVector pos(pMatrix->pos);
         CVector vel = 0.6f * GetMatrix().GetUp();
@@ -3395,7 +3394,7 @@ void CPed::PreRenderAfterTest()
         if (fCamDistance < CAM_DISTANCE_NOT_VISIBLE)
         {
             CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-            pModelInfo->AnimatePedColModelSkinnedWorld((RpClump*)m_pRwObject);
+            pModelInfo->AnimatePedColModelSkinnedWorld((rw::Clump*)m_pRwObject);
             CColModel* pColModel = pModelInfo->GetHitColModel();
 
             bool bDisplaySplashes = TRUE;
@@ -3408,7 +3407,7 @@ void CPed::PreRenderAfterTest()
                 bDisplaySplashes = FALSE;
             else if (!IsPedHeadAbovePos(0.3f))
                 bDisplaySplashes = FALSE;
-            else if (RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_IDLE_TIRED))
+            else if (RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_IDLE_TIRED))
                 bDisplaySplashes = FALSE;
 
             CCollisionData* pColData = pColModel->GetCollisionData();
@@ -3474,8 +3473,8 @@ void CPed::Render()
     uint32 alphaTestRef = 1;
     if (IsPlayer())
     {
-        RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)1);
+        alphaTestRef = rw::GetRenderState(rw::ALPHATESTREF);
+        rw::SetRenderState(rw::ALPHATESTREF, 1);
     }
 
     if (m_nPedFlags.bDontRender)
@@ -3534,24 +3533,24 @@ void CPed::Render()
 
     if (m_pGogglesClump)
     {
-        RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
+        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
 
-        RwMatrix* pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD)];
+        rw::Matrix* pNodeMatrix = &pHierarchy->matrices[pHierarchy->getIndex(BONETAG_HEAD)];
 
-        RwFrame* pGogglesFrame = RpClumpGetFrame(m_pGogglesClump);
-        RwMatrix* pGogglesMatrix = RwFrameGetMatrix(pGogglesFrame);
+        rw::Frame* pGogglesFrame = m_pGogglesClump->getFrame();
+        rw::Matrix* pGogglesMatrix = (&pGogglesFrame->matrix);
 
         *pGogglesMatrix = *pNodeMatrix;
 
         CVector vec(0.0f, 0.084f, 0.0f);
 
-        RwV3dTransformPoints((RwV3d*)&vec, (RwV3d*)&vec, 1, pNodeMatrix);
+        rw::V3d::transformPoints((rw::V3d*)&vec, (rw::V3d*)&vec, 1, pNodeMatrix);
 
-        pGogglesMatrix->pos = *(RwV3d*)&vec;
+        pGogglesMatrix->pos = *(rw::V3d*)&vec;
 
-        RwFrameUpdateObjects(pGogglesFrame);
+        pGogglesFrame->updateObjects();
 
-        RpClumpRender(m_pGogglesClump);
+        m_pGogglesClump->render();
     }
 
     if (GetPedIntelligence()->GetTaskJetPack())
@@ -3560,7 +3559,7 @@ void CPed::Render()
     m_nPedFlags.bHasBeenRendered = true;
 
     if (IsPlayer())
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)alphaTestRef);
+        rw::SetRenderState(rw::ALPHATESTREF, alphaTestRef);
 }
 
 void CPed::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol)
@@ -3853,7 +3852,7 @@ void CPed::SetPedPositionInCar()
         float fChassisZPos = 0.0f;
         if (((CAutomobile*)m_pMyVehicle)->m_aCarNodes[1])
         {
-            Matrix2.Attach(RwFrameGetMatrix(((CAutomobile*)m_pMyVehicle)->m_aCarNodes[1]), false);
+            Matrix2.Attach((&(((CAutomobile*)m_pMyVehicle)->m_aCarNodes[1])->matrix), false);
             fChassisZPos = Matrix2.GetTranslate().z;
             Matrix2.Detach();
         }
@@ -4038,7 +4037,7 @@ void CPed::DettachPedFromEntity()
     }
     else
     {
-        CAnimManager::BlendAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
 
         m_nFlags.bUsesCollision = true;
 
@@ -4066,7 +4065,7 @@ void CPed::PositionAttachedPed()
 
     if (m_pAttachToEntity->GetModelIndex() == MODEL_FIRELA && ((CAutomobile*)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_B] && m_vecAttachOffset.z < -900.0f)
     {
-        newMatrix.Attach(RwFrameGetLTM(((CAutomobile*)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_B]), false);
+        newMatrix.Attach((((CAutomobile*)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_B])->getLTM(), false);
         newMatrix.Detach();
         vecAttachOffset = m_vecAttachOffset;
         vecAttachOffset.z += 1000.0f;
@@ -4144,11 +4143,11 @@ void CPed::UpdateStatEnteringVehicle() {}
 
 void CPed::UpdateStatLeavingVehicle() {}
 
-void CPed::GetBonePosition(RwV3d& posn, uint32 boneTag, bool bCalledFromCamera)
+void CPed::GetBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera)
 {
-    RpHAnimHierarchy* pHierarchy;
+    rw::HAnimHierarchy* pHierarchy;
     int32 bone;
-    RwMatrix* pMatrix;
+    rw::Matrix* pMatrix;
 
     if (bCalledFromCamera)
     {
@@ -4164,25 +4163,25 @@ void CPed::GetBonePosition(RwV3d& posn, uint32 boneTag, bool bCalledFromCamera)
         return;
     }
 
-    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
+    pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
     if (pHierarchy == NULL)
     {
         *(CVector*)&posn = GetPosition();
         return;
     }
 
-    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
+    bone = pHierarchy->getIndex(boneTag);
 
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
+    pMatrix = &pHierarchy->matrices[bone];
 
-    posn = *RwMatrixGetPos(pMatrix);
+    posn = *(&pMatrix->pos);
 }
 
-void CPed::GetTransformedBonePosition(RwV3d& posn, uint32 boneTag, bool bCalledFromCamera)
+void CPed::GetTransformedBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera)
 {
-    RpHAnimHierarchy* pHierarchy;
+    rw::HAnimHierarchy* pHierarchy;
     int32 bone;
-    RwMatrix* pMatrix;
+    rw::Matrix* pMatrix;
 
     if (bCalledFromCamera)
     {
@@ -4198,13 +4197,13 @@ void CPed::GetTransformedBonePosition(RwV3d& posn, uint32 boneTag, bool bCalledF
         return;
     }
 
-    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
+    pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
 
-    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
+    bone = pHierarchy->getIndex(boneTag);
 
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
+    pMatrix = &pHierarchy->matrices[bone];
 
-    RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
+    rw::V3d::transformPoints(&posn, &posn, 1, pMatrix);
 }
 
 void CPed::ReleaseCoverPoint()

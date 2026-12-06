@@ -18,8 +18,8 @@ class CPtrList;
 class CTrain;
 class CVehicle;
 class CWanted;
-struct RpAtomic;
-struct RwTexture;
+struct rw::Atomic;
+struct rw::Texture;
 
 class CPlayerPedData
 {
@@ -63,7 +63,7 @@ public:
     float m_fLookPitch;                            // 0x54
     float m_fSkateBoardSpeed;                      // 0x58
     float m_fSkateBoardLean;                       // 0x5c
-    RpAtomic* m_pSpecialAtomic;                    // 0x60
+    rw::Atomic* m_pSpecialAtomic;                    // 0x60
     float m_fGunSpinSpeed;                         // 0x64
     float m_fGunSpinAngle;                         // 0x68
     uint32 m_LastTimeFiring;                       // 0x6c
@@ -197,7 +197,7 @@ public:
     uint16 m_nLastBustMessageNumber;       // 0x156
     CPlayerCrossHair CrossHair;            // 0x158
     char m_skinName[PLAYER_SKIN_NAME_LEN]; // 0x164
-    RwTexture* m_pSkinTexture;             // 0x184
+    rw::Texture* m_pSkinTexture;             // 0x184
     bool m_bParachuteReferenced;           // 0x188
     uint32 m_nRequireParachuteTimer;       // 0x18c
     CPlayerInfo();

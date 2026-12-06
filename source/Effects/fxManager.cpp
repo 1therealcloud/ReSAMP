@@ -28,7 +28,7 @@ bool FxManager_c::Init()
     m_currTempMatrix = 0;
 
     for (int32 i = 0; i < FX_NUM_TEMP_MATRICES; i++)
-        m_pFxMatrices[i] = RwMatrixCreate();
+        m_pFxMatrices[i] = rw::Matrix::create();
 
     m_emitterParticles = new FxEmitterPrt_c[FX_NUM_EMITTER_PARTICLES];
 
@@ -50,7 +50,7 @@ void FxManager_c::Exit()
     CTxdStore::RemoveTxdSlot(m_txdIndex);
 
     for (int32 i = 0; i < FX_NUM_TEMP_MATRICES; i++)
-        RwMatrixDestroy(m_pFxMatrices[i]);
+        m_pFxMatrices[i]->destroy();
 
     m_fxMemPool.Exit();
 }
@@ -66,11 +66,11 @@ FxFrustumInfo_c* FxManager_c::GetFrustumInfo()
 #define FX_RAD2DEG(x) ((x) * (180.0f / 3.14159f))
 #define FX_DEG2RAD(x) ((x) * (3.14159f / 180.0f))
 
-void FxManager_c::CalcFrustumInfo(RwCamera* camPtr)
+void FxManager_c::CalcFrustumInfo(rw::Camera* camPtr)
 {
-    RwMatrix* camMatPtr = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
+    rw::Matrix* camMatPtr = (&camPtr->getFrame()->matrix);
 
-    const RwV2d* pVw = &camPtr->viewWindow;
+    const rw::V2d* pVw = &camPtr->viewWindow;
     float farPlane = camPtr->farPlane;
 
     float dy = CMaths::Sqrt(pVw->x * pVw->x + pVw->y * pVw->y);
@@ -85,10 +85,10 @@ void FxManager_c::CalcFrustumInfo(RwCamera* camPtr)
 
     float x = dw / sa * sb;
 
-    RwV3d c;
-    RwV3dScale(&c, &camMatPtr->at, x);
+    rw::V3d c;
+    c = rw::scale(camMatPtr->at, x);
 
-    RwV3dAdd(&c, &c, &camMatPtr->pos);
+    c = rw::add(c, camMatPtr->pos);
 
     m_frustumInfo.m_boundingSphere.m_center = c;
     m_frustumInfo.m_boundingSphere.m_radius = x;
@@ -100,7 +100,7 @@ void FxManager_c::CalcFrustumInfo(RwCamera* camPtr)
     }
 }
 
-void FxManager_c::Update(RwCamera* camPtr, float deltaTime)
+void FxManager_c::Update(rw::Camera* camPtr, float deltaTime)
 {
     CalcFrustumInfo(camPtr);
 
@@ -121,7 +121,7 @@ void FxManager_c::Update(RwCamera* camPtr, float deltaTime)
     }
 }
 
-void FxManager_c::Render(RwCamera* camPtr, bool doHeatHaze)
+void FxManager_c::Render(rw::Camera* camPtr, bool doHeatHaze)
 {
     float brightness = 1.0f;
 
@@ -130,46 +130,46 @@ void FxManager_c::Render(RwCamera* camPtr, bool doHeatHaze)
 
     m_foundHeatHazeInfo = false;
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
 
     FxSystemBP_c* fxSysBPPtr;
 
     for (fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
         fxSysBPPtr->Render(camPtr, brightness, doHeatHaze);
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetMat, parentMat, forceCreation);
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetPos, parentMat, forceCreation);
 }
 
-bool FxManager_c::ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation)
+bool FxManager_c::ShouldCreate(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation)
 {
     if (forceCreation)
         return true;
 
     if (fxSysBPPtr->m_boundingSphere)
     {
-        RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
+        rw::Matrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
 
         if (parentMat == NULL)
             *pCompositeMat = *offsetMat;
         else
-            RwMatrixMultiply(pCompositeMat, offsetMat, parentMat);
+            rw::Matrix::mult(pCompositeMat, offsetMat, parentMat);
 
         FxSphere_c sphere;
-        RwV3dTransformPoints(&sphere.m_center, &fxSysBPPtr->m_boundingSphere->m_center, 1, pCompositeMat);
+        rw::V3d::transformPoints(&sphere.m_center, &fxSysBPPtr->m_boundingSphere->m_center, 1, pCompositeMat);
         sphere.m_radius = fxSysBPPtr->m_boundingSphere->m_radius;
 
         g_fxMan.FxRwMatrixDestroy(pCompositeMat);
@@ -181,7 +181,7 @@ bool FxManager_c::ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, Rw
     return true;
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation)
 {
     if (fxSysBPPtr == NULL)
         return NULL;
@@ -204,18 +204,18 @@ FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offs
     return fxSysPtr;
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation)
 {
     if (fxSysBPPtr == NULL)
         return NULL;
 
-    RwMatrix* pFxSysMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pFxSysMat = g_fxMan.FxRwMatrixCreate();
 
-    RwMatrixSetIdentityMacro(pFxSysMat);
+    pFxSysMat->setIdentity();
     pFxSysMat->pos.x = offsetPos->x;
     pFxSysMat->pos.y = offsetPos->y;
     pFxSysMat->pos.z = offsetPos->z;
-    RwMatrixUpdate(pFxSysMat);
+    pFxSysMat->update();
 
     if (!ShouldCreate(fxSysBPPtr, pFxSysMat, parentMat, forceCreation))
     {
@@ -313,7 +313,7 @@ Particle_c* FxManager_c::GetParticle(int8 primType)
     return NULL;
 }
 
-void FxManager_c::SetWindData(RwV3d* dir, float* strength)
+void FxManager_c::SetWindData(rw::V3d* dir, float* strength)
 {
     m_windDir = dir;
     m_windStrength = strength;
@@ -343,15 +343,15 @@ void FxManager_c::FreeUpParticle()
     }
 }
 
-RwMatrix* FxManager_c::FxRwMatrixCreate()
+rw::Matrix* FxManager_c::FxRwMatrixCreate()
 {
-    RwMatrix* pReturnMat = m_pFxMatrices[m_currTempMatrix];
+    rw::Matrix* pReturnMat = m_pFxMatrices[m_currTempMatrix];
     m_currTempMatrix++;
     return pReturnMat;
 }
 
 // Android calls TestMatrix(pTempMatrix) first: PC's has no such call
-void FxManager_c::FxRwMatrixDestroy(RwMatrix* pTempMatrix)
+void FxManager_c::FxRwMatrixDestroy(rw::Matrix* pTempMatrix)
 {
     m_currTempMatrix--;
 }

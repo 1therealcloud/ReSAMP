@@ -54,29 +54,29 @@ bool bFudgeNow;
 bool CMirrors::d3dRestored;
 bool CMirrors::bRenderingReflection;
 int32 CMirrors::TypeOfMirror;
-RwRaster* CMirrors::pZBuffer;
-RwRaster* CMirrors::pBuffer;
-RwTexture* gpFinishFlagTex;
+rw::Raster* CMirrors::pZBuffer;
+rw::Raster* CMirrors::pBuffer;
+rw::Texture* gpFinishFlagTex;
 bool CSpecialFX::bSnapShotActive;
 uint32 CSpecialFX::SnapShotFrames;
 bool CSpecialFX::bLiftCam;
 bool CSpecialFX::bVideoCam;
-RwRaster* CLightFxs::backBufferRas;
+rw::Raster* CLightFxs::backBufferRas;
 bool C3dMarkers::IgnoreRenderLimit;
-RwRGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
+rw::RGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
 float C3dMarkers::m_angleDiamond;
 int32 CBrightLights::NumBrightLights;
 int32 CShinyTexts::NumShinyTexts;
-RpClump* C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
+rw::Clump* C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
 int32 C3dMarkers::NumActiveMarkers;
 int32 CCheckpoints::NumActiveCPts;
 int32 CLightFxs::NumActiveLightFxs;
-static RwImVertexIndex StreakIndexList[12];
-static RwIm3DVertex StreakVertices[4];
-RwRGBA C3dMarkers::m_user3dMarkerColor;
+static uint16 StreakIndexList[12];
+static rw::RWDEVICE::Im3DVertex StreakVertices[4];
+rw::RGBA C3dMarkers::m_user3dMarkerColor;
 float CMirrors::MirrorV;
 uint32 CMirrors::MirrorFlags;
-static RwIm2DVertex MirrorVertex[4];
+static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
 // LittleTest
 #include "../Core/Main.h"
@@ -93,7 +93,7 @@ uint16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f, -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
                                       {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f, -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
 
-static RwImVertexIndex MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
+static uint16 MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
 
 int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
 {
@@ -123,53 +123,54 @@ void C3dMarkers::User3dMarkersDraw()
         {
             if (!bRenderStatesWereChanged)
             {
-                RwRenderStateGet(rwRENDERSTATECULLMODE, &CPostEffects::ms_imf.cullMode);
-                RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &CPostEffects::ms_imf.bZTest);
-                RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &CPostEffects::ms_imf.bZWrite);
+                CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
+                CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
+                CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
 
-                RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+                rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
 
                 bRenderStatesWereChanged = true;
             }
 
-            RpClump* pClump = m_pRpClumpArray[MARKER3D_CONE];
+            rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
 
-            RwV3d pos = ms_user3dMarkers[i].pos;
-            RwFrame* pFrame = RpClumpGetFrame(pClump);
+            rw::V3d pos = ms_user3dMarkers[i].pos;
+            rw::Frame* pFrame = pClump->getFrame();
 
             pos.z += 0.25f * CMaths::Sin(DEGTORAD(m_angleDiamond));
 
-            RwFrameSetIdentity(pFrame);
-            RwFrameTranslate(pFrame, &pos, rwCOMBINEREPLACE);
+            pFrame->matrix.setIdentity();
+            pFrame->updateObjects();
+            pFrame->translate(&pos, rw::COMBINEREPLACE);
 
             m_user3dMarkerColor.red = ms_user3dMarkers[i].r;
             m_user3dMarkerColor.green = ms_user3dMarkers[i].g;
             m_user3dMarkerColor.blue = ms_user3dMarkers[i].b;
             m_user3dMarkerColor.alpha = 255;
 
-            RpClumpForAllAtomics(pClump, User3dMarkerAtomicCB, NULL);
+            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
 
-            RpClumpRender(pClump);
+            pClump->render();
         }
     }
 
     if (bRenderStatesWereChanged)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)CPostEffects::ms_imf.cullMode);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)CPostEffects::ms_imf.bZTest);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)CPostEffects::ms_imf.bZWrite);
+        rw::SetRenderState(rw::CULLMODE, CPostEffects::ms_imf.cullMode);
+        rw::SetRenderState(rw::ZTESTENABLE, CPostEffects::ms_imf.bZTest);
+        rw::SetRenderState(rw::ZWRITEENABLE, CPostEffects::ms_imf.bZWrite);
     }
 }
 
-RpAtomic* C3dMarkers::User3dMarkerAtomicCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* C3dMarkers::User3dMarkerAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
+    rw::Geometry* pGeometry = pAtomic->geometry;
 
-    RpMaterial* pMaterial = RpGeometryGetMaterial(pGeometry, 0);
+    rw::Material* pMaterial = pGeometry->matList.materials[0];
 
-    RpMaterialSetColor(pMaterial, &m_user3dMarkerColor);
+    pMaterial->color = m_user3dMarkerColor;
 
     return NULL;
 }
@@ -226,33 +227,34 @@ void C3dMarkers::DirectionArrowsDraw()
         {
             if (!bRenderStatesWereChanged)
             {
-                RwRenderStateGet(rwRENDERSTATECULLMODE, &CPostEffects::ms_imf.cullMode);
-                RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &CPostEffects::ms_imf.bZTest);
-                RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &CPostEffects::ms_imf.bZWrite);
-                RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &CPostEffects::ms_imf.bVertexAlpha);
+                CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
+                CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
+                CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+                CPostEffects::ms_imf.bVertexAlpha = rw::GetRenderState(rw::VERTEXALPHA);
 
-                RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+                rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+                rw::SetRenderState(rw::VERTEXALPHA, FALSE);
 
                 bRenderStatesWereChanged = true;
             }
 
-            RpClump* pClump = m_pRpClumpArray[MARKER3D_CONE];
+            rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
 
-            RwV3d pos = ms_directionArrows[i].pos;
-            RwFrame* pFrame = RpClumpGetFrame(pClump);
+            rw::V3d pos = ms_directionArrows[i].pos;
+            rw::Frame* pFrame = pClump->getFrame();
 
-            RwFrameSetIdentity(pFrame);
-            RwFrameTranslate(pFrame, &pos, rwCOMBINEREPLACE);
+            pFrame->matrix.setIdentity();
+            pFrame->updateObjects();
+            pFrame->translate(&pos, rw::COMBINEREPLACE);
 
             CVector norm;
             norm.x = ms_directionArrows[i].normal.x;
             norm.y = ms_directionArrows[i].normal.y;
             norm.z = ms_directionArrows[i].normal.z;
 
-            CMatrix m_mat(RwFrameGetMatrix(pFrame), false);
+            CMatrix m_mat((&pFrame->matrix), false);
             m_mat.UpdateRW();
 
             CMatrix matrix;
@@ -291,31 +293,31 @@ void C3dMarkers::DirectionArrowsDraw()
 
             matrix.UpdateRW();
 
-            RwFrameUpdateObjects(pFrame);
+            pFrame->updateObjects();
 
             m_user3dMarkerColor.red = 0;
             m_user3dMarkerColor.green = 0;
             m_user3dMarkerColor.blue = 0;
             m_user3dMarkerColor.alpha = 255;
 
-            RpClumpForAllAtomics(pClump, User3dMarkerAtomicCB, NULL);
+            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
 
-            RpClumpRender(pClump);
+            pClump->render();
 
-            RwV3d scale;
+            rw::V3d scale;
             matrix.Scale(0.8f);
 
             matrix.UpdateRW();
-            RwFrameUpdateObjects(pFrame);
+            pFrame->updateObjects();
 
             m_user3dMarkerColor.red = ms_directionArrows[i].r;
             m_user3dMarkerColor.green = ms_directionArrows[i].g;
             m_user3dMarkerColor.blue = ms_directionArrows[i].b;
             m_user3dMarkerColor.alpha = ms_directionArrows[i].a;
 
-            RpClumpForAllAtomics(pClump, User3dMarkerAtomicCB, NULL);
+            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
 
-            RpClumpRender(pClump);
+            pClump->render();
 
             ms_directionArrows[i].bActive = false;
         }
@@ -323,10 +325,10 @@ void C3dMarkers::DirectionArrowsDraw()
 
     if (bRenderStatesWereChanged)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)CPostEffects::ms_imf.cullMode);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)CPostEffects::ms_imf.bZTest);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)CPostEffects::ms_imf.bZWrite);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)CPostEffects::ms_imf.bVertexAlpha);
+        rw::SetRenderState(rw::CULLMODE, CPostEffects::ms_imf.cullMode);
+        rw::SetRenderState(rw::ZTESTENABLE, CPostEffects::ms_imf.bZTest);
+        rw::SetRenderState(rw::ZWRITEENABLE, CPostEffects::ms_imf.bZWrite);
+        rw::SetRenderState(rw::VERTEXALPHA, CPostEffects::ms_imf.bVertexAlpha);
     }
 }
 
@@ -350,14 +352,14 @@ void CSpecialFX::Init()
     StreakIndexList[10] = 2;
     StreakIndexList[11] = 3;
 
-    RwIm3DVertexSetU(&StreakVertices[0], 0.0f);
-    RwIm3DVertexSetV(&StreakVertices[0], 0.0f);
-    RwIm3DVertexSetU(&StreakVertices[1], 1.0f);
-    RwIm3DVertexSetV(&StreakVertices[1], 0.0f);
-    RwIm3DVertexSetU(&StreakVertices[2], 0.0f);
-    RwIm3DVertexSetV(&StreakVertices[2], 0.0f);
-    RwIm3DVertexSetU(&StreakVertices[3], 1.0f);
-    RwIm3DVertexSetV(&StreakVertices[3], 0.0f);
+    StreakVertices[0].setU(0.0f);
+    StreakVertices[0].setV(0.0f);
+    StreakVertices[1].setU(1.0f);
+    StreakVertices[1].setV(0.0f);
+    StreakVertices[2].setU(0.0f);
+    StreakVertices[2].setV(0.0f);
+    StreakVertices[3].setU(1.0f);
+    StreakVertices[3].setV(0.0f);
 
     CMotionBlurStreaks::Init();
     CBrightLights::Init();
@@ -376,7 +378,7 @@ void CSpecialFX::Init()
 
     if (!gpFinishFlagTex)
     {
-        gpFinishFlagTex = RwTextureRead("finishFlag", NULL);
+        gpFinishFlagTex = rw::Texture::read("finishFlag", NULL);
     }
     CTxdStore::PopCurrentTxd();
 
@@ -389,7 +391,7 @@ void CSpecialFX::Shutdown()
 
     if (gpFinishFlagTex)
     {
-        RwTextureDestroy(gpFinishFlagTex);
+        gpFinishFlagTex->destroy();
         gpFinishFlagTex = NULL;
     }
 
@@ -433,20 +435,20 @@ void CSpecialFX::Render2DFXs()
 
         for (ScanLine = 0; ScanLine < RsGlobal.screenHeight; ScanLine += 4)
         {
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
             CSprite2d::Draw2DPolygon(0.0f, ScanLine, RsGlobal.screenWidth, ScanLine, 0.0f, ScanLine + 1, RsGlobal.screenWidth, ScanLine + 1, CRGBA(0, 100, 0, 100));
 
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
             CSprite2d::Draw2DPolygon(0.0f, ScanLine + 2, RsGlobal.screenWidth, ScanLine + 2, 0.0f, ScanLine + 3, RsGlobal.screenWidth, ScanLine + 3, CRGBA(0, 0, 0, 150));
         }
 
         BarPos = (CTimer::GetTimeInMilliseconds() & 2047) * ((RsGlobal.screenHeight + 70.0f) / 2048.0f);
         BarPos -= 70.0f;
 
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
         CSprite2d::Draw2DPolygon(0.0f, BarPos, RsGlobal.screenWidth, BarPos, 0.0f, BarPos + 70.0f, RsGlobal.screenWidth, BarPos + 70.0f, CRGBA(0, 100, 0, 60));
     }
 
@@ -463,20 +465,20 @@ void CSpecialFX::Render2DFXs()
 
         for (ScanLine = 0; ScanLine < RsGlobal.screenHeight; ScanLine += 4)
         {
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
             CSprite2d::Draw2DPolygon(0.0f, ScanLine, RsGlobal.screenWidth, ScanLine, 0.0f, ScanLine + 1, RsGlobal.screenWidth, ScanLine + 1, CRGBA(100, 100, 100, 100));
 
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
             CSprite2d::Draw2DPolygon(0.0f, ScanLine + 2, RsGlobal.screenWidth, ScanLine + 2, 0.0f, ScanLine + 3, RsGlobal.screenWidth, ScanLine + 3, CRGBA(0, 0, 0, 150));
         }
 
         BarPos = (CTimer::GetTimeInMilliseconds() & 2047) * ((RsGlobal.screenHeight + 70.0f) / 2048.0f);
         BarPos -= 70.0f;
 
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
         CSprite2d::Draw2DPolygon(0.0f, BarPos, RsGlobal.screenWidth, BarPos, 0.0f, BarPos + 70.0f, RsGlobal.screenWidth, BarPos + 70.0f, CRGBA(100, 100, 100, 60));
 
         for (int32 C = 0; C < 200; C++)
@@ -509,12 +511,12 @@ void CSpecialFX::Render2DFXs()
                 Flash = 255 - SnapShotFrames * 255 / 10;
                 Flash *= 0.65f;
 
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+                rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+                rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
                 CSprite2d::Draw2DPolygon(0.0f, 0.0f, RsGlobal.screenWidth, 0.0f, 0.0f, RsGlobal.screenHeight, RsGlobal.screenWidth, RsGlobal.screenHeight,
                                          CRGBA(Flash, Flash, Flash, Flash));
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+                rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+                rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
             }
         }
     }
@@ -647,15 +649,15 @@ void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, float SizeArg, uint
 
 void CBulletTraces::Render()
 {
-    RwImVertexIndex traceIndices[12] = {4, 1, 3, 1, 0, 3, 0, 2, 3, 3, 2, 5};
-    RwIm3DVertex traceVertices[6];
+    uint16 traceIndices[12] = {4, 1, 3, 1, 0, 3, 0, 2, 3, 3, 2, 5};
+    rw::RWDEVICE::Im3DVertex traceVertices[6];
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
     for (int32 i = 0; i < MAX_NUM_BULLET_TRACES; i++)
     {
@@ -675,37 +677,49 @@ void CBulletTraces::Render()
             float invLifeRatio = 1.0f - lifeRatio;
 
             float traceAlpha = aTraces[i].Opaqueness * invLifeRatio;
-            RwIm3DVertexSetRGBA(&traceVertices[0], 255, 255, 128, 0);
-            RwIm3DVertexSetRGBA(&traceVertices[1], 255, 255, 128, 0);
-            RwIm3DVertexSetRGBA(&traceVertices[2], 255, 255, 128, 0);
-            RwIm3DVertexSetRGBA(&traceVertices[3], 255, 255, 128, (RwUInt8)traceAlpha);
-            RwIm3DVertexSetRGBA(&traceVertices[4], 255, 255, 128, 0);
-            RwIm3DVertexSetRGBA(&traceVertices[5], 255, 255, 128, 0);
+            traceVertices[0].setColor(255, 255, 128, 0);
+            traceVertices[1].setColor(255, 255, 128, 0);
+            traceVertices[2].setColor(255, 255, 128, 0);
+            traceVertices[3].setColor(255, 255, 128, (uint8)traceAlpha);
+            traceVertices[4].setColor(255, 255, 128, 0);
+            traceVertices[5].setColor(255, 255, 128, 0);
 
             float traceSize = aTraces[i].Size * invLifeRatio;
             CVector scaledOffsetVec = offsetVec * traceSize;
 
             CVector newStartPos = aTraces[i].End - traceVec * traceLength * invLifeRatio;
 
-            RwIm3DVertexSetPos(&traceVertices[0], newStartPos.x, newStartPos.y, newStartPos.z);
-            RwIm3DVertexSetPos(&traceVertices[1], newStartPos.x + scaledOffsetVec.x, newStartPos.y + scaledOffsetVec.y, newStartPos.z + scaledOffsetVec.z);
-            RwIm3DVertexSetPos(&traceVertices[2], newStartPos.x - scaledOffsetVec.x, newStartPos.y - scaledOffsetVec.y, newStartPos.z - scaledOffsetVec.z);
-            RwIm3DVertexSetPos(&traceVertices[3], aTraces[i].End.x, aTraces[i].End.y, aTraces[i].End.z);
-            RwIm3DVertexSetPos(&traceVertices[4], aTraces[i].End.x + scaledOffsetVec.x, aTraces[i].End.y + scaledOffsetVec.y, aTraces[i].End.z + scaledOffsetVec.z);
-            RwIm3DVertexSetPos(&traceVertices[5], aTraces[i].End.x - scaledOffsetVec.x, aTraces[i].End.y - scaledOffsetVec.y, aTraces[i].End.z - scaledOffsetVec.z);
+            traceVertices[0].setX(newStartPos.x);
+            traceVertices[0].setY(newStartPos.y);
+            traceVertices[0].setZ(newStartPos.z);
+            traceVertices[1].setX(newStartPos.x + scaledOffsetVec.x);
+            traceVertices[1].setY(newStartPos.y + scaledOffsetVec.y);
+            traceVertices[1].setZ(newStartPos.z + scaledOffsetVec.z);
+            traceVertices[2].setX(newStartPos.x - scaledOffsetVec.x);
+            traceVertices[2].setY(newStartPos.y - scaledOffsetVec.y);
+            traceVertices[2].setZ(newStartPos.z - scaledOffsetVec.z);
+            traceVertices[3].setX(aTraces[i].End.x);
+            traceVertices[3].setY(aTraces[i].End.y);
+            traceVertices[3].setZ(aTraces[i].End.z);
+            traceVertices[4].setX(aTraces[i].End.x + scaledOffsetVec.x);
+            traceVertices[4].setY(aTraces[i].End.y + scaledOffsetVec.y);
+            traceVertices[4].setZ(aTraces[i].End.z + scaledOffsetVec.z);
+            traceVertices[5].setX(aTraces[i].End.x - scaledOffsetVec.x);
+            traceVertices[5].setY(aTraces[i].End.y - scaledOffsetVec.y);
+            traceVertices[5].setZ(aTraces[i].End.z - scaledOffsetVec.z);
 
-            if (RwIm3DTransform(traceVertices, 6, NULL, rwIM3D_VERTEXRGBA))
+            rw::im3d::Transform(traceVertices, 6, NULL, rw::im3d::VERTEXRGBA);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, traceIndices, 12);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, traceIndices, 12);
+                rw::im3d::End();
             }
         }
     }
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 }
 
 void CBulletTraces::Update()
@@ -758,14 +772,14 @@ void CMotionBlurStreaks::Render()
         {
             if (!bModeSetAllready)
             {
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void*)RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+                rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+                rw::SetRenderState(rw::FOGENABLE, TRUE);
+                rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
                                                                           CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+                rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+                rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
                 bModeSetAllready = true;
             }
@@ -776,8 +790,8 @@ void CMotionBlurStreaks::Render()
 
     if (bModeSetAllready)
     {
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     }
 }
 
@@ -849,20 +863,28 @@ void CRegisteredMotionBlurStreak::Render()
         {
             Intensity = ((3 - i) * 85 / 3) * A / 255.0f;
             IntensityNext = ((2 - i) * 85 / 3) * A / 255.0f;
-            RwIm3DVertexSetRGBA(&StreakVertices[0], R, G, B, Intensity);
-            RwIm3DVertexSetRGBA(&StreakVertices[1], R, G, B, Intensity);
-            RwIm3DVertexSetRGBA(&StreakVertices[2], R, G, B, IntensityNext);
-            RwIm3DVertexSetRGBA(&StreakVertices[3], R, G, B, IntensityNext);
-            RwIm3DVertexSetPos(&StreakVertices[0], FirstPoints[i].x, FirstPoints[i].y, FirstPoints[i].z);
-            RwIm3DVertexSetPos(&StreakVertices[1], SecondPoints[i].x, SecondPoints[i].y, SecondPoints[i].z);
-            RwIm3DVertexSetPos(&StreakVertices[2], FirstPoints[i + 1].x, FirstPoints[i + 1].y, FirstPoints[i + 1].z);
-            RwIm3DVertexSetPos(&StreakVertices[3], SecondPoints[i + 1].x, SecondPoints[i + 1].y, SecondPoints[i + 1].z);
+            StreakVertices[0].setColor(R, G, B, Intensity);
+            StreakVertices[1].setColor(R, G, B, Intensity);
+            StreakVertices[2].setColor(R, G, B, IntensityNext);
+            StreakVertices[3].setColor(R, G, B, IntensityNext);
+            StreakVertices[0].setX(FirstPoints[i].x);
+            StreakVertices[0].setY(FirstPoints[i].y);
+            StreakVertices[0].setZ(FirstPoints[i].z);
+            StreakVertices[1].setX(SecondPoints[i].x);
+            StreakVertices[1].setY(SecondPoints[i].y);
+            StreakVertices[1].setZ(SecondPoints[i].z);
+            StreakVertices[2].setX(FirstPoints[i + 1].x);
+            StreakVertices[2].setY(FirstPoints[i + 1].y);
+            StreakVertices[2].setZ(FirstPoints[i + 1].z);
+            StreakVertices[3].setX(SecondPoints[i + 1].x);
+            StreakVertices[3].setY(SecondPoints[i + 1].y);
+            StreakVertices[3].setZ(SecondPoints[i + 1].z);
 
             LittleTest();
-            if (RwIm3DTransform(StreakVertices, 4, NULL, rwIM3D_VERTEXUV))
+            rw::im3d::Transform(StreakVertices, 4, NULL, rw::im3d::VERTEXUV);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, StreakIndexList, 12);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, StreakIndexList, 12);
+                rw::im3d::End();
             }
         }
     }
@@ -883,12 +905,12 @@ void CBrightLights::Render()
     if (NumBrightLights == 0)
         return;
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
@@ -937,14 +959,11 @@ void CBrightLights::Render()
 
                 for (Vertex = 0; Vertex < 6; Vertex++)
                 {
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
-                                       aBrightLights[CurrentLight].Coors.x + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
-                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x,
-                                       aBrightLights[CurrentLight].Coors.y + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
-                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y,
-                                       aBrightLights[CurrentLight].Coors.z + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
-                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setColor(Red, Green, Blue, Alpha);
+                    (TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
+                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x), TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
+                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y), TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
+                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z));
                 }
 
                 for (Index = 0; Index < 12; Index++)
@@ -964,11 +983,10 @@ void CBrightLights::Render()
                 {
                     float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
                     float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
-                                       aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x + X * aBrightLights[CurrentLight].Side.x,
-                                       aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y + X * aBrightLights[CurrentLight].Side.y,
-                                       aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z + X * aBrightLights[CurrentLight].Side.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setColor(Red, Green, Blue, Alpha);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x + X * aBrightLights[CurrentLight].Side.x);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y + X * aBrightLights[CurrentLight].Side.y);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z + X * aBrightLights[CurrentLight].Side.z);
                 }
 
                 for (Index = 0; Index < 6; Index++)
@@ -987,7 +1005,7 @@ void CBrightLights::Render()
 
     RenderOutGeometryBuffer();
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     NumBrightLights = 0;
 }
 
@@ -996,10 +1014,10 @@ void CBrightLights::RenderOutGeometryBuffer()
     if (TempBufferIndicesStored)
     {
         LittleTest();
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            rw::im3d::End();
         }
 
         TempBufferIndicesStored = TempBufferVerticesStored = 0;
@@ -1041,15 +1059,15 @@ void CShinyTexts::Render()
 {
     uint8 Red, Green, Blue;
     int32 CurrentText;
-    RwTexture* pCurrentTex = NULL;
+    rw::Texture* pCurrentTex = NULL;
 
     if (NumShinyTexts == 0)
         return;
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
@@ -1069,30 +1087,34 @@ void CShinyTexts::Render()
                 if (pCurrentTex != gpHandManTex)
                 {
                     RenderOutGeometryBuffer();
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpHandManTex));
+                    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpHandManTex->raster);
                     pCurrentTex = gpHandManTex;
                 }
 
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Red, Green, Blue, 255);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[CurrentText].Coors1.x, aShinyTexts[CurrentText].Coors1.y,
-                                   aShinyTexts[CurrentText].Coors1.z);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[CurrentText].Tex1U);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[CurrentText].Tex1V);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Red, Green, Blue, 255);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[CurrentText].Coors2.x, aShinyTexts[CurrentText].Coors2.y,
-                                   aShinyTexts[CurrentText].Coors2.z);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[CurrentText].Tex2U);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[CurrentText].Tex2V);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], Red, Green, Blue, 255);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[CurrentText].Coors3.x, aShinyTexts[CurrentText].Coors3.y,
-                                   aShinyTexts[CurrentText].Coors3.z);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[CurrentText].Tex3U);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[CurrentText].Tex3V);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], Red, Green, Blue, 255);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[CurrentText].Coors4.x, aShinyTexts[CurrentText].Coors4.y,
-                                   aShinyTexts[CurrentText].Coors4.z);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[CurrentText].Tex4U);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[CurrentText].Tex4V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(Red, Green, Blue, 255);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(aShinyTexts[CurrentText].Coors1.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(aShinyTexts[CurrentText].Coors1.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(aShinyTexts[CurrentText].Coors1.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setU(aShinyTexts[CurrentText].Tex1U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setV(aShinyTexts[CurrentText].Tex1V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(Red, Green, Blue, 255);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(aShinyTexts[CurrentText].Coors2.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(aShinyTexts[CurrentText].Coors2.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(aShinyTexts[CurrentText].Coors2.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(aShinyTexts[CurrentText].Tex2U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(aShinyTexts[CurrentText].Tex2V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(Red, Green, Blue, 255);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(aShinyTexts[CurrentText].Coors3.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(aShinyTexts[CurrentText].Coors3.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(aShinyTexts[CurrentText].Coors3.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setU(aShinyTexts[CurrentText].Tex3U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setV(aShinyTexts[CurrentText].Tex3V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setColor(Red, Green, Blue, 255);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setX(aShinyTexts[CurrentText].Coors4.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setY(aShinyTexts[CurrentText].Coors4.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setZ(aShinyTexts[CurrentText].Coors4.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setU(aShinyTexts[CurrentText].Tex4U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setV(aShinyTexts[CurrentText].Tex4V);
 
                 TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
                 TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
@@ -1111,10 +1133,10 @@ void CShinyTexts::Render()
 
     NumShinyTexts = 0;
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 }
 
 void CShinyTexts::RenderOutGeometryBuffer()
@@ -1122,10 +1144,10 @@ void CShinyTexts::RenderOutGeometryBuffer()
     if (TempBufferIndicesStored)
     {
         LittleTest();
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            rw::im3d::End();
         }
 
         TempBufferIndicesStored = TempBufferVerticesStored = 0;
@@ -1172,9 +1194,9 @@ void CShinyTexts::RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CV
     }
 }
 
-RpAtomic* MarkerAtomicCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* MarkerAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    *(RpAtomic**)pData = pAtomic;
+    *(rw::Atomic**)pData = pAtomic;
     return pAtomic;
 }
 
@@ -1184,27 +1206,27 @@ bool C3dMarker::AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8
 
     m_mat.SetUnity();
 
-    RpAtomic* pLoadedAtomic = NULL;
+    rw::Atomic* pLoadedAtomic = NULL;
     if (nType == MARKER3D_TUBE)
-        RpClumpForAllAtomics(C3dMarkers::m_pRpClumpArray[MARKER3D_CYLINDER2], MarkerAtomicCB, &pLoadedAtomic);
+        FORLIST(lnk, C3dMarkers::m_pRpClumpArray[MARKER3D_CYLINDER2]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
     else if (nType == MARKER3D_ARROW2)
-        RpClumpForAllAtomics(C3dMarkers::m_pRpClumpArray[MARKER3D_ARROW], MarkerAtomicCB, &pLoadedAtomic);
+        FORLIST(lnk, C3dMarkers::m_pRpClumpArray[MARKER3D_ARROW]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
     else
-        RpClumpForAllAtomics(C3dMarkers::m_pRpClumpArray[nType], MarkerAtomicCB, &pLoadedAtomic);
+        FORLIST(lnk, C3dMarkers::m_pRpClumpArray[nType]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
 
-    RpAtomic* pCurrentAtomic = RpAtomicClone(pLoadedAtomic);
-    RwFrame* pFrame = RwFrameCreate();
+    rw::Atomic* pCurrentAtomic = pLoadedAtomic->clone();
+    rw::Frame* pFrame = rw::Frame::create();
 
-    RpAtomicSetFrame(pCurrentAtomic, pFrame);
+    pCurrentAtomic->setFrame(pFrame);
     CVisibilityPlugins::SetAtomicRenderCallback(pCurrentAtomic, NULL);
 
-    RpGeometry* pGeom = RpAtomicGetGeometry(pCurrentAtomic);
+    rw::Geometry* pGeom = pCurrentAtomic->geometry;
 
-    RpGeometrySetFlags(pGeom, RpGeometryGetFlags(pGeom) | rpGEOMETRYMODULATEMATERIALCOLOR);
+    pGeom->flags = pGeom->flags | rw::Geometry::MODULATE;
 
-    m_pRwObject = (RwObject*)pCurrentAtomic;
-    m_mat.Attach(RwFrameGetMatrix(RpAtomicGetFrame(pCurrentAtomic)), false);
-    m_pMaterial = RpGeometryGetMaterial(pGeom, 0);
+    m_pRwObject = (rw::Object*)pCurrentAtomic;
+    m_mat.Attach((&pCurrentAtomic->getFrame()->matrix), false);
+    m_pMaterial = pGeom->matList.materials[0];
 
     m_fStdSize = m_fSize = fSize;
     rwColour.red = setr;
@@ -1231,9 +1253,9 @@ void C3dMarker::DeleteMarkerObject()
     m_bIsActive = false;
     m_nType = MARKER3D_FREE;
 
-    RwFrame* pFrame = RpAtomicGetFrame((RpAtomic*)m_pRwObject);
-    RpAtomicDestroy((RpAtomic*)m_pRwObject);
-    RwFrameDestroy(pFrame);
+    rw::Frame* pFrame = ((rw::Atomic*)m_pRwObject)->getFrame();
+    ((rw::Atomic*)m_pRwObject)->destroy();
+    pFrame->destroy();
     m_pRwObject = NULL;
 }
 
@@ -1247,11 +1269,11 @@ void C3dMarker::Render()
 
     if (m_nType == MARKER3D_CYLINDER2)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     }
     else
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     }
 
     m_mat.UpdateRW();
@@ -1296,7 +1318,7 @@ void C3dMarker::Render()
         matrix.Scale(1.0f, 1.0f, 20.0f);
 
     matrix.UpdateRW();
-    RwFrameUpdateObjects(RpAtomicGetFrame((RpAtomic*)m_pRwObject));
+    (((rw::Atomic*)m_pRwObject)->getFrame())->updateObjects();
 
     if (m_nType == MARKER3D_ARROW || m_nType == MARKER3D_CONE || m_nType == MARKER3D_CONE_NO_COLLISION)
     {
@@ -1312,20 +1334,20 @@ void C3dMarker::Render()
     }
     nLastMarkerAlpha = rwColour.alpha;
 
-    RpMaterialSetColor(m_pMaterial, &rwColour);
+    m_pMaterial->color = rwColour;
 
     SetBrightMarkerColours(m_fBrightness);
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
 
     if (m_nType == MARKER3D_ARROW2)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     }
 
-    RpAtomicRender((RpAtomic*)m_pRwObject);
+    ((rw::Atomic*)m_pRwObject)->render();
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 
     ReSetAmbientAndDirectionalColours();
 }
@@ -1416,15 +1438,15 @@ void C3dMarkers::Init()
     CTxdStore::PopCurrentTxd();
 }
 
-RpAtomic* RemoveRefsCB(RpAtomic* pAtomic, void* data)
+rw::Atomic* RemoveRefsCB(rw::Atomic* pAtomic, void* data)
 {
     CVisibilityPlugins::GetModelInfo(pAtomic)->RemoveRef();
     return pAtomic;
 }
 
-void RemoveRefsForAtomic(RpClump* pClump)
+void RemoveRefsForAtomic(rw::Clump* pClump)
 {
-    RpClumpForAllAtomics(pClump, RemoveRefsCB, NULL);
+    FORLIST(lnk, pClump->atomics) if (!RemoveRefsCB(rw::Atomic::fromClump(lnk), NULL)) break;
 }
 
 void C3dMarkers::Shutdown()
@@ -1441,7 +1463,7 @@ void C3dMarkers::Shutdown()
         {
             RemoveRefsForAtomic(m_pRpClumpArray[i]);
 
-            RpClumpDestroy(m_pRpClumpArray[i]);
+            m_pRpClumpArray[i]->destroy();
 
             for (int32 j = 0; j < MARKER3D_NUM; j++)
             {
@@ -1464,7 +1486,7 @@ void C3dMarkers::Update()
         if (pMarker->m_bIsUsed)
         {
             pMarker->m_mat.UpdateRW();
-            RwFrameUpdateObjects((RwFrame*)rwObjectGetParent(pMarker->m_pRwObject));
+            ((rw::Frame*)pMarker->m_pRwObject->parent)->updateObjects();
             pMarker->m_bIsActive = true;
         }
     }
@@ -1476,8 +1498,8 @@ void C3dMarkers::Render()
 
     ActivateDirectional();
 
-    static RwRGBAReal AmbientL;
-    static RwRGBAReal DirectL;
+    static rw::RGBAf AmbientL;
+    static rw::RGBAf DirectL;
 
     SetAmbientColours(&AmbientL);
     SetDirectionalColours(&DirectL);
@@ -1509,28 +1531,29 @@ void C3dMarkers::Render()
     DirectionArrowsDraw();
 }
 
-RpClump* C3dMarkers::LoadMarker(const char* name)
+rw::Clump* C3dMarkers::LoadMarker(const char* name)
 {
-    RpAtomic* pAtomic;
-    RpClump* pClump;
-    RwFrame* pFrame;
+    rw::Atomic* pAtomic;
+    rw::Clump* pClump;
+    rw::Frame* pFrame;
 
     int index;
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(name, &index);
     CStreaming::RequestModel(index, STRFLAG_DONTDELETE);
     CStreaming::LoadAllRequestedModels(false);
 
-    pAtomic = (RpAtomic*)pModelInfo->CreateInstance();
+    pAtomic = (rw::Atomic*)pModelInfo->CreateInstance();
     pModelInfo->AddRef();
 
-    pClump = RpClumpCreate();
+    pClump = rw::Clump::create();
 
-    pFrame = RpAtomicGetFrame(pAtomic);
+    pFrame = pAtomic->getFrame();
 
-    RwFrameSetIdentity(pFrame);
+    pFrame->matrix.setIdentity();
+    pFrame->updateObjects();
 
-    RpClumpAddAtomic(pClump, pAtomic);
-    RpClumpSetFrame(pClump, pFrame);
+    pClump->addAtomic(pAtomic);
+    pClump->setFrame(pFrame);
 
     return pClump;
 }
@@ -1621,7 +1644,7 @@ C3dMarker* C3dMarkers::PlaceMarker(u_native nIdentifier, uint16 nType, CVector& 
     {
         if (nType == MARKER3D_ARROW || nType == MARKER3D_CONE)
         {
-            float radius = ((RpAtomic*)pMarker->m_pRwObject)->boundingSphere.radius;
+            float radius = ((rw::Atomic*)pMarker->m_pRwObject)->boundingSphere.radius;
 
             if (pMarker->m_lastPosition.MagnitudeSqr() < 0.0001f || CTimer::GetTimeInMilliseconds() - pMarker->m_OnScreenTestTime >= 2000)
             {
@@ -1852,13 +1875,13 @@ void CCheckpoint::Render()
             aPos.z += 3.0f;
             if (m_nType == CHECKPOINT_ENDTUBE)
             {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpFinishFlagTex));
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, gpFinishFlagTex->raster);
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+                rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
 
-                RwV3d ScreenCoors;
+                rw::V3d ScreenCoors;
                 float ScaleX, ScaleY;
 
                 if (CSprite::CalcScreenCoors(aPos, &ScreenCoors, &ScaleX, &ScaleY, false, true))
@@ -1867,10 +1890,10 @@ void CCheckpoint::Render()
                                                 rwColour.blue, 255, 1.0f / ScreenCoors.z, rwColour.alpha, 0, 0);
                 }
 
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+                rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                rw::SetRenderState(rw::VERTEXALPHA, FALSE);
             }
             else
             {
@@ -2063,7 +2086,7 @@ void CCheckpoints::Render()
         }
     }
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 }
 
 CCheckpoint* CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector& vecPosition, CVector& pointDir, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
@@ -2175,12 +2198,12 @@ void CMirrors::ShutDown()
 {
     if (pBuffer)
     {
-        RwRasterDestroy(pBuffer);
+        pBuffer->destroy();
         pBuffer = NULL;
     }
     if (pZBuffer)
     {
-        RwRasterDestroy(pZBuffer);
+        pZBuffer->destroy();
         pZBuffer = NULL;
     }
 
@@ -2270,19 +2293,19 @@ void CMirrors::BeforeMainRender()
 {
     if (TypeOfMirror)
     {
-        RwRaster* OldRaster = RwCameraGetRaster(Scene.camera);
-        RwRaster* OldZRaster = RwCameraGetZRaster(Scene.camera);
-        RwCameraSetRaster(Scene.camera, pBuffer);
-        RwCameraSetZRaster(Scene.camera, pZBuffer);
+        rw::Raster* OldRaster = Scene.camera->frameBuffer;
+        rw::Raster* OldZRaster = Scene.camera->zBuffer;
+        Scene.camera->frameBuffer = pBuffer;
+        Scene.camera->zBuffer = pZBuffer;
 
         TheCamera.SetCameraUpForMirror();
 
-        RwRGBA ClearColor = {0, 0, 0, 255};
+        rw::RGBA ClearColor = {0, 0, 0, 255};
 
         if (AreStencilShadowsEnabled())
-            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+            Scene.camera->clear(&ClearColor, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ | rw::Camera::CLEARSTENCIL);
         else
-            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
+            Scene.camera->clear(&ClearColor, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ);
 
         if (!RsCameraBeginUpdate(Scene.camera))
             return;
@@ -2297,10 +2320,10 @@ void CMirrors::BeforeMainRender()
 
             bRenderingReflection = false;
 
-            RwCameraEndUpdate(Scene.camera);
+            Scene.camera->endUpdate();
 
-            RwCameraSetRaster(Scene.camera, OldRaster);
-            RwCameraSetZRaster(Scene.camera, OldZRaster);
+            Scene.camera->frameBuffer = OldRaster;
+            Scene.camera->zBuffer = OldZRaster;
 
             TheCamera.RestoreCameraAfterMirror();
         }
@@ -2311,23 +2334,23 @@ void CMirrors::CreateBuffer()
 {
     if (pBuffer == NULL)
     {
-        int32 depth = RwRasterGetDepth(RwCameraGetRaster(Scene.camera));
+        int32 depth = Scene.camera->frameBuffer->depth;
 
         bool bBuffersAllocated = false;
 
         if (g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM)
         {
-            pBuffer = RwRasterCreate(1024, 512, depth, rwRASTERTYPECAMERATEXTURE);
+            pBuffer = rw::Raster::create(1024, 512, depth, rw::Raster::CAMERATEXTURE);
             if (pBuffer)
             {
-                pZBuffer = RwRasterCreate(1024, 512, depth, rwRASTERTYPEZBUFFER);
+                pZBuffer = rw::Raster::create(1024, 512, depth, rw::Raster::ZBUFFER);
                 if (pZBuffer)
                 {
                     bBuffersAllocated = true;
                 }
                 else
                 {
-                    RwRasterDestroy(pBuffer);
+                    pBuffer->destroy();
                     pBuffer = NULL;
                 }
             }
@@ -2335,8 +2358,8 @@ void CMirrors::CreateBuffer()
 
         if (!bBuffersAllocated)
         {
-            pBuffer = RwRasterCreate(512, 256, depth, rwRASTERTYPECAMERATEXTURE);
-            pZBuffer = RwRasterCreate(512, 256, depth, rwRASTERTYPEZBUFFER);
+            pBuffer = rw::Raster::create(512, 256, depth, rw::Raster::CAMERATEXTURE);
+            pZBuffer = rw::Raster::create(512, 256, depth, rw::Raster::ZBUFFER);
         }
     }
 }
@@ -2346,49 +2369,57 @@ void CMirrors::RenderMirrorBuffer()
     if (TypeOfMirror == MIRTYPE_NONE)
         return;
 
-    float ScreenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
-    float ScreenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
+    float ScreenWidth = Scene.camera->frameBuffer->width;
+    float ScreenHeight = Scene.camera->frameBuffer->height;
 
     DefinedState();
 
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pBuffer);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, pBuffer);
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDZERO);
 
     if (MirrorFlags & MIRROR_FLAGS_SCREENS_1 || bFudgeNow)
     {
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+        rw::SetRenderState(rw::FOGENABLE, TRUE);
 
         int32 NumScreens = 2;
         CScreenDefinition* pScreenDefs = Screens8Track;
 
         for (int32 Screen = 0; Screen < NumScreens; Screen++, pScreenDefs++)
         {
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], pScreenDefs->x1, pScreenDefs->y1, pScreenDefs->z1);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], pScreenDefs->x2, pScreenDefs->y2, pScreenDefs->z2);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], pScreenDefs->x3, pScreenDefs->y3, pScreenDefs->z3);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[3], pScreenDefs->x4, pScreenDefs->y4, pScreenDefs->z4);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 255, 255, 255, 255);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 255, 255, 255, 255);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[2], 255, 255, 255, 255);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[3], 255, 255, 255, 255);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[0], 0.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[0], 0.0f);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[1], 1.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[1], 0.0f);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[2], 1.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[2], 1.0f);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[3], 0.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[3], 1.0f);
+            TempVertexBuffer.m_3d[0].setX(pScreenDefs->x1);
+            TempVertexBuffer.m_3d[0].setY(pScreenDefs->y1);
+            TempVertexBuffer.m_3d[0].setZ(pScreenDefs->z1);
+            TempVertexBuffer.m_3d[1].setX(pScreenDefs->x2);
+            TempVertexBuffer.m_3d[1].setY(pScreenDefs->y2);
+            TempVertexBuffer.m_3d[1].setZ(pScreenDefs->z2);
+            TempVertexBuffer.m_3d[2].setX(pScreenDefs->x3);
+            TempVertexBuffer.m_3d[2].setY(pScreenDefs->y3);
+            TempVertexBuffer.m_3d[2].setZ(pScreenDefs->z3);
+            TempVertexBuffer.m_3d[3].setX(pScreenDefs->x4);
+            TempVertexBuffer.m_3d[3].setY(pScreenDefs->y4);
+            TempVertexBuffer.m_3d[3].setZ(pScreenDefs->z4);
+            TempVertexBuffer.m_3d[0].setColor(255, 255, 255, 255);
+            TempVertexBuffer.m_3d[1].setColor(255, 255, 255, 255);
+            TempVertexBuffer.m_3d[2].setColor(255, 255, 255, 255);
+            TempVertexBuffer.m_3d[3].setColor(255, 255, 255, 255);
+            TempVertexBuffer.m_3d[0].setU(0.0f);
+            TempVertexBuffer.m_3d[0].setV(0.0f);
+            TempVertexBuffer.m_3d[1].setU(1.0f);
+            TempVertexBuffer.m_3d[1].setV(0.0f);
+            TempVertexBuffer.m_3d[2].setU(1.0f);
+            TempVertexBuffer.m_3d[2].setV(1.0f);
+            TempVertexBuffer.m_3d[3].setU(0.0f);
+            TempVertexBuffer.m_3d[3].setV(1.0f);
             for (int32 C = 0; C < 3; C++)
             {
                 TempBufferRenderIndexList[C * 2] = MirrorIndex[C * 2];
@@ -2396,73 +2427,81 @@ void CMirrors::RenderMirrorBuffer()
             }
             TempBufferIndicesStored = 6;
             TempBufferVerticesStored = 4;
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, 4, NULL, rwIM3D_VERTEXUV))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, 4, NULL, rw::im3d::VERTEXUV);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                rw::im3d::End();
             }
         }
     }
     else
     {
-        RwIm2DVertexSetScreenX(&MirrorVertex[0], 0.0f);
-        RwIm2DVertexSetScreenY(&MirrorVertex[0], 0.0f);
-        RwIm2DVertexSetScreenZ(&MirrorVertex[0], RwIm2DGetNearScreenZ());
-        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[0], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetU(&MirrorVertex[0], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetV(&MirrorVertex[0], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetIntRGBA(&MirrorVertex[0], 255, 255, 255, 255);
+        MirrorVertex[0].setScreenX(0.0f);
+        MirrorVertex[0].setScreenY(0.0f);
+        MirrorVertex[0].setScreenZ(rw::im2d::GetNearZ());
+        MirrorVertex[0].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
+        MirrorVertex[0].setU(1.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[0].setV(0.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[0].setColor(255, 255, 255, 255);
 
-        RwIm2DVertexSetScreenX(&MirrorVertex[1], 0.0f);
-        RwIm2DVertexSetScreenY(&MirrorVertex[1], ScreenHeight);
-        RwIm2DVertexSetScreenZ(&MirrorVertex[1], RwIm2DGetNearScreenZ());
-        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[1], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetU(&MirrorVertex[1], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetV(&MirrorVertex[1], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetIntRGBA(&MirrorVertex[1], 255, 255, 255, 255);
+        MirrorVertex[1].setScreenX(0.0f);
+        MirrorVertex[1].setScreenY(ScreenHeight);
+        MirrorVertex[1].setScreenZ(rw::im2d::GetNearZ());
+        MirrorVertex[1].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
+        MirrorVertex[1].setU(1.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[1].setV(1.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[1].setColor(255, 255, 255, 255);
 
-        RwIm2DVertexSetScreenX(&MirrorVertex[2], ScreenWidth);
-        RwIm2DVertexSetScreenY(&MirrorVertex[2], ScreenHeight);
-        RwIm2DVertexSetScreenZ(&MirrorVertex[2], RwIm2DGetNearScreenZ());
-        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[2], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetU(&MirrorVertex[2], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetV(&MirrorVertex[2], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetIntRGBA(&MirrorVertex[2], 255, 255, 255, 255);
+        MirrorVertex[2].setScreenX(ScreenWidth);
+        MirrorVertex[2].setScreenY(ScreenHeight);
+        MirrorVertex[2].setScreenZ(rw::im2d::GetNearZ());
+        MirrorVertex[2].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
+        MirrorVertex[2].setU(0.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[2].setV(1.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[2].setColor(255, 255, 255, 255);
 
-        RwIm2DVertexSetScreenX(&MirrorVertex[3], ScreenWidth);
-        RwIm2DVertexSetScreenY(&MirrorVertex[3], 0.0f);
-        RwIm2DVertexSetScreenZ(&MirrorVertex[3], RwIm2DGetNearScreenZ());
-        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[3], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetU(&MirrorVertex[3], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetV(&MirrorVertex[3], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-        RwIm2DVertexSetIntRGBA(&MirrorVertex[3], 255, 255, 255, 255);
+        MirrorVertex[3].setScreenX(ScreenWidth);
+        MirrorVertex[3].setScreenY(0.0f);
+        MirrorVertex[3].setScreenZ(rw::im2d::GetNearZ());
+        MirrorVertex[3].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
+        MirrorVertex[3].setU(0.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[3].setV(0.0f, 1.0f / Scene.camera->nearPlane);
+        MirrorVertex[3].setColor(255, 255, 255, 255);
 
-        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, MirrorVertex, 4, MirrorIndex, 6);
+        rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, MirrorVertex, 4, MirrorIndex, 6);
     }
 
     if ((TheCamera.GetPosition() - CVector(216.0f, -42.0f, 1003.0f)).Magnitude() < 50.0f)
     {
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDZERO);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], 216.0f, -45.0f, 1000.0f);
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], 216.0f, -45.0f, 1006.0f);
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], 216.0f, -39.0f, 1006.0f);
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[3], 216.0f, -39.0f, 1000.0f);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 255, 255, 255, 255);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 255, 255, 255, 255);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[2], 255, 255, 255, 255);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[3], 255, 255, 255, 255);
-        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[0], 0.0f);
-        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[0], 0.0f);
-        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[1], 1.0f);
-        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[1], 0.0f);
-        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[2], 1.0f);
-        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[2], 1.0f);
-        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[3], 0.0f);
-        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[3], 1.0f);
+        TempVertexBuffer.m_3d[0].setX(216.0f);
+        TempVertexBuffer.m_3d[0].setY(-45.0f);
+        TempVertexBuffer.m_3d[0].setZ(1000.0f);
+        TempVertexBuffer.m_3d[1].setX(216.0f);
+        TempVertexBuffer.m_3d[1].setY(-45.0f);
+        TempVertexBuffer.m_3d[1].setZ(1006.0f);
+        TempVertexBuffer.m_3d[2].setX(216.0f);
+        TempVertexBuffer.m_3d[2].setY(-39.0f);
+        TempVertexBuffer.m_3d[2].setZ(1006.0f);
+        TempVertexBuffer.m_3d[3].setX(216.0f);
+        TempVertexBuffer.m_3d[3].setY(-39.0f);
+        TempVertexBuffer.m_3d[3].setZ(1000.0f);
+        TempVertexBuffer.m_3d[0].setColor(255, 255, 255, 255);
+        TempVertexBuffer.m_3d[1].setColor(255, 255, 255, 255);
+        TempVertexBuffer.m_3d[2].setColor(255, 255, 255, 255);
+        TempVertexBuffer.m_3d[3].setColor(255, 255, 255, 255);
+        TempVertexBuffer.m_3d[0].setU(0.0f);
+        TempVertexBuffer.m_3d[0].setV(0.0f);
+        TempVertexBuffer.m_3d[1].setU(1.0f);
+        TempVertexBuffer.m_3d[1].setV(0.0f);
+        TempVertexBuffer.m_3d[2].setU(1.0f);
+        TempVertexBuffer.m_3d[2].setV(1.0f);
+        TempVertexBuffer.m_3d[3].setU(0.0f);
+        TempVertexBuffer.m_3d[3].setV(1.0f);
         for (int32 C = 0; C < 3; C++)
         {
             TempBufferRenderIndexList[C * 2] = MirrorIndex[C * 2];
@@ -2470,20 +2509,20 @@ void CMirrors::RenderMirrorBuffer()
         }
         TempBufferIndicesStored = 6;
         TempBufferVerticesStored = 4;
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, 4, NULL, rwIM3D_VERTEXUV))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, 4, NULL, rw::im3d::VERTEXUV);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            rw::im3d::End();
         }
     }
 
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 }
 
 void CMirrors::BuildCameraMatrixForScreens(CMatrix* pCamMatrix)

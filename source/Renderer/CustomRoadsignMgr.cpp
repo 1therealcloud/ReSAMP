@@ -6,11 +6,11 @@
 
 #include <string.h>
 
-static RwUInt8* pLockedCharsetPalette;
+static uint8* pLockedCharsetPalette;
 
-static RwUInt8* pLockedCharsetRaster;
+static uint8* pLockedCharsetRaster;
 
-RwTexture* CCustomRoadsignMgr::pCharsetTex;
+rw::Texture* CCustomRoadsignMgr::pCharsetTex;
 
 bool CCustomRoadsignMgr::Initialise()
 {
@@ -20,18 +20,19 @@ bool CCustomRoadsignMgr::Initialise()
     CTxdStore::SetCurrentTxd(particleTxdId);
 
     {
-        RwTexture* texture;
-        texture = RwTextureRead("roadsignfont", NULL);
-        RwTextureSetFilterMode(texture, rwFILTERNEAREST);
-        RwTextureSetAddressing(texture, rwTEXTUREADDRESSCLAMP);
+        rw::Texture* texture;
+        texture = rw::Texture::read("roadsignfont", NULL);
+        texture->setFilter(rw::Texture::NEAREST);
+        texture->setAddressU(rw::Texture::CLAMP);
+        texture->setAddressV(rw::Texture::CLAMP);
         pCharsetTex = texture;
     }
 
     CTxdStore::PopCurrentTxd();
 
-    RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+    rw::Raster* pCharsetRaster = pCharsetTex->raster;
 
-    pLockedCharsetRaster = RwRasterLock(pCharsetRaster, 0, rwRASTERLOCKREAD);
+    pLockedCharsetRaster = pCharsetRaster->lock(0, rw::Raster::LOCKREAD);
 
     return TRUE;
 }
@@ -40,49 +41,49 @@ void CCustomRoadsignMgr::Shutdown()
 {
     if (pCharsetTex)
     {
-        RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+        rw::Raster* pCharsetRaster = pCharsetTex->raster;
 
         if (pLockedCharsetPalette)
         {
             pLockedCharsetPalette = NULL;
-            RwRasterUnlockPalette(pCharsetRaster);
+            pCharsetRaster->unlockPalette();
         }
 
         if (pLockedCharsetRaster)
         {
             pLockedCharsetRaster = NULL;
-            RwRasterUnlock(pCharsetRaster);
+            pCharsetRaster->unlock(0);
         }
 
-        RwTextureDestroy(pCharsetTex);
+        pCharsetTex->destroy();
         pCharsetTex = NULL;
     }
 }
 
-static RpMaterial* SetTextureMatCB(RpMaterial* pMaterial, void* pData)
+static rw::Material* SetTextureMatCB(rw::Material* pMaterial, void* pData)
 {
-    RwTexture* pNewTexture = (RwTexture*)pData;
-    RpMaterialSetTexture(pMaterial, pNewTexture);
+    rw::Texture* pNewTexture = (rw::Texture*)pData;
+    pMaterial->setTexture(pNewTexture);
 
     return pMaterial;
 }
 
-static RpMaterial* SetMaterialAlphaCB(RpMaterial* pMaterial, void* data)
+static rw::Material* SetMaterialAlphaCB(rw::Material* pMaterial, void* data)
 {
     uint32 alpha = (uint32)(u_native)data;
-    RwRGBA* matCol = RpMaterialGetColor(pMaterial);
-    RwRGBA color = *matCol;
+    rw::RGBA* matCol = (&pMaterial->color);
+    rw::RGBA color = *matCol;
     color.alpha = alpha;
-    RpMaterialSetColor(pMaterial, &color);
+    pMaterial->color = color;
 
     return pMaterial;
 }
 
-RpAtomic* CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic* pAtomic, uint8 alpha)
+rw::Atomic* CCustomRoadsignMgr::SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha)
 {
-    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
+    rw::Geometry* pGeometry = pAtomic->geometry;
 
-    RpGeometryForAllMaterials(pGeometry, SetMaterialAlphaCB, (void*)(uint32)alpha);
+    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++) if (!SetMaterialAlphaCB(pGeometry->matList.materials[i_], (void*)(uint32)alpha)) break;
 
     return pAtomic;
 }
@@ -93,12 +94,12 @@ RpAtomic* CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic* pAtomic, uint8 alpha)
         for (int32 i = 0; i < 4; i++)                                                                                                                                              \
         {                                                                                                                                                                          \
             if (pMaterials[i])                                                                                                                                                     \
-                RpMaterialDestroy(pMaterials[i]);                                                                                                                                  \
+                pMaterials[i]->destroy();                                                                                                                                  \
         }                                                                                                                                                                          \
         if (pGeometry)                                                                                                                                                             \
-            RpGeometryDestroy(pGeometry);                                                                                                                                          \
+            pGeometry->destroy();                                                                                                                                          \
         if (pAtomic)                                                                                                                                                               \
-            RpAtomicDestroy(pAtomic);                                                                                                                                              \
+            pAtomic->destroy();                                                                                                                                              \
     }                                                                                                                                                                              \
     while (0)
 #define COPY_VERTEX(o, a)                                                                                                                                                          \
@@ -117,27 +118,27 @@ RpAtomic* CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic* pAtomic, uint8 alpha)
         (o)->z = ((a)->z) * ((s)->z);                                                                                                                                              \
     }                                                                                                                                                                              \
     while (0)
-RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3,
+rw::Atomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3,
                                                     char* RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)
 {
-    RpAtomic* pAtomic = NULL;
-    RwFrame* pFrame;
+    rw::Atomic* pAtomic = NULL;
+    rw::Frame* pFrame;
 
     char* pTextsTab[4] = {RoadsignText1, RoadsignText2, RoadsignText3, RoadsignText4};
-    RpMaterial* pMaterials[4] = {NULL};
-    RpGeometry* pGeometry = NULL;
+    rw::Material* pMaterials[4] = {NULL};
+    rw::Geometry* pGeometry = NULL;
 
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwTexture* pTexture;
-        RpMaterial* pMaterial = RpMaterialCreate();
+        rw::Texture* pTexture;
+        rw::Material* pMaterial = rw::Material::create();
         if (!pMaterial)
         {
             DESTROY_ROADSIGN_PARTS();
             return NULL;
         }
 
-        RwRGBA matColor = {255, 255, 255, 255};
+        rw::RGBA matColor = {255, 255, 255, 255};
         switch (nPalID)
         {
             case ROADSIGN_PAL_BLACK:
@@ -162,7 +163,7 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
                 break;
         }
 
-        RpMaterialSetColor(pMaterial, &matColor);
+        pMaterial->color = matColor;
 
         pTexture = CreateRoadsignTexture(pTextsTab[i], nNumLettersInLine);
         if (!pTexture)
@@ -171,29 +172,29 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
             return NULL;
         }
 
-        RpMaterialSetTexture(pMaterial, pTexture);
-        RwTextureDestroy(pTexture);
+        pMaterial->setTexture(pTexture);
+        pTexture->destroy();
 
-        RwSurfaceProperties surfProp;
+        rw::SurfaceProperties surfProp;
         surfProp.ambient = 0.3f;
         surfProp.specular = 0.3f;
         surfProp.diffuse = 0.7f;
-        RpMaterialSetSurfaceProperties(pMaterial, &surfProp);
+        pMaterial->surfaceProps = surfProp;
 
         pMaterials[i] = pMaterial;
     }
 
     const int32 numVerts = nNumLines * 4;
     const int32 numTris = nNumLines * 2;
-    pGeometry = RpGeometryCreate(numVerts, numTris, rpGEOMETRYPOSITIONS | rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYMODULATEMATERIALCOLOR);
+    pGeometry = rw::Geometry::create(numVerts, numTris, rw::Geometry::POSITIONS | rw::Geometry::TEXTURED | rw::Geometry::PRELIT | rw::Geometry::MODULATE);
     if (!pGeometry)
     {
         DESTROY_ROADSIGN_PARTS();
         return NULL;
     }
 
-    RpMorphTarget* pMorphTarget = RpGeometryGetMorphTarget(pGeometry, 0);
-    RwV3d* verts = RpMorphTargetGetVertices(pMorphTarget);
+    rw::MorphTarget* pMorphTarget = (&pGeometry->morphTargets[0]);
+    rw::V3d* verts = pMorphTarget->vertices;
 
     const float SCALE_X = 1.0f;
     const float SCALE_Y = 1.0f;
@@ -201,11 +202,11 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     CVector vtab[4] = {CVector(0.0f, 0.0f, 0.0f), CVector(1.0f, 0.0f, 0.0f), CVector(1.0f, 1.0f, 0.0f), CVector(0.0f, 1.0f, 0.0f)};
 
     const float LineHeight = fRsHeight / float(nNumLines);
-    const RwV3d scale = {fRsWidth * SCALE_X, LineHeight * 0.95f * SCALE_Y, SCALE_Z};
+    const rw::V3d scale = {fRsWidth * SCALE_X, LineHeight * 0.95f * SCALE_Y, SCALE_Z};
 
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwV3d* currVerts = &verts[i * 4];
+        rw::V3d* currVerts = &verts[i * 4];
 
         COPY_VERTEX(&currVerts[0], &vtab[0]);
         COPY_VERTEX(&currVerts[1], &vtab[1]);
@@ -217,7 +218,7 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         SCALE_VERTEX(&currVerts[2], &currVerts[2], &scale);
         SCALE_VERTEX(&currVerts[3], &currVerts[3], &scale);
 
-        RwV3d trans = {fRsWidth * -0.5f, 0.0f, 0.0f};
+        rw::V3d trans = {fRsWidth * -0.5f, 0.0f, 0.0f};
         const float TRANS_Y = -0.5f;
 
         // each line's height on the sign, the lines centred as a block
@@ -270,16 +271,16 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
                 break;
         }
 
-        RwV3dAdd(&currVerts[0], &currVerts[0], &trans);
-        RwV3dAdd(&currVerts[1], &currVerts[1], &trans);
-        RwV3dAdd(&currVerts[2], &currVerts[2], &trans);
-        RwV3dAdd(&currVerts[3], &currVerts[3], &trans);
+        currVerts[0] = rw::add(currVerts[0], trans);
+        currVerts[1] = rw::add(currVerts[1], trans);
+        currVerts[2] = rw::add(currVerts[2], trans);
+        currVerts[3] = rw::add(currVerts[3], trans);
     }
 
-    RwTexCoords* texCoord = RpGeometryGetVertexTexCoords(pGeometry, rwTEXTURECOORDINATEINDEX0);
+    rw::TexCoords* texCoord = pGeometry->texCoords[0];
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwTexCoords* currTC = &texCoord[i * 4];
+        rw::TexCoords* currTC = &texCoord[i * 4];
 
         currTC[0].u = 0.0f;
         currTC[0].v = 1.0f;
@@ -291,10 +292,10 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         currTC[3].v = 0.0f;
     }
 
-    RwRGBA* prelitColors = RpGeometryGetPreLightColors(pGeometry);
+    rw::RGBA* prelitColors = pGeometry->colors;
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwRGBA* currCol = &prelitColors[i * 4];
+        rw::RGBA* currCol = &prelitColors[i * 4];
 
         currCol[0].blue = 255;
         currCol[0].green = 255;
@@ -314,45 +315,46 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         currCol[3].alpha = 255;
     }
 
-    RpTriangle* tlist = RpGeometryGetTriangles(pGeometry);
+    rw::Triangle* tlist = pGeometry->triangles;
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RpGeometryTriangleSetVertexIndices(pGeometry, &tlist[i * 2], i * 4, i * 4 + 1, i * 4 + 2);
-        RpGeometryTriangleSetMaterial(pGeometry, &tlist[i * 2], pMaterials[i]);
+        tlist[i * 2].v[0] = i * 4;
+        tlist[i * 2].v[1] = i * 4 + 1;
+        tlist[i * 2].v[2] = i * 4 + 2;
+        tlist[i * 2].matId = (rw::uint16)pGeometry->matList.findIndex(pMaterials[i]);
 
-        RpGeometryTriangleSetVertexIndices(pGeometry, &tlist[i * 2 + 1], i * 4, i * 4 + 2, i * 4 + 3);
-        RpGeometryTriangleSetMaterial(pGeometry, &tlist[i * 2 + 1], pMaterials[i]);
+        tlist[i * 2 + 1].v[0] = i * 4;
+        tlist[i * 2 + 1].v[1] = i * 4 + 2;
+        tlist[i * 2 + 1].v[2] = i * 4 + 3;
+        tlist[i * 2 + 1].matId = (rw::uint16)pGeometry->matList.findIndex(pMaterials[i]);
 
-        RpMaterialDestroy(pMaterials[i]);
+        pMaterials[i]->destroy();
         pMaterials[i] = NULL;
     }
 
-    RwSphere boundingSphere;
-    RpMorphTargetCalcBoundingSphere(pMorphTarget, &boundingSphere);
-    RpMorphTargetSetBoundingSphere(pMorphTarget, &boundingSphere);
+    rw::Sphere boundingSphere;
+    boundingSphere = pMorphTarget->calculateBoundingSphere();
+    pMorphTarget->boundingSphere = boundingSphere;
 
-    RpGeometryUnlock(pGeometry);
+    pGeometry->unlock();
 
-    pAtomic = RpAtomicCreate();
+    pAtomic = rw::Atomic::create();
     if (!pAtomic)
     {
         DESTROY_ROADSIGN_PARTS();
         return NULL;
     }
 
-    if (!RpAtomicSetGeometry(pAtomic, pGeometry, 0))
-    {
-        DESTROY_ROADSIGN_PARTS();
-        return NULL;
-    }
+    pAtomic->setGeometry(pGeometry, 0);
 
-    RpGeometryDestroy(pGeometry);
+    pGeometry->destroy();
 
-    rwObjectSetFlags(pAtomic, rpATOMICRENDER);
+    pAtomic->setFlags(rw::Atomic::RENDER);
 
-    pFrame = RwFrameCreate();
-    RwFrameSetIdentity(pFrame);
-    RpAtomicSetFrame(pAtomic, pFrame);
+    pFrame = rw::Frame::create();
+    pFrame->matrix.setIdentity();
+    pFrame->updateObjects();
+    pAtomic->setFrame(pFrame);
 
     return pAtomic;
 }
@@ -360,14 +362,14 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
 #undef COPY_VERTEX
 #undef DESTROY_ROADSIGN_PARTS
 
-RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
+rw::Atomic* CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
                                                    uint8 nPalID)
 {
     char dummyLine[16] = {' '};
 
-    RpAtomic* pClump;
-    RwFrame* clFrame;
-    RpAtomic* pAtomic1;
+    rw::Atomic* pClump;
+    rw::Frame* clFrame;
+    rw::Atomic* pAtomic1;
 
     if (!text1)
         text1 = dummyLine;
@@ -383,11 +385,11 @@ RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight
     return pAtomic1;
 }
 
-RpAtomic* CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic* pAtomic, const CVector& camPos)
+rw::Atomic* CCustomRoadsignMgr::RenderRoadsignAtomic(rw::Atomic* pAtomic, const CVector& camPos)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-    RwMatrix* pMat = RwFrameGetMatrix(pFrame);
-    RwV3d* pAtmPos = RwMatrixGetPos(pMat);
+    rw::Frame* pFrame = pAtomic->getFrame();
+    rw::Matrix* pMat = (&pFrame->matrix);
+    rw::V3d* pAtmPos = (&pMat->pos);
 
     const CVector vecDist(camPos.x - pAtmPos->x, camPos.y - pAtmPos->y, camPos.z - pAtmPos->z);
     const float distSqr = vecDist.MagnitudeSqr();
@@ -400,13 +402,13 @@ RpAtomic* CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic* pAtomic, const CVec
         const float ratio = (ROADSIGN_DRAW_DIST_SQR - distSqr) / ROADSIGN_FADE_DIST_SQR;
         const uint8 alpha = ratio * ROADSIGN_FADE_MAX_ALPHA;
         SetAtomicAlpha(pAtomic, alpha);
-        RpAtomicRender(pAtomic);
+        pAtomic->render();
     }
     else
     {
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)ROADSIGN_ALPHA_REF);
+        rw::SetRenderState(rw::ALPHATESTREF, ROADSIGN_ALPHA_REF);
         SetAtomicAlpha(pAtomic, 255);
-        RpAtomicRender(pAtomic);
+        pAtomic->render();
     }
 
     return pAtomic;
@@ -772,9 +774,9 @@ static void getCharPXPY(uint8 letter, int32* PX, int32* PY)
     *PY = py;
 }
 
-static bool drawPlateTextEE(char* TheText, int32 nNumLetters, RwRaster* pCharsetRaster, uint16* pPalette1555, RwRaster* pPlateRaster)
+static bool drawPlateTextEE(char* TheText, int32 nNumLetters, rw::Raster* pCharsetRaster, uint16* pPalette1555, rw::Raster* pPlateRaster)
 {
-    uint8* pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
+    uint8* pDestRaster = pPlateRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
     if (!pDestRaster)
         return FALSE;
 
@@ -782,11 +784,11 @@ static bool drawPlateTextEE(char* TheText, int32 nNumLetters, RwRaster* pCharset
     if (!pCharset)
         return FALSE;
 
-    const int32 srcStride = RwRasterGetStride(pCharsetRaster);
+    const int32 srcStride = pCharsetRaster->stride;
     if (!srcStride)
         return FALSE;
 
-    const int32 dstStride = RwRasterGetStride(pPlateRaster);
+    const int32 dstStride = pPlateRaster->stride;
     if (!dstStride)
         return FALSE;
 
@@ -813,46 +815,46 @@ static bool drawPlateTextEE(char* TheText, int32 nNumLetters, RwRaster* pCharset
         }
     }
 
-    RwRasterUnlock(pPlateRaster);
+    pPlateRaster->unlock(0);
 
     return TRUE;
 }
 
-RwTexture* CCustomRoadsignMgr::CreateRoadsignTexture(char* PlateText, int32 numLettersInLine)
+rw::Texture* CCustomRoadsignMgr::CreateRoadsignTexture(char* PlateText, int32 numLettersInLine)
 {
-    RwRaster* plateRaster;
+    rw::Raster* plateRaster;
     const uint32 BPP = 32;
-    const uint32 flags = rwRASTERTYPETEXTURE | rwRASTERFORMAT8888;
+    const uint32 flags = rw::Raster::TEXTURE | rw::Raster::C8888;
 
-    plateRaster = RwRasterCreate(numLettersInLine * ROADSIGN_CHAR_WIDTH, ROADSIGN_CHAR_HEIGHT, BPP, flags);
+    plateRaster = rw::Raster::create(numLettersInLine * ROADSIGN_CHAR_WIDTH, ROADSIGN_CHAR_HEIGHT, BPP, flags);
     if (!plateRaster)
         return NULL;
 
-    RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+    rw::Raster* pCharsetRaster = pCharsetTex->raster;
     if (!pCharsetRaster)
     {
-        RwRasterDestroy(plateRaster);
+        plateRaster->destroy();
         return NULL;
     }
 
     if (!drawPlateTextEE(PlateText, numLettersInLine, pCharsetRaster, NULL, plateRaster))
     {
-        RwRasterDestroy(plateRaster);
+        plateRaster->destroy();
         return NULL;
     }
 
-    RwTexture* pTex = RwTextureCreate(plateRaster);
+    rw::Texture* pTex = rw::Texture::create(plateRaster);
     if (!pTex)
     {
-        RwRasterDestroy(plateRaster);
+        plateRaster->destroy();
         return NULL;
     }
 
     char textName[11] = {0};
     strncpy(textName, PlateText, 10);
 
-    RwTextureSetName(pTex, textName);
-    RwTextureSetFilterMode(pTex, rwFILTERLINEAR);
+    strncpy(pTex->name, textName, sizeof(pTex->name));
+    pTex->setFilter(rw::Texture::LINEAR);
 
     return pTex;
 }

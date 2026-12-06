@@ -22,17 +22,17 @@ class IKChain_c : public ListItem_c
     CPed* m_pPed;
     int32 m_numBoneNodes;
     BoneNode_c** m_ppBoneNodes;
-    RwMatrix* m_pPivotWldMat;
+    rw::Matrix* m_pPivotWldMat;
     float m_blend;
     static BoneInfo_t ms_boneInfos[32];
     int16 m_effectorBoneTag;
-    RwV3d m_effectorVec;
+    rw::V3d m_effectorVec;
     int16 m_pivotBoneTag;
     CEntity* m_pEntity;
     int32 m_offsetBoneTag;
-    RwV3d m_offsetPos;
+    rw::V3d m_offsetPos;
     float m_speed;
-    RwV3d m_targetPos;
+    rw::V3d m_targetPos;
     bool m_updateTarget;
     uint8 m_slotId;
     int8 m_priority;
@@ -40,17 +40,17 @@ class IKChain_c : public ListItem_c
 public:
     IKChain_c();
     ~IKChain_c();
-    bool Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos,
+    bool Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
               float speed, int32 priority);
     void Exit();
     void Update(float deltaTime);
     void SetBlend(float blend);
-    void SetOffsetPos(RwV3d offsetPos);
+    void SetOffsetPos(rw::V3d offsetPos);
     void ClampLimits(int32 boneTag, bool xAxis, bool yAxis, bool zAxis, int32 current);
     void GetLimits(int32 boneTag, int32 axis, float* min, float* max);
     void SetLimits(int32 boneTag, int32 axis, float min, float max);
     void UpdateEntity(CEntity* pEntity);
-    void UpdateOffset(int32 offsetBoneTag, RwV3d offsetPos);
+    void UpdateOffset(int32 offsetBoneTag, rw::V3d offsetPos);
     void UpdateTarget(bool update);
     bool IsFacingTarget();
     CPed* GetParentPed()
@@ -59,7 +59,7 @@ public:
     }
 
 private:
-    void SetupBones(int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, AnimBlendFrameData* frameData);
+    void SetupBones(int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, AnimBlendFrameData* frameData);
     void MoveBonesToTarget();
     BoneNode_c* GetBoneNodeFromTag(int32 boneTag);
 
@@ -80,19 +80,19 @@ public:
     void Exit();
     void Reset();
     void Update(float deltaTime);
-    IKChain_c* AddIKChain(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
-                          RwV3d offsetPos, float speed, int32 priority);
+    IKChain_c* AddIKChain(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
+                          rw::V3d offsetPos, float speed, int32 priority);
     void RemoveIKChain(IKChain_c* pIKChain);
     bool CanAccept(CPed* pPed, float range);
     bool CanAcceptLookAt(CPed* pPed);
-    void LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d* pOffsetPos, bool useTorso, float speed, int32 blendTime, int32 priority,
+    void LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime, int32 priority,
                 bool fromScript);
     bool IsLooking(CPed* pPed);
     CEntity* GetLookAtEntity(CPed* pPed);
     void GetLookAtOffset(CPed* pPed, CVector* pOffset);
     // The default blend time is from the calls that leave it out (CanAcceptLookAt, LookAt)
     void AbortLookAt(CPed* pPed, int32 blendTime = 250);
-    void PointArm(char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, RwV3d* pOffsetPos, float speed, int32 blendTime, float cullDist);
+    void PointArm(char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, rw::V3d* pOffsetPos, float speed, int32 blendTime, float cullDist);
     bool IsArmPointing(int32 armId, CPed* pPed);
     void AbortPointArm(int32 armId, CPed* pPed, int32 blendTime);
     bool IsFacingTarget(CPed* pPed, int32 slotId);

@@ -1670,19 +1670,19 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
             static bool FailedTestTwelveFramesAgo = false;
 
             CVector posn = vecHeadCamOffset;
-            RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)CamTargetEntity->m_pRwObject);
+            rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)CamTargetEntity->m_pRwObject);
             int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
 
-            nBone = RpHAnimIDGetIndex(pHierarchy, nBone);
+            nBone = pHierarchy->getIndex(nBone);
 
-            RwMatrix* pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
+            rw::Matrix* pMatrix = &pHierarchy->matrices[nBone];
+            rw::V3d::transformPoints(&posn, &posn, 1, pMatrix);
 
-            RwV3d vecScale;
+            rw::V3d vecScale;
             vecScale.x = 0.0f;
             vecScale.y = 0.0f;
             vecScale.z = 0.0f;
-            RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+            pMatrix->scale(&vecScale, rw::COMBINEPRECONCAT);
             if (ResetStatics)
             {
                 Beta = TargetOrientation;
@@ -1735,12 +1735,12 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
             }
 
             Source = posn;
-            RwV3d TorsoPos;
+            rw::V3d TorsoPos;
             ((CPed*)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
             CVector TempTorsoVec;
             float TorsoLength;
 
-            RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+            rw::V2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
             bool bUsingMouse = false;
             if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
             {
@@ -1862,7 +1862,7 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
 
         ResetStatics = false;
 
-        RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+        Scene.camera->setNearPlane(0.05f);
     }
 }
 
@@ -1888,7 +1888,7 @@ void CCam::Process_Editor(const CVector& ThisCamsTarget, float TargetOrientation
     }
     ResetStatics = false;
 
-    RwCameraSetNearClipPlane(Scene.camera, 0.3f);
+    Scene.camera->setNearPlane(0.3f);
     FOV = DEFAULT_FOV;
 
     XValues = CPad::GetPad(1)->GetLeftStickX();
@@ -2044,7 +2044,7 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
     }
     else
     {
-        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+        rw::V2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
 
         if ((vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f) && !CPad::GetPad(0)->DisablePlayerControls)
         {
@@ -2137,18 +2137,18 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
                 fDistColToPed = (vecTargetCoords - colPoint.GetPosition()).Magnitude();
                 Source = colPoint.GetPosition();
                 if (fDistColToPed < 0.6f)
-                    RwCameraSetNearClipPlane(Scene.camera, MAX(0.05f, fDistColToPed - 0.3f));
+                    Scene.camera->setNearPlane(MAX(0.05f, fDistColToPed - 0.3f));
             }
             else
             {
-                RwCameraSetNearClipPlane(Scene.camera, MIN(0.9f, fDistCamToCol - 0.35f));
+                Scene.camera->setNearPlane(MIN(0.9f, fDistCamToCol - 0.35f));
             }
         }
         else
         {
             Source = colPoint.GetPosition();
             if (fDistColToPed < 0.6f)
-                RwCameraSetNearClipPlane(Scene.camera, MAX(0.05f, fDistColToPed - 0.3f));
+                Scene.camera->setNearPlane(MAX(0.05f, fDistColToPed - 0.3f));
         }
     }
 
@@ -2163,7 +2163,7 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
     else
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
 
-    float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
+    float fNearClip = Scene.camera->nearPlane;
     float fNearClipWidth = fNearClip * fTanFOV;
 
     CEntity* pFindEntity = CWorld::TestSphereAgainstWorld(Source + fNearClip * Front, fNearClipWidth, NULL, true, true, false, true, false, false);
@@ -2177,12 +2177,12 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
         fTemp1 = CLAMP(fTemp1, 0.1f, fNearClip);
 
         if (fTemp1 < fNearClip)
-            RwCameraSetNearClipPlane(Scene.camera, fTemp1);
+            Scene.camera->setNearPlane(fTemp1);
 
         if (fTemp1 == 0.1f)
             Source = Source + 0.3f * (vecTargetCoords - Source);
 
-        fNearClip = RwCameraGetNearClipPlane(Scene.camera);
+        fNearClip = Scene.camera->nearPlane;
         fNearClipWidth = fNearClip * CMaths::Tan(0.5f * DEGTORAD(FOV)) * CDraw::GetAspectRatio() * fTweakFOV;
         pFindEntity = CWorld::TestSphereAgainstWorld(Source + fNearClip * Front, fNearClipWidth, NULL, true, true, false, true, false, false);
 
@@ -2204,8 +2204,8 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
             Source = vecTargetCoords + (Source - vecTargetCoords) * Distance / fNewDistance;
 
         float PlayCamDistWithCol = Distance - fRangePlayerRadius;
-        if (PlayCamDistWithCol < RwCameraGetNearClipPlane(Scene.camera))
-            RwCameraSetNearClipPlane(Scene.camera, MAX(PlayCamDistWithCol, 0.1f));
+        if (PlayCamDistWithCol < Scene.camera->nearPlane)
+            Scene.camera->setNearPlane(MAX(PlayCamDistWithCol, 0.1f));
     }
 
     // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
@@ -2448,7 +2448,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
         float fStickX;
         float fStickY;
 
-        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+        rw::V2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         bool bUsingMouse = false;
         if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
         {
@@ -2712,7 +2712,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
         {
             if (!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true))
             {
-                RwCameraSetNearClipPlane(Scene.camera, 0.3f);
+                Scene.camera->setNearPlane(0.3f);
                 FailedTestTwelveFramesAgo = true;
             }
             else
@@ -2722,7 +2722,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
                                                      CMaths::Sin(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f), CMaths::Sin(Alpha - 0.34906587f));
                 if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
                 {
-                    RwCameraSetNearClipPlane(Scene.camera, 0.3f);
+                    Scene.camera->setNearPlane(0.3f);
                     FailedTestTwelveFramesAgo = true;
                 }
                 else
@@ -2731,7 +2731,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
                                                          CMaths::Sin(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f), CMaths::Sin(Alpha - 0.34906587f));
                     if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
                     {
-                        RwCameraSetNearClipPlane(Scene.camera, 0.3f);
+                        Scene.camera->setNearPlane(0.3f);
                         FailedTestTwelveFramesAgo = true;
                     }
                     else
@@ -2745,7 +2745,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
             if (Mode == MODE_CAMERA)
             {
                 float fNearClipScale = 1.0f + (15.0f - MIN(15.0f, FOV)) * fCameraNearClipMult;
-                RwCameraSetNearClipPlane(Scene.camera, fNearClipScale * 0.3f);
+                Scene.camera->setNearPlane(fNearClipScale * 0.3f);
             }
         }
 
@@ -2818,7 +2818,7 @@ void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation
         float StickBetaOffset;
         float StickAlphaOffset;
 
-        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+        rw::V2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         bool bUsingMouse = false;
         if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
         {
@@ -2939,7 +2939,7 @@ void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation
     }
 
     static float rocketNearClip = 0.15f;
-    RwCameraSetNearClipPlane(Scene.camera, rocketNearClip);
+    Scene.camera->setNearPlane(rocketNearClip);
 }
 
 bool CCam::Process_WheelCam(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
@@ -3180,8 +3180,8 @@ bool CCam::ProcessDWBustedCam1(CPed* pHandyCopPointer, bool bIsFirstTime)
 
             FOV = bustedDWFOV2;
 
-            RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pHandyCopPointer->m_pRwObject);
-            RwMatrix* boneMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD)];
+            rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pHandyCopPointer->m_pRwObject);
+            rw::Matrix* boneMat = &pHierarchy->matrices[pHierarchy->getIndex(BONETAG_HEAD)];
             lookAt = boneMat->pos;
             lookAt.z += headZOff;
             static float tScale = 0.5f;
@@ -3705,11 +3705,11 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
         {
             if (CWorld::ProcessLineOfSight(ResultantCameraPos, TheTargetPos, colPoint, pHitEntity, false, true, true, true, false, false, true, false))
             {
-                if ((ResultantCameraPos - colPoint.GetPosition()).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
+                if ((ResultantCameraPos - colPoint.GetPosition()).Magnitude() < Scene.camera->nearPlane)
                 {
                     ResultantCameraPos = colPoint.GetPosition();
                 }
-                else if ((ResultantCameraPos - ColPointTagToCam).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
+                else if ((ResultantCameraPos - ColPointTagToCam).Magnitude() < Scene.camera->nearPlane)
                 {
                     ResultantCameraPos = ColPointTagToCam;
                 }
@@ -3723,9 +3723,9 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
     if (FindPlayerPed())
     {
         float PlayCamDistWithCol = PlayCamDist - fRangePlayerRadius;
-        if (PlayCamDistWithCol < RwCameraGetNearClipPlane(Scene.camera))
+        if (PlayCamDistWithCol < Scene.camera->nearPlane)
         {
-            RwCameraSetNearClipPlane(Scene.camera, MAX(PlayCamDistWithCol, fCloseNearClipLimit));
+            Scene.camera->setNearPlane(MAX(PlayCamDistWithCol, fCloseNearClipLimit));
         }
     }
 
@@ -3739,7 +3739,7 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
     else
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
 
-    float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
+    float fNearClip = Scene.camera->nearPlane;
     float fNearClipWidth = fNearClip * fTanFOV;
 
     CVector CenterOfCircle = ResultantCameraPos + fNearClip * Front;
@@ -3755,12 +3755,12 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
 
         if (NearClipDepthForNoClip > fCloseNearClipLimit && NearClipDepthForNoClip < 0.9f)
         {
-            if (NearClipDepthForNoClip < RwCameraGetNearClipPlane(Scene.camera))
-                RwCameraSetNearClipPlane(Scene.camera, NearClipDepthForNoClip);
+            if (NearClipDepthForNoClip < Scene.camera->nearPlane)
+                Scene.camera->setNearPlane(NearClipDepthForNoClip);
         }
         else if (NearClipDepthForNoClip < fCloseNearClipLimit)
         {
-            RwCameraSetNearClipPlane(Scene.camera, fCloseNearClipLimit);
+            Scene.camera->setNearPlane(fCloseNearClipLimit);
         }
 
         float DistOuterSphereToColPoint = fNearClipWidth - CentreToCol.Magnitude();
@@ -3777,7 +3777,7 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
 
         m_vecClearGeometryVec = ColNormal * DotProduct(-ColPointSphereOuter, ColNormal);
 
-        if (pTargetEntity && pTargetEntity->GetIsTypePed() && RwCameraGetNearClipPlane(Scene.camera) < fCloseNearClipLimit * 2.0f)
+        if (pTargetEntity && pTargetEntity->GetIsTypePed() && Scene.camera->nearPlane < fCloseNearClipLimit * 2.0f)
         {
             if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) < 0.0f)
             {
@@ -3896,7 +3896,7 @@ void CCamera::DrawBordersForWideScreen()
     if (GetBlurType() == 0 || GetBlurType() == 2)
         SetMotionBlurAlpha(80);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
     CSprite2d::DrawRect(CRect(-5.0f, screenRect.top, RsGlobal.screenWidth + 5, -5.0f), CRGBA(0, 0, 0, 255));
     CSprite2d::DrawRect(CRect(-5.0f, RsGlobal.screenHeight + 5, RsGlobal.screenWidth + 5, screenRect.bottom), CRGBA(0, 0, 0, 255));
@@ -4111,8 +4111,8 @@ float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
 // statics, read from memory, where Android's are locals
 void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
 {
-    RwFrame* cameraFrame = RwCameraGetFrame(m_pRwCamera);
-    RwMatrix* cameraMatrix = RwFrameGetMatrix(cameraFrame);
+    rw::Frame* cameraFrame = m_pRwCamera->getFrame();
+    rw::Matrix* cameraMatrix = (&cameraFrame->matrix);
 
     if (!bMirrorCam)
         m_cameraMatrixOld.UpdateMatrix(cameraMatrix);
@@ -4164,11 +4164,11 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
         gLastRWCameraRight = cameraMatrix->right;
     }
 
-    RwMatrixUpdate(cameraMatrix);
+    cameraMatrix->update();
 
-    RwFrameUpdateObjects(cameraFrame);
+    cameraFrame->updateObjects();
 
-    RwFrameOrthoNormalize(cameraFrame);
+    FrameOrthoNormalize(cameraFrame);
 
     if (m_bResetOldMatrix && !bMirrorCam)
     {
@@ -4614,7 +4614,7 @@ bool CCamera::Using1stPersonWeaponMode()
     return false;
 }
 
-void CCamera::SetRwCamera(RwCamera* pRwCamera)
+void CCamera::SetRwCamera(rw::Camera* pRwCamera)
 {
     m_pRwCamera = pRwCamera;
     m_viewMatrix.Attach(&pRwCamera->viewMatrix, false);
@@ -5806,14 +5806,14 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed)
 {
     float nearestDist = 999999.0f;
     CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(pPed->GetModelIndex());
-    pModelInfo->AnimatePedColModelSkinnedWorld((RpClump*)pPed->m_pRwObject);
+    pModelInfo->AnimatePedColModelSkinnedWorld((rw::Clump*)pPed->m_pRwObject);
     CColModel* pColModel = pModelInfo->GetHitColModel();
     CCollisionData* pColData = pColModel->GetCollisionData();
 
     CCam* pCam = &TheCamera.Cams[TheCamera.ActiveCam];
 
     float planeD = DotProduct(pCam->Front, pCam->Source);
-    float nearClip = RwCameraGetNearClipPlane(Scene.camera);
+    float nearClip = Scene.camera->nearPlane;
     for (int32 i = 0; i < NUM_PED_COL_SPHERES; i++)
     {
         CColSphere* pSphere = &pColData->m_pSphereArray[i];
@@ -5848,11 +5848,11 @@ void CCamera::ImproveNearClip(CVehicle* pVehicle, CPed* pPed, CVector* pSource, 
     float dist = (*pSource - *pTarget).Magnitude();
     if (dist > gDistToImproveNonVerticalClip)
     {
-        float curClip = RwCameraGetNearClipPlane(Scene.camera);
+        float curClip = Scene.camera->nearPlane;
         float proposedClip = gCurDistForCam * gNonVerticalNearClipTarget;
         if (proposedClip > curClip)
         {
-            RwCameraSetNearClipPlane(Scene.camera, proposedClip);
+            Scene.camera->setNearPlane(proposedClip);
         }
     }
 
@@ -5865,19 +5865,19 @@ void CCamera::ImproveNearClip(CVehicle* pVehicle, CPed* pPed, CVector* pSource, 
                 float h = GetRoughDistanceToGround();
                 if (h > gDist2GroundHeightTrigger)
                 {
-                    float curClip = RwCameraGetNearClipPlane(Scene.camera);
+                    float curClip = Scene.camera->nearPlane;
                     float dist = (*pSource - *pTarget).Magnitude();
                     float proposedClip = gCurDistForCam * gFlyingVehicleNearClip;
                     float distToVehicleClip = dist * gScaleOfDistToVehicleClip;
                     proposedClip = CMaths::Min(distToVehicleClip, proposedClip);
                     if (proposedClip > curClip)
-                        RwCameraSetNearClipPlane(Scene.camera, proposedClip);
+                        Scene.camera->setNearPlane(proposedClip);
                 }
             }
             else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
             {
                 static float gCloseHeliClip = 0.1f;
-                RwCameraSetNearClipPlane(Scene.camera, gCloseHeliClip);
+                Scene.camera->setNearPlane(gCloseHeliClip);
             }
         }
     }
@@ -5902,23 +5902,23 @@ void CCamera::ImproveNearClip(CVehicle* pVehicle, CPed* pPed, CVector* pSource, 
 
                 if (bWater && bReallyCloseToWater)
                 {
-                    RwCameraSetNearClipPlane(Scene.camera, gSwimClipCloseToWater);
+                    Scene.camera->setNearPlane(gSwimClipCloseToWater);
                 }
                 else if (bUnderWater && TheCamera.m_nPedZoom == ZOOM_ONE)
-                    RwCameraSetNearClipPlane(Scene.camera, gSwimClipUnderWater);
+                    Scene.camera->setNearPlane(gSwimClipUnderWater);
             }
             else if (bIsParachuting || pPed->GetPedIntelligence()->GetTaskJetPack())
             {
                 float h = GetRoughDistanceToGround();
                 if (h > gDist2GroundHeightTrigger)
                 {
-                    float curClip = RwCameraGetNearClipPlane(Scene.camera);
+                    float curClip = Scene.camera->nearPlane;
                     float dist = (*pSource - *pTarget).Magnitude();
                     float proposedClip = gCurDistForCam * gFlyingPedNearClip;
                     float distToPedClip = dist * gScaleOfDistToPedClip;
                     proposedClip = CMaths::Min(distToPedClip, proposedClip);
                     if (proposedClip > curClip)
-                        RwCameraSetNearClipPlane(Scene.camera, proposedClip);
+                        Scene.camera->setNearPlane(proposedClip);
                 }
             }
         }
@@ -5931,7 +5931,7 @@ void CCamera::ImproveNearClip(CVehicle* pVehicle, CPed* pPed, CVector* pSource, 
 
             float nearestDist = 999999.0f;
             CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(pPed->GetModelIndex());
-            pModelInfo->AnimatePedColModelSkinnedWorld((RpClump*)pPed->m_pRwObject);
+            pModelInfo->AnimatePedColModelSkinnedWorld((rw::Clump*)pPed->m_pRwObject);
             CColModel* pColModel = pModelInfo->GetHitColModel();
             CCollisionData* pColData = pColModel->GetCollisionData();
 
@@ -5968,7 +5968,7 @@ void CCamera::ImproveNearClip(CVehicle* pVehicle, CPed* pPed, CVector* pSource, 
             int32 nd = nearestDist;
             nearestDist = (float)nd / 100.0f;
 
-            RwCameraSetNearClipPlane(Scene.camera, nearestDist);
+            Scene.camera->setNearPlane(nearestDist);
         }
     }
 
@@ -6006,7 +6006,7 @@ void CCam::CacheLastSettingsDWCineyCam()
     DWCineyCamLastRight = TempRight;
     DWCineyCamLastFwd = Front;
     DWCineyCamLastFov = FOV;
-    DWCineyCamLastNearClip = RwCameraGetNearClipPlane(Scene.camera);
+    DWCineyCamLastNearClip = Scene.camera->nearPlane;
     DWCineyCamLastPos = Source;
 }
 
@@ -6109,7 +6109,7 @@ void CCam::Finalise_DW_CineyCams(CVector* pSrc, CVector* pDst, float roll, float
 
     FOV = fov;
 
-    RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+    Scene.camera->setNearPlane(0.4f);
 
     CacheLastSettingsDWCineyCam();
 
@@ -7596,7 +7596,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
             if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
                 return true;
 
-            RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+            Scene.camera->setNearPlane(0.15f);
             break;
         }
         case MOVIECAM1:
@@ -7643,7 +7643,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
             }
             if ((Diff.Magnitude() > 29.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 2.0f)
                 return true;
-            RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+            Scene.camera->setNearPlane(0.15f);
             break;
         case MOVIECAM3:
             if (tExpired > aNewReasonableMaxTimeForSomeCams)
@@ -7654,7 +7654,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
             Diff.z = 0.0f;
             if (Diff.Magnitude() > 48.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
                 return true;
-            RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+            Scene.camera->setNearPlane(0.15f);
             break;
         case MOVIECAM4:
             if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
@@ -7949,7 +7949,7 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
 
             SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
             TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+            Scene.camera->setNearPlane(0.15f);
 
             if (CameraObscuredByWaterLevel())
                 return false;
@@ -7972,7 +7972,7 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
             if (CameraObscuredByWaterLevel())
                 return false;
 
-            RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+            Scene.camera->setNearPlane(0.15f);
             return true;
         case MOVIECAM5:
             FixedCoors = FindPlayerCoors();
@@ -8420,7 +8420,7 @@ bool CCamera::CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords)
         bCollided = true;
         if (dist <= gpCamColVars->distToModClipping)
         {
-            RwCameraSetNearClipPlane(Scene.camera, gpCamColVars->clippingDistance);
+            Scene.camera->setNearPlane(gpCamColVars->clippingDistance);
         }
     }
 
@@ -8460,7 +8460,7 @@ bool CCamera::CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords)
         if (gCurDistForCam < gCollisionTriggerForNearerClipOnBikes)
         {
             static float gBikeNearClip = 0.05f;
-            RwCameraSetNearClipPlane(Scene.camera, gBikeNearClip);
+            Scene.camera->setNearPlane(gBikeNearClip);
         }
     }
 
@@ -8915,7 +8915,7 @@ bool CCam::LookBehind()
         // multiplies by a 2.3 constant and reads no static (with Android's static gDistanceInFront this function
         // differs), so it's PC's own form there (class RV, #3296)
         float DistanceInFront = 0.25f;
-        RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+        Scene.camera->setNearPlane(0.05f);
 
         Front = CamTargetEntity->GetMatrix().GetForward();
         Front.Normalise();
@@ -9001,9 +9001,9 @@ bool CCam::LookBehind()
 
         TheCamera.ImproveNearClip(NULL, (CPed*)CamTargetEntity, &Source, &TargetCoors);
 
-        if (TheCamera.m_nPedZoom == ZOOM_ONE && RwCameraGetNearClipPlane(Scene.camera) > 0.05f)
+        if (TheCamera.m_nPedZoom == ZOOM_ONE && Scene.camera->nearPlane > 0.05f)
         {
-            RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+            Scene.camera->setNearPlane(0.05f);
         }
     }
 
@@ -9107,7 +9107,7 @@ bool CCam::LookRight(bool bIsRight)
             LookingRight = true;
 
         static float fpClipInCar = 0.05f;
-        RwCameraSetNearClipPlane(Scene.camera, fpClipInCar);
+        Scene.camera->setNearPlane(fpClipInCar);
 
         if (((CVehicle*)CamTargetEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         {
@@ -9490,7 +9490,7 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
     else if (CCamera::m_bUseMouse3rdPerson && !CPad::GetPad(0)->DisablePlayerControls &&
              (CPad::GetPad(0)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(0)->GetAmountMouseMoved().y != 0.0f))
     {
-        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+        rw::V2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         float fFOVScale = FOV * 0.0125f;
         // the vertical speed follows the horizontal one (-2.5 against 4.0), not a constant of its own
         fStickY = (vecMouseMovement.y * 4.0f) * fFOVScale * (CCamera::m_fMouseAccelHorzntl * 0.625f);
@@ -12629,7 +12629,7 @@ void CCamera::Process()
     if (m_WideScreenOn)
         ProcessWideScreenOn();
 
-    RwCameraSetNearClipPlane(Scene.camera, 0.3f);
+    Scene.camera->setNearPlane(0.3f);
 
     if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f)
         BetaBefore = 0.0f;
@@ -12654,7 +12654,7 @@ void CCamera::Process()
     }
 
     if (m_bUseNearClipScript)
-        RwCameraSetNearClipPlane(Scene.camera, m_fNearClipScript);
+        Scene.camera->setNearPlane(m_fNearClipScript);
 
     BetaDiff = BetaAfter - BetaBefore;
     while (BetaDiff >= PI)
@@ -12846,7 +12846,7 @@ void CCamera::Process()
         if (CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), FinalSource, CollisionPoint, pHitEntity, true, false, false, true, false, true, true, false))
         {
             FinalSource = CollisionPoint.GetPosition();
-            RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+            Scene.camera->setNearPlane(0.05f);
         }
     }
 
@@ -12944,10 +12944,10 @@ void CCamera::Process()
     farclip *= 100.0f;
     int32 nd = farclip;
     farclip = nd / 100.0f;
-    RwCameraSetFarClipPlane(Scene.camera, farclip);
+    Scene.camera->setFarPlane(farclip);
 
-    CDraw::SetNearClipZ(RwCameraGetNearClipPlane(m_pRwCamera));
-    CDraw::SetFarClipZ(RwCameraGetFarClipPlane(m_pRwCamera));
+    CDraw::SetNearClipZ(m_pRwCamera->nearPlane);
+    CDraw::SetFarClipZ(m_pRwCamera->farPlane);
 
     if (m_bJustInitalised == true || m_bJust_Switched == true)
     {

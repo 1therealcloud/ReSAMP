@@ -7,8 +7,6 @@
 #include "EntryInfoList.h"
 #include "dma.h"
 
-#include <rtquat.h>
-#include <rwcore.h>
 
 class CColPoint;
 class CPtrNodeDoubleLink;
@@ -105,7 +103,7 @@ public:
     CEntity* m_pAttachToEntity;                                      // 0xfc
     CVector m_vecAttachPosnOffset;                                   // 0x100
     CVector m_vecAttachTiltOffset;                                   // 0x10c
-    RtQuat m_AttachQuat;                                             // 0x118
+    rw::Quat m_AttachQuat;                                             // 0x118
     CEntity* m_pNOCollisionVehicle;                                  // 0x128
     float m_lightingFromCollision;                                   // 0x12c
     float m_lightingFromPointLights;                                 // 0x130
@@ -264,7 +262,7 @@ public:
         return m_fTrueDistanceTravelled;
     }
     void RemoveRefsToEntity(CEntity* pEntity);
-    CEntity* AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, RtQuat* pQuat);
+    CEntity* AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, rw::Quat* pQuat);
     CEntity* AttachEntityToEntity(CEntity* pEnt, CVector vecPos, CVector vecTilt);
     void DettachEntityFromEntity(float height, float direction, float strength, bool bMakeSpin);
     void DettachAutoAttachedEntity();

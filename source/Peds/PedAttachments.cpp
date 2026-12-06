@@ -13,7 +13,6 @@
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
 
-#include <rphanim.h>
 
 #include <string.h>
 
@@ -136,29 +135,29 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
         s_iHighestPlayer = wPlayerID;
 }
 
-static void PlaceOnBone(CPed* pPed, RpHAnimHierarchy* pHierarchy, NetPedAttachment* pAttach)
+static void PlaceOnBone(CPed* pPed, rw::HAnimHierarchy* pHierarchy, NetPedAttachment* pAttach)
 {
     CObject* pObject = pAttach->pNet->pObject;
     AnimBlendFrameData* pFrame = pPed->m_aPedFrames[pAttach->info.iBone];
     if (!pFrame)
         return;
-    int32 index = RpHAnimIDGetIndex(pHierarchy, pFrame->boneTag);
+    int32 index = pHierarchy->getIndex(pFrame->boneTag);
     if (index < 0)
         return;
-    RwMatrix mat = RpHAnimHierarchyGetMatrixArray(pHierarchy)[index];
+    rw::Matrix mat = pHierarchy->matrices[index];
 
     // offset in bone space, then the rotations (degrees, zero skipped) and the scale before the bone matrix
-    RwV3d offset = {pAttach->info.vecOffset.x, pAttach->info.vecOffset.y, pAttach->info.vecOffset.z};
-    RwV3d pos;
-    RwV3dTransformPoint(&pos, &offset, &mat);
+    rw::V3d offset = {pAttach->info.vecOffset.x, pAttach->info.vecOffset.y, pAttach->info.vecOffset.z};
+    rw::V3d pos;
+    rw::V3d::transformPoints(&pos, &offset, 1, &mat);
     mat.pos = pos;
-    static const RwV3d axes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+    static const rw::V3d axes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
     const float rot[3] = {pAttach->info.vecRot.x, pAttach->info.vecRot.y, pAttach->info.vecRot.z};
     for (int axis = 0; axis < 3; axis++)
         if (rot[axis] != 0.0f)
-            RwMatrixRotate(&mat, &axes[axis], rot[axis], rwCOMBINEPRECONCAT);
-    RwV3d scale = {pAttach->info.vecScale.x, pAttach->info.vecScale.y, pAttach->info.vecScale.z};
-    RwMatrixScale(&mat, &scale, rwCOMBINEPRECONCAT);
+            mat.rotate(&axes[axis], rot[axis], rw::COMBINEPRECONCAT);
+    rw::V3d scale = {pAttach->info.vecScale.x, pAttach->info.vecScale.y, pAttach->info.vecScale.z};
+    mat.scale(&scale, rw::COMBINEPRECONCAT);
 
     CMatrix newMatrix;
     newMatrix.UpdateMatrix(&mat);
@@ -215,11 +214,11 @@ void ProcessAttachedObjects()
         if (!bAny)
             continue;
         CPed* pPed = GetPlayerPed(wPlayerID);
-        RpHAnimHierarchy* pHierarchy = nullptr;
+        rw::HAnimHierarchy* pHierarchy = nullptr;
         if (pPed && pPed->m_pRwObject)
         {
             pPed->UpdateRpHAnim();
-            pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
+            pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
         }
         for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
         {
@@ -258,12 +257,12 @@ NET_ATTACHED_OBJECT* GetLocalAttachedObject(int iIndex, CObject** ppObject, CMat
     {
         pBoneMatrix->SetUnity();
         CPed* pPed = GetPlayerPed(wPlayerID);
-        RpHAnimHierarchy* pHierarchy = pPed && pPed->m_pRwObject ? GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject) : nullptr;
+        rw::HAnimHierarchy* pHierarchy = pPed && pPed->m_pRwObject ? GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject) : nullptr;
         AnimBlendFrameData* pFrame = pHierarchy ? pPed->m_aPedFrames[pAttach->info.iBone] : nullptr;
-        int32 index = pFrame ? RpHAnimIDGetIndex(pHierarchy, pFrame->boneTag) : -1;
+        int32 index = pFrame ? pHierarchy->getIndex(pFrame->boneTag) : -1;
         if (index >= 0)
         {
-            RwMatrix mat = RpHAnimHierarchyGetMatrixArray(pHierarchy)[index];
+            rw::Matrix mat = pHierarchy->matrices[index];
             pBoneMatrix->UpdateMatrix(&mat);
         }
     }

@@ -102,7 +102,7 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* pPed)
             if (pPed->m_nPedFlags.bIsDucking && pPed->GetPedIntelligence()->GetTaskDuck(false))
                 pPed->GetPedIntelligence()->GetTaskDuck(false)->ControlDuckMove(CVector2D(0.0f, 0.0f));
             else
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, m_fIdleBlendDelta);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, m_fIdleBlendDelta);
             if (pPed->GetPlayerData())
                 pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
         }
@@ -115,7 +115,7 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* pPed)
 
     if (m_bTillStopped)
     {
-        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_IDLE);
+        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE);
         if (pAnim && pAnim->GetBlendAmount() > STAND_STILL_IDLE_BLENDED)
             return true;
     }
@@ -297,9 +297,9 @@ bool CTaskSimpleDie::ProcessPed(CPed* pPed)
 void CTaskSimpleDie::StartAnim(CPed* pPed)
 {
     if (m_pAnimHierarchy)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_pAnimHierarchy, m_flags, m_fBlendDelta);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pAnimHierarchy, m_flags, m_fBlendDelta);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_animGroup, m_animID, m_fBlendDelta);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_animGroup, m_animID, m_fBlendDelta);
     m_pAnim->SetFinishCallback(FinishAnimDieCB, this);
     m_pAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
     if (m_fAnimSpeed > 0.0f)
@@ -609,11 +609,11 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
             const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*pPed->m_pMyVehicle, *pPed);
             if (iTargetDoor == CAR_DOOR_LF || iTargetDoor == CAR_DOOR_LR)
             {
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_DEAD_IN_CAR_LHS, 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_DEAD_IN_CAR_LHS, 4.0f);
             }
             else
             {
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_DEAD_IN_CAR_RHS, 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_DEAD_IN_CAR_RHS, 4.0f);
             }
         }
         pPed->SetPedState(PED_DEAD);
@@ -641,7 +641,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
     {
         pPed->SetUsesCollision(false);
         m_bHasDrowned = false;
-        CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+        CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
         pAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
         bSetSlopeAngles = true;
     }
@@ -756,14 +756,14 @@ void CTaskSimpleTired::StartAnim(CPed* pPed)
     pPed->SetMoveAnim();
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
     if (pPed == FindPlayerPed() && CClothes::GetDefaultPlayerMotionGroup() == ANIM_PLAYER_FAT_PED)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED, ANIM_STD_IDLE_TIRED, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED, ANIM_STD_IDLE_TIRED, 4.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
 }
 
 bool CTaskSimpleTired::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    if (m_pAnim && m_pAnim == RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED))
+    if (m_pAnim && m_pAnim == RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED))
         m_pAnim->SetBlendDelta(-4.0f);
     return true;
 }
@@ -817,9 +817,9 @@ bool CTaskSimpleSitDown::ProcessPed(CPed* pPed)
 void CTaskSimpleSitDown::StartAnim(CPed* pPed)
 {
     if (m_sitOnStep)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_DOWN, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_DOWN, 4.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_DOWN, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_DOWN, 4.0f);
     m_pAnim->SetFinishCallback(FinishAnimSitDownCB, this);
 }
 
@@ -904,9 +904,9 @@ void CTaskSimpleSitIdle::StartAnim(CPed* pPed)
 {
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
     if (m_sitOnStep)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_IDLE, 256.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_IDLE, 256.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_IDLE, 256.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_IDLE, 256.0f);
     if (m_pAnim)
         m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(SIT_IDLE_ANIM_MIN_SPEED, SIT_IDLE_ANIM_MAX_SPEED));
 }
@@ -967,9 +967,9 @@ void CTaskSimpleStandUp::FinishAnimStandUpCB(CAnimBlendAssociation* pAnim, void*
 void CTaskSimpleStandUp::StartAnim(CPed* pPed)
 {
     if (m_sitOnStep)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_UP, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_UP, 4.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_UP, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_UP, 4.0f);
     m_pAnim->SetFinishCallback(FinishAnimStandUpCB, this);
 }
 
@@ -1238,7 +1238,7 @@ bool CTaskSimpleTurn180::ProcessPed(CPed* pPed)
 
 void CTaskSimpleTurn180::StartAnim(CPed* pPed)
 {
-    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN180, 4.0f);
+    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN180, 4.0f);
     m_pAnim->SetFinishCallback(FinishAnimTurn180CB, this);
 }
 
@@ -2707,7 +2707,7 @@ CTaskSimpleIKChain* CTaskSimpleIKManager::GetTaskAtSlot(int32 slotID)
     return m_pIKChainTasks[slotID];
 }
 
-CTaskSimpleIKChain::CTaskSimpleIKChain(char* idString, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos,
+CTaskSimpleIKChain::CTaskSimpleIKChain(char* idString, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
                                        float speed, int32 time, int32 blendTime)
 {
     m_pIKChain = NULL;
@@ -2837,10 +2837,10 @@ bool CTaskSimpleIKChain::ProcessPed(CPed* pPed)
     return false;
 }
 
-CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(char* idString, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed, int32 blendTime,
+CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(char* idString, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d offsetPos, bool useTorso, float speed, int32 blendTime,
                                          int32 priority)
 {
-    RwV3d dir = {0.0f, 0.05f, 0.0f};
+    rw::V3d dir = {0.0f, 0.05f, 0.0f};
     m_pIKChain = NULL;
     m_time = time;
     m_blendTime = blendTime;
@@ -2890,7 +2890,7 @@ bool CTaskSimpleIKLookAt::CreateIKChain(CPed* pPed)
     return true;
 }
 
-void CTaskSimpleIKLookAt::UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed,
+void CTaskSimpleIKLookAt::UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d offsetPos, bool useTorso, float speed,
                                            int32 blendTime, int32 priority)
 {
     if (m_pEntity)
@@ -2934,9 +2934,9 @@ CVector CTaskSimpleIKLookAt::GetLookAtOffset()
     return CVector(m_offsetPos);
 }
 
-CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(char* idString, int32 armId, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos, float speed, int32 blendTime)
+CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(char* idString, int32 armId, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos, float speed, int32 blendTime)
 {
-    RwV3d dir = {0.05f, 0.0f, 0.0f};
+    rw::V3d dir = {0.05f, 0.0f, 0.0f};
 
     m_armId = armId;
 
@@ -2981,7 +2981,7 @@ CTask* CTaskSimpleIKPointArm::Clone() const
 bool CTaskSimpleIKPointArm::CreateIKChain(CPed* pPed)
 {
     m_pivotBoneTag = BONETAG_NECK;
-    RwV3d dir; // unused
+    rw::V3d dir; // unused
     int32 slotId;
     if (m_armId == 0)
         slotId = 1;
@@ -2993,7 +2993,7 @@ bool CTaskSimpleIKPointArm::CreateIKChain(CPed* pPed)
     return true;
 }
 
-void CTaskSimpleIKPointArm::UpdatePointArmInfo(char* idString, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos, float speed, int32 blendTime)
+void CTaskSimpleIKPointArm::UpdatePointArmInfo(char* idString, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos, float speed, int32 blendTime)
 {
     if (m_pEntity)
         CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
@@ -3022,7 +3022,7 @@ void CTaskSimpleIKPointArm::UpdatePointArmInfo(char* idString, CEntity* pEntity,
     }
 }
 
-CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed, int32 blendTime, int32 priority)
+CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d offsetPos, bool useTorso, float speed, int32 blendTime, int32 priority)
 {
     m_pEntity = pEntity;
     m_time = time;
@@ -3276,8 +3276,8 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* pPed)
         pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
     if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_PAUSE)
     {
-        CAnimBlendAssociation* pStartAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_PHONE_IN);
-        CAnimBlendAssociation* pEndAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_PHONE_OUT);
+        CAnimBlendAssociation* pStartAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PHONE_IN);
+        CAnimBlendAssociation* pEndAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PHONE_OUT);
         if (pStartAnim)
         {
             if (pStartAnim->GetCurrentTime() >= PHONE_IN_MODEL_ANIM_TIME)

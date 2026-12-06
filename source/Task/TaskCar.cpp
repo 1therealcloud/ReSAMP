@@ -1892,7 +1892,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pPed, const int iPriority, const 
                 else if (pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER && pPed->m_vecMoveSpeed.z < -LEAVE_CAR_IN_WATER_SINK_SPEED)
                     fDoFallFrontBlend = 16.0f;
                 if (fDoFallFrontBlend > 0.0f)
-                    CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_ONFRONT, fDoFallFrontBlend);
+                    CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_ONFRONT, fDoFallFrontBlend);
             }
         }
         else if (pEvent && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED)
@@ -2753,7 +2753,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
         {
             if (!pPed->m_pMyVehicle->IsDoorMissing(FRONT_LEFT_DOOR))
             {
-                CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_VEH_CLOSE_DOOR_ROLLING);
+                CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_VEH_CLOSE_DOOR_ROLLING);
                 if (!(pPed->m_pMyVehicle->m_nGettingOutFlags & CAR_DOOR_FLAG_LF) && !(pPed->m_pMyVehicle->m_nGettingInFlags & CAR_DOOR_FLAG_LF) && !pAnim)
                 {
                     if (!pPad || (pPad->GetAccelerate() == 0.0f && pPad->GetSteeringLeftRight() == 0.0f && pPad->GetBrake() == 0.0f))
@@ -2788,7 +2788,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
         if (!m_bFirstTime && !m_bAddedPassengerAnim)
         {
             if (m_pTargetVehicle->GetRideAnimData())
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_pTargetVehicle->GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE_P, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pTargetVehicle->GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE_P, 8.0f);
             m_bAddedPassengerAnim = true;
         }
         ProcessBopping(pPed, true);
@@ -2807,7 +2807,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
         }
     }
 
-    CAnimBlendAssociation* pAnimSmoke = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CAR_SMOKING);
+    CAnimBlendAssociation* pAnimSmoke = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_SMOKING);
     if (pAnimSmoke)
     {
         AbortIK(pPed);
@@ -2872,7 +2872,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(CPed* pPed)
         CAnimBlendAssociation* pAnim = NULL;
         for (int i = 0; i < CAR_DRIVE_NUM_TEST_ANIMS; i++)
         {
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, aTestAnimList[i]);
+            pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, aTestAnimList[i]);
             if (pAnim)
                 break;
         }
@@ -2890,7 +2890,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(CPed* pPed)
 void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(const CPed* pPed)
 {
     const int animGroup = CVehicleAnimGroupData::GetAnimGroup(pPed->m_pMyVehicle->pHandling->AnimGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
-    m_pAnimCloseDoor = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, (AssocGroupId)animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
+    m_pAnimCloseDoor = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, (AssocGroupId)animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
     m_pAnimCloseDoor->SetFinishCallback(FinishAnimCloseDoorRollingCB, this);
 }
 
@@ -3036,22 +3036,22 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool active, float dist
     if (distSqr < CAR_DRIVE_BOP_VISIBLE_RANGE_SQR && m_currHeadBop > 0.0f)
     {
         float angleHead = m_currHeadBop * m_headBopDepth;
-        static const RwV3d xAxis = {1.0f, 0.0f, 0.0f};
-        static const RwV3d zAxis = {0.0f, 0.0f, 1.0f};
+        static const rw::V3d xAxis = {1.0f, 0.0f, 0.0f};
+        static const rw::V3d zAxis = {0.0f, 0.0f, 1.0f};
         // the head
         AnimBlendFrameData* pFrameData = pPed->m_aPedFrames[PED_HEAD];
         RpHAnimBlendInterpFrame* iFrame = pFrameData->pStdKeyFrame;
         if (m_headBopType >= 1)
         {
             if (m_currBopSide == 0)
-                RtQuatRotate(&iFrame->q, &xAxis, angleHead, rwCOMBINEPRECONCAT);
+                iFrame->q.rotate(&xAxis, angleHead, rw::COMBINEPRECONCAT);
             else
-                RtQuatRotate(&iFrame->q, &xAxis, -angleHead, rwCOMBINEPRECONCAT);
+                iFrame->q.rotate(&xAxis, -angleHead, rw::COMBINEPRECONCAT);
         }
         if (m_headBopType == 2)
-            RtQuatRotate(&iFrame->q, &zAxis, angleHead, rwCOMBINEPRECONCAT);
+            iFrame->q.rotate(&zAxis, angleHead, rw::COMBINEPRECONCAT);
         else
-            RtQuatRotate(&iFrame->q, &zAxis, -angleHead, rwCOMBINEPRECONCAT);
+            iFrame->q.rotate(&zAxis, -angleHead, rw::COMBINEPRECONCAT);
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
 }
@@ -3086,7 +3086,7 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool active, float distS
     if (pPed->m_pMyVehicle->pPassengers[0] == pPed || pPed->m_pMyVehicle->pPassengers[2] == pPed)
         tapAnimId = ANIM_DRIVE_RELAXED_TAP_R;
 
-    CAnimBlendAssociation* pArmAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, tapAnimId);
+    CAnimBlendAssociation* pArmAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, tapAnimId);
 
     if (active)
     {
@@ -3129,7 +3129,7 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool active, float distS
 
                 if (canDoArmBop)
                 {
-                    CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, tapAnimId, 4.0f);
+                    CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, tapAnimId, 4.0f);
                     if (!IsBopping())
                     {
                         StartBopping(pPed);
@@ -3148,12 +3148,12 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool active, float distS
                 float angleWrist = 0.0f;
                 if (m_currBop >= CAR_DRIVE_ARM_BOP_TAP_START)
                     angleWrist = (m_currBop - CAR_DRIVE_ARM_BOP_TAP_START) * CAR_DRIVE_ARM_BOP_WRIST_ANGLE;
-                static const RwV3d xAxis = {1.0f, 0.0f, 0.0f};
-                static const RwV3d zAxis = {0.0f, 0.0f, 1.0f};
+                static const rw::V3d xAxis = {1.0f, 0.0f, 0.0f};
+                static const rw::V3d zAxis = {0.0f, 0.0f, 1.0f};
                 // the hands
                 AnimBlendFrameData* pFrameData = tapAnimId == ANIM_DRIVE_RELAXED_TAP_L ? pPed->m_aPedFrames[PED_HANDL] : pPed->m_aPedFrames[PED_HANDR];
                 RpHAnimBlendInterpFrame* iFrame = pFrameData->pStdKeyFrame;
-                RtQuatRotate(&iFrame->q, &zAxis, -angleWrist, rwCOMBINEPRECONCAT);
+                iFrame->q.rotate(&zAxis, -angleWrist, rw::COMBINEPRECONCAT);
                 pPed->m_nPedFlags.bUpdateMatricesRequired = true;
             }
             if (CTimer::GetTimeInMilliseconds() - m_armBopStartTime > CAR_DRIVE_BOP_MIN_TIME)

@@ -2150,7 +2150,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
                 }
                 else if (((CTaskSimpleFall*)pTaskActiveSimplest)->GetIsFinished())
                 {
-                    if (RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pPed->m_pRwObject, ABA_FLAG_USER4))
+                    if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pPed->m_pRwObject, ABA_FLAG_USER4))
                     {
                         pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 4.0f, 1.0f);
                     }
@@ -2176,7 +2176,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
                 }
                 else if (!((CTaskSimpleGetUp*)pTaskActiveSimplest)->HasPedGotUp())
                 {
-                    if (RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pPed->m_pRwObject, ABA_FLAG_USER4))
+                    if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pPed->m_pRwObject, ABA_FLAG_USER4))
                     {
                         pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 4.0f, 1.0f);
                     }
@@ -2280,10 +2280,10 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
                         CAnimBlendAssociation* pNewAnim;
                         if (pEventDamage->GetAnimId() >= ANIM_STD_HITBYGUN_FRONT && pEventDamage->GetAnimId() <= ANIM_STD_HITBYGUN_RIGHT)
                         {
-                            pNewAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pPed->m_pRwObject, pEventDamage->GetAnimId());
+                            pNewAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pPed->m_pRwObject, pEventDamage->GetAnimId());
                             if (pNewAnim == NULL)
                             {
-                                pNewAnim = CAnimManager::AddAnimation((RpClump*)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId());
+                                pNewAnim = CAnimManager::AddAnimation((rw::Clump*)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId());
                             }
                             pNewAnim->SetBlendAmount(0.0f);
                             pNewAnim->SetBlendDelta(pEventDamage->GetAnimBlend());
@@ -2294,7 +2294,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
                         else
                         {
                             pNewAnim =
-                                CAnimManager::BlendAnimation((RpClump*)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(), pEventDamage->GetAnimBlend());
+                                CAnimManager::BlendAnimation((rw::Clump*)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(), pEventDamage->GetAnimBlend());
                             pNewAnim->SetSpeed(pEventDamage->GetAnimSpeed());
                             pNewAnim->SetCurrentTime(0.0f);
                             pEventDamage->SetAnimAdded();

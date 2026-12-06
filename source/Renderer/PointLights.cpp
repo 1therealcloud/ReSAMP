@@ -11,7 +11,6 @@
 #include "clouds.h"
 #include "weather.h"
 
-#include <rwcore.h>
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
@@ -203,13 +202,13 @@ void CPointLights::RenderFogEffect()
     uint32 decreaseFogTexBanding = 0;
     float EFFECTSIZERADIUS;
 
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[0]));
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCloudTex[0]->raster);
 
     CSprite::InitSpriteBuffer();
 

@@ -137,7 +137,7 @@ bool CVehicle::m_bEnableMouseSteering;
 bool CVehicle::bDisableRemoteDetonationOnContact;
 bool CVehicle::bDisableRemoteDetonation;
 tHydraulicData CVehicle::m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];
-static RpClump* gpClumpToAddTo;
+static rw::Clump* gpClumpToAddTo;
 
 float CVehicle::WHEELSPIN_TARGET_RATE = 1.0f;
 float CVehicle::WHEELSPIN_INAIR_TARGET_RATE = 10.0f;
@@ -593,7 +593,7 @@ void CVehicle::SetupRender()
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
@@ -628,14 +628,14 @@ void CVehicle::SetupRender()
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
     CVehicleModelInfo::SetupLightFlags(this);
     CVehicleModelInfo::SetRemapTexture(m_pRemapTexture);
-    CVehicleModelInfo::SetEditableMaterials((RpClump*)GetRwObject());
+    CVehicleModelInfo::SetEditableMaterials((rw::Clump*)GetRwObject());
 }
 
 void CVehicle::ResetAfterRender()
 {
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
-    CVehicleModelInfo::ResetEditableMaterials((RpClump*)GetRwObject());
+    CVehicleModelInfo::ResetEditableMaterials((rw::Clump*)GetRwObject());
 
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
@@ -863,15 +863,15 @@ bool CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo* pModelInfo)
         if (pPlateText)
         {
             const uint8 carplateDesign = pModelInfo->GetCustomCarPlateDesign();
-            RwTexture* pTex = CCustomCarPlateMgr::CreatePlateTexture(pPlateText, carplateDesign);
+            rw::Texture* pTex = CCustomCarPlateMgr::CreatePlateTexture(pPlateText, carplateDesign);
             pCustomPlateTexture = pTex;
             pModelInfo->SetCustomCarPlateText(NULL);
             pModelInfo->SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
         }
         else
         {
-            RwTexture* pTex = RpMaterialGetTexture(pModelInfo->pCustomPlateMaterial);
-            RwTextureAddRef(pTex);
+            rw::Texture* pTex = pModelInfo->pCustomPlateMaterial->texture;
+            pTex->addRef();
             pCustomPlateTexture = pTex;
         }
         return true;
@@ -883,7 +883,7 @@ void CVehicle::CustomCarPlate_TextureDestroy()
 {
     if (pCustomPlateTexture)
     {
-        RwTextureDestroy(pCustomPlateTexture);
+        pCustomPlateTexture->destroy();
         pCustomPlateTexture = NULL;
     }
 }
@@ -2733,7 +2733,7 @@ bool CVehicle::BladeColSectorList(CPtrList& list, CColModel& TestColModel, CMatr
             pEntity8->SetScanCode(CWorld::GetCurrentScanCode());
 
             if (pEntity8->GetIsTypePed())
-                pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pEntity8->m_nModelIndex))->AnimatePedColModelSkinned((RpClump*)pEntity8->m_pRwObject);
+                pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pEntity8->m_nModelIndex))->AnimatePedColModelSkinned((rw::Clump*)pEntity8->m_pRwObject);
             else
                 pColModel = &pEntity8->GetColModel();
 
@@ -2860,27 +2860,27 @@ bool CVehicle::BladeColSectorList(CPtrList& list, CColModel& TestColModel, CMatr
     return false;
 }
 
-RwObject* SetVehicleAtomicVisibilityCB(RwObject* pObject, void* data)
+rw::Object* SetVehicleAtomicVisibilityCB(rw::Object* pObject, void* data)
 {
-    if (CVisibilityPlugins::GetAtomicId((RpAtomic*)pObject) & VEHICLE_ATOMIC_MASK)
+    if (CVisibilityPlugins::GetAtomicId((rw::Atomic*)pObject) & VEHICLE_ATOMIC_MASK)
     {
-        if ((CVisibilityPlugins::GetAtomicId((RpAtomic*)pObject) & 3) == (int32)(u_native)data)
-            RpAtomicSetFlags(pObject, rpATOMICRENDER);
+        if ((CVisibilityPlugins::GetAtomicId((rw::Atomic*)pObject) & 3) == (int32)(u_native)data)
+            pObject->flags = rw::Atomic::RENDER;
         else
-            RpAtomicSetFlags(pObject, 0);
+            pObject->flags = 0;
     }
 
     return pObject;
 }
 
-RwFrame* SetVehicleAtomicVisibilityCB(RwFrame* pFrame, void* data)
+rw::Frame* SetVehicleAtomicVisibilityCB(rw::Frame* pFrame, void* data)
 {
-    RwFrameForAllObjects(pFrame, SetVehicleAtomicVisibilityCB, data);
-    RwFrameForAllChildren(pFrame, SetVehicleAtomicVisibilityCB, data);
+    FORLIST(lnk, pFrame->objectList) if (!SetVehicleAtomicVisibilityCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), data)) break;
+    pFrame->forAllChildren(SetVehicleAtomicVisibilityCB, data);
     return pFrame;
 }
 
-void CVehicle::SetComponentVisibility(RwFrame* pFrame, uint32 flag)
+void CVehicle::SetComponentVisibility(rw::Frame* pFrame, uint32 flag)
 {
     if (pFrame == NULL)
         return;
@@ -2888,18 +2888,18 @@ void CVehicle::SetComponentVisibility(RwFrame* pFrame, uint32 flag)
     if (flag == VEHICLE_ATOMIC_DAMAGED)
         m_nVehicleFlags.bIsDamaged = true;
 
-    RwFrameForAllObjects(pFrame, SetVehicleAtomicVisibilityCB, (void*)flag);
-    RwFrameForAllChildren(pFrame, SetVehicleAtomicVisibilityCB, (void*)flag);
+    FORLIST(lnk, pFrame->objectList) if (!SetVehicleAtomicVisibilityCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)flag)) break;
+    pFrame->forAllChildren(SetVehicleAtomicVisibilityCB, (void*)flag);
 }
 
-void CVehicle::SetComponentRotation(RwFrame* pFrame, int32 nAxis, float fAngle, bool bSetRotate)
+void CVehicle::SetComponentRotation(rw::Frame* pFrame, int32 nAxis, float fAngle, bool bSetRotate)
 {
     if (pFrame == NULL)
         return;
 
     CMatrix matrix;
     CVector posn;
-    matrix.Attach(RwFrameGetMatrix(pFrame), false);
+    matrix.Attach((&pFrame->matrix), false);
     posn = matrix.GetTranslate();
 
     if (bSetRotate)
@@ -2926,14 +2926,14 @@ void CVehicle::SetComponentRotation(RwFrame* pFrame, int32 nAxis, float fAngle, 
     matrix.UpdateRW();
 }
 
-void CVehicle::SetTransmissionRotation(RwFrame* pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos, bool bFrontAxle)
+void CVehicle::SetTransmissionRotation(rw::Frame* pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos, bool bFrontAxle)
 {
     if (pFrame == NULL)
         return;
 
     CMatrix matrix;
     CVector posn;
-    matrix.Attach(RwFrameGetMatrix(pFrame), false);
+    matrix.Attach((&pFrame->matrix), false);
     posn = matrix.GetTranslate();
 
     float fAveWheelZ = (fHeightLeft + fHeightRight) * 0.5f;
@@ -3397,23 +3397,23 @@ void CVehicle::DoBoatSplashes(float fForceMag)
     }
 }
 
-RpMaterial* SetCompAlphaCB(RpMaterial* pMaterial, void* pData)
+rw::Material* SetCompAlphaCB(rw::Material* pMaterial, void* pData)
 {
-    pMaterial->color.alpha = (RwUInt8)(s_native)pData;
+    pMaterial->color.alpha = (uint8)(s_native)pData;
     return pMaterial;
 }
 
-void CVehicle::SetComponentAtomicAlpha(RpAtomic* pAtomic, int32 nAlpha)
+void CVehicle::SetComponentAtomicAlpha(rw::Atomic* pAtomic, int32 nAlpha)
 {
-    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
-    uint32 flags = RpGeometryGetFlags(pGeom);
-    RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
-    RpGeometryForAllMaterials(pGeom, SetCompAlphaCB, (void*)nAlpha);
+    rw::Geometry* pGeom = pAtomic->geometry;
+    uint32 flags = pGeom->flags;
+    pGeom->flags = flags | rw::Geometry::MODULATE;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)nAlpha)) break;
 }
 
 void CVehicle::UpdateClumpAlpha()
 {
-    int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)GetRwObject());
+    int32 alpha = CVisibilityPlugins::GetClumpAlpha((rw::Clump*)GetRwObject());
 
     if (m_nVehicleFlags.bFadeOut)
     {
@@ -3428,7 +3428,7 @@ void CVehicle::UpdateClumpAlpha()
             alpha = 255;
     }
 
-    CVisibilityPlugins::SetClumpAlpha((RpClump*)GetRwObject(), alpha);
+    CVisibilityPlugins::SetClumpAlpha((rw::Clump*)GetRwObject(), alpha);
 }
 
 void CVehicle::UpdatePassengerList()
@@ -3474,7 +3474,7 @@ void CVehicle::AddDamagedVehicleParticles()
 
         if (!(m_nHealth < VEHICLE_HEALTH_ON_FIRE) && !m_nPhysicalFlags.bIsInWater)
         {
-            RwMatrix* pParentMat = GetRwMatrix();
+            rw::Matrix* pParentMat = GetRwMatrix();
             if (m_fxSysEngOverheat == NULL)
             {
                 if (pParentMat)
@@ -3482,9 +3482,9 @@ void CVehicle::AddDamagedVehicleParticles()
                     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
                     CVector engineOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_ENGINE_POSN);
                     if (bElectric)
-                        m_fxSysEngOverheat = g_fxMan.CreateFxSystem("overheat_car_electric", (RwV3d*)&engineOffset, pParentMat, false);
+                        m_fxSysEngOverheat = g_fxMan.CreateFxSystem("overheat_car_electric", (rw::V3d*)&engineOffset, pParentMat, false);
                     else
-                        m_fxSysEngOverheat = g_fxMan.CreateFxSystem("overheat_car", (RwV3d*)&engineOffset, pParentMat, false);
+                        m_fxSysEngOverheat = g_fxMan.CreateFxSystem("overheat_car", (rw::V3d*)&engineOffset, pParentMat, false);
                     if (m_fxSysEngOverheat)
                         m_fxSysEngOverheat->Play();
                 }
@@ -3493,7 +3493,7 @@ void CVehicle::AddDamagedVehicleParticles()
             {
                 float ratio = 1.0f - (m_nHealth - VEHICLE_HEALTH_ON_FIRE) * (1.0f / 400.0f);
                 m_fxSysEngOverheat->SetConstTime(true, ratio);
-                RwV3d velAdd = m_vecMoveSpeed * 50.0f;
+                rw::V3d velAdd = m_vecMoveSpeed * 50.0f;
                 m_fxSysEngOverheat->SetVelAdd(&velAdd);
             }
             return;
@@ -3602,7 +3602,7 @@ void CVehicle::AddWaterSplashParticles()
             float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
             float beta = CGeneral::GetRandomNumberInRange(0.0f, alpha);
             CVector pos = p1 + alpha * p12 + beta * p23;
-            RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
+            rw::V3d zeroVec = {0.0f, 0.0f, 0.0f};
             g_fx.m_fxSysSplash->AddParticle(&pos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
     }
@@ -3849,7 +3849,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                     fxMults.m_life *= 0.3f;
                 }
                 float absGasPedal = CMaths::Abs(m_fGasPedal);
-                RwV3d vel;
+                rw::V3d vel;
                 vel.x = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.x * absGasPedal * -30.0f);
                 vel.y = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.y * absGasPedal * -30.0f);
                 vel.z = UNK_MACRO_6DE880(0.0f, 0.8f);
@@ -3878,7 +3878,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) && doRubberParticles)
             {
                 FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
-                RwV3d vel = {0.0f, 0.0f, 0.5f};
+                rw::V3d vel = {0.0f, 0.0f, 0.5f};
                 float particlesPerMeter = 2.0f;
                 int32 vehicleType = GetVehicleType();
                 if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
@@ -3922,7 +3922,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) && doRubberParticles)
             {
                 FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
-                RwV3d vel = {0.0f, 0.0f, 0.5f};
+                rw::V3d vel = {0.0f, 0.0f, 0.5f};
                 float particlesPerMeter = 2.0f;
                 int32 vehicleType = GetVehicleType();
                 if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
@@ -4023,9 +4023,9 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
     if (!pPed->IsPlayer())
         return;
 
-    CAnimBlendAssociation* pAnimRadio = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CAR_RADIO);
+    CAnimBlendAssociation* pAnimRadio = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_RADIO);
     if (playRadioAnim)
-        pAnimRadio = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_RADIO, 4.0f);
+        pAnimRadio = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_RADIO, 4.0f);
 
     if (pAnimRadio)
         return;
@@ -4070,15 +4070,15 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
     CAnimBlendAssociation* pAnimDriveBy;
     float fBlendAmount;
 
-    pAnimDrive = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, pAnimIds[0]);
-    pAnimLeft = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, pAnimIds[1]);
-    pAnimRight = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, pAnimIds[2]);
-    pAnimRev = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, pAnimIds[3]);
+    pAnimDrive = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, pAnimIds[0]);
+    pAnimLeft = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, pAnimIds[1]);
+    pAnimRight = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, pAnimIds[2]);
+    pAnimRev = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, pAnimIds[3]);
 
     if (pAnimDrive == NULL)
     {
-        if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CAR_SIT))
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[0], 4.0f);
+        if (RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_SIT))
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[0], 4.0f);
         return;
     }
 
@@ -4088,13 +4088,13 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
     if (pAnimRev && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
         pAnimRev->SetBlendDelta(-1000.0f);
 
-    pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_LEFT);
+    pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_LEFT);
     if (pAnimDriveBy == NULL)
-        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_RIGHT);
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_RIGHT);
     if (pAnimDriveBy == NULL)
-        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_LEFT_LO);
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_LEFT_LO);
     if (pAnimDriveBy == NULL)
-        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_RIGHT_LO);
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_RIGHT_LO);
 
     if (!m_nVehicleFlags.bLowVehicle && m_fGasPedal < 0.0f && !pAnimDriveBy && GetVehicleAppearance() != APR_HELI && GetVehicleAppearance() != APR_PLANE)
     {
@@ -4102,7 +4102,7 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
             return;
 
         if (pAnimRev == NULL || (pAnimRev->GetBlendAmount() < 1.0f && pAnimRev->GetBlendDelta() <= 0.0f))
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[3], 4.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[3], 4.0f);
     }
     else
     {
@@ -4128,7 +4128,7 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
                 pAnimRight->SetBlendDelta(0.0f);
             }
             if (pAnimLeft == NULL)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[1], 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[1], 4.0f);
             else
             {
                 pAnimLeft->SetBlendAmount(fBlendAmount);
@@ -4150,7 +4150,7 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
                 pAnimLeft->SetBlendDelta(0.0f);
             }
             if (pAnimRight == NULL)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[2], 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[2], 4.0f);
             else
             {
                 pAnimRight->SetBlendAmount(fBlendAmount);
@@ -4184,16 +4184,16 @@ void CVehicle::ClearGettingOutFlags(uint8 nGettingOut)
 
 void CVehicle::SetWindowOpenFlag(uint8 nDoor)
 {
-    RwFrame* pFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, nDoor);
+    rw::Frame* pFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, nDoor);
     if (pFrame)
-        RwFrameForAllObjects(pFrame, CVehicleModelInfo::SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_DONTRENDERALPHA);
+        FORLIST(lnk, pFrame->objectList) if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTRENDERALPHA)) break;
 }
 
 void CVehicle::ClearWindowOpenFlag(uint8 nDoor)
 {
-    RwFrame* pFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, nDoor);
+    rw::Frame* pFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, nDoor);
     if (pFrame)
-        RwFrameForAllObjects(pFrame, CVehicleModelInfo::ClearAtomicFlagCB, (void*)VEHICLE_ATOMIC_DONTRENDERALPHA);
+        FORLIST(lnk, pFrame->objectList) if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTRENDERALPHA)) break;
 }
 
 int32 CVehicle::AddVehicleUpgrade(int32 modelId)
@@ -4381,7 +4381,7 @@ bool CVehicle::ClearVehicleUpgradeFlags(int32 modelId, int32 upgrade)
     return false;
 }
 
-RpAtomic* RemoveUpgradeCB(RpAtomic* pAtomic, void* data)
+rw::Atomic* RemoveUpgradeCB(rw::Atomic* pAtomic, void* data)
 {
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UPGRADE)
     {
@@ -4390,10 +4390,10 @@ RpAtomic* RemoveUpgradeCB(RpAtomic* pAtomic, void* data)
         if ((uint32)(u_native)data == upgrade && !pUpgradeInfo->GetIsReplacementUpgrade())
         {
             CBaseModelInfo* pModel = CVisibilityPlugins::GetModelInfo(pAtomic);
-            RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-            RpClumpRemoveAtomic(RpAtomicGetClump(pAtomic), pAtomic);
-            RpAtomicDestroy(pAtomic);
-            RwFrameDestroy(pFrame);
+            rw::Frame* pFrame = pAtomic->getFrame();
+            pAtomic->clump->removeAtomic(pAtomic);
+            pAtomic->destroy();
+            pFrame->destroy();
             if (pModel)
                 pModel->RemoveRef();
         }
@@ -4401,7 +4401,7 @@ RpAtomic* RemoveUpgradeCB(RpAtomic* pAtomic, void* data)
     return pAtomic;
 }
 
-RpAtomic* FindUpgradeCB(RpAtomic* pAtomic, void* data)
+rw::Atomic* FindUpgradeCB(rw::Atomic* pAtomic, void* data)
 {
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UPGRADE)
     {
@@ -4410,27 +4410,27 @@ RpAtomic* FindUpgradeCB(RpAtomic* pAtomic, void* data)
         int32 upgrade = pUpgradeInfo->GetUpgradeId();
         if (pAssoc->id == upgrade)
         {
-            pAssoc->pObject = (RwObject*)pAtomic;
+            pAssoc->pObject = (rw::Object*)pAtomic;
             return NULL;
         }
     }
     return pAtomic;
 }
 
-RwObject* RemoveObjectsCB(RwObject* pObject, void* pData)
+rw::Object* RemoveObjectsCB(rw::Object* pObject, void* pData)
 {
-    if (RwObjectGetType(pObject) == rpATOMIC)
+    if (pObject->type == rw::Atomic::ID)
     {
-        RpAtomic* pAtomic = (RpAtomic*)pObject;
+        rw::Atomic* pAtomic = (rw::Atomic*)pObject;
         *(int32*)pData = CVisibilityPlugins::GetAtomicId(pAtomic);
         if (!(*(int32*)pData & VEHICLE_ATOMIC_UPGRADE))
         {
             CBaseModelInfo* pModel = CVisibilityPlugins::GetModelInfo(pAtomic);
-            RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-            RpClumpRemoveAtomic(RpAtomicGetClump(pAtomic), pAtomic);
-            RpAtomicDestroy(pAtomic);
+            rw::Frame* pFrame = pAtomic->getFrame();
+            pAtomic->clump->removeAtomic(pAtomic);
+            pAtomic->destroy();
             if (CVisibilityPlugins::GetFrameHierarchyId(pFrame) == 0)
-                RwFrameDestroy(pFrame);
+                pFrame->destroy();
             if (pModel)
                 pModel->RemoveRef();
         }
@@ -4438,30 +4438,30 @@ RwObject* RemoveObjectsCB(RwObject* pObject, void* pData)
     return pObject;
 }
 
-RwFrame* RemoveObjectsCB(RwFrame* pFrame, void* pData)
+rw::Frame* RemoveObjectsCB(rw::Frame* pFrame, void* pData)
 {
-    RwFrameForAllObjects(pFrame, RemoveObjectsCB, pData);
-    RwFrameForAllChildren(pFrame, RemoveObjectsCB, pData);
+    FORLIST(lnk, pFrame->objectList) if (!RemoveObjectsCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), pData)) break;
+    pFrame->forAllChildren(RemoveObjectsCB, pData);
     return pFrame;
 }
 
-RwObject* CopyObjectsCB(RwObject* pObject, void* pData)
+rw::Object* CopyObjectsCB(rw::Object* pObject, void* pData)
 {
-    if (RwObjectGetType(pObject) == rpATOMIC)
+    if (pObject->type == rw::Atomic::ID)
     {
-        RpAtomic* pAtomic = RpAtomicClone((RpAtomic*)pObject);
-        RwFrame* pFrame = (RwFrame*)pData;
-        RpClumpAddAtomic(gpClumpToAddTo, pAtomic);
-        RpAtomicSetFrame(pAtomic, pFrame);
+        rw::Atomic* pAtomic = ((rw::Atomic*)pObject)->clone();
+        rw::Frame* pFrame = (rw::Frame*)pData;
+        gpClumpToAddTo->addAtomic(pAtomic);
+        pAtomic->setFrame(pFrame);
     }
     return pObject;
 }
 
-RwObject* FindReplacementUpgradeCB(RwObject* pObject, void* data)
+rw::Object* FindReplacementUpgradeCB(rw::Object* pObject, void* data)
 {
-    if (RwObjectGetType(pObject) == rpATOMIC)
+    if (pObject->type == rw::Atomic::ID)
     {
-        RpAtomic* pAtomic = (RpAtomic*)pObject;
+        rw::Atomic* pAtomic = (rw::Atomic*)pObject;
         if (!(CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UPGRADE))
         {
             RwObjectIdAssoc* pAssoc = (RwObjectIdAssoc*)data;
@@ -4476,30 +4476,30 @@ RwObject* FindReplacementUpgradeCB(RwObject* pObject, void* data)
     return pObject;
 }
 
-RpAtomic* RemoveAllUpgradesCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* RemoveAllUpgradesCB(rw::Atomic* pAtomic, void* pData)
 {
     CBaseModelInfo* pModel = CVisibilityPlugins::GetModelInfo(pAtomic);
     if (pModel)
     {
-        RpClumpRemoveAtomic(RpAtomicGetClump(pAtomic), pAtomic);
-        RpAtomicDestroy(pAtomic);
+        pAtomic->clump->removeAtomic(pAtomic);
+        pAtomic->destroy();
         pModel->RemoveRef();
     }
     return pAtomic;
 }
 
-RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* pUpgradeModel, const UpgradePosnDesc* pUpgradeDesc, RwFrame* pParentFrame, bool bDamaged)
+rw::Atomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* pUpgradeModel, const UpgradePosnDesc* pUpgradeDesc, rw::Frame* pParentFrame, bool bDamaged)
 {
     if (bDamaged)
         CDamageAtomicModelInfo::SetCreateDamagedVersion(true);
-    RpAtomic* pAtomic = (RpAtomic*)pUpgradeModel->CreateInstance();
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
+    rw::Atomic* pAtomic = (rw::Atomic*)pUpgradeModel->CreateInstance();
+    rw::Frame* pFrame = pAtomic->getFrame();
+    rw::Matrix* pMatrix = (&pFrame->matrix);
     pUpgradeDesc->quat.Get(pMatrix);
-    pMatrix->pos = *(const RwV3d*)&pUpgradeDesc->posn;
-    RwMatrixUpdate(pMatrix);
-    RpClumpAddAtomic((RpClump*)m_pRwObject, pAtomic);
-    RwFrameAddChild(pParentFrame, pFrame);
+    pMatrix->pos = *(const rw::V3d*)&pUpgradeDesc->posn;
+    pMatrix->update();
+    ((rw::Clump*)m_pRwObject)->addAtomic(pAtomic);
+    pParentFrame->addChild(pFrame);
     pUpgradeModel->AddRef();
     if (!bDamaged)
         CVisibilityPlugins::SetAtomicId(pAtomic, VEHICLE_ATOMIC_OK);
@@ -4508,7 +4508,7 @@ RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* pUpgradeModel, const Upg
     CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_UPGRADE);
     CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_DONTCULL);
     bool hasAlpha = false;
-    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), CVehicleModelInfo::HasAlphaMaterialCB, &hasAlpha);
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!CVehicleModelInfo::HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
     if (hasAlpha)
     {
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -4526,7 +4526,7 @@ void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
     CBaseModelInfo* pUpgradeModel = CModelInfo::GetModelInfo(modelId);
     UpgradePosnDesc* pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor((VehicleUpgradePosn)upgrade);
-    RwFrame* pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, pUpgradeDesc->parentCompId);
+    rw::Frame* pParentFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, pUpgradeDesc->parentCompId);
 
     RemoveUpgrade(upgrade);
     CreateUpgradeAtomic(pUpgradeModel, pUpgradeDesc, pParentFrame, false);
@@ -4550,12 +4550,12 @@ void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
         SetComponentVisibility(pParentFrame, 1);
 
     CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-    CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((RpClump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
+    CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((rw::Clump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
 }
 
 void CVehicle::RemoveUpgrade(int32 upgrade)
 {
-    RpClumpForAllAtomics((RpClump*)m_pRwObject, RemoveUpgradeCB, (void*)upgrade);
+    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!RemoveUpgradeCB(rw::Atomic::fromClump(lnk), (void*)upgrade)) break;
 }
 
 int32 CVehicle::GetUpgrade(int32 upgrade)
@@ -4563,9 +4563,9 @@ int32 CVehicle::GetUpgrade(int32 upgrade)
     RwObjectIdAssoc upgradeAssoc;
     upgradeAssoc.id = upgrade;
     upgradeAssoc.pObject = NULL;
-    RpClumpForAllAtomics((RpClump*)m_pRwObject, FindUpgradeCB, &upgradeAssoc);
+    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!FindUpgradeCB(rw::Atomic::fromClump(lnk), &upgradeAssoc)) break;
     if (upgradeAssoc.pObject)
-        return CVisibilityPlugins::GetModelInfoIndex((RpAtomic*)upgradeAssoc.pObject);
+        return CVisibilityPlugins::GetModelInfoIndex((rw::Atomic*)upgradeAssoc.pObject);
     switch (upgrade)
     {
         case VEH_UPGRADE_HYDRAULICS:
@@ -4584,26 +4584,26 @@ int32 CVehicle::GetUpgrade(int32 upgrade)
     return -1;
 }
 
-RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* pUpgradeModel, RwFrame* pParentFrame, int32 flags, bool bDamaged, bool bCreateFrame)
+rw::Atomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* pUpgradeModel, rw::Frame* pParentFrame, int32 flags, bool bDamaged, bool bCreateFrame)
 {
     if (bDamaged)
         CDamageAtomicModelInfo::SetCreateDamagedVersion(true);
-    RpAtomic* pAtomic = (RpAtomic*)pUpgradeModel->CreateInstance();
+    rw::Atomic* pAtomic = (rw::Atomic*)pUpgradeModel->CreateInstance();
     pUpgradeModel->AddRef();
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-    RpClumpAddAtomic((RpClump*)m_pRwObject, pAtomic);
+    rw::Frame* pFrame = pAtomic->getFrame();
+    ((rw::Clump*)m_pRwObject)->addAtomic(pAtomic);
     if (bCreateFrame)
     {
-        RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
-        RwMatrixSetIdentityMacro(pMatrix);
-        RwMatrixUpdate(pMatrix);
+        rw::Matrix* pMatrix = (&pFrame->matrix);
+        pMatrix->setIdentity();
+        pMatrix->update();
         CVisibilityPlugins::SetFrameHierarchyId(pFrame, 0);
-        RwFrameAddChild(pParentFrame, pFrame);
+        pParentFrame->addChild(pFrame);
     }
     else
     {
-        RpAtomicSetFrame(pAtomic, pParentFrame);
-        RwFrameDestroy(pFrame);
+        pAtomic->setFrame(pParentFrame);
+        pFrame->destroy();
     }
     CVisibilityPlugins::SetAtomicId(pAtomic, flags & ~VEHICLE_ATOMIC_MASK);
     if (bDamaged)
@@ -4611,7 +4611,7 @@ RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* pUpgradeModel, RwFra
     else
         CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_OK);
     bool hasAlpha = false;
-    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), CVehicleModelInfo::HasAlphaMaterialCB, &hasAlpha);
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!CVehicleModelInfo::HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
     if (hasAlpha)
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
     else
@@ -4623,7 +4623,7 @@ RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* pUpgradeModel, RwFra
 
 void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
 {
-    RwFrame* pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, component);
+    rw::Frame* pParentFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, component);
     int32 flags = 0;
     RemoveObjectsCB(pParentFrame, &flags);
     CBaseModelInfo* pUpgradeModel = CModelInfo::GetModelInfo(modelId);
@@ -4632,18 +4632,18 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
     {
         if (pHandling->mFlags & MF_DOUBLE_EXHAUST)
         {
-            RpAtomic* pExtraAtomic = CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, true);
-            RwFrame* pFrame = RpAtomicGetFrame(pExtraAtomic);
-            RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
-            float xOffset = RwFrameGetMatrix(pParentFrame)->pos.x;
+            rw::Atomic* pExtraAtomic = CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, true);
+            rw::Frame* pFrame = pExtraAtomic->getFrame();
+            rw::Matrix* pMatrix = (&pFrame->matrix);
+            float xOffset = pParentFrame->matrix.pos.x;
             pMatrix->pos.x = xOffset * -2.0f;
-            RwMatrixUpdate(pMatrix);
+            pMatrix->update();
         }
     }
     else if (component == CAR_BUMPFRONT || component == CAR_BUMPREAR) // the number plates
     {
         CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-        CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((RpClump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
+        CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((rw::Clump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
     }
     if (pUpgradeModel->AsDamageAtomicModelInfoPtr())
     {
@@ -4655,30 +4655,30 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
 
 void CVehicle::RemoveReplacementUpgrade(int32 component)
 {
-    RwFrame* pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, component);
+    rw::Frame* pParentFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, component);
     int32 flags = 0;
     RemoveObjectsCB(pParentFrame, &flags);
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-    RwFrame* pOrigFrame = CClumpModelInfo::GetFrameFromId(pModelInfo->GetClump(), component);
-    gpClumpToAddTo = (RpClump*)m_pRwObject;
-    RwFrameForAllObjects(pOrigFrame, CopyObjectsCB, pParentFrame);
+    rw::Frame* pOrigFrame = CClumpModelInfo::GetFrameFromId(pModelInfo->GetClump(), component);
+    gpClumpToAddTo = (rw::Clump*)m_pRwObject;
+    FORLIST(lnk, pOrigFrame->objectList) if (!CopyObjectsCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), pParentFrame)) break;
 }
 
 int32 CVehicle::GetReplacementUpgrade(int32 component)
 {
-    RwFrame* pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, component);
+    rw::Frame* pParentFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, component);
     RwObjectIdAssoc upgradeAssoc;
     upgradeAssoc.id = component;
     upgradeAssoc.pObject = NULL;
-    RwFrameForAllObjects(pParentFrame, FindReplacementUpgradeCB, &upgradeAssoc);
+    FORLIST(lnk, pParentFrame->objectList) if (!FindReplacementUpgradeCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), &upgradeAssoc)) break;
     if (upgradeAssoc.pObject)
-        return CVisibilityPlugins::GetModelInfoIndex((RpAtomic*)upgradeAssoc.pObject);
+        return CVisibilityPlugins::GetModelInfoIndex((rw::Atomic*)upgradeAssoc.pObject);
     return -1;
 }
 
 void CVehicle::RemoveAllUpgrades()
 {
-    RpClumpForAllAtomics((RpClump*)m_pRwObject, RemoveAllUpgradesCB, NULL);
+    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!RemoveAllUpgradesCB(rw::Atomic::fromClump(lnk), NULL)) break;
     for (int32 i = 0; i < NUM_VEHICLE_UPGRADES; i++)
         m_upgrades[i] = -1;
 }
@@ -5820,19 +5820,18 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
 
     float dotProd = DotProduct(lightToCam, matVehicle.GetForward());
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
 
     uint8 col = 32.0f * (1.0f - CMaths::Abs(dotProd));
 
@@ -5877,25 +5876,27 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
         uint8 alpha = col;
         if (i == 2 || i == 3)
             alpha = 0;
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[i], verts[i].x, verts[i].y, verts[i].z);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], 255, 255, 255, alpha);
+        TempVertexBuffer.m_3d[i].setX(verts[i].x);
+        TempVertexBuffer.m_3d[i].setY(verts[i].y);
+        TempVertexBuffer.m_3d[i].setZ(verts[i].z);
+        TempVertexBuffer.m_3d[i].setColor(255, 255, 255, alpha);
     }
 
     TempBufferVerticesStored = 5;
 
-    if (RwIm3DTransform(TempVertexBuffer.m_3d, 5, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+    rw::im3d::Transform(TempVertexBuffer.m_3d, 5, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
     {
-        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-        RwIm3DEnd();
+        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+        rw::im3d::End();
     }
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 }
 
 void CVehicle::DoHeadLightReflectionSingle(CMatrix& matVehicle, bool isRight)
@@ -5922,7 +5923,7 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix& matVehicle, bool isRight)
     rightY *= lengthR;
 
     float lightWidth, lightDepth, lightShift;
-    RwTexture* pTexture = gpShadowHeadLightsTex2;
+    rw::Texture* pTexture = gpShadowHeadLightsTex2;
     lightWidth = CMaths::Abs(lightPos.x) * 4.0f;
     if (GetVehicleType() == VEHICLE_TYPE_BIKE || GetModelIndex() == MODEL_QUAD)
         lightWidth = 1.25f;
@@ -5952,7 +5953,7 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix& matVehicle)
     frontY *= lengthR;
 
     float lightWidth = lightPosFront.x * 4.0f, lightDepth = lightWidth * 2.0f, lightShift = lightDepth + 1.0f;
-    RwTexture* pTexture = gpShadowHeadLightsTex;
+    rw::Texture* pTexture = gpShadowHeadLightsTex;
 
     groundPos.x += (lightPosFront.y + lightShift) * frontX;
     groundPos.y += (lightPosFront.y + lightShift) * frontY;

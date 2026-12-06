@@ -4,7 +4,6 @@
 
 #include <windows.h>
 
-#include <rwcore.h>
 
 #include <string>
 #include <vector>
@@ -29,9 +28,9 @@ int GuiScreenHeight();
 
 void GuiDrawRect(float x, float y, float w, float h, uint32 argb);
 void GuiDrawFrame(float x, float y, float w, float h, uint32 argb);
-void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, uint32 argb, float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f);
+void GuiDrawTexture(rw::Texture* texture, float x, float y, float w, float h, uint32 argb, float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f);
 // screen space vertex for rw im2d
-void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, uint32 argb);
+void GuiSetVertex(rw::RWDEVICE::Im2DVertex& vertex, float x, float y, float u, float v, uint32 argb);
 
 // a png decoded to 0xAARRGGBB pixels, rw's png reader first, wic when it fails
 struct GuiImage
@@ -41,10 +40,10 @@ struct GuiImage
 };
 bool GuiLoadImage(const char* file, GuiImage& image);
 // D3DXCreateTextureFromFileEx with default sizes: power of two, box filtered mip chain when mipmaps is set
-RwRaster* GuiCreateRaster(const GuiImage& image, bool mipmaps);
+rw::Raster* GuiCreateRaster(const GuiImage& image, bool mipmaps);
 
 // world to screen, false when behind the camera
-bool GuiWorldToScreen(const RwV3d& world, float* sx, float* sy, float* depth = nullptr);
+bool GuiWorldToScreen(const rw::V3d& world, float* sx, float* sy, float* depth = nullptr);
 
 // the gui's mouse, once a frame: position from the system cursor, clicks and wheel from the window messages
 struct GuiMouse

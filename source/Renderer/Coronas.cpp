@@ -50,7 +50,7 @@ float CCoronas::SunScreenY;
 float CCoronas::SunScreenX;
 uint32 CCoronas::MoonSize = 3;
 
-RwTexture* gpCoronaTexture[NUM_CORONA_TEXTURES];
+rw::Texture* gpCoronaTexture[NUM_CORONA_TEXTURES];
 CRegisteredCorona CCoronas::aCoronas[MAX_NUM_CORONAS];
 
 CFlareDefinition SunFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
@@ -84,7 +84,7 @@ void CCoronas::Init()
         if (!gpCoronaTexture[CoronaNum])
         {
             if (aCoronaSpriteNames[CoronaNum][0])
-                gpCoronaTexture[CoronaNum] = RwTextureRead(aCoronaSpriteNames[CoronaNum], aCoronaSpriteNamesm[CoronaNum]);
+                gpCoronaTexture[CoronaNum] = rw::Texture::read(aCoronaSpriteNames[CoronaNum], aCoronaSpriteNamesm[CoronaNum]);
         }
     }
 
@@ -102,7 +102,7 @@ void CCoronas::Shutdown()
     {
         if (gpCoronaTexture[i])
         {
-            RwTextureDestroy(gpCoronaTexture[i]);
+            gpCoronaTexture[i]->destroy();
             gpCoronaTexture[i] = NULL;
         }
     }
@@ -220,26 +220,26 @@ void CCoronas::Update()
 void CCoronas::Render()
 {
     int16 Index, Intensity16;
-    RwV3d ShinyDudeScreen;
+    rw::V3d ShinyDudeScreen;
     float ScaleX, ScaleY;
-    RwReal RecipZ;
+    float RecipZ;
     float Intensity;
-    RwRaster* frameBuffer;
+    rw::Raster* frameBuffer;
     int32 ScreenWidth, ScreenHeight;
     int32 HalfScreenWidth, HalfScreenHeight;
     bool bCurrentZTest;
 
-    frameBuffer = RwCameraGetRaster(Scene.camera);
-    ScreenWidth = RwRasterGetWidth(frameBuffer);
-    ScreenHeight = RwRasterGetHeight(frameBuffer);
+    frameBuffer = Scene.camera->frameBuffer;
+    ScreenWidth = frameBuffer->width;
+    ScreenHeight = frameBuffer->height;
     HalfScreenWidth = ScreenWidth / 2;
     HalfScreenHeight = ScreenHeight / 2;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     bCurrentZTest = true;
 
     for (Index = 0; Index < MAX_NUM_CORONAS; Index++)
@@ -294,14 +294,14 @@ void CCoronas::Render()
                             case LOSCHECK_OFF:
                                 if (!bCurrentZTest)
                                 {
-                                    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+                                    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
                                     bCurrentZTest = true;
                                 }
                                 break;
                             case LOSCHECK_ON:
                                 if (bCurrentZTest)
                                 {
-                                    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+                                    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
                                     bCurrentZTest = false;
                                 }
                                 break;
@@ -312,10 +312,10 @@ void CCoronas::Render()
                             float FogEffect = CWeather::Foggyness * MIN(ShinyDudeScreen.z, 40.0f) / 40.0f + 1.0f;
 
                             if (aCoronas[Index].Identifier == SPECIALCORONA_SUNCORE)
-                                ShinyDudeScreen.z = RwCameraGetFarClipPlane(Scene.camera) * 0.95f;
+                                ShinyDudeScreen.z = Scene.camera->farPlane * 0.95f;
 
-                            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-                            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aCoronas[Index].pTex));
+                            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                            rw::SetRenderStatePtr(rw::TEXTURERASTER, aCoronas[Index].pTex->raster);
 
                             CVector Coordinates = coronaCoords;
                             CVector PullBack = Coordinates - TheCamera.GetPosition();
@@ -350,13 +350,13 @@ void CCoronas::Render()
                                     break;
                             }
 
-                            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+                            rw::SetRenderState(rw::ZTESTENABLE, FALSE);
                             float Mult = aCoronas[Index].FadedIntensity * CGeneral::GetRandomNumberInRange(0.7f, 1.0f) / 65536.0f;
-                            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CORONATYPE_SHINYSTAR]));
+                            rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_SHINYSTAR]->raster);
 
                             while (pFlareDef->Sprite)
                             {
-                                RwRGBA TempCol;
+                                rw::RGBA TempCol;
                                 TempCol.red = aCoronas[Index].Red * pFlareDef->RedMult * Mult;
                                 TempCol.green = aCoronas[Index].Green * pFlareDef->GreenMult * Mult;
                                 TempCol.blue = aCoronas[Index].Blue * pFlareDef->BlueMult * Mult;
@@ -375,14 +375,14 @@ void CCoronas::Render()
                                 pFlareDef++;
                             }
 
-                            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+                            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 
                             if (aCoronas[Index].FlareType == FLARETYPE_HEADLIGHTS && CWeather::HeadLightsSpectrum != 0.0f && CGame::currArea == AREA_MAIN_MAP)
                             {
                                 pFlareDef = HeadLightsFlareDef;
                                 while (pFlareDef->Sprite)
                                 {
-                                    RwRGBA TempCol;
+                                    rw::RGBA TempCol;
                                     TempCol.red = CWeather::HeadLightsSpectrum * (aCoronas[Index].Red * pFlareDef->RedMult) / 256.0f;
                                     TempCol.green = 0;
                                     TempCol.blue = 0;
@@ -421,7 +421,7 @@ void CCoronas::Render()
 void CCoronas::RenderReflections()
 {
     int16 ReflBrightness;
-    RwV3d ShinyDudeScreenR;
+    rw::V3d ShinyDudeScreenR;
     float ScaleRX, ScaleRY;
     float HeightAboveRoad, Intensity;
     CColPoint TestColPoint;
@@ -439,13 +439,13 @@ void CCoronas::RenderReflections()
 
     CSprite::InitSpriteBuffer();
 
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CORONATYPE_REFLECTION]));
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_REFLECTION]->raster);
 
     for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
     {
@@ -513,10 +513,10 @@ void CCoronas::RenderReflections()
 
                                     ReflBrightness = (Intensity * (CORONA_REFLECTION_MAX_HEIGHT - HeightAboveRoad) * CORONA_REFLECTION_BRIGHTNESS) / CORONA_REFLECTION_MAX_HEIGHT;
 
-                                    CSprite::RenderBufferedOneXLUSprite(ShinyDudeScreenR.x, ShinyDudeScreenR.y, RwIm2DGetNearScreenZ(), aCoronas[Index].Size * ScaleRX * 0.75f,
+                                    CSprite::RenderBufferedOneXLUSprite(ShinyDudeScreenR.x, ShinyDudeScreenR.y, rw::im2d::GetNearZ(), aCoronas[Index].Size * ScaleRX * 0.75f,
                                                                         aCoronas[Index].Size * 2.0f * ScaleRY, (aCoronas[Index].Red * ReflBrightness) >> 8,
                                                                         (aCoronas[Index].Green * ReflBrightness) >> 8, (aCoronas[Index].Blue * ReflBrightness) >> 8, 128,
-                                                                        1.0f / RwCameraGetNearClipPlane(Scene.camera), 255);
+                                                                        1.0f / Scene.camera->nearPlane, 255);
                                 }
                             }
                         }
@@ -528,11 +528,11 @@ void CCoronas::RenderReflections()
 
     CSprite::FlushSpriteBuffer();
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 }
 
 float FadeVectorLocation(CVector Location, float Range)
@@ -596,25 +596,31 @@ void CCoronas::RenderSunReflection()
             TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 3;
             TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 1;
 
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], SunOffset.x + 30.0f * CamFront.y, SunOffset.y - 30.0f * CamFront.x, SunOffset.z);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], SunOffset.x - 30.0f * CamFront.y, SunOffset.y + 30.0f * CamFront.x, SunOffset.z);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], SunOffset.x + 60.0f * CamFront.x + 30.0f * CamFront.y,
-                               SunOffset.y + 60.0f * CamFront.y - 30.0f * CamFront.x, SunOffset.z);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], SunOffset.x + 60.0f * CamFront.x - 30.0f * CamFront.y,
-                               SunOffset.y + 60.0f * CamFront.y + 30.0f * CamFront.x, SunOffset.z);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(Red, Green, Blue, 255);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(SunOffset.x + 30.0f * CamFront.y);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(SunOffset.y - 30.0f * CamFront.x);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(SunOffset.z);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(Red, Green, Blue, 255);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(SunOffset.x - 30.0f * CamFront.y);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(SunOffset.y + 30.0f * CamFront.x);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(SunOffset.z);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(Red, Green, Blue, 255);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(SunOffset.x + 60.0f * CamFront.x + 30.0f * CamFront.y);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(SunOffset.y + 60.0f * CamFront.y - 30.0f * CamFront.x);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(SunOffset.z);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setColor(Red, Green, Blue, 255);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setX(SunOffset.x + 60.0f * CamFront.x - 30.0f * CamFront.y);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setY(SunOffset.y + 60.0f * CamFront.y + 30.0f * CamFront.x);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setZ(SunOffset.z);
 
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 1.0f);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 1.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 1.0f);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 0.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 0.5f);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 1.0f);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 0.5f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setU(0.0f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setV(1.0f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(1.0f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(1.0f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setU(0.0f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setV(0.5f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setU(1.0f);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setV(0.5f);
 
             TempBufferIndicesStored += 6;
             TempBufferVerticesStored += 4;
@@ -632,42 +638,43 @@ void CCoronas::RenderSunReflection()
                 TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 1;
                 TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored - 1;
 
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Red, Green, Blue, 255);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], SunOffset.x + Distance * CamFront.x + SideDistance * CamFront.y,
-                                   SunOffset.y + Distance * CamFront.y - SideDistance * CamFront.x, SunOffset.z);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Red, Green, Blue, 255);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], SunOffset.x + Distance * CamFront.x - SideDistance * CamFront.y,
-                                   SunOffset.y + Distance * CamFront.y + SideDistance * CamFront.x, SunOffset.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(Red, Green, Blue, 255);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(SunOffset.x + Distance * CamFront.x + SideDistance * CamFront.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(SunOffset.y + Distance * CamFront.y - SideDistance * CamFront.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(SunOffset.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(Red, Green, Blue, 255);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(SunOffset.x + Distance * CamFront.x - SideDistance * CamFront.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(SunOffset.y + Distance * CamFront.y + SideDistance * CamFront.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(SunOffset.z);
 
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.5f);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 1.0f);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 0.5f);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setU(0.0f);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setV(0.5f);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(1.0f);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(0.5f);
                 TempBufferIndicesStored += 6;
                 TempBufferVerticesStored += 2;
             }
 
-            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-            RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)rwFOGTYPELINEAR);
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CORONATYPE_HEADLIGHTLINE]));
+            rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+            rw::SetRenderState(rw::FOGENABLE, FALSE);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+            rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_HEADLIGHTLINE]->raster);
 
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                rw::im3d::End();
             }
 
-            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+            rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+            rw::SetRenderState(rw::FOGENABLE, FALSE);
+            rw::SetRenderState(rw::VERTEXALPHA, FALSE);
 
             TempBufferIndicesStored = 0;
             TempBufferVerticesStored = 0;
@@ -684,7 +691,7 @@ void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, 
 }
 
 void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
-                              RwTexture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
+                              rw::Texture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
                               bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore)
 {
     uint16 Index;

@@ -10,16 +10,16 @@ int32 NumExtraBlocks;
 int32 ExtraBlocksX[MAX_EXTRA_BLOCKS];
 int32 ExtraBlocksY[MAX_EXTRA_BLOCKS];
 
-float CalcNewDeltaVal(RwV2d* pStartPoint, RwV2d* pEndPoint)
+float CalcNewDeltaVal(rw::V2d* pStartPoint, rw::V2d* pEndPoint)
 {
     return (pEndPoint->x - pStartPoint->x) / (pEndPoint->y - pStartPoint->y);
 }
 
-void CWorldScan::ScanWorld(RwV2d* Points, int32 NumPoints, void (*HitFunc)(int32, int32))
+void CWorldScan::ScanWorld(rw::V2d* Points, int32 NumPoints, void (*HitFunc)(int32, int32))
 {
     bool bFrustumPointAllreadyFound[MAX_WORLDSCAN_POINTS] = {false, false, false, false, false};
     int32 C2, C3, C, NumHullPoints;
-    RwV2d HullPoints[MAX_WORLDSCAN_POINTS];
+    rw::V2d HullPoints[MAX_WORLDSCAN_POINTS];
 
     // remove points that are on top of each other
     for (C = 0; C < NumPoints - 1; C++)

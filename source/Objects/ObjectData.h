@@ -3,7 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwcore.h>
 
 class FxSystemBP_c;
 
@@ -34,7 +33,7 @@ public:
     uint8 m_CamAvoidThis;
     uint8 m_causesExplosion;
     uint8 m_fxMode;
-    RwV3d m_fxOffset;
+    rw::V3d m_fxOffset;
     FxSystemBP_c* m_pFxSysBP;
     float m_smashMult;
     float m_breakVelX;

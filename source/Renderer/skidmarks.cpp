@@ -8,27 +8,26 @@
 #include "Sprite.h"
 #include "color.h"
 
-#include <rwcore.h>
 
 // LittleTest
 #include "../Core/Pad.h"
 
 CActiveSkidmark CSkidmarks::aSkidmarks[NUM_SKIDMARKS];
 
-RwRGBA SKID_COLOR_DEFAULT = {0, 0, 0, 255};
-RwRGBA SKID_COLOR_SAND = {69, 69, 61, 255};
-RwRGBA SKID_COLOR_MUD = {45, 31, 4, 255};
-RwRGBA SKID_COLOR_BLOOD = {32, 0, 0, 255};
+rw::RGBA SKID_COLOR_DEFAULT = {0, 0, 0, 255};
+rw::RGBA SKID_COLOR_SAND = {69, 69, 61, 255};
+rw::RGBA SKID_COLOR_MUD = {45, 31, 4, 255};
+rw::RGBA SKID_COLOR_BLOOD = {32, 0, 0, 255};
 
-static RwTexture* gpSkidTex;
-static RwImVertexIndex SkidmarkIndexList[NUM_SKIDMARK_POINTS * 6]; // two triangles per point
+static rw::Texture* gpSkidTex;
+static uint16 SkidmarkIndexList[NUM_SKIDMARK_POINTS * 6]; // two triangles per point
 
 void CSkidmarks::Init()
 {
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
 
-    gpSkidTex = RwTextureRead("particleskid", NULL);
+    gpSkidTex = rw::Texture::read("particleskid", NULL);
 
     CTxdStore::PopCurrentTxd();
 
@@ -52,7 +51,7 @@ void CSkidmarks::Init()
 
 void CSkidmarks::Shutdown()
 {
-    RwTextureDestroy(gpSkidTex);
+    gpSkidTex->destroy();
     gpSkidTex = NULL;
 }
 
@@ -111,13 +110,13 @@ void CSkidmarks::Update()
 // the cases are bloody, muddy, sandy, default; the alpha is stored back into the int16 Brightness before packing
 void CSkidmarks::Render()
 {
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)RwTextureGetRaster(gpSkidTex));
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpSkidTex->raster);
 
     for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
@@ -125,7 +124,7 @@ void CSkidmarks::Render()
 
         if (pSkidmark->Status != CActiveSkidmark::EMPTY && pSkidmark->NumPoints >= 1)
         {
-            RwRGBA skidColor = {0, 0, 0, 255};
+            rw::RGBA skidColor = {0, 0, 0, 255};
 
             switch (pSkidmark->Type)
             {
@@ -174,36 +173,38 @@ void CSkidmarks::Render()
 
                 Brightness = (Brightness * OverAllI) >> 8;
 
-                RwIm3DVertex* vert = &TempVertexBuffer.m_3d[Point * 2];
+                rw::RWDEVICE::Im3DVertex* vert = &TempVertexBuffer.m_3d[Point * 2];
 
-                RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
-                RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x + pSkidmark->SidesX[Point], pSkidmark->aPoints[Point].y + pSkidmark->SidesY[Point],
-                                   pSkidmark->aPoints[Point].z + SKIDMARK_HEIGHT_ABOVE_GROUND);
-                RwIm3DVertexSetU(vert, 0.0f);
-                RwIm3DVertexSetV(vert, Point * SKIDMARK_V_PER_POINT);
+                vert->setColor(skidColor.red, skidColor.green, skidColor.blue, Brightness);
+                vert->setX(pSkidmark->aPoints[Point].x + pSkidmark->SidesX[Point]);
+                vert->setY(pSkidmark->aPoints[Point].y + pSkidmark->SidesY[Point]);
+                vert->setZ(pSkidmark->aPoints[Point].z + SKIDMARK_HEIGHT_ABOVE_GROUND);
+                vert->setU(0.0f);
+                vert->setV(Point * SKIDMARK_V_PER_POINT);
 
                 // vert moves on to the second vertex
                 vert = &TempVertexBuffer.m_3d[Point * 2 + 1];
-                RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
-                RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point], pSkidmark->aPoints[Point].y - pSkidmark->SidesY[Point],
-                                   pSkidmark->aPoints[Point].z + SKIDMARK_HEIGHT_ABOVE_GROUND);
-                RwIm3DVertexSetU(vert, 1.0f);
-                RwIm3DVertexSetV(vert, Point * SKIDMARK_V_PER_POINT);
+                vert->setColor(skidColor.red, skidColor.green, skidColor.blue, Brightness);
+                vert->setX(pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point]);
+                vert->setY(pSkidmark->aPoints[Point].y - pSkidmark->SidesY[Point]);
+                vert->setZ(pSkidmark->aPoints[Point].z + SKIDMARK_HEIGHT_ABOVE_GROUND);
+                vert->setU(1.0f);
+                vert->setV(Point * SKIDMARK_V_PER_POINT);
             }
 
             LittleTest();
 
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, pSkidmark->NumPoints * 2 + 2, NULL, rwIM3D_VERTEXUV))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, pSkidmark->NumPoints * 2 + 2, NULL, rw::im3d::VERTEXUV);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, pSkidmark->NumPoints * 6);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, SkidmarkIndexList, pSkidmark->NumPoints * 6);
+                rw::im3d::End();
             }
         }
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 }
 
 void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, bool* pMuddy, bool* pBloody, float Width)

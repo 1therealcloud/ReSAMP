@@ -6,9 +6,9 @@
 #include <stdio.h>
 
 // Android's (its fxPrim.cpp:7): the file's .data (8a6230)
-RwBlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS] = {
-    rwBLENDZERO,      rwBLENDONE,          rwBLENDSRCCOLOR,  rwBLENDINVSRCCOLOR,  rwBLENDSRCALPHA,    rwBLENDINVSRCALPHA,
-    rwBLENDDESTALPHA, rwBLENDINVDESTALPHA, rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
+rw::BlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS] = {
+    rw::BLENDZERO,      rw::BLENDONE,          rw::BLENDSRCCOLOR,  rw::BLENDINVSRCCOLOR,  rw::BLENDSRCALPHA,    rw::BLENDINVSRCALPHA,
+    rw::BLENDDESTALPHA, rw::BLENDINVDESTALPHA, rw::BLENDDESTCOLOR, rw::BLENDINVDESTCOLOR, rw::BLENDSRCALPHASAT,
 };
 
 // a matrix entry stored as a signed 16-bit fraction. libGTASA's rows put all of each `x / 32767.0f` (the load, the
@@ -27,31 +27,31 @@ FxPrimBP_c::~FxPrimBP_c()
 {
     if (m_texturePtr)
     {
-        RwTextureDestroy(m_texturePtr);
+        m_texturePtr->destroy();
         m_texturePtr = NULL;
     }
 
     if (m_texturePtr2)
     {
-        RwTextureDestroy(m_texturePtr2);
+        m_texturePtr2->destroy();
         m_texturePtr2 = NULL;
     }
 
     if (m_texturePtr3)
     {
-        RwTextureDestroy(m_texturePtr3);
+        m_texturePtr3->destroy();
         m_texturePtr3 = NULL;
     }
 
     // this build tests the third one twice, and never the fourth
     if (m_texturePtr3)
     {
-        RwTextureDestroy(m_texturePtr3);
+        m_texturePtr3->destroy();
         m_texturePtr3 = NULL;
     }
 }
 
-void FxPrimBP_c::GetRWMatrix(RwMatrix* mat)
+void FxPrimBP_c::GetRWMatrix(rw::Matrix* mat)
 {
     if (m_matVals_i16 == NULL)
     {

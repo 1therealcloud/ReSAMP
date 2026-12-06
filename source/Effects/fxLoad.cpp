@@ -59,7 +59,7 @@ bool FxSystemBP_c::Load(char* filename, s_native fileId, int32 version)
 
     if (version > 103)
     {
-        RwV3d center;
+        rw::V3d center;
         float radius;
 
         ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
@@ -121,34 +121,34 @@ bool FxEmitterBP_c::LoadTextures(FxName32_t* textureInfo, int32 version)
     char maskName[64];
 
     sprintf(maskName, "%sm", textureInfo[0].txt);
-    m_texturePtr = RwTextureRead(textureInfo[0].txt, maskName);
+    m_texturePtr = rw::Texture::read(textureInfo[0].txt, maskName);
     if (m_texturePtr == NULL)
-        m_texturePtr = RwTextureRead(textureInfo[0].txt, NULL);
+        m_texturePtr = rw::Texture::read(textureInfo[0].txt, NULL);
 
     if (version > 101)
     {
         if (strcmp(textureInfo[1].txt, "NULL") != 0)
         {
             sprintf(maskName, "%sm", textureInfo[1].txt);
-            m_texturePtr2 = RwTextureRead(textureInfo[1].txt, maskName);
+            m_texturePtr2 = rw::Texture::read(textureInfo[1].txt, maskName);
             if (m_texturePtr2 == NULL)
-                m_texturePtr2 = RwTextureRead(textureInfo[1].txt, NULL);
+                m_texturePtr2 = rw::Texture::read(textureInfo[1].txt, NULL);
         }
 
         if (strcmp(textureInfo[2].txt, "NULL") != 0)
         {
             sprintf(maskName, "%sm", textureInfo[2].txt);
-            m_texturePtr3 = RwTextureRead(textureInfo[2].txt, maskName);
+            m_texturePtr3 = rw::Texture::read(textureInfo[2].txt, maskName);
             if (m_texturePtr3 == NULL)
-                m_texturePtr3 = RwTextureRead(textureInfo[2].txt, NULL);
+                m_texturePtr3 = rw::Texture::read(textureInfo[2].txt, NULL);
         }
 
         if (strcmp(textureInfo[3].txt, "NULL") != 0)
         {
             sprintf(maskName, "%sm", textureInfo[3].txt);
-            m_texturePtr4 = RwTextureRead(textureInfo[3].txt, maskName);
+            m_texturePtr4 = rw::Texture::read(textureInfo[3].txt, maskName);
             if (m_texturePtr4 == NULL)
-                m_texturePtr4 = RwTextureRead(textureInfo[3].txt, NULL);
+                m_texturePtr4 = rw::Texture::read(textureInfo[3].txt, NULL);
         }
     }
 

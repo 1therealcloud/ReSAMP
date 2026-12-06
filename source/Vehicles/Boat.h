@@ -45,7 +45,7 @@ public:
     };
     CBoat::CBoatFlags m_nBoatFlags;                  // 0x5ac
     uint8 nCurrentLOD;                               // 0x5ad
-    RwFrame* m_aBoatNodes[12];                       // 0x5b0
+    rw::Frame* m_aBoatNodes[12];                       // 0x5b0
     CDoor BoatDoor;                                  // 0x5e0
     tBoatHandlingData* pBoatHandling;                // 0x5f8
     float fLockedHeading;                            // 0x5fc

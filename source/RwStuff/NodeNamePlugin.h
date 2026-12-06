@@ -1,8 +1,7 @@
 // NodeNamePlugin.cpp's frame node name plugin
 #pragma once
 
-#include <rwcore.h>
 
-RwBool NodeNamePluginAttach();
-void SetFrameNodeName(RwFrame* pFrame, const char* pName);
-const char* GetFrameNodeName(RwFrame* pFrame);
+rw::bool32 NodeNamePluginAttach();
+void SetFrameNodeName(rw::Frame* pFrame, const char* pName);
+const char* GetFrameNodeName(rw::Frame* pFrame);

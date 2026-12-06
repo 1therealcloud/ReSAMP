@@ -6,8 +6,6 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 // the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a
 // ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters). Real names
@@ -113,7 +111,7 @@ enum eFlashiness
 // the attributes' offsets below are from C2dEffect::Shutdown, the plugin's destructor and its stream reader
 struct CLightAttr
 {
-    RwRGBA m_colour;
+    rw::RGBA m_colour;
     float m_lodDistance;
     float m_size;
     float m_coronaSize;
@@ -127,8 +125,8 @@ struct CLightAttr
     int8 m_lightDirX;
     int8 m_lightDirY;
     int8 m_lightDirZ;
-    RwTexture* m_pCoronaTex; // 0x20
-    RwTexture* m_pShadowTex;
+    rw::Texture* m_pCoronaTex; // 0x20
+    rw::Texture* m_pShadowTex;
 };
 
 struct CParticleAttr
@@ -138,9 +136,9 @@ struct CParticleAttr
 
 struct CPedQueueAttr
 {
-    RwV3d m_queueDir;
-    RwV3d m_useDir;
-    RwV3d m_forwardDir;
+    rw::V3d m_queueDir;
+    rw::V3d m_useDir;
+    rw::V3d m_forwardDir;
     uint8 m_type; // 0x24 in the union
     uint8 m_interest;
     uint8 m_lookAt;
@@ -217,7 +215,7 @@ struct CRoadsignAttr
         CRoadsignAttrFlags rsFlags;
     };
     char* textTabPtr; // 0x18
-    RpAtomic* m_rsAtomic;
+    rw::Atomic* m_rsAtomic;
 };
 
 struct CTriggerPointAttr
@@ -390,13 +388,13 @@ inline void C2dEffect::Shutdown()
     {
         if (attr.l.m_pCoronaTex)
         {
-            RwTextureDestroy(attr.l.m_pCoronaTex);
+            attr.l.m_pCoronaTex->destroy();
             attr.l.m_pCoronaTex = NULL;
         }
 
         if (attr.l.m_pShadowTex)
         {
-            RwTextureDestroy(attr.l.m_pShadowTex);
+            attr.l.m_pShadowTex->destroy();
             attr.l.m_pShadowTex = NULL;
         }
     }
@@ -427,17 +425,17 @@ inline void CEffectUserList::Flush()
     m_bUseList = false;
 }
 
-extern RwInt32 g2dEffectPluginOffset;
+extern int32 g2dEffectPluginOffset;
 
-inline uint32 RpGeometryGetNum2dEffects(RpGeometry* pGeom)
+inline uint32 RpGeometryGetNum2dEffects(rw::Geometry* pGeom)
 {
-    if (*RWPLUGINOFFSET(uint32*, pGeom, g2dEffectPluginOffset))
-        return **RWPLUGINOFFSET(uint32*, pGeom, g2dEffectPluginOffset);
+    if (*PLUGINOFFSET(uint32*, pGeom, g2dEffectPluginOffset))
+        return **PLUGINOFFSET(uint32*, pGeom, g2dEffectPluginOffset);
     return 0;
 }
 
-inline C2dEffect* RpGeometryGet2dEffect(RpGeometry* pGeom, uint32 index)
+inline C2dEffect* RpGeometryGet2dEffect(rw::Geometry* pGeom, uint32 index)
 {
-    C2dEffect* pEffects = (C2dEffect*)(*RWPLUGINOFFSET(uint8*, pGeom, g2dEffectPluginOffset) + 4);
+    C2dEffect* pEffects = (C2dEffect*)(*PLUGINOFFSET(uint8*, pGeom, g2dEffectPluginOffset) + 4);
     return &pEffects[index];
 }

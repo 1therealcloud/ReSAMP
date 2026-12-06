@@ -37,8 +37,6 @@
 #include "../Collision/Collision.h"
 #include "../Peds/pedplacement.h"
 
-#include <rtquat.h>
-#include <rtslerp.h>
 
 const float CCarEnterExit::ms_fSmallTurnAmount = 0.01f;
 const float CCarEnterExit::ms_fMinSpeedPlayerCanStepOutCar = 0.24f;
@@ -807,7 +805,7 @@ void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(const CVehicle& vehicle, 
 void CCarEnterExit::RemoveCarSitAnim(const CPed& ped)
 {
     CAnimBlendAssociation* pAnim;
-    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)ped.m_pRwObject, ABA_FLAG_USER5);
+    pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)ped.m_pRwObject, ABA_FLAG_USER5);
     while (pAnim)
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -815,13 +813,13 @@ void CCarEnterExit::RemoveCarSitAnim(const CPed& ped)
         pAnim = RpAnimBlendGetNextAssociation(pAnim, ABA_FLAG_USER5);
     }
 
-    CAnimManager::BlendAnimation((RpClump*)ped.m_pRwObject, ped.m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+    CAnimManager::BlendAnimation((rw::Clump*)ped.m_pRwObject, ped.m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
 }
 
 void CCarEnterExit::RemoveGetInAnims(const CPed& ped)
 {
     CAnimBlendAssociation* pAnim;
-    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)ped.m_pRwObject, ABA_FLAG_ISPARTIAL);
+    pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)ped.m_pRwObject, ABA_FLAG_ISPARTIAL);
     while (pAnim)
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -836,30 +834,30 @@ void CCarEnterExit::AddInCarAnim(const CVehicle& Vehicle, CPed* pPed, bool bDriv
     {
         if (((CVehicle&)Vehicle).GetRideAnimData())
         {
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ((CVehicle&)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ((CVehicle&)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
         }
         else if (Vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         {
             if (Vehicle.pHandling->mFlags & MF_SIT_IN_BOAT)
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
             else
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_BOAT_DRIVE, 1000.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_BOAT_DRIVE, 1000.0f);
         }
         else if (Vehicle.m_nVehicleFlags.bLowVehicle)
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_LO, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_LO, 1000.0f);
         else
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
     }
     else
     {
         if (((CVehicle&)Vehicle).GetRideAnimData())
         {
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ((CVehicle&)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ((CVehicle&)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
         }
         else if (Vehicle.m_nVehicleFlags.bLowVehicle)
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P_LO, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P_LO, 1000.0f);
         else
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P, 1000.0f);
     }
     pPed->StopNonPartialAnims();
 }
@@ -1252,26 +1250,24 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
             matRotZ.SetRotateZ(PI);
             matCar *= matRotZ;
         }
-        RwMatrix rwMatrixCar;
-        RtQuat rwQuatCar;
+        rw::Matrix rwMatrixCar;
+        rw::Quat rwQuatCar;
         matCar.CopyToRwMatrix(&rwMatrixCar);
-        RtQuatConvertFromMatrix(&rwQuatCar, &rwMatrixCar);
+        rwQuatCar = rwMatrixCar.getRotation();
 
         CMatrix matPed(pPed->GetMatrix());
-        RwMatrix rwMatrixPed;
-        RtQuat rwQuatPed;
+        rw::Matrix rwMatrixPed;
+        rw::Quat rwQuatPed;
         matPed.CopyToRwMatrix(&rwMatrixPed);
-        RtQuatConvertFromMatrix(&rwQuatPed, &rwMatrixPed);
+        rwQuatPed = rwMatrixPed.getRotation();
 
         const float fFrac = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-        RtQuat rwQuatSlerp;
-        RtQuatSlerpCache slerpCache;
-        RtQuatSetupSlerpCache(&rwQuatPed, &rwQuatCar, &slerpCache);
-        RtQuatSlerp(&rwQuatSlerp, &rwQuatPed, &rwQuatCar, fFrac, &slerpCache);
+        rw::Quat rwQuatSlerp;
+        rwQuatSlerp = rw::slerp(rwQuatPed, rwQuatCar, fFrac);
 
         CMatrix matNew;
-        RwMatrix rwNewMatrix;
-        RtQuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
+        rw::Matrix rwNewMatrix;
+        rw::Matrix::makeRotation(&rwNewMatrix, rwQuatSlerp);
         matNew.UpdateMatrix(&rwNewMatrix);
         matNew.tx = vecOffset.x;
         matNew.ty = vecOffset.y;
@@ -1282,28 +1278,26 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
                        pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_WINDOW))
     {
         CMatrix matCar(pVehicle->GetMatrix());
-        RwMatrix rwMatrixCar;
-        RtQuat rwQuatCar;
+        rw::Matrix rwMatrixCar;
+        rw::Quat rwQuatCar;
         matCar.CopyToRwMatrix(&rwMatrixCar);
-        RtQuatConvertFromMatrix(&rwQuatCar, &rwMatrixCar);
+        rwQuatCar = rwMatrixCar.getRotation();
 
         CMatrix matPed(pPed->GetMatrix());
         fTimeStep = pPed->m_fCurrentHeading;
         matPed.SetRotateZOnly(fTimeStep);
-        RwMatrix rwMatrixPed;
-        RtQuat rwQuatPed;
+        rw::Matrix rwMatrixPed;
+        rw::Quat rwQuatPed;
         matPed.CopyToRwMatrix(&rwMatrixPed);
-        RtQuatConvertFromMatrix(&rwQuatPed, &rwMatrixPed);
+        rwQuatPed = rwMatrixPed.getRotation();
 
         const float fFrac = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-        RtQuat rwQuatSlerp;
-        RtQuatSlerpCache slerpCache;
-        RtQuatSetupSlerpCache(&rwQuatCar, &rwQuatPed, &slerpCache);
-        RtQuatSlerp(&rwQuatSlerp, &rwQuatCar, &rwQuatPed, fFrac, &slerpCache);
+        rw::Quat rwQuatSlerp;
+        rwQuatSlerp = rw::slerp(rwQuatCar, rwQuatPed, fFrac);
 
         CMatrix matNew;
-        RwMatrix rwNewMatrix;
-        RtQuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
+        rw::Matrix rwNewMatrix;
+        rw::Matrix::makeRotation(&rwNewMatrix, rwQuatSlerp);
         matNew.UpdateMatrix(&rwNewMatrix);
         matNew.tx = vecOffset.x;
         matNew.ty = vecOffset.y;

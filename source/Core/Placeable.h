@@ -5,7 +5,6 @@
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 
-#include <rwplcore.h>
 
 class CSimpleTransform
 {
@@ -60,15 +59,15 @@ public:
         return CVector(0.0f, 0.0f, 1.0f);
     }
     void UpdateMatrix(CMatrix* pMatrix) const;
-    void UpdateRwMatrix(RwMatrix* pMatrix) const;
+    void UpdateRwMatrix(rw::Matrix* pMatrix) const;
 };
 
-RwV3d TransformPoint(const CSimpleTransform& t, const RwV3d& v);
-void TransformPoint(RwV3d& result, const CSimpleTransform& t, const RwV3d& v);
-void TransformPoints(RwV3d* pResult, int32 num, const CSimpleTransform& t, const RwV3d* pSource);
-void TransformPoints(RwV3d* pResult, int32 num, const CMatrix& m, const RwV3d* pSource);
-void TransformVectors(RwV3d* pResult, int32 num, const CSimpleTransform& t, const RwV3d* pSource);
-void TransformVectors(RwV3d* pResult, int32 num, const CMatrix& m, const RwV3d* pSource);
+rw::V3d TransformPoint(const CSimpleTransform& t, const rw::V3d& v);
+void TransformPoint(rw::V3d& result, const CSimpleTransform& t, const rw::V3d& v);
+void TransformPoints(rw::V3d* pResult, int32 num, const CSimpleTransform& t, const rw::V3d* pSource);
+void TransformPoints(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource);
+void TransformVectors(rw::V3d* pResult, int32 num, const CSimpleTransform& t, const rw::V3d* pSource);
+void TransformVectors(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource);
 
 // 0x18 bytes
 class CPlaceable
@@ -162,7 +161,7 @@ public:
         return *m_pMat;
     }
     // inline, though PC calls an out-of-line copy (5334f0, among Entity.cpp's)
-    void TransformIntoWorldSpace(RwV3d& result, const RwV3d& vec) const
+    void TransformIntoWorldSpace(rw::V3d& result, const rw::V3d& vec) const
     {
         if (m_pMat)
             result = *m_pMat * vec;
@@ -170,9 +169,9 @@ public:
             TransformPoint(result, m_transform, vec);
     }
     // the other's body written out: the original's copies record the local v, not the two-argument one
-    RwV3d TransformIntoWorldSpace(const RwV3d& vec) const
+    rw::V3d TransformIntoWorldSpace(const rw::V3d& vec) const
     {
-        RwV3d v;
+        rw::V3d v;
         if (m_pMat)
             v = *m_pMat * vec;
         else

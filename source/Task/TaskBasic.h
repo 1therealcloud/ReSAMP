@@ -1393,10 +1393,10 @@ protected:
     int16 m_slotID;
     int16 m_pivotBoneTag;
     int16 m_effectorBoneTag;
-    RwV3d m_effectorVec;
+    rw::V3d m_effectorVec;
     CEntity* m_pEntity;
     int32 m_offsetBoneTag;
-    RwV3d m_offsetPos;
+    rw::V3d m_offsetPos;
     float m_speed;
     bool m_nonNullEntity;
     float m_blend;
@@ -1407,7 +1407,7 @@ protected:
 
 public:
     CTaskSimpleIKChain() {}
-    CTaskSimpleIKChain(char*, int32, RwV3d, int32, CEntity*, int32, RwV3d, float, int32, int32);
+    CTaskSimpleIKChain(char*, int32, rw::V3d, int32, CEntity*, int32, rw::V3d, float, int32, int32);
     virtual ~CTaskSimpleIKChain();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -1426,7 +1426,7 @@ class CTaskSimpleIKLookAt : public CTaskSimpleIKChain
 public:
     bool m_useTorso;
     int8 m_priority;
-    CTaskSimpleIKLookAt(char*, CEntity*, int32, int32, RwV3d, bool, float, int32, int32);
+    CTaskSimpleIKLookAt(char*, CEntity*, int32, int32, rw::V3d, bool, float, int32, int32);
     virtual ~CTaskSimpleIKLookAt();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -1434,7 +1434,7 @@ public:
         return CTaskTypes::TASK_SIMPLE_IK_LOOK_AT;
     }
     virtual bool CreateIKChain(CPed* pPed);
-    void UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed, int32 blendTime,
+    void UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d offsetPos, bool useTorso, float speed, int32 blendTime,
                           int32 priority);
     CEntity* GetLookAtEntity();
     CVector GetLookAtOffset();
@@ -1445,7 +1445,7 @@ class CTaskSimpleIKPointArm : public CTaskSimpleIKChain
     int32 m_armId;
 
 public:
-    CTaskSimpleIKPointArm(char*, int32, CEntity*, int32, RwV3d, float, int32);
+    CTaskSimpleIKPointArm(char*, int32, CEntity*, int32, rw::V3d, float, int32);
     virtual ~CTaskSimpleIKPointArm();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -1453,7 +1453,7 @@ public:
         return CTaskTypes::TASK_SIMPLE_IK_POINT_R_ARM;
     }
     virtual bool CreateIKChain(CPed* pPed);
-    void UpdatePointArmInfo(char* idString, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos, float speed, int32 blendTime);
+    void UpdatePointArmInfo(char* idString, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos, float speed, int32 blendTime);
 };
 
 class CTaskSimpleTriggerLookAt : public CTaskSimple
@@ -1461,7 +1461,7 @@ class CTaskSimpleTriggerLookAt : public CTaskSimple
     CEntity* m_pEntity;
     int32 m_time;
     int32 m_offsetBoneTag;
-    RwV3d m_offsetPos;
+    rw::V3d m_offsetPos;
     bool m_useTorso;
     float m_speed;
     int32 m_blendTime;
@@ -1469,7 +1469,7 @@ class CTaskSimpleTriggerLookAt : public CTaskSimple
     int8 m_priority;
 
 public:
-    CTaskSimpleTriggerLookAt(CEntity*, int32, int32, RwV3d, bool, float, int32, int32);
+    CTaskSimpleTriggerLookAt(CEntity*, int32, int32, rw::V3d, bool, float, int32, int32);
     virtual ~CTaskSimpleTriggerLookAt();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const

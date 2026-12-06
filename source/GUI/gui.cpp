@@ -280,7 +280,7 @@ void NetHook_DeviceRestored()
 static void GuiEndRender()
 {
     GuiDrawCursor();
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 }
 
 // samp's present hook (IDirect3DDevice9Hook::Present) in its order, the order decides the cursor mode
@@ -316,12 +316,12 @@ void GuiRender()
     if (GuiIsMenuVisible())
         return;
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     if (pNetGame)
     {

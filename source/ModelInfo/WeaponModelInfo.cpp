@@ -11,22 +11,22 @@ void CWeaponModelInfo::Init()
     m_weaponInfo = WEAPONTYPE_UNARMED;
 }
 
-void CWeaponModelInfo::SetClump(RpClump* pClump)
+void CWeaponModelInfo::SetClump(rw::Clump* pClump)
 {
     CClumpModelInfo::SetClump(pClump);
-    RpClumpForAllAtomics(pClump, SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderWeaponCB);
+    FORLIST(lnk, pClump->atomics) if (!SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderWeaponCB)) break;
 
-    RwFrame* pFlashFrame = GetFrameFromName(pClump, "gunflash");
+    rw::Frame* pFlashFrame = GetFrameFromName(pClump, "gunflash");
     if (pFlashFrame)
     {
-        RpAtomic* pFlashAtomic = (RpAtomic*)GetFirstObject(pFlashFrame);
+        rw::Atomic* pFlashAtomic = (rw::Atomic*)GetFirstObject(pFlashFrame);
         if (pFlashAtomic)
         {
             CVehicle::SetComponentAtomicAlpha(pFlashAtomic, 0);
-            rwObjectSetFlags(pFlashAtomic, 0);
+            pFlashAtomic->setFlags(0);
 
-            RpGeometry* pGeom = RpAtomicGetGeometry(pFlashAtomic);
-            RpMaterial* pMat = RpGeometryGetMaterial(pGeom, 0);
+            rw::Geometry* pGeom = pFlashAtomic->geometry;
+            rw::Material* pMat = pGeom->matList.materials[0];
             pMat->surfaceProps.ambient = WEAPON_FLASH_AMBIENT;
         }
     }

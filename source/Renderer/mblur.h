@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwcore.h>
 
 typedef enum
 {
@@ -27,17 +26,17 @@ public:
     static float Drunkness;
     static bool ms_bJustInitialised;
     static int32 pBufVertCount;
-    static RwRaster* pFrontBuffer;
+    static rw::Raster* pFrontBuffer;
     CMBlur();
     ~CMBlur();
     static void Initialise();
-    static void MotionBlurRender(RwCamera* camera, RwUInt32 m_BlurRed, RwUInt32 m_BlurGreen, RwUInt32 m_BlurBlue, RwUInt32 alpha, int BlurType, RwUInt32 AddAlpha);
-    static RwBool MotionBlurOpen(RwCamera* camera);
-    static RwBool MotionBlurClose();
+    static void MotionBlurRender(rw::Camera* camera, uint32 m_BlurRed, uint32 m_BlurGreen, uint32 m_BlurBlue, uint32 alpha, int BlurType, uint32 AddAlpha);
+    static rw::bool32 MotionBlurOpen(rw::Camera* camera);
+    static rw::bool32 MotionBlurClose();
     static void SetDrunkBlur(float value);
     static void ClearDrunkBlur();
 
 private:
-    static void CreateImmediateModeData(RwCamera* camera, RwRect* rect);
-    static void CreateImmediateModeData(RwCamera* camera, RwRect* rect, RwIm2DVertex* vertex, RwRGBA col, float du, float dv, float dU, float dV, float ZValue, RwBool Mask);
+    static void CreateImmediateModeData(rw::Camera* camera, rw::Rect* rect);
+    static void CreateImmediateModeData(rw::Camera* camera, rw::Rect* rect, rw::RWDEVICE::Im2DVertex* vertex, rw::RGBA col, float du, float dv, float dU, float dV, float ZValue, rw::bool32 Mask);
 };

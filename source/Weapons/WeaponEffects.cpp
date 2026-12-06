@@ -18,8 +18,8 @@
 #include "WeaponInfo.h"
 
 CWeaponEffects gCrossHair[NUM_CROSSHAIRS];
-RwTexture* gpCrossHairTex;
-RwTexture* gpCrossHairTexFlight[2];
+rw::Texture* gpCrossHairTex;
+rw::Texture* gpCrossHairTexFlight[2];
 
 CWeaponEffects::CWeaponEffects() {}
 
@@ -43,19 +43,19 @@ void CWeaponEffects::Init()
     }
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
-    gpCrossHairTex = RwTextureRead("target256", "target256m");
-    gpCrossHairTexFlight[0] = RwTextureRead("lockon", "lockonA");
-    gpCrossHairTexFlight[1] = RwTextureRead("lockonFire", "lockonFireA");
+    gpCrossHairTex = rw::Texture::read("target256", "target256m");
+    gpCrossHairTexFlight[0] = rw::Texture::read("lockon", "lockonA");
+    gpCrossHairTexFlight[1] = rw::Texture::read("lockonFire", "lockonFireA");
     CTxdStore::PopCurrentTxd();
 }
 
 void CWeaponEffects::Shutdown()
 {
-    RwTextureDestroy(gpCrossHairTexFlight[1]);
+    gpCrossHairTexFlight[1]->destroy();
     gpCrossHairTexFlight[1] = NULL;
-    RwTextureDestroy(gpCrossHairTexFlight[0]);
+    gpCrossHairTexFlight[0]->destroy();
     gpCrossHairTexFlight[0] = NULL;
-    RwTextureDestroy(gpCrossHairTex);
+    gpCrossHairTex->destroy();
     gpCrossHairTex = NULL;
 }
 
@@ -107,7 +107,7 @@ void CWeaponEffects::Render()
     if (TheCamera.m_WideScreenOn)
         return;
 
-    RwV3d ScreenCoords;
+    rw::V3d ScreenCoords;
     CVector2D triPts[3], centre;
     float ScaleX, ScaleY;
     static CEntity* pEntityTargetted;
@@ -141,12 +141,12 @@ void CWeaponEffects::Render()
                         ScaleY *= Mult;
                     }
                     float SizeMult = 1.8f;
-                    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)false);
-                    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)false);
-                    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)true);
-                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCrossHairTexFlight[0]));
+                    rw::SetRenderState(rw::ZWRITEENABLE, false);
+                    rw::SetRenderState(rw::ZTESTENABLE, false);
+                    rw::SetRenderState(rw::VERTEXALPHA, true);
+                    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+                    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+                    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCrossHairTexFlight[0]->raster);
                     int32 i;
                     float faBorderMult[2] = {0.95f, 1.05f};
                     for (i = 0; i < 2; i++)
@@ -158,7 +158,7 @@ void CWeaponEffects::Render()
                                                               SizeMult * CMaths::Min(20.0f, ScaleY), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue, 255, 0.01f,
                                                               0.0f, gCrossHair[C].m_alpha);
 
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCrossHairTexFlight[1]));
+                    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCrossHairTexFlight[1]->raster);
                     static float newx, newy;
                     float rotate = (CTimer::GetTimeInMilliseconds() % 1024) * (TWOPI / 1024.0f);
                     gCrossHair[C].m_fRadius -= rotate * 20.0f;
@@ -181,8 +181,8 @@ void CWeaponEffects::Render()
                                                               SizeMult * CMaths::Min(20.0f, ScaleY), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue,
                                                               gCrossHair[C].m_alpha, 0.01f, rotate, 255);
                 }
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)true);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)true);
+                rw::SetRenderState(rw::ZWRITEENABLE, true);
+                rw::SetRenderState(rw::ZTESTENABLE, true);
             }
             else
             {
@@ -192,10 +192,10 @@ void CWeaponEffects::Render()
                 // has it. Declared here or after any of the next five statements, it makes 10 bytes differ from
                 // +a10; after the inner if/else or at the block's end it gives the same bytes, but the
                 // declaration line rules those places out
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)false);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)false);
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)true);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+                rw::SetRenderState(rw::ZWRITEENABLE, false);
+                rw::SetRenderState(rw::ZTESTENABLE, false);
+                rw::SetRenderState(rw::VERTEXALPHA, true);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
                 CSprite::CalcScreenCoors(gCrossHair[C].m_vecTargetPos, &ScreenCoords, &ScaleX, &ScaleY, false, false);
                 if (!(ScreenCoords.x > RsGlobal.screenWidth || ScreenCoords.x < 0.0f || ScreenCoords.y > RsGlobal.screenHeight || ScreenCoords.y < 0.0f))
                 {
@@ -212,8 +212,8 @@ void CWeaponEffects::Render()
                         fInnerRadius = fTargetSizeMult * TARGET_AIM_RADIUS_MULT;
                         fOuterRadius = fInnerRadius + gCrossHair[C].m_fScale * 20.0f;
                     }
-                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
-                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
+                    rw::SetRenderState(rw::SRCBLEND, rw::BLENDZERO);
+                    rw::SetRenderState(rw::DESTBLEND, rw::BLENDZERO);
                     for (int32 i = 0; i < 3; i++)
                     {
                         triPts[0].x = -(fInnerRadius + increment[C]) * CMaths::Sin(DEGTORAD(i * 120.0f) + gCrossHair[C].m_fRotate);
@@ -238,9 +238,9 @@ void CWeaponEffects::Render()
                         triPts[1].y = (triPts[1].y - centre.y) * 0.75f + centre.y;
                         triPts[2].x = (triPts[2].x - centre.x) * 0.75f + centre.x;
                         triPts[2].y = (triPts[2].y - centre.y) * 0.75f + centre.y;
-                        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-                        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-                        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+                        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+                        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+                        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
                         CSprite::RenderOneXLUSprite_Triangle(triPts[0].x, triPts[0].y, triPts[1].x, triPts[1].y, triPts[2].x, triPts[2].y, ScreenCoords.z, gCrossHair[C].m_red,
                                                              gCrossHair[C].m_green, gCrossHair[C].m_blue, 255, 1.0f, gCrossHair[C].m_alpha);
                     }
@@ -270,9 +270,9 @@ void CWeaponEffects::Render()
                         }
                     }
                 }
-                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)false);
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)true);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)true);
+                rw::SetRenderState(rw::VERTEXALPHA, false);
+                rw::SetRenderState(rw::ZWRITEENABLE, true);
+                rw::SetRenderState(rw::ZTESTENABLE, true);
             }
         }
     }

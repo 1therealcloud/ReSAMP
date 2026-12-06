@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "Vector.h"
 
-#include <rwplcore.h>
 
 class CQuaternion;
 
@@ -15,7 +14,7 @@ public:
     float xy, yy, zy, pad2; // forward
     float xz, yz, zz, pad3; // up
     float tx, ty, tz, pad4; // translation
-    RwMatrix* m_pRwMat;     // 0x40
+    rw::Matrix* m_pRwMat;     // 0x40
     uint32 m_owner;         // 0x44
 
     CMatrix()
@@ -26,7 +25,7 @@ public:
     CMatrix(const CMatrix&);
     // the default lets ProcessCommands1900To1999 pass an RwMatrix * to SetMatrix: an implicit conversion's temporary is
     // pushed with `lea` after its constructor, as the original's are, where `CMatrix(m, false)` pushes the constructor's eax
-    CMatrix(RwMatrix*, bool = false);
+    CMatrix(rw::Matrix*, bool = false);
     explicit CMatrix(float s)
     {
         m_pRwMat = NULL;
@@ -35,12 +34,12 @@ public:
     }
     ~CMatrix();
 
-    void Attach(RwMatrix* pRwMat, bool owner);
+    void Attach(rw::Matrix* pRwMat, bool owner);
     void Detach();
     void UpdateRW() const;
     void Update();
-    void UpdateRwMatrix(RwMatrix* pRwMatrix) const;
-    void UpdateMatrix(RwMatrix* pMatrix);
+    void UpdateRwMatrix(rw::Matrix* pRwMatrix) const;
+    void UpdateMatrix(rw::Matrix* pMatrix);
 
     const CVector& GetRight() const
     {
@@ -141,11 +140,11 @@ public:
     void ConvertToEulerAngles(float& x, float& y, float& z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
 
-    RwMatrix* GetRwMatrix() const
+    rw::Matrix* GetRwMatrix() const
     {
         return m_pRwMat;
     }
-    RwMatrix* CopyToRwMatrix(RwMatrix* pMatrix) const;
+    rw::Matrix* CopyToRwMatrix(rw::Matrix* pMatrix) const;
 
     CMatrix& operator=(const CMatrix& m);
     CMatrix& operator+=(const CMatrix& m);

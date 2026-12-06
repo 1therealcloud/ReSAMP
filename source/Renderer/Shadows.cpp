@@ -10,7 +10,6 @@
 #include "specialfx.h"
 #include "weather.h"
 
-#include <rwcore.h>
 // the collision headers after PtrList.h, ahead of TimeCycle.h: the original's copies of ColTriangle.h's GetNormalX and
 // GetNormalY (706c30, 706c50) come between RealTimeShadow.h's (706c10, 706c20) and TimeCycle.h's (706c70, 706c80), in
 // place; parsed earlier, they wait on the precompiled DecompressNormalFloat to the end of the unit
@@ -42,18 +41,18 @@ uint32 Colours[8] = {0xffffffff, 0xff0000ff, 0x00ff00ff, 0x0000ffff, 0xffff00ff,
 // defined last to first of the original's .bss (c403d8-c40418): the precompiled header lays out the last defined first
 int32 RenderBuffer::VerticesToBeStored;
 int32 RenderBuffer::IndicesToBeStored;
-RwTexture* gpPostShadowTex;
-RwTexture* gpCrackedGlassTex;
-RwTexture* gpHandManTex;
-RwTexture* gpBloodPoolTex;
-RwTexture* gpShadowHeadLightsTex2;
-RwTexture* gpShadowHeadLightsTex;
-RwTexture* gpShadowExplosionTex;
-RwTexture* gpShadowBaronTex;
-RwTexture* gpShadowBikeTex;
-RwTexture* gpShadowHeliTex;
-RwTexture* gpShadowPedTex;
-RwTexture* gpShadowCarTex;
+rw::Texture* gpPostShadowTex;
+rw::Texture* gpCrackedGlassTex;
+rw::Texture* gpHandManTex;
+rw::Texture* gpBloodPoolTex;
+rw::Texture* gpShadowHeadLightsTex2;
+rw::Texture* gpShadowHeadLightsTex;
+rw::Texture* gpShadowExplosionTex;
+rw::Texture* gpShadowBaronTex;
+rw::Texture* gpShadowBikeTex;
+rw::Texture* gpShadowHeliTex;
+rw::Texture* gpShadowPedTex;
+rw::Texture* gpShadowCarTex;
 uint16 CShadows::ShadowsStoredToBeRendered;
 CPolyBunch* CShadows::pEmptyBunchList;
 
@@ -64,29 +63,29 @@ CPermanentShadow CShadows::aPermanentShadows[MAX_PERMANENT_SHADOWS];
 
 // Android's static (its Shadows.cpp:53), defined last, so the precompiled header puts it first: c403a8, ahead of
 // pEmptyBunchList
-static RwImVertexIndex ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
+static uint16 ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
 
 void CShadows::Init()
 {
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
 
-    gpShadowCarTex = RwTextureRead("shad_car", NULL);
-    gpShadowPedTex = RwTextureRead("shad_ped", NULL);
-    gpShadowHeliTex = RwTextureRead("shad_heli", NULL);
-    gpShadowBikeTex = RwTextureRead("shad_bike", NULL);
-    gpShadowBaronTex = RwTextureRead("shad_rcbaron", NULL);
-    gpShadowExplosionTex = RwTextureRead("shad_exp", NULL);
-    gpShadowHeadLightsTex = RwTextureRead("headlight", NULL);
-    gpShadowHeadLightsTex2 = RwTextureRead("headlight1", NULL);
-    gpBloodPoolTex = RwTextureRead("bloodpool_64", NULL);
-    gpHandManTex = RwTextureRead("handman", NULL);
-    gpCrackedGlassTex = RwTextureRead("wincrack_32", NULL);
-    gpPostShadowTex = RwTextureRead("lamp_shad_64", NULL);
+    gpShadowCarTex = rw::Texture::read("shad_car", NULL);
+    gpShadowPedTex = rw::Texture::read("shad_ped", NULL);
+    gpShadowHeliTex = rw::Texture::read("shad_heli", NULL);
+    gpShadowBikeTex = rw::Texture::read("shad_bike", NULL);
+    gpShadowBaronTex = rw::Texture::read("shad_rcbaron", NULL);
+    gpShadowExplosionTex = rw::Texture::read("shad_exp", NULL);
+    gpShadowHeadLightsTex = rw::Texture::read("headlight", NULL);
+    gpShadowHeadLightsTex2 = rw::Texture::read("headlight1", NULL);
+    gpBloodPoolTex = rw::Texture::read("bloodpool_64", NULL);
+    gpHandManTex = rw::Texture::read("handman", NULL);
+    gpCrackedGlassTex = rw::Texture::read("wincrack_32", NULL);
+    gpPostShadowTex = rw::Texture::read("lamp_shad_64", NULL);
 
     CTxdStore::PopCurrentTxd();
 
-    RwImVertexIndex* pIndex = ShadowIndexList;
+    uint16* pIndex = ShadowIndexList;
     for (int32 C = 0; C < NUM_SHADOW_FAN_TRIANGLES; C++)
     {
         *pIndex++ = 0;
@@ -111,21 +110,21 @@ void CShadows::Init()
 
 void CShadows::Shutdown()
 {
-    RwTextureDestroy(gpShadowCarTex);
-    RwTextureDestroy(gpShadowPedTex);
-    RwTextureDestroy(gpShadowHeliTex);
-    RwTextureDestroy(gpShadowBikeTex);
-    RwTextureDestroy(gpShadowBaronTex);
-    RwTextureDestroy(gpShadowExplosionTex);
-    RwTextureDestroy(gpShadowHeadLightsTex);
-    RwTextureDestroy(gpShadowHeadLightsTex2);
-    RwTextureDestroy(gpBloodPoolTex);
-    RwTextureDestroy(gpHandManTex);
-    RwTextureDestroy(gpCrackedGlassTex);
-    RwTextureDestroy(gpPostShadowTex);
+    gpShadowCarTex->destroy();
+    gpShadowPedTex->destroy();
+    gpShadowHeliTex->destroy();
+    gpShadowBikeTex->destroy();
+    gpShadowBaronTex->destroy();
+    gpShadowExplosionTex->destroy();
+    gpShadowHeadLightsTex->destroy();
+    gpShadowHeadLightsTex2->destroy();
+    gpBloodPoolTex->destroy();
+    gpHandManTex->destroy();
+    gpCrackedGlassTex->destroy();
+    gpPostShadowTex->destroy();
 }
 
-void CShadows::AddPermanentShadow(uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
+void CShadows::AddPermanentShadow(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                   uint8 Green, uint8 Blue, float ShadowDepth, uint32 Duration, float TextureScale)
 {
     int32 C;
@@ -170,7 +169,7 @@ void CShadows::AddPermanentShadow(uint8 Type, RwTexture* pTexture, CVector* pCoo
     }
 }
 
-bool CShadows::StoreStaticShadow(u_native ID, uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
+bool CShadows::StoreStaticShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
                                  uint8 Red, uint8 Green, uint8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree, float Margin)
 {
     int16 ShadowNum;
@@ -294,7 +293,7 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, CVector* pCoors, float Forwar
 // libGTASA's braced form: its DWARF puts pStoredShadow in a block (564), and its declaration's row (564:35) and the
 // count's (582:28) are one tab deeper, as an r15c splice of this form into Android's file gives them. The body starts
 // two lines after the test (562), so no `return;` line sits between. The test's column (562:5) is an `if(` spelling
-void CShadows::StoreShadowToBeRendered(uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
+void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                        uint8 Green, uint8 Blue, float ShadowDepth, bool OnWater, float TextureScale, CRealTimeShadow* pRealTimeShadow, bool bIsPlayer)
 {
     if (ShadowsStoredToBeRendered < MAX_STORED_SHADOWS)
@@ -334,7 +333,7 @@ void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleSha
     if (AreStencilShadowsEnabled())
         return;
 
-    RwTexture* pShadowTexture = gpShadowCarTex;
+    rw::Texture* pShadowTexture = gpShadowCarTex;
 
     if (CTimeCycle::GetShadowStrength())
     {
@@ -562,7 +561,7 @@ void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleSha
 
 // PC's isn't Android's: it fades by distance itself, skips the camera test from the top-down cameras and in cutscenes,
 // and a moving car or the player's gets its light stored to be rendered rather than as a static shadow
-void CShadows::StoreCarLightShadow(CVehicle* pCar, s_native ID, RwTexture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
+void CShadows::StoreCarLightShadow(CVehicle* pCar, s_native ID, rw::Texture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
                                    uint8 Green, uint8 Blue, float Radius)
 {
     CVector CamPos = TheCamera.GetPosition();
@@ -665,9 +664,9 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
         }
         ShadowStrength = ShadowStrength * (pRealTimeShadow->m_fadeVal * 0.01f);
 
-        RwTexture* pTexture = pRealTimeShadow->GetShadowRwTexture();
+        rw::Texture* pTexture = pRealTimeShadow->GetShadowRwTexture();
 
-        RwRGBA borderColor = {0, 0, 0, 255};
+        rw::RGBA borderColor = {0, 0, 0, 255};
         pRealTimeShadow->DrawBorderAroundTexture(borderColor);
 
         CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
@@ -675,9 +674,9 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
         // doesn't have (rvn2, 2026-11-21)
         float azimuth = RADTODEG(CMaths::ATan2(sunVec.x, sunVec.y));
         float elevation = RADTODEG(CMaths::ATan2(sunVec.y, sunVec.z));
-        RwFrame* pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
+        rw::Frame* pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
 
-        CVector dir(RwFrameGetMatrix(pLightFrame)->at);
+        CVector dir(pLightFrame->matrix.at);
         dir.Normalise();
 
         CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY, &ShadowDisplacementX, &ShadowDisplacementY);
@@ -742,16 +741,16 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
         case SHAD_TYPE_OIL_BURNING:
         case SHAD_TYPE_OIL_DONE_BURNING:
         case SHAD_TYPE_SCRIPT_OIL:
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
             break;
         case SHAD_TYPE_ADDITIVE:
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
             break;
         case SHAD_TYPE_MASKCOLOR:
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCCOLOR);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDZERO);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCCOLOR);
             break;
     }
 }
@@ -774,11 +773,11 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
         float V = 0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,                                                                    \
                                     CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY, 0.0f)) *                                                     \
                              (1.0f / ForwardSqr) * 0.5f;                                                                                                                           \
-        RwIm3DVertexSetRGBA(&pVertex[N], asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green, asShadowsStored[ShadowNum].Blue,                                        \
+        pVertex[N].setColor(asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green, asShadowsStored[ShadowNum].Blue, \
                             (uint8)(asShadowsStored[ShadowNum].Brightness * 0.6f));                                                                                                \
-        RwIm3DVertexSetU(&pVertex[N], U);                                                                                                                                          \
-        RwIm3DVertexSetV(&pVertex[N], V);                                                                                                                                          \
-        RwIm3DVertexSetPos(&pVertex[N], (float)(VX), (float)(VY), Z + 0.06f);                                                                                                      \
+        pVertex[N].setU(U);                                                                                                                                          \
+        pVertex[N].setV(V);                                                                                                                                          \
+        (pVertex[N].setX((float)(VX)), pVertex[N].setY((float)(VY)), pVertex[N].setZ(Z + 0.06f));                                                                                                      \
     }
 
 // Matches (a70, 2026-11-16) with the two parts s70 found (#2831), both tagged under #2834: U's functional cast in the
@@ -803,14 +802,14 @@ void CShadows::RenderStoredShadows()
 
     RenderBuffer::ClearRenderBuffer();
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
     for (int32 ShadowNum = 0; ShadowNum < ShadowsStoredToBeRendered; ShadowNum++)
         asShadowsStored[ShadowNum].bRendered = false;
@@ -821,7 +820,7 @@ void CShadows::RenderStoredShadows()
         {
             SetRenderModeForShadowType(asShadowsStored[ShadowNum].Type);
 
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(asShadowsStored[ShadowNum].pTex));
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, asShadowsStored[ShadowNum].pTex->raster);
 
             for (int32 RenderShadowNum = ShadowNum; RenderShadowNum < ShadowsStoredToBeRendered; RenderShadowNum++)
             {
@@ -900,8 +899,8 @@ void CShadows::RenderStoredShadows()
                 {
                     for (int32 Y = MinY; Y <= MaxY; Y += 2)
                     {
-                        RwImVertexIndex* pIndex;
-                        RwIm3DVertex* pVertex;
+                        uint16* pIndex;
+                        rw::RWDEVICE::Im3DVertex* pVertex;
                         RenderBuffer::StartStoring(6, 4, &pIndex, &pVertex);
 
                         float Z;
@@ -933,11 +932,11 @@ void CShadows::RenderStoredShadows()
         }
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     ShadowsStoredToBeRendered = 0;
 }
@@ -950,12 +949,12 @@ void CShadows::RenderStaticShadows()
 {
     RenderBuffer::ClearRenderBuffer();
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
     for (int32 ShadowNum = 0; ShadowNum < MAX_STATIC_SHADOWS; ShadowNum++)
         aStaticShadows[ShadowNum].bRendered = false;
@@ -966,7 +965,7 @@ void CShadows::RenderStaticShadows()
             continue;
 
         SetRenderModeForShadowType(aStaticShadows[ShadowNum].Type);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[ShadowNum].pTex));
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, aStaticShadows[ShadowNum].pTex->raster);
 
         for (int32 RenderShadowNum = ShadowNum; RenderShadowNum < MAX_STATIC_SHADOWS; RenderShadowNum++)
         {
@@ -980,17 +979,19 @@ void CShadows::RenderStaticShadows()
                 AffectColourWithLighting(aStaticShadows[RenderShadowNum].Type, aStaticShadows[RenderShadowNum].lightingMult, aStaticShadows[RenderShadowNum].Red,
                                          aStaticShadows[RenderShadowNum].Green, aStaticShadows[RenderShadowNum].Blue, &colR, &colG, &colB);
 
-                RwIm3DVertex* pVertices;
-                RwImVertexIndex* pIndices;
+                rw::RWDEVICE::Im3DVertex* pVertices;
+                uint16* pIndices;
                 RenderBuffer::StartStoring((pCurrentBunch->NumPoints - 2) * 3, pCurrentBunch->NumPoints, &pIndices, &pVertices);
                 int32 QuickAlpha = aStaticShadows[RenderShadowNum].Brightness * (1.0f - CWeather::Foggyness * 0.5f);
 
                 for (int32 C = 0; C < pCurrentBunch->NumPoints; C++)
                 {
-                    RwIm3DVertexSetRGBA(&pVertices[C], colR, colG, colB, QuickAlpha);
-                    RwIm3DVertexSetU(&pVertices[C], pCurrentBunch->nTextureX[C] * 0.005f);
-                    RwIm3DVertexSetV(&pVertices[C], pCurrentBunch->nTextureY[C] * 0.005f);
-                    RwIm3DVertexSetPos(&pVertices[C], pCurrentBunch->Coors[C].x, pCurrentBunch->Coors[C].y, pCurrentBunch->Coors[C].z + 0.06f);
+                    pVertices[C].setColor(colR, colG, colB, QuickAlpha);
+                    pVertices[C].setU(pCurrentBunch->nTextureX[C] * 0.005f);
+                    pVertices[C].setV(pCurrentBunch->nTextureY[C] * 0.005f);
+                    pVertices[C].setX(pCurrentBunch->Coors[C].x);
+                    pVertices[C].setY(pCurrentBunch->Coors[C].y);
+                    pVertices[C].setZ(pCurrentBunch->Coors[C].z + 0.06f);
                 }
                 for (int32 C = 0; C < (pCurrentBunch->NumPoints - 2) * 3; C++)
                     pIndices[C] = ShadowIndexList[C];
@@ -1002,8 +1003,8 @@ void CShadows::RenderStaticShadows()
         RenderBuffer::RenderStuffInBuffer();
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 }
 
 void CShadows::GeneratePolysForStaticShadow(int16 ShadowNum)
@@ -1584,17 +1585,19 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                 }
                                                 else
                                                 {
-                                                    RwIm3DVertex* pVertices;
-                                                    RwImVertexIndex* pIndices;
+                                                    rw::RWDEVICE::Im3DVertex* pVertices;
+                                                    uint16* pIndices;
                                                     RenderBuffer::StartStoring((PointsOnToList - 2) * 3, PointsOnToList, &pIndices, &pVertices);
                                                     uint8 colR, colG, colB;
                                                     AffectColourWithLighting(ShadowType, *lightingMult, Red, Green, Blue, &colR, &colG, &colB);
                                                     for (int32 C = 0; C < PointsOnToList; C++)
                                                     {
-                                                        RwIm3DVertexSetRGBA(&pVertices[C], colR, colG, colB, Brightness);
-                                                        RwIm3DVertexSetU(&pVertices[C], pToTexture[C].x * TextureScale);
-                                                        RwIm3DVertexSetV(&pVertices[C], pToTexture[C].y * TextureScale);
-                                                        RwIm3DVertexSetPos(&pVertices[C], pToList[C].x, pToList[C].y, pToList[C].z + 0.06f);
+                                                        pVertices[C].setColor(colR, colG, colB, Brightness);
+                                                        pVertices[C].setU(pToTexture[C].x * TextureScale);
+                                                        pVertices[C].setV(pToTexture[C].y * TextureScale);
+                                                        pVertices[C].setX(pToList[C].x);
+                                                        pVertices[C].setY(pToList[C].y);
+                                                        pVertices[C].setZ(pToList[C].z + 0.06f);
                                                     }
                                                     for (int32 C = 0; C < (PointsOnToList - 2) * 3; C++)
                                                         pIndices[C] = ShadowIndexList[C];
@@ -1610,12 +1613,12 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
 
 struct ProjectionParam
 {
-    RwV3d at;              // 0x0
-    RwMatrix invShdMatrix; // 0xc
-    RwUInt8 shadowValue;   // 0x4c
-    RwBool fade;           // 0x50
-    RwUInt32 numIm3DBatch; // 0x54
-    RwMatrix AtomicLTM;    // 0x58
+    rw::V3d at;              // 0x0
+    rw::Matrix invShdMatrix; // 0xc
+    uint8 shadowValue;   // 0x4c
+    rw::bool32 fade;           // 0x50
+    uint32 numIm3DBatch; // 0x54
+    rw::Matrix AtomicLTM;    // 0x58
 };
 
 // sub_709cf0. PC's doesn't push the triangle out along its normal again before projecting it, and lifts each vertex by
@@ -1623,15 +1626,15 @@ struct ProjectionParam
 static CVector* IntersectEntityRenderTriangleCB(CVector* collTriangle, CVector* collNormal, void* data)
 {
     ProjectionParam* param = (ProjectionParam*)data;
-    RwV3d collVerts[3];
+    rw::V3d collVerts[3];
 
-    RwV3dTransformPoints(collVerts, collTriangle, 3, &param->AtomicLTM);
+    rw::V3d::transformPoints(collVerts, collTriangle, 3, &param->AtomicLTM);
 
     if (DotProduct(*collNormal, CVector(param->at)) > 0.0f)
         return collTriangle;
 
-    RwV3d vShad[3];
-    RwV3dTransformPoints(vShad, collVerts, 3, &param->invShdMatrix);
+    rw::V3d vShad[3];
+    rw::V3d::transformPoints(vShad, collVerts, 3, &param->invShdMatrix);
 
     const float ZCLIP = 0.0f;
     if (vShad[0].z < ZCLIP && vShad[1].z < ZCLIP && vShad[2].z < ZCLIP)
@@ -1646,44 +1649,50 @@ static CVector* IntersectEntityRenderTriangleCB(CVector* collTriangle, CVector* 
         return collTriangle;
 
     {
-        RwIm3DVertex* pVertices;
-        RwImVertexIndex* pIndices;
+        rw::RWDEVICE::Im3DVertex* pVertices;
+        uint16* pIndices;
 
         RenderBuffer::StartStoring(3, 3, &pIndices, &pVertices);
-        RwIm3DVertex* imv = pVertices;
+        rw::RWDEVICE::Im3DVertex* imv = pVertices;
 
-        RwIm3DVertexSetPos(&imv[0], collVerts[0].x, collVerts[0].y, collVerts[0].z + 0.06f);
-        RwIm3DVertexSetPos(&imv[1], collVerts[1].x, collVerts[1].y, collVerts[1].z + 0.06f);
-        RwIm3DVertexSetPos(&imv[2], collVerts[2].x, collVerts[2].y, collVerts[2].z + 0.06f);
+        imv[0].setX(collVerts[0].x);
+        imv[0].setY(collVerts[0].y);
+        imv[0].setZ(collVerts[0].z + 0.06f);
+        imv[1].setX(collVerts[1].x);
+        imv[1].setY(collVerts[1].y);
+        imv[1].setZ(collVerts[1].z + 0.06f);
+        imv[2].setX(collVerts[2].x);
+        imv[2].setY(collVerts[2].y);
+        imv[2].setZ(collVerts[2].z + 0.06f);
 
-        RwIm3DVertexSetU(&imv[0], vShad[0].x);
-        RwIm3DVertexSetU(&imv[1], vShad[1].x);
-        RwIm3DVertexSetU(&imv[2], vShad[2].x);
+        imv[0].setU(vShad[0].x);
+        imv[1].setU(vShad[1].x);
+        imv[2].setU(vShad[2].x);
 
-        RwIm3DVertexSetV(&imv[0], vShad[0].y);
-        RwIm3DVertexSetV(&imv[1], vShad[1].y);
-        RwIm3DVertexSetV(&imv[2], vShad[2].y);
+        imv[0].setV(vShad[0].y);
+        imv[1].setV(vShad[1].y);
+        imv[2].setV(vShad[2].y);
 
         if (param->fade)
         {
-            RwReal fadeVal = 1.0f - vShad[0].z * vShad[0].z;
-            RwUInt8 val = (fadeVal < 0.0f) ? 0 : (RwUInt8)(fadeVal * param->shadowValue);
-            RwIm3DVertexSetRGBA(&imv[0], val, val, val, val);
+            float fadeVal = 1.0f - vShad[0].z * vShad[0].z;
+            uint8 val = (fadeVal < 0.0f) ? 0 : (uint8)(fadeVal * param->shadowValue);
+            imv[0].setColor(val, val, val, val);
 
             fadeVal = 1.0f - vShad[1].z * vShad[1].z;
-            val = (fadeVal < 0.0f) ? 0 : (RwUInt8)(fadeVal * param->shadowValue);
-            RwIm3DVertexSetRGBA(&imv[1], val, val, val, val);
+            val = (fadeVal < 0.0f) ? 0 : (uint8)(fadeVal * param->shadowValue);
+            imv[1].setColor(val, val, val, val);
 
             fadeVal = 1.0f - vShad[2].z * vShad[2].z;
-            val = (fadeVal < 0.0f) ? 0 : (RwUInt8)(fadeVal * param->shadowValue);
-            RwIm3DVertexSetRGBA(&imv[2], val, val, val, val);
+            val = (fadeVal < 0.0f) ? 0 : (uint8)(fadeVal * param->shadowValue);
+            imv[2].setColor(val, val, val, val);
         }
         else
         {
-            RwUInt8 val = param->shadowValue;
-            RwIm3DVertexSetRGBA(&imv[0], val, val, val, val);
-            RwIm3DVertexSetRGBA(&imv[1], val, val, val, val);
-            RwIm3DVertexSetRGBA(&imv[2], val, val, val, val);
+            uint8 val = param->shadowValue;
+            imv[0].setColor(val, val, val, val);
+            imv[1].setColor(val, val, val, val);
+            imv[2].setColor(val, val, val, val);
         }
 
         pIndices[0] = 0;
@@ -1715,7 +1724,7 @@ void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float 
 
     CCollision::CalculateTrianglePlanes(pColModel);
 
-    RwMatrix shadowMatrix = *RwFrameGetMatrix(RwCameraGetFrame(shadowCamera->GetRwCamera()));
+    rw::Matrix shadowMatrix = *(&shadowCamera->GetRwCamera()->getFrame()->matrix);
 
     // Accepted as the original's: RV, PC's own code excludes mobile's form
     // (maintainer, 2026-11-20, #3296; was FAKEMATCH #2933).
@@ -1727,8 +1736,8 @@ void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float 
     // The block gives PC's frame: a local whose address goes to a call is live with everything in its scope (the frame
     // log's `live:` lists every variable without the block), and PC's Xaxis shares the slot center and collNormal use
     {
-        const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
-        RwMatrixRotate(&shadowMatrix, &Xaxis, -45.0f, rwCOMBINEPRECONCAT);
+        const rw::V3d Xaxis = {1.0f, 0.0f, 0.0f};
+        shadowMatrix.rotate(&Xaxis, -45.0f, rw::COMBINEPRECONCAT);
     }
 
     ProjectionParam param;
@@ -1736,39 +1745,39 @@ void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float 
     param.at = shadowMatrix.at;
     pEntity->GetMatrix().CopyToRwMatrix(&param.AtomicLTM);
 
-    RwMatrixInvert(&param.invShdMatrix, &shadowMatrix);
+    rw::Matrix::invert(&param.invShdMatrix, &shadowMatrix);
 
     const float radius = shadowCamera->GetRwCamera()->viewWindow.x;
 
-    RwV3d scl;
+    rw::V3d scl;
     scl.x = scl.y = -0.5f / (radius * 0.9f);
     scl.z = 1.0f / (radius * 0.8f);
-    RwMatrixScale(&param.invShdMatrix, &scl, rwCOMBINEPOSTCONCAT);
+    param.invShdMatrix.scale(&scl, rw::COMBINEPOSTCONCAT);
 
-    RwV3d tr;
+    rw::V3d tr;
     tr.x = 0.5f;
     tr.y = 0.0f;
     tr.z = 0.0f;
-    RwMatrixTranslate(&param.invShdMatrix, &tr, rwCOMBINEPOSTCONCAT);
+    param.invShdMatrix.translate(&tr, rw::COMBINEPOSTCONCAT);
 
     param.fade = FALSE;
     param.shadowValue = Brightness;
 
     const float MAX_COLL_DIST = 2.0f;
 
-    RwMatrix LTMmatrix;
+    rw::Matrix LTMmatrix;
     pEntity->GetMatrix().CopyToRwMatrix(&LTMmatrix);
-    RwMatrix invLTMmatrix;
-    RwMatrixInvert(&invLTMmatrix, &LTMmatrix);
+    rw::Matrix invLTMmatrix;
+    rw::Matrix::invert(&invLTMmatrix, &LTMmatrix);
 
-    RwSphere collSphereObj;
+    rw::Sphere collSphereObj;
     {
-        RwSphere* pCollSphereWorld = pRealTimeShadow->GetClumpWorldBoundingSphere();
+        rw::Sphere* pCollSphereWorld = pRealTimeShadow->GetClumpWorldBoundingSphere();
 
         CVector center = pCollSphereWorld->center;
         center += CVector(ForwardX * -1.1f, ForwardY * -1.1f, -0.5f);
 
-        RwV3dTransformPoints(&collSphereObj.center, &center, 1, &invLTMmatrix);
+        rw::V3d::transformPoints(&collSphereObj.center, &center, 1, &invLTMmatrix);
         collSphereObj.radius = MAX_COLL_DIST;
     }
 
@@ -2065,7 +2074,7 @@ void RenderBuffer::ClearRenderBuffer()
     TempBufferVerticesStored = 0;
 }
 
-void RenderBuffer::StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, RwImVertexIndex** ppIndex, RwIm3DVertex** ppVertex)
+void RenderBuffer::StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, uint16** ppIndex, rw::RWDEVICE::Im3DVertex** ppVertex)
 {
     if (IndicesWeNeed + TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE)
         RenderStuffInBuffer();
@@ -2089,10 +2098,10 @@ void RenderBuffer::RenderStuffInBuffer()
 {
     if (TempBufferVerticesStored)
     {
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            rw::im3d::End();
         }
     }
     ClearRenderBuffer();
@@ -2103,7 +2112,7 @@ void RenderBuffer::RenderStuffInBuffer()
 // Green and Blue (uint8, 4386), and alpha (int32, 4446, the constant 255). SpriteCoors is live: libGTASA's first row
 // after the opening (4382) is 4444:14, `SpriteCoors = *pCoors`, the markers' position. The others have no location, and
 // 4387-4443 have no rows
-void CShadows::RenderIndicatorShadow(u_native ID, uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness)
+void CShadows::RenderIndicatorShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness)
 {
     CVector SpriteCoors;
     float GroundZ;

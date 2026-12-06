@@ -93,7 +93,7 @@ void CChatBubble::Draw()
             continue;
         if ((ped->GetPosition() - local->GetPosition()).Magnitude() > entry->drawDistance)
             continue;
-        RwV3d bone;
+        rw::V3d bone;
         ped->GetBonePosition(bone, BONETAG_HEAD, false);
         float camDist = (ped->GetPosition() - TheCamera.GetPosition()).Magnitude();
         int extra = entry->rows - 1;

@@ -36,8 +36,8 @@ public:
         return this;
     }
     virtual void Init();
-    virtual RwObject* CreateInstance();
-    virtual RwObject* CreateInstance(RwMatrix* pMatrix);
+    virtual rw::Object* CreateInstance();
+    virtual rw::Object* CreateInstance(rw::Matrix* pMatrix);
     virtual void DeleteRwObject();
     virtual uint8 GetModelType()
     {
@@ -45,12 +45,12 @@ public:
     }
     virtual int32 GetRwModelType()
     {
-        return rpATOMIC;
+        return rw::Atomic::ID;
     }
-    virtual void SetAtomic(RpAtomic* pAtomic);
-    RpAtomic* GetAtomic()
+    virtual void SetAtomic(rw::Atomic* pAtomic);
+    rw::Atomic* GetAtomic()
     {
-        return (RpAtomic*)m_pRwObject;
+        return (rw::Atomic*)m_pRwObject;
     }
     uint32 GetWetRoadReflection() const
     {
@@ -165,7 +165,7 @@ public:
 class CDamageAtomicModelInfo : public CAtomicModelInfo
 {
 protected:
-    RpAtomic* m_pDamageAtomic;
+    rw::Atomic* m_pDamageAtomic;
     static bool m_bCreateDamagedVersion;
 
 public:
@@ -179,9 +179,9 @@ public:
         return this;
     }
     virtual void Init();
-    void SetDamagedAtomic(RpAtomic* pAtomic);
-    RpAtomic* GetDamagedAtomic();
-    virtual RwObject* CreateInstance();
-    virtual RwObject* CreateInstance(RwMatrix* pMatrix);
+    void SetDamagedAtomic(rw::Atomic* pAtomic);
+    rw::Atomic* GetDamagedAtomic();
+    virtual rw::Object* CreateInstance();
+    virtual rw::Object* CreateInstance(rw::Matrix* pMatrix);
     virtual void DeleteRwObject();
 };

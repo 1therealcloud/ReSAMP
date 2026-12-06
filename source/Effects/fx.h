@@ -5,7 +5,6 @@
 #include "../Maths/Vector.h"
 #include "fxList.h"
 
-#include <rwcore.h>
 
 class CEntity;
 class CVehicle;
@@ -70,8 +69,8 @@ public:
     ~Fx_c();
     bool Init();
     void Exit();
-    void Update(RwCamera* camPtr, float deltaTime);
-    void Render(RwCamera* camPtr, bool doHeatHaze);
+    void Update(rw::Camera* camPtr, float deltaTime);
+    void Render(rw::Camera* camPtr, bool doHeatHaze);
     void Reset();
     void AddBlood(CVector& pos, CVector& dir, int32 num, float lightMult);
     void AddWood(CVector& pos, CVector& dir, int32 num, float lightMult);
@@ -79,8 +78,8 @@ public:
     void AddTyreBurst(CVector& pos, CVector& dir);
     void AddBulletImpact(CVector& pos, CVector& dir, int32 surfaceId, int32 num, float lightMult);
     void AddPunchImpact(CVector& pos, CVector& dir, int32 num);
-    void AddDebris(CVector& pos, RwRGBA& col, float sizeScale, int32 num);
-    void AddGlass(CVector& pos, RwRGBA& col, float sizeScale, int32 num);
+    void AddDebris(CVector& pos, rw::RGBA& col, float sizeScale, int32 num);
+    void AddGlass(CVector& pos, rw::RGBA& col, float sizeScale, int32 num);
     void AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool bInWater, float lightMult);
     void AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
     void AddWheelGravel(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
@@ -93,9 +92,9 @@ public:
     void TriggerWaterSplash(CVector& pos);
     void TriggerBulletSplash(CVector& pos);
     void TriggerFootSplash(CVector& pos);
-    void CreateEntityFx(CEntity* pEntity, char* bpName, RwV3d* offsetPos, RwMatrix* parentMat);
+    void CreateEntityFx(CEntity* pEntity, char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat);
     void DestroyEntityFx(CEntity* pEntity);
-    void CreateMatFromVec(RwMatrix* resMat, CVector* pos, CVector* dir);
+    void CreateMatFromVec(rw::Matrix* resMat, CVector* pos, CVector* dir);
     void SetFxQuality(FxQuality_e fxQuality);
     FxQuality_e GetFxQuality();
 

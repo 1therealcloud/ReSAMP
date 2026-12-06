@@ -295,7 +295,7 @@ void CBike::SetupModelNodes()
 
     for (int32 i = 0; i < MAX_BIKE_NODES; i++)
         m_aBikeNodes[i] = NULL;
-    CClumpModelInfo::FillFrameArray((RpClump*)m_pRwObject, m_aBikeNodes);
+    CClumpModelInfo::FillFrameArray((rw::Clump*)m_pRwObject, m_aBikeNodes);
 }
 
 // pFrame is cleared once, at its declaration, the reset heights are an if, the swing arm is read from m_aBikeNodes each
@@ -309,9 +309,9 @@ void CBike::SetupSuspensionLines()
 
     float fYOffset = 0.0f;
     CVector posn;
-    RwFrame* pFrame = NULL;
-    RwFrame* pParentFrame;
-    RwMatrix tempNodeMatrx;
+    rw::Frame* pFrame = NULL;
+    rw::Frame* pParentFrame;
+    rw::Matrix tempNodeMatrx;
 
     bool bFirstTime = (pColData->m_pLineArray[1].m_vecStart.z == BIKE_LINE_NOT_SET_UP);
 
@@ -349,14 +349,14 @@ void CBike::SetupSuspensionLines()
                     break;
             }
 
-            pParentFrame = RpClumpGetFrame((RpClump*)m_pRwObject);
-            tempNodeMatrx = *RwFrameGetMatrix(pFrame);
-            pFrame = RwFrameGetParent(pFrame);
+            pParentFrame = ((rw::Clump*)m_pRwObject)->getFrame();
+            tempNodeMatrx = *(&pFrame->matrix);
+            pFrame = pFrame->getParent();
             while (pFrame)
             {
-                RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
+                tempNodeMatrx.transform((&pFrame->matrix), rw::COMBINEPOSTCONCAT);
 
-                pFrame = RwFrameGetParent(pFrame);
+                pFrame = pFrame->getParent();
                 if (pFrame == pParentFrame)
                     pFrame = NULL;
             }
@@ -370,13 +370,13 @@ void CBike::SetupSuspensionLines()
 
                 if (m_aBikeNodes[BIKE_SWINGARM])
                 {
-                    tempNodeMatrx = *RwFrameGetMatrix(m_aBikeNodes[BIKE_SWINGARM]);
-                    pFrame = RwFrameGetParent(m_aBikeNodes[BIKE_SWINGARM]);
+                    tempNodeMatrx = *(&m_aBikeNodes[BIKE_SWINGARM]->matrix);
+                    pFrame = m_aBikeNodes[BIKE_SWINGARM]->getParent();
                     while (pFrame)
                     {
-                        RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
+                        tempNodeMatrx.transform((&pFrame->matrix), rw::COMBINEPOSTCONCAT);
 
-                        pFrame = RwFrameGetParent(pFrame);
+                        pFrame = pFrame->getParent();
                         if (pFrame == pParentFrame)
                             pFrame = NULL;
                     }
@@ -404,13 +404,13 @@ void CBike::SetupSuspensionLines()
     {
         pFrame = m_aBikeNodes[BIKE_FORKS];
         pParentFrame = pFrame;
-        tempNodeMatrx = *RwFrameGetMatrix(pFrame);
-        pFrame = RwFrameGetParent(pFrame);
+        tempNodeMatrx = *(&pFrame->matrix);
+        pFrame = pFrame->getParent();
         while (pFrame)
         {
-            RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
+            tempNodeMatrx.transform((&pFrame->matrix), rw::COMBINEPOSTCONCAT);
 
-            pFrame = RwFrameGetParent(pFrame);
+            pFrame = pFrame->getParent();
             if (pFrame == pParentFrame)
                 pFrame = NULL;
         }
@@ -550,11 +550,11 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEnt
 
 void CBike::GetComponentWorldPosition(int32 component, CVector& posn)
 {
-    RwMatrix* pMatrix;
+    rw::Matrix* pMatrix;
 
     if (m_aBikeNodes[component])
     {
-        pMatrix = RwFrameGetLTM(m_aBikeNodes[component]);
+        pMatrix = m_aBikeNodes[component]->getLTM();
         posn = pMatrix->pos;
     }
     else
@@ -1017,7 +1017,7 @@ void CBike::ProcessControl()
         float fDragCoefficient = m_fAirResistance;
         if (GetStatus() == STATUS_PLAYER && pDriver)
         {
-            CAnimBlendAssociation* pAnimFwd = RpAnimBlendClumpGetAssociation((RpClump*)pDriver->m_pRwObject, ANIM_BIKE_LEANF);
+            CAnimBlendAssociation* pAnimFwd = RpAnimBlendClumpGetAssociation((rw::Clump*)pDriver->m_pRwObject, ANIM_BIKE_LEANF);
             if (pAnimFwd && pAnimFwd->GetBlendAmount() > 0.5f && pAnimFwd->GetCurrentTime() > BIKE_TUCK_TIME_START && pAnimFwd->GetCurrentTime() < BIKE_TUCK_TIME_END)
             {
                 if (CCullZones::DoExtraAirResistanceForPlayer())
@@ -1508,7 +1508,7 @@ void CBike::ProcessControl()
         float fStopLean = 0.0f;
         if (pDriver)
         {
-            pAnimStop = RpAnimBlendClumpGetAssociation((RpClump*)pDriver->m_pRwObject, ANIM_BIKE_READY);
+            pAnimStop = RpAnimBlendClumpGetAssociation((rw::Clump*)pDriver->m_pRwObject, ANIM_BIKE_READY);
             if (pAnimStop)
                 fStopLean = pAnimStop->GetBlendAmount() * 0.17453294f;
         }
@@ -1596,7 +1596,7 @@ void CBike::ProcessControl()
     {
         if (GetVehicleType() != VEHICLE_TYPE_BMX)
         {
-            RwMatrix* pParentMat = GetRwMatrix();
+            rw::Matrix* pParentMat = GetRwMatrix();
             if (!m_fxSysEngFire && pParentMat)
             {
                 CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
@@ -2174,11 +2174,11 @@ void CBike::PreRender()
 
     if (m_aBikeNodes[BIKE_FORKS])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_FORKS]), false);
+        matrix.Attach((&m_aBikeNodes[BIKE_FORKS]->matrix), false);
         posn = matrix.GetTranslate();
 
         CMatrix tempMat;
-        RwMatrix tempRwMat;
+        rw::Matrix tempRwMat;
         tempMat.m_pRwMat = &tempRwMat;
         tempMat.SetUnity();
         tempMat.UpdateRW();
@@ -2199,7 +2199,7 @@ void CBike::PreRender()
 
         if (m_aBikeNodes[BIKE_HANDLEBARS])
         {
-            matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_HANDLEBARS]), false);
+            matrix.Attach((&m_aBikeNodes[BIKE_HANDLEBARS]->matrix), false);
             posn = matrix.GetTranslate();
             if (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED)
             {
@@ -2216,14 +2216,14 @@ void CBike::PreRender()
     if (m_aBikeNodes[BIKE_SWINGARM])
     {
         float fRotateAng = CMaths::ASin((m_aWheelSuspensionHeights[1] - m_aWheelOrigHeights[1]) / m_fSwingArmLength) * -1.0f;
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_SWINGARM]), false);
+        matrix.Attach((&m_aBikeNodes[BIKE_SWINGARM]->matrix), false);
         posn = matrix.GetTranslate();
         matrix.SetRotate(fRotateAng, 0.0f, 0.0f);
         matrix.Translate(posn);
         matrix.UpdateRW();
     }
 
-    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_WHEEL_F]), false);
+    matrix.Attach((&m_aBikeNodes[BIKE_WHEEL_F]->matrix), false);
     posn = matrix.GetTranslate();
     posn.z = m_aWheelSuspensionHeights[0] - m_fForkZOffset;
     posn.y = 0.5f * (pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y) - m_fForkYOffset;
@@ -2236,13 +2236,13 @@ void CBike::PreRender()
     matrix.Translate(posn);
     matrix.UpdateRW();
 
-    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_MUDGUARD_F]), false);
+    matrix.Attach((&m_aBikeNodes[BIKE_MUDGUARD_F]->matrix), false);
     matrix.GetTranslate().x = posn.x;
     matrix.GetTranslate().y = posn.y;
     matrix.GetTranslate().z = posn.z;
     matrix.UpdateRW();
 
-    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_WHEEL_R]), false);
+    matrix.Attach((&m_aBikeNodes[BIKE_WHEEL_R]->matrix), false);
     posn = matrix.GetTranslate();
     if (m_nWheelStatus[1] == DT_WHEEL_BURST)
         matrix.SetRotate(m_aWheelPitchAngles[1], 0.0f, CMaths::Sin(m_aWheelPitchAngles[1]) * 0.07f);
@@ -2253,7 +2253,7 @@ void CBike::PreRender()
 
     if (m_aBikeNodes[BIKE_CHASSIS])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_CHASSIS]), false);
+        matrix.Attach((&m_aBikeNodes[BIKE_CHASSIS]->matrix), false);
         posn = matrix.GetTranslate();
         posn.z = colModel.GetBoundBoxMin().z * 0.9f * (1.0f - CMaths::Cos(RideAnimData.m_fLeanAngle));
         matrix.SetRotateX(CMaths::Abs(RideAnimData.m_fLeanAngle) * BIKE_LEAN_TO_PITCH_SCALE);
@@ -2266,8 +2266,8 @@ void CBike::PreRender()
 void CBike::Render()
 {
     int32 alphaTestRef = 0;
-    RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)1);
+    alphaTestRef = rw::GetRenderState(rw::ALPHATESTREF);
+    rw::SetRenderState(rw::ALPHATESTREF, 1);
 
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
@@ -2279,7 +2279,7 @@ void CBike::Render()
         DoHeadLightBeam(0, m_LeanMatrix, true);
     }
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)alphaTestRef);
+    rw::SetRenderState(rw::ALPHATESTREF, alphaTestRef);
 }
 
 int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
@@ -2530,7 +2530,7 @@ void CBike::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump*)m_pRwObject, 0x4000);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, 0x4000);
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
@@ -2560,9 +2560,9 @@ void CBike::RemoveRefsToVehicle(CEntity* pEntity)
 bool CBike::SetUpWheelColModel(CColModel* pColModel)
 {
     CVector posn;
-    RwFrame* pFrame;
-    RwFrame* pParentFrame = m_aBikeNodes[BIKE_CHASSIS];
-    RwMatrix tempNodeMatrx;
+    rw::Frame* pFrame;
+    rw::Frame* pParentFrame = m_aBikeNodes[BIKE_CHASSIS];
+    rw::Matrix tempNodeMatrx;
     CCollisionData* pColData = pColModel->GetCollisionData();
 
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -2573,12 +2573,12 @@ bool CBike::SetUpWheelColModel(CColModel* pColModel)
 
     pFrame = m_aBikeNodes[BIKE_WHEEL_F];
 
-    tempNodeMatrx = *RwFrameGetMatrix(pFrame);
-    pFrame = RwFrameGetParent(pFrame);
+    tempNodeMatrx = *(&pFrame->matrix);
+    pFrame = pFrame->getParent();
     while (pFrame)
     {
-        RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
-        pFrame = RwFrameGetParent(pFrame);
+        tempNodeMatrx.transform((&pFrame->matrix), rw::COMBINEPOSTCONCAT);
+        pFrame = pFrame->getParent();
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
@@ -2587,12 +2587,12 @@ bool CBike::SetUpWheelColModel(CColModel* pColModel)
 
     pFrame = m_aBikeNodes[BIKE_WHEEL_R];
 
-    tempNodeMatrx = *RwFrameGetMatrix(pFrame);
-    pFrame = RwFrameGetParent(pFrame);
+    tempNodeMatrx = *(&pFrame->matrix);
+    pFrame = pFrame->getParent();
     while (pFrame)
     {
-        RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
-        pFrame = RwFrameGetParent(pFrame);
+        tempNodeMatrx.transform((&pFrame->matrix), rw::COMBINEPOSTCONCAT);
+        pFrame = pFrame->getParent();
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
@@ -2987,20 +2987,20 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     CAnimBlendAssociation* pAnimWalkBack;
     CAnimBlendAssociation* pAnimDriveBy;
 
-    pAnimLeft = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_LEFT);
-    pAnimRight = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_RIGHT);
-    pAnimStop = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_READY);
+    pAnimLeft = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_LEFT);
+    pAnimRight = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_RIGHT);
+    pAnimStop = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_READY);
     if (bIsPlayer)
     {
-        pAnimFwd = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_LEANF);
-        pAnimBack = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_LEANB);
+        pAnimFwd = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_LEANF);
+        pAnimBack = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_LEANB);
     }
-    pAnimWalkBack = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_WALKBACK);
-    pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_LHS);
+    pAnimWalkBack = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_WALKBACK);
+    pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_LHS);
     if (!pAnimDriveBy)
-        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_RHS);
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_RHS);
     if (!pAnimDriveBy)
-        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_FORWARD);
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_FORWARD);
 
     fForwardSpeed = DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetMatrix().GetForward());
 
@@ -3023,7 +3023,7 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     if (!pAnimDriveBy && CMaths::Abs(fForwardSpeed) < PED_BIKE_FOOTDOWN_SPEED)
     {
         if (pAnimStop == NULL || (pAnimStop->GetBlendAmount() < 1.0f && pAnimStop->GetBlendDelta() <= 0.0f))
-            pAnimStop = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_READY, 2.0f);
+            pAnimStop = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_READY, 2.0f);
     }
     else if (fForwardSpeed < 0.0f)
     {
@@ -3046,7 +3046,7 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
         else if (pVehicle->GetGasPedal() < 0.0f && fForwardSpeed > 1.5 * pVehicle->pHandling->Transmission.m_fMaxReverseVelocity)
         {
             if (pAnimWalkBack == NULL || (pAnimWalkBack->GetBlendAmount() < 1.0f && pAnimWalkBack->GetBlendDelta() <= 0.0f))
-                pAnimWalkBack = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_WALKBACK, 4.0f);
+                pAnimWalkBack = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_WALKBACK, 4.0f);
         }
         else
         {
@@ -3186,9 +3186,9 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     if (bIsPlayer)
     {
         if (!pAnimFwd)
-            pAnimFwd = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_LEANF);
+            pAnimFwd = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_LEANF);
         if (!pAnimBack)
-            pAnimBack = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_LEANB);
+            pAnimBack = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_LEANB);
 
         if (pRideData->m_fAnimLeanFwd >= 0.0f)
         {
@@ -3207,9 +3207,9 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     }
 
     if (!pAnimLeft)
-        pAnimLeft = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_LEFT);
+        pAnimLeft = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_LEFT);
     if (!pAnimRight)
-        pAnimRight = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_RIGHT);
+        pAnimRight = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pRideData->m_animGroup, ANIM_BIKE_RIGHT);
 
     if (pRideData->m_fAnimLeanLeft >= 0.0f)
     {
@@ -3229,10 +3229,8 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     if (fForwardSpeed > 0.3f)
     {
         RpHAnimBlendInterpFrame* iFrame = pPed->m_aPedFrames[PED_HEAD]->pStdKeyFrame;
-        RtQuatRotate(&iFrame->q, &CPedIK::XaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed),
-                     rwCOMBINEPOSTCONCAT);
-        RtQuatRotate(&iFrame->q, &CPedIK::YaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed),
-                     rwCOMBINEPOSTCONCAT);
+        iFrame->q.rotate(&CPedIK::XaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
+        iFrame->q.rotate(&CPedIK::YaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
 }
@@ -3247,7 +3245,7 @@ void CBike::FixHandsToBars(CPed* pPed)
 
     if (m_aBikeNodes[BIKE_CHASSIS])
     {
-        matRotBmx.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_CHASSIS]), false);
+        matRotBmx.Attach((&m_aBikeNodes[BIKE_CHASSIS]->matrix), false);
         matTempBmx = GetMatrix();
         matTempBmx *= matRotBmx;
     }
@@ -3256,8 +3254,8 @@ void CBike::FixHandsToBars(CPed* pPed)
         return;
     }
 
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
-    RwMatrix* pMatrix;
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
+    rw::Matrix* pMatrix;
     int32 nBone;
 
     CVector vecBarPos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_PEDARM_POSN);
@@ -3272,8 +3270,8 @@ void CBike::FixHandsToBars(CPed* pPed)
     }
     else
     {
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_R_HAND);
+        pMatrix = &pHierarchy->matrices[nBone];
         CVector vecTweakHand = vecTweakHandleBarPos2;
         CMatrix matTempHand(pMatrix, false);
         vecTweakHand = Multiply3x3(matTempHand, vecTweakHand);
@@ -3289,31 +3287,31 @@ void CBike::FixHandsToBars(CPed* pPed)
     {
         vecTempPos = matTempBmx * vecBarPos;
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_R_HAND);
+        pMatrix = &pHierarchy->matrices[nBone];
         vecDelta = vecTempPos - CVector(pMatrix->pos);
         *(CVector*)&pMatrix->pos = CVector(pMatrix->pos) + vecDelta;
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FINGERS);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_R_FINGERS);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FINGER01);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_R_FINGER01);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOREARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_R_FOREARM);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = 0.667f * vecDelta + CVector(pMatrix->pos);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_R_UPPERARM);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = 0.333f * vecDelta + CVector(pMatrix->pos);
 
         if (pPed->IsPlayer())
         {
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            nBone = pHierarchy->getIndex(BONETAG_R_BREAST);
+            pMatrix = &pHierarchy->matrices[nBone];
             *(CVector*)&pMatrix->pos = 0.333f * vecDelta + CVector(pMatrix->pos);
         }
     }
@@ -3323,31 +3321,31 @@ void CBike::FixHandsToBars(CPed* pPed)
         vecBarPos.x *= -1.0f;
         vecTempPos = matTempBmx * vecBarPos;
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_L_HAND);
+        pMatrix = &pHierarchy->matrices[nBone];
         vecDelta = vecTempPos - CVector(pMatrix->pos);
         *(CVector*)&pMatrix->pos = CVector(pMatrix->pos) + vecDelta;
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FINGERS);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_L_FINGERS);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FINGER01);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_L_FINGER01);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOREARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_L_FOREARM);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = 0.75f * vecDelta + CVector(pMatrix->pos);
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_L_UPPERARM);
+        pMatrix = &pHierarchy->matrices[nBone];
         *(CVector*)&pMatrix->pos = 0.4f * vecDelta + CVector(pMatrix->pos);
 
         if (pPed->IsPlayer())
         {
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            nBone = pHierarchy->getIndex(BONETAG_L_BREAST);
+            pMatrix = &pHierarchy->matrices[nBone];
             *(CVector*)&pMatrix->pos = 0.4f * vecDelta + CVector(pMatrix->pos);
         }
     }

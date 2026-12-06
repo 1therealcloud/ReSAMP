@@ -463,7 +463,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 
     if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
     {
-        if (pVehicle->m_nVehicleFlags.bFadeOut && CVisibilityPlugins::GetClumpAlpha((RpClump*)pVehicle->GetRwObject()) == 0)
+        if (pVehicle->m_nVehicleFlags.bFadeOut && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pVehicle->GetRwObject()) == 0)
         {
             CWorld::Remove(pVehicle);
             delete pVehicle;

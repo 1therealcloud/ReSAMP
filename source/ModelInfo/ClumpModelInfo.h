@@ -40,13 +40,13 @@ typedef struct
 typedef struct
 {
     const char* pName;
-    RwObject* pObject;
+    rw::Object* pObject;
 } RwObjectNameAssoc;
 
 typedef struct
 {
     int32 id;
-    RwObject* pObject;
+    rw::Object* pObject;
 } RwObjectIdAssoc;
 
 // CBaseModelInfo::m_flags above the base bits, for clumps: not in the DWARF; values from Android's decompilation
@@ -79,15 +79,15 @@ public:
     }
     virtual int32 GetRwModelType()
     {
-        return rpCLUMP;
+        return rw::Clump::ID;
     }
-    virtual RwObject* CreateInstance();
-    virtual RwObject* CreateInstance(RwMatrix* pMatrix);
+    virtual rw::Object* CreateInstance();
+    virtual rw::Object* CreateInstance(rw::Matrix* pMatrix);
     virtual void DeleteRwObject();
-    virtual void SetClump(RpClump* pClump);
-    RpClump* GetClump()
+    virtual void SetClump(rw::Clump* pClump);
+    rw::Clump* GetClump()
     {
-        return (RpClump*)m_pRwObject;
+        return (rw::Clump*)m_pRwObject;
     }
     virtual void SetAnimFile(const char* pName);
     virtual void ConvertAnimFileIndex();
@@ -144,15 +144,15 @@ public:
         else
             m_flags &= ~MI_CLUMP_COLLISION_STREAMED_WITH_MODEL;
     }
-    static RwFrame* GetFrameFromId(RpClump* pClump, int32 id);
-    static RwFrame* GetFrameFromName(RpClump* pClump, const char* pName);
-    static void FillFrameArray(RpClump* pClump, RwFrame** ppFrame);
-    static RpAtomic* SetAtomicRendererCB(RpAtomic* pAtomic, void* pData);
+    static rw::Frame* GetFrameFromId(rw::Clump* pClump, int32 id);
+    static rw::Frame* GetFrameFromName(rw::Clump* pClump, const char* pName);
+    static void FillFrameArray(rw::Clump* pClump, rw::Frame** ppFrame);
+    static rw::Atomic* SetAtomicRendererCB(rw::Atomic* pAtomic, void* pData);
 
 protected:
     void SetFrameIds(RwObjectNameIdAssocation* pAssocArray);
-    static RwFrame* FindFrameFromNameCB(RwFrame* pFrame, void* pData);
-    static RwFrame* FindFrameFromNameWithoutIdCB(RwFrame* pFrame, void* pData);
-    static RwFrame* FindFrameFromIdCB(RwFrame* pFrame, void* pData);
-    static RwFrame* FillFrameArrayCB(RwFrame* pFrame, void* pData);
+    static rw::Frame* FindFrameFromNameCB(rw::Frame* pFrame, void* pData);
+    static rw::Frame* FindFrameFromNameWithoutIdCB(rw::Frame* pFrame, void* pData);
+    static rw::Frame* FindFrameFromIdCB(rw::Frame* pFrame, void* pData);
+    static rw::Frame* FillFrameArrayCB(rw::Frame* pFrame, void* pData);
 };

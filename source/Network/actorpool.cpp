@@ -109,12 +109,12 @@ static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd
     if (!pModel || !pModel->HasColModel())
         return false;
     float fBoundRadius = pModel->GetColModel().GetBoundSphere().m_fRadius;
-    RwSphere cameraSphere;
+    rw::Sphere cameraSphere;
     cameraSphere.center.x = vecCentre.x;
     cameraSphere.center.y = vecCentre.y;
     cameraSphere.center.z = vecCentre.z;
     cameraSphere.radius = fBoundRadius;
-    if (RwCameraFrustumTestSphere(TheCamera.m_pRwCamera, &cameraSphere) == rwSPHEREOUTSIDE)
+    if (TheCamera.m_pRwCamera->frustumTestSphere(&cameraSphere) == rw::Camera::SPHEREOUTSIDE)
         return false;
     CColLine line(vecOrigin - vecCentre, vecEnd - vecCentre);
     double dRadius = fBoundRadius;

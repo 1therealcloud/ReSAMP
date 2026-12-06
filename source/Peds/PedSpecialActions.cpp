@@ -39,8 +39,6 @@
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
 
-#include <rphanim.h>
-#include <rtquat.h>
 
 #include <math.h>
 #include <stdlib.h>
@@ -221,7 +219,7 @@ void CPed::StartUrinating(bool bLocal)
     // COMMAND_CREATE_FX_SYSTEM_ON_CHAR "PETROLCAN" ped 0 0.58 -0.08 0 0.01 0, then COMMAND_PLAY_FX_SYSTEM
     CVector vecPos(0.0f, 0.58f, -0.08f);
     CVector vecDir(0.0f, 0.01f, 0.0f);
-    RwMatrix mat;
+    rw::Matrix mat;
     memset(&mat, 0, sizeof(mat));
     g_fx.CreateMatFromVec(&mat, &vecPos, &vecDir);
     char szName[] = "PETROLCAN";
@@ -328,21 +326,21 @@ static const uint32 s_dwCarryPose[12][5] = {
 };
 
 // the interpolated key frame of a bone node, as sa-mp's CPed::GetBoneQuaternion
-static RtQuat* GetBoneQuaternion(CPed* pPed, int iBone)
+static rw::Quat* GetBoneQuaternion(CPed* pPed, int iBone)
 {
     if (!pPed->m_pRwObject)
         return nullptr;
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
     if (!pHierarchy)
         return nullptr;
-    return (RtQuat*)rtANIMGETINTERPFRAME(pHierarchy->currentAnim, iBone);
+    return (rw::Quat*)pHierarchy->interpolator->getInterpFrame(iBone);
 }
 
 static void ApplyPoseTable(CPed* pPed, const uint32 (*pTable)[5], int iCount)
 {
     for (int i = 0; i < iCount; i++)
     {
-        RtQuat* pQuat = GetBoneQuaternion(pPed, (int)pTable[i][0]);
+        rw::Quat* pQuat = GetBoneQuaternion(pPed, (int)pTable[i][0]);
         if (pQuat)
             memcpy(pQuat, &pTable[i][1], 16);
     }
@@ -357,10 +355,10 @@ static void ApplyCarryPose(CPed* pPed)
 
 static void RotateBone(CPed* pPed, int iBone, int iAxis, float fAngle)
 {
-    static const RwV3d axes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
-    RtQuat* pQuat = GetBoneQuaternion(pPed, iBone);
+    static const rw::V3d axes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+    rw::Quat* pQuat = GetBoneQuaternion(pPed, iBone);
     if (pQuat)
-        RtQuatRotate(pQuat, &axes[iAxis], fAngle, rwCOMBINEPOSTCONCAT);
+        pQuat->rotate(&axes[iAxis], fAngle, rw::COMBINEPOSTCONCAT);
 }
 
 // sa-mp's CPed::ApplyDancePose (cuffed)
@@ -368,11 +366,11 @@ static void ApplyCuffedPose(CPed* pPed)
 {
     ApplyPoseTable(pPed, s_dwCuffedPose, 9);
     float fFactor = 0.0f;
-    if (RtQuat* pRoot = GetBoneQuaternion(pPed, 0))
+    if (rw::Quat* pRoot = GetBoneQuaternion(pPed, 0))
     {
-        RwV3d vecAxis = {0.0f, 0.0f, 0.0f};
-        RwReal fAngle = 0.0f;
-        RtQuatQueryRotate(pRoot, &vecAxis, &fAngle);
+        rw::V3d vecAxis = {0.0f, 0.0f, 0.0f};
+        float fAngle = 0.0f;
+        QuatQueryRotate(pRoot, &vecAxis, &fAngle);
         fFactor = 1.0f - vecAxis.z;
     }
     CPedModelInfo* pInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(pPed->m_nModelIndex);
@@ -441,9 +439,9 @@ static void PlayChuteAnim(CObject* pObj, const char* szAnim, float fBlend, bool 
     if (!pHier)
         return;
     int32 flags = bLoop ? ABA_FLAG_ISLOOPED : 0;
-    if (!RpAnimBlendClumpIsInitialized((RpClump*)pObj->m_pRwObject))
-        RpAnimBlendClumpInit((RpClump*)pObj->m_pRwObject);
-    CAnimManager::BlendAnimation((RpClump*)pObj->m_pRwObject, pHier, flags, fBlend);
+    if (!RpAnimBlendClumpIsInitialized((rw::Clump*)pObj->m_pRwObject))
+        RpAnimBlendClumpInit((rw::Clump*)pObj->m_pRwObject);
+    CAnimManager::BlendAnimation((rw::Clump*)pObj->m_pRwObject, pHier, flags, fBlend);
 }
 
 // sa-mp's CPed::DestroyParachute: detach and delete the canopy
@@ -514,7 +512,7 @@ void CPed::CheckParachuteWeapon()
         pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
     CScriptState::CleanUpThisObject(pObject);
     if (pObject->GetRwObject())
-        RpClumpForAllAtomics((RpClump*)pObject->m_pRwObject, CClumpModelInfo::SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderFadingClumpCB);
+        FORLIST(lnk, ((rw::Clump*)pObject->m_pRwObject)->atomics) if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
     pObject->m_nObjectFlags.bFadeOut = TRUE;
     pObject->CleanUpOldReference((CEntity**)&s->pChute);
     s->pChute = nullptr;
@@ -691,7 +689,7 @@ void CPed::ProcessHead(const CVector& vecAimFront, int iTime)
     {
         s->dwHeadTaskTick = dwNow;
         CVector vecTarget = GetPosition() + s->vecHeadDir;
-        RwV3d target = {vecTarget.x, vecTarget.y, vecTarget.z};
+        rw::V3d target = {vecTarget.x, vecTarget.y, vecTarget.z};
         char szID[] = "FollowPedSA";
         g_ikChainMan.LookAt(szID, this, nullptr, iTime, -1, &target, false, 0.1f, 500, 3, false);
     }

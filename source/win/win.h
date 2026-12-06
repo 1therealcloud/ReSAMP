@@ -1,7 +1,6 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
 
 // RsGlobal.ps on PC. Android's has fullScreen and lastMousePos only: PC's has two more members before them, the first
 // the window CMenuManager::CentreMousePointer hands to ClientToScreen
@@ -9,8 +8,8 @@ typedef struct
 {
     void* m_field0;     // 0x0: the window (HWND)
     void* m_field4;     // 0x4
-    RwBool fullScreen;  // 0x8
-    RwV2d lastMousePos; // 0xc
+    rw::bool32 fullScreen;  // 0x8
+    rw::V2d lastMousePos; // 0xc
     void* m_field14;    // 0x14
     void* m_field18;    // 0x18: the IDirectInput8
     void* m_field1c;    // 0x1c: the mouse's IDirectInputDevice8
@@ -25,12 +24,12 @@ extern psGlobalType PsGlobal;
 
 struct JoyStruct
 {
-    RwUInt32 wDeviceID;      // 0x0
+    uint32 wDeviceID;      // 0x0
     bool bJoyAttachedToPort; // 0x4
     bool bZAxisPresent;      // 0x5
     bool bZRotPresent;       // 0x6
-    RwUInt32 wVendorID;      // 0x8
-    RwUInt32 wProductID;     // 0xc
+    uint32 wVendorID;      // 0x8
+    uint32 wProductID;     // 0xc
 };
 
 class CJoySticks

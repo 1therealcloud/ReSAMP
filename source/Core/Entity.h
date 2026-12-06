@@ -9,7 +9,6 @@
 #include "Placeable.h"
 #include "dma.h"
 
-#include <rwcore.h>
 
 // constants the original could tune
 typedef const float TweakFloat;
@@ -57,7 +56,7 @@ enum
 class CEntity : public CPlaceable
 {
 public:
-    RwObject* m_pRwObject; // 0x18
+    rw::Object* m_pRwObject; // 0x18
     // 32 bits here; RandomSeed follows at 0x20
     struct CFlags
     {
@@ -296,25 +295,25 @@ public:
     {
         return m_nModelIndex;
     }
-    RwObject* GetRwObject() const
+    rw::Object* GetRwObject() const
     {
         return m_pRwObject;
     }
     virtual void CreateRwObject();
-    void AttachToRwObject(RwObject* pObj, bool bUpdateMatrix);
+    void AttachToRwObject(rw::Object* pObj, bool bUpdateMatrix);
     void DetachFromRwObject();
     virtual void DeleteRwObject();
-    RwMatrix* GetRwMatrix()
+    rw::Matrix* GetRwMatrix()
     {
         if (m_pRwObject)
-            return &((RwFrame*)m_pRwObject->parent)->modelling;
+            return &((rw::Frame*)m_pRwObject->parent)->matrix;
         return NULL;
     }
     void UpdateRwMatrix()
     {
         if (m_pRwObject)
         {
-            RwMatrix* pRwMatrix = &((RwFrame*)m_pRwObject->parent)->modelling;
+            rw::Matrix* pRwMatrix = &((rw::Frame*)m_pRwObject->parent)->matrix;
             if (m_pMat)
                 m_pMat->UpdateRwMatrix(pRwMatrix);
             else

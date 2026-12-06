@@ -28,7 +28,7 @@ static const float g_previewHeight = 50.0f;
 static const float g_previewObjectDistance = -0.1f;
 static const float g_previewObjectRadiusScale = 2.25f;
 static const float g_previewVehicleCreationLift = 0.25f;
-static RwV3d g_previewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+static rw::V3d g_previewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 
 // the game player slot samp creates the preview ped in
 #define PREVIEW_PED_SLOT 208
@@ -105,15 +105,15 @@ static void EntitySetCollisionOff(CEntity* entity)
 
 static void EntityRotate(CEntity* entity, const CVector* rotation)
 {
-    RwMatrix matrix;
+    rw::Matrix matrix;
     memset(&matrix, 0, sizeof(matrix));
     entity->GetMatrix().UpdateRwMatrix(&matrix);
     if (rotation->x != 0.0f)
-        RwMatrixRotate(&matrix, &g_previewAxes[0], rotation->x, rwCOMBINEPRECONCAT);
+        matrix.rotate(&g_previewAxes[0], rotation->x, rw::COMBINEPRECONCAT);
     if (rotation->y != 0.0f)
-        RwMatrixRotate(&matrix, &g_previewAxes[1], rotation->y, rwCOMBINEPRECONCAT);
+        matrix.rotate(&g_previewAxes[1], rotation->y, rw::COMBINEPRECONCAT);
     if (rotation->z != 0.0f)
-        RwMatrixRotate(&matrix, &g_previewAxes[2], rotation->z, rwCOMBINEPRECONCAT);
+        matrix.rotate(&g_previewAxes[2], rotation->z, rw::COMBINEPRECONCAT);
     // ApplyMatrix
     entity->Remove();
     entity->GetMatrix().UpdateMatrix(&matrix);
@@ -124,10 +124,10 @@ static void EntityRotate(CEntity* entity, const CVector* rotation)
 
 static void EntityRenderForModelPreview(CEntity* entity)
 {
-    RwObject* object = entity->m_pRwObject;
+    rw::Object* object = entity->m_pRwObject;
     int16 model = entity->m_nModelIndex;
     if (model >= 400 && model <= 611 && object)
-        CVisibilityPlugins::SetupVehicleVariables((RpClump*)object);
+        CVisibilityPlugins::SetupVehicleVariables((rw::Clump*)object);
     entity->PreRender();
     if (object)
         CRenderer::RenderOneNonRoad(entity);
@@ -135,9 +135,8 @@ static void EntityRenderForModelPreview(CEntity* entity)
 
 static void SetPreviewRenderStates()
 {
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 }
 
 // samp's CVehicle constructor at a position, heading 0
@@ -232,41 +231,41 @@ CModelPreview::CModelPreview()
 
 bool CModelPreview::Reset()
 {
-    light = RpLightCreate(rpLIGHTAMBIENT);
+    light = rw::Light::create(rw::Light::AMBIENT);
     if (light)
     {
-        const RwRGBAReal color = {1.0f, 1.0f, 1.0f, 1.0f};
-        RpLightSetColor(light, &color);
-        colorRaster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
-        depthRaster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPEZBUFFER);
-        camera = RwCameraCreate();
-        frame = RwFrameCreate();
-        RwV3d position = {0.0f, 0.0f, 50.0f};
-        RwFrameTranslate(frame, &position, rwCOMBINEPRECONCAT);
-        RwFrameRotate(frame, &g_previewAxes[0], 90.0f, rwCOMBINEPRECONCAT);
+        const rw::RGBAf color = {1.0f, 1.0f, 1.0f, 1.0f};
+        light->setColor(color.red, color.green, color.blue);
+        colorRaster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+        depthRaster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::ZBUFFER);
+        camera = rw::Camera::create();
+        frame = rw::Frame::create();
+        rw::V3d position = {0.0f, 0.0f, 50.0f};
+        frame->translate(&position, rw::COMBINEPRECONCAT);
+        frame->rotate(&g_previewAxes[0], 90.0f, rw::COMBINEPRECONCAT);
         if (camera && frame && colorRaster && depthRaster)
         {
-            RwCameraSetRaster(camera, colorRaster);
-            RwCameraSetZRaster(camera, depthRaster);
-            RwCameraSetFrame(camera, frame);
-            RwCameraSetFarClipPlane(camera, 300.0f);
-            RwCameraSetNearClipPlane(camera, 0.01f);
-            RwV2d window = {0.5f, 0.5f};
-            RwCameraSetViewWindow(camera, &window);
-            RwCameraSetProjection(camera, rwPERSPECTIVE);
+            camera->frameBuffer = colorRaster;
+            camera->zBuffer = depthRaster;
+            camera->setFrame(frame);
+            camera->setFarPlane(300.0f);
+            camera->setNearPlane(0.01f);
+            rw::V2d window = {0.5f, 0.5f};
+            camera->setViewWindow(&window);
+            camera->setProjection(rw::Camera::PERSPECTIVE);
             if (Scene.world)
-                RpWorldAddCamera(Scene.world, camera);
-            texture = RwTextureCreate(colorRaster);
+                Scene.world->addCamera(camera);
+            texture = rw::Texture::create(colorRaster);
             return true;
         }
     }
     return false;
 }
 
-RwTexture* CModelPreview::RenderPed(int model, uint32 background, const CVector* rotation, float zoom)
+rw::Texture* CModelPreview::RenderPed(int model, uint32 background, const CVector* rotation, float zoom)
 {
-    RwRaster* raster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
-    RwTexture* result = RwTextureCreate(raster);
+    rw::Raster* raster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+    rw::Texture* result = rw::Texture::create(raster);
     // a remote player using the slot would be clobbered
     CPlayerPed* ped = CWorld::Players[PREVIEW_PED_SLOT].pPed ? nullptr : CreatePlayerPedInSlot(PREVIEW_PED_SLOT, 0, CVector(0.0f, 0.0f, 0.0f), 0.0f);
     if (!raster || !result || !ped)
@@ -276,22 +275,22 @@ RwTexture* CModelPreview::RenderPed(int model, uint32 background, const CVector*
     ped->SetSkin(model);
     EntitySetCollisionOff(ped);
     EntityRotate(ped, rotation);
-    RwCameraSetRaster(camera, raster);
-    RwCameraSetZRaster(camera, depthRaster);
+    camera->frameBuffer = raster;
+    camera->zBuffer = depthRaster;
     CVisibilityPlugins::SetRenderWareCamera(camera);
-    RwCameraClear(camera, (RwRGBA*)&background, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
-    RwCameraBeginUpdate(camera);
+    camera->clear((rw::RGBA*)&background, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ);
+    camera->beginUpdate();
     if (Scene.world)
-        RpWorldAddLight(Scene.world, light);
+        Scene.world->addLight(light);
     SetPreviewRenderStates();
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
     EntityAdd(ped);
     if (ped->m_pRwObject)
-        RpAnimBlendClumpUpdateAnimations((RpClump*)ped->m_pRwObject, 100.0f, true);
+        RpAnimBlendClumpUpdateAnimations((rw::Clump*)ped->m_pRwObject, 100.0f, true);
     EntityRenderForModelPreview(ped);
-    RwCameraEndUpdate(camera);
+    camera->endUpdate();
     if (Scene.world)
-        RpWorldRemoveLight(Scene.world, light);
+        Scene.world->removeLight(light);
     EntityRemove(ped);
     DestroyPlayerPedInSlot(PREVIEW_PED_SLOT);
     if (CModelInfo::GetModelInfo(model)->GetNumRefs() == 0)
@@ -299,10 +298,10 @@ RwTexture* CModelPreview::RenderPed(int model, uint32 background, const CVector*
     return result;
 }
 
-RwTexture* CModelPreview::RenderVehicle(int model, uint32 background, const CVector* rotation, float zoom, int primary, int secondary)
+rw::Texture* CModelPreview::RenderVehicle(int model, uint32 background, const CVector* rotation, float zoom, int primary, int secondary)
 {
-    RwRaster* raster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
-    RwTexture* result = RwTextureCreate(raster);
+    rw::Raster* raster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+    rw::Texture* result = rw::Texture::create(raster);
     if (model == 570)
         model = 538;
     else if (model == 569)
@@ -321,29 +320,29 @@ RwTexture* CModelPreview::RenderVehicle(int model, uint32 background, const CVec
         vehicle->m_colour2 = (uint8)secondary;
     }
     EntityRotate(vehicle, rotation);
-    RwCameraSetRaster(camera, raster);
-    RwCameraSetZRaster(camera, depthRaster);
+    camera->frameBuffer = raster;
+    camera->zBuffer = depthRaster;
     CVisibilityPlugins::SetRenderWareCamera(camera);
-    RwCameraClear(camera, (RwRGBA*)&background, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
-    RwCameraBeginUpdate(camera);
+    camera->clear((rw::RGBA*)&background, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ);
+    camera->beginUpdate();
     if (Scene.world)
-        RpWorldAddLight(Scene.world, light);
+        Scene.world->addLight(light);
     SetPreviewRenderStates();
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
     EntityAdd(vehicle);
     // samp's g_hookDisableFog keeps the fog off through the render
     EntityRenderForModelPreview(vehicle);
-    RwCameraEndUpdate(camera);
+    camera->endUpdate();
     if (Scene.world)
-        RpWorldRemoveLight(Scene.world, light);
+        Scene.world->removeLight(light);
     DestroyPreviewVehicle(vehicle);
     return result;
 }
 
-RwTexture* CModelPreview::RenderObject(int model, uint32 background, const CVector* rotation, float zoom)
+rw::Texture* CModelPreview::RenderObject(int model, uint32 background, const CVector* rotation, float zoom)
 {
-    RwRaster* raster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
-    RwTexture* result = RwTextureCreate(raster);
+    rw::Raster* raster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+    rw::Texture* result = rw::Texture::create(raster);
     if (!raster || !result)
         return nullptr;
     if (model == 1373 || model == 3118 || model == 3552 || model == 3553)
@@ -358,56 +357,56 @@ RwTexture* CModelPreview::RenderObject(int model, uint32 background, const CVect
             return result;
     }
     CBaseModelInfo* info = model >= 0 && model < NUM_MODEL_INFOS ? CModelInfo::GetModelInfo(model) : nullptr;
-    RwObject* object = info ? info->CreateInstance() : nullptr;
+    rw::Object* object = info ? info->CreateInstance() : nullptr;
     if (!object)
         return result;
     const float distance = (g_previewObjectDistance - g_previewObjectRadiusScale * GetModelCollisionRadius(model)) * zoom;
     CVector centre(0.0f, 0.0f, 0.0f);
     GetModelCollisionCentre(model, &centre);
-    RwFrame* objectFrame = (RwFrame*)rwObjectGetParent(object);
+    rw::Frame* objectFrame = (rw::Frame*)object->parent;
     if (objectFrame)
     {
-        RwV3d position = {-centre.x, distance, g_previewHeight - centre.z};
-        RwFrameTranslate(objectFrame, &position, rwCOMBINEPRECONCAT);
+        rw::V3d position = {-centre.x, distance, g_previewHeight - centre.z};
+        objectFrame->translate(&position, rw::COMBINEPRECONCAT);
         if (model == 18631)
-            RwFrameRotate(objectFrame, &g_previewAxes[2], 180.0f, rwCOMBINEPRECONCAT);
+            objectFrame->rotate(&g_previewAxes[2], 180.0f, rw::COMBINEPRECONCAT);
         else
         {
             if (rotation->x != 0.0f)
-                RwFrameRotate(objectFrame, &g_previewAxes[0], rotation->x, rwCOMBINEPRECONCAT);
+                objectFrame->rotate(&g_previewAxes[0], rotation->x, rw::COMBINEPRECONCAT);
             if (rotation->y != 0.0f)
-                RwFrameRotate(objectFrame, &g_previewAxes[1], rotation->y, rwCOMBINEPRECONCAT);
+                objectFrame->rotate(&g_previewAxes[1], rotation->y, rw::COMBINEPRECONCAT);
             if (rotation->z != 0.0f)
-                RwFrameRotate(objectFrame, &g_previewAxes[2], rotation->z, rwCOMBINEPRECONCAT);
+                objectFrame->rotate(&g_previewAxes[2], rotation->z, rw::COMBINEPRECONCAT);
         }
     }
-    RwCameraSetRaster(camera, raster);
-    RwCameraSetZRaster(camera, depthRaster);
+    camera->frameBuffer = raster;
+    camera->zBuffer = depthRaster;
     CVisibilityPlugins::SetRenderWareCamera(camera);
-    RwCameraClear(camera, (RwRGBA*)&background, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
-    RwCameraBeginUpdate(camera);
+    camera->clear((rw::RGBA*)&background, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ);
+    camera->beginUpdate();
     if (Scene.world)
-        RpWorldAddLight(Scene.world, light);
+        Scene.world->addLight(light);
     SetPreviewRenderStates();
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODENACULLMODE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    if (RwObjectGetType(object) == rpATOMIC)
-        RpAtomicRender((RpAtomic*)object);
-    else if (RwObjectGetType(object) == rpCLUMP)
-        RpClumpRender((RpClump*)object);
-    RwCameraEndUpdate(camera);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    if (object->type == rw::Atomic::ID)
+        ((rw::Atomic*)object)->render();
+    else if (object->type == rw::Clump::ID)
+        ((rw::Clump*)object)->render();
+    camera->endUpdate();
     if (Scene.world)
-        RpWorldRemoveLight(Scene.world, light);
-    if (RwObjectGetType(object) == rpATOMIC)
+        Scene.world->removeLight(light);
+    if (object->type == rw::Atomic::ID)
     {
-        RwFrame* frame = RpAtomicGetFrame((RpAtomic*)object);
-        RpAtomicDestroy((RpAtomic*)object);
+        rw::Frame* frame = ((rw::Atomic*)object)->getFrame();
+        ((rw::Atomic*)object)->destroy();
         if (frame)
-            RwFrameDestroy(frame);
+            frame->destroy();
     }
-    else if (RwObjectGetType(object) == rpCLUMP)
-        RpClumpDestroy((RpClump*)object);
+    else if (object->type == rw::Clump::ID)
+        ((rw::Clump*)object)->destroy();
     if (requested)
         ReleaseModel(model);
     return result;

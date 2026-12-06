@@ -3,8 +3,6 @@
 
 #include "Maths.h"
 
-#include <rtquat.h>
-#include <rwplcore.h>
 
 typedef struct
 {
@@ -20,14 +18,14 @@ public:
     float w;
 
     CQuaternion() {}
-    CQuaternion(const RtQuat&);
-    CQuaternion(const RwMatrix&);
+    CQuaternion(const rw::Quat&);
+    CQuaternion(const rw::Matrix&);
     CQuaternion(float, float, float);
     CQuaternion(float ax, float ay, float az, float aw)
     {
         Set(ax, ay, az, aw);
     }
-    explicit CQuaternion(const RwV3d&);
+    explicit CQuaternion(const rw::V3d&);
     CQuaternion(const CQuaternion&);
     CQuaternion(const QuaternionData& q)
     {
@@ -35,7 +33,7 @@ public:
     }
     ~CQuaternion() {}
 
-    void Set(const RwMatrix& mat);
+    void Set(const rw::Matrix& mat);
     void Set(float ax, float ay, float az);
     void Set(float ax, float ay, float az, float aw)
     {
@@ -44,12 +42,12 @@ public:
         z = az;
         w = aw;
     }
-    void Set(const RwV3d&);
-    void Set(RwV3d* pVec, float fRotation);
-    void Get(RwMatrix* pmat) const;
+    void Set(const rw::V3d&);
+    void Set(rw::V3d* pVec, float fRotation);
+    void Get(rw::Matrix* pmat) const;
     void Get(float* pax, float* pay, float* paz) const;
-    void Get(RwV3d*) const;
-    void Get(RwV3d* pVec, float* fRotation) const;
+    void Get(rw::V3d*) const;
+    void Get(rw::V3d* pVec, float* fRotation) const;
 
     float GetLengthSquared()
     {

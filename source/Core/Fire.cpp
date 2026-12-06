@@ -291,7 +291,7 @@ bool CFireManager::PlentyFiresAvailable()
     return false;
 }
 
-void CFire::CreateFxSysForStrength(RwV3d* vecPosition, RwMatrix* parentMat)
+void CFire::CreateFxSysForStrength(rw::V3d* vecPosition, rw::Matrix* parentMat)
 {
     if (m_fxSysPtr)
     {
@@ -386,13 +386,13 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
                 m_Fires[FireIndex].m_Strength -= (fStrength / FIRE_WATER_EXTINGUISH_STEPS) * CTimer::GetTimeStep();
 
                 {
-                    RwV3d pos = m_Fires[FireIndex].m_vLocation;
+                    rw::V3d pos = m_Fires[FireIndex].m_vLocation;
                     pos.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;
                     pos.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;
                     pos.z += (CGeneral::GetRandomNumber() & 255) * 0.005f;
 
-                    RwV3d vel1 = {0.0f, 0.0f, 0.8f};
-                    RwV3d vel2 = {0.0f, 0.0f, 1.4f};
+                    rw::V3d vel1 = {0.0f, 0.0f, 0.8f};
+                    rw::V3d vel2 = {0.0f, 0.0f, 1.4f};
 
                     FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.4f);
 

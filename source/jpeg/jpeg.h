@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwcore.h>
 
 // Names Android's, not the original's (unconfirmed): fixed buffers and the copied scanline interval in jpeg.cpp.
 #define JPEG_BUFFER_SIZE 204800
@@ -21,8 +20,8 @@ extern unsigned int g_tmp_buffer_size;
 extern unsigned int g_tmp_buffer_offset;
 extern uint32* pDst;
 
-bool CopyCameraRasterScanlineToTexture(RwRaster* pRaster, int32 scanline, uint32 start_x, uint32 end_x);
-bool JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size);
-void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* size);
-bool JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer);
-void JPegCompressScreenToFile(RwCamera* pCamera, const char* pFilename);
+bool CopyCameraRasterScanlineToTexture(rw::Raster* pRaster, int32 scanline, uint32 start_x, uint32 end_x);
+bool JPegDecompressToRaster(rw::Raster* pRaster, const uint8* pData, int32 size);
+void JPegCompressScreenToBuffer(rw::Camera* pCamera, char** buffer, unsigned int* size);
+bool JPegDecompressToVramFromBuffer(rw::Raster* pRaster, char** buffer);
+void JPegCompressScreenToFile(rw::Camera* pCamera, const char* pFilename);

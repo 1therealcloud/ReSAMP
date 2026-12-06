@@ -1,7 +1,6 @@
 #include "FileMgr.h"
 
 #include <direct.h>
-#include <rwcore.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -118,9 +117,9 @@ int32 CFileMgr::CloseFile(s_native id)
 
 int32 CFileMgr::GetTotalSize(s_native id)
 {
-    int32 pos = RwOsGetFileInterface()->rwftell((void*)id);
-    RwOsGetFileInterface()->rwfseek((void*)id, 0, SEEK_END);
-    int32 size = RwOsGetFileInterface()->rwftell((void*)id);
-    RwOsGetFileInterface()->rwfseek((void*)id, pos, SEEK_SET);
+    int32 pos = rw::engine->filefuncs.rwftell((void*)id);
+    rw::engine->filefuncs.rwfseek((void*)id, 0, SEEK_END);
+    int32 size = rw::engine->filefuncs.rwftell((void*)id);
+    rw::engine->filefuncs.rwfseek((void*)id, pos, SEEK_SET);
     return size;
 }

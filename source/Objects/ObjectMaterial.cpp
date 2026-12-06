@@ -10,7 +10,6 @@
 #include "../RwStuff/setup.h"
 #include "Object.h"
 
-#include <rpworld.h>
 #include <unordered_map>
 
 #include <ctype.h>
@@ -25,21 +24,21 @@ static std::unordered_map<CObject*, NetObject*> s_objects;
 // state the render swap saves, restored after
 struct SavedMaterial
 {
-    RpMaterial* pMaterial;
-    RwTexture* pTexture;
-    RwRGBA color;
+    rw::Material* pMaterial;
+    rw::Texture* pTexture;
+    rw::RGBA color;
 };
 struct SavedGeometry
 {
-    RpGeometry* pGeometry;
-    RwUInt32 flags;
+    rw::Geometry* pGeometry;
+    uint32 flags;
 };
 static std::vector<SavedMaterial> s_savedMaterials;
 static std::vector<SavedGeometry> s_savedGeometries;
 static NetObject* s_pRendering;
 
-static RwCamera* s_pTextCamera;
-static RwRaster* s_pTextZRaster;
+static rw::Camera* s_pTextCamera;
+static rw::Raster* s_pTextZRaster;
 
 static bool HasMaterials(NetObject* pNet)
 {
@@ -129,7 +128,7 @@ static void ReleaseTexture(NetObjectMaterial* pMat)
     // drops our ref on a txd texture, destroys a text texture with its raster
     if (pMat->pTexture)
     {
-        RwTextureDestroy(pMat->pTexture);
+        pMat->pTexture->destroy();
         pMat->pTexture = nullptr;
     }
     if (pMat->iTxdSlot >= 0)
@@ -165,13 +164,13 @@ static void LoadTexture(NetObjectMaterial* pMat)
         if (!CTxdStore::GetTxd(slot))
             return;
     }
-    RwTexture* pTex = RwTexDictionaryFindNamedTexture(CTxdStore::GetTxd(slot), pMat->szTexture);
+    rw::Texture* pTex = CTxdStore::GetTxd(slot)->find(pMat->szTexture);
     if (!pTex)
         return;
     // the ref keeps the txd from being streamed out while the object uses it
     CTxdStore::AddRef(slot);
     pMat->iTxdSlot = slot;
-    RwTextureAddRef(pTex);
+    pTex->addRef();
     pMat->pTexture = pTex;
 }
 
@@ -181,16 +180,16 @@ static void CreateTextTexture(NetObjectMaterial* pMat)
     // an unknown size gets no text texture, as sa-mp's ConstructMaterialText
     if (!GetMaterialSize(pMat->byteMaterialSize, &w, &h))
         return;
-    RwRaster* pRaster = RwRasterCreate(w, h, 32, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
+    rw::Raster* pRaster = rw::Raster::create(w, h, 32, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
     if (!pRaster)
         return;
-    pMat->pTexture = RwTextureCreate(pRaster);
+    pMat->pTexture = rw::Texture::create(pRaster);
     if (!pMat->pTexture)
     {
-        RwRasterDestroy(pRaster);
+        pRaster->destroy();
         return;
     }
-    RwTextureSetFilterMode(pMat->pTexture, rwFILTERLINEAR);
+    pMat->pTexture->setFilter(rw::Texture::LINEAR);
 }
 
 void ObjectMaterialApply(NetObject* pNet, NetObjectMaterial* pMat)
@@ -224,16 +223,16 @@ static bool CreateTextCamera()
 {
     if (s_pTextCamera)
         return true;
-    s_pTextCamera = RwCameraCreate();
+    s_pTextCamera = rw::Camera::create();
     if (!s_pTextCamera)
         return false;
-    RwCameraSetFrame(s_pTextCamera, RwFrameCreate());
+    s_pTextCamera->setFrame(rw::Frame::create());
     // one depth buffer as big as the largest material serves them all
-    s_pTextZRaster = RwRasterCreate(MATERIAL_TEXT_MAX_SIZE, MATERIAL_TEXT_MAX_SIZE, 0, rwRASTERTYPEZBUFFER);
-    RwCameraSetZRaster(s_pTextCamera, s_pTextZRaster);
-    RwCameraSetNearClipPlane(s_pTextCamera, RwCameraGetNearClipPlane(Scene.camera));
-    RwCameraSetFarClipPlane(s_pTextCamera, RwCameraGetFarClipPlane(Scene.camera));
-    RwCameraSetProjection(s_pTextCamera, rwPARALLEL);
+    s_pTextZRaster = rw::Raster::create(MATERIAL_TEXT_MAX_SIZE, MATERIAL_TEXT_MAX_SIZE, 0, rw::Raster::ZBUFFER);
+    s_pTextCamera->zBuffer = s_pTextZRaster;
+    s_pTextCamera->setNearPlane(Scene.camera->nearPlane);
+    s_pTextCamera->setFarPlane(Scene.camera->farPlane);
+    s_pTextCamera->setProjection(rw::Camera::PARALLEL);
     return true;
 }
 
@@ -241,15 +240,15 @@ void ObjectMaterialsShutdown()
 {
     if (!s_pTextCamera)
         return;
-    RwFrame* pFrame = RwCameraGetFrame(s_pTextCamera);
-    RwCameraSetFrame(s_pTextCamera, nullptr);
+    rw::Frame* pFrame = s_pTextCamera->getFrame();
+    s_pTextCamera->setFrame(nullptr);
     if (pFrame)
-        RwFrameDestroy(pFrame);
-    RwCameraSetZRaster(s_pTextCamera, nullptr);
-    RwCameraSetRaster(s_pTextCamera, nullptr);
+        pFrame->destroy();
+    s_pTextCamera->zBuffer = nullptr;
+    s_pTextCamera->frameBuffer = nullptr;
     if (s_pTextZRaster)
-        RwRasterDestroy(s_pTextZRaster);
-    RwCameraDestroy(s_pTextCamera);
+        s_pTextZRaster->destroy();
+    s_pTextCamera->destroy();
     s_pTextCamera = nullptr;
     s_pTextZRaster = nullptr;
 }
@@ -257,23 +256,19 @@ void ObjectMaterialsShutdown()
 // draws one text material with cfont into its raster
 static void RenderText(NetObjectMaterial* pMat)
 {
-    RwRaster* pRaster = RwTextureGetRaster(pMat->pTexture);
-    float w = (float)RwRasterGetWidth(pRaster), h = (float)RwRasterGetHeight(pRaster);
+    rw::Raster* pRaster = pMat->pTexture->raster;
+    float w = (float)pRaster->width, h = (float)pRaster->height;
 
-    RwCameraSetRaster(s_pTextCamera, pRaster);
+    s_pTextCamera->frameBuffer = pRaster;
     CRGBA bg = ArgbToRGBA(pMat->dwBackgroundColor);
-    RwRGBA clear = {bg.red, bg.green, bg.blue, bg.alpha};
-    RwCameraClear(s_pTextCamera, &clear, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
-    if (!RwCameraBeginUpdate(s_pTextCamera))
-    {
-        RwCameraSetRaster(s_pTextCamera, nullptr);
-        return;
-    }
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    rw::RGBA clear = {bg.red, bg.green, bg.blue, bg.alpha};
+    s_pTextCamera->clear(&clear, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ);
+    s_pTextCamera->beginUpdate();
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
     static char szText[2048 + 512];
     ConvertText(pMat->szText ? pMat->szText : "", szText, sizeof(szText));
@@ -319,8 +314,8 @@ static void RenderText(NetObjectMaterial* pMat)
     CFont::RenderFontBuffer();
     CFont::SetEdge(0);
 
-    RwCameraEndUpdate(s_pTextCamera);
-    RwCameraSetRaster(s_pTextCamera, nullptr);
+    s_pTextCamera->endUpdate();
+    s_pTextCamera->frameBuffer = nullptr;
 }
 
 void ObjectMaterialsPreRender()
@@ -351,45 +346,45 @@ void ObjectMaterialsPreRender()
 }
 
 // swaps one atomic's materials for the object's overrides
-static RpAtomic* SwapAtomicMaterials(RpAtomic* pAtomic, void* data)
+static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
 {
     NetObject* pNet = (NetObject*)data;
-    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
+    rw::Geometry* pGeometry = pAtomic->geometry;
     if (!pGeometry)
         return pAtomic;
     bool bColour = false;
-    int count = RpGeometryGetNumMaterials(pGeometry);
+    int count = pGeometry->matList.numMaterials;
     for (int i = 0; i < count && i < MAX_OBJECT_MATERIALS; i++)
     {
         NetObjectMaterial* pMat = &pNet->Materials[i];
         if (!pMat->byteType)
             continue;
-        RpMaterial* pMaterial = RpGeometryGetMaterial(pGeometry, i);
-        SavedMaterial saved = {pMaterial, RpMaterialGetTexture(pMaterial), *RpMaterialGetColor(pMaterial)};
+        rw::Material* pMaterial = pGeometry->matList.materials[i];
+        SavedMaterial saved = {pMaterial, pMaterial->texture, *(&pMaterial->color)};
         // as the car plate swap, the extra ref keeps the original alive while it is out of the material
         if (saved.pTexture)
-            RwTextureAddRef(saved.pTexture);
+            saved.pTexture->addRef();
         s_savedMaterials.push_back(saved);
         if (pMat->pTexture)
-            RpMaterialSetTexture(pMaterial, pMat->pTexture);
+            pMaterial->setTexture(pMat->pTexture);
         if (pMat->byteType == 1 && pMat->dwColor)
         {
             CRGBA col = ArgbToRGBA(pMat->dwColor);
-            RwRGBA rgba = {col.red, col.green, col.blue, col.alpha};
-            RpMaterialSetColor(pMaterial, &rgba);
+            rw::RGBA rgba = {col.red, col.green, col.blue, col.alpha};
+            pMaterial->color = rgba;
             bColour = true;
         }
     }
     if (bColour)
     {
-        SavedGeometry saved = {pGeometry, RpGeometryGetFlags(pGeometry)};
+        SavedGeometry saved = {pGeometry, pGeometry->flags};
         s_savedGeometries.push_back(saved);
-        RwUInt32 flags = saved.flags | rpGEOMETRYMODULATEMATERIALCOLOR;
+        uint32 flags = saved.flags | rw::Geometry::MODULATE;
         // deviation: the dn pipeline instances prelight into a dynamic stream, without it the vb is empty and
         // its creation fails, so prelit stays there and only multiplies the colour
         if (!CCustomBuildingDNPipeline::UsesThisPipeline(pAtomic))
-            flags &= ~rpGEOMETRYPRELIT;
-        RpGeometrySetFlags(pGeometry, flags);
+            flags &= ~rw::Geometry::PRELIT;
+        pGeometry->flags = flags;
     }
     return pAtomic;
 }
@@ -402,10 +397,10 @@ bool NetHook_ObjectRenderBegin(CObject* pObject)
     if (it == s_objects.end() || !pObject->m_pRwObject)
         return false;
     s_pRendering = it->second;
-    if (RwObjectGetType(pObject->m_pRwObject) == rpCLUMP)
-        RpClumpForAllAtomics((RpClump*)pObject->m_pRwObject, SwapAtomicMaterials, s_pRendering);
+    if (pObject->m_pRwObject->type == rw::Clump::ID)
+        FORLIST(lnk, ((rw::Clump*)pObject->m_pRwObject)->atomics) if (!SwapAtomicMaterials(rw::Atomic::fromClump(lnk), s_pRendering)) break;
     else
-        SwapAtomicMaterials((RpAtomic*)pObject->m_pRwObject, s_pRendering);
+        SwapAtomicMaterials((rw::Atomic*)pObject->m_pRwObject, s_pRendering);
     return true;
 }
 
@@ -414,13 +409,13 @@ void NetHook_ObjectRenderEnd(CObject* pObject)
     for (size_t i = s_savedMaterials.size(); i-- > 0;)
     {
         SavedMaterial& saved = s_savedMaterials[i];
-        RpMaterialSetTexture(saved.pMaterial, saved.pTexture);
+        saved.pMaterial->setTexture(saved.pTexture);
         if (saved.pTexture)
-            RwTextureDestroy(saved.pTexture);
-        RpMaterialSetColor(saved.pMaterial, &saved.color);
+            saved.pTexture->destroy();
+        saved.pMaterial->color = saved.color;
     }
     for (size_t i = s_savedGeometries.size(); i-- > 0;)
-        RpGeometrySetFlags(s_savedGeometries[i].pGeometry, s_savedGeometries[i].flags);
+        s_savedGeometries[i].pGeometry->flags = s_savedGeometries[i].flags;
     s_savedMaterials.clear();
     s_savedGeometries.clear();
     s_pRendering = nullptr;

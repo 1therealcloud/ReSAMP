@@ -4,7 +4,6 @@
 #include "Object.h"
 #include "ObjectData.h"
 
-#include <rtquat.h>
 
 // sa-mp's CObject ctor: COMMAND_CREATE_OBJECT, a non zero draw distance as the model's lod distance
 CObject* CObject::CreateScriptObject(int iModel, const CVector& vecPos, const CVector& vecRot, float fDrawDistance)
@@ -89,9 +88,9 @@ void CObject::UpdateAttachRotation(const CVector& vecAttachRot)
     CMatrix parent(m_pAttachToEntity->GetMatrix());
     parent.SetTranslateOnly(0.0f, 0.0f, 0.0f);
     CMatrix rel = Invert(parent) * world;
-    RwMatrix rwRel;
+    rw::Matrix rwRel;
     rel.UpdateRwMatrix(&rwRel);
-    RtQuatConvertFromMatrix(&m_AttachQuat, &rwRel);
+    m_AttachQuat = rwRel.getRotation();
     // an identity quat falls back to the tilt, which must then be none
     m_vecAttachTiltOffset = CVector(0.0f, 0.0f, 0.0f);
 }

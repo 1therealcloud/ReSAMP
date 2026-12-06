@@ -2,8 +2,6 @@
 
 #include "../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 class CVector;
 
@@ -29,20 +27,20 @@ class CVector;
 
 class CCustomRoadsignMgr
 {
-    static RwTexture* pCharsetTex;
+    static rw::Texture* pCharsetTex;
 
 public:
     CCustomRoadsignMgr();
     ~CCustomRoadsignMgr();
     static bool Initialise();
     static void Shutdown();
-    static RpAtomic* CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
+    static rw::Atomic* CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
                                           uint8 nPalID);
-    static RpAtomic* RenderRoadsignAtomic(RpAtomic* pAtomic, const CVector& camPos);
+    static rw::Atomic* RenderRoadsignAtomic(rw::Atomic* pAtomic, const CVector& camPos);
 
 private:
-    static RwTexture* CreateRoadsignTexture(char* PlateText, int32 numLettersInLine);
-    static RpAtomic* CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3, char* RoadsignText4,
+    static rw::Texture* CreateRoadsignTexture(char* PlateText, int32 numLettersInLine);
+    static rw::Atomic* CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3, char* RoadsignText4,
                                            int32 nNumLettersInLine, uint8 nPalID);
-    static RpAtomic* SetAtomicAlpha(RpAtomic* pAtomic, uint8 alpha);
+    static rw::Atomic* SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha);
 };

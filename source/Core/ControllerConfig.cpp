@@ -588,7 +588,7 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     // Android's text); PC's action list has no widget actions (rvn2, 2026-11-21)
 }
 
-void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonPress, int PadNumber)
+void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 ButtonPress, int PadNumber)
 {
     if (ButtonPress != NO_JOYBUTTONS)
     {
@@ -678,7 +678,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonP
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 ButtonPress, eControllerType ControllerType)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 ButtonPress, eControllerType ControllerType)
 {
     bool CanUpdate = true;
 
@@ -767,7 +767,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonCircle = PAD_BUTTON_DOWN;
@@ -898,7 +898,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt3
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonSquare = PAD_BUTTON_DOWN;
@@ -908,7 +908,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnl
         ControllerToUpdate.ShockButtonL = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, ControllerType) == ButtonPress)
         ControllerToUpdate.ShockButtonR = PAD_BUTTON_DOWN;
@@ -931,7 +931,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     CPad* pPad0 = CPad::GetPad(0);
 
@@ -1068,7 +1068,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, ControllerType) == ButtonPress)
         ControllerToUpdate.Select = PAD_BUTTON_DOWN;
@@ -1100,14 +1100,14 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwIn
         ControllerToUpdate.m_bChatIndicated = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType,
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType,
                                                                                             CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonTriangle = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPress, int PadNumber)
+void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(int32 ButtonPress, int PadNumber)
 {
     if (ButtonPress != NO_JOYBUTTONS)
     {
@@ -1197,7 +1197,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPre
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp(RwInt32 ButtonPress, eControllerType ControllerType)
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 ButtonPress, eControllerType ControllerType)
 {
     bool CanUpdate = true;
 
@@ -1244,7 +1244,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp(RwInt32 ButtonPr
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(NETWORK_TALK, ControllerType) == ButtonPress)
         ControllerToUpdate.m_bChatIndicated = 0;
@@ -1255,8 +1255,8 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_State
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
     int ActionNumber;
-    RwInt32 KeyFromArrayZero = 0;
-    RwInt32 KeyFromArrayOne = 0;
+    int32 KeyFromArrayZero = 0;
+    int32 KeyFromArrayOne = 0;
     bool ProcessKeyDown = false;
     RsKeyCodes ks;
 
@@ -1288,7 +1288,7 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 void CControllerConfigManager::AffectPadFromMouse()
 {
     int ActionNumber;
-    RwInt32 KeyFromArrayMouse = 0;
+    int32 KeyFromArrayMouse = 0;
     bool ProcessMouseDown = false;
 
     if (!CPad::GetMapPadOneToPadTwo())
@@ -1591,7 +1591,7 @@ bool CControllerConfigManager::GetIsMouseButtonUp(RsKeyCodes RwKeyCodeToCheck)
     return false;
 }
 
-void CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1610,7 +1610,7 @@ void CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction A
     }
 }
 
-void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1654,7 +1654,7 @@ void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerActio
     }
 }
 
-void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1686,7 +1686,7 @@ void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerA
     }
 }
 
-void CControllerConfigManager::DeleteMatchingVehicleControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingVehicleControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1737,7 +1737,7 @@ void CControllerConfigManager::DeleteMatchingVehicleControls(e_ControllerAction 
     }
 }
 
-void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1746,7 +1746,7 @@ void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_Control
     }
 }
 
-void CControllerConfigManager::DeleteMatching1rstPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatching1rstPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1757,7 +1757,7 @@ void CControllerConfigManager::DeleteMatching1rstPersonControls(e_ControllerActi
     }
 }
 
-void CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1804,7 +1804,7 @@ void CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction
     }
 }
 
-bool CControllerConfigManager::GetIsKeyBlank(RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+bool CControllerConfigManager::GetIsKeyBlank(int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     switch (ControllerTypeToBeChecked)
     {

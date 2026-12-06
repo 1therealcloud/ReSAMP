@@ -2,10 +2,6 @@
 
 #include "../Core/dma.h"
 
-#include <rphanim.h>
-#include <rpskin.h>
-#include <rpworld.h>
-#include <rwcore.h>
 
 // Partial: declarations are added as units need them
 void CreateDebugFont();
@@ -13,70 +9,67 @@ void DestroyDebugFont();
 void FlushObrsPrintfs();
 void DefinedState();
 void DefinedState2d();
-RpAtomic* GetFirstAtomic(RpClump* pClump);
-RpAtomic* Get2DEffectAtomic(RpClump* pClump);
-RwObject* GetFirstObject(RwFrame* pFrame);
-RwFrame* GetFirstChild(RwFrame* pFrame);
-RwTexture* GetFirstTexture(RwTexDictionary* pTxd);
-RpHAnimHierarchy* GetAnimHierarchyFromSkinClump(RpClump* pClump);
-RpHAnimHierarchy* GetAnimHierarchyFromFrame(RwFrame* pFrame);
-RpHAnimHierarchy* GetAnimHierarchyFromClump(RpClump* pClump);
-RpAtomic* AtomicRemoveAnimFromSkinCB(RpAtomic* pAtomic, void* data);
-bool SetFilterModeOnAtomicsTextures(RpAtomic* pAtomic, RwTextureFilterMode filterMode);
-bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry* pGeometry, RpMaterial* pOldMaterial, RpMaterial* pNewMaterial);
-RwTexture* RwTexDictionaryFindHashNamedTexture(RwTexDictionary* pTxd, uint32 hashKey);
-RpClump* RpClumpGetBoundingSphere(RpClump* pClump, RwSphere* pSphere, bool bUseLTM);
+rw::Atomic* GetFirstAtomic(rw::Clump* pClump);
+rw::Atomic* Get2DEffectAtomic(rw::Clump* pClump);
+rw::Object* GetFirstObject(rw::Frame* pFrame);
+rw::Frame* GetFirstChild(rw::Frame* pFrame);
+rw::Texture* GetFirstTexture(rw::TexDictionary* pTxd);
+rw::HAnimHierarchy* GetAnimHierarchyFromSkinClump(rw::Clump* pClump);
+rw::HAnimHierarchy* GetAnimHierarchyFromFrame(rw::Frame* pFrame);
+rw::HAnimHierarchy* GetAnimHierarchyFromClump(rw::Clump* pClump);
+rw::Atomic* AtomicRemoveAnimFromSkinCB(rw::Atomic* pAtomic, void* data);
+bool SetFilterModeOnAtomicsTextures(rw::Atomic* pAtomic, rw::Texture::FilterMode filterMode);
+bool RpGeometryReplaceOldMaterialWithNewMaterial(rw::Geometry* pGeometry, rw::Material* pOldMaterial, rw::Material* pNewMaterial);
+rw::Texture* RwTexDictionaryFindHashNamedTexture(rw::TexDictionary* pTxd, uint32 hashKey);
+rw::Clump* RpClumpGetBoundingSphere(rw::Clump* pClump, rw::Sphere* pSphere, bool bUseLTM);
 
-RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex* vertices, RwInt32 numVertices);
-RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex* vertices, RwInt32 numVertices, RwImVertexIndex* indices, RwInt32 numIndices);
-RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex* vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
-void SkinGetBonePositionsToTable(RpClump* pClump, RwV3d* pBoneTable);
+void SkinGetBonePositionsToTable(rw::Clump* pClump, rw::V3d* pBoneTable);
 
-inline void DESTROYATOMIC(RpAtomic* pAtomic)
+inline void DESTROYATOMIC(rw::Atomic* pAtomic)
 {
     if (pAtomic)
     {
-        RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+        rw::Frame* pFrame = pAtomic->getFrame();
         if (pFrame)
         {
-            RpAtomicSetFrame(pAtomic, NULL);
-            RwFrameDestroy(pFrame);
+            pAtomic->setFrame(NULL);
+            pFrame->destroy();
         }
-        RpAtomicDestroy(pAtomic);
+        pAtomic->destroy();
     }
 }
 
-inline RpAtomic* GETATOMICFROMCLUMP(RpClump* pClump)
+inline rw::Atomic* GETATOMICFROMCLUMP(rw::Clump* pClump)
 {
     return GetFirstAtomic(pClump);
 }
 
-inline RpHAnimHierarchy* GETANIMHIERARCHYFROMCLUMP(RpClump* pClump)
+inline rw::HAnimHierarchy* GETANIMHIERARCHYFROMCLUMP(rw::Clump* pClump)
 {
     return GetAnimHierarchyFromClump(pClump);
 }
 
-inline RpSkin* GETSKINFROMATOMIC(RpAtomic* pAtomic)
+inline rw::Skin* GETSKINFROMATOMIC(rw::Atomic* pAtomic)
 {
-    return RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
+    return rw::Skin::get(pAtomic->geometry);
 }
 
-inline RpHAnimHierarchy* GETANIMHIERARCHYFROMATOMIC(RpAtomic* pAtomic)
+inline rw::HAnimHierarchy* GETANIMHIERARCHYFROMATOMIC(rw::Atomic* pAtomic)
 {
-    return RpSkinAtomicGetHAnimHierarchy(pAtomic);
+    return rw::Skin::getHierarchy(pAtomic);
 }
 
-inline RpHAnimHierarchy* GETANIMHIERARCHYFROMSKINCLUMP(RpClump* pClump)
+inline rw::HAnimHierarchy* GETANIMHIERARCHYFROMSKINCLUMP(rw::Clump* pClump)
 {
     return GetAnimHierarchyFromSkinClump(pClump);
 }
 
-inline bool IsClumpSkinned(RpClump* pClump)
+inline bool IsClumpSkinned(rw::Clump* pClump)
 {
-    RpAtomic* pAtomic = GetFirstAtomic(pClump);
+    rw::Atomic* pAtomic = GetFirstAtomic(pClump);
     if (pAtomic)
     {
-        RpSkin* pSkin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
+        rw::Skin* pSkin = rw::Skin::get(pAtomic->geometry);
         return pSkin != NULL;
     }
     return false;

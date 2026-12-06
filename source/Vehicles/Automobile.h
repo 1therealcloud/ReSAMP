@@ -38,7 +38,7 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 #define WHEELMATRIX_NO_HOVER_TILT 4
 #define WHEELMATRIX_NO_HOVER_SPRAY 8
 
-RwObject* GetCurrentAtomicObjectCB(RwObject* pObject, void* data);
+rw::Object* GetCurrentAtomicObjectCB(rw::Object* pObject, void* data);
 
 class CAutomobile : public CVehicle
 {
@@ -57,7 +57,7 @@ public:
 
     CDamageManager Damage;                              // 0x5a0
     CDoor Door[MAX_DOORS];                              // 0x5b8
-    RwFrame* m_aCarNodes[MAX_CAR_NODES];                // 0x648
+    rw::Frame* m_aCarNodes[MAX_CAR_NODES];                // 0x648
     CBouncingPanel BouncingPanels[NUM_BOUNCING_PANELS]; // 0x6ac
     CDoor ChassisDoor;                                  // 0x70c
     CColPoint m_aWheelColPoints[MAX_WHEELS];            // 0x724

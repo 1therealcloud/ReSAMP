@@ -4,7 +4,6 @@
 
 #include <windows.h>
 
-#include <rwcore.h>
 
 // one D3DXCreateFont font: glyphs are rasterised on demand, layout follows d3dx DrawText
 // (DT_LEFT/CENTER/RIGHT, DT_TOP/VCENTER/BOTTOM, DT_SINGLELINE, DT_EXPANDTABS, DT_NOCLIP, DT_CALCRECT)
@@ -57,7 +56,7 @@ private:
     };
     struct Page
     {
-        RwRaster* raster;
+        rw::Raster* raster;
         uint8* alpha;
         int cursorX, cursorY, rowHeight;
         bool dirty;

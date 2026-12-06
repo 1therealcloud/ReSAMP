@@ -1,38 +1,36 @@
 #pragma once
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 // the pipeline's ID (GetPipelineID)
 #define CUSTOM_BUILDING_PIPE_ID 0x53F2009C
 
 class CCustomBuildingPipeline
 {
-    static RxPipeline* ObjPipeline;
+    static rw::gl3::ObjPipeline* ObjPipeline;
 
 public:
     CCustomBuildingPipeline();
     ~CCustomBuildingPipeline();
-    static RwBool CreatePipe();
+    static rw::bool32 CreatePipe();
     static void DestroyPipe();
-    static RpAtomic* CustomPipeAtomicSetup(RpAtomic* pAtomic);
+    static rw::Atomic* CustomPipeAtomicSetup(rw::Atomic* pAtomic);
 
 private:
-    static RpMaterial* CustomPipeMaterialSetup(RpMaterial* pMaterial, void* __unused__);
+    static rw::Material* CustomPipeMaterialSetup(rw::Material* pMaterial, void* __unused__);
 
 public:
-    static void SetFxEnvTexture(RpMaterial* pMaterial, RwTexture* fxTexture);
-    static RwTexture* GetFxEnvTexture(RpMaterial* pMaterial);
-    static void SetFxEnvShininess(RpMaterial* pMaterial, float envShininess);
-    static float GetFxEnvShininess(RpMaterial* pMaterial);
-    static void SetFxEnvScale(RpMaterial* pMaterial, float envScaleX, float envScaleY);
-    static float GetFxEnvScaleX(RpMaterial* pMaterial);
-    static float GetFxEnvScaleY(RpMaterial* pMaterial);
-    static void SetFxEnvTransScl(RpMaterial* pMaterial, float envTransX, float envTransY);
-    static float GetFxEnvTransSclX(RpMaterial* pMaterial);
-    static float GetFxEnvTransSclY(RpMaterial* pMaterial);
+    static void SetFxEnvTexture(rw::Material* pMaterial, rw::Texture* fxTexture);
+    static rw::Texture* GetFxEnvTexture(rw::Material* pMaterial);
+    static void SetFxEnvShininess(rw::Material* pMaterial, float envShininess);
+    static float GetFxEnvShininess(rw::Material* pMaterial);
+    static void SetFxEnvScale(rw::Material* pMaterial, float envScaleX, float envScaleY);
+    static float GetFxEnvScaleX(rw::Material* pMaterial);
+    static float GetFxEnvScaleY(rw::Material* pMaterial);
+    static void SetFxEnvTransScl(rw::Material* pMaterial, float envTransX, float envTransY);
+    static float GetFxEnvTransSclX(rw::Material* pMaterial);
+    static float GetFxEnvTransSclY(rw::Material* pMaterial);
 
 private:
-    static void CustomPipeRenderCB(RwResEntry* repEntry, void* object, RwUInt8 type, RwUInt32 flags);
-    static RxPipeline* CreateCustomObjPipe();
+    static void CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header);
+    static rw::gl3::ObjPipeline* CreateCustomObjPipe();
 };

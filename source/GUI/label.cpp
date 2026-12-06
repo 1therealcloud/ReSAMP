@@ -26,7 +26,7 @@ void CLabel::Draw(const CVector* position, const char* text, uint32 color, bool 
 {
     if (testLOS && !HasLineOfSight(position->x, position->y, position->z))
         return;
-    RwV3d world = {position->x, position->y, position->z};
+    rw::V3d world = {position->x, position->y, position->z};
     float sx, sy;
     if (!GuiWorldToScreen(world, &sx, &sy))
         return;

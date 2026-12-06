@@ -3,8 +3,6 @@
 #include "../Core/dma.h"
 #include "../Templates/LinkList.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 class CBaseModelInfo;
 class CClumpModelInfo;
@@ -23,11 +21,11 @@ public:
         CVisibilityPlugins::RenderFunction RenderFn;
         float dist;
     };
-    static RwBool PluginAttach();
+    static rw::bool32 PluginAttach();
     static void Initialise();
     static void Shutdown();
     static void InitAlphaAtomicList();
-    static void SetClumpForAllAtomicsFlag(RpClump* pClump, int32 id);
+    static void SetClumpForAllAtomicsFlag(rw::Clump* pClump, int32 id);
     static void InitAlphaEntityList();
     static void RenderEntity(void* pObj, float dist);
     static void RenderAtomic(void* pObj, float dist);
@@ -40,8 +38,8 @@ public:
     // libGTASA's DWARF declares this (VisibilityPlugins.h:73); no libGTASA unit defines it
     static void RenderFadingEntities(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);
     static void RenderOrderedList(CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list);
-    static bool InsertAtomicIntoSortedList(RpAtomic* pAtomic, float dist);
-    static bool InsertAtomicIntoBoatSortedList(RpAtomic* pAtomic, float dist);
+    static bool InsertAtomicIntoSortedList(rw::Atomic* pAtomic, float dist);
+    static bool InsertAtomicIntoBoatSortedList(rw::Atomic* pAtomic, float dist);
     static bool InsertEntityIntoSortedList(CEntity* pEntity, float dist);
     static bool InsertEntityIntoUnderwaterList(CEntity* pEntity, float dist);
     static bool InsertEntityIntoReallyDrawLastList(CEntity* pEntity, float dist);
@@ -55,43 +53,43 @@ public:
     {
         return m_alphaUnderwaterEntityList;
     }
-    static void SetModelInfoIndex(RpAtomic* pAtomic, int32 index);
-    static int32 GetModelInfoIndex(RpAtomic* pAtomic);
-    static CBaseModelInfo* GetModelInfo(RpAtomic* pAtomic);
-    static void SetAtomicId(RpAtomic* pAtomic, int32 id);
-    static void SetAtomicFlag(RpAtomic* pAtomic, uint16 flag);
-    static void ClearAtomicFlag(RpAtomic* pAtomic, uint16 flag);
-    static void ClearClumpForAllAtomicsFlag(RpClump* pClump, int32 id);
-    static int32 GetAtomicId(RpAtomic* pAtomic);
-    static void SetFrameHierarchyId(RwFrame* pFrame, s_native value);
-    static s_native GetFrameHierarchyId(RwFrame* pFrame);
-    static void SetClumpModelInfo(RpClump* pClump, CClumpModelInfo* pModelInfo);
-    static CClumpModelInfo* GetClumpModelInfo(RpClump* pClump);
-    static void SetClumpAlpha(RpClump* pClump, int32 alpha);
-    static int32 GetClumpAlpha(RpClump* pClump);
-    static void SetupVehicleVariables(RpClump* pClump);
-    static RpAtomic* RenderVehicleReallyLowDetailCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleHiDetailCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleHiDetailAlphaCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderTrainHiDetailCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderTrainHiDetailAlphaCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderWheelAtomicCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderHeliRotorAlphaCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderHeliTailRotorAlphaCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleReallyLowDetailCB_BigVehicle(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleLowDetailCB_BigVehicle(RpAtomic*);
-    static RpAtomic* RenderVehicleHiDetailCB_BigVehicle(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleLowDetailAlphaCB_BigVehicle(RpAtomic*);
-    static RpAtomic* RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleHiDetailCB_Boat(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleHiDetailAlphaCB_Boat(RpAtomic* pAtomic);
-    static RpAtomic* RenderVehicleLoDetailCB_Boat(RpAtomic* pAtomic);
-    static RpAtomic* RenderPedCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderWeaponCB(RpAtomic* pAtomic);
-    static RpAtomic* RenderFadingClumpCB(RpAtomic* pAtomic);
-    static void SetAtomicRenderCallback(RpAtomic* pAtomic, RpAtomicCallBackRender renderCB);
-    static void SetRenderWareCamera(RwCamera* pCamera);
-    static float GetDistanceSquaredFromCamera(RwV3d* pVec);
+    static void SetModelInfoIndex(rw::Atomic* pAtomic, int32 index);
+    static int32 GetModelInfoIndex(rw::Atomic* pAtomic);
+    static CBaseModelInfo* GetModelInfo(rw::Atomic* pAtomic);
+    static void SetAtomicId(rw::Atomic* pAtomic, int32 id);
+    static void SetAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
+    static void ClearAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
+    static void ClearClumpForAllAtomicsFlag(rw::Clump* pClump, int32 id);
+    static int32 GetAtomicId(rw::Atomic* pAtomic);
+    static void SetFrameHierarchyId(rw::Frame* pFrame, s_native value);
+    static s_native GetFrameHierarchyId(rw::Frame* pFrame);
+    static void SetClumpModelInfo(rw::Clump* pClump, CClumpModelInfo* pModelInfo);
+    static CClumpModelInfo* GetClumpModelInfo(rw::Clump* pClump);
+    static void SetClumpAlpha(rw::Clump* pClump, int32 alpha);
+    static int32 GetClumpAlpha(rw::Clump* pClump);
+    static void SetupVehicleVariables(rw::Clump* pClump);
+    static void RenderVehicleReallyLowDetailCB(rw::Atomic* pAtomic);
+    static void RenderVehicleHiDetailCB(rw::Atomic* pAtomic);
+    static void RenderVehicleHiDetailAlphaCB(rw::Atomic* pAtomic);
+    static void RenderTrainHiDetailCB(rw::Atomic* pAtomic);
+    static void RenderTrainHiDetailAlphaCB(rw::Atomic* pAtomic);
+    static void RenderWheelAtomicCB(rw::Atomic* pAtomic);
+    static void RenderHeliRotorAlphaCB(rw::Atomic* pAtomic);
+    static void RenderHeliTailRotorAlphaCB(rw::Atomic* pAtomic);
+    static void RenderVehicleReallyLowDetailCB_BigVehicle(rw::Atomic* pAtomic);
+    static void RenderVehicleLowDetailCB_BigVehicle(rw::Atomic*);
+    static void RenderVehicleHiDetailCB_BigVehicle(rw::Atomic* pAtomic);
+    static void RenderVehicleLowDetailAlphaCB_BigVehicle(rw::Atomic*);
+    static void RenderVehicleHiDetailAlphaCB_BigVehicle(rw::Atomic* pAtomic);
+    static void RenderVehicleHiDetailCB_Boat(rw::Atomic* pAtomic);
+    static void RenderVehicleHiDetailAlphaCB_Boat(rw::Atomic* pAtomic);
+    static void RenderVehicleLoDetailCB_Boat(rw::Atomic* pAtomic);
+    static void RenderPedCB(rw::Atomic* pAtomic);
+    static void RenderWeaponCB(rw::Atomic* pAtomic);
+    static void RenderFadingClumpCB(rw::Atomic* pAtomic);
+    static void SetAtomicRenderCallback(rw::Atomic* pAtomic, rw::Atomic::RenderCB renderCB);
+    static void SetRenderWareCamera(rw::Camera* pCamera);
+    static float GetDistanceSquaredFromCamera(rw::V3d* pVec);
     static void RenderWeaponPedsForPC();
     static void ResetWeaponPedsForPC()
     {
@@ -103,37 +101,37 @@ public:
     }
 
 private:
-    static void* AtomicConstructor(void* atom, RwInt32 offset, RwInt32 size);
-    static void* AtomicCopyConstructor(void* pDestAtom, const void* pSrcAtom, RwInt32 offset, RwInt32 size);
-    static void* AtomicDestructor(void* atom, RwInt32 offset, RwInt32 size);
-    static void* ClumpConstructor(void* pClump, RwInt32 offset, RwInt32 size);
-    static void* ClumpCopyConstructor(void* pDestClump, const void* pSrcClump, RwInt32 offset, RwInt32 size);
-    static void* ClumpDestructor(void* pClump, RwInt32 offset, RwInt32 size);
-    static void* FrameConstructor(void* pFrame, RwInt32 offset, RwInt32 size);
-    static void* FrameCopyConstructor(void* pDestFrame, const void* pSrcFrame, RwInt32 offset, RwInt32 size);
-    static void* FrameDestructor(void* pFrame, RwInt32 offset, RwInt32 size);
-    static void RenderAtomicWithAlpha(RpAtomic* pAtomic, int32 alpha);
+    static void* AtomicConstructor(void* atom, int32 offset, int32 size);
+    static void* AtomicCopyConstructor(void* pDestAtom, void* pSrcAtom, int32 offset, int32 size);
+    static void* AtomicDestructor(void* atom, int32 offset, int32 size);
+    static void* ClumpConstructor(void* pClump, int32 offset, int32 size);
+    static void* ClumpCopyConstructor(void* pDestClump, void* pSrcClump, int32 offset, int32 size);
+    static void* ClumpDestructor(void* pClump, int32 offset, int32 size);
+    static void* FrameConstructor(void* pFrame, int32 offset, int32 size);
+    static void* FrameCopyConstructor(void* pDestFrame, void* pSrcFrame, int32 offset, int32 size);
+    static void* FrameDestructor(void* pFrame, int32 offset, int32 size);
+    static void RenderAtomicWithAlpha(rw::Atomic* pAtomic, int32 alpha);
     static int32 CalculateFadingAtomicAlpha(CBaseModelInfo* pModelInfo, CEntity* pEntity, float dist);
     static void SetupRenderFadingAtomic(CBaseModelInfo* pModelInfo, int32 alpha);
     static void ResetRenderFadingAtomic(CBaseModelInfo* pModelInfo);
-    static void RenderFadingAtomic(CBaseModelInfo* pModelInfo, RpAtomic* pAtomic, int32 alpha);
-    static void RenderFadingClump(CBaseModelInfo* pModelInfo, RpClump* pClump, int32 alpha);
-    static RpAtomic* RenderAtomicWithAlphaCB(RpAtomic* pAtomic, void* pAlpha);
-    static RwBool DefaultVisibilityCB(RpClump* pClump);
-    static RwBool FrustumSphereCB(RpClump* pClump);
-    static RwBool VehicleVisibilityCB(RpClump* pClump);
-    static RwBool VehicleVisibilityCB_BigVehicle(RpClump* pClump);
-    static float GetDistanceSquaredFromCamera(RwFrame* pFrame);
-    static float GetDotProductWithCameraVector(RwMatrix* pMatrix, RwMatrix* pCarMatrix, uint32 atomicId);
-    static void RenderVehicleCB_ControlRenderMultiPassLOD(RpAtomic* pAtomic, float vehicleDistanceFromCamera);
-    static RwInt32 ms_atomicPluginOffset;
-    static RwInt32 ms_framePluginOffset;
-    static RwInt32 ms_clumpPluginOffset;
+    static void RenderFadingAtomic(CBaseModelInfo* pModelInfo, rw::Atomic* pAtomic, int32 alpha);
+    static void RenderFadingClump(CBaseModelInfo* pModelInfo, rw::Clump* pClump, int32 alpha);
+    static rw::Atomic* RenderAtomicWithAlphaCB(rw::Atomic* pAtomic, void* pAlpha);
+    static rw::bool32 DefaultVisibilityCB(rw::Clump* pClump);
+    static rw::bool32 FrustumSphereCB(rw::Clump* pClump);
+    static rw::bool32 VehicleVisibilityCB(rw::Clump* pClump);
+    static rw::bool32 VehicleVisibilityCB_BigVehicle(rw::Clump* pClump);
+    static float GetDistanceSquaredFromCamera(rw::Frame* pFrame);
+    static float GetDotProductWithCameraVector(rw::Matrix* pMatrix, rw::Matrix* pCarMatrix, uint32 atomicId);
+    static void RenderVehicleCB_ControlRenderMultiPassLOD(rw::Atomic* pAtomic, float vehicleDistanceFromCamera);
+    static int32 ms_atomicPluginOffset;
+    static int32 ms_framePluginOffset;
+    static int32 ms_clumpPluginOffset;
     // ms_defaultRenderer and ms_vehicleFadeDist are Android's, declared where its header has them; nothing defines or
     // reads them yet
-    static RpAtomicCallBackRender ms_defaultRenderer;
-    static RwCamera* ms_pCamera;
-    static RwV3d* ms_pCameraPosn;
+    static rw::Atomic::RenderCB ms_defaultRenderer;
+    static rw::Camera* ms_pCamera;
+    static rw::V3d* ms_pCameraPosn;
     static float ms_vehicleLod0RenderMultiPassDist;
     static float ms_vehicleLod0Dist;
     static float ms_vehicleLod1Dist;

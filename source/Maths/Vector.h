@@ -2,11 +2,10 @@
 
 #include "Maths.h"
 
-#include <rwplcore.h>
 
 class CMatrix;
 
-class CVector : public RwV3d
+class CVector : public rw::V3d
 {
 public:
     CVector() {}
@@ -16,7 +15,7 @@ public:
         this->y = y;
         this->z = z;
     }
-    CVector(const RwV3d& v) : RwV3d(v) {}
+    CVector(const rw::V3d& v) : rw::V3d(v) {}
 
     void Normalise();
     float NormaliseAndMag();

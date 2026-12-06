@@ -2,8 +2,6 @@
 
 #include "../../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 // the pass configuration is kept in the material's specular surface property: the passes CustomPipeMaterialSetup
 // finds the material needs (names ours, not the original's (unconfirmed))
@@ -19,34 +17,64 @@
 // Real name unknown: Android has the literal
 #define ENVMAP_SHININESS_SCALE 254.0f // real name unknown
 
-inline uint32 CARFX_GET_PASS_CFG(RpMaterial* pMAT)
+inline uint32 CARFX_GET_PASS_CFG(rw::Material* pMAT)
 {
     const uint32 passMask = *(uint32*)&pMAT->surfaceProps.specular;
     return passMask;
 }
 
-inline void CARFX_SET_PASS_CFG(RpMaterial* pMAT, uint32 passMask)
+inline void CARFX_SET_PASS_CFG(rw::Material* pMAT, uint32 passMask)
 {
     *(uint32*)&pMAT->surfaceProps.specular = passMask;
 }
 
-inline uint32 CBMATFX_GET_PASS_CFG(RpMaterial* pMAT)
+inline uint32 CBMATFX_GET_PASS_CFG(rw::Material* pMAT)
 {
     const uint32 passMask = *(uint32*)&pMAT->surfaceProps.specular;
     return passMask;
 }
 
-inline void CBMATFX_SET_PASS_CFG(RpMaterial* pMAT, uint32 passMask)
+inline void CBMATFX_SET_PASS_CFG(rw::Material* pMAT, uint32 passMask)
 {
     *(uint32*)&pMAT->surfaceProps.specular = passMask;
 }
 
-// 0x5DA790 and 0x5DAAC0 (CustomPipelinesCommon.cpp)
-RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties* pSurfaceProps, const RwRGBA* pColor, RwUInt32 flags, float fSpecular, float fPower);
-void RestoreSurfaceProperties();
+// the gl3 side the three custom pipelines share. The original sets d3d9 texture stages and a fixed-function material in
+// SetSurfacePropertiesWithSpecular (0x5DA790), RestoreSurfaceProperties (0x5DAAC0), D3D9RenderNotLit (0x5DA640) and
+// D3D9RenderPreLit (0x5DA6A0); one shader does the same passes here
 
-// 0x5DA640 and 0x5DA6A0 (CustomPipelinesCommon.cpp): PC's D3D9 drawing of one mesh, without lighting and with the
-// prelit colours. Not in Android's source, so they keep the asm's names; CCustomBuildingPipeline::CustomPipeRenderCB
-// calls them
-void D3D9RenderNotLit(RxD3D9ResEntryHeader* resEntryHeader, RxD3D9InstanceData* instancedData);
-void D3D9RenderPreLit(RxD3D9ResEntryHeader* resEntryHeader, RxD3D9InstanceData* instancedData, RwUInt32 flags, RwTexture* texture);
+// the second texture pass of a mesh
+enum ePipeEnvMode
+{
+    PIPE_ENV_NONE = 0,
+    PIPE_ENV_NORMAL = 1,       // camera space normal (buildings): colour += env * factor
+    PIPE_ENV_NORMAL_XFORM = 2, // camera space normal, scaled, offset and projected (car env map 1): colour += env * factor
+    PIPE_ENV_UV1_BLEND = 3,    // second uv set, offset (car env map 2): colour = lerp(colour, env, factor alpha)
+};
+
+struct CPipeMeshParams
+{
+    ePipeEnvMode envMode;
+    rw::Texture* pEnvTexture;
+    float envFactor[4];    // rgba factor of the env pass
+    bool envFactorDiffuse; // the factor is the lit vertex colour (d3d's D3DTA_DIFFUSE)
+    float envXform[4];     // scale x, scale y, offset x, offset y
+    float fSpecular;       // the specular light's material term, 0: off
+    float fSpecPower;
+};
+
+// registers the shader's uniforms, before the engine opens (RegisterPlugin)
+void CustomPipeRegisterUniforms();
+// creates and destroys the shared shaders, with the gl context up (CreatePipe and DestroyPipe)
+bool CustomPipeOpen();
+void CustomPipeClose();
+// the world space direction of the car pipeline's specular light (CClouds::RenderHorizon)
+void CustomPipeSetSpecularLight(const rw::V3d& dir);
+// a mesh's passes, filled in by each pipeline. The colour lighting uses can be changed through pColour
+typedef void (*CustomPipeMeshParamsCB)(rw::Atomic* pAtomic, rw::gl3::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour);
+// renders the atomic's meshes with the shared shader
+void CustomPipeRender(rw::Atomic* pAtomic, rw::gl3::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams);
+// a gl3 object pipeline with the default instancing and the render callback
+rw::gl3::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rw::gl3::InstanceDataHeader*));
+// the material's matfx environment map texture
+rw::Texture* GetFXMatEnvTexture(rw::Material* pMaterial);

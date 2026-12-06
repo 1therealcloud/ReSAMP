@@ -3,8 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 class CPed;
 class CPhysical;
@@ -13,33 +11,33 @@ class CShadowCamera;
 
 class CShadowCamera
 {
-    RwCamera* m_pShadowCamera;
-    RwTexture* m_pShadowTexture;
+    rw::Camera* m_pShadowCamera;
+    rw::Texture* m_pShadowTexture;
 
 public:
     CShadowCamera();
     ~CShadowCamera();
-    RwCamera* Create(RwInt32 res);
+    rw::Camera* Create(int32 res);
     void Destroy();
     void ReInitRasters();
-    RwCamera* SetFrustum(RwReal objectRadius);
-    RwCamera* SetLight(RpLight* light);
-    RwCamera* SetCenter(RwV3d* center);
-    RwCamera* Update(RpClump* pClump);
-    RwCamera* Update(RpAtomic* pAtomic);
-    RwRaster* ShadowRasterRender(RwV2d* _vx);
-    RwRaster* GetRwRenderRaster();
-    RwTexture* GetRwRenderTexture();
-    RwCamera* GetRwCamera()
+    rw::Camera* SetFrustum(float objectRadius);
+    rw::Camera* SetLight(rw::Light* light);
+    rw::Camera* SetCenter(rw::V3d* center);
+    rw::Camera* Update(rw::Clump* pClump);
+    rw::Camera* Update(rw::Atomic* pAtomic);
+    rw::Raster* ShadowRasterRender(rw::V2d* _vx);
+    rw::Raster* GetRwRenderRaster();
+    rw::Texture* GetRwRenderTexture();
+    rw::Camera* GetRwCamera()
     {
         return m_pShadowCamera;
     }
-    operator RwCamera*();
-    RwRaster* RasterResample(RwRaster* pSourceRaster);
-    RwRaster* RasterBlur(RwRaster* pSourceRaster, int numPass);
-    RwRaster* RasterGradient(RwRaster* pSourceRaster);
-    RwRaster* MakeGradientRaster();
-    RwRaster* DrawOutlineBorder(const RwRGBA& color);
+    operator rw::Camera*();
+    rw::Raster* RasterResample(rw::Raster* pSourceRaster);
+    rw::Raster* RasterBlur(rw::Raster* pSourceRaster, int numPass);
+    rw::Raster* RasterGradient(rw::Raster* pSourceRaster);
+    rw::Raster* MakeGradientRaster();
+    rw::Raster* DrawOutlineBorder(const rw::RGBA& color);
 
 private:
     void InvertRaster();
@@ -58,10 +56,10 @@ private:
     CShadowCamera m_ResampleCamera; // placeholder name: 0x14, from Update and Create
     unsigned int m_nNumBlurPass;
     bool m_bGradientDistDisappear;
-    RwUInt32 m_rpObjectType;
-    RpLight* m_pDirectionalLight;
-    RwSphere m_ClumpBoundingSphere;
-    RwSphere m_ClumpWorldBoundingSphere;
+    uint32 m_rpObjectType;
+    rw::Light* m_pDirectionalLight;
+    rw::Sphere m_ClumpBoundingSphere;
+    rw::Sphere m_ClumpWorldBoundingSphere;
     // CRealTimeShadowManager::Update hands out the cameras (not in the DWARF: friends never are)
     friend class CRealTimeShadowManager;
     // CShadows::RenderStoredShadows reads the world bounding sphere's radius directly
@@ -73,13 +71,13 @@ public:
     bool Create(bool bResampleRaster, int NumBlurPass, bool bGradientDistDisappear);
     bool SetShadowedObject(CPhysical* pPhysical);
     void Destroy();
-    RwTexture* Update();
-    RwTexture* GetShadowRwTexture();
+    rw::Texture* Update();
+    rw::Texture* GetShadowRwTexture();
     void Render(int32 shadowNum, float ShadowStrength);
-    RwFrame* SetLightProperties(float Azimuth, float Elevation, bool bUpdateCamera);
-    void DrawBorderAroundTexture(const RwRGBA& borderColor);
-    RwSphere* GetClumpBoundingSphere();
-    RwSphere* GetClumpWorldBoundingSphere()
+    rw::Frame* SetLightProperties(float Azimuth, float Elevation, bool bUpdateCamera);
+    void DrawBorderAroundTexture(const rw::RGBA& borderColor);
+    rw::Sphere* GetClumpBoundingSphere();
+    rw::Sphere* GetClumpWorldBoundingSphere()
     {
         return &m_ClumpWorldBoundingSphere;
     }
@@ -120,4 +118,4 @@ public:
 
 // defined in RealTimeShadow.cpp
 extern CRealTimeShadowManager g_realTimeShadowMan;
-RwBool Im2DRenderQuad(float x1, float y1, float x2, float y2, float z, float recipCamZ, float uvOffset);
+rw::bool32 Im2DRenderQuad(float x1, float y1, float x2, float y2, float z, float recipCamZ, float uvOffset);

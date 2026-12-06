@@ -6,8 +6,8 @@
 
 class CEntity;
 class FxSystem_c;
-struct RwMatrixTag;
-struct RwV3d;
+struct rw::Matrix;
+struct rw::V3d;
 
 // the fire manager's fires. Real name unknown: Android has the literal
 #define MAX_NUM_FIRES 60
@@ -115,7 +115,7 @@ public:
     void Initialise();
     void ProcessFire();
     void Extinguish();
-    void CreateFxSysForStrength(RwV3d* vecPosition, RwMatrix* parentMat);
+    void CreateFxSysForStrength(rw::V3d* vecPosition, rw::Matrix* parentMat);
 };
 
 class CFireManager

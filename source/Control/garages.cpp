@@ -482,7 +482,7 @@ void CGarage::Update(int32 MyIndex)
                                         {
                                             FxPrtMult_c fxMults(1.0f, 0.0f, 0.0f, RESPRAY_SMOKE_ALPHA, RESPRAY_SMOKE_SIZE, 1.0f, RESPRAY_SMOKE_LIFE);
 
-                                            RwRGBA col = CVehicleModelInfo::GetVehicleColour(pPlayerVehicle->m_colour1);
+                                            rw::RGBA col = CVehicleModelInfo::GetVehicleColour(pPlayerVehicle->m_colour1);
                                             fxMults.m_red = col.red / 255.0f;
                                             fxMults.m_green = col.green / 255.0f;
                                             fxMults.m_blue = col.blue / 255.0f;

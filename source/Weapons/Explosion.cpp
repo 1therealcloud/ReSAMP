@@ -287,7 +287,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             FxSystem_c* fxSysPtr = NULL;
             if (pExplodingEntity)
             {
-                RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                 if (pParentMat)
                 {
                     CVector fxOffset = vecExplosionPosition - pExplodingEntity->GetPosition();
@@ -331,7 +331,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
                 FxSystem_c* fxSysPtr = NULL;
                 if (pExplodingEntity)
                 {
-                    RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                    rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                     if (pParentMat)
                     {
                         CVector fxOffset = vecExplosionPosition - pExplodingEntity->GetPosition();
@@ -375,7 +375,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             FxSystem_c* fxSysPtr = NULL;
             if (pExplodingEntity)
             {
-                RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                 if (pParentMat)
                 {
                     CVector fxOffset = vecExplosionPosition - pExplodingEntity->GetPosition();
@@ -417,7 +417,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
                 CVector engineOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_ENGINE_POSN);
 
                 FxSystem_c* fxSysPtr;
-                RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                 if (pParentMat)
                 {
                     fxSysPtr = g_fxMan.CreateFxSystem("explosion_medium", &engineOffset, pParentMat, false);
@@ -451,7 +451,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             FxSystem_c* fxSysPtr = NULL;
             if (pExplodingEntity)
             {
-                RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                 if (pParentMat)
                 {
                     CVector fxOffset = vecExplosionPosition - pExplodingEntity->GetPosition();
@@ -528,7 +528,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             FxSystem_c* fxSysPtr = NULL;
             if (pExplodingEntity)
             {
-                RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                 if (pParentMat)
                 {
                     CVector fxOffset = vecExplosionPosition - pExplodingEntity->GetPosition();
@@ -564,7 +564,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             FxSystem_c* fxSysPtr = NULL;
             if (pExplodingEntity)
             {
-                RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                 if (pParentMat)
                 {
                     CVector fxOffset = vecExplosionPosition - pExplodingEntity->GetPosition();
@@ -600,7 +600,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             FxSystem_c* fxSysPtr = NULL;
             if (pExplodingEntity)
             {
-                RwMatrix* pParentMat = pExplodingEntity->GetRwMatrix();
+                rw::Matrix* pParentMat = pExplodingEntity->GetRwMatrix();
                 if (pParentMat)
                 {
                     CVector fxOffset = vecExplosionPosition - pExplodingEntity->GetPosition();

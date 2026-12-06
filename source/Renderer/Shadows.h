@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-#include <rwcore.h>
 
 class CEntity;
 class CPhysical;
@@ -77,7 +76,7 @@ struct CStoredShadow
     float SideY;                      // 0x18
     float ShadowDepth;                // 0x1c
     float TextureScale;               // 0x20
-    RwTexture* pTex;                  // 0x24
+    rw::Texture* pTex;                  // 0x24
     CRealTimeShadow* pRealTimeShadow; // 0x28
     int16 Brightness;                 // 0x2c
     uint8 Type;                       // 0x2e
@@ -113,7 +112,7 @@ public:
     float SideY;             // 0x24
     float ShadowDepth;       // 0x28
     float TextureScale;      // 0x2c
-    RwTexture* pTex;         // 0x30
+    rw::Texture* pTex;         // 0x30
     int16 Brightness;        // 0x34
     uint8 Type;              // 0x36
     uint8 Red;               // 0x37
@@ -138,7 +137,7 @@ struct CPermanentShadow
     float TextureScale; // 0x20
     uint32 StartTime;   // 0x24
     uint32 Duration;    // 0x28
-    RwTexture* pTex;    // 0x2c
+    rw::Texture* pTex;    // 0x2c
     int16 Brightness;   // 0x30
     uint8 Type;         // 0x32
     uint8 Red;          // 0x33
@@ -168,16 +167,16 @@ public:
     static CPermanentShadow aPermanentShadows[MAX_PERMANENT_SHADOWS];
     static void Init();
     static void Shutdown();
-    static void AddPermanentShadow(uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
+    static void AddPermanentShadow(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                    uint8 Green, uint8 Blue, float ShadowDepth, uint32 Duration, float TextureScale);
-    static bool StoreStaticShadow(u_native ID, uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
+    static bool StoreStaticShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
                                   uint8 Red, uint8 Green, uint8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree, float Margin);
     static void StoreShadowToBeRendered(uint8 Type, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red, uint8 Green,
                                         uint8 Blue);
-    static void StoreShadowToBeRendered(uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
+    static void StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                         uint8 Green, uint8 Blue, float ShadowDepth, bool OnWater, float TextureScale, CRealTimeShadow* pRealTimeShadow, bool bIsPlayer);
     static void StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShadowType);
-    static void StoreCarLightShadow(CVehicle* pCar, s_native ID, RwTexture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
+    static void StoreCarLightShadow(CVehicle* pCar, s_native ID, rw::Texture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
                                     uint8 Green, uint8 Blue, float Radius);
     static void StoreShadowForPedObject(CEntity* pPed, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                         float ShadowSideY);
@@ -208,7 +207,7 @@ public:
     static void CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX, float* pShadowFrontY, float* pShadowSideX, float* pShadowSideY, float* pShadowDisplacementX,
                                     float* pShadowDisplacementY);
     static void RenderExtraPlayerShadows();
-    static void RenderIndicatorShadow(u_native ID, uint8 Type, RwTexture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness);
+    static void RenderIndicatorShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness);
     static void TidyUpShadows();
     static void GunShotSetsOilOnFire(const CVector* pShotStart, const CVector* pShotEnd);
     static void AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, uint8 origR, uint8 origG, uint8 origB, uint8* r, uint8* g, uint8* b);
@@ -221,22 +220,22 @@ class RenderBuffer
 
 public:
     static void ClearRenderBuffer();
-    static void StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, RwImVertexIndex** ppIndex, RwIm3DVertex** ppVertex);
+    static void StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, uint16** ppIndex, rw::RWDEVICE::Im3DVertex** ppVertex);
     static void StopStoring();
     static void RenderStuffInBuffer();
 };
 
-extern RwTexture* gpShadowCarTex;
-extern RwTexture* gpShadowPedTex;
-extern RwTexture* gpShadowHeliTex;
-extern RwTexture* gpShadowBikeTex;
-extern RwTexture* gpShadowBaronTex;
-extern RwTexture* gpShadowExplosionTex;
-extern RwTexture* gpShadowHeadLightsTex;
-extern RwTexture* gpShadowHeadLightsTex2;
-extern RwTexture* gpBloodPoolTex;
-extern RwTexture* gpHandManTex;
-extern RwTexture* gpCrackedGlassTex;
-extern RwTexture* gpPostShadowTex;
+extern rw::Texture* gpShadowCarTex;
+extern rw::Texture* gpShadowPedTex;
+extern rw::Texture* gpShadowHeliTex;
+extern rw::Texture* gpShadowBikeTex;
+extern rw::Texture* gpShadowBaronTex;
+extern rw::Texture* gpShadowExplosionTex;
+extern rw::Texture* gpShadowHeadLightsTex;
+extern rw::Texture* gpShadowHeadLightsTex2;
+extern rw::Texture* gpBloodPoolTex;
+extern rw::Texture* gpHandManTex;
+extern rw::Texture* gpCrackedGlassTex;
+extern rw::Texture* gpPostShadowTex;
 extern float MAX_DISTANCE_PED_SHADOWS;
 extern float MAX_DISTANCE_PED_SHADOWS_SQR;

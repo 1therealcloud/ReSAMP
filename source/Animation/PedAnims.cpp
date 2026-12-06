@@ -1860,10 +1860,10 @@ static bool s_bHaveQueued;
 static uint32 s_dwAnimKeys[NUM_SAMP_ANIMATIONS];
 static bool s_bKeysReady;
 
-void NetHook_PedAnimationQueued(RpClump* pClump, int iGroup, int iAnim, float fDelta)
+void NetHook_PedAnimationQueued(rw::Clump* pClump, int iGroup, int iAnim, float fDelta)
 {
     CPlayerPed* pLocal = GetLocalPed();
-    if (!pLocal || !pClump || (RpClump*)pLocal->GetRwObject() != pClump)
+    if (!pLocal || !pClump || (rw::Clump*)pLocal->GetRwObject() != pClump)
         return;
     // the plain idle (ped group, anim 160) is not queued
     if (iGroup == 0 && iAnim == 0xa0)

@@ -207,11 +207,11 @@ void CPopulation::ManageObject(CObject* pObj, const CVector& vecCentre)
                 }
                 else if (pObj->GetRwObject())
                 {
-                    if (RwObjectGetType(pObj->GetRwObject()) == rpCLUMP)
+                    if (pObj->GetRwObject()->type == rw::Clump::ID)
                     {
                         if (pObj->m_nObjectFlags.bFadeOut)
                         {
-                            if (CVisibilityPlugins::GetClumpAlpha((RpClump*)pObj->GetRwObject()) == 0 || !pObj->IsVisible())
+                            if (CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pObj->GetRwObject()) == 0 || !pObj->IsVisible())
                             {
                                 CWorld::Remove(pObj);
                                 delete pObj;
@@ -267,7 +267,7 @@ void CPopulation::ManagePed(CPed* pPed, const CVector& vecCentre)
                 pPed->m_nPedFlags.bFadeOut = true;
             }
 
-            if (pPed->m_nPedFlags.bFadeOut && CVisibilityPlugins::GetClumpAlpha((RpClump*)pPed->GetRwObject()) == 0)
+            if (pPed->m_nPedFlags.bFadeOut && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pPed->GetRwObject()) == 0)
             {
                 RemovePed(pPed);
             }

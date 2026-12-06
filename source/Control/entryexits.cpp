@@ -735,7 +735,7 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
     if (CGame::currArea == AREA_MAIN_MAP)
     {
         float farClip = CTimeCycle::FindFarClipForCoors(spawn);
-        RwCameraSetFarClipPlane(TheCamera, farClip);
+        ((rw::Camera*)TheCamera)->setFarPlane(farClip);
     }
 
     ms_spawnPoint->RequestObjectsInFrustum();

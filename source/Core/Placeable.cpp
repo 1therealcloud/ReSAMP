@@ -2,7 +2,6 @@
 
 #include "Game.h"
 
-#include <rwcore.h>
 
 #include <stdio.h>
 
@@ -123,9 +122,9 @@ int32 CMatrixLinkList::GetNumUsed2()
 
 CMatrixLinkList gMatrixList;
 
-RwV3d TransformPoint(const CSimpleTransform& t, const RwV3d& v)
+rw::V3d TransformPoint(const CSimpleTransform& t, const rw::V3d& v)
 {
-    RwV3d result;
+    rw::V3d result;
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
     result.x = c * v.x - s * v.y + t.GetTranslate().x;
@@ -134,7 +133,7 @@ RwV3d TransformPoint(const CSimpleTransform& t, const RwV3d& v)
     return result;
 }
 
-void TransformPoint(RwV3d& result, const CSimpleTransform& t, const RwV3d& v)
+void TransformPoint(rw::V3d& result, const CSimpleTransform& t, const rw::V3d& v)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -143,7 +142,7 @@ void TransformPoint(RwV3d& result, const CSimpleTransform& t, const RwV3d& v)
     result.z = v.z + t.GetTranslate().z;
 }
 
-void TransformPoints(RwV3d* pResult, int32 num, const CSimpleTransform& t, const RwV3d* pSource)
+void TransformPoints(rw::V3d* pResult, int32 num, const CSimpleTransform& t, const rw::V3d* pSource)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -157,9 +156,9 @@ void TransformPoints(RwV3d* pResult, int32 num, const CSimpleTransform& t, const
     }
 }
 
-RwV3d TransformVector(const CSimpleTransform& t, const RwV3d& v)
+rw::V3d TransformVector(const CSimpleTransform& t, const rw::V3d& v)
 {
-    RwV3d result;
+    rw::V3d result;
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
     result.x = c * v.x - s * v.y;
@@ -168,7 +167,7 @@ RwV3d TransformVector(const CSimpleTransform& t, const RwV3d& v)
     return result;
 }
 
-void TransformVector(RwV3d& result, const CSimpleTransform& t, const RwV3d& v)
+void TransformVector(rw::V3d& result, const CSimpleTransform& t, const rw::V3d& v)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -177,7 +176,7 @@ void TransformVector(RwV3d& result, const CSimpleTransform& t, const RwV3d& v)
     result.z = v.z;
 }
 
-void TransformVectors(RwV3d* pResult, int32 num, const CSimpleTransform& t, const RwV3d* pSource)
+void TransformVectors(rw::V3d* pResult, int32 num, const CSimpleTransform& t, const rw::V3d* pSource)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -191,31 +190,31 @@ void TransformVectors(RwV3d* pResult, int32 num, const CSimpleTransform& t, cons
     }
 }
 
-void TransformVectors(RwV3d* pResult, int32 num, const CMatrix& m, const RwV3d* pSource)
+void TransformVectors(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource)
 {
     m.CopyToRwMatrix(CGame::m_pWorkingMatrix1);
-    RwMatrixUpdate(CGame::m_pWorkingMatrix1);
+    CGame::m_pWorkingMatrix1->update();
     while (num--)
     {
-        RwV3dTransformVector(pResult, pSource, CGame::m_pWorkingMatrix1);
+        rw::V3d::transformVectors(pResult, pSource, 1, CGame::m_pWorkingMatrix1);
         pResult++;
         pSource++;
     }
 }
 
-void TransformPoints(RwV3d* pResult, int32 num, const CMatrix& m, const RwV3d* pSource)
+void TransformPoints(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource)
 {
     m.CopyToRwMatrix(CGame::m_pWorkingMatrix1);
-    RwMatrixUpdate(CGame::m_pWorkingMatrix1);
+    CGame::m_pWorkingMatrix1->update();
     while (num--)
     {
-        RwV3dTransformPoint(pResult, pSource, CGame::m_pWorkingMatrix1);
+        rw::V3d::transformPoints(pResult, pSource, 1, CGame::m_pWorkingMatrix1);
         pResult++;
         pSource++;
     }
 }
 
-void CSimpleTransform::UpdateRwMatrix(RwMatrix* pMatrix) const
+void CSimpleTransform::UpdateRwMatrix(rw::Matrix* pMatrix) const
 {
     float c = CMaths::Cos(m_heading);
     float s = CMaths::Sin(m_heading);
@@ -231,7 +230,7 @@ void CSimpleTransform::UpdateRwMatrix(RwMatrix* pMatrix) const
     pMatrix->pos.x = m_translate.x;
     pMatrix->pos.y = m_translate.y;
     pMatrix->pos.z = m_translate.z;
-    RwMatrixUpdate(pMatrix);
+    pMatrix->update();
 }
 
 void CSimpleTransform::UpdateMatrix(CMatrix* pMatrix) const

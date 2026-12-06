@@ -177,22 +177,22 @@ static void PlayObjectAnim(CObject* pObj, const char* pAnim, float blend, bool b
         flags |= ABA_FLAG_ISLOOPED;
     if (!bHoldLastFrame)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-    if (!RpAnimBlendClumpIsInitialized((RpClump*)pObj->m_pRwObject))
-        RpAnimBlendClumpInit((RpClump*)pObj->GetRwObject());
-    CAnimManager::BlendAnimation((RpClump*)pObj->m_pRwObject, pHier, flags, blend);
+    if (!RpAnimBlendClumpIsInitialized((rw::Clump*)pObj->m_pRwObject))
+        RpAnimBlendClumpInit((rw::Clump*)pObj->GetRwObject());
+    CAnimManager::BlendAnimation((rw::Clump*)pObj->m_pRwObject, pHier, flags, blend);
 }
 
 // IS_OBJECT_PLAYING_ANIM
 static bool IsObjectPlayingAnim(CObject* pObj, const char* pAnim)
 {
-    return pObj && pObj->m_pRwObject && RwObjectGetType(pObj->m_pRwObject) == rpCLUMP && RpAnimBlendClumpIsInitialized((RpClump*)pObj->m_pRwObject) &&
-           RpAnimBlendClumpGetAssociation((RpClump*)pObj->m_pRwObject, pAnim);
+    return pObj && pObj->m_pRwObject && pObj->m_pRwObject->type == rw::Clump::ID && RpAnimBlendClumpIsInitialized((rw::Clump*)pObj->m_pRwObject) &&
+           RpAnimBlendClumpGetAssociation((rw::Clump*)pObj->m_pRwObject, pAnim);
 }
 
 // GET_OBJECT_ANIM_CURRENT_TIME, 0 to 1
 static float GetObjectAnimTime(CObject* pObj, const char* pAnim)
 {
-    CAnimBlendAssociation* pAnimAssoc = RpAnimBlendClumpGetAssociation((RpClump*)pObj->m_pRwObject, pAnim);
+    CAnimBlendAssociation* pAnimAssoc = RpAnimBlendClumpGetAssociation((rw::Clump*)pObj->m_pRwObject, pAnim);
     if (!pAnimAssoc)
         return 0.0f;
     return pAnimAssoc->GetCurrentTime() / pAnimAssoc->GetTotalTime();
@@ -390,7 +390,7 @@ void CPedParachute::DeleteObjects()
             m_pChute->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
         CScriptState::CleanUpThisObject(m_pChute);
         if (m_pChute->GetRwObject())
-            RpClumpForAllAtomics((RpClump*)m_pChute->m_pRwObject, CClumpModelInfo::SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderFadingClumpCB);
+            FORLIST(lnk, ((rw::Clump*)m_pChute->m_pRwObject)->atomics) if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
         m_pChute->m_nObjectFlags.bFadeOut = TRUE;
         m_pChute->CleanUpOldReference((CEntity**)&m_pChute);
         m_pChute = NULL;

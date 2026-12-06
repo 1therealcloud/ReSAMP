@@ -12,8 +12,6 @@
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 
-#include <rpanisot.h>
-#include <rwcore.h>
 // the original's file works out Camera.h's constants at startup (8556a0, #383)
 #include "../Core/Camera.h"
 
@@ -27,8 +25,8 @@ typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 
 struct _rwStreamTexDictionary
 {
-    RwUInt16 numTextures; // 0x0
-    RwUInt16 deviceId;    // 0x2
+    uint16 numTextures; // 0x0
+    uint16 deviceId;    // 0x2
 };
 
 // Android's, defined the other way round: the original's .bss (c87fe8-c88000) has them in Android's order, and the
@@ -42,26 +40,27 @@ float texLoadTime;
 static int32 numberTextures = -1;
 static int32 streamPosition;
 
-RwTexture* destroyTexture(RwTexture* pTexture, void* data)
+rw::Texture* destroyTexture(rw::Texture* pTexture, void* data)
 {
-    RwTextureDestroy(pTexture);
+    pTexture->destroy();
 
     return NULL;
 }
 
-RwTexture* RwTextureGtaStreamRead(RwStream* stream)
+rw::Texture* RwTextureGtaStreamRead(rw::Stream* stream)
 {
-    RwUInt32 size, version;
-    RwTexture* pTexture;
+    uint32 size, version;
+    rw::Texture* pTexture;
 
-    if (!RwStreamFindChunk(stream, rwID_TEXTURENATIVE, &size, &version))
+    if (!rw::findChunk(stream, rw::ID_TEXTURENATIVE, &size, &version))
     {
         return NULL;
     }
 
     float t = CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
 
-    if (!RWSRCGLOBAL(stdFunc[rwSTANDARDNATIVETEXTUREREAD])(stream, &pTexture, size))
+    pTexture = rw::Texture::streamReadNative(stream);
+    if (!pTexture)
     {
         return NULL;
     }
@@ -79,45 +78,45 @@ RwTexture* RwTextureGtaStreamRead(RwStream* stream)
         return NULL;
     }
 
-    uint32 texFilterMode = RwTextureGetFilterMode(pTexture);
+    uint32 texFilterMode = pTexture->getFilter();
 
-    if (texFilterMode == rwFILTERNEAREST)
+    if (texFilterMode == rw::Texture::NEAREST)
     {
-        RwTextureSetFilterMode(pTexture, rwFILTERLINEAR);
+        pTexture->setFilter(rw::Texture::LINEAR);
     }
-    else if (texFilterMode == rwFILTERMIPNEAREST)
+    else if (texFilterMode == rw::Texture::MIPNEAREST)
     {
-        RwTextureSetFilterMode(pTexture, rwFILTERMIPLINEAR);
+        pTexture->setFilter(rw::Texture::MIPLINEAR);
     }
 
     if (anisotropySupported)
     {
-        if (RpAnisotTextureGetMaxAnisotropy(pTexture) >= 1 && g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
+        if (pTexture->getMaxAnisotropy() >= 1 && g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
         {
-            RpAnisotTextureSetMaxAnisotropy(pTexture, RpAnisotGetMaxSupportedMaxAnisotropy());
+            pTexture->setMaxAnisotropy(rw::getMaxSupportedMaxAnisotropy());
         }
     }
 
     return pTexture;
 }
 
-RwTexDictionary* RwTexDictionaryGtaStreamRead(RwStream* pStream)
+rw::TexDictionary* RwTexDictionaryGtaStreamRead(rw::Stream* pStream)
 {
-    RwUInt32 size, version;
+    uint32 size, version;
     rwStreamTexDictionary binTexDict;
-    RwTexDictionary* texDict;
+    rw::TexDictionary* texDict;
 
-    if (!RwStreamFindChunk(pStream, rwID_STRUCT, &size, &version))
+    if (!rw::findChunk(pStream, rw::ID_STRUCT, &size, &version))
     {
         return NULL;
     }
 
-    if (RwStreamRead(pStream, &binTexDict, size) != size)
+    if (pStream->read8(&binTexDict, size) != size)
     {
         return NULL;
     }
 
-    texDict = RwTexDictionaryCreate();
+    texDict = rw::TexDictionary::create();
     if (!texDict)
     {
         return NULL;
@@ -125,40 +124,40 @@ RwTexDictionary* RwTexDictionaryGtaStreamRead(RwStream* pStream)
 
     while (binTexDict.numTextures--)
     {
-        RwTexture* pTexture = RwTextureGtaStreamRead(pStream);
+        rw::Texture* pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {
-            RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
-            RwTexDictionaryDestroy(texDict);
+            FORLIST(lnk, texDict->textures) if (!destroyTexture(rw::Texture::fromDict(lnk), NULL)) break;
+            texDict->destroy();
             return NULL;
         }
 
-        RwTexDictionaryAddTexture(texDict, pTexture);
+        texDict->add(pTexture);
     }
 
     return texDict;
 }
 
-RwTexDictionary* RwTexDictionaryGtaStreamRead1(RwStream* pStream)
+rw::TexDictionary* RwTexDictionaryGtaStreamRead1(rw::Stream* pStream)
 {
-    RwUInt32 size, version;
+    uint32 size, version;
     rwStreamTexDictionary binTexDict;
-    RwTexDictionary* texDict;
+    rw::TexDictionary* texDict;
 
     numberTextures = 0;
 
-    if (!RwStreamFindChunk(pStream, rwID_STRUCT, &size, &version))
+    if (!rw::findChunk(pStream, rw::ID_STRUCT, &size, &version))
     {
         return NULL;
     }
 
-    if (RwStreamRead(pStream, &binTexDict, size) != size)
+    if (pStream->read8(&binTexDict, size) != size)
     {
         return NULL;
     }
 
-    texDict = RwTexDictionaryCreate();
+    texDict = rw::TexDictionary::create();
     if (!texDict)
     {
         return NULL;
@@ -168,41 +167,41 @@ RwTexDictionary* RwTexDictionaryGtaStreamRead1(RwStream* pStream)
 
     while (binTexDict.numTextures > numberTextures)
     {
-        RwTexture* pTexture = RwTextureGtaStreamRead(pStream);
+        rw::Texture* pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {
-            RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
-            RwTexDictionaryDestroy(texDict);
+            FORLIST(lnk, texDict->textures) if (!destroyTexture(rw::Texture::fromDict(lnk), NULL)) break;
+            texDict->destroy();
             return NULL;
         }
 
-        RwTexDictionaryAddTexture(texDict, pTexture);
+        texDict->add(pTexture);
         binTexDict.numTextures--;
     }
 
     numberTextures = binTexDict.numTextures;
-    streamPosition = pStream->Type.memory.position;
+    streamPosition = pStream->tell();
 
     return texDict;
 }
 
-RwTexDictionary* RwTexDictionaryGtaStreamRead2(RwStream* pStream, RwTexDictionary* texDict)
+rw::TexDictionary* RwTexDictionaryGtaStreamRead2(rw::Stream* pStream, rw::TexDictionary* texDict)
 {
-    RwStreamSkip(pStream, streamPosition - pStream->Type.memory.position);
+    pStream->seek(streamPosition - pStream->tell());
 
     while (numberTextures--)
     {
-        RwTexture* pTexture = RwTextureGtaStreamRead(pStream);
+        rw::Texture* pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {
-            RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
-            RwTexDictionaryDestroy(texDict);
+            FORLIST(lnk, texDict->textures) if (!destroyTexture(rw::Texture::fromDict(lnk), NULL)) break;
+            texDict->destroy();
             return NULL;
         }
 
-        RwTexDictionaryAddTexture(texDict, pTexture);
+        texDict->add(pTexture);
     }
 
     return texDict;

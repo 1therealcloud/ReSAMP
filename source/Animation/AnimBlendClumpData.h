@@ -4,8 +4,6 @@
 #include "../Core/dma.h"
 #include "List.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 struct RpHAnimBlendInterpFrame;
 struct AnimBlendFrameData;
@@ -28,15 +26,15 @@ typedef void (*AnimBlendFrameCallback)(AnimBlendFrameData*, void*);
 
 struct AnimBlendFrameData
 {
-    RwInt8 Flags;
+    int8 Flags;
     union
     {
-        RwV3d posn;
-        RwV3d bonePosition;
+        rw::V3d posn;
+        rw::V3d bonePosition;
     };
     union
     {
-        RwFrame* pFrame;
+        rw::Frame* pFrame;
         RpHAnimBlendInterpFrame* pStdKeyFrame;
     };
     int32 boneTag;
@@ -48,26 +46,26 @@ class CAnimBlendHierarchy;
 class CAnimBlendClumpData
 {
     // not in the DWARF (friends never are): RpAnimBlendClump.cpp walks the association list
-    friend CAnimBlendAssociation* RpAnimBlendClumpAddAssociation(RpClump* pClump, CAnimBlendAssociation* pAssociation, uint32 PlayFlags, float fStartTime, float fBlendAmount);
-    friend void RpAnimBlendClumpSetBlendDeltas(RpClump* pClump, uint32 flag, float delta);
-    friend void RpAnimBlendClumpRemoveAssociations(RpClump* pClump, uint32 flag);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, const char* pName);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, uint32 id);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, bool bStopFunctionConfusion, CAnimBlendHierarchy* pHierarchy);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RpClump* pClump, CAnimBlendAssociation** pp2ndAnim, float* pBlendVal2nd);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RpClump* pClump);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation_N(RpClump* pClump, int32 N);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation_N(RpClump* pClump, int32 N);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(RpClump* pClump, uint32 flag);
-    friend CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(RpClump* pClump);
-    friend void RpAnimBlendClumpUpdateAnimations(RpClump* pClump, float timeStep, bool bOnScreen);
-    friend void RpAnimBlendClumpPauseAllAnimations(RpClump* pClump);
-    friend void RpAnimBlendClumpUnPauseAllAnimations(RpClump* pClump);
-    friend int32 RpAnimBlendClumpGetNumAssociations(RpClump* pClump);
-    friend int32 RpAnimBlendClumpGetNumPartialAssociations(RpClump* pClump);
-    friend int32 RpAnimBlendClumpGetNumNonPartialAssociations(RpClump* pClump);
-    friend CAnimBlendAssociation* RpAnimBlendClumpExtractAssociations(RpClump* pClump);
-    friend void RpAnimBlendClumpGiveAssociations(RpClump* pClump, CAnimBlendAssociation* pAssociations);
+    friend CAnimBlendAssociation* RpAnimBlendClumpAddAssociation(rw::Clump* pClump, CAnimBlendAssociation* pAssociation, uint32 PlayFlags, float fStartTime, float fBlendAmount);
+    friend void RpAnimBlendClumpSetBlendDeltas(rw::Clump* pClump, uint32 flag, float delta);
+    friend void RpAnimBlendClumpRemoveAssociations(rw::Clump* pClump, uint32 flag);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, const char* pName);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, uint32 id);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, bool bStopFunctionConfusion, CAnimBlendHierarchy* pHierarchy);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(rw::Clump* pClump, CAnimBlendAssociation** pp2ndAnim, float* pBlendVal2nd);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(rw::Clump* pClump);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation_N(rw::Clump* pClump, int32 N);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation_N(rw::Clump* pClump, int32 N);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(rw::Clump* pClump, uint32 flag);
+    friend CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(rw::Clump* pClump);
+    friend void RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump, float timeStep, bool bOnScreen);
+    friend void RpAnimBlendClumpPauseAllAnimations(rw::Clump* pClump);
+    friend void RpAnimBlendClumpUnPauseAllAnimations(rw::Clump* pClump);
+    friend int32 RpAnimBlendClumpGetNumAssociations(rw::Clump* pClump);
+    friend int32 RpAnimBlendClumpGetNumPartialAssociations(rw::Clump* pClump);
+    friend int32 RpAnimBlendClumpGetNumNonPartialAssociations(rw::Clump* pClump);
+    friend CAnimBlendAssociation* RpAnimBlendClumpExtractAssociations(rw::Clump* pClump);
+    friend void RpAnimBlendClumpGiveAssociations(rw::Clump* pClump, CAnimBlendAssociation* pAssociations);
 
     ListLink m_list;
     union

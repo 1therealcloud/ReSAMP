@@ -126,7 +126,7 @@ CPlane::CPlane(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Crea
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[FRONT_LEFT_DOOR].Init(-PI * 0.75f, 0.0f, DOOR_DIRN_POS_Z, DOOR_AXIS_Y, DOOR_FLAG_LATCHES);
-        RwObject* pRwObject;
+        rw::Object* pRwObject;
         pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]);
         pRwObject->flags = 0;
     }
@@ -144,7 +144,7 @@ CPlane::CPlane(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Crea
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[FRONT_LEFT_DOOR].Init(PI * 0.6f, 0.0f, DOOR_DIRN_NEG_X, DOOR_AXIS_Y, DOOR_FLAG_LATCHES);
-        RwObject* pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LR]);
+        rw::Object* pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LR]);
         pRwObject->flags = 0;
         pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_RR]);
         pRwObject->flags = 0;
@@ -256,9 +256,9 @@ void CPlane::ProcessControl()
     {
         m_fireTime -= CTimer::GetTimeElapsedInMilliseconds();
 
-        RwMatrix fireMat;
+        rw::Matrix fireMat;
         m_fxSysFire->GetCompositeMatrix(&fireMat);
-        RwV3d* pFirePos = &fireMat.pos;
+        rw::V3d* pFirePos = &fireMat.pos;
 
         CVector vel = -m_vecMoveSpeed * 5.0f;
 
@@ -589,11 +589,11 @@ void CPlane::ProcessFlyingCarStuff()
 
                 if ((distToVehSqr < 6400.0f || GetStatus() == STATUS_PLAYER) && m_aCarNodes[nComp])
                 {
-                    vecSmokePosn = CVector(RwFrameGetMatrix(m_aCarNodes[nComp])->pos);
+                    vecSmokePosn = CVector(m_aCarNodes[nComp]->matrix.pos);
                     vecSmokePosn = GetMatrix() * vecSmokePosn;
 
                     FxPrtMult_c fxMults(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, fDamageRatio);
-                    RwV3d velAdd = 0.25f * m_vecMoveSpeed * 50.0f;
+                    rw::V3d velAdd = 0.25f * m_vecMoveSpeed * 50.0f;
                     velAdd.x *= CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
                     velAdd.y *= CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
                     velAdd.z *= CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
@@ -777,7 +777,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
         {
             if (m_aCarNodes[i])
             {
-                vecComponentPos = CVector(RwFrameGetMatrix(m_aCarNodes[i])->pos);
+                vecComponentPos = CVector(m_aCarNodes[i]->matrix.pos);
                 fComponentDist = (vecComponentPos - vecDamageLocal).MagnitudeSqr();
                 if (fComponentDist < fClosestDist * fClosestDist)
                 {
@@ -823,7 +823,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
 
             dmgDrawCarCollidingParticles(*pVecDamagePos, fAffectHealthMult * fImpulse, weaponType);
 
-            vecComponentPos = CVector(RwFrameGetMatrix(m_aCarNodes[nClosestComponent])->pos);
+            vecComponentPos = CVector(m_aCarNodes[nClosestComponent]->matrix.pos);
 
             if (m_fxSysFire)
             {
@@ -831,7 +831,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
                 m_fxSysFire = NULL;
             }
 
-            RwMatrix* pParentMat = GetRwMatrix();
+            rw::Matrix* pParentMat = GetRwMatrix();
             if (pParentMat)
             {
                 m_fxSysFire = g_fxMan.CreateFxSystem("fire_med", &vecComponentPos, pParentMat, false);
@@ -839,7 +839,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
                 if (m_fxSysFire)
                 {
                     m_fxSysFire->Play();
-                    RwV3d velAdd = -m_vecMoveSpeed * 5.0f;
+                    rw::V3d velAdd = -m_vecMoveSpeed * 5.0f;
                     m_fxSysFire->SetVelAdd(&velAdd);
                     m_fxSysFire->SetLocalParticles(true);
                     m_fireTime = CGeneral::GetRandomNumberInRange(PLANE_FIRE_MIN_TIME, PLANE_FIRE_MAX_TIME);
@@ -940,8 +940,8 @@ void CPlane::PreRender()
     CVector vecDamageSkewDirn;
     CVector vecDamageSkewPos;
     float fAngle;
-    RpAtomic* pRotorAtomic = NULL;
-    RpAtomic** ppAtomicData = &pRotorAtomic;
+    rw::Atomic* pRotorAtomic = NULL;
+    rw::Atomic** ppAtomicData = &pRotorAtomic;
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
     CColModel& colModel = GetColModel();
 
@@ -1002,7 +1002,7 @@ void CPlane::PreRender()
     {
         if (m_aCarNodes[PLANE_RUDDER])
         {
-            matrix.Attach(RwFrameGetMatrix(m_aCarNodes[PLANE_RUDDER]), false);
+            matrix.Attach((&m_aCarNodes[PLANE_RUDDER]->matrix), false);
             matrix.UpdateRW();
 
             vecDirn = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_C_POSN);
@@ -1015,12 +1015,12 @@ void CPlane::PreRender()
             }
 
             // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
-            quat.Set((RwV3d*)&vecDirn, m_fYawControl * (PLANE_RUDDER_ANGLE * PI / 180.0f));
+            quat.Set((rw::V3d*)&vecDirn, m_fYawControl * (PLANE_RUDDER_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
 
             if (GetModelIndex() == MODEL_VORTEX && m_aCarNodes[PLANE_MISC_B])
             {
-                matrix.Attach(RwFrameGetMatrix(m_aCarNodes[PLANE_MISC_B]), false);
+                matrix.Attach((&m_aCarNodes[PLANE_MISC_B]->matrix), false);
                 matrix.UpdateRW();
                 quat.Get(matrix.GetRwMatrix());
             }
@@ -1037,7 +1037,7 @@ void CPlane::PreRender()
                 fExtendFlapAngle = PLANE_FLAPS_ANGLE_MULT * (1.0f - CMaths::Abs(m_fLGearAngle));
             }
 
-            matrix.Attach(RwFrameGetMatrix(m_aCarNodes[PLANE_AILERON_R]), false);
+            matrix.Attach((&m_aCarNodes[PLANE_AILERON_R]->matrix), false);
             matrix.UpdateRW();
 
             vecDirn = pModelInfo->GetPosnOnVehicle(VEHICLE_HOOKUP_POSN);
@@ -1050,7 +1050,7 @@ void CPlane::PreRender()
             }
 
             // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
-            quat.Set((RwV3d*)&vecDirn, fExtendFlapAngle + m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f));
+            quat.Set((rw::V3d*)&vecDirn, fExtendFlapAngle + m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
             if (fExtendFlapsMult > 1.0f)
             {
@@ -1068,13 +1068,13 @@ void CPlane::PreRender()
 
             if (m_aCarNodes[PLANE_AILERON_L])
             {
-                matrix.Attach(RwFrameGetMatrix(m_aCarNodes[PLANE_AILERON_L]), false);
+                matrix.Attach((&m_aCarNodes[PLANE_AILERON_L]->matrix), false);
                 matrix.UpdateRW();
 
                 vecDirn.x *= -1.0f;
 
                 // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
-                quat.Set((RwV3d*)&vecDirn, m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f) - fExtendFlapAngle);
+                quat.Set((rw::V3d*)&vecDirn, m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f) - fExtendFlapAngle);
                 quat.Get(matrix.GetRwMatrix());
                 if (fExtendFlapsMult > 1.0f)
                 {
@@ -1093,7 +1093,7 @@ void CPlane::PreRender()
 
         if (m_aCarNodes[PLANE_ELEVATOR_R])
         {
-            matrix.Attach(RwFrameGetMatrix(m_aCarNodes[PLANE_ELEVATOR_R]), false);
+            matrix.Attach((&m_aCarNodes[PLANE_ELEVATOR_R]->matrix), false);
             matrix.UpdateRW();
 
             vecDirn = pModelInfo->GetPosnOnVehicle(VEHICLE_PEDARM_POSN);
@@ -1107,18 +1107,18 @@ void CPlane::PreRender()
 
             fAngle = m_fPitchControl * -(PLANE_ELEVATOR_ANGLE * PI / 180.0f);
 
-            quat.Set((RwV3d*)&vecDirn, fAngle);
+            quat.Set((rw::V3d*)&vecDirn, fAngle);
             quat.Get(matrix.GetRwMatrix());
 
             if (m_aCarNodes[PLANE_ELEVATOR_L])
             {
-                matrix.Attach(RwFrameGetMatrix(m_aCarNodes[PLANE_ELEVATOR_L]), false);
+                matrix.Attach((&m_aCarNodes[PLANE_ELEVATOR_L]->matrix), false);
                 matrix.UpdateRW();
 
                 fAngle = m_fPitchControl * (PLANE_ELEVATOR_ANGLE * PI / 180.0f);
 
                 vecDirn.x *= -1.0f;
-                quat.Set((RwV3d*)&vecDirn, fAngle);
+                quat.Set((rw::V3d*)&vecDirn, fAngle);
                 quat.Get(matrix.GetRwMatrix());
             }
         }
@@ -1136,7 +1136,7 @@ void CPlane::PreRender()
             SetComponentRotation(m_aCarNodes[nCompStatic], ROT_AXIS_Y, (fRotationDirn * m_fPropellerAngle) * 2.0f, true);
 
             pRotorAtomic = NULL;
-            RwFrameForAllObjects(m_aCarNodes[nCompStatic], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aCarNodes[nCompStatic]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha);
         }
@@ -1146,7 +1146,7 @@ void CPlane::PreRender()
             SetComponentRotation(m_aCarNodes[nCompMoving], ROT_AXIS_Y, -fRotationDirn * m_fPropellerAngle, true);
 
             pRotorAtomic = NULL;
-            RwFrameForAllObjects(m_aCarNodes[nCompMoving], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aCarNodes[nCompMoving]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, 0);
         }
@@ -1244,16 +1244,16 @@ void CPlane::PreRender()
                 }
             }
 
-            RwMatrix* pNozzleMat1 = RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]);
-            RwMatrix* pNozzleMat2 = RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]);
+            rw::Matrix* pNozzleMat1 = (&m_aCarNodes[CAR_WHEEL_LM]->matrix);
+            rw::Matrix* pNozzleMat2 = (&m_aCarNodes[CAR_WHEEL_RM]->matrix);
 
             for (int32 i = 0; i < HARRIER_NUM_NOZZLES; i++)
             {
-                RwMatrix* pParentMat = GetRwMatrix();
+                rw::Matrix* pParentMat = GetRwMatrix();
                 if (pParentMat && m_fxSysNozzle[i] == NULL)
                 {
                     CVector offset(0.0f, 0.0f, 0.0f);
-                    m_fxSysNozzle[i] = g_fxMan.CreateFxSystem("jetthrust", (RwV3d*)&offset, pParentMat, false);
+                    m_fxSysNozzle[i] = g_fxMan.CreateFxSystem("jetthrust", (rw::V3d*)&offset, pParentMat, false);
                     if (m_fxSysNozzle[i])
                     {
                         m_fxSysNozzle[i]->Play();
@@ -1267,8 +1267,8 @@ void CPlane::PreRender()
             {
                 CVector offset0(0.7f, -0.45f, 0.05f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix*)pNozzleMat1;
-                m_fxSysNozzle[0]->SetMatrix((RwMatrix*)&nozzleMat);
-                m_fxSysNozzle[0]->SetOffsetPos((RwV3d*)&offset0);
+                m_fxSysNozzle[0]->SetMatrix((rw::Matrix*)&nozzleMat);
+                m_fxSysNozzle[0]->SetOffsetPos((rw::V3d*)&offset0);
                 m_fxSysNozzle[0]->SetConstTime(true, thrust);
             }
 
@@ -1276,8 +1276,8 @@ void CPlane::PreRender()
             {
                 CVector offset1(-0.82f, -0.45f, 0.05f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix*)pNozzleMat1;
-                m_fxSysNozzle[1]->SetMatrix((RwMatrix*)&nozzleMat);
-                m_fxSysNozzle[1]->SetOffsetPos((RwV3d*)&offset1);
+                m_fxSysNozzle[1]->SetMatrix((rw::Matrix*)&nozzleMat);
+                m_fxSysNozzle[1]->SetOffsetPos((rw::V3d*)&offset1);
                 m_fxSysNozzle[1]->SetConstTime(true, thrust);
             }
 
@@ -1285,8 +1285,8 @@ void CPlane::PreRender()
             {
                 CVector offset2(0.63f, -0.45f, 0.07f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix*)pNozzleMat2;
-                m_fxSysNozzle[2]->SetMatrix((RwMatrix*)&nozzleMat);
-                m_fxSysNozzle[2]->SetOffsetPos((RwV3d*)&offset2);
+                m_fxSysNozzle[2]->SetMatrix((rw::Matrix*)&nozzleMat);
+                m_fxSysNozzle[2]->SetOffsetPos((rw::V3d*)&offset2);
                 m_fxSysNozzle[2]->SetConstTime(true, thrust);
             }
 
@@ -1294,8 +1294,8 @@ void CPlane::PreRender()
             {
                 CVector offset3(-0.75f, -0.45f, 0.07f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix*)pNozzleMat2;
-                m_fxSysNozzle[3]->SetMatrix((RwMatrix*)&nozzleMat);
-                m_fxSysNozzle[3]->SetOffsetPos((RwV3d*)&offset3);
+                m_fxSysNozzle[3]->SetMatrix((rw::Matrix*)&nozzleMat);
+                m_fxSysNozzle[3]->SetOffsetPos((rw::V3d*)&offset3);
                 m_fxSysNozzle[3]->SetConstTime(true, thrust);
             }
         }
@@ -1327,7 +1327,7 @@ void CPlane::PreRender()
 
             CVector wheelPosn;
             pModelInfo->GetWheelPosn(0, wheelPosn, false);
-            matrix.Attach(RwFrameGetMatrix(m_aCarNodes[PLANE_MISC_A]), false);
+            matrix.Attach((&m_aCarNodes[PLANE_MISC_A]->matrix), false);
 
             static float SKIRT_DRAG_SHEAR_MULT = 2.0f;
             static float SKIRT_DRAG_SHEAR_LIMIT = 0.3f;
@@ -1427,7 +1427,7 @@ void CPlane::PreRender()
             CVector pos = GetMatrix() * cropSprayOffset;
             CVector vel = m_vecMoveSpeed * 10.0f;
             vel.z -= 3.0f;
-            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d*)&pos, (RwV3d*)&vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSmokeHuge->AddParticle((rw::V3d*)&pos, (rw::V3d*)&vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
         else if (GetModelIndex() == MODEL_STUNT)
         {
@@ -1435,7 +1435,7 @@ void CPlane::PreRender()
             CVector smokeOffset(0.0f, -5.0f, 0.0f);
             CVector pos = GetMatrix() * smokeOffset;
             CVector vel = m_vecMoveSpeed * 10.0f;
-            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d*)&pos, (RwV3d*)&vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSmokeHuge->AddParticle((rw::V3d*)&pos, (rw::V3d*)&vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 
@@ -1504,7 +1504,7 @@ void CPlane::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
 
     if (GetModelIndex() == MODEL_STUNT && TEST_SLIDE_DOOR_CODE)
     {
-        CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
+        CMatrix matrix((&m_aCarNodes[index]->matrix), false);
         CVector posn = matrix.GetTranslate();
         posn.y += Door[DoorID].m_fAngle - Door[DoorID].m_fPrevAngle;
         matrix.SetTranslate(posn);
@@ -1555,7 +1555,7 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
     m_nPhysicalFlags.bRenderScorched = true;
     m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     Damage.FuckCarCompletely(false);
 
@@ -1576,12 +1576,12 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
         if (m_aCarNodes[CAR_WHEEL_LF])
         {
-            RpAtomic* pCurrentAtomic = NULL;
-            RpAtomic** ppAtomicData = &pCurrentAtomic;
+            rw::Atomic* pCurrentAtomic = NULL;
+            rw::Atomic** ppAtomicData = &pCurrentAtomic;
 
-            RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aCarNodes[CAR_WHEEL_LF]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pCurrentAtomic)
-                RpAtomicSetFlags(pCurrentAtomic, 0);
+                pCurrentAtomic->setFlags(0);
         }
     }
 

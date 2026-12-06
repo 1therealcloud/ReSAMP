@@ -518,7 +518,7 @@ void CPlayerInfo::DeletePlayerSkin()
 {
     if (m_pSkinTexture)
     {
-        RwTextureDestroy(m_pSkinTexture);
+        m_pSkinTexture->destroy();
         m_pSkinTexture = NULL;
     }
 }
@@ -614,11 +614,11 @@ void CPlayerCrossHair::Render(int32 PlayerIndex)
 {
     if (bActivated)
     {
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVDESTALPHA);
+        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+        rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVDESTALPHA);
 
         // libGTASA's DWARF has Cor as a function-local static (its DIE before the parameters, no location), declared
         // here in the bActivated block (2269, between the render states on 2263-2267 and 2270): the corona texture's
@@ -626,7 +626,7 @@ void CPlayerCrossHair::Render(int32 PlayerIndex)
         // of CPlayerInfo::Process's statics) (was the invented global CrossHairCoronaIndex)
         static int32 Cor = 8;
 
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[Cor]));
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[Cor]->raster);
 
         uint32 R, G, B;
         if (PlayerIndex != 0)
@@ -671,8 +671,8 @@ void CPlayerCrossHair::Render(int32 PlayerIndex)
             B /= 2;
         }
 
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     }
 }
 

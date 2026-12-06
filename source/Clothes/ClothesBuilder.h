@@ -2,10 +2,6 @@
 
 #include "../Core/dma.h"
 
-#include <rphanim.h>
-#include <rpskin.h>
-#include <rpworld.h>
-#include <rwcore.h>
 
 class CPedClothesDesc;
 
@@ -26,14 +22,14 @@ public:
     // a clothes texture into the next special txd slot
     static int32 RequestTexture(uint32 key);
     static void PreprocessClothesDesc(CPedClothesDesc& clothesDesc);
-    static void StoreBoneArray(RpClump* pClump, int32 num);
-    static void ConstructGeometryArray(RpGeometry** ppGeometry, uint32* pModelKeys);
-    static void ConstructGeometryAndSkinArrays(RpHAnimHierarchy* pBoneHier, RpGeometry** ppGeometry, RwMatrixWeights** ppWeights, uint32** ppIndices, uint32 numModels,
-                                               RpGeometry** pGeometrys, RpMaterial** pMaterials);
-    static void DestroySkinArrays(RwMatrixWeights* pWeights, uint32* pBones);
-    static void BuildBoneIndexConversionTable(uint8* pTable, RpHAnimHierarchy* pSkinHier, int32 index);
-    static RwTexture* CopyTexture(RwTexture* pSrc);
-    static void PlaceTextureOnTopOfTexture(RwTexture* pDest, RwTexture* pSrc);
-    static void ConstructTextures(RwTexDictionary* pTargetTxd, uint32* pTextureKeys);
-    static RpClump* CreateSkinnedClump(RpClump* pBones, RwTexDictionary* pTxd, CPedClothesDesc& clothesDesc);
+    static void StoreBoneArray(rw::Clump* pClump, int32 num);
+    static void ConstructGeometryArray(rw::Geometry** ppGeometry, uint32* pModelKeys);
+    static void ConstructGeometryAndSkinArrays(rw::HAnimHierarchy* pBoneHier, rw::Geometry** ppGeometry, float** ppWeights, uint32** ppIndices, uint32 numModels,
+                                               rw::Geometry** pGeometrys, rw::Material** pMaterials);
+    static void DestroySkinArrays(float* pWeights, uint32* pBones);
+    static void BuildBoneIndexConversionTable(uint8* pTable, rw::HAnimHierarchy* pSkinHier, int32 index);
+    static rw::Texture* CopyTexture(rw::Texture* pSrc);
+    static void PlaceTextureOnTopOfTexture(rw::Texture* pDest, rw::Texture* pSrc);
+    static void ConstructTextures(rw::TexDictionary* pTargetTxd, uint32* pTextureKeys);
+    static rw::Clump* CreateSkinnedClump(rw::Clump* pBones, rw::TexDictionary* pTxd, CPedClothesDesc& clothesDesc);
 };

@@ -151,7 +151,7 @@ CPhysical::CPhysical()
     m_pNOCollisionVehicle = NULL;
     m_nPhysicalFlags.bDontProcessCollisionOurSelves = false;
 
-    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_AttachQuat = rw::makeQuat(0.0f, 0.0f, 0.0f, 0.0f);
 
     m_lightingFromCollision = 1.0f;
     m_lightingFromPointLights = 0.0f;
@@ -852,7 +852,7 @@ void CPhysical::DettachEntityFromEntity(float height, float direction, float str
         ApplyTurnForce(vecTemp, vecTemp / 2.0f);
 
     m_pAttachToEntity = NULL;
-    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_AttachQuat = rw::makeQuat(0.0f, 0.0f, 0.0f, 0.0f);
     m_vecAttachPosnOffset = CVector(0.0f, 0.0f, 0.0f);
 }
 
@@ -876,7 +876,7 @@ void CPhysical::DettachAutoAttachedEntity()
 
     m_pNOCollisionVehicle = NULL;
     m_pAttachToEntity = NULL;
-    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_AttachQuat = rw::makeQuat(0.0f, 0.0f, 0.0f, 0.0f);
     m_vecAttachPosnOffset = CVector(0.0f, 0.0f, 0.0f);
 
     if (GetIsTypeObject())
@@ -1712,13 +1712,13 @@ void CPhysical::PositionAttachedEntity()
     }
     else if (GetIsTypeObject() && m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT && ((CAutomobile*)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A])
     {
-        sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile*)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A]));
+        sourceMatrix.UpdateMatrix((((CAutomobile*)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A])->getLTM());
     }
 
-    if (m_AttachQuat.imag.x != 0.0f || m_AttachQuat.imag.y != 0.0f || m_AttachQuat.imag.z != 0.0f)
+    if (m_AttachQuat.x != 0.0f || m_AttachQuat.y != 0.0f || m_AttachQuat.z != 0.0f)
     {
-        RwMatrix rwNewMatrix;
-        RtQuatConvertToMatrix(&m_AttachQuat, &rwNewMatrix);
+        rw::Matrix rwNewMatrix;
+        rw::Matrix::makeRotation(&rwNewMatrix, m_AttachQuat);
         newMatrix.UpdateMatrix(&rwNewMatrix);
         newMatrix = sourceMatrix * newMatrix;
 
@@ -3759,7 +3759,7 @@ CEntity* CPhysical::AttachEntityToEntity(CEntity* pEnt, CVector vecPos, CVector 
         m_vecAttachTiltOffset = GetPosition();
     else
         m_vecAttachTiltOffset = vecTilt;
-    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_AttachQuat = rw::makeQuat(0.0f, 0.0f, 0.0f, 0.0f);
     m_pNOCollisionVehicle = m_pAttachToEntity;
 
     if (m_nPhysicalFlags.bInfiniteMass)
@@ -3775,7 +3775,7 @@ CEntity* CPhysical::AttachEntityToEntity(CEntity* pEnt, CVector vecPos, CVector 
     return pEnt;
 }
 
-CEntity* CPhysical::AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, RtQuat* pQuat)
+CEntity* CPhysical::AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, rw::Quat* pQuat)
 {
     if (!pEnt)
         return NULL;
@@ -3785,7 +3785,7 @@ CEntity* CPhysical::AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, RtQuat
 
     CMatrix sourceMatrix(pEnt->GetMatrix());
     if (GetIsTypeObject() && pEnt->GetModelIndex() == MODEL_FORKLIFT && ((CAutomobile*)pEnt)->m_aCarNodes[CAR_MISC_A])
-        sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile*)pEnt)->m_aCarNodes[CAR_MISC_A]));
+        sourceMatrix.UpdateMatrix((((CAutomobile*)pEnt)->m_aCarNodes[CAR_MISC_A])->getLTM());
 
     if (pVecPos)
         m_vecAttachPosnOffset = *pVecPos;
@@ -3802,11 +3802,11 @@ CEntity* CPhysical::AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, RtQuat
     else
     {
         CMatrix matAB;
-        RwMatrix rwMatrixAB;
+        rw::Matrix rwMatrixAB;
         Invert(sourceMatrix, matAB);
         matAB *= GetMatrix();
         matAB.CopyToRwMatrix(&rwMatrixAB);
-        RtQuatConvertFromMatrix(&m_AttachQuat, &rwMatrixAB);
+        m_AttachQuat = rwMatrixAB.getRotation();
     }
 
     if (m_nPhysicalFlags.bInfiniteMass)

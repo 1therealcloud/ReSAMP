@@ -9,9 +9,9 @@
 #include "../RwStuff/TxdStore.h"
 #include "MBR/CustomCarEnvMapPipeline.h"
 
-RwTexture* CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
+rw::Texture* CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
 
-RwBool CCarFXRenderer::Initialise()
+rw::bool32 CCarFXRenderer::Initialise()
 {
     if (!CCustomCarEnvMapPipeline::CreatePipe())
         return FALSE;
@@ -25,7 +25,7 @@ void CCarFXRenderer::Shutdown()
     {
         if (ms_aDirtTextures[i])
         {
-            RwTextureDestroy(ms_aDirtTextures[i]);
+            ms_aDirtTextures[i]->destroy();
             ms_aDirtTextures[i] = NULL;
         }
     }
@@ -33,7 +33,7 @@ void CCarFXRenderer::Shutdown()
     CCustomCarEnvMapPipeline::DestroyPipe();
 }
 
-RwBool CCarFXRenderer::RegisterPlugins()
+rw::bool32 CCarFXRenderer::RegisterPlugins()
 {
     if (!CCustomCarEnvMapPipeline::RegisterPlugin())
         return FALSE;
@@ -46,31 +46,31 @@ void DoRWRenderHorizon()
     CClouds::RenderHorizon();
 }
 
-RpAtomic* CCarFXRenderer::CustomCarPipeAtomicSetup(RpAtomic* pAtomic)
+rw::Atomic* CCarFXRenderer::CustomCarPipeAtomicSetup(rw::Atomic* pAtomic)
 {
     return CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(pAtomic);
 }
 
-static RpAtomic* customCarPipelineSetupAtomicCB(RpAtomic* pAtomic, void* data)
+static rw::Atomic* customCarPipelineSetupAtomicCB(rw::Atomic* pAtomic, void* data)
 {
     return CCarFXRenderer::CustomCarPipeAtomicSetup(pAtomic);
 }
 
-RpClump* CCarFXRenderer::CustomCarPipeClumpSetup(RpClump* pClump)
+rw::Clump* CCarFXRenderer::CustomCarPipeClumpSetup(rw::Clump* pClump)
 {
-    RpClumpForAllAtomics(pClump, customCarPipelineSetupAtomicCB, NULL);
+    FORLIST(lnk, pClump->atomics) if (!customCarPipelineSetupAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
 
     return pClump;
 }
 
-RpAtomic* CCarFXRenderer::SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CCarFXRenderer::SetCustomFXAtomicRenderPipelinesVMICB(rw::Atomic* pAtomic, void* pData)
 {
     CustomCarPipeAtomicSetup(pAtomic);
 
     return pAtomic;
 }
 
-RwBool CCarFXRenderer::IsCCPCPipelineAttached(RpAtomic* pAtomic)
+rw::bool32 CCarFXRenderer::IsCCPCPipelineAttached(rw::Atomic* pAtomic)
 {
     uint32 pipeID = GetPipelineID(pAtomic);
     if (pipeID == CUSTOM_CAR_ENVMAP_PIPE_ID)
@@ -83,29 +83,29 @@ void CCarFXRenderer::SetFxEnvMapLightMult(float m)
     CCustomCarEnvMapPipeline::SetEnvMapLightingMult(m);
 }
 
-RwBool CCarFXRenderer::InitialiseDirtTexture()
+rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
 {
     int32 vehicleTxdId = CTxdStore::FindTxdSlot("vehicle");
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(vehicleTxdId);
 
-    RwTexture* pDirtTex;
-    pDirtTex = RwTextureRead("vehiclegrunge256", NULL);
-    RwTextureSetFilterMode(pDirtTex, rwFILTERLINEAR);
+    rw::Texture* pDirtTex;
+    pDirtTex = rw::Texture::read("vehiclegrunge256", NULL);
+    pDirtTex->setFilter(rw::Texture::LINEAR);
 
-    RwRaster* pOldDirtRaster = RwTextureGetRaster(pDirtTex);
+    rw::Raster* pOldDirtRaster = pDirtTex->raster;
 
     const int32 drDepth = 4;
-    const int32 drWidth = RwRasterGetWidth(pOldDirtRaster);
-    const int32 drHeight = RwRasterGetHeight(pOldDirtRaster);
+    const int32 drWidth = pOldDirtRaster->width;
+    const int32 drHeight = pOldDirtRaster->height;
 
     for (int32 i = 0; i < NUM_DIRT_TEXTURES; i++)
     {
         ms_aDirtTextures[i] = CClothesBuilder::CopyTexture(pDirtTex);
-        RwTextureSetName(ms_aDirtTextures[i], "vehiclegrunge256");
+        strncpy(ms_aDirtTextures[i]->name, "vehiclegrunge256", sizeof(ms_aDirtTextures[i]->name));
 
-        RwRaster* pDirtRaster = RwTextureGetRaster(ms_aDirtTextures[i]);
-        RwUInt8* pPixelData = RwRasterLock(pDirtRaster, 0, rwRASTERLOCKREADWRITE);
+        rw::Raster* pDirtRaster = ms_aDirtTextures[i]->raster;
+        uint8* pPixelData = pDirtRaster->lock(0, (rw::Raster::LOCKREAD | rw::Raster::LOCKWRITE));
 
         uint32 pixelIndex = 0;
         float scale, invScale;
@@ -128,7 +128,7 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
             }
         }
 
-        RwRasterUnlock(pDirtRaster);
+        pDirtRaster->unlock(0);
     }
 
     CTxdStore::PopCurrentTxd();
@@ -137,16 +137,16 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
 }
 
 // pData is the dirt level: the index of the dirt texture to use
-RpMaterial* CCarFXRenderer::MaterialRemapDirtCB(RpMaterial* pMaterial, void* pData)
+rw::Material* CCarFXRenderer::MaterialRemapDirtCB(rw::Material* pMaterial, void* pData)
 {
     uint32 dirtLevel = (uint32)(u_native)pData;
-    RwTexture* pTexture = RpMaterialGetTexture(pMaterial);
+    rw::Texture* pTexture = pMaterial->texture;
 
     if (pTexture)
     {
-        if (rwstrcmp(RwTextureGetName(pTexture), "vehiclegrunge256") == 0)
+        if (strcmp(pTexture->name, "vehiclegrunge256") == 0)
         {
-            RpMaterialSetTexture(pMaterial, ms_aDirtTextures[dirtLevel]);
+            pMaterial->setTexture(ms_aDirtTextures[dirtLevel]);
         }
     }
 
@@ -158,9 +158,9 @@ void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel)
     // every slot of the model's dirt materials (m_aDirtMaterials): 16 here, where Android has 64
     for (int32 i = 0; i < 16; i++)
     {
-        RpMaterial* pMaterial = pModelInfo->GetDirtMaterial(i);
+        rw::Material* pMaterial = pModelInfo->GetDirtMaterial(i);
 
         if (pMaterial)
-            RpMaterialSetTexture(pMaterial, ms_aDirtTextures[dirtLevel]);
+            pMaterial->setTexture(ms_aDirtTextures[dirtLevel]);
     }
 }

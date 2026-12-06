@@ -3,7 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwcore.h>
 
 class CPed;
 class CRGBA;
@@ -18,7 +17,7 @@ class CRGBA;
 class CPostEffects
 {
 public:
-    static RwRGBAReal m_fInfraredVisionHeatObjectCol;
+    static rw::RGBAf m_fInfraredVisionHeatObjectCol;
 
 private:
     static float m_fWaterFXStartUnderWaterness;
@@ -51,31 +50,31 @@ public:
     static bool m_waterEnable;
     struct imf
     {
-        RwReal screenZ;                      // 0x0
-        RwReal recipCameraZ;                 // 0x4
-        RwRaster* pRasterDrawBuffer;         // 0x8
+        float screenZ;                      // 0x0
+        float recipCameraZ;                 // 0x4
+        rw::Raster* pRasterDrawBuffer;         // 0x8
         int32 sizeDrawBufferX;               // 0xc
         int32 sizeDrawBufferY;               // 0x10
-        RwReal fFrontBufferU1;               // 0x14
-        RwReal fFrontBufferV1;               // 0x18
-        RwReal fFrontBufferU2;               // 0x1c
-        RwReal fFrontBufferV2;               // 0x20
-        RwIm2DVertex triangle[3];            // 0x24
-        RwReal uMinTri;                      // 0x78
-        RwReal uMaxTri;                      // 0x7c
-        RwReal vMinTri;                      // 0x80
-        RwReal vMaxTri;                      // 0x84
-        RwIm2DVertex quad[6];                // 0x88
-        RwBlendFunction blendSrc;            // 0x130
-        RwBlendFunction blendDst;            // 0x134
-        RwBool bFog;                         // 0x138
-        RwCullMode cullMode;                 // 0x13c
-        RwBool bZTest;                       // 0x140
-        RwBool bZWrite;                      // 0x144
-        RwShadeMode shadeMode;               // 0x148
-        RwBool bVertexAlpha;                 // 0x14c
-        RwTextureAddressMode textureAddress; // 0x150
-        RwTextureFilterMode textureFilter;   // 0x154
+        float fFrontBufferU1;               // 0x14
+        float fFrontBufferV1;               // 0x18
+        float fFrontBufferU2;               // 0x1c
+        float fFrontBufferV2;               // 0x20
+        rw::RWDEVICE::Im2DVertex triangle[3];            // 0x24
+        float uMinTri;                      // 0x78
+        float uMaxTri;                      // 0x7c
+        float vMinTri;                      // 0x80
+        float vMaxTri;                      // 0x84
+        rw::RWDEVICE::Im2DVertex quad[6];                // 0x88
+        rw::BlendFunction blendSrc;            // 0x130
+        rw::BlendFunction blendDst;            // 0x134
+        rw::bool32 bFog;                         // 0x138
+        rw::CullMode cullMode;                 // 0x13c
+        rw::bool32 bZTest;                       // 0x140
+        rw::bool32 bZWrite;                      // 0x144
+        uint32 shadeMode;                    // 0x148, unused: librw has no shade mode
+        rw::bool32 bVertexAlpha;                 // 0x14c
+        rw::Texture::Addressing textureAddress; // 0x150
+        rw::Texture::FilterMode textureFilter;   // 0x154
     };
     static CPostEffects::imf ms_imf;
     static void FilterFX_StoreAndSetDayNightBalance();
@@ -95,9 +94,9 @@ public:
     // not declared: libGTASA's ShouldSeamRemoverBeUsed, SeamRemoverBegin, SeamRemoverEnd and ResetRwRenderState
     // (its PostEffects.h:385-389), which PC has no code of; it has the seam remover's six statics, unread (#2746, mvt)
     static void Render();
-    static void ColourFilter(RwRGBA col1, RwRGBA col2);
-    static void NightVision(RwRGBA colour);
-    static void InfraredVision(RwRGBA colour, RwRGBA colourMain);
+    static void ColourFilter(rw::RGBA col1, rw::RGBA col2);
+    static void NightVision(rw::RGBA colour);
+    static void InfraredVision(rw::RGBA colour, rw::RGBA colourMain);
     static void InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed);
     static void InfraredVisionRestoreLightsForHeatObjects();
     static void HeatHazeFXInit();
@@ -108,17 +107,17 @@ public:
     static void Fog();
     // libGTASA's DWARF declares this (PostEffects.h:425); no libGTASA unit defines it: a payment (#3499)
     static void SpeedFXUserFlag(bool);
-    static void SetFilterMainColour(RwRaster* pRaster, RwRGBA colour);
+    static void SetFilterMainColour(rw::Raster* pRaster, rw::RGBA colour);
     // libGTASA's DWARF declares this (PostEffects.h:438); no libGTASA unit defines it: a payment (#3499)
     static void FilterFX_SetConstantParametersForTimeCycle();
     static void Grain(int32 strengthMask, bool update);
-    static void UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq);
+    static void UnderWaterRipple(rw::RGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq);
     static void Update();
     static void ImmediateModeFilterStuffInitialize();
-    static void DrawQuad(RwReal xPos, RwReal yPos, RwReal xSize, RwReal ySize, RwUInt8 r, RwUInt8 g, RwUInt8 b, RwUInt8 a, RwRaster* pRaster);
-    static void DrawQuadSetUVs(RwReal u1, RwReal v1, RwReal u2, RwReal v2, RwReal u3, RwReal v3, RwReal u4, RwReal v4);
+    static void DrawQuad(float xPos, float yPos, float xSize, float ySize, uint8 r, uint8 g, uint8 b, uint8 a, rw::Raster* pRaster);
+    static void DrawQuadSetUVs(float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4);
     static void DrawQuadSetDefaultUVs();
-    static RwRaster* RasterCreatePostEffects(RwRect rect);
+    static rw::Raster* RasterCreatePostEffects(rw::Rect rect);
 
     static bool m_bInCutscene;
     static bool m_bDarknessFilter;
@@ -130,11 +129,11 @@ public:
     static float m_VisionFXDayNightBalance;
 
 private:
-    static RwRaster* pRasterFrontBuffer;
+    static rw::Raster* pRasterFrontBuffer;
 
 public:
     // PC only: the grain texture Initialise makes and Close destroys
-    static RwRaster* m_pGrainRaster;
+    static rw::Raster* m_pGrainRaster;
 
 private:
     static bool m_bRainEnable;
@@ -150,7 +149,7 @@ public:
     static int32 m_HeatHazeFXScanSizeY;
     static int32 m_HeatHazeFXRenderSizeX;
     static int32 m_HeatHazeFXRenderSizeY;
-    static RwRGBA m_CCTVcol;
+    static rw::RGBA m_CCTVcol;
     static float m_fInfraredVisionFilterRadius;
     static int32 m_SpeedFXAlpha;
     static bool m_bHeatHazeMaskModeTest;
@@ -181,10 +180,10 @@ public:
     {
         m_bSpeedFXUserFlagCurrentFrame = false;
     }
-    static RwRGBA m_NightVisionMainCol;
+    static rw::RGBA m_NightVisionMainCol;
     static int32 m_NightVisionGrainStrength;
-    static RwRGBA m_InfraredVisionCol;
-    static RwRGBA m_InfraredVisionMainCol;
+    static rw::RGBA m_InfraredVisionCol;
+    static rw::RGBA m_InfraredVisionMainCol;
     static int32 m_InfraredVisionGrainStrength;
     static bool m_bRadiosityBypassTimeCycleIntensityLimit;
     static int32 m_RadiosityIntensityLimit;
@@ -197,7 +196,7 @@ private:
     static int32 m_grainStrength;
     static bool m_bWaterDepthDarkness;
     static float m_fWaterFullDarknessDepth;
-    static RwRGBA m_waterCol;
+    static rw::RGBA m_waterCol;
     static int32 m_waterStrength;
     static float m_waterSpeed;
     static float m_waterFreq;
@@ -222,12 +221,12 @@ public:
     // read this header: with the eight above alone 51b850 and 5bd830 differ, and with these all five match (the
     // number of declarations here swept with try-func.py, docs/journal/2026-11-19-2219-dat4-*)
     static void HighlightGlow(int32, int32, int32, int32, bool);
-    static void MotionBlur(int32, float, RwTexture*, RwReal);
-    static void OutofFocus(int32, RwTexture*, RwReal, RwInt32);
-    static void SetGrayScaleCLUTRaster256(RwTexture*, int32, bool);
+    static void MotionBlur(int32, float, rw::Texture*, float);
+    static void OutofFocus(int32, rw::Texture*, float, int32);
+    static void SetGrayScaleCLUTRaster256(rw::Texture*, int32, bool);
     // libGTASA's DWARF declares this (PostEffects.h:452); no libGTASA unit defines it: a payment (#2103)
     static void RainDropFilter();
-    static uint32 GetRasterInfo(RwRaster*, int32&, int32&);
+    static uint32 GetRasterInfo(rw::Raster*, int32&, int32&);
     // libGTASA's DWARF declares this (PostEffects.h:457, returning uint32 as Android's :77 does); no libGTASA unit
     // defines it: a payment (#2103)
     static uint32 GetZBufferRasterInfo(int32&);
@@ -235,7 +234,7 @@ public:
     static void InitDMAPkt();
     // libGTASA's DWARF declares this (PostEffects.h:460); no libGTASA unit defines it: a payment (#2103)
     static void SetUpVideoModeForEngine();
-    static void DepthOfFieldWithZFog(RwRGBA);
+    static void DepthOfFieldWithZFog(rw::RGBA);
     static void HeatHaze(bool);
     static void FlashBang(int32);
     static void SmokeyFilter(int32);
@@ -260,8 +259,8 @@ private:
 
 public:
     // libGTASA's DWARF declares this (PostEffects.h:689); no libGTASA unit defines it: a payment (#2103)
-    static void SetDMAPkt(RwUInt128*);
+    static void SetDMAPkt(void*);
 
 private:
-    static RwUInt128* m_pDmaPkt;
+    static void* m_pDmaPkt;
 };

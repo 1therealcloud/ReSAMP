@@ -106,7 +106,7 @@ bool CTaskSimpleHitHead::ProcessPed(CPed* pPed)
 
 void CTaskSimpleHitHead::StartAnim(CPed* pPed)
 {
-    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_WALL, 8.0f);
+    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_WALL, 8.0f);
     m_pAnim->SetFinishCallback(FinishAnimHitHeadCB, this);
 }
 
@@ -163,7 +163,7 @@ bool CTaskSimpleEvasiveStep::ProcessPed(CPed* pPed)
 
 void CTaskSimpleEvasiveStep::StartAnim(CPed* pPed)
 {
-    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_STEP, 8.0f);
+    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_STEP, 8.0f);
     m_pAnim->ClearFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
     m_pAnim->SetFinishCallback(FinishAnimEvasiveStepCB, this);
 }
@@ -287,7 +287,7 @@ bool CTaskSimpleEvasiveDive::ProcessPed(CPed* pPed)
 void CTaskSimpleEvasiveDive::StartAnim(CPed* pPed)
 {
     pPed->Say(CONTEXT_GLOBAL_DODGE, 0, 1.0f, false, false, false);
-    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_DIVE, 8.0f);
+    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_DIVE, 8.0f);
     m_pAnim->SetFinishCallback(FinishAnimEvasiveDiveCB, this);
 }
 
@@ -316,7 +316,7 @@ bool CTaskComplexEvasiveDiveAndGetUp::MakeAbortable(CPed* pPed, const int iPrior
     const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
     if (b && iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_EVADE_DIVE);
+        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_EVADE_DIVE);
         if (pAnim)
             pAnim->SetBlendDelta(-1000.0f);
     }

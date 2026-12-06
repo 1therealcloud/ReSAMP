@@ -4,9 +4,6 @@
 #include "../Task/TaskAttack.h"
 #include "Ped.h"
 
-#include <rphanim.h>
-#include <rpworld.h>
-#include <rwcore.h>
 
 #include <stdio.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)
@@ -29,7 +26,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "PedIntelligence.h"
 
-RpClump* pNastyClump;
+rw::Clump* pNastyClump;
 // The file's .data (8d21f8, 8-aligned as cl aligns an array), ahead of KillPedWithCar's statics. LINK lays out an
 // object's .data in one run, and the original has these between Ped.cpp's and PedGeometryAnalyser.cpp's, around
 // gArse1, so they're this file's. Nothing reads the two arrays, and neither Android nor libGTASA has them.
@@ -46,39 +43,39 @@ int32 gaUnusedFightAnims[2][17] = {
      ANIM_STD_WEAPON_CROUCH_LEFT, ANIM_STD_WEAPON_CROUCH_BACK, ANIM_STD_WEAPON_CROUCH_RIGHT},
 };
 
-RwObject* SetPedAtomicVisibilityCB(RwObject* pObject, void* pData)
+rw::Object* SetPedAtomicVisibilityCB(rw::Object* pObject, void* pData)
 {
     if (pData == NULL)
-        rwObjectSetFlags(pObject, 0);
+        pObject->flags = 0;
     return pObject;
 }
 
-RwFrame* RecurseFrameChildrenVisibilityCB(RwFrame* pFrame, void* pData)
+rw::Frame* RecurseFrameChildrenVisibilityCB(rw::Frame* pFrame, void* pData)
 {
-    RwFrameForAllObjects(pFrame, SetPedAtomicVisibilityCB, pData);
-    RwFrameForAllChildren(pFrame, RecurseFrameChildrenVisibilityCB, NULL);
+    FORLIST(lnk, pFrame->objectList) if (!SetPedAtomicVisibilityCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), pData)) break;
+    pFrame->forAllChildren(RecurseFrameChildrenVisibilityCB, NULL);
     return pFrame;
 }
 
-RwObject* CloneAtomicToFrameCB(RwObject* pObject, void* pData)
+rw::Object* CloneAtomicToFrameCB(rw::Object* pObject, void* pData)
 {
-    RpAtomic* pCurrentAtomic;
-    pCurrentAtomic = RpAtomicClone((RpAtomic*)pObject);
-    RpAtomicSetFrame(pCurrentAtomic, (RwFrame*)pData);
-    RpClumpAddAtomic(pNastyClump, pCurrentAtomic);
+    rw::Atomic* pCurrentAtomic;
+    pCurrentAtomic = ((rw::Atomic*)pObject)->clone();
+    pCurrentAtomic->setFrame((rw::Frame*)pData);
+    pNastyClump->addAtomic(pCurrentAtomic);
     CVisibilityPlugins::SetAtomicRenderCallback(pCurrentAtomic, NULL);
     return pObject;
 }
 
-RwFrame* RecurseFrameChildrenToCloneCB(RwFrame* pFrame, void* pData)
+rw::Frame* RecurseFrameChildrenToCloneCB(rw::Frame* pFrame, void* pData)
 {
-    RwFrame* pParentCloneFrame = (RwFrame*)pData;
-    RwFrame* pNewCloneFrame = RwFrameCreate();
-    RwFrameAddChild(pParentCloneFrame, pNewCloneFrame);
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
-    RwFrameTransform(pNewCloneFrame, pMatrix, rwCOMBINEREPLACE);
-    RwFrameForAllObjects(pFrame, CloneAtomicToFrameCB, pNewCloneFrame);
-    RwFrameForAllChildren(pFrame, RecurseFrameChildrenToCloneCB, pNewCloneFrame);
+    rw::Frame* pParentCloneFrame = (rw::Frame*)pData;
+    rw::Frame* pNewCloneFrame = rw::Frame::create();
+    pParentCloneFrame->addChild(pNewCloneFrame);
+    rw::Matrix* pMatrix = (&pFrame->matrix);
+    pNewCloneFrame->transform(pMatrix, rw::COMBINEREPLACE);
+    FORLIST(lnk, pFrame->objectList) if (!CloneAtomicToFrameCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), pNewCloneFrame)) break;
+    pFrame->forAllChildren(RecurseFrameChildrenToCloneCB, pNewCloneFrame);
     return pNewCloneFrame;
 }
 
@@ -106,7 +103,7 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 
     for (int32 i = 0; i < 34; i++)
     {
-        pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_WEAPON_ATTACK);
+        pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_WEAPON_ATTACK);
         if (pAnim)
         {
             pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -118,16 +115,16 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
     }
 
     if (bFoundNonPartial)
-        CAnimManager::BlendAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
+        CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
 }
 
 uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 {
     CVector vec(0.0f, 0.0f, 0.0f);
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
-    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
-    RwMatrix* pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
-    RwV3dTransformPoints((RwV3d*)&vec, (RwV3d*)&vec, 1, pMatrix);
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
+    int32 bone = pHierarchy->getIndex(m_aPedFrames[PED_HEAD]->boneTag);
+    rw::Matrix* pMatrix = pHierarchy->matrices + bone;
+    rw::V3d::transformPoints((rw::V3d*)&vec, (rw::V3d*)&vec, 1, pMatrix);
 
     if (vec.z > GetPosition().z + fTestHeight)
         return true;
@@ -371,7 +368,7 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
             event.SetAnimInfo(ANIM_STD_PED, nAnim, fAnimBlendSpeed, fAnimPlaySpeed);
             if (bAddAnims)
             {
-                CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, nAnim, fAnimBlendSpeed);
+                CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, nAnim, fAnimBlendSpeed);
                 pAnim->SetSpeed(fAnimPlaySpeed);
                 event.SetAnimAdded();
             }
@@ -416,7 +413,7 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
             event.SetAnimInfo(ANIM_STD_PED, nAnim, 8.0f, 1.0f);
             if (bAddAnims)
             {
-                CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
+                CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
                 pAnim->SetSpeed(1.0f);
                 event.SetAnimAdded();
             }

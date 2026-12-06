@@ -114,7 +114,7 @@ void CFallingGlassPane::Update()
                 // libGTASA's DWARF declares colGlass as a CRGBA (232; Android's CRGBA(255, 255, 255,
                 // 32)): this binary stores the four bytes here, and its CRGBA constructor is out of line (color.cpp,
                 // 7170c0); with `CRGBA colGlass(...)` cl differs (157 bytes)
-                RwRGBA colGlass = {255, 255, 255, 32};
+                rw::RGBA colGlass = {255, 255, 255, 32};
                 float size;
 
                 size = CGeneral::GetRandomNumberInRange(0.02f, 0.06f);
@@ -173,14 +173,14 @@ void CGlass::RenderHiLightPolys()
 {
     if (TempBufferVerticesStoredHiLight)
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)RwTextureGetRaster(gpShadowExplosionTex));
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpShadowExplosionTex->raster);
 
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStoredHiLight, NULL, rwIM3D_VERTEXUV))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStoredHiLight, NULL, rw::im3d::VERTEXUV);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStoredHiLight);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStoredHiLight);
+            rw::im3d::End();
         }
 
         TempBufferIndicesStoredHiLight = 0;
@@ -192,15 +192,14 @@ void CGlass::RenderShatteredPolys()
 {
     if (TempBufferVerticesStoredShattered != GLASS_SHATTERED_FIRST_VERTEX)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)RwTextureGetRaster(gpCrackedGlassTex));
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCrackedGlassTex->raster);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
-        if (RwIm3DTransform(&TempVertexBuffer.m_3d[GLASS_SHATTERED_FIRST_VERTEX], TempBufferVerticesStoredShattered - GLASS_SHATTERED_FIRST_VERTEX, NULL, rwIM3D_VERTEXUV))
+        rw::im3d::Transform(&TempVertexBuffer.m_3d[GLASS_SHATTERED_FIRST_VERTEX], TempBufferVerticesStoredShattered - GLASS_SHATTERED_FIRST_VERTEX, NULL, rw::im3d::VERTEXUV);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_SHATTERED_FIRST_INDEX],
-                                         TempBufferIndicesStoredShattered - GLASS_SHATTERED_FIRST_INDEX);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_SHATTERED_FIRST_INDEX], TempBufferIndicesStoredShattered - GLASS_SHATTERED_FIRST_INDEX);
+            rw::im3d::End();
         }
 
         TempBufferVerticesStoredShattered = GLASS_SHATTERED_FIRST_VERTEX;
@@ -212,15 +211,14 @@ void CGlass::RenderReflectionPolys()
 {
     if (TempBufferVerticesStoredReflection != GLASS_REFLECTION_FIRST_VERTEX)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)RwTextureGetRaster(gpShadowHeadLightsTex));
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpShadowHeadLightsTex->raster);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
-        if (RwIm3DTransform(&TempVertexBuffer.m_3d[GLASS_REFLECTION_FIRST_VERTEX], TempBufferVerticesStoredReflection - GLASS_REFLECTION_FIRST_VERTEX, NULL, rwIM3D_VERTEXUV))
+        rw::im3d::Transform(&TempVertexBuffer.m_3d[GLASS_REFLECTION_FIRST_VERTEX], TempBufferVerticesStoredReflection - GLASS_REFLECTION_FIRST_VERTEX, NULL, rw::im3d::VERTEXUV);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_REFLECTION_FIRST_INDEX],
-                                         TempBufferIndicesStoredReflection - GLASS_REFLECTION_FIRST_INDEX);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_REFLECTION_FIRST_INDEX], TempBufferIndicesStoredReflection - GLASS_REFLECTION_FIRST_INDEX);
+            rw::im3d::End();
         }
 
         TempBufferVerticesStoredReflection = GLASS_REFLECTION_FIRST_VERTEX;
@@ -325,15 +323,15 @@ void CFallingGlassPane::Render()
         Alpha = MAX(64, Alpha);
     }
 
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight], Alpha, Alpha, Alpha, Alpha);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1], Alpha, Alpha, Alpha, Alpha);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2], Alpha, Alpha, Alpha, Alpha);
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight], 0.5f);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight], 0.5f);
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1], 0.5f);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1], 0.6f);
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2], 0.6f);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2], 0.6f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight].setColor(Alpha, Alpha, Alpha, Alpha);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1].setColor(Alpha, Alpha, Alpha, Alpha);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2].setColor(Alpha, Alpha, Alpha, Alpha);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight].setU(0.5f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight].setV(0.5f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1].setU(0.5f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1].setV(0.6f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2].setU(0.6f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2].setV(0.6f);
 
     Coors1 = Matrix * CVector(CoorsWithTriangle[TriangleType * 6] - CentersWithTriangle[TriangleType * 2], 0.0f,
                               CoorsWithTriangle[TriangleType * 6 + 1] - CentersWithTriangle[TriangleType * 2 + 1]);
@@ -342,9 +340,15 @@ void CFallingGlassPane::Render()
     Coors3 = Matrix * CVector(CoorsWithTriangle[TriangleType * 6 + 4] - CentersWithTriangle[TriangleType * 2], 0.0f,
                               CoorsWithTriangle[TriangleType * 6 + 5] - CentersWithTriangle[TriangleType * 2 + 1]);
 
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight], Coors1.x, Coors1.y, Coors1.z);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1], Coors2.x, Coors2.y, Coors2.z);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2], Coors3.x, Coors3.y, Coors3.z);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight].setX(Coors1.x);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight].setY(Coors1.y);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight].setZ(Coors1.z);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1].setX(Coors2.x);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1].setY(Coors2.y);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 1].setZ(Coors2.z);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2].setX(Coors3.x);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2].setY(Coors3.y);
+    TempVertexBuffer.m_3d[TempBufferVerticesStoredHiLight + 2].setZ(Coors3.z);
 
     TempBufferRenderIndexList[TempBufferIndicesStoredHiLight] = TempBufferVerticesStoredHiLight;
     TempBufferRenderIndexList[TempBufferIndicesStoredHiLight + 1] = TempBufferVerticesStoredHiLight + 1;
@@ -370,19 +374,25 @@ void CFallingGlassPane::Render()
             Alpha = (1.0f - (Dist - 30.0f) / 10.0f) * 140.0f;
         }
 
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered], Alpha, Alpha, Alpha, Alpha);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1], Alpha, Alpha, Alpha, Alpha);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2], Alpha, Alpha, Alpha, Alpha);
-        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered], CoorsWithTriangle[TriangleType * 6] * ScaleShatteredTexture * 4.0f);
-        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered], CoorsWithTriangle[TriangleType * 6 + 1] * ScaleShatteredTexture * 4.0f);
-        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1], CoorsWithTriangle[TriangleType * 6 + 2] * ScaleShatteredTexture * 4.0f);
-        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1], CoorsWithTriangle[TriangleType * 6 + 3] * ScaleShatteredTexture * 4.0f);
-        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2], CoorsWithTriangle[TriangleType * 6 + 4] * ScaleShatteredTexture * 4.0f);
-        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2], CoorsWithTriangle[TriangleType * 6 + 5] * ScaleShatteredTexture * 4.0f);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered].setColor(Alpha, Alpha, Alpha, Alpha);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1].setColor(Alpha, Alpha, Alpha, Alpha);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2].setColor(Alpha, Alpha, Alpha, Alpha);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered].setU(CoorsWithTriangle[TriangleType * 6] * ScaleShatteredTexture * 4.0f);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered].setV(CoorsWithTriangle[TriangleType * 6 + 1] * ScaleShatteredTexture * 4.0f);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1].setU(CoorsWithTriangle[TriangleType * 6 + 2] * ScaleShatteredTexture * 4.0f);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1].setV(CoorsWithTriangle[TriangleType * 6 + 3] * ScaleShatteredTexture * 4.0f);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2].setU(CoorsWithTriangle[TriangleType * 6 + 4] * ScaleShatteredTexture * 4.0f);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2].setV(CoorsWithTriangle[TriangleType * 6 + 5] * ScaleShatteredTexture * 4.0f);
 
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered], Coors1.x, Coors1.y, Coors1.z);
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1], Coors2.x, Coors2.y, Coors2.z);
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2], Coors3.x, Coors3.y, Coors3.z);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered].setX(Coors1.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered].setY(Coors1.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered].setZ(Coors1.z);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1].setX(Coors2.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1].setY(Coors2.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 1].setZ(Coors2.z);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2].setX(Coors3.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2].setY(Coors3.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStoredShattered + 2].setZ(Coors3.z);
 
         TempBufferRenderIndexList[TempBufferIndicesStoredShattered] = TempBufferVerticesStoredShattered - GLASS_SHATTERED_FIRST_VERTEX;
         TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 1] = TempBufferVerticesStoredShattered - GLASS_SHATTERED_FIRST_VERTEX + 1;
@@ -741,14 +751,14 @@ void CGlass::Render()
     TempBufferVerticesStoredReflection = GLASS_REFLECTION_FIRST_VERTEX;
     TempBufferIndicesStoredReflection = GLASS_REFLECTION_FIRST_INDEX;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void*)RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
                                                               CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 
     for (int32 C = 0; C < NUM_GLASS_PANES; C++)
     {
@@ -762,11 +772,11 @@ void CGlass::Render()
     RenderShatteredPolys();
     RenderReflectionPolys();
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 }
 
 void CGlass::BreakGlassPhysically(CVector Coors, float Radius)

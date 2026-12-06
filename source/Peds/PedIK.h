@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwcore.h>
 
 struct AnimBlendFrameData;
 class CPed;
@@ -58,9 +57,9 @@ class CPedIK
     static LimbMovementInfo ms_lowerArmInfo;
 
 public:
-    static RwV3d XaxisIK;
-    static RwV3d YaxisIK;
-    static RwV3d ZaxisIK;
+    static rw::V3d XaxisIK;
+    static rw::V3d YaxisIK;
+    static rw::V3d ZaxisIK;
 
 private:
     MoveLimbResult MoveLimb(LimbOrientation& limb, float yaw, float pitch, LimbMovementInfo& limbInfo);

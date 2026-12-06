@@ -485,16 +485,16 @@ bool CScriptState::IsPedStopped(CPed* pPedToCheck)
         {
             CAnimBlendAssociation* pTempAnim;
 
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
             if (pTempAnim)
                 return FALSE;
         }

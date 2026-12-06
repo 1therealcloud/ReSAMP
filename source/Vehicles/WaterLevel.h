@@ -4,7 +4,6 @@
 #include "../Collision/ColData.h"
 #include "../Core/dma.h"
 
-#include <rwcore.h>
 
 class CVector;
 class CVector2D;
@@ -196,8 +195,8 @@ public:
     static int32 m_WaterFogDensity;
     static float m_fWaterFogHeight;
     // Android's are CRGBAs, but PC's hold their colours as static data, which CRGBA's out-of-line constructor can't give
-    static RwRGBA m_WaterFogCol;
-    static RwRGBA m_WaterFogInsideCol;
+    static rw::RGBA m_WaterFogCol;
+    static rw::RGBA m_WaterFogInsideCol;
     static float m_fWaterFogInsideFadeSpeed;
     struct waterFog
     {
@@ -272,4 +271,4 @@ public:
 };
 
 // WaterLevel.cpp's (C linkage, as WaterLevel.cpp defines it): gpWaterTex's raster, which the boats draw with
-extern "C" RwRaster* gpWaterRaster;
+extern "C" rw::Raster* gpWaterRaster;

@@ -7,7 +7,6 @@
 #include "Task.h"
 #include "TaskTypes.h"
 
-#include <rwcore.h>
 
 class CEntity;
 class CEvent;
@@ -231,6 +230,6 @@ private:
     void ProcessSwimAnims(CPed* pPed);
     void ProcessSwimmingResistance(CPed* pPed);
     void ProcessEffects(CPed* pPed);
-    void CreateFxSystem(CPed* pPed, RwMatrix* pMat);
+    void CreateFxSystem(CPed* pPed, rw::Matrix* pMat);
     void DestroyFxSystem();
 };

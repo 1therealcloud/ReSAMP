@@ -21,7 +21,7 @@ void CObjectMaterialText::GetMaterialSize(uint8 materialSize, int* width, int* h
     *height = sizes[index][1];
 }
 
-RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, uint8 fontSize, uint8 materialSize, uint32 fontColor, uint32 backgroundColor, uint8 bold,
+rw::Texture* CObjectMaterialText::Create(const char* text, const char* fontFace, uint8 fontSize, uint8 materialSize, uint32 fontColor, uint32 backgroundColor, uint8 bold,
                                        uint8 align)
 {
     int width, height;
@@ -69,14 +69,14 @@ RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, u
     DrawTextA(dc, plain, -1, &rect, format & ~DT_VCENTER);
     GdiFlush();
 
-    RwTexture* texture = nullptr;
-    RwRaster* raster = RwRasterCreate(width, height, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+    rw::Texture* texture = nullptr;
+    rw::Raster* raster = rw::Raster::create(width, height, 32, rw::Raster::TEXTURE | rw::Raster::C8888);
     if (raster)
     {
-        RwUInt8* pixels = RwRasterLock(raster, 0, rwRASTERLOCKWRITE);
+        uint8* pixels = raster->lock(0, rw::Raster::LOCKWRITE);
         if (pixels)
         {
-            int stride = RwRasterGetStride(raster);
+            int stride = raster->stride;
             float fa = (fontColor >> 24) / 255.0f;
             for (int y = 0; y < height; y++)
             {
@@ -99,13 +99,13 @@ RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, u
                     dst[x] = out;
                 }
             }
-            RwRasterUnlock(raster);
+            raster->unlock(0);
         }
-        texture = RwTextureCreate(raster);
+        texture = rw::Texture::create(raster);
         if (texture)
-            RwTextureSetFilterMode(texture, rwFILTERLINEAR);
+            texture->setFilter(rw::Texture::LINEAR);
         else
-            RwRasterDestroy(raster);
+            raster->destroy();
     }
 
     SelectObject(dc, oldFont);

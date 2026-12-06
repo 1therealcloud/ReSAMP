@@ -96,7 +96,7 @@ void CGuiFont::Release()
     for (int i = 0; i < m_nPages; i++)
     {
         if (m_pages[i].raster)
-            RwRasterDestroy(m_pages[i].raster);
+            m_pages[i].raster->destroy();
         free(m_pages[i].alpha);
     }
     memset(m_pages, 0, sizeof(m_pages));
@@ -165,7 +165,7 @@ bool CGuiFont::AllocGlyph(int w, int h, Glyph& glyph)
     {
         if (m_nPages == MAX_PAGES)
             return false;
-        RwRaster* raster = RwRasterCreate(PAGE_SIZE, PAGE_SIZE, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+        rw::Raster* raster = rw::Raster::create(PAGE_SIZE, PAGE_SIZE, 32, rw::Raster::TEXTURE | rw::Raster::C8888);
         if (!raster)
             return false;
         page = &m_pages[m_nPages++];
@@ -410,10 +410,10 @@ void CGuiFont::Flush()
         Page& page = m_pages[p];
         if (!page.dirty)
             continue;
-        RwUInt8* pixels = RwRasterLock(page.raster, 0, rwRASTERLOCKWRITE);
+        uint8* pixels = page.raster->lock(0, rw::Raster::LOCKWRITE);
         if (pixels)
         {
-            int stride = RwRasterGetStride(page.raster);
+            int stride = page.raster->stride;
             for (int y = 0; y < PAGE_SIZE; y++)
             {
                 uint32* row = (uint32*)(pixels + y * stride);
@@ -421,23 +421,23 @@ void CGuiFont::Flush()
                 for (int x = 0; x < PAGE_SIZE; x++)
                     row[x] = ((uint32)alpha[x] << 24) | 0xffffff;
             }
-            RwRasterUnlock(page.raster);
+            page.raster->unlock(0);
         }
         page.dirty = false;
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     const int batch = 256;
-    static RwIm2DVertex verts[batch * 6];
+    static rw::RWDEVICE::Im2DVertex verts[batch * 6];
     for (int p = 0; p < m_nPages; p++)
     {
         int n = 0;
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)m_pages[p].raster);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, m_pages[p].raster);
         for (size_t i = 0; i < s_fontQuads.size(); i++)
         {
             const GlyphQuad& q = s_fontQuads[i];
@@ -454,12 +454,12 @@ void CGuiFont::Flush()
             n += 6;
             if (n == batch * 6)
             {
-                RwIm2DRenderPrimitive(rwPRIMTYPETRILIST, verts, n);
+                rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
                 n = 0;
             }
         }
         if (n)
-            RwIm2DRenderPrimitive(rwPRIMTYPETRILIST, verts, n);
+            rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
     }
     s_fontQuads.clear();
 }

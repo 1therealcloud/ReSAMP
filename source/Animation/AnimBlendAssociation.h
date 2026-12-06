@@ -11,7 +11,7 @@
 #undef GetCurrentTime
 #endif
 
-struct RpClump;
+struct rw::Clump;
 
 class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
@@ -41,9 +41,9 @@ class CAnimBlendStaticAssociation
 
 public:
     CAnimBlendStaticAssociation();
-    CAnimBlendStaticAssociation(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
+    CAnimBlendStaticAssociation(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
     virtual ~CAnimBlendStaticAssociation();
-    void Init(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
+    void Init(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
     void AllocateSequenceArray(int32 num);
     void FreeSequenceArray();
     CAnimBlendHierarchy* GetAnimHierarchy()
@@ -164,14 +164,14 @@ class CAnimBlendAssociation
 
 public:
     CAnimBlendAssociation();
-    CAnimBlendAssociation(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
+    CAnimBlendAssociation(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
     CAnimBlendAssociation(CAnimBlendAssociation& assoc);
     explicit CAnimBlendAssociation(CAnimBlendStaticAssociation& assoc);
     virtual ~CAnimBlendAssociation();
     // GetFlags, GetNumNodes, SetAnimId, SetAnimGrp, GetCallbackFunction, HasNoFinishCallback and GetCallBackDataPtr below
     // are unused
     void CheckValidity();
-    void Init(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
+    void Init(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
     void Init(CAnimBlendAssociation& assoc);
     void Init(CAnimBlendStaticAssociation& assoc);
     void AllocateAnimBlendNodeArray(int32 num);

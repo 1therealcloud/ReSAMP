@@ -1,16 +1,10 @@
 #include <windows.h>
 
-#include <ddraw.h>
-#include <rwcore.h>
-#include <rwplcore.h>
-
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// Direct3D 9 (the DirectX 9.0b SDK's)
 #include <SDL3/SDL.h>
-#include <d3d9.h>
 // WinMain is the game's own, sdl only registers the window class
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
@@ -45,33 +39,27 @@
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
 // (c8cf68); the header constants, gamma and AllValidWinJoys follow them
-RwBool bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
-RwUInt32 dwTimeStampLow;  // real name unknown: named from its use in psSelectDevice (was unk_c92108)
-RwUInt32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
-static RwBool multiMonitor;
+rw::bool32 bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
+uint32 dwTimeStampLow;  // real name unknown: named from its use in psSelectDevice (was unk_c92108)
+uint32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
+static rw::bool32 multiMonitor;
 // Android has these as GsubSysInfo, GnumSubSystems (not a monitor count, in spite of its label) and GcurSel
-RwInt32 uiAdapter;
-RwInt32 monitorCount;
+int32 uiAdapter;
+int32 monitorCount;
 // real name unknown: named from its use in WinMain's message loop and isForegroundWindow (was unk_c920ec)
-RwBool bWindowActive;
-RwBool bRWInitialised;
+rw::bool32 bWindowActive;
+rw::bool32 bRWInitialised;
 extern "C"
 {
     char** arrayOfVideomode;
 }
-bool bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
 // libGTASA's int PC_Scratch[16384] (osw.cpp:142); PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it
 // is that long), so 4096 ints. The bytes can't tell this from a byte array of 16384: Android's indices at four sites
 // (Renderer's &PC_Scratch[24] and [8192], ClothesBuilder's [1024], entryexits' [256]) are PC's uint8 offsets, as a byte
 // array with Android's text gives, while CollisionPlugin reads PC_Scratch[0] and [8] as ints (aud19)
 int32 PC_Scratch[4096];
-extern "C"
-{
-    D3DGAMMARAMP gammaTable;
-    D3DGAMMARAMP savedGamma;
-}
 uint32 gGameState;
-RwSubSystemInfo subsystemInfo[16];
+rw::SubSystemInfo subsystemInfo[16];
 float padY1;
 float padX1;
 float padY2;
@@ -97,16 +85,16 @@ int windowsVersion;
 
 // osw.cpp's .data (8d6214-8d624c), in the original's order
 int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
-RwBool ForegroundApp = TRUE;
-static RwInt32 GcurSelVM = -1;
-static RwBool s_bSaveDialogMode; // the device dialog chose a new mode
+rw::bool32 ForegroundApp = TRUE;
+static int32 GcurSelVM = -1;
+static rw::bool32 s_bSaveDialogMode; // the device dialog chose a new mode
 extern "C" char* AppClassName = "Grand theft auto San Andreas";
-RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::Realloc, CMemoryMgr::Calloc};
+rw::MemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Realloc, CMemoryMgr::Free, NULL, NULL};
 // real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
 extern "C" char cpuVendor[16] = "UnknownVendr";
-RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
+int32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
 
-// the sdl window; PSGLOBAL(m_field0) keeps its win32 handle for renderware's d3d9 driver
+// the sdl window librw's gl3 device draws into; PSGLOBAL(m_field0) keeps its win32 handle
 static SDL_Window* s_window;
 
 SDL_Window* OswGetWindow()
@@ -255,7 +243,7 @@ char* InitUserDirectories()
     return gUserFilesDir;
 }
 
-void psWindowSetText(const RwChar* text)
+void psWindowSetText(const char* text)
 {
     char title[256];
 
@@ -263,154 +251,94 @@ void psWindowSetText(const RwChar* text)
     SDL_SetWindowTitle(s_window, title);
 }
 
-void psErrorMessage(const RwChar* message)
+void psErrorMessage(const char* message)
 {
     PlatMessageBox(RsGlobal.appName, message, PLAT_MESSAGEBOX_ERROR);
 }
 
-void psWarningMessage(const RwChar* message)
+void psWarningMessage(const char* message)
 {
     PlatMessageBox(RsGlobal.appName, message, PLAT_MESSAGEBOX_WARNING);
 }
 
-RwBool psCameraBeginUpdate(RwCamera* pCamera)
+rw::bool32 psCameraBeginUpdate(rw::Camera* pCamera)
 {
-    if (!RwCameraBeginUpdate(Scene.camera))
-    {
-        RsEventHandler(rsACTIVATE, (void*)FALSE);
-
-        return FALSE;
-    }
+    // librw's begin update can't fail, so the original's deactivation on a lost device never happens
+    Scene.camera->beginUpdate();
 
     return TRUE;
 }
 
-void psCameraShowRaster(RwCamera* camera)
+void psCameraShowRaster(rw::Camera* camera)
 {
     // sa-mp takes the f8 screenshot at the start of Present
     ClientProcessScreenshot();
     // no vsync, the frame limiter caps by time
-    RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
+    camera->showRaster(0);
 }
 
-RwUInt32 psTimer()
+uint32 psTimer()
 {
     // deviation: sdl's millisecond clock in place of timeGetTime (sdl holds the 1ms timer period itself)
-    return (RwUInt32)PlatGetTicks();
+    return (uint32)PlatGetTicks();
 }
 
-// here, after psTimer, as the original has it (7452b0, ahead of psMouseSetVisibility): cl lists a function's imports
-// after it, so defined here osw.cpp asks for GetWindowRect between MessageBoxA and ShowCursor, the original's IAT
-// order (#3736)
-#if defined(GTASA_RENDER_SETS)
-// modern.py --link's renderers (tools/modernrender.py): the one in use
-extern "C" const char* PortRenderSetSelected();
-
-// The clang-built exe's OpenGL (and RWMBR's other renderers, #4725): no D3D9 front buffer to read. The camera raster's
-// pixels instead, which RWMBR's camera lock reads back from the frame being drawn (as D3D9's X8R8G8B8, #4579), as the
-// Linux port's psGrabScreen (port/linux/platform/osw_linux.cpp) takes them
-static RwImage* GrabCameraRaster(RwCamera* camera)
+// deviation: the frame being drawn, read back through librw's camera raster (gl's back buffer, bottom up rgb), in
+// place of d3d9's front buffer; windowed, the original grabs the window's frame too
+rw::Image* psGrabScreen(rw::Camera* camera)
 {
-    RwRaster* raster = camera ? RwCameraGetRaster(camera) : NULL;
-    RwImage* image;
-
-    if (raster == NULL || RwRasterGetWidth(raster) <= 0 || RwRasterGetHeight(raster) <= 0)
+    rw::Raster* raster = camera ? camera->frameBuffer : NULL;
+    if (raster == NULL)
         return NULL;
-    image = RwImageCreate(RwRasterGetWidth(raster), RwRasterGetHeight(raster), 32);
-    if (image == NULL)
+
+    uint8* pixels = raster->lock(0, rw::Raster::LOCKREAD);
+    if (pixels == NULL)
         return NULL;
-    RwImageAllocatePixels(image);
-    if (!RwImageSetFromRaster(image, raster))
-    {
-        RwImageDestroy(image);
-        return NULL;
-    }
-    return image;
-}
-#endif
 
-RwImage* psGrabScreen(RwCamera* camera)
-{
-    IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-    D3DDISPLAYMODE mode;
-    IDirect3DSurface9* surface;
-    D3DLOCKED_RECT locked;
-    RECT rect;
-    RwImage* image;
-
-#if defined(GTASA_RENDER_SETS)
-    if (strcmp(PortRenderSetSelected(), "d3d9") != 0)
-        return GrabCameraRaster(camera);
-#endif
-
-    device->GetDisplayMode(0, &mode);
-    device->CreateOffscreenPlainSurface(mode.Width, mode.Height, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &surface, NULL);
-    device->GetFrontBufferData(0, surface);
-
-    if (!PSGLOBAL(fullScreen))
-    {
-        // GetWindowRect's: the client area grown by the frame
-        int x = 0, y = 0, w = 0, h = 0, top = 0, left = 0, bottom = 0, right = 0;
-        SDL_GetWindowPosition(s_window, &x, &y);
-        SDL_GetWindowSize(s_window, &w, &h);
-        SDL_GetWindowBordersSize(s_window, &top, &left, &bottom, &right);
-        rect.left = x - left;
-        rect.top = y - top;
-        rect.right = x + w + right;
-        rect.bottom = y + h + bottom;
-        mode.Width = rect.right - rect.left;
-        mode.Height = rect.bottom - rect.top;
-        surface->LockRect(&locked, &rect, D3DLOCK_READONLY);
-    }
-    else
-    {
-        surface->LockRect(&locked, NULL, D3DLOCK_READONLY);
-    }
-
-    image = RwImageCreate(mode.Width, mode.Height, 32);
+    const int32 width = raster->width;
+    const int32 height = raster->height;
+    const int32 stride = raster->stride;
+    rw::Image* image = rw::Image::create(width, height, 32);
 
     if (image)
     {
-        RwImageAllocatePixels(image);
+        image->allocate();
 
-        RwUInt8* dst = image->cpPixels;
-
-        for (UINT y = 0; y < mode.Height; y++)
+        for (int32 y = 0; y < height; y++)
         {
-            RwUInt8* src = (RwUInt8*)locked.pBits;
+            const uint8* src = pixels + (height - 1 - y) * stride;
+            uint8* dst = image->pixels + y * image->stride;
 
-            for (UINT x = 0; x < mode.Width; x++)
+            for (int32 x = 0; x < width; x++)
             {
-                dst[0] = src[2];
+                dst[0] = src[0];
                 dst[1] = src[1];
-                dst[2] = src[0];
+                dst[2] = src[2];
                 dst[3] = 255;
                 dst += 4;
-                src += 4;
+                src += 3;
             }
-
-            locked.pBits = (RwUInt8*)locked.pBits + locked.Pitch;
         }
-        return image;
     }
 
-    return NULL;
+    raster->unlock(0);
+    return image;
 }
 
 static void ReleaseMouse();
 // inside a drag of the window's border or title bar
-static RwBool s_inSizeMove;
+static rw::bool32 s_inSizeMove;
 // psMouseSetPos held the cursor, and whether it centred it in this frame
-static RwBool s_mouseClipped;
-static RwBool s_mouseCentred;
+static rw::bool32 s_mouseClipped;
+static rw::bool32 s_mouseCentred;
 // the mouse was opened exclusive (directinput's DISCL_EXCLUSIVE in the original): fullscreen play
-static RwBool s_mouseExclusive;
+static rw::bool32 s_mouseExclusive;
 // the mouse's movement, wheel (in WHEEL_DELTA units) since the last DInput8_GetMouseState
 static float s_mouseDeltaX;
 static float s_mouseDeltaY;
 static float s_mouseWheel;
 // a warp's own motion event, which isn't the mouse moving
-static RwBool s_warpPending;
+static rw::bool32 s_warpPending;
 static float s_warpX;
 static float s_warpY;
 
@@ -442,7 +370,7 @@ static void UpdateRelativeMouse()
         WarpMouse(PSGLOBAL(lastMousePos).x, PSGLOBAL(lastMousePos).y);
 }
 
-void psMouseSetVisibility(RwBool visible)
+void psMouseSetVisibility(rw::bool32 visible)
 {
     if (visible)
         SDL_ShowCursor();
@@ -450,7 +378,7 @@ void psMouseSetVisibility(RwBool visible)
         SDL_HideCursor();
 }
 
-void psMouseSetPos(RwV2d* pos)
+void psMouseSetPos(rw::V2d* pos)
 {
     POINT lastPos;
 
@@ -471,22 +399,22 @@ void psMouseSetPos(RwV2d* pos)
     lastPos.x = (LONG)pos->x;
     lastPos.y = (LONG)pos->y;
 
-    PSGLOBAL(lastMousePos).x = (RwReal)lastPos.x;
-    PSGLOBAL(lastMousePos).y = (RwReal)lastPos.y;
+    PSGLOBAL(lastMousePos).x = (float)lastPos.x;
+    PSGLOBAL(lastMousePos).y = (float)lastPos.y;
 }
 
-RwChar* psPathnameCreate(const RwChar* srcBuffer)
+char* psPathnameCreate(const char* srcBuffer)
 {
-    RwChar* dstBuffer;
-    RwChar* charToConvert;
+    char* dstBuffer;
+    char* charToConvert;
 
-    dstBuffer = (RwChar*)CMemoryMgr::Malloc(rwstrlen(srcBuffer) + 1, 0);
+    dstBuffer = (char*)CMemoryMgr::Malloc(strlen(srcBuffer) + 1, 0);
 
     if (dstBuffer)
     {
-        rwstrcpy(dstBuffer, srcBuffer);
+        strcpy(dstBuffer, srcBuffer);
 
-        while (PLAT_PATH_SEPARATOR != '/' && (charToConvert = rwstrchr(dstBuffer, '/')))
+        while (PLAT_PATH_SEPARATOR != '/' && (charToConvert = strchr(dstBuffer, '/')))
         {
             *charToConvert = PLAT_PATH_SEPARATOR;
         }
@@ -495,40 +423,41 @@ RwChar* psPathnameCreate(const RwChar* srcBuffer)
     return dstBuffer;
 }
 
-void psPathnameDestroy(RwChar* buffer)
+void psPathnameDestroy(char* buffer)
 {
     if (buffer)
     {
-        RwFree(buffer);
+        rwFree(buffer);
     }
 }
 
-RwChar psPathGetSeparator()
+char psPathGetSeparator()
 {
     return PLAT_PATH_SEPARATOR;
 }
 
-RwMemoryFunctions* psGetMemoryFunctions()
+rw::MemoryFunctions* psGetMemoryFunctions()
 {
     return &memFuncs;
 }
 
-RwBool psInstallFileSystem()
+rw::bool32 psInstallFileSystem()
 {
     return TRUE;
 }
 
-RwBool psNativeTextureSupport()
+rw::bool32 psNativeTextureSupport()
 {
-    return RwD3D9DeviceSupportsDXTTexture();
+    // librw's gl3 device decompresses dxt itself where the driver lacks it
+    return TRUE;
 }
 
-// deviation: sdl makes the window (hidden until renderware has its device, as the original's had no WS_VISIBLE), and
-// renderware gets its win32 handle
+// deviation: sdl makes the window (hidden until librw has its context, as the original's had no WS_VISIBLE), and librw
+// gets it through EngineOpenParams
 HWND InitInstance(HANDLE instance)
 {
     // sa-mp's window title (subclass.cpp ClientInstallWindowProcedure)
-    s_window = SDL_CreateWindow("GTA:SA:MP", RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
+    s_window = SDL_CreateWindow("GTA:SA:MP", RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
     if (!s_window)
         return NULL;
 
@@ -538,84 +467,18 @@ HWND InitInstance(HANDLE instance)
     return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 }
 
+// deviation: the original probes ddraw, d3d8, dpnhpast and d3d9; gl3 needs none of them, so this reports dx9 as the
+// check after it wants
 uint32 GetDirectXVersion()
 {
-    HINSTANCE ddrawDll;
-    HINSTANCE d3d8Dll;
-    HINSTANCE dpnhpastDll;
-    HINSTANCE d3d9Dll;
-    typedef HRESULT(WINAPI * DirectDrawCreateExFunc)(GUID*, void**, REFIID, IUnknown*);
-    DirectDrawCreateExFunc create;
-    LPDIRECTDRAW7 ddraw;
-
-    ddrawDll = LoadLibraryA("DDRAW.DLL");
-
-    if (!ddrawDll)
-    {
-        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary DDraw\r\n");
-        return 0;
-    }
-
-    create = (DirectDrawCreateExFunc)GetProcAddress(ddrawDll, "DirectDrawCreateEx");
-
-    if (!create)
-    {
-        FreeLibrary(ddrawDll);
-        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't GetProcAddress DirectDrawCreateEx\r\n");
-        return 0;
-    }
-
-    if (FAILED(create(NULL, (void**)&ddraw, IID_IDirectDraw7, NULL)))
-    {
-        FreeLibrary(ddrawDll);
-        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't DirectDrawCreateEx\r\n");
-        return 0;
-    }
-
-    ddraw->Release();
-
-    d3d8Dll = LoadLibraryA("D3D8.DLL");
-
-    if (!d3d8Dll)
-    {
-        FreeLibrary(ddrawDll);
-        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary D3D8.DLL\r\n");
-        return 0x700;
-    }
-
-    dpnhpastDll = LoadLibraryA("dpnhpast.dll");
-
-    if (!dpnhpastDll)
-    {
-        FreeLibrary(dpnhpastDll);
-        FreeLibrary(ddrawDll);
-        FreeLibrary(d3d8Dll);
-        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary dpnhpast.dll\r\n");
-        return 0x800;
-    }
-
-    d3d9Dll = LoadLibraryA("D3D9.DLL");
-
-    FreeLibrary(dpnhpastDll);
-    FreeLibrary(ddrawDll);
-    FreeLibrary(d3d8Dll);
-
-    if (!d3d9Dll)
-    {
-        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary D3D9.DLL\r\n");
-        return 0x801;
-    }
-
-    FreeLibrary(d3d9Dll);
-
     return 0x900;
 }
 
 void psTerminate() {}
 
-RwBool psAlwaysOnTop(RwBool alwaysOnTop)
+rw::bool32 psAlwaysOnTop(rw::bool32 alwaysOnTop)
 {
-    return (RwBool)SDL_SetWindowAlwaysOnTop(s_window, alwaysOnTop != FALSE);
+    return (rw::bool32)SDL_SetWindowAlwaysOnTop(s_window, alwaysOnTop != FALSE);
 }
 
 // (yoda, 2026-11-17) Matches with the flag test written constant-first. With the constant on the right, cl 13 narrows
@@ -635,50 +498,50 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // tests of this flag (fm9) are in other statements, so they don't decide this one.
 static void Resolutions(HWND wnd)
 {
-    RwInt32 numModes = RwEngineGetNumVideoModes();
+    int32 numModes = rw::Engine::getNumVideoModes();
 
-    for (RwInt32 i = 0; i < numModes; i++)
+    for (int32 i = 0; i < numModes; i++)
     {
-        RwVideoMode vm;
+        rw::VideoMode vm;
         float aspect;
-        RwChar text[100];
+        char text[100];
 
-        RwEngineGetVideoModeInfo(&vm, i);
+        rw::Engine::getVideoModeInfo(&vm, i);
 
         // constant-first: the other order narrows the test (see above)
-        if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+        if (0 != (vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             aspect = (float)vm.height / vm.width;
 
             if (aspect < 0.7f)
-                rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(WIDESCREEN)");
+                sprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(WIDESCREEN)");
             else
-                rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(FULLSCREEN)");
+                sprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(FULLSCREEN)");
 
-            RwInt32 index = (RwInt32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
+            int32 index = (int32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
 
             SendMessageA(wnd, CB_SETITEMDATA, index, i);
         }
     }
 }
 
-RwInt32 j__RwEngineGetNumVideoModes()
+int32 j__RwEngineGetNumVideoModes()
 {
-    return RwEngineGetNumVideoModes();
+    return rw::Engine::getNumVideoModes();
 }
 
-RwBool FreeVideoModeList()
+rw::bool32 FreeVideoModeList()
 {
-    RwInt32 numModes = RwEngineGetNumVideoModes();
+    int32 numModes = rw::Engine::getNumVideoModes();
 
     if (arrayOfVideomode)
     {
-        for (RwInt32 i = 0; i < numModes; i++)
+        for (int32 i = 0; i < numModes; i++)
         {
-            RwFree(arrayOfVideomode[i]);
+            rwFree(arrayOfVideomode[i]);
         }
 
-        RwFree(arrayOfVideomode);
+        rwFree(arrayOfVideomode);
         arrayOfVideomode = NULL;
     }
 
@@ -687,11 +550,11 @@ RwBool FreeVideoModeList()
 
 extern "C" char** GetVideoModeStringArray_()
 {
-    RwVideoMode vm;
+    rw::VideoMode vm;
 
     if (arrayOfVideomode)
     {
-        if (nVideoModeListSubSystem == RwEngineGetCurrentSubSystem())
+        if (nVideoModeListSubSystem == rw::Engine::getCurrentSubSystem())
         {
             return arrayOfVideomode;
         }
@@ -699,22 +562,22 @@ extern "C" char** GetVideoModeStringArray_()
         FreeVideoModeList();
     }
 
-    nVideoModeListSubSystem = RwEngineGetCurrentSubSystem();
+    nVideoModeListSubSystem = rw::Engine::getCurrentSubSystem();
 
-    RwInt32 numModes = RwEngineGetNumVideoModes();
+    int32 numModes = rw::Engine::getNumVideoModes();
 
     arrayOfVideomode = (char**)CMemoryMgr::Calloc(numModes, sizeof(char*), 0);
 
-    for (RwInt32 i = 0; i < numModes; i++)
+    for (int32 i = 0; i < numModes; i++)
     {
-        RwEngineGetVideoModeInfo(&vm, i);
+        rw::Engine::getVideoModeInfo(&vm, i);
 
-        if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+        if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             char* text = (char*)CMemoryMgr::Calloc(100, 1, 0);
 
             arrayOfVideomode[i] = text;
-            rwsprintf(text, "%lu X %lu X %lu (FULLSCREEN)", vm.width, vm.height, vm.depth);
+            sprintf(text, "%lu X %lu X %lu (FULLSCREEN)", vm.width, vm.height, vm.depth);
         }
         else
         {
@@ -725,72 +588,101 @@ extern "C" char** GetVideoModeStringArray_()
     return arrayOfVideomode;
 }
 
-extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
-{
-    if (Mode < 0 || Mode >= RwEngineGetNumVideoModes())
-        return;
+static void ResizeCameraToClient();
 
-    RwVideoMode vm;
-    RwEngineGetVideoModeInfo(&vm, Mode);
-    RwD3D9ChangeVideoMode(Mode);
-    GcurSelVM = Mode;
-    PSGLOBAL(fullScreen) = (vm.flags & rwVIDEOMODEEXCLUSIVE) != 0;
-    CPostEffects::SetupBackBufferVertex();
-    RsGlobal.screenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
-    RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
+// RwD3D9ChangeVideoMode's part: librw's gl3 device leaves an external window's size and fullscreen to the app, so the
+// window takes the mode here and the camera follows it
+static void ApplyVideoMode(int32 Mode)
+{
+    rw::VideoMode vm;
+
+    rw::Engine::getVideoModeInfo(&vm, Mode);
+    rw::Engine::setVideoMode(Mode);
+
+    if (vm.flags & rw::VIDEOMODEEXCLUSIVE)
+    {
+        SDL_DisplayMode mode;
+        const SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
+
+        if (SDL_GetClosestFullscreenDisplayMode(display, vm.width, vm.height, 0.0f, false, &mode))
+            SDL_SetWindowFullscreenMode(s_window, &mode);
+        SDL_SetWindowFullscreen(s_window, true);
+    }
+    else
+    {
+        SDL_SetWindowFullscreen(s_window, false);
+        SDL_SetWindowFullscreenMode(s_window, NULL);
+    }
+    SDL_SyncWindow(s_window);
+    ResizeCameraToClient();
 }
 
-RwUInt8 isCurrentModeFullscreen()
+extern "C" void CSettings__SetCurrentVideoMode(int32 Mode)
 {
-    RwVideoMode vm;
+    if (Mode < 0 || Mode >= rw::Engine::getNumVideoModes())
+        return;
 
-    RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+    rw::VideoMode vm;
+    rw::Engine::getVideoModeInfo(&vm, Mode);
+    ApplyVideoMode(Mode);
+    GcurSelVM = Mode;
+    PSGLOBAL(fullScreen) = (vm.flags & rw::VIDEOMODEEXCLUSIVE) != 0;
+    CPostEffects::SetupBackBufferVertex();
+    RsGlobal.screenWidth = Scene.camera->frameBuffer->width;
+    RsGlobal.screenHeight = Scene.camera->frameBuffer->height;
+}
 
-    return (vm.flags & rwVIDEOMODEEXCLUSIVE) != 0;
+uint8 isCurrentModeFullscreen()
+{
+    rw::VideoMode vm;
+
+    rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
+
+    return (vm.flags & rw::VIDEOMODEEXCLUSIVE) != 0;
 }
 
 // sa-mp: windowed mode, toggled with alt+enter
 
 // the fullscreen mode alt+enter goes back to
-static RwInt32 s_fullscreenMode = -1;
+static int32 s_fullscreenMode = -1;
 // the windowed mode's client rect in screen coordinates, kept between toggles (w 0 until there is one)
 static SDL_Rect s_windowedRect;
 // inside ToggleWindowedMode, which sizes everything itself
-static RwBool s_toggling;
+static rw::bool32 s_toggling;
 // the sounds WM_ACTIVATE paused
-static RwBool s_soundsPaused;
+static rw::bool32 s_soundsPaused;
 
 // the driver's windowed mode (rw's mode 0 on d3d9), or -1
-static RwInt32 FindWindowedMode()
+static int32 FindWindowedMode()
 {
-    RwVideoMode vm;
+    rw::VideoMode vm;
 
-    for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
+    for (int32 i = 0; i < rw::Engine::getNumVideoModes(); i++)
     {
-        RwEngineGetVideoModeInfo(&vm, i);
-        if (!(vm.flags & rwVIDEOMODEEXCLUSIVE))
+        rw::Engine::getVideoModeInfo(&vm, i);
+        if (!(vm.flags & rw::VIDEOMODEEXCLUSIVE))
             return i;
     }
     return -1;
 }
 
 // preferred if it's a usable fullscreen mode, else 800x600x32, else the first fullscreen one, or -1
-static RwInt32 FindFullscreenMode(RwInt32 preferred)
+static int32 FindFullscreenMode(int32 preferred)
 {
-    RwVideoMode vm;
-    RwInt32 first = -1;
+    rw::VideoMode vm;
+    int32 first = -1;
 
-    if (preferred > 0 && preferred < RwEngineGetNumVideoModes())
+    if (preferred > 0 && preferred < rw::Engine::getNumVideoModes())
     {
-        RwEngineGetVideoModeInfo(&vm, preferred);
-        if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+        rw::Engine::getVideoModeInfo(&vm, preferred);
+        if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
             return preferred;
     }
 
-    for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
+    for (int32 i = 0; i < rw::Engine::getNumVideoModes(); i++)
     {
-        RwEngineGetVideoModeInfo(&vm, i);
-        if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+        rw::Engine::getVideoModeInfo(&vm, i);
+        if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             if (first < 0)
                 first = i;
@@ -801,7 +693,7 @@ static RwInt32 FindFullscreenMode(RwInt32 preferred)
     return first;
 }
 
-RwBool IsWindowedMode()
+rw::bool32 IsWindowedMode()
 {
     return !PSGLOBAL(fullScreen);
 }
@@ -813,7 +705,7 @@ bool IsAudioForeground()
 }
 
 // everything sized by the backbuffer after the camera raster changed size
-static void ScreenSizeChanged(RwBool fonts)
+static void ScreenSizeChanged(rw::bool32 fonts)
 {
     if (!Scene.camera)
         return;
@@ -829,7 +721,7 @@ static void ResizeCameraToClient()
 {
     int width = 0;
     int height = 0;
-    RwRect rect;
+    rw::Rect rect;
 
     SDL_GetWindowSizeInPixels(s_window, &width, &height);
     rect.x = 0;
@@ -886,7 +778,7 @@ static bool IsUnderDebugger()
 }
 
 // the windowed client rect to use: the saved one if it's still on a display, else centred with the given client size
-static SDL_Rect GetWindowedRect(RwInt32 clientWidth, RwInt32 clientHeight)
+static SDL_Rect GetWindowedRect(int32 clientWidth, int32 clientHeight)
 {
     SDL_Rect rect;
     SDL_Rect work;
@@ -942,7 +834,7 @@ static void ReleaseMouse()
 }
 
 // windowed: the mouse is on the frame, or the window is being moved or sized, so the game gets no mouse input
-RwBool IsMouseOutsideGameWindow()
+rw::bool32 IsMouseOutsideGameWindow()
 {
     if (!IsWindowedMode())
         return FALSE;
@@ -962,7 +854,7 @@ RwBool IsMouseOutsideGameWindow()
 // alt+enter: fullscreen <-> windowed, through the same device reset the menu's resolution change uses
 void ToggleWindowedMode()
 {
-    RwVideoMode vm;
+    rw::VideoMode vm;
 
     if (!bRWInitialised || !Scene.camera || !s_window)
         return;
@@ -971,12 +863,12 @@ void ToggleWindowedMode()
 
     if (!IsWindowedMode())
     {
-        RwInt32 windowedMode = FindWindowedMode();
+        int32 windowedMode = FindWindowedMode();
         if (windowedMode < 0)
             return;
 
         s_fullscreenMode = GcurSelVM;
-        RwEngineGetVideoModeInfo(&vm, s_fullscreenMode);
+        rw::Engine::getVideoModeInfo(&vm, s_fullscreenMode);
         SDL_Rect rect = GetWindowedRect(vm.width, vm.height);
 
         CSettings__SetCurrentVideoMode(windowedMode);
@@ -1003,7 +895,7 @@ void ToggleWindowedMode()
     {
         SaveWindowedRect();
 
-        RwInt32 fullscreenMode = FindFullscreenMode(s_fullscreenMode >= 0 ? s_fullscreenMode : FrontEndMenuManager.m_PrefsResolution);
+        int32 fullscreenMode = FindFullscreenMode(s_fullscreenMode >= 0 ? s_fullscreenMode : FrontEndMenuManager.m_PrefsResolution);
         if (fullscreenMode < 0)
         {
             s_toggling = FALSE;
@@ -1014,7 +906,7 @@ void ToggleWindowedMode()
         SDL_RestoreWindow(s_window);
         SDL_SetWindowBordered(s_window, false);
         SDL_SetWindowResizable(s_window, false);
-        RwEngineGetVideoModeInfo(&vm, fullscreenMode);
+        rw::Engine::getVideoModeInfo(&vm, fullscreenMode);
         SDL_SetWindowPosition(s_window, 0, 0);
         SDL_SetWindowSize(s_window, vm.width, vm.height);
         SDL_ShowWindow(s_window);
@@ -1027,9 +919,9 @@ void ToggleWindowedMode()
         ResizeCameraToClient();
     else
     {
-        RwRect rect;
+        rw::Rect rect;
 
-        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+        rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
         rect.x = 0;
         rect.y = 0;
         rect.w = vm.width;
@@ -1071,12 +963,12 @@ extern "C" const char* PortRenderSetFailure();
 #else
 static int PortRenderSetLinked(const char* name)
 {
-    return strcmp(name, "d3d9") == 0;
+    return strcmp(name, "opengl") == 0;
 }
 
 static int PortRenderSetSelect(const char* name)
 {
-    return strcmp(name, "d3d9") == 0;
+    return strcmp(name, "opengl") == 0;
 }
 
 static const char* PortRenderSetFailure()
@@ -1087,15 +979,15 @@ static const char* PortRenderSetFailure()
 
 #define RENDERER_AVAILABLE(i) PortRenderSetLinked(rendererOptions[i].name)
 
-static RwInt32 selectedRenderer;
+static int32 selectedRenderer;
 // the renderer RenderWare's driver is (SelectSavedRenderer's), which a different choice in the dialog restarts the
 // game for: a driver is chosen before RwEngineInit, which registers its plugins
-static RwInt32 activeRenderer;
+static int32 activeRenderer;
 // psSelectDevice was reached: RenderWare's driver opened
-static RwBool rendererOpened;
+static rw::bool32 rendererOpened;
 // psSelectDevice took the dialog's choices (not EXIT, nor a restart for another renderer): what fails from here on
 // (the subsystem, the mode, RwEngineStart) is the renderer's
-static RwBool deviceSelected;
+static rw::bool32 deviceSelected;
 
 // What the last start's renderer said, shown under the dialog's lists (control 1007), as the Linux port's selection
 // window shows settings.ini's RendererNote (#4745): why it didn't start, or that it stopped the game while starting.
@@ -1124,7 +1016,7 @@ static void ReadRendererChoice()
 
     selectedRenderer = 0;
     ReadRegistryString("Renderer", name, sizeof(name));
-    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+    for (int32 i = 0; i < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
     {
         if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
             selectedRenderer = i;
@@ -1139,7 +1031,7 @@ static void ReadRendererNote()
 
     ReadRegistryString(RENDERER_NOTE, rendererNote, sizeof(rendererNote));
     ReadRegistryString(RENDERER_STARTING, starting, sizeof(starting));
-    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+    for (int32 i = 0; i < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
     {
         if (strcmp(rendererOptions[i].name, starting) == 0)
             sprintf(rendererNote, "%s stopped the game while starting (a crash in its driver?)", rendererOptions[i].label);
@@ -1210,7 +1102,7 @@ static void ShowRendererNote(HWND hDlg)
     MapDialogRect(hDlg, &shift);
     SetWindowTextA(note, rendererNote);
     ShowWindow(note, SW_SHOW);
-    for (RwInt32 i = 0; i < (RwInt32)(sizeof(buttons) / sizeof(buttons[0])); i++)
+    for (int32 i = 0; i < (int32)(sizeof(buttons) / sizeof(buttons[0])); i++)
     {
         HWND button = GetDlgItem(hDlg, buttons[i]);
 
@@ -1229,18 +1121,18 @@ static void ShowRendererNote(HWND hDlg)
 #define RESTART_MODE "GTASA_RENDERER_RESTART_MODE"
 
 // The dialog chose another renderer than RenderWare's driver is: the game starts again with it, in the mode chosen
-static RwBool RestartForRenderer(RwInt32 mode)
+static rw::bool32 RestartForRenderer(int32 mode)
 {
-    RwVideoMode vm;
+    rw::VideoMode vm;
     char value[64];
     char path[MAX_PATH];
     STARTUPINFOA startup;
     PROCESS_INFORMATION process;
 
-    RwEngineGetVideoModeInfo(&vm, mode);
-    rwsprintf(value, "%dx%dx%d", vm.width, vm.height, vm.depth);
+    rw::Engine::getVideoModeInfo(&vm, mode);
+    sprintf(value, "%dx%dx%d", vm.width, vm.height, vm.depth);
     SetEnvironmentVariableA(RESTART_MODE, value);
-    rwsprintf(value, "%lu", GetCurrentProcessId());
+    sprintf(value, "%lu", GetCurrentProcessId());
     SetEnvironmentVariableA(RESTART_PROCESS, value);
     GetModuleFileNameA(NULL, path, sizeof(path));
     memset(&startup, 0, sizeof(startup));
@@ -1270,21 +1162,21 @@ static void WaitForRestartedProcess()
 }
 
 // In the new process, for the dialog: the mode chosen before the restart, in this driver's list, or -1
-static RwInt32 RestartedMode()
+static int32 RestartedMode()
 {
     char value[64];
-    RwInt32 width, height, depth;
-    RwVideoMode vm;
+    int32 width, height, depth;
+    rw::VideoMode vm;
 
     if (!GetEnvironmentVariableA(RESTART_MODE, value, sizeof(value)))
         return -1;
     SetEnvironmentVariableA(RESTART_MODE, NULL);
     if (sscanf(value, "%dx%dx%d", &width, &height, &depth) != 3)
         return -1;
-    for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
+    for (int32 i = 0; i < rw::Engine::getNumVideoModes(); i++)
     {
-        RwEngineGetVideoModeInfo(&vm, i);
-        if (vm.width == width && vm.height == height && vm.depth == depth && (vm.flags & rwVIDEOMODEEXCLUSIVE))
+        rw::Engine::getVideoModeInfo(&vm, i);
+        if (vm.width == width && vm.height == height && vm.depth == depth && (vm.flags & rw::VIDEOMODEEXCLUSIVE))
             return i;
     }
     return -1;
@@ -1292,12 +1184,12 @@ static RwInt32 RestartedMode()
 
 static void RendererList(HWND hWndRenderer)
 {
-    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+    for (int32 i = 0; i < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
     {
-        RwChar text[64];
+        char text[64];
 
-        rwsprintf(text, "%s%s", rendererOptions[i].label, RENDERER_AVAILABLE(i) ? "" : " (not in this build)");
-        RwInt32 index = (RwInt32)SendMessageA(hWndRenderer, CB_ADDSTRING, 0, (LPARAM)text);
+        sprintf(text, "%s%s", rendererOptions[i].label, RENDERER_AVAILABLE(i) ? "" : " (not in this build)");
+        int32 index = (int32)SendMessageA(hWndRenderer, CB_ADDSTRING, 0, (LPARAM)text);
         SendMessageA(hWndRenderer, CB_SETITEMDATA, index, i);
     }
 
@@ -1307,10 +1199,10 @@ static void RendererList(HWND hWndRenderer)
 // the list's choice: one this build hasn't got goes back to the one before
 static void RendererChanged(HWND hWndRenderer)
 {
-    RwInt32 selection = (RwInt32)SendMessageA(hWndRenderer, CB_GETCURSEL, 0, 0);
-    RwInt32 option = (RwInt32)SendMessageA(hWndRenderer, CB_GETITEMDATA, selection, 0);
+    int32 selection = (int32)SendMessageA(hWndRenderer, CB_GETCURSEL, 0, 0);
+    int32 option = (int32)SendMessageA(hWndRenderer, CB_GETITEMDATA, selection, 0);
 
-    if (option >= 0 && option < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])) && RENDERER_AVAILABLE(option))
+    if (option >= 0 && option < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])) && RENDERER_AVAILABLE(option))
     {
         selectedRenderer = option;
     }
@@ -1322,108 +1214,15 @@ static void RendererChanged(HWND hWndRenderer)
 }
 #endif
 
-#ifndef EDD_GET_DEVICE_INTERFACE_NAME
-#define EDD_GET_DEVICE_INTERFACE_NAME 0x00000001
-#endif
-
-// the monitor's model from its EDID ("PG27UCDM"), instead of the video card's name, which every output of a card shares
-static bool GetMonitorName(IDirect3D9* direct3d, UINT adapter, char* name, size_t nameSize)
-{
-    MONITORINFOEXA monitorInfo;
-    DISPLAY_DEVICEA monitorDevice;
-    char registryPath[256] = "SYSTEM\\CurrentControlSet\\Enum\\";
-    HKEY registryKey;
-    uint8 edid[512];
-    DWORD edidSize = sizeof(edid);
-    DWORD valueType = 0;
-    LONG result;
-    HMONITOR monitor = direct3d ? direct3d->GetAdapterMonitor(adapter) : NULL;
-
-    ZeroMemory(&monitorInfo, sizeof(monitorInfo));
-    monitorInfo.cbSize = sizeof(monitorInfo);
-    ZeroMemory(&monitorDevice, sizeof(monitorDevice));
-    monitorDevice.cb = sizeof(monitorDevice);
-
-    if (!monitor || !GetMonitorInfoA(monitor, &monitorInfo) || !EnumDisplayDevicesA(monitorInfo.szDevice, 0, &monitorDevice, EDD_GET_DEVICE_INTERFACE_NAME))
-    {
-        return false;
-    }
-
-    // "\\?\DISPLAY#AUS27F5#5&14b0cd61&0&UID4355#{guid}" is the key "DISPLAY\AUS27F5\5&14b0cd61&0&UID4355"
-    const char* id = monitorDevice.DeviceID;
-    size_t length = strlen(registryPath);
-
-    if (strncmp(id, "\\\\?\\", 4) == 0)
-    {
-        id += 4;
-    }
-
-    for (; *id && *id != '{' && length < sizeof(registryPath) - 20; id++)
-    {
-        registryPath[length++] = *id == '#' ? '\\' : *id;
-    }
-
-    strcpy(registryPath + length, "Device Parameters");
-
-    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, registryPath, 0, KEY_READ, &registryKey) != ERROR_SUCCESS)
-    {
-        return false;
-    }
-
-    result = RegQueryValueExA(registryKey, "EDID", NULL, &valueType, edid, &edidSize);
-    RegCloseKey(registryKey);
-
-    if (result != ERROR_SUCCESS || valueType != REG_BINARY || edidSize < 128)
-    {
-        return false;
-    }
-
-    // four 18-byte descriptors from byte 54: the one that starts 00 00 00 FC holds the name, ended by 0A
-    for (int offset = 54; offset <= 108; offset += 18)
-    {
-        const uint8* descriptor = edid + offset;
-        size_t count = 0;
-
-        if (descriptor[0] || descriptor[1] || descriptor[2] || descriptor[3] != 0xFC)
-        {
-            continue;
-        }
-
-        for (int i = 5; i < 18 && descriptor[i] != 0x0A && count + 1 < nameSize; i++)
-        {
-            name[count++] = (char)descriptor[i];
-        }
-
-        while (count > 0 && name[count - 1] == ' ')
-        {
-            count--;
-        }
-
-        name[count] = '\0';
-
-        return count > 0;
-    }
-
-    return false;
-}
-
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
     HWND hWndVM = GetDlgItem(hDlg, 1001);
-    IDirect3D9* direct3d = Direct3DCreate9(D3D_SDK_VERSION);
-
-    for (RwInt32 i = 0; i < monitorCount; i++)
+    // the subsystems are sdl's displays, named by sdl (the monitor's model where windows has it)
+    for (int32 i = 0; i < monitorCount; i++)
     {
-        char monitorName[64];
-
-        SendMessageA(hWndDevice, CB_ADDSTRING, 0, (LPARAM)(GetMonitorName(direct3d, (UINT)i, monitorName, sizeof(monitorName)) ? monitorName : subsystemInfo[i].name));
+        SendMessageA(hWndDevice, CB_ADDSTRING, 0, (LPARAM)subsystemInfo[i].name);
         SendMessageA(hWndDevice, CB_SETITEMDATA, i, i);
-    }
-
-    if (direct3d)
-    {
-        direct3d->Release();
     }
 
     SendMessageA(hWndDevice, CB_SETCURSEL, uiAdapter, 0);
@@ -1432,9 +1231,9 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 
     char** modes = GetVideoModeStringArray_();
 
-    if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() && modes[FrontEndMenuManager.m_PrefsResolutionDisp])
+    if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < rw::Engine::getNumVideoModes() && modes[FrontEndMenuManager.m_PrefsResolutionDisp])
     {
-        for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
+        for (int32 i = 0; i < rw::Engine::getNumVideoModes(); i++)
         {
             if (SendMessageA(hWndVM, CB_GETITEMDATA, i, 0) == FrontEndMenuManager.m_PrefsResolutionDisp)
             {
@@ -1453,13 +1252,13 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
     // no saved resolution (the menu's 0, a first start): 800x600x32, psSelectDevice's own choice without the dialog
     if (FrontEndMenuManager.m_PrefsResolutionDisp == 0)
     {
-        RwInt32 count = (RwInt32)SendMessageA(hWndVM, CB_GETCOUNT, 0, 0);
+        int32 count = (int32)SendMessageA(hWndVM, CB_GETCOUNT, 0, 0);
 
-        for (RwInt32 i = 0; i < count; i++)
+        for (int32 i = 0; i < count; i++)
         {
-            RwVideoMode vm;
+            rw::VideoMode vm;
 
-            RwEngineGetVideoModeInfo(&vm, (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, i, 0));
+            rw::Engine::getVideoModeInfo(&vm, (int32)SendMessageA(hWndVM, CB_GETITEMDATA, i, 0));
             if (vm.width == 800 && vm.height == 600 && vm.depth == 32)
             {
                 GcurSelVM = i;
@@ -1482,12 +1281,12 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
     HWND hWndVM = GetDlgItem(hDlg, 1001);
-    RwInt32 selection = (RwInt32)SendMessageA(hWndDevice, CB_GETCURSEL, 0, 0);
+    int32 selection = (int32)SendMessageA(hWndDevice, CB_GETCURSEL, 0, 0);
 
     if (selection != uiAdapter)
     {
-        uiAdapter = (RwInt32)SendMessageA(hWndDevice, CB_GETITEMDATA, selection, 0);
-        RwEngineSetSubSystem(uiAdapter);
+        uiAdapter = (int32)SendMessageA(hWndDevice, CB_GETITEMDATA, selection, 0);
+        rw::Engine::setSubSystem(uiAdapter);
 
         hWndVM = GetDlgItem(hDlg, 1001);
 
@@ -1495,7 +1294,7 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 
         Resolutions(hWndVM);
 
-        GcurSelVM = RwEngineGetCurrentVideoMode();
+        GcurSelVM = rw::Engine::getCurrentVideoMode();
         SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
     }
 }
@@ -1520,9 +1319,9 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                     if (HIWORD(wParam) == CBN_SELCHANGE)
                     {
                         HWND hWndVM = GetDlgItem(hDlg, 1001);
-                        RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
+                        int32 selection = (int32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
-                        GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
+                        GcurSelVM = (int32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
                     }
 
                     return TRUE;
@@ -1539,9 +1338,9 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                     if (HIWORD(wParam) == BN_CLICKED)
                     {
                         HWND hWndVM = GetDlgItem(hDlg, 1001);
-                        RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
+                        int32 selection = (int32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
-                        GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
+                        GcurSelVM = (int32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
 #if defined(NONMATCHING)
                         WriteRegistryString("Renderer", rendererOptions[selectedRenderer].name);
                         WriteRegistryDword("Adapter", uiAdapter);
@@ -1580,10 +1379,10 @@ bool isForegroundWindow()
 
 // PC's: Android's only returns TRUE. Picks the adapter (with the dialog when there's more than one) and the video
 // mode, falling back to the first 800x600x32 exclusive mode when the saved one doesn't exist
-RwBool psSelectDevice()
+rw::bool32 psSelectDevice()
 {
-    RwVideoMode vm;
-    RwInt32 subSysNum;
+    rw::VideoMode vm;
+    int32 subSysNum;
     HWND hWnd;
     HINSTANCE hInstance;
 
@@ -1592,7 +1391,7 @@ RwBool psSelectDevice()
         hWnd = (HWND)PSGLOBAL(m_field0);
         hInstance = (HINSTANCE)PSGLOBAL(m_field4);
 
-        monitorCount = RwEngineGetNumSubSystems();
+        monitorCount = rw::Engine::getNumSubSystems();
         if (!monitorCount)
             return FALSE;
 
@@ -1600,9 +1399,9 @@ RwBool psSelectDevice()
             monitorCount = 16;
 
         for (subSysNum = 0; subSysNum < monitorCount; subSysNum++)
-            RwEngineGetSubSystemInfo(&subsystemInfo[subSysNum], subSysNum);
+            rw::Engine::getSubSystemInfo(&subsystemInfo[subSysNum], subSysNum);
 
-        uiAdapter = RwEngineGetCurrentSubSystem();
+        uiAdapter = rw::Engine::getCurrentSubSystem();
 
         __asm
         {
@@ -1624,8 +1423,8 @@ RwBool psSelectDevice()
         DWORD type;
 
         selectedRenderer = activeRenderer; // the one WinMain selected (SelectSavedRenderer)
-        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == ERROR_SUCCESS && type == REG_DWORD && (RwInt32)adapter < monitorCount &&
-            (RwInt32)adapter != uiAdapter && RwEngineSetSubSystem(adapter))
+        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == ERROR_SUCCESS && type == REG_DWORD && (int32)adapter < monitorCount &&
+            (int32)adapter != uiAdapter && rw::Engine::setSubSystem(adapter))
         {
             uiAdapter = adapter;
         }
@@ -1633,7 +1432,7 @@ RwBool psSelectDevice()
 
     if (TRUE)
     {
-        RwInt32 restartedMode = multiMonitor ? -1 : RestartedMode();
+        int32 restartedMode = multiMonitor ? -1 : RestartedMode();
 
         rendererOpened = TRUE;
         bMultipleMonitors = monitorCount > 1;
@@ -1656,7 +1455,7 @@ RwBool psSelectDevice()
         if (!multiMonitor)
             WriteRegistryString(RENDERER_STARTING, rendererOptions[activeRenderer].name); // RwEngineStart next
 
-        if (!RwEngineSetSubSystem(uiAdapter))
+        if (!rw::Engine::setSubSystem(uiAdapter))
             return FALSE;
 
         if (!multiMonitor && GcurSelVM >= 0 && (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
@@ -1666,7 +1465,7 @@ RwBool psSelectDevice()
             FrontEndMenuManager.SaveSettings();
         }
 
-        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+        rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
     }
 #else
     if (monitorCount > 1)
@@ -1676,7 +1475,7 @@ RwBool psSelectDevice()
         if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
             return FALSE;
 
-        if (!RwEngineSetSubSystem(uiAdapter))
+        if (!rw::Engine::setSubSystem(uiAdapter))
             return FALSE;
 
         // deviation: pc leaves the dialog's mode unsaved, so the next start offers the default again; saved by
@@ -1687,27 +1486,27 @@ RwBool psSelectDevice()
             s_bSaveDialogMode = TRUE;
         }
 
-        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+        rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
     }
 #endif
     else
     {
         bMultipleMonitors = FALSE;
 
-        if (!RwEngineSetSubSystem(uiAdapter))
+        if (!rw::Engine::setSubSystem(uiAdapter))
             return FALSE;
 
         if (!multiMonitor)
         {
             char** modes = GetVideoModeStringArray_();
-            RwInt32 numModes = RwEngineGetNumVideoModes();
-            RwInt32 savedMode = FrontEndMenuManager.m_PrefsResolutionDisp;
-            RwVideoMode savedVideoMode;
+            int32 numModes = rw::Engine::getNumVideoModes();
+            int32 savedMode = FrontEndMenuManager.m_PrefsResolutionDisp;
+            rw::VideoMode savedVideoMode;
             bool savedModeValid = savedMode > 0 && savedMode < numModes && modes[savedMode];
             if (savedModeValid)
             {
-                RwEngineGetVideoModeInfo(&savedVideoMode, savedMode);
-                savedModeValid = (savedVideoMode.flags & rwVIDEOMODEEXCLUSIVE) != 0;
+                rw::Engine::getVideoModeInfo(&savedVideoMode, savedMode);
+                savedModeValid = (savedVideoMode.flags & rw::VIDEOMODEEXCLUSIVE) != 0;
             }
 
             if (savedModeValid)
@@ -1717,12 +1516,12 @@ RwBool psSelectDevice()
             }
             else
             {
-                RwInt32 firstFullscreenMode = -1;
-                RwInt32 preferredMode = -1;
-                for (RwInt32 i = 0; i < numModes; i++)
+                int32 firstFullscreenMode = -1;
+                int32 preferredMode = -1;
+                for (int32 i = 0; i < numModes; i++)
                 {
-                    RwEngineGetVideoModeInfo(&vm, i);
-                    if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+                    rw::Engine::getVideoModeInfo(&vm, i);
+                    if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
                     {
                         if (firstFullscreenMode < 0)
                             firstFullscreenMode = i;
@@ -1736,7 +1535,7 @@ RwBool psSelectDevice()
 
                 GcurSelVM = preferredMode >= 0 ? preferredMode : firstFullscreenMode;
                 if (GcurSelVM < 0)
-                    GcurSelVM = RwEngineGetCurrentVideoMode();
+                    GcurSelVM = rw::Engine::getCurrentVideoMode();
                 if (GcurSelVM < 0 || GcurSelVM >= numModes)
                     return FALSE;
 
@@ -1746,35 +1545,32 @@ RwBool psSelectDevice()
             }
         }
 
-        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+        rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
     }
 
     FrontEndMenuManager.CurrentOption = 0;
 
     // sa-mp: a start is always fullscreen (alt+enter goes windowed): never rw's windowed mode, whatever the dialog,
     // a restart or gta_sa.set left in GcurSelVM
-    if (GcurSelVM < 0 || GcurSelVM >= RwEngineGetNumVideoModes() || !(vm.flags & rwVIDEOMODEEXCLUSIVE))
+    if (GcurSelVM < 0 || GcurSelVM >= rw::Engine::getNumVideoModes() || !(vm.flags & rw::VIDEOMODEEXCLUSIVE))
     {
         GcurSelVM = FindFullscreenMode(FrontEndMenuManager.m_PrefsResolutionDisp);
         if (GcurSelVM < 0)
             return FALSE;
-        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+        rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
     }
 
-    if (!RwEngineSetVideoMode(GcurSelVM))
+    if (!rw::Engine::setVideoMode(GcurSelVM))
         return FALSE;
 
-    if (vm.flags & rwVIDEOMODEEXCLUSIVE)
-        RwD3D9EngineSetRefreshRate(0); // let driver decide
-
-    if (vm.flags & rwVIDEOMODEEXCLUSIVE)
+    if (vm.flags & rw::VIDEOMODEEXCLUSIVE)
     {
         RsGlobal.screenWidth = vm.width;
         RsGlobal.screenHeight = vm.height;
         PSGLOBAL(fullScreen) = TRUE;
     }
 
-    RwD3D9EngineSetMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
+    rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
 
     return TRUE;
 }
@@ -1938,7 +1734,7 @@ void MessageLoop()
     ProcessEvents();
 }
 
-RwBool isAlreadyRunning()
+rw::bool32 isAlreadyRunning()
 {
     if (PlatAcquireSingleInstance(AppClassName))
         return FALSE;
@@ -1958,7 +1754,8 @@ RwBool isAlreadyRunning()
 
 void isAnisotropySupported()
 {
-    anisotropySupported = (((D3DCAPS9*)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
+    // gl3 filters anisotropically where the driver has the extension
+    anisotropySupported = TRUE;
 }
 
 // deviation: the mouse is sdl's. Exclusive (directinput's DISCL_EXCLUSIVE, fullscreen play) is sdl's relative mode,
@@ -2252,41 +2049,14 @@ CGamma::CGamma() {}
 
 CGamma::~CGamma() {}
 
+// deviation: sdl3 has no gamma ramps, so the brightness setting does nothing (m_field0 0 is the original's own state for
+// a device that can't take a ramp)
 void CGamma::init()
 {
-    D3DCAPS9 caps;
-
-    m_field0 = 1;
+    m_field0 = 0;
     m_field4 = 0.5f;
     m_field8 = -1000.0f;
     m_fieldc = 1000.0f;
-
-    IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-    int count = 0;
-
-    device->GetDeviceCaps(&caps);
-
-    D3DCAPS9* deviceCaps = (D3DCAPS9*)RwD3D9GetCaps();
-
-    if (deviceCaps->DeclTypes & D3DDTCAPS_DEC3N)
-    {
-        deviceCaps->DeclTypes &= ~D3DDTCAPS_DEC3N;
-    }
-
-    if (caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA)
-    {
-        count = 1;
-    }
-
-    if (caps.Caps2 & D3DCAPS2_CANCALIBRATEGAMMA)
-    {
-        count++;
-    }
-
-    if (!count)
-    {
-        m_field0 = count;
-    }
 }
 
 void CGamma::setGamma(float fGamma, bool bApply)
@@ -2298,37 +2068,7 @@ void CGamma::setGamma(float fGamma, bool bApply)
         m_fieldc = fGamma;
 
         if (fGamma != m_field8)
-        {
             m_field8 = fGamma;
-        }
-        else if (!bApply)
-        {
-            return;
-        }
-
-        IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-
-        if (device)
-        {
-            float exponent = 1.0f - fGamma + 0.2f;
-
-            if (!bGammaSaved)
-            {
-                bGammaSaved = true;
-                ((IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice())->GetGammaRamp(0, &savedGamma);
-            }
-
-            for (int i = 0; i < 256; i++)
-            {
-                uint16 value = (uint16)(pow((i + 1) * (1.0f / 256.0f), exponent) * 65535.0);
-
-                gammaTable.blue[i] = value;
-                gammaTable.green[i] = value;
-                gammaTable.red[i] = value;
-            }
-
-            device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gammaTable);
-        }
     }
 }
 
@@ -2378,7 +2118,7 @@ CJoySticks::CJoySticks()
     }
 }
 
-RwBool psInitialize()
+rw::bool32 psInitialize()
 {
     uint32 features;
     OSVERSIONINFOA version;
@@ -2403,7 +2143,7 @@ RwBool psInitialize()
 #endif
     // letters keep their latin keycodes on other layouts (MapVirtualKey's), the french number row keeps its own
     SDL_SetHint(SDL_HINT_KEYCODE_OPTIONS, "latin_letters");
-    // the d3d9 device owns fullscreen, sdl mustn't minimize the window on focus loss for it
+    // fullscreen is the game's own, sdl mustn't minimize the window on focus loss for it
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
@@ -2839,9 +2579,9 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 // still takes windows' messages, so the events it wants are handed to it as those (deviation: from sdl's events)
 
 // the window was resized inside a drag of its frame
-static RwBool s_resizedInSizeMove;
+static rw::bool32 s_resizedInSizeMove;
 // inside ProcessEvents' pump
-static RwBool s_inPump;
+static rw::bool32 s_inPump;
 
 static bool SendGuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -2880,7 +2620,7 @@ static LPARAM PointParam(float x, float y)
 // the client size into the camera, as WM_SIZE did
 static void WindowSized(int width, int height)
 {
-    RwRect rect;
+    rw::Rect rect;
 
     rect.x = 0;
     rect.y = 0;
@@ -2935,17 +2675,6 @@ static void WindowFocused(bool focused)
 
     CPad::GetPad(0)->Clear(false, true);
     CPad::GetPad(1)->Clear(false, true);
-
-    // WM_ACTIVATEAPP's: the desktop gets its gamma back while the game is away
-    if (bGammaSaved)
-    {
-        IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-
-        if (device)
-        {
-            device->SetGammaRamp(0, D3DSGR_CALIBRATE, focused ? &gammaTable : &savedGamma);
-        }
-    }
 
     UpdateRelativeMouse();
 }
@@ -3371,7 +3100,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 {
     int argc;
     char** argv;
-    RwV2d pos;
+    rw::V2d pos;
     STICKYKEYS savedStickyKeys;
     STICKYKEYS stickyKeys;
     int i;
@@ -3474,7 +3203,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     }
 
     {
-        RwRect rect;
+        rw::Rect rect;
 
         rect.x = 0;
         rect.y = 0;
@@ -3534,7 +3263,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     // boot goes straight from engine init to the world, no frontend or restart
     // under a debugger the game goes windowed right away, so a crash leaves the debugger reachable
-    RwBool bDebugWindowed = IsUnderDebugger();
+    rw::bool32 bDebugWindowed = IsUnderDebugger();
 
     while (!RsGlobal.quit)
     {

@@ -1,8 +1,7 @@
 // TxdLoad.cpp's texture dictionary readers. Android declares these where it calls them; this is their home.
 #pragma once
 
-#include <rwcore.h>
 
-RwTexDictionary* RwTexDictionaryGtaStreamRead(RwStream* pStream);
-RwTexDictionary* RwTexDictionaryGtaStreamRead1(RwStream* pStream);
-RwTexDictionary* RwTexDictionaryGtaStreamRead2(RwStream* pStream, RwTexDictionary* texDict);
+rw::TexDictionary* RwTexDictionaryGtaStreamRead(rw::Stream* pStream);
+rw::TexDictionary* RwTexDictionaryGtaStreamRead1(rw::Stream* pStream);
+rw::TexDictionary* RwTexDictionaryGtaStreamRead2(rw::Stream* pStream, rw::TexDictionary* texDict);

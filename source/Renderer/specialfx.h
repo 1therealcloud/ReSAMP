@@ -6,8 +6,6 @@
 #include "../Maths/matrix.h"
 #include "color.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 class CEntity;
 
@@ -181,10 +179,10 @@ public:
 };
 
 // nothing reads the arrow
-static const RwRGBA COLMISSIONMARKER = {255, 0, 0, 255};
-static const RwRGBA COLMISSIONARROW = {255, 255, 0, 255};
-static const RwRGBA COLMISSIONTUBE = {255, 0, 0, 32};
-static const RwRGBA COLMISSIONTORUS = {255, 0, 0, 255};
+static const rw::RGBA COLMISSIONMARKER = {255, 0, 0, 255};
+static const rw::RGBA COLMISSIONARROW = {255, 255, 0, 255};
+static const rw::RGBA COLMISSIONTUBE = {255, 0, 0, 32};
+static const rw::RGBA COLMISSIONTORUS = {255, 0, 0, 255};
 
 // C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots); a free marker has type 257
 enum
@@ -203,13 +201,13 @@ class C3dMarker
 {
 public:
     CMatrix m_mat;
-    RwObject* m_pRwObject;
-    RpMaterial* m_pMaterial;
+    rw::Object* m_pRwObject;
+    rw::Material* m_pMaterial;
     uint16 m_nType;
     bool m_bIsUsed;
     bool m_bIsActive;
     u_native m_nIdentifier;
-    RwRGBA rwColour;
+    rw::RGBA rwColour;
     uint16 m_nPulsePeriod;
     int16 m_nRotateRate;
     uint32 m_nStartTime;
@@ -248,11 +246,11 @@ public:
         int32 b;
     };
     static user3dMarkers ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
-    static RwRGBA m_user3dMarkerColor;
+    static rw::RGBA m_user3dMarkerColor;
     static int32 User3dMarkerFindFirstFreeSlot();
     static void User3dMarkerDeleteAll();
     static void User3dMarkersDraw();
-    static RpAtomic* User3dMarkerAtomicCB(RpAtomic* pAtomic, void* pData);
+    static rw::Atomic* User3dMarkerAtomicCB(rw::Atomic* pAtomic, void* pData);
     static bool LoadUser3dMarkers();
     static bool SaveUser3dMarkers();
     struct directionArrows
@@ -271,10 +269,10 @@ public:
     static int32 DirectionArrowFindFirstFreeSlot();
     static void DirectionArrowSet(CVector pos, float fSize, int32 r, int32 g, int32 b, int32 a, float normalX, float normalY, float normalZ);
     static void DirectionArrowsDraw();
-    static RpClump* m_pRpClumpArray[MARKER3D_NUM];
+    static rw::Clump* m_pRpClumpArray[MARKER3D_NUM];
     static C3dMarker m_aMarkerArray[MAX_NUM_3DMARKERS];
     static int32 NumActiveMarkers;
-    static RwRGBA m_colDiamond;
+    static rw::RGBA m_colDiamond;
     // unread
     static CRGBA m_colDiamondMat;
     static float m_angleDiamond;
@@ -282,7 +280,7 @@ public:
     static void Shutdown();
     static void Update();
     static void Render();
-    static RpClump* LoadMarker(const char* name);
+    static rw::Clump* LoadMarker(const char* name);
     static void PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                 bool useCollision);
     static C3dMarker* PlaceMarker(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
@@ -313,7 +311,7 @@ public:
     bool m_bIsUsed;
     bool m_rotFlag;
     uint32 m_nIdentifier;
-    RwRGBA rwColour;
+    rw::RGBA rwColour;
     uint16 m_nPulsePeriod;
     int16 m_nRotateRate;
     CVector m_pos;
@@ -369,7 +367,7 @@ public:
     static CLightFx m_aLightFxArray[MAX_NUM_LIGHTFXS];
     // unread
     static int32 NumActiveLightFxs;
-    static RwRaster* backBufferRas;
+    static rw::Raster* backBufferRas;
 };
 
 class CSpecialFX
@@ -403,9 +401,9 @@ public:
         MIRTYPE_SPHEREMAP,
     };
 
-    static RwRaster* pBuffer;
-    static RwRaster* pZBuffer;
-    static RwRaster* reflBuffer[2];
+    static rw::Raster* pBuffer;
+    static rw::Raster* pZBuffer;
+    static rw::Raster* reflBuffer[2];
     static float MirrorV;
     static CVector MirrorNormal;
     static int32 TypeOfMirror;

@@ -48,13 +48,13 @@ float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
 static int16 nWakeSkipCounterVertex[NUM_WAKE_QUADRANTS];
 static int16 nWakeSkipCounters[NUM_WAKE_QUADRANTS];
 CBoat* CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
-static RwImVertexIndex KeepWaterOutIndices[6];
-static RxObjSpace3DVertex KeepWaterOutVertices[4];
+static uint16 KeepWaterOutIndices[6];
+static rw::RWDEVICE::Im3DVertex KeepWaterOutVertices[4];
 
-RwObject* GetBoatAtomicObjectCB(RwObject* pObject, void* data)
+rw::Object* GetBoatAtomicObjectCB(rw::Object* pObject, void* data)
 {
-    if (RpAtomicGetFlags(pObject) & rpATOMICRENDER)
-        *(RpAtomic**)data = (RpAtomic*)pObject;
+    if (pObject->flags & rw::Atomic::RENDER)
+        *(rw::Atomic**)data = (rw::Atomic*)pObject;
 
     return pObject;
 }
@@ -172,8 +172,8 @@ void CBoat::PreRender()
 
     CMatrix matrix;
     CVector posn;
-    RpAtomic* pRotorAtomic = NULL;
-    RpAtomic** ppAtomicData = &pRotorAtomic;
+    rw::Atomic* pRotorAtomic = NULL;
+    rw::Atomic** ppAtomicData = &pRotorAtomic;
 
     SetComponentRotation(m_aBoatNodes[BOAT_RUDDER], ROT_AXIS_Z, -m_fSteerAngle, true);
     SetComponentRotation(m_aBoatNodes[BOAT_REARFLAP_LEFT], ROT_AXIS_Z, -m_fSteerAngle, true);
@@ -195,7 +195,7 @@ void CBoat::PreRender()
             SetComponentRotation(m_aBoatNodes[nCompStatic], ROT_AXIS_Y, 2.0f * fRotationDirn * m_fPropellerAngle, true);
 
             pRotorAtomic = NULL;
-            RwFrameForAllObjects(m_aBoatNodes[nCompStatic], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aBoatNodes[nCompStatic]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, nPropAlpha);
         }
@@ -205,7 +205,7 @@ void CBoat::PreRender()
             SetComponentRotation(m_aBoatNodes[nCompMoving], ROT_AXIS_Y, -fRotationDirn * m_fPropellerAngle, true);
 
             pRotorAtomic = NULL;
-            RwFrameForAllObjects(m_aBoatNodes[nCompMoving], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aBoatNodes[nCompMoving]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, MAX(0, 150 - nPropAlpha));
         }
@@ -223,7 +223,7 @@ void CBoat::PreRender()
         case MODEL_MARQUIS:
             if (m_aBoatNodes[BOAT_FLAP_LEFT])
             {
-                matrix.Attach(RwFrameGetMatrix(m_aBoatNodes[BOAT_FLAP_LEFT]), false);
+                matrix.Attach((&m_aBoatNodes[BOAT_FLAP_LEFT]->matrix), false);
                 posn = matrix.GetTranslate();
 
                 float orien[3] = {0.0f, 0.0f, 0.0f};
@@ -254,8 +254,8 @@ void CBoat::PreRender()
 
     for (int32 i = 0; i < 2; i++)
     {
-        RwV3d propPos;
-        RwMatrix* pParentMat = GetRwMatrix();
+        rw::V3d propPos;
+        rw::Matrix* pParentMat = GetRwMatrix();
 
         if (m_fxSysProp[i] == NULL && pParentMat)
         {
@@ -263,12 +263,12 @@ void CBoat::PreRender()
             {
                 CVector offset(0.0f, 0.0f, 0.0f);
 
-                propPos = RwFrameGetLTM(m_aBoatNodes[i * 2 + BOAT_STATIC_PROP])->pos;
+                propPos = m_aBoatNodes[i * 2 + BOAT_STATIC_PROP]->getLTM()->pos;
 
                 pParentMat->pos.x = propPos.x;
                 pParentMat->pos.y = propPos.y;
                 pParentMat->pos.z = propPos.z;
-                RwMatrixUpdate(pParentMat);
+                pParentMat->update();
 
                 m_fxSysProp[i] = g_fxMan.CreateFxSystem("boat_prop", &offset, pParentMat, false);
                 if (m_fxSysProp[i])
@@ -292,12 +292,12 @@ void CBoat::PreRender()
                 if (m_fxSysProp[i]->GetPlayStatus() == FX_STOPPED)
                     m_fxSysProp[i]->Play();
 
-                propPos = RwFrameGetLTM(m_aBoatNodes[i * 2 + BOAT_STATIC_PROP])->pos;
+                propPos = m_aBoatNodes[i * 2 + BOAT_STATIC_PROP]->getLTM()->pos;
 
                 pParentMat->pos.x = propPos.x;
                 pParentMat->pos.y = propPos.y;
                 pParentMat->pos.z = propPos.z;
-                RwMatrixUpdate(pParentMat);
+                pParentMat->update();
 
                 m_fxSysProp[i]->SetMatrix(pParentMat);
                 m_fxSysProp[i]->SetConstTime(true, CMaths::Min(1.0f, 2.0f * fVelMag));
@@ -314,13 +314,13 @@ void CBoat::SetupModelNodes()
 
     for (int32 i = 0; i < MAX_BOAT_NODES; i++)
         m_aBoatNodes[i] = NULL;
-    CClumpModelInfo::FillFrameArray((RpClump*)m_pRwObject, m_aBoatNodes);
+    CClumpModelInfo::FillFrameArray((rw::Clump*)m_pRwObject, m_aBoatNodes);
 }
 
 void CBoat::GetComponentWorldPosition(int32 component, CVector& posn)
 {
-    RwMatrix* pMatrix;
-    pMatrix = RwFrameGetLTM(m_aBoatNodes[component]);
+    rw::Matrix* pMatrix;
+    pMatrix = m_aBoatNodes[component]->getLTM();
     posn = pMatrix->pos;
 }
 
@@ -475,7 +475,7 @@ void CBoat::ProcessControl()
             {
                 if (m_fxSysEngFire == NULL)
                 {
-                    RwMatrix* pParentMat = GetRwMatrix();
+                    rw::Matrix* pParentMat = GetRwMatrix();
                     if (pParentMat)
                     {
                         m_fxSysEngFire = g_fxMan.CreateFxSystem("fire_car", &DamagePosition, pParentMat, false);
@@ -564,125 +564,205 @@ void CBoat::Render()
     KeepWaterOutIndices[4] = 2;
     KeepWaterOutIndices[5] = 3;
 
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
+    KeepWaterOutVertices[0].setColor(255, 255, 255, 255);
+    KeepWaterOutVertices[1].setColor(255, 255, 255, 255);
+    KeepWaterOutVertices[2].setColor(255, 255, 255, 255);
+    KeepWaterOutVertices[3].setColor(255, 255, 255, 255);
 
     switch (m_nModelIndex)
     {
         case MODEL_SPEEDER:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.15f, 3.61f, 1.03f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.15f, 0.06f, 1.03f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.15f, 0.06f, 1.03f);
+            KeepWaterOutVertices[0].setX(-1.15f);
+            KeepWaterOutVertices[0].setY(3.61f);
+            KeepWaterOutVertices[0].setZ(1.03f);
+            KeepWaterOutVertices[1].setX(1.15f);
+            KeepWaterOutVertices[1].setY(3.61f);
+            KeepWaterOutVertices[1].setZ(1.03f);
+            KeepWaterOutVertices[2].setX(-1.15f);
+            KeepWaterOutVertices[2].setY(0.06f);
+            KeepWaterOutVertices[2].setZ(1.03f);
+            KeepWaterOutVertices[3].setX(1.15f);
+            KeepWaterOutVertices[3].setY(0.06f);
+            KeepWaterOutVertices[3].setZ(1.03f);
             break;
         case MODEL_REEFER:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.9f, 2.83f, 1.0f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.9f, 2.83f, 1.0f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.66f, -4.48f, 0.83f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.66f, -4.48f, 0.83f);
+            KeepWaterOutVertices[2].setX(-1.9f);
+            KeepWaterOutVertices[2].setY(2.83f);
+            KeepWaterOutVertices[2].setZ(1.0f);
+            KeepWaterOutVertices[3].setX(1.9f);
+            KeepWaterOutVertices[3].setY(2.83f);
+            KeepWaterOutVertices[3].setZ(1.0f);
+            KeepWaterOutVertices[0].setX(-1.66f);
+            KeepWaterOutVertices[0].setY(-4.48f);
+            KeepWaterOutVertices[0].setZ(0.83f);
+            KeepWaterOutVertices[1].setX(1.66f);
+            KeepWaterOutVertices[1].setY(-4.48f);
+            KeepWaterOutVertices[1].setZ(0.83f);
             break;
         case MODEL_PREDATOR:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.45f, 1.9f, 0.96f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.45f, 1.9f, 0.96f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.45f, -3.75f, 0.96f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.45f, -3.75f, 0.96f);
+            KeepWaterOutVertices[0].setX(-1.45f);
+            KeepWaterOutVertices[0].setY(1.9f);
+            KeepWaterOutVertices[0].setZ(0.96f);
+            KeepWaterOutVertices[1].setX(1.45f);
+            KeepWaterOutVertices[1].setY(1.9f);
+            KeepWaterOutVertices[1].setZ(0.96f);
+            KeepWaterOutVertices[2].setX(-1.45f);
+            KeepWaterOutVertices[2].setY(-3.75f);
+            KeepWaterOutVertices[2].setZ(0.96f);
+            KeepWaterOutVertices[3].setX(1.45f);
+            KeepWaterOutVertices[3].setY(-3.75f);
+            KeepWaterOutVertices[3].setZ(0.96f);
             break;
         case MODEL_DINGHY:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.797f, 1.641f, 0.573f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.797f, 1.641f, 0.573f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -0.865f, -1.444f, 0.509f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 0.865f, -1.444f, 0.509f);
+            KeepWaterOutVertices[0].setX(-0.797f);
+            KeepWaterOutVertices[0].setY(1.641f);
+            KeepWaterOutVertices[0].setZ(0.573f);
+            KeepWaterOutVertices[1].setX(0.797f);
+            KeepWaterOutVertices[1].setY(1.641f);
+            KeepWaterOutVertices[1].setZ(0.573f);
+            KeepWaterOutVertices[2].setX(-0.865f);
+            KeepWaterOutVertices[2].setY(-1.444f);
+            KeepWaterOutVertices[2].setZ(0.509f);
+            KeepWaterOutVertices[3].setX(0.865f);
+            KeepWaterOutVertices[3].setY(-1.444f);
+            KeepWaterOutVertices[3].setZ(0.509f);
             break;
         case MODEL_COASTG:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.663f, 3.565f, 0.382f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.663f, 3.565f, 0.382f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.087f, 0.831f, 0.381f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.087f, 0.831f, 0.381f);
+            KeepWaterOutVertices[0].setX(-0.663f);
+            KeepWaterOutVertices[0].setY(3.565f);
+            KeepWaterOutVertices[0].setZ(0.382f);
+            KeepWaterOutVertices[1].setX(0.663f);
+            KeepWaterOutVertices[1].setY(3.565f);
+            KeepWaterOutVertices[1].setZ(0.382f);
+            KeepWaterOutVertices[2].setX(-1.087f);
+            KeepWaterOutVertices[2].setY(0.831f);
+            KeepWaterOutVertices[2].setZ(0.381f);
+            KeepWaterOutVertices[3].setX(1.087f);
+            KeepWaterOutVertices[3].setY(0.831f);
+            KeepWaterOutVertices[3].setZ(0.381f);
             break;
         case MODEL_SQUALO:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.222f, 2.004f, 1.409f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.222f, 2.004f, 1.409f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.24f, -1.367f, 0.846f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.24f, -1.367f, 0.846f);
+            KeepWaterOutVertices[0].setX(-1.222f);
+            KeepWaterOutVertices[0].setY(2.004f);
+            KeepWaterOutVertices[0].setZ(1.409f);
+            KeepWaterOutVertices[1].setX(1.222f);
+            KeepWaterOutVertices[1].setY(2.004f);
+            KeepWaterOutVertices[1].setZ(1.409f);
+            KeepWaterOutVertices[2].setX(-1.24f);
+            KeepWaterOutVertices[2].setY(-1.367f);
+            KeepWaterOutVertices[2].setZ(0.846f);
+            KeepWaterOutVertices[3].setX(1.24f);
+            KeepWaterOutVertices[3].setY(-1.367f);
+            KeepWaterOutVertices[3].setZ(0.846f);
             break;
         case MODEL_MARQUIS:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.246f, -1.373f, 0.787f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.246f, -1.373f, 0.787f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.023f, -5.322f, 0.787f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.023f, -5.322f, 0.787f);
+            KeepWaterOutVertices[0].setX(-1.246f);
+            KeepWaterOutVertices[0].setY(-1.373f);
+            KeepWaterOutVertices[0].setZ(0.787f);
+            KeepWaterOutVertices[1].setX(1.246f);
+            KeepWaterOutVertices[1].setY(-1.373f);
+            KeepWaterOutVertices[1].setZ(0.787f);
+            KeepWaterOutVertices[2].setX(-1.023f);
+            KeepWaterOutVertices[2].setY(-5.322f);
+            KeepWaterOutVertices[2].setZ(0.787f);
+            KeepWaterOutVertices[3].setX(1.023f);
+            KeepWaterOutVertices[3].setY(-5.322f);
+            KeepWaterOutVertices[3].setZ(0.787f);
             break;
         case MODEL_TROPIC:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.886f, -2.347f, 0.787f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.886f, -2.347f, 0.787f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.886f, -4.67f, 0.842f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.886f, -4.67f, 0.842f);
+            KeepWaterOutVertices[0].setX(-1.886f);
+            KeepWaterOutVertices[0].setY(-2.347f);
+            KeepWaterOutVertices[0].setZ(0.787f);
+            KeepWaterOutVertices[1].setX(1.886f);
+            KeepWaterOutVertices[1].setY(-2.347f);
+            KeepWaterOutVertices[1].setZ(0.787f);
+            KeepWaterOutVertices[2].setX(-1.886f);
+            KeepWaterOutVertices[2].setY(-4.67f);
+            KeepWaterOutVertices[2].setZ(0.842f);
+            KeepWaterOutVertices[3].setX(1.886f);
+            KeepWaterOutVertices[3].setY(-4.67f);
+            KeepWaterOutVertices[3].setZ(0.842f);
             break;
         case MODEL_LAUNCH:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.0f, 2.5f, 0.3f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.0f, 2.5f, 0.3f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.0f, -5.4f, 0.3f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.0f, -5.4f, 0.3f);
+            KeepWaterOutVertices[0].setX(-1.0f);
+            KeepWaterOutVertices[0].setY(2.5f);
+            KeepWaterOutVertices[0].setZ(0.3f);
+            KeepWaterOutVertices[1].setX(1.0f);
+            KeepWaterOutVertices[1].setY(2.5f);
+            KeepWaterOutVertices[1].setZ(0.3f);
+            KeepWaterOutVertices[2].setX(-1.0f);
+            KeepWaterOutVertices[2].setY(-5.4f);
+            KeepWaterOutVertices[2].setZ(0.3f);
+            KeepWaterOutVertices[3].setX(1.0f);
+            KeepWaterOutVertices[3].setY(-5.4f);
+            KeepWaterOutVertices[3].setZ(0.3f);
             break;
         default:
             return;
     }
 
-    RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
-    RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
-    RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
-    RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
+    KeepWaterOutVertices[0].setU(0.0f);
+    KeepWaterOutVertices[0].setV(0.0f);
+    KeepWaterOutVertices[1].setU(1.0f);
+    KeepWaterOutVertices[1].setV(0.0f);
+    KeepWaterOutVertices[2].setU(0.0f);
+    KeepWaterOutVertices[2].setV(1.0f);
+    KeepWaterOutVertices[3].setU(1.0f);
+    KeepWaterOutVertices[3].setV(1.0f);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpWaterRaster);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpWaterRaster);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDZERO);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
-    RwMatrix TempMat;
+    rw::Matrix TempMat;
     GetMatrix().UpdateRwMatrix(&TempMat);
-    if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
+    rw::im3d::Transform(KeepWaterOutVertices, 4, &TempMat, rw::im3d::VERTEXUV);
     {
-        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
-        RwIm3DEnd();
+        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, KeepWaterOutIndices, 6);
+        rw::im3d::End();
     }
 
     bool bDoSecondPoly = false; // unused
     switch (m_nModelIndex)
     {
         case MODEL_COASTG:
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.097f, -2.977f, 0.381f);
-            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.097f, -2.977f, 0.381f);
+            KeepWaterOutVertices[0].setX(-1.087f);
+            KeepWaterOutVertices[0].setY(0.831f);
+            KeepWaterOutVertices[0].setZ(0.381f);
+            KeepWaterOutVertices[1].setX(1.087f);
+            KeepWaterOutVertices[1].setY(0.831f);
+            KeepWaterOutVertices[1].setZ(0.381f);
+            KeepWaterOutVertices[2].setX(-1.097f);
+            KeepWaterOutVertices[2].setY(-2.977f);
+            KeepWaterOutVertices[2].setZ(0.381f);
+            KeepWaterOutVertices[3].setX(1.097f);
+            KeepWaterOutVertices[3].setY(-2.977f);
+            KeepWaterOutVertices[3].setZ(0.381f);
 
-            RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
-            RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
-            RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
-            RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
-            RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
-            RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
-            RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
-            RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
+            KeepWaterOutVertices[0].setU(0.0f);
+            KeepWaterOutVertices[0].setV(0.0f);
+            KeepWaterOutVertices[1].setU(1.0f);
+            KeepWaterOutVertices[1].setV(0.0f);
+            KeepWaterOutVertices[2].setU(0.0f);
+            KeepWaterOutVertices[2].setV(1.0f);
+            KeepWaterOutVertices[3].setU(1.0f);
+            KeepWaterOutVertices[3].setV(1.0f);
 
-            RwMatrix TempMat;
+            rw::Matrix TempMat;
             GetMatrix().UpdateRwMatrix(&TempMat);
-            if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
+            rw::im3d::Transform(KeepWaterOutVertices, 4, &TempMat, rw::im3d::VERTEXUV);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, KeepWaterOutIndices, 6);
+                rw::im3d::End();
             }
     }
 
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 }
 
 static const float BOAT_STEER_SMOOTH_RATE = 0.2f;
@@ -778,7 +858,7 @@ void CBoat::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
@@ -797,10 +877,10 @@ void CBoat::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     if (m_aBoatNodes[BOAT_MOVING])
     {
-        RpAtomic* pCurrentAtomic = NULL;
-        RpAtomic** ppAtomicData = &pCurrentAtomic;
+        rw::Atomic* pCurrentAtomic = NULL;
+        rw::Atomic** ppAtomicData = &pCurrentAtomic;
 
-        RwFrameForAllObjects(m_aBoatNodes[BOAT_MOVING], GetBoatAtomicObjectCB, ppAtomicData);
+        FORLIST(lnk, m_aBoatNodes[BOAT_MOVING]->objectList) if (!GetBoatAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
         if (pCurrentAtomic == NULL)
             return;
 
@@ -813,16 +893,16 @@ void CBoat::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
         pComponent->RefModelInfo(m_nModelIndex);
 
-        RwMatrix* pMatrix = RwFrameGetLTM(m_aBoatNodes[BOAT_MOVING]);
-        RwFrame* pFrame = RwFrameCreate();
+        rw::Matrix* pMatrix = m_aBoatNodes[BOAT_MOVING]->getLTM();
+        rw::Frame* pFrame = rw::Frame::create();
 
-        pCurrentAtomic = RpAtomicClone(pCurrentAtomic);
-        *RwFrameGetMatrix(pFrame) = *pMatrix;
-        RpAtomicSetFrame(pCurrentAtomic, pFrame);
+        pCurrentAtomic = pCurrentAtomic->clone();
+        *(&pFrame->matrix) = *pMatrix;
+        pCurrentAtomic->setFrame(pFrame);
 
         CVisibilityPlugins::SetAtomicRenderCallback(pCurrentAtomic, NULL);
 
-        pComponent->AttachToRwObject((RwObject*)pCurrentAtomic, true);
+        pComponent->AttachToRwObject((rw::Object*)pCurrentAtomic, true);
         pComponent->m_nFlags.bDontStream = true;
 
         pComponent->SetMass(10.0f);
@@ -857,9 +937,9 @@ void CBoat::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         CWorld::Add(pComponent);
 
         pCurrentAtomic = NULL;
-        RwFrameForAllObjects(m_aBoatNodes[BOAT_MOVING], GetBoatAtomicObjectCB, ppAtomicData);
+        FORLIST(lnk, m_aBoatNodes[BOAT_MOVING]->objectList) if (!GetBoatAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
         if (pCurrentAtomic)
-            RpAtomicSetFlags(pCurrentAtomic, 0);
+            pCurrentAtomic->setFlags(0);
     }
 }
 

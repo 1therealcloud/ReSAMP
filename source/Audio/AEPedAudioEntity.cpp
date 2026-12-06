@@ -1341,14 +1341,14 @@ void CAEPedAudioEntity::Service()
         {
             fShirtFlapMaxVol = AE_SHIRT_FLAP_PARACHUTE_MAX_VOL;
 
-            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pParentPed->m_pRwObject, "FALL_SkyDive_accel");
+            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pParentPed->m_pRwObject, "FALL_SkyDive_accel");
             if (pAnim)
             {
                 fSkydiveRatio = pAnim->GetBlendAmount();
                 fSkydiveRatio = CLAMP_TO_UNIT(fSkydiveRatio);
             }
 
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pParentPed->m_pRwObject, "Para_decel");
+            pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pParentPed->m_pRwObject, "Para_decel");
             if (pAnim)
             {
                 fParaDecelRatio = pAnim->GetBlendAmount();
