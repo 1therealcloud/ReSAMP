@@ -325,7 +325,7 @@ void ClientConfigInitialise()
     }
     ClientSetFrameLimiter(limit);
 
-    // deviation: sa-mp's multicore setting is gone, the game always runs on one core (winmain)
+    // deviation: sa-mp's multicore setting is gone, the game always runs on every core
 
     g_bHeadMove = g_pConfig->GetIntValue("disableheadmove") == 0;
 }

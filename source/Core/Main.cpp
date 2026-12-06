@@ -44,7 +44,6 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
-#include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
 #include <tracy/Tracy.hpp>
 #include "Camera.h"
@@ -92,7 +91,6 @@ public:
 #define LOAD_FADE_IN_TIME 3.0f
 #define FADE_RECT_MARGIN 5
 // Idle: the least time (ms) between two frames
-#define MIN_FRAME_TIME 2 // sa-mp: 14 -> 2 (0x53e94c)
 
 extern "C" uint8 g_bUsingAnimViewer;
 uint8 g_bUsingAnimViewer;
@@ -537,19 +535,7 @@ void DoFade()
 
 void Idle(void* param)
 {
-    static uint32 lastTickTime;
-    uint32 timeNow = CTimer::GetCurrentTimeInMilleseconds();
-
-    // deviation: sleep for the remaining frame time instead of spinning
-    for (;;)
-    {
-        ZoneScopedN("FrameLimiter");
-        uint32 elapsed = CTimer::GetCurrentTimeInMilleseconds() - lastTickTime;
-        if (elapsed >= MIN_FRAME_TIME)
-            break;
-        PlatSleepPrecise((uint64_t)(MIN_FRAME_TIME - elapsed) * 1000000);
-    }
-    lastTickTime = CTimer::GetCurrentTimeInMilleseconds();
+    // deviation: no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
 
     CTimer::Update();
 

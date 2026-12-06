@@ -81,3 +81,7 @@ option(GTA_TRACY "build with the tracy profiler client" OFF)
 set(TRACY_ENABLE ${GTA_TRACY} CACHE BOOL "" FORCE)
 set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE)
 add_subdirectory(tracy EXCLUDE_FROM_ALL)
+# the enabled client under its own name, as every build dir shares one library folder
+if(GTA_TRACY)
+	set_target_properties(TracyClient PROPERTIES OUTPUT_NAME TracyClientEnabled)
+endif()
