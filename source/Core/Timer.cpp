@@ -226,9 +226,10 @@ uint32 CTimer::GetCurrentTimeInCycles()
 {
     // deviation: the original reads the performance counter directly; before Initialise sets timerDef.GetTime the
     // calls count milliseconds, as the ratio of one does then
-    if (!timerDef.GetTime)
-        return (uint32)(GetMillisecondTime() - oldTimerValue);
-    return (uint32)(timerDef.GetTime() - oldTimerValue);
+    // deviation: saturate instead of wrapping, which a fast counter does after seconds and the frame limiter
+    // would read as a frame that just began
+    uint64 cycles = timerDef.GetTime ? timerDef.GetTime() - oldTimerValue : GetMillisecondTime() - oldTimerValue;
+    return (uint32)MIN(cycles, (uint64)UINT32_MAX);
 }
 
 void CTimer::Stop()

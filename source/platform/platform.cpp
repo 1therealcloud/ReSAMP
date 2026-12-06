@@ -74,6 +74,11 @@ void PlatSleep(uint32_t ms)
     SDL_Delay(ms);
 }
 
+void PlatSleepPrecise(uint64_t ns)
+{
+    SDL_DelayPrecise(ns);
+}
+
 // text
 
 static bool CharsetExists(const char* charset)
@@ -98,7 +103,6 @@ const char* PlatGetSystemCharset()
     else
         snprintf(charset, sizeof(charset), "CP%u", codepage);
 #else
-#pragma todo("non-windows system charset: the locale's legacy charset from the environment, else windows-1252")
     // LC_ALL, LC_CTYPE or LANG as language_territory.charset@modifier
     const char* locale = getenv("LC_ALL");
     if (!locale || !*locale)
@@ -117,6 +121,28 @@ const char* PlatGetSystemCharset()
         // a utf-8 locale says nothing about the servers' legacy charset
         if (SDL_strcasecmp(charset, "UTF-8") == 0 || SDL_strcasecmp(charset, "utf8") == 0)
             charset[0] = '\0';
+    }
+    // else the ansi codepage windows (GetACP) has for the locale's language
+    if (!charset[0] && locale && strcspn(locale, "_.@") == 2)
+    {
+        static const struct
+        {
+            const char* language;
+            const char* codepage;
+        } codepages[] = {
+            {"uk", "CP1251"}, {"ru", "CP1251"}, {"be", "CP1251"}, {"bg", "CP1251"}, {"sr", "CP1251"}, {"mk", "CP1251"},
+            {"pl", "CP1250"}, {"cs", "CP1250"}, {"sk", "CP1250"}, {"hu", "CP1250"}, {"ro", "CP1250"}, {"hr", "CP1250"},
+            {"sl", "CP1250"}, {"el", "CP1253"}, {"tr", "CP1254"}, {"he", "CP1255"}, {"ar", "CP1256"}, {"lt", "CP1257"},
+            {"lv", "CP1257"}, {"et", "CP1257"}, {"vi", "CP1258"},
+        };
+        for (size_t i = 0; i < SDL_arraysize(codepages); i++)
+        {
+            if (SDL_strncasecmp(locale, codepages[i].language, 2) == 0)
+            {
+                strcpy(charset, codepages[i].codepage);
+                break;
+            }
+        }
     }
 #endif
     if (!charset[0] || !CharsetExists(charset))

@@ -133,9 +133,11 @@ inline int strncat_s(char (&dst)[N], const char* src, size_t count)
         PlatStrCopyN(dst + length, N - length, src, count);
     return 0;
 }
+FILE* PlatFOpen(const char* path, const char* mode);
+// through the path lookup: callers pass windows paths
 inline int fopen_s(FILE** file, const char* name, const char* mode)
 {
-    *file = fopen(name, mode);
+    *file = PlatFOpen(name, mode);
     return *file ? 0 : errno;
 }
 inline int localtime_s(struct tm* out, const time_t* t)

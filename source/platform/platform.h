@@ -21,6 +21,8 @@ uint64_t PlatGetTicks();
 uint64_t PlatGetPerformanceCounter();
 uint64_t PlatGetPerformanceFrequency();
 void PlatSleep(uint32_t ms);
+// sleeps to within the scheduler's precision of ns, spinning only the last part
+void PlatSleepPrecise(uint64_t ns);
 
 // debug output: the debugger's on windows (OutputDebugStringA), stderr elsewhere. Text in the system's charset
 void PlatDebugOutput(const char* text);
