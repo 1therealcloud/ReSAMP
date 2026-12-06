@@ -44,6 +44,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
 #include "Camera.h"
 #include "Debug.h"
@@ -504,8 +505,14 @@ void Idle(void* param)
     static uint32 lastTickTime;
     uint32 timeNow = CTimer::GetCurrentTimeInMilleseconds();
 
-    while (CTimer::GetCurrentTimeInMilleseconds() - lastTickTime < MIN_FRAME_TIME)
-        ;
+    // deviation: sleep for the remaining frame time instead of spinning
+    for (;;)
+    {
+        uint32 elapsed = CTimer::GetCurrentTimeInMilleseconds() - lastTickTime;
+        if (elapsed >= MIN_FRAME_TIME)
+            break;
+        PlatSleepPrecise((uint64_t)(MIN_FRAME_TIME - elapsed) * 1000000);
+    }
     lastTickTime = CTimer::GetCurrentTimeInMilleseconds();
 
     CTimer::Update();
