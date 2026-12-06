@@ -12,11 +12,10 @@
 #include "fontrender.h"
 
 #include <SDL3/SDL.h>
-#include <wincodec.h>
+#include <stb/stb_image.h>
 
+#include <stdio.h>
 #include <string.h>
-
-#pragma comment(lib, "windowscodecs.lib")
 
 GuiSettings g_guiSettings = {0, 0, "Arial", 10, false, false, 2};
 GuiMouse g_guiMouse;
@@ -298,74 +297,48 @@ void GuiSetVertex(rw::RWDEVICE::Im2DVertex& vertex, float x, float y, float u, f
     vertex.setColor((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
 }
 
-static bool LoadImageRw(const char* file, GuiImage& image)
+// deviation: d3dx's file loader, here stb's (png, bmp, jpeg are what samp's files use)
+bool GuiLoadImage(const char* file, GuiImage& image)
 {
     if (!PlatPathExists(file))
         return false;
-    rw::Image* rw = rw::readPNG(file);
-    if (!rw)
+    FILE* f = fopen(file, "rb");
+    if (!f)
         return false;
-    int w = rw->width, h = rw->height, depth = rw->depth, stride = rw->stride;
-    uint8* pixels = rw->pixels;
-    rw::RGBA* palette = (rw::RGBA*)rw->palette;
-    if (!pixels || w <= 0 || h <= 0 || !(depth == 32 || (depth == 8 && palette)))
+    std::vector<uint8> data;
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (size > 0)
     {
-        rw->destroy();
-        return false;
+        data.resize(size);
+        if (fread(data.data(), 1, size, f) != (size_t)size)
+            data.clear();
     }
+    fclose(f);
+    if (data.empty())
+        return false;
+    int w = 0, h = 0, channels = 0;
+    uint8* pixels = stbi_load_from_memory(data.data(), (int)data.size(), &w, &h, &channels, 4);
+    if (!pixels)
+        return false;
     image.width = w;
     image.height = h;
     image.pixels.resize(w * h);
-    for (int y = 0; y < h; y++)
+    for (int i = 0; i < w * h; i++)
     {
-        const uint8* row = pixels + y * stride;
-        for (int x = 0; x < w; x++)
-        {
-            rw::RGBA c = depth == 32 ? ((const rw::RGBA*)row)[x] : palette[row[x]];
-            image.pixels[y * w + x] = ((uint32)c.alpha << 24) | ((uint32)c.red << 16) | ((uint32)c.green << 8) | c.blue;
-        }
+        const uint8* c = pixels + i * 4;
+        image.pixels[i] = ((uint32)c[3] << 24) | ((uint32)c[0] << 16) | ((uint32)c[1] << 8) | c[2];
     }
-    rw->destroy();
+    stbi_image_free(pixels);
     return true;
 }
 
-static bool LoadImageWic(const char* file, GuiImage& image)
+uint32 GuiRasterPixel(uint32 argb)
 {
-    HRESULT init = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-    bool ok = false;
-    IWICImagingFactory* factory = nullptr;
-    IWICBitmapDecoder* decoder = nullptr;
-    IWICBitmapFrameDecode* frame = nullptr;
-    IWICFormatConverter* converter = nullptr;
-    wchar_t path[MAX_PATH];
-    UINT w = 0, h = 0;
-    if (MultiByteToWideChar(CP_ACP, 0, file, -1, path, MAX_PATH) && SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))) &&
-        SUCCEEDED(factory->CreateDecoderFromFilename(path, nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder)) && SUCCEEDED(decoder->GetFrame(0, &frame)) &&
-        SUCCEEDED(factory->CreateFormatConverter(&converter)) &&
-        SUCCEEDED(converter->Initialize(frame, GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom)) &&
-        SUCCEEDED(converter->GetSize(&w, &h)) && w && h)
-    {
-        image.width = (int)w;
-        image.height = (int)h;
-        image.pixels.resize(w * h);
-        ok = SUCCEEDED(converter->CopyPixels(nullptr, w * 4, w * h * 4, (BYTE*)image.pixels.data()));
-    }
-    if (converter)
-        converter->Release();
-    if (frame)
-        frame->Release();
-    if (decoder)
-        decoder->Release();
-    if (factory)
-        factory->Release();
-    if (SUCCEEDED(init))
-        CoUninitialize();
-    return ok;
-}
-
-bool GuiLoadImage(const char* file, GuiImage& image)
-{
-    return LoadImageRw(file, image) || LoadImageWic(file, image);
+    if (rw::platform == rw::PLATFORM_D3D8 || rw::platform == rw::PLATFORM_D3D9)
+        return argb;
+    return (argb & 0xff00ff00) | ((argb >> 16) & 0xff) | ((argb & 0xff) << 16);
 }
 
 static int GuiNextPow2(int v)
@@ -424,13 +397,17 @@ rw::Raster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
     int levels = raster->getNumLevels();
     for (int i = 0; i < levels; i++)
     {
-        uint8* pixels = raster->lock((uint8)i, rw::Raster::LOCKWRITE);
+        uint8* pixels = raster->lock((uint8)i, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         if (pixels)
         {
             int stride = raster->stride;
             for (int y = 0; y < h; y++)
-                memcpy(pixels + y * stride, &level[y * w], w * 4);
-            raster->unlock(0);
+            {
+                uint32* row = (uint32*)(pixels + y * stride);
+                for (int x = 0; x < w; x++)
+                    row[x] = GuiRasterPixel(level[y * w + x]);
+            }
+            raster->unlock(i);
         }
         if (i + 1 == levels)
             break;

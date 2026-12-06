@@ -1,6 +1,7 @@
 #include "ObjectMaterialText.h"
 
 #include "../GUI/DXUT/fontrender.h"
+#include "../GUI/DXUT/guibase.h"
 
 #include <string.h>
 
@@ -73,7 +74,7 @@ rw::Texture* CObjectMaterialText::Create(const char* text, const char* fontFace,
     rw::Raster* raster = rw::Raster::create(width, height, 32, rw::Raster::TEXTURE | rw::Raster::C8888);
     if (raster)
     {
-        uint8* pixels = raster->lock(0, rw::Raster::LOCKWRITE);
+        uint8* pixels = raster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         if (pixels)
         {
             int stride = raster->stride;
@@ -96,7 +97,7 @@ rw::Texture* CObjectMaterialText::Create(const char* text, const char* fontFace,
                         uint32 c = (uint32)(b + (f - b) * cov);
                         out |= (c > 255 ? 255 : c) << shift;
                     }
-                    dst[x] = out;
+                    dst[x] = GuiRasterPixel(out);
                 }
             }
             raster->unlock(0);

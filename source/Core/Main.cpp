@@ -428,8 +428,8 @@ void Render2dStuff()
     CGarages::PrintMessages();
     RenderFontBuffer();
 
-    // samp: gui overlay on top of the hud
-    GuiRender();
+    // samp: input enabling and the textdraws on top of the hud
+    GuiRender2d();
 }
 
 void drawMenu()
@@ -593,6 +593,9 @@ void Idle(void* param)
     DoFade();
 
     Render2dStuffAfterFade();
+
+    // samp: the gui overlay of its d3d9 present hook, over the fade
+    GuiRender();
 
     DoRWStuffEndOfFrame();
 }

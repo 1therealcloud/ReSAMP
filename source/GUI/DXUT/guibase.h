@@ -32,13 +32,15 @@ void GuiDrawTexture(rw::Texture* texture, float x, float y, float w, float h, ui
 // screen space vertex for rw im2d
 void GuiSetVertex(rw::RWDEVICE::Im2DVertex& vertex, float x, float y, float u, float v, uint32 argb);
 
-// a png decoded to 0xAARRGGBB pixels, rw's png reader first, wic when it fails
+// a png, bmp or jpeg decoded to 0xAARRGGBB pixels
 struct GuiImage
 {
     int width, height;
     std::vector<uint32> pixels;
 };
 bool GuiLoadImage(const char* file, GuiImage& image);
+// an 0xAARRGGBB colour as the 32 bits a C8888 raster lock holds: rgba bytes on gl3, bgra on d3d9
+uint32 GuiRasterPixel(uint32 argb);
 // D3DXCreateTextureFromFileEx with default sizes: power of two, box filtered mip chain when mipmaps is set
 rw::Raster* GuiCreateRaster(const GuiImage& image, bool mipmaps);
 

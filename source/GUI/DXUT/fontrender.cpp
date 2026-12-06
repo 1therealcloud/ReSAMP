@@ -410,7 +410,7 @@ void CGuiFont::Flush()
         Page& page = m_pages[p];
         if (!page.dirty)
             continue;
-        uint8* pixels = page.raster->lock(0, rw::Raster::LOCKWRITE);
+        uint8* pixels = page.raster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         if (pixels)
         {
             int stride = page.raster->stride;

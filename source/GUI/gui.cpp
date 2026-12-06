@@ -277,12 +277,6 @@ void NetHook_DeviceRestored()
     s_bDeviceRestored = true;
 }
 
-static void GuiEndRender()
-{
-    GuiDrawCursor();
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-}
-
 // samp's present hook (IDirect3DDevice9Hook::Present) in its order, the order decides the cursor mode
 // sa-mp's CGame::EnableHUD calls (present hook, spawn screen, class selection, spectating, dancing, textdraw
 // selection) rewrite the hud and radar flags every frame, here the hud asks for the same state instead
@@ -303,7 +297,7 @@ bool NetHook_HudHidden()
     return pPed && pPed->IsDancing();
 }
 
-void GuiRender()
+void GuiRender2d()
 {
     GuiInitialise();
     if (GuiScreenWidth() != s_fontScreenWidth)
@@ -312,26 +306,22 @@ void GuiRender()
     // samp calls it where the game called Render2dStuff, ahead of the present
     GuiProcessInputEnabling();
 
-    GuiUpdateMouse();
-    if (GuiIsMenuVisible())
+    if (GuiIsMenuVisible() || !pNetGame)
         return;
+    // samp draws the textdraws after Render2dStuff, under the fade and the menu
+    CTextDrawPool* textDraws = pNetGame->GetTextDrawPool();
+    if (textDraws)
+    {
+        textDraws->Draw();
+        CFont::RenderFontBuffer();
+    }
+}
 
-    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
-
+// the present hook's body, a return is samp's goto present
+static void GuiDrawOverlay()
+{
     if (pNetGame)
     {
-        // samp draws the textdraws after Render2dStuff, the tags and labels ahead of the scoreboard
-        CTextDrawPool* textDraws = pNetGame->GetTextDrawPool();
-        if (textDraws)
-        {
-            textDraws->Draw();
-            CFont::RenderFontBuffer();
-        }
         ClientDrawPlayerTags();
         ClientDrawLabels();
         ClientDrawDebugLabels();
@@ -340,21 +330,18 @@ void GuiRender()
         if (pScoreBoard->m_bToggle)
         {
             pScoreBoard->Draw();
-            GuiEndRender();
             return;
         }
         pNetStats->m_bVisible = PlatGetAsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
         if (pNetStats->m_bVisible)
         {
             pNetStats->Draw();
-            GuiEndRender();
             return;
         }
         pSvrNetStats->m_bVisible = PlatGetAsyncKeyState(VK_F10) != 0;
         if (pSvrNetStats->m_bVisible)
         {
             pSvrNetStats->Draw();
-            GuiEndRender();
             return;
         }
         if (PlatGetAsyncKeyState(VK_F1))
@@ -381,7 +368,40 @@ void GuiRender()
     pObjectEdit->Process();
     pObjectSelection->Process();
     pTextDrawSelection->Process();
-    GuiEndRender();
+}
+
+void GuiRender()
+{
+    if (!s_initialised)
+        return;
+
+    // samp takes the f8 screenshot first thing in the present, without its own gui
+    ClientProcessScreenshot();
+
+    GuiUpdateMouse();
+    if (GuiIsMenuVisible())
+        return;
+
+    // the fade and the menu run between Render2dStuff and here, their states are set again
+    uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);
+    uint32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    // d3d9's alpha test is off for samp's sprites, the game's would drop faint gui pixels
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAALWAYS);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+
+    GuiDrawOverlay();
+    GuiDrawCursor();
+
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ALPHATESTFUNC, alphaFunc);
+    rw::SetRenderState(rw::ALPHATESTREF, alphaRef);
 }
 
 // a press outside the chat input or the scoreboard closes it on the release

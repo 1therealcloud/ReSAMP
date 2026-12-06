@@ -36,7 +36,8 @@ extern CDXUTDialog* g_pDownloadDialog;
 
 // engine hooks
 void GuiPreRender(); // before the main camera update, render-to-texture work
-void GuiRender();    // end of Render2dStuff, draws every gui element
+void GuiRender2d(); // end of Render2dStuff: input enabling and the textdraws
+void GuiRender();   // samp's present hook: the frame's last draws, before the camera's end update
 // MainWndProc, true when the message was consumed by the gui
 bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void GuiShutdown();
