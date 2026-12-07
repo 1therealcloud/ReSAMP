@@ -7,7 +7,6 @@
 #include "../Maths/Vector.h"
 #include "../Renderer/color.h"
 
-
 #include <string.h>
 
 class CEntity;
@@ -17,9 +16,6 @@ class CSprite2d;
 class CVehicle;
 
 #define SCRIPT_TEXT_LABEL_LENGTH 8
-#define NUM_INTRO_TEXT_LINES 96
-#define NUM_INTRO_RECTANGLES 128
-#define NUM_SCRIPT_SPRITES 128
 #define NUM_CARDS_IN_STACK 312 // six decks of 52
 #define NUM_CARDS_IN_DECK 52
 
@@ -32,12 +28,6 @@ class CVehicle;
 #define SCRIPT_FIND_GROUND_Z (-100.0f)
 
 #define UPSIDEDOWN_CAR_MAX_UP_Z 0.3f
-
-// intro text line defaults: scale, and the per-frame reset's wrap and centre size on the 640-wide screen
-#define INTRO_TEXT_X_SCALE 0.48f
-#define INTRO_TEXT_Y_SCALE 1.12f
-#define INTRO_TEXT_WRAP_X 182.0f
-#define INTRO_TEXT_CENTRE_SIZE DEFAULT_SCREEN_WIDTH
 
 #define SCRIPT_STAND_STILL_FOREVER 999999 // a stand still time that never runs out
 #define SCRIPT_MAX_ENTITIES_FOUND 16
@@ -78,60 +68,6 @@ public:
     bool IsCarUpsideDown(const CVehicle* pVehicleToCheck);
 };
 
-struct intro_text_line
-{
-    float ScriptTextXScale;
-    float ScriptTextYScale;
-    CRGBA ScriptTextColor;
-    bool ScriptTextJustify;
-    bool ScriptTextCentre;
-    bool ScriptTextBackgrnd;
-    bool ScriptTextBackgrndOnlyText;
-    float ScriptTextWrapX;
-    float ScriptTextCentreSize;
-    CRGBA ScriptTextBackgrndColor;
-    bool ScriptTextProportional;
-    CRGBA ScriptTextDropShadowColour;
-    int8 ScriptTextDropShadow;
-    int8 ScriptTextEdge;
-    bool ScriptTextBeforeFade;
-    bool ScriptTextRightJustify;
-    uint8 Pad;
-    int32 ScriptTextFontStyle;
-    float ScriptTextAtX;
-    float ScriptTextAtY;
-    char ScriptTextLabel[SCRIPT_TEXT_LABEL_LENGTH];
-    int32 NumberToInsert1;
-    int32 NumberToInsert2;
-};
-
-enum EScriptWindowType
-{
-    WINDOW_NONE,
-    WINDOW_HEADER_AND_TEXT,
-    WINDOW_HEADER_NO_TEXT,
-    WINDOW_SOLID_COLOUR,
-    WINDOW_SPRITE_NO_ROTATION,
-    WINDOW_SPRITE_WITH_ROTATION,
-};
-
-struct intro_script_rectangle
-{
-    EScriptWindowType eWindowType;
-    bool ScriptRectBeforeFade;
-    int16 ScriptSpriteIndex;
-    float ScriptRectMinX;
-    float ScriptRectMinY;
-    float ScriptRectMaxX;
-    float ScriptRectMaxY;
-    float ScriptRectRotation;
-    CRGBA ScriptRectColour;
-    char pTitle[10];
-    char pMessage[10];
-    int32 nAlignment;
-    int32 nSwirl;
-};
-
 // GetNewUniqueScriptThingIndex's and GetActualScriptThingIndex's ArrayToUse
 #define SCRIPT_THING_FIRE 5           // gFireManager.m_Fires
 #define SCRIPT_THING_2D_EFFECT 6      // CScripted2dEffects (attractors)
@@ -141,15 +77,9 @@ struct intro_script_rectangle
 class CScriptState
 {
 public:
-    static intro_text_line IntroTextLines[NUM_INTRO_TEXT_LINES];
-    static uint16 NumberOfIntroTextLinesThisFrame;
-    static uint8 UseTextCommands;
     static bool bUseMessageFormatting;
     static uint16 MessageCentre;
     static uint16 MessageWidth;
-    static intro_script_rectangle IntroRectangles[NUM_INTRO_RECTANGLES];
-    static uint16 NumberOfIntroRectanglesThisFrame;
-    static CSprite2d ScriptSprites[NUM_SCRIPT_SPRITES];
     static const bool DbgFlag;
     static bool bPlayerIsOffTheMap;
     static uint8 RadarZoomValue;
@@ -172,13 +102,6 @@ public:
     static int16 CardStackPosition;
 
     static void Init();
-    static void Process();
-    static void Shutdown()
-    {
-        RemoveScriptTextureDictionary();
-    }
-    static void RemoveScriptTextureDictionary();
-    static void DrawScriptSpritesAndRectangles(bool bBeforeFade);
 
     static void ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt);
     static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);

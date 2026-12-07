@@ -128,7 +128,6 @@ public:
     static void DrawAreaName();
     static void DrawVehicleName();
     static void DrawRadar();
-    static void DrawScriptText(bool bBeforeFade);
     static void DrawSubtitles();
     static void DrawSuccessFailedMessage();
     static void DrawBustedWastedMessage();

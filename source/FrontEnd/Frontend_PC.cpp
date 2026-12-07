@@ -1763,7 +1763,7 @@ void CMenuManager::DrawControllerSetupScreen()
     {
         CFont::SetScale(ScreenSizeX(0.7f), ScreenSizeY(1.0f));
 
-        if (MousePosX < ScreenCentreX(35.0f) + ScreenSizeX(CFont::GetStringWidth(TheText.Get("FEDS_TB"), true, false)) && MousePosX > ScreenCentreX(15.0f) &&
+        if (MousePosX < ScreenCentreX(35.0f) + ScreenSizeX(CFont::GetStringWidth(TheText.Get("FEDS_TB"), true)) && MousePosX > ScreenCentreX(15.0f) &&
             MousePosY > ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 33.0f) && MousePosY < ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 10.0f))
             MouseInBounds = BACK_MENU_ITEM;
         else if (MousePosX > ScreenCentreX(20.0f) && MousePosX < ScreenCentreX(600.0f) && MousePosY > ScreenCentreY(48.0f) &&
@@ -1807,7 +1807,7 @@ void CMenuManager::UserInput()
         // an option the mouse can pick: not MENUOPT_NONE or a MENU_SUBTITLE
         if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENUOPT_NONE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE)
         {
-            int32 text_size = CFont::GetStringWidth(TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true, false);
+            int32 text_size = CFont::GetStringWidth(TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true);
 
             if (MousePosY > ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) &&
                 MousePosY < ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + MENU_OPTION_HOVER_HEIGHT))

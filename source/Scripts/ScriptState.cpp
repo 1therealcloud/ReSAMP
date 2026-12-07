@@ -49,15 +49,9 @@
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-intro_text_line CScriptState::IntroTextLines[NUM_INTRO_TEXT_LINES];
-uint16 CScriptState::NumberOfIntroTextLinesThisFrame;
-uint8 CScriptState::UseTextCommands;
 bool CScriptState::bUseMessageFormatting;
 uint16 CScriptState::MessageCentre;
 uint16 CScriptState::MessageWidth;
-intro_script_rectangle CScriptState::IntroRectangles[NUM_INTRO_RECTANGLES];
-uint16 CScriptState::NumberOfIntroRectanglesThisFrame;
-CSprite2d CScriptState::ScriptSprites[NUM_SCRIPT_SPRITES];
 const bool CScriptState::DbgFlag = FALSE;
 bool CScriptState::bPlayerIsOffTheMap;
 uint8 CScriptState::RadarZoomValue;
@@ -78,36 +72,8 @@ int32 CScriptState::bStuntBonusEnabled;
 int16 CScriptState::CardStack[NUM_CARDS_IN_STACK];
 int16 CScriptState::CardStackPosition;
 
-static void ResetIntroTextLine(intro_text_line& Line, float WrapX, float CentreSize)
-{
-    Line.ScriptTextXScale = INTRO_TEXT_X_SCALE;
-    Line.ScriptTextYScale = INTRO_TEXT_Y_SCALE;
-    Line.ScriptTextColor = CRGBA(225, 225, 225, 255);
-    Line.ScriptTextJustify = FALSE;
-    Line.ScriptTextRightJustify = FALSE;
-    Line.ScriptTextCentre = FALSE;
-    Line.ScriptTextBackgrnd = FALSE;
-    Line.ScriptTextBackgrndOnlyText = FALSE;
-    Line.ScriptTextWrapX = WrapX;
-    Line.ScriptTextCentreSize = CentreSize;
-    Line.ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
-    Line.ScriptTextProportional = TRUE;
-    Line.ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
-    Line.ScriptTextDropShadow = 2;
-    Line.ScriptTextEdge = 0;
-    Line.ScriptTextBeforeFade = FALSE;
-    Line.ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
-    Line.ScriptTextAtX = 0.0f;
-    Line.ScriptTextAtY = 0.0f;
-    memset(Line.ScriptTextLabel, 0, sizeof(Line.ScriptTextLabel));
-    Line.NumberToInsert1 = -1;
-    Line.NumberToInsert2 = -1;
-}
-
 void CScriptState::Init()
 {
-    uint16 Counter;
-
     bMiniGameInProgress = false;
     bPlayerIsOffTheMap = false;
     RadarZoomValue = 0;
@@ -133,35 +99,9 @@ void CScriptState::Init()
     // on until the server turns it off
     bStuntBonusEnabled = 1;
 
-    for (Counter = 0; Counter < NUM_INTRO_TEXT_LINES; Counter++)
-        ResetIntroTextLine(IntroTextLines[Counter], (float)RsGlobal.screenWidth, (float)RsGlobal.screenWidth);
-
-    NumberOfIntroTextLinesThisFrame = 0;
-
-    UseTextCommands = 0;
-
     bUseMessageFormatting = false;
     MessageCentre = 0;
     MessageWidth = 0;
-
-    for (Counter = 0; Counter < NUM_INTRO_RECTANGLES; Counter++)
-    {
-        IntroRectangles[Counter].eWindowType = WINDOW_NONE;
-        IntroRectangles[Counter].ScriptRectBeforeFade = false;
-        IntroRectangles[Counter].ScriptSpriteIndex = -1;
-        IntroRectangles[Counter].ScriptRectMinX = 0.0f;
-        IntroRectangles[Counter].ScriptRectMinY = 0.0f;
-        IntroRectangles[Counter].ScriptRectMaxX = 0.0f;
-        IntroRectangles[Counter].ScriptRectMaxY = 0.0f;
-        IntroRectangles[Counter].ScriptRectRotation = 0.0f;
-        IntroRectangles[Counter].ScriptRectColour = CRGBA(255, 255, 255, 255);
-        IntroRectangles[Counter].pTitle[0] = 0;
-        IntroRectangles[Counter].nSwirl = SWIRLS_BOTH;
-    }
-
-    NumberOfIntroRectanglesThisFrame = 0;
-
-    RemoveScriptTextureDictionary();
 
     CScripted2dEffects::Init();
     CTaskSequences::Init();
@@ -169,30 +109,6 @@ void CScriptState::Init()
     CInformFriendsEventQueue::Init();
     CInformGroupEventQueue::Init();
     CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
-}
-
-// the per-frame half of the old CScriptState::Process: the native brains' text reset
-void CScriptState::Process()
-{
-    ZoneScoped;
-    uint16 loop;
-
-    if (UseTextCommands)
-    {
-        for (loop = 0; loop < NUM_INTRO_TEXT_LINES; loop++)
-            ResetIntroTextLine(IntroTextLines[loop], INTRO_TEXT_WRAP_X, INTRO_TEXT_CENTRE_SIZE);
-        NumberOfIntroTextLinesThisFrame = 0;
-
-        for (loop = 0; loop < NUM_INTRO_RECTANGLES; loop++)
-        {
-            IntroRectangles[loop].eWindowType = WINDOW_NONE;
-            IntroRectangles[loop].ScriptRectBeforeFade = FALSE;
-        }
-        NumberOfIntroRectanglesThisFrame = 0;
-
-        if (UseTextCommands == 1)
-            UseTextCommands = 0;
-    }
 }
 
 bool CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
@@ -210,108 +126,6 @@ bool CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
             return true;
     }
     return false;
-}
-
-void CScriptState::DrawScriptSpritesAndRectangles(bool bBeforeFade)
-{
-    uint16 loop;
-    float CentreX, CentreY, Width, Height;
-    float x1, y1, x2, y2, x3, y3, x4, y4;
-    float sin_float, cos_float;
-
-    for (loop = 0; loop < NUM_INTRO_RECTANGLES; loop++)
-    {
-        if (IntroRectangles[loop].ScriptRectBeforeFade == bBeforeFade)
-        {
-            switch (IntroRectangles[loop].eWindowType)
-            {
-                case WINDOW_NONE:
-                    break;
-
-                case WINDOW_HEADER_AND_TEXT:
-                    FrontEndMenuManager.DrawWindowedText(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY, IntroRectangles[loop].ScriptRectMaxX,
-                                                         IntroRectangles[loop].pTitle, IntroRectangles[loop].pMessage, IntroRectangles[loop].nAlignment);
-                    break;
-
-                case WINDOW_HEADER_NO_TEXT:
-                    FrontEndMenuManager.DrawWindow(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY, IntroRectangles[loop].ScriptRectMaxX,
-                                                         IntroRectangles[loop].ScriptRectMaxY),
-                                                   IntroRectangles[loop].pTitle, 0, CRGBA(0, 0, 0, 190), IntroRectangles[loop].nSwirl, true);
-                    break;
-
-                case WINDOW_SOLID_COLOUR:
-                    CSprite2d::DrawRect(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY, IntroRectangles[loop].ScriptRectMaxX,
-                                              IntroRectangles[loop].ScriptRectMaxY),
-                                        IntroRectangles[loop].ScriptRectColour);
-                    break;
-
-                case WINDOW_SPRITE_NO_ROTATION:
-                    ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
-                                                                                      IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
-                                                                                IntroRectangles[loop].ScriptRectColour);
-                    break;
-
-                case WINDOW_SPRITE_WITH_ROTATION:
-                    CentreX = (IntroRectangles[loop].ScriptRectMinX + IntroRectangles[loop].ScriptRectMaxX) * 0.5f;
-                    CentreY = (IntroRectangles[loop].ScriptRectMinY + IntroRectangles[loop].ScriptRectMaxY) * 0.5f;
-                    Width = CentreX - IntroRectangles[loop].ScriptRectMinX;
-                    Height = CentreY - IntroRectangles[loop].ScriptRectMinY;
-
-                    cos_float = CMaths::Cos(IntroRectangles[loop].ScriptRectRotation);
-                    sin_float = CMaths::Sin(IntroRectangles[loop].ScriptRectRotation);
-
-                    // the parentheses keep -Width * cos_float and -Width * sin_float whole, so each is worked out once and
-                    // added, as the original does: without them cl turns the additions into subtractions. The second
-                    // products' brackets are libGTASA's too (rows 3058/3059: their vmul at :42, one column after the bare
-                    // product's `*`)
-                    x1 = (-Width * cos_float) + (Height * sin_float);
-                    y1 = (-Width * sin_float) - (Height * cos_float);
-                    x1 += CentreX;
-                    y1 += CentreY;
-
-                    // The brackets round the first products are libGTASA's (rows 3063/3064: the `*` at :18 and the
-                    // `+`/`-` at :31, one and two columns after where the bare sum puts them)
-                    x2 = (Width * cos_float) + Height * sin_float;
-                    y2 = (Width * sin_float) - Height * cos_float;
-                    x2 += CentreX;
-                    y2 += CentreY;
-
-                    x3 = (-Width * cos_float) - Height * sin_float;
-                    y3 = (-Width * sin_float) + Height * cos_float;
-                    x3 += CentreX;
-                    y3 += CentreY;
-
-                    x4 = Width * cos_float - Height * sin_float;
-                    y4 = Width * sin_float + Height * cos_float;
-                    x4 += CentreX;
-                    y4 += CentreY;
-
-                    ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(x1, y1, x2, y2, x3, y3, x4, y4, IntroRectangles[loop].ScriptRectColour);
-                    break;
-            }
-        }
-    }
-}
-
-void CScriptState::RemoveScriptTextureDictionary()
-{
-    uint16 loop;
-    int32 txdIndex;
-
-    for (loop = 0; loop < NUM_SCRIPT_SPRITES; loop++)
-    {
-        ScriptSprites[loop].Delete();
-    }
-
-    txdIndex = CTxdStore::FindTxdSlot("script");
-
-    if (txdIndex != -1)
-    {
-        if (CTxdStore::GetTxd(txdIndex))
-        {
-            CTxdStore::RemoveTxd(txdIndex);
-        }
-    }
 }
 
 int32 CScriptState::GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse)

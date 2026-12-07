@@ -259,7 +259,6 @@ void CGame::Process()
 
         CWeather::Update();
 
-        CScriptState::Process();
         CSearchLights::Process();
         CScriptWorld::Process();
         CCarMod::Update();
@@ -511,7 +510,6 @@ bool CGame::Shutdown()
     CTaskSimpleFight::Shutdown();
     CTaskSimpleClimb::Shutdown();
     CPedAttractor::Shutdown();
-    CScriptState::Shutdown();
 
     CMBlur::MotionBlurClose();
     CdStreamRemoveImages();

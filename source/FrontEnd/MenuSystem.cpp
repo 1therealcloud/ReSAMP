@@ -432,12 +432,12 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool selected)
                     float adptsize = MENU_TEXT_SCALE;
                     CFont::SetScale(MENU_TEXT_SCALE * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)), RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
 
-                    float width = CFont::GetStringWidth(TempString, true, false);
+                    float width = CFont::GetStringWidth(TempString, true);
                     while (width > MenuNumber[id]->ColumnSize[Column])
                     {
                         adptsize -= MENU_TEXT_SCALE_STEP;
                         CFont::SetScale(adptsize * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)), RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
-                        width = CFont::GetStringWidth(TempString, true, false);
+                        width = CFont::GetStringWidth(TempString, true);
                     }
 
                     uint16 total_column_width = 0;

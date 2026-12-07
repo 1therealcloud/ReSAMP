@@ -1055,7 +1055,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                                 break;
                             default:
                                 ArrowPosition = ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX) - ScreenSizeX(MENU_ARROW_GAP) -
-                                                CFont::GetStringWidth(pMainString, true, false) / 2;
+                                                CFont::GetStringWidth(pMainString, true) / 2;
                                 break;
                         }
                     }

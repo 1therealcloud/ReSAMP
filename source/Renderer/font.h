@@ -185,9 +185,8 @@ public:
     // as no unit defines it and PC has no copy (a count payment, wid)
     static void GetTextRect(CRect* pRect, float x, float y, char* pCharacters);
     static float GetRenderedCharacterWidth(uint8 Character);
-    static float GetCharacterSizeFromScript(uint8 Character);
     static float GetCharacterSize(uint8 Character);
-    static float GetStringWidth(char* pCharacters, bool bIncludeSpaces, bool bUsingWithScriptValues);
+    static float GetStringWidth(char* pCharacters, bool bIncludeSpaces);
     static float GetHeight()
     {
         return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;

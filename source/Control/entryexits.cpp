@@ -800,8 +800,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
     CPopulation::ManageAllPopulation();
 
-    CScriptState::Process();
-
     if (ms_spawnPoint->flags & EEFLAG_WARP_GANG)
         WarpGangWithPlayer(pPed);
 

@@ -706,60 +706,6 @@ void CHud::DrawVehicleName()
     }
 }
 
-void CHud::DrawScriptText(bool bBeforeFade)
-{
-    char TempString[400];
-
-    CScriptState::DrawScriptSpritesAndRectangles(bBeforeFade);
-
-    for (uint16 loop = 0; loop < 96; loop++)
-    {
-        if (CScriptState::IntroTextLines[loop].ScriptTextLabel[0])
-        {
-            if (CScriptState::IntroTextLines[loop].ScriptTextBeforeFade == bBeforeFade)
-            {
-                CFont::SetScale(CScriptState::IntroTextLines[loop].ScriptTextXScale * HUD_SCALE_X(1.0f),
-                                CScriptState::IntroTextLines[loop].ScriptTextYScale * HUD_SCALE_Y(1.0f) * 0.5f);
-                CFont::SetColor(CScriptState::IntroTextLines[loop].ScriptTextColor);
-
-                CFont::SetJustify(CScriptState::IntroTextLines[loop].ScriptTextJustify);
-
-                if (CScriptState::IntroTextLines[loop].ScriptTextRightJustify)
-                    CFont::SetOrientation(FO_RIGHT);
-                else if (CScriptState::IntroTextLines[loop].ScriptTextCentre)
-                    CFont::SetOrientation(FO_CENTRE);
-                else
-                    CFont::SetOrientation(FO_LEFT);
-
-                // deviation: the scripts' text keeps its aspect, centred on the screen
-                CFont::SetWrapx(ScreenCentreX(CScriptState::IntroTextLines[loop].ScriptTextWrapX));
-                CFont::SetCentreSize(CScriptState::IntroTextLines[loop].ScriptTextCentreSize * HUD_SCALE_X(1.0f));
-                CFont::SetBackground(CScriptState::IntroTextLines[loop].ScriptTextBackgrnd, false);
-                CFont::SetBackgroundColor(CScriptState::IntroTextLines[loop].ScriptTextBackgrndColor);
-                CFont::SetProportional(CScriptState::IntroTextLines[loop].ScriptTextProportional);
-                CFont::SetDropColor(CScriptState::IntroTextLines[loop].ScriptTextDropShadowColour);
-
-                if (CScriptState::IntroTextLines[loop].ScriptTextEdge)
-                    CFont::SetEdge(CScriptState::IntroTextLines[loop].ScriptTextEdge);
-                else
-                    CFont::SetDropShadowPosition(CScriptState::IntroTextLines[loop].ScriptTextDropShadow);
-
-                CFont::SetFontStyle(CScriptState::IntroTextLines[loop].ScriptTextFontStyle);
-
-                char* pString = TheText.Get(CScriptState::IntroTextLines[loop].ScriptTextLabel);
-
-                CMessages::InsertNumberInString(pString, CScriptState::IntroTextLines[loop].NumberToInsert1, CScriptState::IntroTextLines[loop].NumberToInsert2, -1, -1, -1, -1,
-                                                TempString);
-                CMessages::InsertPlayerControlKeysInString(TempString);
-
-                CFont::PrintString(ScreenCentreX(CScriptState::IntroTextLines[loop].ScriptTextAtX), ScreenCentreY(CScriptState::IntroTextLines[loop].ScriptTextAtY), TempString);
-
-                CFont::SetEdge(0);
-            }
-        }
-    }
-}
-
 void CHud::DrawSubtitles()
 {
     if (m_Message[0] && !m_BigMessage[BIG_MESSAGE_WASTED][0])
@@ -972,13 +918,8 @@ void CHud::Draw()
     if (CTimer::m_UserPause)
         return;
 
-    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0])
-    {
-        if (CMenuSystem::NumMenusInUse())
-            CMenuSystem::Process(-99);
-
-        DrawScriptText(true);
-    }
+    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0] && CMenuSystem::NumMenusInUse())
+        CMenuSystem::Process(-99);
 
     if (CScriptState::bDrawSubtitlesBeforeFade)
         DrawSubtitles();
@@ -1182,9 +1123,6 @@ void CHud::DrawAfterFade()
     if ((!FindPlayerVehicle() || (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_PLANE && FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_HELI)) &&
         !FrontEndMenuManager.m_field5c && !TheCamera.m_WideScreenOn && !bScriptDontDisplayAreaName)
         DrawAreaName();
-
-    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0])
-        DrawScriptText(false);
 
     if (!CScriptState::bDrawSubtitlesBeforeFade)
         DrawSubtitles();
