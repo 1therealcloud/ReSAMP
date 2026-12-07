@@ -10,21 +10,21 @@
 #include "player.h"
 
 CReference* CReferences::pEmptyList;
-CReference CReferences::aRefs[3000];
+CReference CReferences::aRefs[NUM_REFERENCES];
 
 void CReferences::Init()
 {
-    int16 C;
+    int32 C;
 
     pEmptyList = &aRefs[0];
 
-    for (C = 0; C < 3000; C++)
+    for (C = 0; C < NUM_REFERENCES; C++)
     {
         aRefs[C].pNext = &aRefs[C] + 1;
         aRefs[C].ppReferenceAddress = NULL;
     }
 
-    aRefs[3000 - 1].pNext = NULL;
+    aRefs[NUM_REFERENCES - 1].pNext = NULL;
 }
 
 int32 CReferences::ListSize(CReference* pListHead)
