@@ -273,7 +273,6 @@ protected:
     static CTaskAllocator* ComputeResponsLeaderQuitEnteringCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseLeaderEnterExit(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponseDraggedOutCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponsePlayerCommand(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeLeanOnVehicleResponse(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseGather(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);

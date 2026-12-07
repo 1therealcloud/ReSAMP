@@ -94,14 +94,11 @@ public:
 
 private:
     void ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTaskEventResponse);
-    void ComputeDraggedOutCarResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeVehicleCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeObjectCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputePersonalityResponseToDamage(CEventDamage* pEventDamage, CEntity* pInflictor);
     void ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest, CTask* pAbortedTaskEventResponse);
     void ComputeDeathResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputePedEnteredVehicleResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeAttractorResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeKnockOffBikeResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeScriptCommandResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
@@ -109,7 +106,6 @@ private:
     void ComputeOnFireResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeWaterCannonResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeInWaterResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeGotKnockedOverByCarResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeCarUpsideDownResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeOnEscalatorResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void SetEventResponseTask(const CEvent& event) const;

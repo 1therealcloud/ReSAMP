@@ -415,53 +415,6 @@ public:
     bool IsHeadOnCollision(const CPed& ped) const;
 };
 
-class CEventDraggedOutCar : public CEventEditableResponse
-{
-    CPed* m_pDraggingPed;
-    CVehicle* m_pVehicle;
-    bool m_bWasDriver;
-
-public:
-    CEventDraggedOutCar(const CVehicle*, const CPed*, const bool);
-    virtual ~CEventDraggedOutCar();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_DRAGGED_OUT_CAR;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventDraggedOutCar(m_pVehicle, m_pDraggingPed, m_bWasDriver);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool AffectsPedGroup(CPedGroup* pPedGroup) const;
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pDraggingPed;
-    }
-    virtual float GetLocalSoundLevel() const
-    {
-        return 100.0f;
-    }
-    CVehicle* GetVehicle() const
-    {
-        return m_pVehicle;
-    }
-    // the body is from its inlined copy (CGroupEventHandler::ComputeResponseDraggedOutCar)
-    CPed* GetDraggingPed() const
-    {
-        return m_pDraggingPed;
-    }
-    bool GetWasDriver() const
-    {
-        return m_bWasDriver;
-    }
-};
-
 enum eEventPriorityList
 {
     E_PRIORITY_ATTRACTOR,
@@ -807,52 +760,6 @@ public:
     int GetBaseEventPriority() const;
     int GetBaseEventType() const;
     bool BaseEventTakesPriorityOverBaseEvent(const CEventGroupEvent& other) const;
-};
-
-class CEventPedEnteredMyVehicle : public CEventEditableResponse
-{
-protected:
-    CPed* m_pPedThatEnteredVehicle;
-    CVehicle* m_pVehicle;
-    int m_iTargetDoor;
-
-public:
-    CEventPedEnteredMyVehicle(const CPed*, const CVehicle*, const int);
-    virtual ~CEventPedEnteredMyVehicle();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_PED_ENTERED_MY_VEHICLE;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventPedEnteredMyVehicle(m_pPedThatEnteredVehicle, m_pVehicle, m_iTargetDoor);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pPedThatEnteredVehicle;
-    }
-    virtual float GetLocalSoundLevel() const
-    {
-        return 60.0f;
-    }
-    CVehicle* GetVehicle() const
-    {
-        return m_pVehicle;
-    }
-    CPed* GetPedThatEnteredVehicle() const
-    {
-        return m_pPedThatEnteredVehicle;
-    }
-    int GetTargetDoor() const
-    {
-        return m_iTargetDoor;
-    }
 };
 
 class CEventAttractor : public CEventEditableResponse
@@ -1316,38 +1223,6 @@ public:
     virtual bool IsValid(CPed* pPed) const;
 };
 
-class CEventGotKnockedOverByCar : public CEventEditableResponse
-{
-    CVehicle* m_pVehicle;
-
-public:
-    CEventGotKnockedOverByCar(CVehicle*);
-    virtual ~CEventGotKnockedOverByCar();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_GOT_KNOCKED_OVER_BY_CAR;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventGotKnockedOverByCar(m_pVehicle);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual float GetLocalSoundLevel() const
-    {
-        return 55.0f;
-    }
-    virtual CEntity* GetSourceEntity() const;
-    CVehicle* GetVehicle() const
-    {
-        return m_pVehicle;
-    }
-};
-
 class CEventCarUpsideDown : public CEvent
 {
     CVehicle* m_pVehicle;
@@ -1589,18 +1464,6 @@ inline int CEventBuildingCollision::GetEventPriority() const
 inline int CEventOnFire::GetEventPriority() const
 {
     return 66;
-}
-inline int CEventGotKnockedOverByCar::GetEventPriority() const
-{
-    return 37;
-}
-inline int CEventDraggedOutCar::GetEventPriority() const
-{
-    return 40;
-}
-inline int CEventPedEnteredMyVehicle::GetEventPriority() const
-{
-    return 39;
 }
 inline int CEventLeanOnVehicle::GetEventPriority() const
 {

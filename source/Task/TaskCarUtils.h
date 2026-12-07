@@ -101,7 +101,6 @@ public:
     static int ComputePassengerIndexFromCarDoor(const CVehicle& vehicle, const int iDoor);
     static bool IsPlayerToQuitCarEnter(const CPed& ped, const CVehicle& vehicle, const int iEnterCarStartTime, CTask* pSubTask);
     static bool IsPathToDoorBlockedByVehicleCollisionModel(const CPed& ped, CVehicle& vehicle, const CVector& door_pos);
-    static void MakeUndraggedPassengerPedsLeaveCar(const CVehicle& vehicle, const CPed* pDraggedPed, const CPed* pDraggingPed);
     static void RemoveCarSitAnim(const CPed& ped);
     static void RemoveGetInAnims(const CPed& ped);
     static void AddInCarAnim(const CVehicle& Vehicle, CPed* pPed, bool bDriver);

@@ -575,7 +575,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
                 break;
             case CTaskTypes::TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT:
-                CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(*m_pTargetVehicle, m_pDraggedPed, pPed);
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER, pPed);
                 break;
             case CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE:
@@ -624,8 +623,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     {
                         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT, pPed);
                         m_pDraggedPed->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_pTargetVehicle, m_iTargetDoor), true);
-                        CEventDraggedOutCar event(m_pTargetVehicle, pPed, m_pTargetVehicle->pDriver == m_pDraggedPed);
-                        m_pDraggedPed->GetPedIntelligence()->AddEvent(event, true);
                         if (m_pTargetVehicle->pDriver == m_pDraggedPed)
                         {
                             CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(m_pDraggedPed);
@@ -670,7 +667,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                 break;
             case CTaskTypes::TASK_SIMPLE_CAR_GET_IN:
             {
-                CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(*m_pTargetVehicle, m_pDraggedPed, pPed);
                 bool bSwingDoor = false;
                 if (m_bAsDriver && pPed->IsPlayer() && m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
                     m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_HELI)
@@ -699,8 +695,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     {
                         if (m_pTargetVehicle->pDriver)
                         {
-                            CEventDraggedOutCar event(m_pTargetVehicle, pPed, true);
-                            m_pTargetVehicle->pDriver->GetPedIntelligence()->AddEvent(event, true);
                             if (m_pTargetVehicle->pDriver->IsAlive())
                                 m_pTargetVehicle->pDriver->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
                                     new CTaskComplexLeaveCarAndDie(m_pTargetVehicle, CCarEnterExit::ComputeTargetDoorToExit(*m_pTargetVehicle, *m_pTargetVehicle->pDriver), 0),
@@ -727,8 +721,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     {
                         if (m_pTargetVehicle->pDriver)
                         {
-                            CEventDraggedOutCar event(m_pTargetVehicle, pPed, true);
-                            m_pTargetVehicle->pDriver->GetPedIntelligence()->AddEvent(event, true);
                             if (!m_pTargetVehicle->pDriver->IsAlive() || m_pTargetVehicle->pDriver->m_nHealth <= 0.0f)
                                 m_pTargetVehicle->pDriver->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
                                     new CTaskComplexLeaveCarAndDie(m_pTargetVehicle, CCarEnterExit::ComputeTargetDoorToExit(*m_pTargetVehicle, *m_pTargetVehicle->pDriver), 0),
@@ -998,8 +990,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* pPed)
         {
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT, pPed);
             m_pDraggedPed->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_pTargetVehicle, m_iTargetDoor), true);
-            CEventDraggedOutCar event(m_pTargetVehicle, pPed, m_pTargetVehicle->pDriver == m_pDraggedPed);
-            m_pDraggedPed->GetPedIntelligence()->AddEvent(event, true);
             if (m_pTargetVehicle->pDriver == m_pDraggedPed)
             {
                 CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(m_pDraggedPed);

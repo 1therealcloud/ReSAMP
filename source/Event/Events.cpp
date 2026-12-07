@@ -719,37 +719,6 @@ bool CEventBuildingCollision::IsHeadOnCollision(const CPed& ped) const
     return bIsHeadOnCollision;
 }
 
-CEventDraggedOutCar::CEventDraggedOutCar(const CVehicle* pVehicle, const CPed* pDraggingPed, const bool bIsDriver) :
-    CEventEditableResponse(), m_pVehicle((CVehicle*)pVehicle), m_pDraggingPed((CPed*)pDraggingPed), m_bWasDriver(bIsDriver)
-{
-    if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity**)&m_pVehicle);
-    if (m_pDraggingPed)
-        REGISTER_REFERENCE(m_pDraggingPed, (CEntity**)&m_pDraggingPed);
-}
-
-CEventDraggedOutCar::~CEventDraggedOutCar()
-{
-    if (m_pVehicle)
-        m_pVehicle->CleanUpOldReference((CEntity**)&m_pVehicle);
-    if (m_pDraggingPed)
-        m_pDraggingPed->CleanUpOldReference((CEntity**)&m_pDraggingPed);
-}
-
-bool CEventDraggedOutCar::AffectsPed(CPed* pPed) const
-{
-    if (!pPed->IsAlive())
-        return false;
-    if (m_pDraggingPed)
-        return true;
-    return false;
-}
-
-bool CEventDraggedOutCar::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    return pPedGroup->GetGroupMembership()->GetLeader() == FindPlayerPed();
-}
-
 CPedDamageResponseCalculator::CPedDamageResponseCalculator(const CEntity* pInflictor, const float fRawDamage, const eWeaponType eWeaponUsed, const ePedPieceTypes ePieceType,
                                                            const bool bJumpedOutOfMovingCar) :
     m_pInflictor(pInflictor), m_fRawDamage(fRawDamage), m_eWeaponUsed(eWeaponUsed), m_eHitZone(ePieceType), m_bJumpedOutOfMovingCar(bJumpedOutOfMovingCar)
@@ -1827,28 +1796,6 @@ bool CEventGroupEvent::BaseEventTakesPriorityOverBaseEvent(const CEventGroupEven
     return m_pEvent->TakesPriorityOver(*other.m_pEvent);
 }
 
-CEventPedEnteredMyVehicle::CEventPedEnteredMyVehicle(const CPed* pPedThatEnteredVehicle, const CVehicle* pVehicle, const int iTargetDoor) :
-    CEventEditableResponse(), m_pPedThatEnteredVehicle((CPed*)pPedThatEnteredVehicle), m_pVehicle((CVehicle*)pVehicle), m_iTargetDoor(iTargetDoor)
-{
-    REGISTER_REFERENCE(m_pPedThatEnteredVehicle, (CEntity**)&m_pPedThatEnteredVehicle);
-    REGISTER_REFERENCE(m_pVehicle, (CEntity**)&m_pVehicle);
-}
-
-CEventPedEnteredMyVehicle::~CEventPedEnteredMyVehicle()
-{
-    if (m_pPedThatEnteredVehicle)
-        m_pPedThatEnteredVehicle->CleanUpOldReference((CEntity**)&m_pPedThatEnteredVehicle);
-    if (m_pVehicle)
-        m_pVehicle->CleanUpOldReference((CEntity**)&m_pVehicle);
-}
-
-bool CEventPedEnteredMyVehicle::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsAlive() && pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle == m_pVehicle)
-        return m_pPedThatEnteredVehicle ? true : false;
-    return false;
-}
-
 CEventAttractor::CEventAttractor(C2dEffect* pEffect, CEntity* pEntity, bool forceUse) : CEventEditableResponse(), m_pEffect(pEffect), m_pEntity(pEntity), m_forceUse(forceUse)
 {
     if (m_pEntity)
@@ -2487,32 +2434,6 @@ bool CEventLeanOnVehicle::IsValid(CPed* pPed) const
     if (!pPed)
         return CEvent::IsValid(pPed);
     return pPed->IsAlive();
-}
-
-CEventGotKnockedOverByCar::CEventGotKnockedOverByCar(CVehicle* pVehicle) : CEventEditableResponse(), m_pVehicle(pVehicle)
-{
-    if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity**)&m_pVehicle);
-}
-
-CEventGotKnockedOverByCar::~CEventGotKnockedOverByCar()
-{
-    if (m_pVehicle)
-        CLEAN_UP_REFERENCE(m_pVehicle, (CEntity**)&m_pVehicle);
-}
-
-bool CEventGotKnockedOverByCar::AffectsPed(CPed* pPed) const
-{
-    if (!m_pVehicle)
-        return false;
-    if (pPed->IsPlayer())
-        return false;
-    return pPed->IsAlive();
-}
-
-CEntity* CEventGotKnockedOverByCar::GetSourceEntity() const
-{
-    return m_pVehicle ? m_pVehicle->pDriver : NULL;
 }
 
 CEventCarUpsideDown::CEventCarUpsideDown(CVehicle* pVehicle) : CEvent(), m_pVehicle(pVehicle)

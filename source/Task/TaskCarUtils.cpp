@@ -787,20 +787,6 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed& ped, 
     return false;
 }
 
-void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(const CVehicle& vehicle, const CPed* pDraggedPed, const CPed* pDraggingPed)
-{
-    int i;
-    for (i = 0; i < vehicle.m_nMaxPassengers; i++)
-    {
-        CPed* pPassenger = vehicle.pPassengers[i];
-        if (pPassenger && pPassenger != pDraggedPed && !pPassenger->m_nPedFlags.bStayInCarOnJack)
-        {
-            CEventPedEnteredMyVehicle event(pDraggingPed, &vehicle, ComputeTargetDoorToExit(vehicle, *pPassenger));
-            pPassenger->GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-}
-
 void CCarEnterExit::RemoveCarSitAnim(const CPed& ped)
 {
     CAnimBlendAssociation* pAnim;

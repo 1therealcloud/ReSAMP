@@ -1241,9 +1241,6 @@ CTaskAllocator* CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
         case CEventTypes::EVENT_DAMAGE:
             pAllocator = ComputeResponseDamage(rEvent, pPedGroup, pOriginatorPed);
             break;
-        case CEventTypes::EVENT_DRAGGED_OUT_CAR:
-            pAllocator = ComputeResponseDraggedOutCar(rEvent, pPedGroup, pOriginatorPed);
-            break;
         case CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP:
         case CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP_GATHER:
             pAllocator = ComputeResponsePlayerCommand(rEvent, pPedGroup, pOriginatorPed);
@@ -1578,46 +1575,6 @@ CTaskAllocator* CGroupEventHandler::ComputeResponseLeaderEnterExit(const CEvent&
             {
                 pIntelligence->SetEventResponseTask(pFollower, true, task, false, CTaskSimpleNone(), -1);
             }
-        }
-    }
-    return pAllocator;
-}
-
-CTaskAllocator* CGroupEventHandler::ComputeResponseDraggedOutCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
-{
-    CTaskAllocator* pAllocator = NULL;
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    const CEventDraggedOutCar& rEventDragged = (const CEventDraggedOutCar&)rEvent;
-    const int iGroupTaskType = rEventDragged.GetResponseTaskType();
-    CEntity* pInflictor = rEventDragged.GetDraggingPed();
-    if (pInflictor && pInflictor->GetType() == ENTITY_TYPE_PED)
-    {
-        CPed* pInflictorPed = (CPed*)pInflictor;
-        switch (iGroupTaskType)
-        {
-            case CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC:
-                if (pInflictorPed->IsPlayer() && pOriginatorPed && pOriginatorPed->GetPedIntelligence()->Respects(*pInflictorPed) &&
-                    pPedGroup->GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP)
-                {
-                    pAllocator = ComputeFleePedResponse(pPedGroup, pInflictorPed, pOriginatorPed, false);
-                }
-                else
-                {
-                    pAllocator = ComputeKillThreatsBasicResponse(pPedGroup, pInflictorPed, pOriginatorPed, false);
-                }
-                break;
-            case CTaskTypes::TASK_GROUP_FLEE_THREAT:
-                pAllocator = ComputeFleePedResponse(pPedGroup, pInflictorPed, pOriginatorPed, false);
-                break;
-            case CTaskTypes::TASK_GROUP_USE_MEMBER_DECISION:
-                pAllocator = ComputeMemberResponses(rEvent, pPedGroup, pOriginatorPed);
-                break;
-            case CTaskTypes::TASK_GROUP_EXIT_CAR:
-                pAllocator = ComputeResponseLeaderExitedCar(rEvent, pPedGroup, pOriginatorPed);
-                break;
-            default:
-                break;
         }
     }
     return pAllocator;
