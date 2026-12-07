@@ -1763,14 +1763,7 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
         VehicleParams.pTransmission = NULL;
     VehicleParams.nModelIndexMinusOffset = pObject->GetModelIndex() - 400;
 
-    if (VehicleParams.pVehicle->GetStatus() == STATUS_SIMPLE)
-    {
-        VehicleParams.fSpeed = VehicleParams.pVehicle->AutoPilot.ActualSpeed / 50.0f;
-    }
-    else
-    {
-        VehicleParams.fSpeed = DotProduct(pObject->m_vecMoveSpeed, pObject->GetMatrix().GetForward());
-    }
+    VehicleParams.fSpeed = DotProduct(pObject->m_vecMoveSpeed, pObject->GetMatrix().GetForward());
 
     VehicleParams.nBaseVehicleType = VehicleParams.pVehicle->GetBaseVehicleType();
     VehicleParams.nSpecificVehicleType = VehicleParams.pVehicle->GetVehicleType();
@@ -1807,10 +1800,7 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
             }
             UpdateGasPedalAudio(VehicleParams.pVehicle, VehicleParams.nBaseVehicleType);
             ProcessVehicleRoadNoise(VehicleParams);
-            if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
-            {
-                ProcessVehicleSkidding(VehicleParams);
-            }
+            ProcessVehicleSkidding(VehicleParams);
             ProcessVehicleSirenAlarmHorn(VehicleParams);
             if (m_bPlayerDriven)
             {
@@ -1820,14 +1810,8 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
             {
                 ProcessDummyVehicleEngine(VehicleParams);
             }
-            if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
-            {
-                ProcessEngineDamage(VehicleParams);
-            }
-            if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
-            {
-                ProcessVehicleFlatTyre(VehicleParams);
-            }
+            ProcessEngineDamage(VehicleParams);
+            ProcessVehicleFlatTyre(VehicleParams);
             ProcessRainOnVehicle(VehicleParams);
             ((CBike*)pObject)->fPrevSpeed = VehicleParams.fSpeed;
             break;
@@ -1881,14 +1865,8 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
             {
                 ProcessReverseGear(VehicleParams);
             }
-            if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
-            {
-                ProcessVehicleSkidding(VehicleParams);
-            }
-            if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
-            {
-                ProcessVehicleFlatTyre(VehicleParams);
-            }
+            ProcessVehicleSkidding(VehicleParams);
+            ProcessVehicleFlatTyre(VehicleParams);
             ProcessVehicleSirenAlarmHorn(VehicleParams);
             if (m_bPlayerDriven)
             {
@@ -1898,10 +1876,7 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
             {
                 ProcessDummyVehicleEngine(VehicleParams);
             }
-            if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
-            {
-                ProcessEngineDamage(VehicleParams);
-            }
+            ProcessEngineDamage(VehicleParams);
             ProcessRainOnVehicle(VehicleParams);
             if (VehicleParams.pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
@@ -6799,8 +6774,7 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams& VehicleParams)
             else
                 ProcessDummyGolfCart(VehicleParams);
             ProcessRainOnVehicle(VehicleParams);
-            if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
-                ProcessEngineDamage(VehicleParams);
+            ProcessEngineDamage(VehicleParams);
             break;
         case MODEL_ARTICT1:
         case MODEL_ARTICT2:

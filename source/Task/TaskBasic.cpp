@@ -230,8 +230,6 @@ CTaskComplexDieInCar::~CTaskComplexDieInCar() {}
 
 void CTaskComplexDieInCar::PreparePedVehicleForPedDeath(CVehicle* pVehicle) const
 {
-    if (pVehicle->GetStatus() == STATUS_SIMPLE)
-        CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
     pVehicle->AutoPilot.CruiseSpeed = 0;
     pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
     pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_HANDBRAKESTRAIGHT;

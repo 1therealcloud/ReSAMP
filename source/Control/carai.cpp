@@ -39,12 +39,6 @@
 const float CCarAI::ms_fAchievePointRadius = 3.0f;
 const float CCarAI::ms_fAccurateAchievePointRadius = 1.0f;
 
-// 0x41C050: here, before AddPoliceCarOccupants, where Android has it after TellCarToFollowOtherCar
-void CCarAI::CarHasReasonToStop(CVehicle* pVehicle)
-{
-    pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-}
-
 void CCarAI::MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren)
 {
     CVehiclePool& VehiclePool = CPools::GetVehiclePool();
@@ -67,7 +61,7 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren)
     {
         pVehicle = VehiclePool.GetSlot(i);
         if (pVehicle && (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
-            (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS) && pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
+            pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
             !pVehicle->GetIsLawEnforcer() && (!pVehicle->pDriver || pVehicle->pDriver->GetCharCreatedBy() == RANDOM_CHAR) && pVehicle != pVehicleWithSiren &&
             !pVehicle->m_nVehicleFlags.bIsAmbulanceOnDuty && !pVehicle->m_nVehicleFlags.bIsFireTruckOnDuty && !pVehicle->m_nVehicleFlags.bMadDriver &&
             ((CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() != CARRATING_BIG)
@@ -246,9 +240,6 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
                             break;
                     }
                 }
-
-                if (pVehicle->GetStatus() == STATUS_SIMPLE)
-                    pVehicle->SetStatus(STATUS_PHYSICS);
 
                 pVehicle->PlayCarHorn();
             }

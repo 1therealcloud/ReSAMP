@@ -312,8 +312,6 @@ void CRope::PickUpObject(CEntity* pToBePickedUp)
         case ENTITY_TYPE_VEHICLE:
         {
             CVehicle* pVeh = (CVehicle*)pToBePickedUp;
-            if (pVeh->GetStatus() == STATUS_SIMPLE)
-                pVeh->SetStatus(STATUS_PHYSICS);
             break;
         }
         case ENTITY_TYPE_OBJECT:
@@ -686,8 +684,6 @@ void CRope::Update()
                                             m_pWinchCarriedObject = pVehicle;
                                             REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity**)&m_pWinchCarriedObject);
                                             m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = true;
-                                            if (pVehicle->GetStatus() == STATUS_SIMPLE)
-                                                pVehicle->SetStatus(STATUS_PHYSICS);
                                             m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pVehicle)));
                                             m_pWinchHookObject->SetUsesCollision(false);
                                             GapZ = EndOfRopeCoors.z - RoofCoors.z;

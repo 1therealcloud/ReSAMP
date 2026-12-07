@@ -495,8 +495,6 @@ void CHeli::ProcessFlyingCarStuff()
 
             if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) && m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED * 0.05f)
                 CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / HELI_ROTOR_FLYING_SPEED));
-            else if (GetStatus() == STATUS_SIMPLE)
-                CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, 1.0f);
         }
 
         if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && m_aWheelAngularVelocity[1] < HELI_ROTOR_WOOOP_MAX &&

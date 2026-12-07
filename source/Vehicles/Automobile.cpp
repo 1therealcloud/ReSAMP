@@ -3498,31 +3498,6 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             DoSoftGroundResistance(nProcContFlags);
             break;
         }
-        case STATUS_SIMPLE:
-        {
-            CCarAI::UpdateCarAI(this);
-            CPhysical::ProcessControl();
-            CCarCtrl::UpdateCarOnRails(this);
-
-            nNoOfContactWheels = 4;
-            m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
-            m_nDriveWheelsOnGround = 4;
-
-            pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.ActualSpeed / 50.0f, m_nCurrentGear);
-            // deviation: the turn is added each frame; per second as at 30 fps
-            float wheelRot = ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.35f) * CTimer::GetTimeStepRatio30();
-            m_aWheelPitchAngles[FRONT_LEFT_WHEEL] += wheelRot;
-            m_aWheelPitchAngles[REAR_LEFT_WHEEL] += wheelRot;
-            m_aWheelPitchAngles[FRONT_RIGHT_WHEEL] += wheelRot;
-            m_aWheelPitchAngles[REAR_RIGHT_WHEEL] += wheelRot;
-
-            PlayHornIfNecessary();
-            ReduceHornCounter();
-
-            m_nVehicleFlags.bVehicleColProcessed = false;
-            m_nVehicleFlags.bAudioChangingGear = false;
-            return true;
-        }
         case STATUS_PHYSICS:
         case STATUS_GHOST:
             CCarAI::UpdateCarAI(this);
@@ -4243,44 +4218,10 @@ void CAutomobile::PreRender()
         // the original compares the model index with -2 (no model has that index; why is unknown)
         if (GetModelIndex() != -2 && GetModelIndex() != MODEL_VORTEX && GetModelIndex() != MODEL_RCBANDIT)
         {
-            if (GetStatus() == STATUS_SIMPLE)
-            {
-                const float WHEEL_SCALE = 1.5f;
-                CMatrix matrix;
-                CVector posn, pos;
-
-                matrix.Attach((&m_aCarNodes[CAR_WHEEL_RR]->matrix), false);
-                posn = matrix.GetTranslate();
-                posn.z = m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL] * WHEEL_SCALE;
-                pos = GetMatrix() * posn;
-                m_aWheelColPoints[REAR_RIGHT_WHEEL].SetPosition(pos);
-                m_aWheelColPoints[REAR_RIGHT_WHEEL].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
-
-                matrix.Attach((&m_aCarNodes[CAR_WHEEL_LR]->matrix), false);
-                posn = matrix.GetTranslate();
-                posn.z = m_aWheelSuspensionHeights[REAR_LEFT_WHEEL] * WHEEL_SCALE;
-                pos = GetMatrix() * posn;
-                m_aWheelColPoints[REAR_LEFT_WHEEL].SetPosition(pos);
-                m_aWheelColPoints[REAR_LEFT_WHEEL].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
-
-                matrix.Attach((&m_aCarNodes[CAR_WHEEL_RF]->matrix), false);
-                posn = matrix.GetTranslate();
-                posn.z = m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL] * WHEEL_SCALE;
-                pos = GetMatrix() * posn;
-                m_aWheelColPoints[FRONT_RIGHT_WHEEL].SetPosition(pos);
-                m_aWheelColPoints[FRONT_RIGHT_WHEEL].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
-
-                matrix.Attach((&m_aCarNodes[CAR_WHEEL_LF]->matrix), false);
-                posn = matrix.GetTranslate();
-                posn.z = m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL] * WHEEL_SCALE;
-                pos = GetMatrix() * posn;
-                m_aWheelColPoints[FRONT_LEFT_WHEEL].SetPosition(pos);
-                m_aWheelColPoints[FRONT_LEFT_WHEEL].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
-            }
 
             bool bProduceWheelDrops; // unused: declared here in the DWARF (line 7326), with no location
 
-            if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
+            if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER)
             {
                 // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
                 // they skid). The original's location list has `=0` before `=1`, and its line table has a row at the
@@ -4951,10 +4892,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
     if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
         return 0;
 
-    if (GetStatus() != STATUS_SIMPLE)
-    {
-        m_nVehicleFlags.bVehicleColProcessed = true;
-    }
+    m_nVehicleFlags.bVehicleColProcessed = true;
 
     // the DWARF puts everything from here on in a lexical block (from line 8155): a bare one
     {
@@ -5687,10 +5625,6 @@ bool CAutomobile::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
 
         m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TYRE_BURST, 0.0f);
 
-        if (GetStatus() == STATUS_SIMPLE)
-        {
-            CCarCtrl::SwitchVehicleToRealPhysics(this);
-        }
 
         if (bApplyForce)
         {
@@ -5951,7 +5885,7 @@ bool CAutomobile::RcbanditCheck1CarWheels(CPtrList& list) const
 
                     for (i = 0; i < MAX_WHEELS; i++)
                     {
-                        if (pCar->m_aRatioHistory[i] < 1.0f || pCar->GetStatus() == STATUS_SIMPLE)
+                        if (pCar->m_aRatioHistory[i] < 1.0f)
                         {
                             pModelInfo->GetWheelPosn(i, WheelOffset, false);
 
@@ -6659,10 +6593,8 @@ bool CAutomobile::SetTowLink(CVehicle* pTractor, bool bWarpPosition)
     if (pTractor == NULL || m_pTowingVehicle)
         return false;
 
-    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_SIMPLE)
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED)
     {
-        if (GetStatus() == STATUS_SIMPLE)
-            CCarCtrl::SwitchVehicleToRealPhysics(this);
 
         SetStatus(STATUS_TRAILER);
         m_pTowingVehicle = pTractor;
@@ -6723,7 +6655,7 @@ bool CAutomobile::BreakTowLink()
         m_pTowingVehicle = NULL;
     }
 
-    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
+    if (GetStatus() == STATUS_TRAILER)
     {
         if (pDriver)
         {

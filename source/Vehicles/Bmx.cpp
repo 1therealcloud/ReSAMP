@@ -264,27 +264,6 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
         case STATUS_PLAYER_PLAYBACKFROMBUFFER:
             nProcContFlags += 2;
             break;
-        case STATUS_SIMPLE:
-            CCarAI::UpdateCarAI(this);
-            CPhysical::ProcessControl();
-            CCarCtrl::UpdateCarOnRails(this);
-
-            nNoOfContactWheels = 2;
-            m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
-            m_nDriveWheelsOnGround = 2;
-
-            pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.ActualSpeed / 50.0f, m_nCurrentGear);
-
-            m_aWheelPitchAngles[0] += ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.5f * pModelInfo->GetWheelScale(true));
-            m_aWheelPitchAngles[1] += ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.5f * pModelInfo->GetWheelScale(false));
-
-            PlayHornIfNecessary();
-            ReduceHornCounter();
-            m_nVehicleFlags.bVehicleColProcessed = false;
-            m_nVehicleFlags.bAudioChangingGear = false;
-            m_nBikeFlags.bWheelieForCamera = false;
-            m_fControlPedaling = 0.0f;
-            break;
         case STATUS_PHYSICS:
             CCarAI::UpdateCarAI(this);
             CCarCtrl::SteerAICarWithPhysics(this);
@@ -490,7 +469,7 @@ void CBmx::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
                 pAnimPedal = pAnimSprint;
             }
         }
-        else if (GetGasPedal() != 0.0f || m_fControlPedaling > 0.0f || GetStatus() == STATUS_SIMPLE)
+        else if (GetGasPedal() != 0.0f || m_fControlPedaling > 0.0f)
         {
             if (pAnimPedal == NULL || (pAnimPedal->GetBlendAmount() < 1.0f && pAnimPedal->GetBlendDelta() <= 0.0f))
             {
@@ -784,7 +763,7 @@ void CBmx::PreRender()
         m_aWheelSuspensionHeights[1] += (fHeight - m_aWheelSuspensionHeights[1]) * 0.75f;
     }
 
-    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER)
     {
         float fTempSpeed = m_vecMoveSpeed.Magnitude();
         float fOutsideVector;

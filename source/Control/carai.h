@@ -10,26 +10,6 @@ class CVehicle;
 // CCarAI's tuning: distances are in world units, speeds in AutoPilot cruise speed units unless they are a move
 // speed's magnitude (units a time step), and times in milliseconds. Real names unknown: Android has the literals
 
-// the switch from a chase's _CLOSE mission back to its _FARAWAY one: a cop's fixed distance, or anyone else's switch
-// distance plus a margin (also the margin before a straight-line goto goes back to the road system)
-
-// AddPoliceCarOccupants: a cop car's second cop's chance (in percent)
-
-// TellOccupantsToLeaveCar's staggered delays (worked out and never used)
-
-// EntitiesGoHeadOn: how closely each one must face the other
-
-// the GetCarToGoToCoors family: how far the target may move before the mission is set up again (2D, per axis), and
-// the cruise speed they set; GetCarToParkAtCoors's cruise speed
-
-// MellowOutChaseSpeed: a cop car's cruise speed cap near a player who stands still
-
-// TellCarToRamOtherCar, TellCarToBlockOtherCar and TellCarToFollowOtherCar: the least cruise speed they leave
-
-// FindPoliceCarSpeedForWantedLevel: a cop car's random cruise speed
-
-// MellowOutChaseSpeedBoat: a police boat's cruise speed; and when it circles a player on foot
-
 // MakeWayForCarWithSiren: the siren car's least speed, the height band and the reach (a fixed part plus a part per
 // unit of speed) of the cars that react, their least speed, how far ahead of the siren car they must be, how closely
 // they face its way (or the opposite way) to pull over, and how long they pull over or stop for
@@ -92,5 +72,4 @@ public:
     static const float ms_fAccurateAchievePointRadius;
     static void UpdateCarAI(CVehicle* pVehicle);
     static void MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren);
-    static void CarHasReasonToStop(CVehicle* pVehicle);
 };

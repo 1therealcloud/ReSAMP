@@ -37,34 +37,6 @@ float CCurves::CalcSpeedVariationInBend(const CVector& startCoors, const CVector
     return (1.0f - DotProduct / CURVE_STRAIGHT_DOT_PRODUCT) * CURVE_MAX_SPEED_VARIATION;
 }
 
-float CCurves::CalcSpeedScaleFactor(const CVector& startCoors, const CVector& endCoors, float StartDirX, float StartDirY, float EndDirX, float EndDirY)
-{
-    float SpeedVariation = CalcSpeedVariationInBend(startCoors, endCoors, StartDirX, StartDirY, EndDirX, EndDirY);
-    float DistToPoint1 = DistForLineToCrossOtherLine(startCoors.x, startCoors.y, StartDirX, StartDirY, endCoors.x, endCoors.y, EndDirX, EndDirY);
-    float DistToPoint2 = DistForLineToCrossOtherLine(endCoors.x, endCoors.y, -EndDirX, -EndDirY, startCoors.x, startCoors.y, StartDirX, StartDirY);
-    float StraightDist1, StraightDist2, BendDist, BendDist_Time, BendDistOneSegment, TotalDist_Time;
-
-    if (DistToPoint1 > 0.0f && DistToPoint2 > 0.0f)
-    {
-        BendDistOneSegment = CMaths::Min(DistToPoint1, DistToPoint2);
-        BendDistOneSegment = CMaths::Min(CURVE_MAX_BEND_SEGMENT, BendDistOneSegment);
-        StraightDist1 = DistToPoint1 - BendDistOneSegment;
-        StraightDist2 = DistToPoint2 - BendDistOneSegment;
-        BendDist = BendDistOneSegment * 2.0f;
-        BendDist_Time = BendDist;
-    }
-    else
-    {
-        StraightDist1 = 0.0f;
-        StraightDist2 = 0.0f;
-        BendDist = (startCoors - endCoors).Magnitude2D();
-        BendDist_Time = BendDist / (1.0f - SpeedVariation);
-    }
-
-    TotalDist_Time = StraightDist1 + StraightDist2 + BendDist_Time;
-    return TotalDist_Time;
-}
-
 void CCurves::CalcCurvePoint(const CVector& startCoors, const CVector& endCoors, const CVector& startDir, const CVector& endDir, float Time, int32 TraverselTimeInMillis,
                              CVector& resultCoor, CVector& resultSpeed)
 {

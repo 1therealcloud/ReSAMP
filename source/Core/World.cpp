@@ -1165,8 +1165,6 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
                                                              PED_SPHERE_CHEST, dir);
                             }
 
-                            if (pVehicle->GetStatus() == STATUS_SIMPLE)
-                                CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
 
                             pVehicle->InflictDamage(pExplosionOwner, WEAPONTYPE_EXPLOSION, LocalStrength * DamagePercentage * 1100.0f, CVector(0.0f, 0.0f, 0.0f));
 

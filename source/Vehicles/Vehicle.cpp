@@ -4808,7 +4808,7 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 {
     CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
 
-    if (m_pTowingVehicle == NULL || (GetStatus() != STATUS_TRAILER && GetStatus() != STATUS_SIMPLE_TRAILER) || !GetTowHitchPos(vecTowHitchPos, true, m_pTowingVehicle) ||
+    if (m_pTowingVehicle == NULL || GetStatus() != STATUS_TRAILER || !GetTowHitchPos(vecTowHitchPos, true, m_pTowingVehicle) ||
         !m_pTowingVehicle->GetTowBarPos(vecTowBarPos, true, this))
     {
         BreakTowLink();

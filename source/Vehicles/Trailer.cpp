@@ -206,7 +206,7 @@ void CTrailer::ProcessControl()
         m_nNoOfStaticFrames = 0;
     }
 
-    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
+    if (GetStatus() == STATUS_TRAILER)
     {
         m_fSupportMinRatio = MAX(TRAILER_TOWED_MINRATIO, m_fSupportExtension);
     }
@@ -313,7 +313,7 @@ void CTrailer::ProcessSuspension()
         }
     }
 
-    if (GetStatus() != STATUS_TRAILER && GetStatus() != STATUS_SIMPLE_TRAILER)
+    if (GetStatus() != STATUS_TRAILER)
     {
         uint8 tempWheelState[2];
 
@@ -549,7 +549,7 @@ bool CTrailer::BreakTowLink()
         m_pTowingVehicle = NULL;
     }
 
-    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
+    if (GetStatus() == STATUS_TRAILER)
     {
         SetStatus(STATUS_ABANDONED);
 
@@ -609,10 +609,7 @@ int32 CTrailer::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
         return CAutomobile::ProcessEntityCollision(pEntity, aColPoints);
     }
 
-    if (GetStatus() != STATUS_SIMPLE)
-    {
-        m_nVehicleFlags.bVehicleColProcessed = true;
-    }
+    m_nVehicleFlags.bVehicleColProcessed = true;
 
     // libGTASA's DWARF has colModel and the rest in one block (699-776) that no test row opens
     {

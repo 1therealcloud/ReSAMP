@@ -304,10 +304,7 @@ int32 CMonsterTruck::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoi
     if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
         return 0;
 
-    if (GetStatus() != STATUS_SIMPLE)
-    {
-        m_nVehicleFlags.bVehicleColProcessed = true;
-    }
+    m_nVehicleFlags.bVehicleColProcessed = true;
 
     {
         int32 i;

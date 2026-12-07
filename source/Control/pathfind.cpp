@@ -1225,7 +1225,7 @@ bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
 
 bool CAutomobile::HasCarStoppedBecauseOfLight() const
 {
-    if (GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS)
+    if (GetStatus() == STATUS_PHYSICS)
     {
         int32 Neighbours;
 

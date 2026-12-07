@@ -357,16 +357,6 @@ void CBoat::ProcessControl()
 
             DoDriveByShootings();
             break;
-        case STATUS_SIMPLE:
-            m_nBoatFlags.bLockedToXY = false;
-            fLockedHeading = BOAT_NO_LOCKED_HEADING;
-
-            CCarAI::UpdateCarAI(this);
-            CPhysical::ProcessControl();
-            m_nBoatFlags.bBoatInWater = true;
-            m_nBoatFlags.bBoatEngineInWater = true;
-            m_nPhysicalFlags.bIsInWater = true;
-            return;
         case STATUS_PHYSICS:
             m_nBoatFlags.bLockedToXY = false;
             fLockedHeading = BOAT_NO_LOCKED_HEADING;

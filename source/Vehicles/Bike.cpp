@@ -836,8 +836,6 @@ void CBike::ProcessControl()
         m_nTestPedCollision = 0;
 
     ProcessAI(nBikePCFlags);
-    if (GetStatus() == STATUS_SIMPLE)
-        return;
 
     if (m_nBikeFlags.bOnSideStand && (CMaths::Abs(GetMatrix().GetRight().z) > 0.35f || CMaths::Abs(GetMatrix().GetForward().z) > 0.5f))
         m_nBikeFlags.bOnSideStand = false;
@@ -1839,27 +1837,6 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
         case STATUS_PLAYER_PLAYBACKFROMBUFFER:
             nProcContFlags += 2;
             break;
-        case STATUS_SIMPLE:
-            CCarAI::UpdateCarAI(this);
-            CPhysical::ProcessControl();
-            CCarCtrl::UpdateCarOnRails(this);
-
-            nNoOfContactWheels = 2;
-            m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
-            m_nDriveWheelsOnGround = 2;
-
-            pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.ActualSpeed / 50.0f, m_nCurrentGear);
-
-            m_aWheelPitchAngles[0] += CTimer::GetTimeStep() * ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.5f * pModelInfo->GetWheelScale(true));
-            m_aWheelPitchAngles[1] += CTimer::GetTimeStep() * ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.5f * pModelInfo->GetWheelScale(false));
-
-            PlayHornIfNecessary();
-            ReduceHornCounter();
-
-            m_nVehicleFlags.bVehicleColProcessed = false;
-            m_nVehicleFlags.bAudioChangingGear = false;
-            m_nBikeFlags.bWheelieForCamera = false;
-            return true;
         case STATUS_PHYSICS:
         case STATUS_GHOST:
             CCarAI::UpdateCarAI(this);
@@ -2042,7 +2019,7 @@ void CBike::PreRender()
         m_aWheelSuspensionHeights[1] += (fHeight - m_aWheelSuspensionHeights[1]) * 0.75f;
     }
 
-    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER)
     {
         // set when the rear wheel skids, and flag 4 goes on when it isn't
         bool bDoFrontSkidSmoke = false;
@@ -2288,8 +2265,7 @@ int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
     if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
         return 0;
 
-    if (GetStatus() != STATUS_SIMPLE)
-        m_nVehicleFlags.bVehicleColProcessed = true;
+    m_nVehicleFlags.bVehicleColProcessed = true;
 
     {
         CColModel& colModel = GetColModel();
@@ -2624,8 +2600,6 @@ bool CBike::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
 
         m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TYRE_BURST, 0.0f);
 
-        if (GetStatus() == STATUS_SIMPLE)
-            CCarCtrl::SwitchVehicleToRealPhysics(this);
 
         if (bApplyForce)
         {

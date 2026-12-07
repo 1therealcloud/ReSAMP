@@ -1490,7 +1490,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
     pPed->SetPedState(PED_DRIVING);
     if (pPed->IsPlayer())
         m_pTargetVehicle->SetStatus(STATUS_PLAYER);
-    else if (m_pTargetVehicle->GetStatus() != STATUS_SIMPLE || pPed->GetCharCreatedBy() == MISSION_CHAR)
+    else
     {
         if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN)
             m_pTargetVehicle->SetStatus(STATUS_TRAIN_NOT_MOVING);
