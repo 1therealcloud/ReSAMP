@@ -2516,7 +2516,7 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(const int iSubTaskType, C
 
 CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* pTargetVehicle, CTaskUtilityLineUpPedWithCar* pUtility, const bool bDriveAnyCar) :
     CTaskSimple(), m_pTargetVehicle(pTargetVehicle), m_pAnimCloseDoor(NULL), m_pUtility(NULL), m_passengerTimer(), m_bSetGettingInFlag(false), m_bDriveAnyCar(bDriveAnyCar),
-    m_bFirstTime(true), m_bAddedPassengerAnim(false), m_nUpsideDownCounter(0), m_broadcastStolenCarTimer()
+    m_bFirstTime(true), m_bAddedPassengerAnim(false), m_nUpsideDownCounter(0)
 {
     if (m_pTargetVehicle)
     {

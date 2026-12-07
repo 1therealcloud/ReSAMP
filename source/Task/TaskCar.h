@@ -629,8 +629,7 @@ private:
     float m_headBopBlend;                 // 0x44
     int32 m_armBopStartTime;              // 0x48
     uint32 m_nUpsideDownCounter;          // 0x4c
-    CTaskTimer m_broadcastStolenCarTimer; // 0x50
-    uint8 m_isHeadBopActive : 1;          // 0x5c
+    uint8 m_isHeadBopActive : 1;          // 0x50
     uint8 m_isArmBopActive : 1;
     uint8 m_bDriveAnyCar : 1;
     uint8 m_bFirstTime : 1;
