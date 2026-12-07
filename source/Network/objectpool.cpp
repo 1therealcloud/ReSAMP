@@ -59,6 +59,9 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     CObject* pObject = CObject::CreateScriptObject(iModel, vecPos, vecRot, fDrawDistance);
     if (!pObject)
         return false;
+    // deviation: the script places it (move, attach), so it doesn't test the world itself. peds and vehicles still
+    // collide with it from their side, without it every moving one ran up to six collision passes a frame
+    pObject->m_nPhysicalFlags.bDontProcessCollisionOurSelves = true;
 
     NetObject* pNet = &m_Objects[wObjectID];
     memset(pNet, 0, sizeof(NetObject));
