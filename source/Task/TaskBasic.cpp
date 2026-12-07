@@ -632,8 +632,6 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
             pPed->CreateDeadPedWeaponPickups();
             pPed->CreateDeadPedMoney();
         }
-        CEventDeadPed event(pPed, m_bHasDrowned, m_iTimeOfDeath);
-        GetEventGlobalGroup()->Add(event, false);
         GetAccidentManager()->ReportAccident(pPed);
     }
     if (!m_bFirstTime && m_bHasDrowned && pPed->GetIsStanding())

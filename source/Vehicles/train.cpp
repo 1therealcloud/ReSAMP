@@ -414,17 +414,7 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
             FORLIST(lnk, m_aTrainNodes[index]->objectList) if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
-            if (pPed)
-            {
-                CEventSoundQuiet eventFootstepNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));
-                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-            }
         }
-    }
-    else if (timeRatio == 0.0f && pPed)
-    {
-        CEventSoundQuiet eventFootstepNoise(pPed, 120.0f, -1, CVector(0.0f, 0.0f, 0.0f));
-        GetEventGlobalGroup()->Add(eventFootstepNoise, false);
     }
 
     if (GetModelIndex() != MODEL_STREAKC)

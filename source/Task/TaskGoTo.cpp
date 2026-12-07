@@ -3472,9 +3472,6 @@ CTask* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed* pPed)
         m_bPlayerControlDisabled = true;
     }
 
-    CEventAreaCodes event(pPed);
-    GetEventGlobalGroup()->Add(event, false);
-
     m_timer.Set(CTimer::GetTimeInMilliseconds(), GOTO_DOOR_TIMEOUT);
 
     if (m_pDoor)

@@ -485,8 +485,6 @@ void CBoat::ProcessControl()
                         {
                             m_fxSysEngFire->Play();
 
-                            CEventVehicleOnFire event(this);
-                            GetEventGlobalGroup()->Add(event, false);
                         }
                     }
                 }

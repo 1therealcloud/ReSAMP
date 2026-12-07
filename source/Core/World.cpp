@@ -1338,33 +1338,9 @@ void CWorld::Process()
     CEntity* pEntity;
     CObject* pObj;
 
-    // Out of the global event group, into every ped's and group's own events
-    while (pNode)
-    {
-        pEntity = (CEntity*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity->GetType() == ENTITY_TYPE_PED)
-        {
-            CPed* pPed = (CPed*)pEntity;
-            GetEventGlobalGroup()->AddEventsToPed(pPed);
-        }
-    }
-
-    for (int32 i = 0; i < CPedGroups::MAX_NUM_GROUPS; i++)
-    {
-        if (CPedGroups::ms_activeGroups[i])
-        {
-            CPedGroup* pPedGroup = &CPedGroups::ms_groups[i];
-            GetEventGlobalGroup()->AddEventsToGroup(pPedGroup);
-        }
-    }
-
     CInformFriendsEventQueue::Process();
 
     CInformGroupEventQueue::Process();
-
-    GetEventGlobalGroup()->Flush(false);
 
     // Every 64 frames
     if ((CTimer::m_FrameCounter & 63) == 0)

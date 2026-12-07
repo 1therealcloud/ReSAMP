@@ -788,9 +788,6 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* pPed, CPed* pHitPed, CVector& vecHitPo
     if (pPed->IsPlayer())
         pPed->Say(CONTEXT_GLOBAL_FIGHT, 0, 1.0f, false, false, false);
 
-    CEventSoundQuiet eventNoise(pPed, FIGHT_HIT_NOISE_LEVEL, -1, CVector(0.0f, 0.0f, 0.0f));
-    GetEventGlobalGroup()->Add(eventNoise, false);
-
     int32 bloodChance;
     if (m_nComboSet == MCOMBO_BBALLBAT || m_nComboSet == MCOMBO_KNIFE || m_nComboSet == MCOMBO_GOLFCLUB || m_nComboSet == MCOMBO_SWORD || m_nComboSet == MCOMBO_CHAINSAW)
         bloodChance = 100;
@@ -1041,15 +1038,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
                     }
                 }
             }
-        }
-    }
-
-    if (nSwingMissed)
-    {
-        if (pPed->IsPlayer())
-        {
-            CEventSoundQuiet eventNoise(pPed, FIGHT_MISS_NOISE_LEVEL, -1, CVector(0.0f, 0.0f, 0.0f));
-            GetEventGlobalGroup()->Add(eventNoise, false);
         }
     }
 

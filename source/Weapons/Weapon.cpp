@@ -735,12 +735,6 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
         NetHook_ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
     }
 
-    CEventGunShot eventGunShot(pEntity, vecShotOrigin, vecShotVector, m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShot, false);
-
-    CEventGunShotWhizzedBy eventGunShotWhizzedBy(pEntity, vecShotOrigin, vecShotVector, m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED);
-    GetEventGlobalGroup()->Add(eventGunShotWhizzedBy, false);
-
     // PC asks IsPlayer here and does nothing with the answer
     if (pThisPed && pThisPed->IsPlayer())
     {
@@ -1445,9 +1439,6 @@ bool CWeapon::FireProjectile(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
     else
         vecShotVector = *pPosn;
 
-    CEventGunShot eventGunShot(pEntity, *pPosn, vecShotVector, m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShot, false);
-
     return true;
 }
 
@@ -1564,13 +1555,6 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
         if (!NetHook_IsConnected()) // sa-mp: no sniper camera shake
             CamShakeNoPos(&TheCamera, 0.2f);
     }
-
-    CEventGunShot eventGunShot(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f, m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShot, false);
-    vecShotVelocity.Normalise();
-    CEventGunShotWhizzedBy eventGunShotWhizzedBy(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f,
-                                                 m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShotWhizzedBy, false);
 
     return true;
 }
@@ -1924,10 +1908,6 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
     CEntity* pHitEntity = NULL;
 
     CColPoint colPoint;
-
-    CEventGunShot eventGunShot(pShotOwner ? pShotOwner : pVehicle, vecShotOrigin, vecShotTarget,
-                               m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShot, false);
 
     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotOrigin, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
 

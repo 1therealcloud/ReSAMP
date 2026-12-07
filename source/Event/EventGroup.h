@@ -47,18 +47,3 @@ public:
     int CountEvents() const;
     bool HasScriptCommandOfTaskType(const int iTaskType) const;
 };
-
-class CEventGlobalGroup : public CEventGroup
-{
-public:
-    virtual ~CEventGlobalGroup();
-    void AddEventsToPed(CPed* pPed);
-    void AddEventsToGroup(CPedGroup* pPedGroup);
-    float GetSoundLevel(CEntity* pCause, CVector& vecPos);
-
-private:
-    CEventGlobalGroup();
-    friend CEventGlobalGroup* GetEventGlobalGroup();
-};
-
-CEventGlobalGroup* GetEventGlobalGroup();

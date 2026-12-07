@@ -795,15 +795,6 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* pPed)
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_COLLAPSE_AFTER_FALL, 0.0f, 1.0f, NULL, 0, 0, 0);
 
-                if (pPed->GetPlayerData())
-                {
-                    // PC's sets the quieter volume first
-                    float vol = IN_AIR_COLLAPSE_NOISE;
-                    if (pPed->GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
-                        vol = IN_AIR_COLLAPSE_NOISE_BALACLAVA;
-                    CEventSoundQuiet eventFootstepNoise(pPed, vol, -1, CVector(0.0f, 0.0f, 0.0f));
-                    GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-                }
             }
             else
             {
@@ -824,15 +815,6 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* pPed)
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_LAND_ON_FEET_AFTER_FALL, 0.0f, 1.0f, NULL, 0, 0, 0);
 
-                if (pPed->GetPlayerData())
-                {
-                    // PC's sets the quieter volume first
-                    float vol = IN_AIR_LAND_NOISE;
-                    if (pPed->GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
-                        vol = IN_AIR_LAND_NOISE_BALACLAVA;
-                    CEventSoundQuiet eventFootstepNoise(pPed, vol, -1, CVector(0.0f, 0.0f, 0.0f));
-                    GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-                }
             }
             break;
         case CTaskTypes::TASK_SIMPLE_FALL:
@@ -1451,14 +1433,6 @@ bool CTaskSimpleJump::ProcessPed(CPed* pPed)
         {
             Launch(pPed);
         }
-        else
-        {
-            if (pPed->IsPlayer())
-            {
-                CEventSoundQuiet eventFootstepNoise(pPed, JUMP_HIT_HEAD_NOISE, -1, CVector(0.0f, 0.0f, 0.0f));
-                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-            }
-        }
         return true;
     }
 
@@ -2015,12 +1989,6 @@ bool CTaskSimpleClimb::ProcessPed(CPed* pPed)
             pPed->SetMoveSpeed(CLIMB_STANDUP_FWD_SPEED * pPed->GetMatrix().GetForward() + CVector(0.0f, 0.0f, -CLIMB_STANDUP_FALL_SPEED));
             pPed->SetIsStanding(true);
             pPed->SetWasStanding(true);
-        }
-
-        if (pPed->IsPlayer())
-        {
-            CEventSoundQuiet eventFootstepNoise(pPed, CLIMB_FINISH_NOISE, -1, CVector(0.0f, 0.0f, 0.0f));
-            GetEventGlobalGroup()->Add(eventFootstepNoise, false);
         }
 
         if (m_pAnim)

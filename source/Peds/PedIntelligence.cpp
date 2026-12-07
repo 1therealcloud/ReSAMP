@@ -1560,44 +1560,6 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
             }
         }
 
-        if (ped.GetPlayerData() && (ped.GetDamageEntity()->GetIsTypeBuilding() || ped.GetDamageEntity()->GetIsTypeObject()) &&
-            ped.GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
-        {
-            static float PLAYER_BUMP_SOUND_THRESHOLD_MED = 3.0f;
-            static float PLAYER_BUMP_SOUND_THRESHOLD_LOW = 1.0f;
-            static float PLAYER_DOOR_SOUND_THRESHOLD = 0.04f;
-            static uint32 nLastBumpSoundEvent = 0;
-            static uint32 nLastDoorSoundEvent = 0;
-
-            float vol = 0.0f;
-            if (ped.GetDamageEntity()->GetIsPhysical() && ((CPhysical*)ped.GetDamageEntity())->m_nPhysicalFlags.bDoorPhysics)
-            {
-                if (CMaths::Abs(((CPhysical*)ped.GetDamageEntity())->m_vecTurnSpeed.z) > PLAYER_DOOR_SOUND_THRESHOLD &&
-                    CTimer::GetTimeInMilliseconds() > nLastDoorSoundEvent + 2000)
-                {
-                    // vol first, where Android has it second: libGTASA's only row in this block is the time's store at
-                    // 3667 (column 26, `nLastDoorSoundEvent = `), the second of the two lines between the braces
-                    // (3665 and 3668; the outer block closes at 3669 and the `else if(` starts 3670 at column 4), so
-                    // the row-less constant store is 3666
-                    vol = 40.0f;
-                    nLastDoorSoundEvent = CTimer::GetTimeInMilliseconds();
-                }
-            }
-            else if (ped.GetDamageImpulseMagnitude() > PLAYER_BUMP_SOUND_THRESHOLD_LOW && CTimer::GetTimeInMilliseconds() > nLastBumpSoundEvent + 1000)
-            {
-                if (ped.GetDamageImpulseMagnitude() > PLAYER_BUMP_SOUND_THRESHOLD_MED)
-                    vol = 40.0f;
-                else
-                    vol = 30.0f;
-                nLastBumpSoundEvent = CTimer::GetTimeInMilliseconds();
-            }
-
-            if (vol > 0.0f)
-            {
-                CEventSoundQuiet eventNoise(&ped, vol, -1, CVector(0.0f, 0.0f, 0.0f));
-                GetEventGlobalGroup()->Add(eventNoise, false);
-            }
-        }
     }
 
     m_bAlreadyHitByCar = false;

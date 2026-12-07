@@ -1520,11 +1520,6 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
         pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleCarDrive(m_pTargetVehicle, m_pUtility, false), false);
     else
         pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleCarDrive(m_pTargetVehicle, NULL, false), false);
-    if (pPed->IsPlayer() && m_pTargetVehicle && m_pTargetVehicle->IsLawEnforcementVehicle())
-    {
-        CEventCopCarBeingStolen event(pPed, m_pTargetVehicle);
-        GetEventGlobalGroup()->Add(event, false);
-    }
     return true;
 }
 

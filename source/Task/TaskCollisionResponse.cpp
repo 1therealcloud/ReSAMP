@@ -694,8 +694,6 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* pPed)
             m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
     }
 
-    CEventVehicleHitAndRun globalEvent(pPed, m_pVehicle);
-    GetEventGlobalGroup()->Add(globalEvent, false);
     CPedDamageResponseCalculator damageResponseCalculator(m_pVehicle, ms_fDamage, eHitType, PED_SPHERE_HEAD, false);
     CEventDamage event(m_pVehicle, CTimer::GetTimeInMilliseconds(), eHitType, PED_SPHERE_HEAD, iPedHitSide, false, pPed->m_nPedFlags.bInVehicle);
     switch (iPedPushDir)

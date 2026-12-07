@@ -1274,11 +1274,6 @@ void CAutomobile::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRat
             {
                 m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)(DoorID + AUDIO_EVENT_CAR_BONNET_OPEN), 0.0f);
 
-                if (pPed)
-                {
-                    CEventSoundQuiet eventFootstepNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));
-                    GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-                }
             }
         }
     }
@@ -1297,11 +1292,6 @@ void CAutomobile::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRat
         {
             m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)(DoorID + AUDIO_EVENT_CAR_BONNET_CLOSE), 0.0f);
 
-            if (pPed)
-            {
-                CEventSoundQuiet eventFootstepNoise(pPed, 120.0f, -1, CVector(0.0f, 0.0f, 0.0f));
-                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-            }
         }
     }
 
@@ -1542,8 +1532,6 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
             if (m_fxSysEngFire)
             {
                 m_fxSysEngFire->Play();
-                CEventVehicleOnFire event(this);
-                GetEventGlobalGroup()->Add(event, false);
             }
         }
 
@@ -7565,18 +7553,6 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
         float distToCamSqr = (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
         if (distToCamSqr < 50.0f * 50.0f && GetPosition().z - landlevel < fRadius)
         {
-            if (CTimer::m_FrameCounter % 20 == 0)
-            {
-                float fleeRange = 20.0f;
-                if (GetModelIndex() == MODEL_HYDRA)
-                    fleeRange = 30.0f;
-
-                if (GetPosition().z - landlevel < fleeRange)
-                {
-                    CEventDanger event(this, fleeRange);
-                    GetEventGlobalGroup()->Add(event, false);
-                }
-            }
 
             if (m_fxSysHeliDust == NULL)
             {

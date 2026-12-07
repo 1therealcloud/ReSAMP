@@ -265,8 +265,6 @@ CTask* CTaskComplexFleeEntity::ControlSubTask(CPed* pPed)
             m_vFleePos = m_pFleeEntity->GetPosition();
             CTaskComplexFleePoint* pTaskComplexFleePoint = (CTaskComplexFleePoint*)m_pSubTask;
             pTaskComplexFleePoint->SetFleePosition(m_vFleePos, m_fSafeDistance, m_bScream);
-            CEventSeenPanickedPed event(pPed);
-            GetEventGlobalGroup()->Add(event, false);
         }
     }
     return m_pSubTask;
@@ -544,11 +542,6 @@ CTask* CTaskComplexSmartFleeEntity::ControlSubTask(CPed* pPed)
                 m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iEntityPosCheckPeriod);
                 m_vFleePos = m_pFleeEntity->GetPosition();
                 pTaskComplexSmartFleePoint->SetFleePosition(m_vFleePos, m_fSafeDistance, m_bScream);
-                if (m_iMoveState > PEDMOVE_WALK)
-                {
-                    CEventSeenPanickedPed event(pPed);
-                    GetEventGlobalGroup()->Add(event, false);
-                }
             }
         }
     }

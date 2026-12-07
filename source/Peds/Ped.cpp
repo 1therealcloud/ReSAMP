@@ -2287,41 +2287,6 @@ void CPed::PlayFootSteps()
         {
             if (pWalk->GetCurrentTime() >= leftFootLanded && pWalk->GetCurrentTime() - pWalk->GetTimeStep() < leftFootLanded)
             {
-                if (IsPlayer() && GetPlayerData())
-                {
-                    float vol = 0.0f;
-                    bool bDoingRobbery = false;
-                    if (GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
-                        bDoingRobbery = true;
-
-                    switch (m_eMoveState)
-                    {
-                        case PEDMOVE_SPRINT:
-                            vol = 55.0f;
-                            if (bDoingRobbery)
-                                vol = 65.0f;
-                            break;
-                        case PEDMOVE_JOG:
-                        case PEDMOVE_RUN:
-                            if (GetPlayerData()->m_moveBlendRatio < 2.0f)
-                            {
-                                if (bDoingRobbery && GetPlayerData()->m_moveBlendRatio > 1.1f)
-                                    vol = (GetPlayerData()->m_moveBlendRatio - 1.0f) * 20.0f + 30.0f;
-                                else if (GetPlayerData()->m_moveBlendRatio > 1.5f)
-                                    vol = (GetPlayerData()->m_moveBlendRatio - 1.0f) * 15.0f + 30.0f;
-                            }
-                            else
-                                vol = bDoingRobbery ? 55.0f : 45.0f;
-                            break;
-                    }
-
-                    if (vol > 0.0f)
-                    {
-                        CEventSoundQuiet eventFootstepNoise(this, vol, -1, CVector(0.0f, 0.0f, 0.0f));
-                        GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-                    }
-                }
-
                 float fVolumeOffsetdB = 0.0f, fRelativeFrequency;
                 if (m_nPedFlags.bIsDucking)
                 {

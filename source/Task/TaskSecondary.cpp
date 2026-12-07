@@ -692,12 +692,6 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* pPed, bool bAtSpeed)
                     pObj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
             }
 
-            if (pObj->m_nObjectFlags.bIsStealable && pPed->GetPlayerData() && bAtSpeed)
-            {
-                CEventSoundQuiet eventNoise(pPed, HOLD_ENTITY_THROW_NOISE, -1, CVector(0.0f, 0.0f, 0.0f));
-                GetEventGlobalGroup()->Add(eventNoise, false);
-            }
-
             if (bPlaceOnGroundAtPlayersFeet)
             {
                 pObj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);

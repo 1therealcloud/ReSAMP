@@ -1608,8 +1608,6 @@ void CBike::ProcessControl()
                 if (m_fxSysEngFire)
                 {
                     m_fxSysEngFire->Play();
-                    CEventVehicleOnFire event(this);
-                    GetEventGlobalGroup()->Add(event, false);
                 }
             }
         }

@@ -418,13 +418,6 @@ CTask* CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed* pPed)
                     }
                 }
 
-                if (pPed->IsPlayer() && m_pTargetVehicle && m_pTargetVehicle->IsLawEnforcementVehicle() && m_bAsDriver && !m_bQuitAfterOpeningDoor && !m_bQuitAfterDraggingPedOut &&
-                    m_nDoorFlagsSet)
-                {
-                    CEventCopCarBeingStolen event(pPed, m_pTargetVehicle);
-                    GetEventGlobalGroup()->Add(event, false);
-                }
-
                 if (!pPed->m_nPedFlags.bInVehicle && m_bAsDriver && !m_bQuitAfterOpeningDoor && !m_bQuitAfterDraggingPedOut)
                 {
                     CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
@@ -2716,16 +2709,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
     }
     else
         m_nUpsideDownCounter = 0;
-
-    if (pPed->IsPlayer() && m_pTargetVehicle->IsLawEnforcementVehicle())
-    {
-        if (!m_broadcastStolenCarTimer.IsSet() || m_broadcastStolenCarTimer.IsOutOfTime())
-        {
-            m_broadcastStolenCarTimer.Set(CTimer::GetTimeInMilliseconds(), CAR_DRIVE_STOLEN_COP_CAR_BROADCAST_TIME);
-            CEventCopCarBeingStolen event(pPed, m_pTargetVehicle);
-            GetEventGlobalGroup()->Add(event, false);
-        }
-    }
 
     // 531: the tractor
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE ||
