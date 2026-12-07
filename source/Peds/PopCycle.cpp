@@ -27,15 +27,6 @@ int32 CPopCycle::m_nCurrentTimeOfWeek;
 int32 CPopCycle::m_nCurrentZoneType;
 CZoneInfo* CPopCycle::m_pCurrZoneInfo;
 CZone* CPopCycle::m_pCurrZone;
-float CPopCycle::m_fPercDealers;
-float CPopCycle::m_fPercCops;
-float CPopCycle::m_fPercOther;
-float CPopCycle::m_NumDealers_Peds;
-float CPopCycle::m_NumCops_Peds;
-float CPopCycle::m_NumOther_Peds;
-float CPopCycle::m_NumDealers_Cars;
-float CPopCycle::m_NumCops_Cars;
-float CPopCycle::m_NumOther_Cars;
 
 // unconfirmed: none of these names is in the DWARF; the values are the ones the original uses
 enum
@@ -89,63 +80,9 @@ void CPopCycle::Update()
         m_pCurrZoneInfo = CTheZones::GetZoneInfo(&PlayerPos, &m_pCurrZone);
         m_nCurrentZoneType = m_pCurrZoneInfo->ZonePopulationType;
     }
-
-    UpdatePercentages();
 }
 
 void CPopCycle::Display() {}
-
-void CPopCycle::UpdatePercentages()
-{
-    m_fPercDealers = MIN(0.1f, m_pCurrZoneInfo->DealerStrength / 100.0f);
-    m_fPercCops = 0.02f;
-
-    switch (m_pCurrZoneInfo->ZonePopulationType)
-    {
-        case POPCYCLE_ZONE_RESIDENTIAL_RICH:
-        case POPCYCLE_ZONE_SHOPPING_POSH:
-        case POPCYCLE_ZONE_AIRPORT:
-            m_fPercCops = CMaths::Max(m_fPercCops, 0.1f);
-            break;
-        case POPCYCLE_ZONE_RESIDENTIAL_AVERAGE:
-            m_fPercCops = CMaths::Max(m_fPercCops, 0.05f);
-            break;
-        case POPCYCLE_ZONE_BEACH:
-        case POPCYCLE_ZONE_GOLF_CLUB:
-            m_fPercCops = 0.0f;
-            break;
-    }
-
-    float TotalPercSoFar = m_fPercCops + m_fPercDealers;
-
-    if (TotalPercSoFar > 1.0f)
-    {
-        m_fPercDealers /= TotalPercSoFar;
-        m_fPercCops /= TotalPercSoFar;
-        m_fPercOther = 0.0f;
-    }
-    else
-    {
-        m_fPercOther = 1.0f - m_fPercDealers - m_fPercCops;
-    }
-
-    float LocalPercDealers, LocalPercCops, LocalPercOther_Peds, LocalPercOther_Cars;
-
-    LocalPercDealers = m_fPercDealers * GetCurrentPercDealers() * 0.01f;
-    LocalPercCops = m_fPercCops * GetCurrentPercCops() * 0.01f;
-    LocalPercOther_Cars = m_fPercOther * GetCurrentPercOther_Cars() * 0.01f;
-    LocalPercOther_Peds = m_fPercOther * GetCurrentPercOther_Peds() * 0.01f;
-
-    int32 CurrentMaxNumPeds = GetCurrentMaxNumPeds();
-
-    m_NumDealers_Peds = LocalPercDealers * CurrentMaxNumPeds;
-    m_NumCops_Peds = LocalPercCops * CurrentMaxNumPeds;
-    m_NumOther_Peds = LocalPercOther_Peds * CurrentMaxNumPeds;
-
-    m_NumDealers_Cars = LocalPercDealers * GetCurrentMaxNumCars();
-    m_NumCops_Cars = LocalPercCops * GetCurrentMaxNumCars();
-    m_NumOther_Cars = LocalPercOther_Cars * GetCurrentMaxNumCars();
-}
 
 int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
 {
@@ -191,28 +128,6 @@ int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
     return -1;
 }
 
-bool CPopCycle::IsPedAppropriateForCurrentZone(int32 PedMI)
-{
-    int32 PedRace = ((CPedModelInfo*)CModelInfo::GetModelInfo(PedMI))->GetRace();
-
-    if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
-        return false;
-
-    for (int32 TypeGroup = 0; TypeGroup < POPCYCLE_TYPEGROUPS; TypeGroup++)
-    {
-        if (m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][TypeGroup] > 0)
-        {
-            for (int32 PedInGroup = 0; PedInGroup < CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone); PedInGroup++)
-            {
-                if (PedMI == CPopulation::GetPedGroupPed(TypeGroup, PedInGroup, CPopulation::CurrentWorldZone))
-                    return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 bool CPopCycle::IsPedInGroup(int32 PedMI, int32 PopGroup)
 {
     for (int32 WorldZone = 0; WorldZone < 3; WorldZone++)
@@ -227,52 +142,3 @@ bool CPopCycle::IsPedInGroup(int32 PedMI, int32 PopGroup)
     return false;
 }
 
-int32 CPopCycle::GetCurrentMaxNumPeds()
-{
-    return m_nMaxNumPeds[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
-}
-
-int32 CPopCycle::GetCurrentMaxNumCars()
-{
-    return m_nMaxNumCars[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
-}
-
-int32 CPopCycle::GetCurrentPercDealers()
-{
-    return m_nPercDealers[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
-}
-
-int32 CPopCycle::GetCurrentPercCops()
-{
-    return m_nPercCops[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
-}
-
-int32 CPopCycle::GetCurrentPercOther_Peds()
-{
-    int32 Result = m_nPercOther[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
-
-    const float fMinWeatherMultiplier = 0.2f;
-    float fWeatherMultiplier = 1.0f - (1.0f - fMinWeatherMultiplier) * CMaths::Sqrt(CWeather::Rain);
-
-    Result = Result * fWeatherMultiplier;
-
-    return Result;
-}
-
-int32 CPopCycle::GetCurrentPercOther_Cars()
-{
-    return m_nPercOther[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
-}
-
-bool CPopCycle::PedIsAcceptableInCurrentZone(int32 MI)
-{
-    if (!m_pCurrZoneInfo)
-        return false;
-
-    int32 PedRace = ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetRace();
-
-    if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
-        return false;
-
-    return true;
-}

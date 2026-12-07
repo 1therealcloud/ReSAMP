@@ -708,7 +708,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
     g_interiorMan.SetEntryExitPtr(this);
 
-    CPopulation::RemoveAllRandomPeds();
     RequestAmbientPeds();
 
     CStreaming::LoadAllRequestedModels(false);

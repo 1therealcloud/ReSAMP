@@ -65,8 +65,6 @@ enum
 
 // the population tables' time slots: two hours each. Real name unknown: Android has the literal
 #define POPCYCLE_TIMESLOTS 12
-// ShouldDealerBeStreamedIn's least share of dealers. Real name unknown: Android has the literal
-#define POPCYCLE_MIN_DEALERS_TO_STREAM 0.03f
 
 class CPopCycle
 {
@@ -83,30 +81,8 @@ public:
     static int32 m_nCurrentZoneType;
     static CZoneInfo* m_pCurrZoneInfo;
     static CZone* m_pCurrZone;
-    static float m_fPercDealers;
-    static float m_fPercCops;
-    static float m_fPercOther;
-    static float m_NumDealers_Peds;
-    static float m_NumCops_Peds;
-    static float m_NumOther_Peds;
-    static float m_NumDealers_Cars;
-    static float m_NumCops_Cars;
-    static float m_NumOther_Cars;
-    static bool ShouldDealerBeStreamedIn()
-    {
-        return m_NumDealers_Peds > POPCYCLE_MIN_DEALERS_TO_STREAM;
-    }
     static void Update();
     static void Display();
-    static void UpdatePercentages();
     static int32 PickPedMIToStreamInForCurrentZone();
-    static bool IsPedAppropriateForCurrentZone(int32 PedMI);
     static bool IsPedInGroup(int32 PedMI, int32 PopGroup);
-    static int32 GetCurrentMaxNumPeds();
-    static int32 GetCurrentMaxNumCars();
-    static int32 GetCurrentPercDealers();
-    static int32 GetCurrentPercCops();
-    static int32 GetCurrentPercOther_Peds();
-    static int32 GetCurrentPercOther_Cars();
-    static bool PedIsAcceptableInCurrentZone(int32 MI);
 };

@@ -158,7 +158,6 @@ void CPopulation::Update()
     }
 
     ManagePopulation();
-    RemovePedsIfThePoolGetsFull();
 
     MoveCarsAndPedsOutOfAbandonedZones();
 }
@@ -251,96 +250,6 @@ void CPopulation::ManageDummy(CDummy* pDummy, const CVector& vecCentre)
         }
     }
 }
-void CPopulation::ManagePed(CPed* pPed, const CVector& vecCentre)
-{
-    // the columns at line 560 have a `!` before the call: the body is nested, not an early return
-    if (!pPed->IsPlayer())
-    {
-        if (pPed->CanBeDeleted() && !pPed->m_nPedFlags.bInVehicle && !(pPed->m_pAttachToEntity && pPed->m_pAttachToEntity->GetType() == ENTITY_TYPE_VEHICLE))
-        {
-            int32 timeSinceDead = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
-            if (pPed->GetPedState() == PED_DEAD && timeSinceDead > POP_DEAD_PED_FADE_TIME)
-            {
-                pPed->m_nPedFlags.bFadeOut = true;
-            }
-
-            if (pPed->m_nPedFlags.bFadeOut && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pPed->GetRwObject()) == 0)
-            {
-                RemovePed(pPed);
-            }
-            else
-            {
-                float DiffX = pPed->GetPosition().x - vecCentre.x;
-                float DiffY = pPed->GetPosition().y - vecCentre.y;
-                float Dist = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
-                bool bRemovePed = false;
-
-                {
-                    float fDist = pPed->fRemoveRangeMultiplier * Dist;
-                    if (pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG10)
-                    {
-                        fDist -= POP_GANG_EXTRA_DIST;
-                    }
-                    else if (pPed->m_nPedFlags.bDeadPedInFrontOfCar && pPed->m_pMyAccidentVehicle)
-                    {
-                        fDist = 0.0f;
-                    }
-
-                    if (fDist > POP_PED_REMOVAL_FAR_DIST * TheCamera.GenerationDistMultiplier * PedCreationDistMultiplier())
-                    {
-                        bRemovePed = true;
-                    }
-                    else if (!pPed->m_nPedFlags.bCullExtraFarAway && fDist > PedCreationDistMultiplier() * TheCamera.GenerationDistMultiplier * POP_PED_REMOVAL_DIST)
-                    {
-                        bRemovePed = true;
-                    }
-                    else if (fDist > POP_PED_REMOVAL_OFFSCREEN_DIST * PedCreationDistMultiplier())
-                    {
-                        bool bPedIsOnScreen = pPed->GetIsOnScreen();
-
-                        // the time test comes first (the member at column 54, the `&&` at 81, which the on-screen test
-                        // takes): written the other way round, jump threading merges this test with line 667's
-                        if (CTimer::GetTimeInMilliseconds() > pPed->DontUseSmallerRemovalRange && !bPedIsOnScreen)
-                        {
-                            // the Looking* tests are a continuation of the same condition (line 663 starts at the
-                            // condition's column, 12)
-                            if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER_RUNABOUT &&
-                                TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA && (!TheCamera.Cams[TheCamera.ActiveCam].LookingLeft) &&
-                                (!TheCamera.Cams[TheCamera.ActiveCam].LookingRight) && (!TheCamera.Cams[TheCamera.ActiveCam].LookingBehind))
-                            {
-                                bRemovePed = true;
-                            }
-                        }
-
-                        if (bPedIsOnScreen)
-                        {
-                            if (pPed->GetPedType() == PEDTYPE_COP)
-                                pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + POP_COP_ONSCREEN_KEEP_TIME;
-                            else
-                                pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + POP_PED_ONSCREEN_KEEP_TIME;
-                        }
-                    }
-                    else
-                    {
-                        if (pPed->GetPedType() == PEDTYPE_COP)
-                            pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + POP_COP_ONSCREEN_KEEP_TIME;
-                        else
-                            pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + POP_PED_ONSCREEN_KEEP_TIME;
-                    }
-                }
-
-                if (bRemovePed)
-                {
-                    if (pPed->GetIsOnScreen())
-                        pPed->m_nPedFlags.bFadeOut = true;
-                    else
-                        RemovePed(pPed);
-                }
-            }
-        }
-    }
-}
-
 void CPopulation::ManageAllPopulation()
 {
     CVector vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
@@ -377,10 +286,8 @@ void CPopulation::ManagePopulation()
     CVector vecCentre;
     CVector vecTargetObject, vecResetDist;
     CVector vecTargetPed;
-    CPedPool& pPedPool = CPools::GetPedPool();
     CDummyPool& pDummyPool = CPools::GetDummyPool();
     CObjectPool& pObjPool = CPools::GetObjectPool();
-    CPed* pPed;
     CDummy* pDummy;
     CObject* pObj;
     int32 CurrSlot;
@@ -407,76 +314,7 @@ void CPopulation::ManagePopulation()
             ManageDummy(pDummy, vecCentre);
     }
 
-    CurrSlot = pPedPool.GetSize();
-    while (CurrSlot--)
-    {
-        pPed = pPedPool.GetSlot(CurrSlot);
-        if (pPed)
-            ManagePed(pPed, vecCentre);
-    }
-}
-
-void CPopulation::RemovePedsIfThePoolGetsFull()
-{
-    if ((CTimer::m_FrameCounter & 7) == 5)
-    {
-        CPedPool& pool = CPools::GetPedPool();
-
-        if (pool.GetNoOfFreeSpaces() < POP_MIN_FREE_PED_SLOTS)
-        {
-            int32 i;
-            CPed* pPed;
-            float NearestDist, Dist;
-            CPed* pNearestPed;
-
-            NearestDist = 10000000.0f;
-            pNearestPed = NULL;
-            i = pool.GetSize();
-            while (i--)
-            {
-                pPed = pool.GetSlot(i);
-                if (pPed)
-                {
-                    if (pPed->CanBeDeleted())
-                    {
-                        Dist = (TheCamera.GetPosition() - pPed->GetPosition()).Magnitude();
-                        if (Dist < NearestDist)
-                        {
-                            NearestDist = Dist;
-                            pNearestPed = pPed;
-                        }
-                    }
-                }
-            }
-
-            if (pNearestPed)
-            {
-                CWorld::Remove(pNearestPed);
-                delete pNearestPed;
-            }
-        }
-    }
-}
-
-void CPopulation::RemoveAllRandomPeds()
-{
-    CPedPool& pool = CPools::GetPedPool();
-
-    int32 i = pool.GetSize();
-    CPed* pPed;
-
-    while (i--)
-    {
-        pPed = pool.GetSlot(i);
-        if (pPed)
-        {
-            if (pPed->CanBeDeleted())
-            {
-                CWorld::Remove(pPed);
-                delete pPed;
-            }
-        }
-    }
+    // sa-mp: every ped is a player or an actor, which population never removes
 }
 
 void CPopulation::ConvertToRealObject(CDummyObject* pDummyObject)
@@ -606,64 +444,6 @@ void CPopulation::RemovePed(CPed* pPed)
     delete pPed;
 }
 
-bool CPopulation::ArePedStatsCompatible(int32 pedStat1, int32 pedStat2)
-{
-    if (pedStat1 == PEDSTAT_PLAYER || pedStat2 == PEDSTAT_PLAYER || pedStat1 == PEDSTAT_COP || pedStat2 == PEDSTAT_COP || pedStat1 == PEDSTAT_MEDIC || pedStat2 == PEDSTAT_MEDIC ||
-        pedStat1 == PEDSTAT_FIRE || pedStat2 == PEDSTAT_FIRE || pedStat1 == PEDSTAT_TRAMP_MALE || pedStat2 == PEDSTAT_TRAMP_MALE || pedStat1 == PEDSTAT_TRAMP_FEMALE ||
-        pedStat2 == PEDSTAT_TRAMP_FEMALE || pedStat1 == PEDSTAT_TOURIST || pedStat2 == PEDSTAT_TOURIST || pedStat1 == PEDSTAT_PROSTITUTE || pedStat2 == PEDSTAT_PROSTITUTE ||
-        pedStat1 == PEDSTAT_CRIMINAL || pedStat2 == PEDSTAT_CRIMINAL || pedStat1 == PEDSTAT_BUSKER || pedStat2 == PEDSTAT_BUSKER || pedStat1 == PEDSTAT_TAXIDRIVER ||
-        pedStat2 == PEDSTAT_TAXIDRIVER || pedStat1 == PEDSTAT_PSYCHO || pedStat2 == PEDSTAT_PSYCHO || pedStat1 == PEDSTAT_STEWARD || pedStat2 == PEDSTAT_STEWARD ||
-        pedStat1 == PEDSTAT_SPORTSFAN || pedStat2 == PEDSTAT_SPORTSFAN || pedStat1 == PEDSTAT_SHOPPER || pedStat2 == PEDSTAT_SHOPPER || pedStat1 == PEDSTAT_OLDSHOPPER ||
-        pedStat2 == PEDSTAT_OLDSHOPPER || pedStat1 == PEDSTAT_BEACH_GUY || pedStat2 == PEDSTAT_BEACH_GUY || pedStat1 == PEDSTAT_BEACH_GIRL || pedStat2 == PEDSTAT_BEACH_GIRL ||
-        pedStat1 == PEDSTAT_SKATER || pedStat2 == PEDSTAT_SKATER || pedStat1 == PEDSTAT_STD_MISSION || pedStat2 == PEDSTAT_STD_MISSION || pedStat1 == PEDSTAT_COWARD ||
-        pedStat2 == PEDSTAT_COWARD)
-        return false;
-
-    if ((pedStat1 >= PEDSTAT_GANG1 && pedStat1 <= PEDSTAT_GANG7) || (pedStat2 >= PEDSTAT_GANG1 && pedStat2 <= PEDSTAT_GANG7))
-        return false;
-
-    if (pedStat1 == PEDSTAT_OLD_GUY || pedStat1 == PEDSTAT_OLD_GIRL)
-    {
-        if (pedStat2 == PEDSTAT_OLD_GUY || pedStat2 == PEDSTAT_OLD_GIRL)
-            return true;
-        return false;
-    }
-
-    return true;
-}
-
-bool CPopulation::PedMICanBeCreatedInInterior(int32 MI)
-{
-    switch (((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetDefaultPedType())
-    {
-        case PEDTYPE_COP:
-        case PEDTYPE_GANG1:
-        case PEDTYPE_GANG2:
-        case PEDTYPE_GANG3:
-        case PEDTYPE_GANG4:
-        case PEDTYPE_GANG5:
-        case PEDTYPE_GANG6:
-        case PEDTYPE_GANG7:
-        case PEDTYPE_GANG8:
-        case PEDTYPE_GANG9:
-        case PEDTYPE_GANG10:
-        case PEDTYPE_DEALER:
-        case PEDTYPE_MEDIC:
-        case PEDTYPE_FIRE:
-        case PEDTYPE_CRIMINAL:
-        case PEDTYPE_BUM:
-        case PEDTYPE_PROSTITUTE:
-            return false;
-        default:
-            return true;
-    }
-}
-
-bool CPopulation::IsMale(const int32 iOccupation)
-{
-    return ((CPedModelInfo*)CModelInfo::GetModelInfo(iOccupation))->GetDefaultPedType() == PEDTYPE_CIVMALE;
-}
-
 bool CPopulation::IsFemale(const int32 iOccupation)
 {
     return ((CPedModelInfo*)CModelInfo::GetModelInfo(iOccupation))->GetDefaultPedType() == PEDTYPE_CIVFEMALE;
@@ -774,26 +554,6 @@ void CPopulation::UpdatePedCount(CPed* pPed, uint8 AddOrSub)
 }
 
 void CPopulation::MoveCarsAndPedsOutOfAbandonedZones() {}
-
-float CPopulation::PedCreationDistMultiplier()
-{
-    float Mult;
-    if (FindPlayerVehicle())
-    {
-        Mult = CMaths::Sqrt(FindPlayerVehicle()->GetMoveSpeed().x * FindPlayerVehicle()->GetMoveSpeed().x +
-                            FindPlayerVehicle()->GetMoveSpeed().y * FindPlayerVehicle()->GetMoveSpeed().y) -
-               0.1f + 1.0f;
-        if (1.0f > Mult)
-            return 1.0f;
-        if (1.5f < Mult)
-            return 1.5f;
-    }
-    // the no-vehicle 1.0f goes through Mult, so that its ret is shared with the unclamped one's
-    else
-        Mult = 1.0f;
-
-    return Mult;
-}
 
 bool CPopulation::IsSunbather(const int32 iModelID)
 {

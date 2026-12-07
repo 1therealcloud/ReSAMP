@@ -43,21 +43,8 @@ enum
 #define MAX_LOADED_CAR_GROUP_MEMBERS 23
 // the most random peds, as Initialise sets it
 #define POP_DEFAULT_MAX_PEDS 25
-// gangs are kept this much further out than other peds
-#define POP_GANG_EXTRA_DIST 30.0f
-// ManagePed: the distances past which a random ped goes (always, unless it's culled extra far away, and when off
-// screen), and how long a ped seen on screen keeps the larger range
-#define POP_PED_REMOVAL_FAR_DIST 65.0f
-#define POP_PED_REMOVAL_DIST 54.5f
-#define POP_PED_REMOVAL_OFFSCREEN_DIST 25.0f
-#define POP_COP_ONSCREEN_KEEP_TIME 10000
-#define POP_PED_ONSCREEN_KEEP_TIME 4000
-// how long a dead ped lies before it fades: normally, in a frenzy and in a gang war
-#define POP_DEAD_PED_FADE_TIME 30000
-// ManageAllPopulation's batches of the object and dummy pools (one a frame), and the free ped slots below which
-// RemovePedsIfThePoolGetsFull removes one
+// ManagePopulation's batches of the object and dummy pools (one a frame)
 #define POP_NUM_MANAGE_BATCHES 32
-#define POP_MIN_FREE_PED_SLOTS 8
 
 class CLoadedCarGroup
 {
@@ -89,20 +76,14 @@ public:
     static void LoadPedGroups();
     static void LoadCarGroups();
     static float FindDummyDistForModel(int32 ModelIndex);
-    static bool PedMICanBeCreatedInInterior(int32 MI);
-    static bool IsMale(const int32 iOccupation);
     static bool IsFemale(const int32 iOccupation);
     static bool IsSkateable(const CVector& vPos);
-    static float PedCreationDistMultiplier();
     static bool IsSunbather(const int32 iModelID);
     static void RemoveSpecificDriverModelsForCar(int32 CarMI);
-    static void RemoveAllRandomPeds();
     static void ConvertToDummyObject(CObject* pObject);
     static void ConvertToRealObject(class CDummyObject* pDummyObject);
     static bool TestRoomForDummyObject(CObject* pObject);
-    static void RemovePedsIfThePoolGetsFull();
     static void ManageDummy(class CDummy* pDummy, const CVector& vecCentre);
-    static void ManagePed(CPed* pPed, const CVector& vecCentre);
     static void ManageObject(CObject* pObj, const CVector& vecCentre);
     static void UpdatePedCount(CPed* pPed, uint8 AddOrSub);
     static bool TestSafeForRealObject(class CDummyObject* pDummy);
@@ -145,7 +126,6 @@ public:
     static void Shutdown();
     static void Update();
     static void ManagePopulation();
-    static bool ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
     static void MoveCarsAndPedsOutOfAbandonedZones();
     // declared only
     static void FindCollisionZoneForCoors(CVector*, int32*, eLevelName*);

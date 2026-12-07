@@ -12,7 +12,7 @@
 #include "../Collision/ColModel.h"  // 406d40 CBoundingBox::GetBoundRadius
 #include "../Core/Camera.h"         // 406dc0 CCamera::GetMatrix
 #include "../ModelInfo/ModelInfo.h" // 406dd0-406e30 CBaseModelInfo's (BaseModelInfo.h)
-#include "../Peds/PopCycle.h"       // 406e60 CPopCycle::ShouldDealerBeStreamedIn
+#include "../Peds/PopCycle.h"
 #include "../Peds/population.h"     // 406e80-406f50 CPopulation's
 // carctrl.h ahead of Entity.h, as Android's streaming.cpp has it (:40, :44): its IL takes the unit past
 // CAnimManager::GetAnimationBlock's offset in the .pch (precompiled_streaming.h has AnimManager.h right after Timer.h),
@@ -2730,31 +2730,9 @@ void CStreaming::StreamVehiclesAndPeds()
     SetModelIsDeletable(MODEL_VCNMAV);
     SetModelIsDeletable(MODEL_POLMAV);
 
-    int32 WhichDealer = -1;
-    if (CPopCycle::ShouldDealerBeStreamedIn())
-    {
-        if (CWeather::WeatherRegion == WEATHERREGION_SF)
-            WhichDealer = 3;
-        else if (CPopCycle::m_pCurrZoneInfo)
-        {
-            if (CPopCycle::m_pCurrZoneInfo->ZonePopulationRace & POPRACE_B)
-                WhichDealer = 0;
-            else if (CPopCycle::m_pCurrZoneInfo->ZonePopulationRace & POPRACE_W)
-                WhichDealer = 1;
-            else
-                WhichDealer = 2;
-        }
-    }
-
+    // sa-mp: no random dealers, so their models are never kept
     for (int32 C = 0; C < CPopulation::GetNumPedsInGroup(28, POP_WORLD_ZONE_DEFAULT); C++)
-    {
-        if (C == WhichDealer)
-            RequestModel(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT), STRFLAG_DONTDELETE);
-        else
-        {
-            SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT));
-        }
-    }
+        SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT));
 
     if (m_bStreamHarvesterModelsThisFrame)
     {
