@@ -94,50 +94,12 @@ public:
     CObject* GetClosestObjectInRange() const;
 };
 
-class CAttractorScanner
-{
-    friend class CPedIntelligence;
-    bool m_bActivated;              // 0x00
-    CTaskTimer m_timer;             // 0x04
-    C2dEffect* m_pPreviousEffect;   // 0x10
-    CEntity* m_pPreviousEntity;     // 0x14
-    CEntity* m_entities[10];        // 0x18
-    C2dEffect* m_effects[10];       // 0x40
-    float m_minDistanceSquared[10]; // 0x68
-public:
-    ~CAttractorScanner();
-    void Clear();
-    void SetEffectInUse(C2dEffect* pEffect)
-    {
-        m_pPreviousEffect = pEffect;
-    }
-    C2dEffect* GetEffectInUse() const
-    {
-        return m_pPreviousEffect;
-    }
-    CTaskTimer* GetTimer()
-    {
-        return &m_timer;
-    }
-    CAttractorScanner();
-    void ScanForAttractorsInRange(const CPed& ped);
-    void Activate();
-    void Pause(int32);
-    void ScanForAttractorsInPtrList(CPtrList& ptrList, const CPed& ped);
-    void AddEffect(C2dEffect* pEffect, CEntity* pEntity, const CPed& ped);
-    void GetNearestAttractorInRange(C2dEffect*& pEffect, CEntity*& pEntity) const;
-    static CPed* GetNearestPedNotUsingAttractor(const C2dEffect& effect);
-    static const int ms_iScanPeriod;
-    static const int ms_iScanLatency;
-};
-
 class CPedPotentialCollisionScanner
 {
 public:
     static const float ms_fPedAvoidDistance;
     CPedPotentialCollisionScanner() {}
     ~CPedPotentialCollisionScanner() {}
-    void ScanForPedPotentialCollisionEvents(const CPed& ped, CPed* pClosestPed) const;
 };
 
 class CVehiclePotentialCollisionScanner
@@ -193,24 +155,9 @@ public:
 
 class CObjectPotentialCollisionScanner
 {
-    friend class CPedIntelligence;
-
 public:
     static const float ms_fObjectAvoidDistance;
     static const float ms_fMinIntersectionLength;
-    static const int ms_iPeriod;
-
-private:
-    CTaskTimer m_timer;
-
-public:
-    CObjectPotentialCollisionScanner() {}
-    ~CObjectPotentialCollisionScanner() {}
-    void ScanForObjectPotentialCollisionEvents(const CPed& ped);
-    CTaskTimer* GetTimer()
-    {
-        return &m_timer;
-    }
 };
 
 class CPedAcquaintanceScanner
@@ -250,33 +197,11 @@ public:
     static int ms_iAcquaintanceScanPeriod;
     static int ms_iAcquaintanceLatencyPeriodDefinite;
     static int ms_iAcquaintanceLatencyPeriodMaybe;
-    void ScanForPedAcquaintanceEvents(CPed& ped, CEntity** ppNearbyPeds, const int iMaxNumPeds);
 
 protected:
     int ScanAcquaintanceTypes(const CPed& ped, const int iAcquaintanceScanTypeExclusive, const int iAddedType, CPed* pOtherPed, CPed*& pAcquaintancePed,
                               int& iAcquaintancePedScanType);
     bool AddAcquaintanceEvent(const CPed& ped, const int iAcquaintanceType, CPed* pAcquaintancePed);
-};
-
-class CSexyPedScanner
-{
-    friend class CPedIntelligence;
-    CTaskTimer m_timer;
-
-private:
-    bool IsScanPermitted(const CPed& ped) const;
-
-public:
-    static const int32 ms_iScanPeriod;
-    static const int32 ms_iSexyPedLatencyPeriod;
-    static const int32 ms_fSexyPedRange;
-    CSexyPedScanner() {}
-    ~CSexyPedScanner() {}
-    void ScanForSexyPedEvents(const CPed& ped, CEntity** ppNearbyPeds, const int iMaxNumPeds);
-    CTaskTimer* GetTimer()
-    {
-        return &m_timer;
-    }
 };
 
 class CVehicleThreats
@@ -302,67 +227,8 @@ public:
 
 class CNearbyFireScanner
 {
-    friend class CPedIntelligence;
-    CTaskTimer m_timer;
-
 public:
-    static const int ms_iLatencyPeriod;
     static const float ms_fNearbyFireRange;
-    static const float ms_fPotentialWalkIntoFireRange;
-    CNearbyFireScanner() {}
-    ~CNearbyFireScanner() {}
-    void ScanForNearbyFires(const CPed& ped);
-    CTaskTimer* GetTimer()
-    {
-        return &m_timer;
-    }
-};
-
-// 0x18 bytes, from 0x174 of CPedIntelligence; healths kept in bytes
-class CMentalState
-{
-public:
-    enum
-    {
-        ANGER_LOW = 3,
-        ANGER_HIGH = 6,
-    };
-    enum
-    {
-        HEALTH_LOW = 50,
-        HEALTH_REALLY_LOW = 10,
-        CAR_HEALTH_LOW = 600,
-        CAR_HEALTH_REALLY_LOW = 300,
-    };
-    enum
-    {
-        ANGER_RECOVERY_TIME = 3000,
-    };
-
-private:
-    uint8 m_iAngerAtPlayer;     // 0x00
-    uint8 m_iLastAngerAtPlayer; // 0x01
-    CTaskTimer m_angerTimer;    // 0x04
-    uint8 m_iHealth;            // 0x10
-    uint8 m_iLastHealth;        // 0x11
-    uint8 m_iCarHealth;         // 0x12
-    uint8 m_iLastCarHealth;     // 0x13
-    uint8 m_bInCarLastTime;     // 0x14
-public:
-    CMentalState() : m_iAngerAtPlayer(0), m_bInCarLastTime(false)
-    {
-        m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
-    }
-    ~CMentalState() {}
-    void IncrementAnger(const int iAnger)
-    {
-        if (m_angerTimer.IsOutOfTime())
-        {
-            m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), ANGER_RECOVERY_TIME);
-            m_iAngerAtPlayer += iAnger;
-        }
-    }
-    void Process(const CPed& ped);
 };
 
 // 0xd4 bytes, from 0x18c of CPedIntelligence
@@ -386,15 +252,10 @@ public:
 private:
     int32 m_startTime;                                           // 0x00
     CVehiclePotentialCollisionScanner m_vehicleCollisionScanner; // 0x04
-    CObjectPotentialCollisionScanner m_objectCollisionScanner;   // 0x10
-    CAttractorScanner m_attractorScanner;                        // 0x1c
     CPedAcquaintanceScanner m_acquaintanceScanner;               // 0xac
-    CSexyPedScanner m_sexyPedScanner;                            // 0xbc
-    CNearbyFireScanner m_fireScanner;                            // 0xc8
 public:
     CEventScanner();
     ~CEventScanner();
-    void Clear();
     void ScanForEventsNow(const CPed& ped, const int iScanType);
     void ScanForEvents(CPed& ped);
     static uint32 m_sDeadPedWalkingTimer;
@@ -744,7 +605,6 @@ class CPedIntelligence
     uint8 m_iHighestPriorityEventPriority;          // 0xD2
     CVehicleScanner m_vehicleScanner;               // 0xD4
     CPedScanner m_pedScanner;                       // 0x124
-    CMentalState m_mentalState;                     // 0x174
     CEventScanner m_eventScanner;                   // 0x18C
     CCollisionEventScanner m_collisionEventScanner; // 0x260
     CPedStuckChecker m_stuckChecker;                // 0x264
@@ -940,10 +800,6 @@ public:
     {
         return m_taskManager.GetTaskSecondary(iType);
     }
-    void IncrementAngerAtPlayer(const int iAnger)
-    {
-        m_mentalState.IncrementAnger(iAnger);
-    }
     CTask* GetTaskActive() const
     {
         return m_taskManager.GetActiveTask();
@@ -1013,10 +869,6 @@ public:
     {
         return m_iDecisionMakerTypeInGroup;
     }
-    CMentalState& GetMentalState()
-    {
-        return m_mentalState;
-    }
     void AddTaskSecondaryDuck(CTask* pTask)
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK);
@@ -1077,8 +929,6 @@ public:
     void ClearTaskDuckSecondary();
     void ActivateEffectScanner();
     void DeActivateEffectScanner();
-    C2dEffect* GetEffectInUse() const;
-    void SetEffectInUse(C2dEffect* pEffect);
     class CTaskSimpleDuck* GetTaskDuck(bool bSecondaryVersionOnly) const;
     static bool AreFriends(const CPed& ped1, const CPed& ped2);
     bool Respects(const CPed& otherPed) const;

@@ -84,8 +84,6 @@ CDecisionMakerTypes* CDecisionMakerTypes::m_pPedDecisionTypes;
 // scanner's and right before ScanForVehiclePotentialCollisionEvents), but this file's functions aren't in the original's
 // order (the sexy ped and fire scanners come first here), so they're one block, ahead of every use of the ints.
 const int CEntityScanner::ms_iScanPeriod = 16;
-const int CAttractorScanner::ms_iScanPeriod = 1500;
-const int CAttractorScanner::ms_iScanLatency = 3000;
 const float CPedPotentialCollisionScanner::ms_fPedAvoidDistance = 2.5f;
 const float CVehiclePotentialCollisionScanner::ms_fVehiclePotentialRunOverDistance = 4.0f;
 const float CVehiclePotentialCollisionScanner::ms_fVehicleThreatMultiplier = 2.0f;
@@ -104,13 +102,7 @@ const float CBuildingPotentialCollisionScanner::ms_fNormalZThreshold = 0.707f;
 const int CBuildingPotentialCollisionScanner::ms_iPeriod = 500;
 const float CObjectPotentialCollisionScanner::ms_fObjectAvoidDistance = 7.5f;
 const float CObjectPotentialCollisionScanner::ms_fMinIntersectionLength = 0.5f;
-const int CObjectPotentialCollisionScanner::ms_iPeriod = 500;
-const int32 CSexyPedScanner::ms_iScanPeriod = 500;
-const int32 CSexyPedScanner::ms_iSexyPedLatencyPeriod = 3000;
-const int32 CSexyPedScanner::ms_fSexyPedRange = 100;
-const int CNearbyFireScanner::ms_iLatencyPeriod = 100;
 const float CNearbyFireScanner::ms_fNearbyFireRange = 20.0f;
-const float CNearbyFireScanner::ms_fPotentialWalkIntoFireRange = 4.0f;
 
 // The file's .data (8d2358-8d239c), Android's definitions in Android's order, which is the original's
 int CPedAcquaintanceScanner::ms_iAcquaintanceScanPeriod = 500;
@@ -315,11 +307,6 @@ CEntityScanner::~CEntityScanner()
     Clear();
 }
 
-CAttractorScanner::CAttractorScanner() : m_bActivated(true), m_pPreviousEffect(NULL), m_pPreviousEntity(NULL)
-{
-    Clear();
-}
-
 void CEntityScanner::Clear()
 {
     int i;
@@ -513,341 +500,6 @@ CObject* CObjectScanner::GetClosestObjectInRange() const
     return (CObject*)p;
 }
 
-// nullsub_403: where Android's file has it, between GetClosestObjectInRange and Clear, with no callers
-CAttractorScanner::~CAttractorScanner() {}
-
-void CAttractorScanner::Clear()
-{
-    int i;
-    for (i = 0; i < MAX_NUM_QUEUE_TYPES; i++)
-    {
-        m_entities[i] = NULL;
-        m_effects[i] = NULL;
-        // Android has a ?: here, but PC stores the search distance and then overwrites it
-        m_minDistanceSquared[i] = CPedAttractorManager::ms_fSearchDistance * CPedAttractorManager::ms_fSearchDistance;
-        if (i != QT_SHELTER && i != QT_SCRIPTED)
-            m_minDistanceSquared[i] = 5.0f * 5.0f;
-    }
-}
-
-// PC sets m_pPreviousEntity before m_pPreviousEffect, where Android sets the effect first
-void CAttractorScanner::ScanForAttractorsInRange(const CPed& ped)
-{
-    if (!m_bActivated)
-        return;
-
-    if (ped.m_nPedFlags.bInVehicle)
-        return;
-
-    CTask* pTask = ped.GetPedIntelligence()->GetTaskActive();
-    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_EFFECT)
-    {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanLatency);
-        return;
-    }
-
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
-
-    if (m_timer.IsOutOfTime())
-    {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
-
-        Clear();
-
-        const int32 nLeft = MAX((int32)CMaths::Floor((ped.GetPosition().x - CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f), 0);
-        const int32 nBottom = MAX((int32)CMaths::Floor((ped.GetPosition().y - CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f), 0);
-        const int32 nRight = MIN((int32)CMaths::Floor((ped.GetPosition().x + CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-        const int32 nTop = MIN((int32)CMaths::Floor((ped.GetPosition().y + CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
-
-        for (int32 y = nBottom; y <= nTop; y++)
-        {
-            for (int32 x = nLeft; x <= nRight; x++)
-            {
-                CSector& sector = CWorld::GetSector(x, y);
-                ScanForAttractorsInPtrList(sector.GetOverlapBuildingPtrList(), ped);
-                CRepeatSector& repeatSector = CWorld::GetRepeatSector(x, y);
-                ScanForAttractorsInPtrList(repeatSector.GetOverlapObjectPtrList(), ped);
-            }
-        }
-
-        int i;
-        for (i = 0; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
-        {
-            if (CScripted2dEffects::ms_activated[i])
-            {
-                if (CScripted2dEffects::ms_userLists[i].IsUserModel(ped.GetModelIndex()) || CScripted2dEffects::ms_userLists[i].IsUserType(ped.GetPedType()))
-                {
-                    AddEffect(&CScripted2dEffects::ms_effects[i], NULL, ped);
-                }
-            }
-        }
-
-        C2dEffect* pNearestEffect = NULL;
-        CEntity* pNearestEntity = NULL;
-        GetNearestAttractorInRange(pNearestEffect, pNearestEntity);
-        if (pNearestEffect && (pNearestEffect != m_pPreviousEffect || m_pPreviousEntity != pNearestEntity))
-        {
-            if (pNearestEffect->attr.q.m_type == QT_SCRIPTED)
-            {
-                if (GetNearestPedNotUsingAttractor(*pNearestEffect) == &ped)
-                {
-                    CEventScriptedAttractor event(pNearestEffect, pNearestEntity);
-                    if (ped.GetPedIntelligence()->AddEvent(event, false))
-                    {
-                        m_pPreviousEntity = pNearestEntity;
-                        m_pPreviousEffect = pNearestEffect;
-                    }
-                }
-            }
-            else
-            {
-                CEventAttractor event(pNearestEffect, pNearestEntity, false);
-                if (ped.GetPedIntelligence()->AddEvent(event, false))
-                {
-                    m_pPreviousEntity = pNearestEntity;
-                    m_pPreviousEffect = pNearestEffect;
-                }
-            }
-        }
-    }
-}
-
-void CAttractorScanner::ScanForAttractorsInPtrList(CPtrList& ptrList, const CPed& ped)
-{
-    CPtrNode* pNode = ptrList.GetHeadPtr();
-    bool bEnable = false;
-
-    while (pNode)
-    {
-        CEntity* pEntity = (CEntity*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity->GetIsTypeObject())
-        {
-            bEnable = ((CObject*)pEntity)->m_nObjectFlags.bEnableDisabledAttractors;
-            if (!pEntity->GetIsStatic() || ((CObject*)pEntity)->m_nObjectFlags.bHasExploded)
-                continue;
-        }
-
-        CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-        int k;
-        for (k = 0; k < pBaseModel->GetNum2dEffects(); k++)
-        {
-            C2dEffect* pEffect = pBaseModel->Get2dEffect(k);
-            if (pEffect->m_type == ET_PEDQUEUE)
-            {
-                // flag 1 keeps the attractor off unless its object has bEnableDisabledAttractors
-                if (!(pEffect->attr.q.m_flags & 1) || bEnable)
-                    AddEffect(pEffect, pEntity, ped);
-            }
-        }
-    }
-}
-
-// 4 is QT_SHELTER and 7 QT_SCRIPTED (Android's ePedQueueType)
-void CAttractorScanner::AddEffect(C2dEffect* pEffect, CEntity* pEntity, const CPed& ped)
-{
-    const int iEffectType = pEffect->attr.q.m_type;
-
-    if ((CWeather::IsRaining() && iEffectType == QT_SHELTER) || (!CWeather::IsRaining() && iEffectType != QT_SHELTER))
-    {
-        CVector vEffectPos;
-        if (pEntity)
-            pEntity->TransformIntoWorldSpace(vEffectPos, pEffect->m_posn);
-        else
-            vEffectPos = pEffect->m_posn;
-
-        CVector vDiff;
-        vDiff.FromSubtract(ped.GetPosition(), vEffectPos);
-        const float fDistanceSquared = vDiff.MagnitudeSqr();
-
-        if (fDistanceSquared < m_minDistanceSquared[iEffectType])
-        {
-            float fRadius = -1.0f;
-            if (pEffect->attr.q.m_type == QT_SCRIPTED)
-            {
-                fRadius = CScripted2dEffects::ms_radii[CScripted2dEffects::GetIndex(pEffect)];
-                if (!(fRadius < 0.0f || fDistanceSquared < fRadius * fRadius))
-                    return;
-            }
-
-            if (GetPedAttractorManager()->HasEmptySlot(pEffect, pEntity))
-            {
-                CMatrix mat;
-                if (pEntity)
-                    mat = pEntity->GetMatrix();
-                else
-                    mat.SetScale(1.0f);
-
-                const bool bIsApproachable = CPedAttractorManager::IsApproachable(pEffect, mat, 0, (CPed*)&ped);
-                if (bIsApproachable)
-                {
-                    m_entities[iEffectType] = pEntity;
-                    m_effects[iEffectType] = pEffect;
-                    m_minDistanceSquared[iEffectType] = fDistanceSquared;
-                }
-            }
-        }
-    }
-}
-
-// A shelter in range wins over any nearer attractor.
-void CAttractorScanner::GetNearestAttractorInRange(C2dEffect*& pEffect, CEntity*& pEntity) const
-{
-    pEffect = NULL;
-    pEntity = NULL;
-
-    if (m_entities[QT_SHELTER])
-    {
-        pEffect = m_effects[QT_SHELTER];
-        pEntity = m_entities[QT_SHELTER];
-    }
-    else
-    {
-        float fMaxDistSqr = FLT_MAX;
-        int i;
-        for (i = 0; i < MAX_NUM_QUEUE_TYPES; i++)
-        {
-            if (m_minDistanceSquared[i] < fMaxDistSqr && m_effects[i])
-            {
-                fMaxDistSqr = m_minDistanceSquared[i];
-                pEffect = m_effects[i];
-                pEntity = m_entities[i];
-            }
-        }
-    }
-}
-
-// static on PC (a plain ret), where Android's is a member
-CPed* CAttractorScanner::GetNearestPedNotUsingAttractor(const C2dEffect& effect)
-{
-    CPed* pNearestPed = NULL;
-    float fNearestDist2 = FLT_MAX;
-    CPedPool& pool = CPools::GetPedPool();
-    int32 i = pool.GetSize();
-
-    while (i--)
-    {
-        CPed* pPed = pool.GetSlot(i);
-        if (pPed)
-        {
-            CTask* pTask = pPed->GetPedIntelligence()->GetTaskActive();
-            if (!pTask || pTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_USE_EFFECT)
-            {
-                CVector vDiff;
-                vDiff.FromSubtract(effect.m_posn, pPed->GetPosition());
-                const float fDist2 = vDiff.MagnitudeSqr();
-                if (fDist2 < fNearestDist2)
-                {
-                    const int iEffectIndex = CScripted2dEffects::GetIndex(&effect);
-                    if (CScripted2dEffects::ms_userLists[iEffectIndex].IsUserModel(pPed->GetModelIndex()) ||
-                        CScripted2dEffects::ms_userLists[iEffectIndex].IsUserType(pPed->GetPedType()))
-                    {
-                        CMatrix identity;
-                        identity.SetScale(1.0f);
-                        if (CPedAttractorManager::IsApproachable((C2dEffect*)&effect, identity, 0, pPed))
-                        {
-                            // the original stores fNearestDist2 first
-                            fNearestDist2 = fDist2;
-                            pNearestPed = pPed;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return pNearestPed;
-}
-
-void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPed& ped, CPed* pClosestPed) const
-{
-    if (!pClosestPed)
-        return;
-
-    if (!ped.m_nFlags.bUsesCollision)
-        return;
-
-    const CTask* pTaskActiveSimplest = ped.GetPedIntelligence()->GetTaskActiveSimplest();
-    if (!pTaskActiveSimplest)
-        return;
-
-    if (!CTask::IsGoToTask(pTaskActiveSimplest))
-        return;
-
-    const int iMoveState = ped.GetPedIntelligence()->GetMoveStateFromGoToTask();
-    if (iMoveState == PEDMOVE_STILL)
-        return;
-
-    CTaskSimpleGoToPoint* pTaskGoTo = (CTaskSimpleGoToPoint*)pTaskActiveSimplest;
-    const CVector& vTarget = pTaskGoTo->GetTarget();
-
-    int i;
-    const int N = 16;
-    CEntity** ppEntities = ped.GetPedIntelligence()->GetNearbyPeds();
-    CPed* pClosestBlockingPed = NULL;
-    float fClosestPedDist2 = ms_fPedAvoidDistance * ms_fPedAvoidDistance;
-
-    for (i = 0; i < N; i++)
-    {
-        CPed* pClosePed = (CPed*)ppEntities[i];
-        if (pClosePed && pClosePed->IsAlive() && pClosePed->m_nFlags.bUsesCollision)
-        {
-            CVector vDiff;
-            vDiff.FromSubtract(pClosePed->GetPosition(), ped.GetPosition());
-            if (DotProduct(vDiff, ped.GetMatrix().GetForward()) > 0.0f)
-            {
-                CColSphere sphere;
-                sphere.Set(0.7f, pClosePed->GetPosition(), 0, 0, 0xff);
-                CVector v1;
-                CVector v2;
-                if (sphere.IntersectEdge(ped.GetPosition(), vTarget, v1, v2))
-                {
-                    const float f2 = vDiff.MagnitudeSqr();
-                    if (f2 < fClosestPedDist2)
-                    {
-                        fClosestPedDist2 = f2;
-                        pClosestBlockingPed = pClosePed;
-                    }
-                }
-            }
-        }
-    }
-
-    // PC passes 0.01f as a literal (Android's fSmallVelAmountSqr is a static), and reads 0.25f from a constant of its
-    // own, beside fTooCloseToQuitDistSqr: its name isn't known, so it's invented from its use. 0.923f is Android's
-    // literal: its __real@3f6c49ba (86cd98) comes after these statics and TaskGoTo.cpp's literal reads the same copy.
-    // The 0.25f isn't Android's literal (:874): the exe's __real@3e800000 is 858c84 (264 readers), and 86cd94 is a copy
-    // only this function reads, so it's a static. The DWARF names only the two statics, ahead of the parameters
-    static const float fTooCloseToQuitDistSqr = 1.0f;
-    // real name unknown: named from its use in CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents (was unk_86cd94)
-    static const float fMinOtherPedVelSqr = 0.25f;
-
-    if (pClosestBlockingPed)
-    {
-        const CTask* pOtherPedTaskActiveSimplest = pClosestBlockingPed->GetPedIntelligence()->GetTaskActiveSimplest();
-        if (pOtherPedTaskActiveSimplest && CTask::IsGoToTask(pOtherPedTaskActiveSimplest))
-        {
-            float fDot = DotProduct(ped.GetMatrix().GetForward(), pClosestBlockingPed->GetMatrix().GetForward());
-            if (fDot >= 0.923f)
-            {
-                CVector vPedVel = ped.m_vecMoveSpeed * 50.0f;
-                CVector vOtherPedVel = pClosestBlockingPed->m_vecMoveSpeed * 50.0f;
-                vPedVel.z = 0.0f;
-                vOtherPedVel.z = 0.0f;
-                float fPedVel = vPedVel.MagnitudeSqr();
-                float fOtherPedVel = vOtherPedVel.MagnitudeSqr() + fMinOtherPedVelSqr;
-                if (fClosestPedDist2 > fTooCloseToQuitDistSqr && !CMaths::Eq(fOtherPedVel, 0.0f, 0.01f) && fOtherPedVel > fPedVel)
-                    return;
-            }
-        }
-
-        CEventPotentialWalkIntoPed event(pClosestBlockingPed, vTarget, ped.GetPedIntelligence()->GetMoveStateFromGoToTask());
-        ped.GetPedIntelligence()->AddEvent(event, false);
-    }
-}
-
 void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(const CPed& ped, CEntity** ppNearbyVehicles, const int iMaxNumVehicles)
 {
     if (!m_timer.IsSet())
@@ -896,84 +548,6 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
                     }
                 }
             }
-        }
-    }
-}
-
-// PC uses the object itself where Android's has a CEntity alias of it, tests bHasBeenShattered first, and writes the
-// height overlap as a negated ||
-void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(const CPed& ped)
-{
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPeriod);
-
-    if (m_timer.IsOutOfTime())
-    {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPeriod);
-
-        const int iMoveState = ped.GetPedIntelligence()->GetMoveStateFromGoToTask();
-
-        if (!ped.IsPlayer() && iMoveState != PEDMOVE_STILL)
-        {
-            const CTask* pTaskActiveSimplest = ped.GetPedIntelligence()->GetTaskActiveSimplest();
-            if (pTaskActiveSimplest && CTask::IsGoToTask(pTaskActiveSimplest))
-            {
-                CObjectScanner objectScanner;
-                objectScanner.ScanForObjectsInRange(ped);
-
-                CObject* pObject = objectScanner.GetClosestObjectInRange();
-                CEntity* entity = pObject; // unused: libGTASA's DWARF declares it here, with no location
-
-                if (pObject && !pObject->m_nObjectFlags.bHasBeenShattered && !pObject->m_nObjectFlags.bIsPickUp && pObject->GetUsesCollision())
-                {
-                    CVector vDiff;
-                    vDiff.FromSubtract(ped.GetPosition(), pObject->GetPosition());
-                    if (vDiff.MagnitudeSqr() < ms_fObjectAvoidDistance * ms_fObjectAvoidDistance)
-                    {
-                        const CVector& vTarget = ((CTaskSimpleGoTo*)pTaskActiveSimplest)->GetTarget();
-
-                        float vObjCentreZ = pObject->GetBoundCentre().z;
-                        float fPedMinZ = ped.GetPosition().z - 1.0f;
-                        float fPedMaxZ = ped.GetPosition().z + 1.0f;
-                        float fObjMinZ = vObjCentreZ - pObject->GetBoundRadius();
-                        float fObjMaxZ = vObjCentreZ + pObject->GetBoundRadius();
-
-                        if (!(fPedMinZ > fObjMaxZ || fPedMaxZ < fObjMinZ))
-                        {
-                            float fIntersectionLength = 0.0f;
-                            if (!CPedGeometryAnalyser::GetIsLineOfSightClear(ped, vTarget, *pObject, fIntersectionLength))
-                            {
-                                if (fIntersectionLength > ms_fMinIntersectionLength)
-                                {
-                                    if (!CPedGeometryAnalyser::GetIsLineOfSightClear(ped.GetPosition() - CVector(0.0f, 0.0f, 0.75f), vTarget, *pObject))
-                                    {
-                                        CEventPotentialWalkIntoObject event(pObject, iMoveState);
-                                        ped.GetPedIntelligence()->AddEvent(event, false);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-void CPedAcquaintanceScanner::ScanForPedAcquaintanceEvents(CPed& ped, CEntity** ppNearbyPeds, const int iMaxNumPeds)
-{
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iAcquaintanceScanPeriod);
-
-    if (m_timer.IsOutOfTime())
-    {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iAcquaintanceScanPeriod);
-
-        if (IsScanPermitted(ped))
-        {
-            CPed* pAcquaintancePed = NULL;
-            int iAcquaintancePedScanType = -1;
-            FindClosestAcquaintance(ped, -1, ppNearbyPeds, iMaxNumPeds, pAcquaintancePed, iAcquaintancePedScanType);
         }
     }
 }
@@ -1279,120 +853,6 @@ bool CPedAcquaintanceScanner::IsScanPermitted(const CPed& ped) const
 void CPedAcquaintanceScanner::SetTimer(int32 msTime)
 {
     m_timer.Set(CTimer::GetTimeInMilliseconds(), msTime);
-}
-
-bool CSexyPedScanner::IsScanPermitted(const CPed& ped) const
-{
-    bool bIsPermitted = true;
-
-    if (ped.GetCharCreatedBy() != MISSION_CHAR && ped.m_nPedFlags.bInVehicle)
-        bIsPermitted = false;
-
-    return bIsPermitted;
-}
-
-void CSexyPedScanner::ScanForSexyPedEvents(const CPed& ped, CEntity** ppNearbyPeds, const int iMaxNumPeds)
-{
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
-
-    if (m_timer.IsOutOfTime())
-    {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
-
-        if (IsScanPermitted(ped))
-        {
-            CPed* closestSexyPed = NULL;
-            float closestDistSq = 1.0e10f;
-
-            CVector vPedPos = ped.GetPosition();
-
-            for (int32 i = 0; i < iMaxNumPeds; i++)
-            {
-                CEntity* pEntity = ppNearbyPeds[i];
-                if (pEntity)
-                {
-                    CPed* pOtherPed = (CPed*)pEntity;
-
-                    if (pOtherPed->GetPedType() == PEDTYPE_CIVFEMALE)
-                    {
-                        if (pOtherPed->m_pPedStats->m_nSexiness > ped.m_pPedStats->m_nSexiness)
-                        {
-                            if (!pOtherPed->m_nPedFlags.bInVehicle)
-                            {
-                                CVector vOtherPedPos = pOtherPed->GetPosition();
-                                CVector vDiff;
-                                vDiff.FromSubtract(vOtherPedPos, vPedPos);
-                                float distSq = vDiff.MagnitudeSqr();
-
-                                if (distSq < ms_fSexyPedRange * ms_fSexyPedRange)
-                                {
-                                    if (distSq < closestDistSq)
-                                    {
-                                        if (DotProduct(vDiff, ped.GetMatrix().GetForward()) > 0.0f)
-                                        {
-                                            if (CWorld::GetIsLineOfSightClear(vPedPos, vOtherPedPos, true, false, false, true, false, false, false))
-                                            {
-                                                closestSexyPed = pOtherPed;
-                                                closestDistSq = distSq;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (closestSexyPed)
-            {
-                CEventSexyPed event(closestSexyPed);
-                ped.GetPedIntelligence()->AddEvent(event, false);
-                m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iSexyPedLatencyPeriod);
-            }
-        }
-    }
-}
-
-void CNearbyFireScanner::ScanForNearbyFires(const CPed& ped)
-{
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), 0);
-
-    if (m_timer.IsOutOfTime())
-    {
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iLatencyPeriod);
-
-        const int iMoveState = ped.GetPedIntelligence()->GetMoveStateFromGoToTask();
-
-        CTask* pTask = ped.GetPedIntelligence()->GetTaskActive();
-
-        CFire* pNearestFire = gFireManager.FindNearestFire(ped.GetPosition(), false, false);
-        CVector vDiff;
-        float f2;
-
-        if (pNearestFire)
-        {
-            vDiff.FromSubtract(pNearestFire->m_vLocation, ped.GetPosition());
-            f2 = vDiff.MagnitudeSqr();
-            if (f2 < ms_fNearbyFireRange * ms_fNearbyFireRange && CMaths::Abs(vDiff.z) < 2.0f)
-            {
-                CEventFireNearby event(pNearestFire->m_vLocation);
-                ped.GetPedIntelligence()->AddEvent(event, false);
-            }
-        }
-
-        if (pTask && pTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_WALK_ROUND_FIRE)
-        {
-            pTask = ped.GetPedIntelligence()->GetTaskActiveSimplest();
-            if (pTask && CTask::IsGoToTask(pTask) && pNearestFire && f2 < ms_fPotentialWalkIntoFireRange * ms_fPotentialWalkIntoFireRange && CMaths::Abs(vDiff.z) < 2.0f)
-            {
-                CEventPotentialWalkIntoFire event(pNearestFire->m_vLocation, pNearestFire->m_Strength, iMoveState);
-                ped.GetPedIntelligence()->AddEvent(event, false);
-            }
-        }
-    }
 }
 
 CDecision::CDecision()
@@ -1923,84 +1383,6 @@ void CDecisionMakerTypesFileLoader::UnloadDecisionMaker(const int iDecisionMaker
     CDecisionMakerTypes::GetDecisionMakerTypes()->RemoveDecisionMaker(iDecisionMakerIndex);
 }
 
-// PC keeps the healths in bytes, so the car health tests against 600 never pass
-void CMentalState::Process(const CPed& ped)
-{
-    m_iHealth = (uint8)ped.m_nHealth;
-
-    if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle)
-        m_iCarHealth = (uint8)ped.m_pMyVehicle->m_nHealth;
-
-    if (!ped.m_nPedFlags.bInVehicle)
-    {
-        if (m_iLastHealth >= HEALTH_LOW)
-        {
-            if (m_iHealth < HEALTH_REALLY_LOW)
-            {
-                CEventHealthReallyLow event;
-                ped.GetPedIntelligence()->AddEvent(event, false);
-            }
-            else if (m_iHealth < HEALTH_LOW)
-            {
-                CEventHealthLow event;
-                ped.GetPedIntelligence()->AddEvent(event, false);
-            }
-        }
-        else if (m_iLastHealth >= HEALTH_REALLY_LOW && m_iHealth < HEALTH_REALLY_LOW)
-        {
-            CEventHealthReallyLow event;
-            ped.GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-    else
-    {
-        if (m_iLastCarHealth >= CAR_HEALTH_LOW)
-        {
-            if (m_iCarHealth < CAR_HEALTH_REALLY_LOW)
-            {
-                CEventHealthReallyLow event;
-                ped.GetPedIntelligence()->AddEvent(event, false);
-            }
-            else if (m_iCarHealth < CAR_HEALTH_LOW)
-            {
-                CEventHealthLow event;
-                ped.GetPedIntelligence()->AddEvent(event, false);
-            }
-        }
-        else if (m_iLastCarHealth >= CAR_HEALTH_REALLY_LOW && m_iCarHealth < CAR_HEALTH_REALLY_LOW)
-        {
-            CEventHealthReallyLow event;
-            ped.GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-
-    if (m_iLastAngerAtPlayer <= ANGER_LOW)
-    {
-        if (m_iAngerAtPlayer > ANGER_HIGH)
-        {
-            CEventHighAngerAtPlayer event;
-            ped.GetPedIntelligence()->AddEvent(event, false);
-        }
-        else if (m_iAngerAtPlayer > ANGER_LOW)
-        {
-            CEventLowAngerAtPlayer event;
-            ped.GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-    else if (m_iLastAngerAtPlayer <= ANGER_HIGH)
-    {
-        if (m_iAngerAtPlayer > ANGER_HIGH)
-        {
-            CEventHighAngerAtPlayer event;
-            ped.GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-
-    m_iLastHealth = m_iHealth;
-    m_iLastCarHealth = m_iCarHealth;
-    m_iLastAngerAtPlayer = m_iAngerAtPlayer;
-}
-
 // nullsub_406: just before CEventScanner::Clear, as in Android's file
 CEventScanner::~CEventScanner() {}
 
@@ -2132,69 +1514,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                 }
                 break;
             case ENTITY_TYPE_PED:
-            {
-                CPed* pOtherPed = (CPed*)ped.GetDamageEntity();
-                const int iOtherPedMoveState = pOtherPed->GetPedIntelligence()->GetMoveStateFromGoToTask();
-                if (ped.IsPlayer())
-                {
-                    CEventPlayerCollisionWithPed event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, (CPed*)ped.m_pDamageEntity, ped.m_vecDamageNormal,
-                                                       ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
-                    pEventGroup->Add(event, false);
-                    pOtherPed->Say(CONTEXT_GLOBAL_BUMP, 0, 1.0f, false, false, false);
-                }
-                else if (pOtherPed->IsPlayer())
-                {
-                    CEventPedCollisionWithPlayer event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, (CPed*)ped.m_pDamageEntity, ped.m_vecDamageNormal,
-                                                       ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
-                    pEventGroup->Add(event, false);
-                    ped.GetPedIntelligence()->IncrementAngerAtPlayer(1);
-                    ped.Say(CONTEXT_GLOBAL_BUMP, 0, 1.0f, false, false, false);
-                    const int32 nAcquaintanceBitField = ped.m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
-                    if (CPedType::GetPedFlag(pOtherPed->GetPedType()) & nAcquaintanceBitField)
-                    {
-                        CEventAcquaintancePedHate eventHate(pOtherPed);
-                        pEventGroup->Add(eventHate, false);
-                    }
-                }
-                else
-                {
-                    CEventPedCollisionWithPed event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, (CPed*)ped.m_pDamageEntity, ped.m_vecDamageNormal, ped.m_vecDamagePos,
-                                                    iMoveState, iOtherPedMoveState);
-                    pEventGroup->Add(event, false);
-                }
-
-                if (!pOtherPed->m_pDamageEntity)
-                {
-                    CVector vOtherNorm = ped.m_vecDamageNormal;
-                    vOtherNorm *= -1.0f;
-                    if (pOtherPed->IsPlayer())
-                    {
-                        CEventPlayerCollisionWithPed event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, &ped, vOtherNorm, ped.m_vecDamagePos, iMoveState,
-                                                           iOtherPedMoveState);
-                        pOtherPed->GetPedIntelligence()->AddEvent(event, false);
-                    }
-                    else if (ped.IsPlayer())
-                    {
-                        CEventPedCollisionWithPlayer event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, &ped, vOtherNorm, ped.m_vecDamagePos, iMoveState,
-                                                           iOtherPedMoveState);
-                        pOtherPed->GetPedIntelligence()->AddEvent(event, false);
-                        pOtherPed->GetPedIntelligence()->IncrementAngerAtPlayer(1);
-                        const int32 nAcquaintanceBitField = pOtherPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
-                        if (CPedType::GetPedFlag(ped.GetPedType()) & nAcquaintanceBitField)
-                        {
-                            CEventAcquaintancePedHate eventHate(&ped);
-                            pOtherPed->GetPedIntelligence()->AddEvent(eventHate, false);
-                        }
-                    }
-                    else
-                    {
-                        CEventPedCollisionWithPed event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, &ped, vOtherNorm, ped.m_vecDamagePos, iMoveState,
-                                                        iOtherPedMoveState);
-                        pOtherPed->GetPedIntelligence()->AddEvent(event, false);
-                    }
-                }
+                // sa-mp: no ped against ped collision events, they only fed the single player ai's reactions to
+                // bumping into someone, and a crowd made one for each ped it pushed each frame
                 break;
-            }
             case ENTITY_TYPE_OBJECT:
             {
                 CObject* pDamageObj = (CObject*)ped.GetDamageEntity();
@@ -2307,26 +1629,8 @@ void CEventScanner::ScanForEvents(CPed& ped)
     {
         CPedIntelligence& pedIntelligence = *ped.GetPedIntelligence();
 
-        m_vehicleCollisionScanner.ScanForVehiclePotentialCollisionEvents(ped, pedIntelligence.GetNearbyVehicles(), CEntityScanner::MAX_NUM_ENTITIES);
-
-        {
-            CPedPotentialCollisionScanner scanner;
-            scanner.ScanForPedPotentialCollisionEvents(ped, pedIntelligence.GetClosestPedInRange());
-        }
-
-        m_objectCollisionScanner.ScanForObjectPotentialCollisionEvents(ped);
-
-        m_acquaintanceScanner.ScanForPedAcquaintanceEvents(ped, pedIntelligence.GetNearbyPeds(), CEntityScanner::MAX_NUM_ENTITIES);
-
-        m_attractorScanner.ScanForAttractorsInRange(ped);
-
-        m_fireScanner.ScanForNearbyFires(ped);
-
-        {
-            CMentalState& mentalState = pedIntelligence.GetMentalState();
-            mentalState.Process(ped);
-        }
-
+        // sa-mp: none of the single player ai's scans (potential collisions, acquaintances, attractors, fires, the
+        // mental state, sexy peds, kill targets' area codes), only the events a player's own tasks answer
         if (!ped.GetIsStanding() && (ped.m_nPedFlags.bIsInTheAir || CPedGeometryAnalyser::IsInAir(ped)))
         {
             CEventInAir event;
@@ -2351,23 +1655,6 @@ void CEventScanner::ScanForEvents(CPed& ped)
             }
         }
 
-        m_sexyPedScanner.ScanForSexyPedEvents(ped, pedIntelligence.GetNearbyPeds(), CEntityScanner::MAX_NUM_ENTITIES);
-
-        {
-            CPed* pTargetPed;
-            CTask* pTaskActive = ped.GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-            if (pTaskActive)
-            {
-                pTargetPed = ((CTaskComplexKillPedOnFoot*)pTaskActive)->GetTargetPed();
-                if (pTargetPed && pTargetPed->m_pEntityStandingOn && ped.m_pEntityStandingOn &&
-                    pTargetPed->m_pEntityStandingOn->GetAreaCode() != ped.m_pEntityStandingOn->GetAreaCode())
-                {
-                    CEventAreaCodes event(pTargetPed);
-                    ped.GetPedIntelligence()->AddEvent(event, false);
-                }
-            }
-        }
-
         if (ped.m_pEntityStandingOn)
         {
             const int iModelIndex = ped.m_pEntityStandingOn->GetModelIndex();
@@ -2377,14 +1664,6 @@ void CEventScanner::ScanForEvents(CPed& ped)
                 CEventEscalator event;
                 ped.GetPedIntelligence()->AddEvent(event, false);
             }
-        }
-
-        if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle && ped.m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && !ped.IsPlayer() &&
-            FindPlayerPed()->m_pEntityStandingOn == ped.m_pMyVehicle)
-        {
-            CEventPedEnteredMyVehicle event(FindPlayerPed(), ped.m_pMyVehicle, 10);
-            event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE);
-            ped.GetPedIntelligence()->AddEvent(event, false);
         }
 
         if (ped.m_nHealth <= 0.0f && ped.IsAlive())
@@ -2400,11 +1679,6 @@ void CEventScanner::ScanForEvents(CPed& ped)
             }
         }
     }
-}
-
-void CEventScanner::Clear()
-{
-    m_attractorScanner.Clear();
 }
 
 // PC stores m_iDecisionMakerType in two arms, where Android's nested if shares the store
@@ -2832,16 +2106,6 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
     }
 }
 
-C2dEffect* CPedIntelligence::GetEffectInUse() const
-{
-    return m_eventScanner.m_attractorScanner.GetEffectInUse();
-}
-
-void CPedIntelligence::SetEffectInUse(C2dEffect* pEffect)
-{
-    m_eventScanner.m_attractorScanner.SetEffectInUse(pEffect);
-}
-
 void CPedIntelligence::ProcessFirst()
 {
     g_LoadMonitor.StartTimer(ePedAI);
@@ -2881,8 +2145,6 @@ void CPedIntelligence::Process()
     m_eventHandler.HandleEvents();
 
     m_taskManager.ManageTasks();
-
-    GetPlayerRelationshipRecorder()->RecordRelationshipWithPlayer(m_pPed);
 
     LookAtInterestingEntities();
 
@@ -3116,7 +2378,6 @@ void CPedIntelligence::FlushIntelligence()
     m_eventGroup.Flush(false);
     m_vehicleScanner.Clear();
     m_pedScanner.Clear();
-    m_eventScanner.Clear();
 }
 
 bool CPedIntelligence::TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill)

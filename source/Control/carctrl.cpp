@@ -1006,11 +1006,6 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& list, CVehicle* pVehicle, 
                                 {
                                     CEventPotentialGetRunOver new_event(pVehicle);
                                     pPed->GetPedIntelligence()->AddEvent(new_event, false);
-
-                                    if (pVehicle->pDriver && pVehicle->pDriver->IsPlayer())
-                                    {
-                                        pPed->GetPedIntelligence()->IncrementAngerAtPlayer(2);
-                                    }
                                 }
                             }
                         }

@@ -1017,11 +1017,6 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* pEvent, CTask* pTask
     {
         m_pTaskEventResponse = new CTaskComplexHitPedWithCar(pVehicle, pEventVehicleCollision->GetDamageImpulseMagnitude());
     }
-
-    if (m_pTaskEventResponse && m_pTaskEventResponse->GetTaskType() == CTaskTypes::TASK_COMPLEX_HIT_PED_WITH_CAR && pVehicle->pDriver && pVehicle->pDriver->IsPlayer())
-    {
-        m_pPed->GetPedIntelligence()->IncrementAngerAtPlayer(2);
-    }
 }
 
 void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
@@ -1294,11 +1289,6 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* pEvent, CTask* pT
     }
 
     m_pTaskEventResponse = pPhysicalResponse;
-
-    if (pPhysicalResponse && pOtherPed->IsPlayer())
-    {
-        m_pPed->GetPedIntelligence()->IncrementAngerAtPlayer(1);
-    }
 }
 
 void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
