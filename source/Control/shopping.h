@@ -59,17 +59,6 @@ public:
 
 private:
     static CShopping::ItemPrice ms_prices[300];
-    static int32 ms_numPriceModifiers;
-
-public:
-    typedef struct
-    {
-        uint32 key;
-        uint32 price;
-    } PriceModifier;
-
-private:
-    static CShopping::PriceModifier ms_priceModifiers[20];
     static int32 ms_shopType;
     static char ms_shopLoaded[24];
     static int32 ms_numItemsInShop;
@@ -122,12 +111,6 @@ public:
     }
     static void StoreVehicleMods();
     static void RestoreVehicleMods();
-    static void AddPriceModifier(const char* pName, const char* pSection, int32 price);
-    static void AddPriceModifier(uint32 key, int32 price);
-    static void RemovePriceModifier(const char* pName, const char* pSection);
-    static void RemovePriceModifier(uint32 key);
-    static bool Save();
-    static bool Load();
 
 private:
     static uint32 GetKey(const char* pTag, int32 section);

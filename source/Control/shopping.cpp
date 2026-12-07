@@ -28,13 +28,11 @@
 int32 CShopping::ms_numItemsInShop;
 char CShopping::ms_shopLoaded[24];
 int32 CShopping::ms_shopType;
-int32 CShopping::ms_numPriceModifiers;
 int32 CShopping::ms_numPrices;
 int32 CShopping::ms_priceSectionLoaded;
 uint32 CShopping::ms_shopContents[300];
 uint32 CShopping::ms_numBuyableItems;
 CShopping::ItemPrice CShopping::ms_prices[300];
-CShopping::PriceModifier CShopping::ms_priceModifiers[20];
 uint32 CShopping::ms_keys[560];
 CShopping::StatModifier CShopping::ms_statModifiers[560];
 bool CShopping::ms_bHasBought[560];
@@ -58,7 +56,6 @@ int32 CShopping::GetPriceSectionFromName(const char* pSectionName)
 void CShopping::Init()
 {
     ms_numPrices = 0;
-    ms_numPriceModifiers = 0;
     ms_numBuyableItems = 0;
 
     memset(ms_keys, 0, sizeof(ms_keys));
@@ -272,12 +269,6 @@ void CShopping::LoadPrices(const char* pSectionName)
 
         ms_prices[ms_numPrices].price = atoi(pPrice);
 
-        for (int32 i = 0; i < ms_numPriceModifiers; i++)
-        {
-            if (ms_prices[ms_numPrices].key == ms_priceModifiers[i].key)
-                ms_prices[ms_numPrices].price = ms_priceModifiers[i].price;
-        }
-
         ms_numPrices++;
     }
 
@@ -373,67 +364,6 @@ void CShopping::RemoveLoadedPrices()
         CStreaming::SetAnimationsAreDeletable(animBlockId);
 
     ms_priceSectionLoaded = NoPrices;
-}
-
-void CShopping::AddPriceModifier(const char* pName, const char* pSection, int32 price)
-{
-    int32 section = GetPriceSectionFromName(pSection);
-
-    int32 key = GetKey(pName, section);
-
-    AddPriceModifier(key, price);
-}
-
-void CShopping::AddPriceModifier(uint32 key, int32 price)
-{
-    int32 i;
-
-    for (i = 0; i < ms_numPriceModifiers; i++)
-    {
-        if (key == ms_priceModifiers[i].key)
-        {
-            ms_priceModifiers[i].price = price;
-            break;
-        }
-    }
-
-    if (i == ms_numPriceModifiers)
-    {
-        ms_priceModifiers[ms_numPriceModifiers].key = key;
-        ms_priceModifiers[ms_numPriceModifiers].price = price;
-        ms_numPriceModifiers++;
-    }
-
-    int32 index = FindItem(key);
-    if (index != -1)
-        ms_prices[index].price = price;
-}
-
-void CShopping::RemovePriceModifier(const char* pName, const char* pSection)
-{
-    int32 section = GetPriceSectionFromName(pSection);
-
-    int32 key = GetKey(pName, section);
-
-    RemovePriceModifier(key);
-}
-
-void CShopping::RemovePriceModifier(uint32 key)
-{
-    int32 i;
-
-    for (i = 0; i < ms_numPriceModifiers; i++)
-    {
-        if (key == ms_priceModifiers[i].key)
-            break;
-    }
-
-    if (i != ms_numPriceModifiers)
-    {
-        ms_numPriceModifiers--;
-        if (ms_numPriceModifiers > 0)
-            ms_priceModifiers[i] = ms_priceModifiers[ms_numPriceModifiers];
-    }
 }
 
 int32 CShopping::FindItem(uint32 key)
