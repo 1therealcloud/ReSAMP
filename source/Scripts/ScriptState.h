@@ -16,8 +16,6 @@ class CSprite2d;
 class CVehicle;
 
 #define SCRIPT_TEXT_LABEL_LENGTH 8
-#define NUM_CARDS_IN_STACK 312 // six decks of 52
-#define NUM_CARDS_IN_DECK 52
 
 // a script thing's handle: its array index in the low 16 bits and its slot's reference count above
 #define SCRIPT_THING_INDEX_MASK 0xffff
@@ -55,13 +53,6 @@ enum
     VEHICLE_REPLACEMENT_MISC,
 };
 
-enum EScriptCrossHair
-{
-    SCRIPT_CROSSHAIR_OFF,
-    SCRIPT_CROSSHAIR_NORMAL,
-    SCRIPT_CROSSHAIR_CAMERA,
-};
-
 class CUpsideDownCarCheck
 {
 public:
@@ -77,29 +68,10 @@ public:
 class CScriptState
 {
 public:
-    static bool bUseMessageFormatting;
-    static uint16 MessageCentre;
-    static uint16 MessageWidth;
-    static const bool DbgFlag;
     static bool bPlayerIsOffTheMap;
-    static uint8 RadarZoomValue;
-    static bool RadarShowBlipOnAllLevels;
-    static bool HideAllFrontEndMapBlips;
-    static bool bDisplayHud;
-    static float fCameraHeadingWhenPlayerIsAttached;
-    static float fCameraHeadingStepWhenPlayerIsAttached;
-    static bool bEnableCraneRaise;
-    static bool bEnableCraneLower;
-    static bool bEnableCraneRelease;
-    static EScriptCrossHair bDrawCrossHair;
-    static bool bAddNextMessageToPreviousBriefs;
-    static bool bDrawOddJobTitleBeforeFade;
-    static bool bDrawSubtitlesBeforeFade;
     static bool bMiniGameInProgress;
     // was main.scm's global 709 (0xa4a474), which sa-mp writes to toggle stunt bonuses
     static int32 bStuntBonusEnabled;
-    static int16 CardStack[NUM_CARDS_IN_STACK];
-    static int16 CardStackPosition;
 
     static void Init();
 

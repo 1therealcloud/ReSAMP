@@ -332,8 +332,7 @@ static void ChangeGarageType(const char* pName, uint8 type)
 
 static void PrintWithNumbers(const char* pLabel, uint32 duration, uint16 colour, int32 n1, int32 n2 = -1, int32 n3 = -1, int32 n4 = -1, int32 n5 = -1, int32 n6 = -1)
 {
-    CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6, CScriptState::bAddNextMessageToPreviousBriefs);
-    CScriptState::bAddNextMessageToPreviousBriefs = true;
+    CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6, true);
 }
 
 bool CScriptWorld::IsStuntBonusEnabled()

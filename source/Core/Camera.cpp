@@ -2340,7 +2340,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
             if (!CCamera::m_bUseMouse3rdPerson || ((CPed*)CamTargetEntity)->GetWeaponLockOnTarget() || bAttachedToEntity)
             {
                 if (bAttachedToEntity)
-                    Beta = CScriptState::fCameraHeadingWhenPlayerIsAttached;
+                    Beta = 0.0f;
                 else
                     Beta = ((CPed*)CamTargetEntity)->m_fCurrentHeading - HALFPI;
 
@@ -2424,26 +2424,6 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
         else
         {
             FOV = DEFAULT_FOV;
-        }
-
-        if (bAttachedToEntity && CScriptState::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
-        {
-            float fDiff = Beta - CScriptState::fCameraHeadingWhenPlayerIsAttached;
-
-            if (fDiff < 0.0f)
-                fDiff += TWOPI;
-
-            float fDiff2 = TWOPI - fDiff;
-
-            if (fDiff < CScriptState::fCameraHeadingStepWhenPlayerIsAttached || fDiff2 < CScriptState::fCameraHeadingStepWhenPlayerIsAttached)
-            {
-                Beta = CScriptState::fCameraHeadingWhenPlayerIsAttached;
-                CScriptState::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
-            }
-            else if (fDiff > fDiff2)
-                Beta += CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
-            else
-                Beta -= CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
         }
 
         float fStickX;
@@ -9353,28 +9333,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
                         Alpha += CWeapon::ms_fExtinguisherAimAngle;
                 }
             }
-        }
-    }
-
-    if (CScriptState::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
-    {
-        float fDiff = Beta - CScriptState::fCameraHeadingWhenPlayerIsAttached;
-        if (fDiff < 0.0f)
-            fDiff += TWOPI;
-
-        float fDiff2 = TWOPI - fDiff;
-
-        if (fDiff < CScriptState::fCameraHeadingStepWhenPlayerIsAttached || fDiff2 < CScriptState::fCameraHeadingStepWhenPlayerIsAttached)
-        {
-            Beta = CScriptState::fCameraHeadingWhenPlayerIsAttached;
-            CScriptState::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
-        }
-        else
-        {
-            if (fDiff > fDiff2)
-                Beta += CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
-            else
-                Beta -= CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
         }
     }
 

@@ -321,7 +321,7 @@ public:
     int32 CurrentSelectedRealPhoto; // 0x18
     uint32 ReloadImageTime;         // 0x1c
     bool m_PrefsUseVibration;       // 0x20
-    // MENUOPT_HUD_MODE toggles it and CHud::Draw tests it with CScriptState::bDisplayHud
+    // MENUOPT_HUD_MODE toggles it and CHud::Draw tests it
     uint8 m_PrefsDisplayHud;   // 0x21: saved with the settings
     int32 m_field24;           // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
     uint8 _pad28[0x2c - 0x28]; // 0x28

@@ -131,7 +131,7 @@ public:
     static void DrawSubtitles();
     static void DrawSuccessFailedMessage();
     static void DrawBustedWastedMessage();
-    static void DrawOddJobMessage(bool bBeforeFade);
+    static void DrawOddJobMessage();
     static void DrawMissionTitle();
     static void DrawPlayerInfo();
     static void DrawWanted();

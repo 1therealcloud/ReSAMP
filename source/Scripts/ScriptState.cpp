@@ -49,59 +49,19 @@
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-bool CScriptState::bUseMessageFormatting;
-uint16 CScriptState::MessageCentre;
-uint16 CScriptState::MessageWidth;
-const bool CScriptState::DbgFlag = FALSE;
 bool CScriptState::bPlayerIsOffTheMap;
-uint8 CScriptState::RadarZoomValue;
-bool CScriptState::RadarShowBlipOnAllLevels;
-bool CScriptState::HideAllFrontEndMapBlips;
-bool CScriptState::bDisplayHud;
-float CScriptState::fCameraHeadingWhenPlayerIsAttached;
-float CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
-bool CScriptState::bEnableCraneRaise;
-bool CScriptState::bEnableCraneLower;
-bool CScriptState::bEnableCraneRelease;
-EScriptCrossHair CScriptState::bDrawCrossHair;
-bool CScriptState::bAddNextMessageToPreviousBriefs;
-bool CScriptState::bDrawOddJobTitleBeforeFade;
-bool CScriptState::bDrawSubtitlesBeforeFade;
 bool CScriptState::bMiniGameInProgress;
 int32 CScriptState::bStuntBonusEnabled;
-int16 CScriptState::CardStack[NUM_CARDS_IN_STACK];
-int16 CScriptState::CardStackPosition;
 
 void CScriptState::Init()
 {
     bMiniGameInProgress = false;
     bPlayerIsOffTheMap = false;
-    RadarZoomValue = 0;
-    RadarShowBlipOnAllLevels = false;
-    HideAllFrontEndMapBlips = false;
-    bDisplayHud = true;
-    fCameraHeadingWhenPlayerIsAttached = 0.0f;
-    fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
-
-    bEnableCraneRaise = true;
-    bEnableCraneLower = true;
-    bEnableCraneRelease = true;
-
-    bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
 
     gAllowScriptedFixedCameraCollision = false;
 
-    bAddNextMessageToPreviousBriefs = true;
-
-    bDrawOddJobTitleBeforeFade = true;
-    bDrawSubtitlesBeforeFade = true;
-
     // on until the server turns it off
     bStuntBonusEnabled = 1;
-
-    bUseMessageFormatting = false;
-    MessageCentre = 0;
-    MessageWidth = 0;
 
     CScripted2dEffects::Init();
     CTaskSequences::Init();

@@ -173,7 +173,7 @@ void CMessages::Display(bool bBeforeFade)
         }
     }
 
-    if (bBeforeFade == CScriptState::bDrawSubtitlesBeforeFade)
+    if (bBeforeFade)
     {
         InsertNumberInString(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
                              BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, StringToDisplay);

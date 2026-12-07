@@ -1517,7 +1517,7 @@ void CMenuManager::PrintMap()
     if (status || !InOptionsMenu)
     {
         NetDrawGangZones(true); // sa-mp: gang zones on the full map
-        if (!CScriptState::HideAllFrontEndMapBlips && !CScriptState::bPlayerIsOffTheMap)
+        if (!CScriptState::bPlayerIsOffTheMap)
             CRadar::DrawBlips();
     }
 
@@ -2096,7 +2096,7 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                         (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['T'] && !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['T']) ||
                         (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['t'] && !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['t']))
                     {
-                        if (!CScriptState::HideAllFrontEndMapBlips && !CScriptState::bPlayerIsOffTheMap)
+                        if (!CScriptState::bPlayerIsOffTheMap)
                         {
                             if (m_field2c)
                             {
