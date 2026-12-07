@@ -1982,13 +1982,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pPed)
     }
     if (pPed->IsPlayer())
         pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
-    else
-    {
-        if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-            pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME, true, false, 8.0f), false);
-        else
-            pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
-    }
+    else // sa-mp: every other ped is a mission char
+        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME, true, false, 8.0f), false);
     pPed->ReplaceWeaponWhenExitingVehicle();
     pPed->m_nPedFlags.bHasJustLeftCar = true;
     pPed->m_nPedState = PED_IDLE;
@@ -2298,10 +2293,8 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* pPed)
     pPed->m_nPedFlags.bInVehicle = false;
     if (pPed->IsPlayer())
         pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
-    else if (pPed->GetCharCreatedBy() == MISSION_CHAR)
+    else // sa-mp: every other ped is a mission char
         pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME, true, false, 8.0f), false);
-    else
-        pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
     pPed->RestartNonPartialAnims();
     pPed->SetUsesCollision(true);
     pPed->UpdateStatLeavingVehicle();

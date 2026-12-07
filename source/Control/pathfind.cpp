@@ -464,38 +464,6 @@ void CPathFind::DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress S
     }
 }
 
-void CPathFind::RemoveBadStartNode(CVector StartCoors, CNodeAddress* pNodeList, int16* pNumNodes)
-{
-    float DeltaX1, DeltaY1, DeltaX2, DeltaY2;
-    int16 C;
-
-    if (*pNumNodes < 2)
-        return;
-
-    if (!IsRegionLoaded(pNodeList[0]))
-        return;
-    if (!IsRegionLoaded(pNodeList[1]))
-        return;
-
-    CPathNode* pNode0 = FindNodePointer(pNodeList[0]);
-    CPathNode* pNode1 = FindNodePointer(pNodeList[1]);
-
-    DeltaX1 = pNode0->GetCoors().x - StartCoors.x;
-    DeltaY1 = pNode0->GetCoors().y - StartCoors.y;
-    DeltaX2 = pNode1->GetCoors().x - StartCoors.x;
-    DeltaY2 = pNode1->GetCoors().y - StartCoors.y;
-
-    if (DeltaX1 * DeltaX2 + DeltaY1 * DeltaY2 < 0.0f)
-    {
-        (*pNumNodes)--;
-
-        for (C = 0; C < *pNumNodes; C++)
-        {
-            pNodeList[C] = pNodeList[C + 1];
-        }
-    }
-}
-
 void CPathFind::FindNextNodeWandering(uint8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, uint8 Direction, uint8* pDirectionFound)
 {
     float DiffX, DiffY, Length, DirX, DirY;
@@ -857,20 +825,6 @@ CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphT
     }
 
     return ClosestNode;
-}
-
-bool CPathFind::These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2)
-{
-    CPathNode* pNode = ThePaths.FindNodePointer(Node1);
-
-    for (int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
-    {
-        if (ThePaths.pAdjacentNodes[Node1.GetRegion()][pNode->IndexAdjacentNodes + Neighbour] == Node2)
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 void CPathFind::RecordNodesClosestToCoors(CVector SearchCoors, uint8 GraphType, int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
@@ -1278,18 +1232,6 @@ bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
     return false;
 }
 
-int32 CPathFind::FindRegionForCoors(float X, float Y)
-{
-    int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
-    ResultX = MAX(ResultX, 0);
-    ResultX = MIN(ResultX, NUM_PATH_MAP_AREA_X - 1);
-    int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
-    ResultY = MAX(ResultY, 0);
-    ResultY = MIN(ResultY, NUM_PATH_MAP_AREA_Y - 1);
-
-    return ResultX + ResultY * NUM_PATH_MAP_AREA_X;
-}
-
 int32 CPathFind::FindXRegionForCoors(float X)
 {
     int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
@@ -1333,89 +1275,6 @@ void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float M
                 }
             }
         }
-    }
-}
-
-CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool* pSuccess)
-{
-    if (Node.IsEmpty() || !IsRegionLoaded(Node))
-    {
-        if (pSuccess)
-        {
-            *pSuccess = false;
-        }
-        return CVector(0.0f, 0.0f, 0.0f);
-    }
-
-    if (pSuccess)
-    {
-        *pSuccess = true;
-    }
-
-    CPathNode* pNode = FindNodePointer(Node);
-
-    if (pNode->Width == 0)
-        return pNode->GetCoors();
-    else
-    {
-        // a node with width: beside it, to the right of the way to its first neighbour (taken eastwards)
-        if (pNode->NumberAdjNodes == 0)
-            return pNode->GetCoors();
-
-        CNodeAddress AdjNode;
-        CVector2D Dir;
-        AdjNode = pAdjacentNodes[Node.GetRegion()][ThePaths.FindNodePointer(Node)->IndexAdjacentNodes];
-        if (!IsRegionLoaded(AdjNode))
-        {
-            return pNode->GetCoors();
-        }
-        CPathNode* pAdjNode = FindNodePointer(AdjNode);
-        Dir.x = pAdjNode->GetCoors().x - pNode->GetCoors().x;
-        Dir.y = pAdjNode->GetCoors().y - pNode->GetCoors().y;
-        Dir.Normalise();
-
-        if (Dir.x < 0.0f)
-        {
-            Dir.x = -Dir.x;
-            Dir.y = -Dir.y;
-        }
-
-        return pNode->GetCoors() + CVector(-Dir.y, Dir.x, 0.0f) * (PF_SCRIPT_NODE_SIDE_OFFSET + pNode->Width / PF_HALF_WIDTH_SCALE);
-    }
-}
-
-CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float* pOrientation, bool* pSuccess)
-{
-    if (CurrentNode.IsEmpty() || NewNode.IsEmpty() || !IsRegionLoaded(CurrentNode) || !IsRegionLoaded(NewNode))
-    {
-        if (pSuccess)
-        {
-            *pSuccess = false;
-        }
-        return CVector(0.0f, 0.0f, 0.0f);
-    }
-
-    if (pSuccess)
-    {
-        *pSuccess = true;
-    }
-
-    CPathNode* pCurrentNode = FindNodePointer(CurrentNode);
-    CPathNode* pNewNode = FindNodePointer(NewNode);
-
-    *pOrientation = RADTODEG(CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x), pNewNode->GetCoors().y - pCurrentNode->GetCoors().y));
-
-    if (pCurrentNode->Width == 0)
-    {
-        return pCurrentNode->GetCoors();
-    }
-
-    {
-        CVector Dir;
-        Dir.x = pNewNode->GetCoors().x - pCurrentNode->GetCoors().x;
-        Dir.y = pNewNode->GetCoors().y - pCurrentNode->GetCoors().y;
-        Dir.Normalise();
-        return pCurrentNode->GetCoors() + CVector(Dir.y, -Dir.x, 0.0f) * (PF_SCRIPT_NODE_SIDE_OFFSET + pCurrentNode->Width / PF_HALF_WIDTH_SCALE);
     }
 }
 
@@ -2009,24 +1868,4 @@ void CPathFind::RemoveInterior(uint32 ID)
             NumAdjNodesOnList[Slot + NUM_PATH_MAP_AREAS] = 0;
         }
     }
-}
-
-CLinkAddress CPathFind::FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2)
-{
-    CLinkAddress ReturnVal;
-
-    if (!IsRegionLoaded(Node1))
-        return ReturnVal;
-    if (!IsRegionLoaded(Node2))
-        return ReturnVal;
-
-    int32 Link = 0;
-    while (ThePaths.pAdjacentNodes[Node1.GetRegion()][ThePaths.FindNodePointer(Node1)->IndexAdjacentNodes + Link] != Node2)
-    {
-        Link++;
-    }
-
-    ReturnVal = ThePaths.pAdjacentLinks[Node1.GetRegion()][ThePaths.FindNodePointer(Node1)->IndexAdjacentNodes + Link];
-
-    return ReturnVal;
 }

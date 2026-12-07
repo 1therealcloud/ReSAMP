@@ -428,11 +428,9 @@ public:
     void SetPedStats(ePedStats nIndex);
     static void Update();
     bool IsPointerValid();
-    void SortPeds(CPed** apPeds, int32 nStartIndex, int32 nEndIndex);
     int32 GetLocalDirection(const CVector2D& dir);
     bool IsPedInControl();
     bool IsPedShootable();
-    bool CanSetPedState();
     bool CanStrafeOrMouseControl();
     void DoFootLanded(bool left, bool doWobble);
     void CalculateNewVelocity();
@@ -482,7 +480,6 @@ public:
     void GrantAmmo(eWeaponType weaponType, uint32 ammoQuantity);
     void ClearWeapon(eWeaponType weaponType);
     void ClearWeapons();
-    bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
     void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
     void ReplaceWeaponWhenExitingVehicle();
     bool DoGunFlash(int32 nDuration, bool bLHand);
@@ -499,9 +496,6 @@ public:
     void SetPedState(const ePedState pedState);
     void SetLookTimer(uint32 nTime);
     void ClearLook();
-    bool TurnBody();
-    void SetAimFlag(float fLookHeading);
-    void SetAimFlag(CEntity* pLookEntity);
     void ClearAimFlag();
     bool CanUseTorsoWhenLooking();
     void SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride);
@@ -558,17 +552,12 @@ public:
     void CreateDeadPedMoney();
     void DeadPedMakesTyresBloody();
     void MakeTyresMuddySectorList(CPtrList& list);
-    void StopPlayingHandSignal();
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     bool PositionPedOutOfCollision(int nDoor, CVehicle* pVehicle, bool bUseNodes);
-    bool PositionAnyPedOutOfCollision();
-    CEntity* AttachPedToEntity(CEntity* pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, eWeaponType nWeaponType);
-    void DettachPedFromEntity();
     void UpdateStatEnteringVehicle();
     void UpdateStatLeavingVehicle();
     CEntity* GetEntityThatThisPedIsHolding();
     void DropEntityThatThisPedIsHolding(bool deleteObj);
-    CEntity* GiveObjectToPedToHold(int32 modelIndex, bool dropCurrentObj);
     bool PedCanPickUpPickUp();
     CPlayerPedData* GetPlayerData() const
     {
@@ -615,12 +604,8 @@ public:
     void PlayFootSteps();
     void ProcessBuoyancy();
     void RequestDelayedWeapon();
-    void SetLook(float fLookHeading);
-    void SetLook(CEntity* pLookEntity);
     void PreRenderAfterTest();
     void PositionAttachedPed();
-    void GiveWeaponAtStartOfFight();
-    bool IsPlayingHandSignal();
     bool DoesRenderAndPreRenderThroughVehicle()
     {
         return GetPedState() == PED_DRIVING;

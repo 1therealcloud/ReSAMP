@@ -690,113 +690,6 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle* pVehicle, bool bUseNod
     return false;
 }
 
-bool CPed::PositionAnyPedOutOfCollision()
-{
-    CVector vecPosition, vecOldPosition, vecDiff;
-    CVector vecBestPosition, vecBestPositionCar;
-    int fBestDistance, fBestDistanceCar;
-    float fAmount = 0.5f, fDistance;
-    bool bFound = false;
-    bool bFoundCar = false;
-    int nSteps = 15;
-    CEntity* pCar;
-
-    fBestDistance = 999;
-    fBestDistanceCar = 999;
-
-    vecOldPosition = GetPosition();
-
-    vecPosition.y = GetPosition().y - 3.5f;
-    vecPosition.z = GetPosition().z;
-
-    for (int y = 0; y < nSteps; y++)
-    {
-        vecPosition.x = GetPosition().x - 3.5f;
-
-        for (int x = 0; x < nSteps; x++)
-        {
-            CPedPlacement::FindZCoorForPed(&vecPosition);
-
-            vecDiff = vecPosition - vecOldPosition;
-
-            if (!CWorld::TestSphereAgainstWorld(vecPosition, 0.6f, this, true, false, false, true, false, false))
-            {
-                fDistance = (vecPosition - GetPosition()).MagnitudeSqr();
-                pCar = CWorld::TestSphereAgainstWorld(vecPosition, 0.6f, this, false, true, false, false, false, false);
-                if (pCar == NULL)
-                {
-                    if (fDistance < fBestDistance)
-                    {
-                        fBestDistance = (int)fDistance;
-                        vecBestPosition = vecPosition;
-                        bFound = true;
-                    }
-                }
-                else
-                {
-                    if (fDistance < fBestDistanceCar)
-                    {
-                        fBestDistanceCar = (int)fDistance;
-                        vecBestPositionCar = vecPosition;
-                        bFoundCar = true;
-                    }
-                }
-            }
-
-            vecPosition.x += fAmount;
-        }
-
-        vecPosition.y += fAmount;
-    }
-
-    if (bFound || bFoundCar)
-    {
-        if (bFound)
-            SetPosition(vecBestPosition);
-        else
-        {
-            CVector bBoxVMax = pCar->GetColModel().GetBoundBox().m_vecMax;
-            vecBestPositionCar.z += bBoxVMax.z;
-            SetPosition(vecBestPositionCar);
-        }
-        return true;
-    }
-    return false;
-}
-
-void CPed::SortPeds(CPed** apPeds, int32 nStartIndex, int32 nEndIndex)
-{
-    if (nStartIndex < nEndIndex)
-    {
-        int32 i = nStartIndex;
-        int32 j = nEndIndex;
-
-        float fDistance = (GetPosition() - apPeds[(nStartIndex + nEndIndex) / 2]->GetPosition()).Magnitude();
-
-        do
-        {
-            while ((GetPosition() - apPeds[i]->GetPosition()).Magnitude() < fDistance)
-                i++;
-
-            while (fDistance < (GetPosition() - apPeds[j]->GetPosition()).Magnitude())
-                j--;
-
-            if (i <= j)
-            {
-                CPed* pTempPed = apPeds[i];
-                apPeds[i] = apPeds[j];
-                apPeds[j] = pTempPed;
-                i++;
-                j--;
-            }
-        }
-        while (i <= j);
-
-        SortPeds(apPeds, nStartIndex, j);
-        SortPeds(apPeds, i, nEndIndex);
-    }
-}
-
 void CPed::SetMoveState(eMoveState MoveState)
 {
     m_eMoveState = MoveState;
@@ -980,34 +873,6 @@ void CPed::ClearLookFlag()
         if (m_nPedState == PED_LOOK_HEADING || m_nPedState == PED_LOOK_ENTITY)
             ClearLook();
     }
-}
-
-void CPed::SetAimFlag(CEntity* pLookEntity)
-{
-    m_nPedFlags.bIsAimingGun = true;
-    m_nPedFlags.bIsRestoringGun = false;
-    CLEAR_REFERENCE(m_pEntLookEntity);
-    m_pEntLookEntity = pLookEntity;
-    REGISTER_REFERENCE(m_pEntLookEntity, &m_pEntLookEntity);
-    m_nLookTimer = 0;
-}
-
-void CPed::SetAimFlag(float fLookHeading)
-{
-    m_nPedFlags.bIsAimingGun = true;
-    m_nPedFlags.bIsRestoringGun = false;
-    m_fLookHeading = fLookHeading;
-    m_nLookTimer = 0;
-    CLEAR_REFERENCE(m_pEntLookEntity);
-    m_pEntLookEntity = NULL;
-
-    if (m_nPedFlags.bIsDucking)
-        m_ik.ClearFlag(PEDIK_USE_ARM);
-
-    if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
-        m_ik.SetFlag(PEDIK_USE_ARM);
-    else
-        m_ik.ClearFlag(PEDIK_USE_ARM);
 }
 
 void CPed::ClearAimFlag()
@@ -2386,14 +2251,6 @@ bool CPed::IsPedShootable()
     return false;
 }
 
-bool CPed::CanSetPedState()
-{
-    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED || m_nPedState == PED_ENTER_CAR || m_nPedState == PED_CARJACK ||
-        m_nPedState == PED_STEAL_CAR)
-        return false;
-    return true;
-}
-
 bool CPed::CanStrafeOrMouseControl()
 {
     if (m_nPedState == PED_IDLE || m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POSITION || m_nPedState == PED_NONE || m_nPedState == PED_AIMGUN ||
@@ -2768,16 +2625,6 @@ void CPed::ClearWeapons()
         m_WeaponSlots[i].Shutdown();
 
     SetCurrentWeapon(WEAPONTYPE_UNARMED);
-}
-
-bool CPed::DoWeHaveWeaponAvailable(eWeaponType weaponType)
-{
-    int32 slot = GetWeaponSlot(weaponType);
-
-    if (slot != -1 && m_WeaponSlots[slot].GetWeaponType() == weaponType)
-        return true;
-
-    return false;
 }
 
 // nVehicleType: 1 from the jet pack (CTaskSimpleJetPack), 0 from cars and the scripts
@@ -3622,24 +3469,6 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& 
     return nNumChecks;
 }
 
-void CPed::SetLook(float fLookHeading)
-{
-    if (IsPedInControl())
-    {
-        SetPedState(PED_LOOK_HEADING);
-        SetLookFlag(fLookHeading, false, false);
-    }
-}
-
-void CPed::SetLook(CEntity* pLookEntity)
-{
-    if (IsPedInControl())
-    {
-        SetPedState(PED_LOOK_ENTITY);
-        SetLookFlag(pLookEntity, false, false);
-    }
-}
-
 void CPed::SetLookTimer(uint32 nTime)
 {
     if (CTimer::GetTimeInMilliseconds() > m_nLookTimer)
@@ -3649,47 +3478,6 @@ void CPed::SetLookTimer(uint32 nTime)
 void CPed::ClearLook()
 {
     ClearLookFlag();
-}
-
-bool CPed::TurnBody()
-{
-    float fDesiredHeading, fCurrentHeadingDegrees;
-    bool rt = true;
-
-    if (m_pEntLookEntity)
-    {
-        m_fLookHeading = CGeneral::GetRadianAngleBetweenPoints(m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
-    }
-
-    fDesiredHeading = m_fLookHeading;
-    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
-    fCurrentHeadingDegrees = m_fCurrentHeading;
-
-    if (fCurrentHeadingDegrees + PI < fDesiredHeading)
-    {
-        fDesiredHeading -= TWOPI;
-    }
-    else
-    {
-        if (fCurrentHeadingDegrees - PI > fDesiredHeading)
-        {
-            fDesiredHeading += TWOPI;
-        }
-    }
-
-    float fHeadingChange = fCurrentHeadingDegrees - fDesiredHeading;
-    m_fDesiredHeading = fDesiredHeading;
-
-    if (ABS(fHeadingChange) > 0.05f)
-    {
-        fCurrentHeadingDegrees -= fHeadingChange * 0.2f;
-        rt = false;
-    }
-
-    m_fCurrentHeading = fCurrentHeadingDegrees;
-    m_fLookHeading = fDesiredHeading;
-
-    return rt;
 }
 
 void CPed::Teleport(CVector NewCoors, bool bClearOrientation)
@@ -3920,102 +3708,6 @@ void CPed::SetRadioStation()
     }
 }
 
-CEntity* CPed::AttachPedToEntity(CEntity* pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, eWeaponType nWeaponType)
-{
-    if (!pEnt)
-        return NULL;
-
-    if (m_nPedFlags.bInVehicle)
-        return NULL;
-
-    m_pAttachToEntity = pEnt;
-    REGISTER_REFERENCE(m_pAttachToEntity, &m_pAttachToEntity);
-
-    m_vecAttachOffset = vecPos;
-    m_nAttachLookDirn = nHeading;
-    m_fAttachHeadingLimit = fHeadingLimit;
-
-    if (IsPlayer())
-        m_nFlags.bUsesCollision = false;
-    else if (pEnt->GetIsTypeVehicle())
-        m_pNOCollisionVehicle = pEnt;
-
-    if (m_eStoredWeapon == WEAPONTYPE_UNIDENTIFIED)
-    {
-        m_eStoredWeapon = GetWeapon()->GetWeaponType();
-        m_nOriginalWeaponAmmo = GetWeapon()->GetWeaponAmmoTotal();
-    }
-
-    if (IsPlayer())
-    {
-        if (nWeaponType != WEAPONTYPE_UNARMED)
-            GiveWeapon(nWeaponType, 30000, true);
-        GetPlayerData()->m_nChosenWeapon = nWeaponType;
-        ((CPlayerPed*)this)->MakeChangesForNewWeapon(nWeaponType);
-
-        if (nWeaponType == WEAPONTYPE_CAMERA)
-        {
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
-        }
-        // 338: a model index
-        else if (pEnt->GetModelIndex() == MODEL_POOLCUE && !CWeaponInfo::GetWeaponInfo(nWeaponType, WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
-        {
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_ATTACHED, 0, 0);
-            GetPlayerData()->m_bFreeAiming = true;
-        }
-        else
-        {
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_HELICANNON_1STPERSON, 0, 0);
-        }
-
-        SetPedState(PED_SNIPER_MODE);
-    }
-    else
-    {
-        GiveWeapon(nWeaponType, 30000, true);
-        SetCurrentWeapon(nWeaponType);
-    }
-
-    PositionAttachedPed();
-
-    return pEnt;
-}
-
-void CPed::DettachPedFromEntity()
-{
-    CEntity* pTempEnt = m_pAttachToEntity;
-    m_pAttachToEntity = NULL;
-
-    if (GetPedState() == PED_DIE)
-    {
-        m_pNOCollisionVehicle = pTempEnt;
-        ApplyMoveForce(-4.0f * pTempEnt->GetMatrix().GetForward() + CVector(0.0f, 0.0f, 4.0f));
-        SetIsStanding(false);
-    }
-    else if (GetPedState() == PED_DEAD)
-    {
-        return;
-    }
-    else
-    {
-        CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
-
-        m_nFlags.bUsesCollision = true;
-
-        if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
-        {
-            GetWeapon()->SetWeaponAmmoInClip(0);
-            GetWeapon()->SetWeaponAmmoTotal(0);
-            SetCurrentWeapon(m_eStoredWeapon);
-            GetWeapon()->SetWeaponAmmoTotal(m_nOriginalWeaponAmmo);
-            m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
-        }
-
-        if (IsPlayer())
-            ((CPlayerPed*)this)->ClearWeaponTarget();
-    }
-}
-
 void CPed::PositionAttachedPed()
 {
     if (!m_pAttachToEntity)
@@ -4212,98 +3904,6 @@ void CPed::DropEntityThatThisPedIsHolding(bool deleteObj)
             }
         }
     }
-}
-
-CEntity* CPed::GiveObjectToPedToHold(int32 modelIndex, bool dropCurrentObj)
-{
-    CTaskSimpleHoldEntity* pTask = (CTaskSimpleHoldEntity*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
-    bool giveObject = false;
-
-    if (GetEntityThatThisPedIsHolding() && dropCurrentObj)
-    {
-        DropEntityThatThisPedIsHolding(true);
-        giveObject = true;
-    }
-
-    if (pTask && !giveObject)
-        return NULL;
-    else
-    {
-        CEntity* pEntity = new CObject(modelIndex, false);
-        pEntity->SetPosition(GetPosition());
-        CWorld::Add(pEntity);
-
-        CVector offset(0.0f, 0.0f, 0.0f);
-        GetPedIntelligence()->AddTaskSecondary(new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16, ANIM_STD_NUM, ANIM_STD_PED, true), TASK_SECONDARY_PARTIAL_ANIM);
-
-        return pEntity;
-    }
-}
-
-void CPed::GiveWeaponAtStartOfFight()
-{
-    if (GetCharCreatedBy() == MISSION_CHAR)
-        return;
-
-    if (GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
-        return;
-
-    switch (GetPedType())
-    {
-        case PEDTYPE_DEALER:
-        case PEDTYPE_CRIMINAL:
-        case PEDTYPE_PROSTITUTE:
-            if ((RandomSeed & 1023) < 200)
-            {
-                if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
-                {
-                    GiveDelayedWeapon(WEAPONTYPE_KNIFE, 50);
-                    SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_KNIFE, WEAPONSKILL_STD)->m_nWeaponSlot);
-                }
-            }
-            if ((RandomSeed & 1023) < 400)
-            {
-                if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
-                {
-                    GiveDelayedWeapon(WEAPONTYPE_PISTOL, 50);
-                    SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
-                }
-            }
-            break;
-        case PEDTYPE_GANG1:
-        case PEDTYPE_GANG2:
-        case PEDTYPE_GANG3:
-        case PEDTYPE_GANG4:
-        case PEDTYPE_GANG5:
-        case PEDTYPE_GANG6:
-        case PEDTYPE_GANG7:
-        case PEDTYPE_GANG8:
-        case PEDTYPE_GANG9:
-        case PEDTYPE_GANG10:
-            if ((RandomSeed & 1023) < 400)
-            {
-                if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
-                {
-                    GiveDelayedWeapon(WEAPONTYPE_PISTOL, 50);
-                    SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
-                }
-            }
-            break;
-        default:
-            break;
-    }
-}
-
-bool CPed::IsPlayingHandSignal()
-{
-    return GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM) != NULL;
-}
-
-void CPed::StopPlayingHandSignal()
-{
-    CTask* pTask = GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
-    if (pTask)
-        pTask->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, NULL);
 }
 
 void CPed::SetPedState(const ePedState pedState)

@@ -1082,10 +1082,8 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
     {
         if (m_pPed->IsPlayer())
             AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
-        else if (m_pPed->GetCharCreatedBy() == MISSION_CHAR)
+        else // sa-mp: every other ped is a mission char
             AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
-        else
-            AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*m_pPed), false);
     }
 }
 

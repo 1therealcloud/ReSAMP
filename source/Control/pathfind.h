@@ -382,7 +382,6 @@ public:
     void PreparePathDataForType(uint8, CTempNode*, float, CPathInfoForObject*, int32);
     void RemoveNodeFromList(CPathNode* pNode);
     void AddNodeToList(CPathNode* pNode, int32 Dist);
-    bool These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2);
     float CalcDistToAnyConnectingLinks(CPathNode* pNode, CVector SearchCoors);
     int16 FindHashValue(int32 Dist)
     {
@@ -402,7 +401,6 @@ public:
     bool TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2);
     void FindNextNodeWandering(uint8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, uint8 Direction, uint8* pDirectionFound);
     CVector TakeWidthIntoAccountForWandering(CNodeAddress Node, uint16 RandomSeed);
-    int32 FindRegionForCoors(float X, float Y);
     int32 FindXRegionForCoors(float X);
     int32 FindYRegionForCoors(float Y);
     float FindXCoorsForRegion(int32 Region);
@@ -413,7 +411,6 @@ public:
     void AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode);
     void ReInit();
     void ComputeRoute(const uint8 GraphType, const CVector& StartCoors, const CVector& TargetCoors, const CNodeAddress& StartNode, CNodeRoute& route);
-    void RemoveBadStartNode(CVector StartCoors, CNodeAddress* pNodeList, int16* pNumNodes);
     void DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, int16* pNumNodesGiven, int32 NumNodesRequested,
                       float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance, bool bDontGoAgainstTraffic,
                       CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat);
@@ -433,10 +430,7 @@ public:
                                           bool bBackToOriginal);
     void SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextNode1, CPathNode** ppNextNode2, bool bWhatToSwitchTo, bool bBackToOriginal);
     int32 CountNeighboursToBeSwitchedOff(CPathNode* pNode);
-    CVector FindNodeCoorsForScript(CNodeAddress Node, bool* pSuccess);
-    CVector FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float* pOrientation, bool* pSuccess);
     void AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2);
-    CLinkAddress FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2);
     void LoadPathFindData(int32 Region);
     void LoadPathFindData(rw::Stream* pStream, int32 Region);
     void UnLoadPathFindData(int32 Region);

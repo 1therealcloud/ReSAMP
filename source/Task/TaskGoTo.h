@@ -40,9 +40,6 @@ class CPed;
 
 // CTaskComplexGoToPointAiming's and CTaskComplexFollowNodeRouteShooting's guns: the burst, the gun control's time and a
 // one in 64 chance a frame to fire while aiming with an arm
-#define GOTO_SHOOTING_BURST_LENGTH 3
-#define GOTO_AIMING_GUN_CONTROL_TIME 600000
-#define GOTO_SHOOTING_FIRE_CHANCE_MASK 0x3f
 
 // the point and node routes' corners: a turn sharper than 45 degrees slows the ped, by more and over a longer stretch
 // when sprinting; and the slowest a route lets it go, above a walk
@@ -75,38 +72,19 @@ class CPed;
 #define WANDER_CHAT_SAY_PROBABILITY 0.1f
 #define WANDER_ROUTE_END_STAND_TIME 500
 #define WANDER_CAR_DRIVE_TIME 2000
-#define WANDER_NO_NODE_DIST_SQR 999999.0f
 
 // CTaskComplexAvoidOtherPedWhileWandering: the detour's least time, the stand when stuck (500 to 2500 ms), the height
 // past which it gives up, and how close to the other ped's heading counts as walking the same way
-#define AVOID_PED_DONT_QUIT_TIME 2000
-#define AVOID_PED_STUCK_STAND_RANDOM_TIME 2000
-#define AVOID_PED_STUCK_STAND_MIN_TIME 500
-#define AVOID_PED_MAX_HEIGHT_DIFF 3.0f
-#define AVOID_PED_SAME_DIR_MIN_DOT 0.923f
 
 // the standard, cop, criminal and prostitute wanders' scans
-#define WANDER_CHAT_MAX_PLAYER_CAR_SPEED 0.2f // no chats while the player drives faster
-#define WANDER_GANG_NEAR_TARGET_RANGE 5.0f
-#define WANDER_SEXY_CAR_MIN_VALUE 40000
-#define WANDER_SEXY_CAR_MIN_HEALTH 500.0f
-#define WANDER_PROSTITUTE_SURE_PUNTER_CAR_VALUE 50000 // a punter's car worth this always tempts
 
 // CTaskComplexGoToPointAnyMeans' wait before making the car, the door and entry-exit tasks', the slide's timeouts
-#define GOTO_ANY_MEANS_MAKE_CAR_TIME 3000
 #define GOTO_DOOR_TIMEOUT 1000
 #define GOTO_DOOR_TARGET1_RADIUS 0.35f
 #define GOTO_DOOR_TARGET2_RADIUS 0.2f
-#define SLIDE_TO_COORD_TIMEOUT 2000
-#define SLIDE_TO_COORD_ANIM_TIMEOUT 500
 
 // CTaskComplexInvestigateDisturbance: the look (when the target is more than 45 degrees off) or
 // duck, the turn, and the seek
-#define INVESTIGATE_LOOK_AT_MAX_DOT 0.707f
-#define INVESTIGATE_DUCK_TIME 5000
-#define INVESTIGATE_TURN_RATE 3.0f
-#define INVESTIGATE_SEEK_TIME 50000
-#define INVESTIGATE_SEEK_PERIOD 1000
 
 class CTaskSimpleGoTo : public CTaskSimple
 {
@@ -494,8 +472,6 @@ public:
     {
         m_iMoveState = iMoveState;
     }
-    static CTaskComplexWander* GetWanderTaskByPedType(const CPed& ped);
-    static CTaskComplexWander* GetWanderTaskByPedType(const int32 pedType);
     virtual ~CTaskComplexWander();
     virtual CTask* Clone() const = 0;
     virtual int GetTaskType() const
@@ -523,156 +499,6 @@ private:
 };
 
 class CColSphere;
-
-// 0x38 bytes
-class CTaskComplexWanderStandard : public CTaskComplexWander
-{
-public:
-    static const int ms_iScanPeriod;
-    static const float ms_fChatRange;
-    static const float ms_fSexyVehicleRange;
-    static const int ms_iScanFreeTime;
-
-private:
-    CTaskTimer m_timer;     // 0x28
-    int m_iMinNextScanTime; // 0x34
-public:
-    CTaskComplexWanderStandard(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true) :
-        CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius), m_iMinNextScanTime(0)
-    {}
-    virtual ~CTaskComplexWanderStandard() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWanderStandard(m_iMoveState, m_iDir, m_bWanderSensibly);
-    }
-    virtual int GetWanderType() const
-    {
-        return WANDER_TYPE_STANDARD;
-    }
-    virtual void ScanForStuff(CPed* pPed);
-    void SetNextScanTime(int32 time);
-
-private:
-    bool LookForChatPartners(CPed* pPed);
-    bool LookForSexyCars(CPed* pPed);
-    bool LookForGangMembers(CPed* pPed);
-    bool WillChat(const CPed& ped, const CPed& otherPed) const;
-    void SetNextMinScanTime(CPed* pPed);
-};
-
-// 0x50 bytes with CTaskComplexBeCop, which adds nothing
-class CTaskComplexWanderCop : public CTaskComplexWander
-{
-public:
-    static const int ms_iScanPeriod;
-    static const float ms_fCriminalRange;
-    static const float ms_fHasslePedRange;
-    static const float ms_fCrimeDetectionRange;
-    static const int ms_iCriminalScanFreeTime;
-    static const int ms_iHasslePedFreeTime;
-
-protected:
-    CTask* m_pTaskToPerform; // 0x28
-private:
-    CTaskTimer m_timer;             // 0x2c
-    int m_iMinNextCriminalScanTime; // 0x38
-    int m_iMinNextCrimeScanTime;    // 0x3c
-    CPed* m_pLastPed;               // 0x40
-    CTaskTimer m_pursuitWaitTimer;  // 0x44
-public:
-    CTaskComplexWanderCop(const int iMoveState, const uint8 iDir) :
-        CTaskComplexWander(iMoveState, iDir, true, ms_fTargetRadius), m_pTaskToPerform(NULL), m_iMinNextCriminalScanTime(0), m_iMinNextCrimeScanTime(0), m_pLastPed(NULL)
-    {}
-    virtual ~CTaskComplexWanderCop()
-    {
-        if (m_pTaskToPerform)
-            delete m_pTaskToPerform;
-    }
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWanderCop(m_iMoveState, m_iDir);
-    }
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    virtual int GetWanderType() const
-    {
-        return WANDER_TYPE_COP;
-    }
-    virtual void ScanForStuff(CPed* pPed);
-
-private:
-    bool LookForCriminals(CPed* pPed);
-};
-
-// 0x38 bytes
-class CTaskComplexWanderCriminal : public CTaskComplexWander
-{
-public:
-    static const int ms_iScanPeriod;
-    static const int ms_iStealCarScanFreeTime;
-
-private:
-    CTaskTimer m_timer;             // 0x28
-    int m_iMinNextStealCarScanTime; // 0x34
-public:
-    CTaskComplexWanderCriminal(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true) :
-        CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius), m_iMinNextStealCarScanTime(0)
-    {}
-    virtual ~CTaskComplexWanderCriminal() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWanderCriminal(m_iMoveState, m_iDir, m_bWanderSensibly);
-    }
-    virtual int GetWanderType() const
-    {
-        return WANDER_TYPE_CRIMINAL;
-    }
-    virtual void ScanForStuff(CPed* pPed);
-
-private:
-    void LookForCarsToSteal(CPed* pPed);
-};
-
-class CTaskComplexWanderMedic : public CTaskComplexWander
-{
-public:
-    CTaskComplexWanderMedic(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true) : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius) {}
-    virtual ~CTaskComplexWanderMedic() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWanderMedic(m_iMoveState, m_iDir, m_bWanderSensibly);
-    }
-    virtual int GetWanderType() const
-    {
-        return WANDER_TYPE_MEDIC;
-    }
-    virtual void ScanForStuff(CPed* pPed) {}
-};
-
-// 0x3c bytes (Clone's new)
-class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard
-{
-public:
-    static const uint32 ms_iPunterScanFreq;
-
-private:
-    uint32 m_iTimeToNextScanForPunters; // 0x38
-public:
-    CTaskComplexWanderProstitute(const int, const uint8, const bool);
-    virtual ~CTaskComplexWanderProstitute() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWanderProstitute(m_iMoveState, m_iDir, m_bWanderSensibly);
-    }
-    virtual int GetWanderType() const
-    {
-        return WANDER_TYPE_PROSTITUTE;
-    }
-    virtual void ScanForStuff(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-};
-
 
 // 0x28 bytes
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
