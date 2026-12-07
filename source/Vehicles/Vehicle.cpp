@@ -3348,8 +3348,7 @@ void CVehicle::DoBoatSplashes(float fForceMag)
 {
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
-    if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() && IsVisible() &&
-        (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
+    if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() && IsVisible())
     {
         CVector camToBoat = GetPosition() - TheCamera.GetPosition();
         camToBoat.z = 0.0f;
@@ -3374,9 +3373,6 @@ void CVehicle::DoBoatSplashes(float fForceMag)
             if (fForceMag > 0.15f)
             {
                 float mult = fForceMag * 0.75f;
-
-                if (AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
-                    mult = MIN(mult * 2.0f, 1.0f);
 
                 uint8 alpha = mult * 128.0f;
                 alpha = MIN(alpha, 64);
@@ -4974,17 +4970,7 @@ void CVehicle::ProcessWeapons()
             {
                 if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
                 {
-                    switch (AutoPilot.Mission)
-                    {
-                        case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER:
-                        case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE:
-                        case CAutoPilot::MISSION_PLANE_DOG_FIGHT_PLAYER:
-                            pTarget = FindPlayerVehicle();
-                            break;
-                        default:
-                            pTarget = AutoPilot.pTargetEntity;
-                            break;
-                    }
+                    pTarget = AutoPilot.pTargetEntity;
                 }
                 if (pTarget)
                 {

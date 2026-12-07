@@ -12,23 +12,8 @@
 #define LANE_WIDTH 5.4f
 
 // A random car's rating: Android's names, which are its own
-#define CARRATING_NORMAL 0
-#define CARRATING_POORFAMILY 1
-#define CARRATING_RICHFAMILY 2 // Android's
-#define CARRATING_EXECUTIVE 3
-#define CARRATING_WORKER 4
 #define CARRATING_BIG 5
-#define CARRATING_TAXI 6
-#define CARRATING_MOPED 7       // Android's
-#define CARRATING_MOTORBIKE 8   // Android's
-#define CARRATING_LEISUREBOAT 9 // Android's
-#define CARRATING_WORKERBOAT 10 // Android's
-#define CARRATING_BICYCLE 11    // Android's
-#define CARRATING_COPS 13
 #define CARRATING_GANG1 14 // the ten gangs' cars: CARRATING_GANG1 + gang
-#define CARRATING_GANG10 23
-#define CARRATING_POLICEBOAT 24 // a cop car made on water
-#define CARRATING_DEALERS 25
 
 // The cars kept from removal (RegisterVehicleOfInterest) and for how long (ms). Real names unknown: Android has the
 // literals
@@ -47,7 +32,6 @@
 #define BMX_LANE_OFFSET 0.27f
 // A move speed (per frame) times this is in CruiseSpeed's units, and a cruise speed times this a move speed
 #define CARCTRL_SPEED_SCALE 60.0f
-#define CRUISE_SPEED_TO_MOVE_SPEED 0.02f
 
 // PossiblyRemoveVehicle and RemoveCarsIfThePoolGetsFull: the removal distances (normally, times
 // GenerationDistMultiplier; for a car the player won't miss; with a top-down camera), the car pool's free slots kept,
@@ -124,11 +108,6 @@
 #define DRIVE_THROUGH_WINDOW_WAIT_TIME 4500
 #define PATHDIR_STRAIGHT_DOT 0.4f
 #define PATHDIR_SHARP_TURN_DOT 0.3f // negative
-#define CHASE_NODE_SEARCH_DIST 50.0f
-#define CHASE_MAX_DETOUR_RATIO 3.0f
-#define LANE_CHANGE_MIN_LINK_LENGTH 16.0f
-#define LANE_CHANGE_COUNTER_MIN 4
-#define MIN_TIME_TO_GET_TO_NEXT_LINK 10
 #define FIND_LINK_MAX_NEIGHBOURS 12
 
 // DragCarToPoint: the share of the car's length between its height samples, how far up and down they look (further
@@ -147,30 +126,13 @@
 #define SWERVE_BACK_TIME 1250 // the steering turns back this long before the end
 #define SWERVE_STOP_WAIT_TIME 4000
 #define BOOST_ACCELERATION 0.012f
-#define RAM_TURN_TIME 250
-#define FOLLOW_CAR_SPEED_MATCH_RANGE 10.0f // beyond the follow distance
-#define APPROACH_PLAYER_STOP_DIST 10.0f
-#define APPROACH_PLAYER_SIDE_OFFSET 4.0f
-#define ESCORT_GAP 7.0f // between the cars' boxes
-#define CIRCLE_ENTITY_RADIUS 10.0f
-#define TARGET_REVERSE_DIST 8.0f // GOTOCOORDINATES reverses within this of its target
-#define TARGET_REVERSE_TIME 2000
 
 // Following the path: how close to the link (and once past it) the next link is taken, and the dot product that takes
 // it anyway; the distance past which the car aims at the link itself; the bend slow-down's distance and least cruise
 // speed
-#define FOLLOW_PATH_NEXT_LINK_DIST 5.0f
-#define FOLLOW_PATH_NEXT_LINK_DIST_PASSED 8.0f
-#define RACING_NEXT_LINK_DIST 8.0f
-#define RACING_NEXT_LINK_DIST_PASSED 12.0f
-#define NEXT_LINK_DOT 0.7f
-#define FOLLOW_PATH_FAR_LINK_DIST 40.0f
-#define BEND_SLOW_DOWN_DIST 40.0f
-#define BEND_SLOW_DOWN_MIN_CRUISE_SPEED 12
 
 // The racing lines: the links looked at, the least turns (degrees) a bend has (on a wide road), the distance it slows
 // down over, the furthest bend looked at, and the links too short to count
-#define RACING_NUM_LINKS 8
 #define RACING_BMX_MIN_TURN_DEG 20.0f
 #define RACING_BMX_MIN_TURN_WIDE_DEG 40.0f
 #define RACING_MIN_TURN_DEG 30.0f
@@ -182,72 +144,25 @@
 
 // FindPercDependingOnDistToLink's distances, ClipTargetOrientationToLink's margin from the road's edge (in lanes), and
 // a recording's first frames, in which it goes at least this speed
-#define LINK_PERC_NEAR_DIST 5.0f
-#define LINK_PERC_FAR_DIST 15.0f
-#define LINK_PERC_RANGE 10.0f // from LINK_PERC_NEAR_DIST to LINK_PERC_FAR_DIST
-#define ROAD_EDGE_MARGIN 0.3f
-#define RECORDING_START_FRAMES 25
-#define RECORDING_START_MIN_SPEED 5.0f
 
 // Blocking a target: its velocity's limit, the distances it's reached and the handbrake stop is kept within, and the
 // time (ms) the player sits still before cops get out; parking's cruise speed limit
-#define BLOCK_TARGET_MAX_VEL 0.13f
-#define BLOCK_TARGET_REACHED_DIST 5.0f
-#define BLOCK_HANDBRAKE_STOP_DIST 10.0f
-#define BLOCK_GET_OUT_TIME 2500
-#define PARK_MAX_CRUISE_SPEED 8
 
 // The planes: the terrain rays' angles and how often (ms period, by random seed) the heading is checked and how many
 // tried, the take-off speed and the time on the ground before the gear goes up (ms); the dog fight's moves (distance,
 // height and times, ms); the heat-seeking missiles (interval ms, range, aim); the attack's diversions
 #define PLANE_NUM_TERRAIN_ANGLES 6
-#define PLANE_TERRAIN_CHECK_PERIOD 1000
-#define PLANE_TERRAIN_NUM_TRIES 20
-#define PLANE_TAKEOFF_SPEED 32.0f // Android's TAKEOFFSPEED_RCBARON is the RC Baron's
-#define PLANE_ON_GROUND_GEAR_TIME 4000
-#define DOGFIGHT_MOVE_DIST 70.0f
-#define DOGFIGHT_MAX_HEIGHT_DIFF 15.0f
-#define DOGFIGHT_FLY_STRAIGHT_TIME 1500
-#define DOGFIGHT_SHARP_TURN_TIME 700
-#define DOGFIGHT_FLY_UP_TIME 3000
-#define HS_MISSILE_INTERVAL 2000
-#define HS_MISSILE_MAX_DIST 160.0f
-#define HS_MISSILE_MIN_DIST 30.0f
-#define HS_MISSILE_AIM_DOT 0.8f
-#define PLANE_DIVERSION_REACHED_DIST 50.0f
-#define PLANE_DIVERSION_RANGE 300.0f
-#define PLANE_DIVERSION_HEIGHT 50.0f
 
 // The helis: how often (ms period) the terrain is checked, when a heli leaves (ms after its creation, or below these
 // healths), the rockets (interval ms, range, distance from the line ahead), and the heights kept over a followed target
-#define HELI_TERRAIN_CHECK_PERIOD 500
-#define HELI_LEAVE_AFTER_TIME 50000
-#define HELI_NEWS_FLEE_HEALTH 300.0f
-#define HELI_ATTACK_FLEE_HEALTH 230.0f
-#define HELI_ROCKET_INTERVAL 250
-#define HELI_ROCKET_RANGE 80.0f
-#define HELI_ROCKET_LINE_DIST 7.0f
-#define HELI_FOLLOW_MIN_HEIGHT 6.0f
-#define HELI_FOLLOW_FAR_DIST 50.0f
-#define HELI_FOLLOW_FAR_MIN_HEIGHT 25.0f
 
 // SwitchVehicleToRealPhysics's grace before a car counts as stuck (ms)
 #define SWITCH_TO_PHYSICS_NOT_STUCK_TIME 2000
 
-// ReconsiderRoute (ms period, tries, the furthest path taken) and FindNodesThisCarIsNearestTo (the neighbouring
-// regions' margins, the search distance, the weight of height and of direction)
-#define RECONSIDER_ROUTE_INTERVAL 2000
-#define RECONSIDER_ROUTE_MAX_TRIES 4
-#define RECONSIDER_ROUTE_MAX_DIST 90000.0f
-#define NEAREST_NODES_REGION_MARGIN 200.0f
-#define NEAREST_NODES_REGION_FAR_EDGE 550.0f // a region's size less the margin
-#define NEAREST_NODES_SEARCH_DIST 150.0f
-#define NEAREST_NODES_Z_SCALE 3.0f
-#define NEAREST_NODES_DIRECTION_WEIGHT 5.0f
+// FindNodesThisCarIsNearestTo (the neighbouring regions' margins, the search distance, the weight of
+// height and of direction)
 
 // FindSpeedMultiplierWithSpeedFromNodes's slow and fast nodes' multipliers
-#define NODE_SPEED_MULT_SLOW 0.65f
-#define NODE_SPEED_MULT_FAST 2.3f
 
 class CAutomobile;
 class CEntity;
@@ -263,7 +178,6 @@ class CCarCtrl
 public:
     static void UpdateCarOnRails(CVehicle* pVehicle);
     static void SteerAICarWithPhysics(CVehicle* pVehicle);
-    static void ReconsiderRoute(CVehicle* pVeh);
     static int32 NumLawEnforcerCars;
     static int32 NumRandomCars;
     static int32 NumMissionCars;
@@ -296,7 +210,6 @@ public:
     static void WeaveThroughPedsSectorList(CPtrList& list, CVehicle* pVehicle, CPhysical* pException, float MinX, float MinY, float MaxX, float MaxY, float* pLeftAngle,
                                            float* pRightAngle);
     static void WeaveThroughObjectsSectorList(CPtrList& list, CVehicle* pVehicle, float MinX, float MinY, float MaxX, float MaxY, float* pLeftAngle, float* pRightAngle);
-    static void FindNodesThisCarIsNearestTo(CVehicle* pVeh, CNodeAddress& BestOldNode, CNodeAddress& BestNewNode);
     static void FindLinksToGoWithTheseNodes(CVehicle* pVehicle);
     static void WeaveForOtherCar(CEntity* pEntity, CVehicle* pVehicle, float* pLeftAngle, float* pRightAngle);
     static void WeaveForObject(CEntity* pEntity, CVehicle* pVehicle, float* pLeftAngle, float* pRightAngle);
@@ -310,40 +223,25 @@ public:
     static void ClearInterestingVehicleList();
     static void PruneVehiclesOfInterest();
     static bool MapCouldMoveInThisArea(float TestX, float TestY);
-    static float FindSpeedMultiplierWithSpeedFromNodes(int8 SpeedFromNodes);
     static bool ThisVehicleShouldTryNotToTurn(CVehicle* pVehicle);
     static uint8 FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode, bool* pSharpTurn);
     static void SwitchBetweenPhysicsAndGhost(CVehicle* pVehicle);
     static float FindGhostRoadHeight(CVehicle* pVehicle);
     static float FindSpeedMultiplier(float Angle, float MaxAngle, float MinAngle, float MinSpeed);
     static bool StopCarIfNodesAreInvalid(CVehicle* pVehicle);
-    static float FindPercDependingOnDistToLink(CVehicle* pVehicle, CLinkAddress Link);
     static void FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X, float Center2Y, float Dir2X, float Dir2Y, float* pResultX,
                                        float* pResultY);
     static float FindMaxSteerAngle(CVehicle* pVehicle);
-    static bool IsAnyoneParking();
     static void RemoveDistantCars();
     static void PossiblyRemoveVehicle(CVehicle* pVehicle);
     static void RemoveCarsIfThePoolGetsFull();
     static bool PickNextNodeAccordingStrategy(CVehicle* pVehicle);
-    static bool PickNextNodeToChaseCar(CVehicle* pVehicle, float CarX, float CarY, float CarZ, CVehicle* pCarWeChase);
-    static bool PickNextNodeToFollowPath(CVehicle* pVehicle);
     static void PickNextNodeRandomly(CVehicle* pVehicle);
     static void JoinCarWithRoadAccordingToMission(CVehicle* pVehicle);
-    static uint8 JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, const CVector& TargetCoors, bool bUseClosestLane, bool bBoat);
-    static void ClipTargetOrientationToLink(CVehicle* pVehicle, CLinkAddress Link, int8 InvertDirLink, float* pTargetOrientation, float LinkCoorsX, float LinkCoorsY);
-    static void TestWhetherToFirePlaneGuns(CVehicle* pPlane, CEntity* pTargetEntity);
     static void SteerAIPlaneToCrashAndBurn(CAutomobile* pVeh);
     static void SteerAIHeliToCrashAndBurn(CAutomobile* pVeh);
-    static void FlyAIHeliInCertainDirection(CHeli* pHeli, float Orientation, float Distance, bool bSlowDownAtTarget);
-    static void GetAIHeliToAttackPlayer(CAutomobile* pVeh);
-    static void FireHeliRocketsAtTarget(CAutomobile* pVeh, CEntity* pTarget);
     static void SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pException, float TargetX, float TargetY, float* pSteerAngle, float* pGasPedal,
                                                       float* pBrakePedal, bool* pHandBrake);
-    static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* pVehicle, CEntity* pTargetEntity, float TargetX, float TargetY, float TargetVelX, float TargetVelY,
-                                                         float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
-    static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float TargetX, float TargetY, float TargetVelX, float TargetVelY, float* pSteerAngle,
-                                                              float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
     static void SteerAICarTowardsPointInEscort(CVehicle* pCar, CVehicle* pTargetCar, float OffsetX, float OffsetY, float* pSteerAngle, float* pGasPedal, float* pBrakePedal,
                                                bool* pHandBrake);
     // libGTASA's DWARF declares this (carctrl.h:280); no libGTASA unit defines it: a payment (#3499)

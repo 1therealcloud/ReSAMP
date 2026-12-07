@@ -44,8 +44,6 @@
 // the upside-down time before the event, the stolen cop car broadcast's period, the gang drive-by's abort range and
 // frequency (percent), the one-in-60 smoking anim, a driverless passenger's wait and wander speed, and the passenger's
 // remarks: every 16384 frames, on these speeds
-#define CAR_DRIVE_LOOK_AT_TARGET_CHANCE 5                 // real name unknown
-#define CAR_DRIVE_LOOK_AT_TARGET_TIME 3000                // real name unknown
 #define CAR_DRIVE_NUM_TEST_ANIMS 12                       // real name unknown: aTestAnimList's size
 #define CAR_DRIVE_UPSIDE_DOWN_TIME 2000                   // real name unknown
 #define CAR_DRIVE_STOLEN_COP_CAR_BROADCAST_TIME 2000      // real name unknown
@@ -452,7 +450,6 @@ public:
     virtual bool SetPedPosition(CPed* pPed);
     // Android's TaskCar.h:1338 and the DWARF; no unit defines it
     CVehicle* GetVehicle() const;
-    void TriggerIK(CPed* pPed);
     void AbortIK(CPed* pPed);
     // libGTASA's DWARF declares this (TaskCar.h:1297); no libGTASA unit defines it
     static CTask* CreateTask();

@@ -55,13 +55,11 @@ class CVehicle;
 #define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f
 
 // the respray's price (and its stat), the health below which a respray is charged for, the
-// police's call-off area, and the respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
+// respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
 // rise)
 #define RESPRAY_COST 100
 #define RESPRAY_COST_STAT 100.0f // SPRAYING_BUDGET's increment
 #define RESPRAY_CHARGE_HEALTH 970.0f
-#define RESPRAY_CALL_OFF_CHASE_DIST_SQR 64.0f
-#define RESPRAY_CALL_OFF_CHASE_MARGIN 10.0f
 #define RESPRAY_SMOKE_ALPHA 0.6f
 #define RESPRAY_SMOKE_SIZE 0.7f
 #define RESPRAY_SMOKE_LIFE 0.4f

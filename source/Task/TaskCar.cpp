@@ -1786,37 +1786,6 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive()
     }
 }
 
-// Drivers on an attacking mission now and then look at their target
-void CTaskSimpleCarDrive::TriggerIK(CPed* pPed)
-{
-    if (m_pTargetVehicle)
-    {
-        if (m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY || m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
-            m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY || m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE ||
-            m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP)
-        {
-            if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) < CAR_DRIVE_LOOK_AT_TARGET_CHANCE)
-                g_ikChainMan.LookAt("DriveCar", pPed, FindPlayerPed(0), CAR_DRIVE_LOOK_AT_TARGET_TIME, BONETAG_HEAD, NULL, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
-                                    LOOK_AT_DEFAULT_PRIORITY, false);
-        }
-        else if (m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMCAR_FARAWAY || m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMCAR_CLOSE)
-        {
-            if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) < CAR_DRIVE_LOOK_AT_TARGET_CHANCE)
-            {
-                if (m_pTargetVehicle->AutoPilot.pTargetEntity && m_pTargetVehicle->AutoPilot.pTargetEntity->GetIsTypeVehicle())
-                {
-                    if (((CVehicle*)m_pTargetVehicle->AutoPilot.pTargetEntity)->pDriver)
-                        g_ikChainMan.LookAt("DriveCar", pPed, ((CVehicle*)m_pTargetVehicle->AutoPilot.pTargetEntity)->pDriver, CAR_DRIVE_LOOK_AT_TARGET_TIME, BONETAG_HEAD, NULL,
-                                            false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
-                    else
-                        g_ikChainMan.LookAt("DriveCar", pPed, m_pTargetVehicle->AutoPilot.pTargetEntity, CAR_DRIVE_LOOK_AT_TARGET_TIME, -1, NULL, false, LOOK_AT_DEFAULT_SPEED,
-                                            LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
-                }
-            }
-        }
-    }
-}
-
 void CTaskSimpleCarDrive::AbortIK(CPed* pPed)
 {
     if (g_ikChainMan.IsLooking(pPed))
@@ -1978,8 +1947,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
         if (IsBopping())
             StopBopping();
     }
-    else
-        TriggerIK(pPed);
 
     // a passenger of the player's remarks on the driving, every 16384 frames (staggered by ped)
     if ((CTimer::m_FrameCounter + pPed->RandomSeed) % CAR_DRIVE_PASSENGER_REMARK_FRAMES == 0)

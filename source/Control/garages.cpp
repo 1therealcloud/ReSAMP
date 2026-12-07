@@ -388,12 +388,6 @@ void CGarage::Update(int32 MyIndex)
                             CGarages::LastGaragePlayerWasIn = MyIndex;
                         }
 
-                        if (FindPlayerVehicle() &&
-                            CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < RESPRAY_CALL_OFF_CHASE_DIST_SQR)
-                        {
-                            CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN, MinY - RESPRAY_CALL_OFF_CHASE_MARGIN, MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                        MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
-                        }
                         break;
 
                     case GSTATE_CLOSING:
@@ -414,8 +408,6 @@ void CGarage::Update(int32 MyIndex)
                             ((CAutomobile*)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
                             FindPlayerVehicle()->m_nVehicleFlags.bDisableParticles = true;
                         }
-                        CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN, MinY - RESPRAY_CALL_OFF_CHASE_MARGIN, MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                    MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
                         break;
 
                     case GSTATE_CLOSED:
@@ -537,8 +529,6 @@ void CGarage::Update(int32 MyIndex)
                                     FindPlayerVehicle()->m_nVehicleFlags.bHasBeenResprayed = true;
                                 }
                             }
-                            CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN, MinY - RESPRAY_CALL_OFF_CHASE_MARGIN, MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                        MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
                         }
                         break;
 

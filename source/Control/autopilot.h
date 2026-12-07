@@ -163,7 +163,6 @@ public:
     uint32 TempActionFinish;                // 0x2c
     uint32 LastTimeWeStartedTempActReverse; // 0x30
     uint8 WhatToTryForReverse;              // 0x34
-    uint8 NumTimesWantingToChangeNodes;     // 0x35
     float ActualSpeed;                      // 0x38
     float MaxSpeedBuffer;                   // 0x3c
     uint8 CruiseSpeed;                      // 0x40
@@ -221,7 +220,6 @@ public:
         SpeedFromNodes = 0;
         SpeedMultiplier = 1.0f;
         RecordingNumber = -1;
-        NumTimesWantingToChangeNodes = 0;
         bWarnTargetEntity = false;
         AISwitchToStraightLineDistance = AUTOPILOT_DEFAULT_SWITCH_DISTANCE;
         LastTimeWeStartedTempActReverse = 0;

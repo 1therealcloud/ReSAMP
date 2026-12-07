@@ -226,9 +226,6 @@ public:
     static void TestForUnusedModels();
     static void TestForUnusedModels(CPtrList& list, int32* modelCounts);
     static void RemoveEntityInsteadOfProcessingIt(CEntity* pEntityToRemove);
-    static void CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY);
-    static void CallOffChaseForAreaSectorListVehicles(CPtrList& list, float MinX, float MinY, float MaxX, float MaxY, float BiggerMinX, float BiggerMinY, float BiggerMaxX,
-                                                      float BiggerMaxY);
     static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 };
 

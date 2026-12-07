@@ -178,20 +178,7 @@ void CHeli::ProcessControl()
     {
         CPhysical* pSearchLightTarget;
 
-        if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR &&
-            !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI || FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE)))
-        {
-            bDoSearchLight = true;
-            bFireSearchLightGun = true;
-            pSearchLightTarget = (CPhysical*)FindPlayerEntity();
-        }
-        else if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_FOLLOW_ENTITY && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
-        {
-            bDoSearchLight = true;
-            bFireSearchLightGun = false;
-            pSearchLightTarget = (CPhysical*)AutoPilot.pTargetEntity;
-        }
-        else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_POLMAV && m_bSearchLightOn)
+        if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_POLMAV && m_bSearchLightOn)
         {
             bDoSearchLight = true;
             bFireSearchLightGun = false;

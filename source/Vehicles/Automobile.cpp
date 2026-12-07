@@ -3368,30 +3368,6 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             ScanForCrimes();
     }
 
-    if (m_nVehicleFlags.bCanPark && !m_nVehicleFlags.bParking && VehicleCreatedBy != MISSION_VEHICLE && AutoPilot.Mission == CAutoPilot::MISSION_CRUISE &&
-        ((CTimer::m_FrameCounter + RandomSeed) & 15) == 0 && GetModelIndex() != MODEL_TAXI && GetModelIndex() != MODEL_CABBIE)
-    {
-        const CVector& vPos = GetPosition();
-        const CVector& vForward = GetMatrix().GetForward();
-        const CVector& vRight = GetMatrix().GetRight();
-        const float fForwardDist = 10.0f;
-        const float fRightDist = 3.0f;
-        CVector vTargetPos = vPos + vForward * fForwardDist + vRight * fRightDist;
-
-        CColPoint colPoint;
-        CEntity* pHitEntity = NULL;
-        if (CWorld::ProcessLineOfSight(vPos, vTargetPos, colPoint, pHitEntity, true, true, true, false, false, false, false, false))
-        {
-            if (pHitEntity == this)
-                CCarAI::GetCarToParkAtCoors(this, &vTargetPos);
-        }
-        else
-        {
-            // the two calls are tail-merged into one (the line table puts it on the pHitEntity test's line)
-            CCarAI::GetCarToParkAtCoors(this, &vTargetPos);
-        }
-    }
-
     bool bPlayerRemote = false;
     int32 IndexOfRemotePlayer = -1;
 
@@ -3551,7 +3527,6 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
         case STATUS_GHOST:
             CCarAI::UpdateCarAI(this);
             CCarCtrl::SteerAICarWithPhysics(this);
-            CCarCtrl::ReconsiderRoute(this);
             PlayHornIfNecessary();
 
             if (m_nVehicleFlags.bIsBeingCarJacked)
@@ -5540,22 +5515,6 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     if (!m_nVehicleFlags.bCanBeDamaged)
     {
         return;
-    }
-
-    if (GetVehicleType() == VEHICLE_TYPE_PLANE && GetStatus() != STATUS_PLAYER)
-    {
-        switch (AutoPilot.Mission)
-        {
-            case CAutoPilot::MISSION_PLANE_FLYTOCOORS:
-            case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER:
-            case CAutoPilot::MISSION_PLANE_FLYINDIRECTION:
-            case CAutoPilot::MISSION_PLANE_FOLLOW_ENTITY:
-            case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE:
-            case CAutoPilot::MISSION_PLANE_DOG_FIGHT_ENTITY:
-            case CAutoPilot::MISSION_PLANE_DOG_FIGHT_PLAYER:
-                AutoPilot.Mission = CAutoPilot::MISSION_PLANE_CRASH_AND_BURN;
-                return;
-        }
     }
 
     if (!bNoExplosion)

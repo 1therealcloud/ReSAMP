@@ -39,178 +39,10 @@
 const float CCarAI::ms_fAchievePointRadius = 3.0f;
 const float CCarAI::ms_fAccurateAchievePointRadius = 1.0f;
 
-float CCarAI::FindSwitchDistanceClose(CVehicle* pVehicle)
-{
-    return pVehicle->AutoPilot.AISwitchToStraightLineDistance;
-}
-
 // 0x41C050: here, before AddPoliceCarOccupants, where Android has it after TellCarToFollowOtherCar
 void CCarAI::CarHasReasonToStop(CVehicle* pVehicle)
 {
     pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-}
-
-void CCarAI::TellOccupantsToLeaveCar(CVehicle* pVehicle)
-{
-    if (pVehicle->pDriver)
-    {
-        pVehicle->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveCar(pVehicle, 0, 0, true, false), false);
-    }
-
-    int iTime = CARAI_LEAVE_CAR_FIRST_DELAY;
-    for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
-    {
-        if (pVehicle->pPassengers[i])
-        {
-            pVehicle->pPassengers[i]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveCar(pVehicle, 0, 0, true, false), false);
-            iTime += CGeneral::GetRandomNumberInRange(CARAI_LEAVE_CAR_DELAY_MIN, CARAI_LEAVE_CAR_DELAY_MAX);
-        }
-    }
-}
-
-bool CCarAI::EntitiesGoHeadOn(CEntity* pEnt1, CEntity* pEnt2)
-{
-    CVector Diff = pEnt1->GetPosition() - pEnt2->GetPosition();
-    Diff.Normalise();
-
-    if (DotProduct(Diff, pEnt1->GetForward()) > -CARAI_HEADON_DOT)
-        return false;
-    if (DotProduct(Diff, pEnt2->GetForward()) < CARAI_HEADON_DOT)
-        return false;
-
-    return true;
-}
-
-float CCarAI::GetCarToGoToCoors(CVehicle* pVehicle, CVector* pTargetCoors, const int iDrivingStyle, const bool bSetCruiseSpeed)
-{
-    switch (pVehicle->AutoPilot.Mission)
-    {
-        case CAutoPilot::MISSION_PARK_PERPENDICULAR:
-        case CAutoPilot::MISSION_PARK_PARALLEL:
-        case CAutoPilot::MISSION_PARK_PERPENDICULAR_2:
-        case CAutoPilot::MISSION_PARK_PARALLEL_2:
-            return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
-                                (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
-        default:
-            if ((pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_GOTOCOORDINATES && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE) ||
-                ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > CARAI_GOTO_TARGET_MOVED_DIST ||
-                ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > CARAI_GOTO_TARGET_MOVED_DIST)
-            {
-                pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
-                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-                if (bSetCruiseSpeed)
-                    pVehicle->AutoPilot.CruiseSpeed = CARAI_GOTO_CRUISE_SPEED;
-                pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-                if (pVehicle->GetStatus() != STATUS_GHOST)
-                    pVehicle->SetStatus(STATUS_PHYSICS);
-                pVehicle->AutoPilot.Mission = CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false) ? CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE
-                                                                                                                              : CAutoPilot::MISSION_GOTOCOORDINATES;
-            }
-            break;
-    }
-    return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
-                        (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
-}
-
-float CCarAI::GetCarToGoToCoorsStraightLine(CVehicle* pVehicle, CVector* pTargetCoors, const int iDrivingStyle, const bool bSetCruiseSpeed)
-{
-    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE)
-    {
-        if (ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > CARAI_GOTO_STRAIGHTLINE_TARGET_MOVED_DIST ||
-            ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > CARAI_GOTO_STRAIGHTLINE_TARGET_MOVED_DIST)
-            pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
-    }
-    else
-    {
-        pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
-        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-        if (bSetCruiseSpeed)
-            pVehicle->AutoPilot.CruiseSpeed = CARAI_GOTO_CRUISE_SPEED;
-        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-        if (pVehicle->GetStatus() != STATUS_GHOST)
-            pVehicle->SetStatus(STATUS_PHYSICS);
-        pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
-        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
-    }
-    return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
-                        (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
-}
-
-float CCarAI::GetCarToGoToCoorsAccurate(CVehicle* pVehicle, CVector* pTargetCoors, const int iDrivingStyle, const bool bSetCruiseSpeed)
-{
-    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE || pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE)
-    {
-        if (ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > CARAI_GOTO_STRAIGHTLINE_TARGET_MOVED_DIST ||
-            ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > CARAI_GOTO_STRAIGHTLINE_TARGET_MOVED_DIST)
-            pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
-    }
-    else
-    {
-        pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
-        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-        if (bSetCruiseSpeed)
-            pVehicle->AutoPilot.CruiseSpeed = CARAI_GOTO_CRUISE_SPEED;
-        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-        if (pVehicle->GetStatus() != STATUS_GHOST)
-            pVehicle->SetStatus(STATUS_PHYSICS);
-        pVehicle->AutoPilot.Mission = CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false) ? CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE
-                                                                                                                      : CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE;
-    }
-    return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
-                        (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
-}
-
-float CCarAI::GetCarToGoToCoorsRacing(CVehicle* pVehicle, CVector* pTargetCoors, const int iDrivingStyle, const bool bSetCruiseSpeed)
-{
-    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_RACING || pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE)
-    {
-        if (ABS(pTargetCoors->x - pVehicle->AutoPilot.TargetCoors.x) > CARAI_GOTO_STRAIGHTLINE_TARGET_MOVED_DIST ||
-            ABS(pTargetCoors->y - pVehicle->AutoPilot.TargetCoors.y) > CARAI_GOTO_STRAIGHTLINE_TARGET_MOVED_DIST)
-            pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
-    }
-    else
-    {
-        pVehicle->AutoPilot.DrivingMode = iDrivingStyle;
-        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-        if (bSetCruiseSpeed)
-            pVehicle->AutoPilot.CruiseSpeed = CARAI_GOTO_CRUISE_SPEED;
-        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-        if (pVehicle->GetStatus() != STATUS_GHOST)
-            pVehicle->SetStatus(STATUS_PHYSICS);
-        pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
-        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_RACING;
-        CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false);
-    }
-    return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
-                        (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
-}
-
-float CCarAI::GetCarToParkAtCoors(CVehicle* pVehicle, CVector* pTargetCoors)
-{
-    GetCarToGoToCoors(pVehicle, pTargetCoors, CAutoPilot::DRIVINGMODE_STOPFORCARS, true);
-    pVehicle->m_nVehicleFlags.bParking = true;
-    pVehicle->AutoPilot.CruiseSpeed = CARAI_PARK_CRUISE_SPEED;
-    return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
-                        (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
-}
-
-void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
-{
-    if (!FindPlayerVehicle() && FindPlayerPed()->m_vecMoveSpeed.Magnitude() < CARAI_CHASE_PLAYER_STILL_SPEED)
-    {
-        if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < CARAI_CHASE_PLAYER_STILL_DIST)
-            pVehicle->AutoPilot.CruiseSpeed = MIN(pVehicle->AutoPilot.CruiseSpeed, CARAI_CHASE_PLAYER_STILL_CRUISE_SPEED);
-    }
-}
-
-int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
-{
-    return CGeneral::GetRandomNumberInRange(CARAI_POLICE_SPEED_CLEAN_MIN, CARAI_POLICE_SPEED_CLEAN_MAX);
-}
-
-void CCarAI::MellowOutChaseSpeedBoat(CVehicle* pVehicle)
-{
-    pVehicle->AutoPilot.CruiseSpeed = CARAI_POLICE_BOAT_SPEED_CLEAN;
 }
 
 void CCarAI::MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren)
@@ -352,12 +184,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
         pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
     }
 
-    if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_NONE &&
-        pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_STOP_FOREVER && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP &&
-        pVehicle->AutoPilot.CruiseSpeed != 0 && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_PROTECTION_REAR &&
-        pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_PROTECTION_FRONT && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_ESCORT_LEFT &&
-        pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_ESCORT_RIGHT && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_ESCORT_REAR &&
-        pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_ESCORT_FRONT && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_FOLLOWCAR_CLOSE)
+    if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_NONE && pVehicle->AutoPilot.CruiseSpeed != 0)
     {
         if (CTimer::GetTimeInMilliseconds() - pVehicle->m_LastCollisionTime > CARAI_RECENT_COLLISION_TIME)
             pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
@@ -428,21 +255,6 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
         }
     }
 
-    if (!(pVehicle->RandomSeed & CARAI_NOT_MOVING_SEED_MASK) && CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeMoving > CARAI_NOT_MOVING_TIME &&
-        CTimer::GetPreviousTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeMoving <= CARAI_NOT_MOVING_TIME)
-    {
-        if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
-        {
-            if (!CTrafficLights::ShouldCarStopForBridge(pVehicle))
-            {
-                CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
-                pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
-                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_REVERSE;
-                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_NOT_MOVING_REVERSE_TIME;
-            }
-        }
-    }
-
     // the up vector's z read in place, where Android has GetUp().z: carai.cpp's run of copies has no
     // CMatrix::GetUp (the original's first is carctrl.cpp's, 420880), so the original's didn't call it (#3751)
     if (pVehicle->GetMatrix().zz < -CARAI_UPSIDE_DOWN_UP_Z)
@@ -450,103 +262,14 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
         pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
         pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_UPSIDE_DOWN_WAIT_TIME;
     }
-    if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE || pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_BOOST_USE_STEERING_ANGLE)
-    {
-        switch (pVehicle->AutoPilot.Mission)
-        {
-            case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
-            case CAutoPilot::MISSION_RAMPLAYER_CLOSE:
-            case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
-            case CAutoPilot::MISSION_BLOCKPLAYER_CLOSE:
-            case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
-            case CAutoPilot::MISSION_APPROACHPLAYER_CLOSE:
-                if (FindPlayerVehicle())
-                {
-                    CVector FrontPlayer = FindPlayerVehicle()->GetMatrix().GetForward();
-                    FrontPlayer.z = 0.0f;
-                    FrontPlayer.Normalise();
-                    CVector FrontCar = pVehicle->GetForward();
-                    FrontCar.z = 0.0f;
-                    FrontCar.Normalise();
-
-                    if (FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude() && FindPlayerSpeed().Magnitude() > CARAI_OVERTAKE_PLAYER_MIN_SPEED &&
-                        FindPlayerVehicle()->GetMatrix().GetForward().x * pVehicle->GetMatrix().GetForward().x +
-                                FindPlayerVehicle()->GetMatrix().GetForward().y * pVehicle->GetMatrix().GetForward().y >
-                            0.0f)
-                    {
-                        dX1 = pVehicle->GetPosition().x - FindPlayerCoors().x;
-                        dY1 = pVehicle->GetPosition().y - FindPlayerCoors().y;
-                        Length1 = CMaths::Sqrt(dX1 * dX1 + dY1 * dY1);
-                        dX2 = FindPlayerSpeed().x;
-                        dY2 = FindPlayerSpeed().y;
-                        Length2 = CMaths::Sqrt(dX2 * dX2 + dY2 * dY2);
-
-                        if (dX1 * dX2 + dY1 * dY2 > Length1 * CARAI_OVERTAKE_BEHIND_COS * Length2)
-                        {
-                            if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() > CARAI_OVERTAKE_WAIT_DIST)
-                            {
-                                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-                                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_OVERTAKE_TIME;
-                            }
-
-                            if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < CARAI_OVERTAKE_BOOST_DIST &&
-                                DotProduct(FrontPlayer, FrontCar) > CARAI_OVERTAKE_BOOST_DOT && FindPlayerSpeed().Magnitude() > CARAI_OVERTAKE_BOOST_PLAYER_SPEED &&
-                                pVehicle->GetMoveSpeed().Magnitude() < FindPlayerSpeed().Magnitude() - CARAI_OVERTAKE_BOOST_SPEED_MARGIN)
-                            {
-                                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_BOOST_USE_STEERING_ANGLE;
-                                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_OVERTAKE_TIME;
-
-                                CVector TargetCoors = FindPlayerCoors() + FindPlayerSpeed() * CARAI_OVERTAKE_AIM_AHEAD;
-                                float TargetOrientation = CGeneral::GetATanOfXY(TargetCoors.x - pVehicle->GetPosition().x, TargetCoors.y - pVehicle->GetPosition().y);
-                                float CarOrientation = CGeneral::GetATanOfXY(pVehicle->GetMatrix().GetForward().x, pVehicle->GetMatrix().GetForward().y);
-                                float AngleDiff = TargetOrientation - CarOrientation;
-
-                                while (AngleDiff < -PI)
-                                    AngleDiff += TWOPI;
-                                while (AngleDiff > PI)
-                                    AngleDiff -= TWOPI;
-
-                                float MaxSteerAngle = CCarCtrl::FindMaxSteerAngle(pVehicle);
-                                if (AngleDiff < -MaxSteerAngle)
-                                    AngleDiff = -MaxSteerAngle;
-                                if (AngleDiff > MaxSteerAngle)
-                                    AngleDiff = MaxSteerAngle;
-                                pVehicle->SetSteerAngle(AngleDiff);
-                            }
-                        }
-                    }
-
-                    if (DotProduct(FrontPlayer, FrontCar) < -CARAI_HEADON_TURN_DOT && FindPlayerSpeed().Magnitude() > CARAI_HEADON_TURN_PLAYER_SPEED &&
-                        (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < CARAI_HEADON_TURN_DIST)
-                    {
-                        float Side = DotProduct(FindPlayerCoors() - pVehicle->GetPosition(), pVehicle->GetRight());
-
-                        if (pVehicle->GetMoveSpeed().Magnitude() > CARAI_HEADON_TURN_MIN_SPEED)
-                        {
-                            if (CMaths::Abs(Side) < CARAI_HEADON_TURN_MAX_SIDE)
-                            {
-                                if (Side < 0.0f)
-                                    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_HANDBRAKETURNLEFT;
-                                else
-                                    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_HANDBRAKETURNRIGHT;
-                            }
-                            pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_HEADON_TURN_TIME;
-                        }
-                    }
-                }
-                break;
-        }
-    }
-
     if (pVehicle->m_nVehicleFlags.bSirenOrAlarm)
     {
         if (((CGeneral::GetRandomNumber() ^ pVehicle->RandomSeed) & CARAI_SIREN_HORN_MASK) == CARAI_SIREN_HORN_VALUE)
             pVehicle->m_cHorn = CARAI_SIREN_HORN_TIME;
     }
 
+    // sa-mp: nothing cruises, so no node speed multiplier
     float DesiredMultiplier = 1.0f, MaxChange;
-    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
-        DesiredMultiplier = CCarCtrl::FindSpeedMultiplierWithSpeedFromNodes(pVehicle->AutoPilot.SpeedFromNodes);
 
     MaxChange = CTimer::GetTimeStep() * CARAI_SPEED_MULT_CHANGE_RATE;
     if (ABS(pVehicle->AutoPilot.SpeedMultiplier - DesiredMultiplier) < MaxChange)
