@@ -416,13 +416,10 @@ void CPed::Initialise()
 void CPed::SetCharCreatedBy(const uint8 a)
 {
     CharCreatedBy = a;
-    SetPedDefaultDecisionMaker();
     if (CharCreatedBy == MISSION_CHAR)
     {
         GetPedIntelligence()->SetSeeingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
         GetPedIntelligence()->SetHearingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
-        if (!IsPlayer())
-            GetPedIntelligence()->SetInformRespectedFriends(0.0f, 0);
     }
 }
 
@@ -440,7 +437,6 @@ void CPed::SetModelIndex(uint32 index)
     SetPedStats(pModelInfo->GetDefaultPedStats());
     m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
 
-    SetPedDefaultDecisionMaker();
 
     if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) || CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
         m_MoneyCarried = 20 + CGeneral::GetRandomNumber() % 50;
@@ -467,16 +463,6 @@ void CPed::SetModelIndex(uint32 index)
 void CPed::SetPedStats(ePedStats nIndex)
 {
     m_pPedStats = CPedStats::GetPedStatInfo(nIndex);
-}
-
-void CPed::SetPedDefaultDecisionMaker()
-{
-    if (IsPlayer())
-        m_pPedIntelligence->SetPedDecisionMakerType(CDecisionMakerTypes::PLAYER_DECISION_MAKER);
-    else if (CharCreatedBy != MISSION_CHAR)
-        m_pPedIntelligence->SetPedDecisionMakerType(m_pPedStats->m_iDefaultDecisionMaker);
-    else
-        GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
 }
 
 void CPed::Update() {}

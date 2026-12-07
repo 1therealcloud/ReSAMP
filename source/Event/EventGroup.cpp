@@ -58,36 +58,17 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
     }
 }
 
-// Run the event's side effects on the ped (informing its group, respected friends and vehicle occupants, the look-at,
-// the script record) when it affects the ped, then store a clone if the ped will respond to it and there's room.
+// Record the event for the script when it affects the ped, then store a clone if the ped will respond to it and
+// there's room.
 // Without a ped (the global group) the event is always stored
 CEvent* CEventGroup::Add(CEvent& rEvent, const bool bForcePersistence)
 {
     if (m_pPed)
     {
-        bool bAcceptEvent = true;
-        bool bInformFrnds = false;
-        bool bLookAt = false;
-        if (rEvent.HasEditableResponse())
-        {
-            CEventEditableResponse& rEventEditableResponse = (CEventEditableResponse&)rEvent;
-            bInformFrnds = rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS);
-            bLookAt = rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD);
-            rEventEditableResponse.ComputeResponseTaskType(m_pPed, false);
-            if (!rEventEditableResponse.WillRespond() && !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && rEventEditableResponse.m_bWitnessedFirstHand))
-                bAcceptEvent = false;
-        }
+        // sa-mp: no decision makers, so no response: only damage the ped took itself is kept
+        const bool bAcceptEvent = !rEvent.HasEditableResponse() || (rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventEditableResponse&)rEvent).m_bWitnessedFirstHand);
         if (!rEvent.AffectsPed(m_pPed))
             return NULL;
-        if (rEvent.HasEditableResponse())
-        {
-            CEventEditableResponse& rEventEditableResponse = (CEventEditableResponse&)rEvent;
-            if (bInformFrnds && !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage&)rEvent).GetIsStealthMode()))
-                rEventEditableResponse.InformRespectedFriends(m_pPed);
-            if (bLookAt)
-                rEventEditableResponse.TriggerLookAt(m_pPed);
-            rEventEditableResponse.InformVehicleOccupants(m_pPed);
-        }
         m_pPed->GetPedIntelligence()->RecordEventForScript(rEvent.GetEventType(), rEvent.GetEventPriority());
         if (!bAcceptEvent)
             return NULL;

@@ -426,7 +426,6 @@ public:
     static void Initialise();
     static void Shutdown();
     void SetPedStats(ePedStats nIndex);
-    void SetPedDefaultDecisionMaker();
     static void Update();
     bool IsPointerValid();
     void SortPeds(CPed** apPeds, int32 nStartIndex, int32 nEndIndex);

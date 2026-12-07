@@ -211,285 +211,6 @@ public:
     void ScanForCollisionEvents(CPed& ped, CEventGroup* pEventGroup);
 };
 
-class CDecision
-{
-    friend class CDecisionMaker;
-
-public:
-    // the responses one decision chooses among
-    enum
-    {
-        MAX_NUM_CHOICES = 6
-    };
-
-private:
-    CTaskTypes::eTaskType m_tasks[MAX_NUM_CHOICES]; // 0x00
-    uint8 m_probs[MAX_NUM_CHOICES][4];              // 0x18: per event source (CEventSource's EVENT_SOURCE_*)
-    bool m_bools[MAX_NUM_CHOICES][2];               // 0x30: whether the response applies on foot, in a vehicle
-public:
-    CDecision();
-    CDecision(const CDecision&);
-    CDecision& operator=(const CDecision& src)
-    {
-        From(src);
-        return *this;
-    }
-    void Set(int* pTasks, float (*probs)[4], int (*bools)[2], float (*facialProbs)[6]);
-    void Add(const int iTaskType, float* pProbs, int* pBools);
-    void SetDefault();
-    bool HasResponse() const;
-
-private:
-    void From(const CDecision& src);
-    void MakeDecision(const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1, const int iTaskTypeToReject2, const int iTaskTypeToReject3,
-                      const int iTaskTypeToSeek, int16& iTask, int16& iFacialTask) const;
-};
-
-class CDecisionSimple
-{
-    CTaskTypes::eTaskType m_tasks[CDecision::MAX_NUM_CHOICES]; // 0x00
-    float m_probs[CDecision::MAX_NUM_CHOICES];                 // 0x18
-    int m_iSize;                                               // 0x30
-public:
-    CDecisionSimple()
-    {
-        for (int i = 0; i < CDecision::MAX_NUM_CHOICES; i++)
-        {
-            m_tasks[i] = CTaskTypes::TASK_NONE;
-            m_probs[i] = 0;
-        }
-    }
-    CDecisionSimple(const CDecisionSimple&);
-    ~CDecisionSimple() {}
-    CDecisionSimple& operator=(const CDecisionSimple&);
-    void Set(int* pTasks, uint8* pProbs, const int iSize);
-    void SetDefault();
-    void MakeDecision(const int iTaskTypeToSeek, int16& iTaskType, int& index) const;
-
-private:
-    void From(const CDecisionSimple&);
-};
-
-class CDecisionMaker
-{
-    friend class CDecisionMakerTypes;
-
-public:
-    // one decision per event the decision makers respond to (m_eventIndices' values)
-    enum
-    {
-        MAX_NUM_DECISIONS = 41
-    };
-
-private:
-    CDecision m_decisions[MAX_NUM_DECISIONS];
-
-public:
-    CDecisionMaker()
-    {
-        SetDefault();
-    }
-    CDecisionMaker(const CDecisionMaker&);
-    ~CDecisionMaker() {}
-    CDecisionMaker& operator=(const CDecisionMaker& src);
-    void AddDecision(const int index, const CDecision& decision);
-    void FlushDecision(const int index);
-    void AddEventResponse(const int index, const int iTaskType, float* pProbs, int* pBools);
-    void SetDefault();
-    bool HasResponse(const int index) const;
-
-private:
-    void From(const CDecisionMaker& src);
-    void MakeDecision(const int index, const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1, const int iTaskTypeToReject2, const int iTaskTypeToReject3,
-                      const int iTaskTypeToSeek, int16& iTask, int16& iFacialTask) const;
-};
-
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        DECISION_MAKER_PED_GROUPMEMBER,
-        DECISION_MAKER_PED_COP,
-        DECISION_MAKER_PED_RANDOM1,
-        DECISION_MAKER_PED_RANDOM2,
-        DECISION_MAKER_PED_RANDOM3,
-        DECISION_MAKER_PED_FIREMAN,
-        DECISION_MAKER_PED_EMPTY,
-        DECISION_MAKER_PED_INDOORS,
-        DECISION_MAKER_GROUP_RANDOM_AGGRESSIVE,
-        DECISION_MAKER_GROUP_RANDOM_PASSIVE,
-        DECISION_MAKER_MISSION0,
-        DECISION_MAKER_MISSION1,
-        DECISION_MAKER_MISSION2,
-        DECISION_MAKER_MISSION3,
-        DECISION_MAKER_MISSION4,
-        DECISION_MAKER_MISSION5,
-        DECISION_MAKER_MISSION6,
-        DECISION_MAKER_MISSION7,
-        DECISION_MAKER_MISSION8,
-        DECISION_MAKER_MISSION9,
-        MAX_NUM_DECISION_MAKER_TYPES
-    };
-    enum
-    {
-        DEFAULT_DECISION_MAKER = -1,
-        PLAYER_DECISION_MAKER = -2
-    };
-    int m_iNoOfDecisionMakers;                                     // 0x0000
-    CDecisionMaker m_decisionMakers[MAX_NUM_DECISION_MAKER_TYPES]; // 0x0004
-    static bool m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
-    static uint16 ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
-    static uint8 m_types[MAX_NUM_DECISION_MAKER_TYPES];
-
-private:
-    int m_eventIndices[96];                               // 0xc034
-    CDecisionMaker m_defaultRandomPedDecisionMaker;       // 0xc1b4
-    CDecisionMaker m_defaultMissionPedDecisionMaker;      // 0xcb50
-    CDecisionMaker m_defaultPlayerPedDecisionMaker;       // 0xd4ec
-    CDecisionMaker m_defaultRandomPedGroupDecisionMaker;  // 0xde88
-    CDecisionMaker m_defaultMissionPedGroupDecisionMaker; // 0xe824
-    static CDecisionMakerTypes* m_pPedDecisionTypes;
-
-public:
-    static CDecisionMakerTypes* GetDecisionMakerTypes()
-    {
-        if (!m_pPedDecisionTypes)
-            m_pPedDecisionTypes = new CDecisionMakerTypes;
-        return m_pPedDecisionTypes;
-    }
-    ~CDecisionMakerTypes();
-    void Init()
-    {
-        Flush();
-    }
-    void Flush();
-    // no indexToReplace: takes the first free slot
-    int AddDecisionMaker(const CDecisionMaker& decisionMaker, const uint8 iType, const bool bDecisionMakerForMission);
-    void RemoveDecisionMaker(const int iDecisionMakerIndex);
-    void AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType, float* pProbs, int* pBools);
-    void SetDefaultRandomPedDecisionMaker(const CDecisionMaker& decisionMaker);
-    void SetDefaultMissionPedDecisionMaker(const CDecisionMaker& decisionMaker);
-    void SetDefaultPlayerPedDecisionMaker(const CDecisionMaker& decisionMaker);
-    void SetDefaultRandomPedGroupDecisionMaker(const CDecisionMaker& decisionMaker);
-    void SetDefaultMissionPedGroupDecisionMaker(const CDecisionMaker& decisionMaker);
-    void MakeDecision(const CPed& ped, const int iEventType, const int iEventSourceType, const bool bInVehicle, const int iTaskToAvoid1, const int iTaskToAvoid2,
-                      const int iTaskToAvoid3, const int iTaskToSeek, const bool bUseInGroupDecisionMaker, int16& iTaskType, int16& iFacialTaskType) const;
-    bool HasResponse(const CPed& ped, const int* pEventTypes, const int iNoOfEventTypes) const;
-    void LoadEventIndices();
-    int GetEventIndex(const int iEventType) const;
-
-private:
-    CDecisionMakerTypes() : m_iNoOfDecisionMakers(0)
-    {
-        for (int i = 0; i < MAX_NUM_DECISION_MAKER_TYPES; i++)
-        {
-            m_bIsActive[i] = false;
-            ScriptReferenceIndex[i] = 1;
-            m_types[i] = 0;
-        }
-    }
-    void LoadEventIndices(int* pMap, const char* pName);
-};
-
-inline CDecisionMaker& CDecisionMaker::operator=(const CDecisionMaker& src)
-{
-    From(src);
-    return *this;
-}
-
-inline void CDecisionMaker::MakeDecision(const int index, const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1, const int iTaskTypeToReject2,
-                                         const int iTaskTypeToReject3, const int iTaskTypeToSeek, int16& iTask, int16& iFacialTask) const
-{
-    const CDecision& decision = m_decisions[index];
-    decision.MakeDecision(iEventSourceType, bInVehicle, iTaskTypeToReject1, iTaskTypeToReject2, iTaskTypeToReject3, iTaskTypeToSeek, iTask, iFacialTask);
-}
-
-inline void CDecisionMaker::AddDecision(const int index, const CDecision& decision)
-{
-    m_decisions[index] = decision;
-}
-
-inline void CDecisionMaker::FlushDecision(const int index)
-{
-    m_decisions[index].SetDefault();
-}
-
-inline void CDecisionMaker::AddEventResponse(const int index, const int iTaskType, float* pProbs, int* pBools)
-{
-    m_decisions[index].Add(iTaskType, pProbs, pBools);
-}
-
-inline bool CDecisionMaker::HasResponse(const int index) const
-{
-    const CDecision& decision = m_decisions[index];
-    return decision.HasResponse();
-}
-
-inline void CDecisionMaker::SetDefault()
-{
-    int i;
-    for (i = 0; i < MAX_NUM_DECISIONS; i++)
-    {
-        m_decisions[i].SetDefault();
-    }
-}
-
-inline void CDecisionMakerTypes::Flush() {}
-
-inline void CDecisionMaker::From(const CDecisionMaker& src)
-{
-    int i;
-    for (i = 0; i < MAX_NUM_DECISIONS; i++)
-    {
-        m_decisions[i] = src.m_decisions[i];
-    }
-}
-
-inline void CDecisionMakerTypes::SetDefaultRandomPedDecisionMaker(const CDecisionMaker& decisionMaker)
-{
-    m_defaultRandomPedDecisionMaker = decisionMaker;
-}
-
-inline void CDecisionMakerTypes::SetDefaultMissionPedDecisionMaker(const CDecisionMaker& decisionMaker)
-{
-    m_defaultMissionPedDecisionMaker = decisionMaker;
-}
-
-inline void CDecisionMakerTypes::SetDefaultPlayerPedDecisionMaker(const CDecisionMaker& decisionMaker)
-{
-    m_defaultPlayerPedDecisionMaker = decisionMaker;
-}
-
-inline void CDecisionMakerTypes::SetDefaultRandomPedGroupDecisionMaker(const CDecisionMaker& decisionMaker)
-{
-    m_defaultRandomPedGroupDecisionMaker = decisionMaker;
-}
-
-inline void CDecisionMakerTypes::SetDefaultMissionPedGroupDecisionMaker(const CDecisionMaker& decisionMaker)
-{
-    m_defaultMissionPedGroupDecisionMaker = decisionMaker;
-}
-
-inline int CDecisionMakerTypes::GetEventIndex(const int iEventType) const
-{
-    return m_eventIndices[iEventType];
-}
-
-class CDecisionMakerTypesFileLoader
-{
-public:
-    static char* ms_ped_DM_Names[];
-    static char* ms_grp_DM_Names[];
-    CDecisionMakerTypesFileLoader();
-    ~CDecisionMakerTypesFileLoader();
-    static void LoadDefaultDecisionMaker();
-    // no indexToReplace
-    static int LoadDecisionMaker(const char* pFileName, const uint8 iType, const bool bDecisionMakerForMission);
-    static bool LoadDecisionMaker(const char* pFileName, CDecisionMaker& decisionMaker);
-    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
-};
-
 class CPedIntelligence
 {
     friend class CRunningScript;
@@ -497,25 +218,21 @@ class CPedIntelligence
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;                   // 0x34
     CEventGroup m_eventGroup;                       // 0x68
-    int m_iDecisionMakerType;                       // 0xB4
-    int m_iDecisionMakerTypeInGroup;                // 0xB8
-    float m_fHearingRange;                          // 0xBC
-    float m_fSeeingRange;                           // 0xC0
-    int m_iMaxNumFriendsToInform;                   // 0xC4
-    float m_fMaxInformFriendDistance;               // 0xC8
-    float m_fFollowNodeThresholdDistance;           // 0xCC
-    int8 m_iNextEventResponseSequence;              // 0xD0
-    uint8 m_iHighestPriorityEventType;              // 0xD1
-    uint8 m_iHighestPriorityEventPriority;          // 0xD2
-    CVehicleScanner m_vehicleScanner;               // 0xD4
-    CPedScanner m_pedScanner;                       // 0x124
-    CEventScanner m_eventScanner;                   // 0x18C
-    CCollisionEventScanner m_collisionEventScanner; // 0x260
-    CPedStuckChecker m_stuckChecker;                // 0x264
-    int m_iStaticCounter;                           // 0x274
-    uint32 m_iNumFramesWithoutCollision;            // 0x278
-    CVector m_vPedPositionAtFirstCollision;         // 0x27C
-    CEntity* m_pInterestingEntities[3];             // 0x288
+    float m_fHearingRange;                          // 0xB4
+    float m_fSeeingRange;                           // 0xB8
+    float m_fFollowNodeThresholdDistance;           // 0xBC
+    int8 m_iNextEventResponseSequence;              // 0xC0
+    uint8 m_iHighestPriorityEventType;              // 0xC1
+    uint8 m_iHighestPriorityEventPriority;          // 0xC2
+    CVehicleScanner m_vehicleScanner;               // 0xC4
+    CPedScanner m_pedScanner;                       // 0x114
+    CEventScanner m_eventScanner;                   // 0x17C
+    CCollisionEventScanner m_collisionEventScanner; // 0x250
+    CPedStuckChecker m_stuckChecker;                // 0x254
+    int m_iStaticCounter;                           // 0x264
+    uint32 m_iNumFramesWithoutCollision;            // 0x268
+    CVector m_vPedPositionAtFirstCollision;         // 0x26C
+    CEntity* m_pInterestingEntities[3];             // 0x278
 public:
     CPedIntelligence(CPed* pPed);
     ~CPedIntelligence();
@@ -555,19 +272,6 @@ public:
     {
         return MAX(m_fHearingRange, m_fSeeingRange);
     }
-    void SetInformRespectedFriends(const float f, const int N)
-    {
-        m_fMaxInformFriendDistance = f;
-        m_iMaxNumFriendsToInform = N;
-    }
-    int GetMaxNumRespectedFriendsToInform() const
-    {
-        return m_iMaxNumFriendsToInform;
-    }
-    float GetMaxInformRespectedFriendDistance() const
-    {
-        return m_fMaxInformFriendDistance;
-    }
     void FlushIntelligence();
     int CountTasks(SArray<CTask*>&) const;
     int CountEvents() const;
@@ -594,11 +298,6 @@ public:
     int GetMaxNumVehiclesInRange() const
     {
         return CEntityScanner::MAX_NUM_ENTITIES;
-    }
-    void SetPedDecisionMakerType(const int iType);
-    int GetPedDecisionMakerType() const
-    {
-        return m_iDecisionMakerType;
     }
     CTaskManager& GetTaskManager()
     {
@@ -769,10 +468,6 @@ public:
     }
     bool IsPedGoingForCarDoor();
     class CTaskSimpleFight* GetTaskFighting() const;
-    int GetPedDecisionMakerTypeInGroup() const
-    {
-        return m_iDecisionMakerTypeInGroup;
-    }
     void AddTaskSecondaryDuck(CTask* pTask)
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK);
@@ -806,7 +501,6 @@ public:
     class CTaskSimpleJetPack* GetTaskJetPack() const;
     class CTaskSimpleInAir* GetTaskInAir() const;
     class CTaskSimpleClimb* GetTaskClimb() const;
-    void RestorePedDecisionMakerType();
     void AddTaskPhysResponse(CTask* pTask, const bool bForce);
     void AddTaskEventResponseTemp(CTask* pTask, const bool bForce);
     void AddTaskEventResponseNonTemp(CTask* pTask, const bool bForce);
@@ -823,7 +517,6 @@ public:
     void SetHearingRange(const float fRange);
     void SetSeeingRange(const float fRange);
     bool IsInSeeingRange(const CVector& vTarget) const;
-    bool FindRespectedFriendInInformRange();
     class CTaskSimpleThrowProjectile* GetTaskThrow() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
@@ -838,7 +531,6 @@ public:
     bool HasInterestingEntites();
     bool IsInterestingEntity(CEntity* pEntity);
     void LookAtInterestingEntities();
-    friend class CDecisionMakerTypes;
 
 private:
     static const uint32 ms_iNumCollisionFramesTolerance;

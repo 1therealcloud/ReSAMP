@@ -9,7 +9,6 @@
 #include "PedIntelligence.h"
 #include "population.h"
 
-#define ACTOR_DECISION_MAKER 0x10006 // script handle of DECISION_MAKER_PED_EMPTY
 
 // sa-mp's CActor ctor: COMMAND_CREATE_CHAR and the script setup that follows it
 CPed* CPed::CreateScriptActor(int iSkin, const CVector& vecPos, float fRotation)
@@ -33,11 +32,6 @@ CPed* CPed::CreateScriptActor(int iSkin, const CVector& vecPos, float fRotation)
     pPed->SetHeadingDeg(fRotation);
     // COMMAND_SET_CHAR_SUFFERS_CRITICAL_HITS 0
     pPed->m_nPedFlags.bNoCriticalHits = true;
-    // COMMAND_SET_CHAR_DECISION_MAKER
-    int iDecisionMaker = ACTOR_DECISION_MAKER & 0xFFFF;
-    if (CDecisionMakerTypes::ScriptReferenceIndex[iDecisionMaker] != (ACTOR_DECISION_MAKER >> 16) || !CDecisionMakerTypes::m_bIsActive[iDecisionMaker])
-        iDecisionMaker = -1;
-    pPed->GetPedIntelligence()->SetPedDecisionMakerType(iDecisionMaker);
     return pPed;
 }
 

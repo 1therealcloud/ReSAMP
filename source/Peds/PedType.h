@@ -197,7 +197,6 @@ public:
     float m_fAttackMult;
     float m_fDefendMult;
     uint16 m_nStatFlags;
-    int8 m_iDefaultDecisionMaker;
     static CPedStats* ms_apPedStats;
     static void Initialise();
     static void Shutdown();

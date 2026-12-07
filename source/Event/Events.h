@@ -102,10 +102,6 @@ public:
     {
         return 0.0f;
     }
-    virtual bool DoInformVehicleOccupants(CPed* pPed) const
-    {
-        return false;
-    }
     float GetSoundLevel(const CEntity* pSourceEnt, const CVector& vecMicPos) const;
     static float CalcSoundLevelIncrement(float fOrig, float fAdd);
     void Tick()
@@ -123,58 +119,15 @@ public:
     }
 };
 
-class CInformFriendsEvent
-{
-    friend class CInformFriendsEventQueue;
-    CPed* m_pPedToInform;
-    CEvent* m_pEvent;
-    int m_informTime;
-
-public:
-    CInformFriendsEvent();
-    ~CInformFriendsEvent();
-    void Process();
-    void Set(CPed* pPed, CEvent* pEvent, const int iTime);
-    void Flush();
-};
-
-// the queues' limits
-class CInformFriendsEventQueue
-{
-    enum
-    {
-        MAX_QUEUE_SIZE = 8,
-        MIN_INFORM_TIME = 300, // a friend is informed 300 to 800 ms after the event
-        MAX_INFORM_TIME = 800,
-    };
-    static int ms_iQueueSize;
-    static CInformFriendsEvent ms_informFriendsEvents[MAX_QUEUE_SIZE];
-
-public:
-    CInformFriendsEventQueue();
-    ~CInformFriendsEventQueue();
-    static void Init();
-    static bool Add(CPed* pPedToInform, CEvent* pEvent);
-    static void Process();
-    static void Flush();
-    static int CountEvents();
-};
-
 class CEventEditableResponse : public CEvent
 {
 public:
     bool m_bWitnessedFirstHand; // 0x0c
-protected:
-    int16 m_iTaskType;       // 0x0e
-    int16 m_iFacialTaskType; // 0x10
-public:
     CEventEditableResponse();
     virtual ~CEventEditableResponse();
     virtual CEvent* Clone() const
     {
         CEventEditableResponse* p = (CEventEditableResponse*)CloneEditable();
-        p->m_iTaskType = m_iTaskType;
-        p->m_iFacialTaskType = m_iFacialTaskType;
         p->m_bWitnessedFirstHand = m_bWitnessedFirstHand;
         return p;
     }
@@ -183,21 +136,6 @@ public:
         return true;
     }
     virtual CEvent* CloneEditable() const = 0;
-    void SetResponseTaskType(const int iTaskType)
-    {
-        m_iTaskType = iTaskType;
-    }
-    void SetFacialResponseTaskType(const int);
-    void ComputeResponseTaskType(CPed* pPed, const bool bUseInGroupDecisionMaker);
-    int GetResponseTaskType() const
-    {
-        return m_iTaskType;
-    }
-    bool ComputeResponseTaskOfType(CPed* pPed, const int iTaskTypeToSeek) const;
-    bool WillRespond() const;
-    bool InformRespectedFriends(CPed* pPed) const;
-    bool InformVehicleOccupants(CPed* pPed) const;
-    bool TriggerLookAt(CPed* pPed) const;
 };
 
 class CEventVehicleCollision : public CEvent
@@ -545,7 +483,6 @@ public:
     {
         return 55.0f;
     }
-    virtual bool DoInformVehicleOccupants(CPed* pPed) const;
     virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
     virtual bool CanBeInterruptedBySameEvent() const
     {

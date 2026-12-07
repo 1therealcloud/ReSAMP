@@ -1336,8 +1336,6 @@ void CWorld::Process()
     CEntity* pEntity;
     CObject* pObj;
 
-    CInformFriendsEventQueue::Process();
-
     // Every 64 frames
     if ((CTimer::m_FrameCounter & 63) == 0)
         CReferences::PruneAllReferencesInWorld();

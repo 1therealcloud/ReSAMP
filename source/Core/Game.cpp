@@ -476,7 +476,6 @@ bool CGame::Shutdown()
 
     CTaskSequences::CleanUpForShutdown();
 
-    CInformFriendsEventQueue::Flush();
 
     CPools::ShutDown();
 
@@ -805,8 +804,6 @@ bool CGame::Init2(const char* pDatFile)
     CRadar::ms_bPlayerIsOffTheMap = false;
     CScriptWorld::SetStuntBonusEnabled(true);
     CTaskSequences::Init();
-    CInformFriendsEventQueue::Init();
-    CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
     CSearchLights::Init();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
@@ -832,7 +829,6 @@ bool CGame::Init2(const char* pDatFile)
     CWaterCannons::Init();
 
 
-    CInformFriendsEventQueue::Init();
 
 
     LoadingScreen(NULL, NULL, NULL);
@@ -1688,11 +1684,9 @@ void CPedStats::Initialise()
         ms_apPedStats[i].m_fAttackMult = 1.0f;
         ms_apPedStats[i].m_fDefendMult = 1.0f;
         ms_apPedStats[i].m_nStatFlags = 0;
-        ms_apPedStats[i].m_iDefaultDecisionMaker = 0;
     }
 
     LoadPedStats();
-    CDecisionMakerTypesFileLoader::LoadDefaultDecisionMaker();
 }
 
 void CPedStats::LoadPedStats()
@@ -1700,7 +1694,7 @@ void CPedStats::LoadPedStats()
     char* pLine;
     s_native fid;
     char aString[32];
-    int32 nFear, nTemper, nLawfulness, nSexiness, nFlags, nDefaultDecisionMaker;
+    int32 nFear, nTemper, nLawfulness, nSexiness, nFlags;
     float fFleeDist, fHeadingRate, fAttackMult, fDefendMult;
 
     ePedStats CurrentPedStat = PEDSTAT_NUM; // unused
@@ -1713,8 +1707,7 @@ void CPedStats::LoadPedStats()
         if (*pLine == '#' || *pLine == '\0')
             continue;
 
-        sscanf(pLine, "%s %f %f %d %d %d %d %f %f %d %d", aString, &fFleeDist, &fHeadingRate, &nFear, &nTemper, &nLawfulness, &nSexiness, &fAttackMult, &fDefendMult, &nFlags,
-               &nDefaultDecisionMaker);
+        sscanf(pLine, "%s %f %f %d %d %d %d %f %f %d", aString, &fFleeDist, &fHeadingRate, &nFear, &nTemper, &nLawfulness, &nSexiness, &fAttackMult, &fDefendMult, &nFlags);
 
         ms_apPedStats[i].m_ePedStatType = (ePedStats)i;
         strcpy(ms_apPedStats[i].m_sPedStatName, aString);
@@ -1727,88 +1720,11 @@ void CPedStats::LoadPedStats()
         ms_apPedStats[i].m_fAttackMult = fAttackMult;
         ms_apPedStats[i].m_fDefendMult = fDefendMult;
         ms_apPedStats[i].m_nStatFlags = nFlags;
-        ms_apPedStats[i].m_iDefaultDecisionMaker = nDefaultDecisionMaker;
 
         i++;
     }
 
     CFileMgr::CloseFile(fid);
-}
-
-void CDecisionMakerTypes::LoadEventIndices(int* pMap, const char* pName)
-{
-    int i;
-
-    for (i = 0; i < CEventTypes::MAX_NUM_EVENT_TYPES; i++)
-    {
-        pMap[i] = 0;
-    }
-
-    CFileMgr::SetDir("");
-    CFileMgr::SetDir("data\\decision\\");
-    s_native fileID = CFileMgr::OpenFile(pName, "r");
-    CFileMgr::SetDir("");
-
-    int index = 0;
-    char line[256];
-
-    while (CFileMgr::ReadLine(fileID, line, 256))
-    {
-        if (line[0] != '\0' && line[0] != '\n')
-        {
-            int iEventType;
-            char eventName[256];
-            sscanf(line, "%s %d", eventName, &iEventType);
-            pMap[iEventType] = index;
-            index++;
-        }
-    }
-
-    CFileMgr::CloseFile(fileID);
-}
-
-void CDecisionMakerTypesFileLoader::LoadDefaultDecisionMaker()
-{
-    CDecisionMakerTypes::GetDecisionMakerTypes()->LoadEventIndices();
-
-    for (int8 i = 0; i < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES; i++)
-    {
-        UnloadDecisionMaker(i);
-    }
-
-    CDecisionMaker d;
-
-    d.SetDefault();
-    LoadDecisionMaker("RANDOM.ped", d);
-    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultRandomPedDecisionMaker(d);
-
-    d.SetDefault();
-    LoadDecisionMaker("m_norm.ped", d);
-    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultMissionPedDecisionMaker(d);
-
-    d.SetDefault();
-    LoadDecisionMaker("m_plyr.ped", d);
-    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultPlayerPedDecisionMaker(d);
-
-    d.SetDefault();
-    LoadDecisionMaker("RANDOM.grp", d);
-    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultRandomPedGroupDecisionMaker(d);
-
-    d.SetDefault();
-    LoadDecisionMaker("MISSION.grp", d);
-    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultMissionPedGroupDecisionMaker(d);
-
-    LoadDecisionMaker("GangMbr.ped", 0, false);
-    LoadDecisionMaker("Cop.ped", 0, false);
-    LoadDecisionMaker("R_Norm.ped", 0, false);
-    LoadDecisionMaker("R_Tough.ped", 0, false);
-    LoadDecisionMaker("R_Weak.ped", 0, false);
-    LoadDecisionMaker("Fireman.ped", 0, false);
-    LoadDecisionMaker("m_empty.ped", 0, false);
-    LoadDecisionMaker("Indoors.ped", 0, false);
-
-    LoadDecisionMaker("RANDOM.grp", 1, false);
-    LoadDecisionMaker("RANDOM2.grp", 1, false);
 }
 
 // no colorcycle.dat part; the sun's direction is worked out from two angles

@@ -106,7 +106,6 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex) : CPed(PEDTYPE_PLAYER1)
     m_iMouseLockOnRecruitTimer = 0;
 
     m_PedSpeechAudioEntity.Initialise(this);
-    GetPedIntelligence()->SetInformRespectedFriends(30.0f, 2);
 }
 
 CPlayerPed::~CPlayerPed()
