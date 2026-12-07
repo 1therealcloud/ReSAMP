@@ -72,17 +72,6 @@ uint16 CPopulation::m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
 uint16 CPopulation::m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
 int16 CPopulation::m_nNumPedsInGroup[NUM_PED_GROUPS];
 int16 CPopulation::m_nNumCarsInGroup[NUM_CAR_GROUPS];
-int32 CPopulation::ms_nNumCivMale;
-int32 CPopulation::ms_nNumCivFemale;
-int32 CPopulation::ms_nNumCop;
-int32 CPopulation::ms_nNumEmergency;
-int32 CPopulation::ms_nNumGang[NUM_GANGS];
-int32 CPopulation::ms_nNumDealers;
-int32 CPopulation::ms_nTotalCarPassengerPeds;
-int32 CPopulation::ms_nTotalCivPeds;
-int32 CPopulation::ms_nTotalGangPeds;
-int32 CPopulation::ms_nTotalPeds;
-int32 CPopulation::ms_nTotalMissionPeds;
 bool CPopulation::m_bIsHospital;
 CLoadedCarGroup CPopulation::m_AppropriateLoadedCars;
 CLoadedCarGroup CPopulation::m_InAppropriateLoadedCars;
@@ -91,7 +80,6 @@ bool CPopulation::m_bDontCreateRandomGangMembers = false;
 bool CPopulation::m_bOnlyCreateRandomGangMembers = false;
 bool CPopulation::m_bDontCreateRandomCops = false;
 bool CPopulation::m_bMoreCarsAndFewerPeds = false;
-int32 CPopulation::NumMiamiViceCops = 0;
 int32 CPopulation::CurrentWorldZone = 0;
 CVector CPopulation::RegenerationPoint_a;
 CVector CPopulation::RegenerationPoint_b;
@@ -109,19 +97,6 @@ uint32 CPopulation::m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES] = {
 
 void CPopulation::Initialise()
 {
-    ms_nNumCivMale = 0;
-    ms_nNumCivFemale = 0;
-    ms_nNumCop = 0;
-    ms_nNumEmergency = 0;
-    for (int32 C = 0; C < NUM_GANGS; C++)
-    {
-        ms_nNumGang[C] = 0;
-    }
-    ms_nTotalCarPassengerPeds = 0;
-    ms_nTotalCivPeds = 0;
-    ms_nTotalGangPeds = 0;
-    ms_nTotalPeds = 0;
-    ms_nTotalMissionPeds = 0;
 
     m_bIsHospital = false;
 
@@ -463,96 +438,6 @@ bool CPopulation::IsSkateable(const CVector& vPos)
     return false;
 }
 
-void CPopulation::UpdatePedCount(CPed* pPed, uint8 AddOrSub)
-{
-    if (AddOrSub == 0)
-    {
-        if (pPed->m_nPedFlags.bHasBeenAddedToPopulation)
-            return;
-        pPed->m_nPedFlags.bHasBeenAddedToPopulation = true;
-        switch (pPed->GetPedType())
-        {
-            case PEDTYPE_CIVMALE:
-                ms_nNumCivMale++;
-                return;
-            case PEDTYPE_CIVFEMALE:
-                ms_nNumCivFemale++;
-                return;
-            case PEDTYPE_COP:
-                ms_nNumCop++;
-                return;
-            case PEDTYPE_MEDIC:
-            case PEDTYPE_FIRE:
-                ms_nNumEmergency++;
-                return;
-            case PEDTYPE_GANG1:
-            case PEDTYPE_GANG2:
-            case PEDTYPE_GANG3:
-            case PEDTYPE_GANG4:
-            case PEDTYPE_GANG5:
-            case PEDTYPE_GANG6:
-            case PEDTYPE_GANG7:
-            case PEDTYPE_GANG8:
-            case PEDTYPE_GANG9:
-            case PEDTYPE_GANG10:
-                ms_nNumGang[pPed->GetPedType() - PEDTYPE_GANG1]++;
-                return;
-            case PEDTYPE_DEALER:
-                ms_nNumDealers++;
-                return;
-            case PEDTYPE_CRIMINAL:
-                ms_nNumCivMale++;
-                return;
-            case PEDTYPE_PROSTITUTE:
-                ms_nNumCivFemale++;
-                return;
-        }
-    }
-    else
-    {
-        if (!pPed->m_nPedFlags.bHasBeenAddedToPopulation)
-            return;
-        pPed->m_nPedFlags.bHasBeenAddedToPopulation = false;
-        switch (pPed->GetPedType())
-        {
-            case PEDTYPE_CIVMALE:
-                ms_nNumCivMale--;
-                return;
-            case PEDTYPE_CIVFEMALE:
-                ms_nNumCivFemale--;
-                return;
-            case PEDTYPE_COP:
-                ms_nNumCop--;
-                return;
-            case PEDTYPE_MEDIC:
-            case PEDTYPE_FIRE:
-                ms_nNumEmergency--;
-                return;
-            case PEDTYPE_GANG1:
-            case PEDTYPE_GANG2:
-            case PEDTYPE_GANG3:
-            case PEDTYPE_GANG4:
-            case PEDTYPE_GANG5:
-            case PEDTYPE_GANG6:
-            case PEDTYPE_GANG7:
-            case PEDTYPE_GANG8:
-            case PEDTYPE_GANG9:
-            case PEDTYPE_GANG10:
-                ms_nNumGang[pPed->GetPedType() - PEDTYPE_GANG1]--;
-                return;
-            case PEDTYPE_DEALER:
-                ms_nNumDealers--;
-                return;
-            case PEDTYPE_CRIMINAL:
-                ms_nNumCivMale--;
-                return;
-            case PEDTYPE_PROSTITUTE:
-                ms_nNumCivFemale--;
-                return;
-        }
-    }
-}
-
 void CPopulation::MoveCarsAndPedsOutOfAbandonedZones() {}
 
 bool CPopulation::IsSunbather(const int32 iModelID)
@@ -684,8 +569,6 @@ void CPopulation::RemoveThisPed(CPed* pPed)
 {
     if (pPed)
     {
-        bool bIsMissionPed = (pPed->GetCharCreatedBy() == MISSION_CHAR);
-
         if (pPed->m_nPedFlags.bInVehicle)
         {
             if (pPed->m_pMyVehicle)
@@ -709,8 +592,5 @@ void CPopulation::RemoveThisPed(CPed* pPed)
         CWorld::RemoveReferencesToDeletedObject(pPed);
 
         delete pPed;
-
-        if (bIsMissionPed)
-            ms_nTotalMissionPeds--;
     }
 }

@@ -27,7 +27,6 @@ CPed* CPed::CreateScriptActor(int iSkin, const CVector& vecPos, float fRotation)
     pPed->SetOrientation(0.0f, 0.0f, 0.0f);
     CWorld::ClearSpaceForMissionEntity(vecPlace, pPed);
     CWorld::Add(pPed);
-    CPopulation::ms_nTotalMissionPeds++;
 
     pPed->SetHeadingDeg(fRotation);
     // COMMAND_SET_CHAR_SUFFERS_CRITICAL_HITS 0
@@ -41,7 +40,6 @@ void CPed::DestroyScriptActor(CPed* pPed)
     CWorld::Remove(pPed);
     CWorld::RemoveReferencesToDeletedObject(pPed);
     delete pPed;
-    CPopulation::ms_nTotalMissionPeds--;
 }
 
 void CPed::SetActorProofs(bool bInvulnerable)

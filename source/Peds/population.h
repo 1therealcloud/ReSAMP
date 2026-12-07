@@ -61,12 +61,6 @@ public:
 class CPopulation
 {
 public:
-    static int32 ms_nNumEmergency;
-    static int32 ms_nTotalCarPassengerPeds;
-    static int32 ms_nTotalCivPeds;
-    static int32 ms_nTotalGangPeds;
-    static int32 ms_nTotalPeds;
-    static int32 ms_nTotalMissionPeds;
     static bool m_bIsHospital;
     static bool m_bMoreCarsAndFewerPeds;
     static float PedDensityMultiplier;
@@ -85,10 +79,8 @@ public:
     static bool TestRoomForDummyObject(CObject* pObject);
     static void ManageDummy(class CDummy* pDummy, const CVector& vecCentre);
     static void ManageObject(CObject* pObj, const CVector& vecCentre);
-    static void UpdatePedCount(CPed* pPed, uint8 AddOrSub);
     static bool TestSafeForRealObject(class CDummyObject* pDummy);
     static int32 MaxNumberOfPedsInUse;
-    static int32 NumMiamiViceCops;
     static uint16 m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
 
 private:
@@ -98,11 +90,6 @@ public:
     static uint32 m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES];
     static int32 CurrentWorldZone;
     static int32 m_AllRandomPedsThisType;
-    static int32 ms_nNumGang[NUM_GANGS];
-    static int32 ms_nNumDealers;
-    static int32 ms_nNumCop;
-    static int32 ms_nNumCivMale;
-    static int32 ms_nNumCivFemale;
     static bool m_bOnlyCreateRandomGangMembers;
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;

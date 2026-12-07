@@ -349,8 +349,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     fRemoveRangeMultiplier = 1.0f;
     StreamedScriptBrainToLoad = -1;
 
-    CPopulation::UpdatePedCount(this, false);
-
     m_nPedFlags.bHasBeenRendered = false;
     m_nPedFlags.bIsDyingStuck = false;
 }
@@ -369,11 +367,6 @@ CPed::~CPed()
         m_pFire->Extinguish();
 
     ClearWeapons();
-
-    if (m_nPedFlags.bMiamiViceCop)
-        CPopulation::NumMiamiViceCops--;
-
-    CPopulation::UpdatePedCount(this, true);
 
     m_PedSpeechAudioEntity.Terminate();
     m_PedWeaponAudioEntity.Terminate();
@@ -1459,16 +1452,8 @@ void CPed::ProcessControl()
     if (m_nPedFlags.bInVehicle)
     {
         if (m_pMyVehicle == NULL)
-        {
             m_nPedFlags.bInVehicle = false;
-        }
-        else
-        {
-            CPopulation::UpdatePedCount(this, 1);
-        }
     }
-    else
-        CPopulation::UpdatePedCount(this, 0);
 
     if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
     {
