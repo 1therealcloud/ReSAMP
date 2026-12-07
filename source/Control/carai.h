@@ -10,21 +10,6 @@ class CVehicle;
 // CCarAI's tuning: distances are in world units, speeds in AutoPilot cruise speed units unless they are a move
 // speed's magnitude (units a time step), and times in milliseconds. Real names unknown: Android has the literals
 
-// MakeWayForCarWithSiren: the siren car's least speed, the height band and the reach (a fixed part plus a part per
-// unit of speed) of the cars that react, their least speed, how far ahead of the siren car they must be, how closely
-// they face its way (or the opposite way) to pull over, and how long they pull over or stop for
-#define CARAI_SIREN_MIN_SPEED 0.1f        // real name unknown
-#define CARAI_SIREN_MAX_HEIGHT_DIFF 5.0f  // real name unknown
-#define CARAI_SIREN_REACH_PER_SPEED 45.0f // real name unknown
-#define CARAI_SIREN_REACH 40.0f           // real name unknown
-#define CARAI_SIREN_CAR_MIN_SPEED 0.05f   // real name unknown
-#define CARAI_SIREN_AHEAD_DOT 0.8f        // real name unknown
-#define CARAI_SIREN_SAME_DIR_DOT 0.7f     // real name unknown
-#define CARAI_SIREN_OPPOSITE_DIR_DOT 0.9f // real name unknown
-#define CARAI_SIREN_SWERVE_TIME 2500      // real name unknown
-#define CARAI_SIREN_WAIT_TIME_AHEAD 4000  // real name unknown
-#define CARAI_SIREN_WAIT_TIME_ASIDE 2000  // real name unknown
-
 // UpdateCarAI. A police plane without a wanted player flies off to this point
 // the player chases: the head-on switch to _CLOSE, the player's car's speed below which it counts as stopped (ramming
 // and approaching, blocking), the reverse after a ram, how long the player must stay stopped, how close the cops get
@@ -71,5 +56,4 @@ public:
     static const float ms_fAchievePointRadius;
     static const float ms_fAccurateAchievePointRadius;
     static void UpdateCarAI(CVehicle* pVehicle);
-    static void MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren);
 };

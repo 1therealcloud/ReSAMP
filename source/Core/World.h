@@ -192,7 +192,6 @@ public:
     static void SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
-    static void SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void Add(CEntity* pEntity);
     static float FindGroundZForCoord(float x, float y);
     // the cars and peds a mission entity put at Coors would be inside, removed where they can be

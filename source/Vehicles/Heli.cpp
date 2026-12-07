@@ -412,8 +412,6 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
 
     if (pPad->DisablePlayerControls)
     {
-        FindPlayerPed()->KeepAreaAroundPlayerClear();
-
         float Speed = m_vecMoveSpeed.Magnitude();
 
         if (Speed > 0.28f)

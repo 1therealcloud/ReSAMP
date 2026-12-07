@@ -1794,7 +1794,7 @@ bool CEventCarUpsideDown::AffectsPed(CPed* pPed) const
         return false;
     if (!pPed->m_nPedFlags.bGetOutUpsideDownCar || !pPed->m_nPedFlags.bInVehicle)
         return false;
-    if (pPed->GetCharCreatedBy() == MISSION_CHAR && (!pPed->m_pMyVehicle || pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT))
+    if (!pPed->m_pMyVehicle || pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         return false;
     if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_QUADBIKE)
         return false;

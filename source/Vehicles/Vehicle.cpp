@@ -299,7 +299,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_nVehicleFlags.bDontSetColourWhenRemapping = false;
     m_nVehicleFlags.bUnknown59 = false;
 
-    CCarCtrl::UpdateCarCount(this, false);
 
     ExtendedRemovalRange = 0;
     m_nHealth = VEHICLE_HEALTH_FULL;
@@ -430,7 +429,6 @@ CVehicle::~CVehicle()
         m_pFire = NULL;
     }
 
-    CCarCtrl::UpdateCarCount(this, true);
 
     if (m_nSpecialColModel > -1)
     {
@@ -889,15 +887,12 @@ bool CVehicle::CanBeDeleted() const
     if (m_nGettingOutFlags != 0)
         return false;
 
-    if (pDriver && (pDriver->GetCharCreatedBy() == MISSION_CHAR || (pDriver->GetPedState() != PED_DRIVING && pDriver->GetPedState() != PED_DEAD)))
+    if (pDriver)
         return false;
 
     for (passenger_loop = 0; passenger_loop < MAX_PASSENGERS; passenger_loop++)
     {
-        if (pPassengers[passenger_loop] && (pPassengers[passenger_loop]->GetCharCreatedBy() == MISSION_CHAR ||
-                                            (pPassengers[passenger_loop]->GetPedState() != PED_DRIVING && pPassengers[passenger_loop]->GetPedState() != PED_DEAD)))
-            return false;
-        if (pPassengers[passenger_loop] && pPassengers[passenger_loop]->GetPedState() != PED_DRIVING && pPassengers[passenger_loop]->GetPedState() != PED_DEAD)
+        if (pPassengers[passenger_loop])
             return false;
     }
 
@@ -2006,7 +2001,6 @@ void CVehicle::ChangeLawEnforcerState(bool NewState)
         if (!m_nVehicleFlags.bIsLawEnforcer)
         {
             m_nVehicleFlags.bIsLawEnforcer = true;
-            CCarCtrl::NumLawEnforcerCars++;
         }
     }
     else
@@ -2014,7 +2008,6 @@ void CVehicle::ChangeLawEnforcerState(bool NewState)
         if (m_nVehicleFlags.bIsLawEnforcer)
         {
             m_nVehicleFlags.bIsLawEnforcer = false;
-            CCarCtrl::NumLawEnforcerCars--;
         }
     }
 }

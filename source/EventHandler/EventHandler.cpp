@@ -873,8 +873,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
 
             eWeaponType weapon = pEventDamage->GetWeaponUsed();
             bool bKilledByGun = (weapon >= WEAPONTYPE_PISTOL && weapon <= WEAPONTYPE_COUNTRYRIFLE) || weapon == WEAPONTYPE_MINIGUN;
-            if (!m_pPed->IsPlayer() && pInflictor && bKilledByGun && pInflictor->GetType() == ENTITY_TYPE_PED &&
-                (((CPed*)pInflictor)->IsPlayer() || ((CPed*)pInflictor)->GetCharCreatedBy() == MISSION_CHAR))
+            if (!m_pPed->IsPlayer() && pInflictor && bKilledByGun && pInflictor->GetType() == ENTITY_TYPE_PED)
             {
                 bFallToDeath = CTaskComplexFallToDeath::CalcFall(m_pPed, iFallDir, bOverRailing);
             }
@@ -1312,22 +1311,4 @@ bool CEventHandler::IsTemporaryEvent(const CEvent& event)
     return iEventType == CEventTypes::EVENT_VEHICLE_COLLISION || iEventType == CEventTypes::EVENT_OBJECT_COLLISION || iEventType == CEventTypes::EVENT_BUILDING_COLLISION ||
            iEventType == CEventTypes::EVENT_IN_AIR || iEventType == CEventTypes::EVENT_AREA_CODES || iEventType == CEventTypes::EVENT_STUCK_IN_AIR ||
            iEventType == CEventTypes::EVENT_ON_ESCALATOR;
-}
-
-bool CEventHandler::IsKillTaskAppropriate(CPed* pPed, CPed* pOtherPed, const CEvent& event)
-{
-    if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-    {
-        return true;
-    }
-    const CWeapon* pWeapon = pPed->GetWeapon();
-    const CWeapon* pWeaponOther = pOtherPed->GetWeapon();
-    if (pWeaponOther)
-    {
-        if (!pWeapon)
-            return false;
-        if (pWeapon->IsTypeMelee() && !pWeaponOther->IsTypeMelee())
-            return false;
-    }
-    return true;
 }

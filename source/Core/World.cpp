@@ -2003,8 +2003,7 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const
             }
             else if (EntitiesArePeds)
             {
-                if (((CPed*)pEntity)->GetCharCreatedBy() == MISSION_CHAR)
-                    IsAMissionEntity = TRUE;
+                IsAMissionEntity = TRUE; // sa-mp: every ped is a mission char
             }
             else
             {
@@ -2186,28 +2185,6 @@ void CWorld::SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Ra
     }
 }
 
-void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit)
-{
-    CPedPool& pool = CPools::GetPedPool();
-    CPed* pPed;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pPed = pool.GetSlot(i);
-
-        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle && !pPed->m_pFire && !pPed->m_nPhysicalFlags.bNotDamagedByFlames &&
-            pPed->GetCharCreatedBy() != MISSION_CHAR)
-        {
-            if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f && ABS(pPed->GetPosition().x - CenterX) < Radius && ABS(pPed->GetPosition().y - CenterY) < Radius)
-            {
-                CVector teargasPos; // unused
-                int32 dir = pPed->GetLocalDirection(CVector2D(pPed->GetPosition() - CVector(CenterX, CenterY, CenterZ)));
-                CWeapon::GenerateDamageEvent(pPed, pCulprit, WEAPONTYPE_TEARGAS, 1, PED_SPHERE_CHEST, dir);
-            }
-        }
-    }
-}
-
 void CWorld::SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit)
 {
     CVehiclePool& pool = CPools::GetVehiclePool();
@@ -2253,28 +2230,21 @@ void CWorld::RemoveFallenPeds()
 
         if (pPed)
         {
-            // Fell through the world: random peds go, the others are put back
+            // Fell through the world: put back on the nearest node
             if (pPed->GetPosition().z < WORLD_FALLEN_Z)
             {
-                if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->IsPlayer())
+                CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, PF_HUGE_DIST, false, false, false, false, false);
+                if (NearestNode.IsEmpty())
                 {
-                    CPopulation::RemovePed(pPed);
+                    pPed->GetMatrix().tz = WORLD_FALLEN_PED_RESET_Z;
+                    pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
                 }
                 else
                 {
-                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, PF_HUGE_DIST, false, false, false, false, false);
-                    if (NearestNode.IsEmpty())
-                    {
-                        pPed->GetMatrix().tz = WORLD_FALLEN_PED_RESET_Z;
-                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                    }
-                    else
-                    {
-                        pPed->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x, ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
-                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 2.0f),
-                                       false);
-                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                    }
+                    pPed->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x, ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
+                                           ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 2.0f),
+                                   false);
+                    pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
                 }
             }
         }
@@ -2310,11 +2280,6 @@ void CWorld::RemoveFallenCars()
                                            true);
                     }
                     pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                }
-                else if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE || pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE)
-                {
-                    Remove(pVehicle);
-                    delete pVehicle;
                 }
             }
         }

@@ -416,10 +416,7 @@ void CVehicleScanner::ScanForVehiclesInRange(const CPed& ped)
     {
         if (ped.m_pMyVehicle && ped.m_nPedFlags.bInVehicle)
         {
-            if (ped.GetCharCreatedBy() == MISSION_CHAR)
-            {
-                CEntityScanner::ScanForEntitiesInRange(VEHICLE_SCAN, ped);
-            }
+            CEntityScanner::ScanForEntitiesInRange(VEHICLE_SCAN, ped);
 
             if (m_pClosestEntity)
                 CLEAN_UP_REFERENCE(m_pClosestEntity, &m_pClosestEntity);

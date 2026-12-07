@@ -153,7 +153,6 @@ public:
     void AddPassenger(CPed* pPed);
     void RemovePassenger(CPed* pPed);
     void RemoveRandomPassenger();
-    void AddNearbyPedAsRandomPassenger();
     CTrain(int, uint8);
     // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round
     virtual ~CTrain();

@@ -30,8 +30,6 @@ class FxSystem_c;
 #define PROJECTILE_ROCKET_HS_ACCEL 0.009f
 #define PROJECTILE_ROCKET_MAX_SPEED 9.9f
 // the teargas chokes peds within its radius from when this much of its lifetime is left (2.5 s after it's thrown)
-#define PROJECTILE_TEARGAS_GAS_TIME_LEFT 17500
-#define PROJECTILE_TEARGAS_RADIUS 6.0f
 
 // 0x24 bytes: gaProjectileInfo's stride
 class CProjectileInfo

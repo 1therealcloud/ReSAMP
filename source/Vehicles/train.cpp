@@ -892,124 +892,6 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 Trai
         pHead->m_nTrainFlags.bHasPassengerCarriages = bPassenger;
 }
 
-void CTrain::AddNearbyPedAsRandomPassenger()
-{
-    CPlayerPed* pPlayerPed = FindPlayerPed();
-
-    if (pPlayerPed->m_pMyVehicle == this)
-        return;
-
-    CTask* pTaskPlayer = pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
-    if (pTaskPlayer &&
-        (pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER || pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
-    {
-        CTaskComplexEnterCar* pTaskEnterCar = (CTaskComplexEnterCar*)pTaskPlayer;
-        if (pTaskEnterCar->GetTargetVehicle() == this)
-            return;
-    }
-
-    int iSide = FindSideStationIsOn();
-
-    if (m_NumPassengersOnTrain == m_NumPassengersToBoard)
-        return;
-
-    if (m_pRandomPedForTrain)
-    {
-        if ((!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && !m_pRandomPedForTrain->m_nPedFlags.bInVehicle) ||
-            (m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle))
-            return;
-        if (m_pRandomPedForTrain->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_WANDER))
-            return;
-
-        CLEAR_REFERENCE(m_pRandomPedForTrain);
-        if (!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle && m_pRandomPedForTrain->m_pMyVehicle == this)
-            CPopulation::RemovePed(m_pRandomPedForTrain);
-        m_pRandomPedForTrain = NULL;
-    }
-
-    float fRightPlaneDist = -DotProduct(GetPosition(), GetMatrix().GetRight());
-
-    CPed* pClosestFreePed = NULL;
-    float fClosestDistSqr = 999999.0f;
-    CVector vDiff;
-    CPedPool& pool = CPools::GetPedPool();
-    int32 k = pool.GetSize();
-
-    while (k--)
-    {
-        CPed* pPed = pool.GetSlot(k);
-        if (pPed == NULL || pPed->GetCharCreatedBy() != RANDOM_CHAR || pPed->GetPlayerData())
-            continue;
-        if (pPed->GetPedType() == PEDTYPE_COP)
-            continue;
-        if (pPed->m_nPedFlags.bInVehicle || pPed->m_nPedFlags.bJustGotOffTrain)
-            continue;
-        if (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE_BY_STEALTH)
-            continue;
-        CTaskComplexEnterCarAsPassenger* pTask = (CTaskComplexEnterCarAsPassenger*)pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
-        if (pTask)
-            continue;
-
-        vDiff = pPed->GetPosition() - GetPosition();
-        vDiff.z = 0.0f;
-        float fDistSqr = vDiff.MagnitudeSqr();
-        if (fDistSqr > fMaxBoardingDistanceSqr)
-            continue;
-
-        float fPedDist = DotProduct(pPed->GetPosition(), GetMatrix().GetRight()) + fRightPlaneDist;
-        if ((iSide == 0 && fPedDist > 0) || (iSide == 1 && fPedDist < 0))
-            continue;
-
-        if (fDistSqr < fClosestDistSqr)
-        {
-            fClosestDistSqr = fDistSqr;
-            pClosestFreePed = pPed;
-        }
-    }
-
-    // an if around the rest where Android returns early: the block lets iDoor share fRightPlaneDist's stack slot
-    if (pClosestFreePed)
-    {
-        CVector vWorldDoorPos, vLocalDoorPos;
-        int iDoor = 0;
-        bool ret = CCarEnterExit::GetNearestCarDoor(*pClosestFreePed, *this, vWorldDoorPos, iDoor);
-        CMatrix mInvTrainMat;
-        Invert(GetMatrix(), mInvTrainMat);
-        vLocalDoorPos = mInvTrainMat * vWorldDoorPos;
-        if (iSide == 0)
-            vLocalDoorPos -= GetMatrix().GetRight();
-        else
-            vLocalDoorPos += GetMatrix().GetRight();
-
-        TTaskComplexSeekEntityXYOffset* pTaskSeekEntity =
-            new TTaskComplexSeekEntityXYOffset(this, 50000, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius, TTaskComplexSeekEntityXYOffset::ms_fSlowDownDistance,
-                                               TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange, true, true);
-        CEntitySeekPosCalculatorXYOffset seekPosCalculator(vLocalDoorPos);
-        pTaskSeekEntity->SetEntitySeekPosCalculator(seekPosCalculator);
-        pTaskSeekEntity->SetMaximumMoveState(PEDMOVE_SPRINT);
-
-        CTaskComplexSequence* pTaskSequence = new CTaskComplexSequence();
-        pTaskSequence->AddTask(pTaskSeekEntity);
-        if (iSide == 0)
-        {
-            CTaskComplexEnterCarAsDriver* pTaskEnterCar = new CTaskComplexEnterCarAsDriver(this);
-            pTaskSequence->AddTask(pTaskEnterCar);
-        }
-        else
-        {
-            CTaskComplexEnterCarAsPassenger* pTaskEnterCar = new CTaskComplexEnterCarAsPassenger(this, 0, false);
-            pTaskSequence->AddTask(pTaskEnterCar);
-        }
-
-        CPedIntelligence* pPedAI = pClosestFreePed->GetPedIntelligence();
-        pPedAI->AddTaskPrimary(pTaskSequence, false);
-
-        m_NumPassengersOnTrain++;
-        m_pRandomPedForTrain = pClosestFreePed;
-        REGISTER_REFERENCE(pClosestFreePed, (CEntity**)&m_pRandomPedForTrain);
-    }
-}
-
 // (idapool, 2026-11-14) The static-frame test brackets each MagnitudeSqr() read, as CAutomobile's and CBike's do:
 // libGTASA's row 1428 has its multiply at column 77, which only `(m_vecAverageTurnSpeed.MagnitudeSqr()) <=` gives (75
 // without), and 1427's 79 is the same one-character excess CAutomobile's first line has. Same bytes here; under the
@@ -1291,7 +1173,6 @@ void CTrain::ProcessControl()
                 {
                     if (m_nTrainFlags.bPassengersCanBoard)
                     {
-                        AddNearbyPedAsRandomPassenger();
                         if (m_NumPassengersOnTrain == m_NumPassengersToBoard)
                             m_PassengersMode = EFinishedBoarding;
                     }

@@ -1266,7 +1266,7 @@ void CPed::CreateDeadPedMoney()
     if (GetPedType() == PEDTYPE_COP || GetPedType() == PEDTYPE_MEDIC || GetPedType() == PEDTYPE_FIRE)
         return;
 
-    if (CharCreatedBy == MISSION_CHAR && !m_nPedFlags.bMoneyHasBeenGivenByScript)
+    if (!m_nPedFlags.bMoneyHasBeenGivenByScript)
         return;
 
     if (m_nPedFlags.bInVehicle)

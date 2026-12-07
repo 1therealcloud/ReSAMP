@@ -3087,12 +3087,6 @@ void CAutomobile::ProcessControl()
 
     ProcessCarOnFireAndExplode(forceExplode);
 
-    if (m_nVehicleFlags.bSirenOrAlarm && (CTimer::m_FrameCounter & 7) == 5 && (UsesSiren() || NetHook_VehicleHasSiren(this)) && GetModelIndex() != MODEL_MRWHOOP &&
-        FindPlayerVehicle() == this)
-    {
-        CCarAI::MakeWayForCarWithSiren(this);
-    }
-
     float fBumpShakePad = 0.0f;
     float fSurfaceShakePad = 0.0f;
     float fVelSqr = m_vecMoveSpeed.MagnitudeSqr();
@@ -5309,8 +5303,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         SetBrakePedal(1.0f);
         SetIsHandbrakeOn(true);
         SetGasPedal(0.0f);
-
-        FindPlayerPed()->KeepAreaAroundPlayerClear();
 
         float Speed = m_vecMoveSpeed.Magnitude();
         if (Speed > 0.28f)

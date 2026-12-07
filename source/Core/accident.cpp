@@ -25,31 +25,6 @@ CAccidentManager::CAccidentManager()
 
 CAccidentManager::~CAccidentManager() {}
 
-void CAccidentManager::ReportAccident(CPed* pInjuredPed)
-{
-    if (pInjuredPed->GetCharCreatedBy() == MISSION_CHAR)
-        return;
-    if (!pInjuredPed->m_nPedFlags.bAllowMedicsToReviveMe)
-        return;
-    int i = 0;
-    int iFreeSlot = -1;
-    for (; i < MAX_NUM_ACCIDENTS; i++)
-    {
-        if (m_accidents[i].m_pInjuredPed == pInjuredPed)
-            return;
-        if (!m_accidents[i].m_pInjuredPed && iFreeSlot == -1)
-            iFreeSlot = i;
-    }
-    if (iFreeSlot != -1)
-    {
-        CAccident& accident = m_accidents[iFreeSlot];
-        accident.m_pInjuredPed = pInjuredPed;
-        accident.m_bBeingDealtWith = false;
-        accident.m_bHealed = false;
-        pInjuredPed->RegisterReference((CEntity**)&accident.m_pInjuredPed);
-    }
-}
-
 CAccidentManager* GetAccidentManager()
 {
     static CAccidentManager* spAccidentManager = NULL;

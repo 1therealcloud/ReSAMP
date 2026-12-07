@@ -125,17 +125,11 @@ class CCarCtrl
 {
 public:
     static void SteerAICarWithPhysics(CVehicle* pVehicle);
-    static int32 NumLawEnforcerCars;
-    static int32 NumRandomCars;
-    static int32 NumMissionCars;
-    static int32 NumParkedCars;
-    static int32 NumPermanentVehicles;
     static void Init();
     static void ReInit();
     static CVehicle* GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy);
     static bool bCarIsBeingCreated;
     static void JoinCarWithRoadSystem(CVehicle* pVehicle);
-    static void UpdateCarCount(CVehicle* pVeh, uint8 AddOrSub);
     static void SwitchVehicleToRealPhysics(CVehicle* pVeh);
     static void RemoveFromInterestingVehicleList(CVehicle* pVeh);
     // a mission vehicle back to a random one

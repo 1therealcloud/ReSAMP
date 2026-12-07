@@ -297,10 +297,7 @@ CTask* CTaskComplexDieInCar::ControlSubTask(CPed* pPed)
     {
         if (m_pauseTimer.IsOutOfTime())
         {
-            if (pPed->GetCharCreatedBy() == MISSION_CHAR || pPed->m_pMyVehicle->CanPedStepOutCar(false))
-                pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_DIE, pPed);
-            else
-                pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_DIE_IN_CAR, pPed);
+            pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_DIE, pPed);
         }
     }
     return pReturnTask;
@@ -529,7 +526,6 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
             pPed->CreateDeadPedWeaponPickups();
             pPed->CreateDeadPedMoney();
         }
-        GetAccidentManager()->ReportAccident(pPed);
     }
     if (!m_bFirstTime && m_bHasDrowned && pPed->GetIsStanding())
     {
@@ -1723,7 +1719,7 @@ CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* pPed)
         return new CTaskComplexDie(WEAPONTYPE_DROWNING, ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f, false, false, 0, false);
     else
     {
-        if (pPed->GetCharCreatedBy() == MISSION_CHAR && pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
+        if (pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
         {
             CVector vecTargetPos = ((CTaskSimpleGoToPoint*)pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))->GetTarget();
             return new CTaskSimpleSwim(&vecTargetPos, NULL);

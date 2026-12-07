@@ -34,7 +34,6 @@ class CAccidentManager
 
 public:
     ~CAccidentManager();
-    void ReportAccident(CPed* pInjuredPed);
 
 private:
     CAccidentManager();

@@ -780,14 +780,7 @@ void CPed::SetMoveAnim()
 
 void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* pAnim)
 {
-    if (CharCreatedBy == MISSION_CHAR)
-    {
-        pAnim->SetSpeed(1.0f + CLAMP(m_ik.GetSlopeAngle(), -0.3f, 0.3f));
-    }
-    else
-    {
-        pAnim->SetSpeed(1.2f + CLAMP(m_ik.GetSlopeAngle(), -0.3f, 0.3f) - (0.4f * RandomSeed) / 32767.0f);
-    }
+    pAnim->SetSpeed(1.0f + CLAMP(m_ik.GetSlopeAngle(), -0.3f, 0.3f));
 }
 
 void CPed::StopNonPartialAnims()
@@ -2796,7 +2789,7 @@ float CPed::GetBikeRidingSkill()
     float fBikeSkill = 0.0f;
     if (GetPlayerData())
         fBikeSkill = CMaths::Min(1.0f, CStats::GetStatValue(BIKE_SKILL) / BIKE_RIDING_SKILL_LIMIT);
-    else if (CharCreatedBy == MISSION_CHAR)
+    else
         fBikeSkill = 1.0f;
     return fBikeSkill;
 }
@@ -3686,10 +3679,7 @@ void CPed::FlagToDestroyWhenNextProcessed()
         }
         m_pMyVehicle = NULL;
 
-        if (CharCreatedBy == MISSION_CHAR)
-            SetPedState(PED_DEAD);
-        else
-            SetPedState(PED_NONE);
+        SetPedState(PED_DEAD);
     }
 }
 

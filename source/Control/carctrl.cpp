@@ -85,11 +85,6 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/ProjectileInfo.h"
 
-int32 CCarCtrl::NumRandomCars = 0;
-int32 CCarCtrl::NumLawEnforcerCars = 0;
-int32 CCarCtrl::NumMissionCars = 0;
-int32 CCarCtrl::NumParkedCars = 0;
-int32 CCarCtrl::NumPermanentVehicles = 0;
 bool CCarCtrl::bCarIsBeingCreated = false;
 
 CVehicle* apCarsToKeep[NUM_CARS_TO_KEEP];
@@ -108,10 +103,6 @@ void CCarCtrl::Init()
 {
     int32 C;
 
-    NumLawEnforcerCars = NumRandomCars = 0;
-    NumMissionCars = 0;
-    NumParkedCars = 0;
-    NumPermanentVehicles = 0;
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
@@ -127,10 +118,6 @@ void CCarCtrl::ReInit()
 {
     int32 C;
 
-    NumLawEnforcerCars = NumRandomCars = 0;
-    NumMissionCars = 0;
-    NumParkedCars = 0;
-    NumPermanentVehicles = 0;
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
@@ -447,7 +434,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
         DiffY = pVehicle->GetPosition().y - Player.y;
         Dist = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
         if (pVehicle->GetIsOnScreen() || TheCamera.Cams[TheCamera.ActiveCam].LookingLeft || TheCamera.Cams[TheCamera.ActiveCam].LookingRight ||
-            TheCamera.Cams[TheCamera.ActiveCam].LookingBehind || TheCamera.GetLookDirection() == LOOKING_BEHIND || pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE ||
+            TheCamera.Cams[TheCamera.ActiveCam].LookingBehind || TheCamera.GetLookDirection() == LOOKING_BEHIND ||
             pVehicle->GetModelIndex() == MODEL_AMBULAN /* ambulance */ || pVehicle->GetModelIndex() == MODEL_FIRETRUK /* fire truck */ || pVehicle->GetIsLawEnforcer() ||
             pVehicle->m_nVehicleFlags.bIsCarParkVehicle || CTimer::GetTimeInMilliseconds() < pVehicle->DontUseSmallerRemovalRange ||
             pVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange)
@@ -2421,88 +2408,6 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle* pVehicle)
         pVehicle->AutoPilot.InvertDirOldLink = -1;
     else
         pVehicle->AutoPilot.InvertDirOldLink = 1;
-}
-
-// AddOrSub 0 counts the car in, anything else counts it out
-void CCarCtrl::UpdateCarCount(CVehicle* pVeh, uint8 AddOrSub)
-{
-    if (AddOrSub == 0)
-    {
-        switch (pVeh->GetVehicleCreatedBy())
-        {
-            case RANDOM_VEHICLE:
-            {
-                if (pVeh->GetIsLawEnforcer())
-                {
-                    NumLawEnforcerCars++;
-                }
-                NumRandomCars++;
-                break;
-            }
-            case MISSION_VEHICLE:
-            {
-                if (pVeh->GetIsLawEnforcer())
-                {
-                    pVeh->m_nVehicleFlags.bIsLawEnforcer = false;
-                    NumLawEnforcerCars--;
-                }
-                NumMissionCars++;
-                break;
-            }
-            case PARKED_VEHICLE:
-            {
-                NumParkedCars++;
-                break;
-            }
-            case PERMANENT_VEHICLE:
-            {
-                NumPermanentVehicles++;
-                break;
-            }
-            default:
-                break;
-        }
-    }
-    else
-    {
-        switch (pVeh->GetVehicleCreatedBy())
-        {
-            case RANDOM_VEHICLE:
-            {
-                if (pVeh->GetIsLawEnforcer())
-                {
-                    NumLawEnforcerCars--;
-                    if (NumLawEnforcerCars < 0)
-                        NumLawEnforcerCars = 0;
-                }
-                NumRandomCars--;
-                if (NumRandomCars < 0)
-                    NumRandomCars = 0;
-                break;
-            }
-            case MISSION_VEHICLE:
-            {
-                NumMissionCars--;
-                if (NumMissionCars < 0)
-                    NumMissionCars = 0;
-                break;
-            }
-            case PARKED_VEHICLE:
-            {
-                NumParkedCars--;
-                if (NumParkedCars < 0)
-                    NumParkedCars = 0;
-                break;
-            }
-            case PERMANENT_VEHICLE:
-            {
-                NumPermanentVehicles--;
-                if (NumPermanentVehicles < 0)
-                    NumPermanentVehicles = 0;
-                break;
-            }
-        }
-    }
 }
 
 bool CCarCtrl::MapCouldMoveInThisArea(float TestX, float TestY)

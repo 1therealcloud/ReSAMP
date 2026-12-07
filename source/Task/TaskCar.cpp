@@ -1893,19 +1893,16 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
                     const int animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
                     pPed->m_pMyVehicle->ProcessOpenDoor(pPed, CAR_DOOR_LF, animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING, pAnim->GetCurrentTime());
                 }
-                ProcessBopping(pPed, false);
             }
         }
         else
         {
             m_pTargetVehicle->ProcessDrivingAnims(pPed, playRadioAnim);
-            ProcessBopping(pPed, true);
         }
     }
     else if (m_pTargetVehicle->pDriver == pPed)
     {
         m_pTargetVehicle->ProcessDrivingAnims(pPed, playRadioAnim);
-        ProcessBopping(pPed, true);
     }
     else if (m_pTargetVehicle->IsPassenger(pPed))
     {
@@ -1915,7 +1912,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
                 CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pTargetVehicle->GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE_P, 8.0f);
             m_bAddedPassengerAnim = true;
         }
-        ProcessBopping(pPed, true);
     }
 
     CEntity* pHoldingEntity = pPed->GetEntityThatThisPedIsHolding();
@@ -2013,55 +2009,9 @@ void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(const CPed* pPed)
     m_pAnimCloseDoor->SetFinishCallback(FinishAnimCloseDoorRollingCB, this);
 }
 
-void CTaskSimpleCarDrive::GetPedsBopInfo(CPed* pPed, int32* startTime, int32* bopPhase)
-{
-    CTaskSimpleCarDrive* pTaskDrive = (CTaskSimpleCarDrive*)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
-    if (pTaskDrive)
-    {
-        *bopPhase = pTaskDrive->m_bopPhase;
-        *startTime = pTaskDrive->m_bopStartTime;
-    }
-}
-
 bool CTaskSimpleCarDrive::IsBopping()
 {
     return m_bopStartTime != -1;
-}
-
-void CTaskSimpleCarDrive::StartBopping(CPed* pPed)
-{
-    int32 startTime = -1;
-    int32 bopPhase;
-    // keep time with whoever in the car is already bopping
-    if (pPed->m_pMyVehicle->pDriver && pPed->m_pMyVehicle->pDriver != pPed)
-        GetPedsBopInfo(pPed->m_pMyVehicle->pDriver, &startTime, &bopPhase);
-
-    if (startTime == -1)
-    {
-        for (int32 i = 0; i < CAR_DRIVE_BOP_NUM_PASSENGERS; i++)
-        {
-            if (pPed->m_pMyVehicle->pPassengers[i] && pPed->m_pMyVehicle->pPassengers[i] != pPed)
-            {
-                GetPedsBopInfo(pPed->m_pMyVehicle->pPassengers[i], &startTime, &bopPhase);
-                if (startTime != -1)
-                    break;
-            }
-        }
-    }
-
-    if (startTime != -1)
-    {
-        m_bopStartTime = startTime;
-        m_bopPhase = bopPhase;
-        UpdateBopping();
-    }
-    else
-    {
-        m_bopStartTime = CTimer::GetTimeInMilliseconds();
-        // a beat's length in milliseconds, at 60 to 120 beats a minute
-        m_bopPhase = (int32)((1.0f / (CGeneral::GetRandomNumberInRange(CAR_DRIVE_BOP_MIN_BPM, CAR_DRIVE_BOP_MAX_BPM) / 60.0f)) * 1000.0f);
-        m_currBop = 0.0f;
-    }
 }
 
 void CTaskSimpleCarDrive::StopBopping()
@@ -2069,251 +2019,10 @@ void CTaskSimpleCarDrive::StopBopping()
     m_bopStartTime = -1;
 }
 
-// m_currBop: how far into the beat we are (0 to 1); m_currBopSide: odd or even beat
-void CTaskSimpleCarDrive::UpdateBopping()
-{
-    int32 currTime = CTimer::GetTimeInMilliseconds() - m_bopStartTime;
-    int32 timeDiff = m_bopPhase;
-    int32 distIntoCycle = currTime % timeDiff;
-    m_currBop = (float)distIntoCycle / (float)timeDiff;
-    m_currBopSide = (currTime / timeDiff) % 2;
-}
-
 // deviation: the toggle roll's chance per 30 fps frame, so bopping starts and stops as at 30 fps
 static bool RollHeadBopToggle30()
 {
     const float fChance30 = (999 - CAR_DRIVE_BOP_TOGGLE_ROLL) / 1000.0f;
     return CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 1.0f - CMaths::Pow(1.0f - fChance30, CTimer::GetTimeStepRatio30());
-}
-
-// Nods the head to the beat: starts at random, runs at least 5 seconds, and blends in and out
-void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool active, float distSqr)
-{
-    float targetHeadBop = 0.0f;
-    // deviation: the blend steps and eases a 30 fps frame's share of this frame, as at 30 fps
-    float fStep30 = CTimer::GetTimeStepRatio30();
-
-    if (active)
-    {
-        if (!m_isHeadBopActive)
-        {
-            if (m_headBopBlend == 0.0f && RollHeadBopToggle30())
-            {
-                if (!IsBopping())
-                {
-                    StartBopping(pPed);
-                    m_headBopStartTime = m_bopStartTime;
-                }
-                else
-                    m_headBopStartTime = CTimer::GetTimeInMilliseconds();
-                m_headBopType = CGeneral::GetRandomNumberInRange(1, CAR_DRIVE_HEAD_BOP_TYPE_END);
-                m_headBopDepth = CGeneral::GetRandomNumberInRange(CAR_DRIVE_HEAD_BOP_MIN_DEPTH, CAR_DRIVE_HEAD_BOP_MAX_DEPTH);
-                m_headBopBlend = 0.0f;
-                m_currHeadBop = 0.0f;
-                targetHeadBop = 0.0f;
-            }
-            else
-                active = false;
-        }
-        else
-        {
-            targetHeadBop = CMaths::Sin(m_currBop * PI);
-            if (CTimer::GetTimeInMilliseconds() - m_headBopStartTime > CAR_DRIVE_BOP_MIN_TIME)
-            {
-                if (RollHeadBopToggle30())
-                    active = false;
-            }
-        }
-    }
-
-    m_isHeadBopActive = active;
-
-    if (m_isHeadBopActive)
-    {
-        if (m_headBopBlend < 1.0f)
-            m_headBopBlend += CAR_DRIVE_HEAD_BOP_BLEND_STEP * fStep30;
-        if (m_headBopBlend > 1.0f)
-            m_headBopBlend = 1.0f;
-        m_currHeadBop += (targetHeadBop - m_currHeadBop) * (1.0f - CMaths::Pow(1.0f - m_headBopBlend, fStep30));
-    }
-    else
-    {
-        if (m_headBopBlend > 0.0f)
-            m_headBopBlend -= CAR_DRIVE_HEAD_BOP_BLEND_STEP * fStep30;
-        if (m_headBopBlend < 0.0f)
-            m_headBopBlend = 0.0f;
-        m_currHeadBop += (targetHeadBop - m_currHeadBop) * (1.0f - CMaths::Pow(m_headBopBlend, fStep30));
-    }
-
-    if (distSqr < CAR_DRIVE_BOP_VISIBLE_RANGE_SQR && m_currHeadBop > 0.0f)
-    {
-        float angleHead = m_currHeadBop * m_headBopDepth;
-        static const rw::V3d xAxis = {1.0f, 0.0f, 0.0f};
-        static const rw::V3d zAxis = {0.0f, 0.0f, 1.0f};
-        // the head
-        AnimBlendFrameData* pFrameData = pPed->m_aPedFrames[PED_HEAD];
-        RpHAnimBlendInterpFrame* iFrame = pFrameData->pStdKeyFrame;
-        if (m_headBopType >= 1)
-        {
-            if (m_currBopSide == 0)
-                QuatRotate(&iFrame->q,&xAxis, angleHead, rw::COMBINEPRECONCAT);
-            else
-                QuatRotate(&iFrame->q,&xAxis, -angleHead, rw::COMBINEPRECONCAT);
-        }
-        if (m_headBopType == 2)
-            QuatRotate(&iFrame->q,&zAxis, angleHead, rw::COMBINEPRECONCAT);
-        else
-            QuatRotate(&iFrame->q,&zAxis, -angleHead, rw::COMBINEPRECONCAT);
-        pPed->m_nPedFlags.bUpdateMatricesRequired = true;
-    }
-}
-
-// taps an arm out of the window to the beat, for a ped that isn't the player; rain closes the windows
-void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool active, float distSqr)
-{
-    if (pPed->IsPlayer())
-        return;
-
-    if (CWeather::Rain > 0.0f)
-    {
-        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_LF);
-        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_RF);
-        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_LR);
-        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_RR);
-        active = false;
-    }
-    else
-    {
-        if (pPed->m_pMyVehicle->pDriver == pPed)
-            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_LF);
-        else if (pPed->m_pMyVehicle->pPassengers[0] == pPed)
-            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_RF);
-        else if (pPed->m_pMyVehicle->pPassengers[1] == pPed)
-            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_LR);
-        else if (pPed->m_pMyVehicle->pPassengers[2] == pPed)
-            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_RR);
-    }
-
-    AnimationId tapAnimId = ANIM_DRIVE_RELAXED_TAP_L;
-    if (pPed->m_pMyVehicle->pPassengers[0] == pPed || pPed->m_pMyVehicle->pPassengers[2] == pPed)
-        tapAnimId = ANIM_DRIVE_RELAXED_TAP_R;
-
-    CAnimBlendAssociation* pArmAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, tapAnimId);
-
-    if (active)
-    {
-        if (!m_isArmBopActive)
-        {
-            if (CGeneral::GetRandomNumberInRange(0, 1000) > CAR_DRIVE_BOP_TOGGLE_ROLL)
-            {
-                bool canDoArmBop = true;
-                if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
-                {
-                    const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*m_pTargetVehicle, *pPed);
-                    if (((CAutomobile*)m_pTargetVehicle)->Damage.GetDoorStatus(iTargetDoor) > DT_DOOR_INTACT)
-                        canDoArmBop = false;
-                    else if (CCarEnterExit::CarHasDoorToClose(*m_pTargetVehicle, iTargetDoor))
-                        canDoArmBop = false;
-                    else if (!m_pTargetVehicle->CanPedLeanOut(pPed))
-                        canDoArmBop = false;
-
-                    CVector armPos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(m_pTargetVehicle->GetModelIndex()))->GetPosnOnVehicle(VEHICLE_PEDARM_POSN);
-                    if (armPos.x == 0.0f && armPos.y == 0.0f && armPos.z == 0.0f)
-                        canDoArmBop = false;
-                    else
-                    {
-                        CVector seatPos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(m_pTargetVehicle->GetModelIndex()))->GetPosnOnVehicle(VEHICLE_FRONTSEAT_POSN);
-                        float zDiff = armPos.z - seatPos.z;
-                        if (m_pTargetVehicle->m_nVehicleFlags.bLowVehicle)
-                            canDoArmBop = false;
-                        else if (CVehicleAnimGroupData::UseTruckDriveAnims(m_pTargetVehicle->pHandling->AnimGroup))
-                        {
-                            if (zDiff < CAR_DRIVE_ARM_BOP_TRUCK_MIN_HEIGHT || zDiff > CAR_DRIVE_ARM_BOP_TRUCK_MAX_HEIGHT)
-                                canDoArmBop = false;
-                        }
-                        else
-                        {
-                            if (zDiff < CAR_DRIVE_ARM_BOP_MIN_HEIGHT || zDiff > CAR_DRIVE_ARM_BOP_MAX_HEIGHT)
-                                canDoArmBop = false;
-                        }
-                    }
-                }
-
-                if (canDoArmBop)
-                {
-                    CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, tapAnimId, 4.0f);
-                    if (!IsBopping())
-                    {
-                        StartBopping(pPed);
-                        m_armBopStartTime = m_bopStartTime;
-                    }
-                    else
-                        m_armBopStartTime = CTimer::GetTimeInMilliseconds();
-                    m_isArmBopActive = true;
-                }
-            }
-        }
-        else if (pArmAnim)
-        {
-            if (distSqr < CAR_DRIVE_BOP_VISIBLE_RANGE_SQR)
-            {
-                float angleWrist = 0.0f;
-                if (m_currBop >= CAR_DRIVE_ARM_BOP_TAP_START)
-                    angleWrist = (m_currBop - CAR_DRIVE_ARM_BOP_TAP_START) * CAR_DRIVE_ARM_BOP_WRIST_ANGLE;
-                static const rw::V3d xAxis = {1.0f, 0.0f, 0.0f};
-                static const rw::V3d zAxis = {0.0f, 0.0f, 1.0f};
-                // the hands
-                AnimBlendFrameData* pFrameData = tapAnimId == ANIM_DRIVE_RELAXED_TAP_L ? pPed->m_aPedFrames[PED_HANDL] : pPed->m_aPedFrames[PED_HANDR];
-                RpHAnimBlendInterpFrame* iFrame = pFrameData->pStdKeyFrame;
-                QuatRotate(&iFrame->q,&zAxis, -angleWrist, rw::COMBINEPRECONCAT);
-                pPed->m_nPedFlags.bUpdateMatricesRequired = true;
-            }
-            if (CTimer::GetTimeInMilliseconds() - m_armBopStartTime > CAR_DRIVE_BOP_MIN_TIME)
-            {
-                if (CGeneral::GetRandomNumberInRange(0, 1000) > CAR_DRIVE_BOP_TOGGLE_ROLL)
-                {
-                    pArmAnim->SetBlendDelta(-4.0f);
-                    m_isArmBopActive = false;
-                }
-            }
-        }
-        else
-            m_isArmBopActive = false;
-    }
-    else
-    {
-        if (pArmAnim)
-            pArmAnim->SetBlendDelta(-4.0f);
-        m_isArmBopActive = false;
-    }
-}
-
-void CTaskSimpleCarDrive::ProcessBopping(CPed* pPed, bool active)
-{
-    if (pPed->m_pMyVehicle->pDriver == FindPlayerPed(0) || pPed->GetPedType() == PEDTYPE_COP ||
-        pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT_AND_STAND_UP))
-        return;
-
-    if (pPed->m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_CAR || pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-        return;
-
-    if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-        return;
-
-    if (IsBopping())
-        UpdateBopping();
-
-    {
-        CVector camToPed = pPed->GetPosition() - TheCamera.GetPosition();
-        float distSqr = camToPed.MagnitudeSqr();
-        ProcessHeadBopping(pPed, active, distSqr);
-        ProcessArmBopping(pPed, active, distSqr);
-    }
-
-    if (IsBopping())
-    {
-        if (!m_isHeadBopActive && !m_isArmBopActive)
-            StopBopping();
-    }
 }
 

@@ -22,10 +22,6 @@
 #define ENTER_CAR_LOOK_AT_STRANGER_MIN_TIME 6000  // real name unknown
 #define ENTER_CAR_LOOK_AT_STRANGER_MAX_TIME 8000  // real name unknown
 
-// CTaskComplexEnterCarAsPassengerWait and CTaskComplexLeaveCarAsPassengerWait: the tries before giving up, how far
-// the target may move (squared) before the walk is retargeted, the radius around it, and the wait (ms) before trying
-// again
-
 // CTaskComplexLeaveCar::MakeAbortable's fall-out tests: a plane moving this fast, the ground test's lowest z for a
 // parachutist, and a sinking speed in water. CTaskComplexStealCar's and CTaskComplexScreamInCarThenLeave's cruise speed
 // and time (ms)
@@ -48,25 +44,7 @@
 // the roll above which (of 1000, each frame) a bop starts or stops, its shortest run (ms), the camera range (squared)
 // it's drawn within, the head nod's types (1 and 2, below this), depth range (degrees) and blend step, and the arm
 // tap's window seat-to-arm heights (trucks and others), start in the beat and wrist angle (degrees)
-#define CAR_DRIVE_BOP_NUM_PASSENGERS 3           // real name unknown
-#define CAR_DRIVE_BOP_MIN_BPM 60                 // real name unknown
-#define CAR_DRIVE_BOP_MAX_BPM 120                // real name unknown
 #define CAR_DRIVE_BOP_TOGGLE_ROLL 995            // real name unknown
-#define CAR_DRIVE_BOP_MIN_TIME 5000              // real name unknown
-#define CAR_DRIVE_BOP_VISIBLE_RANGE_SQR 64.0f    // real name unknown
-#define CAR_DRIVE_HEAD_BOP_TYPE_END 3            // real name unknown
-#define CAR_DRIVE_HEAD_BOP_MIN_DEPTH 3.0f        // real name unknown
-#define CAR_DRIVE_HEAD_BOP_MAX_DEPTH 8.0f        // real name unknown
-#define CAR_DRIVE_HEAD_BOP_BLEND_STEP 0.05f      // real name unknown
-#define CAR_DRIVE_ARM_BOP_TRUCK_MIN_HEIGHT 0.4f  // real name unknown
-#define CAR_DRIVE_ARM_BOP_TRUCK_MAX_HEIGHT 0.44f // real name unknown
-#define CAR_DRIVE_ARM_BOP_MIN_HEIGHT 0.39f       // real name unknown
-#define CAR_DRIVE_ARM_BOP_MAX_HEIGHT 0.46f       // real name unknown
-#define CAR_DRIVE_ARM_BOP_TAP_START 0.75f        // real name unknown
-#define CAR_DRIVE_ARM_BOP_WRIST_ANGLE 45.0f      // real name unknown
-
-// CTaskComplexDriveToPoint's m_iMode (which CCarAI::GetCarToGoToCoors* drives), and the blocked-target test's margin
-// on the two radii's sum (squared). Real names unknown: the DWARF has no names for m_iMode's values
 
 class CPointRoute;
 class CTaskUtilityLineUpPedWithCar;
@@ -441,15 +419,9 @@ public:
     static void FinishAnimCloseDoorRollingCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
-    void ProcessBopping(CPed* pPed, bool active);
-    void GetPedsBopInfo(CPed* pPed, int32* startTime, int32* bopPhase);
     bool IsBopping();
-    void StartBopping(CPed* pPed);
     // its body is TaskCar.cpp's, after StartBopping, where libGTASA defines it (:6908)
     void StopBopping();
-    void UpdateBopping();
-    void ProcessHeadBopping(CPed* pPed, bool active, float distSqr);
-    void ProcessArmBopping(CPed* pPed, bool active, float distSqr);
 };
 
 class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive

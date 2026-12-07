@@ -420,8 +420,6 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         SetIsHandbrakeOn(true);
         SetGasPedal(0.0f);
 
-        FindPlayerPed()->KeepAreaAroundPlayerClear();
-
         float Speed = m_vecMoveSpeed.Magnitude();
         if (Speed > 0.28f)
             SetMoveSpeed(m_vecMoveSpeed * (0.28f / Speed));

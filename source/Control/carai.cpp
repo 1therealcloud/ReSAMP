@@ -39,101 +39,6 @@
 const float CCarAI::ms_fAchievePointRadius = 3.0f;
 const float CCarAI::ms_fAccurateAchievePointRadius = 1.0f;
 
-void CCarAI::MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren)
-{
-    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
-    CVehicle* pVehicle;
-    int32 i = VehiclePool.GetSize();
-    float Distance, SirenCarSpeed, DotProd, DotProd2;
-    float SirenCarForwardX, SirenCarForwardY;
-    float DeltaX, DeltaY, CarSpeedX, CarSpeedY, CarSpeed;
-
-    SirenCarSpeed =
-        CMaths::Sqrt(pVehicleWithSiren->m_vecMoveSpeed.x * pVehicleWithSiren->m_vecMoveSpeed.x + pVehicleWithSiren->m_vecMoveSpeed.y * pVehicleWithSiren->m_vecMoveSpeed.y);
-
-    if (SirenCarSpeed < CARAI_SIREN_MIN_SPEED)
-        return;
-
-    SirenCarForwardX = pVehicleWithSiren->m_vecMoveSpeed.x / SirenCarSpeed;
-    SirenCarForwardY = pVehicleWithSiren->m_vecMoveSpeed.y / SirenCarSpeed;
-
-    while (i--)
-    {
-        pVehicle = VehiclePool.GetSlot(i);
-        if (pVehicle && (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
-            pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
-            !pVehicle->GetIsLawEnforcer() && (!pVehicle->pDriver || pVehicle->pDriver->GetCharCreatedBy() == RANDOM_CHAR) && pVehicle != pVehicleWithSiren &&
-            !pVehicle->m_nVehicleFlags.bIsAmbulanceOnDuty && !pVehicle->m_nVehicleFlags.bIsFireTruckOnDuty && !pVehicle->m_nVehicleFlags.bMadDriver &&
-            ((CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() != CARRATING_BIG)
-        {
-            if (ABS(pVehicleWithSiren->GetPosition().z - pVehicle->GetPosition().z) < CARAI_SIREN_MAX_HEIGHT_DIFF)
-            {
-                DeltaX = pVehicle->GetPosition().x - pVehicleWithSiren->GetPosition().x;
-                DeltaY = pVehicle->GetPosition().y - pVehicleWithSiren->GetPosition().y;
-
-                Distance = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY);
-
-                if (Distance < SirenCarSpeed * CARAI_SIREN_REACH_PER_SPEED + CARAI_SIREN_REACH)
-                {
-                    CarSpeedX = pVehicle->m_vecMoveSpeed.x;
-                    CarSpeedY = pVehicle->m_vecMoveSpeed.y;
-                    CarSpeed = CMaths::Sqrt(CarSpeedX * CarSpeedX + CarSpeedY * CarSpeedY);
-
-                    if (CarSpeed > CARAI_SIREN_CAR_MIN_SPEED)
-                    {
-                        DotProd = (SirenCarForwardX * DeltaX + SirenCarForwardY * DeltaY) / Distance;
-                        if (DotProd > CARAI_SIREN_AHEAD_DOT)
-                        {
-                            DotProd2 = SirenCarForwardX * pVehicle->m_pMat->GetForward().x + SirenCarForwardY * pVehicle->m_pMat->GetForward().y;
-                            if (DotProd2 > CARAI_SIREN_SAME_DIR_DOT || DotProd2 < -CARAI_SIREN_OPPOSITE_DIR_DOT)
-                            {
-                                if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_SWIRVELEFT_STOP && pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
-                                {
-                                    if (SirenCarForwardY * DeltaX - SirenCarForwardX * DeltaY > 0.0f)
-                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVELEFT_STOP;
-                                    else
-                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVERIGHT_STOP;
-
-                                    if (DotProd2 < 0.0f)
-                                    {
-                                        if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVELEFT_STOP)
-                                            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVERIGHT_STOP;
-                                        else
-                                            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVELEFT_STOP;
-                                    }
-
-                                    if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
-                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-
-                                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_SIREN_SWERVE_TIME;
-                                }
-                                if (pVehicle->GetStatus() != STATUS_GHOST)
-                                    pVehicle->SetStatus(STATUS_PHYSICS);
-                            }
-                            else if (DeltaX * pVehicle->m_vecMoveSpeed.x + DeltaY * pVehicle->m_vecMoveSpeed.y < 0.0f)
-                            {
-                                if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_WAIT && pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_BRAKE)
-                                {
-                                    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-                                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_SIREN_WAIT_TIME_AHEAD;
-                                }
-                            }
-                        }
-                        else if (DeltaX * pVehicle->m_vecMoveSpeed.x + DeltaY * pVehicle->m_vecMoveSpeed.y < 0.0f)
-                        {
-                            if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_WAIT && pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_BRAKE)
-                            {
-                                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-                                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_SIREN_WAIT_TIME_ASIDE;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 // Android's text, with no probes (carai, 2026-11-20, #2674). Its Sqrt distances pair their GetPosition() copies by
 // commute ranks whose low 16 bits add FindPlayerCoors's symbol number, so in the FindPlayerCoors cases (41ebc3,
 // 41f137, 41f788) the order depends on how many symbols the unit has ahead of player.h's declaration: this text keeps
@@ -227,19 +132,6 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
                     }
                 }
                 pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-
-                if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE)
-                {
-                    switch (pVehicle->AutoPilot.DrivingMode)
-                    {
-                        case CAutoPilot::DRIVINGMODE_STOPFORCARS:
-                        case CAutoPilot::DRIVINGMODE_SLOWDOWNFORCARS:
-                        case CAutoPilot::DRIVINGMODE_STOPFORCARS_IGNORELIGHTS:
-                        case CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS:
-                            pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
-                            break;
-                    }
-                }
 
                 pVehicle->PlayCarHorn();
             }

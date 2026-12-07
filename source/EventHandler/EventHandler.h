@@ -109,7 +109,6 @@ private:
     void ComputeOnEscalatorResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void SetEventResponseTask(const CEvent& event) const;
     bool Response() const;
-    static bool IsKillTaskAppropriate(CPed* pPed, CPed* pOtherPed, const CEvent& event);
 
 public:
     static void RegisterKill(const CPed* pPed, const CEntity* pInflictor, const eWeaponType eWeaponUsed, const bool bHeadShot);
