@@ -1786,8 +1786,14 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
                 }
                 else
                 {
-                    m_pEntityStandingOn = pEntity;
-                    REGISTER_REFERENCE(m_pEntityStandingOn, &m_pEntityStandingOn);
+                    // optimisation: registered only when it changes, it's only ever set here and registered with it, so the
+                    // reference is there already. the ground's reference list grows with every ped standing on it and the
+                    // register searches it, a crowd on one ground model paid that search for each ped every pass
+                    if (m_pEntityStandingOn != pEntity)
+                    {
+                        m_pEntityStandingOn = pEntity;
+                        REGISTER_REFERENCE(m_pEntityStandingOn, &m_pEntityStandingOn);
+                    }
                     m_nPedFlags.bTryingToReachDryLand = false;
                     m_nPedFlags.bOnBoat = false;
                 }
