@@ -995,6 +995,10 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
 
         if (pRealTimeShadow)
         {
+            // deviation: the player's shadow is taken from its last owner, which kept pointing at it and freed it
+            // again when destroyed (sa-mp has several player peds, a recreated one takes over)
+            if (pRealTimeShadow->m_pPhysical)
+                ReturnRealTimeShadow(pRealTimeShadow);
             pRealTimeShadow->SetShadowedObject(pPhysical);
             pPhysical->m_pRealTimeShadow = pRealTimeShadow;
             pRealTimeShadow->m_usedThisFrame = true;
