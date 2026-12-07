@@ -998,7 +998,7 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
         last = now;
         s_KeysFrame[m_iGameSlot] = CTimer::m_FrameCounter;
     }
-    // remote peds are PEDTYPE_PLAYER2 and read pad 1, engine code also reads pad 0 for the focused player
+    // remote peds read pad 1, engine code also reads pad 0 for the focused player
     pad0->NewState = pad1->NewState = last;
     pad0->OldState = pad1->OldState = prev;
 

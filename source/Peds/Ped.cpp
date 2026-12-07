@@ -3663,11 +3663,15 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& 
 {
     uint8 nNumChecks = 1;
 
-    if (m_pAttachToEntity == NULL && (GetPlayerData() || m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep() >= 0.3f * 0.3f))
+    // deviation: a remote player steps like any other ped, the local player's extra sub steps are there to stop our own
+    // ped tunnelling through walls, a remote one is put back by its sync anyway and paid them every collision pass
+    bool bPlayerSteps = GetPlayerData() && !IsRemotePlayer();
+
+    if (m_pAttachToEntity == NULL && (bPlayerSteps || m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep() >= 0.3f * 0.3f))
     {
         float fStepDist = m_vecMoveSpeed.Magnitude() * CTimer::GetTimeStep();
 
-        if (GetPlayerData())
+        if (bPlayerSteps)
         {
             if (m_pGroundPhysical)
                 nNumChecks = MAX(4.0f, CMaths::Ceil(2.0f * fStepDist / 0.3f));
@@ -3784,6 +3788,12 @@ bool CPed::IsPlayer() const
     if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
         return true;
     return false;
+}
+
+// sa-mp: a player ped placed by another client's sync
+bool CPed::IsRemotePlayer() const
+{
+    return IsPlayer() && this != FindPlayerPed();
 }
 
 bool IsPedPointerValid(CPed* pPed)

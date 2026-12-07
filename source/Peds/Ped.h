@@ -539,6 +539,7 @@ public:
     bool CanSeeEntity(CEntity* pEntity, float viewAngle);
     void ReactToAttack(CEntity*);
     bool IsPlayer() const;
+    bool IsRemotePlayer() const;
     void CreateDeadPedWeaponPickups();
     void CreateDeadPedPickupCoors(float* pResultX, float* pResultY, float* pResultZ);
     void SetPedPositionInCar();
