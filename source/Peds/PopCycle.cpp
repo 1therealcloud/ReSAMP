@@ -84,50 +84,6 @@ void CPopCycle::Update()
 
 void CPopCycle::Display() {}
 
-int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
-{
-    int32 GroupTry, i, MI;
-    bool bHappy = false;
-
-    for (GroupTry = 0; GroupTry < 10; GroupTry++)
-    {
-        int32 Random = CGeneral::GetRandomNumberInRange(0, 100);
-        int32 TypeGroup = 0;
-
-        while (Random >= m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][TypeGroup])
-        {
-            Random -= m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][TypeGroup];
-            TypeGroup++;
-        }
-
-        int32 Tries = 0;
-        while ((!bHappy) && Tries < CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone))
-        {
-            CStreaming::ms_NextPedToLoadFromGroup[TypeGroup] =
-                (CStreaming::ms_NextPedToLoadFromGroup[TypeGroup] + 1) % CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone);
-            MI = CPopulation::GetPedGroupPed(TypeGroup, CStreaming::ms_NextPedToLoadFromGroup[TypeGroup], CPopulation::CurrentWorldZone);
-
-            bHappy = true;
-            for (i = 0; i < 8; i++)
-            {
-                if (CStreaming::ms_pedsLoaded[i] == MI)
-                    bHappy = false;
-            }
-
-            int32 PedRace = ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetRace();
-            if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
-                bHappy = false;
-
-            Tries++;
-        }
-
-        if (bHappy)
-            return MI;
-    }
-
-    return -1;
-}
-
 bool CPopCycle::IsPedInGroup(int32 PedMI, int32 PopGroup)
 {
     for (int32 WorldZone = 0; WorldZone < 3; WorldZone++)

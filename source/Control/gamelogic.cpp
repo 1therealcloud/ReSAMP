@@ -307,7 +307,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CV
 
     CHud::ResetWastedText();
 
-    CStreaming::StreamZoneModels(NewCoors);
     CPostEffects::m_waterEnable = false;
 
     CTimeCycle::StopExtraColour(false);

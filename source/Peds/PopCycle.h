@@ -83,6 +83,5 @@ public:
     static CZone* m_pCurrZone;
     static void Update();
     static void Display();
-    static int32 PickPedMIToStreamInForCurrentZone();
     static bool IsPedInGroup(int32 PedMI, int32 PopGroup);
 };

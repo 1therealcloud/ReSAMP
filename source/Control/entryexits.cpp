@@ -677,7 +677,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
     g_interiorMan.SetEntryExitPtr(this);
 
-    RequestAmbientPeds();
 
     CStreaming::LoadAllRequestedModels(false);
 
@@ -788,45 +787,6 @@ void CEntryExit::RequestObjectsInFrustum()
 {
     CVector spawn(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
     CRenderer::RequestObjectsInDirection(spawn, spawnrot, STRFLAG_LOADSCENE);
-}
-
-void CEntryExit::RequestAmbientPeds()
-{
-    if (CGame::currArea == AREA_MAIN_MAP)
-    {
-        CStreaming::RemoveDodgyPedsFromRandomSlots();
-        return;
-    }
-
-    if (!stricmp("bar1", cTitle))
-    {
-        int32 Array[8] = {12, 56, 93, 101, 20, 22, 58, 60};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
-
-    if (!stricmp("strip2", cTitle))
-    {
-        int32 Array[8] = {256, 257, -1, -1, -1, -1, -1, -1};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
-
-    if (!stricmp("LAstrip", cTitle))
-    {
-        int32 Array[8] = {87, 244, 246, -1, -1, -1, -1, -1};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
-
-    if (!stricmp("MAFCAS", cTitle))
-    {
-        int32 Array[8] = {9, 40, 59, 98, 56, 82, 95, 14};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
-
-    if (!stricmp("TRICAS", cTitle))
-    {
-        int32 Array[8] = {12, 20, 38, 43, 94, 91, 58, 83};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
 }
 
 void CEntryExit::ProcessStealableObjects(CPed* pPed)

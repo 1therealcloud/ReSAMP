@@ -116,10 +116,6 @@ CStreamingInfo* CStreaming::ms_pEndLoadedList;
 CStreamingInfo* CStreaming::ms_pStartRequestedList;
 CStreamingInfo* CStreaming::ms_pEndRequestedList;
 CLoadedCarGroup CStreaming::ms_vehiclesLoaded;
-int32 CStreaming::ms_currentZoneType;
-int32 CStreaming::ms_pedsLoaded[8];
-int32 CStreaming::ms_NextPedToLoadFromGroup[18];
-int32 CStreaming::ms_numPedsLoaded;
 int32 CStreaming::ms_lastCullZone;
 int32 CStreaming::ms_numPriorityRequests;
 bool CStreaming::m_bStreamHarvesterModelsThisFrame;
@@ -293,7 +289,6 @@ void CStreaming::ReInit()
         RemoveScript(i);
 
     ms_disableStreaming = false;
-    ms_currentZoneType = -1;
     m_bBoatsNeeded = false;
 
     gGenerateCopsOnBikes = false;
@@ -353,8 +348,7 @@ void CStreaming::Update()
         StreamVehiclesAndPeds_Always(FindPlayerCoors());
         if (!IsVeryBusy())
         {
-            StreamVehiclesAndPeds();
-            StreamZoneModels(FindPlayerCoors());
+            StreamVehiclesAndPeds(); // sa-mp: no zone peds to stream, nothing spawns them
         }
     }
 
@@ -736,17 +730,6 @@ void CStreaming::RemoveModel(int32 index)
         {
             CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(index);
             pModelInfo->DeleteRwObject();
-            if (pModelInfo->GetModelType() == MI_TYPE_PED)
-            {
-                for (int32 i = 0; i < 8; i++)
-                {
-                    if (ms_pedsLoaded[i] == index)
-                    {
-                        ms_pedsLoaded[i] = -1;
-                        ms_numPedsLoaded--;
-                    }
-                }
-            }
             if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
                 RemoveCarModel(index);
         }
@@ -1560,11 +1543,7 @@ void CStreaming::LoadScene(const CVector& posn)
     AddModelsToRequestList(posn, STRFLAG_LOADSCENE);
     CRadar::StreamRadarSections(posn);
     ThePaths.LoadSceneForPathNodes(posn);
-
-    if (CGame::currArea == AREA_MAIN_MAP)
-    {
-        StreamCopModels(level);
-    }
+    // sa-mp: no cop models kept, no cops spawn
 
     LoadAllRequestedModels(false);
     InstanceLoadedModels(posn);
@@ -1594,25 +1573,6 @@ void CStreaming::LoadSceneCollision(const CVector& posn)
 void CStreaming::DeleteAllRwObjects()
 {
     // sa-mp: no-op, deleting every rw object would drop the server's objects
-}
-
-void CStreaming::DeleteRwObjectsInSectorList(CPtrList& list, int32 x, int32 y)
-{
-    CPtrNode* pNode = list.GetHeadPtr();
-
-    while (pNode)
-    {
-        CEntity* pEntity = (CEntity*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (x < 0 || pEntity->LivesInThisNonOverlapSector(x, y))
-        {
-            if (pEntity->m_nFlags.bImBeingRendered || pEntity->m_nFlags.bStreamingDontDelete)
-                continue;
-
-            pEntity->DeleteRwObject();
-        }
-    }
 }
 
 void CStreaming::RequestBigBuildings(const CVector& posn)
@@ -2056,8 +2016,6 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 
     if (TheCamera.GetPosition().z - TheCamera.CalculateGroundHeight(0) > 50.0f)
     {
-        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
-            return true;
         if (ms_vehiclesLoaded.CountMembers() > 4 && RemoveLoadedVehicle())
             return true;
     }
@@ -2066,8 +2024,6 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
     {
         if (DeleteLeastUsedEntityRwObject(false, ignoreFlags))
             return true;
-        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
-            return true;
         if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) && RemoveLoadedVehicle())
             return true;
     }
@@ -2075,8 +2031,6 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
     if (DeleteLeastUsedEntityRwObject(true, ignoreFlags))
         return true;
     if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) && RemoveLoadedVehicle())
-        return true;
-    if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
         return true;
 
     return false;
@@ -2440,7 +2394,6 @@ void CStreaming::RequestFile(int32 index, int32 posn, int32 size, int32 image, i
 void CStreaming::LoadInitialPeds()
 {
     RequestModel(7, STRFLAG_DONTDELETE);
-    StreamCopModels(LEVEL_LOSANGELES);
 }
 
 void CStreaming::LoadInitialWeapons()
@@ -2448,68 +2401,6 @@ void CStreaming::LoadInitialWeapons()
     RequestModel(MODEL_COLT45, STRFLAG_DONTDELETE);
     RequestModel(MODEL_NITESTICK, STRFLAG_DONTDELETE);
     RequestModel(MODEL_MISSILE, STRFLAG_DONTDELETE);
-}
-
-// Equivalent: only an encoding differs: cmp bl, dl is 38 d3 in the original, where cl writes 3a da
-// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-int32 CStreaming::GetDefaultCopModel()
-{
-    int32 level = CTheZones::GetLevelPlayerIsIn();
-    int32 desiredCop = gCopList[level];
-
-    if (HasModelLoaded(desiredCop))
-        return desiredCop;
-
-    for (int32 i = 0; i < 4; i++)
-    {
-        if (HasModelLoaded(gCopList[i]))
-            return gCopList[i];
-    }
-    return -1;
-}
-
-// Equivalent: only the encoding of one instruction differs, which no source gives: the original's cmp al, cl at 40a1f1 is 38 c8,
-// where cl emits 3a c1. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-void CStreaming::StreamCopModels(int32 level)
-{
-    if (CGame::currArea != AREA_MAIN_MAP)
-        return;
-
-    if (FindPlayerWanted() && level != LEVEL_GENERIC && !gDisableCopsOnBikes)
-    {
-        if (gTimeBeforeChangeVehicles < CTimer::GetTimeInMilliseconds())
-        {
-            gGenerateCopsOnBikes = !gGenerateCopsOnBikes;
-            gTimeBeforeChangeVehicles = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(30000, 50000);
-        }
-        if (gGenerateCopsOnBikes)
-            level = 4;
-    }
-    else
-        gGenerateCopsOnBikes = false;
-
-    bool bLoaded = HasModelLoaded(gCopList[level]);
-    bool bCarLoaded = HasModelLoaded(gCopCarList[level]);
-
-    if (bLoaded && bCarLoaded)
-    {
-        for (int32 i = 0; i < 4; i++)
-        {
-            if (i != level)
-            {
-                if (level != 4)
-                {
-                    SetModelIsDeletable(gCopList[i]);
-                    SetModelTxdIsDeletable(gCopList[i]);
-                }
-                SetModelIsDeletable(gCopCarList[i]);
-                SetModelTxdIsDeletable(gCopCarList[i]);
-            }
-        }
-    }
-
-    RequestModel(gCopList[level], STRFLAG_DONTDELETE);
-    RequestModel(gCopCarList[level], STRFLAG_DONTDELETE);
 }
 
 int32 CStreaming::GetDefaultCabDriverModel()
@@ -2525,88 +2416,6 @@ int32 CStreaming::GetDefaultCabDriverModel()
         lastCabbie = level * 2 + CGeneral::GetRandomNumberInRange(0, 2) - 2;
 
     return gCabDriverList[lastCabbie];
-}
-
-void CStreaming::StreamZoneModels(const CVector& posn)
-{
-    int32 index, i, index2;
-
-    if (!CPopCycle::m_pCurrZoneInfo)
-        return;
-
-    if (CPopCycle::m_pCurrZoneInfo->ZonePopulationType != ms_currentZoneType)
-    {
-        int32 pedsLoaded = ms_numPedsLoaded;
-
-        for (i = 0; i < 8; i++)
-        {
-            if (ms_pedsLoaded[i] >= 0)
-            {
-                SetModelIsDeletable(ms_pedsLoaded[i]);
-                SetModelTxdIsDeletable(ms_pedsLoaded[i]);
-                ms_pedsLoaded[i] = -1;
-            }
-        }
-
-        ms_currentZoneType = CPopCycle::m_pCurrZoneInfo->ZonePopulationType;
-        ms_numPedsLoaded = 0;
-
-        if (pedsLoaded < 4)
-            pedsLoaded = 4;
-        for (i = 0; i < pedsLoaded; i++)
-        {
-            index = CPopCycle::PickPedMIToStreamInForCurrentZone();
-            if (index >= 0)
-            {
-                RequestModel(index, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-                ms_aInfoForModel[index].ClearFlag(STRFLAG_DONTDELETE);
-                ms_pedsLoaded[i] = index;
-                ms_numPedsLoaded++;
-            }
-            else
-                ms_pedsLoaded[i] = -1;
-        }
-
-        timeBeforeNextLoad = 300;
-    }
-
-    if (timeBeforeNextLoad < 0)
-    {
-        for (i = 0; i < 8; i++)
-        {
-            index = ms_pedsLoaded[i];
-            if (index == -1 || CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
-                break;
-        }
-
-        if (i != 8)
-        {
-            index2 = CPopCycle::PickPedMIToStreamInForCurrentZone();
-            if (index2 != index && index2 >= 0)
-            {
-                RequestModel(index2, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
-                ms_aInfoForModel[index2].ClearFlag(STRFLAG_DONTDELETE);
-                if (ms_numPedsLoaded == 8)
-                {
-                    SetModelIsDeletable(index);
-                    SetModelTxdIsDeletable(index);
-                    ms_pedsLoaded[i] = -1;
-                }
-                else
-                {
-                    ms_numPedsLoaded++;
-                }
-
-                i = 0;
-                while (ms_pedsLoaded[i] >= 0)
-                    i++;
-                ms_pedsLoaded[i] = index2;
-                timeBeforeNextLoad = 300;
-            }
-        }
-    }
-    else
-        timeBeforeNextLoad--;
 }
 
 void CStreaming::ReclassifyLoadedCars()
@@ -2653,29 +2462,6 @@ bool CStreaming::IsCarModelNeededInCurrentZone(int32 MI)
     return false;
 }
 
-bool CStreaming::RemoveLoadedZoneModel()
-{
-    int32 i, MI;
-
-    if (ms_currentZoneType == -1)
-        return false;
-
-    for (i = 0; i < 8; i++)
-    {
-        MI = ms_pedsLoaded[i];
-        if (MI >= 0)
-        {
-            if (HasModelLoaded(MI) && !ms_aInfoForModel[MI].IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED) && CModelInfo::GetModelInfo(MI)->GetNumRefs() == 0)
-            {
-                RemoveModel(MI);
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 void CStreaming::LoadInitialVehicles() {}
 
 bool CStreaming::PlayerIsFlyingFast()
@@ -2708,10 +2494,6 @@ void CStreaming::StreamVehiclesAndPeds()
     // unused; libGTASA's DWARF lists it with the statics (its DIE before the located locals, no location)
     static int32 modelQualityClass;
     int32 time;
-
-    // models (unnamed): 427 enforcer, 285 swat, 490 fbi rancher, 286 fbi, 432 rhino, 433 barracks, 287 army,
-    // 497 police maverick, 488 news chopper; ped group 28: the dealers
-    StreamCopModels(CTheZones::GetLevelPlayerIsIn());
 
     // no wanted level: the swat, fbi, army and heli models are never needed
     SetModelIsDeletable(MODEL_ENFORCER);
@@ -2756,25 +2538,6 @@ void CStreaming::StreamVehiclesAndPeds()
     m_bStreamHarvesterModelsThisFrame = false;
 }
 
-bool CStreaming::WeAreTryingToPhaseVehicleOut(int32 MI)
-{
-    return ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED && (ms_aInfoForModel[MI].m_nextIndex >= 0 || ms_aInfoForModel[MI].m_prevIndex >= 0);
-}
-
-void CStreaming::ClearSlots(int32 SlotsToClear)
-{
-    for (int32 C = 0; C < SlotsToClear; C++)
-    {
-        if (ms_pedsLoaded[C] >= 0)
-        {
-            SetModelIsDeletable(ms_pedsLoaded[C]);
-            SetModelTxdIsDeletable(ms_pedsLoaded[C]);
-            ms_pedsLoaded[C] = -1;
-            ms_numPedsLoaded--;
-        }
-    }
-}
-
 bool CStreaming::AddToLoadedVehiclesList(int32 MI)
 {
     ((CVehicleModelInfo*)CModelInfo::GetModelInfo(MI))->ResetNumTimesUsed();
@@ -2792,60 +2555,6 @@ bool CStreaming::AddToLoadedVehiclesList(int32 MI)
 
     ms_vehiclesLoaded.AddMember(MI);
     return true;
-}
-
-// Equivalent: only encodings and padding differ, which no source gives: the original's loop-alignment lea is 8d 09 where cl
-// emits 8d 49 00, its [esi + edi] loads swap base and index (8b 04 3e, where cl emits 8b 04 37), and the byte this saves
-// sits after its ret. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-void CStreaming::StreamPedsIntoRandomSlots(int32* pMI)
-{
-    for (int32 C = 0; C < 8; C++)
-    {
-        if (pMI[C] >= 0)
-        {
-            if (ms_pedsLoaded[C] >= 0)
-            {
-                SetModelIsDeletable(ms_pedsLoaded[C]);
-                SetModelTxdIsDeletable(ms_pedsLoaded[C]);
-                ms_pedsLoaded[C] = -1;
-                ms_numPedsLoaded--;
-            }
-            RequestModel(pMI[C], STRFLAG_FORCE_LOAD);
-            ms_pedsLoaded[C] = pMI[C];
-            ms_numPedsLoaded++;
-        }
-        else if (pMI[C] == -2)
-        {
-            if (ms_pedsLoaded[C] >= 0)
-            {
-                SetModelIsDeletable(ms_pedsLoaded[C]);
-                SetModelTxdIsDeletable(ms_pedsLoaded[C]);
-                ms_pedsLoaded[C] = -1;
-                ms_numPedsLoaded--;
-            }
-        }
-    }
-}
-
-void CStreaming::RemoveDodgyPedsFromRandomSlots()
-{
-    for (int32 i = 0; i < 8; i++)
-    {
-        // models 87, 244, 246, 256 and 257 (unnamed)
-        switch (ms_pedsLoaded[i])
-        {
-            case 87:
-            case 244:
-            case 246:
-            case 256:
-            case 257:
-                SetModelIsDeletable(ms_pedsLoaded[i]);
-                SetModelTxdIsDeletable(ms_pedsLoaded[i]);
-                ms_pedsLoaded[i] = -1;
-                ms_numPedsLoaded--;
-                break;
-        }
-    }
 }
 
 bool CStreaming::CarIsCandateForRemoval(int32 MI)

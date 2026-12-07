@@ -102,7 +102,6 @@ public:
         c.z = pz;
     }
     void GetPositionRelativeToOutsideWorld(CVector& posn);
-    void RequestAmbientPeds();
     void ProcessStealableObjects(CPed* pPed);
     void RequestObjectsInFrustum();
     CEntryExit* GetEntryExitToDisplayNameOf();

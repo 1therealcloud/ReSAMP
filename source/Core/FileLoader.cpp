@@ -3267,16 +3267,7 @@ void CStreaming::Init2()
     }
 
     ms_vehiclesLoaded.Clear();
-    ms_numPedsLoaded = 0;
-
-    for (i = 0; i < 8; i++)
-        ms_pedsLoaded[i] = -1;
-
-    for (i = 0; i < POPCYCLE_TYPEGROUPS; i++)
-        ms_NextPedToLoadFromGroup[i] = 0;
-
     ms_pExtraObjectsDir = new CDirectory(550);
-    ms_currentZoneType = -1;
     ms_lastCullZone = -1;
     ms_numPriorityRequests = 0;
 
