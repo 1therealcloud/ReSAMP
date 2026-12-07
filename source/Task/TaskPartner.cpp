@@ -1215,8 +1215,7 @@ bool CTaskComplexBeInCouple::MakeAbortable(CPed* pPed, const int iPriority, cons
         bool witnessStore = pEventER->m_bWitnessedFirstHand;
         pEventER->m_bWitnessedFirstHand = false;
 
-        if (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE || pEvent->GetEventType() == CEventTypes::EVENT_GUN_AIMED_AT ||
-            pEvent->GetEventType() == CEventTypes::EVENT_SHOT_FIRED)
+        if (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE || pEvent->GetEventType() == CEventTypes::EVENT_GUN_AIMED_AT)
         {
             m_pPed->GetPedIntelligence()->AddEvent(*pEventER, false);
         }

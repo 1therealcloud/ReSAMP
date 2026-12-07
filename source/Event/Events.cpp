@@ -54,8 +54,6 @@ CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[MAX_QUEUE_S
 
 CInformGroupEvent CInformGroupEventQueue::ms_informGroupEvents[MAX_QUEUE_SIZE];
 
-float CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
-
 const float CEventVehicleCollision::ms_fDamageThresholdSpeed = 0.05f;
 const float CEventVehicleCollision::ms_fMaxPlayerImpulse = 20.0f;
 const float CEventVehicleCollision::ms_fHighDamageImpulseThreshold = 13.0f;
@@ -95,8 +93,6 @@ static TweakFloat RAMMED_FORCE_MULT_BMX = -0.2f;
 static TweakFloat RAMMED_FORCE_Z_MIN_BMX = 3.0f;
 static TweakFloat RAMMED_FORCE_Z_MAX_BMX = 6.0f;
 
-float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f;
-
 CEvent::CEvent() : m_bIsPersistent(false), m_iAccumulatedTime(0) {}
 
 CEvent::~CEvent() {}
@@ -122,9 +118,7 @@ float CEvent::GetSoundLevel(const CEntity* pSourceEnt, const CVector& vecMicPos)
     if ((pSourceEnt && GetSourceEntity() != pSourceEnt) || GetLocalSoundLevel() == 0.0f)
         return 0.0f;
     float fRange = EVENT_SOUND_DEFAULT_RANGE;
-    if (GetEventType() == CEventTypes::EVENT_SOUND_QUIET)
-        fRange = (vecMicPos - ((CEventSoundQuiet*)this)->GetTargetPosAtHeardTime()).Magnitude();
-    else if (GetSourceEntity())
+    if (GetSourceEntity())
         fRange = (vecMicPos - GetSourceEntity()->GetPosition()).Magnitude();
     if (fRange < 1.0f)
         fRange = 1.0f;
@@ -540,80 +534,6 @@ bool CEventEditableResponse::TriggerLookAt(CPed* pPed) const
     }
     return true;
 }
-
-CEventGunShot::CEventGunShot(CEntity* pFiringEntity, CVector ShotOrigin, CVector ShotTarget, bool bSilent) :
-    CEventEditableResponse(), m_pFiringEntity(pFiringEntity), m_vShotOrigin(ShotOrigin), m_vShotTarget(ShotTarget), m_bSilent(bSilent)
-{
-    if (m_pFiringEntity)
-        REGISTER_REFERENCE(m_pFiringEntity, &m_pFiringEntity);
-}
-
-CEventGunShot::~CEventGunShot()
-{
-    if (m_pFiringEntity)
-        m_pFiringEntity->CleanUpOldReference(&m_pFiringEntity);
-}
-
-bool CEventGunShot::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    if (otherEvent.GetEventType() == GetEventType())
-    {
-        const CEventGunShot& otherGunShotEvent = (const CEventGunShot&)otherEvent;
-        const bool bIsPlayer = (m_pFiringEntity && m_pFiringEntity->GetType() == ENTITY_TYPE_PED) ? ((CPed*)m_pFiringEntity)->IsPlayer() : false;
-        const bool bIsOtherPlayer =
-            (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED) ? ((CPed*)otherGunShotEvent.m_pFiringEntity)->IsPlayer() : false;
-        if (bIsPlayer)
-            return bIsOtherPlayer ? false : true;
-        return false;
-    }
-    return CEvent::TakesPriorityOver(otherEvent);
-}
-
-bool CEventGunShot::AffectsPed(CPed* pPed) const
-{
-    if (!m_pFiringEntity)
-        return false;
-    if (m_pFiringEntity->GetType() == ENTITY_TYPE_PED && CPedGroups::AreInSameGroup(pPed, (CPed*)m_pFiringEntity))
-        return false;
-    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) && pPed->m_pMyVehicle->pDriver)
-        return false;
-    if (!pPed->IsAlive())
-        return false;
-    if (pPed == m_pFiringEntity || pPed->IsPlayer())
-        return false;
-    CVector vDiff;
-    vDiff.FromSubtract(pPed->GetPosition(), m_pFiringEntity->GetPosition());
-    float fDist2 = vDiff.MagnitudeSqr();
-    float fSenseRange;
-    // mission peds hear shots from ms_fGunShotSenseRangeForRiot2 while it's set (for the riot mission), else from their
-    // own sense range; other peds from 45m
-    if (ms_fGunShotSenseRangeForRiot2 > 0.0f && pPed->GetCharCreatedBy() == MISSION_CHAR)
-        fSenseRange = ms_fGunShotSenseRangeForRiot2;
-    else if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-        fSenseRange = pPed->GetPedIntelligence()->GetSenseRange();
-    else
-        fSenseRange = GUNSHOT_SENSE_RANGE;
-    if (fDist2 > fSenseRange * fSenseRange)
-        return false;
-    if (m_bSilent)
-    {
-        CVector VecToGunShot = m_vShotOrigin - pPed->GetPosition();
-        if (DotProduct(VecToGunShot, pPed->GetMatrix().GetForward()) <= 0.0f)
-            return false;
-        if (!CWorld::GetIsLineOfSightClear(m_vShotOrigin, pPed->GetPosition(), true, true, true, true, true, false, false))
-            return false;
-    }
-    return true;
-}
-
-bool CEventGunShot::IsCriminalEvent() const
-{
-    if (m_pFiringEntity && m_pFiringEntity->GetType() == ENTITY_TYPE_PED && ((CPed*)m_pFiringEntity)->IsPlayer())
-        return true;
-    return false;
-}
-
-void CEventGunShot::ReportCriminalEvent(CPed* pPed) const {}
 
 CEventVehicleCollision::CEventVehicleCollision(const uint16 nPieceType, const float fImpulseMagnitude, const CVehicle* pVehicle, const CVector& vNormal, const CVector& vPos,
                                                const int iMoveState, uint16 nForceReaction) :
@@ -2260,20 +2180,6 @@ bool CEventPotentialWalkIntoPed::TakesPriorityOver(const CEvent& otherEvent) con
     return CEvent::TakesPriorityOver(otherEvent);
 }
 
-CEventVehicleHitAndRun::CEventVehicleHitAndRun(CPed* pKnockedDownPed, CVehicle* pInflictor) : CEvent(), m_pKnockedDownPed(pKnockedDownPed), m_pInflictor(pInflictor)
-{
-    REGISTER_REFERENCE(m_pInflictor, (CEntity**)&m_pInflictor);
-    REGISTER_REFERENCE(m_pKnockedDownPed, (CEntity**)&m_pKnockedDownPed);
-}
-
-CEventVehicleHitAndRun::~CEventVehicleHitAndRun()
-{
-    if (m_pInflictor)
-        m_pInflictor->CleanUpOldReference((CEntity**)&m_pInflictor);
-    if (m_pKnockedDownPed)
-        m_pKnockedDownPed->CleanUpOldReference((CEntity**)&m_pKnockedDownPed);
-}
-
 CEventPedEnteredMyVehicle::CEventPedEnteredMyVehicle(const CPed* pPedThatEnteredVehicle, const CVehicle* pVehicle, const int iTargetDoor) :
     CEventEditableResponse(), m_pPedThatEnteredVehicle((CPed*)pPedThatEnteredVehicle), m_pVehicle((CVehicle*)pVehicle), m_iTargetDoor(iTargetDoor)
 {
@@ -3217,34 +3123,6 @@ bool CEventOnFire::AffectsPed(CPed* pPed) const
     return false;
 }
 
-CEventVehicleOnFire::CEventVehicleOnFire(CVehicle* pVehicleOnFire) : CEventEditableResponse(), m_pVehicleOnFire(pVehicleOnFire)
-{
-    if (m_pVehicleOnFire)
-        REGISTER_REFERENCE(m_pVehicleOnFire, (CEntity**)&m_pVehicleOnFire);
-}
-
-CEventVehicleOnFire::~CEventVehicleOnFire()
-{
-    if (m_pVehicleOnFire)
-        CLEAN_UP_REFERENCE(m_pVehicleOnFire, (CEntity**)&m_pVehicleOnFire);
-}
-
-bool CEventVehicleOnFire::AffectsPed(CPed* pPed) const
-{
-    if (!m_pVehicleOnFire)
-        return false;
-    if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle != m_pVehicleOnFire)
-        return false;
-    if (pPed->IsPlayer() || !pPed->IsAlive())
-        return false;
-    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
-    if (pPedGroup && !pPedGroup->GetGroupMembership()->IsLeader(pPed) && pPed->m_nPedFlags.bInVehicle)
-        return false;
-    if (!pPed->m_nPedFlags.bInVehicle && (pPed->GetPosition() - m_pVehicleOnFire->GetPosition()).MagnitudeSqr() > VEHICLE_ON_FIRE_RANGE_SQR)
-        return false;
-    return true;
-}
-
 bool CEventPotentialWalkIntoBuilding::AffectsPed(CPed* pPed) const
 {
     if (pPed->IsPlayer())
@@ -3362,29 +3240,6 @@ bool CEventPassObject::IsValid(CPed* pPed) const
     if (!pPed)
         return CEvent::IsValid(pPed);
     return pPed->IsAlive();
-}
-
-CEventCopCarBeingStolen::CEventCopCarBeingStolen(CPed* pCriminal, CVehicle* pTargetVehicle) : m_pCriminal(pCriminal), m_pTargetVehicle(pTargetVehicle)
-{
-    if (m_pCriminal)
-        REGISTER_REFERENCE(m_pCriminal, (CEntity**)&m_pCriminal);
-    if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
-}
-
-CEventCopCarBeingStolen::~CEventCopCarBeingStolen()
-{
-    if (m_pCriminal)
-        CLEAN_UP_REFERENCE(m_pCriminal, (CEntity**)&m_pCriminal);
-    if (m_pTargetVehicle)
-        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
-}
-
-bool CEventCopCarBeingStolen::AffectsPed(CPed* pPed) const
-{
-    if (m_pCriminal && m_pTargetVehicle && m_pCriminal->IsAlive() && pPed->IsAlive() && pPed->GetPedType() == PEDTYPE_COP)
-        return m_pTargetVehicle == pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle;
-    return false;
 }
 
 CEventVehicleDamage::CEventVehicleDamage(CVehicle* pVehicle, CEntity* pInflictor, const eWeaponType weaponUsed) :
@@ -3542,24 +3397,6 @@ bool CEventFireNearby::TakesPriorityOver(const CEvent& otherEvent) const
     return true;
 }
 
-CEventGunShotWhizzedBy::CEventGunShotWhizzedBy(CEntity* pFiringEntity, const CVector& vShotOrigin, const CVector& vShotTarget, const bool bIsSilent) :
-    CEventGunShot(pFiringEntity, vShotOrigin, vShotTarget, bIsSilent)
-{}
-
-CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy() {}
-
-CEventSeenPanickedPed::CEventSeenPanickedPed(CPed* pPanickedPed) : CEventEditableResponse(), m_pPanickedPed(pPanickedPed)
-{
-    if (m_pPanickedPed)
-        REGISTER_REFERENCE(m_pPanickedPed, (CEntity**)&m_pPanickedPed);
-}
-
-CEventSeenPanickedPed::~CEventSeenPanickedPed()
-{
-    if (m_pPanickedPed)
-        CLEAN_UP_REFERENCE(m_pPanickedPed, (CEntity**)&m_pPanickedPed);
-}
-
 CEventAreaCodes::CEventAreaCodes(CPed* pTargetPed) : CEvent(), m_pTargetPed(pTargetPed)
 {
     if (m_pTargetPed)
@@ -3570,59 +3407,6 @@ CEventAreaCodes::~CEventAreaCodes()
 {
     if (m_pTargetPed)
         CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-bool CEventGunShotWhizzedBy::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsPlayer() || !pPed->IsAlive())
-        return false;
-    CVector w = m_vShotTarget - m_vShotOrigin;
-    w.Normalise();
-    CVector vp;
-    vp.FromSubtract(pPed->GetPosition(), m_vShotOrigin);
-    const float t = DotProduct(vp, w);
-    if (t > 0.0f)
-    {
-        CVector vClosest;
-        w *= t;
-        vClosest.FromAdd(m_vShotOrigin, w);
-        CVector vDiff;
-        vDiff.FromSubtract(pPed->GetPosition(), vClosest);
-        vDiff.z = 0.0f;
-        const float f2 = vDiff.MagnitudeSqr();
-        return f2 < ms_fThresholdDist * ms_fThresholdDist;
-    }
-    return false;
-}
-
-bool CEventSoundQuiet::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsPlayer())
-        return false;
-    if (!pPed->IsAlive())
-        return false;
-    if (!GetSourceEntity())
-        return false;
-    float fNewSoundLevel = GetSoundLevel(NULL, pPed->GetPosition());
-    if (fNewSoundLevel < SOUND_QUIET_MIN_LEVEL)
-        return false;
-    CEvent* pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
-    if (pCurrentEvent && pCurrentEvent->GetEventType() == CEventTypes::EVENT_SOUND_QUIET && pCurrentEvent->GetSourceEntity() == GetSourceEntity())
-    {
-        CEventSoundQuiet* pCurrentEventSoundQuiet = (CEventSoundQuiet*)pCurrentEvent;
-        {
-            const int dt = m_iTimeHeard - pCurrentEventSoundQuiet->m_iTimeHeard;
-            CVector w;
-            w.FromSubtract(m_vTargetPosAtHeardTime, pCurrentEventSoundQuiet->m_vTargetPosAtHeardTime);
-            const float f2 = w.MagnitudeSqr();
-            if (dt < SOUND_QUIET_REPEAT_TIME || f2 < 1.0f)
-            {
-                if (SOUND_QUIET_MIN_RISE > fNewSoundLevel - pCurrentEventSoundQuiet->GetSoundLevel(NULL, pPed->GetPosition()))
-                    return false;
-            }
-        }
-    }
-    return true;
 }
 
 bool CEventSoundLoud::AffectsPed(CPed* pPed) const
@@ -3636,24 +3420,6 @@ bool CEventSoundLoud::AffectsPed(CPed* pPed) const
     if (GetSoundLevel(NULL, pPed->GetPosition()) < SOUND_LOUD_MIN_LEVEL)
         return false;
     return true;
-}
-
-bool CEventSeenPanickedPed::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsPlayer())
-        return false;
-    if (!m_pPanickedPed || m_pPanickedPed == pPed)
-        return false;
-    // a ped panicking at something, within 10m
-    CEvent* pSourceEvent = m_pPanickedPed->GetPedIntelligence()->GetCurrentEvent();
-    if (!pSourceEvent)
-        return false;
-    if (!pSourceEvent->GetSourceEntity())
-        return false;
-    CVector vDiff;
-    vDiff.FromSubtract(pPed->GetPosition(), m_pPanickedPed->GetPosition());
-    const float f2 = vDiff.MagnitudeSqr();
-    return f2 < PANICKED_PED_RANGE_SQR;
 }
 
 bool CEventAreaCodes::AffectsPed(CPed* pPed) const
@@ -3765,62 +3531,4 @@ bool CEventEscalator::TakesPriorityOver(const CEvent& otherEvent) const
     if (otherEvent.GetEventType() != GetEventType())
         return true;
     return false;
-}
-
-CEventDanger::CEventDanger(CEntity* pDangerousEntity, float dangerRadius) : CEventEditableResponse(), m_pDangerousEntity(pDangerousEntity)
-{
-    if (m_pDangerousEntity)
-        REGISTER_REFERENCE(m_pDangerousEntity, &m_pDangerousEntity);
-    m_dangerRadius = dangerRadius;
-}
-
-CEventDanger::~CEventDanger()
-{
-    if (m_pDangerousEntity)
-        CLEAN_UP_REFERENCE(m_pDangerousEntity, &m_pDangerousEntity);
-}
-
-bool CEventDanger::AffectsPed(CPed* pPed) const
-{
-    if (!m_pDangerousEntity)
-        return false;
-    if (m_pDangerousEntity == pPed->m_pMyVehicle)
-        return false;
-    CVector vec = pPed->GetPosition() - m_pDangerousEntity->GetPosition();
-    vec.z = 0.0f;
-    if (vec.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
-        return false;
-    return pPed->IsAlive();
-}
-
-bool CEventDanger::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    if (!GetSourceEntity() || !GetSourceEntity()->GetIsTypePed())
-        return false;
-    CPed* pLeader = pPedGroup->GetGroupMembership()->GetLeader();
-    if (!pLeader)
-        return false;
-    CVector vec = pLeader->GetPosition() - m_pDangerousEntity->GetPosition();
-    vec.z = 0.0f;
-    if (vec.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
-        return false;
-    return true;
-}
-
-CEntity* CEventDanger::GetSourceEntity() const
-{
-    if (!m_pDangerousEntity)
-        return NULL;
-    if (m_pDangerousEntity->GetIsTypePed())
-        return m_pDangerousEntity;
-    else if (m_pDangerousEntity->GetIsTypeVehicle())
-    {
-        CVehicle* pVeh = (CVehicle*)m_pDangerousEntity;
-        if (pVeh->pDriver)
-            return pVeh->pDriver;
-        else
-            return m_pDangerousEntity;
-    }
-    else
-        return m_pDangerousEntity;
 }

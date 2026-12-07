@@ -584,7 +584,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* pPed, const int iPriority, co
         if (pEvent->GetSourceEntity() == m_pCriminal && m_pCriminal)
         {
             if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON ||
-                iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION || iEvent == CEventTypes::EVENT_GUN_AIMED_AT || iEvent == CEventTypes::EVENT_SHOT_FIRED)
+                iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION || iEvent == CEventTypes::EVENT_GUN_AIMED_AT)
             {
                 ((CEvent*)pEvent)->Tick();
                 return false;
@@ -597,8 +597,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* pPed, const int iPriority, co
                 ((CEvent*)pEvent)->Tick();
                 return false;
             }
-            else if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || iEvent == CEventTypes::EVENT_GUN_AIMED_AT ||
-                     iEvent == CEventTypes::EVENT_SHOT_FIRED)
+            else if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || iEvent == CEventTypes::EVENT_GUN_AIMED_AT)
             {
                 if (pEvent->GetSourceEntity() && pEvent->GetSourceEntity()->GetType() == ENTITY_TYPE_PED && !((CPed*)pEvent->GetSourceEntity())->IsPlayer() && m_pCopPed)
                 {

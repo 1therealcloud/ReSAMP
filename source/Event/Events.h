@@ -21,21 +21,14 @@
 
 #include <stddef.h>
 
-// GetSoundLevel's distance to the listener when the event has no position of its own (all but CEventSoundQuiet)
+// GetSoundLevel's distance to the listener when the event has no position of its own
 #define EVENT_SOUND_DEFAULT_RANGE 1000.0f
-// CEventSoundQuiet: affects a ped only this loud at it, and a repeat from the same source within this many ms (or
-// the same place) only this much louder; CEventSoundLoud: only this loud at the ped
-#define SOUND_QUIET_MIN_LEVEL 30.0f
-#define SOUND_QUIET_REPEAT_TIME 2000
-#define SOUND_QUIET_MIN_RISE 3.0f
+// CEventSoundLoud: only this loud at the ped
 #define SOUND_LOUD_MIN_LEVEL 70.0f
 
 // CInformGroupEventQueue::Add: how long the group waits to hear of a hated or disliked ped in a vehicle, when the ped
 // who saw it is neither in the player's group nor a mission ped
 #define ACQUAINTANCE_INFORM_IN_VEHICLE_DELAY 5000
-
-// CEventGunShot: the range non-mission peds hear a shot from
-#define GUNSHOT_SENSE_RANGE 45.0f
 
 // CEventVehicleCollision: only a vehicle the ped is walking into this squarely (the dot of its forward with the normal)
 #define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f
@@ -58,10 +51,6 @@
 // CEventAttractor: how long a ped looks at the attractor
 #define ATTRACTOR_LOOK_AT_TIME_MIN 2000
 #define ATTRACTOR_LOOK_AT_TIME_MAX 4000
-
-// CEventVehicleOnFire and CEventSeenPanickedPed: a ped on foot reacts within 10m (squared)
-#define VEHICLE_ON_FIRE_RANGE_SQR 100.0f
-#define PANICKED_PED_RANGE_SQR 100.0f
 
 // CEventPotentialWalkIntoFire: the fire's radius by its strength (below 1, below 2, the rest), and the margin added
 #define FIRE_WALK_RADIUS_SMALL 0.7f
@@ -259,56 +248,6 @@ public:
     bool InformRespectedFriends(CPed* pPed) const;
     bool InformVehicleOccupants(CPed* pPed) const;
     bool TriggerLookAt(CPed* pPed) const;
-};
-
-class CEventGunShot : public CEventEditableResponse
-{
-public:
-    static float ms_fGunShotSenseRangeForRiot2;
-
-protected:
-    CEntity* m_pFiringEntity;
-    CVector m_vShotOrigin;
-    CVector m_vShotTarget;
-    bool m_bSilent;
-
-public:
-    CEventGunShot(CEntity*, CVector, CVector, bool);
-    virtual ~CEventGunShot();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SHOT_FIRED;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventGunShot(m_pFiringEntity, m_vShotOrigin, m_vShotTarget, m_bSilent);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool IsCriminalEvent() const;
-    virtual void ReportCriminalEvent(CPed* pPed) const;
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pFiringEntity;
-    }
-    virtual float GetLocalSoundLevel() const
-    {
-        return m_bSilent ? 0.0f : 160.0f;
-    }
-    virtual bool CanBeInterruptedBySameEvent() const
-    {
-        return true;
-    }
-    virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    CEntity* GetFiringEntity() const
-    {
-        return m_pFiringEntity;
-    }
-    CVector GetPos() const;
 };
 
 class CEventVehicleCollision : public CEvent
@@ -1151,48 +1090,6 @@ public:
     const int GetMoveState() const
     {
         return m_iMoveState;
-    }
-};
-
-class CEventVehicleHitAndRun : public CEvent
-{
-    CPed* m_pKnockedDownPed;
-    CVehicle* m_pInflictor;
-
-public:
-    CEventVehicleHitAndRun(CPed*, CVehicle*);
-    virtual ~CEventVehicleHitAndRun();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_VEHICLE_HIT_AND_RUN;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventVehicleHitAndRun(m_pKnockedDownPed, m_pInflictor);
-    }
-    virtual bool AffectsPed(CPed* pPed) const
-    {
-        return pPed->IsAlive();
-    }
-    virtual bool IsCriminalEvent() const
-    {
-        if (GetInflictor()->pDriver && GetInflictor()->pDriver->IsPlayer())
-            return true;
-        return false;
-    }
-    CPed* GetKnockedDownPed() const;
-    CVehicle* GetInflictor() const
-    {
-        return m_pInflictor;
-    }
-    virtual float GetLocalSoundLevel() const
-    {
-        return 100.0f;
     }
 };
 
@@ -2072,37 +1969,6 @@ public:
     }
 };
 
-class CEventVehicleOnFire : public CEventEditableResponse
-{
-    CVehicle* m_pVehicleOnFire;
-
-public:
-    CEventVehicleOnFire(CVehicle*);
-    virtual ~CEventVehicleOnFire();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_VEHICLE_ON_FIRE;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventVehicleOnFire(m_pVehicleOnFire);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual float GetLocalSoundLevel() const
-    {
-        return 60.0f;
-    }
-    CVehicle* GetVehicleOnFire() const
-    {
-        return m_pVehicleOnFire;
-    }
-};
-
 class CEventPotentialWalkIntoBuilding : public CEventBuildingCollision
 {
 public:
@@ -2366,38 +2232,6 @@ public:
     }
 };
 
-class CEventCopCarBeingStolen : public CEvent
-{
-    CPed* m_pCriminal;
-    CVehicle* m_pTargetVehicle;
-
-public:
-    CEventCopCarBeingStolen(CPed*, CVehicle*);
-    virtual ~CEventCopCarBeingStolen();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_COP_CAR_BEING_STOLEN;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventCopCarBeingStolen(m_pCriminal, m_pTargetVehicle);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    CPed* GetCriminal() const
-    {
-        return m_pCriminal;
-    }
-    CVehicle* GetTargetVehicle() const
-    {
-        return m_pTargetVehicle;
-    }
-};
-
 class CEventVehicleDamage : public CEventEditableResponse
 {
 protected:
@@ -2611,32 +2445,6 @@ public:
     const CVector& GetFirePos() const;
 };
 
-class CEventGunShotWhizzedBy : public CEventGunShot
-{
-public:
-    static float ms_fThresholdDist;
-    CEventGunShotWhizzedBy(CEntity*, const CVector&, const CVector&, const bool);
-    virtual ~CEventGunShotWhizzedBy();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventGunShotWhizzedBy(m_pFiringEntity, m_vShotOrigin, m_vShotTarget, m_bSilent);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool CanBeInterruptedBySameEvent() const
-    {
-        return true;
-    }
-};
-
 class CEventSoundLoud : public CEventEditableResponse
 {
     CEntity* m_pEntityMakingSound;
@@ -2678,97 +2486,6 @@ public:
         return m_Volume;
     }
     const float GetVolume() const;
-};
-
-class CEventSoundQuiet : public CEventEditableResponse
-{
-    CEntity* m_pEntityMakingSound;
-    float m_Volume;
-    int m_iTimeHeard;
-    CVector m_vTargetPosAtHeardTime;
-
-public:
-    CEventSoundQuiet(CEntity* pEntityMakingSound, float Volume, const int iTimeHeard, const CVector& vTargetPosAtHeardTime)
-    {
-        m_pEntityMakingSound = pEntityMakingSound;
-        m_Volume = Volume;
-        m_iTimeHeard = iTimeHeard;
-        m_vTargetPosAtHeardTime = vTargetPosAtHeardTime;
-        if (m_pEntityMakingSound)
-            REGISTER_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
-        if (m_iTimeHeard == -1)
-        {
-            m_iTimeHeard = CTimer::GetTimeInMilliseconds();
-            m_vTargetPosAtHeardTime = m_pEntityMakingSound->GetPosition();
-        }
-    }
-    virtual ~CEventSoundQuiet()
-    {
-        if (m_pEntityMakingSound)
-            CLEAN_UP_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
-    }
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SOUND_QUIET;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventSoundQuiet(m_pEntityMakingSound, m_Volume, m_iTimeHeard, m_vTargetPosAtHeardTime);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pEntityMakingSound;
-    }
-    virtual float GetLocalSoundLevel() const
-    {
-        return m_Volume;
-    }
-    virtual bool CanBeInterruptedBySameEvent() const
-    {
-        return true;
-    }
-    float GetVolume() const;
-    int GetTimeHeard() const
-    {
-        return m_iTimeHeard;
-    }
-    const CVector& GetTargetPosAtHeardTime() const
-    {
-        return m_vTargetPosAtHeardTime;
-    }
-};
-
-class CEventSeenPanickedPed : public CEventEditableResponse
-{
-    CPed* m_pPanickedPed;
-
-public:
-    CEventSeenPanickedPed(CPed*);
-    virtual ~CEventSeenPanickedPed();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SEEN_PANICKED_PED;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventSeenPanickedPed(m_pPanickedPed);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pPanickedPed;
-    }
 };
 
 class CEventAreaCodes : public CEvent
@@ -2917,49 +2634,10 @@ public:
     virtual bool AffectsPed(CPed* pPed) const;
     virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
 };
-
-class CEventDanger : public CEventEditableResponse
-{
-    CEntity* m_pDangerousEntity;
-    float m_dangerRadius;
-
-public:
-    CEventDanger(CEntity*, float);
-    virtual ~CEventDanger();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_DANGER;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventDanger(m_pDangerousEntity, m_dangerRadius);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool AffectsPedGroup(CPedGroup* pPedGroup) const;
-    virtual CEntity* GetSourceEntity() const;
-    CEntity* GetDangerousEntity() const
-    {
-        return m_pDangerousEntity;
-    }
-};
-
 // the priorities are defined out of their classes, after all of them
-inline int CEventDanger::GetEventPriority() const
-{
-    return 20;
-}
 inline int CEventEscalator::GetEventPriority() const
 {
     return 56;
-}
-inline int CEventVehicleOnFire::GetEventPriority() const
-{
-    return 54;
 }
 inline int CEventSeenCop::GetEventPriority() const
 {
@@ -2968,10 +2646,6 @@ inline int CEventSeenCop::GetEventPriority() const
 inline int CEventAreaCodes::GetEventPriority() const
 {
     return 55;
-}
-inline int CEventSeenPanickedPed::GetEventPriority() const
-{
-    return 13;
 }
 inline int CEventDeath::GetEventPriority() const
 {
@@ -3053,21 +2727,9 @@ inline int CEventOnFire::GetEventPriority() const
 {
     return 66;
 }
-inline int CEventGunShot::GetEventPriority() const
-{
-    return 35;
-}
-inline int CEventGunShotWhizzedBy::GetEventPriority() const
-{
-    return 36;
-}
 inline int CEventGotKnockedOverByCar::GetEventPriority() const
 {
     return 37;
-}
-inline int CEventCopCarBeingStolen::GetEventPriority() const
-{
-    return 38;
 }
 inline int CEventPotentialWalkIntoObject::GetEventPriority() const
 {
@@ -3145,10 +2807,6 @@ inline int CEventFireNearby::GetEventPriority() const
 {
     return 17;
 }
-inline int CEventVehicleHitAndRun::GetEventPriority() const
-{
-    return 14;
-}
 inline int CEventSignalAtPed::GetEventPriority() const
 {
     return 10;
@@ -3212,8 +2870,4 @@ inline int CEventCarUpsideDown::GetEventPriority() const
 inline int CEventSoundLoud::GetEventPriority() const
 {
     return 16;
-}
-inline int CEventSoundQuiet::GetEventPriority() const
-{
-    return 8;
 }

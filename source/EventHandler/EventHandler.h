@@ -107,8 +107,6 @@ private:
     void ComputeDeadPedResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeVehiclePotentialCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeVehiclePotentialPassiveCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeVehicleHitAndRunResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeShotFiredResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputePedEnteredVehicleResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeReviveResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeChatPartnerResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
@@ -125,7 +123,6 @@ private:
     void ComputePedFriendResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputePedThreatResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputePedThreatBadlyLitResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputePedSoundQuietResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeLowHealthResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeReallyLowHealthResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeLowAngerAtPlayerResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
@@ -137,21 +134,16 @@ private:
     void ComputeSignalAtPedResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputePassObjectResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeCreatePartnerTaskResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeVehicleOnFireResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeCopCarBeingStolenResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeVehicleDamageResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeSpecialResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeGotKnockedOverByCarResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeObjectCollisionPassiveResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeCarUpsideDownResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputePotentialWalkIntoFireResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeShotFiredWhizzedByResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeSeenPanickedPedResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeAreaCodesResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeFireNearbyResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeSeenCopResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeOnEscalatorResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeDangerResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void SetEventResponseTask(const CEvent& event) const;
     bool Response() const;
     static bool IsKillTaskAppropriate(CPed* pPed, CPed* pOtherPed, const CEvent& event);

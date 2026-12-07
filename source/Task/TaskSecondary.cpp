@@ -1049,14 +1049,6 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* pPed, const int iPriority, const CEven
     }
     else
     {
-        if (iPriority == ABORT_PRIORITY_URGENT && m_nShotWhizzingCounter > -1 && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY &&
-            ((CEventGunShotWhizzedBy*)pEvent)->GetResponseTaskType() == CTaskTypes::TASK_SIMPLE_DUCK_WHILE_SHOTS_WHIZZING && pEvent->GetSourceEntity())
-        {
-            pPed->m_nPedFlags.bIsDucking = false;
-            m_bNeedToSetDuckFlag = true;
-            return true;
-        }
-
         if (m_pMoveAnim && (m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_LEFT || m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_RIGHT))
             return false;
 
@@ -1397,22 +1389,6 @@ bool CTaskSimpleDuckWhileShotsWhizzing::MakeAbortable(CPed* pPed, const int iPri
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
         return CTaskSimpleDuck::MakeAbortable(pPed, iPriority, pEvent);
 
-    if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY)
-    {
-        if (m_pDuckAnim)
-        {
-            m_pDuckAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pDuckAnim = NULL;
-            if (m_pMoveAnim)
-            {
-                m_pMoveAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-                m_pMoveAnim = NULL;
-            }
-            pPed->m_nPedFlags.bIsDucking = false;
-            return true;
-        }
-        return false;
-    }
 
     return CTaskSimpleDuck::MakeAbortable(pPed, iPriority, pEvent);
 }

@@ -3756,14 +3756,7 @@ CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* pPed)
     CEvent* pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
     if (pCurrentEvent)
     {
-        if (pCurrentEvent->GetEventType() == CEventTypes::EVENT_SOUND_QUIET)
-        {
-            if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < INVESTIGATE_ALERT_GENERIC_PROBABILITY)
-                pPed->Say(CONTEXT_GLOBAL_STEALTH_ALERT_GENERIC, 0, 1.0f, false, false, false);
-            else
-                pPed->Say(CONTEXT_GLOBAL_STEALTH_ALERT_SOUND, 0, 1.0f, false, false, false);
-        }
-        else if (pCurrentEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT)
+        if (pCurrentEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT)
         {
             if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < INVESTIGATE_ALERT_GENERIC_PROBABILITY)
                 pPed->Say(CONTEXT_GLOBAL_STEALTH_ALERT_GENERIC, 0, 1.0f, false, false, false);

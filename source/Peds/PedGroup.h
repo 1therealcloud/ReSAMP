@@ -278,11 +278,9 @@ protected:
     static CTaskAllocator* ComputeResponseDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseSexyPed(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseGunAimedAt(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponseShotFired(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseDraggedOutCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseVehicleDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponsePlayerCommand(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponseDanger(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeLeanOnVehicleResponse(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseGather(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeMemberResponses(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
