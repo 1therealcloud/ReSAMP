@@ -291,7 +291,6 @@ CVehicle* CCarCtrl::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
         pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
         pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
         pNewVehicle->AutoPilot.CruiseSpeed = pNewVehicle->AutoPilot.ActualSpeed = SCRIPT_CAR_CRUISE_SPEED;
-        pNewVehicle->AutoPilot.NewLane = pNewVehicle->AutoPilot.OldLane = 0;
 
         pNewVehicle->m_nVehicleFlags.bEngineOn = false;
         pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
@@ -1390,7 +1389,6 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
     bool HandBrake = false;
 
     SwitchBetweenPhysicsAndGhost(pVehicle);
-    pVehicle->AutoPilot.pObstructingEntity = NULL;
 
     if (pVehicle->AutoPilot.bWaitForValidNodes)
     {
@@ -1409,19 +1407,6 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
     }
     else
     {
-        if (pVehicle->AutoPilot.bCarHasToReverseFirst && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_STOP_FOREVER && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_NONE)
-        {
-            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_REVERSE_STRAIGHT;
-            pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + REVERSE_FIRST_TIME;
-            pVehicle->AutoPilot.bCarHasToReverseFirst = false;
-
-            CNodeAddress Temp1 = pVehicle->AutoPilot.NewNode;
-            CNodeAddress Temp2 = pVehicle->AutoPilot.OldNode;
-            pVehicle->AutoPilot.NewNode = Temp2;
-            pVehicle->AutoPilot.OldNode = Temp1;
-            pVehicle->AutoPilot.VeryOldNode = Temp2;
-        }
-
         switch (pVehicle->AutoPilot.TempAction)
         {
             case CAutoPilot::TEMPACT_WAIT:
@@ -2302,7 +2287,6 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
     pVehicle->AutoPilot.OldLink.SetEmpty();
     pVehicle->AutoPilot.VeryOldLink.SetEmpty();
     pVehicle->AutoPilot.NewLink.SetEmpty();
-    pVehicle->AutoPilot.NumPathNodes = 0;
 
     // Find the closest node and the one connected to it that is closest. Join the car with the road system
     // in between those two.
@@ -2365,7 +2349,6 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
 
     FindLinksToGoWithTheseNodes(pVehicle);
 
-    pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane = 0;
 }
 
 void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle* pVehicle)

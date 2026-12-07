@@ -88,7 +88,6 @@
 // SteerAICarWithPhysics and its missions: the area that has to be loaded, the temp actions' times (ms) and values, the
 // distances the missions keep
 #define NODES_LOADED_CHECK_RANGE 270.0f
-#define REVERSE_FIRST_TIME 2000
 #define SWERVE_STEER_ANGLE 0.25f
 #define SWERVE_BACK_TIME 1250 // the steering turns back this long before the end
 #define SWERVE_STOP_WAIT_TIME 4000

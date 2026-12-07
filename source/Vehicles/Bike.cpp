@@ -262,7 +262,6 @@ CBike::CBike(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     AutoPilot.Mission = CAutoPilot::MISSION_NONE;
     AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
     AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-    AutoPilot.AvoidLevelTransitions = false;
     SetStatus(STATUS_SIMPLE);
 
     m_nNumPassengers = 0;

@@ -8,16 +8,8 @@
 
 class CEntity;
 
-// CAutoPilot's defaults (its constructor): the time to the next link in ms, the cruise speed, the distance at which a
-// goto switches to a straight line, the following and target-reached distances, and the lane change counter's random
-// part and least value; and ModifySpeed's least speed. Real names unknown: Android has the literals
-#define AUTOPILOT_DEFAULT_LINK_TIME 1000
+// CAutoPilot's default cruise speed. Real name unknown: Android has the literal
 #define AUTOPILOT_DEFAULT_CRUISE_SPEED 10
-#define AUTOPILOT_DEFAULT_SWITCH_DISTANCE 20
-#define AUTOPILOT_DEFAULT_FOLLOW_CAR_DISTANCE 10
-#define AUTOPILOT_DEFAULT_TARGET_REACHED_DIST 10
-#define AUTOPILOT_LANE_CHANGE_RANDOM_MASK 7
-#define AUTOPILOT_LANE_CHANGE_MIN 2
 #define AUTOPILOT_MIN_SPEED 0.01f
 
 // 0x98 bytes: it's at 0x390 in CVehicle, and m_nVehicleFlags follows at 0x428
@@ -137,74 +129,36 @@ public:
         TEMPACT_BOOST_USE_STEERING_ANGLE,
         TEMPACT_BRAKE,
     };
-    enum
-    {
-        CAR_NUM_PATHNODES_LOOKAHEAD = 8,
-    };
-
-    CNodeAddress OldNode;
-    CNodeAddress NewNode;
-    CNodeAddress VeryOldNode;
-    int32 TimeToLeaveLink;
-    int32 TimeToGetToNextLink;
-    CLinkAddress OldLink;
-    CLinkAddress NewLink;
-    CLinkAddress VeryOldLink;
-    uint32 LastTimeNotStuck;
-    uint32 LastTimeMoving;
-    int8 InvertDirVeryOldLink;
-    int8 InvertDirOldLink;
-    int8 InvertDirNewLink;
-    int8 OldLane;                           // 0x27
-    int8 NewLane;                           // 0x28
-    int8 DrivingMode;                       // 0x29
-    int8 Mission;                           // 0x2a
-    int8 TempAction;                        // 0x2b
-    uint32 TempActionFinish;                // 0x2c
-    uint32 LastTimeWeStartedTempActReverse; // 0x30
-    uint8 WhatToTryForReverse;              // 0x34
-    float ActualSpeed;                      // 0x38
-    float MaxSpeedBuffer;                   // 0x3c
-    uint8 CruiseSpeed;                      // 0x40
-    int8 SpeedFromNodes;                    // 0x41
-    float SpeedMultiplier;                  // 0x44
-    uint8 HooverDistFromTarget;             // 0x48
-    int8 SpeedCheat;                        // 0x49
-    int8 AimAheadOfTarget;                  // 0x4a
-    uint8 SlowingDownForCar : 1;            // 0x4b
+    CNodeAddress OldNode;                   // 0x00
+    CNodeAddress NewNode;                   // 0x04
+    CNodeAddress VeryOldNode;               // 0x08
+    CLinkAddress OldLink;                   // 0x0c
+    CLinkAddress NewLink;                   // 0x0e
+    CLinkAddress VeryOldLink;               // 0x10
+    uint32 LastTimeNotStuck;                // 0x14
+    uint32 LastTimeMoving;                  // 0x18
+    int8 InvertDirOldLink;                  // 0x1c
+    int8 InvertDirNewLink;                  // 0x1d
+    int8 DrivingMode;                       // 0x1e
+    int8 Mission;                           // 0x1f
+    int8 TempAction;                        // 0x20
+    uint32 TempActionFinish;                // 0x24
+    uint32 LastTimeWeStartedTempActReverse; // 0x28
+    uint8 WhatToTryForReverse;              // 0x2c
+    float ActualSpeed;                      // 0x30
+    uint8 CruiseSpeed;                      // 0x34
+    float SpeedMultiplier;                  // 0x38
+    uint8 SlowingDownForCar : 1;            // 0x3c
     uint8 SlowingDownForPed : 1;
-    uint8 AvoidLevelTransitions : 1;
-    uint8 bAlwaysInFastLane : 1;
-    uint8 bAlwaysInSlowLane : 1;
-    uint8 bWarnTargetEntity : 1;
     uint8 bDontGoAgainstTraffic : 1;
-    uint8 bLeaveAfterAWhile : 1;
-    uint8 bWaitForValidNodes : 1; // 0x4c
-    uint8 bCarHasToReverseFirst : 1;
-    uint8 AISwitchToStraightLineDistance; // 0x4d
-    uint8 FollowCarDistance;              // 0x4e
-    uint8 TargetReachedDist;              // 0x4f
-    int8 LaneChangeCounter;               // 0x50
-    int8 FramesFloating;                  // 0x51
-    // libGTASA's DWARF members after FramesFloating (was _pad52)
-    int16 ConstrainAreaMinX;                                 // 0x52
-    int16 ConstrainAreaMaxX;                                 // 0x54
-    int16 ConstrainAreaMinY;                                 // 0x56
-    int16 ConstrainAreaMaxY;                                 // 0x58
-    CVector TargetCoors;                                     // 0x5c
-    CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD]; // 0x68
-    int16 NumPathNodes;                                      // 0x88
-    CEntity* pTargetEntity;                                  // 0x8c
-    CEntity* pObstructingEntity;                             // 0x90
-    int8 RecordingNumber;                                    // 0x94
-    int8 Diversion;                                          // 0x95
-    // out of line at 6d5e20, which CVehicle's constructor calls on its AutoPilot
+    uint8 bWaitForValidNodes : 1;
+    CVector TargetCoors;     // 0x40
+    CEntity* pTargetEntity;  // 0x4c
+    int8 RecordingNumber;    // 0x50
+    // sa-mp: the fields only the cut traffic ai used are gone
     CAutoPilot()
     {
-        TimeToLeaveLink = 0;
-        TimeToGetToNextLink = AUTOPILOT_DEFAULT_LINK_TIME;
         InvertDirOldLink = InvertDirNewLink = 1;
-        OldLane = NewLane = 0;
         DrivingMode = DRIVINGMODE_STOPFORCARS;
         Mission = MISSION_NONE;
         TempAction = TEMPACT_NONE;
@@ -212,30 +166,14 @@ public:
         ActualSpeed = CruiseSpeed;
         SlowingDownForCar = false;
         SlowingDownForPed = false;
-        NumPathNodes = 0;
         pTargetEntity = NULL;
         LastTimeMoving = LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-        bAlwaysInFastLane = false;
-        bAlwaysInSlowLane = false;
-        SpeedFromNodes = 0;
         SpeedMultiplier = 1.0f;
         RecordingNumber = -1;
-        bWarnTargetEntity = false;
-        AISwitchToStraightLineDistance = AUTOPILOT_DEFAULT_SWITCH_DISTANCE;
         LastTimeWeStartedTempActReverse = 0;
         WhatToTryForReverse = 0;
-        SpeedCheat = 0;
-        AimAheadOfTarget = 0;
-        FollowCarDistance = AUTOPILOT_DEFAULT_FOLLOW_CAR_DISTANCE;
-        TargetReachedDist = AUTOPILOT_DEFAULT_TARGET_REACHED_DIST;
-        Diversion = 0;
         bDontGoAgainstTraffic = false;
-        bLeaveAfterAWhile = false;
         bWaitForValidNodes = false;
-        bCarHasToReverseFirst = false;
-        LaneChangeCounter = (CGeneral::GetRandomNumber() & AUTOPILOT_LANE_CHANGE_RANDOM_MASK) + AUTOPILOT_LANE_CHANGE_MIN;
-        pObstructingEntity = NULL;
-        MaxSpeedBuffer = 0.0f;
     }
     // Android's autopilot.h:235 (AutoPilot.h:243 in the DWARF, a user destructor); its copy is 6d0a00
     ~CAutoPilot() {}

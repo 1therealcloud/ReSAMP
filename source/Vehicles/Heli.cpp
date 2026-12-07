@@ -106,7 +106,6 @@ CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Create
 
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
 
-    AutoPilot.TargetReachedDist = 10;
 
     m_GunflashFxPtrs = NULL;
     m_FiringRateMultiplier = 16;

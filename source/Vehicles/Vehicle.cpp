@@ -373,7 +373,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     AutoPilot.Mission = 0;
     AutoPilot.TempAction = 0;
     AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-    AutoPilot.AvoidLevelTransitions = false;
 
     m_newRemapTxdIndex = -1;
     m_remapTxdIndex = -1;

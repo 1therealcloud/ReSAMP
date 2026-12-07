@@ -117,16 +117,9 @@ uint8 CTrafficLights::ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLight
                     return false;
 
                 Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * DIRB_TO_FLT(pLink->DirXb) + (pCar->GetPosition().y - pLink->GetCoorsY()) * DIRB_TO_FLT(pLink->DirYb);
-                if (pCar->AutoPilot.InvertDirVeryOldLink == -1)
-                {
-                    if (Offset > 0.0f && Offset < TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK)
-                        return true;
-                }
-                else
-                {
-                    if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK)
-                        return true;
-                }
+                // sa-mp: the very old link's direction is never set, so it's never inverted
+                if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK)
+                    return true;
             }
         }
     }
