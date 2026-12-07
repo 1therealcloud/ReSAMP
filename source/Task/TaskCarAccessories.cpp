@@ -2802,28 +2802,6 @@ void CTaskSimpleCarFallOut::FinishAnimFallOutCB(CAnimBlendAssociation* pAnim, vo
     }
 }
 
-CTaskSimpleSetPedAsAutoDriver::CTaskSimpleSetPedAsAutoDriver(CVehicle* pTargetVehicle) : m_pTargetVehicle(pTargetVehicle)
-{
-    if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
-}
-
-CTaskSimpleSetPedAsAutoDriver::~CTaskSimpleSetPedAsAutoDriver()
-{
-    if (m_pTargetVehicle)
-        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
-}
-
-bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed* pPed)
-{
-    CCarCtrl::JoinCarWithRoadSystem(m_pTargetVehicle);
-    m_pTargetVehicle->SetStatus(STATUS_PHYSICS);
-    m_pTargetVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
-    m_pTargetVehicle->AutoPilot.CruiseSpeed = SET_PED_AS_AUTO_DRIVER_CRUISE_SPEED;
-    m_pTargetVehicle->SetEngineOn(true);
-    return true;
-}
-
 CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle* pVehicle) : CTaskComplex(), m_pTargetVehicle(pVehicle), m_bAchievedPoint(false), m_iStartTime(0)
 {
     if (m_pTargetVehicle)

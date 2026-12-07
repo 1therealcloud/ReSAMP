@@ -2660,69 +2660,6 @@ void CTaskSimpleIKPointArm::UpdatePointArmInfo(char* idString, CEntity* pEntity,
     }
 }
 
-CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(const bool bUseCoverNodesOnly) : CTaskComplex(), m_iMoveState(PEDMOVE_WALK) {}
-
-CTaskComplexUseClosestFreeScriptedAttractor::~CTaskComplexUseClosestFreeScriptedAttractor() {}
-
-CTask* CTaskComplexUseClosestFreeScriptedAttractor::CreateNextSubTask(CPed* pPed)
-{
-    return NULL;
-}
-
-CTask* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed* pPed)
-{
-    C2dEffect* pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);
-    if (pClosestFreeScriptedEffect)
-    {
-        switch (m_iMoveState)
-        {
-            case PEDMOVE_WALK:
-                return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
-            case PEDMOVE_RUN:
-                return new CTaskComplexUseEffectRunning(pClosestFreeScriptedEffect, NULL);
-            case PEDMOVE_SPRINT:
-                return new CTaskComplexUseEffectSprinting(pClosestFreeScriptedEffect, NULL);
-            default:
-                return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
-        }
-    }
-    return NULL;
-}
-
-C2dEffect* CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect(const CPed& ped) const
-{
-    int i;
-    C2dEffect* pClosest = NULL;
-    float fMin2 = FLT_MAX;
-    for (i = 0; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
-    {
-        if (CScripted2dEffects::ms_activated[i] &&
-            (CScripted2dEffects::ms_userLists[i].IsUserModel(ped.GetModelIndex()) || CScripted2dEffects::ms_userLists[i].IsUserType(ped.GetPedType())))
-        {
-            C2dEffect* pEffect = &CScripted2dEffects::ms_effects[i];
-            CVector vDiff;
-            vDiff.FromSubtract(ped.GetPosition(), pEffect->m_posn);
-            const float f2 = vDiff.MagnitudeSqr();
-            if (f2 < fMin2)
-            {
-                CMatrix identity;
-                identity.SetScale(1.0f);
-                if (GetPedAttractorManager()->HasEmptySlot(pEffect, NULL))
-                {
-                    fMin2 = f2;
-                    pClosest = pEffect;
-                }
-            }
-        }
-    }
-    return pClosest;
-}
-
-CTask* CTaskComplexUseClosestFreeScriptedAttractor::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
-}
-
 CTaskComplexUseMobilePhone::CTaskComplexUseMobilePhone(const int iDuration) : m_iDuration(iDuration), m_bIsAborting(false), m_bQuit(false) {}
 
 CTaskComplexUseMobilePhone::~CTaskComplexUseMobilePhone() {}

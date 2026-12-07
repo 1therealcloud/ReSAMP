@@ -707,42 +707,6 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
 };
 
-class CTaskComplexUseEffectRunning : public CTaskComplexUseEffect
-{
-public:
-    CTaskComplexUseEffectRunning(C2dEffect* pEffect, CEntity* pEntity) : CTaskComplexUseEffect(pEffect, pEntity)
-    {
-        m_iMoveState = PEDMOVE_RUN;
-    }
-    virtual ~CTaskComplexUseEffectRunning() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexUseEffectRunning(m_pEffect, m_pEntity);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_USE_EFFECT_RUNNING;
-    }
-};
-
-class CTaskComplexUseEffectSprinting : public CTaskComplexUseEffect
-{
-public:
-    CTaskComplexUseEffectSprinting(C2dEffect* pEffect, CEntity* pEntity) : CTaskComplexUseEffect(pEffect, pEntity)
-    {
-        m_iMoveState = PEDMOVE_SPRINT;
-    }
-    virtual ~CTaskComplexUseEffectSprinting() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexUseEffectSprinting(m_pEffect, m_pEntity);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_USE_EFFECT_SPRINTING;
-    }
-};
-
 // 0x14 bytes, as CPedAttractor::BroadcastArrival allocates it
 class CTaskComplexWaitAtAttractor : public CTaskComplex
 {
@@ -1218,65 +1182,6 @@ public:
     int32 AddIKChainTask(CTaskSimpleIKChain* pIKChainTask, int32 slotID);
     void BlendOut(int32 slotID, int32 blendOutTime);
     CTaskSimpleIKChain* GetTaskAtSlot(int32 slotID);
-};
-
-class CTaskComplexUseClosestFreeScriptedAttractor : public CTaskComplex
-{
-protected:
-    int m_iMoveState;
-
-public:
-    CTaskComplexUseClosestFreeScriptedAttractor(const bool);
-    virtual ~CTaskComplexUseClosestFreeScriptedAttractor();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexUseClosestFreeScriptedAttractor(false);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
-    C2dEffect* ComputeClosestFreeScriptedEffect(const CPed& ped) const;
-};
-
-class CTaskComplexUseClosestFreeScriptedAttractorRun : public CTaskComplexUseClosestFreeScriptedAttractor
-{
-public:
-    CTaskComplexUseClosestFreeScriptedAttractorRun() : CTaskComplexUseClosestFreeScriptedAttractor(false)
-    {
-        m_iMoveState = PEDMOVE_RUN;
-    }
-    virtual ~CTaskComplexUseClosestFreeScriptedAttractorRun() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexUseClosestFreeScriptedAttractorRun();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR_RUN;
-    }
-};
-
-class CTaskComplexUseClosestFreeScriptedAttractorSprint : public CTaskComplexUseClosestFreeScriptedAttractor
-{
-public:
-    CTaskComplexUseClosestFreeScriptedAttractorSprint() : CTaskComplexUseClosestFreeScriptedAttractor(false)
-    {
-        m_iMoveState = PEDMOVE_SPRINT;
-    }
-    virtual ~CTaskComplexUseClosestFreeScriptedAttractorSprint() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexUseClosestFreeScriptedAttractorSprint();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR_SPRINT;
-    }
 };
 
 class CTaskComplexUseMobilePhone : public CTaskComplex

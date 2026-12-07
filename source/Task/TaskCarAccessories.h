@@ -881,28 +881,6 @@ private:
     void StartAnim(const CPed* pPed);
 };
 
-// 0x0c bytes
-class CTaskSimpleSetPedAsAutoDriver : public CTaskSimple
-{
-    CVehicle* m_pTargetVehicle; // 0x08
-public:
-    CTaskSimpleSetPedAsAutoDriver(CVehicle* pTargetVehicle);
-    virtual ~CTaskSimpleSetPedAsAutoDriver();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleSetPedAsAutoDriver(m_pTargetVehicle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SET_PED_AS_AUTO_DRIVER;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return false;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-};
-
 // 0x24 bytes
 class CTaskComplexGoToBoatSteeringWheel : public CTaskComplex
 {

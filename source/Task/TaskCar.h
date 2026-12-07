@@ -379,41 +379,6 @@ private:
     CTask* CreateSubTask(const int iSubTaskType) const;
 };
 
-// 0x20 bytes
-class CTaskComplexStealCar : public CTaskComplex
-{
-public:
-    static const int ms_iStealCarTime;
-
-private:
-    CVehicle* m_pTargetVehicle; // 0x0c
-    CTaskTimer m_timer;         // 0x10
-    CPed* m_pOriginalDriver;    // 0x1c
-public:
-    CTaskComplexStealCar(CVehicle*);
-    virtual ~CTaskComplexStealCar();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexStealCar(m_pTargetVehicle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_STEAL_CAR;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CVehicle* GetTargetVehicle() const
-    {
-        return m_pTargetVehicle;
-    }
-    // libGTASA's DWARF declares this (TaskCar.h:815); no libGTASA unit defines it
-    static CTask* CreateTask();
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
-};
-
 class CTaskComplexLeaveCar : public CTaskComplex
 {
 protected:
@@ -527,85 +492,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-};
-
-// 0x1c bytes
-class CTaskComplexLeaveCarAndWander : public CTaskComplex
-{
-    CVehicle* m_pTargetVehicle; // 0x0c
-    int m_iTargetDoor;          // 0x10
-    int m_iDelayTime;           // 0x14
-    bool m_bSensibleLeaveCar;   // 0x18
-public:
-    CTaskComplexLeaveCarAndWander(CVehicle*, const int, const int, const bool);
-    virtual ~CTaskComplexLeaveCarAndWander();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexLeaveCarAndWander(m_pTargetVehicle, m_iTargetDoor, m_iDelayTime, m_bSensibleLeaveCar);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_WANDER;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType) const;
-};
-
-// 0x28 bytes
-class CTaskComplexLeaveCarAndFlee : public CTaskComplex
-{
-    CVehicle* m_pTargetVehicle;        // 0x0c
-    int m_iTargetDoor;                 // 0x10
-    CVector m_vFleePoint;              // 0x14
-    int m_iDelayTime;                  // 0x20
-    bool m_bWaitUntilCarHasSlowedDown; // 0x24
-public:
-    CTaskComplexLeaveCarAndFlee(CVehicle*, const CVector&, const int, const int, bool);
-    virtual ~CTaskComplexLeaveCarAndFlee();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexLeaveCarAndFlee(m_pTargetVehicle, m_vFleePoint, m_iTargetDoor, m_iDelayTime, false);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType) const;
-};
-
-// 0x20 bytes
-class CTaskComplexScreamInCarThenLeave : public CTaskComplex
-{
-    CVehicle* m_pTargetVehicle; // 0x0c
-    int m_iTargetDoor;          // 0x10
-    CTaskTimer m_timer;         // 0x14
-public:
-    CTaskComplexScreamInCarThenLeave(CVehicle*, const int);
-    virtual ~CTaskComplexScreamInCarThenLeave();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexScreamInCarThenLeave(m_pTargetVehicle, m_iTargetDoor);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_SCREAM_IN_CAR_THEN_LEAVE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
 };
 
 // 0x60 bytes
@@ -759,64 +645,6 @@ public:
 
 private:
     virtual void SetUpCar() const;
-};
-
-// 0x2c bytes
-class CTaskComplexCarDriveMission : public CTaskComplexCarDrive
-{
-protected:
-    CEntity* m_pTargetEntity; // 0x24
-    int m_iMission;           // 0x28
-public:
-    CTaskComplexCarDriveMission(CVehicle*, CEntity*, const int, const int, const float);
-    virtual ~CTaskComplexCarDriveMission();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexCarDriveMission(m_pVehicle, m_pTargetEntity, m_iMission, m_iDrivingStyle, m_fCruiseSpeed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION;
-    }
-
-protected:
-    virtual void SetUpCar() const;
-};
-
-// 0x2c bytes
-class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission
-{
-public:
-    // inline, as in Android: Clone inlines it, and the bigger callers (CTaskComplexStealCar::CreateSubTask and
-    // EventHandler.cpp's) call its copy
-    CTaskComplexCarDriveMissionFleeScene(CVehicle* pVehicle) : CTaskComplexCarDriveMission(pVehicle, NULL, CAutoPilot::MISSION_CRUISE, CAutoPilot::DRIVINGMODE_AVOIDCARS, 40.0f) {}
-    virtual ~CTaskComplexCarDriveMissionFleeScene() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexCarDriveMissionFleeScene(m_pVehicle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_FLEE_SCENE;
-    }
-};
-
-class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission
-{
-public:
-    // inline, as in Android, with a copy that the bigger callers call
-    CTaskComplexCarDriveMissionKillPed(CVehicle* pVehicle, CEntity* pTargetPed) :
-        CTaskComplexCarDriveMission(pVehicle, pTargetPed, CAutoPilot::MISSION_KILLPED_FARAWAY, CAutoPilot::DRIVINGMODE_PLOUGHTHROUGH, 40.0f)
-    {}
-    virtual ~CTaskComplexCarDriveMissionKillPed() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexCarDriveMissionKillPed(m_pVehicle, m_pTargetEntity);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_KILL_PED;
-    }
 };
 
 // 0x3c bytes

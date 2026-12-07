@@ -87,48 +87,6 @@ private:
     CTask* CreateSubTask(const int iSubTaskType);
 };
 
-class CTaskComplexFleeEntity : public CTaskComplex
-{
-public:
-    static const float ms_fSafeDistance;
-    static const int ms_iFleeTime;
-    static const int ms_iEntityPosCheckPeriod;
-    static const float ms_fEntityPosChangeThreshold;
-
-private:
-    CEntity* m_pFleeEntity;
-    CVector m_vFleePos;
-    int m_iFleeTime;
-    CTaskTimer m_timer;
-    float m_fSafeDistance;
-    bool m_bScream;
-    int m_iEntityPosCheckPeriod;
-    float m_fEntityPosChangeThreshold;
-
-public:
-    CTaskComplexFleeEntity(CEntity* pFleeEntity, const bool bScream, const float fSafeDistance, const int iFleeTime, const int iEntityPosCheckPeriod,
-                           const float fEntityPosChangeThreshold);
-    virtual ~CTaskComplexFleeEntity();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexFleeEntity(m_pFleeEntity, m_bScream, m_fSafeDistance, m_iFleeTime, m_iEntityPosCheckPeriod, m_fEntityPosChangeThreshold);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_FLEE_ENTITY;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    const CEntity* GetFleeEntity() const
-    {
-        return m_pFleeEntity;
-    }
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType);
-};
-
 class CTaskComplexSmartFleePoint : public CTaskComplex
 {
 public:
@@ -224,70 +182,4 @@ public:
 
 protected:
     CTask* CreateSubTask(const int iSubTaskType);
-};
-
-class CTaskComplexFleeShooting : public CTaskComplexSmartFleeEntity
-{
-public:
-    static const int ms_iShootTime;
-    static const int ms_iShootRecoverTime;
-
-private:
-    int m_iShootTime;
-    int m_iShootRecoverTime;
-    CTaskTimer m_gunTimer;
-
-public:
-    CTaskComplexFleeShooting(CEntity* pFleeEntity, const bool bScream, const float fSafeDistance, const int iFleeTime, const int iShootTime, const int iShootRecoverTime,
-                             const int iEntityPosCheckPeriod, const float fEntityPosChangeThreshold);
-    virtual ~CTaskComplexFleeShooting();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexFleeShooting(m_pFleeEntity, m_bScream, m_fSafeDistance, m_iFleeTime, m_iShootTime, m_iShootRecoverTime, m_iEntityPosCheckPeriod,
-                                            m_fEntityPosChangeThreshold);
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_FLEE_SHOOTING;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
-
-class CTaskComplexFleeAnyMeans : public CTaskComplexSmartFleeEntity
-{
-public:
-    static const int ms_iShootTime;
-    static const int ms_iShootRecoverTime;
-    static const float ms_fStealCarDist;
-
-private:
-    bool m_bAttackWhileFleeing;
-    int m_iShootTime;
-    int m_iShootRecoverTime;
-    float m_fStealCarDist;
-    CVehicle* m_pStealVehicle;
-
-public:
-    CTaskComplexFleeAnyMeans(CEntity* pFleeEntity, const bool bAttackWhileFleeing, const float fSafeDistance, const int iFleeTime, const int iShootTime,
-                             const int iShootRecoverTime, const float fStealCarDist, const int iEntityPosCheckPeriod,
-                             const float fEntityPosChangeThreshold = CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
-    virtual ~CTaskComplexFleeAnyMeans();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexFleeAnyMeans(m_pFleeEntity, m_bAttackWhileFleeing, m_fSafeDistance, m_iFleeTime, m_iShootTime, m_iShootRecoverTime, m_fStealCarDist,
-                                            m_iEntityPosCheckPeriod, m_fEntityPosChangeThreshold);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_FLEE_ANY_MEANS;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
 };

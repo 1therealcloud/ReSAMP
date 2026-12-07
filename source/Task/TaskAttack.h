@@ -828,28 +828,6 @@ protected:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
 };
 
-// 0x48 bytes
-class CTaskComplexKillPedOnFootStealth : public CTaskComplexKillPedOnFoot
-{
-    CVector m_vecLastPositionSeen;
-    int m_iCantSeePedStartTime;
-
-public:
-    CTaskComplexKillPedOnFootStealth(CPed*);
-    virtual ~CTaskComplexKillPedOnFootStealth();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexKillPedOnFootStealth(m_pTargetPed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_STEALTH;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
-
 // 0x38 bytes
 class CTaskComplexKillPedOnFootMelee : public CTaskComplex
 {

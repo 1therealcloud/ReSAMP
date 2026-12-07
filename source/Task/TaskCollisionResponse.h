@@ -144,66 +144,6 @@ private:
     float ComputeTargetHeading() const;
 };
 
-class CTaskSimpleEvasiveDive : public CTaskSimple
-{
-    // CTaskComplexEvasiveDiveAndGetUp creates it through its private constructor
-    friend class CTaskComplexEvasiveDiveAndGetUp;
-
-    CVehicle* m_pTargetVehicle;
-    bool m_bIsFinished;
-    CAnimBlendAssociation* m_pAnim;
-
-public:
-    virtual ~CTaskSimpleEvasiveDive();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleEvasiveDive(m_pTargetVehicle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-    static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation* pAnim, void* pData);
-    static CTask* CreateTask();
-
-private:
-    CTaskSimpleEvasiveDive(CVehicle*);
-    void StartAnim(CPed* pPed);
-};
-
-class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex
-{
-protected:
-    CVehicle* m_pTargetVehicle;
-    int m_iUnconsciousTime;
-    CVector m_vDiveDir;
-    bool m_bAchieveHeadingFirst;
-
-public:
-    CTaskComplexEvasiveDiveAndGetUp(CVehicle*, const int, const CVector&, bool);
-    virtual ~CTaskComplexEvasiveDiveAndGetUp();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexEvasiveDiveAndGetUp(m_pTargetVehicle, m_iUnconsciousTime, m_vDiveDir, m_bAchieveHeadingFirst);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_EVASIVE_DIVE_AND_GET_UP;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    // the derived dive task calls the private CreateSubTask
-    friend class CTaskComplexDiveFromAttachedEntityAndGetUp;
-    CTask* CreateSubTask(const int iSubTaskType) const;
-    float ComputeTargetHeading() const;
-};
-
 class CTaskComplexHitPedWithCar : public CTaskComplex
 {
 public:
@@ -489,23 +429,4 @@ public:
 
 private:
     CTask* CreateSubTask(const int iSubTaskType) const;
-};
-
-class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
-{
-public:
-    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime) : CTaskComplexEvasiveDiveAndGetUp(NULL, iUnconsciousTime, CVector(0.0f, 0.0f, 0.0f), true) {}
-    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexDiveFromAttachedEntityAndGetUp(m_iUnconsciousTime);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_DIVE_FROM_ATTACHED_ENTITY_AND_GET_UP;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
 };
