@@ -109,6 +109,10 @@ public:
     float m_lightingFromPointLights;                                 // 0x130
     float GetLightingFromCol(bool bLightForRender) const;
     CRealTimeShadow* m_pRealTimeShadow; // 0x134
+    // optimisation: when Add or RemoveAndAdd last put this at the head of its sector lists, so a later stamp is nearer
+    // a list's head (CPedCollisionGrid orders by it)
+    uint64 m_nSectorListStamp;
+    static uint64 ms_nSectorListStamp;
 
     CPhysical();
     virtual ~CPhysical();

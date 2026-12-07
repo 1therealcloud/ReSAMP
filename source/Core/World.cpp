@@ -53,6 +53,7 @@
 #include "player.h"
 #include "references.h"
 
+#include "PedCollisionGrid.h"
 #include <stdio.h>
 #include <tracy/Tracy.hpp>
 
@@ -1439,6 +1440,7 @@ void CWorld::Process()
     // Collision: a pass with torque, up to four more without for what isn't in a safe position yet, and a last
     // one that marks those as stuck
     bNoMoreCollisionTorque = false;
+    CPedCollisionGrid::Begin();
 
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
@@ -1451,6 +1453,7 @@ void CWorld::Process()
             pEntity->ProcessCollision();
             pEntity->UpdateRwMatrix();
             pEntity->UpdateRwFrame();
+            CPedCollisionGrid::Update(pEntity);
         }
     }
 
@@ -1469,6 +1472,7 @@ void CWorld::Process()
                 pEntity->ProcessCollision();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
+                CPedCollisionGrid::Update(pEntity);
             }
         }
     }
@@ -1485,6 +1489,7 @@ void CWorld::Process()
             pEntity->ProcessCollision();
             pEntity->UpdateRwMatrix();
             pEntity->UpdateRwFrame();
+            CPedCollisionGrid::Update(pEntity);
 
             if (!pEntity->GetIsInSafePosition())
                 pEntity->SetIsStuck(true);
@@ -1506,6 +1511,7 @@ void CWorld::Process()
             pEntity->ProcessShift();
             pEntity->UpdateRwMatrix();
             pEntity->UpdateRwFrame();
+            CPedCollisionGrid::Update(pEntity);
 
             if (!pEntity->GetIsInSafePosition())
                 pEntity->SetIsStuck(true);
@@ -1525,6 +1531,7 @@ void CWorld::Process()
             pEntity->ProcessShift();
             pEntity->UpdateRwMatrix();
             pEntity->UpdateRwFrame();
+            CPedCollisionGrid::Update(pEntity);
 
             if (!pEntity->GetIsInSafePosition())
             {
@@ -1536,11 +1543,13 @@ void CWorld::Process()
                     pPhysicalTemp->m_vecMoveSpeed *= CMaths::Pow(WORLD_PLAYER_SHIFT_DAMPING, CTimer::GetTimeStep());
                     pPhysicalTemp->ApplyMoveSpeed();
                     pPhysicalTemp->ApplyTurnSpeed();
+                    CPedCollisionGrid::Update(pPhysicalTemp);
                 }
             }
         }
     }
 
+    CPedCollisionGrid::End();
     g_LoadMonitor.EndTimer(eCollision);
 
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());

@@ -64,8 +64,8 @@ class CVehicle;
 // (Android has 236 on both its builds, for its own CPedAttractor)
 #define PEDATTRACTOR_POOL_SLOT_SIZE 256 // real name unknown
 #endif
-// the 64-bit port's vehicle slot (#4421): CPlane's size on x86-64
-#define VEHICLE_POOL_SLOT_SIZE_64 3136 // real name unknown
+// the 64-bit port's vehicle slot (#4421): CPlane's size on x86-64, with CPhysical::m_nSectorListStamp
+#define VEHICLE_POOL_SLOT_SIZE_64 3144 // real name unknown
 
 typedef class CPool<CPtrNodeSingleLink, CPtrNodeSingleLink> CPtrNodeSingleLinkPool;
 
@@ -80,7 +80,7 @@ typedef class CPool<CPed, CCopPed> CPedPool;
 // earlier conditional; which one, and the macro it tested, is unconfirmed (here __aarch64__). The 64-bit port's
 // (#4421) take arm64's sizes, which x86-64's largest classes fit as well (Pools.cpp checks it on 64-bit), but the
 // vehicle pool's slot is sized by hand: CPlane as its argument would need CPlane.h in every unit that reads the pool,
-// where PC's units include Heli.h. CPlane is 3,136 bytes on x86-64
+// where PC's units include Heli.h. CPlane is 3,144 bytes on x86-64
 #if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
 typedef class CPool<CVehicle, CHeli> CVehiclePool;
 #else

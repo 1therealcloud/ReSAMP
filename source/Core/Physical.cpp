@@ -44,6 +44,8 @@
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
+#include "PedCollisionGrid.h"
+#include "Pools.h"
 #include <tracy/Tracy.hpp>
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
@@ -190,6 +192,8 @@ void CPhysical::Remove()
     }
 }
 
+uint64 CPhysical::ms_nSectorListStamp;
+
 void CPhysical::RemoveAndAdd()
 {
     if (m_nFlags.bIsBIGBuilding)
@@ -198,6 +202,8 @@ void CPhysical::RemoveAndAdd()
         CEntity::Add();
         return;
     }
+
+    m_nSectorListStamp = ++ms_nSectorListStamp;
 
     CEntryInfoNode* pOldInfoNode = m_listEntryInfo.GetHeadPtr();
     CEntryInfoNode* pInfoNode;
@@ -1030,6 +1036,8 @@ void CPhysical::Add()
         CEntity::Add();
         return;
     }
+
+    m_nSectorListStamp = ++ms_nSectorListStamp;
 
     CRect rect = GetBoundRect();
 
@@ -3136,11 +3144,23 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 break;
         }
 
-        CPtrNode* pNode = pList->GetHeadPtr();
-        while (pNode)
+        // a ped's own pass takes the ped list's near ones from CPedCollisionGrid, in the list's order
+        static CPed* apNearPeds[NUM_PEDS];
+        int32 nNearPeds = -1, nextNearPed = 0;
+        if (count == 0 && GetIsTypePed() && CPedCollisionGrid::IsActive())
+            nNearPeds = CPedCollisionGrid::FindPedsInList(this, centre, radius, &rsector.GetOverlapPedPtrList(), apNearPeds, NUM_PEDS);
+
+        CPtrNode* pNode = nNearPeds < 0 ? pList->GetHeadPtr() : NULL;
+        while (pNode || nextNearPed < nNearPeds)
         {
-            CEntity* pEntity = (CEntity*)pNode->GetPtr();
-            pNode = pNode->GetNextPtr();
+            CEntity* pEntity;
+            if (pNode)
+            {
+                pEntity = (CEntity*)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+            }
+            else
+                pEntity = apNearPeds[nextNearPed++];
             bIsTouching = true;
 
             if (pEntity->GetUsesCollision() && pEntity != this && pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && (bIsTouching = pEntity->GetIsTouching(centre, radius)))
@@ -3869,6 +3889,7 @@ bool CPhysical::CheckCollision()
     if (GetIsTypePed() && ((CPed*)this)->IsPlayer() && ((CPed*)this)->GetPedIntelligence()->GetTaskClimb() &&
         ((CPed*)this)->GetPedIntelligence()->GetTaskClimb()->GetSkipLegCollision())
         m_nPhysicalFlags.bSkipLineCol = true;
+
 
     CWorld::AdvanceCurrentScanCode();
 
