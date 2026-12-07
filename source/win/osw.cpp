@@ -12,6 +12,7 @@
 
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
 // for MIN_HORIZONTAL_ACCEL's place among them
+#include "../Audio/AudioStream.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/controllerconfig.h"
@@ -2265,6 +2266,8 @@ static void WindowFocused(bool focused)
         }
         ForegroundApp = FALSE;
         RsEventHandler(rsACTIVATE, (void*)FALSE);
+        // fullscreen stops the loop, so the stream is silenced here (sa-mp's mutes it on its next foreground check)
+        AudioStreamProcess();
     }
     else
     {
