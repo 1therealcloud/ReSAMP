@@ -445,6 +445,18 @@ bool CCollision::TestSphereTriangle(const CColSphere& sphere, const CollisionVec
     DecompressTranslationVector(vec2, aVectors[triangle.m_nIndex2]);
     DecompressTranslationVector(vec3, aVectors[triangle.m_nIndex3]);
 
+    // optimisation: a sphere off the triangle's box can't reach it, and the test below only passes with some point of the
+    // triangle within the radius. on flat ground every triangle of a section is near the sphere's plane, so the plane
+    // test above let them all through to the square roots
+    float fRadius = sphere.m_fRadius;
+    const CVector& centre = sphere.m_vecCentre;
+    if (CMaths::Min(vec1.x, CMaths::Min(vec2.x, vec3.x)) > centre.x + fRadius || CMaths::Max(vec1.x, CMaths::Max(vec2.x, vec3.x)) < centre.x - fRadius ||
+        CMaths::Min(vec1.y, CMaths::Min(vec2.y, vec3.y)) > centre.y + fRadius || CMaths::Max(vec1.y, CMaths::Max(vec2.y, vec3.y)) < centre.y - fRadius ||
+        CMaths::Min(vec1.z, CMaths::Min(vec2.z, vec3.z)) > centre.z + fRadius || CMaths::Max(vec1.z, CMaths::Max(vec2.z, vec3.z)) < centre.z - fRadius)
+    {
+        return false;
+    }
+
     CVector vecAxisA = vec2 - vec1;
     float fMagnitude = vecAxisA.Magnitude();
     vecAxisA /= fMagnitude;
