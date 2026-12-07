@@ -70,36 +70,6 @@ class CVehicle;
 #define DUCK_SIDESTEP_MAX_FORWARD 0.1f     // real name unknown
 #define DUCK_SIDESTEP_MIN_SIDE 0.9f        // real name unknown
 
-class CTaskSimpleSay : public CTaskSimple
-{
-    int m_iSayID;
-    int m_iSayDuration;
-    CTaskTimer m_timer;
-
-public:
-    CTaskSimpleSay(const int iSayID, const int iSayDuration) : m_iSayID(iSayID), m_iSayDuration(iSayDuration) {}
-    virtual ~CTaskSimpleSay() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleSay(m_iSayID, m_iSayDuration);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SAY;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return true;
-    }
-    virtual bool ProcessPed(CPed* pPed)
-    {
-        if (!m_timer.IsSet())
-            m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iSayDuration);
-        pPed->Say(m_iSayID, 0, 1.0f, false, false, false);
-        return m_timer.IsOutOfTime();
-    }
-};
-
 class CTaskSimpleShakeFist : public CTaskSimple
 {
     bool m_bIsFinished;
@@ -203,33 +173,6 @@ protected:
     CTask* CreateSubTask(const int) const;
 };
 
-class CTaskSimpleAffectSecondaryBehaviour : public CTaskSimple
-{
-    bool m_bAdd;
-    int m_iType;
-    CTask* m_pTask;
-
-public:
-    CTaskSimpleAffectSecondaryBehaviour(const bool, const int, CTask*);
-    virtual ~CTaskSimpleAffectSecondaryBehaviour();
-    virtual CTask* Clone() const
-    {
-        CTask* pClone = NULL;
-        if (m_pTask)
-            pClone = m_pTask->Clone();
-        return new CTaskSimpleAffectSecondaryBehaviour(m_bAdd, m_iType, pClone);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_AFFECT_SECONDARY_BEHAVIOUR;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return false;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-};
-
 // The entity tasks after CTaskSimpleAffectSecondaryBehaviour, as libGTASA's DWARF has them (CTaskSimpleHoldEntity :353,
 // CTaskSimplePickUpEntity :445, CTaskSimplePutDownEntity :473, CTaskComplexGoPickUpEntity :501, CTaskSimpleDuck :558).
 // TaskSecondary.obj's Clone copies, which wait for a later pass and come out in definition order, follow it
@@ -305,41 +248,6 @@ private:
     void StartAnim(CPed* pPed);
 };
 
-class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity
-{
-protected:
-    float m_fTimeToAttach;
-    CVector m_vecTargetOffset;
-
-public:
-    CTaskSimplePickUpEntity(CEntity*, const CVector*, uint8, uint8, AnimationId, AssocGroupId, float);
-    CTaskSimplePickUpEntity(CEntity*, const CVector*, uint8, uint8, const char*, const char*, int32, float);
-    CTaskSimplePickUpEntity(CEntity*, const CVector*, uint8, uint8, CAnimBlock*, CAnimBlendHierarchy*, int32, float);
-    virtual CTask* Clone() const
-    {
-        if (m_pAnimHierarchy)
-            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags, m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags, m_fTimeToAttach);
-        else
-            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags, m_nAnimId, m_nAnimGroup, m_fTimeToAttach);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY;
-    }
-    float GetTimeToAttach()
-    {
-        return m_fTimeToAttach;
-    }
-    CVector* GetTargetOffset()
-    {
-        return &m_vecTargetOffset;
-    }
-    void SetTargetOffset(CVector vecTargetOffset)
-    {
-        m_vecTargetOffset = vecTargetOffset;
-    }
-};
-
 class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity
 {
 protected:
@@ -368,37 +276,6 @@ public:
     void SetTimeToDrop(float fTimeToDrop)
     {
         m_fTimeToDrop = fTimeToDrop;
-    }
-};
-
-class CTaskComplexGoPickUpEntity : public CTaskComplex
-{
-    CEntity* m_pHoldEntity;
-    CVector m_vecAttachOffset;
-    CVector m_vecGoTargetOffset;
-    uint32 m_nStartTime;
-    static uint32 MAX_GOTO_TIME;
-    static uint32 MAX_PICKUP_TIME;
-    AssocGroupId m_nAnimGroup;
-    bool m_bAnimsReferenced;
-
-public:
-    CTaskComplexGoPickUpEntity(CEntity*, AssocGroupId);
-    virtual ~CTaskComplexGoPickUpEntity();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexGoPickUpEntity(m_pHoldEntity, m_nAnimGroup);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY;
-    }
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CEntity* GetEntityBeingHeld()
-    {
-        return m_pHoldEntity;
     }
 };
 
@@ -496,23 +373,4 @@ protected:
 
 private:
     void SetMoveAnim(CPed* pPed);
-};
-
-class CTaskSimpleDuckWhileShotsWhizzing : public CTaskSimpleDuck
-{
-public:
-    CTaskSimpleDuckWhileShotsWhizzing(const uint16);
-    virtual ~CTaskSimpleDuckWhileShotsWhizzing();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleDuckWhileShotsWhizzing(m_nLengthOfDuck);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_DUCK_WHILE_SHOTS_WHIZZING;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-    // libGTASA's DWARF declares this (TaskSecondary.h:660); no libGTASA unit defines it
-    static CTask* CreateTask();
 };

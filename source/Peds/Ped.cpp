@@ -4226,12 +4226,6 @@ CEntity* CPed::GetEntityThatThisPedIsHolding()
     {
         pEntityBeingHeld = ((CTaskSimpleHoldEntity*)pTask)->GetEntityBeingHeld();
     }
-    else
-    {
-        pTask = GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY);
-        if (pTask)
-            pEntityBeingHeld = ((CTaskComplexGoPickUpEntity*)pTask)->GetEntityBeingHeld();
-    }
 
     return pEntityBeingHeld;
 }

@@ -303,7 +303,6 @@ add_executable(gta_sa WIN32
 	Task/TaskCarUtils.cpp
 	Task/TaskCollisionResponse.cpp
 	Task/TaskCounter.cpp
-	Task/TaskEmergencyServices.cpp
 	Task/TaskFlee.cpp
 	Task/TaskGangs.cpp
 	Task/TaskGoTo.cpp
@@ -313,7 +312,6 @@ add_executable(gta_sa WIN32
 	Task/TaskPlayer.cpp
 	Task/TaskSecondary.cpp
 	Task/TaskSeekEntity.cpp
-	Task/TaskThreatResponse.cpp
 	Task/TaskTypes.cpp
 	Text/messages.cpp
 	Text/pager.cpp

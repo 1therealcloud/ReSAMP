@@ -181,32 +181,6 @@ private:
 
 #define FALL_STAY_DOWN_TIME 99999999 // real name unknown: the fall's down time (ms) that keeps the ped down
 
-class CTaskComplexFallAndStayDown : public CTaskComplex
-{
-    AnimationId m_animID;
-    AssocGroupId m_animGroup;
-
-public:
-    CTaskComplexFallAndStayDown(const AnimationId, const AssocGroupId);
-    CTaskComplexFallAndStayDown(const int);
-    virtual ~CTaskComplexFallAndStayDown();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexFallAndStayDown(m_animID, m_animGroup);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_FALL_AND_STAY_DOWN;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType);
-};
-
 // CTaskComplexInAirAndLand's landings: falling to death, a drop faster than 0.1 a step lands with the high-impact anim;
 // from the fall anim, a fall speed past 0.4 knocks the ped down for 700 ms; a player with a move blend ratio over 1.5
 // and the stick held lands running. The quiet sound events' volumes (louder in a balaclava), and the margin under
@@ -508,25 +482,6 @@ public:
 
 private:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
-};
-
-class CTaskComplexClimb : public CTaskComplexJump
-{
-public:
-    // 1 is CLIMB_FORCE, written as a number: the name would put the enum in script10's DWARF, which lacks it
-    CTaskComplexClimb() : CTaskComplexJump(1) {}
-    // inline virtuals: the original emits the vtable and these with script10.o (no key function)
-    virtual ~CTaskComplexClimb() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexClimb();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CLIMB;
-    }
-    // libGTASA's DWARF declares this (TaskJumpFall.h:669); no libGTASA unit defines it: a payment (#2103)
-    static CTask* CreateTask();
 };
 
 enum eClimbHeights

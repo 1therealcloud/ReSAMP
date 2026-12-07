@@ -188,52 +188,6 @@ public:
     }
 };
 
-class CTaskComplexOpenDriverDoor : public CTaskComplexEnterCar
-{
-public:
-    CTaskComplexOpenDriverDoor(CVehicle*);
-    virtual ~CTaskComplexOpenDriverDoor();
-    virtual CTask* Clone() const
-    {
-        CTaskComplexOpenDriverDoor* p = new CTaskComplexOpenDriverDoor(m_pTargetVehicle);
-        p->m_iMoveState = m_iMoveState;
-        return p;
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR;
-    }
-    // PC's copies (68b5f0, 68b600, 61c3b0) return the bit negated, as its callers test it
-    bool AchievedOpenDriverDoor() const
-    {
-        return !m_bQuitAfterOpeningDoor;
-    }
-    // libGTASA's DWARF declares this (TaskCar.h:390); no libGTASA unit defines it
-    static CTask* CreateTask();
-};
-
-class CTaskComplexOpenPassengerDoor : public CTaskComplexEnterCar
-{
-public:
-    CTaskComplexOpenPassengerDoor(CVehicle*, const int);
-    virtual ~CTaskComplexOpenPassengerDoor();
-    virtual CTask* Clone() const
-    {
-        CTaskComplexOpenPassengerDoor* p = new CTaskComplexOpenPassengerDoor(m_pTargetVehicle, m_iTargetSeat);
-        p->m_iMoveState = m_iMoveState;
-        return p;
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR;
-    }
-    // PC's copies (68b5f0, 68b600, 61c3b0) return the bit negated, as its callers test it
-    bool AchievedOpenPassengerDoor() const
-    {
-        return !m_bQuitAfterOpeningDoor;
-    }
-};
-
 // 0x54 bytes
 class CTaskComplexDragPedFromCar : public CTaskComplexEnterCar
 {
@@ -905,33 +859,6 @@ private:
     bool IsTargetBlocked(CPed* pPed, CEntity** ppEntities, const int N) const;
 };
 
-// 0x2c bytes
-class CTaskComplexDrivePointRoute : public CTaskComplex
-{
-    CVehicle* m_pVehicle;   // 0x0c
-    CPointRoute* m_pRoute;  // 0x10
-    float m_fCruiseSpeed;   // 0x14
-    int m_iMode;            // 0x18
-    int m_iDesiredCarModel; // 0x1c
-    float m_fTargetRadius;  // 0x20
-    int m_iDrivingStyle;    // 0x24
-    int m_iProgress;        // 0x28
-public:
-    CTaskComplexDrivePointRoute(CVehicle*, const CPointRoute&, const float, const int, const int, const float, const int);
-    virtual ~CTaskComplexDrivePointRoute();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexDrivePointRoute(m_pVehicle, *m_pRoute, m_fCruiseSpeed, m_iMode, m_iDesiredCarModel, m_fTargetRadius, m_iDrivingStyle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_POINT_ROUTE;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
-
 // 0x0c bytes
 class CTaskComplexEnterAnyCarAsDriver : public CTaskComplex
 {
@@ -951,56 +878,4 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     // libGTASA's DWARF declares this (TaskCar.h:1849); no libGTASA unit defines it
     static CTask* CreateTask();
-};
-
-// 0x2c bytes
-class CTaskComplexShuffleSeats : public CTaskComplex
-{
-    CVehicle* m_pTargetVehicle;                                   // 0x0c
-    int m_iStartDoor;                                             // 0x10
-    int m_iDestinationDoor;                                       // 0x14
-    CVector m_vTargetDoorPos;                                     // 0x18
-    CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar; // 0x24
-    bool m_bIsAborting;                                           // 0x28
-public:
-    CTaskComplexShuffleSeats(CVehicle*);
-    virtual ~CTaskComplexShuffleSeats();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexShuffleSeats(m_pTargetVehicle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_SHUFFLE_SEATS;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    // libGTASA's DWARF declares this (TaskCar.h:1881); no libGTASA unit defines it
-    static CTask* CreateTask();
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
-    void CreateTaskUtilityLineUpPedWithCar(CPed* pPed);
-};
-
-// 0x68 bytes
-class CTaskSimpleCarSetTempAction : public CTaskSimpleCarDrive
-{
-    int m_iAction; // 0x60
-    int m_iTime;   // 0x64
-public:
-    CTaskSimpleCarSetTempAction(CVehicle*, const int, const int);
-    virtual ~CTaskSimpleCarSetTempAction();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleCarSetTempAction(m_pTargetVehicle, m_iAction, m_iTime);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_CAR_SET_TEMP_ACTION;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
 };

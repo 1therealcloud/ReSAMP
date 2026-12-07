@@ -10576,20 +10576,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         }
     }
 
-    if (pVehicle->pPassengers[0] && pVehicle->pPassengers[0]->GetPedIntelligence()->GetTaskActive() &&
-        pVehicle->pPassengers[0]->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT)
-    {
-        if (((CTaskComplexProstituteSolicit*)pVehicle->pPassengers[0]->GetPedIntelligence()->GetTaskActive())->IsInSexCamMode())
-        {
-            static float PROSTITUTE_CAM_ALPHA_ANGLE = 0.1f;
-            static float PROSTITUTE_CAM_ALPHA_RATE = 0.0035f;
-            if (fAlphaUpLimit - PROSTITUTE_CAM_ALPHA_ANGLE > Alpha)
-                StickAlphaOffset = CTimer::GetTimeStep() * PROSTITUTE_CAM_ALPHA_RATE;
-            else
-                StickAlphaOffset = 0.0f;
-        }
-    }
-
     if (bFixAlphaAngle)
     {
         static float gStickAlphaFix = 0.05f;

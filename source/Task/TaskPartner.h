@@ -156,31 +156,6 @@ private:
     virtual CTask* GetPartnerSequence();
 };
 
-class CTaskComplexPartnerChat : public CTaskComplexPartner
-{
-    friend class CTaskComplexPartner;
-
-protected:
-    bool m_useAudio;          // 0x74
-    bool m_defaultToNonAudio; // 0x75
-    bool m_chatStarted;       // 0x76
-public:
-    CTaskComplexPartnerChat(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 numLoops, bool useAudio, bool defaultToNonAudio, CVector targetPos);
-    virtual ~CTaskComplexPartnerChat();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexPartnerChat((char*)m_idString, m_pPartner, m_isLeader, m_meetDist, m_numLoops, m_useAudio, m_defaultToNonAudio, m_targetPos);
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_PARTNER_CHAT;
-    }
-
-private:
-    virtual CTask* GetPartnerSequence();
-};
-
 // CTaskComplexChat: the speaker ends a dismissal with one of 3 end chat anims, else talks (and the listener stands)
 // for 999999 ms, 4 seconds being the fallback; a speaker that has gone quiet ends it after 50 frames.
 // Real names unknown: Android has the literals
@@ -188,45 +163,6 @@ private:
 #define CHAT_UNTIL_DONE_TIME 999999
 #define CHAT_FALLBACK_TIME 4000
 #define CHAT_QUIET_TIMEOUT 50 // in frames
-
-class CTaskComplexChat : public CTaskComplex
-{
-    bool m_isChatter;            // 0x0c
-    CPed* m_pPartner;            // 0x10
-    int32 m_stage;               // 0x14
-    int16 m_GlobalSpeechContext; // 0x18
-    bool m_taskFinished;         // 0x1a
-    int32 m_timeout;             // 0x1c
-public:
-    CTaskComplexChat(bool isChatter, CPed* pPartner, int32 stage, int16 globalSpeechContext);
-    virtual ~CTaskComplexChat();
-    virtual CTask* Clone() const;
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CHAT;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
-
-class CTaskComplexPartnerShove : public CTaskComplexPartner
-{
-public:
-    CTaskComplexPartnerShove(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 numLoops, CVector targetPos);
-    virtual ~CTaskComplexPartnerShove();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexPartnerShove((char*)m_idString, m_pPartner, m_isLeader, m_meetDist, m_numLoops, m_targetPos);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_PARTNER_SHOVE;
-    }
-
-private:
-    virtual CTask* GetPartnerSequence();
-};
 
 // CTaskComplexWalkAlongsidePed seeks its spot for up to 50 seconds, re-checking every second, with 10 ms stands
 // between; stuck after 8 frames standing still within 2 units, it stops. It goes to points 3 units ahead and behind a
@@ -239,73 +175,10 @@ private:
 #define WALK_ALONGSIDE_GOTO_POINT_DIST 3.0f
 #define WALK_ALONGSIDE_TARGET_EXTEND_DIST 2.0f
 
-class CTaskComplexWalkAlongsidePed : public CTaskComplex
-{
-public:
-    static const float ms_fTargetSlowDownDist;
-
-private:
-    CPed* m_pTargetPed; // 0x0c
-    float m_giveUpDist; // 0x10
-    CVector m_Offset;   // 0x14
-public:
-    CTaskComplexWalkAlongsidePed(CPed* pTargetPed, float giveUpDist);
-    virtual ~CTaskComplexWalkAlongsidePed();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWalkAlongsidePed(m_pTargetPed, m_giveUpDist);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_WALK_ALONGSIDE_PED;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CVector GetTargetOffset()
-    {
-        return m_Offset;
-    }
-    void SetTargetOffset(CVector offset)
-    {
-        m_Offset = offset;
-    }
-
-private:
-    void SetPartnerAnimSpeed();
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
-};
-
 // CTaskComplexWaitForPed stands for 999999 ms and turns to the ped every 11th frame.
 // Real names unknown: Android has the literals
 #define WAIT_FOR_PED_STAND_TIME 999999
 #define WAIT_FOR_PED_HEADING_FRAMES 10
-
-class CTaskComplexWaitForPed : public CTaskComplex
-{
-    CPed* m_pPed;         // 0x0c
-    float m_targetDist;   // 0x10
-    int32 m_timeout;      // 0x14
-    bool m_lookAtPed;     // 0x18
-    CTaskTimer m_timer;   // 0x1c
-    int32 m_frameCounter; // 0x28
-public:
-    CTaskComplexWaitForPed(CPed* pPed, float targetDist, int32 timeout, bool lookAtPed);
-    virtual ~CTaskComplexWaitForPed();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWaitForPed(m_pPed, m_targetDist, m_timeout, m_lookAtPed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_WAIT_FOR_PED;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
 
 // CTaskComplexBeInCouple: a leader more than 2 units ahead waits up to 20 seconds for its partner to come within 0.75;
 // within 1.5 they hold hands, the arm on the partner's side pointing (IKChainManager_c's arm 0 is the right, 1 the
@@ -320,40 +193,3 @@ public:
 #define COUPLE_LOOK_ROLL 80
 #define COUPLE_LOOK_TIME_MIN 2000
 #define COUPLE_LOOK_TIME_MAX 4000
-
-class CTaskComplexBeInCouple : public CTaskComplex
-{
-public:
-    enum
-    {
-        SIDE_NONE,
-        SIDE_RIGHT,
-        SIDE_LEFT,
-    } PartnerType_e; // a member, not a type
-private:
-    CPed* m_pPed;           // 0x10
-    bool m_isLeader;        // 0x14
-    bool m_holdHands;       // 0x15
-    bool m_lookAtEachOther; // 0x16
-    float m_giveUpDist;     // 0x18
-    uint8 m_prevSide;       // 0x1c
-public:
-    CTaskComplexBeInCouple(CPed* pPed, bool isLeader, bool holdHands, bool lookAtEachOther, float giveUpDist);
-    virtual ~CTaskComplexBeInCouple();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexBeInCouple(m_pPed, m_isLeader, m_holdHands, m_lookAtEachOther, m_giveUpDist);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    int32 GetPartnerSide(CPed* pPed);
-
-private:
-    void AbortArmIK(CPed* pPed);
-};

@@ -219,44 +219,6 @@ protected:
     void StartAnim(CPed* pPed);
 };
 
-class CTaskSimpleRunAnimLoopedMiddle : public CTaskSimpleAnim
-{
-protected:
-    AssocGroupId m_animGroup;
-    AnimationId m_animID;
-    int32 m_flags;
-    char m_animName[24];
-    char m_animGroupName[16];
-    CAnimBlendHierarchy* m_pAnimHierarchy;
-    float m_fBlendDelta;
-    float m_loopStartRatio;
-    float m_loopEndRatio;
-    float m_loopStartTime;
-    float m_loopEndTime;
-    int32 m_loopTime;
-    CTaskTimer m_timer;
-    uint16 m_iTaskType;
-
-public:
-    CTaskSimpleRunAnimLoopedMiddle(const AssocGroupId, const AnimationId, const float, float, float, int32, const bool);
-    CTaskSimpleRunAnimLoopedMiddle(const char*, const char*, const int32, const float, float, float, int32, const bool);
-    virtual CTask* Clone() const
-    {
-        if (m_pAnimHierarchy)
-            return new CTaskSimpleRunAnimLoopedMiddle(m_animName, m_animGroupName, m_flags, m_fBlendDelta, m_loopStartRatio, m_loopEndRatio, m_loopTime, m_bHoldLastFrame);
-        else
-            return new CTaskSimpleRunAnimLoopedMiddle(m_animGroup, m_animID, m_fBlendDelta, m_loopStartRatio, m_loopEndRatio, m_loopTime, m_bHoldLastFrame);
-    }
-    virtual int GetTaskType() const
-    {
-        return m_iTaskType;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-
-protected:
-    void StartAnim(CPed* pPed);
-};
-
 // the hand signals: ANIM_HANDSIGNAL1 to 5 for the body, and the wait of up to 1.5 s before the signal (ms). Real names
 // unknown: Android has the literals
 #define NUM_HANDSIGNAL_ANIMS 5        // real name unknown
@@ -315,36 +277,6 @@ public:
     bool UseFatHands(CPed* pPed);
 };
 
-class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitFromFront() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_FRONT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_FRONT, "HitFromFront", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitFromFront();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitFromBack() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_BACK, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BACK, "HitFromBack", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitFromBack();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
 // Android's TaskAnims.h:377 (libGTASA's DWARF has it too). TaskCollisionResponse.cpp, which calls the constructor
 // (652ee0), defined it and CTaskSimpleHitWall itself to keep them out of EventHandler.cpp's count (#1157): here they
 // pay for CTaskComplexLeaveCarAndDie's inline constructor, Clone and GetTaskType in TaskCar.h (#3751)
@@ -362,96 +294,6 @@ public:
     }
 };
 
-class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitFromLeft() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_LEFT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_LEFT, "HitFromLeft", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitFromLeft();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitFromRight() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_RIGHT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_RIGHT, "HitFromRight", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitFromRight();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitByGunFromFront() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_FRONT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_FRONT, "HitByGunFromFront", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitByGunFromFront();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitByGunFromRear() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_BACK, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_BACK, "HitByGunFromRear", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitByGunFromRear();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitByGunFromLeft() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_LEFT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_LEFT, "HitByGunFromLeft", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitByGunFromLeft();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim
-{
-public:
-    // inline, though CTaskComplexHit(ByGun)Response::CreateFirstSubTask calls it on PC
-    CTaskSimpleHitByGunFromRight() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HITBYGUN_RIGHT, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BY_GUN_RIGHT, "HitByGunFromRight", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitByGunFromRight();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
 // Android's TaskAnims.h:600 (652f90, TaskCollisionResponse.cpp's copies)
 class CTaskSimpleHitWall : public CTaskSimpleRunAnim
 {
@@ -460,35 +302,6 @@ public:
     virtual CTask* Clone() const
     {
         return new CTaskSimpleHitWall();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleCower : public CTaskSimpleRunAnim
-{
-public:
-    CTaskSimpleCower() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HANDSCOWER, 4.0f, CTaskTypes::TASK_SIMPLE_COWER, "Cower", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleCower();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-// Android's TaskAnims.h:660 (and libGTASA's DWARF)
-class CTaskSimpleHailTaxi : public CTaskSimpleRunAnim
-{
-public:
-    CTaskSimpleHailTaxi() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HAILTAXI, 4.0f, CTaskTypes::TASK_SIMPLE_HAIL_TAXI, "HailTaxi", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHailTaxi();
     }
     virtual bool IsInterruptable(const CPed*) const
     {
@@ -531,20 +344,6 @@ public:
     }
 };
 
-class CTaskSimpleAbseil : public CTaskSimpleRunAnim
-{
-public:
-    CTaskSimpleAbseil() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_ABSEIL, 4.0f, CTaskTypes::TASK_SIMPLE_ABSEIL, "Abseil", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleAbseil();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
 {
 public:
@@ -573,23 +372,6 @@ public:
     }
 };
 
-// Android's TaskAnims.h:858 (and libGTASA's DWARF)
-class CTaskSimpleHailTaxiAndPause : public CTaskSimpleRunTimedAnim
-{
-public:
-    CTaskSimpleHailTaxiAndPause(const int iDuration) :
-        CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_HAILTAXI, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_HAIL_TAXI_PAUSE, "HailTaxiAndPause", false)
-    {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHailTaxiAndPause(m_iDuration);
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
 class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
 {
 public:
@@ -599,22 +381,6 @@ public:
     virtual CTask* Clone() const
     {
         return new CTaskSimpleLookAbout(m_iDuration);
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-// Android's TaskAnims.h:934 (and libGTASA's DWARF)
-class CTaskSimpleDetonate : public CTaskSimpleRunTimedAnim
-{
-public:
-    CTaskSimpleDetonate(const int iDuration) : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_DETONATE, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_DETONATE, "Detonate", false)
-    {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleDetonate(m_iDuration);
     }
     virtual bool IsInterruptable(const CPed*) const
     {

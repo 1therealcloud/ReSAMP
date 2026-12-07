@@ -67,8 +67,6 @@ const int CTaskComplexWalkRoundObject::ms_iWalkRoundTimeWalking = 8000;
 const float CTaskComplexWalkRoundObject::ms_fObjectPosChangedThresholdSq = 0.0625f;
 const float CTaskComplexWalkRoundObject::ms_fObjectDotAngleChangedThreshold = 0.9f;
 
-const float CTaskComplexWalkRoundFire::ms_fFireRadius = 3.0f;
-
 CTaskSimpleHitHead::CTaskSimpleHitHead() : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL) {}
 
 CTaskSimpleHitHead::~CTaskSimpleHitHead()
@@ -1660,70 +1658,6 @@ CTask* CTaskComplexMoveBackAndJump::CreateSubTask(const int iSubTaskType) const
     return pSubTask;
 }
 
-CTaskComplexEvasiveCower::CTaskComplexEvasiveCower(CEntity* pTargetEntity, const CVector& vMoveDir) : CTaskComplex(), m_pTargetEntity(pTargetEntity), m_vMoveDir(vMoveDir)
-{
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-}
-
-CTaskComplexEvasiveCower::~CTaskComplexEvasiveCower()
-{
-    if (m_pTargetEntity)
-        CLEAN_UP_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-}
-
-float CTaskComplexEvasiveCower::ComputeTargetHeading() const
-{
-    float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(-m_vMoveDir.x, -m_vMoveDir.y, 0.0f, 0.0f);
-    return fTargetHeading;
-}
-
-CTask* CTaskComplexEvasiveCower::CreateSubTask(const int iSubTaskType) const
-{
-    CTask* pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-        case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-            pSubTask = new CTaskSimpleAchieveHeading(ComputeTargetHeading(), 2.0f, CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
-            break;
-
-        case CTaskTypes::TASK_SIMPLE_COWER:
-            pSubTask = new CTaskSimpleCower();
-            break;
-
-        case CTaskTypes::TASK_FINISHED:
-            pSubTask = NULL;
-            break;
-    }
-    return pSubTask;
-}
-
-CTask* CTaskComplexEvasiveCower::CreateNextSubTask(CPed* pPed)
-{
-    CTask* pNextSubTask = NULL;
-    switch (m_pSubTask->GetTaskType())
-    {
-        case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_COWER);
-            break;
-
-        case CTaskTypes::TASK_SIMPLE_COWER:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
-            break;
-    }
-    return pNextSubTask;
-}
-
-CTask* CTaskComplexEvasiveCower::CreateFirstSubTask(CPed* pPed)
-{
-    return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING);
-}
-
-CTask* CTaskComplexEvasiveCower::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
-}
-
 CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed* pPed)
 {
     // A switch with one case, as libGTASA's row 2653 shows: the compare at the keyword (:2), the subtask's load at :9
@@ -1773,40 +1707,4 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed* pPed
 CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::ControlSubTask(CPed* pPed)
 {
     return m_pSubTask;
-}
-
-CTaskComplexWalkRoundFire::CTaskComplexWalkRoundFire(const int iMoveState, const CVector& vFirePos, const float fFireRadius, const CVector& vTarget) :
-    CTaskComplex(), m_iMoveState(iMoveState), m_vFirePos(vFirePos), m_fFireRadius(fFireRadius), m_vTarget(vTarget)
-{}
-
-CTaskComplexWalkRoundFire::~CTaskComplexWalkRoundFire() {}
-
-CTask* CTaskComplexWalkRoundFire::CreateNextSubTask(CPed* pPed)
-{
-    return NULL;
-}
-
-CTask* CTaskComplexWalkRoundFire::CreateFirstSubTask(CPed* pPed)
-{
-    m_vStartPos = pPed->GetPosition();
-    CVector vDetourTarget;
-    ComputeDetourTarget(*pPed, vDetourTarget);
-    CTask* p = new CTaskSimpleGoToPoint(m_iMoveState, vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false, false);
-    return p;
-}
-
-CTask* CTaskComplexWalkRoundFire::ControlSubTask(CPed* pPed)
-{
-    CVector vDetourTarget;
-    ComputeDetourTarget(*pPed, vDetourTarget);
-    ((CTaskSimpleGoToPoint*)m_pSubTask)->SetTarget(vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false);
-    return m_pSubTask;
-}
-
-void CTaskComplexWalkRoundFire::ComputeDetourTarget(const CPed& ped, CVector& vDetourTarget)
-{
-    CColSphere sphere;
-    sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, 255);
-    CVector vNewTarget;
-    CPedGeometryAnalyser::ComputeRouteRoundSphere(ped, sphere, m_vStartPos, m_vTarget, vNewTarget, vDetourTarget);
 }

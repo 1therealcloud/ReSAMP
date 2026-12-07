@@ -70,8 +70,6 @@ bool CTaskSequences::ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
 CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
 CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
 
-const int CTaskSimpleWaitForPizza::ms_iPizzaWaitTime = 2000;
-
 int CTaskSequences::ms_iActiveSequence = -1;
 
 // unread
@@ -133,71 +131,6 @@ bool CTaskSimpleOnEscalator::ProcessPed(CPed* pPed)
         pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(fDesiredHeading));
         return false;
     }
-    return true;
-}
-
-CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(const bool bStayInSamePlace) : m_bStayInSamePlace(bStayInSamePlace) {}
-
-CTaskSimpleSetStayInSamePlace::~CTaskSimpleSetStayInSamePlace() {}
-
-bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* pPed)
-{
-    pPed->m_nPedFlags.bStayInSamePlace = m_bStayInSamePlace;
-    return true;
-}
-
-CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(const bool bKindaStayInSamePlace) : m_bKindaStayInSamePlace(bKindaStayInSamePlace) {}
-
-CTaskSimpleSetKindaStayInSamePlace::~CTaskSimpleSetKindaStayInSamePlace() {}
-
-bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(CPed* pPed)
-{
-    pPed->m_nPedFlags.bKindaStayInSamePlace = m_bKindaStayInSamePlace;
-    return true;
-}
-
-CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int nSwitchOn) : m_nToggleType(nSwitchOn) {}
-
-CTaskSimpleDuckToggle::~CTaskSimpleDuckToggle() {}
-
-bool CTaskSimpleDuckToggle::ProcessPed(CPed* pPed)
-{
-    if ((m_nToggleType == TOGGLE_DUCK_OFF || m_nToggleType == TOGGLE_DUCK_AUTO) && pPed->GetPedIntelligence()->GetTaskDuck(false))
-    {
-        pPed->GetPedIntelligence()->GetTaskDuck(false)->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-        if (pPed->GetPedIntelligence()->GetTaskUseGun())
-            pPed->GetPedIntelligence()->GetTaskUseGun()->ClearAnim(pPed);
-    }
-    else if (m_nToggleType == TOGGLE_DUCK_ON || m_nToggleType == TOGGLE_DUCK_AUTO)
-    {
-        CTaskSimpleDuck* pUncontrolledDuck = NULL;
-        if (pPed->GetPedIntelligence()->GetTaskActiveSimplest() && pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_DUCK)
-            pUncontrolledDuck = (CTaskSimpleDuck*)pPed->GetPedIntelligence()->GetTaskActiveSimplest();
-
-        if (pPed->GetPedIntelligence()->GetTaskDuck(true) == NULL)
-        {
-            if (pUncontrolledDuck)
-                pUncontrolledDuck->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
-            pPed->GetPedIntelligence()->AddTaskSecondaryDuck(new CTaskSimpleDuck(DUCK_SCRIPT_CONTROLLED, 0, -1));
-            if (pPed->GetPedIntelligence()->GetTaskUseGun())
-                pPed->GetPedIntelligence()->GetTaskUseGun()->ClearAnim(pPed);
-        }
-        else
-        {
-            if (pPed->GetPedIntelligence()->GetTaskDuck(true)->GetControlType() != DUCK_SCRIPT_CONTROLLED)
-            {
-                if (pUncontrolledDuck)
-                    pUncontrolledDuck->AbortBecauseOfOtherDuck(pPed);
-
-                if (!pPed->GetPedIntelligence()->GetTaskDuck(true)->SetControlType(DUCK_SCRIPT_CONTROLLED))
-                {
-                    pPed->GetPedIntelligence()->GetTaskDuck(true)->AbortBecauseOfOtherDuck(pPed);
-                    pPed->GetPedIntelligence()->AddTaskSecondaryDuck(new CTaskSimpleDuck(DUCK_SCRIPT_CONTROLLED, 0, -1));
-                }
-            }
-        }
-    }
-
     return true;
 }
 
@@ -1210,114 +1143,6 @@ CTask* CTaskComplexCrossRoadLookAndAchieveHeading::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskSimpleTurn180::CTaskSimpleTurn180() : CTaskSimple(), m_pAnim(NULL), m_bIsFinished(false) {}
-
-CTaskSimpleTurn180::~CTaskSimpleTurn180()
-{
-    if (m_pAnim)
-        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-}
-
-bool CTaskSimpleTurn180::ProcessPed(CPed* pPed)
-{
-    if (m_bIsFinished)
-    {
-        pPed->RestoreHeadingRate();
-        return true;
-    }
-    if (!m_pAnim)
-    {
-        pPed->SetHeadingRate(0.0f);
-        StartAnim(pPed);
-    }
-    return false;
-}
-
-void CTaskSimpleTurn180::StartAnim(CPed* pPed)
-{
-    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN180, 4.0f);
-    m_pAnim->SetFinishCallback(FinishAnimTurn180CB, this);
-}
-
-void CTaskSimpleTurn180::FinishAnimTurn180CB(CAnimBlendAssociation* pAnim, void* pData)
-{
-    CTaskSimpleTurn180* p = (CTaskSimpleTurn180*)pData;
-    p->m_bIsFinished = true;
-    p->m_pAnim = NULL;
-}
-
-CTaskComplexHitResponse::CTaskComplexHitResponse(const int iHitSide) : CTaskComplex(), m_iHitSide(iHitSide) {}
-
-CTaskComplexHitResponse::~CTaskComplexHitResponse() {}
-
-CTask* CTaskComplexHitResponse::CreateNextSubTask(CPed* pPed)
-{
-    return NULL;
-}
-
-CTask* CTaskComplexHitResponse::CreateFirstSubTask(CPed* pPed)
-{
-    CTask* pFirstSubTask = NULL;
-    // m_iHitSide: 0 front, 1 left, 2 back, 3 right
-    switch (m_iHitSide)
-    {
-        case PED_LOCAL_DIR_LEFT:
-            pFirstSubTask = new CTaskSimpleHitFromLeft();
-            break;
-        case PED_LOCAL_DIR_RIGHT:
-            pFirstSubTask = new CTaskSimpleHitFromRight();
-            break;
-        case PED_LOCAL_DIR_FRONT:
-            pFirstSubTask = new CTaskSimpleHitFromFront();
-            break;
-        case PED_LOCAL_DIR_BACK:
-            pFirstSubTask = new CTaskSimpleHitFromBack();
-            break;
-    }
-    return pFirstSubTask;
-}
-
-CTask* CTaskComplexHitResponse::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
-}
-
-CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(const int iHitSide) : CTaskComplex(), m_iHitSide(iHitSide) {}
-
-CTaskComplexHitByGunResponse::~CTaskComplexHitByGunResponse() {}
-
-CTask* CTaskComplexHitByGunResponse::CreateNextSubTask(CPed* pPed)
-{
-    return NULL;
-}
-
-CTask* CTaskComplexHitByGunResponse::CreateFirstSubTask(CPed* pPed)
-{
-    CTask* pFirstSubTask = NULL;
-    // m_iHitSide: 0 front, 1 left, 2 back, 3 right
-    switch (m_iHitSide)
-    {
-        case PED_LOCAL_DIR_LEFT:
-            pFirstSubTask = new CTaskSimpleHitByGunFromLeft();
-            break;
-        case PED_LOCAL_DIR_RIGHT:
-            pFirstSubTask = new CTaskSimpleHitByGunFromRight();
-            break;
-        case PED_LOCAL_DIR_FRONT:
-            pFirstSubTask = new CTaskSimpleHitByGunFromFront();
-            break;
-        case PED_LOCAL_DIR_BACK:
-            pFirstSubTask = new CTaskSimpleHitByGunFromRear();
-            break;
-    }
-    return pFirstSubTask;
-}
-
-CTask* CTaskComplexHitByGunResponse::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
-}
-
 CTaskComplexSunbathe::CTaskComplexSunbathe(CObject* pTowel, const bool bStartStanding) :
     CTaskComplex(), m_bStartStanding(bStartStanding), m_bBathing(false), m_bBeachAnimsReferenced(false), m_bSunbatheAnimsReferenced(false), m_bAborted(false)
 {
@@ -1848,17 +1673,6 @@ bool CTaskSimpleWaitForBus::ProcessPed(CPed* pPed)
     return false;
 }
 
-CTaskSimpleWaitForPizza::CTaskSimpleWaitForPizza() : CTaskSimple() {}
-
-CTaskSimpleWaitForPizza::~CTaskSimpleWaitForPizza() {}
-
-bool CTaskSimpleWaitForPizza::ProcessPed(CPed* pPed)
-{
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPizzaWaitTime);
-    return m_timer.IsOutOfTime();
-}
-
 CTaskComplexSequence::CTaskComplexSequence() : CTaskComplex(), m_iProgress(0), m_iRepeatMode(REPEAT_NOT), m_iRepeatProgress(0), m_bCanBeEmptied(false), m_iRefCount(0)
 {
     int i;
@@ -1996,137 +1810,6 @@ void CTaskSequences::CleanUpForShutdown()
     {
         ms_bIsOpened[i] = false;
         ms_taskSequence[i].Flush();
-    }
-}
-
-CTaskComplexBeInGroup::CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader) :
-    CTaskComplex(), m_iGroupID(iGroupID), m_bIsLeader(bIsLeader), m_pPed(NULL), m_pTaskMainGroup(NULL), m_iTaskMainGroupType(CTaskTypes::TASK_NONE), m_pTaskSecondaryGroup(NULL),
-    m_iTaskSecondaryGroupSlot(-1)
-{}
-
-CTaskComplexBeInGroup::~CTaskComplexBeInGroup() {}
-
-bool CTaskComplexBeInGroup::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-    {
-        CPedGroupIntelligence* pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
-        if (m_pTaskMainGroup)
-        {
-            if (CTask::IsTaskPtr((void*)m_pTaskMainGroup))
-                pGroupIntelligence->ReportFinishedTask(pPed, *m_pTaskMainGroup);
-            m_pTaskMainGroup = NULL;
-        }
-        if (m_pTaskSecondaryGroup)
-        {
-            if (CTask::IsTaskPtr((void*)m_pTaskSecondaryGroup))
-                pGroupIntelligence->ReportFinishedTask(pPed, *m_pTaskSecondaryGroup);
-            m_pTaskSecondaryGroup = NULL;
-        }
-    }
-    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-}
-
-CTask* CTaskComplexBeInGroup::CreateNextSubTask(CPed* pPed)
-{
-    CPedGroupIntelligence* pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
-    pGroupIntelligence->ReportFinishedTask(pPed, *m_pSubTask);
-    const CTask* pTask = pGroupIntelligence->GetTaskMain(pPed);
-    if (pTask)
-    {
-        m_pTaskMainGroup = pTask;
-        m_iTaskMainGroupType = pTask->GetTaskType();
-        return pTask->Clone();
-    }
-    m_pTaskMainGroup = NULL;
-    m_iTaskMainGroupType = CTaskTypes::TASK_NONE;
-    return NULL;
-}
-
-CTask* CTaskComplexBeInGroup::CreateFirstSubTask(CPed* pPed)
-{
-    m_pPed = pPed;
-    REGISTER_REFERENCE(pPed, (CEntity**)&m_pPed);
-    CPedGroupIntelligence* pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
-    const CTask* pTask = pGroupIntelligence->GetTaskMain(pPed);
-    if (pTask)
-    {
-        m_pTaskMainGroup = pTask;
-        m_iTaskMainGroupType = pTask->GetTaskType();
-        return pTask->Clone();
-    }
-    m_pTaskMainGroup = NULL;
-    m_iTaskMainGroupType = CTaskTypes::TASK_NONE;
-    return NULL;
-}
-
-CTask* CTaskComplexBeInGroup::ControlSubTask(CPed* pPed)
-{
-    MonitorSecondaryGroupTask(pPed);
-    CTask* pReturnTask = MonitorMainGroupTask(pPed);
-    return pReturnTask;
-}
-
-CTask* CTaskComplexBeInGroup::MonitorMainGroupTask(CPed* pPed)
-{
-    CTask* pReturnTask = m_pSubTask;
-
-    CPedGroupIntelligence* pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
-
-    const CTask* pTask = pGroupIntelligence->GetTaskMain(pPed);
-    if (0 == pTask)
-    {
-        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-        {
-            m_pTaskMainGroup = NULL;
-            m_iTaskMainGroupType = CTaskTypes::TASK_NONE;
-            pReturnTask = NULL;
-        }
-    }
-    else
-    {
-        if (pTask != m_pTaskMainGroup || pTask->GetTaskType() != m_iTaskMainGroupType)
-        {
-            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            {
-                m_pTaskMainGroup = pTask;
-                m_iTaskMainGroupType = pTask->GetTaskType();
-                pReturnTask = pTask->Clone();
-            }
-        }
-    }
-    return pReturnTask;
-}
-
-void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed* pPed)
-{
-    CPedGroupIntelligence* pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
-
-    const CTask* pTaskSecondaryGroup = pGroupIntelligence->GetTaskSecondary(pPed);
-    const int iSecondarySlot = pGroupIntelligence->GetTaskSecondarySlot(pPed);
-
-    // no `iSecondarySlot >= 0` test here
-    CTask* pTaskSecondaryPerformed;
-    pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
-
-    if (m_pTaskSecondaryGroup && m_pTaskSecondaryGroup == pTaskSecondaryGroup && 0 == pTaskSecondaryPerformed)
-    {
-        pGroupIntelligence->ReportFinishedTask(pPed, *m_pTaskSecondaryGroup);
-        m_pTaskSecondaryGroup = NULL;
-        m_iTaskSecondaryGroupSlot = -1;
-    }
-    else if (pTaskSecondaryGroup != m_pTaskSecondaryGroup)
-    {
-        if (pPed->GetPedIntelligence()->GetTaskSecondary(m_iTaskSecondaryGroupSlot))
-            pPed->GetPedIntelligence()->GetTaskSecondary(m_iTaskSecondaryGroupSlot)->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-
-        if (0 == pTaskSecondaryPerformed || pTaskSecondaryPerformed->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-        {
-            m_pTaskSecondaryGroup = pTaskSecondaryGroup;
-            m_iTaskSecondaryGroupSlot = iSecondarySlot;
-            if (pTaskSecondaryGroup)
-                pPed->GetPedIntelligence()->AddTaskSecondary(pTaskSecondaryGroup->Clone(), iSecondarySlot);
-        }
     }
 }
 
@@ -2555,12 +2238,6 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* pPed)
     return false;
 }
 
-bool CTaskSimpleTriggerEvent::ProcessPed(CPed* pPed)
-{
-    pPed->GetPedIntelligence()->AddEvent(*m_pEvent, false);
-    return true;
-}
-
 CTaskSimpleIKManager::CTaskSimpleIKManager()
 {
     for (int32 i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
@@ -2983,76 +2660,6 @@ void CTaskSimpleIKPointArm::UpdatePointArmInfo(char* idString, CEntity* pEntity,
     }
 }
 
-CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d offsetPos, bool useTorso, float speed, int32 blendTime, int32 priority)
-{
-    m_pEntity = pEntity;
-    m_time = time;
-    m_offsetBoneTag = offsetBoneTag;
-    m_offsetPos = offsetPos;
-    m_useTorso = useTorso;
-    m_speed = speed;
-    m_blendTime = blendTime;
-    m_priority = priority;
-    if (m_pEntity)
-    {
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
-        m_nonNullEntity = true;
-    }
-    else
-        m_nonNullEntity = false;
-}
-
-CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt()
-{
-    if (m_pEntity)
-        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
-}
-
-CTask* CTaskSimpleTriggerLookAt::Clone() const
-{
-    int32 offsetBoneTag = m_offsetBoneTag;
-    int32 time = m_time;
-
-    if (offsetBoneTag > -1)
-    {
-        if (m_pEntity == NULL)
-        {
-            offsetBoneTag = -1;
-            time = 100;
-        }
-    }
-    return new CTaskSimpleTriggerLookAt(m_pEntity, time, offsetBoneTag, m_offsetPos, m_useTorso, m_speed, m_blendTime, m_priority);
-}
-
-bool CTaskSimpleTriggerLookAt::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    return true;
-}
-
-bool CTaskSimpleTriggerLookAt::ProcessPed(CPed* pPed)
-{
-    if (m_nonNullEntity && !m_pEntity)
-        return true;
-    g_ikChainMan.LookAt("TaskTriggerLookAt", pPed, m_pEntity, m_time, m_offsetBoneTag, &m_offsetPos, m_useTorso, m_speed, m_blendTime, m_priority, false);
-    return true;
-}
-
-CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
-
-CTaskSimpleClearLookAt::~CTaskSimpleClearLookAt() {}
-
-bool CTaskSimpleClearLookAt::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    return true;
-}
-
-bool CTaskSimpleClearLookAt::ProcessPed(CPed* pPed)
-{
-    if (g_ikChainMan.IsLooking(pPed))
-        g_ikChainMan.AbortLookAt(pPed, 500);
-    return true;
-}
-
 CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(const bool bUseCoverNodesOnly) : CTaskComplex(), m_iMoveState(PEDMOVE_WALK) {}
 
 CTaskComplexUseClosestFreeScriptedAttractor::~CTaskComplexUseClosestFreeScriptedAttractor() {}
@@ -3368,12 +2975,6 @@ CTask* CTaskComplexInWater::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-bool CTaskSimpleSetCharDecisionMaker::ProcessPed(CPed* pPed)
-{
-    pPed->GetPedIntelligence()->SetPedDecisionMakerType(m_iDM);
-    return true;
-}
-
 CTaskComplexUseSequence::CTaskComplexUseSequence(const int id) : CTaskComplex(), m_id(id), m_iProgress1(0), m_iProgress2(-1), m_iRepeatProgress(0)
 {
     CTaskSequences::ms_taskSequence[m_id].Register();
@@ -3570,83 +3171,4 @@ void CScriptedBrainTaskStore::Clear(CPed* pPed)
             return;
         }
     }
-}
-
-CTaskComplexUseScriptedBrain::CTaskComplexUseScriptedBrain(const char* pName) : CTaskComplex(), m_bIsAborting(false), m_pTaskBeingPerformed(NULL)
-{
-    strcpy(m_name, pName);
-}
-
-CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain()
-{
-    if (m_pTaskBeingPerformed)
-    {
-        CScriptedBrainTaskStore::Clear(m_pTaskBeingPerformed);
-        m_pTaskBeingPerformed = NULL;
-    }
-}
-
-bool CTaskComplexUseScriptedBrain::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
-    {
-        CEventScriptCommand* pEventSC = (CEventScriptCommand*)pEvent;
-        if (pEventSC->GetTask() && pEventSC->GetTask()->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_EFFECT)
-        {
-            m_bIsAborting = true;
-            return false;
-        }
-    }
-    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-}
-
-CTask* CTaskComplexUseScriptedBrain::CreateNextSubTask(CPed* pPed)
-{
-    if (m_pTaskBeingPerformed)
-    {
-        CScriptedBrainTaskStore::Clear(m_pTaskBeingPerformed);
-        m_pTaskBeingPerformed = NULL;
-    }
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FINISH_BRAIN)
-        return NULL;
-    else
-    {
-        CTask* pTask = CScriptedBrainTaskStore::GetTask(pPed);
-        m_pTaskBeingPerformed = pTask;
-        if (pTask)
-            return pTask->Clone();
-        else
-            return new CTaskSimplePause(2000);
-    }
-}
-
-CTask* CTaskComplexUseScriptedBrain::CreateFirstSubTask(CPed* pPed)
-{
-    CTask* pTask = CScriptedBrainTaskStore::GetTask(pPed);
-    // m_pTaskBeingPerformed is stored in each branch, NULL first
-    if (!pTask)
-    {
-        m_pTaskBeingPerformed = NULL;
-        return new CTaskSimplePause(2000);
-    }
-    else
-    {
-        m_pTaskBeingPerformed = pTask;
-        return pTask->Clone();
-    }
-}
-
-CTask* CTaskComplexUseScriptedBrain::ControlSubTask(CPed* pPed)
-{
-    CTask* pTask = CScriptedBrainTaskStore::GetTask(pPed);
-    if (pTask == m_pTaskBeingPerformed)
-        return m_pSubTask;
-    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-    {
-        m_pTaskBeingPerformed = pTask;
-        if (!pTask)
-            return NULL;
-        return pTask->Clone();
-    }
-    return m_pSubTask;
 }

@@ -176,85 +176,6 @@ public:
     }
 };
 
-class CTaskSimpleSetStayInSamePlace : public CTaskSimple
-{
-    bool m_bStayInSamePlace;
-
-public:
-    CTaskSimpleSetStayInSamePlace(const bool bStayInSamePlace);
-    virtual ~CTaskSimpleSetStayInSamePlace();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleSetStayInSamePlace(m_bStayInSamePlace);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SET_STAY_IN_SAME_PLACE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return true;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
-};
-
-class CTaskSimpleSetKindaStayInSamePlace : public CTaskSimple
-{
-    bool m_bKindaStayInSamePlace;
-
-public:
-    CTaskSimpleSetKindaStayInSamePlace(const bool bKindaStayInSamePlace);
-    virtual ~CTaskSimpleSetKindaStayInSamePlace();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleSetKindaStayInSamePlace(m_bKindaStayInSamePlace);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SET_KINDA_STAY_IN_SAME_PLACE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return true;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
-};
-
-class CTaskSimpleDuckToggle : public CTaskSimple
-{
-public:
-    // m_nToggleType: AUTO toggles, stopping a duck the ped is doing and starting one otherwise
-    enum
-    {
-        TOGGLE_DUCK_AUTO = -1,
-        TOGGLE_DUCK_OFF,
-        TOGGLE_DUCK_ON,
-    };
-
-private:
-    int m_nToggleType;
-
-public:
-    CTaskSimpleDuckToggle(int);
-    virtual ~CTaskSimpleDuckToggle();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleDuckToggle(m_nToggleType);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_DUCK_TOGGLE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return true;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
-};
-
 class CTaskSimpleStandStill : public CTaskSimple
 {
 public:
@@ -714,80 +635,6 @@ public:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
 };
 
-class CTaskSimpleTurn180 : public CTaskSimple
-{
-    bool m_bIsFinished;
-    CAnimBlendAssociation* m_pAnim;
-
-public:
-    CTaskSimpleTurn180();
-    virtual ~CTaskSimpleTurn180();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleTurn180();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_TURN_180;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return false;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    static void FinishAnimTurn180CB(CAnimBlendAssociation* pAnim, void* pData);
-    static CTask* CreateTask();
-    void StartAnim(CPed* pPed);
-};
-
-class CTaskComplexHitResponse : public CTaskComplex
-{
-    int m_iHitSide;
-
-public:
-    CTaskComplexHitResponse(const int);
-    virtual ~CTaskComplexHitResponse();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexHitResponse(m_iHitSide);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_HIT_RESPONSE;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
-};
-
-class CTaskComplexHitByGunResponse : public CTaskComplex
-{
-    int m_iHitSide;
-
-public:
-    CTaskComplexHitByGunResponse(const int);
-    virtual ~CTaskComplexHitByGunResponse();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexHitByGunResponse(m_iHitSide);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_HIT_BY_GUN_RESPONSE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
-            return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-        return false;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
-};
-
 class CTaskComplexSunbathe : public CTaskComplex
 {
     bool m_bStartStanding;           // 0xc
@@ -1014,33 +861,6 @@ public:
     static CTask* CreateTask();
 };
 
-class CTaskSimpleWaitForPizza : public CTaskSimple
-{
-public:
-    static const int ms_iPizzaWaitTime;
-
-private:
-    CTaskTimer m_timer;
-
-public:
-    CTaskSimpleWaitForPizza();
-    virtual ~CTaskSimpleWaitForPizza();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleWaitForPizza();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_WAIT_FOR_PIZZA;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return true;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
-};
-
 // 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it
 class CTaskComplexSequence : public CTaskComplex
 {
@@ -1154,41 +974,6 @@ public:
     static void Init();
     static int CountTasks(SArray<CTask*>&);
     static int CountEvents();
-};
-
-// 0x28 bytes, as its Clone allocates it
-class CTaskComplexBeInGroup : public CTaskComplex
-{
-    int m_iGroupID;
-    bool m_bIsLeader;
-    CPed* m_pPed;
-    const CTask* m_pTaskMainGroup;
-    int m_iTaskMainGroupType;
-    const CTask* m_pTaskSecondaryGroup;
-    int m_iTaskSecondaryGroupSlot;
-
-public:
-    CTaskComplexBeInGroup(const int, const bool);
-    virtual ~CTaskComplexBeInGroup();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexBeInGroup(m_iGroupID, m_bIsLeader);
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_BE_IN_GROUP;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    int GetGroupID() const
-    {
-        return m_iGroupID;
-    }
-    bool IsLeader() const;
-    CTask* MonitorMainGroupTask(CPed* pPed);
-    void MonitorSecondaryGroupTask(CPed* pPed);
 };
 
 // 0x24 bytes, as CPedAttractor::BroadcastArrival allocates it
@@ -1338,25 +1123,6 @@ public:
     static CTask* CreateTask();
 };
 
-class CTaskSimpleTriggerEvent : public CTaskSimple
-{
-    CEvent* m_pEvent;
-
-public:
-    CTaskSimpleTriggerEvent(CEvent* pEvent) : m_pEvent(pEvent) {}
-    virtual ~CTaskSimpleTriggerEvent();
-    virtual CTask* Clone() const;
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_TRIGGER_EVENT;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return false;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-};
-
 class CTaskSimpleIKChain : public CTaskSimple
 {
 protected:
@@ -1427,48 +1193,6 @@ public:
     }
     virtual bool CreateIKChain(CPed* pPed);
     void UpdatePointArmInfo(char* idString, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos, float speed, int32 blendTime);
-};
-
-class CTaskSimpleTriggerLookAt : public CTaskSimple
-{
-    CEntity* m_pEntity;
-    int32 m_time;
-    int32 m_offsetBoneTag;
-    rw::V3d m_offsetPos;
-    bool m_useTorso;
-    float m_speed;
-    int32 m_blendTime;
-    bool m_nonNullEntity;
-    int8 m_priority;
-
-public:
-    CTaskSimpleTriggerLookAt(CEntity*, int32, int32, rw::V3d, bool, float, int32, int32);
-    virtual ~CTaskSimpleTriggerLookAt();
-    virtual CTask* Clone() const;
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_TRIGGER_LOOK_AT;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-};
-
-class CTaskSimpleClearLookAt : public CTaskSimple
-{
-public:
-    CTaskSimpleClearLookAt();
-    virtual ~CTaskSimpleClearLookAt();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleClearLookAt();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_CLEAR_LOOK_AT;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
 };
 
 // CTaskSimpleIKManager's slots, as IKChainManager_c uses them: the look-at, then one per pointing arm (armId 0 and 1)
@@ -1620,28 +1344,6 @@ public:
     static CTask* CreateTask();
 };
 
-class CTaskSimpleSetCharDecisionMaker : public CTaskSimple
-{
-    int m_iDM;
-
-public:
-    CTaskSimpleSetCharDecisionMaker(const int iDM) : m_iDM(iDM) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleSetCharDecisionMaker(m_iDM);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SET_CHAR_DECISION_MAKER;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return false;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
-};
-
 class CTaskComplexUseSequence : public CTaskComplex
 {
     int m_id;
@@ -1756,44 +1458,4 @@ public:
     static CTask* GetTask(const CPed* pPed);
     static int CountTasks(SArray<CTask*>&);
     static CTask* SetTask(CPed* pPed, CTask* pTask);
-};
-
-// 0x1c bytes, as CTaskComplexUseAttractor::CreateFirstSubTask allocates it
-class CTaskComplexUseScriptedBrain : public CTaskComplex
-{
-    bool m_bIsAborting;
-    char m_name[8];
-    CTask* m_pTaskBeingPerformed;
-
-public:
-    CTaskComplexUseScriptedBrain(const char*);
-    virtual ~CTaskComplexUseScriptedBrain();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexUseScriptedBrain(m_name);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_BRAIN;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
-};
-
-class CTaskSimpleFinishBrain : public CTaskSimpleNone
-{
-public:
-    CTaskSimpleFinishBrain() {}
-    virtual ~CTaskSimpleFinishBrain() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleFinishBrain();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_FINISH_BRAIN;
-    }
 };

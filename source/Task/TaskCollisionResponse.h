@@ -491,31 +491,6 @@ private:
     CTask* CreateSubTask(const int iSubTaskType) const;
 };
 
-class CTaskComplexEvasiveCower : public CTaskComplex
-{
-    CVector m_vMoveDir;
-    CEntity* m_pTargetEntity;
-
-public:
-    CTaskComplexEvasiveCower(CEntity*, const CVector&);
-    virtual ~CTaskComplexEvasiveCower();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexEvasiveCower(m_pTargetEntity, m_vMoveDir);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_EVASIVE_COWER;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType) const;
-    float ComputeTargetHeading() const;
-};
-
 class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
 {
 public:
@@ -533,35 +508,4 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
     static CTask* CreateTask();
-};
-
-class CTaskComplexWalkRoundFire : public CTaskComplex
-{
-public:
-    static const float ms_fFireRadius;
-
-private:
-    const int m_iMoveState;
-    CVector m_vFirePos;
-    float m_fFireRadius;
-    CVector m_vTarget;
-    CVector m_vStartPos;
-
-public:
-    CTaskComplexWalkRoundFire(const int, const CVector&, const float, const CVector&);
-    virtual ~CTaskComplexWalkRoundFire();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWalkRoundFire(m_iMoveState, m_vFirePos, m_fFireRadius, m_vTarget);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_WALK_ROUND_FIRE;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    void ComputeDetourTarget(const CPed& ped, CVector& vDetourTarget);
 };

@@ -570,65 +570,25 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* pGro
         return;
     }
 
-    CTask* pTask = m_pThreatPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_BE_IN_GROUP);
-    if (pTask)
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
-        CTaskComplexBeInGroup* pTaskGroup = (CTaskComplexBeInGroup*)pTask;
-        const int iGroupID = pTaskGroup->GetGroupID();
-        CPedGroup* pOtherGroup = &CPedGroups::ms_groups[iGroupID];
-        if (pOtherGroup == pGroup)
+        CPed* pMember = membership.GetMember(i);
+        if (pMember && !pMember->IsPlayer())
         {
-            printf("ComputeKillThreatsDriveby() - threat ped already in group\n");
-            return;
-        }
-
-        CPed* pClosestPeds[CPedGroupMembership::MAX_NUM_MEMBERS];
-        CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(*pGroup, *pOtherGroup, pClosestPeds);
-
-        int i;
-        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
-        {
-            CPed* pMember = membership.GetMember(i);
-            if (pMember && !pMember->IsPlayer())
+            if (!pMember->m_nPedFlags.bInVehicle || pMember->m_pMyVehicle->pDriver != pMember)
             {
-                if (!pMember->m_nPedFlags.bInVehicle || pMember->m_pMyVehicle->pDriver != pMember)
+                if (pMember->m_nPedFlags.bInVehicle)
                 {
-                    if (pMember->m_nPedFlags.bInVehicle)
-                    {
-                        CTaskSimpleGangDriveBy task(pClosestPeds[i], NULL, TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE, TASK_ALLOCATOR_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
-                        pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-                    }
-                    else
-                    {
-                        CTaskComplexKillPedGroupOnFoot task(iGroupID, pClosestPeds[i]);
-                        pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-                    }
+                    CTaskSimpleGangDriveBy task(m_pThreatPed, NULL, TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE, TASK_ALLOCATOR_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
+                    pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                 }
-            }
-        }
-    }
-    else
-    {
-        int i;
-        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
-        {
-            CPed* pMember = membership.GetMember(i);
-            if (pMember && !pMember->IsPlayer())
-            {
-                if (!pMember->m_nPedFlags.bInVehicle || pMember->m_pMyVehicle->pDriver != pMember)
+                else
                 {
-                    if (pMember->m_nPedFlags.bInVehicle)
-                    {
-                        CTaskSimpleGangDriveBy task(m_pThreatPed, NULL, TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE, TASK_ALLOCATOR_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
-                        pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-                    }
-                    else
-                    {
-                        CTaskComplexSequence task;
-                        task.AddTask(new CTaskComplexKillPedOnFoot(m_pThreatPed, -1, 0, 0, 0, 1));
-                        task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME, TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME)));
-                        pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-                    }
+                    CTaskComplexSequence task;
+                    task.AddTask(new CTaskComplexKillPedOnFoot(m_pThreatPed, -1, 0, 0, 0, 1));
+                    task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME, TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME)));
+                    pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                 }
             }
         }

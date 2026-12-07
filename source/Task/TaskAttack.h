@@ -688,58 +688,6 @@ public:
     virtual bool ProcessPed(CPed* pPed);
 };
 
-// 0x10 bytes
-class CTaskSimpleBeKickedOnGround : public CTaskSimple
-{
-    bool m_bIsFinished;
-    CAnimBlendAssociation* m_pAnim;
-
-public:
-    CTaskSimpleBeKickedOnGround();
-    virtual ~CTaskSimpleBeKickedOnGround();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleBeKickedOnGround();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_BE_KICKED_ON_GROUND;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-    static void FinishAnimBeKickedOnGroundCB(CAnimBlendAssociation* pAnim, void* pData);
-
-private:
-    void StartAnim(CPed* pPed);
-};
-
-// 0x18 bytes
-class CTaskSimpleBeHitWhileMoving : public CTaskSimple
-{
-    bool m_bIsFinished;
-    int m_nHitLevel;
-    int m_nDirn;
-    CAnimBlendAssociation* m_pAnim;
-
-public:
-    CTaskSimpleBeHitWhileMoving(int, int);
-    virtual ~CTaskSimpleBeHitWhileMoving();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleBeHitWhileMoving(m_nHitLevel, m_nDirn);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_BE_HIT_WHILE_MOVING;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-    static void FinishAnimBeHitWhileMovingCB(CAnimBlendAssociation* pAnim, void* pData);
-
-private:
-    void StartAnim(CPed* pPed);
-};
-
 // 0x1c bytes
 class CTaskSimpleChoking : public CTaskSimple
 {
@@ -805,38 +753,6 @@ public:
 
 private:
     void StartAnim(CPed* pPed);
-};
-
-// 0x24 bytes
-class CTaskComplexReactToAttack : public CTaskComplex
-{
-    bool m_bNewTarget;
-    bool m_bHasAborted;
-    const eWeaponType m_eWeaponUsed;
-    CEntity* m_pInflictor;
-    float m_fDamage;
-    const int m_iPedHitDir;
-    const ePedPieceTypes m_eHitZone;
-
-public:
-    CTaskComplexReactToAttack(const eWeaponType, CEntity*, float, const int, const ePedPieceTypes);
-    virtual ~CTaskComplexReactToAttack();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexReactToAttack(m_eWeaponUsed, m_pInflictor, m_fDamage, m_iPedHitDir, m_eHitZone);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_REACT_TO_ATTACK;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    void ContinueFightAttack(uint8);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType);
 };
 
 // 0x38 bytes
@@ -1149,32 +1065,6 @@ private:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
 };
 
-// 0x10 bytes
-class CTaskComplexRoadRage : public CTaskComplex
-{
-    CPed* m_pTargetPed;
-
-public:
-    CTaskComplexRoadRage(CPed*);
-    virtual ~CTaskComplexRoadRage();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexRoadRage(m_pTargetPed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_ROAD_RAGE;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    void CalculateSearchPositionAndRanges(CPed*);
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
-};
-
 enum eDrivebyStyle
 {
     DRIVEBY_FIXED_LHS,
@@ -1317,48 +1207,6 @@ public:
 
 private:
     void ManageAnim(CPed* pPed);
-};
-
-// 0x10 bytes
-class CTaskComplexKillPedFromBoat : public CTaskComplex
-{
-    CPed* m_pTargetPed;
-
-public:
-    CTaskComplexKillPedFromBoat(CPed*);
-    virtual ~CTaskComplexKillPedFromBoat();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexKillPedFromBoat(m_pTargetPed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_KILL_PED_FROM_BOAT;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
-
-class CTaskSimpleSetCharIgnoreWeaponRangeFlag : public CTaskSimple
-{
-    bool m_bIgnoreRange;
-
-public:
-    CTaskSimpleSetCharIgnoreWeaponRangeFlag(const bool bIgnoreRange) : CTaskSimple(), m_bIgnoreRange(bIgnoreRange) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(m_bIgnoreRange);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SET_CHAR_IGNORE_WEAPON_RANGE_FLAG;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return false;
-    }
-    virtual bool ProcessPed(CPed* pPed);
 };
 
 // 0x18 bytes
