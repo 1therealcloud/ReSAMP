@@ -280,7 +280,6 @@ public:
     static int32 FindSequenceElement(int32 Element);
     static void RemoveFromInterestingVehicleList(CVehicle* pVeh);
     // a mission vehicle back to a random one
-    static void CleanUpThisVehicle(CVehicle* pVehicle);
     static CVehicle* CreateCarForScript(int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup);
     static void SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, float NewZ, bool bClearCarOrientation, bool bAddOffset);
     static bool IsThisAnAppropriateNode(CVehicle* pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode, CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
@@ -333,32 +332,11 @@ public:
     static void JoinCarWithRoadAccordingToMission(CVehicle* pVehicle);
     static uint8 JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, const CVector& TargetCoors, bool bUseClosestLane, bool bBoat);
     static void ClipTargetOrientationToLink(CVehicle* pVehicle, CLinkAddress Link, int8 InvertDirLink, float* pTargetOrientation, float LinkCoorsX, float LinkCoorsY);
-    static void SteerAICarBlockingPlayerForwardAndBack(CVehicle* pCar, float* pSteerAngle, float* pGas, float* pBrake, bool* pHandBrake);
-    static void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* pBoat, float TargetX, float TargetY, float* pSteerAngle, float* pGas, float* pBrake);
-    static void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* pVehicle, float* pSteerAngle, float* pGas, float* pBrake, bool* pHandBrake);
-    static void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle* pVehicle, float* pSteerAngle, float* pGas, float* pBrake, bool* pHandBrake);
-    static void FlyAIPlaneInCertainDirection(CPlane* pPlane);
-    static void TriggerDogFightMoves(CVehicle* pPlane, CVehicle* pTargetPlane);
     static void TestWhetherToFirePlaneGuns(CVehicle* pPlane, CEntity* pTargetEntity);
-    static void PossiblyFireHSMissile(CVehicle* pPlane, CEntity* pTargetEntity);
-    static void SteerAIPlaneTowardsTargetCoors(CAutomobile* pVeh);
-    static void GetAIPlaneToAttackPlayer(CAutomobile* pVeh);
-    static void GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile* pVeh);
-    static void GetAIPlaneToDoDogFight(CAutomobile* pVeh);
-    static void GetAIPlaneToFlyInDirection(CAutomobile* pVeh);
-    static void SteerAIPlaneToFollowEntity(CAutomobile* pVeh);
     static void SteerAIPlaneToCrashAndBurn(CAutomobile* pVeh);
     static void SteerAIHeliToCrashAndBurn(CAutomobile* pVeh);
     static void FlyAIHeliInCertainDirection(CHeli* pHeli, float Orientation, float Distance, bool bSlowDownAtTarget);
-    static void FlyAIHeliToTarget_FixedOrientation(CHeli* pHeli, float Orientation, CVector Target, bool bSlowDownAtTarget);
-    static void SteerAIHeliTowardsTargetCoors(CAutomobile* pVeh);
     static void GetAIHeliToAttackPlayer(CAutomobile* pVeh);
-    static void GetAIHeliToFlyInDirection(CAutomobile* pVeh);
-    static void SteerAIHeliToFollowEntity(CAutomobile* pVeh);
-    static void SteerAIHeliAsPoliceHeli(CAutomobile* pVeh);
-    static void SteerAIHeliFlyingAwayFromPlayer(CAutomobile* pVeh);
-    static void SteerAIHeliToLand(CAutomobile* pVeh);
-    static void SteerAIHeliToKeepEntityInView(CAutomobile* pVeh);
     static void FireHeliRocketsAtTarget(CAutomobile* pVeh, CEntity* pTarget);
     static void SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pException, float TargetX, float TargetY, float* pSteerAngle, float* pGasPedal,
                                                       float* pBrakePedal, bool* pHandBrake);
@@ -370,11 +348,6 @@ public:
                                                bool* pHandBrake);
     // libGTASA's DWARF declares this (carctrl.h:280); no libGTASA unit defines it: a payment (#3499)
     static void SteerAICarTowardsPointInEscort_HoldOffPlayer(CVehicle*, CVehicle*, float, bool, float*, float*, float*, bool*);
-    static void SteerAICarParkParallel(CVehicle* pCar, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
-    static void SteerAICarParkPerpendicular(CVehicle* pCar, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
-    static void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle* pVehicle, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
-    static void SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
-    static void SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
     static bool DealWithBend_Racing(CVehicle* pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3, CLinkAddress Link4, int8 InvertDirLink1, int8 InvertDirLink2,
                                     int8 InvertDirLink3, int8 InvertDirLink4, float Speed, float* pTargetOrientation, float* pSpeedMultiplierBend, float* pBendAngle,
                                     float* pDistToBend, CVector* pInPoint);
