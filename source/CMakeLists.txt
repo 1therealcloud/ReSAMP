@@ -211,6 +211,7 @@ add_executable(gta_sa WIN32
 	Objects/BreakObject.cpp
 	Scripts/ScriptDraw.cpp
 	Scripts/ScriptState.cpp
+	Scripts/SearchLights.cpp
 	Scripts/Shops/CarMod.cpp
 	Objects/DummyObject.cpp
 	Objects/HandObject.cpp

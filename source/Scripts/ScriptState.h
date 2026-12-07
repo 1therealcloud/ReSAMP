@@ -1,4 +1,4 @@
-// what is left of CTheScripts without the scm interpreter: hud/text state, searchlights, the card stack and the
+// what is left of CTheScripts without the scm interpreter: hud/text state, the card stack and the
 // helpers the engine, the native brains and the network code use
 #pragma once
 
@@ -22,7 +22,6 @@ class CVehicle;
 #define NUM_SCRIPT_SPRITES 128
 #define NUM_CARDS_IN_STACK 312 // six decks of 52
 #define NUM_CARDS_IN_DECK 52
-#define NUM_SCRIPT_SEARCHLIGHTS 8
 
 // a script thing's handle: its array index in the low 16 bits and its slot's reference count above
 #define SCRIPT_THING_INDEX_MASK 0xffff
@@ -43,9 +42,6 @@ class CVehicle;
 #define SCRIPT_STAND_STILL_FOREVER 999999 // a stand still time that never runs out
 #define SCRIPT_MAX_ENTITIES_FOUND 16
 #define SCRIPT_LOOK_AT_FOREVER 0x7fffffff
-
-// script_searchlight_struct::SearchLightState's top bit: set while the light moves
-#define SEARCHLIGHT_STATE_ACTIVE 0x80
 
 // the vehicle mod slots
 enum
@@ -136,42 +132,7 @@ struct intro_script_rectangle
     int32 nSwirl;
 };
 
-// SearchLightState's low bits
-enum
-{
-    SEARCHLIGHT_STATIONARY,
-    SEARCHLIGHT_MOVING_TOWARDS_POINT1,
-    SEARCHLIGHT_MOVING_TOWARDS_POINT2,
-    SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY,
-    SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP,
-};
-
-struct script_searchlight_struct
-{
-    bool bUsed;
-    bool bClipIfColliding;
-    bool bRenderGroundLight;
-    uint8 SearchLightState;
-    uint16 ReferenceIndex;
-    CVector SearchLightSource;
-    CVector SearchLightPointAt;
-    float Radius;
-    float SourceRadius;
-    CVector SearchLightPoint1;
-    CVector SearchLightPoint2;
-    float MoveSpeed;
-    CEntity* pSearchLightSourceEntity;
-    CEntity* pSearchLightTargetEntity;
-    CObject* pSearchLightBase;
-    CObject* pSearchLightHousing;
-    CObject* pSearchLightBulb;
-    CVector vecEllipseCentre;
-    CVector vecEllipseForward;
-    CVector vecEllipseSide;
-};
-
 // GetNewUniqueScriptThingIndex's and GetActualScriptThingIndex's ArrayToUse
-#define SCRIPT_THING_SEARCHLIGHT 2
 #define SCRIPT_THING_FIRE 5           // gFireManager.m_Fires
 #define SCRIPT_THING_2D_EFFECT 6      // CScripted2dEffects (attractors)
 #define SCRIPT_THING_DECISION_MAKER 7 // CDecisionMakerTypes
@@ -209,8 +170,6 @@ public:
     static int32 bStuntBonusEnabled;
     static int16 CardStack[NUM_CARDS_IN_STACK];
     static int16 CardStackPosition;
-    static script_searchlight_struct ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
-    static uint16 NumberOfScriptSearchLights;
 
     static void Init();
     static void Process();
@@ -229,18 +188,6 @@ public:
     static void CleanUpThisObject(CObject* pObj);
     static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse);
     static int32 GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse);
-
-    static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
-                                      float NewRadius, float NewSourceRadius);
-    static bool IsPointWithinSearchLight(CVector& Position, int32 ActualSearchlightIndex);
-    static void ProcessAllSearchLights();
-    static void RenderAllSearchLights();
-    static uint16 GetNumberOfSearchLights()
-    {
-        return NumberOfScriptSearchLights;
-    }
-    static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject* pBaseObject, CObject* pHousingObject, CObject* pBulbObject, float OffsetX,
-                                                     float OffsetY, float OffsetZ);
 
     static void ScriptConnectLodsFunction(int32 ObjectId1, int32 ObjectId2);
 };

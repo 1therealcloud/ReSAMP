@@ -1797,8 +1797,6 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
     CVector2D radarPt;
     CVector2D screenPt;
     float AlphaMult;
-    int32 ActualSearchlightIndex;
-    script_searchlight_struct* pSearchLight = NULL;
     bool bAirStrip = false;
     int32 ActualPickupIndex;
     CPickup* pPickup = NULL;
@@ -1826,11 +1824,6 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
         case BLIPTYPE_OBJECT:
             pEntity = CPools::GetObjectPool().GetAt(ms_RadarTrace[BlipIndex].PoolIndex);
             break;
-        case BLIPTYPE_SEARCHLIGHT:
-            ActualSearchlightIndex = CScriptState::GetActualScriptThingIndex(ms_RadarTrace[BlipIndex].PoolIndex, SCRIPT_THING_SEARCHLIGHT);
-            if (ActualSearchlightIndex >= 0)
-                pSearchLight = &CScriptState::ScriptSearchLightArray[ActualSearchlightIndex];
-            break;
         case BLIPTYPE_PICKUP:
             ActualPickupIndex = CPickups::GetActualPickupIndex(ms_RadarTrace[BlipIndex].PoolIndex);
             if (ActualPickupIndex >= 0)
@@ -1848,7 +1841,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
             (airstrip_table[airstrip_location].pos_x - FindPlayerVehicle()->GetPosition().x) * (airstrip_table[airstrip_location].pos_x - FindPlayerVehicle()->GetPosition().x) +
             (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle()->GetPosition().y) * (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle()->GetPosition().y));
 
-    if (pEntity || pSearchLight || pPickup || bAirStrip)
+    if (pEntity || pPickup || bAirStrip)
     {
         if (pEntity)
         {
@@ -1859,10 +1852,6 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                 if (pEE)
                     pEE->GetPositionRelativeToOutsideWorld(WorldPosition);
             }
-        }
-        else if (pSearchLight)
-        {
-            WorldPosition = pSearchLight->SearchLightPointAt;
         }
         else if (bAirStrip)
         {
@@ -1982,16 +1971,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
             {
                 if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2])
                 {
-                    if (pSearchLight)
-                    {
-                        if (radarPt.Magnitude() <= 0.9f && !FrontEndMenuManager.DisplayingMap)
-                        {
-                            float new_rad = HUD_SCALE_X(RADAR_WIDTH) / m_radarRange * pSearchLight->Radius * 0.6f;
-                            CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad, CRGBA(0, 0, 0, 150), 15);
-                            CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad - HUD_SCALE_SQUARE(1.0f), CRGBA(220, 220, 220, 200), 15);
-                        }
-                    }
-                    else if (bAirStrip)
+                    if (bAirStrip)
                     {
                         if (!FrontEndMenuManager.DisplayingMap && radarPt.Magnitude() < 0.9f && Distance < 500.0f)
                             DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY_LIGHT], screenPt.x, screenPt.y, 0.0f, HUD_SCALE_SQUARE(8.0f), HUD_SCALE_Y(8.0f),
@@ -2038,7 +2018,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                                                  newBlipHeight);
                     }
 
-                    if (FrontEndMenuManager.DisplayingMap && !pSearchLight && !bAirStrip)
+                    if (FrontEndMenuManager.DisplayingMap && !bAirStrip)
                         AddBlipToLegendList(true, BlipIndex);
                 }
             }
@@ -2229,7 +2209,6 @@ void CRadar::DrawBlips()
                             if (DisplayThisBlip(ms_RadarTrace[nTrace].nBlipSprite, c))
                                 DrawEntityBlip(nTrace, Order);
                             break;
-                        case BLIPTYPE_SEARCHLIGHT:
                         case BLIPTYPE_AIRSTRIP:
                             if (c == 3)
                             {

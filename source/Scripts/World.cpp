@@ -1,4 +1,5 @@
 #include "World.h"
+#include "SearchLights.h"
 
 #include "../Buildings/IplStore.h"
 #include "../Clothes/clothes.h"
@@ -543,15 +544,14 @@ void CScriptWorld::InitInitil2()
     for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_searchLights); i++)
     {
         const tSearchLight& light = s_searchLights[i];
-        int32 lightIndex =
-            CScriptState::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL, light.pointAt.x, light.pointAt.y, light.pointAt.z, light.radius, 0.5f);
+        int32 lightIndex = CSearchLights::Add(light.source, light.pointAt, light.radius, 0.5f);
         CObject* pBulb = CreateObject("A51_SPOTBULB", light.object, false);
         CObject* pHousing = CreateObject("A51_SPOTHOUSING", light.object, false);
         CObject* pBase = CreateObject("A51_SPOTBASE", light.object, false);
         if (!pBulb || !pHousing || !pBase)
             continue;
 
-        CScriptState::AttachSearchlightToSearchlightObject(lightIndex, pBase, pHousing, pBulb, 0.0f, 1.181f, 0.768f);
+        CSearchLights::AttachToObjects(lightIndex, pHousing, pBulb, CVector(0.0f, 1.181f, 0.768f));
         pBulb->m_fHealth = 5000.0f;
         pBulb->m_nPhysicalFlags.bOnlyDamagedByPlayer = TRUE;
 

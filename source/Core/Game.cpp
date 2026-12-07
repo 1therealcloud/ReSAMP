@@ -67,6 +67,7 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/ScriptState.h"
+#include "../Scripts/SearchLights.h"
 #include "../Scripts/Shops/CarMod.h"
 #include "../Scripts/World.h"
 #include "../Task/TaskAttack.h"
@@ -259,6 +260,7 @@ void CGame::Process()
         CWeather::Update();
 
         CScriptState::Process();
+        CSearchLights::Process();
         CScriptWorld::Process();
         CCarMod::Update();
 
@@ -813,6 +815,7 @@ bool CGame::Init2(const char* pDatFile)
     LoadingScreen("Loading the Game", "Init script state", NULL);
 
     CScriptState::Init();
+    CSearchLights::Init();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
 

@@ -40,6 +40,7 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/ScriptState.h"
+#include "../Scripts/SearchLights.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
@@ -374,11 +375,11 @@ void RenderEffects()
     CClouds::MovingFogRender();
     CClouds::VolumetricCloudsRender();
 
-    if (CHeli::GetNumberOfHeliSearchLights() || CScriptState::GetNumberOfSearchLights())
+    if (CHeli::GetNumberOfHeliSearchLights() || CSearchLights::GetNumber())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
-        CScriptState::RenderAllSearchLights();
+        CSearchLights::Render();
         CHeli::Post_SearchLightCone();
     }
 

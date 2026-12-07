@@ -77,8 +77,6 @@ bool CScriptState::bMiniGameInProgress;
 int32 CScriptState::bStuntBonusEnabled;
 int16 CScriptState::CardStack[NUM_CARDS_IN_STACK];
 int16 CScriptState::CardStackPosition;
-script_searchlight_struct CScriptState::ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
-uint16 CScriptState::NumberOfScriptSearchLights;
 
 static void ResetIntroTextLine(intro_text_line& Line, float WrapX, float CentreSize)
 {
@@ -165,29 +163,6 @@ void CScriptState::Init()
 
     RemoveScriptTextureDictionary();
 
-    for (Counter = 0; Counter < NUM_SCRIPT_SEARCHLIGHTS; Counter++)
-    {
-        ScriptSearchLightArray[Counter].bUsed = false;
-        ScriptSearchLightArray[Counter].bClipIfColliding = false;
-        ScriptSearchLightArray[Counter].bRenderGroundLight = true;
-        ScriptSearchLightArray[Counter].SearchLightState = SEARCHLIGHT_STATIONARY;
-        ScriptSearchLightArray[Counter].ReferenceIndex = 1;
-        ScriptSearchLightArray[Counter].SearchLightSource.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].SearchLightPointAt.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].Radius = 0.0f;
-        ScriptSearchLightArray[Counter].SourceRadius = 0.0f;
-        ScriptSearchLightArray[Counter].SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].MoveSpeed = 0.0f;
-        ScriptSearchLightArray[Counter].pSearchLightSourceEntity = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightTargetEntity = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightBase = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightHousing = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightBulb = NULL;
-    }
-
-    NumberOfScriptSearchLights = 0;
-
     CScripted2dEffects::Init();
     CTaskSequences::Init();
     CPedGroups::Init();
@@ -196,13 +171,11 @@ void CScriptState::Init()
     CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
 }
 
-// the per-frame half of the old CScriptState::Process: searchlights and the native brains' text reset
+// the per-frame half of the old CScriptState::Process: the native brains' text reset
 void CScriptState::Process()
 {
     ZoneScoped;
     uint16 loop;
-
-    ProcessAllSearchLights();
 
     if (UseTextCommands)
     {
@@ -347,13 +320,6 @@ int32 CScriptState::GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayTo
 
     switch (ArrayToUse)
     {
-        case SCRIPT_THING_SEARCHLIGHT:
-            if (ScriptSearchLightArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
-                ScriptSearchLightArray[ArrayIndex].ReferenceIndex++;
-            else
-                ScriptSearchLightArray[ArrayIndex].ReferenceIndex = 1;
-            UniqueId = (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-            break;
         case SCRIPT_THING_FIRE:
             if (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
                 gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex++;
@@ -400,12 +366,6 @@ int32 CScriptState::GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse)
     // a miss breaks out to the one `return -1`: the original has a single exit for every miss, and its own return for each hit
     switch (ArrayToUse)
     {
-        case SCRIPT_THING_SEARCHLIGHT:
-            if (ReferenceIndexOfThisThing != ScriptSearchLightArray[ArrayIndex].ReferenceIndex)
-                break;
-            if (ScriptSearchLightArray[ArrayIndex].bUsed == FALSE)
-                break;
-            return ArrayIndex;
         case SCRIPT_THING_FIRE:
             if (ReferenceIndexOfThisThing != gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex)
                 break;
@@ -691,267 +651,6 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEn
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-int32 CScriptState::AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
-                                         float NewRadius, float NewSourceRadius)
-{
-    uint32 Index = 0;
-
-    // as in AddScriptEffectSystem, no found test: a full array writes past its end
-    while ((ScriptSearchLightArray[Index].bUsed) && (Index < NUM_SCRIPT_SEARCHLIGHTS))
-    {
-        Index++;
-    }
-
-    ScriptSearchLightArray[Index].bUsed = TRUE;
-    ScriptSearchLightArray[Index].bClipIfColliding = FALSE;
-    ScriptSearchLightArray[Index].bRenderGroundLight = TRUE;
-    ScriptSearchLightArray[Index].SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_STATIONARY;
-    ScriptSearchLightArray[Index].SearchLightSource.Set(NewSourceX, NewSourceY, NewSourceZ);
-    ScriptSearchLightArray[Index].SearchLightPointAt.Set(NewPointAtX, NewPointAtY, NewPointAtZ);
-    ScriptSearchLightArray[Index].Radius = NewRadius;
-    ScriptSearchLightArray[Index].SourceRadius = NewSourceRadius;
-    ScriptSearchLightArray[Index].SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
-    ScriptSearchLightArray[Index].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
-    ScriptSearchLightArray[Index].MoveSpeed = 0.0f;
-
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightTargetEntity);
-    ScriptSearchLightArray[Index].pSearchLightTargetEntity = NULL;
-
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightSourceEntity);
-    ScriptSearchLightArray[Index].pSearchLightSourceEntity = pSourceEntity;
-    if (pSourceEntity)
-    {
-        REGISTER_REFERENCE(pSourceEntity, &ScriptSearchLightArray[Index].pSearchLightSourceEntity);
-    }
-
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightBase);
-    ScriptSearchLightArray[Index].pSearchLightBase = NULL;
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightHousing);
-    ScriptSearchLightArray[Index].pSearchLightHousing = NULL;
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightBulb);
-    ScriptSearchLightArray[Index].pSearchLightBulb = NULL;
-
-    NumberOfScriptSearchLights++;
-
-    return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_SEARCHLIGHT);
-}
-
-bool CScriptState::IsPointWithinSearchLight(CVector& Position, int32 ActualSearchlightIndex)
-{
-    CVector ForwardEllipseUnitVector, SideEllipseUnitVector, vecCentreOfEllipseToPoint;
-    float fLengthOfForwardVector, fLengthOfSideVector;
-    float ComponentOfVectorAlongForward, ComponentOfVectorAlongSide;
-
-    bool ReturnValue = FALSE;
-
-    ForwardEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseForward;
-    SideEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseSide;
-
-    fLengthOfForwardVector = ForwardEllipseUnitVector.NormaliseAndMag();
-    fLengthOfSideVector = SideEllipseUnitVector.NormaliseAndMag();
-
-    vecCentreOfEllipseToPoint = Position - ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseCentre;
-    ComponentOfVectorAlongForward = DotProduct(vecCentreOfEllipseToPoint, ForwardEllipseUnitVector);
-    ComponentOfVectorAlongSide = DotProduct(vecCentreOfEllipseToPoint, SideEllipseUnitVector);
-
-    ComponentOfVectorAlongForward /= fLengthOfForwardVector;
-    ComponentOfVectorAlongSide /= fLengthOfSideVector;
-
-    if (ComponentOfVectorAlongForward * ComponentOfVectorAlongForward + ComponentOfVectorAlongSide * ComponentOfVectorAlongSide <= 1.0f)
-    {
-        ReturnValue = TRUE;
-    }
-
-    return ReturnValue;
-}
-
-void CScriptState::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject* pBaseObject, CObject* pHousingObject, CObject* pBulbObject, float OffsetX,
-                                                        float OffsetY, float OffsetZ)
-{
-    int32 ActualIndex;
-    script_searchlight_struct* pSearchLight;
-
-    ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
-
-    if (ActualIndex >= 0)
-    {
-        pSearchLight = &ScriptSearchLightArray[ActualIndex];
-
-        pSearchLight->SearchLightSource.Set(OffsetX, OffsetY, OffsetZ);
-
-        CLEAR_REFERENCE(pSearchLight->pSearchLightSourceEntity);
-        pSearchLight->pSearchLightSourceEntity = NULL;
-
-        CLEAR_REFERENCE(pSearchLight->pSearchLightBase);
-        pSearchLight->pSearchLightBase = pBaseObject;
-        if (pBaseObject)
-        {
-            REGISTER_REFERENCE(pBaseObject, (CEntity**)&pSearchLight->pSearchLightBase);
-        }
-
-        CLEAR_REFERENCE(pSearchLight->pSearchLightHousing);
-        pSearchLight->pSearchLightHousing = pHousingObject;
-        if (pHousingObject)
-        {
-            REGISTER_REFERENCE(pHousingObject, (CEntity**)&pSearchLight->pSearchLightHousing);
-        }
-
-        CLEAR_REFERENCE(pSearchLight->pSearchLightBulb);
-        pSearchLight->pSearchLightBulb = pBulbObject;
-        if (pBulbObject)
-        {
-            REGISTER_REFERENCE(pBulbObject, (CEntity**)&pSearchLight->pSearchLightBulb);
-        }
-    }
-}
-
-void CScriptState::ProcessAllSearchLights()
-{
-    uint8 loop;
-    script_searchlight_struct* pSearchLight;
-    CVector vecDiff, vecTranslation;
-    float DistanceToPoint;
-
-    for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
-    {
-        pSearchLight = &ScriptSearchLightArray[loop];
-        if (pSearchLight->bUsed)
-        {
-            if (pSearchLight->SearchLightState & SEARCHLIGHT_STATE_ACTIVE)
-            {
-                switch (pSearchLight->SearchLightState & ~SEARCHLIGHT_STATE_ACTIVE)
-                {
-                    case SEARCHLIGHT_STATIONARY:
-                        break;
-                    case SEARCHLIGHT_MOVING_TOWARDS_POINT1:
-                        vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
-                        DistanceToPoint = vecDiff.Magnitude();
-                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                        {
-                            pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
-                            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
-                        }
-                        else
-                        {
-                            vecDiff.Normalise();
-                            vecDiff *= pSearchLight->MoveSpeed;
-                            pSearchLight->SearchLightPointAt += vecDiff;
-                        }
-                        break;
-                    case SEARCHLIGHT_MOVING_TOWARDS_POINT2:
-                        vecDiff = pSearchLight->SearchLightPoint2 - pSearchLight->SearchLightPointAt;
-                        DistanceToPoint = vecDiff.Magnitude();
-                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                        {
-                            pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint2;
-                            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
-                        }
-                        else
-                        {
-                            vecDiff.Normalise();
-                            vecDiff *= pSearchLight->MoveSpeed;
-                            pSearchLight->SearchLightPointAt += vecDiff;
-                        }
-                        break;
-                    case SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY:
-                        vecDiff = pSearchLight->pSearchLightTargetEntity->GetPosition() - pSearchLight->SearchLightPointAt;
-                        DistanceToPoint = vecDiff.Magnitude();
-                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                        {
-                            pSearchLight->SearchLightPointAt = pSearchLight->pSearchLightTargetEntity->GetPosition();
-                        }
-                        else
-                        {
-                            vecDiff.Normalise();
-                            vecDiff *= pSearchLight->MoveSpeed;
-                            pSearchLight->SearchLightPointAt += vecDiff;
-                        }
-                        break;
-                    case SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP:
-                        vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
-                        DistanceToPoint = vecDiff.Magnitude();
-                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                        {
-                            pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
-                            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_STATIONARY;
-                            pSearchLight->SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
-                            pSearchLight->MoveSpeed = 0.0f;
-                        }
-                        else
-                        {
-                            vecDiff.Normalise();
-                            vecDiff *= pSearchLight->MoveSpeed;
-                            pSearchLight->SearchLightPointAt += vecDiff;
-                        }
-                        break;
-                }
-
-                if (pSearchLight->pSearchLightBulb)
-                {
-                    vecDiff = pSearchLight->SearchLightPointAt - pSearchLight->pSearchLightBulb->GetPosition();
-                    vecDiff.Normalise();
-
-                    float fRotZ = CMaths::ATan2(-vecDiff.x, vecDiff.y);
-                    float fRotX = CMaths::ATan2(vecDiff.z, vecDiff.Magnitude2D());
-
-                    // PC reads m_pMat without GetMatrix()'s allocation, here and below
-                    vecTranslation = pSearchLight->pSearchLightBulb->GetMatrix().GetTranslate();
-
-                    pSearchLight->pSearchLightBulb->GetMatrix().SetRotateX(fRotX);
-                    pSearchLight->pSearchLightBulb->GetMatrix().RotateZ(fRotZ);
-                    pSearchLight->pSearchLightBulb->GetMatrix().Translate(vecTranslation);
-                    pSearchLight->pSearchLightBulb->UpdateRwMatrix();
-                    pSearchLight->pSearchLightBulb->UpdateRwFrame();
-
-                    pSearchLight->pSearchLightHousing->GetMatrix().SetRotateX(fRotX);
-                    pSearchLight->pSearchLightHousing->GetMatrix().RotateZ(fRotZ);
-                    pSearchLight->pSearchLightHousing->GetMatrix().Translate(vecTranslation);
-                    pSearchLight->pSearchLightHousing->UpdateRwMatrix();
-                    pSearchLight->pSearchLightHousing->UpdateRwFrame();
-                }
-            }
-        }
-    }
-}
-
-void CScriptState::RenderAllSearchLights()
-{
-    uint8 loop;
-    CEntity* pLightSource;
-    CVector vecSearchLightSource;
-
-    for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
-    {
-        if (ScriptSearchLightArray[loop].bUsed)
-        {
-            pLightSource = ScriptSearchLightArray[loop].pSearchLightSourceEntity;
-            if (pLightSource == NULL)
-            {
-                pLightSource = ScriptSearchLightArray[loop].pSearchLightBulb;
-            }
-
-            if (pLightSource == NULL)
-            {
-                CHeli::SearchLightCone(534 + loop, ScriptSearchLightArray[loop].SearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt,
-                                       ScriptSearchLightArray[loop].Radius, 1.0f, ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
-                                       &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
-                                       &ScriptSearchLightArray[loop].vecEllipseSide, true, ScriptSearchLightArray[loop].SourceRadius, 0.0f, 0.0f, 1.0f);
-            }
-            else
-            {
-                vecSearchLightSource = ScriptSearchLightArray[loop].SearchLightSource;
-                vecSearchLightSource = Multiply3x3(pLightSource->GetMatrix(), vecSearchLightSource);
-                vecSearchLightSource += pLightSource->GetPosition();
-
-                CHeli::SearchLightCone(534 + loop, vecSearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt, ScriptSearchLightArray[loop].Radius, 1.0f,
-                                       ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
-                                       &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
-                                       &ScriptSearchLightArray[loop].vecEllipseSide, true, ScriptSearchLightArray[loop].SourceRadius, 0.0f, 0.0f, 1.0f);
             }
         }
     }
