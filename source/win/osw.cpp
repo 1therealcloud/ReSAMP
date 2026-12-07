@@ -1768,8 +1768,13 @@ rw::bool32 psInitialize()
 #endif
     // letters keep their latin keycodes on other layouts (MapVirtualKey's), the french number row keeps its own
     SDL_SetHint(SDL_HINT_KEYCODE_OPTIONS, "latin_letters");
+#if defined(_WIN32)
+    // fullscreen goes away on focus loss as d3d9's exclusive mode did, sdl gives the desktop its mode back meanwhile
+    SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "1");
+#else
     // fullscreen is the game's own, sdl mustn't minimize the window on focus loss for it
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
         PlatMessageBox(RsGlobal.appName, SDL_GetError(), PLAT_MESSAGEBOX_ERROR);
