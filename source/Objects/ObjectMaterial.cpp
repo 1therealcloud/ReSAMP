@@ -2,7 +2,6 @@
 
 #include "../Network/nethooks.h"
 #include "../Network/objectpool.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
@@ -370,7 +369,8 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
         s_savedMaterials.push_back(saved);
         if (pMat->pTexture)
             pMaterial->setTexture(pMat->pTexture);
-        if (pMat->byteType == 1 && pMat->dwColor)
+        // an alpha-0 colour (servers send 00ffffff and the like) leaves the material as it is, sa-mp shows these
+        if (pMat->byteType == 1 && (pMat->dwColor >> 24))
         {
             CRGBA col = ArgbToRGBA(pMat->dwColor);
             rw::RGBA rgba = {col.red, col.green, col.blue, col.alpha};
@@ -382,12 +382,9 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
     {
         SavedGeometry saved = {pGeometry, pGeometry->flags};
         s_savedGeometries.push_back(saved);
-        uint32 flags = saved.flags | rw::Geometry::MODULATE;
-        // deviation: the dn pipeline instances prelight into a dynamic stream, without it the vb is empty and
-        // its creation fails, so prelit stays there and only multiplies the colour
-        if (!CCustomBuildingDNPipeline::UsesThisPipeline(pAtomic))
-            flags &= ~rw::Geometry::PRELIT;
-        pGeometry->flags = flags;
+        // deviation: prelit stays, librw picks the vertex layout when it first instances the shared geometry, so
+        // a cleared flag there drops prelight for every user of the model and leaves it unlit, the colour multiplies it
+        pGeometry->flags = saved.flags | rw::Geometry::MODULATE;
     }
     return pAtomic;
 }
