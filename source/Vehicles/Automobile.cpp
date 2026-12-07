@@ -1850,8 +1850,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
                     pOtherVehicle = (CVehicle*)GetDamageEntity();
                 }
 
-                CEventVehicleDamageCollision event(pVehicle, pOtherVehicle, WEAPONTYPE_RAMMEDBYCAR);
-                pVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
                 ReactToVehicleDamage(pVehicle->pDriver);
             }
 

@@ -272,13 +272,8 @@ protected:
     static CTaskAllocator* ComputeResponseLeaderExitedCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponsLeaderQuitEnteringCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseLeaderEnterExit(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponsePedThreat(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponsePedFriend(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponseSeenCop(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponseGunAimedAt(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseDraggedOutCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponseVehicleDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponsePlayerCommand(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeLeanOnVehicleResponse(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseGather(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);

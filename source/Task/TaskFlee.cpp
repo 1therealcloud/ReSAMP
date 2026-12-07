@@ -755,22 +755,6 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* pPed)
                     if (m_bAttackWhileFleeing)
                     {
                         newTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING;
-                        if (m_pStealVehicle->pDriver && !m_pStealVehicle->pDriver->IsPlayer())
-                        {
-                            CEventVehicleDamageWeapon event(m_pStealVehicle, pPed, WEAPONTYPE_PISTOL);
-                            event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE);
-                            m_pStealVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
-                        }
-                        int i;
-                        for (i = 0; i < m_pStealVehicle->m_nMaxPassengers; i++)
-                        {
-                            if (m_pStealVehicle->pPassengers[i] && !m_pStealVehicle->pPassengers[i]->IsPlayer())
-                            {
-                                CEventVehicleDamageWeapon event(m_pStealVehicle, pPed, WEAPONTYPE_PISTOL);
-                                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE);
-                                m_pStealVehicle->pPassengers[i]->GetPedIntelligence()->AddEvent(event, false);
-                            }
-                        }
                     }
                     else if (pVehicle->CanPedStepOutCar(false))
                     {

@@ -1354,8 +1354,6 @@ CTaskComplexSunbathe::~CTaskComplexSunbathe()
 
 bool CTaskComplexSunbathe::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    if (pEvent && (pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PED || pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER))
-        return false;
     if (m_pSubTask->MakeAbortable(pPed, iPriority, pEvent))
     {
         m_bAborted = true;
@@ -2555,12 +2553,6 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* pPed)
         }
     }
     return false;
-}
-
-bool CTaskSimpleTogglePedThreatScanner::ProcessPed(CPed* pPed)
-{
-    pPed->GetPedIntelligence()->SetPedThreatScannerActivationState(m_bActivatedEverywhere, m_bActivatedInVehicle, m_bActivatedDuringScriptCommands);
-    return true;
 }
 
 bool CTaskSimpleTriggerEvent::ProcessPed(CPed* pPed)

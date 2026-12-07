@@ -1253,32 +1253,6 @@ private:
     bool LineOfSightClearForAttack(CPed* pPed, CVector& vecTarget);
 };
 
-// 0x18 bytes
-class CTaskComplexKillAllThreats : public CTaskComplex
-{
-    uint32 m_nDuckingConditions;
-    uint32 m_nTimeToDuck;
-    uint32 m_nPercentageDuckChance;
-
-public:
-    CTaskComplexKillAllThreats(const uint32, const uint32, const uint32);
-    virtual ~CTaskComplexKillAllThreats();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexKillAllThreats(m_nDuckingConditions, m_nTimeToDuck, m_nPercentageDuckChance);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_KILL_ALL_THREATS;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CPed* GetNextThreatPed(CPed& ped) const;
-};
-
 // 0x14 bytes
 class CTaskComplexKillPedGroupOnFoot : public CTaskComplex
 {

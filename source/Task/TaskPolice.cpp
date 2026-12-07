@@ -583,8 +583,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* pPed, const int iPriority, co
         const int iEvent = pEvent->GetEventType();
         if (pEvent->GetSourceEntity() == m_pCriminal && m_pCriminal)
         {
-            if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON ||
-                iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION || iEvent == CEventTypes::EVENT_GUN_AIMED_AT)
+            if (iEvent == CEventTypes::EVENT_DAMAGE)
             {
                 ((CEvent*)pEvent)->Tick();
                 return false;
@@ -592,17 +591,11 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* pPed, const int iPriority, co
         }
         else
         {
-            if (iEvent == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION)
-            {
-                ((CEvent*)pEvent)->Tick();
-                return false;
-            }
-            else if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || iEvent == CEventTypes::EVENT_GUN_AIMED_AT)
+            if (iEvent == CEventTypes::EVENT_DAMAGE)
             {
                 if (pEvent->GetSourceEntity() && pEvent->GetSourceEntity()->GetType() == ENTITY_TYPE_PED && !((CPed*)pEvent->GetSourceEntity())->IsPlayer() && m_pCopPed)
                 {
-                    if (m_pCopPed->AddCriminalToKill((CPed*)pEvent->GetSourceEntity()) &&
-                        (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON))
+                    if (m_pCopPed->AddCriminalToKill((CPed*)pEvent->GetSourceEntity()))
                     {
                         if (m_pCriminal)
                         {
@@ -689,12 +682,6 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* pPed)
                     }
                 }
             }
-            if (m_pCopPed->GetPartner())
-            {
-                CEventAcquaintancePedHate eventHate(m_pCriminal);
-                eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
-                m_pCopPed->GetPartner()->GetPedIntelligence()->AddEvent(eventHate, false);
-            }
         }
         else
         {
@@ -712,9 +699,6 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* pPed)
                         (CTaskComplexKillCriminal*)m_pCopPed->GetPartner()->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
                     if (!pDriverTask || pDriverTask->GetCriminal() != m_pCriminal)
                     {
-                        CEventAcquaintancePedHate eventHate(m_pCriminal);
-                        eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
-                        m_pCopPed->GetPartner()->GetPedIntelligence()->AddEvent(eventHate, false);
                         return NULL;
                     }
                     m_pCopPed->SetIAmDriver(false);
@@ -785,9 +769,6 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* pPed)
     {
         m_pCriminal->GiveWeapon(WEAPONTYPE_PISTOL, KILL_CRIMINAL_PISTOL_AMMO, true);
         m_pCriminal->SetCurrentWeapon(WEAPONTYPE_PISTOL);
-        CEventAcquaintancePedHate event(pPed);
-        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-        m_pCriminal->GetPedIntelligence()->AddEvent(event, false);
     }
 
     pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + KILL_CRIMINAL_COP_REMOVAL_TIME;
@@ -1023,7 +1004,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed)
                         if (m_pCriminal->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < KILL_CRIMINAL_CAR_STOPPED_SPEED)
                         {
                             m_timeToGetOutOfCar -= CTimer::GetTimeStepInSeconds();
-                            if (m_timeToGetOutOfCar <= 0.0f && m_pCriminal->GetPedIntelligence()->GetCurrentEventType() != CEventTypes::EVENT_ACQUAINTANCE_PED_HATE)
+                            if (m_timeToGetOutOfCar <= 0.0f)
                             {
                                 DirToTarget = m_pCriminal->m_pMyVehicle->GetPosition() - pPed->m_pMyVehicle->GetPosition();
                                 DistToTarget = DirToTarget.MagnitudeSqr();
@@ -1077,25 +1058,12 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed)
 
                 if (bEvacuateCar)
                 {
-                    CEventAcquaintancePedHate event(pPed);
-                    if (m_pCriminal->m_pMyVehicle->m_nHealth < KILL_CRIMINAL_EVACUATE_CAR_HEALTH)
-                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
-                    else if (m_pCriminal->GetWeapon())
-                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_AND_REENTER_CAR);
-                    else
-                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
-                    m_pCriminal->GetPedIntelligence()->AddEvent(event, false);
                     m_pCriminal->SetPedDefaultDecisionMaker();
-                    if (m_pCriminal != m_pCriminal->m_pMyVehicle->pDriver && m_pCriminal->m_pMyVehicle->pDriver && !m_pCriminal->m_pMyVehicle->pDriver->IsPlayer())
-                        m_pCriminal->m_pMyVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
                     for (int32 i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
                     {
                         CPed* pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
                         if (pPassenger && pPassenger != m_pCriminal && !pPassenger->IsPlayer())
-                        {
-                            pPassenger->GetPedIntelligence()->AddEvent(event, false);
                             pPassenger->SetPedDefaultDecisionMaker();
-                        }
                     }
                 }
             }

@@ -1149,24 +1149,6 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
                     {
                         ((CVehicle*)pHitEntity)->BurstTyre(pColPoint->GetPieceTypeB(), true);
                         g_fx.AddTyreBurst(pColPoint->GetPosition(), pColPoint->GetNormal());
-
-                        if (pEntity && pEntity->GetType() == ENTITY_TYPE_PED)
-                        {
-                            CVehicle* pVeh = (CVehicle*)pHitEntity;
-                            if (pVeh->pDriver)
-                            {
-                                CEventVehicleDamageWeapon event(pVeh, pEntity, m_eWeaponType);
-                                pVeh->pDriver->GetPedIntelligence()->AddEvent(event, false);
-                            }
-                            for (int loop = 0; loop < pVeh->m_nMaxPassengers; loop++)
-                            {
-                                if (pVeh->pPassengers[loop])
-                                {
-                                    CEventVehicleDamageWeapon event(pVeh, pEntity, m_eWeaponType);
-                                    pVeh->pPassengers[loop]->GetPedIntelligence()->AddEvent(event, false);
-                                }
-                            }
-                        }
                     }
                     else
                     {

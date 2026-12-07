@@ -1487,31 +1487,6 @@ void CVehicle::InflictDamage(CEntity* pInflictor, eWeaponType WeaponUsed, float 
             OldHealth = m_nHealth;
             m_nHealth -= damage;
 
-            switch (GetStatus())
-            {
-                case STATUS_PLAYER:
-                case STATUS_SIMPLE:
-                case STATUS_PHYSICS:
-                    if (pInflictor && pInflictor->GetType() == ENTITY_TYPE_PED)
-                    {
-                        if (pDriver)
-                        {
-                            CEventVehicleDamageWeapon event(this, pInflictor, WeaponUsed);
-                            pDriver->GetPedIntelligence()->AddEvent(event, false);
-                        }
-
-                        for (int loop = 0; loop < m_nMaxPassengers; loop++)
-                        {
-                            if (pPassengers[loop])
-                            {
-                                CEventVehicleDamageWeapon event(this, pInflictor, WeaponUsed);
-                                pPassengers[loop]->GetPedIntelligence()->AddEvent(event, false);
-                            }
-                        }
-                    }
-                    break;
-            }
-
             if (OldHealth >= VEHICLE_HEALTH_ON_FIRE && m_nHealth < VEHICLE_HEALTH_ON_FIRE)
             {
                 if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)

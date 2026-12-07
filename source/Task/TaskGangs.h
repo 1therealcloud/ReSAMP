@@ -567,7 +567,6 @@ class CTaskComplexProstituteSolicit : public CTaskComplex
 public:
     static const float ms_fMaxSolicitDistanceSqr;
     static const int ms_iGiveUpTime;
-    static const float ms_fMaxSolicitSpeedSqr;
     static const float ms_fSlowEnoughSpeedForSexSqr;
     static const float ms_fMinSecludedDistForSexSqr;
     static const float ms_fTooCloseDistForSexSqr;

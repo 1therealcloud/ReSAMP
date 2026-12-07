@@ -1338,32 +1338,6 @@ public:
     static CTask* CreateTask();
 };
 
-class CTaskSimpleTogglePedThreatScanner : public CTaskSimple
-{
-    bool m_bActivatedEverywhere;
-    bool m_bActivatedInVehicle;
-    bool m_bActivatedDuringScriptCommands;
-
-public:
-    CTaskSimpleTogglePedThreatScanner(const bool bActivatedEverywhere, const bool bActivatedInVehicle, const bool bActivatedDuringScriptCommands) :
-        m_bActivatedEverywhere(bActivatedEverywhere), m_bActivatedInVehicle(bActivatedInVehicle), m_bActivatedDuringScriptCommands(bActivatedDuringScriptCommands)
-    {}
-    virtual ~CTaskSimpleTogglePedThreatScanner() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleTogglePedThreatScanner(m_bActivatedEverywhere, m_bActivatedInVehicle, m_bActivatedDuringScriptCommands);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_TOGGLE_PED_THREAT_SCANNER;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return false;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-};
-
 class CTaskSimpleTriggerEvent : public CTaskSimple
 {
     CEvent* m_pEvent;

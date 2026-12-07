@@ -54,14 +54,7 @@ void CTaskSimpleGiveCPR::ReviveDeadPed(CPed* pPed) const
 {
     CPed* pInjuredPed = m_pAccident->m_pInjuredPed;
     if (pInjuredPed)
-    {
         m_pAccident->m_bHealed = true;
-        if (!pInjuredPed->m_nPedFlags.bRemoveHead)
-        {
-            CEventRevived event;
-            pInjuredPed->GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
 }
 
 void CTaskSimpleGiveCPR::StartAnim(CPed* pPed)
@@ -83,10 +76,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(CPed* pPed, const int iPriority, const CE
     if (!abort)
     {
         abort =
-            pEvent->GetEventType() == CEventTypes::EVENT_DEATH || pEvent->GetEventType() == CEventTypes::EVENT_HEALTH_REALLY_LOW ||
-            pEvent->GetEventType() == CEventTypes::EVENT_ON_FIRE || pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER ||
-            pEvent->GetEventType() == CEventTypes::EVENT_HIT_BY_WATER_CANNON || pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON ||
-            pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION ||
+            pEvent->GetEventType() == CEventTypes::EVENT_DEATH || pEvent->GetEventType() == CEventTypes::EVENT_ON_FIRE || pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER ||
+            pEvent->GetEventType() == CEventTypes::EVENT_HIT_BY_WATER_CANNON ||
             (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && (pPed->m_nHealth <= GIVE_CPR_MIN_HEALTH || m_nMedicInitialHealth - pPed->m_nHealth >= GIVE_CPR_MAX_DAMAGE)) ||
             pPed->m_nHealth <= 0.0f;
     }
@@ -781,10 +772,8 @@ bool CTaskComplexUseSwatRope::MakeAbortable(CPed* pPed, const int iPriority, con
     bool abort = iPriority == ABORT_PRIORITY_IMMEDIATE;
     if (!abort)
     {
-        abort = pEvent->GetEventType() == CEventTypes::EVENT_DEATH || pEvent->GetEventType() == CEventTypes::EVENT_HEALTH_REALLY_LOW ||
-                pEvent->GetEventType() == CEventTypes::EVENT_ON_FIRE || pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER ||
-                pEvent->GetEventType() == CEventTypes::EVENT_HIT_BY_WATER_CANNON || pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION ||
-                pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || pPed->GetHealth() < SWAT_ROPE_MIN_HEALTH;
+        abort = pEvent->GetEventType() == CEventTypes::EVENT_DEATH || pEvent->GetEventType() == CEventTypes::EVENT_ON_FIRE || pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER ||
+                pEvent->GetEventType() == CEventTypes::EVENT_HIT_BY_WATER_CANNON || pPed->GetHealth() < SWAT_ROPE_MIN_HEALTH;
     }
     if (abort)
     {

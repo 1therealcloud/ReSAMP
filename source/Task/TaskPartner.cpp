@@ -1138,9 +1138,6 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* pPed)
 
     if (!m_pPed->IsAlive())
     {
-        CEventDeadPed event(m_pPed, false, CTimer::GetTimeInMilliseconds());
-        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_INVESTIGATE_DEAD_PED);
-        pPed->GetPedIntelligence()->AddEvent(event, false);
         return NULL;
     }
 
@@ -1215,7 +1212,7 @@ bool CTaskComplexBeInCouple::MakeAbortable(CPed* pPed, const int iPriority, cons
         bool witnessStore = pEventER->m_bWitnessedFirstHand;
         pEventER->m_bWitnessedFirstHand = false;
 
-        if (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE || pEvent->GetEventType() == CEventTypes::EVENT_GUN_AIMED_AT)
+        if (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
         {
             m_pPed->GetPedIntelligence()->AddEvent(*pEventER, false);
         }

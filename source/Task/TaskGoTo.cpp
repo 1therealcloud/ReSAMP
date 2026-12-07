@@ -171,15 +171,9 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* pPed)
         return true;
     }
     if (pPed->m_nPedFlags.bHasJustLeftCar)
-    {
-        pPed->GetPedIntelligence()->GetEventScanner()->ScanForEventsNow(*pPed, CEventScanner::VEHICLE_POTENTIAL_COLLISION_SCAN);
         pPed->m_nPedFlags.bHasJustLeftCar = false;
-    }
     else if (pPed->m_nPedFlags.bHasJustSoughtCover)
-    {
-        pPed->GetPedIntelligence()->GetEventScanner()->ScanForEventsNow(*pPed, CEventScanner::BUILDING_POTENTIAL_COLLISION_SCAN);
         pPed->m_nPedFlags.bHasJustSoughtCover = false;
-    }
     else
     {
         const CVector& vPedPos = pPed->GetPosition();
@@ -533,7 +527,6 @@ bool CTaskComplexGoToPointUntilCollisionAndStandStill::MakeAbortable(CPed* pPed,
         case CEventTypes::EVENT_VEHICLE_COLLISION:
         case CEventTypes::EVENT_OBJECT_COLLISION:
         case CEventTypes::EVENT_BUILDING_COLLISION:
-        case CEventTypes::EVENT_POTENTIAL_WALK_INTO_BUILDING:
             CTaskComplex::MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, pEvent);
             return false;
         default:
@@ -794,9 +787,6 @@ bool CTaskComplexFollowPointRoute::MakeAbortable(CPed* pPed, const int iPriority
         CTaskSimpleGoTo* gotoTask = NULL;
         switch (pEvent->GetEventType())
         {
-            case CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE:
-                pVehicle = ((const CEventPotentialWalkIntoVehicle*)pEvent)->GetThreatVehicle();
-                break;
             case CEventTypes::EVENT_VEHICLE_COLLISION:
                 pVehicle = ((const CEventVehicleCollision*)pEvent)->GetVehicle();
                 break;
@@ -1262,9 +1252,6 @@ bool CTaskComplexFollowNodeRoute::MakeAbortable(CPed* pPed, const int iPriority,
         CTaskSimpleGoTo* gotoTask = NULL;
         switch (pEvent->GetEventType())
         {
-            case CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE:
-                pVehicle = ((const CEventPotentialWalkIntoVehicle*)pEvent)->GetThreatVehicle();
-                break;
             case CEventTypes::EVENT_VEHICLE_COLLISION:
                 pVehicle = ((const CEventVehicleCollision*)pEvent)->GetVehicle();
                 break;
@@ -2591,7 +2578,6 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* pPed)
                 pOtherPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == GetTaskType() &&
                 !pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_PARTNER_CHAT) &&
                 !pOtherPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_PARTNER_CHAT) &&
-                !pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_CHAT_PARTNER) && !pOtherPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_CHAT_PARTNER) &&
                 !pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE) &&
                 !pOtherPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE) && WillChat(*pPed, *pOtherPed))
             {
@@ -2602,10 +2588,6 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* pPed)
                     DotProduct(vDiff, pOtherPed->GetMatrix().GetForward()) < 0.0f &&
                     CWorld::GetIsLineOfSightClear(vPedPos, vOtherPedPos, true, false, false, true, false, false, false))
                 {
-                    CEventChatPartner event(true, pOtherPed);
-                    pPed->GetPedIntelligence()->AddEvent(event, false);
-                    CEventChatPartner eventOther(false, pPed);
-                    pOtherPed->GetPedIntelligence()->AddEvent(eventOther, false);
                     SetNextMinScanTime(pPed);
                     SetNextMinScanTime(pOtherPed);
                     return true;
@@ -2645,9 +2627,6 @@ bool CTaskComplexWanderStandard::LookForGangMembers(CPed* pPed)
                     CPedGroup* pOtherPedGroup = CPedGroups::GetPedsGroup(pOtherPed);
                     if (pOtherPedGroup && pOtherPedGroup->GetGroupMembership()->CountMembersExcludingLeader() > 0)
                     {
-                        CEventAcquaintancePedDislike event(pOtherPed);
-                        event.SetResponseTaskType(CTaskTypes::TASK_SMART_FLEE_ENTITY_WALKING);
-                        pPed->GetPedIntelligence()->AddEvent(event, false);
                         SetNextMinScanTime(pPed);
                         return true;
                     }
@@ -2708,8 +2687,6 @@ bool CTaskComplexWanderStandard::LookForSexyCars(CPed* pPed)
                 if (vDiff.MagnitudeSqr() < ms_fSexyVehicleRange * ms_fSexyVehicleRange && DotProduct(vDiff, pPed->GetMatrix().GetForward()) > 0.0f &&
                     CWorld::GetIsLineOfSightClear(vPedPos, vVehiclePos, true, false, false, true, false, false, false))
                 {
-                    CEventSexyVehicle event(pVehicle);
-                    pPed->GetPedIntelligence()->AddEvent(event, false);
                     SetNextMinScanTime(pPed);
                     return true;
                 }
@@ -2759,9 +2736,6 @@ void CTaskComplexWanderCop::ScanForStuff(CPed* pPed)
     if (m_timer.IsOutOfTime())
     {
         m_timer.AddTime(ms_iScanPeriod);
-        if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCrimeScanTime)
-        {
-        }
         if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCriminalScanTime)
             LookForCriminals(pPed);
     }
@@ -2790,10 +2764,6 @@ bool CTaskComplexWanderCop::LookForCriminals(CPed* pPed)
                 if (vDiff.MagnitudeSqr() < ms_fHasslePedRange * ms_fHasslePedRange && DotProduct(vDiff, pPed->GetMatrix().GetForward()) > 0.0f &&
                     CWorld::GetIsLineOfSightClear(vPedPos, vOtherPedPos, true, false, false, true, false, false, false))
                 {
-                    CEventPedToChase event(pOtherPed);
-                    pPed->GetPedIntelligence()->AddEvent(event, false);
-                    CEventPedToFlee eventOther(pPed);
-                    pOtherPed->GetPedIntelligence()->AddEvent(eventOther, false);
                     m_iMinNextCriminalScanTime = CTimer::GetTimeInMilliseconds() + ms_iHasslePedFreeTime;
                     m_pLastPed = pOtherPed;
                     return true;
@@ -2853,11 +2823,6 @@ void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed* pPed)
     if (pClosestVehicle)
     {
         m_iMinNextStealCarScanTime = CTimer::GetTimeInMilliseconds() + ms_iStealCarScanFreeTime;
-        if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < WANDER_CRIMINAL_STEAL_CAR_PROBABILITY)
-        {
-            CEventVehicleToSteal event(pClosestVehicle);
-            pPed->GetPedIntelligence()->AddEvent(event, false);
-        }
     }
 }
 
@@ -2901,12 +2866,6 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed* pPed)
                 if (pNearbyPed->m_pMyVehicle->pHandling->nMonetaryValue > (uint32)iRand)
                 {
                     float fVelSqr = (pNearbyPed->m_pMyVehicle->GetMoveSpeed() * 50.0f).MagnitudeSqr();
-                    if (fVelSqr < CTaskComplexProstituteSolicit::ms_fMaxSolicitSpeedSqr && CTaskComplexProstituteSolicit::IsTaskValid(pPed, pNearbyPed))
-                    {
-                        CEventAcquaintancePedRespect event(pNearbyPed);
-                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT);
-                        pPedAI->AddEvent(event, false);
-                    }
                 }
             }
         }
@@ -3753,18 +3712,6 @@ CTask* CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed* pPed)
 
 CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* pPed)
 {
-    CEvent* pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
-    if (pCurrentEvent)
-    {
-        if (pCurrentEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT)
-        {
-            if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < INVESTIGATE_ALERT_GENERIC_PROBABILITY)
-                pPed->Say(CONTEXT_GLOBAL_STEALTH_ALERT_GENERIC, 0, 1.0f, false, false, false);
-            else
-                pPed->Say(CONTEXT_GLOBAL_STEALTH_ALERT_SIGHT, 0, 1.0f, false, false, false);
-        }
-    }
-
     CVector vecToTarget = m_vTargetPos - pPed->GetPosition();
     vecToTarget.Normalise();
     if (DotProduct(vecToTarget, pPed->GetMatrix().GetForward()) < INVESTIGATE_LOOK_AT_MAX_DOT)

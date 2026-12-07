@@ -102,39 +102,6 @@ public:
     ~CPedPotentialCollisionScanner() {}
 };
 
-class CVehiclePotentialCollisionScanner
-{
-    friend class CPedIntelligence;
-
-public:
-    static const float ms_fVehiclePotentialRunOverDistance;
-    static const float ms_fVehicleThreatMultiplier;
-    static const float ms_fMinAvoidSpeed;
-    static const float ms_fMinAvoidScaredSpeed;
-    static const float ms_fSlowDiveDist;
-    static const float ms_fFastDiveDist;
-    static const float ms_fVehicleAvoidDistance;
-    static const float ms_fMinIntersectionLength;
-    static const int ms_iPeriod;
-
-private:
-    CTaskTimer m_timer;
-
-public:
-    CVehiclePotentialCollisionScanner() {}
-    ~CVehiclePotentialCollisionScanner() {}
-    void ScanForVehiclePotentialCollisionEvents(const CPed& ped, CEntity** ppNearbyVehicles, const int iMaxNumVehicles);
-    void ResetTimer()
-    {
-        if (m_timer.IsSet())
-            m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
-    }
-    CTaskTimer* GetTimer()
-    {
-        return &m_timer;
-    }
-};
-
 class CBuildingPotentialCollisionScanner
 {
 public:
@@ -157,51 +124,6 @@ class CObjectPotentialCollisionScanner
 {
 public:
     static const float ms_fObjectAvoidDistance;
-    static const float ms_fMinIntersectionLength;
-};
-
-class CPedAcquaintanceScanner
-{
-    friend class CPedIntelligence;
-
-public:
-    static float ms_fThresholdDotProduct;
-
-protected:
-    CTaskTimer m_timer;                    // 0x00
-    bool m_bActivatedEverywhere;           // 0x0c
-    bool m_bActivatedInVehicle;            // 0x0d
-    bool m_bActivatedDuringScriptCommands; // 0x0e
-public:
-    CPedAcquaintanceScanner(const bool bActivatedEverywhere, const bool bActivatedInVehicle, const bool bActivatedDuringScriptCommands)
-    {
-        m_bActivatedEverywhere = bActivatedEverywhere;
-        m_bActivatedInVehicle = bActivatedInVehicle;
-        m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
-    }
-    ~CPedAcquaintanceScanner() {}
-    void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle, const bool bActivatedDuringScriptCommands)
-    {
-        m_bActivatedEverywhere = bActivatedEverywhere;
-        m_bActivatedInVehicle = bActivatedInVehicle;
-        m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
-    }
-    void FindClosestAcquaintance(CPed& ped, const int iAcquaintanceScanTypeExclusive, CEntity** ppNearbyPeds, const int iMaxNumPeds, CPed*& pAcquaintancePed,
-                                 int& iAcquaintancePedScanType);
-    void SetTimer(int32 msTime);
-    CTaskTimer* GetTimer()
-    {
-        return &m_timer;
-    }
-    bool IsScanPermitted(const CPed& ped) const;
-    static int ms_iAcquaintanceScanPeriod;
-    static int ms_iAcquaintanceLatencyPeriodDefinite;
-    static int ms_iAcquaintanceLatencyPeriodMaybe;
-
-protected:
-    int ScanAcquaintanceTypes(const CPed& ped, const int iAcquaintanceScanTypeExclusive, const int iAddedType, CPed* pOtherPed, CPed*& pAcquaintancePed,
-                              int& iAcquaintancePedScanType);
-    bool AddAcquaintanceEvent(const CPed& ped, const int iAcquaintanceType, CPed* pAcquaintancePed);
 };
 
 class CVehicleThreats
@@ -237,26 +159,11 @@ class CEventScanner
     friend class CPedIntelligence;
 
 public:
-    // ScanForEventsNow's iScanType: which scanner to run at once
-    enum
-    {
-        VEHICLE_POTENTIAL_COLLISION_SCAN,
-        BUILDING_POTENTIAL_COLLISION_SCAN,
-        OBJECT_POTENTIAL_COLLISION_SCAN,
-        PED_POTENTIAL_COLLISION_SCAN,
-        ATTRACTOR_SCAN,
-        PED_ACQUAINTANCE_SCAN,
-        SEXY_PED_SCAN,
-    };
-
 private:
-    int32 m_startTime;                                           // 0x00
-    CVehiclePotentialCollisionScanner m_vehicleCollisionScanner; // 0x04
-    CPedAcquaintanceScanner m_acquaintanceScanner;               // 0xac
+    int32 m_startTime; // 0x00
 public:
     CEventScanner();
     ~CEventScanner();
-    void ScanForEventsNow(const CPed& ped, const int iScanType);
     void ScanForEvents(CPed& ped);
     static uint32 m_sDeadPedWalkingTimer;
 };
@@ -898,10 +805,6 @@ public:
     }
     CTaskSimpleSwim* GetTaskSwim() const;
     void SetTaskDuckSecondary(uint16 nTime);
-    void SetPedThreatScannerActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle, const bool bActivatedDuringScriptCommands)
-    {
-        m_eventScanner.m_acquaintanceScanner.SetActivationState(bActivatedEverywhere, bActivatedInVehicle, bActivatedDuringScriptCommands);
-    }
     class CTaskSimpleHoldEntity* GetTaskHold(const bool bOnlyReturnSecondaryTask) const;
     class CTaskSimpleJetPack* GetTaskJetPack() const;
     class CTaskSimpleInAir* GetTaskInAir() const;

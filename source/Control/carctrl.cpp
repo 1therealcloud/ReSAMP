@@ -104,9 +104,6 @@ bool bSequenceOtherWay;
 // throughout it), so the swapped base and index may be its doing
 template int32 CPool<CVehicle, CHeli>::GetIndex(CVehicle* pT);
 
-// the player's horn makes peds this close (squared) think they might get run over
-static const float PED_HORN_DISTANCE_SQR = 49.0f;
-
 void CCarCtrl::Init()
 {
     int32 C;
@@ -911,15 +908,6 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& list, CVehicle* pVehicle, 
     VelFront = DotProduct(pVehicle->GetMatrix().GetForward(), pVehicle->m_vecMoveSpeed);
 
     float fBrakingMinDist = VelFront * 50.0f * 4.0f;
-    float fWarnPedMinDist = CMaths::Abs(VelFront) * 50.0f;
-
-    // Peds get out of the way (a potential-run-over event) of the player's car, aircraft, trains, physics cars and cars
-    // that don't stop for peds
-    bool bShouldBeAvoided =
-        pVehicle == FindPlayerVehicle() || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_PLANE ||
-        pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_HELI ||
-        (pVehicle->AutoPilot.DrivingMode != CAutoPilot::DRIVINGMODE_STOPFORCARS && pVehicle->AutoPilot.DrivingMode != CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS) ||
-        pVehicle->GetStatus() == STATUS_PHYSICS;
 
     CPtrNode* pNode = list.GetHeadPtr();
 
@@ -976,35 +964,6 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& list, CVehicle* pVehicle, 
                                         pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_BRAKE;
                                         pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + PED_STOP_TIME;
                                     }
-                                }
-                            }
-                        }
-                    }
-
-                    if (pEntity->GetIsTypePed())
-                    {
-                        CPed* pPed = (CPed*)pEntity;
-
-                        if (pVehicle == FindPlayerVehicle())
-                        {
-                            if (pVehicle->m_cHorn && (pPed->GetPosition() - pVehicle->GetPosition()).MagnitudeSqr() < PED_HORN_DISTANCE_SQR)
-                            {
-                                CEventPotentialGetRunOver new_event(pVehicle);
-                                pPed->GetPedIntelligence()->AddEvent(new_event, false);
-                            }
-                        }
-
-                        // the ped is on the side the car is moving towards
-                        if (bShouldBeAvoided && VelFront != 0.0f && (DotFront < 0.0f ? -1 : 1) == (VelFront < 0.0f ? -1 : 1))
-                        {
-                            if (CMaths::Abs(DotFront) > CarFrontSize && CMaths::Abs(VelFront) > CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed &&
-                                CMaths::Abs(DotFront) - CarFrontSize < fWarnPedMinDist)
-                            {
-                                DotSide = CMaths::Abs(DotProduct(pVehicle->GetMatrix().GetRight(), Delta));
-                                if (DotSide <= CarRightSize + PED_WARN_SIDE_MARGIN)
-                                {
-                                    CEventPotentialGetRunOver new_event(pVehicle);
-                                    pPed->GetPedIntelligence()->AddEvent(new_event, false);
                                 }
                             }
                         }

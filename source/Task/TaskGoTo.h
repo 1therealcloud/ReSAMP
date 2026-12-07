@@ -90,7 +90,6 @@ class CPed;
 #define WANDER_GANG_NEAR_TARGET_RANGE 5.0f
 #define WANDER_SEXY_CAR_MIN_VALUE 40000
 #define WANDER_SEXY_CAR_MIN_HEALTH 500.0f
-#define WANDER_CRIMINAL_STEAL_CAR_PROBABILITY 0.2f
 #define WANDER_PROSTITUTE_SURE_PUNTER_CAR_VALUE 50000 // a punter's car worth this always tempts
 
 // CTaskComplexGoToPointAnyMeans' wait before making the car, the door and entry-exit tasks', the slide's timeouts
@@ -101,9 +100,8 @@ class CPed;
 #define SLIDE_TO_COORD_TIMEOUT 2000
 #define SLIDE_TO_COORD_ANIM_TIMEOUT 500
 
-// CTaskComplexInvestigateDisturbance: the alert line's odds, the look (when the target is more than 45 degrees off) or
+// CTaskComplexInvestigateDisturbance: the look (when the target is more than 45 degrees off) or
 // duck, the turn, and the seek
-#define INVESTIGATE_ALERT_GENERIC_PROBABILITY 0.2f
 #define INVESTIGATE_LOOK_AT_MAX_DOT 0.707f
 #define INVESTIGATE_DUCK_TIME 5000
 #define INVESTIGATE_TURN_RATE 3.0f

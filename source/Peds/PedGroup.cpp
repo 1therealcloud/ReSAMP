@@ -1238,29 +1238,11 @@ CTaskAllocator* CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
         case CEventTypes::EVENT_LEADER_ENTRY_EXIT:
             pAllocator = ComputeResponseLeaderEnterExit(rEvent, pPedGroup, pOriginatorPed);
             break;
-        case CEventTypes::EVENT_ACQUAINTANCE_PED_HATE:
-        case CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE:
-            pAllocator = ComputeResponsePedThreat(rEvent, pPedGroup, pOriginatorPed);
-            break;
-        case CEventTypes::EVENT_ACQUAINTANCE_PED_LIKE:
-        case CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT:
-            pAllocator = ComputeResponsePedFriend(rEvent, pPedGroup, pOriginatorPed);
-            break;
-        case CEventTypes::EVENT_SEEN_COP:
-            pAllocator = ComputeResponseSeenCop(rEvent, pPedGroup, pOriginatorPed);
-            break;
         case CEventTypes::EVENT_DAMAGE:
             pAllocator = ComputeResponseDamage(rEvent, pPedGroup, pOriginatorPed);
             break;
-        case CEventTypes::EVENT_GUN_AIMED_AT:
-            pAllocator = ComputeResponseGunAimedAt(rEvent, pPedGroup, pOriginatorPed);
-            break;
         case CEventTypes::EVENT_DRAGGED_OUT_CAR:
             pAllocator = ComputeResponseDraggedOutCar(rEvent, pPedGroup, pOriginatorPed);
-            break;
-        case CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON:
-        case CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION:
-            pAllocator = ComputeResponseVehicleDamage(rEvent, pPedGroup, pOriginatorPed);
             break;
         case CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP:
         case CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP_GATHER:
@@ -1601,149 +1583,6 @@ CTaskAllocator* CGroupEventHandler::ComputeResponseLeaderEnterExit(const CEvent&
     return pAllocator;
 }
 
-CTaskAllocator* CGroupEventHandler::ComputeResponsePedThreat(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
-{
-    CTaskAllocator* pAllocator = NULL;
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    const CEventAcquaintancePed& rEventPedThreat = (const CEventAcquaintancePed&)rEvent;
-    const int iGroupTaskType = rEventPedThreat.GetResponseTaskType();
-    CPed* pThreatPed = rEventPedThreat.GetAcquaintancePed();
-    if (pThreatPed)
-    {
-        if (pPedGroup->GetGroupMembership()->IsMember(pThreatPed))
-            return NULL;
-        switch (iGroupTaskType)
-        {
-            case CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC:
-                pAllocator = ComputeKillThreatsBasicResponse(pPedGroup, pThreatPed, pOriginatorPed, false);
-                break;
-            case CTaskTypes::TASK_GROUP_FLEE_THREAT:
-                pAllocator = ComputeFleePedResponse(pPedGroup, pThreatPed, pOriginatorPed, false);
-                break;
-            case CTaskTypes::TASK_GROUP_STARE_AT_PED:
-                pAllocator = ComputeStareResponse(pPedGroup, pThreatPed, pOriginatorPed, 99999999, 0);
-                break;
-            case CTaskTypes::TASK_GROUP_HASSLE_THREAT:
-                pAllocator = ComputeHassleThreatResponse(pPedGroup, pThreatPed, pOriginatorPed, true);
-                break;
-            case CTaskTypes::TASK_GROUP_HASSLE_THREAT_PASSIVE:
-                pAllocator = ComputeHassleThreatResponse(pPedGroup, pThreatPed, pOriginatorPed, false);
-                break;
-            case CTaskTypes::TASK_GROUP_USE_MEMBER_DECISION:
-                pAllocator = ComputeMemberResponses(rEvent, pPedGroup, pOriginatorPed);
-                break;
-            case CTaskTypes::TASK_GROUP_DRIVEBY:
-                pAllocator = ComputeDrivebyResponse(pPedGroup, pThreatPed, pOriginatorPed);
-                break;
-            default:
-                break;
-        }
-    }
-    return pAllocator;
-}
-
-CTaskAllocator* CGroupEventHandler::ComputeResponsePedFriend(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
-{
-    CTaskAllocator* pAllocator = NULL;
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    const CEventAcquaintancePed& rEventPedFriend = (const CEventAcquaintancePed&)rEvent;
-    const int iGroupTaskType = rEventPedFriend.GetResponseTaskType();
-    CPed* pFriendPed = rEventPedFriend.GetAcquaintancePed();
-    if (pFriendPed)
-    {
-        if (pPedGroup == &CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup])
-            return NULL;
-        if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pFriendPed))
-            return NULL;
-        if (pFriendPed == pPedGroup->m_lastPedRespondedTo)
-            return NULL;
-        if (pPedGroup->GetGroupMembership()->IsMember(pFriendPed))
-            return NULL;
-        switch (iGroupTaskType)
-        {
-            case CTaskTypes::TASK_GROUP_PARTNER_DEAL:
-                pAllocator = ComputeDoDealResponse(pPedGroup, pFriendPed, pOriginatorPed);
-                break;
-            case CTaskTypes::TASK_GROUP_PARTNER_GREET:
-                pAllocator = ComputeGreetResponse(pPedGroup, pFriendPed, pOriginatorPed);
-                break;
-            default:
-                break;
-        }
-    }
-    return pAllocator;
-}
-
-CTaskAllocator* CGroupEventHandler::ComputeResponseSeenCop(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
-{
-    CTaskAllocator* pAllocator = NULL;
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    const CEventSeenCop& rEventSeenCop = (const CEventSeenCop&)rEvent;
-    const int iGroupTaskType = rEventSeenCop.GetResponseTaskType();
-    CPed* pInflictorPed = rEventSeenCop.GetAcquaintancePed();
-
-    switch (iGroupTaskType)
-    {
-        case CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC:
-            pAllocator = ComputeKillThreatsBasicResponse(pPedGroup, pInflictorPed, pOriginatorPed, false);
-            break;
-        case CTaskTypes::TASK_GROUP_FLEE_THREAT:
-            pAllocator = ComputeFleePedResponse(pPedGroup, pInflictorPed, pOriginatorPed, false);
-            break;
-        case CTaskTypes::TASK_GROUP_HAND_SIGNAL:
-            pAllocator = ComputeHandSignalResponse(pPedGroup, pInflictorPed, pOriginatorPed);
-            break;
-        default:
-            break;
-    }
-    return pAllocator;
-}
-
-CTaskAllocator* CGroupEventHandler::ComputeResponseGunAimedAt(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
-{
-    CTaskAllocator* pAllocator = NULL;
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    CEventGunAimedAt& rEventGunAimedAt = (CEventGunAimedAt&)rEvent;
-    CEntity* pInflictor = rEventGunAimedAt.GetSourceEntity();
-    if (pInflictor && pInflictor->GetType() == ENTITY_TYPE_PED)
-    {
-        CPed* pInflictorPed = (CPed*)pInflictor;
-
-        if (pPedGroup->GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP && pInflictorPed->IsPlayer())
-        {
-            CPed* pLeader = pPedGroup->GetGroupMembership()->GetLeader();
-            if (pLeader && !pLeader->GetWeapon()->IsTypeMelee())
-            {
-                if (!pLeader->GetPedIntelligence()->IsFriendlyWith(*pInflictorPed))
-                {
-                    rEventGunAimedAt.SetResponseTaskType(CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC);
-                }
-            }
-        }
-
-        const int iGroupTaskType = rEventGunAimedAt.GetResponseTaskType();
-        switch (iGroupTaskType)
-        {
-            case CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC:
-                pAllocator = ComputeKillThreatsBasicResponse(pPedGroup, pInflictorPed, pOriginatorPed, false);
-                break;
-            case CTaskTypes::TASK_GROUP_FLEE_THREAT:
-                pAllocator = ComputeFleePedResponse(pPedGroup, pInflictorPed, pOriginatorPed, false);
-                break;
-            case CTaskTypes::TASK_GROUP_USE_MEMBER_DECISION:
-                pAllocator = ComputeMemberResponses(rEvent, pPedGroup, pOriginatorPed);
-                break;
-            default:
-                break;
-        }
-    }
-    return pAllocator;
-}
-
 CTaskAllocator* CGroupEventHandler::ComputeResponseDraggedOutCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
 {
     CTaskAllocator* pAllocator = NULL;
@@ -1821,41 +1660,6 @@ CTaskAllocator* CGroupEventHandler::ComputeResponseDamage(const CEvent& rEvent, 
                 break;
             case CTaskTypes::TASK_GROUP_USE_MEMBER_DECISION:
                 pAllocator = ComputeMemberResponses(rEvent, pPedGroup, pOriginatorPed);
-                break;
-            default:
-                break;
-        }
-    }
-    return pAllocator;
-}
-
-CTaskAllocator* CGroupEventHandler::ComputeResponseVehicleDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
-{
-    CTaskAllocator* pAllocator = NULL;
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    const CEventVehicleDamage& rEventDamage = (const CEventVehicleDamage&)rEvent;
-    const int iGroupTaskType = rEventDamage.GetResponseTaskType();
-    CEntity* pInflictor = rEventDamage.GetInflictor();
-    if (pInflictor && pInflictor->GetType() == ENTITY_TYPE_PED)
-    {
-        CPed* pInflictorPed = (CPed*)pInflictor;
-        switch (iGroupTaskType)
-        {
-            case CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC:
-                pAllocator = ComputeKillThreatsBasicResponse(pPedGroup, pInflictorPed, pOriginatorPed, true);
-                break;
-            case CTaskTypes::TASK_GROUP_KILL_PLAYER_BASIC:
-                pAllocator = ComputeKillPlayerBasicResponse(pPedGroup, pInflictorPed, pOriginatorPed, true);
-                break;
-            case CTaskTypes::TASK_GROUP_FLEE_THREAT:
-                pAllocator = ComputeFleePedResponse(pPedGroup, pInflictorPed, pOriginatorPed, true);
-                break;
-            case CTaskTypes::TASK_GROUP_USE_MEMBER_DECISION:
-                pAllocator = ComputeMemberResponses(rEvent, pPedGroup, pOriginatorPed);
-                break;
-            case CTaskTypes::TASK_GROUP_DRIVEBY:
-                pAllocator = ComputeDrivebyResponse(pPedGroup, pInflictorPed, pOriginatorPed);
                 break;
             default:
                 break;
@@ -2183,9 +1987,6 @@ CTaskAllocator* CGroupEventHandler::ComputeDoDealResponse(CPedGroup* pPedGroup, 
     CTaskComplexPartnerDeal task("CompDoDealResp", pFriendPed, true, d, CVector(0.0f, 0.0f, 0.0f));
     pIntelligence->SetEventResponseTask(pMemberClosest, true, task, false, CTaskSimpleNone(), -1);
 
-    CEventCreatePartnerTask event(CTaskComplexPartner::PT_DRUG_DEAL, pMemberClosest, false, d);
-    pFriendPed->GetPedIntelligence()->AddEvent(event, false);
-
     for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         CPed* pMember = membership.GetMember(i);
@@ -2260,9 +2061,6 @@ CTaskAllocator* CGroupEventHandler::ComputeGreetResponse(CPedGroup* pPedGroup, C
     float d = 0.0f;
     CTaskComplexPartnerGreet task("CompGreetResp", pFriendPed, true, d, greetType, CVector(0.0f, 0.0f, 0.0f));
     pIntelligence->SetEventResponseTask(pMemberClosest, true, task, false, CTaskSimpleNone(), -1);
-
-    CEventCreatePartnerTask event(greetType + CTaskComplexPartner::PT_GREET_A, pMemberClosest, false, d);
-    pFriendPed->GetPedIntelligence()->AddEvent(event, false);
 
     for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {

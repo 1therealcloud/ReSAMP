@@ -75,7 +75,6 @@ uint32 CTaskComplexGangFollower::ms_nUseClimbing = 1;
 
 const float CTaskComplexProstituteSolicit::ms_fMaxSolicitDistanceSqr = 100.0f;
 const int CTaskComplexProstituteSolicit::ms_iGiveUpTime = 10000;
-const float CTaskComplexProstituteSolicit::ms_fMaxSolicitSpeedSqr = 4.0f;
 const float CTaskComplexProstituteSolicit::ms_fSlowEnoughSpeedForSexSqr = 0.5625f;
 const float CTaskComplexProstituteSolicit::ms_fMinSecludedDistForSexSqr = 400.0f;
 const float CTaskComplexProstituteSolicit::ms_fTooCloseDistForSexSqr = 56.25f;
@@ -273,8 +272,6 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* pPed)
                                 pPedToPassTo->Say(CONTEXT_GLOBAL_BOOZE_REQUEST, 0, 1.0f, false, false, false);
                             else if (pEntity->GetModelIndex() == MI_GANG_SMOKE)
                                 pPedToPassTo->Say(CONTEXT_GLOBAL_SPLIFF_REQUEST, 0, 1.0f, false, false, false);
-                            CEventPassObject event(pPed, false);
-                            pPedToPassTo->GetPedIntelligence()->AddEvent(event, false);
                             return new CTaskComplexPassObject(pPedToPassTo, true);
                         }
                     }
@@ -832,8 +829,6 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* pPed)
                                 else
                                     pPed->Say(CONTEXT_GLOBAL_SPLIFF_RECEIVE, GANG_PASS_OBJECT_SAY_DELAY, 1.0f, false, false, false);
                             }
-                            CEventPassObject event(pPed, false);
-                            pPedToPassTo->GetPedIntelligence()->AddEvent(event, false);
                             return new CTaskComplexPassObject(pPedToPassTo, true);
                         }
                     }

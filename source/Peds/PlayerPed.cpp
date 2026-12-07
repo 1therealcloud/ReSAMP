@@ -1387,21 +1387,6 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
             {
                 if (GetWeapon()->GetWeaponType() != WEAPONTYPE_PISTOL_SILENCED)
                     Say(CONTEXT_GLOBAL_PULL_GUN, 0, 1.0f, false, false, false);
-
-                CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pTarget);
-                if (pPedGroup)
-                {
-                    if (!CPedGroups::AreInSameGroup(pTarget, this))
-                    {
-                        CEventGroupEvent groupEvent(pTarget, new CEventGunAimedAt(this));
-                        pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
-                    }
-                }
-                else
-                {
-                    CEventGunAimedAt event(this);
-                    pTarget->GetPedIntelligence()->AddEvent(event, false);
-                }
             }
         }
     }

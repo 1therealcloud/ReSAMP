@@ -849,21 +849,6 @@ void CTaskSimpleFight::FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHi
     }
     else
         pHitCar->VehicleDamage(FIGHT_CAR_DAMAGE_MULT * (pHitCar->pHandling->fMass) * fStrikeDamage, nColPieceType, pPed, &vecHitPoint, &vecDelta, weaponType);
-    if (pHitCar->pDriver)
-    {
-        CEventVehicleDamageWeapon eventVehicleDamage(pHitCar, pPed, WEAPONTYPE_BASEBALLBAT);
-        pHitCar->pDriver->GetPedIntelligence()->AddEvent(eventVehicleDamage, false);
-    }
-    int i;
-    for (i = 0; i < pHitCar->m_nMaxPassengers; i++)
-    {
-        CPed* pPassenger = pHitCar->pPassengers[i];
-        if (pPassenger)
-        {
-            CEventVehicleDamageWeapon eventVehicleDamage(pHitCar, pPed, WEAPONTYPE_BASEBALLBAT);
-            pPassenger->GetPedIntelligence()->AddEvent(eventVehicleDamage, false);
-        }
-    }
     HealthAfter = pHitCar->m_nHealth;
     if (HealthAfter < HealthBefore)
     {
@@ -1376,10 +1361,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed* pPed, const int iPriority, 
     {
         if (pEvent->GetEventPriority() < E_PRIORITY_PED_LIKE)
             return false;
-        if (pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PED || pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER ||
-            pEvent->GetEventType() == CEventTypes::EVENT_PLAYER_COLLISION_WITH_PED)
-            return false;
-        else if (pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_COLLISION)
+        if (pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_COLLISION)
         {
             if (m_pTargetEntity == NULL)
                 return true;
@@ -4128,12 +4110,6 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* pPed)
             SetShotFiredByPlayerFlag(false);
         }
     }
-    if (m_pTargetPed && m_pTargetPed->m_pEntityStandingOn && pPed->m_pEntityStandingOn &&
-        m_pTargetPed->m_pEntityStandingOn->GetAreaCode() != pPed->m_pEntityStandingOn->GetAreaCode())
-    {
-        CEventAreaCodes event(m_pTargetPed);
-        pPed->GetPedIntelligence()->AddEvent(event, false);
-    }
     if (newTaskType != CTaskTypes::TASK_NONE && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
     {
         pNewSubTask = CreateSubTask(newTaskType, pPed);
@@ -4191,7 +4167,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* pPed)
         vDiff.Normalise();
         const CVector& vForward = pPed->GetMatrix().GetForward();
         const float fDot = DotProduct(vForward, vDiff);
-        if (pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pTargetPed, true) > 0.0f && fDot > CPedAcquaintanceScanner::ms_fThresholdDotProduct)
+        if (pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pTargetPed, true) > 0.0f && fDot > 0.0f)
         {
             m_iCantSeePedStartTime = -1;
             m_vecLastPositionSeen = m_pTargetPed->GetPosition();
@@ -4449,8 +4425,6 @@ CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed()
 
 bool CTaskComplexKillPedOnFootArmed::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    if (iPriority == ABORT_PRIORITY_URGENT && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_GUN_AIMED_AT && ((CEventGunAimedAt*)pEvent)->GetAggressorPed() == m_pTargetPed)
-        return false;
     if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
         return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
     return false;
@@ -5994,13 +5968,6 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed* pPed, const int iPriority,
                 }
             }
         }
-        // nor for walking into it
-        if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE)
-        {
-            CEventPotentialWalkIntoVehicle* pEventPotVehCol = (CEventPotentialWalkIntoVehicle*)pEvent;
-            if (m_pTargetVehicle && pEventPotVehCol->GetThreatVehicle() == m_pTargetVehicle)
-                return false;
-        }
         return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, pEvent);
     }
     else
@@ -6500,60 +6467,6 @@ CTask* CTaskComplexRoadRage::CreateSubTask(int iSubTaskType, CPed* pPed) const
             return NULL;
     }
     return NULL;
-}
-
-CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(const uint32 nDuckingConditions, const uint32 nTimeToDuck, const uint32 nPercentageDuckChance) :
-    CTaskComplex(), m_nDuckingConditions(nDuckingConditions), m_nTimeToDuck(nTimeToDuck), m_nPercentageDuckChance(nPercentageDuckChance)
-{}
-
-CTaskComplexKillAllThreats::~CTaskComplexKillAllThreats() {}
-
-CTask* CTaskComplexKillAllThreats::CreateNextSubTask(CPed* pPed)
-{
-    // the original has the stand-still case (CreateFirstSubTask's fallback) and sets NULL in each branch
-    CTask* pNextSubTask = NULL;
-    switch (m_pSubTask->GetTaskType())
-    {
-        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-            pNextSubTask = NULL;
-            break;
-        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-        {
-            CPed* pThreatPed = GetNextThreatPed(*pPed);
-            if (pThreatPed)
-                pNextSubTask =
-                    new CTaskComplexKillPedOnFoot(pThreatPed, -1, m_nDuckingConditions, m_nTimeToDuck, m_nPercentageDuckChance, CTaskComplexKillPedOnFoot::COMPETENCE_AVERAGE);
-            else
-                pNextSubTask = NULL;
-            break;
-        }
-    }
-    return pNextSubTask;
-}
-
-CTask* CTaskComplexKillAllThreats::CreateFirstSubTask(CPed* pPed)
-{
-    CPed* pThreatPed = GetNextThreatPed(*pPed);
-    if (pThreatPed)
-        return new CTaskComplexKillPedOnFoot(pThreatPed, -1, m_nDuckingConditions, m_nTimeToDuck, m_nPercentageDuckChance, CTaskComplexKillPedOnFoot::COMPETENCE_AVERAGE);
-    return new CTaskSimpleStandStill(0, false, false, 8.0f);
-}
-
-CPed* CTaskComplexKillAllThreats::GetNextThreatPed(CPed& ped) const
-{
-    CPedIntelligence* pPedIntelligence = ped.GetPedIntelligence();
-    CEntity** ppNearbyPeds = pPedIntelligence->GetNearbyPeds();
-    const int iMaxNumPeds = 16;
-    CPed* pThreatPed = NULL;
-    int iThreatPedAcquaintanceType;
-    CPedAcquaintanceScanner scanner(true, false, false);
-    scanner.FindClosestAcquaintance(ped, ACQUAINTANCE_TYPE_PED_HATE, ppNearbyPeds, iMaxNumPeds, pThreatPed, iThreatPedAcquaintanceType);
-    return pThreatPed;
-}
-
-CTask* CTaskComplexKillAllThreats::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
 }
 
 CTaskComplexKillPedGroupOnFoot::CTaskComplexKillPedGroupOnFoot(const int iGroupID, CPed* pStartPed) : CTaskComplex(), m_iGroupID(iGroupID), m_pCurrentPed(pStartPed)

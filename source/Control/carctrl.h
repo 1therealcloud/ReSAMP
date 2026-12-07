@@ -84,7 +84,6 @@
 #define PED_WAIT_DIST 4.0f
 #define PED_BRAKE_DIST 2.5f
 #define PED_STOP_TIME 4000
-#define PED_WARN_SIDE_MARGIN 0.35f
 #define CAR_COLLISION_SLOW_TIME 1.5f // a collision this soon (in frames per unit speed) slows us
 #define CAR_JAM_TIME 15000
 #define CAR_JAM_AVOID_TIME 1000
