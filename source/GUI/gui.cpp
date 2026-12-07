@@ -320,7 +320,6 @@ static void GuiDrawOverlay()
     if (pNetGame)
     {
         ClientDrawPlayerTags();
-        ClientDrawLabels();
         ClientDrawDebugLabels();
 
         // the scoreboard, or the stats while F5 or F10 is held, is all that gets drawn

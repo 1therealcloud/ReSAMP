@@ -98,17 +98,27 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, uint32 co
     }
 }
 
-// shared walk over visible remote players
-template <typename F>
-static void ForEachTaggedPlayer(F draw)
+// a tagged player as found this frame
+struct TaggedPlayer
+{
+    int id;
+    CRemotePlayer* remote;
+    CVector position;
+    float distance;
+};
+
+// optimisation: the bars and the labels share one walk, samp's two passes each did the bone and the line of sight
+// test for every player in range, the same answer twice a frame
+static int FindTaggedPlayers(TaggedPlayer* tagged)
 {
     if (!pNetGame || !pNetGame->GetSettings()->bShowNameTags || !pPlayerTags)
-        return;
+        return 0;
     CPlayerPool* players = pNetGame->GetPlayerPool();
     if (!players || !FindPlayerPed())
-        return;
+        return 0;
     CVector camera = TheCamera.GetPosition();
     float drawDistance = pNetGame->GetSettings()->fNameTagDrawDistance;
+    int count = 0;
     for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
     {
         CRemotePlayer* remote = players->GetSlotState((uint16)id) ? players->GetAt((uint16)id) : nullptr;
@@ -125,29 +135,33 @@ static void ForEachTaggedPlayer(F draw)
         CVector position(bone.x, bone.y, bone.z);
         if (!CWorld::GetIsLineOfSightClear(camera, position, true, false, false, true, false, false, false))
             continue;
-        draw(id, players, remote, position, distance);
+        tagged[count++] = {id, remote, position, distance};
     }
+    return count;
 }
 
 void ClientDrawPlayerTags()
 {
     ZoneScoped;
-    pPlayerTags->BeginHealthBar();
-    ForEachTaggedPlayer([](int, CPlayerPool*, CRemotePlayer* remote, const CVector& position, float distance) {
-        pPlayerTags->DrawHealthBar(&position, remote->GetReportedHealth(), remote->GetReportedArmour(), distance);
-    });
-    pPlayerTags->EndHealthBar();
-}
+    static TaggedPlayer tagged[MAX_PLAYERS];
+    int count = FindTaggedPlayers(tagged);
+    if (!count)
+        return;
+    CPlayerPool* players = pNetGame->GetPlayerPool();
 
-void ClientDrawLabels()
-{
-    ZoneScoped;
+    pPlayerTags->BeginHealthBar();
+    for (int i = 0; i < count; i++)
+        pPlayerTags->DrawHealthBar(&tagged[i].position, tagged[i].remote->GetReportedHealth(), tagged[i].remote->GetReportedArmour(), tagged[i].distance);
+    pPlayerTags->EndHealthBar();
+
     pPlayerTags->BeginLabel();
-    ForEachTaggedPlayer([](int id, CPlayerPool* players, CRemotePlayer* remote, const CVector& position, float distance) {
+    for (int i = 0; i < count; i++)
+    {
         // a utf-8 name of up to 24 characters and the id
         char name[24 * 4 + 16];
-        snprintf(name, sizeof(name), "%s (%d)", players->GetPlayerName((uint16)id), id);
-        pPlayerTags->DrawLabel(&position, name, remote->GetPlayerColorAsARGB(), distance, pNetGame->ShowNameTagStatus(), remote->IsPaused() ? 2 : 0);
-    });
+        snprintf(name, sizeof(name), "%s (%d)", players->GetPlayerName((uint16)tagged[i].id), tagged[i].id);
+        pPlayerTags->DrawLabel(&tagged[i].position, name, tagged[i].remote->GetPlayerColorAsARGB(), tagged[i].distance, pNetGame->ShowNameTagStatus(),
+                               tagged[i].remote->IsPaused() ? 2 : 0);
+    }
     pPlayerTags->EndLabel();
 }

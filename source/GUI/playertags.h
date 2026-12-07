@@ -19,6 +19,5 @@ public:
 
 // walk the player pool and draw tags, called once per frame by the gui
 void ClientDrawPlayerTags();
-void ClientDrawLabels();
 
 extern CPlayerTags* pPlayerTags;
