@@ -52,8 +52,6 @@
 #define CAR_DRIVE_GANG_DRIVEBY_ABORT_RANGE 100.0f         // real name unknown
 #define CAR_DRIVE_GANG_DRIVEBY_FREQUENCY 100              // real name unknown
 #define CAR_DRIVE_SMOKE_ODDS 60                           // real name unknown
-#define CAR_DRIVE_DRIVERLESS_PASSENGER_WAIT_TIME 4000     // real name unknown
-#define CAR_DRIVE_DRIVERLESS_PASSENGER_CRUISE_SPEED 10.0f // real name unknown
 #define CAR_DRIVE_PASSENGER_REMARK_FRAMES 16384           // real name unknown
 #define CAR_DRIVE_PASSENGER_FAST_SPEED 0.7f               // real name unknown
 #define CAR_DRIVE_PASSENGER_SLOW_SPEED 0.1f               // real name unknown
@@ -409,28 +407,27 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
 };
 
-// 0x60 bytes
+// 0x54 bytes
 class CTaskSimpleCarDrive : public CTaskSimple
 {
 public:
     CVehicle* m_pTargetVehicle;               // 0x08
     CAnimBlendAssociation* m_pAnimCloseDoor;  // 0x0c
     CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x10
-    CTaskTimer m_passengerTimer;              // 0x14
 private:
-    int32 m_bopStartTime;                 // 0x20
-    int32 m_currBopTime;                  // 0x24
-    int32 m_bopPhase;                     // 0x28
-    float m_currBop;                      // 0x2c
-    int32 m_currBopSide;                  // 0x30
-    int32 m_headBopStartTime;             // 0x34
-    int32 m_headBopType;                  // 0x38
-    float m_currHeadBop;                  // 0x3c
-    float m_headBopDepth;                 // 0x40
-    float m_headBopBlend;                 // 0x44
-    int32 m_armBopStartTime;              // 0x48
-    uint32 m_nUpsideDownCounter;          // 0x4c
-    uint8 m_isHeadBopActive : 1;          // 0x50
+    int32 m_bopStartTime;                 // 0x14
+    int32 m_currBopTime;                  // 0x18
+    int32 m_bopPhase;                     // 0x1c
+    float m_currBop;                      // 0x20
+    int32 m_currBopSide;                  // 0x24
+    int32 m_headBopStartTime;             // 0x28
+    int32 m_headBopType;                  // 0x2c
+    float m_currHeadBop;                  // 0x30
+    float m_headBopDepth;                 // 0x34
+    float m_headBopBlend;                 // 0x38
+    int32 m_armBopStartTime;              // 0x3c
+    uint32 m_nUpsideDownCounter;          // 0x40
+    uint8 m_isHeadBopActive : 1;          // 0x44
     uint8 m_isArmBopActive : 1;
     uint8 m_bDriveAnyCar : 1;
     uint8 m_bFirstTime : 1;
@@ -500,85 +497,4 @@ public:
             return true;
         return CTaskSimpleCarDrive::ProcessPed(pPed);
     }
-};
-
-class CTaskComplexCarDrive : public CTaskComplex
-{
-protected:
-    CVehicle* m_pVehicle;            // 0x0c
-    float m_fCruiseSpeed;            // 0x10
-    int m_iDesiredCarModel;          // 0x14
-    int m_iDrivingStyle;             // 0x18
-    bool m_bAsDriver;                // 0x1c
-    mutable int8 m_origDrivingMode;  // 0x1d
-    mutable int8 m_origMission;      // 0x1e
-    mutable uint8 m_origCruiseSpeed; // 0x1f
-    mutable bool m_bIsCarSetUp;      // 0x20
-public:
-    CTaskComplexCarDrive(CVehicle*);
-    virtual ~CTaskComplexCarDrive();
-    virtual CTask* Clone() const
-    {
-        CTaskComplexCarDrive* p = new CTaskComplexCarDrive(m_pVehicle, m_fCruiseSpeed, m_iDesiredCarModel, m_iDrivingStyle);
-        p->m_bAsDriver = m_bAsDriver;
-        return p;
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_DRIVE;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    void SetAsDriver(const bool b)
-    {
-        m_bAsDriver = b;
-    }
-
-protected:
-    CTaskComplexCarDrive(CVehicle*, const float, const int, const int);
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
-    virtual void SetUpCar() const;
-    virtual CTask* CreateSubTaskCannotGetInCar(CPed* pPed) const;
-    virtual CTask* Drive(CPed* pPed);
-};
-
-class CTaskComplexCarDriveWander : public CTaskComplexCarDrive
-{
-public:
-    CTaskComplexCarDriveWander(CVehicle*, const int, const float);
-    virtual ~CTaskComplexCarDriveWander();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexCarDriveWander(m_pVehicle, m_iDrivingStyle, m_fCruiseSpeed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_WANDER;
-    }
-    virtual CTask* CreateSubTaskCannotGetInCar(CPed* pPed) const;
-
-private:
-    virtual void SetUpCar() const;
-};
-
-// 0x0c bytes
-class CTaskComplexEnterAnyCarAsDriver : public CTaskComplex
-{
-public:
-    CTaskComplexEnterAnyCarAsDriver();
-    virtual ~CTaskComplexEnterAnyCarAsDriver();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexEnterAnyCarAsDriver();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_ENTER_ANY_CAR_AS_DRIVER;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    // libGTASA's DWARF declares this (TaskCar.h:1849); no libGTASA unit defines it
-    static CTask* CreateTask();
 };

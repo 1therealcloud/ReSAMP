@@ -2915,65 +2915,6 @@ CTask* CTaskComplexGetOnBoatSeat::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskSimpleCreateCarAndGetIn::CTaskSimpleCreateCarAndGetIn(const CVector& vPedPos, const int iDesiredCarModel) :
-    CTaskSimple(), m_vPedPos(vPedPos), m_iDesiredCarModel(iDesiredCarModel), m_pVehicle(NULL)
-{}
-
-CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn()
-{
-    if (m_pVehicle)
-    {
-        CCarCtrl::CleanUpThisVehicle(m_pVehicle);
-    }
-}
-
-bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed* pPed)
-{
-    const CNodeAddress ResultNode = ThePaths.FindNodeClosestToCoors(m_vPedPos, 0, PF_HUGE_DIST, true, true, false, false, false);
-    bool bSuccess;
-    CVector vPos = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
-    if (!bSuccess)
-    {
-        if (!m_timer.IsSet())
-            m_timer.Set(CTimer::GetTimeInMilliseconds(), CREATE_CAR_NO_NODE_GIVE_UP_TIME);
-        if (m_timer.IsOutOfTime())
-            return true;
-        return false;
-    }
-    m_timer.Unset();
-    m_vPos = vPos;
-    const float fNominalCarRadius = 3.0f;
-    if (!m_pVehicle)
-    {
-        if (TheCamera.IsSphereVisible(m_vPos, fNominalCarRadius) ||
-            TheCamera.IsSphereVisible(pPed->GetPosition(), CModelInfo::GetBoundingBox(pPed->GetModelIndex()).GetBoundRadius()))
-            return true;
-        if (!CPedPlacement::IsPositionClearForPed(pPed->GetPosition(), fNominalCarRadius, -1, NULL, true, true, true))
-            return true;
-    }
-    CTaskSimpleStandStill standStill(0, false, false, 8.0f);
-    standStill.ProcessPed(pPed);
-    if (!CStreaming::HasModelLoaded(m_iDesiredCarModel))
-    {
-        CStreaming::RequestModel(m_iDesiredCarModel, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
-        return false;
-    }
-    if (!m_pVehicle)
-    {
-        m_pVehicle = CCarCtrl::CreateCarForScript(m_iDesiredCarModel, m_vPos, true);
-        CTaskSimpleCarSetPedInAsDriver taskCarSetIn(m_pVehicle, NULL);
-        taskCarSetIn.SetIsWarpingPedIntoCar();
-        taskCarSetIn.ProcessPed(pPed);
-    }
-    if (!m_pVehicle->GetIsStatic())
-    {
-        CCarCtrl::CleanUpThisVehicle(m_pVehicle);
-        m_pVehicle = NULL;
-        return true;
-    }
-    return false;
-}
-
 CTaskSimpleWaitUntilPedIsOutCar::CTaskSimpleWaitUntilPedIsOutCar(CPed* pTargetPed, const CVector& vDir) : CTaskSimple(), m_pTargetPed(pTargetPed), m_vDir(vDir), m_bFirstTime(true)
 {
     if (m_pTargetPed)
