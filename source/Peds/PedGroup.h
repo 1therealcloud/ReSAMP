@@ -276,7 +276,6 @@ protected:
     static CTaskAllocator* ComputeResponsePedFriend(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseSeenCop(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeResponseSexyPed(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseGunAimedAt(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseDraggedOutCar(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseVehicleDamage(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);

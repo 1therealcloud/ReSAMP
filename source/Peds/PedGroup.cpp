@@ -1252,9 +1252,6 @@ CTaskAllocator* CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
         case CEventTypes::EVENT_DAMAGE:
             pAllocator = ComputeResponseDamage(rEvent, pPedGroup, pOriginatorPed);
             break;
-        case CEventTypes::EVENT_SEXY_PED:
-            pAllocator = ComputeResponseSexyPed(rEvent, pPedGroup, pOriginatorPed);
-            break;
         case CEventTypes::EVENT_GUN_AIMED_AT:
             pAllocator = ComputeResponseGunAimedAt(rEvent, pPedGroup, pOriginatorPed);
             break;
@@ -1701,37 +1698,6 @@ CTaskAllocator* CGroupEventHandler::ComputeResponseSeenCop(const CEvent& rEvent,
             break;
         default:
             break;
-    }
-    return pAllocator;
-}
-
-CTaskAllocator* CGroupEventHandler::ComputeResponseSexyPed(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
-{
-    CTaskAllocator* pAllocator = NULL;
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    const CEventSexyPed& rEventSexyPed = (const CEventSexyPed&)rEvent;
-    const int iGroupTaskType = rEventSexyPed.GetResponseTaskType();
-    CPed* pSexyPed = rEventSexyPed.GetSexyPed();
-    if (pSexyPed)
-    {
-        if (pPedGroup->GetGroupMembership()->IsMember(pSexyPed) || pPedGroup == &CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup] ||
-            CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pSexyPed))
-            return NULL;
-        switch (iGroupTaskType)
-        {
-            case CTaskTypes::TASK_GROUP_STARE_AT_PED:
-            {
-                int32 timeout = CGeneral::GetRandomNumberInRange(3000, 5000);
-                pAllocator = ComputeStareResponse(pPedGroup, pSexyPed, pOriginatorPed, timeout, 1000);
-                break;
-            }
-            case CTaskTypes::TASK_GROUP_HASSLE_SEXY_PED:
-                pAllocator = ComputeHassleSexyPedResponse(pPedGroup, pSexyPed, pOriginatorPed);
-                break;
-            default:
-                break;
-        }
     }
     return pAllocator;
 }

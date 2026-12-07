@@ -59,8 +59,6 @@ const float CEventVehicleCollision::ms_fMaxPlayerImpulse = 20.0f;
 const float CEventVehicleCollision::ms_fHighDamageImpulseThreshold = 13.0f;
 const float CEventVehicleCollision::ms_fLowDamageImpulseThreshold = 5.0f;
 
-const float CEventPedCollisionWithPed::ms_fPedBrushKnockdown = 1.5f;
-
 const float CEventObjectCollision::ms_fStraightAheadDotProduct = 0.9397f;
 
 const float CEventBuildingCollision::ms_fMaxTreatBuildingAsObjectSize = 6.0f;
@@ -555,21 +553,6 @@ bool CEventVehicleCollision::TakesPriorityOver(const CEvent& otherEvent) const
     return true;
 }
 
-CEventPedCollisionWithPed::CEventPedCollisionWithPed(const uint16 nPieceType, const float fImpulseMagnitude, const CPed* pPed, const CVector& vNormal, const CVector& vPos,
-                                                     const int iPedMoveState, const int iOtherPedMoveState) :
-    CEvent(), m_iPieceType(nPieceType), m_fImpulseMagnitude(fImpulseMagnitude), m_pOtherPed((CPed*)pPed), m_vNormal(vNormal), m_vPos(vPos), m_iPedMoveState(iPedMoveState),
-    m_iOtherPedMoveState(iOtherPedMoveState)
-{
-    if (m_pOtherPed)
-        REGISTER_REFERENCE(m_pOtherPed, (CEntity**)&m_pOtherPed);
-}
-
-CEventPedCollisionWithPed::~CEventPedCollisionWithPed()
-{
-    if (m_pOtherPed)
-        m_pOtherPed->CleanUpOldReference((CEntity**)&m_pOtherPed);
-}
-
 bool CEventVehicleCollision::AffectsPed(CPed* pPed) const
 {
     if (!pPed->IsAlive())
@@ -635,59 +618,6 @@ bool CEventVehicleCollision::AffectsPed(CPed* pPed) const
             if (pTaskComplexHitPedWithCar->GetVehicle() == m_pVehicle)
                 return false;
         }
-    }
-    return true;
-}
-
-bool CEventPedCollisionWithPed::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    if (CEventHandler::IsTemporaryEvent(otherEvent))
-        return true;
-    return CEvent::TakesPriorityOver(otherEvent);
-}
-
-bool CEventPedCollisionWithPed::AffectsPed(CPed* pPed) const
-{
-    if (!pPed->IsAlive() || pPed->m_pAttachToEntity)
-        return false;
-    if (!m_pOtherPed)
-        return false;
-    if (pPed->m_nPedFlags.bInVehicle || m_pOtherPed->m_nPedFlags.bInVehicle)
-        return false;
-    if (m_pOtherPed->GetPedIntelligence()->GetStaticCounter() > CPedIntelligence::ms_iStaticCounterStuckCount)
-        return false;
-    if (pPed->GetPedIntelligence()->IsThreatenedBy(*m_pOtherPed))
-        return false;
-    const int moveState = m_iPedMoveState;
-    if (moveState < PEDMOVE_WALK)
-    {
-        CPedGroup* pGroup = CPedGroups::GetPedsGroup(m_pOtherPed);
-        if (!pGroup || !pGroup->GetGroupMembership()->IsLeader(m_pOtherPed))
-            return false;
-    }
-    if (DotProduct(m_vNormal, pPed->GetMatrix().GetForward()) > -0.5f)
-        return false;
-    CTask* pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_DEAL);
-    if (!pTask)
-        pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_GREET);
-    if (pTask)
-    {
-        CTask* pTask2 = m_pOtherPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_DEAL);
-        if (!pTask2)
-            pTask2 = m_pOtherPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_GREET);
-        if (pTask2 && pTask->GetTaskType() == pTask2->GetTaskType())
-            return false;
-    }
-    if (pPed->GetPedIntelligence()->GetTaskActive() && pPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING)
-    {
-        CTaskComplexAvoidOtherPedWhileWandering* p = (CTaskComplexAvoidOtherPedWhileWandering*)pPed->GetPedIntelligence()->GetTaskActive();
-        if (p->GetOtherPed() == m_pOtherPed)
-            return false;
-    }
-    {
-        CTaskComplexKillPedOnFoot* pTaskKill = (CTaskComplexKillPedOnFoot*)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-        if (pTaskKill && pTaskKill->GetTargetPed() == m_pOtherPed && pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL))
-            return false;
     }
     return true;
 }
@@ -773,20 +703,6 @@ bool CEventBuildingCollision::AffectsPed(CPed* pPed) const
     float fDot = DotProduct(vPedForward, vNormal);
     if (fDot > -0.422f)
         return false;
-    if (pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_BUILDING_COLLISION)
-    {
-        CEvent* pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
-        CEventPotentialWalkIntoBuilding* pCurrentEventBuilding = (CEventPotentialWalkIntoBuilding*)pCurrentEvent;
-        if (pCurrentEventBuilding->GetBuilding() == m_pBuilding && fDot > -0.5f)
-            return false;
-    }
-    if (pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_POTENTIAL_WALK_INTO_BUILDING)
-    {
-        CEvent* pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
-        CEventPotentialWalkIntoBuilding* pCurrentEventBuilding = (CEventPotentialWalkIntoBuilding*)pCurrentEvent;
-        if (pCurrentEventBuilding->GetBuilding() == m_pBuilding && fDot > -0.5f)
-            return false;
-    }
     CTask* pTaskClimb = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CLIMB);
     if (pTaskClimb)
         return false;
@@ -2073,113 +1989,6 @@ bool CEventPotentialWalkIntoVehicle::TakesPriorityOver(const CEvent& otherEvent)
     return true;
 }
 
-CEventPotentialWalkIntoObject::CEventPotentialWalkIntoObject(CObject* pObject, const int iMoveState) : CEventEditableResponse(), m_pObject(pObject), m_iMoveState(iMoveState)
-{
-    if (m_pObject)
-        REGISTER_REFERENCE(m_pObject, (CEntity**)&m_pObject);
-}
-
-CEventPotentialWalkIntoObject::~CEventPotentialWalkIntoObject()
-{
-    if (m_pObject)
-        m_pObject->CleanUpOldReference((CEntity**)&m_pObject);
-}
-
-bool CEventPotentialWalkIntoObject::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsPlayer() || !pPed->IsAlive())
-        return false;
-    if (!m_pObject || m_iMoveState == PEDMOVE_STILL)
-        return false;
-    if (pPed->m_pAttachToEntity)
-        return false;
-    if (m_pObject->m_pAttachToEntity == pPed)
-        return false;
-    if (m_pObject->m_nPhysicalFlags.bDoorPhysics)
-        return false;
-    // a flat or empty collision box isn't worth walking round
-    const CVector& vMin = CModelInfo::GetColModel(m_pObject->GetModelIndex()).GetBoundBoxMin();
-    const CVector& vMax = CModelInfo::GetColModel(m_pObject->GetModelIndex()).GetBoundBoxMax();
-    if (vMax.x - vMin.x < 0.01f || vMax.y - vMin.y < 0.01f || vMax.z - vMin.z < 0.01f)
-        return false;
-    const CTask* pTask = pPed->GetPedIntelligence()->GetTaskActive();
-    if (pTask)
-    {
-        if (pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_ENTITY)
-        {
-            const CTaskComplexAvoidEntity* pTaskAvoidEntity = (const CTaskComplexAvoidEntity*)pTask;
-            if (pTaskAvoidEntity->GetEntity() == m_pObject)
-                return false;
-        }
-        if (pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WALK_ROUND_OBJECT)
-        {
-            const CTaskComplexWalkRoundObject* pTaskWalkRoundObject = (const CTaskComplexWalkRoundObject*)pTask;
-            if (pTaskWalkRoundObject->GetObject() == m_pObject)
-                return false;
-        }
-    }
-    return true;
-}
-
-bool CEventPotentialWalkIntoObject::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
-CEventPotentialWalkIntoPed::CEventPotentialWalkIntoPed(CPed* pOtherPed, const CVector& vTarget, const int iMoveState) :
-    CEventEditableResponse(), m_pOtherPed(pOtherPed), m_vTarget(vTarget), m_iMoveState(iMoveState)
-{
-    REGISTER_REFERENCE(m_pOtherPed, (CEntity**)&m_pOtherPed);
-}
-
-CEventPotentialWalkIntoPed::~CEventPotentialWalkIntoPed()
-{
-    if (m_pOtherPed)
-        m_pOtherPed->CleanUpOldReference((CEntity**)&m_pOtherPed);
-}
-
-bool CEventPotentialWalkIntoPed::AffectsPed(CPed* pPed) const
-{
-    if (!pPed->IsAlive())
-        return false;
-    if (!m_pOtherPed)
-        return false;
-    if (m_iMoveState == PEDMOVE_STILL)
-        return false;
-    CTask* pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_DEAL);
-    if (!pTask)
-        pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE);
-    if (!pTask)
-        pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_GREET);
-    if (pTask)
-    {
-        CTask* pTask2 = m_pOtherPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_DEAL);
-        if (!pTask2)
-            pTask2 = m_pOtherPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE);
-        if (!pTask2)
-            pTask2 = m_pOtherPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_GREET);
-        if (pTask2 && pTask->GetTaskType() == pTask2->GetTaskType())
-            return false;
-    }
-    pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_FOLLOW_PED_FOOTSTEPS);
-    if (pTask && ((CTaskComplexFollowPedFootsteps*)pTask)->GetTargetPed() == m_pOtherPed)
-        return false;
-    const CTask* killTask = pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-    if (killTask && ((CTaskComplexKillPedOnFoot*)killTask)->GetTargetPed() == m_pOtherPed)
-        return false;
-    pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
-    if (!pTask || !CTask::IsGoToTask(pTask))
-        return false;
-    return true;
-}
-
-bool CEventPotentialWalkIntoPed::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    if (CEventHandler::IsTemporaryEvent(otherEvent))
-        return true;
-    return CEvent::TakesPriorityOver(otherEvent);
-}
-
 CEventPedEnteredMyVehicle::CEventPedEnteredMyVehicle(const CPed* pPedThatEnteredVehicle, const CVehicle* pVehicle, const int iTargetDoor) :
     CEventEditableResponse(), m_pPedThatEnteredVehicle((CPed*)pPedThatEnteredVehicle), m_pVehicle((CVehicle*)pVehicle), m_iTargetDoor(iTargetDoor)
 {
@@ -2230,42 +2039,6 @@ bool CEventChatPartner::AffectsPed(CPed* pPed) const
     if (pPed->IsAlive() && m_pOtherPed)
         return true;
     return false;
-}
-
-CEventSexyPed::CEventSexyPed(CPed* pSexyPed) : CEventEditableResponse(), m_pSexyPed(pSexyPed)
-{
-    if (m_pSexyPed)
-        REGISTER_REFERENCE(m_pSexyPed, (CEntity**)&m_pSexyPed);
-}
-
-CEventSexyPed::~CEventSexyPed()
-{
-    if (m_pSexyPed)
-        m_pSexyPed->CleanUpOldReference((CEntity**)&m_pSexyPed);
-}
-
-bool CEventSexyPed::AffectsPed(CPed* pPed) const
-{
-    if (!pPed->IsAlive() || !m_pSexyPed || !m_pSexyPed->IsAlive())
-        return false;
-    if (g_ikChainMan.IsLooking(pPed) && g_ikChainMan.GetLookAtEntity(pPed) == m_pSexyPed)
-        return false;
-    CTask* pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_DEAL);
-    if (!pTask)
-        pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE);
-    if (!pTask)
-        pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_GREET);
-    if (pTask)
-    {
-        CTask* pTask2 = m_pSexyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_DEAL);
-        if (!pTask2)
-            pTask2 = m_pSexyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE);
-        if (!pTask2)
-            pTask2 = m_pSexyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_PARTNER_GREET);
-        if (pTask2 && pTask->GetTaskType() == pTask2->GetTaskType())
-            return false;
-    }
-    return true;
 }
 
 CEventSexyVehicle::CEventSexyVehicle(CVehicle* pSexyVehicle) : CEvent(), m_pSexyVehicle(pSexyVehicle)
@@ -2514,25 +2287,6 @@ bool CEventAcquaintancePedHateBadlyLit::AffectsPed(CPed* pPed) const
 bool CEventSeenCop::AffectsPed(CPed* pPed) const
 {
     return CEventAcquaintancePed::AffectsPed(pPed);
-}
-
-CEventVehicleThreat::CEventVehicleThreat(CVehicle* pThreatVehicle) : CEventEditableResponse(), m_pThreatVehicle(pThreatVehicle)
-{
-    if (m_pThreatVehicle)
-        REGISTER_REFERENCE(m_pThreatVehicle, (CEntity**)&m_pThreatVehicle);
-}
-
-CEventVehicleThreat::~CEventVehicleThreat()
-{
-    if (m_pThreatVehicle)
-        m_pThreatVehicle->CleanUpOldReference((CEntity**)&m_pThreatVehicle);
-}
-
-bool CEventVehicleThreat::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsAlive())
-        return true;
-    return false;
 }
 
 CEventKnockOffBike::CEventKnockOffBike() :
@@ -2997,34 +2751,6 @@ bool CEventVehicleDied::AffectsPed(CPed* pPed) const
     return true;
 }
 
-bool CEventHealthLow::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsAlive())
-        return true;
-    return false;
-}
-
-bool CEventHealthReallyLow::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsAlive())
-        return true;
-    return false;
-}
-
-bool CEventLowAngerAtPlayer::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsAlive())
-        return true;
-    return false;
-}
-
-bool CEventHighAngerAtPlayer::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsAlive())
-        return true;
-    return false;
-}
-
 bool CEventLeaderEnteredCarAsDriver::TakesPriorityOver(const CEvent& otherEvent) const
 {
     return true;
@@ -3123,37 +2849,6 @@ bool CEventOnFire::AffectsPed(CPed* pPed) const
     return false;
 }
 
-bool CEventPotentialWalkIntoBuilding::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsPlayer())
-        return false;
-    if (!pPed->IsAlive())
-        return false;
-    if (pPed->m_pAttachToEntity)
-        return false;
-    if (m_iMoveState == PEDMOVE_STILL)
-        return false;
-    // already colliding with this building (the original tests it twice)
-    if (pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_BUILDING_COLLISION)
-    {
-        CEvent* pEventCurrent = pPed->GetPedIntelligence()->GetCurrentEvent();
-        CEventBuildingCollision* pEventCurrentBuilding = (CEventBuildingCollision*)pEventCurrent;
-        if (pEventCurrentBuilding->GetBuilding() == m_pBuilding)
-            return false;
-    }
-    if (pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_BUILDING_COLLISION)
-    {
-        CEvent* pEventCurrent = pPed->GetPedIntelligence()->GetCurrentEvent();
-        CEventBuildingCollision* pEventCurrentBuilding = (CEventBuildingCollision*)pEventCurrent;
-        if (pEventCurrentBuilding->GetBuilding() == m_pBuilding)
-            return false;
-    }
-    CTask* pTask = pPed->GetPedIntelligence()->GetTaskActive();
-    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
-        return false;
-    return true;
-}
-
 CEventHitByWaterCannon::CEventHitByWaterCannon(const CVector& vPos, const CVector& vVel) : CEvent(), m_vPos(vPos), m_vVel(vVel) {}
 
 CEventHitByWaterCannon::~CEventHitByWaterCannon() {}
@@ -3221,13 +2916,6 @@ int CEventStuckInAir::GetEventPriority() const
     return E_PRIORITY_STUCK_IN_AIR;
 }
 
-bool CEventSignalAtPed::IsValid(CPed* pPed) const
-{
-    if (!pPed)
-        return CEvent::IsValid(pPed);
-    return pPed->IsAlive();
-}
-
 bool CEventLeanOnVehicle::IsValid(CPed* pPed) const
 {
     if (!pPed)
@@ -3289,10 +2977,6 @@ bool CEventVehicleDamage::IsCriminalEvent() const
     return false;
 }
 
-CEventSpecial::CEventSpecial() : CEventEditableResponse() {}
-
-CEventSpecial::~CEventSpecial() {}
-
 CEventGotKnockedOverByCar::CEventGotKnockedOverByCar(CVehicle* pVehicle) : CEventEditableResponse(), m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
@@ -3347,56 +3031,6 @@ bool CEventCarUpsideDown::AffectsPed(CPed* pPed) const
     return false;
 }
 
-CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const CVector& vFirePos, const float fStrength, const int iMoveState) :
-    CEventEditableResponse(), m_vFirePos(vFirePos), m_fStrength(fStrength), m_iMoveState(iMoveState)
-{
-    // adds the 0.35 to each radius at run time
-    if (fStrength < 1.0f)
-        m_fFireRadius = FIRE_WALK_RADIUS_SMALL;
-    else if (fStrength < 2.0f)
-        m_fFireRadius = FIRE_WALK_RADIUS_MEDIUM;
-    else
-        m_fFireRadius = FIRE_WALK_RADIUS_LARGE;
-    m_fFireRadius += FIRE_WALK_RADIUS_MARGIN;
-}
-
-CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire() {}
-
-bool CEventPotentialWalkIntoFire::AffectsPed(CPed* pPed) const
-{
-    if (!pPed->IsAlive())
-        return false;
-    if (m_iMoveState == PEDMOVE_STILL)
-        return false;
-    CTask* pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
-    if (!pTask || !CTask::IsGoToTask(pTask))
-        return false;
-    // does the ped's way to its go-to target cross the fire?
-    CTaskSimpleGoToPoint* pTaskGoTo = (CTaskSimpleGoToPoint*)pTask;
-    const CVector& vTarget = pTaskGoTo->GetTarget();
-    CColSphere sphere;
-    sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, 255);
-    CVector v1;
-    CVector v2;
-    return sphere.IntersectEdge(pPed->GetPosition(), vTarget, v1, v2) ? true : false;
-}
-
-CEventFireNearby::CEventFireNearby(const CVector& vFirePos) : CEventEditableResponse(), m_vFirePos(vFirePos) {}
-
-CEventFireNearby::~CEventFireNearby() {}
-
-bool CEventFireNearby::AffectsPed(CPed* pPed) const
-{
-    if (pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_EXTINGUISH_FIRES))
-        return false;
-    return pPed->IsAlive();
-}
-
-bool CEventFireNearby::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
 CEventAreaCodes::CEventAreaCodes(CPed* pTargetPed) : CEvent(), m_pTargetPed(pTargetPed)
 {
     if (m_pTargetPed)
@@ -3407,19 +3041,6 @@ CEventAreaCodes::~CEventAreaCodes()
 {
     if (m_pTargetPed)
         CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-bool CEventSoundLoud::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsPlayer())
-        return false;
-    if (!pPed->IsAlive())
-        return false;
-    if (!GetSourceEntity())
-        return false;
-    if (GetSoundLevel(NULL, pPed->GetPosition()) < SOUND_LOUD_MIN_LEVEL)
-        return false;
-    return true;
 }
 
 bool CEventAreaCodes::AffectsPed(CPed* pPed) const

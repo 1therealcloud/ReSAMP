@@ -315,92 +315,6 @@ public:
     }
 };
 
-class CEventPedCollisionWithPed : public CEvent
-{
-public:
-    static const float ms_fPedBrushKnockdown;
-
-protected:
-    uint16 m_iPieceType;
-    float m_fImpulseMagnitude;
-    CPed* m_pOtherPed;
-    CVector m_vNormal;
-    CVector m_vPos;
-    int16 m_iPedMoveState;
-    int16 m_iOtherPedMoveState;
-
-public:
-    CEventPedCollisionWithPed(const uint16, const float, const CPed*, const CVector&, const CVector&, const int, const int);
-    virtual ~CEventPedCollisionWithPed();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_PED_COLLISION_WITH_PED;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventPedCollisionWithPed(m_iPieceType, m_fImpulseMagnitude, m_pOtherPed, m_vNormal, m_vPos, m_iPedMoveState, m_iOtherPedMoveState);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    const CVector& GetNormal() const
-    {
-        return m_vNormal;
-    }
-    const int GetPedMoveState()
-    {
-        return m_iPedMoveState;
-    }
-    CPed* GetOtherPed() const
-    {
-        return m_pOtherPed;
-    }
-    const int GetOtherPedMoveState()
-    {
-        return m_iOtherPedMoveState;
-    }
-};
-
-class CEventPedCollisionWithPlayer : public CEventPedCollisionWithPed
-{
-public:
-    CEventPedCollisionWithPlayer(const uint16 nPieceType, const float fImpulseMagnitude, const CPed* pOtherPed, const CVector& vNormal, const CVector& vPos,
-                                 const int iPedMoveState, const int iOtherPedMoveState) :
-        CEventPedCollisionWithPed(nPieceType, fImpulseMagnitude, pOtherPed, vNormal, vPos, iPedMoveState, iOtherPedMoveState)
-    {}
-    virtual ~CEventPedCollisionWithPlayer() {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventPedCollisionWithPlayer(m_iPieceType, m_fImpulseMagnitude, m_pOtherPed, m_vNormal, m_vPos, m_iPedMoveState, m_iOtherPedMoveState);
-    }
-};
-
-class CEventPlayerCollisionWithPed : public CEventPedCollisionWithPed
-{
-public:
-    CEventPlayerCollisionWithPed(const uint16 nPieceType, const float fImpulseMagnitude, const CPed* pOtherPed, const CVector& vNormal, const CVector& vPos,
-                                 const int iPedMoveState, const int iOtherPedMoveState) :
-        CEventPedCollisionWithPed(nPieceType, fImpulseMagnitude, pOtherPed, vNormal, vPos, iPedMoveState, iOtherPedMoveState)
-    {}
-    virtual ~CEventPlayerCollisionWithPed() {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_PLAYER_COLLISION_WITH_PED;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventPlayerCollisionWithPed(m_iPieceType, m_fImpulseMagnitude, m_pOtherPed, m_vNormal, m_vPos, m_iPedMoveState, m_iOtherPedMoveState);
-    }
-};
-
 class CEventObjectCollision : public CEvent
 {
 public:
@@ -1016,83 +930,6 @@ public:
     }
 };
 
-class CEventPotentialWalkIntoObject : public CEventEditableResponse
-{
-protected:
-    CObject* m_pObject;
-    int m_iMoveState;
-
-public:
-    CEventPotentialWalkIntoObject(CObject*, const int);
-    virtual ~CEventPotentialWalkIntoObject();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_POTENTIAL_WALK_INTO_OBJECT;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventPotentialWalkIntoObject(m_pObject, m_iMoveState);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    CObject* GetObject() const
-    {
-        return m_pObject;
-    }
-    const int GetMoveState() const
-    {
-        return m_iMoveState;
-    }
-};
-
-class CEventPotentialWalkIntoPed : public CEventEditableResponse
-{
-protected:
-    CVector m_vTarget;
-    CPed* m_pOtherPed;
-    int m_iMoveState;
-
-public:
-    CEventPotentialWalkIntoPed(CPed*, const CVector&, const int);
-    virtual ~CEventPotentialWalkIntoPed();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_POTENTIAL_WALK_INTO_PED;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventPotentialWalkIntoPed(m_pOtherPed, m_vTarget, m_iMoveState);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pOtherPed;
-    }
-    virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    CPed* GetOtherPed() const
-    {
-        return m_pOtherPed;
-    }
-    const CVector& GetTarget() const
-    {
-        return m_vTarget;
-    }
-    const int GetMoveState() const
-    {
-        return m_iMoveState;
-    }
-};
-
 class CEventPedEnteredMyVehicle : public CEventEditableResponse
 {
 protected:
@@ -1189,37 +1026,6 @@ public:
     CPed* GetOtherPed() const
     {
         return m_pOtherPed;
-    }
-};
-
-class CEventSexyPed : public CEventEditableResponse
-{
-    CPed* m_pSexyPed;
-
-public:
-    CEventSexyPed(CPed*);
-    virtual ~CEventSexyPed();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SEXY_PED;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventSexyPed(m_pSexyPed);
-    }
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pSexyPed;
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    CPed* GetSexyPed() const
-    {
-        return m_pSexyPed;
     }
 };
 
@@ -1545,30 +1351,6 @@ public:
     }
 };
 
-class CEventVehicleThreat : public CEventEditableResponse
-{
-    CVehicle* m_pThreatVehicle;
-
-public:
-    CEventVehicleThreat(CVehicle*);
-    virtual ~CEventVehicleThreat();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_VEHICLE_THREAT;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventVehicleThreat(m_pThreatVehicle);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    const CVehicle* GetThreatVehicle() const;
-};
-
 class CEventKnockOffBike : public CEvent
 {
 public:
@@ -1762,90 +1544,6 @@ public:
     }
 };
 
-class CEventHealthLow : public CEventEditableResponse
-{
-public:
-    CEventHealthLow() {}
-    virtual ~CEventHealthLow() {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_HEALTH_LOW;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventHealthLow();
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-};
-
-class CEventHealthReallyLow : public CEventEditableResponse
-{
-public:
-    CEventHealthReallyLow() {}
-    virtual ~CEventHealthReallyLow() {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_HEALTH_REALLY_LOW;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventHealthReallyLow();
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-};
-
-class CEventLowAngerAtPlayer : public CEventEditableResponse
-{
-public:
-    CEventLowAngerAtPlayer() {}
-    virtual ~CEventLowAngerAtPlayer() {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_LOW_ANGER_AT_PLAYER;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventLowAngerAtPlayer();
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-};
-
-class CEventHighAngerAtPlayer : public CEventEditableResponse
-{
-public:
-    CEventHighAngerAtPlayer() {}
-    virtual ~CEventHighAngerAtPlayer() {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_HIGH_ANGER_AT_PLAYER;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventHighAngerAtPlayer();
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-};
-
 class CEventLeaderEnteredCarAsDriver : public CEventEditableResponse
 {
     CVehicle* m_pVehicle;
@@ -1969,24 +1667,6 @@ public:
     }
 };
 
-class CEventPotentialWalkIntoBuilding : public CEventBuildingCollision
-{
-public:
-    CEventPotentialWalkIntoBuilding(const CBuilding* pBuilding, const CVector& vNormal, const CVector& vPos, const int iMoveState) :
-        CEventBuildingCollision(0, 0.0f, pBuilding, vNormal, vPos, iMoveState)
-    {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_POTENTIAL_WALK_INTO_BUILDING;
-    }
-    virtual int GetEventPriority() const;
-    virtual CEvent* Clone() const
-    {
-        return new CEventPotentialWalkIntoBuilding(m_pBuilding, m_vNormal, m_vPos, m_iMoveState);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-};
-
 class CEventHitByWaterCannon : public CEvent
 {
     CVector m_vPos;
@@ -2077,45 +1757,6 @@ public:
     {
         return true;
     }
-};
-
-class CEventSignalAtPed : public CEvent
-{
-public:
-    CPed* m_pPed;
-    int32 m_initialPause;
-    bool m_playAnimAtEnd;
-    CEventSignalAtPed(CPed* pPed, int32 initialPause, bool playAnimAtEnd)
-    {
-        m_pPed = pPed;
-        if (m_pPed)
-            m_pPed->RegisterReference((CEntity**)&m_pPed);
-        m_initialPause = initialPause;
-        m_playAnimAtEnd = playAnimAtEnd;
-    }
-    virtual ~CEventSignalAtPed()
-    {
-        if (m_pPed)
-            CLEAN_UP_REFERENCE(m_pPed, (CEntity**)&m_pPed);
-    }
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SIGNAL_AT_PED;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventSignalAtPed(m_pPed, m_initialPause, m_playAnimAtEnd);
-    }
-    virtual bool AffectsPed(CPed* pPed) const
-    {
-        return true;
-    }
-    virtual bool IsValid(CPed* pPed) const;
 };
 
 class CEventLeanOnVehicle : public CEvent
@@ -2298,30 +1939,6 @@ public:
     }
 };
 
-class CEventSpecial : public CEventEditableResponse
-{
-public:
-    CEventSpecial();
-    virtual ~CEventSpecial();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SPECIAL;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventSpecial();
-    }
-    virtual bool AffectsPed(CPed* pPed) const
-    {
-        return true;
-    }
-};
-
 class CEventGotKnockedOverByCar : public CEventEditableResponse
 {
     CVehicle* m_pVehicle;
@@ -2379,113 +1996,6 @@ public:
     {
         return m_pVehicle;
     }
-};
-
-class CEventPotentialWalkIntoFire : public CEventEditableResponse
-{
-    CVector m_vFirePos;
-    float m_fStrength;
-    float m_fFireRadius;
-    int m_iMoveState;
-
-public:
-    CEventPotentialWalkIntoFire(const CVector&, const float, const int);
-    virtual ~CEventPotentialWalkIntoFire();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_POTENTIAL_WALK_INTO_FIRE;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventPotentialWalkIntoFire(m_vFirePos, m_fStrength, m_iMoveState);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    const CVector& GetFirePos() const
-    {
-        return m_vFirePos;
-    }
-    float GetStrength() const;
-    float GetFireRadius() const
-    {
-        return m_fFireRadius;
-    }
-    int GetMoveState() const
-    {
-        return m_iMoveState;
-    }
-};
-
-class CEventFireNearby : public CEventEditableResponse
-{
-    CVector m_vFirePos;
-
-public:
-    CEventFireNearby(const CVector&);
-    virtual ~CEventFireNearby();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_FIRE_NEARBY;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventFireNearby(m_vFirePos);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    const CVector& GetFirePos() const;
-};
-
-class CEventSoundLoud : public CEventEditableResponse
-{
-    CEntity* m_pEntityMakingSound;
-    float m_Volume;
-
-public:
-    CEventSoundLoud(CEntity& entityMakingSound, float fVolume)
-    {
-        m_pEntityMakingSound = &entityMakingSound;
-        m_Volume = fVolume;
-        if (m_pEntityMakingSound)
-            REGISTER_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
-    }
-    virtual ~CEventSoundLoud()
-    {
-        if (m_pEntityMakingSound)
-            CLEAN_UP_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
-    }
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SOUND_LOUD;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventSoundLoud(*m_pEntityMakingSound, m_Volume);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual CEntity* GetSourceEntity() const
-    {
-        return m_pEntityMakingSound;
-    }
-    virtual float GetLocalSoundLevel() const
-    {
-        return m_Volume;
-    }
-    const float GetVolume() const;
 };
 
 class CEventAreaCodes : public CEvent
@@ -2707,10 +2217,6 @@ inline int CEventVehicleCollision::GetEventPriority() const
 {
     return 58;
 }
-inline int CEventPedCollisionWithPed::GetEventPriority() const
-{
-    return 60;
-}
 inline int CEventObjectCollision::GetEventPriority() const
 {
     return 57;
@@ -2719,10 +2225,6 @@ inline int CEventBuildingCollision::GetEventPriority() const
 {
     return 59;
 }
-inline int CEventSpecial::GetEventPriority() const
-{
-    return 52;
-}
 inline int CEventOnFire::GetEventPriority() const
 {
     return 66;
@@ -2730,14 +2232,6 @@ inline int CEventOnFire::GetEventPriority() const
 inline int CEventGotKnockedOverByCar::GetEventPriority() const
 {
     return 37;
-}
-inline int CEventPotentialWalkIntoObject::GetEventPriority() const
-{
-    return 27;
-}
-inline int CEventPotentialWalkIntoPed::GetEventPriority() const
-{
-    return 28;
 }
 inline int CEventAcquaintancePedHateBadlyLit::GetEventPriority() const
 {
@@ -2759,10 +2253,6 @@ inline int CEventAcquaintancePedDislike::GetEventPriority() const
 {
     return 24;
 }
-inline int CEventVehicleThreat::GetEventPriority() const
-{
-    return 19;
-}
 inline int CEventDraggedOutCar::GetEventPriority() const
 {
     return 40;
@@ -2775,41 +2265,9 @@ inline int CEventPotentialWalkIntoVehicle::GetEventPriority() const
 {
     return 29;
 }
-inline int CEventHealthReallyLow::GetEventPriority() const
-{
-    return 69;
-}
-inline int CEventHighAngerAtPlayer::GetEventPriority() const
-{
-    return 34;
-}
-inline int CEventHealthLow::GetEventPriority() const
-{
-    return 68;
-}
-inline int CEventLowAngerAtPlayer::GetEventPriority() const
-{
-    return 33;
-}
 inline int CEventPedEnteredMyVehicle::GetEventPriority() const
 {
     return 39;
-}
-inline int CEventPotentialWalkIntoBuilding::GetEventPriority() const
-{
-    return 30;
-}
-inline int CEventPotentialWalkIntoFire::GetEventPriority() const
-{
-    return 31;
-}
-inline int CEventFireNearby::GetEventPriority() const
-{
-    return 17;
-}
-inline int CEventSignalAtPed::GetEventPriority() const
-{
-    return 10;
 }
 inline int CEventLeanOnVehicle::GetEventPriority() const
 {
@@ -2830,10 +2288,6 @@ inline int CEventGroupEvent::GetEventPriority() const
 inline int CEventChatPartner::GetEventPriority() const
 {
     return 5;
-}
-inline int CEventSexyPed::GetEventPriority() const
-{
-    return 4;
 }
 inline int CEventSexyVehicle::GetEventPriority() const
 {
@@ -2866,8 +2320,4 @@ inline int CEventVehicleDamage::GetEventPriority() const
 inline int CEventCarUpsideDown::GetEventPriority() const
 {
     return 18;
-}
-inline int CEventSoundLoud::GetEventPriority() const
-{
-    return 16;
 }

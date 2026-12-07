@@ -77,9 +77,8 @@ class IKChain_c;
 #define SUNBATHE_END_HOUR 18
 #define SUNBATHE_MAX_PLAYER_CAR_SPEED 0.2f
 
-// the attractors: CTaskComplexUseEffect's collision range, the waits, the ATM's withdrawal (1 to 50 twenties), the
+// the attractors: the waits, the ATM's withdrawal (1 to 50 twenties), the
 // pizza's price, and how long a ped sits (forever 60% of the time), eats or looks
-#define USE_EFFECT_COLLISION_RANGE 1.5f
 #define WAIT_AT_ATTRACTOR_TIME 10000
 #define DRY_WEATHER_CHECK_TIME 1000
 #define ATM_WITHDRAWAL_MAX_UNITS 51 // GetRandomNumberInRange's exclusive top

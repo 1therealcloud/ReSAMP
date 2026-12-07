@@ -1598,34 +1598,6 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed* pPed, const int iPriority, const
         GetPedAttractorManager()->DeRegisterPed(pPed, m_pAttractor);
         m_pAttractor = NULL;
         m_pPed = NULL;
-        if (pEvent && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_ATTRACTOR)
-        {
-            CTaskComplexGoToAttractor* pTaskGoto = (CTaskComplexGoToAttractor*)m_pSubTask;
-            const CVector& vAttractPos = pTaskGoto->GetAttractPos();
-            const int eventType = pEvent->GetEventType();
-            if (eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PED || eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER)
-            {
-                CVector vDiff = pPed->GetPosition() - vAttractPos;
-                vDiff.z = 0.0f;
-                float f2 = vDiff.MagnitudeSqr();
-                if (f2 < USE_EFFECT_COLLISION_RANGE * USE_EFFECT_COLLISION_RANGE)
-                {
-                    CEventPedCollisionWithPed* pEventCollision = (CEventPedCollisionWithPed*)pEvent;
-                    CPed* pCollisionPed = pEventCollision->GetOtherPed();
-                    if (pCollisionPed)
-                    {
-                        vDiff.FromSubtract(pCollisionPed->GetPosition(), vAttractPos);
-                        vDiff.z = 0.0f;
-                        f2 = vDiff.MagnitudeSqr();
-                        if (f2 < USE_EFFECT_COLLISION_RANGE * USE_EFFECT_COLLISION_RANGE)
-                        {
-                            if (pCollisionPed->GetMoveState() == PEDMOVE_STILL)
-                                m_bAbort = true;
-                        }
-                    }
-                }
-            }
-        }
         return true;
     }
     return false;
