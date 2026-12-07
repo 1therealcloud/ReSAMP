@@ -18,7 +18,6 @@ class C2dEffect;
 class CObject;
 class CPed;
 class CPedDamageResponse;
-class CScriptedEffectPair;
 class CTask;
 class CVehicle;
 class IKChain_c;

@@ -14,15 +14,6 @@ int32 g2dEffectPluginOffset;
 // (unconfirmed)
 #define rwID_2DEFFECTPLUGIN 0x253F2F8
 
-bool CScripted2dEffects::ms_activated[MAX_NUM_SCRIPTED_EFFECTS];
-uint16 CScripted2dEffects::ScriptReferenceIndex[MAX_NUM_SCRIPTED_EFFECTS];
-int CScripted2dEffects::ms_effectSequenceTaskIDs[MAX_NUM_SCRIPTED_EFFECTS];
-CEffectUserList CScripted2dEffects::ms_userLists[MAX_NUM_SCRIPTED_EFFECTS];
-C2dEffect CScripted2dEffects::ms_effects[MAX_NUM_SCRIPTED_EFFECTS];
-CScriptedEffectPairs CScripted2dEffects::ms_effectPairs[MAX_NUM_SCRIPTED_EFFECTS];
-bool CScripted2dEffects::ms_useAgainFlags[MAX_NUM_SCRIPTED_EFFECTS];
-float CScripted2dEffects::ms_radii[MAX_NUM_SCRIPTED_EFFECTS];
-
 typedef struct
 {
     rw::RGBA m_colour;
@@ -95,86 +86,6 @@ struct RoadsignAttrFileStructure
     uint16 flags;
     char textTabPtr[ROADSIGN_TEXT_SIZE];
 };
-
-void CScripted2dEffects::Init()
-{
-    int i;
-
-    for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
-    {
-        ms_activated[i] = false;
-        ScriptReferenceIndex[i] = 1;
-        ms_effectSequenceTaskIDs[i] = -1;
-        ms_userLists[i].Flush();
-        ms_effectPairs[i].Flush();
-        ms_useAgainFlags[i] = false;
-        ms_radii[i] = -1.0f;
-    }
-}
-
-CScriptedEffectPair::CScriptedEffectPair()
-{
-    Flush();
-}
-
-CScriptedEffectPair::~CScriptedEffectPair() {}
-
-void CScriptedEffectPair::Flush()
-{
-    m_iEffect1 = -1;
-    m_iWaitingTask1 = -1;
-    m_iPartnerTask1 = -1;
-    m_iPartnerUseMode1 = -1;
-    m_iEffect2 = -1;
-    // original bug: m_iPartnerTask2 is never reset, as this resets m_iPartnerTask1 again. The store above is then dead, and
-    // only this one is left, between m_iEffect2 and m_iWaitingTask2.
-    m_iPartnerTask1 = -1;
-    m_iWaitingTask2 = -1;
-    m_iPartnerUseMode2 = -1;
-    m_bUsePartnerImmediately = false;
-}
-
-CScriptedEffectPairs::CScriptedEffectPairs()
-{
-    Flush();
-}
-
-CScriptedEffectPairs::~CScriptedEffectPairs() {}
-
-void CScriptedEffectPairs::Flush()
-{
-    int i;
-    for (i = 0; i < MAX_NUM_EFFECT_PAIRS; i++)
-        m_pairs[i].Flush();
-
-    m_iNoOfPairs = 0;
-}
-
-const CScriptedEffectPairs& CScripted2dEffects::GetEffectPairs(const C2dEffect* pEffect)
-{
-    const int index = GetIndex(pEffect);
-
-    const CScriptedEffectPairs& effectPairs = ms_effectPairs[index];
-    return effectPairs;
-}
-
-// ms_effects' index of pEffect, or -1 if it isn't a scripted effect
-int CScripted2dEffects::GetIndex(const C2dEffect* pEffect)
-{
-    int index = -1;
-    int i;
-    for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
-    {
-        const C2dEffect* p = &ms_effects[i];
-        if (pEffect == p)
-        {
-            index = i;
-            break;
-        }
-    }
-
-    return index;
-}
 
 static void* RpGeometry2dEffectConstructor(void* pGeometry, int32 offset, int32 size)
 {

@@ -268,120 +268,6 @@ public:
     static uint16 Roadsign_GetPaletteIDFromFlags(CRoadsignAttrFlags rsFlags);
 };
 
-class CEffectUserList
-{
-public:
-    enum
-    {
-        MAX_NUM_USER_TYPES = 4,
-    };
-    // m_userTypes' special values (else a model index)
-    enum
-    {
-        EMPTY_SLOT = -1,
-        SLOT_IS_PEDTYPE = -2, // m_userTypesByPedType has the ped type
-    };
-    int m_userTypes[MAX_NUM_USER_TYPES];
-    int m_userTypesByPedType[MAX_NUM_USER_TYPES];
-    bool m_bUseList; // 0x20
-    CEffectUserList()
-    {
-        Flush();
-    }
-    ~CEffectUserList() {}
-    void Flush();
-    bool AddUserByModel(const int);
-    bool IsUserModel(const int iModelIndex)
-    {
-        if (!m_bUseList)
-            return true;
-        bool b = false;
-        for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
-        {
-            // the model index first
-            if (iModelIndex == m_userTypes[i])
-            {
-                b = true;
-                break;
-            }
-        }
-        return b;
-    }
-    bool IsUserType(const int iPedType)
-    {
-        if (!m_bUseList)
-            return true;
-        bool b = false;
-        for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
-        {
-            if (m_userTypes[i] == SLOT_IS_PEDTYPE && m_userTypesByPedType[i] == iPedType)
-            {
-                b = true;
-                break;
-            }
-        }
-        return b;
-    }
-};
-
-class CScriptedEffectPair
-{
-public:
-    // m_iPartnerUseMode1/2: after the pair's tasks, whether the ped waits for another partner
-    enum
-    {
-        MODE_USE_PARTNER_ONCE,
-        MODE_LOOK_FOR_ANOTHER_PARTNER,
-    };
-    int m_iEffect1;
-    int m_iWaitingTask1;
-    int m_iPartnerTask1;
-    int m_iPartnerUseMode1;
-    int m_iEffect2;
-    int m_iWaitingTask2;
-    int m_iPartnerTask2;
-    int m_iPartnerUseMode2;
-    bool m_bUsePartnerImmediately; // 0x20
-    CScriptedEffectPair();
-    ~CScriptedEffectPair();
-    void Flush();
-};
-
-class CScriptedEffectPairs
-{
-public:
-    enum
-    {
-        MAX_NUM_EFFECT_PAIRS = 4,
-    };
-    int m_iNoOfPairs;
-    CScriptedEffectPair m_pairs[MAX_NUM_EFFECT_PAIRS];
-    CScriptedEffectPairs();
-    ~CScriptedEffectPairs();
-    void Flush();
-};
-
-class CScripted2dEffects
-{
-public:
-    CScripted2dEffects();
-    enum
-    {
-        MAX_NUM_SCRIPTED_EFFECTS = 64,
-    };
-    static bool ms_activated[MAX_NUM_SCRIPTED_EFFECTS];
-    static uint16 ScriptReferenceIndex[MAX_NUM_SCRIPTED_EFFECTS];
-    static int ms_effectSequenceTaskIDs[MAX_NUM_SCRIPTED_EFFECTS];
-    static CEffectUserList ms_userLists[MAX_NUM_SCRIPTED_EFFECTS];
-    static C2dEffect ms_effects[MAX_NUM_SCRIPTED_EFFECTS];
-    static CScriptedEffectPairs ms_effectPairs[MAX_NUM_SCRIPTED_EFFECTS];
-    static bool ms_useAgainFlags[MAX_NUM_SCRIPTED_EFFECTS];
-    static float ms_radii[MAX_NUM_SCRIPTED_EFFECTS];
-    static const CScriptedEffectPairs& GetEffectPairs(const C2dEffect* pEffect);
-    static int GetIndex(const C2dEffect* pEffect);
-    static void Init();
-};
-
 inline void C2dEffect::Shutdown()
 {
     if (m_type == ET_LIGHT)
@@ -412,17 +298,6 @@ inline void C2dEffect::Shutdown()
             attr.rs.m_rsAtomic = NULL;
         }
     }
-}
-
-inline void CEffectUserList::Flush()
-{
-    int i;
-    for (i = 0; i < MAX_NUM_USER_TYPES; i++)
-    {
-        m_userTypes[i] = EMPTY_SLOT;
-        m_userTypesByPedType[i] = EMPTY_SLOT;
-    }
-    m_bUseList = false;
 }
 
 extern int32 g2dEffectPluginOffset;

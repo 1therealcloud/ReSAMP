@@ -804,7 +804,6 @@ bool CGame::Init2(const char* pDatFile)
 
     CRadar::ms_bPlayerIsOffTheMap = false;
     CScriptWorld::SetStuntBonusEnabled(true);
-    CScripted2dEffects::Init();
     CTaskSequences::Init();
     CInformFriendsEventQueue::Init();
     CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
