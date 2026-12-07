@@ -30,7 +30,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedAttractor.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
@@ -132,31 +131,6 @@ bool CTaskSimpleOnEscalator::ProcessPed(CPed* pPed)
         return false;
     }
     return true;
-}
-
-CTask* CTaskComplexBeStill::CreateNextSubTask(CPed* pPed)
-{
-    CTask* p = NULL;
-    switch (m_pSubTask->GetTaskType())
-    {
-        case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
-        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-            p = CreateFirstSubTask(pPed);
-            break;
-    }
-    return p;
-}
-
-CTask* CTaskComplexBeStill::CreateFirstSubTask(CPed* pPed)
-{
-    if (pPed->m_nPedFlags.bInVehicle)
-        return new CTaskSimpleCarDrive(pPed->m_pMyVehicle, NULL, false);
-    return new CTaskSimpleStandStill(0, true, false, 8.0f);
-}
-
-CTask* CTaskComplexBeStill::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
 }
 
 CTaskSimpleDie::CTaskSimpleDie(const AssocGroupId animGroup, const AnimationId animID, const float fBlendDelta, const float fAnimSpeed) :
@@ -2895,9 +2869,6 @@ CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* pPed)
         return new CTaskComplexDie(WEAPONTYPE_DROWNING, ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f, false, false, 0, false);
     else
     {
-        CPedGroup* pThisPedsGroup = CPedGroups::GetPedsGroup(pPed);
-        if (pThisPedsGroup && pThisPedsGroup->GetGroupMembership()->GetLeader() && pThisPedsGroup->GetGroupMembership()->GetLeader()->GetPlayerData())
-            return new CTaskSimpleSwim(NULL, pThisPedsGroup->GetGroupMembership()->GetLeader());
         if (pPed->GetCharCreatedBy() == MISSION_CHAR && pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
         {
             CVector vecTargetPos = ((CTaskSimpleGoToPoint*)pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))->GetTarget();
@@ -2961,62 +2932,6 @@ CTask* CTaskComplexUseSequence::CreateFirstSubTask(CPed* pPed)
 CTask* CTaskComplexUseSequence::ControlSubTask(CPed* pPed)
 {
     return m_pSubTask;
-}
-
-CTaskSimpleWaitUntilAreaCodesMatch::CTaskSimpleWaitUntilAreaCodesMatch(CPed* pTargetPed) : CTaskSimpleStandStill(1000, true, false, 8.0f), m_pTargetPed(pTargetPed)
-{
-    if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
-{
-    if (m_pTargetPed)
-        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed* pPed)
-{
-    if (!m_pTargetPed)
-        return true;
-    else
-    {
-        // the player is going through an entry exit: wait for it to finish
-        if (CEntryExitManager::GetEnterState() != EE_DOING_NOTHING)
-        {
-            if (!pPed->m_nPedFlags.bInVehicle)
-                return CTaskSimpleStandStill::ProcessPed(pPed);
-            return false;
-        }
-        if (m_pTargetPed->GetAreaCode() == pPed->GetAreaCode())
-            return true;
-        if (!pPed->m_nPedFlags.bInVehicle)
-            return CTaskSimpleStandStill::ProcessPed(pPed);
-        return false;
-    }
-}
-
-bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-    {
-        pPed->SetUsesCollision(true);
-        return true;
-    }
-    return false;
-}
-
-bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed* pPed)
-{
-    const bool b = CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(pPed);
-    if (b)
-        pPed->SetUsesCollision(true);
-    else if (!m_b && pPed->GetPedIntelligence()->FindTaskActiveByType(GetTaskType()))
-    {
-        m_b = true;
-        pPed->SetUsesCollision(false);
-    }
-    return b;
 }
 
 CTask* CScriptedBrainTaskStore::SetTask(CPed* pPed, CTask* pTask)

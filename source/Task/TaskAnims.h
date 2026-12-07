@@ -224,59 +224,6 @@ protected:
 #define NUM_HANDSIGNAL_ANIMS 5        // real name unknown
 #define HANDSIGNAL_MAX_WAIT_TIME 1500 // real name unknown
 
-class CTaskSimplePlayHandSignalAnim : public CTaskSimpleAnim
-{
-    AnimationId m_animId;
-    float m_fBlendDelta;
-    bool m_useFatHands;
-    CHandObject* m_pLeftHand;
-    CHandObject* m_pRightHand;
-
-public:
-    CTaskSimplePlayHandSignalAnim(const AnimationId, const float, bool, const bool);
-    virtual ~CTaskSimplePlayHandSignalAnim();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimplePlayHandSignalAnim(m_animId, m_fBlendDelta, m_useFatHands, m_bHoldLastFrame);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_HANDSIGNAL_ANIM;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    void StartAnim(CPed* pPed);
-};
-
-class CTaskComplexPlayHandSignalAnim : public CTaskComplex
-{
-    AnimationId m_animId;
-    float m_fBlendDelta;
-    int8 m_referencedLeft : 1;
-    int8 m_referencedRight : 1;
-    int8 m_referencedAnims : 1;
-    int8 m_useFatHands : 1;
-    static int32 ms_animBlock;
-
-public:
-    CTaskComplexPlayHandSignalAnim(const AnimationId, const float);
-    virtual ~CTaskComplexPlayHandSignalAnim();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexPlayHandSignalAnim(m_animId, m_fBlendDelta);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CTask* CreateSubTask(const int iSubTaskType);
-    AnimationId GetAnimIdForPed(CPed* pPed);
-    bool UseFatHands(CPed* pPed);
-};
-
 // Android's TaskAnims.h:377 (libGTASA's DWARF has it too). TaskCollisionResponse.cpp, which calls the constructor
 // (652ee0), defined it and CTaskSimpleHitWall itself to keep them out of EventHandler.cpp's count (#1157): here they
 // pay for CTaskComplexLeaveCarAndDie's inline constructor, Clone and GetTaskType in TaskCar.h (#3751)
@@ -351,20 +298,6 @@ public:
     virtual CTask* Clone() const
     {
         return new CTaskSimpleHandsUp(m_iDuration);
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleChat : public CTaskSimpleRunTimedAnim
-{
-public:
-    CTaskSimpleChat(const int iDuration) : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_CHAT, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_CHAT, "Chat", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleChat(m_iDuration);
     }
     virtual bool IsInterruptable(const CPed*) const
     {

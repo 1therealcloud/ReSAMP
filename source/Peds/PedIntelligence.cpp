@@ -36,7 +36,6 @@
 #include "../Task/TaskGoTo.h"
 #include "PedAttractor.h"
 #include "PedGeometryAnalyser.h"
-#include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "PedTaskRecord.h"
 #include "PedType.h"
@@ -44,7 +43,6 @@
 
 #include <float.h>
 #include <stdio.h>
-// Pools.h after PedGroup.h: GetGroupDecisionMakerType (5ff920), then GetPedIntelligencePool (5ff930)
 #include "../Core/Pools.h"
 #include "../Effects/fxSystem.h"
 #include "../Event/EventSources.h"
@@ -763,36 +761,6 @@ void CDecisionMakerTypes::MakeDecision(const CPed& ped, const int iEventType, co
     }
 }
 
-int CDecisionMakerTypes::MakeDecision(const CPedGroup& pedGroup, const int iEventType, const int iEventSourceType, const bool bInVehicle, const int iTaskToAvoid1,
-                                      const int iTaskToAvoid2, const int iTaskToAvoid3, const int iTaskToSeek) const
-{
-    const int iDecisionMakerType = pedGroup.m_intelligence.GetGroupDecisionMakerType();
-    const int index = m_eventIndices[iEventType];
-
-    int16 iTask = CTaskTypes::TASK_NONE;
-    int16 iFacialTask = -1;
-
-    if (iDecisionMakerType == DEFAULT_DECISION_MAKER)
-    {
-        if (pedGroup.GetGroupCreatedBy() == CPedGroup::MISSION_GROUP)
-        {
-            const CDecisionMaker& decisionMaker = m_defaultMissionPedGroupDecisionMaker;
-            decisionMaker.MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3, iTaskToSeek, iTask, iFacialTask);
-        }
-        else
-        {
-            const CDecisionMaker& decisionMaker = m_defaultRandomPedGroupDecisionMaker;
-            decisionMaker.MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3, iTaskToSeek, iTask, iFacialTask);
-        }
-    }
-    else
-    {
-        m_decisionMakers[iDecisionMakerType].MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3, iTaskToSeek, iTask, iFacialTask);
-    }
-
-    return iTask;
-}
-
 bool CDecisionMakerTypes::HasResponse(const CPed& ped, const int* pEventTypes, const int iNoOfEventTypes) const
 {
     const int iDecisionMakerType = ped.GetPedIntelligence()->GetPedDecisionMakerType();
@@ -891,16 +859,6 @@ void CDecisionMakerTypes::RemoveDecisionMaker(const int iDecisionMakerIndex)
         }
         else
         {
-            for (int i = 0; i < CPedGroups::MAX_NUM_GROUPS; i++)
-            {
-                if (CPedGroups::ms_activeGroups[i])
-                {
-                    CPedGroup& group = CPedGroups::ms_groups[i];
-                    const int iGroupDecisionMakerIndex = group.GetGroupIntelligence()->GetGroupDecisionMakerType();
-                    if (iDecisionMakerIndex == iGroupDecisionMakerIndex)
-                        group.GetGroupIntelligence()->SetGroupDecisionMakerType(DEFAULT_DECISION_MAKER);
-                }
-            }
             m_bIsActive[iDecisionMakerIndex] = false;
             m_types[iDecisionMakerIndex] = 0;
             m_iNoOfDecisionMakers--;
@@ -1395,17 +1353,8 @@ void CPedIntelligence::AddTaskEventResponseNonTemp(CTask* pTask, const bool bFor
 
 void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask* pTask, const bool bAcceptWhenDead)
 {
-    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(m_pPed);
-    if (!m_pPed->IsPlayer() && pPedGroup)
-    {
-        pPedGroup->GetGroupIntelligence()->SetScriptCommandTask(m_pPed, *pTask);
-        delete pTask;
-    }
-    else
-    {
-        CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, bAcceptWhenDead);
-        AddEvent(event, false);
-    }
+    CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, bAcceptWhenDead);
+    AddEvent(event, false);
 }
 
 // PC returns from each step, where Android's keeps going with if (!p)
@@ -1646,16 +1595,7 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
 
     if (pTaskGroup)
     {
-        CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(m_pPed);
-        if (pPedGroup && !m_pPed->IsPlayer())
-        {
-            pPedGroup->GetGroupIntelligence()->ComputeDefaultTasks(m_pPed);
-            AddTaskPrimary(pTaskGroup, false);
-        }
-        else
-        {
-            delete pTaskGroup;
-        }
+        delete pTaskGroup;
     }
 
     if (pTaskHold)
@@ -1981,23 +1921,7 @@ bool CPedIntelligence::TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill)
     if (DotProduct(vecDelta, pTargetPed->GetMatrix().GetForward()) <= 0.0f)
         return false;
 
-    const CTask* pTaskActive = pTargetPed->GetPedIntelligence()->GetTaskActive();
-    if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT && ((CTaskComplexKillPedOnFoot*)pTaskActive)->GetTargetPed() == m_pPed)
-        return false;
-
     if (pTargetPed->GetPedIntelligence()->GetCurrentEvent() && pTargetPed->GetPedIntelligence()->GetCurrentEvent()->GetSourceEntity() == m_pPed)
-    {
-        int32 nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
-        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
-            return false;
-
-        nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_DISLIKE);
-        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
-            return false;
-    }
-
-    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pTargetPed);
-    if (pPedGroup && pPedGroup->GetGroupIntelligence()->GetCurrentEvent() && pPedGroup->GetGroupIntelligence()->GetCurrentEvent()->GetSourceEntity() == m_pPed)
     {
         int32 nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
         if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)

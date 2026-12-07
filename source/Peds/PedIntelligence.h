@@ -15,7 +15,6 @@ class C2dEffect;
 class CEntity;
 class CObject;
 class CPed;
-class CPedGroup;
 class CPtrList;
 class CTaskSimpleSwim;
 class CVector;
@@ -376,8 +375,6 @@ public:
     void SetDefaultMissionPedGroupDecisionMaker(const CDecisionMaker& decisionMaker);
     void MakeDecision(const CPed& ped, const int iEventType, const int iEventSourceType, const bool bInVehicle, const int iTaskToAvoid1, const int iTaskToAvoid2,
                       const int iTaskToAvoid3, const int iTaskToSeek, const bool bUseInGroupDecisionMaker, int16& iTaskType, int16& iFacialTaskType) const;
-    int MakeDecision(const CPedGroup& pedGroup, const int iEventType, const int iEventSourceType, const bool bInVehicle, const int iTaskToAvoid1, const int iTaskToAvoid2,
-                     const int iTaskToAvoid3, const int iTaskToSeek) const;
     bool HasResponse(const CPed& ped, const int* pEventTypes, const int iNoOfEventTypes) const;
     void LoadEventIndices();
     int GetEventIndex(const int iEventType) const;

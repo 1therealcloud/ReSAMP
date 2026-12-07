@@ -31,7 +31,6 @@
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Network/nethooks.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"
 #include "../Renderer/Sprite.h"

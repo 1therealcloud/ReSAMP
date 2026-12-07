@@ -22,8 +22,6 @@ class CPointRoute;
 class CPtrNodeDoubleLink;
 class CPtrNodeSingleLink;
 class CTask;
-class CTaskAllocator;
-class CTaskAllocatorPlayerCommandAttack;
 class CVehicle;
 
 // Types used here whose definition isn't in the DWARF: char [128], char [236], char [68]
@@ -44,7 +42,6 @@ class CVehicle;
 #define NUM_POINTROUTES 64
 #define NUM_PATROLROUTES 32
 #define NUM_NODEROUTES 64
-#define NUM_TASKALLOCATORS 16
 #define NUM_PEDINTELLIGENCES NUM_PEDS
 #define NUM_PEDATTRACTORS 240
 
@@ -106,7 +103,6 @@ typedef class CPool<CPatrolRoute, CPatrolRoute> CPatrolRoutePool;
 
 typedef class CPool<CNodeRoute, CNodeRoute> CNodeRoutePool;
 
-typedef class CPool<CTaskAllocator, CTaskAllocatorPlayerCommandAttack> CTaskAllocatorPool;
 
 typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 
@@ -129,7 +125,6 @@ public:
     static CPointRoutePool* ms_pPointRoutePool;
     static CPatrolRoutePool* ms_pPatrolRoutePool;
     static CNodeRoutePool* ms_pNodeRoutePool;
-    static CTaskAllocatorPool* ms_pTaskAllocatorPool;
     static CPedIntelligencePool* ms_pPedIntelligencePool;
     static CPedAttractorPool* ms_pPedAttractorPool;
     // PC saves only the ped and object pools here, and stops if the peds fail. Inline: the original has their copies
@@ -211,10 +206,6 @@ public:
     static CNodeRoutePool& GetNodeRoutePool()
     {
         return *ms_pNodeRoutePool;
-    }
-    static CTaskAllocatorPool& GetTaskAllocatorPool()
-    {
-        return *ms_pTaskAllocatorPool;
     }
     static CPedIntelligencePool& GetPedIntelligencePool()
     {

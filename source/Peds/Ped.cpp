@@ -63,7 +63,6 @@
 #include "../Task/TaskPlayer.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
-#include "../Task/cover.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
@@ -72,7 +71,6 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
-#include "PedGroup.h"
 #include "PedIK.h"
 #include "PedIntelligence.h"
 #include "PedType.h"
@@ -336,7 +334,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_nGunFlashBlendAmount2 = 0;
     m_nGunFlashBlendOutRate2 = 0;
 
-    m_pCoverPoint = NULL;
     m_pLastEntryExit = NULL;
 
     LastTalkSfx = -1;
@@ -371,8 +368,6 @@ CPed::~CPed()
 
     if (m_pFire)
         m_pFire->Extinguish();
-
-    ReleaseCoverPoint();
 
     ClearWeapons();
 
@@ -896,11 +891,7 @@ void CPed::SetMoveAnim()
                 pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 1.0f);
             break;
         case PEDMOVE_SPRINT:
-            if (CPedGroups::IsInPlayersGroup(this) && CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader() &&
-                CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader()->GetMoveState() >= PEDMOVE_RUN)
-                pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_PLAYER_PED, ANIM_STD_RUNFAST, 1.0f);
-            else
-                pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUNFAST, 1.0f);
+            pAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, MotionAnimGroup, ANIM_STD_RUNFAST, 1.0f);
             break;
         default:
             break;
@@ -1539,10 +1530,6 @@ void CPed::ProcessControl()
     if (!GetIsStanding())
         m_nPedFlags.bHeadStuckInCollision = false;
 
-    if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed() != this &&
-        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
-        m_nPedFlags.bCheckColAboveHead = false;
-
     ProcessBuoyancy();
 
     if (GetPlayerData())
@@ -1655,6 +1642,7 @@ void CPed::ProcessControl()
 
 int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
+    ZoneValue(pEntity->GetModelIndex());
     float aLegLineRatios[2] = {1.0f, 1.0f};
     CColPoint aLegColPoints[2];
     CVector vecHitHead_LegNormal(0.0f, 0.0f, 1.0f);
@@ -2431,9 +2419,6 @@ bool CPed::CanStrafeOrMouseControl()
 bool CPed::CanBeDeleted()
 {
     if (m_nPedFlags.bInVehicle)
-        return false;
-
-    if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsFollower(this))
         return false;
 
     switch (CharCreatedBy)
@@ -4196,15 +4181,6 @@ void CPed::GetTransformedBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalle
     rw::V3d::transformPoints(&posn, &posn, 1, pMatrix);
 }
 
-void CPed::ReleaseCoverPoint()
-{
-    if (m_pCoverPoint)
-    {
-        m_pCoverPoint->ReleaseCoverPointForPed(this);
-        m_pCoverPoint = NULL;
-    }
-}
-
 CTaskSimpleHoldEntity* CPed::GetHoldingTask()
 {
     CTaskSimpleHoldEntity* pTask = (CTaskSimpleHoldEntity*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
@@ -4334,16 +4310,12 @@ void CPed::GiveWeaponAtStartOfFight()
 
 bool CPed::IsPlayingHandSignal()
 {
-    CTaskComplexPlayHandSignalAnim* pTask = (CTaskComplexPlayHandSignalAnim*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
-    if (pTask)
-        return true;
-
-    return false;
+    return GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM) != NULL;
 }
 
 void CPed::StopPlayingHandSignal()
 {
-    CTaskComplexPlayHandSignalAnim* pTask = (CTaskComplexPlayHandSignalAnim*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
+    CTask* pTask = GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
     if (pTask)
         pTask->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, NULL);
 }
@@ -4352,8 +4324,6 @@ void CPed::SetPedState(const ePedState pedState)
 {
     if (pedState == PED_DEAD || pedState == PED_DIE)
     {
-        ReleaseCoverPoint();
-
         if (m_nPedFlags.bClearRadarBlipOnDeath)
             CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
     }

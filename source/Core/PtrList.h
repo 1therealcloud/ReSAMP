@@ -101,7 +101,6 @@ public:
 class CPtrListDoubleLink : public CPtrList
 {
 public:
-    // world.o has the weak out-of-line copy, CCover's static list calls it (D2) at exit
     ~CPtrListDoubleLink()
     {
         Flush();

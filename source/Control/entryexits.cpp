@@ -25,7 +25,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
@@ -617,14 +616,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
                 TheCamera.Fade(ENTRYEXIT_QUICK_FADE_TIME, CCamera::FADE_OUT);
                 CEntryExitManager::ms_exitEnterState = EE_CAMERA_FADE;
 
-                CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
-                if (pPedGroup)
-                {
-                    CEvent* pEventAreaCode = new CEventLeaderEntryExit(pPed);
-                    CEventGroupEvent eventGroupEvent(pPed, pEventAreaCode);
-                    const bool bAccepted = pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-                }
-
                 CEntryExit* pNameEE = GetEntryExitToDisplayNameOf();
                 if (pNameEE)
                     CHud::SetZoneName(TheText.Get(pNameEE->cTitle), true);
@@ -662,13 +653,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
                 CEntryExitManager::ms_exitEnterState = EE_ENTERING;
                 CGame::currArea = (eVisibleArea)ms_spawnPoint->areacode;
 
-                CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
-                if (pPedGroup)
-                {
-                    CEvent* pEventAreaCode = new CEventLeaderEntryExit(pPed);
-                    CEventGroupEvent eventGroupEvent(pPed, pEventAreaCode);
-                    const bool bAccepted = pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-                }
                 return false;
             }
             case EE_ENTERING:
@@ -798,9 +782,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
     }
 
     CPopulation::ManageAllPopulation();
-
-    if (ms_spawnPoint->flags & EEFLAG_WARP_GANG)
-        WarpGangWithPlayer(pPed);
 
     ProcessStealableObjects(pPed);
 
@@ -967,81 +948,6 @@ void CEntryExit::FindValidTeleportPoint(CVector& posn)
         {
             posn = newPosn;
             return;
-        }
-    }
-}
-
-void CEntryExit::WarpGangWithPlayer(CPed* pPed)
-{
-    CPlayerPedData* pPlayerData = pPed->GetPlayerData();
-    if (pPlayerData->m_PlayerGroup < 0)
-        return;
-    CPedGroup* pGroup = &CPedGroups::ms_groups[pPlayerData->m_PlayerGroup];
-    CPedGroupMembership* pGroupMembership = pGroup->GetGroupMembership();
-
-    if (!CPedGroups::ms_activeGroups[pPlayerData->m_PlayerGroup])
-        return;
-
-    if (!pGroupMembership->IsLeader(pPed))
-        return;
-
-    CVector posn;
-    CVector2D vOffset;
-    int iOffset = 0;
-
-    for (int32 i = 0; i < CPedGroupMembership::LEADER; i++)
-    {
-        CPed* pMember = pGroupMembership->GetMember(i);
-
-        if (pMember && pMember != pPed && iOffset < CFollowLeaderOffSets::MAX_NUM_OFFSETS)
-        {
-            vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
-            posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
-            iOffset++;
-
-            bool bCanWarp = false;
-            if (IsTeleportPointValid(pPed->GetPosition(), posn))
-            {
-                bCanWarp = true;
-            }
-            else if (iOffset < CFollowLeaderOffSets::MAX_NUM_OFFSETS)
-            {
-                vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
-                posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
-                iOffset++;
-                if (IsTeleportPointValid(pPed->GetPosition(), posn))
-                {
-                    bCanWarp = true;
-                }
-                else if (iOffset < CFollowLeaderOffSets::MAX_NUM_OFFSETS)
-                {
-                    vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
-                    posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
-                    iOffset++;
-                    if (IsTeleportPointValid(pPed->GetPosition(), posn))
-                        bCanWarp = true;
-                }
-            }
-
-            if (!bCanWarp)
-                break;
-            else
-            {
-                CVector vDir;
-                vDir.FromSubtract(pPed->GetPosition(), pMember->GetPosition());
-                vDir.z = 0.0f;
-                vDir.Normalise();
-                float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
-                fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
-
-                pMember->Teleport(posn, false);
-                pMember->GetPedIntelligence()->FlushImmediately(false);
-                pMember->m_fCurrentHeading = fDesiredHeading;
-                pMember->m_fDesiredHeading = fDesiredHeading;
-                pMember->SetHeading(fDesiredHeading);
-                pMember->SetAreaCode(pPed->GetAreaCode());
-                pMember->m_pLastEntryExit = pPed->m_pLastEntryExit;
-            }
         }
     }
 }

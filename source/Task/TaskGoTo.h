@@ -673,25 +673,6 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
 };
 
-class CTaskComplexWanderGang : public CTaskComplexWander
-{
-public:
-    CTaskTimer m_timer;    // 0x28
-    int32 m_minWanderTime; // 0x34
-    CTaskComplexWanderGang(const int, const uint8, int32, const bool = true, float = ms_fTargetRadius);
-    virtual ~CTaskComplexWanderGang() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexWanderGang(m_iMoveState, m_iDir, m_minWanderTime, m_bWanderSensibly);
-    }
-    virtual int GetWanderType() const
-    {
-        return WANDER_TYPE_GANG;
-    }
-    virtual void ScanForStuff(CPed* pPed) {}
-    float GetDistanceSqToNode(CPed* pPed);
-};
-
 class CPedAttractor;
 
 // 0x2c bytes
@@ -723,41 +704,6 @@ public:
     {
         return m_vAttractPos;
     }
-};
-
-// 0x34 bytes
-class CTaskComplexGoToPointAnyMeans : public CTaskComplex
-{
-public:
-    static const float ms_fTargetRadius;
-    static const float ms_fOnFootDistance;
-
-private:
-    CVector m_vTarget;              // 0x0c
-    int m_iMoveState;               // 0x18
-    float m_fTargetRadius;          // 0x1c
-    CVehicle* m_pTargetVehicle;     // 0x20
-    int m_iDesiredCarModel;         // 0x24
-    CTaskTimer m_forceMakeCarTimer; // 0x28
-public:
-    CTaskComplexGoToPointAnyMeans(const int, const CVector&, const float, const int);
-    CTaskComplexGoToPointAnyMeans(const int, const CVector&, CVehicle*, const float, const int);
-    virtual ~CTaskComplexGoToPointAnyMeans();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexGoToPointAnyMeans(m_iMoveState, m_vTarget, m_pTargetVehicle, m_fTargetRadius, m_iDesiredCarModel);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GO_TO_POINT_ANY_MEANS;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    void SetTarget(const CVector&);
-
-private:
-    CTask* CreateSubTask(const int iTaskType, CPed* pPed) const;
 };
 
 // 0x28 bytes

@@ -226,25 +226,6 @@ public:
     static CTask* CreateTask();
 };
 
-class CTaskComplexBeStill : public CTaskComplex
-{
-public:
-    CTaskComplexBeStill() {}
-    virtual ~CTaskComplexBeStill() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexBeStill();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_BE_STILL;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
-};
-
 class CTaskSimpleDie : public CTaskSimple
 {
 protected:
@@ -1280,55 +1261,6 @@ public:
         m_iProgress2 = iProgress2;
     }
     int GetID() const;
-};
-
-class CTaskSimpleWaitUntilAreaCodesMatch : public CTaskSimpleStandStill
-{
-protected:
-    CPed* m_pTargetPed;
-
-public:
-    CTaskSimpleWaitUntilAreaCodesMatch(CPed*);
-    virtual ~CTaskSimpleWaitUntilAreaCodesMatch();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleWaitUntilAreaCodesMatch(m_pTargetPed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_WAIT_FOR_MATCHING_AREA_CODES;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return iPriority == ABORT_PRIORITY_IMMEDIATE;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
-};
-
-class CTaskSimpleWaitUntilLeaderAreaCodesMatch : public CTaskSimpleWaitUntilAreaCodesMatch
-{
-    bool m_bGrabbedStartPos;
-    CVector m_vStartPos;
-    bool m_b;
-
-public:
-    CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed* pTargetPed) : CTaskSimpleWaitUntilAreaCodesMatch(pTargetPed)
-    {
-        m_bGrabbedStartPos = false;
-        m_b = false;
-    }
-    virtual ~CTaskSimpleWaitUntilLeaderAreaCodesMatch() {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleWaitUntilLeaderAreaCodesMatch(m_pTargetPed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_WAIT_FOR_MATCHING_LEADER_AREA_CODES;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
 };
 
 class CScriptedBrainTaskStoreEntry

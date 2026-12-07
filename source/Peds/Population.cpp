@@ -42,7 +42,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "CivilianPed.h"
 #include "PedAttractor.h"
-#include "PedGroup.h"
 #include "PopCycle.h"
 #include "pedplacement.h"
 // for AddToPopulation's beach toys; it was included mid-file, ahead of AddToPopulation at the end

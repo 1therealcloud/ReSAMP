@@ -18,7 +18,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/HierarchyIds.h"
@@ -594,10 +593,9 @@ bool CCarEnterExit::IsVehicleStealable(const CVehicle& vehicleToSteal, const CPe
         CUpsideDownCarCheck upsideDownCarChecker;
         if (!upsideDownCarChecker.IsCarUpsideDown(&vehicle) && vehicle.CanBeDriven() && !vehicle.IsLawEnforcementVehicle() &&
             !(vehicle.pDriver && (vehicle.pDriver->GetCharCreatedBy() == MISSION_CHAR || vehicle.pDriver->IsPlayer() ||
-                                  ped.GetPedIntelligence()->IsFriendlyWith(*vehicle.pDriver) || CPedGroups::AreInSameGroup(&ped, vehicle.pDriver))))
+                                  ped.GetPedIntelligence()->IsFriendlyWith(*vehicle.pDriver))))
         {
-            CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(&ped);
-            if (!(pPedGroup && pPedGroup->IsAnyoneUsingCar(vehicle)) && !vehicle.m_pFire && vehicle.m_nHealth > CAR_STEALABLE_MIN_HEALTH && !vehicle.IsUpsideDown() &&
+            if (!vehicle.m_pFire && vehicle.m_nHealth > CAR_STEALABLE_MIN_HEALTH && !vehicle.IsUpsideDown() &&
                 !vehicle.IsOnItsSide() && IsClearToDriveAway(vehicle))
                 return true;
         }
@@ -1697,7 +1695,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, 
         return false;
     }
 
-    if (vehicle.pDriver && (CPedGroups::AreInSameGroup(vehicle.pDriver, &ped) || vehicle.pDriver->m_nPedFlags.bDontDragMeOutCar))
+    if (vehicle.pDriver && vehicle.pDriver->m_nPedFlags.bDontDragMeOutCar)
         return false;
 
     if (vehicle.m_nVehicleFlags.bIsBus || vec2DToLeft.MagnitudeSqr() < vec2DToRight.MagnitudeSqr())
@@ -1721,7 +1719,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, 
     {
         if (vehicle.pPassengers[0] && !(vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
         {
-            if (CPedGroups::AreInSameGroup(vehicle.pPassengers[0], &ped) || vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar ||
+            if (vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar ||
                 vehicle.GetVehicleCreatedBy() == MISSION_VEHICLE)
             {
                 if (IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))

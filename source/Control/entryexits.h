@@ -96,7 +96,6 @@ public:
     bool IsInArea(const CVector& posn);
     bool TransitionStarted(CPed* pPed);
     bool TransitionFinished(CPed* pPed);
-    void WarpGangWithPlayer(CPed* pPed);
     void FindValidTeleportPoint(CVector& posn);
     void GetCentre(CVector& c)
     {

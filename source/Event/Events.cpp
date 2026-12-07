@@ -20,7 +20,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
@@ -50,8 +49,6 @@
 #include "../Task/TaskBasic.h"
 
 CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[MAX_QUEUE_SIZE];
-
-CInformGroupEvent CInformGroupEventQueue::ms_informGroupEvents[MAX_QUEUE_SIZE];
 
 const float CEventVehicleCollision::ms_fDamageThresholdSpeed = 0.05f;
 const float CEventVehicleCollision::ms_fMaxPlayerImpulse = 20.0f;
@@ -181,11 +178,6 @@ void CInformFriendsEventQueue::Init()
     Flush();
 }
 
-CInformGroupEvent::~CInformGroupEvent()
-{
-    Flush();
-}
-
 bool CInformFriendsEventQueue::Add(CPed* pPedToInform, CEvent* pEvent)
 {
     int iEmptySlot = -1;
@@ -223,101 +215,9 @@ void CInformFriendsEventQueue::Process()
         ms_informFriendsEvents[i].Process();
 }
 
-CInformGroupEvent::CInformGroupEvent() : m_pPedWhoInformed(NULL), m_pEvent(NULL), m_informTime(-1) {}
-
-void CInformGroupEvent::Flush()
-{
-    if (m_pPedWhoInformed)
-    {
-        CLEAN_UP_REFERENCE(m_pPedWhoInformed, (CEntity**)&m_pPedWhoInformed);
-        m_pPedWhoInformed = NULL;
-    }
-    if (m_pEvent)
-    {
-        delete m_pEvent;
-        m_pEvent = NULL;
-    }
-    m_informTime = -1;
-}
-
-void CInformGroupEvent::Set(CPed* pPed, CPedGroup* pGroup, CEvent* pEvent, const int iTime)
-{
-    m_pPedWhoInformed = pPed;
-    if (pPed)
-        REGISTER_REFERENCE(pPed, (CEntity**)&m_pPedWhoInformed);
-    m_pPedWhoInformedGroup = pGroup;
-    m_pEvent = pEvent;
-    m_informTime = CTimer::GetTimeInMilliseconds() + iTime;
-}
-
-CInformGroupEventQueue::CInformGroupEventQueue() {}
-
-CInformGroupEventQueue::~CInformGroupEventQueue() {}
-
-void CInformGroupEvent::Process()
-{
-    if (!m_pPedWhoInformed)
-        Flush();
-    else if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
-    {
-        CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(m_pPedWhoInformed);
-        if (pPedGroup)
-        {
-            const int iGroupID = CPedGroups::GetGroupId(pPedGroup);
-            if (iGroupID >= 0 && CPedGroups::ms_activeGroups[iGroupID])
-            {
-                CEventGroupEvent groupEvent(m_pPedWhoInformed, m_pEvent->Clone());
-                pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
-            }
-        }
-        Flush();
-    }
-}
-
-void CInformGroupEventQueue::Init()
-{
-    Flush();
-}
-
-bool CInformGroupEventQueue::Add(CPed* pPedWhoInformed, CPedGroup* pPedGroup, CEvent* pEvent)
-{
-    int iEmptySlot = -1;
-    int i;
-    for (i = 0; i < MAX_QUEUE_SIZE; i++)
-    {
-        if (ms_informGroupEvents[i].m_pPedWhoInformed == pPedWhoInformed)
-        {
-            if (pEvent->GetEventType() == ms_informGroupEvents[i].m_pEvent->GetEventType())
-                return false;
-        }
-        else if (iEmptySlot == -1 && !ms_informGroupEvents[i].m_pEvent)
-            iEmptySlot = i;
-    }
-    if (iEmptySlot != -1)
-    {
-        ms_informGroupEvents[iEmptySlot].Set(pPedWhoInformed, pPedGroup, pEvent, 0);
-        return true;
-    }
-    return false;
-}
-
-void CInformGroupEventQueue::Flush()
-{
-    int i;
-    for (i = 0; i < MAX_QUEUE_SIZE; i++)
-        ms_informGroupEvents[i].Flush();
-}
-
 CEventEditableResponse::CEventEditableResponse() : CEvent(), m_bWitnessedFirstHand(true), m_iFacialTaskType(-1), m_iTaskType(CTaskTypes::TASK_NONE) {}
 
 CEventEditableResponse::~CEventEditableResponse() {}
-
-void CInformGroupEventQueue::Process()
-{
-    int i;
-    for (i = 0; i < MAX_QUEUE_SIZE; i++)
-        ms_informGroupEvents[i].Process();
-}
 
 void CEventEditableResponse::ComputeResponseTaskType(CPed* pPed, const bool bUseInGroupDecisionMaker)
 {
@@ -350,67 +250,9 @@ bool CEventEditableResponse::ComputeResponseTaskOfType(CPed* pPed, const int iTa
     return iTaskTypeToSeek == iTaskType;
 }
 
-void CEventEditableResponse::ComputeResponseTaskType(CPedGroup* pPedGroup)
-{
-    if (m_iTaskType == CTaskTypes::TASK_NONE)
-    {
-        const int iEventType = GetEventType();
-        const CPedGroupMembership* pMembership = pPedGroup->GetGroupMembership();
-        CPed* pPed = pMembership->GetLeader();
-        if (pPed && pPed->IsPlayer())
-            pPed = NULL;
-        int i = 0;
-        while (!pPed && i < CPedGroupMembership::LEADER)
-        {
-            pPed = pMembership->GetMember(i);
-            i++;
-        }
-        if (pPed)
-        {
-            const int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
-            const bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
-            const int iTaskTypeToAvoid1 = CTaskTypes::TASK_SIMPLE_INFORM_GROUP;
-            const int iTaskTypeToAvoid2 = CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS;
-            const int iTaskTypeToAvoid3 = CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD;
-            const int iTaskTypeToSeek = -1;
-            m_iTaskType = CDecisionMakerTypes::GetDecisionMakerTypes()->MakeDecision(*pPedGroup, iEventType, iEventSourceType, bInVehicle, iTaskTypeToAvoid1, iTaskTypeToAvoid2,
-                                                                                     iTaskTypeToAvoid3, iTaskTypeToSeek);
-        }
-        else
-            m_iTaskType = CTaskTypes::TASK_NONE;
-        if (m_iTaskType == CTaskTypes::TASK_NONE && pMembership->GetLeader() && pMembership->GetLeader()->IsPlayer())
-        {
-            pPed = pMembership->GetLeader();
-            const int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
-            const bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
-            const int iTaskTypeToAvoid1 = CTaskTypes::TASK_SIMPLE_INFORM_GROUP;
-            const int iTaskTypeToAvoid2 = CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS;
-            const int iTaskTypeToAvoid3 = CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD;
-            const int iTaskTypeToSeek = -1;
-            m_iTaskType = CDecisionMakerTypes::GetDecisionMakerTypes()->MakeDecision(*pPedGroup, iEventType, iEventSourceType, bInVehicle, iTaskTypeToAvoid1, iTaskTypeToAvoid2,
-                                                                                     iTaskTypeToAvoid3, iTaskTypeToSeek);
-        }
-    }
-}
-
 bool CEventEditableResponse::WillRespond() const
 {
     return m_iTaskType != CTaskTypes::TASK_NONE;
-}
-
-bool CEventEditableResponse::InformGroup(CPed* pPed) const
-{
-    CPedGroup* pGroup = CPedGroups::GetPedsGroup(pPed);
-    if (pGroup)
-    {
-        CEventEditableResponse* pCopy = (CEventEditableResponse*)Clone();
-        pCopy->SetResponseTaskType(CTaskTypes::TASK_NONE);
-        pCopy->m_bWitnessedFirstHand = false;
-        if (!CInformGroupEventQueue::Add(pPed, pGroup, pCopy))
-            delete pCopy;
-        return true;
-    }
-    return false;
 }
 
 bool CEventEditableResponse::InformRespectedFriends(CPed* pPed) const
@@ -747,11 +589,6 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed* pVictim, CPedDama
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused++;
     if (pVictim == FindPlayerPed())
         FindPlayerPed()->AnnoyPlayerPed(false);
-    if (pVictim->IsPlayer() && m_pInflictor && m_pInflictor->GetIsTypePed())
-    {
-        CEventDamage eventDamage((CEntity*)m_pInflictor, 0, m_eWeaponUsed, m_eHitZone, 0, false, pVictim->m_nPedFlags.bInVehicle);
-        ((CPlayerPed*)pVictim)->MakeGroupRespondToPlayerTakingDamage(eventDamage);
-    }
     if (damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > 0.0f)
     {
         if (IsBleedingWeapon(pVictim))
@@ -764,9 +601,6 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed* pVictim, CPedDama
             pVictim->pLastDamageEntity = (CEntity*)m_pInflictor;
             REGISTER_REFERENCE(pVictim->pLastDamageEntity, &pVictim->pLastDamageEntity);
             pVictim->LastDamagedTime = CTimer::GetTimeInMilliseconds();
-            // the original tests whether the victim is in the player's group and ignores the result
-            if (m_pInflictor->GetIsTypePed() && ((CPed*)m_pInflictor)->IsPlayer())
-                CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pVictim);
         }
     }
 }
@@ -778,15 +612,7 @@ void CPedDamageResponseCalculator::AccountForPedDamageStats(CPed* pVictim, CPedD
         m_fRawDamage = PLAYER_DAMAGE_MULT * m_fRawDamage;
     else
         m_fRawDamage = pVictim->m_pPedStats->m_fDefendMult * m_fRawDamage;
-    if (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed*)m_pInflictor)->IsPlayer())
-    {
-        if (CPedGroups::AreInSameGroup(pVictim, (CPed*)m_pInflictor) && m_eWeaponUsed != WEAPONTYPE_EXPLOSION && m_eWeaponUsed != WEAPONTYPE_FLAMETHROWER && !bStealthKill)
-            m_fRawDamage = CMaths::Min(FRIENDLY_DAMAGE_MAX, m_fRawDamage * FRIENDLY_DAMAGE_MULT);
-    }
-    else if (pVictim && pVictim->IsPlayer() && m_pInflictor && m_pInflictor->GetIsTypePed() && CPedIntelligence::AreFriends(*pVictim, *(CPed*)m_pInflictor))
-        m_fRawDamage = CMaths::Min(FRIENDLY_DAMAGE_MAX, m_fRawDamage * FRIENDLY_DAMAGE_MULT);
-    else if (m_pInflictor && m_pInflictor->GetIsTypePed() && pVictim->GetCharCreatedBy() == MISSION_CHAR && CPedGroups::AreInSameGroup(pVictim, (CPed*)m_pInflictor) &&
-             m_eWeaponUsed != WEAPONTYPE_EXPLOSION && m_eWeaponUsed != WEAPONTYPE_FLAMETHROWER)
+    if (pVictim && pVictim->IsPlayer() && m_pInflictor && m_pInflictor->GetIsTypePed() && CPedIntelligence::AreFriends(*pVictim, *(CPed*)m_pInflictor))
         m_fRawDamage = CMaths::Min(FRIENDLY_DAMAGE_MAX, m_fRawDamage * FRIENDLY_DAMAGE_MULT);
 }
 
@@ -1029,12 +855,6 @@ bool CEventDamage::AffectsPed(CPed* pPed) const
         return false;
     if (m_eWeaponUsed == WEAPONTYPE_DROWNING && !pPed->m_nPedFlags.bDrownsInWater)
         return false;
-    if (pPed == FindPlayerPed() && m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed*)m_pInflictor)->GetPedType() == PEDTYPE_GANG2 && m_eWeaponUsed >= WEAPONTYPE_GRENADE)
-    {
-        CTaskComplexKillPedOnFoot* pTask = (CTaskComplexKillPedOnFoot*)((CPed*)m_pInflictor)->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-        if (!pTask || pTask->GetTargetPed() != pPed)
-            return false;
-    }
     if (pPed == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FireProof && (m_eWeaponUsed == WEAPONTYPE_MOLOTOV || m_eWeaponUsed == WEAPONTYPE_FLAMETHROWER))
         return false;
     if (pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer && GetSourceEntity() != FindPlayerPed() && m_eWeaponUsed != WEAPONTYPE_DROWNING && m_eWeaponUsed != WEAPONTYPE_EXPLOSION &&
@@ -1060,11 +880,6 @@ bool CEventDamage::AffectsPed(CPed* pPed) const
         if (DotProduct(pPed->GetMatrix().GetForward(), vDiff) < 0.0f)
             return false;
     }
-    if (m_pInflictor && m_pInflictor->GetIsTypePed() && !((CPed*)m_pInflictor)->IsPlayer())
-    {
-        if (CPedGroups::AreInSameGroup(pPed, (CPed*)m_pInflictor) && m_eWeaponUsed != WEAPONTYPE_EXPLOSION)
-            return false;
-    }
     bool bRespondsToWeapon = pPed->CanPhysicalBeDamaged(m_eWeaponUsed, NULL);
     if (m_eWeaponUsed == WEAPONTYPE_FALL)
     {
@@ -1074,37 +889,6 @@ bool CEventDamage::AffectsPed(CPed* pPed) const
             bRespondsToWeapon = false;
     }
     return bRespondsToWeapon;
-}
-
-bool CEventDamage::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    if (m_eWeaponUsed == WEAPONTYPE_PISTOL_SILENCED)
-        return false;
-    if (m_pInflictor && m_pInflictor->GetType() == ENTITY_TYPE_PED && ((CPed*)m_pInflictor)->GetPedIntelligence()->GetTaskActive() &&
-        ((CPed*)m_pInflictor)->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
-    {
-        bool bAccept = false;
-        int i;
-        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
-        {
-            CPed* pPed = pPedGroup->GetGroupMembership()->GetMember(i);
-            if (pPed)
-            {
-                CVector vDiff;
-                vDiff.FromSubtract(((CEntity*)m_pInflictor)->GetPosition(), pPed->GetPosition());
-                const float fDist = vDiff.Magnitude(); // unused
-                vDiff.Normalise();
-                float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
-                if (fLightLevel > 0.0f && DotProduct(pPed->GetMatrix().GetForward(), vDiff) > 0.0f)
-                {
-                    bAccept = true;
-                    break;
-                }
-            }
-        }
-        return bAccept;
-    }
-    return true;
 }
 
 // the last test's base call is an `else`: that keeps `return true` in line after the first test, as the original has it,
@@ -1751,51 +1535,6 @@ bool CEventDeath::AffectsPed(CPed* pPed) const
 
 CEventDeath::~CEventDeath() {}
 
-CEventGroupEvent::CEventGroupEvent(CPed* pDistressedPed, CEvent* pEvent) : CEvent(), m_pDistressedPed(pDistressedPed), m_pEvent(pEvent)
-{
-    if (m_pDistressedPed)
-        REGISTER_REFERENCE(m_pDistressedPed, (CEntity**)&m_pDistressedPed);
-}
-
-CEventGroupEvent::~CEventGroupEvent()
-{
-    if (m_pDistressedPed)
-        m_pDistressedPed->CleanUpOldReference((CEntity**)&m_pDistressedPed);
-    delete m_pEvent;
-}
-
-bool CEventGroupEvent::AffectsPed(CPed* pPed) const
-{
-    return false;
-}
-
-bool CEventGroupEvent::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    if (pPedGroup->GetGroupMembership()->IsMember(m_pDistressedPed))
-        return true;
-    return false;
-}
-
-bool CEventGroupEvent::BaseEventTakesPriorityOverBaseEvent(const CEventGroupEvent& other) const
-{
-    const int iBaseEventType = m_pEvent->GetEventType();
-    const bool bIsPlayerCommand = iBaseEventType == CEventTypes::EVENT_LEADER_ENTERED_CAR_AS_DRIVER || iBaseEventType == CEventTypes::EVENT_LEADER_EXITED_CAR_AS_DRIVER ||
-                                  iBaseEventType == CEventTypes::EVENT_LEADER_QUIT_ENTERING_CAR_AS_DRIVER || iBaseEventType == CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP ||
-                                  iBaseEventType == CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP_GATHER || iBaseEventType == CEventTypes::EVENT_DRAGGED_OUT_CAR ||
-                                  iBaseEventType == CEventTypes::EVENT_LEADER_ENTRY_EXIT;
-    const int iOtherBaseEventType = other.m_pEvent->GetEventType();
-    const bool bOtherIsPlayerCommand =
-        iOtherBaseEventType == CEventTypes::EVENT_LEADER_ENTERED_CAR_AS_DRIVER || iOtherBaseEventType == CEventTypes::EVENT_LEADER_EXITED_CAR_AS_DRIVER ||
-        iOtherBaseEventType == CEventTypes::EVENT_LEADER_QUIT_ENTERING_CAR_AS_DRIVER || iOtherBaseEventType == CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP ||
-        iOtherBaseEventType == CEventTypes::EVENT_PLAYER_COMMAND_TO_GROUP_GATHER || iOtherBaseEventType == CEventTypes::EVENT_DRAGGED_OUT_CAR ||
-        iOtherBaseEventType == CEventTypes::EVENT_LEADER_ENTRY_EXIT;
-    if (bIsPlayerCommand)
-        return true;
-    if (bOtherIsPlayerCommand)
-        return false;
-    return m_pEvent->TakesPriorityOver(*other.m_pEvent);
-}
-
 CEventAttractor::CEventAttractor(C2dEffect* pEffect, CEntity* pEntity, bool forceUse) : CEventEditableResponse(), m_pEffect(pEffect), m_pEntity(pEntity), m_forceUse(forceUse)
 {
     if (m_pEntity)
@@ -2264,78 +2003,6 @@ bool CEventVehicleDied::AffectsPed(CPed* pPed) const
     return true;
 }
 
-bool CEventLeaderEnteredCarAsDriver::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
-bool CEventLeaderEnteredCarAsDriver::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    if (m_pVehicle == NULL)
-        return false;
-    if (!pPedGroup->m_followLeader)
-        return false;
-    // bEveryoneInCar and bFollowerUsingCar are never updated
-    const CPedGroupMembership& membership = *pPedGroup->GetGroupMembership();
-    bool bEveryoneInCar = true;
-    int i;
-    for (i = 0; i < CPedGroupMembership::LEADER; i++)
-    {
-        CPed* pFollower = membership.GetMember(i);
-        if (pFollower)
-        {
-            bool bFollowerUsingCar = false;
-            if (!pFollower->m_nPedFlags.bInVehicle || pFollower->m_pMyVehicle != m_pVehicle ||
-                pFollower->GetPedIntelligence()->GetTaskManager().FindActiveTaskByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
-                return true;
-        }
-    }
-    return false;
-}
-
-bool CEventLeaderExitedCarAsDriver::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
-bool CEventLeaderExitedCarAsDriver::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    const CPedGroupMembership& membership = *pPedGroup->GetGroupMembership();
-    int i;
-    for (i = 0; i < CPedGroupMembership::LEADER; i++)
-    {
-        CPed* pFollower = membership.GetMember(i);
-        if (pFollower)
-        {
-            if (pFollower->m_pMyVehicle && pFollower->m_nPedFlags.bInVehicle && pFollower->m_pMyVehicle == membership.GetLeader()->m_pMyVehicle)
-                return true;
-            if (pFollower->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
-                return true;
-            if (pFollower->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_WAIT))
-                return true;
-        }
-    }
-    return false;
-}
-
-bool CEventLeaderQuitEnteringCarAsDriver::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    // only news to a group still responding to its leader getting in as driver
-    const CEventGroupEvent* pEventGroupEvent = pPedGroup->GetGroupIntelligence()->GetCurrentEvent();
-    if (pEventGroupEvent)
-    {
-        const CEvent* pBaseEvent = pEventGroupEvent->GetBaseEvent();
-        if (pBaseEvent->GetEventType() == CEventTypes::EVENT_LEADER_ENTERED_CAR_AS_DRIVER)
-            return true;
-    }
-    return false;
-}
-
-bool CEventLeaderQuitEnteringCarAsDriver::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
 bool CEventOnFire::AffectsPed(CPed* pPed) const
 {
     if (!pPed->m_pFire)
@@ -2429,13 +2096,6 @@ int CEventStuckInAir::GetEventPriority() const
     return E_PRIORITY_STUCK_IN_AIR;
 }
 
-bool CEventLeanOnVehicle::IsValid(CPed* pPed) const
-{
-    if (!pPed)
-        return CEvent::IsValid(pPed);
-    return pPed->IsAlive();
-}
-
 CEventCarUpsideDown::CEventCarUpsideDown(CVehicle* pVehicle) : CEvent(), m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
@@ -2461,107 +2121,6 @@ bool CEventCarUpsideDown::AffectsPed(CPed* pPed) const
         return false;
     if (pPed->IsAlive())
         return true;
-    return false;
-}
-
-CEventAreaCodes::CEventAreaCodes(CPed* pTargetPed) : CEvent(), m_pTargetPed(pTargetPed)
-{
-    if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-CEventAreaCodes::~CEventAreaCodes()
-{
-    if (m_pTargetPed)
-        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-bool CEventAreaCodes::AffectsPed(CPed* pPed) const
-{
-    if (!m_pTargetPed)
-        return false;
-    CPed* pTargetPed = NULL;
-    CTask* pTaskKill = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-    if (pTaskKill)
-    {
-        pTargetPed = ((CTaskComplexKillPedOnFoot*)pTaskKill)->GetTargetPed();
-    }
-    if (pTargetPed != m_pTargetPed)
-        return false;
-    if (m_pTargetPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_GOTO_DOOR_AND_OPEN))
-        return true;
-    if (pPed->m_pEntityStandingOn && m_pTargetPed->m_pEntityStandingOn && pPed->m_pEntityStandingOn->GetAreaCode() == m_pTargetPed->m_pEntityStandingOn->GetAreaCode())
-        return false;
-    if (!m_pTargetPed->IsAlive() || !pPed->IsAlive())
-        return false;
-    if (pPed->m_pEntityStandingOn && pPed->m_pEntityStandingOn->GetAreaCode() == AREA_EVERYWHERE)
-        return false;
-    if (m_pTargetPed->m_pEntityStandingOn && m_pTargetPed->m_pEntityStandingOn->GetAreaCode() == AREA_EVERYWHERE)
-        return false;
-    return true;
-}
-
-bool CEventAreaCodes::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    if (CEventHandler::IsTemporaryEvent(otherEvent))
-        return true;
-    return GetEventPriority() >= otherEvent.GetEventPriority();
-}
-
-bool CEventLeaderEntryExit::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
-bool CEventLeaderEntryExit::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    return m_pTargetPed && pPedGroup->GetGroupMembership()->GetLeader() == m_pTargetPed;
-}
-
-CEventPlayerCommandToGroup::CEventPlayerCommandToGroup(const int iType, CPed* pPed) : CEventEditableResponse(), m_iType(iType), m_pPed(pPed)
-{
-    if (m_pPed)
-        REGISTER_REFERENCE(m_pPed, (CEntity**)&m_pPed);
-}
-
-CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup()
-{
-    if (m_pPed)
-        CLEAN_UP_REFERENCE(m_pPed, (CEntity**)&m_pPed);
-}
-
-bool CEventPlayerCommandToGroup::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    CPed* pLeader = pPedGroup->GetGroupMembership()->GetLeader();
-    if (!pLeader || !pLeader->IsPlayer())
-        return false;
-    for (int i = 0; i < CPedGroupMembership::LEADER; i++)
-    {
-        CPed* pMember = pPedGroup->GetGroupMembership()->GetMember(i);
-        if (pMember && pMember->GetAreaCode() != pLeader->GetAreaCode())
-            return false;
-    }
-    return true;
-}
-
-bool CEventPlayerCommandToGroup::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
-bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup* pPedGroup) const
-{
-    const bool b = CEventPlayerCommandToGroup::AffectsPedGroup(pPedGroup);
-    if (!b)
-        return false;
-    CPedGroupMembership* pMembership = pPedGroup->GetGroupMembership();
-    int i;
-    for (i = 0; i < CPedGroupMembership::LEADER; i++)
-    {
-        CPed* pFollower = pMembership->GetMember(i);
-        if (pFollower && !pFollower->m_nPedFlags.bDoesntListenToPlayerGroupCommands)
-            return true;
-    }
     return false;
 }
 

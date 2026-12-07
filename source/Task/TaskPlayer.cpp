@@ -26,7 +26,6 @@
 #include "../Maths/matrix.h"
 #include "../Network/nethooks.h" // sa-mp
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
@@ -182,9 +181,6 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
         pPlayerPed->SetShootingAccuracy(PLAYER_CANAIM_SHOOTING_ACCURACY);
     else
         pPlayerPed->SetShootingAccuracy(PLAYER_SHOOTING_ACCURACY);
-
-    if (pPad->WeaponJustDown(pPlayerPed) && (pPlayerPed->GetWeaponLockOnTarget() || (CCamera::m_bUseMouse3rdPerson && pPlayerPed->m_pMouseLockOnRecruitPed)))
-        pPlayerPed->PlayerHasJustAttackedSomeone();
 
     if (!pPlayerPed->m_pFire && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
     {
@@ -1328,7 +1324,6 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* pPed)
         m_vecTargetPos = m_pTargetPed->GetPosition() - fDistanceOffset * vecDirn;
     }
 
-    bool bFollowingPlayer = false;
     if (m_vecTargetPos.x != 0.0f || m_vecTargetPos.y != 0.0f || m_vecTargetPos.z != 0.0f)
     {
         pPed->m_fDesiredHeading = CMaths::ATan2(-(m_vecTargetPos - pPed->GetPosition()).x, (m_vecTargetPos - pPed->GetPosition()).y);
@@ -1338,14 +1333,7 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* pPed)
         if ((m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > fTargetRange)
         {
             m_nSwimState = SWIM_BREAST;
-            if (m_pTargetPed && CPedGroups::GetPedsGroup(pPed) && CPedGroups::GetPedsGroup(pPed)->GetGroupMembership()->GetLeader() == m_pTargetPed)
-            {
-                bFollowingPlayer = true;
-                if (m_pTargetPed->GetPedIntelligence()->GetTaskSwim() && m_pTargetPed->GetPedIntelligence()->GetTaskSwim()->m_nSwimState == SWIM_CRAWL &&
-                    (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > SWIM_FOLLOW_CRAWL_DIST)
-                    m_nSwimState = SWIM_CRAWL;
-            }
-            else if (m_fControlSpeed > 1.0f && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > SWIM_AI_CRAWL_DIST)
+            if (m_fControlSpeed > 1.0f && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > SWIM_AI_CRAWL_DIST)
                 m_nSwimState = SWIM_CRAWL;
         }
     }
@@ -1367,7 +1355,7 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* pPed)
     m_fPitchTorso = 0.0f;
     // function-local static
     static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
-    if (!bFollowingPlayer && !pPed->IsPlayer() && m_fControlSpeed < 0.0f)
+    if (!pPed->IsPlayer() && m_fControlSpeed < 0.0f)
         pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
 }
 

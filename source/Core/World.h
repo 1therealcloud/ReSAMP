@@ -229,8 +229,6 @@ public:
     static void CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY);
     static void CallOffChaseForAreaSectorListVehicles(CPtrList& list, float MinX, float MinY, float MaxX, float MaxY, float BiggerMinX, float BiggerMinY, float BiggerMaxX,
                                                       float BiggerMaxY);
-    static void CallOffChaseForAreaSectorListPeds(CPtrList& list, float MinX, float MinY, float MaxX, float MaxY, float BiggerMinX, float BiggerMinY, float BiggerMaxX,
-                                                  float BiggerMaxY);
     static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 };
 

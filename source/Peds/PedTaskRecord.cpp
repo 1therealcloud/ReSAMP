@@ -2,7 +2,6 @@
 
 #include "../Task/TaskBasic.h"
 #include "Ped.h"
-#include "PedGroup.h"
 #include "PedIntelligence.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8515c0-851660, #383)
 #include "../Vehicles/handlingMgr.h"
@@ -122,12 +121,6 @@ void CPedScriptedTaskRecord::Process()
             if (r.m_iStage == CPedScriptedTaskRecordData::ATTRACTOR_SCRIPT_TASK_STAGE)
             {
                 if (CScriptedBrainTaskStore::GetTask(r.m_pPed) != r.m_pTask)
-                    r.Flush();
-            }
-            else if (r.m_iStage == CPedScriptedTaskRecordData::GROUP_TASK_STAGE)
-            {
-                CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(r.m_pPed);
-                if (pPedGroup == NULL || pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(r.m_pPed) != r.m_pTask)
                     r.Flush();
             }
             else

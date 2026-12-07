@@ -27,7 +27,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/BreakObject.h"
 #include "../Peds/PedAttractor.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"
@@ -72,7 +71,6 @@
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskJumpFall.h"
-#include "../Task/cover.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
@@ -243,7 +241,6 @@ void CGame::Process()
         FrontEndMenuManager.Process();
 
     CTheZones::Update();
-    CCover::Update();
     CAudioZones::Update(false, TheCamera.GetPosition());
 
     CWindModifiers::Update();
@@ -477,12 +474,9 @@ bool CGame::Shutdown()
     CSkidmarks::Shutdown();
     CWeaponEffects::Shutdown();
     CTimeCycle::Shutdown();
-    CCover::CleanUpForShutdown();
 
-    CPedGroups::CleanUpForShutDown();
     CTaskSequences::CleanUpForShutdown();
 
-    CInformGroupEventQueue::Flush();
     CInformFriendsEventQueue::Flush();
 
     CPools::ShutDown();
@@ -677,7 +671,6 @@ bool CGame::Init1(const char* pDatFile)
     CDebug::DebugInitTextBuffer();
 
     CWeather::Init();
-    CCover::Init();
     CCullZones::Init();
     COcclusion::Init();
     CCollision::Init();
@@ -815,9 +808,7 @@ bool CGame::Init2(const char* pDatFile)
     CScriptWorld::SetStuntBonusEnabled(true);
     CScripted2dEffects::Init();
     CTaskSequences::Init();
-    CPedGroups::Init();
     CInformFriendsEventQueue::Init();
-    CInformGroupEventQueue::Init();
     CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
     CSearchLights::Init();
 
@@ -843,11 +834,9 @@ bool CGame::Init2(const char* pDatFile)
     CRopes::Init();
     CWaterCannons::Init();
 
-    CPedGroups::Init();
 
     CInformFriendsEventQueue::Init();
 
-    CInformGroupEventQueue::Init();
 
     LoadingScreen(NULL, NULL, NULL);
 

@@ -177,17 +177,6 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
     else if (m_pMyVehicle && m_pMyVehicle == pVehicle && (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE))
         return;
 
-    CTaskComplexDestroyCarMelee* taskDestroyCar = (CTaskComplexDestroyCarMelee*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE);
-    if (taskDestroyCar)
-    {
-        if (taskDestroyCar->GetVehicle() == pVehicle)
-        {
-            CVector moveSpeed = pVehicle->m_vecMoveSpeed;
-            if (moveSpeed.MagnitudeSqr() < 0.0225f)
-                return;
-        }
-    }
-
     CVector vecDelta = GetPosition() - pVehicle->GetPosition();
     AnimationId nAnim = ANIM_STD_NUM;
     float fAnimBlendSpeed = 8.0f;

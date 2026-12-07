@@ -24,7 +24,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "Ped.h"
 #include "PlayerPed.h"
-#include "PedGroup.h"
 #include "PedIntelligence.h"
 
 #include <float.h>
@@ -950,8 +949,7 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed& ped, const CEntity& en
     }
     else
     {
-        if (!CPedGroups::IsInPlayersGroup(&ped))
-            vecWaistPos.z += -0.15f;
+        vecWaistPos.z += -0.15f;
     }
 
     if (CWorld::GetIsLineOfSightClear(vecWaistPos, vecWaistPos + vecTestAheadPos, true, false, false, true, false, false, false))

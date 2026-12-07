@@ -25,7 +25,6 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponInfo.h"
 #include "Ped.h"
-#include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "PedTaskRecord.h"
 #include "PlayerPed.h"
@@ -892,11 +891,7 @@ void CPedParachute::ProcessLand()
             pos.z -= 1.0f;
             pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
             CWorld::ClearSpaceForMissionEntity(pos, pPed);
-            CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
-            if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
-                pPedGroup->Teleport(pos);
-            else
-                pPed->Teleport(pos, false);
+            pPed->Teleport(pos, false);
             SetRotation(0.0f, 0.0f, m_heading);
             if (-10.0f > m_velocity.z)
             {

@@ -224,7 +224,6 @@ add_executable(gta_sa WIN32
 	Peds/PedComments.cpp
 	Peds/PedFight.cpp
 	Peds/PedGeometryAnalyser.cpp
-	Peds/PedGroup.cpp
 	Peds/PedIK.cpp
 	Peds/PedIntelligence.cpp
 	Peds/pedplacement.cpp
@@ -290,11 +289,8 @@ add_executable(gta_sa WIN32
 	RwStuff/TxdStore.cpp
 	RwStuff/VisibilityPlugins.cpp
 	skeleton/skeleton.cpp
-	Task/cover.cpp
 	Task/PlayerRelationships.cpp
 	Task/Task.cpp
-	Task/TaskAllocator/formation.cpp
-	Task/TaskAllocator/taskallocator.cpp
 	Task/TaskAnims.cpp
 	Task/TaskAttack.cpp
 	Task/TaskBasic.cpp

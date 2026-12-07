@@ -98,7 +98,6 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIK.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -1647,7 +1646,7 @@ CTask* CTaskComplexJump::CreateSubTask(const int iSubTaskType, CPed* pPed)
         case CTaskTypes::TASK_SIMPLE_JUMP:
         {
             CTaskSimpleJump* pTaskJump = new CTaskSimpleJump(m_nForceClimb == CLIMB_FORCE);
-            if (m_bUsePlayerLaunchForce || CPedGroups::IsInPlayersGroup(pPed))
+            if (m_bUsePlayerLaunchForce)
                 pTaskJump->SetUsePlayerLaunchForce(true);
             pSubTask = pTaskJump;
             break;

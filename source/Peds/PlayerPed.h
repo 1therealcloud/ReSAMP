@@ -55,8 +55,6 @@ public:
     // libGTASA's DWARF declares these (PlayerPed.h:144-145); no libGTASA unit defines them: a payment (#3499)
     uint32 GetCollectedBusFare();
     void ResetCollectedBusFare();
-    void DisbandPlayerGroup();
-    void ProcessGroupBehaviour(CPad* pPad);
     bool HandleSprintEnergy(bool bSprint, float fRate);
     float ControlButtonSprint(eSprintType nSprintType);
     float GetButtonSprintResults(eSprintType nSprintType);
@@ -68,11 +66,6 @@ public:
     void PlayIdleAnimations(CPad*);
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector* pvecTarget);
-    void MakeGroupRespondToPlayerTakingDamage(const CEventDamage& eventDamage);
-    void TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty);
-    void PlayerHasJustAttackedSomeone();
-    void PlayerWantsToAttack();
-    CPed* FindPedToAttack();
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
     void ProcessWeaponSwitch(CPad* pPad);

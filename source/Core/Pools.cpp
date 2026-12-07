@@ -8,7 +8,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Task/Task.h"
-#include "../Task/TaskAllocator/taskallocator.h"
 #include "../Vehicles/Heli.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "Dummy.h"
@@ -38,7 +37,6 @@ CEventPool* CPools::ms_pEventPool = NULL;
 CPointRoutePool* CPools::ms_pPointRoutePool = NULL;
 CPatrolRoutePool* CPools::ms_pPatrolRoutePool = NULL;
 CNodeRoutePool* CPools::ms_pNodeRoutePool = NULL;
-CTaskAllocatorPool* CPools::ms_pTaskAllocatorPool = NULL;
 CPedIntelligencePool* CPools::ms_pPedIntelligencePool = NULL;
 CPedAttractorPool* CPools::ms_pPedAttractorPool = NULL;
 
@@ -60,7 +58,6 @@ void CPools::Initialise()
     ms_pPointRoutePool = new CPointRoutePool(NUM_POINTROUTES, "PointRoute");
     ms_pPatrolRoutePool = new CPatrolRoutePool(NUM_PATROLROUTES, "PatrolRoute");
     ms_pNodeRoutePool = new CNodeRoutePool(NUM_NODEROUTES, "NodeRoute");
-    ms_pTaskAllocatorPool = new CTaskAllocatorPool(NUM_TASKALLOCATORS, "TaskAllocator");
     ms_pPedIntelligencePool = new CPedIntelligencePool(NUM_PEDINTELLIGENCES, "PedIntelligence");
     ms_pPedAttractorPool = new CPedAttractorPool(NUM_PEDATTRACTORS, "PedAttractors");
 }
@@ -85,7 +82,6 @@ void CPools::ShutDown()
     delete ms_pPointRoutePool;
     delete ms_pPatrolRoutePool;
     delete ms_pNodeRoutePool;
-    delete ms_pTaskAllocatorPool;
     delete ms_pPedIntelligencePool;
     delete ms_pPedAttractorPool;
 

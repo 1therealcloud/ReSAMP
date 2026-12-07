@@ -23,7 +23,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGeometryAnalyser.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PedType.h"
@@ -567,10 +566,6 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* pEvent, CTask* pTask
             {
                 return;
             }
-            if (CPedGroups::GetPedsGroup(m_pPed))
-            {
-                iMoveState = PEDMOVE_RUN;
-            }
             bool bGoForDoor = m_pPed->GetPedIntelligence()->IsPedGoingForCarDoor();
             m_pTaskEventResponse = new CTaskComplexWalkRoundCar(iMoveState, vTargetPos, pVehicle, bGoForDoor, pEventVehicleCollision->GetDirectionToWalkRoundCar());
         }
@@ -627,9 +622,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTas
         return;
     }
 
-    const CTask* killTask = m_pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
     const CTask* seekTask = m_pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY);
-    const CTask* enterCarTask = m_pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_WAIT);
 
     const int iTaskType = pTaskActive->GetTaskType();
     const int iTaskCategory = CTaskCategories::ComputeTaskCategory(pTaskActive);
@@ -653,22 +646,13 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTas
         {
             m_pTaskEventResponse = NULL;
         }
-        else if (gotoTask || (killTask && ((CTaskComplexKillPedOnFoot*)killTask)->GetTargetPed()))
+        else if (gotoTask)
         {
-            CVector vTargetPos;
-
-            if (killTask && ((CTaskComplexKillPedOnFoot*)killTask)->GetTargetPed())
-            {
-                vTargetPos = ((CTaskComplexKillPedOnFoot*)killTask)->GetTargetPed()->GetPosition();
-            }
-            else
-            {
-                vTargetPos = gotoTask->GetTarget();
-            }
+            CVector vTargetPos = gotoTask->GetTarget();
 
             if (bIsHeadOnCollision)
             {
-                if (seekTask || killTask || enterCarTask || bTryToJump)
+                if (seekTask || bTryToJump)
                 {
                     bool can_jump = CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pBuildingEntity, vNormal, vPos);
                     if (can_jump)
@@ -682,66 +666,13 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTas
                             m_pTaskEventResponse = new CTaskComplexJump(0);
                         }
                     }
-                    else if (killTask)
+                    else if (seekTask)
                     {
-                        CTaskComplexKillPedOnFoot* killPedTask = (CTaskComplexKillPedOnFoot*)killTask;
-                        CEntity* kill_entity = killPedTask->GetTargetPed();
-                        if (kill_entity == NULL)
-                        {
-                            m_pTaskEventResponse = NULL;
-                        }
-                        else
-                        {
-                            bool can_target = CPedGeometryAnalyser::CanPedTargetPed(*m_pPed, *(CPed*)kill_entity, true);
-                            if (can_target)
-                            {
-                                m_pTaskEventResponse = NULL;
-                            }
-                            else
-                            {
-                                CVector offset(0.0f, 0.0f, 0.0f);
-                                m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, kill_entity, offset, vPos, vNormal, bIsHeadOnCollision);
-                            }
-                        }
-                    }
-                    else if (seekTask || enterCarTask)
-                    {
-                        CEntity* seek_entity = NULL;
-                        if (seekTask)
-                        {
-                            TTaskComplexSeekEntityBase* seekEntityTask = (TTaskComplexSeekEntityBase*)seekTask;
-                            seek_entity = seekEntityTask->GetSeekEntity();
-                        }
-                        else
-                        {
-                            CTaskComplexEnterCarAsPassengerWait* pTaskEnterCar = (CTaskComplexEnterCarAsPassengerWait*)enterCarTask;
-                            seek_entity = pTaskEnterCar->GetTargetVehicle();
-                            if (seek_entity)
-                            {
-                                seek_entity = pTaskEnterCar->GetTargetVehicle()->pDriver;
-                            }
-                        }
+                        TTaskComplexSeekEntityBase* seekEntityTask = (TTaskComplexSeekEntityBase*)seekTask;
+                        CEntity* seek_entity = seekEntityTask->GetSeekEntity();
 
                         if (seek_entity)
                         {
-                            if (CTaskComplexGangFollower::ms_nUseClimbing && CPedGroups::IsInPlayersGroup(m_pPed))
-                            {
-                                CVector vecTempEdge;
-                                float fTempHeading;
-                                uint8 nTempSurface;
-                                CEntity* pTempEnt = CTaskSimpleClimb::TestForClimb(m_pPed, vecTempEdge, fTempHeading, nTempSurface, true);
-                                if (pTempEnt)
-                                {
-                                    uint8 nHeight = CLIMB_GRAB;
-                                    if (vecTempEdge.z - m_pPed->GetPosition().z < CTaskSimpleClimb::ms_fMinForStretchGrab)
-                                    {
-                                        nHeight = CLIMB_PULLUP;
-                                    }
-                                    m_pTaskEventResponse = new CTaskSimpleClimb(pTempEnt, vecTempEdge, fTempHeading, nTempSurface, nHeight, true);
-                                    return;
-                                }
-                            }
-
                             if (seek_entity->GetType() == ENTITY_TYPE_PED)
                             {
                                 if (!g_ikChainMan.IsLooking(m_pPed))
@@ -771,21 +702,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTas
             }
             else
             {
-                if (killTask)
-                {
-                    CTaskComplexKillPedOnFoot* killPedTask = (CTaskComplexKillPedOnFoot*)killTask;
-                    CEntity* kill_entity = killPedTask->GetTargetPed();
-                    if (kill_entity)
-                    {
-                        CVector offset(0.0f, 0.0f, 0.0f);
-                        m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, kill_entity, offset, vPos, vNormal, bIsHeadOnCollision);
-                    }
-                    else
-                    {
-                        m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, vTargetPos, vPos, vNormal, bIsHeadOnCollision);
-                    }
-                }
-                else if (seekTask)
+                if (seekTask)
                 {
                     TTaskComplexSeekEntityBase* seekEntityTask = (TTaskComplexSeekEntityBase*)seekTask;
                     CEntity* seek_entity = seekEntityTask->GetSeekEntity();
@@ -1261,28 +1178,6 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* pEvent, CTask* pTaskActi
         if (pEventKnockOffBike->GetWeaponUsed() != WEAPONTYPE_UNARMED)
         {
             m_pTaskEventResponse = new CTaskComplexFallAndGetUp(nAnim, ANIM_STD_PED, iDownTime);
-
-            CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(m_pPed);
-            if (pPedGroup)
-            {
-                if (!pPedGroup->GetGroupMembership()->IsLeader(m_pPed) && !pEventKnockOffBike->GetWasDriver())
-                {
-                    CPed* pLeader = pPedGroup->GetGroupMembership()->GetLeader();
-                    if (pLeader && pLeader->m_nPedFlags.bInVehicle && pLeader->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_KNOCK_OFF_BIKE) == NULL)
-                    {
-                        CTaskComplexSequence* pSeq = new CTaskComplexSequence();
-                        pSeq->AddTask(m_pTaskEventResponse);
-                        pSeq->AddTask(new CTaskComplexEnterCarAsPassenger(pVehicle, 0, true));
-                        m_pTaskEventResponse = pSeq;
-                    }
-                }
-                else if (pPedGroup->GetGroupMembership()->IsLeader(m_pPed))
-                {
-                    CEventLeaderExitedCarAsDriver* pEventExit = new CEventLeaderExitedCarAsDriver();
-                    CEventGroupEvent eventGroupEvent(m_pPed, pEventExit);
-                    pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-                }
-            }
 
             m_pPed->SetIsStanding(false);
         }

@@ -66,38 +66,6 @@ class CVehicle;
 #define GANG_NUM_DRINK_TALK_ANIMS 4
 #define GANG_ANIMS_MAX_CAR_SPEED 0.2f
 
-class CTaskComplexGangLeader : public CTaskComplex
-{
-    CPedGroup* m_pPedGroup;   // 0xc
-    CTaskTimer m_wanderTimer; // 0x10
-    CTaskTimer m_scanTimer;   // 0x1c
-    CTaskTimer m_exhaleTimer; // 0x28
-    bool m_animsReferenced;   // 0x34
-public:
-    CTaskComplexGangLeader(CPedGroup*);
-    virtual ~CTaskComplexGangLeader();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexGangLeader(m_pPedGroup);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GANG_LEADER;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    virtual void ScanForStuff(CPed* pPed);
-    static AnimationId GetRandomGangAmbientAnim(CPed* pPed, CEntity* objectBeingHeld);
-    static AnimationId GetDrinkAnim(CPed* pPed);
-    static AnimationId GetSmokeAnim(CPed* pPed);
-    static bool ShouldLoadGangAnims();
-    static void DoGangAbuseSpeech(CPed* pPed1, CPed* pPed2);
-    static void DoGangAttackSpeech(CPed* pPed1, CPed* pPed2);
-    static CPed* TryToPassObject(CPed* pPed, CPedGroup* pPedGroup);
-};
-
 // a gang follower: leaving the gang it wanders for at least 30 seconds; arriving at the player it speaks at 0.3;
 // standing it turns to a member on a roll of 20 of 30, else pauses 50 ms; it seeks the leader for up to 50 seconds,
 // re-checking every second, going to points 2 units ahead. Behind a moving leader and within 1 of its point's radius it
@@ -121,58 +89,6 @@ public:
 #define GANG_FOLLOWER_LEAVE_ROLLS 2000
 #define GANG_FOLLOWER_LEAVE_ROLL 500
 #define GANG_PASS_OBJECT_SAY_DELAY 1500
-
-class CTaskComplexGangFollower : public CTaskComplex
-{
-public:
-    static const float ms_fDistFromLeaderCanStop;
-    static const float ms_fDistFromLeaderCanStopSqr;
-    static const float ms_fTargetSlowDownDist;
-    static const float ms_fTargetSlowDownDistSqr;
-    static const float ms_fLeaderIsMovingDeltaDistSqr;
-    static const int ms_iMaxStaticCounter;
-    static uint32 ms_nUseClimbing;
-
-private:
-    // only m_pLeader's offset is checked (CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask)
-    CPedGroup* m_pPedGroup; // 0x0c
-    CPed* m_pLeader;        // 0x10
-    CVector m_leaderInitialPos;
-    CVector m_offsetPos;
-    CVector m_initialOffsetPos;
-    float m_targetRadius;
-    uint8 m_groupMembershipIndex;
-    uint8 m_animsReferenced : 1;
-    uint8 m_leaveGroup : 1;
-    uint8 m_followLeader : 1;
-    uint8 m_inPlayersGroup : 1;
-    uint8 m_usingStandingStillOffsets : 1;
-    CTaskTimer m_exhaleTimer;
-
-public:
-    CTaskComplexGangFollower(CPedGroup*, CPed*, uint8, CVector, float);
-    virtual ~CTaskComplexGangFollower();
-    virtual CTask* Clone() const;
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GANG_FOLLOWER;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CPed* GetLeader()
-    {
-        return m_pLeader;
-    }
-    void SetFollowLeader(bool val);
-    CVector GetOffset();
-    void SetOffset(CVector offset)
-    {
-        m_offsetPos = offset;
-    }
-    void CalculateOffsetPosition(CVector& outVec);
-};
 
 class CTaskSimpleGoToPointFine : public CTaskSimpleGoTo
 {
@@ -206,41 +122,6 @@ private:
 #define TRACK_ENTITY_ROUTE_TARGET_RADIUS 0.5f
 #define TRACK_ENTITY_ROUTE_SLOW_DOWN_DIST 0.2f
 #define TRACK_ENTITY_STAND_TIME 50
-
-class CTaskComplexTrackEntity : public CTaskComplex
-{
-    CEntity* m_pEntity;       // 0xc
-    CVector m_offsetPos;      // 0x10
-    bool m_useSprint;         // 0x1c
-    int32 m_giveUpTime;       // 0x20
-    float m_nodeRouteDist;    // 0x24
-    float m_giveUpDist;       // 0x28
-    bool m_localOffset;       // 0x2c
-    CTaskTimer m_timer;       // 0x30
-    float m_moveBlendRatio;   // 0x3c
-    float m_targetBlendRatio; // 0x40
-    CVector m_targetPos;      // 0x44
-    float m_distToTargetSq;   // 0x50
-    bool m_entityStopped;     // 0x54
-public:
-    CTaskComplexTrackEntity(CEntity*, CVector, bool, int32, float, float, bool);
-    virtual ~CTaskComplexTrackEntity();
-    virtual CTask* Clone() const;
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_TRACK_ENTITY;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    float GetDistToTargetSq();
-    void SetOffsetPos(CVector offsetPos);
-
-private:
-    void CalcTargetPos(CPed* pPed);
-    void CalcMoveRatio(CPed* pPed);
-};
 
 // the hassle slots round the vehicle (CTaskGangHassleVehicle's m_posId, CVehicle's hassle pos ids). Real names unknown
 #define HASSLE_POS_LEFT_FRONT 0
@@ -290,42 +171,6 @@ private:
 #define GANG_HASSLE_VEHICLE_STRIKE_RADIUS 0.5f
 #define GANG_HASSLE_VEHICLE_FIGHT_IDLE_TIME 20000
 
-class CTaskGangHassleVehicle : public CTaskComplex
-{
-public:
-    enum
-    {
-        HVS_TRACKING_VEHICLE,
-        HVS_ALIGNING_TO_VEHICLE,
-        HVS_HASSLING_VEHICLE,
-        HVS_ATTACKING_DRIVER,
-    } PartnerType_e; // 0xc
-private:
-    CVehicle* m_pVehicle;   // 0x10
-    int32 m_posId;          // 0x14
-    bool m_beAggressive;    // 0x18
-    float m_targetRadius;   // 0x1c
-    float m_bbOffset;       // 0x20
-    CVector m_entityOffset; // 0x24
-    bool m_animsReferenced; // 0x30
-    int8 m_state;           // 0x31
-    CPed* m_pDriver;        // 0x34
-    CTaskTimer m_timer;     // 0x38
-public:
-    CTaskGangHassleVehicle(CVehicle*, int32, bool, float, float);
-    virtual ~CTaskGangHassleVehicle();
-    virtual CTask* Clone() const;
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GANG_HASSLE_VEHICLE;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    void CalcTargetOffset();
-    float GetTargetHeading(CPed* pPed);
-};
-
 // CTaskGangHasslePed's hassle types (m_hassleType): eye the ped up, abuse it, or abuse it then attack it when the
 // hassle time runs out; Real names unknown
 #define GANG_HASSLE_EYE_UP 0
@@ -337,30 +182,6 @@ public:
 #define GANG_HASSLE_PED_RADIUS_MULT_MAX 5.0f
 #define GANG_HASSLE_PED_ANIM_ROLLS 200
 
-class CTaskGangHasslePed : public CTaskComplex
-{
-    CPed* m_pPed;           // 0xc
-    int32 m_hassleType;     // 0x10
-    int32 m_hassleTimeMin;  // 0x14
-    int32 m_hassleTimeMax;  // 0x18
-    bool m_animsReferenced; // 0x1c
-    CTaskTimer m_timer;     // 0x20
-public:
-    CTaskGangHasslePed(CPed*, int32, int32, int32);
-    virtual ~CTaskGangHasslePed();
-    virtual CTask* Clone() const
-    {
-        return new CTaskGangHasslePed(m_pPed, m_hassleType, m_hassleTimeMin, m_hassleTimeMax);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
-
 // CTaskComplexStareAtPed: stands 0.5 to 1.5 seconds between turns, looks at the ped for 9999999 ms, and while the ped
 // is within 8 units of the leader plays an ambient anim on a roll of 50 of 100. Real names unknown
 #define STARE_AT_PED_STAND_TIME_MIN 500
@@ -369,70 +190,10 @@ public:
 #define STARE_AT_PED_LEADER_RANGE_SQR 64.0f
 #define STARE_AT_PED_ANIM_ROLL 50
 
-class CTaskComplexStareAtPed : public CTaskComplex
-{
-    CPedGroup* m_pPedGroup; // 0xc
-    CPed* m_pPed;           // 0x10
-    int32 m_timeout;        // 0x14
-    CTaskTimer m_timer;     // 0x18
-    bool m_lookInitialised; // 0x24
-    bool m_animsReferenced; // 0x25
-public:
-    CTaskComplexStareAtPed(CPedGroup*, CPed*, int32);
-    virtual ~CTaskComplexStareAtPed();
-    virtual CTask* Clone() const;
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_STARE_AT_PED;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
-
-class CTaskSimpleDoHandSignal : public CTaskSimple
-{
-    bool m_initialised;
-
-public:
-    CTaskSimpleDoHandSignal();
-    virtual ~CTaskSimpleDoHandSignal();
-    virtual CTask* Clone() const;
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_DO_HAND_SIGNAL;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-};
-
 // CTaskComplexSignalAtPed's random pause (an initial pause of -1) of up to 2 seconds and its 5 second look. Real names
 // unknown
 #define SIGNAL_AT_PED_MAX_PAUSE 2000
 #define SIGNAL_AT_PED_LOOK_TIME 5000
-
-class CTaskComplexSignalAtPed : public CTaskComplex
-{
-    CPed* m_pPed;
-    int32 m_initialPause;
-    bool m_playAnimAtEnd;
-    bool m_animsReferenced;
-
-public:
-    CTaskComplexSignalAtPed(CPed*, int32, bool);
-    virtual ~CTaskComplexSignalAtPed();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexSignalAtPed(m_pPed, m_initialPause, m_playAnimAtEnd);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_SIGNAL_AT_PED;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-};
 
 // CTaskGoToVehicleAndLean: the lean spot 0.5 out from the car's side, gone to within 0.05 slowing from 2 (no task when
 // already within 1, squared); it gives up when the car moves faster than 0.01 or the spot moves more than 0.1. The
@@ -445,88 +206,11 @@ public:
 #define LEAN_TARGET_MOVED_DIST 0.1f
 #define LEAN_OUT_ABORT_ANIM_SPEED 3.0f
 
-class CTaskGoToVehicleAndLean : public CTaskComplex
-{
-    CVehicle* m_pVehicle;   // 0xc
-    int32 m_time;           // 0x10
-    bool m_animsReferenced; // 0x14
-    bool m_onRHS;           // 0x15
-    CVector m_targetPos;    // 0x18
-public:
-    CTaskGoToVehicleAndLean(CVehicle*, int32);
-    virtual ~CTaskGoToVehicleAndLean();
-    virtual CTask* Clone() const
-    {
-        return new CTaskGoToVehicleAndLean(m_pVehicle, m_time);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GOTO_VEHICLE_AND_LEAN;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CVector CalcTargetPos(CPed* pPed);
-    void DoTidyUp(CPed* pPed);
-};
-
-class CTaskLeanOnVehicle : public CTaskSimple
-{
-    CEntity* m_pEntity;             // 0x8
-    int32 m_duration;               // 0xc
-    bool m_doInstantly;             // 0x10
-    CAnimBlendAssociation* m_pAnim; // 0x14
-    AnimationId m_prevAnimId;       // 0x18
-    CTaskTimer m_taskTimer;         // 0x1c
-    bool m_taskFinished;            // 0x28
-    bool m_taskAborting;            // 0x29
-    bool m_taskAborted;             // 0x2a
-public:
-    CTaskLeanOnVehicle(CEntity*, int32, bool);
-    virtual ~CTaskLeanOnVehicle();
-    virtual CTask* Clone() const;
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_LEAN_ON_VEHICLE;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-
-private:
-    static void FinishAnimCB(CAnimBlendAssociation* pAnim, void* pData);
-};
-
 // CTaskComplexPassObject: Real names unknown
 #define PASS_OBJECT_RANGE_SQR 2.25f
 #define PASS_OBJECT_TIME 1000
 #define PASS_OBJECT_STAND_TIME 999999
 #define PASS_OBJECT_ARM 0 // the right arm
-
-class CTaskComplexPassObject : public CTaskComplex
-{
-    CPed* m_pPed;        // 0xc
-    bool m_isPasser;     // 0x10
-    CVector m_targetPos; // 0x14
-    CTaskTimer m_timer;  // 0x20
-    CEntity* m_pEntity;  // 0x2c
-public:
-    CTaskComplexPassObject(CPed*, bool);
-    virtual ~CTaskComplexPassObject();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexPassObject(m_pPed, m_isPasser);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_PASS_OBJECT;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    void AbortIK(CPed* pPed);
-};
 
 // CTaskComplexProstituteSolicit's timings: it seeks the car for up to 50 seconds, re-checking every second, waits 5
 // seconds for the answer, looks at the punter for 5 seconds coming and 2.5 leaving, and shows its offer for 5 seconds

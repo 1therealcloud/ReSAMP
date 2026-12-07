@@ -4,7 +4,6 @@
 class CEntity;
 class CEvent;
 class CPed;
-class CPedGroup;
 class CVector;
 class CTask;
 template <class T>

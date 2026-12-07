@@ -735,8 +735,6 @@ void CPlayerPedData::SetInitialState()
     m_bDontAllowWeaponChange = false;
     m_bInVehicleDontAllowWeaponChange = false;
     m_bForceInteriorLighting = false;
-    m_DPadDownPressedInMilliseconds = 0;
-    m_DPadUpPressedInMilliseconds = 0;
     m_JustBeenSnacking = false;
     bCanBeDamaged = true;
     m_bRenderWeapon = true;

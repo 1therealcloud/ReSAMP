@@ -1,8 +1,6 @@
-// PedGroup.h first: its header bodies ahead of the rest free a function waiting for a precompiled inline (#3750)
 #include "AEPedSpeechAudioEntity.h"
 
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 
 #include <string.h>
 // ahead of AEVehicleAudioEntity.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84c8e0)
@@ -1345,7 +1343,6 @@ int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     bool bGangBanging;
     int16 nBaseMood;
     int16 nMood;
-    int16 nNumGangMembers;
     int16 i;
     nCurrentTime = CTimer::GetTimeInMilliseconds();
 
@@ -1358,35 +1355,8 @@ int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     else
         bWellDressed = false;
 
+    // sa-mp: no gang follows the player
     bGangBanging = false;
-    nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
-    if (nNumGangMembers > 1)
-    {
-        bGangBanging = true;
-    }
-    else if (nNumGangMembers == 1)
-    {
-        CPedGroupMembership* pMembership = CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
-        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
-        {
-            CPed* pMember = pMembership->GetMember(i);
-            if (pMember)
-            {
-                if (pMember->GetPedType() == PEDTYPE_GANG2)
-                    bGangBanging = true;
-                // CJ's homies count as gang members too. The voice pairs start on line 1292, column 7, in the
-                // original, with m_VoiceID's load at column 39 and the first pair's `&&` at 66: VOICE_GNG_RYDER
-                // fits with no spaces around its `==`. Only Ryder first gives the original's code (armv7 and arm64);
-                // the other two pairs' order can't be told apart (their compares are on line 0 in both). PC's has
-                // Sweet before Smoke.
-                else if ((pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_RYDER && pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
-                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SWEET && pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
-                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SMOKE && pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG))
-                    bGangBanging = true;
-            }
-        }
-    }
-
     if (IsCJDressedInForGangSpeech())
         bGangBanging = true;
 

@@ -25,7 +25,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
@@ -1471,13 +1470,6 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
     pPed->SetDesiredHeading(pPed->GetCurrentHeading());
     if (m_bWarpingInToCar)
         pPed->SetPosition(m_pTargetVehicle->GetPosition());
-    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
-    if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed) && !pPedGroup->GetGroupIntelligence()->GetCurrentEvent())
-    {
-        CEventLeaderEnteredCarAsDriver* pEventLeaderEnteredCarAsDriver = new CEventLeaderEnteredCarAsDriver(m_pTargetVehicle);
-        CEventGroupEvent eventGroupEvent(pPed, pEventLeaderEnteredCarAsDriver);
-        const bool b = pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
-    }
     m_pTargetVehicle->SetDriver(pPed);
     pPed->m_nPedFlags.bInVehicle = true;
     if (pPed->IsPlayer())
@@ -3010,36 +3002,6 @@ bool CTaskSimpleWaitUntilPedIsOutCar::ProcessPed(CPed* pPed)
     if (m_pTargetPed->m_nPedFlags.bInVehicle)
         return false;
     return true;
-}
-
-CTaskSimpleWaitUntilPedIsInCar::CTaskSimpleWaitUntilPedIsInCar(CPed* pTargetPed) : CTaskSimple(), m_pTargetPed(pTargetPed), m_bIsWalkingToDoor(false)
-{
-    if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-CTaskSimpleWaitUntilPedIsInCar::~CTaskSimpleWaitUntilPedIsInCar()
-{
-    if (m_pTargetPed)
-        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
-}
-
-bool CTaskSimpleWaitUntilPedIsInCar::ProcessPed(CPed* pPed)
-{
-    pPed->SetMoveState(PEDMOVE_STILL);
-    if (!m_pTargetPed)
-        return true;
-    if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL))
-        m_bIsWalkingToDoor = true;
-    else if (m_bIsWalkingToDoor)
-        return true;
-    else if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_GET_IN))
-        return true;
-    else if (!m_pTargetPed->IsPlayer() && m_pTargetPed->m_nPedFlags.bStuckUnderCar)
-        return true;
-    if (m_pTargetPed->m_nPedFlags.bInVehicle)
-        return true;
-    return false;
 }
 
 bool SayJacked(CPed* pJackee, CVehicle* pVehicle, uint32 StartTimeDelay)

@@ -982,29 +982,3 @@ public:
     }
     virtual bool ProcessPed(CPed* pPed);
 };
-
-// 0x10 bytes
-class CTaskSimpleWaitUntilPedIsInCar : public CTaskSimple
-{
-    CPed* m_pTargetPed;      // 0x08
-    bool m_bIsWalkingToDoor; // 0x0c
-public:
-    CTaskSimpleWaitUntilPedIsInCar(CPed* pTargetPed);
-    virtual ~CTaskSimpleWaitUntilPedIsInCar();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleWaitUntilPedIsInCar(m_pTargetPed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_IN_CAR;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        return true;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int) const;
-};

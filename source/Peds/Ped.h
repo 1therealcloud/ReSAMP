@@ -381,11 +381,10 @@ public:
     float m_fAttachHeadingLimit;        // 0x77c
     float m_fAttachVerticalLimit;       // 0x780
     int32 m_nOriginalWeaponAmmo;        // 0x784
-    class CCoverPoint* m_pCoverPoint;   // 0x788
-    class CEntryExit* m_pLastEntryExit; // 0x78c
-    float fRemoveRangeMultiplier;       // 0x790
-    int16 StreamedScriptBrainToLoad;    // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
-    uint32 LastTalkSfx;                 // 0x798
+    class CEntryExit* m_pLastEntryExit; // 0x788
+    float fRemoveRangeMultiplier;       // 0x78c
+    int16 StreamedScriptBrainToLoad;    // 0x790 (CScriptsForBrains::StartNewStreamedScriptBrain)
+    uint32 LastTalkSfx;                 // 0x794
     uint8 GetPedRadioCategory(uint32);
 
     uint8 GetCharCreatedBy() const
@@ -568,7 +567,6 @@ public:
     void DettachPedFromEntity();
     void UpdateStatEnteringVehicle();
     void UpdateStatLeavingVehicle();
-    void ReleaseCoverPoint();
     CEntity* GetEntityThatThisPedIsHolding();
     void DropEntityThatThisPedIsHolding(bool deleteObj);
     CEntity* GiveObjectToPedToHold(int32 modelIndex, bool dropCurrentObj);

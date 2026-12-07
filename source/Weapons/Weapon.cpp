@@ -35,7 +35,6 @@
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
@@ -1068,8 +1067,6 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
                         pColPoint->GetPieceTypeB() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL && ((CVehicle*)pTestEntityHealth)->BurstTyre(pColPoint->GetPieceTypeB(), true) == false)
                         bValidShot = false;
 
-                    if (pTestEntityHealth->GetIsTypePed() && CPedGroups::AreInSameGroup((CPed*)pTestEntityHealth, pPed))
-                        bValidShot = false;
                 }
 
                 if (bValidShot)

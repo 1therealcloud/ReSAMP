@@ -23,7 +23,6 @@
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PlayerPed.h"
@@ -1339,8 +1338,6 @@ void CWorld::Process()
 
     CInformFriendsEventQueue::Process();
 
-    CInformGroupEventQueue::Process();
-
     // Every 64 frames
     if ((CTimer::m_FrameCounter & 63) == 0)
         CReferences::PruneAllReferencesInWorld();
@@ -1562,8 +1559,6 @@ void CWorld::Process()
     }
 
     CPedScriptedTaskRecord::Process();
-
-    CPedGroups::Process();
 
     // Each every 8 frames, on frames of their own
     if ((CTimer::m_FrameCounter & 7) == 1)
@@ -2874,9 +2869,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
 
                 if (DistSqr < Radius * Radius)
                 {
-                    CPedGroup* pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
-                    if (!pPlayerGroup || !pPlayerGroup->GetGroupMembership()->IsFollower(pPed))
-                        CPopulation::RemovePed(pPed);
+                    CPopulation::RemovePed(pPed);
                 }
             }
         }
@@ -2889,53 +2882,37 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
 
         if (pVehicle)
         {
-            bool bIsInPlayerGroup = false;
-            CPedGroup* pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
-            int i;
-            for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
+            // Stays: a boat the player's standing on
+            if (pVehicle != FindPlayerPed()->m_pEntityStandingOn || pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
             {
-                CPed* pPassenger = pVehicle->pPassengers[i];
-                if (pPassenger && pPlayerGroup && pPlayerGroup->GetGroupMembership()->IsFollower(pPassenger))
-                {
-                    bIsInPlayerGroup = true;
-                    break;
-                }
-            }
+                vecPos = pVehicle->GetPosition();
+                DistSqr = (vecPos.x - Centre.x) * (vecPos.x - Centre.x) + (vecPos.y - Centre.y) * (vecPos.y - Centre.y);
 
-            // Stays: a car with the player's followers in it, or a boat the player's standing on
-            if (!bIsInPlayerGroup)
-            {
-                if (pVehicle != FindPlayerPed()->m_pEntityStandingOn || pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+                if (DistSqr < Radius * Radius)
                 {
-                    vecPos = pVehicle->GetPosition();
-                    DistSqr = (vecPos.x - Centre.x) * (vecPos.x - Centre.x) + (vecPos.y - Centre.y) * (vecPos.y - Centre.y);
-
-                    if (DistSqr < Radius * Radius)
+                    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
                     {
-                        if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
+                        if (pVehicle->pDriver)
                         {
-                            if (pVehicle->pDriver)
-                            {
-                                CPopulation::RemovePed(pVehicle->pDriver);
-                                CLEAR_REFERENCE(pVehicle->pDriver);
-                                pVehicle->pDriver = NULL;
-                            }
-
-                            for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
-                            {
-                                if (pVehicle->pPassengers[i])
-                                {
-                                    CPed* pTempPed = pVehicle->pPassengers[i];
-                                    pVehicle->RemovePassenger(pTempPed);
-                                    CPopulation::RemovePed(pTempPed);
-                                }
-                            }
-
-                            CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-
-                            Remove(pVehicle);
-                            delete pVehicle;
+                            CPopulation::RemovePed(pVehicle->pDriver);
+                            CLEAR_REFERENCE(pVehicle->pDriver);
+                            pVehicle->pDriver = NULL;
                         }
+
+                        for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                        {
+                            if (pVehicle->pPassengers[i])
+                            {
+                                CPed* pTempPed = pVehicle->pPassengers[i];
+                                pVehicle->RemovePassenger(pTempPed);
+                                CPopulation::RemovePed(pTempPed);
+                            }
+                        }
+
+                        CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+                        Remove(pVehicle);
+                        delete pVehicle;
                     }
                 }
             }
@@ -3028,7 +3005,6 @@ void CWorld::CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY)
             CRepeatSector& rsector = GetRepeatSector(x, y);
 
             CallOffChaseForAreaSectorListVehicles(rsector.GetOverlapVehiclePtrList(), MinX, MinY, MaxX, MaxY, BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY);
-            CallOffChaseForAreaSectorListPeds(rsector.GetOverlapPedPtrList(), MinX, MinY, MaxX, MaxY, BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY);
         }
     }
 }
@@ -3093,54 +3069,6 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList& list, float MinX, f
                                     pVehicle->m_vecMoveSpeed.y = MAX(0.0f, pVehicle->m_vecMoveSpeed.y);
                                 else
                                     pVehicle->m_vecMoveSpeed.y = MIN(0.0f, pVehicle->m_vecMoveSpeed.y);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList& list, float MinX, float MinY, float MaxX, float MaxY, float BiggerMinX, float BiggerMinY, float BiggerMaxX,
-                                               float BiggerMaxY)
-{
-    CPtrNode* pNode = list.GetHeadPtr();
-    CEntity* pEntity; // set, never read
-    CPed* pPed;
-
-    while (pNode)
-    {
-        pEntity = (CEntity*)pNode->GetPtr();
-        pPed = (CPed*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pPed->GetScanCode() != GetCurrentScanCode())
-        {
-            pPed->SetScanCode(GetCurrentScanCode());
-
-            CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
-            CPed* pLeader = pPedGroup ? pPedGroup->GetGroupMembership()->GetLeader() : NULL;
-
-            if (pPed != FindPlayerPed() && pLeader != FindPlayerPed())
-            {
-                if (pPed->GetPosition().x > MinX && pPed->GetPosition().x < MaxX && pPed->GetPosition().y > MinY && pPed->GetPosition().y < MaxY)
-                {
-                    // Those after the player or the player's vehicle stand still
-                    CTaskComplexKillPedOnFoot* pTaskKill = (CTaskComplexKillPedOnFoot*)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                    CPed* pObjectivePed = pTaskKill ? pTaskKill->GetTargetPed() : NULL;
-
-                    CTaskComplexDestroyCar* pTaskDestroy = (CTaskComplexDestroyCar*)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_DESTROY_CAR);
-                    CVehicle* pObjectiveVehicle = pTaskDestroy ? pTaskDestroy->GetTargetVehicle() : NULL;
-
-                    if (pObjectivePed == FindPlayerPed() || (pObjectiveVehicle && pObjectiveVehicle == FindPlayerVehicle()))
-                    {
-                        if (pPed->IsAlive())
-                        {
-                            {
-                                CTaskSimpleStandStill* pTaskStandStill = new CTaskSimpleStandStill(0, true, false, 8.0f);
-                                CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskStandStill, false);
-                                pPed->GetPedIntelligence()->AddEvent(event, false);
                             }
                         }
                     }

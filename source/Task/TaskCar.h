@@ -188,31 +188,6 @@ public:
     }
 };
 
-// 0x54 bytes
-class CTaskComplexDragPedFromCar : public CTaskComplexEnterCar
-{
-    CPed* m_pTargetPed; // 0x50
-public:
-    CTaskComplexDragPedFromCar(CPed*, const int);
-    virtual ~CTaskComplexDragPedFromCar();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexDragPedFromCar(m_pTargetPed, m_iDraggedPedDownTime);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR;
-    }
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CPed* GetTargetPed();
-    // PC's copies (68b5f0, 68b600, 61c3b0) return the bit negated, as its callers test it
-    bool AchievedDragPedFromCar() const
-    {
-        return !m_bQuitAfterDraggingPedOut;
-    }
-};
-
 // 0x24 bytes
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex
 {
@@ -287,66 +262,6 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     virtual void StopTimer(const CEvent* pEvent);
     CVehicle* GetTargetVehicle() const;
-};
-
-// 0x24 bytes
-class CTaskComplexEnterCarAsPassengerWait : public CTaskComplex
-{
-    CVehicle* m_pTargetVehicle; // 0x0c
-    CPed* m_pWaitForPed;        // 0x10
-    int m_iEnterCarFails;       // 0x14
-    bool m_bForceFrontSeat;     // 0x18
-    int m_iMoveState;           // 0x1c
-    bool m_bPlayedSample;       // 0x20
-public:
-    CTaskComplexEnterCarAsPassengerWait(CVehicle*, CPed*, const bool, const int);
-    virtual ~CTaskComplexEnterCarAsPassengerWait();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexEnterCarAsPassengerWait(m_pTargetVehicle, m_pWaitForPed, m_bForceFrontSeat, m_iMoveState);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_WAIT;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CVehicle* GetTargetVehicle() const
-    {
-        return m_pTargetVehicle;
-    }
-
-private:
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
-};
-
-// 0x10 bytes
-class CTaskComplexLeaveCarAsPassengerWait : public CTaskComplex
-{
-    CVehicle* m_pTargetVehicle; // 0x0c
-public:
-    CTaskComplexLeaveCarAsPassengerWait(CVehicle*);
-    virtual ~CTaskComplexLeaveCarAsPassengerWait();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexLeaveCarAsPassengerWait(m_pTargetVehicle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AS_PASSENGER_WAIT;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CVehicle* GetTargetVehicle() const;
-    // libGTASA's DWARF declares this (TaskCar.h:687); no libGTASA unit defines it
-    static CTask* CreateTask();
-
-private:
-    CTask* CreateSubTask(const int iTaskType, CPed* pPed) const;
-    CPed* GetNextPassengerToLeave() const;
-    void SetPedInZerothPassengerSeat(CPed* pPed) const;
 };
 
 // 0x10 bytes
@@ -645,45 +560,6 @@ public:
 
 private:
     virtual void SetUpCar() const;
-};
-
-// 0x3c bytes
-class CTaskComplexDriveToPoint : public CTaskComplexCarDrive
-{
-public:
-    static const float ms_fSlowDownDistance;
-    static const float ms_fBlockedTargetDistance;
-
-private:
-    CVector m_vTarget;      // 0x24
-    int m_iMode;            // 0x30
-    float m_fTargetRadius;  // 0x34
-    bool m_bAchievedTarget; // 0x38
-public:
-    CTaskComplexDriveToPoint(CVehicle*, const CVector&, const float, const int, const int, const float, const int);
-    virtual ~CTaskComplexDriveToPoint();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexDriveToPoint(m_pVehicle, m_vTarget, m_fCruiseSpeed, m_iMode, m_iDesiredCarModel, m_fTargetRadius, m_iDrivingStyle);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT;
-    }
-    // libGTASA's DWARF declares this (TaskCar.h:1708, before SetTarget's 1710); no libGTASA unit defines it: a payment
-    // (#3499)
-    bool HasAchievedTarget() const;
-    void SetTarget(const CVector& vNewTarget)
-    {
-        m_vTarget = vNewTarget;
-    }
-
-private:
-    virtual void SetUpCar() const;
-    virtual CTask* CreateSubTaskCannotGetInCar(CPed* pPed) const;
-    virtual CTask* Drive(CPed* pPed);
-    bool IsTargetBlocked(CPed* pPed) const;
-    bool IsTargetBlocked(CPed* pPed, CEntity** ppEntities, const int N) const;
 };
 
 // 0x0c bytes

@@ -1,7 +1,6 @@
 #include "EventGroup.h"
 
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
@@ -66,14 +65,12 @@ CEvent* CEventGroup::Add(CEvent& rEvent, const bool bForcePersistence)
 {
     if (m_pPed)
     {
-        bool bInformGroup = false;
         bool bAcceptEvent = true;
         bool bInformFrnds = false;
         bool bLookAt = false;
         if (rEvent.HasEditableResponse())
         {
             CEventEditableResponse& rEventEditableResponse = (CEventEditableResponse&)rEvent;
-            bInformGroup = rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_INFORM_GROUP);
             bInformFrnds = rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS);
             bLookAt = rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD);
             rEventEditableResponse.ComputeResponseTaskType(m_pPed, false);
@@ -85,8 +82,6 @@ CEvent* CEventGroup::Add(CEvent& rEvent, const bool bForcePersistence)
         if (rEvent.HasEditableResponse())
         {
             CEventEditableResponse& rEventEditableResponse = (CEventEditableResponse&)rEvent;
-            if (bInformGroup)
-                rEventEditableResponse.InformGroup(m_pPed);
             if (bInformFrnds && !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage&)rEvent).GetIsStealthMode()))
                 rEventEditableResponse.InformRespectedFriends(m_pPed);
             if (bLookAt)

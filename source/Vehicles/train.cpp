@@ -38,7 +38,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
@@ -983,7 +982,7 @@ void CTrain::AddNearbyPedAsRandomPassenger()
     while (k--)
     {
         CPed* pPed = pool.GetSlot(k);
-        if (pPed == NULL || pPed->GetCharCreatedBy() != RANDOM_CHAR || CPedGroups::GetPedsGroup(pPed) || pPed->GetPlayerData())
+        if (pPed == NULL || pPed->GetCharCreatedBy() != RANDOM_CHAR || pPed->GetPlayerData())
             continue;
         if (pPed->GetPedType() == PEDTYPE_COP)
             continue;

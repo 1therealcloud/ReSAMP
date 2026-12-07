@@ -1,7 +1,6 @@
 #include "references.h"
 
 #include "../Objects/Object.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Ped.h"
 #include "../Vehicles/Heli.h"
@@ -205,8 +204,6 @@ void CReferences::RemoveReferencesToPlayer()
     if (FindPlayerPed())
     {
         FindPlayerPed()->ResolveReferences();
-        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(FindPlayerPed());
-        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].Process();
     }
 }
 
