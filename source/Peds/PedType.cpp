@@ -158,31 +158,6 @@ uint32 CAcquaintance::GetAcquaintances(int32 AcquaintanceType) const
     return m_nAcquaintances[AcquaintanceType];
 }
 
-void CAcquaintance::SetAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag)
-{
-    if (!(m_nAcquaintances[AcquaintanceType] & AcquaintancePedTypeFlag))
-    {
-        m_nAcquaintances[AcquaintanceType] |= AcquaintancePedTypeFlag;
-
-        for (int32 i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
-        {
-            if (i != AcquaintanceType)
-                ClearAsAcquaintance(i, AcquaintancePedTypeFlag);
-        }
-    }
-}
-
-void CAcquaintance::ClearAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag)
-{
-    if (m_nAcquaintances[AcquaintanceType] & AcquaintancePedTypeFlag)
-        m_nAcquaintances[AcquaintanceType] &= ~AcquaintancePedTypeFlag;
-}
-
-void CAcquaintance::ClearAcquaintances(int32 AcquaintanceType)
-{
-    m_nAcquaintances[AcquaintanceType] = 0;
-}
-
 const CAcquaintance& CPedType::GetPedTypeAcquaintances(int32 PedType)
 {
     return ms_apPedTypes[PedType].m_acquaintances;
@@ -191,9 +166,4 @@ const CAcquaintance& CPedType::GetPedTypeAcquaintances(int32 PedType)
 uint32 CPedType::GetPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType)
 {
     return ms_apPedTypes[PedType].m_acquaintances.GetAcquaintances(AcquaintanceType);
-}
-
-bool CPedType::PoliceDontCareAboutCrimesAgainstPedType(int32 PedType)
-{
-    return (PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CRIMINAL || PedType == PEDTYPE_DEALER;
 }

@@ -27,7 +27,6 @@
 #include "../skeleton/skeleton.h"
 #include "Boat.h"
 
-
 #include <stdio.h>
 #include <string.h>
 
@@ -2555,24 +2554,6 @@ bool CWaterLevel::GetGroundLevel(const CVector& pos, float* groundZ, ColData* pC
             pColData->m_nPieceType = TestColPoint.GetPieceTypeB();
         }
 
-        return true;
-    }
-
-    return false;
-}
-
-bool CWaterLevel::IsLocationOutOfWorldBounds_WS(const CVector& pos, int32 nBorderValue)
-{
-    const int32 nSectorX = SECTOR_FROM_COORD(pos.x);
-    const int32 nSectorY = SECTOR_FROM_COORD(pos.y);
-
-    if (nSectorX < nBorderValue || nSectorX >= NUM_SECTORS_X - nBorderValue)
-    {
-        return true;
-    }
-
-    if (nSectorY < nBorderValue || nSectorY >= NUM_SECTORS_Y - nBorderValue)
-    {
         return true;
     }
 

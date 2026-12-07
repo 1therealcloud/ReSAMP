@@ -24,7 +24,6 @@
 // GetSoundLevel's distance to the listener when the event has no position of its own
 #define EVENT_SOUND_DEFAULT_RANGE 1000.0f
 // CEventSoundLoud: only this loud at the ped
-#define SOUND_LOUD_MIN_LEVEL 70.0f
 
 // CEventVehicleCollision: only a vehicle the ped is walking into this squarely (the dot of its forward with the normal)
 #define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f
@@ -45,10 +44,6 @@
 #define KNOCKDOWN_WEAPON_DAMAGE 50
 
 // CEventPotentialWalkIntoFire: the fire's radius by its strength (below 1, below 2, the rest), and the margin added
-#define FIRE_WALK_RADIUS_SMALL 0.7f
-#define FIRE_WALK_RADIUS_MEDIUM 1.0f
-#define FIRE_WALK_RADIUS_LARGE 1.5f
-#define FIRE_WALK_RADIUS_MARGIN 0.35f
 
 class C2dEffect;
 class CBuilding;
@@ -103,7 +98,6 @@ public:
         return 0.0f;
     }
     float GetSoundLevel(const CEntity* pSourceEnt, const CVector& vecMicPos) const;
-    static float CalcSoundLevelIncrement(float fOrig, float fAdd);
     void Tick()
     {
         m_iAccumulatedTime++;
@@ -488,7 +482,6 @@ public:
     {
         return true;
     }
-    bool IsSameEventForAI(CEventDamage* pEvent);
     bool HasKilledPed() const
     {
         return m_pedDamageResponse.m_bKilled && m_bWitnessedFirstHand;

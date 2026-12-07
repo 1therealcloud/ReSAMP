@@ -805,24 +805,6 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
     return ReturnValue;
 }
 
-void CPickup::ProcessGunShot(CVector* pStart, CVector* pEnd)
-{
-    CColLine TempLine(*pStart, *pEnd);
-    CColSphere TempSphere;
-
-    if (pObject)
-    {
-        TempSphere.m_vecCentre = pObject->GetPosition();
-        TempSphere.m_fRadius = 4.0f;
-
-        if (CCollision::TestLineSphere(TempLine, TempSphere)) // no == true here
-        {
-            CExplosion::AddExplosion(NULL, NULL, EXP_TYPE_MINE, pObject->GetPosition(), 0, true, -1.0f, false);
-            Remove();
-        }
-    }
-}
-
 void CPickup::Remove()
 {
     int32 UniqueIndex, ActualIndex;

@@ -25,11 +25,6 @@
 // CTaskComplexEnterCarAsPassengerWait and CTaskComplexLeaveCarAsPassengerWait: the tries before giving up, how far
 // the target may move (squared) before the walk is retargeted, the radius around it, and the wait (ms) before trying
 // again
-#define ENTER_CAR_AS_PASSENGER_WAIT_MAX_FAILS 15            // real name unknown
-#define ENTER_CAR_AS_PASSENGER_WAIT_TARGET_MOVED_SQR 0.025f // real name unknown
-#define ENTER_CAR_AS_PASSENGER_WAIT_TARGET_RADIUS 1.5f      // real name unknown
-#define ENTER_CAR_AS_PASSENGER_WAIT_STAND_TIME 1000         // real name unknown
-#define LEAVE_CAR_AS_PASSENGER_WAIT_TARGET_RADIUS 1.5f      // real name unknown
 
 // CTaskComplexLeaveCar::MakeAbortable's fall-out tests: a plane moving this fast, the ground test's lowest z for a
 // parachutist, and a sinking speed in water. CTaskComplexStealCar's and CTaskComplexScreamInCarThenLeave's cruise speed
@@ -37,8 +32,6 @@
 #define LEAVE_CAR_PLANE_MOVING_SPEED 0.2f          // real name unknown
 #define LEAVE_CAR_PARACHUTE_GROUND_TEST_Z (-10.0f) // real name unknown
 #define LEAVE_CAR_IN_WATER_SINK_SPEED 0.3f         // real name unknown
-#define STEAL_CAR_FLEE_CRUISE_SPEED 10             // real name unknown
-#define SCREAM_IN_CAR_TIME 5000                    // real name unknown
 
 // CTaskSimpleCarDrive: a driver's glances at its chase target (percent chance a frame, and ms), aTestAnimList's size,
 // the upside-down time before the event, the stolen cop car broadcast's period, the gang drive-by's abort range and
@@ -46,9 +39,6 @@
 // remarks: every 16384 frames, on these speeds
 #define CAR_DRIVE_NUM_TEST_ANIMS 12                       // real name unknown: aTestAnimList's size
 #define CAR_DRIVE_UPSIDE_DOWN_TIME 2000                   // real name unknown
-#define CAR_DRIVE_STOLEN_COP_CAR_BROADCAST_TIME 2000      // real name unknown
-#define CAR_DRIVE_GANG_DRIVEBY_ABORT_RANGE 100.0f         // real name unknown
-#define CAR_DRIVE_GANG_DRIVEBY_FREQUENCY 100              // real name unknown
 #define CAR_DRIVE_SMOKE_ODDS 60                           // real name unknown
 #define CAR_DRIVE_PASSENGER_REMARK_FRAMES 16384           // real name unknown
 #define CAR_DRIVE_PASSENGER_FAST_SPEED 0.7f               // real name unknown
@@ -77,11 +67,6 @@
 
 // CTaskComplexDriveToPoint's m_iMode (which CCarAI::GetCarToGoToCoors* drives), and the blocked-target test's margin
 // on the two radii's sum (squared). Real names unknown: the DWARF has no names for m_iMode's values
-#define DRIVE_TO_POINT_MODE_NORMAL 0            // real name unknown: GetCarToGoToCoors
-#define DRIVE_TO_POINT_MODE_ACCURATE 1          // real name unknown: GetCarToGoToCoorsAccurate
-#define DRIVE_TO_POINT_MODE_STRAIGHT_LINE 2     // real name unknown: GetCarToGoToCoorsStraightLine
-#define DRIVE_TO_POINT_MODE_RACING 3            // real name unknown: GetCarToGoToCoorsRacing
-#define DRIVE_TO_POINT_BLOCKED_RADIUS_SCALE 1.5 // real name unknown
 
 class CPointRoute;
 class CTaskUtilityLineUpPedWithCar;
@@ -128,7 +113,6 @@ public:
     {
         return m_pTargetVehicle;
     }
-    CVector GetTargetPos();
     int GetTargetDoor() const;
     int GetEnterCarStartTime() const
     {

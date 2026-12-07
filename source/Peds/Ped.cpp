@@ -79,7 +79,6 @@
 #include "pedplacement.h"
 #include "population.h"
 
-
 int32 CPed::nCloseBlockedLosWaitTime = 1500;
 int32 CPed::nFarBlockedLosWaitTime = 3000;
 uint16 CPed::m_sGunFlashBlendStart = 10000;
@@ -436,7 +435,6 @@ void CPed::SetModelIndex(uint32 index)
     CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     SetPedStats(pModelInfo->GetDefaultPedStats());
     m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
-
 
     if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) || CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
         m_MoneyCarried = 20 + CGeneral::GetRandomNumber() % 50;

@@ -57,36 +57,3 @@ CAccidentManager* GetAccidentManager()
         spAccidentManager = new CAccidentManager;
     return spAccidentManager;
 }
-
-CAccident* CAccidentManager::GetNearestFreeAccident(const CVector& vPos, bool bCorpseMustHaveHead)
-{
-    return GetNearestFreeAccidentExceptThisOne(vPos, NULL, bCorpseMustHaveHead);
-}
-
-CAccident* CAccidentManager::GetNearestFreeAccidentExceptThisOne(const CVector& vPos, CAccident* exclude, bool bCorpseMustHaveHead)
-{
-    CAccident* pNearestAccident = NULL;
-    float fMinDistSquared = FLT_MAX;
-    int i = 0;
-    while (i < MAX_NUM_ACCIDENTS)
-    {
-        CAccident& accident = m_accidents[i];
-        i++;
-        if (accident.IsFree())
-        {
-            if (bCorpseMustHaveHead && accident.m_pInjuredPed->m_nPedFlags.bRemoveHead)
-                continue;
-            if (exclude && exclude == &accident)
-                continue;
-            CVector vDiff;
-            vDiff.FromSubtract(vPos, accident.m_pInjuredPed->GetPosition());
-            const float fDistSquared = vDiff.MagnitudeSqr();
-            if (fDistSquared < fMinDistSquared)
-            {
-                fMinDistSquared = fDistSquared;
-                pNearestAccident = &accident;
-            }
-        }
-    }
-    return pNearestAccident;
-}

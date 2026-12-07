@@ -108,40 +108,6 @@ CFire* CFireManager::GetNextFreeFire(bool bCanOverwriteAnExistingFire)
     return NULL;
 }
 
-CFire* CFireManager::FindNearestFire(const CVector& vSearchPosition, const bool bRequireUnattendedFire, const bool bRequireNonScriptFire)
-{
-    float fMinDistSquared = FLT_MAX;
-    CFire* pNearestFire = NULL;
-    int i;
-
-    for (i = 0; i < MAX_NUM_FIRES; i++)
-    {
-        CFire& fire = m_Fires[i];
-
-        if (fire.m_bActive && (!bRequireNonScriptFire || !fire.m_bCreatedByScript))
-        {
-            if (!bRequireUnattendedFire || !fire.m_bBeingExtinguished)
-            {
-                if (fire.m_pEntityOnFire && fire.m_pEntityOnFire->GetType() == ENTITY_TYPE_PED)
-                    continue;
-
-                CVector vDiff;
-                vDiff.FromSubtract(fire.m_vLocation, vSearchPosition);
-                vDiff.z = 0.0f;
-
-                const float fDistSquared = vDiff.MagnitudeSqr();
-                if (fDistSquared < fMinDistSquared)
-                {
-                    fMinDistSquared = fDistSquared;
-                    pNearestFire = &fire;
-                }
-            }
-        }
-    }
-
-    return pNearestFire;
-}
-
 CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, uint32 ArgBurnTime, int8 NumGenerationsAllowed,
                                bool bReportFire)
 {

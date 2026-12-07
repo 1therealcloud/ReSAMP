@@ -1425,38 +1425,6 @@ int16 CPad::AimWeaponUpDown(CPed* pPed)
     return RightStick;
 }
 
-bool CPad::GetGroupControlForward()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return NewState.DPadUp != 0;
-}
-
-bool CPad::GetGroupControlBack()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return NewState.DPadDown != 0;
-}
-
-bool CPad::ConversationYesJustDown()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return DPadRightJustDown();
-}
-
-bool CPad::ConversationNoJustDown()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return DPadLeftJustDown();
-}
-
 void LittleTest()
 {
     static uint32 Cunt;

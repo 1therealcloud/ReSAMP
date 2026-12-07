@@ -19,7 +19,6 @@ enum eSprintType
 
 // how long the player holds the group control (back or forward, on foot) to disband the group. Real name unknown:
 // Android has the literal
-#define PLAYER_GROUP_DISBAND_HOLD_TIME 1200 // real name unknown
 
 class CPlayerPed : public CPed
 {
@@ -40,7 +39,6 @@ public:
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int weaponSlot);
     void Clear3rdPersonMouseTarget();
-    bool CanIKReachThisTarget(CVector Target, CWeapon* pWeapon, bool bTestYaw);
     CPlayerInfo* GetPlayerInfoForThisPlayerPed();
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);

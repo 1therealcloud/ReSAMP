@@ -62,7 +62,6 @@ enum
 // CObject::nNoTempObjects' caps: no temporary object is made at MAX_TEMP_OBJECTS, and a beach towel only while five
 // are spare. Real names unknown: Android has the literals
 #define MAX_TEMP_OBJECTS 150            // real name unknown
-#define MAX_TEMP_OBJECTS_FOR_TOWELS 145 // real name unknown
 // the temporary objects (and water creatures) CObject::Create frees when the object pool is full
 #define NUM_TEMP_OBJECTS_TO_FREE 5 // real name unknown
 
@@ -75,8 +74,6 @@ enum
 // PreRender's alpha step for a clump that fades out
 #define OBJECT_FADE_OUT_STEP 16 // real name unknown
 // CanBeUsedToTakeCoverBehind: an upright object between these heights is cover
-#define COVER_OBJECT_MIN_HEIGHT 0.75f // real name unknown
-#define COVER_OBJECT_MAX_HEIGHT 1.25f // real name unknown
 
 // ObjectDamage: the impulse (times the object's m_fCollisionDamageMultiplier) that damages it, and the one that plays
 // an on-hit effect (OBJECT_FX_ON_HIT)
@@ -210,7 +207,6 @@ public:
     bool TryToExplode();
     void Explode();
     void ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed);
-    bool CanBeTargetted();
     void RefModelInfo(int32 nModelIdx);
     static void TryToFreeUpTempObjects(int32 num);
     static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);
@@ -221,7 +217,6 @@ public:
     {
         m_fScale = scale;
     }
-    bool CanBeUsedToTakeCoverBehind();
     void ResetDoorAngle();
     void LockDoor();
     void DoBurnEffect();

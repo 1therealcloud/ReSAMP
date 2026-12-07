@@ -78,7 +78,6 @@ public:
     {
         return m_pHead;
     }
-    bool IsMemberOfList(void* pMember);
 };
 
 class CPtrListSingleLink : public CPtrList

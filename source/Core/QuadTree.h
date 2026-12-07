@@ -41,7 +41,6 @@ public:
     void DeleteItem(void* p_vData, const CRect& bb);
     void GetAllMatching(const CRect& bb, CPtrListSingleLink& Matches);
     void GetAllMatching(const CVector2D& position, CPtrListSingleLink& matches);
-    void GetAll(CPtrListSingleLink& Matches);
     void ForAllMatching(const CRect& bb, void (*fn)(const CRect&, void*));
     void ForAllMatching(const CVector2D& posn, void (*fn)(const CVector2D&, void*));
     static void InitPool();

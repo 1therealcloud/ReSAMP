@@ -547,14 +547,6 @@ void CVehicle::SetCollisionLighting(uint8 light)
         m_storedCollisionLighting[i] = light;
 }
 
-void CVehicle::UpdateLightingFromStoredPolys()
-{
-    m_storedCollisionLighting[0] = StoredCollPolys[0].lighting;
-    m_storedCollisionLighting[1] = StoredCollPolys[0].lighting;
-    m_storedCollisionLighting[2] = StoredCollPolys[1].lighting;
-    m_storedCollisionLighting[3] = StoredCollPolys[1].lighting;
-}
-
 void CVehicle::CalculateLightingFromCollision()
 {
     float lighting = 0.0f;
@@ -1691,18 +1683,6 @@ void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
 
     CLEAR_REFERENCE(pDriver);
     pDriver = NULL;
-}
-
-CPed* CVehicle::SetUpDriver(int32 CarRating, bool bMustBeMale, bool bCriminal)
-{
-    // random drivers are never created
-    return pDriver;
-}
-
-CPed* CVehicle::SetupPassenger(int32 seat_num, int32 CarRating, bool bMustBeMale, bool bCriminal)
-{
-    // random passengers are never created
-    return pPassengers[seat_num];
 }
 
 bool CVehicle::IsPassenger(const CPed* pPed) const
@@ -4727,31 +4707,6 @@ void CVehicle::SetupUpgradesAfterLoad()
     }
 }
 
-int32 CVehicle::GetSpareHasslePosId()
-{
-    int32 maxSlots = 0;
-    if (GetVehicleType() == VEHICLE_TYPE_CAR)
-        maxSlots = 6;
-    else if (GetVehicleType() == VEHICLE_TYPE_BIKE || GetVehicleType() == VEHICLE_TYPE_BMX || GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-        maxSlots = 2;
-    for (int32 i = 0; i < maxSlots; i++)
-    {
-        uint8 testBits = 1 << i;
-        uint8 res = m_hassleStatus & testBits;
-        if (!res)
-            return i;
-    }
-    return -1;
-}
-
-void CVehicle::SetHasslePosId(int32 posId, bool used)
-{
-    if (used)
-        m_hassleStatus |= 1 << posId;
-    else
-        m_hassleStatus ^= 1 << posId;
-}
-
 void CVehicle::UpdateWinch()
 {
     if (WinchType == WINCHTYPE_NONE)
@@ -6453,14 +6408,4 @@ bool CVehicle::CanPedLeanOut(CPed* pPed) const
     if (GetVehicleType() == VEHICLE_TYPE_HELI || GetVehicleType() == VEHICLE_TYPE_PLANE || GetVehicleType() == VEHICLE_TYPE_TRAIN || GetVehicleType() == VEHICLE_TYPE_BOAT)
         return false;
     return true;
-}
-
-void CVehicle::SetVehicleCreatedBy(int32 NewVehicleCreatedBy)
-{
-    if (VehicleCreatedBy != NewVehicleCreatedBy)
-    {
-        CCarCtrl::UpdateCarCount(this, true);
-        VehicleCreatedBy = NewVehicleCreatedBy;
-        CCarCtrl::UpdateCarCount(this, false);
-    }
 }

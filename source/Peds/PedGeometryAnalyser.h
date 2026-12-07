@@ -24,7 +24,6 @@ public:
     static int ComputeEntityHitSide(const CPed& ped, CEntity& entity);
     static int ComputeEntityHitSide(const CVector& vPos, CEntity& entity);
     static int ComputeEntityHitSide(const CVector& vPos, const CVector* segmentplane_normals, const float* segmentplane_ds);
-    static void ComputeMoveDirToAvoidEntity(const CPed& ped, CEntity& entity, CVector& vMoveDir);
     static void ComputeEntityDirs(const CEntity& entity, CVector* dirs);
     static void ComputeEntityBoundingBoxCentre(const float fHeight, CEntity& entity, CVector& vCentre);
     static void ComputeEntityBoundingBoxCorners(const float fHeight, CEntity& entity, CVector* corners);
@@ -33,7 +32,6 @@ public:
     static void ComputeEntityBoundingSphere(const CPed& ped, CEntity& entity, CColSphere& sphere);
     static int ComputeRouteRoundEntityBoundingBox(const CPed& ped, CEntity& entity, const CVector& vTargetPos, CPointRoute& route, int iForceDirection);
     static int ComputeRouteRoundEntityBoundingBox(const CPed& ped, const CVector& vStartPos, CEntity& entity, const CVector& vTargetPos, CPointRoute& route, int iForceDirection);
-    static bool ComputeRouteRoundSphere(const CPed& ped, const CColSphere& sphere, const CVector& vStartPoint, const CVector& vTarget, CVector& vNewTarget, CVector& vDetourTarget);
     static bool ComputeClosestSurfacePoint(const CPed& ped, CEntity& entity, CVector& vClosestPoint);
     static bool ComputeClosestSurfacePoint(const CVector& pos, CEntity& entity, CVector& vClosestPoint);
     static bool ComputeClosestSurfacePoint(const CVector& pos, const CVector* corners, CVector& vClosestPoint);
@@ -43,8 +41,6 @@ public:
     static bool CanPedJumpObstacle(const CPed& ped, const CEntity& entity, const CVector& vContactNormal, const CVector& vContactPos);
     static bool CanPedJumpObstacle(const CPed& ped, const CEntity& entity);
     static int ComputePedShotSide(const CPed& ped, const CVector& ShotOrigin);
-    static bool CanPedTargetPoint(const CPed& ped, const CVector& vTarget, const bool bUseDirectionTest);
-    static bool CanPedTargetPed(CPed& targetter, CPed& targettee, const bool bUseDirectionTest);
     static bool IsInAir(const CPed& ped);
     static void ComputeClearTarget(const CPed& ped, const CVector& vTarget, CVector& vClearTarget);
     static int ComputeBuildingHitPoints(const CVector& vStart, const CVector& vTarget);

@@ -522,11 +522,6 @@ void CPlayerInfo::DeletePlayerSkin()
     }
 }
 
-void CPlayerInfo::AddHealth(int32 Amount)
-{
-    pPed->m_nHealth = MAX(pPed->m_nHealth, MIN(pPed->m_nHealth + Amount, (float)MaxHealth));
-}
-
 void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
 {
     if (bAllowParachute)

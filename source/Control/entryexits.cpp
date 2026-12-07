@@ -400,37 +400,6 @@ void CEntryExitManager::PostEntryExitsCreation()
     }
 }
 
-void CEntryExitManager::GotoEntryExit(CEntryExit* pEE)
-{
-    static CEntryExit gDummyEE;
-
-    if (mp_Active != NULL)
-        return;
-
-    ms_entryExitStackPosn = 0;
-
-    CVector posn = FindPlayerCoors(0);
-    CEntryExit::ms_spawnPoint = pEE;
-    CEntryExit::ms_pDoor = NULL;
-    CEntryExit::ms_bWarping = true;
-
-    gDummyEE.areacode = CGame::currArea;
-    gDummyEE.spawnx = posn.x;
-    gDummyEE.spawny = posn.y;
-    gDummyEE.spawnz = posn.z;
-
-    gDummyEE.extracol = 0;
-    strncpy(gDummyEE.cTitle, pEE->cTitle, 7);
-    gDummyEE.flags = EEFLAG_ENABLED | EEFLAG_SKIP_WALK_IN;
-    if (pEE->flags & EEFLAG_SHOP)
-        gDummyEE.flags |= EEFLAG_LEAVE_SHOP;
-
-    pEE->pLink = &gDummyEE;
-    gDummyEE.pLink = pEE;
-
-    mp_Active = &gDummyEE;
-}
-
 // initialised as the .bss needs (fitted, see the definitions at the top)
 static CEntryExit* gpEntryExitCycle = NULL;
 

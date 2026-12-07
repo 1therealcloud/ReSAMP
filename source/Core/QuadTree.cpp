@@ -33,23 +33,6 @@ CQuadTreeNode::~CQuadTreeNode()
     }
 }
 
-void CQuadTreeNode::GetAll(CPtrListSingleLink& Matches)
-{
-    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
-
-    while (p_LinkNode)
-    {
-        Matches.Add(p_LinkNode->GetPtr());
-        p_LinkNode = p_LinkNode->GetNextPtr();
-    }
-
-    for (int32 i = 0; i < NUM_CHILDREN; i++)
-    {
-        if (mp_Children[i])
-            mp_Children[i]->GetAll(Matches);
-    }
-}
-
 void CQuadTreeNode::GetAllMatching(const CRect& bb, CPtrListSingleLink& Matches)
 {
     CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();

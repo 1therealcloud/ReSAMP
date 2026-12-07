@@ -35,7 +35,6 @@
 #include "../Collision/Collision.h"
 #include "../Peds/pedplacement.h"
 
-
 const float CCarEnterExit::ms_fSmallTurnAmount = 0.01f;
 const float CCarEnterExit::ms_fMinSpeedPlayerCanStepOutCar = 0.24f;
 const float CCarEnterExit::ms_fMinSpeedPlayerCanJumpOutCar = 0.4f;
@@ -579,28 +578,6 @@ CPed* CCarEnterExit::ComputeSlowJackedPed(const CVehicle& vehicle, const int iTa
         }
     }
     return pPed;
-}
-
-bool CCarEnterExit::IsVehicleStealable(const CVehicle& vehicleToSteal, const CPed& ped)
-{
-    CVehicle& vehicle = (CVehicle&)vehicleToSteal;
-    if (vehicle.GetVehicleType() == VEHICLE_TYPE_PLANE || vehicle.GetVehicleType() == VEHICLE_TYPE_HELI)
-        return false;
-
-    if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR || vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
-        (vehicle.GetVehicleCreatedBy() == RANDOM_VEHICLE || vehicle.GetVehicleCreatedBy() == PARKED_VEHICLE || ped.m_pMyVehicle == &vehicle))
-    {
-        CUpsideDownCarCheck upsideDownCarChecker;
-        if (!upsideDownCarChecker.IsCarUpsideDown(&vehicle) && vehicle.CanBeDriven() && !vehicle.IsLawEnforcementVehicle() &&
-            !(vehicle.pDriver && (vehicle.pDriver->GetCharCreatedBy() == MISSION_CHAR || vehicle.pDriver->IsPlayer() ||
-                                  ped.GetPedIntelligence()->IsFriendlyWith(*vehicle.pDriver))))
-        {
-            if (!vehicle.m_pFire && vehicle.m_nHealth > CAR_STEALABLE_MIN_HEALTH && !vehicle.IsUpsideDown() &&
-                !vehicle.IsOnItsSide() && IsClearToDriveAway(vehicle))
-                return true;
-        }
-    }
-    return false;
 }
 
 int CCarEnterExit::ComputeTargetDoorToExit(const CVehicle& vehicle, const CPed& ped)
@@ -1305,22 +1282,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
     }
 
     return false;
-}
-
-bool CCarEnterExit::IsClearToDriveAway(const CVehicle& vehicle)
-{
-    const CColModel& colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
-    const CBox& colBox = colModel.GetBoundBox();
-    const float fLength = colBox.m_vecMax.y - colBox.m_vecMin.y;
-    const CVector& vCentre = vehicle.GetPosition();
-    CVector vDir = vehicle.GetMatrix().GetForward();
-    vDir *= (fLength * 0.5f + CLEAR_TO_DRIVE_AWAY_DISTANCE);
-
-    CColPoint colPoint;
-    CEntity* pColEntity = NULL;
-    if (CWorld::ProcessLineOfSight(vCentre + vDir, vCentre, colPoint, pColEntity, true, true, false, false, false, true, true, false) && pColEntity != (CEntity*)&vehicle)
-        return false;
-    return true;
 }
 
 CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle* pVehicle, float XBlend, CAnimBlendAssociation* pAnim)

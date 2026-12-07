@@ -463,28 +463,6 @@ void CPhysical::ApplyFrictionMoveForce(CVector vecForce)
     m_vecMoveFriction += vecForce;
 }
 
-void CPhysical::ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset)
-{
-    if (m_nPhysicalFlags.bPedPhysics)
-        return;
-
-    CVector vecCOM(0.0f, 0.0f, 0.0f);
-    float fTurnMass = m_fTurnMass;
-    if (m_nPhysicalFlags.bHangingPhysics)
-        fTurnMass += m_vecCOM.z * m_fMass * m_vecCOM.z * 0.5f;
-    else
-        vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
-
-    if (m_nPhysicalFlags.bDoorPhysics)
-    {
-        vecForce.z = 0.0f;
-        vecOffset.z = 0.0f;
-    }
-
-    vecForce = CrossProduct(vecOffset - vecCOM, vecForce) / fTurnMass;
-    m_vecTurnFriction += vecForce;
-}
-
 void CPhysical::ApplyFrictionForce(CVector vecForce, CVector vecOffset)
 {
     CVector vecTempForce = vecForce;
@@ -564,20 +542,6 @@ void CPhysical::AddCollisionRecord(CEntity* pEntity)
             m_nNoOfCollisionRecords++;
         }
     }
-}
-
-bool CPhysical::GetHasCollidedWith(CEntity* pEntity)
-{
-    if (!GetUsesCollisionRecords())
-        return false;
-
-    for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
-    {
-        if (m_aCollisionRecordPtrs[i] == pEntity)
-            return true;
-    }
-
-    return false;
 }
 
 bool CPhysical::ApplyCollision(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude)

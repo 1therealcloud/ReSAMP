@@ -1295,12 +1295,6 @@ void CObject::ObjectFireDamage(float Amount, CEntity* pEntityResponsible)
     }
 }
 
-// != 0: returning the bit as it is gives and eax, 1 where the original has and al, 1
-bool CObject::CanBeTargetted()
-{
-    return m_nObjectFlags.bCanBeTargettedByPlayer != 0;
-}
-
 void CObject::RefModelInfo(int32 nModelIdx)
 {
     m_nParentModelIndex = nModelIdx;
@@ -1389,26 +1383,6 @@ void CObject::RemoveFromControlCodeList()
         delete m_pControlListNode;
         m_pControlListNode = NULL;
     }
-}
-
-bool CObject::CanBeUsedToTakeCoverBehind()
-{
-    if (ObjectCreatedBy == MISSION_OBJECT)
-        return false;
-
-    if (GetModelIndex() == miFireHydrant)
-        return true;
-
-    CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(GetModelIndex());
-    if (pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetDoesNotProvideCover())
-        return false;
-
-    float BoundingBoxHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z - CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z;
-
-    if (BoundingBoxHeight < COVER_OBJECT_MAX_HEIGHT && BoundingBoxHeight > COVER_OBJECT_MIN_HEIGHT && GetMatrix().zz > 0.9f)
-        return true;
-
-    return false;
 }
 
 void CObject::ResetDoorAngle()

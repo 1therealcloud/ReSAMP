@@ -3253,7 +3253,6 @@ bool CCam::ProcessArrestCamOne()
                 PlayerPosition = pHandyCarPointer->GetPosition();
             }
 
-
             if (pHandyCopPointer && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.65f)
             {
                 aTryArrestCamList[0] = ARRESTCAM_OVERSHOULDER;
@@ -4551,19 +4550,6 @@ void CCamera::SetWideScreenOff()
     m_bWantsToSwitchWidescreenOff = m_WideScreenOn == true;
 }
 
-void CCamera::SetZoomValueFollowPedScript(int16 ZoomVal)
-{
-    // an if and else ifs, where Android's has a switch
-    if (ZoomVal == SCRIPT_ZOOM_ONE)
-        m_fPedZoomValueScript = 0.25f;
-    else if (ZoomVal == SCRIPT_ZOOM_TWO)
-        m_fPedZoomValueScript = 1.5f;
-    else if (ZoomVal == SCRIPT_ZOOM_THREE)
-        m_fPedZoomValueScript = 2.9f;
-
-    m_bUseScriptZoomValuePed = true;
-}
-
 // PC tests its modes in another order than Android's, has no ResetKeyboardStatics to set, keeps the fixed-syphon and
 // aim-weapon transition settings in statics, and in MODE_FOLLOWPED picks the transition beta by how far the camera is
 // turned (by nothing here, as the difference is always 0), where Android adds PI and the offset unconditionally
@@ -5491,14 +5477,6 @@ void CCamera::VectorTrackLinear(CVector* pTo, CVector* pFrom, float time, bool b
     m_bVectorTrackSmoothEnds = bSetSmoothEnds;
 }
 
-void CCamera::AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake)
-{
-    m_DegreeHandShake = degreeOfShake;
-    m_CurShakeCam = shakeCamId;
-    m_shakeStartTime = CTimer::GetTimeInMilliseconds();
-    m_shakeEndTime = m_shakeStartTime + durationMs;
-}
-
 void CCamera::InitialiseScriptableComponents()
 {
     m_vectorTrackStartTime = -1.0f;
@@ -5925,20 +5903,6 @@ void CCam::CacheLastSettingsDWCineyCam()
     DWCineyCamLastFov = FOV;
     DWCineyCamLastNearClip = Scene.camera->nearPlane;
     DWCineyCamLastPos = Source;
-}
-
-void CHandShaker::SetDefaults()
-{
-    lim = CVector(0.02f, 0.02f, 0.01f);
-    motion = CVector(0.0002f, 0.0002f, 0.0001f);
-    slow = CVector(1.3f, 1.3f, 1.4f);
-
-    scaleReactionMin = 0.3f;
-    scaleReactionMax = 1.0f;
-    twitchFreq = 20;
-    twitchVel = 0.001f;
-
-    Reset();
 }
 
 void CHandShaker::Reset()

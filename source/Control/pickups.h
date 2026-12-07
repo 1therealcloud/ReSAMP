@@ -72,7 +72,6 @@ public:
     bool Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 PlayerNum);
     void Remove();
     void GetRidOfObjects();
-    void ProcessGunShot(CVector* pStart, CVector* pEnd);
     void GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex);
     void SendUpdateToClients();
     void ProcessUpdateFromServer(CMsgPickup*);

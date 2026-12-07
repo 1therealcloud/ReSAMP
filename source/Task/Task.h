@@ -40,7 +40,6 @@ public:
     virtual int GetTaskType() const = 0;
     virtual void StopTimer(const CEvent* pEvent) {}
     virtual bool MakeAbortable(CPed*, const int, const CEvent*) = 0;
-    static bool IsTaskPtr(void* pData);
     static bool IsGoToTask(const CTask* pTask);
 };
 

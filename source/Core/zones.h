@@ -97,7 +97,6 @@ public:
     static uint16 TotalNumberOfMapZones;
 
 private:
-    static bool ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone);
 
 public:
     static eLevelName GetLevelPlayerIsIn()
@@ -116,7 +115,6 @@ public:
     static eLevelName GetLevelFromPosition(const CVector* pPoint);
     static CZone* FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly);
     static CZoneInfo* GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn);
-    static CZone* GetNavigationZone(const uint16 Index);
     static bool Save();
     static bool Load();
     static float PickZoneToAttack();

@@ -68,17 +68,6 @@ void CTheZones::AssignZoneInfoForThisZone(uint16 NewZoneIndex)
     }
 }
 
-bool CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone)
-{
-    if (pSmallZone->x1 >= pBigZone->x1 && pSmallZone->x2 <= pBigZone->x2 && pSmallZone->y1 >= pBigZone->y1 && pSmallZone->y2 <= pBigZone->y2 && pSmallZone->z1 >= pBigZone->z1 &&
-        pSmallZone->z2 <= pBigZone->z2)
-    {
-        return true;
-    }
-
-    return false;
-}
-
 bool CTheZones::PointLiesWithinZone(const CVector* pPoint, CZone* pZone)
 {
     if (pPoint->x >= pZone->x1 && pPoint->x <= pZone->x2 && pPoint->y >= pZone->y1 && pPoint->y <= pZone->y2 && pPoint->z >= pZone->z1 && pPoint->z <= pZone->z2)
@@ -152,11 +141,6 @@ CZoneInfo* CTheZones::GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn)
     if (ppZoneReturn)
         *ppZoneReturn = &NavigationZoneArray[0];
     return &ZoneInfoArray[0];
-}
-
-CZone* CTheZones::GetNavigationZone(const uint16 Index)
-{
-    return &NavigationZoneArray[Index];
 }
 
 void CTheZones::Init()

@@ -6,7 +6,6 @@
 #include "Timer.h" // as Android's Camera.h
 #include "dma.h"
 
-
 struct rw::Camera;
 class CEntity;
 class CPed;
@@ -747,7 +746,6 @@ public:
     void SetMotionBlur(int Red, int Green, int Blue, int blur, int Type);
     bool Using1stPersonWeaponMode();
     void SetCameraDirectlyBehindForFollowPed_CamOnAString();
-    void SetZoomValueFollowPedScript(int16 ZoomVal);
     int GetFadingDirection();
     void StartTransition(int16 Mode);
     void StartTransitionWhenNotFinishedInter(int16 Mode);
@@ -876,7 +874,6 @@ public:
     void HandleCameraMotionForDucking(CPed* pPed, CVector* pSource, CVector* pTarget, bool bIsLookingBehind);
     void HandleCameraMotionForDuckingDuringAim(CPed* pPed, CVector* pSource, CVector* pTarget, bool bIsLookingBehind);
     void VectorTrackLinear(CVector* pTo, CVector* pFrom, float time, bool bSetSmoothEnds);
-    void AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake);
     void ProcessShake();
     void ProcessShake(float time);
     void VectorMoveLinear(CVector* pTo, CVector* pFrom, float time, bool bSetSmoothEnds);
@@ -1047,11 +1044,9 @@ public:
     float twitchVel;        // 0x90
     CHandShaker()
     {
-        SetDefaults();
     }
     ~CHandShaker() {}
     void Reset();
-    void SetDefaults();
     void Process(float degree);
 };
 

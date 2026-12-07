@@ -59,7 +59,6 @@ class CVector2D;
 #define EEFLAG_LEAVE_SHOP 0x0010
 #define EEFLAG_CARS_ALLOWED 0x0020
 #define EEFLAG_BIKES_ALLOWED 0x0040
-#define EEFLAG_WARP_GANG 0x0100
 #define EEFLAG_NO_TELEPORT 0x0200
 #define EEFLAG_RANDOMLY_CLOSED 0x0400
 #define EEFLAG_VEHICLES_ONLY 0x0800
@@ -194,5 +193,4 @@ public:
     static bool Load();
     static void SetAreaCodeForVisibleObjects();
     static void ResetAreaCodeForVisibleObjects();
-    static void GotoEntryExit(CEntryExit* pEE);
 };

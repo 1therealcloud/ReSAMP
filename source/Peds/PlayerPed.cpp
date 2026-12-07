@@ -75,7 +75,6 @@ SprintControlData PLAYER_SPRINT_SET[4] = {
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
 };
 
-
 static const float CHAINGUN_SPINUP_RATE = 0.025f;
 static const float CHAINGUN_SPINDOWN_RATE = 0.003f;
 static const float CHAINGUN_SPIN_MAXSPEED = 0.45f;
@@ -95,7 +94,6 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex) : CPed(PEDTYPE_PLAYER1)
 
     // the player idle anims are never loaded
     playerIdlesAnimBlock = -1;
-
 
     m_nMaxHealth = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH);
     m_nHealth = m_nMaxHealth;
@@ -503,7 +501,6 @@ void CPlayerPed::ProcessControl()
 
     if (GetPedState() != PED_SNIPER_MODE && GetWeapon()->m_eState == WEAPONSTATE_FIRING)
         GetPlayerData()->m_LastTimeFiring = CTimer::GetTimeInMilliseconds();
-
 
     if (m_nPedFlags.bInVehicle)
         CCarCtrl::RegisterVehicleOfInterest(m_pMyVehicle);
@@ -1449,18 +1446,6 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
-}
-
-bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon* pWeapon, bool bTestYaw)
-{
-    if (!CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
-    {
-        float FlatDist = CMaths::Sqrt((Target.x - GetMatrix().GetTranslate().x) * (Target.x - GetMatrix().GetTranslate().x) +
-                                      (Target.y - GetMatrix().GetTranslate().y) * (Target.y - GetMatrix().GetTranslate().y));
-        if (GetMatrix().GetTranslate().z - Target.z > FlatDist)
-            return false;
-    }
-    return true;
 }
 
 void CPlayerPed::KeepAreaAroundPlayerClear()

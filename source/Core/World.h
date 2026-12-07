@@ -99,17 +99,14 @@ public:
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static bool GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static void FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults);
-    static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults);
     static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, int16* pNum,
                                                                     int16 MaxNum, CEntity** ppResults);
     static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
                                                               bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects);
-    static void FindNearestObjectOfTypeSectorList(int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist);
     static void TriggerExplosion(const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity, CEntity* pExplosionOwner, bool BlowUpQuick,
                                  float DamagePercentage);
     static void TriggerExplosionSectorList(CPtrList& list, const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity,
                                            CEntity* pExplosionOwner, bool BlowUpQuick, float DamagePercentage);
-    static void RepositionOneObject(CEntity* pEntity);
     static bool ProcessVerticalLineSector(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings,
                                           bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly);
     static bool ProcessVerticalLineSector_FillGlobeColPoints(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CEntity*& refEntityPtr, bool bCheckBuildings,
@@ -175,11 +172,9 @@ public:
             ms_nCurrentScanCode++;
         else
         {
-            ClearScanCodes();
             ms_nCurrentScanCode = 1;
         }
     }
-    static void ClearScanCodes();
     static void Process();
     static void ShutDown();
     // libGTASA's DWARF declares these (World.h:127, 136, 192, 237); no libGTASA unit defines them: a payment (#3499)
@@ -221,10 +216,6 @@ public:
     static void RemoveFallenPeds();
     static void RemoveFallenCars();
     static void UseDetonator(CEntity* pUser);
-    static void TestForBuildingsOnTopOfEachOther();
-    static void TestForBuildingsOnTopOfEachOther(CPtrList& list);
-    static void TestForUnusedModels();
-    static void TestForUnusedModels(CPtrList& list, int32* modelCounts);
     static void RemoveEntityInsteadOfProcessingIt(CEntity* pEntityToRemove);
     static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 };

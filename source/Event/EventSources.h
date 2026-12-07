@@ -17,5 +17,4 @@ public:
     };
     CEventSource();
     ~CEventSource();
-    static int ComputeEventSourceType(const CEvent& event, const CPed& pedActedOnByEvent);
 };

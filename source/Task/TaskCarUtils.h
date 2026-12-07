@@ -24,7 +24,6 @@ public:
 #define CAR_DOOR_FLAG_LR 2
 #define CAR_DOOR_FLAG_RF 4
 #define CAR_DOOR_FLAG_RR 8
-#define CAR_DOOR_FLAG_LEFT_SIDE 3  // LF and LR
 #define CAR_DOOR_FLAG_FRONT_SEAT 5 // LF and RF
 #define CAR_DOOR_FLAG_REAR_SEAT 10 // LR and RR
 
@@ -37,7 +36,6 @@ public:
 #define CAR_EXIT_TEST_HEIGHT 1000.0f
 #define CAR_EXIT_MIN_HEADROOM 0.6f
 #define OPEN_CAR_DOOR_BIG_VEHICLE_HEIGHT 0.95f
-#define CAR_STEALABLE_MIN_HEALTH 600.0f
 #define QUIT_CAR_ENTER_MIN_STICK 0.75f
 
 // CTaskUtilityLineUpPedWithCar: the ground z before it's found, the up z below which the car is upside down, the
@@ -49,7 +47,6 @@ public:
 #define LINE_UP_CRITICAL_TIME_Z_OFFSET 11.0f
 #define LINE_UP_GRAVITY_STEP 0.008f
 #define LINE_UP_MAX_X_BLEND_TO_LEAN 0.2f
-#define CLEAR_TO_DRIVE_AWAY_DISTANCE 1.5f
 
 // GetNearestCarPassengerDoor's and GetNearestCarDoor's distances for a door not yet found or blocked, and the
 // windscreen's tests: the car's most roll, the player's running move blend and a ped's temper
@@ -92,10 +89,8 @@ public:
     static CPed* ComputeSlowJackedPed(const CVehicle& vehicle, const int iTargetDoor);
     static bool CarHasDoorToClose(const CVehicle& vehicle, const int iDoor);
     static bool IsCarDoorInUse(const CVehicle& vehicle, const int iDoor, const int iDoorOpposite);
-    static bool IsVehicleStealable(const CVehicle& vehicleToSteal, const CPed& ped);
     static bool IsVehicleHealthy(const CVehicle& vehicle);
     static bool IsPedHealthy(const CPed& ped);
-    static bool IsClearToDriveAway(const CVehicle& vehicle);
     static int ComputeTargetDoorToExit(const CVehicle& vehicle, const CPed& ped);
     static int ComputeTargetDoorToEnterAsPassenger(const CVehicle& vehicle, const int iSeat);
     static int ComputePassengerIndexFromCarDoor(const CVehicle& vehicle, const int iDoor);

@@ -78,10 +78,6 @@ struct rw::V3d;
 #define FIRE_RIOT_MAX_DIST 60.0f
 #define FIRE_RIOT_HEIGHT 10.0f
 #define FIRE_RIOT_SMOKE_DOT 0.2
-#define FIRE_RIOT_MIN_SIZE 0.5f
-#define FIRE_RIOT_MAX_SIZE 2.5f
-#define FIRE_RIOT_BURN_TIME 30000
-#define FIRE_RIOT_GENERATIONS 5
 // - fire groups: the fires within FIRE_GROUP_RADIUS (2D) of the strongest one; a group stronger than
 //   FIRE_GROUP_GLOW_STRENGTH casts a glow on the ground, and one stronger than FIRE_GROUP_CORONA_STRENGTH adds coronas
 #define FIRE_GROUP_RADIUS 6.0f
@@ -128,7 +124,6 @@ public:
     void Init();
     void Shutdown();
     CFire* GetNextFreeFire(bool bCanOverwriteAnExistingFire);
-    CFire* FindNearestFire(const CVector& vSearchPosition, const bool bRequireUnattendedFire, const bool bRequireNonScriptFire);
     CFire* StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, uint32 ArgBurnTime, int8 NumGenerationsAllowed, bool bReportFire);
     CFire* StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, uint32 ArgBurnTime, int8 NumGenerationsAllowed);
     void Update();

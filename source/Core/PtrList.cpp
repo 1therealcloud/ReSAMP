@@ -47,15 +47,3 @@ void CPtrListDoubleLink::Flush()
         delete pOldNode;
     }
 }
-
-bool CPtrList::IsMemberOfList(void* pMember)
-{
-    CPtrNode* pNode;
-
-    for (pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
-    {
-        if (pMember == pNode->GetPtr())
-            return true;
-    }
-    return false;
-}

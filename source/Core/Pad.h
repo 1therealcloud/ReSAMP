@@ -3,7 +3,6 @@
 
 #include "dma.h"
 
-
 // CPad::Phase's values, the PS2 pad's set-up steps
 enum
 {
@@ -37,8 +36,6 @@ enum
 #define PAD_HORN_HISTORY_SIZE 5
 // the shakes' range from the camera, and the train's shake: its duration and the frequency it adds at the range's edge
 #define PAD_SHAKE_MAX_DIST 70.0f
-#define PAD_TRAIN_SHAKE_DURATION 100
-#define PAD_TRAIN_SHAKE_MIN_FREQ 30.0f
 // GetAnaloguePadUp/Down/Left/Right: the stick counts as pushed past this, once it was back within the release value
 #define PAD_ANALOGUE_PAD_PRESS 15
 #define PAD_ANALOGUE_PAD_RELEASE 5
@@ -60,9 +57,6 @@ enum
 #define DISABLE_CONTROLS_GARAGES 0x4
 #define DISABLE_CONTROLS_PED_CODE 0x8
 #define DISABLE_CONTROLS_SCRIPT 0x20
-#define DISABLE_CONTROLS_PHONES 0x40
-#define DISABLE_CONTROLS_CUTSCENES 0x80
-#define DISABLE_CONTROLS_SHORT_CUT 0x100
 
 class CPed;
 class CPlayerPed;
@@ -426,10 +420,6 @@ public:
     uint32 GetButtonJustDown();
     uint32 GetButtonJustUp();
     void ClearMouseHistory();
-    bool GetGroupControlForward();
-    bool GetGroupControlBack();
-    bool ConversationYesJustDown();
-    bool ConversationNoJustDown();
     // take the ped and return the stick
     int16 AimWeaponLeftRight(CPed* pPed);
     int16 AimWeaponUpDown(CPed* pPed);

@@ -5,7 +5,6 @@
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 
-
 class CSimpleTransform
 {
     CVector m_translate;
@@ -266,7 +265,6 @@ public:
     CMatrixLink* AddToList1();
     CMatrixLink* AddToList2();
     void MoveToFreeList(CMatrixLink* pLink);
-    void MoveToList1(CMatrixLink* pLink);
     void MoveToList2(CMatrixLink* pLink);
     CMatrixLink* GetFirstInList1();
     // in the class, where libGTASA's DWARF declares it (Placeable.h:319); Placeable.cpp emits PC's copy (54e8d0)
@@ -276,7 +274,4 @@ public:
     }
     CMatrixLink* GetFirstInList2();
     CMatrixLink* GetLastInList2();
-    int32 GetNumFree();
-    int32 GetNumUsed1();
-    int32 GetNumUsed2();
 };

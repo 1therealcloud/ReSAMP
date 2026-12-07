@@ -126,56 +126,6 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const C
     }
 }
 
-bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed& ped, const CColSphere& sphere, const CVector& vStartPoint, const CVector& vTarget, CVector& vNewTarget,
-                                                   CVector& vDetourTarget)
-{
-    CVector v1;
-    CVector v2;
-    const CVector& v = ped.GetPosition();
-    CVector w;
-
-    vNewTarget = vTarget;
-
-    if (sphere.IntersectPoint(vTarget))
-    {
-        w.FromSubtract(vTarget, vStartPoint);
-        w.Normalise();
-        if (sphere.IntersectRay(v, w, v1, v2))
-            vNewTarget = v2;
-    }
-
-    w.FromSubtract(vNewTarget, v);
-    w.Normalise();
-    if (!sphere.IntersectRay(vNewTarget, w, v1, v2))
-    {
-        vDetourTarget = vNewTarget;
-        return false;
-    }
-
-    CVector vVecToTarget = vNewTarget - v;
-    CVector vVecToFirstIntersection = v1 - v;
-    if (vVecToTarget.MagnitudeSqr() < vVecToFirstIntersection.MagnitudeSqr())
-    {
-        vDetourTarget = vNewTarget;
-        return false;
-    }
-
-    if (sphere.IntersectRay(v, w, v1, v2))
-    {
-        CVector vDiff;
-        vDiff.FromSubtract(sphere.m_vecCentre, v);
-        const float t = DotProduct(vDiff, w);
-        CVector vPos = w;
-        vPos *= t;
-        vPos += v;
-        vDiff.FromSubtract(vPos, sphere.m_vecCentre);
-        vDiff.Normalise();
-        vDiff *= sphere.m_fRadius;
-        vDetourTarget.FromAdd(sphere.m_vecCentre, vDiff);
-    }
-    return true;
-}
-
 bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed& ped, const CEntity& entity)
 {
     if (entity.m_nFlags.bIsTempBuilding)
@@ -186,28 +136,6 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed& ped, const CEntity& en
     CVector v2;
     v2.FromAdd(v1, vDir);
     return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
-}
-
-bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed& ped, const CVector& vTarget, const bool bUseDirectionTest)
-{
-    const CVector& vPedDir = ped.GetMatrix().GetForward();
-    CVector vDiff;
-    vDiff.FromSubtract(vTarget, ped.GetPosition());
-    if (bUseDirectionTest && DotProduct(vDiff, vPedDir) < 0.0f)
-        return false;
-    if (vDiff.MagnitudeSqr() > ms_fTargetRange * ms_fTargetRange)
-        return false;
-
-    CVector vEye = ped.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
-    return CWorld::GetIsLineOfSightClear(vEye, vTarget, true, false, false, true, false, true, false);
-}
-
-bool CPedGeometryAnalyser::CanPedTargetPed(CPed& targetter, CPed& targettee, const bool bUseDirectionTest)
-{
-    CVector vEye = targettee.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
-    if (targettee.GetPedIntelligence()->GetTaskSecondaryDuck())
-        vEye.z += -1.0f;
-    return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
 }
 
 void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed& ped, CEntity& entity, CColSphere& sphere)
@@ -1015,25 +943,6 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector& pos, CEntit
     CVector corners[4];
     ComputeEntityBoundingBoxCorners(pos.z, entity, corners);
     return ComputeClosestSurfacePoint(pos, corners, vClosestPoint);
-}
-
-void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed& ped, CEntity& entity, CVector& vMoveDir)
-{
-    CVector normals[4];
-    float ds[4];
-    ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
-
-    const float fLeftDist = DotProduct(normals[1], ped.GetPosition()) + ds[1];
-    const float fRightDist = DotProduct(normals[3], ped.GetPosition()) + ds[3];
-
-    if (fLeftDist > 0.0f)
-        vMoveDir = normals[1];
-    else if (fRightDist > 0.0f)
-        vMoveDir = normals[3];
-    else if (fLeftDist > fRightDist)
-        vMoveDir = normals[1];
-    else
-        vMoveDir = normals[3];
 }
 
 bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed& ped, const CVector& vPos, CEntity& entity)

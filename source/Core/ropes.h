@@ -66,7 +66,6 @@ public:
     bool UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector* pNewWeightCoors);
     void CreateHookObjectForRope();
     void ReleasePickedUpObject();
-    void PickUpObject(CEntity* pToBePickedUp);
 };
 
 class CRopes
@@ -81,7 +80,6 @@ public:
     static int32 RegisterRope(u_native ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
                               int32 LifeTime);
     static void SetSpeedOfTopNode(u_native ID, CVector Speed);
-    static bool FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector* pResult, CVector* pResultSpeed);
     static bool IsCarriedByRope(CPhysical* pPhysical);
     static int32 FindRope(u_native ID);
     static float FindPickUpHeight(CEntity* pCarried);

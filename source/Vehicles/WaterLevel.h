@@ -4,7 +4,6 @@
 #include "../Collision/ColData.h"
 #include "../Core/dma.h"
 
-
 class CVector;
 class CVector2D;
 class CObject;
@@ -165,7 +164,6 @@ enum
 #define WATER_SEABED_DEPTH 70.0f // real name unknown
 // CreateBeachToy's toys are temporary objects that last this long (in milliseconds, 12 hours). Real name unknown:
 // Android has the literal
-#define BEACH_TOY_LIFETIME 43200000 // real name unknown
 
 class CWaterLevel
 {
@@ -260,7 +258,6 @@ public:
     // payment under the precompiled header (carai)
     static CObject* CreateSeaLifeForms(const CVector&, uint16, int32);
     static bool GetGroundLevel(const CVector& pos, float* groundZ, ColData* pColData, float H);
-    static bool IsLocationOutOfWorldBounds_WS(const CVector& pos, int32 nBorderValue);
     static bool GetWaterDepth(const CVector& pos, float* pWaterDepth, float* pWaterZ, float* pGroundZ);
     static void SetUpWaterFog(int32 minX, int32 minY, int32 maxX, int32 maxY);
     static void RenderWaterFog();

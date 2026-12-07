@@ -92,15 +92,6 @@ static const float MOVEMENT_CAPS[GETIN_ROT_STILL] = {0.1f, 0.2f, 0.2f};
 static const float MOVEMENT_EXTRA_BETA_MULT = 0.7f;
 static const float MOVEMENT_EXTRA_BETA_BIGVEH = 0.13962634f;
 
-CVector CTaskComplexEnterCar::GetTargetPos()
-{
-    if (m_iTargetDoor)
-        return m_vTargetDoorPos;
-    if (m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
-        return ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->GetTargetDoorPos();
-    return CVector(0.0f, 0.0f, 0.0f);
-}
-
 void CTaskComplexEnterCar::GetCameraStickModifier(CPed* pPed, float fCamDist, float& fAlpha, float& fBeta, float& fStickAlpha, float& fStickBeta)
 {
     if (m_pTargetVehicle == NULL)
@@ -1999,13 +1990,6 @@ bool CTaskSimpleCarDrive::SetPedPosition(CPed* pPed)
     return true;
 }
 
-void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(const CPed* pPed)
-{
-    const int animGroup = CVehicleAnimGroupData::GetAnimGroup(pPed->m_pMyVehicle->pHandling->AnimGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
-    m_pAnimCloseDoor = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, (AssocGroupId)animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
-    m_pAnimCloseDoor->SetFinishCallback(FinishAnimCloseDoorRollingCB, this);
-}
-
 void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation* pAnim, void* pData)
 {
     CTaskSimpleCarDrive* pTask = (CTaskSimpleCarDrive*)pData;
@@ -2020,6 +2004,13 @@ void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation* pA
             pTask->m_pTargetVehicle->ProcessOpenDoor(pTask->m_pTargetVehicle->pDriver, CAR_DOOR_LF, animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING, 1.0f);
         }
     }
+}
+
+void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(const CPed* pPed)
+{
+    const int animGroup = CVehicleAnimGroupData::GetAnimGroup(pPed->m_pMyVehicle->pHandling->AnimGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
+    m_pAnimCloseDoor = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, (AssocGroupId)animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
+    m_pAnimCloseDoor->SetFinishCallback(FinishAnimCloseDoorRollingCB, this);
 }
 
 void CTaskSimpleCarDrive::GetPedsBopInfo(CPed* pPed, int32* startTime, int32* bopPhase)

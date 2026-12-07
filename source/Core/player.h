@@ -116,7 +116,6 @@ public:
 // hunger: after this many game hours without eating the player loses fat (and, a day later, muscle) each hour
 #define PLAYER_HUNGRY_HOURS 48              // real name unknown
 #define PLAYER_HUNGRY_MUSCLE_DELAY_HOURS 24 // real name unknown
-#define PLAYER_HUNGRY_STAT_LOSS 25.0f       // real name unknown
 // the upside-down checks in a row (two each when fully upside down) that set the player's car on fire
 #define PLAYER_MAX_UPSIDE_DOWN_CHECKS 6 // real name unknown
 
@@ -214,7 +213,6 @@ public:
     // libGTASA's DWARF declares these (player.h:360-361); no libGTASA unit defines them: a payment (#3499)
     void ResetHavocCaused();
     int32 ReturnHavocCaused();
-    void AddHealth(int32 Amount);
     void SetLastTargetVehicle(CVehicle* pTargetVehicle);
     CVehicle* GetLastTargetVehicle() const
     {

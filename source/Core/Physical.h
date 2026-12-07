@@ -7,7 +7,6 @@
 #include "EntryInfoList.h"
 #include "dma.h"
 
-
 class CColPoint;
 class CPtrNodeDoubleLink;
 class CRealTimeShadow;
@@ -75,7 +74,6 @@ public:
     {
         return m_vecMoveSpeed;
     }
-    bool GetHasCollidedWith(CEntity* pEntity);
     CVector m_vecTurnSpeed;                                          // 0x50
     CVector m_vecMoveFriction;                                       // 0x5c
     CVector m_vecTurnFriction;                                       // 0x68
@@ -293,8 +291,6 @@ public:
     bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed);
     void ApplyFrictionMoveForce(float, float, float);
     void ApplyFrictionMoveForce(CVector vecForce);
-    void ApplyFrictionTurnForce(float, float, float, float, float, float);
-    void ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset);
     void ApplyFrictionForce(float, float, float, float, float, float);
     void ApplyFrictionForce(CVector vecForce, CVector vecOffset);
     bool ApplyFriction(float fAdhesiveLimit, CColPoint& colPoint);

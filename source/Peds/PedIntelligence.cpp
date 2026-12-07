@@ -59,7 +59,6 @@
 #include "../Weapons/Weapon.h"
 #include <tracy/Tracy.hpp>
 
-
 uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 
 // Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
@@ -453,17 +452,6 @@ CPed* CPedScanner::GetClosestPedInRange() const
 {
     CEntity* p = GetClosestEntity();
     return (CPed*)p;
-}
-
-void CObjectScanner::ScanForObjectsInRange(const CPed& ped)
-{
-    if (ped.m_pMyVehicle && ped.m_nPedFlags.bInVehicle)
-        return;
-
-    if (ped.IsAlive())
-    {
-        CEntityScanner::ScanForEntitiesInRange(OBJECT_SCAN, ped);
-    }
 }
 
 CObject* CObjectScanner::GetClosestObjectInRange() const
@@ -1249,28 +1237,6 @@ bool CPedIntelligence::Respects(const CPed& otherPed) const
     const int32 nBitFieldRespect = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
     const int32 pedflag = CPedType::GetPedFlag(otherPed.GetPedType());
     return nBitFieldRespect & pedflag;
-}
-
-CVehicle* CPedIntelligence::IsInACarOrEnteringOne()
-{
-    CTask* pTask;
-
-    if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)) != NULL)
-    {
-        return ((CTaskComplexEnterCarAsDriver*)pTask)->GetTargetVehicle();
-    }
-
-    if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)) != NULL)
-    {
-        return ((CTaskComplexEnterCarAsPassenger*)pTask)->GetTargetVehicle();
-    }
-
-    if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE)) != NULL)
-    {
-        return ((CTaskSimpleCarDrive*)pTask)->m_pTargetVehicle;
-    }
-
-    return NULL;
 }
 
 // bool and TRUE/FALSE, where Android returns bool: its callers (CTaskComplexWanderStandard::WillChat) test al and

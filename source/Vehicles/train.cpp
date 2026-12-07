@@ -616,15 +616,6 @@ void CTrain::RemoveOneMissionTrain(CTrain* pEngine)
     }
 }
 
-CTrain* CTrain::FindEngine(CTrain* pEngine)
-{
-    CTrain* pTrain = pEngine;
-
-    while (pTrain->pLinkedToForward)
-        pTrain = pTrain->pLinkedToForward;
-    return pTrain;
-}
-
 bool CTrain::IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffset)
 {
     return true;
@@ -747,41 +738,6 @@ void CTrain::Teleport(CVector NewCoors, bool bClearOrientation)
 bool CTrain::FindSideStationIsOn()
 {
     return m_nTrainFlags.bDirection;
-}
-
-void CTrain::FindNextStationPositionInDirection(bool bDir, float PosOnTrack, float* pResultPosOnTrack, int32* pStation)
-{
-    int32 Station;
-
-    for (Station = 0; Station < NUM_TRAIN_STATIONS; Station++)
-    {
-        if (StationDist[Station] > PosOnTrack)
-            break;
-    }
-    if (Station >= NUM_TRAIN_STATIONS)
-        Station = 0;
-
-    if (!bDir)
-    {
-        Station--;
-        if (Station < 0)
-            Station += NUM_TRAIN_STATIONS;
-    }
-
-    if (CMaths::Abs(PosOnTrack - StationDist[Station]) < 100.0f)
-    {
-        if (bDir)
-            Station++;
-        else
-            Station--;
-        if (Station < 0)
-            Station += NUM_TRAIN_STATIONS;
-        if (Station >= NUM_TRAIN_STATIONS)
-            Station = 0;
-    }
-
-    *pStation = Station;
-    *pResultPosOnTrack = StationDist[Station];
 }
 
 uint8 CTrainNode::GetLightingFromCollision()

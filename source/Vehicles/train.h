@@ -173,11 +173,9 @@ public:
     static void CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 TrainConfig, CTrain** ppEngine, CTrain** ppLastCarriage, int32 Node, int32 TrackType,
                                    bool bIsMissionTrain);
     static void RemoveOneMissionTrain(CTrain* pEngine);
-    static CTrain* FindEngine(CTrain* pEngine);
     static int32 FindClosestTrackNode(CVector Coors, int32* pTrackType);
     static CTrain* FindNearestTrain(CVector Coors, bool bOnlyEngine);
     static void SetNewTrainPosition(CTrain* pEngine, CVector NewCoors);
-    static void FindNextStationPositionInDirection(bool bDir, float PosOnTrack, float* pResultPosOnTrack, int32* pStation);
     // not declared: libGTASA's GetNearestDoor (its train.h:171), which PC has nothing of (#2746, mvt)
     bool FindMaximumSpeedToStopAtStations(float* pMaxSpeed);
     int32 FindNumCarriagesPulled();

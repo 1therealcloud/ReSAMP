@@ -48,7 +48,6 @@
 // PED_LOCAL_DIR_*, for the hit directions
 #include "../Task/TaskBasic.h"
 
-
 const float CEventVehicleCollision::ms_fDamageThresholdSpeed = 0.05f;
 const float CEventVehicleCollision::ms_fMaxPlayerImpulse = 20.0f;
 const float CEventVehicleCollision::ms_fHighDamageImpulseThreshold = 13.0f;
@@ -113,17 +112,6 @@ float CEvent::GetSoundLevel(const CEntity* pSourceEnt, const CVector& vecMicPos)
     if (fRange < 1.0f)
         fRange = 1.0f;
     return GetLocalSoundLevel() - 10.0f * CMaths::Log10(fRange * fRange) - fRange / 100.0f;
-}
-
-float CEvent::CalcSoundLevelIncrement(float fOrig, float fAdd)
-{
-    if (fAdd == 0.0f)
-        return 0.0f;
-    if (fOrig == 0.0f)
-        return fAdd;
-    fOrig = CMaths::Pow(10.0f, fOrig * 0.1f);
-    fAdd = CMaths::Pow(10.0f, fAdd * 0.1f);
-    return 10.0f * CMaths::Log10((fOrig + fAdd) / fOrig);
 }
 
 CEventEditableResponse::CEventEditableResponse() : CEvent(), m_bWitnessedFirstHand(true) {}
@@ -680,13 +668,6 @@ bool CEventDamage::TakesPriorityOver(const CEvent& otherEvent) const
         return true;
     else
         return CEvent::TakesPriorityOver(otherEvent);
-}
-
-bool CEventDamage::IsSameEventForAI(CEventDamage* pEvent)
-{
-    if (m_pInflictor == pEvent->GetInflictor() && m_eWeaponUsed == pEvent->GetWeaponUsed())
-        return true;
-    return false;
 }
 
 void CEventDamage::ProcessDamage(CPed* pPed) const

@@ -12,24 +12,6 @@ CTask::CTask()
 
 CTask::~CTask() {}
 
-bool CTask::IsTaskPtr(void* pData)
-{
-    CTaskPool& pool = CPools::GetTaskPool();
-    CTask* pTask;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pTask = pool.GetSlot(i);
-        if (pTask)
-        {
-            if (pTask == pData)
-                return true;
-        }
-    }
-
-    return false;
-}
-
 bool CTask::IsGoToTask(const CTask* pTask)
 {
     if (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT || pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)

@@ -89,7 +89,6 @@ class CObjectScanner : public CEntityScanner
 public:
     CObjectScanner() {}
     ~CObjectScanner() {}
-    void ScanForObjectsInRange(const CPed& ped);
     CObject* GetClosestObjectInRange() const;
 };
 
@@ -489,7 +488,6 @@ public:
     }
     CTask* FindTaskByType(const int iType) const;
     int GetMoveStateFromGoToTask() const;
-    CVehicle* IsInACarOrEnteringOne();
     class CTaskSimpleUseGun* GetTaskUseGun() const;
     CTask* FindTaskActiveByType(const int iType) const
     {

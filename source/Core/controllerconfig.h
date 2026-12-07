@@ -254,13 +254,11 @@ public:
         MouseFoundInitSet = false;
         MakeControllerActionsBlank();
         InitDefaultControlConfiguration();
-        InitialiseControllerActionNameArray();
     }
     eJOY_BUTTONS GetJoyButtonJustDown();
     void InitDefaultControlConfiguration();
     void InitDefaultControlConfigMouse(const CMouseControllerState& MouseSetUp, bool bMouseControls);
     void InitDefaultControlConfigJoyPad(uint32 NumButtons);
-    void InitialiseControllerActionNameArray();
     void UpdateJoyInConfigMenus_ButtonDown(int32 ButtonPress, int PadNumber);
     void AffectControllerStateOn_ButtonDown(int32 ButtonPress, eControllerType ControllerType);
     void AffectControllerStateOn_ButtonDown_Driving(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);

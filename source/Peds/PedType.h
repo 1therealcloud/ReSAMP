@@ -83,9 +83,6 @@ public:
     }
     void SetAcquaintances(int32 AcquaintanceType, uint32 acquaintances);
     uint32 GetAcquaintances(int32 AcquaintanceType) const;
-    void SetAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
-    void ClearAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
-    void ClearAcquaintances(int32 AcquaintanceType);
 
 private:
     // Last, as in libGTASA's DWARF (PedType.h:146, after operator= at 121). operator= calls it, so under cl 13
@@ -128,7 +125,6 @@ public:
     }
     static bool Save();
     static bool Load();
-    static bool PoliceDontCareAboutCrimesAgainstPedType(int32 PedType);
 };
 
 enum ePedStats
@@ -181,7 +177,6 @@ enum ePedStats
 
 // a CPedStats::m_nStatFlags bit: a ped with it cowers when a gun is pointed at him (CTaskComplexThreatResponse), where
 // the others put their hands up. Real name unknown: Android has the literal
-#define PEDSTAT_FLAG_COWERS 0x80 // real name unknown
 
 class CPedStats
 {

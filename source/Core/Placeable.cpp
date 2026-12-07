@@ -2,7 +2,6 @@
 
 #include "Game.h"
 
-
 #include <stdio.h>
 
 CMatrix gDummyMatrix(1.0f);
@@ -66,12 +65,6 @@ CMatrixLink* CMatrixLinkList::AddToList2()
     return NULL;
 }
 
-void CMatrixLinkList::MoveToList1(CMatrixLink* pLink)
-{
-    pLink->Remove();
-    m_firstLink1.Insert(pLink);
-}
-
 void CMatrixLinkList::MoveToList2(CMatrixLink* pLink)
 {
     pLink->Remove();
@@ -82,42 +75,6 @@ void CMatrixLinkList::MoveToFreeList(CMatrixLink* pLink)
 {
     pLink->Remove();
     m_firstFreeLink.Insert(pLink);
-}
-
-int32 CMatrixLinkList::GetNumFree()
-{
-    int32 count = 0;
-    CMatrixLink* pLink = m_firstFreeLink.m_pNext;
-    while (pLink != &m_lastFreeLink)
-    {
-        count++;
-        pLink = pLink->GetNext();
-    }
-    return count;
-}
-
-int32 CMatrixLinkList::GetNumUsed1()
-{
-    int32 count = 0;
-    CMatrixLink* pLink = m_firstLink1.m_pNext;
-    while (pLink != &m_lastLink1)
-    {
-        count++;
-        pLink = pLink->GetNext();
-    }
-    return count;
-}
-
-int32 CMatrixLinkList::GetNumUsed2()
-{
-    int32 count = 0;
-    CMatrixLink* pLink = m_firstLink2.m_pNext;
-    while (pLink != &m_lastLink2)
-    {
-        count++;
-        pLink = pLink->GetNext();
-    }
-    return count;
 }
 
 CMatrixLinkList gMatrixList;

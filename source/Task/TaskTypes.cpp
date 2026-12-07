@@ -47,9 +47,3 @@ void CTaskCategories::IsKillPedTask(const CTask* pTask, bool& bIsKillPedTask, bo
             break;
     }
 }
-
-void CTaskCategories::IsFollowPedTask(const CTask* pTask, bool& bIsFollowPedTask, bool& bIsFollowPlayerTask)
-{
-    bIsFollowPedTask = false;
-    bIsFollowPlayerTask = false;
-}

@@ -22,7 +22,6 @@
 #include "Timer.h"
 #include "World.h"
 
-
 CRope CRopes::aRopes[MAX_ROPES];
 int32 CRopes::PlayerControlsCrane;
 
@@ -51,32 +50,6 @@ void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
             return;
         }
     }
-}
-
-bool CRopes::FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector* pResult, CVector* pResultSpeed)
-{
-    int32 C, Node1, Node2;
-    float Node1Float, Inter;
-
-    for (C = 0; C < MAX_ROPES; C++)
-    {
-        if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
-        {
-            DistAlongRope = MAX(0.0f, DistAlongRope);
-            DistAlongRope = MIN(0.999f, DistAlongRope);
-
-            Node1Float = DistAlongRope * 31.0f;
-            Node1 = Node1Float;
-            Node2 = Node1 + 1;
-            Inter = Node1Float - Node1;
-
-            *pResult = aRopes[C].aCoors[Node1] * (1.0f - Inter) + aRopes[C].aCoors[Node2] * Inter;
-            if (pResultSpeed)
-                *pResultSpeed = aRopes[C].aSpeeds[Node2];
-            return true;
-        }
-    }
-    return false;
 }
 
 bool CRopes::IsCarriedByRope(CPhysical* pPhysical)
@@ -290,38 +263,6 @@ void CRope::Render()
                 }
             }
         }
-    }
-}
-
-void CRope::PickUpObject(CEntity* pToBePickedUp)
-{
-    if (m_pWinchCarriedObject == pToBePickedUp)
-        return;
-
-    if (m_pWinchCarriedObject)
-        ReleasePickedUpObject();
-
-    m_pWinchCarriedObject = (CPhysical*)pToBePickedUp;
-    REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity**)&m_pWinchCarriedObject);
-    m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pToBePickedUp)));
-    m_pWinchHookObject->SetUsesCollision(false);
-    m_pWinchCarriedObject->SetNeverGoStatic(true);
-
-    switch (pToBePickedUp->GetType())
-    {
-        case ENTITY_TYPE_VEHICLE:
-        {
-            CVehicle* pVeh = (CVehicle*)pToBePickedUp;
-            break;
-        }
-        case ENTITY_TYPE_OBJECT:
-            if (m_pWinchCarriedObject->GetIsStatic())
-            {
-                m_pWinchCarriedObject->SetIsStatic(false);
-                m_pWinchCarriedObject->AddToMovingList();
-                m_pWinchCarriedObject->m_nNoOfStaticFrames = 0;
-            }
-            break;
     }
 }
 

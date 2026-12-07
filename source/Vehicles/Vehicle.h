@@ -561,10 +561,6 @@ public:
     void RemovePassenger(CPed* pPed);
     void SetDriver(CPed* pPed);
     void RemoveDriver(bool bDontTurnOffEngine);
-    CPed* SetUpDriver(int32 CarRating, bool bMustBeMale, bool bCriminal);
-    CPed* SetupPassenger(int32 seat_num, int32 CarRating, bool bMustBeMale, bool bCriminal);
-    int32 GetSpareHasslePosId();
-    void SetHasslePosId(int32 posId, bool used);
     void DoBoatSplashes(float fForceMag);
     void PreRenderDriverAndPassengers();
     CEntity* GetPlaneWeaponFiringStatus(bool& bFireGun, eOrdnanceType& iFireOrdnance);
@@ -598,7 +594,6 @@ public:
                                    int32 nWheelIndex, uint32 nSkidmarkType, bool* pBloody, uint32 nOptionFlags);
     void DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags);
     void SetCollisionLighting(uint8 light);
-    void UpdateLightingFromStoredPolys();
     void CalculateLightingFromCollision();
     uint32 FindTyreNearestPoint(float PointX, float PointY);
     int32 GetVehicleType() const
@@ -642,7 +637,6 @@ public:
         return VehicleCreatedBy;
     }
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
-    void SetVehicleCreatedBy(int32 NewVehicleCreatedBy);
     bool GetIsLawEnforcer() const
     {
         return m_nVehicleFlags.bIsLawEnforcer;

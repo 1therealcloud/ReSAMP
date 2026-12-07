@@ -42,7 +42,6 @@ static const float DEFAULT_PICKUP_ATTACH_TIME = 0.6f;
 static const float DEFAULT_PICKUP_ATTACH_TIME_05 = 8.0f / 30.0f;
 static const float DEFAULT_PICKUP_ATTACH_TIME_105 = 0.2f;
 
-
 const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
 
 static const float DUCK_MIN_MOVE_SPEED = 0.6f;
@@ -574,13 +573,6 @@ void CTaskSimpleHoldEntity::ReleaseEntity()
     }
 }
 
-bool CTaskSimpleHoldEntity::CanThrowEntity()
-{
-    if (m_pHoldEntity && m_nOrientateFlags == HOLD_ENTITY_ORIENTATE_BONE && m_nBoneId == PED_HANDR)
-        return true;
-    return false;
-}
-
 void CTaskSimpleHoldEntity::DropEntity(CPed* pPed, bool bAtSpeed)
 {
     if (m_pHoldEntity)
@@ -852,19 +844,6 @@ bool CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed* pPed)
     return true;
 }
 
-CTask* CTaskSimpleDuck::RestartTask(CPed* pPed)
-{
-    if (m_bNeedToSetDuckFlag)
-    {
-        pPed->m_nPedFlags.bIsDucking = true;
-        m_bNeedToSetDuckFlag = false;
-    }
-    m_nStartTime = CTimer::GetTimeInMilliseconds();
-    if (m_nShotWhizzingCounter > -1)
-        m_nShotWhizzingCounter = CGeneral::GetRandomNumberInRange(DUCK_SHOTS_WHIZZING_MIN_TIME, DUCK_SHOTS_WHIZZING_MAX_TIME);
-    return this;
-}
-
 bool CTaskSimpleDuck::ProcessPed(CPed* pPed)
 {
     if (m_bIsFinished || pPed->m_nHealth < 1.0f)
@@ -1044,27 +1023,6 @@ void CTaskSimpleDuck::StartCountDown(uint8 nNumIdleFrames, bool bMax)
         m_nCountDownFrames = MIN(m_nCountDownFrames, nNumIdleFrames);
     else
         m_nCountDownFrames = nNumIdleFrames;
-}
-
-bool CTaskSimpleDuck::SetControlType(uint8 nType)
-{
-    if (m_bIsFinished || m_bIsAborting)
-        return false;
-
-    if (nType == DUCK_SCRIPT_CONTROLLED)
-        m_nLengthOfDuck = 0;
-    m_nStartTime = CTimer::GetTimeInMilliseconds();
-    m_nDuckControlType = nType;
-    m_bIsInControl = true;
-    return true;
-}
-
-void CTaskSimpleDuck::SetDuckTimer(uint16 nLengthOfDuck)
-{
-    if (m_nDuckControlType == DUCK_SCRIPT_CONTROLLED)
-        return;
-    m_nStartTime = CTimer::GetTimeInMilliseconds();
-    m_nLengthOfDuck = nLengthOfDuck;
 }
 
 void CTaskSimpleDuck::DeleteDuckAnimCB(CAnimBlendAssociation* pAnim, void* pData)
