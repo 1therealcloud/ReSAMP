@@ -319,6 +319,7 @@ void CNetGame::Process()
 
 void CNetGame::ProcessGameStuff()
 {
+    ZoneScoped;
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)
     {
@@ -365,6 +366,7 @@ void CNetGame::ApplyHeldWorldTime()
 
 void CNetGame::UpdateNetwork()
 {
+    ZoneScoped;
     if (!m_pRakClient)
         return;
     Packet* p;

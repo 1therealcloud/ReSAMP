@@ -3480,6 +3480,7 @@ void CPed::PreRenderAfterTest()
 
 void CPed::Render()
 {
+    ZoneScoped;
     uint32 alphaTestRef = 1;
     if (IsPlayer())
     {

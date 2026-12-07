@@ -26,6 +26,7 @@
 
 #include <math.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 #define VEHICLE_RESPAWN_DELAY 15000
 #define VEHICLE_MARKER_RANGE 200.0f
@@ -343,6 +344,7 @@ void CNetVehiclePool::ProcessMarkers(uint16 VehicleID)
 
 void CNetVehiclePool::Process()
 {
+    ZoneScoped;
     CPlayerPed* pLocalPed = GetLocalPed();
     CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     bool bManual = pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;

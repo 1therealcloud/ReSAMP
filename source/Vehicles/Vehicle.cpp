@@ -81,6 +81,7 @@
 #include "train.h"
 
 #include <new>
+#include <tracy/Tracy.hpp>
 
 static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;
@@ -647,6 +648,7 @@ void CVehicle::ResetAfterRender()
 
 void CVehicle::Render()
 {
+    ZoneScoped;
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
     CCarFXRenderer::RemapDirt(pModelInfo, GetBodyDirtLevelUInt8() & 0xf);

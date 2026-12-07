@@ -9,6 +9,7 @@
 #include "playerpool.h"
 #include "remoteplayer.h"
 #include "vehiclepool.h"
+#include <tracy/Tracy.hpp>
 
 CLabelPool::CLabelPool()
 {
@@ -57,6 +58,7 @@ bool CLabelPool::Delete(uint16 wLabelID)
 
 void CLabelPool::Draw()
 {
+    ZoneScoped;
     if (!pLabel)
         return;
 

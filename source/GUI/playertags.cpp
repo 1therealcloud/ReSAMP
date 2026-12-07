@@ -13,6 +13,7 @@
 #include "netapi.h"
 
 #include <stdio.h>
+#include <tracy/Tracy.hpp>
 
 CPlayerTags* pPlayerTags;
 
@@ -130,6 +131,7 @@ static void ForEachTaggedPlayer(F draw)
 
 void ClientDrawPlayerTags()
 {
+    ZoneScoped;
     pPlayerTags->BeginHealthBar();
     ForEachTaggedPlayer([](int, CPlayerPool*, CRemotePlayer* remote, const CVector& position, float distance) {
         pPlayerTags->DrawHealthBar(&position, remote->GetReportedHealth(), remote->GetReportedArmour(), distance);
@@ -139,6 +141,7 @@ void ClientDrawPlayerTags()
 
 void ClientDrawLabels()
 {
+    ZoneScoped;
     pPlayerTags->BeginLabel();
     ForEachTaggedPlayer([](int id, CPlayerPool* players, CRemotePlayer* remote, const CVector& position, float distance) {
         // a utf-8 name of up to 24 characters and the id

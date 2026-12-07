@@ -38,6 +38,7 @@
 
 #include <math.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 #define FIRST_WEAPON_SKILL_STAT 69
 #define NUM_WEAPON_SKILL_STATS 11
@@ -154,6 +155,7 @@ bool CRemotePlayer::IsPaused()
 
 void CRemotePlayer::Process()
 {
+    ZoneScoped;
     if (!pNetGame || !m_pPlayerPed || m_byteState == PLAYER_STATE_NONE)
         return;
 
