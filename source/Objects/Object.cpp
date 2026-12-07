@@ -39,7 +39,6 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Floater.h"
 #include "../Vehicles/Vehicle.h"
@@ -1451,4 +1450,19 @@ bool IsObjectPointerValid(CObject* pObject)
 bool IsObjectPointerValid_NotInWorld(CObject* pObject)
 {
     return CPools::GetObjectPool().IsValidPtr(pObject);
+}
+
+void CObject::CleanUpThisObject(CObject* pObj)
+{
+    if (pObj)
+    {
+        if (pObj->ObjectCreatedBy == MISSION_OBJECT || pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
+        {
+            pObj->ObjectCreatedBy = TEMP_OBJECT;
+            pObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000000; // about five and a half hours
+            pObj->m_nParentModelIndex = -1;
+            pObj->m_nObjectFlags.bParentIsACar = FALSE;
+            nNoTempObjects++;
+        }
+    }
 }

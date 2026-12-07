@@ -3,7 +3,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
-#include "ScriptState.h"
 
 void CScriptDraw::PrintNow(const char* pKey, int Time, int Flag)
 {

@@ -22,7 +22,6 @@
 #include "../Renderer/mblur.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
@@ -484,7 +483,7 @@ static bool OpenParachute(CPed* pPed)
     pObject->UpdateRwFrame();
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CScriptState::ClearSpaceForMissionEntity(vecPos, pObject);
+    CWorld::ClearSpaceForMissionEntity(vecPos, pObject);
     CWorld::Add(pObject);
     s->pChute = pObject;
     pObject->RegisterReference((CEntity**)&s->pChute);
@@ -509,7 +508,7 @@ void CPed::CheckParachuteWeapon()
     CObject* pObject = s->pChute;
     if (pObject->m_pAttachToEntity)
         pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
-    CScriptState::CleanUpThisObject(pObject);
+    CObject::CleanUpThisObject(pObject);
     if (pObject->GetRwObject())
         FORLIST(lnk, ((rw::Clump*)pObject->m_pRwObject)->atomics) if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
     pObject->m_nObjectFlags.bFadeOut = TRUE;

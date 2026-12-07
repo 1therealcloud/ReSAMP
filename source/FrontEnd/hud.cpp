@@ -16,7 +16,6 @@
 #include "../Core/player.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Vehicle.h"
 #include "Frontend.h"
 #include "Radar.h"
@@ -468,7 +467,7 @@ void CHud::DrawAreaName()
             switch (m_ZoneState)
             {
                 case ZONE_OFF:
-                    if ((!CScriptState::bPlayerIsOffTheMap && !NetHook_HudHidden()) || CEntryExitManager::GetEnterState() == EE_ENTERING ||
+                    if ((!CRadar::ms_bPlayerIsOffTheMap && !NetHook_HudHidden()) || CEntryExitManager::GetEnterState() == EE_ENTERING ||
                         CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
                     {
                         m_ZoneState = ZONE_FADEIN;

@@ -34,7 +34,6 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
-#include "../Scripts/ScriptState.h"
 #include "Menus.h"
 #include "Radar.h"
 #include "hud.h"
@@ -1517,7 +1516,7 @@ void CMenuManager::PrintMap()
     if (status || !InOptionsMenu)
     {
         NetDrawGangZones(true); // sa-mp: gang zones on the full map
-        if (!CScriptState::bPlayerIsOffTheMap)
+        if (!CRadar::ms_bPlayerIsOffTheMap)
             CRadar::DrawBlips();
     }
 
@@ -2096,7 +2095,7 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                         (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['T'] && !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['T']) ||
                         (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['t'] && !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['t']))
                     {
-                        if (!CScriptState::bPlayerIsOffTheMap)
+                        if (!CRadar::ms_bPlayerIsOffTheMap)
                         {
                             if (m_field2c)
                             {

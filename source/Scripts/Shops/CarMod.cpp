@@ -35,7 +35,9 @@
 #include "../../Vehicles/handlingMgr.h"
 #include "../../skeleton/skeleton.h"
 #include "../ScriptDraw.h"
-#include "../ScriptState.h"
+#include "../Checkpoints.h"
+#include "../../Animation/RpAnimBlend.h"
+#include "../../FrontEnd/Radar.h"
 
 #include <string.h>
 
@@ -133,18 +135,62 @@ static bool IsButtonPressed(int Button)
     return Button == CARMOD_BUTTON_TRIANGLE ? pPad->GetButtonTriangle() != 0 : pPad->GetButtonCross() != 0;
 }
 
+static bool IsPedStopped(CPed* pPedToCheck)
+{
+    eMoveState PedMoveState;
+
+    if (pPedToCheck->m_nPedFlags.bInVehicle && pPedToCheck->m_pMyVehicle)
+    {
+        if (pPedToCheck->m_pMyVehicle->GetDistanceTravelled() <= 0.01f * CTimer::GetTimeStep())
+            return TRUE;
+    }
+    else
+    {
+        if (pPedToCheck->IsPlayer())
+        {
+            CAnimBlendAssociation* pTempAnim;
+
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
+            if (pTempAnim)
+                return FALSE;
+        }
+
+        PedMoveState = pPedToCheck->GetMoveState();
+
+        if (PedMoveState >= PEDMOVE_WALK)
+            return FALSE;
+
+        if (!pPedToCheck->m_nPedFlags.bIsInTheAir && !pPedToCheck->m_nPedFlags.bIsLanding && pPedToCheck->m_nPedFlags.bIsStanding)
+        {
+            if (pPedToCheck->m_extractedVelocity.x == 0.0f && pPedToCheck->m_extractedVelocity.y == 0.0f)
+                return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
 // locate_stopped_char_in_car_3d and locate_char_in_car_3d. The id stands in for the script's address for the highlight
 static bool LocateCharInCar(CPed* pPed, float x, float y, float z, float dx, float dy, float dz, bool bStopped, u_native HighlightID)
 {
     const CVector CharPos = pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
     bool bResult = false;
-    if (!bStopped || CScriptState::IsPedStopped(pPed))
+    if (!bStopped || IsPedStopped(pPed))
     {
         if (CharPos.x >= x - dx && CharPos.x <= x + dx && CharPos.y >= y - dy && CharPos.y <= y + dy && CharPos.z >= z - dz && CharPos.z <= z + dz)
             bResult = pPed->m_nPedFlags.bInVehicle != 0;
     }
     if (HighlightID)
-        CScriptState::HighlightImportantArea(HighlightID, x - dx, y - dy, x + dx, y + dy, z);
+        CheckpointsHighlightArea(HighlightID, x - dx, y - dy, x + dx, y + dy, z);
     return bResult;
 }
 
@@ -351,11 +397,6 @@ static void SetAreaVisible(CPed* pPlayerPed, CVehicle* pVehicle, int32 Area)
         CTimeCycle::StopExtraColour(false);
     }
     pVehicle->SetAreaCode(Area);
-}
-
-static void SetMinigameInProgress(bool bOn)
-{
-    CScriptState::bMiniGameInProgress = bOn;
 }
 
 static void SetPlayerControl(bool bOn)
@@ -824,9 +865,8 @@ void CCarMod::CleanUp()
     m_Garage = 0;
     m_Stage = 0;
     m_Step = 0;
-    CScriptState::bPlayerIsOffTheMap = false;
+    CRadar::ms_bPlayerIsOffTheMap = false;
     CStats::bShowUpdateStats = TRUE;
-    SetMinigameInProgress(false);
     if (NitroHelpState == 1)
     {
         NitroHelpState = 2;
@@ -921,7 +961,6 @@ bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
     if (m_Step == 0)
     {
         SetPlayerControl(false);
-        SetMinigameInProgress(true);
         AudioEngine.RetuneRadio(CStats::FindMostFavoriteRadioStation());
         m_DoorLockState = m_pCar->m_eDoorLockState;
         m_pCar->SetCarDoorLocks(CARLOCK_LOCKED_PLAYER_INSIDE);
@@ -1192,7 +1231,7 @@ bool CCarMod::Process()
         }
         if (m_Step == 2 && !TheCamera.GetFading())
         {
-            CScriptState::bPlayerIsOffTheMap = true;
+            CRadar::ms_bPlayerIsOffTheMap = true;
             m_Step = 0;
             m_Stage = 3;
         }
@@ -1276,10 +1315,9 @@ bool CCarMod::Process()
         if (m_Step == 3 && !TheCamera.GetFading())
         {
             SetPlayerControl(true);
-            SetMinigameInProgress(false);
             m_pCar->SetCarDoorLocks((eCarLockState)m_DoorLockState);
             CHud::bScriptDontDisplayRadar = FALSE;
-            CScriptState::bPlayerIsOffTheMap = false;
+            CRadar::ms_bPlayerIsOffTheMap = false;
             m_Step = 4;
         }
         if (m_Step == 4 && !LocateCharInCar(pPlayerPed, m_ExitPos.x, m_ExitPos.y, m_ExitPos.z, 4.0f, 4.0f, 4.0f, false, 0))

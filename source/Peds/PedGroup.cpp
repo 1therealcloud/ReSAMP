@@ -45,7 +45,6 @@
 #include "../FrontEnd/Radar.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Ragdoll/IKChain.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAllocator/formation.h"
 #include "../Task/TaskAllocator/taskallocator.h"
 #include "../Task/TaskBasic.h"

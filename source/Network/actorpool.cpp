@@ -19,7 +19,6 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
@@ -82,7 +81,7 @@ bool CActorPool::Delete(uint16 wActorID)
     if (wActorID >= MAX_ACTORS || !m_bActorSlotState[wActorID])
         return false;
 
-    // CScriptState::RemoveThisPed, actors never sit in vehicles
+    // CPopulation::RemoveThisPed, actors never sit in vehicles
     CPed* pPed = m_Actors[wActorID].pPed;
     if (pPed)
         CPed::DestroyScriptActor(pPed);

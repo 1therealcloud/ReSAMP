@@ -5,7 +5,6 @@
 #include "../Core/controllerconfig.h"
 #include "../FrontEnd/hud.h"
 #include "../Renderer/font.h"
-#include "../Scripts/ScriptState.h"
 
 #include <stddef.h>
 #include <stdio.h>

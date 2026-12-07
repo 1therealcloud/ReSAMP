@@ -2,7 +2,8 @@
 
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/specialfx.h"
-#include "ScriptState.h"
+#include "../Core/World.h"
+#include "../Renderer/Shadows.h"
 
 #include <math.h>
 
@@ -88,7 +89,7 @@ void CheckpointsProcess()
     if (s_Normal.bEnabled)
     {
         // what LOCATE_CHAR_ANY_MEANS_3D draws with its highlight flag
-        CScriptState::HighlightImportantArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize, s_Normal.vecPos.y - s_Normal.fSize, s_Normal.vecPos.x + s_Normal.fSize,
+        CheckpointsHighlightArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize, s_Normal.vecPos.y - s_Normal.fSize, s_Normal.vecPos.x + s_Normal.fSize,
                                              s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
         if (!s_Normal.iBlip)
             s_Normal.iBlip = CreateBlip(s_Normal.vecPos);
@@ -124,4 +125,42 @@ void CheckpointsReset()
     RemoveBlip(s_Normal);
     RemoveBlip(s_Race);
     RemoveRaceMarker();
+}
+
+void CheckpointsHighlightArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ)
+{
+    float MinX, MaxX, MinY, MaxY;
+    CVector Temp;
+
+    if (X1 > X2)
+    {
+        MinX = X2;
+        MaxX = X1;
+    }
+    else
+    {
+        MinX = X1;
+        MaxX = X2;
+    }
+
+    if (Y1 > Y2)
+    {
+        MinY = Y2;
+        MaxY = Y1;
+    }
+    else
+    {
+        MinY = Y1;
+        MaxY = Y2;
+    }
+
+    Temp.x = (MinX + MaxX) * 0.5f;
+    Temp.y = (MinY + MaxY) * 0.5f;
+
+    if (CentreZ <= SCRIPT_FIND_GROUND_Z)
+        Temp.z = CWorld::FindGroundZForCoord(Temp.x, Temp.y) + 2.0f;
+    else
+        Temp.z = CentreZ;
+
+    CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY, 0);
 }

@@ -34,7 +34,6 @@
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/VisibilityPlugins.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarUtils.h"
@@ -1033,5 +1032,40 @@ void CLoadedCarGroup::SortBasedOnUsage()
                 bChangeMade = true;
             }
         }
+    }
+}
+
+void CPopulation::RemoveThisPed(CPed* pPed)
+{
+    if (pPed)
+    {
+        bool bIsMissionPed = (pPed->GetCharCreatedBy() == MISSION_CHAR);
+
+        if (pPed->m_nPedFlags.bInVehicle)
+        {
+            if (pPed->m_pMyVehicle)
+            {
+                if (pPed->m_pMyVehicle->pDriver == pPed)
+                {
+                    pPed->m_pMyVehicle->RemoveDriver(false);
+                    pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                    if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
+                        pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+                    if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
+                        pPed->m_pMyVehicle->ChangeLawEnforcerState(FALSE);
+                }
+                else
+                {
+                    pPed->m_pMyVehicle->RemovePassenger(pPed);
+                }
+            }
+        }
+
+        CWorld::RemoveReferencesToDeletedObject(pPed);
+
+        delete pPed;
+
+        if (bIsMissionPed)
+            ms_nTotalMissionPeds--;
     }
 }

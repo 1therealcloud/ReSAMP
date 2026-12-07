@@ -12,7 +12,6 @@
 #include "../Peds/Ped.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Interior.h"
 #include "InteriorManager.h"

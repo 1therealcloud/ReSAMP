@@ -22,7 +22,6 @@
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskSecondary.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

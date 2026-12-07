@@ -1,7 +1,6 @@
 #include "textdrawselection.h"
 
 #include "../FrontEnd/hud.h"
-#include "../Scripts/ScriptState.h"
 #include "DXUT/guibase.h"
 #include "cmdwindow.h"
 #include "netapi.h"

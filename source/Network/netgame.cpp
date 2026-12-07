@@ -32,7 +32,6 @@
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Scripts/Checkpoints.h"
-#include "../Scripts/ScriptState.h"
 #include "../Scripts/Shops/CarMod.h"
 #include "../Archive/ArchiveFiles.h"
 #include "../platform/platform.h"

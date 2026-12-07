@@ -8,9 +8,18 @@ public:
     static void Process();
 
     // main.scm's $709, the global sa-mp writes at 0xa4a474 to toggle the stunt bonus
-    static bool IsStuntBonusEnabled();
+    static bool IsStuntBonusEnabled()
+    {
+        return ms_bStuntBonusEnabled;
+    }
+    static void SetStuntBonusEnabled(bool bEnabled)
+    {
+        ms_bStuntBonusEnabled = bEnabled;
+    }
 
 private:
+    static bool ms_bStuntBonusEnabled;
+
     static void InitMain();
     static void CreatePlayer(const CVector& pos);
     static void InitInitial();

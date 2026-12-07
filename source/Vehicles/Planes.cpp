@@ -39,7 +39,6 @@
 #include "../Renderer/weather.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
-#include "../Scripts/ScriptState.h"
 #include "../Weapons/explosion.h"
 #include "Heli.h"
 

@@ -54,7 +54,6 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"

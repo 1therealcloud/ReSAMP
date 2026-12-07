@@ -11,7 +11,6 @@
 #include "../Peds/copped.h"
 #include "../Renderer/Sprite.h"
 #include "../RwStuff/handy.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "Camera.h"

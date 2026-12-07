@@ -1,7 +1,6 @@
 #include "IplStore.h"
 
 #include "../Collision/ColAccel.h"
-#include "../Scripts/ScriptState.h"
 #include "Building.h"
 
 #include <new>

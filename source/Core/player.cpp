@@ -22,7 +22,6 @@
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/zonecull.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskJumpFall.h"

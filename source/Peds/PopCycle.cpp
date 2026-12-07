@@ -12,7 +12,6 @@
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Vehicle.h"
 #include "PlayerPed.h"
 #include "population.h"

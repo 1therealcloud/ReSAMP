@@ -3,7 +3,6 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../Peds/PopCycle.h"
-#include "../Scripts/ScriptState.h"
 #include "Game.h"
 #include "Timer.h"
 #include "player.h"

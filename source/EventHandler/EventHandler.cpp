@@ -29,7 +29,6 @@
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/Task.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"

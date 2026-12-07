@@ -215,6 +215,8 @@ class CRadar
 {
 public:
     static sRadarTrace ms_RadarTrace[NUM_RADAR_TRACES];
+    // set while a shop puts the player off the map: no blips and the map centred on nothing
+    static bool ms_bPlayerIsOffTheMap;
     static float m_radarRange;
     static CRect m_radarRect;
     static CVector2D vec2DRadarOrigin;

@@ -28,7 +28,6 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/weather.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/Task.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"

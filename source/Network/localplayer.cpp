@@ -25,7 +25,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Draw.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"

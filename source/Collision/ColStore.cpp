@@ -16,7 +16,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "ColAccel.h"

@@ -12,6 +12,14 @@ class CVehicle;
 // CVehicle's m_nGettingInFlags/m_nGettingOutFlags bits, one per door, and the pairs ComputeDoorFlag sets for a bike's
 // or tandem seat's both sides (front, rear) and QuitEnteringCar clears for a car without passenger seats (left side).
 // Real names unknown: Android has the literals
+#define UPSIDEDOWN_CAR_MAX_UP_Z 0.3f
+
+class CUpsideDownCarCheck
+{
+public:
+    bool IsCarUpsideDown(const CVehicle* pVehicleToCheck);
+};
+
 #define CAR_DOOR_FLAG_LF 1
 #define CAR_DOOR_FLAG_LR 2
 #define CAR_DOOR_FLAG_RF 4

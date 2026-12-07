@@ -19,7 +19,6 @@
 #include "../Renderer/StreamingUtil.h"
 #include "../Renderer/weather.h"
 #include "../Scripts/Checkpoints.h"
-#include "../Scripts/ScriptState.h"
 #include "../Scripts/Shops/CarMod.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/PedShots.h"
@@ -32,6 +31,7 @@
 #include "playerpool.h"
 #include "remoteplayer.h"
 #include "vehiclepool.h"
+#include "../Scripts/World.h"
 
 #include <BitStream.h>
 #include <GetTime.h>
@@ -123,7 +123,7 @@ static void ScrInitGame(RPCParameters* p)
     pNetGame->m_iSpawnsAvailable = s->iSpawnsAvailable;
 
     pPlayerPool->SetLocalPlayerID(wPlayerID);
-    CScriptState::bStuntBonusEnabled = bStunt ? 1 : 0;
+    CScriptWorld::SetStuntBonusEnabled(bStunt);
     PHYSICAL_GRAVITY = s->fGravity;
     if (bLanMode)
         pNetGame->SetLanMode(true);

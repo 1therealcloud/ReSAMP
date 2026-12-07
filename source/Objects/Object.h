@@ -184,6 +184,8 @@ public:
     bool CanBeDeleted();
 
     static uint16 nNoTempObjects;
+    // a mission object back to a temporary one
+    static void CleanUpThisObject(CObject* pObj);
     static int16 nBodyCastHealth;
     static float fDistToNearestTree;
     static bool bArea51SamSiteDisabled;

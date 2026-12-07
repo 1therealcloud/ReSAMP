@@ -37,9 +37,11 @@
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "ScriptState.h"
 
 #include <string.h>
+
+// on until the server turns it off
+bool CScriptWorld::ms_bStuntBonusEnabled = true;
 
 #define SCRIPT_MAX_ENTITIES_FOUND_WORLD 16
 #define WORLD_ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
@@ -176,7 +178,7 @@ static CObject* CreateObject(const char* pModel, const CVector& pos, bool bOffse
     pObject->UpdateRwFrame();
     if (pModelInfo->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CScriptState::ClearSpaceForMissionEntity(CVector(pos.x, pos.y, z), pObject);
+    CWorld::ClearSpaceForMissionEntity(CVector(pos.x, pos.y, z), pObject);
     CWorld::Add(pObject);
     return pObject;
 }
@@ -240,7 +242,11 @@ static void DisableCollisionDamageEffect(CObject* pObj)
 
 static void ConnectLods(CObject* pObj, CObject* pLod)
 {
-    CScriptState::ScriptConnectLodsFunction(CPools::GetObjectPool().GetIndex(pObj), CPools::GetObjectPool().GetIndex(pLod));
+    pObj->SetLod(pLod);
+    pLod->AddLodChild();
+    CWorld::Remove(pLod);
+    pLod->SetupBigBuilding();
+    CWorld::Add(pLod);
 }
 
 // create_object_no_offset at another object's position and heading, as the scm builds its lods
@@ -335,10 +341,6 @@ static void PrintWithNumbers(const char* pLabel, uint32 duration, uint16 colour,
     CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6, true);
 }
 
-bool CScriptWorld::IsStuntBonusEnabled()
-{
-    return CScriptState::bStuntBonusEnabled > 0;
-}
 
 void CScriptWorld::Init()
 {
@@ -390,7 +392,7 @@ void CScriptWorld::CreatePlayer(const CVector& pos)
     float z = pos.z <= SCRIPT_FIND_GROUND_Z ? CWorld::FindGroundZForCoord(pos.x, pos.y) : pos.z;
     z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
     pPed->SetPosition(pos.x, pos.y, z);
-    CScriptState::ClearSpaceForMissionEntity(CVector(pos.x, pos.y, z), pPed);
+    CWorld::ClearSpaceForMissionEntity(CVector(pos.x, pos.y, z), pPed);
     CPlayerPed::ReactivatePlayerPed(0);
     pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
 }

@@ -127,6 +127,8 @@ public:
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
     static void RemovePed(CPed* pPed);
+    // takes the ped out of its vehicle and deletes it
+    static void RemoveThisPed(CPed* pPed);
 
 private:
     static uint16 m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];

@@ -23,7 +23,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
@@ -1765,6 +1764,23 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, 
         iDoor = CAR_DOOR_LF;
         vDoorPos = vecDoorPositionLeft;
         return true;
+    }
+    return false;
+}
+
+bool CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
+{
+    uint32 nNumWheelsOnGround = 0;
+
+    if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+        nNumWheelsOnGround = ((CAutomobile*)pVehicleToCheck)->nNoOfContactWheels;
+    else if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        nNumWheelsOnGround = ((CBike*)pVehicleToCheck)->nNoOfContactWheels;
+
+    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < 4) || pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
+    {
+        if (pVehicleToCheck->CanPedStepOutCar(false))
+            return true;
     }
     return false;
 }

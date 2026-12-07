@@ -1,4 +1,4 @@
-// the area 51 searchlights INITIL2 puts up, out of CScriptState. sa-mp: they only stand and light their spot, none
+// the area 51 searchlights INITIL2 puts up. sa-mp: they only stand and light their spot, none
 // of the script's moving, following, blips or "is in the light" checks
 #pragma once
 

@@ -33,7 +33,6 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/weather.h"
-#include "../Scripts/ScriptState.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"

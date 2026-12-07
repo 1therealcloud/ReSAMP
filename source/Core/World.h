@@ -62,6 +62,9 @@ class CPtrList;
 class CPtrListDoubleLink;
 class CStoredCollPoly;
 
+// a z coordinate at or below this asks for the ground's
+#define SCRIPT_FIND_GROUND_Z (-100.0f)
+
 class CWorld
 {
 public:
@@ -197,6 +200,8 @@ public:
     static void SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void Add(CEntity* pEntity);
     static float FindGroundZForCoord(float x, float y);
+    // the cars and peds a mission entity put at Coors would be inside, removed where they can be
+    static void ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool* pBool, CEntity** ppEnt);
     static float FindRoofZFor3DCoord(float x, float y, float z, bool* pBool);
     static uint32 ms_iProcessLineNumCrossings;

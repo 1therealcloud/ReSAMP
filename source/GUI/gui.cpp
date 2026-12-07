@@ -5,7 +5,6 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
-#include "../Scripts/ScriptState.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"

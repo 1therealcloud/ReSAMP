@@ -17,7 +17,6 @@
 #include "../Objects/Object.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskTypes.h"
@@ -225,7 +224,7 @@ static CObject* CreateParachuteObject(int32 model, const CVector& pos)
     pObject->UpdateRwFrame();
     if (pModel->AsLodAtomicModelInfoPtr())
         pObject->SetupBigBuilding();
-    CScriptState::ClearSpaceForMissionEntity(posn, pObject);
+    CWorld::ClearSpaceForMissionEntity(posn, pObject);
     CWorld::Add(pObject);
     return pObject;
 }
@@ -240,7 +239,7 @@ static void MoveObjectWithVelocity(CObject* pObj, const CVector& pos)
     pObj->SetMoveSpeed(speed);
     MarkSurroundingEntitiesForCollisionWithTrain(pos, 25.0f, pObj, false);
     pObj->Teleport(pos, false);
-    CScriptState::ClearSpaceForMissionEntity(pos, pObj);
+    CWorld::ClearSpaceForMissionEntity(pos, pObj);
 }
 
 // SET_CHAR_HEADING
@@ -400,7 +399,7 @@ void CPedParachute::DeleteObjects()
     {
         if (m_pChute->m_pAttachToEntity)
             m_pChute->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
-        CScriptState::CleanUpThisObject(m_pChute);
+        CObject::CleanUpThisObject(m_pChute);
         if (m_pChute->GetRwObject())
             FORLIST(lnk, ((rw::Clump*)m_pChute->m_pRwObject)->atomics) if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
         m_pChute->m_nObjectFlags.bFadeOut = TRUE;
@@ -892,7 +891,7 @@ void CPedParachute::ProcessLand()
             CVector pos = pPed->GetPosition();
             pos.z -= 1.0f;
             pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-            CScriptState::ClearSpaceForMissionEntity(pos, pPed);
+            CWorld::ClearSpaceForMissionEntity(pos, pPed);
             CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
             if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
                 pPedGroup->Teleport(pos);

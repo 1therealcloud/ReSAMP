@@ -27,7 +27,6 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
-#include "../Scripts/ScriptState.h"
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
@@ -128,6 +127,7 @@ sFilename RadarBlipSpriteFilenames[MAX_RADAR_SPRITE_BLIPS] = {
 int16 CRadar::MapLegendList[NUM_RADAR_TRACES];
 CRGBA CRadar::ArrowBlipColour[6];
 sRadarTrace CRadar::ms_RadarTrace[NUM_RADAR_TRACES];
+bool CRadar::ms_bPlayerIsOffTheMap;
 CVector2D CRadar::vec2DRadarOrigin;
 float CRadar::m_radarRange;
 CRect CRadar::m_radarRect;
@@ -1360,7 +1360,7 @@ void CRadar::SetMapCentreToPlayerCoords()
 
     CVector playerPosn = FindPlayerCentreOfWorldForMap(0);
 
-    if (CScriptState::bPlayerIsOffTheMap)
+    if (ms_bPlayerIsOffTheMap)
     {
         playerPosn.x = playerPosn.y = 0.0f;
     }
@@ -1529,7 +1529,7 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
     int32 yTemp = y;
     bool bOffMap = ClipRadarTileCoords(xTemp, yTemp);
 
-    if (!bOffMap && !CScriptState::bPlayerIsOffTheMap)
+    if (!bOffMap && !ms_bPlayerIsOffTheMap)
     {
         int32 tex = x + y * RADAR_NUM_TILES;
         if (gRadarTextures[tex] == -1)
@@ -1565,7 +1565,7 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
         rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
         CSprite2d::SetVertices(num, (float*)sc, (float*)tc, CRGBA(111, 137, 170, 255));
     }
-    else if (CScriptState::bPlayerIsOffTheMap)
+    else if (ms_bPlayerIsOffTheMap)
     {
         rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
         CSprite2d::SetVertices(num, (float*)sc, (float*)tc, CRGBA(204, 204, 204, 255));
@@ -2140,7 +2140,7 @@ void CRadar::DrawBlips()
                         case BLIPTYPE_AIRSTRIP:
                             if (c == 3)
                             {
-                                if (!CScriptState::bPlayerIsOffTheMap || !FrontEndMenuManager.DisplayingMap)
+                                if (!ms_bPlayerIsOffTheMap || !FrontEndMenuManager.DisplayingMap)
                                     DrawEntityBlip(nTrace, Order);
                             }
                             break;

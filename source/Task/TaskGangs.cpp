@@ -42,7 +42,6 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
-#include "../Scripts/ScriptState.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"

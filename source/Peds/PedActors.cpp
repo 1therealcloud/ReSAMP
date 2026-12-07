@@ -2,7 +2,6 @@
 #include "../Core/World.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskBasic.h"
 #include "../Weapons/WeaponInfo.h"
 #include "CivilianPed.h"
@@ -27,7 +26,7 @@ CPed* CPed::CreateScriptActor(int iSkin, const CVector& vecPos, float fRotation)
     vecPlace.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
     pPed->SetPosition(vecPlace);
     pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-    CScriptState::ClearSpaceForMissionEntity(vecPlace, pPed);
+    CWorld::ClearSpaceForMissionEntity(vecPlace, pPed);
     CWorld::Add(pPed);
     CPopulation::ms_nTotalMissionPeds++;
 

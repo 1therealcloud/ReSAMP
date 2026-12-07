@@ -25,7 +25,6 @@
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/mblur.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Text/messages.h"
@@ -44,6 +43,7 @@
 #include "remoteplayer.h"
 #include "textdrawpool.h"
 #include "vehiclepool.h"
+#include "../Scripts/World.h"
 
 #include <StringCompressor.h>
 
@@ -488,7 +488,7 @@ static void ScrEnableStuntBonus(RPCParameters* rpcParams)
     SCRIPT_BS;
     bool bEnable;
     bsData.Read(bEnable);
-    CScriptState::bStuntBonusEnabled = bEnable ? 1 : 0;
+    CScriptWorld::SetStuntBonusEnabled(bEnable);
 }
 
 static void ScrSetPlayerWidescreen(RPCParameters* rpcParams)

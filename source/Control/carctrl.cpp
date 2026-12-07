@@ -19,7 +19,6 @@
 #include "../Core/player.h"
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
-#include "../Scripts/ScriptState.h"
 #include "carai.h"
 #include "curves.h"
 #include "gamelogic.h"
@@ -255,7 +254,7 @@ CVehicle* CCarCtrl::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
 
         pNewBoat->SetPosition(vecPosition);
 
-        CScriptState::ClearSpaceForMissionEntity(vecPosition, pNewBoat);
+        CWorld::ClearSpaceForMissionEntity(vecPosition, pNewBoat);
 
         pNewBoat->SetStatus(STATUS_ABANDONED);
         pNewBoat->m_nVehicleFlags.bIsLocked = true;
@@ -309,7 +308,7 @@ CVehicle* CCarCtrl::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
             ((CTrain*)pNewVehicle)->m_nTrainFlags.bDerailed = true;
         }
 
-        CScriptState::ClearSpaceForMissionEntity(vecPosition, pNewVehicle);
+        CWorld::ClearSpaceForMissionEntity(vecPosition, pNewVehicle);
 
         pNewVehicle->SetStatus(STATUS_ABANDONED);
         pNewVehicle->m_nVehicleFlags.bIsLocked = true;
@@ -358,7 +357,7 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, 
     {
         pVehicle->Teleport(CVector(NewX, NewY, NewZ), bClearCarOrientation);
 
-        CScriptState::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
     }
     else
     {
@@ -379,7 +378,7 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, 
                 break;
         }
 
-        CScriptState::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
 
         JoinCarWithRoadAccordingToMission(pVehicle);
     }
@@ -7281,4 +7280,20 @@ float CCarCtrl::FindSpeedMultiplierWithSpeedFromNodes(int8 SpeedFromNodes)
             break;
     }
     return ReturnVal;
+}
+
+void CCarCtrl::CleanUpThisVehicle(CVehicle* pVehicle)
+{
+    if (pVehicle)
+    {
+        if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            pVehicle->m_nVehicleFlags.bIsLocked = FALSE;
+            pVehicle->m_nPhysicalFlags.bInfiniteMass = FALSE;
+            pVehicle->m_nPhysicalFlags.bCoorsFrozenByScript = FALSE;
+            RemoveFromInterestingVehicleList(pVehicle);
+
+            pVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
+        }
+    }
 }

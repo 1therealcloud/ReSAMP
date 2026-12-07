@@ -66,7 +66,6 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
-#include "../Scripts/ScriptState.h"
 #include "../Scripts/SearchLights.h"
 #include "../Scripts/Shops/CarMod.h"
 #include "../Scripts/World.h"
@@ -812,7 +811,14 @@ bool CGame::Init2(const char* pDatFile)
 
     LoadingScreen("Loading the Game", "Init script state", NULL);
 
-    CScriptState::Init();
+    CRadar::ms_bPlayerIsOffTheMap = false;
+    CScriptWorld::SetStuntBonusEnabled(true);
+    CScripted2dEffects::Init();
+    CTaskSequences::Init();
+    CPedGroups::Init();
+    CInformFriendsEventQueue::Init();
+    CInformGroupEventQueue::Init();
+    CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
     CSearchLights::Init();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);

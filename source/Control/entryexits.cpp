@@ -31,7 +31,6 @@
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/rubbish.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/Task.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
@@ -784,7 +783,7 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
     TheCamera.Fade(ENTRYEXIT_FADE_TIME, CCamera::FADE_IN);
 
-    CScriptState::ClearSpaceForMissionEntity(pPed->GetPosition(), pPed);
+    CWorld::ClearSpaceForMissionEntity(pPed->GetPosition(), pPed);
 
     if (ms_spawnPoint->flags & EEFLAG_LEAVE_SHOP)
     {

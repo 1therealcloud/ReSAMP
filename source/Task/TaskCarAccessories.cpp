@@ -32,7 +32,6 @@
 #include "../Peds/pedplacement.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/DamageMgr.h"
@@ -2959,7 +2958,7 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn()
 {
     if (m_pVehicle)
     {
-        CScriptState::CleanUpThisVehicle(m_pVehicle);
+        CCarCtrl::CleanUpThisVehicle(m_pVehicle);
     }
 }
 
@@ -3003,7 +3002,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed* pPed)
     }
     if (!m_pVehicle->GetIsStatic())
     {
-        CScriptState::CleanUpThisVehicle(m_pVehicle);
+        CCarCtrl::CleanUpThisVehicle(m_pVehicle);
         m_pVehicle = NULL;
         return true;
     }

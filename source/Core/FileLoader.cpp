@@ -52,7 +52,6 @@
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/TxdLoad.h"
 #include "../RwStuff/TxdStore.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "../win/osw.h"

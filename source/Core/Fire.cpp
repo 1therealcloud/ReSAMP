@@ -16,7 +16,6 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/pointlights.h"
-#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"

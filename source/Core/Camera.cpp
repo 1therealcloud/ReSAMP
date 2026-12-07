@@ -29,7 +29,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskSecondary.h"
 #include "Entity.h"

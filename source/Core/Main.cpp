@@ -39,7 +39,6 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
-#include "../Scripts/ScriptState.h"
 #include "../Scripts/SearchLights.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"

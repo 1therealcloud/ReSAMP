@@ -30,7 +30,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/population.h"
 #include "../Renderer/mblur.h"
-#include "../Scripts/ScriptState.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -283,7 +282,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CV
     pPlayerPed->m_fDesiredHeading = pPlayerPed->m_fCurrentHeading;
     pPlayerPed->SetHeading(DEGTORAD(NewHeading));
 
-    CScriptState::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
+    CWorld::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
     CWorld::ClearExcitingStuffFromArea(NewCoors, RESTART_CLEAR_AREA_RANGE, true);
     pPlayerPed->RestoreHeadingRate();
 
