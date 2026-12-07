@@ -8,7 +8,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/copped.h"
+#include "../Peds/PlayerPed.h"
 #include "../Renderer/Sprite.h"
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Heli.h"

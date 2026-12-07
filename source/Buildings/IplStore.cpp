@@ -25,7 +25,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"

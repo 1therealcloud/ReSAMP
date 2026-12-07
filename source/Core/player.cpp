@@ -705,7 +705,6 @@ CPlayerPedData::~CPlayerPedData()
 
 void CPlayerPedData::SetInitialState()
 {
-    m_ArrestingOfficer = NULL;
     m_vecFightMovement = CVector2D(0.0f, 0.0f);
     m_moveBlendRatio = 0.0f;
     m_nChosenWeapon = 0;

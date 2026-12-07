@@ -47,7 +47,6 @@
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"
-#include "../Peds/copped.h"
 #include "../Peds/population.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Ragdoll/IKChain.h"

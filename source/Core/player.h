@@ -7,7 +7,6 @@
 #include "dma.h"
 
 class CAutomobile;
-class CCopPed;
 class CEntity;
 class CObject;
 class CPad;
@@ -26,18 +25,17 @@ class CPlayerPedData
 public:
     CWanted* m_Wanted;               // 0x00
     CPedClothesDesc* m_pClothes;     // 0x04
-    CCopPed* m_ArrestingOfficer;     // 0x08
-    CVector2D m_vecFightMovement;    // 0x0c
-    float m_moveBlendRatio;          // 0x14
-    float m_fSprintEnergy;           // 0x18
-    float m_fSprintControlCounter;   // 0x1c
-    int8 m_nChosenWeapon;            // 0x20
-    uint8 m_nCarDangerCounter;       // 0x21
-    int32 m_nStandStillTimer;        // 0x24
-    uint32 m_nHitAnimDelayTimer;     // 0x28
-    float m_fAttackButtonCounter;    // 0x2c
-    class CAutomobile* m_pDangerCar; // 0x30
-    uint32 m_bStoppedMoving : 1;     // 0x34
+    CVector2D m_vecFightMovement;    // 0x08
+    float m_moveBlendRatio;          // 0x10
+    float m_fSprintEnergy;           // 0x14
+    float m_fSprintControlCounter;   // 0x18
+    int8 m_nChosenWeapon;            // 0x1c
+    uint8 m_nCarDangerCounter;       // 0x1d
+    int32 m_nStandStillTimer;        // 0x20
+    uint32 m_nHitAnimDelayTimer;     // 0x24
+    float m_fAttackButtonCounter;    // 0x28
+    class CAutomobile* m_pDangerCar; // 0x2c
+    uint32 m_bStoppedMoving : 1;     // 0x30
     uint32 m_bAdrenaline : 1;
     uint32 m_bHaveTargetSelected : 1;
     uint32 m_bFreeAiming : 1;
@@ -50,42 +48,42 @@ public:
     uint32 m_GroupNeverFollow : 1;
     uint32 m_bInVehicleDontAllowWeaponChange : 1;
     uint32 m_bRenderWeapon : 1;
-    int32 m_PlayerGroup;                           // 0x38
-    uint32 m_AdrenalineEndTime;                    // 0x3c
-    uint8 m_nDrunkenness;                          // 0x40
-    bool m_bFadeDrunkenness;                       // 0x41
-    uint8 m_nDrugLevel;                            // 0x42
-    uint8 m_nScriptLimitToGangSize;                // 0x43
-    float m_fBreath;                               // 0x44
-    AssocGroupId m_MeleeWeaponAnimReferenced;      // 0x48
-    AssocGroupId m_MeleeWeaponAnimReferencedExtra; // 0x4c
-    float m_fFPSMoveHeading;                       // 0x50
-    float m_fLookPitch;                            // 0x54
-    float m_fSkateBoardSpeed;                      // 0x58
-    float m_fSkateBoardLean;                       // 0x5c
-    rw::Atomic* m_pSpecialAtomic;                    // 0x60
-    float m_fGunSpinSpeed;                         // 0x64
-    float m_fGunSpinAngle;                         // 0x68
-    uint32 m_LastTimeFiring;                       // 0x6c
-    uint32 m_nTargetBone;                          // 0x70
-    CVector m_vecTargetBoneOffset;                 // 0x74
-    uint32 m_busFaresCollected;                    // 0x80
-    bool m_bPlayerSprintDisabled;                  // 0x84
-    bool m_bDontAllowWeaponChange;                 // 0x85
-    bool m_bForceInteriorLighting;                 // 0x86
-    uint16 m_DPadDownPressedInMilliseconds;        // 0x88
-    uint16 m_DPadUpPressedInMilliseconds;          // 0x8a
-    int8 m_wetness;                                // 0x8c
-    bool m_playersGangActive;                      // 0x8d
-    uint8 m_waterCoverPerc;                        // 0x8e
-    float m_waterHeight;                           // 0x90
-    uint32 m_FireHSMissilePressedTime;             // 0x94
-    CEntity* m_LastHSMissileTarget;                // 0x98
-    int32 m_nModelIndexOfLastBuildingShot;         // 0x9c
-    uint32 m_LastHSMissileLOSTime : 31;            // 0xa0
+    int32 m_PlayerGroup;                           // 0x34
+    uint32 m_AdrenalineEndTime;                    // 0x38
+    uint8 m_nDrunkenness;                          // 0x3c
+    bool m_bFadeDrunkenness;                       // 0x3d
+    uint8 m_nDrugLevel;                            // 0x3e
+    uint8 m_nScriptLimitToGangSize;                // 0x3f
+    float m_fBreath;                               // 0x40
+    AssocGroupId m_MeleeWeaponAnimReferenced;      // 0x44
+    AssocGroupId m_MeleeWeaponAnimReferencedExtra; // 0x48
+    float m_fFPSMoveHeading;                       // 0x4c
+    float m_fLookPitch;                            // 0x50
+    float m_fSkateBoardSpeed;                      // 0x54
+    float m_fSkateBoardLean;                       // 0x58
+    rw::Atomic* m_pSpecialAtomic;                    // 0x5c
+    float m_fGunSpinSpeed;                         // 0x60
+    float m_fGunSpinAngle;                         // 0x64
+    uint32 m_LastTimeFiring;                       // 0x68
+    uint32 m_nTargetBone;                          // 0x6c
+    CVector m_vecTargetBoneOffset;                 // 0x70
+    uint32 m_busFaresCollected;                    // 0x7c
+    bool m_bPlayerSprintDisabled;                  // 0x80
+    bool m_bDontAllowWeaponChange;                 // 0x81
+    bool m_bForceInteriorLighting;                 // 0x82
+    uint16 m_DPadDownPressedInMilliseconds;        // 0x84
+    uint16 m_DPadUpPressedInMilliseconds;          // 0x86
+    int8 m_wetness;                                // 0x88
+    bool m_playersGangActive;                      // 0x89
+    uint8 m_waterCoverPerc;                        // 0x8a
+    float m_waterHeight;                           // 0x8c
+    uint32 m_FireHSMissilePressedTime;             // 0x90
+    CEntity* m_LastHSMissileTarget;                // 0x94
+    int32 m_nModelIndexOfLastBuildingShot;         // 0x98
+    uint32 m_LastHSMissileLOSTime : 31;            // 0x9c
     uint32 m_bLastHSMissileLOS : 1;
-    CPed* m_pCurrentProstitutePed;  // 0xa4
-    CPed* m_pLastProstituteShagged; // 0xa8
+    CPed* m_pCurrentProstitutePed;  // 0xa0
+    CPed* m_pLastProstituteShagged; // 0xa4
     // deviation: the drowning damage's fraction carried between frames, so it is dealt as at 30 fps
     float m_fDrownDamageCarry;
     CPlayerPedData();

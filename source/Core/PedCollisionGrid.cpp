@@ -1,6 +1,7 @@
 #include "PedCollisionGrid.h"
 
-#include "../Peds/copped.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
 #include "EntryInfoNode.h"
 #include "Pools.h"
 #include "PtrList.h"

@@ -3,7 +3,7 @@
 #include "../Objects/Object.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
+#include "../Peds/Ped.h"
 #include "../Vehicles/Heli.h"
 #include "Entity.h"
 #include "Pools.h"

@@ -83,7 +83,6 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../ModelInfo/VehicleModelInfo.h" // 4073a0-4073d0 CVehicleModelInfo's
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../RwStuff/ClumpLoad.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"

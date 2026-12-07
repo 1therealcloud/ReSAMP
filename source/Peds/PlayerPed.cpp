@@ -48,7 +48,7 @@
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "PedParachute.h"
-#include "copped.h"
+#include "Ped.h"
 #include <tracy/Tracy.hpp>
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;

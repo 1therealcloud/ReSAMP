@@ -41,7 +41,6 @@
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskPartner.h"
-#include "../Task/TaskPolice.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskThreatResponse.h"
@@ -618,19 +617,6 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent* pEvent, CTask* pTaskAct
                 }
             }
             break;
-        case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
-            if (pDraggingPed)
-            {
-                if (pDraggingPed->IsPlayer())
-                {
-                    m_pTaskEventResponse = NULL;
-                }
-                else
-                {
-                    m_pTaskEventResponse = new CTaskComplexKillCriminal(pDraggingPed, false);
-                }
-            }
-            break;
         case CTaskTypes::TASK_COMPLEX_STEAL_CAR:
         {
             CTaskComplexSequence* pSeq = new CTaskComplexSequence();
@@ -1069,22 +1055,6 @@ void CEventHandler::ComputePersonalityResponseToDamage(CEventDamage* pEventDamag
             else if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle && m_pPed->m_pMyVehicle->IsDriver(m_pPed))
             {
                 m_pTaskEventResponse = new CTaskComplexCarDriveMissionFleeScene(m_pPed->m_pMyVehicle);
-            }
-            else
-            {
-                m_pTaskEventResponse =
-                    new CTaskComplexSmartFleeEntity(pInflictor, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime,
-                                                    CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
-            }
-            break;
-        case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
-            if (((CPed*)pInflictor)->IsPlayer())
-            {
-                m_pTaskEventResponse = NULL;
-            }
-            else if (IsKillTaskAppropriate(m_pPed, (CPed*)pInflictor, *pEventDamage))
-            {
-                m_pTaskEventResponse = new CTaskComplexKillCriminal((CPed*)pInflictor, false);
             }
             else
             {
@@ -1566,16 +1536,6 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent* pEvent, CTask* pTas
                 m_pTaskEventResponse = new CTaskComplexLeaveCarAndFlee(pVehicle, pVehicle->GetPosition(), iTargetDoor, iDelayTime, false);
             }
             return;
-        case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
-            if (pPedThatEnteredVehicle->IsPlayer())
-            {
-                m_pTaskEventResponse = NULL;
-            }
-            else
-            {
-                m_pTaskEventResponse = new CTaskComplexKillCriminal(pPedThatEnteredVehicle, false);
-            }
-            return;
     }
 }
 
@@ -1929,19 +1889,6 @@ void CEventHandler::ComputeGotKnockedOverByCarResponse(CEvent* pEvent, CTask* pT
                     m_pTaskEventResponse =
                         new CTaskComplexSmartFleeEntity(pDriver, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance, CTaskComplexSmartFleeEntity::ms_iFleeTime,
                                                         CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod, CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
-                }
-            }
-            break;
-        case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
-            if (pDriver)
-            {
-                if (pDriver->IsPlayer())
-                {
-                    m_pTaskEventResponse = NULL;
-                }
-                else
-                {
-                    m_pTaskEventResponse = new CTaskComplexKillCriminal(pDriver, false);
                 }
             }
             break;

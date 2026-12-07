@@ -45,7 +45,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"

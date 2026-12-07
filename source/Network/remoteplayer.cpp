@@ -16,7 +16,7 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
-#include "../Peds/copped.h"
+#include "../Peds/Ped.h"
 #include "../Renderer/Draw.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"

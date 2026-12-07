@@ -16,8 +16,8 @@
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/copped.h"
 #include "../Vehicles/Automobile.h"
 
 

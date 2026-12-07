@@ -49,7 +49,6 @@
 #include "../Collision/ColPoint.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/PostEffects.h"
@@ -66,7 +65,7 @@
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"
-#include "../Task/TaskPolice.h"
+#include "../Task/TaskGoTo.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -3223,8 +3222,6 @@ bool CCam::ProcessArrestCamOne()
         {
             pHandyPedPointer = (CPed*)TheCamera.pTargetEntity;
             pHandyPedPointer->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
-            if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
-                pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
 
             if (pHandyCopPointer && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.5f)
             {
@@ -3256,8 +3253,6 @@ bool CCam::ProcessArrestCamOne()
                 PlayerPosition = pHandyCarPointer->GetPosition();
             }
 
-            if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
-                pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
 
             if (pHandyCopPointer && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.65f)
             {
@@ -3300,34 +3295,6 @@ bool CCam::ProcessArrestCamOne()
                         pStoredCopPed = pHandyCopPointer;
                         pHandyCopPointer = NULL;
                     }
-                    else if (pHandyPedPointer)
-                    {
-                        int i;
-                        const int N = CEntityScanner::MAX_NUM_ENTITIES;
-                        CEntity** ppNearbyEntities = pHandyPedPointer->GetPedIntelligence()->GetNearbyPeds();
-                        for (i = 0; i < N; i++)
-                        {
-                            CEntity* pNearbyEntity = ppNearbyEntities[i];
-                            if (pNearbyEntity)
-                            {
-                                CPed* pNearbyPed = (CPed*)pNearbyEntity;
-                                CTaskSimpleArrestPed* pTaskArrest =
-                                    (CTaskSimpleArrestPed*)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_ARREST_PED);
-                                if (pTaskArrest)
-                                {
-                                    if (FindPlayerPed() == pTaskArrest->GetTargetPed())
-                                    {
-                                        bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pNearbyPed, PlayerPosition, ArrestCamPos);
-                                        if (bGotCameraPos)
-                                        {
-                                            pStoredCopPed = pNearbyPed;
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     break;
                 case ARRESTCAM_ALONGGROUND:
                     if (pHandyCopPointer)
@@ -3335,34 +3302,6 @@ bool CCam::ProcessArrestCamOne()
                         bGotCameraPos = GetLookAlongGroundPos(TheCamera.pTargetEntity, pHandyCopPointer, PlayerPosition, ArrestCamPos);
                         pStoredCopPed = pHandyCopPointer;
                         pHandyCopPointer = NULL;
-                    }
-                    else if (pHandyPedPointer)
-                    {
-                        int i;
-                        const int N = CEntityScanner::MAX_NUM_ENTITIES;
-                        CEntity** ppNearbyEntities = pHandyPedPointer->GetPedIntelligence()->GetNearbyPeds();
-                        for (i = 0; i < N; i++)
-                        {
-                            CEntity* pNearbyEntity = ppNearbyEntities[i];
-                            if (pNearbyEntity)
-                            {
-                                CPed* pNearbyPed = (CPed*)pNearbyEntity;
-                                CTaskSimpleArrestPed* pTaskArrest =
-                                    (CTaskSimpleArrestPed*)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_ARREST_PED);
-                                if (pTaskArrest)
-                                {
-                                    if (FindPlayerPed() == pTaskArrest->GetTargetPed())
-                                    {
-                                        bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pNearbyPed, PlayerPosition, ArrestCamPos);
-                                        if (bGotCameraPos)
-                                        {
-                                            pStoredCopPed = pNearbyPed;
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     }
                     break;
                 case ARRESTCAM_FROMLAMPPOST:
@@ -3417,8 +3356,6 @@ bool CCam::ProcessArrestCamOne()
     if (nUsingWhichCamera == ARRESTCAM_DW)
     {
         TheCamera.pTargetEntity->SetIsVisible(false);
-        if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
-            pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
 
         return ProcessDWBustedCam1(pHandyCopPointer, false) ? true : false;
     }
@@ -11898,51 +11835,9 @@ void CCamera::CamControl()
     {
         m_bObbeCinematicCarCamOn = false;
 
-        if (Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-        {
-            ReqMode = CCam::MODE_PED_DEAD_BABY;
-        }
-        else if (Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_ONE)
-        {
-            ReqMode = CCam::MODE_ARRESTCAM_ONE;
-        }
-        else
-        {
-            bool bUseArrestCam = false;
-            if (pTargetEntity->GetIsTypePed())
-            {
-                CPed* pTempTargetPed = (CPed*)pTargetEntity;
-
-                int i;
-                const int N = pTempTargetPed->GetPedIntelligence()->GetMaxNumPedsInRange();
-                CEntity** ppNearbyEntities = pTempTargetPed->GetPedIntelligence()->GetNearbyPeds();
-                for (i = 0; i < N; i++)
-                {
-                    CEntity* pNearbyEntity = ppNearbyEntities[i];
-                    if (pNearbyEntity)
-                    {
-                        CPed* pNearbyPed = (CPed*)pNearbyEntity;
-                        CTaskSimpleArrestPed* pTaskArrest = (CTaskSimpleArrestPed*)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_ARREST_PED);
-                        if (pTaskArrest && pTaskArrest->GetTargetPed() == FindPlayerPed())
-                        {
-                            if ((pNearbyPed->GetPosition() - pTempTargetPed->GetPosition()).Magnitude() < 4.0f)
-                            {
-                                bUseArrestCam = true;
-                                ReqMode = CCam::MODE_ARRESTCAM_ONE;
-                                Cams[ActiveCam].ResetStatics = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (bUseArrestCam == false)
-            {
-                ReqMode = CCam::MODE_PED_DEAD_BABY;
-                Cams[ActiveCam].ResetStatics = true;
-            }
-        }
+        if (Cams[ActiveCam].Mode != CCam::MODE_PED_DEAD_BABY)
+            Cams[ActiveCam].ResetStatics = true;
+        ReqMode = CCam::MODE_PED_DEAD_BABY;
     }
 
     if (m_bRestoreByJumpCut == true)

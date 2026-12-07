@@ -28,7 +28,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Peds/population.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/Coronas.h"

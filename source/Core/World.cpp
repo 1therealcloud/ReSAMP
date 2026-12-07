@@ -27,7 +27,6 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Peds/population.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Shadows.h"

@@ -218,9 +218,6 @@ add_executable(gta_sa WIN32
 	Objects/ObjectData.cpp
 	Objects/Projectile.cpp
 	Peds/CivilianPed.cpp
-	Peds/CopPed.cpp
-	Peds/DummyPed.cpp
-	Peds/EmergencyPed.cpp
 	Peds/Ped.cpp
 	Peds/PedAI.cpp
 	Peds/PedAttractor.cpp
@@ -314,7 +311,6 @@ add_executable(gta_sa WIN32
 	Task/TaskManager.cpp
 	Task/TaskPartner.cpp
 	Task/TaskPlayer.cpp
-	Task/TaskPolice.cpp
 	Task/TaskSecondary.cpp
 	Task/TaskSeekEntity.cpp
 	Task/TaskThreatResponse.cpp

@@ -38,7 +38,6 @@
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Sprite.h"

@@ -23,9 +23,9 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
-#include "copped.h"
 
 #include <float.h>
 

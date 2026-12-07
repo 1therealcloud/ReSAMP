@@ -19,7 +19,7 @@
 #include "../Network/nethooks.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
+#include "../Peds/Ped.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"

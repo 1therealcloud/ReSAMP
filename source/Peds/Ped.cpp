@@ -78,7 +78,6 @@
 #include "PedType.h"
 #include "PlayerPed.h"
 #include "PopCycle.h"
-#include "copped.h"
 #include "pedplacement.h"
 #include "population.h"
 

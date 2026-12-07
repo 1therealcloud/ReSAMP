@@ -5,7 +5,8 @@
 #include "../Control/Route.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/copped.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
 #include "../Task/Task.h"
 #include "../Task/TaskAllocator/taskallocator.h"
 #include "../Vehicles/Heli.h"
@@ -139,9 +140,11 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(int32 Slot)
 // The pools sized by hand in Pools.h hold their largest classes, as measured for x86-64 (#4421): a class that outgrew
 // its pool's slot would be written past it; checked on 64-bit only
 #include "../Event/Events.h"
+#include "../Peds/CivilianPed.h"
 #include "../Peds/PedAttractor.h"
 #include "../Task/TaskGoTo.h"
 #include "../Vehicles/Planes.h"
+static_assert(sizeof(CCivilianPed) <= sizeof(CPedPool::StorageType), "CPedPool's slot is too small");
 static_assert(sizeof(void*) != 8 || sizeof(CTaskSimpleSlideToCoord) <= sizeof(CTaskPool::StorageType), "CTaskPool's slot is too small");
 static_assert(sizeof(void*) != 8 || sizeof(CEventDamage) <= sizeof(CEventPool::StorageType), "CEventPool's slot is too small");
 static_assert(sizeof(void*) != 8 || sizeof(CPedScriptedAttractor) <= sizeof(CPedAttractorPool::StorageType), "CPedAttractorPool's slot is too small");

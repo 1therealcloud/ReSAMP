@@ -50,7 +50,7 @@
 #include "../Task/TaskBasic.h"
 #include "../Weapons/Weapon.h"
 #include "Ped.h"
-#include "copped.h"
+#include "PlayerPed.h"
 #include "pedplacement.h"
 #include "population.h"
 // VisibilityPlugins.h after taskallocator.h, where Android's file has it after population.h: with Entity.h's

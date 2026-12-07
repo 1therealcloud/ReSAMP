@@ -1,7 +1,6 @@
 #include "population.h"
 
 #include "Ped.h"
-#include "copped.h"
 // TaskAttack.h after Ped.h, ahead of PedGroup.h: the original's copies of CTaskComplexKillPedOnFoot's setters
 // (610d50, 610d70) come after PedModelInfo.h's CanPedDriveCars (610d30)
 #include "../Animation/AnimManager.h"
@@ -42,7 +41,6 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
 #include "CivilianPed.h"
-#include "EmergencyPed.h"
 #include "PedAttractor.h"
 #include "PedGroup.h"
 #include "PopCycle.h"

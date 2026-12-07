@@ -27,7 +27,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Task/TaskTypes.h"

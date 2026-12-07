@@ -36,7 +36,6 @@
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCollisionResponse.h"
 #include "../Task/TaskGoTo.h"
-#include "../Task/TaskPolice.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Automobile.h"
@@ -2565,12 +2564,6 @@ bool CEventAreaCodes::AffectsPed(CPed* pPed) const
     if (pTaskKill)
     {
         pTargetPed = ((CTaskComplexKillPedOnFoot*)pTaskKill)->GetTargetPed();
-        if (pTargetPed != m_pTargetPed)
-        {
-            CTask* pTaskArrest = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ARREST_PED);
-            if (pTaskArrest)
-                pTargetPed = ((CTaskComplexArrestPed*)pTaskArrest)->GetTargetPed();
-        }
     }
     if (pTargetPed != m_pTargetPed)
         return false;

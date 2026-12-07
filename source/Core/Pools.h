@@ -5,7 +5,7 @@
 
 class CBuilding;
 class CColModel;
-class CCopPed;
+class CPlayerPed;
 class CDummy;
 class CEntryInfoNode;
 class CEvent;
@@ -73,7 +73,8 @@ typedef class CPool<CPtrNodeDoubleLink, CPtrNodeDoubleLink> CPtrNodeDoubleLinkPo
 
 typedef class CPool<CEntryInfoNode, CEntryInfoNode> CEntryInfoNodePool;
 
-typedef class CPool<CPed, CCopPed> CPedPool;
+// sa-mp: players and actors (civilians) are the only peds, so the slot is a player's, not a cop's
+typedef class CPool<CPed, CPlayerPed> CPedPool;
 
 // Each pool's second argument is its largest class, which the arm64 build's 8-byte pointers change. The original has
 // these typedefs on the same lines in both builds (57, 91 and 92), so it chose them elsewhere, by a macro or an

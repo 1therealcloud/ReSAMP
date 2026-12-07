@@ -31,7 +31,6 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
 #include "../Peds/pedplacement.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Streaming.h"
@@ -46,7 +45,6 @@
 #include "TaskCollisionResponse.h"
 #include "TaskGangs.h"
 #include "TaskManager.h"
-#include "TaskPolice.h"
 #include "TaskSecondary.h"
 #include "TaskSeekEntity.h"
 

@@ -41,7 +41,6 @@
 #include "PedTaskRecord.h"
 #include "PedType.h"
 #include "PlayerPed.h"
-#include "copped.h"
 
 #include <float.h>
 #include <stdio.h>

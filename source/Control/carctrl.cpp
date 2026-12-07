@@ -4922,27 +4922,17 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
     }
     else if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP)
     {
-        CTask* pActiveTask = NULL;
-
-        if (pVehicle->pDriver)
+        SqrSpeedUs = pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x + pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y;
+        if (SqrSpeedUs < 0.01f * 0.01f)
         {
-            pActiveTask = pVehicle->pDriver->GetPedIntelligence()->GetTaskManager().GetActiveTask();
-        }
-
-        if (!(pActiveTask && pActiveTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL))
-        {
-            SqrSpeedUs = pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x + pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y;
-            if (SqrSpeedUs < 0.01f * 0.01f)
+            SqrSpeedPlayer = TargetVelX * TargetVelX + TargetVelY * TargetVelY;
+            if (SqrSpeedPlayer < 0.02f * 0.02f)
             {
-                SqrSpeedPlayer = TargetVelX * TargetVelX + TargetVelY * TargetVelY;
-                if (SqrSpeedPlayer < 0.02f * 0.02f)
+                if (pVehicle->GetIsLawEnforcer())
                 {
-                    if (pVehicle->GetIsLawEnforcer())
-                    {
-                        CCarAI::TellOccupantsToLeaveCar(pVehicle);
-                        pVehicle->AutoPilot.CruiseSpeed = 0;
-                        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-                    }
+                    CCarAI::TellOccupantsToLeaveCar(pVehicle);
+                    pVehicle->AutoPilot.CruiseSpeed = 0;
+                    pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
                 }
             }
         }

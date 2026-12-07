@@ -59,7 +59,6 @@ bool TaskIsFighting(int32 TaskType)
         case CTaskTypes::TASK_KILL_PED_ON_FOOT_WHILE_DUCKING:
         case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_STEALTH:
         case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_KINDA_STAND_STILL:
-        case CTaskTypes::TASK_COMPLEX_ARREST_PED:
         case CTaskTypes::TASK_GROUP_KILL_THREATS_BASIC:
             return true;
         default:
