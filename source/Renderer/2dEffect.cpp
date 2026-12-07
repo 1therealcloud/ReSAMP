@@ -1,6 +1,5 @@
 #include "2DEffect.h"
 
-#include "../Peds/PedAttractor.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
 

@@ -36,7 +36,6 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedAttractor.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"

@@ -41,7 +41,6 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
 #include "CivilianPed.h"
-#include "PedAttractor.h"
 #include "PopCycle.h"
 #include "pedplacement.h"
 // for AddToPopulation's beach toys; it was included mid-file, ahead of AddToPopulation at the end
@@ -628,117 +627,6 @@ bool CPopulation::ArePedStatsCompatible(int32 pedStat1, int32 pedStat2)
         if (pedStat2 == PEDSTAT_OLD_GUY || pedStat2 == PEDSTAT_OLD_GIRL)
             return true;
         return false;
-    }
-
-    return true;
-}
-
-bool CPopulation::PedMICanBeCreatedAtAttractor(int32 MI)
-{
-    switch (((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetDefaultPedType())
-    {
-        case PEDTYPE_DEALER:
-        case PEDTYPE_MEDIC:
-        case PEDTYPE_FIRE:
-        case PEDTYPE_CRIMINAL:
-        case PEDTYPE_BUM:
-        case PEDTYPE_PROSTITUTE:
-            return false;
-        default:
-            return true;
-    }
-}
-
-bool CPopulation::PedMICanBeCreatedAtThisAttractor(int32 MI, char* pBrain)
-{
-    if (pBrain == NULL)
-        return true;
-
-    ePedType PedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetDefaultPedType();
-
-    // the DWARF has no names for the model indices: these are the IDE files' (Core/ModelIds.h)
-    if (!_stricmp(pBrain, "COPSIT") || !_stricmp(pBrain, "COPLOOK") || !_stricmp(pBrain, "BROWSE"))
-    {
-        if (PedType == PEDTYPE_COP)
-            return true;
-        return false;
-    }
-    else if (PedType == PEDTYPE_COP)
-    {
-        return false;
-    }
-    else if (!_stricmp(pBrain, "DANCER"))
-    {
-        switch (MI)
-        {
-            case MODEL_BFYRI:
-            case MODEL_BMYRI:
-            case MODEL_BMYST:
-            case MODEL_HFYRI:
-            case MODEL_HMYRI:
-            case MODEL_OFYST:
-            case MODEL_OMOST:
-            case MODEL_OMYRI:
-            case MODEL_OMYST:
-            case MODEL_WFYRI:
-            case MODEL_WFYST:
-            case MODEL_WMYRI:
-            case MODEL_WMYST:
-                return true;
-        }
-        return false;
-    }
-    else if (!_stricmp(pBrain, "BARGUY") || !_stricmp(pBrain, "PEDROUL") || !_stricmp(pBrain, "PEDCARD") || !_stricmp(pBrain, "PEDSLOT"))
-    {
-        switch (MI)
-        {
-            case MODEL_WMYCON:
-            case MODEL_HMOGAR:
-            case MODEL_WMYMECH:
-            case MODEL_SBFYST:
-            case MODEL_WMYSGRD:
-            case MODEL_SWMYHP1:
-            case MODEL_SWMYHP2:
-            case MODEL_SWMOTR1:
-            case MODEL_SBMOTR2:
-            case MODEL_SWMOTR2:
-            case MODEL_SBMYTR3:
-            case MODEL_SWMOTR3:
-            case MODEL_SBMYST:
-            case MODEL_WMYCONB:
-            case MODEL_SOMYST:
-            case MODEL_SBFOST:
-            case MODEL_SOFOST:
-            case MODEL_SOFYST:
-            case MODEL_SOMOST:
-            case MODEL_SWMOTR5:
-            case MODEL_SWFOST:
-            case MODEL_SWFYST:
-            case MODEL_SWMOST:
-            case MODEL_SWMOTR4:
-                return false;
-        }
-        return true;
-    }
-    else if (!_stricmp(pBrain, "STRIPW"))
-    {
-        switch (MI)
-        {
-            case MODEL_VWFYST1:
-            case MODEL_VBFYST2:
-            case MODEL_VHFYST3:
-            case MODEL_SBFYSTR:
-            case MODEL_SWFYSTR:
-                return true;
-        }
-        return false;
-    }
-    else if (!_stricmp(pBrain, "STRIPM"))
-    {
-        // The ped type is read again, not through IsFemale (defined below, so cl would hold this function back for
-        // it). libGTASA inlines no IsFemale here, and its row for the test (Population.cpp:2402:79) is this line's
-        // `!=` when written `(CPedModelInfo*)`, without the space
-        return (((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetDefaultPedType() != PEDTYPE_CIVFEMALE);
     }
 
     return true;

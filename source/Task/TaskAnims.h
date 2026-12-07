@@ -276,21 +276,6 @@ public:
     }
 };
 
-// CTaskComplexUseAttractor::CreateFirstSubTask calls the constructor, where Android inlines it
-class CTaskSimpleUseAtm : public CTaskSimpleRunAnim
-{
-public:
-    CTaskSimpleUseAtm() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_ATM, 4.0f, CTaskTypes::TASK_SIMPLE_USE_ATM, "UseAtm", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleUseAtm();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
 {
 public:

@@ -38,7 +38,6 @@ CPointRoutePool* CPools::ms_pPointRoutePool = NULL;
 CPatrolRoutePool* CPools::ms_pPatrolRoutePool = NULL;
 CNodeRoutePool* CPools::ms_pNodeRoutePool = NULL;
 CPedIntelligencePool* CPools::ms_pPedIntelligencePool = NULL;
-CPedAttractorPool* CPools::ms_pPedAttractorPool = NULL;
 
 // In Android's order: with Initialise first, cl writes the CPool copies class by class in Initialise's order, as the
 // original's object has them (54f6d0-54ff10, 550180-550ef0)
@@ -59,7 +58,6 @@ void CPools::Initialise()
     ms_pPatrolRoutePool = new CPatrolRoutePool(NUM_PATROLROUTES, "PatrolRoute");
     ms_pNodeRoutePool = new CNodeRoutePool(NUM_NODEROUTES, "NodeRoute");
     ms_pPedIntelligencePool = new CPedIntelligencePool(NUM_PEDINTELLIGENCES, "PedIntelligence");
-    ms_pPedAttractorPool = new CPedAttractorPool(NUM_PEDATTRACTORS, "PedAttractors");
 }
 
 void CPools::ShutDown()
@@ -83,7 +81,6 @@ void CPools::ShutDown()
     delete ms_pPatrolRoutePool;
     delete ms_pNodeRoutePool;
     delete ms_pPedIntelligencePool;
-    delete ms_pPedAttractorPool;
 
     printf("Shutdown pool done\n");
 }
@@ -137,13 +134,9 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(int32 Slot)
 // its pool's slot would be written past it; checked on 64-bit only
 #include "../Event/Events.h"
 #include "../Peds/CivilianPed.h"
-#include "../Peds/PedAttractor.h"
 #include "../Task/TaskGoTo.h"
 #include "../Vehicles/Planes.h"
 static_assert(sizeof(CCivilianPed) <= sizeof(CPedPool::StorageType), "CPedPool's slot is too small");
-static_assert(sizeof(void*) != 8 || sizeof(CTaskSimpleSlideToCoord) <= sizeof(CTaskPool::StorageType), "CTaskPool's slot is too small");
 static_assert(sizeof(void*) != 8 || sizeof(CEventDamage) <= sizeof(CEventPool::StorageType), "CEventPool's slot is too small");
-static_assert(sizeof(void*) != 8 || sizeof(CPedScriptedAttractor) <= sizeof(CPedAttractorPool::StorageType), "CPedAttractorPool's slot is too small");
-static_assert(sizeof(void*) != 8 || sizeof(CPedTriggerScriptAttractor) <= sizeof(CPedAttractorPool::StorageType), "CPedAttractorPool's slot is too small");
 static_assert(sizeof(void*) != 8 || sizeof(CPlane) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");
 static_assert(sizeof(void*) != 8 || sizeof(CHeli) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");

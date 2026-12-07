@@ -673,38 +673,6 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
 };
 
-class CPedAttractor;
-
-// 0x2c bytes
-class CTaskComplexGoToAttractor : public CTaskComplex
-{
-    CPedAttractor* m_pAttractor;
-    CVector m_vAttractPos;
-    float m_fAttractHeading;
-    float m_fAttractTime;
-    int m_iSlot;
-    int m_iMoveState;
-
-public:
-    CTaskComplexGoToAttractor(CPedAttractor*, const CVector&, const float, const float, const int, const int);
-    virtual ~CTaskComplexGoToAttractor();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexGoToAttractor(m_pAttractor, m_vAttractPos, m_fAttractHeading, m_fAttractTime, m_iSlot, m_iMoveState);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_GO_TO_ATTRACTOR;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    const CVector& GetAttractPos() const
-    {
-        return m_vAttractPos;
-    }
-};
 
 // 0x28 bytes
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
@@ -770,37 +738,3 @@ private:
 };
 
 class CEntryExit;
-
-// layout unchecked: only the constructor is called (CRunningScript::ProcessCommands2000To2099)
-class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim
-{
-public:
-    static const float ms_fPosAccuracy;
-    static const float ms_fHeadingAccuracy;
-
-private:
-    CVector m_vPos;
-    float m_fHeading;
-    float m_fSpeed;
-    uint8 m_bFirstTime : 1;
-    uint8 m_bRunningAnim : 1;
-    int m_iTimer;
-
-public:
-    CTaskSimpleSlideToCoord(const CVector&, const float, const float);
-    CTaskSimpleSlideToCoord(const CVector&, const float, const float, const char*, const char*, const int32, const float, const bool, const int);
-    virtual ~CTaskSimpleSlideToCoord();
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* Clone() const
-    {
-        if (m_bRunningAnim)
-            return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed, m_animName, m_animGroupName, m_flags, m_fBlendDelta, m_bRunInSequence, m_iTime);
-        else
-            return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SLIDE_TO_COORD;
-    }
-    virtual bool ProcessPed(CPed* pPed);
-};

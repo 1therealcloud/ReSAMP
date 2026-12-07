@@ -220,7 +220,6 @@ add_executable(gta_sa WIN32
 	Peds/CivilianPed.cpp
 	Peds/Ped.cpp
 	Peds/PedAI.cpp
-	Peds/PedAttractor.cpp
 	Peds/PedComments.cpp
 	Peds/PedFight.cpp
 	Peds/PedGeometryAnalyser.cpp

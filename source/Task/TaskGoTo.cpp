@@ -25,7 +25,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedAttractor.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
@@ -2127,56 +2126,6 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed* pPed)
     }
 }
 
-CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor* pAttractor, const CVector& vAttractPos, const float fAttractHeading, const float fAttractTime, const int iSlot,
-                                                     const int iMoveState) :
-    CTaskComplex(), m_pAttractor(pAttractor), m_vAttractPos(vAttractPos), m_fAttractHeading(fAttractHeading), m_fAttractTime(fAttractTime), m_iSlot(iSlot), m_iMoveState(iMoveState)
-{}
-
-CTaskComplexGoToAttractor::~CTaskComplexGoToAttractor() {}
-
-bool CTaskComplexGoToAttractor::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-    return b;
-}
-
-CTask* CTaskComplexGoToAttractor::CreateNextSubTask(CPed* pPed)
-{
-    GetPedAttractorManager()->BroadcastArrival(pPed, m_pAttractor);
-    if (pPed->m_nPedFlags.bUseAttractorInstantly)
-    {
-        if (m_pAttractor->GetHeadOfQueue() != pPed)
-            pPed->m_nPedFlags.bUseAttractorInstantly = false;
-    }
-    return NULL;
-}
-
-CTask* CTaskComplexGoToAttractor::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
-}
-
-CTask* CTaskComplexGoToAttractor::CreateFirstSubTask(CPed* pPed)
-{
-    // peds run to a shelter (it's raining)
-    eMoveState moveState = (eMoveState)m_iMoveState;
-    if (m_pAttractor->GetType() == QT_SHELTER)
-        moveState = PEDMOVE_RUN;
-    if (pPed->m_nPedFlags.bUseAttractorInstantly)
-    {
-        CPedPlacement::FindZCoorForPed(&m_vAttractPos);
-        pPed->SetPosition(m_vAttractPos);
-        pPed->SetDesiredHeading(m_fAttractHeading);
-        pPed->SetCurrentHeading(m_fAttractHeading);
-        return new CTaskSimpleStandStill(0, false, false, 8.0f);
-    }
-    CTaskComplexSequence* pSeq = new CTaskComplexSequence;
-    pSeq->AddTask(new CTaskComplexGoToPointAndStandStill(moveState, m_vAttractPos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
-                                                         CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
-    pSeq->AddTask(new CTaskSimpleSlideToCoord(m_vAttractPos, m_fAttractHeading, 0.5f));
-    return pSeq;
-}
-
 
 CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity* pEntity, const float fHeadingChangeRateFrac, const float fHeadingTolerance) :
     CTaskComplex(), m_pEntity(pEntity), m_bFacingEntity(true)
@@ -2376,87 +2325,4 @@ CTask* CTaskComplexGotoDoorAndOpen::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector& vPos, const float fHeading, const float fSpeed) :
-    CTaskSimpleRunNamedAnim(), m_vPos(vPos), m_fHeading(fHeading), m_fSpeed(fSpeed), m_bRunningAnim(false), m_bFirstTime(true)
-{}
-
-const float CTaskSimpleSlideToCoord::ms_fPosAccuracy = 0.05f;
-const float CTaskSimpleSlideToCoord::ms_fHeadingAccuracy = 0.1f;
-
-CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector& vPos, const float fHeading, const float fSpeed, const char* pAnimName, const char* pAnimGroupName,
-                                                 const int32 flags, const float fBlendDelta, const bool bRunInSequence, const int iTime) :
-    CTaskSimpleRunNamedAnim(pAnimName, pAnimGroupName, flags, fBlendDelta, iTime, false, bRunInSequence, false, false), m_vPos(vPos), m_fHeading(fHeading), m_fSpeed(fSpeed),
-    m_bRunningAnim(true), m_bFirstTime(true), m_iTimer(-1)
-{}
-
-CTaskSimpleSlideToCoord::~CTaskSimpleSlideToCoord() {}
-
-bool CTaskSimpleSlideToCoord::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    bool b = false;
-    if (m_bRunningAnim)
-    {
-        b = CTaskSimpleAnim::MakeAbortable(pPed, iPriority, pEvent);
-        return b;
-    }
-    return true;
-}
-
-bool CTaskSimpleSlideToCoord::ProcessPed(CPed* pPed)
-{
-    bool bFinishedAnim = true;
-    if (m_bRunningAnim)
-        bFinishedAnim = CTaskSimpleRunNamedAnim::ProcessPed(pPed);
-
-    if (m_iTimer == -1)
-    {
-        if (!m_bRunningAnim)
-            m_iTimer = CTimer::GetTimeInMilliseconds() + SLIDE_TO_COORD_TIMEOUT;
-        else if (bFinishedAnim)
-            m_iTimer = CTimer::GetTimeInMilliseconds() + SLIDE_TO_COORD_ANIM_TIMEOUT;
-    }
-
-    if (m_bFirstTime)
-    {
-        CTaskSimpleStandStill taskStandStill(CTaskSimpleStandStill::ms_iStandStillTime, false, false, 8.0f);
-        taskStandStill.ProcessPed(pPed);
-        if (pPed->IsPlayer())
-            pPed->GetPedIntelligence()->GetTaskDefault()->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL);
-        pPed->SetDesiredHeading(m_fHeading);
-        m_bFirstTime = false;
-    }
-
-    CVector vDiff;
-    vDiff.FromSubtract(pPed->GetPosition(), m_vPos);
-    vDiff.z = 0.0f;
-    const float f2 = vDiff.MagnitudeSqr();
-    if (f2 >= ms_fPosAccuracy * ms_fPosAccuracy)
-    {
-        CVector w;
-        w.FromSubtract(m_vPos, pPed->GetPosition());
-        w *= m_fSpeed;
-        const float wy = DotProduct(w, pPed->GetMatrix().GetForward());
-        const float wx = DotProduct(w, pPed->GetMatrix().GetRight());
-        pPed->m_extractedVelocity.x = wx;
-        pPed->m_extractedVelocity.y = wy;
-    }
-    else
-    {
-        pPed->m_extractedVelocity.x = 0.0f;
-        pPed->m_extractedVelocity.y = 0.0f;
-    }
-
-    if ((uint32)m_iTimer < CTimer::GetTimeInMilliseconds())
-        return true;
-
-    if (bFinishedAnim && f2 < ms_fPosAccuracy * ms_fPosAccuracy)
-    {
-        float fHeadingDiff = pPed->GetCurrentHeading() - pPed->GetDesireadHeading();
-        fHeadingDiff = CGeneral::LimitRadianAngle(fHeadingDiff);
-        if (CMaths::Abs(fHeadingDiff) < ms_fHeadingAccuracy)
-            return true;
-    }
-
-    return false;
-}
 

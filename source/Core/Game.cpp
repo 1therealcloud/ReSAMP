@@ -26,7 +26,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/BreakObject.h"
-#include "../Peds/PedAttractor.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"
@@ -502,7 +501,6 @@ bool CGame::Shutdown()
 
     CTaskSimpleFight::Shutdown();
     CTaskSimpleClimb::Shutdown();
-    CPedAttractor::Shutdown();
 
     CMBlur::MotionBlurClose();
     CdStreamRemoveImages();

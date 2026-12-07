@@ -16,7 +16,6 @@ class CObject;
 class CObjectPoolSlot;
 class CPatrolRoute;
 class CPed;
-class CPedAttractor;
 class CPedIntelligence;
 class CPointRoute;
 class CPtrNodeDoubleLink;
@@ -43,7 +42,6 @@ class CVehicle;
 #define NUM_PATROLROUTES 32
 #define NUM_NODEROUTES 64
 #define NUM_PEDINTELLIGENCES NUM_PEDS
-#define NUM_PEDATTRACTORS 240
 
 // The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them on 64-bit).
 // Real names unknown: libGTASA's DWARF has only the char arrays
@@ -53,13 +51,6 @@ class CVehicle;
 #else
 #define TASK_POOL_SLOT_SIZE 168 // real name unknown
 #define EVENT_POOL_SLOT_SIZE 88 // real name unknown
-#endif
-#if !defined(_WIN64) && !defined(__LP64__)
-#define PEDATTRACTOR_POOL_SLOT_SIZE 196 // real name unknown
-#else
-// the 64-bit port's (#4421): CPedScriptedAttractor and CPedTriggerScriptAttractor, the largest, are 256 bytes on x86-64
-// (Android has 236 on both its builds, for its own CPedAttractor)
-#define PEDATTRACTOR_POOL_SLOT_SIZE 256 // real name unknown
 #endif
 // the 64-bit port's vehicle slot (#4421): CPlane's size on x86-64, with CPhysical::m_nSectorListStamp
 #define VEHICLE_POOL_SLOT_SIZE_64 3144 // real name unknown
@@ -106,8 +97,6 @@ typedef class CPool<CNodeRoute, CNodeRoute> CNodeRoutePool;
 
 typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 
-typedef class CPool<CPedAttractor, char[PEDATTRACTOR_POOL_SLOT_SIZE]> CPedAttractorPool;
-
 class CPools
 {
 public:
@@ -126,7 +115,6 @@ public:
     static CPatrolRoutePool* ms_pPatrolRoutePool;
     static CNodeRoutePool* ms_pNodeRoutePool;
     static CPedIntelligencePool* ms_pPedIntelligencePool;
-    static CPedAttractorPool* ms_pPedAttractorPool;
     // PC saves only the ped and object pools here, and stops if the peds fail. Inline: the original has their copies
     static bool Save()
     {
@@ -210,10 +198,6 @@ public:
     static CPedIntelligencePool& GetPedIntelligencePool()
     {
         return *ms_pPedIntelligencePool;
-    }
-    static CPedAttractorPool& GetPedAttractorPool()
-    {
-        return *ms_pPedAttractorPool;
     }
     static int32 GetPedRef(CPed* pPed);
     static CPed* GetPed(int32 nRef);

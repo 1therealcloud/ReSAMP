@@ -44,10 +44,6 @@
 // CEventDamage::ComputeDamageAnim: a weapon doing more damage than this knocks the ped down
 #define KNOCKDOWN_WEAPON_DAMAGE 50
 
-// CEventAttractor: how long a ped looks at the attractor
-#define ATTRACTOR_LOOK_AT_TIME_MIN 2000
-#define ATTRACTOR_LOOK_AT_TIME_MAX 4000
-
 // CEventPotentialWalkIntoFire: the fire's radius by its strength (below 1, below 2, the rest), and the margin added
 #define FIRE_WALK_RADIUS_SMALL 0.7f
 #define FIRE_WALK_RADIUS_MEDIUM 1.0f
@@ -679,56 +675,6 @@ public:
     }
 };
 
-class CEventAttractor : public CEventEditableResponse
-{
-protected:
-    C2dEffect* m_pEffect;
-    CEntity* m_pEntity;
-    bool m_forceUse;
-
-public:
-    CEventAttractor(C2dEffect*, CEntity*, bool);
-    virtual ~CEventAttractor();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_ATTRACTOR;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventAttractor(m_pEffect, m_pEntity, m_forceUse);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    C2dEffect* GetEffect() const
-    {
-        return m_pEffect;
-    }
-    CEntity* GetEntity() const
-    {
-        return m_pEntity;
-    }
-    static bool IsEffectActive(const CEntity* pEntity, const C2dEffect* pEffect);
-};
-
-class CEventScriptedAttractor : public CEventAttractor
-{
-public:
-    CEventScriptedAttractor(C2dEffect* pEffect, CEntity* pEntity) : CEventAttractor(pEffect, pEntity, false) {}
-    virtual ~CEventScriptedAttractor() {}
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_SCRIPTED_ATTRACTOR;
-    }
-    virtual CEvent* CloneEditable() const
-    {
-        return new CEventScriptedAttractor(m_pEffect, m_pEntity);
-    }
-};
-
 class CEventKnockOffBike : public CEvent
 {
 public:
@@ -1099,10 +1045,6 @@ inline int CEventBuildingCollision::GetEventPriority() const
 inline int CEventOnFire::GetEventPriority() const
 {
     return 66;
-}
-inline int CEventAttractor::GetEventPriority() const
-{
-    return 0;
 }
 inline int CEventCarUpsideDown::GetEventPriority() const
 {

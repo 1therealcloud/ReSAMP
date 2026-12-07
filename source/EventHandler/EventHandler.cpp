@@ -21,7 +21,6 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedAttractor.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
@@ -461,10 +460,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTask
             break;
         case CEventTypes::EVENT_DEATH:
             ComputeDeathResponse(pEvent, pTaskActive, pTaskActiveSimplest);
-            break;
-        case CEventTypes::EVENT_ATTRACTOR:
-        case CEventTypes::EVENT_SCRIPTED_ATTRACTOR:
-            ComputeAttractorResponse(pEvent, pTaskActive, pTaskActiveSimplest);
             break;
         case CEventTypes::EVENT_KNOCK_OFF_BIKE:
             ComputeKnockOffBikeResponse(pEvent, pTaskActive, pTaskActiveSimplest);
@@ -1022,34 +1017,6 @@ void CEventHandler::ComputeDeathResponse(CEvent* pEvent, CTask* pTaskActive, CTa
     const int iTimeOfDeath = pEventDeath->GetTimeOfDeath();
     const bool bHasDrowned = pEventDeath->HasDrowned();
     m_pTaskEventResponse = new CTaskSimpleDead(iTimeOfDeath, bHasDrowned);
-}
-
-void CEventHandler::ComputeAttractorResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
-{
-    const CEventAttractor* pEventAttractor = (const CEventAttractor*)pEvent;
-    C2dEffect* pEffect = pEventAttractor->GetEffect();
-    CEntity* pEntity = pEventAttractor->GetEntity();
-    if (pEvent->GetEventType() == CEventTypes::EVENT_ATTRACTOR && pEntity == NULL)
-    {
-        return;
-    }
-    const int iTaskType = pEventAttractor->GetResponseTaskType();
-    switch (iTaskType)
-    {
-        case CTaskTypes::TASK_NONE:
-            m_pTaskEventResponse = NULL;
-            break;
-        case CTaskTypes::TASK_COMPLEX_USE_EFFECT:
-            if (GetPedAttractorManager()->HasEmptySlot(pEffect, pEntity))
-            {
-                m_pTaskEventResponse = new CTaskComplexUseEffect(pEffect, pEntity);
-            }
-            else
-            {
-                m_pTaskEventResponse = NULL;
-            }
-            break;
-    }
 }
 
 void CEventHandler::ComputeKnockOffBikeResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)

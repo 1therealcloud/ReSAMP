@@ -89,7 +89,6 @@ public:
     static void LoadPedGroups();
     static void LoadCarGroups();
     static float FindDummyDistForModel(int32 ModelIndex);
-    static bool PedMICanBeCreatedAtAttractor(int32 MI);
     static bool PedMICanBeCreatedInInterior(int32 MI);
     static bool IsMale(const int32 iOccupation);
     static bool IsFemale(const int32 iOccupation);
@@ -147,7 +146,6 @@ public:
     static void Update();
     static void ManagePopulation();
     static bool ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
-    static bool PedMICanBeCreatedAtThisAttractor(int32 MI, char* pBrain);
     static void MoveCarsAndPedsOutOfAbandonedZones();
     // declared only
     static void FindCollisionZoneForCoors(CVector*, int32*, eLevelName*);

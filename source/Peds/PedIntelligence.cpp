@@ -34,7 +34,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Task/TaskGoTo.h"
-#include "PedAttractor.h"
 #include "PedGeometryAnalyser.h"
 #include "PedIntelligence.h"
 #include "PedTaskRecord.h"
