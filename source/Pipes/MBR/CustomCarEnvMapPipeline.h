@@ -3,6 +3,7 @@
 
 #include "../../Collision/CompressedFloat.h"
 #include "../../Core/dma.h"
+#include "CustomPipelinesCommon.h"
 #include "../../Templates/Pool.h"
 
 
@@ -112,7 +113,7 @@ typedef class CPool<CustomSpecMapPipeMaterialData, CustomSpecMapPipeMaterialData
 
 class CCustomCarEnvMapPipeline
 {
-    static rw::gl3::ObjPipeline* ObjPipeline;
+    static rwpipe::ObjPipeline* ObjPipeline;
 
 public:
     static int32 ms_envMapPluginOffset;
@@ -150,8 +151,8 @@ private:
     }
     static void SetCustomEnvMapPipeMaterialDataDefaults(CustomEnvMapPipeMaterialData* pData);
     static rw::Material* CustomPipeMaterialSetup(rw::Material* pMaterial, void* __unused__);
-    static rw::gl3::ObjPipeline* CreateCustomObjPipe();
-    static void CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header);
+    static rwpipe::ObjPipeline* CreateCustomObjPipe();
+    static void CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header);
 
 public:
     CCustomCarEnvMapPipeline();

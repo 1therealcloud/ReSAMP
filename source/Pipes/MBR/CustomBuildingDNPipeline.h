@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../Core/dma.h"
+#include "CustomPipelinesCommon.h"
 
 
 // the pipeline's ID (GetPipelineID) and its plugin's (names ours, not the original's (unconfirmed))
@@ -16,7 +17,7 @@ struct CDNGeomExtension
 
 class CCustomBuildingDNPipeline
 {
-    static rw::gl3::ObjPipeline* ObjPipeline;
+    static rwpipe::ObjPipeline* ObjPipeline;
     static float m_fDNBalanceParam;
     static uint32 m_AtmDNWorkingIndex;
     static rw::bool32 m_bCameraChange;
@@ -35,8 +36,8 @@ private:
     static rw::Stream* pluginExtraVertColourStreamReadCB(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size);
     static rw::Stream* pluginExtraVertColourStreamWriteCB(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size);
     static int32 pluginExtraVertColourStreamGetSizeCB(void* pData, int32 offset, int32 size);
-    static void CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header);
-    static rw::gl3::ObjPipeline* CreateCustomObjPipe();
+    static void CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header);
+    static rwpipe::ObjPipeline* CreateCustomObjPipe();
 
 public:
     CCustomBuildingDNPipeline();

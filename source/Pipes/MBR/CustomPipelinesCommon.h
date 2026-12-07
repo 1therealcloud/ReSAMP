@@ -2,6 +2,14 @@
 
 #include "../../Core/dma.h"
 
+// the librw backend the custom pipelines are built on
+#ifdef RW_VULKAN
+#include <src/vk/rwvkpipe.h>
+namespace rwpipe = rw::vk;
+#else
+namespace rwpipe = rw::gl3;
+#endif
+
 
 // the pass configuration is kept in the material's specular surface property: the passes CustomPipeMaterialSetup
 // finds the material needs (names ours, not the original's (unconfirmed))
@@ -39,7 +47,7 @@ inline void CBMATFX_SET_PASS_CFG(rw::Material* pMAT, uint32 passMask)
     *(uint32*)&pMAT->surfaceProps.specular = passMask;
 }
 
-// the gl3 side the three custom pipelines share. The original sets d3d9 texture stages and a fixed-function material in
+// the librw side the three custom pipelines share. The original sets d3d9 texture stages and a fixed-function material in
 // SetSurfacePropertiesWithSpecular (0x5DA790), RestoreSurfaceProperties (0x5DAAC0), D3D9RenderNotLit (0x5DA640) and
 // D3D9RenderPreLit (0x5DA6A0); one shader does the same passes here
 
@@ -71,10 +79,10 @@ void CustomPipeClose();
 // the world space direction of the car pipeline's specular light (CClouds::RenderHorizon)
 void CustomPipeSetSpecularLight(const rw::V3d& dir);
 // a mesh's passes, filled in by each pipeline. The colour lighting uses can be changed through pColour
-typedef void (*CustomPipeMeshParamsCB)(rw::Atomic* pAtomic, rw::gl3::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour);
+typedef void (*CustomPipeMeshParamsCB)(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour);
 // renders the atomic's meshes with the shared shader
-void CustomPipeRender(rw::Atomic* pAtomic, rw::gl3::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams);
-// a gl3 object pipeline with the default instancing and the render callback
-rw::gl3::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rw::gl3::InstanceDataHeader*));
+void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams);
+// a librw object pipeline with the default instancing and the render callback
+rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*));
 // the material's matfx environment map texture
 rw::Texture* GetFXMatEnvTexture(rw::Material* pMaterial);

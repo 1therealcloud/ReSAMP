@@ -1,12 +1,14 @@
 #pragma once
 
+#include "CustomPipelinesCommon.h"
+
 
 // the pipeline's ID (GetPipelineID)
 #define CUSTOM_BUILDING_PIPE_ID 0x53F2009C
 
 class CCustomBuildingPipeline
 {
-    static rw::gl3::ObjPipeline* ObjPipeline;
+    static rwpipe::ObjPipeline* ObjPipeline;
 
 public:
     CCustomBuildingPipeline();
@@ -31,6 +33,6 @@ public:
     static float GetFxEnvTransSclY(rw::Material* pMaterial);
 
 private:
-    static void CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header);
-    static rw::gl3::ObjPipeline* CreateCustomObjPipe();
+    static void CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header);
+    static rwpipe::ObjPipeline* CreateCustomObjPipe();
 };

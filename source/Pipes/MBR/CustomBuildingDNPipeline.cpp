@@ -20,7 +20,7 @@
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
 rw::bool32 CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
-rw::gl3::ObjPipeline* CCustomBuildingDNPipeline::ObjPipeline;
+rwpipe::ObjPipeline* CCustomBuildingDNPipeline::ObjPipeline;
 uint32 CCustomBuildingDNPipeline::m_AtmDNWorkingIndex;
 rw::bool32 CCustomBuildingDNPipeline::m_bCameraChange;
 
@@ -50,7 +50,7 @@ rw::bool32 CCustomBuildingDNPipeline::UsesThisPipeline(rw::Atomic* pAtomic)
 }
 
 // the env map pass: the camera space normal map, times the lit vertex colour, added (d3d9 MULTIPLYADD with the diffuse)
-static void DNPipeMeshParams(rw::Atomic* pAtomic, rw::gl3::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
+static void DNPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
 {
     rw::Material* material = pInst->material;
     if (!(CBMATFX_GET_PASS_CFG(material) & CBMATFX_ENVMAP_PASS_BIT))
@@ -70,14 +70,14 @@ static void DNPipeMeshParams(rw::Atomic* pAtomic, rw::gl3::InstanceData* pInst, 
     pParams->envFactorDiffuse = true;
 }
 
-// D3D9 render callback, here gl3's. The day and night colours are blended on the cpu (UpdateAtomicPrelitColours)
-void CCustomBuildingDNPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header)
+// D3D9 render callback, here librw's. The day and night colours are blended on the cpu (UpdateAtomicPrelitColours)
+void CCustomBuildingDNPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
 {
     CustomPipeRender(atomic, header, DNPipeMeshParams);
 }
 
 // the original picks the reinstance callback by m_bDeviceSupportsVS11: gl3's default instancing reinstances either way
-rw::gl3::ObjPipeline* CCustomBuildingDNPipeline::CreateCustomObjPipe()
+rwpipe::ObjPipeline* CCustomBuildingDNPipeline::CreateCustomObjPipe()
 {
     return CustomPipeCreate(CUSTOM_BUILDING_DN_PIPE_ID, CustomPipeRenderCB);
 }

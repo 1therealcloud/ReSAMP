@@ -5,7 +5,7 @@
 #include "CustomPipelinesCommon.h"
 
 
-rw::gl3::ObjPipeline* CCustomBuildingPipeline::ObjPipeline;
+rwpipe::ObjPipeline* CCustomBuildingPipeline::ObjPipeline;
 
 // 0x5D7360 and 0x5D7370, filed under CustomBuildingDNPipeline.cpp's chunk: cl emits a function that calls one defined
 // further down after it, so CreatePipe, CustomPipeMaterialSetup and CustomPipeAtomicSetup come out last and these two
@@ -66,7 +66,7 @@ rw::Atomic* CCustomBuildingPipeline::CustomPipeAtomicSetup(rw::Atomic* pAtomic)
 }
 
 // the env map pass: the camera space normal map, times the shininess, added (d3d9 MULTIPLYADD with the texture factor)
-static void BuildingPipeMeshParams(rw::Atomic* pAtomic, rw::gl3::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
+static void BuildingPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
 {
     rw::Material* material = pInst->material;
     if (!(CBMATFX_GET_PASS_CFG(material) & CBMATFX_ENVMAP_PASS_BIT))
@@ -86,13 +86,13 @@ static void BuildingPipeMeshParams(rw::Atomic* pAtomic, rw::gl3::InstanceData* p
     pParams->envFactorDiffuse = false;
 }
 
-// PC's D3D9 render callback, here gl3's
-void CCustomBuildingPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header)
+// PC's D3D9 render callback, here librw's
+void CCustomBuildingPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
 {
     CustomPipeRender(atomic, header, BuildingPipeMeshParams);
 }
 
-rw::gl3::ObjPipeline* CCustomBuildingPipeline::CreateCustomObjPipe()
+rwpipe::ObjPipeline* CCustomBuildingPipeline::CreateCustomObjPipe()
 {
     return CustomPipeCreate(CUSTOM_BUILDING_PIPE_ID, CustomPipeRenderCB);
 }

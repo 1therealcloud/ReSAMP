@@ -31,7 +31,7 @@ float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
 CustomSpecMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gSpecMapPipeMatDataPool;
 CustomEnvMapPipeAtomicDataPool* CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPool;
 CustomEnvMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;
-rw::gl3::ObjPipeline* CCustomCarEnvMapPipeline::ObjPipeline;
+rwpipe::ObjPipeline* CCustomCarEnvMapPipeline::ObjPipeline;
 CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
 
 CCustomCarEnvMapPipeline::CCustomCarEnvMapPipeline() {}
@@ -202,7 +202,7 @@ static bool CalculateEnvMapTransScale(rw::Atomic* pAtomic, CustomEnvMapPipeMater
 }
 
 // the passes of a mesh: an env map on the camera space normal (1) or on the second uv set (2), and the specular light
-static void CarPipeMeshParams(rw::Atomic* atomic, rw::gl3::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
+static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
 {
     float fLightingMult = CCustomCarEnvMapPipeline::GetEnvMapLightingMult() * 1.85f;
     const uint32 geometryFlags = atomic->geometry->flags;
@@ -294,13 +294,13 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rw::gl3::InstanceData* pInst, 
     }
 }
 
-// D3D9 render callback, here gl3's
-void CCustomCarEnvMapPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header)
+// D3D9 render callback, here librw's
+void CCustomCarEnvMapPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
 {
     CustomPipeRender(atomic, header, CarPipeMeshParams);
 }
 
-rw::gl3::ObjPipeline* CCustomCarEnvMapPipeline::CreateCustomObjPipe()
+rwpipe::ObjPipeline* CCustomCarEnvMapPipeline::CreateCustomObjPipe()
 {
     return CustomPipeCreate(CUSTOM_CAR_ENVMAP_PIPE_ID, CustomPipeRenderCB);
 }

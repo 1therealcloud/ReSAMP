@@ -1,4 +1,4 @@
-// the gl3 render code the three custom pipelines share: CCustomCarEnvMapPipeline's, CCustomBuildingPipeline's and
+// the librw render code the three custom pipelines share: CCustomCarEnvMapPipeline's, CCustomBuildingPipeline's and
 // CCustomBuildingDNPipeline's render callbacks call CustomPipeRender. The original's file (5da640-5daae0) has PC's d3d9
 // helpers here: a fixed-function material with an extra specular light and the texture stages of the env map passes.
 // The shader below does the same sums per vertex and per pixel
@@ -6,7 +6,14 @@
 
 #include "CustomCarEnvMapPipeline.h"
 
-// deviation: lighting goes through librw's gl3 lights (u_ambLight and the dynamic lights), not d3d9's fixed function
+// deviation: lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
+#ifdef RW_VULKAN
+// built from vk/pipe.vert and vk/pipe.frag by vk/gen.py
+#include "vk/spv/pipe_vert.spv.inc"
+#include "vk/spv/pipe_fullLight_vert.spv.inc"
+#include "vk/spv/pipe_frag.spv.inc"
+#include "vk/spv/pipe_noAT_frag.spv.inc"
+#else
 static const char* s_pipeVertSrc =
     "uniform vec4 u_pipeEnv;\n"       // x: env mode, y: the env factor is the lit colour
     "uniform vec4 u_pipeEnvXform;\n"  // scale x, scale y, offset x, offset y
@@ -81,10 +88,12 @@ static const char* s_pipeFragSrc =
     "    FRAGCOLOR(color);\n"
     "}\n";
 
-static rw::gl3::Shader* s_pipeShader;
-static rw::gl3::Shader* s_pipeShaderNoAT;
-static rw::gl3::Shader* s_pipeShaderFullLight;
-static rw::gl3::Shader* s_pipeShaderFullLightNoAT;
+#endif
+
+static rwpipe::Shader* s_pipeShader;
+static rwpipe::Shader* s_pipeShaderNoAT;
+static rwpipe::Shader* s_pipeShaderFullLight;
+static rwpipe::Shader* s_pipeShaderFullLightNoAT;
 static int32 s_pipeOpenCount;
 
 static int32 u_pipeEnv = -1;
@@ -102,12 +111,12 @@ void CustomPipeRegisterUniforms()
     if (u_pipeEnv >= 0)
         return;
 
-    u_pipeEnv = rw::gl3::registerUniform("u_pipeEnv", rw::gl3::UNIFORM_VEC4);
-    u_pipeEnvFactor = rw::gl3::registerUniform("u_pipeEnvFactor", rw::gl3::UNIFORM_VEC4);
-    u_pipeEnvXform = rw::gl3::registerUniform("u_pipeEnvXform", rw::gl3::UNIFORM_VEC4);
-    u_pipeSpec = rw::gl3::registerUniform("u_pipeSpec", rw::gl3::UNIFORM_VEC4);
-    u_pipeSpecDir = rw::gl3::registerUniform("u_pipeSpecDir", rw::gl3::UNIFORM_VEC4);
-    u_pipeCamNormal = rw::gl3::registerUniform("u_pipeCamNormal", rw::gl3::UNIFORM_MAT4);
+    u_pipeEnv = rwpipe::registerUniform("u_pipeEnv", rwpipe::UNIFORM_VEC4);
+    u_pipeEnvFactor = rwpipe::registerUniform("u_pipeEnvFactor", rwpipe::UNIFORM_VEC4);
+    u_pipeEnvXform = rwpipe::registerUniform("u_pipeEnvXform", rwpipe::UNIFORM_VEC4);
+    u_pipeSpec = rwpipe::registerUniform("u_pipeSpec", rwpipe::UNIFORM_VEC4);
+    u_pipeSpecDir = rwpipe::registerUniform("u_pipeSpecDir", rwpipe::UNIFORM_VEC4);
+    u_pipeCamNormal = rwpipe::registerUniform("u_pipeCamNormal", rwpipe::UNIFORM_MAT4);
 }
 
 bool CustomPipeOpen()
@@ -117,15 +126,22 @@ bool CustomPipeOpen()
 
     CustomPipeRegisterUniforms();
 
-    const char* vs[] = {rw::gl3::shaderDecl, rw::gl3::header_vert_src, s_pipeVertSrc, NULL};
-    const char* vsFullLight[] = {rw::gl3::shaderDecl, "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n", rw::gl3::header_vert_src, s_pipeVertSrc, NULL};
-    const char* fs[] = {rw::gl3::shaderDecl, rw::gl3::header_frag_src, s_pipeFragSrc, NULL};
-    const char* fsNoAT[] = {rw::gl3::shaderDecl, "#define NO_ALPHATEST\n", rw::gl3::header_frag_src, s_pipeFragSrc, NULL};
+#ifdef RW_VULKAN
+    s_pipeShader = rwpipe::Shader::create(pipe_vert_spv, sizeof(pipe_vert_spv), pipe_frag_spv, sizeof(pipe_frag_spv));
+    s_pipeShaderNoAT = rwpipe::Shader::create(pipe_vert_spv, sizeof(pipe_vert_spv), pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv));
+    s_pipeShaderFullLight = rwpipe::Shader::create(pipe_fullLight_vert_spv, sizeof(pipe_fullLight_vert_spv), pipe_frag_spv, sizeof(pipe_frag_spv));
+    s_pipeShaderFullLightNoAT = rwpipe::Shader::create(pipe_fullLight_vert_spv, sizeof(pipe_fullLight_vert_spv), pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv));
+#else
+    const char* vs[] = {rwpipe::shaderDecl, rwpipe::header_vert_src, s_pipeVertSrc, NULL};
+    const char* vsFullLight[] = {rwpipe::shaderDecl, "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n", rwpipe::header_vert_src, s_pipeVertSrc, NULL};
+    const char* fs[] = {rwpipe::shaderDecl, rwpipe::header_frag_src, s_pipeFragSrc, NULL};
+    const char* fsNoAT[] = {rwpipe::shaderDecl, "#define NO_ALPHATEST\n", rwpipe::header_frag_src, s_pipeFragSrc, NULL};
 
-    s_pipeShader = rw::gl3::Shader::create(vs, fs);
-    s_pipeShaderNoAT = rw::gl3::Shader::create(vs, fsNoAT);
-    s_pipeShaderFullLight = rw::gl3::Shader::create(vsFullLight, fs);
-    s_pipeShaderFullLightNoAT = rw::gl3::Shader::create(vsFullLight, fsNoAT);
+    s_pipeShader = rwpipe::Shader::create(vs, fs);
+    s_pipeShaderNoAT = rwpipe::Shader::create(vs, fsNoAT);
+    s_pipeShaderFullLight = rwpipe::Shader::create(vsFullLight, fs);
+    s_pipeShaderFullLightNoAT = rwpipe::Shader::create(vsFullLight, fsNoAT);
+#endif
 
     return s_pipeShader && s_pipeShaderNoAT && s_pipeShaderFullLight && s_pipeShaderFullLightNoAT;
 }
@@ -135,8 +151,8 @@ void CustomPipeClose()
     if (s_pipeOpenCount <= 0 || --s_pipeOpenCount > 0)
         return;
 
-    rw::gl3::Shader** shaders[] = {&s_pipeShader, &s_pipeShaderNoAT, &s_pipeShaderFullLight, &s_pipeShaderFullLightNoAT};
-    for (rw::gl3::Shader** ppShader : shaders)
+    rwpipe::Shader** shaders[] = {&s_pipeShader, &s_pipeShaderNoAT, &s_pipeShaderFullLight, &s_pipeShaderFullLightNoAT};
+    for (rwpipe::Shader** ppShader : shaders)
     {
         if (*ppShader)
         {
@@ -173,26 +189,26 @@ static void SetCameraNormalMatrix()
         m[10] = pLtm->at.z;
     }
     m[15] = 1.0f;
-    rw::gl3::setUniform(u_pipeCamNormal, m);
+    rwpipe::setUniform(u_pipeCamNormal, m);
 }
 
-void CustomPipeRender(rw::Atomic* pAtomic, rw::gl3::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
+void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
 {
     static const rw::RGBA black = {0, 0, 0, 255};
 
     const uint32 flags = pAtomic->geometry->flags;
-    rw::gl3::setWorldMatrix(pAtomic->getFrame()->getLTM());
-    const int32 vsBits = rw::gl3::lightingCB(pAtomic);
+    rwpipe::setWorldMatrix(pAtomic->getFrame()->getLTM());
+    const int32 vsBits = rwpipe::lightingCB(pAtomic);
     // the original reads d3d's lighting state, which rw's lighting callback turns on for geometry with normals and lights
     const bool lighting = (flags & rw::Geometry::LIGHT) != 0;
     const bool noLighting = !lighting && !(flags & rw::Geometry::PRELIT);
 
     SetCameraNormalMatrix();
-    rw::gl3::setUniform(u_pipeSpecDir, s_specularDir);
+    rwpipe::setUniform(u_pipeSpecDir, s_specularDir);
 
-    rw::gl3::setupVertexInput(pHeader);
+    rwpipe::setupVertexInput(pHeader);
 
-    rw::gl3::InstanceData* pInst = pHeader->inst;
+    rwpipe::InstanceData* pInst = pHeader->inst;
     for (int32 n = pHeader->numMeshes; n > 0; n--, pInst++)
     {
         rw::Material* pMaterial = pInst->material;
@@ -211,66 +227,66 @@ void CustomPipeRender(rw::Atomic* pAtomic, rw::gl3::InstanceDataHeader* pHeader,
         if (noLighting)
         {
             // the original draws these black, with no texture
-            rw::gl3::setMaterial(black, pMaterial->surfaceProps);
-            rw::gl3::setTexture(0, NULL);
+            rwpipe::setMaterial(black, pMaterial->surfaceProps);
+            rwpipe::setTexture(0, NULL);
             params.envMode = PIPE_ENV_NONE;
         }
         else
         {
-            rw::gl3::setMaterial(flags, colour, pMaterial->surfaceProps);
-            rw::gl3::setTexture(0, (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pMaterial->texture : NULL);
+            rwpipe::setMaterial(flags, colour, pMaterial->surfaceProps);
+            rwpipe::setTexture(0, (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pMaterial->texture : NULL);
         }
 
         float env[4] = {(float)params.envMode, params.envFactorDiffuse ? 1.0f : 0.0f, 0.0f, 0.0f};
         float spec[4] = {params.fSpecular, params.fSpecPower, 0.0f, 0.0f};
-        rw::gl3::setUniform(u_pipeEnv, env);
-        rw::gl3::setUniform(u_pipeEnvFactor, params.envFactor);
-        rw::gl3::setUniform(u_pipeEnvXform, params.envXform);
-        rw::gl3::setUniform(u_pipeSpec, spec);
+        rwpipe::setUniform(u_pipeEnv, env);
+        rwpipe::setUniform(u_pipeEnvFactor, params.envFactor);
+        rwpipe::setUniform(u_pipeEnvXform, params.envXform);
+        rwpipe::setUniform(u_pipeSpec, spec);
         if (params.envMode != PIPE_ENV_NONE)
         {
             rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
-            rw::gl3::setTexture(1, params.pEnvTexture);
+            rwpipe::setTexture(1, params.pEnvTexture);
         }
 
         rw::SetRenderState(rw::VERTEXALPHA, pInst->vertexAlpha || pMaterial->color.alpha != 0xFF);
 
         // the specular light is a directional, so it needs the shader with all lights
-        if ((vsBits & rw::gl3::VSLIGHT_MASK) == 0 && params.fSpecular <= 0.0f)
+        if ((vsBits & rwpipe::VSLIGHT_MASK) == 0 && params.fSpecular <= 0.0f)
         {
-            if (rw::gl3::getAlphaTest())
+            if (rwpipe::getAlphaTest())
                 s_pipeShader->use();
             else
                 s_pipeShaderNoAT->use();
         }
         else
         {
-            if (rw::gl3::getAlphaTest())
+            if (rwpipe::getAlphaTest())
                 s_pipeShaderFullLight->use();
             else
                 s_pipeShaderFullLightNoAT->use();
         }
 
-        rw::gl3::drawInst(pHeader, pInst);
+        rwpipe::drawInst(pHeader, pInst);
 
         if (params.envMode != PIPE_ENV_NONE)
-            rw::gl3::setTexture(1, NULL);
+            rwpipe::setTexture(1, NULL);
     }
 
-    rw::gl3::teardownVertexInput(pHeader);
+    rwpipe::teardownVertexInput(pHeader);
 }
 
-rw::gl3::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rw::gl3::InstanceDataHeader*))
+rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*))
 {
     if (!CustomPipeOpen())
         return NULL;
 
-    rw::gl3::ObjPipeline* pipe = rw::gl3::ObjPipeline::create();
+    rwpipe::ObjPipeline* pipe = rwpipe::ObjPipeline::create();
     if (!pipe)
         return NULL;
 
-    pipe->instanceCB = rw::gl3::defaultInstanceCB;
-    pipe->uninstanceCB = rw::gl3::defaultUninstanceCB;
+    pipe->instanceCB = rwpipe::defaultInstanceCB;
+    pipe->uninstanceCB = rwpipe::defaultUninstanceCB;
     pipe->renderCB = renderCB;
     pipe->pluginID = pipeId;
     pipe->pluginData = pipeId;
