@@ -10,6 +10,7 @@
 
 // the GXT's header (two UInt16s, which Load skips) before its first chunk
 #define GXT_HEADER_SIZE 4 // real name unknown
+#define GXT_TABL_ENTRY_SIZE 12 // a table's 8 byte name and 32-bit offset
 
 // the text strings the game builds GXT text in (gGxtString, gGxtString2), CText::Get's empty answer
 // (GxtErrorString), and GxtCharToAscii's and GxtCharToAsciiForSaveLoad's results

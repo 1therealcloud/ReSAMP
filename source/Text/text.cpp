@@ -309,11 +309,17 @@ void CText::Load()
 
     while (!bReadKeyChunk || !bReadTextChunk)
     {
-        ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false);
+        // deviation: a file that ends before its key and text chunks stops the load, the original read on forever
+        if (!ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false))
+            break;
 
         if (Head.Size != 0)
         {
-            // sa-mp: no mission text, the TABL chunk is skipped as any other
+            // sa-mp: no mission text. the original read the TABL chunk's whole entries only, some edited files give it
+            // a size that isn't a multiple of them, and the main table follows the last whole entry
+            if (strncmp(Head.Type, "TABL", sizeof(Head.Type)) == 0)
+                Head.Size = Head.Size / GXT_TABL_ENTRY_SIZE * GXT_TABL_ENTRY_SIZE;
+
             if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
             {
                 KeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
