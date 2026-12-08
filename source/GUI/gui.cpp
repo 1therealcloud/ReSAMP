@@ -94,38 +94,6 @@ static CDXUTDialog* GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, i
     return dialog;
 }
 
-// samp's ClientInitializeDialogResources and ClientInitializeGui
-static void GuiInitialiseDialogs()
-{
-    g_pDialogResources = new CDXUTDialogResourceManager;
-    g_pDialogResources->OnCreateDevice();
-    g_pScoreboardDialog = GuiCreateDialog(GuiScoreboardEvent, 640, 480, 0x960a0a0a, true, false);
-    pScoreBoard->ResetDialogControls(g_pScoreboardDialog);
-    g_pGameUiDialog = GuiCreateDialog(GuiInputEvent, GuiScreenWidth(), GuiScreenHeight(), 0, true, true);
-    g_pSpawnDialog = GuiCreateDialog(GuiSpawnEvent, 310, 40, 0x960a0a0a, false, false);
-    pSpawnScreen->ResetDialogControls(g_pSpawnDialog);
-    pChatWindow->ResetDialogControls(g_pGameUiDialog);
-    pCmdWindow->ResetDialogControls(g_pGameUiDialog);
-    g_pServerDialog = GuiCreateDialog(GuiDialogEvent, 600, 300, 0xdc050505, true, false);
-    pDialog->ResetDialogControls(g_pServerDialog);
-    g_pDownloadDialog = GuiCreateDialog(GuiDownloadEvent, 500, 160, 0xdc050505, false, false);
-    pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
-}
-
-static void GuiShutdownDialogs()
-{
-    CDXUTDialog::ClearFocus();
-    delete g_pScoreboardDialog;
-    delete g_pGameUiDialog;
-    delete g_pSpawnDialog;
-    delete g_pServerDialog;
-    delete g_pDownloadDialog;
-    delete g_pDialogResources;
-    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = g_pDownloadDialog = nullptr;
-    g_pDialogResources = nullptr;
-    CDXUTIMEEditBox::Uninitialize();
-}
-
 // samp's ClientRefreshGuiFonts
 static void GuiRefreshDialogFonts()
 {
@@ -140,11 +108,6 @@ static void GuiRefreshDialogFonts()
 bool GuiIsMenuVisible()
 {
     return FrontEndMenuManager.m_field5c != 0;
-}
-
-bool GuiIsInputActive()
-{
-    return (pCmdWindow && pCmdWindow->IsActive()) || (pDialog && pDialog->IsActive()) || (pScoreBoard && pScoreBoard->m_bToggle);
 }
 
 void GuiInitialise()
@@ -183,7 +146,20 @@ void GuiInitialise()
     // samp makes it once for the process and never frees it
     if (!g_modelPreview)
         g_modelPreview = new CModelPreview;
-    GuiInitialiseDialogs();
+    // samp's ClientInitializeDialogResources and ClientInitializeGui
+    g_pDialogResources = new CDXUTDialogResourceManager;
+    g_pDialogResources->OnCreateDevice();
+    g_pScoreboardDialog = GuiCreateDialog(GuiScoreboardEvent, 640, 480, 0x960a0a0a, true, false);
+    pScoreBoard->ResetDialogControls(g_pScoreboardDialog);
+    g_pGameUiDialog = GuiCreateDialog(GuiInputEvent, GuiScreenWidth(), GuiScreenHeight(), 0, true, true);
+    g_pSpawnDialog = GuiCreateDialog(GuiSpawnEvent, 310, 40, 0x960a0a0a, false, false);
+    pSpawnScreen->ResetDialogControls(g_pSpawnDialog);
+    pChatWindow->ResetDialogControls(g_pGameUiDialog);
+    pCmdWindow->ResetDialogControls(g_pGameUiDialog);
+    g_pServerDialog = GuiCreateDialog(GuiDialogEvent, 600, 300, 0xdc050505, true, false);
+    pDialog->ResetDialogControls(g_pServerDialog);
+    g_pDownloadDialog = GuiCreateDialog(GuiDownloadEvent, 500, 160, 0xdc050505, false, false);
+    pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
     SetupCommands();
     // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (osw)
 }
@@ -192,7 +168,16 @@ void GuiShutdown()
 {
     if (!s_initialised)
         return;
-    GuiShutdownDialogs();
+    CDXUTDialog::ClearFocus();
+    delete g_pScoreboardDialog;
+    delete g_pGameUiDialog;
+    delete g_pSpawnDialog;
+    delete g_pServerDialog;
+    delete g_pDownloadDialog;
+    delete g_pDialogResources;
+    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = g_pDownloadDialog = nullptr;
+    g_pDialogResources = nullptr;
+    CDXUTIMEEditBox::Uninitialize();
     GuiReleaseCursor();
     delete pHelpDialog;
     delete pDownloadWindow;

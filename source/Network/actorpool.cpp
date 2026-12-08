@@ -98,33 +98,6 @@ uint16 CActorPool::FindIDFromGtaPtr(CPed* pGtaPed)
     return INVALID_ACTOR_ID;
 }
 
-// sa-mp's GameTestEntityLineSphere: the ray against a sphere round the entity's bound centre
-static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd, CEntity* pEntity, const CVector& vecCentre, float fScale)
-{
-    if (!pEntity->m_pRwObject)
-        return false;
-    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(pEntity->m_nModelIndex);
-    if (!pModel || !pModel->HasColModel())
-        return false;
-    float fBoundRadius = pModel->GetColModel().GetBoundSphere().m_fRadius;
-    rw::Sphere cameraSphere;
-    cameraSphere.center.x = vecCentre.x;
-    cameraSphere.center.y = vecCentre.y;
-    cameraSphere.center.z = vecCentre.z;
-    cameraSphere.radius = fBoundRadius;
-    if (TheCamera.m_pRwCamera->frustumTestSphere(&cameraSphere) == rw::Camera::SPHEREOUTSIDE)
-        return false;
-    CColLine line(vecOrigin - vecCentre, vecEnd - vecCentre);
-    double dRadius = fBoundRadius;
-    if (dRadius < 0.5)
-        dRadius = 0.5;
-    if (dRadius < 1.0)
-        dRadius *= 1.5;
-    CColSphere sphere;
-    sphere.Set((float)(dRadius * fScale), CVector(0.0f, 0.0f, 0.0f), 0, 0, 0);
-    return CCollision::TestLineSphere(line, sphere);
-}
-
 void CActorPool::ApplyAnimation(uint16 wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
     CPed* pPed = GetAt(wActorID);

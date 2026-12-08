@@ -252,7 +252,7 @@ static void DrawVehicleInfoLabels()
         snprintf(text, sizeof(text), "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f", i,
                  vehicle->GetModelIndex(), vehicle->GetVehicleType(), vehicle->m_nHealth, (unsigned)IsRequiredVehicleModel(vehicle->GetModelIndex()), distance,
                  (unsigned)vehicle->m_nMaxPassengers, position.x, position.y, position.z, net->vecSpawnPos.x, net->vecSpawnPos.y, net->vecSpawnPos.z);
-        pLabel->Draw(&position, text, 0xff358bd4, TRUE, FALSE);
+        pLabel->Draw(&position, text, 0xff358bd4, true, false);
     }
 }
 
@@ -287,7 +287,7 @@ static void DrawCameraTargetLabels()
         char text[257];
         snprintf(text, sizeof(text), formats[kind], (unsigned)id);
         CVector position = entity->GetPosition();
-        pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+        pLabel->Draw(&position, text, 0xffd47b75, true, false);
     }
 }
 

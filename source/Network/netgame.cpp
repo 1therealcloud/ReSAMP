@@ -65,8 +65,6 @@
 
 CNetGame* pNetGame = nullptr;
 
-static void NetProcessMapClick();
-
 // in raknet SocketLayer.cpp, SocketLayer.h clashes with the engine's winsock.h
 void SocketLayerSetDatagramPort(unsigned short port);
 
@@ -75,6 +73,17 @@ static int iRPC_UpdateScoresPingsIPs = 155;
 
 static uint32 dwVehiclePoolCounter = 0;
 static uint32 dwPickupPoolCounter = 0;
+
+// script mission audio slot 1
+static const uint8 SOUND_SLOT = 0;
+
+enum
+{
+    SOUND_NONE,
+    SOUND_LOADING,
+    SOUND_PLAYING,
+};
+static int s_iSoundState = SOUND_NONE;
 
 // auth key table: first 100 bytes of samp.saa entry 0xbaddea6b (logo.png), for when the archive has none
 static const uint8 byteAuthTable[100] = {
@@ -88,17 +97,6 @@ static const uint8 byteAuthTable[100] = {
 static const uint8 byteAuthCode[20] = {
     0xff, 0x25, 0x34, 0x39, 0x4d, 0x00, 0x90, 0x90, 0x90, 0x90, 0x56, 0x57, 0x50, 0x8b, 0x44, 0x24, 0x14, 0x8d, 0x0c, 0x80,
 };
-
-static void DigestToHex(char* szOut, const uint8* pDigest)
-{
-    static const char szHex[] = "0123456789ABCDEF";
-    for (int i = 0; i < 20; i++)
-    {
-        szOut[i * 2] = szHex[pDigest[i] >> 4];
-        szOut[i * 2 + 1] = szHex[pDigest[i] & 15];
-    }
-    szOut[40] = 0;
-}
 
 static void Sha1WordSwapped(const char* szText, uint8* pOut)
 {
@@ -129,7 +127,13 @@ static void GenerateAuthKey(char* szOut, const char* szChallenge)
             value = (uint8)(pTable[round] ^ value ^ byteGroupKeys[i / 5]);
         result[i] = value ^ byteAuthCode[i];
     }
-    DigestToHex(szOut, result);
+    static const char szHex[] = "0123456789ABCDEF";
+    for (int i = 0; i < 20; i++)
+    {
+        szOut[i * 2] = szHex[result[i] >> 4];
+        szOut[i * 2 + 1] = szHex[result[i] & 15];
+    }
+    szOut[40] = 0;
 }
 
 static void GenerateGpci(char (&szOut)[101], const char* szSeed, uint32 dwFactor)
@@ -299,7 +303,12 @@ uint32 CNetGame::GetTime()
 void CNetGame::Process()
 {
     ZoneScoped;
-    NetProcessSound();
+    // starts the mission audio slot once it has loaded, opcodes 03d0, 03d1
+    if (s_iSoundState == SOUND_LOADING && AudioEngine.GetMissionAudioLoadingStatus(SOUND_SLOT) == 1)
+    {
+        AudioEngine.PlayLoadedMissionAudio(SOUND_SLOT);
+        s_iSoundState = SOUND_PLAYING;
+    }
     UpdateNetwork();
     if (!m_pRakClient)
         return;
@@ -1004,17 +1013,6 @@ void NetReadNormQuat(RakNet::BitStream* bs, CGameQuaternion* q)
         q->w = -q->w;
 }
 
-void NetWriteNormQuat(RakNet::BitStream* bs, const CGameQuaternion* q)
-{
-    bs->Write(q->w < 0.0f);
-    bs->Write(q->x < 0.0f);
-    bs->Write(q->y < 0.0f);
-    bs->Write(q->z < 0.0f);
-    bs->Write((unsigned short)(fabsf(q->x) * 65535.0f));
-    bs->Write((unsigned short)(fabsf(q->y) * 65535.0f));
-    bs->Write((unsigned short)(fabsf(q->z) * 65535.0f));
-}
-
 void NetReadVector(RakNet::BitStream* bs, CVector* v)
 {
     float fMagnitude = 0.0f;
@@ -1034,15 +1032,9 @@ void NetReadVector(RakNet::BitStream* bs, CVector* v)
     v->z = ((float)cz * (1.0f / 32767.5f) - 1.0f) * fMagnitude;
 }
 
-void NetWriteVector(RakNet::BitStream* bs, const CVector* v)
+float DistanceToCamera(CEntity* pEntity)
 {
-    float fMagnitude = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
-    bs->Write(fMagnitude);
-    if (fMagnitude <= 0.00001f)
-        return;
-    bs->Write((unsigned short)((v->x / fMagnitude + 1.0f) * 32767.5f));
-    bs->Write((unsigned short)((v->y / fMagnitude + 1.0f) * 32767.5f));
-    bs->Write((unsigned short)((v->z / fMagnitude + 1.0f) * 32767.5f));
+    return (pEntity->GetPosition() - TheCamera.GetPosition()).Magnitude();
 }
 
 // gui input box entry points
@@ -1073,10 +1065,53 @@ void NetSendRcon(const char* szCommand)
     pNetGame->GetRakClient()->Send(&bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
+// gui callbacks, each sends its rpc
+
+static void GuiDialogResponse(uint16 wDialogID, uint8 byteButton, uint16 wListItem, const char* szInput)
+{
+    if (!pNetGame || !pNetGame->GetRakClient())
+        return;
+    // the input goes out in the server's charset
+    char szServerInput[256];
+    PlatUtf8ToServer(szInput ? szInput : "", szServerInput, sizeof(szServerInput));
+    uint8 byteLen = (uint8)(std::min)(strlen(szServerInput), (size_t)255);
+    RakNet::BitStream bs;
+    bs.Write(wDialogID);
+    bs.Write(byteButton);
+    bs.Write(wListItem);
+    bs.Write(byteLen);
+    bs.Write(szServerInput, byteLen);
+    pNetGame->GetRakClient()->RPC(&RPC_DialogResponse, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+static void GuiClickPlayer(uint16 wPlayerID, uint8 byteSource)
+{
+    if (!pNetGame || !pNetGame->GetRakClient())
+        return;
+    RakNet::BitStream bs;
+    bs.Write(wPlayerID);
+    bs.Write(byteSource);
+    pNetGame->GetRakClient()->RPC(&RPC_ClickPlayer, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+static void GuiScoreBoardUpdate()
+{
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED)
+        pNetGame->UpdatePlayerScoresAndPings();
+}
+
+static void GuiClickTextDraw(uint16 wTextDrawID)
+{
+    if (!pNetGame || !pNetGame->GetRakClient())
+        return;
+    RakNet::BitStream bs;
+    bs.Write(wTextDrawID);
+    pNetGame->GetRakClient()->RPC(&RPC_ClickTextDraw, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
 // startup like sa-mp's launcher: -c -h host -p port -n name [-z password]; without them there's no network
 
 static bool bNetStartupDone = false;
-static void NetGuiSetup();
 
 struct NetLaunchArgs
 {
@@ -1135,6 +1170,11 @@ static void ReadCommandLine(NetLaunchArgs& args)
     PlatFree(argv);
 }
 
+static bool IsNetworkLaunch(const NetLaunchArgs& args)
+{
+    return args.bConnect && args.szHost[0] && args.szName[0];
+}
+
 bool NetIsNetworkLaunch()
 {
     static int s_iNetwork = -1;
@@ -1142,7 +1182,7 @@ bool NetIsNetworkLaunch()
     {
         NetLaunchArgs args;
         ReadCommandLine(args);
-        s_iNetwork = args.bConnect && args.szHost[0] && args.szName[0];
+        s_iNetwork = IsNetworkLaunch(args);
     }
     return s_iNetwork != 0;
 }
@@ -1181,27 +1221,26 @@ bool NetHook_StatsLocked()
     return s_bStatsLocked;
 }
 
-// sa-mp's CGame::SetMaxStats: the vehicle (4399d0) and weapon (439940) skill cheats, then 55a070 returns at once
-static void NetSetMaxStats()
+void NetGameStartup()
 {
+    bNetStartupDone = true;
+    NetLaunchArgs args;
+    ReadCommandLine(args);
+    if (!IsNetworkLaunch(args))
+        return;
+    // the gui must exist before the first rpc lands in the chat window
+    GuiInitialise();
+    pDialog->SetResponseHandler(GuiDialogResponse);
+    pScoreBoard->m_pClickProc = GuiClickPlayer;
+    pScoreBoard->m_pUpdateProc = GuiScoreBoardUpdate;
+    pTextDrawSelection->SetClickHandler(GuiClickTextDraw);
+    // sa-mp's CGame::SetMaxStats: the vehicle (4399d0) and weapon (439940) skill cheats, then 55a070 returns at once
     static const uint16 aVehicleStats[] = {160, 223, 229, 230};
     for (uint16 stat : aVehicleStats)
         CStats::SetStatValue(stat, 1000.0f);
     for (uint16 stat = WEAPONTYPE_PISTOL_SKILL; stat <= WEAPONTYPE_SNIPERRIFLE_SKILL; stat++)
         CStats::SetStatValue(stat, 1000.0f);
     s_bStatsLocked = true;
-}
-
-void NetGameStartup()
-{
-    bNetStartupDone = true;
-    NetLaunchArgs args;
-    ReadCommandLine(args);
-    if (!NetIsNetworkLaunch())
-        return;
-    // the gui must exist before the first rpc lands in the chat window
-    NetGuiSetup();
-    NetSetMaxStats();
     pNetGame = new CNetGame(args.szHost, args.iPort, args.szName, args.szPass);
 }
 
@@ -1221,6 +1260,39 @@ void NetGameProcessPedsAfterPreRender()
         return;
     ProcessPedPoses();
     ProcessAttachedObjects();
+}
+
+// sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
+static void NetProcessMapClick()
+{
+    // deviation: the click is read every frame, so one from before the map was opened isn't taken for one on it
+    const bool bClicked = (PlatGetAsyncKeyState(VK_RBUTTON) & 1) != 0;
+    if (!bClicked || !FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c)
+        return;
+    // sa-mp tests 0xba8298, DrawStandardMenus's static background kind that is 0 only on the map screen
+    // (and pc's screen 0x26, which this menu has not got)
+    if (!FrontEndMenuManager.IsOnMapScreen())
+        return;
+    // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), traces 1 to 174 as sa-mp scans them
+    int iFound = -1;
+    for (int i = 1; i < NUM_RADAR_TRACES; i++)
+    {
+        const sRadarTrace& t = CRadar::ms_RadarTrace[i];
+        if (t.bBright && t.bTrackingBlip && !t.bShortRange && !t.bFriendly && !t.bBlipRemain && !t.bBlipFade && !t.nCoordBlipAppearance &&
+            t.nBlipDisplayFlag == BLIPDISPLAY_BLIPONLY && t.BlipType == BLIPTYPE_COORDS)
+            iFound = i;
+    }
+    // sa-mp sends uninitialised coordinates when nothing matches, we send nothing
+    if (iFound < 0)
+        return;
+    float fX = CRadar::ms_RadarTrace[iFound].position.x;
+    float fY = CRadar::ms_RadarTrace[iFound].position.y;
+    float fZ = CWorld::FindGroundZForCoord(fX, fY) + 2.0f;
+    RakNet::BitStream bs;
+    bs.Write(fX);
+    bs.Write(fY);
+    bs.Write(fZ);
+    pNetGame->GetRakClient()->RPC(&RPC_MapMarker, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // sa-mp's Present hook, every frame, the menu's too
@@ -1359,102 +1431,6 @@ void NetGetStatisticsString(char* buffer, int size)
     PlatStrCopy(buffer, size, szBuf);
 }
 
-// gui callbacks, each sends its rpc
-
-static void GuiDialogResponse(uint16 wDialogID, uint8 byteButton, uint16 wListItem, const char* szInput)
-{
-    if (!pNetGame || !pNetGame->GetRakClient())
-        return;
-    // the input goes out in the server's charset
-    char szServerInput[256];
-    PlatUtf8ToServer(szInput ? szInput : "", szServerInput, sizeof(szServerInput));
-    uint8 byteLen = (uint8)(std::min)(strlen(szServerInput), (size_t)255);
-    RakNet::BitStream bs;
-    bs.Write(wDialogID);
-    bs.Write(byteButton);
-    bs.Write(wListItem);
-    bs.Write(byteLen);
-    bs.Write(szServerInput, byteLen);
-    pNetGame->GetRakClient()->RPC(&RPC_DialogResponse, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
-}
-
-static void GuiClickPlayer(uint16 wPlayerID, uint8 byteSource)
-{
-    if (!pNetGame || !pNetGame->GetRakClient())
-        return;
-    RakNet::BitStream bs;
-    bs.Write(wPlayerID);
-    bs.Write(byteSource);
-    pNetGame->GetRakClient()->RPC(&RPC_ClickPlayer, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
-}
-
-static void GuiScoreBoardUpdate()
-{
-    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED)
-        pNetGame->UpdatePlayerScoresAndPings();
-}
-
-static void GuiClickTextDraw(uint16 wTextDrawID)
-{
-    if (!pNetGame || !pNetGame->GetRakClient())
-        return;
-    RakNet::BitStream bs;
-    bs.Write(wTextDrawID);
-    pNetGame->GetRakClient()->RPC(&RPC_ClickTextDraw, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
-}
-
-// sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
-static void NetProcessMapClick()
-{
-    // deviation: the click is read every frame, so one from before the map was opened isn't taken for one on it
-    const bool bClicked = (PlatGetAsyncKeyState(VK_RBUTTON) & 1) != 0;
-    if (!bClicked || !FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c)
-        return;
-    // sa-mp tests 0xba8298, DrawStandardMenus's static background kind that is 0 only on the map screen
-    // (and pc's screen 0x26, which this menu has not got)
-    if (!FrontEndMenuManager.IsOnMapScreen())
-        return;
-    // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), traces 1 to 174 as sa-mp scans them
-    int iFound = -1;
-    for (int i = 1; i < NUM_RADAR_TRACES; i++)
-    {
-        const sRadarTrace& t = CRadar::ms_RadarTrace[i];
-        if (t.bBright && t.bTrackingBlip && !t.bShortRange && !t.bFriendly && !t.bBlipRemain && !t.bBlipFade && !t.nCoordBlipAppearance &&
-            t.nBlipDisplayFlag == BLIPDISPLAY_BLIPONLY && t.BlipType == BLIPTYPE_COORDS)
-            iFound = i;
-    }
-    // sa-mp sends uninitialised coordinates when nothing matches, we send nothing
-    if (iFound < 0)
-        return;
-    float fX = CRadar::ms_RadarTrace[iFound].position.x;
-    float fY = CRadar::ms_RadarTrace[iFound].position.y;
-    float fZ = CWorld::FindGroundZForCoord(fX, fY) + 2.0f;
-    RakNet::BitStream bs;
-    bs.Write(fX);
-    bs.Write(fY);
-    bs.Write(fZ);
-    pNetGame->GetRakClient()->RPC(&RPC_MapMarker, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
-}
-
-static void NetGuiSetup()
-{
-    GuiInitialise();
-    pDialog->SetResponseHandler(GuiDialogResponse);
-    pScoreBoard->m_pClickProc = GuiClickPlayer;
-    pScoreBoard->m_pUpdateProc = GuiScoreBoardUpdate;
-    pTextDrawSelection->SetClickHandler(GuiClickTextDraw);
-}
-
-// script mission audio slot 1
-static const uint8 SOUND_SLOT = 0;
-
-enum
-{
-    SOUND_NONE,
-    SOUND_LOADING,
-    SOUND_PLAYING,
-};
-static int s_iSoundState = SOUND_NONE;
 static bool s_bOutdoorAmbienceDisabled = false;
 
 bool NetHook_OutdoorAmbienceDisabled()
@@ -1492,15 +1468,5 @@ void NetPlaySound(int iSound, const CVector& vecPos)
         AudioEngine.PreloadMissionAudio(SOUND_SLOT, (tAudioEvent)iSound);
         AudioEngine.SetMissionAudioPosition(SOUND_SLOT, vecSound);
         s_iSoundState = SOUND_LOADING;
-    }
-}
-
-void NetProcessSound()
-{
-    // opcodes 03d0, 03d1
-    if (s_iSoundState == SOUND_LOADING && AudioEngine.GetMissionAudioLoadingStatus(SOUND_SLOT) == 1)
-    {
-        AudioEngine.PlayLoadedMissionAudio(SOUND_SLOT);
-        s_iSoundState = SOUND_PLAYING;
     }
 }

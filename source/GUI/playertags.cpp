@@ -21,18 +21,6 @@ static const float s_distanceHeight = 0.0475f;
 static const float s_heightLift = 0.2f;
 static const float s_fillScale = 0.38461539f;
 
-CPlayerTags::CPlayerTags() {}
-
-CPlayerTags::~CPlayerTags() {}
-
-void CPlayerTags::BeginHealthBar() {}
-
-void CPlayerTags::EndHealthBar() {}
-
-void CPlayerTags::BeginLabel() {}
-
-void CPlayerTags::EndLabel() {}
-
 static bool ProjectTag(const CVector* position, float distance, float* x, float* y)
 {
     rw::V3d point = {position->x, position->y, position->z + distance * s_distanceHeight + s_heightLift};
@@ -149,12 +137,9 @@ void ClientDrawPlayerTags()
         return;
     CPlayerPool* players = pNetGame->GetPlayerPool();
 
-    pPlayerTags->BeginHealthBar();
     for (int i = 0; i < count; i++)
         pPlayerTags->DrawHealthBar(&tagged[i].position, tagged[i].remote->GetReportedHealth(), tagged[i].remote->GetReportedArmour(), tagged[i].distance);
-    pPlayerTags->EndHealthBar();
 
-    pPlayerTags->BeginLabel();
     for (int i = 0; i < count; i++)
     {
         // a utf-8 name of up to 24 characters and the id
@@ -163,5 +148,4 @@ void ClientDrawPlayerTags()
         pPlayerTags->DrawLabel(&tagged[i].position, name, tagged[i].remote->GetPlayerColorAsARGB(), tagged[i].distance, pNetGame->ShowNameTagStatus(),
                                tagged[i].remote->IsPaused() ? 2 : 0);
     }
-    pPlayerTags->EndLabel();
 }

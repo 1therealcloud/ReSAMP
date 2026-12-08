@@ -100,6 +100,6 @@ void CChatBubble::Draw()
         float camDist = (ped->GetPosition() - TheCamera.GetPosition()).Magnitude();
         int extra = entry->rows - 1;
         CVector position(bone.x, bone.y, bone.z + camDist * (extra * 0.0125f + 0.065f) + extra * 0.02f + 0.2f);
-        pLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
+        pLabel->Draw(&position, entry->text, entry->color, true, false);
     }
 }

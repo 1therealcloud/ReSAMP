@@ -49,14 +49,7 @@
 
 #include <string.h>
 
-extern CNetGame* pNetGame;
-
 #define SCRIPT_BS RakNet::BitStream bsData(rpcParams->input, (rpcParams->numberOfBitsOfData / 8) + 1, false)
-
-static CPlayerPed* LocalPed()
-{
-    return GetLocalPed();
-}
 
 static CLocalPlayer* LocalPlayer()
 {
@@ -151,7 +144,7 @@ static void ScrSetPlayerPos(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
     LocalPlayer()->ClearSurfing();
@@ -167,7 +160,7 @@ static void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
     bsData.Read(vecPos.z);
     // 02ce GET_GROUND_Z_FOR_3D_COORD: the ground below the given point
     vecPos.z = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, nullptr, nullptr) + 1.5f;
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
     LocalPlayer()->ClearSurfing();
@@ -179,7 +172,7 @@ static void ScrSetPlayerHealth(RPCParameters* rpcParams)
     SCRIPT_BS;
     float fHealth;
     bsData.Read(fHealth);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->m_nHealth = fHealth;
 }
@@ -189,7 +182,7 @@ static void ScrSetPlayerArmour(RPCParameters* rpcParams)
     SCRIPT_BS;
     float fArmour;
     bsData.Read(fArmour);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->m_nArmour = fArmour;
 }
@@ -244,14 +237,14 @@ static void ScrSetPlayerFacingAngle(RPCParameters* rpcParams)
     SCRIPT_BS;
     float fAngle;
     bsData.Read(fAngle);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->SetHeadingDeg(fAngle);
 }
 
 static void ScrResetPlayerWeapons(RPCParameters* rpcParams)
 {
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->ClearWeapons();
 }
@@ -263,7 +256,7 @@ static void ScrGivePlayerWeapon(RPCParameters* rpcParams)
     bsData.Read(iWeapon);
     bsData.Read(iAmmo);
     // sa-mp's CPed::GiveWeapon: unknown ids refused, so no weapon info lookup past the table
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->GiveAndArmWeapon(iWeapon, iAmmo);
 }
@@ -273,7 +266,7 @@ static void ScrSetPlayerArmedWeapon(RPCParameters* rpcParams)
     SCRIPT_BS;
     int iWeapon;
     bsData.Read(iWeapon);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (iWeapon >= 0 && iWeapon < 47 && pPed)
         pPed->SetArmedWeapon(iWeapon);
 }
@@ -285,7 +278,7 @@ static void ScrSetPlayerAmmo(RPCParameters* rpcParams)
     uint16 wAmmo;
     bsData.Read(byteWeapon);
     bsData.Read(wAmmo);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
     // sa-mp's CPed::SetWeaponAmmo: only the first slot holding that weapon, total ammo only
@@ -339,7 +332,7 @@ static void ScrSetPlayerFightingStyle(RPCParameters* rpcParams)
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     CPed* pPed = nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        pPed = LocalPed();
+        pPed = GetLocalPed();
     else if (CRemotePlayer* pRemote = pPlayerPool->GetAt(wPlayerID))
         pPed = pRemote->GetPlayerPed();
     // as COMMAND_GIVE_MELEE_ATTACK_TO_CHAR(style, 6); sa-mp styles are the melee combo ids
@@ -383,7 +376,7 @@ static void ScrSetPlayerSkin(RPCParameters* rpcParams)
     CPed* pPed = nullptr;
     // sa-mp compares the whole dword with the local id
     if (dwPlayerID == pPlayerPool->GetLocalPlayerID())
-        pPed = LocalPed();
+        pPed = GetLocalPed();
     else if (CRemotePlayer* pRemote = pPlayerPool->GetAt((uint16)dwPlayerID))
         pPed = pRemote->GetPlayerPed();
     if (pPed)
@@ -432,7 +425,7 @@ static void ScrSetPlayerVelocity(RPCParameters* rpcParams)
     bsData.Read(vecSpeed.x);
     bsData.Read(vecSpeed.y);
     bsData.Read(vecSpeed.z);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
     // sa-mp sets the ped's speed only (never the vehicle's), flipping the standing bits first so it lifts off
@@ -452,7 +445,7 @@ static void ScrSetPlayerInterior(RPCParameters* rpcParams)
     // as COMMAND_SET_AREA_VISIBLE + COMMAND_SET_CHAR_AREA_VISIBLE
     CGame::currArea = byteInterior;
     CStreaming::RemoveBuildingsNotInArea(byteInterior);
-    if (CPlayerPed* pPed = LocalPed())
+    if (CPlayerPed* pPed = GetLocalPed())
     {
         pPed->SetAreaCode(byteInterior);
         // 04e4 REQUEST_COLLISION at the ped
@@ -524,7 +517,7 @@ static void ScrSetPlayerShopName(RPCParameters* rpcParams)
     // sa-mp points the ped's last entry exit at the name so the shop code (ammunation etc) reads it as the title;
     // here a zeroed entry exit (area 0, no link) carries the name instead of a raw string
     static CEntryExit s_ShopEntryExit;
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
     if (szShop[0])
@@ -641,7 +634,7 @@ static void ScrApplyAnimation(RPCParameters* rpcParams)
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     CPed* pPed = nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        pPed = LocalPed();
+        pPed = GetLocalPed();
     else if (CRemotePlayer* pRemote = pPlayerPool->GetAt(wPlayerID))
     {
         pPed = pRemote->GetPlayerPed();
@@ -660,7 +653,7 @@ static void ScrClearAnimations(RPCParameters* rpcParams)
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     CPed* pPed = nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        pPed = LocalPed();
+        pPed = GetLocalPed();
     else if (CRemotePlayer* pRemote = pPlayerPool->GetAt(wPlayerID))
     {
         pPed = pRemote->GetPlayerPed();
@@ -938,7 +931,7 @@ static void ScrAttachObjectToPlayer(RPCParameters* rpcParams)
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     CPed* pPed = nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        pPed = LocalPed();
+        pPed = GetLocalPed();
     else if (CRemotePlayer* pRemote = pPlayerPool->GetAt(wPlayerID))
         pPed = pRemote->GetPlayerPed();
     if (!pPed)
@@ -1230,7 +1223,7 @@ static void ScrSetVehicleVelocity(RPCParameters* rpcParams)
     bsData.Read(vecSpeed.x);
     bsData.Read(vecSpeed.y);
     bsData.Read(vecSpeed.z);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pPed || !pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
         return;
     if (byteType == 0)
@@ -1262,7 +1255,7 @@ static void ScrPutPlayerInVehicle(RPCParameters* rpcParams)
     bsData.Read(wVehicleID);
     bsData.Read(byteSeat);
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pVehicle || !pPed)
         return;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
@@ -1273,7 +1266,7 @@ static void ScrPutPlayerInVehicle(RPCParameters* rpcParams)
 static void ScrRemovePlayerFromVehicle(RPCParameters* rpcParams)
 {
     // sa-mp's CPed::ExitVehicle: the ped climbs out (TASK_LEAVE_CAR), no warp
-    CPlayerPed* pPed = LocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->ExitVehicle();
 }

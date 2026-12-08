@@ -384,15 +384,6 @@ void NetCarModEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 
 static_assert(offsetof(CColModel, m_level) == 0x28, "CColModel::m_level gta_sa offset");
 static_assert(sizeof(CPhysical::CPhysicalFlags) == 4, "CPhysical flags are one dword");
 
-static void GetColModelImage(const CColModel* pCol, uint8 (&image)[0x30])
-{
-    // the bounds and the flag bytes are the same in both layouts, the data pointer keeps its low dword
-    uint32 dwColData = (uint32)(uintptr_t)pCol->m_pColData;
-    memset(image, 0, sizeof(image));
-    memcpy(image, pCol, 0x2c);
-    memcpy(image + 0x2c, &dwColData, 4);
-}
-
 // bitfield order is the compiler's choice and can't be checked at compile time before c++20: msvc puts
 // bExtraHeavy in bit 0 and bCarriedByRope in bit 31, which is what the server gets for type 2
 static bool PhysicalFlagsLayoutIsOriginal()
@@ -430,14 +421,6 @@ static uint8 ChecksumImage(const uint8* pImage, size_t imageSize, uint16 wOffset
     uint8 buffer[512] = {};
     memcpy(buffer, pImage, imageSize);
     return ClientCheckChecksum(buffer + wOffset, wLength);
-}
-
-static uint8 ChecksumMemory(const void* pBase, uint16 wOffset, uint16 wLength)
-{
-    const uint8* pData = (const uint8*)pBase + wOffset;
-    if (!PlatIsReadable(pData, wLength))
-        return 0;
-    return ClientCheckChecksum(pData, wLength);
 }
 
 static void ClientCheck(RPCParameters* p)
@@ -494,13 +477,13 @@ static void ClientCheck(RPCParameters* p)
                 if (LoadModel((int)dwArg))
                 {
                     CBaseModelInfo* pInfo = CModelInfo::GetModelInfo((int)dwArg);
-                    CColModel* pCol = &pInfo->GetColModel();
-                    if (pCol)
-                    {
-                        uint8 image[0x30];
-                        GetColModelImage(pCol, image);
-                        byteResult = ChecksumImage(image, sizeof(image), wOffset, wLength);
-                    }
+                    const CColModel& col = pInfo->GetColModel();
+                    // the bounds and the flag bytes are the same in both layouts, the data pointer keeps its low dword
+                    uint32 dwColData = (uint32)(uintptr_t)col.m_pColData;
+                    uint8 image[0x30] = {};
+                    memcpy(image, &col, 0x2c);
+                    memcpy(image + 0x2c, &dwColData, 4);
+                    byteResult = ChecksumImage(image, sizeof(image), wOffset, wLength);
                     if (!pInfo->GetNumRefs())
                         CStreaming::SetMissionDoesntRequireModel((int)dwArg);
                 }
@@ -508,11 +491,15 @@ static void ClientCheck(RPCParameters* p)
             SendClientCheckResponse(0x47, dwArg, byteResult);
             break;
         case 5: // gta_sa.exe memory: our image is not the original's, so this only hashes what is mapped there
+        {
             if (dwArg < 0x400000 || dwArg > 0x856E00)
                 return;
-            byteResult = ChecksumMemory((void*)(uintptr_t)dwArg, wOffset, wLength);
+            const uint8* pData = (const uint8*)(uintptr_t)dwArg + wOffset;
+            if (PlatIsReadable(pData, wLength))
+                byteResult = ClientCheckChecksum(pData, wLength);
             SendClientCheckResponse(5, dwArg, byteResult);
             break;
+        }
         case 0x45: // samp.dll memory
             if (dwArg > 800000)
                 return;

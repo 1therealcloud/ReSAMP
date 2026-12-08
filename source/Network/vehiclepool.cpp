@@ -52,8 +52,7 @@ static float DistToLocalPed(CVehicle* pVehicle)
     CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return 99999.0f;
-    CVector d = pVehicle->GetPosition() - pPed->GetPosition();
-    return sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    return (pVehicle->GetPosition() - pPed->GetPosition()).Magnitude();
 }
 
 void CNetVehiclePool::SetTires(uint16 VehicleID, uint8 byteTires)

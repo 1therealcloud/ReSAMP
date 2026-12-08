@@ -114,3 +114,6 @@ private:
     bool m_bObjectSlotState[MAX_OBJECTS];
     int m_iLastObjectId;
 };
+
+// sa-mp's GameNormalizeAngle: one 360 step towards -180..180
+float NormalizeAngle(float fAngle);

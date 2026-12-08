@@ -40,24 +40,9 @@ static const float OBJECT_EDIT_ROTATION_FACTOR = 10.0f;
 static const float OBJECT_EDIT_MUTATION_STEP = 0.1f;
 static const uint32 s_axisColors[3] = {0xff9999cc, 0xffcc9999, 0xff99cc99};
 
-// samp's GameNormalizeAngle
-static float NormalizeAngle(float angle)
-{
-    if (angle > 180.0f)
-        angle -= 360.0f;
-    if (angle < -180.0f)
-        angle += 360.0f;
-    return angle;
-}
-
 static CNetObjectPool* GetObjectPool()
 {
     return pNetGame ? pNetGame->GetObjectPool() : nullptr;
-}
-
-static float DistanceToCamera(CEntity* entity)
-{
-    return (entity->GetPosition() - TheCamera.GetPosition()).Magnitude();
 }
 
 // samp: holding sprint gives the mouse back to the camera
@@ -195,7 +180,7 @@ void CObjectSelection::DrawLabels()
     char text[256];
     snprintf(text, sizeof(text), "[id: %d, type: %d]\nDistance: %.2fm\n", (int)m_wObjectId, (int)object->GetModelIndex(), distance);
     CVector position = object->GetPosition();
-    pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+    pLabel->Draw(&position, text, 0xffd47b75, true, false);
 }
 
 void CObjectSelection::SendNotification()

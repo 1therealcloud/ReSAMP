@@ -133,7 +133,7 @@ static void StopMotion(NetObject* pNet)
     pNet->bIsMoving = false;
 }
 
-static float NormalizeAngle(float fAngle)
+float NormalizeAngle(float fAngle)
 {
     double dAngle = fAngle;
     if (dAngle > 180.0)

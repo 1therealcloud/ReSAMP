@@ -22,6 +22,7 @@ class CLabelPool;
 class CGangZonePool;
 class CMenuPool;
 class CActorPool;
+class CEntity;
 
 #define NETGAME_VERSION 4057 // 0.3.7
 #define NETGAME_CLIENT_VERSION_STRING "0.3.7-R5"
@@ -254,9 +255,10 @@ void NetGetStatisticsString(char* buffer, int size);
 
 // shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)
 void NetReadNormQuat(RakNet::BitStream* bs, CGameQuaternion* q);
-void NetWriteNormQuat(RakNet::BitStream* bs, const CGameQuaternion* q);
 void NetReadVector(RakNet::BitStream* bs, CVector* v);
-void NetWriteVector(RakNet::BitStream* bs, const CVector* v);
+
+// sa-mp's FindInRay camera distance
+float DistanceToCamera(CEntity* pEntity);
 
 // chat entry points used by the gui input box
 void NetSendChat(const char* szText);
@@ -265,5 +267,3 @@ void NetSendRcon(const char* szCommand);
 
 // sa-mp's CAudio::Play: ambience tracks, one-off sounds and the mission audio slot by sound id
 void NetPlaySound(int iSound, const CVector& vecPos);
-// starts the mission audio slot once it has loaded
-void NetProcessSound();

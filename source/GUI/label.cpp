@@ -9,19 +9,9 @@
 
 CLabel* pLabel;
 
-CLabel::CLabel() {}
-
-CLabel::~CLabel() {}
-
-bool CLabel::HasLineOfSight(float x, float y, float z)
-{
-    CVector target(x, y, z);
-    return CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), target, true, false, false, true, false, false, false);
-}
-
 void CLabel::Draw(const CVector* position, const char* text, uint32 color, bool shadow, bool testLOS)
 {
-    if (testLOS && !HasLineOfSight(position->x, position->y, position->z))
+    if (testLOS && !CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), *position, true, false, false, true, false, false, false))
         return;
     rw::V3d world = {position->x, position->y, position->z};
     float sx, sy;

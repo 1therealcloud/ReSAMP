@@ -137,12 +137,6 @@ static uint16 ResolveDamagePlayer(CEntity* pEntity)
     return INVALID_PLAYER_ID;
 }
 
-static void PlaySound(int iSound)
-{
-    // opcode 018c
-    NetPlaySound(iSound, CVector(0.0f, 0.0f, 0.0f));
-}
-
 CLocalPlayer::CLocalPlayer()
 {
     m_dwPlayerColor = 0;
@@ -1058,12 +1052,6 @@ void CLocalPlayer::UpdateWeapons()
     }
 }
 
-// sa-mp's CVehiclePool/CPlayerPool/CActorPool/CObjectPool::FindInRay
-static float DistanceToCamera(CEntity* pEntity)
-{
-    return (pEntity->GetPosition() - TheCamera.GetPosition()).Magnitude();
-}
-
 // sa-mp's GameTestEntityLineSphere with the camera check on
 static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd, CEntity* pEntity, const CVector& vecCentre, float fScale)
 {
@@ -1083,21 +1071,24 @@ static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd
     return CCollision::TestLineSphere(line, sphere);
 }
 
-static uint16 FindVehicleInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
+// sa-mp's CVehiclePool/CPlayerPool/CActorPool::FindInRay: the closest entity of ids 0..iLastId whose sphere the ray hits,
+// getEntity gives nullptr for the ids to skip
+template <typename GetEntity>
+static uint16 FindEntityInRay(int iLastId, uint16 wInvalid, float fScale, float fMaxCameraDistance, const CVector& vecOrigin,
+                              const CVector& vecEnd, GetEntity getEntity)
 {
-    CNetVehiclePool* pPool = pNetGame->GetVehiclePool();
-    uint16 wSelected = INVALID_VEHICLE_ID;
+    uint16 wSelected = wInvalid;
     float fClosest = 100000.0f;
-    for (int i = 0; i <= pPool->GetLastVehicleId(); i++)
+    for (int i = 0; i <= iLastId; i++)
     {
-        CVehicle* pVehicle = pPool->GetAt((uint16)i);
-        if (!pVehicle || !(DistanceToCamera(pVehicle) < fMaxCameraDistance) || pVehicle->pDriver)
+        CEntity* pEntity = getEntity((uint16)i);
+        if (!pEntity || !(DistanceToCamera(pEntity) < fMaxCameraDistance))
             continue;
         CVector vecCentre;
-        pVehicle->GetBoundCentre(vecCentre);
-        if (!TestEntityLineSphere(vecOrigin, vecEnd, pVehicle, vecCentre, 1.0f))
+        pEntity->GetBoundCentre(vecCentre);
+        if (!TestEntityLineSphere(vecOrigin, vecEnd, pEntity, vecCentre, fScale))
             continue;
-        float fDist = (pVehicle->GetPosition() - vecOrigin).Magnitude();
+        float fDist = (pEntity->GetPosition() - vecOrigin).Magnitude();
         if (fDist < fClosest)
         {
             fClosest = fDist;
@@ -1105,55 +1096,32 @@ static uint16 FindVehicleInRay(float fMaxCameraDistance, const CVector& vecOrigi
         }
     }
     return wSelected;
+}
+
+static uint16 FindVehicleInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
+{
+    CNetVehiclePool* pPool = pNetGame->GetVehiclePool();
+    return FindEntityInRay(pPool->GetLastVehicleId(), INVALID_VEHICLE_ID, 1.0f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* {
+        // only empty vehicles
+        CVehicle* pVehicle = pPool->GetAt(wId);
+        return pVehicle && !pVehicle->pDriver ? pVehicle : nullptr;
+    });
 }
 
 static uint16 FindPlayerInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
     CPlayerPool* pPool = pNetGame->GetPlayerPool();
-    uint16 wSelected = INVALID_PLAYER_ID;
-    float fClosest = 100000.0f;
-    for (int i = 0; i <= pPool->GetLastPlayerId(); i++)
-    {
-        CRemotePlayer* pRemote = pPool->GetSlotState((uint16)i) ? pPool->GetAt((uint16)i) : nullptr;
-        CPed* pPed = pRemote ? pRemote->GetPlayerPed() : nullptr;
-        if (!pPed || !(DistanceToCamera(pPed) < fMaxCameraDistance))
-            continue;
-        CVector vecCentre;
-        pPed->GetBoundCentre(vecCentre);
-        if (!TestEntityLineSphere(vecOrigin, vecEnd, pPed, vecCentre, 1.5f))
-            continue;
-        float fDist = (pPed->GetPosition() - vecOrigin).Magnitude();
-        if (fDist < fClosest)
-        {
-            fClosest = fDist;
-            wSelected = (uint16)i;
-        }
-    }
-    return wSelected;
+    return FindEntityInRay(pPool->GetLastPlayerId(), INVALID_PLAYER_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* {
+        CRemotePlayer* pRemote = pPool->GetSlotState(wId) ? pPool->GetAt(wId) : nullptr;
+        return pRemote ? pRemote->GetPlayerPed() : nullptr;
+    });
 }
 
 static uint16 FindActorInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
     CActorPool* pPool = pNetGame->GetActorPool();
-    uint16 wSelected = INVALID_ACTOR_ID;
-    float fClosest = 100000.0f;
-    for (int i = 0; i <= pPool->GetLastActorId(); i++)
-    {
-        CPed* pPed = pPool->GetAt((uint16)i);
-        if (!pPed || !(DistanceToCamera(pPed) < fMaxCameraDistance))
-            continue;
-        CVector vecCentre;
-        pPed->GetBoundCentre(vecCentre);
-        if (!TestEntityLineSphere(vecOrigin, vecEnd, pPed, vecCentre, 1.5f))
-            continue;
-        float fDist = (pPed->GetPosition() - vecOrigin).Magnitude();
-        if (fDist < fClosest)
-        {
-            fClosest = fDist;
-            wSelected = (uint16)i;
-        }
-    }
-    return wSelected;
+    return FindEntityInRay(pPool->GetLastActorId(), INVALID_ACTOR_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd,
+                           [pPool](uint16 wId) -> CEntity* { return pPool->GetAt(wId); });
 }
 
 static uint16 FindObjectInRay(float fMaxDistance, const CVector& vecOrigin, const CVector& vecEnd)
@@ -1438,7 +1406,8 @@ void CLocalPlayer::SelectNextClass()
         return;
     m_bClearedToSpawn = false;
     m_iSelectedClass = m_iSelectedClass >= iSpawns - 1 ? 0 : m_iSelectedClass + 1;
-    PlaySound(1052);
+    // opcode 018c
+    NetPlaySound(1052, CVector(0.0f, 0.0f, 0.0f));
     RequestClass(m_iSelectedClass);
 }
 
@@ -1450,7 +1419,8 @@ void CLocalPlayer::SelectPrevClass()
         return;
     m_bClearedToSpawn = false;
     m_iSelectedClass = (m_iSelectedClass <= 0 ? iSpawns : m_iSelectedClass) - 1;
-    PlaySound(1053);
+    // opcode 018c
+    NetPlaySound(1053, CVector(0.0f, 0.0f, 0.0f));
     RequestClass(m_iSelectedClass);
 }
 
