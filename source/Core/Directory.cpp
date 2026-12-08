@@ -86,6 +86,14 @@ bool CDirectory::FindItem(const char* pFilename, uint32& posn, uint32& size)
     return false;
 }
 
+uint32 CDirectory::GetLargestItemSize() const
+{
+    uint32 largest = 0;
+    for (int32 i = 0; i < m_number; i++)
+        largest = MAX(largest, (uint32)m_pDirInfo[i].size);
+    return largest;
+}
+
 bool CDirectory::FindItem(uint32 key, uint32& posn, uint32& size)
 {
     int32 i;

@@ -17,7 +17,8 @@ class CPedClothesDesc;
 class CClothesBuilder
 {
 public:
-    static void LoadCdDirectory();
+    // the directory read again, its largest entry's size in sectors returned
+    static uint32 LoadCdDirectory();
     static bool RequestGeometry(int32 index, uint32 key);
     // a clothes texture into the next special txd slot
     static int32 RequestTexture(uint32 key);

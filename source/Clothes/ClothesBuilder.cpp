@@ -116,10 +116,11 @@ void CClothesBuilder::ConstructTextures(rw::TexDictionary* pTargetTxd, uint32* p
     }
 }
 
-void CClothesBuilder::LoadCdDirectory()
+uint32 CClothesBuilder::LoadCdDirectory()
 {
     gPlayerImageDir.Init(PLAYER_IMG_MAX_ENTRIES, directoryBuffer);
     gPlayerImageDir.ReadDirFile("MODELS\\PLAYER.IMG");
+    return gPlayerImageDir.GetLargestItemSize();
 }
 
 // deviation: a part missing from player.img isn't requested, the original streamed its stack garbage

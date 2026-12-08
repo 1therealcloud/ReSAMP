@@ -28,6 +28,8 @@ public:
     void ReadDirFile(const char* pFilename);
     bool FindItem(const char* pFilename, uint32& posn, uint32& size);
     bool FindItem(uint32 key, uint32& posn, uint32& size);
+    // the largest entry's size in sectors
+    uint32 GetLargestItemSize() const;
     CDirectory::DirectoryInfo* FindItem(const char* pFilename);
     void Empty()
     {
