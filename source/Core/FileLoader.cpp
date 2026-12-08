@@ -1121,14 +1121,6 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
     int32 lineNum = 0;
     IDELoadingStatus status = LOADING_NOTHING;
     int32 currentMlo = 0;
-    int32 pathNode = -1, pathId;
-    int32 pathType;
-    enum PathTypeEnum
-    {
-        LOADING_PED_PATH,
-        LOADING_CAR_PATH,
-        LOADING_WATER_PATH,
-    };
     int32 maxIndex = -1;
     int32 minIndex = 0x7ffffff;
     int32 index;
@@ -1199,24 +1191,7 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
                     index = LoadPedObject(pLine);
                     break;
                 case LOADING_PATHS:
-                    if (pathNode == -1)
-                    {
-                        pathId = LoadPathHeader(pLine, pathType);
-                        pathNode = 0;
-                    }
-                    else
-                    {
-                        if (pathType == LOADING_PED_PATH)
-                            LoadPedPathNode(pLine, pathId, pathNode);
-                        else if (pathType == LOADING_CAR_PATH)
-                            LoadCarPathNode(pLine, pathId, pathNode, false);
-                        else if (pathType == LOADING_WATER_PATH)
-                            LoadCarPathNode(pLine, pathId, pathNode, true);
-                        pathNode++;
-                        // a path is its header line and 12 node lines
-                        if (pathNode == 12)
-                            pathNode = -1;
-                    }
+                    // the path sections are skipped, nodes*.dat has the nodes
                     break;
                 case LOADING_2DEFFECTS:
                     Load2dEffect(pLine);
@@ -1424,53 +1399,6 @@ int32 CFileLoader::LoadAnimatedClumpObject(const char* pLine)
     if (strcmp(animFileName, "null"))
         pModel->SetIsAnimated(true);
     return id;
-}
-
-int32 CFileLoader::LoadPathHeader(const char* pLine, int32& type)
-{
-    char PathName[21 * sizeof(char*)];
-    int32 nPathIndex;
-
-    sscanf(pLine, "%d %d %s", &type, &nPathIndex, PathName);
-    return nPathIndex;
-}
-
-void CFileLoader::LoadPedPathNode(const char* pLine, int32 pathId, int32 nodeId)
-{
-    int32 type, linkedTo, linkType, lanesIn, lanesOut, speed, flags, special;
-    float x, y, z, width, density;
-    int32 numArgs;
-
-    density = 1.0f;
-    special = 0;
-
-    numArgs = sscanf(pLine, "%d %d %d %f %f %f %f %d %d %d %d %f %d", &type, &linkedTo, &linkType, &x, &y, &z, &width, &lanesIn, &lanesOut, &speed, &flags, &density, &special);
-
-    if (pathId == -1)
-        ThePaths.StoreDetachedNodeInfoPed(nodeId, type, linkedTo, (int16)x, (int16)y, (int16)z, width, linkType, flags & 1, flags & 4, density * 15.0f, flags & 0x800, special,
-                                          false);
-    else
-        ThePaths.StoreNodeInfoPed(pathId, nodeId, type, linkedTo, x, y, z, width, linkType, density * 15.0f, special, 0);
-}
-
-void CFileLoader::LoadCarPathNode(const char* pLine, int32 pathId, int32 nodeId, bool bOnWater)
-{
-    int32 type, linkedTo, linkType, lanesIn, lanesOut, speed, flags, special;
-    float x, y, z, islandWidth, density;
-    int32 numArgs;
-
-    density = 1.0f;
-    special = 0;
-
-    numArgs =
-        sscanf(pLine, "%d %d %d %f %f %f %f %d %d %d %d %f %d", &type, &linkedTo, &linkType, &x, &y, &z, &islandWidth, &lanesIn, &lanesOut, &speed, &flags, &density, &special);
-
-    if (pathId == -1)
-        ThePaths.StoreDetachedNodeInfoCar(nodeId, type, linkedTo, (int16)x, (int16)y, (int16)z, islandWidth, lanesIn, lanesOut, flags & 1, flags & 4, speed, flags & 2, bOnWater,
-                                          density * 15.0f, false, special);
-    else
-        ThePaths.StoreNodeInfoCar(pathId, nodeId, type, linkedTo, x, y, z, islandWidth, lanesIn, lanesOut, flags & 1, flags & 4, speed, flags & 2, bOnWater, density * 15.0f,
-                                  special);
 }
 
 void CFileLoader::LoadGarage(const char* pLine)
@@ -2521,7 +2449,6 @@ void CFileLoader::LoadScene(const char* pFilename)
         LOADING_ZONES,
         LOADING_CULLZONES,
         LOADING_OCCLUSION,
-        LOADING_PATHS,
         LOADING_GARAGE,
         LOADING_ENTRYEXIT,
         LOADING_PICKUPS,
@@ -2533,14 +2460,6 @@ void CFileLoader::LoadScene(const char* pFilename)
 
     char* pLine;
     IPLLoadingStatus status = LOADING_NOTHING;
-    int32 pathNode = -1;
-    int32 pathType;
-    enum PathTypeEnum
-    {
-        LOADING_PED_PATH,
-        LOADING_CAR_PATH,
-        LOADING_WATER_PATH,
-    };
     CEntity* pEntity;
     s_native id;
 
@@ -2614,25 +2533,6 @@ void CFileLoader::LoadScene(const char* pFilename)
                         break;
                     case LOADING_GARAGE:
                         LoadGarage(pLine);
-                        break;
-                    case LOADING_PATHS:
-                        if (pathNode == -1)
-                        {
-                            LoadPathHeader(pLine, pathType);
-                            pathNode = 0;
-                        }
-                        else
-                        {
-                            if (pathType == LOADING_PED_PATH)
-                                LoadPedPathNode(pLine, -1, pathNode);
-                            else if (pathType == LOADING_CAR_PATH)
-                                LoadCarPathNode(pLine, -1, pathNode, false);
-                            else if (pathType == LOADING_WATER_PATH)
-                                LoadCarPathNode(pLine, -1, pathNode, true);
-                            pathNode++;
-                            if (pathNode == 12)
-                                pathNode = -1;
-                        }
                         break;
                     case LOADING_PICKUPS:
                         // consume the section, sa-mp places its own pickups

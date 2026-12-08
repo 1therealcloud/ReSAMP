@@ -650,7 +650,6 @@ bool CGame::Init1(const char* pDatFile)
     CStreaming::ReadIniFile();
 
     ThePaths.Init();
-    ThePaths.AllocatePathFindInfoMem();
 
     CTaskSimpleFight::LoadMeleeData();
 
@@ -686,10 +685,6 @@ bool CGame::Init2(const char* pDatFile)
 
     CTheZones::PostZoneCreation();
     CEntryExitManager::PostEntryExitsCreation();
-
-    LoadingScreen("Loading the Game", "Setup paths", NULL);
-
-    ThePaths.PreparePathData();
 
     for (int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
     {

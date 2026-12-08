@@ -127,9 +127,6 @@ private:
     // libGTASA's DWARF declares this (FileLoader.h:181), after LoadPedObject as Android's header has it (its :140); no
     // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no xtra section: a payment (#3499), as LoadMLO's
     static void LoadXtraCompsObject(const char* pLine);
-    static int32 LoadPathHeader(const char* pLine, int32& type);
-    static void LoadPedPathNode(const char* pLine, int32 pathId, int32 nodeId);
-    static void LoadCarPathNode(const char* pLine, int32 pathId, int32 nodeId, bool bOnWater);
     static void LoadGarage(const char* pLine);
     static void LoadEntryExit(const char* pLine);
     static void Load2dEffect(const char* pLine);

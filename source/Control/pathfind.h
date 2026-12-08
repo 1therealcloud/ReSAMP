@@ -289,7 +289,6 @@ public:
         PF_MAXNUMNODES_INSEARCH = 5000,
     };
     void SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value);
-    void AllocatePathFindInfoMem();
     uint8 ColourGroups[2];
     CPathNode* apHashTable[512];
     CPathNode* pNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
@@ -328,7 +327,6 @@ public:
     float RequestMaxY;
     CPathFind() {}
     void Init();
-    void PreparePathData();
     void SavePathFindData();
     void TryToMergeExternalNode(float, float, float, CPathInfoForObject*, float, CTempNode*, int32, uint8);
     void PreparePathDataForType(uint8, CTempNode*, float, CPathInfoForObject*, int32);
@@ -339,14 +337,6 @@ public:
     {
         return Dist & (PF_HASH_TABLE_SIZE - 1);
     }
-    void StoreNodeInfoCar(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, int8 LanesIn, int8 LanesOut, bool bSwitchedOff,
-                          bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, uint8 SpecialFunction);
-    void StoreNodeInfoPed(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, bool OnRoad, uint8 Density, bool bDontWanderHere,
-                          uint8 SpecialFunction);
-    void StoreDetachedNodeInfoPed(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, bool OnRoad, bool bSwitchedOff, bool bBetweenLevels,
-                                  uint8 Density, bool bDontWanderHere, uint8 ArgSpecialFunction, bool bInteriorNode);
-    void StoreDetachedNodeInfoCar(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, int8 LanesIn, int8 LanesOut, bool bSwitchedOff,
-                                  bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, bool bUnderBridge, uint8 ArgSpecialFunction);
     void ArrangeOneNodeList(CPathInfoForObject*, int16);
     bool ThisNodeHasToBeSwitchedOff(CPathNode* pNode);
     int32 FindXRegionForCoors(float X);

@@ -120,8 +120,6 @@ void CPathFind::ReInit()
     NumNodeSwitches = 0;
 }
 
-void CPathFind::PreparePathData() {}
-
 void CPathFind::LoadPathFindData(int32 Region)
 {
     CTimer::Suspend();
@@ -683,24 +681,6 @@ CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphT
 
     return ClosestNode;
 }
-
-void CPathFind::AllocatePathFindInfoMem() {}
-
-void CPathFind::StoreNodeInfoCar(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, int8 LanesIn, int8 LanesOut,
-                                 bool bSwitchedOff, bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, uint8 SpecialFunction)
-{}
-
-void CPathFind::StoreNodeInfoPed(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, bool OnRoad, uint8 Density,
-                                 bool bDontWanderHere, uint8 SpecialFunction)
-{}
-
-void CPathFind::StoreDetachedNodeInfoPed(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, bool OnRoad, bool bSwitchedOff,
-                                         bool bBetweenLevels, uint8 Density, bool bDontWanderHere, uint8 ArgSpecialFunction, bool bInteriorNode)
-{}
-
-void CPathFind::StoreDetachedNodeInfoCar(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, int8 LanesIn, int8 LanesOut, bool bSwitchedOff,
-                                         bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, bool bUnderBridge, uint8 ArgSpecialFunction)
-{}
 
 void CPathFind::SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, bool bBackToOriginal)
 {
