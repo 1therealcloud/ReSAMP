@@ -84,6 +84,16 @@ public:
         uint32 color;
     };
 
+    // optimisation: text laid out once at 0,0 with DT_NOCLIP and drawn moved by whole pixels after, what
+    // DrawTextA (or DrawTextPlain when plain) at that spot gives; the quads stay valid while GetId is the same
+    void LayoutQuads(bool plain, const char* text, uint32 color, std::vector<GlyphQuad>& quads);
+    void DrawQuads(const std::vector<GlyphQuad>& quads, int x, int y);
+    // unique per Create, a font made again at the same address gets a new one
+    uint32 GetId() const
+    {
+        return m_nId;
+    }
+
 private:
     struct Glyph
     {
@@ -121,6 +131,7 @@ private:
     int m_nPages;
     std::vector<GlyphQuad> m_quads;
     int m_nBatchDepth;
+    uint32 m_nId;
 };
 
 // samp names the screen size of a string FontSize

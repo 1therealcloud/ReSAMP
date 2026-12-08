@@ -27,6 +27,13 @@ int GuiScreenWidth();
 int GuiScreenHeight();
 
 void GuiDrawRect(float x, float y, float w, float h, uint32 argb);
+// optimisation: many GuiDrawRects in one draw, the same pixels in the same order
+struct GuiRect
+{
+    float x, y, w, h;
+    uint32 argb;
+};
+void GuiDrawRects(const GuiRect* rects, int count);
 void GuiDrawFrame(float x, float y, float w, float h, uint32 argb);
 void GuiDrawTexture(rw::Texture* texture, float x, float y, float w, float h, uint32 argb, float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f);
 // screen space vertex for rw im2d

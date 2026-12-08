@@ -41,7 +41,7 @@ static INT FontDecode(const char* text, INT count, bool tags, bool colors, uint3
     return (INT)s_fontCodes.size();
 }
 
-CGuiFont::CGuiFont() : m_nHeight(0), m_nCharset(FONT_CHARSET_DEFAULT), m_bAntialiased(true), m_bColorTags(false), m_nPages(0), m_nBatchDepth(0)
+CGuiFont::CGuiFont() : m_nHeight(0), m_nCharset(FONT_CHARSET_DEFAULT), m_bAntialiased(true), m_bColorTags(false), m_nPages(0), m_nBatchDepth(0), m_nId(0)
 {
     memset(m_pGlyphBlocks, 0, sizeof(m_pGlyphBlocks));
     memset(m_pages, 0, sizeof(m_pages));
@@ -74,6 +74,8 @@ void CGuiFont::Release()
 bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face)
 {
     Release();
+    static uint32 s_lastId;
+    m_nId = ++s_lastId;
     if (quality == FONT_QUALITY_NONANTIALIASED)
         m_bAntialiased = false;
     else if (quality == FONT_QUALITY_ANTIALIASED || quality == FONT_QUALITY_CLEARTYPE || quality == FONT_QUALITY_CLEARTYPE_NATURAL)
@@ -359,36 +361,41 @@ void CGuiFont::Flush()
     const int batch = 256;
     static rw::RWDEVICE::Im2DVertex verts[batch * 6];
     float offset = GuiPixelOffset();
-    for (int p = 0; p < m_nPages; p++)
+    // optimisation: one pass in the order the quads came, a draw each time the page changes, so batching
+    // many texts keeps later ones over earlier ones (one page is one draw as before)
+    int n = 0, page = -1;
+    for (size_t i = 0; i < m_quads.size(); i++)
     {
-        if (!m_pages[p].raster)
+        const GlyphQuad& q = m_quads[i];
+        if (!m_pages[q.page].raster)
             continue;
-        int n = 0;
-        rw::SetRenderStatePtr(rw::TEXTURERASTER, m_pages[p].raster);
-        for (size_t i = 0; i < m_quads.size(); i++)
+        if (q.page != page)
         {
-            const GlyphQuad& q = m_quads[i];
-            if (q.page != p)
-                continue;
-            uint32 a = q.color >> 24;
-            uint32 color = (a << 24) | ((((q.color >> 16) & 0xff) * a / 255) << 16) | ((((q.color >> 8) & 0xff) * a / 255) << 8) | ((q.color & 0xff) * a / 255);
-            float x0 = q.x0 + offset, y0 = q.y0 + offset, x1 = q.x1 + offset, y1 = q.y1 + offset;
-            GuiSetVertex(verts[n + 0], x0, y0, q.u0, q.v0, color);
-            GuiSetVertex(verts[n + 1], x1, y0, q.u1, q.v0, color);
-            GuiSetVertex(verts[n + 2], x0, y1, q.u0, q.v1, color);
-            GuiSetVertex(verts[n + 3], x1, y0, q.u1, q.v0, color);
-            GuiSetVertex(verts[n + 4], x1, y1, q.u1, q.v1, color);
-            GuiSetVertex(verts[n + 5], x0, y1, q.u0, q.v1, color);
-            n += 6;
-            if (n == batch * 6)
-            {
+            if (n)
                 rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
-                n = 0;
-            }
+            n = 0;
+            page = q.page;
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, m_pages[page].raster);
         }
-        if (n)
+        uint32 a = q.color >> 24;
+        uint32 color = (a << 24) | ((((q.color >> 16) & 0xff) * a / 255) << 16) | ((((q.color >> 8) & 0xff) * a / 255) << 8) | ((q.color & 0xff) * a / 255);
+        float x0 = q.x0 + offset, y0 = q.y0 + offset, x1 = q.x1 + offset, y1 = q.y1 + offset;
+        GuiSetVertex(verts[n + 0], x0, y0, q.u0, q.v0, color);
+        GuiSetVertex(verts[n + 1], x1, y0, q.u1, q.v0, color);
+        GuiSetVertex(verts[n + 2], x0, y1, q.u0, q.v1, color);
+        // optimisation: the second triangle's shared corners copied
+        verts[n + 3] = verts[n + 1];
+        GuiSetVertex(verts[n + 4], x1, y1, q.u1, q.v1, color);
+        verts[n + 5] = verts[n + 2];
+        n += 6;
+        if (n == batch * 6)
+        {
             rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
+            n = 0;
+        }
     }
+    if (n)
+        rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     m_quads.clear();
 }
@@ -457,6 +464,35 @@ INT CGuiFont::DrawTextToCoverage(const char* text, RECT* rect, uint32 format, ui
     m_quads.resize(first);
     m_nBatchDepth--;
     return result;
+}
+
+void CGuiFont::LayoutQuads(bool plain, const char* text, uint32 color, std::vector<GlyphQuad>& quads)
+{
+    bool tags = !plain && m_bColorTags;
+    INT length = FontDecode(text, -1, plain || tags, tags, color);
+    RECT rect = {0, 0, 0, 0};
+    m_nBatchDepth++;
+    size_t first = m_quads.size();
+    Layout(s_fontCodes.data(), tags ? s_fontColors.data() : nullptr, length, &rect, DT_NOCLIP, color);
+    quads.assign(m_quads.begin() + first, m_quads.end());
+    m_quads.resize(first);
+    m_nBatchDepth--;
+}
+
+void CGuiFont::DrawQuads(const std::vector<GlyphQuad>& quads, int x, int y)
+{
+    float dx = (float)x, dy = (float)y;
+    for (const GlyphQuad& quad : quads)
+    {
+        GlyphQuad moved = quad;
+        moved.x0 += dx;
+        moved.x1 += dx;
+        moved.y0 += dy;
+        moved.y1 += dy;
+        m_quads.push_back(moved);
+    }
+    if (!m_nBatchDepth)
+        Flush();
 }
 
 // CFonts

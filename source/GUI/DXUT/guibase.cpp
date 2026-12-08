@@ -42,6 +42,37 @@ void GuiDrawRect(float x, float y, float w, float h, uint32 argb)
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 }
 
+void GuiDrawRects(const GuiRect* rects, int count)
+{
+    // DrawRect's triangles (its fan as a list), vertex alpha only when one isn't opaque: blending an opaque one is a copy
+    const int batch = 256;
+    static rw::RWDEVICE::Im2DVertex verts[batch * 6];
+    bool alpha = false;
+    for (int i = 0; i < count; i++)
+        alpha |= (rects[i].argb >> 24) != 0xff;
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::VERTEXALPHA, alpha);
+    int n = 0;
+    for (int i = 0; i < count; i++)
+    {
+        const GuiRect& r = rects[i];
+        float x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h;
+        GuiSetVertex(verts[n + 0], x0, y0, 0.0f, 0.0f, r.argb);
+        GuiSetVertex(verts[n + 1], x1, y0, 0.0f, 0.0f, r.argb);
+        GuiSetVertex(verts[n + 2], x1, y1, 0.0f, 0.0f, r.argb);
+        verts[n + 3] = verts[n + 0];
+        verts[n + 4] = verts[n + 2];
+        GuiSetVertex(verts[n + 5], x0, y1, 0.0f, 0.0f, r.argb);
+        n += 6;
+        if (n == batch * 6 || i + 1 == count)
+        {
+            rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
+            n = 0;
+        }
+    }
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+}
+
 void GuiDrawFrame(float x, float y, float w, float h, uint32 argb)
 {
     GuiDrawRect(x, y, w, 1, argb);
