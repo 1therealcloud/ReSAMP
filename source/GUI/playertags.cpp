@@ -121,6 +121,10 @@ static int FindTaggedPlayers(TaggedPlayer* tagged)
         rw::V3d bone;
         ped->GetBonePosition(bone, BONETAG_HEAD, false);
         CVector position(bone.x, bone.y, bone.z);
+        // optimisation: a tag behind the camera isn't drawn, it skips the line of sight
+        float sx, sy;
+        if (!ProjectTag(&position, distance, &sx, &sy))
+            continue;
         if (!CWorld::GetIsLineOfSightClear(camera, position, true, false, false, true, false, false, false))
             continue;
         tagged[count++] = {id, remote, position, distance};
