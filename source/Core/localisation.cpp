@@ -74,13 +74,6 @@ bool CLocalisation::KillFrenzy()
     return true;
 }
 
-bool CLocalisation::StealFromDeadPed()
-{
-    if (!nastyGame)
-        return false;
-    return true;
-}
-
 bool CLocalisation::KillPeds()
 {
     if (!nastyGame)

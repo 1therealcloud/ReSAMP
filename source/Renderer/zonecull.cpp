@@ -184,13 +184,6 @@ bool CCullZones::Cam1stPersonForPlayer()
     return false;
 }
 
-bool CCullZones::NoPolice()
-{
-    if (CurrentFlags_Player & ATTRZONE_NOPOLICE)
-        return true;
-    return false;
-}
-
 bool CCullZones::CamNoRain()
 {
     if (CurrentFlags_Camera & ATTRZONE_NORAIN)

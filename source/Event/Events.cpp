@@ -47,15 +47,6 @@
 #include "../Task/TaskBasic.h"
 
 const float CEventVehicleCollision::ms_fDamageThresholdSpeed = 0.05f;
-const float CEventVehicleCollision::ms_fMaxPlayerImpulse = 20.0f;
-const float CEventVehicleCollision::ms_fHighDamageImpulseThreshold = 13.0f;
-const float CEventVehicleCollision::ms_fLowDamageImpulseThreshold = 5.0f;
-
-const float CEventObjectCollision::ms_fStraightAheadDotProduct = 0.9397f;
-
-const float CEventBuildingCollision::ms_fMaxTreatBuildingAsObjectSize = 6.0f;
-const float CEventBuildingCollision::ms_fMaxTreatBuildingAsObjectHeight = 2.0f;
-const float CEventBuildingCollision::ms_fStraightAheadDotProduct = 0.866f;
 
 float CPedDamageResponseCalculator::ms_fStealthKillDamage = 5555.55f;
 
@@ -100,26 +91,13 @@ bool CEvent::IsValid(CPed* pPed) const
     return m_bIsPersistent || m_iAccumulatedTime <= GetLifeTime();
 }
 
-float CEvent::GetSoundLevel(const CEntity* pSourceEnt, const CVector& vecMicPos) const
-{
-    if ((pSourceEnt && GetSourceEntity() != pSourceEnt) || GetLocalSoundLevel() == 0.0f)
-        return 0.0f;
-    float fRange = EVENT_SOUND_DEFAULT_RANGE;
-    if (GetSourceEntity())
-        fRange = (vecMicPos - GetSourceEntity()->GetPosition()).Magnitude();
-    if (fRange < 1.0f)
-        fRange = 1.0f;
-    return GetLocalSoundLevel() - 10.0f * CMaths::Log10(fRange * fRange) - fRange / 100.0f;
-}
-
-CEventEditableResponse::CEventEditableResponse() : CEvent(), m_bWitnessedFirstHand(true) {}
+CEventEditableResponse::CEventEditableResponse() : CEvent() {}
 
 CEventEditableResponse::~CEventEditableResponse() {}
 
 CEventVehicleCollision::CEventVehicleCollision(const uint16 nPieceType, const float fImpulseMagnitude, const CVehicle* pVehicle, const CVector& vNormal, const CVector& vPos,
-                                               const int iMoveState, uint16 nForceReaction) :
-    CEvent(), m_iPieceType(nPieceType), m_fImpulseMagnitude(fImpulseMagnitude), m_pVehicle((CVehicle*)pVehicle), m_vNormal(vNormal), m_vPos(vPos), m_iMoveState(iMoveState),
-    m_nForceReaction(nForceReaction), m_iDirectionToWalkRoundCar(0)
+                                               const int iMoveState) :
+    CEvent(), m_iPieceType(nPieceType), m_fImpulseMagnitude(fImpulseMagnitude), m_pVehicle((CVehicle*)pVehicle), m_vNormal(vNormal), m_vPos(vPos), m_iMoveState(iMoveState)
 {
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity**)&m_pVehicle);
@@ -140,8 +118,6 @@ bool CEventVehicleCollision::AffectsPed(CPed* pPed) const
 {
     if (!pPed->IsAlive())
         return false;
-    if (m_nForceReaction)
-        return true;
     if (!m_pVehicle)
         return false;
     if (pPed->m_nPedFlags.bInVehicle)
@@ -183,19 +159,7 @@ bool CEventVehicleCollision::AffectsPed(CPed* pPed) const
     CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
     if (pTaskActive)
     {
-        if (pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_WALK_ROUND_CAR)
-        {
-            CTaskComplexWalkRoundCar* pTaskComplexWalkRoundCar = (CTaskComplexWalkRoundCar*)pTaskActive;
-            if (pTaskComplexWalkRoundCar->GetVehicle() == m_pVehicle)
-                return false;
-            if ((m_pVehicle->m_pVehicleBeingTowed && m_pVehicle->m_pVehicleBeingTowed == pTaskComplexWalkRoundCar->GetVehicle()) ||
-                (m_pVehicle->m_pTowingVehicle && m_pVehicle->m_pTowingVehicle == pTaskComplexWalkRoundCar->GetVehicle()))
-            {
-                int dir = pTaskComplexWalkRoundCar->GetDirectionGoingRoundCar();
-                pTaskComplexWalkRoundCar->SetNewVehicle(m_pVehicle, dir);
-            }
-        }
-        else if (pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_HIT_PED_WITH_CAR)
+        if (pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_HIT_PED_WITH_CAR)
         {
             CTaskComplexHitPedWithCar* pTaskComplexHitPedWithCar = (CTaskComplexHitPedWithCar*)pTaskActive;
             if (pTaskComplexHitPedWithCar->GetVehicle() == m_pVehicle)
@@ -203,123 +167,6 @@ bool CEventVehicleCollision::AffectsPed(CPed* pPed) const
         }
     }
     return true;
-}
-
-CEventObjectCollision::CEventObjectCollision(const uint16 nPieceType, const float fImpulseMagnitude, const CObject* pObject, const CVector& vNormal, const CVector& vPos,
-                                             const int iMoveState) :
-    CEvent(), m_iPieceType(nPieceType), m_fImpulseMagnitude(fImpulseMagnitude), m_pObject((CObject*)pObject), m_vNormal(vNormal), m_vPos(vPos), m_iMoveState(iMoveState)
-{
-    if (m_pObject)
-        REGISTER_REFERENCE(m_pObject, (CEntity**)&m_pObject);
-}
-
-CEventObjectCollision::~CEventObjectCollision()
-{
-    if (m_pObject)
-        m_pObject->CleanUpOldReference((CEntity**)&m_pObject);
-}
-
-bool CEventObjectCollision::AffectsPed(CPed* pPed) const
-{
-    if (pPed->m_pAttachToEntity)
-        return false;
-    if (!m_pObject)
-        return false;
-    if (m_pObject->m_nPhysicalFlags.bDoorPhysics)
-        return false;
-    return !pPed->IsPlayer() && pPed->IsAlive();
-}
-
-bool CEventObjectCollision::IsHeadOnCollision(const CPed& ped) const
-{
-    const CVector& vPedDir = ped.GetMatrix().GetForward();
-    CVector vNormal = m_vNormal;
-    vNormal.z = 0.0f;
-    vNormal.Normalise();
-    const float fDot = DotProduct(vPedDir, vNormal);
-    const bool bIsHeadOnCollision = -fDot > ms_fStraightAheadDotProduct;
-    return bIsHeadOnCollision;
-}
-
-bool CEventObjectCollision::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    return true;
-}
-
-CEventBuildingCollision::CEventBuildingCollision(const uint16 nPieceType, const float fImpulseMagnitude, const CBuilding* pBuilding, const CVector& vNormal, const CVector& vPos,
-                                                 const int iMoveState) :
-    CEvent(), m_iPieceType(nPieceType), m_fImpulseMagnitude(fImpulseMagnitude), m_pBuilding((CBuilding*)pBuilding), m_vNormal(vNormal), m_vPos(vPos), m_iMoveState(iMoveState)
-{
-    if (m_pBuilding)
-        REGISTER_REFERENCE(m_pBuilding, (CEntity**)&m_pBuilding);
-}
-
-CEventBuildingCollision::~CEventBuildingCollision()
-{
-    if (m_pBuilding)
-        m_pBuilding->CleanUpOldReference((CEntity**)&m_pBuilding);
-}
-
-bool CEventBuildingCollision::TakesPriorityOver(const CEvent& otherEvent) const
-{
-    if (otherEvent.GetEventType() != GetEventType())
-        return true;
-    return false;
-}
-
-bool CEventBuildingCollision::AffectsPed(CPed* pPed) const
-{
-    if (pPed->IsPlayer())
-        return false;
-    if (!pPed->IsAlive())
-        return false;
-    if (m_iMoveState == PEDMOVE_STILL)
-        return false;
-    if (m_vNormal.z > CBuildingPotentialCollisionScanner::ms_fNormalZThreshold && !m_pBuilding->m_nFlags.bIsTempBuilding)
-        return false;
-    if (pPed->m_pAttachToEntity)
-        return false;
-    CVector vNormal = m_vNormal;
-    vNormal.z = 0.0f;
-    vNormal.Normalise();
-    const CVector& vPedForward = pPed->GetMatrix().GetForward();
-    float fDot = DotProduct(vPedForward, vNormal);
-    if (fDot > -0.422f)
-        return false;
-    CTask* pTaskClimb = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CLIMB);
-    if (pTaskClimb)
-        return false;
-    return true;
-}
-
-bool CEventBuildingCollision::CanTreatBuildingAsObject(const CBuilding& building)
-{
-    if (building.m_nFlags.bIsTempBuilding)
-        return true;
-    const CVector vMin = CModelInfo::GetColModel(building.GetModelIndex()).GetBoundBoxMin();
-    const CVector vMax = CModelInfo::GetColModel(building.GetModelIndex()).GetBoundBoxMax();
-    CVector vDiff;
-    vDiff.FromSubtract(vMax, vMin);
-    const float dx = CMaths::Abs(vDiff.x);
-    const float dy = CMaths::Abs(vDiff.y);
-    const float dz = vDiff.z;
-    bool bReturnValue = false;
-    if (dz < ms_fMaxTreatBuildingAsObjectHeight && (dx < ms_fMaxTreatBuildingAsObjectSize || dy < ms_fMaxTreatBuildingAsObjectSize))
-        bReturnValue = true;
-    else if (dx < ms_fMaxTreatBuildingAsObjectSize && dy < ms_fMaxTreatBuildingAsObjectSize)
-        bReturnValue = true;
-    return bReturnValue;
-}
-
-bool CEventBuildingCollision::IsHeadOnCollision(const CPed& ped) const
-{
-    const CVector& vPedDir = ped.GetMatrix().GetForward();
-    CVector vNormal = m_vNormal;
-    vNormal.z = 0.0f;
-    vNormal.Normalise();
-    const float fDot = DotProduct(vPedDir, vNormal);
-    const bool bIsHeadOnCollision = -fDot > ms_fStraightAheadDotProduct;
-    return bIsHeadOnCollision;
 }
 
 CPedDamageResponseCalculator::CPedDamageResponseCalculator(const CEntity* pInflictor, const float fRawDamage, const eWeaponType eWeaponUsed, const ePedPieceTypes ePieceType,
@@ -592,18 +439,6 @@ CEntity* CEventDamage::GetSourceEntity() const
     return m_pInflictor;
 }
 
-bool CEventDamage::IsCriminalEvent() const
-{
-    if (m_pInflictor)
-    {
-        if (m_pInflictor->GetType() == ENTITY_TYPE_PED && ((CPed*)m_pInflictor)->IsPlayer())
-            return true;
-        if (m_pInflictor->GetType() == ENTITY_TYPE_VEHICLE && ((CVehicle*)m_pInflictor)->pDriver == FindPlayerPed())
-            return true;
-    }
-    return false;
-}
-
 // a stealth kill only alerts the group if a member can see the killer (lit) in front of them; bAccept is what's
 // returned
 bool CEventDamage::AffectsPed(CPed* pPed) const
@@ -624,23 +459,6 @@ bool CEventDamage::AffectsPed(CPed* pPed) const
     if (pPed->m_nPedFlags.bHasBulletProofVest && CWeaponInfo::GetWeaponInfo(m_eWeaponUsed, WEAPONSKILL_STD)->GetWeaponFireType() == FIRETYPE_INSTANT_HIT &&
         (m_eHitZone == PED_SPHERE_CHEST || m_eHitZone == PED_SPHERE_MIDSECTION))
         return false;
-    if (!m_bWitnessedFirstHand && m_eWeaponUsed == WEAPONTYPE_PISTOL_SILENCED &&
-        !(m_pInflictor && m_pInflictor->GetIsTypePed() && m_bWitnessedInVehicle && pPed->m_nPedFlags.bInVehicle))
-        return false;
-    if (!m_bWitnessedFirstHand && m_pInflictor && m_pInflictor->GetType() == ENTITY_TYPE_PED && ((CPed*)m_pInflictor)->GetPedIntelligence()->GetTaskActive() &&
-        ((CPed*)m_pInflictor)->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
-    {
-        CVector vDiff;
-        vDiff.FromSubtract(((CEntity*)m_pInflictor)->GetPosition(), pPed->GetPosition());
-        // fDist is a dead value, so the dot product below is tested directly
-        const float fDist = vDiff.Magnitude();
-        vDiff.Normalise();
-        float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
-        if (fLightLevel <= 0.0f)
-            return false;
-        if (DotProduct(pPed->GetMatrix().GetForward(), vDiff) < 0.0f)
-            return false;
-    }
     bool bRespondsToWeapon = pPed->CanPhysicalBeDamaged(m_eWeaponUsed, NULL);
     if (m_eWeaponUsed == WEAPONTYPE_FALL)
     {
@@ -1564,11 +1382,6 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* pPed)
     return bFoundSafePos;
 }
 
-bool CEventKnockOffBike::IsCriminalEvent() const
-{
-    return true;
-}
-
 CEventScriptCommand::CEventScriptCommand(const int iTaskPriority, CTask* pTask, const bool bAcceptWhenDead) :
     CEvent(), m_iTaskPriority(iTaskPriority), m_pTask(pTask), m_bAcceptWhenDead(bAcceptWhenDead)
 {}
@@ -1693,15 +1506,8 @@ bool CEventOnFire::AffectsPed(CPed* pPed) const
         return false;
     if (pPed->m_nPhysicalFlags.bNotDamagedByFlames)
         return false;
-    // already responding to the fire, as a ped or (in the partial-anim slot) as the player
-    CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
-    if (pTaskActive)
-    {
-        const int iTaskType = pTaskActive->GetTaskType();
-        if (iTaskType == CTaskTypes::TASK_COMPLEX_ON_FIRE)
-            return false;
-    }
-    pTaskActive = pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim();
+    // already responding to the fire (in the partial-anim slot)
+    CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim();
     if (pTaskActive)
     {
         const int iTaskType = pTaskActive->GetTaskType();

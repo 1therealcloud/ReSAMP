@@ -61,13 +61,7 @@
 // gbModelViewer
 #include "../FrontEnd/Frontend.h"
 
-CVector CTrain::aStationCoors[NUM_TRAIN_STATIONS] = {
-    CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f),
-    CVector(1434.0f, 2632.0f, 13.0f),  CVector(2783.0f, 1758.0f, 12.0f), CVector(2865.0f, 1281.0f, 12.0f),
-};
-
 // defined last to first of the original's .bss (c37fec-c3804c): the precompiled header lays out the last defined first
-float StationDist[NUM_TRAIN_STATIONS];
 CTrainNode* pTrackNodes[TTYPE_NUMBEROFTHEM];
 int32 NumTrackNodes[TTYPE_NUMBEROFTHEM];
 
@@ -127,18 +121,9 @@ CTrain::CTrain(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     }
 
     m_nTrainFlags.bDoorsReady = true;
-    m_nTrainFlags.bAtStation = false;
-    m_nTrainFlags.bPassengersCanBoard = false;
     m_nTrainFlags.bMissionTrain = false;
-    m_nTrainFlags.bStopForStations = true;
     m_nTrainFlags.bDerailed = false;
     m_nTrainFlags.bIsForcedToSlowDown = true;
-    m_nTrainFlags.bHasPassengerCarriages = false;
-
-    m_PassengersMode = EReadyToDisembark;
-    m_NumPassengersOnTrain = CGeneral::GetRandomNumber() & 3;
-    m_NumPassengersToBoard = (CGeneral::GetRandomNumber() & 3) + 1;
-    m_pRandomPedForTrain = NULL;
 
     m_nMaxPassengers = 5;
     m_nDoorTimer = CTimer::GetTimeInMilliseconds();
@@ -147,7 +132,6 @@ CTrain::CTrain(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     PositionOnTrack = 0.0f;
     LinearSpeed = 0.0f;
     SetUsesCollision(true);
-    m_StopAtStationTimer = 0;
     m_nPhysicalFlags.bDontProcessCollisionOurSelves = true;
 
     pModelInfo->ChooseVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4, 1);
@@ -215,7 +199,7 @@ void CTrain::Render()
 void CTrain::ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNodes, int32* pNumTrackNodes, float* pTotalLengthOfTrack, int32 TrackType)
 {
     int32 nFileSize;
-    int32 Node, NumStations;
+    int32 Node;
     float RunningLength, Length;
     int32 C;
     int32 fpos, pos;
@@ -226,7 +210,6 @@ void CTrain::ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNode
 
     bFreshFile = false;
     bProcessed = false;
-    NumStations = 0;
     if (*ppTrackNodes == NULL)
     {
         bFreshFile = true;
@@ -312,8 +295,6 @@ void CTrain::ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNode
             (*ppTrackNodes)[Node].SetCoorsX(X);
             (*ppTrackNodes)[Node].SetCoorsY(Y);
             (*ppTrackNodes)[Node].SetCoorsZ(Z);
-            if (TrackType == TTYPE_MAIN && Station && NumStations < NUM_TRAIN_STATIONS)
-                aStationCoors[NumStations++] = CVector(X, Y, Z);
         }
         delete[] pFileBuffer;
     }
@@ -459,56 +440,6 @@ void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Siz
     }
 }
 
-// MinDistToStation is set where it's declared, ahead of the store through pMaxSpeed: set after it, it shares
-// pMaxSpeed's home, where the original gives it a slot of its own (`push ecx`). libGTASA: both locals are declared on
-// one line (DWARF decl_line 1793), the early return is the one r15c compiles to the original's code (a wrapping
-// `if (TrainType == TTYPE_MAIN) { ... }` doesn't), and the last test is an `if` (1832:23 at one tab, not a return)
-bool CTrain::FindMaximumSpeedToStopAtStations(float* pMaxSpeed)
-{
-    float MinDistToStation = 10000.0f, DistToStation;
-
-    *pMaxSpeed = 50.0f;
-    if (TrainType != TTYPE_MAIN)
-        return false;
-
-    for (int32 Station = 0; Station < NUM_TRAIN_STATIONS; Station++)
-    {
-        DistToStation = StationDist[Station] - PositionOnTrack;
-        if (m_nTrainFlags.bDirection)
-        {
-            DistToStation += TRAIN_STATION_STOP_OFFSET;
-        }
-        else
-        {
-            DistToStation -= TRAIN_STATION_STOP_OFFSET;
-        }
-        while (DistToStation > TotalLengthOfTrack[TTYPE_MAIN] * 0.5f)
-            DistToStation -= TotalLengthOfTrack[TTYPE_MAIN];
-        while (DistToStation < -TotalLengthOfTrack[TTYPE_MAIN] * 0.5f)
-            DistToStation += TotalLengthOfTrack[TTYPE_MAIN];
-
-        if (m_nTrainFlags.bDirection)
-        {
-            if (DistToStation > 0.0f)
-                MinDistToStation = MIN(DistToStation, MinDistToStation);
-        }
-        else
-        {
-            if (DistToStation < 0.0f)
-                MinDistToStation = MIN(-DistToStation, MinDistToStation);
-        }
-    }
-
-    if (MinDistToStation < TRAIN_STATION_SLOW_DOWN_DIST)
-        *pMaxSpeed = (1.0f - (TRAIN_STATION_SLOW_DOWN_DIST - MinDistToStation) / TRAIN_STATION_SLOW_DOWN_DIST) * 50.0f;
-    else
-        *pMaxSpeed = 100000.0f;
-
-    if (MinDistToStation < TRAIN_AT_STATION_DIST)
-        return true;
-    return false;
-}
-
 int32 CTrain::FindNumCarriagesPulled()
 {
     int32 Number = 0;
@@ -544,55 +475,6 @@ void TrainHitStuff(CPtrList& list, CEntity* pException)
             }
         }
     }
-}
-
-void CTrain::AddPassenger(CPed* pPed) {}
-
-void CTrain::RemovePassenger(CPed* pPed) {}
-
-void CTrain::RemoveRandomPassenger()
-{
-    CPlayerPed* pPlayerPed = FindPlayerPed();
-
-    if (pPlayerPed->m_pMyVehicle == this)
-        return;
-
-    CTask* pTaskPlayer = pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
-    if (pTaskPlayer &&
-        (pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER || pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
-    {
-        CTaskComplexEnterCar* pTaskEnterCar = (CTaskComplexEnterCar*)pTaskPlayer;
-        if (pTaskEnterCar->GetTargetVehicle() == this)
-            return;
-    }
-
-    int iSide = FindSideStationIsOn();
-    CPlayerPed* player = FindPlayerPed();
-    if (player->m_nPedFlags.bInVehicle && player->m_pMyVehicle == this)
-    {
-        if (iSide == 1)
-        {
-            if (pDriver == player)
-                return;
-        }
-        else if (iSide == 0)
-        {
-            if (pDriver != player)
-                return;
-        }
-    }
-
-    if (m_NumPassengersOnTrain == 0)
-        return;
-
-    if (m_pRandomPedForTrain)
-    {
-        if (m_pRandomPedForTrain->m_nPedFlags.bInVehicle)
-            return;
-        CLEAN_UP_REFERENCE(m_pRandomPedForTrain, (CEntity**)&m_pRandomPedForTrain);
-        m_pRandomPedForTrain = NULL;
-    }
-    // no random passenger gets off: none are created
 }
 
 void CTrain::RemoveOneMissionTrain(CTrain* pEngine)
@@ -731,11 +613,6 @@ void CTrain::Teleport(CVector NewCoors, bool bClearOrientation)
     CWorld::Add(this);
 }
 
-bool CTrain::FindSideStationIsOn()
-{
-    return m_nTrainFlags.bDirection;
-}
-
 uint8 CTrainNode::GetLightingFromCollision()
 {
     if (bLightingHasBeenCalculated)
@@ -771,13 +648,6 @@ void CTrain::InitTrains()
     if (pTrackNodes[TTYPE_PARRALLEL_STRETCH] == NULL)
         ReadAndInterpretTrackFile("data\\paths\\tracks4.dat", &pTrackNodes[TTYPE_PARRALLEL_STRETCH], &NumTrackNodes[TTYPE_PARRALLEL_STRETCH],
                                   &TotalLengthOfTrack[TTYPE_PARRALLEL_STRETCH], TTYPE_PARRALLEL_STRETCH);
-
-    for (int32 St = 0; St < NUM_TRAIN_STATIONS; St++)
-    {
-        int32 Temp;
-        int32 StationNode = FindClosestTrackNode(aStationCoors[St], &Temp);
-        StationDist[St] = pTrackNodes[TTYPE_MAIN][StationNode].GetLengthFromStart();
-    }
 }
 
 void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 TrainConfig, CTrain** ppEngine, CTrain** ppLastCarriage, int32 Node, int32 TrackType,
@@ -805,8 +675,6 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 Trai
         pNewTrain->m_nTrainFlags.bMissionTrain = bIsMissionTrain;
         pNewTrain->m_nTrainFlags.bDirection = bDirection;
         pNewTrain->TrainType = TrackType;
-        if (bIsMissionTrain)
-            pNewTrain->m_nTrainFlags.bStopForStations = false;
 
         if (bIsMissionTrain && !pPreviousTrain)
         {
@@ -873,19 +741,6 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 Trai
         CWorld::Add(pTrainsToBeAdded[C]);
     }
 
-    bool bPassenger = false;
-    CTrain* pHead = *ppEngine;
-    while (pHead)
-    {
-        if (pHead->GetModelIndex() == MODEL_STREAK)
-        {
-            bPassenger = true;
-            break;
-        }
-        pHead = pHead->pLinkedToBackward;
-    }
-    for (pHead = *ppEngine; pHead; pHead = pHead->pLinkedToBackward)
-        pHead->m_nTrainFlags.bHasPassengerCarriages = bPassenger;
 }
 
 // (idapool, 2026-11-14) The static-frame test brackets each MagnitudeSqr() read, as CAutomobile's and CBike's do:
@@ -1000,66 +855,8 @@ void CTrain::ProcessControl()
             else
             {
                 float DesiredSpeed = AutoPilot.CruiseSpeed;
-                int iStopAtStationDuration = m_nTrainFlags.bHasPassengerCarriages ? TRAIN_PASSENGER_STATION_STOP_TIME : TRAIN_STATION_STOP_TIME;
-
-                // A stop at a station: the doors stay open for iStopAtStationDuration, close over the next 8 s, and
-                // the train stands 4 s more before it moves off; otherwise it slows down for the next station.
-                if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (uint32)iStopAtStationDuration)
-                {
-                    DesiredSpeed = 0.0f;
-                    if (!m_nTrainFlags.bAtStation)
-                    {
-                        CTrain* train = this;
-                        while (train)
-                        {
-                            train->m_nTrainFlags.bAtStation = true;
-                            train->m_nTrainFlags.bPassengersCanBoard = true;
-                            train->m_PassengersMode = EReadyToDisembark;
-                            train = train->pLinkedToBackward;
-                        }
-                    }
-                }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (uint32)(iStopAtStationDuration + TRAIN_DOORS_CLOSED_TIME))
-                {
-                    DesiredSpeed = 0.0f;
-                    if (m_nTrainFlags.bAtStation)
-                    {
-                        CTrain* train = this;
-                        while (train)
-                        {
-                            train->m_nTrainFlags.bPassengersCanBoard = false;
-                            train->m_PassengersMode = EFinishedBoarding;
-                            train = train->pLinkedToBackward;
-                        }
-                    }
-                }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (uint32)(iStopAtStationDuration + TRAIN_STATION_LEAVE_TIME))
-                {
-                    if (m_nTrainFlags.bAtStation)
-                    {
-                        CTrain* train = this;
-                        while (train)
-                        {
-                            train->m_nTrainFlags.bAtStation = false;
-                            train->m_PassengersMode = EFinishedBoarding;
-                            train = train->pLinkedToBackward;
-                        }
-                    }
-                }
-                else if (m_nTrainFlags.bStopForStations)
-                {
-                    float SlowDownSpeed;
-                    if (FindMaximumSpeedToStopAtStations(&SlowDownSpeed))
-                    {
-                        m_StopAtStationTimer = CTimer::GetTimeInMilliseconds();
-                        DesiredSpeed = 0.0f;
-                    }
-                    else
-                    {
-                        DesiredSpeed = MIN(DesiredSpeed, SlowDownSpeed);
-                    }
-                }
-
+                // deviation: no station stops, the timer that held unmanned engines for the first 22 s of game
+                // time is gone with them
                 float SpeedDiff = (DesiredSpeed / 50.0f) - LinearSpeed;
                 if (SpeedDiff > 0.0f)
                 {
@@ -1113,7 +910,7 @@ void CTrain::ProcessControl()
             if (GetStatus() == STATUS_PLAYER)
             {
                 // static, as the DWARF has it with no location at the function's scope (Android's is 0.95, a plain
-                // local); PC's data has it after aStationCoors
+                // local)
                 static float DerailSpeed = 1.0f;
                 if (ABS(LinearSpeed) > DerailSpeed * 0.95f)
                 {
@@ -1136,42 +933,6 @@ void CTrain::ProcessControl()
             {
                 LinearSpeed *= CMaths::Pow(0.99f, CTimer::GetTimeStep());
                 PositionOnTrack += LinearSpeed * CTimer::GetTimeStep();
-            }
-
-            if (m_nTrainFlags.bDoorsReady && m_nTrainFlags.bAtStation && !m_nTrainFlags.bEngine && m_nModelIndex == MODEL_STREAKC && !m_nTrainFlags.bMissionTrain)
-            {
-                if (m_PassengersMode == EReadyToDisembark)
-                {
-                    CPlayerPed* pPlayerPed = FindPlayerPed();
-                    if (pPlayerPed->m_pMyVehicle == this)
-                        m_NumPassengersOnTrain = 0;
-                    else
-                        m_NumPassengersOnTrain = (CGeneral::GetRandomNumber() & 3) + 1;
-                    m_PassengersMode = EDisembarking;
-                }
-                if (m_PassengersMode == EDisembarking)
-                {
-                    RemoveRandomPassenger();
-                    if (m_NumPassengersOnTrain == 0)
-                        m_PassengersMode = EReadyToBoard;
-                }
-                if (m_PassengersMode == EReadyToBoard)
-                {
-                    CPlayerPed* pPlayerPed = FindPlayerPed();
-                    if (pPlayerPed->m_pMyVehicle == this)
-                        m_NumPassengersToBoard = 0;
-                    else
-                        m_NumPassengersToBoard = (CGeneral::GetRandomNumber() & 3) + 1;
-                    m_PassengersMode = EBoarding;
-                }
-                if (m_PassengersMode == EBoarding)
-                {
-                    if (m_nTrainFlags.bPassengersCanBoard)
-                    {
-                        if (m_NumPassengersOnTrain == m_NumPassengersToBoard)
-                            m_PassengersMode = EFinishedBoarding;
-                    }
-                }
             }
         }
 

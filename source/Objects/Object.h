@@ -84,17 +84,6 @@ enum
 // ObjectFireDamage: how long a burning grass plant smokes after each hit, in ms
 #define OBJECT_BURN_TIME 3000 // real name unknown
 
-// the SAM sites (ProcessSamSiteBehaviour): the aircraft carrier's is the one west of SAMSITE_CARRIER_X_BELOW, neither
-// targets anything north of SAMSITE_MAX_TARGET_Y, and each fires a rocket every SAMSITE_FIRE_INTERVAL ms at a target in
-// SAMSITE_RANGE that it aims at to within SAMSITE_AIM_TOLERANCE (radians)
-#define SAMSITE_CARRIER_X_BELOW -1000.0f // real name unknown
-#define SAMSITE_MAX_TARGET_Y 2100.0f     // real name unknown
-#define SAMSITE_TURN_SPEED 0.05f         // real name unknown
-#define SAMSITE_IDLE_TURN_SPEED 0.005f   // real name unknown
-#define SAMSITE_RANGE 120.0f             // real name unknown
-#define SAMSITE_AIM_TOLERANCE 0.1f       // real name unknown
-#define SAMSITE_FIRE_INTERVAL 4000       // real name unknown
-
 // the train crossings (ProcessTrainCrossingBehaviour): a train within TRAINCROSSING_TRAIN_RANGE closes them, and the
 // lights' crossing switches the path links within TRAINCROSSING_LIGHTS_RANGE of it. The barrier turns at
 // TRAINCROSSING_BARRIER_SPEED (radians a step) up to TRAINCROSSING_BARRIER_OPEN_ANGLE
@@ -185,8 +174,6 @@ public:
     static void CleanUpThisObject(CObject* pObj);
     static int16 nBodyCastHealth;
     static float fDistToNearestTree;
-    static bool bArea51SamSiteDisabled;
-    static bool bAircraftCarrierSamSiteDisabled;
 
     CObject();
     CObject(int32 nModelIndex, bool bCreate);
@@ -200,7 +187,6 @@ public:
     void Init();
     void ProcessControlLogic();
     static void SetMatrixForTrainCrossing(CMatrix* pMatr, float Angle);
-    void ProcessSamSiteBehaviour();
     void ProcessTrainCrossingBehaviour();
     void ObjectFireDamage(float Amount, CEntity* pEntityResponsible);
     void GetLightingFromCollisionBelow();

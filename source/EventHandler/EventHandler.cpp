@@ -33,7 +33,6 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCollisionResponse.h"
-#include "../Task/TaskFlee.h"
 #include "../Task/TaskGangs.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskJumpFall.h"
@@ -59,28 +58,6 @@ void CEventHandlerHistory::Flush()
         delete m_pStoredEventActive;
         m_pStoredEventActive = NULL;
     }
-}
-
-bool CEventHandlerHistory::IsRespondingToEvent(const int iEventType) const
-{
-    bool b;
-    if (iEventType == -1)
-    {
-        b = (m_pCurrentEventActive || m_pStoredEventActive);
-    }
-    else
-    {
-        b = false;
-        if (m_pCurrentEventActive && m_pCurrentEventActive->GetEventType() == iEventType)
-        {
-            b = true;
-        }
-        if (m_pStoredEventActive && m_pStoredEventActive->GetEventType() == iEventType)
-        {
-            b = true;
-        }
-    }
-    return b;
 }
 
 void CEventHandlerHistory::StoreActiveEvent()
@@ -448,12 +425,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTask
         case CEventTypes::EVENT_VEHICLE_COLLISION:
             ComputeVehicleCollisionResponse(pEvent, pTaskActive, pTaskActiveSimplest);
             break;
-        case CEventTypes::EVENT_OBJECT_COLLISION:
-            ComputeObjectCollisionResponse(pEvent, pTaskActive, pTaskActiveSimplest);
-            break;
-        case CEventTypes::EVENT_BUILDING_COLLISION:
-            ComputeBuildingCollisionResponse(pEvent, pTaskActive, pTaskActiveSimplest);
-            break;
         case CEventTypes::EVENT_DAMAGE:
             ComputeDamageResponse(pEvent, pTaskActive, pTaskActiveSimplest, pAbortedTaskEventResponse);
             break;
@@ -503,202 +474,21 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* pEvent, CTask* pTask
         return;
     }
 
-    bool bWasHitByCarLastFrame = m_pPed->m_nPedFlags.bPushedAlongByCar;
+    // sa-mp: only non-players get this event, and with no go-to tasks to walk round the car they only get knocked over
     m_pPed->m_nPedFlags.bPushedAlongByCar = false;
 
     const float fVehicleSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
-    float fImpMag = pEventVehicleCollision->GetDamageImpulseMagnitude();
-
-    if (pEventVehicleCollision->GetForceReaction() == 1)
+    if (fVehicleSpeed > CEventVehicleCollision::ms_fDamageThresholdSpeed)
     {
-        m_pTaskEventResponse = new CTaskComplexEvasiveStep(pVehicle, CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir(*m_pPed, pVehicle));
-    }
-    else if (fVehicleSpeed > CEventVehicleCollision::ms_fDamageThresholdSpeed)
-    {
-        if (m_pPed->IsPlayer() && m_pPed->GetIsStanding())
-        {
-            float fPedVelAlongCol = DotProduct(m_pPed->m_extractedVelocity.y * m_pPed->GetMatrix().GetForward(), pEventVehicleCollision->GetNormal());
-            if (fPedVelAlongCol < 0.0f)
-            {
-                fImpMag = MAX(0.0f, fImpMag + fPedVelAlongCol * m_pPed->m_fMass);
-            }
-        }
-
-        if (m_pPed->IsPlayer())
-        {
-            if (fImpMag > CEventVehicleCollision::ms_fMaxPlayerImpulse)
-            {
-                fImpMag = CEventVehicleCollision::ms_fMaxPlayerImpulse;
-            }
-            m_pTaskEventResponse = new CTaskComplexHitPedWithCar(pVehicle, fImpMag);
-        }
-        else
-        {
-            m_pTaskEventResponse = new CTaskComplexHitPedWithCar(pVehicle, pEventVehicleCollision->GetDamageImpulseMagnitude());
-        }
-
+        m_pTaskEventResponse = new CTaskComplexHitPedWithCar(pVehicle, pEventVehicleCollision->GetDamageImpulseMagnitude());
         if (m_pPed->m_pNOCollisionVehicle != pVehicle)
         {
             m_pPed->m_nPedFlags.bPushedAlongByCar = true;
         }
     }
-    else if (((m_pPed->IsPlayer() && m_pPed->GetPedIntelligence()->GetTaskPrimary()) || !m_pPed->IsPlayer()) && pTaskActiveSimplest && CTask::IsGoToTask(pTaskActiveSimplest))
-    {
-        CTaskSimpleGoTo* pTaskSimpleGoTo = (CTaskSimpleGoTo*)pTaskActiveSimplest;
-        if (pVehicle == m_pPed->m_pGroundPhysical)
-        {
-            if (CMaths::Abs(m_pPed->m_fCurrentHeading - m_pPed->m_fDesiredHeading) < 0.01f && CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pVehicle))
-            {
-                m_pTaskEventResponse = new CTaskComplexJump(0);
-            }
-        }
-        else
-        {
-            const CVector& vTargetPos = pTaskSimpleGoTo->GetTarget();
-            int iMoveState = pEventVehicleCollision->GetMoveState();
-            if (iMoveState == PEDMOVE_STILL)
-            {
-                return;
-            }
-            bool bGoForDoor = m_pPed->GetPedIntelligence()->IsPedGoingForCarDoor();
-            m_pTaskEventResponse = new CTaskComplexWalkRoundCar(iMoveState, vTargetPos, pVehicle, bGoForDoor, pEventVehicleCollision->GetDirectionToWalkRoundCar());
-        }
-    }
-    else if (m_pPed->IsPlayer() && !m_pPed->m_nPedFlags.bIsInTheAir)
-    {
-        CPlayerPed* pPlayerPed = (CPlayerPed*)m_pPed;
-        if (pPlayerPed->GetPlayerData()->m_moveBlendRatio == 0.0f && pVehicle->pDriver)
-        {
-            pPlayerPed->AnnoyPlayerPed(false);
-            g_ikChainMan.LookAt("CompVehicleCollResp", m_pPed, pVehicle, 1300, -1, NULL, true, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
-            if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED || pPlayerPed->GetWeaponSlot(pPlayerPed->GetWeapon()->GetWeaponType()) == WEAPONSLOT_TYPE_HANDGUN ||
-                pPlayerPed->GetWeaponSlot(pPlayerPed->GetWeapon()->GetWeaponType()) == WEAPONSLOT_TYPE_SMG ||
-                pPlayerPed->GetWeaponSlot(pPlayerPed->GetWeapon()->GetWeaponType()) == WEAPONSLOT_TYPE_MELEE)
-            {
-                m_pTaskSecondaryPartialAnim = new CTaskSimpleShakeFist();
-            }
-        }
-        else
-        {
-            g_ikChainMan.LookAt("CompVehicleCollResp", m_pPed, pVehicle, 800, -1, NULL, true, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
-        }
-    }
     else if (fVehicleSpeed > 0.001f)
     {
         m_pTaskEventResponse = new CTaskComplexHitPedWithCar(pVehicle, pEventVehicleCollision->GetDamageImpulseMagnitude());
-    }
-}
-
-void CEventHandler::ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
-{
-    if (pTaskActive == NULL)
-    {
-        return;
-    }
-
-    CEventBuildingCollision* pEventBuildingCollision = (CEventBuildingCollision*)pEvent;
-    CBuilding* pBuilding = pEventBuildingCollision->GetBuilding();
-    if (pBuilding == NULL)
-    {
-        return;
-    }
-
-    CEntity* pBuildingEntity = pBuilding;
-
-    const CVector& vPedDir = m_pPed->GetMatrix().GetForward();
-    const CVector& vNormal = pEventBuildingCollision->GetNormal();
-    const CVector& vPos = pEventBuildingCollision->GetPosition();
-    const bool bIsHeadOnCollision = pEventBuildingCollision->IsHeadOnCollision(*m_pPed);
-    const int iMoveState = pEventBuildingCollision->GetMoveState();
-
-    if (iMoveState == PEDMOVE_STILL)
-    {
-        return;
-    }
-
-    const int iTaskType = pTaskActive->GetTaskType();
-    const int iTaskCategory = CTaskCategories::ComputeTaskCategory(pTaskActive);
-
-    if (CEventBuildingCollision::CanTreatBuildingAsObject(*pBuilding))
-    {
-        if (CTask::IsGoToTask(pTaskActiveSimplest))
-        {
-            CTaskSimpleGoTo* pTaskSimpleGoTo = (CTaskSimpleGoTo*)pTaskActiveSimplest;
-            const CVector& vTargetPos = pTaskSimpleGoTo->GetTarget();
-            m_pTaskEventResponse = new CTaskComplexWalkRoundObject(iMoveState, vTargetPos, pBuildingEntity);
-        }
-    }
-    else
-    {
-        bool bTryToJump = (CGeneral::GetRandomNumberInRange(0, 1024) & 15) == 15;
-
-        CTaskSimpleGoTo* gotoTask = CTask::IsGoToTask(pTaskActiveSimplest) ? (CTaskSimpleGoTo*)pTaskActiveSimplest : NULL;
-
-        if (m_pPed->GetIsStanding() && vNormal.z > CBuildingPotentialCollisionScanner::ms_fNormalZThreshold)
-        {
-            m_pTaskEventResponse = NULL;
-        }
-        else if (gotoTask)
-        {
-            CVector vTargetPos = gotoTask->GetTarget();
-
-            if (bIsHeadOnCollision && bTryToJump && CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pBuildingEntity, vNormal, vPos))
-            {
-                if (iMoveState > PEDMOVE_WALK)
-                {
-                    m_pTaskEventResponse = new CTaskComplexMoveBackAndJump();
-                }
-                else
-                {
-                    m_pTaskEventResponse = new CTaskComplexJump(0);
-                }
-            }
-            else
-            {
-                m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, vTargetPos, vPos, vNormal, bIsHeadOnCollision);
-            }
-        }
-        else if (bIsHeadOnCollision)
-        {
-            bool can_jump = CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pBuildingEntity, vNormal, vPos);
-            if (!can_jump && iMoveState > PEDMOVE_WALK)
-            {
-                m_pTaskEventResponse = new CTaskSimpleHitHead();
-            }
-            else
-            {
-                m_pTaskEventResponse = NULL;
-            }
-        }
-        else
-        {
-            m_pTaskEventResponse = NULL;
-        }
-    }
-}
-
-// IsHeadOnCollision's answer goes unused
-void CEventHandler::ComputeObjectCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
-{
-    if (pTaskActiveSimplest)
-    {
-        if (CTask::IsGoToTask(pTaskActiveSimplest))
-        {
-            CEventObjectCollision* pEventObjectCollision = (CEventObjectCollision*)pEvent;
-            CTaskSimpleGoTo* pTaskSimpleGoTo = (CTaskSimpleGoTo*)pTaskActiveSimplest;
-            const CVector& vTarget = pTaskSimpleGoTo->GetTarget();
-            const int iMoveState = pEventObjectCollision->GetMoveState();
-            if (iMoveState == PEDMOVE_STILL)
-            {
-                return;
-            }
-            CObject* pObject = pEventObjectCollision->GetObject();
-            const bool bIsHeadOnCollision = pEventObjectCollision->IsHeadOnCollision(*m_pPed);
-            if (pObject)
-            {
-                m_pTaskEventResponse = new CTaskComplexWalkRoundObject(iMoveState, vTarget, pObject);
-            }
-        }
     }
 }
 
@@ -713,12 +503,6 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
 
     CEntity* pInflictor = pEventDamage->GetInflictor();
     const eWeaponType eWeaponUsed = pEventDamage->GetWeaponUsed();
-
-    // damage done to someone else, passed on by the group or a friend: no response
-    if (!pEventDamage->m_bWitnessedFirstHand)
-    {
-        return;
-    }
 
     pEventDamage->ProcessDamage(m_pPed);
 
@@ -1185,16 +969,10 @@ void CEventHandler::ComputeVehicleDiedResponse(CEvent* pEvent, CTask* pTaskActiv
 
 void CEventHandler::ComputeOnFireResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
 {
-    if (m_pPed->IsPlayer())
+    // deviation: actors burn in place as players do, they don't run from the player
+    if (m_pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim() == NULL)
     {
-        if (m_pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim() == NULL)
-        {
-            m_pTaskSecondaryPartialAnim = new CTaskSimplePlayerOnFire();
-        }
-    }
-    else
-    {
-        m_pTaskEventResponse = new CTaskComplexOnFire();
+        m_pTaskSecondaryPartialAnim = new CTaskSimplePlayerOnFire();
     }
 }
 

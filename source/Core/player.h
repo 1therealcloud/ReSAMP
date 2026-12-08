@@ -87,23 +87,7 @@ public:
     void DeAllocateData();
 };
 
-class CPlayerCrossHair
-{
-public:
-    bool bActivated; // 0x0
-    float TargetX;   // 0x4
-    float TargetY;   // 0x8
-    void SwitchCrossHairOn();
-    void SwitchCrossHairOff()
-    {
-        bActivated = false;
-    }
-    void Update(int32 PlayerIndex, CPad* pPad);
-    void Render(int32 PlayerIndex);
-};
-
-// m_skinName's length, and the highest score (Score, DisplayScore)
-#define PLAYER_SKIN_NAME_LEN 32    // real name unknown
+// the highest score (Score, DisplayScore)
 #define PLAYER_MAX_SCORE 999999999 // real name unknown
 // MakePlayerSafe's ExtinguishRange from the phones, a restart, a cutscene and the scripts: every fire on the map
 #define PLAYER_SAFE_EXTINGUISH_RANGE 10000.0f // real name unknown
@@ -113,13 +97,10 @@ public:
 #define PLAYER_TWO_WHEELS_MIN_RECORD_TIME 2000 // real name unknown
 #define PLAYER_WHEELIE_MIN_RECORD_TIME 5000    // real name unknown
 #define PLAYER_STOPPIE_MIN_RECORD_TIME 2000    // real name unknown
-// hunger: after this many game hours without eating the player loses fat (and, a day later, muscle) each hour
-#define PLAYER_HUNGRY_HOURS 48              // real name unknown
-#define PLAYER_HUNGRY_MUSCLE_DELAY_HOURS 24 // real name unknown
 // the upside-down checks in a row (two each when fully upside down) that set the player's car on fire
 #define PLAYER_MAX_UPSIDE_DOWN_CHECKS 6 // real name unknown
 
-// 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors. PC has no bGetOject: m_skinName follows CrossHair.
+// 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors. PC has no bGetOject.
 class CPlayerInfo
 {
 public:
@@ -135,23 +116,16 @@ public:
     };
     CPlayerPed* pPed;                      // 0x00
     CPlayerPedData PlayerPedData;          // 0x04
-    CVehicle* pRemoteVehicle;              // 0xb0
     CVehicle* pSpecCar;                    // 0xb4
     int32 Score;                           // 0xb8
     int32 DisplayScore;                    // 0xbc
     int32 CollectablesPickedUp;            // 0xc0
     int32 TotalNumCollectables;            // 0xc4
     uint32 nLastBumpPlayerCarTimer;        // 0xc8
-    uint32 TaxiTimer;                      // 0xcc
     uint32 vehicle_time_counter;           // 0xd0
-    bool bTaxiTimerScore;                  // 0xd4
     bool m_bTryingToExitCar;               // 0xd5
     CVehicle* pLastTargetVehicle;          // 0xd8
     uint8 PlayerState;                     // 0xdc
-    bool bAfterRemoteVehicleExplosion;     // 0xdd
-    bool bCreateRemoteVehicleExplosion;    // 0xde
-    bool bFadeAfterRemoteVehicleExplosion; // 0xdf
-    uint32 TimeOfRemoteVehicleExplosion;   // 0xe0
     uint32 LastTimeEnergyLost;             // 0xe4
     uint32 LastTimeArmourLost;             // 0xe8
     uint32 LastTimeBigGunFired;            // 0xec
@@ -176,7 +150,6 @@ public:
     uint32 TimeOfLastCarExplosionCaused;   // 0x138
     int32 ExplosionMultiplier;             // 0x13c
     int32 HavocCaused;                     // 0x140
-    int16 TimeLastEaten;                   // 0x144
     float CurrentChaseValue;               // 0x148
     bool DoesNotGetTired;                  // 0x14c
     bool FastReload;                       // 0x14d
@@ -188,15 +161,11 @@ public:
     bool bCanDoDriveBy;                    // 0x153
     uint8 m_nBustedAudioStatus;            // 0x154
     uint16 m_nLastBustMessageNumber;       // 0x156
-    CPlayerCrossHair CrossHair;            // 0x158
-    char m_skinName[PLAYER_SKIN_NAME_LEN]; // 0x164
-    rw::Texture* m_pSkinTexture;             // 0x184
     bool m_bParachuteReferenced;           // 0x188
     uint32 m_nRequireParachuteTimer;       // 0x18c
     CPlayerInfo();
     void Clear();
     void Process(int32 PlayerNumber);
-    bool IsPlayerInRemoteMode();
     void FindClosestCarSectorList(CPtrList& list, CPed* pPed, float MinX, float MinY, float MaxX, float MaxY, float* pCloseness, CVehicle** ppClosestVehicle);
     void EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle);
     CVector GetSpeed();
@@ -204,12 +173,9 @@ public:
     bool Save();
     bool Load();
     void KillPlayer();
-    void WorkOutEnergyFromHunger();
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
     // libGTASA's DWARF declares this (player.h:355); no libGTASA unit defines it: a payment (#3499)
     void AwardMoneyForExplosion(CVehicle*);
-    void LoadPlayerSkin();
-    void DeletePlayerSkin();
     // libGTASA's DWARF declares these (player.h:360-361); no libGTASA unit defines them: a payment (#3499)
     void ResetHavocCaused();
     int32 ReturnHavocCaused();
@@ -227,7 +193,7 @@ public:
 // A default argument changes nothing cl generates, as the caller still pushes the value.
 CVector FindPlayerCoors(int32 Player = -1);
 const CVector& FindPlayerSpeed(int32 Player = -1);
-CVehicle* FindPlayerVehicle(int32 Player = -1, bool bReturnRemoteVehicle = false);
+CVehicle* FindPlayerVehicle(int32 Player = -1);
 CEntity* FindPlayerEntity(int32 Player = -1);
 CTrain* FindPlayerTrain(int32 Player = -1);
 CPlayerPed* FindPlayerPed(int32 Player = -1);

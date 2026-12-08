@@ -12,7 +12,6 @@ public:
     static char ms_aTextBuffer[15][80];
     static int16 ms_nCurrentTextLine;
     static void DebugInitTextBuffer();
-    static void DebugAddText(const char* pText);
     static void DebugDisplayTextBuffer();
     static void DebugMessage(const char*, ...);
     static void DebugString(const char*, int32, int32);

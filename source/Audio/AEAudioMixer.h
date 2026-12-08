@@ -100,7 +100,6 @@ public:
     uint32 GetStatus();
     int32 GetVolume();
     void SetVolume(int32 volume);
-    uint32 GetFrequency();
     void SetFrequency(uint32 frequency);
     uint32 GetCurrentPosition();
     void SetCurrentPosition(uint32 offset);

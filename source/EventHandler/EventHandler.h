@@ -41,7 +41,6 @@ public:
     void ClearTempEvent();
     void ClearNonTempEvent();
     CEvent* GetCurrentEvent() const;
-    bool IsRespondingToEvent(const int iEventType) const;
     void TickStoredEvent(CPed* pPed);
     int CountEvents() const;
     bool TakesPriorityOverCurrentEvent(const CEvent& newEvent);
@@ -72,10 +71,6 @@ public:
     void FlushImmediately();
     void HandleEvents();
     static CTask* ComputeEventResponseTask(const CPed& ped, const CEvent& rEvent);
-    bool IsRespondingToEvent(const int iEventType) const
-    {
-        return m_history.IsRespondingToEvent(iEventType);
-    }
     static bool IsTemporaryEvent(const CEvent& event);
     void ResetResponse()
     {
@@ -95,8 +90,6 @@ public:
 private:
     void ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTaskEventResponse);
     void ComputeVehicleCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeObjectCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest, CTask* pAbortedTaskEventResponse);
     void ComputeDeathResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeKnockOffBikeResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);

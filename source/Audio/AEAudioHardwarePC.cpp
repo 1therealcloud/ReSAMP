@@ -441,93 +441,6 @@ int CAEAudioHardware::GetPlayingTrackID()
     return m_streamThread.GetPlayingTrackID();
 }
 
-void CAEAudioHardware::GetBeatInfo(tBeatInfo* pComplexBeatInfo)
-{
-    if (GetActiveTrackID() == -1)
-    {
-        gBeatInfo.bBeatInfoPresent = false;
-        memset(gBeatInfo.BeatWindow, 0, sizeof(gBeatInfo.BeatWindow));
-        return;
-    }
-
-    tTrackHeader* header = m_pTrackLoader->ReadTrackHeader(GetActiveTrackID());
-
-    tBeatInfoBeat* pTrackBeatInfo = header->BeatInfoList;
-
-    int PlayTimeMs = GetTrackPlayTime();
-
-    int BeatIndex = 0, BeatIndex2;
-    int LastBeatIndex;
-
-    if (PlayTimeMs < 0 || pTrackBeatInfo[0].Time < 0)
-    {
-        // a paused track keeps the last frame's beat window
-        if (PlayTimeMs != STREAM_STATUS_PAUSED)
-        {
-            gBeatInfo.bBeatInfoPresent = false;
-            memset(gBeatInfo.BeatWindow, 0, sizeof(gBeatInfo.BeatWindow));
-        }
-    }
-    else
-    {
-        LastBeatIndex = gBeatInfo.BeatNumber;
-        if (LastBeatIndex >= 0)
-            PlayTimeMs = MAX(0, PlayTimeMs - 50);
-
-        gBeatInfo.bBeatInfoPresent = true;
-        gBeatInfo.BeatTypeThisFrame = 0;
-        gBeatInfo.BeatNumber = -1;
-
-        memset(gBeatInfo.BeatWindow, 0, sizeof(gBeatInfo.BeatWindow));
-
-        while (pTrackBeatInfo[BeatIndex].Time < PlayTimeMs && pTrackBeatInfo[BeatIndex].Type > 0)
-            BeatIndex++;
-
-        if (pTrackBeatInfo[BeatIndex].Type > 0)
-        {
-            if (BeatIndex != LastBeatIndex && BeatIndex > 0)
-                gBeatInfo.BeatTypeThisFrame = pTrackBeatInfo[BeatIndex - 1].Type;
-
-            for (BeatIndex2 = 1; BeatIndex2 <= 10; BeatIndex2++)
-            {
-                if ((BeatIndex - BeatIndex2) >= 0)
-                {
-                    gBeatInfo.BeatWindow[10 - BeatIndex2].Time = pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
-                    gBeatInfo.BeatWindow[10 - BeatIndex2].Type = pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
-                }
-            }
-
-            for (BeatIndex2 = 0; BeatIndex2 < 10; BeatIndex2++)
-            {
-                if (BeatIndex + BeatIndex2 < 1000 && pTrackBeatInfo[BeatIndex + BeatIndex2].Type > 0)
-                {
-                    gBeatInfo.BeatWindow[10 + BeatIndex2].Time = pTrackBeatInfo[BeatIndex + BeatIndex2].Time - PlayTimeMs;
-                    gBeatInfo.BeatWindow[10 + BeatIndex2].Type = pTrackBeatInfo[BeatIndex + BeatIndex2].Type;
-                }
-            }
-
-            gBeatInfo.BeatNumber = BeatIndex;
-        }
-        else
-        {
-            if (BeatIndex > 0)
-            {
-                for (BeatIndex2 = 1; BeatIndex2 <= 10; BeatIndex2++)
-                {
-                    if ((BeatIndex - BeatIndex2) >= 0)
-                    {
-                        gBeatInfo.BeatWindow[10 - BeatIndex2].Time = pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
-                        gBeatInfo.BeatWindow[10 - BeatIndex2].Type = pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
-                    }
-                }
-            }
-        }
-    }
-
-    *pComplexBeatInfo = gBeatInfo;
-    delete header;
-}
-
 void CAEAudioHardware::SetBassSetting(int8 bassSetting, float fScalingFactor)
 {
     m_nBassSetting = bassSetting;
@@ -577,11 +490,6 @@ float CAEAudioHardware::GetMusicMasterScalingFactor()
     return m_fMusicMasterScalingFactor;
 }
 
-float CAEAudioHardware::GetEffectsFaderScalingFactor()
-{
-    return m_fEffectsFaderScalingFactor;
-}
-
 void CAEAudioHardware::SetStreamFaderScalingFactor(float fScalingFactor)
 {
     m_fStreamFaderScalingFactor = fScalingFactor;
@@ -600,11 +508,6 @@ bool CAEAudioHardware::IsStreamingFromDVD()
 char CAEAudioHardware::GetDVDDriveLetter()
 {
     return m_pTrackLoader->GetDVDDriveLetter();
-}
-
-bool CAEAudioHardware::CheckDVD()
-{
-    return m_pTrackLoader->isCurrentAudioStreamAvailable();
 }
 
 void CAEAudioHardware::PauseAllSounds()

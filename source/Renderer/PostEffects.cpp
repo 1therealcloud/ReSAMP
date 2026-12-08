@@ -122,7 +122,6 @@ bool CPostEffects::m_bHeatHazeFX = false;
 bool CPostEffects::m_bHeatHazeMaskModeTest = false;
 int32 CPostEffects::m_HeatHazeFXType = 0;
 int32 CPostEffects::m_HeatHazeFXRandomShift = 0;
-bool CPostEffects::m_bFog = false;
 bool CPostEffects::m_bSpeedFXTestMode = false;
 float CPostEffects::m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
 bool CPostEffects::m_bRadiosity = false;
@@ -493,9 +492,6 @@ void CPostEffects::Render()
     static int32 currentStrength;
     float extraMultiplier = 1.0f;
     float multiplier;
-
-    if (m_bFog)
-        Fog();
 
     rw::RGBA col;
     rw::RGBA col2;
@@ -1315,64 +1311,6 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-}
-
-void CPostEffects::Fog()
-{
-    rw::Raster* pRaster = CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]->raster;
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
-
-    float cx = RsGlobal.screenWidth * 0.5f;
-    float cy = RsGlobal.screenHeight * 0.5f;
-    float sx = RsGlobal.screenWidth / 1.5f;
-    float sy = RsGlobal.screenHeight / 1.5f;
-    float fAlpha = 11.0f;
-    float fSpeed = FindPlayerSpeed().Magnitude();
-    float fMaxMoveRadius = 160.0f;
-
-    if (fSpeed > 0.06f)
-    {
-        gfFogRadius += CTimer::GetTimeStep() * 0.25f;
-        if (gfFogRadius > fMaxMoveRadius)
-            gfFogRadius = fMaxMoveRadius;
-    }
-    else
-    {
-        gfFogRadius -= CTimer::GetTimeStep() * 0.25f;
-        if (gfFogRadius < 0.0f)
-            gfFogRadius = 0.0f;
-    }
-
-    int32 alpha = 11;
-    int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
-    int32 fxLoop = 10;
-
-    for (int32 i = 0; i < fxLoop; i++)
-    {
-        float radX = cx * 0.5f + gfFogRadius;
-        float radY = cy * 0.5f + gfFogRadius;
-        float n = DEGTORAD(i * 36.0f + gfFogAngle);
-        float x = cx + radX * CMaths::Cos(n);
-        float y = cy + radY * CMaths::Sin(n);
-        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
-    }
-
-    for (int32 i = 0; i < fxLoop; i++)
-    {
-        float radX = cx * 0.7f + gfFogRadius;
-        float radY = cy * 0.7f + gfFogRadius;
-        float n = DEGTORAD(-(i * 36.0f + gfFogAngle));
-        float x = cx + radX * CMaths::Cos(n);
-        float y = cy + radY * CMaths::Sin(n);
-        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
-    }
-
-    gfFogAngle += CTimer::GetTimeStep() / 6.0f;
-
-    ImmediateModeRenderStatesReStore();
 }
 
 void CPostEffects::FilterFX_StoreAndSetDayNightBalance()

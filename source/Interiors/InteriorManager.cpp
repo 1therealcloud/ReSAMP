@@ -84,63 +84,7 @@ void InteriorManager_c::SetEntryExitPtr(CEntryExit* pEntryExit)
     if (areaCode == 0)
         return;
 
-    if (!(pEntryExit->rect.top == m_entryExitRect.top && pEntryExit->rect.bottom == m_entryExitRect.bottom && pEntryExit->rect.left == m_entryExitRect.left &&
-          pEntryExit->rect.right == m_entryExitRect.right))
-    {
-        m_numStealableObjects = 0;
-        m_numStealInfosIds = 0;
-    }
-
     m_pEntryExit = pEntryExit;
-    m_entryExitRect = pEntryExit->rect;
-}
-
-bool InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* pInterior)
-{
-    for (int32 i = 0; i < m_numStealInfosIds; i++)
-    {
-        if (m_stealInfoSetupIds[i] == pInterior->m_id)
-            return true;
-    }
-
-    return false;
-}
-
-int32 InteriorManager_c::FindStealableObjectId(int32 interiorId, int32 modelIndex, CVector pos)
-{
-    for (int32 i = 0; i < m_numStealableObjects; i++)
-    {
-        if (m_stealableInfos[i].interiorId == interiorId && m_stealableInfos[i].modelIndex == modelIndex && m_stealableInfos[i].pos.x == pos.x &&
-            m_stealableInfos[i].pos.y == pos.y && m_stealableInfos[i].pos.z == pos.z)
-        {
-            return i;
-        }
-    }
-
-    return -1;
-}
-
-int32 InteriorManager_c::FindStealableObjectId(CEntity* pEntity)
-{
-    for (int32 i = 0; i < m_numStealableObjects; i++)
-    {
-        if (m_stealableInfos[i].pEntity == pEntity)
-            return i;
-    }
-
-    return -1;
-}
-
-void InteriorManager_c::SetStealableObjectStolen(CEntity* pEntity, bool isStolen)
-{
-    for (int32 i = 0; i < m_numStealableObjects; i++)
-    {
-        if (m_stealableInfos[i].pEntity == pEntity)
-        {
-            m_stealableInfos[i].isStolen = isStolen;
-            return;
-        }
-    }
 }
 
 void InteriorManager_c::AddSameGroupEffectInfos(InteriorEffectInfo_t* pInteriorEffectInfo, int32 maxSize)
@@ -449,8 +393,6 @@ bool InteriorManager_c::Init()
 
     m_pEntryExit = NULL;
 
-    m_numStealInfosIds = 0;
-    m_numStealableObjects = 0;
 
     m_timeLastPickupsGenerated = -180000;
 

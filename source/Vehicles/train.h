@@ -75,23 +75,10 @@ enum
     TTYPE_NUMBEROFTHEM,
 };
 
-// the main track's stations (aStationCoors), the train configurations (TrainConfigs) and the carriages one can have, and the buffer a track file is read into. Real names unknown: Android has the literals
-#define NUM_TRAIN_STATIONS 6
+// the train configurations (TrainConfigs) and the carriages one can have, and the buffer a track file is read into. Real names unknown: Android has the literals
 #define NUM_TRAIN_CONFIGS 16
 #define MAX_TRAIN_CARRIAGES 16
 #define TRAIN_TRACK_FILE_BUFFER_SIZE 46384
-// a stop at a station (in ms): the doors stay open TRAIN_STATION_STOP_TIME (TRAIN_PASSENGER_STATION_STOP_TIME with
-// passenger carriages), then close until TRAIN_DOORS_CLOSED_TIME after that, and the train moves off at
-// TRAIN_STATION_LEAVE_TIME. It slows down within TRAIN_STATION_SLOW_DOWN_DIST of the next station's stopping place
-// (TRAIN_STATION_STOP_OFFSET past its node) and stops within TRAIN_AT_STATION_DIST of it. Real names unknown: Android
-// has the literals
-#define TRAIN_PASSENGER_STATION_STOP_TIME 20000
-#define TRAIN_STATION_STOP_TIME 10000
-#define TRAIN_DOORS_CLOSED_TIME 8000
-#define TRAIN_STATION_LEAVE_TIME 12000
-#define TRAIN_STATION_STOP_OFFSET 40.0f
-#define TRAIN_STATION_SLOW_DOWN_DIST 500.0f
-#define TRAIN_AT_STATION_DIST 5.0f
 
 // 0x6ac bytes
 class CTrain : public CVehicle
@@ -105,15 +92,6 @@ public:
         DOORS_OPEN,
         DOORS_CLOSING,
     };
-    // m_PassengersMode, the steps of a stop at a station
-    enum
-    {
-        EReadyToDisembark,
-        EDisembarking,
-        EReadyToBoard,
-        EBoarding,
-        EFinishedBoarding,
-    };
     uint16 CurrentNode;     // 0x5a0
     float LinearSpeed;      // 0x5a4
     float PositionOnTrack;  // 0x5a8
@@ -123,36 +101,22 @@ public:
     struct CTrainFlags
     {
         uint8 bDoorsReady : 1;
-        uint8 bAtStation : 1;
-        uint8 bPassengersCanBoard : 1;
         uint8 bEngine : 1;
         uint8 bCaboose : 1;
         uint8 bMissionTrain : 1;
         uint8 bDirection : 1;
-        uint8 bStopForStations : 1;
         uint8 bDerailed : 1;
         uint8 bIsForcedToSlowDown : 1;
-        uint8 bHasPassengerCarriages : 1;
     };
     CTrainFlags m_nTrainFlags;        // 0x5b8
-    uint32 m_StopAtStationTimer;      // 0x5bc
     uint8 TrainType;                  // 0x5c0
     uint32 m_nDoorTimer;              // 0x5c4
     int16 DoorState;                  // 0x5c8
-    uint8 m_PassengersMode;           // 0x5ca
-    uint8 m_NumPassengersOnTrain : 4; // 0x5cb
-    uint8 m_NumPassengersToBoard : 4;
-    CPed* m_pRandomPedForTrain; // 0x5cc
     CTrain* pLinkedToForward;   // 0x5d0
     CTrain* pLinkedToBackward;  // 0x5d4
     CDoor Door[MAX_DOORS];      // 0x5d8
     rw::Frame* m_aTrainNodes[17]; // 0x668
 
-    static CVector aStationCoors[NUM_TRAIN_STATIONS];
-
-    void AddPassenger(CPed* pPed);
-    void RemovePassenger(CPed* pPed);
-    void RemoveRandomPassenger();
     CTrain(int, uint8);
     // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round
     virtual ~CTrain();
@@ -175,11 +139,8 @@ public:
     static int32 FindClosestTrackNode(CVector Coors, int32* pTrackType);
     static CTrain* FindNearestTrain(CVector Coors, bool bOnlyEngine);
     static void SetNewTrainPosition(CTrain* pEngine, CVector NewCoors);
-    // not declared: libGTASA's GetNearestDoor (its train.h:171), which PC has nothing of (#2746, mvt)
-    bool FindMaximumSpeedToStopAtStations(float* pMaxSpeed);
     int32 FindNumCarriagesPulled();
     void FindPositionOnTrackFromCoors();
-    bool FindSideStationIsOn();
 };
 
 void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Size, CEntity* pException, bool bOnlyVehicles);

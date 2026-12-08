@@ -43,7 +43,6 @@
 #include "TaskBasic.h"
 #include "TaskCarAccessories.h"
 #include "TaskCarUtils.h"
-#include "TaskFlee.h"
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
@@ -796,10 +795,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* pPed)
             m_bQuitAfterOpeningDoor = false;
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         }
-    }
-    else if (!m_bQuitAfterDraggingPedOut && CCarEnterExit::IsCarQuickJackPossible(*m_pTargetVehicle, m_iTargetDoor, *pPed))
-    {
-        // TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT has no case in CreateSubTask
     }
     else if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
     {
@@ -1568,8 +1563,6 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* pPed)
 
 CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* pPed)
 {
-    if (pPed->GetPedState() == PED_ARRESTED || pPed->m_nPedFlags.bIsBeingArrested)
-        return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
     if (!pPed->m_nPedFlags.bInVehicle)
     {
         printf("CTaskComplexLeaveCar - ped not in car");
@@ -1671,23 +1664,6 @@ CTask* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed* pPed)
 {
     pPed->m_nPedState = PED_DIE;
     return CTaskComplexLeaveCar::CreateFirstSubTask(pPed);
-}
-
-CTask* CTaskComplexLeaveAnyCar::CreateNextSubTask(CPed* pPed)
-{
-    return NULL;
-}
-
-CTask* CTaskComplexLeaveAnyCar::CreateFirstSubTask(CPed* pPed)
-{
-    if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
-        return new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, m_iDelayTime, m_bSensibleLeaveCar, m_bForcePedOut);
-    return new CTaskSimpleNone();
-}
-
-CTask* CTaskComplexLeaveAnyCar::ControlSubTask(CPed* pPed)
-{
-    return m_pSubTask;
 }
 
 CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* pTargetVehicle, CTaskUtilityLineUpPedWithCar* pUtility, const bool bDriveAnyCar) :
@@ -1967,4 +1943,3 @@ static bool RollHeadBopToggle30()
     const float fChance30 = (999 - CAR_DRIVE_BOP_TOGGLE_ROLL) / 1000.0f;
     return CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 1.0f - CMaths::Pow(1.0f - fChance30, CTimer::GetTimeStepRatio30());
 }
-

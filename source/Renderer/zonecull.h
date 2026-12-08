@@ -103,7 +103,6 @@ public:
     static bool CamCloseInForPlayer();
     static bool CamStairsForPlayer();
     static bool Cam1stPersonForPlayer();
-    static bool NoPolice();
     static bool CamNoRain();
     static bool PlayerNoRain();
     static bool DoExtraAirResistanceForPlayer();

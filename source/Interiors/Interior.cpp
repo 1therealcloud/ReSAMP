@@ -59,15 +59,6 @@ int32 Interior_c::Init(rw::V3d* pos)
 
     CalcExitPts();
 
-    if (!g_interiorMan.HasInteriorHadStealDataSetup(this))
-    {
-        if (g_interiorMan.m_numStealInfosIds < MAX_STEAL_INFO_SETUP_IDS)
-        {
-            g_interiorMan.m_stealInfoSetupIds[g_interiorMan.m_numStealInfosIds] = m_id;
-            g_interiorMan.m_numStealInfosIds++;
-        }
-    }
-
     return true;
 }
 
@@ -762,44 +753,9 @@ CEntity* Interior_c::PlaceObject(bool isStealable, Furniture_c* pFurn, float x, 
 
             m_furnitureEntityList.AddItem(pFurnEntity);
 
+            // sa-mp: no burglary, nothing is tracked as stolen
             if (isStealable)
-            {
                 ((CObject*)pFurnEntity->m_pData)->m_nObjectFlags.bIsStealable = true;
-
-                bool stealDataSetup = g_interiorMan.HasInteriorHadStealDataSetup(this);
-
-                if (stealDataSetup)
-                {
-                    int32 id = g_interiorMan.FindStealableObjectId(m_id, pFurn->m_modelIndex, pos);
-
-                    if (id >= 0 && g_interiorMan.m_stealableInfos[id].isStolen)
-                    {
-                        CWorld::Remove(pFurnEntity->m_pData);
-                        delete pFurnEntity->m_pData;
-                        pFurnEntity->m_pData = NULL;
-                        m_furnitureEntityList.RemoveItem(pFurnEntity);
-                        g_furnitureMan.m_furnitureEntityPool.AddItem(pFurnEntity);
-                        return NULL;
-                    }
-                }
-
-                if (!stealDataSetup)
-                {
-                    g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].pEntity = pFurnEntity->m_pData;
-                    g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].modelIndex = pFurn->m_modelIndex;
-                    g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].interiorId = m_id;
-                    g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].pos = pos;
-                    g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].isStolen = false;
-                    g_interiorMan.m_numStealableObjects++;
-                }
-                else
-                {
-                    int32 id = g_interiorMan.FindStealableObjectId(m_id, pFurn->m_modelIndex, pos);
-
-                    if (id >= 0)
-                        g_interiorMan.m_stealableInfos[id].pEntity = pFurnEntity->m_pData;
-                }
-            }
 
             return pFurnEntity->m_pData;
         }

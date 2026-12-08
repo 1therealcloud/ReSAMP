@@ -37,6 +37,4 @@ public:
     static void ClearDrunkBlur();
 
 private:
-    static void CreateImmediateModeData(rw::Camera* camera, rw::Rect* rect);
-    static void CreateImmediateModeData(rw::Camera* camera, rw::Rect* rect, rw::RWDEVICE::Im2DVertex* vertex, rw::RGBA col, float du, float dv, float dU, float dV, float ZValue, rw::bool32 Mask);
 };

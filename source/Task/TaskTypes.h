@@ -408,8 +408,6 @@ class CTaskCategories
 public:
     CTaskCategories();
     static uint8 ComputeTaskCategory(const CTask* pTask);
-    // CPlayerRelationshipRecorder::RecordRelationshipWithPlayer calls them
-    friend class CPlayerRelationshipRecorder;
 
 private:
     static void IsKillPedTask(const CTask* pTask, bool& bIsKillPedTask, bool& bIsKillPlayerTask);

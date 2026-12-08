@@ -66,10 +66,9 @@ CEvent* CEventGroup::Add(CEvent& rEvent, const bool bForcePersistence)
     if (m_pPed)
     {
         // sa-mp: no decision makers, so no response: only damage the ped took itself is kept
-        const bool bAcceptEvent = !rEvent.HasEditableResponse() || (rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventEditableResponse&)rEvent).m_bWitnessedFirstHand);
+        const bool bAcceptEvent = !rEvent.HasEditableResponse() || rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE;
         if (!rEvent.AffectsPed(m_pPed))
             return NULL;
-        m_pPed->GetPedIntelligence()->RecordEventForScript(rEvent.GetEventType(), rEvent.GetEventPriority());
         if (!bAcceptEvent)
             return NULL;
     }
@@ -77,8 +76,6 @@ CEvent* CEventGroup::Add(CEvent& rEvent, const bool bForcePersistence)
     {
         CEvent* pClone = rEvent.Clone();
         pClone->ForcePersistence(bForcePersistence);
-        if (m_pPed)
-            pClone->ReportCriminalEvent(m_pPed);
         m_events[m_iNoOfEvents] = pClone;
         m_iNoOfEvents++;
         return pClone;

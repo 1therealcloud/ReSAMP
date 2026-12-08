@@ -79,7 +79,6 @@ public:
     static void Shutdown();
     static int32 RegisterRope(u_native ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
                               int32 LifeTime);
-    static void SetSpeedOfTopNode(u_native ID, CVector Speed);
     static bool IsCarriedByRope(CPhysical* pPhysical);
     static int32 FindRope(u_native ID);
     static float FindPickUpHeight(CEntity* pCarried);

@@ -378,108 +378,6 @@ public:
     }
 };
 
-class CTaskSimpleTired : public CTaskSimple
-{
-    int m_iDuration;
-    CTaskTimer m_timer;
-    CAnimBlendAssociation* m_pAnim;
-
-public:
-    CTaskSimpleTired(const int);
-    virtual ~CTaskSimpleTired();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleTired(m_iDuration);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_TIRED;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
-    void StartAnim(CPed* pPed);
-};
-
-class CTaskComplexObserveTrafficLights : public CTaskComplex
-{
-    CTaskTimer m_timer;
-
-public:
-    CTaskComplexObserveTrafficLights();
-    virtual ~CTaskComplexObserveTrafficLights();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexObserveTrafficLights();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
-    CTask* CreateSubTask(const int);
-};
-
-class CTaskComplexObserveTrafficLightsAndAchieveHeading : public CTaskComplex
-{
-    int m_iDuration;
-    float m_fTargetHeading;
-
-public:
-    CTaskComplexObserveTrafficLightsAndAchieveHeading(const int, const float);
-    virtual ~CTaskComplexObserveTrafficLightsAndAchieveHeading();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexObserveTrafficLightsAndAchieveHeading(m_iDuration, m_fTargetHeading);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
-            return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-        return false;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CTask* CreateSubTask(const int iSubTaskType) const;
-};
-
-class CTaskComplexCrossRoadLookAndAchieveHeading : public CTaskComplex
-{
-    int m_iDuration;
-    float m_fTargetHeading;
-
-public:
-    CTaskComplexCrossRoadLookAndAchieveHeading(const int, const float);
-    virtual ~CTaskComplexCrossRoadLookAndAchieveHeading();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexCrossRoadLookAndAchieveHeading(m_iDuration, m_fTargetHeading);
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-    {
-        if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
-            return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-        return false;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
-};
-
 // 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it
 class CTaskComplexSequence : public CTaskComplex
 {
@@ -563,55 +461,12 @@ private:
     int m_iRefCount;
 };
 
-// CountTasks's parameter type (CTaskSequences's and CScriptedBrainTaskStore's), declared as TaskManager.h declares it
-template <class T>
-class SArray;
-
-class CTaskSequences
-{
-public:
-    CTaskSequences();
-    enum
-    {
-        MAX_NUM_SEQUENCE_TASKS = 64,
-    };
-    static int ms_iActiveSequence;
-    static bool ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
-    static CTaskComplexSequence ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
-    static void CleanUpForShutdown();
-    static void Init();
-    static int CountTasks(SArray<CTask*>&);
-    static int CountEvents();
-};
-
-class CTaskComplexOnFire : public CTaskComplex
-{
-public:
-    static const int ms_iMaxFleeTime;
-    static const float ms_fSafeDistance;
-    static const float ms_fHealthRate;
-    CTaskComplexOnFire();
-    virtual ~CTaskComplexOnFire();
-    virtual CTask* Clone() const
-    {
-        return new CTaskComplexOnFire();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_COMPLEX_ON_FIRE;
-    }
-    virtual CTask* CreateNextSubTask(CPed* pPed);
-    virtual CTask* CreateFirstSubTask(CPed* pPed);
-    virtual CTask* ControlSubTask(CPed* pPed);
-    static void ComputeFireDamage(CPed* pPed, CPedDamageResponse& damageResponse);
-    static CTask* CreateTask();
-    CTask* CreateSubTask(const int iSubTaskType) const;
-};
-
 class CTaskSimplePlayerOnFire : public CTaskSimple
 {
 public:
     static const int ms_iOnFireTime;
+    static const float ms_fHealthRate;
+    static void ComputeFireDamage(CPed* pPed, CPedDamageResponse& damageResponse);
 
 private:
     CTaskTimer m_timer;
@@ -798,36 +653,3 @@ public:
     static CTask* CreateTask();
 };
 
-class CScriptedBrainTaskStoreEntry
-{
-public:
-    CPed* m_pPed;
-
-private:
-    char m_name[8];
-
-public:
-    CTask* m_pTask;
-    CScriptedBrainTaskStoreEntry() : m_pPed(NULL), m_pTask(NULL) {}
-    ~CScriptedBrainTaskStoreEntry() {}
-};
-
-class CScriptedBrainTaskStore
-{
-public:
-    CScriptedBrainTaskStore();
-    enum
-    {
-        MAX_SCRIPTED_BRAIN_STORE_SIZE = 48,
-    };
-
-private:
-    static CScriptedBrainTaskStoreEntry ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
-
-public:
-    static void Clear(CTask* pTask);
-    static void Clear(CPed* pPed);
-    static CTask* GetTask(const CPed* pPed);
-    static int CountTasks(SArray<CTask*>&);
-    static CTask* SetTask(CPed* pPed, CTask* pTask);
-};

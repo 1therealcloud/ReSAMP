@@ -114,7 +114,6 @@
 #include "TaskAnims.h"
 #include "TaskBasic.h"
 #include "TaskCollisionResponse.h"
-#include "TaskFlee.h"
 #include "TaskPlayer.h"
 
 
@@ -215,7 +214,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* pPed, const int iPriority, const CEve
         bool bKillDamage = false;
         if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
         {
-            if (((const CEventDamage*)pEvent)->HasKilledPed() && ((const CEventDamage*)pEvent)->m_bWitnessedFirstHand)
+            if (((const CEventDamage*)pEvent)->HasKilledPed())
                 bKillDamage = true;
             // deviation: frames at least 30 fps long, so the age limit doesn't shrink to nothing at high fps
             else if (CTimer::GetTimeInMilliseconds() - ((const CEventDamage*)pEvent)->GetDamageTime() >
@@ -453,7 +452,7 @@ bool CTaskSimpleFall::ProcessPed(CPed* pPed)
             return true;
         }
 
-        if (m_nPauseCountdown > MAX_PLAYER_DOWNTIME && pPed->IsPlayer() && !pPed->m_nPedFlags.bIsBeingArrested && pPed->GetPedState() != PED_ARRESTED &&
+        if (m_nPauseCountdown > MAX_PLAYER_DOWNTIME && pPed->IsPlayer() &&
             ((CPlayerPed*)pPed)->GetPadFromPlayer() && !((CPlayerPed*)pPed)->GetPadFromPlayer()->DisablePlayerControls)
             m_nPauseCountdown = MAX_PLAYER_DOWNTIME - CTimer::GetTimeElapsedInMilliseconds();
         return false;
@@ -615,9 +614,6 @@ bool CTaskComplexFallAndGetUp::MakeAbortable(CPed* pPed, const int iPriority, co
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
         return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
-
-    if (pPed->GetPedState() == PED_ARRESTED || pPed->m_nPedFlags.bIsBeingArrested)
-        return false;
 
     if (iPriority == ABORT_PRIORITY_URGENT)
         return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, pEvent);
@@ -1558,7 +1554,7 @@ bool CTaskComplexJump::MakeAbortable(CPed* pPed, const int iPriority, const CEve
         if (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
         {
             CEventDamage* pEventDamage = (CEventDamage*)pEvent;
-            if (pEventDamage->GetWeaponUsed() == WEAPONTYPE_FALL && pEventDamage->HasKilledPed() && pEventDamage->m_bWitnessedFirstHand)
+            if (pEventDamage->GetWeaponUsed() == WEAPONTYPE_FALL && pEventDamage->HasKilledPed())
             {
                 pPed->m_nPedFlags.bIsInTheAir = false;
                 pPed->m_nPedFlags.bIsLanding = false;
@@ -3180,17 +3176,6 @@ CTask* CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed* pPed)
             pPed->GetPedIntelligence()->ClearPedStuckInAir();
             pSubTask = new CTaskComplexJump(CTaskComplexJump::CLIMB_DISABLE);
             break;
-        case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
-        {
-            pPed->SetIsStanding(true);
-            CVector vecFleePos = pPed->GetPosition() - STUCK_IN_AIR_FLEE_OFFSET * pPed->GetMatrix().GetForward();
-            if (CGeneral::GetRandomNumber() & 1)
-                vecFleePos += STUCK_IN_AIR_FLEE_OFFSET * pPed->GetMatrix().GetRight();
-            else
-                vecFleePos -= STUCK_IN_AIR_FLEE_OFFSET * pPed->GetMatrix().GetRight();
-            pSubTask = new CTaskComplexFleePoint(vecFleePos, false, STUCK_IN_AIR_FLEE_SAFE_DIST, STUCK_IN_AIR_FLEE_TIME);
-            break;
-        }
         case CTaskTypes::TASK_FINISHED: // PC's
             pSubTask = NULL;
             break;
@@ -3198,7 +3183,7 @@ CTask* CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed* pPed)
     return pSubTask;
 }
 
-// the cases in the original's order (the line table): stand still, jump, then the fall and the flee
+// the cases in the original's order (the line table): stand still, jump, then the fall
 CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* pPed)
 {
     // PC's lists the fall-and-get-up case first and the flee case on its own, and tests for the ped unstuck first
@@ -3220,17 +3205,7 @@ CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* pPed)
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_JUMP:
-            if (!pPed->GetPedIntelligence()->IsPedStuckInAir())
-            {
-                if (!pPed->GetPlayerData())
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FLEE_POINT, pPed);
-                else
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            }
-            else
-                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
-            break;
-        case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
+            // sa-mp: an actor that jumped free stops there, it doesn't run off
             if (!pPed->GetPedIntelligence()->IsPedStuckInAir())
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             else

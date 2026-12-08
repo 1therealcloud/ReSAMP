@@ -250,8 +250,6 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
                     else
                         m_fControlPedaling = 0.0f;
                 }
-
-                CStats::UpdateStatsWhenCycling(m_nBikeFlags.bPlayerBoost, this);
             }
             break;
         case STATUS_PLAYER_PLAYBACKFROMBUFFER:

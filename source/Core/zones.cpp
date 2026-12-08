@@ -124,23 +124,6 @@ CZone* CTheZones::FindSmallestZoneForPosition(const CVector* pPoint, bool bCheck
     return pSmallestZone;
 }
 
-CZoneInfo* CTheZones::GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn)
-{
-    CZone* pZone;
-    pZone = FindSmallestZoneForPosition(pPoint, false);
-
-    if (pZone)
-    {
-        if (ppZoneReturn)
-            *ppZoneReturn = pZone;
-        return &ZoneInfoArray[pZone->ZoneInfoIndex];
-    }
-
-    if (ppZoneReturn)
-        *ppZoneReturn = &NavigationZoneArray[0];
-    return &ZoneInfoArray[0];
-}
-
 void CTheZones::Init()
 {
     uint16 loop;

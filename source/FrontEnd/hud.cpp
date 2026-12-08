@@ -864,7 +864,7 @@ void CHud::DrawBustedWastedMessage()
 
 void CHud::Draw()
 {
-    if (CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 || gbCineyCamProcessedOnFrame == CTimer::m_FrameCounter)
+    if (CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33)
         return;
 
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);

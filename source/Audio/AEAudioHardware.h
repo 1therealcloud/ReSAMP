@@ -71,7 +71,6 @@ private:
     CAEStreamingChannel* m_pStreamingChannel;      // 0xe10
     CAEStreamThread m_streamThread;                // 0xe14
     CAEAudioChannel* m_pPhysicalAudioChannels[64]; // 0xe64
-    tBeatInfo gBeatInfo;                           // 0xf64
     int8 m_cTrackFlags;                            // 0x1010
 
 public:
@@ -90,11 +89,9 @@ public:
     void SetEffectsFaderScalingFactor(float fScalingFactor);
     void SetStreamFaderScalingFactor(float fScalingFactor);
     void SetNonStreamFaderScalingFactor(float fScalingFactor);
-    float GetEffectsFaderScalingFactor();
     void DisableEffectsLoading();
     void EnableEffectsLoading();
     void GetChannelPlayTimes(int16 ClientHandle, int16* pPlayTimes);
-    void GetBeatInfo(tBeatInfo* pComplexBeatInfo);
     void PauseAllSounds();
     void ResumeAllSounds();
 
@@ -132,7 +129,6 @@ public:
     bool IsInitialised();
     bool IsStreamingFromDVD();
     char GetDVDDriveLetter();
-    bool CheckDVD();
     // deviation: no GetEAXState, InitialisePrimaryBuffer, InitialiseEAX or UpdateReverbEnvironment (sub_4D7880,
     // sub_4d9640, sub_4d8490): the mixer's device is opened in Initialise, and EAX's reverb is dropped
 

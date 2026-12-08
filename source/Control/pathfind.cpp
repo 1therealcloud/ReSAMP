@@ -1210,19 +1210,6 @@ void CPathFind::Shutdown()
     }
 }
 
-CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, uint16 RandomSeed)
-{
-    if (Node.IsEmpty() || !IsRegionLoaded(Node))
-        return CVector(0.0f, 0.0f, 0.0f);
-
-    CPathNode* pNode = FindNodePointer(Node);
-
-    CVector Result = pNode->GetCoors();
-    Result.x += (((int16)RandomSeed & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
-    Result.y += ((((int16)RandomSeed >> 4) & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
-    return Result;
-}
-
 float CCarPathLink::OneWayLaneOffset()
 {
     if (LanesTo == 0)

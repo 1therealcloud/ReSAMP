@@ -597,7 +597,7 @@ void CPlane::ProcessFlyingCarStuff()
         }
     }
 
-    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS)
     {
         float fDesEngineSpeed = PLANE_STD_PROP_SPEED;
         if (m_fThrottleControl > 0.0f)
@@ -605,7 +605,7 @@ void CPlane::ProcessFlyingCarStuff()
         else if (m_fThrottleControl < 0.0f)
             fDesEngineSpeed = PLANE_STD_PROP_SPEED + m_fThrottleControl * (PLANE_STD_PROP_SPEED - PLANE_MIN_PROP_SPEED);
 
-        if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE)
+        if (GetStatus() == STATUS_PLAYER)
         {
             eFlightModel nType = m_nModelIndex == MODEL_RCBARON ? FLIGHTMODEL_RCPLANE : FLIGHTMODEL_PLANE;
             if (HeightAboveCeiling(GetPosition().z, nType) > 0.0f)

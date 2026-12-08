@@ -19,7 +19,6 @@
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
-#include "AECutsceneTrackManager.h"
 #include "AEPedSpeechAudioEntity.h"
 #include "AEStreamingChannel.h"
 #include "AudioEngine.h"
@@ -807,7 +806,7 @@ void CAERadioTrackManager::CheckForStationRetune()
 
     if ((m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY || m_nRadioStatus == RADIO_PLAYING || m_bStationChangePending || m_nRetunesPending ||
          m_nPreviousRetunesPending || m_ActiveSettings.StationID == RS_OFF) &&
-        AudioEngine.GetCutsceneTrackStatus() == CUTSCENE_TRACK_STOPPED && IsVehicleRadioActive())
+        IsVehicleRadioActive())
     {
         if (CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio()->RadioType != AE_RADIO)
             return;

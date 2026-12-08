@@ -1354,8 +1354,8 @@ void InitialiseLanguage()
 
     FrontEndMenuManager.m_PrefsLanguage = language == LANG_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
 
-    TheText.Unload(false);
-    TheText.Load(false);
+    TheText.Unload();
+    TheText.Load();
 }
 
 static void ProcessEvents();
@@ -1826,7 +1826,7 @@ rw::bool32 psInitialize()
 
     // deviation: no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
 
-    TheText.Unload(false);
+    TheText.Unload();
 
     return TRUE;
 }

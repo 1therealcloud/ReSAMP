@@ -11,12 +11,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "audiozones.h"
 
-typedef struct
-{
-    int8 Environment;
-    int32 Depth;
-} tReverbEnvironmentAndDepth;
-
 static float AE_COS_CONE_ANGLE = 0.707f;
 static float AE_COS_REAR_CONE_ANGLE = -0.707f;
 static float AE_MAX_DIRNL_MIKE_ATTN = -6.0f;
@@ -219,55 +213,4 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& Relative
     fTranslatedRatio = (AE_COS_CONE_ANGLE - fCosAngle) / (AE_COS_CONE_ANGLE - AE_COS_REAR_CONE_ANGLE);
 
     return fTranslatedRatio * AE_MAX_DIRNL_MIKE_ATTN;
-}
-
-tReverbEnvironmentAndDepth gAudioZoneToReverbEnvironmentMap[68] = {
-    {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_PLAIN, -100},     {AE_ENVIRONMENT_FOREST, -100},    {AE_ENVIRONMENT_CITY, -100},      {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_HANGAR, -30},     {AE_ENVIRONMENT_NOREVERB, -100},
-    {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_STONEROOM, -30},  {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_HANGAR, -30},
-    {AE_ENVIRONMENT_HANGAR, -30},     {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_HANGAR, -30},     {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_STONEROOM, -30},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_STONEROOM, -30},  {AE_ENVIRONMENT_ROOM, -20},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_PADDEDCELL, -12}, {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_ROOM, -20},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_ARENA, -20},      {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_STONEROOM, -20},  {AE_ENVIRONMENT_ROOM, -20},
-    {AE_ENVIRONMENT_HANGAR, -30},     {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_LIVINGROOM, -12},
-};
-
-void CAEAudioEnvironment::GetReverbEnvironmentAndDepth(int8* pEnvironment, int32* pDepth)
-{
-    if (CWeather::UnderWaterness >= 0.5f)
-    {
-        *pEnvironment = AE_ENVIRONMENT_UNDERWATER;
-        *pDepth = -12;
-        return;
-    }
-
-    int16 AudioZoneSound = -1;
-
-    if (CAudioZones::m_NumActiveSpheres > 0)
-        AudioZoneSound = CAudioZones::m_aSpheres[CAudioZones::m_aActiveSpheres[0]].m_Sound;
-    else if (CAudioZones::m_NumActiveBoxes > 0)
-        AudioZoneSound = CAudioZones::m_aBoxes[CAudioZones::m_aActiveBoxes[0]].m_Sound;
-    else
-        AudioZoneSound = -1;
-
-    if (AudioZoneSound == -1)
-    {
-        if (CGame::currArea != AREA_MAIN_MAP)
-            AudioZoneSound = 14;
-        else
-        {
-            *pEnvironment = AE_ENVIRONMENT_NOREVERB;
-            *pDepth = -100;
-            return;
-        }
-    }
-
-    *pEnvironment = gAudioZoneToReverbEnvironmentMap[AudioZoneSound].Environment;
-    *pDepth = gAudioZoneToReverbEnvironmentMap[AudioZoneSound].Depth;
 }

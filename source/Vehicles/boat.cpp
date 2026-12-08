@@ -384,7 +384,7 @@ void CBoat::ProcessControl()
             break;
     }
 
-    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS)
     {
         float fDesEngineSpeed = 0.0f;
         float fRateOfChange = CPlane::PLANE_ROC_PROP_SPEED;

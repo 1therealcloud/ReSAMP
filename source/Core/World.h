@@ -29,7 +29,7 @@
 #define NUM_REPEAT_SECTORS_X 16 // real name unknown
 #define NUM_REPEAT_SECTORS_Y 16 // real name unknown
 // the map's half width: the sector grid covers -3000 to 3000 on both axes (CEntity::Add and Remove clip to it), and so
-// do the collision and entry-exit quad trees, the water blocks, the radar's tiles and gridref's squares and a bullet's
+// do the collision and entry-exit quad trees, the water blocks, the radar's tiles and a bullet's
 // flight
 #define WORLD_HALF_SIZE 3000.0f // real name unknown
 // the height above which a place is an interior's (the interiors are built high above the map): the player, a car
@@ -93,7 +93,6 @@ public:
                                                    CEntity** ppResults);
     static bool CameraToIgnoreThisObject(CEntity* pObject);
     static int32 FindPlayerSlotWithPedPointer(void* pPlayersPed);
-    static int32 FindPlayerSlotWithRemoteVehiclePointer(void* pRemote);
     static int32 FindPlayerSlotWithVehiclePointer(CEntity* pVehicle);
     // libGTASA's DWARF declares this (World.h:246); no libGTASA unit defines it
     static bool IsPointInWorld(float, float);
@@ -207,7 +206,6 @@ public:
                                       bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static void SetAllCarsCanBeDamaged(bool DmgeFlag);
     static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
-    static void StopAllLawEnforcersInTheirTracks();
     static void ClearExcitingStuffFromArea(const CVector& Centre, float Radius, bool bRemoveProjectiles);
     static void CastShadowSectorList(CPtrList& list, float xmin, float ymin, float xmax, float ymax);
     static void ProcessAttachedEntities();

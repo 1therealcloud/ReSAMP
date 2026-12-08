@@ -17,7 +17,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
-#include "../Renderer/PlayerSkin.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/zonecull.h"
@@ -65,7 +64,6 @@ static uint32 OldTime[2][5];
 
 CPlayerInfo::CPlayerInfo()
 {
-    m_pSkinTexture = NULL;
     m_bParachuteReferenced = false;
     m_nRequireParachuteTimer = 0;
 }
@@ -73,7 +71,6 @@ CPlayerInfo::CPlayerInfo()
 void CPlayerInfo::Clear()
 {
     pPed = NULL;
-    pRemoteVehicle = NULL;
     if (pSpecCar)
     {
         pSpecCar->m_nPhysicalFlags.bUsingSpecialColModel = false;
@@ -84,12 +81,8 @@ void CPlayerInfo::Clear()
     PlayerState = PLAYERSTATE_PLAYING;
     CarDensityForCurrentZone = 0;
     RoadDensityAroundPlayer = 1.0f;
-    bAfterRemoteVehicleExplosion = false;
-    bCreateRemoteVehicleExplosion = false;
-    bFadeAfterRemoteVehicleExplosion = false;
 
-    bTaxiTimerScore = m_bTryingToExitCar = false;
-    TaxiTimer = 0;
+    m_bTryingToExitCar = false;
     vehicle_time_counter = CTimer::GetTimeInMilliseconds();
 
     CollectablesPickedUp = 0;
@@ -126,15 +119,11 @@ void CPlayerInfo::Clear()
     ExplosionMultiplier = 0;
     HavocCaused = 0;
 
-    // the player in focus's, not this one's
-    CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
-
     CurrentChaseValue = 0.0f;
 
     m_nLastBustMessageNumber = 1;
     m_nBustedAudioStatus = 0;
 
-    CrossHair.SwitchCrossHairOff();
 
     m_nRequireParachuteTimer = 0;
     if (m_bParachuteReferenced)
@@ -149,15 +138,6 @@ void CPlayerInfo::SetLastTargetVehicle(CVehicle* pTargetVehicle)
     pLastTargetVehicle = pTargetVehicle;
     if (pTargetVehicle)
         REGISTER_REFERENCE(pTargetVehicle, (CEntity**)&pLastTargetVehicle);
-}
-
-bool CPlayerInfo::IsPlayerInRemoteMode()
-{
-    if (pRemoteVehicle)
-        return true;
-    if (bAfterRemoteVehicleExplosion)
-        return true;
-    return false;
 }
 
 // PC has no GetNearestCarDoor check here: FindClosestCarSectorList has made it
@@ -293,7 +273,7 @@ const CVector& FindPlayerSpeed(int32 Player)
     return CWorld::Players[Player].pPed->GetMoveSpeed();
 }
 
-CVehicle* FindPlayerVehicle(int32 Player, bool bReturnRemoteVehicle)
+CVehicle* FindPlayerVehicle(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -305,9 +285,6 @@ CVehicle* FindPlayerVehicle(int32 Player, bool bReturnRemoteVehicle)
     {
         if (CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle)
         {
-            // the remote-controlled vehicle (an RC car or plane) counts as the player's vehicle when asked for
-            if (bReturnRemoteVehicle && CWorld::Players[Player].pRemoteVehicle)
-                return CWorld::Players[Player].pRemoteVehicle;
             return CWorld::Players[Player].pPed->m_pMyVehicle;
         }
     }
@@ -354,8 +331,6 @@ const CVector& FindPlayerCentreOfWorld(int32 Player)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    if (CWorld::Players[Player].pRemoteVehicle)
-        return CWorld::Players[Player].pRemoteVehicle->GetPosition();
     if (FindPlayerVehicle())
         return FindPlayerVehicle()->GetPosition();
     return CWorld::Players[Player].pPed->GetPosition();
@@ -363,8 +338,6 @@ const CVector& FindPlayerCentreOfWorld(int32 Player)
 
 const CVector& FindPlayerCentreOfWorld_NoSniperShift(int32 Player)
 {
-    if (CWorld::Players[Player].pRemoteVehicle)
-        return CWorld::Players[Player].pRemoteVehicle->GetPosition();
     if (FindPlayerVehicle(Player))
         return FindPlayerVehicle(Player)->GetPosition();
     if (CWorld::Players[Player].pPed)
@@ -381,8 +354,6 @@ CVector FindPlayerCentreOfWorldForMap(int32 Player)
 
 float FindPlayerHeading(int32 Player)
 {
-    if (CWorld::Players[Player].pRemoteVehicle)
-        return CWorld::Players[Player].pRemoteVehicle->GetHeading();
     if (FindPlayerVehicle(Player))
         return FindPlayerVehicle(Player)->GetHeading();
     return CWorld::Players[Player].pPed->GetHeading();
@@ -401,60 +372,6 @@ void CPlayerInfo::KillPlayer()
     PlayerState = PLAYERSTATE_HASDIED;
 }
 
-// PC's SetHelpMessage takes no label, its muscle loss is 25 as its fat loss is, and starving costs 2 health
-void CPlayerInfo::WorkOutEnergyFromHunger()
-{
-    static bool message_displayed = false;
-    static uint8 lastGameClockHours = CClock::GetGameClockHours();
-    static uint8 time_start_muscle_dec = 0;
-
-    if (CPad::GetPad(0)->IsDisabled() || CMenuSystem::NumMenusInUse() || TheCamera.m_WideScreenOn || pRemoteVehicle || pPed == NULL || pPed->m_pAttachToEntity)
-        return;
-
-    // TimeLastEaten counts game hours since the player last ate
-    if (CClock::GetGameClockHours() != lastGameClockHours)
-    {
-        if (TimeLastEaten == 0)
-            time_start_muscle_dec = 0;
-        TimeLastEaten++;
-    }
-
-    if (TimeLastEaten > PLAYER_HUNGRY_HOURS)
-    {
-        if (CClock::GetGameClockHours() != lastGameClockHours)
-        {
-            CPad::GetPad(0)->StartShake(400, 110, 0);
-
-            if (!message_displayed)
-            {
-                message_displayed = true;
-            }
-            else
-            {
-                bool stat_changed = false;
-                if (CStats::GetStatValue(FAT) > 0.0f)
-                {
-                    stat_changed = true;
-                    if (!time_start_muscle_dec)
-                        time_start_muscle_dec = TimeLastEaten + PLAYER_HUNGRY_MUSCLE_DELAY_HOURS;
-                }
-
-                if (CStats::GetStatValue(BODY_MUSCLE) > 0 && (TimeLastEaten > time_start_muscle_dec || time_start_muscle_dec == 0))
-                {
-                    stat_changed = true;
-                }
-                if (!stat_changed)
-                    pPed->m_nHealth -= 2.0f;
-            }
-        }
-    }
-    else
-        message_displayed = false;
-
-    if (CClock::GetGameClockHours() != lastGameClockHours)
-        lastGameClockHours = CClock::GetGameClockHours();
-}
-
 // PC turns replays off while the player is safe, and has no m_bFreeAiming reset
 void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
 {
@@ -462,8 +379,7 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
 
     if (bSafeState)
     {
-        PlayerPedData.m_Wanted->m_EverybodyBackOff = true;
-        CWorld::StopAllLawEnforcersInTheirTracks();
+        // sa-mp: no police to call off, remote cop cars keep their synced speed
         pPad->DisableControlsScript();
         CPad::StopPadsShaking();
 
@@ -490,7 +406,6 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
     }
     else
     {
-        PlayerPedData.m_Wanted->m_EverybodyBackOff = false;
         pPad->EnableControlsScript();
 
         pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer = false;
@@ -502,21 +417,6 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
         pPed->SetPlayerCanBeDamaged(true);
 
         CWorld::SetAllCarsCanBeDamaged(true);
-    }
-}
-
-void CPlayerInfo::LoadPlayerSkin()
-{
-    DeletePlayerSkin();
-    m_pSkinTexture = CPlayerSkin::GetSkinTexture(m_skinName);
-}
-
-void CPlayerInfo::DeletePlayerSkin()
-{
-    if (m_pSkinTexture)
-    {
-        m_pSkinTexture->destroy();
-        m_pSkinTexture = NULL;
     }
 }
 
@@ -557,114 +457,6 @@ void CPlayerInfo::GivePlayerParachute()
     {
         pPed->GiveWeapon(WEAPONTYPE_PARACHUTE, 1, true);
         pPed->m_eStoredWeapon = WEAPONTYPE_PARACHUTE;
-    }
-}
-
-// PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360. CCamera::FindCamFOV's label is still
-// the placeholder CCamera__GetZoomFactor (its callers, CPickups::PictureTaken and this, are Android's FindCamFOV's).
-void CPlayerCrossHair::Update(int32 PlayerIndex, CPad* pPad)
-{
-    if (!bActivated)
-        return;
-
-    TargetX += CTimer::GetTimeStep() * pPad->GetSteeringLeftRight() / 3000.0f;
-    if (CPad::bInvertLook4Pad)
-        TargetY += CTimer::GetTimeStep() * pPad->GetSteeringUpDown() / 3000.0f;
-    else
-        TargetY -= CTimer::GetTimeStep() * pPad->GetSteeringUpDown() / 3000.0f;
-
-    if (TargetX > 0.9f)
-        TargetX = 0.9f;
-    if (TargetX < -0.9f)
-        TargetX = -0.9f;
-    if (TargetY > 0.9f)
-        TargetY = 0.9f;
-    if (TargetY < -0.9f)
-        TargetY = -0.9f;
-
-    if (pPad->GetCarGunFired())
-    {
-        CamShakeNoPos(&TheCamera, 0.2f);
-
-        CVector TargetCoors;
-        TargetCoors = TheCamera.m_cameraMatrix.GetForward() - TheCamera.m_cameraMatrix.GetRight() * TargetX * CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) -
-                      TheCamera.m_cameraMatrix.GetUp() * (TargetY * CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) / CDraw::GetAspectRatio());
-        TargetCoors *= 200.0f;
-        TargetCoors += TheCamera.m_cameraMatrix.GetTranslate();
-
-        CWeapon tempWeapon(WEAPONTYPE_M4, 5000);
-        CVector vecFirePos = TheCamera.GetPosition();
-        bool bTemp = CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim;
-        CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = false;
-        tempWeapon.FireInstantHit(CWorld::Players[PlayerIndex].pPed, &vecFirePos, &vecFirePos, NULL, &TargetCoors, NULL, true, true);
-        CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = bTemp;
-    }
-}
-
-// PC draws the sprites at a depth of 100, not 10
-void CPlayerCrossHair::Render(int32 PlayerIndex)
-{
-    if (bActivated)
-    {
-        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-        rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVDESTALPHA);
-
-        // libGTASA's DWARF has Cor as a function-local static (its DIE before the parameters, no location), declared
-        // here in the bActivated block (2269, between the render states on 2263-2267 and 2270): the corona texture's
-        // index, 8, which clang folded (Android's gpCoronaTexture[8]) as nothing writes it. PC reads it (8cdf1c, ahead
-        // of CPlayerInfo::Process's statics) (was the invented global CrossHairCoronaIndex)
-        static int32 Cor = 8;
-
-        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[Cor]->raster);
-
-        uint32 R, G, B;
-        if (PlayerIndex != 0)
-        {
-            R = 50;
-            G = 0;
-            B = 255;
-        }
-        else
-        {
-            R = 0;
-            G = 255;
-            B = 50;
-        }
-
-        for (int32 C = 4; C >= 1; C--)
-        {
-            OldTargetX[PlayerIndex][C] = OldTargetX[PlayerIndex][C - 1];
-            OldTargetY[PlayerIndex][C] = OldTargetY[PlayerIndex][C - 1];
-            // original bug: reads row 2, past the end of OldTime (into the next static), not PlayerIndex's
-            OldTime[PlayerIndex][C] = OldTime[2][C - 1];
-        }
-        OldTargetX[PlayerIndex][0] = TargetX;
-        OldTargetY[PlayerIndex][0] = TargetY;
-        OldTime[PlayerIndex][0] = CTimer::GetTimeInMilliseconds();
-
-        for (int32 C = 0; C < 5; C++)
-        {
-            float Rotation = PI / 4.0f;
-            float Scale = CMaths::Sin((OldTime[PlayerIndex][0] & 1023) * (TWOPI / 1024.0f)) * 0.2f + 1.0f;
-            for (int32 Bla = 0; Bla < 3; Bla++)
-            {
-                for (int32 Four = 0; Four < 4; Four++)
-                {
-                    float X = (1.0f + OldTargetX[PlayerIndex][C]) * RsGlobal.screenWidth * 0.5f + Scale * (Bla * 10.0f + 20.0f) * CMaths::Sin(Rotation + Four * (PI / 2.0f));
-                    float Y = (1.0f + OldTargetY[PlayerIndex][C]) * RsGlobal.screenHeight * 0.5f + Scale * (Bla * 10.0f + 20.0f) * CMaths::Cos(Rotation + Four * (PI / 2.0f));
-                    CSprite::RenderOneXLUSprite_Rotate_Aspect(X, Y, 100.0f, 15.0f, 15.0f, R, G, B, 255, 0.01f, 0.0f, 255);
-                }
-            }
-            R /= 2;
-            G /= 2;
-            B /= 2;
-        }
-
-        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     }
 }
 
@@ -768,10 +560,7 @@ void CPlayerPedData::DeAllocateData()
     m_pClothes = NULL;
 }
 
-// Android's taxi-fare while loop, which cl turns into the division by 1000 (one second at a time, so Score's add and
-// TaxiTimer's are the loop's, and Score is loaded ahead of the division into the register that otherwise holds 0x100).
-// The if with `Difference / 1000` written out gave the same instructions but Score's load after the division (mrank,
-// 2026-11-13). MIN and MAX take the constant first, as the original compares that way round, and the other player's
+// MIN and MAX take the constant first, as the original compares that way round, and the other player's
 // vehicle goes to the driver or the passenger with an if/else, as the original reloads the passenger's NULL.
 // PC's differs from Android's: it does nothing while a replay plays back, has no touch widgets, no co-op passenger or
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
@@ -783,26 +572,8 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     float MinX, MinY, MaxX, MaxY;
     int32 nLeft, nTop, nRight, nBottom;
     int32 LoopX, LoopY;
-    uint32 CurrentTime, Difference;
-    bool ResetTaxiTimer = TRUE; // unused: libGTASA's DWARF (249, const 1)
 
     pPad = CPad::GetPad(PlayerNumber);
-
-    // taxi fares: a point for every second spent driving passengers around
-    if (bTaxiTimerScore && pPed->m_nPedFlags.bInVehicle && (pPed->m_pMyVehicle->GetModelIndex() == MODEL_TAXI || pPed->m_pMyVehicle->GetModelIndex() == MODEL_CABBIE) &&
-        pPed->m_pMyVehicle->pDriver == pPed && pPed->m_pMyVehicle->m_nNumPassengers > 0)
-    {
-        CurrentTime = CTimer::GetTimeInMilliseconds();
-        Difference = CurrentTime - TaxiTimer;
-        while (Difference >= 1000)
-        {
-            Score++;
-            TaxiTimer += 1000;
-            Difference -= 1000;
-        }
-    }
-    else
-        TaxiTimer = CTimer::GetTimeInMilliseconds();
 
     // two-wheel, wheelie and stoppie records: a suspension ratio at BILLS_EXTENSION_LIMIT is a wheel off the ground
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
@@ -969,7 +740,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
         nTempBufferCounter = 0;
     }
 
-    WorkOutEnergyFromHunger();
 
     // the displayed score catches up with the real one
     // deviation: one step per 30 Hz tick, to roll at any frame rate as at 30 fps
@@ -1027,10 +797,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
         if (pPed->m_nPedFlags.bInVehicle)
         {
             // leave the vehicle
-            if (pRemoteVehicle)
-            {
-            }
-            else if (pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED && pPed->m_pMyVehicle->GetStatus() != STATUS_TRAIN_MOVING &&
+            if (pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED && pPed->m_pMyVehicle->GetStatus() != STATUS_TRAIN_MOVING &&
                      pPed->m_pMyVehicle->m_eDoorLockState != CARLOCK_LOCKED_PLAYER_INSIDE)
             {
                 CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
@@ -1142,42 +909,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     else
         m_bTryingToExitCar = false;
 
-    // the RC vehicle blew up: fade out and back to the player
-    if (bAfterRemoteVehicleExplosion)
-    {
-        uint32 TimeSinceEvent, OldTimeSinceEvent;
-
-        OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfRemoteVehicleExplosion;
-        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfRemoteVehicleExplosion;
-        // a second after the explosion: fade out
-        if (OldTimeSinceEvent < 1000 && TimeSinceEvent >= 1000 && PlayerState == PLAYERSTATE_PLAYING && bFadeAfterRemoteVehicleExplosion)
-        {
-            TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(1.0f, CCamera::FADE_OUT);
-        }
-        // two seconds after: back to the player, fading in
-        if (TimeSinceEvent > 2000)
-        {
-            if (PlayerState == PLAYERSTATE_PLAYING && bFadeAfterRemoteVehicleExplosion)
-            {
-                TheCamera.RestoreWithJumpCut();
-                TheCamera.SetFadeColour(0, 0, 0);
-                TheCamera.Fade(1.0f, CCamera::FADE_IN);
-                TheCamera.Process();
-                CTimer::Stop();
-                CRenderer::RequestObjectsInFrustum(NULL, 0);
-                CStreaming::LoadAllRequestedModels(false);
-                CTimer::Update();
-            }
-            bAfterRemoteVehicleExplosion = false;
-            if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle)
-                CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle->m_nFlags.bRemoveFromWorld = true;
-            CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle = NULL;
-            if (FindPlayerVehicle())
-                FindPlayerVehicle()->SetStatus(STATUS_PLAYER);
-        }
-    }
-
     // cars stuck upside down catch fire
     // deviation: every 32 ticks of 30 Hz, to catch fire at any frame rate as at 30 fps
     if (CTimer::IsTick30Period(32))
@@ -1208,32 +939,8 @@ void CPlayerInfo::Process(int32 PlayerNumber)
         }
     }
 
-    if (FindPlayerVehicle())
-    {
-        if (FindPlayerTrain() == NULL && FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() > 0.0f)
-        {
-            switch (FindPlayerVehicle()->GetVehicleAppearance())
-            {
-                case APR_HELI:
-                case APR_PLANE:
-                    CStats::UpdateStatsWhenFlying(FindPlayerVehicle());
-                    break;
-                case APR_BOAT:
-                    break;
-                case APR_BIKE:
-                    if (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_BMX)
-                        CStats::UpdateStatsWhenOnMotorBike((CBike*)FindPlayerVehicle());
-                    break;
-                default:
-                    CStats::UpdateStatsWhenDriving(FindPlayerVehicle());
-                    break;
-            }
-        }
-    }
-
     CurrentChaseValue = 0.0f;
 
-    CrossHair.Update(PlayerNumber, pPad);
 
     Score = MIN(Score, PLAYER_MAX_SCORE);
     DisplayScore = MIN(DisplayScore, PLAYER_MAX_SCORE);

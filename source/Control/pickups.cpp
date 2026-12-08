@@ -1361,10 +1361,6 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(uint16 MI, int32 Player)
     }
     else if (MI == MI_PICKUP_HEALTH)
     {
-        // the ports (#4670): cl converts the float to the unsigned parameter through __ftol2's 64-bit integer, so a
-        // health over the maximum (a negative difference) wraps to a huge count, which raises max health at once; clang
-        // leaves it undefined, and arm64 makes it 0
-        CStats::UpdateStatsAddToHealth((uint32)(int64)(CWorld::Players[Player].MaxHealth - pPlayerPed->m_nHealth));
         pPlayerPed->m_nHealth = CWorld::Players[Player].MaxHealth;
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_HEALTH, 0.0f, 1.0f);
         return true;

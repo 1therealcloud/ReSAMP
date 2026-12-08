@@ -293,8 +293,6 @@ public:
     bool IsSteepSlope(uint32 surfaceId);
     bool IsGlass(uint32 surfaceId);
     bool IsStairs(uint32 surfaceId);
-    bool IsSkateable(uint32 surfaceId);
-    bool IsPavement(uint32 surfaceId);
     int32 GetRoughness(uint32 surfaceId);
     bool CantSprintOn(uint32 surfaceId);
     bool LeavesFootsteps(uint32 surfaceId);

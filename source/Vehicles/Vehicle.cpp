@@ -86,7 +86,6 @@ static const float ROTOR_COL_ELASTICITY = 1.0f;
 static const float ROTOR_COL_TURNMULT = -0.0005f;
 static const float ROTOR_DEFAULT_DAMAGE = 100.0f;
 static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
-static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
 static const float SEAPLANE_UDOWN_MULT = 0.03f;
 static const float SEAPLANE_H_BUOY_LIMIT = 0.4f;
@@ -130,8 +129,6 @@ CVehicle* CVehicle::m_aSpecialColVehicle[NUM_SPECIAL_COL_MODELS];
 int CVehicle::m_nLastControlInput;
 bool CVehicle::m_bEnableMouseFlying;
 bool CVehicle::m_bEnableMouseSteering;
-bool CVehicle::bDisableRemoteDetonationOnContact;
-bool CVehicle::bDisableRemoteDetonation;
 tHydraulicData CVehicle::m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];
 static rw::Clump* gpClumpToAddTo;
 
@@ -313,7 +310,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     OverrideLights = NO_CAR_LIGHT_OVERRIDE;
     nUsedForCover = 0;
     m_cHorn = 0;
-    m_nHornPattern = 0;
     m_NoHornCount = 0;
 
     m_GunsCycleIndex = 0;
@@ -634,7 +630,7 @@ void CVehicle::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingS
     {
         bSkipTestEntirely = true;
     }
-    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && pPhysical->DoesNotCollideWithFlyers())
+    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && pPhysical->DoesNotCollideWithFlyers())
     {
         bSkipTestEntirely = true;
     }
@@ -916,7 +912,7 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
     {
         bAlreadySkidding = true;
         fAdhesiveLimit *= pHandling->fTractionLoss;
-        if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+        if (*pWheelState == WS_SPINNING && GetStatus() == STATUS_PLAYER)
         {
             fAdhesiveLimit *= (1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS);
         }
@@ -1018,7 +1014,7 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
         float fPercentageUsed = pHandling->fTractionLoss;
         if (bAlreadySkidding)
             fPercentageUsed = 1.0f;
-        else if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+        else if (*pWheelState == WS_SPINNING && GetStatus() == STATUS_PLAYER)
             fPercentageUsed *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
 
         float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fMagnitudeSqr) * fPercentageUsed;
@@ -2091,7 +2087,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             ApplyTurnForce(vecRudderForce, vecRudderArm);
 
             fRudderForceMag = (fAngleOfAttack * 3.5 + 0.5) * 0.05 * fRudderForceMag * m_fMass * CTimer::GetTimeStep();
-            if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE) && fRudderForceMag > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass &&
+            if (GetStatus() == STATUS_PLAYER && fRudderForceMag > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass &&
                 HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
                 // capped at 90% of gravity
                 fRudderForceMag = 0.9 * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * m_fMass;
@@ -2762,9 +2758,6 @@ bool CVehicle::BladeColSectorList(CPtrList& list, CColModel& TestColModel, CMatr
                                 AudioEngine.ReportCollision(this, pEntity8, SURFACE_TYPE_CAR_PANEL, SURFACE_TYPE_CAR, vecRotorColPos, NULL, ROTOR_AUDIO_IMPACT_MAG, 1.0f, false,
                                                             false);
                             }
-                            else if (GetStatus() == STATUS_PLAYER_REMOTE)
-                                AudioEngine.ReportCollision(this, pEntity8, SURFACE_TYPE_CAR_PANEL, SURFACE_TYPE_CAR, vecRotorColPos, NULL, ROTOR_AUDIO_IMPACT_MAG_REMOTE, 1.0f,
-                                                            false, false);
 
                             ROTOR_LAST_COL_TIME = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(ROTOR_AUDIO_IMPACT_TIME_MIN, ROTOR_AUDIO_IMPACT_TIME_MAX);
                         }
@@ -4791,7 +4784,7 @@ void CVehicle::ProcessWeapons()
     bool bFireGun = false;
     eOrdnanceType iFireOrdnance = ORDNANCE_TYPE_NONE;
 
-    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE)
+    if (GetStatus() == STATUS_PLAYER)
     {
         pTarget = GetPlaneWeaponFiringStatus(bFireGun, iFireOrdnance);
         SelectPlaneWeapon(bFireGun, iFireOrdnance);
@@ -4824,7 +4817,7 @@ void CVehicle::ProcessWeapons()
         case SELECTEDWEAPON_HSMISSILES:
             if (iFireOrdnance != ORDNANCE_TYPE_NONE)
             {
-                if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
+                if (GetStatus() != STATUS_PLAYER)
                 {
                     pTarget = NULL; // sa-mp: nothing aims for an ai
                 }
@@ -5217,9 +5210,6 @@ CEntity* CVehicle::GetPlaneWeaponFiringStatus(bool& bFireGun, eOrdnanceType& iFi
         case MODEL_CARGOBOB:
             if (pad->GetCarGunFired() == 2)
                 bFireGun = true;
-
-            if (GetModelIndex() == MODEL_RCBARON && bDisableRemoteDetonation && CCamera::m_bUseMouse3rdPerson && pad->GetCarGunFired() == 1)
-                bFireGun = true;
             iFireOrdnance = ORDNANCE_TYPE_NONE;
             break;
         default:
@@ -5350,9 +5340,7 @@ void CVehicle::FirePlaneGuns()
         else
             DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex);
 
-        if (GetStatus() == STATUS_PLAYER_REMOTE)
-            CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-        else if (pDriver && pDriver->IsPlayer())
+        if (pDriver && pDriver->IsPlayer())
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
                 CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);

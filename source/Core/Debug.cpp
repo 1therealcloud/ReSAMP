@@ -17,8 +17,6 @@ void CDebug::DebugInitTextBuffer()
     ms_nCurrentTextLine = 0;
 }
 
-void CDebug::DebugAddText(const char* pText) {}
-
 void CDebug::DebugDisplayTextBuffer() {}
 
 #if defined(_DEBUG)

@@ -643,16 +643,6 @@ bool SurfaceInfos_c::IsStairs(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].isStairs;
 }
 
-bool SurfaceInfos_c::IsSkateable(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].isSkateable;
-}
-
-bool SurfaceInfos_c::IsPavement(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].isPavement;
-}
-
 int32 SurfaceInfos_c::GetRoughness(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].roughness;

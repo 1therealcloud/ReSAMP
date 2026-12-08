@@ -70,7 +70,6 @@ void CLabelPool::Draw()
     // distance reference is the camera while spectating or in rc mode
     CVector vecRef = (pLocal->IsSpectating() || pLocal->IsInRCMode()) ? vecCam : pLocalPed->GetPosition();
 
-    pLabel->Begin();
     for (int i = 0; i < MAX_LABELS_TOTAL; i++)
     {
         if (!m_bSlotState[i])
@@ -116,5 +115,4 @@ void CLabelPool::Draw()
         }
         pLabel->Draw(&vecPos, pText->text, pText->color, bShadow, pText->useLineOfSight);
     }
-    pLabel->End();
 }

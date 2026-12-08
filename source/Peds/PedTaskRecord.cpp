@@ -118,24 +118,16 @@ void CPedScriptedTaskRecord::Process()
         }
         else if (r.m_pTask)
         {
-            if (r.m_iStage == CPedScriptedTaskRecordData::ATTRACTOR_SCRIPT_TASK_STAGE)
-            {
-                if (CScriptedBrainTaskStore::GetTask(r.m_pPed) != r.m_pTask)
-                    r.Flush();
-            }
+            CPedIntelligence* pPedIntelligence = r.m_pPed->GetPedIntelligence();
+            if (pPedIntelligence->GetTaskActive() == r.m_pTask)
+                r.m_iStage = CPedScriptedTaskRecordData::ACTIVE_TASK_STAGE;
+            else if (pPedIntelligence->GetTaskEventResponse() == r.m_pTask || pPedIntelligence->GetTaskPrimary() == r.m_pTask ||
+                     pPedIntelligence->GetTaskDefault() == r.m_pTask)
+                r.m_iStage = CPedScriptedTaskRecordData::DORMANT_TASK_STAGE;
+            else if (pPedIntelligence->HasTaskSecondary(r.m_pTask))
+                r.m_iStage = CPedScriptedTaskRecordData::SECONDARY_TASK_STAGE;
             else
-            {
-                CPedIntelligence* pPedIntelligence = r.m_pPed->GetPedIntelligence();
-                if (pPedIntelligence->GetTaskActive() == r.m_pTask)
-                    r.m_iStage = CPedScriptedTaskRecordData::ACTIVE_TASK_STAGE;
-                else if (pPedIntelligence->GetTaskEventResponse() == r.m_pTask || pPedIntelligence->GetTaskPrimary() == r.m_pTask ||
-                         pPedIntelligence->GetTaskDefault() == r.m_pTask)
-                    r.m_iStage = CPedScriptedTaskRecordData::DORMANT_TASK_STAGE;
-                else if (pPedIntelligence->HasTaskSecondary(r.m_pTask))
-                    r.m_iStage = CPedScriptedTaskRecordData::SECONDARY_TASK_STAGE;
-                else
-                    r.Flush();
-            }
+                r.Flush();
         }
     }
 }

@@ -295,12 +295,10 @@ void ClientDrawDebugLabels()
 {
     if (!pNetGame || !pLabel || (!g_bShowVehicleInfo && !g_bCameraTargetLabels))
         return;
-    pLabel->Begin();
     if (g_bShowVehicleInfo)
         DrawVehicleInfoLabels();
     if (g_bCameraTargetLabels)
         DrawCameraTargetLabels();
-    pLabel->End();
 }
 
 // empty in samp too

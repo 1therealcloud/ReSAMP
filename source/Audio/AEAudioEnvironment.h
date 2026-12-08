@@ -43,5 +43,4 @@ public:
     static void GetPositionRelativeToCamera(CVector* pRelativePosition, CPlaceable* pPlaceableObject);
     static float GetDistanceAttenuation(float fDistance);
     static float GetDirectionalMikeAttenuation(const CVector& RelativePosition);
-    static void GetReverbEnvironmentAndDepth(int8* pEnvironment, int32* pDepth);
 };

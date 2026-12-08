@@ -348,7 +348,6 @@ public:
     void Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     bool Process_WheelCam(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_Editor(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     // From the DWARF (Camera.h:318-335), like the ones below
     void Process_BehindCar(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_Circle(const CVector&, float, float, float);
@@ -364,15 +363,10 @@ public:
     void ResetFirstPersonUpCastFixer();
     void ClipAlpha();
     void Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bHeatSeeking);
-    void Process_AttachedCam();
     void Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void ProcessPedsDeadBaby();
-    bool ProcessDWBustedCam1(class CPed* pHandyCopPointer, bool bIsFirstTime);
-    bool GetLookOverShoulderPos(CEntity* pTargetEntity, class CPed* pCopPed, CVector& vecTarget, CVector& vecSource);
-    bool GetLookAlongGroundPos(CEntity* pTargetEntity, class CPed* pCopPed, CVector& vecTarget, CVector& vecSource);
-    bool GetLookFromLampPostPos(CEntity* pTargetEntity, class CPed* pCopPed, CVector& vecTarget, CVector& vecSource);
     void Finalise_DW_CineyCams(CVector* pSrc, CVector* pDst, float roll, float fov, float nearClip, float degreeShake);
     bool Process_DW_HeliChaseCam(bool bCheckValid);
     bool Process_DW_BirdyCam(bool bCheckValid);
@@ -389,17 +383,6 @@ public:
     void Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bScriptSetAngles);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
-    bool ProcessArrestCamOne();
-    // From the DWARF (Camera.h:413-421): PC's idle camera is CIdleCam's, so these are the original's leftovers
-    bool PossiblyProcessIdleCam();
-    bool SelectNewIdleTarget();
-    void StartSlerp(class CPed*, class CVehicle*);
-    void GetLookAtPos(CVector*);
-    void ProcessIdleFOVZooms();
-    bool IsItTimeForNewIdleTarget();
-    bool IsItTimeForIdleCam();
-    void VectorToAnglesRotXRotZ(CVector*, float*, float*);
-    void RemoveEntRefs();
 };
 
 class CQueuedMode
@@ -608,12 +591,8 @@ public:
     CVector SourceDuringInter;                              // 0x914
     CVector TargetDuringInter;                              // 0x920
     CVector UpDuringInter;                                  // 0x92c
-    CVector m_vecAttachedCamOffset;                         // 0x938
-    CVector m_vecAttachedCamLookAt;                         // 0x944
-    float m_fAttachedCamAngle;                              // 0x950
     rw::Camera* m_pRwCamera;                                  // 0x954
     CEntity* pTargetEntity;                                 // 0x958
-    CEntity* pAttachedEntity;                               // 0x95c
     CCamPathSplines m_arrPathArray[NUM_CAM_PATH_SPLINES];   // 0x960
     bool m_bMirrorActive;                                   // 0x970
     bool m_bResetOldMatrix;                                 // 0x971
@@ -1053,9 +1032,6 @@ public:
 extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera* pCam, float Power);
-
-// defined in Camera.cpp (here as in Android's Camera.h)
-extern "C" int32 gbCineyCamProcessedOnFrame;
 
 // defined in Camera.cpp
 extern "C" float gPedCylinderWidth;

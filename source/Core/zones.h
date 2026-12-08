@@ -91,7 +91,6 @@ public:
     static bool PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
     static eLevelName GetLevelFromPosition(const CVector* pPoint);
     static CZone* FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly);
-    static CZoneInfo* GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn);
     static bool Save();
     static bool Load();
     static float PickZoneToAttack();

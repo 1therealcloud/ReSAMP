@@ -283,7 +283,6 @@ public:
     static void DrawBlips();
     static void DrawRadarSection(int32 x, int32 y);
     static void DrawRadarMap();
-    static void ShowRadarMarker(CVector vecTargetPos, uint32 nColour, float fScale);
     // PC's takes no opacity: PrintMap, its only caller, passes x, y and the rectangle
     static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos);
     static void DrawLegend(int32 x_position, int32 y_position, int32 legend_list_num);

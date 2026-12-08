@@ -125,15 +125,6 @@ enum
 enum
 {
     TI_STRING,
-    TI_SLOT1,
-    TI_SLOT2,
-    TI_SLOT3,
-    TI_SLOT4,
-    TI_SLOT5,
-    TI_SLOT6,
-    TI_SLOT7,
-    TI_SLOT8,
-    TI_MPACK,
     TI_MOUSEJOYPAD,
     TI_ENTER,
     TI_OPTION,

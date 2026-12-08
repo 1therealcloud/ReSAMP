@@ -268,8 +268,6 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* pPed)
     CVector vNewTarget, vDiff;
     if (!m_pTargetVehicle)
         return NULL;
-    if (m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver->GetPedState() == PED_ARRESTED)
-        return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
     switch (m_pSubTask->GetTaskType())
     {
         case CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE:
@@ -811,8 +809,6 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(CPed* pPed)
     }
     if (!m_pAnim)
     {
-        if (pPed->GetPedState() == PED_ARRESTED)
-            return true;
         StartAnim(pPed);
     }
     const int animGroupId = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, m_pAnim->GetAnimId());
@@ -1190,8 +1186,7 @@ bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(CPed* pPed, const int iPriority
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
         return true;
-    if (iPriority == ABORT_PRIORITY_URGENT && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage*)pEvent)->HasKilledPed() &&
-        ((CEventDamage*)pEvent)->m_bWitnessedFirstHand)
+    if (iPriority == ABORT_PRIORITY_URGENT && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage*)pEvent)->HasKilledPed())
         return true;
     m_iSlowType = DONT_WAIT;
     return false;

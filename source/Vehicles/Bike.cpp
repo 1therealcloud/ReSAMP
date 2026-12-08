@@ -1146,7 +1146,7 @@ void CBike::ProcessControl()
 
         fFriction = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
 
-        const bool bNeutralHandling = GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && (pHandling->hFlags & HF_NPC_NEUTRAL_HANDLING);
+        const bool bNeutralHandling = GetStatus() != STATUS_PLAYER && (pHandling->hFlags & HF_NPC_NEUTRAL_HANDLING);
         const float FRONT_BIAS = bNeutralHandling ? 1.0f : (2.0f * pHandling->fBrakeBias);
         const float REAR_BIAS = bNeutralHandling ? 1.0f : (2.0f * (1.0f - pHandling->fBrakeBias));
         const float FRONT_TRAC_BIAS = bNeutralHandling ? 1.0f : (2.0f * pHandling->fTractionBias);

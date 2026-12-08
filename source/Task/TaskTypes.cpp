@@ -3,7 +3,6 @@
 #include "../Peds/Ped.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Task.h"
-#include "TaskFlee.h"
 
 uint8 CTaskCategories::ComputeTaskCategory(const CTask* pTask)
 {

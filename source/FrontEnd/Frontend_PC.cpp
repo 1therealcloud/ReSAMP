@@ -118,27 +118,6 @@ void CMenuManager::CentreMousePointer()
     }
 }
 
-// MainWndProc calls it on FrontEndMenuManager while it waits for the cd, until Esc quits the game
-void CMenuManager::DisplayNoCDScreen()
-{
-    DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 0);
-
-    if (!RsGlobal.quit)
-    {
-        MessageLoop();
-        CPad::UpdatePads();
-        MessageScreen("NO_PCCD", true, false);
-        RenderFontBuffer();
-        DoRWStuffEndOfFrame();
-
-        if (CPad::GetPad(0)->GetEscapeJustDown())
-        {
-            ExitToOS = true;
-            RsEventHandler(rsQUITAPP, NULL);
-        }
-    }
-}
-
 // gta_sa.set is these fields written raw one after another: their sizes are the file format
 static_assert(sizeof(SETTINGS_FILE_VERSION) == 4, "gta_sa.set");
 static_assert(NUM_OF_CONTROLLER_ACTIONS == 59 && MAX_WAYS_OF_CONTROL == 4, "gta_sa.set");
@@ -326,7 +305,7 @@ void CMenuManager::LoadSettings()
                     if (m_PrefsLanguage != PreviousLanguage)
                     {
                         LoadedLanguage = true;
-                        TheText.Load(false);
+                        TheText.Load();
                         bFrontEnd_ReloadObrTxtGxt = true;
                         InitialiseChangedLanguageSettings(false);
                         PlatDebugOutput("The previously saved language is now in use");

@@ -178,8 +178,6 @@ public:
     static float WHEELSPIN_INAIR_TARGET_RATE;
     static float WHEELSPIN_RISE_RATE;
     static float WHEELSPIN_FALL_RATE;
-    static bool bDisableRemoteDetonation;
-    static bool bDisableRemoteDetonationOnContact;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[NUM_SPECIAL_COL_MODELS];
@@ -318,7 +316,6 @@ public:
     uint8 m_nSoundIndex;                  // 0x512
     uint8 m_SelectedWeapon;               // 0x513
     uint32 m_cHorn;                       // 0x514
-    uint8 m_nHornPattern;                 // 0x518
     uint8 m_NoHornCount;                  // 0x519
     uint8 ComedyControlsState;            // 0x51a
     uint8 m_hassleStatus;                 // 0x51b

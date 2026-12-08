@@ -51,7 +51,6 @@ add_executable(gta_sa WIN32
 	Audio/AEAudioHardwarePC.cpp
 	Audio/AEAudioUtility.cpp
 	Audio/AECollisionAudioEntity.cpp
-	Audio/AECutsceneTrackManager.cpp
 	Audio/AEDataStream.cpp
 	Audio/AEDoorAudioEntity.cpp
 	Audio/AEExplosionAudioEntity.cpp
@@ -239,10 +238,8 @@ add_executable(gta_sa WIN32
 	Renderer/fluff.cpp
 	Renderer/font.cpp
 	Renderer/glass.cpp
-	Renderer/gridref.cpp
 	Renderer/mblur.cpp
 	Renderer/occlusion.cpp
-	Renderer/PlayerSkin.cpp
 	Renderer/PointLights.cpp
 	Renderer/PostEffects.cpp
 	Renderer/RealTimeShadow.cpp
@@ -270,7 +267,6 @@ add_executable(gta_sa WIN32
 	RwStuff/TxdStore.cpp
 	RwStuff/VisibilityPlugins.cpp
 	skeleton/skeleton.cpp
-	Task/PlayerRelationships.cpp
 	Task/Task.cpp
 	Task/TaskAnims.cpp
 	Task/TaskAttack.cpp
@@ -280,7 +276,6 @@ add_executable(gta_sa WIN32
 	Task/TaskCarUtils.cpp
 	Task/TaskCollisionResponse.cpp
 	Task/TaskCounter.cpp
-	Task/TaskFlee.cpp
 	Task/TaskGangs.cpp
 	Task/TaskGoTo.cpp
 	Task/TaskJumpFall.cpp

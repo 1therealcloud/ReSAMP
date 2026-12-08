@@ -189,8 +189,6 @@ void CGameLogic::Update()
 
                 PassTime(RESTART_PASS_TIME_MINUTES);
 
-                CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
-
                 RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
 
                 SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
@@ -228,9 +226,6 @@ void CGameLogic::SortOutStreamingAndMemory(const CVector& posn, float heading)
 void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CVector NewCoors, float NewHeading)
 {
     CPlayerInfo* pPlayer;
-
-    if (pPlayerPed->m_nHealth <= 0.0f)
-        CStats::UpdateStatsOnRespawn();
 
     pPlayer = pPlayerPed->GetPlayerInfoForThisPlayerPed();
     pPlayerPed->m_nHealth = pPlayer->MaxHealth;
@@ -398,26 +393,4 @@ float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Fo
     }
 
     return MinDistance;
-}
-
-int32 CGameLogic::FindCityClosestToPoint(CVector Point)
-{
-    float NearestDist = (Point - CVector(1670.0f, -1137.0f, 0.0f)).Magnitude2D();
-    int32 NearestCity = LEVEL_LOSANGELES;
-
-    float TestDist = (Point - CVector(2161.0f, 2140.0f, 0.0f)).Magnitude2D();
-    if (TestDist < NearestDist)
-    {
-        NearestDist = TestDist;
-        NearestCity = LEVEL_LASVEGAS;
-    }
-
-    TestDist = (Point - CVector(-1810.0f, 884.0f, 0.0f)).Magnitude2D();
-    if (TestDist < NearestDist)
-    {
-        NearestDist = TestDist;
-        NearestCity = LEVEL_SANFRANCISCO;
-    }
-
-    return NearestCity;
 }

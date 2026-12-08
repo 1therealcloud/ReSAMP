@@ -2,8 +2,6 @@
 
 #include "dma.h"
 
-class CBike;
-class CBmx;
 class CVehicle;
 
 #define STAT_DAYS_PASSED_IN_GAME 134
@@ -352,72 +350,6 @@ enum
     MAX_BLANK_STATS,
 };
 
-// StatReactionValue's indices (AR_STATS.DAT's rows), from the DWARF: an anonymous enum in the original's Stats.h
-// (line 513). Note STAT_TIMELIMIT_M4_SKILL and STAT_TIMELIMIT_AK47_SKILL: the other way round from the skills.
-enum
-{
-    STAT_INC_CYCLE_STAMINA,
-    STAT_INC_SWIM_STAMINA,
-    STAT_INC_SPRINT_STAMINA,
-    STAT_INC_RUNNING,
-    STAT_INC_DRIVING_SKILL,
-    STAT_INC_FLYING_SKILL,
-    STAT_INC_CYCLE_SKILL,
-    STAT_INC_MOTORBIKE_SKILL,
-    STAT_INC_BOAT_SKILL,
-    STAT_INC_BODY_MUSCLE,
-    STAT_INC_BREATH_UNDERWATER,
-    STAT_INC_MAX_HEALTH,
-    STAT_INC_PISTOL_SKILL,
-    STAT_INC_PISTOL_SILENCED_SKILL,
-    STAT_INC_DESERT_EAGLE_SKILL,
-    STAT_INC_SHOTGUN_SKILL,
-    STAT_INC_SAWNOFF_SHOTGUN_SKILL,
-    STAT_INC_SPAS12_SHOTGUN_SKILL,
-    STAT_INC_MICRO_UZI_SKILL,
-    STAT_INC_MP5_SKILL,
-    STAT_INC_AK47_SKILL,
-    STAT_INC_M4_SKILL,
-    STAT_INC_SNIPERRIFLE_SKILL,
-    STAT_DEC_FAT,
-    STAT_DEC_BODY_MUSCLE,
-    STAT_DEC_MAX_HEALTH,
-    STAT_EXERCISE_RATE_CYCLE,
-    STAT_EXERCISE_RATE_CYCLE_SPRINT,
-    STAT_EXERCISE_RATE_SWIM,
-    STAT_EXERCISE_RATE_SWIM_SPRINT,
-    STAT_EXERCISE_RATE_SPRINT,
-    STAT_EXERCISE_RATE_RUN,
-    STAT_EXERCISE_RATE_FIGHT,
-    STAT_TIMELIMIT_CYCLE_STAMINA,
-    STAT_TIMELIMIT_SWIM_STAMINA,
-    STAT_TIMELIMIT_SPRINT_STAMINA,
-    STAT_TIMELIMIT_RUNNING,
-    STAT_TIMELIMIT_DRIVING_SKILL,
-    STAT_TIMELIMIT_FLYING_SKILL,
-    STAT_TIMELIMIT_CYCLE_SKILL,
-    STAT_TIMELIMIT_MOTORBIKE_SKILL,
-    STAT_TIMELIMIT_BOAT_SKILL,
-    STAT_TIMELIMIT_FAT_ADJUST,
-    STAT_TIMELIMIT_FAT_ADJUST_STRENUOUS,
-    STAT_TIMELIMIT_BREATH_UNDERWATER,
-    STAT_TIMELIMIT_MAX_HEALTH,
-    STAT_TIMELIMIT_PISTOL_SKILL,
-    STAT_TIMELIMIT_PISTOL_SILENCED_SKILL,
-    STAT_TIMELIMIT_DESERT_EAGLE_SKILL,
-    STAT_TIMELIMIT_SHOTGUN_SKILL,
-    STAT_TIMELIMIT_SAWNOFF_SHOTGUN_SKILL,
-    STAT_TIMELIMIT_SPAS12_SHOTGUN_SKILL,
-    STAT_TIMELIMIT_MICRO_UZI_SKILL,
-    STAT_TIMELIMIT_MP5_SKILL,
-    STAT_TIMELIMIT_M4_SKILL,
-    STAT_TIMELIMIT_AK47_SKILL,
-    STAT_TIMELIMIT_SNIPERRIFLE_SKILL,
-    STAT_TIMELIMIT_DEATH_HEALTH,
-    STAT_TIMELIMIT_ADD_TO_HEALTH,
-    MAX_REACTION_STATS,
-};
-
 enum eStatModAbilities
 {
     STAT_MODIFIER_CLIMB_HEIGHT,
@@ -441,48 +373,14 @@ enum eStatModAbilities
 class CStats
 {
 public:
-    static bool m_byteB794D4; // Init clears it
     static float StatTypesFloat[MAX_FLOAT_STATS];
     static int32 StatTypesInt[MAX_INT_STATS];
-    static float StatReactionValue[MAX_REACTION_STATS];
-    static uint32 PedsKilledOfThisType[32];
     static int32 FavoriteRadioStationList[14];
-    static bool bShowUpdateStats;
-    static uint32 m_SprintStaminaCounter;
-    static uint32 m_CycleStaminaCounter;
-    static uint32 m_CycleSkillCounter;
-    static uint32 m_SwimStaminaCounter;
-    static uint32 m_SwimUnderWaterCounter;
-    static uint32 m_DrivingCounter;
-    static uint32 m_FlyingCounter;
-    static uint32 m_BoatCounter;
-    static uint32 m_BikeCounter;
-    static uint32 m_FatCounter;
-    static uint32 m_RunningCounter;
-    static uint32 m_WeaponCounter;
-    static uint32 m_DeathCounter;
-    static uint32 m_MaxHealthCounter;
-    static uint32 m_AddToHealthCounter;
-    static int32 m_LastWeaponTypeFired;
     static float GetStatValue(uint16 index);
     static void SetStatValue(uint16 index, float NewValue);
     static bool PopulateFavoriteRadioStationList();
     static int32* GetFullFavoriteRadioStationList();
     static int32 FindMostFavoriteRadioStation();
     static void Init();
-    static bool Save();
-    static bool Load();
-    static void LoadActionReactionStats();
-    static void UpdateFatAndMuscleStats(uint32 nExerciseRate);
-    static void UpdateStatsWhenSprinting();
-    static void UpdateStatsWhenRunning();
-    static void UpdateStatsWhenCycling(bool bSprinting, CBmx* pBmx);
-    static void UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting);
-    static void UpdateStatsWhenDriving(CVehicle* pVehicle);
-    static void UpdateStatsWhenFlying(CVehicle* pVehicle);
-    static void UpdateStatsWhenOnMotorBike(CBike* pBike);
-    static void UpdateStatsWhenWeaponHit(int32 nWeaponType);
-    static void UpdateStatsOnRespawn();
-    static void UpdateStatsAddToHealth(uint32 nAdd);
     static float GetFatAndMuscleModifier(eStatModAbilities nAbility);
 };

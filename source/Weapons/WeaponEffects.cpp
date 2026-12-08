@@ -276,6 +276,4 @@ void CWeaponEffects::Render()
             }
         }
     }
-    for (int32 C = 0; C < NUM_CROSSHAIRS; C++)
-        CWorld::Players[C].CrossHair.Render(C);
 }

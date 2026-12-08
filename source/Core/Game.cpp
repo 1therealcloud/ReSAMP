@@ -34,7 +34,6 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/CustomRoadsignMgr.h"
-#include "../Renderer/PlayerSkin.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/Shadows.h"
@@ -110,7 +109,6 @@
 #include "../Peds/Ped.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Renderer/Draw.h"
-#include "../Renderer/gridref.h"
 #include "../Renderer/occlusion.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/handlingMgr.h"
@@ -161,8 +159,6 @@ bool CGame::InitialiseOnceBeforeRW()
 
 void CGame::ShutdownRenderWare()
 {
-    int32 i;
-
     m_pWorkingMatrix1->destroy();
     m_pWorkingMatrix2->destroy();
 
@@ -170,10 +166,6 @@ void CGame::ShutdownRenderWare()
     CHud::Shutdown();
     CFont::Shutdown();
 
-    for (i = 0; i < WORLD_MAX_PLAYERS; i++)
-        CWorld::Players[i].DeletePlayerSkin();
-
-    CPlayerSkin::Shutdown();
     DestroyDebugFont();
     LightsDestroy(Scene.world);
 
@@ -195,7 +187,7 @@ void CGame::FinalShutdown()
     CTempColModels::Shutdown();
     CTxdStore::Shutdown();
     CPedStats::Shutdown();
-    TheText.Unload(false);
+    TheText.Unload();
     CdStreamShutdown();
 }
 
@@ -466,8 +458,6 @@ bool CGame::Shutdown()
     CWeaponEffects::Shutdown();
     CTimeCycle::Shutdown();
 
-    CTaskSequences::CleanUpForShutdown();
-
 
     CPools::ShutDown();
 
@@ -597,7 +587,6 @@ bool CGame::InitialiseRenderWare()
     CFont::Initialise();
     CHud::Initialise();
 
-    CPlayerSkin::Initialise();
 
     CPostEffects::Initialise();
 
@@ -612,7 +601,7 @@ bool CGame::InitialiseRenderWare()
 
 bool CGame::InitialiseEssentialsAfterRW()
 {
-    TheText.Load(false);
+    TheText.Load();
 
     if (!CCarFXRenderer::Initialise())
         return false;
@@ -735,7 +724,6 @@ bool CGame::Init2(const char* pDatFile)
     {
         CWorld::Players[C].Clear();
     }
-    CWorld::Players[0].LoadPlayerSkin();
 
     TestModelIndices();
 
@@ -791,7 +779,6 @@ bool CGame::Init2(const char* pDatFile)
 
     CRadar::ms_bPlayerIsOffTheMap = false;
     CScriptWorld::SetStuntBonusEnabled(true);
-    CTaskSequences::Init();
     CSearchLights::Init();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
@@ -805,7 +792,6 @@ bool CGame::Init2(const char* pDatFile)
 
     LoadingScreen(NULL, NULL, NULL);
 
-    CGridRef::Init();
     CStats::Init();
 
     CClouds::Init();

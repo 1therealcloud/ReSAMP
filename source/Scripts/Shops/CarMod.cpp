@@ -864,7 +864,6 @@ void CCarMod::CleanUp()
     m_Stage = 0;
     m_Step = 0;
     CRadar::ms_bPlayerIsOffTheMap = false;
-    CStats::bShowUpdateStats = TRUE;
     if (NitroHelpState == 1)
     {
         NitroHelpState = 2;
@@ -1039,7 +1038,6 @@ void CCarMod::SetUpCameras()
 
     m_TimerStart = CTimer::GetTimeInMilliseconds();
     CHud::bScriptDontDisplayRadar = TRUE;
-    CStats::bShowUpdateStats = FALSE;
     SetCamera(m_Cams[0]);
     m_Step = 0;
     m_Stage = 2;

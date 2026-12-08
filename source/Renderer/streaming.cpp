@@ -337,22 +337,10 @@ void CStreaming::Update()
 
     const CVector playerPosn = FindPlayerCoors();
 
-    if (CWorld::Players[0].pRemoteVehicle)
-    {
-        CColStore::AddCollisionNeededAtPosn(playerPosn);
-        CColStore::LoadCollision(CWorld::Players[0].pRemoteVehicle->GetPosition(), false);
-        CColStore::EnsureCollisionIsInMemory(CWorld::Players[0].pRemoteVehicle->GetPosition());
-        CIplStore::AddIplsNeededAtPosn(playerPosn);
-        CIplStore::LoadIpls(CWorld::Players[0].pRemoteVehicle->GetPosition(), false);
-        CIplStore::EnsureIplsAreInMemory(CWorld::Players[0].pRemoteVehicle->GetPosition());
-    }
-    else
-    {
-        CColStore::LoadCollision(playerPosn, false);
-        CColStore::EnsureCollisionIsInMemory(playerPosn);
-        CIplStore::LoadIpls(playerPosn, false);
-        CIplStore::EnsureIplsAreInMemory(playerPosn);
-    }
+    CColStore::LoadCollision(playerPosn, false);
+    CColStore::EnsureCollisionIsInMemory(playerPosn);
+    CIplStore::LoadIpls(playerPosn, false);
+    CIplStore::EnsureIplsAreInMemory(playerPosn);
 
     if (ms_bEnableRequestListPurge)
         PurgeRequestList();

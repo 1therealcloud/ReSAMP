@@ -680,14 +680,14 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
 
         fxShotVector = vecShotVector;
 
-        if (pEntity->GetStatus() == STATUS_PLAYER || pEntity->GetStatus() == STATUS_PLAYER_REMOTE)
+        if (pEntity->GetStatus() == STATUS_PLAYER)
         {
             vecShotVector *= pWeaponInfo->GetWeaponRange();
             vecShotVector += vecShotOrigin;
 
             bool bDoVehicles = ((CVehicle*)pEntity)->GetVehicleType() == VEHICLE_TYPE_PLANE || ((CVehicle*)pEntity)->GetVehicleType() == VEHICLE_TYPE_HELI;
 
-            DoDriveByAutoAiming(pEntity->GetStatus() == STATUS_PLAYER_REMOTE ? FindPlayerPed() : ((CVehicle*)pEntity)->pDriver, (CVehicle*)pEntity, &vecShotOrigin, &vecShotVector,
+            DoDriveByAutoAiming(((CVehicle*)pEntity)->pDriver, (CVehicle*)pEntity, &vecShotOrigin, &vecShotVector,
                                 bDoVehicles);
 
             vecShotVector -= vecShotOrigin;
@@ -801,7 +801,7 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
 
     if (pTargetEnt ? (pTargetEnt->GetIsPhysical() && ((CPhysical*)pTargetEnt)->m_nPhysicalFlags.bIsInWater)
                    : ((pThisPed && pThisPed->IsPlayer() && vecShotVector.z < vecShotOrigin.z) ||
-                      ((pEntity->GetStatus() == STATUS_PLAYER || pEntity->GetStatus() == STATUS_PLAYER_REMOTE) && vecShotVector.z < vecShotOrigin.z)))
+                      ((pEntity->GetStatus() == STATUS_PLAYER) && vecShotVector.z < vecShotOrigin.z)))
     {
         CVector waterPos;
         if ((pHitEntity && CWaterLevel::TestLineAgainstWater(vecShotOrigin, colPoint.GetPosition(), &waterPos)) ||
@@ -1038,36 +1038,15 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
         {
             if (m_eWeaponType >= WEAPONTYPE_PISTOL && m_eWeaponType <= WEAPONTYPE_TEC9)
             {
-                bool bValidShot = false;
+                // sa-mp: no skill progression, only the tyre burst stays
                 if (pEntity->GetIsTypePed())
                 {
                     CPed* pPed = (CPed*)pEntity;
-                    CEntity* pTestEntityHealth;
-                    if (pPed->GetWeaponLockOnTarget())
-                        pTestEntityHealth = pPed->GetWeaponLockOnTarget();
-                    else
-                        pTestEntityHealth = pHitEntity;
-
-                    if (pTestEntityHealth->GetIsTypePed() && ((CPed*)pTestEntityHealth)->m_nHealth > 0.0f)
-                        bValidShot = true;
-                    else if (pTestEntityHealth->GetIsTypeVehicle() && ((CVehicle*)pTestEntityHealth)->m_nHealth > 0.0f && pTestEntityHealth->GetStatus() != STATUS_WRECKED)
-                        bValidShot = true;
-                    else if (pTestEntityHealth->GetIsTypeObject() && ((CObject*)pTestEntityHealth)->m_fHealth > 0.0f && ((CObject*)pTestEntityHealth)->m_nCollisionDamageEffect &&
-                             ((CObject*)pTestEntityHealth)->m_pObjectInfo->m_fCollisionDamageMultiplier >= 0.5f)
-                        bValidShot = true;
-
-                    if (pTestEntityHealth->GetIsTypeVehicle() &&
-                        (!((CVehicle*)pTestEntityHealth)->m_nVehicleFlags.bCanBeDamaged || ((CPhysical*)pTestEntityHealth)->m_nPhysicalFlags.bNotDamagedByBullets))
-                        bValidShot = false;
-
+                    CEntity* pTestEntityHealth = pPed->GetWeaponLockOnTarget() ? pPed->GetWeaponLockOnTarget() : pHitEntity;
                     if (pTestEntityHealth->GetIsTypeVehicle() && pColPoint->GetPieceTypeB() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL &&
-                        pColPoint->GetPieceTypeB() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL && ((CVehicle*)pTestEntityHealth)->BurstTyre(pColPoint->GetPieceTypeB(), true) == false)
-                        bValidShot = false;
-
+                        pColPoint->GetPieceTypeB() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL)
+                        ((CVehicle*)pTestEntityHealth)->BurstTyre(pColPoint->GetPieceTypeB(), true);
                 }
-
-                if (bValidShot)
-                    CStats::UpdateStatsWhenWeaponHit(m_eWeaponType);
             }
         }
 

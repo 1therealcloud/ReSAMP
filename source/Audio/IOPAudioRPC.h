@@ -13,10 +13,3 @@ typedef struct
     int Type;
 } tBeatInfoBeat;
 
-typedef struct
-{
-    tBeatInfoBeat BeatWindow[20];
-    int bBeatInfoPresent;
-    int BeatTypeThisFrame;
-    int BeatNumber;
-} tBeatInfo;

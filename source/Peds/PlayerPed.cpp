@@ -36,7 +36,6 @@
 #include "../Task/Task.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
-#include "../Task/TaskFlee.h"
 #include "../Task/TaskPlayer.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
@@ -185,7 +184,6 @@ void CPlayerPed::SetInitialState()
 
     m_nPedFlags.bIsDucking = false;
     m_nPedFlags.bDontRender = false;
-    m_nPedFlags.bIsBeingArrested = false;
     m_nPedFlags.bCanExitCar = true;
 
     GetPedIntelligence()->FlushIntelligence();
@@ -426,8 +424,7 @@ void CPlayerPed::ProcessControl()
     {
         // samp: no sniper/rocket dry-fire clicks
 
-        int32 nSlot = CWorld::FindPlayerSlotWithPedPointer(this);
-        if (pPad && IsPedShootable() && GetPedState() != PED_ANSWER_MOBILE && (nSlot < 0 || CWorld::Players[nSlot].pRemoteVehicle == NULL))
+        if (pPad && IsPedShootable() && GetPedState() != PED_ANSWER_MOBILE)
             ProcessWeaponSwitch(pPad);
 
         ProcessAnimGroups();
@@ -798,9 +795,6 @@ void CPlayerPed::SetRealMoveAnim()
                 pSprint->SetBlendDelta(2.0f);
                 pRun->SetBlendDelta(-2.0f);
             }
-
-            if (pSprint)
-                CStats::UpdateStatsWhenSprinting();
         }
         else if (GetPlayerData()->m_moveBlendRatio < 1.0f)
         {
@@ -825,7 +819,6 @@ void CPlayerPed::SetRealMoveAnim()
             pWalk->SetBlendDelta(0.0f);
             pRun->SetBlendDelta(0.0f);
             m_eMoveState = PEDMOVE_RUN;
-            CStats::UpdateStatsWhenRunning();
         }
     }
 

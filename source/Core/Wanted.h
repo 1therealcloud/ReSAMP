@@ -7,12 +7,10 @@ class CWanted
 {
 public:
     uint8 m_nWantedLevel;
-    bool m_EverybodyBackOff; // MakePlayerSafe: attackers leave the player alone
 
     void Initialise()
     {
         m_nWantedLevel = 0;
-        m_EverybodyBackOff = false;
     }
     void SetWantedLevel(uint8 NewLev)
     {

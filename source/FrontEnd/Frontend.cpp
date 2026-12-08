@@ -157,7 +157,6 @@ void CMenuManager::Initialise()
     }
     CentreMousePointer();
     DisplayTheMouse = false;
-    BriefDisplay = NUM_BRIEFS_SHOWN - 1;
     NEW_MAP_SCALE = MAP_MAX_SCALE;
 
     float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
@@ -343,11 +342,7 @@ void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
     {
         bFrontEnd_ReloadObrTxtGxt = false;
         CTimer::Stop();
-        char MissionTextToReload[8];
-        TheText.GetNameOfLoadedMissionText(MissionTextToReload);
-        TheText.Load(false);
-        if (MissionTextToReload[0])
-            TheText.LoadMissionText(MissionTextToReload);
+        TheText.Load();
         CTimer::Update();
 
         if (m_SystemLanguage != LANGUAGE_FRENCH && m_SystemLanguage != LANGUAGE_GERMAN)
@@ -703,25 +698,14 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         starting_count = 0;
     for (OptionLoop = 0; OptionLoop < NUM_MENU_ENTRIES; OptionLoop++)
     {
-        // mission packs' entries are closer together
-        MenuOptionTextSpace = aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType != TI_MPACK ? MENU_OPTION_SPACING : MENU_MPACK_OPTION_SPACING;
+        MenuOptionTextSpace = MENU_OPTION_SPACING;
         pMainString = NULL;
         pExtraString = NULL;
 
-        if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType >= TI_SLOT1 && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType <= TI_SLOT8)
-        {
-            CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-            CFont::SetEdge(1);
-            CFont::SetScale(ScreenSizeX(0.7f * 0.6f), ScreenSizeY(0.95f));
-            CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-        }
-        else
-        {
-            CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-            CFont::SetScale(ScreenSizeX(0.7f), ScreenSizeY(1.0f));
-            CFont::SetEdge(2);
-            CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-        }
+        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+        CFont::SetScale(ScreenSizeX(0.7f), ScreenSizeY(1.0f));
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
         if (OptionLoop == CurrentOption && InOptionsMenu)
             CFont::SetColor(CRGBA(172, 203, 241, 255));
@@ -743,8 +727,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         }
 
         // an entry with no position goes below the one before it (the first one at the top of the list)
-        if ((aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX == 0 && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY == 0) ||
-            aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType == TI_MPACK)
+        if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX == 0 && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY == 0)
         {
             if (OptionLoop == 0 || (OptionLoop == 1 && starting_count == 1))
             {
@@ -1029,9 +1012,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
                 CFont::SetEdge(1);
                 CFont::SetOrientation(FO_RIGHT);
-                if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType >= TI_SLOT1 && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType <= TI_SLOT8)
-                    CFont::SetScale(ScreenSizeX(0.35f), ScreenSizeY(0.95f));
-                else if (CurrentScreen == SCR_AUDIO && OptionLoop == 5)
+                if (CurrentScreen == SCR_AUDIO && OptionLoop == 5)
                     CFont::SetScale(ScreenSizeX(0.56f), ScreenSizeY(1.0f));
                 else
                     CFont::SetScale(ScreenSizeX(0.7f), ScreenSizeY(1.0f));
@@ -2047,7 +2028,7 @@ bool CMenuManager::CheckFrontEndRightInput()
 
 void CMenuManager::ScrollRadioStations(int8 direction)
 {
-    if (m_PrefsRadioStation && !AudioEngine.IsCutsceneTrackActive())
+    if (m_PrefsRadioStation)
     {
         m_PrefsRadioStation += direction;
         if (m_PrefsRadioStation <= 0)

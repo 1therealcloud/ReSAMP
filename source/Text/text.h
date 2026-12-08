@@ -5,20 +5,11 @@
 
 #include <stddef.h>
 
-// a mission text's key stem (MissionTextOffset's KeyStem, CText's LoadedMissionTextName): up to 7 characters and the 0
-#define MISSION_TEXT_NAME_LENGTH 8 // real name unknown
-
-// the mission text blocks a GXT's TABL chunk lists (CMissionTextOffsets's OffsetEntries)
-#define MAX_MISSION_TEXT_OFFSETS 200 // real name unknown
-
 // the CD error text CText keeps from the GXT's CDERROR (LoadedCDErrorText)
 #define CD_ERROR_TEXT_LENGTH 255 // real name unknown
 
 // the GXT's header (two UInt16s, which Load skips) before its first chunk
 #define GXT_HEADER_SIZE 4 // real name unknown
-
-// the size CText::Load hands CMissionTextOffsets::Load for the main GXT (ActualFileSize, which it doesn't read)
-#define GXT_MAIN_FILE_SIZE 0x58000 // real name unknown
 
 // the text strings the game builds GXT text in (gGxtString, gGxtString2), CText::Get's empty answer
 // (GxtErrorString), and GxtCharToAscii's and GxtCharToAsciiForSaveLoad's results
@@ -75,57 +66,26 @@ public:
     void Unload();
 };
 
-struct MissionTextOffset
-{
-    char KeyStem[MISSION_TEXT_NAME_LENGTH];
-    uint32 Offset;
-};
-
 struct ChunkHeader
 {
     char Type[4];
     uint32 Size;
 };
 
-class CMissionTextOffsets
-{
-public:
-    MissionTextOffset OffsetEntries[MAX_MISSION_TEXT_OFFSETS];
-    uint16 NumberOfEntries;
-
-    CMissionTextOffsets()
-    {
-        NumberOfEntries = 0;
-    }
-    void Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, int32 ActualFileSize);
-};
-
 class CText
 {
     CKeyArray KeyArray;
     CData Data;
-    CKeyArray MissionTextKeyArray;
-    CData MissionTextData;
     uint8 LanguageCode;
-    bool bUsesMultipleTextChunks;
     bool bTextIsLoaded;
-    bool bMissionTextIsLoaded;
-    char LoadedMissionTextName[MISSION_TEXT_NAME_LENGTH];
     char LoadedCDErrorText[CD_ERROR_TEXT_LENGTH];
-    CMissionTextOffsets MissionTextOffsets;
-    // libGTASA's DWARF declares ChunkLoad, ReloadMissionText and IsJapanese (text.h:137, 148, 153), as Android's text.h
-    // does, and no unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
-    void ChunkLoad(char*, uint32);
 
 public:
     CText();
     ~CText();
-    void GetNameOfLoadedMissionText(char* pStringToFill);
     bool ReadChunkHeader(ChunkHeader* pHead, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard);
-    void Load(bool bKeepMissionText);
-    void ReloadMissionText(int16);
-    void LoadMissionText(char* pMissionTextStem);
-    void Unload(bool bKeepMissionText);
+    void Load();
+    void Unload();
     char* Get(const char* Ident);
     bool IsJapanese();
     bool IsBasicTextLoaded()

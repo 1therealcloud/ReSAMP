@@ -33,7 +33,6 @@ public:
     ~CConfig();
 
     int GetIndex(const char* name);
-    bool DoesExist(const char* name);
     int GetIntValue(const char* name);
     const char* GetStringValue(const char* name);
 

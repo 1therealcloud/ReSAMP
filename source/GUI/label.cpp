@@ -19,10 +19,6 @@ bool CLabel::HasLineOfSight(float x, float y, float z)
     return CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), target, true, false, false, true, false, false, false);
 }
 
-void CLabel::Begin() {}
-
-void CLabel::End() {}
-
 void CLabel::Draw(const CVector* position, const char* text, uint32 color, bool shadow, bool testLOS)
 {
     if (testLOS && !HasLineOfSight(position->x, position->y, position->z))

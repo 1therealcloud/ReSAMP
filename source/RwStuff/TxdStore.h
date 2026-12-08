@@ -5,7 +5,7 @@
 #include "../Templates/Pool.h"
 
 
-// 0xc bytes here (CPlayerSkin::GetSkinTexture): Android's has its database name and keepCPU after these
+// 0xc bytes here: Android's has its database name and keepCPU after these
 typedef struct
 {
     rw::TexDictionary* pTxd;

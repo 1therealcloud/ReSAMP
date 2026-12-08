@@ -16,7 +16,6 @@ uint32 BrightTextColourTable[7] = {0xffffffff, 0xffff8080, 0xff80ff80, 0xff8080f
 
 CQueuedMessage CMessages::BIGMessages[NUM_BIG_MESSAGE_ROWS][MAX_NUM_BIG_MESSAGES];
 CQueuedMessage CMessages::BriefMessages[MAX_NUM_BRIEF_MESSAGES];
-CPreviousMessage CMessages::PreviousBriefs[MAX_NUM_PREVIOUS_BRIEFS];
 
 void CMessages::Init()
 {
@@ -37,7 +36,6 @@ void CMessages::Init()
         BriefMessages[C].pShortMessage = NULL;
     }
 
-    ClearPreviousBriefArray();
 }
 
 uint16 CMessages::GetGxtStringLength(char* pGxtString)
@@ -143,12 +141,6 @@ void CMessages::Process()
             BriefMessages[CopyIndex].pMessage = NULL;
 
             BriefMessages[0].WhenStarted = CTimer::GetTimeInMilliseconds();
-
-            if (BriefMessages[0].pMessage != NULL && BriefMessages[0].bAddToPreviousBriefs)
-            {
-                AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
-                                        BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
-            }
         }
     }
 }
@@ -184,9 +176,9 @@ void CMessages::Display(bool bBeforeFade)
     }
 }
 
-void CMessages::AddMessage(GxtChar* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs) {}
+void CMessages::AddMessage(GxtChar* pText, uint32 Duration, uint16 Colour) {}
 
-void CMessages::AddMessage(char* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs)
+void CMessages::AddMessage(char* pText, uint32 Duration, uint16 Colour)
 {
     int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
@@ -212,17 +204,10 @@ void CMessages::AddMessage(char* pText, uint32 Duration, uint16 Colour, bool bAd
         BriefMessages[Index].NumberToInsert5 = -1;
         BriefMessages[Index].NumberToInsert6 = -1;
         BriefMessages[Index].pShortMessage = NULL;
-        BriefMessages[Index].bAddToPreviousBriefs = bAddToPrevBriefs;
-
-        if (Index == 0 && bAddToPrevBriefs)
-        {
-            AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
-                                    BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
-        }
     }
 }
 
-void CMessages::AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs)
+void CMessages::AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
@@ -241,12 +226,6 @@ void CMessages::AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour, boo
     BriefMessages[0].NumberToInsert5 = -1;
     BriefMessages[0].NumberToInsert6 = -1;
     BriefMessages[0].pShortMessage = NULL;
-    BriefMessages[0].bAddToPreviousBriefs = bAddToPrevBriefs;
-
-    if (bAddToPrevBriefs)
-    {
-        AddToPreviousBriefArray(pText, -1, -1, -1, -1, -1, -1, NULL);
-    }
 }
 
 void CMessages::ClearMessages(bool bIgnoreMissionTitle)
@@ -291,56 +270,6 @@ void CMessages::AddBigMessage(char* pText, uint32 Duration, uint16 Row)
     BIGMessages[Row][0].NumberToInsert5 = -1;
     BIGMessages[Row][0].NumberToInsert6 = -1;
     BIGMessages[Row][0].pShortMessage = NULL;
-}
-
-void CMessages::AddToPreviousBriefArray(char* pText, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5, int32 NumToInsert6,
-                                        char* pShortText)
-{
-    uint16 NumberOfPreviousBriefs = 0;
-    int16 copy_loop;
-
-    while (PreviousBriefs[NumberOfPreviousBriefs].pMessage != NULL && NumberOfPreviousBriefs < MAX_NUM_PREVIOUS_BRIEFS)
-    {
-        if (PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert == NumToInsert && PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert2 == NumToInsert2 &&
-            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert3 == NumToInsert3 && PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert4 == NumToInsert4 &&
-            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert5 == NumToInsert5 && PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert6 == NumToInsert6 &&
-            PreviousBriefs[NumberOfPreviousBriefs].pMessage == pText && PreviousBriefs[NumberOfPreviousBriefs].pShortMessage == pShortText)
-        {
-            return;
-        }
-
-        NumberOfPreviousBriefs++;
-    }
-
-    if (NumberOfPreviousBriefs != 0)
-    {
-        copy_loop = (NumberOfPreviousBriefs - 1);
-        if (NumberOfPreviousBriefs == MAX_NUM_PREVIOUS_BRIEFS)
-            copy_loop--;
-
-        for (; copy_loop >= 0; copy_loop--)
-        {
-            PreviousBriefs[copy_loop + 1] = PreviousBriefs[copy_loop];
-        }
-    }
-
-    PreviousBriefs[0].pMessage = pText;
-    PreviousBriefs[0].NumberToInsert = NumToInsert;
-    PreviousBriefs[0].NumberToInsert2 = NumToInsert2;
-    PreviousBriefs[0].NumberToInsert3 = NumToInsert3;
-    PreviousBriefs[0].NumberToInsert4 = NumToInsert4;
-    PreviousBriefs[0].NumberToInsert5 = NumToInsert5;
-    PreviousBriefs[0].NumberToInsert6 = NumToInsert6;
-    PreviousBriefs[0].pShortMessage = pShortText;
-}
-
-void CMessages::ClearPreviousBriefArray()
-{
-    for (int16 C = 0; C < MAX_NUM_PREVIOUS_BRIEFS; C++)
-    {
-        PreviousBriefs[C].pMessage = NULL;
-        PreviousBriefs[C].pShortMessage = NULL;
-    }
 }
 
 void CMessages::InsertNumberInString(char* pOriginalString, int32 NumberToInsert, int32 NumberToInsert2, int32 NumberToInsert3, int32 NumberToInsert4, int32 NumberToInsert5,
@@ -561,7 +490,7 @@ void CMessages::InsertPlayerControlKeysInString(char* pString)
 }
 
 void CMessages::AddMessageWithNumber(char* pText, uint32 Duration, uint16 Colour, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5,
-                                     int32 NumToInsert6, bool bAddToPrevBriefs)
+                                     int32 NumToInsert6)
 {
     int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
@@ -587,13 +516,6 @@ void CMessages::AddMessageWithNumber(char* pText, uint32 Duration, uint16 Colour
         BriefMessages[Index].NumberToInsert5 = NumToInsert5;
         BriefMessages[Index].NumberToInsert6 = NumToInsert6;
         BriefMessages[Index].pShortMessage = NULL;
-        BriefMessages[Index].bAddToPreviousBriefs = bAddToPrevBriefs;
-
-        if (Index == 0 && bAddToPrevBriefs)
-        {
-            AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
-                                    BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
-        }
     }
 }
 
@@ -648,12 +570,6 @@ void CMessages::ClearThisPrint(char* pText)
                 BriefMessages[CopyIndex].pMessage = NULL;
 
                 BriefMessages[0].WhenStarted = CTimer::GetTimeInMilliseconds();
-
-                if (BriefMessages[0].pMessage != NULL && BriefMessages[0].bAddToPreviousBriefs)
-                {
-                    AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
-                                            BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
-                }
             }
             else
             {
@@ -672,89 +588,8 @@ void CMessages::ClearThisPrint(char* pText)
     }
 }
 
-void CMessages::ClearThisBigPrint(char* pText)
-{
-    int16 CopyIndex, Index, RowIndex;
-    bool bAStringHasBeenCleared, bStringsMatch;
-    char *HandyTextToClearPointer, *HandyBIGPointer;
-
-    bAStringHasBeenCleared = true;
-
-    while (bAStringHasBeenCleared)
-    {
-        bAStringHasBeenCleared = false;
-        bStringsMatch = false;
-        RowIndex = 0;
-        Index = 0;
-
-        while (RowIndex < NUM_BIG_MESSAGE_ROWS && Index < MAX_NUM_BIG_MESSAGES && !bStringsMatch)
-        {
-            if (BIGMessages[RowIndex][Index].pMessage != NULL)
-            {
-                HandyBIGPointer = BIGMessages[RowIndex][Index].pMessage;
-                HandyTextToClearPointer = pText;
-
-                while (*HandyBIGPointer == *HandyTextToClearPointer && !bStringsMatch)
-                {
-                    HandyBIGPointer++;
-                    HandyTextToClearPointer++;
-
-                    if (*HandyTextToClearPointer == 0 && *HandyBIGPointer == 0)
-                    {
-                        bStringsMatch = true;
-                        bAStringHasBeenCleared = true;
-                    }
-                }
-            }
-
-            if (!bStringsMatch)
-            {
-                Index++;
-                if (Index == MAX_NUM_BIG_MESSAGES)
-                {
-                    Index = 0;
-                    RowIndex++;
-                }
-            }
-        }
-
-        if (bStringsMatch)
-        {
-            if (Index == 0)
-            {
-                BIGMessages[RowIndex][0].pMessage = NULL;
-
-                CopyIndex = 0;
-                while (CopyIndex < MAX_NUM_BIG_MESSAGES - 1 && BIGMessages[RowIndex][CopyIndex + 1].pMessage != NULL)
-                {
-                    BIGMessages[RowIndex][CopyIndex] = BIGMessages[RowIndex][CopyIndex + 1];
-                    CopyIndex++;
-                }
-
-                BIGMessages[RowIndex][CopyIndex].pMessage = NULL;
-
-                BIGMessages[RowIndex][0].WhenStarted = CTimer::GetTimeInMilliseconds();
-            }
-            else
-            {
-                BIGMessages[RowIndex][Index].pMessage = NULL;
-
-                CopyIndex = Index;
-                while (CopyIndex < MAX_NUM_BIG_MESSAGES - 1 && BIGMessages[RowIndex][CopyIndex + 1].pMessage != NULL)
-                {
-                    BIGMessages[RowIndex][CopyIndex] = BIGMessages[RowIndex][CopyIndex + 1];
-                    CopyIndex++;
-                }
-
-                BIGMessages[RowIndex][CopyIndex].pMessage = NULL;
-            }
-        }
-    }
-}
-
 void CMessages::ClearAllMessagesDisplayedByGame(bool bIgnoreMissionTitle)
 {
     ClearMessages(bIgnoreMissionTitle);
-    ClearPreviousBriefArray();
     CHud::GetRidOfAllHudMessages(bIgnoreMissionTitle);
 }

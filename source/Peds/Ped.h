@@ -100,7 +100,6 @@ enum ePedState
     PED_STEAL_CAR,
     PED_EXIT_CAR,
     PED_HANDS_UP,
-    PED_ARRESTED,
     PED_DEPLOY_STINGER,
     PED_NUM_STATES,
 };
@@ -201,7 +200,6 @@ public:
     unsigned int bHasJustLeftCar : 1;
     unsigned int bIsInDisguise : 1;
     unsigned int bDoesntListenToPlayerGroupCommands : 1;
-    unsigned int bIsBeingArrested : 1;
     unsigned int bHasJustSoughtCover : 1;
     unsigned int bKilledByStealth : 1;
     unsigned int bDoesntDropWeaponsWhenDead : 1;

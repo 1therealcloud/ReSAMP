@@ -102,7 +102,6 @@ public:
         c.z = pz;
     }
     void GetPositionRelativeToOutsideWorld(CVector& posn);
-    void ProcessStealableObjects(CPed* pPed);
     void RequestObjectsInFrustum();
     CEntryExit* GetEntryExitToDisplayNameOf();
 };
@@ -151,7 +150,6 @@ public:
 
 private:
     static bool ms_bDisabled;
-    static bool ms_bBurglaryHousesEnabled;
 
 public:
     static void Init();

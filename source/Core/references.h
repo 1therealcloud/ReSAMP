@@ -18,7 +18,6 @@ public:
 
     static CReference* pEmptyList;
     static CReference aRefs[NUM_REFERENCES];
-    static int32 ListSize(CReference* pListHead);
     static void Init();
     static void RemoveReferencesToPlayer();
     static void PruneAllReferencesInWorld();

@@ -154,12 +154,6 @@ void CAESoundBuffer::SetVolume(int32 volume)
     UpdateGains();
 }
 
-uint32 CAESoundBuffer::GetFrequency()
-{
-    std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
-    return m_nFrequency;
-}
-
 // DirectSound's range, 100 Hz to 200 kHz
 void CAESoundBuffer::SetFrequency(uint32 frequency)
 {

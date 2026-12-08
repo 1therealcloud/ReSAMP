@@ -33,9 +33,6 @@ class CVehicle;
 #define CARAI_UPSIDE_DOWN_UP_Z 0.7f      // real name unknown: negated
 #define CARAI_UPSIDE_DOWN_WAIT_TIME 1000 // real name unknown
 // a siren car's random horn: one frame in 256 (by its random seed) sounds it for this many frames
-#define CARAI_SIREN_HORN_MASK 255  // real name unknown
-#define CARAI_SIREN_HORN_VALUE 173 // real name unknown
-#define CARAI_SIREN_HORN_TIME 45   // real name unknown
 
 // sa-mp: what's left of the car ai, steering the STATUS_PHYSICS vehicles nobody drives
 class CAutoPilot

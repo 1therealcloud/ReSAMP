@@ -56,11 +56,6 @@ int CConfig::GetIndex(const char* name)
     return -1;
 }
 
-bool CConfig::DoesExist(const char* name)
-{
-    return GetIndex(name) >= 0;
-}
-
 int CConfig::CreateEntry(const char* name)
 {
     int index = 0;

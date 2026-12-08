@@ -224,7 +224,7 @@ protected:
 #define HANDSIGNAL_MAX_WAIT_TIME 1500 // real name unknown
 
 // Android's TaskAnims.h:377 (libGTASA's DWARF has it too). TaskCollisionResponse.cpp, which calls the constructor
-// (652ee0), defined it and CTaskSimpleHitWall itself to keep them out of EventHandler.cpp's count (#1157): here they
+// (652ee0), defined it itself to keep them out of EventHandler.cpp's count (#1157): here they
 // pay for CTaskComplexLeaveCarAndDie's inline constructor, Clone and GetTaskType in TaskCar.h (#3751)
 class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim
 {
@@ -240,41 +240,6 @@ public:
     }
 };
 
-// Android's TaskAnims.h:600 (652f90, TaskCollisionResponse.cpp's copies)
-class CTaskSimpleHitWall : public CTaskSimpleRunAnim
-{
-public:
-    CTaskSimpleHitWall() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_WALL, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_WALL, "HitWall", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleHitWall();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-// ScratchHead, UseAtm and Abseil come after the hit tasks, as in libGTASA's TaskAnims.h (:400-414). That order is
-// what the original's copies show: the first CTaskSimpleRunAnim child whose constructor a unit parses is the first
-// user of CTaskSimpleRunAnim's implicit destructor, so that constructor waits, and so does the function calling it.
-// In TaskBasic.cpp that's CTaskSimpleHitFromFront's, whose copies come late (637250) and hold
-// CTaskComplexHitResponse::CreateFirstSubTask (638040); in TaskEmergencyServices.cpp, CTaskSimpleAbseil's copies
-// are at the head (6586a0)
-class CTaskSimpleScratchHead : public CTaskSimpleRunAnim
-{
-public:
-    CTaskSimpleScratchHead() : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_XPRESS_SCRATCH, 4.0f, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD, "ScratchHead", false) {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleScratchHead();
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
 {
 public:
@@ -282,22 +247,6 @@ public:
     virtual CTask* Clone() const
     {
         return new CTaskSimpleHandsUp(m_iDuration);
-    }
-    virtual bool IsInterruptable(const CPed*) const
-    {
-        return false;
-    }
-};
-
-class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
-{
-public:
-    CTaskSimpleLookAbout(const int iDuration) :
-        CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_IDLE_HBHB, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
-    {}
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleLookAbout(m_iDuration);
     }
     virtual bool IsInterruptable(const CPed*) const
     {

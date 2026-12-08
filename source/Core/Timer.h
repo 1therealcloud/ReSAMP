@@ -46,7 +46,7 @@ public:
         return m_snPreviousTimeInMilliseconds;
     }
     // ahead of GetTimeElapsedInMilliseconds, which calls it: cl 13 compiles an inline that calls one whose body comes
-    // later at the end of the unit, and its callers wait for it, where the original has CIdleCam::ProcessIdleCamTicker,
+    // later at the end of the unit, and its callers wait for it, where the original has
     // CTaskSimplePlayerOnFoot::PlayerControlFighter and CTaskSimpleChoking::ProcessPed in place (#3750, ord6)
     static float GetTimeStep()
     {

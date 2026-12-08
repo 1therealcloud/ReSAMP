@@ -303,7 +303,7 @@ void CHeli::ProcessFlyingCarStuff()
 {
     bool bDoRotorWooop = false;
 
-    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS)
     {
         if (m_aWheelAngularVelocity[1] < HELI_ROTOR_MAX_SPEED && !m_nPhysicalFlags.bIsInWater)
         {
@@ -353,7 +353,7 @@ void CHeli::ProcessFlyingCarStuff()
                     else if (GetModelIndex() == MODEL_HUNTER)
                         fRotorImpactMult = 0.5f;
 
-                    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE)
+                    if (GetStatus() == STATUS_PLAYER)
                     {
                         DoBladeCollision(matRotor.GetTranslate(), GetMatrix(), -3, fRotorRadius, fRotorImpactMult);
                     }

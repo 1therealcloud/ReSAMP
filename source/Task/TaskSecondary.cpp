@@ -45,57 +45,6 @@ static const float DEFAULT_PICKUP_ATTACH_TIME_105 = 0.2f;
 const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
 
 static const float DUCK_MIN_MOVE_SPEED = 0.6f;
-CTaskSimpleShakeFist::CTaskSimpleShakeFist() : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL) {}
-
-CTaskSimpleShakeFist::~CTaskSimpleShakeFist()
-{
-    if (m_pAnim)
-        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-}
-
-bool CTaskSimpleShakeFist::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
-{
-    if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
-    {
-        if (m_pAnim)
-        {
-            m_pAnim->SetBlendDelta(-4.0f);
-            m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim = NULL;
-        }
-        return true;
-    }
-
-    if (m_pAnim)
-        m_pAnim->SetBlendDelta(-4.0f);
-    return false;
-}
-
-bool CTaskSimpleShakeFist::ProcessPed(CPed* pPed)
-{
-    if (m_bIsFinished)
-        return true;
-
-    if (!m_pAnim)
-        StartAnim(pPed);
-
-    return false;
-}
-
-void CTaskSimpleShakeFist::StartAnim(CPed* pPed)
-{
-    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_PARTIAL_FUCKU, 4.0f);
-    m_pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
-    m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-    m_pAnim->SetDeleteCallback(FinishAnimShakeFistCB, this);
-}
-
-void CTaskSimpleShakeFist::FinishAnimShakeFistCB(CAnimBlendAssociation* pAnim, void* pData)
-{
-    CTaskSimpleShakeFist* p = (CTaskSimpleShakeFist*)pData;
-    p->m_pAnim = NULL;
-    p->m_bIsFinished = true;
-}
 
 CTaskSimpleFacial::CTaskSimpleFacial(int32 type, int32 time) : CTaskSimple()
 {

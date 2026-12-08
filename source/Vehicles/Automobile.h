@@ -321,8 +321,6 @@ public:
     void StopNitroEffect();
     void ProcessSwingingDoor(int32 index, eDoors DoorID);
     void DoSoftGroundResistance(uint32& nProcContFlags);
-    bool RcbanditCheckHitWheels() const;
-    bool RcbanditCheck1CarWheels(CPtrList& list) const;
     void ProcessAutoBusDoors();
     void BoostJumpControl();
     void NitrousControl(int8 nGiveBoosts);

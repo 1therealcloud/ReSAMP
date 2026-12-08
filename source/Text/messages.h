@@ -19,20 +19,6 @@ public:
     int32 NumberToInsert5;
     int32 NumberToInsert6;
     char* pShortMessage;
-    bool bAddToPreviousBriefs;
-};
-
-class CPreviousMessage
-{
-public:
-    char* pMessage;
-    int32 NumberToInsert;
-    int32 NumberToInsert2;
-    int32 NumberToInsert3;
-    int32 NumberToInsert4;
-    int32 NumberToInsert5;
-    int32 NumberToInsert6;
-    char* pShortMessage;
 };
 
 // the rows CHud draws big messages in (CMessages's Row), the first seven of Android's (libGTASA's DWARF, messages.h:67): PC
@@ -50,9 +36,6 @@ enum
     BIG_MESSAGE_7,
     NUM_BIG_MESSAGE_ROWS,
 };
-
-// the previous briefs kept for the brief screen (CMessages's PreviousBriefs)
-#define MAX_NUM_PREVIOUS_BRIEFS 20 // real name unknown
 
 // the longest message CMessages builds (InsertNumberInString's and InsertStringInString's results, Display's string);
 // the Add functions test the text in a string twice as long
@@ -74,7 +57,6 @@ public:
     };
     static CQueuedMessage BIGMessages[NUM_BIG_MESSAGE_ROWS][MAX_NUM_BIG_MESSAGES];
     static CQueuedMessage BriefMessages[MAX_NUM_BRIEF_MESSAGES];
-    static CPreviousMessage PreviousBriefs[MAX_NUM_PREVIOUS_BRIEFS];
 
     static void Init();
     static uint16 GetGxtStringLength(char* pGxtString);
@@ -82,22 +64,18 @@ public:
     static bool GxtStringCompare(char* pGxtString1, char* pGxtString2, uint16 NumOfCharsToCompare);
     static void Process();
     static void Display(bool bBeforeFade);
-    static void AddMessage(char* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs);
+    static void AddMessage(char* pText, uint32 Duration, uint16 Colour);
     // phones.cpp's strings are still GxtChar *
-    static void AddMessage(GxtChar* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs);
-    static void AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs);
+    static void AddMessage(GxtChar* pText, uint32 Duration, uint16 Colour);
+    static void AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour);
     static void ClearMessages(bool bIgnoreMissionTitle);
     static void AddBigMessage(char* pText, uint32 Duration, uint16 Row);
-    static void AddToPreviousBriefArray(char* pText, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5, int32 NumToInsert6,
-                                        char* pShortText);
-    static void ClearPreviousBriefArray();
     static void InsertNumberInString(char* pOriginalString, int32 NumberToInsert, int32 NumberToInsert2, int32 NumberToInsert3, int32 NumberToInsert4, int32 NumberToInsert5,
                                      int32 NumberToInsert6, char* pNewString);
     static void InsertStringInString(char* pBigString, char* pSmallString);
     static void InsertPlayerControlKeysInString(char* pString);
     static void AddMessageWithNumber(char* pText, uint32 Duration, uint16 Colour, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5,
-                                     int32 NumToInsert6, bool bAddToPrevBriefs);
+                                     int32 NumToInsert6);
     static void ClearThisPrint(char* pText);
-    static void ClearThisBigPrint(char* pText);
     static void ClearAllMessagesDisplayedByGame(bool bIgnoreMissionTitle);
 };

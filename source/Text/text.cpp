@@ -160,43 +160,6 @@ void CData::Unload()
     Count = 0;
 }
 
-// libGTASA's DWARF declares these locals at function scope (467-471); mobile reads the table in one call, so the
-// per-byte loop below is PC's. Its counter, character and value are the DWARF's loop2, CharacterFromFile and
-// check_value, which their types pick out one to one; UInt32AsCharacters and SizeRead are unused here
-void CMissionTextOffsets::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, int32 ActualFileSize)
-{
-    uint16 loop, loop2;
-    uint32 NumOfEntries, check_value;
-    char CharacterFromFile;
-
-    NumOfEntries = Bytes / sizeof(MissionTextOffset);
-
-    for (loop = 0; loop < NumOfEntries; loop++)
-    {
-        MissionTextOffset* pEntry = &OffsetEntries[loop];
-        char* pDest = pEntry->KeyStem;
-        for (loop2 = 0; loop2 < MISSION_TEXT_NAME_LENGTH; loop2++)
-        {
-            CFileMgr::Read(FileId, &CharacterFromFile, 1);
-            *pDest = CharacterFromFile;
-            (*pNumCharsRead)++;
-            pDest++;
-        }
-
-        pDest = (char*)&check_value;
-        for (loop2 = 0; loop2 < 4; loop2++)
-        {
-            CFileMgr::Read(FileId, pDest, 1);
-            (*pNumCharsRead)++;
-            pDest++;
-        }
-
-        pEntry->Offset = check_value;
-    }
-
-    NumberOfEntries = NumOfEntries;
-}
-
 char* GxtCharToAscii(char* pInString, uint8 amount_to_shift)
 {
     char* pU = pInString;
@@ -301,7 +264,7 @@ bool CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, uint32* pNumCha
     return true;
 }
 
-void CText::Load(bool bKeepMissionText)
+void CText::Load()
 {
     ChunkHeader Head;
     char Filename[18];
@@ -313,9 +276,8 @@ void CText::Load(bool bKeepMissionText)
 
     bReadKeyChunk = false;
     bReadTextChunk = false;
-    bUsesMultipleTextChunks = false;
 
-    Unload(bKeepMissionText);
+    Unload();
 
     CFileMgr::SetDir("TEXT");
 
@@ -351,12 +313,8 @@ void CText::Load(bool bKeepMissionText)
 
         if (Head.Size != 0)
         {
-            if (strncmp(Head.Type, "TABL", sizeof(Head.Type)) == 0)
-            {
-                MissionTextOffsets.Load(Head.Size, FileId, &NumOfCharactersRead, GXT_MAIN_FILE_SIZE);
-                bUsesMultipleTextChunks = true;
-            }
-            else if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
+            // sa-mp: no mission text, the TABL chunk is skipped as any other
+            if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
             {
                 KeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
                 bReadKeyChunk = true;
@@ -387,155 +345,14 @@ void CText::Load(bool bKeepMissionText)
     CFileMgr::SetDir("");
 }
 
-void CText::GetNameOfLoadedMissionText(char* pStringToFill)
+void CText::Unload()
 {
-    strcpy(pStringToFill, LoadedMissionTextName);
-}
-
-void CText::LoadMissionText(char* pMissionTextStem)
-{
-    ChunkHeader Head;
-    uint16 loop;
-    bool Found;
-    bool bReadKeyChunk, bReadTextChunk;
-    char Filename[18];
-    uint16 string_length1, string_length2;
-    int16 MissionTextIndexToLoad;
-    uint16 IgnoreLoop;
-    uint32 NumOfCharactersRead;
-    char CharacterFromFile;
-    char CheckName[10];
-
-    CMessages::ClearAllMessagesDisplayedByGame(true);
-
-    MissionTextKeyArray.Unload();
-    MissionTextData.Unload();
-
-    bMissionTextIsLoaded = false;
-    bReadKeyChunk = false;
-    bReadTextChunk = false;
-    for (loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
-        LoadedMissionTextName[loop] = 0;
-
-    Found = false;
-    loop = 0;
-    string_length1 = (uint32)(strlen(pMissionTextStem));
-    while (loop < MissionTextOffsets.NumberOfEntries && Found == false)
-    {
-        string_length2 = (uint32)(strlen(MissionTextOffsets.OffsetEntries[loop].KeyStem));
-        if (string_length1 == string_length2 && strncmp(MissionTextOffsets.OffsetEntries[loop].KeyStem, pMissionTextStem, string_length1) == 0)
-        {
-            Found = true;
-        }
-        else
-        {
-            loop++;
-        }
-    }
-
-    if (Found)
-    {
-        CFileMgr::SetDir("TEXT");
-
-        switch (FrontEndMenuManager.m_PrefsLanguage)
-        {
-            case LANGUAGE_ENGLISH:
-                sprintf(Filename, "AMERICAN.GXT");
-                break;
-            case LANGUAGE_FRENCH:
-                sprintf(Filename, "FRENCH.GXT");
-                break;
-            case LANGUAGE_GERMAN:
-                sprintf(Filename, "GERMAN.GXT");
-                break;
-            case LANGUAGE_ITALIAN:
-                sprintf(Filename, "ITALIAN.GXT");
-                break;
-            case LANGUAGE_SPANISH:
-                sprintf(Filename, "SPANISH.GXT");
-                break;
-        }
-
-        MissionTextIndexToLoad = loop;
-
-        int32 SeekPosition;
-
-        CTimer::Suspend();
-
-        SeekPosition = MissionTextOffsets.OffsetEntries[MissionTextIndexToLoad].Offset;
-
-        s_native FileId = CFileMgr::OpenFile(Filename, "rb");
-
-        CFileMgr::Seek(FileId, SeekPosition, 0);
-
-        NumOfCharactersRead = 0;
-
-        for (IgnoreLoop = 0; IgnoreLoop < MISSION_TEXT_NAME_LENGTH; IgnoreLoop++)
-        {
-            CFileMgr::Read(FileId, &CheckName[IgnoreLoop], 1);
-            NumOfCharactersRead++;
-        }
-
-        strncmp(CheckName, pMissionTextStem, MISSION_TEXT_NAME_LENGTH);
-
-        while (!bReadKeyChunk || !bReadTextChunk)
-        {
-            ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false);
-
-            if (Head.Size != 0)
-            {
-                if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
-                {
-                    MissionTextKeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
-                    bReadKeyChunk = true;
-                }
-                else if (strncmp(Head.Type, "TDAT", sizeof(Head.Type)) == 0)
-                {
-                    MissionTextData.Load(Head.Size, FileId, &NumOfCharactersRead, false);
-                    bReadTextChunk = true;
-                }
-                else
-                {
-                    for (IgnoreLoop = 0; IgnoreLoop < Head.Size; IgnoreLoop++)
-                    {
-                        CFileMgr::Read(FileId, &CharacterFromFile, 1);
-                        NumOfCharactersRead++;
-                    }
-                }
-            }
-        }
-
-        MissionTextKeyArray.Update(MissionTextData.pBuffer);
-
-        CFileMgr::CloseFile(FileId);
-        CTimer::Resume();
-        CFileMgr::SetDir("");
-
-        strcpy(LoadedMissionTextName, pMissionTextStem);
-
-        bMissionTextIsLoaded = true;
-    }
-}
-
-void CText::Unload(bool bKeepMissionText)
-{
-    uint16 loop;
     CMessages::ClearAllMessagesDisplayedByGame(false);
 
     KeyArray.Unload();
     Data.Unload();
 
     bTextIsLoaded = false;
-
-    if (!bKeepMissionText)
-    {
-        MissionTextKeyArray.Unload();
-        MissionTextData.Unload();
-
-        bMissionTextIsLoaded = false;
-        for (loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
-            LoadedMissionTextName[loop] = 0;
-    }
 }
 
 char* CText::Get(const char* Ident)
@@ -560,13 +377,6 @@ char* CText::Get(const char* Ident)
     if (Found)
         return pReturnText;
 
-    if (bUsesMultipleTextChunks && bMissionTextIsLoaded)
-    {
-        pReturnText = MissionTextKeyArray.Search(Ident, &Found);
-        if (Found)
-            return pReturnText;
-    }
-
     sprintf(ErrorString, "");
     memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
     return GxtErrorString;
@@ -574,11 +384,7 @@ char* CText::Get(const char* Ident)
 
 CText::CText()
 {
-    bMissionTextIsLoaded = false;
-    bUsesMultipleTextChunks = false;
     LanguageCode = 'e';
-    for (uint16 loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
-        LoadedMissionTextName[loop] = 0;
 
     for (int32 i = 0; i < GXT_ERROR_STRING_LENGTH; i++)
         GxtErrorString[i] = 0;

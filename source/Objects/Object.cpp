@@ -60,11 +60,9 @@ static TweakFloat OBJECT_AUTO_ATTACH_ROTSPEED = 0.0001f;
 static TweakFloat DOOR_MIN_OPEN_ANGLE = 0.5235988f; // PI / 6
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
-bool CObject::bArea51SamSiteDisabled;
 int16 CObject::nBodyCastHealth = 1000;
 float CObject::fDistToNearestTree = 999999.9f;
 uint16 CObject::nNoTempObjects;
-bool CObject::bAircraftCarrierSamSiteDisabled = true;
 
 // The constructors first, as libGTASA's Object.cpp has them (:87, ahead of operator new :265 and Init :340): they wait
 // for Init, and come out after CPool's New, Delete and IsValidPtr copies, as the original's 5a1d10-5a1df0 do (#3751)
@@ -310,7 +308,7 @@ void CObject::Init()
     SetNeverGoStatic(false);
 
     m_pControlListNode = NULL;
-    if (GetModelIndex() == MI_SAMSITE || m_nModelIndex == MI_SAMSITE2 || m_nModelIndex == MI_TRAINCROSSING || m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 ||
+    if (GetModelIndex() == MI_TRAINCROSSING || m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 ||
         m_nModelIndex == miTwrCraneM02 || m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex))
     {
         AddToControlCodeList();
@@ -515,9 +513,6 @@ void CObject::ProcessControl()
 
 void CObject::ProcessControlLogic()
 {
-    if (GetModelIndex() == MI_SAMSITE || GetModelIndex() == MI_SAMSITE2)
-        ProcessSamSiteBehaviour();
-
     if (GetModelIndex() == MI_TRAINCROSSING || GetModelIndex() == miTraincross1)
         ProcessTrainCrossingBehaviour();
 
@@ -847,87 +842,6 @@ void CObject::SetIsStatic(bool bIsStatic)
         m_fOriginalAngle = GetHeading();
 
     m_nPhysicalFlags.bDoorHitEndStop = false;
-}
-
-void CObject::ProcessSamSiteBehaviour()
-{
-    float DeltaRot;
-    CPhysical* pPotentialTarget = NULL;
-
-    if (m_nObjectFlags.bHasBeenShattered)
-        return;
-
-    if (GetPosition().x < SAMSITE_CARRIER_X_BELOW)
-    {
-        if (bAircraftCarrierSamSiteDisabled)
-            return;
-    }
-    else
-    {
-        if (bArea51SamSiteDisabled)
-            return;
-    }
-
-    float ZRot = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
-
-    if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleAppearance() != APR_BIKE && FindPlayerVehicle()->GetVehicleAppearance() != APR_CAR)
-    {
-        pPotentialTarget = FindPlayerVehicle();
-    }
-    else if (FindPlayerPed()->GetPedIntelligence()->GetTaskJetPack())
-    {
-        pPotentialTarget = FindPlayerPed();
-    }
-
-    if (pPotentialTarget && pPotentialTarget->GetPosition().z < this->GetPosition().z - 2.0f)
-        pPotentialTarget = NULL;
-
-    if (pPotentialTarget && pPotentialTarget->GetPosition().y > SAMSITE_MAX_TARGET_Y)
-        pPotentialTarget = NULL;
-
-    if (pPotentialTarget)
-    {
-        float DeltaX = pPotentialTarget->GetPosition().x - GetPosition().x;
-        float DeltaY = pPotentialTarget->GetPosition().y - GetPosition().y;
-        float ReqZRot = CGeneral::GetATanOfXY(DeltaX, DeltaY);
-        DeltaRot = ReqZRot - ZRot;
-        while (DeltaRot > PI)
-            DeltaRot -= TWOPI;
-        while (DeltaRot < -PI)
-            DeltaRot += TWOPI;
-
-        float MaxChange = CTimer::GetTimeStep() * SAMSITE_TURN_SPEED;
-        if (ABS(DeltaRot) > MaxChange)
-        {
-            if (DeltaRot < 0.0f)
-                ZRot -= MaxChange;
-            else
-                ZRot += MaxChange;
-        }
-        else
-        {
-            ZRot = ReqZRot;
-        }
-    }
-    else
-    {
-        ZRot += CTimer::GetTimeStep() * SAMSITE_IDLE_TURN_SPEED;
-    }
-
-    GetMatrix().SetRotateZOnly(ZRot - HALFPI);
-    UpdateRwMatrix();
-    UpdateRwFrame();
-
-    if (pPotentialTarget)
-    {
-        float Dist = (GetPosition() - pPotentialTarget->GetPosition()).Magnitude2D();
-        if (Dist < SAMSITE_RANGE && ABS(DeltaRot) < SAMSITE_AIM_TOLERANCE &&
-            CTimer::GetTimeInMilliseconds() / SAMSITE_FIRE_INTERVAL != CTimer::GetPreviousTimeInMilliseconds() / SAMSITE_FIRE_INTERVAL)
-        {
-            CVector Speed = GetMatrix().GetForward() + GetMatrix().GetUp();
-            CProjectileInfo::AddProjectile(this, WEAPONTYPE_ROCKET_HS, GetMatrix() * CVector(0.0f, 2.0f, 4.0f), 0.0f, &Speed, pPotentialTarget);
-        }
-    }
 }
 
 void CObject::SetMatrixForTrainCrossing(CMatrix* pMatr, float Angle)

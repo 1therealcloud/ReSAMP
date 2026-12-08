@@ -89,39 +89,6 @@ class CObjectScanner : public CEntityScanner
 public:
     CObjectScanner() {}
     ~CObjectScanner() {}
-    CObject* GetClosestObjectInRange() const;
-};
-
-class CPedPotentialCollisionScanner
-{
-public:
-    static const float ms_fPedAvoidDistance;
-    CPedPotentialCollisionScanner() {}
-    ~CPedPotentialCollisionScanner() {}
-};
-
-class CBuildingPotentialCollisionScanner
-{
-public:
-    static const float ms_fLookAheadDistanceWalking;
-    static const float ms_fLookAheadDistanceRunning;
-    static const float ms_fNormalZThreshold;
-    static const int ms_iPeriod;
-
-private:
-    CTaskTimer m_timer;
-
-public:
-    CBuildingPotentialCollisionScanner();
-    ~CBuildingPotentialCollisionScanner() {}
-    void SetTimer(const int);
-    CTaskTimer* GetTimer();
-};
-
-class CObjectPotentialCollisionScanner
-{
-public:
-    static const float ms_fObjectAvoidDistance;
 };
 
 class CVehicleThreats
@@ -219,10 +186,7 @@ class CPedIntelligence
     CEventGroup m_eventGroup;                       // 0x68
     float m_fHearingRange;                          // 0xB4
     float m_fSeeingRange;                           // 0xB8
-    float m_fFollowNodeThresholdDistance;           // 0xBC
     int8 m_iNextEventResponseSequence;              // 0xC0
-    uint8 m_iHighestPriorityEventType;              // 0xC1
-    uint8 m_iHighestPriorityEventPriority;          // 0xC2
     CVehicleScanner m_vehicleScanner;               // 0xC4
     CPedScanner m_pedScanner;                       // 0x114
     CEventScanner m_eventScanner;                   // 0x17C
@@ -231,7 +195,6 @@ class CPedIntelligence
     int m_iStaticCounter;                           // 0x264
     uint32 m_iNumFramesWithoutCollision;            // 0x268
     CVector m_vPedPositionAtFirstCollision;         // 0x26C
-    CEntity* m_pInterestingEntities[3];             // 0x278
 public:
     CPedIntelligence(CPed* pPed);
     ~CPedIntelligence();
@@ -239,14 +202,10 @@ public:
     static void* operator new(size_t nSize, int32 index);
     static void operator delete(void* pVoid);
     static void operator delete(void* pVoid, int32 index);
-    float CanSeeEntityWithLights(const CEntity* pTargetEnt, bool bHasSeenEnt) const;
     void ProcessFirst();
     static const int ms_iStaticCounterStuckCount;
     static const float ms_fSenseRange;
     static const float ms_fSenseRangeOfMissionPeds;
-    static const float ms_fSenseRangeOfGangPeds;
-    static const float ms_fFollowNodeThresholdDistance;
-    static int ms_iDesiredMoveState;
     int GetCurrentEventType() const
     {
         return m_eventHandler.GetCurrentEventType();
@@ -285,10 +244,6 @@ public:
     CTask* GetTaskSecondaryFacialComplex() const
     {
         return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX);
-    }
-    float GetFollowNodeThresholdDistance() const
-    {
-        return m_fFollowNodeThresholdDistance;
     }
     class CEntity** GetNearbyVehicles()
     {
@@ -459,7 +414,6 @@ public:
     }
     void Process();
     void ProcessAfterPreRender();
-    void RecordEventForScript(const int iEventType, const int iEventPriority);
     void ClearPedStuckInAir()
     {
         m_stuckChecker.ClearPedStuck();
@@ -506,14 +460,12 @@ public:
     {
         return CEntityScanner::MAX_NUM_ENTITIES;
     }
-    bool IsRespondingToEvent(const int iEventType) const;
     CCollisionEventScanner* GetCollisionScanner()
     {
         return &m_collisionEventScanner;
     }
     void SetHearingRange(const float fRange);
     void SetSeeingRange(const float fRange);
-    bool IsInSeeingRange(const CVector& vTarget) const;
     class CTaskSimpleThrowProjectile* GetTaskThrow() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
@@ -521,12 +473,8 @@ public:
     void DeActivateEffectScanner();
     class CTaskSimpleDuck* GetTaskDuck(bool bSecondaryVersionOnly) const;
     static bool AreFriends(const CPed& ped1, const CPed& ped2);
-    bool IsInSeeingRange(CEntity* entity) const;
     void ProcessAfterProcCol();
     bool TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill);
-    bool HasInterestingEntites();
-    bool IsInterestingEntity(CEntity* pEntity);
-    void LookAtInterestingEntities();
 
 private:
     static const uint32 ms_iNumCollisionFramesTolerance;

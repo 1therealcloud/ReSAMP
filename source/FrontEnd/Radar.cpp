@@ -929,11 +929,6 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uin
     }
 }
 
-void CRadar::ShowRadarMarker(CVector vecTargetPos, uint32 nColour, float fScale)
-{
-    // drew script debug lines, which were empty
-}
-
 uint32 CRadar::GetRadarTraceColour(uint32 nColourIndex, bool bBrightness, bool bFriend)
 {
     unsigned int nNetColour;
@@ -1660,7 +1655,7 @@ void CRadar::DrawMap()
 {
     CalculateCachedSinCos();
 
-    if (FindPlayerVehicle() && !CWorld::Players[CWorld::PlayerInFocus].IsPlayerInRemoteMode())
+    if (FindPlayerVehicle())
     {
         float speed;
 

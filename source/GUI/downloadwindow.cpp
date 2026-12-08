@@ -123,14 +123,6 @@ void CDownloadWindow::Draw()
     }
 }
 
-int CDownloadWindow::FindRecord(uint32 id)
-{
-    for (size_t i = 0; i < m_records.size(); i++)
-        if (m_records[i].id == id)
-            return (int)i;
-    return -1;
-}
-
 void CDownloadWindow::ClearRecords()
 {
     m_records.clear();

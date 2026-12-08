@@ -49,7 +49,6 @@
 #include "../Objects/Object.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/handy.h"
-#include "../Task/PlayerRelationships.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskPlayer.h"
@@ -70,21 +69,11 @@ uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 // scanner's and right before ScanForVehiclePotentialCollisionEvents), but this file's functions aren't in the original's
 // order (the sexy ped and fire scanners come first here), so they're one block, ahead of every use of the ints.
 const int CEntityScanner::ms_iScanPeriod = 16;
-const float CPedPotentialCollisionScanner::ms_fPedAvoidDistance = 2.5f;
 // the DWARF's file-scope constant (libGTASA folds it; PC reads it from memory, 86c8e8)
 const float g_HalfPedHeight = 0.5f;
-const float CBuildingPotentialCollisionScanner::ms_fLookAheadDistanceWalking = 4.0f;
-const float CBuildingPotentialCollisionScanner::ms_fLookAheadDistanceRunning = 8.0f;
-const float CBuildingPotentialCollisionScanner::ms_fNormalZThreshold = 0.707f;
-const int CBuildingPotentialCollisionScanner::ms_iPeriod = 500;
-const float CObjectPotentialCollisionScanner::ms_fObjectAvoidDistance = 7.5f;
 const float CNearbyFireScanner::ms_fNearbyFireRange = 20.0f;
 
 // The file's .data (8d2358-8d239c), Android's definitions in Android's order, which is the original's
-int CPedIntelligence::ms_iDesiredMoveState = PEDMOVE_RUN;
-float LIGHT_AI_LEVEL_MAX = 0.3f;
-float LIGHT_AI_SCALE_RANGE = 30.0f;
-float LIGHT_AI_SCALE_RANGE2 = 50.0f;
 float STEALTH_KILL_RANGE = 2.5f;
 
 // libGTASA defines this here (PedIntelligence.cpp:71, ahead of TestPedStuck), as Android does (:78), as a strong
@@ -451,32 +440,13 @@ CPed* CPedScanner::GetClosestPedInRange() const
     return (CPed*)p;
 }
 
-CObject* CObjectScanner::GetClosestObjectInRange() const
-{
-    CEntity* p = GetClosestEntity();
-    return (CObject*)p;
-}
-
-// PC's sets a gang ped's seeing range before its hearing range
 CPedIntelligence::CPedIntelligence(CPed* pPed) :
     m_pPed(pPed), m_eventGroup(pPed), m_taskManager(pPed), m_eventHandler(pPed), m_fHearingRange(ms_fSenseRange), m_fSeeingRange(ms_fSenseRange),
-    m_fFollowNodeThresholdDistance(ms_fFollowNodeThresholdDistance), m_iNextEventResponseSequence(-1), m_iHighestPriorityEventType(CEventTypes::EVENT_NONE),
-    m_iHighestPriorityEventPriority(0), m_iStaticCounter(0), m_iNumFramesWithoutCollision(0)
+    m_iNextEventResponseSequence(-1), m_iStaticCounter(0), m_iNumFramesWithoutCollision(0)
 {
-    if (pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG10)
-    {
-        m_fSeeingRange = ms_fSenseRangeOfGangPeds;
-        m_fHearingRange = ms_fSenseRangeOfGangPeds;
-    }
-
-    for (int32 i = 0; i < 3; i++)
-        m_pInterestingEntities[i] = NULL;
 }
 
-CPedIntelligence::~CPedIntelligence()
-{
-    GetPlayerRelationshipRecorder()->ClearRelationshipWithPlayer(m_pPed);
-}
+CPedIntelligence::~CPedIntelligence() {}
 
 // nullsub_406: just before CEventScanner::Clear, as in Android's file
 CEventScanner::~CEventScanner() {}
@@ -639,18 +609,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                     CWeapon::GenerateDamageEvent(&ped, ped.m_pDamageEntity, WEAPONTYPE_FALL, (int32)fTempDamageImpuse, PED_SPHERE_CHEST, dir);
                     ped.m_pNOCollisionVehicle = ped.m_pDamageEntity;
                 }
-                else
-                {
-                    CEventObjectCollision event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, pDamageObj, ped.m_vecDamageNormal, ped.m_vecDamagePos, iMoveState);
-                    pEventGroup->Add(event, false);
-                }
-                break;
-            }
-            case ENTITY_TYPE_BUILDING:
-            {
-                CEventBuildingCollision event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude, (CBuilding*)ped.m_pDamageEntity, ped.m_vecDamageNormal, ped.m_vecDamagePos,
-                                              iMoveState);
-                pEventGroup->Add(event, false);
+                // sa-mp: no object or building collision events, they only steered go-to tasks round the obstacle
                 break;
             }
         }
@@ -731,60 +690,6 @@ void CPedIntelligence::SetHearingRange(const float fRange)
 void CPedIntelligence::SetSeeingRange(const float fRange)
 {
     m_fSeeingRange = fRange;
-}
-
-// one return with &&, where Android's has an if: PC returns the comparisons' value on both failures
-bool CPedIntelligence::IsInSeeingRange(const CVector& vTarget) const
-{
-    CVector vDiff;
-    vDiff.FromSubtract(vTarget, m_pPed->GetPosition());
-    return vDiff.MagnitudeSqr() < m_fSeeingRange * m_fSeeingRange && DotProduct(vDiff, m_pPed->GetMatrix().GetForward()) > 0.0f;
-}
-
-// PC reads the bound radius again for the second test, where Android's keeps it in a local
-bool CPedIntelligence::IsInSeeingRange(CEntity* entity) const
-{
-    CVector vTarget = entity->GetPosition();
-    CVector vDiff;
-    vDiff.FromSubtract(vTarget, m_pPed->GetPosition());
-    if (vDiff.MagnitudeSqr() - entity->GetBoundRadius() * entity->GetBoundRadius() > m_fSeeingRange * m_fSeeingRange)
-        return false;
-
-    vTarget += m_pPed->GetMatrix().GetForward() * entity->GetBoundRadius();
-    vDiff.FromSubtract(vTarget, m_pPed->GetPosition());
-    return DotProduct(vDiff, m_pPed->GetMatrix().GetForward()) > 0.0f;
-}
-
-// Above 0 the target is seen, below 0 it's in a bad light (ScanAcquaintanceTypes, AddAcquaintanceEvent), 0 it's unseen.
-// Only the player can hide in the dark. fLightLevel's first value is never read. PC compares with a double 0 and
-// multiplies by -1 (fmul), where a negation would be fchs.
-float CPedIntelligence::CanSeeEntityWithLights(const CEntity* pTargetEnt, bool bHasSeenEnt) const
-{
-    float fLightLevel = 1.0f;
-
-    if (!pTargetEnt->GetIsTypePed() || !((CPed*)pTargetEnt)->IsPlayer())
-        return LIGHT_AI_LEVEL_MAX;
-
-    fLightLevel = ((CPhysical*)pTargetEnt)->GetLightingTotal();
-    if (fLightLevel > LIGHT_AI_LEVEL_MAX)
-        return LIGHT_AI_LEVEL_MAX;
-
-    float fDist = (pTargetEnt->GetPosition() - m_pPed->GetPosition()).Magnitude() - 0.7f;
-
-    fLightLevel = fLightLevel * fLightLevel - LIGHT_AI_LEVEL_MAX * LIGHT_AI_LEVEL_MAX * (fDist / LIGHT_AI_SCALE_RANGE);
-    if (fLightLevel > 0.0)
-        return fLightLevel;
-
-    fLightLevel = fLightLevel * fLightLevel - LIGHT_AI_LEVEL_MAX * LIGHT_AI_LEVEL_MAX * (fDist / LIGHT_AI_SCALE_RANGE2);
-    if (fLightLevel > 0.0)
-        return fLightLevel * -1.0f;
-
-    return 0.0f;
-}
-
-bool CPedIntelligence::IsRespondingToEvent(const int iEventType) const
-{
-    return m_eventHandler.IsRespondingToEvent(iEventType);
 }
 
 void CPedIntelligence::AddTaskPhysResponse(CTask* pTask, const bool bForce)
@@ -1112,7 +1017,6 @@ void CPedIntelligence::Process()
 
     m_taskManager.ManageTasks();
 
-    LookAtInterestingEntities();
 
     g_LoadMonitor.EndTimer(ePedAI);
 }
@@ -1206,8 +1110,6 @@ void CPedIntelligence::ProcessAfterPreRender()
 // ahead of ProcessStaticCounter's ms_iNumCollisionFramesTolerance, for the exe's .rdata order (Android's :2536-2541)
 const float CPedIntelligence::ms_fSenseRange = 15.0f;
 const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
-const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
-const float CPedIntelligence::ms_fFollowNodeThresholdDistance = 30.0f;
 const int CPedIntelligence::ms_iStaticCounterStuckCount = 30;
 
 bool CPedIntelligence::IsFriendlyWith(const CPed& otherPed) const
@@ -1334,73 +1236,6 @@ bool CPedIntelligence::TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill)
     // sa-mp: no ped hates or dislikes another (ped.dat)
 
     return true;
-}
-
-void CPedIntelligence::RecordEventForScript(const int iEventType, const int iEventPriority)
-{
-    if (iEventType != CEventTypes::EVENT_SCRIPT_COMMAND)
-    {
-        if (iEventType == CEventTypes::EVENT_NONE || iEventPriority > m_iHighestPriorityEventPriority)
-        {
-            m_iHighestPriorityEventType = iEventType;
-            m_iHighestPriorityEventPriority = iEventPriority;
-        }
-    }
-}
-
-bool CPedIntelligence::HasInterestingEntites()
-{
-    for (int32 i = 0; i < 3; i++)
-    {
-        if (m_pInterestingEntities[i])
-            return true;
-    }
-    return false;
-}
-
-bool CPedIntelligence::IsInterestingEntity(CEntity* pEntity)
-{
-    for (int32 i = 0; i < 3; i++)
-    {
-        if (m_pInterestingEntities[i] == pEntity)
-            return true;
-    }
-    return false;
-}
-
-void CPedIntelligence::LookAtInterestingEntities()
-{
-    if (!m_pPed->m_nPedFlags.bDontAcceptIKLookAts && HasInterestingEntites() && !g_ikChainMan.IsLooking(m_pPed) && m_pPed->GetIsOnScreen())
-    {
-        if (CGeneral::GetRandomNumberInRange(0, 100) == 50)
-        {
-            int16 numNearEntities = -1;
-            CEntity* pNearEntities[1024];
-
-            int32 numValidEntities = 0;
-            CEntity* validEntities[3];
-
-            CWorld::FindObjectsInRange(m_pPed->GetPosition(), 15.0f, false, &numNearEntities, 1024, pNearEntities, false, true, true, true, false);
-
-            for (int32 i = 0; i < numNearEntities; i++)
-            {
-                if (IsInterestingEntity(pNearEntities[i]))
-                {
-                    validEntities[numValidEntities] = pNearEntities[i];
-                    numValidEntities++;
-                }
-            }
-
-            if (numValidEntities)
-            {
-                int32 id = CGeneral::GetRandomNumberInRange(0, numValidEntities);
-                int32 time = CGeneral::GetRandomNumberInRange(3000, 5000);
-                CVector offsetPos(0.0f, 0.0f, 0.0f);
-                g_ikChainMan.LookAt("InterestingEntities", m_pPed, validEntities[id], time, -1, &offsetPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
-                                    LOOK_AT_DEFAULT_PRIORITY, false);
-            }
-        }
-    }
 }
 
 bool CPedIntelligence::IsPedGoingForCarDoor()

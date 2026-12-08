@@ -24,11 +24,7 @@ class CVehicle;
 
 class CAudioEngine
 {
-    bool m_bPlayingMissionCompleteTrack;
-    bool m_bStoppingMissionCompleteTrack;
-    int8 m_nActiveRadioStationBeforeCutscene;
     int32 m_nAudioStreamClientHandle;
-    tBeatInfo m_BeatInfo;
     CAEFrontendAudioEntity m_FrontendAudioEntity;
     CAEScriptAudioEntity m_ScriptAudioEntity;
     CAECollisionAudioEntity m_CollisionAudioEntity;
@@ -81,13 +77,6 @@ public:
     int8 GetCurrentRadioStationID();
     bool IsVehicleRadioActive();
     void PlayRadioAnnouncement(uint32 AnnouncementID);
-    void PlayPreloadedCutsceneTrack();
-    void StopCutsceneTrack(bool bWaitForFinish);
-    bool IsCutsceneTrackActive();
-    int8 GetCutsceneTrackStatus();
-    void PreloadBeatTrack(int16 BeatTrack);
-    int8 GetBeatTrackStatus();
-    tBeatInfo* GetBeatInfo();
     bool IsAmbienceTrackActive();
     void StopAmbienceTrack(bool bWaitForFinish);
     bool DoesAmbienceTrackOverrideRadio();

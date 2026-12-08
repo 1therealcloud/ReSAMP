@@ -150,7 +150,7 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* pPed, const int iPriority, con
             if (pEvent && (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE || pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER))
             {
                 CEventDamage* pDamageEvent = (CEventDamage*)pEvent;
-                if (pEvent->GetEventType() != CEventTypes::EVENT_DAMAGE || (pDamageEvent->HasKilledPed() && pDamageEvent->m_bWitnessedFirstHand) ||
+                if (pEvent->GetEventType() != CEventTypes::EVENT_DAMAGE || pDamageEvent->HasKilledPed() ||
                     (!pPed->m_pAttachToEntity &&
                      (pDamageEvent->GetFallDown() || (pDamageEvent->GetWeaponUsed() > WEAPONTYPE_LAST_WEAPONTYPE && pDamageEvent->GetWeaponUsed() != WEAPONTYPE_UZI_DRIVEBY))))
                 {
@@ -964,7 +964,7 @@ bool CTaskSimpleSwim::MakeAbortable(CPed* pPed, const int iPriority, const CEven
     else if (pEvent)
     {
         if (pEvent->GetEventPriority() >= E_PRIORITY_SCRIPT_COMMAND_SP ||
-            (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage*)pEvent)->HasKilledPed() && ((CEventDamage*)pEvent)->m_bWitnessedFirstHand))
+            (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage*)pEvent)->HasKilledPed()))
         {
             DestroyFxSystem();
             return true;
@@ -1569,9 +1569,6 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
             }
             break;
     }
-
-    if (pPed->GetPlayerData() && (pPed->GetPlayerData()->m_moveBlendRatio > SWIM_BREAST_MIN_MOVE_BLEND || m_nSwimState == SWIM_UNDERWATER))
-        CStats::UpdateStatsWhenSwimming(m_nSwimState == SWIM_UNDERWATER, m_nSwimState == SWIM_CRAWL);
 }
 
 void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)

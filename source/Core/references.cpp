@@ -26,20 +26,6 @@ void CReferences::Init()
     aRefs[NUM_REFERENCES - 1].pNext = NULL;
 }
 
-int32 CReferences::ListSize(CReference* pListHead)
-{
-    CReference* pRef = pListHead;
-    int32 Size = 0;
-
-    while (pRef)
-    {
-        pRef = pRef->pNext;
-        Size++;
-    }
-
-    return Size;
-}
-
 void CEntity::RegisterReference(CEntity** ppAddress)
 {
     if (GetIsTypeBuilding() && !m_nFlags.bIsTempBuilding && !m_iplIndex)

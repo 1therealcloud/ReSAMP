@@ -19,7 +19,6 @@
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AECollisionAudioEntity.h"
-#include "AECutsceneTrackManager.h"
 #include "AEDoorAudioEntity.h"
 #include "AEExplosionAudioEntity.h"
 #include "AEFireAudioEntity.h"
@@ -61,19 +60,6 @@ void CAudioEngine::Service()
     TrackPlayTime = AEAudioHardware.GetTrackPlayTime();
     AEAudioHardware.GetChannelPlayTimes(m_nAudioStreamClientHandle, NULL);
 
-    if (m_bPlayingMissionCompleteTrack && TrackPlayTime == -4)
-    {
-        m_bStoppingMissionCompleteTrack = true;
-    }
-    else if (m_bStoppingMissionCompleteTrack && TrackPlayTime == -6)
-    {
-        m_bStoppingMissionCompleteTrack = false;
-
-        if (IsVehicleRadioActive())
-            AERadioTrackManager.StartRadio(CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio());
-    }
-
-    AECutsceneTrackManager.Service(TrackPlayTime);
     AEAmbienceTrackManager.Service(TrackPlayTime);
     AERadioTrackManager.Service(TrackPlayTime);
 
@@ -148,16 +134,6 @@ void CAudioEngine::Reset()
         StopAmbienceTrack(true);
         AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
     }
-    else if (AECutsceneTrackManager.IsCutsceneTrackActive())
-    {
-        AECutsceneTrackManager.StopCutsceneTrack();
-
-        while (AECutsceneTrackManager.IsCutsceneTrackActive())
-        {
-            AECutsceneTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
-        }
-    }
 
     m_CollisionAudioEntity.Reset();
     AERadioTrackManager.Reset();
@@ -179,10 +155,6 @@ void CAudioEngine::Reset()
     AESoundManager.Reset();
     AESoundManager.Service();
     AESoundManager.PauseManually(true);
-
-    m_nActiveRadioStationBeforeCutscene = -1;
-    m_bPlayingMissionCompleteTrack = false;
-    m_bStoppingMissionCompleteTrack = false;
 }
 
 void CAudioEngine::Restart()
@@ -196,8 +168,6 @@ void CAudioEngine::Shutdown()
         AERadioTrackManager.StopRadio(NULL, true);
     else if (IsAmbienceTrackActive())
         StopAmbienceTrack(true);
-    else if (AECutsceneTrackManager.IsCutsceneTrackActive())
-        AECutsceneTrackManager.StopCutsceneTrack();
 
     m_CollisionAudioEntity.Reset();
     AERadioTrackManager.Reset();
@@ -311,14 +281,12 @@ void CAudioEngine::ReportDoorMovement(CPhysical* pDoor)
 
 void CAudioEngine::StartRadio(int8 Station, int8 BassSetting)
 {
-    if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
-        AERadioTrackManager.StartRadio(Station, BassSetting, 0.0f, false);
+    AERadioTrackManager.StartRadio(Station, BassSetting, 0.0f, false);
 }
 
 void CAudioEngine::StartRadio(tVehicleAudioSettings* pSettings)
 {
-    if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
-        AERadioTrackManager.StartRadio(pSettings);
+    AERadioTrackManager.StartRadio(pSettings);
 }
 
 void CAudioEngine::StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop)
@@ -328,8 +296,7 @@ void CAudioEngine::StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop)
 
 void CAudioEngine::RetuneRadio(int8 Station)
 {
-    if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
-        AERadioTrackManager.RetuneRadio(Station);
+    AERadioTrackManager.RetuneRadio(Station);
 }
 
 void CAudioEngine::SetRadioAutoRetuneOnOff(bool On)
@@ -398,99 +365,6 @@ bool CAudioEngine::IsVehicleRadioActive()
 }
 
 void CAudioEngine::PlayRadioAnnouncement(uint32 AnnouncementID) {}
-
-void CAudioEngine::PlayPreloadedCutsceneTrack()
-{
-    AECutsceneTrackManager.PlayPreloadedCutsceneTrack();
-}
-
-void CAudioEngine::StopCutsceneTrack(bool bWaitForFinish)
-{
-    AECutsceneTrackManager.StopCutsceneTrack();
-
-    if (bWaitForFinish)
-    {
-        while (AECutsceneTrackManager.IsCutsceneTrackActive())
-        {
-            AECutsceneTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
-        }
-
-        if (m_nActiveRadioStationBeforeCutscene >= 0)
-        {
-            if (AERadioTrackManager.IsVehicleRadioActive())
-                AERadioTrackManager.StartRadio(m_nActiveRadioStationBeforeCutscene, 0, 0.0f, false);
-            m_nActiveRadioStationBeforeCutscene = -1;
-        }
-        else if (IsVehicleRadioActive())
-        {
-            AERadioTrackManager.StartRadio(CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio());
-        }
-        m_bPlayingMissionCompleteTrack = false;
-    }
-    else
-    {
-        if (m_bPlayingMissionCompleteTrack)
-        {
-            m_bStoppingMissionCompleteTrack = true;
-            m_bPlayingMissionCompleteTrack = false;
-        }
-    }
-}
-
-bool CAudioEngine::IsCutsceneTrackActive()
-{
-    return AECutsceneTrackManager.IsCutsceneTrackActive();
-}
-
-int8 CAudioEngine::GetCutsceneTrackStatus()
-{
-    return AECutsceneTrackManager.GetCutsceneTrackStatus();
-}
-
-void CAudioEngine::PreloadBeatTrack(int16 BeatTrack)
-{
-    if (IsRadioOn())
-    {
-        m_nActiveRadioStationBeforeCutscene = AERadioTrackManager.GetCurrentRadioStationID();
-        AERadioTrackManager.StopRadio(CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio(), true);
-        ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
-
-        while (IsRadioOn())
-        {
-            AERadioTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
-        }
-    }
-    else if (IsAmbienceTrackActive())
-    {
-        StopAmbienceTrack(true);
-    }
-    else
-    {
-        if (AECutsceneTrackManager.IsCutsceneTrackActive())
-            AECutsceneTrackManager.StopCutsceneTrack();
-
-        while (AECutsceneTrackManager.IsCutsceneTrackActive())
-        {
-            AECutsceneTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
-        }
-    }
-
-    AECutsceneTrackManager.PreloadBeatTrack(BeatTrack, false);
-}
-
-int8 CAudioEngine::GetBeatTrackStatus()
-{
-    return AECutsceneTrackManager.GetCutsceneTrackStatus();
-}
-
-tBeatInfo* CAudioEngine::GetBeatInfo()
-{
-    AEAudioHardware.GetBeatInfo(&m_BeatInfo);
-    return &m_BeatInfo;
-}
 
 bool CAudioEngine::IsAmbienceTrackActive()
 {
@@ -709,20 +583,6 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
     m_numInvalidTracks = 0;
     m_lastRadioMode = userTracksStuff.GetPlayMode();
 
-    return true;
-}
-
-bool CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
-{
-    m_nHardwareClientHandle = HardwareClientHandle;
-    m_nCutsceneStatus = CUTSCENE_STOPPED;
-    m_bStartCutscenePlayback = false;
-    m_bManuallyPauseTrack = false;
-    m_RequestedSettings.TrackFlags = 0;
-    m_RequestedSettings.TrackID = -1;
-    m_RequestedSettings.PlayingTrackID = -1;
-    m_RequestedSettings.PlayTime = 0;
-    m_RequestedSettings.TrackLengthMs = 0;
     return true;
 }
 
@@ -945,9 +805,6 @@ bool CAudioEngine::Initialise()
     if (!AERadioTrackManager.Initialise(m_nAudioStreamClientHandle))
         return false;
 
-    if (!AECutsceneTrackManager.Initialise(m_nAudioStreamClientHandle))
-        return false;
-
     if (!AEAmbienceTrackManager.Initialise(m_nAudioStreamClientHandle))
         return false;
 
@@ -984,10 +841,6 @@ bool CAudioEngine::Initialise()
     CAEPoliceScannerAudioEntity::StaticInitialise();
     m_ScriptAudioEntity.Initialise();
     m_CollisionAudioEntity.Initialise();
-
-    m_nActiveRadioStationBeforeCutscene = -1;
-    m_bPlayingMissionCompleteTrack = false;
-    m_bStoppingMissionCompleteTrack = false;
 
     CLoadingScreen::Continue();
 

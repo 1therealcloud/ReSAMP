@@ -160,7 +160,6 @@ float FRONT_DAMAGE_MAG_MIN_BONNET = 0.3f;
 float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
 float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
 float fBurstForceMult = 0.03f;
-uint32 TIGER_GUNFIRE_RATE = 60;
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
 // The file's plain .bss, defined last to first as the original has it (c1bfd0-c1bfdc). Android's fTestRotateAngle has
@@ -178,7 +177,6 @@ CColPoint aAutomobileColPoints[RHINO_NUM_SUSPENSION_LINES];
 static const CVector vecTURRET_CENTRE(0.0f, -1.394f, 2.296f);
 static const CVector vecBARREL_END(0.0f, 2.95f, 2.97f);
 static const CVector vecTURBAR = vecBARREL_END - vecTURRET_CENTRE;
-CVector TIGER_GUN_POS(0.0f, 0.5f, 0.2f);
 
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
@@ -1444,18 +1442,9 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
 
                     if (isRC)
                     {
-                        if (GetStatus() == STATUS_PLAYER_REMOTE)
-                        {
-                            fxMults.m_alpha = 0.5f;
-                            fxMults.m_size = 0.1f;
-                            fxMults.m_life = 0.1f;
-                        }
-                        else
-                        {
-                            fxMults.m_alpha = 0.15f;
-                            fxMults.m_size = 0.3f;
-                            fxMults.m_life = 0.3f;
-                        }
+                        fxMults.m_alpha = 0.15f;
+                        fxMults.m_size = 0.3f;
+                        fxMults.m_life = 0.3f;
                     }
 
                     if ((CTimer::m_FrameCounter & 1) == 0)
@@ -1488,7 +1477,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
                     BlowUpCar(pEntityThatSetUsOnFire, false);
                 }
 
-                if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE)
+                if (GetStatus() == STATUS_PLAYER)
                 {
                     if (m_fxSysEngFire == NULL && m_BlowUpTimer > 2500.0f)
                         triggerFire = 2;
@@ -1589,7 +1578,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
 
         if (GetMatrix().GetUp().z < 0.0f && this != FindPlayerVehicle())
         {
-            if (m_nAutomobileFlags.bDoesNotGetDamagedUpsideDown || GetStatus() == STATUS_PLAYER_REMOTE || m_nPhysicalFlags.bIsInWater)
+            if (m_nAutomobileFlags.bDoesNotGetDamagedUpsideDown || m_nPhysicalFlags.bIsInWater)
                 return;
 
             if (GetStatus() != STATUS_WRECKED)
@@ -3223,7 +3212,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
     CColModel* pColModel = &GetColModel();
 
 
-    if (GetModelIndex() == MODEL_RCBANDIT && GetStatus() != STATUS_PLAYER_REMOTE)
+    if (GetModelIndex() == MODEL_RCBANDIT)
     {
         nProcContFlags |= PROCCONT_EXTRA_GRIP;
     }
@@ -3256,42 +3245,18 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
         m_vecCOM = pHandling->CentreOfMass;
     }
 
-    if (GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE &&
+    if (GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED && GetStatus() != STATUS_PLAYER &&
         GetStatus() != STATUS_PLAYER_DISABLED)
     {
         if (GetIsLawEnforcer())
             ScanForCrimes();
     }
 
-    bool bPlayerRemote = false;
-    int32 IndexOfRemotePlayer = -1;
-
     switch (GetStatus())
     {
-        case STATUS_PLAYER_REMOTE:
-            if (CPad::GetPad(0)->CarGunJustDown() && !CVehicle::bDisableRemoteDetonation)
-            {
-                BlowUpCar(FindPlayerPed(), false);
-            }
-
-            if (GetModelIndex() == MODEL_RCBANDIT && !CVehicle::bDisableRemoteDetonationOnContact)
-            {
-                CVector Temp, Temp2 = FindPlayerCoors(); // both unused
-
-                if (RcbanditCheckHitWheels() || m_nPhysicalFlags.bIsInWater)
-                {
-                    // blow up the rc bandit
-                    BlowUpCar(FindPlayerPed(), false);
-                }
-            }
-
-            if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == this)
-                bPlayerRemote = true;
-            // fall through
         case STATUS_PLAYER:
         {
-            if (!bPlayerRemote &&
-                (pDriver == NULL || pDriver->GetPedState() == PED_EXIT_CAR || pDriver->GetPedState() == PED_DRAGGED_FROM_CAR || pDriver->GetPedState() == PED_ARRESTED))
+            if ((pDriver == NULL || pDriver->GetPedState() == PED_EXIT_CAR || pDriver->GetPedState() == PED_DRAGGED_FROM_CAR))
                 break;
 
             CPad* pPad = NULL;
@@ -3300,13 +3265,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
 
             PruneReferences();
 
-            if (bPlayerRemote)
-            {
-                IndexOfRemotePlayer = CWorld::FindPlayerSlotWithRemoteVehiclePointer(this);
-                if (IndexOfRemotePlayer >= 0)
-                    ProcessControlInputs(IndexOfRemotePlayer);
-            }
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
+            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
             {
                 ProcessControlInputs(pDriver->GetPedType());
             }
@@ -3461,7 +3420,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
         case STATUS_PLAYER_DISABLED:
             if (m_vecMoveSpeed.MagnitudeSqr() < 0.01f ||
                 (pDriver && pDriver->IsPlayer() &&
-                 (pDriver->GetPedState() == PED_ARRESTED || pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
+                 (pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
                   pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
                   pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN))))
             {
@@ -4993,7 +4952,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     bool bForceBrake = false;
 
     if (pDriver && !pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_JUMP_OUT) &&
-        (pDriver->GetPedState() == PED_ARRESTED || pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
+        (pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
          pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
          pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN) || CPad::GetPad(CtrlNum)->GetExitVehicle()))
     {
@@ -5211,7 +5170,7 @@ void CAutomobile::DebugCode()
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    if ((FindPlayerVehicle() == this && CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == NULL) || CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == this)
+    if (FindPlayerVehicle() == this)
     {
         int32 nHandlingIndex = pModelInfo->GetHandlingId();
 
@@ -5663,90 +5622,6 @@ bool CAutomobile::IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffse
     return true;
 }
 
-bool CAutomobile::RcbanditCheckHitWheels() const
-{
-    float MinX, MinY, MaxX, MaxY;
-    int32 nLeft, nTop, nRight, nBottom;
-    int32 LoopX, LoopY;
-
-    MinX = GetPosition().x - 2.0f;
-    MaxX = GetPosition().x + 2.0f;
-    MinY = GetPosition().y - 2.0f;
-    MaxY = GetPosition().y + 2.0f;
-
-    nLeft = MAX((int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nBottom = MAX((int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    nTop = MIN((int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
-
-    CWorld::AdvanceCurrentScanCode();
-
-    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
-    {
-        for (LoopX = nLeft; LoopX <= nRight; LoopX++)
-        {
-            CRepeatSector& rsector = CWorld::GetRepeatSector(LoopX, LoopY);
-
-            if (RcbanditCheck1CarWheels(rsector.GetOverlapVehiclePtrList()))
-            {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
-bool CAutomobile::RcbanditCheck1CarWheels(CPtrList& list) const
-{
-    CColModel& colModel = CModelInfo::GetColModel(GetModelIndex());
-    CPtrNode* pNode = list.GetHeadPtr();
-    CAutomobile* pCar;
-    CVehicleModelInfo* pModelInfo;
-    CVector WheelOffset;
-    int32 i;
-    CColSphere WheelSphere;
-    static CMatrix matW2B;
-
-    while (pNode)
-    {
-        pCar = (CAutomobile*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pCar != this && pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pCar->GetModelIndex() != MODEL_RCBANDIT)
-        {
-            if (pCar->GetScanCode() != CWorld::GetCurrentScanCode())
-            {
-                pCar->SetScanCode(CWorld::GetCurrentScanCode());
-
-                if (ABS(GetPosition().x - pCar->GetPosition().x) < 10.0f && ABS(GetPosition().y - pCar->GetPosition().y) < 10.0f)
-                {
-                    pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pCar->GetModelIndex());
-
-                    for (i = 0; i < MAX_WHEELS; i++)
-                    {
-                        if (pCar->m_aRatioHistory[i] < 1.0f)
-                        {
-                            pModelInfo->GetWheelPosn(i, WheelOffset, false);
-
-                            matW2B = Invert(GetMatrix(), matW2B);
-                            WheelSphere.m_vecCentre = matW2B * (pCar->GetMatrix() * WheelOffset);
-                            WheelSphere.m_fRadius = pModelInfo->m_wheelScale * 0.25f;
-
-                            if (CCollision::TestSphereBox(WheelSphere, colModel.GetBoundBox()))
-                            {
-                                return true;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return false;
-}
-
 void CPed::DeadPedMakesTyresBloody()
 {
     float MinX, MinY, MaxX, MaxY;
@@ -5984,23 +5859,7 @@ void CAutomobile::ProcessAutoBusDoors()
 
 void CAutomobile::TankControl()
 {
-    if (GetModelIndex() == MODEL_RCTIGER && GetStatus() == STATUS_PLAYER_REMOTE)
-    {
-        if (CPad::GetPad(0)->CarGunJustDown() && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + TIGER_GUNFIRE_RATE)
-        {
-            CWeapon tempWeapon(WEAPONTYPE_MINIGUN, 5000);
-            CVector vecFirePos = TIGER_GUN_POS;
-            vecFirePos = GetMatrix() * vecFirePos + m_vecMoveSpeed * CTimer::GetTimeStep();
-
-            tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, true);
-            tempWeapon.AddGunshell(this, vecFirePos, CVector2D(0.0f, 0.1f), 0.025f);
-
-            AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_MINIGUN, this);
-
-            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
-        }
-    }
-    else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_RHINO && CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING) // rhino
+    if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_RHINO && CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING) // rhino
     {
         if (pDriver && pDriver->IsPlayer())
         {
@@ -6932,7 +6791,7 @@ void CAutomobile::ProcessSuspension()
     float fRoll = -1111.1f; // the DWARF's location list starts with this value: "no roll"
     float fSpeedLimit = 0.02f;
     float fRollForce = ROLL_ONTO_WHEELS_FORCE;
-    if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
+    if (GetStatus() != STATUS_PLAYER)
     {
         fSpeedLimit = 0.04f;
         fRollForce *= 2.0f;
@@ -7031,7 +6890,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             fCos = CMaths::Cos(fSteerAngle);
         }
 
-        bool bNeutralHandling = GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && (hFlagsLocal & HF_NPC_NEUTRAL_HANDLING);
+        bool bNeutralHandling = GetStatus() != STATUS_PLAYER && (hFlagsLocal & HF_NPC_NEUTRAL_HANDLING);
         if (bFrontWheels)
         {
             BRAKE_BIAS = bNeutralHandling ? 1.0f : 2.0f * pHandling->fBrakeBias;

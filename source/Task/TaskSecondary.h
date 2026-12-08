@@ -58,32 +58,6 @@ class CVehicle;
 #define DUCK_SIDESTEP_MAX_FORWARD 0.1f     // real name unknown
 #define DUCK_SIDESTEP_MIN_SIDE 0.9f        // real name unknown
 
-class CTaskSimpleShakeFist : public CTaskSimple
-{
-    bool m_bIsFinished;
-    CAnimBlendAssociation* m_pAnim;
-
-public:
-    CTaskSimpleShakeFist();
-    virtual ~CTaskSimpleShakeFist();
-    virtual CTask* Clone() const
-    {
-        return new CTaskSimpleShakeFist();
-    }
-    virtual int GetTaskType() const
-    {
-        return CTaskTypes::TASK_SIMPLE_SHAKE_FIST;
-    }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    virtual bool ProcessPed(CPed* pPed);
-    static void FinishAnimShakeFistCB(CAnimBlendAssociation* pAnim, void* pData);
-    // libGTASA's DWARF declares this (TaskSecondary.h:171); no libGTASA unit defines it
-    static CTask* CreateTask();
-
-private:
-    void StartAnim(CPed* pPed);
-};
-
 class CTaskSimpleFacial : public CTaskSimple
 {
 public:

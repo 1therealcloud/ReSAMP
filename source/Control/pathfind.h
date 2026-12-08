@@ -400,7 +400,6 @@ public:
     bool TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2);
     bool TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2);
     void FindNextNodeWandering(uint8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, uint8 Direction, uint8* pDirectionFound);
-    CVector TakeWidthIntoAccountForWandering(CNodeAddress Node, uint16 RandomSeed);
     int32 FindXRegionForCoors(float X);
     int32 FindYRegionForCoors(float Y);
     float FindXCoorsForRegion(int32 Region);

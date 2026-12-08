@@ -21,8 +21,6 @@
 
 #include <stddef.h>
 
-// GetSoundLevel's distance to the listener when the event has no position of its own
-#define EVENT_SOUND_DEFAULT_RANGE 1000.0f
 // CEventSoundLoud: only this loud at the ped
 
 // CEventVehicleCollision: only a vehicle the ped is walking into this squarely (the dot of its forward with the normal)
@@ -76,11 +74,6 @@ public:
     {
         return true;
     }
-    virtual bool IsCriminalEvent() const
-    {
-        return false;
-    }
-    virtual void ReportCriminalEvent(CPed* pPed) const {}
     virtual bool HasEditableResponse() const
     {
         return false;
@@ -93,11 +86,6 @@ public:
     {
         return GetEventPriority() >= otherEvent.GetEventPriority();
     }
-    virtual float GetLocalSoundLevel() const
-    {
-        return 0.0f;
-    }
-    float GetSoundLevel(const CEntity* pSourceEnt, const CVector& vecMicPos) const;
     void Tick()
     {
         m_iAccumulatedTime++;
@@ -116,13 +104,11 @@ public:
 class CEventEditableResponse : public CEvent
 {
 public:
-    bool m_bWitnessedFirstHand; // 0x0c
     CEventEditableResponse();
     virtual ~CEventEditableResponse();
     virtual CEvent* Clone() const
     {
         CEventEditableResponse* p = (CEventEditableResponse*)CloneEditable();
-        p->m_bWitnessedFirstHand = m_bWitnessedFirstHand;
         return p;
     }
     virtual bool HasEditableResponse() const
@@ -136,23 +122,17 @@ class CEventVehicleCollision : public CEvent
 {
 public:
     static const float ms_fDamageThresholdSpeed;
-    static const float ms_fMaxPlayerImpulse;
-    static const float ms_fHighDamageImpulseThreshold;
-    static const float ms_fLowDamageImpulseThreshold;
 
 private:
     uint16 m_iPieceType;
-    uint16 m_nForceReaction;
     float m_fImpulseMagnitude;
     CVehicle* m_pVehicle;
     CVector m_vNormal;
     CVector m_vPos;
     int8 m_iMoveState;
-    int8 m_iDirectionToWalkRoundCar;
 
 public:
-    CEventVehicleCollision(const uint16, const float, const CVehicle*, const CVector&, const CVector&, const int,
-                           uint16 = 0); // default argument guessed from Clone
+    CEventVehicleCollision(const uint16, const float, const CVehicle*, const CVector&, const CVector&, const int);
     virtual ~CEventVehicleCollision();
     virtual int GetEventType() const
     {
@@ -169,10 +149,6 @@ public:
     }
     virtual bool AffectsPed(CPed* pPed) const;
     virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    uint16 GetForceReaction()
-    {
-        return m_nForceReaction;
-    }
     float GetDamageImpulseMagnitude() const
     {
         return m_fImpulseMagnitude;
@@ -190,115 +166,6 @@ public:
     {
         return m_iMoveState;
     }
-    void SetDirectionToWalkRoundCar(int) const;
-    const int GetDirectionToWalkRoundCar() const
-    {
-        return m_iDirectionToWalkRoundCar;
-    }
-};
-
-class CEventObjectCollision : public CEvent
-{
-public:
-    static const float ms_fStraightAheadDotProduct;
-
-private:
-    uint16 m_iPieceType;
-    int16 m_iMoveState;
-    float m_fImpulseMagnitude;
-    CObject* m_pObject;
-    CVector m_vNormal;
-    CVector m_vPos;
-
-public:
-    CEventObjectCollision(const uint16, const float, const CObject*, const CVector&, const CVector&, const int);
-    virtual ~CEventObjectCollision();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_OBJECT_COLLISION;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventObjectCollision(m_iPieceType, m_fImpulseMagnitude, m_pObject, m_vNormal, m_vPos, m_iMoveState);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    CObject* GetObject() const
-    {
-        return m_pObject;
-    }
-    const CVector& GetNormal() const
-    {
-        return m_vNormal;
-    }
-    const int GetMoveState() const
-    {
-        return m_iMoveState;
-    }
-    bool IsHeadOnCollision(const CPed& ped) const;
-};
-
-class CEventBuildingCollision : public CEvent
-{
-public:
-    static const float ms_fMaxTreatBuildingAsObjectSize;
-    static const float ms_fMaxTreatBuildingAsObjectHeight;
-    static const float ms_fStraightAheadDotProduct;
-
-protected:
-    uint16 m_iPieceType;
-    int16 m_iMoveState;
-    float m_fImpulseMagnitude;
-    CBuilding* m_pBuilding;
-    CVector m_vNormal;
-    CVector m_vPos;
-
-public:
-    CEventBuildingCollision(const uint16, const float, const CBuilding*, const CVector&, const CVector&, const int);
-    virtual ~CEventBuildingCollision();
-    virtual int GetEventType() const
-    {
-        return CEventTypes::EVENT_BUILDING_COLLISION;
-    }
-    virtual int GetEventPriority() const;
-    virtual int GetLifeTime() const
-    {
-        return 0;
-    }
-    virtual CEvent* Clone() const
-    {
-        return new CEventBuildingCollision(m_iPieceType, m_fImpulseMagnitude, m_pBuilding, m_vNormal, m_vPos, m_iMoveState);
-    }
-    virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
-    virtual bool CanBeInterruptedBySameEvent() const
-    {
-        return true;
-    }
-    float GetDamageImpulseMagnitude() const;
-    CBuilding* GetBuilding() const
-    {
-        return m_pBuilding;
-    }
-    const CVector& GetNormal() const
-    {
-        return m_vNormal;
-    }
-    const CVector& GetPosition() const
-    {
-        return m_vPos;
-    }
-    const int GetMoveState() const
-    {
-        return m_iMoveState;
-    }
-    static bool CanTreatBuildingAsObject(const CBuilding& building);
-    bool IsHeadOnCollision(const CPed& ped) const;
 };
 
 enum eEventPriorityList
@@ -471,12 +338,7 @@ public:
     }
     virtual CEvent* CloneEditable() const;
     virtual bool AffectsPed(CPed* pPed) const;
-    virtual bool IsCriminalEvent() const;
     virtual CEntity* GetSourceEntity() const;
-    virtual float GetLocalSoundLevel() const
-    {
-        return 55.0f;
-    }
     virtual bool TakesPriorityOver(const CEvent& otherEvent) const;
     virtual bool CanBeInterruptedBySameEvent() const
     {
@@ -484,7 +346,7 @@ public:
     }
     bool HasKilledPed() const
     {
-        return m_pedDamageResponse.m_bKilled && m_bWitnessedFirstHand;
+        return m_pedDamageResponse.m_bKilled;
     }
     void ComputeDeathAnim(CPed* pPed, bool bAtGenerateEventStage);
     void ComputeDamageAnim(CPed* pPed, bool bAtGenerateEventStage);
@@ -645,11 +507,6 @@ public:
                                       m_pDraggingPed, m_bWasDriver, m_bForce);
     }
     virtual bool AffectsPed(CPed* pPed) const;
-    virtual float GetLocalSoundLevel() const
-    {
-        return 60.0f;
-    }
-    virtual bool IsCriminalEvent() const;
     const CVehicle* GetVehicle() const
     {
         return m_pVehicle;
@@ -783,10 +640,6 @@ public:
         return new CEventOnFire();
     }
     virtual bool AffectsPed(CPed* pPed) const;
-    virtual float GetLocalSoundLevel() const
-    {
-        return 60.0f;
-    }
 };
 
 class CEventHitByWaterCannon : public CEvent
@@ -811,10 +664,6 @@ public:
         return new CEventHitByWaterCannon(m_vPos, m_vVel);
     }
     virtual bool AffectsPed(CPed* pPed) const;
-    virtual float GetLocalSoundLevel() const
-    {
-        return 55.0f;
-    }
     const CVector& GetPosition() const
     {
         return m_vPos;
@@ -963,14 +812,6 @@ inline int CEventVehicleDied::GetEventPriority() const
 inline int CEventVehicleCollision::GetEventPriority() const
 {
     return 58;
-}
-inline int CEventObjectCollision::GetEventPriority() const
-{
-    return 57;
-}
-inline int CEventBuildingCollision::GetEventPriority() const
-{
-    return 59;
 }
 inline int CEventOnFire::GetEventPriority() const
 {

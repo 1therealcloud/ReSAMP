@@ -70,11 +70,6 @@ void CAutoPilot::UpdateStuckAndHorn(CVehicle* pVehicle)
         AutoPilot.TempAction = TEMPACT_WAIT;
         AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + CARAI_UPSIDE_DOWN_WAIT_TIME;
     }
-    if (pVehicle->m_nVehicleFlags.bSirenOrAlarm)
-    {
-        if (((CGeneral::GetRandomNumber() ^ pVehicle->RandomSeed) & CARAI_SIREN_HORN_MASK) == CARAI_SIREN_HORN_VALUE)
-            pVehicle->m_cHorn = CARAI_SIREN_HORN_TIME;
-    }
 }
 
 // was CCarCtrl::SteerAICarWithPhysics: the STATUS_PHYSICS vehicles' controls

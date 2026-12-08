@@ -231,7 +231,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_nPedFlags.bHasJustLeftCar = false;
     m_nPedFlags.bIsInDisguise = false;
     m_nPedFlags.bDoesntListenToPlayerGroupCommands = false;
-    m_nPedFlags.bIsBeingArrested = false;
     m_nPedFlags.bHasJustSoughtCover = false;
     m_nPedFlags.bKilledByStealth = false;
     m_nPedFlags.bDoesntDropWeaponsWhenDead = false;
@@ -2191,7 +2190,7 @@ bool CPed::IsPedInControl()
     if (m_nPedFlags.bIsInTheAir || m_nPedFlags.bIsLanding)
         return false;
 
-    if (!IsAlive() || m_nPedState == PED_ARRESTED)
+    if (!IsAlive())
         return false;
 
     return true;

@@ -62,7 +62,6 @@ int32 CEntryExitManager::ms_numVisibleEntities = 0;
 int32 CEntryExitManager::ms_oldAreaCode;
 int32 CEntryExitManager::ms_exitEnterState;
 bool CEntryExitManager::ms_bDisabled;
-bool CEntryExitManager::ms_bBurglaryHousesEnabled;
 CEntryExit* CEntryExitManager::ms_entryExitStack[ENTRYEXIT_STACK_SIZE];
 int32 CEntryExitManager::ms_entryExitStackPosn;
 
@@ -75,7 +74,6 @@ void CEntryExitManager::Init()
     ms_exitEnterState = EE_DOING_NOTHING;
     ms_bDisabled = false;
     ms_entryExitStackPosn = 0;
-    ms_bBurglaryHousesEnabled = false;
 
     mp_poolEntryExits = new CEntryExitPool(NUM_ENTRY_EXITS, "Entry Exits");
     mp_poolEntryExits->SetCanDealWithNoMemory(true);
@@ -260,7 +258,8 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
         }
     }
 
-    if (ms_bBurglaryHousesEnabled || !(flags & EEFLAG_BURGLARY_HOUSE))
+    // sa-mp: burglary houses stay shut
+    if (!(flags & EEFLAG_BURGLARY_HOUSE))
         flags |= EEFLAG_ENABLED;
 
     p_newEntryExit->rect.left = px - wx * 0.5f;
@@ -741,8 +740,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
     CWorld::ManageAllObjectsAndDummies();
 
-    ProcessStealableObjects(pPed);
-
     ms_spawnPoint->flags &= ~EEFLAG_IN_USE;
 
     if (ms_spawnPoint->flags & EEFLAG_DELETE_AFTER_USE)
@@ -778,33 +775,6 @@ void CEntryExit::RequestObjectsInFrustum()
 {
     CVector spawn(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
     CRenderer::RequestObjectsInDirection(spawn, spawnrot, STRFLAG_LOADSCENE);
-}
-
-void CEntryExit::ProcessStealableObjects(CPed* pPed)
-{
-    CEntity* pHoldEntity = pPed->GetEntityThatThisPedIsHolding();
-    if (pHoldEntity && pHoldEntity->GetIsTypeObject())
-    {
-        if (((CObject*)pHoldEntity)->m_nObjectFlags.bIsStealable)
-        {
-            if (((CObject*)pHoldEntity)->ObjectCreatedBy != MISSION_OBJECT && ((CObject*)pHoldEntity)->ObjectCreatedBy != MISSION_BRAIN_OBJECT)
-            {
-                if (ms_spawnPoint->areacode == AREA_MAIN_MAP)
-                {
-                    g_interiorMan.SetStealableObjectStolen(pHoldEntity, true);
-                }
-                else
-                {
-                    if (g_interiorMan.FindStealableObjectId(pHoldEntity) != -1)
-                    {
-                        g_interiorMan.SetStealableObjectStolen(pHoldEntity, false);
-                    }
-                }
-            }
-
-            pHoldEntity->SetAreaCode(ms_spawnPoint->areacode);
-        }
-    }
 }
 
 void CEntryExit::GetPositionRelativeToOutsideWorld(CVector& posn)

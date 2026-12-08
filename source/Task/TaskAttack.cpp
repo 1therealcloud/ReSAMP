@@ -2746,7 +2746,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* pPed, const int iPriority, cons
     if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE &&
-            (!((const CEventDamage*)pEvent)->HasKilledPed() || !((const CEventDamage*)pEvent)->m_bWitnessedFirstHand))
+            (!((const CEventDamage*)pEvent)->HasKilledPed()))
             return false;
         m_nNextCommand = GCOMMAND_END_NOW;
         if (ManageAnim(pPed))

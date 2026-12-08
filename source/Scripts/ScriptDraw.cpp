@@ -9,5 +9,5 @@ void CScriptDraw::PrintNow(const char* pKey, int Time, int Flag)
     char* pString = TheText.Get(pKey);
     // "~z~" lines are subtitles
     if (!pString || pString[0] != '~' || pString[1] != 'z' || pString[2] != '~' || FrontEndMenuManager.m_PrefsShowSubtitles)
-        CMessages::AddMessageJumpQ(pString, Time, Flag, true);
+        CMessages::AddMessageJumpQ(pString, Time, Flag);
 }

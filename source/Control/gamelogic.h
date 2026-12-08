@@ -60,5 +60,4 @@ public:
     static void RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CVector NewCoors, float NewHeading);
     static void PassTime(uint32 GameMinutes);
     static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed, CVector* pVecToBarrier);
-    static int32 FindCityClosestToPoint(CVector Point);
 };

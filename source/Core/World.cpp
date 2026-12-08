@@ -2430,20 +2430,6 @@ void CWorld::ExtinguishAllCarFiresInArea(CVector Centre, float Radius)
     }
 }
 
-void CWorld::StopAllLawEnforcersInTheirTracks()
-{
-    CVehiclePool& VehPool = CPools::GetVehiclePool();
-    CVehicle* pVehicle;
-    int32 i = VehPool.GetSize();
-    while (i--)
-    {
-        pVehicle = VehPool.GetSlot(i);
-
-        if (pVehicle && pVehicle->GetIsLawEnforcer())
-            pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-    }
-}
-
 bool CWorld::CameraToIgnoreThisObject(CEntity* pObject)
 {
 
@@ -2479,18 +2465,6 @@ int32 CWorld::FindPlayerSlotWithPedPointer(void* pPlayersPed)
     for (C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
         if (Players[C].pPed == pPlayersPed)
-            return C;
-    }
-    return -1;
-}
-
-int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void* pRemote)
-{
-    int32 C;
-
-    for (C = 0; C < 2; C++)
-    {
-        if (Players[C].pRemoteVehicle == pRemote)
             return C;
     }
     return -1;

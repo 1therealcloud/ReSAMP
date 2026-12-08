@@ -135,8 +135,7 @@ enum
 // places and sizes are on the 640 x 448 screen that StretchX and StretchY scale from
 
 // the menus' layout: the screen's title, the subtitle (a MENU_SUBTITLE entry's text), where an entry with no position
-// of its own goes (the first at MENU_OPTION_START_X, MENU_OPTION_START_Y, the next MENU_OPTION_SPACING below, or
-// MENU_MPACK_OPTION_SPACING for mission packs), a save slot's x, the gap between an entry and its arrow, and the right
+// of its own goes (the first at MENU_OPTION_START_X, MENU_OPTION_START_Y, the next MENU_OPTION_SPACING below), the gap between an entry and its arrow, and the right
 // margin of an entry's value
 #define MENU_TITLE_X 40.0f
 #define MENU_TITLE_Y 28.0f
@@ -147,13 +146,8 @@ enum
 #define MENU_OPTION_START_X 320 // the screen's centre
 #define MENU_OPTION_START_Y 130
 #define MENU_OPTION_SPACING 30
-#define MENU_MPACK_OPTION_SPACING 20
-#define MENU_SLOT_X 80
 #define MENU_ARROW_GAP 40.0f
 #define MENU_VALUE_RIGHT_MARGIN 40.0f
-
-// the mission packs' first entry on the new game screen: MissionPack[entry - MENU_FIRST_MISSION_PACK_ENTRY]
-#define MENU_FIRST_MISSION_PACK_ENTRY 2
 
 // the sliders (DisplaySlider, from DrawStandardMenus): their place and size, the width of each of their segments, and
 // the height over which the mouse picks one; the music volume's slider is higher up its screen than the others
@@ -211,13 +205,6 @@ enum
 #define LOD_DEFAULT 1.2f
 #define MOUSE_ACCEL_DEFAULT 0.0025f
 
-// the brief screen: BriefDisplay is the newest of the NUM_BRIEFS_SHOWN briefs shown, from NUM_BRIEFS_SHOWN - 1 to
-// BRIEF_DISPLAY_MAX (CMessages::PreviousBriefs's last)
-#define NUM_BRIEFS_SHOWN 4   // real name unknown
-#define BRIEF_DISPLAY_MAX 19 // real name unknown
-// the brief screen's arrows blink on and off every this many ms
-#define BRIEF_ARROW_FLASH_TIME 700 // real name unknown
-
 // the map's legend groups (m_field45), which the legend's menu on the map switches on and off
 #define NUM_MAP_LEGEND_GROUPS 5
 
@@ -269,9 +256,6 @@ enum
 // the anti-aliasing setting's highest level (m_PrefsAntiAliasingDisp, 1 for none), if the card has that many
 #define ANTIALIASING_MAX_LEVEL 4
 
-// the mission packs (MPACK//MPACK<n>//MPACK.DAT, n below this), MissionPack's size
-#define NUM_MISSION_PACKS 25
-
 // the redefine screen (DrawControllerBound and DrawControllerSetupScreen): its list's top and line heights (on foot
 // with the mouse and keyboard or the joypad, in a car), the actions it lists (on foot, fewer with the mouse and
 // keyboard, and in a car: ControllerActionsAvailableOnFoot's and InCar's sizes), its bindings' columns, the blink of
@@ -314,12 +298,6 @@ class CMenuManager
 public:
     bool m_field0;                  // 0x00: reserved legacy frontend state
     float m_field4;                 // 0x04: reserved legacy frontend state; stats scrolling removed
-    uint8 BriefDisplay;             // 0x08: PrintBrief and AdditionalOptionInput use it
-    int32 CurrentGallerySelected;   // 0x0c
-    int32 CurrentMaxGalleryImages;  // 0x10
-    int32 CurrentMaxRealPhotos;     // 0x14
-    int32 CurrentSelectedRealPhoto; // 0x18
-    uint32 ReloadImageTime;         // 0x1c
     bool m_PrefsUseVibration;       // 0x20
     // MENUOPT_HUD_MODE toggles it and CHud::Draw tests it
     uint8 m_PrefsDisplayHud;   // 0x21: saved with the settings
@@ -376,8 +354,6 @@ public:
     bool LoadedLanguage;                     // 0x8c
     int32 ListSelection;                     // 0x90
     int32 RenderScreenOnce;                  // 0x94
-    char* gallery_image_buffer;              // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
-    rw::Raster* gpJpgTex;                      // 0x9c
     bool m_bStartUpFrontEndRequestedForPads; // 0xa0
     int32 ScreenXOffset;                     // 0xa4
     int32 ScreenYOffset;                     // 0xa8
@@ -421,18 +397,6 @@ private:
     int8 PreviousScreen;                        // 0x15e
 public:
     int8 m_field15f; // 0x15f: the save slot chosen
-private:
-    uint8 CurrentSelectedMissionPack; // 0x160
-
-public:
-    struct MissionPackStruct
-    {
-        uint8 id;
-        char name[260];
-    };
-
-private:
-    MissionPackStruct MissionPack[NUM_MISSION_PACKS]; // 0x161
 public:
     bool m_field1ade; // 0x1ade: LoadSettings sets it
 private:
@@ -519,8 +483,6 @@ public:
     void CheckCodesForControls(int WhereInputHasCameFrom);
     void RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOneMenu);
     void CentreMousePointer();
-    // MainWndProc's wait for the CD
-    void DisplayNoCDScreen();
     void SetHelperText(int helper_type);
     void ResetHelperText();
     void DisplayHelperText(char* passedHelper);

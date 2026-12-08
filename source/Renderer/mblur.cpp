@@ -25,11 +25,6 @@ CMBlur::~CMBlur()
     MotionBlurClose();
 }
 
-// Motion blur is compiled out of this build too: these keep their signatures and do nothing
-void CMBlur::CreateImmediateModeData(rw::Camera* camera, rw::Rect* rect) {}
-
-void CMBlur::CreateImmediateModeData(rw::Camera* camera, rw::Rect* rect, rw::RWDEVICE::Im2DVertex* vertex, rw::RGBA col, float du, float dv, float dU, float dV, float ZValue, rw::bool32 Mask) {}
-
 void CMBlur::MotionBlurRender(rw::Camera* camera, uint32 m_BlurRed, uint32 m_BlurGreen, uint32 m_BlurBlue, uint32 alpha, int BlurType, uint32 AddAlpha) {}
 
 rw::bool32 CMBlur::MotionBlurOpen(rw::Camera* camera)

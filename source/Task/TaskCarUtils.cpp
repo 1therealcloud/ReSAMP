@@ -458,17 +458,6 @@ bool CCarEnterExit::IsPedHealthy(const CPed& ped)
     return ped.m_nHealth > 0.0f;
 }
 
-// always false
-bool CCarEnterExit::IsCarQuickJackPossible(const CVehicle& vehicle, const int iDoor, const CPed& ped)
-{
-    if (iDoor == CAR_DOOR_LF && vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && !vehicle.IsDoorMissing(CAR_DOOR_LF) && vehicle.IsDoorClosed(CAR_DOOR_LF) &&
-        vehicle.CanPedOpenLocks(&ped) &&
-        // bIsVan is a guess: the flag tested here is unknown
-        vehicle.pDriver && vehicle.pDriver->GetCharCreatedBy() != MISSION_CHAR && !vehicle.m_nVehicleFlags.bIsVan)
-        return false;
-    return false;
-}
-
 bool CCarEnterExit::IsCarSlowJackRequired(const CVehicle& vehicle, const int iDoor, const CPed& ped)
 {
     bool b = false;

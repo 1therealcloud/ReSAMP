@@ -336,7 +336,7 @@ static void ChangeGarageType(const char* pName, uint8 type)
 
 static void PrintWithNumbers(const char* pLabel, uint32 duration, uint16 colour, int32 n1, int32 n2 = -1, int32 n3 = -1, int32 n4 = -1, int32 n5 = -1, int32 n6 = -1)
 {
-    CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6, true);
+    CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6);
 }
 
 
@@ -414,8 +414,6 @@ void CScriptWorld::InitMain()
         CEntryExitManager::SetEnabledByName(s_mainEntryExitsOn[i], true);
 
     CCullZones::bMilitaryZonesDisabled = true;
-    CObject::bAircraftCarrierSamSiteDisabled = true;
-    CObject::bArea51SamSiteDisabled = true;
 
     // grove street
     ThePaths.SwitchRoadsOffInArea(2430.0f, 2500.0f, -1677.0f, -1653.0f, 0.0f, 20.0f, true, true, false);

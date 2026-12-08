@@ -98,7 +98,6 @@ public:
     static void HeatHazeFXInit();
     static void HeatHazeFX(float fIntensity, bool bAlphaMaskMode);
     static void Radiosity(int32 intensityLimit, int32 filterPasses, int32 renderPasses, int32 intensity);
-    static void Fog();
     // libGTASA's DWARF declares this (PostEffects.h:425); no libGTASA unit defines it: a payment (#3499)
     static void SpeedFXUserFlag(bool);
     static void SetFilterMainColour(rw::Raster* pRaster, rw::RGBA colour);
@@ -150,7 +149,6 @@ public:
     static bool m_bRadiosityDebug;
     static bool m_bSavePhotoFromScript;
     static bool m_bDisableAllPostEffect;
-    static bool m_bFog;
     static float m_colour1Multiplier;
     static float m_colour2Multiplier;
 

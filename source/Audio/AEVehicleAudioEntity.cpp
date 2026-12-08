@@ -1699,7 +1699,7 @@ void CAEVehicleAudioEntity::Service()
         pVehicle->SetStatus(STATUS_PHYSICS);
     }
 
-    if (m_bPlayerDriven && s_pPlayerDriver && !m_bPlayerDriverAboutToExit && (s_pPlayerDriver->GetPedState() == PED_ARRESTED || !s_pPlayerDriver->IsAlive()))
+    if (m_bPlayerDriven && s_pPlayerDriver && !m_bPlayerDriverAboutToExit && !s_pPlayerDriver->IsAlive())
     {
         PlayerAboutToExitVehicleAsDriver();
     }
@@ -2013,7 +2013,7 @@ void CAEVehicleAudioEntity::GetAccelAndBrake(cVehicleParams& vp)
         return;
     }
 
-    if (m_bPlayerDriverAboutToExit || s_pPlayerDriver->GetPedState() == PED_ARRESTED || !s_pPlayerDriver->IsAlive())
+    if (m_bPlayerDriverAboutToExit || !s_pPlayerDriver->IsAlive())
     {
         vp.ThisAccel = 0;
         vp.ThisBrake = 0;
@@ -3349,17 +3349,6 @@ void CAEVehicleAudioEntity::TurnOnRadioForVehicle()
             break;
     }
 }
-
-static const bool HornPattern[8][44] = {
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0},
-    {0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0},
-    {0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0},
-    {0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0},
-    {0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0},
-};
 
 void CAEVehicleAudioEntity::TurnOffRadioForVehicle()
 {
@@ -5990,20 +5979,6 @@ void CAEVehicleAudioEntity::GetHornState(bool* pbHornOn, cVehicleParams& Vehicle
     }
     else if (VehicleParams.pVehicle->m_cHorn > 0)
     {
-        if (VehicleParams.pVehicle->GetStatus() != STATUS_PLAYER)
-        {
-            if (VehicleParams.pVehicle->m_cHorn > 44)
-                VehicleParams.pVehicle->m_cHorn = 44;
-
-            if (VehicleParams.pVehicle->m_cHorn == 44)
-                VehicleParams.pVehicle->m_nHornPattern = CAEAudioUtility::GetRandomNumberInRange(0, 7);
-
-            if (!HornPattern[VehicleParams.pVehicle->m_nHornPattern][44 - VehicleParams.pVehicle->m_cHorn])
-            {
-                *pbHornOn = FALSE;
-                return;
-            }
-        }
         *pbHornOn = TRUE;
     }
     else

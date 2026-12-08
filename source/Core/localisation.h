@@ -18,7 +18,6 @@ public:
     static bool ShootLimbs();
     static bool KnockDownPeds();
     static bool KillFrenzy();
-    static bool StealFromDeadPed();
     static bool PedsOnFire();
     static bool KillPeds();
 };

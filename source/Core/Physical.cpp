@@ -1580,7 +1580,7 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
                         bSkipTest = true;
                     else if (m_nPhysicalFlags.bPoolBallPhysics && !m_nPhysicalFlags.bDoGravity)
                         bSkipTest = true;
-                    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && pEntity->DoesNotCollideWithFlyers())
+                    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && pEntity->DoesNotCollideWithFlyers())
                         bSkipTest = true;
                 }
                 else
@@ -3144,7 +3144,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                         bSkipTest = true;
                     else if (m_nPhysicalFlags.bPoolBallPhysics && !m_nPhysicalFlags.bDoGravity)
                         bSkipTest = true;
-                    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && pEntity->DoesNotCollideWithFlyers())
+                    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && pEntity->DoesNotCollideWithFlyers())
                         bSkipTest = true;
                 }
                 else

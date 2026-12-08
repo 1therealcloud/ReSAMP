@@ -38,20 +38,6 @@ void CRopes::Init()
     PlayerControlsCrane = CONTROL_NONE;
 }
 
-void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
-{
-    int32 C;
-
-    for (C = 0; C < MAX_ROPES; C++)
-    {
-        if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
-        {
-            aRopes[C].aSpeeds[0] = Speed;
-            return;
-        }
-    }
-}
-
 bool CRopes::IsCarriedByRope(CPhysical* pPhysical)
 {
     if (!pPhysical)

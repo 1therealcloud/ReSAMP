@@ -709,9 +709,6 @@ private:
 // behind and to one side), safe distance and time (ms)
 #define STUCK_IN_AIR_STAND_STILL_TIME 5000 // real name unknown
 #define STUCK_IN_AIR_DOWN_TIME 1000        // real name unknown
-#define STUCK_IN_AIR_FLEE_OFFSET 0.5f      // real name unknown
-#define STUCK_IN_AIR_FLEE_SAFE_DIST 5.0f   // real name unknown
-#define STUCK_IN_AIR_FLEE_TIME 10000       // real name unknown
 
 class CTaskComplexStuckInAir : public CTaskComplex
 {
