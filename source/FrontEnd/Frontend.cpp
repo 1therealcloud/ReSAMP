@@ -966,7 +966,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     {
                         rw::VideoMode videoMode;
                         rw::Engine::getVideoModeInfo(&videoMode, mode);
-                        sprintf(PrintString, "%lu X %lu X %lu", videoMode.width, videoMode.height, videoMode.depth);
+                        sprintf(PrintString, "%lux%lu", videoMode.width, videoMode.height); // deviation: the modes are all 32 bit
                     }
                     else
                     {

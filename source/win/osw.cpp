@@ -458,7 +458,6 @@ static void Resolutions(HWND wnd)
     for (int32 i = 0; i < numModes; i++)
     {
         rw::VideoMode vm;
-        float aspect;
         char text[100];
 
         rw::Engine::getVideoModeInfo(&vm, i);
@@ -466,12 +465,8 @@ static void Resolutions(HWND wnd)
         // constant-first: the other order narrows the test (see above)
         if (0 != (vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
-            aspect = (float)vm.height / vm.width;
-
-            if (aspect < 0.7f)
-                sprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(WIDESCREEN)");
-            else
-                sprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(FULLSCREEN)");
+            // deviation: the resolution alone, the modes are all 32 bit
+            sprintf(text, "%lux%lu", vm.width, vm.height);
 
             int32 index = (int32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
 
@@ -533,7 +528,7 @@ extern "C" char** GetVideoModeStringArray_()
             char* text = (char*)CMemoryMgr::Calloc(100, 1, 0);
 
             arrayOfVideomode[i] = text;
-            sprintf(text, "%lu X %lu X %lu (FULLSCREEN)", vm.width, vm.height, vm.depth);
+            sprintf(text, "%lux%lu", vm.width, vm.height);
         }
         else
         {
