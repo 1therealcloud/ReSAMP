@@ -73,6 +73,7 @@ void CAEWeatherAudioEntity::Service()
                 AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
         }
 
+        /*
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_WEATHER_SOUND_WIND_LEFT, this))
         {
             if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
@@ -96,6 +97,7 @@ void CAEWeatherAudioEntity::Service()
             else
                 AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
         }
+        */
     }
 
     if (CWeather::Rain <= 0.0f || CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CGame::currArea)
