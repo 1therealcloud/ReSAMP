@@ -79,7 +79,6 @@ public:
 #include "../RwStuff/RwCam.h"
 #include "../win/event.h"
 #include "../win/osw.h"
-#include "../win/protCheck.h"
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom

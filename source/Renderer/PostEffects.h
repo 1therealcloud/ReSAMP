@@ -86,11 +86,7 @@ public:
     static void Initialise();
     static void Close();
     static void SetupBackBufferVertex();
-    static void EffectsOff()
-    {
-        ScriptResetForEffects();
-    }
-    static void ScriptResetForEffects();
+    static void EffectsOff();
     // not declared: libGTASA's ShouldSeamRemoverBeUsed, SeamRemoverBegin, SeamRemoverEnd and ResetRwRenderState
     // (its PostEffects.h:385-389), which PC has no code of; it has the seam remover's six statics, unread (#2746, mvt)
     static void Render();
@@ -102,8 +98,6 @@ public:
     static void HeatHazeFXInit();
     static void HeatHazeFX(float fIntensity, bool bAlphaMaskMode);
     static void Radiosity(int32 intensityLimit, int32 filterPasses, int32 renderPasses, int32 intensity);
-    static void DarknessFilter(int32 alpha);
-    static void CCTV();
     static void Fog();
     // libGTASA's DWARF declares this (PostEffects.h:425); no libGTASA unit defines it: a payment (#3499)
     static void SpeedFXUserFlag(bool);
@@ -119,11 +113,6 @@ public:
     static void DrawQuadSetDefaultUVs();
     static rw::Raster* RasterCreatePostEffects(rw::Rect rect);
 
-    static bool m_bInCutscene;
-    static bool m_bDarknessFilter;
-    static int32 m_DarknessFilterAlpha;
-    static int32 m_DarknessFilterAlphaDefault;
-    static bool m_bCCTV;
     static float m_fNightVisionSwitchOnFXTime;
     static float m_fNightVisionSwitchOnFXCount;
     static float m_VisionFXDayNightBalance;
@@ -149,7 +138,6 @@ public:
     static int32 m_HeatHazeFXScanSizeY;
     static int32 m_HeatHazeFXRenderSizeX;
     static int32 m_HeatHazeFXRenderSizeY;
-    static rw::RGBA m_CCTVcol;
     static float m_fInfraredVisionFilterRadius;
     static int32 m_SpeedFXAlpha;
     static bool m_bHeatHazeMaskModeTest;
@@ -170,7 +158,6 @@ private:
     static bool m_bColorEnable;
 
 public:
-    static int32 m_DarknessFilterRadiosityIntensityLimit;
     static bool m_bSpeedFX;
     static bool m_bSpeedFXUserFlag;
     static bool m_bSpeedFXUserFlagCurrentFrame;

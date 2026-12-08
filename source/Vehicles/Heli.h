@@ -25,32 +25,18 @@ struct HeliSearchLight
 // a new heli's lowest flight height, desired height and least height above the terrain. Real name unknown: Android
 // has the literal
 #define HELI_DEFAULT_FLIGHT_HEIGHT 10.0f
-// the search lights a frame draws, a police heli's SWAT (one to each rope,
-// a rope hanging HELI_SWAT_ROPE_TIME frames after its man goes down it and living HELI_SWAT_ROPE_LIFE_TIME ms), and the
-// search light's history of its target's place, sampled every HELI_SEARCHLIGHT_SAMPLE_TIME ms. Real names unknown:
-// Android has the literals
+// the search lights a frame draws, and the search light's history of its target's place, sampled every
+// HELI_SEARCHLIGHT_SAMPLE_TIME ms. Real names unknown: Android has the literals
 #define MAX_HELI_SEARCHLIGHTS 4
-#define NUM_HELI_SWAT_ROPES 4
-#define HELI_SWAT_ROPE_TIME 170
-#define HELI_SWAT_ROPE_LIFE_TIME 20000
 #define NUM_HELI_SEARCHLIGHT_SAMPLES 6
 #define HELI_SEARCHLIGHT_SAMPLE_TIME 1000
 // the search light: full brightness up to HELI_SEARCHLIGHT_FULL_RANGE from the heli, fading out by
-// HELI_SEARCHLIGHT_MAX_RANGE, and on from HELI_SEARCHLIGHT_ON_HOUR to HELI_SEARCHLIGHT_OFF_HOUR. The gun fires once its
-// target is within HELI_SEARCHLIGHT_SHOOT_RANGE of the light's centre and the light has stayed on it for the wait (ms)
-// that the player's wanted level gives. Real names unknown: Android has the literals
+// HELI_SEARCHLIGHT_MAX_RANGE, and on from HELI_SEARCHLIGHT_ON_HOUR to HELI_SEARCHLIGHT_OFF_HOUR. Real names unknown:
+// Android has the literals
 #define HELI_SEARCHLIGHT_FULL_RANGE 40.0f
 #define HELI_SEARCHLIGHT_MAX_RANGE 60.0f
 #define HELI_SEARCHLIGHT_ON_HOUR 19
 #define HELI_SEARCHLIGHT_OFF_HOUR 6
-#define HELI_SEARCHLIGHT_SHOOT_RANGE 7.0f
-#define HELI_FIRE_WAIT_NEVER 999999
-#define HELI_FIRE_WAIT_NOT_PLAYER 5000 // a target other than the player
-// the gun's damage per round, and its time (ms) to the next round: a pause now and then, otherwise the firing interval.
-// Real names unknown: Android has the literals
-#define HELI_GUN_DAMAGE 20
-#define HELI_GUN_PAUSE_TIME 400
-#define HELI_GUN_FIRE_INTERVAL 150
 // the rotor's speed (m_aWheelAngularVelocity[1]): it spins up to HELI_ROTOR_MAX_SPEED by HELI_ROTOR_SPIN_UP a frame (an
 // RC heli's by HELI_RC_ROTOR_SPIN_UP), flies from HELI_ROTOR_FLYING_SPEED, slows by HELI_ROTOR_SPIN_DOWN a time step with
 // no one at the controls, and makes its "wooop" between HELI_ROTOR_WOOOP_MIN and HELI_ROTOR_WOOOP_MAX. Real names
@@ -70,13 +56,6 @@ public:
     static HeliSearchLight HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
     static uint32 NumberOfSearchLights;
     static bool bHeliControlsCheat;
-    struct CHeliFlags
-    {
-        uint8 bStopFlyingForAWhile : 1;
-        uint8 bUseSearchLightOnTarget : 1;
-        uint8 bWarnTarger : 1;
-    };
-    CHeli::CHeliFlags m_nHeliFlags;                        // 0x988
     float m_fYawControl;                                   // 0x98c
     float m_fPitchControl;                                 // 0x990
     float m_fRollControl;                                  // 0x994
@@ -88,9 +67,6 @@ public:
     float m_DesiredHeight;                                 // 0x9ac
     float m_MinHeightAboveTerrain;                         // 0x9b0
     float m_FlightDirection;                               // 0x9b4
-    bool m_bStopFlyingForAWhile;                           // 0x9b8
-    uint8 m_nSwatOnBoard;                                  // 0x9b9
-    uint8 m_SwatRopeActive[NUM_HELI_SWAT_ROPES];           // 0x9ba
     float m_OldSearchLightX[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9c0
     float m_OldSearchLightY[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9d8
     uint32 m_LastSearchLightSample;                        // 0x9f0
@@ -98,8 +74,6 @@ public:
     float m_SearchLightY;                                  // 0x9f8
     float m_SearchLightZ;                                  // 0x9fc
     float m_LightBrightness;                               // 0xa00
-    uint32 m_LastTimeSearchLightWasTooFarAwayToShoot;      // 0xa04
-    uint32 m_nNextTalkTimer;                               // 0xa08
     FxSystem_c** m_GunflashFxPtrs;                         // 0xa0c
     uint8 m_FiringRateMultiplier;                          // 0xa10
     bool m_bSearchLightOn;                                 // 0xa11
@@ -124,7 +98,6 @@ public:
     virtual void Fix();
     virtual void SetupDamageAfterLoad();
     virtual void ProcessFlyingCarStuff();
-    CVector FindSwatPositionRelativeToHeli(int32 SwatNumber);
     static void InitHelis();
     static void UpdateHelis();
     static void AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, uint32 UniqueID, bool clipIfColliding,

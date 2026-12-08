@@ -818,19 +818,6 @@ float CCollision::DistToLineSqr(const CVector* pVecStart, const CVector* pVecEnd
     return Val;
 }
 
-float CCollision::DistToMathematicalLine(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint)
-{
-    CVector vecDirection = *pVecEnd - *pVecStart;
-
-    CVector vec = *pPoint - *pVecStart;
-    float fDistanceAlongLine = DotProduct(vec, vecDirection);
-
-    float Val = vec.MagnitudeSqr() - fDistanceAlongLine * fDistanceAlongLine / vecDirection.MagnitudeSqr();
-    if (Val <= 0.0f)
-        return 0.0f;
-    return CMaths::Sqrt(Val);
-}
-
 float CCollision::DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY)
 {
     float DeltaX = PointX - LineStartX;
@@ -1581,150 +1568,6 @@ bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, C
         fCollisionRatio = fRatio;
         return true;
     }
-    return false;
-}
-
-bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CStoredCollPoly* pStoredPoly)
-{
-    CColLine line;
-    uint8 nPrincipalAxis;
-
-    if (!pStoredPoly->bValidPolyStored)
-        return false;
-
-    line.m_vecStart = vecStart;
-    line.m_vecEnd = vecStart;
-    line.m_vecEnd.z = zEnd;
-
-    CVector normal;
-    float fNormalOffset;
-
-    normal = CrossProduct(pStoredPoly->V3 - pStoredPoly->V1, pStoredPoly->V2 - pStoredPoly->V1);
-    normal.Normalise();
-    fNormalOffset = DotProduct(normal, pStoredPoly->V1);
-
-    if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
-    {
-        if (normal.x > 0.0f)
-            nPrincipalAxis = COLTRIANGLE_AXIS_POSX;
-        else
-            nPrincipalAxis = COLTRIANGLE_AXIS_NEGX;
-    }
-    else if (ABS(normal.y) > ABS(normal.z))
-    {
-        if (normal.y > 0.0f)
-            nPrincipalAxis = COLTRIANGLE_AXIS_POSY;
-        else
-            nPrincipalAxis = COLTRIANGLE_AXIS_NEGY;
-    }
-    else
-    {
-        if (normal.z > 0.0f)
-            nPrincipalAxis = COLTRIANGLE_AXIS_POSZ;
-        else
-            nPrincipalAxis = COLTRIANGLE_AXIS_NEGZ;
-    }
-
-    float fDistanceToPlane1 = DotProduct(normal, line.m_vecStart) - fNormalOffset;
-    float fDistanceToPlane2 = DotProduct(normal, line.m_vecEnd) - fNormalOffset;
-    if (fDistanceToPlane1 * fDistanceToPlane2 <= 0.0f)
-    {
-        CVector vecDelta = line.m_vecEnd - line.m_vecStart;
-
-        float a = normal.x;
-        float b = normal.y;
-        float c = normal.z;
-        float d = fNormalOffset;
-
-        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) / (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
-        CVector vecInter = line.m_vecStart + vecDelta * t;
-
-        float fInterA, fInterB;
-        float fVertex1A, fVertex1B, fVertex2A, fVertex2B, fVertex3A, fVertex3B;
-        switch (nPrincipalAxis)
-        {
-            case COLTRIANGLE_AXIS_POSX:
-                fVertex1A = pStoredPoly->V1.y;
-                fVertex1B = pStoredPoly->V1.z;
-                fVertex3A = pStoredPoly->V2.y;
-                fVertex3B = pStoredPoly->V2.z;
-                fVertex2A = pStoredPoly->V3.y;
-                fVertex2B = pStoredPoly->V3.z;
-                fInterA = vecInter.y;
-                fInterB = vecInter.z;
-                break;
-            case COLTRIANGLE_AXIS_NEGX:
-                fVertex1A = pStoredPoly->V1.y;
-                fVertex1B = pStoredPoly->V1.z;
-                fVertex2A = pStoredPoly->V2.y;
-                fVertex2B = pStoredPoly->V2.z;
-                fVertex3A = pStoredPoly->V3.y;
-                fVertex3B = pStoredPoly->V3.z;
-                fInterA = vecInter.y;
-                fInterB = vecInter.z;
-                break;
-            case COLTRIANGLE_AXIS_POSY:
-                fVertex1A = pStoredPoly->V1.z;
-                fVertex1B = pStoredPoly->V1.x;
-                fVertex3A = pStoredPoly->V2.z;
-                fVertex3B = pStoredPoly->V2.x;
-                fVertex2A = pStoredPoly->V3.z;
-                fVertex2B = pStoredPoly->V3.x;
-                fInterA = vecInter.z;
-                fInterB = vecInter.x;
-                break;
-            case COLTRIANGLE_AXIS_NEGY:
-                fVertex1A = pStoredPoly->V1.z;
-                fVertex1B = pStoredPoly->V1.x;
-                fVertex2A = pStoredPoly->V2.z;
-                fVertex2B = pStoredPoly->V2.x;
-                fVertex3A = pStoredPoly->V3.z;
-                fVertex3B = pStoredPoly->V3.x;
-                fInterA = vecInter.z;
-                fInterB = vecInter.x;
-                break;
-            case COLTRIANGLE_AXIS_POSZ:
-                fVertex1A = pStoredPoly->V1.x;
-                fVertex1B = pStoredPoly->V1.y;
-                fVertex3A = pStoredPoly->V2.x;
-                fVertex3B = pStoredPoly->V2.y;
-                fVertex2A = pStoredPoly->V3.x;
-                fVertex2B = pStoredPoly->V3.y;
-                fInterA = vecInter.x;
-                fInterB = vecInter.y;
-                break;
-            case COLTRIANGLE_AXIS_NEGZ:
-                fVertex1A = pStoredPoly->V1.x;
-                fVertex1B = pStoredPoly->V1.y;
-                fVertex2A = pStoredPoly->V2.x;
-                fVertex2B = pStoredPoly->V2.y;
-                fVertex3A = pStoredPoly->V3.x;
-                fVertex3B = pStoredPoly->V3.y;
-                fInterA = vecInter.x;
-                fInterB = vecInter.y;
-                break;
-        }
-
-        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
-        {
-            pStoredPoly->bValidPolyStored = false;
-            return false;
-        }
-        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) > 0.0f)
-        {
-            pStoredPoly->bValidPolyStored = false;
-            return false;
-        }
-        if (((fVertex3A - fVertex2A) * (fInterB - fVertex2B) - (fVertex3B - fVertex2B) * (fInterA - fVertex2A)) < 0.0f)
-        {
-            pStoredPoly->bValidPolyStored = false;
-            return false;
-        }
-
-        colPoint.SetPosition(vecInter);
-        return true;
-    }
-    pStoredPoly->bValidPolyStored = false;
     return false;
 }
 
@@ -2791,35 +2634,6 @@ void CCollision::ClosestPointOnLine(CVector* pP, CVector* pS, CVector* pE, CVect
         *pClosest = *pE;
     else
         *pClosest = *pS + d * t;
-}
-
-void CCollision::ClosestPointsOnPoly(CColTriangle* pP, CVector* pV, CVector* pClosest, CVector* pVec)
-{
-    ClosestPointOnLine(pClosest, &pV[1], &pV[0], &pVec[0]);
-    ClosestPointOnLine(pClosest, &pV[2], &pV[1], &pVec[1]);
-    ClosestPointOnLine(pClosest, &pV[0], &pV[2], &pVec[2]);
-}
-
-void CCollision::Closest3(CVector* pP, CVector* pClosest)
-{
-    float len0 = (*pClosest - pP[0]).MagnitudeSqr();
-    float len1 = (*pClosest - pP[1]).MagnitudeSqr();
-    float len2 = (*pClosest - pP[2]).MagnitudeSqr();
-
-    if (len0 < len1)
-    {
-        if (len0 < len2)
-            *pClosest = pP[0];
-        else
-            *pClosest = pP[2];
-    }
-    else
-    {
-        if (len1 < len2)
-            *pClosest = pP[1];
-        else
-            *pClosest = pP[2];
-    }
 }
 
 float ClosestSquaredDistanceBetweenFiniteLines(CVector* p1, CVector* p3, CVector* p4, CVector* u, float a)

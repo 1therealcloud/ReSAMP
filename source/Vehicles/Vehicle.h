@@ -142,17 +142,6 @@ enum
 #define VEHICLE_HEALTH_SMOKING 650.0f
 #define VEHICLE_HEALTH_ON_FIRE 250.0f
 
-// CVehicle::BombOnBoard: no bomb, a timed or an ignition bomb fitted (ActivateBomb arms them), a remote one, and the timed and ignition bombs once armed
-#define CARBOMB_NONE 0
-#define CARBOMB_TIMED 1
-#define CARBOMB_ONIGNITION 2
-#define CARBOMB_REMOTE 3
-#define CARBOMB_TIMED_ACTIVE 4
-#define CARBOMB_ONIGNITION_ACTIVE 5
-// DelayedExplosion's fuse (ms) for an armed timed bomb, and for an ignition bomb once someone drives
-#define CARBOMB_TIMED_FUSE 7000
-#define CARBOMB_ONIGNITION_FUSE 1000
-
 // DoVehicleLights' nLightFlags: both sides' lights, lights whatever their damage, and no front or no rear lights
 #define VEHICLE_LIGHTS_TWIN 1
 #define VEHICLE_LIGHTS_IGNORE_DAMAGE 4
@@ -241,7 +230,6 @@ public:
         uint8 bParking : 1;
         uint8 bCanPark : 1;
         uint8 bFireGun : 1;
-        uint8 bDriverLastFrame : 1;
         uint8 bNeverUseSmallerRemovalRange : 1;
         uint8 bIsRCVehicle : 1;
         uint8 bAlwaysSkidMarks : 1;
@@ -265,7 +253,7 @@ public:
         uint8 bDontSetColourWhenRemapping : 1;
         uint8 bUnknown59 : 1; // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
-    CVehicleFlags m_nVehicleFlags;             // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
+    CVehicleFlags m_nVehicleFlags;             // 0x428: 59 bits, bEngineBroken being bit 0 of 0x42d (CRemote)
     uint32 m_TimeOfCreation;                   // 0x430
     uint8 m_colour1;                           // 0x434
     uint8 m_colour2;                           // 0x435
@@ -297,8 +285,7 @@ protected:
     uint8 VehicleCreatedBy; // 0x4a4
 public:
     int16 ExtendedRemovalRange; // 0x4a6
-    uint8 BombOnBoard : 3;      // 0x4a8
-    uint8 OverrideLights : 2;
+    uint8 OverrideLights : 2;  // 0x4a8
     uint8 WinchType : 2;
     uint8 m_GunsCycleIndex : 2; // 0x4a9
     uint8 m_OrdnanceCycleIndex : 2;
@@ -314,7 +301,6 @@ public:
     float m_nHealth;                      // 0x4c0
     CVehicle* m_pTowingVehicle;           // 0x4c4
     CVehicle* m_pVehicleBeingTowed;       // 0x4c8
-    CEntity* pBombOwner;                  // 0x4cc
     uint32 DontUseSmallerRemovalRange;    // 0x4d0
     uint32 TimeOfLastShotFired;           // 0x4d4
     uint32 m_nTimeOfDeath;                // 0x4d8
@@ -329,7 +315,6 @@ public:
     eCarLockState m_eDoorLockState;       // 0x4f8
     uint32 m_LastTimePrimaryFired;        // 0x4fc
     uint32 m_LastTimeSecondaryFired;      // 0x500
-    uint32 m_LastTimeGunFired;            // 0x504
     int8 LastDamagedWeaponType;           // 0x508
     CEntity* pLastDamageEntity;           // 0x50c
     uint8 m_nRadioStation;                // 0x510
@@ -496,10 +481,8 @@ public:
     void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl, float fThrottleControl);
     float HeightAboveCeiling(float Height, eFlightModel nType);
     bool DoBladeCollision(CVector vecPos, CMatrix& mat, int16 nAxisDirn, float fRadius, float fImpactMult);
-    void ActivateBomb();
     void ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vecSpeed, CVector& vecOffset, int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                       float fAdhesiveLimit, char WheelNum, float* pWheelPitchIncrement, tWheelState* pWheelState, uint16 nWheelDamage);
-    void ActivateBombWhenEntered();
     void ProcessBikeWheel(CVector& vecForward, CVector& vecRight, CVector& vecSpeed, CVector& vecOffset, int32 nNoOfContactWheels, float fDriveAcceleration,
                           float fDriveDeceleration, float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float* pWheelPitchIncrement, tWheelState* pWheelState,
                           eBikeWheelSpecial WheelSp, uint16 nWheelDamage);

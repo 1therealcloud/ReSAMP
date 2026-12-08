@@ -931,52 +931,6 @@ bool CWorld::ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint&
     return ret;
 }
 
-bool CWorld::ProcessVerticalLineSector_FillGlobeColPoints(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CEntity*& refEntityPtr, bool bCheckBuildings,
-                                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
-                                                          CStoredCollPoly* pStoredPoly)
-{
-    float fRatio = 1.0f;
-    bool result = false;
-    bool collided = false;
-
-    if (bCheckBuildings)
-    {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapBuildingPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
-        if (result)
-            collided = true;
-    }
-
-    if (bCheckVehicles)
-    {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapVehiclePtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
-        if (result)
-            collided = true;
-    }
-
-    if (bCheckPeds)
-    {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapPedPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
-        if (result)
-            collided = true;
-    }
-
-    if (bCheckObjects)
-    {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapObjectPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
-        if (result)
-            collided = true;
-    }
-
-    if (bCheckDummies)
-    {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapDummyPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
-        if (result)
-            collided = true;
-    }
-
-    return collided;
-}
-
 bool CWorld::ProcessVerticalLineSector(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings,
                                        bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
@@ -1940,96 +1894,6 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& 
     }
 }
 
-void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, int16* pNum,
-                                                                 int16 MaxNum, CEntity** ppResults)
-{
-    CEntity* pEntity;
-    CColSphere Sphere;
-
-    CPtrNode* pNode = list.GetHeadPtr();
-    while (pNode)
-    {
-        pEntity = (CEntity*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity->GetScanCode() != GetCurrentScanCode())
-        {
-            pEntity->SetScanCode(GetCurrentScanCode());
-
-            // The entity's bounding sphere, in the box's axes
-            Sphere.m_vecCentre = pEntity->GetPosition();
-            Sphere.m_fRadius = pEntity->GetBoundRadius();
-            Sphere.m_vecCentre -= BoxCentre;
-
-            Sphere.m_vecCentre = Multiply3x3(Sphere.m_vecCentre, RotationOfBoxMatrix);
-
-            if (CCollision::TestSphereBox(Sphere, Box))
-            {
-                if (*pNum < MaxNum)
-                {
-                    if (ppResults)
-                        ppResults[*pNum] = pEntity;
-
-                    (*pNum)++;
-                }
-            }
-        }
-    }
-}
-
-// Diff is unused
-void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
-                                                           bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects)
-{
-    CVector Diff;
-    CEntity* pEntity;
-    bool IsAMissionEntity;
-
-    CPtrNode* pNode = list.GetHeadPtr();
-    while (pNode)
-    {
-        pEntity = (CEntity*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity->GetScanCode() != GetCurrentScanCode())
-        {
-            pEntity->SetScanCode(GetCurrentScanCode());
-
-            IsAMissionEntity = FALSE;
-            if (EntitiesAreVehicles)
-            {
-                if (((CVehicle*)pEntity)->GetVehicleCreatedBy() == MISSION_VEHICLE)
-                    IsAMissionEntity = TRUE;
-            }
-            else if (EntitiesArePeds)
-            {
-                IsAMissionEntity = TRUE; // sa-mp: every ped is a mission char
-            }
-            else
-            {
-                if (((CObject*)pEntity)->ObjectCreatedBy == MISSION_OBJECT || ((CObject*)pEntity)->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
-                    IsAMissionEntity = TRUE;
-            }
-
-            if (IsAMissionEntity)
-            {
-                if (pEntity->GetPosition().x + pEntity->GetBoundRadius() >= CoorsMin.x && pEntity->GetPosition().x - pEntity->GetBoundRadius() <= CoorsMax.x &&
-                    pEntity->GetPosition().y + pEntity->GetBoundRadius() >= CoorsMin.y && pEntity->GetPosition().y - pEntity->GetBoundRadius() <= CoorsMax.y &&
-                    pEntity->GetPosition().z + pEntity->GetBoundRadius() >= CoorsMin.z && pEntity->GetPosition().z - pEntity->GetBoundRadius() <= CoorsMax.z)
-                {
-                    if (*pNum < MaxNum)
-                    {
-                        if (ppResults)
-                            ppResults[*pNum] = pEntity;
-
-                        (*pNum)++;
-                    }
-                }
-            }
-        }
-    }
-}
-
 float CWorld::FindGroundZForCoord(float x, float y)
 {
     CVector TestCoors;
@@ -2288,28 +2152,6 @@ void CWorld::RemoveFallenCars()
 
 void CWorld::UseDetonator(CEntity* pUser)
 {
-    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
-    CVehicle* pVeh;
-    int32 i = VehiclePool.GetSize();
-    int16 Count = 0; // unused
-    while (i--)
-    {
-        pVeh = VehiclePool.GetSlot(i);
-
-        if (pVeh)
-        {
-            if (pVeh->BombOnBoard == CARBOMB_REMOTE && pVeh->pBombOwner == pUser)
-            {
-                pVeh->BombOnBoard = CARBOMB_NONE;
-                pVeh->DelayedExplosion = 500;
-                // the owner: the same entity as the user
-                pVeh->pDelayedExplosionInflictor = pVeh->pBombOwner;
-                if (pVeh->pDelayedExplosionInflictor)
-                    REGISTER_REFERENCE(pVeh->pDelayedExplosionInflictor, &pVeh->pDelayedExplosionInflictor);
-            }
-        }
-    }
-
     CProjectileInfo::RemoveDetonatorProjectiles();
 }
 
@@ -2430,76 +2272,6 @@ CEntity* CWorld::TestSphereAgainstSectorList(CPtrList& list, CVector Coors, floa
 
     OurColModel.m_pColData = NULL;
     return NULL;
-}
-
-bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList& list, const CColLine& Line, CEntity*& refEntityPtr, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
-{
-    float fCollisionRatio = 1.0f;
-    CColPoint colPoint;
-    CPtrNode* pNode = list.GetHeadPtr();
-    CColLine LocalLine = Line;
-    bool KeepUsingThisEntity = false;
-    CEntity* pEntity9 = NULL;
-    int Sign = -1;
-
-    if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) >= 0.0f)
-        Sign = 1;
-
-    while (pNode || KeepUsingThisEntity == true)
-    {
-        if (!KeepUsingThisEntity)
-        {
-            pEntity9 = (CEntity*)pNode->GetPtr();
-            pNode = pNode->GetNextPtr();
-
-            LocalLine = Line;
-        }
-
-        KeepUsingThisEntity = false;
-        if (pEntity9->GetScanCode() != GetCurrentScanCode() && pEntity9->GetUsesCollision())
-        {
-            pEntity9->SetScanCode(GetCurrentScanCode());
-
-            fCollisionRatio = 1.0f;
-            if (CCollision::ProcessVerticalLine(LocalLine, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint, fCollisionRatio, bSeeThroughStuff, false, NULL))
-            {
-                if (FilledColPointIndex < MAX_COLLISION_POINTS)
-                {
-                    LocalLine.m_vecStart = colPoint.GetPosition();
-                    if (Sign == 1)
-                    {
-                        if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) > 0.0f)
-                        {
-                            pEntity9->SetScanCode(GetCurrentScanCode() - 1);
-                            KeepUsingThisEntity = true;
-                            gaTempSphereColPoints[FilledColPointIndex] = colPoint;
-                            FilledColPointIndex++;
-                        }
-                        else
-                            KeepUsingThisEntity = false;
-                    }
-                    else
-                    {
-                        if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) < 0.0f)
-                        {
-                            pEntity9->SetScanCode(GetCurrentScanCode() - 1);
-                            KeepUsingThisEntity = true;
-                            gaTempSphereColPoints[FilledColPointIndex] = colPoint;
-                            FilledColPointIndex++;
-                        }
-                        else
-                            KeepUsingThisEntity = false;
-                    }
-
-                    LocalLine.m_vecStart.z += Sign * 0.1f;
-                }
-            }
-        }
-    }
-
-    if (FilledColPointIndex > 0)
-        return true;
-    return false;
 }
 
 void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity* pEntityToRemove)

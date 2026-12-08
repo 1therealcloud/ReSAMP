@@ -14,7 +14,6 @@ class CEntity;
 #define MAX_NUM_BULLET_TRACES 16
 #define MAX_NUM_MOTIONBLUR_STREAKS 4
 #define MOTIONBLUR_STREAK_POINTS 3
-#define MAX_NUM_USER_3DMARKERS 5
 #define MAX_NUM_DIRECTION_ARROWS 5
 #define MAX_NUM_3DMARKERS 32
 #define MAX_NUM_CHECKPOINTS 32
@@ -237,22 +236,8 @@ private:
     static bool IgnoreRenderLimit;
 
 public:
-    struct user3dMarkers
-    {
-        bool bActive;
-        CVector pos;
-        int32 r;
-        int32 g;
-        int32 b;
-    };
-    static user3dMarkers ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
     static rw::RGBA m_user3dMarkerColor;
-    static int32 User3dMarkerFindFirstFreeSlot();
-    static void User3dMarkerDeleteAll();
-    static void User3dMarkersDraw();
     static rw::Atomic* User3dMarkerAtomicCB(rw::Atomic* pAtomic, void* pData);
-    static bool LoadUser3dMarkers();
-    static bool SaveUser3dMarkers();
     struct directionArrows
     {
         bool bActive;

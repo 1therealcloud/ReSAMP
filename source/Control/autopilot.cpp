@@ -2,7 +2,6 @@
 
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
-#include "curves.h"
 #include "pathfind.h"
 // for LANE_WIDTH, in the place of Android's LANEWIDTH (below)
 #include "carctrl.h"

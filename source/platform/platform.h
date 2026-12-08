@@ -104,8 +104,6 @@ void PlatSetCommandLine(int argc, char** argv);
 // those holding spaces in quotes
 const char* PlatGetCommandLine();
 bool PlatIsDebuggerPresent();
-// the cpu's time-stamp counter (rdtsc), the performance counter off x86
-uint64_t PlatReadTimeStampCounter();
 // cpuid's twelve vendor characters (not terminated); false off x86, leaving vendor as it was
 bool PlatGetCpuVendor(char* vendor);
 

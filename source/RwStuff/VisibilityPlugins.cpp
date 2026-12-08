@@ -769,12 +769,6 @@ void CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_Boat(rw::Atomic* pAtomic)
     return;
 }
 
-rw::Material* SetTextureCB(rw::Material* pMaterial, void* pData)
-{
-    pMaterial->setTexture((rw::Texture*)pData);
-    return pMaterial;
-}
-
 void CVisibilityPlugins::RenderPedCB(rw::Atomic* pAtomic)
 {
     rw::Clump* pClump = pAtomic->clump;

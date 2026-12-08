@@ -85,8 +85,6 @@ static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 #include "StencilShadows.h"
 #include <tracy/Tracy.hpp>
 
-C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
-
 float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 uint16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
@@ -95,75 +93,6 @@ CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.4
                                       {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f, -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
 
 static uint16 MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
-
-int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
-{
-    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
-    {
-        if (!ms_user3dMarkers[i].bActive)
-            return i;
-    }
-    return -1;
-}
-
-void C3dMarkers::User3dMarkerDeleteAll()
-{
-    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
-        ms_user3dMarkers[i].bActive = false;
-}
-
-void C3dMarkers::User3dMarkersDraw()
-{
-    float fSize = 0.8f; // 0.8f, unused
-
-    bool bRenderStatesWereChanged = false;
-
-    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
-    {
-        if (ms_user3dMarkers[i].bActive)
-        {
-            if (!bRenderStatesWereChanged)
-            {
-                CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
-                CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
-                CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
-
-                rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-
-                bRenderStatesWereChanged = true;
-            }
-
-            rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
-
-            rw::V3d pos = ms_user3dMarkers[i].pos;
-            rw::Frame* pFrame = pClump->getFrame();
-
-            pos.z += 0.25f * CMaths::Sin(DEGTORAD(m_angleDiamond));
-
-            pFrame->matrix.setIdentity();
-            pFrame->updateObjects();
-            pFrame->translate(&pos, rw::COMBINEREPLACE);
-
-            m_user3dMarkerColor.red = ms_user3dMarkers[i].r;
-            m_user3dMarkerColor.green = ms_user3dMarkers[i].g;
-            m_user3dMarkerColor.blue = ms_user3dMarkers[i].b;
-            m_user3dMarkerColor.alpha = 255;
-
-            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
-
-            pClump->render();
-        }
-    }
-
-    if (bRenderStatesWereChanged)
-    {
-        rw::SetRenderState(rw::CULLMODE, CPostEffects::ms_imf.cullMode);
-        rw::SetRenderState(rw::ZTESTENABLE, CPostEffects::ms_imf.bZTest);
-        rw::SetRenderState(rw::ZWRITEENABLE, CPostEffects::ms_imf.bZWrite);
-    }
-}
 
 rw::Atomic* C3dMarkers::User3dMarkerAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
@@ -336,7 +265,6 @@ void CSpecialFX::Init()
 {
     CBulletTraces::Init();
 
-    C3dMarkers::User3dMarkerDeleteAll();
     C3dMarkers::DirectionArrowsInit();
 
     StreakIndexList[0] = 0;
@@ -1509,8 +1437,6 @@ void C3dMarkers::Render()
 
     SetAmbientColours(&AmbientL);
     SetDirectionalColours(&DirectL);
-
-    User3dMarkersDraw();
 
     for (int32 i = 0; i < MAX_NUM_3DMARKERS; i++)
     {

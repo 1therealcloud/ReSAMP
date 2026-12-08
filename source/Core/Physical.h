@@ -279,7 +279,6 @@ public:
     void ApplyFriction();
     void ApplyAirResistance();
     bool CheckCollision();
-    bool CheckCollision_SimpleCar();
     bool ApplyCollision(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude);
     bool ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float& fImpulseMagnitudeA, float& fImpulseMagnitudeB);
     bool ApplyCollisionAlt(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude, CVector& vecMoveInc, CVector& vecTurnInc);
@@ -297,5 +296,4 @@ public:
     bool ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPoint& colPoint);
     bool ProcessCollisionSectorList(int32 x, int32 y);
     bool ProcessShiftSectorList(int32 x, int32 y);
-    bool ProcessCollisionSectorList_SimpleCar(CRepeatSector* pSectorList);
 };

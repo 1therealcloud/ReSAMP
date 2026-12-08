@@ -827,52 +827,6 @@ CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphT
     return ClosestNode;
 }
 
-void CPathFind::RecordNodesClosestToCoors(CVector SearchCoors, uint8 GraphType, int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
-                                          bool bIgnoreBetweenLevels, bool bWaterNode, bool bIgnoreInteriors)
-{
-    int32 Region, StartNode, EndNode, Node;
-    CNodeAddress NodeFound;
-
-    for (Region = 0; Region < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; Region++)
-    {
-        if (pNodes[Region])
-        {
-            switch (GraphType)
-            {
-                case PFGRAPH_CARS:
-                    StartNode = 0;
-                    EndNode = NumNodesCarNodes[Region];
-                    break;
-                case PFGRAPH_PEDS:
-                    StartNode = NumNodesCarNodes[Region];
-                    EndNode = NumNodes[Region];
-                    break;
-            }
-
-            for (Node = StartNode; Node < EndNode; Node++)
-            {
-                pNodes[Region][Node].AlreadyFound = false;
-            }
-        }
-    }
-
-    int32 N = NoOfNodes;
-    while (N > 0)
-    {
-        NodeFound = FindNodeClosestToCoors(SearchCoors, GraphType, CutoffDist, bIgnoreSwitchedOff, bIgnoreBetweenLevels, true, bWaterNode, bIgnoreInteriors);
-        if (NodeFound.IsEmpty())
-        {
-            return;
-        }
-        else
-        {
-            FindNodePointer(NodeFound)->AlreadyFound = true;
-            ClosestNodes[NoOfNodes - N] = NodeFound;
-            N--;
-        }
-    }
-}
-
 CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, uint8 GraphType, float DirX, float DirY)
 {
     int32 Region, Node;

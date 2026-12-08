@@ -950,9 +950,6 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed* pPed)
         case PEDTYPE_PLAYER1:
             pPad = CPad::GetPad(0);
             break;
-        case PEDTYPE_PLAYER2:
-            pPad = CPad::GetPad(1);
-            break;
     }
     // no default: pPad stays unset
     // cleared here, after picking the pad

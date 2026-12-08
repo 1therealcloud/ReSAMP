@@ -75,10 +75,6 @@ int32 CPostEffects::m_HeatHazeFXTypeLast = -1;
 int32 CPostEffects::m_HeatHazeFXIntensity = 150;
 int32 CPostEffects::m_HeatHazeFXSpeedMin = 6;
 int32 CPostEffects::m_HeatHazeFXSpeedMax = 10;
-int32 CPostEffects::m_DarknessFilterAlphaDefault = 170;
-int32 CPostEffects::m_DarknessFilterRadiosityIntensityLimit = 45;
-// an RwRGBA, as the other colours
-rw::RGBA CPostEffects::m_CCTVcol = {0, 0, 0, 64};
 bool CPostEffects::m_bSpeedFX = true;
 int32 CPostEffects::m_SpeedFXAlpha = 36;
 bool CPostEffects::m_bSpeedFXUserFlag = true;
@@ -120,15 +116,12 @@ rw::Raster* CPostEffects::m_pGrainRaster = NULL;
 bool CPostEffects::m_bGrainEnable = false;
 bool CPostEffects::m_bHilightEnable = false;
 bool CPostEffects::m_hilightMblur = false;
-bool CPostEffects::m_bInCutscene = false;
 bool CPostEffects::m_bNightVision = false;
 bool CPostEffects::m_bInfraredVision = false;
 bool CPostEffects::m_bHeatHazeFX = false;
 bool CPostEffects::m_bHeatHazeMaskModeTest = false;
 int32 CPostEffects::m_HeatHazeFXType = 0;
 int32 CPostEffects::m_HeatHazeFXRandomShift = 0;
-bool CPostEffects::m_bDarknessFilter = false;
-bool CPostEffects::m_bCCTV = false;
 bool CPostEffects::m_bFog = false;
 bool CPostEffects::m_bSpeedFXTestMode = false;
 float CPostEffects::m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
@@ -164,8 +157,6 @@ struct fxSpeedSettings
 fxSpeedSettings FX_SPEED_VARS[7] = {
     {0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
 };
-
-int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
 static int32 hpX[NUM_HEAT_HAZE_PARTICLES];
 static int32 hpY[NUM_HEAT_HAZE_PARTICLES];
@@ -478,13 +469,11 @@ void CPostEffects::Close()
     }
 }
 
-void CPostEffects::ScriptResetForEffects()
+void CPostEffects::EffectsOff()
 {
     m_bNightVision = false;
     m_bInfraredVision = false;
     m_bHeatHazeFX = false;
-    m_bDarknessFilter = false;
-    m_bCCTV = false;
     CWaterLevel::ScriptWaterFogToggle(true);
 }
 
@@ -576,36 +565,26 @@ void CPostEffects::Render()
     if (m_bColorEnable)
         ColourFilter(col, col2);
 
-    if (m_bDarknessFilter && !m_bNightVision && !m_bInfraredVision)
-    {
-        DarknessFilter(m_DarknessFilterAlpha);
-        Radiosity(m_DarknessFilterRadiosityIntensityLimit, 0, 2, 255);
-    }
-
     // sa-mp: no speed fx at all, nos blur included
 
     m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
     m_bSpeedFXUserFlagCurrentFrame = true;
-    m_bInCutscene = false;
 
     if (m_bNightVision)
     {
-        if (!m_bInCutscene)
-        {
-            NightVision(m_NightVisionMainCol);
-            Grain(m_NightVisionGrainStrength, true);
-        }
+        NightVision(m_NightVisionMainCol);
+        Grain(m_NightVisionGrainStrength, true);
     }
     else
         m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
 
-    if (m_bInfraredVision && !m_bInCutscene)
+    if (m_bInfraredVision)
     {
         InfraredVision(m_InfraredVisionCol, m_InfraredVisionMainCol);
         Grain(m_InfraredVisionGrainStrength, true);
     }
 
-    if (m_bRadiosity && !m_bDarknessFilter)
+    if (m_bRadiosity)
     {
         if (!m_bRadiosityBypassTimeCycleIntensityLimit)
             Radiosity(CTimeCycle::GetHighLightMinIntensity(), m_RadiosityFilterPasses, m_RadiosityRenderPasses, m_RadiosityIntensity);
@@ -692,9 +671,6 @@ void CPostEffects::Render()
     else
         gfWaterGreen = 0.0f;
 
-    if (m_bCCTV)
-        CCTV();
-
     static bool m_SavePhotoInGallery;
     static bool done_wait_one_frame;
     if (done_wait_one_frame == false)
@@ -770,7 +746,7 @@ void CPostEffects::NightVision(rw::RGBA colour)
 
 void CPostEffects::NightVisionSetLights()
 {
-    if (m_bNightVision && !m_bInCutscene)
+    if (m_bNightVision)
         SetLightsForNightVision();
 }
 
@@ -816,7 +792,7 @@ void CPostEffects::InfraredVision(rw::RGBA colour, rw::RGBA colourMain)
 
 void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed)
 {
-    if (!m_bInfraredVision || m_bInCutscene)
+    if (!m_bInfraredVision)
         return;
 
     rw::RGBAf fOriginalColor = m_fInfraredVisionHeatObjectCol;
@@ -842,13 +818,13 @@ void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed)
 
 void CPostEffects::InfraredVisionRestoreLightsForHeatObjects()
 {
-    if (m_bInfraredVision && !m_bInCutscene)
+    if (m_bInfraredVision)
         RestoreLightsForInfraredVisionHeatObjects();
 }
 
 void CPostEffects::InfraredVisionSetLightsForDefaultObjects()
 {
-    if (m_bInfraredVision && !m_bInCutscene)
+    if (m_bInfraredVision)
         SetLightsForInfraredVisionDefaultObjects();
 }
 
@@ -1341,48 +1317,6 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 }
 
-void CPostEffects::DarknessFilter(int32 alpha)
-{
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-    DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 0, 0, 0, alpha, NULL);
-    ImmediateModeRenderStatesReStore();
-}
-
-void CPostEffects::CCTV()
-{
-    int32 lineY;
-
-    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
-    Scene.camera->endUpdate();
-    rw::Raster::pushContext(pRasterFrontBuffer);
-    Scene.camera->frameBuffer->renderFast(0, 0);
-    rw::Raster::popContext();
-    RsCameraBeginUpdate(Scene.camera);
-
-    lineY = 0;
-    int32 lineHeight = SCREEN_SCALE_Y(2.0f);
-    int32 numLines = RsGlobal.screenHeight / (lineHeight * 2);
-
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
-    rw::SetRenderState(rw::FOGENABLE, FALSE);
-    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, pRasterFrontBuffer);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-    for (int32 i = 0; i < numLines; i++)
-    {
-        DrawQuad(0.0f, lineY, RsGlobal.screenWidth, lineHeight, m_CCTVcol.red, m_CCTVcol.green, m_CCTVcol.blue, 255, pRasterFrontBuffer);
-        lineY += lineHeight * 2;
-    }
-    ImmediateModeRenderStatesReStore();
-}
-
 void CPostEffects::Fog()
 {
     rw::Raster* pRaster = CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]->raster;
@@ -1443,23 +1377,17 @@ void CPostEffects::Fog()
 
 void CPostEffects::FilterFX_StoreAndSetDayNightBalance()
 {
-    if (!m_bInCutscene)
-    {
-        fDayNightBalanceParamOld = cbrGetDayNightBalanceParam();
-        cbrSetDayNightBalanceParam(m_VisionFXDayNightBalance);
-    }
+    fDayNightBalanceParamOld = cbrGetDayNightBalanceParam();
+    cbrSetDayNightBalanceParam(m_VisionFXDayNightBalance);
 }
 
 void CPostEffects::FilterFX_RestoreDayNightBalance()
 {
-    if (!m_bInCutscene)
-        cbrSetDayNightBalanceParam(fDayNightBalanceParamOld);
+    cbrSetDayNightBalanceParam(fDayNightBalanceParamOld);
 }
 
 bool CPostEffects::IsVisionFXActive()
 {
-    if (m_bInCutscene)
-        return false;
     if (m_bNightVision || m_bInfraredVision)
         return true;
     return false;

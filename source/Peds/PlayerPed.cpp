@@ -129,13 +129,6 @@ void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
 {
     CWorld::Players[nPlayerNum].pPed = new CPlayerPed(nPlayerNum);
 
-    switch (nPlayerNum)
-    {
-        case 1:
-            CWorld::Players[nPlayerNum].pPed->SetPedType(PEDTYPE_PLAYER2);
-            break;
-    }
-
     CWorld::Players[nPlayerNum].pPed->SetOrientation(0.0f, 0.0f, 0.0f);
 
     CWorld::Add(CWorld::Players[nPlayerNum].pPed);
@@ -224,8 +217,6 @@ CPad* CPlayerPed::GetPadFromPlayer()
 {
     if (m_nPedType == PEDTYPE_PLAYER1)
         return CPad::GetPad(0);
-    if (m_nPedType == PEDTYPE_PLAYER2)
-        return CPad::GetPad(1);
     return NULL;
 }
 
@@ -1088,12 +1079,7 @@ void CPlayerPed::ProcessAnimGroups()
             requiredMotionGroup = ANIM_PLAYER_PED;
     }
 
-    if (requiredMotionGroup == ANIM_PLAYER_PED && GetPedType() == PEDTYPE_PLAYER2 &&
-        ((CPedModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup() != ANIM_PLAYER_PED)
-    {
-        requiredMotionGroup = ((CPedModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup();
-    }
-    else if (bMotionHasFatAnims)
+    if (bMotionHasFatAnims)
     {
         int32 motionGroup = CClothes::GetDefaultPlayerMotionGroup();
         requiredMotionGroup = AssocGroupId(requiredMotionGroup + motionGroup - ANIM_PLAYER_PED);
@@ -1193,7 +1179,7 @@ void CPlayerPed::ProcessAnimGroups()
 
 void CPlayerPed::ClearWeaponTarget()
 {
-    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
+    if (GetPedType() == PEDTYPE_PLAYER1)
     {
         SetWeaponLockOnTarget(NULL);
         // sa-mp: only the local player owns the camera

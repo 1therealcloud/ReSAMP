@@ -45,7 +45,6 @@ public:
     static rw::bool32 CreatePipe();
     static void DestroyPipe();
     static rw::Atomic* CustomPipeAtomicSetup(rw::Atomic* pAtomic);
-    static rw::bool32 UsesThisPipeline(rw::Atomic* pAtomic);
     static rw::bool32 ExtraVertColourPluginAttach();
     static uint8* GetExtraVertColourPtr(rw::Geometry* pGeom);
     static void SetDNBalanceParam(float b)

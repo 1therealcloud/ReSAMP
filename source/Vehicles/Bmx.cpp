@@ -256,9 +256,6 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
                 }
 
                 CStats::UpdateStatsWhenCycling(m_nBikeFlags.bPlayerBoost, this);
-
-                if (pPad->CarGunJustDown())
-                    ActivateBomb();
             }
             break;
         case STATUS_PLAYER_PLAYBACKFROMBUFFER:

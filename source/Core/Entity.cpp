@@ -1071,22 +1071,6 @@ void CEntity::Remove()
     }
 }
 
-bool CEntity::LivesInThisNonOverlapSector(int32 x, int32 y)
-{
-    CRect rect = GetBoundRect();
-
-    int32 nLeft = SECTOR_FROM_COORD(rect.left);
-    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
-    int32 nRight = SECTOR_FROM_COORD(rect.right);
-    int32 nTop = SECTOR_FROM_COORD(rect.top);
-
-    // the macro's bracket round each midpoint is what cl needs (57 bytes off without)
-    int32 nMiddleX = SECTOR_FROM_COORD((rect.left + rect.right) * 0.5f);
-    int32 nMiddleY = SECTOR_FROM_COORD((rect.bottom + rect.top) * 0.5f);
-
-    return x == nMiddleX && y == nMiddleY;
-}
-
 float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 {
     float LowestZ;

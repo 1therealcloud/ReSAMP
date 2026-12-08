@@ -1,24 +1,14 @@
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
-#include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/dma.h"
 #include "../Effects/fx.h"
-#include "../FrontEnd/loadingscreen.h"
-#include "../Maths/Rect.h"
-#include "../Renderer/color.h"
-#include "../Renderer/font.h"
-#include "../Renderer/sprite2d.h"
-#include "../Text/text.h"
-#include "../skeleton/skeleton.h"
 
 // the original's file works out Camera.h's constants at startup (8556a0, #383)
 #include "../Core/Camera.h"
 
-// gGameState and MessageLoop
+// gGameState
 #include "../win/osw.h"
-// DoRWStuffStartOfFrame, DoRWStuffEndOfFrame (PC's takes nothing, where Android's takes a bool) and LoadingScreen
-#include "../Core/Main.h"
 #include "handy.h"
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
@@ -208,59 +198,4 @@ rw::TexDictionary* RwTexDictionaryGtaStreamRead2(rw::Stream* pStream, rw::TexDic
     }
 
     return texDict;
-}
-
-// PC's calls MessageLoop first, and its scales multiply by the screen size over 640 or 448 (Android's divide first and
-// multiply after, which cl folds into one constant)
-void ConvertingTexturesScreen(uint32 num, uint32 total, const char* pMsg)
-{
-    float y = 80.0f; // unused: libGTASA's DWARF (439, its location list holds 80.0f)
-
-    MessageLoop();
-
-    if (DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
-    {
-        CFont::InitPerFrame();
-        DefinedState2d();
-
-        CLoadingScreen::RenderSplash();
-
-        // the loading bar and its message keep their aspect, centred on the screen
-        CSprite2d::DrawRect(CRect(ScreenCentreX(200.0f), ScreenCentreY(240.0f), ScreenCentreX(440.0f), ScreenCentreY(248.0f)), CRGBA(64, 64, 64, 255));
-
-        float barSize = (float)num / (float)total;
-
-        CSprite2d::DrawRect(CRect(ScreenCentreX(200.0f), ScreenCentreY(240.0f), ScreenCentreX(200.0f + barSize * 240.0f), ScreenCentreY(248.0f)), CRGBA(255, 217, 106, 255));
-        CSprite2d::DrawRect(CRect(ScreenCentreX(120.0f), ScreenCentreY(150.0f), ScreenCentreX(DEFAULT_SCREEN_WIDTH - 120.0f), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 220.0f)),
-                            CRGBA(50, 50, 50, 210));
-
-        CFont::SetBackground(false, false);
-        CFont::SetProportional(true);
-        CFont::SetScale(ScreenSizeX(0.45f), ScreenSizeY(0.7f));
-        CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 170.0f));
-        CFont::SetOrientation(FO_LEFT);
-        CFont::SetColor(CRGBA(255, 217, 106, 255));
-        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-
-        CFont::PrintString(ScreenCentreX(170.0f), ScreenCentreY(160.0f), TheText.Get(pMsg));
-
-        RenderFontBuffer();
-        DoRWStuffEndOfFrame();
-    }
-}
-
-void DealWithTxdWriteError(uint32 num, uint32 total, const char* pError)
-{
-    while (!RsGlobal.quit)
-    {
-        ConvertingTexturesScreen(num, total, pError);
-        CPad::UpdatePads();
-
-        if (CPad::GetPad(0)->GetEscapeJustDown())
-            break;
-    }
-
-    RsGlobal.quit = FALSE;
-    LoadingScreen(NULL, NULL, NULL);
-    RsGlobal.quit = TRUE;
 }

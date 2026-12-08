@@ -21,9 +21,6 @@ public:
     ColData m_data;
     void Set(float fRadius, const CVector& vecCentre, uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting);
     bool IntersectRay(const CVector& v, const CVector& w, CVector& v1, CVector& v2) const;
-    bool IntersectEdge(const CVector& start, const CVector& end, CVector& v1, CVector& v2) const;
-    bool IntersectPoint(const CVector& v) const;
-    bool IntersectSphere(const CColSphere& otherSphere) const;
 };
 
 class CColDisk : public CColSphere

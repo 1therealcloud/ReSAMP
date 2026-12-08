@@ -942,17 +942,6 @@ bool PlatIsDebuggerPresent()
 #endif
 }
 
-uint64_t PlatReadTimeStampCounter()
-{
-#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
-    return __rdtsc();
-#elif defined(__i386__) || defined(__x86_64__)
-    return __rdtsc();
-#else
-    return SDL_GetPerformanceCounter();
-#endif
-}
-
 bool PlatGetCpuVendor(char* vendor)
 {
     // cpuid 0: the vendor in ebx, edx, ecx

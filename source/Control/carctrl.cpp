@@ -20,7 +20,6 @@
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
 #include "carai.h"
-#include "curves.h"
 #include "gamelogic.h"
 #include "garages.h"
 #include "trafficlights.h"
@@ -32,7 +31,6 @@
 #include "../Core/General.h"
 // Timer.h right after it, for the same reason: CTimer::GetTimeStepInSeconds's copy (420b00) sits between CGeneral's and
 // Placeable.h's
-#include "../Core/Accident.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"

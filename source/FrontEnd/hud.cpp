@@ -1525,18 +1525,11 @@ void CHud::DrawPlayerInfo()
     if (m_EnergyLostState != ZONE_OFF)
     {
         PrintHealthForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_SCALE_X(HUD_HEALTH_X), GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_HEALTH_Y), 10));
-        if (CWorld::Players[1].pPed)
-            PrintHealthForPlayer(1, RsGlobal.screenWidth - HUD_SCALE_X(HUD_HEALTH_X),
-                                 GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_PLAYER2_HEALTH_Y), 12), 12));
 
         PrintArmourForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_SCALE_X(HUD_ARMOUR_X), GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_ARMOUR_Y), 3));
-        if (CWorld::Players[1].pPed)
-            PrintArmourForPlayer(1, RsGlobal.screenWidth - HUD_SCALE_X(HUD_ARMOUR_X),
-                                 GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_PLAYER2_ARMOUR_Y), 12), 12));
 
         // breath while swimming, in a sinking vehicle, or for half a second after it was last used
         bool bDrawBreath = false;
-        bool bDrawBreath2 = false;
 
         if (pPlayerPed->GetPedIntelligence()->GetTaskSwim() ||
             (pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle && pPlayerPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater &&
@@ -1548,24 +1541,9 @@ void CHud::DrawPlayerInfo()
             m_LastBreathTime = CTimer::GetTimeInMilliseconds();
         }
 
-        if (CWorld::Players[1].pPed)
-        {
-            if (CWorld::Players[1].pPed->GetPedIntelligence()->GetTaskSwim() ||
-                (CWorld::Players[1].pPed->m_nPedFlags.bInVehicle && CWorld::Players[1].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater &&
-                 CWorld::Players[1].pPed->m_pMyVehicle->m_nVehicleFlags.bIsDrowning) ||
-                CWorld::Players[1].pPed->GetPlayerData()->m_fBreath < CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER))
-            {
-                bDrawBreath2 = true;
-                m_LastBreathTime = CTimer::GetTimeInMilliseconds();
-            }
-        }
-
         if (bDrawBreath)
             PrintBreathForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_SCALE_X(HUD_BREATH_X),
                                  GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_BREATH_Y), 6));
-        if (bDrawBreath2 && CWorld::Players[1].pPed)
-            PrintBreathForPlayer(1, RsGlobal.screenWidth - HUD_SCALE_X(HUD_BREATH_X),
-                                 GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_PLAYER2_BREATH_Y), 12), 12));
     }
 
     // the money, shown for a while after it changes
@@ -1621,16 +1599,9 @@ void CHud::DrawPlayerInfo()
     if (m_WeaponState != ZONE_OFF)
     {
         DrawWeaponIcon(pPlayerPed, RsGlobal.screenWidth - (HUD_SCALE_X(HUD_RIGHT_MARGIN) + HUD_SCALE_X(DEFAULT_SCREEN_WIDTH * 0.17343046f)), HUD_SCALE_Y(HUD_WEAPON_Y), alpha);
-        if (CWorld::Players[1].pPed)
-            DrawWeaponIcon(CWorld::Players[1].pPed, RsGlobal.screenWidth - (HUD_SCALE_X(HUD_RIGHT_MARGIN) + HUD_PLAYER2_WEAPON_X_OFFSET),
-                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_PLAYER2_WEAPON_Y), 12), alpha);
 
         DrawWeaponAmmo(pPlayerPed,
                        RsGlobal.screenWidth - ((HUD_SCALE_X(DEFAULT_SCREEN_WIDTH * 0.17343046f)) + HUD_SCALE_X(HUD_RIGHT_MARGIN)) + (HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f),
                        HUD_SCALE_Y(HUD_WEAPON_Y) + HUD_SCALE_Y(HUD_AMMO_Y_OFFSET), alpha);
-        if (CWorld::Players[1].pPed)
-            DrawWeaponAmmo(CWorld::Players[1].pPed,
-                           RsGlobal.screenWidth - ((HUD_SCALE_X(DEFAULT_SCREEN_WIDTH * 0.17343046f)) + HUD_SCALE_X(HUD_RIGHT_MARGIN)) + (HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f),
-                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_PLAYER2_WEAPON_Y) + HUD_SCALE_Y(HUD_AMMO_Y_OFFSET), 12), alpha);
     }
 }

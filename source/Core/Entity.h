@@ -364,7 +364,6 @@ public:
     virtual void Render();
     void UpdateAnim();
     void BuildWindSockMatrix();
-    bool LivesInThisNonOverlapSector(int32 x, int32 y);
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void ProcessLightsForEntity();
     void RemoveEscalatorsForEntity();

@@ -418,8 +418,6 @@ public:
                                  bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors);
     CNodeAddress FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
                                         bool bBoatNodes, bool bIgnoreInteriors);
-    void RecordNodesClosestToCoors(CVector SearchCoors, uint8 GraphType, int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
-                                   bool bIgnoreBetweenLevels, bool bWaterNode, bool bIgnoreInteriors);
     CNodeAddress FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, uint8 GraphType, float DirX, float DirY);
     int32 FindNodeNearCoors(CVector, uint8, float, float);
     uint8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);

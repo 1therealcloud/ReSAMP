@@ -211,10 +211,7 @@ void CPlane::ProcessControl()
 {
     if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == MODEL_CROPDUST || GetModelIndex() == MODEL_STUNT))
     {
-        int32 playerId = 0;
-        if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
-            playerId = 1;
-        CPad* pPad = CPad::GetPad(playerId);
+        CPad* pPad = CPad::GetPad(0);
 
         if (pPad->ShockButtonRJustDown())
             m_fxActive = !m_fxActive;
@@ -1583,7 +1580,6 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
-    BombOnBoard = 0;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 

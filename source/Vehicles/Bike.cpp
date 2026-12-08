@@ -211,7 +211,6 @@ CBike::CBike(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     m_fBrakePedal = 0.0f;
 
     pEntityThatSetUsOnFire = NULL;
-    pBombOwner = NULL;
 
     m_fGasPedalAudioRevs = 0.0f;
 
@@ -799,8 +798,6 @@ void CBike::ProcessControl()
     m_nVehicleFlags.bRestingOnPhysical = false;
 
     ProcessCarAlarm();
-
-    ActivateBombWhenEntered();
 
     UpdateClumpAlpha();
 
@@ -1768,8 +1765,6 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
                 {
                     if (CWorld::Players[0].pPed == pDriver)
                         ProcessControlInputs(0);
-                    else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                        ProcessControlInputs(1);
                 }
 
                 float fLeanForce = 0.0f;
@@ -1807,9 +1802,6 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
 
                 DoSoftGroundResistance(nProcContFlags);
             }
-
-            if (CPad::GetPad(0)->CarGunJustDown())
-                ActivateBomb();
             break;
         case STATUS_PLAYER_PLAYBACKFROMBUFFER:
             nProcContFlags += 2;

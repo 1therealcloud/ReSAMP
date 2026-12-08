@@ -15,11 +15,10 @@ class FxSystem_c;
 // fLockedHeading while the boat's heading isn't locked
 #define BOAT_NO_LOCKED_HEADING (-9999.99f)
 // a boat's wake: its points (the player's boat keeps all of them, a mission boat's up to point
-// BOAT_MISSION_LAST_WAKE_POINT, any other's up to BOAT_LAST_WAKE_POINT), the boats whose wakes a frame draws, and the
-// quadrants IsVertexAffectedByWake skips vertices by. Real names unknown
+// BOAT_MISSION_LAST_WAKE_POINT), the boats whose wakes a frame draws, and the quadrants IsVertexAffectedByWake skips
+// vertices by. Real names unknown
 #define NUM_BOAT_WAKE_POINTS 32
 #define BOAT_MISSION_LAST_WAKE_POINT 20
-#define BOAT_LAST_WAKE_POINT 15
 #define MAX_WAKE_GENERATING_BOATS 4
 #define NUM_WAKE_QUADRANTS 4
 // a collision's impulse that damages a boat (it loses the impulse above this), and one that makes its driver say so; a

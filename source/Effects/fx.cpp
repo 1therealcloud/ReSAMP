@@ -474,7 +474,7 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool
 
 void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
-    if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
+    if (pVeh->pDriver && pVeh->pDriver != FindPlayerPed(0))
     {
         return;
     }
@@ -523,7 +523,7 @@ void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, floa
 
 void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
-    if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
+    if (pVeh->pDriver && pVeh->pDriver != FindPlayerPed(0))
     {
         return;
     }
@@ -572,7 +572,7 @@ void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, flo
 
 void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
-    if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
+    if (pVeh->pDriver && pVeh->pDriver != FindPlayerPed(0))
     {
         return;
     }

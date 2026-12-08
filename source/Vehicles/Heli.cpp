@@ -3,7 +3,6 @@
 #include "Heli.h"
 
 #include "../Audio/AEVehicleAudioEntity.h"
-#include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/Collision.h"
@@ -19,7 +18,6 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
-#include "../Core/ropes.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
@@ -74,8 +72,6 @@ CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Create
     m_DesiredHeight = HELI_DEFAULT_FLIGHT_HEIGHT;
     m_FlightDirection = 0.0f;
 
-    m_nHeliFlags.bStopFlyingForAWhile = false;
-    m_nHeliFlags.bUseSearchLightOnTarget = false;
     m_LightBrightness = 0.0f;
 
     m_nPhysicalFlags.bFlyer = true;
@@ -85,11 +81,6 @@ CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Create
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[FRONT_LEFT_DOOR].Init(PI * 0.3f, 0.0f, DOOR_DIRN_NEG_X, DOOR_AXIS_Y, DOOR_FLAG_LATCHES);
     }
-
-    m_nSwatOnBoard = NUM_HELI_SWAT_ROPES;
-
-    for (int32 C = 0; C < NUM_HELI_SWAT_ROPES; C++)
-        m_SwatRopeActive[C] = false;
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();
 
@@ -101,16 +92,10 @@ CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Create
         m_OldSearchLightY[C] = 0.0f;
     }
 
-    m_LastTimeSearchLightWasTooFarAwayToShoot = 0;
-    m_nNextTalkTimer = CTimer::GetTimeInMilliseconds();
-
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
-
 
     m_GunflashFxPtrs = NULL;
     m_FiringRateMultiplier = 16;
-
-    m_bStopFlyingForAWhile = false;
 
     m_bSearchLightOn = false;
 
@@ -137,16 +122,8 @@ CHeli::~CHeli()
     m_VehicleAudioEntity.Terminate();
 }
 
-// The original's case 0 to 2 and no default are from its jump table. TWEAK_HELI_FIRE_PAUSE is Android's static: the
-// original compares with a writable 0.15f in .data (8d33a4).
-// bWanted holds the wanted-level test ahead of the police-helicopter speech: with the test written in place, the
-// search light's m_SearchLightY sums its two products the other way round. It replaces FAKEMATCH #2518's five
-// incremented unused locals (pad2, 2026-11-24). The search light's two sums are written as libGTASA's columns have
-// them (277/278: `=` 19, `*` 42, `+` 51, `*` 74, `-` 82, which is `m_OldSearchLightX[1] * Interp +
-// m_OldSearchLightX[2] * (1.0f - Interp)`); cl gives the same bytes for either operand order. The DWARF's locals are
-// all the text's (TargetSpeed has no location; `num` is GetRandomNumberInRange's). (tagm, 2026-11-16)
-// pSearchLightTarget is declared in the search light's block, as the DWARF scopes it (210); same bytes. The flags'
-// const-0 ranges start at +0x70, ahead of the block, so they keep their `= false` initialisers.
+// The search light's two sums are written as libGTASA's columns have them (277/278: `=` 19, `*` 42, `+` 51, `*` 74,
+// `-` 82, which is `m_OldSearchLightX[1] * Interp + m_OldSearchLightX[2] * (1.0f - Interp)`)
 void CHeli::ProcessControl()
 {
     CAutomobile::ProcessControl();
@@ -161,50 +138,31 @@ void CHeli::ProcessControl()
         }
     }
 
-    int32 playerId = 0;
-    if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
-        playerId = 1;
-
-    CPad* pPad = CPad::GetPad(playerId);
+    CPad* pPad = CPad::GetPad(0);
 
     if (pPad->HornJustDown())
         m_bSearchLightOn = !m_bSearchLightOn;
 
     bool bDoSearchLight = false;
-    bool bFireSearchLightGun = false;
 
     if (!m_nPhysicalFlags.bRenderScorched && !CCullZones::PlayerNoRain())
     {
-        CPhysical* pSearchLightTarget;
-
         if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_POLMAV && m_bSearchLightOn)
-        {
             bDoSearchLight = true;
-            bFireSearchLightGun = false;
-            pSearchLightTarget = NULL;
-        }
 
         if (m_nPhysicalFlags.bIsInWater)
-            bFireSearchLightGun = bDoSearchLight = false;
+            bDoSearchLight = false;
 
         m_bSearchLightOn = bDoSearchLight;
 
         if (bDoSearchLight)
         {
-            int32 TimePassed, WaitBeforeOpeningFire;
-            float Interp, LightDist, XDiff, YDiff, DistSqr;
+            int32 TimePassed;
+            float Interp, LightDist;
             CVector TargetPos, TargetSpeed;
 
-            if (pSearchLightTarget)
-            {
-                TargetPos = pSearchLightTarget->GetPosition();
-                TargetSpeed = pSearchLightTarget->GetMoveSpeed();
-            }
-            else
-            {
-                TargetPos = GetPosition() + GetForward() * 10.0f + GetUp() * -30.0f;
-                TargetSpeed = GetMoveSpeed();
-            }
+            TargetPos = GetPosition() + GetForward() * 10.0f + GetUp() * -30.0f;
+            TargetSpeed = GetMoveSpeed();
 
             TimePassed = CTimer::GetTimeInMilliseconds() - m_LastSearchLightSample;
             while (TimePassed > HELI_SEARCHLIGHT_SAMPLE_TIME)
@@ -235,97 +193,11 @@ void CHeli::ProcessControl()
                 m_LightBrightness = 1.0f;
             else
                 m_LightBrightness = 1.0f + (LightDist - HELI_SEARCHLIGHT_FULL_RANGE) / -20.0f;
-
-            XDiff = TargetPos.x - m_SearchLightX;
-            YDiff = TargetPos.y - m_SearchLightY;
-            DistSqr = XDiff * XDiff + YDiff * YDiff;
-
-            if (m_LightBrightness < 0.9f || DistSqr > HELI_SEARCHLIGHT_SHOOT_RANGE * HELI_SEARCHLIGHT_SHOOT_RANGE)
-            {
-                m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
-            }
-            else
-            {
-                uint32 timer = CTimer::GetTimeInMilliseconds();
-
-                if (timer > m_nNextTalkTimer)
-                    m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
-            }
-
-            if (bFireSearchLightGun)
-            {
-                WaitBeforeOpeningFire = HELI_FIRE_WAIT_NEVER;
-
-                if (CCullZones::NoPolice())
-                    WaitBeforeOpeningFire /= 2;
-
-                if (pSearchLightTarget != FindPlayerPed())
-                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_NOT_PLAYER;
-
-                {
-                    CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
-
-                    if (CTimer::GetTimeInMilliseconds() > m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
-                        CTimer::GetPreviousTimeInMilliseconds() <= m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
-                    {
-                        if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false, false, false))
-                        {
-                            m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                            m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
-                        }
-                    }
-
-                    if (CTimer::GetTimeInMilliseconds() > m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
-                    {
-                        if (CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
-                        {
-                            CVector TargetCoors, ToExtendAWeeBit, Temp;
-
-                            TargetCoors = TargetPos;
-                            TargetCoors.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
-                            TargetCoors.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
-
-                            ToExtendAWeeBit = TargetPos - ShotOrigin;
-                            ToExtendAWeeBit.Normalise();
-
-                            TargetCoors += ToExtendAWeeBit * 3.0f;
-                            Temp = ShotOrigin;
-                            Temp += ToExtendAWeeBit * 3.0f;
-
-                            FireOneInstantHitRound(&Temp, &TargetCoors, HELI_GUN_DAMAGE);
-
-                            AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_M4, this);
-
-                            static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
-                            if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
-                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + HELI_GUN_PAUSE_TIME;
-                            else
-                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + HELI_GUN_FIRE_INTERVAL;
-                        }
-                    }
-                }
-            }
         }
     }
     else
     {
         m_LightBrightness = 0.0f;
-    }
-
-    for (int32 Rope = 0; Rope < NUM_HELI_SWAT_ROPES; Rope++)
-    {
-        if (m_SwatRopeActive[Rope])
-        {
-            m_SwatRopeActive[Rope]--;
-            CRopes::RegisterRope((u_native)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0, false, NULL, HELI_SWAT_ROPE_LIFE_TIME);
-            if (!m_SwatRopeActive[Rope])
-            {
-                CVector Temp = Multiply3x3(GetMatrix(), FindSwatPositionRelativeToHeli(Rope) * 0.05f);
-                Temp.z = 0.0f;
-                CRopes::SetSpeedOfTopNode((u_native)this + Rope, Temp);
-            }
-        }
     }
 
     UpdateWinch();
@@ -972,23 +844,6 @@ void CHeli::Post_SearchLightCone()
 
 void CHeli::SpecialHeliPreRender() {}
 
-CVector CHeli::FindSwatPositionRelativeToHeli(int32 SwatNumber)
-{
-    switch (SwatNumber)
-    {
-        case 3:
-            return CVector(1.2f, 1.0f, -0.5f);
-        case 2:
-            return CVector(-1.2f, 1.0f, -0.5f);
-        case 1:
-            return CVector(1.2f, -1.0f, -0.5f);
-        case 0:
-            return CVector(-1.2f, -1.0f, -0.5f);
-    }
-
-    return CVector(0.0f, 0.0f, 0.0f);
-}
-
 void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
@@ -1048,7 +903,6 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
-    BombOnBoard = 0;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 

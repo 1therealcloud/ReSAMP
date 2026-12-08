@@ -182,7 +182,6 @@ public:
     void Stop();
     void PlayAndKill();
     void Kill();
-    void AttachToBone(CEntity* pEntity, int32 boneTag);
     void AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
     void AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
     void EnablePrim(int32 primId, bool on);

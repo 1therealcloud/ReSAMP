@@ -18,7 +18,6 @@ rw::HAnimHierarchy* GetAnimHierarchyFromSkinClump(rw::Clump* pClump);
 rw::HAnimHierarchy* GetAnimHierarchyFromFrame(rw::Frame* pFrame);
 rw::HAnimHierarchy* GetAnimHierarchyFromClump(rw::Clump* pClump);
 rw::Atomic* AtomicRemoveAnimFromSkinCB(rw::Atomic* pAtomic, void* data);
-bool SetFilterModeOnAtomicsTextures(rw::Atomic* pAtomic, rw::Texture::FilterMode filterMode);
 bool RpGeometryReplaceOldMaterialWithNewMaterial(rw::Geometry* pGeometry, rw::Material* pOldMaterial, rw::Material* pNewMaterial);
 rw::Texture* RwTexDictionaryFindHashNamedTexture(rw::TexDictionary* pTxd, uint32 hashKey);
 rw::Clump* RpClumpGetBoundingSphere(rw::Clump* pClump, rw::Sphere* pSphere, bool bUseLTM);

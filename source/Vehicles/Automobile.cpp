@@ -14,7 +14,6 @@
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
-#include "../Control/garages.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
@@ -608,7 +607,7 @@ void CAutomobile::HydraulicControl()
 
     if (GetStatus() != STATUS_PLAYER)
     {
-        if (GetStatus() != STATUS_PHYSICS || VehicleCreatedBy != MISSION_VEHICLE || m_nSpecialColModel < 0)
+        if (GetStatus() != STATUS_PHYSICS || m_nSpecialColModel < 0)
             return;
     }
 
@@ -983,7 +982,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 
     if (GetStatus() != STATUS_PLAYER)
     {
-        if (VehicleCreatedBy != MISSION_VEHICLE || fScriptControl < 0.0f)
+        if (fScriptControl < 0.0f)
             return false;
 
         if (GetModelIndex() != MODEL_PACKER && GetModelIndex() != MODEL_DOZER && GetModelIndex() != MODEL_DUMPER && GetModelIndex() != MODEL_CEMENT &&
@@ -1175,7 +1174,7 @@ CVector CAutomobile::AddMovingCollisionSpeed(CVector& vecOffset)
 {
     CVector vecResult(0.0f, 0.0f, 0.0f);
     if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_DISABLED ||
-        (VehicleCreatedBy == MISSION_VEHICLE && (m_nSuspensionHydraulics != 0 || m_nOldSuspensionHydraulics != 0)))
+        (m_nSuspensionHydraulics != 0 || m_nOldSuspensionHydraulics != 0))
     {
         float fAngleMult = 0.0f;
         float fAngleSpeed;
@@ -1612,14 +1611,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
         }
 
         static float VEH_DAMAGE_TEMPACT_DOTLIM = 0.4f;
-        static float VEH_DAMAGE_TEMPACT_IMPLIM = 0.1f;
         float fDamageFwd = DotProduct(*pVecDamageNormal, GetMatrix().GetForward());
-
-        if (GetStatus() == STATUS_PHYSICS && VehicleCreatedBy != MISSION_VEHICLE && fDamageFwd < -VEH_DAMAGE_TEMPACT_DOTLIM && fImpulse / m_fMass > VEH_DAMAGE_TEMPACT_IMPLIM)
-        {
-            AutoPilot.TempAction = CAutoPilot::TEMPACT_HEADON_COLLISION;
-            AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4000;
-        }
 
         if (CGame::currArea != AREA_MAIN_MAP && CMaths::Abs(fDamageFwd) > VEH_DAMAGE_TEMPACT_DOTLIM && pDamageEntity && pDamageEntity->GetIsTypeVehicle())
             fImpulse *= 0.333f;
@@ -2573,22 +2565,6 @@ void CAutomobile::ProcessControl()
 
     UpdatePassengerList();
 
-    if (pDriver)
-    {
-        if (!m_nVehicleFlags.bDriverLastFrame && BombOnBoard == CARBOMB_ONIGNITION_ACTIVE)
-        {
-            DelayedExplosion = CARBOMB_ONIGNITION_FUSE;
-            pDelayedExplosionInflictor = pBombOwner;
-            if (pDelayedExplosionInflictor)
-                pDelayedExplosionInflictor->RegisterReference(&pDelayedExplosionInflictor);
-        }
-        m_nVehicleFlags.bDriverLastFrame = true;
-    }
-    else
-    {
-        m_nVehicleFlags.bDriverLastFrame = false;
-    }
-
     if (m_nNumPassengers > 0 && IsUpsideDown() && CanPedEnterCar())
     {
         // the original keeps only the calls: whatever was here compiled to nothing
@@ -2732,25 +2708,6 @@ void CAutomobile::ProcessControl()
         NitrousControl(0);
     else
         StopNitroEffect();
-
-    // BombOnBoard: 1 a timed bomb and 2 an ignition bomb, both unarmed (the bomb button arms them: 4 the timed bomb
-    // ticking, 5 the ignition bomb, which goes off when a driver gets in, above); 3 is a remote bomb (World.cpp)
-    // PC's: the bomb button is read once, before the bomb's type
-    if (FindPlayerVehicle() == this && CPad::GetPad(0)->CarGunJustDown())
-    {
-        if (BombOnBoard == CARBOMB_TIMED)
-        {
-            BombOnBoard = CARBOMB_TIMED_ACTIVE;
-            DelayedExplosion = CARBOMB_TIMED_FUSE;
-            pDelayedExplosionInflictor = FindPlayerPed();
-            CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-        }
-        else if (BombOnBoard == CARBOMB_ONIGNITION)
-        {
-            BombOnBoard = CARBOMB_ONIGNITION_ACTIVE;
-            CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-        }
-    }
 
     if (bSkipPhysics)
     {
@@ -3360,7 +3317,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 if (IndexOfRemotePlayer >= 0)
                     ProcessControlInputs(IndexOfRemotePlayer);
             }
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER1 || pDriver->GetPedType() == PEDTYPE_PLAYER2)
+            else if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
             {
                 ProcessControlInputs(pDriver->GetPedType());
             }
@@ -5349,7 +5306,6 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
-    BombOnBoard = CARBOMB_NONE;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
@@ -5446,7 +5402,6 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
-    BombOnBoard = CARBOMB_NONE;
 
     if (!bDontShakeCam)
     {

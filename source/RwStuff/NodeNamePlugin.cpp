@@ -72,17 +72,6 @@ rw::bool32 NodeNamePluginAttach()
     return gPluginOffset != -1;
 }
 
-void SetFrameNodeName(rw::Frame* pFrame, const char* pName)
-{
-    char* pExtData = (char*)pFrame + gPluginOffset;
-
-    if (gPluginOffset > 0)
-    {
-        strncpy(pExtData, pName, NODE_NAME_SIZE - 1);
-        pExtData[NODE_NAME_SIZE - 1] = '\0';
-    }
-}
-
 const char* GetFrameNodeName(rw::Frame* pFrame)
 {
     char* pExtData = PLUGINOFFSET(char, pFrame, gPluginOffset);

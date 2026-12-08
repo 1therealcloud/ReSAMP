@@ -62,12 +62,6 @@ typedef enum
 #define HUD_WEAPON_ICON_WIDTH 47.0f
 #define HUD_WEAPON_ICON_HEIGHT 58.0f
 #define HUD_AMMO_Y_OFFSET 43.0f // the ammo count, below the weapon icon's top
-// the second player's (a co-op game's), below the first's
-#define HUD_PLAYER2_HEALTH_Y 194.0f
-#define HUD_PLAYER2_ARMOUR_Y 164.0f
-#define HUD_PLAYER2_BREATH_Y 179.0f
-#define HUD_PLAYER2_WEAPON_Y 138.0f
-#define HUD_PLAYER2_WEAPON_X_OFFSET 111.0f // in pixels, unscaled
 // the wanted stars, right to left from HUD_WANTED_X
 #define HUD_WANTED_X 29.0f
 #define HUD_WANTED_Y 114.0f

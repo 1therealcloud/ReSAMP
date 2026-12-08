@@ -11,9 +11,6 @@
 // defined in osw.cpp (no header of theirs is known)
 #include "../win/osw.h"
 
-// the largest block the small heap takes (Android's name, which its text marks as its own and not confirmed)
-#define SMALL_HEAP_MAX_ALLOC 2048
-
 static CMemoryHeap gMainHeap;
 static CMemoryHeap gSmallHeap;
 static CMemoryHeap gScratchPadHeap;
@@ -21,41 +18,14 @@ static CMemoryHeap gScratchPadHeap;
 // Android's definitions, the plain ones defined last to first of the original's .bss (c87b10-c87b37), as the
 // precompiled header lays out the last defined first. Nothing in the original refers to m_bMallocHintDebugging,
 // m_minLargeAllocation, m_largeAllocation or m_idCapture: they're the 16 bytes at c87b20, in an order nothing shows
-int32 CMemoryMgr::m_memUsed;
-int32 CMemoryMgr::m_blocksUsed;
 int32 CMemoryMgr::m_idCapture;
 uint32 CMemoryMgr::m_largeAllocation;
 uint32 CMemoryMgr::m_minLargeAllocation;
 bool CMemoryMgr::m_bMallocHintDebugging;
-// cl folds m_idStack's initialiser into zero data (no _$E for it, as in the original) but still writes the CStack
-// constructor's copy, before push and pop (72f5d0)
-CStack<int32, 16> CMemoryMgr::m_idStack;
-int32 CMemoryMgr::m_id;
-int32* CMemoryMgr::m_pMemUsedArray;
-int32* CMemoryMgr::m_pBlockArray;
 
 void CMemoryMgr::Init() {}
 
 void CMemoryMgr::Shutdown() {}
-
-inline bool InHeap(void* pAddr, const CMemoryHeap& heap)
-{
-    return pAddr >= heap.GetHeapBase() && pAddr < heap.GetHeapEnd();
-}
-
-void* CMemoryMgr::InternalMalloc(size_t size)
-{
-    void* pMem;
-
-    if (size <= SMALL_HEAP_MAX_ALLOC)
-    {
-        pMem = gSmallHeap.Malloc(size);
-        if (pMem)
-            return pMem;
-    }
-
-    return gMainHeap.Malloc(size);
-}
 
 void* CMemoryMgr::Malloc(size_t size, uint32)
 {
@@ -80,15 +50,6 @@ void* CMemoryMgr::Calloc(size_t numObj, size_t sizeObj, uint32)
 void CMemoryMgr::InitScratchPad()
 {
     gScratchPadHeap.Init(PC_Scratch, 16384, false);
-}
-
-void* CMemoryMgr::MallocFromScratchPad(size_t size)
-{
-    void* pMem = gScratchPadHeap.Malloc(size);
-
-    RegisterMalloc(pMem);
-
-    return pMem;
 }
 
 void CMemoryMgr::LockScratchPad() {}
@@ -136,61 +97,4 @@ uint32 CMemoryMgr::GetLargestFreeBlock()
 uint32 CMemoryMgr::GetSizeOfHoles()
 {
     return gMainHeap.GetSizeOfHoles() + gSmallHeap.GetSizeOfHoles();
-}
-
-void CMemoryMgr::RegisterMalloc(void* pMem)
-{
-    int32 size = CMemoryHeap::GetBlockSize(pMem);
-    int32 id = CMemoryHeap::GetBlockId(pMem);
-
-    m_memUsed += size;
-    m_blocksUsed++;
-
-    if (id != -1)
-    {
-        m_pMemUsedArray[id] += size;
-        m_pBlockArray[id]++;
-    }
-}
-
-void CMemoryMgr::RegisterFree(void* pMem)
-{
-    if (pMem == NULL)
-        return;
-
-    int32 size = CMemoryHeap::GetBlockSize(pMem);
-    int32 id = CMemoryHeap::GetBlockId(pMem);
-
-    m_memUsed -= size;
-    m_blocksUsed--;
-
-    if (id != -1)
-    {
-        m_pMemUsedArray[id] -= size;
-        m_pBlockArray[id]--;
-    }
-}
-int32 CMemoryMgr::GetMemoryUsed(int32 id)
-{
-    return m_pMemUsedArray[id];
-}
-
-int32 CMemoryMgr::GetBlocksUsed(int32 id)
-{
-    return m_pBlockArray[id];
-}
-
-void CMemoryMgr::PushMemId(int32 id)
-{
-    m_idStack.push(m_id);
-    m_id = id;
-    gMainHeap.SetMemId(id);
-    gSmallHeap.SetMemId(id);
-}
-
-void CMemoryMgr::PopMemId()
-{
-    m_id = m_idStack.pop();
-    gMainHeap.SetMemId(m_id);
-    gSmallHeap.SetMemId(m_id);
 }

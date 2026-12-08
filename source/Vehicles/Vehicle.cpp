@@ -9,7 +9,6 @@
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
-#include "../Control/garages.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Fire.h"
@@ -275,7 +274,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     // an int, not a bool
     m_nVehicleFlags.bCanPark = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.0f ? 1 : 0;
     m_nVehicleFlags.bFireGun = false;
-    m_nVehicleFlags.bDriverLastFrame = false;
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = false;
     m_nVehicleFlags.bIsRCVehicle = false;
     m_nVehicleFlags.bAlwaysSkidMarks = false;
@@ -332,11 +330,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_pTowingVehicle = NULL;
     m_pVehicleBeingTowed = NULL;
 
-    m_nVehicleFlags.bDriverLastFrame = false;
-
-    BombOnBoard = CARBOMB_NONE;
-    pBombOwner = NULL;
-
     DontUseSmallerRemovalRange = 0;
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = false;
 
@@ -347,7 +340,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_LastTimePrimaryFired = 0;
     m_LastTimeSecondaryFired = 0;
 
-    m_LastTimeGunFired = 0;
     LastDamagedWeaponType = -1;
     pLastDamageEntity = NULL;
 
@@ -878,36 +870,10 @@ void CVehicle::CustomCarPlate_TextureDestroy()
     }
 }
 
+// sa-mp: every vehicle is a mission one (CCarCtrl::CreateCarForScript) or a permanent train, neither ever deletable
 bool CVehicle::CanBeDeleted() const
 {
-    uint16 passenger_loop;
-
-    if (m_nNumGettingIn != 0)
-        return false;
-    if (m_nGettingOutFlags != 0)
-        return false;
-
-    if (pDriver)
-        return false;
-
-    for (passenger_loop = 0; passenger_loop < MAX_PASSENGERS; passenger_loop++)
-    {
-        if (pPassengers[passenger_loop])
-            return false;
-    }
-
-    switch (VehicleCreatedBy)
-    {
-        case 1:
-            return true;
-        case 2:
-            return false;
-        case 3:
-            return true;
-        case 4:
-            return false;
-    }
-    return true;
+    return false;
 }
 
 float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector& vecForward, const CVector& WheelSpeed, float fRadius)
@@ -2054,39 +2020,6 @@ void CVehicle::ExtinguishCarFire()
     }
 }
 
-void CVehicle::ActivateBomb()
-{
-    if (BombOnBoard == CARBOMB_TIMED)
-    {
-        BombOnBoard = CARBOMB_TIMED_ACTIVE;
-        DelayedExplosion = CARBOMB_TIMED_FUSE;
-        pDelayedExplosionInflictor = FindPlayerPed();
-        CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-    }
-    else if (BombOnBoard == CARBOMB_ONIGNITION)
-    {
-        BombOnBoard = CARBOMB_ONIGNITION_ACTIVE;
-        CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-    }
-}
-
-void CVehicle::ActivateBombWhenEntered()
-{
-    if (pDriver)
-    {
-        if (!m_nVehicleFlags.bDriverLastFrame && BombOnBoard == CARBOMB_ONIGNITION_ACTIVE)
-        {
-            DelayedExplosion = CARBOMB_ONIGNITION_FUSE;
-            pDelayedExplosionInflictor = pBombOwner;
-            if (pDelayedExplosionInflictor)
-                REGISTER_REFERENCE(pDelayedExplosionInflictor, &pDelayedExplosionInflictor);
-        }
-        m_nVehicleFlags.bDriverLastFrame = true;
-    }
-    else
-        m_nVehicleFlags.bDriverLastFrame = false;
-}
-
 bool CVehicle::CarHasRoof() const
 {
     if (pHandling->mFlags & MF_CONVERTIBLE)
@@ -2132,9 +2065,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         pPad = ((CPlayerPed*)pDriver)->GetPadFromPlayer();
 
     CVector vecAirSpeed(0.0f, 0.0f, 0.0f);
-    if (VehicleCreatedBy != MISSION_VEHICLE)
-        vecAirSpeed -= pFlyingHandling->fWindMult * CWeather::WindDir;
-
     vecAirSpeed += m_vecMoveSpeed;
 
     CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
@@ -5433,8 +5363,6 @@ void CVehicle::FirePlaneGuns()
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
                 CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
         }
 
         if (iWeaponType == WEAPONTYPE_MINIGUN)
@@ -5488,8 +5416,6 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
                 CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
         }
 
         if (iType == ORDNANCE_TYPE_PRIMARY)
@@ -5567,8 +5493,6 @@ void CVehicle::FireHeatSeakingMissile(CEntity* pTarget, eOrdnanceType iType, boo
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
                 CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
         }
         if (iType == ORDNANCE_TYPE_PRIMARY)
             m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
@@ -5594,8 +5518,6 @@ void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseF
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
                 CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
         }
         if (iType == ORDNANCE_TYPE_PRIMARY)
             m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();

@@ -342,7 +342,6 @@ public:
     float m_fHitHeadHeight;                  // 0x588
     CVehicle* m_pMyVehicle;                  // 0x58c
     CVehicle* m_pMyAccidentVehicle;          // 0x590
-    class CAccident* m_pAccident;            // 0x594
     int32 m_nPedType;                        // 0x598
     CPedStats* m_pPedStats;                  // 0x59c
     CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS]; // 0x5a0

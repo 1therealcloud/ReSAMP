@@ -99,20 +99,12 @@ public:
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static bool GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static void FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults);
-    static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, int16* pNum,
-                                                                    int16 MaxNum, CEntity** ppResults);
-    static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
-                                                              bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects);
     static void TriggerExplosion(const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity, CEntity* pExplosionOwner, bool BlowUpQuick,
                                  float DamagePercentage);
     static void TriggerExplosionSectorList(CPtrList& list, const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity,
                                            CEntity* pExplosionOwner, bool BlowUpQuick, float DamagePercentage);
     static bool ProcessVerticalLineSector(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings,
                                           bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly);
-    static bool ProcessVerticalLineSector_FillGlobeColPoints(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CEntity*& refEntityPtr, bool bCheckBuildings,
-                                                             bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
-                                                             CStoredCollPoly* pStoredPoly);
-    static bool ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList& list, const CColLine& Line, CEntity*& refEntityPtr, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly);
     static bool ProcessVerticalLineSectorList(CPtrList& list, const CColLine& Line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr, bool bSeeThroughStuff,
                                               CStoredCollPoly* pStoredPoly);
     static CPlayerInfo Players[WORLD_MAX_PLAYERS];

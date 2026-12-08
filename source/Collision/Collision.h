@@ -134,11 +134,9 @@ public:
     static void RemoveTrianglePlanes(CCollisionData* pColData);
     static float DistToLine(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint);
     static float DistToLineSqr(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint);
-    static float DistToMathematicalLine(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint);
     static float DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY);
     static float DistAlongLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY);
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox* pBox, CColSphere* pSph, CColSphere* pA, CColSphere* pB);
-    static bool IsStoredPolyStillValidVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CStoredCollPoly* pStoredPoly);
     static bool TestLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, bool bSeeThroughStuff, bool bShootThroughStuff);
     static bool ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
                                    bool bShootThroughStuff);
@@ -163,8 +161,6 @@ public:
     static int32 GetPrincipleAxis(CVector* pNormal);
     static bool PointInPoly(CVector* pP, CColTriangle* pPoly, CVector* pNormal, CVector* pV);
     static void ClosestPointOnLine(CVector* pP, CVector* pS, CVector* pE, CVector* pClosest);
-    static void ClosestPointsOnPoly(CColTriangle* pP, CVector* pV, CVector* pClosest, CVector* pVec);
-    static void Closest3(CVector* pP, CVector* pClosest);
     static bool CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVector* pNorm, float* pNearestDist);
     static bool CheckPeds(CVector* pSource, CVector* pNorm, float* pNearest);
     static bool IsThisVehicleSittingOnMe(CVehicle* pVehicleMe, CVehicle* pVehicleTest);

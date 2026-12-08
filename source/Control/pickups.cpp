@@ -163,10 +163,8 @@ void CPickups::Update()
     if (CPad::GetPad(0)->GetTarget())
         CollectPickupBuffer = 0;
 
-    bool bPlayer1CanPickUp = false, bPlayer0CanPickUp;
+    bool bPlayer0CanPickUp;
     bPlayer0CanPickUp = CWorld::Players[0].pPed->PedCanPickUpPickUp();
-    if (CWorld::Players[1].pPed)
-        bPlayer1CanPickUp = CWorld::Players[1].pPed->PedCanPickUpPickUp();
 
     Batch = CTimer::m_FrameCounter % 6;
     for (Index = Batch * NUMPICKUPS / 6; Index < (Batch + 1) * NUMPICKUPS / 6; Index++)
@@ -176,11 +174,6 @@ void CPickups::Update()
             if (bPlayer0CanPickUp && aPickUps[Index].Update(FindPlayerPed(), FindPlayerVehicle(), CWorld::PlayerInFocus))
             {
                 AddToCollectedPickupsArray(Index);
-            }
-            else if (bPlayer1CanPickUp && aPickUps[Index].Type != PICKUP_NONE && aPickUps[Index].bIsPickupNearby)
-            {
-                if (aPickUps[Index].Update(FindPlayerPed(1), FindPlayerVehicle(1), 1))
-                    AddToCollectedPickupsArray(Index);
             }
         }
     }
@@ -864,9 +857,6 @@ bool CPickup::PickUpShouldBeInvisible()
         if (!CLocalisation::KillFrenzy())
             return true;
     }
-
-    if (Type == PICKUP_2P && FindPlayerPed(1))
-        return true;
 
     if (MI == MI_PICKUP_2P_KILLFRENZY && CLocalisation::GermanGame())
     {

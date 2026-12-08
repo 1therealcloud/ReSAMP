@@ -10,7 +10,6 @@
 #include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
 #include "../Control/trafficlights.h"
-#include "../Core/Accident.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Fire.h"
@@ -513,7 +512,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
         m_bFirstTime = false;
         if (pPed->GetIsStanding() || pPed->GetWasStanding())
             bSetSlopeAngles = true;
-        if (FindPlayerPed(0)->GetWeaponLockOnTarget() == pPed || (FindPlayerPed(1) && FindPlayerPed(1)->GetWeaponLockOnTarget() == pPed))
+        if (FindPlayerPed(0)->GetWeaponLockOnTarget() == pPed)
             bTargetedByPlayer = true;
         if (!this->m_bHasDrowned && !pPed->m_pGroundPhysical && !bTargetedByPlayer)
             pPed->SetUsesCollision(false);
@@ -537,7 +536,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
     }
     else if (pPed->GetUsesCollision() && !m_bHasDrowned && pPed->GetIsStanding() && pPed->m_pGroundPhysical == NULL)
     {
-        if (FindPlayerPed(0)->GetWeaponLockOnTarget() == pPed || (FindPlayerPed(1) && FindPlayerPed(1)->GetWeaponLockOnTarget() == pPed))
+        if (FindPlayerPed(0)->GetWeaponLockOnTarget() == pPed)
             bTargetedByPlayer = true;
         if (!bTargetedByPlayer)
         {

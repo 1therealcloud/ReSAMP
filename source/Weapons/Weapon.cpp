@@ -1256,7 +1256,7 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
     if (pEntity && pEntity->GetIsTypePed())
     {
         CPed* pPed = (CPed*)pEntity;
-        if (pPed->GetPedType() == PEDTYPE_PLAYER1 || pPed->GetPedType() == PEDTYPE_PLAYER2)
+        if (pPed->GetPedType() == PEDTYPE_PLAYER1)
         {
             CPad::GetPad(pPed->GetPedType())->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
         }
@@ -1523,7 +1523,7 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
     if (!NetHook_SniperBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity))
         CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
 
-    if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
+    if (pEntity->GetPedType() == PEDTYPE_PLAYER1)
     {
         CPad::GetPad(pEntity->GetPedType())->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
@@ -1683,7 +1683,7 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
 
     int32 nHeliDamage = 4; // unused
 
-    if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
+    if (pEntity->GetPedType() == PEDTYPE_PLAYER1)
     {
         float fCameraShakeMult = 0.0f;
         switch (m_eWeaponType)
@@ -2418,8 +2418,6 @@ void CVehicle::DoFixedMachineGuns()
         return;
 
     CPad* pPad = CPad::GetPad(0);
-    if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
-        pPad = CPad::GetPad(1);
 
     if (pPad->GetCarGunFired() && !m_nVehicleFlags.bGunSwitchedOff)
     {

@@ -38,17 +38,6 @@ void CCustomBuildingDNPipeline::DestroyPipe()
     }
 }
 
-rw::bool32 CCustomBuildingDNPipeline::UsesThisPipeline(rw::Atomic* pAtomic)
-{
-    rw::ObjPipeline* pPipeline;
-
-    pPipeline = pAtomic->pipeline;
-    if (ObjPipeline == pPipeline)
-        return TRUE;
-
-    return FALSE;
-}
-
 // the env map pass: the camera space normal map, times the lit vertex colour, added (d3d9 MULTIPLYADD with the diffuse)
 static void DNPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
 {

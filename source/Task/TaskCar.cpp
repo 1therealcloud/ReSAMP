@@ -102,9 +102,6 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed* pPed, float fCamDist, fl
 
     CPad* pPad = CPad::GetPad(0);
 
-    if (pPed->GetPedType() == PEDTYPE_PLAYER2)
-        pPad = CPad::GetPad(1);
-
     // original bug: TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE is tested twice
     if (GetSubTask() &&
         (GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE || GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE ||

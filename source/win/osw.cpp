@@ -44,8 +44,6 @@
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
 // (c8cf68); the header constants, gamma and AllValidWinJoys follow them
 rw::bool32 bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
-uint32 dwTimeStampLow;  // real name unknown: named from its use in psSelectDevice (was unk_c92108)
-uint32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
 static rw::bool32 multiMonitor;
 // Android has these as GsubSysInfo, GnumSubSystems (not a monitor count, in spite of its label) and GcurSel
 int32 uiAdapter;
@@ -81,7 +79,6 @@ extern "C"
 int windowsVersion;
 
 // osw.cpp's .data (8d6214-8d624c), in the original's order
-int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
 rw::bool32 ForegroundApp = TRUE;
 static int32 GcurSelVM = -1;
 static rw::bool32 s_bSaveDialogMode; // the device dialog chose a new mode
@@ -1112,11 +1109,6 @@ rw::bool32 psSelectDevice()
             rw::Engine::getSubSystemInfo(&subsystemInfo[subSysNum], subSysNum);
 
         uiAdapter = rw::Engine::getCurrentSubSystem();
-
-        // rdtsc
-        uint64_t timeStamp = PlatReadTimeStampCounter();
-        dwTimeStampHigh = (uint32)(timeStamp >> 32);
-        dwTimeStampLow = (uint32)timeStamp;
     }
 
     if (monitorCount > 1)
@@ -1364,19 +1356,6 @@ void InitialiseLanguage()
 
     TheText.Unload(false);
     TheText.Load(false);
-}
-
-// PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which CheckCodeSum points at its
-// own code
-// real name unknown: named from what it does (PC only) (was sub_7467D0)
-uint32 SumCodeDwords(uint32* start, uint32* end)
-{
-    uint32 sum = 0;
-
-    for (; start < end; start++)
-        sum += *start & 0xFFFFFF;
-
-    return sum;
 }
 
 static void ProcessEvents();

@@ -26,7 +26,6 @@ public:
     static void RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel);
 
 private:
-    static rw::Material* MaterialRemapDirtCB(rw::Material* pMaterial, void* pData);
 };
 
 // PC's, where Android's CCarFXRenderer::PreRenderUpdate is: not in Android's source

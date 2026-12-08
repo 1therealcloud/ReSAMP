@@ -9642,9 +9642,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     // RV (#3296): no pIntelligence local (libGTASA's, Android's): PC reads the ped's intelligence pointer again at each
     // of its 16 uses, and the local gives other bytes (lds4, rvn, 2026-11-21)
-    if (pPed->GetPedType() == PEDTYPE_PLAYER2)
-        pPad = CPad::GetPad(1);
-
     CVector vecTargetCoords = ThisCamsTarget;
     bool bIsGettingIntoCar = false; // unused: libGTASA's DWARF (3284, const 0)
 
@@ -10169,9 +10166,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     CVehicle* pVehicle = (CVehicle*)CamTargetEntity;
     CVector vecTargetCoords = ThisCamsTarget;
     CPad* pPad = CPad::GetPad(0);
-
-    if (pVehicle->pDriver && pVehicle->pDriver->GetPedType() == PEDTYPE_PLAYER2)
-        pPad = CPad::GetPad(1);
 
     int32 nType = FOLLOW_CAR_INCAR;
 

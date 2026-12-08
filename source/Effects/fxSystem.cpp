@@ -197,14 +197,6 @@ void FxSystem_c::Kill()
     m_killStatus = FX_KILL;
 }
 
-void FxSystem_c::AttachToBone(CEntity* pEntity, int32 boneTag)
-{
-    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pEntity->m_pRwObject);
-    int32 bone = pHierarchy->getIndex(boneTag);
-
-    m_parentMat = &pHierarchy->matrices[bone];
-}
-
 void FxSystem_c::AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal)
 {
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);

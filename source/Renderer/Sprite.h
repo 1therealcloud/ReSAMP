@@ -14,8 +14,6 @@
 // CSprite's buffered quads: CheckSpriteBufferLoad flushes at this many (a quad is 4 vertices and 6 indices). Real name
 // unknown
 #define MAX_SPRITES_IN_BUFFER 384
-// CalcHorizonCoors: the point on the horizon is this far ahead of the camera, at sea level. Real name unknown
-#define SPRITE_HORIZON_DIST 3000.0f
 
 typedef struct
 {
@@ -42,7 +40,6 @@ private:
 public:
     static void Initialise();
     static bool CalcScreenCoors(const rw::V3d& In, rw::V3d* pResult, float* pScaleX, float* pScaleY, bool ClipFarPlane, bool ClipNearPlane);
-    static float CalcHorizonCoors();
     static void RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ, uint8 Alpha,
                                    bool FlipU,
                                    bool FlipV); // no uvPad1 and uvPad2 here: CClouds::Render pushes two arguments fewer

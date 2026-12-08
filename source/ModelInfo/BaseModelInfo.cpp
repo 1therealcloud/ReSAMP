@@ -99,12 +99,6 @@ void CBaseModelInfo::DeleteCollisionModel()
     m_pColModel = NULL;
 }
 
-void CBaseModelInfo::Init2dEffects()
-{
-    m_n2dEffects = -1;
-    m_num2dEffects = 0;
-}
-
 C2dEffect* CBaseModelInfo::Get2dEffect(int32 i)
 {
     rw::Geometry* pGeom = NULL;

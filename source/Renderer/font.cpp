@@ -53,50 +53,6 @@ void AsciiToGxtChar(const char* aStr, char* pOutput)
     *pOutput = 0;
 }
 
-char* GxtCharStrcat(char* Base, char* Tail)
-{
-    char* base = Base;
-    char* tail = Tail;
-    char* ptr = base;
-    while (*ptr)
-        ptr++;
-    while (*tail)
-        *ptr++ = *tail++;
-    *ptr = 0;
-    return Base;
-}
-
-char* GxtCharStrcpy(char* Dest, const char* Src)
-{
-    char* dest = Dest;
-    const char* src = Src;
-    while (*src)
-        *dest++ = *src++;
-    *dest = 0;
-    return Dest;
-}
-
-uint32 GxtCharStrlen(const char* str)
-{
-    uint32 i = 0;
-    while (*str)
-    {
-        i++;
-        str++;
-    }
-    return i;
-}
-
-void MakeUpperCase(char* pString)
-{
-    while (*pString)
-    {
-        if (*pString >= 'a' && *pString <= 'z')
-            *pString -= 'a' - 'A';
-        pString++;
-    }
-}
-
 float CFont::GetRenderedCharacterWidth(uint8 Character)
 {
     if (Character == '?')

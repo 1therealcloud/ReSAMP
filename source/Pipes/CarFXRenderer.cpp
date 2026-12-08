@@ -135,23 +135,6 @@ rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
     return TRUE;
 }
 
-// pData is the dirt level: the index of the dirt texture to use
-rw::Material* CCarFXRenderer::MaterialRemapDirtCB(rw::Material* pMaterial, void* pData)
-{
-    uint32 dirtLevel = (uint32)(u_native)pData;
-    rw::Texture* pTexture = pMaterial->texture;
-
-    if (pTexture)
-    {
-        if (strcmp(pTexture->name, "vehiclegrunge256") == 0)
-        {
-            pMaterial->setTexture(ms_aDirtTextures[dirtLevel]);
-        }
-    }
-
-    return pMaterial;
-}
-
 void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel)
 {
     // every slot of the model's dirt materials (m_aDirtMaterials): 16 here, where Android has 64

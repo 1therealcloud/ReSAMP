@@ -12,7 +12,6 @@
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 
-class CAccident;
 class CColModel;
 class CPtrList;
 class CAnimBlendAssociation;

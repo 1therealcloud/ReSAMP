@@ -101,20 +101,16 @@ add_executable(gta_sa WIN32
 	Control/autopilot.cpp
 	Control/carai.cpp
 	Control/carctrl.cpp
-	Control/curves.cpp
 	Control/entryexits.cpp
 	Control/gamelogic.cpp
 	Control/garages.cpp
 	Control/pathfind.cpp
-	Control/pedpath.cpp
 	Control/pickups.cpp
 	Control/restart.cpp
 	Control/Route.cpp
 	Control/shopping.cpp
-	Control/stunts.cpp
 	Scripts/World.cpp
 	Control/trafficlights.cpp
-	Core/accident.cpp
 	Core/Camera.cpp
 	Core/Clock.cpp
 	Core/ControllerConfig.cpp
@@ -134,20 +130,15 @@ add_executable(gta_sa WIN32
 	Core/LoadMonitor.cpp
 	Core/localisation.cpp
 	Core/Main.cpp
-	Core/MapStats.cpp
 	Core/ModelIndices.cpp
-	Core/obrstr.cpp
 	Core/Pad.cpp
 	Core/PedCollisionGrid.cpp
 	Core/Physical.cpp
 	Core/Placeable.cpp
 	Core/player.cpp
 	Core/Pools.cpp
-	Core/Profile.cpp
 	Core/PtrList.cpp
 	Core/QuadTree.cpp
-	Core/Range2D.cpp
-	Core/Range3D.cpp
 	Core/references.cpp
 	Core/Renderer.cpp
 	Core/Ropes.cpp
@@ -203,7 +194,6 @@ add_executable(gta_sa WIN32
 	ModelInfo/ClumpModelInfo.cpp
 	ModelInfo/LodAtomicModelInfo.cpp
 	ModelInfo/ModelInfo.cpp
-	ModelInfo/ModelInfoAccel.cpp
 	ModelInfo/PedModelInfo.cpp
 	ModelInfo/VehicleModelInfo.cpp
 	ModelInfo/WeaponModelInfo.cpp
@@ -256,7 +246,6 @@ add_executable(gta_sa WIN32
 	Renderer/font.cpp
 	Renderer/glass.cpp
 	Renderer/gridref.cpp
-	Renderer/lightning.cpp
 	Renderer/mblur.cpp
 	Renderer/occlusion.cpp
 	Renderer/PlayerSkin.cpp
@@ -308,7 +297,6 @@ add_executable(gta_sa WIN32
 	Task/TaskSecondary.cpp
 	Task/TaskTypes.cpp
 	Text/messages.cpp
-	Text/pager.cpp
 	Text/text.cpp
 	Text/GameText.cpp
 	Vehicles/Automobile.cpp
@@ -341,7 +329,6 @@ add_executable(gta_sa WIN32
 	win/event.cpp
 	win/osw.cpp
 	platform/platform.cpp
-	win/protCheck.cpp
 	GUI/chatbubble.cpp
 	GUI/chatwindow.cpp
 	GUI/cmdprocs.cpp

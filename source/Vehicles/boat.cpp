@@ -972,10 +972,8 @@ void CBoat::AddWakePoint(CVector pos)
         uint16 i;
         if (GetStatus() == STATUS_PLAYER)
             i = MIN(m_nNumWakeCoords, NUM_BOAT_WAKE_POINTS - 1);
-        else if (VehicleCreatedBy == MISSION_VEHICLE)
-            i = MIN(m_nNumWakeCoords, BOAT_MISSION_LAST_WAKE_POINT);
         else
-            i = MIN(m_nNumWakeCoords, BOAT_LAST_WAKE_POINT);
+            i = MIN(m_nNumWakeCoords, BOAT_MISSION_LAST_WAKE_POINT);
 
         while (i > 0)
         {

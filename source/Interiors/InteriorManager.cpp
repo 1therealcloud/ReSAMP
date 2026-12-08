@@ -220,14 +220,7 @@ bool InteriorManager_c::IsInteriorEffectVisible(C2dEffect* pEffect, CEntity* pEn
     CVector pl1Pos = FindPlayerPed(0)->GetPosition();
     bool pl1Check = pl1Pos.x >= bbMinWld.x && pl1Pos.x <= bbMaxWld.x && pl1Pos.y >= bbMinWld.y && pl1Pos.y <= bbMaxWld.y && pl1Pos.z >= bbMinWld.z && pl1Pos.z <= bbMaxWld.z;
 
-    bool pl2Check = false;
-    if (FindPlayerPed(1))
-    {
-        CVector pl2Pos = FindPlayerPed(1)->GetPosition();
-        pl2Check = pl2Pos.x >= bbMinWld.x && pl2Pos.x <= bbMaxWld.x && pl2Pos.y >= bbMinWld.y && pl2Pos.y <= bbMaxWld.y && pl2Pos.z >= bbMinWld.z && pl2Pos.z <= bbMaxWld.z;
-    }
-
-    return camCheck | pl1Check | pl2Check;
+    return camCheck | pl1Check;
 }
 
 void InteriorManager_c::PruneVisibleEffects(InteriorEffectInfo_t* pInteriorEffectInfos, int32 numInfos, int32 reqdNumInfos, float maxDist)

@@ -18,7 +18,6 @@ rw::Light* pAmbient;
 rw::RGBAf AmbientLightColourForFrame;
 rw::RGBAf AmbientLightColourForFrame_PedsCarsAndObjects;
 rw::RGBAf DirectionalLightColourForFrame;
-rw::RGBAf FullLight = {1.0f, 1.0f, 1.0f, 1.0f};
 
 static rw::RGBAf AmbientLightColour;
 static rw::RGBAf DirectionalLightColour;
@@ -75,8 +74,6 @@ void SetLightsWithTimeOfDayColour(rw::World* world)
     }
 }
 
-void LightsEnable(rw::bool32 enable) {}
-
 rw::World* LightsDestroy(rw::World* world)
 {
     int16 ExtraDirNum;
@@ -122,12 +119,6 @@ void WorldReplaceNormalLightsWithScorched(rw::World* world, float Darkness)
     color.blue = Darkness;
     pAmbient->setColor(color.red, color.green, color.blue);
     pDirect->setFlags(0);
-}
-
-void WorldReplaceScorchedLightsWithNormal(rw::World* world)
-{
-    pAmbient->setColor(AmbientLightColourForFrame.red, AmbientLightColourForFrame.green, AmbientLightColourForFrame.blue);
-    pDirect->setFlags(rw::Light::LIGHTATOMICS);
 }
 
 float LightStrengths[6];
@@ -217,46 +208,6 @@ void SetAmbientAndDirectionalColours(float Mult)
     pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
 }
 
-void SetFlashyColours(float Mult)
-{
-    if (CTimer::GetTimeInMilliseconds() & 256)
-    {
-        AmbientLightColour.red = 1.0f;
-        AmbientLightColour.green = 1.0f;
-        AmbientLightColour.blue = 1.0f;
-        DirectionalLightColour.red = DirectionalLightColourForFrame.red;
-        DirectionalLightColour.green = DirectionalLightColourForFrame.green;
-        DirectionalLightColour.blue = DirectionalLightColourForFrame.blue;
-
-        pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
-        pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
-    }
-    else
-    {
-        SetAmbientAndDirectionalColours(Mult * 0.75f);
-    }
-}
-
-void SetFlashyColours_Mild(float Mult)
-{
-    if (CTimer::GetTimeInMilliseconds() & 256)
-    {
-        AmbientLightColour.red = 0.65f;
-        AmbientLightColour.green = 0.65f;
-        AmbientLightColour.blue = 0.65f;
-        DirectionalLightColour.red = DirectionalLightColourForFrame.red;
-        DirectionalLightColour.green = DirectionalLightColourForFrame.green;
-        DirectionalLightColour.blue = DirectionalLightColourForFrame.blue;
-
-        pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
-        pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
-    }
-    else
-    {
-        SetAmbientAndDirectionalColours(Mult * 0.9f);
-    }
-}
-
 void SetBrightMarkerColours(float Mult)
 {
     AmbientLightColour.red = 0.6f;
@@ -285,24 +236,6 @@ void DeActivateDirectional()
 void ActivateDirectional()
 {
     pDirect->setFlags(rw::Light::LIGHTATOMICS);
-}
-
-uint8 IndicateR[7] = {0, 255, 0, 0, 255, 255, 0};
-uint8 IndicateG[7] = {0, 0, 255, 0, 255, 0, 255};
-uint8 IndicateB[7] = {0, 0, 0, 255, 0, 255, 255};
-
-void SetAmbientColoursToIndicateRoadGroup(int32 Number)
-{
-    AmbientLightColour.red = IndicateR[Number % 7] / 255.0f;
-    AmbientLightColour.green = IndicateG[Number % 7] / 255.0f;
-    AmbientLightColour.blue = IndicateB[Number % 7] / 255.0f;
-
-    pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
-}
-
-void SetFullAmbient()
-{
-    pAmbient->setColor(FullLight.red, FullLight.green, FullLight.blue);
 }
 
 void SetAmbientColours()

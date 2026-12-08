@@ -146,7 +146,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_vecGroundOffset = CVector(0.0f, 0.0f, 0.0f);
     m_vecGroundNormal = CVector(0.0f, 0.0f, 1.0f);
     m_nShootRate = 40;
-    m_pAccident = NULL;
     m_pNOCollisionVehicle = NULL;
     m_nPedState = PED_IDLE;
     m_eMoveState = PEDMOVE_STILL;
@@ -3475,7 +3474,7 @@ void CPed::Teleport(CVector NewCoors, bool bClearOrientation)
 
 bool CPed::IsPlayer() const
 {
-    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
+    if (GetPedType() == PEDTYPE_PLAYER1)
         return true;
     return false;
 }

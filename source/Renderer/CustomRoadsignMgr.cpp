@@ -62,14 +62,6 @@ void CCustomRoadsignMgr::Shutdown()
     }
 }
 
-static rw::Material* SetTextureMatCB(rw::Material* pMaterial, void* pData)
-{
-    rw::Texture* pNewTexture = (rw::Texture*)pData;
-    pMaterial->setTexture(pNewTexture);
-
-    return pMaterial;
-}
-
 static rw::Material* SetMaterialAlphaCB(rw::Material* pMaterial, void* data)
 {
     uint32 alpha = (uint32)(u_native)data;

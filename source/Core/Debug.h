@@ -23,7 +23,7 @@ public:
     // for them, defined or imported), and they weren't empty inlines either: cl 13 writes out an inline that a function
     // calls, so an empty body here puts a copy in the exe (#4221's did, from pathfind.obj, at 44d0a0 in LINK's link,
     // and every later function moved 0x10), and the original has none. The code-less functions that draw with them
-    // (CRange2D/CRange3D::DebugShowRange, CPathFind::CheckGrid and Shutdown, CGlass::Update) call them in dead blocks
+    // (CPathFind::CheckGrid and Shutdown, CGlass::Update) call them in dead blocks
     static void DebugLine3D(float, float, float, float, float, float, uint32, uint32);
     static void DebugLine3D(const CVector&, const CVector&, uint32, uint32);
     static void RenderTheDebugLines();

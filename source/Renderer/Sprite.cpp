@@ -724,23 +724,3 @@ void CSprite::Set4Vertices2D(rw::RWDEVICE::Im2DVertex* maVertices, float x1, flo
     pv->setV(1.0f, fRecipCameraZ);
     pv->setColor(TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
-
-float CSprite::CalcHorizonCoors()
-{
-    CVector In, Result;
-    float recipZ;
-
-    In.x = TheCamera.GetPosition().x;
-    In.y = TheCamera.GetPosition().y;
-
-    In.x += TheCamera.CamFrontXNorm * SPRITE_HORIZON_DIST;
-    In.y += TheCamera.CamFrontYNorm * SPRITE_HORIZON_DIST;
-    In.z = 0.0f;
-
-    Result = TheCamera.GetViewMatrix() * In;
-
-    recipZ = 1.0f / Result.z;
-    Result.y *= recipZ * RsGlobal.screenHeight;
-
-    return Result.y;
-}

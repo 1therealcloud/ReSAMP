@@ -10,7 +10,6 @@
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 
-class CAccident;
 class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
 class CAnimBlock;

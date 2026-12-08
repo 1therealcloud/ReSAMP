@@ -237,7 +237,6 @@ public:
     }
     C2dEffect* Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect* pEffect);
-    void Init2dEffects();
     void AddRef();
     void RemoveRef();
     int32 GetNumRefs()
