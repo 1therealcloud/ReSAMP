@@ -699,10 +699,6 @@ void CPostEffects::Render()
             CFileMgr::SetDir("");
         }
         CTimer::Resume();
-        if (!FrontEndMenuManager.m_field33)
-        {
-            CSpecialFX::TriggerCameraFlash();
-        }
         m_SavePhotoInGallery = false;
         CWeapon::ms_bTakePhoto = false;
     }

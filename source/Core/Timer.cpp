@@ -2,7 +2,6 @@
 
 #include "../Maths/Maths.h"
 #include "../platform/platform.h"
-#include "../Renderer/specialfx.h"
 #include "../skeleton/skeleton.h"
 
 struct TimerDefinition
@@ -174,7 +173,7 @@ void CTimer::UpdateVariables(float timeElapsed)
     uint32 wholeMs = TakeWholeMs(gMsCarry, millisecondsElapsed);
     m_snTimeInMilliseconds += MIN(300, wholeMs);
 
-    if (ms_fTimeStepNonClipped < 0.01f && !m_UserPause && !m_CodePause && !CSpecialFX::bSnapShotActive)
+    if (ms_fTimeStepNonClipped < 0.01f && !m_UserPause && !m_CodePause)
         ms_fTimeStepNonClipped = 0.01f;
 
     ms_fOldTimeStep = ms_fTimeStep;

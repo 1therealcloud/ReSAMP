@@ -315,8 +315,7 @@ void CWeather::Update()
         SunGlare *= MIN(1.0f, SunHeight * 7.0f);
         SunGlare = MIN(1.0f, MAX(0.0f, SunGlare));
 
-        if (!CSpecialFX::bSnapShotActive)
-            SunGlare *= 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.007f;
+        SunGlare *= 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.007f;
     }
 
     int32 hhw01 = WEATHER_SUNNY_DESERT;

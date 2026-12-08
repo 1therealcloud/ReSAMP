@@ -358,20 +358,10 @@ public:
 class CSpecialFX
 {
 public:
-    static bool bVideoCam;
-    static bool bLiftCam;
-    static uint32 SnapShotFrames;
-    static bool bSnapShotActive;
     static void Init();
     static void Shutdown();
     static void Update();
     static void Render();
-    static void Render2DFXs();
-    static void TriggerCameraFlash()
-    {
-        bSnapShotActive = true;
-        SnapShotFrames = 0;
-    }
 };
 
 class CMirrors

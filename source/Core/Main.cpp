@@ -454,7 +454,6 @@ void Render2dStuff()
         CHud::Draw();
     }
 
-    CSpecialFX::Render2DFXs();
     CMessages::Display(true);
     CGarages::PrintMessages();
     RenderFontBuffer();

@@ -57,10 +57,6 @@ int32 CMirrors::TypeOfMirror;
 rw::Raster* CMirrors::pZBuffer;
 rw::Raster* CMirrors::pBuffer;
 rw::Texture* gpFinishFlagTex;
-bool CSpecialFX::bSnapShotActive;
-uint32 CSpecialFX::SnapShotFrames;
-bool CSpecialFX::bLiftCam;
-bool CSpecialFX::bVideoCam;
 rw::Raster* CLightFxs::backBufferRas;
 bool C3dMarkers::IgnoreRenderLimit;
 rw::RGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
@@ -296,11 +292,6 @@ void CSpecialFX::Init()
     C3dMarkers::Init();
     CCheckpoints::Init();
 
-    bVideoCam = false;
-    bLiftCam = false;
-    SnapShotFrames = 0;
-    bSnapShotActive = false;
-
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
 
@@ -342,112 +333,6 @@ void CSpecialFX::Render()
     CShinyTexts::Render();
     C3dMarkers::Render();
     CCheckpoints::Render();
-}
-
-void CSpecialFX::Render2DFXs()
-{
-    if (bVideoCam)
-    {
-        int32 ScanLine, BarPos;
-
-        CFont::SetScale(ScreenSizeX(1.5f), ScreenSizeY(1.5f));
-        CFont::SetBackground(false, false);
-        CFont::SetProportional(true);
-        CFont::SetOrientation(FO_LEFT);
-        CFont::SetColor(CRGBA(0, 255, 0, 200));
-        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-
-        sprintf(gString, "%d", CTimer::m_FrameCounter & 63);
-        AsciiToGxtChar(gString, gGxtString);
-        CFont::PrintString(ScreenRight(DEFAULT_SCREEN_WIDTH * 0.8f), ScreenBottom(DEFAULT_SCREEN_HEIGHT * 0.8f), gGxtString);
-
-        for (ScanLine = 0; ScanLine < RsGlobal.screenHeight; ScanLine += 4)
-        {
-            rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
-            rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
-            CSprite2d::Draw2DPolygon(0.0f, ScanLine, RsGlobal.screenWidth, ScanLine, 0.0f, ScanLine + 1, RsGlobal.screenWidth, ScanLine + 1, CRGBA(0, 100, 0, 100));
-
-            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-            CSprite2d::Draw2DPolygon(0.0f, ScanLine + 2, RsGlobal.screenWidth, ScanLine + 2, 0.0f, ScanLine + 3, RsGlobal.screenWidth, ScanLine + 3, CRGBA(0, 0, 0, 150));
-        }
-
-        BarPos = (CTimer::GetTimeInMilliseconds() & 2047) * ((RsGlobal.screenHeight + 70.0f) / 2048.0f);
-        BarPos -= 70.0f;
-
-        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-        CSprite2d::Draw2DPolygon(0.0f, BarPos, RsGlobal.screenWidth, BarPos, 0.0f, BarPos + 70.0f, RsGlobal.screenWidth, BarPos + 70.0f, CRGBA(0, 100, 0, 60));
-    }
-
-    if (bLiftCam)
-    {
-        int32 ScanLine, BarPos;
-
-        CFont::SetScale(ScreenSizeX(1.5f), ScreenSizeY(1.5f));
-        CFont::SetBackground(false, false);
-        CFont::SetOrientation(FO_LEFT);
-        CFont::SetProportional(true);
-        CFont::SetColor(CRGBA(100, 100, 100, 200));
-        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-
-        for (ScanLine = 0; ScanLine < RsGlobal.screenHeight; ScanLine += 4)
-        {
-            rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
-            rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
-            CSprite2d::Draw2DPolygon(0.0f, ScanLine, RsGlobal.screenWidth, ScanLine, 0.0f, ScanLine + 1, RsGlobal.screenWidth, ScanLine + 1, CRGBA(100, 100, 100, 100));
-
-            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-            CSprite2d::Draw2DPolygon(0.0f, ScanLine + 2, RsGlobal.screenWidth, ScanLine + 2, 0.0f, ScanLine + 3, RsGlobal.screenWidth, ScanLine + 3, CRGBA(0, 0, 0, 150));
-        }
-
-        BarPos = (CTimer::GetTimeInMilliseconds() & 2047) * ((RsGlobal.screenHeight + 70.0f) / 2048.0f);
-        BarPos -= 70.0f;
-
-        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-        CSprite2d::Draw2DPolygon(0.0f, BarPos, RsGlobal.screenWidth, BarPos, 0.0f, BarPos + 70.0f, RsGlobal.screenWidth, BarPos + 70.0f, CRGBA(100, 100, 100, 60));
-
-        for (int32 C = 0; C < 200; C++)
-        {
-            int32 X = CGeneral::GetRandomNumber() % RsGlobal.screenWidth;
-            int32 Y = CGeneral::GetRandomNumber() % RsGlobal.screenHeight;
-
-            CSprite2d::DrawRect(CRect(X, Y, X + 20, Y + 2), CRGBA(255, 255, 255, 64));
-        }
-    }
-
-    if (bSnapShotActive)
-    {
-        TheCamera.Cams[TheCamera.ActiveCam].AlphaSpeed = 0.0f;
-        TheCamera.Cams[TheCamera.ActiveCam].BetaSpeed = 0.0f;
-
-        uint32 Flash;
-
-        if (++SnapShotFrames > 20)
-        {
-            bSnapShotActive = false;
-            CTimer::SetTimeScale(1.0f);
-        }
-        else
-        {
-            CTimer::SetTimeScale(0.0f);
-
-            if (SnapShotFrames < 10)
-            {
-                Flash = 255 - SnapShotFrames * 255 / 10;
-                Flash *= 0.65f;
-
-                rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
-                rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
-                CSprite2d::Draw2DPolygon(0.0f, 0.0f, RsGlobal.screenWidth, 0.0f, 0.0f, RsGlobal.screenHeight, RsGlobal.screenWidth, RsGlobal.screenHeight,
-                                         CRGBA(Flash, Flash, Flash, Flash));
-                rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-                rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-            }
-        }
-    }
 }
 
 void CBulletTraces::Init()
