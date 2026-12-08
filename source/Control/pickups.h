@@ -6,7 +6,6 @@
 #include "../Weapons/WeaponInfo.h"
 
 class CEntity;
-class CMsgPickup;
 class CObject;
 class CPlayerPed;
 class CVehicle;
@@ -73,8 +72,6 @@ public:
     void Remove();
     void GetRidOfObjects();
     void GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex);
-    void SendUpdateToClients();
-    void ProcessUpdateFromServer(CMsgPickup*);
     void ExtractAmmoFromPickup(CPlayerPed* pPlayerPed);
     void SetCoors(CVector NewCoordinates)
     {
@@ -140,14 +137,10 @@ public:
     static void ReInit();
     static void Update();
     static int32 GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uint32 ArgMonetaryValue, uint32 ArgMoneyPerDay, bool bPingOutOfPlayer, char* pString);
-    static int32 GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType, uint8 Type, uint32 Value, bool bPingOutOfPlayer, char* pString);
-    static bool TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, uint8 Type, uint32 Value, bool bPingOutOfPlayer);
     static int32 ModelForWeapon(eWeaponType WeaponType);
     static eWeaponType WeaponForModel(int32 MI);
     static bool IsPickUpPickedUp(int32 PickUpNum);
     static void RemovePickUp(int32 PickUpNum);
-    static int32 FindColourIndexForWeaponMI(int32);
-    static void RegisterLineEffect(CVector, uint8, uint8, uint8, float, float, bool, bool);
     static void DoPickUpEffects(CEntity* pEntity);
     static void DoMoneyEffects(CEntity* pEntity);
     static void DoMineEffects(CEntity* pEntity);
@@ -161,12 +154,8 @@ public:
     static int32 GetNewUniquePickupIndex(int32 ArrayIndex);
     static int32 GetUniquePickupIndex(int32 ArrayIndex);
     static int32 GetActualPickupIndex(int32 Index);
-    static bool Save();
-    static bool Load();
     static void CreateSomeMoney(CVector PickUpCoors, int32 Amount);
     static CPickup* FindPickUpForThisObject(CObject* pObj);
     static void RemoveUnnecessaryPickups(const CVector& Centre, float Radius);
-    static void SendUpdateToClients();
-    static void ProcessUpdateFromServer(uint8*);
     static bool PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType);
 };

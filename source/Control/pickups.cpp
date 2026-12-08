@@ -277,34 +277,6 @@ int32 CPickups::GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uin
     return GetNewUniquePickupIndex(FreeSlot);
 }
 
-int32 CPickups::GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType, uint8 Type, uint32 Value, bool bPingOutOfPlayer, char* pString)
-{
-    return GenerateNewOne(Coors, ModelForWeapon(WeaponType), Type, Value, 0, bPingOutOfPlayer, pString);
-}
-
-bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, uint8 Type, uint32 Value, bool bPingOutOfPlayer)
-{
-    int32 MI = ModelForWeapon(WeaponType);
-
-    int32 C;
-
-    for (C = 0; C < NUMPICKUPS; C++)
-    {
-        if (aPickUps[C].Type == Type)
-        {
-            if (aPickUps[C].MI == MI)
-            {
-                if ((aPickUps[C].GetCoors() - Coors).Magnitude() < 5.5f)
-                {
-                    aPickUps[C].MonetaryValue += Value;
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-
 int32 CPickups::ModelForWeapon(eWeaponType WeaponType)
 {
     return CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD)->GetModelId();
