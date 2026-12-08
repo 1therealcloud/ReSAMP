@@ -152,7 +152,7 @@ bool CTaskSimpleFight::MakeAbortable(CPed* pPed, const int iPriority, const CEve
             }
             m_pIdleAnim = NULL;
         }
-        if (pPed && pPed->IsPlayer())
+        if (pPed)
         {
             pPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
             SetPlayerMoveAnim((CPlayerPed*)pPed);
@@ -195,7 +195,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
     {
         m_bIsFinished = true;
     }
-    else if (m_pIdleAnim == NULL && m_pAnim == NULL && (pPed->GetMoveState() <= PEDMOVE_WALK || !pPed->IsPlayer()))
+    else if (m_pIdleAnim == NULL && m_pAnim == NULL && pPed->GetMoveState() <= PEDMOVE_WALK)
     {
         m_nComboSet = GetAvailableComboSet(pPed, MCOMMAND_IDLE);
         m_pIdleAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 4.0f);
@@ -211,21 +211,16 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
 
     if (m_pAnim == NULL)
     {
-        if (pPed->IsPlayer() && m_nIdleCounter > m_nIdlePeriod && m_nNextCommand == MCOMMAND_IDLE && m_nComboSet == MCOMBO_IDLE)
+        if (m_nIdleCounter > m_nIdlePeriod && m_nNextCommand == MCOMMAND_IDLE && m_nComboSet == MCOMBO_IDLE)
             m_nNextCommand = MCOMMAND_END_SLOW;
 
         if ((m_nNextCommand != MCOMMAND_IDLE || m_nComboSet != MCOMBO_IDLE) && m_nLastCommand != MCOMMAND_END_RUNAWAY)
         {
             m_nComboSet = GetAvailableComboSet(pPed, m_nNextCommand);
-            if (pPed->IsPlayer())
-            {
-                if (m_nNextCommand >= MCOMMAND_MOVE_FWD && m_nNextCommand <= MCOMMAND_MOVE_RIGHT)
-                    SetPlayerMoveAnim((CPlayerPed*)pPed);
-                else
-                    StartAnim(pPed, ChooseAttackPlayer(pPed));
-            }
+            if (m_nNextCommand >= MCOMMAND_MOVE_FWD && m_nNextCommand <= MCOMMAND_MOVE_RIGHT)
+                SetPlayerMoveAnim((CPlayerPed*)pPed);
             else
-                StartAnim(pPed, ChooseAttackAI(pPed));
+                StartAnim(pPed, ChooseAttackPlayer(pPed));
         }
     }
     else
@@ -313,19 +308,16 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
                 if (m_nCurrentMove == MATTACK_1 || m_nCurrentMove == MATTACK_2)
                 {
                     m_nComboSet = GetAvailableComboSet(pPed, m_nNextCommand);
-                    if (pPed->IsPlayer())
-                        StartAnim(pPed, ChooseAttackPlayer(pPed));
-                    else
-                        StartAnim(pPed, m_nCurrentMove + 1);
+                    StartAnim(pPed, ChooseAttackPlayer(pPed));
                 }
                 else if (m_nCurrentMove == MATTACK_GROUND)
                 {
-                    if (pPed->IsPlayer() && ChooseAttackPlayer(pPed) == MATTACK_GROUND)
+                    if (ChooseAttackPlayer(pPed) == MATTACK_GROUND)
                         StartAnim(pPed, MATTACK_GROUND);
                 }
                 else if (m_nCurrentMove == MATTACK_MOVING)
                 {
-                    if (m_nComboSet == MCOMBO_CHAINSAW && pPed->IsPlayer())
+                    if (m_nComboSet == MCOMBO_CHAINSAW)
                     {
                         // deviation: rewound for a strike only once per 30 fps strike period, else held just past
                         // the hit so it doesn't strike, as at 30 fps
@@ -343,10 +335,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
                     else
                     {
                         m_nComboSet = GetAvailableComboSet(pPed, m_nNextCommand);
-                        if (pPed->IsPlayer())
-                            StartAnim(pPed, ChooseAttackPlayer(pPed));
-                        else
-                            StartAnim(pPed, m_nCurrentMove + 1);
+                        StartAnim(pPed, ChooseAttackPlayer(pPed));
                     }
                 }
             }
@@ -358,7 +347,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
         CVector vecDir = m_pTargetEntity->GetPosition() - pPed->GetPosition();
         pPed->m_fDesiredHeading = CMaths::ATan2(-vecDir.x, vecDir.y);
     }
-    else if (pPed->IsPlayer() && CCamera::m_bUseMouse3rdPerson && ((CPlayerPed*)pPed)->GetPadFromPlayer()->GetTarget())
+    else if (CCamera::m_bUseMouse3rdPerson && ((CPlayerPed*)pPed)->GetPadFromPlayer()->GetTarget())
     {
         CVector vecCamFwd = TheCamera.Cams[0].Front;
         pPed->m_fDesiredHeading = CMaths::ATan2(-vecCamFwd.x, vecCamFwd.y);
@@ -420,17 +409,10 @@ bool CTaskSimpleFight::BeHitWhileBlocking(CPed* pPed, CPed* pAttacker, int8 nAtt
 float CTaskSimpleFight::GetStrikeDamage(CPed* pPed)
 {
     float fStrikeDamage = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].aDamage[m_nCurrentMove];
-    if (pPed->IsPlayer())
-    {
-        if (pPed->GetPlayerData()->m_bAdrenaline)
-            fStrikeDamage = FIGHT_ADRENALINE_STRIKE_DAMAGE;
-        else
-            fStrikeDamage *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
-    }
-    else if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_BRASSKNUCKLE)
-        fStrikeDamage *= FIGHT_BRASSKNUCKLE_DAMAGE_MULT;
-    else if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
-        fStrikeDamage *= pPed->m_pPedStats->m_fAttackMult;
+    if (pPed->GetPlayerData()->m_bAdrenaline)
+        fStrikeDamage = FIGHT_ADRENALINE_STRIKE_DAMAGE;
+    else
+        fStrikeDamage *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
     return fStrikeDamage;
 }
 
@@ -472,7 +454,7 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
             m_nComboSet = MCOMBO_IDLE;
             m_nCurrentMove = 0;
             m_nContinueStrike = 0;
-            if (pPed->GetMoveState() < PEDMOVE_WALK || !pPed->IsPlayer())
+            if (pPed->GetMoveState() < PEDMOVE_WALK)
             {
                 m_nComboSet = GetAvailableComboSet(pPed, MCOMMAND_IDLE);
                 if (!m_pIdleAnim)
@@ -484,11 +466,8 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
                 {
                     m_pIdleAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup, ANIM_MELEE_IDLE, 8.0f);
                 }
-                if (pPed->IsPlayer())
-                {
-                    pPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
-                    SetPlayerMoveAnim((CPlayerPed*)pPed);
-                }
+                pPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
+                SetPlayerMoveAnim((CPlayerPed*)pPed);
                 m_nComboSet = MCOMBO_IDLE;
             }
             else
@@ -502,45 +481,6 @@ void CTaskSimpleFight::StartAnim(CPed* pPed, int nNewMove)
         case MCOMMAND_SHUFFLE_LEFT:
         case MCOMMAND_SHUFFLE_BACK:
         case MCOMMAND_SHUFFLE_RIGHT:
-            if (!pPed->IsPlayer())
-            {
-                m_nContinueStrike = 0;
-                m_nComboSet = MCOMBO_MOVE;
-                // m_nCurrentMove indexes the step anims here: 0 forward, 1 left, 2 back, 3 right (ANIM_STD_MELEE_FWD + n).
-                // A right shuffle gets 2, the back step (original bug, probably: right would be 3)
-                if (m_nNextCommand == MCOMMAND_SHUFFLE_FWD)
-                {
-                    m_nCurrentMove = 0;
-                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FIGHT_SHUFFLE_F, 8.0f);
-                }
-                else if (m_nNextCommand == MCOMMAND_SHUFFLE_BACK)
-                {
-                    m_nCurrentMove = 2;
-                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FIGHT_SHUFFLE_B, 8.0f);
-                }
-                else
-                {
-                    if (m_nNextCommand == MCOMMAND_SHUFFLE_LEFT)
-                        m_nCurrentMove = 1;
-                    else if (m_nNextCommand == MCOMMAND_SHUFFLE_RIGHT)
-                        m_nCurrentMove = 2;
-                    else
-                        m_nCurrentMove = m_nNextCommand - MCOMMAND_MOVE_FWD;
-                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)(ANIM_STD_MELEE_FWD + m_nCurrentMove), 8.0f);
-                }
-                if (m_nNextCommand == MCOMMAND_MOVE_FWD)
-                {
-                    m_pAnim->SetDeleteCallback(FinishMeleeAnimCB, this);
-                    m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-                }
-                else
-                {
-                    m_pAnim->ClearFlag(ABA_FLAG_ISLOOPED);
-                    m_pAnim->ClearFlag(ABA_FLAG_ISSYNCRONISED);
-                    m_pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
-                    m_pAnim->SetFinishCallback(FinishMeleeAnimCB, this);
-                }
-            }
             break;
         case MCOMMAND_BLOCK:
             m_nCurrentMove = 0;
@@ -775,8 +715,7 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* pPed, CPed* pHitPed, CVector& vecHitPo
             pPed->m_PedAudioEntity.AddAudioEvent(currentCombo.aAltHitSound[m_nCurrentMove], 0.0f, 1.0f, pHitPed, 0, 0, AE_DOUBLE_HIT_DELAYS_MS[m_nCurrentMove]);
     }
 
-    if (pPed->IsPlayer())
-        pPed->Say(CONTEXT_GLOBAL_FIGHT, 0, 1.0f, false, false, false);
+    pPed->Say(CONTEXT_GLOBAL_FIGHT, 0, 1.0f, false, false, false);
 
     int32 bloodChance;
     if (m_nComboSet == MCOMBO_BBALLBAT || m_nComboSet == MCOMBO_KNIFE || m_nComboSet == MCOMBO_GOLFCLUB || m_nComboSet == MCOMBO_SWORD || m_nComboSet == MCOMBO_CHAINSAW)
@@ -917,8 +856,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
     CEntity* ppCloseObjects[FIGHT_MAX_CLOSE_OBJECTS];
     int16 nNumObj = 0;
     CPed* pConnectWithPed = NULL;
-    if (pPed->IsPlayer())
-        CWorld::FindObjectsInRange(vec, FIGHT_CLOSE_OBJECTS_RANGE, true, &nNumObj, FIGHT_MAX_CLOSE_OBJECTS, ppCloseObjects, false, false, false, true, false);
+    CWorld::FindObjectsInRange(vec, FIGHT_CLOSE_OBJECTS_RANGE, true, &nNumObj, FIGHT_MAX_CLOSE_OBJECTS, ppCloseObjects, false, false, false, true, false);
 
     FightSetUpCol(currentCombo.aRadius[m_nCurrentMove]);
     CMatrix matTestStrike(pPed->GetMatrix());
@@ -1161,21 +1099,6 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed* pPed)
     return nChosenMove;
 }
 
-int16 CTaskSimpleFight::ChooseAttackAI(CPed* pPed)
-{
-    uint8 nCurrentComboFlags = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags;
-    if (m_nComboSet > MCOMBO_UNARMED_1 && m_nComboSet <= MCOMBO_UNARMED_4)
-        nCurrentComboFlags &= pPed->m_nExtraMeleeComboFlags;
-    float fRandAttack = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-    if (fRandAttack > FIGHT_PLAYER_ATTACK_3_ROLL && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_3))
-        return MATTACK_3;
-    else if (FindTargetOnGround(pPed) && (nCurrentComboFlags & MCOMBO_FLAG_GROUND_ATTACK))
-        return MATTACK_GROUND;
-    if (fRandAttack > 0.5f && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_2))
-        return MATTACK_2;
-    return MATTACK_1;
-}
-
 bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
 {
     if (!CLocalisation::KickingWhenDown())
@@ -1219,7 +1142,7 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
             return true;
     }
 
-    if (m_pTargetEntity == NULL && pPed->IsPlayer())
+    if (m_pTargetEntity == NULL)
     {
         // bDeadPed and bLivePed are unused: libGTASA's DWARF (1734/1735, const 0)
         bool bDeadPed = false;
@@ -1719,7 +1642,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* pPed)
                 else
                     vecTempTarget = m_pTargetEntity->GetPosition();
             }
-            else if (pPed->IsPlayer() && TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON)
+            else if (TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON)
                 TheCamera.Find3rdPersonCamTargetVector(ATTACK_CAM_TARGET_RANGE, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecTempStart, vecTempTarget);
             else
                 vecTempTarget = m_vecCoords;
@@ -2194,7 +2117,7 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* pPed, float fBlendDelta)
     if (bFoundAnim)
     {
         CPad* pPad;
-        if (pPed->IsPlayer() && (pPad = ((CPlayerPed*)pPed)->GetPadFromPlayer()) &&
+        if ((pPad = ((CPlayerPed*)pPed)->GetPadFromPlayer()) &&
             (pPad->GetPedWalkUpDown() > USE_GUN_PAD_WALK_THRESHOLD || pPad->GetPedWalkUpDown() < -USE_GUN_PAD_WALK_THRESHOLD ||
              pPad->GetPedWalkLeftRight() > USE_GUN_PAD_WALK_THRESHOLD || pPad->GetPedWalkLeftRight() < -USE_GUN_PAD_WALK_THRESHOLD))
         {
@@ -2304,20 +2227,13 @@ void CTaskSimpleUseGun::AimGun(CPed* pPed)
         }
         else
             posn = m_pTargetEntity->GetPosition();
-        if (!pPed->IsPlayer())
-            pPed->Say(CONTEXT_GLOBAL_TARGET, 0, 1.0f, false, false, false);
         if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
         {
             if (!m_armIkInUse || !m_lookIkInUse)
             {
                 int32 offsetBoneTag = -1;
                 if (m_pTargetEntity->GetIsTypePed())
-                {
-                    if (pPed->IsPlayer())
-                        offsetBoneTag = pPed->GetPlayerData()->m_nTargetBone;
-                    else
-                        offsetBoneTag = BONETAG_SPINE1;
-                }
+                    offsetBoneTag = pPed->GetPlayerData()->m_nTargetBone;
                 if (!m_lookIkInUse && m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
                 {
                     g_ikChainMan.LookAt("TaskUseGun", pPed, m_pTargetEntity, USE_GUN_LOOK_TIME, offsetBoneTag, NULL, true, LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY,
@@ -2386,10 +2302,8 @@ void CTaskSimpleUseGun::AimGun(CPed* pPed)
     }
     else if (m_vecCoords.x != 0.0f && m_vecCoords.y != 0.0f)
         pPed->m_ik.PointGunAtPosition(m_vecCoords, m_pAnim->GetBlendAmount());
-    else if (pPed->IsPlayer())
-        pPed->m_ik.PointGunInDirection(pPed->m_fCurrentHeading, pPed->GetPlayerData()->m_fLookPitch, false, m_pAnim->GetBlendAmount());
     else
-        pPed->m_ik.PointGunInDirection(pPed->m_fLookHeading, 0.0f, false, m_pAnim->GetBlendAmount());
+        pPed->m_ik.PointGunInDirection(pPed->m_fCurrentHeading, pPed->GetPlayerData()->m_fLookPitch, false, m_pAnim->GetBlendAmount());
     if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && pPed->m_nPedFlags.bLeftArmBlocked && g_ikChainMan.IsArmPointing(USE_GUN_LEFT_ARM, pPed))
         g_ikChainMan.AbortPointArm(USE_GUN_LEFT_ARM, pPed, 250);
 }
@@ -2476,14 +2390,11 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed* pPed)
                 fFireTime = pWeaponInfo->GetAnim2FireTime();
             if (m_pAnim->GetCurrentTime() > fFireTime && m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() <= fFireTime && m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
             {
-                if (pPed->IsPlayer())
-                {
-                    if (!m_bButtonReleased)
-                        m_nButtonCounter = CTimer::GetTimeInMilliseconds() - m_nButtonCounter;
-                    if (m_nButtonCounter > THROW_MAX_BUTTON_TIME)
-                        m_nButtonCounter = THROW_MAX_BUTTON_TIME;
-                    pPed->GetPlayerData()->m_fAttackButtonCounter = m_nButtonCounter * 50.0f / 1000.0f;
-                }
+                if (!m_bButtonReleased)
+                    m_nButtonCounter = CTimer::GetTimeInMilliseconds() - m_nButtonCounter;
+                if (m_nButtonCounter > THROW_MAX_BUTTON_TIME)
+                    m_nButtonCounter = THROW_MAX_BUTTON_TIME;
+                pPed->GetPlayerData()->m_fAttackButtonCounter = m_nButtonCounter * 50.0f / 1000.0f;
 
                 if (m_pTargetEntity)
                     m_vecTargetPos = m_pTargetEntity->GetPosition();
@@ -2857,7 +2768,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* pPed, const int iPriority, cons
         }
         if (pPed->GetPlayerData())
             pPed->GetPlayerData()->m_bFreeAiming = true;
-        if (pPed->IsPlayer() && ((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed())
+        if (((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed())
             ((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed()->bCanDoDriveBy = true;
         if (m_pAnim)
         {
@@ -2891,8 +2802,6 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
         MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
         return true;
     }
-    if (!pPed->IsPlayer())
-        pPed->m_nPedFlags.bTestForShotInVehicle = true;
     if (m_nRequiredAnimGroup == ANIM_STD_PED)
     {
         if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
@@ -2933,13 +2842,8 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
             }
             m_nRequiredAnimGroup = ANIM_GANG_DRIVEBY;
         }
-        if (!pPed->IsPlayer() && pPed->m_pWeaponClump == NULL)
-            pPed->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
     }
-    if (pPed->IsPlayer())
-        PlayerTarget(pPed);
-    else
-        LookForTarget(pPed);
+    PlayerTarget(pPed);
     if (m_nRequiredAnimGroup == ANIM_COP_DRIVEBY && pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         ((CBike*)pPed->m_pMyVehicle)->m_nFixLeftHand = true;
     if (ManageAnim(pPed))
@@ -3005,7 +2909,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
         m_nAttackTimer = CGeneral::GetRandomNumberInRange(GANG_DRIVEBY_MIN_ATTACK_TIME, (100 - m_nFrequencyPercentage) * GANG_DRIVEBY_ATTACK_TIME_PER_PERCENT);
     else
         m_nAttackTimer -= CTimer::GetTimeElapsedInMilliseconds();
-    if (pPed->IsPlayer() && m_nNextCommand < GCOMMAND_RELOAD)
+    if (m_nNextCommand < GCOMMAND_RELOAD)
     {
         m_nAttackTimer = 0;
         CPad* pPad = ((CPlayerPed*)pPed)->GetPadFromPlayer();
@@ -3048,8 +2952,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
     }
     if (m_nLastCommand != GCOMMAND_RELOAD && m_pAnim == NULL && (m_nLastCommand == GCOMMAND_END_NOW || m_nNextCommand == GCOMMAND_END_NOW))
         m_bIsFinished = true;
-    if (pPed->IsPlayer())
-        pPed->GetWeapon()->Update(pPed);
+    pPed->GetWeapon()->Update(pPed);
     const float fSpeedSqr =
         pPed->m_pMyVehicle->m_vecMoveSpeed.x * pPed->m_pMyVehicle->m_vecMoveSpeed.x + pPed->m_pMyVehicle->m_vecMoveSpeed.y * pPed->m_pMyVehicle->m_vecMoveSpeed.y;
     if (fSpeedSqr > GANG_DRIVEBY_TOO_FAST_SPEED_SQR)
@@ -3057,173 +2960,6 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
     else if (fSpeedSqr < GANG_DRIVEBY_BURN_RUBBER_SPEED_SQR)
         pPed->Say(CONTEXT_GLOBAL_CAR_DRIVEBY_BURN_RUBBER, 0, 1.0f, false, false, false);
     return false;
-}
-
-// The two abort-range tests and the single END_NOW condition are the original's (it tests m_bReachedAbortRange again
-// after the first test fails), which Android's nested form doesn't give. The three side styles fall through into each
-// other, each with its own test of m_nRequiredAnim (the original has three `cmp [esi + 24h], edi; jne` to one shared
-// side test, with ANIM_STD_NUM in edi), and the side test is two ifs (`== 1`, then `== 3`); Android's text for them is
-// 83 to 93 masked instructions off. The DWARF inlines CPed::GetHealth at the ped's health test, and the second
-// switch's anims are if/else, as libGTASA's rows have them.
-// The original keeps DRIVEBY_FIXED_RHS's own `mov al, 3; jmp` right after the table jump, which needs its jump to be
-// the first in the switch end's jump list, ahead of START_FROM_RHS's and the AI_SIDE `nChooseLR == 1` arm's copies,
-// with FIXED_LHS's copy merged before it (docs/symptoms/2026-11-14-2316-*, 2026-11-15-2022-*): see #2686.
-void CTaskSimpleGangDriveBy::LookForTarget(CPed* pPed)
-{
-    float GANG_DRIVEBY_RANGE = m_pWeaponInfo->GetWeaponRange();
-    CVector vecDelta;
-    if (m_pTargetEntity)
-        vecDelta = m_pTargetEntity->GetMatrix() * m_vecCoords - pPed->GetPosition();
-    else
-        vecDelta = m_vecCoords - pPed->GetPosition();
-    float fRangeToTarget = vecDelta.Magnitude();
-    float fAngleToTarget = CMaths::ATan2(-vecDelta.x, vecDelta.y);
-    fAngleToTarget -= pPed->m_pMyVehicle->GetHeading();
-    if (fAngleToTarget > PI)
-        fAngleToTarget -= TWOPI;
-    else if (fAngleToTarget < -PI)
-        fAngleToTarget += TWOPI;
-    m_bInRangeToShoot = false;
-    m_bInWeaponRange = fRangeToTarget < GANG_DRIVEBY_RANGE;
-    if (!m_bReachedAbortRange && fRangeToTarget < m_fAbortRange)
-        m_bReachedAbortRange = true;
-    else if (m_bReachedAbortRange && fRangeToTarget > m_fAbortRange)
-    {
-        m_nNextCommand = GCOMMAND_END_NOW;
-        return;
-    }
-    if (m_pTargetEntity && ((m_pTargetEntity->GetIsTypePed() && ((CPed*)m_pTargetEntity)->GetHealth() <= 0.0f) ||
-                            (m_pTargetEntity->GetIsTypeVehicle() && ((CVehicle*)m_pTargetEntity)->m_nHealth <= 0.0f)))
-    {
-        m_nNextCommand = GCOMMAND_END_NOW;
-        return;
-    }
-    CVector vecTempTarget = vecDelta + pPed->GetPosition();
-    if (!LineOfSightClearForAttack(pPed, vecTempTarget))
-    {
-        m_bInRangeToShoot = false;
-        return;
-    }
-    int8 nChooseSide = -1;
-    int8 nChooseLR = 0;
-    int8 nChooseFB = 0;
-    if (m_nDrivebyStyle != DRIVEBY_FIXED_LHS && m_nDrivebyStyle != DRIVEBY_FIXED_RHS && m_nDrivebyStyle != DRIVEBY_FIXED_FWD && m_nDrivebyStyle != DRIVEBY_FIXED_BAK)
-    {
-        float fAngle = fAngleToTarget + PI / 4.0f;
-        if (fAngle < 0.0f)
-            fAngle += TWOPI;
-        nChooseSide = (int32)(fAngle / HALFPI);
-        if (fAngleToTarget > PI / 12.0f && fAngleToTarget < 11.0f * (PI / 12.0f))
-            nChooseLR = -1;
-        else if (fAngleToTarget < -(PI / 12.0f) && fAngleToTarget > -11.0f * (PI / 12.0f))
-            nChooseLR = 1;
-        if (fAngleToTarget < 5.0f * (PI / 12.0f) && fAngleToTarget > -5.0f * (PI / 12.0f))
-            nChooseFB = -1;
-        else if (fAngleToTarget > 7.0f * (PI / 12.0f) && fAngleToTarget < -7.0f * (PI / 12.0f))
-            nChooseFB = 1;
-    }
-    int8 nChosenFireDirection = -1;
-    switch (m_nDrivebyStyle)
-    {
-        // FAKEMATCH (#2686): FIXED_RHS written ahead of FIXED_LHS, and leaving by a goto to AI_SIDE's break. cl 13's
-        // cross-jumper keeps FIXED_RHS's `= 3` copy (the original's 62793c) only when its jump is first in the switch
-        // end's list; a copy right after the table jump is deleted as the later jump of a pair, and a direct break always
-        // comes behind the threaded groups, so only a jump written at AI_SIDE's join gets there (cfl, c13). Plain breaks
-        // in any order, braces, a block local or do/while(0) (inert in cl 13) are 393 bytes off from +32a; a `return`
-        // case only works where the switch ends the function, and a second switch follows. libGTASA's rows can't show the
-        // fixed cases (clang merged them): #2686 7206765567
-        case DRIVEBY_FIXED_RHS:
-            nChosenFireDirection = 3;
-            goto rhs_join;
-        case DRIVEBY_FIXED_LHS:
-            nChosenFireDirection = 1;
-            break;
-        case DRIVEBY_START_FROM_LHS:
-            if (m_nRequiredAnim == ANIM_STD_NUM)
-            {
-                nChosenFireDirection = 1;
-                break;
-            }
-            // falls through: with an anim already chosen all three styles share the side test below
-        case DRIVEBY_START_FROM_RHS:
-            if (m_nRequiredAnim == ANIM_STD_NUM)
-            {
-                nChosenFireDirection = 3;
-                break;
-            }
-            // falls through
-        case DRIVEBY_AI_SIDE:
-            if (m_nRequiredAnim == ANIM_STD_NUM)
-            {
-                if (nChooseLR == -1)
-                    nChosenFireDirection = 1;
-                else if (nChooseLR == 1)
-                    nChosenFireDirection = 3;
-            }
-            else if (nChooseSide == 1)
-                nChosenFireDirection = nChooseSide;
-            else if (nChooseSide == 3)
-                nChosenFireDirection = nChooseSide;
-        rhs_join: // FAKEMATCH (#2686)
-            break;
-        case DRIVEBY_FIXED_FWD:
-            nChosenFireDirection = 0;
-            break;
-        case DRIVEBY_FIXED_BAK:
-            nChosenFireDirection = 2;
-            break;
-        case DRIVEBY_AI_FWD_BAK:
-            if (m_nRequiredAnim == ANIM_STD_NUM)
-            {
-                if (nChooseFB == -1)
-                    nChosenFireDirection = 0;
-                else if (nChooseFB == 1)
-                    nChosenFireDirection = 2;
-            }
-            else if (nChooseSide == 0)
-                nChosenFireDirection = nChooseSide;
-            else if (nChooseSide == 2)
-                nChosenFireDirection = nChooseSide;
-            break;
-        case DRIVEBY_AI_ALL_DIRN:
-            nChosenFireDirection = nChooseSide;
-            break;
-    }
-    switch (nChosenFireDirection)
-    {
-        case 0:
-            if (m_bSeatRHS)
-                m_nRequiredAnim = ANIM_GANGDB_FWD_RHS;
-            else
-                m_nRequiredAnim = ANIM_GANGDB_FWD_LHS;
-            if (fRangeToTarget < GANG_DRIVEBY_RANGE && fAngleToTarget >= -PI / 4.0f && fAngleToTarget <= PI / 4.0f)
-                m_bInRangeToShoot = true;
-            break;
-        case 1:
-            if (m_bSeatRHS)
-                m_nRequiredAnim = ANIM_GANGDB_ROOF_RHS;
-            else
-                m_nRequiredAnim = ANIM_GANGDB_WINDOW_LHS;
-            if (fRangeToTarget < GANG_DRIVEBY_RANGE && fAngleToTarget >= PI / 4.0f && fAngleToTarget <= 3.0f * PI / 4.0f)
-                m_bInRangeToShoot = true;
-            break;
-        case 2:
-            if (m_bSeatRHS)
-                m_nRequiredAnim = ANIM_GANGDB_BAK_RHS;
-            else
-                m_nRequiredAnim = ANIM_GANGDB_BAK_LHS;
-            if (fRangeToTarget < GANG_DRIVEBY_RANGE && (fAngleToTarget >= -3.0f * PI / 4.0f || fAngleToTarget <= 3.0f * PI / 4.0f))
-                m_bInRangeToShoot = true;
-            break;
-        case 3:
-            if (m_bSeatRHS)
-                m_nRequiredAnim = ANIM_GANGDB_WINDOW_RHS;
-            else
-                m_nRequiredAnim = ANIM_GANGDB_ROOF_LHS;
-            if (fRangeToTarget < GANG_DRIVEBY_RANGE && fAngleToTarget >= -3.0f * PI / 4.0f && fAngleToTarget <= -PI / 4.0f)
-                m_bInRangeToShoot = true;
-            break;
-    }
 }
 
 void CTaskSimpleGangDriveBy::PlayerTarget(CPed* pPed)
@@ -3282,7 +3018,7 @@ void CTaskSimpleGangDriveBy::PlayerTarget(CPed* pPed)
         TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_FROMCAR, 0, 0);
     if (pPed->GetPlayerData())
         pPed->GetPlayerData()->m_bFreeAiming = true;
-    if (pPed->IsPlayer() && ((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed())
+    if (((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed())
         ((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed()->bCanDoDriveBy = false;
 }
 
@@ -3325,8 +3061,6 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed* pPed)
             m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
             m_nLastCommand = GCOMMAND_AIM;
             m_nNextCommand = GCOMMAND_NONE;
-            if (!pPed->IsPlayer())
-                m_nAttackTimer = GANG_DRIVEBY_AIM_ATTACK_TIME;
         }
         else
         {
@@ -3350,20 +3084,13 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* pPed)
     float fOffset, fSideFrac;
     CVector vecShot, vecOffset;
     vecOffset = vec - pPed->m_pMyVehicle->GetPosition();
-    if (pPed->IsPlayer())
-    {
-        float fRange = ATTACK_CAM_TARGET_RANGE;
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
-            return;
-        CVector vecStart;
-        TheCamera.Find3rdPersonCamTargetVector(fRange, vec, vecStart, vecShot);
-        vecShot -= vec;
-        pPed->GetPlayerData()->m_fAttackButtonCounter = 0.0f;
-    }
-    else if (m_pTargetEntity)
-        vecShot = m_pTargetEntity->GetMatrix() * m_vecCoords - vec;
-    else
-        vecShot = m_vecCoords - vec;
+    float fRange = ATTACK_CAM_TARGET_RANGE;
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
+        return;
+    CVector vecStart;
+    TheCamera.Find3rdPersonCamTargetVector(fRange, vec, vecStart, vecShot);
+    vecShot -= vec;
+    pPed->GetPlayerData()->m_fAttackButtonCounter = 0.0f;
     vecShot.Normalise();
     if ((m_pAnim && (m_pAnim->GetAnimId() == ANIM_GANGDB_WINDOW_LHS || m_pAnim->GetAnimId() == ANIM_GANGDB_ROOF_RHS)) || m_nFakeShootDirn == 1)
     {
@@ -3437,25 +3164,11 @@ void CTaskSimpleGangDriveBy::AimGun(CPed* pPed)
 {
     pPed->m_ik.ClearFlag(PEDIK_USE_ARM);
     CVector vecAimAt(0.0f, 0.0f, 0.0f);
-    if (pPed->IsPlayer())
-    {
-        float fRange = ATTACK_CAM_TARGET_RANGE;
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
-            return;
-        CVector vecStart;
-        TheCamera.Find3rdPersonCamTargetVector(fRange, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecStart, vecAimAt);
-    }
-    else if (m_pTargetEntity)
-    {
-        if (m_vecCoords.x != 0.0f || m_vecCoords.y != 0.0f || m_vecCoords.z != 0.0f)
-            vecAimAt = m_pTargetEntity->GetMatrix() * m_vecCoords;
-        else if (m_pTargetEntity->GetIsTypePed())
-            ((CPed*)m_pTargetEntity)->GetBonePosition(vecAimAt, BONETAG_SPINE1, false);
-        else
-            vecAimAt = m_pTargetEntity->GetPosition();
-    }
-    else if (m_vecCoords.x != 0.0f || m_vecCoords.y != 0.0f || m_vecCoords.z != 0.0f)
-        vecAimAt = m_vecCoords;
+    float fRange = ATTACK_CAM_TARGET_RANGE;
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
+        return;
+    CVector vecStart;
+    TheCamera.Find3rdPersonCamTargetVector(fRange, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecStart, vecAimAt);
     CVector vecAimFrom(0.0f, 0.0f, 0.0f);
     pPed->GetBonePosition(vecAimFrom, BONETAG_R_UPPERARM, false);
     vecAimFrom.x = pPed->GetPosition().x;
@@ -3497,25 +3210,6 @@ void CTaskSimpleGangDriveBy::AimGun(CPed* pPed)
         desiredPitch *= -1.0f;
     }
     pPed->m_ik.PointGunInDirection(desiredYaw, desiredPitch, bApplyPitchToRoll, -1.0f);
-}
-
-bool CTaskSimpleGangDriveBy::LineOfSightClearForAttack(CPed* pPed, CVector& vecTarget)
-{
-    if (CTimer::GetTimeInMilliseconds() > m_nLOSCheckTime)
-    {
-        m_nLOSBlocked = false;
-        if (m_pTargetEntity)
-        {
-            CVector vecGunPos = pPed->GetPosition() + CVector(0.0f, 0.0f, GANG_DRIVEBY_LOS_GUN_HEIGHT);
-            CWorld::pIgnoreEntity = m_pTargetEntity;
-            if (!CWorld::GetIsLineOfSightClear(vecGunPos, vecTarget, true, false, false, false, false, true, false))
-                m_nLOSBlocked = true;
-            CWorld::pIgnoreEntity = NULL;
-        }
-        m_nLOSCheckTime =
-            CTimer::GetTimeInMilliseconds() + GANG_DRIVEBY_LOS_CHECK_TIME + CGeneral::GetRandomNumberInRange(-GANG_DRIVEBY_LOS_CHECK_JITTER, GANG_DRIVEBY_LOS_CHECK_JITTER);
-    }
-    return !m_nLOSBlocked;
 }
 
 void CTaskSimpleGangDriveBy::FinishAnimGangDriveByCB(CAnimBlendAssociation* pAnim, void* pData)

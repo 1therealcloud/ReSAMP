@@ -29,11 +29,6 @@ class CVehicle;
 #define ATTACK_ANIM_BLENDED_IN 0.9f
 #define ATTACK_CAM_TARGET_RANGE 20.0f
 #define ATTACK_GUN_HEIGHT 0.7f
-#define ATTACK_BURST_LENGTH 5
-#define ATTACK_PAUSE_TIME 100
-#define ATTACK_SEEK_TIME 50000
-#define ATTACK_SEEK_PERIOD 1000
-#define ATTACK_MELEE_GIVE_UP_TIME 3000
 // tMeleeComboSet's per-move arrays: one entry for each eMeleeAttacks move, MATTACK_1 to MATTACK_MOVING
 #define MELEE_NUM_ATTACKS 5
 // CTaskSimpleFight: the longest idle period, the chainsaw's step back from its fire time, the facing a block needs,
@@ -46,12 +41,9 @@ class CVehicle;
 #define FIGHT_CHAINSAW_STRIKE_PERIOD_MS 67
 #define FIGHT_BLOCK_MIN_FACING_DOT 0.3f // an attacker less in front breaks the block
 #define FIGHT_ADRENALINE_STRIKE_DAMAGE 50.0f
-#define FIGHT_BRASSKNUCKLE_DAMAGE_MULT 1.5f
 #define FIGHT_PLAYER_MIN_MOVE 0.1f // the player's fight movement below this stops the move anims
 #define FIGHT_BLOCKED_HIT_VOLUME_DROP 9.0f
 #define FIGHT_DOUBLE_HIT_SECOND_DELAY_MULT 2.8f
-#define FIGHT_HIT_NOISE_LEVEL 55.0f
-#define FIGHT_MISS_NOISE_LEVEL 40.0f
 #define FIGHT_NUM_BLOOD 8
 #define FIGHT_NUM_BLOOD_WEAPON 16 // a bat's, knife's, club's, sword's or chainsaw's
 #define FIGHT_BLOOD_WEAPON_SPEED_MULT 1.5f
@@ -67,26 +59,11 @@ class CVehicle;
 #define FIGHT_MAX_CLOSE_OBJECTS 16
 #define FIGHT_CLOSE_OBJECTS_RANGE 5.0f
 #define FIGHT_LONG_STRIKE_STEP 1.5f // times the move's radius
-#define FIGHT_PLAYER_ATTACK_3_ROLL 0.8f
 #define FIGHT_GROUND_TARGET_SIDE_MARGIN 0.2f
 #define FIGHT_GROUND_TARGET_FWD_MARGIN 0.4f
 #define FIGHT_GROUND_TARGET_TORSO_DROP 0.2f // a torso this far below the attacker is on the ground
 // CTaskSimpleFightingControl: the collision events' abort test, the default shoot rate (as an int and as the float
 // rates are scaled by), the next attack's random time, the shuffle and side step rolls and the range tests
-#define FIGHT_CONTROL_COLLISION_ABORT_DOT 0.707f
-#define FIGHT_CONTROL_DEFAULT_SHOOT_RATE 40
-#define FIGHT_CONTROL_SHOOT_RATE_SCALE 40.0f
-#define FIGHT_CONTROL_ATTACK_TIME_RAND_MIN 0.25f
-#define FIGHT_CONTROL_ATTACK_TIME_RAND_MAX 1.25f
-#define FIGHT_CONTROL_ATTACK_TIME_BASE 0.3f
-#define FIGHT_CONTROL_ATTACK_TIME_RATE_MULT 0.7f
-#define FIGHT_CONTROL_SHUFFLE_ROLL_MASK 15
-#define FIGHT_CONTROL_SIDESTEP_ROLL_MASK 63
-#define FIGHT_CONTROL_RANGE_TOLERANCE 0.1f
-#define FIGHT_CONTROL_MIN_RANGE 0.8f
-#define FIGHT_CONTROL_NUM_BOX_PLANES 4 // ComputeEntityBoundingBoxPlanes' four sides
-#define FIGHT_CONTROL_VEHICLE_RANGE 0.7f
-#define FIGHT_CONTROL_OBJECT_RANGE_TOLERANCE 0.3f
 // CTaskSimpleUseGun: no countdown running, the arms' ids for the IK, the pistol whip's fight idle period and head
 // height, the blend tests, the dead target's dot, the move control, the look time and the arm's cull distance
 #define USE_GUN_NO_COUNTDOWN 0xff
@@ -106,26 +83,10 @@ class CVehicle;
 #define USE_GUN_POINT_ARM_CULL_DIST 100.0f
 // CTaskSimpleGunControl: the use gun task's countdowns, no attack time set, the burst length from the shoot rate, the
 // next attack's random time and the range it backs off inside
-#define GUN_CONTROL_ABORT_COUNTDOWN_FRAMES 10
-#define GUN_CONTROL_URGENT_COUNTDOWN_FRAMES 2
-#define GUN_CONTROL_FINISH_COUNTDOWN_FRAMES 4
-#define GUN_CONTROL_NO_ATTACK_TIME 0xffffffff
-#define GUN_CONTROL_MAX_SHOOT_RATE 100
-#define GUN_CONTROL_BURST_SHOOT_RATE_MULT 4
-#define GUN_CONTROL_BURST_SHOOT_RATE_DIV 30
-#define GUN_CONTROL_ATTACK_TIME_RAND_MIN 0.75f
-#define GUN_CONTROL_ATTACK_TIME_RAND_MAX 1.25f
-#define GUN_CONTROL_SHOOT_RATE_SCALE 25.0f
-#define GUN_CONTROL_MOVE_BACK_RANGE_SQR 6.0f
 // CTaskSimpleThrowControl
 #define THROW_MAX_BUTTON_TIME 533
 #define THROW_HIGH_RANGE_SQR 100.0f // a target further away gets the high throw
 // CTaskSimpleBeHitWhileMoving, CTaskSimpleBeHit and CTaskSimpleChoking
-#define BE_HIT_WHILE_MOVING_PLAYER_FALL_ROLL_MASK 7
-#define BE_HIT_WHILE_MOVING_ROLLOUT_EXTRA_TIME 100.0f
-#define BE_HIT_WHILE_MOVING_FALL_EXTRA_TIME 500.0f
-#define BE_HIT_WHILE_MOVING_FALL_RAND_TIME 1000
-#define BE_HIT_WHILE_MOVING_NO_ANIM_FALL_TIME 1000
 #define BE_HIT_HARD_HIT_POWER 5
 #define BE_HIT_ATTACKED_SAY_DELAY 1000
 #define CHOKING_MIN_TIME 1000
@@ -136,63 +97,8 @@ class CVehicle;
 #define CHOKING_RESTART_ANIM_MIN_SPEED 0.8f
 #define CHOKING_RESTART_ANIM_MAX_SPEED 1.1f
 // CTaskComplexReactToAttack
-#define REACT_TO_ATTACK_KNOCKBACK_FORCE 5.0f
-#define REACT_TO_ATTACK_FALL_HEALTH 30.0f
-#define REACT_TO_ATTACK_FALL_DOWN_TIME 1000
 // CTaskComplexKillPedOnFoot and its stealth and melee tasks
-#define KILL_PED_GIVE_PISTOL_RANGE 5.0f
-#define KILL_PED_PISTOL_AMMO 1000
-#define KILL_PED_CAR_MOVING_SPEED 0.1f
-#define KILL_PED_DRIVE_TIME 2000
-#define KILL_PED_SIGNAL_MAX_PAUSE 1500
-#define KILL_PED_WAIT_FOR_SAFE_PAUSE_TIME 10000
-#define KILL_PED_PAUSE_TIME 2000
-#define KILL_PED_STEALTH_NOT_SEEN_Z 9999.9f // as a negative z, no position seen yet
-#define KILL_PED_STEALTH_LOST_TIME 5000
-#define KILL_PED_STEALTH_STAND_STILL_TIME 1000
-#define KILL_PED_MELEE_ATTACK_RANGE 8.0f
-#define KILL_PED_MELEE_STAND_STILL_TIME 2000
 // CTaskComplexKillPedOnFootArmed: cover, ducking, strafing, seeking, the leader's firing line and the line of sight
-#define KILL_PED_ARMED_NO_LOS_POS_Z 9999.0f // as a negative z, no position stored
-#define KILL_PED_ARMED_COVER_RANGE 30.0f
-#define KILL_PED_ARMED_COVER_RANGE_VS_GUN 6.0f
-#define KILL_PED_ARMED_DUCK_TIME 6000
-#define KILL_PED_ARMED_ATTACK_RANGE_FRAC_SQR 0.25f // of the target range squared
-#define KILL_PED_ARMED_POINT_BLANK_RANGE 3.0f
-#define KILL_PED_ARMED_SEEK_RANGE_FRAC 0.8f
-#define KILL_PED_ARMED_MAX_SEEK_RANGE 23.0f
-#define KILL_PED_ARMED_SEEK_DIST_FRAC 0.6f
-#define KILL_PED_ARMED_MAX_SEEK_DIST 20.0f
-#define KILL_PED_ARMED_AT_COVER_DIST 0.75f
-#define KILL_PED_ARMED_COVER_DUCK_RANGE 12.0f
-#define KILL_PED_ARMED_ROLL_MASK 3 // one in four
-#define KILL_PED_ARMED_COVER_DUCK_TIME 2500
-#define KILL_PED_ARMED_COVER_SHOOT_TIME 5000
-#define KILL_PED_ARMED_STRAFE_BACK_TIME 2500
-#define KILL_PED_ARMED_COVER_RANGE_FRAC 0.75f // of the weapon range
-#define KILL_PED_ARMED_MOVE_IN_RANGE 10.0f
-#define KILL_PED_ARMED_MOVE_IN_DIST 4.0f
-#define KILL_PED_ARMED_STRAFE_TIME 2000
-#define KILL_PED_ARMED_STRAFE_MIN_RANGE 5.0f
-#define KILL_PED_ARMED_STRAFE_CHECK_DIST 2.5f
-#define KILL_PED_ARMED_FIRING_LINE_WIDTH_SQR 4.0f
-#define KILL_PED_ARMED_FIRING_LINE_RANGE_SQR 100.0f
-#define KILL_PED_ARMED_DUCK_INTERVAL 2000
-#define KILL_PED_ARMED_DUCK_RANGE_SQR 400.0f
-#define KILL_PED_ARMED_STOP_TO_ATTACK_TIME 2000
-#define KILL_PED_ARMED_CHASE_ATTACK_TIME 2500
-#define KILL_PED_ARMED_MIN_RANGE 4.0f
-#define KILL_PED_ARMED_ROLL_INTERVAL 3000
-#define KILL_PED_ARMED_SHOOT_TIME_MIN 4000
-#define KILL_PED_ARMED_SHOOT_TIME_MAX 8000
-#define KILL_PED_ARMED_FLANK_DIST 1.5f
-#define KILL_PED_ARMED_CHASED_SAY_DELAY 3500
-#define KILL_PED_ARMED_LOS_CHECK_PERIOD 10000
-#define KILL_PED_ARMED_LOS_CHECK_PERIOD_INTERIOR 5000 // off the main map or in a mission
-#define KILL_PED_ARMED_LOS_MOVE_DIST_SQR 9.0f
-#define KILL_PED_ARMED_LOS_MOVE_DIST_SQR_LOW 4.0f // below eProcLevelHigh
-#define KILL_PED_ARMED_LOS_HEAD_OFFSET 0.1f
-#define KILL_PED_ARMED_LOS_DUCK_HEIGHT 0.25f
 // CTaskSimpleGangDriveBy
 #define GANG_DRIVEBY_LOS_CHECK_START_TIME 1000 // the first check's random delay
 #define GANG_DRIVEBY_RELOAD_ATTACK_TIME 2000
@@ -200,34 +106,12 @@ class CVehicle;
 #define GANG_DRIVEBY_ATTACK_TIME_PER_PERCENT 100
 #define GANG_DRIVEBY_TOO_FAST_SPEED_SQR 0.5f
 #define GANG_DRIVEBY_BURN_RUBBER_SPEED_SQR 0.01f
-#define GANG_DRIVEBY_AIM_ATTACK_TIME 100
 #define GANG_DRIVEBY_SHOT_CLEARANCE 0.2f // past the car's bounding box
 #define GANG_DRIVEBY_MIN_SHOT_SIDE_FRAC 0.1f
-#define GANG_DRIVEBY_LOS_GUN_HEIGHT 0.5f
-#define GANG_DRIVEBY_LOS_CHECK_JITTER 250
 // CTaskComplexDestroyCarMelee and CTaskComplexDestroyCarArmed
-#define DESTROY_CAR_MELEE_RESEEK_MARGIN 0.6f
-#define DESTROY_CAR_MELEE_RANGE_MARGIN 0.35f // past the car's bounding radius
-#define DESTROY_CAR_MELEE_TARGET_RADIUS 0.25f
-#define DESTROY_CAR_MELEE_SLOW_DOWN_DIST 0.5f
-#define DESTROY_CAR_ARMED_MIN_ARRIVE_RANGE 0.8f
-#define DESTROY_CAR_ARMED_ARRIVE_RANGE_FRAC 0.9f
-#define DESTROY_CAR_ARMED_ATTACK_RANGE_MULT 1.1f
-#define DESTROY_CAR_ARMED_FIRE_TIME 5000
 // CTaskComplexRoadRage: the weapon given (rolls out of 100), the cruise speed back in the car and the chase
-#define ROAD_RAGE_PISTOL_AMMO 2000
-#define ROAD_RAGE_MELEE_WEAPON_CHANCE 50
-#define ROAD_RAGE_BAT_ROLL 33
-#define ROAD_RAGE_GOLFCLUB_ROLL 66
-#define ROAD_RAGE_CRUISE_SPEED 10
-#define ROAD_RAGE_MAX_TARGET_DIST 20.0f
-#define ROAD_RAGE_SEEK_TIME 20000
 // CTaskComplexKillPedGroupOnFoot, CTaskSimpleStealthKill and CTaskComplexSeekCoverUntilTargetDead
-#define KILL_PED_GROUP_LOOK_ABOUT_MIN_TIME 3000
-#define KILL_PED_GROUP_LOOK_ABOUT_MAX_TIME 4000
 #define STEALTH_KILL_ANIM_WAIT_TIME 10000
-#define SEEK_COVER_RADIUS 1.5f // behind the cover ped
-#define SEEK_COVER_STAND_STILL_TIME 2000
 
 typedef struct
 {
@@ -422,7 +306,6 @@ private:
     void FightHitObj(CPed* pPed, CObject* pHitObj, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, uint8 nColSurfaceType);
     uint8 FightStrike(CPed* pPed, CVector& vec);
     int16 ChooseAttackPlayer(CPed* pPed);
-    int16 ChooseAttackAI(CPed* pPed);
     bool FindTargetOnGround(CPed* pPed);
 
 public:
@@ -726,11 +609,9 @@ public:
     void FireGun(CPed* pPed);
 
 private:
-    void LookForTarget(CPed* pPed);
     void PlayerTarget(CPed* pPed);
     bool ManageAnim(CPed* pPed);
     void AimGun(CPed* pPed);
-    bool LineOfSightClearForAttack(CPed* pPed, CVector& vecTarget);
 };
 
 // 0x20 bytes
