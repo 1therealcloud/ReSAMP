@@ -2103,10 +2103,6 @@ void CStreaming::ReadIniFile()
         {
             desiredNumVehiclesLoaded = atoi(pToken2);
         }
-        else if (!CGeneral::faststricmp(pToken1, "dontbuildpaths"))
-        {
-            bDontBuildPaths = true;
-        }
         else if (!CGeneral::faststricmp(pToken1, "pe_lightchangerate"))
         {
             CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = atof(pToken2);

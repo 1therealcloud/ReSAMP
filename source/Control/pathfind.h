@@ -13,44 +13,17 @@
 #define PATH_MAP_AREA_SIZE 750.0f
 #define PATH_MAP_HALF_WIDTH 3000.0f // same as WORLD_HALF_SIZE (World.h)
 
-// DoPathSearch's hash table of open nodes, by distance to the target modulo its size
-#define PF_HASH_TABLE_SIZE 512
-
-// A node given dynamic links has its adjacent nodes moved to a block of spare slots past its region's list
-#define PF_DYNAMIC_LINK_BLOCK_SIZE 12
-#define PF_NUM_SPARE_ADJ_NODES (CPathFind::MAX_NUM_DYNAMIC_LINKS * PF_DYNAMIC_LINK_BLOCK_SIZE)
-
 // The two node graphs a search can use
 #define PFGRAPH_CARS 0
 #define PFGRAPH_PEDS 1
 
-// A node's DistanceToTarget while no path search has reached it
-#define PF_DISTANCE_UNREACHED 0x7ffe
-
 #define EMPTY_NODE_REGION 0xffff
-#define EMPTY_LINK_ADDRESS 0xffff
 
-// Nodes' and links' coordinates and nodes' widths are stored in eighths of a unit: a Width over 8 is the width in
-// units, over 16 half of it
-#define PF_COORS_SCALE 8.0f
-
-// A node's Density's highest value (4 bits): interior nodes get it, and the ped creation draws its threshold below it
-#define PF_MAX_DENSITY 15
-
-// The path searches' distances: no cutoff (and larger than any distance found), the distance given back when there is
-// no path, and the closest-node searches' starting distance
+// a closest-node search with no cutoff (larger than any distance found)
 #define PF_HUGE_DIST 999999.9f
-#define PF_NO_PATH_DIST 100000.0f
-#define PF_NODE_SEARCH_START_DIST 10000.0f
-
-// DoPathSearch: it gives up this many nodes short of aNodesToBeCleared's end, and a backtracking step sets its
-// neighbour counter past any node's count to end the loop
-#define PF_CLEAR_LIST_MARGIN 50
-#define PF_NEIGHBOURS_DONE 29030
 
 // The closest-node searches: the scale on a node's distance, the weight of its height difference and of its distance
-// to its links, how far out (in rings of regions) FindNodeClosestToCoors looks and the nodes Find2NodesForCarCreation
-// takes
+// to its links, and how far out (in rings of regions) FindNodeClosestToCoors looks
 #define PF_CLOSEST_NODE_DIST_SCALE 0.3f
 #define PF_NODE_SEARCH_Z_WEIGHT 3.0f
 #define PF_CLOSEST_NODE_LINK_WEIGHT 0.2f
@@ -62,11 +35,8 @@
 #define PF_PLAYER_STREAM_RANGE 350.0f
 #define PF_EXTRA_STREAM_RANGE 300.0f
 
-
-class CMatrix;
-class CPathInfoForObject;
-class CTempNode;
-class CTempPathNode;
+// nodes*.dat's car path links, skipped: 14 bytes each
+#define PF_FILE_CAR_PATH_LINK_SIZE 14
 
 class CNodeAddress
 {
@@ -99,7 +69,6 @@ public:
     {
         return Region == EMPTY_NODE_REGION;
     }
-    bool IsInterior();
     bool operator==(const CNodeAddress& Other) const
     {
         return Region == Other.Region && Index == Other.Index;
@@ -108,71 +77,11 @@ public:
     {
         return Region != Other.Region || Index != Other.Index;
     }
-    bool operator<(const CNodeAddress& Other) const
-    {
-        return Region < Other.Region || (Region == Other.Region && Index < Other.Index);
-    }
 };
 
-class CLinkAddress
-{
-    uint16 Address;
-
-public:
-    CLinkAddress()
-    {
-        SetEmpty();
-    }
-    uint32 GetRegion() const
-    {
-        return Address >> 10;
-    }
-    uint32 GetIndex() const
-    {
-        return Address & 0x3ff;
-    }
-    void Set(uint32, uint32);
-    void SetEmpty()
-    {
-        Address = EMPTY_LINK_ADDRESS;
-    }
-    bool IsEmpty() const
-    {
-        return Address == EMPTY_LINK_ADDRESS;
-    }
-    bool operator==(const CLinkAddress& Other)
-    {
-        return Address == Other.Address;
-    }
-    bool operator!=(const CLinkAddress& Other)
-    {
-        return Address != Other.Address;
-    }
-};
-
+// nodes*.dat's node, less its two list pointers
 class CPathNode
 {
-public:
-    // SpecialFunction's values
-    enum
-    {
-        SPECIAL_NONE,
-        SPECIAL_PARKING_PARALLEL,
-        SPECIAL_PARKING_PERPENDICULAR,
-        SPECIAL_VALET,
-        SPECIAL_NIGHTCLUB,
-        SPECIAL_DELIVERIES,
-        SPECIAL_VALET_UNLOAD,
-        SPECIAL_NIGHTCLUB_UNLOAD,
-        SPECIAL_DRIVE_THROUGH,
-        SPECIAL_DRIVE_THROUGH_WINDOW,
-        SPECIAL_DELIVERIES_UNLOAD
-    };
-
-private:
-    CPathNode* pNext;
-    CPathNode* pPrevious;
-
 public:
     int16 CoorsX;
     int16 CoorsY;
@@ -195,127 +104,32 @@ public:
     uint8 Dummy : 2;
     uint8 Density : 4;
     uint8 SpecialFunction : 4;
-    CPathNode();
-    CPathNode* GetPrevious();
-    CPathNode* GetNext();
-    void SetPrevious(CPathNode* pPtr);
-    void SetNext(CPathNode* pPtr);
-    void SetCoors(float X, float Y, float Z)
-    {
-        CoorsX = X * 8.0f;
-        CoorsY = Y * 8.0f;
-        CoorsZ = Z * 8.0f;
-    }
-    void SetCoors(CVector);
     CVector GetCoors()
     {
         return CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f));
-    }
-    void GetCoors(CVector& v) const
-    {
-        v = CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f));
-    }
-};
-
-class CCarPathLink
-{
-public:
-    int16 CoorsX;
-    int16 CoorsY;
-    CNodeAddress Node1;
-    int8 DirXb;
-    int8 DirYb;
-    uint8 Width;
-    uint8 LanesTo : 3;
-    uint8 LanesFro : 3;
-    uint8 TrafficLightsNode1HasMoreNeighbours : 1;
-    uint8 Dummy1 : 1;
-    uint8 TrafficLightsCycle : 2;
-    uint8 BridgeLights : 1;
-    void SetCoorsX(float);
-    void SetCoorsY(float);
-    float GetCoorsX()
-    {
-        return (CoorsX / 8.0f);
-    }
-    float GetCoorsY()
-    {
-        return (CoorsY / 8.0f);
-    }
-    CVector GetCoors()
-    {
-        return CVector(GetCoorsX(), GetCoorsY(), 0.0f);
     }
 };
 
 class CPathFind
 {
 public:
-    enum
-    {
-        PF_MAXNUMNODES_INSEARCH = 5000,
-    };
-    uint8 ColourGroups[2];
-    CPathNode* apHashTable[512];
     CPathNode* pNodes[NUM_PATH_MAP_AREAS];
-    CCarPathLink* pLinks[NUM_PATH_MAP_AREAS];
     CNodeAddress* pAdjacentNodes[NUM_PATH_MAP_AREAS];
-    uint8* pAdjacentNodesDist[NUM_PATH_MAP_AREAS];
-    uint8* pAdjacentNodesFlags[NUM_PATH_MAP_AREAS];
-    // pAdjacentNodesFlags' bits
-    enum
-    {
-        ANFLAG_CROSSESROAD = 1,
-        ANFLAG_TRAFFICLIGHT,
-    };
-    CLinkAddress* pAdjacentLinks[NUM_PATH_MAP_AREAS];
-    CTempPathNode* pTNodes[NUM_PATH_MAP_AREAS];
     int32 NumNodes[NUM_PATH_MAP_AREAS];
     int32 NumNodesCarNodes[NUM_PATH_MAP_AREAS];
-    int32 NumNodesPedNodes[NUM_PATH_MAP_AREAS];
-    int32 NumCarPathLinks[NUM_PATH_MAP_AREAS];
-    int32 NumAdjNodesOnList[NUM_PATH_MAP_AREAS];
-    enum
-    {
-        MAX_NUM_DYNAMIC_LINKS = 16,
-    };
-    int32 NodesOnListDuringPathfinding;
-    bool bActiveRequestForRegions;
-    float RequestMinX;
-    float RequestMaxX;
-    float RequestMinY;
-    float RequestMaxY;
     CPathFind() {}
     void Init();
-    void SavePathFindData();
-    void TryToMergeExternalNode(float, float, float, CPathInfoForObject*, float, CTempNode*, int32, uint8);
-    void PreparePathDataForType(uint8, CTempNode*, float, CPathInfoForObject*, int32);
-    void RemoveNodeFromList(CPathNode* pNode);
-    void AddNodeToList(CPathNode* pNode, int32 Dist);
     float CalcDistToAnyConnectingLinks(CPathNode* pNode, CVector SearchCoors);
-    int16 FindHashValue(int32 Dist)
-    {
-        return Dist & (PF_HASH_TABLE_SIZE - 1);
-    }
-    void ArrangeOneNodeList(CPathInfoForObject*, int16);
     int32 FindXRegionForCoors(float X);
     int32 FindYRegionForCoors(float Y);
     float FindXCoorsForRegion(int32 Region);
     float FindYCoorsForRegion(int32 Region);
     void MarkRegionsForCoors(CVector Coors, float Range);
     void SetPathsNeededAtPosition(const CVector& posn);
-    void ReleaseRequestedNodes();
-    void ReInit();
-    void DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, int16* pNumNodesGiven, int32 NumNodesRequested,
-                      float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance, bool bDontGoAgainstTraffic,
-                      CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat);
     void FindNodeClosestInRegion(CNodeAddress* pNodeFound, uint16 Region, CVector SearchCoors, uint8 GraphType, float* pClosestDist, bool bIgnoreSwitchedOff,
-                                 bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors);
+                                 bool bIgnoreAlreadyFound, bool bBoatNodes);
     CNodeAddress FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
                                         bool bBoatNodes, bool bIgnoreInteriors);
-    int32 FindNodeNearCoors(CVector, uint8, float, float);
-    uint8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);
-    void LoadPathFindData(int32 Region);
     void LoadPathFindData(rw::Stream* pStream, int32 Region);
     void UnLoadPathFindData(int32 Region);
     void LoadSceneForPathNodes(CVector CenterCoors);
@@ -326,40 +140,10 @@ public:
     {
         return pNodes[Node.GetRegion()] != NULL;
     }
-    bool IsRegionLoaded(CLinkAddress Link)
-    {
-        return pNodes[Link.GetRegion()] != NULL;
-    }
     CPathNode* FindNodePointer(CNodeAddress Node)
     {
         return &pNodes[Node.GetRegion()][Node.GetIndex()];
     }
-    CCarPathLink* FindLinkPointer(CLinkAddress Link)
-    {
-        return &pLinks[Link.GetRegion()][Link.GetIndex()];
-    }
-    bool Save();
-    bool Load();
 };
 
 extern CPathFind ThePaths;
-extern CNodeAddress EmptyNodeAddress;
-// pathfind.cpp's (C linkage, as pathfind.cpp defines it)
-extern "C" bool bDontBuildPaths;
-
-inline CPathNode* CPathNode::GetPrevious()
-{
-    return pPrevious;
-}
-inline CPathNode* CPathNode::GetNext()
-{
-    return pNext;
-}
-inline void CPathNode::SetPrevious(CPathNode* pPtr)
-{
-    pPrevious = pPtr;
-}
-inline void CPathNode::SetNext(CPathNode* pPtr)
-{
-    pNext = pPtr;
-}
