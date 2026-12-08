@@ -408,6 +408,7 @@ void CScriptWorld::InitMain()
     CStats::SetStatValue(SEX_APPEAL_CLOTHES, 10.0f);
 
     CreatePlayer(CVector(1505.07f, -892.11f, 58.73f));
+    CWorld::Players[0].pPed->SetHeadingDeg(262.0f);
     CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = TRUE;
 
     for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_mainEntryExitsOn); i++)
