@@ -254,7 +254,7 @@ static rw::bool32 s_mouseClipped;
 static rw::bool32 s_mouseCentred;
 // frames in a row that didn't centre the cursor
 static int s_framesNotCentred;
-// windowed, after a focus change or the switch to it: the mouse is held only after a click in the client area
+// focus came with the cursor on the frame: the mouse is held only after a click in the client area
 static rw::bool32 s_awaitClientClick;
 // the buttons pressed since the last DInput8_GetMouseState
 static SDL_MouseButtonFlags s_mouseButtonsPressed;
@@ -859,8 +859,6 @@ void ToggleWindowedMode()
         PlatClearWindowTopmost(s_window);
         SDL_SetWindowPosition(s_window, rect.x, rect.y);
         SDL_SetWindowSize(s_window, rect.w, rect.h);
-        // the mouse waits for a click in the window, as after a focus change
-        s_awaitClientClick = TRUE;
         SDL_ShowWindow(s_window);
         SDL_RestoreWindow(s_window);
         SDL_SyncWindow(s_window);
@@ -2598,8 +2596,10 @@ static void HandleEvent(const SDL_Event& event)
             SendGuiMessage(WM_ACTIVATEAPP, TRUE, 0);
             SendGuiMessage(WM_SETFOCUS, 0, 0);
             s_focusLostTicks = 0;
-            // deviation: windowed, the mouse is taken only by a click in the window, not by the focus
-            s_awaitClientClick = IsWindowedMode();
+#if !defined(_WIN32)
+            // a click on the frame (no size move callback here) mustn't grab the mouse
+            s_awaitClientClick = !IsCursorInClientArea();
+#endif
             if (s_appInactive)
                 WindowFocused(true);
             else
