@@ -68,8 +68,11 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 
 // RenderWare's UV animation and MatFX plugins
 
+uint32 CEntity::ms_nBoundsGeneration = 1;
+
 CEntity::CEntity()
 {
+    m_nBoundCacheGen = 0;
     SetType(ENTITY_TYPE_NOTHING);
     m_info.nStatus = STATUS_ABANDONED;
     m_nFlags.bUsesCollision = false;
@@ -903,11 +906,31 @@ bool CEntity::GetIsTouching(CEntity* pEntity) const
     return (vecCentreA - vecCentreB).MagnitudeSqr() < radius * radius;
 }
 
+void CEntity::UpdateBoundCache() const
+{
+    if (m_nBoundCacheGen == ms_nBoundsGeneration && m_nBoundCacheModel == m_nModelIndex)
+        return;
+
+    m_nBoundCacheGen = ms_nBoundsGeneration;
+    m_nBoundCacheModel = m_nModelIndex;
+    GetBoundCentre(m_vecBoundCentreCache);
+    m_fBoundRadiusCache = GetBoundRadius();
+}
+
 bool CEntity::GetIsTouching(const CVector& centre, float radius) const
 {
     CVector vecCentreB;
-    GetBoundCentre(vecCentreB);
-    radius += GetBoundRadius();
+    if (GetIsPhysical())
+    {
+        GetBoundCentre(vecCentreB);
+        radius += GetBoundRadius();
+    }
+    else
+    {
+        UpdateBoundCache();
+        vecCentreB = m_vecBoundCentreCache;
+        radius += m_fBoundRadiusCache;
+    }
     vecCentreB -= centre;
     return vecCentreB.MagnitudeSqr() < radius * radius;
 }
@@ -934,6 +957,7 @@ void CEntity::Add()
 
 void CEntity::Add(const CRect& unclippedRect)
 {
+    m_nBoundCacheGen = 0;
     CRect clippedRect = unclippedRect;
 
     if (clippedRect.left < -WORLD_HALF_SIZE)
@@ -1003,6 +1027,7 @@ void CEntity::Add(const CRect& unclippedRect)
 
 void CEntity::Remove()
 {
+    m_nBoundCacheGen = 0;
     CRect unclippedRect = GetBoundRect();
     CRect clippedRect = unclippedRect;
 

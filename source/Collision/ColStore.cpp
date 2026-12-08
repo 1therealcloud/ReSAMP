@@ -147,6 +147,7 @@ bool CColStore::LoadCol(int32 index, uint8* pBuffer, int32 size)
 
         if (rt)
         {
+            CEntity::InvalidateAllBounds();
             pColDef->loaded = true;
             return true;
         }
@@ -161,6 +162,7 @@ void CColStore::RemoveCol(int32 index)
     ColDef* pColDef = ms_pColPool->GetSlot(index);
 
     pColDef->loaded = false;
+    CEntity::InvalidateAllBounds();
 
     for (int32 i = pColDef->firstModel; i <= pColDef->lastModel; i++)
     {

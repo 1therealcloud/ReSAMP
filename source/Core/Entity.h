@@ -113,7 +113,19 @@ public:
 
 protected:
     CEntity::CEntityInfo m_info; // 0x36
+    // optimisation: world bound sphere of a non-physical entity, valid while the generation and model match
+    mutable CVector m_vecBoundCentreCache;
+    mutable float m_fBoundRadiusCache;
+    mutable uint32 m_nBoundCacheGen;
+    mutable int16 m_nBoundCacheModel;
+    void UpdateBoundCache() const;
 public:
+    // bumped whenever col model bounds change
+    static uint32 ms_nBoundsGeneration;
+    static void InvalidateAllBounds()
+    {
+        ms_nBoundsGeneration++;
+    }
     CEntity();
     virtual ~CEntity();
     virtual void Add();

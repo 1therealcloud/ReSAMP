@@ -1,6 +1,7 @@
 #include "BaseModelInfo.h"
 
 #include "../Collision/ColModel.h"
+#include "../Core/Entity.h"
 #include "../Renderer/2DEffect.h"
 #include "../RwStuff/TxdStore.h"
 #include "ModelInfo.h"
@@ -73,6 +74,7 @@ void CBaseModelInfo::SetColModel(CColModel* pColModel, bool bOwnColModel)
 {
     m_pColModel = pColModel;
     SetOwnsColModel(bOwnColModel);
+    CEntity::InvalidateAllBounds();
 
     if (bOwnColModel)
     {

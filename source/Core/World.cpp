@@ -864,6 +864,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
                         pColModel->m_sphereBound.m_fRadius -= fConeRadius;
                         for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
                             pColData->m_pSphereArray[i].m_fRadius -= fConeRadius;
+                        CEntity::InvalidateAllBounds();
                     }
                 }
 
