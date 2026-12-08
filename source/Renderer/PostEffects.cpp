@@ -238,7 +238,6 @@ void CPostEffects::Initialise()
 
 void CPostEffects::Update()
 {
-    ZoneScoped;
     m_bRainEnable = CWeather::Rain > 0.0f;
     if (!pRasterFrontBuffer)
         SetupBackBufferVertex();
@@ -451,11 +450,17 @@ void CPostEffects::Render()
         return;
 
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
-    Scene.camera->endUpdate();
-    rw::Raster::pushContext(pRasterFrontBuffer);
-    Scene.camera->frameBuffer->renderFast(0, 0);
-    rw::Raster::popContext();
-    RsCameraBeginUpdate(Scene.camera);
+
+    // optimisation: the frame is copied only for the effects that sample it, the colour filter blends without it
+    bool bUnderWater = m_waterEnable || CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness();
+    if (m_bNightVision || m_bInfraredVision || m_bRadiosity || bUnderWater)
+    {
+        Scene.camera->endUpdate();
+        rw::Raster::pushContext(pRasterFrontBuffer);
+        Scene.camera->frameBuffer->renderFast(0, 0);
+        rw::Raster::popContext();
+        RsCameraBeginUpdate(Scene.camera);
+    }
 
     static float extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
     static int32 currentStrength;
@@ -584,7 +589,7 @@ void CPostEffects::Render()
     static float gfWaterGreen;
     float fWaterGreenMax = 24.0f;
 
-    if (m_waterEnable || CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+    if (bUnderWater)
     {
         float fDarknessMult = 1.0f;
 
@@ -1321,26 +1326,41 @@ void CPostEffects::SetFilterMainColour(rw::Raster* pRaster, rw::RGBA colour)
 
 void CPostEffects::ColourFilter(rw::RGBA col1, rw::RGBA col2)
 {
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+    // optimisation: the frame plus the frame times each colour's alpha-scaled rgb, as the two additive quads over a copy
+    // of the frame did, now dest-colour blended: a quad scales by 1+q, q up to 1, so one quad does 1+k1+k2 up to 2
+    // and a second the rest
+    uint8 c1[3], c2[3];
+    bool bSecond = false;
+    const uint8 rgb1[3] = {col1.red, col1.green, col1.blue};
+    const uint8 rgb2[3] = {col2.red, col2.green, col2.blue};
+    for (int32 i = 0; i < 3; i++)
+    {
+        float k = (rgb1[i] * col1.alpha + rgb2[i] * col2.alpha) / (255.0f * 255.0f);
+        float q1 = CMaths::Min(k, 1.0f);
+        float q2 = (k - q1) / (1.0f + q1);
+        c1[i] = (uint8)(q1 * 255.0f + 0.5f);
+        c2[i] = (uint8)(q2 * 255.0f + 0.5f);
+        bSecond |= c2[i] != 0;
+    }
+
     rw::SetRenderState(rw::FOGENABLE, FALSE);
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, pRasterFrontBuffer);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDDESTCOLOR);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
-    pe_vertex[0].setColor(col1.red, col1.green, col1.blue, col1.alpha);
-    pe_vertex[1].setColor(col1.red, col1.green, col1.blue, col1.alpha);
-    pe_vertex[2].setColor(col1.red, col1.green, col1.blue, col1.alpha);
-    pe_vertex[3].setColor(col1.red, col1.green, col1.blue, col1.alpha);
+    for (int32 i = 0; i < 4; i++)
+        pe_vertex[i].setColor(c1[0], c1[1], c1[2], 255);
     rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
 
-    pe_vertex[0].setColor(col2.red, col2.green, col2.blue, col2.alpha);
-    pe_vertex[1].setColor(col2.red, col2.green, col2.blue, col2.alpha);
-    pe_vertex[2].setColor(col2.red, col2.green, col2.blue, col2.alpha);
-    pe_vertex[3].setColor(col2.red, col2.green, col2.blue, col2.alpha);
-    rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+    if (bSecond)
+    {
+        for (int32 i = 0; i < 4; i++)
+            pe_vertex[i].setColor(c2[0], c2[1], c2[2], 255);
+        rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+    }
 
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
