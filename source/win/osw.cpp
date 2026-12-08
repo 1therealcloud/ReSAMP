@@ -734,25 +734,23 @@ static bool IsUnderDebugger()
     return PlatIsDebuggerPresent();
 }
 
-// the windowed client rect to use: the saved one if it's still on a display, else centred with the given client size
+// the windowed client rect to use: the saved one if it's still on a display, else centred at half the fullscreen size
 static SDL_Rect GetWindowedRect(int32 clientWidth, int32 clientHeight)
 {
     SDL_Rect rect;
     SDL_Rect work;
     int top = 0, left = 0, bottom = 0, right = 0;
 
-    // under a debugger: a fixed 1600x900 window instead of the saved rect
-    if (IsUnderDebugger())
-    {
-        clientWidth = 1600;
-        clientHeight = 900;
-    }
-    else if (s_windowedRect.w > 0 && IsRectOnDisplay(&s_windowedRect))
+    if (s_windowedRect.w > 0 && IsRectOnDisplay(&s_windowedRect))
         return s_windowedRect;
 
     SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
     if (!display)
         display = SDL_GetPrimaryDisplay();
+    // deviation: the first window is half the fullscreen size, not all of it
+    clientWidth /= 2;
+    clientHeight /= 2;
+
     if (!SDL_GetDisplayUsableBounds(display, &work))
     {
         work.x = 0;
