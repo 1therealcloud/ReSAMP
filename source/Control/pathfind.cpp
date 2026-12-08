@@ -49,11 +49,6 @@ static_assert(sizeof(CPathNodeSerialize) == 28, "nodes*.dat's nodes are 28 bytes
 
 // maths.h's RADTODEG
 
-// an interior's nodes and links as the script gives them, until CompleteNewInterior builds its region
-#define MAX_NUM_INTERIOR_NODES 64
-#define MAX_NUM_INTERIOR_NODE_LINKS 6
-#define MAX_NUM_INTERIOR_EXTERIOR_LINKS 8
-
 class CTempExternalNode;
 
 CPathFind ThePaths;
@@ -75,22 +70,6 @@ uint8 ToBeStreamedForScript[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
 static bool gNeedExtraPaths = false;
 static CVector gPathPosn;
 
-bool bInteriorBeingBuilt = false;
-uint32 InteriorIDBeingBuilt;
-int32 NewInteriorSlot;
-int32 NumNodesGiven;
-float XCoorGiven[MAX_NUM_INTERIOR_NODES];
-float YCoorGiven[MAX_NUM_INTERIOR_NODES];
-float ZCoorGiven[MAX_NUM_INTERIOR_NODES];
-bool DontWanderGiven[MAX_NUM_INTERIOR_NODES];
-int8 ConnectsToGiven[MAX_NUM_INTERIOR_NODES][MAX_NUM_INTERIOR_NODE_LINKS]; // -1: unused
-
-int32 NumLinksToExteriorNodes;
-int32 aInteriorNodeLinkedToExterior[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
-CNodeAddress aExteriorNodeLinkedTo[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
-
-void SetOneAdjacentNodeForThisNode(int32 Region, int8 Node, int32 AdjRegion, int32 AdjNode, int32 FreeSlot, int32& CurrentAdjacentNode);
-
 void CPathFind::Init()
 {
     int32 C;
@@ -99,7 +78,7 @@ void CPathFind::Init()
     NumNodeSwitches = 0;
     bActiveRequestForRegions = false;
 
-    for (C = 0; C < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; C++)
+    for (C = 0; C < NUM_PATH_MAP_AREAS; C++)
     {
         pNodes[C] = NULL;
         pLinks[C] = NULL;
@@ -109,9 +88,6 @@ void CPathFind::Init()
         pAdjacentLinks[C] = NULL;
         pTNodes[C] = NULL;
     }
-
-    for (C = 0; C < NUM_PATH_INTERIOR_AREAS; C++)
-        InteriorID[C] = PF_EMPTY_INTERIOR_ID;
 }
 
 void CPathFind::ReInit()
@@ -203,9 +179,6 @@ void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
                                          NodeSwitches[NodeSwitch].MinZ, NodeSwitches[NodeSwitch].MaxZ, NodeSwitches[NodeSwitch].bOff, NodeSwitches[NodeSwitch].bCars, Region,
                                          false);
     }
-
-    for (int32 C = 0; C < MAX_NUM_DYNAMIC_LINKS; C++)
-        OldAdjNodeIndex[Region][C] = NewAdjNodeIndex[Region][C] = -1;
 }
 
 void CPathFind::UnLoadPathFindData(int32 Region)
@@ -671,14 +644,6 @@ CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphT
         }
     }
 
-    if (!bIgnoreInteriors)
-    {
-        for (Region = NUM_PATH_MAP_AREAS; Region < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; Region++)
-        {
-            FindNodeClosestInRegion(&ClosestNode, Region, SearchCoors, GraphType, &ClosestDist, bIgnoreSwitchedOff, bIgnoreAlreadyFound, bBoatNodes, bIgnoreInteriors);
-        }
-    }
-
     return ClosestNode;
 }
 
@@ -1095,377 +1060,6 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
 
                 CStreaming::RequestPathRegion(RegionIndex, 0);
             }
-        }
-    }
-}
-
-void CPathFind::StartNewInterior(uint32 ID)
-{
-    bInteriorBeingBuilt = true;
-    InteriorIDBeingBuilt = ID;
-    NumNodesGiven = 0;
-    NumLinksToExteriorNodes = 0;
-
-    NewInteriorSlot = 0;
-    while (InteriorID[NewInteriorSlot] != PF_EMPTY_INTERIOR_ID)
-    {
-        NewInteriorSlot++;
-    }
-}
-
-CNodeAddress CPathFind::AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, int8 ConnectsTo1, int8 ConnectsTo2, int8 ConnectsTo3, int8 ConnectsTo4, int8 ConnectsTo5,
-                                             int8 ConnectsTo6)
-{
-    XCoorGiven[NumNodesGiven] = X;
-    YCoorGiven[NumNodesGiven] = Y;
-    ZCoorGiven[NumNodesGiven] = Z;
-    DontWanderGiven[NumNodesGiven] = bDontWander;
-    ConnectsToGiven[NumNodesGiven][0] = ConnectsTo1;
-    ConnectsToGiven[NumNodesGiven][1] = ConnectsTo2;
-    ConnectsToGiven[NumNodesGiven][2] = ConnectsTo3;
-    ConnectsToGiven[NumNodesGiven][3] = ConnectsTo4;
-    ConnectsToGiven[NumNodesGiven][4] = ConnectsTo5;
-    ConnectsToGiven[NumNodesGiven][5] = ConnectsTo6;
-
-    CNodeAddress ReturnVal;
-    ReturnVal.Set(NewInteriorSlot + NUM_PATH_MAP_AREAS, NumNodesGiven);
-
-    NumNodesGiven++;
-    return ReturnVal;
-}
-
-void CPathFind::AddInteriorLink(int32 Node1, int32 Node2)
-{
-    int32 FreeLink;
-
-    FreeLink = 0;
-    while (ConnectsToGiven[Node1][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
-    {
-        FreeLink++;
-    }
-    ConnectsToGiven[Node1][FreeLink] = Node2;
-
-    FreeLink = 0;
-    while (ConnectsToGiven[Node2][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
-    {
-        FreeLink++;
-    }
-    ConnectsToGiven[Node2][FreeLink] = Node1;
-}
-
-void CPathFind::AddInteriorLinkToExternalNode(int32 Node, CNodeAddress ExternalNode)
-{
-    aInteriorNodeLinkedToExterior[NumLinksToExteriorNodes] = Node;
-    aExteriorNodeLinkedTo[NumLinksToExteriorNodes] = ExternalNode;
-
-    NumLinksToExteriorNodes++;
-}
-
-void CPathFind::RemoveInteriorLinks(int32 Node)
-{
-    int32 TestNode, Link;
-
-    for (TestNode = 0; TestNode < NumNodesGiven; TestNode++)
-    {
-        for (Link = 0; Link < MAX_NUM_INTERIOR_NODE_LINKS; Link++)
-        {
-            if (TestNode == Node || ConnectsToGiven[TestNode][Link] == Node)
-            {
-                ConnectsToGiven[TestNode][Link] = -1;
-            }
-        }
-    }
-}
-
-CNodeAddress CPathFind::FindNearestExteriorNodeToInteriorNode(int32 Node)
-{
-    CNodeAddress NearestWorldNode = ThePaths.FindNodeClosestToCoors(CVector(XCoorGiven[Node], YCoorGiven[Node], ZCoorGiven[Node]), PFGRAPH_PEDS, PF_INTERIOR_EXTERIOR_NODE_RANGE,
-                                                                    false, false, false, false, true);
-
-    return NearestWorldNode;
-}
-
-void MakeSureLinkExists(int8 Node, int8 LinkedTo)
-{
-    int32 C;
-
-    for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
-    {
-        if (ConnectsToGiven[LinkedTo][C] == Node)
-            return;
-    }
-
-    for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
-    {
-        if (ConnectsToGiven[LinkedTo][C] < 0)
-        {
-            ConnectsToGiven[LinkedTo][C] = Node;
-            return;
-        }
-    }
-}
-
-void SetOneAdjacentNodeForThisNode(int32 Region, int8 Node, int32 AdjRegion, int32 AdjNode, int32 FreeSlot, int32& CurrentAdjacentNode)
-{
-    ThePaths.pAdjacentNodes[FreeSlot + NUM_PATH_MAP_AREAS][CurrentAdjacentNode].Set(AdjRegion, AdjNode);
-    ThePaths.pAdjacentNodesDist[FreeSlot + NUM_PATH_MAP_AREAS][CurrentAdjacentNode] =
-        MAX(1, (uint8)MIN(255.0f, (ThePaths.pNodes[Region][Node].GetCoors() - ThePaths.pNodes[AdjRegion][AdjNode].GetCoors()).Magnitude()));
-    ThePaths.pAdjacentNodesFlags[FreeSlot + NUM_PATH_MAP_AREAS][CurrentAdjacentNode] = 0;
-    ThePaths.pNodes[FreeSlot + NUM_PATH_MAP_AREAS][Node].NumberAdjNodes++;
-    CurrentAdjacentNode++;
-}
-
-void CPathFind::CompleteNewInterior(CNodeAddress* pNearestExteriorNode)
-{
-    int32 TotalAdjacentNodes, Node, C, CurrentAdjacentNode;
-
-    if (pNearestExteriorNode)
-    {
-        pNearestExteriorNode->SetEmpty();
-    }
-
-    if (!NumNodesGiven)
-    {
-        bInteriorBeingBuilt = false;
-        return;
-    }
-
-    uint8 InteriorGroup = NewInteriorSlot + PF_INTERIOR_GROUP_BASE;
-    if (NumLinksToExteriorNodes > 0)
-    {
-        CPathNode* pNode = FindNodePointer(aExteriorNodeLinkedTo[0]);
-        InteriorGroup = pNode->Group;
-    }
-
-    InteriorID[NewInteriorSlot] = InteriorIDBeingBuilt;
-
-    pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (CPathNode*)CMemoryMgr::Malloc(NumNodesGiven * sizeof(CPathNode), 0);
-
-    for (Node = 0; Node < NumNodesGiven; Node++)
-    {
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].SetCoors(XCoorGiven[Node], YCoorGiven[Node], ZCoorGiven[Node]);
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Address.Set(NewInteriorSlot + NUM_PATH_MAP_AREAS, Node);
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Width = 0;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Group = InteriorGroup;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].OnDeadEnd = false;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].SwitchedOff = true;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].SwitchedOffOriginal = true;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].RoadBlock = false;
-
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].WaterNode = false;
-
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].AlreadyFound = false;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].DontWanderHere = DontWanderGiven[Node];
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].InteriorNode = true;
-
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Speed = 0;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Density = PF_MAX_DENSITY;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].SpecialFunction = CPathNode::SPECIAL_NONE;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].DistanceToTarget = PF_DISTANCE_UNREACHED;
-    }
-
-    for (Node = 0; Node < NumNodesGiven; Node++)
-    {
-        for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
-        {
-            if (ConnectsToGiven[Node][C] >= 0)
-            {
-                MakeSureLinkExists(Node, ConnectsToGiven[Node][C]);
-            }
-        }
-    }
-
-    TotalAdjacentNodes = 0;
-    for (Node = 0; Node < NumNodesGiven; Node++)
-    {
-        for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
-        {
-            if (ConnectsToGiven[Node][C] >= 0)
-                TotalAdjacentNodes++;
-        }
-    }
-
-    pAdjacentNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (CNodeAddress*)CMemoryMgr::Malloc((TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress), 0);
-    pAdjacentNodesDist[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (uint8*)CMemoryMgr::Malloc(TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES, 0);
-    pAdjacentNodesFlags[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (uint8*)CMemoryMgr::Malloc(TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES, 0);
-
-    CurrentAdjacentNode = 0;
-    for (Node = 0; Node < NumNodesGiven; Node++)
-    {
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].IndexAdjacentNodes = CurrentAdjacentNode;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].NumberAdjNodes = 0;
-
-        for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
-        {
-            if (ConnectsToGiven[Node][C] >= 0)
-            {
-                SetOneAdjacentNodeForThisNode(NewInteriorSlot + NUM_PATH_MAP_AREAS, Node, NewInteriorSlot + NUM_PATH_MAP_AREAS, ConnectsToGiven[Node][C], NewInteriorSlot,
-                                              CurrentAdjacentNode);
-            }
-        }
-    }
-
-    for (C = TotalAdjacentNodes; C < TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES; C++)
-    {
-        pAdjacentNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][C].SetEmpty();
-    }
-
-    NumNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS] = NumNodesGiven;
-    NumNodesCarNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS] = 0;
-    NumNodesPedNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS] = NumNodesGiven;
-    NumCarPathLinks[NewInteriorSlot + NUM_PATH_MAP_AREAS] = 0;
-    NumAdjNodesOnList[NewInteriorSlot + NUM_PATH_MAP_AREAS] = TotalAdjacentNodes;
-
-    for (int32 C = 0; C < NumLinksToExteriorNodes; C++)
-    {
-        CNodeAddress Temp;
-        Temp.Set(NewInteriorSlot + NUM_PATH_MAP_AREAS, aInteriorNodeLinkedToExterior[C]);
-        AddDynamicLinkBetween2Nodes(Temp, aExteriorNodeLinkedTo[C]);
-    }
-
-    bInteriorBeingBuilt = false;
-}
-
-void CPathFind::AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2)
-{
-    AddDynamicLinkBetween2Nodes_For1Node(NodeAddress1, NodeAddress2);
-    AddDynamicLinkBetween2Nodes_For1Node(NodeAddress2, NodeAddress1);
-}
-
-void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode)
-{
-    CPathNode* pNode = &pNodes[Node.GetRegion()][Node.GetIndex()];
-    int32 Region = Node.GetRegion();
-    int32 FromIndex, ToIndex;
-
-    if (pNode->IndexAdjacentNodes < NumAdjNodesOnList[Region])
-    {
-        int32 FreeBlock = 0;
-
-        while (!pAdjacentNodes[Region][NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE].IsEmpty())
-        {
-            FreeBlock++;
-        }
-
-        FromIndex = pNode->IndexAdjacentNodes;
-        ToIndex = NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE;
-
-        for (int32 C = 0; C < pNode->NumberAdjNodes; C++)
-        {
-            pAdjacentNodes[Region][ToIndex + C] = pAdjacentNodes[Region][FromIndex + C];
-            pAdjacentNodesDist[Region][ToIndex + C] = pAdjacentNodesDist[Region][FromIndex + C];
-            pAdjacentNodesFlags[Region][ToIndex + C] = pAdjacentNodesFlags[Region][FromIndex + C];
-        }
-
-        if (Region < NUM_PATH_MAP_AREAS)
-        {
-            for (int32 k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
-            {
-                if (OldAdjNodeIndex[Region][k] < 0)
-                {
-                    OldAdjNodeIndex[Region][k] = pNode->IndexAdjacentNodes;
-                    NewAdjNodeIndex[Region][k] = ToIndex;
-                    break;
-                }
-            }
-        }
-    }
-    else
-    {
-        ToIndex = pNode->IndexAdjacentNodes;
-    }
-
-    pAdjacentNodes[Region][ToIndex + pNode->NumberAdjNodes] = LinkedToNode;
-    pAdjacentNodesDist[Region][ToIndex + pNode->NumberAdjNodes] = PF_DYNAMIC_LINK_DIST;
-    pAdjacentNodesFlags[Region][ToIndex + pNode->NumberAdjNodes] = 0;
-
-    pNode->NumberAdjNodes++;
-    pNode->IndexAdjacentNodes = ToIndex;
-}
-
-void CPathFind::RemoveInterior(uint32 ID)
-{
-    int32 Slot;
-
-    for (Slot = 0; Slot < NUM_PATH_INTERIOR_AREAS; Slot++)
-    {
-        if (InteriorID[Slot] == ID)
-        {
-            InteriorID[Slot] = -1;
-
-            for (int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-            {
-                if (pNodes[Region])
-                {
-                    for (int32 Node = NumNodesCarNodes[Region]; Node < NumNodes[Region]; Node++)
-                    {
-                        CPathNode* pNode = &pNodes[Region][Node];
-
-                        if (pNode->IndexAdjacentNodes >= NumAdjNodesOnList[Region])
-                        {
-                            bool bRemovedOne = false;
-                            bool bStillOneLeft = false;
-
-                            for (int32 C = 0; C < pNode->NumberAdjNodes; C++)
-                            {
-                                CNodeAddress TestNode = pAdjacentNodes[Region][pNode->IndexAdjacentNodes + C];
-
-                                if (TestNode.GetRegion() == Slot + NUM_PATH_MAP_AREAS)
-                                {
-                                    for (int32 Clear = C; Clear < pNode->NumberAdjNodes - 1; Clear++)
-                                    {
-                                        pAdjacentNodes[pNode->IndexAdjacentNodes + Clear] = pAdjacentNodes[pNode->IndexAdjacentNodes + Clear + 1];
-                                    }
-                                    pNode->NumberAdjNodes--;
-                                    C--;
-                                    bRemovedOne = true;
-                                }
-                                else if (TestNode.GetRegion() >= NUM_PATH_MAP_AREAS)
-                                {
-                                    bStillOneLeft = true;
-                                }
-                            }
-
-                            if (bRemovedOne && !bStillOneLeft)
-                            {
-                                int32 k;
-                                for (k = 0; k < PF_DYNAMIC_LINK_BLOCK_SIZE; k++)
-                                {
-                                    pAdjacentNodes[Region][pNode->IndexAdjacentNodes + k].SetEmpty();
-                                }
-
-                                for (k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
-                                {
-                                    if (NewAdjNodeIndex[Region][k] == pNode->IndexAdjacentNodes)
-                                    {
-                                        pNode->IndexAdjacentNodes = OldAdjNodeIndex[Region][k];
-                                        NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            CMemoryMgr::Free(pNodes[Slot + NUM_PATH_MAP_AREAS]);
-            pNodes[Slot + NUM_PATH_MAP_AREAS] = NULL;
-
-            CMemoryMgr::Free(pAdjacentNodes[Slot + NUM_PATH_MAP_AREAS]);
-            pAdjacentNodes[Slot + NUM_PATH_MAP_AREAS] = NULL;
-
-            CMemoryMgr::Free(pAdjacentNodesDist[Slot + NUM_PATH_MAP_AREAS]);
-            pAdjacentNodesDist[Slot + NUM_PATH_MAP_AREAS] = NULL;
-
-            CMemoryMgr::Free(pAdjacentNodesFlags[Slot + NUM_PATH_MAP_AREAS]);
-            pAdjacentNodesFlags[Slot + NUM_PATH_MAP_AREAS] = NULL;
-
-            NumNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumNodesCarNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumNodesPedNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumCarPathLinks[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumAdjNodesOnList[Slot + NUM_PATH_MAP_AREAS] = 0;
         }
     }
 }

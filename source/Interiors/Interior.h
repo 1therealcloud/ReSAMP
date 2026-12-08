@@ -1,7 +1,6 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "../Control/pathfind.h"
 #include "../Core/dma.h"
 #include "../Renderer/2DEffect.h"
 #include "FurnitureManager.h"
@@ -62,9 +61,6 @@ public:
     float m_distSq;
     List_c m_furnitureEntityList;
     uint8 m_tiles[MAX_INTERIOR_TILES][MAX_INTERIOR_TILES];
-    CNodeAddress m_exitAddr;
-    CNodeAddress m_doorAddr;
-    rw::V3d m_exitPos;
     rw::V3d m_doorPos;
     int8 m_numGotoPts;
     GotoPt_t m_gotoPts[MAX_INTERIOR_GOTO_PTS];

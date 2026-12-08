@@ -6,12 +6,10 @@
 
 #include <stddef.h>
 
-// the path map's regions: 8 x 8 regions of 750 m over the 6000 m square map (from -3000, -3000), indexed X + Y * 8,
-// then 8 slots for interiors' node lists (regions 64-71)
+// the path map's regions: 8 x 8 regions of 750 m over the 6000 m square map (from -3000, -3000), indexed X + Y * 8
 #define NUM_PATH_MAP_AREA_X 8
 #define NUM_PATH_MAP_AREA_Y 8
 #define NUM_PATH_MAP_AREAS (NUM_PATH_MAP_AREA_X * NUM_PATH_MAP_AREA_Y)
-#define NUM_PATH_INTERIOR_AREAS 8
 #define PATH_MAP_AREA_SIZE 750.0f
 #define PATH_MAP_HALF_WIDTH 3000.0f // same as WORLD_HALF_SIZE (World.h)
 
@@ -34,9 +32,6 @@
 
 #define EMPTY_NODE_REGION 0xffff
 #define EMPTY_LINK_ADDRESS 0xffff
-
-// InteriorID's value for a free interior slot
-#define PF_EMPTY_INTERIOR_ID 0xffffffff
 
 // Nodes' and links' coordinates and nodes' widths are stored in eighths of a unit: a Width over 8 is the width in
 // units, over 16 half of it
@@ -77,11 +72,6 @@
 #define PF_PLAYER_STREAM_RANGE 350.0f
 #define PF_EXTRA_STREAM_RANGE 300.0f
 
-// Interiors: the cutoff for an interior node's nearest exterior node, the group an interior's nodes get when it has no
-// link outside (its slot added), and the distance a dynamic link is given
-#define PF_INTERIOR_EXTERIOR_NODE_RANGE 3.0f
-#define PF_INTERIOR_GROUP_BASE 100
-#define PF_DYNAMIC_LINK_DIST 5
 
 class CMatrix;
 class CNodeRoute;
@@ -291,36 +281,32 @@ public:
     void SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value);
     uint8 ColourGroups[2];
     CPathNode* apHashTable[512];
-    CPathNode* pNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    CCarPathLink* pLinks[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    CNodeAddress* pAdjacentNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    uint8* pAdjacentNodesDist[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    uint8* pAdjacentNodesFlags[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    CPathNode* pNodes[NUM_PATH_MAP_AREAS];
+    CCarPathLink* pLinks[NUM_PATH_MAP_AREAS];
+    CNodeAddress* pAdjacentNodes[NUM_PATH_MAP_AREAS];
+    uint8* pAdjacentNodesDist[NUM_PATH_MAP_AREAS];
+    uint8* pAdjacentNodesFlags[NUM_PATH_MAP_AREAS];
     // pAdjacentNodesFlags' bits
     enum
     {
         ANFLAG_CROSSESROAD = 1,
         ANFLAG_TRAFFICLIGHT,
     };
-    // 0xda4 and 0xea4, 64 entries each (Init's loop still clears 72 of each)
     CLinkAddress* pAdjacentLinks[NUM_PATH_MAP_AREAS];
     CTempPathNode* pTNodes[NUM_PATH_MAP_AREAS];
-    int32 NumNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    int32 NumNodesCarNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    int32 NumNodesPedNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    int32 NumCarPathLinks[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    int32 NumAdjNodesOnList[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    int32 NumNodes[NUM_PATH_MAP_AREAS];
+    int32 NumNodesCarNodes[NUM_PATH_MAP_AREAS];
+    int32 NumNodesPedNodes[NUM_PATH_MAP_AREAS];
+    int32 NumCarPathLinks[NUM_PATH_MAP_AREAS];
+    int32 NumAdjNodesOnList[NUM_PATH_MAP_AREAS];
     enum
     {
         MAX_NUM_DYNAMIC_LINKS = 16,
     };
-    int32 OldAdjNodeIndex[NUM_PATH_MAP_AREAS][MAX_NUM_DYNAMIC_LINKS];
-    int32 NewAdjNodeIndex[NUM_PATH_MAP_AREAS][MAX_NUM_DYNAMIC_LINKS];
-    int32 NodesOnListDuringPathfinding; // 0x3544
-    uint32 InteriorID[NUM_PATH_INTERIOR_AREAS];
-    int32 NumNodeSwitches; // 0x3568
+    int32 NodesOnListDuringPathfinding;
+    int32 NumNodeSwitches;
     CNodesSwitchedOnOrOff NodeSwitches[MAX_NUM_NODE_SWITCHES];
-    bool bActiveRequestForRegions; // 0x3c6c
+    bool bActiveRequestForRegions;
     float RequestMinX;
     float RequestMaxX;
     float RequestMinY;
@@ -346,7 +332,6 @@ public:
     void MarkRegionsForCoors(CVector Coors, float Range);
     void SetPathsNeededAtPosition(const CVector& posn);
     void ReleaseRequestedNodes();
-    void AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode);
     void ReInit();
     void DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, int16* pNumNodesGiven, int32 NumNodesRequested,
                       float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance, bool bDontGoAgainstTraffic,
@@ -364,22 +349,12 @@ public:
                                           bool bBackToOriginal);
     void SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextNode1, CPathNode** ppNextNode2, bool bWhatToSwitchTo, bool bBackToOriginal);
     int32 CountNeighboursToBeSwitchedOff(CPathNode* pNode);
-    void AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2);
     void LoadPathFindData(int32 Region);
     void LoadPathFindData(rw::Stream* pStream, int32 Region);
     void UnLoadPathFindData(int32 Region);
     void LoadSceneForPathNodes(CVector CenterCoors);
     void Shutdown();
     void UpdateStreaming(bool bForceLoad);
-    void StartNewInterior(uint32 ID);
-    CNodeAddress AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, int8 ConnectsTo1, int8 ConnectsTo2, int8 ConnectsTo3, int8 ConnectsTo4, int8 ConnectsTo5,
-                                      int8 ConnectsTo6);
-    void AddInteriorLink(int32 Node1, int32 Node2);
-    void AddInteriorLinkToExternalNode(int32 Node, CNodeAddress ExternalNode);
-    void RemoveInteriorLinks(int32 Node);
-    CNodeAddress FindNearestExteriorNodeToInteriorNode(int32 Node);
-    void CompleteNewInterior(CNodeAddress* pNearestExteriorNode);
-    void RemoveInterior(uint32 ID);
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
     bool IsRegionLoaded(CNodeAddress Node)
     {

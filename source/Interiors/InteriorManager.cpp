@@ -385,7 +385,6 @@ bool InteriorManager_c::Init()
 
     for (int32 i = 0; i < 8; i++)
     {
-        m_interiorGroups[i].m_id = i;
         m_interiorGroupPool.AddItem(&m_interiorGroups[i]);
     }
 

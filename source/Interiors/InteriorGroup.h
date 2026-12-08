@@ -22,7 +22,6 @@ class Interior_c;
 class InteriorGroup_c : public ListItem_c
 {
     CEntity* m_pEntity;
-    int8 m_id;
     int8 m_groupId;
     int8 m_groupType;
     int8 m_numInteriors;
@@ -30,9 +29,8 @@ class InteriorGroup_c : public ListItem_c
     CEntryExit* m_pEntryExit;
     bool m_isVisible;
     bool m_lastIsVisible;
-    bool m_pathsSetup;
     bool m_animsReferenced;
-    // InteriorManager_c::Init sets m_id (not in the DWARF: friends never are)
+    // InteriorManager_c sets up the groups (not in the DWARF: friends never are)
     friend class InteriorManager_c;
 
 public:
@@ -45,8 +43,6 @@ public:
 
 private:
     void Setup();
-    bool ArePathsLoaded();
-    void SetupPaths();
     void ReferenceAnims();
     void DereferenceAnims();
     bool ContainsInteriorType(int32 interiorType);
