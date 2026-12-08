@@ -1642,37 +1642,6 @@ void CAEVehicleAudioEntity::Terminate()
     m_bInitialised = FALSE;
 }
 
-int16 CAEVehicleAudioEntity::GetVehicleTypeForAudio()
-{
-    if (!m_bInitialised || !m_pGameEntity)
-    {
-        return AE_VEHICLE_AUDIO_TYPE_GENERIC;
-    }
-
-    switch (m_VehicleAudioSetting.VehicleAudioTypeForName)
-    {
-        case AE_VAT_OFFROAD:
-        case AE_VAT_TWO_DOOR:
-        case AE_VAT_SPORTS_CAR:
-        case AE_VAT_STATION_WAGON:
-        case AE_VAT_SEDAN:
-        case AE_VAT_STRETCH:
-        case AE_VAT_LOWRIDER:
-        case AE_VAT_TAXI:
-        case AE_VAT_CONVERTIBLE:
-        case AE_VAT_HEARSE:
-        case AE_VAT_COUPE:
-        case AE_VAT_POLICE_CAR:
-            return AE_VEHICLE_AUDIO_TYPE_CAR;
-        case AE_VAT_MOPED:
-        case AE_VAT_BIKE:
-        case AE_VAT_QUADBIKE:
-            return AE_VEHICLE_AUDIO_TYPE_BIKE;
-        default:
-            return AE_VEHICLE_AUDIO_TYPE_GENERIC;
-    }
-}
-
 void CAEVehicleAudioEntity::Service()
 {
     bool bNowPlayerDriven;

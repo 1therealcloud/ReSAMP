@@ -125,21 +125,6 @@ float CGeneral::GetATanOfXY(float X, float Y)
     return Value;
 }
 
-uint16 CGeneral::GetNodeHeadingFromVector(float x, float y)
-{
-    float fHeading = GetRadianAngleBetweenPoints(x, y, 0.0f, 0.0f);
-
-    if (fHeading < 0.0f)
-        fHeading += TWOPI;
-
-    fHeading = TWOPI - fHeading + PI / 8.0f;
-
-    if (fHeading >= TWOPI)
-        fHeading -= TWOPI;
-
-    return CMaths::Floor(8.0f * (fHeading / TWOPI));
-}
-
 bool CGeneral::SolveQuadratic(const float a, const float b, const float c, float& xminus, float& xplus)
 {
     const float alpha = b * b - 4.0f * a * c;

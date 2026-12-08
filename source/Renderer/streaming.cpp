@@ -2185,11 +2185,6 @@ void CStreaming::SetModelIsDeletable(int32 index)
     }
 }
 
-void CStreaming::SetModelTxdIsDeletable(int32 index)
-{
-    SetModelIsDeletable(CModelInfo::GetModelInfo(index)->GetTexDictionary() + RESOURCE_ID_TXD);
-}
-
 void CStreaming::SetMissionDoesntRequireModel(int32 index)
 {
     ms_aInfoForModel[index].ClearFlag(STRFLAG_MISSION_REQUIRED);

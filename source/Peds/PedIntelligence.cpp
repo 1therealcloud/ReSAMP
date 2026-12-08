@@ -1212,30 +1212,6 @@ bool CPedIntelligence::TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill)
     return true;
 }
 
-bool CPedIntelligence::IsPedGoingForCarDoor()
-{
-    CTask* pTaskActiveSimplest = GetTaskActiveSimplest();
-    if (!pTaskActiveSimplest)
-        return false;
-
-    if (pTaskActiveSimplest->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
-        return true;
-
-    CTask* pParent = pTaskActiveSimplest->GetParent();
-    if (!pParent)
-        return false;
-
-    if (pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
-        return true;
-
-    {
-        CTask* pGrandParent = pParent->GetParent();
-        if (pGrandParent && pGrandParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
-            return true;
-    }
-    return false;
-}
-
 void* CPedIntelligence::operator new(size_t nSize)
 {
     return CPools::GetPedIntelligencePool().New();

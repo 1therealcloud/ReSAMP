@@ -75,7 +75,6 @@ public:
     void DisplayRadioStationName();
     int8 GetCurrentRadioStationID();
     bool IsVehicleRadioActive();
-    void PlayRadioAnnouncement(uint32 AnnouncementID);
     bool IsAmbienceTrackActive();
     void StopAmbienceTrack(bool bWaitForFinish);
     bool DoesAmbienceTrackOverrideRadio();

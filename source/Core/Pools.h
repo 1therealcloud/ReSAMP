@@ -202,5 +202,4 @@ public:
     static int32 GetPedRef(CPed* pPed);
     static CPed* GetPed(int32 nRef);
     static CVehicle* GetVehicle(int32 nRef);
-    static CObject* GetObject(int32 nRef);
 };

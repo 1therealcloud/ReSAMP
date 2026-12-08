@@ -275,7 +275,6 @@ add_executable(gta_sa WIN32
 	Task/TaskManager.cpp
 	Task/TaskPlayer.cpp
 	Task/TaskSecondary.cpp
-	Task/TaskTypes.cpp
 	Text/messages.cpp
 	Text/text.cpp
 	Text/GameText.cpp

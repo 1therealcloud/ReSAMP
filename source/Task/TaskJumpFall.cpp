@@ -605,11 +605,6 @@ void CTaskComplexFallAndGetUp::SetDownTime(const int iDownTime)
     }
 }
 
-bool CTaskComplexFallAndGetUp::IsFalling() const
-{
-    return m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL;
-}
-
 bool CTaskComplexFallAndGetUp::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)

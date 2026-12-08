@@ -418,7 +418,6 @@ public:
     {
         m_stuckChecker.ClearPedStuck();
     }
-    bool IsPedGoingForCarDoor();
     class CTaskSimpleFight* GetTaskFighting() const;
     void AddTaskSecondaryDuck(CTask* pTask)
     {

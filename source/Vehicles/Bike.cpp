@@ -2439,16 +2439,6 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
-bool CBike::GetAllWheelsOffGround()
-{
-    return m_nDriveWheelsOnGround == 0;
-}
-
-void CBike::DebugCode()
-{
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-}
-
 void CBike::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)

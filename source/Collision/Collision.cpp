@@ -818,28 +818,6 @@ float CCollision::DistToLineSqr(const CVector* pVecStart, const CVector* pVecEnd
     return Val;
 }
 
-float CCollision::DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY)
-{
-    float DeltaX = PointX - LineStartX;
-    float DeltaY = PointY - LineStartY;
-
-    float fDistanceAlongLine = DeltaX * LineDirX + DeltaY * LineDirY;
-
-    float Val = DeltaX * DeltaX + DeltaY * DeltaY - fDistanceAlongLine * fDistanceAlongLine;
-    if (Val <= 0.0f)
-        return 0.0f;
-    return CMaths::Sqrt(Val);
-}
-
-float CCollision::DistAlongLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY)
-{
-    float DeltaX = PointX - LineStartX;
-    float DeltaY = PointY - LineStartY;
-
-    float fDistanceAlongLine = DeltaX * LineDirX + DeltaY * LineDirY;
-    return fDistanceAlongLine;
-}
-
 bool CCollision::ProcessLineSphere(const CColLine& line, const CColSphere& sphere, CColPoint& colPoint, float& fCollisionRatio)
 {
     CVector vecDirection = line.m_vecEnd - line.m_vecStart;
@@ -1118,21 +1096,6 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
         return true;
     }
     return false;
-}
-
-bool CCollision::Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Delta1X, float Delta1Y, float Start2X, float Start2Y, float Delta2X, float Delta2Y)
-{
-    float DotPr1 = (Start2X - Start1X) * Delta1Y - (Start2Y - Start1Y) * Delta1X;
-    float DotPr2 = (Start2X - Start1X + Delta2X) * Delta1Y - (Start2Y - Start1Y + Delta2Y) * Delta1X;
-    if (DotPr1 * DotPr2 > 0.0f)
-        return false;
-
-    DotPr1 = (Start1X - Start2X) * Delta2Y - (Start1Y - Start2Y) * Delta2X;
-    DotPr2 = (Start1X - Start2X + Delta1X) * Delta2Y - (Start1Y - Start2Y + Delta1Y) * Delta2X;
-    if (DotPr1 * DotPr2 > 0.0f)
-        return false;
-
-    return true;
 }
 
 bool ProcessDiscCollision(CColPoint& tempTriCol, const CMatrix& matBA, const CColDisk& disk, CColPoint& colPoint, bool& lineCollision, float& lineRatio, CColPoint& lineColPoint)
@@ -2618,22 +2581,6 @@ bool CCollision::PointInPoly(CVector* pP, CColTriangle* pPoly, CVector* pNormal,
             break;
     }
     return b[0] == b[1] && b[0] == b[2];
-}
-
-void CCollision::ClosestPointOnLine(CVector* pP, CVector* pS, CVector* pE, CVector* pClosest)
-{
-    CVector c = *pP - *pS;
-    CVector d = *pE - *pS;
-    float l = d.Magnitude();
-    d /= l;
-
-    float t = DotProduct(d, c);
-    if (t < 0.0f)
-        *pClosest = *pS;
-    else if (t > l)
-        *pClosest = *pE;
-    else
-        *pClosest = *pS + d * t;
 }
 
 float ClosestSquaredDistanceBetweenFiniteLines(CVector* p1, CVector* p3, CVector* p4, CVector* u, float a)

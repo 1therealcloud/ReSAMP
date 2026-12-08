@@ -5195,36 +5195,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
-bool CAutomobile::GetAllWheelsOffGround() const
-{
-    return m_nDriveWheelsOnGround == 0;
-}
-
-void CAutomobile::DebugCode()
-{
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-
-    if (FindPlayerVehicle() == this)
-    {
-        int32 nHandlingIndex = pModelInfo->GetHandlingId();
-
-        tHandlingData* pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
-
-        m_fMass = pHandling->fMass;
-        m_fTurnMass = pHandling->fTurnMass;
-        m_fBuoyancyConstant = pHandling->fBuoyancyConstant;
-
-        if (pHandling->fDragCoeff > 0.01f)
-        {
-            m_fAirResistance = pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f;
-        }
-        else
-        {
-            m_fAirResistance = pHandling->fDragCoeff;
-        }
-    }
-}
-
 void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)

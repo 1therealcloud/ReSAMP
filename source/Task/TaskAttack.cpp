@@ -371,11 +371,6 @@ bool CTaskSimpleFight::ControlFight(CEntity* pTargetEntity, int8 nCommand)
     return true;
 }
 
-float CTaskSimpleFight::GetRange() const
-{
-    return GetAttackRange();
-}
-
 bool CTaskSimpleFight::BeHitWhileBlocking(CPed* pPed, CPed* pAttacker, int8 nAttackCombo, int8 nAttackMove)
 {
     if (m_nLastCommand == MCOMMAND_BLOCK && m_pAnim && !m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_pAnim->GetCurrentTime() < m_pAnim->GetTotalTime())
@@ -1748,16 +1743,6 @@ bool CTaskSimpleUseGun::SetPedPosition(CPed* pPed)
         m_nFireGunThisFrame = 0;
     }
     return false;
-}
-
-// CTaskSimpleUseGun's StartCountDown (sub_61E160): CTaskSimpleGunControl inlines it, so its body comes first
-void CTaskSimpleUseGun::StartCountDown(uint8 nNumIdleFrames, bool bMax)
-{
-    if (bMax)
-        m_nCountDownFrames = m_nCountDownFrames < nNumIdleFrames ? m_nCountDownFrames : nNumIdleFrames;
-    else
-        m_nCountDownFrames = nNumIdleFrames;
-    m_bFiredGun = false;
 }
 
 void CTaskSimpleUseGun::ClearAnim(CPed* pPed)

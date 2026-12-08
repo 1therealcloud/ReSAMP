@@ -60,18 +60,6 @@
 // CountFloodFillGroups: the group a node gets when the colour count wraps to 0 in Group's byte
 #define PF_WRAPPED_COLOUR_GROUP 128
 
-// FindNextNodeWandering: past this distance (or the node's width) from the current node it starts from the nearest
-// node instead. Its Direction and the direction it finds are compass octants, 0 north (+y), clockwise to 7 north-west
-#define PF_WANDER_MAX_NODE_DIST 7.0f
-#define PF_DIR_NORTH 0
-#define PF_DIR_NORTH_EAST 1
-#define PF_DIR_EAST 2
-#define PF_DIR_SOUTH_EAST 3
-#define PF_DIR_SOUTH 4
-#define PF_DIR_SOUTH_WEST 5
-#define PF_DIR_WEST 6
-#define PF_DIR_NORTH_WEST 7
-
 // GeneratePedCreationCoors and its interior form: the margin added to the outer radius for the nodes tried, the tries
 // at a node and at a point on its link, the visibility sphere's radius, the ground probe's height above the point and
 // the most the ground may differ; interiors' nodes are within 50 units and above 900
@@ -94,14 +82,13 @@
 #define PF_ROAD_DENSITY_SCALE 2500.0f
 
 // The closest-node searches: the scale on a node's distance, the weight of its height difference and of its distance
-// to its links, how far out (in rings of regions) FindNodeClosestToCoors looks, the nodes Find2NodesForCarCreation
-// takes and the weight FindNodeClosestToCoorsFavourDirection puts on the direction
+// to its links, how far out (in rings of regions) FindNodeClosestToCoors looks and the nodes Find2NodesForCarCreation
+// takes
 #define PF_CLOSEST_NODE_DIST_SCALE 0.3f
 #define PF_NODE_SEARCH_Z_WEIGHT 3.0f
 #define PF_CLOSEST_NODE_LINK_WEIGHT 0.2f
 #define PF_NUM_SEARCH_RINGS 5 // rings 1 to 4 round the centre region
 #define PF_CAR_CREATION_NUM_NODES 4
-#define PF_FAVOUR_DIRECTION_WEIGHT 20.0f
 
 // The node switches TidyUpNodeSwitchesAfterMission keeps (presumably the ones set up before any mission), and the
 // neighbours to switch that make a node a junction, where a switch stops spreading along the road
@@ -112,8 +99,6 @@
 #define PF_SCRIPT_NODE_SIDE_OFFSET 2.7f
 // TakeWidthIntoAccountForWandering/ForCoors: the scale on the seed's nibble (-7 to 8) times the width
 #define PF_WANDER_WIDTH_SPREAD 0.00775f
-// OneWayLaneOffset: a link's Width over this is its offset in lanes
-#define PF_ONE_WAY_LANE_WIDTH_SCALE 86.4f
 
 // UpdateStreaming: it runs when the time crosses a multiple of 512 ms, and loads the regions within these ranges of
 // the player (and of LoadSceneForPathNodes' centre), and of the extra position and mission vehicles
@@ -312,7 +297,6 @@ public:
     uint8 Dummy1 : 1;
     uint8 TrafficLightsCycle : 2;
     uint8 BridgeLights : 1;
-    float OneWayLaneOffset();
     void SetCoorsX(float);
     void SetCoorsY(float);
     float GetCoorsX()
@@ -397,9 +381,6 @@ public:
                                   bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, bool bUnderBridge, uint8 ArgSpecialFunction);
     void ArrangeOneNodeList(CPathInfoForObject*, int16);
     bool ThisNodeHasToBeSwitchedOff(CPathNode* pNode);
-    bool TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2);
-    bool TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2);
-    void FindNextNodeWandering(uint8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, uint8 Direction, uint8* pDirectionFound);
     int32 FindXRegionForCoors(float X);
     int32 FindYRegionForCoors(float Y);
     float FindXCoorsForRegion(int32 Region);
@@ -409,7 +390,6 @@ public:
     void ReleaseRequestedNodes();
     void AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode);
     void ReInit();
-    void ComputeRoute(const uint8 GraphType, const CVector& StartCoors, const CVector& TargetCoors, const CNodeAddress& StartNode, CNodeRoute& route);
     void DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, int16* pNumNodesGiven, int32 NumNodesRequested,
                       float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance, bool bDontGoAgainstTraffic,
                       CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat);
@@ -417,7 +397,6 @@ public:
                                  bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors);
     CNodeAddress FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
                                         bool bBoatNodes, bool bIgnoreInteriors);
-    CNodeAddress FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, uint8 GraphType, float DirX, float DirY);
     int32 FindNodeNearCoors(CVector, uint8, float, float);
     uint8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);
     float CalcRoadDensity(float TestX, float TestY);

@@ -81,8 +81,6 @@ public:
     }
     const CVector& GetPosition() const;
     CVector& GetPosition();
-    bool IsWithinArea(float x1, float y1, float x2, float y2) const;
-    bool IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const;
     static void InitMatrixArray();
     void AllocateStaticMatrix();
     void RemoveMatrix();

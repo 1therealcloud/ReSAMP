@@ -688,8 +688,6 @@ int8 CAERadioTrackManager::GetCurrentRadioStationID()
     return m_ActiveSettings.StationID;
 }
 
-void CAERadioTrackManager::PlayRadioAnnouncement(uint32 AnnouncementID) {}
-
 void CAERadioTrackManager::StartTrackPlayback()
 {
     AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, RADIO_STREAM_FULL,

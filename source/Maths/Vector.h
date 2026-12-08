@@ -71,7 +71,6 @@ public:
         z = a.x * b.y - a.y * b.x;
     }
     void FromMultiply(const CMatrix& m, const CVector& v);
-    void FromMultiply3X3(const CMatrix& m, const CVector& v);
 
     void Set(const float xx, const float yy, const float zz)
     {

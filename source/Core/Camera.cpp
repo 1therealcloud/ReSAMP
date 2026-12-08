@@ -2747,11 +2747,6 @@ void CCamera::Fade(float FadeOutTime, int16 OutOrIn)
     }
 }
 
-float CCamera::FindCamFOV()
-{
-    return Cams[ActiveCam].FOV;
-}
-
 bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector& vecSource, CVector& vecTarget)
 {
     float fScreenAngle, fScreenPosMult;

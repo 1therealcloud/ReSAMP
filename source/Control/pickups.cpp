@@ -277,11 +277,6 @@ int32 CPickups::GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uin
     return GetNewUniquePickupIndex(FreeSlot);
 }
 
-int32 CPickups::ModelForWeapon(eWeaponType WeaponType)
-{
-    return CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD)->GetModelId();
-}
-
 eWeaponType CPickups::WeaponForModel(int32 MI)
 {
     CBaseModelInfo* pModelInfo;

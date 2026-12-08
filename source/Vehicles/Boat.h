@@ -80,7 +80,6 @@ public:
     virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     void SetupModelNodes();
     // not declared
-    void DebugCode();
     void PruneWakeTrail();
     void AddWakePoint(CVector pos);
     static void FillBoatList();

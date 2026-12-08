@@ -227,50 +227,6 @@ void CPlaceable::SetMatrix(const CMatrix& mat)
     *m_pMat = mat;
 }
 
-bool CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
-{
-    float temp_float;
-    CVector posn = GetPosition();
-    if (x1 > x2)
-    {
-        temp_float = x1;
-        x1 = x2;
-        x2 = temp_float;
-    }
-    if (y1 > y2)
-    {
-        temp_float = y1;
-        y1 = y2;
-        y2 = temp_float;
-    }
-    return posn.x >= x1 && posn.x <= x2 && posn.y >= y1 && posn.y <= y2;
-}
-
-bool CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const
-{
-    float temp_float;
-    CVector posn = GetPosition();
-    if (x1 > x2)
-    {
-        temp_float = x1;
-        x1 = x2;
-        x2 = temp_float;
-    }
-    if (y1 > y2)
-    {
-        temp_float = y1;
-        y1 = y2;
-        y2 = temp_float;
-    }
-    if (z1 > z2)
-    {
-        temp_float = z1;
-        z1 = z2;
-        z2 = temp_float;
-    }
-    return posn.x >= x1 && posn.x <= x2 && posn.y >= y1 && posn.y <= y2 && posn.z >= z1 && posn.z <= z2;
-}
-
 void CPlaceable::InitMatrixArray()
 {
     // sa-mp's GameIncreasePoolLimits: 20000 matrices instead of 900 (54f3a1)

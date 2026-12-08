@@ -92,7 +92,6 @@ public:
     static void FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum,
                                                    CEntity** ppResults);
     static bool CameraToIgnoreThisObject(CEntity* pObject);
-    static int32 FindPlayerSlotWithPedPointer(void* pPlayersPed);
     static int32 FindPlayerSlotWithVehiclePointer(CEntity* pVehicle);
     // libGTASA's DWARF declares this (World.h:246); no libGTASA unit defines it
     static bool IsPointInWorld(float, float);

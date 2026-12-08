@@ -36,13 +36,6 @@ void CVector::FromMultiply(const CMatrix& m, const CVector& v)
     z = m.tz + m.zx * v.x + m.zy * v.y + m.zz * v.z;
 }
 
-void CVector::FromMultiply3X3(const CMatrix& m, const CVector& v)
-{
-    x = m.xx * v.x + m.xy * v.y + m.xz * v.z;
-    y = m.yx * v.x + m.yy * v.y + m.yz * v.z;
-    z = m.zx * v.x + m.zy * v.y + m.zz * v.z;
-}
-
 CVector operator*(const CMatrix& m, const CVector& v)
 {
     CVector vec;

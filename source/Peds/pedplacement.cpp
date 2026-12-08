@@ -11,24 +11,6 @@
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
-bool CPedPlacement::IsPositionClearForPed(const CVector& vPos, float fRange, int MaxNum, CEntity** pKindaCollidingObjects, bool considerVehicles, bool considerPeds,
-                                          bool considerObjects)
-{
-    int16 NumObjectsInRange;
-
-    // -1 picks the default
-    if (-1.0f == fRange)
-        fRange = 0.75f;
-    if (MaxNum == -1)
-        MaxNum = 2;
-
-    CWorld::FindObjectsKindaColliding(vPos, fRange, true, &NumObjectsInRange, MaxNum, pKindaCollidingObjects, false, considerVehicles, considerPeds, considerObjects, false);
-    if (NumObjectsInRange == 0)
-        return true;
-
-    return false;
-}
-
 CEntity* CPedPlacement::IsPositionClearOfCars(const CVector* pCoors)
 {
     return CWorld::TestSphereAgainstWorld(*pCoors, 0.25f, NULL, false, true, false, false, false, false);

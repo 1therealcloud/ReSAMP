@@ -279,33 +279,6 @@ bool CShopping::FindSection(s_native fid, const char* pSectionName)
     return false;
 }
 
-// Equivalent: The same instructions, but the original has shr ebp, 0 (c1 ed 00) at the start of the last block, which does nothing and which
-// cl wouldn't write, so it looks rewritten after compiling
-const char* CShopping::GetNextSection(s_native fid)
-{
-    // inSection and inParentSection are unused: libGTASA's DWARF (742/743, const 0)
-    int32 inSection = 0;
-    int32 inParentSection = 0;
-    char* pLine;
-
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
-    {
-        if (*pLine == '#' || *pLine == '\0')
-            continue;
-
-        if (!strncmp(pLine, "section", 7))
-        {
-            strtok(pLine, " \t");
-            return strtok(NULL, " \t");
-        }
-
-        if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
-            break;
-    }
-
-    return NULL;
-}
-
 bool CShopping::FindSectionInSection(s_native fid, const char* pParentSectionName, const char* pSectionName)
 {
     if (FindSection(fid, pParentSectionName))

@@ -211,7 +211,6 @@ public:
     static void LoadScene(const CVector& posn);
     static void LoadSceneCollision(const CVector& posn);
     static void SetModelIsDeletable(int32 index);
-    static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
     static void RequestSpecialModel(int32 index, const char* pName, int32 flags);
     static void RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags);

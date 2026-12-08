@@ -966,14 +966,6 @@ void CTaskSimpleDuck::SetMoveAnim(CPed* pPed)
     }
 }
 
-void CTaskSimpleDuck::StartCountDown(uint8 nNumIdleFrames, bool bMax)
-{
-    if (bMax)
-        m_nCountDownFrames = MIN(m_nCountDownFrames, nNumIdleFrames);
-    else
-        m_nCountDownFrames = nNumIdleFrames;
-}
-
 void CTaskSimpleDuck::DeleteDuckAnimCB(CAnimBlendAssociation* pAnim, void* pData)
 {
     if (pData == NULL || pAnim == NULL)

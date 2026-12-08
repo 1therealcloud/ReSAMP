@@ -162,7 +162,6 @@ public:
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType);
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     virtual void SetModelIndex(uint32 index);
-    bool GetAllWheelsOffGround();
     void ReduceHornCounter();
     void ProcessBuoyancy();
     void ResetSuspension();
@@ -176,6 +175,5 @@ public:
     static bool DamageKnockOffRider(CVehicle* pVehicle, float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector& vecDamagePos, CVector& vecDamageNormal);
 
     void SetupModelNodes();
-    void DebugCode();
     void dmgDrawCarCollidingParticles(const CVector& DamagePosition, float fImpulse, eWeaponType weaponType);
 };

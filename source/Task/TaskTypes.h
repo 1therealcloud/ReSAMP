@@ -394,35 +394,3 @@ public:
         MAX_NUM_TASK_TYPES,
     };
 };
-
-class CTask;
-
-// ComputeTaskCategory's results, besides 0 (no task): any task, a ped following another, and one killing or fleeing
-// another
-#define TASK_CATEGORY_ANY 1
-#define TASK_CATEGORY_FOLLOW 2
-#define TASK_CATEGORY_KILL_OR_FLEE 4
-
-class CTaskCategories
-{
-public:
-    CTaskCategories();
-    static uint8 ComputeTaskCategory(const CTask* pTask);
-
-private:
-    static void IsKillPedTask(const CTask* pTask, bool& bIsKillPedTask, bool& bIsKillPlayerTask);
-
-public:
-    // ComputeTaskCategory's results
-    enum
-    {
-        TASK_CATEGORY_NONE,
-        TASK_CATEGORY_AMBIENT,
-        TASK_CATEGORY_PED_FOLLOWER,
-        TASK_CATEGORY_PLAYER_FOLLOWER,
-        TASK_CATEGORY_PED_KILLER,
-        TASK_CATEGORY_PLAYER_KILLER,
-        TASK_CATEGORY_PED_FLEEER,
-        TASK_CATEGORY_PLAYER_FLEEER,
-    };
-};

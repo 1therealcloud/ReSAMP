@@ -235,17 +235,6 @@ void CArchiveFS::LoadEntries()
 
 //------------------------------------
 
-bool CArchiveFS::IsVerified()
-{
-    if (!m_bLoaded)
-        return false;
-
-    if (!m_bEntriesLoaded)
-        LoadEntries();
-
-    return m_dwObfsMask != 0;
-}
-
 //------------------------------------
 
 bool CArchiveFS::Load(const char* szFileName)

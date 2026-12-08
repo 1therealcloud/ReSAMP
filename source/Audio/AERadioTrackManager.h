@@ -135,7 +135,6 @@ public:
     void GetRadioStationNameKey(int8 Station, char* KeyName);
     void DisplayRadioStationName();
     int8 GetCurrentRadioStationID();
-    void PlayRadioAnnouncement(uint32 AnnouncementID);
     bool IsVehicleRadioActive();
 
 private:

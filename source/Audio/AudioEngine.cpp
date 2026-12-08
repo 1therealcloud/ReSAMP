@@ -359,8 +359,6 @@ bool CAudioEngine::IsVehicleRadioActive()
     return AERadioTrackManager.IsVehicleRadioActive();
 }
 
-void CAudioEngine::PlayRadioAnnouncement(uint32 AnnouncementID) {}
-
 bool CAudioEngine::IsAmbienceTrackActive()
 {
     return AEAmbienceTrackManager.IsAmbienceTrackActive();

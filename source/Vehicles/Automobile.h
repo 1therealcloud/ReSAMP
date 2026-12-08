@@ -316,8 +316,6 @@ public:
     void ReduceHornCounter();
     void CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo);
     void CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo);
-    bool GetAllWheelsOffGround() const;
-    void DebugCode();
     void StopNitroEffect();
     void ProcessSwingingDoor(int32 index, eDoors DoorID);
     void DoSoftGroundResistance(uint32& nProcContFlags);

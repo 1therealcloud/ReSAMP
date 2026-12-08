@@ -98,7 +98,6 @@ public:
     static void WasGlassHitByBullet(CEntity* pEntity, CVector CoorsOfImpact);
     static void WindowRespondsToExplosion(CEntity* pEntity, CVector CoorsOfExplosion);
     static void CarWindscreenShatters(CVehicle* pVehicle, bool bExplosion);
-    static void FindWindowSectorList(CPtrList& list, float* pClosestDist, CEntity** ppNearestGlassEnt, float CoorsX, float CoorsY, float CoorsZ);
     static void BreakGlassPhysically(CVector Coors, float Radius);
 };
 

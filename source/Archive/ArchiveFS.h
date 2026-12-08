@@ -157,7 +157,6 @@ public:
     virtual BYTE* GetFileData(AFS_FILE_INDEX dwFileIndex);
 
     // deviation: whether the signature checked out, the original only printed it
-    bool IsVerified();
 };
 #pragma pack(pop)
 

@@ -51,8 +51,6 @@ public:
     CAETrackLoader();
     ~CAETrackLoader();
     // real name unknown: named from what it does: reads a track's tTrackHeader from its stream pack (was sub_4e0a70)
-    tTrackHeader* ReadTrackHeader(unsigned int TrackID);
-    bool isCurrentAudioStreamAvailable();
     bool Initialise();
     CAEDataStream* GetDataStream(unsigned int TrackID);
     // the copies at 4d8380 and 4d8390, which CAEAudioHardware's IsStreamingFromDVD and GetDVDDriveLetter call; PC

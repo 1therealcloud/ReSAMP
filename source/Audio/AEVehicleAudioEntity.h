@@ -31,14 +31,6 @@ enum
     AE_SOUND_ENGINE_MAX
 };
 
-// what GetVehicleTypeForAudio returns
-enum
-{
-    AE_VEHICLE_AUDIO_TYPE_CAR,
-    AE_VEHICLE_AUDIO_TYPE_BIKE,
-    AE_VEHICLE_AUDIO_TYPE_GENERIC
-};
-
 // tVehicleAudioSettings::RadioType: from the DWARF, an anonymous enum (AEVehicleAudioEntity.h:39)
 enum
 {
@@ -219,7 +211,6 @@ public:
     void Initialise(CEntity* pVehicle);
     void Terminate();
     void Service();
-    int16 GetVehicleTypeForAudio();
     // libGTASA's DWARF declares these (AEVehicleAudioEntity.h:194, 195, 198); no libGTASA unit defines them:
     // a payment (#3499)
     uint8 GetAudioGear();

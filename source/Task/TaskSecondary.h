@@ -323,7 +323,6 @@ public:
     {
         return m_vecMoveCommand.x != 0.0f || m_pDuckAnim == NULL || m_pDuckAnim->GetBlendAmount() < 1.0f || m_bIsAborting || m_nShotWhizzingCounter > 0;
     }
-    void StartCountDown(uint8 nNumIdleFrames, bool bMax);
     static bool CanPedDuck(CPed* pPed);
 
 protected:

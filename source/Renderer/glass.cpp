@@ -241,34 +241,6 @@ void CGlass::WindowRespondsToSoftCollision(CEntity* pEntity, float ImpulsMagnitu
     }
 }
 
-// HasGlassBeenShatteredAtCoors only matches with this defined above it in the file.
-void CGlass::FindWindowSectorList(CPtrList& list, float* pClosestDist, CEntity** ppNearestGlassEnt, float CoorsX, float CoorsY, float CoorsZ)
-{
-    CPtrNode* pNode;
-    float Distance;
-
-    for (pNode = list.GetHeadPtr(); pNode;)
-    {
-        CEntity* pEntity = (CEntity*)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (IsObjectGlass(pEntity) && pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
-        {
-            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-
-            Distance =
-                CMaths::Sqrt((CoorsX - pEntity->GetPosition().x) * (CoorsX - pEntity->GetPosition().x) + (CoorsY - pEntity->GetPosition().y) * (CoorsY - pEntity->GetPosition().y) +
-                             (CoorsZ - pEntity->GetPosition().z) * (CoorsZ - pEntity->GetPosition().z));
-
-            if (Distance < *pClosestDist)
-            {
-                *pClosestDist = Distance;
-                *ppNearestGlassEnt = pEntity;
-            }
-        }
-    }
-}
-
 void CGlass::Update()
 {
     int32 C;

@@ -442,7 +442,6 @@ public:
     int32 DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value, int seg_size);
     void SwitchMenuOnAndOff();
     void ProcessMenuOptions(int8 LeftRight, bool* GoBackOneMenu, bool EnterMenuOption);
-    void DrawWindowedText(float x, float y, float width, char* Header, char* Body, uint8 align);
     void DrawStandardMenus(bool DrawingCurrentScreen);
     void DrawBackground();
     void CalculateMapLimits(float* pTop, float* pBottom, float* pLeft, float* pRight);

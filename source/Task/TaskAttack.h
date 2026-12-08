@@ -252,7 +252,6 @@ public:
     virtual bool ProcessPed(CPed* pPed);
     bool ControlFight(CEntity* pTargetEntity, int8 nCommand);
     CEntity* GetTargetEntity() const;
-    float GetRange() const;
     bool GetIsFinished() const;
     int8 GetCurrentCombo() const
     {
@@ -419,7 +418,6 @@ public:
         return m_bBlockedLOS;
     }
     void SetLineOfSightBlocked(bool);
-    void StartCountDown(uint8 nNumIdleFrames, bool bMax);
     void ClearAnim(CPed* pPed);
     static bool RequirePistolWhip(CPed* pPed, CEntity* pTargetEnt);
     void AbortIK(CPed* pPed);

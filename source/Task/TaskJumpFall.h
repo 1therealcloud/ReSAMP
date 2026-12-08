@@ -172,7 +172,6 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
     void SetDownTime(const int iDownTime);
-    bool IsFalling() const;
 
 private:
     CTask* CreateSubTask(const int iSubTaskType);

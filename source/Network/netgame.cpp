@@ -873,10 +873,6 @@ void CNetGame::ShutdownForGameModeRestart()
     delete member;                                                                                                                                                                 \
     member = new type()
 
-void CNetGame::ResetPlayerPool()
-{
-    RESET_POOL(m_pPlayerPool, CPlayerPool);
-}
 void CNetGame::ResetVehiclePool()
 {
     RESET_POOL(m_pVehiclePool, CNetVehiclePool);

@@ -124,7 +124,6 @@ public:
     static bool TestLineBox_DW(const CColLine& line, const CBox& box);
     static bool TestLineBox(const CColLine& line, const CBox& box);
     static bool ProcessLineBox(const CColLine& line, const CColBox& box, CColPoint& colPoint, float& fCollisionRatio);
-    static bool Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Delta1X, float Delta1Y, float Start2X, float Start2Y, float Delta2X, float Delta2Y);
     static bool TestLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane);
     static bool ProcessLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane, CColPoint& colPoint,
                                     float& fCollisionRatio, CStoredCollPoly* pStoredPoly);
@@ -134,8 +133,6 @@ public:
     static void RemoveTrianglePlanes(CCollisionData* pColData);
     static float DistToLine(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint);
     static float DistToLineSqr(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint);
-    static float DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY);
-    static float DistAlongLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY);
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox* pBox, CColSphere* pSph, CColSphere* pA, CColSphere* pB);
     static bool TestLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, bool bSeeThroughStuff, bool bShootThroughStuff);
     static bool ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
@@ -160,7 +157,6 @@ public:
     static bool SphereCastVsBBox(CColSphere* pA, CColSphere* pB, CColBox* pBox);
     static int32 GetPrincipleAxis(CVector* pNormal);
     static bool PointInPoly(CVector* pP, CColTriangle* pPoly, CVector* pNormal, CVector* pV);
-    static void ClosestPointOnLine(CVector* pP, CVector* pS, CVector* pE, CVector* pClosest);
     static bool CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVector* pNorm, float* pNearestDist);
     static bool CheckPeds(CVector* pSource, CVector* pNorm, float* pNearest);
     static bool IsThisVehicleSittingOnMe(CVehicle* pVehicleMe, CVehicle* pVehicleTest);

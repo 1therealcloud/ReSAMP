@@ -412,7 +412,6 @@ public:
     {
         m_fCamShakeForce = 0.0f;
     }
-    float FindCamFOV();
     static float m_fMouseAccelHorzntl;
     static float m_fMouseAccelVertical;
     static float m_f3rdPersonCHairMultX;

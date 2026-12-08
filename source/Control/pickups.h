@@ -137,7 +137,6 @@ public:
     static void ReInit();
     static void Update();
     static int32 GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uint32 ArgMonetaryValue, uint32 ArgMoneyPerDay, bool bPingOutOfPlayer, char* pString);
-    static int32 ModelForWeapon(eWeaponType WeaponType);
     static eWeaponType WeaponForModel(int32 MI);
     static bool IsPickUpPickedUp(int32 PickUpNum);
     static void RemovePickUp(int32 PickUpNum);

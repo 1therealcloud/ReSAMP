@@ -170,7 +170,6 @@ public:
     void ResetGangZonePool();
     void ResetLabelPool();
     void ResetActorPool();
-    void ResetPlayerPool();
     void ShutdownForGameModeRestart();
 
     void ResetMapIcons();

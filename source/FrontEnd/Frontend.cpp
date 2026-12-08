@@ -2622,46 +2622,6 @@ void CMenuManager::DrawWindow(const CRect& Rectangle, char* Header, uint8 FadedA
     }
 }
 
-void CMenuManager::DrawWindowedText(float x, float y, float width, char* Header, char* Body, uint8 align)
-{
-    CRect TextBox;
-
-    CFont::SetWrapx(x + width - ScreenSizeX(10.0f));
-    CFont::SetRightJustifyWrap(x - width + ScreenSizeX(10.0f));
-    CFont::SetCentreSize(width - 2.0f * ScreenSizeX(10.0f));
-    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-    CFont::SetOrientation(align);
-    CFont::SetScale(ScreenSizeX(0.7f), ScreenSizeY(1.0f));
-    CFont::GetTextRect(&TextBox, x, y, TheText.Get(Body));
-    TextBox.left -= 4.0f;
-    TextBox.bottom += ScreenSizeY(22.0f);
-    CSprite2d::DrawRect(TextBox, CRGBA(0, 0, 0, 190));
-
-    CFont::SetColor(CRGBA(225, 225, 225, 255));
-    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-    CFont::SetEdge(2);
-    CFont::SetOrientation(FO_LEFT);
-    CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-    CFont::SetScaleLang(ScreenSizeX(1.1f), ScreenSizeY(1.4f));
-    CFont::SetWrapx(TextBox.right);
-    if (Header && Header[0])
-        CFont::PrintString(TextBox.left + ScreenSizeX(20.0f), TextBox.top - ScreenSizeY(16.0f), TheText.Get(Header));
-
-    if (Body && Body[0])
-    {
-        CFont::SetWrapx(x + width - ScreenSizeX(10.0f));
-        CFont::SetRightJustifyWrap(x - width + ScreenSizeX(10.0f));
-        CFont::SetCentreSize(width - 2.0f * ScreenSizeX(10.0f));
-        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-        CFont::SetOrientation(align);
-        CFont::SetScale(ScreenSizeX(0.7f), ScreenSizeY(1.0f));
-        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
-        CFont::SetDropShadowPosition(2);
-        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-        CFont::PrintString(x, ScreenSizeY(15.0f) + y, TheText.Get(Body));
-    }
-}
-
 void CMenuManager::MessageScreen(const char* pMsg, bool bClearScreen, bool bLoadingScreen)
 {
     if (!bLoadingScreen)
@@ -2682,9 +2642,6 @@ void CMenuManager::MessageScreen(const char* pMsg, bool bClearScreen, bool bLoad
     SmallMessageScreen(pMsg);
     RenderFontBuffer();
 }
-
-// skeleton.h's SCREEN_SCALE_X: libGTASA has the conversion, divide and multiply of each `10.0f` margin in
-// DrawWindowedText at one column, a macro's
 
 CMenuManager::~CMenuManager()
 {
