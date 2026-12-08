@@ -9,6 +9,9 @@
 // WinMain is the game's own, sdl only registers the window class
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
+#if defined(_WIN32)
+#include <commctrl.h>
+#endif
 
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
 // for MIN_HORIZONTAL_ACCEL's place among them
@@ -606,6 +609,8 @@ uint8 isCurrentModeFullscreen()
 
 // the fullscreen mode alt+enter goes back to
 static int32 s_fullscreenMode = -1;
+// -w: starts windowed, with no device dialog
+static rw::bool32 s_bStartWindowed;
 // the windowed mode's client rect in screen coordinates, kept between toggles (w 0 until there is one)
 static SDL_Rect s_windowedRect;
 // inside ToggleWindowedMode, which sizes everything itself
@@ -744,13 +749,13 @@ static SDL_Rect GetWindowedRect(int32 clientWidth, int32 clientHeight)
     if (s_windowedRect.w > 0 && IsRectOnDisplay(&s_windowedRect))
         return s_windowedRect;
 
-    SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
-    if (!display)
-        display = SDL_GetPrimaryDisplay();
     // deviation: the first window is half the fullscreen size, not all of it
     clientWidth /= 2;
     clientHeight /= 2;
 
+    SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
+    if (!display)
+        display = SDL_GetPrimaryDisplay();
     if (!SDL_GetDisplayUsableBounds(display, &work))
     {
         work.x = 0;
@@ -911,6 +916,38 @@ void ToggleWindowedMode()
 
 // real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
 
+// silentpatch's: the device dialog's "remember this choice", kept in the user files as silentpatch keeps it
+#define DEVICE_REMEMBERED_FILE "device_remembered.set"
+
+static bool ShouldSkipDeviceSelection()
+{
+    char path[512];
+    snprintf(path, sizeof(path), "%s" PLAT_PATH_SEPARATOR_STRING DEVICE_REMEMBERED_FILE, InitUserDirectories());
+
+    bool bSkip = false;
+    FILE* file = fopen(path, "r");
+    if (file)
+    {
+        unsigned int value = 0;
+        bSkip = fscanf(file, "%u", &value) == 1 && value != 0;
+        fclose(file);
+    }
+    return bSkip;
+}
+
+static void RememberDeviceSelection(bool bDoNotShowAgain)
+{
+    char path[512];
+    snprintf(path, sizeof(path), "%s" PLAT_PATH_SEPARATOR_STRING DEVICE_REMEMBERED_FILE, InitUserDirectories());
+
+    FILE* file = fopen(path, "w");
+    if (file)
+    {
+        fprintf(file, "%u", bDoNotShowAgain ? 1 : 0);
+        fclose(file);
+    }
+}
+
 // the device selection dialog (gta_sa.rc's 104), win32's
 #if defined(_WIN32)
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
@@ -975,6 +1012,23 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
     }
 }
 
+// silentpatch's: how to get the dialog back
+static void AddRememberChoiceTooltip(HWND hDlg)
+{
+    HWND hCheckbox = GetDlgItem(hDlg, 1003);
+    HWND hTip = CreateWindowExA(WS_EX_TOPMOST, TOOLTIPS_CLASSA, NULL, WS_POPUP | TTS_ALWAYSTIP, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, hDlg,
+                                NULL, GetModuleHandleA(NULL), NULL);
+    if (!hCheckbox || !hTip)
+        return;
+
+    TOOLINFOA toolInfo = {sizeof(toolInfo)};
+    toolInfo.hwnd = hDlg;
+    toolInfo.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+    toolInfo.uId = (UINT_PTR)hCheckbox;
+    toolInfo.lpszText = (LPSTR)"Delete '" DEVICE_REMEMBERED_FILE "' from GTA San Andreas User Files to show this dialog again.";
+    SendMessageA(hTip, TTM_ADDTOOLA, 0, (LPARAM)&toolInfo);
+}
+
 // INT_PTR, DLGPROC's return type: int on Win32, as bool is, so the same code and name; x64's DLGPROC needs it (#4421)
 INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -982,6 +1036,14 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
     {
         case WM_INITDIALOG:
             DialogInitDialog(hDlg, message, wParam, lParam);
+            // silentpatch: a remembered choice takes the saved adapter and mode as ok would, the dialog never shows
+            if (ShouldSkipDeviceSelection())
+            {
+                DialogFunc(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+                return FALSE;
+            }
+            SendMessageA(hDlg, WM_SETICON, ICON_SMALL, (LPARAM)LoadIconA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(100)));
+            AddRememberChoiceTooltip(hDlg);
             // deviation: always on top, the game's window covered it
             SetWindowPos(hDlg, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
             SetForegroundWindow(hDlg);
@@ -1009,6 +1071,12 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                 case IDOK:
                     if (HIWORD(wParam) == BN_CLICKED)
                     {
+                        // silentpatch: the adapter is saved with the settings, the next start picks it from there
+                        if (IsDlgButtonChecked(hDlg, 1003) == BST_CHECKED)
+                        {
+                            RememberDeviceSelection(true);
+                            s_bSaveDialogMode = TRUE;
+                        }
                         HWND hWndVM = GetDlgItem(hDlg, 1001);
                         int32 selection = (int32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
@@ -1018,6 +1086,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 
                     return TRUE;
 
+                // silentpatch: escape and the close button cancel as well
+                case IDCANCEL:
                 case 1002:
                     if (HIWORD(wParam) == BN_CLICKED)
                     {
@@ -1036,7 +1106,11 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 static rw::bool32 ShowDeviceDialog(void* instance, void* window)
 {
 #if defined(_WIN32)
-    return DialogBoxParamA((HINSTANCE)instance, MAKEINTRESOURCE(104), (HWND)window, DialogFunc, 0) != 0;
+    // silentpatch: dpi unaware, so windows scales the dialog up
+    DPI_AWARENESS_CONTEXT oldDpiContext = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
+    rw::bool32 result = DialogBoxParamA((HINSTANCE)instance, MAKEINTRESOURCE(104), (HWND)window, DialogFunc, 0) != 0;
+    SetThreadDpiAwarenessContext(oldDpiContext);
+    return result;
 #else
     // deviation: no dialog off windows, the current display in the saved mode
     GcurSelVM = FindFullscreenMode(FrontEndMenuManager.m_PrefsResolutionDisp);
@@ -1083,9 +1157,22 @@ rw::bool32 psSelectDevice()
             rw::Engine::getSubSystemInfo(&subsystemInfo[subSysNum], subSysNum);
 
         uiAdapter = rw::Engine::getCurrentSubSystem();
+
+        // silentpatch: the dialog starts on the saved adapter; one that's gone brings the dialog back
+        int32 savedAdapter = FrontEndMenuManager.m_PrefsSubSystem;
+        if (savedAdapter > 0)
+        {
+            if (savedAdapter >= monitorCount || !rw::Engine::setSubSystem(savedAdapter))
+            {
+                RememberDeviceSelection(false);
+                savedAdapter = 0;
+            }
+            uiAdapter = savedAdapter;
+        }
     }
 
-    if (monitorCount > 1)
+    // the windowed starts have no use for the device dialog, they take the default adapter
+    if (monitorCount > 1 && !s_bStartWindowed && !IsUnderDebugger())
     {
         bMultipleMonitors = TRUE;
 
@@ -2770,6 +2857,12 @@ static int GameMain(void* instance)
 
     for (i = 1; i < argc; i++)
     {
+        if (strcmp(argv[i], "-w") == 0)
+            s_bStartWindowed = TRUE;
+    }
+
+    for (i = 1; i < argc; i++)
+    {
         RsEventHandler(rsPREINITCOMMANDLINE, argv[i]);
     }
 
@@ -2877,14 +2970,14 @@ static int GameMain(void* instance)
     GammaTable.init();
 
     // boot goes straight from engine init to the world, no frontend or restart
-    // under a debugger the game goes windowed right away, so a crash leaves the debugger reachable
-    rw::bool32 bDebugWindowed = IsUnderDebugger();
+    // with -w or under a debugger the game goes windowed right away, the latter so a crash leaves the debugger reachable
+    rw::bool32 bStartWindowed = IsUnderDebugger() || s_bStartWindowed;
 
     while (!RsGlobal.quit)
     {
-        if (bDebugWindowed && bRWInitialised && Scene.camera)
+        if (bStartWindowed && bRWInitialised && Scene.camera)
         {
-            bDebugWindowed = FALSE;
+            bStartWindowed = FALSE;
             if (!IsWindowedMode())
                 ToggleWindowedMode();
         }
