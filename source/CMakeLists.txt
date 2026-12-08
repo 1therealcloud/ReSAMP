@@ -205,14 +205,11 @@ add_executable(gta_sa WIN32
 	Objects/Projectile.cpp
 	Peds/CivilianPed.cpp
 	Peds/Ped.cpp
-	Peds/PedAI.cpp
-	Peds/PedComments.cpp
 	Peds/PedFight.cpp
 	Peds/PedGeometryAnalyser.cpp
 	Peds/PedIK.cpp
 	Peds/PedIntelligence.cpp
 	Peds/pedplacement.cpp
-	Peds/PedRoutes.cpp
 	Peds/PedParachute.cpp
 	Peds/PedTaskRecord.cpp
 	Peds/PlayerPed.cpp
@@ -243,7 +240,6 @@ add_executable(gta_sa WIN32
 	Renderer/PointLights.cpp
 	Renderer/PostEffects.cpp
 	Renderer/RealTimeShadow.cpp
-	Renderer/rubbish.cpp
 	Renderer/Shadows.cpp
 	Renderer/skidmarks.cpp
 	Renderer/specialfx.cpp

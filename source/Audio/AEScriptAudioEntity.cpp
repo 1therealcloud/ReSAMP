@@ -20,8 +20,6 @@
 #include "PC/Sounds.h"
 #include "ScriptAudioEvents.h"
 
-void CAEScriptAudioEntity::AddAudioEvent(tAudioEvent AudioEvent) {}
-
 uint8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(uint8 Slot)
 {
     uint8 LoadingStatus = 1;
@@ -71,12 +69,6 @@ void CAEScriptAudioEntity::SetMissionAudioPosition(uint8 Slot, CVector& vPositio
 {
     m_MissionSlotSettings[Slot].vAudioPosition = vPosition;
     m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
-}
-
-void CAEScriptAudioEntity::AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical)
-{
-    m_MissionSlotSettings[Slot].pAttachedPhysical = pPhysical;
-    m_MissionSlotSettings[Slot].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
 }
 
 void CAEScriptAudioEntity::Reset()

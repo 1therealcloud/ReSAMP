@@ -24,7 +24,6 @@ typedef struct
 class CAEPoliceScannerAudioEntity : public CAEAudioEntity
 {
     static uint32 s_NextNewScannerDialogueTime;
-    static bool s_bScannerDisabled;
     static int16 s_nScannerPlaybackState;
     static CAEPoliceScannerAudioEntity* s_pPSControlling;
     static tScannerSlot s_ScannerSlotFirst[5];

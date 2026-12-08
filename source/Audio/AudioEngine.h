@@ -89,11 +89,9 @@ public:
     CVector* GetMissionAudioPosition(uint8 Slot);
     void ClearMissionAudio(uint8 Slot);
     void SetMissionAudioPosition(uint8 Slot, CVector& vPosition);
-    void AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical);
     void ReportMissionAudioEvent(uint16 Event, CVector& vPosition);
     void ReportMissionAudioEvent(uint16 Event, CObject* pObject);
     void ReportMissionAudioEvent(uint16 Event, CPed* pPed);
-    void ReportMissionAudioEvent(uint16 Event, CVehicle* pVehicle);
     void ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
     void PauseAllSounds();
     void ResumeAllSounds();

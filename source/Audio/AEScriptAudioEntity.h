@@ -52,7 +52,6 @@ public:
     void Initialise();
     void Reset();
     void Service();
-    void AddAudioEvent(tAudioEvent AudioEvent);
     virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void PreloadMissionAudio(uint8 Slot, tAudioEvent ScriptSlotAudioEvent);
     uint8 GetMissionAudioLoadingStatus(uint8 Slot);
@@ -62,7 +61,6 @@ public:
     CVector* GetMissionAudioPosition(uint8 Slot);
     void ClearMissionAudio(uint8 Slot);
     void SetMissionAudioPosition(uint8 Slot, CVector& vPosition);
-    void AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical);
     void ReportMissionAudioEvent(uint16 Event, CVector& vPosition);
     void ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
 

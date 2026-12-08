@@ -31,10 +31,7 @@ int32 CShopping::ms_shopType;
 int32 CShopping::ms_numPrices;
 int32 CShopping::ms_priceSectionLoaded;
 uint32 CShopping::ms_shopContents[300];
-uint32 CShopping::ms_numBuyableItems;
 CShopping::ItemPrice CShopping::ms_prices[300];
-uint32 CShopping::ms_keys[560];
-bool CShopping::ms_bHasBought[560];
 static int16 gStoredVehicleMods[15];
 static int8 gComponentDamageState[MAX_CAR_NODES];
 const char* CShopping::ms_sectionNames[] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"};
@@ -54,26 +51,8 @@ int32 CShopping::GetPriceSectionFromName(const char* pSectionName)
 void CShopping::Init()
 {
     ms_numPrices = 0;
-    ms_numBuyableItems = 0;
-
-    memset(ms_keys, 0, sizeof(ms_keys));
-    memset(ms_bHasBought, 0, sizeof(ms_bHasBought));
-
-    LoadStats();
 }
 
-int32 CShopping::GetItemIndex(uint32 key)
-{
-    for (int32 i = 0; i < 560; i++)
-    {
-        if (ms_keys[i] == key)
-            return i;
-    }
-
-    return -1;
-}
-
-// Android returns from each branch; one return of key gives LoadStats's inlined copy the original's stack slot for it
 uint32 CShopping::GetKey(const char* pTag, int32 section)
 {
     uint32 key;
@@ -89,41 +68,6 @@ uint32 CShopping::GetKey(const char* pTag, int32 section)
     }
 
     return key;
-}
-
-void CShopping::LoadStats()
-{
-    s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
-
-    FindSection(fid, "prices");
-
-    ms_numBuyableItems = 0;
-
-    const char* pSectionName;
-    while ((pSectionName = GetNextSection(fid)) != NULL)
-    {
-        int32 priceSection = GetPriceSectionFromName(pSectionName);
-        char* pLine;
-        char* pItem;
-
-        while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
-        {
-            if (*pLine == '#' || *pLine == '\0')
-                continue;
-
-            if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
-                break;
-
-            pItem = strtok(pLine, " \t,");
-
-            ms_keys[ms_numBuyableItems] = GetKey(pItem, priceSection);
-            ms_bHasBought[ms_numBuyableItems] = false;
-            // sa-mp: the items' stat changes (food, gym, clothes) aren't read
-            ms_numBuyableItems++;
-        }
-    }
-
-    CFileMgr::CloseFile(fid);
 }
 
 void CShopping::LoadPrices(const char* pSectionName)
@@ -235,18 +179,7 @@ void CShopping::LoadShop(const char* pShopName)
 
     ms_numItemsInShop = 0;
 
-    if (!stricmp("bought", pShopName))
-    {
-        for (int32 i = 0; i < ms_numPrices; i++)
-        {
-            int32 index = GetItemIndex(ms_prices[i].key);
-
-            if (ms_bHasBought[index])
-                ms_shopContents[ms_numItemsInShop++] = ms_prices[i].key;
-        }
-        return;
-    }
-
+    // sa-mp: no "bought" wardrobe shop
     s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
 
     FindSectionInSection(fid, "shops", pShopName);
@@ -493,13 +426,8 @@ static void BuyCarMod(uint32 modelId)
 
 void CShopping::Buy(uint32 key, int32 extraInfo)
 {
-    int32 index = FindItem(key);
-    int32 keyIndex = GetItemIndex(ms_prices[index].key);
-
     int32 price = GetPrice(key);
     CWorld::Players[CWorld::PlayerInFocus].Score -= price;
-
-    ms_bHasBought[keyIndex] = true;
 
     // sa-mp: only the mod shops buy through here
     if (ms_priceSectionLoaded == CarModsPrices)

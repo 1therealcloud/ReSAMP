@@ -64,16 +64,11 @@ private:
     static int32 ms_numItemsInShop;
     static uint32 ms_shopContents[300];
     static const char* ms_sectionNames[];
-    static uint32 ms_numBuyableItems;
-    static uint32 ms_keys[560];
-
-    static bool ms_bHasBought[560];
 
 public:
     static void Init();
     static void LoadPrices(const char* pSectionName);
     static void LoadShop(const char* pShopName);
-    static void LoadStats();
     static int32 GetPrice(uint32 key);
     static void Buy(uint32 key, int32 extraInfo);
     static const char* GetNameTag(uint32 key);
@@ -104,7 +99,6 @@ public:
 private:
     static uint32 GetKey(const char* pTag, int32 section);
     static int32 FindItem(uint32 key);
-    static int32 GetItemIndex(uint32 key);
     static bool FindSection(s_native fid, const char* pSectionName);
     static const char* GetNextSection(s_native fid);
     static bool FindSectionInSection(s_native fid, const char* pParentSectionName, const char* pSectionName);

@@ -67,21 +67,12 @@
 // 96a8b1), then those with a zero initialiser in definition order (bPlayersCannotTargetEachother at 96a8b2 to
 // nPrintFocusHelpCounter at 96a8b8: class K, #3296), then the header constants and the constructed ones
 // (SkipDestination at 96a8d4 to SavedWeaponSlots at 96a9b8)
-uint8 CGameLogic::ActivePlayers;
 uint8 CGameLogic::GameState;
 uint32 CGameLogic::TimeOfLastEvent;
-bool CGameLogic::bPenaltyForDeathApplies = true;
-int32 CGameLogic::NumAfterDeathStartPoints;
-CVector CGameLogic::AfterDeathStartPoints[MAX_AFTER_DEATH_START_POINTS];
-float CGameLogic::AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];
 
 // The functions are in libGTASA's definition order (its decl_lines, which Android's file follows)
 void CGameLogic::InitAtStartOfGame()
 {
-    ActivePlayers = 1;
-
-    NumAfterDeathStartPoints = 0;
-
     GameState = GAMESTATE_PLAYING;
     TimeOfLastEvent = 0;
 }
@@ -93,24 +84,19 @@ void CGameLogic::Update()
     float NewHeading;
     CVector vCurrentPos;
 
-    for (int32 P = 0; P < 2; P++)
+    // sa-mp: the local player only, no second player
+    pPlayerInfo = &CWorld::Players[0];
+    if (pPlayerInfo->pPed && pPlayerInfo->PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING)
     {
-        pPlayerInfo = &CWorld::Players[P];
-        if (pPlayerInfo->pPed && pPlayerInfo->PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING)
+        if (pPlayerInfo->pPed->GetPedState() == PED_DEAD || (pPlayerInfo->pPed->GetPedState() == PED_DIE && pPlayerInfo->pPed->m_nPedFlags.bIsDyingStuck))
         {
-            const CTask* pTaskSimplest = pPlayerInfo->pPed->GetPedIntelligence()->GetTaskActiveSimplest();
-
-            if (pPlayerInfo->pPed->GetPedState() == PED_DEAD || (pPlayerInfo->pPed->GetPedState() == PED_DIE && pPlayerInfo->pPed->m_nPedFlags.bIsDyingStuck))
-            {
-                pPlayerInfo->pPed->ClearAdrenaline();
-                pPlayerInfo->KillPlayer();
-                GameState = GAMESTATE_DEATH;
-                TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
-            }
+            pPlayerInfo->pPed->ClearAdrenaline();
+            pPlayerInfo->KillPlayer();
+            GameState = GAMESTATE_DEATH;
+            TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
         }
     }
 
-    pPlayerInfo = &CWorld::Players[0];
     switch (GameState)
     {
         case GAMESTATE_PLAYING:
@@ -139,14 +125,11 @@ void CGameLogic::Update()
             {
                 CVector Temp;
 
-                if (bPenaltyForDeathApplies)
+                if (pPlayerInfo->Score > 0)
                 {
-                    if (pPlayerInfo->Score > 0)
-                    {
-                        pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - DEATH_HOSPITAL_FEE);
-                    }
-                    pPlayerInfo->pPed->ClearWeapons(); // PC only
+                    pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - DEATH_HOSPITAL_FEE);
                 }
+                pPlayerInfo->pPed->ClearWeapons(); // PC only
 
                 pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
                 GameState = GAMESTATE_PLAYING;

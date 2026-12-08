@@ -435,11 +435,6 @@ void CAudioEngine::SetMissionAudioPosition(uint8 Slot, CVector& vPosition)
     m_ScriptAudioEntity.SetMissionAudioPosition(Slot, vPosition);
 }
 
-void CAudioEngine::AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical)
-{
-    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, pPhysical);
-}
-
 void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CVector& vPosition)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, vPosition);
@@ -453,11 +448,6 @@ void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CObject* pObject)
 void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CPed* pPed)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pPed, 0.0f, 1.0f);
-}
-
-void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CVehicle* pVehicle)
-{
-    m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pVehicle, 0.0f, 1.0f);
 }
 
 void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
@@ -726,7 +716,6 @@ void CAEWaterCannonAudioEntity::StaticInitialise() {}
 void CAEPoliceScannerAudioEntity::StaticInitialise()
 {
     s_NextNewScannerDialogueTime = 0;
-    s_bScannerDisabled = false;
     s_nScannerPlaybackState = 0;
     s_pPSControlling = NULL;
     s_pCurrentSlots = NULL;

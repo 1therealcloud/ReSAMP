@@ -3863,3 +3863,11 @@ void CPed::SetPedState(const ePedState pedState)
 
     m_nPedState = pedState;
 }
+
+int16 CPed::Say(uint16 Phrase, uint32 StartTimeDelay, float Probability, bool bOverideSilence, bool bForceAudible, bool bFrontEnd)
+{
+    if (Phrase != 0)
+        return m_PedSpeechAudioEntity.AddSayEvent(AUDIO_EVENT_SPEECH_PED, Phrase, StartTimeDelay, Probability, bForceAudible, bFrontEnd);
+
+    return -1;
+}

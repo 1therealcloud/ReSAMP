@@ -28,7 +28,6 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
-#include "../Renderer/rubbish.h"
 #include "../Task/Task.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
@@ -699,7 +698,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
     else
         CTimeCycle::StartExtraColour(ms_spawnPoint->extracol - 1, false);
 
-    CRubbish::SetVisibility(ms_spawnPoint->flags & EEFLAG_RUBBISH_VISIBLE);
 
     if (pPed->m_nPedFlags.bInVehicle)
     {

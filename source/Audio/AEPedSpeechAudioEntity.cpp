@@ -3,7 +3,6 @@
 #include "../Peds/Ped.h"
 
 #include <string.h>
-#include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/KeyGen.h"
@@ -79,9 +78,6 @@ int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalS
         return -1;
 
     if (TheCamera.m_WideScreenOn && m_PedType != PED_TYPE_GIRLFRIEND && m_PedType != PED_TYPE_PLAYER)
-        return -1;
-
-    if (CGameLogic::GameState == CGameLogic::GAMESTATE_ARREST)
         return -1;
 
     if (GlobalSpeechContext == CONTEXT_GLOBAL_PAIN_CJ_DROWNING && CWeather::UnderWaterness < 0.5f)

@@ -101,16 +101,11 @@ public:
     {
         PLAYERSTATE_PLAYING,
         PLAYERSTATE_HASDIED,
-        PLAYERSTATE_HASBEENARRESTED,
-        PLAYERSTATE_FAILEDMISSION,
-        PLAYERSTATE_LEFTGAME,
     };
     CPlayerPed* pPed;                      // 0x00
     CPlayerPedData PlayerPedData;          // 0x04
-    CVehicle* pSpecCar;                    // 0xb4
     int32 Score;                           // 0xb8
     int32 DisplayScore;                    // 0xbc
-    uint32 nLastBumpPlayerCarTimer;        // 0xc8
     uint32 vehicle_time_counter;           // 0xd0
     bool m_bTryingToExitCar;               // 0xd5
     CVehicle* pLastTargetVehicle;          // 0xd8
@@ -119,7 +114,6 @@ public:
     uint32 LastTimeArmourLost;             // 0xe8
     uint32 LastTimeBigGunFired;            // 0xec
     uint32 TimesUpsideDownInARow;          // 0xf0
-    uint32 TimesStuckInARow;               // 0xf4
     uint32 nCarTwoWheelCounter;            // 0xf8
     float fCarTwoWheelDist;                // 0xfc
     uint32 nCarLess3WheelCounter;          // 0x100
@@ -134,15 +128,10 @@ public:
     float fBestBikeWheelieDistM;           // 0x124
     uint32 nBestBikeStoppieTimeMs;         // 0x128
     float fBestBikeStoppieDistM;           // 0x12c
-    uint16 CarDensityForCurrentZone;       // 0x130
     float RoadDensityAroundPlayer;         // 0x134
-    uint32 TimeOfLastCarExplosionCaused;   // 0x138
-    int32 ExplosionMultiplier;             // 0x13c
     uint8 MaxHealth;                       // 0x14f
     uint8 MaxArmour;                       // 0x150
     bool bCanDoDriveBy;                    // 0x153
-    uint8 m_nBustedAudioStatus;            // 0x154
-    uint16 m_nLastBustMessageNumber;       // 0x156
     bool m_bParachuteReferenced;           // 0x188
     uint32 m_nRequireParachuteTimer;       // 0x18c
     CPlayerInfo();
@@ -152,15 +141,8 @@ public:
     void EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle);
     CVector GetSpeed();
     CVector GetPos();
-    bool Save();
-    bool Load();
     void KillPlayer();
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
-    // libGTASA's DWARF declares this (player.h:355); no libGTASA unit defines it: a payment (#3499)
-    void AwardMoneyForExplosion(CVehicle*);
-    // libGTASA's DWARF declares these (player.h:360-361); no libGTASA unit defines them: a payment (#3499)
-    void ResetHavocCaused();
-    int32 ReturnHavocCaused();
     void SetLastTargetVehicle(CVehicle* pTargetVehicle);
     CVehicle* GetLastTargetVehicle() const
     {

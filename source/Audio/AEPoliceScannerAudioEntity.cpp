@@ -64,7 +64,6 @@ enum ePoliceScannerCrimeSlots
 };
 
 uint32 CAEPoliceScannerAudioEntity::s_NextNewScannerDialogueTime;
-bool CAEPoliceScannerAudioEntity::s_bScannerDisabled;
 int16 CAEPoliceScannerAudioEntity::s_nScannerPlaybackState;
 CAEPoliceScannerAudioEntity* CAEPoliceScannerAudioEntity::s_pPSControlling;
 tScannerSlot CAEPoliceScannerAudioEntity::s_ScannerSlotFirst[5];
@@ -224,9 +223,6 @@ bool CAEPoliceScannerAudioEntity::CanWePlayNewScannerDialogue()
         return false;
 
     if (TheCamera.m_WideScreenOn)
-        return false;
-
-    if (s_bScannerDisabled)
         return false;
 
     return true;

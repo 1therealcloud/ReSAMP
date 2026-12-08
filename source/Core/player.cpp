@@ -71,15 +71,9 @@ CPlayerInfo::CPlayerInfo()
 void CPlayerInfo::Clear()
 {
     pPed = NULL;
-    if (pSpecCar)
-    {
-        pSpecCar->m_nPhysicalFlags.bUsingSpecialColModel = false;
-        pSpecCar = NULL;
-    }
 
     Score = DisplayScore = 0;
     PlayerState = PLAYERSTATE_PLAYING;
-    CarDensityForCurrentZone = 0;
     RoadDensityAroundPlayer = 1.0f;
 
     m_bTryingToExitCar = false;
@@ -88,7 +82,7 @@ void CPlayerInfo::Clear()
     LastTimeEnergyLost = 0;
     LastTimeArmourLost = 0;
     LastTimeBigGunFired = 0;
-    TimesUpsideDownInARow = TimesStuckInARow = 0;
+    TimesUpsideDownInARow = 0;
     nCarTwoWheelCounter = 0;
     fCarTwoWheelDist = 0.0f;
     nCarLess3WheelCounter = 0;
@@ -106,12 +100,6 @@ void CPlayerInfo::Clear()
 
     MaxHealth = MaxArmour = 100;
     bCanDoDriveBy = true;
-
-    TimeOfLastCarExplosionCaused = 0;
-    ExplosionMultiplier = 0;
-
-    m_nLastBustMessageNumber = 1;
-    m_nBustedAudioStatus = 0;
 
 
     m_nRequireParachuteTimer = 0;
