@@ -26,7 +26,6 @@ class FxSystem_c;
 // boat smokes at this much health within BOAT_DAMAGE_FX_RANGE of the camera (x and y), and on fire it blows up after
 // BOAT_BLOW_UP_TIME ms. Real names unknown
 #define BOAT_DAMAGE_IMPULSE_MIN 25.0f
-#define BOAT_CRASH_SPEECH_IMPULSE 60.0f
 #define BOAT_DAMAGE_SMOKE_HEALTH 460.0f
 #define BOAT_DAMAGE_FX_RANGE 200.0f
 #define BOAT_BLOW_UP_TIME 5000.0f

@@ -2300,9 +2300,6 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
 
     audioPedTypeNum = CAEPedSpeechAudioEntity::GetAudioPedType(audioPedType);
     pModel->SetAudioPedType(audioPedTypeNum);
-    pModel->SetFirstVoice(CAEPedSpeechAudioEntity::GetVoice(firstVoice, audioPedTypeNum));
-    pModel->SetLastVoice(CAEPedSpeechAudioEntity::GetVoice(lastVoice, audioPedTypeNum));
-    pModel->SetNextVoice(pModel->GetFirstVoice());
 
     return id;
 }

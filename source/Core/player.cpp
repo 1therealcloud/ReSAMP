@@ -424,7 +424,6 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
     {
         if (CClock::GetGameClockHours() != lastGameClockHours)
         {
-            pPed->Say(CONTEXT_GLOBAL_STOMACH_RUMBLE, 0, 1.0f, false, false, false);
             CPad::GetPad(0)->StartShake(400, 110, 0);
 
             if (!message_displayed)

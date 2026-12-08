@@ -413,12 +413,6 @@ public:
     virtual void SetMoveAnim();
     void SetRadioStation();
     void SetCharCreatedBy(const uint8 a);
-    bool GetPedTalking();
-    void DisablePedSpeech(int16 Curtail);
-    void EnablePedSpeech();
-    void DisablePedSpeechForScriptSpeech(int16 Curtail);
-    void EnablePedSpeechForScriptSpeech();
-    bool CanPedHoldConversation();
     int16 Say(uint16 Phrase, uint32 StartTimeDelay, float Probability, bool bOverideSilence, bool bForceAudible, bool bFrontEnd);
     void PlayHitSound(CPed*);
     bool ServiceTalkingWhenDead();

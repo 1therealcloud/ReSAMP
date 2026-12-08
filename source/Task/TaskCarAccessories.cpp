@@ -46,8 +46,6 @@
 #include "TaskPlayer.h"
 #include "TaskTypes.h"
 
-bool SayJacked(CPed* pJackee, CVehicle* pVehicle, uint32 StartTimeDelay);
-bool SayJacking(CPed* pJacker, CPed* pJackee, CVehicle* pVehicle, uint32 StartTimeDelay);
 
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fTargetRadius = 0.5f;
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fSlowDownDistance = 4.0f;
@@ -2012,16 +2010,7 @@ bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed* pPed)
             }
             if (pTargetPed)
             {
-                if ((CGeneral::GetRandomNumber() & 1023) > 512)
-                {
-                    if (!SayJacking(pPed, pTargetPed, m_pTargetVehicle, 0))
-                        SayJacked(pTargetPed, m_pTargetVehicle, 0);
-                }
-                else
-                {
-                    if (!SayJacked(pTargetPed, m_pTargetVehicle, 0))
-                        SayJacking(pPed, pTargetPed, m_pTargetVehicle, 0);
-                }
+                // sa-mp: no jacking speech
             }
         }
     }
@@ -2595,16 +2584,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(CPed* pPed)
         {
             if (m_pDraggingPed)
             {
-                if ((CGeneral::GetRandomNumber() & 1023) > 512)
-                {
-                    if (!SayJacked(pPed, m_pTargetVehicle, 0))
-                        SayJacking(m_pDraggingPed, pPed, m_pTargetVehicle, 0);
-                }
-                else
-                {
-                    if (!SayJacking(m_pDraggingPed, pPed, m_pTargetVehicle, 0))
-                        SayJacked(pPed, m_pTargetVehicle, 0);
-                }
+                // sa-mp: no jacking speech
             }
             m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pTargetVehicle->GetRideAnimData()->m_animGroup, ANIM_BIKE_HIT, 8.0f);
             m_pAnim->SetFinishCallback(FinishAnimBikeHitCB, this);
@@ -2888,22 +2868,3 @@ bool CTaskSimpleWaitUntilPedIsOutCar::ProcessPed(CPed* pPed)
     return true;
 }
 
-bool SayJacked(CPed* pJackee, CVehicle* pVehicle, uint32 StartTimeDelay)
-{
-    if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_CAR)
-        return (pJackee->Say(CONTEXT_GLOBAL_JACKED_CAR, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
-    return (pJackee->Say(CONTEXT_GLOBAL_JACKED_GENERIC, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
-}
-
-bool SayJacking(CPed* pJacker, CPed* pJackee, CVehicle* pVehicle, uint32 StartTimeDelay)
-{
-    if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_BIKE)
-        return (pJacker->Say(CONTEXT_GLOBAL_JACKING_BIKE, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
-    else if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_CAR)
-    {
-        if (pJackee->m_PedSpeechAudioEntity.IsPedFemaleForAudio())
-            return (pJacker->Say(CONTEXT_GLOBAL_JACKING_CAR_FEM, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
-        return (pJacker->Say(CONTEXT_GLOBAL_JACKING_CAR_MALE, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
-    }
-    return (pJacker->Say(CONTEXT_GLOBAL_JACKING_GENERIC, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
-}

@@ -40,7 +40,6 @@
 #include "AudioEngine.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/GlobalSpeechContexts.h"
-#include "PC/ModelToVoice.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "RadioStations.h"
@@ -175,8 +174,6 @@ void CAudioEngine::Reset()
 
     CAEWeatherAudioEntity::StaticReset();
 
-    CAEPedSpeechAudioEntity::Reset();
-
     CAEPoliceScannerAudioEntity::Reset();
 
     AESoundManager.Reset();
@@ -212,8 +209,6 @@ void CAudioEngine::Shutdown()
     m_ScriptAudioEntity.Reset();
 
     CAEWeatherAudioEntity::StaticReset();
-
-    CAEPedSpeechAudioEntity::Reset();
 
     delete m_pGlobalWeaponAudioEntity;
 
@@ -596,12 +591,6 @@ void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, f
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, pPhysical, fVolumeOffsetdB, fFrequencyScaling);
 }
 
-void CAudioEngine::SayPedless(tAudioEvent AudioEvent, int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, uint32 StartTimeDelay, float Probability, bool OverideSilence,
-                              bool bForceAudible, bool bFrontEnd)
-{
-    m_PedlessSpeechAudioEntity.AddSayEvent(AudioEvent, GlobalSpeechContext, pEntityAttachedTo, StartTimeDelay, Probability, OverideSilence, bForceAudible, bFrontEnd);
-}
-
 void CAudioEngine::PauseAllSounds()
 {
     AEAudioHardware.PauseAllSounds();
@@ -827,30 +816,8 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
     }
 
     s_NextSpeechSlot = 0;
-    Reset();
-
-    for (i = 0; i < CONTEXT_GLOBAL_END; i++)
-        gGlobalSpeechContextNextPlayTime[i] = CTimer::GetTimeInMilliseconds() + CAEAudioUtility::GetRandomNumberInRange(3000, 7000);
-
-    s_pConversationPed1 = NULL;
-    s_pConversationPed2 = NULL;
-    s_pConversationPedSlot1 = -1;
-    s_pConversationPedSlot2 = -1;
-    s_bPedConversationHappening = false;
-    for (i = 0; i < 4; i++)
-    {
-        s_Conversation[i][0] = -1;
-        s_Conversation[i][1] = -1;
-    }
-    s_NextSpeechSlot = 0;
-    s_bAllSpeechDisabled = false;
     s_bAPlayerSpeaking = false;
     s_bForceAudible = false;
-    s_nCJMoodOverrideTime = 0;
-    s_nCJBasicMood = -1;
-    s_nCJGangBanging = -1;
-    s_nCJFat = -1;
-    s_nCJWellDressed = -1;
 }
 
 void CAEVehicleAudioEntity::StaticInitialise()
@@ -1016,7 +983,6 @@ bool CAudioEngine::Initialise()
     CAEWaterCannonAudioEntity::StaticInitialise();
     CAEPoliceScannerAudioEntity::StaticInitialise();
     m_ScriptAudioEntity.Initialise();
-    m_PedlessSpeechAudioEntity.Initialise();
     m_CollisionAudioEntity.Initialise();
 
     m_nActiveRadioStationBeforeCutscene = -1;

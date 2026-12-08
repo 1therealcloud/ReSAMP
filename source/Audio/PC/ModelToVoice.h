@@ -6,6 +6,4 @@
 
 extern char gSpecialPedVoiceNameLookup[45][20];
 extern int16 gSpecialPedVoiceLookup[45][3];
-extern short gModelVoiceLookup[1][5];
 extern short gSpeechContextLookup[360][8];
-extern uint32 gGlobalSpeechContextNextPlayTime[360];

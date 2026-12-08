@@ -1802,9 +1802,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
 
     if (CUpsideDownCarCheck().IsCarUpsideDown(m_pTargetVehicle))
     {
-        if (pPed != FindPlayerPed() && FindPlayerPed()->m_nPedFlags.bInVehicle && FindPlayerPed()->m_pMyVehicle == m_pTargetVehicle)
-            pPed->Say(CONTEXT_GLOBAL_CAR_FLIPPED, 0, 1.0f, false, false, false);
-
         m_nUpsideDownCounter += CTimer::GetTimeElapsedInMilliseconds();
         if (m_nUpsideDownCounter > CAR_DRIVE_UPSIDE_DOWN_TIME)
         {
@@ -1896,19 +1893,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
         AbortIK(pPed);
         if (IsBopping())
             StopBopping();
-    }
-
-    // a passenger of the player's remarks on the driving, every 16384 frames (staggered by ped)
-    if ((CTimer::m_FrameCounter + pPed->RandomSeed) % CAR_DRIVE_PASSENGER_REMARK_FRAMES == 0)
-    {
-        if (m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver != pPed)
-        {
-            if (m_pTargetVehicle->m_vecMoveSpeed.Magnitude2D() > CAR_DRIVE_PASSENGER_FAST_SPEED)
-                pPed->Say(CONTEXT_GLOBAL_CAR_FAST, 0, 1.0f, false, false, false);
-            if (m_pTargetVehicle->m_vecMoveSpeed.Magnitude2D() < CAR_DRIVE_PASSENGER_SLOW_SPEED)
-                pPed->Say(CONTEXT_GLOBAL_CAR_SLOW, 0, 1.0f, false, false, false);
-            pPed->Say(CONTEXT_GLOBAL_CAR_SINGALONG, 0, 1.0f, false, false, false);
-        }
     }
     return false;
 }

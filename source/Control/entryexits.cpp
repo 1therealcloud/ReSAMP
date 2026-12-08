@@ -402,13 +402,6 @@ void CEntryExitManager::PostEntryExitsCreation()
 // initialised as the .bss needs (fitted, see the definitions at the top)
 static CEntryExit* gpEntryExitCycle = NULL;
 
-bool CEntryExitManager::WeAreInInteriorTransition()
-{
-    if (ms_exitEnterState != EE_DOING_NOTHING)
-        return true;
-    return false;
-}
-
 void CEntryExitManager::AddEntryExitToStack(CEntryExit* pEE)
 {
     CEntryExit* pSpawnEE = pEE;

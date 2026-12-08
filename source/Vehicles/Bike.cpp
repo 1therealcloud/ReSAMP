@@ -489,26 +489,6 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEnt
 
         if (fImpulse > 0.0f)
         {
-            if (fImpulse > 5.0f)
-            {
-                if (pDriver)
-                {
-                    CEntity* pEnt;
-                    pEnt = GetDamageEntity();
-                    if (pEnt)
-                    {
-                        if (pEnt->GetIsTypeVehicle())
-                        {
-                            if (!(FindPlayerVehicle() == this && ((CVehicle*)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
-                            {
-                                if (((CVehicle*)pEnt)->pDriver)
-                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 1.0f, false, false, false);
-                            }
-                        }
-                    }
-                }
-            }
-
             float fOldHealth = m_nHealth;
             if (this == FindPlayerVehicle())
             {
@@ -2775,21 +2755,8 @@ void CBike::PlayCarHorn()
 
     r = m_NoHornCount & 7;
 
-    if (r < 2)
-    {
+    if (r < 4)
         m_cHorn = 45;
-    }
-    else if (r < 4)
-    {
-        if (pDriver && AutoPilot.SlowingDownForCar)
-            pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
-        m_cHorn = 45;
-    }
-    else
-    {
-        if (pDriver)
-            pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
-    }
 }
 
 void CBike::PlayHornIfNecessary()

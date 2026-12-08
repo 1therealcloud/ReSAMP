@@ -59,9 +59,6 @@ protected:
     int8 m_radio2;
     uint8 m_Race;
     int16 m_AudioPedType;
-    int16 m_FirstVoice;
-    int16 m_LastVoice;
-    int16 m_NextVoice;
 
 public:
     CPedModelInfo()
@@ -156,25 +153,4 @@ public:
     {
         return m_AudioPedType;
     }
-    void SetFirstVoice(int16 fv)
-    {
-        m_FirstVoice = fv;
-    }
-    int16 GetFirstVoice()
-    {
-        return m_FirstVoice;
-    }
-    void SetLastVoice(int16 lv)
-    {
-        m_LastVoice = lv;
-    }
-    void SetNextVoice(int16 nv)
-    {
-        m_NextVoice = nv;
-    }
-    int16 GetNextVoice()
-    {
-        return m_NextVoice;
-    }
-    void IncrementVoice();
 };

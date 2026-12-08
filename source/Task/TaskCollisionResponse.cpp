@@ -151,11 +151,7 @@ bool CTaskSimpleEvasiveStep::ProcessPed(CPed* pPed)
     if (!m_pTargetEntity)
         return true;
     if (!m_pAnim)
-    {
-        if (m_pTargetEntity->GetType() == ENTITY_TYPE_VEHICLE)
-            pPed->Say(CONTEXT_GLOBAL_DODGE, 0, 1.0f, false, false, false);
         StartAnim(pPed);
-    }
     return false;
 }
 

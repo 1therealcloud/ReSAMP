@@ -715,8 +715,6 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* pPed, CPed* pHitPed, CVector& vecHitPo
             pPed->m_PedAudioEntity.AddAudioEvent(currentCombo.aAltHitSound[m_nCurrentMove], 0.0f, 1.0f, pHitPed, 0, 0, AE_DOUBLE_HIT_DELAYS_MS[m_nCurrentMove]);
     }
 
-    pPed->Say(CONTEXT_GLOBAL_FIGHT, 0, 1.0f, false, false, false);
-
     int32 bloodChance;
     if (m_nComboSet == MCOMBO_BBALLBAT || m_nComboSet == MCOMBO_KNIFE || m_nComboSet == MCOMBO_GOLFCLUB || m_nComboSet == MCOMBO_SWORD || m_nComboSet == MCOMBO_CHAINSAW)
         bloodChance = 100;
@@ -2700,15 +2698,8 @@ bool CTaskSimpleBeHit::ProcessPed(CPed* pPed)
     }
     if (m_pAnim == NULL)
     {
-        if (m_pAttacker && m_pAttacker->IsPlayer() && pPed->GetPedType() == PEDTYPE_GANG2)
-        {
-            pPed->DisablePedSpeech(1);
-            pPed->EnablePedSpeech();
-            if (pPed->Say(CONTEXT_GLOBAL_ATTACK_BY_PLAYER_LIKE, BE_HIT_ATTACKED_SAY_DELAY, 1.0f, false, false, false) < 0)
-                pPed->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, false, false, false);
-        }
-        else
-            pPed->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, false, false, false);
+        // sa-mp: no gang ped's remark first, sa-mp has no gang peds
+        pPed->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, false, false, false);
         StartAnim(pPed);
     }
     return false;
@@ -2953,12 +2944,6 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
     if (m_nLastCommand != GCOMMAND_RELOAD && m_pAnim == NULL && (m_nLastCommand == GCOMMAND_END_NOW || m_nNextCommand == GCOMMAND_END_NOW))
         m_bIsFinished = true;
     pPed->GetWeapon()->Update(pPed);
-    const float fSpeedSqr =
-        pPed->m_pMyVehicle->m_vecMoveSpeed.x * pPed->m_pMyVehicle->m_vecMoveSpeed.x + pPed->m_pMyVehicle->m_vecMoveSpeed.y * pPed->m_pMyVehicle->m_vecMoveSpeed.y;
-    if (fSpeedSqr > GANG_DRIVEBY_TOO_FAST_SPEED_SQR)
-        pPed->Say(CONTEXT_GLOBAL_CAR_DRIVEBY_TOO_FAST, 0, 1.0f, false, false, false);
-    else if (fSpeedSqr < GANG_DRIVEBY_BURN_RUBBER_SPEED_SQR)
-        pPed->Say(CONTEXT_GLOBAL_CAR_DRIVEBY_BURN_RUBBER, 0, 1.0f, false, false, false);
     return false;
 }
 

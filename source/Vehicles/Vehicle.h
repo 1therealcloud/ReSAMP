@@ -584,7 +584,6 @@ public:
     float GetPlaneGunsAutoAimAngle();
     float GetFiringRateMultiplier();
     void UpdatePassengerList();
-    CPed* PickRandomPassenger();
     void ReactToVehicleDamage(CPed* pInflictor);
     float ProcessWheelRotation(tWheelState WheelState, const CVector& vecForward, const CVector& WheelSpeed, float fRadius);
     void AddDamagedVehicleParticles();

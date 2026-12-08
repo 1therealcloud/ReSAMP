@@ -180,7 +180,6 @@ public:
     static int32 FindNearestEntryExit(const CVector2D& pos, float range, int32 areaLeaving);
     static void PostEntryExitsCreation();
     static void LinkEntryExit(CEntryExit* pEntryExit);
-    static bool WeAreInInteriorTransition();
     static void AddEntryExitToStack(CEntryExit* pEE);
     static void ClearEntryExitStack()
     {

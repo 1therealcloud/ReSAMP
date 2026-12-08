@@ -610,7 +610,6 @@ static int32 s_hjSpins;        // $1300
 static CVector s_hjStart;      // $1308-$1310
 static float s_hjZ;            // $1307
 static float s_hjMaxZ;         // $1304
-static bool s_hjPassengerSaid; // $1340
 static int32 s_hjTwoWheelFeet; // $1322, which the scm's metric message prints stale
 
 static CVehicle* GetHJVehicle()
@@ -803,18 +802,6 @@ void CScriptWorld::ProcessStuntBonus()
             s_hjMaxZ = s_hjZ;
         s_hjZ = 0.0f;
 
-        if (!s_hjPassengerSaid)
-        {
-            CVector pos = pVehicle->GetPosition();
-            if ((CVector2D(s_hjStart) - CVector2D(pos)).Magnitude() > 20.0f)
-            {
-                CPed* pPassenger = pVehicle->PickRandomPassenger();
-                if (pPassenger)
-                    pPassenger->Say(37, 0, 1.0f, FALSE, FALSE, FALSE);
-                s_hjPassengerSaid = true;
-            }
-        }
-
         if (IsCarInAirProper(pVehicle) || s_hjFrames < 10)
         {
             HJSample(pVehicle);
@@ -860,7 +847,6 @@ void CScriptWorld::ProcessStuntBonus()
     s_hjRotation = 0.0f;
     s_hjLastHeading = 0.0f;
     s_hjFrames = 0;
-    s_hjPassengerSaid = false;
 
     HJSample(pVehicle);
     s_hjState = HJ_IN_AIR;

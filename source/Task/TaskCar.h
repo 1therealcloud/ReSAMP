@@ -36,9 +36,6 @@
 #define CAR_DRIVE_NUM_TEST_ANIMS 12                       // real name unknown: aTestAnimList's size
 #define CAR_DRIVE_UPSIDE_DOWN_TIME 2000                   // real name unknown
 #define CAR_DRIVE_SMOKE_ODDS 60                           // real name unknown
-#define CAR_DRIVE_PASSENGER_REMARK_FRAMES 16384           // real name unknown
-#define CAR_DRIVE_PASSENGER_FAST_SPEED 0.7f               // real name unknown
-#define CAR_DRIVE_PASSENGER_SLOW_SPEED 0.1f               // real name unknown
 
 // CTaskSimpleCarDrive's bopping to the radio: the passengers whose beat a ped joins, the tempo range (beats a minute),
 // the roll above which (of 1000, each frame) a bop starts or stops, its shortest run (ms), the camera range (squared)

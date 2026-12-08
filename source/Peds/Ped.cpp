@@ -1455,12 +1455,6 @@ void CPed::ProcessControl()
             m_nPedFlags.bInVehicle = false;
     }
 
-    if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
-    {
-        if (m_nPedFlags.bDruggedUp)
-            Say(CONTEXT_GLOBAL_DRUGGED_CHAT, 0, 1.0f, false, false, false);
-    }
-
     if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW && GetPedState() != PED_ATTACK && !m_nPedFlags.bInVehicle && !GetPedIntelligence()->GetTaskSwim())
         m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_IDLE);
 

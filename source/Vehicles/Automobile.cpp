@@ -1851,47 +1851,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
                 ReactToVehicleDamage(pVehicle->pDriver);
             }
 
-            if (fImpulse > 5.0f)
-            {
-                CEntity* pEnt = GetDamageEntity();
-                if (this->pDriver)
-                {
-                    if (pEnt && pEnt->GetIsTypeVehicle())
-                    {
-                        if (!(FindPlayerVehicle() == this && ((CVehicle*)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
-                        {
-                            if (((CVehicle*)pEnt)->pDriver)
-                            {
-                                switch (m_VehicleAudioEntity.GetVehicleTypeForAudio())
-                                {
-                                    case AE_VEHICLE_AUDIO_TYPE_CAR:
-                                        pDriver->Say(CONTEXT_GLOBAL_CRASH_CAR, 0, 0.66f, false, false, false);
-                                        break;
-                                    case AE_VEHICLE_AUDIO_TYPE_BIKE:
-                                        pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 0.66f, false, false, false);
-                                        break;
-                                    default:
-                                        pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 0.66f, false, false, false);
-                                        break;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (this == FindPlayerVehicle() && pEnt)
-                {
-                    CPed* pPassenger = PickRandomPassenger();
-                    if (pPassenger)
-                    {
-                        if (pEnt->GetIsTypePed())
-                            pPassenger->Say(CONTEXT_GLOBAL_CAR_HIT_PED, 0, 1.0f, false, false, false);
-                        else
-                            pPassenger->Say(CONTEXT_GLOBAL_CAR_CRASH, 0, 1.0f, false, false, false);
-                    }
-                }
-            }
-
             int16 OldHealth;
             OldHealth = m_nHealth;
 
@@ -1947,9 +1906,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
             if (pEntityThatSetUsOnFire)
                 pEntityThatSetUsOnFire->RegisterReference(&pEntityThatSetUsOnFire);
 
-            CPed* pPassenger = PickRandomPassenger();
-            if (pPassenger)
-                pPassenger->Say(CONTEXT_GLOBAL_CAR_FIRE, 1500, 1.0f, false, false, false);
         }
     }
     else if (m_nModelIndex == MODEL_BFINJECT)
@@ -5753,25 +5709,8 @@ void CAutomobile::PlayCarHorn()
 
     r = m_NoHornCount & 7;
 
-    if (r < 2)
-    {
+    if (r < 4)
         m_cHorn = 45;
-    }
-    else if (r < 4)
-    {
-        if (pDriver && AutoPilot.SlowingDownForCar)
-        {
-            pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
-        }
-        m_cHorn = 45;
-    }
-    else
-    {
-        if (pDriver)
-        {
-            pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
-        }
-    }
 }
 
 void CAutomobile::PlayHornIfNecessary()

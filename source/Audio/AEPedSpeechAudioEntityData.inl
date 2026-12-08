@@ -101,12 +101,6 @@ int16 gSpecialPedVoiceLookup[45][3] = {
     // clang-format on
 };
 
-short gModelVoiceLookup[1][5] = {
-    // clang-format off
-    -1, 0, 0, 0, 0,
-    // clang-format on
-};
-
 short gSpeechContextLookup[360][8] = {
     // clang-format off
     0, -1, -1, -1, -1, -1, 7000, 0,

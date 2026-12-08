@@ -424,9 +424,6 @@ void CBoat::ProcessControl()
         }
         else
         {
-            if (fImpulse > BOAT_CRASH_SPEECH_IMPULSE && pDriver)
-                pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 1.0f, false, false, false);
-
             if (!m_nVehicleFlags.bTakeLessDamage)
                 m_nHealth -= (fImpulse - BOAT_DAMAGE_IMPULSE_MIN) / 4.0f;
             else

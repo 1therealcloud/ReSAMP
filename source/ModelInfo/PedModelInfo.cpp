@@ -202,19 +202,6 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(rw::Clump* pClump)
     return m_pHitColModel;
 }
 
-void CPedModelInfo::IncrementVoice()
-{
-    if (m_FirstVoice < 0 || m_LastVoice < 0)
-    {
-        m_NextVoice = -1;
-        return;
-    }
-
-    m_NextVoice++;
-    if (m_NextVoice > m_LastVoice || m_NextVoice < m_FirstVoice)
-        m_NextVoice = m_FirstVoice;
-}
-
 void CPedModelInfo::SetClump(rw::Clump* pClump)
 {
     CClumpModelInfo::SetClump(pClump);

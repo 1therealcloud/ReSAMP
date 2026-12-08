@@ -737,7 +737,6 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                                 ReturnValue = true;
                                 Remove();
                                 AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_MONEY, 0.0f, 1.0f);
-                                pPlayerPed->Say(CONTEXT_GLOBAL_PICKUP_CASH, 0, 1.0f, false, false, false);
                                 break;
                             case PICKUP_ASSET_REVENUE:
                                 CWorld::Players[PlayerNum].Score += CurrentValue;

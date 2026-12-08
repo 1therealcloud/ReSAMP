@@ -536,9 +536,6 @@ void CPlayerPed::ProcessControl()
     }
     else
         GetPlayerData()->m_waterCoverPerc = 0;
-
-    if (IsHidden() && !CEntryExitManager::WeAreInInteriorTransition())
-        Say(CONTEXT_GLOBAL_BREATHING, 0, 1.0f, false, false, false);
 }
 
 bool CPlayerPed::IsHidden() const
@@ -1330,17 +1327,6 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
         }
         m_iMouseLockOnRecruitTimer = CTimer::GetTimeInMilliseconds() + 1000;
 
-        if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() != FIRETYPE_MELEE &&
-            (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->m_nFlags & WEAPONINFO_CANAIM) &&
-            pTarget->GetPedIntelligence()->IsInSeeingRange(GetPosition()))
-        {
-            CTask* task = pTarget->GetPedIntelligence()->GetTaskEventResponse();
-            if (task == NULL || task->GetTaskType() != CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
-            {
-                if (GetWeapon()->GetWeaponType() != WEAPONTYPE_PISTOL_SILENCED)
-                    Say(CONTEXT_GLOBAL_PULL_GUN, 0, 1.0f, false, false, false);
-            }
-        }
     }
     else if (m_pMouseLockOnRecruitPed && (uint32)m_iMouseLockOnRecruitTimer < CTimer::GetTimeInMilliseconds())
     {

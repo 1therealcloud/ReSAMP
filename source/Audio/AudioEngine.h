@@ -33,7 +33,6 @@ class CAudioEngine
     CAEScriptAudioEntity m_ScriptAudioEntity;
     CAECollisionAudioEntity m_CollisionAudioEntity;
     CAEGlobalWeaponAudioEntity* m_pGlobalWeaponAudioEntity;
-    CAEPedlessSpeechAudioEntity m_PedlessSpeechAudioEntity;
     CAEDoorAudioEntity m_GlobalDoorAudioEntity;
 
 public:
@@ -107,8 +106,6 @@ public:
     void ReportMissionAudioEvent(uint16 Event, CPed* pPed);
     void ReportMissionAudioEvent(uint16 Event, CVehicle* pVehicle);
     void ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
-    void SayPedless(tAudioEvent AudioEvent, int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, uint32 StartTimeDelay, float Probability, bool OverideSilence,
-                    bool bForceAudible, bool bFrontEnd);
     void PauseAllSounds();
     void ResumeAllSounds();
     void Save();

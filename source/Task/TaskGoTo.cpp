@@ -974,8 +974,6 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* pPed)
     {
         CTaskSimpleGoToPoint* pTaskSimpleGoToPoint = (CTaskSimpleGoToPoint*)m_pSubTask;
         pTaskSimpleGoToPoint->SetMoveState(m_iMoveState);
-        if (m_iMoveState <= PEDMOVE_WALK)
-            pPed->Say(CONTEXT_GLOBAL_CHAT, 0, WANDER_CHAT_SAY_PROBABILITY, false, false, false);
     }
     if (pPed->GetPedIntelligence()->GetStaticCounter() > CPedIntelligence::ms_iStaticCounterStuckCount && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
         pReturnTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD);

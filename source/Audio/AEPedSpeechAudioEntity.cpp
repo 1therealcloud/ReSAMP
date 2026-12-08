@@ -3,8 +3,6 @@
 #include "../Peds/Ped.h"
 
 #include <string.h>
-// ahead of AEVehicleAudioEntity.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84c8e0)
-#include "../Clothes/clothes.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
@@ -25,17 +23,11 @@
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
 #include "AEVehicleAudioEntity.h"
-#include "PC/EmgSpeech.h"
 #include "PC/GameAudioEvents.h"
-#include "PC/GenSpeech.h"
-#include "PC/GfdSpeech.h"
 #include "PC/GlobalSpeechContexts.h"
-#include "PC/GngSpeech.h"
 #include "PC/ModelToVoice.h"
 #include "PC/Pain.h"
-#include "PC/PlySpeech.h"
 #include "PC/SoundBankSlots.h"
-#include "PC/SpeechContexts.h"
 
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
@@ -47,26 +39,12 @@ float PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT;
 
 int32 tempTimeOffset;
 
-uint32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
 
 int16 CAEPedSpeechAudioEntity::s_PhraseMemory[150][2];
 CAEPedSpeechSlot CAEPedSpeechAudioEntity::s_PedSpeechSlots[6];
 int16 CAEPedSpeechAudioEntity::s_NextSpeechSlot;
-CPed* CAEPedSpeechAudioEntity::s_pConversationPed1;
-CPed* CAEPedSpeechAudioEntity::s_pConversationPed2;
-int16 CAEPedSpeechAudioEntity::s_pConversationPedSlot1;
-int16 CAEPedSpeechAudioEntity::s_pConversationPedSlot2;
-bool CAEPedSpeechAudioEntity::s_bPedConversationHappening;
-int16 CAEPedSpeechAudioEntity::s_Conversation[4][2];
-int16 CAEPedSpeechAudioEntity::s_ConversationLength;
-bool CAEPedSpeechAudioEntity::s_bAllSpeechDisabled;
 bool CAEPedSpeechAudioEntity::s_bAPlayerSpeaking;
 bool CAEPedSpeechAudioEntity::s_bForceAudible;
-uint32 CAEPedSpeechAudioEntity::s_nCJMoodOverrideTime;
-int16 CAEPedSpeechAudioEntity::s_nCJBasicMood;
-int16 CAEPedSpeechAudioEntity::s_nCJGangBanging;
-int16 CAEPedSpeechAudioEntity::s_nCJFat;
-int16 CAEPedSpeechAudioEntity::s_nCJWellDressed;
 
 // PC reads these from data where Android has constants (their names aren't known), defined here as the original's
 // .data has them, between the speech tables and the ped type names:
@@ -77,12 +55,6 @@ float AE_PLAYER_SPEECH_VOLUME = 3.0f;
 float AE_FORCE_AUDIBLE_SPEECH_VOLUME = 3.0f;
 float AE_SPEECH_ROLL_OFF_IN_VEHICLE = 3.0f;
 float AE_SPEECH_ROLL_OFF_ON_FOOT = 2.0f;
-// CJ's mood thresholds: the clothes respect and fashion budget for dressing well (650, 10000), and the fat and
-// fat-over-muscle margin for being fat (600, 200)
-float AE_WELL_DRESSED = 650.0f;
-float AE_WELL_DRESSED_BUDGET = 10000.0f;
-float AE_FAT = 600.0f;
-float AE_FAT_MINUS_MUSCLE = 200.0f;
 
 const char* aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN", "PED_TYPE_EMG", "PED_TYPE_PLAYER", "PED_TYPE_GANG", "PED_TYPE_GFD", "PED_TYPE_SPC"};
 
@@ -91,15 +63,8 @@ const char* aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN", "PED_TYPE_EMG", 
 // real name unknown: an array here, where libGTASA's DWARF has PAIN_CJ_STRAIN_VOLUME_OFFSET_FIT and the others; named from its use in GetSpeechContextVolumeOffset (was unk_8c8120)
 float aSpeechContextVolumeOffsets[5] = {-18.0f, -21.0f, -6.0f, 3.0f, -12.0f};
 
-// The probability and event tests are two ifs, as libGTASA's rows have them (#2598): r15c merges the two returns' tests
-// onto the first if's line, so line 235's event compare (`cmp r6, #0x34`) sits at the condition's start, column 6,
-// as two ifs put it; Android's one || puts it on the || (column 59 in its text). The || would also lose the match:
-// its return's block is laid out last, just before the exit, and as it falls into the exit outside ebx's region, the
-// save placement pulls ebx's restore into the exit and its save up to the entry (ebp follows). As two ifs, the last
-// block before the exit is a return inside the region, and ebx, ebp and edi are all saved after the first three
-// returns, as in the original (docs/symptoms/2026-11-15-0655-*).
-int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalSpeechContext, uint32 StartTimeDelay, float Probability, bool OverideSilence, bool bForceAudible,
-                                           bool bFrontEnd)
+// sa-mp: pain sounds only, so no other context gets past the first test, and nothing here deals with the rest
+int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalSpeechContext, uint32 StartTimeDelay, float Probability, bool bForceAudible, bool bFrontEnd)
 {
     int16 FreeSlot;
     int16 PedTypeSpecificSpeechContext;
@@ -107,22 +72,16 @@ int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalS
 
     StartTimeDelay += tempTimeOffset;
 
+    if (!IsGlobalContextPain(GlobalSpeechContext))
+        return -1;
+
     if (!b_Initialised)
         return -1;
 
-    if (s_bAllSpeechDisabled)
-        return -1;
-
-    if (m_bSpeechDisabledForScriptSpeech)
-        return -1;
-
-    if (TheCamera.m_WideScreenOn && !IsGlobalContextImportantForWidescreen(GlobalSpeechContext))
+    if (TheCamera.m_WideScreenOn && m_PedType != PED_TYPE_GIRLFRIEND && m_PedType != PED_TYPE_PLAYER)
         return -1;
 
     if (CGameLogic::GameState == CGameLogic::GAMESTATE_ARREST)
-        return -1;
-
-    if (GlobalSpeechContext == CONTEXT_GLOBAL_CHAT && (CTimer::m_FrameCounter & 63 || s_bPedConversationHappening))
         return -1;
 
     if (GlobalSpeechContext == CONTEXT_GLOBAL_PAIN_CJ_DROWNING && CWeather::UnderWaterness < 0.5f)
@@ -134,33 +93,16 @@ int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalS
     if (AudioEvent != AUDIO_EVENT_SPEECH_PED)
         return -1;
 
-    if (m_bSpeechDisabled && !OverideSilence)
-        return -1;
-
-    if (IsGlobalContextPain(GlobalSpeechContext) || IsGlobalContextImportantForInterupting(GlobalSpeechContext))
+    // only a high fall's scream can be cut short by another
+    if (m_bPlayingSpeech)
     {
-        if (m_bPlayingSpeech)
-        {
-            if (IsGlobalContextPain(s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext()) ||
-                IsGlobalContextImportantForInterupting(s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext()))
-            {
-                if (s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext() != CONTEXT_GLOBAL_PAIN_CJ_HIGH_FALL)
-                    return -1;
-            }
-
-            StopCurrentSpeech();
-        }
-    }
-    else
-    {
-        if (m_bPlayingSpeech)
+        if (s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext() != CONTEXT_GLOBAL_PAIN_CJ_HIGH_FALL)
             return -1;
+
+        StopCurrentSpeech();
     }
 
-    if (!((CPed*)m_pGameEntity)->IsAlive() && !IsGlobalContextPain(GlobalSpeechContext))
-        return -1;
-
-    if (IsGlobalContextImportantForStreaming(GlobalSpeechContext) || bForceAudible || bFrontEnd)
+    if (m_PedType == PED_TYPE_GIRLFRIEND || m_PedType == PED_TYPE_PLAYER || bForceAudible || bFrontEnd)
     {
         if (CStreaming::GetNumberModelsRequested() > 15 && CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
             return -1;
@@ -212,10 +154,7 @@ int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalS
     if (((CPed*)m_pGameEntity)->m_pMyVehicle && ((CPed*)m_pGameEntity)->m_nPedFlags.bInVehicle)
     {
         if (((CPed*)m_pGameEntity)->m_pMyVehicle == CAEAudioUtility::FindVehicleOfPlayer())
-        {
-            if (GlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE)
-                m_bFrontEnd = true;
-        }
+            m_bFrontEnd = true;
     }
 
     if (m_PedType == PED_TYPE_PLAYER)
@@ -252,16 +191,6 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
         m_pSound = NULL;
         m_SoundID = -1;
         m_BankID = -1;
-
-        if (s_bPedConversationHappening)
-        {
-            if ((this == &s_pConversationPed1->m_PedSpeechAudioEntity && m_PedSpeechSlotID == s_pConversationPedSlot1) ||
-                (this == &s_pConversationPed2->m_PedSpeechAudioEntity && m_PedSpeechSlotID == s_pConversationPedSlot2))
-            {
-                s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
-            }
-        }
-
         m_PedSpeechSlotID = -1;
         m_bForceAudible = false;
 
@@ -320,152 +249,6 @@ void CAEPedSpeechAudioEntity::Service()
         s_bForceAudible = false;
 }
 
-void CAEPedSpeechAudioEntity::Reset()
-{
-    int16 i;
-
-    for (i = 0; i < CONTEXT_GLOBAL_END; i++)
-    {
-        gGlobalSpeechContextNextPlayTime[i] = CTimer::GetTimeInMilliseconds() + CAEAudioUtility::GetRandomNumberInRange(3000, 7000);
-    }
-
-    s_nCJMoodOverrideTime = 0;
-}
-
-bool CAEPedSpeechAudioEntity::ReservePedConversationSpeechSlots()
-{
-    int16 i;
-    int16 FirstFreeSlot = -1, SecondFreeSlot = -1;
-
-    for (i = 0; i < 5; i++)
-    {
-        if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_FREE)
-        {
-            if (FirstFreeSlot == -1)
-                FirstFreeSlot = i;
-            else
-            {
-                SecondFreeSlot = i;
-                break;
-            }
-        }
-    }
-
-    if (SecondFreeSlot == -1)
-        return false;
-
-    s_PedSpeechSlots[FirstFreeSlot].SetReservedForPedConversation(true);
-    s_PedSpeechSlots[SecondFreeSlot].SetReservedForPedConversation(true);
-    s_PedSpeechSlots[FirstFreeSlot].SetInUse(SPEECH_SLOT_RESERVED);
-    s_PedSpeechSlots[SecondFreeSlot].SetInUse(SPEECH_SLOT_RESERVED);
-    s_pConversationPedSlot1 = FirstFreeSlot;
-    s_pConversationPedSlot2 = SecondFreeSlot;
-    return true;
-}
-
-// The ped-type tests are CPedType::IsFemaleType, its bool result tested by an if with a store in each arm: Android's
-// line table puts each test's select at an if's condition column and the ped's load 23 characters in, as
-// `if (CPedType::IsFemaleType(s_pConversationPed2->...` does. Android's ternary on the `||` itself let cl store MALE
-// ahead of the second test (`retarget over`), where the original keeps `je T; cmp; jne F; T: FEM; jmp; F: MALE`.
-void CAEPedSpeechAudioEntity::SetUpConversation()
-{
-    int16 i;
-    int16 ConversationType;
-
-    for (i = 0; i < 4; i++)
-    {
-        s_Conversation[i][0] = 0;
-        s_Conversation[i][1] = 0;
-    }
-
-    if (CPedType::IsFemaleType(s_pConversationPed2->GetPedType()))
-        s_Conversation[0][0] = CONTEXT_GLOBAL_PCONV_GREET_FEM;
-    else
-        s_Conversation[0][0] = CONTEXT_GLOBAL_PCONV_GREET_MALE;
-    if (CPedType::IsFemaleType(s_pConversationPed1->GetPedType()))
-        s_Conversation[0][1] = CONTEXT_GLOBAL_PCONV_GREET_FEM;
-    else
-        s_Conversation[0][1] = CONTEXT_GLOBAL_PCONV_GREET_MALE;
-
-    ConversationType = CAEAudioUtility::GetRandomNumberInRange(1, 10);
-    switch (ConversationType)
-    {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-            s_ConversationLength = 3;
-
-            i = CAEAudioUtility::GetRandomNumberInRange(0, 1);
-            if (i != 0)
-            {
-                s_Conversation[1][0] = CONTEXT_GLOBAL_PCONV_STATE_GOOD;
-                s_Conversation[1][1] = CONTEXT_GLOBAL_PCONV_AGREE_GOOD;
-            }
-            else
-            {
-                s_Conversation[1][0] = CONTEXT_GLOBAL_PCONV_STATE_BAD;
-                s_Conversation[1][1] = CONTEXT_GLOBAL_PCONV_AGREE_BAD;
-            }
-
-            s_Conversation[2][0] = CONTEXT_GLOBAL_PCONV_QUESTION;
-            i = CAEAudioUtility::GetRandomNumberInRange(0, 2);
-            if (i == 0)
-                s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_AGREE_GOOD;
-            else if (i == 1)
-                s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_AGREE_BAD;
-            else
-                s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_ANS_NO;
-
-            if (CPedType::IsFemaleType(s_pConversationPed2->GetPedType()))
-                s_Conversation[3][0] = CONTEXT_GLOBAL_PCONV_PART_FEM;
-            else
-                s_Conversation[3][0] = CONTEXT_GLOBAL_PCONV_PART_MALE;
-            if (CPedType::IsFemaleType(s_pConversationPed1->GetPedType()))
-                s_Conversation[3][1] = CONTEXT_GLOBAL_PCONV_PART_FEM;
-            else
-                s_Conversation[3][1] = CONTEXT_GLOBAL_PCONV_PART_MALE;
-            break;
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-            s_ConversationLength = 2;
-
-            CAEAudioUtility::GetRandomNumberInRange(0, 1);
-            s_Conversation[1][0] = CONTEXT_GLOBAL_PCONV_QUESTION;
-            i = CAEAudioUtility::GetRandomNumberInRange(0, 2);
-            if (i == 0)
-                s_Conversation[1][1] = CONTEXT_GLOBAL_PCONV_AGREE_GOOD;
-            else if (i == 1)
-                s_Conversation[1][1] = CONTEXT_GLOBAL_PCONV_AGREE_BAD;
-            else
-                s_Conversation[1][1] = CONTEXT_GLOBAL_PCONV_ANS_NO;
-
-            if (CPedType::IsFemaleType(s_pConversationPed2->GetPedType()))
-                s_Conversation[2][0] = CONTEXT_GLOBAL_PCONV_PART_FEM;
-            else
-                s_Conversation[2][0] = CONTEXT_GLOBAL_PCONV_PART_MALE;
-            if (CPedType::IsFemaleType(s_pConversationPed1->GetPedType()))
-                s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_PART_FEM;
-            else
-                s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_PART_MALE;
-            break;
-        case 9:
-        case 10:
-            s_ConversationLength = 1;
-
-            i = CAEAudioUtility::GetRandomNumberInRange(0, 1);
-            if (i != 0)
-                s_Conversation[1][0] = CONTEXT_GLOBAL_PCONV_STATE_GOOD;
-            else
-                s_Conversation[1][0] = CONTEXT_GLOBAL_PCONV_STATE_BAD;
-
-            s_Conversation[1][1] = CONTEXT_GLOBAL_PCONV_DISMISS;
-            break;
-    }
-}
-
 int16 CAEPedSpeechAudioEntity::GetAudioPedType(char* pString)
 {
     for (int i = 0; i < PED_TYPE_END; i++)
@@ -475,70 +258,6 @@ int16 CAEPedSpeechAudioEntity::GetAudioPedType(char* pString)
     }
 
     return -1;
-}
-
-int16 CAEPedSpeechAudioEntity::GetVoice(char* pString, int16 AudioPedType)
-{
-    switch (AudioPedType)
-    {
-        case PED_TYPE_GEN:
-            for (int i = 0; i < VOICE_GEN_END; i++)
-            {
-                if (!strcmp(pString, gGenSpeechVoiceLookup[i]))
-                    return i;
-            }
-            return -1;
-        case PED_TYPE_EMG:
-            for (int i = 0; i < VOICE_EMG_END; i++)
-            {
-                if (!strcmp(pString, gEmgSpeechVoiceLookup[i]))
-                    return i;
-            }
-            return -1;
-        case PED_TYPE_PLAYER:
-            for (int i = 0; i < VOICE_PLY_END; i++)
-            {
-                if (!strcmp(pString, gPlySpeechVoiceLookup[i]))
-                    return i;
-            }
-            return -1;
-        case PED_TYPE_GANG:
-            for (int i = 0; i < VOICE_GNG_END; i++)
-            {
-                if (!strcmp(pString, gGngSpeechVoiceLookup[i]))
-                    return i;
-            }
-            return -1;
-        case PED_TYPE_GIRLFRIEND:
-            for (int i = 0; i < VOICE_GFD_END; i++)
-            {
-                if (!strcmp(pString, gGfdSpeechVoiceLookup[i]))
-                    return i;
-            }
-            return -1;
-    }
-
-    return -1;
-}
-
-void CAEPedSpeechAudioEntity::SetCJMood(int16 nBasicMood, uint32 nTimeInMilliseconds, int16 nGangBanging, int16 nFat, int16 nWellDressed)
-{
-    s_nCJMoodOverrideTime = CTimer::GetTimeInMilliseconds() + nTimeInMilliseconds;
-    switch (nBasicMood)
-    {
-        case MOOD_AR:
-        case MOOD_CR:
-        case MOOD_PR:
-        case MOOD_WR:
-            s_nCJBasicMood = nBasicMood;
-            break;
-        default:
-            s_nCJBasicMood = -1;
-            break;
-    }
-    s_nCJGangBanging = nGangBanging;
-    s_nCJFat = nFat;
-    s_nCJWellDressed = nWellDressed;
 }
 
 void CAEPedSpeechAudioEntity::Initialise(CEntity* pPed)
@@ -556,8 +275,6 @@ void CAEPedSpeechAudioEntity::Initialise(CEntity* pPed)
         m_NextTimeCanSayPain[i] = 0;
 
     m_bPlayingSpeech = false;
-    m_bSpeechDisabled = false;
-    m_bSpeechDisabledForScriptSpeech = false;
     m_bFrontEnd = false;
     m_bForceAudible = false;
 
@@ -572,26 +289,6 @@ void CAEPedSpeechAudioEntity::Initialise(CEntity* pPed)
         return;
 
     b_Initialised = true;
-}
-
-bool CAEPedSpeechAudioEntity::GetPedTalking()
-{
-    if (!b_Initialised)
-        return false;
-
-    return m_bPlayingSpeech;
-}
-
-void CAEPedSpeechAudioEntity::EnablePedSpeech()
-{
-    if (b_Initialised)
-        m_bSpeechDisabled = false;
-}
-
-void CAEPedSpeechAudioEntity::EnablePedSpeechForScriptSpeech()
-{
-    if (b_Initialised)
-        m_bSpeechDisabledForScriptSpeech = false;
 }
 
 void CAEPedSpeechAudioEntity::StopCurrentSpeech()
@@ -616,48 +313,12 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech()
             break;
     }
 
-    if (s_PedSpeechSlots[m_PedSpeechSlotID].GetReservedForPedConversation())
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetReservedForPedConversation(true);
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
-    }
-    else
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-    }
+    s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
 
     m_bPlayingSpeech = false;
     if (m_PedType == PED_TYPE_PLAYER)
         s_bAPlayerSpeaking = false;
     m_PedSpeechSlotID = -1;
-}
-
-bool CAEPedSpeechAudioEntity::CanPedHoldConversation()
-{
-    int16 SampleConversationGlobalContext = CONTEXT_GLOBAL_PCONV_QUESTION;
-    return CanPedSayGlobalContext(SampleConversationGlobalContext);
-}
-
-int16 CAEPedSpeechAudioEntity::GetAllocatedVoice()
-{
-    return m_VoiceID;
-}
-
-int16 CAEPedSpeechAudioEntity::GetPedType()
-{
-    if (!b_Initialised)
-        return -1;
-
-    return m_PedType;
-}
-
-bool CAEPedSpeechAudioEntity::IsPedFemaleForAudio()
-{
-    if (!b_Initialised)
-        return false;
-
-    return m_bFemale;
 }
 
 bool CAEPedSpeechAudioEntity::GetVoiceAndTypeForSpecialPed(uint32 HashKey)
@@ -680,7 +341,6 @@ bool CAEPedSpeechAudioEntity::GetVoiceAndTypeForSpecialPed(uint32 HashKey)
     if (nVoice == -1 || nPedType == -1)
         return false;
 
-    m_VoiceID = nVoice;
     m_PedType = nPedType;
     m_bFemale = bFemale;
     return true;
@@ -720,75 +380,6 @@ bool CAEPedSpeechAudioEntity::GetSexFromModel(int32 iModel)
     return true;
 }
 
-bool CAEPedSpeechAudioEntity::IsCJDressedInForGangSpeech()
-{
-    CPlayerPed* pPlayerPed = FindPlayerPed(0);
-    if (!pPlayerPed)
-        return false;
-
-    uint32 nShirtTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_SHIRT);
-    uint32 nTrouserTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_TROUSERS);
-    uint32 nHatTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_HAT);
-    uint32 nGlassesTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_GLASSES);
-    int32 city = CGameLogic::FindCityClosestToPoint(pPlayerPed->GetPosition());
-
-    if (city != LEVEL_LOSANGELES)
-        return false;
-
-    if (nShirtTexture == CKeyGen::GetUppercaseKey("hoodyagreen"))
-        return true;
-    if (nShirtTexture == CKeyGen::GetUppercaseKey("shirtbgang"))
-        return true;
-    if (nTrouserTexture == CKeyGen::GetUppercaseKey("tracktrgang"))
-        return true;
-    if (nTrouserTexture == CKeyGen::GetUppercaseKey("denimsgang"))
-        return true;
-    if (nHatTexture == CKeyGen::GetUppercaseKey("bandgang"))
-        return true;
-    if (nHatTexture == CKeyGen::GetUppercaseKey("hockey"))
-        return true;
-    if (nHatTexture == CKeyGen::GetUppercaseKey("capgang"))
-        return true;
-    if (nHatTexture == CKeyGen::GetUppercaseKey("capgangback"))
-        return true;
-    if (nHatTexture == CKeyGen::GetUppercaseKey("capgangside"))
-        return true;
-    if (nHatTexture == CKeyGen::GetUppercaseKey("capgangover"))
-        return true;
-    if (nHatTexture == CKeyGen::GetUppercaseKey("capgangup"))
-        return true;
-    if (nGlassesTexture == CKeyGen::GetUppercaseKey("bandred3"))
-        return true;
-    if (nGlassesTexture == CKeyGen::GetUppercaseKey("bandblue3"))
-        return true;
-    if (nGlassesTexture == CKeyGen::GetUppercaseKey("bandgang3"))
-        return true;
-    if (nGlassesTexture == CKeyGen::GetUppercaseKey("bandblack3"))
-        return true;
-
-    return false;
-}
-
-bool CAEPedSpeechAudioEntity::GetSoundAndBankIDsForScriptedSpeech(tAudioEvent ScriptID)
-{
-    int BankID;
-    int SoundID;
-
-    m_BankID = -1;
-    m_SoundID = -1;
-    BankID = -1;
-    SoundID = -1;
-
-    CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(&ScriptID, &BankID, &SoundID, -1);
-
-    if (BankID < 0 || SoundID < 0)
-        return false;
-
-    m_BankID = BankID;
-    m_SoundID = SoundID;
-    return true;
-}
-
 int16 CAEPedSpeechAudioEntity::GetSpecificSpeechContext(int16 GlobalSpeechContext, int16 m_PedType)
 {
     int16 i;
@@ -821,150 +412,9 @@ bool CAEPedSpeechAudioEntity::IsGlobalContextPain(int16 GlobalSpeechContext)
     return false;
 }
 
-// two tests: with Android's || the original's return true comes out after its return false
-bool CAEPedSpeechAudioEntity::IsGlobalContextImportantForStreaming(int16 GlobalContext)
-{
-    if (m_PedType == PED_TYPE_GIRLFRIEND)
-        return true;
-    if (m_PedType == PED_TYPE_PLAYER)
-        return true;
-
-    switch (GlobalContext)
-    {
-        case CONTEXT_GLOBAL_ARREST:
-        case CONTEXT_GLOBAL_ARRESTED:
-        case CONTEXT_GLOBAL_CONV_DISL_CAR:
-        case CONTEXT_GLOBAL_CONV_DISL_CLOTHES:
-        case CONTEXT_GLOBAL_CONV_DISL_HAIR:
-        case CONTEXT_GLOBAL_CONV_DISL_PHYS:
-        case CONTEXT_GLOBAL_CONV_DISL_SHOES:
-        case CONTEXT_GLOBAL_CONV_DISL_SMELL:
-        case CONTEXT_GLOBAL_CONV_DISL_TATTOO:
-        case CONTEXT_GLOBAL_CONV_DISL_WEATHER:
-        case CONTEXT_GLOBAL_CONV_IGNORED:
-        case CONTEXT_GLOBAL_CONV_LIKE_CAR:
-        case CONTEXT_GLOBAL_CONV_LIKE_CLOTHES:
-        case CONTEXT_GLOBAL_CONV_LIKE_HAIR:
-        case CONTEXT_GLOBAL_CONV_LIKE_PHYS:
-        case CONTEXT_GLOBAL_CONV_LIKE_SHOES:
-        case CONTEXT_GLOBAL_CONV_LIKE_SMELL:
-        case CONTEXT_GLOBAL_CONV_LIKE_TATTOO:
-        case CONTEXT_GLOBAL_CONV_LIKE_WEATHER:
-        case CONTEXT_GLOBAL_JOIN_GANG_NO:
-        case CONTEXT_GLOBAL_JOIN_GANG_YES:
-        case CONTEXT_GLOBAL_JOIN_ME_ASK:
-        case CONTEXT_GLOBAL_PCONV_AGREE_BAD:
-        case CONTEXT_GLOBAL_PCONV_AGREE_GOOD:
-        case CONTEXT_GLOBAL_PCONV_ANS_NO:
-        case CONTEXT_GLOBAL_PCONV_DISMISS:
-        case CONTEXT_GLOBAL_PCONV_GREET_FEM:
-        case CONTEXT_GLOBAL_PCONV_GREET_MALE:
-        case CONTEXT_GLOBAL_PCONV_PART_FEM:
-        case CONTEXT_GLOBAL_PCONV_PART_MALE:
-        case CONTEXT_GLOBAL_PCONV_QUESTION:
-        case CONTEXT_GLOBAL_PCONV_STATE_BAD:
-        case CONTEXT_GLOBAL_PCONV_STATE_GOOD:
-            return true;
-        default:
-            return false;
-    }
-}
-
-bool CAEPedSpeechAudioEntity::IsGlobalContextImportantForInterupting(int16 GlobalContext)
-{
-    switch (GlobalContext)
-    {
-        case CONTEXT_GLOBAL_JOIN_GANG_NO:
-        case CONTEXT_GLOBAL_JOIN_GANG_YES:
-        case CONTEXT_GLOBAL_JOIN_ME_ASK:
-        case CONTEXT_GLOBAL_ARREST:
-        case CONTEXT_GLOBAL_ARRESTED:
-            return true;
-        default:
-            return false;
-    }
-}
-
-bool CAEPedSpeechAudioEntity::IsGlobalContextImportantForWidescreen(int16 GlobalContext)
-{
-    if (m_PedType == PED_TYPE_GIRLFRIEND || m_PedType == PED_TYPE_PLAYER)
-        return true;
-
-    switch (GlobalContext)
-    {
-        case CONTEXT_GLOBAL_ARREST:
-        case CONTEXT_GLOBAL_ARRESTED:
-        case CONTEXT_GLOBAL_HAVING_SEX:
-            return true;
-        default:
-            return false;
-    }
-}
-
-int16 CAEPedSpeechAudioEntity::GetNextMoodToUse(int16 LastMood)
-{
-    switch (LastMood)
-    {
-        case MOOD_AG:
-            return MOOD_AR;
-        case MOOD_AR:
-            return MOOD_CR;
-        case MOOD_CD:
-            return MOOD_CR;
-        case MOOD_CF:
-            return MOOD_CR;
-        case MOOD_CG:
-            return MOOD_CR;
-        case MOOD_CR:
-            return MOOD_CR;
-        case MOOD_PG:
-            return MOOD_AG;
-        case MOOD_PR:
-            return MOOD_AR;
-        case MOOD_WG:
-            return MOOD_CG;
-        case MOOD_WR:
-            return MOOD_CR;
-    }
-
-    return MOOD_CR;
-}
-
-int16 CAEPedSpeechAudioEntity::GetVoiceForMood(int16 Mood)
-{
-    int16 nOffset;
-    nOffset = CAEAudioUtility::GetRandomNumberInRange(0, 1);
-
-    switch (Mood)
-    {
-        case MOOD_AG:
-            return nOffset;
-        case MOOD_AR:
-            return nOffset + VOICE_PLY_AR;
-        case MOOD_CD:
-            return nOffset + VOICE_PLY_CD;
-        case MOOD_CF:
-            return nOffset + VOICE_PLY_CF;
-        case MOOD_CG:
-            return nOffset + VOICE_PLY_CG;
-        case MOOD_CR:
-            return nOffset + VOICE_PLY_CR;
-        case MOOD_PG:
-            return nOffset + VOICE_PLY_PG;
-        case MOOD_PR:
-            return nOffset + VOICE_PLY_PR;
-        case MOOD_WG:
-            return nOffset + VOICE_PLY_WG;
-        case MOOD_WR:
-            return nOffset + VOICE_PLY_WR;
-        default:
-            return nOffset + VOICE_PLY_CR;
-    }
-}
-
 void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(uint32 StartTimeDelay)
 {
-    if (s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse() == SPEECH_SLOT_FREE || s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse() == SPEECH_SLOT_RESERVED)
+    if (s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse() == SPEECH_SLOT_FREE)
     {
         AEAudioHardware.LoadSound(m_BankID, m_SoundID, m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1);
         s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_LOADING);
@@ -972,55 +422,20 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(uint32 StartTimeDelay)
         s_PedSpeechSlots[m_PedSpeechSlotID].SetSoundID(m_SoundID);
         s_PedSpeechSlots[m_PedSpeechSlotID].SetAudioEntity(this);
         s_PedSpeechSlots[m_PedSpeechSlotID].SetStartPlaybackTime(CTimer::GetTimeInMilliseconds() + StartTimeDelay);
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetPedType(m_PedType);
         s_PedSpeechSlots[m_PedSpeechSlotID].SetGlobalSpeechContext(m_LastUsedGlobalSpeechContext);
         s_PedSpeechSlots[m_PedSpeechSlotID].SetForceAudible(m_bForceAudible);
     }
 }
 
-int16 CAEPedSpeechAudioEntity::CanWePlayScriptedSpeech()
-{
-    int16 FreeSlot;
-    int16 i;
-
-    for (i = 0; i < 5; i++)
-    {
-        FreeSlot = (s_NextSpeechSlot + i) % 5;
-        if (s_PedSpeechSlots[FreeSlot].GetInUse() == SPEECH_SLOT_FREE)
-            break;
-    }
-
-    if (i == 5)
-        return -1;
-
-    s_NextSpeechSlot = (FreeSlot + 1) % 5;
-
-    return FreeSlot;
-}
-
 uint32 CAEPedSpeechAudioEntity::GetNextPlayTime(int16 GlobalSpeechContext)
 {
-    int16 PainContext;
-
-    if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
-        return 0;
-
-    if (IsGlobalContextPain(GlobalSpeechContext))
-    {
-        PainContext = GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH;
-        return m_NextTimeCanSayPain[PainContext];
-    }
-    else
-    {
-        return gGlobalSpeechContextNextPlayTime[GlobalSpeechContext];
-    }
+    return m_NextTimeCanSayPain[GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH];
 }
 
 void CAEPedSpeechAudioEntity::SetNextPlayTime(int16 GlobalSpeechContext)
 {
     int16 i;
     int16 TimeGap;
-    int16 PainContext;
 
     if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
         return;
@@ -1037,16 +452,7 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(int16 GlobalSpeechContext)
         return;
 
     TimeGap = gSpeechContextLookup[i][6] + CAEAudioUtility::GetRandomNumberInRange(1, 1000);
-
-    if (IsGlobalContextPain(GlobalSpeechContext))
-    {
-        PainContext = GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH;
-        m_NextTimeCanSayPain[PainContext] = CTimer::GetTimeInMilliseconds() + TimeGap;
-    }
-    else
-    {
-        gGlobalSpeechContextNextPlayTime[GlobalSpeechContext] = CTimer::GetTimeInMilliseconds() + TimeGap;
-    }
+    m_NextTimeCanSayPain[GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH] = CTimer::GetTimeInMilliseconds() + TimeGap;
 }
 
 float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(int16 GlobalSpeechContext)
@@ -1062,94 +468,11 @@ float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(int16 GlobalSpeechCo
         case CONTEXT_GLOBAL_PAIN_CJ_STRAIN_EXHALE:
             fRatio = CLAMP((CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f, -1.0f, 1.0f);
             return aSpeechContextVolumeOffsets[1] + (PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT - aSpeechContextVolumeOffsets[1]) * ((fRatio + 1.0) * 0.5);
-        case CONTEXT_GLOBAL_STOMACH_RUMBLE:
-            return aSpeechContextVolumeOffsets[2];
         case CONTEXT_GLOBAL_PAIN_CJ_DROWNING:
             return aSpeechContextVolumeOffsets[3];
-        case CONTEXT_GLOBAL_BREATHING:
-            return aSpeechContextVolumeOffsets[4];
         default:
             return 0.0f;
     }
-}
-
-void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
-{
-    // unused, as in the original
-    CVector RelativePositionNoOrientation;
-    CMatrix CameraMatrix;
-
-    if (PlayTime == -1)
-    {
-        m_bPlayingSpeech = false;
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-        m_pSound = NULL;
-        m_SoundID = -1;
-        m_BankID = -1;
-        m_PedSpeechSlotID = -1;
-        m_bForceAudible = false;
-    }
-    else
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
-        if (!m_bFrontEnd)
-        {
-            if (pSound->GetAudioEvent() == AUDIO_EVENT_SPEECH_PED)
-            {
-                if (m_pEntityAttachedTo)
-                    pSound->SetPosition(m_pEntityAttachedTo->GetPosition());
-            }
-        }
-    }
-}
-
-void CAEPedlessSpeechAudioEntity::Initialise()
-{
-    int16 i;
-
-    m_pGameEntity = NULL;
-    m_pEntityAttachedTo = NULL;
-    m_pSound = NULL;
-    m_fEventVolume = AE_VOLUME_SILENT;
-    m_LastUsedGlobalSpeechContext = -1;
-
-    for (i = 0; i < 19; i++)
-        m_NextTimeCanSayPain[i] = 0;
-
-    m_bPlayingSpeech = false;
-    m_bSpeechDisabled = false;
-    m_bSpeechDisabledForScriptSpeech = false;
-    m_bFrontEnd = false;
-    m_bForceAudible = false;
-
-    m_bFemale = false;
-    m_PedType = PED_TYPE_GIRLFRIEND;
-
-    b_Initialised = true;
-}
-
-void CAEPedlessSpeechAudioEntity::StopCurrentSpeech()
-{
-    if (!b_Initialised)
-        return;
-
-    // an early return and a switch, as CAEPedSpeechAudioEntity's: libGTASA's 3205:6/:7 is `if (!m_bPlayingSpeech)`,
-    // the rest is at depth 1 (3237:2, 3239:19, 3240:20) and the slot test is 1614's (3209:2/:10/:52, body 3230:8)
-    if (!m_bPlayingSpeech)
-        return;
-
-    switch (CAEPedSpeechAudioEntity::s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse())
-    {
-        case SPEECH_SLOT_PLAYING:
-            if (m_pSound)
-                m_pSound->StopSoundAndForget();
-            m_pSound = NULL;
-            break;
-    }
-
-    s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-    m_bPlayingSpeech = false;
-    m_PedSpeechSlotID = -1;
 }
 
 CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
@@ -1157,8 +480,6 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
     b_Initialised = false;
     m_PedType = PED_TYPE_GEN;
     m_bPlayingSpeech = false;
-    m_bSpeechDisabled = false;
-    m_bSpeechDisabledForScriptSpeech = false;
     m_pGameEntity = NULL;
 
     m_pSound = NULL;
@@ -1167,253 +488,6 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
     m_PedSpeechSlotID = -1;
     m_fEventVolume = AE_VOLUME_SILENT;
     m_LastUsedGlobalSpeechContext = -1;
-}
-
-void CAEPedSpeechAudioEntity::AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, bool OverideSilence, bool bForceAudible, bool bFrontEnd)
-{
-    int16 FreeSlot;
-
-    if (!b_Initialised)
-        return;
-
-    if (s_bAllSpeechDisabled)
-        return;
-
-    if (TheCamera.m_WideScreenOn)
-        return;
-
-    if (AudioEvent != AUDIO_EVENT_SCRIPT_SPEECH_PED)
-        return;
-
-    if (m_bSpeechDisabled && !OverideSilence)
-        return;
-
-    if (m_bPlayingSpeech)
-        return;
-
-    if (CStreaming::IsVeryBusy())
-        return;
-
-    if (m_PedType == PED_TYPE_PLAYER)
-    {
-        if (s_bAPlayerSpeaking && !m_bPlayingSpeech)
-            return;
-
-        FreeSlot = 5; // the player's own slot, after the peds' five
-    }
-    else
-    {
-        FreeSlot = CanWePlayScriptedSpeech();
-        if (FreeSlot < 0 || FreeSlot >= 5)
-            return;
-    }
-
-    if (!GetSoundAndBankIDsForScriptedSpeech(ScriptID))
-        return;
-
-    m_fEventVolume = m_pAudioEventVolumes[AudioEvent];
-    m_bFrontEnd = bFrontEnd;
-    m_bForceAudible = bForceAudible;
-
-    if (((CPed*)m_pGameEntity)->m_pMyVehicle && ((CPed*)m_pGameEntity)->m_nPedFlags.bInVehicle)
-    {
-        if (((CPed*)m_pGameEntity)->m_pMyVehicle == CAEAudioUtility::FindVehicleOfPlayer())
-            m_bFrontEnd = true;
-    }
-
-    if (m_PedType == PED_TYPE_PLAYER)
-        m_fEventVolume += AE_PLAYER_SPEECH_VOLUME;
-
-    m_PedSpeechSlotID = FreeSlot;
-    m_bPlayingSpeech = true;
-
-    if (m_PedType == PED_TYPE_PLAYER)
-        s_bAPlayerSpeaking = true;
-
-    m_LastUsedGlobalSpeechContext = -1;
-
-    LoadAndPlaySpeech(0);
-}
-
-bool CAEPedSpeechAudioEntity::RequestPedConversation(CPed* pPed1, CPed* pPed2)
-{
-    CVector RelativePosition;
-
-    if (s_bAllSpeechDisabled)
-        return false;
-
-    if (pPed1->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
-        return false;
-
-    if (pPed1->m_PedSpeechAudioEntity.IsSpeechDisabled())
-        return false;
-
-    if (pPed2->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
-        return false;
-
-    if (pPed2->m_PedSpeechAudioEntity.IsSpeechDisabled())
-        return false;
-
-    if (s_bPedConversationHappening)
-        return false;
-
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2335).
-    // a reference to pPed1's speech entity makes cl call its GetAllocatedVoice before pPed2's, as
-    // the original does (written straight into the ==, either side round, cl calls pPed2's first). A pointer local
-    // declared after one to pPed2's also matches; both declared pPed1's first, or one at the top of the function, don't.
-    CAEPedSpeechAudioEntity& PedSpeech1 = pPed1->m_PedSpeechAudioEntity;
-    if (PedSpeech1.GetAllocatedVoice() == pPed2->m_PedSpeechAudioEntity.GetAllocatedVoice())
-        return false;
-
-    if (!pPed1->CanPedHoldConversation() || !pPed2->CanPedHoldConversation())
-        return false;
-
-    if (pPed1->GetPedTalking() || pPed2->GetPedTalking())
-        return false;
-
-    RelativePosition = pPed1->GetPosition() - TheCamera.GetPosition();
-    if (RelativePosition.MagnitudeSqr() > 1600.0f)
-        return false;
-
-    RelativePosition = pPed2->GetPosition() - TheCamera.GetPosition();
-    if (RelativePosition.MagnitudeSqr() > 1600.0f)
-        return false;
-
-    if (!ReservePedConversationSpeechSlots())
-        return false;
-
-    s_bPedConversationHappening = true;
-    s_pConversationPed1 = pPed1;
-    s_pConversationPed2 = pPed2;
-    SetUpConversation();
-    return true;
-}
-
-void CAEPedSpeechAudioEntity::ReleasePedConversation()
-{
-    int16 i = 0; // unused, as in the original
-
-    if (!s_bPedConversationHappening)
-        return;
-
-    if (s_pConversationPedSlot1 < 0 || s_pConversationPedSlot2 < 0)
-    {
-        s_bPedConversationHappening = false;
-        return;
-    }
-
-    switch (s_PedSpeechSlots[s_pConversationPedSlot1].GetInUse())
-    {
-        case SPEECH_SLOT_LOADING:
-        case SPEECH_SLOT_WAITING:
-        case SPEECH_SLOT_REQUESTED:
-        case SPEECH_SLOT_PLAYING:
-            s_PedSpeechSlots[s_pConversationPedSlot1].GetAudioEntity()->StopCurrentSpeech();
-            break;
-    }
-    s_PedSpeechSlots[s_pConversationPedSlot1].Initialise();
-
-    switch (s_PedSpeechSlots[s_pConversationPedSlot2].GetInUse())
-    {
-        case SPEECH_SLOT_LOADING:
-        case SPEECH_SLOT_WAITING:
-        case SPEECH_SLOT_REQUESTED:
-        case SPEECH_SLOT_PLAYING:
-            s_PedSpeechSlots[s_pConversationPedSlot2].GetAudioEntity()->StopCurrentSpeech();
-            break;
-    }
-    s_PedSpeechSlots[s_pConversationPedSlot2].Initialise();
-
-    s_bPedConversationHappening = false;
-    s_pConversationPed1 = NULL;
-    s_pConversationPed2 = NULL;
-    s_pConversationPedSlot1 = -1;
-    s_pConversationPedSlot2 = -1;
-}
-
-// The base mood gets its value in each arm of the mission-passed test, the mood its fallback in the switch's default,
-// and PC's case bodies run calm, wanted 4+, wanted 2-3, mission passed (Android's order has wanted 2-3 second)
-int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
-{
-    CPlayerPed* pPlayerPed;
-    uint32 nCurrentTime;
-    bool bFat;
-    bool bWellDressed;
-    bool bGangBanging;
-    int16 nBaseMood;
-    int16 nMood;
-    nCurrentTime = CTimer::GetTimeInMilliseconds();
-
-    pPlayerPed = FindPlayerPed();
-    if (!pPlayerPed)
-        return MOOD_CR;
-
-    if (CStats::GetStatValue(RESPECT_CLOTHES) >= AE_WELL_DRESSED && CStats::GetStatValue(FASHION_BUDGET) >= AE_WELL_DRESSED_BUDGET)
-        bWellDressed = true;
-    else
-        bWellDressed = false;
-
-    // sa-mp: no gang follows the player
-    bGangBanging = false;
-    if (IsCJDressedInForGangSpeech())
-        bGangBanging = true;
-
-    bFat = CStats::GetStatValue(FAT) >= AE_FAT && CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - AE_FAT_MINUS_MUSCLE);
-
-    // no mission passes in multiplayer
-    nBaseMood = MOOD_CR;
-
-    if (s_nCJMoodOverrideTime > nCurrentTime)
-    {
-        if (s_nCJBasicMood != -1)
-            nBaseMood = s_nCJBasicMood;
-        if (s_nCJGangBanging != -1)
-            bGangBanging = s_nCJGangBanging;
-        if (s_nCJFat != -1)
-            bFat = s_nCJFat;
-        if (s_nCJWellDressed != -1)
-            bWellDressed = s_nCJWellDressed;
-    }
-
-    // CJ's mood picks his voice: MOOD_<A|C|P|W><R|G|F|D>. The first letter is the base mood (wanted level 2-3,
-    // calm, wanted level 4 and up, a mission passed in the last three minutes), the second how he looks or who's
-    // with him (regular, gang members or gang clothes, fat, well dressed); only a calm CJ can sound fat or dressed up.
-    switch (nBaseMood)
-    {
-        case MOOD_CR:
-            if (bGangBanging)
-                nMood = MOOD_CG;
-            else if (bFat)
-                nMood = MOOD_CF;
-            else if (bWellDressed)
-                nMood = MOOD_CD;
-            else
-                nMood = MOOD_CR;
-            break;
-        case MOOD_PR:
-            if (bGangBanging)
-                nMood = MOOD_PG;
-            else
-                nMood = MOOD_PR;
-            break;
-        case MOOD_AR:
-            if (bGangBanging)
-                nMood = MOOD_AG;
-            else
-                nMood = MOOD_AR;
-            break;
-        case MOOD_WR:
-            if (bGangBanging)
-                nMood = MOOD_WG;
-            else
-                nMood = MOOD_WR;
-            break;
-        default:
-            nMood = MOOD_CR;
-            break;
-    }
-
-    return nMood;
 }
 
 void CAEPedSpeechAudioEntity::Terminate()
@@ -1424,118 +498,14 @@ void CAEPedSpeechAudioEntity::Terminate()
 
     b_Initialised = false;
     m_PedType = -1;
-    m_VoiceID = -1;
 
     m_bPlayingSpeech = false;
-    m_bSpeechDisabled = false;
-    m_bSpeechDisabledForScriptSpeech = false;
 
     m_pSound = NULL;
     m_SoundID = -1;
     m_BankID = -1;
     m_PedSpeechSlotID = -1;
     m_fEventVolume = AE_VOLUME_SILENT;
-}
-
-void CAEPedSpeechAudioEntity::DisablePedSpeech(int16 Curtail)
-{
-    if (b_Initialised)
-    {
-        m_bSpeechDisabled = true;
-
-        if (Curtail)
-            StopCurrentSpeech();
-    }
-}
-
-void CAEPedSpeechAudioEntity::DisablePedSpeechForScriptSpeech(int16 Curtail)
-{
-    if (b_Initialised)
-    {
-        m_bSpeechDisabledForScriptSpeech = true;
-
-        if (Curtail)
-            StopCurrentSpeech();
-    }
-}
-
-bool CAEPedSpeechAudioEntity::CanPedSayGlobalContext(int16 GlobalContext)
-{
-    int16 PedTypeSpecificSpeechContext;
-
-    if (!b_Initialised)
-        return false;
-
-    PedTypeSpecificSpeechContext = GetSpecificSpeechContext(GlobalContext, m_PedType);
-
-    if (PedTypeSpecificSpeechContext < 0)
-        return false;
-
-    switch (m_PedType)
-    {
-        case PED_TYPE_GEN:
-            if (gGenSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0] == 255)
-                return false;
-            break;
-        case PED_TYPE_EMG:
-            if (gEmgSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0] == -1)
-                return false;
-            break;
-        case PED_TYPE_PLAYER:
-            if (gPlySpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0] == -1)
-                return false;
-            break;
-        case PED_TYPE_GANG:
-            if (gGngSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0] == -1)
-                return false;
-            break;
-        case PED_TYPE_GIRLFRIEND:
-            return false;
-        default:
-            return false;
-    }
-
-    return true;
-}
-
-bool CAEPedSpeechAudioEntity::WillPedChatAboutTopic(int16 ConversationTopic)
-{
-    int16 SampleGlobalSpeechContext;
-
-    switch (ConversationTopic)
-    {
-        case 0:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_CAR;
-            break;
-        case 1:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_CLOTHES;
-            break;
-        case 2:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_HAIR;
-            break;
-        case 3:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_PHYS;
-            break;
-        case 4:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_SHOES;
-            break;
-        case 5:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_SMELL;
-            break;
-        case 6:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_TATTOO;
-            break;
-        case 7:
-            SampleGlobalSpeechContext = CONTEXT_GLOBAL_CONV_DISL_WEATHER;
-            break;
-        case 8:
-        case 9:
-            return true;
-        default:
-            return false;
-    }
-
-    return CanPedSayGlobalContext(SampleGlobalSpeechContext);
 }
 
 bool CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(int32 iModel)
@@ -1549,11 +519,7 @@ bool CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(int32 iModel)
     if (m_PedType == PED_TYPE_SPECIAL)
         return GetVoiceAndTypeForSpecialPed(pModelInfo->GetHashKey());
 
-    m_VoiceID = pModelInfo->GetNextVoice();
-    if (m_VoiceID < 0)
-        return false;
-
-    pModelInfo->IncrementVoice();
+    // deviation: pain needs no voice, so a model without one says it too
     return true;
 }
 
@@ -1564,7 +530,6 @@ int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(int16 GlobalSpeechContext, int
     int16 Try;
     int16 PedTypeSpecificSpeechContext;
     int16 PainVoice;
-    int16 MoodToUse, VoiceToUse;
 
     if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
         return -1;
@@ -1578,83 +543,18 @@ int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(int16 GlobalSpeechContext, int
 
     *pSpecificSpeechContext = PedTypeSpecificSpeechContext;
 
-    if (IsGlobalContextPain(GlobalSpeechContext))
-    {
-        if (m_PedType == PED_TYPE_PLAYER)
-            PainVoice = VOICE_PAIN_CARL;
-        else if (m_bFemale)
-            PainVoice = VOICE_PAIN_FEMALE;
-        else
-            PainVoice = VOICE_PAIN_MALE;
-
-        m_BankID = gPainVoiceToBankLookup[PainVoice];
-        FirstID = gPainLookup[PedTypeSpecificSpeechContext][PainVoice][0];
-        LastID = gPainLookup[PedTypeSpecificSpeechContext][PainVoice][1];
-        if (FirstID == -1)
-            return -1;
-    }
+    if (m_PedType == PED_TYPE_PLAYER)
+        PainVoice = VOICE_PAIN_CARL;
+    else if (m_bFemale)
+        PainVoice = VOICE_PAIN_FEMALE;
     else
-    {
-        switch (m_PedType)
-        {
-            // original bug: each test lets the END context through, one past its speech table
-            case PED_TYPE_GEN:
-                if (PedTypeSpecificSpeechContext > CONTEXT_GEN_END)
-                    return -1;
-                m_BankID = gGenSpeechVoiceToBankLookup[m_VoiceID];
-                FirstID = gGenSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0];
-                LastID = gGenSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][1];
-                if (FirstID == 255)
-                    return -1;
-                break;
-            case PED_TYPE_EMG:
-                if (PedTypeSpecificSpeechContext > CONTEXT_EMG_END)
-                    return -1;
-                m_BankID = gEmgSpeechVoiceToBankLookup[m_VoiceID];
-                FirstID = gEmgSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0];
-                LastID = gEmgSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][1];
-                if (FirstID == -1)
-                    return -1;
-                break;
-            case PED_TYPE_PLAYER:
-                if (PedTypeSpecificSpeechContext > CONTEXT_PLY_END)
-                    return -1;
-                MoodToUse = GetCurrentCJMood();
-                while (true)
-                {
-                    VoiceToUse = GetVoiceForMood(MoodToUse);
-                    if (MoodToUse == MOOD_CR || gPlySpeechLookup[PedTypeSpecificSpeechContext][VoiceToUse][0] != -1)
-                        break;
-                    MoodToUse = GetNextMoodToUse(MoodToUse);
-                }
-                m_BankID = gPlySpeechVoiceToBankLookup[VoiceToUse];
-                FirstID = gPlySpeechLookup[PedTypeSpecificSpeechContext][VoiceToUse][0];
-                LastID = gPlySpeechLookup[PedTypeSpecificSpeechContext][VoiceToUse][1];
-                if (FirstID == -1)
-                    return -1;
-                break;
-            case PED_TYPE_GANG:
-                if (PedTypeSpecificSpeechContext > CONTEXT_GNG_END)
-                    return -1;
-                m_BankID = gGngSpeechVoiceToBankLookup[m_VoiceID];
-                FirstID = gGngSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0];
-                LastID = gGngSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][1];
-                if (FirstID == -1)
-                    return -1;
-                break;
-            case PED_TYPE_GIRLFRIEND:
-                if (PedTypeSpecificSpeechContext > CONTEXT_GFD_END)
-                    return -1;
-                m_BankID = gGfdSpeechVoiceToBankLookup[m_VoiceID];
-                FirstID = gGfdSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0];
-                LastID = gGfdSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][1];
-                if (FirstID == -1)
-                    return -1;
-                break;
-            default:
-                return -1;
-        }
-    }
+        PainVoice = VOICE_PAIN_MALE;
+
+    m_BankID = gPainVoiceToBankLookup[PainVoice];
+    FirstID = gPainLookup[PedTypeSpecificSpeechContext][PainVoice][0];
+    LastID = gPainLookup[PedTypeSpecificSpeechContext][PainVoice][1];
+    if (FirstID == -1)
+        return -1;
 
     int16 RandomSoundID[20][2];
     int16 nFirstTry = CAEAudioUtility::GetRandomNumberInRange(0, LastID - FirstID);
@@ -1763,29 +663,13 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
         return;
     }
 
-    if (m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_BREATHING && m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE)
-        ((CTaskComplexFacial*)((CPed*)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
+    ((CTaskComplexFacial*)((CPed*)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
 }
 
 int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(int16 GlobalSpeechContext)
 {
     int16 FreeSlot = -1;
     int16 i;
-
-    if (s_bPedConversationHappening && !IsGlobalContextImportantForInterupting(GlobalSpeechContext) && !IsGlobalContextPain(GlobalSpeechContext))
-    {
-        if (this == &s_pConversationPed1->m_PedSpeechAudioEntity)
-            FreeSlot = s_pConversationPedSlot1;
-        else if (this == &s_pConversationPed2->m_PedSpeechAudioEntity)
-            FreeSlot = s_pConversationPedSlot2;
-
-        if (FreeSlot != -1)
-        {
-            if (s_PedSpeechSlots[FreeSlot].GetInUse() != SPEECH_SLOT_RESERVED)
-                return -1;
-            return FreeSlot;
-        }
-    }
 
     for (i = 0; i < 5; i++)
     {
@@ -1803,187 +687,4 @@ int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(int16 GlobalSpeechCo
         return -1;
 
     return FreeSlot;
-}
-
-CAEPedlessSpeechAudioEntity::CAEPedlessSpeechAudioEntity() {}
-
-int16 CAEPedlessSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, uint32 StartTimeDelay, float Probability,
-                                               bool OverideSilence, bool bForceAudible, bool bFrontEnd)
-{
-    int16 FreeSlot;
-    int16 PedTypeSpecificSpeechContext;
-    int16 SoundVariation;
-
-    if (!b_Initialised)
-        return -1;
-
-    if (!pEntityAttachedTo)
-        return -1;
-
-    if (s_bAllSpeechDisabled)
-        return -1;
-
-    if (m_bSpeechDisabledForScriptSpeech)
-        return -1;
-
-    if (TheCamera.m_WideScreenOn && !IsGlobalContextImportantForWidescreen(GlobalSpeechContext))
-        return -1;
-
-    if (CGameLogic::GameState == CGameLogic::GAMESTATE_ARREST)
-        return -1;
-
-    if (!CAEAudioUtility::ResolveProbability(Probability) || AudioEvent != AUDIO_EVENT_SPEECH_PED)
-        return -1;
-
-    if (m_bSpeechDisabled && !OverideSilence)
-        return -1;
-
-    if (m_bPlayingSpeech)
-        return -1;
-
-    switch (GlobalSpeechContext)
-    {
-        case CONTEXT_GLOBAL_POLICE_BOAT:
-        case CONTEXT_GLOBAL_POLICE_HELICOPTER:
-        case CONTEXT_GLOBAL_POLICE_OVERBOARD:
-            break;
-        default:
-            return -1;
-    }
-
-    // the police announcer
-    m_PedType = PED_TYPE_GIRLFRIEND;
-    m_VoiceID = VOICE_GFD_POL_ANN;
-
-    if (IsGlobalContextImportantForStreaming(GlobalSpeechContext) || bForceAudible || bFrontEnd)
-    {
-        if (CStreaming::GetNumberModelsRequested() > 15 && CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
-            return -1;
-    }
-    else
-    {
-        if (CStreaming::IsVeryBusy())
-            return -1;
-    }
-
-    CVector RelativePosition;
-    RelativePosition = pEntityAttachedTo->GetPosition() - TheCamera.GetPosition();
-    if (RelativePosition.MagnitudeSqr() > 3600.0f)
-        return -1;
-
-    FreeSlot = CanWePlayGlobalSpeechContext(GlobalSpeechContext);
-    if (FreeSlot < 0 || FreeSlot >= 5)
-        return -1;
-
-    SoundVariation = GetSoundAndBankIDs(GlobalSpeechContext, &PedTypeSpecificSpeechContext);
-    if (SoundVariation < 0)
-        return -1;
-
-    if (m_pEntityAttachedTo)
-    {
-        m_pEntityAttachedTo->CleanUpOldReference(&m_pEntityAttachedTo);
-        m_pEntityAttachedTo = NULL;
-    }
-
-    m_pEntityAttachedTo = pEntityAttachedTo;
-    REGISTER_REFERENCE(m_pEntityAttachedTo, &m_pEntityAttachedTo);
-
-    SetNextPlayTime(GlobalSpeechContext);
-
-    m_fEventVolume = m_pAudioEventVolumes[AudioEvent];
-    m_bFrontEnd = bFrontEnd;
-    m_bForceAudible = bForceAudible;
-    m_PedSpeechSlotID = FreeSlot;
-    m_bPlayingSpeech = true;
-    m_LastUsedGlobalSpeechContext = GlobalSpeechContext;
-
-    LoadAndPlaySpeech(StartTimeDelay);
-
-    return SoundVariation;
-}
-
-void CAEPedlessSpeechAudioEntity::Terminate()
-{
-    StopCurrentSpeech();
-
-    m_pGameEntity = NULL;
-
-    b_Initialised = false;
-    m_PedType = -1;
-    m_VoiceID = -1;
-    m_bPlayingSpeech = false;
-    m_bSpeechDisabled = false;
-    m_bSpeechDisabledForScriptSpeech = false;
-
-    m_pSound = NULL;
-    m_SoundID = -1;
-    m_BankID = -1;
-    m_PedSpeechSlotID = -1;
-    m_fEventVolume = AE_VOLUME_SILENT;
-
-    if (m_pEntityAttachedTo)
-    {
-        m_pEntityAttachedTo->CleanUpOldReference(&m_pEntityAttachedTo);
-        m_pEntityAttachedTo = NULL;
-    }
-}
-
-// Android's, with the volume and roll-off (Android's constants 12 and 3.5) in function-local statics, which PC reads from
-// .data: cl knows a store through `this` can't change them, so it loads the roll-off ahead of the environment's store,
-// as the original does (an extern global, even const, is loaded after it).
-void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
-{
-    static float fVolume = 12.0f;
-    static float fRollOffFactor = 3.5f;
-    CVector vFront(0.0f, 1.0f, 0.0f);
-    CVector Position;
-
-    if (m_pEntityAttachedTo)
-    {
-        Position = m_pEntityAttachedTo->GetPosition();
-    }
-    else
-    {
-        StopCurrentSpeech();
-        return;
-    }
-
-    if (m_bFrontEnd)
-    {
-        ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        ScratchSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY | SOUND_UNDUCKABLE |
-                                    SOUND_UNCOMPRESSABLE);
-    }
-    else
-    {
-        ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, fVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        ScratchSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY);
-        ScratchSound.SetRollOffFactor(fRollOffFactor);
-    }
-
-    if (m_bForceAudible)
-        ScratchSound.SetEmittedVolume(AE_FORCE_AUDIBLE_SPEECH_VOLUME);
-
-    if (m_pEntityAttachedTo)
-    {
-        ScratchSound.RegisterWithPhysicalEntity(m_pEntityAttachedTo);
-        m_pEntityAttachedTo->CleanUpOldReference(&m_pEntityAttachedTo);
-        m_pEntityAttachedTo = NULL;
-    }
-
-    m_pSound = AESoundManager.RequestNewSound(&ScratchSound);
-
-    if (m_pSound)
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
-    }
-    else
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-        m_bPlayingSpeech = false;
-        if (m_PedType == PED_TYPE_PLAYER)
-            s_bAPlayerSpeaking = false;
-        m_PedSpeechSlotID = -1;
-    }
 }

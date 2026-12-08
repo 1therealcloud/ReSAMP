@@ -88,7 +88,6 @@ class CVehicle;
 #define THROW_HIGH_RANGE_SQR 100.0f // a target further away gets the high throw
 // CTaskSimpleBeHitWhileMoving, CTaskSimpleBeHit and CTaskSimpleChoking
 #define BE_HIT_HARD_HIT_POWER 5
-#define BE_HIT_ATTACKED_SAY_DELAY 1000
 #define CHOKING_MIN_TIME 1000
 #define CHOKING_MAX_TIME 2000
 #define CHOKING_ANIM_MIN_SPEED 0.75f
@@ -104,8 +103,6 @@ class CVehicle;
 #define GANG_DRIVEBY_RELOAD_ATTACK_TIME 2000
 #define GANG_DRIVEBY_MIN_ATTACK_TIME 200
 #define GANG_DRIVEBY_ATTACK_TIME_PER_PERCENT 100
-#define GANG_DRIVEBY_TOO_FAST_SPEED_SQR 0.5f
-#define GANG_DRIVEBY_BURN_RUBBER_SPEED_SQR 0.01f
 #define GANG_DRIVEBY_SHOT_CLEARANCE 0.2f // past the car's bounding box
 #define GANG_DRIVEBY_MIN_SHOT_SIDE_FRAC 0.1f
 // CTaskComplexDestroyCarMelee and CTaskComplexDestroyCarArmed

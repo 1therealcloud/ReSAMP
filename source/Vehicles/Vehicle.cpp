@@ -3452,18 +3452,6 @@ void CVehicle::UpdatePassengerList()
         m_nNumPassengers = 0;
 }
 
-CPed* CVehicle::PickRandomPassenger()
-{
-    int32 Random = CGeneral::GetRandomNumberInRange(0, MAX_PASSENGERS);
-    for (int32 C = 0; C < MAX_PASSENGERS; C++)
-    {
-        int32 TestPassenger = (Random + C) % MAX_PASSENGERS;
-        if (pPassengers[TestPassenger])
-            return pPassengers[TestPassenger];
-    }
-    return NULL;
-}
-
 void CVehicle::AddDamagedVehicleParticles()
 {
     if (GetVehicleType() == VEHICLE_TYPE_PLANE)
