@@ -35,7 +35,6 @@
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCollisionResponse.h"
 #include "../Task/TaskGoTo.h"
-#include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"

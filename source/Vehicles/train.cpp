@@ -50,7 +50,6 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
-#include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskTypes.h"
 #include "Floater.h"
 #include "Heli.h"

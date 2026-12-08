@@ -44,7 +44,6 @@
 #include "../Core/Renderer.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskSecondary.h"
-#include "../Task/TaskSeekEntity.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"

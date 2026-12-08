@@ -44,7 +44,6 @@
 #include "TaskGangs.h"
 #include "TaskManager.h"
 #include "TaskSecondary.h"
-#include "TaskSeekEntity.h"
 
 #include <float.h>
 

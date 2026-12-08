@@ -39,7 +39,6 @@
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskPartner.h"
 #include "../Task/TaskSecondary.h"
-#include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
@@ -617,8 +616,6 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTas
         return;
     }
 
-    const CTask* seekTask = m_pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY);
-
     const int iTaskType = pTaskActive->GetTaskType();
     const int iTaskCategory = CTaskCategories::ComputeTaskCategory(pTaskActive);
 
@@ -645,76 +642,20 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* pEvent, CTask* pTas
         {
             CVector vTargetPos = gotoTask->GetTarget();
 
-            if (bIsHeadOnCollision)
+            if (bIsHeadOnCollision && bTryToJump && CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pBuildingEntity, vNormal, vPos))
             {
-                if (seekTask || bTryToJump)
+                if (iMoveState > PEDMOVE_WALK)
                 {
-                    bool can_jump = CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pBuildingEntity, vNormal, vPos);
-                    if (can_jump)
-                    {
-                        if (iMoveState > PEDMOVE_WALK)
-                        {
-                            m_pTaskEventResponse = new CTaskComplexMoveBackAndJump();
-                        }
-                        else
-                        {
-                            m_pTaskEventResponse = new CTaskComplexJump(0);
-                        }
-                    }
-                    else if (seekTask)
-                    {
-                        TTaskComplexSeekEntityBase* seekEntityTask = (TTaskComplexSeekEntityBase*)seekTask;
-                        CEntity* seek_entity = seekEntityTask->GetSeekEntity();
-
-                        if (seek_entity)
-                        {
-                            if (seek_entity->GetType() == ENTITY_TYPE_PED)
-                            {
-                                if (!g_ikChainMan.IsLooking(m_pPed))
-                                {
-                                    g_ikChainMan.LookAt("CompBldgCollResp", m_pPed, seek_entity, 3000, BONETAG_HEAD, NULL, true, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
-                                                        LOOK_AT_DEFAULT_PRIORITY, false);
-                                }
-                                // the test is left with no body (a Say that was taken out?)
-                                if (m_pPed->GetPedIntelligence()->GetTaskSecondarySay())
-                                {
-                                }
-                            }
-
-                            CVector offset(0.0f, 0.0f, 0.0f);
-                            m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, seek_entity, offset, vPos, vNormal, bIsHeadOnCollision);
-                        }
-                    }
-                    else
-                    {
-                        m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, vTargetPos, vPos, vNormal, bIsHeadOnCollision);
-                    }
+                    m_pTaskEventResponse = new CTaskComplexMoveBackAndJump();
                 }
                 else
                 {
-                    m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, vTargetPos, vPos, vNormal, bIsHeadOnCollision);
+                    m_pTaskEventResponse = new CTaskComplexJump(0);
                 }
             }
             else
             {
-                if (seekTask)
-                {
-                    TTaskComplexSeekEntityBase* seekEntityTask = (TTaskComplexSeekEntityBase*)seekTask;
-                    CEntity* seek_entity = seekEntityTask->GetSeekEntity();
-                    if (seek_entity)
-                    {
-                        CVector offset(0.0f, 0.0f, 0.0f);
-                        m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, seek_entity, offset, vPos, vNormal, bIsHeadOnCollision);
-                    }
-                    else
-                    {
-                        m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, vTargetPos, vPos, vNormal, bIsHeadOnCollision);
-                    }
-                }
-                else
-                {
-                    m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, vTargetPos, vPos, vNormal, bIsHeadOnCollision);
-                }
+                m_pTaskEventResponse = new CTaskComplexWalkRoundBuildingAttempt(iMoveState, vTargetPos, vPos, vNormal, bIsHeadOnCollision);
             }
         }
         else if (bIsHeadOnCollision)

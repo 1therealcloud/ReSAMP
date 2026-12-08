@@ -50,7 +50,6 @@
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
-#include "TaskSeekEntity.h"
 
 #include <float.h>
 

@@ -306,7 +306,6 @@ add_executable(gta_sa WIN32
 	Task/TaskPartner.cpp
 	Task/TaskPlayer.cpp
 	Task/TaskSecondary.cpp
-	Task/TaskSeekEntity.cpp
 	Task/TaskTypes.cpp
 	Text/messages.cpp
 	Text/pager.cpp

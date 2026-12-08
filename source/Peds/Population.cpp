@@ -49,7 +49,6 @@
 #include "../Event/Events.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskPartner.h"
-#include "../Task/TaskSeekEntity.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"
 #include "PedIntelligence.h"
