@@ -1237,7 +1237,6 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* pTargetEntity, CVector vecTarget, 
     m_bIsInControl = true;
     m_bMoveControl = false;
     m_bFiredGun = false;
-    m_bBlockedLOS = false;
     m_nFireGunThisFrame = 0;
     m_bSkipAim = false;
     m_nNextCommand = nCommand;
@@ -1271,7 +1270,6 @@ void CTaskSimpleUseGun::Reset(CPed* pPed, CEntity* pTargetEntity, CVector vecTar
     m_nBurstLength = nBurstLength;
     m_nBurstShots = 0;
     m_nCountDownFrames = USE_GUN_NO_COUNTDOWN;
-    m_bBlockedLOS = false;
     AbortIK(pPed);
     m_armIkInUse = false;
     m_lookIkInUse = false;
@@ -1427,7 +1425,6 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* pPed)
             m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         }
         AbortIK(pPed);
-        m_bBlockedLOS = true;
         if (m_nLastCommand == GCOMMAND_FIREBURST)
             m_nLastCommand = GCOMMAND_AIM;
     }

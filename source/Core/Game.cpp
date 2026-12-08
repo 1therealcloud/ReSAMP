@@ -144,8 +144,6 @@ int32 gameTxdSlot;
 rw::Matrix* CGame::m_pWorkingMatrix1 = NULL;
 rw::Matrix* CGame::m_pWorkingMatrix2 = NULL;
 
-static int32 gNumMemMoved;
-
 bool CGame::InitialiseOnceBeforeRW()
 {
     CMemoryMgr::Init();
@@ -323,23 +321,6 @@ void CGame::Process()
         NetGameProcess();
 
     CWaterLevel::PreRenderWater();
-}
-
-bool MoveMem(void** ppMem)
-{
-    void* pNewMem;
-
-    if (*ppMem)
-    {
-        gNumMemMoved++;
-        pNewMem = CMemoryMgr::MoveMemory(*ppMem);
-        if (pNewMem != *ppMem)
-        {
-            *ppMem = pNewMem;
-            return true;
-        }
-    }
-    return false;
 }
 
 rw::Geometry* MoveGeometryMemory(rw::Geometry* pGeom)

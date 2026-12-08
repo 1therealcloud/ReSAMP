@@ -126,27 +126,6 @@ void CJoySticks::ClearJoyInfo(int JoyNumber)
     JoyStickNum[JoyNumber].bZRotPresent = false;
 }
 
-// OpenSettingsRegistryKey (744df0) and these functions' bodies are the platform layer's settings: the registry on
-// windows, an ini file elsewhere
-
-// real name unknown: named from what it does (PC only) (was sub_744EA0)
-int32 ReadRegistryValue(const char* name, void* data, uint32* type, uint32 size)
-{
-    return PlatReadSetting(name, data, type, size);
-}
-
-// real name unknown: named from what it does (PC only) (was sub_744EE0)
-int32 WriteRegistryString(const char* name, const char* value)
-{
-    return PlatWriteSettingString(name, value);
-}
-
-// real name unknown: named from what it does (PC only) (was sub_744F30)
-int32 WriteRegistryDword(const char* name, uint32 value)
-{
-    return PlatWriteSettingDword(name, value);
-}
-
 char* InitUserDirectories()
 {
     // the original has these after the file's .bss, each 8-aligned, as a function's statics are
@@ -157,16 +136,10 @@ char* InitUserDirectories()
     // user's data folder (~/.local/share)
     if (PlatGetUserDataDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
     {
-        char settingsFile[sizeof(gUserFilesDir) + 16];
-
         strcat(gUserFilesDir, PLAT_PATH_SEPARATOR_STRING "GTA San Andreas User Files");
 
         if (!PlatPathExists(gUserFilesDir))
             PlatCreateDirectory(gUserFilesDir);
-
-        // off windows the registry's settings are kept here
-        snprintf(settingsFile, sizeof(settingsFile), "%s" PLAT_PATH_SEPARATOR_STRING "settings.ini", gUserFilesDir);
-        PlatSetSettingsFile(settingsFile);
 
         strcpy(gGalleryDir, gUserFilesDir);
         strcat(gGalleryDir, PLAT_PATH_SEPARATOR_STRING "Gallery");

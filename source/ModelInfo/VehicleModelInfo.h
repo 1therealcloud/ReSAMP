@@ -205,12 +205,10 @@ public:
     int16 m_handlingId; // 0x4a
 private:
     int8 m_numDoors;          // 0x4c
-    int8 m_inList;            // 0x4d
-    int8 m_flags;             // 0x4e
-    int8 m_wheelUpgradeClass; // 0x4f
-    int16 m_freq;             // 0x52
-    uint32 m_compRules;       // 0x54
-    float m_steerAngle;       // 0x58
+    int8 m_flags;             // 0x4d
+    int8 m_wheelUpgradeClass; // 0x4e
+    uint32 m_compRules;       // 0x50
+    float m_steerAngle;       // 0x54
 
 public:
     // no LOD atomics here, where Android has an array of them after m_pXtraAtomic
@@ -236,22 +234,22 @@ public:
     };
 
 private:
-    CVehicleStructure* m_pStructure; // 0x5c
-    rw::Material* m_firstColour[49];   // 0x60
-    rw::Material* m_secondColour[33];  // 0x124
-    rw::Material* m_thirdColour[17];   // 0x1a8
-    rw::Material* m_fourthColour[17];  // 0x1ec
+    CVehicleStructure* m_pStructure; // 0x58
+    rw::Material* m_firstColour[49];   // 0x5c
+    rw::Material* m_secondColour[33];  // 0x120
+    rw::Material* m_thirdColour[17];   // 0x1a4
+    rw::Material* m_fourthColour[17];  // 0x1e8
     // 32 here by what's left for it, where Android has 64. CCarFXRenderer::RemapDirt's loop goes through 16 of them
-    rw::Material* m_aDirtMaterials[32];                                                // 0x230
-    uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS]; // 0x2b0
-    uint8 m_numPossibleColours;                                                      // 0x2d0
-    uint8 m_lastColUsed;                                                             // 0x2d1
-    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];                                       // 0x2d2
-    int16 m_upgradeModels[18];                                                       // 0x2d6
+    rw::Material* m_aDirtMaterials[32];                                                // 0x22c
+    uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS]; // 0x2ac
+    uint8 m_numPossibleColours;                                                      // 0x2cc
+    uint8 m_lastColUsed;                                                             // 0x2cd
+    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];                                       // 0x2ce
+    int16 m_upgradeModels[18];                                                       // 0x2d2
     // texture dictionary slots here, where Android has the textures' names
-    int16 m_remaps[NUM_VEHICLE_REMAPS]; // 0x2fa
+    int16 m_remaps[NUM_VEHICLE_REMAPS]; // 0x2f6
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
-    char* m_animFileIndex; // 0x304
+    char* m_animFileIndex; // 0x300
 
     static rw::RGBA ms_vehicleColourTable[NUM_VEHICLE_COLOURS];
     static VehicleDesc ms_vehicleDescs[];
@@ -484,22 +482,6 @@ public:
     void SetHandlingId(int32 id)
     {
         m_handlingId = id;
-    }
-    void SetVehicleList(int32 id)
-    {
-        m_inList = id;
-    }
-    int32 GetVehicleList()
-    {
-        return m_inList;
-    }
-    void SetVehicleFreq(int32 freq)
-    {
-        m_freq = freq;
-    }
-    int32 GetVehicleFreq()
-    {
-        return m_freq;
     }
     void SetFlags(int32 flags)
     {

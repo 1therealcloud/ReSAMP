@@ -344,22 +344,21 @@ private:
     bool m_bIsInControl;            // 0x09
     bool m_bMoveControl;            // 0x0a
     bool m_bFiredGun;               // 0x0b
-    bool m_bBlockedLOS;             // 0x0c: a byte, as CTaskSimpleGunControl::ProcessPed converts it to bool
-    uint8 m_nFireGunThisFrame;      // 0x0d
-    bool m_bSkipAim;                // 0x0e
-    int8 m_nNextCommand;            // 0x0f
-    int8 m_nLastCommand;            // 0x10
-    CVector2D m_vecMoveCommand;     // 0x14
-    CEntity* m_pTargetEntity;       // 0x1c
-    CVector m_vecCoords;            // 0x20
-    CAnimBlendAssociation* m_pAnim; // 0x2c
-    CWeaponInfo* m_pWeaponInfo;     // 0x30
-    int16 m_nBurstLength;           // 0x34
-    int16 m_nBurstShots;            // 0x36
-    uint8 m_nCountDownFrames;       // 0x38
-    bool m_armIkInUse;              // 0x39
-    bool m_lookIkInUse;             // 0x3a
-    bool m_bAimImmediate;           // 0x3b
+    uint8 m_nFireGunThisFrame;      // 0x0c
+    bool m_bSkipAim;                // 0x0d
+    int8 m_nNextCommand;            // 0x0e
+    int8 m_nLastCommand;            // 0x0f
+    CVector2D m_vecMoveCommand;     // 0x10
+    CEntity* m_pTargetEntity;       // 0x18
+    CVector m_vecCoords;            // 0x1c
+    CAnimBlendAssociation* m_pAnim; // 0x28
+    CWeaponInfo* m_pWeaponInfo;     // 0x2c
+    int16 m_nBurstLength;           // 0x30
+    int16 m_nBurstShots;            // 0x32
+    uint8 m_nCountDownFrames;       // 0x34
+    bool m_armIkInUse;              // 0x35
+    bool m_lookIkInUse;             // 0x36
+    bool m_bAimImmediate;           // 0x37
 public:
     CTaskSimpleUseGun(CEntity*, CVector, int8, int16, bool);
     virtual ~CTaskSimpleUseGun();
@@ -412,12 +411,6 @@ public:
     {
         return m_bIsFinished;
     }
-    // returned as a byte; CTaskSimpleGunControl::ProcessPed turns it into a bool
-    bool IsLineOfSightBlocked()
-    {
-        return m_bBlockedLOS;
-    }
-    void SetLineOfSightBlocked(bool);
     void ClearAnim(CPed* pPed);
     static bool RequirePistolWhip(CPed* pPed, CEntity* pTargetEnt);
     void AbortIK(CPed* pPed);

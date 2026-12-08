@@ -2100,8 +2100,6 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
     int32 wheelId;
     float wheelScale, wheelScaleRear;
     int32 wheelClass = -1;
-    char rating[16];
-    int32 freq;
     char* pChar;
     int32 flags;
     uint32 rules;
@@ -2110,7 +2108,8 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
     if (vehicleTxdSlot == -1)
         vehicleTxdSlot = CTxdStore::AddTxdSlot("vehicle");
 
-    sscanf(pLine, "%d %s %s %s %s %s %s %s %d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, rating, &freq, &flags, &rules,
+    // the spawn class and frequency are skipped
+    sscanf(pLine, "%d %s %s %s %s %s %s %*s %*d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, &flags, &rules,
            &wheelId, &wheelScale, &wheelScaleRear, &wheelClass);
 
     pModel = CModelInfo::AddVehicleModel(vehicleId);
@@ -2191,38 +2190,6 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
 
     pModel->SetHandlingId(mod_HandlingManager.GetHandlingId(handlingString));
     pModel->SetWheelUpgradeClass(wheelClass);
-
-    if (!strcmp(rating, "normal"))
-        pModel->SetVehicleList(0);
-    else if (!strcmp(rating, "poorfamily"))
-        pModel->SetVehicleList(1);
-    else if (!strcmp(rating, "richfamily"))
-        pModel->SetVehicleList(2);
-    else if (!strcmp(rating, "executive"))
-        pModel->SetVehicleList(3);
-    else if (!strcmp(rating, "worker"))
-        pModel->SetVehicleList(4);
-    else if (!strcmp(rating, "big"))
-        pModel->SetVehicleList(5);
-    else if (!strcmp(rating, "taxi"))
-        pModel->SetVehicleList(6);
-    else if (!strcmp(rating, "moped"))
-        pModel->SetVehicleList(7);
-    else if (!strcmp(rating, "motorbike"))
-        pModel->SetVehicleList(8);
-    else if (!strcmp(rating, "leisureboat"))
-        pModel->SetVehicleList(9);
-    else if (!strcmp(rating, "workerboat"))
-        pModel->SetVehicleList(10);
-    else if (!strcmp(rating, "bicycle"))
-        pModel->SetVehicleList(11);
-    else if (!strcmp(rating, "ignore"))
-    {
-        pModel->SetVehicleList(-1);
-        return vehicleId;
-    }
-
-    pModel->SetVehicleFreq(freq);
 
     return vehicleId;
 }

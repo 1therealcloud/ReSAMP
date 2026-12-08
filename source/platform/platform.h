@@ -83,19 +83,6 @@ bool PlatAcquireSingleInstance(const char* name);
 // brings another copy's window to the front, found by its window class and title (nothing off windows)
 void PlatActivateOtherInstance(const char* windowClass, const char* title);
 
-// settings: what the original kept under HKEY_CURRENT_USER\SOFTWARE\Rockstar North Ltd\GTA:San Andreas. The registry
-// on windows, an ini file elsewhere (PlatSetSettingsFile's). The calls return 0 on success, as the registry's do
-
-// the value types, the registry's numbers
-#define PLAT_SETTING_STRING 1 // REG_SZ
-#define PLAT_SETTING_DWORD 4  // REG_DWORD
-// the ini file off windows, until then the settings can't be read or written; nothing on windows
-void PlatSetSettingsFile(const char* path);
-// as RegQueryValueExA: a string's size counts its terminator
-int32_t PlatReadSetting(const char* name, void* data, uint32_t* type, uint32_t size);
-int32_t PlatWriteSettingString(const char* name, const char* value);
-int32_t PlatWriteSettingDword(const char* name, uint32_t value);
-
 // the process and the system
 
 // main's arguments off windows, for PlatGetCommandLine
