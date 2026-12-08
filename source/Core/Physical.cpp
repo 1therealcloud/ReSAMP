@@ -43,7 +43,7 @@
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
-#include "PedCollisionGrid.h"
+#include "CollisionGrid.h"
 #include "Pools.h"
 #include <tracy/Tracy.hpp>
 
@@ -1545,11 +1545,23 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
                 break;
         }
 
-        CPtrNode* pNode = pList->GetHeadPtr();
-        while (pNode)
+        // the ped and vehicle lists' near ones come from CCollisionGrid, in the list's order
+        CPhysical* apNear[NUM_VEHICLES];
+        int32 nNear = -1, nextNear = 0;
+        if ((count == 1 || count == 2) && CCollisionGrid::IsActive())
+            nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 1, apNear, NUM_VEHICLES);
+
+        CPtrNode* pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
+        while (pNode || nextNear < nNear)
         {
-            CEntity* pEntity = (CEntity*)pNode->GetPtr();
-            pNode = pNode->GetNextPtr();
+            CEntity* pEntity;
+            if (pNode)
+            {
+                pEntity = (CEntity*)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+            }
+            else
+                pEntity = apNear[nextNear++];
 
             bSwitchOffCol = false;
             bSkipTest = false;
@@ -3095,14 +3107,14 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 break;
         }
 
-        // a ped's own pass takes the ped list's near ones from CPedCollisionGrid, in the list's order
-        static CPed* apNearPeds[NUM_PEDS];
-        int32 nNearPeds = -1, nextNearPed = 0;
-        if (count == 0 && GetIsTypePed() && CPedCollisionGrid::IsActive())
-            nNearPeds = CPedCollisionGrid::FindPedsInList(this, centre, radius, &rsector.GetOverlapPedPtrList(), apNearPeds, NUM_PEDS);
+        // the ped and vehicle lists' near ones come from CCollisionGrid, in the list's order
+        static CPhysical* apNear[NUM_VEHICLES];
+        int32 nNear = -1, nextNear = 0;
+        if ((count == 0 || count == 2) && CCollisionGrid::IsActive())
+            nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 2, apNear, NUM_VEHICLES);
 
-        CPtrNode* pNode = nNearPeds < 0 ? pList->GetHeadPtr() : NULL;
-        while (pNode || nextNearPed < nNearPeds)
+        CPtrNode* pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
+        while (pNode || nextNear < nNear)
         {
             CEntity* pEntity;
             if (pNode)
@@ -3111,7 +3123,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 pNode = pNode->GetNextPtr();
             }
             else
-                pEntity = apNearPeds[nextNearPed++];
+                pEntity = apNear[nextNear++];
             bIsTouching = true;
 
             if (pEntity->GetUsesCollision() && pEntity != this && pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && (bIsTouching = pEntity->GetIsTouching(centre, radius)))

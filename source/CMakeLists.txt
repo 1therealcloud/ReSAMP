@@ -129,7 +129,7 @@ add_executable(gta_sa WIN32
 	Core/Main.cpp
 	Core/ModelIndices.cpp
 	Core/Pad.cpp
-	Core/PedCollisionGrid.cpp
+	Core/CollisionGrid.cpp
 	Core/Physical.cpp
 	Core/Placeable.cpp
 	Core/player.cpp
