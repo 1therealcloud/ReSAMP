@@ -75,7 +75,6 @@ void CPathFind::Init()
     int32 C;
 
     NumTempExternalNodes = 0;
-    NumNodeSwitches = 0;
     bActiveRequestForRegions = false;
 
     for (C = 0; C < NUM_PATH_MAP_AREAS; C++)
@@ -93,7 +92,6 @@ void CPathFind::Init()
 void CPathFind::ReInit()
 {
     ReleaseRequestedNodes();
-    NumNodeSwitches = 0;
 }
 
 void CPathFind::LoadPathFindData(int32 Region)
@@ -112,8 +110,6 @@ void CPathFind::LoadPathFindData(int32 Region)
 
 void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
 {
-    int32 NodeSwitch;
-
     pStream->read8(&NumNodes[Region], 4);
     pStream->read8(&NumNodesCarNodes[Region], 4);
     pStream->read8(&NumNodesPedNodes[Region], 4);
@@ -173,12 +169,6 @@ void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
         pNodes[Region][N].SwitchedOffOriginal = pNodes[Region][N].SwitchedOff;
     }
 
-    for (NodeSwitch = 0; NodeSwitch < NumNodeSwitches; NodeSwitch++)
-    {
-        SwitchRoadsOffInAreaForOneRegion(NodeSwitches[NodeSwitch].MinX, NodeSwitches[NodeSwitch].MaxX, NodeSwitches[NodeSwitch].MinY, NodeSwitches[NodeSwitch].MaxY,
-                                         NodeSwitches[NodeSwitch].MinZ, NodeSwitches[NodeSwitch].MaxZ, NodeSwitches[NodeSwitch].bOff, NodeSwitches[NodeSwitch].bCars, Region,
-                                         false);
-    }
 }
 
 void CPathFind::UnLoadPathFindData(int32 Region)
@@ -599,201 +589,6 @@ CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphT
     return ClosestNode;
 }
 
-void CPathFind::SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, bool bBackToOriginal)
-{
-    int32 Region;
-    int32 OldSwitch, ClearSwitch;
-
-    for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-    {
-        SwitchRoadsOffInAreaForOneRegion(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, SwitchRoadsOff, bCars, Region, bBackToOriginal);
-    }
-
-    for (OldSwitch = 0; OldSwitch < NumNodeSwitches; OldSwitch++)
-    {
-        if (NodeSwitches[OldSwitch].MinX >= MinX && NodeSwitches[OldSwitch].MinY >= MinY && NodeSwitches[OldSwitch].MinZ >= MinZ && NodeSwitches[OldSwitch].MaxX <= MaxX &&
-            NodeSwitches[OldSwitch].MaxY <= MaxY && NodeSwitches[OldSwitch].MaxZ <= MaxZ)
-        {
-            for (ClearSwitch = OldSwitch; ClearSwitch < NumNodeSwitches - 1; ClearSwitch++)
-            {
-                // original bug
-                NodeSwitches[OldSwitch] = NodeSwitches[OldSwitch + 1];
-            }
-            NumNodeSwitches--;
-            OldSwitch--;
-        }
-    }
-
-    if (!bBackToOriginal && NumNodeSwitches < MAX_NUM_NODE_SWITCHES)
-    {
-        NodeSwitches[NumNodeSwitches].MinX = MinX;
-        NodeSwitches[NumNodeSwitches].MaxX = MaxX;
-        NodeSwitches[NumNodeSwitches].MinY = MinY;
-        NodeSwitches[NumNodeSwitches].MaxY = MaxY;
-        NodeSwitches[NumNodeSwitches].MinZ = MinZ;
-        NodeSwitches[NumNodeSwitches].MaxZ = MaxZ;
-        NodeSwitches[NumNodeSwitches].bOff = SwitchRoadsOff;
-        NodeSwitches[NumNodeSwitches].bCars = bCars;
-        NumNodeSwitches++;
-    }
-}
-
-void CPathFind::SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bBackToOriginal)
-{
-    SwitchRoadsOffInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, SwitchRoadsOff, false, bBackToOriginal);
-}
-
-// A node switched in the box carries the change along the road on both sides of it, beyond the box, until a junction
-// (a node with more than two neighbours to switch).
-void CPathFind::SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, int32 Region,
-                                                 bool bBackToOriginal)
-{
-    int32 StartNode, EndNode, Node;
-
-    if (pNodes[Region])
-    {
-        if (bCars)
-        {
-            StartNode = 0;
-            EndNode = NumNodesCarNodes[Region];
-        }
-        else
-        {
-            StartNode = NumNodesCarNodes[Region];
-            EndNode = NumNodes[Region];
-        }
-
-        for (Node = StartNode; Node < EndNode; Node++)
-        {
-            CPathNode* pNode = &pNodes[Region][Node];
-
-            if (pNode->GetCoors().x >= MinX && pNode->GetCoors().x <= MaxX && pNode->GetCoors().y >= MinY && pNode->GetCoors().y <= MaxY && pNode->GetCoors().z >= MinZ &&
-                pNode->GetCoors().z <= MaxZ)
-            {
-                if (ThisNodeHasToBeSwitchedOff(pNode))
-                {
-                    bool bNeedsChanged = false;
-
-                    if (bBackToOriginal)
-                    {
-                        if (pNode->SwitchedOff != pNode->SwitchedOffOriginal)
-                            bNeedsChanged = true;
-                    }
-                    else
-                    {
-                        if (pNode->SwitchedOff != SwitchRoadsOff)
-                            bNeedsChanged = true;
-                    }
-
-                    if (bNeedsChanged)
-                    {
-                        CPathNode *pNextNodeToBeSwitchedOff1, *pNextNodeToBeSwitchedOff2;
-
-                        SwitchOffNodeAndNeighbours(pNode, &pNextNodeToBeSwitchedOff1, &pNextNodeToBeSwitchedOff2, SwitchRoadsOff, bBackToOriginal);
-
-                        CPathNode* pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff1;
-                        while (pNodeToBeSwitchedOff)
-                        {
-                            SwitchOffNodeAndNeighbours(pNodeToBeSwitchedOff, &pNextNodeToBeSwitchedOff1, NULL, SwitchRoadsOff, bBackToOriginal);
-                            pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff1;
-                        }
-
-                        pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff2;
-                        while (pNodeToBeSwitchedOff)
-                        {
-                            SwitchOffNodeAndNeighbours(pNodeToBeSwitchedOff, &pNextNodeToBeSwitchedOff2, NULL, SwitchRoadsOff, bBackToOriginal);
-                            pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff2;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-void CPathFind::SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextNode1, CPathNode** ppNextNode2, bool bWhatToSwitchTo, bool bBackToOriginal)
-{
-    int32 Neighbour;
-    CNodeAddress NeighbourNode;
-
-    if (bBackToOriginal)
-    {
-        pNode->SwitchedOff = pNode->SwitchedOffOriginal;
-    }
-    else
-    {
-        pNode->SwitchedOff = bWhatToSwitchTo;
-    }
-
-    *ppNextNode1 = NULL;
-    if (ppNextNode2)
-        *ppNextNode2 = NULL;
-
-    if (CountNeighboursToBeSwitchedOff(pNode) < PF_JUNCTION_NUM_NEIGHBOURS)
-    {
-        for (Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
-        {
-            NeighbourNode = pAdjacentNodes[pNode->Address.GetRegion()][pNode->IndexAdjacentNodes + Neighbour];
-            if (IsRegionLoaded(NeighbourNode))
-            {
-                CPathNode* pNeighbourNode = FindNodePointer(NeighbourNode);
-
-                if (ThisNodeHasToBeSwitchedOff(pNeighbourNode))
-                {
-                    bool bNeedsChanged = false;
-                    if (bBackToOriginal)
-                    {
-                        if (pNeighbourNode->SwitchedOff != pNeighbourNode->SwitchedOffOriginal)
-                            bNeedsChanged = true;
-                    }
-                    else
-                    {
-                        if (pNeighbourNode->SwitchedOff != bWhatToSwitchTo)
-                            bNeedsChanged = true;
-                    }
-
-                    if (bNeedsChanged && CountNeighboursToBeSwitchedOff(pNeighbourNode) < PF_JUNCTION_NUM_NEIGHBOURS)
-                    {
-                        if (*ppNextNode1 == NULL)
-                            *ppNextNode1 = pNeighbourNode;
-                        else
-                            *ppNextNode2 = pNeighbourNode;
-                    }
-                }
-            }
-        }
-    }
-}
-
-int32 CPathFind::CountNeighboursToBeSwitchedOff(CPathNode* pNode)
-{
-    int32 Result = 0;
-
-    for (int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
-    {
-        CNodeAddress NeighbourNode = pAdjacentNodes[pNode->Address.GetRegion()][pNode->IndexAdjacentNodes + Neighbour];
-
-        if (IsRegionLoaded(NeighbourNode))
-        {
-            CPathNode* pNeighbourNode = FindNodePointer(NeighbourNode);
-
-            if (ThisNodeHasToBeSwitchedOff(pNeighbourNode))
-            {
-                Result++;
-            }
-        }
-    }
-
-    return Result;
-}
-
-bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode* pNode)
-{
-    if (pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PARALLEL || pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
-        return false;
-    return true;
-}
-
 int32 CPathFind::FindXRegionForCoors(float X)
 {
     int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
@@ -818,26 +613,6 @@ float CPathFind::FindXCoorsForRegion(int32 Region)
 float CPathFind::FindYCoorsForRegion(int32 Region)
 {
     return Region * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
-}
-
-void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value)
-{
-    int32 Links;
-
-    for (int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-    {
-        if (pNodes[Region])
-        {
-            for (Links = 0; Links < NumCarPathLinks[Region]; Links++)
-            {
-                CCarPathLink* pLink = &pLinks[Region][Links];
-                if (pLink->GetCoorsX() > MinX && pLink->GetCoorsX() < MaxX && pLink->GetCoorsY() > MinY && pLink->GetCoorsY() < MaxY)
-                {
-                    pLink->BridgeLights = Value;
-                }
-            }
-        }
-    }
 }
 
 void CPathFind::Shutdown()

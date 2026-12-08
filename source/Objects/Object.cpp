@@ -6,7 +6,6 @@
 #include "../Collision/ColStore.h"
 #include "../Collision/ColTriangle.h"
 #include "../Control/garages.h"
-#include "../Control/pathfind.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
@@ -138,13 +137,6 @@ CObject::~CObject()
         nNoTempObjects--;
 
     RemoveFromControlCodeList();
-
-    if (GetModelIndex() == miTraincross1)
-    {
-        CVector posn = m_pRelatedDummy->GetPosition();
-        ThePaths.SetLinksBridgeLights(posn.x - TRAINCROSSING_LIGHTS_RANGE, posn.x + TRAINCROSSING_LIGHTS_RANGE, posn.y - TRAINCROSSING_LIGHTS_RANGE,
-                                      posn.y + TRAINCROSSING_LIGHTS_RANGE, false);
-    }
 
     if (m_pFire)
         m_pFire->Extinguish();
@@ -860,29 +852,11 @@ void CObject::ProcessTrainCrossingBehaviour()
     {
         CTrain* pTrain = CTrain::FindNearestTrain(GetPosition(), true);
 
-        bool oldTrainNearby = m_nObjectFlags.bTrainNearby;
         m_nObjectFlags.bTrainNearby = false;
         if (pTrain)
         {
             if ((pTrain->GetPosition() - GetPosition()).Magnitude2D() < TRAINCROSSING_TRAIN_RANGE)
                 m_nObjectFlags.bTrainNearby = true;
-        }
-
-        if (GetModelIndex() == miTraincross1)
-        {
-            CVector posn;
-            if (oldTrainNearby && !m_nObjectFlags.bTrainNearby)
-            {
-                posn = m_pRelatedDummy->GetPosition();
-                ThePaths.SetLinksBridgeLights(posn.x - TRAINCROSSING_LIGHTS_RANGE, posn.x + TRAINCROSSING_LIGHTS_RANGE, posn.y - TRAINCROSSING_LIGHTS_RANGE,
-                                              posn.y + TRAINCROSSING_LIGHTS_RANGE, false);
-            }
-            else if (!oldTrainNearby && m_nObjectFlags.bTrainNearby)
-            {
-                posn = m_pRelatedDummy->GetPosition();
-                ThePaths.SetLinksBridgeLights(posn.x - TRAINCROSSING_LIGHTS_RANGE, posn.x + TRAINCROSSING_LIGHTS_RANGE, posn.y - TRAINCROSSING_LIGHTS_RANGE,
-                                              posn.y + TRAINCROSSING_LIGHTS_RANGE, true);
-            }
         }
     }
 

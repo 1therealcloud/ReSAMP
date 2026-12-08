@@ -16,9 +16,6 @@
 // DoPathSearch's hash table of open nodes, by distance to the target modulo its size
 #define PF_HASH_TABLE_SIZE 512
 
-// The areas SwitchRoadsOffInArea remembers, to switch the nodes of regions loaded later
-#define MAX_NUM_NODE_SWITCHES 64
-
 // A node given dynamic links has its adjacent nodes moved to a block of spare slots past its region's list
 #define PF_DYNAMIC_LINK_BLOCK_SIZE 12
 #define PF_NUM_SPARE_ADJ_NODES (CPathFind::MAX_NUM_DYNAMIC_LINKS * PF_DYNAMIC_LINK_BLOCK_SIZE)
@@ -59,9 +56,6 @@
 #define PF_CLOSEST_NODE_LINK_WEIGHT 0.2f
 #define PF_NUM_SEARCH_RINGS 5 // rings 1 to 4 round the centre region
 
-// The neighbours to switch that make a node a junction, where a switch stops spreading along the road
-#define PF_JUNCTION_NUM_NEIGHBOURS 3
-
 // UpdateStreaming: it runs when the time crosses a multiple of 512 ms, and loads the regions within these ranges of
 // the player (and of LoadSceneForPathNodes' centre), and of the extra position and mission vehicles
 #define PF_STREAMING_PERIOD_MASK 511
@@ -73,18 +67,6 @@ class CMatrix;
 class CPathInfoForObject;
 class CTempNode;
 class CTempPathNode;
-
-struct CNodesSwitchedOnOrOff
-{
-    float MinX;
-    float MaxX;
-    float MinY;
-    float MaxY;
-    float MinZ;
-    float MaxZ;
-    bool bOff;
-    bool bCars;
-};
 
 class CNodeAddress
 {
@@ -273,7 +255,6 @@ public:
     {
         PF_MAXNUMNODES_INSEARCH = 5000,
     };
-    void SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value);
     uint8 ColourGroups[2];
     CPathNode* apHashTable[512];
     CPathNode* pNodes[NUM_PATH_MAP_AREAS];
@@ -299,8 +280,6 @@ public:
         MAX_NUM_DYNAMIC_LINKS = 16,
     };
     int32 NodesOnListDuringPathfinding;
-    int32 NumNodeSwitches;
-    CNodesSwitchedOnOrOff NodeSwitches[MAX_NUM_NODE_SWITCHES];
     bool bActiveRequestForRegions;
     float RequestMinX;
     float RequestMaxX;
@@ -319,7 +298,6 @@ public:
         return Dist & (PF_HASH_TABLE_SIZE - 1);
     }
     void ArrangeOneNodeList(CPathInfoForObject*, int16);
-    bool ThisNodeHasToBeSwitchedOff(CPathNode* pNode);
     int32 FindXRegionForCoors(float X);
     int32 FindYRegionForCoors(float Y);
     float FindXCoorsForRegion(int32 Region);
@@ -337,12 +315,6 @@ public:
                                         bool bBoatNodes, bool bIgnoreInteriors);
     int32 FindNodeNearCoors(CVector, uint8, float, float);
     uint8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);
-    void SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, bool bBackToOriginal);
-    void SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bBackToOriginal);
-    void SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, int32 Region,
-                                          bool bBackToOriginal);
-    void SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextNode1, CPathNode** ppNextNode2, bool bWhatToSwitchTo, bool bBackToOriginal);
-    int32 CountNeighboursToBeSwitchedOff(CPathNode* pNode);
     void LoadPathFindData(int32 Region);
     void LoadPathFindData(rw::Stream* pStream, int32 Region);
     void UnLoadPathFindData(int32 Region);

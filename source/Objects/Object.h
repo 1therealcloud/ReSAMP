@@ -84,11 +84,9 @@ enum
 // ObjectFireDamage: how long a burning grass plant smokes after each hit, in ms
 #define OBJECT_BURN_TIME 3000 // real name unknown
 
-// the train crossings (ProcessTrainCrossingBehaviour): a train within TRAINCROSSING_TRAIN_RANGE closes them, and the
-// lights' crossing switches the path links within TRAINCROSSING_LIGHTS_RANGE of it. The barrier turns at
+// the train crossings (ProcessTrainCrossingBehaviour): a train within TRAINCROSSING_TRAIN_RANGE closes them. The barrier turns at
 // TRAINCROSSING_BARRIER_SPEED (radians a step) up to TRAINCROSSING_BARRIER_OPEN_ANGLE
 #define TRAINCROSSING_TRAIN_RANGE 120.0f            // real name unknown
-#define TRAINCROSSING_LIGHTS_RANGE 12.0f            // real name unknown
 #define TRAINCROSSING_BARRIER_SPEED 0.005f          // real name unknown
 #define TRAINCROSSING_BARRIER_OPEN_ANGLE 1.3508849f // real name unknown
 

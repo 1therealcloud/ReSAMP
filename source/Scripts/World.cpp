@@ -5,7 +5,6 @@
 #include "../Clothes/clothes.h"
 #include "../Control/entryexits.h"
 #include "../Control/garages.h"
-#include "../Control/pathfind.h"
 #include "../Control/restart.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -351,10 +350,6 @@ void CScriptWorld::Init()
     CHud::bScriptDontDisplayAreaName = true;
     CWeather::ForceWeatherNow(14);
 
-    // no ambient traffic or peds anywhere
-    ThePaths.SwitchRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, true, false);
-    ThePaths.SwitchPedRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, false);
-
     // sa-mp's main.scm: frozen player, fixed camera over the beach until the server takes over; a plain start
     // without the launcher's arguments stays a normal game
     if (NetIsNetworkLaunch())
@@ -413,9 +408,6 @@ void CScriptWorld::InitMain()
         CEntryExitManager::SetEnabledByName(s_mainEntryExitsOn[i], true);
 
     CCullZones::bMilitaryZonesDisabled = true;
-
-    // grove street
-    ThePaths.SwitchRoadsOffInArea(2430.0f, 2500.0f, -1677.0f, -1653.0f, 0.0f, 20.0f, true, true, false);
 
     // san fierro crack factory, intact
     CIplStore::RequestIplAndIgnore(CIplStore::FindIplSlot("CRACK"));
