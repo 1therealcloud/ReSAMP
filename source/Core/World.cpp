@@ -1627,6 +1627,9 @@ bool CWorld::GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& lin
             {
                 if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
                 {
+                    // optimisation: a line missing the cached world box of a static entity can't hit its col model
+                    if (!pEntity7->GetIsPhysical() && !CCollision::TestLineBox(line, pEntity7->GetWorldBoundBox()))
+                        continue;
                     if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(), bSeeThroughStuff, false))
                         return false;
                 }

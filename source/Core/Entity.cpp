@@ -915,6 +915,27 @@ void CEntity::UpdateBoundCache() const
     m_nBoundCacheModel = m_nModelIndex;
     GetBoundCentre(m_vecBoundCentreCache);
     m_fBoundRadiusCache = GetBoundRadius();
+
+    const CBoundingBox& bounds = CModelInfo::GetBoundingBox(m_nModelIndex);
+    const CVector& vecMin = bounds.GetBoundBoxMin();
+    const CVector& vecMax = bounds.GetBoundBoxMax();
+    CVector vecWorldMin(FLT_MAX, FLT_MAX, FLT_MAX);
+    CVector vecWorldMax(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+    for (int32 i = 0; i < 8; i++)
+    {
+        CVector corner(i & 1 ? vecMax.x : vecMin.x, i & 2 ? vecMax.y : vecMin.y, i & 4 ? vecMax.z : vecMin.z);
+        CVector world;
+        TransformIntoWorldSpace(world, corner);
+        vecWorldMin.x = CMaths::Min(vecWorldMin.x, world.x);
+        vecWorldMin.y = CMaths::Min(vecWorldMin.y, world.y);
+        vecWorldMin.z = CMaths::Min(vecWorldMin.z, world.z);
+        vecWorldMax.x = CMaths::Max(vecWorldMax.x, world.x);
+        vecWorldMax.y = CMaths::Max(vecWorldMax.y, world.y);
+        vecWorldMax.z = CMaths::Max(vecWorldMax.z, world.z);
+    }
+    // the exact test runs in model space, pad for rounding
+    const CVector vecPad(0.05f, 0.05f, 0.05f);
+    m_boundBoxCache.Set(vecWorldMin - vecPad, vecWorldMax + vecPad);
 }
 
 bool CEntity::GetIsTouching(const CVector& centre, float radius) const

@@ -118,8 +118,15 @@ protected:
     mutable float m_fBoundRadiusCache;
     mutable uint32 m_nBoundCacheGen;
     mutable int16 m_nBoundCacheModel;
+    mutable CBox m_boundBoxCache;
     void UpdateBoundCache() const;
 public:
+    // padded world aabb of the col box, for non-physical entities only
+    const CBox& GetWorldBoundBox() const
+    {
+        UpdateBoundCache();
+        return m_boundBoxCache;
+    }
     // bumped whenever col model bounds change
     static uint32 ms_nBoundsGeneration;
     static void InvalidateAllBounds()
