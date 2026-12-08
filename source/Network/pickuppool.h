@@ -47,7 +47,7 @@ private:
 
     int m_iPickupCount;
     int m_dwHnd[MAX_PICKUPS];  // engine pickup handles, 0 when unused
-    int m_iTimer[MAX_PICKUPS]; // pickup tick of the last collection, throttles notifications
+    uint32 m_iTimer[MAX_PICKUPS]; // tick of the last notification, 0 if none
     DROPPED_WEAPON m_droppedWeapon[MAX_PICKUPS];
     PICKUP m_Pickups[MAX_PICKUPS];
 };

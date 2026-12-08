@@ -2,11 +2,12 @@
 
 #include "../Control/pickups.h"
 #include "../ModelInfo/ModelUtil.h"
+#include "../platform/platform.h"
 #include "nethooks.h"
 #include <tracy/Tracy.hpp>
 
 #define PICKUP_WEAPON_TYPE 4 // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
-#define PICKUP_NOTIFY_COOLDOWN 15
+#define PICKUP_NOTIFY_COOLDOWN 150 // sa-mp: 15 frames at its 100 fps limit, in ms
 #define PICKUP_VEHICLE_TYPE 14 // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
 
 CPickupPool::CPickupPool()
@@ -76,9 +77,10 @@ int CPickupPool::GetNumberFromEnginePickupIndex(int iEnginePickupIndex)
 
 void CPickupPool::SendNotification(int iPickup)
 {
-    if (m_iTimer[iPickup] > 0)
+    uint32 dwNow = PlatGetTickCount();
+    if (m_iTimer[iPickup] && dwNow - m_iTimer[iPickup] < PICKUP_NOTIFY_COOLDOWN)
         return;
-    m_iTimer[iPickup] = PICKUP_NOTIFY_COOLDOWN;
+    m_iTimer[iPickup] = dwNow;
 
     RakNet::BitStream bs;
     if (m_droppedWeapon[iPickup].bDroppedWeapon)
@@ -124,8 +126,6 @@ void CPickupPool::Process()
             }
             continue;
         }
-        if (m_iTimer[i] > 0)
-            m_iTimer[i]--;
         // COMMAND_HAS_PICKUP_BEEN_COLLECTED
         if (m_droppedWeapon[i].bDroppedWeapon && CPickups::IsPickUpPickedUp(m_dwHnd[i]))
         {
