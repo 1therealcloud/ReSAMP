@@ -42,6 +42,49 @@ uint16 CRadar::MapLegendCounter;
 // slots in the txd store
 int32 gRadarTextures[RADAR_NUM_TILES * RADAR_NUM_TILES];
 
+// optimisation: the untextured blip shapes are gathered into one triangle list per pass of DrawBlips instead of a draw
+// per shape; a textured sprite flushes them first so the order stays. vertex alpha is on for the whole list (alpha 255
+// blends to the same pixels) and the state the last shape would have left is put back after
+#define RADAR_TRACE_BATCH_QUADS 256
+static rw::RWDEVICE::Im2DVertex aRadarTraceVerts[RADAR_TRACE_BATCH_QUADS * 4];
+static uint16 aRadarTraceIndices[RADAR_TRACE_BATCH_QUADS * 6];
+static int32 nRadarTraceQuads;
+static bool bRadarTraceVertexAlphaAfter;
+
+static void FlushRadarTraces()
+{
+    if (nRadarTraceQuads == 0)
+        return;
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, aRadarTraceVerts, nRadarTraceQuads * 4, aRadarTraceIndices, nRadarTraceQuads * 6);
+    rw::SetRenderState(rw::VERTEXALPHA, bRadarTraceVertexAlphaAfter);
+    nRadarTraceQuads = 0;
+}
+
+// the corners as CSprite2d::Draw2DPolygon takes them, the vertices in the order its SetVertices puts them
+static void AddRadarTraceQuad(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, const CRGBA& rgba, bool bVertexAlphaAfter)
+{
+    if (nRadarTraceQuads == RADAR_TRACE_BATCH_QUADS)
+        FlushRadarTraces();
+
+    float corners[4][2] = {{x3, y3}, {x4, y4}, {x2, y2}, {x1, y1}};
+    rw::RWDEVICE::Im2DVertex* pVerts = &aRadarTraceVerts[nRadarTraceQuads * 4];
+    for (int32 i = 0; i < 4; i++)
+    {
+        pVerts[i].setScreenX(corners[i][0]);
+        pVerts[i].setScreenY(corners[i][1]);
+        pVerts[i].setScreenZ(CSprite2d::NearScreenZ);
+        pVerts[i].setRecipCameraZ(CSprite2d::RecipNearClip);
+        pVerts[i].setU(0.0f, CSprite2d::RecipNearClip);
+        pVerts[i].setV(0.0f, CSprite2d::RecipNearClip);
+        pVerts[i].setColor(rgba.red, rgba.green, rgba.blue, rgba.alpha);
+    }
+    CSprite2d::AddTrilistIndices(&aRadarTraceIndices[nRadarTraceQuads * 6], nRadarTraceQuads * 4);
+    nRadarTraceQuads++;
+    bRadarTraceVertexAlphaAfter = bVertexAlphaAfter;
+}
+
 struct sAirStripStruct
 {
     float pos_x;
@@ -905,27 +948,29 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uin
         LimitToMap(&fXPos, &fYPos);
     }
 
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-
+    // optimisation: queued for FlushRadarTraces, the polygons leave vertex alpha as their alpha does, the rects off
     switch (h)
     {
         case BLIP_HEIGHER_THAN_PLAYER:
-            CSprite2d::Draw2DPolygon(fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos,
-                                     fYPos - HUD_SCALE_Y(Size + 3), fXPos, fYPos - HUD_SCALE_Y(Size + 3), CRGBA(0, 0, 0, A));
-            CSprite2d::Draw2DPolygon(fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos,
-                                     fYPos - HUD_SCALE_Y(Size + 1), fXPos, fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A));
+            AddRadarTraceQuad(fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos,
+                              fYPos - HUD_SCALE_Y(Size + 3), fXPos, fYPos - HUD_SCALE_Y(Size + 3), CRGBA(0, 0, 0, A), A != 255);
+            AddRadarTraceQuad(fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos,
+                              fYPos - HUD_SCALE_Y(Size + 1), fXPos, fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A), A != 255);
             break;
         case BLIP_LOWER_THAN_PLAYER:
-            CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2),
-                                     fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2), CRGBA(0, 0, 0, A));
-            CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1),
-                                     fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A));
+            AddRadarTraceQuad(fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2),
+                              fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2), CRGBA(0, 0, 0, A), A != 255);
+            AddRadarTraceQuad(fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1),
+                              fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A), A != 255);
             break;
         case BLIP_LEVEL_TO_PLAYER:
-            CSprite2d::DrawRect(CRect(fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1)),
-                                CRGBA(0, 0, 0, A));
-            CSprite2d::DrawRect(CRect(fXPos - HUD_SCALE_SQUARE(Size), fYPos - HUD_SCALE_Y(Size), fXPos + HUD_SCALE_SQUARE(Size), fYPos + HUD_SCALE_Y(Size)), CRGBA(R, G, B, A));
+        {
+            CRect outer(fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1));
+            CRect inner(fXPos - HUD_SCALE_SQUARE(Size), fYPos - HUD_SCALE_Y(Size), fXPos + HUD_SCALE_SQUARE(Size), fYPos + HUD_SCALE_Y(Size));
+            AddRadarTraceQuad(outer.left, outer.top, outer.right, outer.top, outer.left, outer.bottom, outer.right, outer.bottom, CRGBA(0, 0, 0, A), false);
+            AddRadarTraceQuad(inner.left, inner.top, inner.right, inner.top, inner.left, inner.bottom, inner.right, inner.bottom, CRGBA(R, G, B, A), false);
             break;
+        }
     }
 }
 
@@ -971,6 +1016,7 @@ uint32 CRadar::GetRadarTraceColour(uint32 nColourIndex, bool bBrightness, bool b
 
 void CRadar::DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, uint32 Width, uint32 Height, CRGBA colour)
 {
+    FlushRadarTraces();
     if (FrontEndMenuManager.DisplayingMap)
     {
         fXPos = (RsGlobal.screenWidth * gfHudScaleX) * fXPos;
@@ -1490,6 +1536,7 @@ void CRadar::SetRadarMarkerState(int32 ActualIndex, bool NewState)
 
 void CRadar::DrawRadarSprite(uint16 SpriteID, float fXPos, float fYPos, uint8 Alpha)
 {
+    FlushRadarTraces();
     if (FrontEndMenuManager.DisplayingMap)
     {
         fXPos = (RsGlobal.screenWidth * gfHudScaleX) * fXPos;
@@ -1773,6 +1820,11 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
     int32 ActualPickupIndex;
     CPickup* pPickup = NULL;
     CVector WorldPosition;
+
+    // optimisation: a blip draws in only one of DrawBlips' two passes (a sprite or a shape), so the other pass skips
+    // it before any lookup; the airstrip runs in both, its light steps in the sprite pass
+    if (ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_AIRSTRIP && bDrawSpriteBlip == (ms_RadarTrace[BlipIndex].nBlipSprite == RADAR_SPRITE_NONE))
+        return;
 
     switch (ms_RadarTrace[BlipIndex].BlipType)
     {
@@ -2155,6 +2207,7 @@ void CRadar::DrawBlips()
             }
         }
 
+        FlushRadarTraces();
         Order = !Order;
     }
     while (!Order);
