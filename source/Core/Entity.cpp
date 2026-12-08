@@ -943,8 +943,16 @@ bool CEntity::GetIsTouching(const CVector& centre, float radius) const
     CVector vecCentreB;
     if (GetIsPhysical())
     {
-        GetBoundCentre(vecCentreB);
-        radius += GetBoundRadius();
+        // optimisation: the model's bound offset and radius, cached by model, moved by the matrix
+        if (m_nBoundCacheGen != ms_nBoundsGeneration || m_nBoundCacheModel != m_nModelIndex)
+        {
+            m_nBoundCacheGen = ms_nBoundsGeneration;
+            m_nBoundCacheModel = m_nModelIndex;
+            m_vecBoundCentreCache = CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundOffset();
+            m_fBoundRadiusCache = GetBoundRadius();
+        }
+        TransformIntoWorldSpace(vecCentreB, m_vecBoundCentreCache);
+        radius += m_fBoundRadiusCache;
     }
     else
     {

@@ -113,7 +113,8 @@ public:
 
 protected:
     CEntity::CEntityInfo m_info; // 0x36
-    // optimisation: world bound sphere of a non-physical entity, valid while the generation and model match
+    // optimisation: bound sphere, valid while the generation and model match. In world space for a non-physical entity,
+    // a physical one keeps the model's offset
     mutable CVector m_vecBoundCentreCache;
     mutable float m_fBoundRadiusCache;
     mutable uint32 m_nBoundCacheGen;
