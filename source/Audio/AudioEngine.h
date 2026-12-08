@@ -72,7 +72,6 @@ public:
     bool IsRadioRetuneInProgress();
     GxtChar* GetRadioStationName(int8 Station);
     void GetRadioStationNameKey(int8 Station, char* KeyName);
-    int32* GetRadioStationListenTimes();
     void DisplayRadioStationName();
     int8 GetCurrentRadioStationID();
     bool IsVehicleRadioActive();

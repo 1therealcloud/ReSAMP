@@ -45,7 +45,6 @@
 #include "Dummy.h"
 #include "Entity.h"
 #include "Fire.h"
-#include "LoadMonitor.h"
 #include "ModelIndices.h"
 #include "Physical.h"
 #include "Pools.h"
@@ -1358,8 +1357,6 @@ void CWorld::Process()
         pObj->ProcessControlLogic();
     }
 
-    g_LoadMonitor.StartTimer(eCollision);
-
     // Collision: a pass with torque, up to four more without for what isn't in a safe position yet, and a last
     // one that marks those as stuck
     bNoMoreCollisionTorque = false;
@@ -1473,7 +1470,6 @@ void CWorld::Process()
     }
 
     CPedCollisionGrid::End();
-    g_LoadMonitor.EndTimer(eCollision);
 
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());
 

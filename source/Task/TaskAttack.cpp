@@ -14,7 +14,6 @@
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
-#include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"

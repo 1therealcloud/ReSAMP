@@ -461,63 +461,57 @@ public:
     bool m_bVehicleSuspenHigh;                          // 0x40: Init
     bool m_bEnable1rstPersonCamCntrlsScript;            // 0x41
     bool m_bAllow1rstPersonWeaponsCamera;               // 0x42
-    bool m_bCooperativeCamMode;                         // 0x43
-    bool m_bAllowShootingWith2PlayersInCar;             // 0x44
-    bool m_bDisableFirstPersonInCar;                    // 0x45
-    int16 m_ModeForTwoPlayersSeparateCars;              // 0x46
-    int16 m_ModeForTwoPlayersSameCarShootingAllowed;    // 0x48
-    int16 m_ModeForTwoPlayersSameCarShootingNotAllowed; // 0x4a
-    int16 m_ModeForTwoPlayersNotBothInCar;              // 0x4c
-    bool m_bGarageFixedCamPositionSet;                  // 0x4e
-    bool m_vecDoingSpecialInterPolation;                // 0x4f: Init
-    bool m_bScriptParametersSetForInterPol;             // 0x50
-    bool m_bFading;                                     // 0x51
-    bool m_bMusicFading;                                // 0x52
-    bool m_bMusicFadedOut;                              // 0x53
-    bool m_bFailedCullZoneTestPreviously;               // 0x54: Init
-    bool m_FadeTargetIsSplashScreen;                    // 0x55
-    bool WorldViewerBeingUsed;                          // 0x56
-    uint8 m_uiTransitionJUSTStarted;                    // 0x57: StartTransition
-    uint8 m_uiTransitionState;                          // 0x58
-    uint8 ActiveCam;                                    // 0x59
-    uint32 m_uiCamShakeStart;                           // 0x5c
-    uint32 m_uiFirstPersonCamLastInputTime;             // 0x60: CamControl
-    uint32 m_uiLongestTimeInMill;                       // 0x64: Init
-    uint32 m_uiNumberOfTrainCamNodes;                   // 0x68
-    uint32 m_uiTimeLastChange;                          // 0x6c
-    uint32 m_uiTimeWeLeftIdle_StillNoInput;             // 0x70: Init
-    uint32 m_uiTimeWeEnteredIdle;                       // 0x74
-    uint32 m_uiTimeTransitionStart;                     // 0x78
-    uint32 m_uiTransitionDuration;                      // 0x7c: StartTransition
-    uint32 m_uiTransitionDurationTargetCoors;           // 0x80
-    int m_BlurBlue;                                     // 0x84
-    int m_BlurGreen;                                    // 0x88
-    int m_BlurRed;                                      // 0x8c
-    int32 m_BlurType;                                   // 0x90
-    int m_iWorkOutSpeedThisNumFrames;                   // 0x94: Init
-    int m_iNumFramesSoFar;                              // 0x98
-    int m_iCurrentTrainCamNode;                         // 0x9c
-    int m_motionBlur;                                   // 0xa0
-    int m_imotionBlurAddAlpha;                          // 0xa4
-    int m_iCheckCullZoneThisNumFrames;                  // 0xa8: Init
-    int m_iZoneCullFrameNumWereAt;                      // 0xac
-    int WhoIsInControlOfTheCamera;                      // 0xb0
-    int32 m_nCarZoom;                                   // 0xb4
-    float m_fCarZoomBase;                               // 0xb8: Init
-    float m_fCarZoomTotal;                              // 0xbc
-    float m_fCarZoomSmoothed;                           // 0xc0
-    float m_fCarZoomValueScript;                        // 0xc4
-    int32 m_nPedZoom;                                   // 0xc8: ImproveNearClip
-    float m_fPedZoomBase;                               // 0xcc: Init
-    float m_fPedZoomTotal;                              // 0xd0
-    float m_fPedZoomSmoothed;                           // 0xd4
-    float m_fPedZoomValueScript;                        // 0xd8
-    float CamFrontXNorm;                                // 0xdc
-    float CamFrontYNorm;                                // 0xe0
-    float DistanceToWater;                              // 0xe4
-    float HeightOfNearestWater;                         // 0xe8
-    float FOVDuringInter;                               // 0xec
-    float LODDistMultiplier;                            // 0xf0
+    bool m_bDisableFirstPersonInCar;                    // 0x43
+    bool m_bGarageFixedCamPositionSet;                  // 0x44
+    bool m_vecDoingSpecialInterPolation;                // 0x45: Init
+    bool m_bScriptParametersSetForInterPol;             // 0x46
+    bool m_bFading;                                     // 0x47
+    bool m_bMusicFading;                                // 0x48
+    bool m_bMusicFadedOut;                              // 0x49
+    bool m_bFailedCullZoneTestPreviously;               // 0x4a: Init
+    bool m_FadeTargetIsSplashScreen;                    // 0x4b
+    bool WorldViewerBeingUsed;                          // 0x4c
+    uint8 m_uiTransitionJUSTStarted;                    // 0x4d: StartTransition
+    uint8 m_uiTransitionState;                          // 0x4e
+    uint8 ActiveCam;                                    // 0x4f
+    uint32 m_uiCamShakeStart;                           // 0x50
+    uint32 m_uiFirstPersonCamLastInputTime;             // 0x54: CamControl
+    uint32 m_uiLongestTimeInMill;                       // 0x58: Init
+    uint32 m_uiNumberOfTrainCamNodes;                   // 0x5c
+    uint32 m_uiTimeLastChange;                          // 0x60
+    uint32 m_uiTimeWeLeftIdle_StillNoInput;             // 0x64: Init
+    uint32 m_uiTimeWeEnteredIdle;                       // 0x68
+    uint32 m_uiTimeTransitionStart;                     // 0x6c
+    uint32 m_uiTransitionDuration;                      // 0x70: StartTransition
+    uint32 m_uiTransitionDurationTargetCoors;           // 0x74
+    int m_BlurBlue;                                     // 0x78
+    int m_BlurGreen;                                    // 0x7c
+    int m_BlurRed;                                      // 0x80
+    int32 m_BlurType;                                   // 0x84
+    int m_iWorkOutSpeedThisNumFrames;                   // 0x88: Init
+    int m_iNumFramesSoFar;                              // 0x8c
+    int m_iCurrentTrainCamNode;                         // 0x90
+    int m_motionBlur;                                   // 0x94
+    int m_imotionBlurAddAlpha;                          // 0x98
+    int m_iCheckCullZoneThisNumFrames;                  // 0x9c: Init
+    int m_iZoneCullFrameNumWereAt;                      // 0xa0
+    int WhoIsInControlOfTheCamera;                      // 0xa4
+    int32 m_nCarZoom;                                   // 0xa8
+    float m_fCarZoomBase;                               // 0xac: Init
+    float m_fCarZoomTotal;                              // 0xb0
+    float m_fCarZoomSmoothed;                           // 0xb4
+    float m_fCarZoomValueScript;                        // 0xb8
+    int32 m_nPedZoom;                                   // 0xbc: ImproveNearClip
+    float m_fPedZoomBase;                               // 0xc0: Init
+    float m_fPedZoomTotal;                              // 0xc4
+    float m_fPedZoomSmoothed;                           // 0xc8
+    float m_fPedZoomValueScript;                        // 0xcc
+    float CamFrontXNorm;                                // 0xd0
+    float CamFrontYNorm;                                // 0xd4
+    float DistanceToWater;                              // 0xd8
+    float HeightOfNearestWater;                         // 0xdc
+    float FOVDuringInter;                               // 0xe0
+    float LODDistMultiplier;                            // 0xe4
     // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 453), m_vecFrustumNormals' planes
     enum
     {
@@ -533,140 +527,140 @@ public:
         TRANS_INTERPOLATION,
         TRANS_JUMP_CUT,
     };
-    float GenerationDistMultiplier;                         // 0xf4
-    float m_fAlphaSpeedAtStartInter;                        // 0xf8: StartTransition
-    float m_fAlphaWhenInterPol;                             // 0xfc
-    float m_fAlphaDuringInterPol;                           // 0x100
-    float m_fBetaDuringInterPol;                            // 0x104
-    float m_fBetaSpeedAtStartInter;                         // 0x108: StartTransition
-    float m_fBetaWhenInterPol;                              // 0x10c
-    float m_fFOVWhenInterPol;                               // 0x110: Process
-    float m_fFOVSpeedAtStartInter;                          // 0x114: StartTransition
-    float m_fStartingBetaForInterPol;                       // 0x118
-    float m_fStartingAlphaForInterPol;                      // 0x11c
-    float m_PedOrientForBehindOrInFront;                    // 0x120
-    float m_CameraAverageSpeed;                             // 0x124: CAERadioTrackManager::CheckForStationRetune, Init
-    float m_CameraSpeedSoFar;                               // 0x128
-    float m_fCamShakeForce;                                 // 0x12c
-    float m_fFovForTrain;                                   // 0x130
-    float m_fFOV_Wide_Screen;                               // 0x134
-    float m_fNearClipScript;                                // 0x138
-    float m_fOldBetaDiff;                                   // 0x13c
-    float m_fPositionAlongSpline;                           // 0x140
-    float m_ScreenReductionPercentage;                      // 0x144
-    float m_ScreenReductionSpeed;                           // 0x148: Init
-    float m_AlphaForPlayerAnim1rstPerson;                   // 0x14c: Process_1rstPersonPedOnPC
-    float Orientation;                                      // 0x150
-    float PlayerExhaustion;                                 // 0x154: Init
-    float SoundDistUp;                                      // 0x158
-    float SoundDistUpAsRead;                                // 0x15c: UpdateSoundDistances
-    float SoundDistUpAsReadOld;                             // 0x160
-    float m_fAvoidTheGeometryProbsTimer;                    // 0x164: Process_1stPerson
-    int16 m_nAvoidTheGeometryProbsDirn;                     // 0x168: AvoidTheGeometry
-    float m_fWideScreenReductionAmount;                     // 0x16c
-    float m_fStartingFOVForInterPol;                        // 0x170: StartTransition
-    CCam Cams[3];                                           // 0x174
-    class CGarage* pToGarageWeAreIn;                        // 0x81c
-    class CGarage* pToGarageWeAreInForHackAvoidFirstPerson; // 0x820
-    CQueuedMode m_PlayerMode;                               // 0x824: CamControl
-    CQueuedMode PlayerWeaponMode;                           // 0x830
-    CVector m_PreviousCameraPosition;                       // 0x83c: Init
-    CVector m_RealPreviousCameraPosition;                   // 0x848: Process
-    CVector m_cvecAimingTargetCoors;                        // 0x854
-    CVector m_vecFixedModeVector;                           // 0x860
-    CVector m_vecFixedModeSource;                           // 0x86c
-    CVector m_vecFixedModeUpOffSet;                         // 0x878
-    CVector m_vecCutSceneOffset;                            // 0x884
-    CVector m_cvecStartingSourceForInterPol;                // 0x890: StartTransition
-    CVector m_cvecStartingTargetForInterPol;                // 0x89c
-    CVector m_cvecStartingUpForInterPol;                    // 0x8a8
-    CVector m_cvecSourceSpeedAtStartInter;                  // 0x8b4
-    CVector m_cvecTargetSpeedAtStartInter;                  // 0x8c0
-    CVector m_cvecUpSpeedAtStartInter;                      // 0x8cc
-    CVector m_vecSourceWhenInterPol;                        // 0x8d8: Process
-    CVector m_vecTargetWhenInterPol;                        // 0x8e4
-    CVector m_vecUpWhenInterPol;                            // 0x8f0
-    CVector m_vecClearGeometryVec;                          // 0x8fc: AvoidTheGeometry
-    CVector m_vecGameCamPos;                                // 0x908
-    CVector SourceDuringInter;                              // 0x914
-    CVector TargetDuringInter;                              // 0x920
-    CVector UpDuringInter;                                  // 0x92c
-    rw::Camera* m_pRwCamera;                                  // 0x954
-    CEntity* pTargetEntity;                                 // 0x958
-    CCamPathSplines m_arrPathArray[NUM_CAM_PATH_SPLINES];   // 0x960
-    bool m_bMirrorActive;                                   // 0x970
-    bool m_bResetOldMatrix;                                 // 0x971
-    CMatrix m_cameraMatrix;                                 // 0x974
+    float GenerationDistMultiplier;                         // 0xe8
+    float m_fAlphaSpeedAtStartInter;                        // 0xec: StartTransition
+    float m_fAlphaWhenInterPol;                             // 0xf0
+    float m_fAlphaDuringInterPol;                           // 0xf4
+    float m_fBetaDuringInterPol;                            // 0xf8
+    float m_fBetaSpeedAtStartInter;                         // 0xfc: StartTransition
+    float m_fBetaWhenInterPol;                              // 0x100
+    float m_fFOVWhenInterPol;                               // 0x104: Process
+    float m_fFOVSpeedAtStartInter;                          // 0x108: StartTransition
+    float m_fStartingBetaForInterPol;                       // 0x10c
+    float m_fStartingAlphaForInterPol;                      // 0x110
+    float m_PedOrientForBehindOrInFront;                    // 0x114
+    float m_CameraAverageSpeed;                             // 0x118: CAERadioTrackManager::CheckForStationRetune, Init
+    float m_CameraSpeedSoFar;                               // 0x11c
+    float m_fCamShakeForce;                                 // 0x120
+    float m_fFovForTrain;                                   // 0x124
+    float m_fFOV_Wide_Screen;                               // 0x128
+    float m_fNearClipScript;                                // 0x12c
+    float m_fOldBetaDiff;                                   // 0x130
+    float m_fPositionAlongSpline;                           // 0x134
+    float m_ScreenReductionPercentage;                      // 0x138
+    float m_ScreenReductionSpeed;                           // 0x13c: Init
+    float m_AlphaForPlayerAnim1rstPerson;                   // 0x140: Process_1rstPersonPedOnPC
+    float Orientation;                                      // 0x144
+    float PlayerExhaustion;                                 // 0x148: Init
+    float SoundDistUp;                                      // 0x14c
+    float SoundDistUpAsRead;                                // 0x150: UpdateSoundDistances
+    float SoundDistUpAsReadOld;                             // 0x154
+    float m_fAvoidTheGeometryProbsTimer;                    // 0x158: Process_1stPerson
+    int16 m_nAvoidTheGeometryProbsDirn;                     // 0x15c: AvoidTheGeometry
+    float m_fWideScreenReductionAmount;                     // 0x160
+    float m_fStartingFOVForInterPol;                        // 0x164: StartTransition
+    CCam Cams[3];                                           // 0x168
+    class CGarage* pToGarageWeAreIn;                        // 0x810
+    class CGarage* pToGarageWeAreInForHackAvoidFirstPerson; // 0x814
+    CQueuedMode m_PlayerMode;                               // 0x818: CamControl
+    CQueuedMode PlayerWeaponMode;                           // 0x824
+    CVector m_PreviousCameraPosition;                       // 0x830: Init
+    CVector m_RealPreviousCameraPosition;                   // 0x83c: Process
+    CVector m_cvecAimingTargetCoors;                        // 0x848
+    CVector m_vecFixedModeVector;                           // 0x854
+    CVector m_vecFixedModeSource;                           // 0x860
+    CVector m_vecFixedModeUpOffSet;                         // 0x86c
+    CVector m_vecCutSceneOffset;                            // 0x878
+    CVector m_cvecStartingSourceForInterPol;                // 0x884: StartTransition
+    CVector m_cvecStartingTargetForInterPol;                // 0x890
+    CVector m_cvecStartingUpForInterPol;                    // 0x89c
+    CVector m_cvecSourceSpeedAtStartInter;                  // 0x8a8
+    CVector m_cvecTargetSpeedAtStartInter;                  // 0x8b4
+    CVector m_cvecUpSpeedAtStartInter;                      // 0x8c0
+    CVector m_vecSourceWhenInterPol;                        // 0x8cc: Process
+    CVector m_vecTargetWhenInterPol;                        // 0x8d8
+    CVector m_vecUpWhenInterPol;                            // 0x8e4
+    CVector m_vecClearGeometryVec;                          // 0x8f0: AvoidTheGeometry
+    CVector m_vecGameCamPos;                                // 0x8fc
+    CVector SourceDuringInter;                              // 0x908
+    CVector TargetDuringInter;                              // 0x914
+    CVector UpDuringInter;                                  // 0x920
+    rw::Camera* m_pRwCamera;                                  // 0x948
+    CEntity* pTargetEntity;                                 // 0x94c
+    CCamPathSplines m_arrPathArray[NUM_CAM_PATH_SPLINES];   // 0x954
+    bool m_bMirrorActive;                                   // 0x964
+    bool m_bResetOldMatrix;                                 // 0x965
+    CMatrix m_cameraMatrix;                                 // 0x968
 protected:
-    CMatrix m_cameraMatrixOld;                  // 0x9bc
-    CMatrix m_viewMatrix;                       // 0xa04
-    CMatrix m_matInverse;                       // 0xa4c
-    CMatrix m_matMirrorInverse;                 // 0xa94
-    CMatrix m_matMirror;                        // 0xadc: SetCameraUpForMirror
-    CVector m_vecFrustumNormals[4];             // 0xb24
-    CVector m_vecFrustumWorldNormals[4];        // 0xb54
-    CVector m_vecFrustumWorldNormals_Mirror[4]; // 0xb84
-    float m_fFrustumPlaneOffsets[4];            // 0xbb4
-    float m_fFrustumPlaneOffsets_Mirror[4];     // 0xbc4
-    CVector m_vecOldSourceForInter;             // 0xbd4
-    CVector m_vecOldFrontForInter;              // 0xbe0
-    CVector m_vecOldUpForInter;                 // 0xbec
-    float m_vecOldFOVForInter;                  // 0xbf8
-    float m_fFloatingFade;                      // 0xbfc
-    float m_fFloatingFadeMusic;                 // 0xc00
-    float m_fTimeToFadeOut;                     // 0xc04
-    float m_fTimeToFadeMusic;                   // 0xc08
-    float m_fTimeToWaitToFadeMusic;             // 0xc0c
-    float m_fFractionInterToStopMoving;         // 0xc10: Init
-    float m_fFractionInterToStopCatchUp;        // 0xc14
-    float m_fFractionInterToStopMovingTarget;   // 0xc18: StartTransition
-    float m_fFractionInterToStopCatchUpTarget;  // 0xc1c
-    float m_fGaitSwayBuffer;                    // 0xc20: Process_1rstPersonPedOnPC
-    float m_fScriptPercentageInterToStopMoving; // 0xc24
-    float m_fScriptPercentageInterToCatchUp;    // 0xc28
-    uint32 m_fScriptTimeForInterPolation;       // 0xc2c
-    int16 m_iFadingDirection;                   // 0xc30
-    int m_iModeObbeCamIsInForCar;               // 0xc34
-    int16 m_iModeToGoTo;                        // 0xc38
-    int16 m_iMusicFadingDirection;              // 0xc3a
-    int16 m_iTypeOfSwitch;                      // 0xc3c
-    uint32 m_uiFadeTimeStarted;                 // 0xc40
-    uint32 m_uiFadeTimeStartedMusic;            // 0xc44
+    CMatrix m_cameraMatrixOld;                  // 0x9b0
+    CMatrix m_viewMatrix;                       // 0x9f8
+    CMatrix m_matInverse;                       // 0xa40
+    CMatrix m_matMirrorInverse;                 // 0xa88
+    CMatrix m_matMirror;                        // 0xad0: SetCameraUpForMirror
+    CVector m_vecFrustumNormals[4];             // 0xb18
+    CVector m_vecFrustumWorldNormals[4];        // 0xb48
+    CVector m_vecFrustumWorldNormals_Mirror[4]; // 0xb78
+    float m_fFrustumPlaneOffsets[4];            // 0xba8
+    float m_fFrustumPlaneOffsets_Mirror[4];     // 0xbb8
+    CVector m_vecOldSourceForInter;             // 0xbc8
+    CVector m_vecOldFrontForInter;              // 0xbd4
+    CVector m_vecOldUpForInter;                 // 0xbe0
+    float m_vecOldFOVForInter;                  // 0xbec
+    float m_fFloatingFade;                      // 0xbf0
+    float m_fFloatingFadeMusic;                 // 0xbf4
+    float m_fTimeToFadeOut;                     // 0xbf8
+    float m_fTimeToFadeMusic;                   // 0xbfc
+    float m_fTimeToWaitToFadeMusic;             // 0xc00
+    float m_fFractionInterToStopMoving;         // 0xc04: Init
+    float m_fFractionInterToStopCatchUp;        // 0xc08
+    float m_fFractionInterToStopMovingTarget;   // 0xc0c: StartTransition
+    float m_fFractionInterToStopCatchUpTarget;  // 0xc10
+    float m_fGaitSwayBuffer;                    // 0xc14: Process_1rstPersonPedOnPC
+    float m_fScriptPercentageInterToStopMoving; // 0xc18
+    float m_fScriptPercentageInterToCatchUp;    // 0xc1c
+    uint32 m_fScriptTimeForInterPolation;       // 0xc20
+    int16 m_iFadingDirection;                   // 0xc24
+    int m_iModeObbeCamIsInForCar;               // 0xc28
+    int16 m_iModeToGoTo;                        // 0xc2c
+    int16 m_iMusicFadingDirection;              // 0xc2e
+    int16 m_iTypeOfSwitch;                      // 0xc30
+    uint32 m_uiFadeTimeStarted;                 // 0xc34
+    uint32 m_uiFadeTimeStartedMusic;            // 0xc38
 public:
-    int32 m_numExtrasEntitysToIgnore;     // 0xc48
-    CEntity* m_pExtrasEntitysToIgnore[2]; // 0xc4c
-    float m_duckZMod;                     // 0xc54
-    float m_duckZMod_Aim;                 // 0xc58
-    float m_vectorTrackStartTime;         // 0xc5c
-    float m_vectorTrackEndTime;           // 0xc60
-    CVector m_vectorTrackFrom;            // 0xc64
-    CVector m_vectorTrackTo;              // 0xc70
-    bool m_bVectorTrackSmoothEnds;        // 0xc7c
-    CVector m_VectorTrackScript;          // 0xc80
-    bool m_bVectorTrackScript;            // 0xc8c
-    float m_DegreeHandShake;              // 0xc90
-    float m_shakeStartTime;               // 0xc94
-    float m_shakeEndTime;                 // 0xc98
-    bool m_bShakeScript;                  // 0xc9c
-    int32 m_CurShakeCam;                  // 0xca0
-    float m_FOVLerpStartTime;             // 0xca4
-    float m_FOVLerpEndTime;               // 0xca8
-    float m_FOVLerpStart;                 // 0xcac
-    float m_FOVLerpEnd;                   // 0xcb0
-    bool m_bFOVLerpSmoothEnds;            // 0xcb4
-    bool m_bFOVScript;                    // 0xcb5
-    float m_MyFOV;                        // 0xcb8
-    float m_vectorMoveStartTime;          // 0xcbc
-    float m_vectorMoveEndTime;            // 0xcc0
-    CVector m_vectorMoveFrom;             // 0xcc4
-    CVector m_vectorMoveTo;               // 0xcd0
-    bool m_bVectorMoveSmoothEnds;         // 0xcdc
-    CVector m_VectorMoveScript;           // 0xce0
-    bool m_bVectorMoveScript;             // 0xcec
-    bool m_bPersistFOV;                   // 0xced
-    bool m_bPersistCamPos;                // 0xcee
-    bool m_bPersistCamLookAt;             // 0xcef
-    bool m_bForceCinemaCam;               // 0xcf0
+    int32 m_numExtrasEntitysToIgnore;     // 0xc3c
+    CEntity* m_pExtrasEntitysToIgnore[2]; // 0xc40
+    float m_duckZMod;                     // 0xc48
+    float m_duckZMod_Aim;                 // 0xc4c
+    float m_vectorTrackStartTime;         // 0xc50
+    float m_vectorTrackEndTime;           // 0xc54
+    CVector m_vectorTrackFrom;            // 0xc58
+    CVector m_vectorTrackTo;              // 0xc64
+    bool m_bVectorTrackSmoothEnds;        // 0xc70
+    CVector m_VectorTrackScript;          // 0xc74
+    bool m_bVectorTrackScript;            // 0xc80
+    float m_DegreeHandShake;              // 0xc84
+    float m_shakeStartTime;               // 0xc88
+    float m_shakeEndTime;                 // 0xc8c
+    bool m_bShakeScript;                  // 0xc90
+    int32 m_CurShakeCam;                  // 0xc94
+    float m_FOVLerpStartTime;             // 0xc98
+    float m_FOVLerpEndTime;               // 0xc9c
+    float m_FOVLerpStart;                 // 0xca0
+    float m_FOVLerpEnd;                   // 0xca4
+    bool m_bFOVLerpSmoothEnds;            // 0xca8
+    bool m_bFOVScript;                    // 0xca9
+    float m_MyFOV;                        // 0xcac
+    float m_vectorMoveStartTime;          // 0xcb0
+    float m_vectorMoveEndTime;            // 0xcb4
+    CVector m_vectorMoveFrom;             // 0xcb8
+    CVector m_vectorMoveTo;               // 0xcc4
+    bool m_bVectorMoveSmoothEnds;         // 0xcd0
+    CVector m_VectorMoveScript;           // 0xcd4
+    bool m_bVectorMoveScript;             // 0xce0
+    bool m_bPersistFOV;                   // 0xce1
+    bool m_bPersistCamPos;                // 0xce2
+    bool m_bPersistCamLookAt;             // 0xce3
+    bool m_bForceCinemaCam;               // 0xce4
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator rw::Camera*()
@@ -889,12 +883,12 @@ public:
             m_PitchMod = pitchMod;
         }
     };
-    CCamera::CVehicleCamTweak m_VehicleTweaks[5]; // 0xcf4
-    bool m_bInitedVehicleCamTweaks;               // 0xd44
-    float m_VehicleTweakLenMod;                   // 0xd48
-    float m_VehicleTweakTargetZMod;               // 0xd4c
-    float m_VehicleTweakPitchMod;                 // 0xd50
-    int32 m_VehicleTweakLastModelId;              // 0xd54
+    CCamera::CVehicleCamTweak m_VehicleTweaks[5]; // 0xce8
+    bool m_bInitedVehicleCamTweaks;               // 0xd38
+    float m_VehicleTweakLenMod;                   // 0xd3c
+    float m_VehicleTweakTargetZMod;               // 0xd40
+    float m_VehicleTweakPitchMod;                 // 0xd44
+    int32 m_VehicleTweakLastModelId;              // 0xd48
     void InitCameraVehicleTweaks();
     void ApplyVehicleCameraTweaks(class CVehicle* pVehicle);
     void StoreValuesDuringInterPol(CVector& TheSource, CVector& TheTarget, CVector& TheUp, float& TheFOV);
@@ -941,13 +935,13 @@ public:
     bool IsCamShakeScriptRunning();
     bool IsFOVScriptRunning();
     // the FOV lock-on's, here as in libGTASA's DWARF (Camera.h:1061-1067)
-    float m_TimeStartFOVLO;       // 0xd58
-    float m_TimeEndFOVLO;         // 0xd5c
-    float m_FOVStartFOVLO;        // 0xd60
-    CVector m_StartPositionFOVLO; // 0xd64
-    float m_FOVTargetFOVLO;       // 0xd70
-    bool m_bSmoothLerpFOVLO;      // 0xd74
-    bool m_bInitLockOnCam;        // 0xd75 (0xd78 bytes: Init clears them all)
+    float m_TimeStartFOVLO;       // 0xd4c
+    float m_TimeEndFOVLO;         // 0xd50
+    float m_FOVStartFOVLO;        // 0xd54
+    CVector m_StartPositionFOVLO; // 0xd58
+    float m_FOVTargetFOVLO;       // 0xd64
+    bool m_bSmoothLerpFOVLO;      // 0xd68
+    bool m_bInitLockOnCam;        // 0xd69 (0xd6c bytes: Init clears them all)
     void CameraRunFOVLockOnLerp(CVector*);
     void CameraSetupFOVLockOn(CVector*, CVector*, float, float, bool);
     void ProcessFOVLockOnCam(CVector*, float, float, bool);

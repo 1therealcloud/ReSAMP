@@ -344,11 +344,6 @@ void CAudioEngine::GetRadioStationNameKey(int8 Station, char* KeyName)
     AERadioTrackManager.GetRadioStationNameKey(Station, KeyName);
 }
 
-int32* CAudioEngine::GetRadioStationListenTimes()
-{
-    return AERadioTrackManager.GetRadioStationListenTimes();
-}
-
 void CAudioEngine::DisplayRadioStationName()
 {
     AERadioTrackManager.DisplayRadioStationName();
@@ -501,8 +496,6 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
     m_bStationChangePending = false;
     m_bDisplayNewStationName = false;
 
-    memcpy(m_nStationListenTimes, CStats::GetFullFavoriteRadioStationList(), sizeof(m_nStationListenTimes));
-
     for (i = 0; i < NUM_RADIO_STATIONS; i++)
     {
         for (i2 = 0; i2 < 20; i2++)
@@ -514,7 +507,6 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
         for (i2 = 0; i2 < 15; i2++)
             m_nDJBanterIndexHistory[i][i2] = -1;
 
-        m_StationTrackingList[i].GameTimeWhenStartedMs = -1;
         m_StationTrackingList[i].GameTimeWhenStoppedMs = -1;
         m_StationTrackingList[i].GameClockDaysWhenStopped = -1;
         m_StationTrackingList[i].GameClockHoursWhenStopped = -1;

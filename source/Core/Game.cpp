@@ -80,7 +80,6 @@
 #include "FileLoader.h"
 #include "FileMgr.h"
 #include "Fire.h"
-#include "LoadMonitor.h"
 #include "Main.h"
 #include "Pad.h"
 #include "Pools.h"
@@ -221,8 +220,6 @@ void CGame::Process()
 {
     CPad::UpdatePads();
 
-    g_LoadMonitor.BeginFrame();
-
     CStreaming::Update();
 
     if (!CTimer::m_CodePause)
@@ -274,8 +271,6 @@ void CGame::Process()
         CUserDisplay::Process();
 
         CWorld::Process();
-
-        g_LoadMonitor.EndFrame();
 
         if (!CTimer::bSkipProcessThisFrame)
         {
@@ -1822,8 +1817,6 @@ void CCamera::Init()
     Cams[1].Mode = CCam::MODE_FOLLOWPED;
     m_bEnable1rstPersonCamCntrlsScript = false;
     m_bAllow1rstPersonWeaponsCamera = false;
-    m_bCooperativeCamMode = false;
-    m_bAllowShootingWith2PlayersInCar = true;
 
     m_bVehicleSuspenHigh = false;
 
@@ -1878,11 +1871,6 @@ void CCamera::Init()
     m_vecDoingSpecialInterPolation = false;
     m_bAboveGroundTrainNodesLoaded = false;
     m_bBelowGroundTrainNodesLoaded = false;
-
-    m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
-    m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
-    m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
-    m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
 
     m_WideScreenOn = false;
     m_fFOV_Wide_Screen = 0.0f;

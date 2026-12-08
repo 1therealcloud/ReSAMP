@@ -10,11 +10,8 @@
 #define RESTART_FADE_OUT_TIME 2.0f
 #define RESTART_FADE_IN_TIME 3.0f
 #define RESTART_CLEAR_AREA_RANGE 4000.0f // ClearExcitingStuffFromArea's range
-#define RESTART_PASS_TIME_MINUTES 720    // the 12 game hours a death takes
 
 #define DEATH_HOSPITAL_FEE 100
-
-#define PASS_TIME_PICKUP_MS_PER_MINUTE 1000 // what PassTime hands CPickups::PassTime per minute
 
 // the forbidden territories' point counts
 #define NUM_AREA_SANFRAN_POINTS 9
@@ -41,6 +38,5 @@ public:
     static void Update();
     static void SortOutStreamingAndMemory(const CVector& posn, float heading);
     static void RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CVector NewCoors, float NewHeading);
-    static void PassTime(uint32 GameMinutes);
     static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed, CVector* pVecToBarrier);
 };

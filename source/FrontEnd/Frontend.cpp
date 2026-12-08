@@ -1798,8 +1798,6 @@ void CMenuManager::SwitchMenuOnAndOff()
 
 void CMenuManager::DoSettingsBeforeStartingAGame()
 {
-    for (int32 i = 0; i < NUM_RADIO_STATIONS; i++)
-        CStats::FavoriteRadioStationList[i] = 0;
     m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_field32 = true;
     if (m_field2c)

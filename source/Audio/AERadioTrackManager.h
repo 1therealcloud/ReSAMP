@@ -57,7 +57,6 @@ typedef struct
 typedef struct
 {
     int32 TrackingPeriodsMs[3];
-    int32 GameTimeWhenStartedMs;
     int32 GameTimeWhenStoppedMs;
     int32 OldPlayTimeMs;
     int32 OldTrackIDs[3];
@@ -91,7 +90,6 @@ class CAERadioTrackManager
     static int32 m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
     static int32 m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
     static int32 m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
-    int32 m_nStationListenTimes[14];
     uint32 m_nLastRetuneTimeMs;
     uint32 m_nStationNameDisplayEndTimeMs;
     uint32 m_nLastVehicleExitTimeMs;
@@ -135,7 +133,6 @@ public:
     bool HasRadioRetuneJustStarted();
     GxtChar* GetRadioStationName(int8 Station);
     void GetRadioStationNameKey(int8 Station, char* KeyName);
-    int32* GetRadioStationListenTimes();
     void DisplayRadioStationName();
     int8 GetCurrentRadioStationID();
     void PlayRadioAnnouncement(uint32 AnnouncementID);

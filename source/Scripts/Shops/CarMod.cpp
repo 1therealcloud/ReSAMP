@@ -1,6 +1,7 @@
 #include "CarMod.h"
 
 #include "../../Audio/AudioEngine.h"
+#include "../../Audio/RadioStations.h"
 #include "../../Collision/ColStore.h"
 #include "../../Control/entryexits.h"
 #include "../../Control/garages.h"
@@ -43,8 +44,6 @@
 #define CARMOD_BUTTON_TRIANGLE 15
 #define CARMOD_BUTTON_CROSS 16
 
-// increment_float_stat's stat for money spent on the car
-#define CARMOD_STAT_SPENT 55
 #define CARMOD_COLOUR_PRICE 150
 #define CARMOD_PAINTJOB_PRICE 500
 
@@ -958,7 +957,7 @@ bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
     if (m_Step == 0)
     {
         SetPlayerControl(false);
-        AudioEngine.RetuneRadio(CStats::FindMostFavoriteRadioStation());
+        AudioEngine.RetuneRadio(RS_CLASSIC_HIP_HOP); // sa-mp: no favourite station stat, its empty list gave this
         m_DoorLockState = m_pCar->m_eDoorLockState;
         m_pCar->SetCarDoorLocks(CARLOCK_LOCKED_PLAYER_INSIDE);
         if (Garage == 2)

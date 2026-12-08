@@ -61,7 +61,6 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/KeyGen.h"
-#include "../Core/LoadMonitor.h" // 4073f0 CLoadMonitor::SetTimeForThisFrame
 #include "../Core/ModelIds.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
@@ -305,8 +304,6 @@ void CStreaming::Update()
 {
     ZoneScoped;
     bool bOnSubway = false; // the DWARF's const 0 (unused)
-
-    g_LoadMonitor.SetTimeForThisFrame(eNumStreamingRequests, ms_numModelsRequested);
 
     if (TIMER_PAUSED)
         return;

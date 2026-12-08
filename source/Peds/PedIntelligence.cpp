@@ -23,7 +23,6 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
-#include "../Core/LoadMonitor.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/PtrList.h"
 #include "../Core/Timer.h"
@@ -967,7 +966,6 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
 
 void CPedIntelligence::ProcessFirst()
 {
-    g_LoadMonitor.StartTimer(ePedAI);
 
     ProcessStaticCounter();
 
@@ -987,14 +985,11 @@ void CPedIntelligence::ProcessFirst()
     }
 
     m_pPed->m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask = false;
-
-    g_LoadMonitor.EndTimer(ePedAI);
 }
 
 void CPedIntelligence::Process()
 {
     ZoneScoped;
-    g_LoadMonitor.StartTimer(ePedAI);
 
     m_vehicleScanner.ScanForVehiclesInRange(*m_pPed);
     m_pedScanner.ScanForPedsInRange(*m_pPed);
@@ -1004,9 +999,6 @@ void CPedIntelligence::Process()
     m_eventHandler.HandleEvents();
 
     m_taskManager.ManageTasks();
-
-
-    g_LoadMonitor.EndTimer(ePedAI);
 }
 
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
@@ -1014,7 +1006,6 @@ const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.
 
 void CPedIntelligence::ProcessAfterProcCol()
 {
-    g_LoadMonitor.StartTimer(ePedAI);
 
     bool bNoTask = true;
     bool bDidPositioning = false;
@@ -1040,13 +1031,10 @@ void CPedIntelligence::ProcessAfterProcCol()
     }
 
     m_pPed->m_nPedFlags.bCalledPreRender = false;
-
-    g_LoadMonitor.EndTimer(ePedAI);
 }
 
 void CPedIntelligence::ProcessAfterPreRender()
 {
-    g_LoadMonitor.StartTimer(ePedAI);
 
     if (GetTaskSecondaryPartialAnim() && GetTaskSecondaryPartialAnim()->IsSimpleTask())
     {
@@ -1091,8 +1079,6 @@ void CPedIntelligence::ProcessAfterPreRender()
     {
         ((CBike*)m_pPed->m_pMyVehicle)->FixHandsToBars(m_pPed);
     }
-
-    g_LoadMonitor.EndTimer(ePedAI);
 }
 
 // ahead of ProcessStaticCounter's ms_iNumCollisionFramesTolerance, for the exe's .rdata order (Android's :2536-2541)

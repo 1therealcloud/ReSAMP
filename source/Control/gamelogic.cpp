@@ -164,8 +164,6 @@ void CGameLogic::Update()
 
                 CRestart::FindClosestHospitalRestartPoint(vCurrentPos, &Temp, &NewHeading);
 
-                PassTime(RESTART_PASS_TIME_MINUTES);
-
                 RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
 
                 SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
@@ -281,34 +279,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CV
     CAudioZones::Update(true, NewCoors);
     CWaterLevel::FindNearestWaterAndItsFlow();
     TheCamera.DistanceToWater = 99999.9f;
-}
-
-void CGameLogic::PassTime(uint32 GameMinutes)
-{
-    int32 Minutes;
-    int32 Hours;
-    int32 Days;
-
-    Minutes = CClock::GetGameClockMinutes() + GameMinutes;
-    Hours = CClock::GetGameClockHours();
-    Days = CClock::CurrentDay;
-
-    while (Minutes >= 60)
-    {
-        Minutes -= 60;
-        Hours++;
-    }
-
-    while (Hours >= 24)
-    {
-        Hours -= 24;
-        Days++;
-        if (Days > 7)
-            Days = 1;
-    }
-
-    CClock::SetGameClock(Hours, Minutes, Days);
-    CPickups::PassTime(GameMinutes * PASS_TIME_PICKUP_MS_PER_MINUTE);
 }
 
 static CVector AreaSanFran[NUM_AREA_SANFRAN_POINTS] = {

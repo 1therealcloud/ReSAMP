@@ -73,7 +73,6 @@ class CVehicle;
 // respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
 // rise)
 #define RESPRAY_COST 100
-#define RESPRAY_COST_STAT 100.0f // SPRAYING_BUDGET's increment
 #define RESPRAY_CHARGE_HEALTH 970.0f
 #define RESPRAY_SMOKE_ALPHA 0.6f
 #define RESPRAY_SMOKE_SIZE 0.7f

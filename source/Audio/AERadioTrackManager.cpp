@@ -157,7 +157,6 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
                 AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
                 StartTrackPlayback();
                 m_nLastPlayStartTimeMs = CTimer::GetTimeInMilliseconds();
-                m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs = CTimer::GetCurrentTimeInPauseMode();
                 m_nRadioStatus = RADIO_PLAYING;
             }
             else if (m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK)
@@ -268,8 +267,6 @@ void CAERadioTrackManager::Reset()
     m_bStationChangePending = false;
     m_bDisplayNewStationName = false;
 
-    memcpy(m_nStationListenTimes, CStats::GetFullFavoriteRadioStationList(), sizeof(m_nStationListenTimes));
-
     for (i = 0; i < NUM_RADIO_STATIONS; i++)
     {
         for (i2 = 0; i2 < RADIO_MUSIC_TRACK_HISTORY_SIZE; i2++)
@@ -281,7 +278,6 @@ void CAERadioTrackManager::Reset()
         for (i2 = 0; i2 < RADIO_DJ_BANTER_HISTORY_SIZE; i2++)
             m_nDJBanterIndexHistory[i][i2] = -1;
 
-        m_StationTrackingList[i].GameTimeWhenStartedMs = -1;
         m_StationTrackingList[i].GameTimeWhenStoppedMs = -1;
         m_StationTrackingList[i].GameClockDaysWhenStopped = -1;
         m_StationTrackingList[i].GameClockHoursWhenStopped = -1;
@@ -348,10 +344,7 @@ void CAERadioTrackManager::StartRadio(int8 Station, int8 BassSetting, float Bass
     {
         m_bPlayRadioDuringPause = true;
         if (IsRadioOn() && Station == m_ActiveSettings.StationID)
-        {
-            m_StationTrackingList[Station].GameTimeWhenStartedMs = CTimer::GetCurrentTimeInPauseMode();
             return;
-        }
     }
 
     if (Station != RS_OFF && AudioEngine.IsAmbienceTrackActive())
@@ -386,8 +379,6 @@ void CAERadioTrackManager::StartRadio(int8 Station, int8 BassSetting, float Bass
     m_bStationChangePending = true;
     if (m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY || m_nRadioStatus == RADIO_PLAYING)
         m_nRadioStatus = RADIO_STOPPING;
-
-    m_StationTrackingList[m_RequestedSettings.StationID].GameTimeWhenStartedMs = -1;
 }
 
 void CAERadioTrackManager::StartRadio(tVehicleAudioSettings* pSettings)
@@ -453,11 +444,6 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings* pSettings, bool bFor
         m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStoppedMs = CTimer::GetTimeInMilliseconds();
         m_StationTrackingList[m_ActiveSettings.StationID].GameClockDaysWhenStopped = CClock::GetGameClockDays();
         m_StationTrackingList[m_ActiveSettings.StationID].GameClockHoursWhenStopped = CClock::GetGameClockHours();
-
-        if (m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs >= 0 && m_ActiveSettings.StationID != RS_POLICE_BAND && m_ActiveSettings.StationID != RS_OFF)
-        {
-            m_nStationListenTimes[m_ActiveSettings.StationID] += CTimer::GetCurrentTimeInPauseMode() - m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs;
-        }
 
         if (m_ActiveSettings.StationID == RS_OFF)
         {
@@ -650,10 +636,6 @@ void CAERadioTrackManager::GetRadioStationNameKey(int8 Station, char* KeyName)
         sprintf(KeyName, "FEA_R%d", Station - 1);
 }
 
-int32* CAERadioTrackManager::GetRadioStationListenTimes()
-{
-    return m_nStationListenTimes;
-}
 
 void CAERadioTrackManager::DisplayRadioStationName()
 {

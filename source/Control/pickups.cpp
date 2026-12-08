@@ -1364,22 +1364,6 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(uint16 MI, int32 Player)
     return false;
 }
 
-void CPickups::PassTime(uint32 MilliSeconds)
-{
-    int32 PickUp;
-
-    for (PickUp = 0; PickUp < NUMPICKUPS; PickUp++)
-    {
-        if (aPickUps[PickUp].Type != PICKUP_NONE && aPickUps[PickUp].Type != PICKUP_ASSET_REVENUE)
-        {
-            if (aPickUps[PickUp].RegenerationTime > MilliSeconds)
-                aPickUps[PickUp].RegenerationTime -= MilliSeconds;
-            else
-                aPickUps[PickUp].RegenerationTime = 0;
-        }
-    }
-}
-
 void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
 {
     *ppObject = NULL;

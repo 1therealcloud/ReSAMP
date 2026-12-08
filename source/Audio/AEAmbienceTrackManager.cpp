@@ -330,7 +330,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
                     m_nAmbienceRadioStation = RS_TALK;
                     break;
                 case AZ_RADIO:
-                    m_nAmbienceRadioStation = CStats::FindMostFavoriteRadioStation();
+                    m_nAmbienceRadioStation = RS_CLASSIC_HIP_HOP; // sa-mp: no favourite station stat, its empty list gave this
                     break;
             }
         }

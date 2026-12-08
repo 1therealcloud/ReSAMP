@@ -124,7 +124,6 @@ add_executable(gta_sa WIN32
 	Core/Globals.cpp
 	Core/inifile.cpp
 	Core/KeyGen.cpp
-	Core/LoadMonitor.cpp
 	Core/localisation.cpp
 	Core/Main.cpp
 	Core/ModelIndices.cpp

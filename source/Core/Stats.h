@@ -375,12 +375,8 @@ class CStats
 public:
     static float StatTypesFloat[MAX_FLOAT_STATS];
     static int32 StatTypesInt[MAX_INT_STATS];
-    static int32 FavoriteRadioStationList[14];
     static float GetStatValue(uint16 index);
     static void SetStatValue(uint16 index, float NewValue);
-    static bool PopulateFavoriteRadioStationList();
-    static int32* GetFullFavoriteRadioStationList();
-    static int32 FindMostFavoriteRadioStation();
     static void Init();
     static float GetFatAndMuscleModifier(eStatModAbilities nAbility);
 };

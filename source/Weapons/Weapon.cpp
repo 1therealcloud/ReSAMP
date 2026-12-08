@@ -12,7 +12,6 @@
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
-#include "../Core/LoadMonitor.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -1145,11 +1144,9 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
                                 break;
                         }
 
-                        if (g_LoadMonitor.GetProcLevel() < eProcLevelHigh)
-                        {
-                            fShootForce *= CMaths::Min(1.0f, ((CPhysical*)pHitEntity)->m_fMass / 1000.0f);
-                            ((CPhysical*)pHitEntity)->ApplyForce(fShootForce * pColPoint->GetNormal(), pColPoint->GetPosition() - pHitEntity->GetPosition(), true);
-                        }
+                        // deviation: no load monitor, so the force is always applied (its normal-load result)
+                        fShootForce *= CMaths::Min(1.0f, ((CPhysical*)pHitEntity)->m_fMass / 1000.0f);
+                        ((CPhysical*)pHitEntity)->ApplyForce(fShootForce * pColPoint->GetNormal(), pColPoint->GetPosition() - pHitEntity->GetPosition(), true);
                     }
                     break;
                 case ENTITY_TYPE_BUILDING:

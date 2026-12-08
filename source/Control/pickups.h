@@ -149,7 +149,6 @@ public:
     static void CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, float* pResultX, float* pResultY, float* pResultZ);
     static bool TestForPickupsInBubble(CVector TestCoors, float Radius);
     static bool GivePlayerGoodiesWithPickUpMI(uint16 MI, int32 Player);
-    static void PassTime(uint32 MilliSeconds);
     static void AddToCollectedPickupsArray(int32 ArrayIndex);
     static int32 GetNewUniquePickupIndex(int32 ArrayIndex);
     static int32 GetUniquePickupIndex(int32 ArrayIndex);

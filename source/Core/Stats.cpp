@@ -34,7 +34,6 @@
 
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 int32 CStats::StatTypesInt[MAX_INT_STATS];
-int32 CStats::FavoriteRadioStationList[14];
 
 void CStats::Init()
 {
@@ -50,8 +49,6 @@ void CStats::Init()
 
     SetStatValue(MAX_HEALTH, 569.0f);
     SetStatValue(STAMINA, 100.0f);
-
-    PopulateFavoriteRadioStationList();
 }
 
 float CStats::GetStatValue(uint16 index)
@@ -70,45 +67,6 @@ void CStats::SetStatValue(uint16 index, float NewValue)
         StatTypesFloat[index] = NewValue;
     else
         StatTypesInt[index - FIRST_INT_STAT] = (int16)NewValue;
-}
-
-// Android's FindLeastFavoriteRadioStation stops at RS_MP3; PC's loop runs to 13 (RS_OFF), as FindMostFavoriteRadioStation's
-// does.
-bool CStats::PopulateFavoriteRadioStationList()
-{
-    bool bStillZero = true;
-    int32* pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
-
-    for (int i = 0; i < NUM_RADIO_STATIONS; i++)
-    {
-        FavoriteRadioStationList[i] = pStationListenTimes[i];
-        if (FavoriteRadioStationList[i] != 0)
-            bStillZero = false;
-    }
-
-    return bStillZero;
-}
-
-int32* CStats::GetFullFavoriteRadioStationList()
-{
-    return FavoriteRadioStationList;
-}
-
-int32 CStats::FindMostFavoriteRadioStation()
-{
-    int32 MaxListenTime = 0;
-    int32 FavouriteStation = RS_CLASSIC_HIP_HOP;
-
-    for (int i = RS_CLASSIC_HIP_HOP; i < RS_OFF; i++)
-    {
-        if (FavoriteRadioStationList[i] > MaxListenTime)
-        {
-            MaxListenTime = FavoriteRadioStationList[i];
-            FavouriteStation = i;
-        }
-    }
-
-    return FavouriteStation;
 }
 
 // PC's tuning values differ from Android's (MAX_HEALTH_MULT is 176 here, and the fat multipliers are negative and added),
