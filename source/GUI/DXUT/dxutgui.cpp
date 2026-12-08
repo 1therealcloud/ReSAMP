@@ -187,7 +187,9 @@ HRESULT CDXUTDialog::OnRender(float fElapsedTime)
         return S_OK;
 
     // the background is a plain colour fan at the dialog's integer coords
-    if (!m_bMinimized)
+    // optimisation: a fully transparent one isn't drawn, the game ui dialog's covers the whole screen
+    bool bBackgroundIsVisible = ((m_colorTopLeft | m_colorTopRight | m_colorBottomRight | m_colorBottomLeft) & 0xff000000) != 0;
+    if (!m_bMinimized && bBackgroundIsVisible)
         DXUTDrawQuad(nullptr, (float)m_x, (float)m_y, (float)m_x + m_width, (float)m_y + m_height, 0.0f, 0.5f, 1.0f, 1.0f, m_colorTopLeft, m_colorTopRight, m_colorBottomRight,
                      m_colorBottomLeft);
 
