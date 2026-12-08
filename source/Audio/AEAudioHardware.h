@@ -29,7 +29,6 @@ class CVector;
 #define AE_CHANNEL_STREAM 0x20
 #define AE_CHANNEL_ROLLED_OFF 0x40
 #define AE_CHANNEL_SMOOTH_DUCKING 0x80
-#define AE_CHANNEL_FRONT_END_UNPAUSABLE 0x200 // both CAESound's front end and unpausable
 
 // Android's members, with this build's 64 channels where Android has 30. The original's DirectSound members are gone:
 // the channels play through the mixer (AEAudioMixer.h)

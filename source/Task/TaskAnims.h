@@ -218,11 +218,6 @@ protected:
     void StartAnim(CPed* pPed);
 };
 
-// the hand signals: ANIM_HANDSIGNAL1 to 5 for the body, and the wait of up to 1.5 s before the signal (ms). Real names
-// unknown: Android has the literals
-#define NUM_HANDSIGNAL_ANIMS 5        // real name unknown
-#define HANDSIGNAL_MAX_WAIT_TIME 1500 // real name unknown
-
 // Android's TaskAnims.h:377 (libGTASA's DWARF has it too). TaskCollisionResponse.cpp, which calls the constructor
 // (652ee0), defined it itself to keep them out of EventHandler.cpp's count (#1157): here they
 // pay for CTaskComplexLeaveCarAndDie's inline constructor, Clone and GetTaskType in TaskCar.h (#3751)

@@ -114,21 +114,17 @@ enum VehiclePartPosn
 #define TRAIN_FRONT_POS 9
 #define TRAIN_MID_POS 10
 #define TRAIN_REAR_POS 11
-#define TRAIN_MAX_POSNS 12
 #define PLANE_AILERON_POSN 9
 #define PLANE_ELEVATOR_POSN 10
 #define PLANE_RUDDER_POSN 11
 #define PLANE_WINGTIP_POSN 12
-#define PLANE_MAX_POSNS 13
 #define FAKE_PLANE_TAILLIGHT_POSN 0
 #define FAKE_PLANE_LEFTLIGHT_POSN 1
 #define FAKE_PLANE_RIGHTLIGHT_POSN 2
 #define BOAT_FRONTSEAT_POSN 0
-#define BOAT_MAX_POSNS 1
 #define BIKE_BARGRIP_POSN 10
 #define BIKE_MISC_A_POSN 11
 #define BIKE_MISC_B_POSN 12
-#define BIKE_MAX_POSNS 13
 
 #define NUM_VEHICLE_STRUCTURES 127 // CVehicleStructure's pool size (50 in the original, 127 for multiplayer)
 
@@ -160,7 +156,6 @@ enum VehiclePartPosn
 // tabCustomPlateText's characters plus a NUL (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS)
 #define CARPLATE_TEXT_LENGTH 8
 #define VEHICLE_COLOUR_NONE 255             // m_lastCol before a colour is chosen
-#define VEHICLE_COLOUR_PINK 126             // the pink cars cheat's colour
 #define VEHICLE_STEER_ANGLE_NOT_SET 999.99f // Init's m_steerAngle, not set yet
 
 // the material colours that mark a vehicle's paint and its lights in its model

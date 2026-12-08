@@ -23,7 +23,6 @@ class CVector;
 #define ROADSIGN_CHAR_WIDTH 8
 #define ROADSIGN_CHAR_HEIGHT 16
 #define ROADSIGN_CHAR_BYTES 32
-#define ROADSIGN_CHARSET_STRIDE 128
 
 class CCustomRoadsignMgr
 {

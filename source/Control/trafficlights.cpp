@@ -37,7 +37,6 @@
 #define CARS2_GREEN_END 11000
 #define CARS2_YELLOW_END 12000
 #define PED_YELLOW_DURATION 1000
-#define RIOT_BLINK_INTERVAL_MS 1024
 
 uint8 aTrafficLightColoursR[3] = {0, 255, 255};
 uint8 aTrafficLightColoursG[3] = {255, 128, 0};

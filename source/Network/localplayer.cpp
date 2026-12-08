@@ -84,10 +84,6 @@ int iNetModeSendMultiplier = 2;
 
 #define MODEL_HYDRA 520
 #define MODEL_RCCAM 594
-#define MODEL_VORTEX_NET 539
-#define MODEL_TRAIN_FREIGHT 537
-#define MODEL_TRAIN_PASSENGER 538
-#define MODEL_TRAIN_TRAM 449
 #define MODEL_NO_ENTRY 570
 
 static RakClientInterface* Rak()

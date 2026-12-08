@@ -44,21 +44,6 @@ class IKChain_c;
 #define BLOOD_POOL_SHADOW_Z_DIST 4.0f
 #define BLOOD_POOL_LIFETIME 40000
 
-// the sitting tasks: CTaskSimpleSitIdle's glances (a 5% chance a frame, 3 to 8 seconds, at the nearest ped ahead one
-// time in 4, else at a point up to 5 ahead and 4 aside), its idle's speed, and the waits
-#define SIT_IDLE_LOOK_PERCENT 5
-#define SIT_IDLE_LOOK_MIN_TIME 3000
-#define SIT_IDLE_LOOK_MAX_TIME 8000
-#define SIT_IDLE_LOOK_PED_MIN_DOT 0.2f
-#define SIT_IDLE_LOOK_PED_PERCENT 25
-#define SIT_IDLE_LOOK_MAX_FWD 5.0f
-#define SIT_IDLE_LOOK_MAX_SIDE 4.0f
-#define SIT_IDLE_ANIM_MIN_SPEED 0.9f
-#define SIT_IDLE_ANIM_MAX_SPEED 1.5f
-#define SIT_DOWN_WAIT_TIME 100
-#define TRAFFIC_LIGHTS_WAIT_MIN_TIME 3000
-#define TRAFFIC_LIGHTS_WAIT_MAX_TIME 5000
-
 // the on-fire tasks' scream odds, and the phone's model: in at 0.85 s into taking it out, away at 1.566 s into putting
 // it back
 #define ON_FIRE_SCREAM_PROBABILITY 0.1f

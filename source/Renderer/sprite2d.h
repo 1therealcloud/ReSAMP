@@ -14,8 +14,6 @@
 #define BAR_LEGEND_MIN_WIDTH 50.0f
 #define BAR_LEGEND_OFFSET_X 5
 #define BAR_LEGEND_OFFSET_Y 2.0f
-// SetVerticesForSniper: the sniper scope's quads go this much behind the near screen z
-#define SNIPER_SCREEN_Z_BIAS 1e-6f
 
 class CSprite2d
 {

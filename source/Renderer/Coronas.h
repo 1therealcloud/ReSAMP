@@ -104,14 +104,6 @@ public:
 #define CORONA_NEON_FADE_NEAR_DIST 35.0f
 #define CORONA_NEON_FADE_FAR_DIST 50.0f
 
-// DoSunAndMoon: the sun's distance as a share of the far clip plane, its core's and corona's size per CTimeCycle sun
-// size, their range, and the screen position that marks the sun as off screen. Real names unknown
-#define SUN_DIST_FARCLIP_MULT 0.95f
-#define SUN_CORE_SIZE_MULT 27.335f
-#define SUN_CORONA_SIZE_MULT 60.0f
-#define SUN_CORONA_RANGE 999999.88f
-#define SUN_SCREEN_OFFSCREEN 1000000.0f
-
 // RegisterCorona's usual arguments: the pull towards the camera and the fade speed. Real names unknown: Android has
 // the literals
 #define CORONA_DEFAULT_PULL_TOWARDS_CAM 1.5f

@@ -13,7 +13,6 @@ class CMemoryHeap;
 #define NUM_COMMON_SIZES 64                                       // real name unknown: m_pCommonSizes' free lists, one per multiple of 16 bytes
 #define MAX_COMMON_SIZE (NUM_COMMON_SIZES * HEAP_BLOCK_ALIGNMENT) // real name unknown: 1024, the largest one
 #define HEAP_END_FREE_BLOCK_SIZE 0x7fffffff                       // real name unknown: the free list's end marker, larger than any block
-#define HEAP_MAP_LINE_LENGTH 64                                   // real name unknown: ParseHeap's blocks per line of heap.txt (1K of the heap)
 #define HEAP_RESTRICTED_MOVE_MAX_GROWTH 1.25f                     // real name unknown: WhereShouldMemoryMove's largest new block, in sizes
 
 struct HeapBlockDesc

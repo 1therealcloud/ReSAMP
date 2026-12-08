@@ -41,10 +41,6 @@ class CVehicle;
 #define GLASS_EXPLOSION_SHATTER_DIST 30.0f     // real name unknown
 // BreakGlassPhysically breaks a window at most once every this many ms. Real name unknown
 #define GLASS_BREAK_PHYSICALLY_INTERVAL 1000 // real name unknown
-// HasGlassBeenShatteredAtCoors: the sectors searched (this far each way) and the nearest window it takes. Real names
-// unknown
-#define GLASS_SHATTERED_SEARCH_RANGE 30.0f // real name unknown
-#define GLASS_SHATTERED_SEARCH_DIST 20.0f  // real name unknown
 
 // 0x70 bytes: CGlass::aGlassPanes steps 0x70 at a time
 class CFallingGlassPane

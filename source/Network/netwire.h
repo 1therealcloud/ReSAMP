@@ -37,6 +37,3 @@ static_assert(sizeof(int32_t) == 4 && sizeof(uint32_t) == 4 && sizeof(uint16_t) 
     static_assert(std::is_standard_layout<T>::value, #T " needs a fixed member layout")
 
 #define NET_WIRE_OFFSET(T, field, n) static_assert(offsetof(T, field) == (n), #T "::" #field " wire offset")
-
-// a layout the server reads raw from game memory (ClientCheck): only fixed on 32 bit gta_sa
-#define NET_GAME_SIZE(T, n) static_assert(sizeof(T) == (n), #T " gta_sa layout")

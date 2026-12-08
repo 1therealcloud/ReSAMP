@@ -69,7 +69,6 @@ typedef enum
 #define HUD_WANTED_SCALE_X 0.605f
 #define HUD_WANTED_SCALE_Y 1.21f
 #define HUD_NUM_WANTED_STARS 6
-#define HUD_WANTED_FLASH_TIME 2000 // the stars flash this long (ms) after the level changes
 
 // the health bar flashes below this much health, and the breath bar stays this long (ms) after the breath is last used
 #define HUD_HEALTH_FLASH_LEVEL 10

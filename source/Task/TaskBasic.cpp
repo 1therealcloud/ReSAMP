@@ -54,9 +54,6 @@
 
 const int CTaskSimpleStandStill::ms_iStandStillTime = 20000;
 
-// real name unknown
-#define UNK_MACRO_6354D0(progress, task) ((progress) != -1 && (task) != NULL)
-
 const float CTaskSimplePlayerOnFire::ms_fHealthRate = 500.0f;
 
 const int CTaskSimplePlayerOnFire::ms_iOnFireTime = 5000;

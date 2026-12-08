@@ -85,8 +85,7 @@ public:
 #define SNIPER_SCOPE_CLEAR_HALF_HEIGHT 210.0f
 #define ROCKET_SCOPE_CLEAR_TOP 180.0f
 #define ROCKET_SCOPE_CLEAR_BOTTOM 170.0f
-// DoFade: the fade in after a load's wait, and the fade rectangle's overlap past each screen edge
-#define LOAD_FADE_IN_TIME 3.0f
+// DoFade: the fade rectangle's overlap past each screen edge
 #define FADE_RECT_MARGIN 5
 // Idle: the least time (ms) between two frames
 

@@ -41,7 +41,6 @@
 // Nodes' and links' coordinates and nodes' widths are stored in eighths of a unit: a Width over 8 is the width in
 // units, over 16 half of it
 #define PF_COORS_SCALE 8.0f
-#define PF_HALF_WIDTH_SCALE 16.0f
 
 // A node's Density's highest value (4 bits): interior nodes get it, and the ped creation draws its threshold below it
 #define PF_MAX_DENSITY 15
@@ -57,26 +56,6 @@
 #define PF_CLEAR_LIST_MARGIN 50
 #define PF_NEIGHBOURS_DONE 29030
 
-// CountFloodFillGroups: the group a node gets when the colour count wraps to 0 in Group's byte
-#define PF_WRAPPED_COLOUR_GROUP 128
-
-// GeneratePedCreationCoors and its interior form: the margin added to the outer radius for the nodes tried, the tries
-// at a node and at a point on its link, the visibility sphere's radius, the ground probe's height above the point and
-// the most the ground may differ; interiors' nodes are within 50 units and above 900
-#define PF_PED_CREATION_RANGE_MARGIN 30.0f
-#define PF_PED_CREATION_TRIES 300
-#define PF_PED_CREATION_INTERIOR_TRIES 200
-#define PF_PED_CREATION_POINT_TRIES 5
-#define PF_PED_CREATION_VISIBLE_RADIUS 2.0f
-#define PF_PED_CREATION_GROUND_PROBE 2.0f
-#define PF_PED_CREATION_MAX_GROUND_DIFF 3.0f
-#define PF_INTERIOR_PED_CREATION_RANGE 50.0f
-#define PF_INTERIOR_MIN_Z 900.0f
-
-// TestCoorsCloseness: the search's node cutoff, and the path distance that counts as close
-#define PF_CLOSENESS_NODE_CUTOFF 50.0f
-#define PF_CLOSENESS_DIST 100.0f
-
 // CalcRoadDensity: the square round the point whose car nodes count, and the lane length that makes a density of 1
 #define PF_ROAD_DENSITY_RANGE 80.0f
 #define PF_ROAD_DENSITY_SCALE 2500.0f
@@ -88,17 +67,9 @@
 #define PF_NODE_SEARCH_Z_WEIGHT 3.0f
 #define PF_CLOSEST_NODE_LINK_WEIGHT 0.2f
 #define PF_NUM_SEARCH_RINGS 5 // rings 1 to 4 round the centre region
-#define PF_CAR_CREATION_NUM_NODES 4
 
-// The node switches TidyUpNodeSwitchesAfterMission keeps (presumably the ones set up before any mission), and the
-// neighbours to switch that make a node a junction, where a switch stops spreading along the road
-#define PF_NUM_PERMANENT_NODE_SWITCHES 54
+// The neighbours to switch that make a node a junction, where a switch stops spreading along the road
 #define PF_JUNCTION_NUM_NEIGHBOURS 3
-
-// FindNodeCoorsForScript's offset to the side of a node with width, plus its half width
-#define PF_SCRIPT_NODE_SIDE_OFFSET 2.7f
-// TakeWidthIntoAccountForWandering/ForCoors: the scale on the seed's nibble (-7 to 8) times the width
-#define PF_WANDER_WIDTH_SPREAD 0.00775f
 
 // UpdateStreaming: it runs when the time crosses a multiple of 512 ms, and loads the regions within these ranges of
 // the player (and of LoadSceneForPathNodes' centre), and of the extra position and mission vehicles
@@ -211,9 +182,6 @@ public:
         return Address != Other.Address;
     }
 };
-
-// a link's direction from its byte
-#define DIRB_TO_FLT(d) ((d) * 0.01f)
 
 class CPathNode
 {

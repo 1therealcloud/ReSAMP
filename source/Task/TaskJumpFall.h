@@ -177,20 +177,14 @@ private:
     CTask* CreateSubTask(const int iSubTaskType);
 };
 
-#define FALL_STAY_DOWN_TIME 99999999 // real name unknown: the fall's down time (ms) that keeps the ped down
-
 // CTaskComplexInAirAndLand's landings: falling to death, a drop faster than 0.1 a step lands with the high-impact anim;
 // from the fall anim, a fall speed past 0.4 knocks the ped down for 700 ms; a player with a move blend ratio over 1.5
-// and the stick held lands running. The quiet sound events' volumes (louder in a balaclava), and the margin under
+// and the stick held lands running. The margin under
 // the stretch-grab height below which an edge found in the air is pulled up onto at once
 #define IN_AIR_LAND_IMPACT_SPEED 0.1f         // real name unknown
 #define IN_AIR_LAND_FALL_SPEED 0.4f           // real name unknown
 #define IN_AIR_LAND_FALL_DOWN_TIME 700        // real name unknown
 #define IN_AIR_LAND_RUN_BLEND_RATIO 1.5f      // real name unknown
-#define IN_AIR_COLLAPSE_NOISE 60.0f           // real name unknown
-#define IN_AIR_COLLAPSE_NOISE_BALACLAVA 75.0f // real name unknown
-#define IN_AIR_LAND_NOISE 55.0f               // real name unknown
-#define IN_AIR_LAND_NOISE_BALACLAVA 70.0f     // real name unknown
 #define IN_AIR_STRETCH_GRAB_MARGIN 0.3f       // real name unknown
 
 class CTaskComplexInAirAndLand : public CTaskComplex
@@ -361,21 +355,17 @@ private:
     CTask* CreateSubTask(const int);
 };
 
-// CTaskSimpleJump's tuning: the hit-head sound event's volume; the wall test's sphere (ahead of and above the ped's
-// head sphere, and its radius); the head test's lift and shrunk sphere radius, and the ped's own sphere radius put
-// back after it; the player's allowed-direction test distance; the move anim blend that sets the launch anim's phase,
-// and the offset from the move anim's phase; the high-jump cheat's force multiplier
-#define JUMP_HIT_HEAD_NOISE 45.0f          // real name unknown
+// CTaskSimpleJump's tuning: the wall test's sphere (ahead of and above the ped's head sphere, and its radius); the
+// head test's lift and shrunk sphere radius, and the ped's own sphere radius put back after it; the move anim blend
+// that sets the launch anim's phase, and the offset from the move anim's phase
 #define JUMP_WALL_TEST_FWD_OFFSET 0.25f    // real name unknown
 #define JUMP_WALL_TEST_HEIGHT_OFFSET 0.25f // real name unknown
 #define JUMP_WALL_TEST_RADIUS 0.25f        // real name unknown
 #define JUMP_HEAD_TEST_HEIGHT 0.75f        // real name unknown
 #define JUMP_HEAD_TEST_SPHERE_RADIUS 0.3f  // real name unknown
 #define JUMP_PED_SPHERE_RADIUS 0.35f       // real name unknown: the ped col model's sphere radius
-#define JUMP_ALLOWED_DIRECTION_DIST 5.0f   // real name unknown
 #define JUMP_MOVE_ANIM_MIN_BLEND 0.3f      // real name unknown
 #define JUMP_LAUNCH_PHASE_OFFSET 0.367f    // real name unknown
-#define JUMP_HIGHJUMP_CHEAT_MULT 10.0f     // real name unknown
 
 class CTaskSimpleJump : public CTaskSimple
 {
@@ -496,7 +486,7 @@ enum eClimbHeights
 // CTaskSimpleClimb's tuning: the drop speed after an abort; how fast a train may move and still be climbed; getting
 // to the hold position (the squared distance that counts as there, the fraction of the gap closed a step, the speed
 // cap, the time limits in ms, while playing and while idle, and the push away on giving up); the move speed after
-// standing up; the finish's sound event volume; the drop after a vault (the probe's depth, tenths of a unit, the drop
+// standing up; the drop after a vault (the probe's depth, tenths of a unit, the drop
 // when there's no ground, and the drop past which the camera looks down); the idle hold's camera margin
 #define CLIMB_ABORT_FALL_SPEED 0.05f      // real name unknown
 #define CLIMB_TRAIN_MAX_SPEED 0.1f        // real name unknown
@@ -508,7 +498,6 @@ enum eClimbHeights
 #define CLIMB_INVALID_PUSH_FORCE 0.1f     // real name unknown
 #define CLIMB_STANDUP_FWD_SPEED 0.05f     // real name unknown
 #define CLIMB_STANDUP_FALL_SPEED 0.01f    // real name unknown
-#define CLIMB_FINISH_NOISE 50.0f          // real name unknown
 #define CLIMB_VAULT_FALL_TEST_DEPTH 3.0f  // real name unknown
 #define CLIMB_VAULT_FALL_SCALE 10.0f      // real name unknown
 #define CLIMB_VAULT_FALL_NO_GROUND 20     // real name unknown

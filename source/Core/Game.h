@@ -44,8 +44,6 @@ enum eVisibleArea
 #define GAME_NUM_CD_STREAM_CHANNELS 5      // real name unknown
 #define GAME_STENCIL_SHADOW_DIR_SCALE 2.0f // real name unknown
 #define GAME_STENCIL_SHADOW_DIR_Z (-1.5f)  // real name unknown
-#define GAME_TIDY_UP_NUM_TEXTURES 100      // real name unknown
-#define GAME_TIDY_UP_NUM_INDEX_BUFFERS 200 // real name unknown
 
 class CGame
 {

@@ -4,7 +4,6 @@
 
 class CVehicle;
 
-#define STAT_DAYS_PASSED_IN_GAME 134
 // the integer stats' first index (StatTypesInt[0]) and StatTypesInt's size
 #define FIRST_INT_STAT 120 // real name unknown
 #define MAX_INT_STATS 223  // real name unknown

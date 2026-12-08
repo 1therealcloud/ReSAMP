@@ -53,22 +53,6 @@ class CPed;
 #define ROUTE_CORNER_SLOW_DIST 4.0f
 #define ROUTE_CORNER_SPEEDUP_DIST 4.0f
 
-// the wander tasks: the 8 path directions and the turns at junctions (6 and 10 are a quarter turn either way, modulo
-// 8), the chat line, the pauses, and the distance used when a node isn't loaded
-#define WANDER_NUM_DIRS 8
-#define WANDER_JUNCTION_MIN_LINKS 3
-#define WANDER_TURN_FRAME_MULT 3 // the frame counter's weight in the turn's roll
-#define WANDER_TURN_ONE_WAY_PERCENT 90
-#define WANDER_TURN_ONE_WAY 6
-#define WANDER_TURN_OTHER_WAY_PERCENT 80
-#define WANDER_TURN_OTHER_WAY 10
-#define WANDER_MAX_DIR_CHANGE 3
-#define WANDER_ROUTE_END_STAND_TIME 500
-#define WANDER_CAR_DRIVE_TIME 2000
-
-// CTaskComplexAvoidOtherPedWhileWandering: the detour's least time, the stand when stuck (500 to 2500 ms), the height
-// past which it gives up, and how close to the other ped's heading counts as walking the same way
-
 // the standard, cop, criminal and prostitute wanders' scans
 
 // CTaskComplexGoToPointAnyMeans' wait before making the car, the door and entry-exit tasks', the slide's timeouts
