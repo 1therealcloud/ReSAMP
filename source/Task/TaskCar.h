@@ -430,7 +430,6 @@ class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive
     CTaskTimer m_timer;
 
 public:
-    // inline: CTaskComplexSeekEntity::CreateSubTask (script9.cpp) inlines it, and others call a copy (5ff940)
     CTaskSimpleCarDriveTimed(CVehicle* pTargetVehicle, const int iTime) : CTaskSimpleCarDrive(pTargetVehicle, NULL, false), m_iTime(iTime) {}
     // every virtual is inline, as in Android's: script10.cpp's copies (46f570 to 46f690) are the original's
     virtual ~CTaskSimpleCarDriveTimed() {}

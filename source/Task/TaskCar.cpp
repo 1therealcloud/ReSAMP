@@ -316,7 +316,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed* pPed)
             pSubTask = new CTaskSimplePickUpBike(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
             break;
         case CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT:
-            if (pPed && pPed->IsPlayer() && !CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText)
+            if (pPed && !CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText)
             {
                 CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText = true;
             }
@@ -400,12 +400,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed* pPed)
                     }
                 }
 
-                if (pPed->IsPlayer() && !pPed->m_nPedFlags.bInVehicle && m_pTargetVehicle && m_pTargetVehicle->pDriver && !m_bQuitAfterOpeningDoor)
-                {
-                    if (m_fCruiseSpeed >= 0.0f)
-                        m_pTargetVehicle->AutoPilot.CruiseSpeed = m_fCruiseSpeed;
-                }
-                else if (!pPed->IsPlayer() && pPed->m_nPedFlags.bInVehicle && m_pTargetVehicle)
+                if (!pPed->m_nPedFlags.bInVehicle && m_pTargetVehicle && m_pTargetVehicle->pDriver && !m_bQuitAfterOpeningDoor)
                 {
                     if (m_fCruiseSpeed >= 0.0f)
                         m_pTargetVehicle->AutoPilot.CruiseSpeed = m_fCruiseSpeed;
@@ -480,17 +475,9 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     m_iTargetDoorOppositeToFlag = ComputeTargetDoorOppositeToFlag();
                     if (CCarEnterExit::IsCarDoorInUse(*m_pTargetVehicle, m_iTargetDoor, m_iTargetDoorOppositeToFlag))
                     {
-                        if (pPed->IsPlayer())
-                        {
-                            pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
-                            pPed->SetMoveState(PEDMOVE_STILL);
-                            ((CPlayerPed*)pPed)->SetRealMoveAnim();
-                        }
-                        else
-                        {
-                            pPed->SetMoveState(PEDMOVE_STILL);
-                            pPed->SetMoveAnim();
-                        }
+                        pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+                        pPed->SetMoveState(PEDMOVE_STILL);
+                        ((CPlayerPed*)pPed)->SetRealMoveAnim();
                         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE, pPed);
                         break;
                     }
@@ -550,14 +537,10 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                 break;
             case CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE:
             case CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP:
-                if ((!pPed->IsPlayer() && m_pTargetVehicle->GetMoveSpeed().Magnitude2D() > CCarEnterExit::ms_fMaxSpeed_CanDragPedOut) ||
-                    (pPed->IsPlayer() && m_pTargetVehicle->GetMoveSpeed().Magnitude2D() > CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut))
+                if (m_pTargetVehicle->GetMoveSpeed().Magnitude2D() > CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut)
                 {
                     pPed->SetUsesCollision(true);
-                    if (pPed->IsPlayer())
-                        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-                    else
-                        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP, pPed);
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
                 }
                 else if (m_bQuitAfterOpeningDoor)
                 {
@@ -629,7 +612,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
             case CTaskTypes::TASK_SIMPLE_CAR_GET_IN:
             {
                 bool bSwingDoor = false;
-                if (m_bAsDriver && pPed->IsPlayer() && m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
+                if (m_bAsDriver && m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
                     m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_HELI)
                 {
                     // pedal to the floor: leave the door swinging rather than close it
@@ -752,7 +735,7 @@ CTask* CTaskComplexEnterCar::ControlSubTask(CPed* pPed)
 {
     CTask* pReturnSubTask = m_pSubTask;
 
-    if (pPed->IsPlayer() && !m_bQuitAfterDraggingPedOut && m_pTargetVehicle && CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iEnterCarStartTime, m_pSubTask))
+    if (!m_bQuitAfterDraggingPedOut && m_pTargetVehicle && CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iEnterCarStartTime, m_pSubTask))
     {
 
         CPed* pTempDraggedPed = NULL;
@@ -771,20 +754,17 @@ CTask* CTaskComplexEnterCar::ControlSubTask(CPed* pPed)
     }
     else
     {
-        if (m_bAsDriver || pPed->IsPlayer())
+        switch (m_pSubTask->GetTaskType())
         {
-            switch (m_pSubTask->GetTaskType())
-            {
-                case CTaskTypes::TASK_NONE:
-                case CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER:
-                case CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL:
-                case CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE:
-                    if (pPed->IsPlayer() && CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iEnterCarStartTime, m_pSubTask))
-                    {
-                        pReturnSubTask = NULL;
-                    }
-                    break;
-            }
+            case CTaskTypes::TASK_NONE:
+            case CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER:
+            case CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL:
+            case CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE:
+                if (CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iEnterCarStartTime, m_pSubTask))
+                {
+                    pReturnSubTask = NULL;
+                }
+                break;
         }
     }
 
@@ -802,14 +782,10 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* pPed)
 {
     CTask* pNextSubTask = NULL;
 
-    if ((!pPed->IsPlayer() && m_pTargetVehicle->GetMoveSpeed().Magnitude2D() > CCarEnterExit::ms_fMaxSpeed_CanDragPedOut) ||
-        (pPed->IsPlayer() && m_pTargetVehicle->GetMoveSpeed().Magnitude2D() > CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut))
+    if (m_pTargetVehicle->GetMoveSpeed().Magnitude2D() > CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut)
     {
         pPed->SetUsesCollision(true);
-        if (pPed->IsPlayer())
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-        else
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP, pPed);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
     }
     else if (m_bQuitAfterOpeningDoor)
     {
@@ -987,7 +963,7 @@ void CTaskComplexEnterCar::PrepareVehicleForPedEnter(CPed* pPed)
 {
     if (m_pTargetVehicle->AutoPilot.CruiseSpeed > 0)
         m_fCruiseSpeed = m_pTargetVehicle->AutoPilot.CruiseSpeed;
-    if (pPed->IsPlayer() && CCarEnterExit::CarHasDoorToOpen(*m_pTargetVehicle, m_iTargetDoor) && !CCarEnterExit::CarHasOpenableDoor(*m_pTargetVehicle, m_iTargetDoor, *pPed))
+    if (CCarEnterExit::CarHasDoorToOpen(*m_pTargetVehicle, m_iTargetDoor) && !CCarEnterExit::CarHasOpenableDoor(*m_pTargetVehicle, m_iTargetDoor, *pPed))
         m_pTargetVehicle->AutoPilot.CruiseSpeed = m_pTargetVehicle->AutoPilot.CruiseSpeed;
     else
         m_pTargetVehicle->AutoPilot.CruiseSpeed = 0;
@@ -1318,7 +1294,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pPed, const int iPriority, const 
                     CEntity* pTestEntity;
                     if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE && m_pTargetVehicle->m_vecMoveSpeed.Magnitude() > LEAVE_CAR_PLANE_MOVING_SPEED)
                         fDoFallFrontBlend = 8.0f;
-                    else if (pPed->IsPlayer() && !CWorld::ProcessVerticalLine(pPed->GetPosition(), LEAVE_CAR_PARACHUTE_GROUND_TEST_Z, TestColPoint, pTestEntity, true, false, false,
+                    else if (!CWorld::ProcessVerticalLine(pPed->GetPosition(), LEAVE_CAR_PARACHUTE_GROUND_TEST_Z, TestColPoint, pTestEntity, true, false, false,
                                                                               false, true, false, NULL))
                         fDoFallFrontBlend = 8.0f;
                 }
@@ -1350,10 +1326,7 @@ CTask* CTaskComplexLeaveCar::CreateSubTask(const int iSubTaskType, CPed* pPed)
                 pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::DONT_WAIT);
             else if (m_bSensibleLeaveCar)
             {
-                if (pPed->IsPlayer())
-                    pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::SLOW_ENOUGH_TO_STEP_OR_JUMP);
-                else
-                    pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::SLOW_ENOUGH_TO_STEP);
+                pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::SLOW_ENOUGH_TO_STEP_OR_JUMP);
             }
             else
                 pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::DONT_WAIT);
@@ -1600,7 +1573,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* pPed)
 
 CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* pPed)
 {
-    if ((pPed->GetPedState() == PED_ARRESTED || pPed->m_nPedFlags.bIsBeingArrested) && pPed->IsPlayer())
+    if (pPed->GetPedState() == PED_ARRESTED || pPed->m_nPedFlags.bIsBeingArrested)
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
     if (!pPed->m_nPedFlags.bInVehicle)
     {
@@ -1609,13 +1582,8 @@ CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* pPed)
     }
     if (m_pTargetVehicle->pDriver == pPed)
     {
-        if (!pPed->IsPlayer())
-            pPed->SetRadioStation();
-        else
-        {
-            if (pPed->m_pMyVehicle)
-                pPed->m_pMyVehicle->m_VehicleAudioEntity.PlayerAboutToExitVehicleAsDriver();
-        }
+        if (pPed->m_pMyVehicle)
+            pPed->m_pMyVehicle->m_VehicleAudioEntity.PlayerAboutToExitVehicleAsDriver();
     }
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_BOAT, pPed);
@@ -1642,12 +1610,7 @@ void CTaskComplexLeaveCar::PrepareVehicleForPedExit(CPed* pPed)
     m_pTargetVehicle->SetGettingOutFlags(nDoorFlags);
     m_nNumGettingInSet = 1;
     m_pTargetVehicle->m_nNumGettingIn++;
-    if (m_pTargetVehicle->pDriver && !m_pTargetVehicle->pDriver->IsPlayer() && pPed == m_pTargetVehicle->pDriver && m_bSensibleLeaveCar)
-    {
-        m_pTargetVehicle->AutoPilot.CruiseSpeed = 0;
-        m_pTargetVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-    }
-    if (pPed->IsPlayer() && pPed == m_pTargetVehicle->pDriver)
+    if (pPed == m_pTargetVehicle->pDriver)
         m_pTargetVehicle->SetStatus(STATUS_PLAYER_DISABLED);
 }
 
@@ -1859,7 +1822,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
         pPed->m_nPedFlags.bTestForShotInVehicle = true;
     }
 
-    if (pPed->IsPlayer() && m_pTargetVehicle->pDriver == pPed)
+    if (m_pTargetVehicle->pDriver == pPed)
     {
         CPad* pPad = ((CPlayerPed*)pPed)->GetPadFromPlayer();
 
@@ -1938,7 +1901,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
     // a passenger of the player's remarks on the driving, every 16384 frames (staggered by ped)
     if ((CTimer::m_FrameCounter + pPed->RandomSeed) % CAR_DRIVE_PASSENGER_REMARK_FRAMES == 0)
     {
-        if (m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver != pPed && m_pTargetVehicle->pDriver->IsPlayer())
+        if (m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver != pPed)
         {
             if (m_pTargetVehicle->m_vecMoveSpeed.Magnitude2D() > CAR_DRIVE_PASSENGER_FAST_SPEED)
                 pPed->Say(CONTEXT_GLOBAL_CAR_FAST, 0, 1.0f, false, false, false);

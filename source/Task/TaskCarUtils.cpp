@@ -905,7 +905,7 @@ CTaskUtilityLineUpPedWithCar::~CTaskUtilityLineUpPedWithCar() {}
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CAnimBlendAssociation* pAnim)
 {
     CVector vecOffset;
-    float fTotalTime, fCurrTime;
+    float fTotalTime;
     float fTimeleft, fBlendDelta, fTimeStep;
     float fXBlend, fZBlend;
     // never used
@@ -1166,7 +1166,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
     else if (m_nZFlag == 0)
         vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
 
-    if (CTimer::GetTimeInMilliseconds() < m_iBlendTime)
+    if (CTimer::GetTimeInMilliseconds() < (uint32)m_iBlendTime)
     {
         CVector vecDiffToBlend;
         float fDesiredHeading = CGeneral::LimitRadianAngle(pPed->m_fDesiredHeading);
@@ -1574,10 +1574,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, 
 
             if (CMaths::Abs(f2PedHeading) < PI / 6.0f)
             {
-                if ((ped.IsPlayer() && ped.GetPlayerData()->m_moveBlendRatio > NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND && iDoor == 0) ||
-                    (!ped.IsPlayer() && ped.GetPedType() != PEDTYPE_COP && ped.GetMoveState() == PEDMOVE_RUN && ped.m_pPedStats->m_nTemper > NEAREST_DOOR_WINDSCREEN_MIN_TEMPER &&
-                     iDoor == 0) ||
-                    iDoor == CAR_WINDSCREEN)
+                if ((ped.GetPlayerData()->m_moveBlendRatio > NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND && iDoor == 0) || iDoor == CAR_WINDSCREEN)
                 {
                     if (IsRoomForPedToLeaveCar(vehicle, CAR_WINDSCREEN, pvecJackingDriverDoor))
                     {

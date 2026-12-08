@@ -36,16 +36,13 @@
 #define CAR_SET_PED_OUT_TEST_OFFSET_Z 0.2f
 #define CAR_SET_PED_OUT_TEST_RADIUS 0.4f
 #define CAR_SET_PED_OUT_SIDE_STAND_SPEED 0.1
-#define CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME 999999
 
 // Being dragged out: the anim time (s) the ped and car unlink, and the jacker's anim time a bike rider falls at. Then
 // CTaskSimpleSetPedAsAutoDriver's cruise speed, CTaskComplexGoToBoatSteeringWheel's retarget distance, and
 // CTaskSimpleCreateCarAndGetIn's give-up time (ms) without a path node (its search has no cutoff: PF_HUGE_DIST)
 #define SLOW_BE_DRAGGED_OUT_UNLINK_TIME 1.7f
 #define BIKE_JACKED_DRAG_TIME 0.3f
-#define SET_PED_AS_AUTO_DRIVER_CRUISE_SPEED 10
 #define GO_TO_BOAT_STEERING_WHEEL_TARGET_MOVED 0.2f
-#define CREATE_CAR_NO_NODE_GIVE_UP_TIME 2000
 
 class CPointRoute;
 class CTaskSimpleGoToPoint;
@@ -168,7 +165,6 @@ class CTaskSimpleCarOpenDoorFromOutside : public CTaskSimple
     CVehicle* m_pTargetVehicle;               // 0x10
     int m_iTargetDoor;                        // 0x14
     bool m_bQuitAfterOpeningDoor;             // 0x18
-    bool m_bHasSetCanPlayerExitCarFlag;       // 0x19
     CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x1c
     float m_fDoorStartRatio;                  // 0x20
 public:
