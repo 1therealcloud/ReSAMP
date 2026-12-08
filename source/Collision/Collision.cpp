@@ -1,4 +1,5 @@
 #include "Collision.h"
+#include "ColBvh.h"
 
 #include "../Core/Camera.h"
 #include "../Core/SurfaceTable.h"
@@ -104,6 +105,9 @@ void CCollision::Shutdown()
 }
 
 void CCollision::Update() {}
+
+// optimisation: the triangles a tree found, for the test that asked
+static uint16 s_aNearTriangles[32768];
 
 void CCollision::CalculateTrianglePlanes(CColModel* pModel)
 {
@@ -1387,8 +1391,12 @@ bool CCollision::TestLineOfSight(const CColLine& line, const CMatrix& mat, CColM
 
     CalculateTrianglePlanes(pColData);
 
-    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
+    // optimisation: only the triangles the tree finds along the line, in the same order
+    const CColTriangleBvh* pBvh = pColData->GetTriangleBvh();
+    int32 nTriangles = pBvh ? pBvh->FindNearLine(lineTransform, s_aNearTriangles) : pColData->m_nNoOfTriangles;
+    for (int32 k = 0; k < nTriangles; k++)
     {
+        int32 i = pBvh ? s_aNearTriangles[k] : k;
         if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)) ||
             (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)))
             continue;
@@ -1438,8 +1446,12 @@ bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CC
 
     CalculateTrianglePlanes(pColData);
 
-    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
+    // optimisation: only the triangles the tree finds along the line, in the same order
+    const CColTriangleBvh* pBvh = pColData->GetTriangleBvh();
+    int32 nTriangles = pBvh ? pBvh->FindNearLine(lineTransform, s_aNearTriangles) : pColData->m_nNoOfTriangles;
+    for (int32 k = 0; k < nTriangles; k++)
     {
+        int32 i = pBvh ? s_aNearTriangles[k] : k;
         if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
             continue;
         if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
@@ -1509,8 +1521,12 @@ bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, C
     CalculateTrianglePlanes(pColData);
     TempStoredPoly.bValidPolyStored = false;
 
-    for (i = 0; i < pColData->m_nNoOfTriangles; i++)
+    // optimisation: only the triangles the tree finds along the line, in the same order
+    const CColTriangleBvh* pBvh = pColData->GetTriangleBvh();
+    int32 nTriangles = pBvh ? pBvh->FindNearLine(TempLine, s_aNearTriangles) : pColData->m_nNoOfTriangles;
+    for (int32 k = 0; k < nTriangles; k++)
     {
+        i = pBvh ? s_aNearTriangles[k] : k;
         if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
             continue;
 
@@ -1660,7 +1676,37 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     int32 nNoOfTriangleIndicesB = 0;
     if (pColDataB->m_nNoOfTriangles)
     {
-        if (pColDataB->m_useColModelSections)
+        const CColTriangleBvh* pBvh = pColDataB->GetTriangleBvh();
+        if (pColDataB->m_useColModelSections && pBvh && pBvh->AreSectionsInOrder())
+        {
+            // optimisation: the tree's triangles near the sphere, met section by section as the walk below meets them:
+            // a section's box decides for its triangles, and a full list stops only the rest of that section
+            int32 nNear = pBvh->FindNearSphere(sphereBoundA, s_aNearTriangles);
+            int32 nSections = pColDataB->GetNoOfColModelSections();
+            int32 section = -1;
+            bool bSectionOpen = false;
+            for (int32 k = 0; k < nNear; k++)
+            {
+                j = s_aNearTriangles[k];
+                while (section + 1 < nSections && pColDataB->GetColModelSection(section + 1).startIndex <= j)
+                {
+                    section++;
+                    bSectionOpen = TestSphereBox(sphereBoundA, pColDataB->GetColModelSection(section).bb);
+                }
+                if (section < 0 || j > pColDataB->GetColModelSection(section).endIndex || !bSectionOpen)
+                    continue;
+
+                if (TestSphereTriangle(sphereBoundA, pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[j], pColDataB->m_pTrianglePlaneArray[j]))
+                {
+                    aTriangleIndicesB[nNoOfTriangleIndicesB] = j;
+                    nNoOfTriangleIndicesB++;
+
+                    if (nNoOfTriangleIndicesB >= MAX_COLMODEL_TEST_TRIANGLES - 1)
+                        bSectionOpen = false;
+                }
+            }
+        }
+        else if (pColDataB->m_useColModelSections)
         {
             for (i = 0; i < pColDataB->GetNoOfColModelSections(); i++)
             {
@@ -1678,6 +1724,23 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
                                 break;
                         }
                     }
+                }
+            }
+        }
+        else if (pBvh)
+        {
+            // optimisation: only the triangles the tree finds near the sphere, in the same order
+            int32 nNear = pBvh->FindNearSphere(sphereBoundA, s_aNearTriangles);
+            for (int32 k = 0; k < nNear; k++)
+            {
+                i = s_aNearTriangles[k];
+                if (TestSphereTriangle(sphereBoundA, pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[i], pColDataB->m_pTrianglePlaneArray[i]))
+                {
+                    aTriangleIndicesB[nNoOfTriangleIndicesB] = i;
+                    nNoOfTriangleIndicesB++;
+
+                    if (nNoOfTriangleIndicesB >= MAX_COLMODEL_TEST_TRIANGLES - 1)
+                        break;
                 }
             }
         }

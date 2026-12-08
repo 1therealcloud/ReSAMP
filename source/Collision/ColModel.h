@@ -12,6 +12,7 @@
 
 class CColTriangle;
 class CColTrianglePlane;
+class CColTriangleBvh;
 
 // a collision record's four-character tag, read as a little-endian word: its version. Real names unknown: Android has
 // the literals
@@ -164,6 +165,8 @@ public:
     void RemoveTrianglePlanes();
     void SetLinkPtr(CLink<CCollisionData*>* pLink);
     CLink<CCollisionData*>* GetLinkPtr();
+    // optimisation: the triangles' tree, kept after the link pointer; null with no planes or few triangles
+    CColTriangleBvh* GetTriangleBvh();
     // the count and the sections come right before the triangles here
     int32 GetNoOfColModelSections()
     {

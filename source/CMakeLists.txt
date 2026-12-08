@@ -88,6 +88,7 @@ add_executable(gta_sa WIN32
 	Clothes/ClothesBuilder.cpp
 	Collision/ColAccel.cpp
 	Collision/ColBox.cpp
+	Collision/ColBvh.cpp
 	Collision/ColLine.cpp
 	Collision/Collision.cpp
 	Collision/CollisionPlugin.cpp
