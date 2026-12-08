@@ -2026,8 +2026,12 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
         {
             CalculateTrianglePlanes(&colModelA);
 
-            for (i = 0; i < pColDataA->m_nNoOfTriangles; i++)
+            // optimisation: only the triangles the tree finds near B's sphere, in the same order
+            const CColTriangleBvh* pBvhA = pColDataA->GetTriangleBvh();
+            int32 nTrianglesA = pBvhA ? pBvhA->FindNearSphere(sphereBoundB, s_aNearTriangles) : pColDataA->m_nNoOfTriangles;
+            for (int32 k = 0; k < nTrianglesA; k++)
             {
+                i = pBvhA ? s_aNearTriangles[k] : k;
                 if (TestSphereTriangle(sphereBoundB, pColDataA->m_pTriCompressedVectorArray, pColDataA->m_pTriangleArray[i], pColDataA->m_pTrianglePlaneArray[i]))
                 {
                     aTriangleIndicesA[nNoOfTriangleIndicesA] = i;
