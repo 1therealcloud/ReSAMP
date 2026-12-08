@@ -421,54 +421,6 @@ void CPathFind::DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress S
     }
 }
 
-float CPathFind::CalcRoadDensity(float TestX, float TestY)
-{
-    float DensityCount = 0.0f;
-    int32 Region, Node, Link;
-    int32 DbgNodesInArea = 0;
-    float DeltaX, DeltaY, Length;
-    CPathNode *pNode, *pOtherNode;
-    CNodeAddress OtherNode;
-
-    for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-    {
-        if (pNodes[Region])
-        {
-            for (Node = 0; Node < NumNodesCarNodes[Region]; Node++)
-            {
-                pNode = &pNodes[Region][Node];
-                if (CMaths::Abs(pNode->GetCoors().x - TestX) < PF_ROAD_DENSITY_RANGE && CMaths::Abs(pNode->GetCoors().y - TestY) < PF_ROAD_DENSITY_RANGE)
-                {
-                    if (pNode->NumberAdjNodes)
-                    {
-                        for (Link = 0; Link < pNode->NumberAdjNodes; Link++)
-                        {
-                            OtherNode = pAdjacentNodes[Region][pNode->IndexAdjacentNodes + Link];
-                            if (IsRegionLoaded(OtherNode))
-                            {
-                                pOtherNode = FindNodePointer(OtherNode);
-
-                                DeltaX = pNode->GetCoors().x - pOtherNode->GetCoors().x;
-                                DeltaY = pNode->GetCoors().y - pOtherNode->GetCoors().y;
-                                Length = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY);
-
-                                CLinkAddress AdjacentLink = pAdjacentLinks[Region][pNode->IndexAdjacentNodes + Link];
-                                if (IsRegionLoaded(AdjacentLink))
-                                {
-                                    DensityCount += Length * FindLinkPointer(AdjacentLink)->LanesTo;
-                                    DensityCount += Length * FindLinkPointer(AdjacentLink)->LanesFro;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return DensityCount / PF_ROAD_DENSITY_SCALE;
-}
-
 void CPathFind::RemoveNodeFromList(CPathNode* pNode)
 {
     pNode->GetPrevious()->SetNext(pNode->GetNext());

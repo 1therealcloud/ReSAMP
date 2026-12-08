@@ -51,10 +51,6 @@
 #define PF_CLEAR_LIST_MARGIN 50
 #define PF_NEIGHBOURS_DONE 29030
 
-// CalcRoadDensity: the square round the point whose car nodes count, and the lane length that makes a density of 1
-#define PF_ROAD_DENSITY_RANGE 80.0f
-#define PF_ROAD_DENSITY_SCALE 2500.0f
-
 // The closest-node searches: the scale on a node's distance, the weight of its height difference and of its distance
 // to its links, how far out (in rings of regions) FindNodeClosestToCoors looks and the nodes Find2NodesForCarCreation
 // takes
@@ -342,7 +338,6 @@ public:
                                         bool bBoatNodes, bool bIgnoreInteriors);
     int32 FindNodeNearCoors(CVector, uint8, float, float);
     uint8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);
-    float CalcRoadDensity(float TestX, float TestY);
     void SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, bool bBackToOriginal);
     void SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bBackToOriginal);
     void SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, int32 Region,

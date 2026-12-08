@@ -74,7 +74,6 @@ void CPlayerInfo::Clear()
 
     Score = DisplayScore = 0;
     PlayerState = PLAYERSTATE_PLAYING;
-    RoadDensityAroundPlayer = 1.0f;
 
     m_bTryingToExitCar = false;
     vehicle_time_counter = CTimer::GetTimeInMilliseconds();
@@ -736,21 +735,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
         StreamParachuteWeapon(true);
     else if (m_bParachuteReferenced)
         StreamParachuteWeapon(false);
-
-    if (!(CTimer::m_FrameCounter & 0xf))
-    {
-        if (pPed->m_nPedFlags.bInVehicle)
-        {
-            RoadDensityAroundPlayer = ThePaths.CalcRoadDensity(pPed->m_pMyVehicle->GetPosition().x, pPed->m_pMyVehicle->GetPosition().y);
-        }
-        else
-        {
-            RoadDensityAroundPlayer = ThePaths.CalcRoadDensity(pPed->GetPosition().x, pPed->GetPosition().y);
-        }
-    }
-    RoadDensityAroundPlayer = (RoadDensityAroundPlayer - 1.0f) * 0.6f + 1.0f;
-    RoadDensityAroundPlayer = MAX(0.5f, RoadDensityAroundPlayer);
-    RoadDensityAroundPlayer = MIN(1.45f, RoadDensityAroundPlayer);
 
     // ME (#3296): libGTASA's CoopPassenger is mobile's co-op test here (`!TheCamera.IsTargetingActive(pPed) ||
     // CoopPassenger`, Android's text); PC tests the pad's target button (rvn2, 2026-11-21)

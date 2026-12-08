@@ -123,7 +123,6 @@ public:
     float fBestBikeWheelieDistM;           // 0x124
     uint32 nBestBikeStoppieTimeMs;         // 0x128
     float fBestBikeStoppieDistM;           // 0x12c
-    float RoadDensityAroundPlayer;         // 0x134
     uint8 MaxHealth;                       // 0x14f
     uint8 MaxArmour;                       // 0x150
     bool bCanDoDriveBy;                    // 0x153
