@@ -34,7 +34,6 @@ void CMBlur::MotionBlurRender(rw::Camera* camera, uint32 m_BlurRed, uint32 m_Blu
 
 rw::bool32 CMBlur::MotionBlurOpen(rw::Camera* camera)
 {
-    rw::Rect rect;
 
     return TRUE;
 }

@@ -125,7 +125,6 @@ void CClumpModelInfo::SetClump(rw::Clump* pClump)
             return;
         }
 
-        rw::Frame* pFrame; // unused
 
         rw::Atomic* pAtomic = GetFirstAtomic(pClump);
         rw::Geometry* pGeom = pAtomic->geometry;

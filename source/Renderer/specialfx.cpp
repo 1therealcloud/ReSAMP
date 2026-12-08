@@ -305,7 +305,6 @@ void C3dMarkers::DirectionArrowsDraw()
 
             pClump->render();
 
-            rw::V3d scale;
             matrix.Scale(0.8f);
 
             matrix.UpdateRW();
@@ -2083,7 +2082,6 @@ void CCheckpoints::Update()
 
 void CCheckpoints::Render()
 {
-    CCheckpoint* pCP;
 
     for (int32 i = 0; i < MAX_NUM_CHECKPOINTS; i++)
     {

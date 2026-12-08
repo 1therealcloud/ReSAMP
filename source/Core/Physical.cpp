@@ -332,7 +332,6 @@ void CPhysical::ApplyTurnForce(CVector vecForce, CVector vecOffset)
         return;
 
     CVector vecCOM(0.0f, 0.0f, 0.0f);
-    float fTurnMass; // unused
     if (!m_nPhysicalFlags.bHangingPhysics)
         vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
 
@@ -625,7 +624,6 @@ bool CPhysical::ApplySoftCollision(CEntity* pEntity, CColPoint& colPoint, float&
 
     float fSpeedAlongNormal = DotProduct(vecSpeed, vecCollisionNormal);
 
-    float fTurnMass; // unused
     CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
     if (m_nPhysicalFlags.bHangingPhysics)
         vecCOM = CVector(0.0f, 0.0f, 0.0f);
@@ -2098,7 +2096,6 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
     float Vcog;
     float E;
     float Mb, Ma;
-    float TurnMassA, TurnMassB;
     float MassMultA = 1.0f;
     float MassMultB = 1.0f;
     bool bThisStandingOnPhysical = false;
@@ -3592,7 +3589,6 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector* pSectorList)
     int32 count = 2;
     float fImpulseMagnitudeA = -1.0f, fImpulseMagnitudeB = -1.0f;
     int32 nNoOfCollisions, i = 0;
-    uint8 nAllHalfSpeedCollisions;
     bool bSwitchOffCol = false;
 
     if (!GetUsesCollision())

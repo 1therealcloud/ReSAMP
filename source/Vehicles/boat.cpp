@@ -310,7 +310,6 @@ void CBoat::PreRender()
 
 void CBoat::SetupModelNodes()
 {
-    CVehicleModelInfo* pModelInfo;
 
     for (int32 i = 0; i < MAX_BOAT_NODES; i++)
         m_aBoatNodes[i] = NULL;

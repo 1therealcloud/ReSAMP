@@ -225,6 +225,7 @@ public:
         m_nCollisionDamageEffect = nEffect;
     }
     static void operator delete(void* pVoid);
+    static void operator delete(void* pVoid, int32 index);
     virtual bool SetupLighting();
     virtual void RemoveLighting(bool reset);
     virtual void CreateRwObject();

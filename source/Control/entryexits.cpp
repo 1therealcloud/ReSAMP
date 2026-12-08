@@ -117,7 +117,6 @@ void CEntryExitManager::Update()
 
         CPtrNode* pLinkNode = Found.GetHeadPtr();
         CEntryExit* pEntryExit;
-        bool bInEntryExit;
 
         while (pLinkNode)
         {
@@ -371,7 +370,8 @@ int32 CEntryExitManager::GetEntryExitIndex(const char* pName, uint8 flagsSet, ui
 
 void CEntryExitManager::LinkEntryExit(CEntryExit* pEntryExit)
 {
-    int32 index = GetEntryExitIndex(pEntryExit->cTitle, EEFLAG_ENABLED, EEFLAG_LINK_TO_PAIR);
+    // the original passes EEFLAG_ENABLED, which the byte parameter truncates to 0: no flag is required
+    int32 index = GetEntryExitIndex(pEntryExit->cTitle, 0, EEFLAG_LINK_TO_PAIR);
     CEntryExit* pOtherEE;
 
     if (index != -1)

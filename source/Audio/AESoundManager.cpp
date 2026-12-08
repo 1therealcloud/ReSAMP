@@ -750,7 +750,7 @@ void CAESoundManager::Service()
 
                     AEAudioHardware.PlaySound(
                         m_AudioHardwareHandle, NextPotentialPhysicalSlot, pSoundPlaying->GetSoundID(), pSoundPlaying->m_BankSlotID, pSoundPlaying->m_nPlayTime,
-                        pSoundPlaying->GetFrontEnd() | (pSoundPlaying->GetStartPercentage() * 8) | (pSoundPlaying->GetMusicMastered() * 16) | (pSoundPlaying->GetUnduckable() * 4) |
+                        (int32)pSoundPlaying->GetFrontEnd() | (pSoundPlaying->GetStartPercentage() * 8) | (pSoundPlaying->GetMusicMastered() * 16) | (pSoundPlaying->GetUnduckable() * 4) |
                             (pSoundPlaying->GetUncompressable() * 2) | (pSoundPlaying->GetRolledOff() * 64) | (pSoundPlaying->GetSmoothDucking() * 128) |
                             (pSoundPlaying->GetForcedFront() * 256) | ((pSoundPlaying->GetFrontEnd() && pSoundPlaying->GetUnpausable()) * 512),
                         pSoundPlaying->GetRelativeFrequency());

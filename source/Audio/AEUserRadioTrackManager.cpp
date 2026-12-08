@@ -92,7 +92,7 @@ bool CUserTracksStuff::readSaUtraxDat()
         CFileMgr::CloseFile(file);
         return false;
     }
-    m_nNumTracks = (uint32)size / sizeof(tUserTrackInfo);
+    m_nNumTracks = (uint16)((uint32)size / sizeof(tUserTrackInfo));
     m_pTrackInfo = (tUserTrackInfo*)CMemoryMgr::Malloc(size, 0);
     CFileMgr::Read(file, (char*)m_pTrackInfo, size);
     CFileMgr::CloseFile(file);

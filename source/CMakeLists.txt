@@ -375,7 +375,7 @@ if(WIN32)
 	target_sources(gta_sa PRIVATE win/gta_sa.rc)
 endif()
 
-set_target_properties(gta_sa PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+set_target_properties(gta_sa PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_precompile_headers(gta_sa PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${GTA_SRC_DIR}/stdafx.h>)
 
 # its mixer thread shares the game's one core, so optimised in debug too
@@ -395,7 +395,7 @@ if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_ CURL_STATICLIB)
 	target_link_libraries(gta_sa PRIVATE iconv legacy_stdio_definitions winmm ws2_32 crypt32 secur32 bcrypt iphlpapi imm32 setupapi version cfgmgr32 psapi)
 	if(MSVC)
-		target_compile_options(gta_sa PRIVATE /W0)
+		target_compile_options(gta_sa PRIVATE /W3)
 	endif()
 	set_target_properties(gta_sa PROPERTIES
 		VS_DEBUGGER_WORKING_DIRECTORY "${GTA_GAME_DIR}"

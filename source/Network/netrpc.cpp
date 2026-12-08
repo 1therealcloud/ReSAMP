@@ -510,7 +510,7 @@ static void ClientCheck(RPCParameters* p)
         case 5: // gta_sa.exe memory: our image is not the original's, so this only hashes what is mapped there
             if (dwArg < 0x400000 || dwArg > 0x856E00)
                 return;
-            byteResult = ChecksumMemory((void*)dwArg, wOffset, wLength);
+            byteResult = ChecksumMemory((void*)(uintptr_t)dwArg, wOffset, wLength);
             SendClientCheckResponse(5, dwArg, byteResult);
             break;
         case 0x45: // samp.dll memory

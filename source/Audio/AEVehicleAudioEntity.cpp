@@ -697,7 +697,7 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
     CAESound LocalSound;
     int16 SoundID;
     float fEventVolume;
-    float fVolume, fLinearVolume;
+    float fVolume;
     float fRatio;
     int16 nStartPercent = 0;
     float fFrequency;
@@ -2669,7 +2669,6 @@ int16 CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(int16 SoundType, flo
     CAESound LocalSound;
     float ACStartPercent;
     float Volume;
-    float ACStopPercent;
     float ACRestartRatio;
 
     if (m_DummySlot == -1)
@@ -3933,7 +3932,6 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams& VehicleParam
     float fLinearVolume = 0.0f;
     float fMaxVolume = AE_VOLUME_SILENT;
     float fAbsVel;
-    float fRatio;
     uint8 NumContactWheels;
     float Volume = AE_VOLUME_SILENT;
     float Frequency = 1.0f;
@@ -4488,9 +4486,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams& vp)
     CAutomobile* pAutomobile;
     float xy_normalised;
     float fSpinNorm;
-    float fSpinNorm2;
     float fSpinNormVol;
-    float fSpinNormFreq;
 
     float xy;
     float fRoll, fClimb;
@@ -4674,7 +4670,6 @@ void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams& vp)
 {
     CPlane* pPlane;
     float fSpinNorm;
-    float fSpinNorm2;
     int16 Accel;
     int16 Brake;
     bool bRecording;
@@ -4710,9 +4705,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
     CPlane* pPlane;
     float xy_normalised;
     float fSpinNorm;
-    float fSpinNorm2;
     float fSpinNormVol;
-    float fSpinNormFreq;
 
     float xy;
     float fRoll, fClimb;
@@ -4899,9 +4892,7 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
     CPlane* pPlane;
 
     float fSpinNorm;
-    float fSpinNorm2;
     float fSpinNormVol;
-    float fSpinNormFreq;
     int16 Accel;
     int16 Brake;
 
@@ -4912,7 +4903,7 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
     int16 i;
     float Frequency;
 
-    float FrontVolume, FrontLinearVolume;
+    float FrontVolume;
     float DistantVolume, DistantLinearVolume;
 
     CVector PositionRelativeToCamera;
@@ -5020,7 +5011,6 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams& vp)
     CAutomobile* pAutomobile;
     float xy_normalised;
     float fSpinNorm;
-    float fSpinNorm2;
     float fSpinNormVol;
     float fSpinNormFreq;
 
@@ -5139,7 +5129,6 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams& vp)
     CAutomobile* pAutomobile;
     float xy_normalised;
     float fSpinNorm;
-    float fSpinNorm2;
     float fSpinNormVol;
     float fSpinNormFreq;
 
@@ -5256,7 +5245,6 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams& vp)
     CAutomobile* pAutomobile;
     float xy_normalised;
     float fSpinNorm;
-    float fSpinNorm2;
     float fSpinNormVol;
     float fSpinNormFreq;
 
@@ -6240,7 +6228,6 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(bool bHornOn, bool bSirenOn, bool bF
 void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams& VehicleParams)
 {
     CBoat* pBoat;
-    float fAbsGas;
     bool bPlayer;
     float TargetFreq, TargetVol;
     float fScaledEngineSpeed;
@@ -6431,7 +6418,6 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams& VehicleParam
     float fCosAngle;
 
     float fMinEngineVolume;
-    float fEngineVolumeRange;
     float fMinEngineFrequency;
     float fEngineFrequencyRange;
     float fPitchOnHill;
@@ -6980,7 +6966,6 @@ void CAEVehicleAudioEntity::ProcessDummyRCCar(cVehicleParams& vp)
 
     float fVolume;
     int16 i;
-    CAutomobile* pAutomobile;
 
     float fRatio;
 
@@ -7103,7 +7088,6 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(cVehicleParams& vp)
 {
     float fFrequency;
     float fVolume, fVolumeLinear;
-    CAutomobile* pAutomobile;
     int16 i;
     float fRatio;
 

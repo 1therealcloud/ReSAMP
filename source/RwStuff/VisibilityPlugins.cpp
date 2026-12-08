@@ -193,8 +193,6 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
     int32 boneTag;
     CPed* pPed;
     rw::Matrix* pNodeMatrix;
-    rw::Frame* pWeaponFrame;
-    rw::Matrix* pWeaponMatrix;
     rw::HAnimHierarchy* pHierarchy;
 
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
@@ -301,7 +299,7 @@ static rw::Atomic* setClumpForAllAtomicsFlagCB(rw::Atomic* pAtomic, void* data)
 
 void CVisibilityPlugins::SetClumpForAllAtomicsFlag(rw::Clump* pClump, int32 id)
 {
-    FORLIST(lnk, pClump->atomics) if (!setClumpForAllAtomicsFlagCB(rw::Atomic::fromClump(lnk), (void*)id)) break;
+    FORLIST(lnk, pClump->atomics) if (!setClumpForAllAtomicsFlagCB(rw::Atomic::fromClump(lnk), (void*)(intptr_t)id)) break;
 }
 
 void CVisibilityPlugins::ClearAtomicFlag(rw::Atomic* pAtomic, uint16 flag)
@@ -317,7 +315,7 @@ static rw::Atomic* clearClumpForAllAtomicsFlagCB(rw::Atomic* pAtomic, void* data
 
 void CVisibilityPlugins::ClearClumpForAllAtomicsFlag(rw::Clump* pClump, int32 id)
 {
-    FORLIST(lnk, pClump->atomics) if (!clearClumpForAllAtomicsFlagCB(rw::Atomic::fromClump(lnk), (void*)id)) break;
+    FORLIST(lnk, pClump->atomics) if (!clearClumpForAllAtomicsFlagCB(rw::Atomic::fromClump(lnk), (void*)(intptr_t)id)) break;
 }
 
 int32 CVisibilityPlugins::GetAtomicId(rw::Atomic* pAtomic)

@@ -1282,7 +1282,6 @@ bool CTaskComplexFallToDeath::CalcFall(CPed* pPed, int& iFallDir, bool& bOverRai
         }
 
         CColPoint cp;
-        CEntity* ent;
         CVector testpt0 = pPed->GetPosition() + CVector(0.0f, 0.0f, ms_PedChestHeightOffset) + vFallNudgeVec * ms_NearEdgeDist;
         bool bNearEdge = CWorld::GetIsLineOfSightClear(testpt0, CVector(testpt0.x, testpt0.y, testpt0.z - ms_FallVerticalDistance), true, true, false, true, false, false, false);
 

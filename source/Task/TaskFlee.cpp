@@ -212,7 +212,6 @@ void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed* pPed) const
 
 uint8 CTaskComplexSmartFleePoint::ComputeFleeDir(CPed* pPed) const
 {
-    uint8 iFleeDir; // unused
     return CGeneral::GetNodeHeadingFromVector(pPed->GetPosition().x - m_vFleePos.x, pPed->GetPosition().y - m_vFleePos.y);
 }
 
@@ -412,7 +411,6 @@ CTask* CTaskComplexSmartFleeEntity::CreateNextSubTask(CPed* pPed)
 
 CTask* CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed* pPed)
 {
-    CTask* pTask; // unused
     if (m_pFleeEntity == NULL)
         return NULL;
     if (!pPed->m_nPedFlags.bInVehicle)

@@ -108,7 +108,6 @@ rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
         uint8* pPixelData = pDirtRaster->lock(0, (rw::Raster::LOCKREAD | rw::Raster::LOCKWRITE));
 
         uint32 pixelIndex = 0;
-        float scale, invScale;
 
         // texture i fades the grunge from white (i = 0, clean) towards the full texture: each colour is i/16 of
         // the grunge's and (NUM_DIRT_TEXTURES - i)/16 of white (the alpha is left as it is)

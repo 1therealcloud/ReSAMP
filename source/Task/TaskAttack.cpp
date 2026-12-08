@@ -2541,7 +2541,7 @@ bool CTaskSimpleChoking::ProcessPed(CPed* pPed)
             m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
             m_pAnim->SetFinishCallback(DeleteAnimChokeCB, this);
             m_nTimeRemaining = CTimer::GetTimeInMilliseconds() - m_nTimeStarted;
-            m_nTimeRemaining = m_nTimeRemaining < CGeneral::GetRandomNumberInRange(CHOKING_TIRED_MIN_TIME, CHOKING_TIRED_MAX_TIME)
+            m_nTimeRemaining = m_nTimeRemaining < (uint32)CGeneral::GetRandomNumberInRange(CHOKING_TIRED_MIN_TIME, CHOKING_TIRED_MAX_TIME)
                                    ? m_nTimeRemaining
                                    : CGeneral::GetRandomNumberInRange(CHOKING_TIRED_MIN_TIME, CHOKING_TIRED_MAX_TIME);
         }

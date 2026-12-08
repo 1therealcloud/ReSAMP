@@ -655,7 +655,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 if (PlayTime > 0)
                 {
                     CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-                    if (CurrentTimeMs > m_nResprayStartTimeMs + 1900)
+                    if ((uint32)CurrentTimeMs > m_nResprayStartTimeMs + 1900)
                         pSound->StopSoundAndForget();
                 }
                 break;
@@ -663,7 +663,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 if (PlayTime > 0)
                 {
                     CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-                    if (CurrentTimeMs > m_nLastFrontendTimerCountTimeMs + 100)
+                    if ((uint32)CurrentTimeMs > m_nLastFrontendTimerCountTimeMs + 100)
                         pSound->StopSoundAndForget();
                 }
                 break;

@@ -1348,7 +1348,7 @@ void CPed::ProcessControl()
 
     if (m_nGunFlashBlendAmount > 0)
     {
-        if (m_nGunFlashBlendAmount > m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds())
+        if ((uint32)m_nGunFlashBlendAmount > m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds())
             m_nGunFlashBlendAmount -= m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds();
         else
             m_nGunFlashBlendAmount = 0;
@@ -1356,7 +1356,7 @@ void CPed::ProcessControl()
 
     if (m_nGunFlashBlendAmount2 > 0)
     {
-        if (m_nGunFlashBlendAmount2 > m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds())
+        if ((uint32)m_nGunFlashBlendAmount2 > m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds())
             m_nGunFlashBlendAmount2 -= m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds();
         else
             m_nGunFlashBlendAmount2 = 0;
@@ -2036,7 +2036,6 @@ void CPed::PlayFootSteps()
             rightFootLanded += 0.2f;
         }
 
-        float rightFootDown;
 
         if (bThisPedIsSkater)
         {
@@ -2685,7 +2684,6 @@ bool CPed::DoGunFlash(int32 nDuration, bool bLHand)
     {
         float fAngle = CGeneral::GetRandomNumberInRange(-360.0f, 360.0f);
         rw::Matrix* pFlashMatrix = (&m_pWeaponFlashFrame->matrix);
-        rw::V3d vPos;
 
         pFlashMatrix->rotate(&CPedIK::XaxisIK, fAngle, rw::COMBINEPRECONCAT);
     }

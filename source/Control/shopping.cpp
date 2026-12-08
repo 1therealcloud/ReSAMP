@@ -314,7 +314,6 @@ void CShopping::LoadShop(const char* pShopName)
     char* pToken;
     char sectionName[32];
     int32 key;
-    int32 type;
     char* pLine;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
@@ -557,7 +556,6 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
     int32 index = FindItem(key);
     int32 keyIndex = GetItemIndex(ms_prices[index].key);
     CPlayerPed* pPlayer = CWorld::Players[CWorld::PlayerInFocus].pPed;
-    int32 level;
 
     int32 price = GetPrice(key);
     CWorld::Players[CWorld::PlayerInFocus].Score -= price;

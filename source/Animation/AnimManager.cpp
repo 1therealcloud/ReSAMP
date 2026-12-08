@@ -430,7 +430,7 @@ CAnimManager::AnimAssocDefinition* CAnimManager::AddAnimAssocDefinition(const ch
 
     pDef->aReqAnims = new const char*[numAnims];
     char* pAnimNames = new char[numAnims * ANIM_NAME_LENGTH];
-    for (int32 i = 0; i < numAnims; i++)
+    for (int32 i = 0; (uint32)i < numAnims; i++)
     {
         pDef->aReqAnims[i] = &pAnimNames[i * ANIM_NAME_LENGTH];
         ((char*)pDef->aReqAnims[i])[0] = '\0';
@@ -468,7 +468,6 @@ void CAnimManager::CreateAnimAssocGroups()
         int32 modelId = ms_aAnimAssocDefinitions[i].associatedClumpId;
         if (modelId != -1)
         {
-            rw::Object* pObj;
             pModelInfo = CModelInfo::GetModelInfo(modelId);
             pClump = (rw::Clump*)pModelInfo->CreateInstance();
             RpAnimBlendClumpInit(pClump);
@@ -478,7 +477,7 @@ void CAnimManager::CreateAnimAssocGroups()
         ms_aAnimAssocGroups[i].SetIdOffset(ms_aAnimAssocDefinitions[i].aAnimDesc[0].id);
         ms_aAnimAssocGroups[i].CreateAssociations(ms_aAnimAssocDefinitions[i].pBlockName, pClump, ms_aAnimAssocDefinitions[i].aReqAnims, ms_aAnimAssocDefinitions[i].numReqAnims);
 
-        for (uint32 j = 0; j < ms_aAnimAssocGroups[i].GetNumAnimations(); j++)
+        for (uint32 j = 0; j < (uint32)ms_aAnimAssocGroups[i].GetNumAnimations(); j++)
         {
             CAnimManager::AnimDescriptor& animDesc = ms_aAnimAssocDefinitions[i].aAnimDesc[j];
             CAnimBlendStaticAssociation* pAssoc = ms_aAnimAssocGroups[i].GetAnimation(animDesc.id);

@@ -689,7 +689,6 @@ bool CAEPedSpeechAudioEntity::GetVoiceAndTypeForSpecialPed(uint32 HashKey)
 bool CAEPedSpeechAudioEntity::GetSexFromModel(int32 iModel)
 {
     CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(iModel);
-    int16 nOrigPedType; // unused, as in the original
 
     if (pModelInfo->GetAudioPedType() < 0 || pModelInfo->GetAudioPedType() >= PED_TYPE_END)
         return false;
@@ -1343,7 +1342,6 @@ int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     bool bGangBanging;
     int16 nBaseMood;
     int16 nMood;
-    int16 i;
     nCurrentTime = CTimer::GetTimeInMilliseconds();
 
     pPlayerPed = FindPlayerPed();
@@ -1463,7 +1461,6 @@ void CAEPedSpeechAudioEntity::DisablePedSpeechForScriptSpeech(int16 Curtail)
 
 bool CAEPedSpeechAudioEntity::CanPedSayGlobalContext(int16 GlobalContext)
 {
-    int16 BankID; // unused, as in the original
     int16 PedTypeSpecificSpeechContext;
 
     if (!b_Initialised)
@@ -1567,7 +1564,6 @@ int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(int16 GlobalSpeechContext, int
     int16 Try;
     int16 PedTypeSpecificSpeechContext;
     int16 PainVoice;
-    int16 BankID; // unused, as in the original
     int16 MoodToUse, VoiceToUse;
 
     if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)

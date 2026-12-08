@@ -1373,7 +1373,6 @@ void CPostEffects::CCTV()
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
-    int32 intensity;
     ImmediateModeRenderStatesStore();
     ImmediateModeRenderStatesSet();
     for (int32 i = 0; i < numLines; i++)
@@ -1398,7 +1397,6 @@ void CPostEffects::Fog()
     float sy = RsGlobal.screenHeight / 1.5f;
     float fAlpha = 11.0f;
     float fSpeed = FindPlayerSpeed().Magnitude();
-    float fFadeSpeed;
     float fMaxMoveRadius = 160.0f;
 
     if (fSpeed > 0.06f)

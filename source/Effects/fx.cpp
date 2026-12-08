@@ -211,7 +211,6 @@ void Fx_c::AddSparks(CVector& pos, CVector& dir, float speed, int32 num, CVector
     FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, lifeMult * 0.8f);
 
     CVector moveVec = vecMoveSpeed * CTimer::GetTimeStep();
-    float vehSpeed;
 
     for (int32 j = 0; j < num; j++)
     {
@@ -433,7 +432,6 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool
         {
             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.05f, 0.0f, 1.0f, 0.0f);
 
-            float absGasPedal;
             float ratio;
 
             if (bWheelsSpinning)

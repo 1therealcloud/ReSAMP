@@ -486,7 +486,6 @@ void Render2dStuffAfterFade()
 // unused
 void InitialiseGame()
 {
-    char* MultiPlayerMapDatFiles[8];
 
     version_number = 78;
 

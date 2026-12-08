@@ -50,6 +50,7 @@ public:
     FxSphere_c();
     static void* operator new(size_t nSize, int32 allocMethod);
     static void operator delete(void* pMem);
+    static void operator delete(void* pMem, int32 allocMethod);
     bool IsCollision(FxSphere_c* sphere);
     float GetDistToPlane(FxPlane_c* plane);
 };

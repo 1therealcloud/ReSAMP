@@ -686,7 +686,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
             break;
     }
 
-    for (OptionToDisplay = 0; OptionToDisplay < NumOptions; OptionToDisplay++)
+    for (OptionToDisplay = 0; (uint32)OptionToDisplay < NumOptions; OptionToDisplay++)
     {
         x_pos = ScreenCentreX(240.0f);
         uint32 TimeForFlash = 1500; // unused

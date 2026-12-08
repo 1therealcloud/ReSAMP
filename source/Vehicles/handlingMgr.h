@@ -285,7 +285,7 @@ enum VehHandlingFlags
     HF_LOW_RIDER = 33554432,
     HF_STREET_RACER = 67108864,
     HF_SWINGING_CHASSIS = 268435456,
-    HF_LAST_AVAILABLE_FLAG = -2147483648,
+    HF_LAST_AVAILABLE_FLAG = INT32_MIN,
 };
 
 enum VehModelFlags
@@ -321,7 +321,7 @@ enum VehModelFlags
     MF_NO_PANEL_BOUNCING = 268435456,
     MF_DOUBLE_REAR_WHEELS = 536870912,
     MF_FORCE_GRND_CLEARANCE = 1073741824,
-    MF_IS_HATCHBACK = -2147483648,
+    MF_IS_HATCHBACK = INT32_MIN,
 };
 
 // 0xe0 bytes, the transmission at 0x2c, fCollisionDamageMultiplier at 0xc8

@@ -2530,7 +2530,6 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
     CVehicle* pVehicle;
     CVehiclePool& pVehPool = CPools::GetVehiclePool();
     CDummyPool& pDummyPool = CPools::GetDummyPool();
-    CDummy* pDummy;
 
     nPoolSize = pPedPool.GetSize();
     for (loop = 0; loop < nPoolSize; loop++)
@@ -2675,7 +2674,6 @@ void CWorld::StopAllLawEnforcersInTheirTracks()
 
 bool CWorld::CameraToIgnoreThisObject(CEntity* pObject)
 {
-    CObject* ObTest;
 
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
     {
@@ -2754,7 +2752,6 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
     CVehicle* pVehicle;
     uint16 loop;
 
-    CBaseModelInfo* pModelInfo; // unused
 
     Range = pEnt->GetBoundRadius();
 

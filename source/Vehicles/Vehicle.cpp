@@ -2123,7 +2123,6 @@ float CVehicle::HeightAboveCeiling(float Height, eFlightModel nType)
 // m_fTurnMass`
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl, float fThrottleControl)
 {
-    CVehicleModelInfo* pModelInfo;
 
     if (pFlyingHandling == NULL || CTimer::GetTimeStep() <= 0.0f)
         return;
@@ -2885,8 +2884,8 @@ void CVehicle::SetComponentVisibility(rw::Frame* pFrame, uint32 flag)
     if (flag == VEHICLE_ATOMIC_DAMAGED)
         m_nVehicleFlags.bIsDamaged = true;
 
-    FORLIST(lnk, pFrame->objectList) if (!SetVehicleAtomicVisibilityCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)flag)) break;
-    pFrame->forAllChildren(SetVehicleAtomicVisibilityCB, (void*)flag);
+    FORLIST(lnk, pFrame->objectList) if (!SetVehicleAtomicVisibilityCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)(uintptr_t)flag)) break;
+    pFrame->forAllChildren(SetVehicleAtomicVisibilityCB, (void*)(uintptr_t)flag);
 }
 
 void CVehicle::SetComponentRotation(rw::Frame* pFrame, int32 nAxis, float fAngle, bool bSetRotate)
@@ -3412,7 +3411,7 @@ void CVehicle::SetComponentAtomicAlpha(rw::Atomic* pAtomic, int32 nAlpha)
     rw::Geometry* pGeom = pAtomic->geometry;
     uint32 flags = pGeom->flags;
     pGeom->flags = flags | rw::Geometry::MODULATE;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)nAlpha)) break;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha)) break;
 }
 
 void CVehicle::UpdateClumpAlpha()
@@ -3582,7 +3581,6 @@ void CVehicle::AddWaterSplashParticles()
     if (vec.MagnitudeSqr() > 100.0)
         return;
 
-    CVehicleModelInfo* pModelInfo;
     CColModel* pColModel = &GetColModel();
     CCollisionData* pColData = pColModel->GetCollisionData();
     int32 numTr = pColData->m_nNoOfTriangles;
@@ -4559,7 +4557,7 @@ void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
 
 void CVehicle::RemoveUpgrade(int32 upgrade)
 {
-    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!RemoveUpgradeCB(rw::Atomic::fromClump(lnk), (void*)upgrade)) break;
+    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!RemoveUpgradeCB(rw::Atomic::fromClump(lnk), (void*)(intptr_t)upgrade)) break;
 }
 
 int32 CVehicle::GetUpgrade(int32 upgrade)

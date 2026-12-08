@@ -87,7 +87,7 @@ void CGarages::Shutdown()
 
 void CGarages::Init_AfterRestart()
 {
-    for (int32 Garage = 0; Garage < NumGarages; Garage++)
+    for (int32 Garage = 0; (uint32)Garage < NumGarages; Garage++)
     {
         aGarages[Garage].Type = aGarages[Garage].OriginalType;
         aGarages[Garage].InitDoorsAtStart();
@@ -249,7 +249,7 @@ int16 CGarages::FindGarageIndex(char* pName)
 {
     int16 C;
 
-    for (C = 0; C < NumGarages; C++)
+    for (C = 0; (uint32)C < NumGarages; C++)
     {
         if (!stricmp(pName, aGarages[C].Name))
             return C;
@@ -281,7 +281,7 @@ void CGarages::ChangeGarageType(int16 NumGarage, uint8 NewType, uint32 ModelInde
 void CGarage::Update(int32 MyIndex)
 {
     uint8 NewCol1, NewCol2, NewCol3, NewCol4;
-    bool bChangedColour, bInHeightRange, bChargeMoney, bDone;
+    bool bChangedColour, bChargeMoney;
     float DistanceSqr;
 
     {
@@ -1192,7 +1192,7 @@ int32 CGarages::FindGarageForObject(CObject* pObject)
     float ClosestDist = 99999.9f;
     int32 ClosestGarage = -1;
 
-    for (int32 G = 0; G < NumGarages; G++)
+    for (int32 G = 0; (uint32)G < NumGarages; G++)
     {
         if (aGarages[G].IsPointInsideGarage(pObject->GetPosition(), GARAGE_DOOR_SEARCH_MARGIN))
         {

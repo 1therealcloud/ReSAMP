@@ -237,7 +237,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
     CVector vRelativeMoveSpeed;
     static CEntity* pLastEntityLeft = NULL;
     static CEntity* pLastEntityRight = NULL;
-    float fHeightRatio, fWindRatioLower, fWindRatioUpper, fWind, fWindRatio, fWindFreq;
+    float fHeightRatio, fWindRatioLower, fWindRatioUpper, fWind, fWindRatio;
 
     if (PlayTime <= 0)
         return;
@@ -247,9 +247,9 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
         fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_THUNDER] + CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
         FadeInMs = (1 - CWeather::LightningDuration / 20) * 500 + 100;
 
-        if (PlayTime <= FadeInMs)
+        if ((uint32)PlayTime <= FadeInMs)
             pSound->SetEmittedVolume(fEventVolume + CMaths::Log10((float)PlayTime / FadeInMs) * 20.0f);
-        else if (PlayTime <= FadeInMs + 200 && fEventVolume > 0.0f)
+        else if ((uint32)PlayTime <= FadeInMs + 200 && fEventVolume > 0.0f)
         {
             fLinearVolume = CMaths::Pow(10.0f, fEventVolume / 20.0f);
             pSound->SetEmittedVolume(CMaths::Log10(fLinearVolume + (1.0f - fLinearVolume) * (PlayTime - FadeInMs) / 200.0f) * 20.0f);

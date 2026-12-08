@@ -73,7 +73,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 }
                 break;
             case AE_WEAPON_SOUND_CAT_FLAME:
-                if (m_nLastFlameThrowerFireTimeMs + 300 < CurrentTimeMs)
+                if (m_nLastFlameThrowerFireTimeMs + 300 < (uint32)CurrentTimeMs)
                 {
                     pSound->StopSoundAndForget();
                     m_nLastFlameThrowerFireTimeMs = 0;
@@ -88,14 +88,14 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 }
                 break;
             case AE_WEAPON_SOUND_CAT_SPRAY:
-                if (m_nLastSprayCanFireTimeMs + 300 < CurrentTimeMs)
+                if (m_nLastSprayCanFireTimeMs + 300 < (uint32)CurrentTimeMs)
                 {
                     pSound->StopSoundAndForget();
                     m_nLastSprayCanFireTimeMs = 0;
                 }
                 break;
             case AE_WEAPON_SOUND_CAT_EXT:
-                if (m_nLastFireExtFireTimeMs + 300 < CurrentTimeMs)
+                if (m_nLastFireExtFireTimeMs + 300 < (uint32)CurrentTimeMs)
                 {
                     pSound->StopSoundAndForget();
                     m_nLastFireExtFireTimeMs = 0;
@@ -110,7 +110,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 }
                 break;
             case AE_WEAPON_SOUND_CAT_MINIGUN_SPIN:
-                if (m_nLastMiniGunFireTimeMs + 300 < CurrentTimeMs)
+                if (m_nLastMiniGunFireTimeMs + 300 < (uint32)CurrentTimeMs)
                     PlayMiniGunStopSound((CPhysical*)pSound->GetpPhysicalEntity());
                 if (m_nMiniGunState != AE_WEAPON_MINIGUN_STATE_SPINNING && m_nMiniGunState != AE_WEAPON_MINIGUN_STATE_FIRING)
                 {
@@ -119,7 +119,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 }
                 break;
             case AE_WEAPON_SOUND_CAT_MINIGUN_FIRE:
-                if (m_nLastMiniGunFireTimeMs + 300 < CurrentTimeMs)
+                if (m_nLastMiniGunFireTimeMs + 300 < (uint32)CurrentTimeMs)
                     PlayMiniGunStopSound((CPhysical*)pSound->GetpPhysicalEntity());
                 if (m_nMiniGunState != AE_WEAPON_MINIGUN_STATE_FIRING)
                 {
@@ -138,7 +138,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 }
                 break;
             case AE_WEAPON_SOUND_CAT_CHAINSAW_IDLE:
-                if (m_nLastChainsawEventTimeMs + 300 < CurrentTimeMs)
+                if (m_nLastChainsawEventTimeMs + 300 < (uint32)CurrentTimeMs)
                     m_nChainsawState = AE_WEAPON_CHAINSAW_STATE_STOPPED;
                 if (m_nChainsawState != AE_WEAPON_CHAINSAW_STATE_IDLE)
                     pSound->StopSoundAndForget();
@@ -146,7 +146,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
             case AE_WEAPON_SOUND_CAT_CHAINSAW_ACTIVE:
                 if (m_nChainsawState == AE_WEAPON_CHAINSAW_STATE_CUTTING)
                 {
-                    if (m_nLastChainsawEventTimeMs + 400 < CurrentTimeMs)
+                    if (m_nLastChainsawEventTimeMs + 400 < (uint32)CurrentTimeMs)
                     {
                         m_nChainsawState = AE_WEAPON_CHAINSAW_STATE_ACTIVE;
                         m_nLastChainsawEventTimeMs = CurrentTimeMs;
@@ -167,7 +167,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                     {
                         pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + 0.03f, 1.0f));
                     }
-                    if (m_nLastChainsawEventTimeMs + 300 < CurrentTimeMs)
+                    if (m_nLastChainsawEventTimeMs + 300 < (uint32)CurrentTimeMs)
                         PlayChainsawStopSound((CPhysical*)pSound->GetpPhysicalEntity());
                 }
                 else
@@ -516,7 +516,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFi
 {
     int8 WeaponPlaneFrequencyIndex;
     float fEventVolume, fDistance, fNormalisedDistance, fDistanceRatio, fStereoVolumeRatio;
-    float fMonoVolumeRatio, fStereoShotVolume, fMonoShotVolume;
+    float fStereoShotVolume, fMonoShotVolume;
     float fShotFrequencyScalingFactor, fFrequencyScalingFactorL, fFrequencyScalingFactorR;
     float fRolloffFactor = 1.0f, fTailVolume;
     CVector vLeft(-1.0f, 0.0f, 0.0f);

@@ -998,13 +998,6 @@ void CRadar::DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPo
 
 void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
 {
-    // unused
-    uint32 SizeX;
-    uint32 SizeY;
-
-    uint32 HalfSizeX;
-    uint32 HalfSizeY;
-
     static uint32 LastFlash;
     static bool ToDisplayPlayer = true;
 

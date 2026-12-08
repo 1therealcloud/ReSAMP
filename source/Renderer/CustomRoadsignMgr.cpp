@@ -85,7 +85,7 @@ rw::Atomic* CCustomRoadsignMgr::SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha)
 {
     rw::Geometry* pGeometry = pAtomic->geometry;
 
-    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++) if (!SetMaterialAlphaCB(pGeometry->matList.materials[i_], (void*)(uint32)alpha)) break;
+    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++) if (!SetMaterialAlphaCB(pGeometry->matList.materials[i_], (void*)(uintptr_t)alpha)) break;
 
     return pAtomic;
 }
@@ -369,8 +369,6 @@ rw::Atomic* CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeig
 {
     char dummyLine[16] = {' '};
 
-    rw::Atomic* pClump;
-    rw::Frame* clFrame;
     rw::Atomic* pAtomic1;
 
     if (!text1)

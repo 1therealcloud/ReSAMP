@@ -175,7 +175,6 @@ void CEntity::CreateEffects()
         {
             case ET_PARTICLE:
             {
-                FxSystem_c* fxSysPtr;
                 g_fx.CreateEntityFx(this, pEffect->attr.p.m_name, &pEffect->m_posn, GetRwMatrix());
                 break;
             }
@@ -1182,7 +1181,7 @@ static rw::Atomic* SetAtomicAlpha(rw::Atomic* pAtomic, void* data)
     rw::Geometry* pGeom = pAtomic->geometry;
     uint32 flags = pGeom->flags;
     pGeom->flags = flags | rw::Geometry::MODULATE;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)nAlpha)) break;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha)) break;
     return pAtomic;
 }
 

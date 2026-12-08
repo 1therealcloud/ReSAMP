@@ -1071,7 +1071,6 @@ void CBike::ProcessControl()
 
         uint16 nBumpWheel = 0;
         uint16 nWheelNum = 0;
-        float fForwardSpeed;
 
         for (i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
         {
@@ -1156,7 +1155,6 @@ void CBike::ProcessControl()
                 aWheelDirections[3] = -vecTestDampingDirn;
         }
 
-        float fMoveSpeedMag;
         for (i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
         {
             if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT)

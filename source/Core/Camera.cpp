@@ -1501,7 +1501,6 @@ void CCam::Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientat
         CVector TempRight;
         float HeightOffSet = 0.62f;
         float DoorDepthOffSet = 0.08f;
-        CVehicle* pVehicle;
         CVector vecDoorPosition;
 
         const CMatrix* pTargetMatrix = &CamTargetEntity->GetMatrix();
@@ -1737,7 +1736,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
             rw::V3d TorsoPos;
             ((CPed*)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
             CVector TempTorsoVec;
-            float TorsoLength;
 
             rw::V2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
             bool bUsingMouse = false;
@@ -2512,7 +2510,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
             m_fCamBumpedHorz *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
             m_fCamBumpedVert *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
 
-            if (CTimer::GetTimeInMilliseconds() > m_nCamBumpedTime + CAM_BUMPED_END_TIME)
+            if (CTimer::GetTimeInMilliseconds() > (uint32)(m_nCamBumpedTime + CAM_BUMPED_END_TIME))
                 m_nCamBumpedTime = 0;
         }
 
@@ -3206,7 +3204,6 @@ bool CCam::ProcessArrestCamOne()
     CVehicle* pHandyCarPointer;
     CPed* pHandyCopPointer = NULL;
 
-    CEntity* pHitEntity;
     CColPoint colPoint;
     FOV = 45.0f;
     int32 aTryArrestCamList[6];
@@ -6176,7 +6173,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward, &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
     int32 curTime = CTimer::GetTimeInMilliseconds();
 
-    if (gDWLastModeForCineyCam != MODE_DW_HELI_CHASE || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    if (gDWLastModeForCineyCam != MODE_DW_HELI_CHASE || (uint32)gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
         bool bIsValid = false;
 
@@ -6413,7 +6410,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     static int32 gTimeOutDefault = 100;
     static int32 timeout = gTimeOutDefault;
 
-    if (gDWLastModeForCineyCam != MODE_DW_CAM_MAN || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    if (gDWLastModeForCineyCam != MODE_DW_CAM_MAN || (uint32)gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_CAM_MAN;
@@ -6586,7 +6583,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     static int32 gTimeOutDefault = 30;
     static int32 timeout = gTimeOutDefault;
 
-    if (gDWLastModeForCineyCam != MODE_DW_BIRDY || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    if (gDWLastModeForCineyCam != MODE_DW_BIRDY || (uint32)gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_BIRDY;
@@ -6610,7 +6607,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
             CEntity* ppResults2[128];
             CEntity* ppResultsLamp1[128];
             CEntity* ppResultsLamp2[128];
-            CEntity* pFoundEntity[2];
             int16 nNum1, nNum2;
 
             CVector vecTestLosTarget;
@@ -6776,7 +6772,7 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
     static float planeSpotterTrans = 100.0f;
     static bool gbFOVZoomPlaneSpotter;
 
-    if (gDWLastModeForCineyCam != MODE_DW_PLANE_SPOTTER || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    if (gDWLastModeForCineyCam != MODE_DW_PLANE_SPOTTER || (uint32)gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANE_SPOTTER;
@@ -6914,7 +6910,7 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
         return false;
     }
 
-    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM1 || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM1 || (uint32)gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANECAM1;
@@ -7040,7 +7036,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
         return false;
     }
 
-    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM2 || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM2 || (uint32)gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANECAM2;
@@ -7161,7 +7157,7 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
         return false;
     }
 
-    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM3 || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM3 || (uint32)gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANECAM3;
@@ -7249,7 +7245,6 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector* pSrc, CVector* p
     bool bLenInDistLimits = len >= *pMin && len <= *pMax;
 
     CEntity* pEntity = CamTargetEntity;
-    CVehicle* pVehicle;
 
     bool bLineOfSightToVehicleIsClear = true;
 
@@ -7263,7 +7258,7 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector* pSrc, CVector* p
         CWorld::pIgnoreEntity = NULL;
     }
 
-    bool bTimeExpired = CTimer::GetTimeInMilliseconds() > gDWCineyCamEndTime;
+    bool bTimeExpired = CTimer::GetTimeInMilliseconds() > (uint32)gDWCineyCamEndTime;
 
     switch (camId + MOVIECAM20)
     {
@@ -7477,7 +7472,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
                 if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false, false, false, false, false))
                     return true;
             }
-            if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
+            if (CTimer::GetTimeInMilliseconds() > (uint32)(TimeWhenStarted + 5000))
                 return true;
 
             Scene.camera->setNearPlane(0.15f);
@@ -7541,7 +7536,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
             Scene.camera->setNearPlane(0.15f);
             break;
         case MOVIECAM4:
-            if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
+            if (CTimer::GetTimeInMilliseconds() > (uint32)(TimeWhenStarted + 3000))
                 return true;
             break;
         case MOVIECAM5:
@@ -7563,11 +7558,11 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
                 return true;
             break;
         case MOVIECAM6:
-            if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
+            if (CTimer::GetTimeInMilliseconds() > (uint32)(TimeWhenStarted + 3000))
                 return true;
             break;
         case MOVIECAM7:
-            if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 2000 && !FindPlayerVehicle()->GetIsOnScreen())
+            if (CTimer::GetTimeInMilliseconds() > (uint32)(TimeWhenStarted + 2000) && !FindPlayerVehicle()->GetIsOnScreen())
                 return true;
             break;
         case MOVIECAM8:
@@ -7583,7 +7578,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
             }
             if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false, false, false, false, false))
                 return true;
-            if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 1000)
+            if (CTimer::GetTimeInMilliseconds() > (uint32)(TimeWhenStarted + 1000))
                 return true;
             SetNearClipScript(NearClipWheelCam);
             break;
@@ -7700,7 +7695,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
                 return true;
             break;
         case CAM_ON_A_STRING_LAST_RESORT:
-            if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
+            if (CTimer::GetTimeInMilliseconds() > (uint32)(TimeWhenStarted + 5000))
                 return true;
             break;
     }
@@ -7722,9 +7717,6 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
     float NewZ;
     bool bIs;
     CVector Diff;
-    int32 i;
-    CVehicle* pVeh;
-    CAutomobile* pCar;
     float HorizontalAng;
     bool GroundFound;
     float GroundPosZ;
@@ -8859,12 +8851,9 @@ bool CCam::LookBehind()
         static float gScaleWhenLookingBackSwimming[3] = {-1.0f, -1.0f, -1.0f};
         static float gExtraHeightWhenLookingBackSwimming[3] = {0.0f, 1.0f, 1.0f};
 
-        float scaleOfCollision;
         int idx = TheCamera.m_nPedZoom - 1;
         float zDeltaSrc = gLookBackNearZModSource[idx];
         float zDeltaDst = gLookBackNearZModTarget[idx];
-        float zColModSrc;
-        float zColModDst;
 
         if (((CPed*)CamTargetEntity)->GetPedIntelligence()->GetTaskSwim())
         {
@@ -8962,7 +8951,6 @@ bool CCam::LookRight(bool bIsRight)
         CVector TempSource;
         CVector TempTarget = TargetCoors;
         float fOriginalHeight = Source.z;
-        float VehicleWidth;
 
         CWorld::pIgnoreEntity = CamTargetEntity;
         TheCamera.CameraGenericModeSpecialCases(NULL);
@@ -9618,7 +9606,7 @@ bool CIdleCam::Process()
     {
         float time = CTimer::GetTimeInMilliseconds();
         pCam = &TheCamera.Cams[TheCamera.ActiveCam];
-        if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
+        if ((uint32)lastFrameProcessed < CTimer::m_FrameCounter - 1)
         {
             Reset(false);
             timeIdleCamStarted = time;
@@ -11340,7 +11328,7 @@ void CCamera::CamControl()
                     }
                 }
 
-                WellBufferMe(PedTargetCloseHeightOffset, &(Cams[ActiveCam].m_fCloseInPedHeightOffset), &(Cams[ActiveCam].m_fCloseInPedHeightOffsetSpeed), 0.1f, 0.025, false);
+                WellBufferMe(PedTargetCloseHeightOffset, &(Cams[ActiveCam].m_fCloseInPedHeightOffset), &(Cams[ActiveCam].m_fCloseInPedHeightOffsetSpeed), 0.1f, 0.025f, false);
 
                 CAttributeZone* pZoneLikeAGarage = NULL;
                 if (CCullZones::CamStairsForPlayer())

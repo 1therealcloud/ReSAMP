@@ -37,6 +37,11 @@ void FxSphere_c::operator delete(void* pMem)
     CMemoryMgr::Free(pMem);
 }
 
+void FxSphere_c::operator delete(void* pMem, int32 allocMethod)
+{
+    CMemoryMgr::Free(pMem);
+}
+
 bool FxSphere_c::IsCollision(FxSphere_c* sphere)
 {
     rw::V3d vec;

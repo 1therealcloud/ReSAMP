@@ -2119,7 +2119,6 @@ void RenderBuffer::RenderStuffInBuffer()
 void CShadows::RenderIndicatorShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness)
 {
     CVector SpriteCoors;
-    float GroundZ;
     float DistX, DistY, Dist, ColourMult;
     uint8 Red, Green, Blue;
 

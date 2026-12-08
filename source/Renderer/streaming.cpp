@@ -580,7 +580,7 @@ void CStreaming::ProcessEntitiesInSectorList(CPtrList& list, uint32 reqFlag)
 void CStreaming::AddLodsToRequestList(const CVector& posn, uint32 reqFlag)
 {
     float MinX, MinY, MaxX, MaxY;
-    int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY, nDistX, nDistY;
+    int32 nLeft, nBottom, nRight, nTop;
     int32 LoopX, LoopY;
     float radius = CRenderer::ms_fFarClipPlane;
 
@@ -589,7 +589,6 @@ void CStreaming::AddLodsToRequestList(const CVector& posn, uint32 reqFlag)
     MinY = posn.y - radius;
     MaxY = radius + posn.y;
 
-    int32 visAreaSector;
 
     nLeft = MAX((int32)(MinX / 200.0f + 15.0f), 0);
     nBottom = MAX((int32)(MinY / 200.0f + 15.0f), 0);
@@ -1224,7 +1223,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
             firstPosnOnCd = posn;
             firstOnCdIndex = index;
         }
-        if (posn < nextPosnOnCd && posn >= cdPosn)
+        if (posn < nextPosnOnCd && posn >= (uint32)cdPosn)
         {
             nextPosnOnCd = posn;
             nextOnCdIndex = index;
@@ -1290,7 +1289,7 @@ void CStreaming::RequestModelStream(int32 ch)
 
     ms_aInfoForModel[index].GetCdPosnAndSize(startPosn, size);
 
-    if (size > ms_streamingBufferSize)
+    if (size > (uint32)ms_streamingBufferSize)
     {
         if (ch == 1 || ms_channel[1].status != STATUS_IDLE)
             return;
@@ -1608,7 +1607,6 @@ void CStreaming::RemoveBuildingsNotInArea(int32 area)
         {
             if (!pEntity->IsInArea(area) && !pEntity->m_nFlags.bIsBIGBuilding && !pEntity->m_nFlags.bImBeingRendered)
             {
-                CBaseModelInfo* pModelInfo;
                 pEntity->DeleteRwObject();
             }
         }
@@ -1624,7 +1622,6 @@ void CStreaming::RemoveBuildingsNotInArea(int32 area)
         {
             if (!pObject->IsInArea(area) && !pObject->m_nFlags.bImBeingRendered && pObject->ObjectCreatedBy == RANDOM_OBJECT)
             {
-                CBaseModelInfo* pModelInfo;
                 pObject->DeleteRwObject();
             }
         }
@@ -1639,7 +1636,6 @@ void CStreaming::RemoveBuildingsNotInArea(int32 area)
         {
             if (!pEntity->IsInArea(area) && !pEntity->m_nFlags.bImBeingRendered)
             {
-                CBaseModelInfo* pModelInfo;
                 pEntity->DeleteRwObject();
             }
         }
@@ -1672,7 +1668,7 @@ void CStreaming::MakeSpaceFor(int32 bytes)
     // never assigned: the DWARF has it constant 0 over the whole function, and the test calls RemoveLeastUsedModel
     bool deleted = false;
 
-    while (ms_memoryUsed >= ms_memoryAvailable - bytes)
+    while ((uint32)ms_memoryUsed >= ms_memoryAvailable - bytes)
     {
         if (!RemoveLeastUsedModel(STRFLAG_LOADSCENE))
         {
@@ -2493,7 +2489,6 @@ void CStreaming::StreamVehiclesAndPeds()
 {
     // unused; libGTASA's DWARF lists it with the statics (its DIE before the located locals, no location)
     static int32 modelQualityClass;
-    int32 time;
 
     // no wanted level: the swat, fbi, army and heli models are never needed
     SetModelIsDeletable(MODEL_ENFORCER);

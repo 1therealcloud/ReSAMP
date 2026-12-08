@@ -73,9 +73,9 @@ AnimBlendFrameData* RpAnimBlendClumpFindFrameFromHashKey(rw::Clump* pClump, uint
     pFrameDataFound = NULL;
 
     if (IsClumpSkinned(pClump))
-        pAnimBlendClump->ForAllFrames(FrameFindByHashKeyCBskin, (void*)key);
+        pAnimBlendClump->ForAllFrames(FrameFindByHashKeyCBskin, (void*)(uintptr_t)key);
     else
-        pAnimBlendClump->ForAllFrames(FrameFindByHashKeyCBnonskin, (void*)key);
+        pAnimBlendClump->ForAllFrames(FrameFindByHashKeyCBnonskin, (void*)(uintptr_t)key);
 
     return pFrameDataFound;
 }
@@ -92,7 +92,7 @@ AnimBlendFrameData* RpAnimBlendClumpFindBone(rw::Clump* pClump, uint32 boneTag)
 
     pFrameDataFound = NULL;
 
-    pAnimBlendClump->ForAllFrames(FrameFindByBoneCB, (void*)boneTag);
+    pAnimBlendClump->ForAllFrames(FrameFindByBoneCB, (void*)(uintptr_t)boneTag);
 
     return pFrameDataFound;
 }

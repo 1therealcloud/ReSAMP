@@ -95,7 +95,7 @@ static void* RpGeometry2dEffectConstructor(void* pGeometry, int32 offset, int32 
 
 static void* RpGeometry2dEffectDestructor(void* pGeometry, int32 offset, int32 size)
 {
-    for (int32 i = 0; i < RpGeometryGetNum2dEffects((rw::Geometry*)pGeometry); i++)
+    for (int32 i = 0; (uint32)i < RpGeometryGetNum2dEffects((rw::Geometry*)pGeometry); i++)
         RpGeometryGet2dEffect((rw::Geometry*)pGeometry, i)->Shutdown();
 
     if (*PLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset))
@@ -128,7 +128,7 @@ static rw::Stream* RpGeometry2dEffectStreamRead(rw::Stream* pStream, int32 len, 
         void* pBuffer = CMemoryMgr::Malloc(num * sizeof(C2dEffect) + sizeof(uint32), 0);
         C2dEffect* pEffects = (C2dEffect*)((uint8*)pBuffer + sizeof(uint32));
 
-        for (int32 i = 0; i < num; i++)
+        for (int32 i = 0; (uint32)i < num; i++)
         {
             bool bFail = false;
 

@@ -720,7 +720,7 @@ void CAERadioTrackManager::StartTrackPlayback()
 void CAERadioTrackManager::UpdateRadioVolumes()
 {
     bool bDialogueActive = FALSE, bInvertBass = TRUE;
-    float fRadioVolume = -4.0f, fBassVolume;
+    float fRadioVolume = -4.0f;
     CVector *pvMissionAudioPosition, vRelativeMissionAudioPosition;
 
     // paused with the radio playing on, it keeps the plain volume

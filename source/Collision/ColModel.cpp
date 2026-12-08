@@ -80,7 +80,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
                 CMemoryMgr::Free(m_pSphereArray);
             m_pSphereArray = (CColSphere*)CMemoryMgr::Malloc(m_nNoOfSpheres * sizeof(CColSphere), 0);
         }
-        for (i = 0; i < m_nNoOfSpheres; i++)
+        for (i = 0; i < (uint32)m_nNoOfSpheres; i++)
             m_pSphereArray[i] = cCol.m_pSphereArray[i];
     }
 
@@ -100,7 +100,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
                 CMemoryMgr::Free(m_pDiskArray);
             m_pDiskArray = (CColDisk*)CMemoryMgr::Malloc(m_nNoOfDisks * sizeof(CColDisk), 0);
         }
-        for (i = 0; i < m_nNoOfDisks; i++)
+        for (i = 0; i < (uint32)m_nNoOfDisks; i++)
             m_pDiskArray[i] = cCol.m_pDiskArray[i];
     }
     else
@@ -112,7 +112,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
                 CMemoryMgr::Free(m_pLineArray);
             m_pLineArray = (CColLine*)CMemoryMgr::Malloc(m_nNoOfLines * sizeof(CColLine), 0);
         }
-        for (i = 0; i < m_nNoOfLines; i++)
+        for (i = 0; i < (uint32)m_nNoOfLines; i++)
             m_pLineArray[i] = cCol.m_pLineArray[i];
     }
 
@@ -135,7 +135,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
                 CMemoryMgr::Free(m_pBoxArray);
             m_pBoxArray = (CColBox*)CMemoryMgr::Malloc(m_nNoOfBoxes * sizeof(CColBox), 0);
         }
-        for (i = 0; i < m_nNoOfBoxes; i++)
+        for (i = 0; i < (uint32)m_nNoOfBoxes; i++)
             m_pBoxArray[i] = cCol.m_pBoxArray[i];
     }
 
@@ -152,7 +152,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
     else
     {
         uint16 nCompressedEntries = 0;
-        for (i = 0; i < cCol.m_nNoOfTriangles; i++)
+        for (i = 0; i < (uint32)cCol.m_nNoOfTriangles; i++)
         {
             if (cCol.m_pTriangleArray[i].m_nIndex1 > nCompressedEntries)
                 nCompressedEntries = cCol.m_pTriangleArray[i].m_nIndex1;
@@ -180,7 +180,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
                 CMemoryMgr::Free(m_pTriangleArray);
             m_pTriangleArray = (CColTriangle*)CMemoryMgr::Malloc(m_nNoOfTriangles * sizeof(CColTriangle), 0);
         }
-        for (i = 0; i < m_nNoOfTriangles; i++)
+        for (i = 0; i < (uint32)m_nNoOfTriangles; i++)
             m_pTriangleArray[i] = cCol.m_pTriangleArray[i];
     }
 
@@ -200,7 +200,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
     else
     {
         uint16 nCompressedEntries = 0;
-        for (i = 0; i < cCol.m_nNoOfShadTriangles; i++)
+        for (i = 0; i < (uint32)cCol.m_nNoOfShadTriangles; i++)
         {
             if (cCol.m_pShadTriangleArray[i].m_nIndex1 > nCompressedEntries)
                 nCompressedEntries = cCol.m_pShadTriangleArray[i].m_nIndex1;
@@ -228,7 +228,7 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
                 CMemoryMgr::Free(m_pShadTriangleArray);
             m_pShadTriangleArray = (CColTriangle*)CMemoryMgr::Malloc(m_nNoOfShadTriangles * sizeof(CColTriangle), 0);
         }
-        for (i = 0; i < m_nNoOfShadTriangles; i++)
+        for (i = 0; i < (uint32)m_nNoOfShadTriangles; i++)
             m_pShadTriangleArray[i] = cCol.m_pShadTriangleArray[i];
 
         m_nNoOfShadTriangleVerts = cCol.m_nNoOfShadTriangleVerts;

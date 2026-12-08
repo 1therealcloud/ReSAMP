@@ -1342,7 +1342,7 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
             }
         }
     }
-    else if (m_pMouseLockOnRecruitPed && m_iMouseLockOnRecruitTimer < CTimer::GetTimeInMilliseconds())
+    else if (m_pMouseLockOnRecruitPed && (uint32)m_iMouseLockOnRecruitTimer < CTimer::GetTimeInMilliseconds())
     {
         m_pMouseLockOnRecruitPed = NULL;
     }

@@ -1443,7 +1443,6 @@ CTask* CTaskSimpleIKPointArm::Clone() const
 bool CTaskSimpleIKPointArm::CreateIKChain(CPed* pPed)
 {
     m_pivotBoneTag = BONETAG_NECK;
-    rw::V3d dir; // unused
     int32 slotId;
     if (m_armId == 0)
         slotId = 1;

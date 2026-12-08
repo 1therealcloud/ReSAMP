@@ -30,7 +30,7 @@ CAEAmbienceTrackManager AEAmbienceTrackManager;
 
 void CAEAmbienceTrackManager::Service(int TrackPlayTime)
 {
-    int PlayTime, StreamIndex;
+    int PlayTime;
 
     if (!AudioEngine.IsCutsceneTrackActive() && TIMER_NOT_PAUSED && !FrontEndMenuManager.m_MainMenu)
         UpdateAmbienceTrackAndVolume();

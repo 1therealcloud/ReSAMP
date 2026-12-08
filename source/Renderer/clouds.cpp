@@ -1069,7 +1069,8 @@ void CClouds::VolumetricCloudsRender()
                 alpha[a] = CMaths::Abs(dot) * alphaCloud;
             }
 
-            rw::RGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
+            const rw::uint8 r8 = (rw::uint8)r, g8 = (rw::uint8)g, b8 = (rw::uint8)b;
+            rw::RGBA color[3] = {{r8, g8, b8, (rw::uint8)alpha[0]}, {r8, g8, b8, (rw::uint8)alpha[1]}, {r8, g8, b8, (rw::uint8)alpha[2]}};
 
             for (int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
             {
@@ -1188,7 +1189,6 @@ void CClouds::MovingFog_Update()
 
     CVector posCamera = TheCamera.GetPosition();
 
-    float fNearClip;
     float fDistanceMax = 60.0f;
 
     CVector wind = MovingFog_GetWind();

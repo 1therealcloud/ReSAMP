@@ -235,7 +235,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
 
         Width = GetRenderedCharacterWidth(Character) / FONT_GLYPH_SIZE;
 
-        if (RenderState.ExtraFont == true && Character == FONT_REPLACEMENT_SPACE_CHAR)
+        if (RenderState.ExtraFont && Character == FONT_REPLACEMENT_SPACE_CHAR)
             Character = 0;
 
         Texy = Character >> 4;

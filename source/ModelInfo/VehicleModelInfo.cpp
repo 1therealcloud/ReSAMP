@@ -778,7 +778,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
     uint32 intCoeff = CMaths::Floor(coeff * ENVMAP_COEFF_SCALE);
 
     if (m_pRwObject)
-        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetEnvMapCoeffAtomicCB(rw::Atomic::fromClump(lnk), (void*)intCoeff)) break;
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetEnvMapCoeffAtomicCB(rw::Atomic::fromClump(lnk), (void*)(uintptr_t)intCoeff)) break;
 }
 
 void CVehicleModelInfo::DeleteRwObject()
@@ -1674,7 +1674,6 @@ void CVehicleModelInfo::DeleteVehicleColourTextures() {}
 
 void CVehicleModelInfo::LoadEnvironmentMaps()
 {
-    char* environmentMapNames[6];
 
     int32 particleTxdId = CTxdStore::FindTxdSlot("particle");
 

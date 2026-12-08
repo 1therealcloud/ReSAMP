@@ -777,7 +777,7 @@ void CHud::DrawSuccessFailedMessage()
         else
         {
             CFont::SetBackground(false, false);
-            CFont::SetScale(HUD_SCALE_X(1.3), HUD_SCALE_Y(1.8));
+            CFont::SetScale(HUD_SCALE_X(1.3f), HUD_SCALE_Y(1.8f));
             CFont::SetProportional(true);
             CFont::SetJustify(false);
             CFont::SetOrientation(FO_CENTRE);

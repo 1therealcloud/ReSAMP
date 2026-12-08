@@ -40,8 +40,6 @@ static unsigned char FrenchUpperCaseTable[128] = {
 bool CKeyArray::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard)
 {
     int32 C;
-    int32 SizeRead;
-    char CharacterFromFile;
 
     // the ports' (#4421): the file's entries are PC's 8 bytes, a 32-bit offset and the key, where CKeyEntry is wider;
     // read as such and widened entry by entry, as Android's arm64 build does
@@ -51,7 +49,7 @@ bool CKeyArray::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead,
 
     pBuffer = new CKeyEntry[Count];
 
-    for (C = 0; C < Count; C++)
+    for (C = 0; (uint32)C < Count; C++)
     {
         if (CFileMgr::Read(FileId, (char*)Entry, sizeof(Entry)) != sizeof(Entry))
             return false;
@@ -136,7 +134,7 @@ bool CData::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, boo
 
     pBuffer = new char[Bytes];
 
-    for (C = 0; C < Bytes; C++)
+    for (C = 0; (uint32)C < Bytes; C++)
     {
         if (!LoadFromMemoryCard)
             SizeRead = CFileMgr::Read(FileId, &CharacterFromFile, 1);
@@ -169,8 +167,6 @@ void CMissionTextOffsets::Load(const uint32 Bytes, s_native FileId, uint32* pNum
 {
     uint16 loop, loop2;
     uint32 NumOfEntries, check_value;
-    uint8 UInt32AsCharacters[4];
-    int32 SizeRead;
     char CharacterFromFile;
 
     NumOfEntries = Bytes / sizeof(MissionTextOffset);
@@ -232,11 +228,11 @@ char* GxtCharToAscii(char* pInString, uint8 amount_to_shift)
             else if (*pU >= 0xa9 && *pU <= 0xcc)
                 aStr[I] = *pU + 0x50;
             else if (*pU == 0xcd)
-                aStr[I] = 0xd1;
+                aStr[I] = (char)0xd1;
             else if (*pU == 0xce)
-                aStr[I] = 0xf1;
+                aStr[I] = (char)0xf1;
             else if (*pU == 0xcf)
-                aStr[I] = 0xbf;
+                aStr[I] = (char)0xbf;
             else
                 aStr[I] = '#';
         }
@@ -407,7 +403,6 @@ void CText::LoadMissionText(char* pMissionTextStem)
     int16 MissionTextIndexToLoad;
     uint16 IgnoreLoop;
     uint32 NumOfCharactersRead;
-    int32 SizeRead;
     char CharacterFromFile;
     char CheckName[10];
 
@@ -424,10 +419,10 @@ void CText::LoadMissionText(char* pMissionTextStem)
 
     Found = false;
     loop = 0;
-    string_length1 = strlen(pMissionTextStem);
+    string_length1 = (uint32)(strlen(pMissionTextStem));
     while (loop < MissionTextOffsets.NumberOfEntries && Found == false)
     {
-        string_length2 = strlen(MissionTextOffsets.OffsetEntries[loop].KeyStem);
+        string_length2 = (uint32)(strlen(MissionTextOffsets.OffsetEntries[loop].KeyStem));
         if (string_length1 == string_length2 && strncmp(MissionTextOffsets.OffsetEntries[loop].KeyStem, pMissionTextStem, string_length1) == 0)
         {
             Found = true;

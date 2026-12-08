@@ -244,7 +244,7 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
         NewZ2 = temp_float;
     }
 
-    NameLength = strlen(pNewInfoLabel);
+    NameLength = (uint32)(strlen(pNewInfoLabel));
 
     for (loop = 0; loop < NameLength; loop++)
     {
@@ -255,7 +255,7 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
     strncpy(InfoLabel, pNewInfoLabel, 7);
     InfoLabel[7] = 0;
 
-    NameLength = strlen(pTextLabel);
+    NameLength = (uint32)(strlen(pTextLabel));
 
     for (loop = 0; loop < NameLength; loop++)
     {

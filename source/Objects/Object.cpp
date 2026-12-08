@@ -163,6 +163,11 @@ void CObject::operator delete(void* pVoid)
     CPools::GetObjectPool().Delete((CObject*)pVoid);
 }
 
+void CObject::operator delete(void* pVoid, int32 index)
+{
+    CPools::GetObjectPool().Delete((CObject*)pVoid);
+}
+
 CObject* CObject::Create(int32 nModelIndex, bool CreateRWObject)
 {
     CPools::GetObjectPool().SetCanDealWithNoMemory(true);
@@ -600,7 +605,7 @@ void CObject::PreRender()
     if (m_nObjectFlags.bCalculateLighting)
         GetLightingFromCollisionBelow();
 
-    if (m_burnTimer > CTimer::GetTimeInMilliseconds())
+    if ((uint32)m_burnTimer > CTimer::GetTimeInMilliseconds())
         DoBurnEffect();
 
     // ME (#3296): libGTASA's function-local static `scale` (980) belongs to mobile's shadow block for models 1265 and

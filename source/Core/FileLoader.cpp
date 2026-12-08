@@ -131,7 +131,6 @@ char* CFileLoader::LoadLine(uint8** ppData, int32& size)
 void GetNameAndDamage(const char* pName, char* pObjName, bool& bIsDamageModel)
 {
     const char* pChar = pName; // unused: libGTASA's DWARF (240, pName's value throughout)
-    const char* pExtension;    // unused: libGTASA's DWARF declares it here, with no location
     int32 len = (int32)strlen(pName);
 
     if (pName[len - 4] == '_' && pName[len - 3] == 'd' && pName[len - 2] == 'a' && pName[len - 1] == 'm')
@@ -182,7 +181,6 @@ rw::Atomic* CFileLoader::SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
 
     CVisibilityPlugins::SetModelInfoIndex(pAtomic, gpRelatedModelInfoIndex);
 
-    rw::Geometry* pGeom; // unused: libGTASA's DWARF declares it here, with no location
 
     return pAtomic;
 }
@@ -1072,7 +1070,6 @@ rw::Atomic* CFileLoader::FindRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
         else
             pAtomicModel->SetAtomic(pAtomic);
 
-        rw::Geometry* pGeom; // unused: libGTASA's DWARF declares it here, with no location
 
         pClump->removeAtomic(pAtomic);
         pNewFrame = rw::Frame::create();
@@ -1456,7 +1453,7 @@ int32 CFileLoader::LoadAnimatedClumpObject(const char* pLine)
 
 int32 CFileLoader::LoadPathHeader(const char* pLine, int32& type)
 {
-    char* PathName[21]; // the DWARF's type: an array of pointers, used as the name's (large enough) buffer
+    char PathName[21 * sizeof(char*)];
     int32 nPathIndex;
 
     sscanf(pLine, "%d %d %s", &type, &nPathIndex, PathName);
@@ -1751,7 +1748,7 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     }
 
     // extra: the related IPLs' instances SetupRelatedIpls put after this file's
-    for (i = 0; i < gNumLoadedBuildings + extra; i++)
+    for (i = 0; (uint32)i < gNumLoadedBuildings + extra; i++)
     {
         if (!CColAccel::isCacheLoading() || i < gNumLoadedBuildings)
         {
@@ -1854,6 +1851,7 @@ void CObjectData::Initialise(char* pFilename, bool bReload)
         int32 causesExplosion;
         float fPercentSubmerged;
         uint32 Num1, Num2, CamAvoid;
+        int32 produceSparks;
 
         sscanf(pLine, "%s %f %f %f %f %f %f %f %d %d %d %d %d %f %f %f %s %f %f %f %f %f %d %d", name, &ms_aObjectInfo[nObjectIndex].m_fMass,
                &ms_aObjectInfo[nObjectIndex].m_fTurnMass, &ms_aObjectInfo[nObjectIndex].m_fAirResistance, &ms_aObjectInfo[nObjectIndex].m_fElasticity, &fPercentSubmerged,
@@ -1861,7 +1859,8 @@ void CObjectData::Initialise(char* pFilename, bool bReload)
                &ms_aObjectInfo[nObjectIndex].m_fxOffset.x, &ms_aObjectInfo[nObjectIndex].m_fxOffset.y, &ms_aObjectInfo[nObjectIndex].m_fxOffset.z, fxName,
                &ms_aObjectInfo[nObjectIndex].m_smashMult, &ms_aObjectInfo[nObjectIndex].m_breakVelX, &ms_aObjectInfo[nObjectIndex].m_breakVelY,
                &ms_aObjectInfo[nObjectIndex].m_breakVelZ, &ms_aObjectInfo[nObjectIndex].m_breakVelRand, &ms_aObjectInfo[nObjectIndex].m_gunBreakMode,
-               &ms_aObjectInfo[nObjectIndex].m_produceSparks);
+               &produceSparks);
+        ms_aObjectInfo[nObjectIndex].m_produceSparks = produceSparks;
 
         ms_aObjectInfo[nObjectIndex].m_pFxSysBP = NULL;
         ms_aObjectInfo[nObjectIndex].m_fxMode = fxMode;
@@ -1902,7 +1901,7 @@ void CObjectData::Initialise(char* pFilename, bool bReload)
             {
                 bFound = false;
                 loop = 0;
-                while (loop < nObjectIndex && !bFound)
+                while (loop < (uint32)nObjectIndex && !bFound)
                 {
                     if ((ms_aObjectInfo[nObjectIndex].m_fMass == ms_aObjectInfo[loop].m_fMass) && (ms_aObjectInfo[nObjectIndex].m_fTurnMass == ms_aObjectInfo[loop].m_fTurnMass) &&
                         (ms_aObjectInfo[nObjectIndex].m_fAirResistance == ms_aObjectInfo[loop].m_fAirResistance) &&
@@ -2476,14 +2475,15 @@ void CFileLoader::Load2dEffect(const char* pLine)
             int32 noGoWidth[3] = {-1, -1, -1};
             int32 noGoDepth[3] = {-1, -1, -1};
 
-            // the type is read with %d straight into the effect (a byte), so it writes the next three too, which are set below
+            int32 interiorType;
             sscanf(pLine,
                    "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d %d %d %d "
                    " %d %d %d %d",
-                   &id, &x, &y, &z, &type, &pEffect->attr.i.m_type, &width, &depth, &height, &pEffect->attr.i.m_rot, &door, &seed, &group, &status, &lDoorStart, &lDoorEnd,
+                   &id, &x, &y, &z, &type, &interiorType, &width, &depth, &height, &pEffect->attr.i.m_rot, &door, &seed, &group, &status, &lDoorStart, &lDoorEnd,
                    &tDoorStart, &tDoorEnd, &rDoorStart, &rDoorEnd, &lWindowStart, &lWindowEnd, &tWindowStart, &tWindowEnd, &rWindowStart, &rWindowEnd, &noGoLeft[0], &noGoBottom[0],
                    &noGoWidth[0], &noGoDepth[0], &noGoLeft[1], &noGoBottom[1], &noGoWidth[1], &noGoDepth[1], &noGoLeft[2], &noGoBottom[2], &noGoWidth[2], &noGoDepth[2]);
 
+            pEffect->attr.i.m_type = interiorType;
             pEffect->attr.i.m_width = width;
             pEffect->attr.i.m_depth = depth;
             pEffect->attr.i.m_height = height;
@@ -3073,7 +3073,6 @@ void CVehicleModelInfo::LoadVehicleColours()
     CVehicleModelInfo* pModelInfo;
     int32 num;
     int32 i;
-    char* tempStr;
 
     fd = CFileMgr::OpenFile("DATA\\CARCOLS.DAT", "r");
 

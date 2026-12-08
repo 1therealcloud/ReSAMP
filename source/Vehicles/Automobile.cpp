@@ -1047,7 +1047,6 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
         else
         {
             float fMoveRate = DEFAULT_COLLISION_MOVERATE;
-            float fHydraulics; // unused: the DWARF has it with no location
             // PC's rates are negative, and it tests the other way round
             if (GetModelIndex() == MODEL_FORKLIFT)
                 fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
@@ -4213,7 +4212,6 @@ void CAutomobile::PreRender()
         if (GetModelIndex() != -2 && GetModelIndex() != MODEL_VORTEX && GetModelIndex() != MODEL_RCBANDIT)
         {
 
-            bool bProduceWheelDrops; // unused: declared here in the DWARF (line 7326), with no location
 
             if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER)
             {
@@ -4397,9 +4395,6 @@ void CAutomobile::PreRender()
                     // Temp is the position (GetPosition is inlined on its line); the offset is added in the call (line
                     // 7510's inlined operator* and operator+)
                     CVector Temp = GetPosition();
-                    float Angle;
-                    float Sinus;
-                    float Cosinus;
 
                     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp + 2.0f * GetMatrix().GetUp(), CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 200.0f, Green / 200.0f,
                                            Blue / 200.0f, CPointLights::FOGEFF_OFF, true, NULL);
@@ -4797,7 +4792,6 @@ void CAutomobile::PreRender()
 
 void CAutomobile::Render()
 {
-    CVehicleModelInfo* pModelInfo; // unused: the DWARF has it with no location
 
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
@@ -5317,9 +5311,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         SetIsHandbrakeOn(false);
         SetGasPedal(0.0f);
     }
-
-    // Declared here in the original (line 8638, no location); nothing shows what it was set to, if anything
-    float fSteerAngle;
 }
 
 bool CAutomobile::GetAllWheelsOffGround() const
@@ -5486,7 +5477,6 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         }
 
         rw::Atomic* pCurrentAtomic = NULL;
-        rw::Atomic** ppAtomicData; // unused: libGTASA's DWARF declares it here
 
         if (!bNoExplosion)
         {
@@ -5541,7 +5531,6 @@ bool CAutomobile::SetUpWheelColModel(CColModel* pColModel)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel& colModel = GetColModel();
-    CCollisionData* pColData;
     CCollisionData* pColData2 = pColModel->GetCollisionData();
 
     if (GetModelIndex() == MODEL_TRACTOR || GetModelIndex() == MODEL_COMBINE || GetModelIndex() == MODEL_KART)
@@ -5852,7 +5841,6 @@ bool CAutomobile::RcbanditCheck1CarWheels(CPtrList& list) const
 {
     CColModel& colModel = CModelInfo::GetColModel(GetModelIndex());
     CPtrNode* pNode = list.GetHeadPtr();
-    CEntity* pEntity;
     CAutomobile* pCar;
     CVehicleModelInfo* pModelInfo;
     CVector WheelOffset;
@@ -6489,7 +6477,6 @@ void CAutomobile::TowTruckControl()
             if (GetTowBarPos(vecTowBarPos, false, this))
             {
                 CEntity* ppResults[16];
-                CEntity* pFoundEntity; // unused: the DWARF has it with no location
                 int16 nNum, i;
                 CWorld::FindObjectsInRange(vecTowBarPos, 10.0f, true, &nNum, 16, ppResults, false, true, false, false, false);
 
@@ -6681,7 +6668,6 @@ void CAutomobile::PlaceOnRoadProperly()
     CVector Up;
     bool bHeightFound;
     float HeightFound;
-    CVehicleModelInfo* pModelInfo; // unused: the DWARF has it with no location
     CColModel& colModel = GetColModel();
     CCollisionData* pColData = colModel.GetCollisionData();
 

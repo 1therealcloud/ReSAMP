@@ -174,7 +174,7 @@ void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc& clothesDesc)
         ignoreList[i] = CLOTHES_IGNORE_NONE;
 
     i = 0;
-    while (i < CClothes::ms_numRuleTags)
+    while ((uint32)i < CClothes::ms_numRuleTags)
     {
         int32 rule = CClothes::ms_clothesRules[i++];
         comp = -1;
@@ -472,7 +472,7 @@ void CClothesBuilder::ConstructGeometryAndSkinArrays(rw::HAnimHierarchy* pBoneHi
     int32 i, j;
     uint8 conversionTable[CLOTHES_MAX_BONES];
 
-    for (i = 0; i < numModels; i++)
+    for (i = 0; (uint32)i < numModels; i++)
     {
         if (pGeometrys[i] == NULL)
             continue;
@@ -491,7 +491,7 @@ void CClothesBuilder::ConstructGeometryAndSkinArrays(rw::HAnimHierarchy* pBoneHi
     rw::TexCoords* pTexCoords = pGeometry->texCoords[0];
     rw::Triangle* pTri = pGeometry->triangles;
 
-    for (i = 0; i < numModels; i++)
+    for (i = 0; (uint32)i < numModels; i++)
     {
         if (pGeometrys[i] == NULL)
             continue;
@@ -536,7 +536,7 @@ void CClothesBuilder::ConstructGeometryAndSkinArrays(rw::HAnimHierarchy* pBoneHi
 
     BoneIndices* pIndices = (BoneIndices*)*ppIndices;
     float* pWeights = *ppWeights;
-    for (i = 0; i < numModels; i++)
+    for (i = 0; (uint32)i < numModels; i++)
     {
         if (pGeometrys[i] == NULL)
             continue;

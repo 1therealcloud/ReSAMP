@@ -47,7 +47,7 @@ rw::Texture* CPlayerSkin::GetSkinTexture(const char* pName)
     if (pTexture == NULL)
     {
         if (!strcmp(pName, "$$\"\"") || pName[0] == '\0')
-            sprintf(gString, "models\\generic\\player.bmp", pName);
+            strcpy(gString, "models\\generic\\player.bmp");
         else
             sprintf(gString, "skins\\%s.bmp", pName);
 

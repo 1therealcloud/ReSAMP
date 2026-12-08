@@ -322,8 +322,6 @@ rw::bool32 RsSetModelTexturePath(const char* objectPathName)
 rw::bool32 RsSetPresetView(rw::Camera* camera, int32 viewNum)
 {
     rw::Frame* frame;
-    rw::Matrix* matrix;
-    rw::V3d* pos;
     PresetView* view;
     int32 count;
 
@@ -668,7 +666,7 @@ rw::bool32 RsLoadPresetViews()
                 }
                 *dst = '\0';
 
-                result = sscanf(line, "%f%f%f%f%f%f%f %[^\0]", &pos.x, &pos.y, &pos.z, &el, &az, &nearClip, &farClip, description);
+                result = sscanf(line, "%f%f%f%f%f%f%f %[^\n]", &pos.x, &pos.y, &pos.z, &el, &az, &nearClip, &farClip, description);
                 if (result >= PRESET_VIEW_NUM_VALUES)
                 {
                     if (result == PRESET_VIEW_NUM_VALUES)

@@ -663,7 +663,6 @@ rw::Stream* CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(rw::Stream* stre
 
     if (pData)
     {
-        CustomEnvMapPipeMaterialData tempData;
         CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
         stream->write8(&diskData, binaryLength);
         return stream;

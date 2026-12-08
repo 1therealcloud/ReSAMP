@@ -19,7 +19,6 @@ float CCurves::DistForLineToCrossOtherLine(float LineBaseX, float LineBaseY, flo
 
 float CCurves::CalcSpeedVariationInBend(const CVector& startCoors, const CVector& endCoors, float StartDirX, float StartDirY, float EndDirX, float EndDirY)
 {
-    float ReturnVal; // unused
 
     float DotProduct = StartDirX * EndDirX + StartDirY * EndDirY;
 
@@ -43,7 +42,7 @@ void CCurves::CalcCurvePoint(const CVector& startCoors, const CVector& endCoors,
     Time = MAX(Time, 0.0f);
     Time = MIN(Time, 1.0f);
 
-    float StraightDist1, StraightDist2, BendDist, BendDist_Time, CurrentDist_Time, Interpol, TotalDist_Time, OurTime;
+    float StraightDist1, StraightDist2, BendDist, BendDist_Time, CurrentDist_Time, Interpol, TotalDist_Time;
     float BendDistOneSegment;
     CVector CoorsOnLine1, CoorsOnLine2;
 

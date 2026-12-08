@@ -1028,7 +1028,6 @@ void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
         CPtrList* pList = &CWorld::GetLodPtrList(BlockX, BlockY);
         VisibilityState visState;
         CPtrNode* pNode = pList->GetHeadPtr();
-        int32 time; // unused
         float distance;
         bool bPrioritySector = false;
 
@@ -1061,7 +1060,6 @@ void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
                 case ENTITY_STREAM_MODEL:
                     if (!CStreaming::IsStreamingDisabled() && bPrioritySector)
                     {
-                        bool bPriorityEntity; // unused
                         CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
                     }
                     break;
@@ -1158,7 +1156,6 @@ void CRenderer::RequestObjectsInFrustum(rw::Matrix* pMatrix, int32 flags)
 
     rw::V3d::transformPoints(frustumPoints, frustumPoints, 13, pMatrix);
 
-    uint32 camMode; // unused
 
     frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
     frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);

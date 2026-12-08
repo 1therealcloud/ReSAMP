@@ -859,7 +859,6 @@ bool CGame::Init3(const char* pDatFile)
 rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer)
 {
     rw::Camera* camera;
-    rw::Rect rect;
 
     camera = rw::Camera::create();
     if (camera)

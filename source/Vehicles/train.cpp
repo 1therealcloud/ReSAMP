@@ -188,7 +188,6 @@ void CTrain::SetModelIndex(uint32 index)
 {
     CVehicle::SetModelIndex(index);
 
-    CVehicleModelInfo* pModelInfo;
 
     for (int32 i = 0; i < MAX_TRAIN_NODES; i++)
         m_aTrainNodes[i] = NULL;
@@ -1023,7 +1022,7 @@ void CTrain::ProcessControl()
                         }
                     }
                 }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + TRAIN_DOORS_CLOSED_TIME)
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (uint32)(iStopAtStationDuration + TRAIN_DOORS_CLOSED_TIME))
                 {
                     DesiredSpeed = 0.0f;
                     if (m_nTrainFlags.bAtStation)
@@ -1037,7 +1036,7 @@ void CTrain::ProcessControl()
                         }
                     }
                 }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + TRAIN_STATION_LEAVE_TIME)
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (uint32)(iStopAtStationDuration + TRAIN_STATION_LEAVE_TIME))
                 {
                     if (m_nTrainFlags.bAtStation)
                     {

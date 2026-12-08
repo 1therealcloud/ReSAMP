@@ -61,9 +61,7 @@ const float CCarAI::ms_fAccurateAchievePointRadius = 1.0f;
 
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
-    float Distance, Vel;
-    float dX1, dY1, dX2, dY2, Length1, Length2;
-    float DeltaX, DeltaY, Length;
+    float Vel;
 
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
         return;

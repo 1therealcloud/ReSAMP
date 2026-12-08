@@ -67,7 +67,7 @@ bool CAEBankLoader::LoadBankLookupFile()
         return false;
     }
 
-    m_nBankCount = dwFileSize / sizeof(tBankLookup);
+    m_nBankCount = (int16)(dwFileSize / sizeof(tBankLookup));
     m_pBankLookupData = new tBankLookup[m_nBankCount];
 
     dwBytesRead = CFileMgr::Read(hFile, (char*)m_pBankLookupData, dwFileSize);
@@ -102,7 +102,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
         return false;
     }
 
-    m_nSfxPakCount = dwFileSize / sizeof(tSfxPackFile);
+    m_nSfxPakCount = (int16)(dwFileSize / sizeof(tSfxPackFile));
     m_pSfxPakLookupData = new tSfxPackFile[m_nSfxPakCount];
 
     dwBytesRead = CFileMgr::Read(hFile, (char*)m_pSfxPakLookupData, dwFileSize);

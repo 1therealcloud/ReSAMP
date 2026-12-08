@@ -473,7 +473,6 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool selected)
 void CMenuSystem::DisplayGridMenu(uint8 id, bool selected)
 {
     uint8 colour_fade = 0;
-    uint16 y;
 
     if (!selected)
         colour_fade = MENU_UNSELECTED_FADE;

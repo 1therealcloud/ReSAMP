@@ -304,7 +304,7 @@ void CMemoryHeap::IntegrityCheck() const
 
     while (pFreeBlock != &m_endFreeBlock)
     {
-        freeListSize += pFreeBlock->hb.blockSize;
+        freeListSize += (uint32)(pFreeBlock->hb.blockSize);
         freeListCount++;
         pFreeBlock = pFreeBlock->m_pNextFreeBlock;
     }
@@ -316,7 +316,7 @@ void CMemoryHeap::IntegrityCheck() const
             HeapFreeBlockDesc* pFreeBlock = m_pCommonSizes[i].m_startBlock.m_pNextFreeBlock;
             while (pFreeBlock != &m_pCommonSizes[i].m_endBlock)
             {
-                freeListSize += pFreeBlock->hb.blockSize;
+                freeListSize += (uint32)(pFreeBlock->hb.blockSize);
                 freeListCount++;
                 pFreeBlock = pFreeBlock->m_pNextFreeBlock;
             }
@@ -335,7 +335,7 @@ void CMemoryHeap::IntegrityCheck() const
             allocatedSize += size;
             numBlocks++;
             if (pBlock->refId != -1)
-                blockMemUsed[pBlock->refId] += pBlock->blockSize + sizeof(HeapBlockDesc);
+                blockMemUsed[pBlock->refId] += (uint32)(pBlock->blockSize + sizeof(HeapBlockDesc));
         }
         else
             count++;
@@ -349,7 +349,7 @@ void CMemoryHeap::IntegrityCheck() const
         pBlock = pBlock->m_pPrevBlock;
         if (pBlock->isAllocated)
         {
-            allocatedSize2 += pBlock->blockSize;
+            allocatedSize2 += (uint32)(pBlock->blockSize);
             numBlocks2++;
         }
     }
@@ -364,7 +364,7 @@ int32 CMemoryHeap::GetSizeOfHoles() const
     // the ordered free list's last block, the largest, isn't a hole; PC tests the next block first
     while (pBlock->m_pNextFreeBlock != &m_endFreeBlock && pBlock != &m_endFreeBlock)
     {
-        size += pBlock->hb.blockSize;
+        size += (uint32)(pBlock->hb.blockSize);
         count++;
         pBlock = pBlock->m_pNextFreeBlock;
     }
@@ -376,7 +376,7 @@ int32 CMemoryHeap::GetSizeOfHoles() const
             pBlock = m_pCommonSizes[i].m_startBlock.m_pNextFreeBlock;
             while (pBlock != &m_pCommonSizes[i].m_endBlock)
             {
-                size += pBlock->hb.blockSize;
+                size += (uint32)(pBlock->hb.blockSize);
                 count++;
                 pBlock = pBlock->m_pNextFreeBlock;
             }
@@ -390,12 +390,12 @@ void CMemoryHeap::RegisterMalloc(HeapBlockDesc* pBlock)
 {
     pBlock->isAllocated = true;
     pBlock->refId = m_id;
-    m_memUsed += pBlock->blockSize + sizeof(HeapBlockDesc);
+    m_memUsed += (uint32)(pBlock->blockSize + sizeof(HeapBlockDesc));
 }
 
 void CMemoryHeap::RegisterFree(HeapFreeBlockDesc* pBlock)
 {
-    m_memUsed -= pBlock->hb.blockSize + sizeof(HeapBlockDesc);
+    m_memUsed -= (uint32)(pBlock->hb.blockSize + sizeof(HeapBlockDesc));
 }
 
 void ScratchPadMemcpy(void* dest, void* src, size_t size)
@@ -413,7 +413,7 @@ char* CMemoryHeap::MoveHeapBlock(HeapFreeBlockDesc* pNewBlock, HeapBlockDesc* pO
 
     memcpy(GetMemPtrFromHeapBlock(&pNewBlock->hb), GetMemPtrFromHeapBlock(pOldBlock), pOldBlock->blockSize);
 
-    memMoved += pOldBlock->blockSize;
+    memMoved += (uint32)(pOldBlock->blockSize);
 
     Free(GetMemPtrFromHeapBlock(pOldBlock));
 
@@ -432,9 +432,9 @@ HeapFreeBlockDesc* CMemoryHeap::WhereShouldMemoryMove(void* pMem)
     pNextBlock = GetNextHeapBlock(pBlock);
 
     if (!pNextBlock->isAllocated)
-        totalSize += pNextBlock->blockSize + sizeof(HeapBlockDesc);
+        totalSize += (uint32)(pNextBlock->blockSize + sizeof(HeapBlockDesc));
     if (!pBlock->m_pPrevBlock->isAllocated)
-        totalSize += pBlock->m_pPrevBlock->blockSize + sizeof(HeapBlockDesc);
+        totalSize += (uint32)(pBlock->m_pPrevBlock->blockSize + sizeof(HeapBlockDesc));
 
     if (totalSize == pBlock->blockSize)
         return NULL;
@@ -466,7 +466,6 @@ void* CMemoryHeap::MoveMemory(void* pMem, void** ppMemAlign, int32 align)
         int32 unalignedSize = (int32)((uint8*)pMemAlign - (uint8*)pMem);
         int32 alignedSize = (int32)((uint8*)pMem - (uint8*)pMemAlign + pBlock->blockSize);
         uint8* pNewMem = (uint8*)GetMemPtrFromHeapBlock(&pNewBlock->hb);
-        int32 offset;
 
         alignedSize &= ~(align - 1);
 
@@ -484,7 +483,7 @@ void* CMemoryHeap::MoveMemory(void* pMem, void** ppMemAlign, int32 align)
 
         *ppMemAlign = pMemAlign;
 
-        memMoved += pBlock->blockSize;
+        memMoved += (uint32)(pBlock->blockSize);
 
         Free(pMem);
 

@@ -1511,7 +1511,6 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
         DeltaSmallWavesYDir = (P3.GetSmallWaves() - P2.GetSmallWaves()) * invSizeInPolys;
     }
 
-    uint8 Alpha;
     float BaseTextureU, BaseTextureV;
 
     switch (WaterLayer)
@@ -1783,7 +1782,6 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
     const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
     const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
 
-    uint8 Alpha;
     float BaseTextureU, BaseTextureV;
 
     switch (WaterLayer)
