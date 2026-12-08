@@ -360,7 +360,7 @@ target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libc
 
 if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_ CURL_STATICLIB)
-	target_link_libraries(gta_sa PRIVATE iconv legacy_stdio_definitions winmm ws2_32 crypt32 secur32 bcrypt iphlpapi imm32 setupapi version cfgmgr32 psapi comctl32)
+	target_link_libraries(gta_sa PRIVATE iconv winmm ws2_32 crypt32 secur32 bcrypt iphlpapi imm32 setupapi version cfgmgr32 psapi comctl32)
 	if(MSVC)
 		target_compile_options(gta_sa PRIVATE /W3)
 		# silentpatch's: the device dialog with the system's visual styles, common controls 6
