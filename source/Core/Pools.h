@@ -11,10 +11,8 @@ class CEntryInfoNode;
 class CEvent;
 class CHeli;
 class CPlane;
-class CNodeRoute;
 class CObject;
 class CObjectPoolSlot;
-class CPatrolRoute;
 class CPed;
 class CPedIntelligence;
 class CPointRoute;
@@ -39,8 +37,6 @@ class CVehicle;
 #define NUM_TASKS 1524
 #define NUM_EVENTS 456
 #define NUM_POINTROUTES 64
-#define NUM_PATROLROUTES 32
-#define NUM_NODEROUTES 64
 #define NUM_PEDINTELLIGENCES NUM_PEDS
 
 // The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them on 64-bit).
@@ -90,10 +86,6 @@ typedef class CPool<CEvent, char[EVENT_POOL_SLOT_SIZE]> CEventPool;
 
 typedef class CPool<CPointRoute, CPointRoute> CPointRoutePool;
 
-typedef class CPool<CPatrolRoute, CPatrolRoute> CPatrolRoutePool;
-
-typedef class CPool<CNodeRoute, CNodeRoute> CNodeRoutePool;
-
 
 typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 
@@ -112,8 +104,6 @@ public:
     static CTaskPool* ms_pTaskPool;
     static CEventPool* ms_pEventPool;
     static CPointRoutePool* ms_pPointRoutePool;
-    static CPatrolRoutePool* ms_pPatrolRoutePool;
-    static CNodeRoutePool* ms_pNodeRoutePool;
     static CPedIntelligencePool* ms_pPedIntelligencePool;
     // PC saves only the ped and object pools here, and stops if the peds fail. Inline: the original has their copies
     static bool Save()
@@ -186,14 +176,6 @@ public:
     static CPointRoutePool& GetPointRoutePool()
     {
         return *ms_pPointRoutePool;
-    }
-    static CPatrolRoutePool& GetPatrolRoutePool()
-    {
-        return *ms_pPatrolRoutePool;
-    }
-    static CNodeRoutePool& GetNodeRoutePool()
-    {
-        return *ms_pNodeRoutePool;
     }
     static CPedIntelligencePool& GetPedIntelligencePool()
     {

@@ -361,8 +361,6 @@ private:
 
 class CColSphere;
 
-class CPatrolRoute;
-
 // 0x38 bytes, what CEntryExit::TransitionStarted allocates
 class CTaskComplexGotoDoorAndOpen : public CTaskComplex
 {

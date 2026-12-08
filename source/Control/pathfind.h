@@ -70,7 +70,6 @@
 
 
 class CMatrix;
-class CNodeRoute;
 class CPathInfoForObject;
 class CTempNode;
 class CTempPathNode;

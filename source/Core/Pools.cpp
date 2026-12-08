@@ -35,8 +35,6 @@ CColModelPool* CPools::ms_pColModelPool = NULL;
 CTaskPool* CPools::ms_pTaskPool = NULL;
 CEventPool* CPools::ms_pEventPool = NULL;
 CPointRoutePool* CPools::ms_pPointRoutePool = NULL;
-CPatrolRoutePool* CPools::ms_pPatrolRoutePool = NULL;
-CNodeRoutePool* CPools::ms_pNodeRoutePool = NULL;
 CPedIntelligencePool* CPools::ms_pPedIntelligencePool = NULL;
 
 // In Android's order: with Initialise first, cl writes the CPool copies class by class in Initialise's order, as the
@@ -55,8 +53,6 @@ void CPools::Initialise()
     ms_pTaskPool = new CTaskPool(NUM_TASKS, "Task");
     ms_pEventPool = new CEventPool(NUM_EVENTS, "Event");
     ms_pPointRoutePool = new CPointRoutePool(NUM_POINTROUTES, "PointRoute");
-    ms_pPatrolRoutePool = new CPatrolRoutePool(NUM_PATROLROUTES, "PatrolRoute");
-    ms_pNodeRoutePool = new CNodeRoutePool(NUM_NODEROUTES, "NodeRoute");
     ms_pPedIntelligencePool = new CPedIntelligencePool(NUM_PEDINTELLIGENCES, "PedIntelligence");
 }
 
@@ -78,8 +74,6 @@ void CPools::ShutDown()
     delete ms_pTaskPool;
     delete ms_pEventPool;
     delete ms_pPointRoutePool;
-    delete ms_pPatrolRoutePool;
-    delete ms_pNodeRoutePool;
     delete ms_pPedIntelligencePool;
 
     printf("Shutdown pool done\n");
