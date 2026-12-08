@@ -1554,6 +1554,28 @@ bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, C
 // counts in that order, and the sections' and the second model's triangle tests read m_pTrianglePlaneArray, not
 // pPlanesB. the guard's bits 1, 2 and 4 are the two sphere arrays and the line array
 
+// the axis aligned box, in the matrix's target space, around the box taken there, padded for rounding
+static void GetLooseBoxInSpace(const CMatrix& mat, const CBox& box, CBox& result)
+{
+    CVector centre = (box.m_vecMin + box.m_vecMax) * 0.5f;
+    CVector extent = (box.m_vecMax - box.m_vecMin) * 0.5f;
+    CVector newCentre = mat * centre;
+    CVector newExtent(CMaths::Abs(mat.xx) * extent.x + CMaths::Abs(mat.xy) * extent.y + CMaths::Abs(mat.xz) * extent.z + 0.01f,
+                      CMaths::Abs(mat.yx) * extent.x + CMaths::Abs(mat.yy) * extent.y + CMaths::Abs(mat.yz) * extent.z + 0.01f,
+                      CMaths::Abs(mat.zx) * extent.x + CMaths::Abs(mat.zy) * extent.y + CMaths::Abs(mat.zz) * extent.z + 0.01f);
+    result.m_vecMin = newCentre - newExtent;
+    result.m_vecMax = newCentre + newExtent;
+}
+
+// TestSphereBox in the other space compares the sphere's own box there, which a sphere of sqrt(3) times the radius holds
+static bool TestLooseSphereBox(const CSphere& sphere, const CBox& box)
+{
+    float fRadius = sphere.m_fRadius * 1.7321f;
+    const CVector& centre = sphere.m_vecCentre;
+    return centre.x + fRadius >= box.m_vecMin.x && centre.x - fRadius <= box.m_vecMax.x && centre.y + fRadius >= box.m_vecMin.y &&
+           centre.y - fRadius <= box.m_vecMax.y && centre.z + fRadius >= box.m_vecMin.z && centre.z - fRadius <= box.m_vecMax.z;
+}
+
 int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, const CMatrix& matB, CColModel& colModelB, CColPoint* aColPoints, CColPoint* aLineColPoints,
                                    float* aLineRatios, bool bReturnAllCollisions)
 {
@@ -1595,16 +1617,26 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     matBA = Invert(matA, matBA);
     matBA *= matB;
 
-    for (i = 0; i < pColDataA->m_nNoOfSpheres; i++)
-    {
-        aSpheresA[i].m_fRadius = pColDataA->m_pSphereArray[i].m_fRadius;
-        aSpheresA[i].m_vecCentre = matAB * pColDataA->m_pSphereArray[i].m_vecCentre;
-        aSpheresA[i].m_data = pColDataA->m_pSphereArray[i].m_data;
-    }
+    // optimisation: only the spheres that can reach the other model's box are moved into its space and tested there,
+    // the others are left out by a looser test in their own space, worth it for a model of many spheres. Only the chosen
+    // ones are read after this
+    const int32 LOOSE_TEST_MIN_SPHERES = 5;
+    bool bLooseA = pColDataA->m_nNoOfSpheres >= LOOSE_TEST_MIN_SPHERES;
+    bool bLooseB = pColDataB->m_nNoOfSpheres >= LOOSE_TEST_MIN_SPHERES;
+    CBox boxBInA, boxAInB;
+    if (bLooseA)
+        GetLooseBoxInSpace(matBA, colModelB.GetBoundBox(), boxBInA);
+    if (bLooseB)
+        GetLooseBoxInSpace(matAB, colModelA.GetBoundBox(), boxAInB);
 
     int32 nNoOfSphereIndicesA = 0;
     for (i = 0; i < pColDataA->m_nNoOfSpheres; i++)
     {
+        if (bLooseA && !TestLooseSphereBox(pColDataA->m_pSphereArray[i], boxBInA))
+            continue;
+        aSpheresA[i].m_fRadius = pColDataA->m_pSphereArray[i].m_fRadius;
+        aSpheresA[i].m_vecCentre = matAB * pColDataA->m_pSphereArray[i].m_vecCentre;
+        aSpheresA[i].m_data = pColDataA->m_pSphereArray[i].m_data;
         if (TestSphereBox(aSpheresA[i], colModelB.GetBoundBox()))
         {
             aSphereIndicesA[nNoOfSphereIndicesA] = i;
@@ -1612,16 +1644,14 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
         }
     }
 
-    for (i = 0; i < pColDataB->m_nNoOfSpheres; i++)
-    {
-        aSpheresB[i].m_fRadius = pColDataB->m_pSphereArray[i].m_fRadius;
-        aSpheresB[i].m_vecCentre = matBA * pColDataB->m_pSphereArray[i].m_vecCentre;
-        aSpheresB[i].m_data = pColDataB->m_pSphereArray[i].m_data;
-    }
-
     int32 nNoOfSphereIndicesB = 0;
     for (i = 0; i < pColDataB->m_nNoOfSpheres; i++)
     {
+        if (bLooseB && !TestLooseSphereBox(pColDataB->m_pSphereArray[i], boxAInB))
+            continue;
+        aSpheresB[i].m_fRadius = pColDataB->m_pSphereArray[i].m_fRadius;
+        aSpheresB[i].m_vecCentre = matBA * pColDataB->m_pSphereArray[i].m_vecCentre;
+        aSpheresB[i].m_data = pColDataB->m_pSphereArray[i].m_data;
         if (TestSphereBox(aSpheresB[i], colModelA.GetBoundBox()))
         {
             aSphereIndicesB[nNoOfSphereIndicesB] = i;
