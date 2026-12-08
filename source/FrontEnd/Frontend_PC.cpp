@@ -426,6 +426,9 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             SaveSettings();
             break;
         case MENUOPT_RESOLUTION:
+            // deviation: locked in windowed mode
+            if (IsWindowedMode())
+                break;
             if (!EnterMenuOption)
             {
                 char** VideoModes = GetVideoModeStringArray_();

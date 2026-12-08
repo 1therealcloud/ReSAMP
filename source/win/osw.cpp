@@ -984,6 +984,9 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
     {
         case WM_INITDIALOG:
             DialogInitDialog(hDlg, message, wParam, lParam);
+            // deviation: always on top, the game's window covered it
+            SetWindowPos(hDlg, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+            SetForegroundWindow(hDlg);
             return FALSE;
 
         case WM_COMMAND:

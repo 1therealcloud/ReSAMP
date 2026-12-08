@@ -46,6 +46,7 @@
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
 #include "../platform/wintypes.h"
+#include "../win/osw.h"
 #include "../skeleton/skeleton.h"
 #include "../win/osw.h"
 
@@ -941,6 +942,15 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     break;
                 case MENUOPT_RESOLUTION:
                 {
+                    // deviation: windowed shows the window's size, greyed: changing the mode there breaks the video
+                    if (IsWindowedMode())
+                    {
+                        sprintf(PrintString, "%d X %d", RsGlobal.screenWidth, RsGlobal.screenHeight);
+                        pExtraString = PrintString;
+                        CFont::SetColor(CRGBA(14, 30, 47, 255));
+                        break;
+                    }
+
                     // the mode's name, less what's in brackets and the spaces before it
                     char** VideoModes = GetVideoModeStringArray_();
                     int32 mode = m_PrefsResolutionDisp;
