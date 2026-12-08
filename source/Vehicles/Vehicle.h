@@ -206,7 +206,6 @@ public:
         uint8 bIsBig : 1;
         uint8 bLowVehicle : 1;
         uint8 bComedyControls : 1;
-        uint8 bWarnedPeds : 1;
         uint8 bCraneMessageDone : 1;
         uint8 bTakeLessDamage : 1;
         uint8 bIsDamaged : 1;
@@ -284,7 +283,6 @@ public:
 protected:
     uint8 VehicleCreatedBy; // 0x4a4
 public:
-    int16 ExtendedRemovalRange; // 0x4a6
     uint8 OverrideLights : 2;  // 0x4a8
     uint8 WinchType : 2;
     uint8 m_GunsCycleIndex : 2; // 0x4a9
@@ -301,9 +299,7 @@ public:
     float m_nHealth;                      // 0x4c0
     CVehicle* m_pTowingVehicle;           // 0x4c4
     CVehicle* m_pVehicleBeingTowed;       // 0x4c8
-    uint32 DontUseSmallerRemovalRange;    // 0x4d0
     uint32 TimeOfLastShotFired;           // 0x4d4
-    uint32 m_nTimeOfDeath;                // 0x4d8
     uint16 GetOutOfCarTimer;              // 0x4dc
     uint16 DelayedExplosion;              // 0x4de
     CEntity* pDelayedExplosionInflictor;  // 0x4e0
@@ -689,6 +685,9 @@ public:
     bool BladeColSectorList(class CPtrList& list, CColModel& TestColModel, CMatrix& mat, int16 nAxis, float fImpactMult);
 
     // sa-mp's CVehicle wrappers (VehicleScript.cpp)
+    static CVehicle* GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy);
+    static CVehicle* CreateCarForScript(int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup);
+    void SetCoordsOfScriptCar(float NewX, float NewY, float NewZ, bool bClearCarOrientation, bool bAddOffset);
     static CVehicle* CreateScriptVehicle(int iModel, const CVector& vecPos, float fRotation);
     static CVehicle* CreateScriptTrain(int iModel, const CVector& vecPos, float fRotation, CVehicle* pLastTrain);
     static void DestroyScriptVehicle(CVehicle* pVehicle);

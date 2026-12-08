@@ -6,7 +6,6 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/Collision.h"
-#include "../Control/carctrl.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Fire.h"
@@ -26,7 +25,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Shadows.h"
@@ -530,7 +528,6 @@ void CHeli::PreRender()
 void CHeli::Render()
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
 
@@ -872,7 +869,6 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
-    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
     CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 

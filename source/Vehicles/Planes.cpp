@@ -5,7 +5,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
-#include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
@@ -30,7 +29,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/PopCycle.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
@@ -111,7 +109,6 @@ CPlane::CPlane(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Crea
     if (GetModelIndex() != MODEL_VORTEX)
         m_nPhysicalFlags.bFlyer = true;
 
-    ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
     m_nVehicleFlags.bIsBig = true;
 
@@ -1438,7 +1435,6 @@ void CPlane::PreRender()
 
 void CPlane::Render()
 {
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     CVehicle::Render();
 }
@@ -1546,7 +1542,6 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
     SetStatus(STATUS_WRECKED);
 
     m_nPhysicalFlags.bRenderScorched = true;
-    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
     CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 

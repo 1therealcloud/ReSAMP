@@ -47,7 +47,6 @@ public:
     CDoor BoatDoor;                                  // 0x5e0
     tBoatHandlingData* pBoatHandling;                // 0x5f8
     float fLockedHeading;                            // 0x5fc
-    uint32 m_nNextTalkTimer;                         // 0x600
     uint32 TimeOfLastParticle;                       // 0x604
     float m_BlowUpTimer;                             // 0x608
     CEntity* pEntityThatSetUsOnFire;                 // 0x60c

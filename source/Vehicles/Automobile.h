@@ -331,8 +331,6 @@ public:
     CPhysical* SpawnFlyingComponent(int32 index, uint32 type);
     CPhysical* RemoveBonnetInPedCollision();
     void ScanForCrimes();
-    void PlayHornIfNecessary();
-    bool HasCarStoppedBecauseOfLight() const;
     bool IsInAir();
 };
 

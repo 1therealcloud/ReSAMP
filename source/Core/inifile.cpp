@@ -1,6 +1,5 @@
 #include "inifile.h"
 
-#include "../Peds/population.h"
 #include "Debug.h"
 #include "FileMgr.h"
 
@@ -28,6 +27,4 @@ void CIniFile::LoadIniFile()
 
         CFileMgr::CloseFile(fid);
     }
-
-    CPopulation::MaxNumberOfPedsInUse = 25;
 }

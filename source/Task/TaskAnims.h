@@ -10,7 +10,6 @@
 
 #include <string.h>
 
-class CHandObject;
 
 class CAnimNameDescriptor
 {

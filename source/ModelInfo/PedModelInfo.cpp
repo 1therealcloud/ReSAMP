@@ -9,6 +9,8 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 
+#include <string.h>
+
 
 RwObjectNameIdAssocation CPedModelInfo::m_pPedIds[] = {
     {"Smid", PED_TORSO, 0},
@@ -212,4 +214,55 @@ void CPedModelInfo::SetClump(rw::Clump* pClump)
     FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderPedCB)) break;
 
     rw::HAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
+}
+
+static const char* aPedTypeNames[PEDTYPE_LAST_PEDTYPE] = {
+    "PLAYER1",    "PLAYER2", "PLAYER_NETWORK", "PLAYER_UNUSED", "CIVMALE",  "CIVFEMALE", "COP",      "GANG1",    "GANG2",    "GANG3",    "GANG4",
+    "GANG5",      "GANG6",   "GANG7",          "GANG8",         "GANG9",    "GANG10",    "DEALER",   "MEDIC",    "FIREMAN",  "CRIMINAL", "BUM",
+    "PROSTITUTE", "SPECIAL", "MISSION1",       "MISSION2",      "MISSION3", "MISSION4",  "MISSION5", "MISSION6", "MISSION7", "MISSION8",
+};
+
+ePedType CPedModelInfo::FindPedType(char* pString)
+{
+    for (int i = 0; i < PEDTYPE_LAST_PEDTYPE; i++)
+    {
+        if (!strcmp(pString, aPedTypeNames[i]))
+            return (ePedType)i;
+    }
+
+    if (!strcmp(pString, "PLAYER_NETWORK"))
+        return PEDTYPE_PLAYER_NETWORK;
+    else if (!strcmp(pString, "PLAYER_UNUSED"))
+        return PEDTYPE_PLAYER_UNUSED;
+
+    return PEDTYPE_LAST_PEDTYPE;
+}
+
+CPedStats* CPedStats::ms_apPedStats;
+
+void CPedStats::Shutdown()
+{
+    delete[] ms_apPedStats;
+}
+
+CPedStats* CPedStats::GetPedStatInfo(char* pString)
+{
+    for (uint16 i = 0; i < PEDSTAT_NUM; i++)
+    {
+        if (CGeneral::faststrcmp(ms_apPedStats[i].m_sPedStatName, pString) == 0)
+            return &ms_apPedStats[i];
+    }
+
+    return NULL;
+}
+
+ePedStats CPedStats::GetPedStatType(char* pString)
+{
+    for (uint16 i = 0; i < PEDSTAT_NUM; i++)
+    {
+        if (CGeneral::faststrcmp(ms_apPedStats[i].m_sPedStatName, pString) == 0)
+            return (ePedStats)i;
+    }
+
+    return PEDSTAT_SENSIBLE_GUY;
 }

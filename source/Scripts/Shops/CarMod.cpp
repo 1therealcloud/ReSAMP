@@ -2,7 +2,6 @@
 
 #include "../../Audio/AudioEngine.h"
 #include "../../Collision/ColStore.h"
-#include "../../Control/carctrl.h"
 #include "../../Control/entryexits.h"
 #include "../../Control/garages.h"
 #include "../../Control/shopping.h"
@@ -24,7 +23,6 @@
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
-#include "../../Peds/population.h"
 #include "../../Renderer/HierarchyIds.h"
 #include "../../Renderer/Streaming.h"
 #include "../../Task/Task.h"
@@ -367,7 +365,7 @@ static void MarkVehicleModAsNoLongerNeeded(int32 ModelIndex)
 
 static void SetCarCoordinates(CVehicle* pVehicle, const CVector& Pos)
 {
-    CCarCtrl::SetCoordsOfScriptCar(pVehicle, Pos.x, Pos.y, Pos.z, false, true);
+    pVehicle->SetCoordsOfScriptCar(Pos.x, Pos.y, Pos.z, false, true);
 }
 
 static void SetCarHeading(CVehicle* pVehicle, float fHeading)
@@ -1305,7 +1303,7 @@ bool CCarMod::Process()
                 SetCarHeading(m_pCar, 90.0f);
             if (m_Garage >= 1 && m_Garage <= 3)
                 TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
-            CPopulation::ManageAllPopulation();
+            CWorld::ManageAllObjectsAndDummies();
             TheCamera.RestoreWithJumpCut();
             CShopping::RemoveLoadedShop();
             TheCamera.SetFadeColour(0, 0, 0);

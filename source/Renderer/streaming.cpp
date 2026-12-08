@@ -12,13 +12,6 @@
 #include "../Collision/ColModel.h"  // 406d40 CBoundingBox::GetBoundRadius
 #include "../Core/Camera.h"         // 406dc0 CCamera::GetMatrix
 #include "../ModelInfo/ModelInfo.h" // 406dd0-406e30 CBaseModelInfo's (BaseModelInfo.h)
-#include "../Peds/PopCycle.h"
-#include "../Peds/population.h"     // 406e80-406f50 CPopulation's
-// carctrl.h ahead of Entity.h, as Android's streaming.cpp has it (:40, :44): its IL takes the unit past
-// CAnimManager::GetAnimationBlock's offset in the .pch (precompiled_streaming.h has AnimManager.h right after Timer.h),
-// so that copy (406f90) comes after CPopulation's and ahead of CEntity's, as the original's run has it (include order
-// fitted to the original's layout, cen13, #4475)
-#include "../Control/carctrl.h"
 #include "../Core/Entity.h" // 406fa0-407020 CEntity's
 // Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
 // maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
@@ -83,7 +76,6 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../ModelInfo/VehicleModelInfo.h" // 4073a0-4073d0 CVehicleModelInfo's
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
-#include "../RwStuff/ClumpLoad.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
 #include "weather.h"
@@ -96,7 +88,6 @@ static int32 gTimeBeforeChangeVehicles;
 static bool gDisableCopsOnBikes;
 static bool gGenerateCopsOnBikes;
 bool bLoadingScene;
-bool CStreaming::m_bBoatsNeeded;
 int32 CStreaming::ms_bIsInitialised;
 CStreamingInfo* CStreamingInfo::ms_pArrayBase;
 bool CStreaming::ms_disableStreaming;
@@ -142,7 +133,6 @@ static int32 gAmbulanceList[4] = {-1, 416, 416, 416};
 static int32 gMedicList[4] = {-1, 274, 276, 275};
 static int32 gFireEngineList[4] = {-1, 407, 407, 407};
 static int32 gFiremanList[4] = {-1, 277, 279, 278};
-static int32 gCabDriverList[6] = {262, 261, 220, 234, 182, 206};
 
 void CStreamingInfo::Init()
 {
@@ -289,7 +279,6 @@ void CStreaming::ReInit()
         RemoveScript(i);
 
     ms_disableStreaming = false;
-    m_bBoatsNeeded = false;
 
     gGenerateCopsOnBikes = false;
     gDisableCopsOnBikes = false;
@@ -336,16 +325,8 @@ void CStreaming::Update()
             AddLodsToRequestList(TheCamera.GetPosition(), 0);
     }
 
-    if ((CTimer::m_FrameCounter & 127) == 106)
-    {
-        m_bBoatsNeeded = false;
-        if (TheCamera.GetPosition().z < 500.0f)
-            m_bBoatsNeeded = ThePaths.IsWaterNodeNearby(TheCamera.GetPosition(), 80.0f);
-    }
-
     if (!ms_disableStreaming && CGame::currArea == AREA_MAIN_MAP && height < 50.0f)
     {
-        StreamVehiclesAndPeds_Always(FindPlayerCoors());
         if (!IsVeryBusy())
         {
             StreamVehiclesAndPeds(); // sa-mp: no zone peds to stream, nothing spawns them
@@ -770,19 +751,9 @@ void CStreaming::RemoveModel(int32 index)
         }
     }
 
+    // only a big txd is loaded in two parts
     if (ms_aInfoForModel[index].GetStatus() == STRINFO_LOADING_LARGEFILE)
-    {
-        if (index < RESOURCE_ID_TXD)
-            RpClumpGtaCancelStream();
-        else if (index < RESOURCE_ID_COL)
-            CTxdStore::RemoveTxd(index - RESOURCE_ID_TXD);
-        else if (index < RESOURCE_ID_IPL)
-            CColStore::RemoveCol(index - RESOURCE_ID_COL);
-        else if (index < RESOURCE_ID_DAT)
-            CIplStore::RemoveIpl(index - RESOURCE_ID_IPL);
-        else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
-            CAnimManager::RemoveAnimBlock(index - RESOURCE_ID_IFP);
-    }
+        CTxdStore::RemoveTxd(index - RESOURCE_ID_TXD);
 
     ms_aInfoForModel[index].SetStatus(STRINFO_NOTLOADED);
 }
@@ -1020,7 +991,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 {
     bool fail = false, rt; // fail is unused (libGTASA's DWARF: const 0)
-    CBaseModelInfo* pModelInfo;
 
     if (ms_aInfoForModel[index].GetStatus() != STRINFO_LOADING_LARGEFILE)
     {
@@ -1034,24 +1004,10 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 
     rw::Stream* pStream = gStreamingStream.open(pStreamData, streamLength);
 
-    if (index < RESOURCE_ID_TXD)
-    {
-        pModelInfo = CModelInfo::GetModelInfo(index);
-        CTxdStore::SetCurrentTxd(pModelInfo->GetTexDictionary());
-        rt = CFileLoader::FinishLoadClumpFile(pStream, index);
-        if (rt)
-            rt = AddToLoadedVehiclesList(index);
-        pModelInfo->RemoveRef();
-        CTxdStore::RemoveRefWithoutDelete(pModelInfo->GetTexDictionary());
-        if (pModelInfo->GetAnimFileIndex() != -1)
-            CAnimManager::RemoveAnimBlockRefWithoutDelete(pModelInfo->GetAnimFileIndex());
-    }
-    else if (index < RESOURCE_ID_COL)
-    {
-        CTxdStore::AddRef(index - RESOURCE_ID_TXD);
-        rt = CTxdStore::FinishLoadTxd(index - RESOURCE_ID_TXD, pStream);
-        CTxdStore::RemoveRefWithoutDelete(index - RESOURCE_ID_TXD);
-    }
+    // only a big txd is loaded in two parts
+    CTxdStore::AddRef(index - RESOURCE_ID_TXD);
+    rt = CTxdStore::FinishLoadTxd(index - RESOURCE_ID_TXD, pStream);
+    CTxdStore::RemoveRefWithoutDelete(index - RESOURCE_ID_TXD);
 
     pStream->close();
 
@@ -1550,7 +1506,7 @@ void CStreaming::LoadScene(const CVector& posn)
     bLoadingScene = false;
 
     if (CWorld::Players[0].pPed)
-        CPopulation::ManageAllPopulation();
+        CWorld::ManageAllObjectsAndDummies();
 }
 
 // Equivalent: only the padding differs, as the original has a jmp over three nops, which no source gives. It stays out of
@@ -2301,7 +2257,7 @@ void CStreaming::RequestSpecialModel(int32 index, const char* pName, int32 flags
                     if (pPed->IsPlayer() == false)
                     {
                         if (pPed->CanBeDeletedEvenInVehicle())
-                            CPopulation::RemoveThisPed(pPed);
+                            CWorld::RemoveThisPed(pPed);
                     }
                 }
             }
@@ -2399,92 +2355,6 @@ void CStreaming::LoadInitialWeapons()
     RequestModel(MODEL_MISSILE, STRFLAG_DONTDELETE);
 }
 
-int32 CStreaming::GetDefaultCabDriverModel()
-{
-    static int32 lastCabbie;
-    int32 cabbie = gCabDriverList[lastCabbie];
-
-    if (ms_aInfoForModel[cabbie].GetStatus() != STRINFO_NOTLOADED)
-        return cabbie;
-
-    int32 level = CTheZones::GetLevelPlayerIsIn();
-    if (level != LEVEL_GENERIC)
-        lastCabbie = level * 2 + CGeneral::GetRandomNumberInRange(0, 2) - 2;
-
-    return gCabDriverList[lastCabbie];
-}
-
-void CStreaming::ReclassifyLoadedCars()
-{
-    CLoadedCarGroup Temp1 = CPopulation::m_AppropriateLoadedCars;
-    CLoadedCarGroup Temp2 = CPopulation::m_InAppropriateLoadedCars;
-
-    CPopulation::m_AppropriateLoadedCars.Clear();
-    CPopulation::m_InAppropriateLoadedCars.Clear();
-
-    for (int32 C = 0; C < Temp1.CountMembers(); C++)
-    {
-        int32 MI = Temp1.GetMember(C);
-        if (IsCarModelNeededInCurrentZone(MI))
-            CPopulation::m_AppropriateLoadedCars.AddMember(MI);
-        else
-            CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
-    }
-
-    for (int32 C = 0; C < Temp2.CountMembers(); C++)
-    {
-        int32 MI = Temp2.GetMember(C);
-        if (IsCarModelNeededInCurrentZone(MI))
-            CPopulation::m_AppropriateLoadedCars.AddMember(MI);
-        else
-            CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
-    }
-}
-
-// Equivalent: only the padding differs: a 2-byte lea ebx, [ebx] in the original, which no source gives
-// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-bool CStreaming::IsCarModelNeededInCurrentZone(int32 MI)
-{
-    if (!CPopCycle::m_pCurrZoneInfo)
-        return false;
-
-    for (int32 PopGroup = 0; PopGroup < POPCYCLE_TYPEGROUPS; PopGroup++)
-    {
-        if (CPopCycle::m_nPercTypeGroup[CPopCycle::m_nCurrentTimeIndex][CPopCycle::m_nCurrentTimeOfWeek][CPopCycle::m_pCurrZoneInfo->ZonePopulationType][PopGroup] > 0 &&
-            CPopulation::IsCarInCarGroup(PopGroup, MI))
-            return true;
-    }
-
-    return false;
-}
-
-void CStreaming::LoadInitialVehicles() {}
-
-bool CStreaming::PlayerIsFlyingFast()
-{
-    CVehicle* pVeh = FindPlayerVehicle();
-
-    if (pVeh)
-    {
-        if (pVeh->GetVehicleType() == VEHICLE_TYPE_PLANE || (pVeh->GetVehicleType() == VEHICLE_TYPE_HELI && pVeh->GetMoveSpeed().Magnitude2D() > 0.1f))
-            return true;
-    }
-    return false;
-}
-
-void CStreaming::StreamVehiclesAndPeds_Always(const CVector& posn)
-{
-    if (PlayerIsFlyingFast())
-        return;
-
-    static int32 LoadCarPopType;
-    if (CPopCycle::m_pCurrZoneInfo && CPopCycle::m_pCurrZoneInfo->ZonePopulationType != LoadCarPopType)
-    {
-        ReclassifyLoadedCars();
-        LoadCarPopType = CPopCycle::m_pCurrZoneInfo->ZonePopulationType;
-    }
-}
-
 void CStreaming::StreamVehiclesAndPeds()
 {
     // unused; libGTASA's DWARF lists it with the statics (its DIE before the located locals, no location)
@@ -2506,10 +2376,6 @@ void CStreaming::StreamVehiclesAndPeds()
 
     SetModelIsDeletable(MODEL_VCNMAV);
     SetModelIsDeletable(MODEL_POLMAV);
-
-    // sa-mp: no random dealers, so their models are never kept
-    for (int32 C = 0; C < CPopulation::GetNumPedsInGroup(28, POP_WORLD_ZONE_DEFAULT); C++)
-        SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT));
 
     if (m_bStreamHarvesterModelsThisFrame)
     {
@@ -2535,19 +2401,6 @@ void CStreaming::StreamVehiclesAndPeds()
 
 bool CStreaming::AddToLoadedVehiclesList(int32 MI)
 {
-    ((CVehicleModelInfo*)CModelInfo::GetModelInfo(MI))->ResetNumTimesUsed();
-
-    // car group 29: the boats (unnamed)
-    if (CPopulation::IsCarInCarGroup(29, MI))
-        CPopulation::m_LoadedBoats.AddMember(MI);
-    else
-    {
-        if (IsCarModelNeededInCurrentZone(MI))
-            CPopulation::m_AppropriateLoadedCars.AddMember(MI);
-        else
-            CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
-    }
-
     ms_vehiclesLoaded.AddMember(MI);
     return true;
 }
@@ -2557,40 +2410,12 @@ bool CStreaming::CarIsCandateForRemoval(int32 MI)
     return CModelInfo::GetModelInfo(MI)->GetNumRefs() == 0 && !ms_aInfoForModel[MI].IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED) && HasModelLoaded(MI);
 }
 
+// deviation: no zone car groups, so the loaded car models go in the order they came in
 bool CStreaming::RemoveLoadedVehicle()
 {
-    for (int32 C = 0; C < CPopulation::m_InAppropriateLoadedCars.CountMembers(); C++)
+    for (int32 C = 0; C < ms_vehiclesLoaded.CountMembers(); C++)
     {
-        int32 MI = CPopulation::m_InAppropriateLoadedCars.GetMember(C);
-        if (CarIsCandateForRemoval(MI))
-        {
-            RemoveModel(MI);
-            return true;
-        }
-    }
-
-    int32 NumBoatsWanted = 0;
-    if (m_bBoatsNeeded)
-        NumBoatsWanted = 2;
-
-    if (CPopulation::m_LoadedBoats.CountMembers() > NumBoatsWanted)
-    {
-        for (int32 C = 0; C < CPopulation::m_LoadedBoats.CountMembers(); C++)
-        {
-            int32 MI = CPopulation::m_LoadedBoats.GetMember(C);
-            if (CarIsCandateForRemoval(MI))
-            {
-                RemoveModel(MI);
-                return true;
-            }
-        }
-    }
-
-    CLoadedCarGroup Temp = CPopulation::m_AppropriateLoadedCars;
-    Temp.SortBasedOnUsage();
-    for (int32 C = 0; C < Temp.CountMembers(); C++)
-    {
-        int32 MI = Temp.GetMember(C);
+        int32 MI = ms_vehiclesLoaded.GetMember(C);
         if (CarIsCandateForRemoval(MI))
         {
             RemoveModel(MI);
@@ -2601,13 +2426,62 @@ bool CStreaming::RemoveLoadedVehicle()
     return false;
 }
 
+void CLoadedCarGroup::Clear()
+{
+    memset(aMembers, 0xff, sizeof(aMembers));
+}
+
+void CLoadedCarGroup::AddMember(int32 NewMember)
+{
+    for (int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
+    {
+        if (aMembers[C] < 0)
+        {
+            aMembers[C] = NewMember;
+            return;
+        }
+    }
+}
+
+void CLoadedCarGroup::RemoveMember(int32 OldMember)
+{
+    for (int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
+    {
+        if (aMembers[C] == OldMember)
+        {
+            for (int32 K = C; K < MAX_LOADED_CAR_GROUP_MEMBERS - 1; K++)
+            {
+                aMembers[K] = aMembers[K + 1];
+            }
+            aMembers[MAX_LOADED_CAR_GROUP_MEMBERS - 1] = -1;
+            return;
+        }
+    }
+}
+
+int32 CLoadedCarGroup::GetMember(int32 Member)
+{
+    return aMembers[Member];
+}
+
+int32 CLoadedCarGroup::CountMembers()
+{
+    int32 Result = 0;
+
+    for (int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
+    {
+        if (aMembers[C] >= 0)
+            Result++;
+        else
+            break;
+    }
+
+    return Result;
+}
+
 // Equivalent: only the padding differs: a 3-byte lea esp, [esp] in the original, which no source gives
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveCarModel(int32 modelId)
 {
-    CPopulation::m_AppropriateLoadedCars.RemoveMember(modelId);
-    CPopulation::m_InAppropriateLoadedCars.RemoveMember(modelId);
-    CPopulation::m_LoadedBoats.RemoveMember(modelId);
     ms_vehiclesLoaded.RemoveMember(modelId);
-    CPopulation::RemoveSpecificDriverModelsForCar(modelId);
 }

@@ -20,7 +20,7 @@ class CAnimBlendAssociation;
 // CPlaceable's inlines wait on the precompiled GetTranslate (12 own functions out of place,
 // docs/symptoms/2026-11-24-0211-*), so it stays at the top
 #include "../Audio/AEPedAudioEntity.h"
-#include "PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 
 class CPtrList;
 class CPedIntelligence;
@@ -181,7 +181,6 @@ public:
     unsigned int bUpdateMatricesRequired : 1;
     unsigned int bFleeWhenStanding : 1;
     unsigned int bMiamiViceCop : 1;
-    unsigned int bMoneyHasBeenGivenByScript : 1;
     unsigned int bHasBeenPhotographed : 1;
     unsigned int bIsDrowning : 1;
     unsigned int bDrownsInWater : 1;
@@ -302,7 +301,6 @@ public:
     AnimBlendFrameData* m_aPedFrames[19]; // 0x488
     AssocGroupId m_motionAnimGroup;       // 0x4d4
     CVector2D m_extractedVelocity;        // 0x4d8
-    CAcquaintance m_acquaintances;        // 0x4e0
     rw::Clump* m_pWeaponClump;              // 0x4f4
     rw::Frame* m_pWeaponFlashFrame;         // 0x4f8
     rw::Clump* m_pGogglesClump;             // 0x4fc
@@ -329,7 +327,6 @@ public:
     float m_nHealth;                         // 0x540
     float m_nMaxHealth;                      // 0x544
     float m_nArmour;                         // 0x548
-    uint32 DontUseSmallerRemovalRange;       // 0x54c
     CVector2D m_vecCurrentVelocity;          // 0x550
     float m_fCurrentHeading;                 // 0x558
     float m_fDesiredHeading;                 // 0x55c
@@ -341,7 +338,6 @@ public:
     CEntity* m_pEntityStandingOn;            // 0x584
     float m_fHitHeadHeight;                  // 0x588
     CVehicle* m_pMyVehicle;                  // 0x58c
-    CVehicle* m_pMyAccidentVehicle;          // 0x590
     int32 m_nPedType;                        // 0x598
     CPedStats* m_pPedStats;                  // 0x59c
     CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS]; // 0x5a0
@@ -367,7 +363,6 @@ public:
     uint32 m_nAttackTimer;                   // 0x74c
     uint32 m_nTimeOfDeath;                   // 0x750
     int8 m_nLimbRemoveIndex;                 // 0x754
-    uint16 m_MoneyCarried;                   // 0x756
     float m_wobble;                          // 0x758
     float m_wobbleSpeed;                     // 0x75c
     static int32 nCloseBlockedLosWaitTime;
@@ -525,8 +520,6 @@ public:
     void ReactToAttack(CEntity*);
     bool IsPlayer() const;
     bool IsRemotePlayer() const;
-    void CreateDeadPedWeaponPickups();
-    void CreateDeadPedPickupCoors(float* pResultX, float* pResultY, float* pResultZ);
     void SetPedPositionInCar();
     void SetPedPositionInTrain();
     void SetStayInSamePlaceFlag(bool bValue)
@@ -542,7 +535,6 @@ public:
     }
     void RestoreHeadingRate();
     static void RestoreHeadingRateCB(CAnimBlendAssociation* pAnim, void* pData);
-    void CreateDeadPedMoney();
     void DeadPedMakesTyresBloody();
     void MakeTyresMuddySectorList(CPtrList& list);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);

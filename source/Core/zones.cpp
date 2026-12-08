@@ -2,7 +2,7 @@
 
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
-#include "../Peds/PopCycle.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "Game.h"
 #include "Timer.h"
 #include "player.h"
@@ -29,8 +29,6 @@ void CTheZones::InitZonesPopulationSettings()
 {
     for (int32 loop = 0; loop < MAX_ZONE_INFOS; loop++)
     {
-        ZoneInfoArray[loop].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
-        ZoneInfoArray[loop].ZonePopulationRace = POPRACE_HOWB;
         ZoneInfoArray[loop].DealerStrength = 0;
         for (int32 C = 0; C < NUM_GANGS; C++)
         {

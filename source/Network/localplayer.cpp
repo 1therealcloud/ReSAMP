@@ -21,7 +21,7 @@
 #include "../Peds/PedAttachments.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedSpecialActions.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Draw.h"

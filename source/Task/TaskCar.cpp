@@ -8,8 +8,6 @@
 #include "../Collision/ColModel.h"
 #include "../Control/Route.h"
 #include "../Control/autopilot.h"
-#include "../Control/carai.h"
-#include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/General.h"

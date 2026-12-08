@@ -7,7 +7,6 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Clothes/clothes.h"
-#include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
 #include "../Control/trafficlights.h"
 #include "../Core/Camera.h"
@@ -25,12 +24,12 @@
 #include "../Event/Events.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/HierarchyIds.h"
@@ -521,9 +520,8 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
         pPed->m_nCurrentWeapon = 0;
         if (!pPed->IsPlayer())
         {
+            // sa-mp: actors drop no weapons or money
             pPed->RemoveWeaponAnims(0, -1000.0f);
-            pPed->CreateDeadPedWeaponPickups();
-            pPed->CreateDeadPedMoney();
         }
     }
     if (!m_bFirstTime && m_bHasDrowned && pPed->GetIsStanding())
@@ -1709,9 +1707,16 @@ CTask* CTaskComplexInWater::CreateNextSubTask(CPed* pPed)
     return pNextSubTask;
 }
 
+// was CPopulation's: the beach peds swim
+static bool IsSunbather(const int32 iModelID)
+{
+    CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(iModelID);
+    return pModelInfo->GetDefaultPedStats() == PEDSTAT_BEACH_GUY || pModelInfo->GetDefaultPedStats() == PEDSTAT_BEACH_GIRL;
+}
+
 CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* pPed)
 {
-    if (pPed->IsPlayer() || CPopulation::IsSunbather(pPed->GetModelIndex()))
+    if (pPed->IsPlayer() || IsSunbather(pPed->GetModelIndex()))
         return new CTaskSimpleSwim(NULL, NULL);
     if (pPed->m_nPedFlags.bDrownsInWater)
         return new CTaskComplexDie(WEAPONTYPE_DROWNING, ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f, false, false, 0, false);

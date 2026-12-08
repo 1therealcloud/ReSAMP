@@ -13,7 +13,6 @@
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Renderer/glass.h"
-#include "../RwStuff/ClumpLoad.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "FileMgr.h"
@@ -40,9 +39,7 @@
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/ObjectData.h"
-#include "../Peds/PedType.h"
-#include "../Peds/PopCycle.h"
-#include "../Peds/population.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
@@ -298,29 +295,6 @@ bool CFileLoader::LoadClumpFile(rw::Stream* pStream, uint32 index)
     }
 
     return true;
-}
-
-bool CFileLoader::FinishLoadClumpFile(rw::Stream* pStream, uint32 index)
-{
-    bool bIsVehicle = CModelInfo::GetModelInfo(index)->GetModelType() == MI_TYPE_VEHICLE;
-    rw::Clump* pClump;
-
-    if (bIsVehicle)
-        CVehicleModelInfo::UseCommonVehicleTexDicationary();
-
-    pClump = RpClumpGtaStreamRead2(pStream);
-
-    if (bIsVehicle)
-        CVehicleModelInfo::StopUsingCommonVehicleTexDicationary();
-
-    if (pClump)
-    {
-        CClumpModelInfo* pModel = (CClumpModelInfo*)CModelInfo::GetModelInfo(index);
-        pModel->SetClump(pClump);
-        return true;
-    }
-
-    return false;
 }
 
 // iCollType below: the version of a collision file's record, from its tag
@@ -2280,7 +2254,7 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     pModel->SetAnimFile(animFileName);
     pModel->SetColModel(&CTempColModels::ms_colModelPed1, false);
 
-    pModel->SetDefaultPedType(CPedType::FindPedType(pedtype));
+    pModel->SetDefaultPedType(CPedModelInfo::FindPedType(pedtype));
     pModel->SetDefaultPedStats(CPedStats::GetPedStatType(pedstats));
 
     for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
@@ -2296,7 +2270,6 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     pModel->SetCanDriveCars(bDrivesCars);
     pModel->SetFlags(Flags);
     pModel->SetRadioStations(radio1 + 1, radio2 + 1);
-    pModel->SetRace(CPopulation::FindPedRaceFromName(name));
 
     audioPedTypeNum = CAEPedSpeechAudioEntity::GetAudioPedType(audioPedType);
     pModel->SetAudioPedType(audioPedTypeNum);
@@ -3157,33 +3130,6 @@ void CVehicleModelInfo::LoadVehicleColours()
     }
 
     CFileMgr::CloseFile(fd);
-}
-
-int32 CPopulation::FindPedRaceFromName(char* NameString)
-{
-    char CharToInspect;
-
-    for (int32 C = 0; C < 2; C++)
-    {
-        CharToInspect = NameString[C];
-
-        if (CharToInspect >= 'a' && CharToInspect <= 'z')
-            CharToInspect += 'A' - 'a';
-
-        switch (CharToInspect)
-        {
-            case 'B':
-                return RACE_BLACK;
-            case 'W':
-                return RACE_WHITE;
-            case 'I':
-            case 'O':
-                return RACE_ORIENTAL;
-            case 'H':
-                return RACE_HISPANIC;
-        }
-    }
-    return RACE_UNKNOWN;
 }
 
 void CStreaming::Init2()

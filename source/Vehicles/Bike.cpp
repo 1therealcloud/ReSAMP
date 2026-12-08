@@ -12,8 +12,6 @@
 #include "../Collision/ColLine.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/Collision.h"
-#include "../Control/carai.h"
-#include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/General.h"
@@ -38,7 +36,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/HierarchyIds.h"
@@ -790,7 +788,6 @@ void CBike::ProcessControl()
 
     m_VehicleAudioEntity.Service();
 
-    m_nVehicleFlags.bWarnedPeds = false;
 
     m_bLeanMatrix = false;
     nBrakesOn = 0;
@@ -907,16 +904,13 @@ void CBike::ProcessControl()
             m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
-                if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
-                {
-                    if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
-                        m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+                if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
+                    m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
 
-                    bSkipPhysics = true;
+                bSkipPhysics = true;
 
-                    m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-                    m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-                }
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
             }
         }
         else
@@ -1658,9 +1652,6 @@ void CBike::ProcessControl()
     m_nVehicleFlags.bVehicleColProcessed = false;
     m_nVehicleFlags.bAudioChangingGear = false;
 
-    if (!m_nVehicleFlags.bWarnedPeds)
-        CCarCtrl::ScanForPedDanger(this);
-
     if (m_nPhysicalFlags.bInfiniteMass && m_nPhysicalFlags.bInfiniteMassFixed)
     {
         m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
@@ -1749,8 +1740,6 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    AutoPilot.SlowingDownForCar = false;
-    AutoPilot.SlowingDownForPed = false;
 
     switch (GetStatus())
     {
@@ -1807,10 +1796,7 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
             nProcContFlags += 2;
             break;
         case STATUS_PHYSICS:
-        case STATUS_GHOST:
-            CCarAI::UpdateCarAI(this);
-            CCarCtrl::SteerAICarWithPhysics(this);
-            PlayHornIfNecessary();
+            CAutoPilot::Process(this);
 
             nProcContFlags += 2;
             m_nBikeFlags.bWheelieForCamera = false;
@@ -2216,7 +2202,6 @@ void CBike::Render()
     alphaTestRef = rw::GetRenderState(rw::ALPHATESTREF);
     rw::SetRenderState(rw::ALPHATESTREF, 1);
 
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     CVehicle::Render();
 
@@ -2749,12 +2734,6 @@ void CBike::PlayCarHorn()
 
     if (r < 4)
         m_cHorn = 45;
-}
-
-void CBike::PlayHornIfNecessary()
-{
-    if (AutoPilot.SlowingDownForPed || AutoPilot.SlowingDownForCar)
-        PlayCarHorn();
 }
 
 void CBike::PlaceOnRoadProperly()

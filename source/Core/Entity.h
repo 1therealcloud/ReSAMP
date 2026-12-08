@@ -47,7 +47,6 @@ enum
     STATUS_PLAYER_DISABLED,
     STATUS_TRAILER,
     STATUS_SIMPLE_TRAILER,
-    STATUS_GHOST,
 };
 #define AREA_CODE_ALL 13             // visible in every area
 #define LOD_CHILD_CANNOT_RENDER -128 // numLodChildrenRendered

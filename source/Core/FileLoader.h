@@ -98,7 +98,6 @@ public:
     static void AddTexDictionaries(rw::TexDictionary* pMasterTxd, rw::TexDictionary* pTxd);
     static bool LoadAtomicFile(rw::Stream* pStream, uint32 index);
     static bool LoadClumpFile(rw::Stream* pStream, uint32 index);
-    static bool FinishLoadClumpFile(rw::Stream* pStream, uint32 index);
     static bool LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level);
     static void LoadCollisionFile(const char* pFilename, uint8 level);
     static bool LoadCollisionFileFirstTime(uint8* pBuffer, uint32 size, uint8 level);

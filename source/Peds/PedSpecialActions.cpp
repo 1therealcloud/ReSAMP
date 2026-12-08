@@ -33,7 +33,7 @@
 #include "../platform/platform.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
 
@@ -91,7 +91,7 @@ static PedSpecialState* GetState(CPed* pPed)
 static bool IsFemale(CPed* pPed)
 {
     CPedModelInfo* pInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(pPed->m_nModelIndex);
-    return pInfo && CPedType::IsFemaleType(pInfo->GetDefaultPedType());
+    return pInfo && CPedModelInfo::IsFemaleType(pInfo->GetDefaultPedType());
 }
 
 // sa-mp stops a scripted state by teleporting the ped in place, which drops its anim

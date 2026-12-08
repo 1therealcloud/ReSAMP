@@ -1,6 +1,5 @@
 #include "vehiclepool.h"
 
-#include "../Control/carctrl.h"
 #include "../Core/Pools.h"
 #include "../Core/World.h"
 #include "../FrontEnd/Radar.h"
@@ -9,7 +8,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
-#include "../Peds/population.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Vehicles/Automobile.h"

@@ -526,17 +526,6 @@ public:
     void AddTask(const int index, CTask* pTask);
     int GetProgress() const;
     bool Contains(CTask*);
-    // only the CCarAI::UpdateCarAI draft uses it
-    bool Contains(const int iTaskType)
-    {
-        int i;
-        for (i = 0; i < MAX_SEQUENCE_SIZE; i++)
-        {
-            if (m_tasks[i] && iTaskType == m_tasks[i]->GetTaskType())
-                return true;
-        }
-        return false;
-    }
     bool IsEmpty() const
     {
         return m_tasks[0] == NULL;

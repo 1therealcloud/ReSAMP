@@ -27,7 +27,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"
 #include "../Ragdoll/IKChain.h"

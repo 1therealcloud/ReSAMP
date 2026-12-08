@@ -11,7 +11,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/nethooks.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
 #include "../Text/text.h"

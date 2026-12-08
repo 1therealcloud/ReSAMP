@@ -1,14 +1,19 @@
-#include "../Control/carctrl.h"
 #include "../Core/World.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/population.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
 #include "Automobile.h"
 #include "Bike.h"
+#include "Bmx.h"
+#include "Boat.h"
+#include "Heli.h"
+#include "MonsterTruck.h"
+#include "Planes.h"
+#include "QuadBike.h"
+#include "Trailer.h"
 #include "Vehicle.h"
 #include "train.h"
 
@@ -16,11 +21,203 @@
 
 #define VEHICLE_CREATE_LIFT 0.25f
 
+// the scripted boats' and cars' cruise speeds
+#define SCRIPT_BOAT_CRUISE_SPEED 20
+#define SCRIPT_CAR_CRUISE_SPEED 13
+
+// was CCarCtrl's: a new vehicle of the model's class
+CVehicle* CVehicle::GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy)
+{
+    CVehicle* pNewVehicle;
+
+    switch (((CVehicleModelInfo*)CModelInfo::GetModelInfo(CarModel))->GetVehicleClass())
+    {
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new CBoat(CarModel, CreatedBy);
+            break;
+        case VEHICLE_TYPE_TRAIN:
+            pNewVehicle = new CTrain(CarModel, CreatedBy);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new CBike(CarModel, CreatedBy);
+            ((CBike*)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new CBmx(CarModel, CreatedBy);
+            ((CBike*)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new CMonsterTruck(CarModel, CreatedBy);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new CQuadBike(CarModel, CreatedBy);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new CHeli(CarModel, CreatedBy);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new CPlane(CarModel, CreatedBy);
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new CTrailer(CarModel, CreatedBy);
+            break;
+        default:
+            pNewVehicle = new CAutomobile(CarModel, CreatedBy, true);
+            break;
+    }
+    return pNewVehicle;
+}
+
+// was CCarCtrl's: every sa-mp vehicle is made here, locked and abandoned
+CVehicle* CVehicle::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup)
+{
+    CBoat* pNewBoat;
+    CVehicle* pNewVehicle;
+
+    if (CModelInfo::IsBoatModel(ModelIndex))
+    {
+        pNewBoat = new CBoat(ModelIndex, MISSION_VEHICLE);
+
+        if (vecPosition.z <= SCRIPT_FIND_GROUND_Z)
+        {
+            vecPosition.z = CWorld::FindGroundZForCoord(vecPosition.x, vecPosition.y);
+        }
+
+        vecPosition.z += pNewBoat->GetDistanceFromCentreOfMassToBaseOfModel();
+
+        pNewBoat->SetPosition(vecPosition);
+
+        CWorld::ClearSpaceForMissionEntity(vecPosition, pNewBoat);
+
+        pNewBoat->SetStatus(STATUS_ABANDONED);
+        pNewBoat->m_nVehicleFlags.bIsLocked = true;
+        pNewBoat->m_nVehicleFlags.bEngineOn = false;
+        pNewBoat->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+        pNewBoat->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        pNewBoat->AutoPilot.CruiseSpeed = SCRIPT_BOAT_CRUISE_SPEED;
+
+        if (bAddToMissionCleanup)
+        {
+            pNewBoat->m_nFlags.bIsStaticWaitingForCollision = true;
+        }
+
+        pNewBoat->AutoPilot.bWaitForValidNodes = true;
+
+        CWorld::Add(pNewBoat);
+
+        return pNewBoat;
+    }
+    else
+    {
+        pNewVehicle = GetNewVehicleDependingOnCarModel(ModelIndex, MISSION_VEHICLE);
+
+        if (vecPosition.z <= SCRIPT_FIND_GROUND_Z)
+        {
+            vecPosition.z = CWorld::FindGroundZForCoord(vecPosition.x, vecPosition.y);
+        }
+
+        vecPosition.z += pNewVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+
+        pNewVehicle->SetPosition(vecPosition);
+
+        if (!bAddToMissionCleanup)
+        {
+            switch (pNewVehicle->GetBaseVehicleType())
+            {
+                case VEHICLE_TYPE_CAR:
+                    ((CAutomobile*)pNewVehicle)->PlaceOnRoadProperly();
+                    break;
+                case VEHICLE_TYPE_BIKE:
+                    ((CBike*)pNewVehicle)->PlaceOnRoadProperly();
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        {
+            ((CTrain*)pNewVehicle)->m_nTrainFlags.bDerailed = true;
+        }
+
+        CWorld::ClearSpaceForMissionEntity(vecPosition, pNewVehicle);
+
+        pNewVehicle->SetStatus(STATUS_ABANDONED);
+        pNewVehicle->m_nVehicleFlags.bIsLocked = true;
+
+        pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+        pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        pNewVehicle->AutoPilot.CruiseSpeed = SCRIPT_CAR_CRUISE_SPEED;
+
+        pNewVehicle->m_nVehicleFlags.bEngineOn = false;
+        pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+
+        if (bAddToMissionCleanup)
+        {
+            pNewVehicle->m_nFlags.bIsStaticWaitingForCollision = true;
+        }
+
+        CWorld::Add(pNewVehicle);
+
+        if (pNewVehicle->GetVehicleType() != VEHICLE_TYPE_HELI && pNewVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE && pNewVehicle->GetVehicleType() != VEHICLE_TYPE_TRAIN)
+        {
+            pNewVehicle->AutoPilot.bWaitForValidNodes = true;
+        }
+
+        return pNewVehicle;
+    }
+}
+
+// was CCarCtrl's
+void CVehicle::SetCoordsOfScriptCar(float NewX, float NewY, float NewZ, bool bClearCarOrientation, bool bAddOffset)
+{
+    if (NewZ <= SCRIPT_FIND_GROUND_Z)
+    {
+        NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+    }
+
+    if (bAddOffset)
+    {
+        NewZ += GetDistanceFromCentreOfMassToBaseOfModel();
+    }
+
+    SetIsStatic(false);
+
+    if (GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+    {
+        Teleport(CVector(NewX, NewY, NewZ), bClearCarOrientation);
+
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), this);
+    }
+    else
+    {
+        Teleport(CVector(NewX, NewY, NewZ), bClearCarOrientation);
+
+        switch (GetBaseVehicleType())
+        {
+            case VEHICLE_TYPE_CAR:
+                ((CAutomobile*)this)->PlaceOnRoadProperly();
+                break;
+
+            case VEHICLE_TYPE_BIKE:
+                ((CBike*)this)->PlaceOnRoadProperly();
+                break;
+
+            case VEHICLE_TYPE_TRAILER:
+                ((CAutomobile*)this)->PlaceOnRoadProperly();
+                break;
+        }
+
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), this);
+    }
+    AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+}
+
 // sa-mp's CVehicle ctor: COMMAND_CREATE_CAR and the script setup that follows it
 CVehicle* CVehicle::CreateScriptVehicle(int iModel, const CVector& vecPos, float fRotation)
 {
     CVector pos = vecPos;
-    CVehicle* pVehicle = CCarCtrl::CreateCarForScript(iModel, pos, false);
+    CVehicle* pVehicle = CreateCarForScript(iModel, pos, false);
     if (pVehicle)
     {
         // set_car_heading
@@ -71,7 +268,7 @@ CVehicle* CVehicle::CreateScriptTrain(int iModel, const CVector& vecPos, float f
         {
             CPed* pDriver = pVehicle->pDriver;
             pVehicle->RemoveDriver(false);
-            CPopulation::RemovePed(pDriver);
+            CWorld::RemovePed(pDriver);
         }
     }
     return pVehicle;

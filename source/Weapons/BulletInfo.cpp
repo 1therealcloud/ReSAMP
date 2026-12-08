@@ -20,7 +20,7 @@
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Renderer/glass.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"

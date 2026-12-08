@@ -1,7 +1,6 @@
 #include "model_preview.h"
 
 #include "../Animation/RpAnimBlend.h"
-#include "../Control/carctrl.h"
 #include "../Core/Renderer.h"
 #include "../Core/World.h"
 #include "../ModelInfo/BaseModelInfo.h"
@@ -9,7 +8,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
-#include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/setup.h"
@@ -153,7 +151,7 @@ static CVehicle* CreatePreviewVehicle(int model, float x, float y, float z)
             if (!IsModelAvailable(model))
                 return nullptr;
         }
-        vehicle = CCarCtrl::CreateCarForScript(model, CVector(x, y, z), false);
+        vehicle = CVehicle::CreateCarForScript(model, CVector(x, y, z), false);
         if (!vehicle)
             return nullptr;
         vehicle->SetHeading(0.0f);
@@ -187,7 +185,7 @@ static CVehicle* CreatePreviewVehicle(int model, float x, float y, float z)
         {
             CPed* driver = vehicle->pDriver;
             vehicle->RemoveDriver(false);
-            CPopulation::RemovePed(driver);
+            CWorld::RemovePed(driver);
         }
     }
     return vehicle;

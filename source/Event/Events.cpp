@@ -21,9 +21,8 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/weather.h"
@@ -1347,8 +1346,6 @@ CEventKnockOffBike::~CEventKnockOffBike()
 bool CEventKnockOffBike::AffectsPed(CPed* pPed) const
 {
     if (!pPed->IsAlive())
-        return false;
-    if (m_pVehicle && m_pVehicle->GetStatus() == STATUS_GHOST)
         return false;
     if (pPed->m_nPedFlags.CantBeKnockedOffBike == KNOCKOFFBIKE_NEVER && !m_bForce)
         return false;

@@ -4,8 +4,6 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Control/carai.h"
-#include "../Control/carctrl.h"
 #include "../Core/Camera.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
@@ -165,8 +163,6 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    AutoPilot.SlowingDownForCar = false;
-    AutoPilot.SlowingDownForPed = false;
 
     m_bIsFreewheeling = false;
 
@@ -262,9 +258,7 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
             nProcContFlags += 2;
             break;
         case STATUS_PHYSICS:
-            CCarAI::UpdateCarAI(this);
-            CCarCtrl::SteerAICarWithPhysics(this);
-            PlayHornIfNecessary();
+            CAutoPilot::Process(this);
             nProcContFlags += 2;
             m_nBikeFlags.bWheelieForCamera = false;
 

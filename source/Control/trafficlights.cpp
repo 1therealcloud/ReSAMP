@@ -43,90 +43,6 @@ uint8 aTrafficLightColoursR[3] = {0, 255, 255};
 uint8 aTrafficLightColoursG[3] = {255, 128, 0};
 uint8 aTrafficLightColoursB[3] = {0, 0, 0};
 
-uint8 CTrafficLights::ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLights)
-{
-    float Offset;
-
-    if (pCar->GetVehicleAppearance() == APR_HELI || pCar->GetVehicleAppearance() == APR_PLANE)
-        return false;
-
-    if (!pCar->AutoPilot.OldLink.IsEmpty() && ThePaths.IsRegionLoaded(pCar->AutoPilot.OldLink))
-    {
-        CCarPathLink* pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.OldLink);
-        if (pLink->TrafficLightsCycle)
-        {
-            if ((!pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 == pCar->AutoPilot.OldNode) &&
-                (pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 != pCar->AutoPilot.OldNode))
-            {
-                if (!bDontCheckLights && (pLink->TrafficLightsCycle != DIR_NORTH_SOUTH || LightForCars1() == LIGHT_GREEN) &&
-                    (pLink->TrafficLightsCycle != DIR_WEST_EAST || LightForCars2() == LIGHT_GREEN))
-                    return false;
-
-                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * DIRB_TO_FLT(pLink->DirXb) + (pCar->GetPosition().y - pLink->GetCoorsY()) * DIRB_TO_FLT(pLink->DirYb);
-                if (pCar->AutoPilot.InvertDirOldLink == -1)
-                {
-                    if (Offset > 0.0f && Offset < TRAFFIC_LIGHT_STOP_DIST)
-                        return true;
-                }
-                else
-                {
-                    if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST)
-                        return true;
-                }
-            }
-        }
-    }
-
-    if (!pCar->AutoPilot.NewLink.IsEmpty() && ThePaths.IsRegionLoaded(pCar->AutoPilot.NewLink))
-    {
-        CCarPathLink* pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.NewLink);
-        if (pLink->TrafficLightsCycle)
-        {
-            if ((!pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 == pCar->AutoPilot.NewNode) &&
-                (pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 != pCar->AutoPilot.NewNode))
-            {
-                if (!bDontCheckLights && (pLink->TrafficLightsCycle != DIR_NORTH_SOUTH || LightForCars1() == LIGHT_GREEN) &&
-                    (pLink->TrafficLightsCycle != DIR_WEST_EAST || LightForCars2() == LIGHT_GREEN))
-                    return false;
-
-                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * DIRB_TO_FLT(pLink->DirXb) + (pCar->GetPosition().y - pLink->GetCoorsY()) * DIRB_TO_FLT(pLink->DirYb);
-                if (pCar->AutoPilot.InvertDirNewLink == -1)
-                {
-                    if (Offset > 0.0f && Offset < TRAFFIC_LIGHT_STOP_DIST)
-                        return true;
-                }
-                else
-                {
-                    if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST)
-                        return true;
-                }
-            }
-        }
-    }
-
-    if (!pCar->AutoPilot.VeryOldLink.IsEmpty() && ThePaths.IsRegionLoaded(pCar->AutoPilot.VeryOldLink))
-    {
-        CCarPathLink* pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.VeryOldLink);
-        if (pCar->GetStatus() == STATUS_PHYSICS && pLink->TrafficLightsCycle)
-        {
-            if ((!pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 == pCar->AutoPilot.VeryOldNode) &&
-                (pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 != pCar->AutoPilot.VeryOldNode))
-            {
-                if (!bDontCheckLights && (pLink->TrafficLightsCycle != DIR_NORTH_SOUTH || LightForCars1() == LIGHT_GREEN) &&
-                    (pLink->TrafficLightsCycle != DIR_WEST_EAST || LightForCars2() == LIGHT_GREEN))
-                    return false;
-
-                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * DIRB_TO_FLT(pLink->DirXb) + (pCar->GetPosition().y - pLink->GetCoorsY()) * DIRB_TO_FLT(pLink->DirYb);
-                // sa-mp: the very old link's direction is never set, so it's never inverted
-                if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK)
-                    return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 uint8 CTrafficLights::LightForCars1()
 {
     uint32 Time;
@@ -319,20 +235,6 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
                                      0.5f, 0.0f, 1.0f, 1.0f, 0.5f, 1.0f, CShinyText::HANDMAN, 255, 255, 255, TRAFFIC_LIGHT_PED_SIGN_RANGE);
         }
     }
-}
-
-bool CTrafficLights::ShouldCarStopForBridge(CVehicle* pCar)
-{
-    if (pCar->GetVehicleAppearance() == APR_HELI || pCar->GetVehicleAppearance() == APR_PLANE)
-        return false;
-
-    if (!pCar->AutoPilot.NewLink.IsEmpty() && ThePaths.IsRegionLoaded(pCar->AutoPilot.NewLink) && !pCar->AutoPilot.OldLink.IsEmpty() &&
-        ThePaths.IsRegionLoaded(pCar->AutoPilot.OldLink))
-    {
-        if (ThePaths.FindLinkPointer(pCar->AutoPilot.NewLink)->BridgeLights && !ThePaths.FindLinkPointer(pCar->AutoPilot.OldLink)->BridgeLights)
-            return true;
-    }
-    return false;
 }
 
 int32 CTrafficLights::FindTrafficLightTypeFromOrientation(float Orientation)

@@ -2,7 +2,6 @@
 
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Clothes/clothes.h"
-#include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/pathfind.h"

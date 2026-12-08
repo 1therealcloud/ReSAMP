@@ -5,7 +5,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
-#include "../Control/carctrl.h"
 #include "../Control/pickups.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
@@ -134,7 +133,6 @@ CPhysical::CPhysical()
     m_nPhysicalFlags.bTrainForceCol = false;
     m_nPhysicalFlags.bSkipLineCol = false;
     m_nPhysicalFlags.bCoorsFrozenByScript = false;
-    m_nPhysicalFlags.bDontLoadCollision = false;
     m_nPhysicalFlags.bHalfSpeedCollision = false;
     m_fTrueDistanceTravelled = 0.0f;
     m_nPhysicalFlags.bForceHitReturnFalse = false;
@@ -3557,7 +3555,12 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                         {
                             pEntity->SetStatus(STATUS_PHYSICS);
                             if (pEntity->GetIsTypeVehicle())
-                                CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)pEntity);
+                            {
+                                CVehicle* pVeh = (CVehicle*)pEntity;
+                                pVeh->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                                pVeh->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds() + SWITCH_TO_PHYSICS_NOT_STUCK_TIME;
+                                pVeh->m_nNoOfStaticFrames = 0;
+                            }
                         }
 
                         if (CWorld::bSecondShift)
@@ -3834,83 +3837,6 @@ void CPhysical::ProcessCollision()
         SetIsStuck(false);
         SetIsInSafePosition(true);
         RemoveAndAdd();
-        return;
-    }
-
-    if (GetStatus() == STATUS_GHOST)
-    {
-        CVehicle* pVeh = (CVehicle*)this;
-        CColPoint* pWheelColPoints;
-        float* pWheelRatios;
-        CVector* pGroundOffsets;
-        if (pVeh->GetVehicleType() == VEHICLE_TYPE_CAR)
-        {
-            pWheelColPoints = ((CAutomobile*)pVeh)->m_aWheelColPoints;
-            pWheelRatios = ((CAutomobile*)pVeh)->m_aWheelRatios;
-            pGroundOffsets = ((CAutomobile*)pVeh)->m_aGroundOffsets;
-            for (int32 C = 0; C < MAX_WHEELS; C++)
-                ((CAutomobile*)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
-        }
-        else
-        {
-            pWheelColPoints = ((CBike*)pVeh)->m_aWheelColPoints;
-            pWheelRatios = ((CBike*)pVeh)->m_aWheelRatios;
-            pGroundOffsets = ((CBike*)pVeh)->m_aGroundOffsets;
-            for (int32 C = 0; C < NUM_BIKE_WHEEL_LINES; C++)
-                ((CBike*)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
-        }
-
-        CColModel& Col = GetColModel();
-        CCollisionData* pColData = Col.GetCollisionData();
-
-        for (int32 SuspensionLine = 0; SuspensionLine < pColData->GetNoOfLines(); SuspensionLine++)
-        {
-            CColLine& Line = pColData->GetLine(SuspensionLine);
-            CVector LineStart, LineEnd;
-            LineStart = GetMatrix() * Line.m_vecStart;
-            LineEnd = GetMatrix() * Line.m_vecEnd;
-
-            pWheelColPoints[SuspensionLine].SetNormal(CVector(0.0f, 0.0f, 1.0f));
-            pWheelColPoints[SuspensionLine].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
-            pWheelColPoints[SuspensionLine].SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
-            pWheelColPoints[SuspensionLine].SetDepth(0.0f);
-
-            float GhostRoadHeight = CCarCtrl::FindGhostRoadHeight(pVeh);
-
-            if (GhostRoadHeight > LineStart.z)
-            {
-                pWheelRatios[SuspensionLine] = 0.0f;
-                pWheelColPoints[SuspensionLine].SetPosition(LineStart);
-            }
-            else if (GhostRoadHeight > LineEnd.z)
-            {
-                pWheelRatios[SuspensionLine] = (LineStart.z - GhostRoadHeight) / (LineStart.z - LineEnd.z);
-                pWheelColPoints[SuspensionLine].SetPosition(LineStart + pWheelRatios[SuspensionLine] * (LineEnd - LineStart));
-            }
-            else
-            {
-                pWheelRatios[SuspensionLine] = BILLS_EXTENSION_LIMIT;
-                pWheelColPoints[SuspensionLine].SetPosition(LineEnd);
-            }
-
-            pGroundOffsets[SuspensionLine] = pWheelColPoints[SuspensionLine].GetPosition() - GetPosition();
-        }
-
-        SetIsStuck(false);
-        SetIsInSafePosition(true);
-
-        m_vecMoveSpeed.z = 0.0f;
-        m_vecTurnSpeed.x = m_vecTurnSpeed.y = 0.0f;
-
-        GetMatrix().ForceUpVector(CVector(0.0f, 0.0f, 1.0f));
-
-        GetMatrix().GetTranslate().z = CCarCtrl::FindGhostRoadHeight(pVeh) + pVeh->GetHeightAboveRoad();
-
-        ApplySpeed();
-        GetMatrix().Reorthogonalise();
-
-        RemoveAndAdd();
-        pVeh->m_nVehicleFlags.bVehicleColProcessed = true;
         return;
     }
 

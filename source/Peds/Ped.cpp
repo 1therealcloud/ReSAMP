@@ -14,6 +14,7 @@
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
 #include "../Collision/TempColModels.h"
+#include "../Control/pathfind.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"
@@ -73,11 +74,9 @@
 #include "../Weapons/WeaponInfo.h"
 #include "PedIK.h"
 #include "PedIntelligence.h"
-#include "PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "PlayerPed.h"
-#include "PopCycle.h"
 #include "pedplacement.h"
-#include "population.h"
 
 int32 CPed::nCloseBlockedLosWaitTime = 1500;
 int32 CPed::nFarBlockedLosWaitTime = 3000;
@@ -212,7 +211,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_nPedFlags.bUpdateMatricesRequired = false;
     m_nPedFlags.bFleeWhenStanding = false;
     m_nPedFlags.bMiamiViceCop = false;
-    m_nPedFlags.bMoneyHasBeenGivenByScript = false;
     m_nPedFlags.bHasBeenPhotographed = false;
     m_nPedFlags.bIsDrowning = false;
     m_nPedFlags.bDrownsInWater = true;
@@ -282,7 +280,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_PedWeaponAudioEntity.Initialise(this);
     m_PedAudioEntity.Initialise(this);
 
-    m_acquaintances = CPedType::GetPedTypeAcquaintances(GetPedType());
 
     m_nCurrentWeapon = WEAPONSLOT_TYPE_UNARMED;
     m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
@@ -315,13 +312,10 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_distTravelledSinceLastHeightCheck = 0.0f;
 
     WeaponModelInHand = -1;
-    m_MoneyCarried = 0;
 
     BleedingFrames = 0;
 
-    DontUseSmallerRemovalRange = 0;
 
-    m_pMyAccidentVehicle = NULL;
 
     m_pWeaponClump = NULL;
     m_pWeaponFlashFrame = NULL;
@@ -400,7 +394,6 @@ void CPed::operator delete(void* pVoid, int32 index)
 
 void CPed::Initialise()
 {
-    CPedType::Initialise();
     CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle();
 }
 
@@ -427,14 +420,6 @@ void CPed::SetModelIndex(uint32 index)
     CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     SetPedStats(pModelInfo->GetDefaultPedStats());
     m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
-
-    if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) || CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
-        m_MoneyCarried = 20 + CGeneral::GetRandomNumber() % 50;
-    else
-        m_MoneyCarried = CGeneral::GetRandomNumber() % 25;
-
-    if (CGeneral::GetRandomNumberInRange(0, 100) < 3)
-        m_MoneyCarried = 400;
 
     m_motionAnimGroup = pModelInfo->GetMotionAnimGroup();
     CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE);

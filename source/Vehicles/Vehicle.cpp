@@ -7,7 +7,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
-#include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -43,10 +42,8 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/PopCycle.h"
-#include "../Peds/population.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Coronas.h"
@@ -249,7 +246,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_nVehicleFlags.bIsBig = false;
     m_nVehicleFlags.bLowVehicle = false;
     m_nVehicleFlags.bComedyControls = false;
-    m_nVehicleFlags.bWarnedPeds = false;
     m_nVehicleFlags.bCraneMessageDone = false;
     m_nVehicleFlags.bTakeLessDamage = false;
     m_nVehicleFlags.bIsDamaged = false;
@@ -298,7 +294,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_nVehicleFlags.bUnknown59 = false;
 
 
-    ExtendedRemovalRange = 0;
     m_nHealth = VEHICLE_HEALTH_FULL;
     pDriver = NULL;
     m_nNumPassengers = 0;
@@ -312,7 +307,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     DelayedExplosion = 0;
     pDelayedExplosionInflictor = NULL;
     PacMansCollected = 0;
-    m_nTimeOfDeath = 0;
     m_pFire = NULL;
     TimeOfLastShotFired = 0;
     GetOutOfCarTimer = 0;
@@ -330,7 +324,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_pTowingVehicle = NULL;
     m_pVehicleBeingTowed = NULL;
 
-    DontUseSmallerRemovalRange = 0;
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = false;
 
     CarAlarmState = 0;
@@ -870,7 +863,7 @@ void CVehicle::CustomCarPlate_TextureDestroy()
     }
 }
 
-// sa-mp: every vehicle is a mission one (CCarCtrl::CreateCarForScript) or a permanent train, neither ever deletable
+// sa-mp: every vehicle is a mission one (CreateCarForScript) or a permanent train, neither ever deletable
 bool CVehicle::CanBeDeleted() const
 {
     return false;
@@ -4833,7 +4826,7 @@ void CVehicle::ProcessWeapons()
             {
                 if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
                 {
-                    pTarget = AutoPilot.pTargetEntity;
+                    pTarget = NULL; // sa-mp: nothing aims for an ai
                 }
                 if (pTarget)
                 {

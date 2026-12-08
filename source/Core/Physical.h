@@ -49,7 +49,6 @@ public:
         uint32 bTrainForceCol : 1;
         uint32 bSkipLineCol : 1;
         uint32 bCoorsFrozenByScript : 1;
-        uint32 bDontLoadCollision : 1;
         uint32 bHalfSpeedCollision : 1;
         uint32 bForceHitReturnFalse : 1;
         uint32 bDontProcessCollisionOurSelves : 1;

@@ -433,7 +433,6 @@ public:
     void LoadPathFindData(rw::Stream* pStream, int32 Region);
     void UnLoadPathFindData(int32 Region);
     void LoadSceneForPathNodes(CVector CenterCoors);
-    bool IsWaterNodeNearby(CVector Coors, float Range);
     void Shutdown();
     void UpdateStreaming(bool bForceLoad);
     void StartNewInterior(uint32 ID);

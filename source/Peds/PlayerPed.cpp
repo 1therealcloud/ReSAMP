@@ -8,7 +8,6 @@
 #include "../Clothes/clothes.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
-#include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
@@ -492,9 +491,6 @@ void CPlayerPed::ProcessControl()
 
     if (GetPedState() != PED_SNIPER_MODE && GetWeapon()->m_eState == WEAPONSTATE_FIRING)
         GetPlayerData()->m_LastTimeFiring = CTimer::GetTimeInMilliseconds();
-
-    if (m_nPedFlags.bInVehicle)
-        CCarCtrl::RegisterVehicleOfInterest(m_pMyVehicle);
 
     if (!m_nFlags.bIsVisible)
         UpdateRpHAnim();

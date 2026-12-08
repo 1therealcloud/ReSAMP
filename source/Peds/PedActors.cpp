@@ -7,7 +7,6 @@
 #include "CivilianPed.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "population.h"
 
 
 // sa-mp's CActor ctor: COMMAND_CREATE_CHAR and the script setup that follows it

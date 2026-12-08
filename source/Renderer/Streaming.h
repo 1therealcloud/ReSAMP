@@ -6,7 +6,6 @@
 
 class CDirectory;
 class CEntity;
-class CLoadedCarGroup;
 class CPtrList;
 // .img files streamed from; was 8, too few for sa-mp's extra images plus player.img
 #define STREAMING_MAX_IMAGES 16
@@ -14,6 +13,19 @@ class CPtrList;
 struct CStreamingFile;
 class CStreamingInfo;
 class CVector;
+
+// the loaded vehicle models, in the order they were loaded (was CPopulation's)
+#define MAX_LOADED_CAR_GROUP_MEMBERS 23
+class CLoadedCarGroup
+{
+public:
+    int16 aMembers[MAX_LOADED_CAR_GROUP_MEMBERS];
+    void Clear();
+    void AddMember(int32 NewMember);
+    void RemoveMember(int32 OldMember);
+    int32 GetMember(int32 Member);
+    int32 CountMembers();
+};
 
 // CStreamingInfo's flags
 enum
@@ -210,11 +222,7 @@ public:
     static void RemoveBuildingsNotInArea(int32 area);
     static void RequestModelStream(int32 ch);
     static void PurgeRequestList();
-    static int32 GetDefaultCabDriverModel();
     static void LoadInitialPeds();
-    static void ReclassifyLoadedCars();
-    static bool IsCarModelNeededInCurrentZone(int32 MI);
-    static void LoadInitialVehicles();
     static bool CarIsCandateForRemoval(int32 MI);
     static bool RemoveLoadedVehicle();
     static void RemoveCarModel(int32 modelId);
@@ -302,8 +310,6 @@ public:
     static bool ConvertBufferToObject(char* pBuffer, int32 index, int32 ch);
     static bool FinishLoadingLargeFile(char* pBuffer, int32 index);
     static void RetryLoadFile(int32 ch);
-    static bool PlayerIsFlyingFast();
-    static void StreamVehiclesAndPeds_Always(const CVector& posn);
     static void StreamVehiclesAndPeds();
     static bool AddToLoadedVehiclesList(int32 MI);
 
@@ -341,7 +347,6 @@ private:
     static CDirectory* ms_pExtraObjectsDir;
     static CLinkList<CEntity*> ms_rwObjectInstances;
     static CStreamingFile ms_files[STREAMING_MAX_IMAGES];
-    static bool m_bBoatsNeeded;
 
 public:
     static bool m_bStreamHarvesterModelsThisFrame;

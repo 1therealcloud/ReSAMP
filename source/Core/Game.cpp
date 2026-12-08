@@ -6,7 +6,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/Collision.h"
 #include "../Collision/TempColModels.h"
-#include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
@@ -28,8 +27,6 @@
 #include "../Objects/BreakObject.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/PopCycle.h"
-#include "../Peds/population.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Ragdoll/BoneNode.h"
@@ -111,7 +108,7 @@
 #include "../Network/netgame.h"  // sa-mp
 #include "../Network/nethooks.h" // sa-mp
 #include "../Peds/Ped.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/gridref.h"
 #include "../Renderer/occlusion.h"
@@ -273,7 +270,7 @@ void CGame::Process()
 
         gFireManager.Update();
 
-        CPopulation::Update();
+        CWorld::ManageObjectsAndDummies();
 
         CWeapon::UpdateWeapons();
 
@@ -291,7 +288,6 @@ void CGame::Process()
         if (!CTimer::bSkipProcessThisFrame)
         {
             CPickups::Update();
-            CCarCtrl::PruneVehiclesOfInterest();
 
             CGarages::Update();
             CEntryExitManager::Update();
@@ -304,7 +300,6 @@ void CGame::Process()
         CPostEffects::Update();
 
         CTimeCycle::Update();
-        CPopCycle::Update();
 
         TheCamera.Process();
 
@@ -324,8 +319,6 @@ void CGame::Process()
 
         CStencilShadows__Process(TheCamera.GetPosition());
 
-        CCarCtrl::RemoveDistantCars();
-        CCarCtrl::RemoveCarsIfThePoolGetsFull();
         g_fx.Update(TheCamera.m_pRwCamera, CTimer::GetTimeStepInSeconds());
 
         g_breakMan.Update(CTimer::ms_fTimeStep);
@@ -430,7 +423,6 @@ bool CGame::Shutdown()
     CMovingThings::Shutdown();
 
     CWeapon::ShutdownWeapons();
-    CPedType::Shutdown();
 
     for (int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
@@ -685,7 +677,6 @@ bool CGame::Init1(const char* pDatFile)
 
     CAnimManager::Initialise();
 
-    CCarCtrl::Init();
 
     InitModelIndices();
     CModelInfo::Initialise();
@@ -715,7 +706,6 @@ bool CGame::InitialiseCoreDataAfterRW()
     g_surfaceInfos.Init();
     CPedStats::Initialise();
     CTimeCycle::Initialise(false);
-    CPopCycle::Initialise();
 
     if (!AudioEngine.Initialise())
         return false;
@@ -761,7 +751,6 @@ bool CGame::Init2(const char* pDatFile)
         return false;
 
     LoadingScreen("Loading the Game", "Setup streaming", NULL);
-    CStreaming::LoadInitialVehicles();
     CStreaming::LoadInitialPeds();
     CStreaming::LoadAllRequestedModels(false);
 
@@ -785,7 +774,6 @@ bool CGame::Init2(const char* pDatFile)
     CWeapon::InitialiseWeapons();
 
     LoadingScreen(NULL, NULL, NULL);
-    CPopulation::Initialise();
 
     LoadingScreen(NULL, NULL, NULL);
     CWorld::PlayerInFocus = 0;
@@ -1830,91 +1818,6 @@ void CTimeCycle::Initialise(bool bPalFile)
     m_bExtraColourOn = false;
 }
 
-void CPopCycle::Initialise()
-{
-    int32 Zone, TimeOfWeek, Time;
-    char* pLine;
-
-    CFileMgr::SetDir("DATA");
-    s_native fid = CFileMgr::OpenFile("POPCYCLE.DAT", "rb");
-    CFileMgr::SetDir("");
-
-    for (Zone = 0; Zone < POPCYCLE_ZONETYPES; Zone++)
-    {
-        for (TimeOfWeek = 0; TimeOfWeek < POPCYCLE_TIMESOFWEEK; TimeOfWeek++)
-        {
-            for (Time = 0; Time < 12; Time++)
-            {
-                for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0'); pLine = CFileLoader::LoadLine(fid))
-                    ;
-
-                int32 nMaxNumPeds, nMaxNumCars, nPercDealers, nPercGang, nPercCops, nPercOther;
-                int32 nPercTypeGroup0, nPercTypeGroup1, nPercTypeGroup2, nPercTypeGroup3, nPercTypeGroup4, nPercTypeGroup5, nPercTypeGroup6, nPercTypeGroup7, nPercTypeGroup8,
-                    nPercTypeGroup9;
-                int32 nPercTypeGroup10, nPercTypeGroup11, nPercTypeGroup12, nPercTypeGroup13, nPercTypeGroup14, nPercTypeGroup15, nPercTypeGroup16, nPercTypeGroup17;
-
-                sscanf(pLine, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", &nMaxNumPeds, &nMaxNumCars, &nPercDealers, &nPercGang, &nPercCops,
-                       &nPercOther, &nPercTypeGroup0, &nPercTypeGroup1, &nPercTypeGroup2, &nPercTypeGroup3, &nPercTypeGroup4, &nPercTypeGroup5, &nPercTypeGroup6, &nPercTypeGroup7,
-                       &nPercTypeGroup8, &nPercTypeGroup9, &nPercTypeGroup10, &nPercTypeGroup11, &nPercTypeGroup12, &nPercTypeGroup13, &nPercTypeGroup14, &nPercTypeGroup15,
-                       &nPercTypeGroup16, &nPercTypeGroup17);
-
-                m_nMaxNumPeds[Time][TimeOfWeek][Zone] = nMaxNumPeds;
-                m_nMaxNumCars[Time][TimeOfWeek][Zone] = nMaxNumCars;
-                m_nPercDealers[Time][TimeOfWeek][Zone] = nPercDealers;
-                m_nPercCops[Time][TimeOfWeek][Zone] = nPercCops;
-                m_nPercOther[Time][TimeOfWeek][Zone] = nPercOther;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][0] = nPercTypeGroup0;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][1] = nPercTypeGroup1;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][2] = nPercTypeGroup2;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][3] = nPercTypeGroup3;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][4] = nPercTypeGroup4;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][5] = nPercTypeGroup5;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][6] = nPercTypeGroup6;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][7] = nPercTypeGroup7;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][8] = nPercTypeGroup8;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][9] = nPercTypeGroup9;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][10] = nPercTypeGroup10;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][11] = nPercTypeGroup11;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][12] = nPercTypeGroup12;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][13] = nPercTypeGroup13;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][14] = nPercTypeGroup14;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][15] = nPercTypeGroup15;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][16] = nPercTypeGroup16;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][17] = nPercTypeGroup17;
-                int32 TotalVal = 0;
-                for (int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
-                {
-                    TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
-                }
-                for (int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
-                {
-                    m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] = m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] * (100.0f / TotalVal);
-                }
-
-                TotalVal = 0;
-                int32 HighestVal = 0, HighestC = 0;
-                for (int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
-                {
-                    TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
-                    if (m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] >= HighestVal)
-                    {
-                        HighestVal = m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
-                        HighestC = C;
-                    }
-                }
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][HighestC] += 100 - TotalVal;
-            }
-        }
-    }
-
-    m_nCurrentTimeIndex = 0;
-    m_nCurrentTimeOfWeek = 0;
-    m_pCurrZoneInfo = NULL;
-    m_nCurrentZoneType = -1;
-
-    CFileMgr::CloseFile(fid);
-}
-
 void CCamera::Init()
 {
     memset((uint8*)this + sizeof(CPlaceable), 0, sizeof(CCamera) - sizeof(CPlaceable));
@@ -2608,140 +2511,6 @@ eFireType CWeaponInfo::FindWeaponFireType(const char* pString)
         return FIRETYPE_USE;
 
     return FIRETYPE_INSTANT_HIT;
-}
-
-void CPopulation::LoadPedGroups()
-{
-    s_native fd;
-    char line[1024];
-    char modelname[256];
-    int32 start, end;
-    int32 pedgrp, i, pedsingroup;
-    CBaseModelInfo* pModelInfo;
-
-    CFileMgr::ChangeDir("\\DATA\\");
-    fd = CFileMgr::OpenFile("PEDGRP.DAT", "r");
-    CFileMgr::ChangeDir("\\");
-
-    pedgrp = 0;
-    while (CFileMgr::ReadLine(fd, line, sizeof(line)))
-    {
-        pedsingroup = 0;
-        bool bIsAGroup = false;
-
-        for (i = 0; line[i] != '\n'; i++)
-        {
-            if (line[i] == ',' || line[i] == '\r')
-                line[i] = ' ';
-        }
-        line[i] = '\0';
-
-        start = 0;
-        for (i = 0; i < 21; i++)
-        {
-            while (line[start] <= ' ' && line[start] != '\0')
-                start++;
-
-            if (line[start] == '#')
-                break;
-
-            end = start;
-            while (line[end] > ' ')
-                end++;
-
-            if (start == end)
-                break;
-
-            strncpy(modelname, &line[start], end - start);
-            modelname[end - start] = '\0';
-
-            int32 MI;
-            pModelInfo = CModelInfo::GetModelInfo(modelname, &MI);
-            if (pModelInfo)
-            {
-                SetPedGroupPed(pedgrp, pedsingroup, MI);
-                pedsingroup++;
-            }
-            bIsAGroup = true;
-
-            start = end;
-        }
-
-        if (bIsAGroup)
-        {
-            SetNumPedsInGroup(pedgrp, pedsingroup);
-            for (; pedsingroup < 21; pedsingroup++)
-                SetPedGroupPedIsEmpty(pedgrp, pedsingroup);
-            pedgrp++;
-        }
-    }
-
-    CFileMgr::CloseFile(fd);
-}
-
-void CPopulation::LoadCarGroups()
-{
-    char line[1024];
-    char modelname[256];
-    int32 start, end;
-    int32 cargrp, i, carsingroup;
-    CBaseModelInfo* pModelInfo;
-
-    CFileMgr::ChangeDir("\\DATA\\");
-    s_native fd = CFileMgr::OpenFile("CARGRP.DAT", "r");
-    CFileMgr::ChangeDir("\\");
-
-    cargrp = 0;
-    while (CFileMgr::ReadLine(fd, line, sizeof(line)))
-    {
-        carsingroup = 0;
-        for (i = 0; line[i] != '\n'; i++)
-        {
-            if (line[i] == ',' || line[i] == '\r')
-                line[i] = ' ';
-        }
-        line[i] = '\0';
-
-        start = 0;
-        for (i = 0; i < 23; i++)
-        {
-            while (line[start] <= ' ' && line[start] != '\0')
-                start++;
-
-            if (line[start] == '#')
-                break;
-
-            end = start;
-            while (line[end] > ' ')
-                end++;
-
-            if (start == end)
-                break;
-
-            strncpy(modelname, &line[start], end - start);
-            modelname[end - start] = '\0';
-
-            int32 MI;
-            pModelInfo = CModelInfo::GetModelInfo(modelname, &MI);
-            if (pModelInfo)
-            {
-                SetCarGroupCar(cargrp, carsingroup, MI);
-                carsingroup++;
-            }
-
-            start = end;
-        }
-
-        if (carsingroup > 0)
-        {
-            SetNumCarsInGroup(cargrp, carsingroup);
-            for (; carsingroup < 23; carsingroup++)
-                SetCarGroupCarIsEmpty(cargrp, carsingroup);
-            cargrp++;
-        }
-    }
-
-    CFileMgr::CloseFile(fd);
 }
 
 void CTaskSimpleFight::LoadMeleeData()

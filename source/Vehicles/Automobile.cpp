@@ -11,8 +11,6 @@
 #include "../Collision/ColSphere.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
-#include "../Control/carai.h"
-#include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
@@ -2527,7 +2525,6 @@ void CAutomobile::ProcessControl()
     CColModel* pColModel = &GetColModel();
     CCollisionData* pColData = pColModel->GetCollisionData();
 
-    m_nVehicleFlags.bWarnedPeds = false;
     nBrakesOn = 0;
     m_nAutomobileFlags.bIsBoggedDownInSand = false;
     m_nVehicleFlags.bRestingOnPhysical = false;
@@ -2621,15 +2618,12 @@ void CAutomobile::ProcessControl()
             m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);
             if (m_nNoOfStaticFrames > 10 || bForceStatic)
             {
-                if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
-                {
-                    if (!bForceStatic || m_nNoOfStaticFrames > 10)
-                        m_nNoOfStaticFrames = 10;
+                if (!bForceStatic || m_nNoOfStaticFrames > 10)
+                    m_nNoOfStaticFrames = 10;
 
-                    bSkipPhysics = true;
-                    m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-                    m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-                }
+                bSkipPhysics = true;
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
             }
         }
         else
@@ -3077,9 +3071,6 @@ void CAutomobile::ProcessControl()
     m_nVehicleFlags.bVehicleColProcessed = false;
     m_nVehicleFlags.bAudioChangingGear = false;
 
-    if (!m_nVehicleFlags.bWarnedPeds)
-        CCarCtrl::ScanForPedDanger(this);
-
     if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && m_vecMoveSpeed.Magnitude() < 0.2f)
     {
         bool bDoDamping = false;
@@ -3231,8 +3222,6 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
 {
     CColModel* pColModel = &GetColModel();
 
-    AutoPilot.SlowingDownForCar = false;
-    AutoPilot.SlowingDownForPed = false;
 
     if (GetModelIndex() == MODEL_RCBANDIT && GetStatus() != STATUS_PLAYER_REMOTE)
     {
@@ -3405,10 +3394,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             break;
         }
         case STATUS_PHYSICS:
-        case STATUS_GHOST:
-            CCarAI::UpdateCarAI(this);
-            CCarCtrl::SteerAICarWithPhysics(this);
-            PlayHornIfNecessary();
+            CAutoPilot::Process(this);
 
             if (m_nVehicleFlags.bIsBeingCarJacked)
             {
@@ -4706,7 +4692,6 @@ void CAutomobile::PreRender()
 void CAutomobile::Render()
 {
 
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     uint32 alphaTestRef = 1;
     alphaTestRef = rw::GetRenderState(rw::ALPHATESTREF);
@@ -4787,7 +4772,6 @@ void CAutomobile::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInf
     }
 }
 
-// PC tests STATUS_GHOST the other way round from Android's
 int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
     if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
@@ -4844,15 +4828,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
             pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles = 0;
         }
 
-        if (GetStatus() != STATUS_GHOST)
-        {
-            nNoOfCollisions =
-                CCollision::ProcessColModels(GetMatrix(), ColModel, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, aAutomobileColPoints, aWheelRatios, false);
-        }
-        else
-        {
-            nNoOfCollisions = 0;
-        }
+        nNoOfCollisions = CCollision::ProcessColModels(GetMatrix(), ColModel, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, aAutomobileColPoints, aWheelRatios, false);
 
         if (nOtherNoOfTris >= 0)
         {
@@ -5273,7 +5249,6 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
-    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
     CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
@@ -5357,7 +5332,6 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
 
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
-    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
     CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
@@ -5666,14 +5640,6 @@ void CAutomobile::PlayCarHorn()
 
     if (r < 4)
         m_cHorn = 45;
-}
-
-void CAutomobile::PlayHornIfNecessary()
-{
-    if ((AutoPilot.SlowingDownForCar || AutoPilot.SlowingDownForPed) && !HasCarStoppedBecauseOfLight())
-    {
-        PlayCarHorn();
-    }
 }
 
 void CAutomobile::ScanForCrimes()

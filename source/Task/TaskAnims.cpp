@@ -14,7 +14,6 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/HandObject.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Ragdoll/IKChain.h"

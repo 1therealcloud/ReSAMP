@@ -32,7 +32,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Network/nethooks.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/PopCycle.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"

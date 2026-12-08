@@ -164,7 +164,6 @@ public:
     virtual void SetModelIndex(uint32 index);
     bool GetAllWheelsOffGround();
     void ReduceHornCounter();
-    void PlayHornIfNecessary();
     void ProcessBuoyancy();
     void ResetSuspension();
     void DoSoftGroundResistance(uint32& nProcContFlags);

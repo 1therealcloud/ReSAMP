@@ -162,7 +162,6 @@ enum VehiclePartPosn
 #define VEHICLE_COLOUR_NONE 255             // m_lastCol before a colour is chosen
 #define VEHICLE_COLOUR_PINK 126             // the pink cars cheat's colour
 #define VEHICLE_STEER_ANGLE_NOT_SET 999.99f // Init's m_steerAngle, not set yet
-#define VEHICLE_MAX_NUM_TIMES_USED 120      // IncreaseNumTimesUsed's cap
 
 // the material colours that mark a vehicle's paint and its lights in its model
 #define VEHICLE_MATCOL_MASK 0xffffff // the colour's RGB
@@ -209,7 +208,6 @@ private:
     int8 m_inList;            // 0x4d
     int8 m_flags;             // 0x4e
     int8 m_wheelUpgradeClass; // 0x4f
-    int8 m_NumTimesUsed;      // 0x50
     int16 m_freq;             // 0x52
     uint32 m_compRules;       // 0x54
     float m_steerAngle;       // 0x58
@@ -537,14 +535,6 @@ public:
     rw::Material* GetCustomPlateMaterial()
     {
         return pCustomPlateMaterial;
-    }
-    int32 GetNumTimesUsed()
-    {
-        return m_NumTimesUsed;
-    }
-    void ResetNumTimesUsed()
-    {
-        m_NumTimesUsed = 0;
     }
     void PreprocessHierarchy();
     void ReduceMaterialsInVehicle();

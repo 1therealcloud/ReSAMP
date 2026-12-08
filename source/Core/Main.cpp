@@ -11,7 +11,6 @@
 #include "../Maths/Rect.h"
 #include "../Objects/BreakObject.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/PopCycle.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/2DEffect.h"
@@ -410,7 +409,6 @@ void Render2dStuff()
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
-    CPopCycle::Display();
 
     CPickups::RenderPickUpText();
 

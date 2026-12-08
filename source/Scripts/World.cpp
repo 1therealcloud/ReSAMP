@@ -3,7 +3,6 @@
 
 #include "../Buildings/IplStore.h"
 #include "../Clothes/clothes.h"
-#include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
@@ -28,7 +27,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
@@ -357,7 +355,6 @@ void CScriptWorld::Init()
     // no ambient traffic or peds anywhere
     ThePaths.SwitchRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, true, false);
     ThePaths.SwitchPedRoadsOffInArea(-100000.0f, 100000.0f, -100000.0f, 100000.0f, -100000.0f, 100000.0f, true, false);
-    CPopulation::PedDensityMultiplier = 0.0f;
 
     // sa-mp's main.scm: frozen player, fixed camera over the beach until the server takes over; a plain start
     // without the launcher's arguments stays a normal game
@@ -400,7 +397,6 @@ void CScriptWorld::CreatePlayer(const CVector& pos)
 void CScriptWorld::InitMain()
 {
     CClock::SetGameClock(1, 0, 0);
-    CPopulation::PedDensityMultiplier = 0.0f;
 
     CStats::SetStatValue(BODY_MUSCLE, 0.0f);
     CStats::SetStatValue(STAMINA, 999.0f);

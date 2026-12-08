@@ -7,8 +7,8 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
-#include "../Control/carctrl.h"
 #include "../Control/garages.h"
+#include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Effects/fx.h"
 #include "../Event/EventGroup.h"
@@ -26,7 +26,9 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
+#include "../Objects/DummyObject.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../Task/TaskSecondary.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/glass.h"
@@ -2282,7 +2284,7 @@ void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity* pEntityToRemove)
             if (FindPlayerPed() == pEntityToRemove)
                 Remove(pEntityToRemove);
             else
-                CPopulation::RemovePed((CPed*)pEntityToRemove);
+                RemovePed((CPed*)pEntityToRemove);
             break;
         default:
             Remove(pEntityToRemove);
@@ -2317,7 +2319,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
 
                 if (DistSqr < Radius * Radius)
                 {
-                    CPopulation::RemovePed(pPed);
+                    RemovePed(pPed);
                 }
             }
         }
@@ -2342,7 +2344,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
                     {
                         if (pVehicle->pDriver)
                         {
-                            CPopulation::RemovePed(pVehicle->pDriver);
+                            RemovePed(pVehicle->pDriver);
                             CLEAR_REFERENCE(pVehicle->pDriver);
                             pVehicle->pDriver = NULL;
                         }
@@ -2353,11 +2355,9 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
                             {
                                 CPed* pTempPed = pVehicle->pPassengers[i];
                                 pVehicle->RemovePassenger(pTempPed);
-                                CPopulation::RemovePed(pTempPed);
+                                RemovePed(pTempPed);
                             }
                         }
-
-                        CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
 
                         Remove(pVehicle);
                         delete pVehicle;
@@ -2586,7 +2586,7 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
                                 {
                                     if (pVehicle->pDriver)
                                     {
-                                        CPopulation::RemovePed(pVehicle->pDriver);
+                                        RemovePed(pVehicle->pDriver);
                                         CLEAR_REFERENCE(pVehicle->pDriver);
                                         pVehicle->pDriver = NULL;
                                     }
@@ -2598,11 +2598,9 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
                                             CPed* pTempPed = pVehicle->pPassengers[i];
 
                                             pVehicle->RemovePassenger(pTempPed);
-                                            CPopulation::RemovePed(pTempPed);
+                                            RemovePed(pTempPed);
                                         }
                                     }
-
-                                    CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
 
                                     Remove(pVehicle);
                                     delete pVehicle;
@@ -2613,12 +2611,325 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
                                 pPed = (CPed*)pCurrentEnt;
 
                                 if (!pPed->IsPlayer() && pPed->CanBeDeleted())
-                                    CPopulation::RemovePed(pPed);
+                                    RemovePed(pPed);
                                 break;
                         }
                     }
                 }
             }
         }
+    }
+}
+
+// was CPopulation's: the objects near the player are real, the ones further off dummies
+static float FindDummyDistForModel(int32 ModelIndex)
+{
+    if (ModelIndex == MI_SAMSITE || ModelIndex == MI_SAMSITE2)
+        return 750.0f;
+    return 80.0f;
+}
+
+static bool TestRoomForDummyObject(CObject* pObject)
+{
+    CVector Center;
+    float Radius;
+    int16 Num;
+
+    Center = pObject->GetRelatedDummy()->GetBoundCentre();
+    Radius = CModelInfo::GetColModel(pObject->GetModelIndex()).GetBoundRadius();
+
+    CWorld::FindObjectsKindaColliding(Center, Radius, false, &Num, 2, NULL, false, true, true, false, false);
+
+    if (Num)
+        return false;
+
+    return true;
+}
+
+static bool TestSafeForRealObject(CDummyObject* pDummy)
+{
+    CColModel& cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
+    int32 nLeft = MAX((int32)CMaths::Floor((pDummy->GetPosition().x - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((int32)CMaths::Floor((pDummy->GetPosition().y - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_X);
+    int32 nTop = MIN((int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_Y);
+
+    CVector centre;
+    float radius = pDummy->GetBoundRadius();
+    pDummy->GetBoundCentre(centre);
+
+    // libGTASA's location list for nNoOfCollisions (DWARF 1121) holds const 0 from line 1122 until ProcessColModels'
+    // result: an initialiser Android's text lacks
+    int32 nNoOfCollisions = 0;
+    static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            // the original's DWARF has the sector as rsector (Population.cpp:1128) and the head on the next line
+            CRepeatSector& rsector = CWorld::GetRepeatSector(x, y);
+            CPtrNode* pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
+            while (pNode)
+            {
+                CEntity* pEntity3 = (CEntity*)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                if (pEntity3->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity3->GetIsTouching(centre, radius))
+                {
+                    pEntity3->SetScanCode(CWorld::GetCurrentScanCode());
+                    nNoOfCollisions = CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(), pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false);
+                    if (nNoOfCollisions > 0)
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+static void ConvertToRealObject(CDummyObject* pDummyObject)
+{
+    CObject* pObject;
+
+    if (TestSafeForRealObject(pDummyObject))
+    {
+        pObject = pDummyObject->CreateObject();
+        if (pObject)
+        {
+            CWorld::Remove(pDummyObject);
+            pDummyObject->m_nFlags.bIsVisible = false;
+
+            pDummyObject->ResolveReferences();
+
+            pObject->SetRelatedDummy(pDummyObject);
+
+            CWorld::Add(pObject);
+
+            if (CGlass::IsObjectGlass(pObject) && !CGlass::GlassObjectKeepsOwnModel(pObject))
+            {
+                pObject->m_nFlags.bIsVisible = false;
+            }
+            else if (pObject->GetModelIndex() == MI_BUOY || pObject->GetNeverGoStatic())
+            {
+                pObject->SetIsStatic(false);
+                pObject->SetMoveSpeed(0.0f, 0.0f, -0.001f);
+                pObject->m_nPhysicalFlags.bForceFullWaterCheck = true;
+                pObject->AddToMovingList();
+            }
+        }
+    }
+}
+
+static void ConvertToDummyObject(CObject* pObject)
+{
+    CDummyObject* pDummyObject = pObject->GetRelatedDummy();
+
+    if (pDummyObject)
+    {
+        if (!TestRoomForDummyObject(pObject))
+            return;
+
+        pDummyObject->m_nFlags.bIsVisible = true;
+        pDummyObject->UpdateFromObject(pObject);
+    }
+
+    // a bug in the original: this runs without a related dummy too, and writes through the null pointer for glass
+    if (CGlass::IsObjectGlass(pObject) && !CGlass::GlassObjectKeepsOwnModel(pObject))
+    {
+        pDummyObject->m_nFlags.bIsVisible = false;
+    }
+
+    CWorld::Remove(pObject);
+    delete pObject;
+
+    if (pDummyObject)
+    {
+        CWorld::Add(pDummyObject);
+    }
+}
+
+static void ManageObject(CObject* pObj, const CVector& vecCentre)
+{
+    if (pObj->CanBeDeleted())
+    {
+        CVector vecTargetObject = pObj->GetPosition() - vecCentre;
+        float fDistance = vecTargetObject.Magnitude();
+
+        if (pObj->ObjectCreatedBy == TEMP_OBJECT)
+        {
+            if (pObj->GetModelIndex() == MI_ROADWORKBARRIER1 || pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR1 || pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR2 ||
+                pObj->GetModelIndex() == MI_BEACHBALL)
+            {
+                if (fDistance > 120.0f)
+                {
+                    CWorld::Remove(pObj);
+                    delete pObj;
+                }
+            }
+            else if (pObj->GetModelIndex() >= MI_BEACHTOWEL01 && pObj->GetModelIndex() <= MI_BEACHTOWEL04)
+            {
+                if (fDistance > 64.5f || (fDistance > 35.0f && !pObj->GetIsOnScreen()))
+                {
+                    CWorld::Remove(pObj);
+                    delete pObj;
+                }
+            }
+            else
+            {
+                if (fDistance > 54.5f || (fDistance > 25.0f && !pObj->GetIsOnScreen()) || CTimer::GetTimeInMilliseconds() > pObj->m_nEndOfLifeTime)
+                {
+                    CWorld::Remove(pObj);
+                    delete pObj;
+                }
+                else if (pObj->GetRwObject())
+                {
+                    if (pObj->GetRwObject()->type == rw::Clump::ID)
+                    {
+                        if (pObj->m_nObjectFlags.bFadeOut)
+                        {
+                            if (CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pObj->GetRwObject()) == 0 || !pObj->IsVisible())
+                            {
+                                CWorld::Remove(pObj);
+                                delete pObj;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            float fResetDist;
+            if (pObj->GetRelatedDummy())
+            {
+                CVector vecResetDist = pObj->GetRelatedDummy()->GetPosition() - vecCentre;
+                fResetDist = vecResetDist.Magnitude();
+            }
+            else
+            {
+                fResetDist = 100000.0f;
+            }
+
+            if (fDistance > FindDummyDistForModel(pObj->GetModelIndex()) && fResetDist > FindDummyDistForModel(pObj->GetModelIndex()))
+            {
+                ConvertToDummyObject(pObj);
+            }
+        }
+    }
+}
+
+static void ManageDummy(CDummy* pDummy, const CVector& vecCentre)
+{
+    if (pDummy->IsInCurrentArea() && pDummy->m_nFlags.bIsVisible)
+    {
+        float fDistance = (pDummy->GetPosition() - vecCentre).Magnitude();
+
+        if (fDistance < FindDummyDistForModel(pDummy->GetModelIndex()))
+        {
+            ConvertToRealObject((CDummyObject*)pDummy);
+        }
+    }
+}
+
+void CWorld::ManageAllObjectsAndDummies()
+{
+    CVector vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+    CObject* pObjHeld = NULL;
+    CTask* pTask = FindPlayerPed(0)->GetPedIntelligence()->GetTaskHold(false);
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
+    {
+        if (((CTaskSimpleHoldEntity*)pTask)->GetEntityBeingHeld()->GetIsTypeObject())
+            pObjHeld = (CObject*)((CTaskSimpleHoldEntity*)pTask)->GetEntityBeingHeld();
+    }
+
+    CObjectPool& objectPool = CPools::GetObjectPool();
+    int32 i = objectPool.GetSize();
+    while (i--)
+    {
+        CObject* pObject = objectPool.GetSlot(i);
+        if (pObject && pObject != pObjHeld)
+            ManageObject(pObject, vecCentre);
+    }
+
+    CDummyPool& dummyPool = CPools::GetDummyPool();
+    i = dummyPool.GetSize();
+    while (i--)
+    {
+        CDummy* pDummy = dummyPool.GetSlot(i);
+        if (pDummy)
+            ManageDummy(pDummy, vecCentre);
+    }
+}
+
+void CWorld::ManageObjectsAndDummies()
+{
+    CVector vecCentre;
+    CDummyPool& pDummyPool = CPools::GetDummyPool();
+    CObjectPool& pObjPool = CPools::GetObjectPool();
+    CDummy* pDummy;
+    CObject* pObj;
+    int32 CurrSlot;
+    int16 Batch;
+    int32 PoolSize;
+
+    Batch = CTimer::m_FrameCounter & (WORLD_NUM_MANAGE_BATCHES - 1);
+
+    vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+    PoolSize = pObjPool.GetSize();
+    for (CurrSlot = PoolSize * Batch / WORLD_NUM_MANAGE_BATCHES; CurrSlot < PoolSize * (Batch + 1) / WORLD_NUM_MANAGE_BATCHES; CurrSlot++)
+    {
+        pObj = pObjPool.GetSlot(CurrSlot);
+        if (pObj)
+            ManageObject(pObj, vecCentre);
+    }
+
+    PoolSize = pDummyPool.GetSize();
+    for (CurrSlot = PoolSize * Batch / WORLD_NUM_MANAGE_BATCHES; CurrSlot < PoolSize * (Batch + 1) / WORLD_NUM_MANAGE_BATCHES; CurrSlot++)
+    {
+        pDummy = pDummyPool.GetSlot(CurrSlot);
+        if (pDummy)
+            ManageDummy(pDummy, vecCentre);
+    }
+}
+
+// was CPopulation's
+void CWorld::RemovePed(CPed* pPed)
+{
+    CWorld::Remove(pPed);
+    delete pPed;
+}
+
+// was CPopulation's: takes the ped out of its vehicle and deletes it
+void CWorld::RemoveThisPed(CPed* pPed)
+{
+    if (pPed)
+    {
+        if (pPed->m_nPedFlags.bInVehicle)
+        {
+            if (pPed->m_pMyVehicle)
+            {
+                if (pPed->m_pMyVehicle->pDriver == pPed)
+                {
+                    pPed->m_pMyVehicle->RemoveDriver(false);
+                    pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                    if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
+                        pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+                    if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
+                        pPed->m_pMyVehicle->ChangeLawEnforcerState(FALSE);
+                }
+                else
+                {
+                    pPed->m_pMyVehicle->RemovePassenger(pPed);
+                }
+            }
+        }
+
+        CWorld::RemoveReferencesToDeletedObject(pPed);
+
+        delete pPed;
     }
 }

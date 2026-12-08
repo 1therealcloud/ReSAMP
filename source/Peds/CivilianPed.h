@@ -2,7 +2,7 @@
 
 #include "../Core/dma.h"
 #include "Ped.h"
-#include "PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 
 class CCivilianPed : public CPed
 {

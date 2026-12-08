@@ -206,8 +206,6 @@ bool CQuadBike::ProcessAI(uint32& nProcContFlags)
 
     CColModel* pColModel = &GetColModel();
 
-    AutoPilot.SlowingDownForCar = false;
-    AutoPilot.SlowingDownForPed = false;
 
     m_vecCOM = pHandling->CentreOfMass;
 

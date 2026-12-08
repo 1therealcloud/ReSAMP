@@ -37,7 +37,7 @@
 #include "PedGeometryAnalyser.h"
 #include "PedIntelligence.h"
 #include "PedTaskRecord.h"
-#include "PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "PlayerPed.h"
 
 #include <float.h>
@@ -1212,29 +1212,12 @@ const int CPedIntelligence::ms_iStaticCounterStuckCount = 30;
 
 bool CPedIntelligence::IsFriendlyWith(const CPed& otherPed) const
 {
-    const int32 nBitFieldRespect = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
-    const int32 nBitFieldLike = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_LIKE);
-    const int32 pedflag = CPedType::GetPedFlag(otherPed.GetPedType());
-    return ((m_pPed->GetPedType() == otherPed.GetPedType()) || (nBitFieldRespect & pedflag) || (nBitFieldLike & pedflag));
+    // sa-mp: ped.dat's likes and respects never name a type sa-mp has
+    return m_pPed->GetPedType() == otherPed.GetPedType();
 }
 
 const uint32 CPedIntelligence::ms_iNumCollisionFramesTolerance = 4;
 const float CPedIntelligence::ms_iStaticCountColPosToleranceSqr = 0.0625f;
-
-bool CPedIntelligence::IsThreatenedBy(const CPed& otherPed) const
-{
-    const int nBitFieldDislike = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_DISLIKE);
-    const int nBitFieldHate = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
-    const int32 pedflag = CPedType::GetPedFlag(otherPed.GetPedType());
-    return (nBitFieldDislike & pedflag) || (nBitFieldHate & pedflag);
-}
-
-bool CPedIntelligence::Respects(const CPed& otherPed) const
-{
-    const int32 nBitFieldRespect = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
-    const int32 pedflag = CPedType::GetPedFlag(otherPed.GetPedType());
-    return nBitFieldRespect & pedflag;
-}
 
 // bool and TRUE/FALSE, where Android returns bool: its callers (CTaskComplexWanderStandard::WillChat) test al and
 // setne, which a bool return gives, and this body sets all of eax, which the int constants give
@@ -1348,16 +1331,7 @@ bool CPedIntelligence::TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill)
     if (DotProduct(vecDelta, pTargetPed->GetMatrix().GetForward()) <= 0.0f)
         return false;
 
-    if (pTargetPed->GetPedIntelligence()->GetCurrentEvent() && pTargetPed->GetPedIntelligence()->GetCurrentEvent()->GetSourceEntity() == m_pPed)
-    {
-        int32 nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
-        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
-            return false;
-
-        nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_DISLIKE);
-        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
-            return false;
-    }
+    // sa-mp: no ped hates or dislikes another (ped.dat)
 
     return true;
 }

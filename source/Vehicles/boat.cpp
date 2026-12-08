@@ -2,8 +2,6 @@
 
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Control/carai.h"
-#include "../Control/carctrl.h"
 #include "../Core/Camera.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
@@ -73,7 +71,6 @@ CBoat::CBoat(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     m_vecOldMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
     m_vecOldTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 
-    m_nNextTalkTimer = CTimer::GetTimeInMilliseconds();
 
     SetModelIndex(nModelIndex);
 
@@ -360,8 +357,7 @@ void CBoat::ProcessControl()
             m_nBoatFlags.bLockedToXY = false;
             fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
-            CCarAI::UpdateCarAI(this);
-            CCarCtrl::SteerAICarWithPhysics(this);
+            CAutoPilot::Process(this);
             break;
         case STATUS_ABANDONED:
         case STATUS_WRECKED:
@@ -535,7 +531,6 @@ bool CBoat::IsComponentPresent(int32 component) const
 
 void CBoat::Render()
 {
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     CVehicle::Render();
 

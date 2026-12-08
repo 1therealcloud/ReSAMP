@@ -28,7 +28,6 @@
 #include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Peds/population.h"
 #include "../Renderer/mblur.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
@@ -37,7 +36,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
-#include "carctrl.h"
 #include "garages.h"
 #include "pickups.h"
 #include "restart.h"
@@ -179,7 +177,6 @@ void CGameLogic::Update()
                 }
 
                 CMessages::ClearMessages(false);
-                CCarCtrl::ClearInterestingVehicleList();
                 CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
 
                 vCurrentPos = pPlayerInfo->pPed->GetPosition();
@@ -271,9 +268,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CV
     pPlayerPed->m_nFlags.bRemoveFromWorld = false;
     pPlayerPed->ClearWeaponTarget();
     pPlayerPed->SetInitialState();
-    pPlayerPed->m_acquaintances = CPedType::GetPedTypeAcquaintances(pPlayerPed->GetPedType());
 
-    CCarCtrl::ClearInterestingVehicleList();
 
     pPlayerPed->Teleport(NewCoors + CVector(0.0f, 0.0f, 1.0f), false);
     pPlayerPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);

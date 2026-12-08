@@ -449,7 +449,6 @@ public:
         return m_eventGroup.GetHighestPriorityEvent();
     }
     bool IsFriendlyWith(const CPed& otherPed) const;
-    bool IsThreatenedBy(const CPed& otherPed) const;
     CPed* GetClosestPedInRange() const
     {
         return m_pedScanner.GetClosestPedInRange();
@@ -522,7 +521,6 @@ public:
     void DeActivateEffectScanner();
     class CTaskSimpleDuck* GetTaskDuck(bool bSecondaryVersionOnly) const;
     static bool AreFriends(const CPed& ped1, const CPed& ped2);
-    bool Respects(const CPed& otherPed) const;
     bool IsInSeeingRange(CEntity* entity) const;
     void ProcessAfterProcCol();
     bool TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill);

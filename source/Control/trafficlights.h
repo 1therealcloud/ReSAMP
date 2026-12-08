@@ -8,9 +8,6 @@ class CVehicle;
 
 // CTrafficLights's tuning. Real names unknown: Android has the literals (its own names for the light states and the
 // cycle are trafficlights.cpp's defines)
-// ShouldCarStopForLight: how far before the lights a car stops (on its old or new link, and on the link it has left)
-#define TRAFFIC_LIGHT_STOP_DIST 12.0f          // real name unknown
-#define TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK 6.0f // real name unknown
 // FindTrafficLightTypeFromOrientation: the headings (in degrees) of the north-south lights
 #define TRAFFIC_LIGHT_NS_MIN_ANGLE1 60.0f  // real name unknown
 #define TRAFFIC_LIGHT_NS_MAX_ANGLE1 150.0f // real name unknown
@@ -42,14 +39,12 @@ class CTrafficLights
 {
 public:
     static void ScanForLightsOnMap_JustCrossings();
-    static uint8 ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLights);
     static uint8 LightForCars1();
     static uint8 LightForCars2();
     static uint8 LightForCars1_Visual();
     static uint8 LightForCars2_Visual();
     static uint8 LightForPeds();
     static void DisplayActualLight(CEntity* pEntity);
-    static bool ShouldCarStopForBridge(CVehicle* pCar);
     static int32 FindTrafficLightTypeFromOrientation(float Orientation);
     static float FindOrientationForTrafficLightType(CEntity* pEntity);
     static int32 FindTrafficLightType(CEntity* pEntity);

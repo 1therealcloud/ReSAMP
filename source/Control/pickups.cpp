@@ -1245,30 +1245,6 @@ void CPickups::RemoveUnnecessaryPickups(const CVector& Centre, float Radius)
     }
 }
 
-void CPed::CreateDeadPedMoney()
-{
-    CVector PickUpCoors;
-
-    if (!CLocalisation::StealFromDeadPed())
-        return;
-
-    if (GetPedType() == PEDTYPE_COP || GetPedType() == PEDTYPE_MEDIC || GetPedType() == PEDTYPE_FIRE)
-        return;
-
-    if (!m_nPedFlags.bMoneyHasBeenGivenByScript)
-        return;
-
-    if (m_nPedFlags.bInVehicle)
-        return;
-
-    if (m_MoneyCarried >= 10)
-    {
-        PickUpCoors = GetPosition();
-        CPickups::CreateSomeMoney(PickUpCoors, m_MoneyCarried);
-        m_MoneyCarried = 0;
-    }
-}
-
 void CPickups::CreateSomeMoney(CVector PickUpCoors, int32 Amount)
 {
     int32 Number, i;
@@ -1291,51 +1267,6 @@ void CPickups::CreateSomeMoney(CVector PickUpCoors, int32 Amount)
     }
 }
 
-void CPed::CreateDeadPedWeaponPickups()
-{
-    int16 WeaponIndex;
-    CVector PickUpCoors, Temp, Temp2;
-
-    if (m_nPedFlags.bInVehicle || m_nPedFlags.bDoesntDropWeaponsWhenDead)
-        return;
-
-    for (WeaponIndex = 0; WeaponIndex < 13; WeaponIndex++)
-    {
-        if (m_WeaponSlots[WeaponIndex].m_eWeaponType != WEAPONTYPE_UNARMED && m_WeaponSlots[WeaponIndex].m_eWeaponType != WEAPONTYPE_DETONATOR &&
-            (m_WeaponSlots[WeaponIndex].m_nAmmoTotal != 0 || m_WeaponSlots[WeaponIndex].IsTypeMelee()))
-        {
-            CreateDeadPedPickupCoors(&PickUpCoors.x, &PickUpCoors.y, &PickUpCoors.z);
-            PickUpCoors.z += 0.3f;
-
-            if (!CPickups::TryToMerge_WeaponType(PickUpCoors, m_WeaponSlots[WeaponIndex].m_eWeaponType, PICKUP_ONCE_TIMEOUT,
-                                                 MIN(m_WeaponSlots[WeaponIndex].m_nAmmoTotal, AmmoForWeapon_OnStreet[m_WeaponSlots[WeaponIndex].m_eWeaponType] / 2), false))
-            {
-                if (!m_nPedFlags.bDeathPickupsPersist)
-                {
-                    CPickups::GenerateNewOne_WeaponType(PickUpCoors, m_WeaponSlots[WeaponIndex].m_eWeaponType, PICKUP_ONCE_TIMEOUT,
-                                                        MIN(m_WeaponSlots[WeaponIndex].m_nAmmoTotal, AmmoForWeapon_OnStreet[m_WeaponSlots[WeaponIndex].m_eWeaponType] / 2), false,
-                                                        NULL);
-                }
-                else
-                {
-                    CPickups::GenerateNewOne_WeaponType(PickUpCoors, m_WeaponSlots[WeaponIndex].m_eWeaponType, PICKUP_ONCE_FOR_MISSION,
-                                                        MIN(m_WeaponSlots[WeaponIndex].m_nAmmoTotal, AmmoForWeapon_OnStreet[m_WeaponSlots[WeaponIndex].m_eWeaponType] / 2), false,
-                                                        NULL);
-                }
-            }
-        }
-    }
-
-    ClearWeapons();
-}
-
-void CPed::CreateDeadPedPickupCoors(float* pResultX, float* pResultY, float* pResultZ)
-{
-    CPickups::CreatePickupCoorsCloseToCoors(GetPosition().x, GetPosition().y, GetPosition().z, pResultX, pResultY, pResultZ);
-}
-
-// Defined above CreateDeadPedWeaponPickups: with it there, cl knows the coordinates' addresses that function hands to
-// CreateDeadPedPickupCoors don't escape, keeps them in registers across its calls and matches.
 void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, float* pResultX, float* pResultY, float* pResultZ)
 {
     const CVector StartCoors(InX, InY, InZ);

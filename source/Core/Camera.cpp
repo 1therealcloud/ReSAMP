@@ -86,7 +86,7 @@
 #include "../Animation/AnimManagerData.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Rect.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../skeleton/skeleton.h"
 #include "ModelIds.h"
@@ -1160,7 +1160,7 @@ void CIdleCam::ProcessFOVZoom(float t)
         {
             CPed* pPed = (CPed*)pTarget;
             // PC keeps one flag where Android has bWeHaveAFemale and bInFOVZoomRange (both in bl)
-            if (CPedType::IsFemaleType(pPed->GetPedType()))
+            if (CPedModelInfo::IsFemaleType(pPed->GetPedType()))
             {
                 bInFOVZoomRange = true;
                 localZoomNearest = localZoomNearest * 0.5f;
@@ -1307,7 +1307,7 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* pTest, CVector* pVec)
     if (pTest->GetIsTypePed())
     {
         CPed* pPed = (CPed*)pTest;
-        if (CPedType::IsFemaleType(pPed->GetPedType()))
+        if (CPedModelInfo::IsFemaleType(pPed->GetPedType()))
         {
             static float femalePartsOffset = 0.1f;
             pVec->z += femalePartsOffset;

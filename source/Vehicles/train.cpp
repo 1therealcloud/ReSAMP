@@ -16,7 +16,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
-#include "../Control/carctrl.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
@@ -39,9 +38,8 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
@@ -174,7 +172,7 @@ CTrain::CTrain(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     pLinkedToBackward = NULL;
 
     SetStatus(STATUS_TRAIN_MOVING);
-    AutoPilot.CruiseSpeed = AutoPilot.ActualSpeed = 0;
+    AutoPilot.CruiseSpeed = 0;
 
     m_VehicleAudioEntity.Initialise(this);
 }
@@ -957,7 +955,6 @@ void CTrain::ProcessControl()
     CTrainNode* pTrackNodes_T;
     int16 NumTrackNodes_T;
 
-    m_nVehicleFlags.bWarnedPeds = false;
     m_VehicleAudioEntity.Service();
 
     if (gbModelViewer)
@@ -1355,14 +1352,11 @@ void CTrain::ProcessControl()
                 m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);
                 if (m_nNoOfStaticFrames > 10)
                 {
-                    if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
-                    {
-                        if (m_nNoOfStaticFrames > 10)
-                            m_nNoOfStaticFrames = 10;
-                        m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-                        m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-                        bSkipPhysics = true;
-                    }
+                    if (m_nNoOfStaticFrames > 10)
+                        m_nNoOfStaticFrames = 10;
+                    m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                    m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+                    bSkipPhysics = true;
                 }
             }
             else
@@ -1406,7 +1400,4 @@ void CTrain::ProcessControl()
         vecFrontPos += m_vecMoveSpeed * CTimer::GetTimeStep();
         MarkSurroundingEntitiesForCollisionWithTrain(vecFrontPos, 3.0f, this, false);
     }
-
-    if (!m_nVehicleFlags.bWarnedPeds)
-        CCarCtrl::ScanForPedDanger(this);
 }

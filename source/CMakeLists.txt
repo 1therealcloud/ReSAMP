@@ -99,8 +99,6 @@ add_executable(gta_sa WIN32
 	Collision/ColTriangle.cpp
 	Collision/TempColModels.cpp
 	Control/autopilot.cpp
-	Control/carai.cpp
-	Control/carctrl.cpp
 	Control/entryexits.cpp
 	Control/gamelogic.cpp
 	Control/garages.cpp
@@ -203,7 +201,6 @@ add_executable(gta_sa WIN32
 	Scripts/SearchLights.cpp
 	Scripts/Shops/CarMod.cpp
 	Objects/DummyObject.cpp
-	Objects/HandObject.cpp
 	Objects/Object.cpp
 	Objects/ObjectData.cpp
 	Objects/Projectile.cpp
@@ -219,10 +216,7 @@ add_executable(gta_sa WIN32
 	Peds/PedRoutes.cpp
 	Peds/PedParachute.cpp
 	Peds/PedTaskRecord.cpp
-	Peds/PedType.cpp
 	Peds/PlayerPed.cpp
-	Peds/PopCycle.cpp
-	Peds/Population.cpp
 	Peds/PlayerSlots.cpp
 	Peds/PedActions.cpp
 	Peds/PedActors.cpp
@@ -266,7 +260,6 @@ add_executable(gta_sa WIN32
 	Renderer/worldscan.cpp
 	Renderer/zonecull.cpp
 	Renderer/StreamingUtil.cpp
-	RwStuff/ClumpLoad.cpp
 	RwStuff/handy.cpp
 	RwStuff/lights.cpp
 	RwStuff/MemoryMgr.cpp

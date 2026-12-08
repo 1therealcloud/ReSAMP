@@ -27,7 +27,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/rubbish.h"
 #include "../Task/Task.h"
@@ -740,7 +739,7 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
             SetFlag(EEFLAG_LEAVE_SHOP);
     }
 
-    CPopulation::ManageAllPopulation();
+    CWorld::ManageAllObjectsAndDummies();
 
     ProcessStealableObjects(pPed);
 

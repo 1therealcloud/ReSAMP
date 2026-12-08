@@ -2846,7 +2846,7 @@ void CAEVehicleAudioEntity::ProcessDummyStateTransition(int16 NewState, float fR
             CancelVehicleEngineSound(AE_SOUND_CAR_REV);
             CancelVehicleEngineSound(AE_SOUND_CAR_ID);
             // with this return the tail merge keeps this arm's CancelVehicleEngineSound(AE_SOUND_CAR_ID) and the fade
-            // test's else jumps to it, as in the original (as CCarCtrl::PossiblyRemoveVehicle's last return)
+            // test's else jumps to it, as in the original
             return;
         }
     }
@@ -4339,7 +4339,7 @@ void CAEVehicleAudioEntity::ProcessAircraft(cVehicleParams& vp)
             {
                 if (bIsJet)
                     ProcessDummyJet(vp);
-                else if (vp.pVehicle->GetStatus() == STATUS_PHYSICS || vp.pVehicle->AutoPilot.RecordingNumber >= 0)
+                else if (vp.pVehicle->GetStatus() == STATUS_PHYSICS)
                     ProcessAIProp(vp);
                 else
                     ProcessDummyProp(vp);
@@ -4384,32 +4384,19 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams& vp)
     bool bEngineShagged = FALSE;
     float fStalledFreqFactor;
     float fStalledVolume;
-    bool bRecording;
 
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
         return;
 
     pPlane = (CPlane*)vp.pVehicle;
-    bRecording = pPlane->AutoPilot.RecordingNumber >= 0;
 
-    if (!bRecording)
-    {
-        GetAccelAndBrake(vp);
-    }
-    else
-    {
-        vp.ThisAccel = 0;
-        vp.ThisBrake = 0;
-    }
+    GetAccelAndBrake(vp);
 
     float fMaxDrive = MAX(vp.ThisAccel, vp.ThisBrake) / 255.0f;
 
     float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
-    if (!bRecording)
-        fRatio = ((CPlane*)vp.pVehicle)->m_fEngineSpeed / 0.34f;
-    else
-        fRatio = fRatio * 0.3f + 0.7f;
+    fRatio = ((CPlane*)vp.pVehicle)->m_fEngineSpeed / 0.34f;
 
     if (fRatio > 1.0f)
         fRatio = 1.0f;
@@ -4672,10 +4659,8 @@ void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams& vp)
     float fSpinNorm;
     int16 Accel;
     int16 Brake;
-    bool bRecording;
 
     pPlane = (CPlane*)vp.pVehicle;
-    bRecording = pPlane->AutoPilot.RecordingNumber >= 0;
 
     Accel = vp.pVehicle->GetGasPedal() * 255.0f;
     Brake = vp.pVehicle->GetBrakePedal() * 255.0f;
@@ -4684,10 +4669,7 @@ void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams& vp)
 
     float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
-    if (!bRecording)
-        fRatio = pPlane->m_fEngineSpeed / 0.34f;
-    else
-        fRatio = fRatio * 0.3f + 0.7f;
+    fRatio = pPlane->m_fEngineSpeed / 0.34f;
 
     if (fRatio > 1.0f)
         fRatio = 1.0f;
@@ -4697,7 +4679,7 @@ void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams& vp)
     else
         fSpinNorm = (fRatio - 0.2f) / 0.8f;
 
-    ProcessGenericJet(pPlane->m_nVehicleFlags.bEngineOn || bRecording, vp, fSpinNorm, ((float)Accel) / 255.0f, ((float)Brake) / 255.0f, 0.0f, 1.0f);
+    ProcessGenericJet(pPlane->m_nVehicleFlags.bEngineOn, vp, fSpinNorm, ((float)Accel) / 255.0f, ((float)Brake) / 255.0f, 0.0f, 1.0f);
 }
 
 void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
@@ -4726,7 +4708,6 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
     CVector PositionRelativeToCamera;
     float fDistanceFromCamera;
 
-    bool bRecording;
 
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
         return;
@@ -4735,9 +4716,8 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
         return;
 
     pPlane = (CPlane*)vp.pVehicle;
-    bRecording = pPlane->AutoPilot.RecordingNumber >= 0;
 
-    if (!pPlane->m_nVehicleFlags.bEngineOn && !bRecording)
+    if (!pPlane->m_nVehicleFlags.bEngineOn)
     {
         for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
         {
@@ -4753,10 +4733,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
 
     float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
-    if (!bRecording)
-        fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
-    else
-        fSpinNorm = 0.7f + (0.3f * fRatio);
+    fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
 
     fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
@@ -4909,7 +4886,6 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
     CVector PositionRelativeToCamera;
     float fDistanceFromCamera;
 
-    bool bRecording;
 
     if (m_DummyEngineBank == -1)
         return;
@@ -4935,9 +4911,8 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
         return;
 
     pPlane = (CPlane*)vp.pVehicle;
-    bRecording = pPlane->AutoPilot.RecordingNumber >= 0;
 
-    if (!pPlane->m_nVehicleFlags.bEngineOn && !bRecording)
+    if (!pPlane->m_nVehicleFlags.bEngineOn)
     {
         for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
         {
@@ -4953,10 +4928,7 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
 
     float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
-    if (!bRecording)
-        fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
-    else
-        fSpinNorm = fRatio * 0.3f + 0.7f;
+    fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
 
     fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 

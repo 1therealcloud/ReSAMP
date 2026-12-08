@@ -9,8 +9,7 @@ class CPed;
 class CVector;
 class FxSystem_c;
 
-// a new plane's lowest flight height, desired height and least height above the terrain (its extended removal range is
-// carctrl.h's CAR_MAX_EXTENDED_REMOVAL_RANGE). Real names unknown
+// a new plane's lowest flight height, desired height and least height above the terrain. Real names unknown
 #define PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT 15.0f
 #define PLANE_DEFAULT_DESIRED_HEIGHT 25.0f
 #define PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN 20.0f

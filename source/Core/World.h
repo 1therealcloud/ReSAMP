@@ -40,6 +40,8 @@
 // CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
 // still stuck are marked so
 #define WORLD_NUM_COLLISION_PASSES 4 // real name unknown
+// ManageObjectsAndDummies's batches of the object and dummy pools (one a frame)
+#define WORLD_NUM_MANAGE_BATCHES 32
 // FindGroundZForCoord, FindGroundZFor3DCoord, FindRoofZFor3DCoord and FindLowestZForCoord: the vertical line tests'
 // top and bottom, and the height they give when the line hits nothing
 #define WORLD_LINE_TEST_TOP_Z 1000.0f       // real name unknown
@@ -185,6 +187,11 @@ public:
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void Add(CEntity* pEntity);
+    // was CPopulation's
+    static void ManageObjectsAndDummies();
+    static void ManageAllObjectsAndDummies();
+    static void RemovePed(CPed* pPed);
+    static void RemoveThisPed(CPed* pPed);
     static float FindGroundZForCoord(float x, float y);
     // the cars and peds a mission entity put at Coors would be inside, removed where they can be
     static void ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt);

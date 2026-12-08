@@ -1131,43 +1131,6 @@ bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
     return false;
 }
 
-bool CAutomobile::HasCarStoppedBecauseOfLight() const
-{
-    if (GetStatus() == STATUS_PHYSICS)
-    {
-        int32 Neighbours;
-
-        if (ThePaths.IsRegionLoaded(AutoPilot.OldNode) && ThePaths.IsRegionLoaded(AutoPilot.NewNode))
-        {
-            for (Neighbours = 0; Neighbours < ThePaths.FindNodePointer(AutoPilot.OldNode)->NumberAdjNodes; Neighbours++)
-            {
-                if (ThePaths.pAdjacentNodes[AutoPilot.OldNode.GetRegion()][ThePaths.FindNodePointer(AutoPilot.OldNode)->IndexAdjacentNodes + Neighbours] == AutoPilot.NewNode)
-                {
-                    CLinkAddress Link = ThePaths.pAdjacentLinks[AutoPilot.OldNode.GetRegion()][ThePaths.FindNodePointer(AutoPilot.OldNode)->IndexAdjacentNodes + Neighbours];
-                    if (ThePaths.IsRegionLoaded(Link) && ThePaths.FindLinkPointer(Link)->TrafficLightsCycle)
-                        return true;
-                }
-            }
-
-            if (!AutoPilot.VeryOldNode.IsEmpty() && ThePaths.IsRegionLoaded(AutoPilot.VeryOldNode))
-            {
-                for (Neighbours = 0; Neighbours < ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->NumberAdjNodes; Neighbours++)
-                {
-                    if (ThePaths.pAdjacentNodes[AutoPilot.VeryOldNode.GetRegion()][ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->IndexAdjacentNodes + Neighbours] ==
-                        AutoPilot.OldNode)
-                    {
-                        CLinkAddress Link =
-                            ThePaths.pAdjacentLinks[AutoPilot.VeryOldNode.GetRegion()][ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->IndexAdjacentNodes + Neighbours];
-                        if (ThePaths.IsRegionLoaded(Link) && ThePaths.FindLinkPointer(Link)->TrafficLightsCycle)
-                            return true;
-                    }
-                }
-            }
-        }
-    }
-    return false;
-}
-
 bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
 {
     int16 Neighbours;
@@ -1428,29 +1391,6 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
             }
         }
     }
-}
-
-bool CPathFind::IsWaterNodeNearby(CVector Coors, float Range)
-{
-    int32 Block, Node;
-
-    for (Block = 0; Block < NUM_PATH_MAP_AREAS; Block++)
-    {
-        if (pNodes[Block])
-        {
-            for (Node = 0; Node < NumNodesCarNodes[Block]; Node++)
-            {
-                if (pNodes[Block][Node].WaterNode)
-                {
-                    if ((Coors - pNodes[Block][Node].GetCoors()).Magnitude2D() < Range)
-                    {
-                        return true;
-                    }
-                }
-            }
-        }
-    }
-    return false;
 }
 
 void CPathFind::StartNewInterior(uint32 ID)
