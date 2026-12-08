@@ -28,10 +28,9 @@ class CAEStreamThread
     unsigned int m_startOffsetMs;             // 0x1c
     int m_nextTrackID;                        // 0x20
     char m_trackFlags;                        // 0x24
-    int m_playTime;                           // 0x28
-    int m_trackLengthMs;                      // 0x2c
-    int m_activeTrackID;                      // 0x30
-    int m_playingTrackID;                     // 0x34
+    int m_trackLengthMs;                      // 0x28
+    int m_activeTrackID;                      // 0x2c
+    int m_playingTrackID;                     // 0x30
     std::mutex m_mutex;
     bool m_bPaused = false;
 public:

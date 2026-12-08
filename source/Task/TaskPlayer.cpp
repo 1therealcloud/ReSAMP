@@ -866,9 +866,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed* pPlayerPed, const b
     }
 
     pPlayerPed->SetRealMoveAnim();
-    // both unused: leftovers of a skating move
-    CAnimBlendAssociation* pSkateLeft = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->GetRwObject(), PLAYER_SKATE_LEFT_ANIM);
-    CAnimBlendAssociation* pSkateRight = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->GetRwObject(), PLAYER_SKATE_RIGHT_ANIM);
 
     if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed) && !bMoveOnly)
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);

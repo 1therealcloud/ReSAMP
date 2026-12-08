@@ -48,8 +48,6 @@ extern "C"
 CWaterVertex CWaterLevel::m_aVertices[NUM_WATER_VERTICES];
 bool CWaterLevel::m_bWaterFog = true;
 bool CWaterLevel::m_bWaterFogScript = true;
-int32 CWaterLevel::m_WaterFogHourOfDayStart = 4;
-int32 CWaterLevel::m_WaterFogHourOfDayEnd = 9;
 int32 CWaterLevel::m_WaterFogDensity = 26;
 float CWaterLevel::m_fWaterFogHeight = 12.0f;
 rw::RGBA CWaterLevel::m_WaterFogCol = {255, 255, 255, 5};
@@ -217,7 +215,6 @@ void CWaterLevel::WaterLevelInitialise()
     m_nNumOfWaterQuads = 0;
     m_nNumOfWaterVertices = 0;
 
-    bool bAlreadyProcessed = false;
     char* pLine;
     while ((pLine = CFileLoader::LoadLine(FileID)))
     {
@@ -2790,6 +2787,5 @@ void CWaterLevel::HandleBeachToysStuff()
     CVector PlayerPos = FindPlayerPed()->GetPosition();
 
     // unused
-    static bool bIsFirstBall;
     static CVector prevBeachBallCreatedPos = PlayerPos;
 }

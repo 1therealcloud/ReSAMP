@@ -321,7 +321,6 @@ void CAERadioTrackManager::Reset()
     m_nLastVehicleExitGameClockDays = -1;
     m_nLastVehicleExitGameClockHours = -1;
     m_nLastVehicleStationID = -1;
-    m_bReadyToRetune = false;
     m_nLastPlayStartTimeMs = 0;
     m_nRetuneStationID = -1;
     m_nRetuneTimeMs = 0;
@@ -329,7 +328,6 @@ void CAERadioTrackManager::Reset()
     m_nScriptRetuneStationID = -1;
     m_bUseRadioAutoRetune = true;
     m_bUseBassEnhance = true;
-    m_bPausedLastFrame = false;
     m_bRetuneStartedThisFrame = false;
     m_fDialogueRadioDuckingVolume = 0.0f;
     m_fDialogueRadioDuckingReleaseStep = 0.0f;
@@ -1544,18 +1542,15 @@ void CAERadioTrackManager::CheckForPause()
             fFrequencyScalingFactor = 1.0f;
         else
             fFrequencyScalingFactor = 0.0f;
-        m_bPausedLastFrame = true;
     }
     else if (IsVehicleRadioActive() || AudioEngine.IsAmbienceRadioActive())
     {
         fFrequencyScalingFactor = 1.0f;
-        m_bPausedLastFrame = false;
     }
     else
     {
         StopRadio(NULL, false);
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
-        m_bPausedLastFrame = false;
         return;
     }
     // the radio channel's one stream

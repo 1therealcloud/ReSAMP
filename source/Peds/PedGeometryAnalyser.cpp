@@ -28,10 +28,6 @@
 
 #include <float.h>
 
-const bool CPedGeometryAnalyser::ms_bUseEntityBoundsCaching = false;
-const bool CPedGeometryAnalyser::ms_bUseLineOfSightCaching = false;
-const bool CPedGeometryAnalyser::ms_bDisplayProfilingInfo = false;
-const float CPedGeometryAnalyser::ms_fTargetRange = 40.0f;
 const float CPedGeometryAnalyser::ms_fInAirOffset = 1.5f;
 const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
@@ -908,7 +904,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed& ped, const CVector&
     ComputeEntityBoundingSphere(ped, entity, sphere);
     CVector w;
     w.FromSubtract(v2, v1);
-    const float fStartLength = w.NormaliseAndMag();
+    w.NormaliseAndMag();
     CVector vTmp1, vTmp2;
     if (!sphere.IntersectRay(v1, w, vTmp1, vTmp2))
         return true;
@@ -920,8 +916,6 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed& ped, const CVector&
     bool bIntersection = true;
     fIntersectionLength = 0.0f;
     const float fTolerance = ms_fPedNominalRadius;
-    bool bStartIsInside = true;
-    bool bEndIsInside = true;
 
     int i;
     for (i = 0; i < 4; i++)

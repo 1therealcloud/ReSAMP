@@ -1656,7 +1656,6 @@ void CGamma::init()
     m_field0 = 0;
     m_field4 = 0.5f;
     m_field8 = -1000.0f;
-    m_fieldc = 1000.0f;
 }
 
 void CGamma::setGamma(float fGamma, bool bApply)
@@ -1665,8 +1664,6 @@ void CGamma::setGamma(float fGamma, bool bApply)
 
     if (m_field0)
     {
-        m_fieldc = fGamma;
-
         if (fGamma != m_field8)
             m_field8 = fGamma;
     }
@@ -1705,7 +1702,6 @@ rw::bool32 psInitialize()
     PsGlobal.lastMousePos.y = 0.0f;
     PsGlobal.lastMousePos.x = 0.0f;
     PsGlobal.fullScreen = FALSE;
-    PsGlobal.m_field18 = NULL;
     PsGlobal.m_field1c = NULL;
     PsGlobal.m_field20 = NULL;
     PsGlobal.m_field24 = NULL;

@@ -51,13 +51,7 @@ int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
 int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
 int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
 
-bool CPostEffects::m_bSeamRemover = true;
-int32 CPostEffects::m_SeamRemoverMode = 1;
-int32 CPostEffects::m_SeamRemoverShiftBottomRight = 1;
 int32 CPostEffects::m_grainStrength = 64;
-int32 CPostEffects::m_hilightStrength = 128;
-int32 CPostEffects::m_hilightScale = 3;
-int32 CPostEffects::m_hilightOffset = 2;
 float CPostEffects::m_VisionFXDayNightBalance = 1.0f;
 int32 CPostEffects::m_NightVisionGrainStrength = 48;
 rw::RGBA CPostEffects::m_NightVisionMainCol = {0, 130, 0, 255};
@@ -75,10 +69,6 @@ int32 CPostEffects::m_HeatHazeFXTypeLast = -1;
 int32 CPostEffects::m_HeatHazeFXIntensity = 150;
 int32 CPostEffects::m_HeatHazeFXSpeedMin = 6;
 int32 CPostEffects::m_HeatHazeFXSpeedMax = 10;
-bool CPostEffects::m_bSpeedFX = true;
-int32 CPostEffects::m_SpeedFXAlpha = 36;
-bool CPostEffects::m_bSpeedFXUserFlag = true;
-bool CPostEffects::m_bSpeedFXUserFlagCurrentFrame = true;
 bool CPostEffects::m_bRadiosityLinearFilter = true;
 bool CPostEffects::m_bRadiosityStripCopyMode = true;
 int32 CPostEffects::m_RadiosityFilterPasses = 2;
@@ -87,8 +77,6 @@ int32 CPostEffects::m_RadiosityIntensityLimit = 220;
 int32 CPostEffects::m_RadiosityIntensity = 35;
 int32 CPostEffects::m_RadiosityFilterUCorrection = 2;
 int32 CPostEffects::m_RadiosityFilterVCorrection = 2;
-int32 CPostEffects::m_smokeyStrength = 128;
-int32 CPostEffects::m_smokeyDistance = 75;
 int32 CPostEffects::m_waterStrength = 64;
 float CPostEffects::m_xoffset = 4.0f;
 float CPostEffects::m_yoffset = 24.0f;
@@ -98,10 +86,6 @@ rw::RGBA CPostEffects::m_waterCol = {64, 64, 64, 64};
 bool CPostEffects::m_bWaterDepthDarkness = true;
 float CPostEffects::m_fWaterFullDarknessDepth = 90.0f;
 float CPostEffects::m_fWaterFXStartUnderWaterness = 0.535f;
-int32 CPostEffects::m_colourLeftUOffset = 8;
-int32 CPostEffects::m_colourRightUOffset = 8;
-int32 CPostEffects::m_colourTopVOffset = 8;
-int32 CPostEffects::m_colourBottomVOffset = 8;
 float CPostEffects::m_colour1Multiplier = 1.0f;
 float CPostEffects::m_colour2Multiplier = 1.0f;
 float CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = 0.0005f;
@@ -109,29 +93,20 @@ float CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = 0.35f;
 float CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = 1.0f;
 
 CPostEffects::imf CPostEffects::ms_imf;
-bool CPostEffects::m_bSeamRemoverSeamSearchMode = false;
-bool CPostEffects::m_bSeamRemoverDebugMode = false;
-int32 CPostEffects::m_SeamRemoverShiftTopLeft = 0;
 rw::Raster* CPostEffects::m_pGrainRaster = NULL;
 bool CPostEffects::m_bGrainEnable = false;
-bool CPostEffects::m_bHilightEnable = false;
-bool CPostEffects::m_hilightMblur = false;
 bool CPostEffects::m_bNightVision = false;
 bool CPostEffects::m_bInfraredVision = false;
 bool CPostEffects::m_bHeatHazeFX = false;
 bool CPostEffects::m_bHeatHazeMaskModeTest = false;
 int32 CPostEffects::m_HeatHazeFXType = 0;
 int32 CPostEffects::m_HeatHazeFXRandomShift = 0;
-bool CPostEffects::m_bSpeedFXTestMode = false;
-float CPostEffects::m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
 bool CPostEffects::m_bRadiosity = false;
 bool CPostEffects::m_bRadiosityDebug = false;
 bool CPostEffects::m_bRadiosityBypassTimeCycleIntensityLimit = false;
 bool CPostEffects::m_bDisableAllPostEffect = false;
 bool CPostEffects::m_bRainEnable = false;
-bool CPostEffects::m_smokeyEnable = false;
 bool CPostEffects::m_waterEnable = false;
-void* CPostEffects::m_pDmaPkt = NULL;
 int32 CPostEffects::m_defScreenXPosn;
 int32 CPostEffects::m_defScreenYPosn;
 rw::Raster* CPostEffects::pRasterFrontBuffer = NULL;
@@ -146,14 +121,11 @@ bool CPostEffects::m_bColorEnable = true;
 
 struct fxSpeedSettings
 {
-    float fSpeedThreshHold;
     int nLoops;
-    int nShift;
-    int nShake;
 };
 
 fxSpeedSettings FX_SPEED_VARS[7] = {
-    {0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
+    {1}, {2}, {3}, {3}, {4}, {4}, {5},
 };
 
 static int32 hpX[NUM_HEAT_HAZE_PARTICLES];
@@ -284,8 +256,6 @@ void CPostEffects::ImmediateModeFilterStuffInitialize()
 
     ms_imf.screenZ = rw::im2d::GetNearZ();
     ms_imf.recipCameraZ = 1.0f / Scene.camera->nearPlane;
-    ms_imf.uMinTri = 0.0f;
-    ms_imf.uMaxTri = 2.0f;
     ms_imf.vMinTri = 0.0f;
     ms_imf.vMaxTri = 2.0f;
     ms_imf.pRasterDrawBuffer = pRasterFrontBuffer;
@@ -561,9 +531,6 @@ void CPostEffects::Render()
         ColourFilter(col, col2);
 
     // sa-mp: no speed fx at all, nos blur included
-
-    m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
-    m_bSpeedFXUserFlagCurrentFrame = true;
 
     if (m_bNightVision)
     {

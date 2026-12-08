@@ -13,14 +13,12 @@ class CAEDoorAudioEntity : public CAEAudioEntity
 {
     uint32 m_nLastGarageDoorEventTimeMs;
     uint32 m_nLastEntryExitDoorEventTimeMs;
-    float m_fDoorTurnSpeedLastFrame;
 
 public:
     CAEDoorAudioEntity()
     {
         m_nLastGarageDoorEventTimeMs = 0;
         m_nLastEntryExitDoorEventTimeMs = 0;
-        m_fDoorTurnSpeedLastFrame = 0.0f;
     }
     ~CAEDoorAudioEntity() {}
     static void StaticInitialise();

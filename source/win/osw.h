@@ -14,7 +14,6 @@ public:
     int32 m_field0; // 0x0: whether the device can do it
     float m_field4; // 0x4
     float m_field8; // 0x8: the last gamma set
-    float m_fieldc; // 0xc: the last gamma asked for
     // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives
     CGamma();
     ~CGamma();

@@ -76,44 +76,36 @@ typedef struct
 class cVehicleParams
 {
 public:
-    int32 nSpecificVehicleType;            // 0x00
-    int32 nBaseVehicleType;                // 0x04
-    bool bDistanceCalculated;              // 0x08
-    float fDistSqr;                        // 0x0c
-    CVehicle* pVehicle;                    // 0x10
-    cTransmission* pTransmission;          // 0x14
-    uint32 nModelIndexMinusOffset;         // 0x18
-    float fSpeed;                          // 0x1c
-    int16 ThisAccel;                       // 0x20
-    int16 ThisBrake;                       // 0x22
-    float fAbsSpeed;                       // 0x24
-    float fZOverSpeed;                     // 0x28
-    float fSpeedRatio;                     // 0x2c
-    float* p_fGasPedalAudioRevs;           // 0x30
-    float fPrevSpeed;                      // 0x34
-    uint8 RealGear;                        // 0x38
-    bool bHandbrakeOn;                     // 0x39
-    float fRealRevsRatio;                  // 0x3c
-    float fWheelSpin;                      // 0x40
-    int16 NumGears;                        // 0x44
-    uint8 NumDriveWheelsOnGround;          // 0x46
-    uint8 NumDriveWheelsOnGroundLastFrame; // 0x47
-    tWheelState* pWheelState;              // 0x48
+    int32 nBaseVehicleType;                // 0x00
+    float fDistSqr;                        // 0x04
+    CVehicle* pVehicle;                    // 0x08
+    cTransmission* pTransmission;          // 0x0c
+    float fSpeed;                          // 0x10
+    int16 ThisAccel;                       // 0x14
+    int16 ThisBrake;                       // 0x16
+    float fAbsSpeed;                       // 0x18
+    float fZOverSpeed;                     // 0x1c
+    float fSpeedRatio;                     // 0x20
+    float fPrevSpeed;                      // 0x24
+    uint8 RealGear;                        // 0x28
+    bool bHandbrakeOn;                     // 0x29
+    float fRealRevsRatio;                  // 0x2c
+    float fWheelSpin;                      // 0x30
+    int16 NumGears;                        // 0x34
+    uint8 NumDriveWheelsOnGround;          // 0x36
+    uint8 NumDriveWheelsOnGroundLastFrame; // 0x37
+    tWheelState* pWheelState;              // 0x38
     cVehicleParams()
     {
-        nSpecificVehicleType = -1;
         nBaseVehicleType = -1;
-        bDistanceCalculated = FALSE;
         fDistSqr = 0.0f;
         pVehicle = NULL;
         pTransmission = NULL;
-        nModelIndexMinusOffset = 0;
         fSpeed = 0.0f;
         ThisAccel = 0;
         ThisBrake = 0;
         fAbsSpeed = 0.0f;
         fSpeedRatio = 0.0f;
-        p_fGasPedalAudioRevs = NULL;
         fPrevSpeed = 0.0f;
         RealGear = 0;
         bHandbrakeOn = FALSE;
@@ -163,34 +155,32 @@ private:
     int16 m_PlayerEngineBank;            // 0xde
     int16 m_DummySlot;                   // 0xe0
     tEngineSound m_EngineSounds[12];     // 0xe4
-    uint32 m_TimeLastServiced;           // 0x144
-    int16 m_ACPlayPositionThisFrame;     // 0x148
-    int16 m_ACPlayPositionLastFrame;     // 0x14a
-    int16 m_FramesAgoACLooped;           // 0x14c
-    int16 m_ACPlayPercentWhenStopped;    // 0x14e
-    uint32 m_TimeACStopped;              // 0x150
-    int16 m_ACPlayPositionWhenStopped;   // 0x154
-    int16 m_SurfaceSoundID;              // 0x156
-    CAESound* m_SurfaceSoundPtr;         // 0x158
-    int16 m_RoadNoiseSoundID;            // 0x15c
-    CAESound* m_RoadNoiseSoundPtr;       // 0x160
-    int16 m_FlatTyreSoundID;             // 0x164
-    CAESound* m_FlatTyreSoundPtr;        // 0x168
-    int16 m_ReverseSoundID;              // 0x16c
-    CAESound* m_ReverseSoundPtr;         // 0x170
-    int16 m_HornSoundID;                 // 0x174
-    CAESound* m_HornSoundPtr;            // 0x178
-    CAESound* m_SirenSoundPtr;           // 0x17c
-    CAESound* m_FastSirenSoundPtr;       // 0x180
-    CAETwinLoopSoundEntity m_SkidSound;  // 0x184
-    float m_CurrentRotorFrequency;       // 0x22c
-    float m_CurrentDummyEngineVolume;    // 0x230
-    float m_CurrentDummyEngineFrequency; // 0x234
-    float m_fMovingPartSmoothedSpeed;    // 0x238
-    float m_fFadeIn;                     // 0x23c
-    float m_fFadeOut;                    // 0x240
-    bool m_bNitroOnLastFrame;            // 0x244
-    float m_CurrentNitroRatio;           // 0x248
+    int16 m_ACPlayPositionThisFrame;     // 0x144
+    int16 m_ACPlayPositionLastFrame;     // 0x146
+    int16 m_FramesAgoACLooped;           // 0x148
+    int16 m_ACPlayPercentWhenStopped;    // 0x14a
+    uint32 m_TimeACStopped;              // 0x14c
+    int16 m_ACPlayPositionWhenStopped;   // 0x150
+    int16 m_SurfaceSoundID;              // 0x152
+    CAESound* m_SurfaceSoundPtr;         // 0x154
+    int16 m_RoadNoiseSoundID;            // 0x158
+    CAESound* m_RoadNoiseSoundPtr;       // 0x15c
+    int16 m_FlatTyreSoundID;             // 0x160
+    CAESound* m_FlatTyreSoundPtr;        // 0x164
+    int16 m_ReverseSoundID;              // 0x168
+    CAESound* m_ReverseSoundPtr;         // 0x16c
+    CAESound* m_HornSoundPtr;            // 0x170
+    CAESound* m_SirenSoundPtr;           // 0x174
+    CAESound* m_FastSirenSoundPtr;       // 0x178
+    CAETwinLoopSoundEntity m_SkidSound;  // 0x17c
+    float m_CurrentRotorFrequency;       // 0x224
+    float m_CurrentDummyEngineVolume;    // 0x228
+    float m_CurrentDummyEngineFrequency; // 0x22c
+    float m_fMovingPartSmoothedSpeed;    // 0x230
+    float m_fFadeIn;                     // 0x234
+    float m_fFadeOut;                    // 0x238
+    bool m_bNitroOnLastFrame;            // 0x23c
+    float m_CurrentNitroRatio;           // 0x240
     static bool s_HelicoptorsDisabled;
 
 public:

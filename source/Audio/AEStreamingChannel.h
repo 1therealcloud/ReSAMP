@@ -44,12 +44,11 @@ class CAEStreamingChannel : public CAEAudioChannel
     int m_trackStatus;                     // 0x60074
     long m_lStreamTime;                    // 0x60078
     long m_lPlayTime;                      // 0x6007c
-    long m_lLastTimer;                     // 0x60080
-    long m_lStoppingFrameCount;            // 0x60084
-    uint64 m_timeLastUpdate;               // 0x60088
+    long m_lStoppingFrameCount;            // 0x60080
+    uint64 m_timeLastUpdate;               // 0x60084
     // deviation: no InitialiseSilence and its looping silent DirectSound buffer (0x60090, not in Android): the mixer's
     // device plays all the time
-    float m_fEQScaleFactor; // 0x60094
+    float m_fEQScaleFactor; // 0x60090
 
 public:
     CAEStreamingChannel(uint16 channelID);

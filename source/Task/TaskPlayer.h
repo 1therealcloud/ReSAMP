@@ -31,13 +31,11 @@ class FxSystem_c;
 
 // The on-foot controls: the move blend ratio's most change a step (also the swim's), the walk stick's magnitude for
 // each unit of the move blend ratio, the stick past which a fighting player runs away and a ducked one gets up to
-// move, and the anims of PlayerControlZelda's two unused skating locals (libGTASA's DWARF's pSkateLeft/pSkateRight)
+// move
 #define PLAYER_MOVE_BLEND_ACCEL 0.07f
 #define PLAYER_STICK_PER_MOVE_BLEND 60.0f
 #define FIGHTER_RUNAWAY_STICK 0.5f
 #define PLAYER_DUCK_STAND_UP_STICK 0.5f
-#define PLAYER_SKATE_LEFT_ANIM 11
-#define PLAYER_SKATE_RIGHT_ANIM 12
 
 // 0x1c bytes (Clone's operator new). PC has no m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType or m_pClimbEnt
 class CTaskSimplePlayerOnFoot : public CTaskSimple

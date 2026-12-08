@@ -29,7 +29,6 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel)
     m_bShouldStop = false;
 
     m_playingTrackID = pStreamingChannel->GetPlayingTrackID();
-    m_playTime = pStreamingChannel->GetPlayTime();
     m_activeTrackID = pStreamingChannel->GetActiveTrackID();
     m_trackLengthMs = pStreamingChannel->GetLength();
 
@@ -169,7 +168,6 @@ void CAEStreamThread::Service()
         if (!m_bInvalidTrack)
         {
             m_playingTrackID = m_pStreamingChannel->GetPlayingTrackID();
-            m_playTime = m_pStreamingChannel->GetPlayTime();
             m_activeTrackID = m_pStreamingChannel->GetActiveTrackID();
             m_trackLengthMs = m_pStreamingChannel->GetLength();
         }
@@ -247,7 +245,6 @@ void CAEStreamThread::Service()
     if (!m_bInvalidTrack)
     {
         m_playingTrackID = m_pStreamingChannel->GetPlayingTrackID();
-        m_playTime = m_pStreamingChannel->GetPlayTime();
         m_activeTrackID = m_pStreamingChannel->GetActiveTrackID();
         m_trackLengthMs = m_pStreamingChannel->GetLength();
     }

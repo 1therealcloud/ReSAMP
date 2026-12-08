@@ -183,7 +183,6 @@ public:
     static bool ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
-    static float ms_fRailTrackResistanceDefault;
     static bool m_bEnableMouseSteering;
     static float WHEELSPIN_TARGET_RATE;
     static float WHEELSPIN_INAIR_TARGET_RATE;
@@ -263,97 +262,89 @@ public:
         uint8 bUnknown59 : 1; // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
     CVehicleFlags m_nVehicleFlags;             // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint32 m_TimeOfCreation;                   // 0x430
-    uint8 m_colour1;                           // 0x434
-    uint8 m_colour2;                           // 0x435
-    uint8 m_colour3;                           // 0x436
-    uint8 m_colour4;                           // 0x437
-    int8 m_comp1;                              // 0x438
-    int8 m_comp2;                              // 0x439
-    int16 m_upgrades[NUM_VEHICLE_UPGRADES];    // 0x43a
-    float m_wheelScale;                        // 0x458
-    uint16 CarAlarmState;                      // 0x45c
-    uint16 ForcedRandomSeed;                   // 0x45e
-    CPed* pDriver;                             // 0x460
-    CPed* pPassengers[MAX_PASSENGERS];         // 0x464
-    uint8 m_nNumPassengers;                    // 0x484
-    uint8 m_nNumGettingIn;                     // 0x485
-    uint8 m_nGettingInFlags;                   // 0x486
-    uint8 m_nGettingOutFlags;                  // 0x487
-    uint8 m_nMaxPassengers;                    // 0x488
-    uint8 m_windowsOpenFlags;                  // 0x489
-    int8 m_nNitroBoosts;                       // 0x48a
-    int8 m_nSpecialColModel;                   // 0x48b
-    CEntity* pEntityWeAreOnForVisibilityCheck; // 0x48c
-    class CFire* m_pFire;                      // 0x490
-    float m_fSteerAngle;                       // 0x494
-    float m_f2ndSteerAngle;                    // 0x498
-    float m_fGasPedal;                         // 0x49c
-    float m_fBrakePedal;                       // 0x4a0
+    uint8 m_colour1;                           // 0x430
+    uint8 m_colour2;                           // 0x431
+    uint8 m_colour3;                           // 0x432
+    uint8 m_colour4;                           // 0x433
+    int8 m_comp1;                              // 0x434
+    int8 m_comp2;                              // 0x435
+    int16 m_upgrades[NUM_VEHICLE_UPGRADES];    // 0x436
+    float m_wheelScale;                        // 0x454
+    uint16 CarAlarmState;                      // 0x458
+    uint16 ForcedRandomSeed;                   // 0x45a
+    CPed* pDriver;                             // 0x45c
+    CPed* pPassengers[MAX_PASSENGERS];         // 0x460
+    uint8 m_nNumPassengers;                    // 0x480
+    uint8 m_nGettingInFlags;                   // 0x481
+    uint8 m_nGettingOutFlags;                  // 0x482
+    uint8 m_nMaxPassengers;                    // 0x483
+    int8 m_nNitroBoosts;                       // 0x484
+    int8 m_nSpecialColModel;                   // 0x485
+    class CFire* m_pFire;                      // 0x488
+    float m_fSteerAngle;                       // 0x48c
+    float m_f2ndSteerAngle;                    // 0x490
+    float m_fGasPedal;                         // 0x494
+    float m_fBrakePedal;                       // 0x498
 protected:
-    uint8 VehicleCreatedBy; // 0x4a4
+    uint8 VehicleCreatedBy; // 0x49c
 public:
-    uint8 BombOnBoard : 3;      // 0x4a8
+    uint8 BombOnBoard : 3;      // 0x4a0
     uint8 OverrideLights : 2;
     uint8 WinchType : 2;
-    uint8 m_GunsCycleIndex : 2; // 0x4a9
+    uint8 m_GunsCycleIndex : 2; // 0x4a1
     uint8 m_OrdnanceCycleIndex : 2;
-    uint8 nUsedForCover;                  // 0x4aa
-    uint8 AmmoInClip;                     // 0x4ab
-    uint8 PacMansCollected;               // 0x4ac
-    uint8 PedsPositionForRoadBlock;       // 0x4ad
-    uint8 NumPedsForRoadBlock;            // 0x4ae
-    float nBodyDirtLevel;                 // 0x4b0
-    uint8 m_nCurrentGear;                 // 0x4b4
-    float m_fGearChangeCount;             // 0x4b8
-    float m_fWheelSpinForAudio;           // 0x4bc
-    float m_nHealth;                      // 0x4c0
-    CVehicle* m_pTowingVehicle;           // 0x4c4
-    CVehicle* m_pVehicleBeingTowed;       // 0x4c8
-    CEntity* pBombOwner;                  // 0x4cc
-    uint32 TimeOfLastShotFired;           // 0x4d4
-    uint16 GetOutOfCarTimer;              // 0x4dc
-    uint16 DelayedExplosion;              // 0x4de
-    CEntity* pDelayedExplosionInflictor;  // 0x4e0
-    float LastFrontHeight;                // 0x4e4
-    float LastRearHeight;                 // 0x4e8
-    uint8 NumOilSpillsToDo;               // 0x4ec
-    float OilSpillLastX;                  // 0x4f0
-    float OilSpillLastY;                  // 0x4f4
-    eCarLockState m_eDoorLockState;       // 0x4f8
-    uint32 m_LastTimePrimaryFired;        // 0x4fc
-    uint32 m_LastTimeSecondaryFired;      // 0x500
-    int8 LastDamagedWeaponType;           // 0x508
-    CEntity* pLastDamageEntity;           // 0x50c
-    uint8 m_nRadioStation;                // 0x510
-    uint8 m_nRainHitCount;                // 0x511
-    uint8 m_nSoundIndex;                  // 0x512
-    uint8 m_SelectedWeapon;               // 0x513
-    uint32 m_cHorn;                       // 0x514
-    uint8 m_NoHornCount;                  // 0x519
-    uint8 ComedyControlsState;            // 0x51a
-    uint8 m_hassleStatus;                 // 0x51b
-    CStoredCollPoly StoredCollPolys[2];   // 0x51c
-    uint8 m_storedCollisionLighting[4];   // 0x574
-    class FxSystem_c* m_fxSysEngOverheat; // 0x578
-    class FxSystem_c* m_fxSysEngFire;     // 0x57c
-    class FxSystem_c* m_fxSysHeliDust;    // 0x580
-    uint8 m_bLightOnFR : 1;               // 0x584
+    uint8 AmmoInClip;                     // 0x4a2
+    uint8 PacMansCollected;               // 0x4a3
+    uint8 PedsPositionForRoadBlock;       // 0x4a4
+    uint8 NumPedsForRoadBlock;            // 0x4a5
+    float nBodyDirtLevel;                 // 0x4a8
+    uint8 m_nCurrentGear;                 // 0x4ac
+    float m_fGearChangeCount;             // 0x4b0
+    float m_fWheelSpinForAudio;           // 0x4b4
+    float m_nHealth;                      // 0x4b8
+    CVehicle* m_pTowingVehicle;           // 0x4bc
+    CVehicle* m_pVehicleBeingTowed;       // 0x4c0
+    CEntity* pBombOwner;                  // 0x4c4
+    uint32 TimeOfLastShotFired;           // 0x4cc
+    uint16 GetOutOfCarTimer;              // 0x4d4
+    uint16 DelayedExplosion;              // 0x4d6
+    CEntity* pDelayedExplosionInflictor;  // 0x4d8
+    float LastFrontHeight;                // 0x4dc
+    float LastRearHeight;                 // 0x4e0
+    uint8 NumOilSpillsToDo;               // 0x4e4
+    float OilSpillLastX;                  // 0x4e8
+    float OilSpillLastY;                  // 0x4ec
+    eCarLockState m_eDoorLockState;       // 0x4f0
+    uint32 m_LastTimePrimaryFired;        // 0x4f4
+    uint32 m_LastTimeSecondaryFired;      // 0x4f8
+    int8 LastDamagedWeaponType;           // 0x500
+    CEntity* pLastDamageEntity;           // 0x504
+    uint8 m_nRainHitCount;                // 0x508
+    uint8 m_SelectedWeapon;               // 0x509
+    uint32 m_cHorn;                       // 0x50c
+    uint8 m_NoHornCount;                  // 0x511
+    uint8 ComedyControlsState;            // 0x512
+    CStoredCollPoly StoredCollPolys[2];   // 0x514
+    uint8 m_storedCollisionLighting[4];   // 0x56c
+    class FxSystem_c* m_fxSysEngOverheat; // 0x570
+    class FxSystem_c* m_fxSysEngFire;     // 0x574
+    class FxSystem_c* m_fxSysHeliDust;    // 0x578
+    uint8 m_bLightOnFR : 1;               // 0x57c
     uint8 m_bLightOnFL : 1;
     uint8 m_bLightOnRR : 1;
     uint8 m_bLightOnRL : 1;
 
 protected:
     friend class CNetVehiclePool;   // sa-mp SetVehicleNumberPlate swaps the plate texture
-    rw::Texture* pCustomPlateTexture; // 0x588
-    float fSteer;                   // 0x58c
+    rw::Texture* pCustomPlateTexture; // 0x580
+    float fSteer;                   // 0x584
 public:
-    int32 m_baseVehicleType;  // 0x590
-    int32 m_vehicleType;      // 0x594
-    int16 m_remapTxdIndex;    // 0x598: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
-    int16 m_newRemapTxdIndex; // 0x59a: Android's m_newRemapTxdName
+    int32 m_baseVehicleType;  // 0x588
+    int32 m_vehicleType;      // 0x58c
+    int16 m_remapTxdIndex;    // 0x590: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
+    int16 m_newRemapTxdIndex; // 0x592: Android's m_newRemapTxdName
 protected:
-    rw::Texture* m_pRemapTexture; // 0x59c
+    rw::Texture* m_pRemapTexture; // 0x594
 
 public:
     CVehicle(uint8 CreatedBy);

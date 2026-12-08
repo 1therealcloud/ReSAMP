@@ -59,9 +59,6 @@ bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundI
     m_pAudioData = buffer;
     m_dwBufSize = numBytes;
 
-    m_soundID = SoundID;
-    m_bankSlotID = BankSlotID;
-
     if (loopStartOffset != -1)
     {
         m_bLooping = true;

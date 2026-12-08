@@ -37,7 +37,6 @@ class cBuoyancy
     float zsc;
     float CalcSubsample;
     bool bUpsideDown;
-    bool bSkipping;
     bool bIsBoat;
 
 public:

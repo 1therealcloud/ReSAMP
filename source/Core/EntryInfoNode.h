@@ -18,7 +18,6 @@ protected:
     CPtrNodeDoubleLink* m_pNode;
     union
     {
-        CSector* m_pStandardSector;
         CRepeatSector* m_pRepeatSector;
     } m_pSector;
     CEntryInfoNode* m_pPrevious;

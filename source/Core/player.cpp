@@ -444,7 +444,6 @@ CPlayerPedData::CPlayerPedData()
     m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
     m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     SetInitialState();
-    m_pSpecialAtomic = NULL;
     m_FireHSMissilePressedTime = 0;
     m_LastHSMissileTarget = NULL;
     m_LastHSMissileLOSTime = 0;
@@ -474,7 +473,6 @@ void CPlayerPedData::SetInitialState()
     m_bStoppedMoving = false;
     m_bAdrenaline = false;
     m_nCarDangerCounter = 0;
-    m_pDangerCar = NULL;
     m_bHaveTargetSelected = false;
     m_nHitAnimDelayTimer = 0;
     m_fAttackButtonCounter = 0.0f;
@@ -485,7 +483,6 @@ void CPlayerPedData::SetInitialState()
     m_fFPSMoveHeading = 0.0f;
     m_fLookPitch = 0.0f;
     m_fGunSpinSpeed = 0.0f;
-    m_fGunSpinAngle = 0.0f;
     m_LastTimeFiring = 0;
     m_nTargetBone = 0;
     m_vecTargetBoneOffset = CVector(0.0f, 0.0f, 0.0f);
@@ -504,7 +501,6 @@ void CPlayerPedData::SetInitialState()
     m_LastHSMissileTarget = NULL;
     m_LastHSMissileLOSTime = 0;
     m_bLastHSMissileLOS = true;
-    m_nModelIndexOfLastBuildingShot = -1;
     m_fDrownDamageCarry = 0.0f;
 }
 

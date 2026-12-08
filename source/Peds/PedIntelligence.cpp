@@ -68,9 +68,6 @@ uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 // scanner's and right before ScanForVehiclePotentialCollisionEvents), but this file's functions aren't in the original's
 // order (the sexy ped and fire scanners come first here), so they're one block, ahead of every use of the ints.
 const int CEntityScanner::ms_iScanPeriod = 16;
-// the DWARF's file-scope constant (libGTASA folds it; PC reads it from memory, 86c8e8)
-const float g_HalfPedHeight = 0.5f;
-const float CNearbyFireScanner::ms_fNearbyFireRange = 20.0f;
 
 // The file's .data (8d2358-8d239c), Android's definitions in Android's order, which is the original's
 float STEALTH_KILL_RANGE = 2.5f;
@@ -100,8 +97,6 @@ bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
         m_nStuck = PED_NOT_STUCK;
         return false;
     }
-
-    int32 nSolution = 0;
 
     if (pPed->GetIsStanding() || pPed->GetWasStanding() || !((pPed->GetDamageEntity() && pPed->GetDamageImpulseMagnitude() > 0.0f) || (pPed->IsPlayer() && pPed->GetIsStuck())) ||
         pPed->GetPedIntelligence()->GetTaskSwim() || pPed->GetPedIntelligence()->GetTaskJetPack() || pPed->GetPedIntelligence()->GetTaskClimb())
@@ -298,7 +293,6 @@ void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed& ped
     const CVector& vCentre = ped.GetPosition();
 
     int iNoOfEntities = 0;
-    float fMinDistSqr = FLT_MAX;
     float fDistanceSqr[MAX_NUM_ENTITIES];
     for (int i = 0; i < MAX_NUM_ENTITIES; i++)
     {
@@ -1108,7 +1102,6 @@ void CPedIntelligence::ProcessStaticCounter()
     CTask* pTaskSimplest = GetTaskActiveSimplest();
     if (pTaskSimplest && CTask::IsGoToTask(pTaskSimplest))
     {
-        CTaskSimpleGoToPoint* pTaskSimpleGoToPoint = (CTaskSimpleGoToPoint*)pTaskSimplest;
         const int ePedMoveState = m_pPed->GetPedIntelligence()->GetMoveStateFromGoToTask();
         if (ePedMoveState == PEDMOVE_WALK || ePedMoveState == PEDMOVE_RUN || ePedMoveState == PEDMOVE_SPRINT)
         {

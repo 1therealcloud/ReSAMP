@@ -28,7 +28,6 @@ public:
     float m_fMaxVelocity;
     float m_fMaxFlatVelocity;
     float m_fMaxReverseVelocity;
-    float m_fVelocity;
     cTransmission();
     void InitGearRatios();
     float CalculateDriveAcceleration(const float& fThrottleSetting, uint8& nCurrentGear, float& fGearChangeCount, const float& v, float* pEngineRevs, float* pEngineForce,

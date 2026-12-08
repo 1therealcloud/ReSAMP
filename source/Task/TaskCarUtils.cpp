@@ -35,10 +35,6 @@
 #include "../Collision/Collision.h"
 #include "../Peds/pedplacement.h"
 
-const float CCarEnterExit::ms_fSmallTurnAmount = 0.01f;
-const float CCarEnterExit::ms_fMinSpeedPlayerCanStepOutCar = 0.24f;
-const float CCarEnterExit::ms_fMinSpeedPlayerCanJumpOutCar = 0.4f;
-const float CCarEnterExit::ms_fMaxSpeed_CanDragPedOut = 0.1f;
 const float CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut = 0.2f;
 float CCarEnterExit::ms_fPlayerMinQuitTime = 500.0f;
 CVector CCarEnterExit::ms_vecPedGetUpAnimOffset;
@@ -265,7 +261,6 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle& vehicle, const i
     CVector vecPositionToRunAnim;
     CVector vecPositionOfCar;
     float fWideVehicleXBlendOffset = 0.0f;
-    bool bRearDoor = false; // unused
     CVehicle* pVehicle = (CVehicle*)&vehicle;
 
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
@@ -897,11 +892,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
     float fTotalTime;
     float fTimeleft, fBlendDelta, fTimeStep;
     float fXBlend, fZBlend;
-    // never used
-    bool bBlendUpToGround = false;
-    bool bBlendUpFromGround = false;
-    bool bBlendDownToSeat = false;
-    bool bBlendToPosition = false;
     bool bIsUpsideDown = false;
 
     if (m_nZFlag == 0)

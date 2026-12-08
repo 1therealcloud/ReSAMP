@@ -18,11 +18,9 @@ class CAEStaticChannel : public CAEAudioChannel
     uint32 m_dwLoopLength;    // 0x7c
     uint16 m_preLoopSlots;    // 0x80
     void* m_pAudioData;       // 0x84
-    uint16 m_soundID;         // 0x88
-    bool m_bHardwareMixing;   // 0x8a
+    bool m_bHardwareMixing;   // 0x88
 
 public:
-    int16 m_bankSlotID; // 0x8c
     CAEStaticChannel(uint16 channelID, bool bHardwareMixing, uint32 frequency, uint16 bitsPerSample);
     virtual ~CAEStaticChannel();
     bool SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint16 SampleRate);

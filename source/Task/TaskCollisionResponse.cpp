@@ -45,7 +45,6 @@ const float CTaskComplexHitPedWithCar::ms_fMinDamageImpulse = 6.0f;
 const float CTaskComplexHitPedWithCar::ms_fMinDieImpulse = 12.0f;
 const float CTaskComplexHitPedWithCar::ms_fMinPlayerDamageImpulse = 10.0f;
 const float CTaskComplexHitPedWithCar::ms_fMinPlayerDieImpulse = 20.0f;
-const float CTaskComplexHitPedWithCar::ms_fMinVertDamageImpulse = 3.0f;
 
 const float CTaskSimpleKillPedWithCar::ms_fDamage = 1000.0f;
 

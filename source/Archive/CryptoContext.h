@@ -13,9 +13,6 @@
 // sha-1 is raknet's and the rsa verify is CSigner's own, so the context holds no provider, only the reference count
 class CCryptoContext
 {
-private:
-    static DWORD ms_dwRefCount;
-
 public:
     CCryptoContext(void);
 

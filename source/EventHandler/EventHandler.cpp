@@ -506,7 +506,6 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
 
     bool bFallToDeath = false;
     bool bOverRailing = false;
-    bool bTumble = false;
     int iFallDir = 0;
 
     if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle &&

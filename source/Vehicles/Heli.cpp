@@ -65,11 +65,6 @@ CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Create
     m_fMainRotorAngle = 0.0f;
     m_fRearRotorAngle = 0.0f;
 
-    m_MinHeightAboveTerrain = HELI_DEFAULT_FLIGHT_HEIGHT;
-    m_LowestFlightHeight = HELI_DEFAULT_FLIGHT_HEIGHT;
-    m_DesiredHeight = HELI_DEFAULT_FLIGHT_HEIGHT;
-    m_FlightDirection = 0.0f;
-
     m_LightBrightness = 0.0f;
 
     m_nPhysicalFlags.bFlyer = true;

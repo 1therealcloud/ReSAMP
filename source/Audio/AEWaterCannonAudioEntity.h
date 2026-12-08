@@ -30,7 +30,6 @@ class CAEWaterCannonAudioEntity : public CAEAudioEntity
     bool m_bInitialised;
     bool m_bCurrentlySplashing;
     CVector m_vSplashPosition;
-    float m_fSplashStrength;
     tWaterCannonSound m_WaterCannonSounds[AE_WATER_CANNON_MAX];
 
 public:

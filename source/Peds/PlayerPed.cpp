@@ -49,8 +49,6 @@
 #include <tracy/Tracy.hpp>
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
-// only written, in the constructor
-int playerIdlesAnimBlock;
 
 float PLAYER_SPRINT_THRESHOLD = 5.0f;
 
@@ -89,9 +87,6 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex) : CPed(PEDTYPE_PLAYER1)
     SetWeaponLockOnTarget(NULL);
 
     SetPedState(PED_IDLE);
-
-    // the player idle anims are never loaded
-    playerIdlesAnimBlock = -1;
 
     m_nMaxHealth = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH);
     m_nHealth = m_nMaxHealth;
@@ -202,7 +197,6 @@ void CPlayerPed::SetInitialState()
     if (m_pAttachToEntity && !m_nFlags.bUsesCollision)
         m_nFlags.bUsesCollision = true;
     m_pAttachToEntity = NULL;
-    m_nOriginalWeaponAmmo = 0;
 
     m_pPedIntelligence->AddTaskSecondaryFacialComplex(new CTaskComplexFacial());
 
@@ -258,7 +252,6 @@ void CPlayerPed::ProcessControl()
         GetPlayerData()->m_nCarDangerCounter--;
 
     if (GetPlayerData()->m_nCarDangerCounter == 0)
-        GetPlayerData()->m_pDangerCar = NULL;
 
     if (GetPlayerData()->m_bFadeDrunkenness)
     {

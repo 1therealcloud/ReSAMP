@@ -196,8 +196,6 @@ void CSimpleTransform::UpdateMatrix(CMatrix* pMatrix) const
     pMatrix->SetRotateZOnly(m_heading);
 }
 
-int32 numMatrices;
-
 CPlaceable::CPlaceable()
 {
     m_pMat = NULL;
@@ -238,7 +236,6 @@ CPlaceable::~CPlaceable()
     if (m_pMat)
     {
         RemoveMatrix();
-        numMatrices--;
     }
     m_pMat = &gDummyMatrix;
 }

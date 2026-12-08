@@ -215,7 +215,6 @@ public:
     bool bDisablePlayerFireWeaponWithL1;                  // 0x11c
     bool bDisablePlayerCycleWeapon;                       // 0x11d
     bool bDisablePlayerJump;                              // 0x11e
-    bool bDisablePlayerDisplayVitalStats;                 // 0x11f
     uint32 LastTimeTouched;                               // 0x120
     int32 AverageWeapon;                                  // 0x124
     int32 AverageEntries;                                 // 0x128
@@ -228,7 +227,6 @@ public:
     static CMouseControllerState NewMouseControllerState;
     static CMouseControllerState OldMouseControllerState;
     static bool m_bMapPadOneToPadTwo;
-    static bool m_bDebugCamPCOn;
     static void ClearKeyBoardHistory();
     // reads both Enter keys from the keyboard state
     bool GetReturnJustDown()
@@ -249,10 +247,6 @@ public:
     static void SetMapPadOneToPadTwo(bool OnOrOff)
     {
         m_bMapPadOneToPadTwo = OnOrOff;
-    }
-    static void SetDebugCamPC(bool OnOrOff)
-    {
-        m_bDebugCamPCOn = OnOrOff;
     }
     bool RightStickJustMoved()
     {

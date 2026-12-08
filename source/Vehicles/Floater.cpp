@@ -28,11 +28,6 @@ float fBoatVolumeDistribution[3][3] = {
     {0.95f, 1.0f, 0.95f},
     {0.4f, 0.7f, 0.4f},
 };
-float fBoatVolumeDistributionCat[3][3] = {
-    {0.9f, 0.3f, 0.9f},
-    {1.0f, 0.5f, 1.0f},
-    {0.95f, 0.4f, 0.95f},
-};
 float fBoatVolumeDistributionSail[3][3] = {
     {0.55f, 0.95f, 0.55f},
     {0.75f, 1.1f, 0.75f},

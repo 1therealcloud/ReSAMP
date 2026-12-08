@@ -16,8 +16,6 @@ void CAETwinLoopSoundEntity::Initialise(int16 BankSlotID, int16 FirstSoundID, in
     m_MaxSwapTime = MaxSwapTime;
     m_bPlayingFirst = true;
 
-    m_nFirstLength = -1;
-    m_nSecondLength = -1;
     m_pFirstSoundPtr = NULL;
     m_pSecondSoundPtr = NULL;
 
@@ -116,8 +114,6 @@ CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(int16 BankSlotID, int16 FirstSoun
     m_MaxSwapTime = MaxSwapTime;
     m_bPlayingFirst = true;
 
-    m_nFirstLength = -1;
-    m_nSecondLength = -1;
     m_pFirstSoundPtr = NULL;
     m_pSecondSoundPtr = NULL;
 

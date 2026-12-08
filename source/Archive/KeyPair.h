@@ -15,8 +15,6 @@
 class CKeyPair
 {
 private:
-    // legacy
-    static DWORD ms_dwRSAKeySize;
 
     // deviation: the public key's parts in place of the wincrypt key (HCRYPTKEY): the modulus little endian, as a
     // PUBLICKEYBLOB has it
@@ -24,7 +22,6 @@ private:
     DWORD m_dwPubExp;
     DWORD m_dwModulusSize;
     BYTE m_pbModulus[KEYPAIR_MAX_MODULUS_SIZE];
-    CCryptoContext* m_pContext;
 
 public:
     CKeyPair(CCryptoContext* pContext);

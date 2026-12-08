@@ -282,7 +282,6 @@ struct CamFollowPedData
     float fMinFollowDist;
     float fDiffAlphaRate;
     float fDiffAlphaCap;
-    float fDiffAlphaSwing;
     float fDiffBetaRate;
     float fDiffBetaCap;
     float fDiffBetaSwing;
@@ -409,19 +408,19 @@ enum
 
 // the limits are DEGTORAD(45) and DEGTORAD(85): Android's 1.4835298f is one bit under the data's 0x3fbde44f
 CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
-    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
-    {0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, DEGTORAD(45.0f), DEGTORAD(45.0f)},
-    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
+    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
+    {0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, DEGTORAD(45.0f), DEGTORAD(45.0f)},
+    {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
 };
 
 CamFollowPedData CARCAM_SET[7] = {
-    {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, 0.7853982f, 1.553343f},
-    {1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, 0.7853982f, 1.553343f},
-    {1.1f, 1.0f, 0.2f, 10.0f, 15.0f, 0.05f, 0.05f, 0.0f, 0.9f, 0.05f, 0.01f, 0.05f, 1.0f, 0.17453294f, 1.2217305f},
-    {1.1f, 3.5f, 0.2f, 10.0f, 25.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 1.553343f, 1.553343f},
-    {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 0.0f, 0.9f, 0.05f, 0.005f, 0.05f, 1.0f, 0.34906587f, 1.2217305f},
-    {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.7853982f, 1.553343f},
-    {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.34906587f, 1.2217305f},
+    {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, 0.7853982f, 1.553343f},
+    {1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, 0.7853982f, 1.553343f},
+    {1.1f, 1.0f, 0.2f, 10.0f, 15.0f, 0.05f, 0.05f, 0.9f, 0.05f, 0.01f, 0.05f, 1.0f, 0.17453294f, 1.2217305f},
+    {1.1f, 3.5f, 0.2f, 10.0f, 25.0f, 0.5f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 1.553343f, 1.553343f},
+    {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 0.9f, 0.05f, 0.005f, 0.05f, 1.0f, 0.34906587f, 1.2217305f},
+    {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.7853982f, 1.553343f},
+    {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.34906587f, 1.2217305f},
 };
 
 int BOAT_UNDERWATER_CAM_BLUR = 20;
@@ -527,8 +526,6 @@ int32 gDWCineyCamEndTime = -1;
 int32 gDWCamMaxDurationMs[9] = {20000, 10000, 5000, 10000, 1, 1, 12000, 7000, 5000};
 float gMovieCamMinDist[9] = {3.0f, 3.0f, 1.0f, 3.0f, 5.0f, 3.0f, 3.0f, 3.0f, 3.0f};
 float gMovieCamMaxDist[9] = {185.0f, 100.0f, 100.0f, 100.0f, 30.0f, 30.0f, 100.0f, 100.0f, 100.0f};
-// real name unknown: ten floats after gMovieCamMaxDist that nothing on PC reads (was the end of unk_8ccbf0)
-float fUnusedCamData4[10] = {0.1f, 1.5f, 0.025f, 0.09f, 0.15f, 0.02f, 0.05f, 0.25f, 0.97f, 0.3f};
 
 bool bIsLampPost(int32 idx)
 {
@@ -671,44 +668,26 @@ void CCam::Init()
     m_iDoCollisionCheckEveryNumOfFrames = 9;
     m_iFrameNumWereAt = 0;
     m_bCollisionChecksOn = true;
-    m_fRealGroundDist = 0.0f;
     BetaSpeed = 0.0f;
     AlphaSpeed = 0.0f;
 
-    m_fCameraHeightMultiplier = 0.75f;
-    field_2c = 2.0f * PI / 180.0f;
     Distance = 30.0f;
     DistanceSpeed = 0.0f;
-    m_pLastCarEntered = NULL;
-    m_pLastPedLookedAt = NULL;
     ResetStatics = true;
     Beta = 0.0f;
-    m_fTilt = 0.0f;
-    m_fTiltSpeed = 0.0f;
-    m_bFixingBeta = false;
     CA_MIN_DISTANCE = 0.0f;
     CA_MAX_DISTANCE = 0.0f;
 
     LookingBehind = false;
     LookingLeft = false;
     LookingRight = false;
-    m_fPlayerInFrontSyphonAngleOffSet = 20.0f * PI / 180.0f;
     m_fSyphonModeTargetZOffSet = 0.5f;
-    m_fRadiusForDead = 1.5f;
     DirectionWasLooking = LOOKING_FORWARD;
     LookBehindCamWasInFront = false;
-    field_30 = 0.0f;
-    field_34 = 0.0f;
     m_fCloseInPedHeightOffset = 0.0f;
     m_fCloseInPedHeightOffsetSpeed = 0.0f;
     m_fCloseInCarHeightOffset = 0.0f;
     m_fCloseInCarHeightOffsetSpeed = 0.0f;
-    field_7c = 0.0f;
-    field_8c = 0.0f;
-    field_48 = 0.0f;
-    field_4c = 0.0f;
-    field_50 = 0.0f;
-    field_6c = 0.0f;
 
     Beta_Targeting = 0.0f;
     // PC stores Y_Targetting before X_Targetting
@@ -725,7 +704,6 @@ void CCam::Init()
         m_aTargetHistoryPos[i] = CVector(0.0f, 0.0f, 0.0f);
         m_nTargetHistoryTime[i] = 0;
     }
-    m_nCurrentHistoryPoints = 0;
 
     gPlayerPedVisible = true;
     gbCineyCamMessageDisplayed = 2;
@@ -869,12 +847,10 @@ void CCam::Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientat
     {
         Beta = TargetOrientation;
         Alpha = 0.0f;
-        m_fInitialPlayerOrientation = TargetOrientation;
         if (CamTargetEntity->GetIsTypePed())
         {
             Beta = ((CPed*)CamTargetEntity)->m_fCurrentHeading + HALFPI;
             Alpha = 0.0f;
-            m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fCurrentHeading + HALFPI;
         }
         DontLookThroughWorldFixer = 0.0f;
         TheCamera.m_fAvoidTheGeometryProbsTimer = 0.0f;
@@ -1083,7 +1059,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
         BetaMultiplier = 0.1f;
         if (Mode != MODE_SNIPER_RUNABOUT)
             FOV = DEFAULT_FOV;
-        TheCamera.m_1rstPersonRunCloseToAWall = false;
         if (CamTargetEntity->GetRwObject() == NULL)
             return;
 
@@ -1109,31 +1084,14 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
             {
                 Beta = TargetOrientation;
                 Alpha = 0.0f;
-                m_fInitialPlayerOrientation = TargetOrientation;
                 if (CamTargetEntity->GetIsTypePed())
                 {
-                    // PC-only: cleared with the other statics and not read here
-                    // real name unknown: PC only, cleared with the other statics of CCam::Process_1rstPersonPedOnPC and never read (was unk_b6ffdc)
-                    static bool bUnused1stPerson;
-                    // real name unknown: PC only, cleared with the other statics of CCam::Process_1rstPersonPedOnPC and never read (was unk_b6ffd8)
-                    static float fUnused1stPerson1;
-                    // real name unknown: PC only, cleared with the other statics of CCam::Process_1rstPersonPedOnPC and never read (was unk_b6ffd4)
-                    static float fUnused1stPerson2;
-
                     Beta = ((CPed*)CamTargetEntity)->m_fCurrentHeading + HALFPI;
                     Alpha = 0.0f;
-                    bUnused1stPerson = false;
-                    fUnused1stPerson1 = 0.0f;
-                    fUnused1stPerson2 = 0.0f;
-                    m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fCurrentHeading + HALFPI;
                     m_bCollisionChecksOn = true;
                 }
 
-                // real name unknown: PC only, cleared with the other statics of CCam::Process_1rstPersonPedOnPC and never read (was unk_b6ffd0)
-                static float fUnused1stPerson3;
-
                 m_vecBufferedPlayerBodyOffset = posn;
-                fUnused1stPerson3 = 0.0f;
                 InitialHeadPos = posn;
             }
 
@@ -1245,7 +1203,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
             Front.Normalise();
             Source += 0.4f * Front;
 
-            TheCamera.m_AlphaForPlayerAnim1rstPerson = Alpha;
             GetVectorsReadyForRW();
 
             float CamDirection;
@@ -1622,11 +1579,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
         float DistBack = 0.3f;
 
         static float TargetFOV;
-        // PC-only: cleared with the other statics and not read here
-        // real name unknown: PC only, cleared with the other statics of CCam::Process_M16_1stPerson and never read (was unk_b6ffec)
-        static float fUnusedM16_1;
         // real name unknown: PC only, cleared with the other statics of CCam::Process_M16_1stPerson and never read (was unk_b6fff0)
-        static float fUnusedM16_2;
         static bool FailedTestTwelveFramesAgo;
 
         bool bAttachedToEntity = false;
@@ -1648,11 +1601,8 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
                 Alpha = 0.0f;
             }
 
-            m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fCurrentHeading - HALFPI;
             ResetStatics = false;
             FailedTestTwelveFramesAgo = false;
-            fUnusedM16_2 = 0.0f;
-            fUnusedM16_1 = 0.0f;
             m_bCollisionChecksOn = true;
             FOVSpeed = 0.0f;
             TargetFOV = FOV;
@@ -1679,7 +1629,6 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
             }
 
             bool bZoomOut = CPad::GetPad(0)->SniperZoomOut();
-            bool bZoomIn; // the DWARF's local (5968, no location), PC calls SniperZoomIn only when not zooming out
 
             if (bZoomOut && !SniperJustMovedByMouseWheel)
             {
@@ -1687,7 +1636,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
                 FOVSpeed = 0.0f;
                 TargetFOV = FOV;
             }
-            else if ((bZoomIn = CPad::GetPad(0)->SniperZoomIn()) && !SniperJustMovedByMouseWheel)
+            else if (CPad::GetPad(0)->SniperZoomIn() && !SniperJustMovedByMouseWheel)
             {
                 FOV /= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
                 FOVSpeed = 0.0f;
@@ -2051,11 +2000,6 @@ void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation
     if (CamTargetEntity->GetIsTypePed())
     {
         FOV = DEFAULT_FOV;
-        // PC-only: cleared with the other statics and not read here
-        // real name unknown: PC only, cleared with the other statics of CCam::Process_Rocket and never read (was unk_b6fff8)
-        static float fUnusedRocket1;
-        // real name unknown: PC only, cleared with the other statics of CCam::Process_Rocket and never read (was unk_b6fffc)
-        static float fUnusedRocket2;
         // libGTASA's static bool FailedTestTwelveFramesAgo of this function (Camera.cpp:6495, its DIE ahead of `this`;
         // Android declares it here too), cleared with the two floats as Process_M16_1stPerson clears its own; nothing
         // here reads it (was bUnusedRocket)
@@ -2064,21 +2008,14 @@ void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation
         if (ResetStatics)
         {
             // with the mouse and no lock-on target, keep the angles
-            if (CCamera::m_bUseMouse3rdPerson && !((CPed*)CamTargetEntity)->HasWeaponLockOnTarget())
-            {
-                m_fInitialPlayerOrientation = Beta;
-            }
-            else
+            if (!CCamera::m_bUseMouse3rdPerson || ((CPed*)CamTargetEntity)->HasWeaponLockOnTarget())
             {
                 Beta = ((CPed*)CamTargetEntity)->m_fCurrentHeading - HALFPI;
                 Alpha = 0.0f;
-                m_fInitialPlayerOrientation = Beta;
             }
 
             ResetStatics = false;
             FailedTestTwelveFramesAgo = false;
-            fUnusedRocket2 = 0.0f;
-            fUnusedRocket1 = 0.0f;
 
             m_bCollisionChecksOn = true;
         }
@@ -2465,7 +2402,6 @@ bool CCam::Using3rdPersonMouseCam()
 CCamera::CCamera()
 {
     m_CurShakeCam = 1;
-    m_bMusicFadedOut = false;
     m_pMat = &m_cameraMatrix;
     ResetDuckingSystem(NULL);
     InitialiseScriptableComponents();
@@ -2726,7 +2662,6 @@ void CCamera::Fade(float FadeOutTime, int16 OutOrIn)
     m_bFading = true;
     m_iFadingDirection = OutOrIn;
     m_fTimeToFadeOut = FadeOutTime;
-    m_uiFadeTimeStarted = CTimer::GetTimeInMilliseconds();
 
     if (!m_bIgnoreFadingStuffForMusic || OutOrIn == FADE_IN)
     {
@@ -2743,7 +2678,6 @@ void CCamera::Fade(float FadeOutTime, int16 OutOrIn)
         {
             m_fTimeToWaitToFadeMusic = 0.0f;
         }
-        m_uiFadeTimeStartedMusic = CTimer::GetTimeInMilliseconds();
     }
 }
 
@@ -3171,7 +3105,6 @@ void CCamera::ProcessMusicFade()
                 m_fFloatingFadeMusic += CTimer::GetTimeStepInSeconds() / m_fTimeToFadeMusic;
             if (m_fFloatingFadeMusic >= 1.0f)
             {
-                m_bMusicFadedOut = false;
                 m_bMusicFading = false;
                 m_fFloatingFadeMusic = 1.0f;
             }
@@ -3180,7 +3113,6 @@ void CCamera::ProcessMusicFade()
         {
             if (m_fFloatingFadeMusic <= 0.0f)
             {
-                m_bMusicFadedOut = true;
                 m_bMusicFading = false;
                 m_fFloatingFadeMusic = 0.0f;
             }
@@ -3218,9 +3150,6 @@ void CCamera::ProcessWideScreenOn()
 {
     if (!m_bWantsToSwitchWidescreenOff)
     {
-        // Android's sets these the other way round, the percentage first
-        m_fFOV_Wide_Screen = Cams[ActiveCam].FOV * 0.3f;
-        m_fWideScreenReductionAmount = 1.0f;
         m_ScreenReductionPercentage = 30.0f;
     }
     else
@@ -3228,8 +3157,6 @@ void CCamera::ProcessWideScreenOn()
         m_bWantsToSwitchWidescreenOff = false;
         m_WideScreenOn = false;
         m_ScreenReductionPercentage = 0.0f;
-        m_fFOV_Wide_Screen = 0.0f;
-        m_fWideScreenReductionAmount = 0.0f;
     }
 }
 
@@ -3249,8 +3176,6 @@ void CCamera::Restore()
 
     m_bUseNearClipScript = false;
     m_iModeObbeCamIsInForCar = NOT_IN_OBBE_MODE_YET;
-    m_fPositionAlongSpline = 0.0f;
-    m_bStartingSpline = false;
     m_bScriptParametersSetForInterPol = false;
 
     WhoIsInControlOfTheCamera = NO_ONE;
@@ -3293,7 +3218,6 @@ void CCamera::Restore()
     m_bUseScriptZoomValuePed = false;
     m_bUseScriptZoomValueCar = false;
     m_bStartInterScript = true;
-    m_bCameraJustRestored = true;
     m_fAvoidTheGeometryProbsTimer = 0.0f;
 }
 
@@ -3304,12 +3228,9 @@ void CCamera::RestoreWithJumpCut()
     m_bLookingAtVector = false;
     m_iTypeOfSwitch = TRANS_JUMP_CUT;
     WhoIsInControlOfTheCamera = NO_ONE;
-    m_fPositionAlongSpline = 0.0f;
-    m_bStartingSpline = false;
     m_bUseNearClipScript = false;
     m_iModeObbeCamIsInForCar = NOT_IN_OBBE_MODE_YET;
     m_bScriptParametersSetForInterPol = false;
-    m_bCameraJustRestored = true;
 
     m_bEnable1rstPersonCamCntrlsScript = false;
     m_bAllow1rstPersonWeaponsCamera = false;
@@ -3447,7 +3368,6 @@ void CCamera::StartTransition(int16 Mode)
 {
     int16 nOldMode = Cams[ActiveCam].Mode;
 
-    m_bItsOkToLookJustAtThePlayer = false;
     m_bUseTransitionBeta = false;
 
     m_fFractionInterToStopMoving = 0.25f;
@@ -3652,23 +3572,18 @@ void CCamera::StartTransition(int16 Mode)
 
     m_uiTransitionState = 1;
     m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
-    m_uiTransitionJUSTStarted = 1;
 
     if (m_vecDoingSpecialInterPolation)
     {
         m_cvecStartingSourceForInterPol = SourceDuringInter;
         m_cvecStartingTargetForInterPol = TargetDuringInter;
         m_cvecStartingUpForInterPol = UpDuringInter;
-        m_fStartingAlphaForInterPol = m_fAlphaDuringInterPol;
-        m_fStartingBetaForInterPol = m_fBetaDuringInterPol;
     }
     else
     {
         m_cvecStartingSourceForInterPol = Cams[ActiveCam].Source;
         m_cvecStartingTargetForInterPol = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter;
         m_cvecStartingUpForInterPol = Cams[ActiveCam].Up;
-        m_fStartingAlphaForInterPol = Cams[ActiveCam].m_fTrueAlpha;
-        m_fStartingBetaForInterPol = Cams[ActiveCam].m_fTrueBeta;
     }
 
     Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
@@ -3681,13 +3596,10 @@ void CCamera::StartTransition(int16 Mode)
     REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     m_uiTransitionState = 1;
     m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
-    m_uiTransitionJUSTStarted = 1;
     m_fStartingFOVForInterPol = Cams[ActiveCam].FOV;
     m_cvecSourceSpeedAtStartInter = Cams[ActiveCam].m_cvecSourceSpeedOverOneFrame;
     m_cvecTargetSpeedAtStartInter = Cams[ActiveCam].m_cvecTargetSpeedOverOneFrame;
     m_cvecUpSpeedAtStartInter = Cams[ActiveCam].m_cvecUpOverOneFrame;
-    m_fAlphaSpeedAtStartInter = Cams[ActiveCam].m_fAlphaSpeedOverOneFrame;
-    m_fBetaSpeedAtStartInter = Cams[ActiveCam].m_fBetaSpeedOverOneFrame;
     m_fFOVSpeedAtStartInter = Cams[ActiveCam].m_fFovSpeedOverOneFrame;
 
     if (!m_bLookingAtPlayer)
@@ -3771,8 +3683,6 @@ void CCamera::UpdateTargetEntity()
 {
     bool InObbeCamCanGoIntoUpdateLoop = false;
     bool PedInMidWayGettingIntoCarState = false;
-    // unused: libGTASA's DWARF declares it here (14992, no location); its row 14992:28 is the initialiser's
-    CEntity* pTargetB4Update = pTargetEntity;
 
     m_bPlayerWasOnBike = false;
     if (pTargetEntity)
@@ -6091,15 +6001,6 @@ void CCam::Process_SpecialFixedForSyphon(const CVector& ThisCamsTarget, float Ta
     }
 }
 
-// PC-only data CamControl reads, with no names in Android (nCarCamStartMode is defined with the camera's data, ahead of
-// SetCamCollisionVarDataSet)
-// real name unknown: declared with CCamera::CamControl's data, nothing reads it (was unk_8ccf04)
-extern float fUnusedCamControl1; // 4
-// real name unknown: declared with CCamera::CamControl's data, nothing reads it (was unk_8ccf08)
-extern float fUnusedCamControl2; // 3
-// real name unknown: declared with CCamera::CamControl's data, nothing reads it (was unk_b6f0fc)
-extern float fUnusedCamControl3;
-
 void CCam::Process_Fixed(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     if (DirectionWasLooking != LOOKING_FORWARD)
@@ -6954,8 +6855,6 @@ bool CCamera::CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords)
     float dist;
     CVector delta = *pSource - *pVecTargetCoords;
 
-    bool bClippingIsSetNear = false;
-
     float len = delta.Magnitude();
     float radius = gRadiusScalarForLengthToVehicle * len * gpCamColVars->camRad;
 
@@ -7316,11 +7215,6 @@ void CCam::Process()
     {
         gCurDistForCam = 1.0f;
         TheCamera.m_bResetOldMatrix = true;
-    }
-
-    if (Mode != MODE_BEHINDCAR && Mode != MODE_CAM_ON_A_STRING && Mode != MODE_BEHINDBOAT && Mode != MODE_1STPERSON)
-    {
-        CPostEffects::SpeedFXDisableForThisFrame();
     }
 
     gbFirstPersonRunThisFrame = false;
@@ -8362,7 +8256,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     // RV (#3296): no pIntelligence local (libGTASA's, Android's): PC reads the ped's intelligence pointer again at each
     // of its 16 uses, and the local gives other bytes (lds4, rvn, 2026-11-21)
     CVector vecTargetCoords = ThisCamsTarget;
-    bool bIsGettingIntoCar = false; // unused: libGTASA's DWARF (3284, const 0)
 
     int32 nType = FOLLOW_PED_OUTSIDE;
     if (CGame::currArea != AREA_MAIN_MAP)
@@ -8484,7 +8377,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
         m_aTargetHistoryPos[0] = vecTargetCoords - fFollowDist * Front;
         m_nTargetHistoryTime[0] = CTimer::GetTimeInMilliseconds();
         m_aTargetHistoryPos[1] = vecTargetCoords - fCamDistance * Front;
-        m_nCurrentHistoryPoints = 0;
 
         if (!TheCamera.m_bJustCameOutOfGarage && !bScriptSetAngles)
             Alpha = -fCamAlpha;
@@ -9028,7 +8920,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         m_aTargetHistoryPos[0] = vecTargetCoords - fFollowDist * Front;
         m_nTargetHistoryTime[0] = CTimer::GetTimeInMilliseconds();
         m_aTargetHistoryPos[1] = vecTargetCoords - fCamDistance * Front;
-        m_nCurrentHistoryPoints = 0;
 
         if (!TheCamera.m_bJustCameOutOfGarage && !bScriptSetAngles)
         {
@@ -10543,8 +10434,6 @@ void CCamera::CamControl()
     }
     else if ((m_bObbeCinematicCarCamOn) && (CanTryObbeCam == true))
     {
-        CPostEffects::SpeedFXDisableForThisFrame();
-
         if (pTargetEntity->GetIsTypeVehicle())
         {
             int32 vehicleType = ((CVehicle*)pTargetEntity)->GetVehicleType();
@@ -11056,16 +10945,10 @@ void CCamera::Process()
     float BetaDiff = 0.0f;
     static float MinDistCamAwayFromPlayWhenInter = 1.3f;
     float Length = 0.0f;
-    // libGTASA's CCamera::Process has two static bools with no location (DIEs ahead of `this`):
-    // InterpolatorNotInitialised (:12318) and WasPreviouslyInterSyhonFollowPed (:12335, Android's unused local at
-    // 9405); this could be either, so it keeps an invented name
     // real name unknown: PC only, cleared in CCamera::Process and never read (was unk_b70143)
-    static bool bUnusedProcess;
     bool WasDoingACarLookThingy = false;
 
     m_bJust_Switched = false;
-
-    m_RealPreviousCameraPosition = GetPosition();
 
     if (m_bLookingAtPlayer == true || m_bTargetJustBeenOnTrain == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL)
         UpdateTargetEntity();
@@ -11157,7 +11040,6 @@ void CCamera::Process()
             FinalFront = Cams[ActiveCam].Front;
             FinalUp = Cams[ActiveCam].Up;
         }
-        bUnusedProcess = false;
         FinalFOV = Cams[ActiveCam].FOV;
     }
     else
@@ -11464,7 +11346,6 @@ void CCamera::Process()
         }
     }
 
-    m_bCameraJustRestored = false;
     m_bMoveCamToAvoidGeom = false;
 
     float LocalWaterHeight;

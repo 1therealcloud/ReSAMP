@@ -67,7 +67,6 @@ public:
     static float ms_horizonZ;
     static float ms_cameraRoll;
     static float ms_HorizonTilt;
-    static float m_fFrothIntensity;
     static CVector m_FrothCoors;
     static void Init();
     static void Shutdown();

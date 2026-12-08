@@ -324,8 +324,6 @@ void CCoronas::Render()
                             PullBack.Normalise();
                             Coordinates -= PullBack * aCoronas[Index].PullTowardsCam;
 
-                            const bool bUseClipper = true;
-
                             if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
                             {
                                 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2397).

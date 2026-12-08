@@ -77,10 +77,8 @@ class CAERadioTrackManager
 {
     bool m_bStationChangePending;
     bool m_bDisplayNewStationName;
-    bool m_bReadyToRetune;
     bool m_bPlayRadioDuringPause;
     bool m_bUseBassEnhance;
-    bool m_bPausedLastFrame;
     bool m_bRetuneStartedThisFrame;
     bool m_bUseRadioAutoRetune;
     static int8 m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
@@ -107,7 +105,6 @@ class CAERadioTrackManager
     tRadioSettings m_RequestedSettings;
     tRadioSettings m_ActiveSettings;
     tRadioStationTracking m_StationTrackingList[14];
-    uint32 m_numInvalidTracks;
     int8 m_lastRadioMode;
 
 public:

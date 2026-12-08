@@ -88,23 +88,11 @@ CPlane::CPlane(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Crea
     m_fPitchControl = 0.0f;
     m_fRollControl = 0.0f;
     m_fThrottleControl = 0.0f;
-    m_fScriptThrottleControl = 1.0f;
 
     m_fEngineSpeed = 0.0f;
     m_fPropellerAngle = 0.0f;
     m_fLGearAngle = 0.0f;
     m_nStallCounter = 0;
-
-    m_TakeOffDirection = 0.0f;
-    m_FlightDirection = 0.0f;
-    m_FlightDirectionAvoidingTerrain = 0.0f;
-    m_LowestFlightHeight = PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT;
-    m_DesiredHeight = PLANE_DEFAULT_DESIRED_HEIGHT;
-    m_MinHeightAboveTerrain = PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN;
-
-    m_OldTilt = 0.0f;
-    m_OnGroundTimer = 0;
-    m_fPreviousRoll = 0.0f;
 
     if (GetModelIndex() != MODEL_VORTEX)
         m_nPhysicalFlags.bFlyer = true;

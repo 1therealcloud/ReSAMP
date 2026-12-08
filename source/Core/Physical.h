@@ -31,8 +31,7 @@ extern float PHYSICAL_GRAVITY;
 class CPhysical : public CEntity
 {
 public:
-    float m_fPrevDistFromCam;   // 0x38
-    uint32 m_LastCollisionTime; // 0x3c
+    uint32 m_LastCollisionTime; // 0x38
     struct CPhysicalFlags
     {
         uint32 bExtraHeavy : 1;
@@ -67,45 +66,45 @@ public:
         uint32 bDoorHitEndStop : 1;
         uint32 bCarriedByRope : 1;
     };
-    CPhysical::CPhysicalFlags m_nPhysicalFlags; // 0x40
-    CVector m_vecMoveSpeed;                     // 0x44
+    CPhysical::CPhysicalFlags m_nPhysicalFlags; // 0x3c
+    CVector m_vecMoveSpeed;                     // 0x40
     CVector& GetMoveSpeed()
     {
         return m_vecMoveSpeed;
     }
-    CVector m_vecTurnSpeed;                                          // 0x50
-    CVector m_vecMoveFriction;                                       // 0x5c
-    CVector m_vecTurnFriction;                                       // 0x68
-    CVector m_vecAverageMoveSpeed;                                   // 0x74
-    CVector m_vecAverageTurnSpeed;                                   // 0x80
-    float m_fMass;                                                   // 0x8c
-    float m_fTurnMass;                                               // 0x90
-    float m_fMassMultiplier;                                         // 0x94
-    float m_fAirResistance;                                          // 0x98
-    float m_fElasticity;                                             // 0x9c
-    float m_fBuoyancyConstant;                                       // 0xa0
-    CVector m_vecCOM;                                                // 0xa4
-    CEntryInfoList m_listEntryInfo;                                  // 0xb0
-    CPtrNodeDoubleLink* m_pMovingListNode;                           // 0xb4
-    uint8 m_nNoOfStaticFrames;                                       // 0xb8
-    uint8 m_nNoOfCollisionRecords;                                   // 0xb9
-    uint8 m_LastMaterialToHaveBeenStandingOn;                        // 0xba
-    CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS]; // 0xbc
-    float m_fTrueDistanceTravelled;                                  // 0xd4
-    float m_fDamageImpulseMagnitude;                                 // 0xd8
-    CEntity* m_pDamageEntity;                                        // 0xdc
-    CVector m_vecDamageNormal;                                       // 0xe0
-    CVector m_vecDamagePos;                                          // 0xec
-    uint16 m_nDamagedPieceType;                                      // 0xf8
-    CEntity* m_pAttachToEntity;                                      // 0xfc
-    CVector m_vecAttachPosnOffset;                                   // 0x100
-    CVector m_vecAttachTiltOffset;                                   // 0x10c
-    rw::Quat m_AttachQuat;                                             // 0x118
-    CEntity* m_pNOCollisionVehicle;                                  // 0x128
-    float m_lightingFromCollision;                                   // 0x12c
-    float m_lightingFromPointLights;                                 // 0x130
+    CVector m_vecTurnSpeed;                                          // 0x4c
+    CVector m_vecMoveFriction;                                       // 0x58
+    CVector m_vecTurnFriction;                                       // 0x64
+    CVector m_vecAverageMoveSpeed;                                   // 0x70
+    CVector m_vecAverageTurnSpeed;                                   // 0x7c
+    float m_fMass;                                                   // 0x88
+    float m_fTurnMass;                                               // 0x8c
+    float m_fMassMultiplier;                                         // 0x90
+    float m_fAirResistance;                                          // 0x94
+    float m_fElasticity;                                             // 0x98
+    float m_fBuoyancyConstant;                                       // 0x9c
+    CVector m_vecCOM;                                                // 0xa0
+    CEntryInfoList m_listEntryInfo;                                  // 0xac
+    CPtrNodeDoubleLink* m_pMovingListNode;                           // 0xb0
+    uint8 m_nNoOfStaticFrames;                                       // 0xb4
+    uint8 m_nNoOfCollisionRecords;                                   // 0xb5
+    uint8 m_LastMaterialToHaveBeenStandingOn;                        // 0xb6
+    CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS]; // 0xb8
+    float m_fTrueDistanceTravelled;                                  // 0xd0
+    float m_fDamageImpulseMagnitude;                                 // 0xd4
+    CEntity* m_pDamageEntity;                                        // 0xd8
+    CVector m_vecDamageNormal;                                       // 0xdc
+    CVector m_vecDamagePos;                                          // 0xe8
+    uint16 m_nDamagedPieceType;                                      // 0xf4
+    CEntity* m_pAttachToEntity;                                      // 0xf8
+    CVector m_vecAttachPosnOffset;                                   // 0x0fc
+    CVector m_vecAttachTiltOffset;                                   // 0x108
+    rw::Quat m_AttachQuat;                                             // 0x114
+    CEntity* m_pNOCollisionVehicle;                                  // 0x124
+    float m_lightingFromCollision;                                   // 0x128
+    float m_lightingFromPointLights;                                 // 0x12c
     float GetLightingFromCol(bool bLightForRender) const;
-    CRealTimeShadow* m_pRealTimeShadow; // 0x134
+    CRealTimeShadow* m_pRealTimeShadow; // 0x130
     // optimisation: when Add or RemoveAndAdd last put this at the head of its sector lists, so a later stamp is nearer
     // a list's head (CPedCollisionGrid orders by it)
     uint64 m_nSectorListStamp;

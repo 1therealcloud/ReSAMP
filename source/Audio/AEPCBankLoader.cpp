@@ -36,7 +36,6 @@ void CAEBankLoader::InitialiseBankRequests()
     }
 
     field_664 = 0;
-    field_666 = 0;
     field_668 = 0;
 }
 
@@ -166,7 +165,6 @@ void CAEBankLoader::readAudioStreams()
                     pRequest->Sound = -1;
                     pRequest->pBuffer = NULL;
                     pRequest->Status = 0;
-                    field_666--;
                     if (field_664 == i)
                         field_664 = (field_664 + 1) % 50;
                 }
@@ -187,7 +185,6 @@ void CAEBankLoader::readAudioStreams()
                         pRequest->Sound = -1;
                         pRequest->pBuffer = NULL;
                         pRequest->Status = 0;
-                        field_666--;
                     }
                     else
                     {
@@ -512,7 +509,6 @@ void CAEMP3BankLoader::LoadSoundBank(uint16 BankID, int16 BankSlotID)
     field_24[field_668].Offset = pLookup->FileOffset;
     field_24[field_668].NumBytes = pLookup->NumBytes;
     field_24[field_668].Status = 1;
-    field_666++;
     field_668 = (field_668 + 1) % 50;
 }
 
@@ -544,7 +540,6 @@ void CAEMP3BankLoader::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID
     field_24[field_668].PackFile = pLookup->PackFile;
     field_24[field_668].Offset = pLookup->FileOffset;
     field_24[field_668].Status = 1;
-    field_666++;
     field_668 = (field_668 + 1) % 50;
 }
 

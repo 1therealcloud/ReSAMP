@@ -149,7 +149,6 @@ void CMenuManager::Initialise()
     CurrentPadInUse = 0;
     TimeToStopPadShaking = 0;
     CurrentOption = 0;
-    m_field15f = 0;
     if (m_field1ade)
     {
         rw::Engine::setMultiSamplingLevels(m_PrefsAntiAliasing);
@@ -2471,7 +2470,6 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         case SCR_AUDIO:
             m_PrefsSfxVolume = VOLUME_MAX;
             m_PrefsMusicVolume = VOLUME_MAX;
-            m_PrefsAudioOutputMode = AE_OUTPUT_MODE_STEREO;
             m_PrefsUseBass = true;
             m_PrefsAutoRetune = true;
             m_PrefsAutoMediaScan = false;

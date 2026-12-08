@@ -46,12 +46,10 @@ void CExplosion::ClearAllExplosions()
         gaExplosion[i].m_fExplosionRadius = 1.0f;
         gaExplosion[i].m_fExplosionForce = 0.0f;
         gaExplosion[i].m_fExplosionPropagationRate = 0.0f;
-        gaExplosion[i].m_fGroundZ = 0.0f;
         gaExplosion[i].m_pEntExplosionOwner = NULL;
         gaExplosion[i].m_pExplodingEntity = NULL;
         gaExplosion[i].m_TimeExpires = 0.0f;
         gaExplosion[i].m_cExplosionActive = false;
-        gaExplosion[i].m_ParticleTimer = 0.0f;
         gaExplosion[i].m_bMakeSound = true;
         gaExplosion[i].m_fuelTime = 0;
 
@@ -163,19 +161,6 @@ void CExplosion::Update()
                 CWorld::SetPedsOnFire(pos.x, pos.y, pos.z, 6.0f, pExplosion->m_pEntExplosionOwner);
                 CWorld::SetCarsOnFire(pos.x, pos.y, pos.z, 6.0f, pExplosion->m_pEntExplosionOwner);
                 CWorld::SetWorldOnFire(pos.x, pos.y, pos.z, 0.1f, pExplosion->m_pEntExplosionOwner);
-
-                // m_cExplosionActive counts the explosion's updates: 1 is its first
-                if (pExplosion->m_cExplosionActive < 10 && pExplosion->m_cExplosionActive == 1)
-                {
-                    CColPoint TestColPoint;
-                    CEntity* TestEntity;
-                    CVector PartCoors = pExplosion->m_vecExplosionPosition;
-                    PartCoors.z += 5.0f;
-                    if (CWorld::ProcessVerticalLine(PartCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL))
-                        pExplosion->m_fGroundZ = TestColPoint.GetPosition().z;
-                    else
-                        pExplosion->m_fGroundZ = pExplosion->m_vecExplosionPosition.z;
-                }
                 break;
             }
             default:
@@ -238,7 +223,6 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
     pExplosion->m_vecExplosionPosition = vecExplosionPosition;
     pExplosion->m_fExplosionRadius = 1.0f;
     pExplosion->m_fExplosionForce = 0.0f;
-    pExplosion->m_fGroundZ = 0.0f;
     pExplosion->m_DamagePercentage = 1.0f;
 
     CLEAR_REFERENCE(pExplosion->m_pEntExplosionOwner);
@@ -252,7 +236,6 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
         REGISTER_REFERENCE(pExplodingEntity, &pExplosion->m_pExplodingEntity);
 
     pExplosion->m_cExplosionActive = 1;
-    pExplosion->m_nTriggerExplosionSfx = true;
 
     pExplosion->m_bMakeSound = bMakeSound;
 
@@ -417,7 +400,6 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             }
             pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_CAR_TIME;
             pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
-            pExplosion->m_ParticleTimer = (int32)CTimer::GetTimeInMilliseconds();
 
             if (pExplosion->m_pExplodingEntity)
             {
@@ -455,7 +437,6 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
             }
             pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_HELI_TIME;
             pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
-            pExplosion->m_ParticleTimer = (int32)CTimer::GetTimeInMilliseconds();
 
             FxSystem_c* fxSysPtr = NULL;
             if (pExplodingEntity)

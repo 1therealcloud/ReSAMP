@@ -70,7 +70,6 @@ protected:
     static int32 m_iCachingColSize;
     static CIplAccelItem* mp_caccIPLItems;
     static int32 m_iNumIPLItems;
-    static int32 m_iCachingIPLSize;
     static int32* m_iSectionSize;
     static int32 m_iNumSections;
     static IplDef* m_iplDefs;

@@ -68,12 +68,9 @@ public:
     float m_TimeExpires;
     float m_DamagePercentage;
     uint8 m_cExplosionActive;
-    uint8 m_nTriggerExplosionSfx;
     bool m_bMakeSound;
-    float m_ParticleTimer;
     uint32 m_ActivationTime;
     float m_fExplosionForce;
-    float m_fGroundZ;
     uint32 m_fuelTime;
     CVector m_fuelDir[NUM_EXPLOSION_FUEL_JETS];
     float m_fuelOffsetDist[NUM_EXPLOSION_FUEL_JETS];

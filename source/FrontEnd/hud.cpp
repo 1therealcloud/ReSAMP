@@ -1355,8 +1355,6 @@ void CHud::DrawCrossHairs()
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT)
         bExtraCrossHairMode = true;
 
-    bool bDoFreeAimTarget = false;
-
     if (!pPlayerPed->GetWeaponLockOnTarget() && pPlayerPed->GetPlayerData()->m_bFreeAiming &&
         (!pPlayerPed->GetPedIntelligence()->GetTaskUseGun() || !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetSkipAim()))
     {

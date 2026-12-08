@@ -10,13 +10,9 @@ class CVector;
 class CPedGeometryAnalyser
 {
 public:
-    static const float ms_fTargetRange;
     static const float ms_fInAirOffset;
     static const float ms_fClearTargetSearchDistance;
     static float ms_fPedNominalRadius;
-    static const bool ms_bUseEntityBoundsCaching;
-    static const bool ms_bUseLineOfSightCaching;
-    static const bool ms_bDisplayProfilingInfo;
     CPedGeometryAnalyser();
     ~CPedGeometryAnalyser();
     static int ComputePedHitSide(const CPed& ped, const CPhysical& physical);

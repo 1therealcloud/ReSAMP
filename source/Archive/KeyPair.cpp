@@ -18,9 +18,6 @@
 
 //------------------------------------
 
-// legacy
-DWORD CKeyPair::ms_dwRSAKeySize = 1024;
-
 //------------------------------------
 
 static DWORD KeyPairReadDword(const BYTE* pbData)
@@ -32,7 +29,6 @@ static DWORD KeyPairReadDword(const BYTE* pbData)
 
 CKeyPair::CKeyPair(CCryptoContext* pContext)
 {
-    m_pContext = pContext;
     m_bLoaded = false;
     m_dwPubExp = 0;
     m_dwModulusSize = 0;

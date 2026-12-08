@@ -310,7 +310,6 @@ public:
     bool m_field32;                        // 0x32: MENUOPT_RESUME sets it
     bool m_field33;                        // 0x33: CGame::InitAfterLostFocus sets it
     bool bPauseWhenInWidescreen;           // 0x34: lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
-    bool m_field35;                        // 0x35: with m_field33, SwitchMenuOnAndOff opens the menu without its start sound
     int32 m_KeyPressedCode;              // 0x38
     int32 m_field3c;                       // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
                                            // the gamma to it / 512
@@ -324,11 +323,10 @@ public:
     uint8 m_PrefsUseWideScreen;  // 0x4b: an eAspectRatioSetting
     uint8 m_PrefsFrameLimiter;   // 0x4c
     uint8 m_PrefsAutoRetune;     // 0x4d
-    int8 m_PrefsAudioOutputMode; // 0x4e
-    int8 m_PrefsSfxVolume;       // 0x4f
-    int8 m_PrefsMusicVolume;     // 0x50
-    uint8 m_PrefsUseBass;        // 0x51
-    int8 m_PrefsRadioStation;    // 0x52
+    int8 m_PrefsSfxVolume;       // 0x4e
+    int8 m_PrefsMusicVolume;     // 0x4f
+    uint8 m_PrefsUseBass;        // 0x50
+    int8 m_PrefsRadioStation;    // 0x51
     int32 CurrentOption;         // 0x54
     bool ExitToOS;               // 0x58
     bool DisplayingMap;          // 0x59
@@ -354,76 +352,73 @@ public:
     bool LoadedLanguage;                     // 0x8c
     int32 ListSelection;                     // 0x90
     int32 RenderScreenOnce;                  // 0x94
-    bool m_bStartUpFrontEndRequestedForPads; // 0xa0
-    int32 ScreenXOffset;                     // 0xa4
-    int32 ScreenYOffset;                     // 0xa8
-    uint32 m_PrefsLastUserTrackID;           // 0xac
-    int8 m_PrefsPlayMode;                    // 0xb0
-    bool m_PrefsJoyLeftXInvert;              // 0xb1
-    bool m_PrefsJoyLeftYInvert;              // 0xb2
-    bool m_PrefsJoyRightXInvert;             // 0xb3
-    bool m_PrefsJoyRightYInvert;             // 0xb4
-    bool m_PrefsJoyLeftAxisInvert;           // 0xb5
-    bool m_PrefsJoyRightAxisInvert;          // 0xb6
-    uint8 RedefiningControls;                // 0xb7
-    bool DisplayTheMouse;                    // 0xb8
-    int32 MousePosX;                         // 0xbc
-    int32 MousePosY;                         // 0xc0
-    bool m_PrefsMipMap;                      // 0xc4
-    bool m_PrefsAutoMediaScan;               // 0xc5
-    int32 m_PrefsAntiAliasing;             // 0xc8
-    int32 m_PrefsAntiAliasingDisp;         // 0xcc
-    int8 m_ControlMethod;                    // 0xd0: 0 mouse and keyboard, 1 joypad
-    int32 m_PrefsResolution;               // 0xd4
-    int32 m_PrefsResolutionDisp;           // 0xd8
-    int32 m_PrefsSubSystem;                  // 0xdc
-    int32 WinMousePosX;                      // 0xe0
-    int32 WinMousePosY;                      // 0xe4
-    bool m_PrefsSavePhotosToGallery;         // 0xe8
-    bool m_MainMenu;                         // 0xe9
+    int32 ScreenXOffset;                     // 0xa0
+    int32 ScreenYOffset;                     // 0xa4
+    uint32 m_PrefsLastUserTrackID;           // 0xa8
+    int8 m_PrefsPlayMode;                    // 0xac
+    bool m_PrefsJoyLeftXInvert;              // 0xad
+    bool m_PrefsJoyLeftYInvert;              // 0xae
+    bool m_PrefsJoyRightXInvert;             // 0xaf
+    bool m_PrefsJoyRightYInvert;             // 0xb0
+    bool m_PrefsJoyLeftAxisInvert;           // 0xb1
+    bool m_PrefsJoyRightAxisInvert;          // 0xb2
+    uint8 RedefiningControls;                // 0xb3
+    bool DisplayTheMouse;                    // 0xb4
+    int32 MousePosX;                         // 0xb8
+    int32 MousePosY;                         // 0xbc
+    bool m_PrefsMipMap;                      // 0xc0
+    bool m_PrefsAutoMediaScan;               // 0xc1
+    int32 m_PrefsAntiAliasing;             // 0xc4
+    int32 m_PrefsAntiAliasingDisp;         // 0xc8
+    int8 m_ControlMethod;                    // 0xcc: 0 mouse and keyboard, 1 joypad
+    int32 m_PrefsResolution;               // 0xd0
+    int32 m_PrefsResolutionDisp;           // 0xd4
+    int32 m_PrefsSubSystem;                  // 0xd8
+    int32 WinMousePosX;                      // 0xdc
+    int32 WinMousePosY;                      // 0xe0
+    bool m_PrefsSavePhotosToGallery;         // 0xe4
+    bool m_MainMenu;                         // 0xe5
 private:
-    uint8 CurrentPadInUse;          // 0xea
-    bool bFrontEnd_ReloadObrTxtGxt; // 0xeb
+    uint8 CurrentPadInUse;          // 0xe6
+    bool bFrontEnd_ReloadObrTxtGxt; // 0xe7
 public:
-    void* m_fieldec; // 0xec: CheckRedefineControlInput tests it with pControlEdit
+    void* m_fieldec; // 0xe8: CheckRedefineControlInput tests it with pControlEdit
 private:
-    int32* pControlEdit; // 0xf0
+    int32* pControlEdit; // 0xec
 public:
-    bool m_fieldf4; // 0xf4: Initialise only goes back to the first screen when it's clear
+    bool m_fieldf4; // 0xf0: Initialise only goes back to the first screen when it's clear
 private:
-    CSprite2d FrontEndSprites[SPRITEI_MAX_NUM]; // 0xf8
-    bool TexturesLoaded;                        // 0x15c
-    int8 CurrentScreen;                         // 0x15d
-    int8 PreviousScreen;                        // 0x15e
+    CSprite2d FrontEndSprites[SPRITEI_MAX_NUM]; // 0xf4
+    bool TexturesLoaded;                        // 0x158
+    int8 CurrentScreen;                         // 0x159
+    int8 PreviousScreen;                        // 0x15a
 public:
-    int8 m_field15f; // 0x15f: the save slot chosen
-public:
-    bool m_field1ade; // 0x1ade: LoadSettings sets it
+    bool m_field1ade; // 0x015b: LoadSettings sets it
 private:
-    eMouseButtons MouseButtonJustClicked; // 0x1ae0
-    eJOY_BUTTONS JoyButtonJustClicked;    // 0x1ae4
+    eMouseButtons MouseButtonJustClicked; // 0x015c
+    eJOY_BUTTONS JoyButtonJustClicked;    // 0x0160
 public:
-    bool m_field1ae8; // 0x1ae8: set when the action being defined is a button combination
+    bool m_field1ae8; // 0x0164: set when the action being defined is a button combination
 private:
-    bool MenuIsAbleToQuit;                         // 0x1ae9
-    int8 DisplayWarningScreenForUnboundControls;   // 0x1aea
-    bool DisplayWarningScreenForUserTrackScanning; // 0x1aeb
-    int32 DefaultsFadeCounter;                     // 0x1aec
-    bool key_pressed[5];                           // 0x1af0
-    int32 oldMousePosX;                            // 0x1af8
-    int32 oldMousePosY;                            // 0x1afc
-    int32 MouseInBounds;                           // 0x1b00
-    int32 CurrentMouseOption;                      // 0x1b04
-    bool m_bJustEnteredOption;                     // 0x1b08
-    bool m_EditingControlOptions;                  // 0x1b09
-    bool m_DeleteAllBoundControls;                 // 0x1b0a
-    bool m_DeleteAllNextDefine;                    // 0x1b0b
-    int32 OptionToChange;                          // 0x1b0c
-    int32 OptionProcessing;                        // 0x1b10
-    bool CanBeDefined;                             // 0x1b14
-    bool JustExitedRedefine;                       // 0x1b15
-    int CurrentHelperMessage;                      // 0x1b18
-    uint32 TimeToStopPadShaking;                   // 0x1b1c
+    bool MenuIsAbleToQuit;                         // 0x0165
+    int8 DisplayWarningScreenForUnboundControls;   // 0x0166
+    bool DisplayWarningScreenForUserTrackScanning; // 0x0167
+    int32 DefaultsFadeCounter;                     // 0x0168
+    bool key_pressed[5];                           // 0x016c
+    int32 oldMousePosX;                            // 0x0174
+    int32 oldMousePosY;                            // 0x0178
+    int32 MouseInBounds;                           // 0x017c
+    int32 CurrentMouseOption;                      // 0x0180
+    bool m_bJustEnteredOption;                     // 0x0184
+    bool m_EditingControlOptions;                  // 0x0185
+    bool m_DeleteAllBoundControls;                 // 0x0186
+    bool m_DeleteAllNextDefine;                    // 0x0187
+    int32 OptionToChange;                          // 0x0188
+    int32 OptionProcessing;                        // 0x018c
+    bool CanBeDefined;                             // 0x0190
+    bool JustExitedRedefine;                       // 0x0191
+    int CurrentHelperMessage;                      // 0x0194
+    uint32 TimeToStopPadShaking;                   // 0x0198
 
 public:
     CMenuManager();

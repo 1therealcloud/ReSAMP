@@ -251,9 +251,6 @@ enum eDuckControlTypes
 
 class CTaskSimpleDuck : public CTaskSimple
 {
-public:
-    static const uint16 ms_nLengthOfDuck;
-
 protected:
     uint32 m_nStartTime;
     uint16 m_nLengthOfDuck;

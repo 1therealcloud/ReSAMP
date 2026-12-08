@@ -142,7 +142,6 @@ bool CTaskSimpleGoToPoint::MakeAbortable(CPed* pPed, const int iPriority, const 
     return false;
 }
 
-const float CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac = 0.5f;
 const float CTaskSimpleAchieveHeading::ms_fHeadingTolerance = 0.2f;
 
 bool CTaskSimpleGoToPoint::ProcessPed(CPed* pPed)

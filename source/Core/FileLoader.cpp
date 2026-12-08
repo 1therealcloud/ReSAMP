@@ -2384,8 +2384,6 @@ void CFileLoader::Load2dEffect(const char* pLine)
             pEffect->attr.q.m_type = lookatType;
 
             strcpy(pEffect->attr.q.m_scriptName, scriptName);
-            pEffect->attr.q.m_interest = interest;
-            pEffect->attr.q.m_lookAt = lookAt;
             break;
         }
         case ET_INTERIOR:

@@ -95,7 +95,6 @@ void CAEPedAudioEntity::Initialise(CEntity* pPed)
     m_pJetPackGasSound = NULL;
     m_fCurrentJetPackGasVolume = AE_VOLUME_SILENT;
     m_pWindRushSound = NULL;
-    m_fCurrentWindRushVolume = AE_VOLUME_SILENT;
     m_fCurrentShirtFlapVolume = AE_VOLUME_SILENT;
     m_bInitialised = true;
 }
@@ -239,10 +238,6 @@ void CAEPedAudioEntity::Terminate()
 // pushes come first (as `case 0:;` does for a jump table).
 void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, uint8 ForcedSurfaceType)
 {
-    // unused: libGTASA's DWARF (574). Its location list has no entry at the function's start: it carries FALSE into
-    // each of six bank-loading branches of mobile's body, where TRUE replaces it at once, so the FALSE is the DWARF's but
-    // not where it's set. Android's text, which never assigns it, has no initialiser
-    bool bLoadNewBank = FALSE;
     short BankSlotID, SoundID;
     int16 PlayPercentage = 0;
     float fEventVolume;

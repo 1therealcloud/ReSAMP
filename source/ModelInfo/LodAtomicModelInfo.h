@@ -4,15 +4,9 @@
 
 class CLodAtomicModelInfo : public CAtomicModelInfo
 {
-protected:
-    int16 numChildren;
-    int16 numChildrenRendered;
-
 public:
     CLodAtomicModelInfo()
     {
-        numChildren = 0;
-        numChildrenRendered = 0;
     }
     virtual uint8 GetModelType()
     {

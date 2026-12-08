@@ -547,7 +547,6 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
     m_nLastVehicleExitGameClockDays = -1;
     m_nLastVehicleExitGameClockHours = -1;
     m_nLastVehicleStationID = -1;
-    m_bReadyToRetune = false;
     m_nLastPlayStartTimeMs = 0;
     m_nRetuneTimeMs = 0;
     m_nRetuneStationID = -1;
@@ -555,12 +554,10 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
     m_nScriptRetuneStationID = -1;
     m_bUseRadioAutoRetune = true;
     m_bUseBassEnhance = true;
-    m_bPausedLastFrame = false;
     m_bRetuneStartedThisFrame = false;
     m_fDialogueRadioDuckingVolume = 0.0f;
     m_fDialogueRadioDuckingReleaseStep = 0.0f;
 
-    m_numInvalidTracks = 0;
     m_lastRadioMode = userTracksStuff.GetPlayMode();
 
     return true;
@@ -719,7 +716,6 @@ void CAEFrontendAudioEntity::Initialise()
     m_LastBulletPassEventFrame = 0;
     m_BulletPassCount = 0;
     m_BulletPassBank = SND_BANK_GENRL_BULLET_PASS_1;
-    m_nLastRetuneSoundID = -1;
     m_nResprayStartTimeMs = 0;
     m_nLastFrontendTimerCountTimeMs = 0;
     m_bWakeupAmplifierEventTriggered = false;

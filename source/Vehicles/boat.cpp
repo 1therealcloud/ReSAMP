@@ -38,13 +38,7 @@ static const float SECOND_LOD_DISTANCE = 150.0f;
 float CBoat::MAX_WAKE_LENGTH = 50.0f;
 float CBoat::MIN_WAKE_INTERVAL = 2.0f;
 float CBoat::WAKE_LIFETIME = 150.0f;
-float fShapeLength = 0.4f;
-float fShapeTime = 0.05f;
-float fRangeMult = 0.6f;
 
-float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
-static int16 nWakeSkipCounterVertex[NUM_WAKE_QUADRANTS];
-static int16 nWakeSkipCounters[NUM_WAKE_QUADRANTS];
 CBoat* CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
 static uint16 KeepWaterOutIndices[6];
 static rw::RWDEVICE::Im3DVertex KeepWaterOutVertices[4];
@@ -100,8 +94,6 @@ CBoat::CBoat(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     m_fBrakePedal = 0.0f;
 
     fSteer = 0.0f;
-
-    nCurrentField = 0;
 
     fPrevVolume = 7.0f;
 
@@ -705,7 +697,6 @@ void CBoat::Render()
         rw::im3d::End();
     }
 
-    bool bDoSecondPoly = false; // unused
     switch (m_nModelIndex)
     {
         case MODEL_COASTG:

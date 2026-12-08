@@ -62,8 +62,7 @@ protected:
     int m_iTargetSeat;               // 0x1c
     int m_iDraggedPedDownTime;       // 0x20
     int m_iMoveState;                // 0x24
-    uint8 m_nNumGettingInSet;        // 0x28
-    uint8 m_nCamMovementChoice;      // 0x29
+    uint8 m_nCamMovementChoice;      // 0x28
 private:
     CVector m_vTargetDoorPos;                                     // 0x2c
     CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar; // 0x38
@@ -146,9 +145,6 @@ public:
 // 0x24 bytes
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex
 {
-public:
-    static const int ms_iTime;
-
 private:
     CVehicle* m_pTargetVehicle; // 0x0c
     int m_iTime;                // 0x10
@@ -184,9 +180,6 @@ public:
 // 0x2c bytes
 class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex
 {
-public:
-    static const int ms_iTime;
-
 private:
     CVehicle* m_pTargetVehicle;     // 0x0c
     int m_iTime;                    // 0x10
@@ -262,7 +255,6 @@ protected:
 
 private:
     uint8 m_nDoorFlagsSet;
-    uint8 m_nNumGettingInSet;
     AnimationId m_dieAnim;
     float m_fDieAnimBlendDelta;
     float m_fDieAnimSpeed;
@@ -349,18 +341,8 @@ public:
     CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x10
 private:
     int32 m_bopStartTime;                 // 0x14
-    int32 m_currBopTime;                  // 0x18
-    int32 m_bopPhase;                     // 0x1c
-    float m_currBop;                      // 0x20
-    int32 m_currBopSide;                  // 0x24
-    int32 m_headBopStartTime;             // 0x28
-    int32 m_headBopType;                  // 0x2c
-    float m_currHeadBop;                  // 0x30
-    float m_headBopDepth;                 // 0x34
-    float m_headBopBlend;                 // 0x38
-    int32 m_armBopStartTime;              // 0x3c
-    uint32 m_nUpsideDownCounter;          // 0x40
-    uint8 m_isHeadBopActive : 1;          // 0x44
+    uint32 m_nUpsideDownCounter;          // 0x18
+    uint8 m_isHeadBopActive : 1;          // 0x1c
     uint8 m_isArmBopActive : 1;
     uint8 m_bDriveAnyCar : 1;
     uint8 m_bFirstTime : 1;

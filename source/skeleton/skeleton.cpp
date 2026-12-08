@@ -223,15 +223,12 @@ rw::bool32 RsInitialize()
 
     RsGlobal.quit = FALSE;
 
-    RsGlobal.keyboard.inputDeviceType = rsKEYBOARD;
     RsGlobal.keyboard.inputEventHandler = NULL;
     RsGlobal.keyboard.used = FALSE;
 
-    RsGlobal.mouse.inputDeviceType = rsMOUSE;
     RsGlobal.mouse.inputEventHandler = NULL;
     RsGlobal.mouse.used = FALSE;
 
-    RsGlobal.pad.inputDeviceType = rsPAD;
     RsGlobal.pad.inputEventHandler = NULL;
     RsGlobal.pad.used = FALSE;
 

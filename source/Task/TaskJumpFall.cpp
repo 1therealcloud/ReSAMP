@@ -1236,7 +1236,6 @@ bool CTaskComplexFallToDeath::CalcFall(CPed* pPed, int& iFallDir, bool& bOverRai
     if (pPed->m_nPedFlags.bInVehicle || pPed->m_nPhysicalFlags.bIsInWater)
         return false;
 
-    static const bool s_bAlwaysFallToDeath = false;
     CMatrix& mat = pPed->GetMatrix();
     CVector vFallNudgeVec;
 
@@ -1361,7 +1360,6 @@ bool CTaskSimpleJump::HasPedHitHead(CPed* pPed)
     if (pPed->GetIsStuck() || pPed->GetPedIntelligence()->GetCurrentEventType() == CEventTypes::EVENT_STUCK_IN_AIR)
         return false;
 
-    CEntity* pHitHead = NULL;
     CColModel& colModel = CModelInfo::GetColModel(pPed->m_nModelIndex);
     CCollisionData* pColData = colModel.GetCollisionData();
 
@@ -2336,8 +2334,6 @@ CEntity* CTaskSimpleClimb::ScanToGrabSectorList(CPtrList& list, CPed* pPed, CVec
     else if (bTestDropOtherSide)
         pUseColModel = &ms_VaultColModel;
 
-    CCollisionData* pUseColData = pUseColModel->GetCollisionData();
-
     vecCoords = pPed->GetMatrix() * pUseColModel->GetBoundSphere().m_vecCentre;
     fRadius = pUseColModel->GetBoundSphere().m_fRadius;
 
@@ -2567,7 +2563,6 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector* pVecTargetPos, float fCrui
     m_fLegTwist = 0.0f;
     m_fLegSwingFwdSpeed = 0.0f;
     m_fLegSwingSideSpeed = 0.0f;
-    m_fLegTwistSpeed = 0.0f;
 
     if (m_pTargetEnt)
         REGISTER_REFERENCE(m_pTargetEnt, &m_pTargetEnt);

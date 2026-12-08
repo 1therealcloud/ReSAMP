@@ -138,7 +138,6 @@ float CVehicle::WHEELSPIN_RISE_RATE = 0.95f;
 float CVehicle::WHEELSPIN_FALL_RATE = 0.7f;
 float CVehicle::m_fAirResistanceMult = 2.5f;
 float CVehicle::ms_fRailTrackResistance = 0.003f;
-float CVehicle::ms_fRailTrackResistanceDefault = 0.003f;
 
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
@@ -159,8 +158,6 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 float ROTOR_SEMI_THICKNESS = 0.05f;
 int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
 int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
-
-float fSpeedMult[6] = {0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f};
 
 AnimationId aDriveAnimIdsLow[4] = {ANIM_STD_CAR_SIT_LO, ANIM_STD_CAR_DRIVE_LEFT_LO, ANIM_STD_CAR_DRIVE_RIGHT_LO, ANIM_STD_CAR_LOOKBEHIND};
 AnimationId aDriveAnimIdsBoat[4] = {ANIM_STD_BOAT_DRIVE, ANIM_STD_BOAT_DRIVE_LEFT, ANIM_STD_BOAT_DRIVE_RIGHT, ANIM_STD_BOAT_LOOKBEHIND};
@@ -295,7 +292,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_nHealth = VEHICLE_HEALTH_FULL;
     pDriver = NULL;
     m_nNumPassengers = 0;
-    m_nNumGettingIn = 0;
     m_nGettingInFlags = 0;
     m_nGettingOutFlags = 0;
     m_nMaxPassengers = MAX_PASSENGERS;
@@ -309,7 +305,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     TimeOfLastShotFired = 0;
     GetOutOfCarTimer = 0;
     OverrideLights = NO_CAR_LIGHT_OVERRIDE;
-    nUsedForCover = 0;
     m_cHorn = 0;
     m_NoHornCount = 0;
 
@@ -341,10 +336,8 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     LastFrontHeight = LastRearHeight = 0.0f;
 
     m_nSpecialColModel = -1;
-    pEntityWeAreOnForVisibilityCheck = NULL;
 
     m_nRainHitCount = 0;
-    m_nSoundIndex = 0;
 
     ComedyControlsState = 0;
 
@@ -371,16 +364,13 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     for (i = 0; i < NUM_VEHICLE_UPGRADES; i++)
         m_upgrades[i] = -1;
     m_wheelScale = 1.0f;
-    m_windowsOpenFlags = 0;
     m_nNitroBoosts = 0;
 
-    m_hassleStatus = 0;
     m_SelectedWeapon = SELECTEDWEAPON_NONE;
 
     WinchType = WINCHTYPE_NONE;
 
     SetBodyDirtLevel((float)(CGeneral::GetRandomNumber() % 15));
-    m_TimeOfCreation = CTimer::GetTimeInMilliseconds();
 
     SetCollisionLighting(COL_LIGHTING_DEFAULT);
 }
@@ -3057,7 +3047,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
                     {
                         if (GetStatus() == STATUS_PLAYER)
                         {
-                            bool bSpecialCameraMode = true;
                             CVector vecWakeOffset = GetColModel().GetBoundBoxMin();
                             vecWakeOffset.x = 0.0f;
                             vecWakeOffset.z = 0.0f;

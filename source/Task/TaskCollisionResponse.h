@@ -130,7 +130,6 @@ public:
     static const float ms_fMinDieImpulse;
     static const float ms_fMinPlayerDamageImpulse;
     static const float ms_fMinPlayerDieImpulse;
-    static const float ms_fMinVertDamageImpulse;
 
 private:
     CVehicle* m_pVehicle;

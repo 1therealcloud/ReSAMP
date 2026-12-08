@@ -13,9 +13,7 @@ int g_numSoundChannelsUsed;
 
 CAEAudioChannel::CAEAudioChannel(uint16 channelID, uint32 frequency, uint16 bitsPerSample)
 {
-    m_dwFlags = 0;
     m_dwBufferStatus = 0;
-    m_channelID = channelID;
     m_WaveFormat.wBitsPerSample = bitsPerSample;
     m_frequency = frequency;
     m_WaveFormat.nBlockAlign = 2;

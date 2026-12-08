@@ -288,94 +288,83 @@ public:
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity; // 0x294
     CAEPedWeaponAudioEntity m_PedWeaponAudioEntity; // 0x394
     CStoredCollPoly m_storedCollPoly;               // 0x43c
-    float m_distTravelledSinceLastHeightCheck;      // 0x468
-    CPedFlags m_nPedFlags;                          // 0x46c
-    CPedIntelligence* m_pPedIntelligence;           // 0x47c
+    CPedFlags m_nPedFlags;                          // 0x468
+    CPedIntelligence* m_pPedIntelligence;           // 0x478
 protected:
-    CPlayerPedData* m_pPlayerData; // 0x480
-    uint8 CharCreatedBy;           // 0x484
+    CPlayerPedData* m_pPlayerData; // 0x47c
+    uint8 CharCreatedBy;           // 0x480
 public:
-    AnimBlendFrameData* m_aPedFrames[19]; // 0x488
-    AssocGroupId m_motionAnimGroup;       // 0x4d4
-    CVector2D m_extractedVelocity;        // 0x4d8
-    rw::Clump* m_pWeaponClump;              // 0x4f4
-    rw::Frame* m_pWeaponFlashFrame;         // 0x4f8
-    rw::Clump* m_pGogglesClump;             // 0x4fc
-    bool* m_pbGogglesEffect;              // 0x500
-    int16 m_nGunFlashBlendAmount;         // 0x504
-    int16 m_nGunFlashBlendOutRate;        // 0x506
-    int16 m_nGunFlashBlendAmount2;        // 0x508
-    int16 m_nGunFlashBlendOutRate2;       // 0x50a
+    AnimBlendFrameData* m_aPedFrames[19]; // 0x484
+    AssocGroupId m_motionAnimGroup;       // 0x4d0
+    CVector2D m_extractedVelocity;        // 0x4d4
+    rw::Clump* m_pWeaponClump;              // 0x4f0
+    rw::Frame* m_pWeaponFlashFrame;         // 0x4f4
+    rw::Clump* m_pGogglesClump;             // 0x4f8
+    bool* m_pbGogglesEffect;              // 0x4fc
+    int16 m_nGunFlashBlendAmount;         // 0x500
+    int16 m_nGunFlashBlendOutRate;        // 0x502
+    int16 m_nGunFlashBlendAmount2;        // 0x504
+    int16 m_nGunFlashBlendOutRate2;       // 0x506
     static uint16 m_sGunFlashBlendStart;
-    static uint16 m_sGunFlashBlendOutRate;
-    CPedIK m_ik;             // 0x50c
-    uint32 m_nAntiSpazTimer; // 0x52c
+    CPedIK m_ik;             // 0x508
 private:
     friend class CTaskSimpleCarSetPedOut;
     friend class CTaskSimpleCarSetPedSlowDraggedOut;
     friend class CTaskSimpleCarSlowDragPedOut;
     friend class CEventHandler; // ComputeReviveResponse stores m_nPedState
-    ePedState m_nPedState;      // 0x530 (SetPedState)
+    ePedState m_nPedState;      // 0x528 (SetPedState)
 public:
-    eMoveState m_eMoveState;     // 0x534
-    eMoveState m_eMoveStateAnim; // 0x538
-    // libGTASA's DWARF member between m_eMoveStateAnim and m_nHealth, as here (Android's Ped.h too; was _pad53c)
-    eMoveState m_eStoredMoveState;           // 0x53c
-    float m_nHealth;                         // 0x540
-    float m_nMaxHealth;                      // 0x544
-    float m_nArmour;                         // 0x548
-    CVector2D m_vecCurrentVelocity;          // 0x550
-    float m_fCurrentHeading;                 // 0x558
-    float m_fDesiredHeading;                 // 0x55c
-    float m_fHeadingChangeRate;              // 0x560
-    float m_fHeadingChangeRateAccel;         // 0x564
-    CPhysical* m_pGroundPhysical;            // 0x568
-    CVector m_vecGroundOffset;               // 0x56c
-    CVector m_vecGroundNormal;               // 0x578
-    CEntity* m_pEntityStandingOn;            // 0x584
-    float m_fHitHeadHeight;                  // 0x588
-    CVehicle* m_pMyVehicle;                  // 0x58c
-    int32 m_nPedType;                        // 0x598
-    CPedStats* m_pPedStats;                  // 0x59c
-    CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS]; // 0x5a0
-    eWeaponType m_eStoredWeapon;             // 0x70c
-    eWeaponType m_eDelayedWeapon;            // 0x710
-    uint32 m_delayedAmmo;                    // 0x714
-    int8 m_nCurrentWeapon;                   // 0x718
-    uint8 m_nShootRate;                      // 0x719
-    uint8 m_nShootingAccuracy;               // 0x71a
-    CEntity* m_pEntLockOnTarget;             // 0x71c
-    CVector m_vecWeaponPrevPos;              // 0x720
-    uint8 m_nWeaponSkill;                    // 0x72c
-    uint8 m_nExtraMeleeCombo;                // 0x72d
-    uint8 m_nExtraMeleeComboFlags;           // 0x72e
-    uint8 BleedingFrames;                    // 0x72f
-    class CFire* m_pFire;                    // 0x730
-    float FireDamageMultiplier;              // 0x734
-    CEntity* m_pEntLookEntity;               // 0x738
-    float m_fLookHeading;                    // 0x73c
-    int32 WeaponModelInHand;                 // 0x740
-    uint32 m_nUnconsciousTimer;              // 0x744
-    uint32 m_nLookTimer;                     // 0x748
-    uint32 m_nAttackTimer;                   // 0x74c
-    uint32 m_nTimeOfDeath;                   // 0x750
-    int8 m_nLimbRemoveIndex;                 // 0x754
-    float m_wobble;                          // 0x758
-    float m_wobbleSpeed;                     // 0x75c
-    static int32 nCloseBlockedLosWaitTime;
-    static int32 nFarBlockedLosWaitTime;
-    int8 LastDamagedWeaponType;         // 0x760
-    CEntity* pLastDamageEntity;         // 0x764
-    uint32 LastDamagedTime;             // 0x768
-    CVector m_vecAttachOffset;          // 0x76c
-    uint16 m_nAttachLookDirn;           // 0x778
-    float m_fAttachHeadingLimit;        // 0x77c
-    float m_fAttachVerticalLimit;       // 0x780
-    int32 m_nOriginalWeaponAmmo;        // 0x784
-    class CEntryExit* m_pLastEntryExit; // 0x788
-    float fRemoveRangeMultiplier;       // 0x78c
-    int16 StreamedScriptBrainToLoad;    // 0x790 (CScriptsForBrains::StartNewStreamedScriptBrain)
-    uint32 LastTalkSfx;                 // 0x794
+    eMoveState m_eMoveState;     // 0x52c
+    eMoveState m_eMoveStateAnim; // 0x530
+    float m_nHealth;                         // 0x534
+    float m_nMaxHealth;                      // 0x538
+    float m_nArmour;                         // 0x53c
+    CVector2D m_vecCurrentVelocity;          // 0x544
+    float m_fCurrentHeading;                 // 0x54c
+    float m_fDesiredHeading;                 // 0x550
+    float m_fHeadingChangeRate;              // 0x554
+    float m_fHeadingChangeRateAccel;         // 0x558
+    CPhysical* m_pGroundPhysical;            // 0x55c
+    CVector m_vecGroundOffset;               // 0x560
+    CVector m_vecGroundNormal;               // 0x56c
+    CEntity* m_pEntityStandingOn;            // 0x578
+    float m_fHitHeadHeight;                  // 0x57c
+    CVehicle* m_pMyVehicle;                  // 0x580
+    int32 m_nPedType;                        // 0x58c
+    CPedStats* m_pPedStats;                  // 0x590
+    CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS]; // 0x594
+    eWeaponType m_eStoredWeapon;             // 0x700
+    eWeaponType m_eDelayedWeapon;            // 0x704
+    uint32 m_delayedAmmo;                    // 0x708
+    int8 m_nCurrentWeapon;                   // 0x70c
+    uint8 m_nShootRate;                      // 0x70d
+    uint8 m_nShootingAccuracy;               // 0x70e
+    CEntity* m_pEntLockOnTarget;             // 0x710
+    uint8 m_nWeaponSkill;                    // 0x714
+    uint8 m_nExtraMeleeCombo;                // 0x715
+    uint8 m_nExtraMeleeComboFlags;           // 0x716
+    uint8 BleedingFrames;                    // 0x717
+    class CFire* m_pFire;                    // 0x718
+    float FireDamageMultiplier;              // 0x71c
+    CEntity* m_pEntLookEntity;               // 0x720
+    float m_fLookHeading;                    // 0x724
+    int32 WeaponModelInHand;                 // 0x728
+    uint32 m_nLookTimer;                     // 0x72c
+    uint32 m_nAttackTimer;                   // 0x730
+    uint32 m_nTimeOfDeath;                   // 0x734
+    int8 m_nLimbRemoveIndex;                 // 0x738
+    float m_wobble;                          // 0x73c
+    float m_wobbleSpeed;                     // 0x740
+    int8 LastDamagedWeaponType;         // 0x744
+    CEntity* pLastDamageEntity;         // 0x748
+    uint32 LastDamagedTime;             // 0x74c
+    CVector m_vecAttachOffset;          // 0x750
+    uint16 m_nAttachLookDirn;           // 0x75c
+    float m_fAttachHeadingLimit;        // 0x760
+    float m_fAttachVerticalLimit;       // 0x764
+    class CEntryExit* m_pLastEntryExit; // 0x768
+    int16 StreamedScriptBrainToLoad;    // 0x76c (CScriptsForBrains::StartNewStreamedScriptBrain)
+    uint32 LastTalkSfx;                 // 0x770
     uint8 GetPedRadioCategory(uint32);
 
     uint8 GetCharCreatedBy() const
@@ -706,9 +695,7 @@ public:
     float m_nArmour;    // 0x10
     // the ports save PC's 32-bit CWeapon (Arch64Serialize.h, #4421)
     CWeaponSaveStructure m_WeaponSlots[NUM_WEAPON_SLOTS];
-    uint8 m_CharCreatedBy;         // 0x180
-    int8 m_nCurrentWeapon;         // 0x181
-    uint8 m_nAreaCode;             // 0x182
+    int8 m_nCurrentWeapon;         // 0x180
     int32 m_lastEntryExit;         // 0x184
     uint8 m_nExtraMeleeCombo;      // 0x188
     uint8 m_nExtraMeleeComboFlags; // 0x189

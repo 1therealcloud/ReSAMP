@@ -64,9 +64,8 @@ typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void*);
 
 struct RsInputDevice
 {
-    RsInputDeviceType inputDeviceType;     // 0x0
-    rw::bool32 used;                           // 0x4
-    RsInputEventHandler inputEventHandler; // 0x8
+    rw::bool32 used;                           // 0x0
+    RsInputEventHandler inputEventHandler; // 0x4
 };
 
 struct RsGlobalType

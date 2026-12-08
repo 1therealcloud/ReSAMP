@@ -8,8 +8,6 @@ class CDebug
 {
 public:
     int32 NumMessagesInReleaseMode;
-    static bool m_bUseZTestOnDebugStuff;
-    static char ms_aTextBuffer[15][80];
     static int16 ms_nCurrentTextLine;
     static void DebugInitTextBuffer();
     static void DebugDisplayTextBuffer();

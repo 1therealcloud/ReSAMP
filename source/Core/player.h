@@ -34,40 +34,35 @@ public:
     int32 m_nStandStillTimer;        // 0x20
     uint32 m_nHitAnimDelayTimer;     // 0x24
     float m_fAttackButtonCounter;    // 0x28
-    class CAutomobile* m_pDangerCar; // 0x2c
-    uint32 m_bStoppedMoving : 1;     // 0x30
+    uint32 m_bStoppedMoving : 1;     // 0x2c
     uint32 m_bAdrenaline : 1;
     uint32 m_bHaveTargetSelected : 1;
     uint32 m_bFreeAiming : 1;
     uint32 bCanBeDamaged : 1;
-    uint32 bAllMeleeAttackPtsBlocked : 1;
     uint32 m_bRequireHandleBreath : 1;
     uint32 m_bInVehicleDontAllowWeaponChange : 1;
     uint32 m_bRenderWeapon : 1;
-    uint32 m_AdrenalineEndTime;                    // 0x34
-    uint8 m_nDrunkenness;                          // 0x38
-    bool m_bFadeDrunkenness;                       // 0x39
-    float m_fBreath;                               // 0x3c
-    AssocGroupId m_MeleeWeaponAnimReferenced;      // 0x40
-    AssocGroupId m_MeleeWeaponAnimReferencedExtra; // 0x44
-    float m_fFPSMoveHeading;                       // 0x48
-    float m_fLookPitch;                            // 0x4c
-    rw::Atomic* m_pSpecialAtomic;                    // 0x58
-    float m_fGunSpinSpeed;                         // 0x5c
-    float m_fGunSpinAngle;                         // 0x60
-    uint32 m_LastTimeFiring;                       // 0x64
-    uint32 m_nTargetBone;                          // 0x68
-    CVector m_vecTargetBoneOffset;                 // 0x6c
-    bool m_bPlayerSprintDisabled;                  // 0x7c
-    bool m_bDontAllowWeaponChange;                 // 0x7d
-    bool m_bForceInteriorLighting;                 // 0x7e
-    int8 m_wetness;                                // 0x7f
-    uint8 m_waterCoverPerc;                        // 0x81
-    float m_waterHeight;                           // 0x84
-    uint32 m_FireHSMissilePressedTime;             // 0x88
-    CEntity* m_LastHSMissileTarget;                // 0x8c
-    int32 m_nModelIndexOfLastBuildingShot;         // 0x90
-    uint32 m_LastHSMissileLOSTime : 31;            // 0x94
+    uint32 m_AdrenalineEndTime;                    // 0x30
+    uint8 m_nDrunkenness;                          // 0x34
+    bool m_bFadeDrunkenness;                       // 0x35
+    float m_fBreath;                               // 0x38
+    AssocGroupId m_MeleeWeaponAnimReferenced;      // 0x3c
+    AssocGroupId m_MeleeWeaponAnimReferencedExtra; // 0x40
+    float m_fFPSMoveHeading;                       // 0x44
+    float m_fLookPitch;                            // 0x48
+    float m_fGunSpinSpeed;                         // 0x54
+    uint32 m_LastTimeFiring;                       // 0x58
+    uint32 m_nTargetBone;                          // 0x5c
+    CVector m_vecTargetBoneOffset;                 // 0x60
+    bool m_bPlayerSprintDisabled;                  // 0x70
+    bool m_bDontAllowWeaponChange;                 // 0x71
+    bool m_bForceInteriorLighting;                 // 0x72
+    int8 m_wetness;                                // 0x73
+    uint8 m_waterCoverPerc;                        // 0x75
+    float m_waterHeight;                           // 0x78
+    uint32 m_FireHSMissilePressedTime;             // 0x7c
+    CEntity* m_LastHSMissileTarget;                // 0x80
+    uint32 m_LastHSMissileLOSTime : 31;            // 0x84
     uint32 m_bLastHSMissileLOS : 1;
     // deviation: the drowning damage's fraction carried between frames, so it is dealt as at 30 fps
     float m_fDrownDamageCarry;

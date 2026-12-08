@@ -16,11 +16,7 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851360-851400, #383)
 #include "../Vehicles/handlingMgr.h"
 
-LimbMovementInfo CPedIK::ms_headInfo = {DEGTORAD(90.0f), DEGTORAD(-90.0f), DEGTORAD(15.0f), DEGTORAD(45.0f), DEGTORAD(-45.0f), DEGTORAD(8.0f)};
-LimbMovementInfo CPedIK::ms_headRestoreInfo = {DEGTORAD(90.0f), DEGTORAD(-90.0f), DEGTORAD(10.0f), DEGTORAD(45.0f), DEGTORAD(-45.0f), DEGTORAD(5.0f)};
 LimbMovementInfo CPedIK::ms_torsoInfo = {DEGTORAD(50.0f), DEGTORAD(-50.0f), DEGTORAD(3.0f), DEGTORAD(60.0f), DEGTORAD(-55.0f), DEGTORAD(5.0f)};
-LimbMovementInfo CPedIK::ms_upperArmInfo = {DEGTORAD(5.0f), DEGTORAD(-120.0f), DEGTORAD(20.0f), DEGTORAD(70.0f), DEGTORAD(-70.0f), DEGTORAD(20.0f)};
-LimbMovementInfo CPedIK::ms_lowerArmInfo = {DEGTORAD(60.0f), DEGTORAD(0.0f), DEGTORAD(15.0f), DEGTORAD(90.0f), DEGTORAD(-90.0f), DEGTORAD(10.0f)};
 
 rw::V3d CPedIK::XaxisIK = {1.0f, 0.0f, 0.0f};
 rw::V3d CPedIK::YaxisIK = {0.0f, 1.0f, 0.0f};

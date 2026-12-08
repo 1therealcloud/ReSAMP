@@ -41,36 +41,32 @@ private:
     bool m_bLoudestFrontendSoundWasSmoothDucking;         // 0x002
     bool m_bLoudestOverallSoundWasSmoothDucking;          // 0x003
     bool m_bHardwareMixing;                               // 0x004
-    int8 m_nReverbEnvironment;                            // 0x005
     int16 m_nRequestedChannelSoundFlagsList[64];          // 0x006
-    int32 m_nReverbDepth;                                 // 0x088
-    uint16 m_nAvailableChannels;                          // 0x08c
-    uint16 m_nNumAudioChannels;                           // 0x08e
-    uint16 m_ClientChannelAllocationList[64];             // 0x090
-    float m_fRequestedChannelVolumeList[64];              // 0x110
-    float m_fLinearChannelVolumeList[64];                 // 0x210
-    float m_fRequestedChannelFrequencyScalingFactors[64]; // 0x310
-    float m_fMusicMasterScalingFactor;                    // 0x410
-    float m_fEffectsMasterScalingFactor;                  // 0x414
-    float m_fMusicFaderScalingFactor;                     // 0x418
-    float m_fEffectsFaderScalingFactor;                   // 0x41c
-    float m_fStreamFaderScalingFactor;                    // 0x420
-    float m_fNonStreamFaderScalingFactor;                 // 0x424
-    float m_fLoudestFrontendSoundVolumeLastFrame;         // 0x428
-    float m_fLoudestOverallSoundVolumeLastFrame;          // 0x42c
-    tVirtualChannelSettings m_VirtualChannelSettings;     // 0x430
-    int16 m_VirtualChannelLoopTimes[300];                 // 0x8e0
-    int16 m_VirtualChannelSoundLengths[300];              // 0xb38
-    int m_nBassSetting;                                   // 0xd90
-    float m_fBassFactor;                                  // 0xd94
-    CAEMP3BankLoader* m_pBankLoader;                      // 0xd98
-    CAETrackLoader* m_pTrackLoader;                       // 0xd9c
+    uint16 m_nAvailableChannels;                          // 0x088
+    uint16 m_nNumAudioChannels;                           // 0x08a
+    uint16 m_ClientChannelAllocationList[64];             // 0x08c
+    float m_fRequestedChannelVolumeList[64];              // 0x10c
+    float m_fLinearChannelVolumeList[64];                 // 0x20c
+    float m_fRequestedChannelFrequencyScalingFactors[64]; // 0x30c
+    float m_fMusicMasterScalingFactor;                    // 0x40c
+    float m_fEffectsMasterScalingFactor;                  // 0x410
+    float m_fMusicFaderScalingFactor;                     // 0x414
+    float m_fEffectsFaderScalingFactor;                   // 0x418
+    float m_fStreamFaderScalingFactor;                    // 0x41c
+    float m_fNonStreamFaderScalingFactor;                 // 0x420
+    float m_fLoudestFrontendSoundVolumeLastFrame;         // 0x424
+    float m_fLoudestOverallSoundVolumeLastFrame;          // 0x428
+    tVirtualChannelSettings m_VirtualChannelSettings;     // 0x42c
+    int16 m_VirtualChannelLoopTimes[300];                 // 0x8dc
+    int16 m_VirtualChannelSoundLengths[300];              // 0xb34
+    CAEMP3BankLoader* m_pBankLoader;                      // 0xd8c
+    CAETrackLoader* m_pTrackLoader;                       // 0xd90
     // deviation: no DirectSound device (0xda0), speaker config (0xda4), EAX state (0xda8), caps (0xdac) or 3D
     // listener (0xe0c): the mixer's device is AEAudioMixer, and EAX's reverb is dropped
-    CAEStreamingChannel* m_pStreamingChannel;      // 0xe10
-    CAEStreamThread m_streamThread;                // 0xe14
-    CAEAudioChannel* m_pPhysicalAudioChannels[64]; // 0xe64
-    int8 m_cTrackFlags;                            // 0x1010
+    CAEStreamingChannel* m_pStreamingChannel;      // 0xe04
+    CAEStreamThread m_streamThread;                // 0xe08
+    CAEAudioChannel* m_pPhysicalAudioChannels[64]; // 0xe58
+    int8 m_cTrackFlags;                            // 0x1004
 
 public:
     CAEAudioHardware();

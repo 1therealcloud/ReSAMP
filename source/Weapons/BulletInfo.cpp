@@ -31,8 +31,6 @@
 // first column (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
 
 static CBulletInfo gaBulletInfo[MAX_BULLETS];
-// Android's (BulletInfo.cpp:28), the original's .data at 8d60e8 with its strings at 872b18-872b4c; nothing on PC reads it
-char* pTempStrings[7] = {"Head", "Chest", "MidSection", "UArmL", "UArmR", "LegL", "LegR"};
 CVector PlayerSniperBulletStart;
 CVector PlayerSniperBulletEnd;
 
@@ -226,14 +224,6 @@ void CBulletInfo::Update()
                         }
                         else
                             pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(), pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
-                    }
-                    else if (pHitEntity->GetIsTypeBuilding())
-                    {
-                        if (pBullet->m_pEntBulletOwner && pBullet->m_pEntBulletOwner->GetIsTypePed())
-                        {
-                            if (((CPed*)pBullet->m_pEntBulletOwner)->GetPlayerData())
-                                ((CPed*)pBullet->m_pEntBulletOwner)->GetPlayerData()->m_nModelIndexOfLastBuildingShot = pHitEntity->GetModelIndex();
-                        }
                     }
                 }
             }

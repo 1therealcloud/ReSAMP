@@ -85,13 +85,11 @@ bool FxSystemBP_c::Load(char* filename, s_native fileId, int32 version)
         if (strcmp(charBuff, "FX_PRIM_EMITTER_DATA:") == 0)
         {
             m_fxPrimBPPtrs[i] = new FxEmitterBP_c;
-            ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo = false;
             ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = false;
 
             ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             m_fxPrimBPPtrs[i]->Load(fileId, version, textureInfo[i]);
 
-            ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo = ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_FLAT_DATA);
             ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
         }
     }

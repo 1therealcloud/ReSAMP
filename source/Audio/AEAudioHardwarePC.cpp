@@ -50,9 +50,6 @@ CAEAudioHardware::CAEAudioHardware()
 
     m_bEffectsLoadingDisabled = false;
     m_bInitialised = false;
-
-    m_nReverbEnvironment = -1;
-    m_nReverbDepth = -10000;
 }
 
 void CAEAudioHardware::Terminate()
@@ -143,7 +140,6 @@ void CAEAudioHardware::PlaySound(int16 ClientHandle, uint16 Channel, uint16 Soun
                     m_pPhysicalAudioChannels[channel]->Play(StartOffsetMs, SoundFlags, FrequencyFac);
 
                     m_nRequestedChannelSoundFlagsList[ClientHandle + Channel] = SoundFlags;
-                    m_pPhysicalAudioChannels[channel]->SetFlags(SoundFlags);
                 }
             }
         }
@@ -443,9 +439,6 @@ int CAEAudioHardware::GetPlayingTrackID()
 
 void CAEAudioHardware::SetBassSetting(int8 bassSetting, float fScalingFactor)
 {
-    m_nBassSetting = bassSetting;
-    m_fBassFactor = fScalingFactor;
-
     m_pStreamingChannel->SetBassEQ(bassSetting, fScalingFactor);
 }
 

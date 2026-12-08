@@ -116,8 +116,6 @@ CPhysical::CPhysical()
 
     SetUsesCollision(true);
 
-    m_fPrevDistFromCam = 100.0f;
-
     m_vecCOM = CVector(0.0f, 0.0f, 0.0f);
     m_nPhysicalFlags.bExtraHeavy = false;
     m_nPhysicalFlags.bDoGravity = true;
@@ -1509,7 +1507,6 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
     int32 count = 4;
     CVector vecShiftIncrement;
     CPtrList* pList;
-    bool bApplyShift = false;
     bool bSkipTest = false;
     bool bSwitchOffCol = false;
     bool bTreatAsBuilding = false;
@@ -1520,8 +1517,6 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
     CVector vecAveNormal(0.0f, 0.0f, 0.0f);
     uint32 nNumNormals = 0;
     float fDeepestCol = 0.0f;
-
-    CEntity* pBoatToRedoProcessEntityCol = NULL;
 
     CVector centre;
 

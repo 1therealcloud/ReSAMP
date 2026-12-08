@@ -172,14 +172,14 @@ public:
         int32 m_nFlags;
         struct
         {
-            uint32 bCanAim : 1;      // WEAPONINFO_CANAIM
-            uint32 bAimWithArm : 1;  // WEAPONINFO_AIMWITHARM
-            uint32 bFirstPerson : 1; // WEAPONINFO_FIRSTPERSON
-            uint32 bOnlyFreeAim : 1; // WEAPONINFO_ONLYFREEAIM
+            uint32 : 1; // WEAPONINFO_CANAIM
+            uint32 : 1; // WEAPONINFO_AIMWITHARM
+            uint32 : 1; // WEAPONINFO_FIRSTPERSON
+            uint32 : 1; // WEAPONINFO_ONLYFREEAIM
             uint32 : 5;
-            uint32 bHeavy : 1; // WEAPONINFO_HEAVY
+            uint32 : 1; // WEAPONINFO_HEAVY
             uint32 : 3;
-            uint32 bCrouchFire : 1; // WEAPONINFO_CROUCHFIRE
+            uint32 : 1; // WEAPONINFO_CROUCHFIRE
         };
     };
     AssocGroupId m_animGroup;
@@ -203,7 +203,6 @@ public:
     float m_fSpread;
     int16 m_nAimOffsetIndex;
     int8 m_defaultCombo;
-    int8 m_nCombosAvailable;
     static char* ms_aWeaponNames[];
     static tAnimAimOffsets ms_aWeaponAimOffsets[NUM_WEAPON_AIM_OFFSETS];
     // the member functions in libGTASA's DWARF declaration order, which cl writes the copies out in: the original's

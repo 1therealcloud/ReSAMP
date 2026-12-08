@@ -10,11 +10,9 @@ typedef struct
     void* m_field4;     // 0x4
     rw::bool32 fullScreen;  // 0x8
     rw::V2d lastMousePos; // 0xc
-    void* m_field14;    // 0x14
-    void* m_field18;    // 0x18: the IDirectInput8
-    void* m_field1c;    // 0x1c: the mouse's IDirectInputDevice8
-    void* m_field20;    // 0x20: the first pad's
-    void* m_field24;    // 0x24: the second pad's
+    void* m_field1c;    // 0x14: the mouse's IDirectInputDevice8
+    void* m_field20;    // 0x18: the first pad's
+    void* m_field24;    // 0x1c: the second pad's
 } psGlobalType;
 
 #define PSGLOBAL(var) (((psGlobalType*)(RsGlobal.ps))->var)

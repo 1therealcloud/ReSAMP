@@ -212,7 +212,6 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed* pVictim, CPedDama
 
 void CPedDamageResponseCalculator::AccountForPedDamageStats(CPed* pVictim, CPedDamageResponse& damageResponse)
 {
-    bool bStealthKill = m_fRawDamage == ms_fStealthKillDamage;
     if (pVictim->IsPlayer())
         m_fRawDamage = PLAYER_DAMAGE_MULT * m_fRawDamage;
     else

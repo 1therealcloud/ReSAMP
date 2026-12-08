@@ -42,7 +42,6 @@ class CAESmoothFadeThread
     bool m_bActive;
     uint16 m_numRequests;
     uint16 m_lastRequest;
-    uint16 m_oldestRequest;
     uint32 m_currentTime;
     bool m_bSmoothFadesDisabled;
     int m_nSmoothFades;

@@ -50,11 +50,7 @@ class CPedIK
     float m_fSlopeRoll;
     float m_fBodyRoll;
     uint32 m_flags;
-    static LimbMovementInfo ms_headInfo;
-    static LimbMovementInfo ms_headRestoreInfo;
     static LimbMovementInfo ms_torsoInfo;
-    static LimbMovementInfo ms_upperArmInfo;
-    static LimbMovementInfo ms_lowerArmInfo;
 
 public:
     static rw::V3d XaxisIK;

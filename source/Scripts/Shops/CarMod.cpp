@@ -559,7 +559,7 @@ CCarMod::CCarMod()
     m_NumItemsToActivate = 0;
     m_NumAvailableMods = 0;
     m_SelMain = m_SelItem = m_SelSlot = m_SelColour = 0;
-    m_bSlot1 = m_bSlot2 = false;
+    m_bSlot1 = false;
     m_NumColourSlots = 0;
     m_NumColours = 0;
     m_NumPaintjobs = 0;
@@ -854,7 +854,7 @@ void CCarMod::CleanUp()
 {
     DeleteMenu(m_MainMenu, m_bMainMenu);
     DeleteShopMenus();
-    m_bSlot1 = m_bSlot2 = false;
+    m_bSlot1 = false;
     m_bRefusalShown = false;
     m_bAlreadyOwnedShown = false;
     m_bNoMoneyShown = false;
@@ -1245,7 +1245,7 @@ bool CCarMod::Process()
             if (IsButtonPressed(CARMOD_BUTTON_CROSS))
             {
                 DeleteMenusOnFoot();
-                m_bSlot1 = m_bSlot2 = false;
+                m_bSlot1 = false;
                 m_SelMain = GetMenuItemSelected(m_MainMenu);
                 const int32 Type = m_MenuTypes[m_SelMain];
                 if (Type != TYPE_COLOUR)
@@ -1363,8 +1363,6 @@ bool CCarMod::Process()
                     m_SelSlot = GetMenuItemSelected(m_SlotMenu);
                     if (m_SelSlot == 0)
                         m_bSlot1 = true;
-                    else
-                        m_bSlot2 = true;
                 }
                 else
                 {
@@ -1525,7 +1523,7 @@ bool CCarMod::Process()
                 BuildItemList();
                 CreateItemMenu();
             }
-            m_bSlot1 = m_bSlot2 = false;
+            m_bSlot1 = false;
             m_Step = 0;
             m_Stage = 4;
         }

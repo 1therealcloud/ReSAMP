@@ -97,17 +97,10 @@ enum ePedStats
 class CPedStats
 {
 public:
-    ePedStats m_ePedStatType;
     char m_sPedStatName[24];
-    float m_fFleeDistance;
     float m_fMaxHeadingChange;
-    int8 m_nFear;
     int8 m_nTemper;
-    int8 m_nLawfulness;
-    int8 m_nSexiness;
-    float m_fAttackMult;
     float m_fDefendMult;
-    uint16 m_nStatFlags;
     static CPedStats* ms_apPedStats;
     static void Initialise();
     static void Shutdown();

@@ -68,7 +68,6 @@ public:
 class CVehicleScanner : public CEntityScanner
 {
 public:
-    static const float ms_fRadius;
     CVehicleScanner() {}
     ~CVehicleScanner() {}
     void ScanForVehiclesInRange(const CPed& ped);
@@ -93,8 +92,6 @@ public:
 
 class CVehicleThreats
 {
-    int m_threats[4];
-
 public:
     CVehicleThreats();
     ~CVehicleThreats() {}
@@ -114,8 +111,6 @@ public:
 
 class CNearbyFireScanner
 {
-public:
-    static const float ms_fNearbyFireRange;
 };
 
 // 0xd4 bytes, from 0x18c of CPedIntelligence
@@ -123,7 +118,6 @@ class CEventScanner
 {
     friend class CPedIntelligence;
 
-public:
 private:
     int32 m_startTime; // 0x00
 public:

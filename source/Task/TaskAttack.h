@@ -557,12 +557,11 @@ class CTaskSimpleGangDriveBy : public CTaskSimple
     int8 m_nFakeShootDirn;             // 0x14
     int16 m_nAttackTimer;              // 0x16
     uint32 m_nLOSCheckTime;            // 0x18
-    bool m_nLOSBlocked;                // 0x1c
-    float m_fAbortRange;               // 0x20
-    AnimationId m_nRequiredAnim;       // 0x24
-    AssocGroupId m_nRequiredAnimGroup; // 0x28
-    CAnimBlendAssociation* m_pAnim;    // 0x2c
-    CWeaponInfo* m_pWeaponInfo;        // 0x30
+    float m_fAbortRange;               // 0x1c
+    AnimationId m_nRequiredAnim;       // 0x20
+    AssocGroupId m_nRequiredAnimGroup; // 0x24
+    CAnimBlendAssociation* m_pAnim;    // 0x28
+    CWeaponInfo* m_pWeaponInfo;        // 0x2c
     static float ANIM_LOOP_START;
     static float ANIM_LOOP_END;
     static float ANIM_LOOP_FIRE;

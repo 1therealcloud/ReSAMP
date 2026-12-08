@@ -60,7 +60,6 @@ static TweakFloat OBJECT_AUTO_ATTACH_ROTSPEED = 0.0001f;
 static TweakFloat DOOR_MIN_OPEN_ANGLE = 0.5235988f; // PI / 6
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
-int16 CObject::nBodyCastHealth = 1000;
 float CObject::fDistToNearestTree = 999999.9f;
 uint16 CObject::nNoTempObjects;
 
@@ -203,7 +202,6 @@ void CObject::Init()
     SetTypeObject();
     m_pObjectInfo = &CObjectData::ms_aObjectInfo[0];
     m_nCollisionDamageEffect = D_EFFECT_NONE;
-    m_nStoredCollisionDamageEffect = D_EFFECT_NONE;
 
     ObjectCreatedBy = RANDOM_OBJECT;
 
@@ -791,7 +789,6 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, boo
     }
     else if (ObjectCreatedBy != TEMP_OBJECT || m_nObjectFlags.bIsStealable)
     {
-        uint8 nFastLamp = 0; // unused: libGTASA's DWARF (1303, const 0)
         if (m_pObjectInfo->m_nCollisionSpecial == OB_COL_LPOST)
         {
             CColModel& LampCol = CModelInfo::GetColModel(GetModelIndex());

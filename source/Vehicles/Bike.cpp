@@ -181,7 +181,6 @@ CBike::CBike(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
 
     pFlyingHandling = mod_HandlingManager.GetFlyingPointer(nHandlingIndex);
 
-    fBrakeCount = BRAKE_TO_REVERSE_DURATION;
     pModelInfo->ChooseVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4, 1);
     m_fSwingArmLength = 0.0f;
     m_fForkYOffset = 0.0f;
@@ -1039,9 +1038,6 @@ void CBike::ProcessControl()
         CVector aWheelDirections[NUM_BIKE_WHEEL_LINES];
         CVector aWheelSpeeds[NUM_BIKE_WHEEL_LINES];
         CVector aWheelOffsets[NUM_BIKE_WHEEL_LINES];
-
-        uint16 nBumpWheel = 0;
-        uint16 nWheelNum = 0;
 
         for (i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
         {
@@ -2295,7 +2291,6 @@ int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 
                     if (pEntity->GetIsTypeBuilding())
                     {
-                        pEntityWeAreOnForVisibilityCheck = pEntity;
                         m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
                         m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
                     }
@@ -2753,7 +2748,6 @@ void CBike::PlaceOnRoadProperly()
     {
         FrontPoint.z = TestColPoint.GetPosition().z;
         StoredCollPolys[0].lighting = TestColPoint.GetLightingB();
-        pEntityWeAreOnForVisibilityCheck = TestEntity;
 
         m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
         m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
@@ -2771,7 +2765,6 @@ void CBike::PlaceOnRoadProperly()
     {
         RearPoint.z = TestColPoint.GetPosition().z;
         StoredCollPolys[1].lighting = TestColPoint.GetLightingB();
-        pEntityWeAreOnForVisibilityCheck = TestEntity;
 
         m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
         m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;

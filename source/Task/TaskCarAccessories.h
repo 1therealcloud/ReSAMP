@@ -304,10 +304,9 @@ class CTaskSimpleCarGetIn : public CTaskSimple
     bool m_bIsFinished;                       // 0x08
     CAnimBlendAssociation* m_pAnim;           // 0x0c
     CAnimBlendAssocationCallback m_cb;        // 0x10
-    CTask* m_pCallbackTask;                   // 0x14
-    CVehicle* m_pTargetVehicle;               // 0x18
-    int m_iTargetDoor;                        // 0x1c
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x20
+    CVehicle* m_pTargetVehicle;               // 0x14
+    int m_iTargetDoor;                        // 0x18
+    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x1c
 public:
     CTaskSimpleCarGetIn(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarGetIn();
@@ -456,7 +455,6 @@ class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
     CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
     bool m_bWarpingInToCar;                   // 0x1c
     uint8 m_nDoorFlagsToClear;                // 0x1d
-    uint8 m_nNumGettingInToClear;             // 0x1e
 public:
     CTaskSimpleCarSetPedInAsPassenger(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
 
@@ -470,7 +468,6 @@ public:
         CTaskSimpleCarSetPedInAsPassenger* p = new CTaskSimpleCarSetPedInAsPassenger(m_pTargetVehicle, m_iTargetDoor, m_pUtility);
         p->m_bWarpingInToCar = m_bWarpingInToCar;
         p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
-        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
         return p;
     }
     virtual int GetTaskType() const
@@ -487,7 +484,6 @@ public:
         m_bWarpingInToCar = true;
     }
     void SetDoorFlagsToClear(const uint8);
-    void SetNumGettingInToClear(const uint8);
 };
 
 class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
@@ -498,7 +494,6 @@ class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
     CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x14
     bool m_bWarpingInToCar;                   // 0x18
     uint8 m_nDoorFlagsToClear;                // 0x19
-    uint8 m_nNumGettingInToClear;             // 0x1a
 public:
     CTaskSimpleCarSetPedInAsDriver(CVehicle* pTargetVehicle, CTaskUtilityLineUpPedWithCar* pUtility);
 
@@ -512,7 +507,6 @@ public:
         CTaskSimpleCarSetPedInAsDriver* p = new CTaskSimpleCarSetPedInAsDriver(m_pTargetVehicle, m_pUtility);
         p->m_bWarpingInToCar = m_bWarpingInToCar;
         p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
-        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
         return p;
     }
     virtual int GetTaskType() const
@@ -528,7 +522,6 @@ public:
         m_bWarpingInToCar = true;
     }
     void SetDoorFlagsToClear(const uint8);
-    void SetNumGettingInToClear(const uint8);
     virtual bool ProcessPed(CPed* pPed);
 };
 
@@ -572,7 +565,6 @@ class CTaskSimpleCarJumpOut : public CTaskSimple
     float m_fStartCarSpeed;                   // 0x14
     int m_iTargetDoor;                        // 0x18
     uint8 m_nDoorFlagsToClear;                // 0x1c
-    uint8 m_nNumGettingInToClear;             // 0x1d
     CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x20
 public:
     CTaskSimpleCarJumpOut(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
@@ -589,7 +581,6 @@ public:
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
     void SetDoorFlagsToClear(const uint8);
-    void SetNumGettingInToClear(const uint8);
     static void FinishAnimCarJumpOutCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
@@ -630,7 +621,6 @@ class CTaskSimpleCarSetPedOut : public CTaskSimple
     bool m_bFallingOutOfCar;      // 0x12
     bool m_bKnockedOffBike;       // 0x13
     uint8 m_nDoorFlagsToClear;    // 0x14
-    uint8 m_nNumGettingInToClear; // 0x15
 public:
     CTaskSimpleCarSetPedOut(CVehicle* pTargetVehicle, const int iTargetDoor, const bool bSwitchOffEngine);
     virtual ~CTaskSimpleCarSetPedOut();
@@ -641,7 +631,6 @@ public:
         p->m_bFallingOutOfCar = m_bFallingOutOfCar;
         p->m_bKnockedOffBike = m_bKnockedOffBike;
         p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
-        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
         return p;
     }
     virtual int GetTaskType() const
@@ -670,10 +659,6 @@ public:
     void SetDoorFlagsToClear(const uint8 nDoorFlagsToClear)
     {
         m_nDoorFlagsToClear = nDoorFlagsToClear;
-    }
-    void SetNumGettingInToClear(const uint8 nNumGettingInToClear)
-    {
-        m_nNumGettingInToClear = nNumGettingInToClear;
     }
     static void PositionPedOutOfCollision(CPed* pPed, CVehicle* pVehicle, int nDoor);
 };

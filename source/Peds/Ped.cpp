@@ -78,10 +78,7 @@
 #include "PlayerPed.h"
 #include "pedplacement.h"
 
-int32 CPed::nCloseBlockedLosWaitTime = 1500;
-int32 CPed::nFarBlockedLosWaitTime = 3000;
 uint16 CPed::m_sGunFlashBlendStart = 10000;
-uint16 CPed::m_sGunFlashBlendOutRate = 10;
 
 // tweak values, in the order the bones are scaled: the neck, the body (clavicles and spine), the upper arms
 static float fBikeNeckWobble = 0.2f;
@@ -131,8 +128,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
 
     CharCreatedBy = RANDOM_CHAR;
     m_pMyVehicle = NULL;
-    m_nAntiSpazTimer = 0;
-    m_nUnconsciousTimer = 0;
     m_nAttackTimer = 0;
     m_nLookTimer = 0;
     m_nTimeOfDeath = 0;
@@ -304,10 +299,8 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     pLastDamageEntity = NULL;
     LastDamagedTime = 0;
     m_pAttachToEntity = NULL;
-    m_nOriginalWeaponAmmo = 0;
 
     m_storedCollPoly.bValidPolyStored = false;
-    m_distTravelledSinceLastHeightCheck = 0.0f;
 
     WeaponModelInHand = -1;
 
@@ -337,7 +330,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
     m_wobble = 0.0f;
 
-    fRemoveRangeMultiplier = 1.0f;
     StreamedScriptBrainToLoad = -1;
 
     m_nPedFlags.bHasBeenRendered = false;
@@ -869,7 +861,6 @@ void CPed::CalculateNewVelocity()
     {
         float fBestHeading, fHeadingDiff;
         float fMaxHeadingChange;
-        bool bReverseDir = false; // unused
 
         fBestHeading = m_fDesiredHeading;
 
@@ -1107,10 +1098,6 @@ void CPed::ProcessBuoyancy()
     float fBuoyancyConstant = 1.1f;
     CVector CentreOfBuoyancy;
     CVector BuoyancyForce;
-
-    static uint32 nGenerateRaindrops = 0;
-
-    static uint32 nGenerateWaterCircles = 0;
 
     if (m_nPedFlags.bInVehicle)
         return;
@@ -1599,7 +1586,6 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
                 {
                     if (m_fHitHeadHeight < PED_NO_HIT_HEAD_HEIGHT)
                     {
-                        float fOldZ = GetMatrix().GetTranslate().z;
                         if (aLegColPoints[0].m_vecPosition.z + fTopOfCol + 1.0f > m_fHitHeadHeight)
                         {
                             vecHitHead_LegNormal = aLegColPoints[0].GetNormal();
@@ -1963,7 +1949,6 @@ void CPed::PlayFootSteps()
 {
     CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pRwObject);
     CAnimBlendAssociation* pWalk = NULL;
-    CAnimBlendAssociation* pSkid = NULL;
     float partialBlend = 0.0f;
     float walkcycleBlend = 0.0f;
 
@@ -2017,9 +2002,6 @@ void CPed::PlayFootSteps()
         {
             CVector vec;
             float leftFootDown;
-            // unused
-            static float fWalkLeft;
-            static float fWalkRight;
 
             if (pWalk->GetAnimId() == ANIM_STD_WALK)
                 leftFootDown = 8.0f / 15.0f;
@@ -3136,8 +3118,6 @@ void CPed::PreRenderAfterTest()
 
         float fCamDistance = (TheCamera.GetPosition() - GetPosition()).Magnitude();
 
-        bool bVisibleForCamera = FALSE;
-
         if (fCamDistance < CAM_DISTANCE_NOT_VISIBLE)
         {
             CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
@@ -3505,7 +3485,6 @@ void CPed::SetPedPositionInCar()
     CVector vecLocalSeatPosition;
     CVector vecFinalPosition;
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
-    bool bFoundOldAnim = false; // unused
 
     CMatrix Matrix(m_pMyVehicle->GetMatrix());
     CMatrix Matrix2;

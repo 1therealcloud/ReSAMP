@@ -469,11 +469,6 @@ static sFilename WeaponFilenames[] = {
     {"fist", "fistm"}, {"siteM16", "siteM16m"}, {"siterocket", "siterocketm"}, {"radardisc", "radardiscA"}, {"radarRingPlane", "radarRingPlaneA"}, {"SkipIcon", "SkipIconA"},
 };
 
-// the distances CCamera::Init sets Cams[0]'s ground zooms from
-static const float MIN_REAL_GROUND_DIST = 1.85f;
-// CCamera::Init's m_fTargetCloseInDist is this less MIN_REAL_GROUND_DIST
-static const float INIT_TARGET_ZM_CLOSE_IN = 2.08378f;
-
 rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer);
 rw::World* LightsCreate(rw::World* world);
 void InitModelIndices();
@@ -1081,7 +1076,6 @@ void CTempColModels::Initialise()
 void cHandlingDataMgr::Initialise()
 {
     LoadHandlingData();
-    m_fCoefficientOfRestitution = 0.1f;
     m_fWheelFriction = 0.9f;
     m_aResistanceTable[RT_AIR] = 1.0f;
     m_aResistanceTable[RT_WATER] = 0.8f;
@@ -1587,7 +1581,6 @@ void cHandlingDataMgr::LoadHandlingData()
                         pHand->fCollisionDamageMultiplier = atof(token);
                         break;
                     case 30:
-                        pHand->nMonetaryValue = atoi(token);
                         break;
                     case 31:
                         sscanf(token, "%x", &pHand->mFlags);
@@ -1623,16 +1616,9 @@ void CPedStats::Initialise()
 
     for (uint16 i = 0; i < PEDSTAT_NUM; i++)
     {
-        ms_apPedStats[i].m_ePedStatType = PEDSTAT_PLAYER;
-        ms_apPedStats[i].m_fFleeDistance = 20.0f;
         ms_apPedStats[i].m_fMaxHeadingChange = 15.0f;
-        ms_apPedStats[i].m_nFear = 50;
         ms_apPedStats[i].m_nTemper = 50;
-        ms_apPedStats[i].m_nLawfulness = 50;
-        ms_apPedStats[i].m_nSexiness = 50;
-        ms_apPedStats[i].m_fAttackMult = 1.0f;
         ms_apPedStats[i].m_fDefendMult = 1.0f;
-        ms_apPedStats[i].m_nStatFlags = 0;
     }
 
     LoadPedStats();
@@ -1658,17 +1644,10 @@ void CPedStats::LoadPedStats()
 
         sscanf(pLine, "%s %f %f %d %d %d %d %f %f %d", aString, &fFleeDist, &fHeadingRate, &nFear, &nTemper, &nLawfulness, &nSexiness, &fAttackMult, &fDefendMult, &nFlags);
 
-        ms_apPedStats[i].m_ePedStatType = (ePedStats)i;
         strcpy(ms_apPedStats[i].m_sPedStatName, aString);
-        ms_apPedStats[i].m_fFleeDistance = fFleeDist;
         ms_apPedStats[i].m_fMaxHeadingChange = fHeadingRate;
-        ms_apPedStats[i].m_nFear = nFear;
         ms_apPedStats[i].m_nTemper = nTemper;
-        ms_apPedStats[i].m_nLawfulness = nLawfulness;
-        ms_apPedStats[i].m_nSexiness = nSexiness;
-        ms_apPedStats[i].m_fAttackMult = fAttackMult;
         ms_apPedStats[i].m_fDefendMult = fDefendMult;
-        ms_apPedStats[i].m_nStatFlags = nFlags;
 
         i++;
     }
@@ -1788,9 +1767,6 @@ void CCamera::Init()
     TheCamera.InitialiseScriptableComponents();
 
     m_bPlayerWasOnBike = false;
-    m_1rstPersonRunCloseToAWall = false;
-    m_fPositionAlongSpline = 0.0f;
-    m_bCameraJustRestored = false;
     Cams[0].Init();
     Cams[1].Init();
     Cams[2].Init();
@@ -1799,10 +1775,6 @@ void CCamera::Init()
     m_bEnable1rstPersonCamCntrlsScript = false;
     m_bAllow1rstPersonWeaponsCamera = false;
 
-    m_bVehicleSuspenHigh = false;
-
-    Cams[0].m_fMinRealGroundDist = MIN_REAL_GROUND_DIST;
-    Cams[0].m_fTargetCloseInDist = INIT_TARGET_ZM_CLOSE_IN - MIN_REAL_GROUND_DIST;
     Cams[0].m_fTargetZoomGroundOne = -0.55f;
     Cams[0].m_fTargetZoomGroundTwo = 1.5f;
     Cams[0].m_fTargetZoomGroundThree = 3.6f;
@@ -1810,7 +1782,6 @@ void CCamera::Init()
     Cams[0].m_fTargetZoomTwoZExtra = -0.1f;
     Cams[0].m_fTargetZoomTwoInteriorZExtra = 0.0f;
     Cams[0].m_fTargetZoomThreeZExtra = -0.07f;
-    Cams[0].m_fTargetZoomZCloseIn = 0.90040702f;
 
     m_bMoveCamToAvoidGeom = false;
     ClearPlayerWeaponMode();
@@ -1819,16 +1790,9 @@ void CCamera::Init()
     Cams[0].CamTargetEntity = NULL;
     Cams[1].CamTargetEntity = NULL;
     Cams[2].CamTargetEntity = NULL;
-    Cams[0].m_fCamBufferedHeight = 0.0f;
-    Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
-    Cams[1].m_fCamBufferedHeight = 0.0f;
-    Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
     Cams[0].m_bCamLookingAtVector = false;
     Cams[1].m_bCamLookingAtVector = false;
     Cams[2].m_bCamLookingAtVector = false;
-    Cams[0].SetPlayerVelocityFor1stPerson(0.0f);
-    Cams[1].SetPlayerVelocityFor1stPerson(0.0f);
-    Cams[2].SetPlayerVelocityFor1stPerson(0.0f);
 
     m_bHeadBob = false;
     m_fFractionInterToStopMoving = 0.25f;
@@ -1850,11 +1814,8 @@ void CCamera::Init()
     m_bUseNearClipScript = false;
 
     m_vecDoingSpecialInterPolation = false;
-    m_bAboveGroundTrainNodesLoaded = false;
-    m_bBelowGroundTrainNodesLoaded = false;
 
     m_WideScreenOn = false;
-    m_fFOV_Wide_Screen = 0.0f;
     m_bRestoreByJumpCut = false;
     m_nCarZoom = ZOOM_TWO;
     m_nPedZoom = ZOOM_TWO;
@@ -1875,9 +1836,7 @@ void CCamera::Init()
         REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
     }
 
-    m_bInitialNodeFound = false;
     m_ScreenReductionPercentage = 0.0f;
-    m_ScreenReductionSpeed = 0.0f;
     m_WideScreenOn = false;
     m_bWantsToSwitchWidescreenOff = false;
     WorldViewerBeingUsed = false;
@@ -1895,7 +1854,6 @@ void CCamera::Init()
         m_fMouseAccelVertical = 0.0015f;
     }
 
-    m_bStartingSpline = false;
     m_iTypeOfSwitch = TRANS_INTERPOLATION;
     m_bUseScriptZoomValuePed = false;
     m_bUseScriptZoomValueCar = false;
@@ -1911,13 +1869,9 @@ void CCamera::Init()
 
     GetMatrix().SetScale(1.0f);
     m_bTargetJustBeenOnTrain = false;
-    m_bInitialNoNodeStaticsSet = false;
-    m_uiLongestTimeInMill = 5000;
     m_uiTimeLastChange = 0;
 
     m_bIdleOn = false;
-    m_uiTimeWeLeftIdle_StillNoInput = 0;
-    m_uiTimeWeEnteredIdle = 0;
 
     LODDistMultiplier = 1.0f;
     // SetCamDirectlyBehind written out
@@ -2170,22 +2124,6 @@ void CStreaming::ReadIniFile()
         {
             CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = atof(pToken2);
         }
-        else if (!CGeneral::faststricmp(pToken1, "pe_leftx"))
-        {
-            CPostEffects::m_colourLeftUOffset = atoi(pToken2);
-        }
-        else if (!CGeneral::faststricmp(pToken1, "pe_rightx"))
-        {
-            CPostEffects::m_colourRightUOffset = atoi(pToken2);
-        }
-        else if (!CGeneral::faststricmp(pToken1, "pe_topy"))
-        {
-            CPostEffects::m_colourTopVOffset = atoi(pToken2);
-        }
-        else if (!CGeneral::faststricmp(pToken1, "pe_bottomy"))
-        {
-            CPostEffects::m_colourBottomVOffset = atoi(pToken2);
-        }
         else if (!CGeneral::faststricmp(pToken1, "pe_bRadiosity"))
         {
             CPostEffects::m_bRadiosity = atoi(pToken2) != 0;
@@ -2231,7 +2169,6 @@ void CWeaponInfo::Initialise()
         aWeaponInfo[i].m_nAimOffsetIndex = 0;
         aWeaponInfo[i].m_nFlags = 0;
         aWeaponInfo[i].m_defaultCombo = MCOMBO_UNARMED_1;
-        aWeaponInfo[i].m_nCombosAvailable = 1;
     }
 
     for (int32 i = 0; i < NUM_WEAPON_AIM_OFFSETS; i++)
@@ -2301,7 +2238,6 @@ void CWeaponInfo::LoadWeaponData()
             aWeaponInfo[WeaponType].m_modelId2 = nModelId2;
             aWeaponInfo[WeaponType].m_nWeaponSlot = nSlot;
 
-            aWeaponInfo[WeaponType].m_nCombosAvailable = nNumCombos;
             aWeaponInfo[WeaponType].m_defaultCombo = CTaskSimpleFight::GetComboType(aComboName);
 
             aWeaponInfo[WeaponType].m_nFlags = nFlags;

@@ -218,7 +218,6 @@ public:
     CVector m_normal;
     int16 m_LastMapReadX;
     int16 m_LastMapReadY;
-    float m_LastMapReadResultZ;
     float m_roofHeight;
     CVector m_lastPosition;
     uint32 m_OnScreenTestTime;
@@ -258,8 +257,6 @@ public:
     static C3dMarker m_aMarkerArray[MAX_NUM_3DMARKERS];
     static int32 NumActiveMarkers;
     static rw::RGBA m_colDiamond;
-    // unread
-    static CRGBA m_colDiamondMat;
     static float m_angleDiamond;
     static void Init();
     static void Shutdown();

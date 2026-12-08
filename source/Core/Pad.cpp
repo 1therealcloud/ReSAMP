@@ -32,7 +32,6 @@ CKeyboardState CPad::NewKeyState;
 CKeyboardState CPad::OldKeyState;
 CKeyboardState CPad::TempKeyState;
 bool CPad::m_bMapPadOneToPadTwo = false;
-bool CPad::m_bDebugCamPCOn = false;
 bool CPad::bInvertLook4Pad = false;
 bool CPad::bSniperAllowMovement = false;
 
@@ -1581,7 +1580,6 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
         bDisablePlayerFireWeaponWithL1 = false;
         bDisablePlayerCycleWeapon = false;
         bDisablePlayerJump = false;
-        bDisablePlayerDisplayVitalStats = false;
     }
 
     JustOutOfFrontEnd = 0;
@@ -1651,7 +1649,6 @@ void CPad::Initialise()
     }
 
     SetMapPadOneToPadTwo(false);
-    SetDebugCamPC(false);
 }
 
 void CPad::UpdatePads()

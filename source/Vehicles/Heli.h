@@ -22,9 +22,6 @@ struct HeliSearchLight
     CVector vecEllipseSide;
 };
 
-// a new heli's lowest flight height, desired height and least height above the terrain. Real name unknown: Android
-// has the literal
-#define HELI_DEFAULT_FLIGHT_HEIGHT 10.0f
 // the search lights a frame draws, and the search light's history of its target's place, sampled every
 // HELI_SEARCHLIGHT_SAMPLE_TIME ms. Real names unknown: Android has the literals
 #define MAX_HELI_SEARCHLIGHTS 4
@@ -63,21 +60,17 @@ public:
     float m_fEngineSpeed;                                  // 0x99c
     float m_fMainRotorAngle;                               // 0x9a0
     float m_fRearRotorAngle;                               // 0x9a4
-    float m_LowestFlightHeight;                            // 0x9a8
-    float m_DesiredHeight;                                 // 0x9ac
-    float m_MinHeightAboveTerrain;                         // 0x9b0
-    float m_FlightDirection;                               // 0x9b4
-    float m_OldSearchLightX[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9c0
-    float m_OldSearchLightY[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9d8
-    uint32 m_LastSearchLightSample;                        // 0x9f0
-    float m_SearchLightX;                                  // 0x9f4
-    float m_SearchLightY;                                  // 0x9f8
-    float m_SearchLightZ;                                  // 0x9fc
-    float m_LightBrightness;                               // 0xa00
-    FxSystem_c** m_GunflashFxPtrs;                         // 0xa0c
-    uint8 m_FiringRateMultiplier;                          // 0xa10
-    bool m_bSearchLightOn;                                 // 0xa11
-    float m_crashAndBurnTurnSpeed;                         // 0xa14
+    float m_OldSearchLightX[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9a8
+    float m_OldSearchLightY[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9c0
+    uint32 m_LastSearchLightSample;                        // 0x9d8
+    float m_SearchLightX;                                  // 0x9dc
+    float m_SearchLightY;                                  // 0x9e0
+    float m_SearchLightZ;                                  // 0x9e4
+    float m_LightBrightness;                               // 0x9e8
+    FxSystem_c** m_GunflashFxPtrs;                         // 0x9f4
+    uint8 m_FiringRateMultiplier;                          // 0x9f8
+    bool m_bSearchLightOn;                                 // 0x9f9
+    float m_crashAndBurnTurnSpeed;                         // 0x9fc
 
     CHeli(int, uint8);
     // the virtuals are in the order of _ZTV5CHeli

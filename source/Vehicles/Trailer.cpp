@@ -679,7 +679,6 @@ int32 CTrailer::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 
                     if (pEntity->GetIsTypeBuilding())
                     {
-                        pEntityWeAreOnForVisibilityCheck = pEntity;
                         m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
                         m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
                     }

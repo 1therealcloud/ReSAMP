@@ -233,7 +233,6 @@ static void DisableCollisionDamageEffect(CObject* pObj)
 {
     if (pObj->m_nCollisionDamageEffect)
     {
-        pObj->m_nStoredCollisionDamageEffect = pObj->m_nCollisionDamageEffect;
         pObj->m_nCollisionDamageEffect = D_EFFECT_NONE;
     }
 }
@@ -409,7 +408,6 @@ void CScriptWorld::InitMain()
 
     CreatePlayer(CVector(1505.07f, -892.11f, 58.73f));
     CWorld::Players[0].pPed->SetHeadingDeg(262.0f);
-    CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = TRUE;
 
     for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_mainEntryExitsOn); i++)
         CEntryExitManager::SetEnabledByName(s_mainEntryExitsOn[i], true);

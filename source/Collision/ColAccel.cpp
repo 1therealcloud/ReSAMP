@@ -16,7 +16,6 @@ int32 CColAccel::m_iNumColItems = 0;
 int32 CColAccel::m_iCachingColSize;
 CIplAccelItem* CColAccel::mp_caccIPLItems = NULL;
 int32 CColAccel::m_iNumIPLItems = 0;
-int32 CColAccel::m_iCachingIPLSize = 20000;
 int32 CColAccel::m_iNumSections = 0;
 int32* CColAccel::m_iSectionSize;
 IplDef* CColAccel::m_iplDefs;

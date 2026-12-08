@@ -101,7 +101,6 @@ void CPlaceName::Process()
     CPed* pPlayerPed;
     CVector PlayerPos;
     CZone* CurrNavZone;
-    bool bNewZone; // only ever stored: libGTASA's DWARF declares it, its location list 0 then 1 (the stores below)
 
     pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
     if (pPlayerPed->m_nPedFlags.bInVehicle)
@@ -117,7 +116,6 @@ void CPlaceName::Process()
     if (!CurrNavZone)
         Init();
 
-    bNewZone = FALSE;
     if (((CurrNavZone == pNavZone || CGame::currArea != AREA_MAIN_MAP) && pNavZone) || (CurrNavZone && pNavZone && CurrNavZone->TextLabel == pNavZone->TextLabel))
     {
         if (Timer > 0)
@@ -127,7 +125,6 @@ void CPlaceName::Process()
     {
         pNavZone = CurrNavZone;
         Timer = 250;
-        bNewZone = TRUE;
     }
 
     Display();

@@ -16,12 +16,8 @@ public:
     CTrainDoor();
     float fMaxTrans;
     float fMinTrans;
-    bool bPositive;
     uint8 m_nDoorState;
-    uint8 nAxes;
     float m_fTrans;
-    float m_fPrevTrans;
-    float m_fTransVel;
     void Open(float fRatio);
     float RetDoorTransVel() const;
     float RetDoorTrans() const

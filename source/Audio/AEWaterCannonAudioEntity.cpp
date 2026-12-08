@@ -90,14 +90,12 @@ void CAEWaterCannonAudioEntity::ClearSplashInfo()
 {
     m_bCurrentlySplashing = false;
     m_vSplashPosition = CVector(0.0f, 0.0f, 0.0f);
-    m_fSplashStrength = 0.0f;
 }
 
 void CAEWaterCannonAudioEntity::SetSplashInfo(CVector vPosition, float fStrength)
 {
     m_bCurrentlySplashing = true;
     m_vSplashPosition = vPosition;
-    m_fSplashStrength = fStrength;
 }
 
 void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(bool bPlaying, int16 SoundType, int16 SlotID, int16 SoundID, float fFrequency, float fVolume, CVector vPosition,

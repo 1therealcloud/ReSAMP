@@ -635,7 +635,6 @@ class CTaskSimpleJetPack : public CTaskSimple
     float m_fLegTwist;
     float m_fLegSwingFwdSpeed;
     float m_fLegSwingSideSpeed;
-    float m_fLegTwistSpeed;
     CVector m_vecOldSpeed;
     float m_fOldHeading;
     rw::Clump* m_pJetPackClump;

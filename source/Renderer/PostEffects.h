@@ -42,10 +42,6 @@ public:
     static float SCREEN_EXTRA_MULT_CHANGE_RATE;
     static float SCREEN_EXTRA_MULT_BASE_CAP;
     static float SCREEN_EXTRA_MULT_BASE_MULT;
-    static int32 m_colourLeftUOffset;
-    static int32 m_colourRightUOffset;
-    static int32 m_colourTopVOffset;
-    static int32 m_colourBottomVOffset;
     static bool m_bRadiosity;
     static bool m_waterEnable;
     struct imf
@@ -60,21 +56,19 @@ public:
         float fFrontBufferU2;               // 0x1c
         float fFrontBufferV2;               // 0x20
         rw::RWDEVICE::Im2DVertex triangle[3];            // 0x24
-        float uMinTri;                      // 0x78
-        float uMaxTri;                      // 0x7c
-        float vMinTri;                      // 0x80
-        float vMaxTri;                      // 0x84
-        rw::RWDEVICE::Im2DVertex quad[6];                // 0x88
-        rw::BlendFunction blendSrc;            // 0x130
-        rw::BlendFunction blendDst;            // 0x134
-        rw::bool32 bFog;                         // 0x138
-        rw::CullMode cullMode;                 // 0x13c
-        rw::bool32 bZTest;                       // 0x140
-        rw::bool32 bZWrite;                      // 0x144
-        uint32 shadeMode;                    // 0x148, unused: librw has no shade mode
-        rw::bool32 bVertexAlpha;                 // 0x14c
-        rw::Texture::Addressing textureAddress; // 0x150
-        rw::Texture::FilterMode textureFilter;   // 0x154
+        float vMinTri;                      // 0x78
+        float vMaxTri;                      // 0x7c
+        rw::RWDEVICE::Im2DVertex quad[6];                // 0x80
+        rw::BlendFunction blendSrc;            // 0x128
+        rw::BlendFunction blendDst;            // 0x12c
+        rw::bool32 bFog;                         // 0x130
+        rw::CullMode cullMode;                 // 0x134
+        rw::bool32 bZTest;                       // 0x138
+        rw::bool32 bZWrite;                      // 0x13c
+        uint32 shadeMode;                    // 0x140, unused: librw has no shade mode
+        rw::bool32 bVertexAlpha;                 // 0x144
+        rw::Texture::Addressing textureAddress; // 0x148
+        rw::Texture::FilterMode textureFilter;   // 0x14c
     };
     static CPostEffects::imf ms_imf;
     static void FilterFX_StoreAndSetDayNightBalance();
@@ -138,7 +132,6 @@ public:
     static int32 m_HeatHazeFXRenderSizeX;
     static int32 m_HeatHazeFXRenderSizeY;
     static float m_fInfraredVisionFilterRadius;
-    static int32 m_SpeedFXAlpha;
     static bool m_bHeatHazeMaskModeTest;
     static bool m_bRadiosityLinearFilter;
     static bool m_bRadiosityStripCopyMode;
@@ -155,15 +148,6 @@ private:
     static bool m_bColorEnable;
 
 public:
-    static bool m_bSpeedFX;
-    static bool m_bSpeedFXUserFlag;
-    static bool m_bSpeedFXUserFlagCurrentFrame;
-    static bool m_bSpeedFXTestMode;
-    static float m_fSpeedFXManualSpeedCurrentFrame;
-    static void SpeedFXDisableForThisFrame()
-    {
-        m_bSpeedFXUserFlagCurrentFrame = false;
-    }
     static rw::RGBA m_NightVisionMainCol;
     static int32 m_NightVisionGrainStrength;
     static rw::RGBA m_InfraredVisionCol;
@@ -188,19 +172,6 @@ private:
     static float m_yoffset;
 
 public:
-    // Android's, which PC's code doesn't read: the original has their values in PostEffects.cpp's .data
-    static bool m_bSeamRemover;
-    static int32 m_SeamRemoverMode;
-    static int32 m_SeamRemoverShiftBottomRight;
-
-private:
-    static int32 m_hilightStrength;
-    static int32 m_hilightScale;
-    static int32 m_hilightOffset;
-
-public:
-    static int32 m_smokeyStrength;
-    static int32 m_smokeyDistance;
     // Android's too, unused on PC, declared for the count-fragile functions of Camera.cpp and Init_overlay.cpp, which
     // read this header: with the eight above alone 51b850 and 5bd830 differ, and with these all five match (the
     // number of declarations here swept with try-func.py, docs/journal/2026-11-19-2219-dat4-*)
@@ -222,16 +193,6 @@ public:
     static void HeatHaze(bool);
     static void FlashBang(int32);
     static void SmokeyFilter(int32);
-    static bool m_bSeamRemoverSeamSearchMode;
-    static bool m_bSeamRemoverDebugMode;
-    static int32 m_SeamRemoverShiftTopLeft;
-
-private:
-    static bool m_bHilightEnable;
-    static bool m_hilightMblur;
-
-public:
-    static bool m_smokeyEnable;
 
 private:
     static int32 m_defScreenXPosn;
@@ -245,6 +206,4 @@ public:
     // libGTASA's DWARF declares this (PostEffects.h:689); no libGTASA unit defines it: a payment (#2103)
     static void SetDMAPkt(void*);
 
-private:
-    static void* m_pDmaPkt;
 };

@@ -187,7 +187,6 @@ private:
 class CTaskSimpleAchieveHeading : public CTaskSimple
 {
 public:
-    static const float ms_fHeadingChangeRateFrac;
     static const float ms_fHeadingTolerance;
 
 private:

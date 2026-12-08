@@ -41,8 +41,6 @@ struct CommonSize
     HeapFreeBlockDesc m_startBlock; // 0x0
     HeapFreeBlockDesc m_endBlock;   // 0x18
     int32 m_size;                   // 0x30
-    int32 m_count;                  // 0x34
-    int32 m_free;                   // 0x38
     void Init(int32 size);
     HeapBlockDesc* Malloc();
     void Free(HeapFreeBlockDesc* pData);
@@ -58,8 +56,7 @@ class CMemoryHeap
     HeapFreeBlockDesc m_endFreeBlock;   // 0x20
     CommonSize* m_pCommonSizes;         // 0x38
     bool m_restrictMemoryMove;          // 0x3c
-    int32 m_memUsed;                    // 0x40
-    int32 m_id;                         // 0x44
+    int32 m_id;                         // 0x40
 
 public:
     CMemoryHeap();
@@ -99,7 +96,6 @@ private:
     HeapFreeBlockDesc* AppendFreeBlocks(HeapFreeBlockDesc* pBlock);
     void FillInBlockData(HeapBlockDesc* pBlock, HeapBlockDesc* pNextBlock, const size_t size);
     void RegisterMalloc(HeapBlockDesc* pBlock);
-    void RegisterFree(HeapFreeBlockDesc* pBlock);
     char* MoveHeapBlock(HeapFreeBlockDesc* pNewBlock, HeapBlockDesc* pOldBlock);
     HeapFreeBlockDesc* WhereShouldMemoryMove(void* pMem);
 

@@ -21,7 +21,6 @@ void CAEFrontendAudioEntity::Reset()
     m_LastPartMissionCompleteEventFrame = 0;
     m_LastBulletPassEventFrame = 0;
     m_BulletPassCount = 0;
-    m_nLastRetuneSoundID = -1;
 
     AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_SCANNER_NOISE_START, this);
 }

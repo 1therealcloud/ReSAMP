@@ -56,7 +56,6 @@ class FxEmitterBP_c : public FxPrimBP_c
 
     uint16 m_lodStart_ui16;
     uint16 m_lodEnd_ui16;
-    bool m_hasFlatFxInfo;
     bool m_hasHeatHazeFxInfo;
 
 public:

@@ -230,21 +230,17 @@ public:
 
 private:
     CVehicleStructure* m_pStructure; // 0x58
-    rw::Material* m_firstColour[49];   // 0x5c
-    rw::Material* m_secondColour[33];  // 0x120
-    rw::Material* m_thirdColour[17];   // 0x1a4
-    rw::Material* m_fourthColour[17];  // 0x1e8
     // 32 here by what's left for it, where Android has 64. CCarFXRenderer::RemapDirt's loop goes through 16 of them
-    rw::Material* m_aDirtMaterials[32];                                                // 0x22c
-    uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS]; // 0x2ac
-    uint8 m_numPossibleColours;                                                      // 0x2cc
-    uint8 m_lastColUsed;                                                             // 0x2cd
-    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];                                       // 0x2ce
-    int16 m_upgradeModels[18];                                                       // 0x2d2
+    rw::Material* m_aDirtMaterials[32];                                                // 0x05c
+    uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS]; // 0x0dc
+    uint8 m_numPossibleColours;                                                      // 0x0fc
+    uint8 m_lastColUsed;                                                             // 0x0fd
+    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];                                       // 0x0fe
+    int16 m_upgradeModels[18];                                                       // 0x102
     // texture dictionary slots here, where Android has the textures' names
-    int16 m_remaps[NUM_VEHICLE_REMAPS]; // 0x2f6
+    int16 m_remaps[NUM_VEHICLE_REMAPS]; // 0x126
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
-    char* m_animFileIndex; // 0x300
+    char* m_animFileIndex; // 0x130
 
     static rw::RGBA ms_vehicleColourTable[NUM_VEHICLE_COLOURS];
     static VehicleDesc ms_vehicleDescs[];

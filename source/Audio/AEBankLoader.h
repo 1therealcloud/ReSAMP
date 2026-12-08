@@ -70,14 +70,12 @@ protected:
     int16 m_nBankSlotCount;
     int16 m_nBankCount;
     int16 m_nSfxPakCount;
-    int16 m_lastBankSlotLoaded;
     bool m_bInitialised;
     uint32 field_18;
     char* field_1c;
     int32* field_20;
     tBankRequest field_24[50];
     int16 field_664;
-    int16 field_666;
     int16 field_668;
     int16 field_66a;
     int16 field_66c[60]; // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates

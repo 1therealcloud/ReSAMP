@@ -1797,7 +1797,6 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
                 pSphere = &pColDataA->m_pDiskArray[i];
                 bCollided = false;
                 float fDistanceSqr = 1.0e24f;
-                float fSuspensionDistSqr = 1.0e24f; // unused
                 float fCollisionDistSqr = 1.0e24f;
 
                 for (j = 0; j < nNoOfSphereIndicesB; j++)
@@ -1960,8 +1959,6 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
         sphereBoundB.m_fRadius = colModelB.GetBoundSphere().m_fRadius;
         sphereBoundB.m_vecCentre = matBA * colModelB.GetBoundSphere().m_vecCentre;
 
-        // unused
-        CColTrianglePlane* pPlanesA = NULL;
         if (pColDataA->m_nNoOfTriangles)
         {
             CalculateTrianglePlanes(&colModelA);
@@ -2176,8 +2173,6 @@ bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox* pBox, C
     static CEntity* gpLastSittingOnEntity = NULL;
     static int32 gFramesSittingOnTimeOut = 0;
     static int32 gFramesToConsiderSittingOnStillTrue = 30;
-
-    CEntity* pLastSittingOnEntity = gpLastSittingOnEntity;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {

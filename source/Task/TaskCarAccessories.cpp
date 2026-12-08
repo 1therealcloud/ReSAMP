@@ -1324,7 +1324,7 @@ void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector& vT
 
 CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility) :
     CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_pTargetVehicle(pTargetVehicle), m_iTargetDoor(iTargetDoor), m_pUtility(pUtility), m_bWarpingInToCar(false),
-    m_nDoorFlagsToClear(0), m_nNumGettingInToClear(0)
+    m_nDoorFlagsToClear(0)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
@@ -1369,11 +1369,10 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* pPed)
     }
     if (m_bWarpingInToCar)
         pPed->SetPosition(m_pTargetVehicle->GetPosition());
-    bool bAddedToCar;
     if (iSeat != -1)
-        bAddedToCar = m_pTargetVehicle->AddPassenger(pPed, (uint8)iSeat);
+        m_pTargetVehicle->AddPassenger(pPed, (uint8)iSeat);
     else
-        bAddedToCar = m_pTargetVehicle->AddPassenger(pPed);
+        m_pTargetVehicle->AddPassenger(pPed);
     pPed->UpdateStatEnteringVehicle();
     pPed->SetMoveState(PEDMOVE_NONE);
     pPed->SetMoveAnim();
@@ -1384,8 +1383,6 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* pPed)
     pPed->SetPedState(PED_DRIVING);
     if (m_nDoorFlagsToClear)
         m_pTargetVehicle->ClearGettingInFlags(m_nDoorFlagsToClear);
-    if (m_nNumGettingInToClear)
-        m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInToClear;
     // sa-mp: keep the weapon in the vehicle (no RemoveWeaponWhenEnteringVehicle)
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus)
         pPed->m_nPedFlags.bRenderPedInCar = false;
@@ -1400,8 +1397,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* pPed)
 }
 
 CTaskSimpleCarSetPedInAsDriver::CTaskSimpleCarSetPedInAsDriver(CVehicle* pTargetVehicle, CTaskUtilityLineUpPedWithCar* pUtility) :
-    CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_pTargetVehicle(pTargetVehicle), m_pUtility(pUtility), m_bWarpingInToCar(false), m_nDoorFlagsToClear(0),
-    m_nNumGettingInToClear(0)
+    CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_pTargetVehicle(pTargetVehicle), m_pUtility(pUtility), m_bWarpingInToCar(false), m_nDoorFlagsToClear(0)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
@@ -1447,8 +1443,6 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
     m_pTargetVehicle->SetStatus(STATUS_PLAYER);
     if (m_nDoorFlagsToClear)
         m_pTargetVehicle->ClearGettingInFlags(m_nDoorFlagsToClear);
-    if (m_nNumGettingInToClear)
-        m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInToClear;
     CCarEnterExit::RemoveGetInAnims(*pPed);
     CCarEnterExit::AddInCarAnim(*m_pTargetVehicle, pPed, true);
     // sa-mp: keep the weapon in the vehicle (no RemoveWeaponWhenEnteringVehicle)
@@ -1600,7 +1594,7 @@ void CTaskSimpleCarGetOut::FinishAnimCarGetOutCB(CAnimBlendAssociation* pAnim, v
 
 CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility) :
     CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_pTargetVehicle(pTargetVehicle), m_fStartCarSpeed(0.0f), m_iTargetDoor(iTargetDoor), m_nDoorFlagsToClear(0),
-    m_nNumGettingInToClear(0), m_pUtility(pUtility)
+    m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
     {
@@ -1676,7 +1670,6 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* pPed)
     {
         CTaskSimpleCarSetPedOut taskSetPedOut(m_pTargetVehicle, m_iTargetDoor, true);
         taskSetPedOut.SetDoorFlagsToClear(m_nDoorFlagsToClear);
-        taskSetPedOut.SetNumGettingInToClear(m_nNumGettingInToClear);
         taskSetPedOut.ProcessPed(pPed);
         CCarEnterExit::RemoveCarSitAnim(*pPed);
         if (m_pTargetVehicle->GetMatrix().GetUp().z < 0.0f)
@@ -1811,7 +1804,7 @@ bool CTaskSimpleCarForcePedOut::ProcessPed(CPed* pPed)
 
 CTaskSimpleCarSetPedOut::CTaskSimpleCarSetPedOut(CVehicle* pTargetVehicle, const int iTargetDoor, const bool bSwitchOffEngine) :
     CTaskSimple(), m_pTargetVehicle(pTargetVehicle), m_iTargetDoor(iTargetDoor), m_bSwitchOffEngine(bSwitchOffEngine), m_bWarpingOutOfCar(false), m_bFallingOutOfCar(false),
-    m_bKnockedOffBike(false), m_nDoorFlagsToClear(0), m_nNumGettingInToClear(0)
+    m_bKnockedOffBike(false), m_nDoorFlagsToClear(0)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
@@ -1887,7 +1880,6 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed* pPed, CVehicle* pV
 bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pPed)
 {
     CVector vecNewPosition;
-    bool bAlreadySetMoveState = false; // unused
     pPed->SetUsesCollision(true);
     pPed->m_nPedFlags.bInVehicle = false;
     pPed->UpdateStatLeavingVehicle();
@@ -1901,8 +1893,6 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pPed)
     {
         if (m_nDoorFlagsToClear)
             m_pTargetVehicle->ClearGettingOutFlags(m_nDoorFlagsToClear);
-        if (m_nNumGettingInToClear)
-            m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInToClear;
         if (pPed->m_pMyVehicle->pDriver == pPed)
         {
             pPed->m_pMyVehicle->RemoveDriver(!m_bSwitchOffEngine);
@@ -2207,7 +2197,6 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* pPed)
         return true;
     if (!m_pTargetVehicle)
         return true;
-    const int nFlagForMyDoor = CCarEnterExit::ComputeDoorFlag(*m_pTargetVehicle, m_iTargetDoor, true);
     if (m_pTargetVehicle->pDriver == pPed)
     {
         m_pTargetVehicle->RemoveDriver(true);

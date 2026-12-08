@@ -482,7 +482,6 @@ protected:
     int32 m_time;
     int32 m_blendTime;
     IKChain_c* m_pIKChain;
-    int16 m_slotID;
     int16 m_pivotBoneTag;
     int16 m_effectorBoneTag;
     rw::V3d m_effectorVec;

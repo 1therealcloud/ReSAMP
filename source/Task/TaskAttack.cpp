@@ -958,7 +958,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
         }
     }
 
-    pPed->m_vecWeaponPrevPos = vec;
     return false;
 }
 
@@ -1135,9 +1134,6 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
 
     if (m_pTargetEntity == NULL)
     {
-        // bDeadPed and bLivePed are unused: libGTASA's DWARF (1734/1735, const 0)
-        bool bDeadPed = false;
-        bool bLivePed = false;
         float fHeading = 0.0f;
         float fHeadingDiff = 0.0f;
         CVector vecDelta;
@@ -2692,7 +2688,6 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(float fAbortRange, int8 Frequency
     m_nFakeShootDirn = -1;
     m_nAttackTimer = -1;
     m_nLOSCheckTime = 0;
-    m_nLOSBlocked = true;
     m_pAnim = NULL;
     m_nRequiredAnim = ANIM_STD_NUM;
     m_nRequiredAnimGroup = ANIM_STD_PED;

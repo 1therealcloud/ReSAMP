@@ -307,8 +307,6 @@ void CTrainDoor::Open(float fRatio)
 {
     float fTransWhenFullyOpen;
 
-    m_fPrevTrans = m_fTrans;
-
     if (CMaths::Abs(fMinTrans) > CMaths::Abs(fMaxTrans))
         fTransWhenFullyOpen = fMinTrans;
     else

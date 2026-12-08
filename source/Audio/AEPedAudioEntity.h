@@ -28,7 +28,6 @@ class CAEPedAudioEntity : public CAEAudioEntity
     CAESound* m_pJetPackRoarSound;
     CAETwinLoopSoundEntity m_ShirtFlapTwinLoopSound;
     CAESound* m_pWindRushSound;
-    float m_fCurrentWindRushVolume;
     float m_fCurrentShirtFlapVolume;
 
 public:

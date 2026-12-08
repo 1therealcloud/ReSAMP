@@ -303,7 +303,6 @@ void CStreaming::ReInit()
 void CStreaming::Update()
 {
     ZoneScoped;
-    bool bOnSubway = false; // the DWARF's const 0 (unused)
 
     if (TIMER_PAUSED)
         return;
@@ -1206,7 +1205,6 @@ void CStreaming::RequestModelStream(int32 ch)
     bool bIsLoadingLargeFile = false;
     // bOnHardDrive and bCopyToHardDrive are unused: libGTASA's DWARF (2589/2590, const 0)
     bool bOnHardDrive = false;
-    bool bCopyToHardDrive = false;
     int32 aIndex[NUM_STREAMING_CHANNEL_MODELS];
     int32 numIndex = 0;
 

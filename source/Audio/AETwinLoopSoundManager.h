@@ -14,8 +14,6 @@ class CAETwinLoopSoundEntity : private CAEAudioEntity
     int16 m_SecondSoundID;
     CAEAudioEntity* m_pAudioEntity;
     uint16 m_bCurrentlyInUse;
-    int16 m_nFirstLength;
-    int16 m_nSecondLength;
     uint16 m_MinSwapTime;
     uint16 m_MaxSwapTime;
     uint32 m_SwapTime;

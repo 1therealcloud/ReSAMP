@@ -20,8 +20,6 @@ void CommonSize::Init(int32 size)
     m_startBlock.m_pNextFreeBlock = &m_endBlock;
     m_endBlock.m_pPrevFreeBlock = &m_startBlock;
     m_size = size;
-    m_count = 0;
-    m_free = 0;
 }
 
 HeapBlockDesc* CommonSize::Malloc()
@@ -30,18 +28,15 @@ HeapBlockDesc* CommonSize::Malloc()
 
     if (pFreeBlock != &m_endBlock)
     {
-        m_free--;
         pFreeBlock->RemoveHeapFreeBlock();
         return &pFreeBlock->hb;
     }
-    m_count++;
     return NULL;
 }
 
 void CommonSize::Free(HeapFreeBlockDesc* pData)
 {
     m_startBlock.InsertHeapFreeBlock(pData);
-    m_free++;
 }
 
 void HeapFreeBlockDesc::InsertHeapFreeBlock(HeapFreeBlockDesc* pBlock)
@@ -78,7 +73,6 @@ CMemoryHeap::CMemoryHeap() : m_pHeap(NULL) {}
 
 void CMemoryHeap::Init(void* pBuffer, size_t size, bool bIncludeCommonSizes)
 {
-    m_memUsed = 0;
     m_id = -1;
     m_restrictMemoryMove = true;
 
@@ -226,7 +220,6 @@ void CMemoryHeap::Free(void* pMem)
 
     HeapFreeBlockDesc* pDesc = GetHeapFreeBlockFromMemPtr(pMem);
 
-    RegisterFree(pDesc);
     pDesc->hb.isAllocated = false;
 
     pDesc = AppendFreeBlocks(pDesc);
@@ -254,7 +247,6 @@ void* CMemoryHeap::Realloc(void* pMem, size_t size)
 
     if (size <= pDesc->blockSize)
     {
-        RegisterFree((HeapFreeBlockDesc*)pDesc);
         FillInBlockData(pDesc, GetNextHeapBlock(pDesc), size);
         return pMem;
     }
@@ -269,7 +261,6 @@ void* CMemoryHeap::Realloc(void* pMem, size_t size)
         if (pDesc->blockSize + pNextDesc->blockSize + sizeof(HeapBlockDesc) >= size)
         {
             pNextFreeDesc->RemoveHeapFreeBlock();
-            RegisterFree((HeapFreeBlockDesc*)pDesc);
             FillInBlockData(pDesc, pNextNextDesc, size);
             return pMem;
         }
@@ -321,12 +312,6 @@ void CMemoryHeap::RegisterMalloc(HeapBlockDesc* pBlock)
 {
     pBlock->isAllocated = true;
     pBlock->refId = m_id;
-    m_memUsed += (uint32)(pBlock->blockSize + sizeof(HeapBlockDesc));
-}
-
-void CMemoryHeap::RegisterFree(HeapFreeBlockDesc* pBlock)
-{
-    m_memUsed -= (uint32)(pBlock->hb.blockSize + sizeof(HeapBlockDesc));
 }
 
 void ScratchPadMemcpy(void* dest, void* src, size_t size)

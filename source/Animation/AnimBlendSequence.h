@@ -42,11 +42,11 @@ protected:
         uint16 m_bitsFlag;
         struct
         {
-            uint16 m_bKeyFramesHaveRotation : 1;
-            uint16 m_bKeyFramesHaveTranslation : 1;
-            uint16 m_bKeyFramesCompressed : 1;
+            uint16 : 1;
+            uint16 : 1;
+            uint16 : 1;
             uint16 m_bKeyFramesInBlock : 1;
-            uint16 m_bHasBoneTag : 1;
+            uint16 : 1;
         };
     };
     int16 m_iNumKeyFrames;

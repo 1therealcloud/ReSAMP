@@ -66,10 +66,6 @@ public:
     static CVector ms_vecPedBedRAnimOffset;
     static CVector ms_vecPedDeskAnimOffset;
     static CVector ms_vecPedChairAnimOffset;
-    static const float ms_fSmallTurnAmount;
-    static const float ms_fMinSpeedPlayerCanStepOutCar;
-    static const float ms_fMinSpeedPlayerCanJumpOutCar;
-    static const float ms_fMaxSpeed_CanDragPedOut;
     static const float ms_fMaxSpeed_PlayerCanDragPedOut;
     static float ms_fPlayerMinQuitTime;
     static bool GetNearestCarPassengerDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor, const bool bRequireSeatNotBeingUsed,

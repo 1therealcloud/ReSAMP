@@ -77,8 +77,6 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData* pHand)
     pHand->Transmission.m_fMaxVelocity *= GAME_VELOCITY_CONST;
     pHand->fBrakeDeceleration *= GAME_ACCELERATION_CONST;
 
-    pHand->fOneOverMass = 1.0f / pHand->fMass;
-
     pHand->fBuoyancyConstant = pHand->fMass * 0.008f * 100.0f / pHand->nPercentSubmerged;
 
     pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * HANDLING_COLLISION_DAMAGE_MASS / pHand->fMass;

@@ -42,8 +42,6 @@ static const float DEFAULT_PICKUP_ATTACH_TIME = 0.6f;
 static const float DEFAULT_PICKUP_ATTACH_TIME_05 = 8.0f / 30.0f;
 static const float DEFAULT_PICKUP_ATTACH_TIME_105 = 0.2f;
 
-const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
-
 static const float DUCK_MIN_MOVE_SPEED = 0.6f;
 
 CTaskSimpleFacial::CTaskSimpleFacial(int32 type, int32 time) : CTaskSimple()

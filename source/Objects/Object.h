@@ -136,11 +136,10 @@ public:
     };
     CObject::CObjectFlags m_nObjectFlags; // 0x140
     uint8 m_nCollisionDamageEffect;       // 0x144
-    uint8 m_nStoredCollisionDamageEffect; // 0x145
-    uint8 KeepieUppyCounter;              // 0x146
-    int8 m_Garage;                        // 0x147
-    int8 LastDamagedWeaponType;           // 0x148
-    uint8 m_storedCollisionLighting;      // 0x149
+    uint8 KeepieUppyCounter;              // 0x145
+    int8 m_Garage;                        // 0x146
+    int8 LastDamagedWeaponType;           // 0x147
+    uint8 m_storedCollisionLighting;      // 0x148
     int16 m_nParentModelIndex;            // 0x14a
     uint8 m_colour1;                      // 0x14c
     uint8 m_colour2;                      // 0x14d
@@ -171,7 +170,6 @@ public:
     static uint16 nNoTempObjects;
     // a mission object back to a temporary one
     static void CleanUpThisObject(CObject* pObj);
-    static int16 nBodyCastHealth;
     static float fDistToNearestTree;
 
     CObject();
@@ -238,12 +236,9 @@ public:
     void GetEulerInverted(float* x, float* y, float* z);
 };
 
-// the object pool's slot, 0x19c bytes: CObject plus the removed CCutsceneObject's members, kept for the pool's stride
+// the object pool's slot
 class CObjectPoolSlot : public CObject
 {
-    void* m_pad17c;    // 0x17c
-    void* m_pad180;    // 0x180
-    float m_pad184[6]; // 0x184
 };
 
 bool IsObjectPointerValid(CObject* pObject);

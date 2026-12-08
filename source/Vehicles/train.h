@@ -110,12 +110,11 @@ public:
     };
     CTrainFlags m_nTrainFlags;        // 0x5b8
     uint8 TrainType;                  // 0x5c0
-    uint32 m_nDoorTimer;              // 0x5c4
-    int16 DoorState;                  // 0x5c8
-    CTrain* pLinkedToForward;   // 0x5d0
-    CTrain* pLinkedToBackward;  // 0x5d4
-    CDoor Door[MAX_DOORS];      // 0x5d8
-    rw::Frame* m_aTrainNodes[17]; // 0x668
+    int16 DoorState;                  // 0x5c4
+    CTrain* pLinkedToForward;   // 0x5cc
+    CTrain* pLinkedToBackward;  // 0x5d0
+    CDoor Door[MAX_DOORS];      // 0x5d4
+    rw::Frame* m_aTrainNodes[17]; // 0x664
 
     CTrain(int, uint8);
     // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round

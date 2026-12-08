@@ -12,7 +12,6 @@ class CAEFrontendAudioEntity : public CAEAudioEntity
 {
     bool m_bWakeupAmplifierEventTriggered;
     int8 m_nLoadingTrackIndex;
-    int16 m_nLastRetuneSoundID;
     int16 m_BulletPassCount;
     int16 m_BulletPassBank;
     uint32 m_LastPickupEventFrame;

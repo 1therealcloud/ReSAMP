@@ -110,7 +110,6 @@ class CCarMod
     int m_SelColour;
     // 10441 and 10442
     bool m_bSlot1;
-    bool m_bSlot2;
     // 10443
     int m_NumColourSlots;
     // 10084 and 10446

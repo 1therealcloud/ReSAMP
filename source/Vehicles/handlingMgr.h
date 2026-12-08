@@ -329,7 +329,6 @@ struct tHandlingData
 {
     tVehicleType nVehicleID;
     float fMass;
-    float fOneOverMass;
     float fTurnMass;
     float fDragCoeff;
     CVector CentreOfMass;
@@ -359,11 +358,11 @@ struct tHandlingData
         {
             uint32 bIsVan : 1;
             uint32 bIsBus : 1;
-            uint32 bIsLow : 1;
+            uint32 : 1;
             uint32 bIsBig : 1;
-            uint32 bReverseBonnet : 1;
-            uint32 bHangingBoot : 1;
-            uint32 bTailgateBoot : 1;
+            uint32 : 1;
+            uint32 : 1;
+            uint32 : 1;
             uint32 bNoswingBoot : 1;
             uint32 bNoDoors : 1;
             uint32 bTandemSeating : 1;
@@ -371,7 +370,6 @@ struct tHandlingData
     };
     uint32 hFlags;
     float fSeatOffsetDist;
-    uint32 nMonetaryValue;
     uint8 HeadLightType;
     uint8 RearLightType;
     uint8 AnimGroup;
@@ -448,7 +446,6 @@ struct tBoatHandlingData
 class cHandlingDataMgr
 {
 public:
-    float m_fCoefficientOfRestitution;
     float m_fWheelFriction;
     float m_aResistanceTable[RT_MAX];
     tHandlingData m_aHandlingData[VT_MAX];

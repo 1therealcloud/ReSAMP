@@ -53,14 +53,6 @@ static float LowCloudsX[NUM_LOW_CLOUDS] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f
 static float LowCloudsY[NUM_LOW_CLOUDS] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[NUM_LOW_CLOUDS] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
 
-float aUnusedCloudValues[113] = {0.0f,    60.0f,   72.0f,   48.0f,  21.0f,  12.0f,  9.0f,   -3.0f,  -8.4f,  -18.0f, -15.0f, -36.0f, -40.0f, -48.0f,  -60.0f,  -24.0f,  100.0f,
-                                 100.0f,  100.0f,  100.0f,  100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, -30.0f, -20.0f, 10.0f,  30.0f,  0.0f,    -100.0f, -100.0f, -100.0f,
-                                 -100.0f, -100.0f, -100.0f, 0.0f,   100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f,  100.0f,  100.0f,  100.0f,
-                                 100.0f,  100.0f,  100.0f,  -30.0f, 10.0f,  -25.0f, -5.0f,  28.0f,  -10.0f, 10.0f,  0.0f,   15.0f,  40.0f,  -100.0f, -100.0f, -100.0f, -100.0f,
-                                 -100.0f, -40.0f,  -20.0f,  0.0f,   10.0f,  30.0f,  35.0f,  0.0f,   2.0f,   1.0f,   0.0f,   0.3f,   0.7f,   1.4f,    1.7f,    0.24f,   0.7f,
-                                 1.3f,    1.6f,    1.0f,    1.2f,   0.3f,   0.7f,   1.4f,   0.0f,   0.1f,   0.5f,   0.4f,   0.55f,  0.75f,  1.0f,    1.4f,    1.7f,    2.0f,
-                                 2.0f,    2.3f,    1.9f,    2.4f,   2.0f,   2.0f,   1.5f,   1.2f,   1.7f,   1.5f,   2.1f};
-
 static float StarCoorsX[NUM_STAR_POSITIONS] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
 static float StarCoorsY[NUM_STAR_POSITIONS] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
 static float StarSizes[NUM_STAR_POSITIONS] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};

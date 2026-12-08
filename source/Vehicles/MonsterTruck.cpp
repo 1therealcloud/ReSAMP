@@ -355,7 +355,6 @@ int32 CMonsterTruck::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoi
 
                     if (pEntity->GetIsTypeBuilding())
                     {
-                        pEntityWeAreOnForVisibilityCheck = pEntity;
                         m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
                         m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
                     }

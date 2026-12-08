@@ -110,7 +110,6 @@ void CWeaponEffects::Render()
     rw::V3d ScreenCoords;
     CVector2D triPts[3], centre;
     float ScaleX, ScaleY;
-    static CEntity* pEntityTargetted;
     static uint32 TimeEntityFound;
     static float increment[2];
     static bool increFlag[2] = {true, true};

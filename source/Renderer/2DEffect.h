@@ -140,8 +140,6 @@ struct CPedQueueAttr
     rw::V3d m_useDir;
     rw::V3d m_forwardDir;
     uint8 m_type; // 0x24 in the union
-    uint8 m_interest;
-    uint8 m_lookAt;
     uint8 m_flags;
     char m_scriptName[PEDQUEUE_SCRIPT_NAME_LENGTH];
 };

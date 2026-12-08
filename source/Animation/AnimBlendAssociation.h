@@ -140,22 +140,22 @@ class CAnimBlendAssociation
         uint16 m_bitsFlag;
         struct
         {
-            uint16 m_bRunning : 1;
-            uint16 m_bRepeat : 1;
-            uint16 m_bDeleteFadedOut : 1;
-            uint16 m_bFadeOutWhenDone : 1;
-            uint16 m_bPartial : 1;
-            uint16 m_bMovement : 1;
-            uint16 m_bCanExtractVelocity : 1;  // ABA_FLAG_CANEXTRACTVELOCITY (was m_bUnknown40)
-            uint16 m_bCanExtractXVelocity : 1; // ABA_FLAG_CANEXTRACTXVELOCITY (was m_bUnknown80)
-            uint16 m_bUser1 : 1;               // ABA_FLAG_USER1 (was m_bUnknown100)
-            uint16 m_bIdle : 1;
-            uint16 m_bUser3 : 1;                 // ABA_FLAG_USER3 (was m_bUnknown400)
-            uint16 m_bUser4 : 1;                 // ABA_FLAG_USER4 (was m_bUnknown800)
-            uint16 m_bUser5 : 1;                 // ABA_FLAG_USER5 (was m_bUnknown1000)
-            uint16 m_bIgnoreRootTranslation : 1; // ABA_FLAG_IGNORE_ROOT_TRANSLATION (was m_bUnknown2000)
-            uint16 m_bReferencedAnimBlock : 1;
-            uint16 m_bFacial : 1;
+            uint16 : 1;
+            uint16 : 1;
+            uint16 : 1;
+            uint16 : 1;
+            uint16 : 1;
+            uint16 : 1;
+            uint16 : 1; // ABA_FLAG_CANEXTRACTVELOCITY (was m_bUnknown40)
+            uint16 : 1; // ABA_FLAG_CANEXTRACTXVELOCITY (was m_bUnknown80)
+            uint16 : 1; // ABA_FLAG_USER1 (was m_bUnknown100)
+            uint16 : 1;
+            uint16 : 1; // ABA_FLAG_USER3 (was m_bUnknown400)
+            uint16 : 1; // ABA_FLAG_USER4 (was m_bUnknown800)
+            uint16 : 1; // ABA_FLAG_USER5 (was m_bUnknown1000)
+            uint16 : 1; // ABA_FLAG_IGNORE_ROOT_TRANSLATION (was m_bUnknown2000)
+            uint16 : 1;
+            uint16 : 1;
         };
     };
     AnimBlendCallbackType m_cbType;

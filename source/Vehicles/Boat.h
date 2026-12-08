@@ -20,7 +20,6 @@ class FxSystem_c;
 #define NUM_BOAT_WAKE_POINTS 32
 #define BOAT_MISSION_LAST_WAKE_POINT 20
 #define MAX_WAKE_GENERATING_BOATS 4
-#define NUM_WAKE_QUADRANTS 4
 // a collision's impulse that damages a boat (it loses the impulse above this), and one that makes its driver say so; a
 // boat smokes at this much health within BOAT_DAMAGE_FX_RANGE of the camera (x and y), and on fire it blows up after
 // BOAT_BLOW_UP_TIME ms. Real names unknown
@@ -42,7 +41,6 @@ public:
         uint8 bLockedToXY : 1;
     };
     CBoat::CBoatFlags m_nBoatFlags;                  // 0x5ac
-    uint8 nCurrentLOD;                               // 0x5ad
     rw::Frame* m_aBoatNodes[12];                       // 0x5b0
     CDoor BoatDoor;                                  // 0x5e0
     tBoatHandlingData* pBoatHandling;                // 0x5f8
@@ -54,8 +52,7 @@ public:
     CVector m_vecOldTurnSpeed;                       // 0x61c
     FxSystem_c* m_fxSysProp[2];                      // 0x628
     CVector m_fxBuoyancyForce;                       // 0x630
-    uint8 nCurrentField;                             // 0x63c
-    uint8 nPadNum;                                   // 0x63d
+    uint8 nPadNum;                                   // 0x63c
     float fPrevVolume;                               // 0x640
     uint16 m_nNumWakeCoords;                         // 0x644
     CVector2D m_vecWakeCoords[NUM_BOAT_WAKE_POINTS]; // 0x648

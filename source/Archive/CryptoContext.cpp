@@ -9,14 +9,11 @@
 
 //------------------------------------
 
-DWORD CCryptoContext::ms_dwRefCount = 0;
-
 //------------------------------------
 
 CCryptoContext::CCryptoContext(void)
 {
     // deviation: no provider to open (CryptAcquireContextA), nothing can fail
-    ms_dwRefCount++;
 }
 
 //------------------------------------
@@ -24,7 +21,6 @@ CCryptoContext::CCryptoContext(void)
 CCryptoContext::~CCryptoContext(void)
 {
     // deviation: no provider to release or key set to delete
-    ms_dwRefCount--;
 }
 
 //------------------------------------

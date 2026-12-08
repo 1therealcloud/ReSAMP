@@ -90,8 +90,6 @@ float cTransmission::CalculateDriveAcceleration(const float& fThrottleSetting, u
     if (fVelocity > m_fMaxVelocity)
         return 0.0f;
 
-    m_fVelocity = fVelocity;
-
     if (fVelocity > m_GearRatio[nCurrentGear].fChangeUpVelocity)
     {
         if (nCurrentGear != 0 || fThrottleSetting > 0.0f)

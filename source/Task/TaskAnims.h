@@ -92,7 +92,6 @@ protected:
     int8 m_bIsFinished : 1;
     int8 m_bDontInterrupt : 1;
     int8 m_bHoldLastFrame : 1;
-    int8 m_bDontBlendOut : 1;
     int8 m_bRunInSequence : 1;
     int8 m_bOffsetAtEnd : 1;
     int8 m_bOffsetAvailable : 1;

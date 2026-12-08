@@ -352,8 +352,6 @@ static rw::Stream* RpGeometry2dEffectStreamRead(rw::Stream* pStream, int32 len, 
                     attrPedQueue->m_forwardDir.y = pedqueue.dy3;
                     attrPedQueue->m_forwardDir.z = pedqueue.dz3;
                     attrPedQueue->m_type = pedqueue.type;
-                    attrPedQueue->m_interest = pedqueue.interest;
-                    attrPedQueue->m_lookAt = pedqueue.lookAt;
                     attrPedQueue->m_flags = pedqueue.flags;
                     strncpy(attrPedQueue->m_scriptName, pedqueue.cScriptName, PEDQUEUE_SCRIPT_NAME_LENGTH);
                 }

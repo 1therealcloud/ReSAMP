@@ -27,9 +27,6 @@
 
 Fx_c g_fx;
 
-// nothing reads them
-rw::V3d g_windDir = {1.0f, 0.0f, 0.0f};
-
 Fx_c::Fx_c() {}
 
 Fx_c::~Fx_c() {}

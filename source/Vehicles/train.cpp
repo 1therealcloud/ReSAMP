@@ -69,9 +69,6 @@ static float TotalLengthOfTrack[TTYPE_NUMBEROFTHEM];
 
 void TrainHitStuff(CPtrList& list, CEntity* pException);
 
-// The DWARF's file-scope constant (train.cpp:2053): peds farther than 25 m don't board
-const float fMaxBoardingDistanceSqr = 625.0f;
-
 // Each configuration's model indices, engine first, zero-terminated: the random trains on the main track take
 // configurations 0-7 in turn, San Fierro's tram tracks 8 or 9 (the tram); MODEL_STREAK is the passenger engine (with
 // MODEL_STREAKC's carriages), MODEL_FREIGHT the freight one (MODEL_FREIFLAT's).
@@ -126,7 +123,6 @@ CTrain::CTrain(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     m_nTrainFlags.bIsForcedToSlowDown = true;
 
     m_nMaxPassengers = 5;
-    m_nDoorTimer = CTimer::GetTimeInMilliseconds();
     DoorState = DOORS_CLOSED;
     TrainType = TTYPE_MAIN;
     PositionOnTrack = 0.0f;

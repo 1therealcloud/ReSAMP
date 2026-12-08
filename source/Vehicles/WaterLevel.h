@@ -188,8 +188,6 @@ public:
     static uint32 m_nWaterTimeOffset;
     static bool m_bWaterFog;
     static bool m_bWaterFogScript;
-    static int32 m_WaterFogHourOfDayStart;
-    static int32 m_WaterFogHourOfDayEnd;
     static int32 m_WaterFogDensity;
     static float m_fWaterFogHeight;
     // Android's are CRGBAs, but PC's hold their colours as static data, which CRGBA's out-of-line constructor can't give

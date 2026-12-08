@@ -69,8 +69,6 @@ float SHOTGUN_SPREAD_RATE = 0.05f;
 int SHOTGUN_NUM_PELLETS = 15;
 int SPAS_NUM_PELLETS = 8;
 float PELLET_COL_SCALE_RATIO_MULT = 1.3f;
-// nothing reads it
-float fReloadAnimSampleFraction[5] = {0.5f, 0.7f, 0.75f, 0.75f, 0.7f};
 
 CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {
@@ -1155,11 +1153,6 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
                         float lightMult = CColTriangle::CalculateLighting(pColPoint->GetLightingB(), 0.5f);
                         g_fx.AddBulletImpact(pColPoint->GetPosition(), pColPoint->GetNormal(), pColPoint->GetSurfaceTypeB(), nNumParticles, lightMult);
                     }
-                    if (pPlayerPed)
-                    {
-                        if (pPlayerPed->GetPlayerData())
-                            pPlayerPed->GetPlayerData()->m_nModelIndexOfLastBuildingShot = pHitEntity->GetModelIndex();
-                    }
                     break;
                 case ENTITY_TYPE_OBJECT:
                 {
@@ -1573,8 +1566,6 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
     }
 
     DoBulletImpact(pEntity, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
-
-    int32 nHeliDamage = 4; // unused
 
     if (pEntity->GetPedType() == PEDTYPE_PLAYER1)
     {

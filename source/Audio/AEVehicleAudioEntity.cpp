@@ -535,26 +535,18 @@ static float AE_RAIN_ON_CAR_OFFSET = 0.0f;
 static float AE_LEARJET_FRONT_MAX_VOL = 8.0f;
 static float AE_LEARJET_REAR_MAX_VOL = 8.0f;
 static float AE_LEARJET_THRUST_MAX_VOL = 0.0f;
-static float AM_LEARJET_FAR_START_FADE_OUT_RADIUS = 128.0f;
-static float AM_LEARJET_FAR_FADED_OUT_RADIUS = 48.0f;
 static float AE_LEARJET_DISTANT_MAX_VOL = AE_VOLUME_SILENT;
 static float AE_HARRIER_FRONT_MAX_VOL = 8.0f;
 static float AE_HARRIER_REAR_MAX_VOL = 8.0f;
 static float AE_HARRIER_THRUST_MAX_VOL = 0.0f;
-static float AM_HARRIER_FAR_START_FADE_OUT_RADIUS = 128.0f;
-static float AM_HARRIER_FAR_FADED_OUT_RADIUS = 48.0f;
 static float AE_HARRIER_DISTANT_MAX_VOL = AE_VOLUME_SILENT;
 static float AE_JUMBO_FRONT_MAX_VOL = 20.0f;
 static float AE_JUMBO_REAR_MAX_VOL = 20.0f;
 static float AE_JUMBO_THRUST_MAX_VOL = 6.0f;
-static float AM_JUMBO_FAR_START_FADE_OUT_RADIUS = 250.0f;
-static float AM_JUMBO_FAR_FADED_OUT_RADIUS = 100.0f;
 static float AE_JUMBO_DISTANT_MAX_VOL = -8.0f;
 static float AE_ANDROM_FRONT_MAX_VOL = 8.0f;
 static float AE_ANDROM_REAR_MAX_VOL = 8.0f;
 static float AE_ANDROM_THRUST_MAX_VOL = 0.0f;
-static float AM_ANDROM_FAR_START_FADE_OUT_RADIUS = 128.0f;
-static float AM_ANDROM_FAR_FADED_OUT_RADIUS = 48.0f;
 static float AE_ANDROM_DISTANT_MAX_VOL = -12.0f;
 static float AE_RELATIVE_BIKE_TYRE_VOL = -8.0f;
 static float AE_RELATIVE_BIKE_SPROCKET_VOL = -15.0f;
@@ -1359,7 +1351,6 @@ void CAEVehicleAudioEntity::Initialise(CEntity* pVehicle)
 {
     int16 i;
 
-    m_TimeLastServiced = 0;
     m_pGameEntity = pVehicle;
     m_bPlayerDriven = FALSE;
     m_bPlayerOnlyAttached = FALSE;
@@ -1730,12 +1721,10 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
         VehicleParams.pTransmission = &pHandlingData->Transmission;
     else
         VehicleParams.pTransmission = NULL;
-    VehicleParams.nModelIndexMinusOffset = pObject->GetModelIndex() - 400;
 
     VehicleParams.fSpeed = DotProduct(pObject->m_vecMoveSpeed, pObject->GetMatrix().GetForward());
 
     VehicleParams.nBaseVehicleType = VehicleParams.pVehicle->GetBaseVehicleType();
-    VehicleParams.nSpecificVehicleType = VehicleParams.pVehicle->GetVehicleType();
 
     switch (m_VehicleAudioSetting.VehicleAudioType)
     {
@@ -1864,7 +1853,6 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
 void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams& VehicleParams)
 {
     float fRatio;
-    float fDriveSpin = 0.0f; // unused (libGTASA's location list: 0 from the start)
     int16 NewState;
 
     if (m_DummySlot == -1)
@@ -2033,7 +2021,6 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
         case VEHICLE_TYPE_CAR:
             vp.NumDriveWheelsOnGround = ((CAutomobile*)vp.pVehicle)->m_nDriveWheelsOnGround;
             vp.NumDriveWheelsOnGroundLastFrame = ((CAutomobile*)vp.pVehicle)->m_nDriveWheelsOnGroundLastFrame;
-            vp.p_fGasPedalAudioRevs = &((CAutomobile*)vp.pVehicle)->m_fGasPedalAudioRevs;
             // the cast only because Automobile.h still declares m_aWheelState as uint32 (Planes.cpp stores 0 in it)
             vp.pWheelState = (tWheelState*)((CAutomobile*)vp.pVehicle)->m_aWheelState;
             vp.fPrevSpeed = ((CAutomobile*)vp.pVehicle)->fPrevSpeed;
@@ -2041,7 +2028,6 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
         case VEHICLE_TYPE_BIKE:
             vp.NumDriveWheelsOnGround = ((CBike*)vp.pVehicle)->m_nDriveWheelsOnGround;
             vp.NumDriveWheelsOnGroundLastFrame = ((CBike*)vp.pVehicle)->m_nDriveWheelsOnGroundLastFrame;
-            vp.p_fGasPedalAudioRevs = &((CBike*)vp.pVehicle)->m_fGasPedalAudioRevs;
             vp.pWheelState = ((CBike*)vp.pVehicle)->m_aWheelState;
             vp.fPrevSpeed = ((CBike*)vp.pVehicle)->fPrevSpeed;
             break;
@@ -2735,8 +2721,6 @@ void CAEVehicleAudioEntity::ProcessDummyStateTransition(int16 NewState, float fR
 {
     float Volume = AE_VOLUME_SILENT;
     float Frequency = 1.0f;
-
-    m_TimeLastServiced = CTimer::GetTimeInMilliseconds();
 
     if (m_State == AE_STATE_DUMMY_ID)
     {
@@ -4198,9 +4182,8 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle* pVehicle, i
 float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle* pVehicle, int32 WheelState, cTransmission* pTransmission, float fSpeed)
 {
     float fRatio = 0.0f;
-    float fSpin = 0.0f; // fSpin, fGas unused: libGTASA's DWARF (5648, 5651, location lists 0.0f)
+    float fSpin = 0.0f; // unused: libGTASA's DWARF (5648, location list 0.0f)
     CVector vecTurnSpeed;
-    float fGas = 0.0f;
     float fAbsVel;
 
     if (!bNonDriveSkidOn)
@@ -5458,8 +5441,6 @@ void CAEVehicleAudioEntity::ProcessGenericJet(bool bEngineOn, cVehicleParams& vp
     float fFrontMaxVol;
     float fRearMaxVol;
     float fThrustMaxVol;
-    float fFadeOutRadius;
-    float fFadedOutRadius;
     float fDistantMaxVol;
 
     float xy_normalised;
@@ -5486,32 +5467,24 @@ void CAEVehicleAudioEntity::ProcessGenericJet(bool bEngineOn, cVehicleParams& vp
             fFrontMaxVol = AE_LEARJET_FRONT_MAX_VOL;
             fRearMaxVol = AE_LEARJET_REAR_MAX_VOL;
             fThrustMaxVol = AE_LEARJET_THRUST_MAX_VOL;
-            fFadeOutRadius = AM_LEARJET_FAR_START_FADE_OUT_RADIUS;
-            fFadedOutRadius = AM_LEARJET_FAR_FADED_OUT_RADIUS;
             fDistantMaxVol = AE_LEARJET_DISTANT_MAX_VOL;
             break;
         case MODEL_HYDRA:
             fFrontMaxVol = AE_HARRIER_FRONT_MAX_VOL;
             fRearMaxVol = AE_HARRIER_REAR_MAX_VOL;
             fThrustMaxVol = AE_HARRIER_THRUST_MAX_VOL;
-            fFadeOutRadius = AM_HARRIER_FAR_START_FADE_OUT_RADIUS;
-            fFadedOutRadius = AM_HARRIER_FAR_FADED_OUT_RADIUS;
             fDistantMaxVol = AE_HARRIER_DISTANT_MAX_VOL;
             break;
         case MODEL_AT400:
             fFrontMaxVol = AE_JUMBO_FRONT_MAX_VOL;
             fRearMaxVol = AE_JUMBO_REAR_MAX_VOL;
             fThrustMaxVol = AE_JUMBO_THRUST_MAX_VOL;
-            fFadeOutRadius = AM_JUMBO_FAR_START_FADE_OUT_RADIUS;
-            fFadedOutRadius = AM_JUMBO_FAR_FADED_OUT_RADIUS;
             fDistantMaxVol = AE_JUMBO_DISTANT_MAX_VOL;
             break;
         case MODEL_ANDROM:
             fFrontMaxVol = AE_ANDROM_FRONT_MAX_VOL;
             fRearMaxVol = AE_ANDROM_REAR_MAX_VOL;
             fThrustMaxVol = AE_ANDROM_THRUST_MAX_VOL;
-            fFadeOutRadius = AM_ANDROM_FAR_START_FADE_OUT_RADIUS;
-            fFadedOutRadius = AM_ANDROM_FAR_FADED_OUT_RADIUS;
             fDistantMaxVol = AE_ANDROM_DISTANT_MAX_VOL;
             break;
         default:
@@ -5895,7 +5868,6 @@ float CAEVehicleAudioEntity::GetFlyingMetalVolume(CPhysical* pPhysical)
 void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(cVehicleParams& VehicleParams)
 {
     bool bHornOn = FALSE;
-    bool bAlarmOn = FALSE; // unused: libGTASA's DWARF (8508, const 0)
     bool bSirenOn = FALSE;
     bool bFastSirenOn = FALSE;
 

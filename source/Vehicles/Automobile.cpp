@@ -225,7 +225,6 @@ CAutomobile::CAutomobile(int nModelIndex, uint8 CreatedBy, uint8 DoSuspensionLin
 
     pFlyingHandling = mod_HandlingManager.GetFlyingPointer(nHandlingIndex);
 
-    fBrakeCount = BRAKE_TO_REVERSE_DURATION;
     m_fGasPedalAudioRevs = 0.0f;
     m_fEngineRevs = 0.0f;
     m_fEngineForce = 0.0f;
@@ -2268,7 +2267,6 @@ void CAutomobile::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
     CVector BuoyancyForce;
-    bool bMessingAboutInWater = false;
 
     // PC throws the colour away and only the calls are left: the conversions to libGTASA's DWARF's uint8 (Red, Green
     // and Blue, Automobile.cpp 4123-4125) are dead and cl drops them
@@ -3816,7 +3814,6 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 
     bool bFrontWheel = false;
     bool bRearWheel = false;
-    bool bSteeringWheel = false;
     int32 nWheelNumber;
     float fRhsWheel;
     float fAckermanSteer = 0.0f;
@@ -4864,7 +4861,6 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
 
                     if (pEntity->GetIsTypeBuilding())
                     {
-                        pEntityWeAreOnForVisibilityCheck = pEntity;
                         m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
                         m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
                     }
@@ -6409,7 +6405,6 @@ void CAutomobile::PlaceOnRoadProperly()
     {
         bHeightFound = true;
         HeightFound = TestColPoint.GetPosition().z;
-        pEntityWeAreOnForVisibilityCheck = TestEntity;
 
         m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
         m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
@@ -6421,7 +6416,6 @@ void CAutomobile::PlaceOnRoadProperly()
             if (CMaths::Abs(FrontPoint.z - HeightFound) > CMaths::Abs(FrontPoint.z - TestColPoint.GetPosition().z))
             {
                 HeightFound = TestColPoint.GetPosition().z;
-                pEntityWeAreOnForVisibilityCheck = TestEntity;
 
                 m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
                 m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
@@ -6430,7 +6424,6 @@ void CAutomobile::PlaceOnRoadProperly()
         else
         {
             HeightFound = TestColPoint.GetPosition().z;
-            pEntityWeAreOnForVisibilityCheck = TestEntity;
 
             m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
             m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
@@ -6452,7 +6445,6 @@ void CAutomobile::PlaceOnRoadProperly()
     {
         bHeightFound = true;
         HeightFound = TestColPoint.GetPosition().z;
-        pEntityWeAreOnForVisibilityCheck = TestEntity;
 
         m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
         m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
@@ -6464,7 +6456,6 @@ void CAutomobile::PlaceOnRoadProperly()
             if (CMaths::Abs(RearPoint.z - HeightFound) > CMaths::Abs(RearPoint.z - TestColPoint.GetPosition().z))
             {
                 HeightFound = TestColPoint.GetPosition().z;
-                pEntityWeAreOnForVisibilityCheck = TestEntity;
 
                 m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
                 m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
@@ -6473,7 +6464,6 @@ void CAutomobile::PlaceOnRoadProperly()
         else
         {
             HeightFound = TestColPoint.GetPosition().z;
-            pEntityWeAreOnForVisibilityCheck = TestEntity;
 
             m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
             m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
@@ -6508,11 +6498,6 @@ void CAutomobile::PlaceOnRoadProperly()
 
     ResultCoors = (FrontPoint * CarLengthRear + RearPoint * CarLengthFront) / (CarLengthFront + CarLengthRear);
     SetPosition(ResultCoors);
-
-    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
-    {
-        ((CPlane*)this)->m_TakeOffDirection = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
-    }
 }
 
 void CAutomobile::DoHoverSuspensionRatios()
@@ -6678,7 +6663,6 @@ void CAutomobile::ProcessSuspension()
     float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()));
 
     int32 nLoops = 1;
-    bool bRealWheel = true; // unused
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
     // wheel positions and collision lines 5-10, below)
     // not during a replay, on PC
