@@ -267,6 +267,7 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     // an int, not a bool
     m_nVehicleFlags.bCanPark = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.0f ? 1 : 0;
     m_nVehicleFlags.bFireGun = false;
+    m_nVehicleFlags.bDriverLastFrame = false;
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = false;
     m_nVehicleFlags.bIsRCVehicle = false;
     m_nVehicleFlags.bAlwaysSkidMarks = false;
@@ -319,6 +320,9 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
 
     m_pTowingVehicle = NULL;
     m_pVehicleBeingTowed = NULL;
+
+    BombOnBoard = CARBOMB_NONE;
+    pBombOwner = NULL;
 
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = false;
 

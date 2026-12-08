@@ -1569,6 +1569,7 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
+    BombOnBoard = CARBOMB_NONE;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 

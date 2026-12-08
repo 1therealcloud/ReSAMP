@@ -142,6 +142,17 @@ enum
 #define VEHICLE_HEALTH_SMOKING 650.0f
 #define VEHICLE_HEALTH_ON_FIRE 250.0f
 
+// CVehicle::BombOnBoard: no bomb, a timed or an ignition bomb fitted (the bomb button arms them), a remote one, and the timed and ignition bombs once armed
+#define CARBOMB_NONE 0
+#define CARBOMB_TIMED 1
+#define CARBOMB_ONIGNITION 2
+#define CARBOMB_REMOTE 3
+#define CARBOMB_TIMED_ACTIVE 4
+#define CARBOMB_ONIGNITION_ACTIVE 5
+// DelayedExplosion's fuse (ms) for an armed timed bomb, and for an ignition bomb once someone drives
+#define CARBOMB_TIMED_FUSE 7000
+#define CARBOMB_ONIGNITION_FUSE 1000
+
 // DoVehicleLights' nLightFlags: both sides' lights, lights whatever their damage, and no front or no rear lights
 #define VEHICLE_LIGHTS_TWIN 1
 #define VEHICLE_LIGHTS_IGNORE_DAMAGE 4
@@ -227,6 +238,7 @@ public:
         uint8 bParking : 1;
         uint8 bCanPark : 1;
         uint8 bFireGun : 1;
+        uint8 bDriverLastFrame : 1;
         uint8 bNeverUseSmallerRemovalRange : 1;
         uint8 bIsRCVehicle : 1;
         uint8 bAlwaysSkidMarks : 1;
@@ -250,7 +262,7 @@ public:
         uint8 bDontSetColourWhenRemapping : 1;
         uint8 bUnknown59 : 1; // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
-    CVehicleFlags m_nVehicleFlags;             // 0x428: 59 bits, bEngineBroken being bit 0 of 0x42d (CRemote)
+    CVehicleFlags m_nVehicleFlags;             // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
     uint32 m_TimeOfCreation;                   // 0x430
     uint8 m_colour1;                           // 0x434
     uint8 m_colour2;                           // 0x435
@@ -281,7 +293,8 @@ public:
 protected:
     uint8 VehicleCreatedBy; // 0x4a4
 public:
-    uint8 OverrideLights : 2;  // 0x4a8
+    uint8 BombOnBoard : 3;      // 0x4a8
+    uint8 OverrideLights : 2;
     uint8 WinchType : 2;
     uint8 m_GunsCycleIndex : 2; // 0x4a9
     uint8 m_OrdnanceCycleIndex : 2;
@@ -297,6 +310,7 @@ public:
     float m_nHealth;                      // 0x4c0
     CVehicle* m_pTowingVehicle;           // 0x4c4
     CVehicle* m_pVehicleBeingTowed;       // 0x4c8
+    CEntity* pBombOwner;                  // 0x4cc
     uint32 TimeOfLastShotFired;           // 0x4d4
     uint16 GetOutOfCarTimer;              // 0x4dc
     uint16 DelayedExplosion;              // 0x4de

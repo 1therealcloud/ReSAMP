@@ -12,6 +12,7 @@
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
 #include "../Control/gamelogic.h"
+#include "../Control/garages.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
@@ -2551,6 +2552,22 @@ void CAutomobile::ProcessControl()
 
     UpdatePassengerList();
 
+    if (pDriver)
+    {
+        if (!m_nVehicleFlags.bDriverLastFrame && BombOnBoard == CARBOMB_ONIGNITION_ACTIVE)
+        {
+            DelayedExplosion = CARBOMB_ONIGNITION_FUSE;
+            pDelayedExplosionInflictor = pBombOwner;
+            if (pDelayedExplosionInflictor)
+                pDelayedExplosionInflictor->RegisterReference(&pDelayedExplosionInflictor);
+        }
+        m_nVehicleFlags.bDriverLastFrame = true;
+    }
+    else
+    {
+        m_nVehicleFlags.bDriverLastFrame = false;
+    }
+
     if (m_nNumPassengers > 0 && IsUpsideDown() && CanPedEnterCar())
     {
         // the original keeps only the calls: whatever was here compiled to nothing
@@ -2691,6 +2708,23 @@ void CAutomobile::ProcessControl()
         NitrousControl(0);
     else
         StopNitroEffect();
+
+    // the bomb button arms a fitted timed or ignition bomb
+    if (FindPlayerVehicle() == this && CPad::GetPad(0)->CarGunJustDown())
+    {
+        if (BombOnBoard == CARBOMB_TIMED)
+        {
+            BombOnBoard = CARBOMB_TIMED_ACTIVE;
+            DelayedExplosion = CARBOMB_TIMED_FUSE;
+            pDelayedExplosionInflictor = FindPlayerPed();
+            CGarages::TriggerMessage("GA_12", -1, 3000, -1);
+        }
+        else if (BombOnBoard == CARBOMB_ONIGNITION)
+        {
+            BombOnBoard = CARBOMB_ONIGNITION_ACTIVE;
+            CGarages::TriggerMessage("GA_12", -1, 3000, -1);
+        }
+    }
 
     if (bSkipPhysics)
     {
@@ -5234,6 +5268,7 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
+    BombOnBoard = CARBOMB_NONE;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
@@ -5329,6 +5364,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
+    BombOnBoard = CARBOMB_NONE;
 
     if (!bDontShakeCam)
     {

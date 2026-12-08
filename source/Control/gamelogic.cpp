@@ -153,6 +153,7 @@ void CGameLogic::Update()
                 }
 
                 CMessages::ClearMessages(false);
+                CGarages::CloseHideOutGaragesBeforeSave();
                 CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
 
                 vCurrentPos = pPlayerInfo->pPed->GetPosition();

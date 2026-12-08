@@ -1,5 +1,6 @@
 // Partial: declarations are added as decompiled units need them.
-// only the pay 'n' spray and the mod shops are kept: bomb shops, hideouts, impounds and mission garages are gone
+// kept: the pay 'n' spray, the mod shops, the bomb shops, the hideouts' and impounds' doors and the script garages;
+// gone: mission garages and the stored cars (sa-mp's cars are server vehicles)
 #pragma once
 
 #include "../Audio/AEDoorAudioEntity.h"
@@ -31,10 +32,13 @@ class CVehicle;
 // their height over 1.1), the height's margin, and how far outside a garage a door may be to belong to it
 #define GARAGE_DOOR_OPEN_SPEED 0.011f
 #define GARAGE_DOOR_CLOSE_SPEED 0.013f
+#define GARAGE_DOOR_SLOW_OPEN_SPEED 0.0011f  // the 17th and 18th hideouts'
+#define GARAGE_DOOR_SLOW_CLOSE_SPEED 0.0013f
 #define GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS 0.4f
 #define GARAGE_CONTROLS_BACK_OPENNESS 0.5f
 #define GARAGE_ROTATING_DOOR_RISE 0.48f
 #define GARAGE_DOOR_RISE_DIVISOR 1.1f
+#define GARAGE_SLIDING_DOOR_DISTANCE 14.0f  // the 18th hideout's door slides this far sideways
 #define GARAGE_DOOR_HEIGHT_MARGIN 0.1f
 #define GARAGE_DOOR_SEARCH_MARGIN 7.0f
 
@@ -53,6 +57,17 @@ class CVehicle;
 #define GARAGE_CLOSE_DISTANCE 30.0f // a garage closes once the player is further away
 #define GARAGE_CLOSE_CHECK_FRAME_MASK 31
 #define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f
+#define HIDEOUT_CLOSE_DISTANCE 15.0f
+#define HIDEOUT_CLOSE_DISTANCE_ON_FOOT 4.0f  // on foot or on a bmx
+#define HIDEOUT_FAR_CLOSE_DISTANCE 70.0f
+#define HIDEOUT_PLAYER_OUTSIDE_MARGIN 0.25f
+#define HIDEOUT_OPEN_DISTANCE_ON_FOOT 3.5f
+#define HIDEOUT_OPEN_DISTANCE 10.0f  // in a vehicle but a bmx
+#define HIDEOUT_MAX_CARS 4  // a hideout's door closes once this many cars are in it
+#define HIDEOUT_ONE_MAX_CARS 2
+#define IMPOUND_CEILING_MARGIN 2.0f
+#define IMPOUND_CLOSE_DISTANCE 65.0f
+#define IMPOUND_OPEN_DISTANCE 60.0f
 
 // the respray's price (and its stat), the health below which a respray is charged for, the
 // respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
@@ -66,6 +81,7 @@ class CVehicle;
 #define RESPRAY_SMOKE_NUM_PARTICLES 10
 #define RESPRAY_SMOKE_SPREAD 3.0f
 #define RESPRAY_SMOKE_MAX_RISE 0.05f
+#define BOMB_COST 500
 
 // the car checks: a static car's speed, the push out of a closing garage and an upside-down car's up.z
 #define GARAGE_STATIC_CAR_MAX_SPEED 0.01f
@@ -191,6 +207,9 @@ public:
     bool IsPlayerOutsideGarage(float Margin);
     bool IsEntityTouching3D(CEntity* pEntity);
     bool IsAnyOtherCarTouchingGarage(CVehicle* pException);
+    bool IsAnyCarBlockingDoor();
+    int32 CountCarsWithCenterPointWithinGarage(CEntity* pException);
+    int32 FindMaxNumStoredCarsForGarage();
     void ThrowCarsNearDoorOutOfGarage(CVehicle* pException);
     static void BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount);
     float CalcDistToGarageRectangleSquared(float X, float Y);
@@ -270,12 +289,15 @@ public:
     static void ChangeGarageType(int16 NumGarage, uint8 NewType, uint32 ModelIndexToBeCollected);
     static void PrintMessages();
     static void TriggerMessage(char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2);
+    static void DeActivateGarage(int16 NumGarage);
     static bool IsGarageOpen(int16 NumGarage);
     static bool IsPointInAGarageCameraZone(CVector Coors);
     static bool CameraShouldBeOutside();
+    static void GivePlayerDetonator();
     static float FindDoorHeightForMI(uint32 MI);
     static void PlayerArrestedOrDied();
     static bool IsModelIndexADoor(int32 MI);
+    static void CloseHideOutGaragesBeforeSave();
     static bool IsPointWithinAnyGarage(CVector& Point);
     static int32 FindGarageForObject(CObject* pObject);
 };

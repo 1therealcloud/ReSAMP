@@ -2154,6 +2154,22 @@ void CWorld::RemoveFallenCars()
 
 void CWorld::UseDetonator(CEntity* pUser)
 {
+    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+    CVehicle* pVeh;
+    int32 i = VehiclePool.GetSize();
+    while (i--)
+    {
+        pVeh = VehiclePool.GetSlot(i);
+        if (pVeh && pVeh->BombOnBoard == CARBOMB_REMOTE && pVeh->pBombOwner == pUser)
+        {
+            pVeh->BombOnBoard = CARBOMB_NONE;
+            pVeh->DelayedExplosion = 500;
+            pVeh->pDelayedExplosionInflictor = pVeh->pBombOwner;
+            if (pVeh->pDelayedExplosionInflictor)
+                REGISTER_REFERENCE(pVeh->pDelayedExplosionInflictor, &pVeh->pDelayedExplosionInflictor);
+        }
+    }
+
     CProjectileInfo::RemoveDetonatorProjectiles();
 }
 
