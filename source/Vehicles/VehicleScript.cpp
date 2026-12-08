@@ -315,7 +315,9 @@ void CVehicle::ApplyDamageStatus(uint32 dwPanels, uint32 dwDoors, uint8 byteLigh
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         CAutomobile* pCar = (CAutomobile*)this;
-        if (type == VEHICLE_TYPE_CAR || type == VEHICLE_TYPE_PLANE || type == VEHICLE_TYPE_MONSTERTRUCK || type == VEHICLE_TYPE_QUADBIKE)
+        // as sa-mp (HasDamageModel), only an exact automobile: a plane's Fix marks the doors of MF_NO_DOORS models
+        // missing, the hydra's canopy among them, so the zero damage of every create killed the canopy
+        if (type == VEHICLE_TYPE_CAR)
         {
             if (dwPanels || dwDoors || byteLights)
             {
