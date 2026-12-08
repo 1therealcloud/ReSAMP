@@ -32,28 +32,6 @@ public:
     {
         uint32 key;
         uint32 price;
-        union
-        {
-            struct
-            {
-                uint32 ammo;
-            } weapon;
-            struct
-            {
-                uint32 modelKey;
-                uint32 type;
-            } clothes;
-            struct
-            {
-                uint32 type1;
-                uint32 texKey;
-            } tattoos;
-            struct
-            {
-                int32 extra1;
-                int32 extra2;
-            } general;
-        };
         char nameTag[8];
     } ItemPrice;
 

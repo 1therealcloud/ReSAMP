@@ -95,12 +95,6 @@ void CShopping::LoadPrices(const char* pSectionName)
     char* pItem;
     char* pPrice;
     char* pNameTag;
-    char* pExtra1;
-    char* pExtra2;
-    char* pStat1;
-    char* pStat1Change;
-    char* pStat2;
-    char* pStat2Change;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -117,37 +111,15 @@ void CShopping::LoadPrices(const char* pSectionName)
         pNameTag = strtok(NULL, " \t,");
         strncpy(ms_prices[ms_numPrices].nameTag, pNameTag, 8);
 
-        switch (ms_priceSectionLoaded)
-        {
-            case WeaponsPrices:
-                pExtra1 = strtok(NULL, " \t,");
-
-                ms_prices[ms_numPrices].weapon.ammo = atoi(pExtra1);
-                break;
-            case ClothesPrices:
-            case HaircutPrices:
-                pExtra1 = strtok(NULL, " \t,");
-                pExtra2 = strtok(NULL, " \t,");
-
-                ms_prices[ms_numPrices].clothes.modelKey = CKeyGen::GetUppercaseKey(pExtra1);
-                ms_prices[ms_numPrices].clothes.type = atoi(pExtra2);
-                break;
-            case TattoosPrices:
-                pExtra1 = strtok(NULL, " \t,");
-                pExtra2 = strtok(NULL, " \t,");
-
-                if (*pExtra1 == '-')
-                    ms_prices[ms_numPrices].tattoos.type1 = -1;
-                else
-                    ms_prices[ms_numPrices].tattoos.type1 = atoi(pExtra1);
-                ms_prices[ms_numPrices].tattoos.texKey = CKeyGen::GetUppercaseKey(pExtra2);
-                break;
-        }
-
-        pStat1 = strtok(NULL, " \t,");
-        pStat1Change = strtok(NULL, " \t,");
-        pStat2 = strtok(NULL, " \t,");
-        pStat2Change = strtok(NULL, " \t,");
+        // sa-mp: only the car mods' prices and name tags are used; the section's own fields (ammo, clothes model,
+        // tattoo) and the two stat changes before the price are skipped
+        int32 numSkipped = 4;
+        if (ms_priceSectionLoaded == WeaponsPrices)
+            numSkipped += 1;
+        else if (ms_priceSectionLoaded == ClothesPrices || ms_priceSectionLoaded == HaircutPrices || ms_priceSectionLoaded == TattoosPrices)
+            numSkipped += 2;
+        for (int32 i = 0; i < numSkipped; i++)
+            strtok(NULL, " \t,");
 
         pPrice = strtok(NULL, " \t,");
 
