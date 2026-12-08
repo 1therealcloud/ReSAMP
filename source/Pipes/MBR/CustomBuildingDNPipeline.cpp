@@ -239,69 +239,6 @@ rw::Texture* CCustomBuildingDNPipeline::GetFxEnvTexture(rw::Material* pMaterial)
     return pData->pEnvTexture;
 }
 
-void CCustomBuildingDNPipeline::SetFxEnvScale(rw::Material* pMaterial, float envScaleX, float envScaleY)
-{
-    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
-    if (!pData)
-        return;
-
-    pData->SetfEnvScaleX(envScaleX);
-    pData->SetfEnvScaleY(envScaleY);
-}
-
-float CCustomBuildingDNPipeline::GetFxEnvScaleX(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvScaleX();
-}
-
-float CCustomBuildingDNPipeline::GetFxEnvScaleY(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvScaleY();
-}
-
-void CCustomBuildingDNPipeline::SetFxEnvTransScl(rw::Material* pMaterial, float envTransX, float envTransY)
-{
-    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
-    if (!pData)
-        return;
-
-    pData->SetfEnvTransSclX(envTransX);
-    pData->SetfEnvTransSclY(envTransY);
-}
-
-float CCustomBuildingDNPipeline::GetFxEnvTransSclX(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvTransSclX();
-}
-
-float CCustomBuildingDNPipeline::GetFxEnvTransSclY(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvTransSclY();
-}
-
-void CCustomBuildingDNPipeline::SetFxEnvShininess(rw::Material* pMaterial, float envShininess)
-{
-    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
-    if (pData)
-        pData->SetfShininess(envShininess);
-}
-
 float CCustomBuildingDNPipeline::GetFxEnvShininess(rw::Material* pMaterial)
 {
     CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);

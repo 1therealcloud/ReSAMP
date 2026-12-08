@@ -397,69 +397,6 @@ rw::Texture* CCustomCarEnvMapPipeline::GetFxEnvTexture(rw::Material* pMaterial)
     return pData->pEnvTexture;
 }
 
-void CCustomCarEnvMapPipeline::SetFxEnvScale(rw::Material* pMaterial, float envScaleX, float envScaleY)
-{
-    CustomEnvMapPipeMaterialData* pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
-    if (!pData)
-        return;
-
-    pData->SetfEnvScaleX(envScaleX);
-    pData->SetfEnvScaleY(envScaleY);
-}
-
-float CCustomCarEnvMapPipeline::GetFxEnvScaleX(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvScaleX();
-}
-
-float CCustomCarEnvMapPipeline::GetFxEnvScaleY(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvScaleY();
-}
-
-void CCustomCarEnvMapPipeline::SetFxEnvTransScl(rw::Material* pMaterial, float envTransX, float envTransY)
-{
-    CustomEnvMapPipeMaterialData* pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
-    if (!pData)
-        return;
-
-    pData->SetfEnvTransSclX(envTransX);
-    pData->SetfEnvTransSclY(envTransY);
-}
-
-float CCustomCarEnvMapPipeline::GetFxEnvTransSclX(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvTransSclX();
-}
-
-float CCustomCarEnvMapPipeline::GetFxEnvTransSclY(rw::Material* pMaterial)
-{
-    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
-    if (!pData)
-        return 0.0f;
-
-    return pData->GetfEnvTransSclY();
-}
-
-void CCustomCarEnvMapPipeline::SetFxEnvShininess(rw::Material* pMaterial, float envShininess)
-{
-    CustomEnvMapPipeMaterialData* pData = DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
-    if (pData)
-        pData->SetfShininess(envShininess);
-}
-
 // Materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy from the pool
 // first (and keeps the shared one if the pool is full)
 CustomEnvMapPipeMaterialData* CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData** ppData)

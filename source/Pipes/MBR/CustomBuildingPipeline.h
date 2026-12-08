@@ -23,14 +23,7 @@ private:
 public:
     static void SetFxEnvTexture(rw::Material* pMaterial, rw::Texture* fxTexture);
     static rw::Texture* GetFxEnvTexture(rw::Material* pMaterial);
-    static void SetFxEnvShininess(rw::Material* pMaterial, float envShininess);
     static float GetFxEnvShininess(rw::Material* pMaterial);
-    static void SetFxEnvScale(rw::Material* pMaterial, float envScaleX, float envScaleY);
-    static float GetFxEnvScaleX(rw::Material* pMaterial);
-    static float GetFxEnvScaleY(rw::Material* pMaterial);
-    static void SetFxEnvTransScl(rw::Material* pMaterial, float envTransX, float envTransY);
-    static float GetFxEnvTransSclX(rw::Material* pMaterial);
-    static float GetFxEnvTransSclY(rw::Material* pMaterial);
 
 private:
     static void CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header);

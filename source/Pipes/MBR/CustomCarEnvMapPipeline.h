@@ -164,14 +164,7 @@ public:
     static void SetCustomEnvMapPipeAtomicDataDefaults(CustomEnvMapPipeAtomicData* pData);
     static void SetFxEnvTexture(rw::Material* pMaterial, rw::Texture* fxTexture);
     static rw::Texture* GetFxEnvTexture(rw::Material* pMaterial);
-    static void SetFxEnvShininess(rw::Material* pMaterial, float envShininess);
     static float GetFxEnvShininess(rw::Material* pMaterial);
-    static void SetFxEnvScale(rw::Material* pMaterial, float envScaleX, float envScaleY);
-    static float GetFxEnvScaleX(rw::Material* pMaterial);
-    static float GetFxEnvScaleY(rw::Material* pMaterial);
-    static void SetFxEnvTransScl(rw::Material* pMaterial, float envTransX, float envTransY);
-    static float GetFxEnvTransSclX(rw::Material* pMaterial);
-    static float GetFxEnvTransSclY(rw::Material* pMaterial);
     // SetEnvMapLightingMult's body ahead of GetEnvMapLightingMult's: the original's copies in CarFXRenderer.cpp's run
     // are SetEnvMapLightingMult (5d5aa0) then GetEnvMapLightingMult (5d5ab0). libGTASA declares the getter first
     // (CustomCarEnvMapPipeline.h:173, the setter :174) but defines both after the class, the setter (:238) ahead of the
