@@ -141,18 +141,11 @@ void CGameLogic::Update()
 
                 if (bPenaltyForDeathApplies)
                 {
-                    if (pPlayerInfo->bFreeHealthCare)
+                    if (pPlayerInfo->Score > 0)
                     {
-                        pPlayerInfo->bFreeHealthCare = false;
+                        pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - DEATH_HOSPITAL_FEE);
                     }
-                    else
-                    {
-                        if (pPlayerInfo->Score > 0)
-                        {
-                            pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - DEATH_HOSPITAL_FEE);
-                        }
-                        pPlayerInfo->pPed->ClearWeapons(); // PC only
-                    }
+                    pPlayerInfo->pPed->ClearWeapons(); // PC only
                 }
 
                 pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
@@ -238,7 +231,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CV
     pPlayerPed->GetPlayerData()->m_nDrunkenness = 0;
     pPlayerPed->GetPlayerData()->m_bFadeDrunkenness = false;
     CMBlur::ClearDrunkBlur();
-    pPlayerPed->GetPlayerData()->m_nDrugLevel = 0;
 
     pPlayerPed->ClearAdrenaline();
     pPlayerPed->ResetSprintEnergy();

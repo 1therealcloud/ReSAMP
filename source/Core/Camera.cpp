@@ -61,7 +61,6 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../Task/TaskCar.h"
-#include "../Task/TaskGangs.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"

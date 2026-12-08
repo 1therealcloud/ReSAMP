@@ -121,7 +121,6 @@ public:
         uint32 bCanBeTargettedByPlayer : 1;
         uint32 bHasBeenShattered : 1;
         uint32 bTrainNearby : 1;
-        uint32 bHasBeenPhotographed : 1;
         uint32 bIsStealable : 1;
         uint32 bWasDoorLocked : 1;
         uint32 bDoorOpenedEnough : 1;

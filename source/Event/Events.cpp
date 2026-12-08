@@ -192,9 +192,6 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed* pVictim, CPedDama
     AccountForPedDamageStats(pVictim, damageResponse);
     AccountForPedArmour(pVictim, damageResponse);
     ComputeWillKillPed(pVictim, damageResponse, bTriggerPainAudio);
-    if (m_pInflictor && (m_pInflictor == FindPlayerPed() || m_pInflictor == FindPlayerVehicle()) && m_pInflictor != pVictim &&
-        damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > HAVOC_MIN_DAMAGE)
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused++;
     if (pVictim == FindPlayerPed())
         FindPlayerPed()->AnnoyPlayerPed(false);
     if (damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > 0.0f)
@@ -346,8 +343,7 @@ bool CPedDamageResponseCalculator::ComputeWillForceDeath(CPed* pVictim, CPedDama
                 nExpHitChance = 0;
             else
                 nExpHitChance = CGeneral::GetRandomNumber() & 7;
-            if ((pVictim->m_nPedFlags.bInVehicle && pVictim->m_pMyVehicle && !pVictim->IsPlayer() && !pVictim->m_nPedFlags.bNoCriticalHits) ||
-                ((!(pVictim->IsPlayer()) && (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed*)m_pInflictor)->IsPlayer())) &&
+            if (((!(pVictim->IsPlayer()) && (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed*)m_pInflictor)->IsPlayer())) &&
                  (((CPed*)m_pInflictor)->GetPlayerData()->m_nTargetBone == BONETAG_HEAD || ((CPed*)m_pInflictor)->GetPlayerData()->m_bFreeAiming)) ||
                 nExpHitChance == 0)
             {
@@ -450,8 +446,6 @@ bool CEventDamage::AffectsPed(CPed* pPed) const
     if (pPed == FindPlayerPed() && !FindPlayerPed()->GetPlayerData()->bCanBeDamaged)
         return false;
     if (m_eWeaponUsed == WEAPONTYPE_DROWNING && !pPed->m_nPedFlags.bDrownsInWater)
-        return false;
-    if (pPed == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FireProof && (m_eWeaponUsed == WEAPONTYPE_MOLOTOV || m_eWeaponUsed == WEAPONTYPE_FLAMETHROWER))
         return false;
     if (pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer && GetSourceEntity() != FindPlayerPed() && m_eWeaponUsed != WEAPONTYPE_DROWNING && m_eWeaponUsed != WEAPONTYPE_EXPLOSION &&
         pPed->m_nHealth > 0.0f)
@@ -574,54 +568,6 @@ void CEventDamage::ComputeBodyPartToRemove(int& iBodyPartToRemove) const
                 int bodyParts[5] = {PED_UPPERARML, PED_UPPERLEGR, PED_HEAD, PED_UPPERARMR, PED_UPPERLEGL};
                 iBodyPartToRemove = bodyParts[CGeneral::GetRandomNumberInRange(0, 5)];
             }
-            break;
-        default:
-            break;
-    }
-}
-
-void CEventDamage::ComputeHeadShot(bool& bHeadShot) const
-{
-    bHeadShot = false;
-    switch (m_eWeaponUsed)
-    {
-        case WEAPONTYPE_UNARMED:
-        case WEAPONTYPE_BRASSKNUCKLE:
-        case WEAPONTYPE_GOLFCLUB:
-        case WEAPONTYPE_NIGHTSTICK:
-        case WEAPONTYPE_KNIFE:
-        case WEAPONTYPE_BASEBALLBAT:
-        case WEAPONTYPE_SHOVEL:
-        case WEAPONTYPE_POOL_CUE:
-        case WEAPONTYPE_KATANA:
-        case WEAPONTYPE_CHAINSAW:
-        case WEAPONTYPE_DILDO1:
-        case WEAPONTYPE_DILDO2:
-        case WEAPONTYPE_VIBE1:
-        case WEAPONTYPE_VIBE2:
-        case WEAPONTYPE_FLOWERS:
-        case WEAPONTYPE_CANE:
-        case WEAPONTYPE_PARACHUTE:
-            if (m_pedDamageResponse.m_bInstantKill)
-                bHeadShot = true;
-            break;
-        case WEAPONTYPE_PISTOL:
-        case WEAPONTYPE_PISTOL_SILENCED:
-        case WEAPONTYPE_DESERT_EAGLE:
-        case WEAPONTYPE_SHOTGUN:
-        case WEAPONTYPE_SAWNOFF_SHOTGUN:
-        case WEAPONTYPE_SPAS12_SHOTGUN:
-        case WEAPONTYPE_MICRO_UZI:
-        case WEAPONTYPE_MP5:
-        case WEAPONTYPE_AK47:
-        case WEAPONTYPE_M4:
-        case WEAPONTYPE_TEC9:
-        case WEAPONTYPE_COUNTRYRIFLE:
-        case WEAPONTYPE_SNIPERRIFLE:
-        case WEAPONTYPE_MINIGUN:
-        case WEAPONTYPE_UZI_DRIVEBY:
-            if (m_pedDamageResponse.m_bInstantKill && m_eHitZone == PED_SPHERE_HEAD)
-                bHeadShot = true;
             break;
         default:
             break;

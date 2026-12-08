@@ -853,12 +853,6 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         return;
     }
 
-    if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
-    {
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
-        CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-    }
-
     if (GetStatus() == STATUS_PLAYER)
     {
         m_nFlags.bUsesCollision = false;

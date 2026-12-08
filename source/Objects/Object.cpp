@@ -221,7 +221,6 @@ void CObject::Init()
     m_nObjectFlags.bCanBeTargettedByPlayer = false;
     m_nObjectFlags.bHasBeenShattered = false;
     m_nObjectFlags.bTrainNearby = false;
-    m_nObjectFlags.bHasBeenPhotographed = false;
     m_nObjectFlags.bIsStealable = false;
     m_nObjectFlags.bWasDoorLocked = false;
     m_nObjectFlags.bDoorOpenedEnough = false;

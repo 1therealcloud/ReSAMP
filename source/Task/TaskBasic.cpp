@@ -739,9 +739,6 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* pPed)
         return true;
     }
 
-    if (CWorld::Players[0].pPed == pPed && CWorld::Players[0].FireProof)
-        return false;
-    else
     {
         CPedDamageResponse damageResponse;
         ComputeFireDamage(pPed, damageResponse);

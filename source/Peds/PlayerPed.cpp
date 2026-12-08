@@ -492,14 +492,6 @@ void CPlayerPed::ProcessControl()
     if (!m_nFlags.bIsVisible)
         UpdateRpHAnim();
 
-    if (m_nPedFlags.bInVehicle)
-    {
-        if (CPad::GetPad(0)->DPadDownJustDown())
-            GetPlayerData()->m_playersGangActive = false;
-        else if (CPad::GetPad(0)->DPadUpJustDown())
-            GetPlayerData()->m_playersGangActive = true;
-    }
-
     if (m_nPhysicalFlags.bIsInWater)
     {
         CVector pedPos = GetPosition();
@@ -1488,7 +1480,7 @@ bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
     float ts = CTimer::GetTimeStep() * fRate;
     if (bSprint)
     {
-        if (CWorld::Players[CWorld::PlayerInFocus].DoesNotGetTired || GetPlayerData()->m_bAdrenaline || fRate == 0.0f)
+        if (GetPlayerData()->m_bAdrenaline || fRate == 0.0f)
             return true;
 
         if (GetPlayerData()->m_fSprintEnergy > -150.0f)

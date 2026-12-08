@@ -222,12 +222,6 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
     bool bFoundGround;
     float WaterZ;
 
-    if (pEntExplosionOwner == FindPlayerPed())
-    {
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 5;
-        CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 7.0f;
-    }
-
     // original bug: tests the slot before the bound, so a full table reads gaExplosion[MAX_EXPLOSIONS]
     int32 I = 0;
     while (gaExplosion[I].m_cExplosionActive && I < MAX_EXPLOSIONS)

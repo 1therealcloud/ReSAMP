@@ -128,7 +128,6 @@ bool CPostEffects::m_bRadiosity = false;
 bool CPostEffects::m_bRadiosityDebug = false;
 bool CPostEffects::m_bRadiosityBypassTimeCycleIntensityLimit = false;
 bool CPostEffects::m_bDisableAllPostEffect = false;
-bool CPostEffects::m_bSavePhotoFromScript = false;
 bool CPostEffects::m_bRainEnable = false;
 bool CPostEffects::m_smokeyEnable = false;
 bool CPostEffects::m_waterEnable = false;
@@ -706,7 +705,6 @@ void CPostEffects::Render()
         }
         m_SavePhotoInGallery = false;
         CWeapon::ms_bTakePhoto = false;
-        m_bSavePhotoFromScript = false;
     }
 }
 

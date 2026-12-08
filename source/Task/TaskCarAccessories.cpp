@@ -1348,7 +1348,6 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* pPed)
     REGISTER_REFERENCE(pPed->m_pMyVehicle, (CEntity**)&pPed->m_pMyVehicle);
     pPed->m_nPedFlags.bInVehicle = true;
     pPed->SetDesiredHeading(pPed->GetCurrentHeading());
-    pPed->GetPlayerData()->m_playersGangActive = true;
     ((CPlayerPed*)pPed)->ClearAdrenaline();
     m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
     int32 iSeat = -1;
@@ -1434,7 +1433,6 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
         pPed->SetPosition(m_pTargetVehicle->GetPosition());
     m_pTargetVehicle->SetDriver(pPed);
     pPed->m_nPedFlags.bInVehicle = true;
-    pPed->GetPlayerData()->m_playersGangActive = true;
     ((CPlayerPed*)pPed)->ClearAdrenaline();
     m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
     pPed->UpdateStatEnteringVehicle();
@@ -1911,8 +1909,6 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pPed)
             pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
             if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
                 pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
-            if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
-                pPed->m_pMyVehicle->ChangeLawEnforcerState(false);
         }
         else
             pPed->m_pMyVehicle->RemovePassenger(pPed);
@@ -2217,8 +2213,6 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* pPed)
         m_pTargetVehicle->RemoveDriver(true);
         if (m_pTargetVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
             m_pTargetVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
-        if (pPed->GetPedType() == PEDTYPE_COP && m_pTargetVehicle->IsLawEnforcementVehicle())
-            m_pTargetVehicle->ChangeLawEnforcerState(false);
     }
     else
     {

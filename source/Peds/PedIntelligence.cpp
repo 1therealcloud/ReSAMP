@@ -907,14 +907,7 @@ void CPedIntelligence::ClearTasks(const bool bClearMainTask, const bool bClearSe
 
 void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
 {
-    CTask* pTask = GetTaskPrimary();
-    CTask* pTaskGroup = NULL;
-    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_BE_IN_GROUP)
-    {
-        pTaskGroup = pTask->Clone();
-    }
-
-    pTask = GetTaskHold(true);
+    CTask* pTask = GetTaskHold(true);
     CTask* pTaskHold = NULL;
     int32 objCreatedBy = -1;
     bool bVisible;
@@ -943,16 +936,11 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
         pTaskFacial = pTask->Clone();
     }
 
-    m_eventGroup.Flush(true);
+    m_eventGroup.Flush();
     m_eventHandler.FlushImmediately();
     m_taskManager.FlushImmediately();
 
     CPedScriptedTaskRecord::Process();
-
-    if (pTaskGroup)
-    {
-        delete pTaskGroup;
-    }
 
     if (pTaskHold)
     {
@@ -1204,7 +1192,7 @@ void CPedIntelligence::FlushIntelligence()
     m_taskManager.Flush();
     m_eventHandler.ResetResponse();
     m_eventHandler.ResetHistory();
-    m_eventGroup.Flush(false);
+    m_eventGroup.Flush();
     m_vehicleScanner.Clear();
     m_pedScanner.Clear();
 }

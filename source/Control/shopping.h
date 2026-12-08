@@ -67,17 +67,6 @@ private:
     static uint32 ms_numBuyableItems;
     static uint32 ms_keys[560];
 
-public:
-    typedef struct
-    {
-        int8 stat1;
-        int8 stat1Change;
-        int8 stat2;
-        int8 stat2Change;
-    } StatModifier;
-
-private:
-    static CShopping::StatModifier ms_statModifiers[560];
     static bool ms_bHasBought[560];
 
 public:
@@ -121,5 +110,4 @@ private:
     static bool FindSectionInSection(s_native fid, const char* pParentSectionName, const char* pSectionName);
 };
 
-int32 GetChangingStatIndex(const char* pString);
 bool IsValidModForVehicle(uint32 modelId, CVehicle* pVehicle);

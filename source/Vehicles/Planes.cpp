@@ -1516,12 +1516,6 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         }
     }
 
-    if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
-    {
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
-        CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-    }
-
     if (GetStatus() == STATUS_PLAYER)
     {
         if (pDriver)

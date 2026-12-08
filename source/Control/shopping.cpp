@@ -34,9 +34,7 @@ uint32 CShopping::ms_shopContents[300];
 uint32 CShopping::ms_numBuyableItems;
 CShopping::ItemPrice CShopping::ms_prices[300];
 uint32 CShopping::ms_keys[560];
-CShopping::StatModifier CShopping::ms_statModifiers[560];
 bool CShopping::ms_bHasBought[560];
-static CMultiBuilding* gpCurrentProperty;
 static int16 gStoredVehicleMods[15];
 static int8 gComponentDamageState[MAX_CAR_NODES];
 const char* CShopping::ms_sectionNames[] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"};
@@ -93,26 +91,6 @@ uint32 CShopping::GetKey(const char* pTag, int32 section)
     return key;
 }
 
-int32 GetChangingStatIndex(const char* pString)
-{
-    if (!strcmp("-", pString))
-        return -1;
-    else if (!strcmp("fat", pString))
-        return 0;
-    else if (!strcmp("respect", pString))
-        return 1;
-    else if (!strcmp("sexy", pString))
-        return 2;
-    else if (!strcmp("health", pString))
-        return 3;
-    else if (!strcmp("stamina", pString))
-        return 4;
-    else if (!strcmp("calories", pString))
-        return 5;
-
-    return -1;
-}
-
 void CShopping::LoadStats()
 {
     s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
@@ -127,15 +105,6 @@ void CShopping::LoadStats()
         int32 priceSection = GetPriceSectionFromName(pSectionName);
         char* pLine;
         char* pItem;
-        char* pNameTag;
-        char* pExtra1;
-        char* pExtra2;
-        char* pStat1;
-        char* pStat1Change;
-        int32 stat1Change;
-        char* pStat2;
-        char* pStat2Change;
-        int32 stat2Change;
 
         while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
         {
@@ -149,36 +118,7 @@ void CShopping::LoadStats()
 
             ms_keys[ms_numBuyableItems] = GetKey(pItem, priceSection);
             ms_bHasBought[ms_numBuyableItems] = false;
-
-            pNameTag = strtok(NULL, " \t,");
-
-            switch (priceSection)
-            {
-                case ClothesPrices:
-                case HaircutPrices:
-                case TattoosPrices:
-                    pExtra1 = strtok(NULL, " \t,");
-                    pExtra2 = strtok(NULL, " \t,");
-                    break;
-                case WeaponsPrices:
-                    pExtra1 = strtok(NULL, " \t,");
-                    break;
-            }
-
-            pStat1 = strtok(NULL, " \t,");
-            pStat1Change = strtok(NULL, " \t,");
-            pStat2 = strtok(NULL, " \t,");
-            pStat2Change = strtok(NULL, " \t,");
-
-            ms_statModifiers[ms_numBuyableItems].stat1 = GetChangingStatIndex(pStat1);
-            ms_statModifiers[ms_numBuyableItems].stat2 = GetChangingStatIndex(pStat2);
-
-            stat1Change = atoi(pStat1Change);
-            stat2Change = atoi(pStat2Change);
-
-            ms_statModifiers[ms_numBuyableItems].stat1Change = stat1Change;
-            ms_statModifiers[ms_numBuyableItems].stat2Change = stat2Change;
-
+            // sa-mp: the items' stat changes (food, gym, clothes) aren't read
             ms_numBuyableItems++;
         }
     }
@@ -555,37 +495,15 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
 {
     int32 index = FindItem(key);
     int32 keyIndex = GetItemIndex(ms_prices[index].key);
-    CPlayerPed* pPlayer = CWorld::Players[CWorld::PlayerInFocus].pPed;
 
     int32 price = GetPrice(key);
     CWorld::Players[CWorld::PlayerInFocus].Score -= price;
 
     ms_bHasBought[keyIndex] = true;
 
-    switch (ms_priceSectionLoaded)
-    {
-        case CarModsPrices:
-            BuyCarMod(key);
-            break;
-        case CarPaintJobPrices:
-            break;
-        case GiftsPrices:
-            pPlayer->GiveWeapon(WEAPONTYPE_FLOWERS, 0, false);
-            break;
-        case FoodPrices:
-            break;
-        case WeaponsPrices:
-            if (key == WEAPONTYPE_ARMOUR)
-            {
-                pPlayer->m_nArmour = CWorld::Players[CWorld::PlayerInFocus].MaxArmour;
-            }
-            else
-            {
-                pPlayer->GiveWeapon((eWeaponType)key, ms_prices[index].weapon.ammo, false);
-                pPlayer->SetCurrentWeapon(pPlayer->GetWeaponSlot((eWeaponType)key));
-            }
-            break;
-    }
+    // sa-mp: only the mod shops buy through here
+    if (ms_priceSectionLoaded == CarModsPrices)
+        BuyCarMod(key);
 }
 
 void CShopping::StoreVehicleMods()

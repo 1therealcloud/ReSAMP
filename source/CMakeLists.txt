@@ -275,12 +275,9 @@ add_executable(gta_sa WIN32
 	Task/TaskCarAccessories.cpp
 	Task/TaskCarUtils.cpp
 	Task/TaskCollisionResponse.cpp
-	Task/TaskCounter.cpp
-	Task/TaskGangs.cpp
 	Task/TaskGoTo.cpp
 	Task/TaskJumpFall.cpp
 	Task/TaskManager.cpp
-	Task/TaskPartner.cpp
 	Task/TaskPlayer.cpp
 	Task/TaskSecondary.cpp
 	Task/TaskTypes.cpp

@@ -61,7 +61,6 @@
 #include <string.h>
 
 bool CWeapon::ms_bTakePhoto;
-bool CWeapon::ms_bPhotographHasBeenTaken;
 CColModel CWeapon::ms_PelletTestCol;
 float CWeapon::ms_fExtinguisherAimAngle = -0.34906587f;
 float fPlayerAimScale = 0.75f;
@@ -98,7 +97,6 @@ void CWeapon::InitialiseWeapons()
     CExplosion::Initialise();
     CProjectileInfo::Initialise();
     CBulletInfo::Initialise();
-    ms_bPhotographHasBeenTaken = false;
     ms_bTakePhoto = false;
 }
 
@@ -415,8 +413,6 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
             }
             m_eState = WEAPONSTATE_RELOADING;
             m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime();
-            if (pEntity == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FastReload)
-                m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime() / 4;
             return true;
         }
 
@@ -1532,88 +1528,9 @@ bool CWeapon::TakePhotograph(CEntity* pEntity, CVector* cameraPos)
 
     // sa-mp: a remote player's photo doesn't flash our screen
     if (!NetHook_IsConnected() || pEntity == FindPlayerPed())
-    {
-        ms_bPhotographHasBeenTaken = true;
         ms_bTakePhoto = true;
-    }
 
-    CPedPool& pool = CPools::GetPedPool();
-    CPed* pPed;
-    int32 i = pool.GetSize();
-    float Distance, ScaleX, ScaleY;
-    rw::V3d ScreenCoors, PedCoors, ObjectCoors;
-    CColPoint colPoint;
-    CEntity* pHitEntity;
-
-    while (i--)
-    {
-        pPed = pool.GetSlot(i);
-        if (pPed)
-        {
-            CVector vecDist = pPed->GetPosition() - TheCamera.GetPosition();
-            Distance = CMaths::Sqrt(vecDist.x * vecDist.x + vecDist.y * vecDist.y + vecDist.z * vecDist.z);
-
-            if (Distance < PHOTOGRAPH_RANGE)
-            {
-                // the head
-                pPed->GetBonePosition(PedCoors, BONETAG_HEAD, false);
-
-                if (CSprite::CalcScreenCoors(PedCoors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
-                {
-                    if (ScreenCoors.x > RsGlobal.screenWidth * 0.1f && ScreenCoors.x < RsGlobal.screenWidth * 0.9f && ScreenCoors.y > RsGlobal.screenHeight * 0.1f &&
-                        ScreenCoors.y < RsGlobal.screenHeight * 0.9f)
-                    {
-                        CVector PullIn = TheCamera.GetPosition() - CVector(PedCoors);
-                        PullIn.Normalise();
-                        PullIn *= 1.5f;
-                        PedCoors.x += PullIn.x;
-                        PedCoors.y += PullIn.y;
-                        PedCoors.z += PullIn.z;
-
-                        if (!CWorld::ProcessLineOfSight(TheCamera.GetPosition() + TheCamera.m_cameraMatrix.GetForward() * 2.0f, CVector(PedCoors), colPoint, pHitEntity, true, true,
-                                                        true, true, true, true, false, false) ||
-                            pHitEntity == pPed)
-                        {
-                            pPed->m_nPedFlags.bHasBeenPhotographed = true;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    CObjectPool& obj_pool = CPools::GetObjectPool();
-    CObject* pObject;
-
-    i = obj_pool.GetSize();
-    while (i--)
-    {
-        pObject = obj_pool.GetSlot(i);
-        if (pObject)
-        {
-            ObjectCoors = pObject->GetPosition();
-            CVector vecObjectCoors = ObjectCoors;
-            Distance = (vecObjectCoors - TheCamera.GetPosition()).Magnitude();
-
-            if (Distance < PHOTOGRAPH_RANGE)
-            {
-                if (CSprite::CalcScreenCoors(ObjectCoors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
-                {
-                    if (ScreenCoors.x > RsGlobal.screenWidth * 0.1f && ScreenCoors.x < RsGlobal.screenWidth * 0.9f && ScreenCoors.y > RsGlobal.screenHeight * 0.1f &&
-                        ScreenCoors.y < RsGlobal.screenHeight * 0.9f)
-                    {
-                        if (!CWorld::ProcessLineOfSight(TheCamera.GetPosition() + TheCamera.m_cameraMatrix.GetForward() * 2.0f, CVector(ObjectCoors), colPoint, pHitEntity, true,
-                                                        true, true, true, true, true, false, false) ||
-                            pHitEntity == pObject)
-                        {
-                            pObject->m_nObjectFlags.bHasBeenPhotographed = true;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
+    // sa-mp: no photo collectables or photo missions to mark peds and objects for
     return true;
 }
 
@@ -2121,7 +2038,7 @@ void CWeapon::Update(CPed* pOwnerPed)
                 bool bForceUseAnim = false;
                 CAnimBlendAssociation* pReloadAnim = NULL;
 
-                if (pWeaponInfo->GetReloadAnim() && !(CWorld::Players[CWorld::PlayerInFocus].FastReload && pOwnerPed->IsPlayer()))
+                if (pWeaponInfo->GetReloadAnim())
                 {
                     pReloadAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pOwnerPed->m_pRwObject, pWeaponInfo->GetReloadAnim());
                     if (pReloadAnim == NULL)

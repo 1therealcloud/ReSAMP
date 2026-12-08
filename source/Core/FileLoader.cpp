@@ -2068,7 +2068,6 @@ void MatchAllModelStrings()
     CModelInfo::GetModelInfoUInt16("mini_magnet", &MI_MINI_MAGNET);
     CModelInfo::GetModelInfoUInt16("ab_carcass", &miAbCarcass);
     CModelInfo::GetModelInfoUInt16("wong_dish", &MI_WONG_DISH);
-    CModelInfo::GetModelInfoUInt16("CJ_BEAR_BOTTLE", &miCjBearBottle);
     CModelInfo::GetModelInfoUInt16("CJ_CIGGY", &miCjCiggy);
     CModelInfo::GetModelInfoUInt16("CJ_TRAFFIC_LIGHT3", &MI_TRAFFICLIGHTS_3);
     CModelInfo::GetModelInfoUInt16("CJ_TRAFFIC_LIGHT4", &MI_TRAFFICLIGHTS_4);

@@ -85,9 +85,6 @@ void CPlayerInfo::Clear()
     m_bTryingToExitCar = false;
     vehicle_time_counter = CTimer::GetTimeInMilliseconds();
 
-    CollectablesPickedUp = 0;
-    TotalNumCollectables = 3;
-
     LastTimeEnergyLost = 0;
     LastTimeArmourLost = 0;
     LastTimeBigGunFired = 0;
@@ -107,19 +104,11 @@ void CPlayerInfo::Clear()
     nBestBikeStoppieTimeMs = 0;
     fBestBikeStoppieDistM = 0.0f;
 
-    DoesNotGetTired = false;
-    FastReload = false;
-    FireProof = false;
     MaxHealth = MaxArmour = 100;
-    bGetOutOfJailFree = false;
-    bFreeHealthCare = false;
     bCanDoDriveBy = true;
 
     TimeOfLastCarExplosionCaused = 0;
     ExplosionMultiplier = 0;
-    HavocCaused = 0;
-
-    CurrentChaseValue = 0.0f;
 
     m_nLastBustMessageNumber = 1;
     m_nBustedAudioStatus = 0;
@@ -505,25 +494,19 @@ void CPlayerPedData::SetInitialState()
     m_AdrenalineEndTime = 0;
     m_nDrunkenness = 0;
     m_bFadeDrunkenness = false;
-    m_nDrugLevel = 0;
-    m_nScriptLimitToGangSize = 99;
     m_fFPSMoveHeading = 0.0f;
     m_fLookPitch = 0.0f;
-    m_fSkateBoardSpeed = 0.0f;
     m_fGunSpinSpeed = 0.0f;
     m_fGunSpinAngle = 0.0f;
     m_LastTimeFiring = 0;
     m_nTargetBone = 0;
     m_vecTargetBoneOffset = CVector(0.0f, 0.0f, 0.0f);
-    m_busFaresCollected = 0;
     m_bPlayerSprintDisabled = false;
     m_bDontAllowWeaponChange = false;
     m_bInVehicleDontAllowWeaponChange = false;
     m_bForceInteriorLighting = false;
-    m_JustBeenSnacking = false;
     bCanBeDamaged = true;
     m_bRenderWeapon = true;
-    m_playersGangActive = true;
     m_wetness = 0;
     m_fSprintEnergy = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_SPRINT_ENERGY);
     m_fSprintControlCounter = 0.0f;
@@ -533,8 +516,6 @@ void CPlayerPedData::SetInitialState()
     m_LastHSMissileTarget = NULL;
     m_LastHSMissileLOSTime = 0;
     m_bLastHSMissileLOS = true;
-    m_pCurrentProstitutePed = NULL;
-    m_pLastProstituteShagged = NULL;
     m_nModelIndexOfLastBuildingShot = -1;
     m_fDrownDamageCarry = 0.0f;
 }
@@ -938,8 +919,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
             }
         }
     }
-
-    CurrentChaseValue = 0.0f;
 
 
     Score = MIN(Score, PLAYER_MAX_SCORE);

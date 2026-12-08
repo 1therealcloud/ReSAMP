@@ -69,10 +69,7 @@ extern uint16 miRcbomb;
 // Android's MI_IMY_SHASH_WALL
 extern uint16 miImySmashWall;
 extern uint16 MI_GRASSHOUSE;
-// Android's MI_GANG_SMOKE
 extern uint16 miCjCiggy;
-// Android's name for it, which PedGroup.cpp and TaskGangs.cpp read
-#define MI_GANG_SMOKE miCjCiggy
 extern uint16 MI_RHYMESBOOK;
 extern uint16 MI_TRAFFICLIGHTS;
 extern uint16 MI_ESCALATORSTEP;
@@ -121,10 +118,6 @@ extern uint16 miTelgrphpole02;
 extern uint16 miRoadworkbarrier;
 extern uint16 miStreetlamp1;
 extern uint16 miStreetlamp2;
-// Android's MI_GANG_DRINK
-extern uint16 miCjBearBottle;
-// Android's name for it, which PedGroup.cpp and TaskGangs.cpp read
-#define MI_GANG_DRINK miCjBearBottle
 extern uint16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();

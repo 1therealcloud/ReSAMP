@@ -41,34 +41,27 @@ public:
     uint32 m_bFreeAiming : 1;
     uint32 bCanBeDamaged : 1;
     uint32 bAllMeleeAttackPtsBlocked : 1;
-    uint32 m_JustBeenSnacking : 1;
     uint32 m_bRequireHandleBreath : 1;
     uint32 m_bInVehicleDontAllowWeaponChange : 1;
     uint32 m_bRenderWeapon : 1;
     uint32 m_AdrenalineEndTime;                    // 0x34
     uint8 m_nDrunkenness;                          // 0x38
     bool m_bFadeDrunkenness;                       // 0x39
-    uint8 m_nDrugLevel;                            // 0x3a
-    uint8 m_nScriptLimitToGangSize;                // 0x3b
     float m_fBreath;                               // 0x3c
     AssocGroupId m_MeleeWeaponAnimReferenced;      // 0x40
     AssocGroupId m_MeleeWeaponAnimReferencedExtra; // 0x44
     float m_fFPSMoveHeading;                       // 0x48
     float m_fLookPitch;                            // 0x4c
-    float m_fSkateBoardSpeed;                      // 0x50
-    float m_fSkateBoardLean;                       // 0x54
     rw::Atomic* m_pSpecialAtomic;                    // 0x58
     float m_fGunSpinSpeed;                         // 0x5c
     float m_fGunSpinAngle;                         // 0x60
     uint32 m_LastTimeFiring;                       // 0x64
     uint32 m_nTargetBone;                          // 0x68
     CVector m_vecTargetBoneOffset;                 // 0x6c
-    uint32 m_busFaresCollected;                    // 0x78
     bool m_bPlayerSprintDisabled;                  // 0x7c
     bool m_bDontAllowWeaponChange;                 // 0x7d
     bool m_bForceInteriorLighting;                 // 0x7e
     int8 m_wetness;                                // 0x7f
-    bool m_playersGangActive;                      // 0x80
     uint8 m_waterCoverPerc;                        // 0x81
     float m_waterHeight;                           // 0x84
     uint32 m_FireHSMissilePressedTime;             // 0x88
@@ -76,8 +69,6 @@ public:
     int32 m_nModelIndexOfLastBuildingShot;         // 0x90
     uint32 m_LastHSMissileLOSTime : 31;            // 0x94
     uint32 m_bLastHSMissileLOS : 1;
-    CPed* m_pCurrentProstitutePed;  // 0x98
-    CPed* m_pLastProstituteShagged; // 0x9c
     // deviation: the drowning damage's fraction carried between frames, so it is dealt as at 30 fps
     float m_fDrownDamageCarry;
     CPlayerPedData();
@@ -119,8 +110,6 @@ public:
     CVehicle* pSpecCar;                    // 0xb4
     int32 Score;                           // 0xb8
     int32 DisplayScore;                    // 0xbc
-    int32 CollectablesPickedUp;            // 0xc0
-    int32 TotalNumCollectables;            // 0xc4
     uint32 nLastBumpPlayerCarTimer;        // 0xc8
     uint32 vehicle_time_counter;           // 0xd0
     bool m_bTryingToExitCar;               // 0xd5
@@ -149,15 +138,8 @@ public:
     float RoadDensityAroundPlayer;         // 0x134
     uint32 TimeOfLastCarExplosionCaused;   // 0x138
     int32 ExplosionMultiplier;             // 0x13c
-    int32 HavocCaused;                     // 0x140
-    float CurrentChaseValue;               // 0x148
-    bool DoesNotGetTired;                  // 0x14c
-    bool FastReload;                       // 0x14d
-    bool FireProof;                        // 0x14e
     uint8 MaxHealth;                       // 0x14f
     uint8 MaxArmour;                       // 0x150
-    bool bGetOutOfJailFree;                // 0x151
-    bool bFreeHealthCare;                  // 0x152
     bool bCanDoDriveBy;                    // 0x153
     uint8 m_nBustedAudioStatus;            // 0x154
     uint16 m_nLastBustMessageNumber;       // 0x156

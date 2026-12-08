@@ -572,18 +572,16 @@ class CTaskSimpleGangDriveBy : public CTaskSimple
     AssocGroupId m_nRequiredAnimGroup; // 0x28
     CAnimBlendAssociation* m_pAnim;    // 0x2c
     CWeaponInfo* m_pWeaponInfo;        // 0x30
-    CEntity* m_pTargetEntity;          // 0x34
-    CVector m_vecCoords;               // 0x38
     static float ANIM_LOOP_START;
     static float ANIM_LOOP_END;
     static float ANIM_LOOP_FIRE;
 
 public:
-    CTaskSimpleGangDriveBy(CEntity*, const CVector*, float, int8, int8, bool);
+    CTaskSimpleGangDriveBy(float, int8, int8, bool);
     virtual ~CTaskSimpleGangDriveBy();
     virtual CTask* Clone() const
     {
-        CTaskSimpleGangDriveBy* p = new CTaskSimpleGangDriveBy(m_pTargetEntity, &m_vecCoords, m_fAbortRange, m_nFrequencyPercentage, m_nDrivebyStyle, m_bSeatRHS);
+        CTaskSimpleGangDriveBy* p = new CTaskSimpleGangDriveBy(m_fAbortRange, m_nFrequencyPercentage, m_nDrivebyStyle, m_bSeatRHS);
         p->m_bFromScriptCommand = m_bFromScriptCommand;
         return p;
     }
@@ -595,10 +593,6 @@ public:
     int8 GetCurrentCommand() const;
     virtual bool ProcessPed(CPed* pPed);
     static void FinishAnimGangDriveByCB(CAnimBlendAssociation* pAnim, void* pData);
-    const CEntity* GetTargetEntity() const
-    {
-        return m_pTargetEntity;
-    }
     void SetFromScriptCommand(const bool b)
     {
         m_bFromScriptCommand = b;

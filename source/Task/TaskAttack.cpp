@@ -46,7 +46,6 @@
 #include "TaskBasic.h"
 #include "TaskCar.h"
 #include "TaskCarUtils.h"
-#include "TaskGangs.h"
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
@@ -1942,10 +1941,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
         if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
         {
             pPed->SetMoveState(PEDMOVE_STILL);
-            if ((pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG9) || pPed->GetPedType() == PEDTYPE_COP)
-                pAnimStance = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
-            else
-                pAnimStance = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+            pAnimStance = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
         }
         else
             pAnimStance = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_STANCE, 8.0f);
@@ -2705,10 +2701,9 @@ bool CTaskSimpleBeHit::ProcessPed(CPed* pPed)
     return false;
 }
 
-CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity* pTargetEntity, const CVector* pVecTarget, float fAbortRange, int8 FrequencyPercentage, int8 nDrivebyStyle, bool bSeatRHS) :
+CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(float fAbortRange, int8 FrequencyPercentage, int8 nDrivebyStyle, bool bSeatRHS) :
     CTaskSimple(), m_bIsFinished(false), m_bAnimsReferenced(false), m_bSeatRHS(bSeatRHS), m_bInRangeToShoot(false), m_bInWeaponRange(false), m_bReachedAbortRange(false),
-    m_bFromScriptCommand(false), m_fAbortRange(fAbortRange), m_nFrequencyPercentage(FrequencyPercentage), m_nDrivebyStyle(nDrivebyStyle), m_pTargetEntity(pTargetEntity),
-    m_vecCoords(0.0f, 0.0f, 0.0f)
+    m_bFromScriptCommand(false), m_fAbortRange(fAbortRange), m_nFrequencyPercentage(FrequencyPercentage), m_nDrivebyStyle(nDrivebyStyle)
 {
     m_nLastCommand = GCOMMAND_NONE;
     m_nNextCommand = GCOMMAND_AIM;
@@ -2721,10 +2716,6 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity* pTargetEntity, const CVe
     m_nRequiredAnim = ANIM_STD_NUM;
     m_nRequiredAnimGroup = ANIM_STD_PED;
     m_pWeaponInfo = NULL;
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    if (pVecTarget)
-        m_vecCoords = *pVecTarget;
 }
 
 CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy()
@@ -2737,8 +2728,6 @@ CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy()
     }
     if (m_pAnim)
         m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-    if (m_pTargetEntity)
-        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
 }
 
 bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
@@ -2802,6 +2791,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
         }
         else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
+            // any rider of a bike with the ped ride anims drives by one-handed, the group is named after cops only
             if (((CBike*)pPed->m_pMyVehicle)->RideAnimData.m_animGroup == ANIM_BIKE_PED && pPed->m_pMyVehicle->pDriver == pPed)
                 m_nRequiredAnimGroup = ANIM_COP_DRIVEBY;
             else
@@ -3130,15 +3120,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* pPed)
             vecOffset = vec;
     }
     pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
-    if (m_vecCoords.x != 0.0f || m_vecCoords.y != 0.0f || m_vecCoords.z != 0.0f)
-    {
-        CVector tempTargetPos = m_vecCoords;
-        if (m_pTargetEntity)
-            tempTargetPos = m_pTargetEntity->GetMatrix() * tempTargetPos;
-        pPed->GetWeapon()->Fire(pPed, &vec, &vec, m_pTargetEntity, &tempTargetPos, &vecOffset);
-    }
-    else
-        pPed->GetWeapon()->Fire(pPed, &vec, &vec, m_pTargetEntity, NULL, &vecOffset);
+    pPed->GetWeapon()->Fire(pPed, &vec, &vec, NULL, NULL, &vecOffset);
     // libGTASA's nDuration (TaskAttack.cpp:8623; Android's `uint16 nDuration = 250;` at this spot) is a static of this
     // function, as its DIE comes ahead of the parameters (#3549): clang folded it, PC reads it (8d2e90)
     static uint16 nDuration = 250;

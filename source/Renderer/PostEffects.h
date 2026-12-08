@@ -147,7 +147,6 @@ public:
     static int32 m_RadiosityFilterUCorrection;
     static int32 m_RadiosityFilterVCorrection;
     static bool m_bRadiosityDebug;
-    static bool m_bSavePhotoFromScript;
     static bool m_bDisableAllPostEffect;
     static float m_colour1Multiplier;
     static float m_colour2Multiplier;

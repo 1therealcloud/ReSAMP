@@ -659,8 +659,7 @@ bool CPed::StartDriveBy()
         return false;
     }
     SetCurrentWeapon(eType);
-    CVector vecTarget(0.0f, 0.0f, 0.0f);
-    CTaskSimpleGangDriveBy* pTask = new CTaskSimpleGangDriveBy(nullptr, &vecTarget, 300.0f, 20, DRIVEBY_AI_ALL_DIRN, true);
+    CTaskSimpleGangDriveBy* pTask = new CTaskSimpleGangDriveBy(300.0f, 20, DRIVEBY_AI_ALL_DIRN, true);
     pTask->SetFromScriptCommand(true);
     GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
     return true;

@@ -5198,12 +5198,6 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         return;
     }
 
-    if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
-    {
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
-        CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-    }
-
     m_vecMoveSpeed.z += 0.13f;
 
     SetStatus(STATUS_WRECKED);

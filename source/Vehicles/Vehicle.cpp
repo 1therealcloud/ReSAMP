@@ -1330,15 +1330,6 @@ void CVehicle::InflictDamage(CEntity* pInflictor, eWeaponType WeaponUsed, float 
     if (!CanVehicleBeDamaged(pInflictor, WeaponUsed, &bBeingShotAt))
         return;
 
-    if (damage > 10.0f && (pInflictor == FindPlayerPed() || pInflictor == FindPlayerVehicle()))
-    {
-        if (GetStatus() != STATUS_WRECKED)
-        {
-            CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
-            CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 1.0f;
-        }
-    }
-
     if (pInflictor && pInflictor->GetIsTypePed() && (GetBaseVehicleType() == VEHICLE_TYPE_CAR || GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
     {
         int32 nHitTyreChance = 0;

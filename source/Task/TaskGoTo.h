@@ -3,6 +3,7 @@
 
 #include "../Control/pathfind.h"
 #include "../Maths/Vector.h"
+#include "../Peds/Ped.h"
 #include "Task.h"
 #include "TaskAnims.h"
 #include "TaskTimer.h"
@@ -171,6 +172,32 @@ public:
     {
         m_bDontCompleteThisFrame = true;
     }
+};
+
+class CTaskSimpleGoToPointFine : public CTaskSimpleGoTo
+{
+    float m_moveBlendRatio;
+
+public:
+    CTaskSimpleGoToPointFine(float, CVector, float, CEntity*);
+    virtual ~CTaskSimpleGoToPointFine();
+    virtual CTask* Clone() const
+    {
+        return new CTaskSimpleGoToPointFine(m_moveBlendRatio, m_vTarget, m_fTargetRadius, NULL);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE;
+    }
+    void Finish(CPed* pPed);
+    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
+    virtual bool ProcessPed(CPed* pPed);
+    void SetTargetPos(CVector targetPos);
+    void SetMoveRatio(float moveRatio);
+    static float BaseRatio(eMoveState movestate);
+
+private:
+    void SetBlendedMoveAnim(CPed* pPed);
 };
 
 class CTaskSimpleAchieveHeading : public CTaskSimple

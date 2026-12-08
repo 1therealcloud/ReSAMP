@@ -211,7 +211,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_nPedFlags.bUpdateMatricesRequired = false;
     m_nPedFlags.bFleeWhenStanding = false;
     m_nPedFlags.bMiamiViceCop = false;
-    m_nPedFlags.bHasBeenPhotographed = false;
     m_nPedFlags.bIsDrowning = false;
     m_nPedFlags.bDrownsInWater = true;
     m_nPedFlags.bHeadStuckInCollision = false;

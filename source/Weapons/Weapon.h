@@ -49,8 +49,6 @@ enum eWeaponState
 #define HEATSEEK_LOCK_ON_TIME 1500
 // the sniper rifle's bullet: its shot vector's scale
 #define SNIPER_BULLET_SPEED 16.0f
-// the camera photographs peds and objects within this of it
-#define PHOTOGRAPH_RANGE 125.0f
 // a drive-by's time between shots, in milliseconds
 #define DRIVEBY_FIRE_TIME 70
 // CVehicle's fixed machine guns: the rounds in a clip, the reload and the time between shots in milliseconds, and each
@@ -92,7 +90,6 @@ public:
     {
         m_bFirstPersonWeaponModeSelected = OnOrOff;
     }
-    static bool ms_bPhotographHasBeenTaken;
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
     static float ms_fExtinguisherAimAngle;

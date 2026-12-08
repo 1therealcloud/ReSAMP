@@ -26,10 +26,9 @@
 // CEventVehicleCollision: only a vehicle the ped is walking into this squarely (the dot of its forward with the normal)
 #define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f
 
-// CPedDamageResponseCalculator: the damage the player's hits count as havoc from; the frames a bleeding weapon's hit
-// bleeds for; the share of the damage the player takes; friendly fire's share and cap; the health a fall from a moving
-// car leaves at least; and the low pain line's most damage and least health
-#define HAVOC_MIN_DAMAGE 3.0f
+// CPedDamageResponseCalculator: the frames a bleeding weapon's hit bleeds for; the share of the damage the player
+// takes; friendly fire's share and cap; the health a fall from a moving car leaves at least; and the low pain line's
+// most damage and least health
 #define DAMAGE_BLEEDING_FRAMES 200
 #define PLAYER_DAMAGE_MULT 0.33f
 #define FRIENDLY_DAMAGE_MULT 0.1f
@@ -350,7 +349,6 @@ public:
     }
     void ComputeDeathAnim(CPed* pPed, bool bAtGenerateEventStage);
     void ComputeDamageAnim(CPed* pPed, bool bAtGenerateEventStage);
-    void ComputeHeadShot(bool& bHeadShot) const;
     void ComputeBodyPartToRemove(int& iBodyPartToRemove) const;
     CEntity* GetInflictor() const
     {

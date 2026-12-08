@@ -142,7 +142,6 @@ uint16 miBonyrdwindsock = -1;
 uint16 MI_WRECKING_BALL = -1;
 uint16 miBomb = -1;
 uint16 MI_WONG_DISH = -1;
-uint16 miCjBearBottle = -1;
 uint16 miCjCiggy = -1;
 // nothing looks it up or reads it
 uint16 MI_RHYMESBOOK = -1;

@@ -39,7 +39,7 @@ public:
     {
         return m_iNoOfEvents;
     }
-    void Flush(const bool bKeepJoinGroupScriptCommands);
+    void Flush();
     // libGTASA's DWARF declares it (EventGroup.h:45), as Android's EventGroup.h does, and no unit of libGTASA defines
     // it; it pays for the count-fragile units' header moves (#3499)
     int CountTasks(SArray<CTask*>&) const;

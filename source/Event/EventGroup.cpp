@@ -15,30 +15,12 @@ CEventGroup::CEventGroup(CPed* pPed) : m_pPed(pPed), m_iNoOfEvents(0)
 
 CEventGroup::~CEventGroup()
 {
-    Flush(false);
+    Flush();
 }
 
-// Delete every event, but with bKeepJoinGroupScriptCommands keep the first script command that tells the ped to
-// join a group (TASK_COMPLEX_BE_IN_GROUP), which ends up alone at slot 0
-void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
+// delete every event
+void CEventGroup::Flush()
 {
-    CEvent* pEventToKeep = NULL;
-    if (bKeepJoinGroupScriptCommands)
-    {
-        int i;
-        for (i = 0; i < m_iNoOfEvents; i++)
-        {
-            CEvent* pEvent = m_events[i];
-            if (pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND && ((CEventScriptCommand*)pEvent)->GetTask() &&
-                ((CEventScriptCommand*)pEvent)->GetTask()->GetTaskType() == CTaskTypes::TASK_COMPLEX_BE_IN_GROUP)
-            {
-                pEventToKeep = m_events[i];
-                m_events[i] = NULL;
-                break;
-            }
-        }
-    }
-
     int i;
     for (i = 0; i < m_iNoOfEvents; i++)
     {
@@ -50,12 +32,6 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
         }
     }
     m_iNoOfEvents = 0;
-
-    if (pEventToKeep)
-    {
-        m_events[0] = pEventToKeep;
-        m_iNoOfEvents = 1;
-    }
 }
 
 // Record the event for the script when it affects the ped, then store a clone if the ped will respond to it and

@@ -33,10 +33,8 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCollisionResponse.h"
-#include "../Task/TaskGangs.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskJumpFall.h"
-#include "../Task/TaskPartner.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Bike.h"
@@ -622,13 +620,6 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
                 m_pPed->GetPedIntelligence()->AddTaskPhysResponse(NULL, false);
             }
         }
-
-        bool bHeadShot = false;
-        pEventDamage->ComputeHeadShot(bHeadShot);
-        if (pInflictor)
-        {
-            RegisterKill(m_pPed, pInflictor, eWeaponUsed, bHeadShot);
-        }
     }
     // hurt by a real weapon: on foot, the physical response (stealth-killed, choking on gas, knocked down, a hit anim);
     // then the personality response to the attacker
@@ -719,18 +710,6 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
             (eWeaponUsed == WEAPONTYPE_RAMMEDBYCAR || eWeaponUsed == WEAPONTYPE_RUNOVERBYCAR || eWeaponUsed == WEAPONTYPE_FALL))
         {
             m_pTaskPhysResponse = new CTaskComplexFallAndGetUp(pEventDamage->GetAnimId(), pEventDamage->GetAnimGroup(), m_pPed->GetPlayerData() ? 500 : 1000);
-        }
-    }
-}
-
-void CEventHandler::RegisterKill(const CPed* pPed, const CEntity* pInflictor, const eWeaponType eWeaponUsed, const bool bHeadShot)
-{
-    if (pPed)
-    {
-        if (pInflictor && pInflictor->GetIsTypePed() && ((CPed*)pInflictor)->IsPlayer() && pInflictor != pPed)
-        {
-            CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 10;
-            CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 5.0f;
         }
     }
 }
@@ -1028,6 +1007,6 @@ bool CEventHandler::IsTemporaryEvent(const CEvent& event)
 {
     const int iEventType = event.GetEventType();
     return iEventType == CEventTypes::EVENT_VEHICLE_COLLISION || iEventType == CEventTypes::EVENT_OBJECT_COLLISION || iEventType == CEventTypes::EVENT_BUILDING_COLLISION ||
-           iEventType == CEventTypes::EVENT_IN_AIR || iEventType == CEventTypes::EVENT_AREA_CODES || iEventType == CEventTypes::EVENT_STUCK_IN_AIR ||
+           iEventType == CEventTypes::EVENT_IN_AIR || iEventType == CEventTypes::EVENT_STUCK_IN_AIR ||
            iEventType == CEventTypes::EVENT_ON_ESCALATOR;
 }

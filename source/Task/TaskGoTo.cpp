@@ -41,7 +41,6 @@
 #include "TaskCarAccessories.h"
 #include "TaskCarUtils.h"
 #include "TaskCollisionResponse.h"
-#include "TaskGangs.h"
 #include "TaskManager.h"
 #include "TaskSecondary.h"
 
@@ -255,6 +254,217 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* pPed)
     SetUpIK(pPed);
     m_bDontCompleteThisFrame = false;
     return false;
+}
+
+CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveBlendRatio, CVector targetPos, float targetRadius, CEntity* pEntityWhichMayObscureWaypoint) :
+    CTaskSimpleGoTo(PEDMOVE_WALK, targetPos, targetRadius)
+{
+    m_moveBlendRatio = moveBlendRatio;
+}
+
+CTaskSimpleGoToPointFine::~CTaskSimpleGoToPointFine() {}
+
+bool CTaskSimpleGoToPointFine::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
+{
+    QuitIK(pPed);
+    Finish(pPed);
+    return true;
+}
+
+void CTaskSimpleGoToPointFine::Finish(CPed* pPed)
+{
+    pPed->SetMoveState(PEDMOVE_STILL);
+    pPed->SetMoveAnim();
+    pPed->SetMoveState((eMoveState)m_iMoveState);
+    pPed->SetMoveAnim();
+}
+
+bool CTaskSimpleGoToPointFine::ProcessPed(CPed* pPed)
+{
+    CVector pedToTarget = m_vTarget - pPed->GetPosition();
+    pedToTarget.z = 0.0f;
+    float distToTargetSq = pedToTarget.MagnitudeSqr();
+    if (distToTargetSq <= m_fTargetRadius * m_fTargetRadius)
+    {
+        QuitIK(pPed);
+        Finish(pPed);
+        return true;
+    }
+    if (HasCircledTarget(pPed))
+    {
+        QuitIK(pPed);
+        Finish(pPed);
+        return true;
+    }
+
+    SetBlendedMoveAnim(pPed);
+    float heading = CGeneral::GetRadianAngleBetweenPoints(pedToTarget.x, pedToTarget.y, 0.0f, 0.0f);
+    heading = CGeneral::LimitRadianAngle(heading);
+    pPed->SetDesiredHeading(heading);
+    SetUpIK(pPed);
+    return false;
+}
+
+float CTaskSimpleGoToPointFine::BaseRatio(eMoveState movestate)
+{
+    switch (movestate)
+    {
+        case PEDMOVE_NONE:
+            return 0.0f;
+        case PEDMOVE_WALK:
+            return 1.0f;
+        case PEDMOVE_RUN:
+            return 2.0f;
+        case PEDMOVE_SPRINT:
+            return 3.0f;
+        default:
+            return 0.0f;
+    }
+}
+
+void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
+{
+    CAnimBlendAssociation* pIdle = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE);
+    CAnimBlendAssociation* pWalk = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation* pRun = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUN);
+    CAnimBlendAssociation* pSprint = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUNFAST);
+    CAnimBlendAssociation* pIdleTired = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED);
+
+    if (pPed->m_nPedFlags.bIsDucking)
+    {
+        if (pPed->GetPedIntelligence()->GetTaskDuck(false))
+        {
+            float fSpeed = m_moveBlendRatio * 0.5f;
+            if (fSpeed > 1.0f)
+                fSpeed = 1.0f;
+            pPed->GetPedIntelligence()->GetTaskDuck(false)->ControlDuckMove(CVector2D(0.0f, -fSpeed));
+            return;
+        }
+    }
+
+    if (pPed->m_nPedFlags.bResetWalkAnims)
+    {
+        if (pWalk)
+            pWalk->SetCurrentTime(0.0f);
+        if (pRun)
+            pRun->SetCurrentTime(0.0f);
+        if (pSprint)
+            pSprint->SetCurrentTime(0.0f);
+        pPed->m_nPedFlags.bResetWalkAnims = false;
+    }
+
+    if (m_moveBlendRatio == 0.0f)
+    {
+        if (!pIdle)
+            pIdle = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+        if (pWalk)
+            delete pWalk;
+        if (pRun)
+            delete pRun;
+        if (pSprint)
+            delete pSprint;
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        m_iMoveState = PEDMOVE_STILL;
+    }
+    else
+    {
+        if (pIdle)
+        {
+            if (pWalk)
+                pWalk->SetCurrentTime(0.0f);
+            if (pRun)
+                pRun->SetCurrentTime(0.0f);
+            delete pIdle;
+        }
+
+        if (pIdleTired)
+        {
+            pIdleTired->SetBlendDelta(-4.0f);
+            delete pIdleTired;
+        }
+
+        if (m_moveBlendRatio <= 1.0)
+        {
+            if (!pWalk)
+            {
+                pWalk = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
+                pWalk->SetBlendAmount(0.0f);
+                pWalk->SetSpeed(1.0f);
+            }
+            pWalk->SetFlag(ABA_FLAG_ISPLAYING);
+            pWalk->SetBlendAmount(1.0f);
+            pWalk->SetBlendDelta(0.0f);
+            if (pRun)
+                delete pRun;
+            if (pSprint)
+                delete pSprint;
+            pPed->SetMoveState(PEDMOVE_WALK);
+            pPed->m_eMoveStateAnim = PEDMOVE_WALK;
+            m_iMoveState = PEDMOVE_WALK;
+        }
+        else if (m_moveBlendRatio <= 2.0)
+        {
+            if (!pWalk)
+            {
+                pWalk = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
+                pWalk->SetBlendAmount(0.0f);
+                pWalk->SetSpeed(1.0f);
+            }
+            pWalk->SetFlag(ABA_FLAG_ISPLAYING);
+            pWalk->SetBlendAmount(2.0f - m_moveBlendRatio);
+            pWalk->SetBlendDelta(0.0f);
+            if (!pRun)
+            {
+                pRun = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
+                pRun->SetBlendAmount(0.0f);
+                pRun->SetSpeed(1.0f);
+            }
+            pRun->SetFlag(ABA_FLAG_ISPLAYING);
+            pRun->SetBlendAmount(m_moveBlendRatio - 1.0f);
+            pRun->SetBlendDelta(0.0f);
+            if (pSprint)
+                delete pSprint;
+            pPed->SetMoveState(PEDMOVE_RUN);
+            pPed->m_eMoveStateAnim = PEDMOVE_RUN;
+            m_iMoveState = PEDMOVE_RUN;
+        }
+        else if (m_moveBlendRatio <= 3.0)
+        {
+            if (pWalk)
+                delete pWalk;
+            if (!pRun)
+            {
+                pRun = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
+                pRun->SetBlendAmount(0.0f);
+                pRun->SetSpeed(1.0f);
+            }
+            pRun->SetFlag(ABA_FLAG_ISPLAYING);
+            pRun->SetBlendAmount(3.0f - m_moveBlendRatio);
+            pRun->SetBlendDelta(0.0f);
+            if (!pSprint)
+            {
+                pSprint = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUNFAST);
+                pSprint->SetBlendAmount(0.0f);
+                pSprint->SetSpeed(1.0f);
+            }
+            pSprint->SetFlag(ABA_FLAG_ISPLAYING);
+            pSprint->SetBlendAmount(m_moveBlendRatio - 2.0f);
+            pSprint->SetBlendDelta(0.0f);
+            pPed->SetMoveState(PEDMOVE_SPRINT);
+            pPed->m_eMoveStateAnim = PEDMOVE_SPRINT;
+            m_iMoveState = PEDMOVE_SPRINT;
+        }
+    }
+}
+
+void CTaskSimpleGoToPointFine::SetTargetPos(CVector targetPos)
+{
+    SetTarget(targetPos, CTaskSimpleGoTo::ms_fTargetRadius, false);
+}
+
+void CTaskSimpleGoToPointFine::SetMoveRatio(float moveRatio)
+{
+    m_moveBlendRatio = moveRatio;
 }
 
 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(const float fDesiredHeading, const float fHeadingChangeRateFrac, const float fHeadingTolerance) :
