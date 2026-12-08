@@ -30,6 +30,7 @@
 
 // Android's order but for m_onlyBB, which the original has after ms_pColPool (965564)
 bool CColStore::m_onlyBB;
+int32 CColStore::ms_nNumSlots;
 CPool<ColDef, ColDef>* CColStore::ms_pColPool;
 CQuadTreeNode* CColStore::ms_pQuadTree;
 
@@ -43,7 +44,10 @@ void CColStore::Initialise()
 
     gCheckCollisionPosn = false;
     if (ms_pColPool == NULL)
+    {
         ms_pColPool = new CPool<ColDef, ColDef>(NUM_COL_SLOTS, "CollisionFiles");
+        ms_nNumSlots = 0;
+    }
 
     AddColSlot("generic");
 
@@ -91,7 +95,9 @@ int32 CColStore::AddColSlot(const char* pName)
         !strcasecmp(pName, "props2") || !strncasecmp(pName, "levelmap", 8) || !strncasecmp(pName, "stadint", 7))
         pColDef->interior = true;
 
-    return ms_pColPool->GetJustIndex(pColDef);
+    int32 index = ms_pColPool->GetJustIndex(pColDef);
+    ms_nNumSlots = MAX(ms_nNumSlots, index + 1);
+    return index;
 }
 
 // Equivalent: 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
@@ -276,7 +282,7 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
     if (gCheckCollisionPosn)
         SetCollisionRequired(gCollisionPosn, CGame::currArea);
 
-    for (int32 i = 1; i < NUM_COL_SLOTS; i++)
+    for (int32 i = 1; i < ms_nNumSlots; i++)
     {
         if (IsValidSlot(i))
         {
@@ -315,7 +321,7 @@ void CColStore::EnsureCollisionIsInMemory(const CVector& posn)
 
     SetCollisionRequired(posn, -1);
 
-    for (int32 i = 1; i < NUM_COL_SLOTS; i++)
+    for (int32 i = 1; i < ms_nNumSlots; i++)
     {
         ColDef* pColDef = ms_pColPool->GetSlot(i);
 
@@ -339,7 +345,7 @@ void CColStore::RequestCollision(const CVector& posn, int32 areaCode)
 {
     SetCollisionRequired(posn, areaCode);
 
-    for (int32 i = 1; i < NUM_COL_SLOTS; i++)
+    for (int32 i = 1; i < ms_nNumSlots; i++)
     {
         ColDef* pColDef = ms_pColPool->GetSlot(i);
 
@@ -356,7 +362,7 @@ bool CColStore::HasCollisionLoaded(const CVector& posn, int32 areaCode)
 {
     SetCollisionRequired(posn, areaCode);
 
-    for (int32 i = 1; i < NUM_COL_SLOTS; i++)
+    for (int32 i = 1; i < ms_nNumSlots; i++)
     {
         ColDef* pColDef = ms_pColPool->GetSlot(i);
 
@@ -365,7 +371,7 @@ bool CColStore::HasCollisionLoaded(const CVector& posn, int32 areaCode)
             pColDef->required = false;
             if (pColDef->bb.DoesIntersect(CVector2D(posn), COLDEF_LOAD_INSET) && !pColDef->loaded)
             {
-                while (i < NUM_COL_SLOTS)
+                while (i < ms_nNumSlots)
                 {
                     pColDef = ms_pColPool->GetSlot(i++);
                     if (pColDef)
@@ -381,7 +387,7 @@ bool CColStore::HasCollisionLoaded(const CVector& posn, int32 areaCode)
 
 void CColStore::RemoveAllCollision()
 {
-    for (int32 i = 1; i < NUM_COL_SLOTS; i++)
+    for (int32 i = 1; i < ms_nNumSlots; i++)
     {
         if (IsValidSlot(i))
         {
@@ -402,7 +408,7 @@ void CColStore::LoadAllBoundingBoxes()
 // requested with no flags, where Android asks for a priority request
 void CColStore::LoadAllCollision()
 {
-    for (int32 i = 1; i < NUM_COL_SLOTS; i++)
+    for (int32 i = 1; i < ms_nNumSlots; i++)
     {
         if (IsValidSlot(i))
         {
@@ -415,7 +421,7 @@ void CColStore::LoadAllCollision()
 
 void CColStore::BoundingBoxesPostProcess()
 {
-    for (int32 i = 1; i < NUM_COL_SLOTS; i++)
+    for (int32 i = 1; i < ms_nNumSlots; i++)
     {
         if (IsValidSlot(i))
         {

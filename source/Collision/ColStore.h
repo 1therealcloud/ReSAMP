@@ -39,6 +39,8 @@ class CColStore
     static CPool<ColDef, ColDef>* ms_pColPool;
     static CQuadTreeNode* ms_pQuadTree;
     static bool m_onlyBB;
+    // optimisation: one past the highest slot ever added, the loops stop there and not at the 20000 slots sa-mp allows
+    static int32 ms_nNumSlots;
 
 public:
     static void Initialise();
