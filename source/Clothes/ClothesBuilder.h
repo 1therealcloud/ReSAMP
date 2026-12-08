@@ -18,7 +18,7 @@ class CClothesBuilder
 {
 public:
     static void LoadCdDirectory();
-    static void RequestGeometry(int32 index, uint32 key);
+    static bool RequestGeometry(int32 index, uint32 key);
     // a clothes texture into the next special txd slot
     static int32 RequestTexture(uint32 key);
     static void PreprocessClothesDesc(CPedClothesDesc& clothesDesc);

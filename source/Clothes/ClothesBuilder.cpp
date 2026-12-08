@@ -122,15 +122,18 @@ void CClothesBuilder::LoadCdDirectory()
     gPlayerImageDir.ReadDirFile("MODELS\\PLAYER.IMG");
 }
 
-void CClothesBuilder::RequestGeometry(int32 index, uint32 key)
+// deviation: a part missing from player.img isn't requested, the original streamed its stack garbage
+bool CClothesBuilder::RequestGeometry(int32 index, uint32 key)
 {
     uint32 posn, size;
     CClumpModelInfo* pModelInfo = (CClumpModelInfo*)CModelInfo::GetModelInfo(index);
 
     pModelInfo->SetHasComplexHierarchy(true);
     key = CKeyGen::AppendStringToKey(key, ".DFF");
-    gPlayerImageDir.FindItem(key, posn, size);
+    if (!gPlayerImageDir.FindItem(key, posn, size))
+        return false;
     CStreaming::RequestFile(index, posn, size, CClothes::ms_clothesImageId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
+    return true;
 }
 
 // requests a clothes texture into the next of the four special txd slots
@@ -140,15 +143,15 @@ int32 CClothesBuilder::RequestTexture(uint32 key)
     uint32 posn, size;
     int32 txd = CTxdStore::GetSpecialTxdSlot(n);
 
-    if (key == 0)
+    // deviation: as RequestGeometry, a texture missing from player.img gives none
+    uint32 fullKey = CKeyGen::AppendStringToKey(key, ".TXD");
+    if (key == 0 || !gPlayerImageDir.FindItem(fullKey, posn, size))
         return -1;
 
     n++;
     if (n > 3)
         n = 0;
 
-    uint32 fullKey = CKeyGen::AppendStringToKey(key, ".TXD");
-    gPlayerImageDir.FindItem(fullKey, posn, size);
     CStreaming::RequestFile(txd + RESOURCE_ID_TXD, posn, size, CClothes::ms_clothesImageId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
     return txd;
 }
@@ -448,7 +451,8 @@ void CClothesBuilder::ConstructGeometryArray(rw::Geometry** ppGeometry, uint32* 
         ppGeometry[i] = NULL;
         if (pModelKeys[i] == 0)
             continue;
-        RequestGeometry(i + MODEL_CLOTHES01, pModelKeys[i]);
+        if (!RequestGeometry(i + MODEL_CLOTHES01, pModelKeys[i]))
+            continue;
         for (int32 j = 0; j < 16 && !CStreaming::HasModelLoaded(i + MODEL_CLOTHES01); j++)
             CStreaming::LoadAllRequestedModels(false);
         CClumpModelInfo* pModelInfo = (CClumpModelInfo*)CModelInfo::GetModelInfo(i + MODEL_CLOTHES01);
