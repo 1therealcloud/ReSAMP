@@ -3,7 +3,8 @@
 #include "../FrontEnd/hud.h"
 #include "DXUT/guibase.h"
 #include "cmdwindow.h"
-#include "netapi.h"
+#include "../Network/netgame.h"
+#include "../Network/textdrawpool.h"
 #include "textdraw.h"
 
 CTextDrawSelection* pTextDrawSelection;

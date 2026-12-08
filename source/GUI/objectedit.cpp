@@ -12,7 +12,7 @@
 #include "DXUT/guibase.h"
 #include "cmdwindow.h"
 #include "label.h"
-#include "netapi.h"
+#include "../Network/netgame.h"
 
 #include <SDL3/SDL.h>
 

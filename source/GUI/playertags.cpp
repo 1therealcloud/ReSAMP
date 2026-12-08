@@ -10,7 +10,9 @@
 #include "DXUT/guibase.h"
 #include "cmdprocs.h"
 #include "deathwindow.h"
-#include "netapi.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/remoteplayer.h"
 
 #include <stdio.h>
 #include <tracy/Tracy.hpp>

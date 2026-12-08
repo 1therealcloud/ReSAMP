@@ -2,7 +2,7 @@
 
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
-#include "netapi.h"
+#include "../Network/netgame.h"
 
 #include "../platform/platform.h"
 

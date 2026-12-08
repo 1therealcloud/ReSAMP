@@ -11,7 +11,11 @@
 #include "clientconfig.h"
 #include "cmdprocs.h"
 #include "model_preview.h"
-#include "netapi.h"
+#include "../Network/labelpool.h"
+#include "../Network/localplayer.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/textdrawpool.h"
 #include "screenshot.h"
 
 static bool s_initialised;

@@ -24,7 +24,10 @@
 #include "deathwindow.h"
 #include "gui.h"
 #include "label.h"
-#include "netapi.h"
+#include "../Network/localplayer.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/remoteplayer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
