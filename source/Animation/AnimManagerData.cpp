@@ -395,11 +395,6 @@ static const char* aRiflePoorAnimations[] = {
     "RIFLE_crouchload",
 };
 
-// unused
-static const char* aSniperAnimations[] = {
-    "WEAPON_sniper",
-};
-
 static const char* aGrenadeAnimations[] = {
     "WEAPON_start_throw",
     "WEAPON_throwu",
@@ -420,21 +415,6 @@ static const char* aSprayAnimations[] = {
 
 static const char* aGoggleAnimations[] = {
     "goggles_put_on",
-};
-
-// unused
-static CAnimManager::AnimDescriptor aAttackAnimDescs[] = {
-    {ANIM_ATTACK_1, 0x18}, {ANIM_ATTACK_2, 0x18}, {ANIM_ATTACK_EXTRA1, 0x418}, {ANIM_ATTACK_EXTRA2, 0x2}, {ANIM_ATTACK_3, 0x58},
-};
-
-// unused
-static CAnimManager::AnimDescriptor aAttackAnimDescsAlt[] = {
-    {ANIM_ATTACK_1, 0x18}, {ANIM_ATTACK_2, 0x18}, {ANIM_ATTACK_EXTRA1, 0x18}, {ANIM_ATTACK_EXTRA2, 0x18}, {ANIM_ATTACK_3, 0x18},
-};
-
-// unused
-static CAnimManager::AnimDescriptor aAttackAnimDescsAlt2[] = {
-    {ANIM_ATTACK_1, 0x18}, {ANIM_ATTACK_2, 0x18}, {ANIM_ATTACK_EXTRA1, 0x18}, {ANIM_ATTACK_EXTRA2, 0x2}, {ANIM_ATTACK_3, 0x18},
 };
 
 static CAnimManager::AnimDescriptor aMovingGunAnimDescs[] = {
@@ -819,139 +799,6 @@ static CAnimManager::AnimDescriptor aFatTiredAnimDescs[] = {
     {ANIM_STD_IDLE_TIRED, 0x16},
 };
 
-// unused
-static const char* aPlayerBackAnimations[] = {
-    "walk_back", "run_back", "run_back", "IDLE_STANCE", "roadcross", "walk_start_back",
-};
-
-// unused
-static const char* aPlayerLeftAnimations[] = {
-    "walk_left", "run_left", "run_left", "IDLE_STANCE", "roadcross", "walk_start_left",
-};
-
-// unused
-static const char* aPlayerRightAnimations[] = {
-    "walk_right", "run_right", "run_right", "IDLE_STANCE", "roadcross", "walk_start_right",
-};
-
-// unused
-static const char* aPlayerRocketBackAnimations[] = {
-    "walk_rocket_back", "run_rocket_back", "run_rocket_back", "idle_rocket", "roadcross", "walkst_rocket_back",
-};
-
-// unused
-static const char* aPlayerRocketLeftAnimations[] = {
-    "walk_rocket_left", "run_rocket_left", "run_rocket_left", "idle_rocket", "roadcross", "walkst_rocket_left",
-};
-
-// unused
-static const char* aPlayerRocketRightAnimations[] = {
-    "walk_rocket_right", "run_rocket_right", "run_rocket_right", "idle_rocket", "roadcross", "walkst_rocket_right",
-};
-
-// unused
-static const char* aPlayerCSawBackAnimations[] = {
-    "walk_csaw_back", "run_csaw_back", "run_csaw_back", "idle_csaw", "roadcross", "walkst_csaw_back",
-};
-
-// unused
-static const char* aPlayerCSawLeftAnimations[] = {
-    "walk_csaw_left", "run_csaw_left", "run_csaw_left", "idle_csaw", "roadcross", "walkst_csaw_left",
-};
-
-// unused
-static const char* aPlayerCSawRightAnimations[] = {
-    "walk_csaw_right", "run_csaw_right", "run_csaw_right", "idle_csaw", "roadcross", "walkst_csaw_right",
-};
-// unused
-static CAnimManager::AnimDescriptor aPlayerStrafeAnimDescs[] = {
-    {ANIM_STD_WALK, 0x1e2}, {ANIM_STD_RUN, 0x1e2}, {ANIM_STD_RUNFAST, 0x1e2}, {ANIM_STD_IDLE, 0x2}, {ANIM_STD_ROADCROSS, 0x1c}, {ANIM_STD_STARTWALK, 0xc0},
-};
-
-// unused
-static const char* aMoveShuffleAnimations[] = {
-    "WALK_shuffle", "RUN_civi", "SPRINT_civi", "IDLE_STANCE", "roadcross",
-};
-
-// unused
-static const char* aMoveOldAnimations[] = {
-    "walk_old", "run_civi", "sprint_civi", "idle_stance", "roadcross",
-};
-
-// unused
-static const char* aMoveGang1Animations[] = {
-    "walk_gang1", "run_gang1", "sprint_civi", "idle_stance", "roadcross",
-};
-
-// unused
-static const char* aMoveGang2Animations[] = {
-    "walk_gang2", "run_gang1", "sprint_civi", "idle_stance", "roadcross",
-};
-
-// unused
-static const char* aMoveFatAnimations[] = {
-    "walk_fat", "run_civi", "woman_runpanic", "idle_stance", "roadcross",
-};
-
-// unused
-static const char* aMoveFatOldAnimations[] = {
-    "walk_fatold", "run_fatold", "woman_runpanic", "idle_stance", "roadcross",
-};
-
-// unused
-static const char* aMoveJogAnimations[] = {
-    "JOG_maleA", "run_civi", "sprint_civi", "idle_stance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanAnimations[] = {
-    "woman_walknorm", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanShopAnimations[] = {
-    "woman_walkshop", "woman_run", "woman_run", "woman_idlestance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanBusyAnimations[] = {
-    "woman_walkbusy", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanSexyAnimations[] = {
-    "woman_walksexy", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanOldAnimations[] = {
-    "woman_walkold", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanFatAnimations[] = {
-    "walk_fat", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanJogAnimations[] = {
-    "JOG_maleB", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
-};
-
-// unused
-static const char* aMoveWomanFatOldAnimations[] = {
-    "run_fatold", "woman_runpanic", "woman_runpanic", "idle_stance", "roadcross",
-};
-
-// unused
-static const char* aMoveSkateAnimations[] = {
-    "skate_run", "skate_sprint", "skate_sprint", "skate_idle", "skate_idle",
-};
-
-// unused
-static const char* aMoveLimpAnimations[] = {
-    "LIMP", "LIMP", "LIMP", "idle_tired", "roadcross",
-};
 static const char* aPedStdCarAnimations[] = {
     "CAR_align_LHS",
     "CAR_align_RHS",
@@ -2291,12 +2138,6 @@ CAnimManager::AnimAssocDefinition CAnimManager::ms_aAnimAssocDefinitions[NUM_ANI
     {"stdcarupright", "ped", 7, 40, aPedStdCarAnimations, aPedStdCarAnimDescs},
     {"nvadaplaneanims", "nevada", 7, 40, aPedNevadaPlaneAnimations, aPedVanCarAnimDescs},
 };
-
-int32 aBONETAG_ENUM_TAB[32] = {BONETAG_ROOT,       BONETAG_PELVIS,     BONETAG_SPINE,      BONETAG_SPINE1,     BONETAG_NECK,      BONETAG_HEAD,      BONETAG_L_BROW,
-                               BONETAG_R_BROW,     BONETAG_JAW,        BONETAG_R_CLAVICLE, BONETAG_R_UPPERARM, BONETAG_R_FOREARM, BONETAG_R_HAND,    BONETAG_R_FINGERS,
-                               BONETAG_R_FINGER01, BONETAG_L_CLAVICLE, BONETAG_L_UPPERARM, BONETAG_L_FOREARM,  BONETAG_L_HAND,    BONETAG_L_FINGERS, BONETAG_L_FINGER01,
-                               BONETAG_L_THIGH,    BONETAG_L_CALF,     BONETAG_L_FOOT,     BONETAG_L_TOE,      BONETAG_R_THIGH,   BONETAG_R_CALF,    BONETAG_R_FOOT,
-                               BONETAG_R_TOE,      BONETAG_L_BREAST,   BONETAG_R_BREAST,   BONETAG_BELLY};
 
 const char* ConvertBoneTag2BoneName(int32 boneTag)
 {
