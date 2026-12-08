@@ -256,9 +256,13 @@ void CRemotePlayer::Process()
             m_byteUpdateFromNetwork = 0;
     }
 
-    // remote peds never die locally, the server tells us
+    // deviation: the ped carries the synced health (sa-mp held it at 1000, so the target triangle stayed green);
+    // death comes from the server, so it stays above 0 locally
     if (m_byteState != PLAYER_STATE_WASTED)
-        m_pPlayerPed->m_nHealth = 1000.0f;
+    {
+        m_pPlayerPed->m_nHealth = MAX(m_fReportedHealth, 1.0f);
+        m_pPlayerPed->m_nArmour = m_fReportedArmour;
+    }
 
     m_pPlayerPed->CheckParachuteWeapon();
     if (!m_bIsNPC && m_byteState != PLAYER_STATE_WASTED)

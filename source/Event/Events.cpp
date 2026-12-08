@@ -403,6 +403,15 @@ void CPedDamageResponseCalculator::AccountForPedArmour(CPed* pVictim, CPedDamage
 void CPedDamageResponseCalculator::ComputeWillKillPed(CPed* pVictim, CPedDamageResponse& damageResponse, const bool bTriggerPainAudio)
 {
     float fOldHealth = pVictim->m_nHealth;
+    // sa-mp: a remote player only reacts, its health is synced and the server decides its death
+    if (NetHook_IsRemotePlayerPed(pVictim))
+    {
+        damageResponse.m_bKilled = false;
+        damageResponse.m_fHealthLost = MIN(m_fRawDamage, fOldHealth);
+        if (bTriggerPainAudio)
+            pVictim->Say(m_fRawDamage < PAIN_LOW_MAX_DAMAGE ? CONTEXT_GLOBAL_PAIN_LOW : CONTEXT_GLOBAL_PAIN_HIGH, 0, 1.0f, false, false, false);
+        return;
+    }
     damageResponse.m_bInstantKill = ComputeWillForceDeath(pVictim, damageResponse);
     if (!damageResponse.m_bInstantKill)
     {

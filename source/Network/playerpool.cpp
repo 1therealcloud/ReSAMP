@@ -289,6 +289,11 @@ bool NetHook_RemoteShotBegin(CPed* pPed)
     return true;
 }
 
+bool NetHook_IsRemotePlayerPed(CPed* pPed)
+{
+    return pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+}
+
 void NetHook_RemoteShotEnd(CPed* pPed)
 {
     CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));

@@ -124,6 +124,8 @@ CPed* NetHook_GetRemotePlayerPed(unsigned short wPlayerID);
 // NetHook_RemoteShotEnd must be called
 bool NetHook_RemoteShotBegin(CPed* pPed);
 void NetHook_RemoteShotEnd(CPed* pPed);
+// Event/Events.cpp damage: true for a remote player's ped, whose health and death come from the server
+bool NetHook_IsRemotePlayerPed(CPed* pPed);
 // CLocalPlayer::SendBullet; false when there is no local player
 bool NetHook_SendBullet(CEntity* pHit, const CVector& vecOrigin, const CVector& vecTarget, const CVector& vecOffset);
 // the object with server id wObjectID, null when not connected or not there (objectpool.cpp)
