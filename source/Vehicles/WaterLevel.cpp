@@ -30,10 +30,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#if defined(_DEBUG)
-// The optimized original folds out the dead block that references this helper.
-void EscapeWaveLocals(const float*, const float*, const float*, const float*) {}
-#endif
 #include "../Core/ModelIds.h"
 #include "handlingMgr.h"
 
@@ -1795,13 +1791,6 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
             BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
             BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             break;
-    }
-
-    // dead code
-    if (0)
-    {
-        extern void EscapeWaveLocals(const float*, const float*, const float*, const float*);
-        EscapeWaveLocals(&StartBigWaves_1, &StartSmallWaves_1, &StartBigWaves_2, &StartSmallWaves_2);
     }
 
     const CVector CamPos = TheCamera.GetPosition();
