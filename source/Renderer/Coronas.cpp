@@ -354,6 +354,11 @@ void CCoronas::Render()
                             float Mult = aCoronas[Index].FadedIntensity * CGeneral::GetRandomNumberInRange(0.7f, 1.0f) / 65536.0f;
                             rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_SHINYSTAR]->raster);
 
+                            // optimisation: the line of sight is the same for every sprite of the flare, test it once
+                            CColPoint colPoint;
+                            CEntity* pHitEntity;
+                            bool bFlareVisible = !CWorld::ProcessLineOfSight(coronaCoords, TheCamera.GetPosition(), colPoint, pHitEntity, false, true, true, false, false, false, false, true);
+
                             while (pFlareDef->Sprite)
                             {
                                 rw::RGBA TempCol;
@@ -362,10 +367,7 @@ void CCoronas::Render()
                                 TempCol.blue = aCoronas[Index].Blue * pFlareDef->BlueMult * Mult;
                                 TempCol.alpha = 255;
 
-                                CColPoint colPoint;
-                                CEntity* pHitEntity;
-
-                                if (!CWorld::ProcessLineOfSight(coronaCoords, TheCamera.GetPosition(), colPoint, pHitEntity, false, true, true, false, false, false, false, true))
+                                if (bFlareVisible)
                                 {
                                     CSprite::RenderBufferedOneXLUSprite2D(pFlareDef->Position * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
                                                                           pFlareDef->Position * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight, pFlareDef->Size * 4.0f,
