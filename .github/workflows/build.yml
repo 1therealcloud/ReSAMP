@@ -10,17 +10,35 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+# optimised builds with their symbols: windows' pdb, linux's split .debug next to the binary. gl runs on sse4.2
+# cpus, vulkan wants avx2
 jobs:
   windows:
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [GL3, VULKAN]
+        include:
+          - renderer: GL3
+            name: OGL
+            out: x64
+            arch: /arch:SSE4.2
+          - renderer: VULKAN
+            name: Vulkan
+            out: x64-vulkan
+            arch: /arch:AVX2
     env:
       SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v4
 
-      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url
+      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url. librw's vulkan
+      # backend has its own (headers, volk, vma, vk-bootstrap)
       - name: submodules
-        run: git submodule update --init --depth 1
+        run: |
+          git submodule update --init --depth 1
+          git -C third-party/librw submodule update --init --depth 1
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -28,30 +46,58 @@ jobs:
 
       - uses: mozilla-actions/sccache-action@v0.0.9
 
-      # ninja for the compiler launcher, which the vs generator has no use for
+      # ninja for the compiler launcher, which the vs generator has no use for. /Z7, sccache can't cache /Zi's
+      # shared pdb; the link still writes gta_sa.pdb
       - name: configure
         run: >
           cmake -S . -B build/ci -G Ninja
-          -DCMAKE_BUILD_TYPE=MinSizeRel
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DGTA_RENDERER=${{ matrix.renderer }}
           -DCMAKE_C_COMPILER_LAUNCHER=sccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
+          -DCMAKE_POLICY_DEFAULT_CMP0141=NEW
+          -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
+          "-DCMAKE_C_FLAGS_RELWITHDEBINFO=/O2 /Ob3 /Oi /Ot /Gy /Gw /GS- /GL ${{ matrix.arch }} /DNDEBUG"
+          "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=/O2 /Ob3 /Oi /Ot /Gy /Gw /GS- /GL ${{ matrix.arch }} /DNDEBUG"
+          "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=/LTCG /OPT:REF /OPT:ICF /DEBUG:FULL /INCREMENTAL:NO"
+          "-DCMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO=/LTCG"
 
       - name: build
         run: cmake --build build/ci --target gta_sa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: gta_sa-windows-x64
-          path: build/binaries/x64/MinSizeRel/gta_sa.exe
+          name: RelWithDebInfo-Windows-${{ matrix.name }}-x64
+          path: |
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.exe
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.pdb
 
   linux:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [GL3, VULKAN]
+        include:
+          - renderer: GL3
+            name: OGL
+            out: x64
+            arch: x86-64-v2
+          - renderer: VULKAN
+            name: Vulkan
+            out: x64-vulkan
+            arch: x86-64-v3
+    env:
+      FLAGS: -O3 -march=${{ matrix.arch }} -fno-semantic-interposition -g -DNDEBUG
     steps:
       - uses: actions/checkout@v4
 
-      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url
+      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url. librw's vulkan
+      # backend has its own (headers, volk, vma, vk-bootstrap)
       - name: submodules
-        run: git submodule update --init --depth 1
+        run: |
+          git submodule update --init --depth 1
+          git -C third-party/librw submodule update --init --depth 1
 
       - name: packages
         run: |
@@ -64,12 +110,13 @@ jobs:
 
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: linux
+          key: linux-${{ matrix.renderer }}
 
       # ubuntu has no sdl3 package: the submodule's, static, so the binary needs no libSDL3
       - name: sdl3
         run: |
-          cmake -S third-party/SDL -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel \
+          cmake -S third-party/SDL -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS_RELEASE="-O3 -march=${{ matrix.arch }} -DNDEBUG" \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF \
             -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=$PWD/build/sdl-install
           cmake --build build/sdl --target install
@@ -77,18 +124,33 @@ jobs:
       - name: configure
         run: >
           cmake -S . -B build/ci -G Ninja
-          -DCMAKE_BUILD_TYPE=MinSizeRel
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DGTA_RENDERER=${{ matrix.renderer }}
           -DCMAKE_C_COMPILER_LAUNCHER=ccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           -DCMAKE_PREFIX_PATH=$PWD/build/sdl-install
+          -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+          "-DCMAKE_C_FLAGS_RELWITHDEBINFO=$FLAGS"
+          "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=$FLAGS"
+          "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=-Wl,-O1 -Wl,--gc-sections -Wl,--as-needed"
 
       - name: build
         run: cmake --build build/ci --target gta_sa
 
+      # the symbols go to gta_sa.debug, which gdb finds through the binary's debuglink
+      - name: symbols
+        run: |
+          cd build/binaries/${{ matrix.out }}/RelWithDebInfo
+          objcopy --only-keep-debug --compress-debug-sections=zlib gta_sa gta_sa.debug
+          objcopy --strip-debug --add-gnu-debuglink=gta_sa.debug gta_sa
+          chmod +x gta_sa
+
       - uses: actions/upload-artifact@v4
         with:
-          name: gta_sa-linux-x64
-          path: build/binaries/x64/MinSizeRel/gta_sa
+          name: RelWithDebInfo-Linux-${{ matrix.name }}-x64
+          path: |
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.debug
 
   # every master build that passes replaces the nightly release
   nightly:
@@ -102,11 +164,14 @@ jobs:
         with:
           path: artifacts
 
+      # upload-artifact drops the exec bit, zip gets it back
       - name: package
         run: |
           cd artifacts
-          (cd gta_sa-windows-x64 && zip -9 ../windows-x64.zip gta_sa.exe)
-          (cd gta_sa-linux-x64 && chmod +x gta_sa && tar -czf ../linux-x64.tar.gz gta_sa)
+          for d in RelWithDebInfo-*; do
+            [ -f "$d/gta_sa" ] && chmod +x "$d/gta_sa"
+            (cd "$d" && zip -9 "../$d.zip" *)
+          done
 
       - name: release
         env:
@@ -116,4 +181,4 @@ jobs:
           gh release delete nightly --cleanup-tag --yes || true
           gh release create nightly --prerelease --target "$GITHUB_SHA" --title "nightly" \
             --notes "built from $GITHUB_SHA" \
-            artifacts/windows-x64.zip artifacts/linux-x64.tar.gz
+            artifacts/*.zip
