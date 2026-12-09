@@ -698,6 +698,7 @@ void CPlayerPed::SetRealMoveAnim()
 
         if (pSprint && (GetMoveState() != PEDMOVE_SPRINT || GetPlayerData()->m_moveBlendRatio < 0.4f))
         {
+            bool bRunStop = false;
             if (pSprint->GetBlendAmount() == 0.0f)
             {
                 pSprint->SetBlendDelta(-1000.0f);
@@ -726,6 +727,7 @@ void CPlayerPed::SetRealMoveAnim()
                     pRunStop2->SetDeleteCallback(RestoreHeadingRateCB, this);
                 }
                 SetHeadingRate(0.0f);
+                bRunStop = true;
                 pSprint->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
                 pSprint->SetBlendDelta(-1000.0f);
                 pWalk->ClearFlag(ABA_FLAG_ISPLAYING);
@@ -740,6 +742,18 @@ void CPlayerPed::SetRealMoveAnim()
                 pSprint->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
                 pSprint->SetBlendDelta(-1.0f);
                 pRun->SetBlendDelta(1.0f);
+            }
+
+            // walk and run take what the sprint leaves in the mix the move blend ratio gives them below once the sprint
+            // is gone, rather than fading run in and snapping to that mix when the sprint is removed (walking off a
+            // sprint went run then walk in one frame)
+            if (!bRunStop)
+            {
+                const float fLeft = 1.0f - CMaths::Clamp(pSprint->GetBlendAmount(), 0.0f, 1.0f);
+                pWalk->SetBlendAmount(fLeft * CMaths::Clamp(2.0f - GetPlayerData()->m_moveBlendRatio, 0.0f, 1.0f));
+                pRun->SetBlendAmount(fLeft * CMaths::Clamp(GetPlayerData()->m_moveBlendRatio - 1.0f, 0.0f, 1.0f));
+                pWalk->SetBlendDelta(0.0f);
+                pRun->SetBlendDelta(0.0f);
             }
 
             if (GetPlayerData()->m_moveBlendRatio > 1.0f)
