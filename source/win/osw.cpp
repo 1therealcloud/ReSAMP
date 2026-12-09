@@ -560,7 +560,14 @@ static void ApplyVideoMode(int32 Mode)
         const SDL_DisplayMode* desktop = SDL_GetDesktopDisplayMode(display);
 
         if (SDL_GetClosestFullscreenDisplayMode(display, vm.width, vm.height, desktop ? desktop->refresh_rate : 0.0f, false, &mode))
-            SDL_SetWindowFullscreenMode(s_window, &mode);
+        {
+            // deviation: the desktop's own mode goes fullscreen without a mode set, which blanked the screen for half
+            // a second to set the mode it already had
+            if (desktop && mode.w == desktop->w && mode.h == desktop->h && mode.refresh_rate == desktop->refresh_rate)
+                SDL_SetWindowFullscreenMode(s_window, NULL);
+            else
+                SDL_SetWindowFullscreenMode(s_window, &mode);
+        }
 #else
         // deviation: the desktop's mode, as x11 and wayland fake a mode change with a window of the desktop's size
         SDL_SetWindowFullscreenMode(s_window, NULL);
