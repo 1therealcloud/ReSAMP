@@ -151,7 +151,8 @@ void CBmx::ProcessControl()
                 RideAnimData.m_fLeanAngle +=
                     fPedalLeanMult * pAnimSprint->GetBlendAmount() * CMaths::Sin(BMX_PEDAL_LEANSTART + pAnimSprint->GetCurrentTime() * TWOPI / pAnimSprint->GetTotalTime());
 
-            m_fSprintLeanAngle *= 0.95f;
+            // per frame in the original: as at 30 fps
+            m_fSprintLeanAngle *= CMaths::Pow(0.95f, CTimer::GetTimeStepRatio30());
         }
     }
 }
@@ -517,8 +518,10 @@ void CBmx::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
 
         if (CMaths::Abs(RideAnimData.m_fAnimLeanLeft) > 0.05f || CMaths::Abs(RideAnimData.m_fAnimLeanFwd) > 0.05f)
         {
-            RideAnimData.m_fAnimLeanLeft *= BMX_PEDAL_BLENDOUTLEAN;
-            RideAnimData.m_fAnimLeanFwd *= BMX_PEDAL_BLENDOUTLEAN;
+            // per frame in the original: as at 30 fps
+            float fBlendOutLean = CMaths::Pow(BMX_PEDAL_BLENDOUTLEAN, CTimer::GetTimeStepRatio30());
+            RideAnimData.m_fAnimLeanLeft *= fBlendOutLean;
+            RideAnimData.m_fAnimLeanFwd *= fBlendOutLean;
         }
     }
     else

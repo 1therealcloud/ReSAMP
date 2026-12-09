@@ -785,6 +785,13 @@ void CBike::ProcessControl()
     const float fUpsideDownDot = -0.5f;
     const float fBurnoutGasPedal = 0.75f;
 
+    // no gas and slower than the stopped speed: the bike's speed is zeroed at the end of the frame
+    auto IsHeldStopped = [&]() -> bool
+    {
+        return (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) && CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed &&
+               CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed && !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed());
+    };
+
     m_VehicleAudioEntity.Service();
 
 
@@ -1507,6 +1514,10 @@ void CBike::ProcessControl()
                 m_vecOldSpeedForPlayback = vecOrigMoveSpeed;
                 fSideForce = DotProduct(vecTempSpeed, m_vecGroundRight);
             }
+            else if (IsHeldStopped())
+                // a stopped bike's speed is zeroed every frame, so the tyres' change in speed is just the stop being
+                // undone, not a side force: divided by the short step of a high frame rate it swayed a standing bike
+                fSideForce = 0.0f;
             else
                 fSideForce = DotProduct(m_vecMoveSpeed - vecOrigMoveSpeed, m_vecGroundRight);
 
@@ -1655,9 +1666,7 @@ void CBike::ProcessControl()
         m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
     }
-    else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) && CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed &&
-             CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed &&
-             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
+    else if (!bSkipPhysics && IsHeldStopped())
     {
         m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnSpeed.z = 0.0f;
