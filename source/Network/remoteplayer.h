@@ -103,7 +103,7 @@ public:
     {
         m_bScriptedAnimation = bOn;
     }
-    // no sync for 2s, shown as paused on the name tag
+    // sa-mp's GetStatus() == 2: no sync for 1.5s (3s standing still or as a passenger), not while getting in or out
     bool IsPaused();
     float GetReportedHealth()
     {
@@ -174,6 +174,7 @@ private:
     uint32 m_dwLastHeadUpdate;
     uint32 m_dwWaitForEntryExitAnims;
     uint32 m_dwPlayerColor;
+    uint8 m_byteStatus;     // sa-mp's status, 2 paused
     bool m_bRemovedForRC;   // the ped is out of the world while driving an rc vehicle
 
     CVector m_vecOnFootTargetPos;

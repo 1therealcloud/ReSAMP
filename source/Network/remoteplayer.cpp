@@ -122,6 +122,7 @@ void CRemotePlayer::ResetAllSyncAttributes()
     m_byteSeatID = 0;
     m_bPassengerDriveByMode = false;
     m_byteUpdateFromNetwork = 0;
+    m_byteStatus = 2;
     m_dwLastNetworkTimestamp = pNetGame ? pNetGame->GetTime() : 0;
 }
 
@@ -146,12 +147,35 @@ void CRemotePlayer::SetState(uint8 byteState)
         return;
     if (byteState == PLAYER_STATE_DRIVER || byteState == PLAYER_STATE_PASSENGER)
         m_dwWaitForEntryExitAnims = PlatGetTickCount();
+    // sa-mp's ChangeState: car jacked when going from on foot to driving the local player's car
+    if (byteState == PLAYER_STATE_DRIVER && m_byteState == PLAYER_STATE_ONFOOT && pNetGame)
+    {
+        CPed* pLocal = GetLocalPed();
+        CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(m_icSync.VehicleID);
+        if (pLocal && pVehicle && pVehicle->pDriver == pLocal)
+        {
+            CVector vecPos = pLocal->GetPosition();
+            vecPos.z += 1.0f;
+            pLocal->WarpFromVehicle(vecPos);
+            DisplayGameText("~r~Car Jacked~w~!", 1000, 5);
+        }
+    }
     m_byteState = byteState;
 }
 
 bool CRemotePlayer::IsPaused()
 {
-    return m_byteState != PLAYER_STATE_NONE && PlatGetTickCount() - m_dwLastRecvTick > 2000;
+    if (!m_pPlayerPed || m_byteState == PLAYER_STATE_NONE || m_pPlayerPed->HasLeaveCarTask())
+        return false;
+    CTask* pTask = m_pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
+    if (pTask)
+    {
+        int iType = pTask->GetTaskType();
+        if (iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER || iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
+            iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED || iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED)
+            return false;
+    }
+    return m_byteStatus == 2;
 }
 
 void CRemotePlayer::Process()
@@ -162,6 +186,7 @@ void CRemotePlayer::Process()
 
     CNetVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
     uint32 dwNow = PlatGetTickCount();
+    int iElapsed = (int)(dwNow - m_dwLastRecvTick);
 
     // sa-mp: the driver of an rc vehicle is taken out of the world, put back once out of it
     bool bRC = m_byteState == PLAYER_STATE_DRIVER && m_pPlayerPed->IsInVehicle() && IsRCVehicleModel(m_pPlayerPed->m_pMyVehicle->GetModelIndex());
@@ -174,10 +199,6 @@ void CRemotePlayer::Process()
         m_bRemovedForRC = bRC;
     }
 
-    // stale sync: stop pressing keys
-    if (dwNow - m_dwLastRecvTick > 3000)
-        ClearSyncedKeys();
-
     if (m_byteState == PLAYER_STATE_ONFOOT)
     {
         // the position is corrected once per packet, between packets the ped runs on its synced keys
@@ -188,8 +209,16 @@ void CRemotePlayer::Process()
             if (!GetSurfingEntity())
                 UpdateOnFootTargetPosition();
             ArmSyncedWeapon(m_ofSync.byteCurrentWeapon & 0x3f);
+            // sa-mp: aiming a sniper or rocket launcher holds the sniper stance
+            if (m_ofSync.wKeys & 0x80)
+            {
+                eWeaponType eType = m_pPlayerPed->GetWeapon()->m_eWeaponType;
+                if (eType == WEAPONTYPE_SNIPERRIFLE || eType == WEAPONTYPE_ROCKETLAUNCHER || eType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+                    m_pPlayerPed->SetPedState(PED_SNIPER_MODE);
+            }
+            else if (m_pPlayerPed->GetPedState() == PED_SNIPER_MODE)
+                m_pPlayerPed->SetPedState(PED_IDLE);
             HandleAnimations();
-            ProcessSpecialActions(m_ofSync.byteSpecialAction);
             // sa-mp drops collision while riding a vehicle and while entering one
             if (GetSurfingEntity())
             {
@@ -208,15 +237,23 @@ void CRemotePlayer::Process()
         if (!m_pPlayerPed->IsInVehicle())
         {
             UpdateOnFootRotation();
+            ProcessSpecialActions(m_ofSync.byteSpecialAction);
             CEntity* pSurf = GetSurfingEntity();
             if (pSurf)
                 ApplySurfingMatrix(pSurf);
             const CVector& vecSpeed = m_ofSync.vecMoveSpeed;
             if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
-                m_pPlayerPed->SetMoveSpeed(vecSpeed);
-            // stale sync: stop in place at the last synced position
-            if (dwNow - m_dwLastRecvTick > 3000)
             {
+                m_pPlayerPed->SetMoveSpeed(vecSpeed);
+                if (iElapsed >= 3000)
+                    m_byteStatus = 2;
+            }
+            else if (iElapsed >= 1500)
+                m_byteStatus = 2;
+            // stale sync: the sticks are released (keys stay), the ped stops in place at the last synced position
+            if (iElapsed > 3000)
+            {
+                m_ofSync.lrAnalog = m_ofSync.udAnalog = 0;
                 m_pPlayerPed->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
                 m_pPlayerPed->SetPosition(m_ofSync.vecPos);
             }
@@ -255,6 +292,13 @@ void CRemotePlayer::Process()
         const CVector& vecIcSpeed = m_icSync.vecMoveSpeed;
         if (m_byteState == PLAYER_STATE_DRIVER && m_bIsNPC && vecIcSpeed.x == 0.0f && vecIcSpeed.y == 0.0f && vecIcSpeed.z == 0.0f)
             pVehicle->SetMoveSpeed(vecIcSpeed);
+        if (m_pPlayerPed->IsInVehicle())
+        {
+            // sa-mp's paused status: a driver after 1.5s (3s standing still), a passenger after 3s
+            bool bStill = vecIcSpeed.x == 0.0f && vecIcSpeed.y == 0.0f && vecIcSpeed.z == 0.0f;
+            if (m_byteState == PLAYER_STATE_PASSENGER ? iElapsed >= 3000 : iElapsed > (bStill ? 3000 : 1500))
+                m_byteStatus = 2;
+        }
         if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && m_pPlayerPed->IsInVehicle())
         {
             ArmSyncedWeapon(m_psSync.byteCurrentWeapon & 0x3f);
@@ -267,6 +311,17 @@ void CRemotePlayer::Process()
         if (m_byteState != PLAYER_STATE_DRIVER)
             m_byteUpdateFromNetwork = 0;
     }
+
+    // sa-mp: held still while the state doesn't match the ped (spawned, wasted, on foot still in a vehicle)
+    bool bInVehicle = m_pPlayerPed->IsInVehicle();
+    bool bVehicleState = m_byteState == PLAYER_STATE_DRIVER || m_byteState == PLAYER_STATE_PASSENGER;
+    if (bVehicleState != bInVehicle || (!bVehicleState && m_byteState != PLAYER_STATE_ONFOOT))
+    {
+        m_pPlayerPed->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+        m_bPassengerDriveByMode = false;
+    }
+    if (m_byteStatus == 2 && iElapsed < 1500)
+        m_byteStatus = 0;
 
     // deviation: the ped carries the synced health (sa-mp held it at 1000, so the target triangle stayed green);
     // death comes from the server, so it stays above 0 locally
@@ -295,18 +350,6 @@ void CRemotePlayer::PutInCurrentVehicle()
     CVehicle* pVehicle = GetVehicle();
     if (!m_pPlayerPed || !pVehicle)
         return;
-    if (m_byteState == PLAYER_STATE_DRIVER)
-    {
-        // car jacked: the local player gets thrown out
-        CPed* pLocal = GetLocalPed();
-        if (pLocal && pVehicle->pDriver == pLocal)
-        {
-            CVector vecPos = pLocal->GetPosition();
-            vecPos.z += 1.0f;
-            pLocal->WarpFromVehicle(vecPos);
-            DisplayGameText("~r~Car Jacked~w~!", 1000, 5);
-        }
-    }
     m_pPlayerPed->PutIntoVehicle(pVehicle, m_byteState == PLAYER_STATE_DRIVER ? 0 : m_byteSeatID);
 }
 
@@ -473,7 +516,14 @@ void CRemotePlayer::ProcessSpecialActions(uint8 byteSpecialAction)
     m_byteSpecialAction = byteSpecialAction;
     CPlayerPed* pPed = m_pPlayerPed;
     m_bJetpack = byteSpecialAction == SPECIAL_ACTION_USEJETPACK;
-    // sa-mp's CRemotePlayer::ProcessSpecialAction; the duck itself comes from the crouch key
+    // sa-mp's CRemotePlayer::ProcessSpecialAction, every frame on foot; the crouch key only toggles, a missed
+    // toggle is caught up here
+    if (byteSpecialAction == SPECIAL_ACTION_DUCK && !pPed->m_nPedFlags.bIsDucking)
+    {
+        if (!pPed->m_nPedFlags.bInVehicle)
+            pPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
+        return;
+    }
     if (byteSpecialAction != SPECIAL_ACTION_DUCK && pPed->m_nPedFlags.bIsDucking)
         pPed->m_nPedFlags.bIsDucking = false;
     bool bPhone = byteSpecialAction == SPECIAL_ACTION_USECELLPHONE;
@@ -994,12 +1044,14 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     s->pad1Disable = pad1->DisablePlayerControls;
     pad0->DisablePlayerControls = pad1->DisablePlayerControls = 0;
 
-    uint16 lr, ud, keys;
-    if (m_byteState == PLAYER_STATE_DRIVER)
+    // sa-mp: no keys while the state doesn't match the ped (spawned, wasted, on foot still in a vehicle)
+    uint16 lr = 0, ud = 0, keys = 0;
+    bool bInVehicle = m_pPlayerPed->IsInVehicle();
+    if (m_byteState == PLAYER_STATE_DRIVER && bInVehicle)
         lr = m_icSync.lrAnalog, ud = m_icSync.udAnalog, keys = m_icSync.wKeys;
-    else if (m_byteState == PLAYER_STATE_PASSENGER)
+    else if (m_byteState == PLAYER_STATE_PASSENGER && bInVehicle)
         lr = m_psSync.lrAnalog, ud = m_psSync.udAnalog, keys = m_psSync.wKeys;
-    else
+    else if (m_byteState == PLAYER_STATE_ONFOOT && !bInVehicle)
         lr = m_ofSync.lrAnalog, ud = m_ofSync.udAnalog, keys = m_ofSync.wKeys;
 
     CControllerState& last = s_LastKeys[m_iGameSlot];
@@ -1007,7 +1059,7 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     if (s_KeysFrame[m_iGameSlot] != CTimer::m_FrameCounter)
     {
         CControllerState now;
-        BuildControllerState(now, last, lr, ud, keys, m_pPlayerPed->IsInVehicle(), m_bJetpack);
+        BuildControllerState(now, last, lr, ud, keys, bInVehicle, m_bJetpack);
         prev = last;
         last = now;
         s_KeysFrame[m_iGameSlot] = CTimer::m_FrameCounter;
