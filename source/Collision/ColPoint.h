@@ -98,7 +98,10 @@ public:
     {
         return m_dataA.m_nPieceType;
     }
-    void SetLightingA(uint8);
+    void SetLightingA(uint8 light)
+    {
+        m_dataA.m_lighting = light;
+    }
     uint8 GetLightingA();
     void SetDataB(const ColData& data)
     {
