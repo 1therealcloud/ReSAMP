@@ -12,6 +12,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
+#include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/glass.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -386,6 +387,9 @@ bool CFileLoader::LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level)
                 }
 
                 pColModel->SetLevel(level);
+
+                if (pModel->GetModelType() == MI_TYPE_ATOMIC)
+                    CPlantMgr::SetPlantFriendlyFlagInAtomicMI((CAtomicModelInfo*)pModel);
             }
         }
 

@@ -222,6 +222,9 @@ add_executable(gta_sa WIN32
 	Pipes/MBR/CustomBuildingPipeline.cpp
 	Pipes/MBR/CustomCarEnvMapPipeline.cpp
 	Pipes/MBR/CustomPipelinesCommon.cpp
+	Pipes/PC_GrassRenderer.cpp
+	Pipes/PC_PlantsMgr.cpp
+	Pipes/PC_PlantsMgr_overlay.cpp
 	Ragdoll/BoneNode.cpp
 	Ragdoll/IKChain.cpp
 	Renderer/2dEffect.cpp
@@ -299,6 +302,7 @@ add_executable(gta_sa WIN32
 	Vehicles/WaterCreatures.cpp
 	Vehicles/WaterLevel.cpp
 	Vehicles/VehicleScript.cpp
+	VU/CustomGrassPipe/PlantSurfPropMgr.cpp
 	Weapons/BulletInfo.cpp
 	Weapons/Explosion.cpp
 	Weapons/ProjectileInfo.cpp

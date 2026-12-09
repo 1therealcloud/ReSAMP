@@ -703,6 +703,11 @@ bool SurfaceInfos_c::CreatesWheelSpray(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].createsWheelSpray;
 }
 
+bool SurfaceInfos_c::CreatesPlants(uint32 surfaceId)
+{
+    return m_surfaceInfos[surfaceId].createsPlants;
+}
+
 bool SurfaceInfos_c::CanClimb(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].canClimb;

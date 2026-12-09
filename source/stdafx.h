@@ -30,6 +30,7 @@
 #include "FrontEnd/loadingscreen.h"
 #include "Maths/Quaternion.h"
 #include "Maths/matrix.h"
+#include "Pipes/PC_PlantsMgr.h"
 #include "Pipes/MBR/CustomCarEnvMapPipeline.h"
 #include "Renderer/Draw.h"
 #include "Renderer/Streaming.h"

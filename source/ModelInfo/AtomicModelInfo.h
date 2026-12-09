@@ -16,6 +16,7 @@
 #define MI_ATOMIC_CRANE 9
 #define MI_ATOMIC_NO_COVER 11
 #define MI_DONT_COLLIDE_WITH_FLYER 0x400
+#define MI_PLANT_FRIENDLY 0x200
 #define MI_ATOMIC_DISPLAY_WET_ONLY 10
 #define MI_WET_ROAD_REFLECTION 0x100
 #define MI_REPLACEMENT_UPGRADE 0x100
@@ -123,6 +124,17 @@ public:
             m_flags |= MI_DONT_COLLIDE_WITH_FLYER;
         else
             m_flags &= ~MI_DONT_COLLIDE_WITH_FLYER;
+    }
+    uint32 GetIsPlantFriendly() const
+    {
+        return m_flags & MI_PLANT_FRIENDLY;
+    }
+    void SetIsPlantFriendly(uint32 isPFriendly)
+    {
+        if (isPFriendly)
+            m_flags |= MI_PLANT_FRIENDLY;
+        else
+            m_flags &= ~MI_PLANT_FRIENDLY;
     }
     uint32 GetIsAnyTree() const
     {

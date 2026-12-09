@@ -29,6 +29,8 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
+#include "../Pipes/PC_GrassRenderer.h"
+#include "../Pipes/PC_PlantsMgr.h"
 #include "../Ragdoll/BoneNode.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Coronas.h"
@@ -296,6 +298,8 @@ void CGame::Process()
 
         CShadows::UpdatePermanentShadows();
 
+        CPlantMgr::Update(TheCamera.GetPosition());
+
         CCustomBuildingRenderer::Update();
 
         CVector vecShadowDir(CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue] * GAME_STENCIL_SHADOW_DIR_SCALE,
@@ -378,6 +382,9 @@ bool CGame::Shutdown()
     g_waterCreatureMan.Exit();
 
     ShutdownStencilShadows();
+
+    CPlantMgr::Shutdown();
+    CGrassRenderer::Shutdown();
 
     CRopes::Shutdown();
 
@@ -576,6 +583,8 @@ bool CGame::InitialiseEssentialsAfterRW()
 
     if (!CCarFXRenderer::Initialise())
         return false;
+    if (!CGrassRenderer::Initialise())
+        return false;
     if (!CCustomBuildingRenderer::Initialise())
         return false;
 
@@ -611,6 +620,9 @@ bool CGame::Init1(const char* pDatFile)
     CGameLogic::InitAtStartOfGame();
 
     CQuadTreeNode::InitPool();
+
+    if (!CPlantMgr::Initialise())
+        return false;
 
     if (!CCustomRoadsignMgr::Initialise())
         return false;

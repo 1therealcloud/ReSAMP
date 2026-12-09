@@ -305,6 +305,7 @@ public:
     bool CreatesWheelDust(uint32 surfaceId);
     bool CreatesWheelSand(uint32 surfaceId);
     bool CreatesWheelSpray(uint32 surfaceId);
+    bool CreatesPlants(uint32 surfaceId);
     bool CanClimb(uint32 surfaceId);
     bool IsAudioConcrete(uint32 surfaceId);
     bool IsAudioGrass(uint32 surfaceId);

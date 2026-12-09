@@ -13,6 +13,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
+#include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
@@ -323,6 +324,8 @@ void RenderScene()
     }
 
     g_breakMan.Render(true);
+
+    CPlantMgr::Render();
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
