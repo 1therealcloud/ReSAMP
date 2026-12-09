@@ -1,0 +1,17 @@
+# compiles the sky's vulkan shaders into spir-v C arrays (spv/*.spv.inc) with librw's gen.py
+# usage: python gen.py [path to glslangValidator]
+import os, subprocess, sys
+
+here = os.path.dirname(os.path.abspath(__file__))
+rwshaders = os.path.join(here, "..", "..", "..", "third-party", "librw", "src", "vk", "shaders")
+rwgen = os.path.join(rwshaders, "gen.py")
+glslang = sys.argv[1] if len(sys.argv) > 1 else r"C:\VulkanSDK\1.4.363.1\Bin\glslangValidator.exe"
+
+variants = [
+	("sky_vert", os.path.join(rwshaders, "im3d.vert")),
+	("sky_frag", os.path.join(here, "sky.frag")),
+]
+
+for name, src in variants:
+	out = os.path.join(here, "spv", name + ".spv.inc")
+	subprocess.run([sys.executable, rwgen, glslang, "-o", out, "-n", name, src], check=True)

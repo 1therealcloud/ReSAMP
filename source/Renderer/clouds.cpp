@@ -353,6 +353,60 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
+// deviation: the sky gradient is dithered (as skygrad), the 8-bit gradients between close colours band
+#ifdef RW_VULKAN
+// built from vk/sky.frag and librw's im3d.vert by vk/gen.py
+#include "vk/spv/sky_vert.spv.inc"
+#include "vk/spv/sky_frag.spv.inc"
+namespace rwsky = rw::vk;
+#else
+namespace rwsky = rw::gl3;
+static const char* s_skyVertSrc =
+    "VSIN(ATTRIB_POS) vec3 in_pos;\n"
+    "VSOUT vec4 v_color;\n"
+    "VSOUT vec2 v_tex0;\n"
+    "VSOUT float v_fog;\n"
+    "void main(void)\n"
+    "{\n"
+    "    vec4 Vertex = u_world * vec4(in_pos, 1.0);\n"
+    "    gl_Position = u_proj * u_view * Vertex;\n"
+    "    v_color = in_color;\n"
+    "    v_tex0 = in_tex0;\n"
+    "    v_fog = DoFog(gl_Position.w);\n"
+    "}\n";
+// rounds up to the next 8-bit level as often as the colour is past the lower one, with a noise threshold per pixel
+static const char* s_skyFragSrc =
+    "FSIN vec4 v_color;\n"
+    "FSIN vec2 v_tex0;\n"
+    "FSIN float v_fog;\n"
+    "void main(void)\n"
+    "{\n"
+    "    vec4 color = v_color;\n"
+    "    color.rgb = mix(u_fogColor.rgb, color.rgb, v_fog);\n"
+    "    float n = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n"
+    "    color.rgb = floor(color.rgb*255.0 + n)/255.0;\n"
+    "    FRAGCOLOR(color);\n"
+    "}\n";
+#endif
+
+static rwsky::Shader* GetSkyShader()
+{
+    static rwsky::Shader* s_pSkyShader;
+    static bool s_bTried;
+    if (!s_bTried)
+    {
+        s_bTried = true;
+#ifdef RW_VULKAN
+        s_pSkyShader = rwsky::Shader::create(sky_vert_spv, sizeof(sky_vert_spv), sky_frag_spv, sizeof(sky_frag_spv));
+#else
+        const char* vs[] = {rwsky::shaderDecl, rwsky::header_vert_src, s_skyVertSrc, NULL};
+        const char* fs[] = {rwsky::shaderDecl, rwsky::header_frag_src, s_skyFragSrc, NULL};
+        s_pSkyShader = rwsky::Shader::create(vs, fs);
+#endif
+    }
+    return s_pSkyShader;
+}
+
 void CClouds::RenderSkyPolys()
 {
     // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
@@ -363,6 +417,9 @@ void CClouds::RenderSkyPolys()
     Forward.Normalise();
     CVector Right(Forward.y, -Forward.x, 0.0f);
     CVector Center = TheCamera.GetPosition();
+    // deviation: as skygrad, wide enough for the fov and aspect ratio (and the camera's roll), never narrower than the
+    // original's 1.4
+    float fWidth = CMaths::Max(1.4f, CMaths::Tan(DEGTORAD(CDraw::GetFOV() * 0.5f)) * 1.25f * (CDraw::GetAspectRatio() / (4.0f / 3.0f)));
 
     CRGBA InterpolatedGreyColour;
     float I = CMaths::Max(0.0f, CMaths::Min(1.0f, (TheCamera.GetPosition().z - 25.0f) / 80.0f));
@@ -383,30 +440,32 @@ void CClouds::RenderSkyPolys()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (Forward - Right * 1.4f) * 30.0f, Center + (Right * 1.4f + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
+    SetUpOneSkyPoly(Center + (Forward - Right * fWidth + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Right * fWidth + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (Forward - Right * fWidth) * 30.0f, Center + (Right * fWidth + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
                     CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f) * 30.0f, Center + (Right * 1.4f + Forward) * 30.0f, Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(),
+    SetUpOneSkyPoly(Center + (Forward - Right * fWidth) * 30.0f, Center + (Right * fWidth + Forward) * 30.0f, Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(),
                     CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+    SetUpOneSkyPoly(Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
                     CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), InterpolatedGreyColour.red, InterpolatedGreyColour.green,
                     InterpolatedGreyColour.blue);
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (-Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (-Forward + Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+    SetUpOneSkyPoly(Center + (Forward - Right * fWidth + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Right * fWidth + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (-Forward - Right * fWidth + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (-Forward + Right * fWidth + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
                     CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
                     CTimeCycle::GetSkyTopBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (-Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (-Forward + Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+    SetUpOneSkyPoly(Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (-Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (-Forward + Right * fWidth - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
                     InterpolatedGreyColour.red, InterpolatedGreyColour.green, InterpolatedGreyColour.blue, InterpolatedGreyColour.red, InterpolatedGreyColour.green,
                     InterpolatedGreyColour.blue);
 
+    rwsky::im3dOverrideShader = GetSkyShader();
     CBrightLights::RenderOutGeometryBuffer();
+    rwsky::im3dOverrideShader = NULL;
 }
 
 void CClouds::RenderBottomFromHeight()
