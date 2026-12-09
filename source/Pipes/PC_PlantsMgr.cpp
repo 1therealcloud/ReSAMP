@@ -219,7 +219,8 @@ void CPlantMgr::Render()
     const uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);
     const uint32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
 
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    // the dual pass splits only with the depth write on
+    rw::SetRenderState(rw::ZWRITEENABLE, rw::GetRenderState(rw::GSALPHATEST));
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);

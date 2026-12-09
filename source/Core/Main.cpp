@@ -239,6 +239,9 @@ void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName)
     CLoadingScreen::NewChunkLoaded();
 }
 
+// the alpha the dual pass's solid part starts at
+static const int32 DUAL_PASS_ALPHA_REF = 128;
+
 void RenderScene()
 {
     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
@@ -259,6 +262,10 @@ void RenderScene()
 
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+
+    // dual pass alpha: the solid part with the depth written, then the soft edges blended over it without
+    rw::SetRenderState(rw::GSALPHATEST, TRUE);
+    rw::SetRenderState(rw::GSALPHATESTREF, DUAL_PASS_ALPHA_REF);
 
     DoRWRenderHorizon();
 
@@ -323,6 +330,8 @@ void RenderScene()
     }
 
     RenderStencilShadows();
+
+    rw::SetRenderState(rw::GSALPHATEST, FALSE);
 }
 
 void RenderEffects()
