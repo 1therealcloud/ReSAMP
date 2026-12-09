@@ -37,10 +37,17 @@ private:
         // a leaf's triangle count, 0 for an inner node
         uint32 count;
     };
+    // a triangle's own box, unpadded, in the order of the triangle indices
+    struct TriangleBox
+    {
+        CVector min;
+        CVector max;
+    };
 
     int32 m_nNodes;
     int32 m_nTriangles;
     bool m_bSectionsInOrder;
     Node* m_pNodes;
     uint16* m_pTriangles;
+    TriangleBox* m_pTriangleBoxes;
 };

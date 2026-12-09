@@ -21,6 +21,8 @@ struct BuildTriangle
     CVector min;
     CVector max;
     CVector centre;
+    CVector boxMin;
+    CVector boxMax;
     uint16 index;
 };
 
@@ -103,6 +105,8 @@ CColTriangleBvh* CColTriangleBvh::Build(CCollisionData* pColData)
         tris[i].min = min - CVector(fPad, fPad, fPad);
         tris[i].max = max + CVector(fPad, fPad, fPad);
         tris[i].centre = (min + max) * 0.5f;
+        tris[i].boxMin = min;
+        tris[i].boxMax = max;
         tris[i].index = (uint16)i;
     }
 
@@ -110,9 +114,10 @@ CColTriangleBvh* CColTriangleBvh::Build(CCollisionData* pColData)
     nodes.reserve(2 * nTriangles);
     BuildRange(nodes, tris, 0, nTriangles);
 
-    // one block: the tree, the nodes, the triangle indices
+    // one block: the tree, the nodes, the triangle boxes, the triangle indices
     size_t nodesOffset = (sizeof(CColTriangleBvh) + 15) & ~(size_t)15;
-    size_t trianglesOffset = nodesOffset + nodes.size() * sizeof(Node);
+    size_t boxesOffset = nodesOffset + nodes.size() * sizeof(Node);
+    size_t trianglesOffset = boxesOffset + nTriangles * sizeof(TriangleBox);
     uint8* pBlock = (uint8*)CMemoryMgr::Malloc((uint32)(trianglesOffset + nTriangles * sizeof(uint16)), 0);
 
     CColTriangleBvh* pBvh = (CColTriangleBvh*)pBlock;
@@ -128,6 +133,7 @@ CColTriangleBvh* CColTriangleBvh::Build(CCollisionData* pColData)
     }
     pBvh->m_pNodes = (Node*)(pBlock + nodesOffset);
     pBvh->m_pTriangles = (uint16*)(pBlock + trianglesOffset);
+    pBvh->m_pTriangleBoxes = (TriangleBox*)(pBlock + boxesOffset);
     for (size_t i = 0; i < nodes.size(); i++)
     {
         pBvh->m_pNodes[i].min = nodes[i].min;
@@ -136,7 +142,11 @@ CColTriangleBvh* CColTriangleBvh::Build(CCollisionData* pColData)
         pBvh->m_pNodes[i].count = nodes[i].count;
     }
     for (int32 i = 0; i < nTriangles; i++)
+    {
         pBvh->m_pTriangles[i] = tris[i].index;
+        pBvh->m_pTriangleBoxes[i].min = tris[i].boxMin;
+        pBvh->m_pTriangleBoxes[i].max = tris[i].boxMax;
+    }
     return pBvh;
 }
 
@@ -165,8 +175,15 @@ int32 CColTriangleBvh::FindNearSphere(const CColSphere& sphere, uint16* aIndices
         {
             if (node.count)
             {
+                // optimisation: a triangle whose own box the sphere's box misses fails TestSphereTriangle's box test,
+                // left out here before its vertices are unpacked
                 for (uint32 i = 0; i < node.count; i++)
+                {
+                    const TriangleBox& box = m_pTriangleBoxes[node.data + i];
+                    if (box.min.x > max.x || box.max.x < min.x || box.min.y > max.y || box.max.y < min.y || box.min.z > max.z || box.max.z < min.z)
+                        continue;
                     aIndices[nFound++] = m_pTriangles[node.data + i];
+                }
             }
             else
             {
