@@ -359,9 +359,6 @@ void GuiRender()
     if (!s_initialised)
         return;
 
-    // samp takes the f8 screenshot first thing in the present, without its own gui
-    ClientProcessScreenshot();
-
     GuiUpdateMouse();
     if (GuiIsMenuVisible())
         return;
