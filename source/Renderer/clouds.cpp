@@ -358,32 +358,9 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 namespace rwsky = rw::vk;
 #else
 namespace rwsky = rw::gl3;
-static const char* s_skyVertSrc =
-    "VSIN(ATTRIB_POS) vec3 in_pos;\n"
-    "VSOUT vec4 v_color;\n"
-    "VSOUT vec2 v_tex0;\n"
-    "VSOUT float v_fog;\n"
-    "void main(void)\n"
-    "{\n"
-    "    vec4 Vertex = u_world * vec4(in_pos, 1.0);\n"
-    "    gl_Position = u_proj * u_view * Vertex;\n"
-    "    v_color = in_color;\n"
-    "    v_tex0 = in_tex0;\n"
-    "    v_fog = DoFog(gl_Position.w);\n"
-    "}\n";
-// rounds up to the next 8-bit level as often as the colour is past the lower one, with a noise threshold per pixel
-static const char* s_skyFragSrc =
-    "FSIN vec4 v_color;\n"
-    "FSIN vec2 v_tex0;\n"
-    "FSIN float v_fog;\n"
-    "void main(void)\n"
-    "{\n"
-    "    vec4 color = v_color;\n"
-    "    color.rgb = mix(u_fogColor.rgb, color.rgb, v_fog);\n"
-    "    float n = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n"
-    "    color.rgb = floor(color.rgb*255.0 + n)/255.0;\n"
-    "    FRAGCOLOR(color);\n"
-    "}\n";
+// built from gl/sky.vert and gl/sky.frag by gl/gen.py
+#include "gl/inc/sky_vert.inc"
+#include "gl/inc/sky_frag.inc"
 #endif
 
 static rwsky::Shader* GetSkyShader()
@@ -396,8 +373,8 @@ static rwsky::Shader* GetSkyShader()
 #ifdef RW_VULKAN
         s_pSkyShader = rwsky::Shader::create(sky_vert_spv, sizeof(sky_vert_spv), sky_frag_spv, sizeof(sky_frag_spv));
 #else
-        const char* vs[] = {rwsky::shaderDecl, rwsky::header_vert_src, s_skyVertSrc, NULL};
-        const char* fs[] = {rwsky::shaderDecl, rwsky::header_frag_src, s_skyFragSrc, NULL};
+        const char* vs[] = {rwsky::shaderDecl, rwsky::header_vert_src, sky_vert_src, NULL};
+        const char* fs[] = {rwsky::shaderDecl, rwsky::header_frag_src, sky_frag_src, NULL};
         s_pSkyShader = rwsky::Shader::create(vs, fs);
 #endif
     }

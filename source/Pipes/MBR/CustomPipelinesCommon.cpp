@@ -22,112 +22,9 @@
 #include "vk/spv/pipe_frag.spv.inc"
 #include "vk/spv/pipe_noAT_frag.spv.inc"
 #else
-static const char* s_pipeVertSrc =
-    "uniform vec4 u_pipeEnv;\n"       // x: env mode, y: the env factor is the lit colour
-    "uniform vec4 u_pipeEnvXform;\n"  // scale x, scale y, offset x, offset y
-    "uniform vec4 u_pipeSpec;\n"      // x: specular term, y: power
-    "uniform vec4 u_pipeSpecDir;\n"   // xyz: the specular light's direction
-    "uniform mat4 u_pipeCamNormal;\n" // world normal to d3d camera space
-    "uniform vec4 u_pipeWind;\n"      // the wind's noise position, its strength
-    "VSIN(ATTRIB_POS) vec3 in_pos;\n"
-    "VSOUT vec4 v_color;\n"
-    "VSOUT vec2 v_tex0;\n"
-    "VSOUT vec3 v_tex1;\n"
-    "VSOUT vec3 v_spec;\n"
-    "VSOUT float v_fog;\n"
-    "#ifdef WIND\n"
-    "#define WIND_PERIOD 256.0\n"
-    "float WindHash(vec2 p)\n"
-    "{\n"
-    "    vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n"
-    "    p3 += dot(p3, p3.yzx + 33.33);\n"
-    "    return fract((p3.x + p3.y) * p3.z);\n"
-    "}\n"
-    "float WindNoise(vec2 x)\n"
-    "{\n"
-    "    vec2 p = floor(x);\n"
-    "    vec2 f = fract(x);\n"
-    "    f = f * f * (3.0 - 2.0 * f);\n"
-    "    float a = WindHash(mod(p, WIND_PERIOD));\n"
-    "    float b = WindHash(mod(p + vec2(1.0, 0.0), WIND_PERIOD));\n"
-    "    float c = WindHash(mod(p + vec2(0.0, 1.0), WIND_PERIOD));\n"
-    "    float d = WindHash(mod(p + vec2(1.0, 1.0), WIND_PERIOD));\n"
-    "    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);\n"
-    "}\n"
-    "#endif\n"
-    "void main(void)\n"
-    "{\n"
-    "    vec3 pos = in_pos;\n"
-    "    vec4 color = in_color;\n"
-    "#ifdef WIND\n"
-    // skygfx extended's sway: the day vertex alpha is the mask (0 sways the most), not an alpha
-    "    float strength = u_pipeWind.z * (1.0 - color.a);\n"
-    "    if (strength > 0.0) {\n"
-    "        float sway = (WindNoise(u_pipeWind.xy + pos.xy) - 0.5) * strength;\n"
-    "        pos += vec3(sway, sway, sway * 0.3);\n"
-    "    }\n"
-    "    color.a = 1.0;\n"
-    "#endif\n"
-    "    vec4 Vertex = u_world * vec4(pos, 1.0);\n"
-    "    gl_Position = u_proj * u_view * Vertex;\n"
-    "    vec3 Normal = mat3(u_world) * in_normal;\n"
-    "    v_tex0 = in_tex0;\n"
-    "    v_color = color;\n"
-    "    v_color.rgb += u_ambLight.rgb * surfAmbient;\n"
-    "    v_color.rgb += DoDynamicLight(Vertex.xyz, Normal) * surfDiffuse;\n"
-    "    v_spec = vec3(0.0);\n"
-    "    if (u_pipeSpec.x > 0.0) {\n"
-    // the original's specular light: diffuse 0.25, ambient 0.75, specular 0.65, non-local viewer
-    "        vec3 N = normalize(Normal);\n"
-    "        vec3 L = -u_pipeSpecDir.xyz;\n"
-    "        vec3 E = -vec3(u_pipeCamNormal[0][2], u_pipeCamNormal[1][2], u_pipeCamNormal[2][2]);\n"
-    "        v_color.rgb += 0.25 * max(dot(N, L), 0.0) * surfDiffuse;\n"
-    "        v_color.rgb += 0.75 * u_ambLight.rgb * surfAmbient;\n"
-    "        float s = max(dot(N, normalize(L + E)), 0.0);\n"
-    "        if (dot(N, L) > 0.0)\n"
-    "            v_spec = vec3(0.65 * u_pipeSpec.x * pow(s, max(u_pipeSpec.y, 1.0)));\n"
-    "    }\n"
-    "    v_color = clamp(v_color, 0.0, 1.0);\n"
-    "    v_color *= u_matColor;\n"
-    "    int mode = int(u_pipeEnv.x);\n"
-    "    vec3 cn = (u_pipeCamNormal * vec4(Normal, 0.0)).xyz;\n"
-    "    if (mode == 2)\n"
-    "        v_tex1 = vec3(cn.x * u_pipeEnvXform.x + cn.z * u_pipeEnvXform.z, cn.y * u_pipeEnvXform.y + cn.z * u_pipeEnvXform.w, cn.z);\n"
-    "    else if (mode == 3)\n"
-    "        v_tex1 = vec3(in_tex1 + u_pipeEnvXform.zw, 1.0);\n"
-    "    else\n"
-    "        v_tex1 = vec3(cn.xy, 1.0);\n"
-    "    v_fog = DoFog(gl_Position.w);\n"
-    "}\n";
-
-static const char* s_pipeFragSrc =
-    "uniform sampler2D tex0;\n"
-    "uniform sampler2D tex1;\n"
-    "uniform vec4 u_pipeEnv;\n"
-    "uniform vec4 u_pipeEnvFactor;\n"
-    "FSIN vec4 v_color;\n"
-    "FSIN vec2 v_tex0;\n"
-    "FSIN vec3 v_tex1;\n"
-    "FSIN vec3 v_spec;\n"
-    "FSIN float v_fog;\n"
-    "void main(void)\n"
-    "{\n"
-    "    vec4 color = v_color * texture(tex0, vec2(v_tex0.x, 1.0 - v_tex0.y));\n"
-    "    int mode = int(u_pipeEnv.x);\n"
-    "    if (mode != 0) {\n"
-    "        vec2 uv = mode == 2 ? v_tex1.xy / v_tex1.z : v_tex1.xy;\n"
-    "        vec4 env = texture(tex1, vec2(uv.x, 1.0 - uv.y));\n"
-    "        if (mode == 3)\n"
-    "            color.rgb = mix(color.rgb, env.rgb, u_pipeEnvFactor.a);\n"
-    "        else\n"
-    "            color.rgb = clamp(color.rgb + env.rgb * (u_pipeEnv.y > 0.5 ? v_color.rgb : u_pipeEnvFactor.rgb), 0.0, 1.0);\n"
-    "    }\n"
-    "    color.rgb = clamp(color.rgb + v_spec, 0.0, 1.0);\n"
-    "    color.rgb = mix(u_fogColor.rgb, color.rgb, v_fog);\n"
-    "    DoAlphaTest(color.a);\n"
-    "    FRAGCOLOR(color);\n"
-    "}\n";
-
+// built from gl/pipe.vert and gl/pipe.frag by gl/gen.py
+#include "gl/inc/pipe_vert.inc"
+#include "gl/inc/pipe_frag.inc"
 #endif
 
 // by wind, all lights and alpha test
@@ -195,12 +92,12 @@ bool CustomPipeOpen()
         {"", "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
         {"#define WIND\n", "#define WIND\n#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
     };
-    const char* fs[] = {rwpipe::shaderDecl, rwpipe::header_frag_src, s_pipeFragSrc, NULL};
-    const char* fsNoAT[] = {rwpipe::shaderDecl, "#define NO_ALPHATEST\n", rwpipe::header_frag_src, s_pipeFragSrc, NULL};
+    const char* fs[] = {rwpipe::shaderDecl, rwpipe::header_frag_src, pipe_frag_src, NULL};
+    const char* fsNoAT[] = {rwpipe::shaderDecl, "#define NO_ALPHATEST\n", rwpipe::header_frag_src, pipe_frag_src, NULL};
     for (int32 wind = 0; wind < 2; wind++)
         for (int32 light = 0; light < 2; light++)
         {
-            const char* vs[] = {rwpipe::shaderDecl, vsDefines[wind][light], rwpipe::header_vert_src, s_pipeVertSrc, NULL};
+            const char* vs[] = {rwpipe::shaderDecl, vsDefines[wind][light], rwpipe::header_vert_src, pipe_vert_src, NULL};
             s_pipeShaders[wind][light][1] = rwpipe::Shader::create(vs, fs);
             s_pipeShaders[wind][light][0] = rwpipe::Shader::create(vs, fsNoAT);
         }
