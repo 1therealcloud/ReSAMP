@@ -1262,16 +1262,9 @@ static void NetProcessMapClick()
     // (and pc's screen 0x26, which this menu has not got)
     if (!FrontEndMenuManager.IsOnMapScreen())
         return;
-    // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), all the traces as sa-mp scans them
-    int iFound = -1;
-    for (int i = 0; i < NUM_RADAR_TRACES; i++)
-    {
-        const sRadarTrace& t = CRadar::ms_RadarTrace[i];
-        if (t.bBright && t.bTrackingBlip && !t.bShortRange && !t.bFriendly && !t.bBlipRemain && !t.bBlipFade && !t.nCoordBlipAppearance &&
-            t.nBlipDisplayFlag == BLIPDISPLAY_BLIPONLY && t.BlipType == BLIPTYPE_COORDS)
-            iFound = i;
-    }
-    // sa-mp sends uninitialised coordinates when nothing matches, we send nothing
+    // the menu's own waypoint blip. sa-mp scans for the last blip with its flags, which other players' global
+    // markers and the checkpoint's blip have too, so it could send one of those
+    const int iFound = CRadar::GetActualBlipArrayIndex(FrontEndMenuManager.m_field2c);
     if (iFound < 0)
         return;
     float fX = CRadar::ms_RadarTrace[iFound].position.x;
