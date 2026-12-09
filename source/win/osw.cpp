@@ -2713,10 +2713,16 @@ static void HandleEvent(const SDL_Event& event)
                                event.edit_candidates.horizontal);
             break;
 
-        case SDL_EVENT_KEYMAP_CHANGED:
-            InputImeKeymapChanged();
-            break;
 #endif
+
+        // the input language changed: sdl takes WM_INPUTLANGCHANGE, so the ime box learns it from here
+        case SDL_EVENT_KEYMAP_CHANGED:
+#if defined(_WIN32)
+            SendGuiMessage(WM_INPUTLANGCHANGE, 0, (LPARAM)GetKeyboardLayout(0));
+#else
+            InputImeKeymapChanged();
+#endif
+            break;
 
         case SDL_EVENT_MOUSE_MOTION:
             HandleMouseMotion(event.motion);
