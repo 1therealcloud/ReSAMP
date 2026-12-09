@@ -168,6 +168,10 @@ bool CCollision::TestSphereSphere(const CColSphere& sphereA, const CColSphere& s
 bool CCollision::ProcessSphereSphere(const CColSphere& sphereA, const CColSphere& sphereB, CColPoint& colPoint, float& fDistanceSqr)
 {
     CVector vec = sphereA.m_vecCentre - sphereB.m_vecCentre;
+    // optimisation: most pairs are apart, leave them out before the square root. The margin keeps the
+    // rounding of the root from ever turning a hit into a miss
+    if (vec.MagnitudeSqr() > CMaths::Sqr(sphereA.m_fRadius + sphereB.m_fRadius) * 1.0001f)
+        return false;
     float fMagnitude = vec.Magnitude() - sphereB.m_fRadius;
     float fDepth = sphereA.m_fRadius - fMagnitude;
     if (fMagnitude < 0.0f)
