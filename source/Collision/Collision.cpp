@@ -29,6 +29,9 @@
 #include "StoredCollPoly.h"
 
 #include <new>
+#if defined(__SSE2__) || defined(_M_X64)
+#include <emmintrin.h>
+#endif
 
 // unused loop timer; UpdateAverage's body isn't known (nothing calls it)
 class CLoopTimer
@@ -1596,6 +1599,75 @@ static bool TestLooseSphereBox(const CSphere& sphere, const CBox& box)
            centre.y - fRadius <= box.m_vecMax.y && centre.z + fRadius >= box.m_vecMin.z && centre.z - fRadius <= box.m_vecMax.z;
 }
 
+// moves the spheres that pass the loose test into the other space and keeps the ones touching box there, returns how
+// many. Only the kept ones are written to aOut
+// optimisation: four spheres at a time with sse, the same operations in the same order as the plain loop
+static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMatrix& mat, bool bLoose, const CBox& looseBox, const CBox& box,
+                           CColSphere* aOut, int32* aIndices)
+{
+    int32 n = 0;
+    int32 i = 0;
+#if defined(__SSE2__) || defined(_M_X64)
+    const __m128 vLooseMul = _mm_set1_ps(1.7321f);
+    for (; i + 4 <= nSpheres; i += 4)
+    {
+        const CColSphere* s = &aSpheres[i];
+        __m128 cx = _mm_setr_ps(s[0].m_vecCentre.x, s[1].m_vecCentre.x, s[2].m_vecCentre.x, s[3].m_vecCentre.x);
+        __m128 cy = _mm_setr_ps(s[0].m_vecCentre.y, s[1].m_vecCentre.y, s[2].m_vecCentre.y, s[3].m_vecCentre.y);
+        __m128 cz = _mm_setr_ps(s[0].m_vecCentre.z, s[1].m_vecCentre.z, s[2].m_vecCentre.z, s[3].m_vecCentre.z);
+        __m128 r = _mm_setr_ps(s[0].m_fRadius, s[1].m_fRadius, s[2].m_fRadius, s[3].m_fRadius);
+
+        __m128 vPass = _mm_castsi128_ps(_mm_set1_epi32(-1));
+        if (bLoose)
+        {
+            __m128 lr = _mm_mul_ps(r, vLooseMul);
+            vPass = _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cx, lr), _mm_set1_ps(looseBox.m_vecMin.x)), _mm_cmple_ps(_mm_sub_ps(cx, lr), _mm_set1_ps(looseBox.m_vecMax.x)));
+            vPass = _mm_and_ps(vPass, _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cy, lr), _mm_set1_ps(looseBox.m_vecMin.y)), _mm_cmple_ps(_mm_sub_ps(cy, lr), _mm_set1_ps(looseBox.m_vecMax.y))));
+            vPass = _mm_and_ps(vPass, _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cz, lr), _mm_set1_ps(looseBox.m_vecMin.z)), _mm_cmple_ps(_mm_sub_ps(cz, lr), _mm_set1_ps(looseBox.m_vecMax.z))));
+            if (_mm_movemask_ps(vPass) == 0)
+                continue;
+        }
+
+        __m128 tx = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.xx), cx), _mm_mul_ps(_mm_set1_ps(mat.xy), cy)), _mm_mul_ps(_mm_set1_ps(mat.xz), cz)), _mm_set1_ps(mat.tx));
+        __m128 ty = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.yx), cx), _mm_mul_ps(_mm_set1_ps(mat.yy), cy)), _mm_mul_ps(_mm_set1_ps(mat.yz), cz)), _mm_set1_ps(mat.ty));
+        __m128 tz = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.zx), cx), _mm_mul_ps(_mm_set1_ps(mat.zy), cy)), _mm_mul_ps(_mm_set1_ps(mat.zz), cz)), _mm_set1_ps(mat.tz));
+
+        // TestSphereBox's rejections, a nan rejects nothing there either
+        __m128 vOut = _mm_or_ps(_mm_cmplt_ps(_mm_add_ps(tx, r), _mm_set1_ps(box.m_vecMin.x)), _mm_cmpgt_ps(_mm_sub_ps(tx, r), _mm_set1_ps(box.m_vecMax.x)));
+        vOut = _mm_or_ps(vOut, _mm_or_ps(_mm_cmplt_ps(_mm_add_ps(r, ty), _mm_set1_ps(box.m_vecMin.y)), _mm_cmpgt_ps(_mm_sub_ps(ty, r), _mm_set1_ps(box.m_vecMax.y))));
+        vOut = _mm_or_ps(vOut, _mm_or_ps(_mm_cmplt_ps(_mm_add_ps(r, tz), _mm_set1_ps(box.m_vecMin.z)), _mm_cmpgt_ps(_mm_sub_ps(tz, r), _mm_set1_ps(box.m_vecMax.z))));
+        int32 nKeep = _mm_movemask_ps(_mm_andnot_ps(vOut, vPass));
+        if (nKeep == 0)
+            continue;
+
+        alignas(16) float afX[4], afY[4], afZ[4];
+        _mm_store_ps(afX, tx);
+        _mm_store_ps(afY, ty);
+        _mm_store_ps(afZ, tz);
+        for (int32 k = 0; k < 4; k++)
+        {
+            if (!(nKeep & (1 << k)))
+                continue;
+            aOut[i + k].m_fRadius = s[k].m_fRadius;
+            aOut[i + k].m_vecCentre = CVector(afX[k], afY[k], afZ[k]);
+            aOut[i + k].m_data = s[k].m_data;
+            aIndices[n++] = i + k;
+        }
+    }
+#endif
+    for (; i < nSpheres; i++)
+    {
+        if (bLoose && !TestLooseSphereBox(aSpheres[i], looseBox))
+            continue;
+        aOut[i].m_fRadius = aSpheres[i].m_fRadius;
+        aOut[i].m_vecCentre = mat * aSpheres[i].m_vecCentre;
+        aOut[i].m_data = aSpheres[i].m_data;
+        if (CCollision::TestSphereBox(aOut[i], box))
+            aIndices[n++] = i;
+    }
+    return n;
+}
+
 int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, const CMatrix& matB, CColModel& colModelB, CColPoint* aColPoints, CColPoint* aLineColPoints,
                                    float* aLineRatios, bool bReturnAllCollisions)
 {
@@ -1649,35 +1721,10 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     if (bLooseB)
         GetLooseBoxInSpace(matAB, colModelA.GetBoundBox(), boxAInB);
 
-    int32 nNoOfSphereIndicesA = 0;
-    for (i = 0; i < pColDataA->m_nNoOfSpheres; i++)
-    {
-        if (bLooseA && !TestLooseSphereBox(pColDataA->m_pSphereArray[i], boxBInA))
-            continue;
-        aSpheresA[i].m_fRadius = pColDataA->m_pSphereArray[i].m_fRadius;
-        aSpheresA[i].m_vecCentre = matAB * pColDataA->m_pSphereArray[i].m_vecCentre;
-        aSpheresA[i].m_data = pColDataA->m_pSphereArray[i].m_data;
-        if (TestSphereBox(aSpheresA[i], colModelB.GetBoundBox()))
-        {
-            aSphereIndicesA[nNoOfSphereIndicesA] = i;
-            nNoOfSphereIndicesA++;
-        }
-    }
-
-    int32 nNoOfSphereIndicesB = 0;
-    for (i = 0; i < pColDataB->m_nNoOfSpheres; i++)
-    {
-        if (bLooseB && !TestLooseSphereBox(pColDataB->m_pSphereArray[i], boxAInB))
-            continue;
-        aSpheresB[i].m_fRadius = pColDataB->m_pSphereArray[i].m_fRadius;
-        aSpheresB[i].m_vecCentre = matBA * pColDataB->m_pSphereArray[i].m_vecCentre;
-        aSpheresB[i].m_data = pColDataB->m_pSphereArray[i].m_data;
-        if (TestSphereBox(aSpheresB[i], colModelA.GetBoundBox()))
-        {
-            aSphereIndicesB[nNoOfSphereIndicesB] = i;
-            nNoOfSphereIndicesB++;
-        }
-    }
+    int32 nNoOfSphereIndicesA =
+        FilterSpheres(pColDataA->m_pSphereArray, pColDataA->m_nNoOfSpheres, matAB, bLooseA, boxBInA, colModelB.GetBoundBox(), aSpheresA, aSphereIndicesA);
+    int32 nNoOfSphereIndicesB =
+        FilterSpheres(pColDataB->m_pSphereArray, pColDataB->m_nNoOfSpheres, matBA, bLooseB, boxAInB, colModelA.GetBoundBox(), aSpheresB, aSphereIndicesB);
 
     if (nNoOfSphereIndicesA == 0 && pColDataA->m_nNoOfLines == 0 && nNoOfSphereIndicesB == 0)
         return 0;
