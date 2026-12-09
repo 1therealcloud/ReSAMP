@@ -33,9 +33,12 @@ void CLabelPool::New(uint16 wLabelID, const char* szText, uint32 dwColor, CVecto
         Delete(wLabelID);
 
     TEXT_LABELS* pLabel = &m_Labels[wLabelID];
+    // sa-mp: room for 399 characters, ~k~ key tokens expanded as in the chat
     size_t len = szText ? strlen(szText) : 0;
-    pLabel->text = new char[len + 1];
+    size_t size = len + 1 < 400 * PLAT_UTF8_MAX_CHAR ? 400 * PLAT_UTF8_MAX_CHAR : len + 1;
+    pLabel->text = new char[size];
     memcpy(pLabel->text, szText ? szText : "", len + 1);
+    ChatPrepareMessage(pLabel->text, 399, (int)size);
     // the server sends rgba, the label draws argb
     pLabel->color = (dwColor << 24) | (dwColor >> 8);
     pLabel->pos = vecPos;
