@@ -147,8 +147,10 @@ void CRegisteredCorona::Update()
         return;
     }
 
-    if (LOSCheck && ((CCoronas::SunBlockedByClouds && Identifier == SPECIALCORONA_SUNCORONA) ||
-                     !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, false, false, false, false, false, false)))
+    // the sun's corona is drawn over the geometry, so peds, vehicles and objects block it too. glass doesn't
+    const bool bSun = Identifier == SPECIALCORONA_SUNCORONA;
+    if (LOSCheck && ((CCoronas::SunBlockedByClouds && bSun) ||
+                     !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, bSun, bSun, bSun, false, bSun, false)))
     {
         FadedIntensity = CMaths::Max(0.0f, FadedIntensity - CTimer::GetTimeStep() * FadeSpeed);
     }
@@ -314,7 +316,8 @@ void CCoronas::Render()
                             if (aCoronas[Index].Identifier == SPECIALCORONA_SUNCORE)
                                 ShinyDudeScreen.z = Scene.camera->farPlane * 0.95f;
 
-                            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                            // the los check state above is kept, so the sun's corona glows over the geometry in front
+                            // of it as on ps2
                             rw::SetRenderStatePtr(rw::TEXTURERASTER, aCoronas[Index].pTex->raster);
 
                             CVector Coordinates = coronaCoords;
@@ -376,6 +379,7 @@ void CCoronas::Render()
                             }
 
                             rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                            bCurrentZTest = true;
 
                             if (aCoronas[Index].FlareType == FLARETYPE_HEADLIGHTS && CWeather::HeadLightsSpectrum != 0.0f && CGame::currArea == AREA_MAIN_MAP)
                             {
@@ -802,6 +806,43 @@ void CCoronas::UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range,
     {
         aCoronas[Index].Coordinates = Coors;
         aCoronas[Index].NormalAngle = fNormalAngle;
+    }
+}
+
+void CCoronas::DoSunAndMoon()
+{
+    float ScaleX, ScaleY;
+    rw::V3d DudeOnScreen;
+
+    CVector SunOffset = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+    SunOffset *= MIN(CDraw::GetFarClipZ(), SUN_MAX_FARCLIP) * SUN_DIST_FARCLIP_MULT;
+    SunOffset += TheCamera.GetPosition();
+
+    if (CGame::CanSeeOutSideFromCurrArea())
+    {
+        if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > -0.1f)
+        {
+            RegisterCorona(SPECIALCORONA_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue(), 255, SunOffset,
+                           CTimeCycle::GetSunSize() * SUN_CORE_SIZE_MULT, SUN_CORONA_RANGE, CORONATYPE_SHINYSTAR, FLARETYPE_NONE, CORREFL_NONE, LOSCHECK_OFF, TRAIL_OFF, 0.0f,
+                           false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
+
+            if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > 0.0f && !CGame::currArea)
+            {
+                RegisterCorona(SPECIALCORONA_SUNCORONA, NULL, CTimeCycle::GetSunCoronaRed(), CTimeCycle::GetSunCoronaGreen(), CTimeCycle::GetSunCoronaBlue(), 255, SunOffset,
+                               CTimeCycle::GetSunSize() * SUN_CORONA_SIZE_MULT, SUN_CORONA_RANGE, CORONATYPE_SHINYSTAR, FLARETYPE_SUN, CORREFL_NONE, LOSCHECK_ON, TRAIL_OFF, 0.0f,
+                               false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
+            }
+        }
+
+        if (CSprite::CalcScreenCoors(SunOffset, &DudeOnScreen, &ScaleX, &ScaleY, true, true))
+        {
+            SunScreenX = DudeOnScreen.x;
+            SunScreenY = DudeOnScreen.y;
+        }
+        else
+        {
+            SunScreenX = SunScreenY = SUN_SCREEN_OFFSCREEN;
+        }
     }
 }
 
