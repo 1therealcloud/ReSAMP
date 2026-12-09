@@ -377,6 +377,8 @@ void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
         {
             if (m_pSoundBuffer)
             {
+                // a pause's fade still running would stop the buffer after it plays again, leaving it silent
+                AESmoothFadeThread.CancelFade(m_pSoundBuffer);
                 m_pSoundBuffer->SetVolume(AE_BUFFER_VOLUME_MIN);
                 m_pSoundBuffer->Play(m_bLooping != 0);
                 if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, m_fVol, 35, false))

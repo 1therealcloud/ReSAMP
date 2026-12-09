@@ -131,6 +131,9 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
         {
             if (m_pSoundBuffer)
             {
+                // a pause's fade still running would stop the buffer after it plays again, leaving it silent
+                AESmoothFadeThread.CancelFade(m_pSoundBuffer);
+
                 uint32 dwPosition = m_pSoundBuffer->GetCurrentPosition();
                 bool bFadeIn = dwPosition > 0;
 
