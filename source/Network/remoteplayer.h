@@ -174,6 +174,7 @@ private:
     uint32 m_dwLastHeadUpdate;
     uint32 m_dwWaitForEntryExitAnims;
     uint32 m_dwPlayerColor;
+    bool m_bRemovedForRC;   // the ped is out of the world while driving an rc vehicle
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;

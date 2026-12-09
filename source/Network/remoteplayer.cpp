@@ -86,6 +86,7 @@ CRemotePlayer::CRemotePlayer()
     m_dwLastHeadUpdate = 0;
     m_dwWaitForEntryExitAnims = 0;
     m_dwPlayerColor = 0;
+    m_bRemovedForRC = false;
     m_bShowGlobalMarker = false;
     m_sGlobalMarkerPos[0] = m_sGlobalMarkerPos[1] = m_sGlobalMarkerPos[2] = 0;
     m_iGlobalMarker = -1;
@@ -161,6 +162,17 @@ void CRemotePlayer::Process()
 
     CNetVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
     uint32 dwNow = PlatGetTickCount();
+
+    // sa-mp: the driver of an rc vehicle is taken out of the world, put back once out of it
+    bool bRC = m_byteState == PLAYER_STATE_DRIVER && m_pPlayerPed->IsInVehicle() && IsRCVehicleModel(m_pPlayerPed->m_pMyVehicle->GetModelIndex());
+    if (bRC != m_bRemovedForRC)
+    {
+        if (bRC)
+            CWorld::Remove(m_pPlayerPed);
+        else
+            CWorld::Add(m_pPlayerPed);
+        m_bRemovedForRC = bRC;
+    }
 
     // stale sync: stop pressing keys
     if (dwNow - m_dwLastRecvTick > 3000)
@@ -857,6 +869,7 @@ void CRemotePlayer::Remove()
     }
     m_iGameSlot = -1;
     m_pPlayerPed = nullptr;
+    m_bRemovedForRC = false;
     m_byteState = PLAYER_STATE_NONE;
     m_bShowNameTag = true;
     ResetAllSyncAttributes();

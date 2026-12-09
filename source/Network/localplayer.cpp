@@ -1874,7 +1874,11 @@ bool CLocalPlayer::Process()
             SetDrunkLevel(0);
             ProcessDrunk(pPed);
             SetLocalControllable(true);
-            m_bInRCMode = false;
+            if (m_bInRCMode)
+            {
+                m_bInRCMode = false;
+                CWorld::Add(pPed);
+            }
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !pPed->IsPassenger())
             {
                 SendInCarFullSyncData();
@@ -1958,7 +1962,14 @@ bool CLocalPlayer::Process()
             if (wID != INVALID_VEHICLE_ID)
                 SendVehicleDamage(wID);
 
-            m_bInRCMode = IsRCVehicleModel(pVehicle->GetModelIndex());
+            // sa-mp: the rc driver is taken out of the world and dies when the vehicle is gone or wrecked
+            if (wID != INVALID_VEHICLE_ID && !m_bInRCMode && IsRCVehicleModel(pVehicle->GetModelIndex()))
+            {
+                CWorld::Remove(pPed);
+                m_bInRCMode = true;
+            }
+            if (m_bInRCMode && (wID == INVALID_VEHICLE_ID || pVehicle->m_nHealth == 0.0f))
+                pPed->NetKill();
 
             if (dwNow - m_dwLastSendTick > (uint32)GetOptimumInCarSendRate())
             {
@@ -1970,6 +1981,11 @@ bool CLocalPlayer::Process()
         {
             // passenger
             m_pSurfingEntity = nullptr;
+            if (m_bInRCMode)
+            {
+                m_bInRCMode = false;
+                CWorld::Add(pPed);
+            }
             // sa-mp starts the drive-by on the look-behind/aim key, stops it when unarmed or out of ammo
             CWeapon* pWeapon = pPed->GetWeapon();
             if (!m_bPassengerDriveByMode)
@@ -1992,7 +2008,11 @@ bool CLocalPlayer::Process()
         else if (pPed->GetPedState() == PED_IDLE || pPed->GetPedState() == PED_SNIPER_MODE)
         {
             // on foot
-            m_bInRCMode = false;
+            if (m_bInRCMode)
+            {
+                m_bInRCMode = false;
+                CWorld::Add(pPed);
+            }
             ProcessSurfing();
             ProcessPassengerEntry();
             ProcessOnFootWorldBounds();
