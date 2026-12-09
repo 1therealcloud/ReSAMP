@@ -327,7 +327,7 @@ void CAESoundBuffer::Mix(float* pOut, uint32 numFrames, uint32 outputRate)
     }
 }
 
-CAEAudioMixer::CAEAudioMixer() : m_pDevice(NULL), m_nOutputRate(0) {}
+CAEAudioMixer::CAEAudioMixer() : m_pDevice(NULL), m_nOutputRate(0), m_bMuted(false) {}
 
 // at exit without CAEAudioHardware::Terminate only the device is closed: the smooth fade thread, destroyed in another
 // unit's order, may still hold buffers
@@ -374,6 +374,12 @@ void CAEAudioMixer::DataCallback(void* pDevice, void* pOutput, const void* pInpu
         ma_data_source_read_pcm_frames((ma_data_source*)pMixer->m_Sources[s], pVoice, frameCount, &framesRead);
         for (uint32 i = 0; i < (uint32)framesRead * 2; i++)
             pOut[i] += pVoice[i];
+    }
+
+    if (pMixer->m_bMuted)
+    {
+        memset(pOut, 0, numSamples * sizeof(float));
+        return;
     }
 
     for (uint32 i = 0; i < numSamples; i++)
@@ -463,4 +469,10 @@ void CAEAudioMixer::RemoveSource(void* pDataSource)
             break;
         }
     }
+}
+
+void CAEAudioMixer::SetMuted(bool bMuted)
+{
+    std::lock_guard<std::mutex> lock(m_Mutex);
+    m_bMuted = bMuted;
 }

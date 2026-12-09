@@ -26,6 +26,7 @@
 #include "win.h"
 // libGTASA's line table for osw.cpp names Ped.h
 #include "../Audio/AEAudioHardware.h"
+#include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
@@ -667,10 +668,16 @@ rw::bool32 IsWindowedMode()
     return !PSGLOBAL(fullScreen);
 }
 
+// sa-mp: windowed keeps the game running in the background, fullscreen stops
+static bool RunsInBackground()
+{
+    return IsWindowedMode() && gGameState == GS_PLAYING_GAME;
+}
+
+// the stream thread services the radio while the game runs: in the background the mixer is muted
 bool IsAudioForeground()
 {
-    // deviation: sa-mp's windowed keeps playing in the background
-    return ForegroundApp;
+    return ForegroundApp || RunsInBackground();
 }
 
 // everything sized by the backbuffer after the camera raster changed size
@@ -2371,8 +2378,11 @@ static void WindowFocused(bool focused)
             // the normal arrow over an unfocused window (WM_SETCURSOR's)
             SDL_ShowCursor();
         }
-        // deviation: sa-mp's windowed keeps its sound in the background, here it pauses as fullscreen's
-        if (!s_soundsPaused)
+        // every sound goes silent while unfocused
+        AEAudioMixer.SetMuted(true);
+        // fullscreen stops the loop, so its sounds pause where they are. windowed runs on, and the next frame's
+        // RescaleChannelVolumes would resume them, so it is only muted
+        if (!s_soundsPaused && !RunsInBackground())
         {
             AudioEngine.PauseAllSounds();
             s_soundsPaused = TRUE;
@@ -2389,6 +2399,7 @@ static void WindowFocused(bool focused)
             AudioEngine.ResumeAllSounds();
             s_soundsPaused = FALSE;
         }
+        AEAudioMixer.SetMuted(false);
         SDL_HideCursor();
         RsEventHandler(rsACTIVATE, (void*)TRUE);
         ForegroundApp = TRUE;
@@ -3084,7 +3095,7 @@ static int GameMain(void* instance)
             break;
         }
         // sa-mp's window mode patches ForegroundApp's clear out (windowmode.cpp SetKeepRunning), fullscreen still stops
-        else if (ForegroundApp || (IsWindowedMode() && gGameState == GS_PLAYING_GAME))
+        else if (ForegroundApp || RunsInBackground())
         {
             switch (gGameState)
             {

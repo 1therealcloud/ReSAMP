@@ -119,6 +119,7 @@ class CAEAudioMixer
     void* m_pDevice;              // ma_device
     uint32 m_nOutputRate;
     std::vector<float> m_MixBuffer;
+    bool m_bMuted;
 
 public:
     // the device's data callback, on miniaudio's thread
@@ -140,6 +141,8 @@ public:
     bool AddSource(void* pDataSource);
     // once it returns the device thread no longer reads the source
     void RemoveSource(void* pDataSource);
+    // muted, everything mixes on (buffers play out, sources drain) but the output is silence
+    void SetMuted(bool bMuted);
 };
 
 extern CAEAudioMixer AEAudioMixer;
