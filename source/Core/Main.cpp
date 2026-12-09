@@ -14,6 +14,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
+#include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"
@@ -35,6 +36,7 @@
 #include "../Renderer/watercannon.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/PipelinePlugin.h"
+#include "../RwStuff/WindPlugin.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
@@ -217,6 +219,9 @@ rw::bool32 PluginAttach()
         return FALSE;
 
     if (!PipelinePluginAttach())
+        return FALSE;
+
+    if (!WindPluginAttach())
         return FALSE;
 
     return TRUE;
@@ -512,6 +517,8 @@ void Idle(void* param)
 
     // mod loader: the refresh asked for, before the world's processed and its render lists are built
     CModLoader::Process();
+
+    CustomPipeUpdateWind();
 
     CSprite2d::InitPerFrame();
     CFont::InitPerFrame();

@@ -3,6 +3,7 @@
 #include "../../Core/Camera.h"
 #include "../../RwStuff/MemoryMgr.h"
 #include "../../RwStuff/PipelinePlugin.h"
+#include "../../RwStuff/WindPlugin.h"
 #include "../../RwStuff/lights.h"
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
@@ -95,13 +96,15 @@ void UpdateAtomicPrelitColours(rw::Atomic* pAtomic, float fBalance)
         fBalance = 1.0f;
 
     float fInverse = 1.0f - fBalance;
+    // the wind's sway mask is the day alpha, kept as it is
+    const bool wind = IsAtomicWindShaded(pAtomic);
 
     for (int32 i = 0; i < numVertices; i++)
     {
         pPrelit[i].red = (pDayTable[i].red * fInverse) + (pNightTable[i].red * fBalance);
         pPrelit[i].blue = (pDayTable[i].blue * fInverse) + (pNightTable[i].blue * fBalance);
         pPrelit[i].green = (pDayTable[i].green * fInverse) + (pNightTable[i].green * fBalance);
-        pPrelit[i].alpha = (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
+        pPrelit[i].alpha = wind ? pDayTable[i].alpha : (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
     }
 
     pGeom->unlock();

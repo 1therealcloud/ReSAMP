@@ -5,4 +5,5 @@
 	vec4 u_pipeEnvXform; \
 	vec4 u_pipeSpec; \
 	vec4 u_pipeSpecDir; \
-	mat4 u_pipeCamNormal;
+	mat4 u_pipeCamNormal; \
+	vec4 u_pipeWind;

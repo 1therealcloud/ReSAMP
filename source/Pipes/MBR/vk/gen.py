@@ -10,6 +10,8 @@ FULLLIGHT = ["-DDIRECTIONALS", "-DPOINTLIGHTS", "-DSPOTLIGHTS"]
 variants = [
 	("pipe_vert", "pipe.vert", []),
 	("pipe_fullLight_vert", "pipe.vert", FULLLIGHT),
+	("pipe_wind_vert", "pipe.vert", ["-DWIND"]),
+	("pipe_wind_fullLight_vert", "pipe.vert", FULLLIGHT + ["-DWIND"]),
 	("pipe_frag", "pipe.frag", []),
 	("pipe_noAT_frag", "pipe.frag", ["-DNO_ALPHATEST"]),
 ]

@@ -274,6 +274,7 @@ add_executable(gta_sa WIN32
 	RwStuff/TxdLoad.cpp
 	RwStuff/TxdStore.cpp
 	RwStuff/VisibilityPlugins.cpp
+	RwStuff/WindPlugin.cpp
 	skeleton/skeleton.cpp
 	Task/Task.cpp
 	Task/TaskAnims.cpp

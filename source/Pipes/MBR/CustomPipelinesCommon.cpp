@@ -6,11 +6,19 @@
 
 #include "CustomCarEnvMapPipeline.h"
 
+#include "../../Core/Timer.h"
+#include "../../Renderer/weather.h"
+#include "../../RwStuff/WindPlugin.h"
+
+#include <math.h>
+
 // deviation: lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
 #ifdef RW_VULKAN
 // built from vk/pipe.vert and vk/pipe.frag by vk/gen.py
 #include "vk/spv/pipe_vert.spv.inc"
 #include "vk/spv/pipe_fullLight_vert.spv.inc"
+#include "vk/spv/pipe_wind_vert.spv.inc"
+#include "vk/spv/pipe_wind_fullLight_vert.spv.inc"
 #include "vk/spv/pipe_frag.spv.inc"
 #include "vk/spv/pipe_noAT_frag.spv.inc"
 #else
@@ -20,19 +28,51 @@ static const char* s_pipeVertSrc =
     "uniform vec4 u_pipeSpec;\n"      // x: specular term, y: power
     "uniform vec4 u_pipeSpecDir;\n"   // xyz: the specular light's direction
     "uniform mat4 u_pipeCamNormal;\n" // world normal to d3d camera space
+    "uniform vec4 u_pipeWind;\n"      // the wind's noise position, its strength
     "VSIN(ATTRIB_POS) vec3 in_pos;\n"
     "VSOUT vec4 v_color;\n"
     "VSOUT vec2 v_tex0;\n"
     "VSOUT vec3 v_tex1;\n"
     "VSOUT vec3 v_spec;\n"
     "VSOUT float v_fog;\n"
+    "#ifdef WIND\n"
+    "#define WIND_PERIOD 256.0\n"
+    "float WindHash(vec2 p)\n"
+    "{\n"
+    "    vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n"
+    "    p3 += dot(p3, p3.yzx + 33.33);\n"
+    "    return fract((p3.x + p3.y) * p3.z);\n"
+    "}\n"
+    "float WindNoise(vec2 x)\n"
+    "{\n"
+    "    vec2 p = floor(x);\n"
+    "    vec2 f = fract(x);\n"
+    "    f = f * f * (3.0 - 2.0 * f);\n"
+    "    float a = WindHash(mod(p, WIND_PERIOD));\n"
+    "    float b = WindHash(mod(p + vec2(1.0, 0.0), WIND_PERIOD));\n"
+    "    float c = WindHash(mod(p + vec2(0.0, 1.0), WIND_PERIOD));\n"
+    "    float d = WindHash(mod(p + vec2(1.0, 1.0), WIND_PERIOD));\n"
+    "    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);\n"
+    "}\n"
+    "#endif\n"
     "void main(void)\n"
     "{\n"
-    "    vec4 Vertex = u_world * vec4(in_pos, 1.0);\n"
+    "    vec3 pos = in_pos;\n"
+    "    vec4 color = in_color;\n"
+    "#ifdef WIND\n"
+    // skygfx extended's sway: the day vertex alpha is the mask (0 sways the most), not an alpha
+    "    float strength = u_pipeWind.z * (1.0 - color.a);\n"
+    "    if (strength > 0.0) {\n"
+    "        float sway = (WindNoise(u_pipeWind.xy + pos.xy) - 0.5) * strength;\n"
+    "        pos += vec3(sway, sway, sway * 0.3);\n"
+    "    }\n"
+    "    color.a = 1.0;\n"
+    "#endif\n"
+    "    vec4 Vertex = u_world * vec4(pos, 1.0);\n"
     "    gl_Position = u_proj * u_view * Vertex;\n"
     "    vec3 Normal = mat3(u_world) * in_normal;\n"
     "    v_tex0 = in_tex0;\n"
-    "    v_color = in_color;\n"
+    "    v_color = color;\n"
     "    v_color.rgb += u_ambLight.rgb * surfAmbient;\n"
     "    v_color.rgb += DoDynamicLight(Vertex.xyz, Normal) * surfDiffuse;\n"
     "    v_spec = vec3(0.0);\n"
@@ -90,10 +130,9 @@ static const char* s_pipeFragSrc =
 
 #endif
 
-static rwpipe::Shader* s_pipeShader;
-static rwpipe::Shader* s_pipeShaderNoAT;
-static rwpipe::Shader* s_pipeShaderFullLight;
-static rwpipe::Shader* s_pipeShaderFullLightNoAT;
+// by wind, all lights and alpha test
+static rwpipe::Shader* s_pipeShaders[2][2][2];
+static const int32 NUM_PIPE_SHADERS = sizeof(s_pipeShaders) / sizeof(rwpipe::Shader*);
 static int32 s_pipeOpenCount;
 
 static int32 u_pipeEnv = -1;
@@ -102,6 +141,15 @@ static int32 u_pipeEnvXform = -1;
 static int32 u_pipeSpec = -1;
 static int32 u_pipeSpecDir = -1;
 static int32 u_pipeCamNormal = -1;
+static int32 u_pipeWind = -1;
+
+// the wind's noise position, moving with the wind as skygfx extended's does. The shader's noise repeats every
+// WIND_PERIOD units, so the offsets are kept below it without a jump
+static float s_windPos[2];
+static const float WIND_PERIOD = 256.0f;
+// the sway fades out between these distances from the camera, past them the noise isn't worked out
+static const float WIND_FADE_START = 150.0f;
+static const float WIND_FADE_END = 200.0f;
 
 // the specular light's direction (the original's specularLight, a D3DLIGHT9)
 static float s_specularDir[4];
@@ -117,6 +165,7 @@ void CustomPipeRegisterUniforms()
     u_pipeSpec = rwpipe::registerUniform("u_pipeSpec", rwpipe::UNIFORM_VEC4);
     u_pipeSpecDir = rwpipe::registerUniform("u_pipeSpecDir", rwpipe::UNIFORM_VEC4);
     u_pipeCamNormal = rwpipe::registerUniform("u_pipeCamNormal", rwpipe::UNIFORM_MAT4);
+    u_pipeWind = rwpipe::registerUniform("u_pipeWind", rwpipe::UNIFORM_VEC4);
 }
 
 bool CustomPipeOpen()
@@ -127,23 +176,43 @@ bool CustomPipeOpen()
     CustomPipeRegisterUniforms();
 
 #ifdef RW_VULKAN
-    s_pipeShader = rwpipe::Shader::create(pipe_vert_spv, sizeof(pipe_vert_spv), pipe_frag_spv, sizeof(pipe_frag_spv));
-    s_pipeShaderNoAT = rwpipe::Shader::create(pipe_vert_spv, sizeof(pipe_vert_spv), pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv));
-    s_pipeShaderFullLight = rwpipe::Shader::create(pipe_fullLight_vert_spv, sizeof(pipe_fullLight_vert_spv), pipe_frag_spv, sizeof(pipe_frag_spv));
-    s_pipeShaderFullLightNoAT = rwpipe::Shader::create(pipe_fullLight_vert_spv, sizeof(pipe_fullLight_vert_spv), pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv));
+    struct
+    {
+        const rw::uint32* code;
+        rw::uint32 size;
+    } vs[2][2] = {
+        {{pipe_vert_spv, sizeof(pipe_vert_spv)}, {pipe_fullLight_vert_spv, sizeof(pipe_fullLight_vert_spv)}},
+        {{pipe_wind_vert_spv, sizeof(pipe_wind_vert_spv)}, {pipe_wind_fullLight_vert_spv, sizeof(pipe_wind_fullLight_vert_spv)}},
+    };
+    for (int32 wind = 0; wind < 2; wind++)
+        for (int32 light = 0; light < 2; light++)
+        {
+            s_pipeShaders[wind][light][1] = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, pipe_frag_spv, sizeof(pipe_frag_spv));
+            s_pipeShaders[wind][light][0] = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv));
+        }
 #else
-    const char* vs[] = {rwpipe::shaderDecl, rwpipe::header_vert_src, s_pipeVertSrc, NULL};
-    const char* vsFullLight[] = {rwpipe::shaderDecl, "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n", rwpipe::header_vert_src, s_pipeVertSrc, NULL};
+    static const char* vsDefines[2][2] = {
+        {"", "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
+        {"#define WIND\n", "#define WIND\n#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
+    };
     const char* fs[] = {rwpipe::shaderDecl, rwpipe::header_frag_src, s_pipeFragSrc, NULL};
     const char* fsNoAT[] = {rwpipe::shaderDecl, "#define NO_ALPHATEST\n", rwpipe::header_frag_src, s_pipeFragSrc, NULL};
-
-    s_pipeShader = rwpipe::Shader::create(vs, fs);
-    s_pipeShaderNoAT = rwpipe::Shader::create(vs, fsNoAT);
-    s_pipeShaderFullLight = rwpipe::Shader::create(vsFullLight, fs);
-    s_pipeShaderFullLightNoAT = rwpipe::Shader::create(vsFullLight, fsNoAT);
+    for (int32 wind = 0; wind < 2; wind++)
+        for (int32 light = 0; light < 2; light++)
+        {
+            const char* vs[] = {rwpipe::shaderDecl, vsDefines[wind][light], rwpipe::header_vert_src, s_pipeVertSrc, NULL};
+            s_pipeShaders[wind][light][1] = rwpipe::Shader::create(vs, fs);
+            s_pipeShaders[wind][light][0] = rwpipe::Shader::create(vs, fsNoAT);
+        }
 #endif
 
-    return s_pipeShader && s_pipeShaderNoAT && s_pipeShaderFullLight && s_pipeShaderFullLightNoAT;
+    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0];
+    for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
+    {
+        if (!ppShaders[i])
+            return false;
+    }
+    return true;
 }
 
 void CustomPipeClose()
@@ -151,15 +220,42 @@ void CustomPipeClose()
     if (s_pipeOpenCount <= 0 || --s_pipeOpenCount > 0)
         return;
 
-    rwpipe::Shader** shaders[] = {&s_pipeShader, &s_pipeShaderNoAT, &s_pipeShaderFullLight, &s_pipeShaderFullLightNoAT};
-    for (rwpipe::Shader** ppShader : shaders)
+    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0];
+    for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
     {
-        if (*ppShader)
+        if (ppShaders[i])
         {
-            (*ppShader)->destroy();
-            *ppShader = NULL;
+            ppShaders[i]->destroy();
+            ppShaders[i] = NULL;
         }
     }
+}
+
+void CustomPipeUpdateWind()
+{
+    const float freq = 0.01f;
+    s_windPos[0] = fmodf(s_windPos[0] + (freq + freq * CWeather::WindDir.x) * CTimer::ms_fTimeStep, WIND_PERIOD);
+    s_windPos[1] = fmodf(s_windPos[1] + (freq + freq * CWeather::WindDir.y) * CTimer::ms_fTimeStep, WIND_PERIOD);
+}
+
+// the wind's uniform for an atomic: the noise offset by its position, so neighbours don't sway as one, and its
+// strength faded with the distance
+static void SetWindParams(rw::Atomic* pAtomic)
+{
+    const rw::V3d& pos = pAtomic->getFrame()->getLTM()->pos;
+    float strength = 2.0f + 1.5f * CWeather::Wind;
+    if (rw::Camera* pCamera = rw::engine->currentCamera)
+    {
+        const rw::V3d& cam = pCamera->getFrame()->getLTM()->pos;
+        float dist = sqrtf((pos.x - cam.x) * (pos.x - cam.x) + (pos.y - cam.y) * (pos.y - cam.y) + (pos.z - cam.z) * (pos.z - cam.z));
+        if (dist >= WIND_FADE_END)
+            strength = 0.0f;
+        else if (dist > WIND_FADE_START)
+            strength *= (WIND_FADE_END - dist) / (WIND_FADE_END - WIND_FADE_START);
+    }
+    float params[4] = {fmodf(s_windPos[0] + fmodf(pos.x, WIND_PERIOD) + WIND_PERIOD, WIND_PERIOD),
+                       fmodf(s_windPos[1] + fmodf(pos.y, WIND_PERIOD) + WIND_PERIOD, WIND_PERIOD), strength, 0.0f};
+    rwpipe::setUniform(u_pipeWind, params);
 }
 
 void CustomPipeSetSpecularLight(const rw::V3d& dir)
@@ -206,6 +302,10 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     SetCameraNormalMatrix();
     rwpipe::setUniform(u_pipeSpecDir, s_specularDir);
 
+    const bool wind = IsAtomicWindShaded(pAtomic);
+    if (wind)
+        SetWindParams(pAtomic);
+
     rwpipe::setupVertexInput(pHeader);
 
     rwpipe::InstanceData* pInst = pHeader->inst;
@@ -249,23 +349,12 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
             rwpipe::setTexture(1, params.pEnvTexture);
         }
 
-        rw::SetRenderState(rw::VERTEXALPHA, pInst->vertexAlpha || pMaterial->color.alpha != 0xFF);
+        // a wind atomic's vertex alpha is its sway mask
+        rw::SetRenderState(rw::VERTEXALPHA, (pInst->vertexAlpha && !wind) || pMaterial->color.alpha != 0xFF);
 
         // the specular light is a directional, so it needs the shader with all lights
-        if ((vsBits & rwpipe::VSLIGHT_MASK) == 0 && params.fSpecular <= 0.0f)
-        {
-            if (rwpipe::getAlphaTest())
-                s_pipeShader->use();
-            else
-                s_pipeShaderNoAT->use();
-        }
-        else
-        {
-            if (rwpipe::getAlphaTest())
-                s_pipeShaderFullLight->use();
-            else
-                s_pipeShaderFullLightNoAT->use();
-        }
+        const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
+        s_pipeShaders[wind][fullLight][rwpipe::getAlphaTest() ? 1 : 0]->use();
 
         rwpipe::drawInst(pHeader, pInst);
 

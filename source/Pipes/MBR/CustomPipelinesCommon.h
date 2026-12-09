@@ -84,5 +84,7 @@ typedef void (*CustomPipeMeshParamsCB)(rw::Atomic* pAtomic, rwpipe::InstanceData
 void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams);
 // a librw object pipeline with the default instancing and the render callback
 rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*));
+// moves the wind's noise along with the weather's wind, once a frame
+void CustomPipeUpdateWind();
 // the material's matfx environment map texture
 rw::Texture* GetFXMatEnvTexture(rw::Material* pMaterial);
