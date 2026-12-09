@@ -16,6 +16,7 @@
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskTypes.h"
+#include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "Ped.h"
@@ -73,9 +74,43 @@ void CPed::SetSkin(int iSkin)
         return;
     if (m_nModelIndex == iSkin)
         return;
+    // the tasks hold anims of the old clump, which go with it: they're flushed first, or they read freed
+    // anims (sa-mp's crash on a skin change mid anim); a ped in a car is put back in its seat after,
+    // with what getting out and in changes on the car kept as it was
+    CVehicle* pVehicle = m_nPedFlags.bInVehicle ? m_pMyVehicle : NULL;
+    int iSeat = -1;
+    bool bEngineOn = false, bLightsOn = false, bOnSideStand = false;
+    uint8 nOverrideLights = 0;
+    eCarLockState eLockState = CARLOCK_NONE;
+    if (pVehicle)
+    {
+        if (pVehicle->pDriver == this)
+            iSeat = 0;
+        for (int i = 0; i < MAX_PASSENGERS && iSeat < 0; i++)
+            if (pVehicle->pPassengers[i] == this)
+                iSeat = i + 1;
+        bEngineOn = pVehicle->m_nVehicleFlags.bEngineOn;
+        bLightsOn = pVehicle->m_nVehicleFlags.bLightsOn;
+        nOverrideLights = pVehicle->OverrideLights;
+        eLockState = pVehicle->m_eDoorLockState;
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            bOnSideStand = ((CBike*)pVehicle)->m_nBikeFlags.bOnSideStand;
+        RemoveFromVehicle();
+    }
+    GetPedIntelligence()->FlushImmediately(true);
     DeleteRwObject();
     m_nModelIndex = -1;
     SetModelIndex(iSkin);
+    if (pVehicle && iSeat >= 0)
+    {
+        PutIntoVehicle(pVehicle, iSeat);
+        pVehicle->m_nVehicleFlags.bEngineOn = bEngineOn;
+        pVehicle->m_nVehicleFlags.bLightsOn = bLightsOn;
+        pVehicle->OverrideLights = nOverrideLights;
+        pVehicle->m_eDoorLockState = eLockState;
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            ((CBike*)pVehicle)->m_nBikeFlags.bOnSideStand = bOnSideStand;
+    }
     // sa-mp's CPed::SetModelIndex re-inits the speech entity so the voice follows the skin (0x4e68d0)
     m_PedSpeechAudioEntity.Initialise(this);
 }
