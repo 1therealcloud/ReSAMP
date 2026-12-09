@@ -39,7 +39,7 @@
 #define WORLD_MAX_PLAYERS 210 // real name unknown; sa-mp: remote players use slots 2..209
 // CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
 // still stuck are marked so
-#define WORLD_NUM_COLLISION_PASSES 4 // real name unknown
+#define WORLD_NUM_COLLISION_PASSES 2 // real name unknown; deviation: 4 in the original, the last two settle almost nothing in crowds
 // ManageObjectsAndDummies's batches of the object and dummy pools (one a frame)
 #define WORLD_NUM_MANAGE_BATCHES 32
 // FindGroundZForCoord, FindGroundZFor3DCoord, FindRoofZFor3DCoord and FindLowestZForCoord: the vertical line tests'
