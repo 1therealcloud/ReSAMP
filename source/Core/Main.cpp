@@ -233,7 +233,8 @@ void Terminate3D(void* param)
 {
     CGame::ShutdownRenderWare();
 
-    // deviation: the original gives the desktop its gamma ramp back here; sdl3 has none, so the game never set one
+    // deviation: the original gives the desktop its gamma ramp back here; brightness is a curve over the frame, the
+    // desktop's ramp was never changed
     RsRwTerminate();
 }
 
