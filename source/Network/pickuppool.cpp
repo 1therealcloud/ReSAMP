@@ -1,6 +1,7 @@
 #include "pickuppool.h"
 
 #include "../Control/pickups.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../platform/platform.h"
 #include "nethooks.h"
@@ -35,12 +36,16 @@ void CPickupPool::New(PICKUP* pPickup, int iPickup)
         return;
     if (m_dwHnd[iPickup])
         Destroy(iPickup);
-    if (!LoadModel(pPickup->iModel))
+    // sa-mp creates a question mark (18631) for models without model info
+    int iModel = pPickup->iModel;
+    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
+        iModel = 18631;
+    if (!LoadModel(iModel))
         return;
 
     // COMMAND_CREATE_PICKUP
     memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));
-    m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), pPickup->iModel, (uint8)pPickup->iType, 0, 0, false, NULL);
+    m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), iModel, (uint8)pPickup->iType, 0, 0, false, NULL);
     m_iTimer[iPickup] = 0;
     m_droppedWeapon[iPickup].bDroppedWeapon = false;
     m_droppedWeapon[iPickup].fromPlayer = INVALID_PLAYER_ID;
