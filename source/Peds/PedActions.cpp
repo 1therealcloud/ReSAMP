@@ -8,6 +8,7 @@
 #include "../Core/World.h"
 #include "../Event/Events.h"
 #include "../ModelInfo/ModelUtil.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskCar.h"
@@ -216,9 +217,15 @@ void CPed::PutIntoVehicle(CVehicle* pVehicle, int iSeat)
         return;
     if (GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         SetCurrentWeapon(WEAPONTYPE_UNARMED);
+    // sa-mp: not into a wrecked vehicle, nor past a car's or bike's passenger seats
+    if (pVehicle->m_nHealth == 0.0f)
+        return;
+    int iType = pVehicle->GetVehicleType();
+    if ((iType == VEHICLE_TYPE_CAR || iType == VEHICLE_TYPE_BIKE) && iSeat > pVehicle->m_nMaxPassengers)
+        return;
     if (iSeat == 0)
     {
-        if (pVehicle->pDriver && pVehicle->pDriver->m_nPedFlags.bIsInTheAir)
+        if (pVehicle->pDriver && pVehicle->pDriver->m_nPedFlags.bInVehicle)
             return;
         // COMMAND_WARP_CHAR_INTO_CAR
         GetPedIntelligence()->FlushImmediately(false);
