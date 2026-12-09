@@ -117,6 +117,7 @@ add_executable(gta_sa WIN32
 	Core/Dummy.cpp
 	Core/Entity.cpp
 	Core/EntryInfoList.cpp
+	Core/ExtraSettings.cpp
 	Core/FileLoader.cpp
 	Core/FileMgr.cpp
 	Core/Fire.cpp
@@ -162,6 +163,7 @@ add_executable(gta_sa WIN32
 	Event/EventGroup.cpp
 	Event/Events.cpp
 	Event/EventSources.cpp
+	FrontEnd/ExtraGraphicsMenu.cpp
 	FrontEnd/Frontend.cpp
 	FrontEnd/Frontend_PC.cpp
 	FrontEnd/hud.cpp

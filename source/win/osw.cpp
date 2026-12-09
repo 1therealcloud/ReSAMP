@@ -28,6 +28,7 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
+#include "../Core/ExtraSettings.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../FrontEnd/Frontend.h"
@@ -1951,6 +1952,8 @@ rw::bool32 psInitialize()
     }
 
     FrontEndMenuManager.LoadSettings();
+    // extra graphics settings: extrasettings.ini, before the device needs them
+    CExtraSettings::Load();
 
     DXVersion = GetDirectXVersion();
 
@@ -2921,6 +2924,36 @@ void OswReleaseMouse()
     ReleaseMouse();
 }
 
+// the frame limiter's cap in fps, 0 for none: the menu's sa-mp /fpslimit (RsGlobal.maxFPS) or the refresh rate, off is
+// uncapped. windowed in the background runs at 60 at most, except when profiled
+static float GetFrameLimit()
+{
+    float fps = 0.0f;
+    if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_FPSLIMIT)
+        fps = (float)RsGlobal.maxFPS;
+    else if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_REFRESH)
+        fps = GetDisplayRefreshRate();
+#ifndef TRACY_ENABLE
+    if (IsWindowedMode() && !WindowHasFocus() && (fps <= 0.0f || fps > 60.0f))
+        fps = 60.0f;
+#endif
+    return fps;
+}
+
+// nvidia reflex: its sleep starts the frame, before the frame's input is pumped, and keeps to the frame limiter's cap
+// in place of the limiter. false if it didn't sleep, the limiter goes on as without it
+static bool ReflexSleep()
+{
+#ifdef RW_VULKAN
+    int32 mode = CExtraSettings::Get(EXTRA_SETTING_REFLEX);
+    float fps = GetFrameLimit();
+    rw::vk::setReflexMode(mode, fps > 0.0f ? (uint32)(1000000.0f / fps) : 0);
+    return mode != rw::vk::REFLEX_OFF && rw::vk::reflexSleep();
+#else
+    return false;
+#endif
+}
+
 // What isn't the obvious text here (ch2, 2026-11-13): InitApplication takes the instance in esi (see there), which put
 // instance, argc, the loop counters, the constant 1 and SystemParametersInfoA in the original's registers; `rect` is
 // scoped to its block (it shares its slot with GetMouseSetUp's result: the frame was 0x10 bigger); the two early tests
@@ -3097,6 +3130,9 @@ static int GameMain(void* instance)
             }
         }
 
+        // nvidia reflex: the playing game's frame waits before its events are pumped
+        bool bReflexPaced = bRWInitialised && gGameState == GS_PLAYING_GAME && (ForegroundApp || RunsInBackground()) && ReflexSleep();
+
         ProcessEvents();
         if (RsGlobal.quit)
         {
@@ -3152,15 +3188,8 @@ static int GameMain(void* instance)
 
                     if (bRWInitialised)
                     {
-                        // the menu frame limiter caps at sa-mp's /fpslimit (RsGlobal.maxFPS) or the refresh rate, off is
-                        // uncapped. windowed in the background runs at 60 at most
-                        float fps = 0.0f;
-                        if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_FPSLIMIT)
-                            fps = (float)RsGlobal.maxFPS;
-                        else if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_REFRESH)
-                            fps = GetDisplayRefreshRate();
-                        if (IsWindowedMode() && !WindowHasFocus() && (fps <= 0.0f || fps > 60.0f))
-                            fps = 60.0f;
+                        // the menu frame limiter, reflex's sleep caps instead when it paced the frame
+                        float fps = bReflexPaced ? 0.0f : GetFrameLimit();
                         float period = fps > 0.0f ? 1000.0f / fps : 0.0f;
                         if (period <= ms)
                         {

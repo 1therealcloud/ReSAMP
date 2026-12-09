@@ -1,0 +1,97 @@
+// The extra settings and extrasettings.ini
+#include "ExtraSettings.h"
+
+#include "../ModLoader/ModLoaderIni.h"
+#include "../platform/platform.h"
+#include "../win/osw.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define EXTRA_SETTINGS_FILE "extrasettings.ini"
+
+// where each is in the file, how many values it has and its default
+static const struct
+{
+    const char* pSection;
+    const char* pKey;
+    int32 numValues;
+    int32 defaultValue;
+} aSettingInfo[NUM_EXTRA_SETTINGS] = {
+    {"graphics", "reflex", 3, 0},
+};
+
+static int32 s_aValues[NUM_EXTRA_SETTINGS];
+
+static void GetPath(char* pPath, size_t size)
+{
+    snprintf(pPath, size, "%s" PLAT_PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, InitUserDirectories());
+}
+
+void CExtraSettings::Load()
+{
+    char path[PLAT_MAX_PATH * 2];
+    GetPath(path, sizeof(path));
+
+    CModLoaderIni ini;
+    ini.Load(path);
+    for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
+    {
+        s_aValues[i] = aSettingInfo[i].defaultValue;
+        const std::string* pValue = ini.Get(aSettingInfo[i].pSection, aSettingInfo[i].pKey);
+        if (!pValue)
+            continue;
+        char* pEnd;
+        long value = strtol(pValue->c_str(), &pEnd, 10);
+        if (pEnd != pValue->c_str() && *pEnd == '\0' && value >= 0 && value < aSettingInfo[i].numValues)
+            s_aValues[i] = (int32)value;
+    }
+}
+
+void CExtraSettings::Save()
+{
+    char path[PLAT_MAX_PATH * 2];
+    GetPath(path, sizeof(path));
+
+    CModLoaderIni ini;
+    ini.Load(path);
+    for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
+    {
+        char value[16];
+        snprintf(value, sizeof(value), "%d", s_aValues[i]);
+        ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, value);
+    }
+    ini.Save(path);
+}
+
+int32 CExtraSettings::GetNumValues(int32 setting)
+{
+    return aSettingInfo[setting].numValues;
+}
+
+bool CExtraSettings::IsAvailable(int32 setting)
+{
+    switch (setting)
+    {
+        case EXTRA_SETTING_REFLEX:
+#ifdef RW_VULKAN
+            return rw::vk::reflexSupported() != 0;
+#else
+            return false;
+#endif
+    }
+    return true;
+}
+
+int32 CExtraSettings::Get(int32 setting)
+{
+    return IsAvailable(setting) ? s_aValues[setting] : aSettingInfo[setting].defaultValue;
+}
+
+void CExtraSettings::Set(int32 setting, int32 value)
+{
+    if (!IsAvailable(setting) || value < 0 || value >= aSettingInfo[setting].numValues || value == s_aValues[setting])
+        return;
+    s_aValues[setting] = value;
+    Save();
+}

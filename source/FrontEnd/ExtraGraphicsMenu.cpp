@@ -1,0 +1,116 @@
+// The EXTRA GRAPHICS SETTINGS screen
+#include "ExtraGraphicsMenu.h"
+
+#include "Menus.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Core/ExtraSettings.h"
+
+#include <string.h>
+
+#define EG_MAX_VALUES 4
+
+static struct
+{
+    const char* key;
+    char text[96];
+} MenuTexts[] = {
+    {"EG_FEO", "Extra Graphics Settings"},
+    {"EG_FHH", "Extra Graphics"},
+    {"EG_OFF", "OFF"},
+    {"EG_ON", "ON"},
+    {"EG_BST", "ON + BOOST"},
+    // the entries
+    {"EG_FRFX", "NVIDIA Reflex"},
+    // helper texts
+    {"EG_HRFX", "Lowers input latency. Boost keeps the GPU's clocks up."},
+    {"EG_HNA", "Not available: needs an NVIDIA GPU and driver~n~with Vulkan Reflex."},
+};
+
+// the screen's entries: their key in aScreens, their setting, the texts of its values and the helper
+static const struct
+{
+    const char* key;
+    int32 setting;
+    const char* valueKeys[EG_MAX_VALUES];
+    const char* helperKey;
+} aOptions[] = {
+    {"EG_FRFX", EXTRA_SETTING_REFLEX, {"EG_OFF", "EG_ON", "EG_BST"}, "EG_HRFX"},
+};
+
+static char s_helperKey[MENU_TEXT_KEY_LENGTH];
+
+static char* FindMenuText(const char* pKey)
+{
+    for (auto& menuText : MenuTexts)
+    {
+        if (strcmp(pKey, menuText.key) == 0)
+            return menuText.text;
+    }
+    return NULL;
+}
+
+// the screen's entry's line of aOptions, -1 for none
+static int32 FindOption(int8 screen, int32 option)
+{
+    const sMenuEntry& entry = aScreens[screen].m_aEntries[option];
+    if (entry.m_nAction != MENUOPT_EXTRA_OPTION)
+        return -1;
+    for (int32 i = 0; i < (int32)(sizeof(aOptions) / sizeof(aOptions[0])); i++)
+    {
+        if (strncmp(entry.m_szName, aOptions[i].key, MENU_TEXT_KEY_LENGTH) == 0)
+            return i;
+    }
+    return -1;
+}
+
+char* CExtraGraphicsMenu::GetText(const char* pKey)
+{
+    if (strncmp(pKey, "EG_", 3) != 0)
+        return NULL;
+    return FindMenuText(pKey);
+}
+
+char* CExtraGraphicsMenu::GetOptionValue(int8 screen, int32 option)
+{
+    int32 i = FindOption(screen, option);
+    if (i < 0)
+        return NULL;
+    int32 value = CExtraSettings::Get(aOptions[i].setting);
+    if (value < 0 || value >= EG_MAX_VALUES || !aOptions[i].valueKeys[value])
+        return NULL;
+    return FindMenuText(aOptions[i].valueKeys[value]);
+}
+
+bool CExtraGraphicsMenu::IsOptionLocked(int8 screen, int32 option)
+{
+    int32 i = FindOption(screen, option);
+    return i >= 0 && !CExtraSettings::IsAvailable(aOptions[i].setting);
+}
+
+char* CExtraGraphicsMenu::GetHelperKey(int8 screen, int32 option)
+{
+    int32 i = FindOption(screen, option);
+    if (i < 0)
+        return NULL;
+    strncpy(s_helperKey, CExtraSettings::IsAvailable(aOptions[i].setting) ? aOptions[i].helperKey : "EG_HNA", sizeof(s_helperKey) - 1);
+    return s_helperKey;
+}
+
+void CExtraGraphicsMenu::ProcessOption(int8 screen, int32 option, int8 LeftRight)
+{
+    int32 i = FindOption(screen, option);
+    if (i < 0)
+        return;
+    int32 setting = aOptions[i].setting;
+    if (!CExtraSettings::IsAvailable(setting))
+    {
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
+        return;
+    }
+
+    // entering it steps up, both ways round
+    int32 numValues = CExtraSettings::GetNumValues(setting);
+    int32 step = LeftRight ? LeftRight : 1;
+    CExtraSettings::Set(setting, (CExtraSettings::Get(setting) + step + numValues) % numValues);
+}

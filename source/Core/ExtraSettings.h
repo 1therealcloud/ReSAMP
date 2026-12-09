@@ -1,0 +1,30 @@
+// The extra settings, the frontend's EXTRA GRAPHICS SETTINGS screen's: kept in extrasettings.ini in the user files,
+// beside gta_sa.set, as "[section]" and "key = value" lines
+#pragma once
+
+#include "dma.h"
+
+// the settings, CExtraSettings's indices
+enum eExtraSetting
+{
+    EXTRA_SETTING_REFLEX, // nvidia reflex: off, on, on with boost (rw::vk::ReflexMode)
+    NUM_EXTRA_SETTINGS,
+};
+
+class CExtraSettings
+{
+public:
+    // the file's values, the defaults for those it hasn't or that aren't valid
+    static void Load();
+    // the file's other lines stay as they are
+    static void Save();
+
+    // a setting's values are 0 to this less one
+    static int32 GetNumValues(int32 setting);
+    // what the device can do: one that isn't available stays at its default
+    static bool IsAvailable(int32 setting);
+    // the value in use
+    static int32 Get(int32 setting);
+    // changes and saves it, if it's available
+    static void Set(int32 setting, int32 value);
+};

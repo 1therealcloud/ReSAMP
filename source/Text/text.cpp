@@ -5,6 +5,7 @@
 #include "../Core/KeyGen.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/ExtraGraphicsMenu.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/nethooks.h" // sa-mp
@@ -372,6 +373,9 @@ char* CText::Get(const char* Ident)
     // mod loader: its menu's ML_ texts, no gxt has them
     if (char* pModLoaderText = CModLoader::GetText(Ident))
         return pModLoaderText;
+    // extra graphics settings: its screen's EG_ texts
+    if (char* pExtraText = CExtraGraphicsMenu::GetText(Ident))
+        return pExtraText;
 
     if (Ident[0] == ' ' || Ident[0] == 0)
     {

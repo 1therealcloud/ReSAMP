@@ -517,6 +517,11 @@ void Idle(void* param)
 {
     // deviation: no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
 
+#ifdef RW_VULKAN
+    // nvidia reflex: the frame's markers, the device marks its submit and present
+    rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_START);
+#endif
+
     CTimer::Update();
 
     // mod loader: the refresh asked for, before the world's processed and its render lists are built
@@ -529,14 +534,27 @@ void Idle(void* param)
 
     CPointLights::InitForFrame();
 
+#ifdef RW_VULKAN
+    // the pads take the pumped input first thing
+    rw::vk::reflexMarker(rw::vk::REFLEX_INPUT_SAMPLE);
+#endif
     CGame::Process();
 
     AudioEngine.Service();
 
     SetLightsWithTimeOfDayColour(Scene.world);
 
+#ifdef RW_VULKAN
+    rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
+#endif
+
     if (param == NULL)
         return;
+
+#ifdef RW_VULKAN
+    // from here the frame is built and recorded, the present thread submits it
+    rw::vk::reflexMarker(rw::vk::REFLEX_RENDERSUBMIT_START);
+#endif
 
     if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
     {
