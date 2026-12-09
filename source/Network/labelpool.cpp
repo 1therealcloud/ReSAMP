@@ -89,7 +89,7 @@ void CLabelPool::Draw()
             if (pText->attachedToPlayerID == pNetGame->GetPlayerPool()->GetLocalPlayerID())
                 continue;
             CRemotePlayer* pPlayer = pNetGame->GetPlayerPool()->GetAt(pText->attachedToPlayerID);
-            CPed* pPed = pPlayer ? (CPed*)pPlayer->GetPlayerPed() : nullptr;
+            CPed* pPed = pPlayer && pPlayer->IsActive() ? (CPed*)pPlayer->GetPlayerPed() : nullptr;
             if (!pPed)
                 continue;
             if ((pPed->GetPosition() - vecRef).Magnitude() > pText->drawDistance)
