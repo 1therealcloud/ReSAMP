@@ -882,7 +882,14 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     }
                     break;
                 case MENUOPT_ONOFF_FRAME:
-                    if (m_PrefsFrameLimiter)
+                    if (m_PrefsFrameLimiter == FRAME_LIMITER_REFRESH)
+                    {
+                        char refresh[16];
+                        snprintf(refresh, sizeof(refresh), "%d HZ", (int32)(GetDisplayRefreshRate() + 0.5f));
+                        AsciiToGxtChar(refresh, PrintString);
+                        pExtraString = PrintString;
+                    }
+                    else if (m_PrefsFrameLimiter)
                         pExtraString = TheText.Get("FEM_ON");
                     else
                         pExtraString = TheText.Get("FEM_OFF");
@@ -2538,7 +2545,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
             GammaTable.setGamma(GAMMA_DEFAULT, true);
             m_PrefsLOD = LOD_DEFAULT;
             CRenderer::SetLodDistanceScale(m_PrefsLOD);
-            m_PrefsFrameLimiter = true;
+            m_PrefsFrameLimiter = FRAME_LIMITER_FPSLIMIT;
             m_PrefsDisplayHud = true;
             m_PrefsSavePhotosToGallery = true;
             m_PrefsMipMap = true;

@@ -26,6 +26,15 @@ enum LANGUAGE
     LANGUAGE_SPANISH,
 };
 
+// m_PrefsFrameLimiter: what the frame limiter caps the fps at
+enum
+{
+    FRAME_LIMITER_OFF,
+    FRAME_LIMITER_FPSLIMIT, // sa-mp's /fpslimit
+    FRAME_LIMITER_REFRESH,  // the display's refresh rate
+    NUM_FRAME_LIMITERS,
+};
+
 // m_PrefsPlayMode: the user tracks' play modes
 enum
 {
@@ -321,7 +330,7 @@ public:
     // MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen
     uint8 m_PrefsShowLegend;     // 0x4a: saved with the settings
     uint8 m_PrefsUseWideScreen;  // 0x4b: an eAspectRatioSetting
-    uint8 m_PrefsFrameLimiter;   // 0x4c
+    uint8 m_PrefsFrameLimiter;   // 0x4c: a FRAME_LIMITER_*
     uint8 m_PrefsAutoRetune;     // 0x4d
     int8 m_PrefsSfxVolume;       // 0x4e
     int8 m_PrefsMusicVolume;     // 0x4f

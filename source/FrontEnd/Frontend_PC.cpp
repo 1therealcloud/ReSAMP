@@ -270,6 +270,8 @@ void CMenuManager::LoadSettings()
                 CFileMgr::Read(fid, (char*)&m_PrefsUseWideScreen, sizeof(m_PrefsUseWideScreen));
                 m_PrefsUseWideScreen = CDraw::ValidateAspectRatioSetting(m_PrefsUseWideScreen);
                 CFileMgr::Read(fid, (char*)&m_PrefsFrameLimiter, sizeof(m_PrefsFrameLimiter));
+                if (m_PrefsFrameLimiter >= NUM_FRAME_LIMITERS)
+                    m_PrefsFrameLimiter = FRAME_LIMITER_FPSLIMIT;
                 CFileMgr::Read(fid, (char*)&m_PrefsResolutionDisp, sizeof(m_PrefsResolutionDisp));
                 CFileMgr::Read(fid, (char*)&m_ControlMethod, sizeof(m_ControlMethod));
                 CFileMgr::Read(fid, (char*)&m_PrefsLanguage, sizeof(m_PrefsLanguage));
@@ -397,7 +399,8 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             }
             break;
         case MENUOPT_ONOFF_FRAME:
-            m_PrefsFrameLimiter = !m_PrefsFrameLimiter;
+            // off, sa-mp's /fpslimit, the refresh rate
+            m_PrefsFrameLimiter = (m_PrefsFrameLimiter + 1) % NUM_FRAME_LIMITERS;
             SaveSettings();
             break;
         case MENUOPT_ONOFF_MIPMAP:

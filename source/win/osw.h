@@ -38,6 +38,8 @@ uint8 isCurrentModeFullscreen();
 bool IsForeground();
 // sa-mp: windowed mode (alt+enter)
 rw::bool32 IsWindowedMode();
+// the refresh rate of the display the window is on, 0 if unknown
+float GetDisplayRefreshRate();
 void ToggleWindowedMode();
 rw::bool32 IsMouseOutsideGameWindow();
 // audio keeps playing: focused, or windowed in the background

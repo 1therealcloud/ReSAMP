@@ -178,7 +178,7 @@ void cmdFpsLimit(char* params)
     int value = atoi(params);
     if (!ClientSetFrameLimiter(value))
     {
-        pChatWindow->AddInfoMessage("-> Frame Limiter: valid amounts are 20-90");
+        pChatWindow->AddInfoMessage("-> Frame Limiter: valid amounts are 20-1000");
         return;
     }
     if (g_pConfig)

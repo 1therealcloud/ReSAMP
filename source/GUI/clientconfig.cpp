@@ -282,10 +282,10 @@ static void InitialisePaths()
         PlatCreateDirectory(screens);
 }
 
-// samp only moves the engine's fps cap, the menu frame limiter still gates it
+// samp only moves the engine's fps cap, the menu frame limiter still gates it. up to 1000 where sa-mp stops at 90
 bool ClientSetFrameLimiter(int fps)
 {
-    if (fps < 20 || fps > 90)
+    if (fps < 20 || fps > 1000)
         return false;
     RsGlobal.maxFPS = fps;
     return true;

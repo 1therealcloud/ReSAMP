@@ -668,6 +668,14 @@ rw::bool32 IsWindowedMode()
     return !PSGLOBAL(fullScreen);
 }
 
+float GetDisplayRefreshRate()
+{
+    if (!s_window)
+        return 0.0f;
+    const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(s_window));
+    return mode ? mode->refresh_rate : 0.0f;
+}
+
 // sa-mp: windowed keeps the game running in the background, fullscreen stops
 static bool RunsInBackground()
 {
@@ -3141,9 +3149,17 @@ static int GameMain(void* instance)
 
                     if (bRWInitialised)
                     {
-                        // sa-mp's /fpslimit: the menu frame limiter caps at RsGlobal.maxFPS, off is uncapped
-                        float period = 1000.0f / RsGlobal.maxFPS;
-                        if (!FrontEndMenuManager.m_PrefsFrameLimiter || period <= ms)
+                        // the menu frame limiter caps at sa-mp's /fpslimit (RsGlobal.maxFPS) or the refresh rate, off is
+                        // uncapped. windowed in the background runs at 60 at most
+                        float fps = 0.0f;
+                        if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_FPSLIMIT)
+                            fps = (float)RsGlobal.maxFPS;
+                        else if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_REFRESH)
+                            fps = GetDisplayRefreshRate();
+                        if (IsWindowedMode() && !WindowHasFocus() && (fps <= 0.0f || fps > 60.0f))
+                            fps = 60.0f;
+                        float period = fps > 0.0f ? 1000.0f / fps : 0.0f;
+                        if (period <= ms)
                         {
                             RsEventHandler(rsIDLE, (void*)TRUE);
                             // frames that don't centre the cursor (menu, chat, dialogs) let it go
