@@ -14,58 +14,62 @@
 #include "../Vehicles/handlingMgr.h"
 #include "Globals.h"
 
+#include <string.h>
+
+CTimeCycleTables CTimeCycle::ms_Tables;
+static_assert(sizeof(CTimeCycleTables) == 0x24a8, "the tables lie back to back, as the original's do");
 bool CTimeCycle::m_bExtraColourOn;
 int32 CTimeCycle::m_NumBoxes;
 CColourSet CTimeCycle::m_CurrentColours;
-uint8 CTimeCycle::m_nAmbientRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nAmbientGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nAmbientBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nAmbientRed_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nAmbientGreen_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nAmbientBlue_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSkyTopRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSkyTopGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSkyTopBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSkyBottomRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSkyBottomGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSkyBottomBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSunCoreRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSunCoreGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSunCoreBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSunCoronaRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSunCoronaGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nSunCoronaBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-int8 CTimeCycle::m_fSunSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-int8 CTimeCycle::m_fSpriteSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-int8 CTimeCycle::m_fSpriteBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nLightShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nPoleShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-int16 CTimeCycle::m_fFarClip[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-int16 CTimeCycle::m_fFogStart[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fLightsOnGroundBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nLowCloudsRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nLowCloudsGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nLowCloudsBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nFluffyCloudsBottomRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nFluffyCloudsBottomGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nFluffyCloudsBottomBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fWaterRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fWaterGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fWaterBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fWaterAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx1Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx1Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx1Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx1Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx2Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx2Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx2Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fPostFx2Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_fCloudAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nHighLightMinIntensity[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nWaterFogAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-uint8 CTimeCycle::m_nDirectionalMult[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 (&CTimeCycle::m_nAmbientRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nAmbientRed;
+uint8 (&CTimeCycle::m_nAmbientGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nAmbientGreen;
+uint8 (&CTimeCycle::m_nAmbientBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nAmbientBlue;
+uint8 (&CTimeCycle::m_nAmbientRed_Obj)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nAmbientRed_Obj;
+uint8 (&CTimeCycle::m_nAmbientGreen_Obj)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nAmbientGreen_Obj;
+uint8 (&CTimeCycle::m_nAmbientBlue_Obj)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nAmbientBlue_Obj;
+uint8 (&CTimeCycle::m_nSkyTopRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSkyTopRed;
+uint8 (&CTimeCycle::m_nSkyTopGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSkyTopGreen;
+uint8 (&CTimeCycle::m_nSkyTopBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSkyTopBlue;
+uint8 (&CTimeCycle::m_nSkyBottomRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSkyBottomRed;
+uint8 (&CTimeCycle::m_nSkyBottomGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSkyBottomGreen;
+uint8 (&CTimeCycle::m_nSkyBottomBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSkyBottomBlue;
+uint8 (&CTimeCycle::m_nSunCoreRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSunCoreRed;
+uint8 (&CTimeCycle::m_nSunCoreGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSunCoreGreen;
+uint8 (&CTimeCycle::m_nSunCoreBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSunCoreBlue;
+uint8 (&CTimeCycle::m_nSunCoronaRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSunCoronaRed;
+uint8 (&CTimeCycle::m_nSunCoronaGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSunCoronaGreen;
+uint8 (&CTimeCycle::m_nSunCoronaBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nSunCoronaBlue;
+int8 (&CTimeCycle::m_fSunSize)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fSunSize;
+int8 (&CTimeCycle::m_fSpriteSize)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fSpriteSize;
+int8 (&CTimeCycle::m_fSpriteBrightness)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fSpriteBrightness;
+uint8 (&CTimeCycle::m_nShadowStrength)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nShadowStrength;
+uint8 (&CTimeCycle::m_nLightShadowStrength)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nLightShadowStrength;
+uint8 (&CTimeCycle::m_nPoleShadowStrength)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nPoleShadowStrength;
+int16 (&CTimeCycle::m_fFarClip)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fFarClip;
+int16 (&CTimeCycle::m_fFogStart)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fFogStart;
+uint8 (&CTimeCycle::m_fLightsOnGroundBrightness)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fLightsOnGroundBrightness;
+uint8 (&CTimeCycle::m_nLowCloudsRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nLowCloudsRed;
+uint8 (&CTimeCycle::m_nLowCloudsGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nLowCloudsGreen;
+uint8 (&CTimeCycle::m_nLowCloudsBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nLowCloudsBlue;
+uint8 (&CTimeCycle::m_nFluffyCloudsBottomRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nFluffyCloudsBottomRed;
+uint8 (&CTimeCycle::m_nFluffyCloudsBottomGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nFluffyCloudsBottomGreen;
+uint8 (&CTimeCycle::m_nFluffyCloudsBottomBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nFluffyCloudsBottomBlue;
+uint8 (&CTimeCycle::m_fWaterRed)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fWaterRed;
+uint8 (&CTimeCycle::m_fWaterGreen)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fWaterGreen;
+uint8 (&CTimeCycle::m_fWaterBlue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fWaterBlue;
+uint8 (&CTimeCycle::m_fWaterAlpha)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fWaterAlpha;
+uint8 (&CTimeCycle::m_fPostFx1Red)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx1Red;
+uint8 (&CTimeCycle::m_fPostFx1Green)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx1Green;
+uint8 (&CTimeCycle::m_fPostFx1Blue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx1Blue;
+uint8 (&CTimeCycle::m_fPostFx1Alpha)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx1Alpha;
+uint8 (&CTimeCycle::m_fPostFx2Red)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx2Red;
+uint8 (&CTimeCycle::m_fPostFx2Green)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx2Green;
+uint8 (&CTimeCycle::m_fPostFx2Blue)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx2Blue;
+uint8 (&CTimeCycle::m_fPostFx2Alpha)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fPostFx2Alpha;
+uint8 (&CTimeCycle::m_fCloudAlpha)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_fCloudAlpha;
+uint8 (&CTimeCycle::m_nHighLightMinIntensity)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nHighLightMinIntensity;
+uint8 (&CTimeCycle::m_nWaterFogAlpha)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nWaterFogAlpha;
+uint8 (&CTimeCycle::m_nDirectionalMult)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nDirectionalMult;
 CTimeCycleBox CTimeCycle::m_aBoxes[32];
 uint32 CTimeCycle::m_CurrentStoredValue;
 CVector CTimeCycle::m_VectorToSun[16];
@@ -90,72 +94,85 @@ static int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWe
 
 static uint8 aTimeSamples[NUM_TIMECYCLE_HOURS + 1] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
 
+// a table's value as the original reads it: weathers past the last one (sa-mp servers can set up to 255) run on
+// into the tables after it, past all of them it's 0
+template <typename T>
+static T ReadTable(const T (&table)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS], int32 Time, int32 Weather)
+{
+    const uint8* pTables = (const uint8*)&CTimeCycle::ms_Tables;
+    const size_t offset = ((const uint8*)table - pTables) + (size_t)(Time * NUM_TIMECYCLE_WEATHERS + Weather) * sizeof(T);
+    T value = 0;
+    if (Weather >= 0 && offset + sizeof(T) <= sizeof(CTimeCycle::ms_Tables))
+        memcpy(&value, pTables + offset, sizeof(T));
+    return value;
+}
+
 CColourSet::CColourSet(int32 Time, int32 Weather)
 {
-    m_fAmbientRed = CTimeCycle::m_nAmbientRed[Time][Weather];
-    m_fAmbientGreen = CTimeCycle::m_nAmbientGreen[Time][Weather];
-    m_fAmbientBlue = CTimeCycle::m_nAmbientBlue[Time][Weather];
+    m_fAmbientRed = ReadTable(CTimeCycle::m_nAmbientRed, Time, Weather);
+    m_fAmbientGreen = ReadTable(CTimeCycle::m_nAmbientGreen, Time, Weather);
+    m_fAmbientBlue = ReadTable(CTimeCycle::m_nAmbientBlue, Time, Weather);
 
-    m_fAmbientRed_Obj = CTimeCycle::m_nAmbientRed_Obj[Time][Weather];
-    m_fAmbientGreen_Obj = CTimeCycle::m_nAmbientGreen_Obj[Time][Weather];
-    m_fAmbientBlue_Obj = CTimeCycle::m_nAmbientBlue_Obj[Time][Weather];
+    m_fAmbientRed_Obj = ReadTable(CTimeCycle::m_nAmbientRed_Obj, Time, Weather);
+    m_fAmbientGreen_Obj = ReadTable(CTimeCycle::m_nAmbientGreen_Obj, Time, Weather);
+    m_fAmbientBlue_Obj = ReadTable(CTimeCycle::m_nAmbientBlue_Obj, Time, Weather);
 
-    m_nSkyTopRed = CTimeCycle::m_nSkyTopRed[Time][Weather];
-    m_nSkyTopGreen = CTimeCycle::m_nSkyTopGreen[Time][Weather];
-    m_nSkyTopBlue = CTimeCycle::m_nSkyTopBlue[Time][Weather];
+    m_nSkyTopRed = ReadTable(CTimeCycle::m_nSkyTopRed, Time, Weather);
+    m_nSkyTopGreen = ReadTable(CTimeCycle::m_nSkyTopGreen, Time, Weather);
+    m_nSkyTopBlue = ReadTable(CTimeCycle::m_nSkyTopBlue, Time, Weather);
 
-    m_nSkyBottomRed = CTimeCycle::m_nSkyBottomRed[Time][Weather];
-    m_nSkyBottomGreen = CTimeCycle::m_nSkyBottomGreen[Time][Weather];
-    m_nSkyBottomBlue = CTimeCycle::m_nSkyBottomBlue[Time][Weather];
+    m_nSkyBottomRed = ReadTable(CTimeCycle::m_nSkyBottomRed, Time, Weather);
+    m_nSkyBottomGreen = ReadTable(CTimeCycle::m_nSkyBottomGreen, Time, Weather);
+    m_nSkyBottomBlue = ReadTable(CTimeCycle::m_nSkyBottomBlue, Time, Weather);
 
-    m_nSunCoreRed = CTimeCycle::m_nSunCoreRed[Time][Weather];
-    m_nSunCoreGreen = CTimeCycle::m_nSunCoreGreen[Time][Weather];
-    m_nSunCoreBlue = CTimeCycle::m_nSunCoreBlue[Time][Weather];
+    m_nSunCoreRed = ReadTable(CTimeCycle::m_nSunCoreRed, Time, Weather);
+    m_nSunCoreGreen = ReadTable(CTimeCycle::m_nSunCoreGreen, Time, Weather);
+    m_nSunCoreBlue = ReadTable(CTimeCycle::m_nSunCoreBlue, Time, Weather);
 
-    m_nSunCoronaRed = CTimeCycle::m_nSunCoronaRed[Time][Weather];
-    m_nSunCoronaGreen = CTimeCycle::m_nSunCoronaGreen[Time][Weather];
-    m_nSunCoronaBlue = CTimeCycle::m_nSunCoronaBlue[Time][Weather];
+    m_nSunCoronaRed = ReadTable(CTimeCycle::m_nSunCoronaRed, Time, Weather);
+    m_nSunCoronaGreen = ReadTable(CTimeCycle::m_nSunCoronaGreen, Time, Weather);
+    m_nSunCoronaBlue = ReadTable(CTimeCycle::m_nSunCoronaBlue, Time, Weather);
 
-    m_fSunSize = CTimeCycle::m_fSunSize[Time][Weather];
-    m_fSpriteSize = CTimeCycle::m_fSpriteSize[Time][Weather];
-    m_fSpriteBrightness = CTimeCycle::m_fSpriteBrightness[Time][Weather];
-    m_nShadowStrength = CTimeCycle::m_nShadowStrength[Time][Weather];
-    m_nLightShadowStrength = CTimeCycle::m_nLightShadowStrength[Time][Weather];
-    m_nPoleShadowStrength = CTimeCycle::m_nPoleShadowStrength[Time][Weather];
+    m_fSunSize = ReadTable(CTimeCycle::m_fSunSize, Time, Weather);
+    m_fSpriteSize = ReadTable(CTimeCycle::m_fSpriteSize, Time, Weather);
+    m_fSpriteBrightness = ReadTable(CTimeCycle::m_fSpriteBrightness, Time, Weather);
+    m_nShadowStrength = ReadTable(CTimeCycle::m_nShadowStrength, Time, Weather);
+    m_nLightShadowStrength = ReadTable(CTimeCycle::m_nLightShadowStrength, Time, Weather);
+    m_nPoleShadowStrength = ReadTable(CTimeCycle::m_nPoleShadowStrength, Time, Weather);
 
-    m_fFarClip = CTimeCycle::m_fFarClip[Time][Weather];
-    m_fFogStart = CTimeCycle::m_fFogStart[Time][Weather];
+    m_fFarClip = ReadTable(CTimeCycle::m_fFarClip, Time, Weather);
+    m_fFogStart = ReadTable(CTimeCycle::m_fFogStart, Time, Weather);
 
-    m_fLightsOnGroundBrightness = CTimeCycle::m_fLightsOnGroundBrightness[Time][Weather];
+    m_fLightsOnGroundBrightness = ReadTable(CTimeCycle::m_fLightsOnGroundBrightness, Time, Weather);
 
-    m_nLowCloudsRed = CTimeCycle::m_nLowCloudsRed[Time][Weather];
-    m_nLowCloudsGreen = CTimeCycle::m_nLowCloudsGreen[Time][Weather];
-    m_nLowCloudsBlue = CTimeCycle::m_nLowCloudsBlue[Time][Weather];
+    m_nLowCloudsRed = ReadTable(CTimeCycle::m_nLowCloudsRed, Time, Weather);
+    m_nLowCloudsGreen = ReadTable(CTimeCycle::m_nLowCloudsGreen, Time, Weather);
+    m_nLowCloudsBlue = ReadTable(CTimeCycle::m_nLowCloudsBlue, Time, Weather);
 
-    m_nFluffyCloudsBottomRed = CTimeCycle::m_nFluffyCloudsBottomRed[Time][Weather];
-    m_nFluffyCloudsBottomGreen = CTimeCycle::m_nFluffyCloudsBottomGreen[Time][Weather];
-    m_nFluffyCloudsBottomBlue = CTimeCycle::m_nFluffyCloudsBottomBlue[Time][Weather];
+    m_nFluffyCloudsBottomRed = ReadTable(CTimeCycle::m_nFluffyCloudsBottomRed, Time, Weather);
+    m_nFluffyCloudsBottomGreen = ReadTable(CTimeCycle::m_nFluffyCloudsBottomGreen, Time, Weather);
+    m_nFluffyCloudsBottomBlue = ReadTable(CTimeCycle::m_nFluffyCloudsBottomBlue, Time, Weather);
 
-    m_fWaterRed = CTimeCycle::m_fWaterRed[Time][Weather];
-    m_fWaterGreen = CTimeCycle::m_fWaterGreen[Time][Weather];
-    m_fWaterBlue = CTimeCycle::m_fWaterBlue[Time][Weather];
-    m_fWaterAlpha = CTimeCycle::m_fWaterAlpha[Time][Weather];
+    m_fWaterRed = ReadTable(CTimeCycle::m_fWaterRed, Time, Weather);
+    m_fWaterGreen = ReadTable(CTimeCycle::m_fWaterGreen, Time, Weather);
+    m_fWaterBlue = ReadTable(CTimeCycle::m_fWaterBlue, Time, Weather);
+    m_fWaterAlpha = ReadTable(CTimeCycle::m_fWaterAlpha, Time, Weather);
 
-    m_fPostFx1Red = CTimeCycle::m_fPostFx1Red[Time][Weather];
-    m_fPostFx1Green = CTimeCycle::m_fPostFx1Green[Time][Weather];
-    m_fPostFx1Blue = CTimeCycle::m_fPostFx1Blue[Time][Weather];
-    m_fPostFx1Alpha = CTimeCycle::m_fPostFx1Alpha[Time][Weather];
+    m_fPostFx1Red = ReadTable(CTimeCycle::m_fPostFx1Red, Time, Weather);
+    m_fPostFx1Green = ReadTable(CTimeCycle::m_fPostFx1Green, Time, Weather);
+    m_fPostFx1Blue = ReadTable(CTimeCycle::m_fPostFx1Blue, Time, Weather);
+    m_fPostFx1Alpha = ReadTable(CTimeCycle::m_fPostFx1Alpha, Time, Weather);
 
-    m_fPostFx2Red = CTimeCycle::m_fPostFx2Red[Time][Weather];
-    m_fPostFx2Green = CTimeCycle::m_fPostFx2Green[Time][Weather];
-    m_fPostFx2Blue = CTimeCycle::m_fPostFx2Blue[Time][Weather];
-    m_fPostFx2Alpha = CTimeCycle::m_fPostFx2Alpha[Time][Weather];
+    m_fPostFx2Red = ReadTable(CTimeCycle::m_fPostFx2Red, Time, Weather);
+    m_fPostFx2Green = ReadTable(CTimeCycle::m_fPostFx2Green, Time, Weather);
+    m_fPostFx2Blue = ReadTable(CTimeCycle::m_fPostFx2Blue, Time, Weather);
+    m_fPostFx2Alpha = ReadTable(CTimeCycle::m_fPostFx2Alpha, Time, Weather);
 
-    m_fCloudAlpha = CTimeCycle::m_fCloudAlpha[Time][Weather];
-    m_nHighLightMinIntensity = CTimeCycle::m_nHighLightMinIntensity[Time][Weather];
-    m_nWaterFogAlpha = CTimeCycle::m_nWaterFogAlpha[Time][Weather];
+    m_fCloudAlpha = ReadTable(CTimeCycle::m_fCloudAlpha, Time, Weather);
+    m_nHighLightMinIntensity = ReadTable(CTimeCycle::m_nHighLightMinIntensity, Time, Weather);
+    m_nWaterFogAlpha = ReadTable(CTimeCycle::m_nWaterFogAlpha, Time, Weather);
 
-    m_fDirectionalLightMultiplier = CTimeCycle::m_nDirectionalMult[Time][Weather] / 100.0f;
+    m_fDirectionalLightMultiplier = ReadTable(CTimeCycle::m_nDirectionalMult, Time, Weather) / 100.0f;
     m_fLODMultiplier = 1.0f;
 }
 
