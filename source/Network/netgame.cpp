@@ -1262,9 +1262,9 @@ static void NetProcessMapClick()
     // (and pc's screen 0x26, which this menu has not got)
     if (!FrontEndMenuManager.IsOnMapScreen())
         return;
-    // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), traces 1 to 174 as sa-mp scans them
+    // the last bright, tracking, blip only coord blip (raw 0x1203 at +0x25), all the traces as sa-mp scans them
     int iFound = -1;
-    for (int i = 1; i < NUM_RADAR_TRACES; i++)
+    for (int i = 0; i < NUM_RADAR_TRACES; i++)
     {
         const sRadarTrace& t = CRadar::ms_RadarTrace[i];
         if (t.bBright && t.bTrackingBlip && !t.bShortRange && !t.bFriendly && !t.bBlipRemain && !t.bBlipFade && !t.nCoordBlipAppearance &&
