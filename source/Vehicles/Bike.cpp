@@ -904,7 +904,7 @@ void CBike::ProcessControl()
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
                 if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
-                    m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+                    m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES + 1; // deviation: capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
 
                 bSkipPhysics = true;
 

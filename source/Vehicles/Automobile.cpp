@@ -2623,7 +2623,7 @@ void CAutomobile::ProcessControl()
             if (m_nNoOfStaticFrames > 10 || bForceStatic)
             {
                 if (!bForceStatic || m_nNoOfStaticFrames > 10)
-                    m_nNoOfStaticFrames = 10;
+                    m_nNoOfStaticFrames = 10 + 1; // deviation: capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
 
                 bSkipPhysics = true;
                 m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);

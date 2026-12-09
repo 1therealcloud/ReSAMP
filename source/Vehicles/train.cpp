@@ -1110,7 +1110,7 @@ void CTrain::ProcessControl()
                 if (m_nNoOfStaticFrames > 10)
                 {
                     if (m_nNoOfStaticFrames > 10)
-                        m_nNoOfStaticFrames = 10;
+                        m_nNoOfStaticFrames = 10 + 1; // deviation: capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
                     m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
                     m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
                     bSkipPhysics = true;
