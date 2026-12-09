@@ -1113,6 +1113,38 @@ void CWaterLevel::RenderDetailedSeaBedSegment(int32 BlockX, int32 BlockY, float 
 
 // texture shifts and water colour
 
+// the water is drawn with skygfx extended's stochastic sampling, so its texture doesn't tile in squares
+#ifdef RW_VULKAN
+// built from librw's im3d.vert and ../Renderer/vk/water.frag by ../Renderer/vk/gen.py
+#include "../Renderer/vk/spv/im3d_vert.spv.inc"
+#include "../Renderer/vk/spv/water_frag.spv.inc"
+namespace rwwater = rw::vk;
+#else
+namespace rwwater = rw::gl3;
+// built from ../Renderer/gl/im3d.vert, water.frag and ../Renderer/shaders/stochastic.glsl by ../Renderer/gl/gen.py
+#include "../Renderer/gl/inc/im3d_vert.inc"
+#include "../Renderer/gl/inc/stochastic_glsl.inc"
+#include "../Renderer/gl/inc/water_frag.inc"
+#endif
+
+static rwwater::Shader* GetWaterShader()
+{
+    static rwwater::Shader* s_pWaterShader;
+    static bool s_bTried;
+    if (!s_bTried)
+    {
+        s_bTried = true;
+#ifdef RW_VULKAN
+        s_pWaterShader = rwwater::Shader::create(im3d_vert_spv, sizeof(im3d_vert_spv), water_frag_spv, sizeof(water_frag_spv));
+#else
+        const char* vs[] = {rwwater::shaderDecl, rwwater::header_vert_src, im3d_vert_src, NULL};
+        const char* fs[] = {rwwater::shaderDecl, rwwater::header_frag_src, stochastic_glsl_src, water_frag_src, NULL};
+        s_pWaterShader = rwwater::Shader::create(vs, fs);
+#endif
+    }
+    return s_pWaterShader;
+}
+
 void CWaterLevel::RenderWater()
 {
     if (!CGame::CanSeeWaterFromCurrArea())
@@ -1249,6 +1281,7 @@ void CWaterLevel::RenderWater()
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rwwater::im3dOverrideShader = GetWaterShader();
 
     for (int32 Poly = 0; Poly < m_nNumOfWaterTriangles; Poly++)
     {
@@ -1293,6 +1326,7 @@ void CWaterLevel::RenderWater()
     }
 
     RenderAndEmptyRenderBuffer();
+    rwwater::im3dOverrideShader = NULL;
 
     RenderBoatWakes();
 

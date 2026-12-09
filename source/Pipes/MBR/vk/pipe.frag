@@ -3,6 +3,9 @@
 // vulkan version of s_pipeFragSrc in CustomPipelinesCommon.cpp
 #include "pipe.glsl"
 #include "header.frag"
+#ifdef STOCHASTIC
+#include "../../../Renderer/shaders/stochastic.glsl"
+#endif
 
 layout(location = 0) in vec4 v_color;
 layout(location = 1) in vec2 v_tex0;
@@ -13,7 +16,12 @@ layout(location = 4) in float v_fog;
 void
 main(void)
 {
+#ifdef STOCHASTIC
+	// skygfx extended samples it 1.2 times as dense
+	vec4 color = v_color * StochasticTexture(tex0, v_tex0 * 1.2);
+#else
 	vec4 color = v_color * texture(tex0, TEXCOORD(v_tex0));
+#endif
 	int mode = int(u_pipeEnv.x);
 	if(mode != 0){
 		vec2 uv = mode == 2 ? v_tex1.xy / v_tex1.z : v_tex1.xy;

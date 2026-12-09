@@ -353,13 +353,13 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 // deviation: the sky gradient is dithered (as skygrad), the 8-bit gradients between close colours band
 #ifdef RW_VULKAN
 // built from vk/sky.frag and librw's im3d.vert by vk/gen.py
-#include "vk/spv/sky_vert.spv.inc"
+#include "vk/spv/im3d_vert.spv.inc"
 #include "vk/spv/sky_frag.spv.inc"
 namespace rwsky = rw::vk;
 #else
 namespace rwsky = rw::gl3;
-// built from gl/sky.vert and gl/sky.frag by gl/gen.py
-#include "gl/inc/sky_vert.inc"
+// built from gl/im3d.vert and gl/sky.frag by gl/gen.py
+#include "gl/inc/im3d_vert.inc"
 #include "gl/inc/sky_frag.inc"
 #endif
 
@@ -371,9 +371,9 @@ static rwsky::Shader* GetSkyShader()
     {
         s_bTried = true;
 #ifdef RW_VULKAN
-        s_pSkyShader = rwsky::Shader::create(sky_vert_spv, sizeof(sky_vert_spv), sky_frag_spv, sizeof(sky_frag_spv));
+        s_pSkyShader = rwsky::Shader::create(im3d_vert_spv, sizeof(im3d_vert_spv), sky_frag_spv, sizeof(sky_frag_spv));
 #else
-        const char* vs[] = {rwsky::shaderDecl, rwsky::header_vert_src, sky_vert_src, NULL};
+        const char* vs[] = {rwsky::shaderDecl, rwsky::header_vert_src, im3d_vert_src, NULL};
         const char* fs[] = {rwsky::shaderDecl, rwsky::header_frag_src, sky_frag_src, NULL};
         s_pSkyShader = rwsky::Shader::create(vs, fs);
 #endif

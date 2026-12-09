@@ -10,6 +10,7 @@
 #define rwID_TXDPARENTPLUGIN 0x0253F2F5
 
 #include "TxdLoad.h"
+#include "TexDb.h"
 
 static int32 ms_txdPluginOffset;
 int32 CTxdStore::ms_lastSlotFound;
@@ -235,6 +236,24 @@ void CTxdStore::RemoveTxd(int32 index)
     pTxdDef->pTxd = NULL;
 }
 
+bool CTxdStore::GetTxdKey(rw::TexDictionary* pTxd, uint32* pKey)
+{
+    if (pTxd == NULL)
+        return false;
+
+    for (int32 i = 0; i < ms_pTxdPool->GetSize(); i++)
+    {
+        TxdDef* pTxdDef = ms_pTxdPool->GetSlot(i);
+
+        if (pTxdDef && pTxdDef->pTxd == pTxd)
+        {
+            *pKey = pTxdDef->m_hashKey;
+            return true;
+        }
+    }
+    return false;
+}
+
 void CTxdStore::SetCurrentTxd(int32 index)
 {
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
@@ -313,7 +332,10 @@ rw::Texture* CTxdStore::TxdStoreFindCB(const char* pTexname)
         rw::Texture* pTexture = pCurrent->find(pTexname);
 
         if (pTexture)
+        {
+            TexDbTextureFound(pTexture, pTexname);
             return pTexture;
+        }
 
         pCurrent = GetTxdParent(pCurrent);
     }

@@ -271,6 +271,7 @@ add_executable(gta_sa WIN32
 	RwStuff/NodeNamePlugin.cpp
 	RwStuff/PipelinePlugin.cpp
 	RwStuff/RwCam.cpp
+	RwStuff/TexDb.cpp
 	RwStuff/TxdLoad.cpp
 	RwStuff/TxdStore.cpp
 	RwStuff/VisibilityPlugins.cpp

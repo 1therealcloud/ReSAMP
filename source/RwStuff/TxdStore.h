@@ -53,6 +53,8 @@ public:
         return ms_pTxdPool->GetSlot(index)->parentId;
     }
     static int32 FindTxdSlot(const char* pName);
+    // the name key of the slot the dictionary is loaded in
+    static bool GetTxdKey(rw::TexDictionary* pTxd, uint32* pKey);
     static void Create(int32 index);
     static bool LoadTxd(int32 index, const char* pFilename);
     static bool LoadTxd(int32 index, rw::Stream* pStream);

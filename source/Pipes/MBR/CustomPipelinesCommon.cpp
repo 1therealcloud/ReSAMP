@@ -8,6 +8,7 @@
 
 #include "../../Core/Timer.h"
 #include "../../Renderer/weather.h"
+#include "../../RwStuff/TexDb.h"
 #include "../../RwStuff/WindPlugin.h"
 
 #include <math.h>
@@ -21,14 +22,17 @@
 #include "vk/spv/pipe_wind_fullLight_vert.spv.inc"
 #include "vk/spv/pipe_frag.spv.inc"
 #include "vk/spv/pipe_noAT_frag.spv.inc"
+#include "vk/spv/pipe_stochastic_frag.spv.inc"
+#include "vk/spv/pipe_stochastic_noAT_frag.spv.inc"
 #else
 // built from gl/pipe.vert and gl/pipe.frag by gl/gen.py
 #include "gl/inc/pipe_vert.inc"
 #include "gl/inc/pipe_frag.inc"
+#include "../../Renderer/gl/inc/stochastic_glsl.inc"
 #endif
 
-// by wind, all lights and alpha test
-static rwpipe::Shader* s_pipeShaders[2][2][2];
+// by wind, all lights, stochastic sampling and alpha test
+static rwpipe::Shader* s_pipeShaders[2][2][2][2];
 static const int32 NUM_PIPE_SHADERS = sizeof(s_pipeShaders) / sizeof(rwpipe::Shader*);
 static int32 s_pipeOpenCount;
 
@@ -73,37 +77,46 @@ bool CustomPipeOpen()
     CustomPipeRegisterUniforms();
 
 #ifdef RW_VULKAN
-    struct
+    struct Spirv
     {
         const rw::uint32* code;
         rw::uint32 size;
-    } vs[2][2] = {
+    };
+    Spirv vs[2][2] = {
         {{pipe_vert_spv, sizeof(pipe_vert_spv)}, {pipe_fullLight_vert_spv, sizeof(pipe_fullLight_vert_spv)}},
         {{pipe_wind_vert_spv, sizeof(pipe_wind_vert_spv)}, {pipe_wind_fullLight_vert_spv, sizeof(pipe_wind_fullLight_vert_spv)}},
     };
+    Spirv fs[2][2] = {
+        {{pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv)}, {pipe_frag_spv, sizeof(pipe_frag_spv)}},
+        {{pipe_stochastic_noAT_frag_spv, sizeof(pipe_stochastic_noAT_frag_spv)}, {pipe_stochastic_frag_spv, sizeof(pipe_stochastic_frag_spv)}},
+    };
     for (int32 wind = 0; wind < 2; wind++)
         for (int32 light = 0; light < 2; light++)
-        {
-            s_pipeShaders[wind][light][1] = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, pipe_frag_spv, sizeof(pipe_frag_spv));
-            s_pipeShaders[wind][light][0] = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv));
-        }
+            for (int32 stochastic = 0; stochastic < 2; stochastic++)
+                for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
+                    s_pipeShaders[wind][light][stochastic][alphaTest] = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size,
+                                                                                              fs[stochastic][alphaTest].code, fs[stochastic][alphaTest].size);
 #else
     static const char* vsDefines[2][2] = {
         {"", "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
         {"#define WIND\n", "#define WIND\n#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
     };
-    const char* fs[] = {rwpipe::shaderDecl, rwpipe::header_frag_src, pipe_frag_src, NULL};
-    const char* fsNoAT[] = {rwpipe::shaderDecl, "#define NO_ALPHATEST\n", rwpipe::header_frag_src, pipe_frag_src, NULL};
+    static const char* fsDefines[2][2] = {
+        {"#define NO_ALPHATEST\n", ""},
+        {"#define STOCHASTIC\n#define NO_ALPHATEST\n", "#define STOCHASTIC\n"},
+    };
     for (int32 wind = 0; wind < 2; wind++)
         for (int32 light = 0; light < 2; light++)
-        {
-            const char* vs[] = {rwpipe::shaderDecl, vsDefines[wind][light], rwpipe::header_vert_src, pipe_vert_src, NULL};
-            s_pipeShaders[wind][light][1] = rwpipe::Shader::create(vs, fs);
-            s_pipeShaders[wind][light][0] = rwpipe::Shader::create(vs, fsNoAT);
-        }
+            for (int32 stochastic = 0; stochastic < 2; stochastic++)
+                for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
+                {
+                    const char* vs[] = {rwpipe::shaderDecl, vsDefines[wind][light], rwpipe::header_vert_src, pipe_vert_src, NULL};
+                    const char* fs[] = {rwpipe::shaderDecl, fsDefines[stochastic][alphaTest], rwpipe::header_frag_src, stochastic_glsl_src, pipe_frag_src, NULL};
+                    s_pipeShaders[wind][light][stochastic][alphaTest] = rwpipe::Shader::create(vs, fs);
+                }
 #endif
 
-    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0];
+    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0];
     for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
     {
         if (!ppShaders[i])
@@ -117,7 +130,7 @@ void CustomPipeClose()
     if (s_pipeOpenCount <= 0 || --s_pipeOpenCount > 0)
         return;
 
-    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0];
+    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0];
     for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
     {
         if (ppShaders[i])
@@ -251,7 +264,8 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
 
         // the specular light is a directional, so it needs the shader with all lights
         const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
-        s_pipeShaders[wind][fullLight][rwpipe::getAlphaTest() ? 1 : 0]->use();
+        const bool stochastic = IsTextureStochastic(pMaterial->texture);
+        s_pipeShaders[wind][fullLight][stochastic][rwpipe::getAlphaTest() ? 1 : 0]->use();
 
         rwpipe::drawInst(pHeader, pInst);
 

@@ -14,6 +14,8 @@ variants = [
 	("pipe_wind_fullLight_vert", "pipe.vert", FULLLIGHT + ["-DWIND"]),
 	("pipe_frag", "pipe.frag", []),
 	("pipe_noAT_frag", "pipe.frag", ["-DNO_ALPHATEST"]),
+	("pipe_stochastic_frag", "pipe.frag", ["-DSTOCHASTIC"]),
+	("pipe_stochastic_noAT_frag", "pipe.frag", ["-DSTOCHASTIC", "-DNO_ALPHATEST"]),
 ]
 
 for name, src, defs in variants:

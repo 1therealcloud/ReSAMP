@@ -1,4 +1,4 @@
-static const char* sky_vert_src =
+static const char* im3d_vert_src =
 "VSIN(ATTRIB_POS) vec3 in_pos;\n"
 "VSOUT vec4 v_color;\n"
 "VSOUT vec2 v_tex0;\n"

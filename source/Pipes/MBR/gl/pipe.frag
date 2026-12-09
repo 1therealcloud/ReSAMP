@@ -9,7 +9,12 @@ FSIN vec3 v_spec;
 FSIN float v_fog;
 void main(void)
 {
+#ifdef STOCHASTIC
+    // skygfx extended samples it 1.2 times as dense
+    vec4 color = v_color * StochasticTexture(tex0, v_tex0 * 1.2);
+#else
     vec4 color = v_color * texture(tex0, vec2(v_tex0.x, 1.0 - v_tex0.y));
+#endif
     int mode = int(u_pipeEnv.x);
     if (mode != 0) {
         vec2 uv = mode == 2 ? v_tex1.xy / v_tex1.z : v_tex1.xy;

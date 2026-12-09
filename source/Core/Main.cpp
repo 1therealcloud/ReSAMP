@@ -36,6 +36,7 @@
 #include "../Renderer/watercannon.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/PipelinePlugin.h"
+#include "../RwStuff/TexDb.h"
 #include "../RwStuff/WindPlugin.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -219,6 +220,9 @@ rw::bool32 PluginAttach()
         return FALSE;
 
     if (!PipelinePluginAttach())
+        return FALSE;
+
+    if (!TexDbPluginAttach())
         return FALSE;
 
     if (!WindPluginAttach())
