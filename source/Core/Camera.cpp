@@ -4583,6 +4583,20 @@ void CCam::CacheLastSettingsDWCineyCam()
     DWCineyCamLastPos = Source;
 }
 
+void CHandShaker::SetDefaults()
+{
+    lim = CVector(0.02f, 0.02f, 0.01f);
+    motion = CVector(0.0002f, 0.0002f, 0.0001f);
+    slow = CVector(1.3f, 1.3f, 1.4f);
+
+    scaleReactionMin = 0.3f;
+    scaleReactionMax = 1.0f;
+    twitchFreq = 20;
+    twitchVel = 0.001f;
+
+    Reset();
+}
+
 void CHandShaker::Reset()
 {
     ang = CVector(0.0f, 0.0f, 0.0f);

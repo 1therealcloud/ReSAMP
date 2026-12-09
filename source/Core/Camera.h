@@ -914,9 +914,11 @@ public:
     float twitchVel;        // 0x90
     CHandShaker()
     {
+        SetDefaults();
     }
     ~CHandShaker() {}
     void Reset();
+    void SetDefaults();
     void Process(float degree);
 };
 
