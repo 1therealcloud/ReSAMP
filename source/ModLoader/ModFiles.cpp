@@ -339,8 +339,9 @@ static void BuildIndex()
 
     char root[PLAT_MAX_PATH];
     snprintf(root, sizeof(root), "%s", CFileMgr::GetRootDirectory());
+    // the root ends in a backslash, which comes out as the slash
     s_rootPath = NormalisePath(root);
-    if (!s_rootPath.empty())
+    if (!s_rootPath.empty() && s_rootPath.back() != '/')
         s_rootPath.push_back('/');
 
     if (!CModLoader::IsActive())

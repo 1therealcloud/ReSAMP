@@ -90,6 +90,9 @@ static std::string NormaliseGamePath(const char* pPath)
     }
     if (path.compare(0, 2, "./") == 0)
         path.erase(0, 2);
+    // the trailing spaces windows drops: gta.dat's lines end in one after LoadLine
+    while (!path.empty() && (path.back() == ' ' || path.back() == '.'))
+        path.pop_back();
     return path;
 }
 
