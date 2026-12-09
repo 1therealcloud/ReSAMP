@@ -170,6 +170,15 @@ add_executable(gta_sa WIN32
 	FrontEnd/Menus.cpp
 	FrontEnd/MenuSystem.cpp
 	FrontEnd/Radar.cpp
+	ModLoader/DataMerge.cpp
+	ModLoader/DataTraits.cpp
+	ModLoader/ModAudio.cpp
+	ModLoader/ModFiles.cpp
+	ModLoader/ModLoader.cpp
+	ModLoader/ModRefresh.cpp
+	ModLoader/ModStreaming.cpp
+	ModLoader/ModLoaderIni.cpp
+	ModLoader/ModLoaderMenu.cpp
 	Interiors/FurnitureManager.cpp
 	Interiors/Interior.cpp
 	Interiors/InteriorBedroom.cpp

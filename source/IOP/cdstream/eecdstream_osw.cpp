@@ -222,6 +222,23 @@ int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
     return i << CDSTREAM_IMAGE_SHIFT;
 }
 
+int CdStreamOpenStream(SDL_IOStream* pStream, const char* pName)
+{
+    int i;
+
+    for (i = 0; i < MAX_CDIMAGES; i++)
+    {
+        if (gImgHandleArray[i] == NULL)
+            break;
+    }
+    if (i == MAX_CDIMAGES)
+        return 0;
+
+    gImgHandleArray[i] = pStream;
+    strcpy(gCdImageNames[i], pName);
+    return i << CDSTREAM_IMAGE_SHIFT;
+}
+
 void CdStreamInitThread()
 {
     for (int i = 0; i < gNumChannels; i++)

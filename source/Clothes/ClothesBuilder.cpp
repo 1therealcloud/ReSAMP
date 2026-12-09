@@ -3,6 +3,8 @@
 #include "../Core/Directory.h"
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIds.h"
+#include "../IOP/cdstream/CdStream.h"
+#include "../ModLoader/ModStreaming.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
@@ -120,7 +122,17 @@ uint32 CClothesBuilder::LoadCdDirectory()
 {
     gPlayerImageDir.Init(PLAYER_IMG_MAX_ENTRIES, directoryBuffer);
     gPlayerImageDir.ReadDirFile("MODELS\\PLAYER.IMG");
+    // mod loader: the mods' clothes, their entries naming the mods' image
+    CModStreaming::AddClothes(gPlayerImageDir);
     return gPlayerImageDir.GetLargestItemSize();
+}
+
+// mod loader: an entry from the mods names its image in the position's top byte, player.img's own entries don't
+static int32 GetClothesImage(uint32& posn, int32 clothesImage)
+{
+    int32 image = posn >> CDSTREAM_IMAGE_SHIFT;
+    posn &= CDSTREAM_SECTOR_MASK;
+    return image != 0 ? image : clothesImage;
 }
 
 // deviation: a part missing from player.img isn't requested, the original streamed its stack garbage
@@ -133,7 +145,8 @@ bool CClothesBuilder::RequestGeometry(int32 index, uint32 key)
     key = CKeyGen::AppendStringToKey(key, ".DFF");
     if (!gPlayerImageDir.FindItem(key, posn, size))
         return false;
-    CStreaming::RequestFile(index, posn, size, CClothes::ms_clothesImageId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
+    int32 image = GetClothesImage(posn, CClothes::ms_clothesImageId);
+    CStreaming::RequestFile(index, posn, size, image, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
     return true;
 }
 
@@ -153,7 +166,8 @@ int32 CClothesBuilder::RequestTexture(uint32 key)
     if (n > 3)
         n = 0;
 
-    CStreaming::RequestFile(txd + RESOURCE_ID_TXD, posn, size, CClothes::ms_clothesImageId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
+    int32 image = GetClothesImage(posn, CClothes::ms_clothesImageId);
+    CStreaming::RequestFile(txd + RESOURCE_ID_TXD, posn, size, image, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
     return txd;
 }
 

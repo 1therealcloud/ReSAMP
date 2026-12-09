@@ -16,6 +16,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "../ModLoader/DataMerge.h"
 
 bool CFont::NewLine;
 uint8 CFont::PS2Symbol;
@@ -85,7 +86,7 @@ void CFont::LoadFontValues()
     char* pLine;
 
     CFileMgr::SetDir("");
-    s_native fid = CFileMgr::OpenFile("DATA\\FONTS.DAT", "rb");
+    s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\FONTS.DAT"), "rb");
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {

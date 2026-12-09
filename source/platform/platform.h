@@ -191,6 +191,8 @@ struct PlatDirectoryEntry
 {
     char name[PLAT_MAX_PATH];
     bool isDirectory;
+    uint64_t size;      // bytes, 0 for a folder
+    uint64_t writeTime; // last write, in the system's units (only to compare)
 };
 // NULL if the folder can't be read
 PlatDirectory* PlatOpenDirectory(const char* path);
@@ -206,6 +208,30 @@ enum ePlatPathType
 };
 // what a path names, links followed (GetFileAttributesA's directory bit)
 ePlatPathType PlatGetPathType(const char* path);
+// a file's size and last write as PlatReadDirectory gives them, false if it isn't there
+bool PlatGetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime);
+
+// a folder's changes, its subfolders' included: ReadDirectoryChangesW on windows, inotify on linux (nothing
+// elsewhere). Files and folders coming, going, renamed or written are reported; a folder's own times aren't
+struct PlatDirectoryWatcher;
+enum ePlatWatchResult
+{
+    PLAT_WATCH_TIMEOUT, // nothing came in time (or the wait was interrupted)
+    PLAT_WATCH_CHANGES, // the callback had them
+    PLAT_WATCH_STOPPED, // PlatStopDirectoryWatcher was called
+    PLAT_WATCH_FAILED,  // the folder can't be watched any more (it went)
+};
+// relPath is in the system's charset with '/' separators; NULL when there were too many changes to tell (anything
+// may have changed)
+typedef void (*PlatDirectoryChangeCallback)(void* userdata, const char* relPath);
+// NULL if the folder can't be watched
+PlatDirectoryWatcher* PlatOpenDirectoryWatcher(const char* path);
+// waits up to timeoutMs (-1 without a limit) for changes, passing each to callback; one thread waits
+ePlatWatchResult PlatWaitDirectoryWatcher(PlatDirectoryWatcher* watcher, int32_t timeoutMs, PlatDirectoryChangeCallback callback, void* userdata);
+// from any thread: the wait returns PLAT_WATCH_STOPPED, now and from then on
+void PlatStopDirectoryWatcher(PlatDirectoryWatcher* watcher);
+// once nothing waits any more
+void PlatCloseDirectoryWatcher(PlatDirectoryWatcher* watcher);
 
 // wide text: utf-16 on windows, utf-32 elsewhere (the compiler's wchar_t)
 

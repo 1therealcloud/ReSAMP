@@ -5,6 +5,7 @@
 #include "../Renderer/weather.h"
 #include "FileLoader.h"
 #include "FileMgr.h"
+#include "../ModLoader/DataMerge.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -28,7 +29,7 @@ void SurfaceInfos_c::LoadAdhesiveLimits()
     s_native fid;
 
     CFileMgr::SetDir("");
-    fid = CFileMgr::OpenFile("data\\surface.dat", "rb");
+    fid = CFileMgr::OpenFile(CModData::GetPath("data\\surface.dat"), "rb");
 
     int32 j = 0;
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
@@ -67,7 +68,7 @@ void SurfaceInfos_c::LoadSurfaceInfos()
 {
     int32 numSurfacesProcessed = 0;
 
-    s_native fileId = CFileMgr::OpenFile("data\\surfinfo.dat", "r");
+    s_native fileId = CFileMgr::OpenFile(CModData::GetPath("data\\surfinfo.dat"), "r");
 
     char* pLine;
     while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)
@@ -177,7 +178,7 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
 {
     int32 numSurfacesProcessed = 0;
 
-    s_native fileId = CFileMgr::OpenFile("data\\surfaud.dat", "r");
+    s_native fileId = CFileMgr::OpenFile(CModData::GetPath("data\\surfaud.dat"), "r");
 
     char* pLine;
     while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)

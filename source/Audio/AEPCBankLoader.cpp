@@ -1,11 +1,19 @@
 // PC's bank loader: what Android splits between AEBankLoader.cpp and AEMP3BankLoader.cpp; the class names are Android's
 #include "../Core/FileMgr.h"
 #include "../IOP/cdstream/CdStream.h"
+#include "../ModLoader/ModAudio.h"
+#include "../ModLoader/ModLoader.h"
+#include "../platform/platform.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "AEAudioUtility.h"
 #include "AEMP3BankLoader.h"
+#include "AESoundManager.h"
 
 #include <string.h>
+#include <vector>
+
+// mod loader: how long ReloadModBanks waits for the bank reads on their way, in ms
+static constexpr int32 MOD_BANK_FLUSH_TIMEOUT = 5000;
 
 CAEBankLoader::CAEBankLoader()
 {
@@ -15,6 +23,9 @@ CAEBankLoader::CAEBankLoader()
 
 CAEBankLoader::~CAEBankLoader()
 {
+    if (CModAudio::HasBankFiles())
+        CModAudio::ShutdownBanks();
+
     if (m_bInitialised)
     {
         delete[] m_pBankSlotData;
@@ -53,7 +64,7 @@ void CAEBankLoader::CalculateBankSlotAddresses()
 bool CAEBankLoader::LoadBankLookupFile()
 {
     uint32 dwBytesRead, dwFileSize;
-    s_native hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\BANKLKUP.DAT", "rb");
+    s_native hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\BANKLKUP.DAT"), "rb");
 
     if (hFile <= 0)
         return false;
@@ -89,7 +100,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
     uint32 dwBytesRead, dwFileSize;
     char Filename[128];
 
-    s_native hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\PAKFILES.DAT", "rb");
+    s_native hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\PAKFILES.DAT"), "rb");
 
     if (hFile <= 0)
         return false;
@@ -117,11 +128,20 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
 
     field_20 = new int32[m_nSfxPakCount];
 
-    for (int i = 0; i < m_nSfxPakCount; i++)
+    if (CModAudio::HasBankFiles())
     {
-        strcpy(Filename, "AUDIO\\SFX\\");
-        strcat(Filename, m_pSfxPakLookupData[i].BaseFilename);
-        field_20[i] = CdStreamOpen(Filename, false);
+        // mod loader: the mods' packs and waves are read by CModAudio's reader, not the cd stream
+        CModAudio::SetSfxPaks(m_pSfxPakLookupData, m_nSfxPakCount);
+        memset(field_20, 0, sizeof(int32) * m_nSfxPakCount);
+    }
+    else
+    {
+        for (int i = 0; i < m_nSfxPakCount; i++)
+        {
+            strcpy(Filename, "AUDIO\\SFX\\");
+            strcat(Filename, m_pSfxPakLookupData[i].BaseFilename);
+            field_20[i] = CdStreamOpen(Filename, false);
+        }
     }
 
     delete[] m_pSfxPakLookupData;
@@ -142,7 +162,9 @@ void CAEBankLoader::readAudioStreams()
     // speed). Here the channel's status is read once per pass and is busy after a read starts in it, and the requests
     // are served oldest first (from the next free one, field_668, round the ring), so a slot's requests end in the
     // order they were made.
-    int ChannelStatus = CdStreamGetStatus(field_66a);
+    // mod loader: with the mods' banks, CModAudio's reader stands in for the channel, one read at a time as well
+    bool bModBanks = CModAudio::HasBankFiles();
+    int ChannelStatus = bModBanks ? CModAudio::GetBankReadStatus() : CdStreamGetStatus(field_66a);
 
     for (int Age = 0; Age < 50; Age++)
     {
@@ -154,7 +176,7 @@ void CAEBankLoader::readAudioStreams()
             case 3:
                 if (ChannelStatus == 0 && pRequest->Sound != -1)
                 {
-                    memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData, pRequest->NumBytes);
+                    memcpy(GetBankSlotMemory(pRequest->BankSlot, pRequest->NumBytes), pRequest->pData, pRequest->NumBytes);
                     m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
                     m_pBankSlotData[pRequest->BankSlot].Sounds[pRequest->Sound].BankOffset = 0;
                     m_pBankSlotData[pRequest->BankSlot].Sounds[(pRequest->Sound + 1) % SFX_BANK_MAX_SOUNDS].BankOffset = pRequest->NumBytes;
@@ -174,7 +196,7 @@ void CAEBankLoader::readAudioStreams()
                 {
                     if (pRequest->Sound == -1)
                     {
-                        memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData + sizeof(tBankHeader), pRequest->NumBytes);
+                        memcpy(GetBankSlotMemory(pRequest->BankSlot, pRequest->NumBytes), pRequest->pData + sizeof(tBankHeader), pRequest->NumBytes);
                         memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader*)pRequest->pData)->Sounds, sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
                         m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
                         m_pBankSlotData[pRequest->BankSlot].NumSounds = ((tBankHeader*)pRequest->pData)->NumSounds;
@@ -214,7 +236,10 @@ void CAEBankLoader::readAudioStreams()
                         CMemoryMgr::Free(pRequest->pBuffer);
                         pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                         pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
-                        CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
+                        if (bModBanks)
+                            CModAudio::ReadBank(pRequest->Bank, pRequest->Offset - m_pBankLookupData[pRequest->Bank].FileOffset, pRequest->pData, pRequest->NumBytes);
+                        else
+                            CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
                         pRequest->Status = 3;
                         ChannelStatus = CDSTREAM_STATUS_READING;
                     }
@@ -234,13 +259,28 @@ void CAEBankLoader::readAudioStreams()
 
                     pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                     pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
-                    CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
+                    if (bModBanks)
+                        CModAudio::ReadBank(pRequest->Bank, pRequest->Offset - m_pBankLookupData[pRequest->Bank].FileOffset, pRequest->pData,
+                                            pRequest->Sound == -1 ? pRequest->NumBytes + sizeof(tBankHeader) : sizeof(tBankHeader));
+                    else
+                        CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
                     pRequest->Status = 2;
                     ChannelStatus = CDSTREAM_STATUS_READING;
                 }
                 break;
         }
     }
+}
+
+char* CAEBankLoader::GetBankSlotMemory(int16 BankSlotID, uint32 NumBytes)
+{
+    char* pMemory = m_pBankSlotData[BankSlotID].SRAMAddress + field_1c;
+
+    // mod loader: the mods' banks can outgrow BankSlot.dat's slots
+    if (CModAudio::HasBankFiles())
+        return CModAudio::GetBankSlotMemory(BankSlotID, NumBytes, pMemory, m_pBankSlotData[BankSlotID].NumBytes);
+
+    return pMemory;
 }
 
 tBankLookup* CAEBankLoader::GetBankLookup(uint16 BankID)
@@ -296,7 +336,7 @@ void* CAEMP3BankLoader::GetSoundBuffer(uint16 SoundID, int16 BankSlotID, uint32*
 
     *pFrequency = m_pBankSlotData[BankSlotID].Sounds[SoundID].Frequency;
 
-    return m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset + m_pBankSlotData[BankSlotID].SRAMAddress + field_1c;
+    return m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset + GetBankSlotMemory(BankSlotID, 0);
 }
 
 int CAEMP3BankLoader::GetLoopOffset(uint16 SoundID, int16 BankSlotID)
@@ -436,7 +476,7 @@ bool CAEBankLoader::LoadBankSlotFile()
 {
     uint32 dwBytesRead, dwFileSize;
 
-    s_native hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\BANKSLOT.DAT", "rb");
+    s_native hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\BANKSLOT.DAT"), "rb");
 
     if (hFile <= 0)
         return false;
@@ -543,6 +583,49 @@ void CAEMP3BankLoader::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID
     field_668 = (field_668 + 1) % 50;
 }
 
+void CAEMP3BankLoader::ReloadModBanks()
+{
+    if (!m_bInitialised || !CModAudio::HasBankFiles())
+        return;
+
+    // the requests end first, CModAudio's reader reads them without the frame's service
+    for (int32 waited = 0;; waited++)
+    {
+        readAudioStreams();
+        bool bBusy = CModAudio::GetBankReadStatus() != 0;
+        for (int32 i = 0; i < 50 && !bBusy; i++)
+            bBusy = field_24[i].Status != 0;
+        if (!bBusy)
+            break;
+        if (waited >= MOD_BANK_FLUSH_TIMEOUT)
+        {
+            CModLoader::Log("audio: the bank reads didn't end, the waves take a restart");
+            return;
+        }
+        PlatSleep(1);
+    }
+
+    std::vector<bool> changed;
+    CModAudio::RebuildBanks(m_pBankLookupData, m_nBankCount, changed);
+
+    for (int16 slot = 0; slot < m_nBankSlotCount; slot++)
+    {
+        int16 bank = m_pBankSlotData[slot].Bank;
+        if (bank < 0 || bank >= m_nBankCount || !changed[bank])
+            continue;
+
+        // a looping sound reads the slot's memory as it plays
+        AESoundManager.CancelSoundsInBankSlot(slot, true);
+        int16 sound = field_66c[slot];
+        m_pBankSlotData[slot].Bank = -1;
+        field_66c[slot] = -1;
+        if (sound == -1)
+            LoadSoundBank(bank, slot);
+        else
+            LoadSound(bank, sound, slot);
+    }
+}
+
 bool CAEBankLoader::Initialise()
 {
     InitialiseBankRequests();
@@ -557,6 +640,10 @@ bool CAEBankLoader::Initialise()
         return false;
 
     m_bInitialised = true;
+
+    // mod loader: the banks with the mods' waves in, and their reader
+    if (CModAudio::HasBankFiles())
+        CModAudio::BuildBanks(m_pBankLookupData, m_nBankCount, m_nBankSlotCount);
 
     return true;
 }

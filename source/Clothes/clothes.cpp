@@ -17,6 +17,7 @@
 #include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84fe70-84ff10, #383)
 #include "../Vehicles/handlingMgr.h"
+#include "../ModLoader/DataMerge.h"
 
 // stat indices (their names aren't in the DWARF)
 #define STAT_FAT 21
@@ -116,7 +117,7 @@ void CClothes::LoadClothesFile()
     int32 rule;
 
     ms_numRuleTags = 0;
-    fd = CFileMgr::OpenFile("DATA\\CLOTHES.DAT", "r");
+    fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CLOTHES.DAT"), "r");
 
     while ((pLine = CFileLoader::LoadLine(fd)) != NULL)
     {

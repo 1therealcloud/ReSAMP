@@ -27,6 +27,10 @@ enum
     SCR_PAUSEMENU,
     SCR_MAIN,
     SCR_QUITTING_TO_OS,
+    // mod loader: its menu (ModLoaderMenu.cpp)
+    SCR_ML_MAIN,
+    SCR_ML_MODS,
+    SCR_ML_MOD,
 };
 
 // a menu screen's entries and the length of a screen's title and entry GXT key. Real names unknown: Android has the literals
@@ -118,6 +122,18 @@ enum
     MENUOPT_PLAY_MODE,
     MENUOPT_ONOFF_MP3_MEDIA_SCAN,
     MENUOPT_ONOFF_GALLERY,
+    // mod loader: its menu's entries, CModLoaderMenu does them
+    MENUOPT_ML_ENABLE_LOG,
+    MENUOPT_ML_LOG_FLUSH,
+    MENUOPT_ML_LOG_SIZE,
+    MENUOPT_ML_REFRESH,
+    MENUOPT_ML_AUTO_REFRESH,
+    MENUOPT_ML_MODS,
+    MENUOPT_ML_MOD,
+    MENUOPT_ML_PREV,
+    MENUOPT_ML_NEXT,
+    MENUOPT_ML_MOD_ENABLED,
+    MENUOPT_ML_MOD_PRIORITY,
 };
 
 // what a menu entry shows (sMenuEntry's m_nTextType): Android's up to the slots. PC has no SLOTAUTO and CP slots,

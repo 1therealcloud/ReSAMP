@@ -104,6 +104,8 @@ public:
     int GetActiveTrackID();
     int GetPlayingTrackID();
     void LoadSoundBank(uint16 BankID, int16 BankSlotID);
+    // mod loader: the banks whose waves a refresh changed, loaded again (CAEMP3BankLoader::ReloadModBanks)
+    void ReloadModBanks();
     bool IsSoundBankLoaded(uint16 BankID, int16 BankSlotID);
     uint8 GetSoundBankLoadingStatus(uint16 BankID, int16 BankSlotID);
     void LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID);

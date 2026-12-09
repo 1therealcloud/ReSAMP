@@ -31,6 +31,7 @@
 #include "../Core/Game.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/loadingscreen.h"
+#include "../ModLoader/ModLoader.h"
 #include "../GUI/gui.h"
 #include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/screenshot.h"
@@ -1893,6 +1894,8 @@ rw::bool32 psInitialize()
     }
 
     CFileMgr::Initialise();
+    // mod loader: before the game loads anything, its files can come from the mods
+    CModLoader::Init();
     InitUserDirectories();
     InitialiseLanguage();
 
@@ -3189,6 +3192,7 @@ static int GameMain(void* instance)
     free(argv);
     SDL_ShowCursor();
     PlatRestoreSystemSettings();
+    CModLoader::Shutdown(); // mod loader
     CMemoryMgr::Shutdown();
     PlatSuppressCriticalErrorBoxes(false);
     SDL_Quit();

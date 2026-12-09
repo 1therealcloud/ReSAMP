@@ -14,6 +14,7 @@
 #include "../Core/player.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
+#include "../ModLoader/ModAudio.h"
 #include "../platform/platform.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
@@ -788,7 +789,7 @@ bool CAudioEngine::Initialise()
 
     CAEAudioEntity::m_pAudioEventVolumes = new signed char[AUDIO_EVENT_VOLUMES_SIZE];
 
-    hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\EVENTVOL.DAT", "r");
+    hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\EVENTVOL.DAT"), "r");
     if (!hFile)
         return false;
 

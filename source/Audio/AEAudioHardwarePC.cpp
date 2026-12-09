@@ -176,6 +176,12 @@ void CAEAudioHardware::LoadSoundBank(uint16 BankID, int16 BankSlotID)
         m_pBankLoader->LoadSoundBank(BankID, BankSlotID);
 }
 
+void CAEAudioHardware::ReloadModBanks()
+{
+    if (m_pBankLoader)
+        m_pBankLoader->ReloadModBanks();
+}
+
 bool CAEAudioHardware::IsSoundBankLoaded(uint16 BankID, int16 BankSlotID)
 {
     return m_pBankLoader->IsSoundBankLoaded(BankID, BankSlotID);

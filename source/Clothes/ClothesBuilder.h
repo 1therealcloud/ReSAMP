@@ -6,7 +6,8 @@
 class CPedClothesDesc;
 
 // the player's clothes archive (MODELS\PLAYER.IMG): the directory entries LoadCdDirectory makes room for
-#define PLAYER_IMG_MAX_ENTRIES 550 // real name unknown
+// real name unknown. mod loader: was 550, player.img's own items nearly fill that and mods add clothes
+#define PLAYER_IMG_MAX_ENTRIES 1024
 // a clothes model's bones (gBoneIndices' rows, -1 after the last)
 #define CLOTHES_MAX_BONES 64 // real name unknown
 // PreprocessClothesDesc's ignore list, and its empty entry

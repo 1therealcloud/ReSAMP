@@ -192,6 +192,8 @@ public:
     static void TryToFreeUpTempObjects(int32 num);
     static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);
     void SetRemapTexture(rw::Texture* pTexture, int32 txdIndex);
+    // mod loader: CModStreaming's refresh loaded the remap's dictionary again
+    void ReloadRemapTexture();
     void AddToControlCodeList();
     void RemoveFromControlCodeList();
     void SetObjectScale(float scale)

@@ -77,6 +77,8 @@ class CStreamingInfo
     uint8 m_status;
     static CStreamingInfo* ms_pArrayBase;
     friend class CStreaming;
+    // mod loader: the mods' image sets and gives back entries
+    friend class CModStreaming;
 
 public:
     void Init();
@@ -145,6 +147,8 @@ struct CStreamingFile
 class CStreaming
 {
     friend class CStreamingInfo;
+    // mod loader: the mods' image goes in with the images' directories
+    friend class CModStreaming;
 
 public:
     enum Status

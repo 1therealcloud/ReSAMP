@@ -1196,6 +1196,12 @@ void CObject::SetRemapTexture(rw::Texture* pTexture, int32 txdIndex)
         CTxdStore::AddRef(txdIndex);
 }
 
+void CObject::ReloadRemapTexture()
+{
+    rw::TexDictionary* pTxd = m_remapTxdIndex != -1 ? CTxdStore::GetTxd(m_remapTxdIndex) : NULL;
+    m_pRemapTexture = pTxd ? GetFirstTexture(pTxd) : NULL;
+}
+
 void CObject::Teleport(CVector NewCoors, bool bClearOrientation)
 {
     CWorld::Remove(this);

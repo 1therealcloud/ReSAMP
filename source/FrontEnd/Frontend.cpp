@@ -58,6 +58,7 @@
 
 #include "../Audio/AEUserRadioTrackManager.h"
 #include "../Network/gangzonepool.h"
+#include "../ModLoader/ModLoaderMenu.h"
 
 // Android defines MousePointerStateHelper here, ahead of FrontEndMenuManager (the original's .bss has them in that order).
 // Its empty constructor's copy is 574330.
@@ -334,6 +335,20 @@ void CMenuManager::SwapTexturesRound(bool loadMap)
         CTxdStore::PopCurrentTxd();
         CStreaming::IHaveUsedStreamingMemory();
     }
+}
+
+void CMenuManager::ReloadTexturesForMods()
+{
+    if (!TexturesLoaded)
+        return;
+    UnloadTextures();
+    LoadAllTextures();
+}
+
+void CMenuManager::ReloadTextForMods()
+{
+    bFrontEnd_ReloadObrTxtGxt = true;
+    InitialiseChangedLanguageSettings(false);
 }
 
 void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
@@ -741,7 +756,9 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
             }
         }
 
-        if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName[0] != '\0')
+        // mod loader: a skipped entry isn't drawn
+        if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName[0] != '\0' &&
+            !IsOptionSkipped(OptionLoop))
         {
             ArrowPosition = 0;
             if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType == TI_MOUSEJOYPAD)
@@ -1010,6 +1027,15 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                             break;
                     }
                     break;
+                // mod loader: its settings and the selected mod's
+                case MENUOPT_ML_ENABLE_LOG:
+                case MENUOPT_ML_LOG_FLUSH:
+                case MENUOPT_ML_LOG_SIZE:
+                case MENUOPT_ML_AUTO_REFRESH:
+                case MENUOPT_ML_MOD_ENABLED:
+                case MENUOPT_ML_MOD_PRIORITY:
+                    pExtraString = CModLoaderMenu::GetOptionValue(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction);
+                    break;
             }
 
             if (pMainString)
@@ -1202,6 +1228,13 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         case SCR_CONTROLLER_MOUSESETTINGS:
         case SCR_CONTROLLER_JOYPADSETTINGS:
             DisplayHelperText(NULL);
+            break;
+        // mod loader: its screens' helpers are its own
+        case SCR_ML_MAIN:
+        case SCR_ML_MODS:
+        case SCR_ML_MOD:
+            if (char* pHelperKey = CModLoaderMenu::GetHelperKey(CurrentScreen, CurrentOption))
+                DisplayHelperText(pHelperKey);
             break;
     }
 }
@@ -1645,15 +1678,24 @@ void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMe
     if (CheckRedefineControlInput())
         return;
 
+    // mod loader: the mods screen's typed search and its pages on left and right
+    if (CModLoaderMenu::ProcessScreenInput(CurrentScreen, LeftRight))
+        LeftRight = 0;
+    // mod loader: a search can hide the current entry, the cursor goes on to the next one shown
+    while (CurrentOption < NUM_MENU_ENTRIES - 1 && IsOptionSkipped(CurrentOption))
+        CurrentOption++;
+
+    // mod loader: skipped entries can come first or last, so each step wraps round past them
     if (GetNumberOfMenuOptions() > 1 && GoDownMenu)
     {
         if (CurrentScreen != SCR_MAP)
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
-        CurrentOption++;
-        while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
+        do
+        {
             CurrentOption++;
-        if (CurrentOption >= NUM_MENU_ENTRIES || aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_NONE)
-            CurrentOption = aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE ? 1 : 0;
+            if (CurrentOption >= NUM_MENU_ENTRIES || aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_NONE)
+                CurrentOption = aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE ? 1 : 0;
+        } while (IsOptionSkipped(CurrentOption));
     }
 
     if (GetNumberOfMenuOptions() > 1 && GoUpMenu)
@@ -1665,19 +1707,16 @@ void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMe
             starting_option = 1;
         else
             starting_option = 0;
-        if (CurrentOption > starting_option)
+        do
         {
-            CurrentOption--;
-            while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
+            if (CurrentOption > starting_option)
                 CurrentOption--;
-        }
-        else
-        {
-            while (CurrentOption < NUM_MENU_ENTRIES - 1 && aScreens[CurrentScreen].m_aEntries[CurrentOption + 1].m_nAction != MENUOPT_NONE)
-                CurrentOption++;
-            while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
-                CurrentOption--;
-        }
+            else
+            {
+                while (CurrentOption < NUM_MENU_ENTRIES - 1 && aScreens[CurrentScreen].m_aEntries[CurrentOption + 1].m_nAction != MENUOPT_NONE)
+                    CurrentOption++;
+            }
+        } while (IsOptionSkipped(CurrentOption));
     }
 
     if (EnterMenuOption)
@@ -2011,6 +2050,9 @@ void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
     }
     if (CurrentScreen == SCR_AUDIO)
         AudioEngine.StartRadio(m_PrefsRadioStation, 0);
+
+    // mod loader: leaving its menu applies the mods' changes
+    CModLoaderMenu::OnScreenChange(PreviousScreen, CurrentScreen);
 }
 
 bool CMenuManager::CheckFrontEndUpInput()
@@ -2595,7 +2637,8 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
             {
                 if (aScreens[CurrentScreen].m_aEntries[c].m_nAction == MENUOPT_NONE)
                     break;
-                if (aScreens[CurrentScreen].m_aEntries[c].m_nAction != MENU_SUBTITLE && aScreens[CurrentScreen].m_aEntries[c].m_nAction != MENUOPT_SKIP)
+                // mod loader: nor the entries it hides
+                if (aScreens[CurrentScreen].m_aEntries[c].m_nAction != MENU_SUBTITLE && !IsOptionSkipped(c))
                     num_options++;
             }
             oldCurrentScreen = CurrentScreen;
@@ -2603,6 +2646,12 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
         return num_options;
     }
     return 2;
+}
+
+// mod loader: what the cursor passes over and isn't drawn or counted
+bool CMenuManager::IsOptionSkipped(int32 option)
+{
+    return aScreens[CurrentScreen].m_aEntries[option].m_nAction == MENUOPT_SKIP || CModLoaderMenu::IsOptionHidden(CurrentScreen, option);
 }
 
 // The parentheses round SetScaleLang's first argument decide where cl puts its `add esp, 8` (after the load of

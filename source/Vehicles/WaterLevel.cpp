@@ -99,6 +99,7 @@ bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane);
 #include "../RwStuff/handy.h"
 // LittleTest
 #include "../Core/Pad.h"
+#include "../ModLoader/DataMerge.h"
 
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;
@@ -202,7 +203,7 @@ void CWaterLevel::WaterLevelInitialise()
 
     do
     {
-        FileID = CFileMgr::OpenFile(FileName, "rb");
+        FileID = CFileMgr::OpenFile(CModData::GetPath(FileName), "rb");
     }
     while (FileID < 0);
 

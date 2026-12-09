@@ -8,6 +8,7 @@
 #include "../Renderer/2DEffect.h"
 #include "../Vehicles/handlingMgr.h"
 #include "InteriorManager.h"
+#include "../ModLoader/DataMerge.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -212,7 +213,7 @@ int32 FurnitureManager_c::Init()
 
 void FurnitureManager_c::LoadFurniture()
 {
-    s_native fileId = CFileMgr::OpenFile("data\\furnitur.dat", "rb");
+    s_native fileId = CFileMgr::OpenFile(CModData::GetPath("data\\furnitur.dat"), "rb");
 
     char* pLine;
     int32 groupId = -1;

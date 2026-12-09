@@ -1,6 +1,7 @@
 // stream track loader
 #include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
+#include "../ModLoader/ModAudio.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/handlingMgr.h"
 #include "AEDataStream.h"
@@ -51,7 +52,9 @@ bool CAETrackLoader::Initialise()
     strcpy(fileName, "AUDIO\\STREAMS\\");
     strcat(fileName, m_pStreamPackTable->BaseFilename);
 
-    s_native hFile = CFileMgr::OpenFile(fileName, "r");
+    // mod loader: a mod's copy of the pack counts as the game's
+    const char* pModPack = CModAudio::GetStreamPackPath(m_pStreamPackTable->BaseFilename);
+    s_native hFile = CFileMgr::OpenFile(pModPack ? pModPack : fileName, "r");
 
     bool bFound = false;
 
@@ -99,7 +102,7 @@ bool CAETrackLoader::Initialise()
 bool CAETrackLoader::LoadStreamPackTable()
 {
     uint32 dwSize;
-    FILE* file = PlatFOpen("AUDIO\\CONFIG\\STRMPAKS.DAT", "rb");
+    FILE* file = PlatFOpen(CModAudio::GetConfigPath("AUDIO\\CONFIG\\STRMPAKS.DAT"), "rb");
 
     if (!file)
         return false;
@@ -119,7 +122,7 @@ bool CAETrackLoader::LoadStreamPackTable()
 
 bool CAETrackLoader::LoadTrackLookupTable()
 {
-    FILE* file = PlatFOpen("AUDIO\\CONFIG\\TRAKLKUP.DAT", "rb");
+    FILE* file = PlatFOpen(CModAudio::GetConfigPath("AUDIO\\CONFIG\\TRAKLKUP.DAT"), "rb");
 
     if (!file)
         return false;
@@ -165,6 +168,14 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
         strcpy(fileName, "AUDIO\\STREAMS\\");
 
     strcat(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
+
+    // mod loader: the pack from a mod that has it
+    if (const char* pModPack = CModAudio::GetStreamPackPath(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename))
+    {
+        delete[] fileName;
+        fileName = new char[strlen(pModPack) + 1];
+        strcpy(fileName, pModPack);
+    }
 
     CAEDataStream* stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader), m_pTrackLookupTable[TrackID].NumBytes, true);
 

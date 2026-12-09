@@ -1,5 +1,6 @@
 #include "textdraw.h"
 
+#include "../ModLoader/ModFiles.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/font.h"
@@ -33,7 +34,8 @@ static CRGBA TextDrawColor(uint32 color)
 
 static bool GameFileExists(const char* path)
 {
-    return PlatPathExists(path);
+    // mod loader: a mod's script texture dictionary too, CTxdStore::LoadTxd opens it in the game's
+    return PlatPathExists(path) || CModFiles::ResolveOpen(path, "rb");
 }
 
 static bool GameLoadTextureDictionary(const char* name, const char* filename, uint8 fromSamp)

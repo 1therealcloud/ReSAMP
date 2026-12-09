@@ -8,6 +8,7 @@
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include "PC_GrassRenderer.h"
 #include "PC_PlantsMgr.h"
+#include "../ModLoader/DataMerge.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -192,8 +193,10 @@ CPlantSurfProp* CPlantSurfPropMgr::AllocSurfProperties(uint16 nSurfaceType, bool
 // Android's is empty. PC's reads data\plants.dat: one surface's plant per line, as 18 fields
 bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
 {
+    char gamePath[64];
+    snprintf(gamePath, sizeof(gamePath), "DATA\\%s", pFilename);
     CFileMgr::SetDir("DATA");
-    s_native fd = CFileMgr::OpenFile(pFilename, "r");
+    s_native fd = CFileMgr::OpenFile(CModData::GetPath(gamePath, pFilename), "r");
     CFileMgr::SetDir("");
 
     // deviation: a missing file fails the load, the original read from it anyway

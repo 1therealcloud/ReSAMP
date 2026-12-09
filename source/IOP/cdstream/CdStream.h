@@ -3,6 +3,8 @@
 
 #include "../../Core/dma.h"
 
+struct SDL_IOStream;
+
 #define MAX_CDIMAGES 32           // image files open at once
 #define CDSTREAM_SECTOR_SIZE 2048 // the unit of a stream position and size
 // a stream position holds the image in its top 8 bits and the sector in the rest
@@ -20,6 +22,8 @@ int32 GetGTA3ImgSize();
 void CdStreamInit(int numChannels);
 void CdStreamShutdown();
 int CdStreamOpen(const char* pFilename, bool bUseHardDrive);
+// mod loader: an image that isn't a file (the mods' streamed files), the stream stays open until CdStreamRemoveImages
+int CdStreamOpenStream(SDL_IOStream* pStream, const char* pName);
 int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size);
 int CdStreamGetStatus(int cid);
 int CdStreamGetLastPosn();

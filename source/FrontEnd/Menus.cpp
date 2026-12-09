@@ -110,6 +110,8 @@ sMenuScreen aScreens[] = {
          {MENUOPT_JUMP, "FEO_AUD", TI_ENTER, SCR_AUDIO, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_JUMP, "FEO_DIS", TI_ENTER, SCR_DISPLAY, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_JUMP, "FEH_LAN", TI_ENTER, SCR_LANGUAGE, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
+         // mod loader: hidden without the modloader folder (CModLoaderMenu::IsOptionHidden)
+         {MENUOPT_JUMP, "ML_FEO", TI_ENTER, SCR_ML_MAIN, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 490, 380, {MENU_ALIGN_LEFT, 0}},
      }},
     // 10
@@ -190,5 +192,45 @@ sMenuScreen aScreens[] = {
      0,
      {
          {MENUOPT_NONE, "", TI_ENTER, 0, 0, 0, 0, {0, 0}},
+     }},
+    // 19-21: mod loader's menu (its menu.cpp's pages), CModLoaderMenu has their texts and does their entries
+    {"ML_F0HH",
+     SCR_OPTIONS,
+     5,
+     {
+         {MENUOPT_ML_ENABLE_LOG, "ML_F0EL", TI_OPTION, SCR_ML_MAIN, 0, 57, 100, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_LOG_FLUSH, "ML_F0LF", TI_OPTION, SCR_ML_MAIN, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_LOG_SIZE, "ML_F0LS", TI_OPTION, SCR_ML_MAIN, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_REFRESH, "ML_F0RR", TI_ENTER, SCR_ML_MAIN, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_AUTO_REFRESH, "ML_F0RA", TI_OPTION, SCR_ML_MAIN, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MODS, "ML_F0MM", TI_ENTER, SCR_ML_MODS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_BACK, "ML_FTB", TI_ENTER, SCR_OPTIONS, 0, 490, 380, {MENU_ALIGN_LEFT, 0}},
+     }},
+    // the mods, a page of them: the entries past the page's mods are hidden
+    {"ML_FMHH",
+     SCR_ML_MAIN,
+     5,
+     {
+         {MENUOPT_ML_MOD, "ML_FMY1", TI_ENTER, SCR_ML_MOD, 0, 30, 90, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY2", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY3", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY4", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY5", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY6", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY7", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY8", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD, "ML_FMY9", TI_ENTER, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_PREV, "ML_FTP", TI_ENTER, SCR_ML_MODS, 0, 30, 380, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_BACK, "ML_FTB", TI_ENTER, SCR_ML_MAIN, 0, 320, 380, {MENU_ALIGN_CENTRE, 0}},
+         {MENUOPT_ML_NEXT, "ML_FTN", TI_ENTER, SCR_ML_MODS, 0, 500, 380, {MENU_ALIGN_LEFT, 0}},
+     }},
+    // the selected mod, its name the title
+    {"ML_FYHH",
+     SCR_ML_MODS,
+     0,
+     {
+         {MENUOPT_ML_MOD_ENABLED, "ML_FYE0", TI_OPTION, SCR_ML_MOD, 0, 60, 110, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_ML_MOD_PRIORITY, "ML_FYPR", TI_OPTION, SCR_ML_MOD, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_BACK, "ML_FTB", TI_ENTER, SCR_ML_MODS, 0, 490, 380, {MENU_ALIGN_LEFT, 0}},
      }},
 };

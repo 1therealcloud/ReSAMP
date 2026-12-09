@@ -42,6 +42,11 @@ public:
     {
         return ms_dirName;
     }
+    // mod loader: the game's folder, what SetDir's names are under (with a trailing separator)
+    static const char* GetRootDirectory()
+    {
+        return ms_rootDirName;
+    }
 
 private:
     static int32 ms_dualLayer;

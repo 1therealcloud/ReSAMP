@@ -9,6 +9,7 @@
 #include "../GUI/gui.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
+#include "../ModLoader/ModLoader.h"
 #include "../Objects/BreakObject.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
@@ -499,6 +500,9 @@ void Idle(void* param)
     // deviation: no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
 
     CTimer::Update();
+
+    // mod loader: the refresh asked for, before the world's processed and its render lists are built
+    CModLoader::Process();
 
     CSprite2d::InitPerFrame();
     CFont::InitPerFrame();

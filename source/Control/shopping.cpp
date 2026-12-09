@@ -21,6 +21,7 @@
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../ModLoader/DataMerge.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -87,7 +88,7 @@ void CShopping::LoadPrices(const char* pSectionName)
 
     CTimer::Suspend();
 
-    s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
+    s_native fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
 
     FindSectionInSection(fid, "prices", pSectionName);
 
@@ -152,7 +153,7 @@ void CShopping::LoadShop(const char* pShopName)
     ms_numItemsInShop = 0;
 
     // sa-mp: no "bought" wardrobe shop
-    s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
+    s_native fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
 
     FindSectionInSection(fid, "shops", pShopName);
 

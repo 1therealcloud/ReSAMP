@@ -61,7 +61,9 @@
 #include "TimeCycle.h"
 #include "World.h"
 #include "../Clothes/ClothesBuilder.h"
+#include "../ModLoader/ModStreaming.h"
 #include "zones.h"
+#include "../ModLoader/DataMerge.h"
 
 #include <new>
 
@@ -997,7 +999,8 @@ void LoadingScreenLoadingFile(const char* pFilename)
 rw::TexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
 {
     rw::TexDictionary* pTxd = NULL;
-    rw::Stream* pStream = StreamOpenFileRead(pFilename);
+    // mod loader: a mod's file of that name
+    rw::Stream* pStream = StreamOpenFileRead(CModStreaming::FindLevelFile(pFilename));
 
     if (pStream)
     {
@@ -1063,7 +1066,8 @@ void CFileLoader::LoadAtomicFile(const char* pFilename)
     rw::Stream* pStream;
     rw::Clump* pClump;
 
-    pStream = StreamOpenFileRead(pFilename);
+    // mod loader: a mod's file of that name
+    pStream = StreamOpenFileRead(CModStreaming::FindLevelFile(pFilename));
 
     if (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
     {
@@ -1082,7 +1086,8 @@ void CFileLoader::LoadClumpFile(const char* pFilename)
     rw::Stream* pStream;
     rw::Clump* pClump;
 
-    pStream = StreamOpenFileRead(pFilename);
+    // mod loader: a mod's file of that name
+    pStream = StreamOpenFileRead(CModStreaming::FindLevelFile(pFilename));
     while (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
     {
         pClump = rw::Clump::streamRead(pStream);
@@ -1130,7 +1135,7 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
     int32 index;
 
     s_native id;
-    id = CFileMgr::OpenFile(pFilename, "rb");
+    id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
 
     char strFilename[255];
     strcpy(strFilename, pFilename);
@@ -1500,7 +1505,8 @@ void CFileLoader::LoadCollisionFile(const char* pFilename, uint8 level)
     int32 iCollType;
     CColModel* pColModel;
 
-    fileId = CFileMgr::OpenFile(pFilename, "rb");
+    // mod loader: a mod's file of that name
+    fileId = CFileMgr::OpenFile(CModStreaming::FindLevelFile(pFilename), "rb");
 
     while (CFileMgr::Read(fileId, (char*)&tag, sizeof(ColTag)))
     {
@@ -1739,7 +1745,7 @@ void CObjectData::Initialise(char* pFilename, bool bReload)
     char* pLine;
 
     CFileMgr::SetDir("");
-    fid = CFileMgr::OpenFile(pFilename, "rb");
+    fid = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
 
     int32 nObjectIndex = 5;
 
@@ -2469,7 +2475,7 @@ void CFileLoader::LoadScene(const char* pFilename)
 
     gNumLoadedBuildings = 0;
 
-    id = CFileMgr::OpenFile(pFilename, "rb");
+    id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
 
     while ((pLine = LoadLine(id)) != NULL)
     {
@@ -2672,6 +2678,9 @@ void CStreaming::LoadCdDirectory()
         i++;
     }
 
+    // mod loader: the mods' streamed files, in place of the images' entries of the same name
+    CModStreaming::LoadCdDirectory();
+
     ms_lastImageRead = 0;
     ms_imageSize /= CDSTREAM_SECTOR_SIZE;
 }
@@ -2788,6 +2797,20 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
     }
 }
 
+void CVehicleModelInfo::ClearVehicleUpgrades()
+{
+    ms_linkedUpgrades.m_number = 0;
+    for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
+    {
+        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(i);
+        if (!pModelInfo || pModelInfo->GetModelType() != MI_TYPE_VEHICLE)
+            continue;
+        CVehicleModelInfo* pVehicleInfo = (CVehicleModelInfo*)pModelInfo;
+        for (size_t upgrade = 0; upgrade < sizeof(pVehicleInfo->m_upgradeModels) / sizeof(pVehicleInfo->m_upgradeModels[0]); upgrade++)
+            pVehicleInfo->m_upgradeModels[upgrade] = -1;
+    }
+}
+
 void CVehicleModelInfo::LoadVehicleUpgrades()
 {
     enum ModLoadingState
@@ -2805,7 +2828,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
     char* pToken;
     int32 i;
 
-    fd = CFileMgr::OpenFile("DATA\\CARMODS.DAT", "r");
+    fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CARMODS.DAT"), "r");
 
     for (i = 0; i < 4; i++)
         ms_numWheelUpgrades[i] = 0;
@@ -2913,7 +2936,7 @@ void CVehicleModelInfo::LoadVehicleColours()
     int32 num;
     int32 i;
 
-    fd = CFileMgr::OpenFile("DATA\\CARCOLS.DAT", "r");
+    fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CARCOLS.DAT"), "r");
 
     while (CFileMgr::ReadLine(fd, line, 1024))
     {
@@ -3154,7 +3177,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
         rw::TexDictionary::setCurrent(pCurrentTxd);
     }
 
-    fd = CFileMgr::OpenFile(pDatFilename, "r");
+    fd = CFileMgr::OpenFile(CModData::GetPath(pDatFilename), "r");
 
     while ((pLine = LoadLine(fd)) != NULL)
     {

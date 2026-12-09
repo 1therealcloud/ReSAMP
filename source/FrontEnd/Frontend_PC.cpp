@@ -29,6 +29,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../win/osw.h"
 #include "../win/win.h"
 #include "hud_colour.h"
+#include "../ModLoader/ModLoaderMenu.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -612,6 +613,26 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
                 InitialiseChangedLanguageSettings(false);
                 SaveSettings();
             }
+            break;
+        // mod loader: its menu's entries
+        case MENUOPT_ML_MODS:
+            if (CModLoaderMenu::OpenModsPage())
+                SwitchToNewScreen(SCR_ML_MODS);
+            break;
+        case MENUOPT_ML_MOD:
+            if (CModLoaderMenu::OpenModPage(CurrentOption))
+                SwitchToNewScreen(SCR_ML_MOD);
+            break;
+        case MENUOPT_ML_ENABLE_LOG:
+        case MENUOPT_ML_LOG_FLUSH:
+        case MENUOPT_ML_LOG_SIZE:
+        case MENUOPT_ML_REFRESH:
+        case MENUOPT_ML_AUTO_REFRESH:
+        case MENUOPT_ML_PREV:
+        case MENUOPT_ML_NEXT:
+        case MENUOPT_ML_MOD_ENABLED:
+        case MENUOPT_ML_MOD_PRIORITY:
+            CModLoaderMenu::ProcessOption(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction, LeftRight);
             break;
         default:
             action_done = false;
@@ -1786,8 +1807,9 @@ void CMenuManager::UserInput()
 
     for (int8 OptionLoop = 0; OptionLoop < NUM_MENU_ENTRIES; OptionLoop++)
     {
-        // an option the mouse can pick: not MENUOPT_NONE or a MENU_SUBTITLE
-        if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENUOPT_NONE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE)
+        // an option the mouse can pick: not MENUOPT_NONE or a MENU_SUBTITLE (mod loader: nor a skipped one)
+        if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENUOPT_NONE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE &&
+            !IsOptionSkipped(OptionLoop))
         {
             int32 text_size = CFont::GetStringWidth(TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true);
 
@@ -2032,7 +2054,8 @@ void CMenuManager::UserInput()
     if (LeftRight)
     {
         if (CurrentScreen == SCR_AUDIO || CurrentScreen == SCR_AUDIO_MP3 || CurrentScreen == SCR_DISPLAY || CurrentScreen == SCR_DISPLAY_ADVANCED ||
-            CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS)
+            CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS ||
+            CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD) // mod loader
         {
             switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
             {
@@ -2048,6 +2071,8 @@ void CMenuManager::UserInput()
                 case MENUOPT_DEFAULT:
                 case MENUOPT_SLIDER_LOD:
                 case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
+                case MENUOPT_ML_REFRESH: // mod loader: its buttons
+                case MENUOPT_ML_MODS:
                     break;
                 default:
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);

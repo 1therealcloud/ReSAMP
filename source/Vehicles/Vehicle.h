@@ -597,6 +597,17 @@ public:
     void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
 
+    // mod loader: CModStreaming's refresh takes the clump down before the model's files load again, and makes it again
+    // after; the remap, the upgrades and the number plate stay
+    struct CModRefresh
+    {
+        int16 remapTxdIndex;
+        int16 upgrades[NUM_VEHICLE_UPGRADES];
+        rw::Texture* pPlateTexture;
+    };
+    void DeleteRwObjectForRefresh(CModRefresh& saved);
+    void CreateRwObjectAfterRefresh(const CModRefresh& saved);
+
     int32 GetBaseVehicleType() const
     {
         return m_baseVehicleType;

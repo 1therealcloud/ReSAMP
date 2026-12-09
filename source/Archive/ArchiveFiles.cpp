@@ -1,5 +1,6 @@
 #include "ArchiveFiles.h"
 
+#include "../ModLoader/ModFiles.h"
 #include "../platform/platform.h"
 
 #include <SDL3/SDL.h>
@@ -132,6 +133,9 @@ static bool ArchiveIsReadMode(const char* mode)
 
 FILE* ArchiveFOpen(const char* path, const char* mode)
 {
+    // mod loader: priority is disk, then the archive, then mods, so a mod's file wins over both
+    if (const char* modPath = CModFiles::ResolveOpen(path, mode))
+        return PlatFOpen(modPath, mode);
     if (ArchiveIsReadMode(mode))
     {
         DWORD dwSize;
@@ -146,7 +150,10 @@ FILE* ArchiveFOpen(const char* path, const char* mode)
 
 SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode)
 {
-    if (ArchiveIsReadMode(mode))
+    // mod loader: a mod's file wins over the archive's and the disk's
+    if (const char* modPath = CModFiles::ResolveOpen(path, mode))
+        path = modPath;
+    else if (ArchiveIsReadMode(mode))
     {
         DWORD dwSize;
         const BYTE* pbData = ArchiveGetFile(path, &dwSize);

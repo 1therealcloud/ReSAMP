@@ -454,7 +454,13 @@ public:
     void SwitchToNewScreen(int8 newCurrentScreen);
     void CheckSliderMovement(int8 LeftRight);
     void InitialiseChangedLanguageSettings(bool ReInitControls);
+    // mod loader: a refresh's, the mods' new files taken: the menu's textures if they're loaded, and the gxt as a
+    // language change takes it
+    void ReloadTexturesForMods();
+    void ReloadTextForMods();
     uint8 GetNumberOfMenuOptions();
+    // mod loader: an entry the cursor passes over, not drawn: MENUOPT_SKIP or one the mod loader hides
+    bool IsOptionSkipped(int32 option);
     void SaveSettings();
     void DoGameResume();
     void LoadSettings();

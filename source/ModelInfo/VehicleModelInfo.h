@@ -304,6 +304,8 @@ public:
     virtual rw::Object* CreateInstance();
     static void LoadVehicleColours();
     static void LoadVehicleUpgrades();
+    // mod loader: every vehicle's upgrades and the links between them go, so carmods.dat can be read again
+    static void ClearVehicleUpgrades();
     using CClumpModelInfo::CreateInstance;
     virtual void SetAnimFile(const char* pName);
     virtual void ConvertAnimFileIndex();

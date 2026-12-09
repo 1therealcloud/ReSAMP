@@ -4569,6 +4569,39 @@ void CVehicle::RemoveAllUpgrades()
         m_upgrades[i] = -1;
 }
 
+void CVehicle::DeleteRwObjectForRefresh(CModRefresh& saved)
+{
+    saved.remapTxdIndex = m_newRemapTxdIndex != -1 ? m_newRemapTxdIndex : m_remapTxdIndex;
+    memcpy(saved.upgrades, m_upgrades, sizeof(saved.upgrades));
+    saved.pPlateTexture = pCustomPlateTexture;
+    pCustomPlateTexture = NULL;
+    DeleteRwObject();
+}
+
+void CVehicle::CreateRwObjectAfterRefresh(const CModRefresh& saved)
+{
+    // a hidden vehicle's clump is made all the same, its nodes need one
+    bool bVisible = m_nFlags.bIsVisible;
+    m_nFlags.bIsVisible = true;
+    SetModelIndex(m_nModelIndex);
+    m_nFlags.bIsVisible = bVisible;
+
+    // the plate it had, not the model's new one
+    CustomCarPlate_TextureDestroy();
+    pCustomPlateTexture = saved.pPlateTexture;
+    SetupSuspensionLines();
+
+    // PreRender takes the remap again once it's loaded, the colour stays
+    if (saved.remapTxdIndex != -1)
+    {
+        m_nVehicleFlags.bDontSetColourWhenRemapping = true;
+        SetRemapTexDictionary(saved.remapTxdIndex);
+    }
+
+    memcpy(m_upgrades, saved.upgrades, sizeof(m_upgrades));
+    SetupUpgradesAfterLoad();
+}
+
 void CVehicle::SetupUpgradesAfterLoad()
 {
     for (int32 i = 0; i < NUM_VEHICLE_UPGRADES; i++)

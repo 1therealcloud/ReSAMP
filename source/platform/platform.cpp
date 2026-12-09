@@ -1300,6 +1300,8 @@ bool PlatReadDirectory(PlatDirectory* directory, PlatDirectoryEntry* entry)
     directory->first = false;
     strcpy(entry->name, directory->data.cFileName);
     entry->isDirectory = (directory->data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    entry->size = entry->isDirectory ? 0 : ((uint64_t)directory->data.nFileSizeHigh << 32) | directory->data.nFileSizeLow;
+    entry->writeTime = ((uint64_t)directory->data.ftLastWriteTime.dwHighDateTime << 32) | directory->data.ftLastWriteTime.dwLowDateTime;
     return true;
 }
 
@@ -1315,6 +1317,16 @@ ePlatPathType PlatGetPathType(const char* path)
     if (attributes == INVALID_FILE_ATTRIBUTES)
         return PLAT_PATH_NONE;
     return (attributes & FILE_ATTRIBUTE_DIRECTORY) ? PLAT_PATH_DIRECTORY : PLAT_PATH_FILE;
+}
+
+bool PlatGetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime)
+{
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    if (!GetFileAttributesExA(path, GetFileExInfoStandard, &data))
+        return false;
+    *size = ((uint64_t)data.nFileSizeHigh << 32) | data.nFileSizeLow;
+    *writeTime = ((uint64_t)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
+    return true;
 }
 #else
 struct PlatDirectory
@@ -1345,7 +1357,11 @@ bool PlatReadDirectory(PlatDirectory* directory, PlatDirectoryEntry* entry)
     // d_type doesn't follow links, FindFirstFileA's attributes are the target's for a folder link
     char full[PLAT_MAX_PATH * 2];
     snprintf(full, sizeof(full), "%s/%s", directory->path, found->d_name);
-    entry->isDirectory = PlatGetPathType(full) == PLAT_PATH_DIRECTORY;
+    struct stat info;
+    bool bFound = stat(full, &info) == 0;
+    entry->isDirectory = bFound && S_ISDIR(info.st_mode);
+    entry->size = bFound && !entry->isDirectory ? (uint64_t)info.st_size : 0;
+    entry->writeTime = bFound ? (uint64_t)info.st_mtim.tv_sec * 1000000000 + (uint64_t)info.st_mtim.tv_nsec : 0;
     return true;
 }
 
@@ -1362,6 +1378,374 @@ ePlatPathType PlatGetPathType(const char* path)
     if (stat(PlatResolvePath(path, resolved, sizeof(resolved)), &info) != 0)
         return PLAT_PATH_NONE;
     return S_ISDIR(info.st_mode) ? PLAT_PATH_DIRECTORY : PLAT_PATH_FILE;
+}
+
+bool PlatGetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime)
+{
+    char resolved[PLAT_MAX_RESOLVED_PATH];
+    struct stat info;
+    if (stat(PlatResolvePath(path, resolved, sizeof(resolved)), &info) != 0)
+        return false;
+    *size = S_ISDIR(info.st_mode) ? 0 : (uint64_t)info.st_size;
+    *writeTime = (uint64_t)info.st_mtim.tv_sec * 1000000000 + (uint64_t)info.st_mtim.tv_nsec;
+    return true;
+}
+#endif
+
+// folder watchers
+
+#if defined(_WIN32)
+struct PlatDirectoryWatcher
+{
+    HANDLE directory;
+    HANDLE stop; // manual reset: once set, every wait stops
+    OVERLAPPED overlapped;
+    bool reading; // a ReadDirectoryChangesW is pending
+    // the folder's, to tell a folder's own changes
+    wchar_t path[PLAT_MAX_PATH * 2];
+    size_t pathLength;
+    // FILE_NOTIFY_INFORMATION records, dword aligned; 64 kb at most for a folder on the network
+    DWORD changes[16384];
+};
+
+static const DWORD WATCH_FILTER =
+    FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_CREATION;
+
+PlatDirectoryWatcher* PlatOpenDirectoryWatcher(const char* path)
+{
+    PlatDirectoryWatcher* watcher = new PlatDirectoryWatcher;
+    memset(&watcher->overlapped, 0, sizeof(watcher->overlapped));
+    watcher->reading = false;
+    int length = MultiByteToWideChar(CP_ACP, 0, path, -1, watcher->path, PLAT_MAX_PATH * 2);
+    watcher->pathLength = length > 0 ? (size_t)length - 1 : 0;
+    watcher->directory = CreateFileA(path, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+                                     FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL);
+    watcher->stop = CreateEventA(NULL, TRUE, FALSE, NULL);
+    watcher->overlapped.hEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
+    if (length <= 0 || watcher->directory == INVALID_HANDLE_VALUE || !watcher->stop || !watcher->overlapped.hEvent)
+    {
+        PlatCloseDirectoryWatcher(watcher);
+        return NULL;
+    }
+    return watcher;
+}
+
+// a folder's FILE_ACTION_MODIFIED is its times changing with its entries, which come themselves
+static bool IsFolderModified(const PlatDirectoryWatcher* watcher, const FILE_NOTIFY_INFORMATION* info)
+{
+    if (info->Action != FILE_ACTION_MODIFIED)
+        return false;
+    wchar_t full[PLAT_MAX_PATH * 4];
+    size_t nameLength = info->FileNameLength / sizeof(WCHAR);
+    if (watcher->pathLength + 1 + nameLength >= sizeof(full) / sizeof(full[0]))
+        return false;
+    memcpy(full, watcher->path, watcher->pathLength * sizeof(wchar_t));
+    full[watcher->pathLength] = L'\\';
+    memcpy(full + watcher->pathLength + 1, info->FileName, nameLength * sizeof(wchar_t));
+    full[watcher->pathLength + 1 + nameLength] = L'\0';
+    DWORD attributes = GetFileAttributesW(full);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+}
+
+ePlatWatchResult PlatWaitDirectoryWatcher(PlatDirectoryWatcher* watcher, int32_t timeoutMs, PlatDirectoryChangeCallback callback, void* userdata)
+{
+    if (WaitForSingleObject(watcher->stop, 0) == WAIT_OBJECT_0)
+        return PLAT_WATCH_STOPPED;
+    // the system keeps what changes between two reads
+    if (!watcher->reading)
+    {
+        DWORD unused = 0;
+        ResetEvent(watcher->overlapped.hEvent);
+        if (!ReadDirectoryChangesW(watcher->directory, watcher->changes, sizeof(watcher->changes), TRUE, WATCH_FILTER, &unused, &watcher->overlapped, NULL))
+            return PLAT_WATCH_FAILED;
+        watcher->reading = true;
+    }
+
+    // the stop first, it wins over changes
+    HANDLE handles[2] = {watcher->stop, watcher->overlapped.hEvent};
+    DWORD waited = WaitForMultipleObjects(2, handles, FALSE, timeoutMs < 0 ? INFINITE : (DWORD)timeoutMs);
+    if (waited == WAIT_TIMEOUT)
+        return PLAT_WATCH_TIMEOUT;
+    if (waited == WAIT_OBJECT_0)
+        return PLAT_WATCH_STOPPED;
+    if (waited != WAIT_OBJECT_0 + 1)
+        return PLAT_WATCH_FAILED;
+
+    DWORD bytes = 0;
+    BOOL completed = GetOverlappedResult(watcher->directory, &watcher->overlapped, &bytes, FALSE);
+    watcher->reading = false;
+    if (!completed)
+    {
+        if (GetLastError() != ERROR_NOTIFY_ENUM_DIR)
+            return PLAT_WATCH_FAILED;
+        bytes = 0;
+    }
+    // more than the buffer holds
+    if (bytes == 0)
+    {
+        callback(userdata, NULL);
+        return PLAT_WATCH_CHANGES;
+    }
+
+    const BYTE* record = (const BYTE*)watcher->changes;
+    for (;;)
+    {
+        const FILE_NOTIFY_INFORMATION* info = (const FILE_NOTIFY_INFORMATION*)record;
+        if (!IsFolderModified(watcher, info))
+        {
+            char name[PLAT_MAX_PATH * 4];
+            int length = WideCharToMultiByte(CP_ACP, 0, info->FileName, (int)(info->FileNameLength / sizeof(WCHAR)), name, (int)sizeof(name) - 1, NULL, NULL);
+            if (length > 0)
+            {
+                name[length] = '\0';
+                for (char* c = name; *c; c++)
+                {
+                    if (*c == '\\')
+                        *c = '/';
+                }
+                callback(userdata, name);
+            }
+            else
+                callback(userdata, NULL);
+        }
+        if (!info->NextEntryOffset)
+            break;
+        record += info->NextEntryOffset;
+    }
+    return PLAT_WATCH_CHANGES;
+}
+
+void PlatStopDirectoryWatcher(PlatDirectoryWatcher* watcher)
+{
+    SetEvent(watcher->stop);
+}
+
+void PlatCloseDirectoryWatcher(PlatDirectoryWatcher* watcher)
+{
+    if (watcher->reading)
+    {
+        // the read writes into the watcher until it's cancelled
+        DWORD bytes = 0;
+        CancelIoEx(watcher->directory, &watcher->overlapped);
+        GetOverlappedResult(watcher->directory, &watcher->overlapped, &bytes, TRUE);
+    }
+    if (watcher->directory != INVALID_HANDLE_VALUE)
+        CloseHandle(watcher->directory);
+    if (watcher->overlapped.hEvent)
+        CloseHandle(watcher->overlapped.hEvent);
+    if (watcher->stop)
+        CloseHandle(watcher->stop);
+    delete watcher;
+}
+#elif defined(__linux__)
+#include <algorithm>
+#include <poll.h>
+#include <sys/eventfd.h>
+#include <sys/inotify.h>
+
+struct PlatDirectoryWatcher
+{
+    int notify; // the inotify instance
+    int stop;   // an eventfd, readable once stopped
+    std::string path;
+    // the watched folders by their watch, with their paths in the folder ("" for itself)
+    std::unordered_map<int, std::string> folders;
+    bool scanned; // the subfolders are watched from the first wait, on the waiting thread
+};
+
+static const uint32_t WATCH_EVENTS = IN_CREATE | IN_DELETE | IN_MODIFY | IN_ATTRIB | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF | IN_ONLYDIR;
+// folders this deep at most (a link back up stops there)
+static const int WATCH_MAX_DEPTH = 32;
+
+// a folder and its subfolders, links followed as PlatReadDirectory does
+static void WatchFolder(PlatDirectoryWatcher* watcher, const std::string& relPath, int depth)
+{
+    std::string full = relPath.empty() ? watcher->path : watcher->path + "/" + relPath;
+    int wd = inotify_add_watch(watcher->notify, full.c_str(), WATCH_EVENTS);
+    if (wd < 0)
+        return;
+    watcher->folders[wd] = relPath;
+    if (depth >= WATCH_MAX_DEPTH)
+        return;
+
+    DIR* dir = opendir(full.c_str());
+    if (!dir)
+        return;
+    while (struct dirent* found = readdir(dir))
+    {
+        if (!strcmp(found->d_name, ".") || !strcmp(found->d_name, ".."))
+            continue;
+        bool isDirectory = found->d_type == DT_DIR;
+        if (found->d_type == DT_LNK || found->d_type == DT_UNKNOWN)
+        {
+            struct stat info;
+            isDirectory = stat((full + "/" + found->d_name).c_str(), &info) == 0 && S_ISDIR(info.st_mode);
+        }
+        if (isDirectory)
+            WatchFolder(watcher, relPath.empty() ? std::string(found->d_name) : relPath + "/" + found->d_name, depth + 1);
+    }
+    closedir(dir);
+}
+
+// a folder moved away and its subfolders
+static void UnwatchFolder(PlatDirectoryWatcher* watcher, const std::string& relPath)
+{
+    for (auto it = watcher->folders.begin(); it != watcher->folders.end();)
+    {
+        const std::string& path = it->second;
+        if (path.compare(0, relPath.size(), relPath) == 0 && (path.size() == relPath.size() || path[relPath.size()] == '/'))
+        {
+            inotify_rm_watch(watcher->notify, it->first);
+            it = watcher->folders.erase(it);
+        }
+        else
+            ++it;
+    }
+}
+
+PlatDirectoryWatcher* PlatOpenDirectoryWatcher(const char* path)
+{
+    char resolved[PLAT_MAX_RESOLVED_PATH];
+    path = PlatResolvePath(path, resolved, sizeof(resolved));
+    int notify = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+    if (notify < 0)
+        return NULL;
+    int stop = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+    int wd = stop >= 0 ? inotify_add_watch(notify, path, WATCH_EVENTS) : -1;
+    if (wd < 0)
+    {
+        if (stop >= 0)
+            close(stop);
+        close(notify);
+        return NULL;
+    }
+    PlatDirectoryWatcher* watcher = new PlatDirectoryWatcher;
+    watcher->notify = notify;
+    watcher->stop = stop;
+    watcher->path = path;
+    watcher->folders[wd] = "";
+    watcher->scanned = false;
+    return watcher;
+}
+
+ePlatWatchResult PlatWaitDirectoryWatcher(PlatDirectoryWatcher* watcher, int32_t timeoutMs, PlatDirectoryChangeCallback callback, void* userdata)
+{
+    if (!watcher->scanned)
+    {
+        watcher->scanned = true;
+        WatchFolder(watcher, "", 0);
+    }
+
+    // the stop first, it wins over changes
+    struct pollfd fds[2] = {{watcher->stop, POLLIN, 0}, {watcher->notify, POLLIN, 0}};
+    int ready = poll(fds, 2, timeoutMs < 0 ? -1 : timeoutMs);
+    if (ready < 0)
+        return errno == EINTR ? PLAT_WATCH_TIMEOUT : PLAT_WATCH_FAILED;
+    if (ready == 0)
+        return PLAT_WATCH_TIMEOUT;
+    if (fds[0].revents)
+        return PLAT_WATCH_STOPPED;
+    if (fds[1].revents & (POLLERR | POLLNVAL))
+        return PLAT_WATCH_FAILED;
+
+    alignas(struct inotify_event) char buffer[16384];
+    bool gone = false;
+    for (;;)
+    {
+        // until there's nothing left (EAGAIN)
+        ssize_t length = read(watcher->notify, buffer, sizeof(buffer));
+        if (length <= 0)
+            break;
+        for (const char* p = buffer; p < buffer + length;)
+        {
+            const struct inotify_event* event = (const struct inotify_event*)p;
+            p += sizeof(struct inotify_event) + event->len;
+
+            if (event->mask & IN_Q_OVERFLOW)
+            {
+                // changes were lost, folders made meanwhile too
+                callback(userdata, NULL);
+                WatchFolder(watcher, "", 0);
+                continue;
+            }
+            auto it = watcher->folders.find(event->wd);
+            if (it == watcher->folders.end())
+                continue;
+            if (event->mask & IN_IGNORED)
+            {
+                gone = gone || it->second.empty();
+                watcher->folders.erase(it);
+                continue;
+            }
+            // a subfolder's going comes from its parent
+            if (event->mask & (IN_DELETE_SELF | IN_MOVE_SELF))
+            {
+                gone = gone || it->second.empty();
+                continue;
+            }
+            if (!event->len)
+                continue;
+
+            std::string relPath = it->second.empty() ? std::string(event->name) : it->second + "/" + event->name;
+            if (event->mask & IN_ISDIR)
+            {
+                // a folder's own times
+                if (event->mask & IN_ATTRIB)
+                    continue;
+                if (event->mask & IN_MOVED_FROM)
+                    UnwatchFolder(watcher, relPath);
+                if (event->mask & (IN_CREATE | IN_MOVED_TO))
+                    WatchFolder(watcher, relPath, (int)std::count(relPath.begin(), relPath.end(), '/') + 1);
+            }
+            callback(userdata, relPath.c_str());
+        }
+    }
+    if (gone)
+    {
+        callback(userdata, NULL);
+        return PLAT_WATCH_FAILED;
+    }
+    return PLAT_WATCH_CHANGES;
+}
+
+void PlatStopDirectoryWatcher(PlatDirectoryWatcher* watcher)
+{
+    uint64_t one = 1;
+    ssize_t written = write(watcher->stop, &one, sizeof(one));
+    (void)written;
+}
+
+void PlatCloseDirectoryWatcher(PlatDirectoryWatcher* watcher)
+{
+    close(watcher->notify);
+    close(watcher->stop);
+    delete watcher;
+}
+#else
+#pragma todo("folder watchers off windows and linux")
+PlatDirectoryWatcher* PlatOpenDirectoryWatcher(const char* path)
+{
+    (void)path;
+    return NULL;
+}
+
+ePlatWatchResult PlatWaitDirectoryWatcher(PlatDirectoryWatcher* watcher, int32_t timeoutMs, PlatDirectoryChangeCallback callback, void* userdata)
+{
+    (void)watcher;
+    (void)timeoutMs;
+    (void)callback;
+    (void)userdata;
+    return PLAT_WATCH_FAILED;
+}
+
+void PlatStopDirectoryWatcher(PlatDirectoryWatcher* watcher)
+{
+    (void)watcher;
+}
+
+void PlatCloseDirectoryWatcher(PlatDirectoryWatcher* watcher)
+{
+    (void)watcher;
 }
 #endif
 

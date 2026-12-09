@@ -22,4 +22,7 @@ public:
     uint8 GetSoundLoadingStatus(uint16 BankID, uint16 SoundID, int16 BankSlotID);
     void LoadSoundBank(uint16 BankID, int16 BankSlotID);
     void LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID);
+    // mod loader: CModAudio's waves changed. The reads on their way end, the banks are built again, and the slots
+    // holding a changed bank have their sounds stopped and load it again (std.bank's ReloadBankSlot)
+    void ReloadModBanks();
 };

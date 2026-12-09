@@ -60,6 +60,7 @@
 
 // gbModelViewer
 #include "../FrontEnd/Frontend.h"
+#include "../ModLoader/DataMerge.h"
 
 // defined last to first of the original's .bss (c37fec-c3804c): the precompiled header lays out the last defined first
 CTrainNode* pTrackNodes[TTYPE_NUMBEROFTHEM];
@@ -212,7 +213,7 @@ void CTrain::ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNode
         // Give LoadFile room for its terminating NUL. The original parser assumed every
         // line ended in '\n'; the intentionally empty optional track files contain just "0".
         pFileBuffer = new uint8[TRAIN_TRACK_FILE_BUFFER_SIZE + 1];
-        nFileSize = CFileMgr::LoadFile(pFileName, pFileBuffer, TRAIN_TRACK_FILE_BUFFER_SIZE, "rb");
+        nFileSize = CFileMgr::LoadFile(CModData::GetPath(pFileName), pFileBuffer, TRAIN_TRACK_FILE_BUFFER_SIZE, "rb");
         *pNumTrackNodes = 0;
         *pTotalLengthOfTrack = 0.0f;
 

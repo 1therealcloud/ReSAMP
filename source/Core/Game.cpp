@@ -126,6 +126,7 @@
 #include "SurfaceTable.h"
 #include "inifile.h"
 #include "references.h"
+#include "../ModLoader/DataMerge.h"
 
 #include <new>
 #include <stdio.h>
@@ -1094,7 +1095,7 @@ void cHandlingDataMgr::LoadHandlingData()
     s_native fid;
 
     CFileMgr::SetDir("DATA");
-    fid = CFileMgr::OpenFile("HANDLING.CFG", "rb");
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\HANDLING.CFG", "HANDLING.CFG"), "rb");
     CFileMgr::SetDir("");
 
     int veh;
@@ -1641,7 +1642,7 @@ void CPedStats::LoadPedStats()
 
     ePedStats CurrentPedStat = PEDSTAT_NUM; // unused
 
-    fid = CFileMgr::OpenFile("DATA\\PEDSTATS.DAT", "r");
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\PEDSTATS.DAT"), "r");
 
     uint32 i = 0;
     for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
@@ -1681,7 +1682,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     char* pLine;
 
     CFileMgr::SetDir("DATA");
-    fid = CFileMgr::OpenFile("TIMECYC.DAT", "rb");
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\TIMECYC.DAT", "TIMECYC.DAT"), "rb");
     CFileMgr::SetDir("");
 
     for (i = 0; i < NUM_TIMECYCLE_WEATHERS; i++)
@@ -1938,7 +1939,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
     CAnimManager::AnimAssocDefinition* pDef;
 
     CFileMgr::SetDir("");
-    fid = CFileMgr::OpenFile("DATA\\ANIMGRP.DAT", "rb");
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\ANIMGRP.DAT"), "rb");
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -2093,7 +2094,7 @@ void CStreaming::ReadIniFile()
     char* pToken2;
     bool memFound = false;
 
-    s_native fid = CFileMgr::OpenFile("stream.ini", "r");
+    s_native fid = CFileMgr::OpenFile(CModData::GetPath("stream.ini"), "r");
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -2215,7 +2216,7 @@ void CWeaponInfo::LoadWeaponData()
     int32 nFlags;
     float fSpeed, fRadius, fLifeSpan, fSpread;
 
-    s_native fid = CFileMgr::OpenFile("DATA\\WEAPON.DAT", "rb");
+    s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\WEAPON.DAT"), "rb");
 
     for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
     {
@@ -2446,7 +2447,7 @@ void CTaskSimpleFight::LoadMeleeData()
     float fGroundLoop;
     CVector vecHitLevel;
 
-    s_native fid = CFileMgr::OpenFile("DATA\\melee.dat", "rb");
+    s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\melee.dat"), "rb");
     char* pLine;
 
     int32 nCurrentCombo = 0;

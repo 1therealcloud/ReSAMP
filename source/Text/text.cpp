@@ -5,6 +5,8 @@
 #include "../Core/KeyGen.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
+#include "../ModLoader/ModFiles.h"
+#include "../ModLoader/ModLoader.h"
 #include "../Network/nethooks.h" // sa-mp
 #include "messages.h"
 
@@ -367,12 +369,20 @@ char* CText::Get(const char* Ident)
     bool Found = false;
     char ErrorString[GXT_ERROR_STRING_LENGTH];
 
+    // mod loader: its menu's ML_ texts, no gxt has them
+    if (char* pModLoaderText = CModLoader::GetText(Ident))
+        return pModLoaderText;
+
     if (Ident[0] == ' ' || Ident[0] == 0)
     {
         sprintf(ErrorString, "");
         memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
         return GxtErrorString;
     }
+
+    // mod loader: the mods' fxt texts, ahead of sa-mp's as the original's text hook went in after sa-mp's
+    if (const char* pFxtText = CModFiles::GetText(Ident))
+        return (char*)pFxtText;
 
     // sa-mp: SAMPxxx keys are the shown server menu's raw text
     if (char* pMenuText = NetHook_MenuText(Ident))
