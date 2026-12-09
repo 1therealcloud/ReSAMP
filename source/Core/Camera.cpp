@@ -7228,6 +7228,11 @@ void CCam::Process()
         TheCamera.m_bResetOldMatrix = true;
     }
 
+    if (Mode != MODE_BEHINDCAR && Mode != MODE_CAM_ON_A_STRING && Mode != MODE_BEHINDBOAT && Mode != MODE_1STPERSON)
+    {
+        CPostEffects::SpeedFXDisableForThisFrame();
+    }
+
     gbFirstPersonRunThisFrame = false;
 
     switch (Mode)
@@ -10445,6 +10450,8 @@ void CCamera::CamControl()
     }
     else if ((m_bObbeCinematicCarCamOn) && (CanTryObbeCam == true))
     {
+        CPostEffects::SpeedFXDisableForThisFrame();
+
         if (pTargetEntity->GetIsTypeVehicle())
         {
             int32 vehicleType = ((CVehicle*)pTargetEntity)->GetVehicleType();

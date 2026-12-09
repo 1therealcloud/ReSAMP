@@ -118,14 +118,59 @@ uint16 pe_indexCopy[6] = {0, 1, 2, 0, 2, 3};
 
 bool CPostEffects::m_bColorEnable = true;
 
+int32 CPostEffects::m_SpeedFXAlpha = 36;
+bool CPostEffects::m_bSpeedFXUserFlagCurrentFrame = true;
+float CPostEffects::m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+
 struct fxSpeedSettings
 {
+    float fSpeedThreshHold;
     int nLoops;
+    int nShift;
+    int nShake;
 };
 
 fxSpeedSettings FX_SPEED_VARS[7] = {
-    {1}, {2}, {3}, {3}, {4}, {4}, {5},
+    {0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
 };
+
+// the speed SpeedFX runs at this frame, 0 for none: the manual speed, a car's nos boost or the player vehicle's speed
+static float GetSpeedFXSpeedForThisFrame()
+{
+    if (!CPostEffects::m_bSpeedFXUserFlagCurrentFrame)
+        return 0.0f;
+
+    if (CPostEffects::m_fSpeedFXManualSpeedCurrentFrame != 0.0f)
+        return CPostEffects::m_fSpeedFXManualSpeedCurrentFrame;
+
+    CVehicle* pVehicle = FindPlayerVehicle();
+    if (!pVehicle)
+        return 0.0f;
+
+    switch (pVehicle->GetVehicleType())
+    {
+        case VEHICLE_TYPE_PLANE:
+        case VEHICLE_TYPE_HELI:
+        case VEHICLE_TYPE_BOAT:
+        case VEHICLE_TYPE_TRAIN:
+            return 0.0f;
+        case VEHICLE_TYPE_CAR:
+        {
+            CAutomobile* pCar = (CAutomobile*)pVehicle;
+            if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0f)
+            {
+                float fFwdSpeed = DotProduct(pCar->m_vecMoveSpeed, pCar->GetMatrix().GetForward());
+                if (fFwdSpeed > 0.2f)
+                    return MIN(fFwdSpeed * (pCar->GetGasPedal() + 1.0f) * 2.0f, 1.0f);
+            }
+            break;
+        }
+        default:
+            break;
+    }
+
+    return FindPlayerSpeed().Magnitude();
+}
 
 static int32 hpX[NUM_HEAT_HAZE_PARTICLES];
 static int32 hpY[NUM_HEAT_HAZE_PARTICLES];
@@ -452,7 +497,9 @@ void CPostEffects::Render()
 
     // optimisation: the frame is copied only for the effects that sample it, the colour filter blends without it
     bool bUnderWater = m_waterEnable || CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness();
-    if (m_bNightVision || m_bInfraredVision || m_bRadiosity || bUnderWater)
+    float fSpeedFX = GetSpeedFXSpeedForThisFrame();
+    bool bSpeedFX = fSpeedFX >= FX_SPEED_VARS[0].fSpeedThreshHold;
+    if (m_bNightVision || m_bInfraredVision || m_bRadiosity || bUnderWater || bSpeedFX)
     {
         Scene.camera->endUpdate();
         rw::Raster::pushContext(pRasterFrontBuffer);
@@ -534,7 +581,10 @@ void CPostEffects::Render()
     if (m_bColorEnable)
         ColourFilter(col, col2);
 
-    // sa-mp: no speed fx at all, nos blur included
+    if (bSpeedFX)
+        SpeedFX(fSpeedFX);
+    m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+    m_bSpeedFXUserFlagCurrentFrame = true;
 
     if (m_bNightVision)
     {
@@ -1276,6 +1326,115 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+}
+
+void CPostEffects::SpeedFX(float speed)
+{
+    bool bLeftView = false;
+    bool bRightView = false;
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+        bLeftView = true;
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_RIGHT)
+        bRightView = true;
+    // the counts stay 0, which returns below
+    int32 fxLoop = 0, shift = 0, speedFXShake = 0;
+
+    for (int32 i = 6; i >= 0; i--)
+    {
+        if (speed >= FX_SPEED_VARS[i].fSpeedThreshHold)
+        {
+            fxLoop = FX_SPEED_VARS[i].nLoops;
+            shift = FX_SPEED_VARS[i].nShift;
+            speedFXShake = FX_SPEED_VARS[i].nShake;
+            break;
+        }
+    }
+
+    if (bLeftView || bRightView)
+    {
+        shift = shift / 2;
+        speedFXShake = 0;
+    }
+
+    if (fxLoop <= 0)
+        return;
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+
+    float fU1Rand = 0.0f;
+    float fV1Rand = 0.0f;
+    float fU2Rand = 0.0f;
+    float fV2Rand = 0.0f;
+    if (speedFXShake > 0)
+    {
+        float fShakeTweak = 250.0f;
+        float fShakeRange = speedFXShake / fShakeTweak;
+        float fShakeRangeU = fShakeRange * ms_imf.fFrontBufferU2;
+        float fShakeRangeV = fShakeRange * ms_imf.fFrontBufferV2;
+        fU1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeU);
+        fV1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeV);
+        fU2Rand = fU1Rand;
+        fV2Rand = fV1Rand;
+    }
+
+    float fShiftTweak = 400.0f;
+    float fShiftU = shift * ms_imf.fFrontBufferU2 / fShiftTweak;
+    float fShiftV = shift * ms_imf.fFrontBufferV2 / fShiftTweak;
+    float fv1uShift = fShiftU;
+    float fv1vShift = fShiftV;
+    float fv2uShift = -fShiftU;
+    float fv2vShift = fShiftV;
+    float fv3uShift = -fShiftU;
+    float fv3vShift = -fShiftV;
+    float fv4uShift = fShiftU;
+    float fv4vShift = -fShiftV;
+
+    for (int32 i = 0; i < fxLoop; i++)
+    {
+        if (bLeftView)
+        {
+            fU1Rand = 0.0f;
+            fU2Rand = 0.0f;
+            fV1Rand = 0.0f;
+            fV2Rand = 0.0f;
+            fv1vShift = 0.0f;
+            fv2uShift = 0.0f;
+            fv2vShift = 0.0f;
+            fv3uShift = 0.0f;
+            fv3vShift = 0.0f;
+            fv4vShift = 0.0f;
+        }
+        if (bRightView)
+        {
+            fU1Rand = 0.0f;
+            fU2Rand = 0.0f;
+            fV1Rand = 0.0f;
+            fV2Rand = 0.0f;
+            fv1uShift = 0.0f;
+            fv1vShift = 0.0f;
+            fv2vShift = 0.0f;
+            fv3vShift = 0.0f;
+            fv4uShift = 0.0f;
+            fv4vShift = 0.0f;
+        }
+
+        DrawQuadSetUVs(ms_imf.fFrontBufferU1 + fv1uShift + fU1Rand, ms_imf.fFrontBufferV1 + fv1vShift + fV1Rand, ms_imf.fFrontBufferU2 + fv2uShift - fU2Rand,
+                       ms_imf.fFrontBufferV1 + fv2vShift + fV1Rand, ms_imf.fFrontBufferU2 + fv3uShift - fU2Rand, ms_imf.fFrontBufferV2 + fv3vShift - fV2Rand,
+                       ms_imf.fFrontBufferU1 + fv4uShift + fU1Rand, ms_imf.fFrontBufferV2 + fv4vShift - fV2Rand);
+        DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 255, 255, 255, m_SpeedFXAlpha, pRasterFrontBuffer);
+        fv1uShift += fShiftU;
+        fv1vShift += fShiftV;
+        fv2uShift -= fShiftU;
+        fv2vShift += fShiftV;
+        fv3uShift -= fShiftU;
+        fv3vShift -= fShiftV;
+        fv4uShift += fShiftU;
+        fv4vShift -= fShiftV;
+    }
+
+    DrawQuadSetDefaultUVs();
+    ImmediateModeRenderStatesReStore();
 }
 
 void CPostEffects::FilterFX_StoreAndSetDayNightBalance()

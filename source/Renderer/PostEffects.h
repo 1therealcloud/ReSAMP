@@ -148,6 +148,24 @@ private:
     static bool m_bColorEnable;
 
 public:
+    static int32 m_SpeedFXAlpha;
+    static bool m_bSpeedFXUserFlagCurrentFrame;
+    static float m_fSpeedFXManualSpeedCurrentFrame;
+    static void SpeedFXDisableForThisFrame()
+    {
+        m_bSpeedFXUserFlagCurrentFrame = false;
+    }
+    // PC's clamps to 1 as well, where Android's only clamps below
+    static void SpeedFXManualSpeedForThisFrame(float fSpeed)
+    {
+        if (fSpeed < 0.0f)
+            m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+        else if (fSpeed > 1.0f)
+            m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
+        else
+            m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
+    }
+    static void SpeedFX(float speed);
     static rw::RGBA m_NightVisionMainCol;
     static int32 m_NightVisionGrainStrength;
     static rw::RGBA m_InfraredVisionCol;
