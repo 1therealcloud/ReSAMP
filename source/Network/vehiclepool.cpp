@@ -382,9 +382,11 @@ void CNetVehiclePool::Process()
             continue;
         }
 
+        // sa-mp: 02bf IS_CAR_IN_WATER, the rest of its processing is skipped
         if (pVehicle->GetVehicleType() != VEHICLE_TYPE_BOAT && pVehicle->m_nPhysicalFlags.bIsInWater && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE)
         {
             SendDestroyNotification((uint16)i);
+            continue;
         }
 
         if (pVehicle->pDriver)
@@ -395,7 +397,9 @@ void CNetVehiclePool::Process()
 
         // unoccupied sync, at most 3 vehicles a frame, each every 100ms
         bool bTowedTrailer = IsTrailerVehicleModel(pVehicle->GetModelIndex()) && pVehicle->m_pTowingVehicle;
-        if (pLocal && !pVehicle->pDriver && !bTowedTrailer && iUnoccupiedSent < 3 && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE &&
+        // sa-mp: every vehicle the local ped isn't in, a remote driven one clears the unoccupied flags
+        bool bLocalInside = pLocalPed && pLocalPed->m_nPedFlags.bInVehicle && pLocalPed->m_pMyVehicle == pVehicle;
+        if (pLocal && !bLocalInside && !bTowedTrailer && iUnoccupiedSent < 3 && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE &&
             pLocal->ProcessUnoccupiedSync((uint16)i, pVehicle))
         {
             nv->dwLastUnoccupiedSync = PlatGetTickCount();
