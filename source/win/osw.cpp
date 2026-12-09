@@ -3144,8 +3144,11 @@ static int GameMain(void* instance)
 
                 case GS_PLAYING_GAME:
                 {
-                    float cycles = (float)CTimer::GetCurrentTimeInCycles();
-                    float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
+                    // since the last frame began, on a clock of its own: the game's stands still in the menu, which
+                    // ran it uncapped
+                    static uint64 s_frameStartNs;
+                    uint64 nowNs = SDL_GetTicksNS();
+                    float ms = (float)(nowNs - s_frameStartNs) / 1000000.0f;
 
                     if (bRWInitialised)
                     {
@@ -3161,6 +3164,7 @@ static int GameMain(void* instance)
                         float period = fps > 0.0f ? 1000.0f / fps : 0.0f;
                         if (period <= ms)
                         {
+                            s_frameStartNs = nowNs;
                             RsEventHandler(rsIDLE, (void*)TRUE);
                             // frames that don't centre the cursor (menu, chat, dialogs) let it go
                             // deviation: only after a few, so a single one doesn't drop and retake the grab
