@@ -14,7 +14,6 @@
 #include "nethooks.h"
 #include "playerpool.h"
 #include "vehiclepool.h"
-#include <tracy/Tracy.hpp>
 
 // MoveObject rotation is only used when all three components are above this
 #define OBJECT_MOTION_ROTATION_SENTINEL (-999.0f)
@@ -372,7 +371,6 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
 // as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
-    ZoneScoped;
     for (int i = 0; i <= m_iLastObjectId; i++)
     {
         if (!m_bObjectSlotState[i])

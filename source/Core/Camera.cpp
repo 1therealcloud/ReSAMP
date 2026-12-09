@@ -96,7 +96,6 @@
 // on gHCM and persistantLampPostPosBirdy (cmk2's measure; see gHCM's notes)
 #include "../Network/nethooks.h" // sa-mp
 #include "Globals.h"
-#include <tracy/Tracy.hpp>
 // the movie tool's table, the first of this file's .data (8cc318): 28 symbols ahead of every key of this file's own
 // (gHandShaker, gHCM, persistantLampPostPosBirdy, ProcessArrestCamOne's literal), which removing 11 declarations (22
 // symbols) PC has nothing of from mblur.h, PostEffects.h, TaskPlayer.h, Boat.h and train.h pays down to +6 (TheText,
@@ -314,9 +313,7 @@ static TweakFloat M16_1STPERSON_ROTATETHEHELI_SPEED = 0.1f;
 static TweakFloat M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE = 7.0f;
 static TweakFloat fCameraNearClipMult = 0.15f;
 
-
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
-
 
 extern int32 gLastFrameProcessedDWCineyCam;
 extern bool gbExitCam[9];
@@ -10927,7 +10924,6 @@ void CCamera::CamControl()
 // interpolating is a static (8ccf20, 1.3) and PC clears a flag of its own (b70143) when it isn't interpolating
 void CCamera::Process()
 {
-    ZoneScoped;
     ResetMadeInvisibleObjects();
 
     CVector Right;

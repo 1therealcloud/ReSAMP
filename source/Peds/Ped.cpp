@@ -116,7 +116,6 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 #include "../Core/Main.h"
-#include <tracy/Tracy.hpp>
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
@@ -273,7 +272,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     m_PedWeaponAudioEntity.Initialise(this);
     m_PedAudioEntity.Initialise(this);
 
-
     m_nCurrentWeapon = WEAPONSLOT_TYPE_UNARMED;
     m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
     m_eDelayedWeapon = WEAPONTYPE_UNIDENTIFIED;
@@ -305,8 +303,6 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     WeaponModelInHand = -1;
 
     BleedingFrames = 0;
-
-
 
     m_pWeaponClump = NULL;
     m_pWeaponFlashFrame = NULL;
@@ -1222,7 +1218,6 @@ void CPed::ProcessBuoyancy()
 
 void CPed::ProcessControl()
 {
-    ZoneScoped;
     m_PedAudioEntity.Service();
 
     if (IsPlayer())
@@ -1995,7 +1990,6 @@ void CPed::PlayFootSteps()
             leftFootLanded += 0.2f;
             rightFootLanded += 0.2f;
         }
-
 
         if (bThisPedIsSkater)
         {
@@ -3196,7 +3190,6 @@ void CPed::PreRenderAfterTest()
 
 void CPed::Render()
 {
-    ZoneScoped;
     uint32 alphaTestRef = 1;
     if (IsPlayer())
     {

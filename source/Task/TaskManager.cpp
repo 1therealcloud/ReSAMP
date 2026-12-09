@@ -4,7 +4,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (852a90-852b30, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
-#include <tracy/Tracy.hpp>
 
 CTaskManager::CTaskManager(CPed* pPed) : m_pPed(pPed)
 {
@@ -208,7 +207,6 @@ void CTaskManager::AddSubTasks(CTask* pTask)
 
 void CTaskManager::ManageTasks()
 {
-    ZoneScoped;
     int i;
     CTask* pSimplestTask;
     int iPriority = -1;

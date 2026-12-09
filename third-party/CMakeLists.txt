@@ -76,16 +76,6 @@ target_link_libraries(librwgta PUBLIC librw)
 set(RAKNET_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(RakNet EXCLUDE_FROM_ALL)
 
-# tracy profiler, connect with the tracy gui; off: its zones compile to nothing
-option(GTA_TRACY "build with the tracy profiler client" OFF)
-set(TRACY_ENABLE ${GTA_TRACY} CACHE BOOL "" FORCE)
-set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE)
-add_subdirectory(tracy EXCLUDE_FROM_ALL)
-# the enabled client under its own name, as every build dir shares one library folder
-if(GTA_TRACY)
-	set_target_properties(TracyClient PROPERTIES OUTPUT_NAME TracyClientEnabled)
-endif()
-
 # no warnings from the libraries: their own warning flags are dropped and replaced with /W0 (-w elsewhere)
 function(silence_warnings dir)
 	get_property(targets DIRECTORY ${dir} PROPERTY BUILDSYSTEM_TARGETS)

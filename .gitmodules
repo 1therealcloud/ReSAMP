@@ -31,6 +31,3 @@
 [submodule "third-party/RakNet"]
 	path = third-party/RakNet
 	url = https://github.com/1therealcloud/raknet.git
-[submodule "third-party/tracy"]
-	path = third-party/tracy
-	url = https://github.com/wolfpld/tracy.git

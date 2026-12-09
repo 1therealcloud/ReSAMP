@@ -13,7 +13,6 @@
 // for handling.cfg's units
 #include "../Vehicles/handlingMgr.h"
 #include "Globals.h"
-#include <tracy/Tracy.hpp>
 
 bool CTimeCycle::m_bExtraColourOn;
 int32 CTimeCycle::m_NumBoxes;
@@ -827,6 +826,5 @@ float CTimeCycle::FindFarClipForCoors(CVector Coors)
 
 void CTimeCycle::Update()
 {
-    ZoneScoped;
     CalcColoursForPoint(TheCamera.GetPosition(), &m_CurrentColours);
 }

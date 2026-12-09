@@ -48,7 +48,6 @@
 
 #include <math.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 int iNetModeNormalOnfootSendRate = 30;
 int iNetModeNormalIncarSendRate = 30;
@@ -1843,7 +1842,6 @@ void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle* pVehicle)
 
 bool CLocalPlayer::Process()
 {
-    ZoneScoped;
     CPlayerPed* pPed = GetPed();
     uint32 dwNow = PlatGetTickCount();
 

@@ -45,7 +45,6 @@
 #include "player.h"
 #include "CollisionGrid.h"
 #include "Pools.h"
-#include <tracy/Tracy.hpp>
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
 
@@ -3686,7 +3685,6 @@ bool CPhysical::CheckCollision()
         ((CPed*)this)->GetPedIntelligence()->GetTaskClimb()->GetSkipLegCollision())
         m_nPhysicalFlags.bSkipLineCol = true;
 
-
     CWorld::AdvanceCurrentScanCode();
 
     CRect rect = GetBoundRect();
@@ -3831,7 +3829,6 @@ bool CPhysical::TestCollision(bool bApplySpeed)
 // the ped test checks bTestForBlockedPositions before bIsStanding
 void CPhysical::ProcessCollision()
 {
-    ZoneScoped;
     m_fTrueDistanceTravelled = 0.0f;
     m_nPhysicalFlags.bHalfSpeedCollision = false;
     m_nPhysicalFlags.bSkipLineCol = false;

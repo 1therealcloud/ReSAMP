@@ -48,7 +48,6 @@
 #include "BreakObject.h"
 #include "DummyObject.h"
 #include "ObjectData.h"
-#include <tracy/Tracy.hpp>
 
 typedef const float TweakFloat;
 
@@ -636,7 +635,6 @@ void CObject::PreRender()
 
 void CObject::Render()
 {
-    ZoneScoped;
     if (m_nObjectFlags.bDoPreRenderButDontRender)
         return;
 

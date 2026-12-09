@@ -5,7 +5,6 @@
 #include "localplayer.h"
 #include "nethooks.h"
 #include "remoteplayer.h"
-#include <tracy/Tracy.hpp>
 
 // sa-mp's 1000 entry default table is these 100 colours ten times over
 static const uint32 s_dwDefaultPlayerColors[100] = {
@@ -94,7 +93,6 @@ CPlayerPool::~CPlayerPool()
 
 bool CPlayerPool::Process()
 {
-    ZoneScoped;
     for (int i = 0; i <= m_iLastPlayerId; i++)
     {
         if (m_bPlayerSlotState[i] && m_pPlayers[i])

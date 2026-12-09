@@ -22,9 +22,7 @@
 #include "weather.h"
 #include "zonecull.h"
 
-
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 static uint8 BowRed[NUM_RAINBOW_BANDS] = {30, 30, 30, 10, 0, 15};
 static uint8 BowGreen[NUM_RAINBOW_BANDS] = {0, 15, 30, 30, 0, 0};
@@ -101,7 +99,6 @@ void CClouds::Update()
 
 void CClouds::Render()
 {
-    ZoneScoped;
     static uint16 LTrailIndices[2] = {0, 1};
 
     rw::V3d ScreenCoors;

@@ -55,7 +55,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
-#include <tracy/Tracy.hpp>
 
 uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 
@@ -983,7 +982,6 @@ void CPedIntelligence::ProcessFirst()
 
 void CPedIntelligence::Process()
 {
-    ZoneScoped;
 
     m_vehicleScanner.ScanForVehiclesInRange(*m_pPed);
     m_pedScanner.ScanForPedsInRange(*m_pPed);

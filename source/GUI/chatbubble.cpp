@@ -11,7 +11,6 @@
 #include "../Network/remoteplayer.h"
 
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CChatBubble* pChatBubble;
 
@@ -75,7 +74,6 @@ void CChatBubble::Add(uint16 player, const char* text, uint32 color, float drawD
 
 void CChatBubble::Draw()
 {
-    ZoneScoped;
     CPlayerPed* local = FindPlayerPed();
     CPlayerPool* players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!local || !players || !pLabel)

@@ -54,7 +54,6 @@
 
 #include "CollisionGrid.h"
 #include <stdio.h>
-#include <tracy/Tracy.hpp>
 
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
@@ -1284,7 +1283,6 @@ static void ProcessEntityControl(CEntity* pEntity)
 
 void CWorld::Process()
 {
-    ZoneScoped;
     CPtrNode* pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     CEntity* pEntity;
     CObject* pObj;
@@ -1556,7 +1554,6 @@ void CWorld::ProcessAttachedEntities()
 
 void CWorld::ProcessPedsAfterPreRender()
 {
-    ZoneScoped;
     if (CTimer::bSkipProcessThisFrame)
         return;
 
@@ -2501,7 +2498,6 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
     CPed* pPed;
     CVehicle* pVehicle;
     uint16 loop;
-
 
     Range = pEnt->GetBoundRadius();
 

@@ -18,7 +18,6 @@
 
 #include <stdio.h>
 #include <string>
-#include <tracy/Tracy.hpp>
 
 CPlayerTags* pPlayerTags;
 
@@ -182,7 +181,6 @@ static int FindTaggedPlayers(TaggedPlayer* tagged)
 
 void ClientDrawPlayerTags()
 {
-    ZoneScoped;
     static TaggedPlayer tagged[MAX_PLAYERS];
     int count = FindTaggedPlayers(tagged);
     if (!count)

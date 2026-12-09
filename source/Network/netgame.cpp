@@ -62,7 +62,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CNetGame* pNetGame = nullptr;
 
@@ -300,7 +299,6 @@ uint32 CNetGame::GetTime()
 
 void CNetGame::Process()
 {
-    ZoneScoped;
     // starts the mission audio slot once it has loaded, opcodes 03d0, 03d1
     if (s_iSoundState == SOUND_LOADING && AudioEngine.GetMissionAudioLoadingStatus(SOUND_SLOT) == 1)
     {
@@ -325,7 +323,6 @@ void CNetGame::Process()
 
 void CNetGame::ProcessGameStuff()
 {
-    ZoneScoped;
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)
     {
@@ -372,7 +369,6 @@ void CNetGame::ApplyHeldWorldTime()
 
 void CNetGame::UpdateNetwork()
 {
-    ZoneScoped;
     if (!m_pRakClient)
         return;
     Packet* p;

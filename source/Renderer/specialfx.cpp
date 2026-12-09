@@ -79,7 +79,6 @@ static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 #include "../Core/Pad.h"
 #include "../Text/text.h"
 #include "StencilShadows.h"
-#include <tracy/Tracy.hpp>
 
 float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
@@ -2107,7 +2106,6 @@ void CMirrors::BeforeConstructRenderList()
 
 void CMirrors::BeforeMainRender()
 {
-    ZoneScoped;
     if (TypeOfMirror)
     {
         rw::Raster* OldRaster = Scene.camera->frameBuffer;

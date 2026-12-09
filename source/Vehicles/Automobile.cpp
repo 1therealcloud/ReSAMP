@@ -62,8 +62,6 @@
 #include "Planes.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
-#include <tracy/Tracy.hpp>
-
 
 // The file's own .rdata (870fd4-8710d0), after the header constants: cl writes it in definition order, and the
 // original's is Android's order of these definitions (Automobile.cpp:87-88, 500-513, 861-868, 2418, 2815-2819,
@@ -2497,7 +2495,6 @@ void CAutomobile::ProcessBuoyancy()
    parentheses too, or instead, the Multiply3x3 pushes move (docs/symptoms/2026-11-11-1525-*) */
 void CAutomobile::ProcessControl()
 {
-    ZoneScoped;
     bool forceExplode = false;
     static float fThrust;
     float fDriveForce = 0.0f;
@@ -3242,7 +3239,6 @@ void CAutomobile::ProcessControl()
 bool CAutomobile::ProcessAI(uint32& nProcContFlags)
 {
     CColModel* pColModel = &GetColModel();
-
 
     if (GetModelIndex() == MODEL_RCBANDIT)
     {
@@ -4101,7 +4097,6 @@ void CAutomobile::PreRender()
         if (GetModelIndex() != -2 && GetModelIndex() != MODEL_VORTEX && GetModelIndex() != MODEL_RCBANDIT)
         {
 
-
             if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER)
             {
                 // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
@@ -4681,7 +4676,6 @@ void CAutomobile::PreRender()
 
 void CAutomobile::Render()
 {
-
 
     uint32 alphaTestRef = 1;
     alphaTestRef = rw::GetRenderState(rw::ALPHATESTREF);
@@ -5445,7 +5439,6 @@ bool CAutomobile::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
         Damage.SetWheelStatus(nWheelPieceType, DT_WHEEL_BURST);
 
         m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TYRE_BURST, 0.0f);
-
 
         if (bApplyForce)
         {

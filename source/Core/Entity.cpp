@@ -65,7 +65,6 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "Timer.h"
 #include "World.h"
 #include <float.h>
-#include <tracy/Tracy.hpp>
 
 // RenderWare's UV animation and MatFX plugins
 
@@ -870,7 +869,6 @@ void CEntity::RenderEffects()
 
 void CEntity::Render()
 {
-    ZoneScoped;
     if (!m_pRwObject)
         return;
 

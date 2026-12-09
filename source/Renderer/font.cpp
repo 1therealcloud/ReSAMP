@@ -14,10 +14,8 @@
 #include "Sprite.h"
 #include "sprite2d.h"
 
-
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 bool CFont::NewLine;
 uint8 CFont::PS2Symbol;
@@ -240,7 +238,6 @@ void CFont::PrintChar(float x, float y, uint8 Character)
 // the PS2 symbol's width load EdgeAmount before ScaleY, as the original does.
 void CFont::RenderFontBuffer()
 {
-    ZoneScoped;
     uint8 ThisChar;
     CRGBA rgba;
     CRGBA temp_rgba;
