@@ -359,7 +359,23 @@ void CGuiFont::Flush()
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     const int batch = 256;
-    static rw::RWDEVICE::Im2DVertex verts[batch * 6];
+    // optimisation: 4 vertices a quad, the triangles from a fixed index list
+    static rw::RWDEVICE::Im2DVertex verts[batch * 4];
+    static uint16 indices[batch * 6];
+    if (!indices[1])
+    {
+        for (int i = 0; i < batch; i++)
+        {
+            uint16 v = (uint16)(i * 4);
+            uint16* idx = &indices[i * 6];
+            idx[0] = v;
+            idx[1] = v + 1;
+            idx[2] = v + 2;
+            idx[3] = v + 1;
+            idx[4] = v + 3;
+            idx[5] = v + 2;
+        }
+    }
     float offset = GuiPixelOffset();
     // optimisation: one pass in the order the quads came, a draw each time the page changes, so batching
     // many texts keeps later ones over earlier ones (one page is one draw as before)
@@ -372,7 +388,7 @@ void CGuiFont::Flush()
         if (q.page != page)
         {
             if (n)
-                rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
+                rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, verts, n * 4, indices, n * 6);
             n = 0;
             page = q.page;
             rw::SetRenderStatePtr(rw::TEXTURERASTER, m_pages[page].raster);
@@ -380,22 +396,19 @@ void CGuiFont::Flush()
         uint32 a = q.color >> 24;
         uint32 color = (a << 24) | ((((q.color >> 16) & 0xff) * a / 255) << 16) | ((((q.color >> 8) & 0xff) * a / 255) << 8) | ((q.color & 0xff) * a / 255);
         float x0 = q.x0 + offset, y0 = q.y0 + offset, x1 = q.x1 + offset, y1 = q.y1 + offset;
-        GuiSetVertex(verts[n + 0], x0, y0, q.u0, q.v0, color);
-        GuiSetVertex(verts[n + 1], x1, y0, q.u1, q.v0, color);
-        GuiSetVertex(verts[n + 2], x0, y1, q.u0, q.v1, color);
-        // optimisation: the second triangle's shared corners copied
-        verts[n + 3] = verts[n + 1];
-        GuiSetVertex(verts[n + 4], x1, y1, q.u1, q.v1, color);
-        verts[n + 5] = verts[n + 2];
-        n += 6;
-        if (n == batch * 6)
+        rw::RWDEVICE::Im2DVertex* v = &verts[n * 4];
+        GuiSetVertex(v[0], x0, y0, q.u0, q.v0, color);
+        GuiSetVertex(v[1], x1, y0, q.u1, q.v0, color);
+        GuiSetVertex(v[2], x0, y1, q.u0, q.v1, color);
+        GuiSetVertex(v[3], x1, y1, q.u1, q.v1, color);
+        if (++n == batch)
         {
-            rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
+            rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, verts, n * 4, indices, n * 6);
             n = 0;
         }
     }
     if (n)
-        rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, n);
+        rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, verts, n * 4, indices, n * 6);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     m_quads.clear();
 }
