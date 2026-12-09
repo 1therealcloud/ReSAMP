@@ -159,9 +159,10 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
                 m_nLastPlayStartTimeMs = CTimer::GetTimeInMilliseconds();
                 m_nRadioStatus = RADIO_PLAYING;
             }
-            else if (m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK)
+            else if (m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK && m_ActiveSettings.StationID == RS_MP3)
             {
-                // a user track that couldn't be opened gives way to an advert and the next user track
+                // a user track that couldn't be opened gives way to an advert and the next user track. another
+                // station whose tracks can't be opened stays silent rather than playing user tracks
                 if (m_ActiveSettings.PlayingTrackID == m_ActiveSettings.TrackIDs[1] ||
                     (m_ActiveSettings.PlayingTrackID == m_ActiveSettings.TrackIDs[0] && m_ActiveSettings.TrackIDs[1] == -1))
                 {
