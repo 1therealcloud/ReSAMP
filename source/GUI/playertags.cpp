@@ -4,6 +4,8 @@
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Peds/PlayerPed.h"
 #include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
@@ -136,7 +138,8 @@ static int FindTaggedPlayers(TaggedPlayer* tagged)
     for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
     {
         CRemotePlayer* remote = players->GetSlotState((uint16)id) ? players->GetAt((uint16)id) : nullptr;
-        if (!remote)
+        // sa-mp: ShowPlayerNameTagForPlayer hides the label and the bars, npcs never have them
+        if (!remote || !remote->IsNameTagShown() || remote->IsNPC())
             continue;
         CPed* ped = (CPed*)remote->GetPlayerPed();
         if (!ped || !remote->GetState())
@@ -144,9 +147,17 @@ static int FindTaggedPlayers(TaggedPlayer* tagged)
         float distance = (ped->GetPosition() - camera).Magnitude();
         if (!(distance <= drawDistance))
             continue;
-        rw::V3d bone;
-        ped->GetBonePosition(bone, BONETAG_HEAD, false);
-        CVector position(bone.x, bone.y, bone.z);
+        // sa-mp: an rc vehicle's driver has the tag over the vehicle
+        CVector position;
+        CVehicle* vehicle = remote->GetState() == PLAYER_STATE_DRIVER ? remote->GetVehicle() : nullptr;
+        if (vehicle && IsRCVehicleModel(vehicle->GetModelIndex()))
+            position = vehicle->GetPosition();
+        else
+        {
+            rw::V3d bone;
+            ped->GetBonePosition(bone, BONETAG_HEAD, false);
+            position = CVector(bone.x, bone.y, bone.z);
+        }
         // optimisation: a tag behind the camera isn't drawn, it skips the line of sight
         float sx, sy;
         if (!ProjectTag(&position, distance, &sx, &sy))

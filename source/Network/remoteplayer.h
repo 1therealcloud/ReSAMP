@@ -90,6 +90,10 @@ public:
     {
         m_bShowNameTag = bShow;
     }
+    bool IsNameTagShown()
+    {
+        return m_bShowNameTag;
+    }
     uint8 GetSpecialAction()
     {
         return m_byteSpecialAction;
