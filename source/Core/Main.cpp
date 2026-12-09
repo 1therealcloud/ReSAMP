@@ -551,6 +551,8 @@ void Idle(void* param)
         CWorld::ProcessPedsAfterPreRender();
         NetGameProcessPedsAfterPreRender();
 
+        g_realTimeShadowMan.Update();
+
         CMirrors::BeforeMainRender();
 
         // samp: textdraw model previews render to texture before the main camera update
