@@ -1432,7 +1432,6 @@ void CPed::ProcessControl()
 
 int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
-    ZoneValue(pEntity->GetModelIndex());
     float aLegLineRatios[2] = {1.0f, 1.0f};
     CColPoint aLegColPoints[2];
     CVector vecHitHead_LegNormal(0.0f, 0.0f, 1.0f);
