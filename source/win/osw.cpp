@@ -1178,8 +1178,31 @@ rw::bool32 psSelectDevice()
     {
         bMultipleMonitors = TRUE;
 
-        if (!multiMonitor && !ShowDeviceDialog(hInstance, hWnd))
-            return FALSE;
+        if (!multiMonitor)
+        {
+            // optimisation: a remembered choice picks what the dialog's ok would without building it, the modal
+            // loop of a dialog closed in its WM_INITDIALOG alone took seconds behind the game's window
+            if (ShouldSkipDeviceSelection())
+            {
+                char** modes = GetVideoModeStringArray_();
+                int32 numModes = rw::Engine::getNumVideoModes();
+                if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < numModes && modes[FrontEndMenuManager.m_PrefsResolutionDisp])
+                    GcurSelVM = FrontEndMenuManager.m_PrefsResolutionDisp;
+                else
+                {
+                    // the dialog's first entry
+                    GcurSelVM = -1;
+                    for (int32 i = 0; i < numModes && GcurSelVM < 0; i++)
+                    {
+                        rw::Engine::getVideoModeInfo(&vm, i);
+                        if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+                            GcurSelVM = i;
+                    }
+                }
+            }
+            else if (!ShowDeviceDialog(hInstance, hWnd))
+                return FALSE;
+        }
 
         if (!rw::Engine::setSubSystem(uiAdapter))
             return FALSE;
@@ -1273,6 +1296,15 @@ rw::bool32 psSelectDevice()
         RsGlobal.screenWidth = vm.width;
         RsGlobal.screenHeight = vm.height;
         PSGLOBAL(fullScreen) = TRUE;
+        // optimisation: the hidden window takes the size it will be shown at (fullscreen, or the windowed start's
+        // toggle) now, so the engine's start makes its swapchain at that size rather than again on the first frame
+        if (!s_bStartWindowed && !IsUnderDebugger())
+            SDL_SetWindowSize(s_window, vm.width, vm.height);
+        else
+        {
+            SDL_Rect rect = GetWindowedRect(vm.width, vm.height);
+            SDL_SetWindowSize(s_window, rect.w, rect.h);
+        }
     }
 
     rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
@@ -1795,6 +1827,25 @@ CJoySticks::CJoySticks()
     }
 }
 
+#if defined(_WIN32)
+// optimisation: sdl lists a display's modes the first time they're asked for, close to a second on windows (a dxgi
+// lookup per mode), the engine's open asks for the first display's. this thread asks for them as soon as sdl's video is
+// up and the engine waits on it, nothing else reads the display's modes meanwhile
+static SDL_Thread* s_displayModesThread;
+
+static int SDLCALL ListDisplayModes(void*)
+{
+    int count;
+    SDL_DisplayID* displays = SDL_GetDisplays(&count);
+
+    if (displays && count > 0)
+        SDL_free(SDL_GetFullscreenDisplayModes(displays[0], NULL));
+
+    SDL_free(displays);
+    return 0;
+}
+#endif
+
 rw::bool32 psInitialize()
 {
     uint32 platformId, majorVersion, minorVersion;
@@ -1825,7 +1876,17 @@ rw::bool32 psInitialize()
     // fullscreen is the game's own, sdl mustn't minimize the window on focus loss for it
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
 #endif
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+        PlatMessageBox(RsGlobal.appName, SDL_GetError(), PLAT_MESSAGEBOX_ERROR);
+        return FALSE;
+    }
+
+#if defined(_WIN32)
+    s_displayModesThread = SDL_CreateThread(ListDisplayModes, "ListDisplayModes", NULL);
+#endif
+
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
     {
         PlatMessageBox(RsGlobal.appName, SDL_GetError(), PLAT_MESSAGEBOX_ERROR);
         return FALSE;
@@ -2912,6 +2973,10 @@ static int GameMain(void* instance)
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
 
+#if defined(_WIN32)
+    SDL_WaitThread(s_displayModesThread, NULL);
+    s_displayModesThread = NULL;
+#endif
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
         SDL_DestroyWindow(s_window);
@@ -2927,7 +2992,12 @@ static int GameMain(void* instance)
         SDL_SetWindowResizable(s_window, false);
     }
     // the exclusive mode RwD3D9's device creation took, which the gl3 device leaves to the window
-    if (PSGLOBAL(fullScreen))
+    // with -w or under a debugger the game goes windowed right away, the latter so a crash leaves the debugger reachable
+    rw::bool32 bStartWindowed = IsUnderDebugger() || s_bStartWindowed;
+
+    // optimisation: a windowed start leaves the window hidden and out of fullscreen until the toggle below shows it
+    // windowed, the display's mode change there and back took near a second
+    if (PSGLOBAL(fullScreen) && !bStartWindowed)
         ApplyVideoMode(GcurSelVM);
 
     for (i = 1; i < argc; i++)
@@ -2949,7 +3019,8 @@ static int GameMain(void* instance)
     // the screen saver, the monitor's power saving and the sticky keys hotkey off while the game runs
     PlatDisableSystemSettings();
 
-    SDL_ShowWindow(s_window);
+    if (!bStartWindowed)
+        SDL_ShowWindow(s_window);
     SDL_HideCursor();
 
     CFileMgr::SetDirMyDocuments();
@@ -2983,9 +3054,6 @@ static int GameMain(void* instance)
     GammaTable.init();
 
     // boot goes straight from engine init to the world, no frontend or restart
-    // with -w or under a debugger the game goes windowed right away, the latter so a crash leaves the debugger reachable
-    rw::bool32 bStartWindowed = IsUnderDebugger() || s_bStartWindowed;
-
     while (!RsGlobal.quit)
     {
         if (bStartWindowed && bRWInitialised && Scene.camera)
@@ -2993,6 +3061,12 @@ static int GameMain(void* instance)
             bStartWindowed = FALSE;
             if (!IsWindowedMode())
                 ToggleWindowedMode();
+            // no windowed mode to go to: the fullscreen start the toggle skipped
+            if (!IsWindowedMode())
+            {
+                ApplyVideoMode(GcurSelVM);
+                SDL_ShowWindow(s_window);
+            }
         }
 
         ProcessEvents();
