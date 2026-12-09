@@ -1,6 +1,7 @@
 #include "objectpool.h"
 
 #include "../Core/Pools.h"
+#include "../Core/ScriptCamera.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
@@ -86,6 +87,7 @@ bool CNetObjectPool::Delete(uint16 wObjectID)
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         ObjectMaterialRelease(pNet, &pNet->Materials[i]);
     CObject* pObject = pNet->pObject;
+    ScriptCameraDetachFromObject(wObjectID);
     if (pObject)
         CObject::DestroyScriptObject(pObject);
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)

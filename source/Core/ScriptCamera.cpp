@@ -57,6 +57,12 @@ void ScriptCameraAttachToObject(uint16 wObjectID)
     ProcessScriptCamera();
 }
 
+void ScriptCameraDetachFromObject(uint16 wObjectID)
+{
+    if (s_wCameraObject == wObjectID)
+        s_wCameraObject = 0xFFFF;
+}
+
 // as sa-mp's CCamera::SetToOwner, every frame: the camera sits on the attached object
 void ProcessScriptCamera()
 {
