@@ -56,6 +56,7 @@
 #include <RakNetStatistics.h>
 #include <RakNetworkFactory.h>
 #include <SHA1.h>
+#include <SocketLayer.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -64,9 +65,6 @@
 #include <tracy/Tracy.hpp>
 
 CNetGame* pNetGame = nullptr;
-
-// in raknet SocketLayer.cpp, SocketLayer.h clashes with the engine's winsock.h
-void SocketLayerSetDatagramPort(unsigned short port);
 
 static int iRPC_ClientJoin = 25;
 static int iRPC_UpdateScoresPingsIPs = 155;
@@ -223,7 +221,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     InitPools();
     m_pPlayerPool->SetLocalPlayerName(szPlayerName);
 
-    SocketLayerSetDatagramPort((unsigned short)iPort);
+    SocketLayer::Instance()->SetDatagramPort((unsigned short)iPort);
     RegisterRPCs(m_pRakClient);
     RegisterScriptRPCs(m_pRakClient);
     // the password goes out in the server's charset
@@ -553,11 +551,6 @@ void CNetGame::Packet_DisconnectionNotification(Packet* p)
 }
 
 // compressed sync reads shared by onfoot and incar
-static void ReadQuat(RakNet::BitStream* bs, CGameQuaternion* q)
-{
-    NetReadNormQuat(bs, q);
-}
-
 static void ReadHealthArmour(RakNet::BitStream* bs, uint8* pHealth, uint8* pArmour)
 {
     uint8 byteHA = 0;
@@ -594,7 +587,7 @@ void CNetGame::Packet_PlayerSync(Packet* p)
         bs.Read(ofSync.udAnalog);
     bs.Read(ofSync.wKeys);
     bs.Read((char*)&ofSync.vecPos, sizeof(CVector));
-    ReadQuat(&bs, &ofSync.quat);
+    NetReadNormQuat(&bs, &ofSync.quat);
     ReadHealthArmour(&bs, &ofSync.byteHealth, &ofSync.byteArmour);
     uint8 byteWeapon = 0;
     bs.Read(byteWeapon);
@@ -641,7 +634,7 @@ void CNetGame::Packet_VehicleSync(Packet* p)
     bs.Read(icSync.lrAnalog);
     bs.Read(icSync.udAnalog);
     bs.Read(icSync.wKeys);
-    ReadQuat(&bs, &icSync.quat);
+    NetReadNormQuat(&bs, &icSync.quat);
     bs.Read((char*)&icSync.vecPos, sizeof(CVector));
     NetReadVector(&bs, &icSync.vecMoveSpeed);
     bs.Read(wVehicleHealth);
