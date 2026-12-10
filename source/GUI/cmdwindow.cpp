@@ -63,19 +63,26 @@ void CCmdWindow::Open()
         return;
     if (m_pEditbox)
     {
-        int width = (int)(GuiScreenWidth() * 0.6f);
-        if (width > 800)
-            width = 800;
-        int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 0;
         m_pEditbox->SetEnabled(true);
         m_pEditbox->SetVisible(true);
-        m_pEditbox->SetLocation(40, bottom);
-        m_pEditbox->SetSize(width, 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f));
+        ResetLayout();
         m_pGameUi->RequestFocus(m_pEditbox);
         m_pEditbox->OnFocusIn();
-        m_pGameUi->SetSize(width + 100, bottom + 50);
     }
     m_bEnabled = TRUE;
+}
+
+void CCmdWindow::ResetLayout()
+{
+    if (!m_pEditbox)
+        return;
+    int width = (int)(GuiScreenWidth() * 0.6f);
+    if (width > 800)
+        width = 800;
+    int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 0;
+    m_pEditbox->SetLocation(40, bottom);
+    m_pEditbox->SetSize(width, 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f));
+    m_pGameUi->SetSize(width + 100, bottom + 50);
 }
 
 void CCmdWindow::Close()
@@ -158,7 +165,11 @@ bool CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bEnabled || !m_pGameUi)
         return FALSE;
-    return m_pGameUi->MsgProc(DXUTGetHWND(), message, wparam, lparam);
+    bool used = m_pGameUi->MsgProc(DXUTGetHWND(), message, wparam, lparam);
+    // a click on the dialog beside the box drops its focus, the open box takes it back
+    if (message == WM_LBUTTONDOWN && m_pEditbox)
+        m_pGameUi->RequestFocus(m_pEditbox);
+    return used;
 }
 
 void CCmdWindow::Send(const char* text)

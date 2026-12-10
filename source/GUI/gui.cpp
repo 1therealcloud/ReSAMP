@@ -234,7 +234,10 @@ void GuiRecreateFonts()
     pChatWindow->RecalcFontSize();
     pChatWindow->UpdateScrollbar();
     GuiRefreshDialogFonts();
-    if (g_pGameUiDialog)
+    // the open input keeps its own size: the screen's would take the clicks that close it
+    if (pCmdWindow->IsActive())
+        pCmdWindow->ResetLayout();
+    else if (g_pGameUiDialog)
         g_pGameUiDialog->SetSize(GuiScreenWidth(), GuiScreenHeight());
     pScoreBoard->Recalc();
 }

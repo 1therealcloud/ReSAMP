@@ -42,6 +42,8 @@ public:
     void GetRect(RECT* rect);
     void Open();
     void Close();
+    // the box under the chat and the dialog around both for the screen size, as open sizes them
+    void ResetLayout();
     // the game ui dialog is drawn by the gui, kept for callers
     void Draw() {}
     // samp: mode 2 every frame while open
