@@ -400,7 +400,7 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             }
             break;
         case MENUOPT_ONOFF_FRAME:
-            // off, sa-mp's /fpslimit, the refresh rate
+            // off, sa-mp's /fpslimit
             m_PrefsFrameLimiter = (m_PrefsFrameLimiter + 1) % NUM_FRAME_LIMITERS;
             SaveSettings();
             break;

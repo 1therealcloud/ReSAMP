@@ -31,7 +31,6 @@ enum
 {
     FRAME_LIMITER_OFF,
     FRAME_LIMITER_FPSLIMIT, // sa-mp's /fpslimit
-    FRAME_LIMITER_REFRESH,  // the display's refresh rate
     NUM_FRAME_LIMITERS,
 };
 

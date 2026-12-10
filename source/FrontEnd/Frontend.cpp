@@ -886,14 +886,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     }
                     break;
                 case MENUOPT_ONOFF_FRAME:
-                    if (m_PrefsFrameLimiter == FRAME_LIMITER_REFRESH)
-                    {
-                        char refresh[16];
-                        snprintf(refresh, sizeof(refresh), "%d HZ", (int32)(GetDisplayRefreshRate() + 0.5f));
-                        AsciiToGxtChar(refresh, PrintString);
-                        pExtraString = PrintString;
-                    }
-                    else if (m_PrefsFrameLimiter)
+                    if (m_PrefsFrameLimiter)
                         pExtraString = TheText.Get("FEM_ON");
                     else
                         pExtraString = TheText.Get("FEM_OFF");

@@ -2924,15 +2924,19 @@ void OswReleaseMouse()
     ReleaseMouse();
 }
 
-// the frame limiter's cap in fps, 0 for none: the menu's sa-mp /fpslimit (RsGlobal.maxFPS) or the refresh rate, off is
-// uncapped. windowed in the background runs at 60 at most, except when profiled
+// the frame limiter's cap in fps, 0 for none: the menu's sa-mp /fpslimit (RsGlobal.maxFPS), off is uncapped. the menu
+// runs at the refresh rate at most, windowed in the background at 60, except when profiled
 static float GetFrameLimit()
 {
     float fps = 0.0f;
     if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_FPSLIMIT)
         fps = (float)RsGlobal.maxFPS;
-    else if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_REFRESH)
-        fps = GetDisplayRefreshRate();
+    if (FrontEndMenuManager.IsField5cSet())
+    {
+        float refresh = GetDisplayRefreshRate();
+        if (refresh > 0.0f && (fps <= 0.0f || fps > refresh))
+            fps = refresh;
+    }
 #ifndef TRACY_ENABLE
     if (IsWindowedMode() && !WindowHasFocus() && (fps <= 0.0f || fps > 60.0f))
         fps = 60.0f;
@@ -3130,8 +3134,10 @@ static int GameMain(void* instance)
             }
         }
 
-        // nvidia reflex: the playing game's frame waits before its events are pumped
-        bool bReflexPaced = bRWInitialised && gGameState == GS_PLAYING_GAME && (ForegroundApp || RunsInBackground()) && ReflexSleep();
+        // nvidia reflex: the playing game's frame waits before its events are pumped. the menu's and the background's
+        // frames are the limiter's: the driver doesn't hold the menu to the cap, nor wake the background in time
+        bool bReflexPaced = bRWInitialised && gGameState == GS_PLAYING_GAME && ForegroundApp &&
+                            !FrontEndMenuManager.IsField5cSet() && ReflexSleep();
 
         ProcessEvents();
         if (RsGlobal.quit)
