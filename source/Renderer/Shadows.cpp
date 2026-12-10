@@ -321,6 +321,7 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVecto
 
 // AreStencilShadowsEnabled (70f9b0, filed under Sprite.cpp): true when the effects quality is at least 1 and the
 // camera's raster has 32 bits or more. Its name is invented
+#include "RtShadows.h"
 #include "StencilShadows.h"
 
 // PC starts with AreStencilShadowsEnabled, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
@@ -330,7 +331,7 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVecto
 // parentheses at each site.
 void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShadowType)
 {
-    if (AreStencilShadowsEnabled())
+    if (AreStencilShadowsEnabled() || AreRtShadowsEnabled())
         return;
 
     rw::Texture* pShadowTexture = gpShadowCarTex;
@@ -699,7 +700,7 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
 // the intensity's division in ahead of it (45 bytes).
 void CShadows::StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, float ShiftUp, float Length, float Width, uint32 Number)
 {
-    if (AreStencilShadowsEnabled())
+    if (AreStencilShadowsEnabled() || AreRtShadowsEnabled())
         return;
 
     if (CTimeCycle::GetPoleShadowStrength() == 0)

@@ -385,6 +385,7 @@ public:
     virtual uint8 SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& bDoPreCheckAtHalfSpeed);
     virtual void PreRender();
     virtual void Render();
+    rw::Clump* PlaceGoggles();
     virtual bool SetupLighting();
     virtual void RemoveLighting(bool reset);
     virtual void FlagToDestroyWhenNextProcessed();

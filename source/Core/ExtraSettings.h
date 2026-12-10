@@ -7,7 +7,8 @@
 // the settings, CExtraSettings's indices
 enum eExtraSetting
 {
-    EXTRA_SETTING_REFLEX, // nvidia reflex: off, on, on with boost (rw::vk::ReflexMode)
+    EXTRA_SETTING_REFLEX,      // nvidia reflex: off, on, on with boost (rw::vk::ReflexMode)
+    EXTRA_SETTING_RAY_TRACING, // ray traced shadows: off, on
     NUM_EXTRA_SETTINGS,
 };
 
@@ -21,7 +22,7 @@ public:
 
     // a setting's values are 0 to this less one
     static int32 GetNumValues(int32 setting);
-    // what the device can do: one that isn't available stays at its default
+    // what the device can do: one that isn't available is off
     static bool IsAvailable(int32 setting);
     // the value in use
     static int32 Get(int32 setting);

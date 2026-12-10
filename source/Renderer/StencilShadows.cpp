@@ -24,6 +24,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../skeleton/skeleton.h"
+#include "RtShadows.h"
 #include "Sprite.h"
 #include "color.h"
 #include "sprite2d.h"
@@ -575,7 +576,7 @@ void ShutdownStencilShadows() // named from what it does (PC only)
    darkening rectangle over the screen wherever the count isn't zero */
 bool RenderStencilShadows() // named from what it does (PC only)
 {
-    if (!AreStencilShadowsEnabled())
+    if (!AreStencilShadowsEnabled() || AreRtShadowsEnabled())
         return false;
 
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
@@ -961,7 +962,7 @@ bool CStencilShadows__Process(const CVector& vecCentre)
     static uint8 nStencilShadowSlot;
     static uint8 nStencilShadowFrame;
 
-    if (!AreStencilShadowsEnabled())
+    if (!AreStencilShadowsEnabled() || AreRtShadowsEnabled())
         return false;
 
     nStencilShadowFrame++;

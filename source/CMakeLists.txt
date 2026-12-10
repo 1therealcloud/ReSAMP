@@ -254,6 +254,7 @@ add_executable(gta_sa WIN32
 	Renderer/PointLights.cpp
 	Renderer/PostEffects.cpp
 	Renderer/RealTimeShadow.cpp
+	Renderer/RtShadows.cpp
 	Renderer/Shadows.cpp
 	Renderer/skidmarks.cpp
 	Renderer/specialfx.cpp

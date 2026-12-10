@@ -4,6 +4,8 @@
 // The shader below does the same sums per vertex and per pixel
 #include "CustomPipelinesCommon.h"
 
+#include "CustomBuildingDNPipeline.h"
+#include "CustomBuildingPipeline.h"
 #include "CustomCarEnvMapPipeline.h"
 
 #include "../../Core/Timer.h"
@@ -149,23 +151,44 @@ void CustomPipeUpdateWind()
 }
 
 // the wind's uniform for an atomic: the noise offset by its position, so neighbours don't sway as one, and its
-// strength faded with the distance
-static void SetWindParams(rw::Atomic* pAtomic)
+// strength faded with the distance from the camera, if there's one
+static void GetWindParams(rw::Atomic* pAtomic, const rw::V3d* pCamPos, float* pParams)
 {
     const rw::V3d& pos = pAtomic->getFrame()->getLTM()->pos;
     float strength = 2.0f + 1.5f * CWeather::Wind;
-    if (rw::Camera* pCamera = rw::engine->currentCamera)
+    if (pCamPos)
     {
-        const rw::V3d& cam = pCamera->getFrame()->getLTM()->pos;
+        const rw::V3d& cam = *pCamPos;
         float dist = sqrtf((pos.x - cam.x) * (pos.x - cam.x) + (pos.y - cam.y) * (pos.y - cam.y) + (pos.z - cam.z) * (pos.z - cam.z));
         if (dist >= WIND_FADE_END)
             strength = 0.0f;
         else if (dist > WIND_FADE_START)
             strength *= (WIND_FADE_END - dist) / (WIND_FADE_END - WIND_FADE_START);
     }
-    float params[4] = {fmodf(s_windPos[0] + fmodf(pos.x, WIND_PERIOD) + WIND_PERIOD, WIND_PERIOD),
-                       fmodf(s_windPos[1] + fmodf(pos.y, WIND_PERIOD) + WIND_PERIOD, WIND_PERIOD), strength, 0.0f};
+    pParams[0] = fmodf(s_windPos[0] + fmodf(pos.x, WIND_PERIOD) + WIND_PERIOD, WIND_PERIOD);
+    pParams[1] = fmodf(s_windPos[1] + fmodf(pos.y, WIND_PERIOD) + WIND_PERIOD, WIND_PERIOD);
+    pParams[2] = strength;
+    pParams[3] = 0.0f;
+}
+
+static void SetWindParams(rw::Atomic* pAtomic)
+{
+    rw::Camera* pCamera = rw::engine->currentCamera;
+    float params[4];
+    GetWindParams(pAtomic, pCamera ? &pCamera->getFrame()->getLTM()->pos : NULL, params);
     rwpipe::setUniform(u_pipeWind, params);
+}
+
+bool CustomPipeGetWindParams(rw::Atomic* pAtomic, const rw::V3d& camPos, float* pParams)
+{
+    // only CustomPipeRender sways them, the pipes CustomPipeCreate made
+    const rw::ObjPipeline* pPipe = pAtomic->pipeline;
+    if (!IsAtomicWindShaded(pAtomic) || pPipe == NULL ||
+        (pPipe->pluginID != CUSTOM_BUILDING_PIPE_ID && pPipe->pluginID != CUSTOM_BUILDING_DN_PIPE_ID &&
+         pPipe->pluginID != CUSTOM_CAR_ENVMAP_PIPE_ID))
+        return false;
+    GetWindParams(pAtomic, &camPos, pParams);
+    return pParams[2] > 0.0f;
 }
 
 void CustomPipeSetSpecularLight(const rw::V3d& dir)

@@ -21,6 +21,7 @@
 #include "../Renderer/Draw.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/birds.h"
@@ -295,6 +296,8 @@ void RenderScene()
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
         CWaterLevel::RenderWater();
         rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+        // the water has drawn them on its surface when it drew any
+        RtShadowsRender();
     }
 
     CRenderer::RenderFadingInEntities();
@@ -341,6 +344,8 @@ void RenderScene()
     }
 
     RenderStencilShadows();
+    if (bUnderWater)
+        RtShadowsRender();
 
     rw::SetRenderState(rw::GSALPHATEST, FALSE);
 }
@@ -578,6 +583,12 @@ void Idle(void* param)
         // samp: textdraw model previews render to texture before the main camera update
         GuiPreRender();
         ObjectMaterialsPreRender();
+
+#ifdef RW_VULKAN
+        // optimisation: before the camera's update, whose pass the build would otherwise end and begin again,
+        // resolving its multisampled colour for nothing
+        RtShadowsBuild();
+#endif
 
         if (CWeather::LightningFlash)
         {

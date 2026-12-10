@@ -47,6 +47,7 @@
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/specialfx.h"
@@ -2832,7 +2833,8 @@ void CPed::PreRenderAfterTest()
         }
     }
 
-    if (m_nFlags.bIsVisible && CTimeCycle::GetShadowStrength() != 0)
+    // ray traced shadows replace the real-time and blob ones
+    if (m_nFlags.bIsVisible && CTimeCycle::GetShadowStrength() != 0 && !AreRtShadowsEnabled())
     {
         bool enteringCar = false;
         bool leavingCar = false;
@@ -3251,27 +3253,8 @@ void CPed::Render()
             ResetGunFlashAlpha();
     }
 
-    if (m_pGogglesClump)
-    {
-        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
-
-        rw::Matrix* pNodeMatrix = &pHierarchy->matrices[pHierarchy->getIndex(BONETAG_HEAD)];
-
-        rw::Frame* pGogglesFrame = m_pGogglesClump->getFrame();
-        rw::Matrix* pGogglesMatrix = (&pGogglesFrame->matrix);
-
-        *pGogglesMatrix = *pNodeMatrix;
-
-        CVector vec(0.0f, 0.084f, 0.0f);
-
-        rw::V3d::transformPoints((rw::V3d*)&vec, (rw::V3d*)&vec, 1, pNodeMatrix);
-
-        pGogglesMatrix->pos = *(rw::V3d*)&vec;
-
-        pGogglesFrame->updateObjects();
-
+    if (PlaceGoggles())
         m_pGogglesClump->render();
-    }
 
     if (GetPedIntelligence()->GetTaskJetPack())
         GetPedIntelligence()->GetTaskJetPack()->RenderJetPack(this);
@@ -3280,6 +3263,23 @@ void CPed::Render()
 
     if (IsPlayer())
         rw::SetRenderState(rw::ALPHATESTREF, alphaTestRef);
+}
+
+// the goggles on the ped's head, null when it has none
+rw::Clump* CPed::PlaceGoggles()
+{
+    if (!m_pGogglesClump)
+        return NULL;
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
+    rw::Matrix* pNodeMatrix = &pHierarchy->matrices[pHierarchy->getIndex(BONETAG_HEAD)];
+    rw::Frame* pGogglesFrame = m_pGogglesClump->getFrame();
+    rw::Matrix* pGogglesMatrix = &pGogglesFrame->matrix;
+    *pGogglesMatrix = *pNodeMatrix;
+    CVector vec(0.0f, 0.084f, 0.0f);
+    rw::V3d::transformPoints((rw::V3d*)&vec, (rw::V3d*)&vec, 1, pNodeMatrix);
+    pGogglesMatrix->pos = *(rw::V3d*)&vec;
+    pGogglesFrame->updateObjects();
+    return m_pGogglesClump;
 }
 
 void CPed::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol)

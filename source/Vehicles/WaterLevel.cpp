@@ -19,6 +19,7 @@
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/PostEffects.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/worldscan.h"
@@ -1226,7 +1227,20 @@ void CWaterLevel::RenderWater()
 
     RenderAndEmptyRenderBuffer();
 
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    // the ray traced shadows fall on the surface, it writes the depth their pass reads.
+    // optimisation: only when there's any, the depth is copied aside for it
+    bool bAnyWater = false;
+    for (int32 Poly = 0; Poly < m_nNumOfWaterTriangles && !bAnyWater; Poly++)
+        bAnyWater = m_aTriangles[Poly].bToBeRendered;
+    for (int32 Quad = 0; Quad < m_nNumOfWaterQuads && !bAnyWater; Quad++)
+        bAnyWater = m_aQuads[Quad].bToBeRendered;
+    for (int32 Block = 0; Block < m_NumBlocksOutsideWorldToBeRendered && !bAnyWater; Block++)
+    {
+        bAnyWater = m_BlocksToBeRenderedOutsideWorldX[Block] < 0 || m_BlocksToBeRenderedOutsideWorldX[Block] >= NUM_WATER_BLOCKS_X ||
+                    m_BlocksToBeRenderedOutsideWorldY[Block] < 0 || m_BlocksToBeRenderedOutsideWorldY[Block] >= NUM_WATER_BLOCKS_Y;
+    }
+    bool bRtShadows = bAnyWater && RtShadowsBeginWater();
+    rw::SetRenderState(rw::ZWRITEENABLE, bRtShadows);
 
     static int32 Mode;
 
@@ -1327,6 +1341,12 @@ void CWaterLevel::RenderWater()
 
     RenderAndEmptyRenderBuffer();
     rwwater::im3dOverrideShader = NULL;
+
+    if (bRtShadows)
+    {
+        RtShadowsEndWater();
+        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    }
 
     RenderBoatWakes();
 

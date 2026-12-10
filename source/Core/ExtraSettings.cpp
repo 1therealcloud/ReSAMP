@@ -19,6 +19,7 @@ static const struct
     int32 defaultValue;
 } aSettingInfo[NUM_EXTRA_SETTINGS] = {
     {"graphics", "reflex", 3, 0},
+    {"graphics", "raytracing", 2, 0},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -79,13 +80,19 @@ bool CExtraSettings::IsAvailable(int32 setting)
 #else
             return false;
 #endif
+        case EXTRA_SETTING_RAY_TRACING:
+#ifdef RW_VULKAN
+            return rw::vk::rtSupported() != 0;
+#else
+            return false;
+#endif
     }
     return true;
 }
 
 int32 CExtraSettings::Get(int32 setting)
 {
-    return IsAvailable(setting) ? s_aValues[setting] : aSettingInfo[setting].defaultValue;
+    return IsAvailable(setting) ? s_aValues[setting] : 0;
 }
 
 void CExtraSettings::Set(int32 setting, int32 value)

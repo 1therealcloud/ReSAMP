@@ -1,0 +1,382 @@
+#include "RtShadows.h"
+
+#ifdef RW_VULKAN
+#include "../Core/Camera.h"
+#include "../Core/Clock.h"
+#include "../Core/Entity.h"
+#include "../Core/ExtraSettings.h"
+#include "../Core/Game.h"
+#include "../Core/PtrList.h"
+#include "../Core/Sector.h"
+#include "../Core/TimeCycle.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Renderer/Draw.h"
+#include "../Renderer/Weather.h"
+#include "../Renderer/specialfx.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/TimeModelInfo.h"
+#include "../Pipes/MBR/CustomPipelinesCommon.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIK.h"
+#include "../Peds/PedIntelligence.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../Task/TaskJumpFall.h"
+#include "../RwStuff/handy.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Weapons/WeaponInfo.h"
+#include <tracy/Tracy.hpp>
+
+// entities further than this from the camera cast no shadow
+static const float RT_SHADOW_CASTER_RANGE = 200.0f;
+// optimisation: casters nearer than this sway with the wind as they're drawn, each with a blas of its own refitted
+// every frame. further ones keep their still shape
+static const float RT_SHADOW_WIND_RANGE = 60.0f;
+// the stencil shadows' darkness (sa-mp's alpha), scaled by the timecycle's shadow strength
+static const float RT_SHADOW_ALPHA = 80.0f;
+// the moon's shadows are this much of the sun's
+static const float RT_SHADOW_MOON_STRENGTH = 0.45f;
+// the sun's shadows fade out as its height (the z of the vector to it) goes down to the horizon, the moon's come
+// in after it has gone below. in between neither casts any, so the direction switches unseen
+static const float RT_SHADOW_SUN_FADE_LOW = 0.02f;
+static const float RT_SHADOW_SUN_FADE_HIGH = 0.15f;
+static const float RT_SHADOW_MOON_FADE_LOW = -0.15f;
+static const float RT_SHADOW_MOON_FADE_HIGH = -0.02f;
+
+// this frame has a sun that casts shadows
+static bool s_bSun;
+// where the casters are added from
+static rw::V3d s_camPos;
+// optimisation: casters whose shadows can't reach the view aren't added. how far they go, in the camera's space
+static CVector s_vecShadowView;
+// the entities' bounds aren't exact, ped weapons and such stick out of them
+static const float RT_SHADOW_CULL_MARGIN = 1.0f;
+// the water has drawn them
+static bool s_bRenderedOnWater;
+#endif
+
+bool AreRtShadowsEnabled()
+{
+#ifdef RW_VULKAN
+    // the extra graphics settings' ray tracing, off where the device can't
+    return CExtraSettings::Get(EXTRA_SETTING_RAY_TRACING) != 0;
+#else
+    return false;
+#endif
+}
+
+#ifdef RW_VULKAN
+#ifdef TRACY_ENABLE
+// the atomics added this frame, and the ones of them swaying with the wind
+static int32 s_nCasters;
+static int32 s_nWindCasters;
+static int32 s_nCulledCasters;
+#endif
+
+// the caster's sphere swept along its shadow, against the view's planes as CCamera::IsSphereVisible tests them. the
+// traced shadows fall only on what's drawn within the casters' range
+static bool CanShadowView(const CVector& vecCentre, float fRadius)
+{
+    CVector vecA = TheCamera.GetInverseMatrix() * vecCentre;
+    CVector vecB = vecA + s_vecShadowView;
+    float fR = fRadius + RT_SHADOW_CULL_MARGIN;
+    float fFar = CMaths::Min(CDraw::GetFarClipZ(), RT_SHADOW_CASTER_RANGE);
+    if (CMaths::Max(vecA.y, vecB.y) + fR < CDraw::GetNearClipZ())
+        return false;
+    if (CMaths::Min(vecA.y, vecB.y) - fR > fFar)
+        return false;
+    const CVector& vecLeft = TheCamera.GetLeftFrustumNormal();
+    if (vecA.x * vecLeft.x + vecA.y * vecLeft.y > fR && vecB.x * vecLeft.x + vecB.y * vecLeft.y > fR)
+        return false;
+    const CVector& vecRight = TheCamera.GetRightFrustumNormal();
+    if (vecA.x * vecRight.x + vecA.y * vecRight.y > fR && vecB.x * vecRight.x + vecB.y * vecRight.y > fR)
+        return false;
+    const CVector& vecBottom = TheCamera.GetBottomFrustumNormal();
+    if (vecA.y * vecBottom.y + vecA.z * vecBottom.z > fR && vecB.y * vecBottom.y + vecB.z * vecBottom.z > fR)
+        return false;
+    const CVector& vecTop = TheCamera.GetTopFrustumNormal();
+    if (vecA.y * vecTop.y + vecA.z * vecTop.z > fR && vecB.y * vecTop.y + vecB.z * vecTop.z > fR)
+        return false;
+    return true;
+}
+
+static void AddAtomic(rw::Atomic* pAtomic)
+{
+#ifdef TRACY_ENABLE
+    s_nCasters++;
+#endif
+    // hidden parts (damaged, not fitted) aren't drawn, nor the far low detail models of the vehicles, which would
+    // shadow their own high detail ones
+    if (!(pAtomic->getFlags() & rw::Atomic::RENDER))
+        return;
+    if (pAtomic->renderCB == CVisibilityPlugins::RenderVehicleReallyLowDetailCB ||
+        pAtomic->renderCB == CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle ||
+        pAtomic->renderCB == CVisibilityPlugins::RenderVehicleLoDetailCB_Boat)
+        return;
+
+    // the building pipes' vertex shader sways it
+    float wind[4];
+    if (CustomPipeGetWindParams(pAtomic, s_camPos, wind))
+    {
+        const rw::Sphere* pSphere = pAtomic->getWorldBoundingSphere();
+        CVector vecDist(pSphere->center.x - s_camPos.x, pSphere->center.y - s_camPos.y, pSphere->center.z - s_camPos.z);
+        if (vecDist.Magnitude() - pSphere->radius < RT_SHADOW_WIND_RANGE)
+        {
+#ifdef TRACY_ENABLE
+            s_nWindCasters++;
+#endif
+            rw::vk::rtAddWindAtomic(pAtomic, wind);
+            return;
+        }
+    }
+    rw::vk::rtAddAtomic(pAtomic);
+}
+
+static void AddRwObject(rw::Object* pObject)
+{
+    if (pObject->type == rw::Atomic::ID)
+        AddAtomic((rw::Atomic*)pObject);
+    else if (pObject->type == rw::Clump::ID)
+    {
+        rw::Clump* pClump = (rw::Clump*)pObject;
+        FORLIST(lnk, pClump->atomics)
+            AddAtomic(rw::Atomic::fromClump(lnk));
+    }
+}
+
+static void AddWeaponClump(CPed* pPed)
+{
+    FORLIST(lnk, pPed->m_pWeaponClump->atomics)
+    {
+        rw::Atomic* pAtomic = rw::Atomic::fromClump(lnk);
+        if (pAtomic->getFrame() != pPed->m_pWeaponFlashFrame)
+            AddAtomic(pAtomic);
+    }
+}
+
+// the weapon in the ped's hand, placed as CVisibilityPlugins::RenderWeaponPedsForPC places it after the scene
+static void AddPedWeapon(CPed* pPed)
+{
+    if (!pPed->m_pWeaponClump || (pPed->GetPlayerData() && !pPed->GetPlayerData()->m_bRenderWeapon))
+        return;
+    if (pPed->m_nPhysicalFlags.bIsInWater && pPed->GetPedIntelligence()->GetTaskSwim())
+        return;
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->GetRwObject());
+    if (!pHierarchy)
+        return;
+
+    bool bParachute = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE;
+    int32 index = pHierarchy->getIndex(bParachute ? BONETAG_SPINE1 : BONETAG_R_HAND);
+    if (index < 0)
+        return;
+    rw::Frame* pFrame = pPed->m_pWeaponClump->getFrame();
+    pFrame->matrix = pHierarchy->matrices[index];
+    if (bParachute)
+    {
+        static const rw::V3d parachuteOffset = {0.1f, -0.15f, 0.0f};
+        pFrame->matrix.translate(&parachuteOffset, rw::COMBINEPRECONCAT);
+        pFrame->matrix.rotate(&CPedIK::YaxisIK, 90.0f, rw::COMBINEPRECONCAT);
+    }
+    pFrame->updateObjects();
+    AddWeaponClump(pPed);
+
+    // the second pistol in the left hand, rtAddAtomic has taken the first one's matrix
+    if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
+    {
+        index = pHierarchy->getIndex(BONETAG_L_HAND);
+        if (index < 0)
+            return;
+        static const rw::V3d axis = {1.0f, 0.0f, 0.0f};
+        static const rw::V3d trans = {0.04f, -0.05f, 0.0f};
+        pFrame->matrix = pHierarchy->matrices[index];
+        pFrame->matrix.rotate(&axis, 180.0f, rw::COMBINEPRECONCAT);
+        pFrame->matrix.translate(&trans, rw::COMBINEPRECONCAT);
+        pFrame->updateObjects();
+        AddWeaponClump(pPed);
+    }
+}
+
+static void AddEntity(CEntity* pEntity, const CVector& vecCamPos)
+{
+    if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+        return;
+    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+    if (!pEntity->GetRwObject() || !pEntity->GetIsVisible() || !pEntity->IsInCurrentArea())
+        return;
+    // the sectors hold the high detail models, the big lod buildings are in the lod lists and aren't scanned. one
+    // here would shadow its own high detail model, as would a timed model out of its hours
+    if (pEntity->m_nFlags.bIsBIGBuilding)
+        return;
+    CTimeInfo* pTimeInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetTimeInfo();
+    if (pTimeInfo && !CClock::GetIsTimeInRange(pTimeInfo->GetTimeOn(), pTimeInfo->GetTimeOff()))
+        return;
+    CVector vecCentre = pEntity->GetBoundCentre();
+    if ((vecCentre - vecCamPos).Magnitude() - pEntity->GetBoundRadius() > RT_SHADOW_CASTER_RANGE)
+        return;
+    if (!CanShadowView(vecCentre, pEntity->GetBoundRadius()))
+    {
+#ifdef TRACY_ENABLE
+        s_nCulledCasters++;
+#endif
+        return;
+    }
+
+    if (pEntity->GetIsTypePed())
+    {
+        CPed* pPed = (CPed*)pEntity;
+        if (pPed->m_nPedFlags.bDontRender)
+            return;
+        AddRwObject(pPed->GetRwObject());
+        AddPedWeapon(pPed);
+        // the goggles and the jetpack, placed as CPed::Render places them
+        if (rw::Clump* pGoggles = pPed->PlaceGoggles())
+            AddRwObject(&pGoggles->object);
+        if (CTaskSimpleJetPack* pJetPack = pPed->GetPedIntelligence()->GetTaskJetPack())
+        {
+            if (rw::Clump* pClump = pJetPack->PlaceJetPack(pPed))
+                AddRwObject(&pClump->object);
+        }
+        return;
+    }
+
+    AddRwObject(pEntity->GetRwObject());
+
+    // the ones the vehicle draws (CVehicle::RenderDriverAndPassengers)
+    if (pEntity->GetIsTypeVehicle())
+    {
+        CVehicle* pVehicle = (CVehicle*)pEntity;
+        if (pVehicle->pDriver && pVehicle->pDriver->DoesRenderAndPreRenderThroughVehicle())
+            AddEntity(pVehicle->pDriver, vecCamPos);
+        for (int32 i = 0; i < MAX_PASSENGERS; i++)
+        {
+            if (pVehicle->pPassengers[i] && pVehicle->pPassengers[i]->DoesRenderAndPreRenderThroughVehicle())
+                AddEntity(pVehicle->pPassengers[i], vecCamPos);
+        }
+    }
+}
+
+static void AddList(CPtrList& list, const CVector& vecCamPos)
+{
+    for (CPtrNode* pNode = list.GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+        AddEntity((CEntity*)pNode->GetPtr(), vecCamPos);
+}
+
+// where CClouds::Render draws the moon, from the camera
+static const CVector RT_SHADOW_TO_MOON(0.0f, -100.0f, 15.0f);
+
+static float SmoothStep(float fEdge0, float fEdge1, float fValue)
+{
+    float t = (fValue - fEdge0) / (fEdge1 - fEdge0);
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    return t * t * (3.0f - 2.0f * t);
+}
+
+void RtShadowsBuild()
+{
+    if (!AreRtShadowsEnabled())
+        return;
+    ZoneScopedN("RtShadowsBuild");
+
+    // the same darkness as the stencil shadows', none indoors or when the timecycle has none. by day from the sun,
+    // at night weaker from the moon, fading out and in around the horizon
+    CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+    float light;
+    if (vecToSun.z > 0.0f)
+        light = SmoothStep(RT_SHADOW_SUN_FADE_LOW, RT_SHADOW_SUN_FADE_HIGH, vecToSun.z);
+    else
+    {
+        light = RT_SHADOW_MOON_STRENGTH * (1.0f - SmoothStep(RT_SHADOW_MOON_FADE_LOW, RT_SHADOW_MOON_FADE_HIGH, vecToSun.z));
+        vecToSun = RT_SHADOW_TO_MOON;
+    }
+    if (CGame::currArea != AREA_MAIN_MAP)
+        light = 0.0f;
+    float strength = RT_SHADOW_ALPHA * CTimeCycle::GetShadowStrength() / 256.0f / 255.0f * light;
+
+#ifdef TRACY_ENABLE
+    s_nCasters = 0;
+    s_nWindCasters = 0;
+    s_nCulledCasters = 0;
+#endif
+    rw::vk::rtBeginFrame();
+    if (strength > 0.0f)
+    {
+        // every caster around the camera, the ones off the screen too: they shadow what's on it
+        const CVector& vecCamPos = TheCamera.GetPosition();
+        s_camPos.x = vecCamPos.x;
+        s_camPos.y = vecCamPos.y;
+        s_camPos.z = vecCamPos.z;
+        CVector vecShadow = -vecToSun;
+        vecShadow.Normalise();
+        s_vecShadowView = Multiply3x3(TheCamera.GetInverseMatrix(), vecShadow) * RT_SHADOW_CASTER_RANGE;
+        int32 nLeft = (int32)SECTOR_FROM_COORD(vecCamPos.x - RT_SHADOW_CASTER_RANGE);
+        int32 nTop = (int32)SECTOR_FROM_COORD(vecCamPos.y - RT_SHADOW_CASTER_RANGE);
+        int32 nRight = (int32)SECTOR_FROM_COORD(vecCamPos.x + RT_SHADOW_CASTER_RANGE);
+        int32 nBottom = (int32)SECTOR_FROM_COORD(vecCamPos.y + RT_SHADOW_CASTER_RANGE);
+        nLeft = nLeft > 0 ? nLeft : 0;
+        nTop = nTop > 0 ? nTop : 0;
+        nRight = nRight < NUM_SECTORS_X - 1 ? nRight : NUM_SECTORS_X - 1;
+        nBottom = nBottom < NUM_SECTORS_Y - 1 ? nBottom : NUM_SECTORS_Y - 1;
+
+        ZoneScopedN("rt scan");
+        CWorld::AdvanceCurrentScanCode();
+        for (int32 y = nTop; y <= nBottom; y++)
+        {
+            for (int32 x = nLeft; x <= nRight; x++)
+            {
+                CSector& sector = CWorld::GetSector(x, y);
+                CRepeatSector& repeatSector = CWorld::GetRepeatSector(x, y);
+                AddList(sector.GetOverlapBuildingPtrList(), vecCamPos);
+                AddList(sector.GetOverlapDummyPtrList(), vecCamPos);
+                AddList(repeatSector.GetOverlapObjectPtrList(), vecCamPos);
+                AddList(repeatSector.GetOverlapVehiclePtrList(), vecCamPos);
+                AddList(repeatSector.GetOverlapPedPtrList(), vecCamPos);
+            }
+        }
+    }
+    TracyPlot("rt casters", (int64_t)s_nCasters);
+    TracyPlot("rt wind casters", (int64_t)s_nWindCasters);
+    TracyPlot("rt culled casters", (int64_t)s_nCulledCasters);
+    s_bSun = strength > 0.0f;
+    rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength : 0.0f, RT_SHADOW_CASTER_RANGE);
+    rw::vk::rtBuild();
+}
+#endif
+
+void RtShadowsRender()
+{
+    ZoneScopedN("RtShadowsRender");
+#ifdef RW_VULKAN
+    if (s_bRenderedOnWater)
+    {
+        s_bRenderedOnWater = false;
+        return;
+    }
+    if (!AreRtShadowsEnabled() || !s_bSun)
+        return;
+    rw::vk::rtRenderShadows();
+#endif
+}
+
+bool RtShadowsBeginWater()
+{
+#ifdef RW_VULKAN
+    // from under it they fall on the bed, drawn after the water. optimisation: none in a mirror's pass, the casters
+    // are built after it, nor is its depth saved
+    if (!AreRtShadowsEnabled() || !s_bSun || CWeather::UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
+        return false;
+    return rw::vk::saveDepth() != 0;
+#else
+    return false;
+#endif
+}
+
+void RtShadowsEndWater()
+{
+#ifdef RW_VULKAN
+    ZoneScopedN("RtShadowsRender");
+    rw::vk::rtRenderShadows();
+    rw::vk::restoreDepth();
+    s_bRenderedOnWater = true;
+#endif
+}
