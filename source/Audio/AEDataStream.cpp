@@ -31,12 +31,10 @@ static unsigned int SetStreamFilePointer(FILE* file, long pos, int whence)
     return position < 0 ? INVALID_FILE_POSITION : (unsigned int)position;
 }
 
-// First, as libGTASA defines it (AEDataStream.cpp:17, FillBuffer :46)
 CAEDataStream::CAEDataStream(int ID, char* file, int start, int size, bool encrypted) :
     m_File(NULL), m_bInitialised(false), m_pFileName(file), m_ID(ID), m_start(start), m_size(size), m_cur(0), m_cRefs(1), m_bEncrypted(encrypted)
 {}
 
-// Second, as libGTASA defines it (AEDataStream.cpp:31)
 CAEDataStream::~CAEDataStream()
 {
     if (m_bInitialised)

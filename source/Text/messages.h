@@ -1,10 +1,8 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 
-// PC's strings are char * (the label's Pc), where Android's are GxtChar *, and messages have no labels, whatever the
-// labels of the functions here say
+// the strings are char *, not GxtChar *, and messages have no labels
 class CQueuedMessage
 {
 public:
@@ -21,10 +19,7 @@ public:
     char* pShortMessage;
 };
 
-// the rows CHud draws big messages in (CMessages's Row), the first seven of Android's (libGTASA's DWARF, messages.h:67): PC
-// has seven rows where Android has eight (hud.cpp says why BIG_MESSAGE_8 isn't here). NUM_BIG_MESSAGE_ROWS is the
-// DWARF's enumerator after them (8 there, after BIG_MESSAGE_8; 7 here): libGTASA's row for Display's loop puts its `++`
-// exactly as far right of ours as NUM_BIG_MESSAGE_ROWS is longer than `7`, with the `<` where ours is
+// the rows CHud draws big messages in
 enum
 {
     BIG_MESSAGE_COMPLETE,
@@ -39,10 +34,10 @@ enum
 
 // the longest message CMessages builds (InsertNumberInString's and InsertStringInString's results, Display's string);
 // the Add functions test the text in a string twice as long
-#define MAX_MESSAGE_LENGTH 400 // real name unknown
+#define MAX_MESSAGE_LENGTH 400
 
 // the most lines CutString cuts a string into
-#define MAX_CUT_STRINGS 8 // real name unknown
+#define MAX_CUT_STRINGS 8
 
 class CMessages
 {

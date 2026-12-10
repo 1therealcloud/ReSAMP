@@ -10,7 +10,7 @@ class CPed;
 class CTask
 {
 public:
-    // MakeAbortable's priorities: the DWARF has this anonymous enum in CTask (Task.h:195), as Android's Task.h has it
+    // MakeAbortable's priorities
     enum
     {
         ABORT_PRIORITY_LEISURE,

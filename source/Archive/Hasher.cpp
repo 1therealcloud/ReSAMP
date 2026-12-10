@@ -7,30 +7,20 @@
 
 #include "Hasher.h"
 
-//------------------------------------
-
 CHasher::CHasher(CCryptoContext* pContext)
 {
     (void)pContext;
 
-    // Generate a hash container
     m_Hash.Reset();
     m_bFinal = false;
 }
 
-//------------------------------------
-
 CHasher::~CHasher(void) {}
-
-//------------------------------------
 
 void CHasher::AddData(DWORD dwDataLength, BYTE* pbData)
 {
-    // Add the data to be hashed
     m_Hash.Update(pbData, dwDataLength);
 }
-
-//------------------------------------
 
 void CHasher::GetHash(BYTE* pbHash)
 {
@@ -42,5 +32,3 @@ void CHasher::GetHash(BYTE* pbHash)
     }
     m_Hash.GetHash(pbHash);
 }
-
-//------------------------------------

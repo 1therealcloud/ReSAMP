@@ -1269,7 +1269,7 @@ CTask* CTaskComplexUseMobilePhone::CreateNextSubTask(CPed* pPed)
             {
                 pPed->m_nPedFlags.bUsingMobilePhone = false;
                 pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
-                pNextSubTask = NULL; // as above, where this block joins it
+                pNextSubTask = NULL;
             }
             else
                 pNextSubTask = CreateFirstSubTask(pPed);
@@ -1411,7 +1411,7 @@ CTask* CTaskComplexInWater::CreateNextSubTask(CPed* pPed)
     return pNextSubTask;
 }
 
-// was CPopulation's: the beach peds swim
+// the beach peds swim
 static bool IsSunbather(const int32 iModelID)
 {
     CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(iModelID);

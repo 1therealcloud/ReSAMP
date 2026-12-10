@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -31,7 +30,7 @@ class CWeaponModelInfo;
 
 #define NUM_MODEL_INFOS 20000
 
-// the model info stores' sizes (ModelInfo.cpp). Real names unknown
+// the model info stores' sizes (ModelInfo.cpp)
 #define NUM_ATOMIC_MODEL_INFOS 20000 // SA-MP custom model capacity
 #define NUM_DAMAGE_ATOMIC_MODEL_INFOS 70
 #define NUM_LOD_ATOMIC_MODEL_INFOS 1

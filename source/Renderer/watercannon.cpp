@@ -378,7 +378,6 @@ void CWaterCannons::Render()
     }
 }
 
-// the angles are DEGTORAD forms
 static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MAX = DEGTORAD(20.0f);
 static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MIN = DEGTORAD(-20.0f);
 static TweakFloat PLAYER_FIRETRUCK_GUN_ELEVATION = DEGTORAD(15.0f);
@@ -437,7 +436,6 @@ void CAutomobile::FireTruckControl(CFire* pFire)
         }
         else
         {
-            // the global, not GetTimeStep()
             GunOrientation -= CPad::GetPad(0)->GetCarGunLeftRight() * CTimer::ms_fTimeStep * PLAYER_FIRETRUCK_ROTATE_RATE / PAD_STICK_RANGE;
             GunElevation += CPad::GetPad(0)->GetCarGunUpDown() * CTimer::ms_fTimeStep * PLAYER_FIRETRUCK_ELEVATE_RATE / PAD_STICK_RANGE;
         }

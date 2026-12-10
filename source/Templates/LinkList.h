@@ -51,8 +51,6 @@ public:
     {
         return &m_lastLink;
     }
-    // libGTASA's GetNumFree and GetNumUsed declarations are left out: no file defines them and PC has no copy of
-    // either (they pay for the bodies after the classes, #3750)
 private:
     CLink<T> m_firstLink;
     CLink<T> m_lastLink;
@@ -61,11 +59,6 @@ private:
     CLink<T>* m_pStore;
 };
 
-// The bodies are after both classes, in libGTASA's order: its DWARF defines CLink's Insert and Remove at LinkList.h:75
-// and 87, and CLinkList's Init, Shutdown, Clear, Insert, InsertSorted and Remove at 99, 119, 126, 137, 153 and 180,
-// with only the constructors, GetPrevious, GetNext, GetFirst and GetLast in the classes. PC's copies come out in that
-// order (Collision.cpp's, 4160f0-416230: the in-class ones, then CLink's, then CLinkList's), and in the classes
-// Init, Insert and Remove waited to the end of each unit, holding CCollision::Init and CStreaming::AddEntity with them
 template <typename T>
 inline void CLink<T>::Insert(CLink<T>* pLink)
 {
@@ -101,7 +94,6 @@ inline void CLinkList<T>::Shutdown()
     m_pStore = NULL;
 }
 
-// its copies record the local pLink (LinkList.h:128) and no GetNext (CVisibilityPlugins::InitAlphaAtomicList)
 template <typename T>
 inline void CLinkList<T>::Clear()
 {
@@ -113,7 +105,6 @@ inline void CLinkList<T>::Clear()
     }
 }
 
-// its copies record the local pNewLink (LinkList.h:140) and no GetNext (CPed::Render)
 template <typename T>
 inline CLink<T>* CLinkList<T>::Insert(const T& item)
 {

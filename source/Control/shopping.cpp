@@ -1,5 +1,4 @@
 #include "shopping.h"
-// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first (a9a7f4)
 #include "../Animation/AnimManager.h"
 #include "../Audio/AERadioTrackManager.h"
 #include "../Clothes/clothes.h"
@@ -244,8 +243,6 @@ void CShopping::RemoveLoadedShop()
     RemoveLoadedPrices();
 }
 
-// Equivalent: The same instructions, but for the padding ahead of the loop: lea ecx, [ecx] is two bytes here, 8d 09, and three in ours, so
-// everything after it is a byte off. cl doesn't choose that form itself, so the original looks rewritten after compiling
 bool CShopping::FindSection(s_native fid, const char* pSectionName)
 {
     const char* seps = " \t";
@@ -291,9 +288,6 @@ bool CShopping::FindSectionInSection(s_native fid, const char* pParentSectionNam
     return false;
 }
 
-// Equivalent (and CVehicleModelInfo::GetWheelUpgradeClass is only emitted because this uses it). One byte: the original has
-// cmp cl, al as 38 c1 for BassSetting != 1, and ours is 3a c8. Its labels for GetWheelUpgrade and GetNumWheelUpgrades look
-// swapped: the one called GetWheelUpgrade takes one argument, which this file's aliases follow
 bool IsValidModForVehicle(uint32 modelId, CVehicle* pVehicle)
 {
     CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());

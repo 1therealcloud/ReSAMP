@@ -21,7 +21,6 @@ public:
     static bool DrawTriPlants(PPTriPlant* triPlants, int32 numTriPlants, rw::Atomic** plantModelsTab);
 
 private:
-    // DrawTriPlants calls its out-of-line copy (5dab00, labelled calculatePlanLocation in the asm)
     static void GenPointInTriangle(CVector* pRes, const CVector* V1, const CVector* V2, const CVector* V3, float s, float t);
 
 public:
@@ -33,7 +32,7 @@ public:
     static void SetCurrentScanCode(uint16 currScanCode);
 };
 
-// The plant model sets (CPPTriPlantBuffer's m_pPlantModelsTab), from the DWARF (an anonymous enum)
+// the plant model sets (CPPTriPlantBuffer's m_pPlantModelsTab)
 enum
 {
     PPPLANTBUF_MODEL_SET0,
@@ -42,16 +41,16 @@ enum
     PPPLANTBUF_MODEL_SET3,
 };
 
-// the plants CPPTriPlantBuffer holds before it draws them (name ours, not the original's (unconfirmed))
+// the plants CPPTriPlantBuffer holds before it draws them
 #define PPTRIPLANT_BUFFER_SIZE 32
-// CPPTriPlantBuffer's model sets, one per PPPLANTBUF_MODEL_SET. Real name unknown: Android has the literal
-#define NUM_PPPLANTBUF_MODEL_SETS 4 // real name unknown
+// CPPTriPlantBuffer's model sets, one per PPPLANTBUF_MODEL_SET
+#define NUM_PPPLANTBUF_MODEL_SETS 4
 // CGrassRenderer's alpha distances: m_farDist's start value, the ones CPlantMgr::Initialise sets, and the distance past
-// the far one over which the plants fade out. Real names unknown: Android has the literals
-#define GRASS_DEFAULT_FAR_ALPHA_DIST 10.0f // real name unknown
-#define GRASS_CLOSE_ALPHA_DIST 3.0f        // real name unknown
-#define GRASS_FAR_ALPHA_DIST 60.0f         // real name unknown
-#define GRASS_FAR_FADE_DIST 20.0f          // real name unknown
+// the far one over which the plants fade out
+#define GRASS_DEFAULT_FAR_ALPHA_DIST 10.0f
+#define GRASS_CLOSE_ALPHA_DIST 3.0f
+#define GRASS_FAR_ALPHA_DIST 60.0f
+#define GRASS_FAR_FADE_DIST 20.0f
 
 class CPPTriPlantBuffer
 {

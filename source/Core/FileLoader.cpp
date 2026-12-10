@@ -22,7 +22,6 @@
 
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/audiozones.h"
@@ -77,9 +76,6 @@ char CFileLoader::ms_line[FILELOADER_LINE_LEN];
 
 static int32 gpRelatedModelInfoIndex;
 
-// CompressTranslationVector is an inline in CompressedFloat.h, as Android's: LoadCollisionModel has it inlined, and its
-// out-of-line copy (536e90), which CAutomobile::UpdateMovingCollision calls, sits just before this file's functions
-
 char* CFileLoader::LoadLine(s_native fid)
 {
     int32 linePosn;
@@ -131,7 +127,7 @@ char* CFileLoader::LoadLine(uint8** ppData, int32& size)
 
 void GetNameAndDamage(const char* pName, char* pObjName, bool& bIsDamageModel)
 {
-    const char* pChar = pName; // unused: libGTASA's DWARF (240, pName's value throughout)
+    const char* pChar = pName; // unused
     int32 len = (int32)strlen(pName);
 
     if (pName[len - 4] == '_' && pName[len - 3] == 'd' && pName[len - 2] == 'a' && pName[len - 1] == 'm')
@@ -344,10 +340,6 @@ bool CFileLoader::LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level)
 
         // after the tag: the model's name (22 bytes) and its index (a uint16), 24 bytes the tag's size counts
         memcpy(colModelName, pBuffer, 22);
-        // libGTASA's DWARF has `uint16 index16` here (line 680, no location; Android's `uint16 index16 = *(uint16
-        // *)(pBuffer + 22); pBuffer += 24;`, row 680:20) and leaves `index` (648) unused. PC's bytes rule it out
-        // (RV): PC steps pBuffer by 22 and 2 around a movzx into an int and compares signed (jge); index16 gives a
-        // 16-bit unsigned compare
         pBuffer += 22;
         index = *(uint16*)pBuffer;
         pBuffer += 2;
@@ -402,8 +394,6 @@ bool CFileLoader::LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level)
     return true;
 }
 
-// Android's static free function: as a static nothing takes the address of, cl passes cCol in ecx, as the original
-// does. Android's early `return 0;` and `+ 1` on the return differ; the if around the loop matches
 static uint32 GetNumOfShadTriangleVerts(const CCollisionData& cCol)
 {
     uint32 nCompressedEntries = 0;
@@ -425,8 +415,8 @@ static uint32 GetNumOfShadTriangleVerts(const CCollisionData& cCol)
     return nCompressedEntries;
 }
 
-// a pointer in a col file's model structure (CColModelFile): PC's 32-bit offset from the record's start. The ports
-// (#4421) read it as the 32-bit value it is, as Android's arm64 build does
+// a pointer in a col file's model structure (CColModelFile): a 32-bit offset from the record's start, read as the
+// 32-bit value it is on every platform
 #define COLFILE_PTR(T) uint32
 
 void CFileLoader::LoadCollisionModelVer4(uint8* pData, uint32 size, CColModel& colModel, const char* pColModelName)
@@ -737,7 +727,7 @@ void CFileLoader::LoadCollisionModelVer2(uint8* pData, uint32 size, CColModel& c
 
 void CFileLoader::LoadCollisionModel(uint8* p, CColModel& colModel, const char* pColModelName)
 {
-    // the file's sphere, box and triangle records, declared here as libGTASA's DWARF has them (FileLoader.cpp:1425-1451)
+    // the file's sphere, box and triangle records
     typedef struct
     {
         float radius;
@@ -769,7 +759,7 @@ void CFileLoader::LoadCollisionModel(uint8* p, CColModel& colModel, const char* 
 
     int32 i;
     int32 index;
-    int32 numDodgyTris = 0; // numDodgyTris, numDodgyTris2 unused: libGTASA's DWARF (1455, 1456, const 0)
+    int32 numDodgyTris = 0; // numDodgyTris, numDodgyTris2 unused
     int32 numDodgyTris2 = 0;
 
     // as in LoadBoundingBox
@@ -983,7 +973,6 @@ void MatchAllModelStrings();
 const char* GetFilename(const char* pPath)
 {
     const char* pLastSlash = strrchr(pPath, '\\');
-    // the rows can't tell this `else return pPath;` from an else-less return after a blank line (sel2)
     if (pLastSlash)
         return pLastSlash + 1;
     else
@@ -1104,10 +1093,6 @@ void CFileLoader::LoadClumpFile(const char* pFilename)
     StreamClose(pStream);
 }
 
-// LoadObjectTypes and LoadScene are defined in libGTASA's order (FileLoader_overlay.cpp:651, ahead of ReloadObjectTypes
-// :837, and :2204, between Load2dEffect :1773 and LoadEntryExit :2445). Their forward calls hold them a round longer, so
-// they still come out after LoadCdDirectory, behind the CPool<CVehicleStructure> ctor's and CLinkList<CEntity *>::Init's
-// copies, which the original has there (5b8340, 5b83a0; ours write those two the other way round)
 void CFileLoader::LoadObjectTypes(const char* pFilename)
 {
     enum IDELoadingStatus
@@ -1372,7 +1357,7 @@ int32 CFileLoader::LoadClumpObject(const char* pLine)
     char name[24];
     char txdname[24];
     CClumpModelInfo* pModel;
-    float lodDistance = 2000.0f; // unused: libGTASA's DWARF (1367, its location list holds 2000.0f)
+    float lodDistance = 2000.0f; // unused
 
     if (sscanf(pLine, "%d %s %s", &id, name, txdname) != 3)
         return -1;
@@ -1560,8 +1545,6 @@ void CFileLoader::LoadCollisionFile(const char* pFilename, uint8 level)
     CFileMgr::CloseFile(fileId);
 }
 
-// the other way round from Android's: the precompiled header lays out the last defined first, and the original has
-// the count first (bcc0d8)
 static CEntity* gpLoadedBuildings[4096];
 static int32 gNumLoadedBuildings;
 
@@ -1710,7 +1693,6 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     }
 }
 
-// Android has it here too, between AddBuildingInstancesToWorld and MatchAllModelStrings, as the exe does (5b5360)
 void CObjectData::Initialise(char* pFilename, bool bReload)
 {
     uint32 loop;
@@ -1857,7 +1839,6 @@ void CObjectData::Initialise(char* pFilename, bool bReload)
     CFileMgr::CloseFile(fid);
 }
 
-// Android's, less its eight palms and the gas station
 void MatchAllModelStrings()
 {
     CModelInfo::GetModelInfoUInt16("fire_hydrant", &miFireHydrant);
@@ -2031,9 +2012,6 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
     char animFileName[16];
     char gameName[32];
     CVehicleModelInfo* pModel;
-    // RV (#3296): libGTASA's location lists start wheelId at a constant 0 (+0x12) and wheelScale/wheelScaleRear at 1.0f
-    // (+0x2a/+0x2e), which Android's `int32 wheelId = 0; float wheelScale = 1.0f, wheelScaleRear = 1.0f;` reproduces under
-    // r15c. Their addresses go to sscanf, so cl 13 keeps those stores (1064 bytes off from +0x15), and PC has none (cro)
     int32 wheelId;
     float wheelScale, wheelScaleRear;
     int32 wheelClass = -1;
@@ -2446,7 +2424,6 @@ void CFileLoader::Load2dEffect(const char* pLine)
     CTxdStore::PopCurrentTxd();
 }
 
-// libGTASA's place (:2204): see LoadObjectTypes
 void CFileLoader::LoadScene(const char* pFilename)
 {
     enum IPLLoadingStatus
@@ -2557,10 +2534,7 @@ void CFileLoader::LoadScene(const char* pFilename)
                         break;
                 }
 
-                // "path" sections aren't read here: the first line of one ends the file. Android has a
-                // `case LOADING_IGNORE: goto done;` (its own note calls the goto a reconstruction), which puts the case
-                // in the jump table. PC's table starts at LOADING_INSTANCES (5b8916) and tests IGNORE here (5b8a09),
-                // so PC's code rules that form out (RV)
+                // "path" sections aren't read here: the first line of one ends the file
                 if (status == LOADING_IGNORE)
                     break;
             }
@@ -2600,8 +2574,7 @@ void CFileLoader::LoadEntryExit(const char* pLine)
     int32 numRandomPeds = 2;
     int32 openTime = 0;
     int32 shutTime = ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME;
-    // dead stores, but the original has them: libGTASA's location lists give all six 0 from here on (an r15c
-    // splice of this line into Android's file gives the same lists and the line-0 row)
+    // dead stores
     posX = posY = posZ = normX = normY = normZ = 0.0f;
 
     int32 iNumVals = sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %s %d %d %d %d", &px, &py, &pz, &prot, &wx, &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode,
@@ -2660,7 +2633,7 @@ void CFileLoader::LoadTimeCyclesModifier(const char* pLine)
 
 void CStreaming::LoadCdDirectory()
 {
-    int32 prevModel = -1; // unused: libGTASA's DWARF (4652, const -1)
+    int32 prevModel = -1; // unused
     int32 i;
 
     ms_imageOffsets[0] = 0;
@@ -2684,10 +2657,7 @@ void CStreaming::LoadCdDirectory()
     ms_imageSize /= CDSTREAM_SECTOR_SIZE;
 }
 
-// Android's, with PC's reads, and the unused `isValid` Android declares put to use: the unknown extension's arm clears
-// it and the GetCdPosnAndSize test is skipped for it. cl threads that arm's jump straight to the `prevModel = -1`
-// below, keeping the arm in place after the SCM arm as the original does (a `prevModel = -1; continue;` there, or a
-// goto, is tail-merged and laid out at the end of the loop).
+// an entry with an unknown extension clears isValid and skips the GetCdPosnAndSize test
 void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
 {
     s_native fid;

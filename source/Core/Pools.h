@@ -21,10 +21,7 @@ class CPtrNodeSingleLink;
 class CTask;
 class CVehicle;
 
-// Types used here whose definition isn't in the DWARF: char [128], char [236], char [68]
-
-// CPools::Initialise's pool sizes. Real names unknown: neither Android's text nor libGTASA's DWARF names them (Android
-// has the same literals, with larger PtrNode, building and dummy pools); named in Android's NUM_ convention
+// CPools::Initialise's pool sizes
 #define NUM_PTRNODE_SINGLES 300000
 #define NUM_PTRNODE_DOUBLES 210000
 #define NUM_ENTRYINFONODES 50000
@@ -39,17 +36,16 @@ class CVehicle;
 #define NUM_POINTROUTES 64
 #define NUM_PEDINTELLIGENCES NUM_PEDS
 
-// The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them on 64-bit).
-// Real names unknown: libGTASA's DWARF has only the char arrays
+// the slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them on 64-bit)
 #if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
-#define TASK_POOL_SLOT_SIZE 128 // real name unknown
-#define EVENT_POOL_SLOT_SIZE 68 // real name unknown
+#define TASK_POOL_SLOT_SIZE 128
+#define EVENT_POOL_SLOT_SIZE 68
 #else
-#define TASK_POOL_SLOT_SIZE 168 // real name unknown
-#define EVENT_POOL_SLOT_SIZE 88 // real name unknown
+#define TASK_POOL_SLOT_SIZE 168
+#define EVENT_POOL_SLOT_SIZE 88
 #endif
-// the 64-bit port's vehicle slot (#4421): CPlane's size on x86-64, with CPhysical::m_nSectorListStamp
-#define VEHICLE_POOL_SLOT_SIZE_64 3144 // real name unknown
+// the 64-bit vehicle slot: CPlane's size on x86-64, with CPhysical::m_nSectorListStamp
+#define VEHICLE_POOL_SLOT_SIZE_64 3144
 
 typedef class CPool<CPtrNodeSingleLink, CPtrNodeSingleLink> CPtrNodeSingleLinkPool;
 
@@ -60,12 +56,8 @@ typedef class CPool<CEntryInfoNode, CEntryInfoNode> CEntryInfoNodePool;
 // sa-mp: players and actors (civilians) are the only peds, so the slot is a player's, not a cop's
 typedef class CPool<CPed, CPlayerPed> CPedPool;
 
-// Each pool's second argument is its largest class, which the arm64 build's 8-byte pointers change. The original has
-// these typedefs on the same lines in both builds (57, 91 and 92), so it chose them elsewhere, by a macro or an
-// earlier conditional; which one, and the macro it tested, is unconfirmed (here __aarch64__). The 64-bit port's
-// (#4421) take arm64's sizes, which x86-64's largest classes fit as well (Pools.cpp checks it on 64-bit), but the
-// vehicle pool's slot is sized by hand: CPlane as its argument would need CPlane.h in every unit that reads the pool,
-// where PC's units include Heli.h. CPlane is 3,144 bytes on x86-64
+// each pool's second argument is its largest class, which 64-bit pointers change. On 64-bit the vehicle slot is sized
+// by hand: CPlane as the argument would need its header in every unit that reads the pool
 #if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
 typedef class CPool<CVehicle, CHeli> CVehiclePool;
 #else
@@ -105,7 +97,7 @@ public:
     static CEventPool* ms_pEventPool;
     static CPointRoutePool* ms_pPointRoutePool;
     static CPedIntelligencePool* ms_pPedIntelligencePool;
-    // PC saves only the ped and object pools here, and stops if the peds fail. Inline: the original has their copies
+    // saves only the ped and object pools, and stops if the peds fail
     static bool Save()
     {
         if (!SavePedPool())

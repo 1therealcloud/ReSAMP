@@ -17,9 +17,6 @@ public:
         return this;
     }
     virtual void Init();
-    // AddLodChild to HasLodChildBeenRendered are declared as libGTASA's DWARF and Android's header have them
-    // (LodAtomicModelInfo.h, after Init), without bodies: no unit of libGTASA defines them, and this build has no code
-    // for them
     void AddLodChild();
     int32 GetNumLodChildren();
     void AddLodChildRendered();

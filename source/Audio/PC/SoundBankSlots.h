@@ -1,6 +1,5 @@
 #pragma once
 
-// from the DWARF (Audio/PC/SoundBankSlots.h:4)
 enum SoundBankSlots
 {
     SND_BANK_SLOT_FRONTEND_GAME,

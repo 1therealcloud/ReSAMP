@@ -5,10 +5,10 @@
 class CVehicle;
 
 // the integer stats' first index (StatTypesInt[0]) and StatTypesInt's size
-#define FIRST_INT_STAT 120 // real name unknown
-#define MAX_INT_STATS 223  // real name unknown
+#define FIRST_INT_STAT 120
+#define MAX_INT_STATS 223
 
-// The float stats' indices, from the DWARF: an anonymous enum in the original's Stats.h (line 62)
+// the float stats' indices
 enum
 {
     PROGRESS_MADE,
@@ -96,7 +96,7 @@ enum
     MAX_FLOAT_STATS,
 };
 
-// The integer stats' indices, as Android's anonymous enum has them (120-343 with no gaps)
+// the integer stats' indices (120-343 with no gaps)
 enum
 {
     PEOPLE_KILLED_BY_OTHERS = FIRST_INT_STAT,
@@ -325,7 +325,7 @@ enum
     MAX_INT_FLOAT_STATS,
 };
 
-// The stats screen's computed lines, as Android's anonymous enum has them: they reuse the integer stats' indices from 320
+// the stats screen's computed lines: they reuse the integer stats' indices from 320
 enum
 {
     PLAYING_TIME = 320,

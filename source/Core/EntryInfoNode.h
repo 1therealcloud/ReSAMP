@@ -61,8 +61,7 @@ public:
     {
         return m_pNext;
     }
-    // PC clears m_pPrevious here, not in the constructor: CPhysical::RemoveAndAdd and Add store it after the new's
-    // null check
+    // m_pPrevious is cleared here, not in the constructor
     void Add(CEntryInfoList& list)
     {
         m_pPrevious = NULL;

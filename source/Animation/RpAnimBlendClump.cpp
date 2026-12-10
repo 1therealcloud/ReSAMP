@@ -12,7 +12,7 @@
 
 #include <string.h>
 
-// defined in AnimManagerData.cpp (its header isn't in the DWARF)
+// defined in AnimManagerData.cpp
 const char* ConvertBoneTag2BoneName(int32 boneTag);
 int32 ConvertPedNode2BoneTag(int32 nPedNode);
 

@@ -1,13 +1,3 @@
-// Matching shapes: two-case switches compare in reverse source order (cases written in the reverse of the original's
-// compare order); two adjacent member stores come out in reverse source order (the FinishAnim callbacks); a value
-// built in a local then stored once (DamageCarBonnet's bonnet speed); a helper called with constant arguments in both
-// arms of an if/else is only inlined with one call per arm, each assigning a local and breaking; call arguments
-// computed before `new` keep its result in r0 through the constructor.
-// KillPedWithCar::ProcessPed follows the DWARF's locals and the line table's columns (the operand order of each
-// condition); a switch lookup table's holes hold its first case's value (KillPedWithCar's hit zones list case 5 first).
-// TaskCollisionResponse.h ahead of TaskAnims.h, as Android's :10-11 have them: the original's copies start with
-// WillKillPed (652ed0) ahead of TaskAnims.h's HitFromBehind and HitWall (652ee0-653030), and those two classes'
-// ??_G/destructors (655db0-655e00) come after TaskCollisionResponse.h's whole Clone run (6557a0-655d40)
 #include "TaskCollisionResponse.h"
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -234,20 +224,11 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar()
 
 CTask* CTaskComplexHitPedWithCar::CreateNextSubTask(CPed* pPed)
 {
-    // one return, as libGTASA has it (both epilogue copies on the return's row, 602:5). With it, cl gives the
-    // original's bytes only when each finishing case has its own statement (any stacked labels put that arm after
-    // the shared return). Mobile compiles those cases to nothing, so its rows can't show them; the 20 lines it has
-    // between the hurt case's brace (580) and the switch's (601) are what five three-line cases with a line between
-    // each take
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3675).
-    // only that line count backs the five finishing cases being written out one statement each.
-    // PC's code has one CreateSubTask(TASK_FINISHED) call (657b1a) that they all reach; stacked, it's 58 bytes off
     CTask* pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
         case CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR:
         {
-            // the case's block local, as libGTASA's DWARF has it (TaskCollisionResponse.cpp 576, its own block)
             CTaskSimpleHurtPedWithCar* pTaskHurtPed = (CTaskSimpleHurtPedWithCar*)m_pSubTask;
             if (!pTaskHurtPed->WillKillPed())
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
@@ -348,13 +329,10 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed* pPed) const
     return bReturnValue;
 }
 
-// PC's tests the minimum first, as an if-else chain with a return in each arm. Its vertical test reads the pooled
-// __real@40400000, not ms_fMinVertDamageImpulse (86f12c, which nothing reads): PC's text has the number (or a macro of
-// it) where Android names the member
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed* pPed) const
 {
     const float fMinDamageImpulse = pPed->IsPlayer() ? ms_fMinPlayerDamageImpulse : ms_fMinDamageImpulse;
-    bool bReturnValue = false; // unused: libGTASA's DWARF (698, const 0)
+    bool bReturnValue = false; // unused
     if (m_fImpulseMagnitude > fMinDamageImpulse)
         return true;
     else if (pPed->m_vecDamageNormal.z < -HIT_PED_VERT_DAMAGE_NORMAL_Z && m_fImpulseMagnitude > HIT_PED_MIN_VERT_DAMAGE_IMPULSE)
@@ -399,7 +377,6 @@ CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar()
         CLEAN_UP_REFERENCE(m_pVehicle, (CEntity**)&m_pVehicle);
 }
 
-// PC's clamps the float with a conditional expression and converts it once
 void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
 {
     if (FindPlayerVehicle() == m_pVehicle)
@@ -410,8 +387,6 @@ void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
     }
 }
 
-// PC sets the push direction and the hit type at the top of each branch (the run-over test's at the top of its block),
-// with the rammed type as the default, and the hit-zone cases run head, midsection, left and right arm
 bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* pPed)
 {
     const CVector& vPedPos = pPed->GetPosition();
@@ -420,7 +395,6 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* pPed)
     vDiff.FromSubtract(vPedPos, vVehPos);
 
     const CMatrix& mat = *m_pVehicle->m_pMat;
-    // the right vector through m_pMat, not mat: the original has no copy of CMatrix's const GetRight (#3901)
     const float fDistLat = DotProduct(vDiff, m_pVehicle->m_pMat->GetRight());
     const float fDistLong = DotProduct(vDiff, mat.GetForward());
     const float fDistVert = DotProduct(vDiff, mat.GetUp());
@@ -557,8 +531,6 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* pPed)
     return true;
 }
 
-// PC's assigns the bonnet's speed in each branch, with no local; libGTASA has the same form, inlining SetMoveSpeed (1035)
-// and GetMatrix (1031, 1037)
 void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed* pPed) const
 {
     if (m_pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR)
@@ -566,7 +538,6 @@ void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed* pPed) const
     CPhysical* pBonnet = ((CAutomobile*)m_pVehicle)->RemoveBonnetInPedCollision();
     if (!pBonnet)
         return;
-    // libGTASA inlines GetRandomNumberInRange(float, float) here (1029; Android's `+ 0.0f` is its body's min)
     if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.5f)
         pBonnet->SetMoveSpeed(pPed->m_vecMoveSpeed + BONNET_SIDE_SPEED * m_pVehicle->GetMatrix().GetRight() + BONNET_UP_SPEED * m_pVehicle->GetMatrix().GetUp());
     else
@@ -587,7 +558,6 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar()
         CLEAN_UP_REFERENCE(m_pVehicle, (CEntity**)&m_pVehicle);
 }
 
-// PC's scales the whole move speed, then zeroes its z
 bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed* pPed)
 {
     const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(*pPed, *m_pVehicle);

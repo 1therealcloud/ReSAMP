@@ -1,4 +1,3 @@
-// Partial: from the DWARF; declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -65,9 +64,8 @@ typedef struct
     int8 GameClockHoursWhenStopped;
 } tRadioStationTracking;
 
-// how many of a station's last music tracks, idents, adverts and DJ banter lines CAERadioTrackManager remembers, so as
-// not to play them again too soon (the history arrays' depths, newest first). Real names unknown: Android has the
-// literals
+// how many of a station's last music tracks, idents, adverts and DJ banter lines are remembered, so as not to
+// play them again too soon (the history arrays' depths, newest first)
 #define RADIO_MUSIC_TRACK_HISTORY_SIZE 20
 #define RADIO_IDENT_HISTORY_SIZE 8
 #define RADIO_ADVERT_HISTORY_SIZE 40

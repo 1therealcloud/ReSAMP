@@ -4,7 +4,7 @@
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 
-// nothing reads these; a quad's two triangles, as specialfx.cpp's MirrorIndex
+// nothing reads these
 static uint16 BlurIndices[6] = {0, 1, 2, 0, 2, 3};
 bool CMBlur::BlurOn = true;
 // nothing reads ms_bJustInitialised or pBufVertCount

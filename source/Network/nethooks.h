@@ -74,7 +74,7 @@ void NetHook_PedAnimationQueued(rw::Clump* pClump, int iGroup, int iAnim, float 
 // Peds/PlayerPed.cpp ProcessAnimGroups: the cj motion groups only when the server set UsePlayerPedAnims, true
 // outside a net game (netgame.cpp)
 bool NetHook_UsePlayerPedAnims();
-// Core/Camera.cpp CCamera::Fade: sa-mp's first Spawn turns every later fade off for good (ret 8 at 0x50ac20),
+// Core/Camera.cpp CCamera::Fade: sa-mp's first Spawn turns every later fade off for good,
 // so death goes straight to the respawn (localplayer.cpp)
 bool NetHook_CameraFadeDisabled();
 // Audio/AEWeatherAudioEntity.cpp UpdateParameters: PlayerPlaySound 1 silences the wind and city noise as an

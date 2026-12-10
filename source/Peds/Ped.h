@@ -1,11 +1,7 @@
-// Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV4CPed.
 #pragma once
 
 #include <stddef.h>
 
-// AnimBlendAssociation.h isn't included: neither Android's Ped.h nor libGTASA's DWARF Ped.h has it, and this header only
-// needs the class by pointer. Its readers then reach its copies where the original's do (EventHandler.cpp's IsFlagSet
-// and GetBlendDelta at 4b84e0/4b84f0, after Events.h's)
 class CAnimBlendAssociation;
 #include "../Animation/AnimManagerData.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
@@ -15,10 +11,6 @@ class CAnimBlendAssociation;
 #include "../Maths/Vector2D.h"
 #include "../Weapons/Weapon.h"
 #include "PedIK.h"
-// after PedIK.h: Ped.obj has CAEPedAudioEntity's copies (5de8d0-5de980) after CPedIK's (5de840-5de8c0).
-// AEPedWeaponAudioEntity.h's (5de990, 5de9e0) come there too, but with it here as well, task objs' callers of
-// CPlaceable's inlines wait on the precompiled GetTranslate (12 own functions out of place,
-// docs/symptoms/2026-11-24-0211-*), so it stays at the top
 #include "../Audio/AEPedAudioEntity.h"
 #include "../ModelInfo/PedModelInfo.h"
 
@@ -104,8 +96,7 @@ enum ePedState
     PED_NUM_STATES,
 };
 
-// a ped's weapon slots, WEAPONSLOT_TYPE_UNARMED to WEAPONSLOP_TYPE_DETONATOR (m_WeaponSlots). Real name unknown: the
-// DWARF's eWeaponSlot has no count and Android has the literal
+// a ped's weapon slots, WEAPONSLOT_TYPE_UNARMED to WEAPONSLOP_TYPE_DETONATOR (m_WeaponSlots)
 #define NUM_WEAPON_SLOTS 13
 
 enum eMoveState
@@ -120,7 +111,7 @@ enum eMoveState
     PEDMOVE_SPRINT,
 };
 
-// CharCreatedBy values: the DWARF's anonymous enum of Ped.h (line 369)
+// CharCreatedBy values
 enum
 {
     UNUSED_CHAR,
@@ -244,10 +235,10 @@ public:
     unsigned int bJustGotOffTrain : 1;
     unsigned int bDeathPickupsPersist : 1;
     unsigned int bTestForShotInVehicle : 1;
-    unsigned int bUnknown117 : 1; // PC only: ~CPlayerPed keeps the group when it's set
+    unsigned int bUnknown117 : 1; // ~CPlayerPed keeps the group when it's set
 };
 
-// CantBeKnockedOffBike values: the DWARF's anonymous enum of Ped.h
+// CantBeKnockedOffBike values
 enum
 {
     KNOCKOFFBIKE_DEFAULT,
@@ -256,17 +247,14 @@ enum
     KNOCKOFFBIKE_EASY,
 };
 
-// m_fHitHeadHeight when nothing is above the ped's head. Real name unknown: Android has the literal
+// m_fHitHeadHeight when nothing is above the ped's head
 #define PED_NO_HIT_HEAD_HEIGHT 99999.99f
 
-// 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CPed : public CPhysical
 {
-    // CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores m_nPedState without SetPedState
+    // CreateFirstSubTask stores m_nPedState without SetPedState
     friend class CTaskComplexLeaveCarAndDie;
 
 public:
@@ -284,87 +272,87 @@ public:
     {
         return m_pPedIntelligence;
     }
-    CAEPedAudioEntity m_PedAudioEntity;             // 0x138
-    CAEPedSpeechAudioEntity m_PedSpeechAudioEntity; // 0x294
-    CAEPedWeaponAudioEntity m_PedWeaponAudioEntity; // 0x394
-    CStoredCollPoly m_storedCollPoly;               // 0x43c
-    CPedFlags m_nPedFlags;                          // 0x468
-    CPedIntelligence* m_pPedIntelligence;           // 0x478
+    CAEPedAudioEntity m_PedAudioEntity;
+    CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;
+    CAEPedWeaponAudioEntity m_PedWeaponAudioEntity;
+    CStoredCollPoly m_storedCollPoly;
+    CPedFlags m_nPedFlags;
+    CPedIntelligence* m_pPedIntelligence;
 protected:
-    CPlayerPedData* m_pPlayerData; // 0x47c
-    uint8 CharCreatedBy;           // 0x480
+    CPlayerPedData* m_pPlayerData;
+    uint8 CharCreatedBy;
 public:
-    AnimBlendFrameData* m_aPedFrames[19]; // 0x484
-    AssocGroupId m_motionAnimGroup;       // 0x4d0
-    CVector2D m_extractedVelocity;        // 0x4d4
-    rw::Clump* m_pWeaponClump;              // 0x4f0
-    rw::Frame* m_pWeaponFlashFrame;         // 0x4f4
-    rw::Clump* m_pGogglesClump;             // 0x4f8
-    bool* m_pbGogglesEffect;              // 0x4fc
-    int16 m_nGunFlashBlendAmount;         // 0x500
-    int16 m_nGunFlashBlendOutRate;        // 0x502
-    int16 m_nGunFlashBlendAmount2;        // 0x504
-    int16 m_nGunFlashBlendOutRate2;       // 0x506
+    AnimBlendFrameData* m_aPedFrames[19];
+    AssocGroupId m_motionAnimGroup;
+    CVector2D m_extractedVelocity;
+    rw::Clump* m_pWeaponClump;
+    rw::Frame* m_pWeaponFlashFrame;
+    rw::Clump* m_pGogglesClump;
+    bool* m_pbGogglesEffect;
+    int16 m_nGunFlashBlendAmount;
+    int16 m_nGunFlashBlendOutRate;
+    int16 m_nGunFlashBlendAmount2;
+    int16 m_nGunFlashBlendOutRate2;
     static uint16 m_sGunFlashBlendStart;
-    CPedIK m_ik;             // 0x508
+    CPedIK m_ik;
 private:
     friend class CTaskSimpleCarSetPedOut;
     friend class CTaskSimpleCarSetPedSlowDraggedOut;
     friend class CTaskSimpleCarSlowDragPedOut;
     friend class CEventHandler; // ComputeReviveResponse stores m_nPedState
-    ePedState m_nPedState;      // 0x528 (SetPedState)
+    ePedState m_nPedState;
 public:
-    eMoveState m_eMoveState;     // 0x52c
-    eMoveState m_eMoveStateAnim; // 0x530
-    float m_nHealth;                         // 0x534
-    float m_nMaxHealth;                      // 0x538
-    float m_nArmour;                         // 0x53c
-    CVector2D m_vecCurrentVelocity;          // 0x544
-    float m_fCurrentHeading;                 // 0x54c
-    float m_fDesiredHeading;                 // 0x550
-    float m_fHeadingChangeRate;              // 0x554
-    float m_fHeadingChangeRateAccel;         // 0x558
-    CPhysical* m_pGroundPhysical;            // 0x55c
-    CVector m_vecGroundOffset;               // 0x560
-    CVector m_vecGroundNormal;               // 0x56c
-    CEntity* m_pEntityStandingOn;            // 0x578
-    float m_fHitHeadHeight;                  // 0x57c
-    CVehicle* m_pMyVehicle;                  // 0x580
-    int32 m_nPedType;                        // 0x58c
-    CPedStats* m_pPedStats;                  // 0x590
-    CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS]; // 0x594
-    eWeaponType m_eStoredWeapon;             // 0x700
-    eWeaponType m_eDelayedWeapon;            // 0x704
-    uint32 m_delayedAmmo;                    // 0x708
-    int8 m_nCurrentWeapon;                   // 0x70c
-    uint8 m_nShootRate;                      // 0x70d
-    uint8 m_nShootingAccuracy;               // 0x70e
-    CEntity* m_pEntLockOnTarget;             // 0x710
-    uint8 m_nWeaponSkill;                    // 0x714
-    uint8 m_nExtraMeleeCombo;                // 0x715
-    uint8 m_nExtraMeleeComboFlags;           // 0x716
-    uint8 BleedingFrames;                    // 0x717
-    class CFire* m_pFire;                    // 0x718
-    float FireDamageMultiplier;              // 0x71c
-    CEntity* m_pEntLookEntity;               // 0x720
-    float m_fLookHeading;                    // 0x724
-    int32 WeaponModelInHand;                 // 0x728
-    uint32 m_nLookTimer;                     // 0x72c
-    uint32 m_nAttackTimer;                   // 0x730
-    uint32 m_nTimeOfDeath;                   // 0x734
-    int8 m_nLimbRemoveIndex;                 // 0x738
-    float m_wobble;                          // 0x73c
-    float m_wobbleSpeed;                     // 0x740
-    int8 LastDamagedWeaponType;         // 0x744
-    CEntity* pLastDamageEntity;         // 0x748
-    uint32 LastDamagedTime;             // 0x74c
-    CVector m_vecAttachOffset;          // 0x750
-    uint16 m_nAttachLookDirn;           // 0x75c
-    float m_fAttachHeadingLimit;        // 0x760
-    float m_fAttachVerticalLimit;       // 0x764
-    class CEntryExit* m_pLastEntryExit; // 0x768
-    int16 StreamedScriptBrainToLoad;    // 0x76c (CScriptsForBrains::StartNewStreamedScriptBrain)
-    uint32 LastTalkSfx;                 // 0x770
+    eMoveState m_eMoveState;
+    eMoveState m_eMoveStateAnim;
+    float m_nHealth;
+    float m_nMaxHealth;
+    float m_nArmour;
+    CVector2D m_vecCurrentVelocity;
+    float m_fCurrentHeading;
+    float m_fDesiredHeading;
+    float m_fHeadingChangeRate;
+    float m_fHeadingChangeRateAccel;
+    CPhysical* m_pGroundPhysical;
+    CVector m_vecGroundOffset;
+    CVector m_vecGroundNormal;
+    CEntity* m_pEntityStandingOn;
+    float m_fHitHeadHeight;
+    CVehicle* m_pMyVehicle;
+    int32 m_nPedType;
+    CPedStats* m_pPedStats;
+    CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS];
+    eWeaponType m_eStoredWeapon;
+    eWeaponType m_eDelayedWeapon;
+    uint32 m_delayedAmmo;
+    int8 m_nCurrentWeapon;
+    uint8 m_nShootRate;
+    uint8 m_nShootingAccuracy;
+    CEntity* m_pEntLockOnTarget;
+    uint8 m_nWeaponSkill;
+    uint8 m_nExtraMeleeCombo;
+    uint8 m_nExtraMeleeComboFlags;
+    uint8 BleedingFrames;
+    class CFire* m_pFire;
+    float FireDamageMultiplier;
+    CEntity* m_pEntLookEntity;
+    float m_fLookHeading;
+    int32 WeaponModelInHand;
+    uint32 m_nLookTimer;
+    uint32 m_nAttackTimer;
+    uint32 m_nTimeOfDeath;
+    int8 m_nLimbRemoveIndex;
+    float m_wobble;
+    float m_wobbleSpeed;
+    int8 LastDamagedWeaponType;
+    CEntity* pLastDamageEntity;
+    uint32 LastDamagedTime;
+    CVector m_vecAttachOffset;
+    uint16 m_nAttachLookDirn;
+    float m_fAttachHeadingLimit;
+    float m_fAttachVerticalLimit;
+    class CEntryExit* m_pLastEntryExit;
+    int16 StreamedScriptBrainToLoad;
+    uint32 LastTalkSfx;
     uint8 GetPedRadioCategory(uint32);
 
     uint8 GetCharCreatedBy() const
@@ -419,7 +407,6 @@ public:
     {
         m_nShootingAccuracy = nShotAcc;
     }
-    // libGTASA's DWARF declares this (Ped.h:936); no libGTASA unit defines it
     CEntity* GetMagnetizeTarget();
     void SetWeaponLockOnTarget(CEntity* pEntLockOnTarget)
     {
@@ -433,9 +420,6 @@ public:
     {
         return m_pEntLockOnTarget;
     }
-    // whether there's a lock-on target; PC only, and nothing names it, so the name follows #3299's rule (#2977). Its
-    // out-of-line copy is 5098e0, and Camera.cpp's Process_Rocket inlines it (511b86)
-    // real name unknown: named from what it does, after Android's GetWeaponLockOnTarget (was sub_5098E0)
     bool HasWeaponLockOnTarget()
     {
         return m_pEntLockOnTarget != NULL;
@@ -687,15 +671,14 @@ public:
 
 #include "../Core/Arch64Serialize.h"
 
-// 0x18c bytes (CPed::Save writes it with that size): Android's without the heading and the ped flags, laid out in
-// another order. Here, after CPed, where libGTASA's DWARF declares it (Ped.h:549) and Android's Ped.h has it
+// 0x18c bytes, the size CPed::Save writes
 class CPedSaveStructure
 {
 public:
     CVector m_Position; // 0x00
     float m_nHealth;    // 0x0c
     float m_nArmour;    // 0x10
-    // the ports save PC's 32-bit CWeapon (Arch64Serialize.h, #4421)
+    // the ports save PC's 32-bit CWeapon (Arch64Serialize.h)
     CWeaponSaveStructure m_WeaponSlots[NUM_WEAPON_SLOTS];
     int8 m_nCurrentWeapon;         // 0x180
     int32 m_lastEntryExit;         // 0x184
@@ -706,12 +689,8 @@ public:
     void Extract(CPed* pPed);
 };
 
-// SetAtomicVisibilityCB isn't declared here: Android's Ped.h doesn't, Ped.cpp defines it (libGTASA's DWARF too), and
-// nothing else calls it
 bool IsPedPointerValid(CPed* pPed);
 bool IsPedPointerValid_NotInWorld(CPed* pPed);
-// RemoveAnimsFromAnimationBlock and PlayRandomAnimationsFromAnimBlock aren't declared here: Android's Ped.h has
-// neither (Ped.cpp defines them, as libGTASA's DWARF has it), and nothing outside Ped.cpp calls them
 
 #include "../Core/player.h"
 

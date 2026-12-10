@@ -2,7 +2,6 @@
 
 #include <stddef.h>
 
-// a macro. named from what it does
 #define FX_LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 
 FxInterpInfo_c::FxInterpInfo_c()

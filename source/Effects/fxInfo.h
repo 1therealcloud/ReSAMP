@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -10,19 +9,14 @@
 
 class FxInfo_c;
 
-// the room GetValue's key values have (an info's keys have up to 9 attributes). Real name unknown: Android has the
-// literal
+// the room GetValue's key values have (an info's keys have up to 9 attributes)
 #define FX_INFO_MAX_ATTRIBS 16
 
-// FxInfo_c::m_type values: not in the DWARF (defines?); the values are from the constructors. The high bits are the
-// group: 0x1000 emission, 0x2000 movement, 0x4000 and up render.
-// real names unknown for the groups: named as Android's fxInfo.h:19-22, which marks them its own, from their use in
-// FxInfoManager_c::ProcessEmissionInfo/ProcessMovementInfo and FxInfoManager_c::Load (were 0x1000, 0x2000, 0x4000 and
-// 0xc000)
+// FxInfo_c::m_type values. The high bits are the group: 0x1000 emission, 0x2000 movement, 0x4000 and up render
 #define FX_INFO_EMISSION_GROUP 0x1000
 #define FX_INFO_MOVEMENT_GROUP 0x2000
 #define FX_INFO_RENDER_GROUP 0x4000  // the first render group (0x8000 is the other)
-#define FX_INFO_RENDER_GROUP2 0x8000 // the other render group (smoke). Real name unknown
+#define FX_INFO_RENDER_GROUP2 0x8000 // the other render group (smoke)
 #define FX_INFO_RENDER_GROUPS 0xC000
 #define FX_INFO_EMRATE_DATA 0x1001
 #define FX_INFO_EMSIZE_DATA 0x1004
@@ -81,16 +75,12 @@ typedef struct
     bool hasUnderwaterInfo;
 } MovementInfo_t;
 
-// RenderInfo_t::colId, how colour2 varies a particle's colour.
-// real names unknown: named as Android's fxInfo.h:80-83, which marks them its own, from their use in
-// FxInfoColourRange_c/FxInfoColourBright_c::GetValue and FxEmitterBP_c::Render (were 0-2)
+// RenderInfo_t::colId, how colour2 varies a particle's colour
 #define FX_COLOUR_PLAIN 0
 #define FX_COLOUR_RANGE 1  // FxInfoColourRange_c: a random blend towards colour2
 #define FX_COLOUR_BRIGHT 2 // FxInfoColourBright_c: a random brightness change of up to colour2.alpha
 
-// RenderInfo_t::trailId.
-// real names unknown: named as Android's fxInfo.h:85-88, which marks them its own, from their use in
-// FxInfoTrail_c::GetValue and FxEmitterBP_c::Render (were 0-2)
+// RenderInfo_t::trailId
 #define FX_TRAIL_NONE 0
 #define FX_TRAIL 1
 #define FX_TRAIL_CAMERA_RELATIVE 2 // the trail's previous point follows the camera's movement

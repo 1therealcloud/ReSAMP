@@ -5,19 +5,16 @@
 
 #include <stdlib.h>
 #include <string.h>
-// the original's file works out Camera.h's constants at startup (855650, #383)
 #include "../Core/Camera.h"
 
-// defined in osw.cpp (no header of theirs is known)
+// defined in osw.cpp
 #include "../win/osw.h"
 
 static CMemoryHeap gMainHeap;
 static CMemoryHeap gSmallHeap;
 static CMemoryHeap gScratchPadHeap;
 
-// Android's definitions, the plain ones defined last to first of the original's .bss (c87b10-c87b37), as the
-// precompiled header lays out the last defined first. Nothing in the original refers to m_bMallocHintDebugging,
-// m_minLargeAllocation, m_largeAllocation or m_idCapture: they're the 16 bytes at c87b20, in an order nothing shows
+// nothing refers to m_bMallocHintDebugging, m_minLargeAllocation, m_largeAllocation or m_idCapture
 int32 CMemoryMgr::m_idCapture;
 uint32 CMemoryMgr::m_largeAllocation;
 uint32 CMemoryMgr::m_minLargeAllocation;

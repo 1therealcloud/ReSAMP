@@ -110,7 +110,7 @@ public:
     void ReleaseCache();
 };
 
-// the reconstruction's class name
+// samp's class name
 typedef CChatWindow CChat;
 
 int ChatPrepareMessage(char* text, int maximumLength, int size);

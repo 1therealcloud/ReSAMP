@@ -15,7 +15,7 @@ enum eZoneType
     ZONE_MAP,
 };
 
-// CZoneInfo's RadarMode (the DWARF's anonymous enum, zones.h:40)
+// CZoneInfo's RadarMode
 enum
 {
     RADARMODE_OFF,

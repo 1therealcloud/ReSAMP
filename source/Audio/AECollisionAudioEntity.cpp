@@ -1,7 +1,6 @@
 #include "AECollisionAudioEntity.h"
 
 #include "../Peds/Ped.h"
-// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Core/Camera.h"
@@ -26,7 +25,6 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, #383)
 
 enum
 {
@@ -586,8 +584,6 @@ void CAECollisionAudioEntity::ReportWaterSplash(CPhysical* pPhysical, float fFor
     int OsshCategory;
     uint32 OoshTimeMs;
 
-    // The line table puts the z test first (the member at column 32); the other two tests' order is the one that
-    // matches
     if (pPhysical->m_vecMoveSpeed.z > -0.1f && fForcedVolumeOffsetdB == AE_VOLUME_SILENT && !bForceSplash)
         return;
 
@@ -881,7 +877,6 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* pEntityA, CEntity* pEntit
         {
             CVehicle* pVehicle = (CVehicle*)pEntity;
 
-            // DotProduct's arguments are in the DWARF's order (v1 = the normal, in r8, inlined at 120)
             if (pOtherEntity && pOtherEntity->GetIsTypeBuilding() && pvNormal && DotProduct(*pvNormal, pVehicle->GetMatrix().GetUp()) > 0.6f &&
                 pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
             {

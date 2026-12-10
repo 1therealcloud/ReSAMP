@@ -7,9 +7,6 @@
 
 rwpipe::ObjPipeline* CCustomBuildingPipeline::ObjPipeline;
 
-// 0x5D7360 and 0x5D7370, filed under CustomBuildingDNPipeline.cpp's chunk: cl emits a function that calls one defined
-// further down after it, so CreatePipe, CustomPipeMaterialSetup and CustomPipeAtomicSetup come out last and these two
-// first, right before DestroyPipe
 CCustomBuildingPipeline::CCustomBuildingPipeline() {}
 
 CCustomBuildingPipeline::~CCustomBuildingPipeline() {}
@@ -65,7 +62,7 @@ rw::Atomic* CCustomBuildingPipeline::CustomPipeAtomicSetup(rw::Atomic* pAtomic)
     return pAtomic;
 }
 
-// the env map pass: the camera space normal map, times the shininess, added (d3d9 MULTIPLYADD with the texture factor)
+// the env map pass: the camera space normal map, times the shininess, added
 static void BuildingPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
 {
     rw::Material* material = pInst->material;
@@ -74,7 +71,6 @@ static void BuildingPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pI
 
     CustomEnvMapPipeMaterialData* pEnvMatData = ENVMAPPIPEDATAPTR(material);
 
-    // the original sets a scale on the env map's texture transform too, but with the transform off
     int32 shininess = pEnvMatData->GetfShininess() * ENVMAP_SHININESS_SCALE;
     if (shininess > 255)
         shininess = 255;
@@ -88,7 +84,6 @@ static void BuildingPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pI
     CustomPipeTraceGlass(pAtomic, pParams, (uint8)shininess / 255.0f);
 }
 
-// PC's D3D9 render callback, here librw's
 void CCustomBuildingPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
 {
     CustomPipeRender(atomic, header, BuildingPipeMeshParams);
@@ -105,8 +100,6 @@ void CCustomBuildingPipeline::SetFxEnvTexture(rw::Material* pMaterial, rw::Textu
     if (!pData)
         return;
 
-    // PC's is shaped like Android's CCustomCarEnvMapPipeline::SetFxEnvTexture (the texture read back from pData) and sets
-    // the addressing before the filter mode
     if (fxTexture)
         pData->pEnvTexture = fxTexture;
     else

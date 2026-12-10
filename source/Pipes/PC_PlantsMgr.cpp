@@ -47,7 +47,7 @@ rw::Atomic* CPlantMgr::PC_PlantModelsTab2[NUM_PLANT_MODELS_PER_SET] = {NULL};
 rw::Atomic* CPlantMgr::PC_PlantModelsTab3[NUM_PLANT_MODELS_PER_SET] = {NULL};
 rw::Atomic** CPlantMgr::PC_PlantModelSlotTab[NUM_PLANT_SLOTS] = {NULL};
 
-// the original's SAFE_DESTROY_ATOMIC and SAFE_DESTROY_TEXTURE macros
+// SAFE_DESTROY_ATOMIC and SAFE_DESTROY_TEXTURE
 static void SafeDestroyAtomic(rw::Atomic*& pAtomic)
 {
     if (pAtomic)
@@ -483,7 +483,6 @@ void CPlantMgr::_ColEntityCache_Remove(CEntity* pEntity)
         pEntry->ReleaseEntry();
 }
 
-// PC's takes the count from the entry, where Android's takes it from the collision data
 bool CPlantMgr::_ProcessEntryCollisionDataSections(CPlantColEntEntry* pEntry, const CVector& camPos, int32 iTriProcessSkipMask)
 {
     CEntity* pEntity = pEntry->m_pEntity;

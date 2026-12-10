@@ -5,14 +5,12 @@
 
 #include <stdio.h>
 
-// Android's (its fxPrim.cpp:7): the file's .data (8a6230)
 rw::BlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS] = {
     rw::BLENDZERO,      rw::BLENDONE,          rw::BLENDSRCCOLOR,  rw::BLENDINVSRCCOLOR,  rw::BLENDSRCALPHA,    rw::BLENDINVSRCALPHA,
     rw::BLENDDESTALPHA, rw::BLENDINVDESTALPHA, rw::BLENDDESTCOLOR, rw::BLENDINVDESTCOLOR, rw::BLENDSRCALPHASAT,
 };
 
-// a matrix entry stored as a signed 16-bit fraction. libGTASA's rows put all of each `x / 32767.0f` (the load, the
-// conversion and the divide) at one column: a macro (#2777). real name unknown: named from what it does
+// a matrix entry stored as a signed 16-bit fraction
 #define FX_DIV32767(x) ((x) / FX_MATRIX_SCALE)
 
 FxPrimBP_c::FxPrimBP_c()
@@ -43,7 +41,7 @@ FxPrimBP_c::~FxPrimBP_c()
         m_texturePtr3 = NULL;
     }
 
-    // this build tests the third one twice, and never the fourth
+    // original bug: tests the third one twice, and never the fourth
     if (m_texturePtr3)
     {
         m_texturePtr3->destroy();

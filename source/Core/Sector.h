@@ -1,9 +1,8 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "PtrList.h"
 
-// 8 bytes: CWorld::ms_aSectors is 120 x 120 of them
+// CWorld::ms_aSectors is 120 x 120 of them
 class CSector
 {
 protected:
@@ -21,7 +20,7 @@ public:
     }
 };
 
-// 12 bytes: CWorld::ms_aRepeatSectors is 16 x 16 of them
+// CWorld::ms_aRepeatSectors is 16 x 16 of them
 class CRepeatSector
 {
 protected:

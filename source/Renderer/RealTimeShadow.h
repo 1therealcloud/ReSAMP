@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -53,14 +52,14 @@ public:
 private:
     CShadowCamera m_ShadowCamera;
     bool m_bAAResample;
-    CShadowCamera m_ResampleCamera; // placeholder name: 0x14, from Update and Create
+    CShadowCamera m_ResampleCamera;
     unsigned int m_nNumBlurPass;
     bool m_bGradientDistDisappear;
     uint32 m_rpObjectType;
     rw::Light* m_pDirectionalLight;
     rw::Sphere m_ClumpBoundingSphere;
     rw::Sphere m_ClumpWorldBoundingSphere;
-    // CRealTimeShadowManager::Update hands out the cameras (not in the DWARF: friends never are)
+    // CRealTimeShadowManager::Update hands out the cameras
     friend class CRealTimeShadowManager;
     // CShadows::RenderStoredShadows reads the world bounding sphere's radius directly
     friend class CShadows;
@@ -84,14 +83,14 @@ public:
     CShadowCamera* GetShadowCamera();
 };
 
-// CRealTimeShadowManager's shadows. Real name unknown: Android has the literal
+// CRealTimeShadowManager's shadows
 #define MAX_NUM_REALTIME_SHADOWS 16
 // CShadowCamera::Create's sizes, as powers of two: a shadow's camera (128 x 128) and the resample and image-processing
-// cameras (64 x 64); and each shadow's blur passes. Real names unknown: Android has the literals
+// cameras (64 x 64); and each shadow's blur passes
 #define REALTIME_SHADOW_CAMERA_RES 7
 #define REALTIME_SHADOW_RESAMPLE_RES 6
 #define REALTIME_SHADOW_BLUR_PASSES 4
-// CRealTimeShadowManager::Update: a shadow fades in and out by this much a frame, up to the most. Real names unknown
+// CRealTimeShadowManager::Update: a shadow fades in and out by this much a frame, up to the most
 #define REALTIME_SHADOW_FADE_STEP 3
 #define REALTIME_SHADOW_FADE_MAX 100
 
@@ -99,7 +98,7 @@ class CRealTimeShadowManager
 {
 public:
     bool m_initialised;
-    bool m_needReinit; // placeholder name: Update calls ReInit when it's set
+    bool m_needReinit; // Update calls ReInit when it's set
     CRealTimeShadow* m_pRealTimeShadows[MAX_NUM_REALTIME_SHADOWS];
     CShadowCamera m_IPCameraMB;
     CShadowCamera m_IPCameraGradient;

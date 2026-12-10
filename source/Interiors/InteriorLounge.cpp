@@ -1,7 +1,6 @@
 #include "../Core/General.h"
 #include "FurnitureManager.h"
 #include "Interior.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f5c0-84f660, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 

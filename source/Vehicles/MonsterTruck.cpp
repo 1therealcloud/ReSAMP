@@ -1,4 +1,3 @@
-// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1cac0-c1cad8)
 #include "MonsterTruck.h"
 
 #include "../Collision/ColModel.h"
@@ -253,8 +252,6 @@ void CMonsterTruck::ProcessSuspension()
             aWheelSpeeds[i] -= m_aGroundPhysicalPtrs[i]->GetSpeed(m_aGroundOffsets[i]);
         }
 
-        // Automobile.h's static const, which this unit keeps a copy of (8717d4); Android has it at every wheel-ratio
-        // test and store, but the others here are cl's shared 1.0f, so they stay literals
         if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[i].GetNormal().z > 0.35f)
         {
             aWheelDirections[i] = -m_aWheelColPoints[i].GetNormal();
@@ -310,7 +307,7 @@ int32 CMonsterTruck::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoi
         int32 i;
         CColModel& colModel = GetColModel();
         CCollisionData* pColData = colModel.GetCollisionData();
-        int32 nNoOfCollisions = 0; // libGTASA's location list starts at 0
+        int32 nNoOfCollisions = 0;
         int32 nNoOfWheelCollisions = 0;
         float aTempWheelRatios[MAX_WHEELS];
 

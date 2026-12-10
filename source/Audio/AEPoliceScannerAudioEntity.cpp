@@ -1,8 +1,3 @@
-// FinishedPlayingScannerDialogue's (4e6c30) eax and ecx follow AudioEngine's symbol number mod 64 against its timer's
-// and AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE's (#802): with AudioEngine.h at its place in this list it matches (m65, on
-// 6557b10d2: top-of-file shifts of 0-5, 34-45 and 61-63 kept it; by crU's cwprobe on main 85dc4753c after #3777, with
-// AudioEngine at 22 mod 64, 0-26 and 42-63 keep it, a room of -22..+26), so a header change ahead of it can swap them
-// again
 #include "AEPoliceScannerAudioEntity.h"
 
 #include "../Core/Camera.h"
@@ -19,7 +14,7 @@
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 
-// the delays and volumes, from this binary: Android has them as constants
+// the delays and volumes
 int AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE = 10000;
 int AE_PS_WAIT_A_WEE_WHILE_GAP = 2000;
 int AE_PS_CALL_IT_QUITS_GAP = 5000;
@@ -110,11 +105,6 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayT
     }
 }
 
-// The four FinishedPlayingScannerDialogue tail calls are cross-jumped into the last case's, which the original keeps at
-// the top of that case (blk2, block-layout log). Which copy survives follows how each arm reaches the switch's end: with
-// Android's else-if arms cl kept the waiting-to-play case's copy (`merge tail ... -> L79057@157`); with the two stop
-// tests as `{ ...; break; }` and the loading case's two tests joined by `||`, it keeps the last case's
-// (`... -> L79053@171`), and the function matches. Either change alone isn't enough.
 void CAEPoliceScannerAudioEntity::Service()
 {
     if (TheCamera.m_WideScreenOn)
@@ -142,7 +132,6 @@ void CAEPoliceScannerAudioEntity::Service()
             }
             if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
             {
-                // libGTASA's select row 1282:8 is an if's condition; `= AE_PS_ON_FOOT_VOLUME; if (...) = 0.0f;` fits it too
                 if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
                     s_fVolumeOffset = 0.0f;
                 else
@@ -362,7 +351,6 @@ void CAEPoliceScannerAudioEntity::StopScanner(bool bInstantStop)
     }
 }
 
-// Android's tables, which this build keeps in .data
 // the opening line of a report (SCRIPT_SCANNER_INSTRUCTIONS), one picked at random
 static short gnCrimeInstructions[3] = {SND_SCRIPT_SCANNER_INSTRUCTIONS_HEAD_TO_A_10, SND_SCRIPT_SCANNER_INSTRUCTIONS_RESPOND_TO_A_10,
                                        SND_SCRIPT_SCANNER_INSTRUCTIONS_WEVE_GOT_A_10_};

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -31,17 +30,16 @@ class FxSystem_c;
 #define PROJECTILE_ROCKET_MAX_SPEED 9.9f
 // the teargas chokes peds within its radius from when this much of its lifetime is left (2.5 s after it's thrown)
 
-// 0x24 bytes: gaProjectileInfo's stride
 class CProjectileInfo
 {
 public:
-    eWeaponType m_eProjectileType;  // 0x00
-    CEntity* m_pEntProjectileOwner; // 0x04
-    CEntity* m_pTargetEntity;       // 0x08
-    uint32 m_fTimeExpires;          // 0x0c
-    bool m_bProjectileActive;       // 0x10
-    CVector OldCoors;               // 0x14
-    FxSystem_c* m_fxSystem;         // 0x20
+    eWeaponType m_eProjectileType;
+    CEntity* m_pEntProjectileOwner;
+    CEntity* m_pTargetEntity;
+    uint32 m_fTimeExpires;
+    bool m_bProjectileActive;
+    CVector OldCoors;
+    FxSystem_c* m_fxSystem;
     static CProjectile* ms_apProjectile[MAX_PROJECTILES];
     static void Initialise();
     static void Shutdown();

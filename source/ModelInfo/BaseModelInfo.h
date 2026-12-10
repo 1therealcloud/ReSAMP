@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Collision/ColModel.h" // Android's: GetBoundingBox's body needs CColModel
+#include "../Collision/ColModel.h" // GetBoundingBox's body needs CColModel
 #include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
 #include "../Core/dma.h"
@@ -28,7 +28,7 @@ enum ModelInfoType
     MI_TYPE_XTRACOMPS,
 };
 
-// m_flags bits, as Android has them
+// m_flags bits
 #define MI_HAS_BEEN_PRERENDERED 0x1
 #define MI_DRAW_LAST 0x2
 #define MI_DRAW_ADDITIVE 0x4
@@ -37,16 +37,14 @@ enum ModelInfoType
 #define MI_IS_LOD 0x20
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
-// the bits above: CAtomicModelInfo's and CClumpModelInfo's own flags start at 0x100. Real name unknown
-#define MI_BASE_FLAGS_MASK 0xff // real name unknown
+// the bits above: CAtomicModelInfo's and CClumpModelInfo's own flags start at 0x100
+#define MI_BASE_FLAGS_MASK 0xff
 
-// a model's defaults and its fade in. Real names unknown: Android has the literals
-#define MI_DEFAULT_LOD_DISTANCE 2000.0f // real name unknown: Init's m_lodDistance
-#define MI_ALPHA_OPAQUE 255             // real name unknown: m_alpha's full value
-#define MI_ALPHA_FADE_IN_STEP 16        // real name unknown: IncreaseAlpha's step
+// a model's defaults and its fade in
+#define MI_DEFAULT_LOD_DISTANCE 2000.0f // Init's m_lodDistance
+#define MI_ALPHA_OPAQUE 255             // m_alpha's full value
+#define MI_ALPHA_FADE_IN_STEP 16        // IncreaseAlpha's step
 
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CBaseModelInfo
 {
 protected:
@@ -57,7 +55,7 @@ protected:
     uint8 m_num2dEffects;
     int16 m_n2dEffects;
     int16 m_dynamicIndex;
-    // at 0x12, where ClumpCollisionStreamRead sets 0x800 in it
+    // ClumpCollisionStreamRead sets 0x800 in it
     uint16 m_flags;
     CColModel* m_pColModel;
     float m_lodDistance;
@@ -83,7 +81,6 @@ public:
     {
         return m_hashKey;
     }
-    // libGTASA's DWARF declares this (BaseModelInfo.h:87); no libGTASA unit defines it
     const char* GetModelName();
     // the 0x20 bytes as gta_sa.exe lays them out (32-bit pointers), for sa-mp's ClientCheck
     void GetOriginalImage(uint8 (&image)[0x20]) const;
@@ -107,7 +104,6 @@ public:
     {
         return m_alpha;
     }
-    // libGTASA's DWARF declares this (BaseModelInfo.h:100); no libGTASA unit defines it
     uint16 GetFlags();
     uint32 GetHasBeenPreRendered()
     {
@@ -146,7 +142,7 @@ public:
     {
         return m_flags & MI_DONT_WRITE_ZBUFFER;
     }
-    // PC keeps no model name, only its key (CCutsceneMgr::LoadCutsceneData_preload's inlined copy)
+    // no model name is kept, only its key
     void SetDontWriteZBuffer(uint32 dontWrite)
     {
         if (dontWrite)
@@ -210,9 +206,6 @@ public:
     {
         return *m_pColModel;
     }
-    // Android's body (the DWARF's BaseModelInfo.h:122). Through CModelInfo::GetBoundingBox(int), streaming.cpp gives the
-    // copies of that (4082f0) and of this (406e00), so ColStore.cpp's 410330 is GetColModel and carctrl.cpp's 424200
-    // CModelInfo::GetColModel(int), each the first object to use it
     CBoundingBox& GetBoundingBox()
     {
         return *m_pColModel;
@@ -271,11 +264,6 @@ public:
     {
         return -1;
     }
-    // libGTASA's DWARF declares these three among the members above (BaseModelInfo.h:82, :94, :98) and defines their
-    // bodies after the class (:189, :204, :213). Here at the class's end, their copies come after the other in-class
-    // bodies' as the original's do: Entity.cpp's IncreaseAlpha 532900 after GetIsBackFaceCulled 5328f0,
-    // AtomicModelInfo.cpp's IsVisibleFromDistance 4c4310 after SetHasBeenPreRendered 4c42f0, and streaming.cpp's
-    // SetModelName 406e30 after GetRwObject 406e20
     void SetModelName(const char* pName)
     {
         m_hashKey = CKeyGen::GetUppercaseKey(pName);

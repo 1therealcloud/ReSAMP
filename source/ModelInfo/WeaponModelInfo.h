@@ -1,10 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "ClumpModelInfo.h"
 
-// SetClump's ambient light on the gun flash's material. Real name unknown: Android has the literal
+// SetClump's ambient light on the gun flash's material
 #define WEAPON_FLASH_AMBIENT 16.0f
 
 class CWeaponModelInfo : public CClumpModelInfo

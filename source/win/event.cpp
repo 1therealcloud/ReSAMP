@@ -1,19 +1,13 @@
 #pragma hdrstop
-// the game's "Create Precompiled Header" file: /Yc with no name makes the precompiled header (the forced include) at
-// the pragma above and compiles the rest of this file without it, which gives its .bss the original's order
-// (tools/build.py's PCH_CREATOR, docs/decompiling.md#linking-with-link-70)
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/controllerconfig.h"
 #include "../skeleton/skeleton.h"
-// not in Android's: the original's file works out Camera.h's and then handlingMgr.h's constants at startup (855e40-855ee0,
-// #383). Reading Camera.h (for TheCamera) gives it MIN_HORIZONTAL_ACCEL, and the exe has no other slot for it between
-// WeaponInfo.cpp's initialisers and these; protCheck.cpp, next in link order, reads neither header, as in Android's
 #include "../FrontEnd/Frontend.h"
 #include "../Vehicles/handlingMgr.h"
 
-// PC's, not in Android's event.cpp: a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter
-// keys drive pad two's PCTempKeyState. Not static, as KeyboardHandler calls them with the standard convention.
+// a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter keys drive pad two's
+// PCTempKeyState
 RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)
 {
     CPad* pad0 = CPad::GetPad(0);
@@ -594,7 +588,6 @@ RsEventStatus HandleKeyUp(RsKeyStatus* pKeyStatus)
     return rsEVENTPROCESSED;
 }
 
-// PC's: not in Android's event.cpp
 static RsEventStatus KeyboardHandler(RsEvent event, void* param)
 {
     switch (event)
@@ -610,10 +603,7 @@ static RsEventStatus KeyboardHandler(RsEvent event, void* param)
     }
 }
 
-// Android's HandlePadDown. PC's reads one row of button states, sends a button straight to the controller state
-// unless the menu is up or pad one is mapped to pad two, and uses 0 for PadID when it isn't mapped. The flag is
-// tested twice, once for PadID and once for UsingDebugPad: cl threads the second test, which lays the `PadID = 0`
-// arm out after the loop's first call and jumps back from it, as the original does (one if/else for both doesn't).
+// a button goes straight to the controller state unless the menu is up or pad one is mapped to pad two
 static RsEventStatus HandlePadButtonDown(int32* pPadID)
 {
     bool UsingDebugPad = false;
@@ -649,8 +639,7 @@ static RsEventStatus HandlePadButtonDown(int32* pPadID)
     return rsEVENTPROCESSED;
 }
 
-// Android's HandlePadUp, with PC's tests as in HandlePadButtonDown (the flag tested twice), and none of it during a
-// fixed or fly-by camera.
+// as HandlePadButtonDown, and none of it during a fixed or fly-by camera
 static RsEventStatus HandlePadButtonUp(int32* pPadID)
 {
     bool UsingDebugPad = false;

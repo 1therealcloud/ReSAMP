@@ -19,16 +19,12 @@
 // pkcs #1 v1.5 wants at least 8 bytes of padding
 #define SIGNER_MIN_PADDING 8
 
-//------------------------------------
-
 static void SignerFromBytes(DWORD* pdwOut, int nWords, const BYTE* pbBytes, DWORD dwLength)
 {
     memset(pdwOut, 0, nWords * sizeof(DWORD));
     for (DWORD i = 0; i < dwLength; i++)
         pdwOut[i / 4] |= (DWORD)pbBytes[i] << ((i % 4) * 8);
 }
-
-//------------------------------------
 
 static int SignerCompare(const DWORD* pdwA, const DWORD* pdwB, int nWords)
 {
@@ -39,8 +35,6 @@ static int SignerCompare(const DWORD* pdwA, const DWORD* pdwB, int nWords)
     }
     return 0;
 }
-
-//------------------------------------
 
 static void SignerSubtract(DWORD* pdwA, const DWORD* pdwB, int nWords)
 {
@@ -53,8 +47,6 @@ static void SignerSubtract(DWORD* pdwA, const DWORD* pdwB, int nWords)
     }
 }
 
-//------------------------------------
-
 static void SignerAdd(DWORD* pdwA, const DWORD* pdwB, int nWords)
 {
     DWORD dwCarry = 0;
@@ -65,8 +57,6 @@ static void SignerAdd(DWORD* pdwA, const DWORD* pdwB, int nWords)
         dwCarry = (DWORD)(qwSum >> 32);
     }
 }
-
-//------------------------------------
 
 // pdwOut = pdwA * pdwB mod pdwMod, all below pdwMod: shift and add from a's top bit, reduced each step
 static void SignerMulMod(DWORD* pdwOut, const DWORD* pdwA, const DWORD* pdwB, const DWORD* pdwMod, int nWords)
@@ -94,23 +84,17 @@ static void SignerMulMod(DWORD* pdwOut, const DWORD* pdwA, const DWORD* pdwB, co
     memcpy(pdwOut, pdwResult, nWords * sizeof(DWORD));
 }
 
-//------------------------------------
-
 CSigner::CSigner(void)
 {
     m_dwLength = 0;
     m_pbSignature = NULL;
 }
 
-//------------------------------------
-
 CSigner::~CSigner(void)
 {
     if (m_pbSignature != NULL)
         delete[] m_pbSignature;
 }
-
-//------------------------------------
 
 void CSigner::SetSignature(DWORD dwLength, BYTE* pbSignature)
 {
@@ -121,8 +105,6 @@ void CSigner::SetSignature(DWORD dwLength, BYTE* pbSignature)
     m_pbSignature = new BYTE[dwLength];
     memcpy(m_pbSignature, pbSignature, m_dwLength);
 }
-
-//------------------------------------
 
 BOOL CSigner::VerifySignature(CHasher* pHasher, CKeyPair* pKeyPair)
 {
@@ -179,5 +161,3 @@ BOOL CSigner::VerifySignature(CHasher* pHasher, CKeyPair* pKeyPair)
 
     return memcmp(pbBlock + dwPadEnd + 1, pbHash, HASHER_HASH_SIZE) == 0;
 }
-
-//------------------------------------

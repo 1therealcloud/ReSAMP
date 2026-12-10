@@ -5,7 +5,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84b630)
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
 #include "../Maths/Maths.h"
@@ -60,9 +60,6 @@ FxFrustumInfo_c* FxManager_c::GetFrustumInfo()
     return &m_frustumInfo;
 }
 
-// libGTASA's rows put each of CalcFrustumInfo's angle conversions at one column, a macro's (real names unknown). The
-// macros' outer brackets decide how cl schedules the centre's copy at the end: without them it stores c.z as soon as
-// RwV3dAdd adds it, where the original keeps it on the x87 stack
 #define FX_RAD2DEG(x) ((x) * (180.0f / 3.14159f))
 #define FX_DEG2RAD(x) ((x) * (3.14159f / 180.0f))
 
@@ -321,10 +318,6 @@ void FxManager_c::SetWindData(rw::V3d* dir, float* strength)
 
 void FxManager_c::FreeUpParticle()
 {
-    // libGTASA's location list for done holds 0 from the prologue and 1 from the call's test on (+0x10). An r15c
-    // splice gives that only with `if (...FreePrtFromSystem(pFxSys)) done = true;`. Android's
-    // `done = ...FreePrtFromSystem(...)` leaves done as const_value 0. The call's row is two lines below the test, and
-    // the epilogue's is eight
     bool done = false;
 
     while (!done)
@@ -350,7 +343,6 @@ rw::Matrix* FxManager_c::FxRwMatrixCreate()
     return pReturnMat;
 }
 
-// Android calls TestMatrix(pTempMatrix) first: PC's has no such call
 void FxManager_c::FxRwMatrixDestroy(rw::Matrix* pTempMatrix)
 {
     m_currTempMatrix--;

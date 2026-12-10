@@ -14,8 +14,6 @@
 
 #include <stddef.h>
 
-// Android's definitions. CPlaceName's and CCurrentVehicle's constructors, defined below, only store zeros, and cl gives
-// them no dynamic initialiser: the .CRT$XCU has only the six header constants', as the original's does (8a4bb8)
 CPlaceName CUserDisplay::PlaceName;
 CCurrentVehicle CUserDisplay::CurrentVehicle;
 
@@ -29,7 +27,6 @@ GxtChar* CPlaceName::GetForMap(float x, float y)
 {
     CVector PlayerPos;
 
-    // libGTASA's DWARF has pPlayerPed in a block of its own (48), PlayerPos at function level
     {
         CPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
 
@@ -49,7 +46,7 @@ GxtChar* CPlaceName::GetForMap(float x, float y)
 
 void CPlaceName::Display()
 {
-    // the original's bug: with no zone this passes an uninitialised pointer on, which Android fixed
+    // the original's bug: with no zone this passes an uninitialised pointer on
     GxtChar* DisplayName;
     if (pNavZone)
         DisplayName = pNavZone->GetTranslatedName();
@@ -61,12 +58,6 @@ void CCurrentVehicle::Init()
     pCurrentVehicle = NULL;
 }
 
-// libGTASA's DWARF declares AsciiDisplayName, DisplayName and pModelInfo at function scope (250, 251, 253; pModelInfo
-// has no location), ahead of the test (255:6), and its rows assign them in the arm: GetModelInfo is inlined at 257,
-// GetGameName at 261, and TheText.Get's column (263:25) is a plain `DisplayName = TheText.Get(` one tab deeper (PC's
-// casts are for its byte-wide text). An r15c splice of this form into Android's file gives the same scopes and rows,
-// all but the test's second column (255:22), which no spelling tried (`!= NULL`, `!= 0`, `== NULL` with the arms
-// swapped) gives
 void CCurrentVehicle::Display()
 {
     const char* AsciiDisplayName;

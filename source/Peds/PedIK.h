@@ -14,7 +14,6 @@ enum MoveLimbResult
     REACHED_TARGET,
 };
 
-// the members are in PedIK.cpp's unit only (the other units have a declaration)
 typedef struct
 {
     float maxYaw;
@@ -31,7 +30,7 @@ typedef struct
     float pitch;
 } LimbOrientation;
 
-// CPedIK::m_flags (the DWARF's anonymous enum, PedIK.h:22)
+// CPedIK::m_flags
 enum
 {
     PEDIK_GUN_REACHED_TARGET = 1,

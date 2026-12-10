@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -8,8 +7,7 @@
 
 
 // the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a
-// ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters). Real names
-// unknown
+// ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters)
 #define EFFECT_TEXTURE_NAME_LENGTH 24
 #define EFFECT_PARTICLE_NAME_LENGTH 24
 #define PEDQUEUE_SCRIPT_NAME_LENGTH 8
@@ -21,7 +19,7 @@
 // defines it too, identically
 #define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24
 
-// CLightAttr::m_flags, as CEntity::ProcessLightsForEntity reads them. Real names unknown
+// CLightAttr::m_flags, as CEntity::ProcessLightsForEntity reads them
 #define LIGHT_FLAG_CORONA_LOS_CHECK 0x1
 // - its fog effect: bits 1-2 are a CPointLights::FOGEFF_ value (FOGEFF_ON or FOGEFF_ALWAYS)
 #define LIGHT_FLAG_FOG_ON 0x2
@@ -108,7 +106,6 @@ enum eFlashiness
     FL_CYCLE_3,
 };
 
-// the attributes' offsets below are from C2dEffect::Shutdown, the plugin's destructor and its stream reader
 struct CLightAttr
 {
     rw::RGBA m_colour;
@@ -116,7 +113,7 @@ struct CLightAttr
     float m_size;
     float m_coronaSize;
     float m_shadowSize;
-    uint16 m_flags; // 0x14 in the union
+    uint16 m_flags;
     uint8 m_flashiness;
     uint8 m_reflectionType;
     uint8 m_lensFlareType;
@@ -125,7 +122,7 @@ struct CLightAttr
     int8 m_lightDirX;
     int8 m_lightDirY;
     int8 m_lightDirZ;
-    rw::Texture* m_pCoronaTex; // 0x20
+    rw::Texture* m_pCoronaTex;
     rw::Texture* m_pShadowTex;
 };
 
@@ -139,7 +136,7 @@ struct CPedQueueAttr
     rw::V3d m_queueDir;
     rw::V3d m_useDir;
     rw::V3d m_forwardDir;
-    uint8 m_type; // 0x24 in the union
+    uint8 m_type;
     uint8 m_flags;
     char m_scriptName[PEDQUEUE_SCRIPT_NAME_LENGTH];
 };
@@ -183,11 +180,11 @@ struct CEntryExitAttr
     float spawny;
     float spawnz;
     float spawnrot;
-    int16 areacode; // 0x1c
+    int16 areacode;
     uint8 flags;
     uint8 extracol;
-    char cTitle[ENTRYEXIT_TITLE_LENGTH]; // 0x20
-    uint8 openTime;                      // 0x28
+    char cTitle[ENTRYEXIT_TITLE_LENGTH];
+    uint8 openTime;
     uint8 shutTime;
     uint8 extraFlags;
 };
@@ -209,10 +206,10 @@ struct CRoadsignAttr
     float rotZ;
     union
     {
-        uint16 flags; // 0x14
+        uint16 flags;
         CRoadsignAttrFlags rsFlags;
     };
-    char* textTabPtr; // 0x18
+    char* textTabPtr;
     rw::Atomic* m_rsAtomic;
 };
 
@@ -239,14 +236,14 @@ struct CEscalatorAttr
     float Coors3X;
     float Coors3Y;
     float Coors3Z;
-    bool bGoingUp; // 0x24
+    bool bGoingUp;
 };
 
 class C2dEffect
 {
 public:
     CVector m_posn;
-    uint8 m_type; // 0x0c
+    uint8 m_type;
     union
     {
         CLightAttr l;
@@ -258,7 +255,7 @@ public:
         CTriggerPointAttr t;
         CCoverPointAttr c;
         CEscalatorAttr es;
-    } attr; // 0x10, to 0x40
+    } attr;
     void Shutdown();
     static bool PluginAttach();
     static uint16 Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags);

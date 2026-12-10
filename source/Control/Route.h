@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Maths/Vector.h"
@@ -9,7 +8,6 @@
 
 class CPointRoute
 {
-    // the DWARF's anonymous enum in the class (Route.h line 34)
     enum
     {
         MAX_NUM_ROUTE_ELEMENTS = 8
@@ -24,14 +22,13 @@ public:
     {
         From(src);
     }
-    // not in Android's header: PC has a scalar deleting destructor for it (63cf70), and each delete tests for NULL first
     ~CPointRoute() {}
     CPointRoute& operator=(const CPointRoute& src)
     {
         From(src);
         return *this;
     }
-    // the body is a guess from the code its users left: only the used points are copied
+    // only the used points are copied
     void From(const CPointRoute& src)
     {
         m_iRouteSize = src.m_iRouteSize;
@@ -70,7 +67,7 @@ public:
         }
         return false;
     }
-    // libGTASA's DWARF declares this (Route.h:93); no libGTASA unit defines it
+    // declared, never defined
     bool Insert(int, const CVector&);
     const CVector& Get(const int i) const
     {
@@ -80,7 +77,7 @@ public:
     {
         return m_iRouteSize;
     }
-    // libGTASA's DWARF declares this (Route.h:128); no libGTASA unit defines it
+    // declared, never defined
     void SetSize(const int);
     void Reverse()
     {

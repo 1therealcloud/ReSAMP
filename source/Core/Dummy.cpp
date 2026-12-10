@@ -1,7 +1,6 @@
 #include "Dummy.h"
 
 #include "Pools.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84dab0-84db50, #383)
 #include "../Vehicles/handlingMgr.h"
 #include "Camera.h"
 
@@ -25,9 +24,6 @@ void CDummy::operator delete(void* pVoid)
 // original bug: both checks accept GetSize() itself, one slot past the pool (<= rather than <)
 bool IsDummyPointerValid(CDummy* pDummy)
 {
-    // the original calls NotInWorld here: libGTASA.so's DWARF has IsDummyPointerValid_NotInWorld inlined into it at
-    // Dummy.cpp:120, and the function's last return on 126; Android writes the test out with a bValid flag, which
-    // keeps false in bl here
     if (!IsDummyPointerValid_NotInWorld(pDummy))
         return false;
     return true;

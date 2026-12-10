@@ -257,7 +257,6 @@ CTask* CTaskComplexEnterCar::CreateFirstSubTask(CPed* pPed)
         else
         {
             CTask* pNewTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL, pPed);
-            // four model indices that seem to be what a swimming ped can board (unconfirmed)
             if (pNewTask && pPed->m_nPhysicalFlags.bIsInWater && !pPed->GetIsStanding() &&
                 (m_pTargetVehicle->GetModelIndex() == MODEL_SKIMMER || m_pTargetVehicle->GetModelIndex() == MODEL_VORTEX || m_pTargetVehicle->GetModelIndex() == MODEL_SEASPAR ||
                  m_pTargetVehicle->GetModelIndex() == MODEL_LEVIATHN))

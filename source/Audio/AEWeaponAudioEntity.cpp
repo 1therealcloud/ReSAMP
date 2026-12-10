@@ -667,7 +667,6 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFi
         fNormalisedDistance = vRelativePosition.Magnitude() / fTailRolloffFactor;
         fTailVolume = fEventVolume - 20.0f + CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance);
 
-        // MIN: written out, the compare adds one)
         ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, TailID, this, vLeft, MIN(fTailVolume, 0.0f), fTailRolloffFactor, fFrequencyScalingFactorL, 1.0f, 0, 0x1405, 0.0f, 0);
         if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO)
             ScratchSound.SetAudioEvent(AE_WEAPON_SOUND_CAT_MINIGUN_TAIL);

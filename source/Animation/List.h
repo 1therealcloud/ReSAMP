@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include <stddef.h>
@@ -10,7 +9,6 @@ struct ListLink
 };
 typedef struct ListLink ListLink;
 
-// The bodies are from their inlined copies (CAnimBlendClumpData, CCutsceneMgr::SetCutsceneAnim)
 inline void ClearListLink(ListLink* pLink)
 {
     pLink->pNext = NULL;

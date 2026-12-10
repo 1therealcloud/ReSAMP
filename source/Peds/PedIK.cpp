@@ -13,7 +13,6 @@
 #include "../Weapons/WeaponInfo.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (851360-851400, #383)
 #include "../Vehicles/handlingMgr.h"
 
 LimbMovementInfo CPedIK::ms_torsoInfo = {DEGTORAD(50.0f), DEGTORAD(-50.0f), DEGTORAD(3.0f), DEGTORAD(60.0f), DEGTORAD(-55.0f), DEGTORAD(5.0f)};
@@ -156,11 +155,6 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
 
     float fHipYaw;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-    // fHipY and fHipX are invented: libGTASA's DWARF has no such locals (only fHipYaw, 297), and
-    // Android passes -pMatrix->at.y and -pMatrix->at.x to ATan2 directly. cl evaluates an inline's arguments right to
-    // left (x first, as a constructor's, PR #2090), but the original computes y first, so Android's form gives other
-    // bytes (PointGunInDirection differs); the locals give y its own statement first
     float fHipY = -pMatrix->at.y;
     float fHipX = -pMatrix->at.x;
     fHipYaw = CMaths::ATan2(fHipY, fHipX);
@@ -221,9 +215,6 @@ bool CPedIK::PointGunAtPosition(const CVector& pos, float fBlendAmount)
     return PointGunInDirection(desiredYaw, desiredPitch, false, fBlendAmount);
 }
 
-// libGTASA's DWARF has these as the file's TweakFloat constants (PedIK.cpp:361-364), the same values in the same order.
-// At file scope cl 13 writes them in definition order after the header constants (86c860-86c86c), where a function's
-// statics come out in another order
 static TweakFloat ROTATE_TORSO_FOR_ARM_START_LEFT = DEGTORAD(45.0f);
 static TweakFloat ROTATE_TORSO_FOR_ARM_MAX_LEFT = DEGTORAD(45.0f);
 static TweakFloat ROTATE_TORSO_FOR_ARM_START_RIGHT = DEGTORAD(-60.0f);
@@ -256,8 +247,6 @@ void CPedIK::RotateTorsoForArm(const CVector& vecTarget)
 
     if (fTargetHeading != 0.0f)
     {
-        // libGTASA's DWARF has it as this function's static (its DIE, :393, ahead of the parameter), PC reads it from
-        // memory; Android has a local constant
         static bool bTestMoveNeck = true;
         if (bTestMoveNeck)
         {
@@ -271,8 +260,6 @@ void CPedIK::RotateTorsoForArm(const CVector& vecTarget)
     }
 }
 
-// libGTASA's DWARF has these as the file's TweakFloat constants (PedIK.cpp:409-426), the same values in the same order,
-// written after RotateTorsoForArm's (86c870-86c8a4)
 static TweakFloat IK_APPLY_SLOPE_MAX_ANGLE = DEGTORAD(30.0f);
 static TweakFloat IK_APPLY_SLOPE_MIN_ANGLE = DEGTORAD(-35.0f);
 static TweakFloat IK_APPLY_SLOPE_STD_LIMIT = 1.0f;
@@ -360,8 +347,6 @@ void CPedIK::PitchForSlope()
 
                 float fHipAngle = 0.0f;
                 float fApplyAngle = 0.0f;
-                // the DWARF has it as this function's static (its DIE is the function's, its line, :504, in this
-                // block), PC reads it from memory; Android has a local constant
                 static bool TEST_ABS_FOR_HIPS;
 
                 rw::Matrix* pMatrix = &pHierarchy->matrices[pHierarchy->getIndex(BONETAG_R_THIGH)];
@@ -423,7 +408,6 @@ void CPedIK::PitchForSlope()
             int32 boneIndex = pHierarchy->getIndex(BONETAG_L_FOOT);
             RpHAnimBlendInterpFrame* iFrame = pAnimBlendClump->GetFrameDataArray()[boneIndex].pStdKeyFrame;
             rw::Matrix* pMatrix = &pHierarchy->matrices[boneIndex];
-            // y computed before x, as in PointGunInDirection
             float fFootY = pMatrix->at.y;
             float fFootX = pMatrix->at.x;
             float fFootYaw = CMaths::ATan2(fFootY, fFootX);

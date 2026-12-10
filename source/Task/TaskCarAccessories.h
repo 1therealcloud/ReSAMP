@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -50,7 +49,6 @@ class CTaskUtilityLineUpPedWithCar;
 class CPointRoute;
 class CVehicle;
 
-// 0x50 bytes
 class CTaskComplexGoToCarDoorAndStandStill : public CTaskComplex
 {
 public:
@@ -61,20 +59,20 @@ public:
     static const float ms_fSmallDistSq;
 
 private:
-    CVehicle* m_pTargetVehicle;   // 0x0c
-    int m_iMoveState;             // 0x10
-    bool m_bIsDriver;             // 0x14
-    float m_fTargetRadius;        // 0x18
-    float m_fSlowDownDistance;    // 0x1c
-    float m_fMaxSeekDistance;     // 0x20
-    int m_iMaxSeekTime;           // 0x24
-    CTaskTimer m_timer;           // 0x28
-    int m_iTargetDoor;            // 0x34
-    CVector m_vTarget;            // 0x38
-    int m_iTargetSeat;            // 0x44
-    bool m_bTryingToEnterInWater; // 0x48
-    bool m_bAchievedTargetDoor;   // 0x49
-    CPointRoute* m_RouteToDoor;   // 0x4c
+    CVehicle* m_pTargetVehicle;
+    int m_iMoveState;
+    bool m_bIsDriver;
+    float m_fTargetRadius;
+    float m_fSlowDownDistance;
+    float m_fMaxSeekDistance;
+    int m_iMaxSeekTime;
+    CTaskTimer m_timer;
+    int m_iTargetDoor;
+    CVector m_vTarget;
+    int m_iTargetSeat;
+    bool m_bTryingToEnterInWater;
+    bool m_bAchievedTargetDoor;
+    CPointRoute* m_RouteToDoor;
 public:
     CTaskComplexGoToCarDoorAndStandStill(CVehicle* pTargetVehicle, const int iMoveState, const bool bIsDriver, const int iTargetSeat, const float fTargetRadius,
                                          const float fSlowDownDistance, const float fMaxSeekDistance, const int iMaxSeekTime);
@@ -130,12 +128,12 @@ public:
     static const float ms_fMinHeightForJump;
 
 private:
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    CVector m_vTargetDoorPos;                 // 0x14
-    int m_iTargetDoor;                        // 0x20
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x24
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    CVector m_vTargetDoorPos;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarAlign(CVehicle* pTargetVehicle, const CVector& vTargetDoorPos, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarAlign();
@@ -160,13 +158,13 @@ private:
 
 class CTaskSimpleCarOpenDoorFromOutside : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    bool m_bQuitAfterOpeningDoor;             // 0x18
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x1c
-    float m_fDoorStartRatio;                  // 0x20
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    bool m_bQuitAfterOpeningDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
+    float m_fDoorStartRatio;
 public:
     CTaskSimpleCarOpenDoorFromOutside(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility, const bool bQuitAfterOpeningDoor);
     virtual ~CTaskSimpleCarOpenDoorFromOutside();
@@ -190,11 +188,11 @@ private:
 
 class CTaskSimpleCarOpenLockedDoorFromOutside : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarOpenLockedDoorFromOutside(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarOpenLockedDoorFromOutside();
@@ -217,11 +215,11 @@ private:
 
 class CTaskSimplePickUpBike : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimplePickUpBike(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimplePickUpBike();
@@ -244,11 +242,11 @@ private:
 
 class CTaskSimpleCarCloseDoorFromInside : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarCloseDoorFromInside(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarCloseDoorFromInside();
@@ -272,11 +270,11 @@ private:
 
 class CTaskSimpleCarCloseDoorFromOutside : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarCloseDoorFromOutside(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarCloseDoorFromOutside();
@@ -298,15 +296,14 @@ private:
     void ComputeAnimID(int& animGroupId, int& animId);
 };
 
-// 0x24 bytes
 class CTaskSimpleCarGetIn : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CAnimBlendAssocationCallback m_cb;        // 0x10
-    CVehicle* m_pTargetVehicle;               // 0x14
-    int m_iTargetDoor;                        // 0x18
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x1c
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CAnimBlendAssocationCallback m_cb;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarGetIn(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarGetIn();
@@ -328,14 +325,13 @@ private:
     void StartAnim(const CPed* pPed);
 };
 
-// 0x1c bytes
 class CTaskSimpleCarShuffle : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarShuffle(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarShuffle();
@@ -356,12 +352,11 @@ private:
     void StartAnim(const CPed* pPed);
 };
 
-// 0x14 bytes
 class CTaskSimpleCarWaitToSlowDown : public CTaskSimple
 {
-    CVehicle* m_pTargetVehicle; // 0x08
-    int m_iTargetDoor;          // 0x0c
-    int m_iSlowType;            // 0x10
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    int m_iSlowType;
 public:
     CTaskSimpleCarWaitToSlowDown(CVehicle* pTargetVehicle, const int iSlowType);
     // m_iSlowType's values
@@ -385,15 +380,14 @@ public:
     virtual bool SetPedPosition(CPed* pPed);
 };
 
-// 0x14 bytes
 class CTaskSimpleCarWaitForDoorNotToBeInUse : public CTaskSimple
 {
     // ComputeTarget reads m_iTargetDoor without an inline getter
     friend class CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse;
 
-    CVehicle* m_pTargetVehicle; // 0x08
-    int m_iTargetDoor;          // 0x0c
-    int m_iTargetDoorOpposite;  // 0x10
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    int m_iTargetDoorOpposite;
 public:
     CTaskSimpleCarWaitForDoorNotToBeInUse(CVehicle* pTargetVehicle, const int iTargetDoor, const int iTargetDoorOpposite);
     virtual ~CTaskSimpleCarWaitForDoorNotToBeInUse();
@@ -416,18 +410,16 @@ public:
     {
         return m_pTargetVehicle;
     }
-    // inline, for CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone
     int GetTargetDoor() const
     {
         return m_iTargetDoor;
     }
 };
 
-// 0x10 bytes
 class CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse : public CTaskSimple
 {
-    CTaskSimpleGoToPoint* m_pTaskGoToPoint;                    // 0x08
-    CTaskSimpleCarWaitForDoorNotToBeInUse* m_pTaskWaitForDoor; // 0x0c
+    CTaskSimpleGoToPoint* m_pTaskGoToPoint;
+    CTaskSimpleCarWaitForDoorNotToBeInUse* m_pTaskWaitForDoor;
 public:
     CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(CVehicle* pTargetVehicle, const int iTargetDoor, const CVector& vTarget, const int iMoveState);
     virtual ~CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse();
@@ -448,13 +440,13 @@ private:
 
 class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
-    bool m_bWarpingInToCar;                   // 0x1c
-    uint8 m_nDoorFlagsToClear;                // 0x1d
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
+    bool m_bWarpingInToCar;
+    uint8 m_nDoorFlagsToClear;
 public:
     CTaskSimpleCarSetPedInAsPassenger(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
 
@@ -488,12 +480,12 @@ public:
 
 class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x14
-    bool m_bWarpingInToCar;                   // 0x18
-    uint8 m_nDoorFlagsToClear;                // 0x19
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
+    bool m_bWarpingInToCar;
+    uint8 m_nDoorFlagsToClear;
 public:
     CTaskSimpleCarSetPedInAsDriver(CVehicle* pTargetVehicle, CTaskUtilityLineUpPedWithCar* pUtility);
 
@@ -525,16 +517,15 @@ public:
     virtual bool ProcessPed(CPed* pPed);
 };
 
-// 0x20 bytes
 class CTaskSimpleCarGetOut : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    bool m_bHasDoorToOpen;                    // 0x09
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    bool m_bIsUpsideDown;                     // 0x10
-    CVehicle* m_pTargetVehicle;               // 0x14
-    int m_iTargetDoor;                        // 0x18
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x1c
+    bool m_bIsFinished;
+    bool m_bHasDoorToOpen;
+    CAnimBlendAssociation* m_pAnim;
+    bool m_bIsUpsideDown;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarGetOut(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarGetOut();
@@ -556,16 +547,15 @@ private:
     void ComputeAnimID(int& animGroupId, int& animId);
 };
 
-// 0x24 bytes
 class CTaskSimpleCarJumpOut : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    float m_fStartCarSpeed;                   // 0x14
-    int m_iTargetDoor;                        // 0x18
-    uint8 m_nDoorFlagsToClear;                // 0x1c
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x20
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    float m_fStartCarSpeed;
+    int m_iTargetDoor;
+    uint8 m_nDoorFlagsToClear;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarJumpOut(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarJumpOut();
@@ -588,11 +578,10 @@ private:
     void ComputeAnimID(int& animGroupId, int& animId);
 };
 
-// 0x10 bytes
 class CTaskSimpleCarForcePedOut : public CTaskSimple
 {
-    CVehicle* m_pTargetVehicle; // 0x08
-    int m_iTargetDoor;          // 0x0c
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
 public:
     CTaskSimpleCarForcePedOut(CVehicle* pTargetVehicle, const int iTargetDoor);
     virtual ~CTaskSimpleCarForcePedOut();
@@ -611,16 +600,15 @@ public:
     virtual bool ProcessPed(CPed* pPed);
 };
 
-// 0x18 bytes
 class CTaskSimpleCarSetPedOut : public CTaskSimple
 {
-    CVehicle* m_pTargetVehicle;   // 0x08
-    int m_iTargetDoor;            // 0x0c
-    bool m_bSwitchOffEngine;      // 0x10
-    bool m_bWarpingOutOfCar;      // 0x11
-    bool m_bFallingOutOfCar;      // 0x12
-    bool m_bKnockedOffBike;       // 0x13
-    uint8 m_nDoorFlagsToClear;    // 0x14
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    bool m_bSwitchOffEngine;
+    bool m_bWarpingOutOfCar;
+    bool m_bFallingOutOfCar;
+    bool m_bKnockedOffBike;
+    uint8 m_nDoorFlagsToClear;
 public:
     CTaskSimpleCarSetPedOut(CVehicle* pTargetVehicle, const int iTargetDoor, const bool bSwitchOffEngine);
     virtual ~CTaskSimpleCarSetPedOut();
@@ -642,7 +630,6 @@ public:
         return false;
     }
     virtual bool ProcessPed(CPed* pPed);
-    // the body is from its inlined copy (CCutsceneMgr::LoadCutsceneData_preload)
     void SetIsWarpingPedOutOfCar()
     {
         m_bWarpingOutOfCar = true;
@@ -663,15 +650,14 @@ public:
     static void PositionPedOutOfCollision(CPed* pPed, CVehicle* pVehicle, int nDoor);
 };
 
-// 0x20 bytes
 class CTaskSimpleCarSlowDragPedOut : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
-    bool m_bQuitAfterDraggingPedOut;          // 0x1c
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
+    bool m_bQuitAfterDraggingPedOut;
 public:
     CTaskSimpleCarSlowDragPedOut(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility, const bool bQuitAfterDraggingPedOut);
     virtual ~CTaskSimpleCarSlowDragPedOut();
@@ -693,16 +679,15 @@ private:
     void StartAnim(const CPed* pPed);
 };
 
-// 0x20 bytes
 class CTaskSimpleCarSlowBeDraggedOut : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    bool m_bDraggedBySelf;                    // 0x18
-    bool m_bFrontAnim;                        // 0x19
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x1c
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    bool m_bDraggedBySelf;
+    bool m_bFrontAnim;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarSlowBeDraggedOut(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility, const bool bDraggedBySelf);
     virtual ~CTaskSimpleCarSlowBeDraggedOut();
@@ -725,11 +710,10 @@ private:
     void StartAnim(const CPed* pPed);
 };
 
-// 0x10 bytes
 class CTaskSimpleCarSetPedSlowDraggedOut : public CTaskSimple
 {
-    CVehicle* m_pTargetVehicle; // 0x08
-    int m_iTargetDoor;          // 0x0c
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
 public:
     CTaskSimpleCarSetPedSlowDraggedOut(CVehicle* pTargetVehicle, const int iTargetDoor);
     virtual ~CTaskSimpleCarSetPedSlowDraggedOut();
@@ -748,13 +732,12 @@ public:
     virtual bool ProcessPed(CPed* pPed);
 };
 
-// 0x1c bytes
 class CTaskComplexCarSlowBeDraggedOut : public CTaskComplex
 {
-    CVehicle* m_pTargetVehicle;                                   // 0x0c
-    int m_iTargetDoor;                                            // 0x10
-    bool m_bDraggedBySelf;                                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar; // 0x18
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    bool m_bDraggedBySelf;
+    CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar;
 public:
     CTaskComplexCarSlowBeDraggedOut(CVehicle* pTargetVehicle, const int iTargetDoor, const bool bDraggedBySelf);
     virtual ~CTaskComplexCarSlowBeDraggedOut();
@@ -779,11 +762,10 @@ private:
     void PreparePedForVehicleExit(CPed* pPed);
 };
 
-// 0x14 bytes
 class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex
 {
-    CVehicle* m_pTargetVehicle; // 0x0c
-    int m_iTargetDoor;          // 0x10
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
 public:
     CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle* pTargetVehicle, const int iTargetDoor);
     virtual ~CTaskComplexCarSlowBeDraggedOutAndStandUp();
@@ -804,18 +786,17 @@ private:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
 };
 
-// 0x2c bytes
 class CTaskSimpleBikeJacked : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    AnimationId m_nFinishAnim;                // 0x10
-    CVehicle* m_pTargetVehicle;               // 0x14
-    int m_iTargetDoor;                        // 0x18
-    int m_iDownTime;                          // 0x1c
-    CPed* m_pDraggingPed;                     // 0x20
-    bool m_bWasDriver;                        // 0x24
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x28
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    AnimationId m_nFinishAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    int m_iDownTime;
+    CPed* m_pDraggingPed;
+    bool m_bWasDriver;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleBikeJacked(CVehicle* pTargetVehicle, const int iTargetDoor, const int iDownTime, CPed* pDraggingPed, const bool bWasDriver);
     virtual ~CTaskSimpleBikeJacked();
@@ -833,14 +814,13 @@ public:
     static void FinishAnimBikeHitCB(CAnimBlendAssociation* pAnim, void* pData);
 };
 
-// 0x1c bytes
 class CTaskSimpleCarFallOut : public CTaskSimple
 {
-    bool m_bIsFinished;                       // 0x08
-    CAnimBlendAssociation* m_pAnim;           // 0x0c
-    CVehicle* m_pTargetVehicle;               // 0x10
-    int m_iTargetDoor;                        // 0x14
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x18
+    bool m_bIsFinished;
+    CAnimBlendAssociation* m_pAnim;
+    CVehicle* m_pTargetVehicle;
+    int m_iTargetDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 public:
     CTaskSimpleCarFallOut(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
     virtual ~CTaskSimpleCarFallOut();
@@ -862,13 +842,12 @@ private:
     void StartAnim(const CPed* pPed);
 };
 
-// 0x24 bytes
 class CTaskComplexGoToBoatSteeringWheel : public CTaskComplex
 {
-    CVector m_vTargetPos;       // 0x0c
-    CVehicle* m_pTargetVehicle; // 0x18
-    bool m_bAchievedPoint;      // 0x1c
-    int m_iStartTime;           // 0x20
+    CVector m_vTargetPos;
+    CVehicle* m_pTargetVehicle;
+    bool m_bAchievedPoint;
+    int m_iStartTime;
 public:
     CTaskComplexGoToBoatSteeringWheel(CVehicle* pTargetVehicle);
     virtual ~CTaskComplexGoToBoatSteeringWheel();
@@ -893,10 +872,9 @@ private:
     void ComputeTargetPos();
 };
 
-// 0x10 bytes
 class CTaskComplexGetOnBoatSeat : public CTaskComplex
 {
-    CVehicle* m_pTargetVehicle; // 0x0c
+    CVehicle* m_pTargetVehicle;
 public:
     CTaskComplexGetOnBoatSeat(CVehicle* pTargetVehicle);
     virtual ~CTaskComplexGetOnBoatSeat();
@@ -914,12 +892,11 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
 };
 
-// 0x1c bytes
 class CTaskSimpleWaitUntilPedIsOutCar : public CTaskSimple
 {
-    CPed* m_pTargetPed; // 0x08
-    bool m_bFirstTime;  // 0x0c
-    CVector m_vDir;     // 0x10
+    CPed* m_pTargetPed;
+    bool m_bFirstTime;
+    CVector m_vDir;
 public:
     CTaskSimpleWaitUntilPedIsOutCar(CPed* pTargetPed, const CVector& vDir);
     virtual ~CTaskSimpleWaitUntilPedIsOutCar();

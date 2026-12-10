@@ -478,8 +478,7 @@ static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
 
 void CClouds::RenderSkyPolys()
 {
-    // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
-    // always draws
+    // no downConst, and the last poly is always drawn
     CVector VertexCoors;
     CVector Forward = TheCamera.GetForward();
     Forward.z = 0.0f;

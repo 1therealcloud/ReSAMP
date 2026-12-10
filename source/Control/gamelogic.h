@@ -1,11 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-// the restart after a death (Update, RestorePlayerStuffDuringResurrection): waits in ms, fades in seconds. Real names
-// unknown here and below: Android has the literals
+// the restart after a death (Update, RestorePlayerStuffDuringResurrection): waits in ms, fades in seconds
 #define RESTART_WAIT_BEFORE_FADE 3000 // from the death to the fade out
 #define RESTART_FADE_OUT_TIME 2.0f
 #define RESTART_FADE_IN_TIME 3.0f
@@ -25,7 +23,7 @@ class CWeapon;
 class CGameLogic
 {
 public:
-    // From the DWARF: an anonymous enum in the original's CGameLogic (gamelogic.h line 32), GameState's values
+    // GameState's values
     enum
     {
         GAMESTATE_PLAYING,

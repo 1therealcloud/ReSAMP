@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -18,7 +17,6 @@ public:
     static void Render();
 };
 
-// Android's fluff.h:25-49, from libGTASA's DWARF
 class CScrollBar
 {
 public:
@@ -46,7 +44,7 @@ public:
 };
 
 // the planes' vapour trails (CPlaneTrails::aArray) and each trail's points. A point is added every
-// PLANE_TRAIL_POINT_INTERVAL ms and lasts PLANE_TRAIL_POINT_LIFE ms. Real names unknown: Android has the literals
+// PLANE_TRAIL_POINT_INTERVAL ms and lasts PLANE_TRAIL_POINT_LIFE ms
 #define NUM_PLANE_TRAILS 3
 #define NUM_PLANE_TRAIL_POINTS 16
 #define PLANE_TRAIL_POINT_INTERVAL 2000
@@ -90,43 +88,42 @@ public:
     static void RegisterPoint(CVector Coors, uint32 ID);
 };
 
-// the escalators (CEscalators::aArray) and the steps one can have. Real names unknown: Android has the literals
+// the escalators (CEscalators::aArray) and the steps one can have
 #define NUM_ESCALATORS 32
 #define MAX_NUM_ESCALATOR_STEPS 42
-// a normal step's length; a bigger step (MI_ESCALATORSTEP8) is eight of them. Real name unknown
+// a normal step's length; a bigger step (MI_ESCALATORSTEP8) is eight of them
 #define ESCALATOR_STEP_LENGTH 0.4f
 #define ESCALATOR_BIG_STEP_LENGTH 3.2f // 8 * ESCALATOR_STEP_LENGTH
 // CEscalator::Update: the steps move this fraction of a step per time step (their speed is that times the length),
 // are made when the camera comes within ACTIVATE_DIST of the escalator's sprite size, only while the object pool keeps
-// FREE_OBJECTS spaces over, and go beyond DEACTIVATE_DIST. Real names unknown: Android has the literals
+// FREE_OBJECTS spaces over, and go beyond DEACTIVATE_DIST
 #define ESCALATOR_STEP_SHIFT_SPEED 0.04f
 #define ESCALATOR_STEP_SPEED 0.016f // ESCALATOR_STEP_SHIFT_SPEED * ESCALATOR_STEP_LENGTH
 #define ESCALATOR_ACTIVATE_DIST 20.0f
 #define ESCALATOR_DEACTIVATE_DIST 23.0f
 #define ESCALATOR_FREE_OBJECTS 10
 
-// 0x150 bytes: CEscalators::Init steps through aArray by that
 class CEscalator
 {
 public:
-    CVector Point1;              // 0x0
-    CVector Point2;              // 0xc
-    CVector Point3;              // 0x18
-    CVector Point4;              // 0x24
-    CMatrix StepMatrix;          // 0x30
-    bool bUsed;                  // 0x78
-    bool bActive;                // 0x79
-    bool bGoingDown;             // 0x7a
-    int32 NumNormalStepsNeeded;  // 0x7c
-    int32 NumBiggerStepsNeeded1; // 0x80
-    int32 NumBiggerStepsNeeded2; // 0x84
+    CVector Point1;
+    CVector Point2;
+    CVector Point3;
+    CVector Point4;
+    CMatrix StepMatrix;
+    bool bUsed;
+    bool bActive;
+    bool bGoingDown;
+    int32 NumNormalStepsNeeded;
+    int32 NumBiggerStepsNeeded1;
+    int32 NumBiggerStepsNeeded2;
     float FractionPoint2;
     float FractionPoint3;
-    CVector SpriteCenter;                     // 0x90
-    float SpriteSize;                         // 0x9c
-    float StepShift;                          // 0xa0
-    CEntity* pOwnerEntity;                    // 0xa4
-    CObject* pSteps[MAX_NUM_ESCALATOR_STEPS]; // 0xa8
+    CVector SpriteCenter;
+    float SpriteSize;
+    float StepShift;
+    CEntity* pOwnerEntity;
+    CObject* pSteps[MAX_NUM_ESCALATOR_STEPS];
     CEscalator()
     {
         bActive = false;

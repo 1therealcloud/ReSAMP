@@ -1,12 +1,10 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "AnimBlendHierarchy.h"
 #include "List.h"
 
-// windows.h defines this as a macro, and a file can include it before this header (replay.cpp, through
-// controllerconfig.h): the original has one copy of GetCurrentTime, so every unit named it alike
+// windows.h defines this as a macro, and a file can include it before this header
 #ifdef GetCurrentTime
 #undef GetCurrentTime
 #endif
@@ -134,7 +132,6 @@ class CAnimBlendAssociation
     float m_fSpeed;
     float m_fTimeStep;
     int16 m_animId;
-    // a plain uint16, but what tests a flag here shifts it, as a bitfield's read does
     union
     {
         uint16 m_bitsFlag;
@@ -146,14 +143,14 @@ class CAnimBlendAssociation
             uint16 : 1;
             uint16 : 1;
             uint16 : 1;
-            uint16 : 1; // ABA_FLAG_CANEXTRACTVELOCITY (was m_bUnknown40)
-            uint16 : 1; // ABA_FLAG_CANEXTRACTXVELOCITY (was m_bUnknown80)
-            uint16 : 1; // ABA_FLAG_USER1 (was m_bUnknown100)
+            uint16 : 1; // ABA_FLAG_CANEXTRACTVELOCITY
+            uint16 : 1; // ABA_FLAG_CANEXTRACTXVELOCITY
+            uint16 : 1; // ABA_FLAG_USER1
             uint16 : 1;
-            uint16 : 1; // ABA_FLAG_USER3 (was m_bUnknown400)
-            uint16 : 1; // ABA_FLAG_USER4 (was m_bUnknown800)
-            uint16 : 1; // ABA_FLAG_USER5 (was m_bUnknown1000)
-            uint16 : 1; // ABA_FLAG_IGNORE_ROOT_TRANSLATION (was m_bUnknown2000)
+            uint16 : 1; // ABA_FLAG_USER3
+            uint16 : 1; // ABA_FLAG_USER4
+            uint16 : 1; // ABA_FLAG_USER5
+            uint16 : 1; // ABA_FLAG_IGNORE_ROOT_TRANSLATION
             uint16 : 1;
             uint16 : 1;
         };
@@ -264,7 +261,6 @@ public:
     void UpdateTimeStep(float fTimeStep, float oneOverTotalTime);
     void SetFinishCallback(CAnimBlendAssocationCallback cb, void* pData);
     void SetDeleteCallback(CAnimBlendAssocationCallback cb, void* pData);
-    // AnimBlendAssociation.h:266 and 271 in the original (CTaskSimpleRunNamedAnim's users)
     AnimBlendCallbackType GetCallbackType()
     {
         return m_cbType;

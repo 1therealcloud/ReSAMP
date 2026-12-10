@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimManagerData.h"
@@ -42,9 +41,8 @@ enum ePedType
     PEDTYPE_LAST_PEDTYPE,
 };
 
-// the gangs, PEDTYPE_GANG1 to PEDTYPE_GANG10. Real name unknown: Android has
-// the literal
-#define NUM_GANGS 10 // real name unknown
+// the gangs, PEDTYPE_GANG1 to PEDTYPE_GANG10
+#define NUM_GANGS 10
 
 enum ePedStats
 {
@@ -145,7 +143,7 @@ typedef struct
 
 #define NUM_PED_COL_SPHERES 12
 // the hit col model's bounds: CreateHitColModelSkinned's box at the ped's centre, and AnimatePedColModelSkinned's (and
-// its world version's) cube round the spine. Real names unknown
+// its world version's) cube round the spine
 #define PED_HIT_COL_BOUND_RADIUS 1.5f
 #define PED_HIT_COL_HALF_WIDTH 0.5f
 #define PED_HIT_COL_HALF_HEIGHT 1.2f

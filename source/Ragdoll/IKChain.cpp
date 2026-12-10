@@ -15,10 +15,9 @@
 #include "BoneNode.h"
 
 #include <new>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (851a90-851b30, #383)
 #include "../Vehicles/handlingMgr.h"
 
-// Android calls it where the source has it, and it leaves nothing behind
+// a debug check, compiled out
 #define TestMatrix(m)
 
 IKChain_c::IKChain_c() {}
@@ -168,7 +167,6 @@ void IKChain_c::MoveBonesToTarget()
 
             QuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rw::COMBINEPOSTCONCAT);
 
-            // libGTASA's DWARF lists it before `this`: a function-local static (L311, its use 312-313 in this block)
             static bool testClampStuff = true;
             if (testClampStuff)
                 pCurrNode->Limit(m_blend);
@@ -438,12 +436,9 @@ bool IKChainManager_c::CanAcceptLookAt(CPed* pPed)
     return true;
 }
 
-// PC tests its bTestReturnFromLookAt global only for a call that isn't from a script
 void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
                               int32 priority, bool fromScript)
 {
-    // Android's local; PC reads it from memory, and the original's .bss has it in a section of its own at c1542c,
-    // ahead of the file's (whose g_ikChainMan then falls 8-aligned), as a function's static is
     static bool bTestReturnFromLookAt = false;
     if (!fromScript)
     {

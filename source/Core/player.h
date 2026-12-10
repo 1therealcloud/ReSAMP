@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimManagerData.h"
@@ -23,18 +22,18 @@ struct rw::Texture;
 class CPlayerPedData
 {
 public:
-    CWanted* m_Wanted;               // 0x00
-    CPedClothesDesc* m_pClothes;     // 0x04
-    CVector2D m_vecFightMovement;    // 0x08
-    float m_moveBlendRatio;          // 0x10
-    float m_fSprintEnergy;           // 0x14
-    float m_fSprintControlCounter;   // 0x18
-    int8 m_nChosenWeapon;            // 0x1c
-    uint8 m_nCarDangerCounter;       // 0x1d
-    int32 m_nStandStillTimer;        // 0x20
-    uint32 m_nHitAnimDelayTimer;     // 0x24
-    float m_fAttackButtonCounter;    // 0x28
-    uint32 m_bStoppedMoving : 1;     // 0x2c
+    CWanted* m_Wanted;
+    CPedClothesDesc* m_pClothes;
+    CVector2D m_vecFightMovement;
+    float m_moveBlendRatio;
+    float m_fSprintEnergy;
+    float m_fSprintControlCounter;
+    int8 m_nChosenWeapon;
+    uint8 m_nCarDangerCounter;
+    int32 m_nStandStillTimer;
+    uint32 m_nHitAnimDelayTimer;
+    float m_fAttackButtonCounter;
+    uint32 m_bStoppedMoving : 1;
     uint32 m_bAdrenaline : 1;
     uint32 m_bHaveTargetSelected : 1;
     uint32 m_bFreeAiming : 1;
@@ -42,27 +41,27 @@ public:
     uint32 m_bRequireHandleBreath : 1;
     uint32 m_bInVehicleDontAllowWeaponChange : 1;
     uint32 m_bRenderWeapon : 1;
-    uint32 m_AdrenalineEndTime;                    // 0x30
-    uint8 m_nDrunkenness;                          // 0x34
-    bool m_bFadeDrunkenness;                       // 0x35
-    float m_fBreath;                               // 0x38
-    AssocGroupId m_MeleeWeaponAnimReferenced;      // 0x3c
-    AssocGroupId m_MeleeWeaponAnimReferencedExtra; // 0x40
-    float m_fFPSMoveHeading;                       // 0x44
-    float m_fLookPitch;                            // 0x48
-    float m_fGunSpinSpeed;                         // 0x54
-    uint32 m_LastTimeFiring;                       // 0x58
-    uint32 m_nTargetBone;                          // 0x5c
-    CVector m_vecTargetBoneOffset;                 // 0x60
-    bool m_bPlayerSprintDisabled;                  // 0x70
-    bool m_bDontAllowWeaponChange;                 // 0x71
-    bool m_bForceInteriorLighting;                 // 0x72
-    int8 m_wetness;                                // 0x73
-    uint8 m_waterCoverPerc;                        // 0x75
-    float m_waterHeight;                           // 0x78
-    uint32 m_FireHSMissilePressedTime;             // 0x7c
-    CEntity* m_LastHSMissileTarget;                // 0x80
-    uint32 m_LastHSMissileLOSTime : 31;            // 0x84
+    uint32 m_AdrenalineEndTime;
+    uint8 m_nDrunkenness;
+    bool m_bFadeDrunkenness;
+    float m_fBreath;
+    AssocGroupId m_MeleeWeaponAnimReferenced;
+    AssocGroupId m_MeleeWeaponAnimReferencedExtra;
+    float m_fFPSMoveHeading;
+    float m_fLookPitch;
+    float m_fGunSpinSpeed;
+    uint32 m_LastTimeFiring;
+    uint32 m_nTargetBone;
+    CVector m_vecTargetBoneOffset;
+    bool m_bPlayerSprintDisabled;
+    bool m_bDontAllowWeaponChange;
+    bool m_bForceInteriorLighting;
+    int8 m_wetness;
+    uint8 m_waterCoverPerc;
+    float m_waterHeight;
+    uint32 m_FireHSMissilePressedTime;
+    CEntity* m_LastHSMissileTarget;
+    uint32 m_LastHSMissileLOSTime : 31;
     uint32 m_bLastHSMissileLOS : 1;
     // deviation: the drowning damage's fraction carried between frames, so it is dealt as at 30 fps
     float m_fDrownDamageCarry;
@@ -74,60 +73,58 @@ public:
 };
 
 // the highest score (Score, DisplayScore)
-#define PLAYER_MAX_SCORE 999999999 // real name unknown
+#define PLAYER_MAX_SCORE 999999999
 // MakePlayerSafe's ExtinguishRange from the phones, a restart, a cutscene and the scripts: every fire on the map
-#define PLAYER_SAFE_EXTINGUISH_RANGE 10000.0f // real name unknown
+#define PLAYER_SAFE_EXTINGUISH_RANGE 10000.0f
 // Process's stunt records: how long a stunt may break off and go on, and the shortest two-wheel, wheelie and
 // stoppie that set a record, in milliseconds
-#define PLAYER_STUNT_GRACE_TIME 500            // real name unknown
-#define PLAYER_TWO_WHEELS_MIN_RECORD_TIME 2000 // real name unknown
-#define PLAYER_WHEELIE_MIN_RECORD_TIME 5000    // real name unknown
-#define PLAYER_STOPPIE_MIN_RECORD_TIME 2000    // real name unknown
+#define PLAYER_STUNT_GRACE_TIME 500
+#define PLAYER_TWO_WHEELS_MIN_RECORD_TIME 2000
+#define PLAYER_WHEELIE_MIN_RECORD_TIME 5000
+#define PLAYER_STOPPIE_MIN_RECORD_TIME 2000
 // the upside-down checks in a row (two each when fully upside down) that set the player's car on fire
-#define PLAYER_MAX_UPSIDE_DOWN_CHECKS 6 // real name unknown
+#define PLAYER_MAX_UPSIDE_DOWN_CHECKS 6
 
-// 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors. PC has no bGetOject.
 class CPlayerInfo
 {
 public:
-    // PlayerState: playing, or why the player is being restarted. From the DWARF: an anonymous enum in the
-    // original's CPlayerInfo (player.h line 204)
+    // PlayerState: playing, or why the player is being restarted
     enum
     {
         PLAYERSTATE_PLAYING,
         PLAYERSTATE_HASDIED,
     };
-    CPlayerPed* pPed;                      // 0x00
-    CPlayerPedData PlayerPedData;          // 0x04
-    int32 Score;                           // 0xb8
-    int32 DisplayScore;                    // 0xbc
-    uint32 vehicle_time_counter;           // 0xd0
-    bool m_bTryingToExitCar;               // 0xd5
-    CVehicle* pLastTargetVehicle;          // 0xd8
-    uint8 PlayerState;                     // 0xdc
-    uint32 LastTimeEnergyLost;             // 0xe4
-    uint32 LastTimeArmourLost;             // 0xe8
-    uint32 LastTimeBigGunFired;            // 0xec
-    uint32 TimesUpsideDownInARow;          // 0xf0
-    uint32 nCarTwoWheelCounter;            // 0xf8
-    float fCarTwoWheelDist;                // 0xfc
-    uint32 nCarLess3WheelCounter;          // 0x100
-    uint32 nBikeRearWheelCounter;          // 0x104
-    float fBikeRearWheelDist;              // 0x108
-    uint32 nBikeFrontWheelCounter;         // 0x10c
-    float fBikeFrontWheelDist;             // 0x110
-    uint32 nTempBufferCounter;             // 0x114
-    uint32 nBestCarTwoWheelsTimeMs;        // 0x118
-    float fBestCarTwoWheelsDistM;          // 0x11c
-    uint32 nBestBikeWheelieTimeMs;         // 0x120
-    float fBestBikeWheelieDistM;           // 0x124
-    uint32 nBestBikeStoppieTimeMs;         // 0x128
-    float fBestBikeStoppieDistM;           // 0x12c
-    uint8 MaxHealth;                       // 0x14f
-    uint8 MaxArmour;                       // 0x150
-    bool bCanDoDriveBy;                    // 0x153
-    bool m_bParachuteReferenced;           // 0x188
-    uint32 m_nRequireParachuteTimer;       // 0x18c
+    CPlayerPed* pPed;
+    CPlayerPedData PlayerPedData;
+    int32 Score;
+    int32 DisplayScore;
+    uint32 vehicle_time_counter;
+    bool m_bTryingToExitCar;
+    CVehicle* pLastTargetVehicle;
+    uint8 PlayerState;
+    uint32 LastTimeEnergyLost;
+    uint32 LastTimeArmourLost;
+    uint32 LastTimeBigGunFired;
+    uint32 TimesUpsideDownInARow;
+    uint32 nCarTwoWheelCounter;
+    float fCarTwoWheelDist;
+    uint32 nCarLess3WheelCounter;
+    uint32 nBikeRearWheelCounter;
+    float fBikeRearWheelDist;
+    uint32 nBikeFrontWheelCounter;
+    float fBikeFrontWheelDist;
+    uint32 nTempBufferCounter;
+    uint32 nBestCarTwoWheelsTimeMs;
+    float fBestCarTwoWheelsDistM;
+    uint32 nBestBikeWheelieTimeMs;
+    float fBestBikeWheelieDistM;
+    uint32 nBestBikeStoppieTimeMs;
+    float fBestBikeStoppieDistM;
+    uint8 MaxHealth;
+    uint8 MaxArmour;
+    bool bCanDoDriveBy;
+    bool m_bParachuteReferenced;
+    uint32 m_nRequireParachuteTimer;
     CPlayerInfo();
     void Clear();
     void Process(int32 PlayerNumber);
@@ -146,9 +143,7 @@ public:
     void GivePlayerParachute();
 };
 
-// Only FindPlayerPed's default is Android's (its player.h has no other): the others' are a convenience the maintainer
-// asked for (#3358, 2026-11-19), -1 being the local player and false what nearly every FindPlayerVehicle call passes.
-// A default argument changes nothing cl generates, as the caller still pushes the value.
+// -1 is the local player
 CVector FindPlayerCoors(int32 Player = -1);
 const CVector& FindPlayerSpeed(int32 Player = -1);
 CVehicle* FindPlayerVehicle(int32 Player = -1);

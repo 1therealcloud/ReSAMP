@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -6,19 +5,19 @@
 
 class CAEStaticChannel : public CAEAudioChannel
 {
-    bool m_bNeedData;         // 0x60
-    bool m_bNeedFade;         // 0x61
-    bool m_bShouldPlay;       // 0x62
-    uint32 m_dwLoopStart;     // 0x64
-    uint32 m_dwLoopEnd;       // 0x68
-    uint32 m_dwLoopSlots;     // 0x6c
-    uint32 m_dwPlayStartTime; // 0x70
-    uint32 m_dwPreLoopTime;   // 0x74
-    uint32 m_plOffset;        // 0x78
-    uint32 m_dwLoopLength;    // 0x7c
-    uint16 m_preLoopSlots;    // 0x80
-    void* m_pAudioData;       // 0x84
-    bool m_bHardwareMixing;   // 0x88
+    bool m_bNeedData;
+    bool m_bNeedFade;
+    bool m_bShouldPlay;
+    uint32 m_dwLoopStart;
+    uint32 m_dwLoopEnd;
+    uint32 m_dwLoopSlots;
+    uint32 m_dwPlayStartTime;
+    uint32 m_dwPreLoopTime;
+    uint32 m_plOffset;
+    uint32 m_dwLoopLength;
+    uint16 m_preLoopSlots;
+    void* m_pAudioData;
+    bool m_bHardwareMixing;
 
 public:
     CAEStaticChannel(uint16 channelID, bool bHardwareMixing, uint32 frequency, uint16 bitsPerSample);

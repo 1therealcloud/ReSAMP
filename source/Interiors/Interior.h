@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -12,13 +11,11 @@ class CVector;
 class InteriorGroup_c;
 
 // an interior's tile grid (m_tiles: 30 by 30 at most), and its goto points and exit points
-#define MAX_INTERIOR_TILES 30    // real name unknown
-#define MAX_INTERIOR_GOTO_PTS 16 // real name unknown
-#define MAX_INTERIOR_EXIT_PTS 8  // real name unknown
+#define MAX_INTERIOR_TILES 30
+#define MAX_INTERIOR_GOTO_PTS 16
+#define MAX_INTERIOR_EXIT_PTS 8
 
-// Android's names (its Interior.h)
-// The statuses of Interior_c::m_tiles (SetTilesStatus, GetTileStatus). Not in the DWARF: names ours, from their uses
-// (unconfirmed). Nothing sets 1.
+// the statuses of Interior_c::m_tiles (SetTilesStatus, GetTileStatus); nothing sets 1
 #define TILE_EMPTY 0
 #define TILE_RESERVED 2             // kept free of furniture: corners, beside beds, rugs and the items left on the floor
 #define TILE_ROUTE 3                // the walkway the furnishing leaves, where the goto points go
@@ -40,8 +37,7 @@ typedef struct
     rw::V3d pos;
 } GotoPt_t;
 
-// Android's names (its Interior.h)
-// Names ours, not the original's (unconfirmed): local tile axes, from GetNumEmptyTiles.
+// local tile axes, from GetNumEmptyTiles
 #define INTERIOR_DIR_NEG_Y 0
 #define INTERIOR_DIR_POS_X 1
 #define INTERIOR_DIR_POS_Y 2
@@ -49,7 +45,7 @@ typedef struct
 
 class Interior_c : public ListItem_c
 {
-    // not in the DWARF (friends never are): the group reads the private tile helpers
+    // the group reads the private tile helpers
     friend class InteriorGroup_c;
 
 public:

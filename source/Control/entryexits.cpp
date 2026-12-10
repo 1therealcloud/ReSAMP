@@ -78,7 +78,6 @@ void CEntryExitManager::Init()
     mp_poolEntryExits->SetCanDealWithNoMemory(true);
 }
 
-// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::Shutdown()
 {
     int32 i = mp_poolEntryExits->GetSize();
@@ -180,7 +179,6 @@ void CEntryExitManager::Update()
 
         if (!bInEntryExit)
         {
-            // the rows can't tell whether this if/else's arms were braced (sel)
             if (ms_exitEnterState == EE_JUST_ENTERED)
                 ms_exitEnterState = EE_JUST_ENTERED2;
             else
@@ -194,7 +192,6 @@ void CEntryExitManager::SetEnabledByName(const char* p_cName, bool enabled)
     SetEntryExitFlag(p_cName, EEFLAG_ENABLED, enabled);
 }
 
-// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only (docs/symptoms/2026-11-06-2348-pool-flag-reads-have-two-register-orders.md)
 void CEntryExitManager::SetEntryExitFlag(const char* pName, uint32 flag, bool bSet)
 {
     int32 iSize = mp_poolEntryExits->GetSize();
@@ -221,7 +218,6 @@ void CEntryExitManager::SetEnabled(int32 index, bool enabled)
     SetEntryExitFlagWithIndex(index, EEFLAG_ENABLED, enabled);
 }
 
-// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only.
 void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag, bool bSet)
 {
     CEntryExit* p_newEntryExit = GetEntryExit(index);
@@ -339,7 +335,6 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
     return mp_poolEntryExits->GetJustIndex(p_newEntryExit);
 }
 
-// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::DeleteOne(int32 index)
 {
     if (mp_poolEntryExits->GetIsFree(index))
@@ -367,7 +362,7 @@ int32 CEntryExitManager::GetEntryExitIndex(const char* pName, uint8 flagsSet, ui
 
 void CEntryExitManager::LinkEntryExit(CEntryExit* pEntryExit)
 {
-    // the original passes EEFLAG_ENABLED, which the byte parameter truncates to 0: no flag is required
+    // no flag required: the original's EEFLAG_ENABLED truncates to 0 in the byte parameter
     int32 index = GetEntryExitIndex(pEntryExit->cTitle, 0, EEFLAG_LINK_TO_PAIR);
     CEntryExit* pOtherEE;
 
@@ -396,7 +391,6 @@ void CEntryExitManager::PostEntryExitsCreation()
     }
 }
 
-// initialised as the .bss needs (fitted, see the definitions at the top)
 static CEntryExit* gpEntryExitCycle = NULL;
 
 void CEntryExitManager::AddEntryExitToStack(CEntryExit* pEE)

@@ -58,11 +58,8 @@ CColModel CTaskSimpleFight::m_sStrikeColModel;
 CCollisionData CTaskSimpleFight::m_sStrikeColData;
 CColSphere CTaskSimpleFight::m_sStrikeSpheres[1];
 
-// In .data here (8d2e3c), so not const as in Android
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};
 
-// libGTASA's DWARF declares it on line 1517, ahead of FIGHT_CONTROL_TIME_TO_IDLE (1972), and the original's .data has it
-// ahead of DEFAULT_FIGHT_ATTACK_PERIOD (8d2e48)
 int CHAIN_COUNT_LIMIT = 2;
 
 float FIGHT_CONTROL_TIME_TO_IDLE = 60000.0f;
@@ -77,13 +74,10 @@ float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f;
 float USE_GUN_REQ_PISTOL_WHIP_RANGE = 1.0f;
 float USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN = 0.5773f;
 
-// the pistol aim limits ahead of FIRE_GUN_TWEAK_SHOTPOS_Z, as libGTASA's DWARF declares them (PISTOL_AIM_LEFT_LIMIT on
-// line 2302, FIRE_GUN_TWEAK_SHOTPOS_Z on 3296), which is the original's .rdata order (86d61c-86d628)
 static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
 static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
-// .rdata, among this file's vtables: Android's is a TweakFloat
 static const float FIRE_GUN_TWEAK_SHOTPOS_Z = 0.15f;
 
 float ARM_IK_AIM_RATE = 0.5f;
@@ -163,10 +157,6 @@ bool CTaskSimpleFight::MakeAbortable(CPed* pPed, const int iPriority, const CEve
     return false;
 }
 
-// Matched with two forms Android doesn't have (was FAKEMATCH #3008): currentCombo worked out once ahead of the chainsaw
-// test, and the double hit's command reset written in both arms of its test. cl 13 colours before the cross-jumper
-// merges the two identical resets, so the second copy's references are what move pPed and m_pAnim's piece to the
-// original's registers (symptom 2026-11-13-1204; the drafts' notes are in git history before this change).
 bool CTaskSimpleFight::ProcessPed(CPed* pPed)
 {
     if (m_bIsFinished)
@@ -224,9 +214,6 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
     }
     else
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3008).
-        // one currentCombo, worked out here as the original does; Android and libGTASA's DWARF declare it
-        // in the block arm and in the attack arm (lines 383 and 414), which cl 13 computes inside each arm
         tMeleeComboSet& currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
         if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
             pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_ACTIVE);
@@ -279,10 +266,6 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
             if (m_pAnim->GetCurrentTime() > currentCombo.aFireTime[m_nCurrentMove] && m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() < currentCombo.aFireTime[m_nCurrentMove])
             {
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWING, 0.0f, 1.0f, NULL, 0, currentCombo.aHitSound[m_nCurrentMove], 0);
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3008).
-                // the command reset in both arms, where Android has it once after the test; cl merges the
-                // two copies, but registers are handed out before that, and the second copy's references move pPed and
-                // m_pAnim's piece to the original's registers (symptom 2026-11-13-1204)
                 if (m_nComboSet == MCOMBO_UNARMED_2 && m_nCurrentMove >= MATTACK_1 && m_nCurrentMove <= MATTACK_3)
                 {
                     pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWING, 0.0f, 1.0f, NULL, 0, currentCombo.aHitSound[m_nCurrentMove],
@@ -674,8 +657,6 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* pPed, CPed* pHitPed, CVector& vecHitPo
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
     tMeleeComboSet& currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
     int32 nStrikeDamage = GetStrikeDamage(pPed);
-    // Android's (its DWARF has it with no location): unused, but it reads vecDelta, so FightStrike keeps vecDelta's
-    // stores and its frame (cl records how a function in the file uses each pointer or reference parameter)
     CVector vecStrikePos = vecHitPoint + vecDelta;
     m_nContinueStrike = -1;
 
@@ -757,15 +738,6 @@ void CTaskSimpleFight::FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHi
         CVector sparkDir(boneMat->at);
         float sparkSpeed = 5.0f;
         g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, FIGHT_CHAINSAW_NUM_SPARKS, vecMoveSpeed, true, FIGHT_CHAINSAW_SPARK_SPREAD, 1.0f);
-        // The original's operands, in its order: libGTASA's rows for both calls (TaskAttack.cpp:1164 and 1168) are the
-        // columns of `.00075f * pHitCar->pHandling->fMass * fStrikeDamage` and `.01f * ...` at two tabs, the constant
-        // first; cl moves it last.
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2055).
-        // the parentheses round the mass (here and below) put it first, as the original loads it;
-        // a bare member through a pointer always comes after the fStrikeDamage local, the original's order included
-        // (opx, 2026-11-13) The commute log shows it is the float lowering's swap (`mul lower [pHandling+4]
-        // fStrikeDamage -> fStrikeDamage [...]`), which goes by kind, not by symbol number, so no numbering replaces the
-        // brackets; Android's `fStrikeDamage * (fMass * 0.00075f)` folds the constant first (20 bytes off)
         pHitCar->VehicleDamage(FIGHT_CHAINSAW_CAR_DAMAGE_MULT * (pHitCar->pHandling->fMass) * fStrikeDamage, nColPieceType, pPed, &vecHitPoint, &vecDelta, WEAPONTYPE_CHAINSAW);
     }
     else
@@ -823,9 +795,6 @@ void CTaskSimpleFight::FightHitObj(CPed* pPed, CObject* pHitObj, CVector& vecHit
     g_fx.AddPunchImpact(vecHitPoint, vecNormal, FIGHT_NUM_PUNCH_IMPACTS);
 }
 
-// The sphere loop's vecDelta is stored (through a temporary, copied with integer moves) and the two GetBoundCentre
-// temporaries get slots of their own only because FightHitPed above reads vecDelta (its vecStrikePos, Android's): with
-// FightHitPed leaving that parameter unused, cl drops vecDelta's stores here and the frame is 0x18 bytes smaller.
 uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
 {
     CVector vecDelta;
@@ -1048,8 +1017,6 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed* pPed)
                         nChosenMove = MATTACK_GROUND;
                     }
                 }
-                // libGTASA has one return (its epilogue on 1647:2, the last line), so this arm clears the flag where
-                // Android's text returns; bLookForTarget stays the DWARF's const 1 either way
                 bLookForTarget = false;
             }
             else
@@ -1111,8 +1078,6 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
                 bPedOnGround = true;
             else if (((CPed*)m_pTargetEntity)->m_nPedFlags.bIsDucking)
             {
-                // the subtract first: libGTASA's row for it (1707) is two lines past the else if's (1705), and only this
-                // order gives bPedOnGround libGTASA's const 0 DIE under r15c (the store's dbg.value is then dropped)
                 fGroundRangeFwd -= FIGHT_GROUND_TARGET_FWD_MARGIN;
                 bPedOnGround = true;
             }
@@ -1224,10 +1189,6 @@ eMeleeCombo CTaskSimpleFight::GetComboType(char* pComboName)
     return MCOMBO_UNARMED_1;
 }
 
-// The constructors (with their destructors) are at libGTASA's places, after the previous class's functions that wait
-// for a later pass: here after CalcMoveCommand (:2070, :2166). Each constructor is where its class's ??_E is written,
-// so the ??_E copies interleave with the held functions as the original's do (624b30-624dc0). The same holds for the
-// KillPedOnFoot*, DestroyCar*, RoadRage and KillAllThreats constructors below.
 CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength, bool bAimImmediate) : CTaskSimple()
 {
     m_bIsFinished = false;
@@ -1324,8 +1285,6 @@ bool CTaskSimpleUseGun::MakeAbortable(CPed* pPed, const int iPriority, const CEv
     return false;
 }
 
-// CWeaponInfo::GetAnimLoopEnd for fLoopEnd is the original's out-of-line call to its copy (608f20, as
-// GetAnimLoopStart's 608f00)
 bool CTaskSimpleUseGun::ProcessPed(CPed* pPed)
 {
     if (m_lookIkInUse)
@@ -1395,8 +1354,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* pPed)
         return false;
     }
 
-    // the flag starts false, is set on the blocked path and cleared for a pistol whip: the original's DWARF location list
-    // has it const 0, then const 1 (#2145, #2436)
+    // the flag starts false, is set on the blocked path and cleared for a pistol whip
     bool bPositionBlocked = false;
 
     if ((pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bDuckRightArmBlocked) ||
@@ -1706,7 +1664,7 @@ bool CTaskSimpleUseGun::PlayerPassiveControlGun()
 
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D* pMoveVec)
 {
-    // sa-mp repoints the time step operand (0x61e0c2) to its own 250ms averaged time step times 3
+    // sa-mp repoints the time step operand to its own 250ms averaged time step times 3
     // deviation: a 30 fps frame's step every frame, so aiming walk works above ~105 fps as at 30 fps
     float maxAccel = USE_GUN_MOVE_MAX_ACCEL * TIMER_STEP_AT_30FPS * 3.0f;
     float diff = pMoveVec->y - m_vecMoveCommand.y;
@@ -1891,9 +1849,6 @@ void CTaskSimpleUseGun::StartAnim(CPed* pPed)
     m_nNextCommand = GCOMMAND_NONE;
 }
 
-// Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
-// of fMoveLength). The blend amount's clamp is Maths.h's CLAMP macro: CMaths::Max stays a call, and across it cl
-// spills fMoveLength, which the original keeps on the FP stack.
 void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
 {
     float fMoveLength, fRealMoveLength;
@@ -1954,14 +1909,14 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
             if (pAnimRight)
                 pAnimRight->SetCurrentTime(0.0f);
         }
-        // keeps the move below USE_GUN_MIN_MOVE between frames (0x61e5e4): above ~105 fps a frame's slew never gets
+        // keeps the move below USE_GUN_MIN_MOVE between frames: above ~105 fps a frame's slew never gets
         // past it from zero and the ped can't walk while aiming, sa-mp's frame limiter hid this
         m_bMoveControl = false;
         return;
     }
     else if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
     {
-        // pAnimFwd holds whichever move anim is blended in (its location list and the line table's columns)
+        // pAnimFwd holds whichever move anim is blended in
         if (m_vecMoveCommand.x > USE_GUN_SIDE_MOVE)
             pAnimFwd = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_RIGHT, 8.0f);
         else if (m_vecMoveCommand.x < -USE_GUN_SIDE_MOVE)
@@ -1979,9 +1934,6 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* pPed)
         if (pAnimStance->GetBlendDelta() >= 0.0f)
         {
             pAnimStance->SetBlendDelta(0.0f);
-            // libGTASA's DWARF has CMaths::Max inlined here (3138), but PC's text didn't call it: this block is under
-            // five tests (C2's frequency 1/32), where CMaths::Max scores weighted=92 against inlT=74 and stays a call,
-            // as PC's other cold sites do (54 calls of its copy at 420800), and PC's SetMoveAnim has none
             pAnimStance->SetBlendAmount(MAX(0.0f, pAnimStance->GetBlendAmount() + -8.0f * CTimer::GetTimeStep() / 50.0f));
         }
         fBlendAmountForMovement = 1.0f - CLAMP(pAnimStance->GetBlendAmount() + pAnimStance->GetBlendDelta() * CTimer::GetTimeStep() / 50.0f, 0.0f, 1.0f);
@@ -2062,9 +2014,6 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* pPed, float fBlendDelta)
         m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
     }
 
-    // each association is fetched in its `if` test, as libGTASA has it: pAnim's and bFoundAnim's declaration lines
-    // (DWARF 3233, 3234) have no code, and rows 3236/3240/3244/3248/3252 each hold the call (:14) and m_pRwObject's
-    // load (:61) on the test's own row (:5), the call `(pAnim = ` after the test's column
     CAnimBlendAssociation* pAnim;
     bool bFoundAnim = false;
 
@@ -2170,7 +2119,6 @@ void CTaskSimpleUseGun::FireGun(CPed* pPed, bool bLHand)
 
     if (pPed->GetWeapon()->GetWeaponState() != WEAPONSTATE_FIRING)
         return;
-    // in .data here (8d2e88)
     static uint16 nDuration = 250;
     pPed->DoGunFlash(nDuration, bLHand);
 }
@@ -2367,9 +2315,6 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed* pPed)
     else if (m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_LO || m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_HI)
     {
         {
-            // the original loads the first set's time and then replaces it (fld, then fstp st(0) and fld), where Android
-            // passes the test to GetAnimFireTime; the second set's time is read through GetAnim2FireTime, whose copy
-            // this file emits (61c170)
             float fFireTime = pWeaponInfo->GetAnimFireTime(false);
             if (m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_HI)
                 fFireTime = pWeaponInfo->GetAnim2FireTime();
@@ -3111,8 +3056,6 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* pPed)
     }
     pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
     pPed->GetWeapon()->Fire(pPed, &vec, &vec, NULL, NULL, &vecOffset);
-    // libGTASA's nDuration (TaskAttack.cpp:8623; Android's `uint16 nDuration = 250;` at this spot) is a static of this
-    // function, as its DIE comes ahead of the parameters (#3549): clang folded it, PC reads it (8d2e90)
     static uint16 nDuration = 250;
     pPed->DoGunFlash(nDuration, false);
 }
@@ -3138,10 +3081,6 @@ void CTaskSimpleGangDriveBy::AimGun(CPed* pPed)
         float yD = vecAimFrom.y - vecAimAt.y;
         float xyMag = CMaths::Sqrt(xD * xD + yD * yD);
         desiredPitch = CGeneral::GetRadianAngleBetweenPoints(vecAimAt.z, xyMag, vecAimFrom.z, 0.0f);
-        // libGTASA's rows and fSideAngle's location list: the angle on 8679 (its subtraction at 33, `\t\t\tfloat
-        // fSideAngle = desiredYaw - `), Sin inlined at 8680, the lean product at 8682 (`*` at 30, the lean at 76), the
-        // angle again at 8684 (27) and Cos at 8685; fSideAngle holds both differences (from 4e5b94 and 4e5bd0) and the
-        // cosine (D10, the multiply's s20 at 8686). The DWARF has no other local in the block.
         float fSideAngle = desiredYaw - pPed->m_pMyVehicle->GetHeading();
         fSideAngle = CMaths::Sin(fSideAngle);
         desiredPitch += fSideAngle * ((CBike*)pPed->m_pMyVehicle)->RideAnimData.m_fLeanAngle;
@@ -3215,10 +3154,6 @@ bool CTaskSimpleStealthKill::MakeAbortable(CPed* pPed, const int iPriority, cons
     return false;
 }
 
-// The body after the anim tests is one block under `if (m_pAnim || !m_bAnimAdded)`, as the original's DWARF has it
-// (vecDelta is declared in a lexical block, and line 10260's columns are the `||` and m_bAnimAdded), not an early
-// `return false`: that puts the shared `return true` at the end and saves edi after the first test, as the original
-// does.
 bool CTaskSimpleStealthKill::ProcessPed(CPed* pPed)
 {
     if (m_bIsFinished || m_pOtherPed == NULL)

@@ -4,14 +4,12 @@
 #include "../RwStuff/TxdStore.h"
 
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8544f0-854590, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
 int32 g2dEffectPluginOffset;
 
-// the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xF8; name ours, not the original's
-// (unconfirmed)
+// the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xF8
 #define rwID_2DEFFECTPLUGIN 0x253F2F8
 
 typedef struct
@@ -144,7 +142,7 @@ static rw::Stream* RpGeometry2dEffectStreamRead(rw::Stream* pStream, int32 len, 
                 if (effectFileSize == sizeof(LightAttrFileStructure))
                 {
                     pStream->read8(&light, sizeof(LightAttrFileStructure));
-                    // PC adds the two flag bytes (add), where Android ors them
+                    // the two flag bytes are added, not ORed
                     pEffects[i].attr.l.m_colour = light.m_colour;
                     pEffects[i].attr.l.m_lodDistance = light.m_lodDistance;
                     pEffects[i].attr.l.m_size = light.m_size;

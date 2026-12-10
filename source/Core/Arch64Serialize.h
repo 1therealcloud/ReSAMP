@@ -1,8 +1,5 @@
-// The ports' save-game structures (#4421; no matching build reads this header): what PC writes whole to a
-// save, with each pointer stored as a 32-bit value, so that a port reads and writes PC's 32-bit format whatever its
-// pointers' size and saves move between the PC exe and the ports (the user's decision on #4421). Android's arm64 build
-// does the same (its Arch64Serialize.h, the DWARF's); these are PC's layouts, whose sizes are checked below against
-// what PC's own code writes (CPed::Save's 0x18c, the others' sizeof on cl 13).
+// save-game structures as PC writes them, with each pointer stored as a 32-bit value, so 64-bit builds read and
+// write PC's 32-bit save format and saves move between builds
 #pragma once
 
 
@@ -14,7 +11,6 @@
 #include <stddef.h>
 #include <string.h>
 
-// a pointer as PC's save stores it
 typedef uint32 fakePtr;
 
 // CMatrix as saved (CVehicleSaveStructure's m_Matrix): the RwMatrix pointer as a plain 32-bit value

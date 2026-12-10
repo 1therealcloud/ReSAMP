@@ -1,10 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 
 
-// RpAnimBlendClumpInitSkinned's table of a skin's bone positions. Real name unknown: Android has the literal
+// RpAnimBlendClumpInitSkinned's table of a skin's bone positions
 #define MAX_SKIN_BONE_POSITIONS 64
 
 struct RpHAnimBlendInterpFrame
@@ -13,7 +12,7 @@ struct RpHAnimBlendInterpFrame
     rw::V3d t;
 };
 
-// Defined in RpAnimBlendClump.cpp; which header declares it isn't in the DWARF (this one, unconfirmed)
+// defined in RpAnimBlendClump.cpp
 void RpAnimBlendClumpRemoveAllAssociations(rw::Clump* pClump);
 void RpAnimBlendClumpRemoveAssociations(rw::Clump* pClump, uint32 flag);
 struct AnimBlendFrameData* RpAnimBlendClumpFindFrame(rw::Clump* pClump, const char* pName);
@@ -37,17 +36,15 @@ class CAnimBlendHierarchy;
 CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, bool bStopFunctionConfusion, CAnimBlendHierarchy* pHierarchy);
 CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(rw::Clump* pClump, CAnimBlendAssociation** pp2ndAnim, float* pBlendVal2nd);
 CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(rw::Clump* pClump);
-// Defined in AnimBlendUpdate.cpp; that this header declares it is unconfirmed
+// defined in AnimBlendUpdate.cpp
 void RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump, float timeStep, bool bOnScreen);
 rw::Animation* RpAnimBlendCreateAnimationForHierarchy(rw::HAnimHierarchy* pHierarchy);
 
-// Defined in RpAnimBlend.cpp; that this header declares it is unconfirmed
+// defined in RpAnimBlend.cpp
 extern int32 ClumpOffset;
 rw::bool32 RpAnimBlendPluginAttach();
 
 class CAnimBlendClumpData;
 #define RPANIMBLENDCLUMPDATA(clump) (PLUGINOFFSET(CAnimBlendClumpData*, clump, ClumpOffset))
-// the clump's CAnimBlendClumpData itself. libGTASA's rows put all of a `*RPANIMBLENDCLUMPDATA(c)` read (the slot's
-// address and its load) at one column, the dereference's, where the two written out have a column each: a macro
-// (#2777). real name unknown: named after the slot's macro
+// the clump's CAnimBlendClumpData itself
 #define RPANIMBLENDCLUMPDATAPTR(clump) (*RPANIMBLENDCLUMPDATA(clump))

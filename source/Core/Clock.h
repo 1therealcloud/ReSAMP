@@ -2,7 +2,7 @@
 
 #include "dma.h"
 
-// the clock's speed a new game starts with: a game minute per real second. Real name unknown: Android has the literal
+// the clock's speed a new game starts with: a game minute per real second
 #define CLOCK_DEFAULT_MS_PER_GAME_MINUTE 1000
 
 class CClock
@@ -50,8 +50,6 @@ public:
     static bool GetIsTimeInRange(uint8 nStartHour, uint8 nEndHour);
     static float GetMinutesSinceMidnight()
     {
-        // the parentheses round the seconds are CTimeCycle::CalcColoursForPoint's (5603d0, matched): it's 9 bytes off
-        // without them, and also in Android's order (minutes first, no parentheses)
         return ms_nGameClockHours * 60 + ms_nGameClockMinutes + (ms_nGameClockSeconds / 60.0f);
     }
 };

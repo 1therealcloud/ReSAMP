@@ -1,4 +1,3 @@
-// ahead of AEVehicleAudioEntity.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84cc40)
 #include "AEScriptAudioEntity.h"
 
 #include "../Core/Camera.h"
@@ -84,10 +83,6 @@ void CAEScriptAudioEntity::Reset()
 
 void CAEScriptAudioEntity::PreloadMissionAudio(uint8 Slot, tAudioEvent ScriptSlotAudioEvent)
 {
-    // A range check where Android tests Slot >= 4 alone (#646): the Slot < 0 half folds away (Slot is unsigned), but
-    // the test's second level lowers the logging compiler's guess of how often the code below runs, and
-    // IsMissionAudioSampleFinished's call scores weighted=84 against inlT=74 and stays a call, as in the original
-    // (67 without it, which inlines)
     if (Slot < 0 || Slot >= 4)
         return;
 
@@ -395,11 +390,6 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
     }
 }
 
-// The case order is the one both exes lay the cases out in (Steam's VC10 build 4f86d0, certain, and 1.0's compare tree,
-// read case by case: steam2, 2026-11-14): 1131 ahead of 1145, 1130 after 1101, 1128 and 1129 after 1189, 1108 ahead of
-// 1109, 1114/1119 ahead of 1028, and 1166 a case of its own after 1165 with a copy of 1036's body; the mesh gate tests
-// are `!= 0` with the 69 arm first, as both exes lay them out. Every call passes Event, 1140's, 1141's, 1164's and 1190's
-// too (the original pushes edi where Android's text has the constant).
 void CAEScriptAudioEntity::ProcessMissionAudioEvent(uint16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     CVector vSoundPosition;

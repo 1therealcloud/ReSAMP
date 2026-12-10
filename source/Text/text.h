@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -6,19 +5,19 @@
 #include <stddef.h>
 
 // the CD error text CText keeps from the GXT's CDERROR (LoadedCDErrorText)
-#define CD_ERROR_TEXT_LENGTH 255 // real name unknown
+#define CD_ERROR_TEXT_LENGTH 255
 
 // the GXT's header (two UInt16s, which Load skips) before its first chunk
-#define GXT_HEADER_SIZE 4 // real name unknown
+#define GXT_HEADER_SIZE 4
 #define GXT_TABL_ENTRY_SIZE 12 // a table's 8 byte name and 32-bit offset
 
 // the text strings the game builds GXT text in (gGxtString, gGxtString2), CText::Get's empty answer
 // (GxtErrorString), and GxtCharToAscii's and GxtCharToAsciiForSaveLoad's results
-#define GXT_STRING_LENGTH 550       // real name unknown
-#define GXT_ERROR_STRING_LENGTH 25  // real name unknown
-#define GXT_ASCII_STRING_LENGTH 256 // real name unknown
+#define GXT_STRING_LENGTH 550
+#define GXT_ERROR_STRING_LENGTH 25
+#define GXT_ASCII_STRING_LENGTH 256
 
-// PC's text is a byte a character: the labels of the functions here take char * (Pc) where Android's take GxtChar *
+// the text is a byte a character: the functions here take char *, not GxtChar *
 class CKeyEntry
 {
 public:
@@ -99,7 +98,6 @@ public:
     }
 };
 
-// defined in text.cpp
 extern CText TheText;
 extern "C" char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 char* GxtCharToAscii(char* pInString, uint8 amount_to_shift);

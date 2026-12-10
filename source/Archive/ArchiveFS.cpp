@@ -20,11 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 
-//------------------------------------
-
 DWORD CArchiveFS::ms_dwHashInit = OBFUSCATE_DATA(0x9E3779B9);
-
-//------------------------------------
 
 CArchiveFS::CArchiveFS(void)
 {
@@ -36,15 +32,11 @@ CArchiveFS::CArchiveFS(void)
     m_dwObfsMask = 0;
 }
 
-//------------------------------------
-
 // deviation: the stream is closed, the original's destructor left it open
 CArchiveFS::~CArchiveFS(void)
 {
     Unload();
 }
-
-//------------------------------------
 
 DWORD CArchiveFS::HashString(const char* szString)
 {
@@ -81,7 +73,6 @@ DWORD CArchiveFS::HashString(const char* szString)
         c ^= (b >> 15);                                                                                                \
     }
 
-    // deviation: no register, c++17 dropped it
     const BYTE* k = (const BYTE*)szString;
     DWORD initval = 0x12345678;
     DWORD length;
@@ -152,12 +143,8 @@ DWORD CArchiveFS::HashString(const char* szString)
 #undef mix
 }
 
-//------------------------------------
-
 void CArchiveFS::LoadEntries()
 {
-    // Get the file signature, verify it... use the result to decode the entries table
-
     // Verify the Archive Signature, and decode the Entry block
     CCryptoContext context;
     CKeyPair keyPair(&context);
@@ -167,7 +154,7 @@ void CArchiveFS::LoadEntries()
     DWORD i;
 
     // 1. Load the signature from the file
-    DWORD dwSignSize = 128; //m_Header.headerV2.dwSignSize;
+    DWORD dwSignSize = 128;
     BYTE* pbSignature;
     DWORD dwSignDataEnd;
 
@@ -179,7 +166,7 @@ void CArchiveFS::LoadEntries()
     // 2. Hash the stuff (excluding the header and signature!)
     BYTE* pbReadData;
     DWORD dwReadSize;
-    const DWORD dwReadBlockSize = 10 * 1024; // 10kb
+    const DWORD dwReadBlockSize = 10 * 1024;
 
     m_pStream->Seek(m_Header.SizeOf()); // start from the actual data section
     pbReadData = new BYTE[dwReadBlockSize];
@@ -228,14 +215,8 @@ void CArchiveFS::LoadEntries()
         m_EntryBTreeRoot.AddEntry(&m_pEntries[i]);
     }
 
-    // Done.
-
     m_bEntriesLoaded = true;
 }
-
-//------------------------------------
-
-//------------------------------------
 
 bool CArchiveFS::Load(const char* szFileName)
 {
@@ -273,8 +254,6 @@ bool CArchiveFS::Load(const char* szFileName)
     return true;
 }
 
-//------------------------------------
-
 void CArchiveFS::Unload()
 {
     if (!m_bLoaded)
@@ -289,8 +268,6 @@ void CArchiveFS::Unload()
     m_bLoaded = false;
     m_bEntriesLoaded = false;
 }
-
-//------------------------------------
 
 AFS_FILE_INDEX CArchiveFS::GetFileIndex(DWORD dwFileHash)
 {
@@ -315,15 +292,9 @@ AFS_FILE_INDEX CArchiveFS::GetFileIndex(DWORD dwFileHash)
     if (node->pEntry == &(m_pEntries[saaEntry.dwPrevEntry]))
         return FS_INVALID_FILE;
 
-    // Okay, we got a file.
-    // TODO: It might be wise at this point to start a thread to decrypt the data
-    // Chances are if the index was requested, data for it will be requested.
-
     // the node is the index
     return reinterpret_cast<AFS_FILE_INDEX>(node);
 }
-
-//------------------------------------
 
 AFS_FILE_INDEX CArchiveFS::GetFileIndex(const char* szFileName)
 {
@@ -357,8 +328,6 @@ AFS_FILE_INDEX CArchiveFS::GetFileIndex(const char* szFileName)
     return dwIndex;
 }
 
-//------------------------------------
-
 DWORD CArchiveFS::GetFileSize(AFS_FILE_INDEX dwFileIndex)
 {
     AFS_ENTRYBT_NODE* node = reinterpret_cast<AFS_ENTRYBT_NODE*>(dwFileIndex);
@@ -367,8 +336,6 @@ DWORD CArchiveFS::GetFileSize(AFS_FILE_INDEX dwFileIndex)
     saaEntry.dwDataBlock = UNOBFUSCATE_DATA(saaEntry.dwDataBlock) ^ (saaEntry.dwFileNameHash & this->m_dwObfsMask);
     return saaEntry.dwFileSize;
 }
-
-//------------------------------------
 
 BYTE* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
 {

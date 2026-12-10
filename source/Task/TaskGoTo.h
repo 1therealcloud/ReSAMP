@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Control/pathfind.h"
@@ -225,7 +224,6 @@ private:
 
 class CEntity;
 
-// 0x28 bytes: what CSetPiece::Update's new asks for
 class CTaskComplexGoToPointAndStandStill : public CTaskComplex
 {
 public:
@@ -233,11 +231,11 @@ public:
     static const float ms_fSlowDownDistance;
 
 protected:
-    int m_iMoveState;                 // 0xc
-    CVector m_vTarget;                // 0x10
-    float m_fTargetRadius;            // 0x1c
-    float m_fSlowDownDistance;        // 0x20
-    uint8 m_bMustOverShootTarget : 1; // 0x24
+    int m_iMoveState;
+    CVector m_vTarget;
+    float m_fTargetRadius;
+    float m_fSlowDownDistance;
+    uint8 m_bMustOverShootTarget : 1;
     uint8 m_bStopExactly : 1;
     uint8 m_bNewTarget : 1;
     uint8 m_bTrackingEntity : 1;
@@ -297,7 +295,6 @@ protected:
 
 class CPointRoute;
 
-// 0x3c bytes
 class CTaskComplexFollowPointRoute : public CTaskComplex
 {
 public:
@@ -314,24 +311,24 @@ public:
     static CPointRoute ms_pointRoute;
 
 private:
-    int m_iMode;                       // 0xc
-    int m_iRouteTraversals;            // 0x10
-    int m_iMoveState;                  // 0x14
-    float m_fTargetRadius;             // 0x18
-    float m_fSlowDownDistance;         // 0x1c
-    CPointRoute* m_pRoute;             // 0x20
-    int m_iProgress;                   // 0x24
-    uint32 m_bMustOvershootTarget : 1; // 0x28
+    int m_iMode;
+    int m_iRouteTraversals;
+    int m_iMoveState;
+    float m_fTargetRadius;
+    float m_fSlowDownDistance;
+    CPointRoute* m_pRoute;
+    int m_iProgress;
+    uint32 m_bMustOvershootTarget : 1;
     uint32 m_bNewRoute : 1;
     uint32 m_bStandStillAfterMove : 1;
     uint32 m_bUseBlending : 1;
     uint32 m_bWillSlowDown : 1;
     uint32 m_bSlowingDown : 1;
     uint32 m_bSpeedingUp : 1;
-    float m_SpeedDecreaseDistance; // 0x2c
-    float m_SpeedIncreaseDistance; // 0x30
-    float m_SpeedDecreaseAmt;      // 0x34
-    float m_SpeedIncreaseAmt;      // 0x38
+    float m_SpeedDecreaseDistance;
+    float m_SpeedIncreaseDistance;
+    float m_SpeedDecreaseAmt;
+    float m_SpeedIncreaseAmt;
 public:
     CTaskComplexFollowPointRoute(const int, const CPointRoute&, const int, const float, const float, const bool, const bool, const bool);
     virtual ~CTaskComplexFollowPointRoute();
@@ -361,14 +358,13 @@ private:
 
 class CColSphere;
 
-// 0x38 bytes, what CEntryExit::TransitionStarted allocates
 class CTaskComplexGotoDoorAndOpen : public CTaskComplex
 {
     CObject* m_pDoor;
     CVector m_target1;
     CVector m_target2;
-    CTaskTimer m_timer; // 0x28
-    uint8 m_bDoor : 1;  // 0x34
+    CTaskTimer m_timer;
+    uint8 m_bDoor : 1;
     uint8 m_bOpenedDoor : 1;
     uint8 m_bDoorWasLocked : 1;
     uint8 m_bPlayerControlDisabled : 1;

@@ -5,18 +5,17 @@
 
 class CAutomobile;
 
-// GetComponentGroup's component number for none, before it finds one. Android's name (its DamageMgr.h:10)
+// GetComponentGroup's component number for none, before it finds one
 #define DAMAGE_COMPONENT_NONE 254
 
 // the engine's damage status (CDamageManager::m_Engine), from 0 up to DT_ENGINE_MAX: smoking, smoking heavily, and on
-// fire (set when the car's health drops below 250; from it the engine burns). Real names unknown: Android has the
-// literals
-#define DT_ENGINE_SMOKING 100     // real name unknown
-#define DT_ENGINE_HEAVY_SMOKE 200 // real name unknown
-#define DT_ENGINE_ON_FIRE 225     // real name unknown
-#define DT_ENGINE_MAX 250         // real name unknown
+// fire (set when the car's health drops below 250; from it the engine burns)
+#define DT_ENGINE_SMOKING 100
+#define DT_ENGINE_HEAVY_SMOKE 200
+#define DT_ENGINE_ON_FIRE 225
+#define DT_ENGINE_MAX 250
 
-// wheel status (anonymous in the DWARF)
+// wheel status
 enum
 {
     DT_WHEEL_INTACT,
@@ -24,7 +23,7 @@ enum
     DT_WHEEL_MISSING,
 };
 
-// door status (anonymous in the DWARF, DamageMgr.h:49)
+// door status
 enum
 {
     DT_DOOR_INTACT,
@@ -34,15 +33,14 @@ enum
     DT_DOOR_MISSING,
 };
 
-// light status (anonymous in the DWARF, DamageMgr.h:67)
+// light status
 enum
 {
     DT_LIGHT_OK,
     DT_LIGHT_SMASHED,
 };
 
-// aeroplane component status: the DWARF's anonymous enum (DamageMgr.h:82), as Android's text has it. Its 4 symbols are
-// part of AnimManagerData.h's count payment (#4475): with them Camera's 51a740 and PedGroup's 5f8180 keep their bytes
+// aeroplane component status
 enum
 {
     DT_PLANE_INTACT,
@@ -50,7 +48,7 @@ enum
     DT_PLANE_MISSING,
 };
 
-// panel status (anonymous in the DWARF, DamageMgr.h:73)
+// panel status
 enum
 {
     DT_PANEL_INTACT,
@@ -101,13 +99,13 @@ typedef enum
 } eLights;
 
 // how m_Lights and m_Panels pack their statuses: 2 bits a light, 4 bits a panel, and an aeroplane's components (from
-// PLANE_STATIC_PROP) in m_Panels at 2 bits each. Real names unknown: Android has the literals
-#define DT_LIGHT_STATUS_BITS 2  // real name unknown
-#define DT_LIGHT_STATUS_MASK 3  // real name unknown
-#define DT_PANEL_STATUS_BITS 4  // real name unknown
-#define DT_PANEL_STATUS_MASK 15 // real name unknown
-#define DT_PLANE_STATUS_BITS 2  // real name unknown
-#define DT_PLANE_STATUS_MASK 3  // real name unknown
+// PLANE_STATIC_PROP) in m_Panels at 2 bits each
+#define DT_LIGHT_STATUS_BITS 2
+#define DT_LIGHT_STATUS_MASK 3
+#define DT_PANEL_STATUS_BITS 4
+#define DT_PANEL_STATUS_MASK 15
+#define DT_PLANE_STATUS_BITS 2
+#define DT_PLANE_STATUS_MASK 3
 
 class CDamageManager
 {

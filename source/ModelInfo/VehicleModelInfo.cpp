@@ -28,11 +28,8 @@ int8 CVehicleModelInfo::ms_compsToUse[2] = {-2, -2};
 
 CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure>* CVehicleModelInfo::CVehicleStructure::m_pInfoPool;
 
-// 16 and nothing else, where Android has {5, 0, 1}
 rw::SurfaceProperties gLightSurfProps = {16.0f, 0.0f, 0.0f};
 
-// The frame lists are Android's, entry for entry, but the original has them in this order, plane's and heli's
-// before truck's: their definitions' order
 static RwObjectNameIdAssocation carIds[] = {
     {"chassis", CAR_CHASSIS, 0},
     {"wheel_rf_dummy", CAR_WHEEL_RF, VEHCOMP_RIGHT | VEHCOMP_PARENT_WHEEL},
@@ -398,7 +395,7 @@ static RwObjectNameIdAssocation bmxIds[] = {
     {"wheel_rear", BMX_WHEEL_R, 0},
     {"handlebars", BMX_HANDLEBARS, 0},
     {"chainset", BMX_CHAINSET, 0},
-    // the frames' names and ids cross over, as the original's do
+    // the frames' names and ids cross over, as in the original
     {"pedal_r", BMX_PEDAL_L, 0},
     {"pedal_l", BMX_PEDAL_R, 0},
     {"ped_frontseat", VEHICLE_FRONTSEAT_POSN, VEHCOMP_NO_FRAME_ID | VEHCOMP_POSITION},
@@ -474,7 +471,7 @@ VehicleDesc CVehicleModelInfo::ms_vehicleDescs[] = {
     {carIds}, {truckIds}, {quadIds}, {heliIds}, {planeIds}, {boatIds}, {trainIds}, {fakeHeliIds}, {fakePlaneIds}, {bikeIds}, {bmxIds}, {trailerIds},
 };
 
-// holds the common vehicle textures: FileLoader's SetupCommonData sets it (PC's, after gbUseCarColTex: b4e688)
+// holds the common vehicle textures: FileLoader's SetupCommonData sets it
 rw::TexDictionary* vehicleTxd = NULL;
 
 // sa-mp: the table grows to 256 with sa-mp's defaults, carcols.dat then overwrites its own entries. single player
@@ -515,7 +512,6 @@ rw::RGBA CVehicleModelInfo::ms_vehicleColourTable[NUM_VEHICLE_COLOURS] = {
 };
 rw::Texture* CVehicleModelInfo::ms_pLightsTexture = NULL;
 rw::Texture* CVehicleModelInfo::ms_pLightsOnTexture = NULL;
-// the labels of these two, and of GetNumWheelUpgrades and GetWheelUpgrade, are the wrong way round: the 120 bytes are the wheels
 int16 CVehicleModelInfo::ms_numWheelUpgrades[NUM_WHEEL_UPGRADE_CLASSES];
 int16 CVehicleModelInfo::ms_upgradeWheels[NUM_WHEEL_UPGRADE_CLASSES][MAX_WHEEL_UPGRADES];
 int8 CVehicleModelInfo::ms_compsUsed[2];
@@ -531,12 +527,8 @@ static rw::Texture* (*gDefaultFindCB)(const char* name) = NULL;
 
 static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_RR};
 
-// Saves a material value SetEditableMaterialsCB or RemoveWindowAlphaCB is about to change, for ResetEditableMaterials:
-// its address, then its old word. libGTASA's rows put each whole save (Android's three pushes there: the address, the
-// value's size and the old value) on one row at one column, where the pushes written out have a row each: a macro
-// (#2777). real name unknown: named from what it does
-// the ports' (#4421): an address doesn't fit a uint32, nor does a texture pointer, so each save is three words, as
-// Android's: the address, the value's size (a pointer's, or the word PC saves of the others) and the old value
+// saves a material value SetEditableMaterialsCB or RemoveWindowAlphaCB is about to change, for
+// ResetEditableMaterials: its address, the value's size (a pointer's, or 4) and the old value
 #define STORE_MATERIAL_VALUE(pp, pValue)                                                                                                                                           \
     (*(*(pp))++ = (u_native)(pValue), *(*(pp))++ = sizeof(*(pValue)) == sizeof(u_native) ? sizeof(u_native) : 4,                                                                   \
      *(*(pp))++ = sizeof(*(pValue)) == sizeof(u_native) ? *(u_native*)(pValue) : *(uint32*)(pValue))
@@ -707,15 +699,6 @@ void CVehicleModelInfo::SetClump(rw::Clump* pClump)
     SetCarCustomPlate();
 }
 
-// Matched (ch20, 2026-11-13) from a 9-byte draft that had the original's code with pClump's and pParentFrame's stack
-// slots swapped. fr1's reading with the frame log (docs/decompiling.md#the-stack-frame): pClump has 5 references and
-// pParentFrame needs 5 to stay ahead of it, with only 4 in the listing, so one was in code cl merged afterwards.
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2238).
-// GetFrameFromId is called from two ifs, where Android has one test (and RpClumpGetFrame in each of
-// its arms, which gives the count too, but the two copies get different scratch registers and don't merge: 212
-// bytes). The frame is packed before cross-jumping, so the second arm's store is the fifth reference, and the two calls
-// are merged into the one at 4c96b5 (docs/symptoms/2026-11-13-0710-code-cl-merges-*). The split isn't decided: bike
-// alone and then the other two, or three arms, match too; `< boat` first is 5 bytes off.
 rw::Object* CVehicleModelInfo::CreateInstance()
 {
     rw::Clump* pClump = (rw::Clump*)CClumpModelInfo::CreateInstance();
@@ -825,7 +808,7 @@ rw::Atomic* CVehicleModelInfo::HideDamagedAtomicCB(rw::Atomic* pAtomic, void* pD
 
 rw::Atomic* CVehicleModelInfo::HideAllComponentsAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    rw::Frame* pFrame = pAtomic->getFrame(); // unused: libGTASA's DWARF declares it here, with no location
+    rw::Frame* pFrame = pAtomic->getFrame(); // unused
 
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)(u_native)pData)
         pAtomic->setFlags(0);
@@ -1798,8 +1781,6 @@ void CVehicleModelInfo::SetCustomCarPlateText(char* pText)
         tabCustomPlateText[0] = 0;
 }
 
-// The else round everything after the boat test keeps that test's return 0, which the others jump back to, and the back
-// seat's own test, written the positive way, keeps its own copy at the end
 int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index)
 {
     uint8 num_of_doors;
@@ -1850,16 +1831,9 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
     }
 }
 
-// The material comparison, out of line at 4c8b00 and inlined into AddUniqueMaterialToList's loop: whatever it found, it
-// returns false, as its out-of-line copy compares the texture, colour and pipeline, loads the specular term and gives
-// false either way. So the search loop is left with no body (add ecx, 4; dec eax; jne) and every material is appended,
-// as Android's comment on AddUniqueMaterialToList says
-// real name unknown: named from what it does: AddUniqueMaterialToList's comparison (was sub_4C8B00)
+// AddUniqueMaterialToList's comparison: it always gives false, so every material is appended
 static bool AreMaterialsEqual(rw::Material* pMaterial1, rw::Material* pMaterial2)
 {
-    // Android's if has an empty body, which cl drops, comparison and all, before inlining. The original's last
-    // compare ends in a bare `fnstsw ax`: its jump went only once the cross-jumper merged this `return false` into the
-    // one below (`merge sunk` in the block log, after register allocation), so the test had a body that compiles the same
     if (pMaterial1->texture == pMaterial2->texture && *(uint32*)&pMaterial1->color == *(uint32*)&pMaterial2->color && pMaterial1->pipeline == pMaterial2->pipeline &&
         pMaterial1->surfaceProps.specular == pMaterial2->surfaceProps.specular)
         return false;
@@ -1867,7 +1841,6 @@ static bool AreMaterialsEqual(rw::Material* pMaterial1, rw::Material* pMaterial2
     return false;
 }
 
-// Android's, which is void there; the out-of-line copy at 4c8b30 returns 0 (xor eax, eax) after the append
 static int32 AddUniqueMaterialToList(rw::MaterialList* pMatList, rw::Material* pMat)
 {
     for (int32 i = 0; i < pMatList->numMaterials; i++)
@@ -1881,7 +1854,6 @@ static int32 AddUniqueMaterialToList(rw::MaterialList* pMatList, rw::Material* p
     return 0;
 }
 
-// The early return is the original's: Android's if round the loop gives two copies of the return
 static rw::Atomic* UseReducedMaterialListCB(rw::Atomic* pAtomic, void* pData)
 {
     rw::MaterialList* pMatList = (rw::MaterialList*)pData;

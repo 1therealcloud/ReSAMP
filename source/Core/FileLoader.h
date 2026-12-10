@@ -1,13 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "dma.h"
 
 
-// a line LoadLine gave that's to be skipped: empty or a comment (IplStore.cpp's and FileLoader_overlay.cpp's). libGTASA
-// has the whole test (the load, both compares and the branch) at ONE column, the condition's, where the same text
-// written out gets a second column at the second `==` (#2777).
-// real name unknown: named from what it tests
+// a line LoadLine gave that's to be skipped: empty or a comment
 #define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
 
 class CEntity;
@@ -77,7 +73,7 @@ struct CIPLFileBinaryHeader
 };
 
 // the longest line LoadLine reads from a data file (ms_line)
-#define FILELOADER_LINE_LEN 512 // real name unknown
+#define FILELOADER_LINE_LEN 512
 
 class CFileLoader
 {
@@ -87,10 +83,7 @@ private:
 public:
     static void LoadObjectTypes(const char* pFilename);
     static void LoadScene(const char* pFilename);
-    // libGTASA's DWARF declares LoadMapZones(const char *) here (FileLoader.h:140): left out, as no libGTASA unit
-    // defines it and PC has no copy (a count payment, wid)
     static void LoadLevel(const char* pDatFilename);
-    // libGTASA's DWARF declares this (FileLoader.h:142); no libGTASA unit defines it
     static void LoadCollisionFromDatFile(uint32);
     static void LoadAtomicFile(const char* pFilename);
     static void LoadClumpFile(const char* pFilename);
@@ -101,8 +94,6 @@ public:
     static bool LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level);
     static void LoadCollisionFile(const char* pFilename, uint8 level);
     static bool LoadCollisionFileFirstTime(uint8* pBuffer, uint32 size, uint8 level);
-    // libGTASA's DWARF declares LoadBBFromCollisionFile(uint8 *, uint32, uint8) here (FileLoader.h:155): left out,
-    // as no libGTASA unit defines it and PC has no copy (a count payment, wid)
     static char* LoadLine(uint8** ppData, int32& size);
     static void LoadCollisionModel(uint8* p, CColModel& colModel, const char* pColModelName);
     static void LoadCollisionModelVer2(uint8* pData, uint32 size, CColModel& colModel, const char* pColModelName);
@@ -115,17 +106,12 @@ private:
     static rw::Atomic* SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data);
     static int32 LoadObject(const char* pLine);
     static int32 LoadTimeObject(const char* pLine);
-    // libGTASA's DWARF declares this (FileLoader.h:174); no unit defines it
     static int32 LoadMLO(const char* pLine);
-    // libGTASA's DWARF declares LoadMLOInstance(int32, const char *) here (FileLoader.h:175 private): left out, as
-    // no libGTASA unit defines it and PC has no copy (a count payment, wid)
     static int32 LoadWeaponObject(const char* pLine);
     static int32 LoadAnimatedClumpObject(const char* pLine);
     static int32 LoadClumpObject(const char* pLine);
     static int32 LoadVehicleObject(const char* pLine);
     static int32 LoadPedObject(const char* pLine);
-    // libGTASA's DWARF declares this (FileLoader.h:181), after LoadPedObject as Android's header has it (its :140); no
-    // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no xtra section: a payment (#3499), as LoadMLO's
     static void LoadXtraCompsObject(const char* pLine);
     static void LoadGarage(const char* pLine);
     static void LoadEntryExit(const char* pLine);
@@ -134,8 +120,6 @@ private:
     static void LoadCullZone(const char* pLine);
     static void LoadOcclusionVolume(const char* pLine, const char* pFilename);
     static void LoadAudioZone(const char* pLine);
-    // libGTASA's DWARF declares LoadMultiBuilding(char *) and ReloadObject(const char *) here (FileLoader.h:192 and
-    // :194, private): left out, as no libGTASA unit defines them and PC has no copy (a count payment, wid)
 public:
     static CEntity* LoadObjectInstance(const char* pLine);
     static CEntity* LoadObjectInstance(CFileObjectInstance* pObject, const char* pName);
@@ -143,5 +127,5 @@ public:
     static void LoadTimeCyclesModifier(const char* pLine);
 };
 
-// FileLoader.cpp's: a frame name's object name, and whether it's a damage model
+// a frame name's object name, and whether it's a damage model
 void GetNameAndDamage(const char* pName, char* pObjName, bool& bIsDamageModel);

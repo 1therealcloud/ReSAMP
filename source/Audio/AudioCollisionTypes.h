@@ -1,6 +1,6 @@
 #pragma once
 
-// from the DWARF (Audio/AudioCollisionTypes.h:4): the audio engine's own surface types, from 188 on.
+// the audio engine's own surface types, from 188 on.
 // CAECollisionAudioEntity also uses AE_SURFACE_TYPE_LAST for an empty collision sound's surfaces
 enum eAudioEngineSurfaceTypes
 {

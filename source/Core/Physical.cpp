@@ -69,7 +69,6 @@ float PHYSICAL_CAR_FRICTION_TURN_LIMSQR = 0.01f;
 
 float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
-// const, so 0.98 is a float for CMaths::Pow
 static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
 static const float POOL_BALL_CUSHION_ADHESIVE_LIMIT = 10.0f;
 static const float POOL_BALL_POCKET_WIDTH = 0.06f;
@@ -99,8 +98,7 @@ CPhysical::CPhysical()
     m_pMovingListNode = NULL;
     m_nNoOfStaticFrames = 0;
     m_nNoOfCollisionRecords = 0;
-    // deviation: PC leaves m_LastMaterialToHaveBeenStandingOn alone, which windows' fresh pool memory left at 0 and
-    // elsewhere is garbage past the surface table (the player's sprint check reads it before any ground hit)
+    // deviation: zeroed, the original leaves garbage the player's sprint check reads before any ground hit
     m_LastMaterialToHaveBeenStandingOn = 0;
 
     for (loop = 0; loop < PHYSICAL_MAX_COLLISION_RECORDS; loop++)
@@ -219,7 +217,6 @@ void CPhysical::RemoveAndAdd()
         {
             CRepeatSector& rsector = CWorld::GetRepeatSector(x, y);
 
-            // no default and no null test of pList
             switch (m_info.nType)
             {
                 case ENTITY_TYPE_VEHICLE:
@@ -1454,7 +1451,7 @@ bool CPhysical::ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPo
         float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
         float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
-        // static here, and the bound is worked out at run time from two of them (0.707 is cos 45 degrees, a dot-product bound)
+        // 0.707 is cos 45 degrees, a dot-product bound
         static float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
         static float TEST_FRICTION_SIDE_LIMIT_DOTPROD = 0.707f;
         static float TEST_FRICTION_SIDE_LIMIT_SPEED = 0.2f;
@@ -1651,7 +1648,6 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
         CVector vec = GetPosition() + vecShiftIncrement;
         SetPosition(vec);
 
-        // tests a tweak of its own (PHYSICAL_SHIFT_SPEED_DAMP) and multiplies by a literal
         if (GetIsTypeVehicle() && PHYSICAL_SHIFT_SPEED_DAMP > 0.0f)
         {
             if (vecAveNormal.z < 0.0f)
@@ -1843,7 +1839,6 @@ void CPhysical::PositionAttachedEntity()
             else if (fHeadingDiff < -HANGING_ATTACH_APPLY_TURNSPEED_CAP)
                 fHeadingDiff = -HANGING_ATTACH_APPLY_TURNSPEED_CAP;
 
-            // grouped: the original multiplies the heading by the tweak first, then by the mass
             m_vecTurnSpeed.z += m_fMass * (fHeadingDiff * HANGING_ATTACH_APPLY_TURNSPEED_MULT);
         }
     }
@@ -2036,7 +2031,6 @@ void CPhysical::UnsetIsInSafePosition()
 
 void CPhysical::ApplyFriction()
 {
-    // statics of this function
     static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
     static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
     static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
@@ -2156,7 +2150,6 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
 
     CVector vecCOMa = Multiply3x3(GetMatrix(), m_vecCOM);
     CVector vecCOMb = Multiply3x3(pPhysical->GetMatrix(), pPhysical->m_vecCOM);
-    // bPhysicalStatic and fSmashImpulse below name values the text uses
 
     if (m_nPhysicalFlags.bHangingPhysics)
         vecCOMa = CVector(0.0f, 0.0f, 0.0f);
@@ -3042,7 +3035,6 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
 
             if (!pPhysical->m_nPhysicalFlags.bInfiniteMass)
             {
-                // UnsetIsInSafePosition() spelled out: the original neither calls nor inlines it here
                 if (pPhysical->GetIsInSafePosition())
                 {
                     pPhysical->m_vecMoveSpeed *= -1.0f;

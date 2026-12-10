@@ -19,8 +19,7 @@
 #include <string.h>
 #include <tracy/Tracy.hpp>
 
-// a LOD distance stored as fixed point. libGTASA's rows put all of each `x / 64.0f` (the load, the conversion and the
-// multiply) at one column: a macro (#2777). real name unknown: named from what it does
+// a LOD distance stored as fixed point
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
 
 // soft particles: how deep a particle fades in where it meets what's behind it, by its size (half its width)
@@ -106,7 +105,6 @@ static void FxSoftEnd()
     s_pSoftDistance->raster = NULL;
 }
 
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 rw::RWDEVICE::Im3DVertex* g_pVertex3d;
 rw::Matrix* g_pMatrix;
 rw::Raster* g_pRaster;
@@ -351,8 +349,6 @@ void* FxEmitterBP_c::operator new(size_t nSize)
     return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
 
-// From here on in libGTASA's definition order (its fxEmitter.cpp:404-2179): the held functions then come out after
-// RenderHeatHaze's run, and the scalar deleting destructors' copies among them, as the original's do (#3751)
 FxPrim_c* FxEmitterBP_c::CreateInstance()
 {
     FxEmitter_c* fxPrimPtr = new FxEmitter_c;
@@ -400,8 +396,6 @@ int32 FxEmitterBP_c::Update(float deltaTime)
     return numParticles;
 }
 
-// pos and the vecPos local are what gives this frame. The new raster is stored ahead of RenderBegin's call, as the
-// original has it (Android stores it after).
 void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze)
 {
     // optimisation: most prims have no particles, and the load already looked for heat haze
@@ -503,10 +497,6 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             float bright = CGeneral::GetRandomNumberInRange(-renderInfo.smokeBright, renderInfo.smokeBright) / 255.0f;
 
             FxPrtMult_c fxMults;
-            // Each limit is MIN then MAX on two lines: libGTASA puts each colour's divide, add and vmin at the right-hand
-            // side's first column (fxEmitter.cpp:701:20, 703:22, 705:21) and its vmax on the next line, a macro each.
-            // With the constant first, as the original tests 1.0 < x, it stores 1.0 and skips the test against 0, or
-            // pops the sum into the member and compares that with 0 from memory; Android's `MIN(x, 1.0f)` order doesn't
             fxMults.m_red = MIN(1.0f, renderInfo.smokeRed / 255.0f + bright);
             fxMults.m_red = MAX(0.0f, fxMults.m_red);
             fxMults.m_green = MIN(1.0f, renderInfo.smokeGreen / 255.0f + bright);
@@ -533,10 +523,6 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             if (renderInfo.trailId == FX_TRAIL_CAMERA_RELATIVE)
             {
                 CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector*)&camMat->pos;
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2387).
-                // vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs (81 bytes: the
-                // velocity's address isn't shared). The product is Android's `CVector(m_vel) * step`: libGTASA inlines
-                // operator*(const CVector &, float) on this declaration's line (732), and it's exact either way
                 CVector vecPos = prtPtr->m_pos;
                 CVector vecPrevOffset = vecPos - CVector(prtPtr->m_vel) * CTimer::GetTimeStepInSeconds();
                 vecPrevOffset -= TheCamera.GetOldMatrix().GetTranslate();
@@ -646,8 +632,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         renderInfo.size.x = renderInfo.size.x + (prtPtr->m_randR / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.x;
         renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.y;
 
-        // statics in libGTASA's DWARF (849/850, plain floats, before the parameters), which mobile's fade folds
-        // in. PC has no fade and doesn't read them (unused, they cost nothing under cl, nor as plain consts now)
+        // unused: only mobile's particle fade reads these
         static float fadeAreaStart = 2.0f;
         static float fadeAreaEnd = 4.0f;
 
@@ -856,10 +841,6 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
     s_softDepth = 0.0f;
 }
 
-// The size update is Android's with brackets round the product. Each bracket is a node C2 gives a temporary, so it
-// moves the numbers of the C2 temporaries made after it: the two triangles' shared bottom.x + right.x is tv1036 without
-// them and tv1040 with them, and as a temporary's rank is its number times 64 (16 bits), that's 0x300 against 0x400,
-// beside prtPos.x's 0x3a0 ($29): only the higher one is loaded first (opx, 2026-11-13, the logging compiler's commute lines).
 void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)

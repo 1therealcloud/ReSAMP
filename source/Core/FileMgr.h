@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "dma.h"
@@ -15,12 +14,10 @@ public:
     static void ChangeDir(const char* pDirName);
     static void SetDir(const char* pDirName);
     static void SetDirMyDocuments();
-    // Android's ids are u_native; here they're s_native, ints as the labels have them (the port's are pointer-wide: a
-    // FILE *, #4421)
+    // file ids are pointer-wide: a FILE *
     static int32 LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString);
     static s_native OpenFile(const char* pFilename, const char* pReadString);
     static s_native OpenFileForWriting(const char* pFilename);
-    // Android's ReadBytes, which the label here calls Read
     static int32 Read(s_native id, char* pData, int32 size);
     static int32 Write(s_native id, char* pData, int32 size);
     static bool Seek(s_native id, int32 offset, int32 origin);
@@ -32,12 +29,10 @@ public:
     {
         return ms_dualLayer;
     }
-    // declared without a body in Android; streaming.cpp's copy (407050) follows IsDVDDualLayer's
     static uint32 GetDVDLayer1Start()
     {
         return ms_layerStart;
     }
-    // declared without a body in Android; AEUserRadioTrackManager.cpp has the copy (4f2f70)
     static char* GetCurrentDirectory()
     {
         return ms_dirName;

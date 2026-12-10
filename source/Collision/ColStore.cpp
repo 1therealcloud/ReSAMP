@@ -23,12 +23,11 @@
 #include <new>
 #include <string.h>
 
-// Android's strncasecmp, as the CRT's old name (General.h has strcasecmp)
+// strncasecmp under its old crt name (General.h has strcasecmp)
 #if defined(_MSC_VER)
 #define strncasecmp strnicmp
 #endif
 
-// Android's order but for m_onlyBB, which the original has after ms_pColPool (965564)
 bool CColStore::m_onlyBB;
 int32 CColStore::ms_nNumSlots;
 CPool<ColDef, ColDef>* CColStore::ms_pColPool;
@@ -69,7 +68,6 @@ void CColStore::Shutdown()
     ms_pQuadTree = NULL;
 }
 
-// Equivalent: the crack moved it, and only the forms it reassembled differ
 int32 CColStore::AddColSlot(const char* pName)
 {
     ColDef* pColDef = ms_pColPool->New();
@@ -100,7 +98,6 @@ int32 CColStore::AddColSlot(const char* pName)
     return index;
 }
 
-// Equivalent: 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveColSlot(int32 index)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
@@ -132,7 +129,6 @@ void CColStore::LoadCol(int32 index, const char* pFilename)
     pColDef->loaded = true;
 }
 
-// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 bool CColStore::LoadCol(int32 index, uint8* pBuffer, int32 size)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
@@ -156,7 +152,6 @@ bool CColStore::LoadCol(int32 index, uint8* pBuffer, int32 size)
     return false;
 }
 
-// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveCol(int32 index)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
@@ -172,7 +167,6 @@ void CColStore::RemoveCol(int32 index)
             if (pModelInfo->HasColModel() && pModelInfo->DoesItOwnTheColModel())
             {
                 CColModel& pColModel = pModelInfo->GetColModel();
-                // GetLevel where Android reads m_level: this file has its copy (4102f0), and this is its only read
                 if (pColModel.GetLevel() == index)
                     pColModel.RemoveCollisionVolumes();
             }
@@ -180,7 +174,6 @@ void CColStore::RemoveCol(int32 index)
     }
 }
 
-// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::AddRef(int32 index)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
@@ -188,7 +181,6 @@ void CColStore::AddRef(int32 index)
     pColDef->refCount++;
 }
 
-// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::RemoveRef(int32 index)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
@@ -196,14 +188,12 @@ void CColStore::RemoveRef(int32 index)
     pColDef->refCount--;
 }
 
-// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 CRect& CColStore::GetBoundingBox(int32 index)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
     return pColDef->bb;
 }
 
-// Equivalent: 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
 void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
@@ -237,12 +227,6 @@ void SetIfCollisionIsRequiredReducedBB(const CVector2D& posn, void* data)
         pColDef->required = true;
 }
 
-// the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
-// recorded as equivalent, and dual: VC10 gives Steam's 41b250.
-// Each branch sets entityAreaCode itself, and the test reads it, as libGTASA's line table has it: the area code's
-// assignments (lines 346 and 348) start their right-hand side at column 21, which under its tab indent is
-// "entityAreaCode = " (its call on line 344 is at column 25, "CPlayerPed *pPlayer = "), and line 355's
-// CGame::currArea is at column 30, after "if(entityAreaCode == CGame::". Android's source assigns areaCode.
 void CColStore::SetCollisionRequired(const CVector& posn, int32 areaCode)
 {
     if (areaCode == -1)
@@ -306,7 +290,6 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
         gCheckCollisionPosn = false;
 }
 
-// with no player the area is the current one, where Android only tests the player's
 void CColStore::EnsureCollisionIsInMemory(const CVector& posn)
 {
     if (CStreaming::IsStreamingDisabled())
@@ -407,7 +390,6 @@ void CColStore::LoadAllBoundingBoxes()
         LoadAllCollision();
 }
 
-// requested with no flags, where Android asks for a priority request
 void CColStore::LoadAllCollision()
 {
     for (int32 i = 1; i < ms_nNumSlots; i++)

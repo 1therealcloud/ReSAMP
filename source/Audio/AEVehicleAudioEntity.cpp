@@ -1,9 +1,5 @@
-// AESoundManager.h first, as Android's AEVehicleAudioEntity.h (its first include) brings it first: the original holds
-// CAETwinLoopSoundEntity() and the constructor to the end of the pass (4f63b0, 4f63e0, after ProcessPlayerGolfCart).
-// CAESound() reaches the precompiled CVector(), and it waits when its body comes ahead of CVector()'s offset in the .pch
 #include "AESoundManager.h"
-// Camera.h comes before AEVehicleAudioEntity.h (and the handlingMgr.h it includes) in the original: its
-// MIN_HORIZONTAL_ACCEL initialiser (84cd70) and 0.005 (860ae0) come before handlingMgr.h's (84cd90-84ce10, 860ae4)
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
@@ -119,8 +115,8 @@ enum
     AE_PLAYER_OFF
 };
 
-// Each vehicle model's audio settings, model 400 on (GetVehicleAudioSettings). Android's table, which has this build's
-// bytes. The columns are tVehicleAudioSettings' members, and their values belong to these enums:
+// each vehicle model's audio settings, model 400 on (GetVehicleAudioSettings). The columns are
+// tVehicleAudioSettings' members, and their values belong to these enums:
 // - VehicleAudioType: AE_CAR..
 // - PlayerBank and DummyBank: SND_BANK_* (-1 for none)
 // - BassSetting: BASS_*
@@ -363,9 +359,7 @@ static const tVehicleAudioSettings gVehicleAudioSettings[231] = {
     {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
 };
 
-// The file's tuning values, with Android's names and this build's values. Those that are worked out from others are
-// set at startup by the file's static initializers (84ce30 to 84d310, in Game/Static initializers). Ranges Android
-// doesn't have are named after their neighbours in the DWARF's order (each says so)
+// the file's tuning values; those worked out from others are set at startup
 static float AE_VOLUME_TWEAK = 0.0f;
 static float AE_FADE_OUT_IDLE_STEP = 0.05f;
 static float AE_FADE_IN_IDLE_STEP = 0.1f;
@@ -385,11 +379,8 @@ static float AE_DUMMY_REV_FREQ_RANGE = AE_DUMMY_REV_MAX_FREQ - AE_DUMMY_REV_MIN_
 static float AE_DUMMY_REV_MIN_VOL = -4.5f;
 static float AE_DUMMY_REV_MAX_VOL = 0.0f;
 static float AE_DUMMY_REV_VOL_RANGE = AE_DUMMY_REV_MAX_VOL - AE_DUMMY_REV_MIN_VOL;
-// UpdateGasPedalAudio's steps, which Android has as literals. They sit where Android's unused
-// AE_CAR_ENGINE_IN_AIR_STEP_UP and AE_CAR_ENGINE_IN_AIR_STEP_DOWN would be, which is unconfirmed
-// real name unknown: the DWARF's name at this place in its declaration order, unconfirmed; UpdateGasPedalAudio's step up (was unk_8cbc24)
+// UpdateGasPedalAudio's steps
 static float AE_CAR_ENGINE_IN_AIR_STEP_UP = 0.09f;
-// real name unknown: the DWARF's name at this place in its declaration order, unconfirmed; UpdateGasPedalAudio's step down (was unk_8cbc28)
 static float AE_CAR_ENGINE_IN_AIR_STEP_DOWN = 0.07f;
 static float AE_DUMMY_ID_ROLL_OFF = 2.0f;
 static float AE_DUMMY_CRZ_ROLL_OFF = 2.0f;
@@ -403,7 +394,6 @@ static float AE_NITRO_VOLUME_BOOST = 3.0f;
 static float AE_NITRO_FREQ_BOOST = 0.12f;
 static int16 AE_FULL_ACCEL_MIN_THRESHOLD = 150;
 static float AE_PLAYER_AC_BASE_FREQ = 1.0f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbc64)
 static float AE_PLAYER_AC_MAX_FREQ = 1.25f;
 static float AE_PLAYER_AC_BASE_VOL = -2.0f;
 static float AE_PLAYER_AC_MAX_VOL = 0.0f;
@@ -424,8 +414,6 @@ static float AE_PLAYER_CRZ_BASE_VOL = 0.0f;
 static float AE_PLAYER_CRZ_MAX_VOL = 2.0f;
 static float AE_PLAYER_CRZ_VOL_RANGE = AE_PLAYER_CRZ_MAX_VOL - AE_PLAYER_CRZ_BASE_VOL;
 static int16 AE_CRZ_MODE_FRAMES_TO_MAX_OUT = 150;
-// cl folds the first of these two divisions into a multiply by 1/150 and loads the int16 for the second, as the original
-// does, so both divide by the frame count as Android's values say
 static float AE_CRZ_MODE_FREQ_INCREMENT = AE_PLAYER_CRZ_FREQ_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
 static float AE_CRZ_MODE_VOL_INCREMENT = AE_PLAYER_CRZ_VOL_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
 static float AE_ACC_FOR_CRZ_COUNT = 0.05f;
@@ -433,9 +421,7 @@ static float AE_PLAYER_CRZ_SINGLE_GEAR_FREQ = AE_PLAYER_AC_SINGLE_GEAR_FREQ;
 static float AE_PLAYER_OFF_BASE_FREQ = 0.75f;
 static float AE_PLAYER_OFF_MAX_FREQ = 1.25f;
 static float AE_PLAYER_OFF_FREQ_RANGE = AE_PLAYER_OFF_MAX_FREQ - AE_PLAYER_OFF_BASE_FREQ;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbc9c)
 static float AE_PLAYER_OFF_BASE_VOL = -2.0f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbca0)
 static float AE_PLAYER_OFF_MAX_VOL = -1.0f;
 static float AE_PLAYER_REV_BASE_FREQ = 1.0f;
 static float AE_PLAYER_REV_BASE_VOL = -4.0f;
@@ -496,7 +482,7 @@ static float AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE = 0.1f;
 static float AE_MIN_WAVE_STRENGTH = 450.0f;
 static float AE_MAX_WAVE_STRENGTH = 800.0f;
 static uint32 AE_SPLASH_REPEAT_TIME = 1500;
-// GetVehicleDriveWheelSkidValue's factors, here as the original's .data has them, and a value nothing reads
+// GetVehicleDriveWheelSkidValue's factors, and a value nothing reads
 static bool bDriveSkidOn = true;
 static bool bNonDriveSkidOn = true;
 static float fSkiddingFactor = 1.0f;
@@ -571,7 +557,6 @@ static float AE_TRAIN_MAX_FREQ = 1.2f;
 static float AE_TRAIN_MIN_FREQ = 0.8f;
 static float AE_TRAIN_FREQ_RANGE = AE_TRAIN_MAX_FREQ - AE_TRAIN_MIN_FREQ;
 static float AE_TRAIN_ENGINE_MIN_VOLUME = 0.0f;
-// the DWARF's order (9190, 9651): the original's .bss has it after AE_TRAIN_ENGINE_MIN_VOLUME (b6ba04)
 static float AE_RC_AIRCRAFT_MAX_VOL = 0.0f;
 static float AE_TRAIN_ENGINE_MAX_VOLUME = 9.0f;
 static float AE_TRAIN_ENGINE_PLAYER_VOLUME_BOOST = 3.0f;
@@ -599,7 +584,6 @@ static float AE_RC_CAR_MIN_VOL = -8.0f;
 static float AE_RC_CAR_MAX_VOL = -5.0f;
 static float AE_COMBINE_LOOP_VOL = -12.0f;
 static float AE_COMBINE_MAX_ROTATE_SPEED = 0.2f;
-// set at startup by sub_84d190, so this build keeps it after the file's other initialised data
 static float fRCCarDummyVolume[4][2] = {{0.0f, AE_VOLUME_SILENT}, {0.05f, -24.0f}, {0.2f, AE_RC_CAR_MIN_VOL}, {1.0f, AE_RC_CAR_MAX_VOL}};
 static float fRCCarDummyFrequency[4][2] = {{0.0f, 0.7f}, {0.05f, 0.7f}, {0.2f, 0.9f}, {1.0f, 1.15f}};
 static float AE_HOVERCRAFT_MIN_VOL = -12.0f;
@@ -609,7 +593,6 @@ static float AE_HOVERCRAFT_MIN_FREQ = 0.8f;
 static float AE_HOVERCRAFT_MAX_FREQ = 1.15f;
 static float AE_HOVERCRAFT_FREQ_RANGE = AE_HOVERCRAFT_MAX_FREQ - AE_HOVERCRAFT_MIN_FREQ;
 static float AE_HOVERCRAFT_ANGLE_FREQ_ADJUST = 0.15f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbfc8)
 static float AE_GOLFCART_MIN_VOL = -9.0f;
 static float AE_GOLFCART_MAX_VOL = -3.0f;
 static float AE_GOLFCART_MIN_FREQ = 0.85f;
@@ -668,7 +651,6 @@ static float AE_MOVING_PART_ANDROM_DOWN_VOLUME = 21.0f;
 static float AE_MOVING_PART_ANDROM_UP_FREQ = 1.0f;
 static float AE_MOVING_PART_ANDROM_DOWN_FREQ = 0.8f;
 
-// Android's definitions (489-491) and PC's three, which come out last defined first (b6b98c-b6b9c8)
 tDummyEngineSlot CAEVehicleAudioEntity::s_DummyEngineSlots[10];
 tVehicleAudioSettings* CAEVehicleAudioEntity::s_pVehicleAudioSettingsForRadio;
 int16 CAEVehicleAudioEntity::s_NextDummyEngineSlot;
@@ -682,8 +664,6 @@ CAEVehicleAudioEntity::CAEVehicleAudioEntity()
     m_pGameEntity = NULL;
 }
 
-// Android's, but for the train clack's and the wave splash's tests, which return early here, and AE_VOLUME_TWEAK, which
-// Android folds
 void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
 {
     CAESound LocalSound;
@@ -701,7 +681,6 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS))
         return;
 
-    // which name has which value is ours (Android has the names but folds the values), from the cases that read them
     static float AE_BOUNCE_VOL = -3.0f;
     static float AE_HYDRAULIC_VOL = -6.0f;
     static float AE_TRIGGER_VOL = 0.0f;
@@ -1982,9 +1961,8 @@ void CAEVehicleAudioEntity::GetAccelAndBrake(cVehicleParams& vp)
     vp.ThisBrake = pPad->GetBrake();
 }
 
-// Android's state machine, with what this build does differently: the full-throttle test is ThisAccel > 150 (Android:
-// >= 151), single-gear cars clamp RealGear to 1, the speed compare for the cruise count reads AE_ACC_FOR_CRZ_COUNT, and
-// each state asks IsAccInhibitedForLowSpeed a second time before the full-throttle test (the asm calls it twice in a row)
+// the full-throttle test is ThisAccel > 150, single-gear cars clamp RealGear to 1, and each state asks
+// IsAccInhibitedForLowSpeed twice before the full-throttle test, as the original does
 void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
 {
     CVehicle* pVehicle = vp.pVehicle;
@@ -2419,8 +2397,6 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
                         m_State = AE_STATE_PLAYER_ID;
                     }
                 }
-                // the second call as a second else-if gives the same calls but merges this branch with the one for no
-                // throttle (11 bytes off)
                 else if (IsAccInhibitedForLowSpeed(vp) || IsAccInhibitedForLowSpeed(vp))
                 {
                     CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
@@ -2798,8 +2774,6 @@ void CAEVehicleAudioEntity::ProcessDummyStateTransition(int16 NewState, float fR
             m_State = AE_SOUND_ENGINE_OFF;
             CancelVehicleEngineSound(AE_SOUND_CAR_REV);
             CancelVehicleEngineSound(AE_SOUND_CAR_ID);
-            // with this return the tail merge keeps this arm's CancelVehicleEngineSound(AE_SOUND_CAR_ID) and the fade
-            // test's else jumps to it, as in the original
             return;
         }
     }
@@ -2974,11 +2948,6 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
         fFrequency *= AE_DROWNING_FREQ_FACTOR;
     }
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's fFrequency has no location after the drowning multiply, and an exact r15c splice
-    // of `return fFrequency * fFadeFreq;` (no store back) reproduces its list and the return row; under cl 13 that
-    // form folds the drowning product into the return (fmulp) where PC stores fFrequency first, so the separate
-    // assignment stays for PC's bytes
     fFrequency *= fFadeFreq;
 
     return fFrequency;
@@ -3020,8 +2989,6 @@ void CAEVehicleAudioEntity::StartVehicleEngineSound(int16 SoundType, float Frequ
     m_EngineSounds[SoundType].SoundPtr = AESoundManager.RequestNewSound(&LocalSound);
 }
 
-// ProcessDummyStateTransition and ProcessDummyGolfCart inline it, as the original does. The proportion is clamped in
-// its own statement through Android's local: written in one expression, cl copies it before comparing it with 0.
 void CAEVehicleAudioEntity::CancelVehicleEngineSound(int16 SoundType)
 {
     int16 SoundLength = -1;
@@ -3066,9 +3033,6 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(int16 SoundType)
 
 void CAEVehicleAudioEntity::UpdateVehicleEngineSound(int16 SoundType, float Frequency, float VehicleRelativeVolume)
 {
-    // libGTASA's rows put the sum on its own line two below the bare declarations (3953:33/:35, the member loaded
-    // second) and the test on the member (3955:6/:32); an r15c splice of this shape gives those rows and pS's and
-    // Volume's location ranges (+8, +0x1c)
     CAESound* pS;
     float Volume;
 
@@ -3268,7 +3232,7 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver()
         m_CurrentRotorFrequency = -1.0f;
         m_CurrentDummyEngineVolume = AE_VOLUME_SILENT;
     }
-    // the original tests AE_BMX here and does nothing (Android has no such arm)
+    // the original tests AE_BMX here and does nothing
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
     {
     }
@@ -3798,11 +3762,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams& VehicleParams
     bool bFlatTyre = FALSE;
     uint8 i;
 
-    // Volume is set to -100 here and again in the else below: the original stores -100 at the start (mov [esp+10h]
-    // before the switch) and -100, 1.0 and -1 again on the no-flat-tyre path, and cl never repeats a store to a
-    // local, so both are in the source. Android initialises all three here and has no else. libGTASA's location lists
-    // start all three at these constants from +0x10, and an r15c splice of Android's initialisers with this else gives
-    // the same lists (without the initialisers, Frequency and RoadNoiseSoundID get none)
+    // set here and again on the no-flat-tyre path below, as the original does
     float Volume = AE_VOLUME_SILENT;
     float Frequency = 1.0f;
     int16 RoadNoiseSoundID = -1;
@@ -3853,7 +3813,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams& VehicleParams
     {
         fRatio = MIN(1.0f, CMaths::Abs(VehicleParams.fSpeed) / (VehicleParams.pTransmission->m_fMaxVelocity * 0.3f));
         RoadNoiseSoundID = SND_GENRL_VEHICLE_GEN_FLATTIRELP;
-        // a double 1.0: PC adds a qword; libGTASA's row 5176 is one column longer (1.0f)
+        // a double 1.0, as the original
         Frequency = 1.0 + fRatio * AE_CAR_FLAT_TYRE_FREQ_RANGE;
         if (fRatio > 0.0)
             Volume = 20.0f * CAEAudioUtility::AudioLog10(fRatio) + AE_FLAT_TYRE_NOISE_MAX_VOL;
@@ -3868,7 +3828,6 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams& VehicleParams
     PlayFlatTyreSound(RoadNoiseSoundID, Frequency, Volume);
 }
 
-// Android adds the 0.75 in the same statement, which cl schedules later, and adds the grass offset the other way round
 void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams& VehicleParams)
 {
     float fLinearVolume = 0.0f;
@@ -3961,9 +3920,6 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams& VehicleParams)
     float fRatio;
 
     CAutomobile* pAutomobile;
-    // libGTASA's DIE orders (abstract: Volume, Frequency, ReverseSoundID; concrete: the reverse) follow the order the
-    // three are first set; an r15c splice gives both only with bare declarations at 5309-5311 and these assignments
-    // after them (the initialisers give the reverse of each)
     int16 ReverseSoundID;
     float Frequency;
     float Volume;
@@ -4144,7 +4100,7 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle* pVehicle, i
 {
     float fRatio = 0.0f;
     CVector vecTurnSpeed;
-    float fSpin = 0.0f; // unused: libGTASA's DWARF (5588, its location list holds 0.0f)
+    float fSpin = 0.0f; // unused
     float fAbsVel;
 
     if (!bDriveSkidOn)
@@ -4182,7 +4138,7 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle* pVehicle, i
 float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle* pVehicle, int32 WheelState, cTransmission* pTransmission, float fSpeed)
 {
     float fRatio = 0.0f;
-    float fSpin = 0.0f; // unused: libGTASA's DWARF (5648, location list 0.0f)
+    float fSpin = 0.0f; // unused
     CVector vecTurnSpeed;
     float fAbsVel;
 
@@ -4309,19 +4265,12 @@ void CAEVehicleAudioEntity::ProcessAircraft(cVehicleParams& vp)
     }
 }
 
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2329).
-// the ratios' casts are bracketed: each pair is a scheduler node between the fild and the fmul,
-// which then issue a cycle apart, so the bool's `xor eax, eax` goes out ahead of the brake ratio's fmul and its `and`
-// ahead of the accel ratio's fstp, as in the original (14 bytes off without them; bracketing the quotients instead is
-// worse).
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams& vp)
 {
     CPlane* pPlane;
     float fSpinNorm;
     float fSpinNorm2;
-    float FreqAdd = 0.0f; // unused (libGTASA's location list: 0 from the start)
-    // FALSE, set in each health arm as ProcessPlayerProp's is: libGTASA's DWARF has it const 0 (Android's `= TRUE` with
-    // an else gives const 1 under r15c) and its health tests six lines apart (6046, 6052, 6058, 6064), one store more
+    float FreqAdd = 0.0f; // unused
     bool bEngineShagged = FALSE;
     float fStalledFreqFactor;
     float fStalledVolume;
@@ -4590,10 +4539,6 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams& vp)
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_PROP_DIST, DistantVolume + fStalledVolume, 1.0f);
 }
 
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2329).
-// the ratios' casts are bracketed as in ProcessPlayerJet: the scheduler node between the fild and
-// the fmul lets the accel value's store (movsx edx, di; mov [esp+24h], edx) go out ahead of the brake ratio's fmul (6
-// bytes without).
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams& vp)
 {
     CPlane* pPlane;
@@ -4968,7 +4913,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams& vp)
 
     xy_normalised = (xy + 1.0f) * 0.5f;
 
-    // a second clamp, which Android doesn't have: the original tests and stores it here
+    // a second clamp, as the original
     if (fSpinNorm > 1.0f)
         fSpinNorm = 1.0f;
 
@@ -5083,7 +5028,7 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams& vp)
 
     xy_normalised = (xy + 1.0f) * 0.5f;
 
-    // a second clamp, which Android doesn't have: the original tests and stores it here
+    // a second clamp, as the original
     if (fSpinNorm > 1.0f)
         fSpinNorm = 1.0f;
 
@@ -5147,12 +5092,6 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams& vp)
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_DISTANT, DistantVolume, 1.0f);
 }
 
-// The block from CameraToVehicle to the health test has no branch (ProcessPlayerHeli and ProcessDummyHeli have a second
-// fSpinNorm clamp in it), so cl schedules it in two regions, the first cut 82 nodes from its start. Each bracket pair
-// round float arithmetic is a node there (docs/decompiling.md#the-scheduler), and the original's cut needs six or seven
-// more of them ahead of it than libGTASA's one pair round `xy + 1.0f` gives. Where they are doesn't matter: the brackets
-// round the volume lines' log terms (DistantVolume's form below), the frequency's product and the two normalisations
-// are six (#2302).
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams& vp)
 {
     CAutomobile* pAutomobile;
@@ -5261,8 +5200,6 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams& vp)
     {
         if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2302).
-            // the bracket's node puts the frequency's push after AE_DUMMY_APACHE_VOLUME's load
             FrontVolume = (20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol)) + 8.0f;
             PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDUMMY, FrontVolume + AE_DUMMY_APACHE_VOLUME, Frequency);
             PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDISTANT, DistantVolume + AE_DUMMY_APACHE_VOLUME, 1.0f);
@@ -5962,9 +5899,6 @@ void CAEVehicleAudioEntity::GetSirenState(bool* pbSirenOn, bool* pbFastSirenOn, 
     }
 }
 
-// The horn type is tested against each bound with its own return: with one `||` test cl keeps the shared tail
-// (environment, roll-off, doppler, RequestNewSound) in the horn's arm, where the original keeps it in the bell's.
-// (The fast siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
 void CAEVehicleAudioEntity::PlayHornOrSiren(bool bHornOn, bool bSirenOn, bool bFastSirenOn, cVehicleParams& VehicleParams)
 {
     bool bSlowSirenOnLastFrame = FALSE, bSlowSirenOn = FALSE;
@@ -6148,9 +6082,6 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams& VehicleParams)
     if (bPlayer)
         GetAccelAndBrake(VehicleParams);
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
-    // libGTASA's DWARF has no CMaths::Min here (the vmin's rows, 8984-8985, have no inlined call);
-    // Android's `fAngle = 1.0f - DotProduct(...);` then `fAngle = MIN(fAngle, 1.0f);` is 474 bytes off, one MIN() 498
     fAngle = CMaths::Min(1.0f - DotProduct(VehicleParams.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f)), 1.0f);
 
     fScaledEngineSpeed = CLAMP(pBoat->m_fEngineSpeed * 3.0f, 0.0f, 1.0f);
@@ -6438,7 +6369,6 @@ void CAEVehicleAudioEntity::UpdateTrainSound(int16 SoundType, int16 SlotID, int1
     }
 }
 
-// Android computes the frequency in one statement, which cl schedules before the carriage's idiv
 void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams& VehicleParams)
 {
     CTrain* pTrain;
@@ -6517,10 +6447,6 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams& VehiclePara
 
     CTrain* pTrain = (CTrain*)VehicleParams.pVehicle;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's location list starts fLinearSpeed at a constant 0 from +0x20, which Android's `float
-    // fLinearSpeed = 0.0f;` with no else reproduces under r15c; this if/else gives no constant range there. Android's
-    // form is 29 bytes off from +0xf under cl 13
     float fLinearSpeed;
 
     if (!pTrain->m_nTrainFlags.bDerailed)
@@ -6533,7 +6459,7 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams& VehiclePara
         fLinearSpeed = -fLinearSpeed;
 
     float fRatio = CLAMP(ABS(fLinearSpeed), 0.0f, 1.0f);
-    // Unlike Android's, Brake doesn't start at 0: when the train isn't the player's, it's read uninitialised
+    // Brake isn't initialised: when the train isn't the player's it's read uninitialised, as in the original
     float Brake;
     float Gas = 0.0f;
 
@@ -6625,8 +6551,7 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams& VehicleParams)
             break;
         case MODEL_RCBANDIT:
         case MODEL_RCTIGER:
-            // the original reads m_bPlayerDriven here and drops it: a test whose two arms compile the same, merged by
-            // cross-jumping after register allocation (merge hoisted); Android calls ProcessDummyRCCar alone
+            // both arms do the same, as in the original
             if (m_bPlayerDriven)
                 ProcessDummyRCCar(VehicleParams);
             else
@@ -6889,8 +6814,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCCar(cVehicleParams& vp)
 
 void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams& vp)
 {
-    // Unlike Android's, none of these start at 0: when the vehicle isn't the player's, Gas, Brake and FreqAdd are read
-    // from wherever cl keeps them, which is fAngle's slot
+    // Gas, Brake and FreqAdd aren't initialised: when the vehicle isn't the player's they're read uninitialised
     float fFrequency;
     float fVolume;
     float fAngle;
@@ -7171,8 +7095,6 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams& vp)
 
         m_bNitroOnLastFrame = TRUE;
     }
-    // libGTASA's two stores below are line-0 rows (copies merged) and its test is at `else if (`'s column: each arm
-    // has its own copy
     else if (m_bNitroOnLastFrame)
     {
         StopGenericEngineSound(AE_SOUND_NITRO1);

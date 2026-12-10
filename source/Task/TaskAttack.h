@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -215,22 +214,22 @@ public:
     static CColSphere m_sStrikeSpheres[1];
 
 private:
-    bool m_bIsFinished;                 // 0x08
-    bool m_bIsInControl;                // 0x09
-    bool m_bAnimsReferenced;            // 0x0a
-    AssocGroupId m_nRequiredAnimGroup;  // 0x0c
-    uint16 m_nIdlePeriod;               // 0x10
-    uint16 m_nIdleCounter;              // 0x12
-    int8 m_nContinueStrike;             // 0x14
-    int8 m_nChainCounter;               // 0x15
-    CEntity* m_pTargetEntity;           // 0x18
-    CAnimBlendAssociation* m_pAnim;     // 0x1c
-    CAnimBlendAssociation* m_pIdleAnim; // 0x20
+    bool m_bIsFinished;
+    bool m_bIsInControl;
+    bool m_bAnimsReferenced;
+    AssocGroupId m_nRequiredAnimGroup;
+    uint16 m_nIdlePeriod;
+    uint16 m_nIdleCounter;
+    int8 m_nContinueStrike;
+    int8 m_nChainCounter;
+    CEntity* m_pTargetEntity;
+    CAnimBlendAssociation* m_pAnim;
+    CAnimBlendAssociation* m_pIdleAnim;
 public:
-    int8 m_nComboSet;    // 0x24
-    int8 m_nCurrentMove; // 0x25
-    int8 m_nNextCommand; // 0x26
-    int8 m_nLastCommand; // 0x27
+    int8 m_nComboSet;
+    int8 m_nCurrentMove;
+    int8 m_nNextCommand;
+    int8 m_nLastCommand;
     // deviation: when the chainsaw may strike again, so it strikes at the 30 fps rate
     uint32 m_nNextChainsawStrikeTime;
     CTaskSimpleFight(CEntity*, int, uint32);
@@ -340,25 +339,25 @@ public:
     static float WEAPON_RE_AIM_RATE;
 
 private:
-    bool m_bIsFinished;             // 0x08
-    bool m_bIsInControl;            // 0x09
-    bool m_bMoveControl;            // 0x0a
-    bool m_bFiredGun;               // 0x0b
-    uint8 m_nFireGunThisFrame;      // 0x0c
-    bool m_bSkipAim;                // 0x0d
-    int8 m_nNextCommand;            // 0x0e
-    int8 m_nLastCommand;            // 0x0f
-    CVector2D m_vecMoveCommand;     // 0x10
-    CEntity* m_pTargetEntity;       // 0x18
-    CVector m_vecCoords;            // 0x1c
-    CAnimBlendAssociation* m_pAnim; // 0x28
-    CWeaponInfo* m_pWeaponInfo;     // 0x2c
-    int16 m_nBurstLength;           // 0x30
-    int16 m_nBurstShots;            // 0x32
-    uint8 m_nCountDownFrames;       // 0x34
-    bool m_armIkInUse;              // 0x35
-    bool m_lookIkInUse;             // 0x36
-    bool m_bAimImmediate;           // 0x37
+    bool m_bIsFinished;
+    bool m_bIsInControl;
+    bool m_bMoveControl;
+    bool m_bFiredGun;
+    uint8 m_nFireGunThisFrame;
+    bool m_bSkipAim;
+    int8 m_nNextCommand;
+    int8 m_nLastCommand;
+    CVector2D m_vecMoveCommand;
+    CEntity* m_pTargetEntity;
+    CVector m_vecCoords;
+    CAnimBlendAssociation* m_pAnim;
+    CWeaponInfo* m_pWeaponInfo;
+    int16 m_nBurstLength;
+    int16 m_nBurstShots;
+    uint8 m_nCountDownFrames;
+    bool m_armIkInUse;
+    bool m_lookIkInUse;
+    bool m_bAimImmediate;
     bool m_bLHandNext;              // a twin's continuous fire's next shot from the left hand
 public:
     CTaskSimpleUseGun(CEntity*, CVector, int8, int16, bool);
@@ -429,7 +428,6 @@ private:
     void AimGun(CPed* pPed);
 };
 
-// 0x24 bytes
 class CTaskSimpleThrowProjectile : public CTaskSimple
 {
     bool m_bIsFinished;
@@ -460,7 +458,6 @@ private:
     void StartAnim(CPed* pPed);
 };
 
-// 0x1c bytes
 class CTaskSimpleChoking : public CTaskSimple
 {
     CPed* m_pAttacker;
@@ -487,7 +484,6 @@ public:
     static void DeleteAnimChokeCB(CAnimBlendAssociation* pAnim, void* pData);
 };
 
-// 0x28 bytes
 class CTaskSimpleBeHit : public CTaskSimple
 {
     CPed* m_pAttacker;
@@ -540,29 +536,28 @@ enum eDrivebyStyle
     DRIVEBY_AI_ALL_DIRN,
 };
 
-// 0x44 bytes
 class CTaskSimpleGangDriveBy : public CTaskSimple
 {
-    bool m_bIsFinished;                // 0x08
-    bool m_bAnimsReferenced;           // 0x09
-    bool m_bSeatRHS;                   // 0x0a
-    bool m_bInRangeToShoot;            // 0x0b
-    bool m_bInWeaponRange;             // 0x0c
-    bool m_bReachedAbortRange;         // 0x0d
-    bool m_bFromScriptCommand;         // 0x0e
-    int8 m_nNextCommand;               // 0x0f
-    int8 m_nLastCommand;               // 0x10
-    int8 m_nBurstShots;                // 0x11
-    int8 m_nDrivebyStyle;              // 0x12
-    int8 m_nFrequencyPercentage;       // 0x13
-    int8 m_nFakeShootDirn;             // 0x14
-    int16 m_nAttackTimer;              // 0x16
-    uint32 m_nLOSCheckTime;            // 0x18
-    float m_fAbortRange;               // 0x1c
-    AnimationId m_nRequiredAnim;       // 0x20
-    AssocGroupId m_nRequiredAnimGroup; // 0x24
-    CAnimBlendAssociation* m_pAnim;    // 0x28
-    CWeaponInfo* m_pWeaponInfo;        // 0x2c
+    bool m_bIsFinished;
+    bool m_bAnimsReferenced;
+    bool m_bSeatRHS;
+    bool m_bInRangeToShoot;
+    bool m_bInWeaponRange;
+    bool m_bReachedAbortRange;
+    bool m_bFromScriptCommand;
+    int8 m_nNextCommand;
+    int8 m_nLastCommand;
+    int8 m_nBurstShots;
+    int8 m_nDrivebyStyle;
+    int8 m_nFrequencyPercentage;
+    int8 m_nFakeShootDirn;
+    int16 m_nAttackTimer;
+    uint32 m_nLOSCheckTime;
+    float m_fAbortRange;
+    AnimationId m_nRequiredAnim;
+    AssocGroupId m_nRequiredAnimGroup;
+    CAnimBlendAssociation* m_pAnim;
+    CWeaponInfo* m_pWeaponInfo;
     static float ANIM_LOOP_START;
     static float ANIM_LOOP_END;
     static float ANIM_LOOP_FIRE;
@@ -596,7 +591,6 @@ private:
     void AimGun(CPed* pPed);
 };
 
-// 0x20 bytes
 class CTaskSimpleStealthKill : public CTaskSimple
 {
     bool m_bAttacker;

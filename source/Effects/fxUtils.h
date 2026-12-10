@@ -1,12 +1,11 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 
-// Android's ids are u_native; here they're s_native, as CFileMgr's are
+// ids are s_native, as CFileMgr's are
 s_native OpenFile(const char* pFilename, const char* pReadString);
-// the effects' loaders' line buffer, ReadLine's maxLen. Real name unknown: Android has the literal
-#define FX_LINE_LENGTH 256 // real name unknown
+// the effects' loaders' line buffer, ReadLine's maxLen
+#define FX_LINE_LENGTH 256
 
 bool ReadLine(s_native id, char* pLine, int32 maxLen);
 int32 CloseFile(s_native id);

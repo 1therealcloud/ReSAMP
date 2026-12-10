@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Collision/ColModel.h"
@@ -11,9 +10,7 @@ typedef struct
     uint32 flags;
 } RwObjectNameIdAssocation;
 
-// RwObjectNameIdAssocation::flags, for the vehicles' frames: not in the DWARF; Android's decompilation's names, not
-// confirmed as the original's, from their use in CClumpModelInfo::SetFrameIds, CVehicleModelInfo::PreprocessHierarchy
-// and SetVehicleComponentFlags
+// RwObjectNameIdAssocation::flags, for the vehicles' frames
 #define VEHCOMP_NO_FRAME_ID 0x1          // SetFrameIds gives the frame no hierarchy id
 #define VEHCOMP_DAMAGEABLE 0x2           // has an _ok and a _dam atomic
 #define VEHCOMP_WHEEL 0x4                // gets a copy of the VEHCOMP_PARENT_WHEEL frame's atomic
@@ -49,16 +46,15 @@ typedef struct
     rw::Object* pObject;
 } RwObjectIdAssoc;
 
-// CBaseModelInfo::m_flags above the base bits, for clumps: not in the DWARF; values from Android's decompilation
+// CBaseModelInfo::m_flags above the base bits, for clumps
 #define MI_CLUMP_IS_ANIMATED 0x100
 #define MI_CLUMP_HAS_COMPLEX_HIERARCHY 0x200
 #define MI_CLUMP_IS_DOOR 0x400
 #define MI_CLUMP_COLLISION_STREAMED_WITH_MODEL 0x800
 
-// SetClump's growth of a skinned clump's bounding sphere. Real name unknown: Android has the literal
+// SetClump's growth of a skinned clump's bounding sphere
 #define MI_SKINNED_BOUND_SPHERE_SCALE 1.2f
 
-// 0x24 bytes
 class CClumpModelInfo : public CBaseModelInfo
 {
 protected:
@@ -91,8 +87,7 @@ public:
     }
     virtual void SetAnimFile(const char* pName);
     virtual void ConvertAnimFileIndex();
-    // an index again once ConvertAnimFileIndex has run (#4471). Only the port has the cast: an added cast here moves the
-    // count-fragile functions (#4439)
+    // an index again once ConvertAnimFileIndex has run
     virtual int32 GetAnimFileIndex()
     {
         return (int32)m_animFileIndex;

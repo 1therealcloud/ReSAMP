@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -16,13 +15,13 @@ class FxSystem_c;
 #define BOAT_NO_LOCKED_HEADING (-9999.99f)
 // a boat's wake: its points (the player's boat keeps all of them, a mission boat's up to point
 // BOAT_MISSION_LAST_WAKE_POINT), the boats whose wakes a frame draws, and the quadrants IsVertexAffectedByWake skips
-// vertices by. Real names unknown
+// vertices by
 #define NUM_BOAT_WAKE_POINTS 32
 #define BOAT_MISSION_LAST_WAKE_POINT 20
 #define MAX_WAKE_GENERATING_BOATS 4
 // a collision's impulse that damages a boat (it loses the impulse above this), and one that makes its driver say so; a
 // boat smokes at this much health within BOAT_DAMAGE_FX_RANGE of the camera (x and y), and on fire it blows up after
-// BOAT_BLOW_UP_TIME ms. Real names unknown
+// BOAT_BLOW_UP_TIME ms
 #define BOAT_DAMAGE_IMPULSE_MIN 25.0f
 #define BOAT_DAMAGE_SMOKE_HEALTH 460.0f
 #define BOAT_DAMAGE_FX_RANGE 200.0f
@@ -63,7 +62,7 @@ public:
     static float MIN_WAKE_INTERVAL;
     static float WAKE_LIFETIME;
     CBoat(int, uint8);
-    // the virtuals are in the order of _ZTV5CBoat
+    // the virtuals are in the original's vtable order
     virtual ~CBoat();
     virtual void SetModelIndex(uint32 index);
     virtual void ProcessControl();
@@ -76,7 +75,6 @@ public:
     virtual void ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {}
     virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     void SetupModelNodes();
-    // not declared
     void PruneWakeTrail();
     void AddWakePoint(CVector pos);
     static void FillBoatList();

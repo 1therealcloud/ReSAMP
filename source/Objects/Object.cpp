@@ -57,12 +57,9 @@ static TweakFloat OBJECT_AUTO_ATTACH_SPEED = 0.0001f;
 static TweakFloat OBJECT_AUTO_ATTACH_ROTSPEED = 0.0001f;
 static TweakFloat DOOR_MIN_OPEN_ANGLE = 0.5235988f; // PI / 6
 
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 float CObject::fDistToNearestTree = 999999.9f;
 uint16 CObject::nNoTempObjects;
 
-// The constructors first, as libGTASA's Object.cpp has them (:87, ahead of operator new :265 and Init :340): they wait
-// for Init, and come out after CPool's New, Delete and IsValidPtr copies, as the original's 5a1d10-5a1df0 do (#3751)
 CObject::CObject()
 {
     m_pRelatedDummy = NULL;
@@ -223,9 +220,6 @@ void CObject::Init()
     m_nObjectFlags.bEnableDisabledAttractors = false;
     m_nObjectFlags.bDoPreRenderButDontRender = false;
 
-    // RV (#3296): libGTASA inlines CBaseModelInfo::HasColModel in this test (384, Android's `&&
-    // CModelInfo::GetModelInfo(m_nModelIndex)->HasColModel()`), but PC tests the index alone: the HasColModel test
-    // gives other bytes (59f840 differs, and 4 more Object functions) (inl, 2026-11-21)
     if (m_nModelIndex != -1)
     {
         CObjectData::SetObjectData(m_nModelIndex, *this);
@@ -342,7 +336,6 @@ void CObject::SetRelatedDummy(CDummyObject* pDummy)
     REGISTER_REFERENCE(pDummy, (CEntity**)&m_pRelatedDummy);
 }
 
-// Android's, with PC's own test of the car below: a forklift (530) only counts with its word at 0x86c above 0
 void CObject::ProcessControl()
 {
     bool bIsAnimated = false;
@@ -591,8 +584,6 @@ void CObject::PreRender()
     if ((uint32)m_burnTimer > CTimer::GetTimeInMilliseconds())
         DoBurnEffect();
 
-    // ME (#3296): libGTASA's function-local static `scale` (980) belongs to mobile's shadow block for models 1265 and
-    // 1230 here (Android's text), which PC's PreRender doesn't have (rvn, 2026-11-21)
     if (m_pAttachToEntity == NULL)
         m_lightingFromCollision = CColTriangle::CalculateLighting(m_storedCollisionLighting, 0.5f);
 
@@ -622,8 +613,7 @@ void CObject::PreRender()
         UpdateRwMatrix();
         pRwMatrix->scale(&scale, rw::COMBINEPRECONCAT);
         pFrame->updateObjects();
-        // Android clears bScaled here. PC sets it, then converts the bit to float and clears it again if that is 1.0f
-        // (fild of the bit, fcomp fOne)
+        // set, then cleared again when the bit compares equal to 1.0f
         m_nObjectFlags.bScaled = true;
         if (m_nObjectFlags.bScaled == 1.0f)
             m_nObjectFlags.bScaled = false;
@@ -748,8 +738,6 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingSh
         bForceSoftCol = true;
 }
 
-// PC only raises nNumChecks from 1 (test ah, 1 for each >=, and no store for the temp objects), where Android sets 1 in
-// an else of each test, and its stealable branch has no Min(fNumChecks, 255.0f)
 uint8 CObject::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& bDoPreCheckAtHalfSpeed)
 {
     uint8 nNumChecks = 1;
@@ -877,9 +865,6 @@ void CObject::ProcessTrainCrossingBehaviour()
     UpdateRwFrame();
 }
 
-// Android's, with PC's tests: the smash wall returns early (its ped's vehicle tested twice, as in the original), there's
-// no nForceSwitch, hasExploded is a bool set by an if (xor bl, bl; mov bl, 1) and the speeds are zeroed member by
-// member
 void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed)
 {
     if (!GetUsesCollision())
@@ -933,7 +918,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
 
     LastDamagedWeaponType = WeaponUsed;
 
-    bool nForceSwitch = false; // libGTASA's DWARF (1621, const 0)
+    bool nForceSwitch = false; // always false
     int32 fxSystemHitType = 0;
 
     if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > OBJECT_DAMAGE_IMPULSE || nForceSwitch || m_fHealth == 0.0f)
@@ -1078,8 +1063,6 @@ void CObject::Explode()
     Coors.z += 0.5f;
     CExplosion::AddExplosion(this, FindPlayerPed(), EXP_TYPE_OBJECT, Coors, 100, true, -1.0f, false);
 
-    // the `||` leads the second line at the if's column: clang folds the two tests into one compare at the `||`,
-    // which libGTASA has at 1893:2 (a switch would give that too, but not the `else if` at 1899:10)
     if (m_nCollisionDamageEffect == D_EFFECT_BREAKABLE_REMOVE || m_nCollisionDamageEffect == D_EFFECT_BREAKABLE)
     {
         Coors.z -= 1.0f;
@@ -1164,7 +1147,6 @@ void CObject::ObjectFireDamage(float Amount, CEntity* pEntityResponsible)
                             RemoveFromMovingList();
                         m_nFlags.bIsStatic = true;
                         SetIgnoresExplosions(true);
-                        // Android's CVector(0.0f, 0.0f, 0.0f) temporaries go through the stack here
                         m_vecMoveSpeed.x = 0.0f;
                         m_vecMoveSpeed.y = 0.0f;
                         m_vecMoveSpeed.z = 0.0f;
@@ -1299,8 +1281,6 @@ void CObject::LockDoor()
     ResetDoorAngle();
 }
 
-// Android's declaration and call: the call to the function defined after it holds IsObjectPointerValid until then,
-// which is the original's order of the two
 bool IsObjectPointerValid_NotInWorld(CObject* pObject);
 
 bool IsObjectPointerValid(CObject* pObject)

@@ -31,8 +31,7 @@
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
 
-// The file's .bss, defined last to first, as the original has it (b613d0-b61c50).
-// the CJ strains' loud ends, which nothing writes, so they're 0 as on Android
+// the CJ strains' loud ends, which nothing writes, so they're 0
 float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
 float PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT;
 
@@ -45,8 +44,6 @@ int16 CAEPedSpeechAudioEntity::s_NextSpeechSlot;
 bool CAEPedSpeechAudioEntity::s_bAPlayerSpeaking;
 bool CAEPedSpeechAudioEntity::s_bForceAudible;
 
-// PC reads these from data where Android has constants (their names aren't known), defined here as the original's
-// .data has them, between the speech tables and the ped type names:
 // the event volume added for a front end or forced-audible say (3)
 float AE_PLAYER_SPEECH_VOLUME = 3.0f;
 // the speech volumes and roll-offs: the front end and forced-audible volume (3), and the roll-off with and without
@@ -57,9 +54,8 @@ float AE_SPEECH_ROLL_OFF_ON_FOOT = 2.0f;
 
 const char* aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN", "PED_TYPE_EMG", "PED_TYPE_PLAYER", "PED_TYPE_GANG", "PED_TYPE_GFD", "PED_TYPE_SPC"};
 
-// the volumes GetSpeechContextVolumeOffset reads where Android has constants: the CJ strains' quiet ends, then the
-// stomach rumble, drowning and breathing
-// real name unknown: an array here, where libGTASA's DWARF has PAIN_CJ_STRAIN_VOLUME_OFFSET_FIT and the others; named from its use in GetSpeechContextVolumeOffset (was unk_8c8120)
+// the volumes GetSpeechContextVolumeOffset reads: the CJ strains' quiet ends, then the stomach rumble, drowning
+// and breathing
 float aSpeechContextVolumeOffsets[5] = {-18.0f, -21.0f, -6.0f, 3.0f, -12.0f};
 
 // sa-mp: pain sounds only, so no other context gets past the first test, and nothing here deals with the rest
@@ -298,8 +294,6 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech()
     if (((CPed*)m_pGameEntity)->GetPedIntelligence() && ((CPed*)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
         ((CTaskComplexFacial*)((CPed*)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())->StopAll();
 
-    // a switch on the qualified slot: libGTASA's compare is at the keyword's column, the slot at :10 and its index at
-    // :52 (1614), the body two levels deeper (1634:8)
     switch (CAEPedSpeechAudioEntity::s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse())
     {
         case SPEECH_SLOT_PLAYING:
@@ -349,16 +343,8 @@ bool CAEPedSpeechAudioEntity::GetSexFromModel(int32 iModel)
     if (pModelInfo->GetAudioPedType() < 0 || pModelInfo->GetAudioPedType() >= PED_TYPE_END)
         return false;
 
-    // GetSexForSpecialPed's `return true` written out: libGTASA defines it after this function (:1917, this one :1879),
-    // and the original's copy comes out right after this one (4e4260, this at 4e4200), both in the first pass. A call
-    // to it, or inlining it, from here would make this one wait for it (docs/symptoms 2026-11-26-1812, inlining a
-    // later own function), as PC's Dress can't call SetPedState (aud72)
     if (pModelInfo->GetAudioPedType() == PED_TYPE_SPECIAL)
         return true;
-    // A switch, as libGTASA's line table has it: the ped type's compares are at a keyword's column one depth in
-    // (13 lines below the PED_TYPE_SPECIAL test) and the two stores share a line-0 row. Android's `||` on the two
-    // types puts them at its `||`. cl gives the same bytes for both. What holds it one depth in isn't known: the else
-    // is a guess, and changes no code.
     else
     {
         switch (pModelInfo->GetDefaultPedType())
@@ -605,10 +591,6 @@ int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(int16 GlobalSpeechContext, int
     return m_SoundID - FirstID;
 }
 
-// libGTASA's rows put Position's assignment one level in (2534:12) and the rest at the function's level (2542:6), so the
-// entity test only guards the assignment and its else returns. The facial request's rows (2586, 2587) come after the
-// failed request's arm (2577-2581), so that arm returns before it (it also loads -1 into edi after RequestNewSound, as
-// the original does)
 void CAEPedSpeechAudioEntity::PlayLoadedSound()
 {
     CVector vFront(0.0f, 1.0f, 0.0f);

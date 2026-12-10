@@ -137,7 +137,7 @@ void CAEFireAudioEntity::PlayWaterSounds(tAudioEvent AudioEvent, CVector& vPosit
 
     LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_WATER_LOOP, this, vPosition, fEventVolume, 2.0f, 0.75f, 0.6f, 0, 4, 0.0f, 0);
     LocalSound.SetAudioEvent(3);
-    // 0x3d75c290, one ulp above 0.06f
+    // one ulp above 0.06f
     LocalSound.SetFrequencyVariance(0.060000002f);
     m_pFireSound = AESoundManager.RequestNewSound(&LocalSound);
 

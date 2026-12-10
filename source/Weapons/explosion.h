@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -7,7 +6,6 @@
 class CAEExplosionAudioEntity;
 class CEntity;
 
-// real names unknown, all of these
 #define MAX_EXPLOSIONS 16
 #define NUM_EXPLOSION_FUEL_JETS 3
 // AddExplosion's tuning per type: the radius, the force and how long (milliseconds) it lasts. The types with no time of

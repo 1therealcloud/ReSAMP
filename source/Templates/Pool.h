@@ -63,7 +63,6 @@ public:
     void CopyBackFromMem(uint8**, uint8**);
     void RemoveTempMem(uint8**, uint8**);
     T* GetSlot(int32 index);
-    // the original has mov al, [flags + index]; shr al, 7 in every pool
     bool GetIsFree(int32 index)
     {
         return m_aFlags[index] >> POOL_FLAG_IS_FREE_SHIFT;

@@ -6,22 +6,18 @@
 
 #include <string.h>
 
-// real name unknown: named as Android's AEStreamingChannel.h:25, which marks it its own, from its use in
-// CAEStreamingChannel::Play and PrepareStream, the only bit of the track flags this code tests (was 1)
+// the only bit of the track flags this code tests
 #define STREAM_FLAG_LOOP 0x1
 
-// Android's is written for OpenAL: PC's is DirectSound's, so these are reversed from this binary, with Android's names.
-// The DirectSound buffer is the mixer's here (AEAudioMixer.h).
+// the DirectSound buffer is the mixer's here (AEAudioMixer.h)
 
-// The two DirectSound parametric EQ bands of each BassEQMode, in order of the effects SetFX adds. Not in Android
-// real name unknown: named from its use in CAEStreamingChannel::InitialiseEQ (was unk_8cba70)
+// the two parametric EQ bands of each BassEQMode, in order of the effects SetFX adds
 tAEParamEq aBassEqParams[3][2] = {
     {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
     {{80.0f, 30.0f, 4.0f}, {180.0f, 30.0f, 1.5f}},
     {{80.0f, 36.0f, -15.0f}, {80.0f, 36.0f, -15.0f}},
 };
 
-// Android's, with no numBuffered
 CAEStreamingChannel::CAEStreamingChannel(uint16 channelID) :
     CAEAudioChannel(channelID, 48000, 16), m_bLoopTrack(false), m_pReadBuffer(NULL), m_pNextStream(NULL), m_pCurrentStream(NULL), m_bNeedSwitch(false),
     m_trackStatus(STREAM_STATUS_STOPPED), m_bInitialised(false), m_bSilenced(false), m_bNeedToFinish(false), m_bEQEnabled(false), m_lStreamTime(0), m_lastSlot(0),
@@ -49,7 +45,6 @@ CAEStreamingChannel::~CAEStreamingChannel()
     }
 }
 
-// the other way round from GetActiveTrackID: the original returns -1 in line
 long CAEStreamingChannel::GetLength()
 {
     if (!m_pCurrentStream)
@@ -99,7 +94,7 @@ long CAEStreamingChannel::UpdatePlayTime()
     return m_lPlayTime < 0 ? 0 : m_lPlayTime;
 }
 
-// PC's: within a second of the last update, the play time moves on by the clock rather than being read again
+// within a second of the last update, the play time moves on by the clock rather than being read again
 long CAEStreamingChannel::GetPlayTime()
 {
     if (m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_PLAYING)
@@ -350,7 +345,7 @@ void CAEStreamingChannel::SetReady()
         m_trackStatus = STREAM_STATUS_READY;
 }
 
-// PC's has no test for STREAM_STATUS_PAUSED
+// no test for STREAM_STATUS_PAUSED
 bool CAEStreamingChannel::IsSoundPlaying()
 {
     if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED || m_trackStatus == STREAM_STATUS_STOPPING || m_trackStatus == STREAM_STATUS_STARTING)
@@ -399,10 +394,6 @@ void CAEStreamingChannel::Pause()
     }
 }
 
-// The starved arm falls into the slot's refill and the other arms sit after the refill's epilogue, jumping back to it:
-// the original tests the status once more, through a flag the starved arm sets, before the other arms (an else-if chain
-// keeps them in source order with the refill after them, 102 instructions off; a second `m_trackStatus` test is kept
-// as a compare). The slot is unsigned (movzx).
 void CAEStreamingChannel::Service()
 {
     unsigned long read = 0;
@@ -474,12 +465,8 @@ void CAEStreamingChannel::Service()
             m_pNextStream = NULL;
             m_trackStatus = STREAM_STATUS_PAUSED;
             // deviation: stop the buffer at once instead of Stop(false)'s fade
-            // A fix of PC's own bug (#4696): PC's (4f2550) calls Stop(false) here, which asks the smooth fade thread
-            // to fade the buffer out over 35 ms and stop it at the end. The Play below doesn't cancel that fade (it
-            // only does for STREAM_STATUS_STOPPING, and the status is PAUSED), so the fade stops the buffer after it
-            // has started the next track: a track at another sample rate from the one before goes silent, and the
-            // stream stays on it. The buffer only holds the silence FillBuffer wrote (m_bSilenced), so it is stopped
-            // at once, with any fade on it cancelled, as Play and SetReady stop a stopping buffer
+            // (fixes the original's bug: the fade would stop the buffer after Play below starts the next track, which
+            // then stays silent; the buffer only holds silence)
             AESmoothFadeThread.CancelFade(m_pSoundBuffer);
             m_pSoundBuffer->Stop();
             PrepareStream(tempStream, 0, false);

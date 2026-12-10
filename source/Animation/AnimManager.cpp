@@ -87,10 +87,6 @@ void CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy* pAnim)
     }
 }
 
-// Android's two direct strcasecmp calls (here and in GetFirstAssocGroup) are _stricmp, not the old name the files
-// before this one use: the original's LIBCMT has stricmp.obj between VehicleModelInfo.cpp's _ctype.obj and
-// AEUserRadioTrackManager.cpp's memmove.obj, so an object between those two asked for __stricmp, and this is the only
-// one there that calls it other than through CGeneral::faststricmp (#3752)
 CAnimBlock* CAnimManager::GetAnimationBlock(const char* pName)
 {
     for (int32 i = 0; i < ms_numAnimBlocks; i++)
@@ -120,10 +116,6 @@ AssocGroupId CAnimManager::GetFirstAssocGroup(const char* pName)
     return ANIM_NUM_ASSOCGROUPS;
 }
 
-// libGTASA's DWARF defines GetAnimation(const char*) at :196, ahead of GetAnimation(uint32) at :218, and Android has
-// the same order. This one calls the uint32 one ahead of its definition, so cl holds it to the original's 4d42f0,
-// well after the uint32 one's 4d39f0. #4122 put the uint32 one first while it waited on GetHashKey's precompiled body,
-// which #4332's precompiled-header order has since moved ahead of it
 CAnimBlendHierarchy* CAnimManager::GetAnimation(const char* pName, const CAnimBlock* pAnimBlock)
 {
     return GetAnimation(CKeyGen::GetUppercaseKey(pName), pAnimBlock);
@@ -499,7 +491,7 @@ typedef struct
     int32 size;
 } IFFBlockHeader;
 
-// the old format's INFO block: the animation count (an int32), then the block's name. Real name unknown
+// the old format's INFO block: the animation count (an int32), then the block's name
 #define IFF_INFO_BLOCK_MAX_SIZE 256 // LoadAnimFile's buffer for it
 
 #define ROUNDSIZE(size)                                                                                                                                                            \
@@ -519,17 +511,14 @@ int32 CAnimManager::RegisterAnimBlock(const char* pName)
     return (int32)(pAnimBlock - ms_aAnimBlocks);
 }
 
-// The ANP2/ANP3 path comes first in the source (the two `new`s' EH states) and ends in its own copy of the tail and a
-// `return`; libGTASA's DWARF has its own pAnimBlock (line 1040) apart from the function-scope one (line 1263). The old
-// format's KRT0 keys have no clamps here, and the ANP3 flag is an if/else (below).
+// the ANP2/ANP3 path comes first and returns; the old format's KRT0 keys have no clamps here
 void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH])
 {
     IFFBlockHeader anpkblock;
     IFFBlockHeader dganblock;
     IFFBlockHeader block;
     char blockData[IFF_INFO_BLOCK_MAX_SIZE];
-    // size and animSize only add up RwStreamRead's results and are never read (DW_AT_const_value 0 in the DWARF;
-    // the columns of the reads, 10/11/15/16/17/19, are their 'size += ' and 'animSize += ' prefixes at each depth)
+    // size and animSize only add up RwStreamRead's results and are never read
     int32 size, animSize;
     int32 animIndex;
     bool bLoadThisAnimCompressed;
@@ -540,7 +529,6 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
     {
         bool bBlockAllocInfo = false;
 
-        // both function-local enums are in the DWARF (AnimKeyType at line 1026, the CANIMBLEN flags at 1096)
         enum AnimKeyType
         {
             TYPE_UNKNOWN,
@@ -603,10 +591,6 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
                 pStream->read8(&iAllocSize, sizeof(int32));
                 pStream->read8(&iFlags, sizeof(int32));
 
-                // an if/else, not SetCompressed(iFlags & ...): libGTASA tests iFlags at 1112 (`if(` columns) and its one
-                // merged inlined SetCompressed has call line 1118, the else arm's. In a function with EH, cl 13 keeps the
-                // bool argument of an inline as a `$T` byte range, which the colourer puts in al; the folded if/else has
-                // none, and the flag takes the scratch rotation's cl (docs/symptoms/2026-11-15-0704-*)
                 if (iFlags & CANIMBLEN_FLAG_COMPRESSED)
                     pAnim->SetCompressed(true);
                 else
@@ -640,9 +624,6 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
                 if (bFirstNode)
                 {
                     bFirstNode = false;
-                    // an if/else (lines 1152-1155): the DWARF keeps one inlined SetCompressed (line 1153) whose
-                    // parameter is DW_OP_constu 0 (a 1-bit piece), as this gives; the columns (iType at 1152:11, the
-                    // merged compare at the '||', 1152:30) fit the parenthesised compares
                     if ((iType == TYPE_ROT) || (iType == TYPE_ROT_TRANS))
                         pAnim->SetCompressed(false);
                     else
@@ -737,9 +718,6 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
         bLoadThisAnimCompressed = bLoadCompressed;
         if (pLoadUncompressed)
         {
-            // 'int32 i = 0;' on its own line (1313, i is const 0 in the DWARF) and a while loop (its condition at
-            // column 10, 'while(' at depth 3): a for loop keeps the list pointer in registers instead of reloading
-            // both spilled arguments in the loop's preheader
             int32 i = 0;
             while (pLoadUncompressed[i][0] != '\0')
             {

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -7,16 +6,16 @@
 class FxSystemBP_c;
 
 // CObjectData::ms_aObjectInfo's size: the five built-in entries, then object.dat's
-#define NUM_OBJECT_INFOS 160 // real name unknown
+#define NUM_OBJECT_INFOS 160
 // CObjectInfo::m_fxMode, object.dat's effect column: when the object's effect plays
-#define OBJECT_FX_NONE 0               // real name unknown
-#define OBJECT_FX_ON_HIT 1             // real name unknown
-#define OBJECT_FX_ON_DESTROY 2         // real name unknown
-#define OBJECT_FX_ON_HIT_AND_DESTROY 3 // real name unknown
+#define OBJECT_FX_NONE 0
+#define OBJECT_FX_ON_HIT 1
+#define OBJECT_FX_ON_DESTROY 2
+#define OBJECT_FX_ON_HIT_AND_DESTROY 3
 // the mass of an object that doesn't move (CObjectData::SetObjectData's default); a mass from OBJECT_INFINITE_MASS_MIN
 // up counts as infinite
-#define OBJECT_INFINITE_MASS 99999.0f     // real name unknown
-#define OBJECT_INFINITE_MASS_MIN 99998.0f // real name unknown
+#define OBJECT_INFINITE_MASS 99999.0f
+#define OBJECT_INFINITE_MASS_MIN 99998.0f
 
 class CObjectInfo
 {

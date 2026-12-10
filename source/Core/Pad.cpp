@@ -17,17 +17,8 @@
 #include "controllerconfig.h"
 #include "player.h"
 
-// Android's (Pad.cpp:55)
 #define MAX_PADS 2
 
-// The file's .bss (b72cb0-b73440). Under the precompiled header the plain ones come out last touched first:
-// TempKeyState (b72cb0), then OldKeyState and NewKeyState, which Pad.h's inlines touch first (NewKeyState first).
-// Those with a zero initialiser follow in definition order (m_bMapPadOneToPadTwo at b73400 to bSniperAllowMovement at
-// b73403), then the mouse states, whose constructor only stores zeros, in definition order (b73404-b73440), then the
-// header constants and Pads. Android defines three of the bools with no initialiser (its Pad.cpp:72-74) and only
-// declares the keyboard states (its Pad.h:173-175); bInvertLook4Pad, which neither Android nor libGTASA has, keeps the
-// asm import's name (Pad.h, #911). The zero initialisers are accepted as the original's: class K, maintainer
-// 2026-11-20 on #3296, a zero initialiser the original's .bss layout requires
 CKeyboardState CPad::NewKeyState;
 CKeyboardState CPad::OldKeyState;
 CKeyboardState CPad::TempKeyState;
@@ -35,18 +26,14 @@ bool CPad::m_bMapPadOneToPadTwo = false;
 bool CPad::bInvertLook4Pad = false;
 bool CPad::bSniperAllowMovement = false;
 
-// Android's (Pad.cpp:75), the file's .data (8cd782)
 bool CPad::bSniperAimWithRightStick = true;
 
-// Android's (Pad.cpp:78-81)
 CMouseControllerState CPad::PCTempMouseControllerState;
 CMouseControllerState CPad::NewMouseControllerState;
 CMouseControllerState CPad::OldMouseControllerState;
 CPad Pads[MAX_PADS];
 
-// win/osw.cpp's IsForeground, isCurrentModeFullscreen, DInput_InitMouseDevice, DInput8_GetMouseState and CapturePad.
-// PsGlobal is in win.h: CPad::UpdateMouse reads its mouse device (c8cfa4) directly, not through RsGlobal.ps (was the
-// invented extern pMouseDevice)
+// IsForeground, isCurrentModeFullscreen, DInput_InitMouseDevice, DInput8_GetMouseState and CapturePad
 #include "../win/osw.h"
 
 #include <string.h>
@@ -181,7 +168,7 @@ bool CMouseControllerState::CheckForInput()
            m_AmountMoved.y != 0.0f;
 }
 
-// PC's: the mouse's buttons and wheel from DirectInput's capabilities
+// the mouse's buttons and wheel from DirectInput's capabilities
 CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
 {
     CMouseControllerState MouseSetUp;
@@ -428,8 +415,6 @@ int16 CPad::GetSteeringLeftRight()
     if (DisablePlayerControls)
         return 0;
 
-    // A statement per case in this file: the binary's jump tables have an entry for each mode, which stacked labels
-    // would turn into compares (as in CFont::SetScaleLang)
     switch (Mode)
     {
         case 0:
@@ -539,11 +524,6 @@ int16 CPad::GetPedWalkUpDown()
     return 0;
 }
 
-// this and GetLookRight, CycleCameraModeUpJustDown, Next/LastStationJustUp, CycleWeaponLeftJustDown,
-// ShiftTargetLeftJustDown, JumpJustDown call Pad.h's JustDown/JustUp inlines, not their bodies
-// written out: the original's copies of LeftShoulder1Down to ButtonSquareJustDown are in Pad.cpp's run (53edb0-53ef20),
-// and nothing in the exe calls them. Two ifs, not one ||: with || cl puts the shared return false between the tests
-// and the last return, where the original has it at the end
 bool CPad::GetLookLeft()
 {
     if (DisablePlayerControls)
@@ -682,7 +662,7 @@ int16 CPad::CarGunJustDown()
 
 int16 CPad::GetHandBrake()
 {
-    // sa-mp: the handbrake still works with the controls disabled (0x540040)
+    // sa-mp: the handbrake still works with the controls disabled
     if (DisablePlayerControls && !NetHook_IsConnected())
         return 0;
 
@@ -761,12 +741,6 @@ int32 CPad::GetWeapon(CPlayerPed* pPed)
     if (bDisablePlayerFireWeapon)
         return 0;
 
-    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2194). This computation is
-    // PC-only: Android's and libGTASA's GetWeapon(CPed *, bool bShoulderPossible) is the touch revision, which takes
-    // the flag from its caller, and its DWARF has no local or inlined test for it (solo18). The if chain is plain C;
-    // WeaponJustDown's single test gives this function's bytes too, but ResetAverageWeapon inlines GetWeapon(NULL) only
-    // with the chain: each `||` of a test on the constant argument costs the inliner 4 (early 79 with the single test,
-    // 71 so, against inlT 74), and every other form measured (#2194) stays at 75 or more or changes GetWeapon
     bool bShoulderPossible = false;
     if (pPed)
     {
@@ -853,7 +827,6 @@ int8 CPad::GetMeleeAttack(bool bAllAttacks)
     return PAD_MELEE_ATTACK_NONE;
 }
 
-// The original calls ButtonTriangleJustDown (53ef40) for the last test, and inlines the others
 int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
 {
     if (DisablePlayerControls)
@@ -909,9 +882,6 @@ bool CPad::GetAccelerateJustDown()
     return false;
 }
 
-// this, CycleCameraModeDownJustDown and the conversation and group-control JustDowns call Pad.h's DPad*JustDown, not
-// their bodies written out: the original's copies of DPadUp/Down/LeftJustDown are in Pad.cpp's run (53ee60-53eee0),
-// and no object before it has them (#3751)
 bool CPad::CycleCameraModeUpJustDown()
 {
     switch (Mode)
@@ -1217,7 +1187,6 @@ bool CPad::SniperZoomOut()
     return false;
 }
 
-// not in Android's source: from this binary
 int16 CPad::SniperModeLookLeftRight(CPed* pPed)
 {
     if (DisablePlayerControls)
@@ -1301,8 +1270,8 @@ int16 CPad::SniperModeLookUpDown(CPed* pPed)
                : 0;
 }
 
-// not in Android's source: from this binary. The stick the ped walks with while aiming in first person, the one
-// SniperModeLookLeftRight doesn't look with, when he may move (or the mouse aims) and isn't attached to anything
+// the stick the ped walks with while aiming in first person, the one SniperModeLookLeftRight doesn't look with, when
+// he may move (or the mouse aims) and isn't attached to anything
 int16 CPad::SniperModeMoveLeftRight(CPed* pPed)
 {
     if (DisablePlayerControls)
@@ -1437,9 +1406,7 @@ int32* CPad::EditCodesForControls(int32* pRwKeyCode, int32 MaxCodeLength)
 
     for (Key = 0; Key < 255; Key++)
     {
-        // RV: libGTASA inlines GetKeyJustDown here (inlined call at line 4469; Android's
-        // `GetPad(0)->GetKeyJustDown(Key)`), but GetKeyJustDown(char) truncates the int counter (cl gives a movzx per
-        // key), where PC indexes the key states with the int itself (Android's form: 0x5ee bytes against 0x5d0)
+        // not GetKeyJustDown: its char parameter would truncate the int counter
         if (NewKeyState.kAscii[Key] && !OldKeyState.kAscii[Key])
             *pRwKeyCode = Key;
     }
@@ -1447,8 +1414,6 @@ int32* CPad::EditCodesForControls(int32* pRwKeyCode, int32 MaxCodeLength)
     int FunctionKeyCheck;
     for (FunctionKeyCheck = 0; FunctionKeyCheck < 12; FunctionKeyCheck++)
     {
-        // the test written out as the ascii keys' is above, where Android's calls GetPad(0)->GetFunctionKeyJustDown:
-        // the original has no copy of that inline (#3901)
         if (NewKeyState.kFunc[FunctionKeyCheck] && !OldKeyState.kFunc[FunctionKeyCheck])
             *pRwKeyCode = rsF1 + FunctionKeyCheck;
     }
@@ -1634,7 +1599,6 @@ void CPad::Update(int16 PadNum)
 
 void CPad::StopPadsShaking() {}
 
-// not in Android's source: from this binary
 CPad::CPad()
 {
     Clear(true, true);
@@ -1653,8 +1617,6 @@ void CPad::Initialise()
 
 void CPad::UpdatePads()
 {
-    // ME (#3296): libGTASA's bLoriderGame, bSteeringSelection and static bLastLock belong to mobile's touch-widget and
-    // pointer-lock code ahead of the pad updates (Android's text), which PC doesn't have (rvn, 2026-11-21)
     Pads[0].UpdateMouse();
     CapturePad(0);
 

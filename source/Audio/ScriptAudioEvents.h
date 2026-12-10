@@ -1,6 +1,5 @@
 #pragma once
 
-// from the DWARF (Audio/PC/ScriptAudioEvents.h:7)
 enum ScriptAudioEvents
 {
     SOUND_DISABLE_HELI_AUDIO = 1000,

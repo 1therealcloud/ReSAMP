@@ -10,7 +10,6 @@ FxMemoryPool_c::~FxMemoryPool_c() {}
 
 bool FxMemoryPool_c::Init()
 {
-    // This build's pool is 1 MB, where Android's is 512 KB.
     m_size = FX_MEM_POOL_SIZE;
     m_currByte = 0;
 
@@ -47,10 +46,7 @@ uint8* FxMemoryPool_c::GetMem(s_native numBytes, int32 alignment)
     return pMem;
 }
 
-// Android's is empty. This build shrinks the pool to what's been used.
 void FxMemoryPool_c::Optimise()
 {
-    // The ports leave the pool as it is, as Android's empty Optimise does (#4660): the blueprints loaded into it point
-    // into it, and PC's heap shrinks a block in place where a C library's realloc may move it (glibc under qemu-user
-    // does, as macOS's malloc can when the size drops to a smaller size class), which left every pointer dangling
+    // the pool isn't shrunk: the loaded blueprints point into it, and a realloc may move it
 }

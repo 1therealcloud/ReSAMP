@@ -19,8 +19,6 @@ int32 CPointLights::NextCachedValue;
 int32 CPointLights::NumLights;
 float CPointLights::aCachedMapReadResults[NUM_CACHED_MAP_READS];
 
-// Android's is a static const. The original's is a global (?FogSizes@@3PAMA: not const) at the start of this file's
-// .data (8d5068)
 float FogSizes[8] = {1.3f, 2.0f, 1.7f, 2.0f, 1.4f, 2.1f, 1.5f, 2.3f};
 
 void CPointLights::Init()
@@ -80,10 +78,7 @@ void CPointLights::AddLight(uint8 Type, CVector Coors, CVector Dir, float Range,
     }
 }
 
-// PC: no MultNorm, the total takes a third of each colour, and the falloff is flat up to half the range. The deltas
-// and the normalised direction are Android's separate floats (DeltaX/Y/Z, DirX/Y/Z), not a CVector: the original has
-// them above Range, Multiplier and Distance and below LightMult, which a 12-byte local can't be, as cl packs the frame
-// by size first (docs/decompiling.md#the-stack-frame), and each Dir takes its Delta's slot.
+// no MultNorm, the total takes a third of each colour, and the falloff is flat up to half the range
 float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* pPointLightsTotal, CEntity* pEntity)
 {
     float Range, DeltaX, DeltaY, DeltaZ, Distance, Multiplier;
@@ -113,13 +108,6 @@ float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* 
                         {
                             if (aLights[Light].Type == PLTYPE_ANTILIGHT)
                             {
-                                // The division is in both arms, where Android works DistScaled out once ahead of the
-                                // test (#2164): the original's line table (libGTASA.so) has its one vdiv at line 0,
-                                // between the distance test (PointLights.cpp:179) and the type test (181), which r15c
-                                // clang gives two divisions hoisted out of the arms and not one of its own statement.
-                                // Here the frame wants the extra reference to Range and Distance (Range below
-                                // Multiplier, Distance below the deltas), and cl merges the two into the one ahead of the
-                                // jump (docs/symptoms/2026-11-13-0710-code-cl-merges-*)
                                 LightMult = CMaths::MultNorm(LightMult, Distance / Range);
                             }
                             else
@@ -147,10 +135,6 @@ float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* 
 
                                     if (aLights[Light].Type == PLTYPE_DIRECTIONAL && aLights[Light].pCastingEntity != pEntity)
                                     {
-                                        // libGTASA's DotPr has no location: the negation folds into the subtraction
-                                        // below, and only with `-(` do 223's columns (66, 69) and 224's (97) put both
-                                        // statements at one column. Line 224 inlines MultNorm(x, 2.0f), Max(0.0f, x)
-                                        // and MultNorm(Multiplier, x), the order their parameters' locations give.
                                         DotPr = -(CMaths::MultNorm(DirX, aLights[Light].Dir.x) + CMaths::MultNorm(DirY, aLights[Light].Dir.y) +
                                                   CMaths::MultNorm(DirZ, aLights[Light].Dir.z));
                                         Multiplier = CMaths::MultNorm(Multiplier, CMaths::Max(0.0f, CMaths::MultNorm(DotPr - 0.5f, 2.0f)));
@@ -158,7 +142,6 @@ float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* 
 
                                     if (Multiplier > 0.0f && !bRtLights)
                                     {
-                                        // The colour is MultNorm's first argument: libGTASA's `a` holds it (231-233)
                                         AddAnExtraDirectionalLight(Scene.world, DirX, DirY, DirZ, CMaths::MultNorm(aLights[Light].Red, Multiplier),
                                                                    CMaths::MultNorm(aLights[Light].Green, Multiplier), CMaths::MultNorm(aLights[Light].Blue, Multiplier));
                                     }
@@ -179,19 +162,6 @@ void CPointLights::RemoveLightsAffectingObject()
     RemoveExtraDirectionalLights(Scene.world);
 }
 
-// PC's is older than Android's: the coordinates are cut to 16 bits and rounded down with a %, the sprite's index comes
-// from the shifted coordinates with its low bit as the test, and the light type is tested with ifs. X, Y and Index
-// are each loop nest's own (the original has them in other slots in the two), and the directional light's second
-// differences are stored in DiffX and DiffY again, where Android has DiffX2 and DiffY2: the original has one slot
-// for both
-// The directional light's ground height reads TestColPoint's m_vecPosition directly: libGTASA's DWARF lists no CColPoint
-// accessor among the function's inlined calls (a reference getter can leave none, so it doesn't prove it). Through
-// GetPosition() the point light's squared camera distance loads its x term's factors the other way round, as one
-// local-class symbol more (the getter's `this`) moves its C2 numbers (getpos3, 2026-11-14)
-// The locals are libGTASA's DWARF's, at its scopes: EndPoint and ScreenCoors (line 367) and decreaseFogTexBanding (377,
-// const 0 throughout, so any use it had folded away; declared and never read here). EndPoint assigned rather than built
-// in its block costs cl one front-end temporary, which the unused local and the DWARF's lack of a float copy of
-// LoopX/LoopY balance (crG, docs/symptoms/2026-11-20-0248-address-taken-*)
 void CPointLights::RenderFogEffect()
 {
     CVector EndPoint, ScreenCoors;

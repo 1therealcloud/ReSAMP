@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -9,7 +8,6 @@
 // than MAX_COLLISION_POINTS - 1
 #define MAX_COLLISION_POINTS 32
 
-// 0x2c bytes
 // up to the last one used
 enum
 {

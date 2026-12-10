@@ -1,8 +1,3 @@
-// The functions are defined in the order of their decl_lines in Android's DWARF, the original's (the exe's order is the
-// compiler's, callees first). GetControllerSettingTextKeyBoard (52fe10) keeps its symbol numbers mod 64 in this order
-// (its literals move by 256): it matched while they moved between 8 fewer and 10 more
-// (docs/symptoms/2026-11-14-1955-*); its room is -6..+12 on its own .pch (#4405, count-windows; its
-// TheText key and its literals move apart only with text.h's place or this file's own text)
 #include "controllerconfig.h"
 
 #include "../FrontEnd/Frontend.h"
@@ -13,12 +8,9 @@
 #include "Camera.h"
 #include "FileMgr.h"
 #include "Pad.h"
-// text.h after Camera.h, where Android's file has it before: with Camera.h's GetViewMatrix body (#3962) that keeps
-// GetControllerSettingTextKeyBoard's (52fe10) symbol numbers in its window
 #include "../Peds/PlayerPed.h"
 #include "../Text/text.h"
 #include "player.h"
-// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84d880)
 #include "../Vehicles/handlingMgr.h"
 
 #include <stdio.h>
@@ -27,8 +19,6 @@
 // AllValidWinJoys (win.h) and gtaTranslateShiftKey
 #include "../win/osw.h"
 
-// nothing in the original refers to b70178-b7017b, ahead of the header constants: a placeholder for what's there
-// real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_b70178)
 static const char EmptySettingsFileMarker[] = "THIS FILE IS NOT VALID YET";
 CControllerConfigManager ControlsManager;
 
@@ -133,10 +123,6 @@ bool CControllerConfigManager::LoadSettings(s_native FileHandle)
     return true;
 }
 
-// Equivalent: Seven nops of loop padding in the original, where cl has lea esp, [esp + 0]. The cracked exe has a jmp inside this function,
-// so it's the rewritten code. The rest is the same.
-// Not dual (hd19, 2026-11-18): config/steam.csv has no row for it, as Steam's counterparts of its callers don't call it
-// (inlined or changed, docs/steam.md), so there's no Steam function to hold VC10's side to.
 void CControllerConfigManager::ReinitControls()
 {
     ControlsManager.MakeControllerActionsBlank();
@@ -458,8 +444,6 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 ButtonPre
                     break;
             }
 
-            // The face-button switches count down like the first switch (whose lines go 16 to 5); only the else
-            // switch's order shows in the code: case 1 has to be last, or the early exits branch to another return.
             if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID && AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
             {
                 switch (ButtonPress)
@@ -540,7 +524,6 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 ButtonPr
             }
         }
 
-        // PC tests the camera modes in this order
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
@@ -565,7 +548,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 ButtonPr
 
         if (pPad0)
         {
-            eWhatThePedIsDoing CurrentPedState = NO_STATE_YET; // unused: libGTASA's DWARF (1087, const 0)
+            eWhatThePedIsDoing CurrentPedState = NO_STATE_YET; // unused
             if (PlayerDriving)
             {
                 AffectControllerStateOn_ButtonDown_Driving(ButtonPress, ControllerType, *ControllerToUpdate);
@@ -977,8 +960,6 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(int32 ButtonPress
                     break;
             }
 
-            // The face-button switches count down like the first switch (whose lines go 16 to 5); only the else
-            // switch's order shows in the code: case 1 has to be last, or the early exits branch to another return.
             if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID && AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
             {
                 switch (ButtonPress)
@@ -1744,7 +1725,7 @@ void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAct
 
 char* CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction Action, eContSetOrder OrderSet)
 {
-    int ControllerTypes; // at function scope, as libGTASA's DWARF declares it (ControllerConfig.cpp:3897)
+    int ControllerTypes;
 
     for (ControllerTypes = KEYBOARD; ControllerTypes < MAX_WAYS_OF_CONTROL; ControllerTypes++)
     {
@@ -1761,15 +1742,6 @@ char* CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_Contro
     return NULL;
 }
 
-// (solo41, 2026-11-14) The original's DWARF has no local for the key: it reads it with
-// GetControllerKeyAssociatedWithAction each time. Line 3955's range test has its `&&` where the call's 58 characters put
-// it (70; r15c clang gives 71 for this form with tab indents, 77 for the member written out). A Key local, as this had,
-// lets both compilers fold `Key >= 0 && Key <= 255` into one unsigned compare and keeps AsciiText[0] out of the frame.
-// With the calls and the DWARF's `int i` zeroing loop (Android's; with memset the parameters' registers swap but for
-// some counts of declarations ahead, such as the draft-only ones in the headers: 3-5, 10, 20, 30, 40, 50, 52, 54 and
-// 56 more give the bytes, 0-2, 6, 8, 58 and 60 don't), cl 13 gives 1.0's bytes. VC10
-// gives Steam's 53e440 but for ConfigurationForAction's offset (0xb78 there: the re-release's class is 8 bytes longer
-// ahead of it), so it can't be dual.
 char* CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action, eControllerType ArrayToEnter)
 {
     static char ActionText[50];
@@ -2058,11 +2030,6 @@ int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerA
     return ConfigurationForAction[Action][MOUSE].m_uiActionInitiator;
 }
 
-// Equivalent: One byte: the original has [ecx + eax + 0xb70] where this gives [eax + ecx + 0xb70]. The cracked exe has a jmp inside this
-// function, so it's the rewritten code, and no source reaches it (docs/symptoms/2026-11-07-0433-...).
-// Not dual (hd19, 2026-11-18): config/steam.csv has no row for it. The only Steam candidate, 53d870, has no callers and
-// CControllerConfigManager's members 8 bytes on: it tests +0xb78, +0xb80, +0xb88 and +0xb90 and stores at +0xb88 and
-// +0xb8c, where 1.0 tests +0xb70 to +0xb88 and stores at +0xb80 and +0xb84 (docs/steam.md), so Steam's class differs.
 void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, int32 MouseAction)
 {
     uint32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
@@ -2078,7 +2045,6 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
     bool FoundMatch;
     bool FoundLower;
 
-    // a while, not Android's for: libGTASA has the step on its own line at the body's end (4465:13), the test at 4419:2
     OrderToSet = FIRST;
     while (OrderToSet < NUM_OR_ORDER_STATES)
     {
@@ -2114,6 +2080,6 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
     }
 }
 
-// gta_sa.set holds a CControllerConfig for each action and way of control (SaveSettings, LoadSettings); the ports read
-// and write PC's file (#4468)
+// gta_sa.set holds a CControllerConfig for each action and way of control (SaveSettings, LoadSettings); every
+// platform reads and writes PC's file
 static_assert(sizeof(CControllerConfig) == 8, "CControllerConfig is 8 bytes in PC's gta_sa.set");

@@ -492,7 +492,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* p)
     char szName[MAX_PLAYER_NAME + 1];
     PlatUtf8ToServer(m_pPlayerPool->GetLocalPlayerName(), szName, sizeof(szName));
     char szGpci[101] = {0};
-    // sa-mp seeds with the user files path from its 5th char (0xc9236c)
+    // sa-mp seeds with the user files path from its 5th char
     const char* szUserDir = InitUserDirectories();
     GenerateGpci(szGpci, strlen(szUserDir) > 4 ? szUserDir + 4 : szUserDir, 1001);
 
@@ -1223,7 +1223,7 @@ void NetGameStartup()
     pScoreBoard->m_pClickProc = GuiClickPlayer;
     pScoreBoard->m_pUpdateProc = GuiScoreBoardUpdate;
     pTextDrawSelection->SetClickHandler(GuiClickTextDraw);
-    // sa-mp's CGame::SetMaxStats: the vehicle (4399d0) and weapon (439940) skill cheats, then 55a070 returns at once
+    // sa-mp's CGame::SetMaxStats: the vehicle and weapon skill cheats, then the stats stay locked
     static const uint16 aVehicleStats[] = {160, 223, 229, 230};
     for (uint16 stat : aVehicleStats)
         CStats::SetStatValue(stat, 1000.0f);
@@ -1258,8 +1258,7 @@ static void NetProcessMapClick()
     const bool bClicked = (PlatGetAsyncKeyState(VK_RBUTTON) & 1) != 0;
     if (!bClicked || !FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c)
         return;
-    // sa-mp tests 0xba8298, DrawStandardMenus's static background kind that is 0 only on the map screen
-    // (and pc's screen 0x26, which this menu has not got)
+    // sa-mp tests DrawStandardMenus's static background kind, 0 only on the map screen
     if (!FrontEndMenuManager.IsOnMapScreen())
         return;
     // the menu's own waypoint blip. sa-mp scans for the last blip with its flags, which other players' global
@@ -1436,7 +1435,7 @@ void NetPlaySound(int iSound, const CVector& vecPos)
     }
     else if (iSound == 1)
     {
-        // sa-mp: read by the weather audio's UpdateParameters hook (0x872a74)
+        // sa-mp: read by the weather audio's UpdateParameters hook
         s_bOutdoorAmbienceDisabled = true;
     }
     else if (iSound < 1000)

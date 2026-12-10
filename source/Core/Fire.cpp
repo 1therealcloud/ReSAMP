@@ -153,8 +153,6 @@ CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool bExtin
     return pNewFire;
 }
 
-// The vehicle's burn time adds the 3000 before the random part, where Android adds it last: written that way, cl loads
-// the time before the call into ebx, saved up front, and the original loads it after the call
 CFire* CFireManager::StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, uint32 ArgBurnTime, int8 NumGenerationsAllowed)
 {
     CFire* pNewFire;
@@ -240,7 +238,6 @@ CFire* CFireManager::StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEnt
 
         pNewFire->CreateFxSysForStrength(&pNewFire->m_vLocation, NULL);
 
-        // libGTASA's DWARF declares posFire here (716, no location), with no code after it
         CVector posFire;
     }
 
@@ -336,9 +333,6 @@ void CFireManager::ExtinguishPoint(CVector Coors, float Radius)
     }
 }
 
-// PC has no firetru boost and no frame counter test, and subtracts from m_Strength itself. The parentheses around the
-// division keep fStrength first (`fld fStrength; fmul 0.02`): without them cl loads the 0.02 first, and the bitfield
-// store and the two conversions come out in another order too
 bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength)
 {
     bool foundFireToExtinguish = false;
@@ -355,7 +349,6 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
             {
                 float OldStrength = m_Fires[FireIndex].m_Strength;
 
-                // no firetru boost and no frame counter test here, where Android has both
                 m_Fires[FireIndex].m_Strength -= (fStrength / FIRE_WATER_EXTINGUISH_STEPS) * CTimer::GetTimeStep();
 
                 {
@@ -392,7 +385,6 @@ uint8 CCreepingFire::m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
 
 int32 CFireManager::GetNumFiresInRange(CVector* pos, float range)
 {
-    // the locals and inlined calls are the arm64 DWARF's (vecNewFire from two ConvertTo2D calls, lines 1539-1540)
     int numFiresInRange = 0;
 
     for (int32 i = 0; i < MAX_NUM_FIRES; i++)
@@ -452,7 +444,7 @@ bool CCreepingFire::TryToStartFireAtCoors(CVector NewFireCoors, int8 NewNumGener
 
             TestCoors.z = TestColPoint.GetPosition().z;
 
-            // extinguishable, and reported unless a script started it, where Android passes false for both
+            // extinguishable, and reported unless a script started it
             CFire* pFire = gFireManager.StartFire(TestCoors, FIRE_DEFAULT_SIZE, true, NULL, CREEPING_FIRE_BURN_TIME, NewNumGenerationsAllowed, !bCreatedByScript);
             if (pFire)
             {
@@ -504,7 +496,6 @@ void CFire::ProcessFire()
         }
         else if (m_pEntityOnFire->GetType() == ENTITY_TYPE_VEHICLE)
         {
-            // no local here: the DWARF's only pVehicle is the vehicle loop's below
             if (((CVehicle*)m_pEntityOnFire)->m_pFire != this)
             {
                 Extinguish();
@@ -672,9 +663,7 @@ void CFire::ProcessFire()
     }
 }
 
-// PC skips it all during a replay, starts the riot fires extinguishable and reported, adds the weighted positions into
-// GroupCenter (still unused) and, for a group stronger than 6, four coronas around its biggest fire, in R2/G2/B2's
-// colours, which the shadow uses too
+// GroupCenter gets the weighted positions but is never used
 void CFireManager::Update()
 {
     CVector vecLocation;

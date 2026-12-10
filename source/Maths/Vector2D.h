@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "Vector.h"
@@ -21,7 +20,7 @@ public:
         y = v.y;
     }
     void Normalise();
-    CVector2D Normal() const; // Android's; its body after Normalise's, after the class, as the DWARF's (Vector2D.h:74)
+    CVector2D Normal() const;
     static CVector2D ConvertTo2D(const CVector& v)
     {
         return CVector2D(v.x, v.y);
@@ -34,11 +33,6 @@ public:
     {
         return x * x + y * y;
     }
-    // The free functions are friends defined in the class, as libGTASA's DWARF has them (DotProduct :34 to `!=` :51,
-    // inside the class span with no declaration of their own), ahead of the member operators' bodies, which the DWARF
-    // has after the class (`=` :79 to `/=` :119). Radar.cpp's copies run `+` 582780, `/=` 5827a0 (#4475)
-    // The parentheses round the sum are CTaskComplexPartner::CreateNextSubTask's (683ad0, matched): 12 bytes off without
-    // them (#1706)
     friend float DotProduct(const CVector2D& v1, const CVector2D& v2)
     {
         return (v1.x * v2.x + v1.y * v2.y);
@@ -56,7 +50,6 @@ public:
     {
         return CVector2D(v1.x - v2.x, v1.y - v2.y);
     }
-    // Android's operators, in its order (the DWARF's Vector2D.h:46-51)
     friend CVector2D operator*(float f, const CVector2D& v)
     {
         return CVector2D(f * v.x, f * v.y);
@@ -95,7 +88,7 @@ public:
         y += v.y;
         return *this;
     }
-    CVector2D& operator-=(const CVector2D& v); // Android's, declared at the DWARF's Vector2D.h:39
+    CVector2D& operator-=(const CVector2D& v);
     CVector2D& operator*=(float f)
     {
         x *= f;
@@ -110,7 +103,6 @@ public:
         return *this;
     }
 
-    // Android's (the DWARF's Vector2D.h:53)
     void Set(float withX, float withY)
     {
         x = withX;
@@ -118,8 +110,6 @@ public:
     }
 };
 
-// the zero case first, as CVector::Normalise has it here (Android tests MagSqr > 0.0f): the branch layout of its copies
-// (sub_44e480 and the one inlined in IsVecIn2dAngledArea) needs it
 inline void CVector2D::Normalise()
 {
     float MagSqr = MagnitudeSqr();

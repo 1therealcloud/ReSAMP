@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -9,28 +8,26 @@
 class CAETrackLoader;
 class CAEStreamingChannel;
 
-// Android's members, with a thread and a mutex for its OS wrapper's thread, mutexes and semaphore
-// deviation: std::thread and std::mutex in place of the original's CreateThread handle, thread id and critical section,
-// so the layout differs
+// deviation: std::thread and std::mutex in place of the original's CreateThread handle and critical section
 class CAEStreamThread
 {
     std::thread m_thread;
-    CAEStreamingChannel* m_pStreamingChannel; // 0x8
-    CAETrackLoader* m_pTrackLoader;           // 0xc
-    bool m_bInitialised;                      // 0x10
-    bool m_bActive;                           // 0x11
-    bool m_bNeedService;                      // 0x12
-    bool m_bUserTrack;                        // 0x13
-    bool m_bUserNextTrack;                    // 0x14
-    bool m_bInvalidTrack;                     // 0x15
-    bool m_bShouldStop;                       // 0x16
-    unsigned int m_trackID;                   // 0x18
-    unsigned int m_startOffsetMs;             // 0x1c
-    int m_nextTrackID;                        // 0x20
-    char m_trackFlags;                        // 0x24
-    int m_trackLengthMs;                      // 0x28
-    int m_activeTrackID;                      // 0x2c
-    int m_playingTrackID;                     // 0x30
+    CAEStreamingChannel* m_pStreamingChannel;
+    CAETrackLoader* m_pTrackLoader;
+    bool m_bInitialised;
+    bool m_bActive;
+    bool m_bNeedService;
+    bool m_bUserTrack;
+    bool m_bUserNextTrack;
+    bool m_bInvalidTrack;
+    bool m_bShouldStop;
+    unsigned int m_trackID;
+    unsigned int m_startOffsetMs;
+    int m_nextTrackID;
+    char m_trackFlags;
+    int m_trackLengthMs;
+    int m_activeTrackID;
+    int m_playingTrackID;
     std::mutex m_mutex;
     bool m_bPaused = false;
 public:

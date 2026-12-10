@@ -6,10 +6,8 @@
 #include "../Maths/Vector.h"
 
 #include <stdlib.h>
-// the original's file works out Camera.h's constants at startup (84b610, #383)
 #include "../Core/Camera.h"
 
-// The dot product works each difference out again (cl reuses ab's x from its stored copy, as the original does).
 void FindClosestPtOnLine(rw::V3d* res, rw::V3d* lineA, rw::V3d* lineB, rw::V3d* pt)
 {
     rw::V3d ab;
@@ -524,7 +522,6 @@ void FxInfoNoise_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-// The parentheses round the randoms schedule them as the original does
 void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
@@ -827,7 +824,6 @@ void FxInfoJitter_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-// The parentheses round the randoms schedule them as the original does
 void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;

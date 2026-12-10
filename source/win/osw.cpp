@@ -13,8 +13,6 @@
 #include <commctrl.h>
 #endif
 
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
-// for MIN_HORIZONTAL_ACCEL's place among them
 #include "../Audio/AudioStream.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
@@ -24,7 +22,6 @@
 #include "GameState.h"
 #include "osw.h"
 #include "win.h"
-// libGTASA's line table for osw.cpp names Ped.h
 #include "../Audio/AEAudioHardware.h"
 #include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
@@ -47,25 +44,17 @@
 #include "../Text/text.h"
 #include "../platform/platform.h"
 
-// The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
-// they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
-// (c8cf68); the header constants, gamma and AllValidWinJoys follow them
-rw::bool32 bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
+rw::bool32 bMultipleMonitors;
 static rw::bool32 multiMonitor;
-// Android has these as GsubSysInfo, GnumSubSystems (not a monitor count, in spite of its label) and GcurSel
 int32 uiAdapter;
 int32 monitorCount;
-// real name unknown: named from its use in WinMain's message loop and isForegroundWindow (was unk_c920ec)
 rw::bool32 bWindowActive;
 rw::bool32 bRWInitialised;
 extern "C"
 {
     char** arrayOfVideomode;
 }
-// libGTASA's int PC_Scratch[16384] (osw.cpp:142); PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it
-// is that long), so 4096 ints. The bytes can't tell this from a byte array of 16384: Android's indices at four sites
-// (Renderer's &PC_Scratch[24] and [8192], ClothesBuilder's [1024], entryexits' [256]) are PC's uint8 offsets, as a byte
-// array with Android's text gives, while CollisionPlugin reads PC_Scratch[0] and [8] as ints (aud19)
+// 16384 bytes, the size of MemoryMgr's scratch heap over it
 int32 PC_Scratch[4096];
 uint32 gGameState;
 rw::SubSystemInfo subsystemInfo[16];
@@ -74,7 +63,7 @@ float padX1;
 float padY2;
 float padX2;
 psGlobalType PsGlobal;
-// MEMORYSTATUS's fields are SIZE_T, which a 64-bit build has 64 bits wide (#4471)
+// MEMORYSTATUS's fields are SIZE_T, 64 bits wide in a 64-bit build
 size_t dwAvailVirtualMemory;
 size_t dwTotalVirtualMemory;
 size_t dwAvailPhysMemory;
@@ -85,15 +74,13 @@ extern "C"
 }
 int windowsVersion;
 
-// osw.cpp's .data (8d6214-8d624c), in the original's order
 rw::bool32 ForegroundApp = TRUE;
 static int32 GcurSelVM = -1;
 static rw::bool32 s_bSaveDialogMode; // the device dialog chose a new mode
 extern "C" char* AppClassName = "Grand theft auto San Andreas";
 rw::MemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Realloc, CMemoryMgr::Free, NULL, NULL};
-// real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
 extern "C" char cpuVendor[16] = "UnknownVendr";
-int32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
+int32 nVideoModeListSubSystem = -1;
 
 // the sdl window librw's gl3 device draws into; PSGLOBAL(m_field0) keeps its win32 handle
 static SDL_Window* s_window;
@@ -116,15 +103,10 @@ CGamma GammaTable;
 
 #include <new>
 
-// after the constructor, which its static initialiser (855fd0) inlines
 CJoySticks AllValidWinJoys;
 
 #include "../Core/Main.h"
 
-// libGTASA defines this in osw.cpp (:315, after CJoySticks' constructor), as Android does (:130), and exports it as a
-// strong symbol, so it isn't `inline`. PC's osw.cpp has its own functions around it: the original's code for it (744dd0)
-// comes between GetFirstByte's (744dc0) and OpenSettingsRegistryKey's (744df0), so the body is here, ahead of the
-// constructor
 void CJoySticks::ClearJoyInfo(int JoyNumber)
 {
     JoyStickNum[JoyNumber].wDeviceID = 0;
@@ -135,10 +117,9 @@ void CJoySticks::ClearJoyInfo(int JoyNumber)
 
 char* InitUserDirectories()
 {
-    // the original has these after the file's .bss, each 8-aligned, as a function's statics are
-    static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
-    static char gGalleryDir[256];    // real name unknown: named from its use here (was unk_c92268)
-    static char gUserFilesDir[256];  // real name unknown: named from its use here (was unk_c92368)
+    static char gUserTracksDir[256];
+    static char gGalleryDir[256];
+    static char gUserFilesDir[256];
     // deviation: the documents folder from sdl, the original read the shell folders' registry key; off windows the
     // user's data folder (~/.local/share)
     if (PlatGetUserDataDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
@@ -442,21 +423,6 @@ rw::bool32 psAlwaysOnTop(rw::bool32 alwaysOnTop)
     return (rw::bool32)SDL_SetWindowAlwaysOnTop(s_window, alwaysOnTop != FALSE);
 }
 
-// (yoda, 2026-11-17) Matches with the flag test written constant-first. With the constant on the right, cl 13 narrows
-// the load and fuses the mask into the test (`mov al, byte [esp+24h]; test al, 1`), and every scratch register after
-// it is one turn off; constant-first keeps the original's dword load and `and ecx, 1` with a byte test (`test cl, cl`).
-// `0 < x` gives the same code with `jle` for `je`, and `-x` gives `neg ecx` for the test. Steam's VC10 copy (779990)
-// is a changed source (other aspect list, capital Xs), so it can't back a form here. The earlier attempts are in this
-// comment's history (git log -p) and in #2978.
-// (fm-2978, 2026-11-18) Still 222 bytes with the constant on the right: C-style locals at the top (with or without
-// index), other local orders, nested ifs, a `continue` guard, `> 639`, a pointer to vm, SendMessageA's result passed
-// straight on (221), a while loop (220). A style hint, not a row: Android's RW-derived pipeline code tests a flag mask
-// constant-first too (`0 == (flags & rxGEOMETRY_PRELIT)`, CustomBuildingPipeline.cpp, CustomBuildingDNPipeline.cpp,
-// CustomCarEnvMapPipeline.cpp), as does rpworld.h's own comment (`0 == (flags&rpMESHHEADERPRIMMASK)`); PC's matched
-// pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs. (fmb, 2026-11-20) Was FAKEMATCH
-// #2978, now a note: PC-only code with no row anywhere, constant-first is a plain spelling the game's authors use,
-// and every other plain spelling measured differs, so it's taken as PC's own source. The same file's five plain
-// tests of this flag (fm9) are in other statements, so they don't decide this one.
 #if defined(_WIN32)
 // the device dialog's list of modes (win32 only, as the dialog)
 static void Resolutions(HWND wnd)
@@ -470,7 +436,6 @@ static void Resolutions(HWND wnd)
 
         rw::Engine::getVideoModeInfo(&vm, i);
 
-        // constant-first: the other order narrows the test (see above)
         if (0 != (vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             // deviation: the resolution alone, the modes are all 32 bit
@@ -938,8 +903,6 @@ void ToggleWindowedMode()
     CPad::GetPad(0)->Clear(false, true);
 }
 
-// real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
-
 // silentpatch's: the device dialog's "remember this choice", kept in the user files as silentpatch keeps it
 #define DEVICE_REMEMBERED_FILE "device_remembered.set"
 
@@ -1013,7 +976,6 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
     SetFocus(hWndDevice);
 }
 
-// real name unknown: named from its use: DialogFunc's command 1000 (was sub_745dc0)
 static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
@@ -1053,7 +1015,7 @@ static void AddRememberChoiceTooltip(HWND hDlg)
     SendMessageA(hTip, TTM_ADDTOOLA, 0, (LPARAM)&toolInfo);
 }
 
-// INT_PTR, DLGPROC's return type: int on Win32, as bool is, so the same code and name; x64's DLGPROC needs it (#4421)
+// INT_PTR, DLGPROC's return type: x64's DLGPROC needs it
 INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -1152,12 +1114,8 @@ bool isForegroundWindow()
     return bWindowActive;
 }
 
-// real name unknown: named from its use: cleared around RenderWare being started again (was unk_c920e8)
-
-// the time-stamp counter's two halves, high first: nothing else reads them, and nothing says what they were called
-
-// PC's: Android's only returns TRUE. Picks the adapter (with the dialog when there's more than one) and the video
-// mode, falling back to the first 800x600x32 exclusive mode when the saved one doesn't exist
+// picks the adapter (with the dialog when there's more than one) and the video mode, falling back to the
+// first 800x600x32 exclusive mode when the saved one doesn't exist
 rw::bool32 psSelectDevice()
 {
     rw::VideoMode vm;
@@ -1798,8 +1756,6 @@ static bool OpenPad(SDL_JoystickID id)
     return false;
 }
 
-// Defined here, ahead of init: the original has them at 747160 and 747170, among osw.cpp's own functions right ahead of
-// init, where an inline's copy in the header would come out at the head of the object instead
 CGamma::CGamma() {}
 
 CGamma::~CGamma() {}
@@ -2322,8 +2278,8 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
     }
 }
 
-// The window's events, which were MainWndProc's messages (its matching notes are in this file's history). sa-mp's gui
-// still takes windows' messages, so the events it wants are handed to it as those (deviation: from sdl's events)
+// the window's events, which were MainWndProc's messages. sa-mp's gui still takes windows' messages, so the
+// events it wants are handed to it as those (deviation: from sdl's events)
 
 // the window was resized inside a drag of its frame
 static rw::bool32 s_resizedInSizeMove;
@@ -2930,12 +2886,8 @@ int OswPadButtonCount()
     return 14;
 }
 
-// The loop is a while: as a for, initPads inlines (weighted=61 against inlT=74, and 84 after a while), where the
-// original calls it
 void diPadInit()
 {
-    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1803). PC-only code (no
-    // Android text, rows or DWARF); the while is plain, and the for inlines initPads, where the original calls it
     int i = 0;
     while (i < 2)
     {
@@ -3016,12 +2968,6 @@ static bool ReflexSleep()
 #endif
 }
 
-// What isn't the obvious text here (ch2, 2026-11-13): InitApplication takes the instance in esi (see there), which put
-// instance, argc, the loop counters, the constant 1 and SystemParametersInfoA in the original's registers; `rect` is
-// scoped to its block (it shares its slot with GetMouseSetUp's result: the frame was 0x10 bigger); the two early tests
-// are two ifs (the first return then pops ebx alone, ahead of the other pushes); the command line is in a local
-// (GetCommandLineA is called before &argc is pushed); and GetAltJustDown/GetTabJustDown return bool (`test al, al`).
-// The original calls SetWindowLongA in two places sharing one SetWindowPos call, as the if/else below gives.
 #if defined(_WIN32)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 #else

@@ -1,4 +1,3 @@
-// camera.h ahead of handlingMgr.h (Automobile.h's)
 #include "door.h"
 
 #include "../Core/Camera.h"
@@ -18,7 +17,6 @@ float CBouncingPanel::BOUNCE_VEL_CHANGE_LIMIT = 0.1f;
 float CBouncingPanel::BOUNCE_HANGING_DAMP_MULT = 0.98f;
 float CBouncingPanel::BOUNCE_HANGING_RETURN_MULT = 0.02f;
 
-// the names are ours, from their addresses
 static const float DOOR_SPEED_MIN_LIMIT = 0.001f;
 static const float DOOR_SPEED_MIN_LIMIT_TRAIN = 0.002f;
 static const float DOOR_DAMP_RATE = 0.97f;
@@ -215,7 +213,6 @@ bool CDoor::ProcessImpact(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector&
             break;
     }
 
-    // a function-local static (L254)
     static float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
     float fLimit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
 

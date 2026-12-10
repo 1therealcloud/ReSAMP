@@ -36,7 +36,6 @@ static float CoorsWithTriangle[NUM_GLASS_PANE_TRIANGLES * 6] = {
 
 float CentersWithTriangle[NUM_GLASS_PANE_TRIANGLES * 2];
 
-// in Android's order, which the precompiled header lays out reversed as the original has them (c71b18-c71b2f)
 int32 TempBufferIndicesStoredHiLight;
 int32 TempBufferVerticesStoredHiLight;
 int32 TempBufferIndicesStoredShattered;
@@ -111,11 +110,6 @@ void CFallingGlassPane::Update()
 
             if (!bWindScreen)
             {
-                // Accepted as the original's: RV, PC's own code excludes mobile's form
-                // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
-                // libGTASA's DWARF declares colGlass as a CRGBA (232; Android's CRGBA(255, 255, 255,
-                // 32)): this binary stores the four bytes here, and its CRGBA constructor is out of line (color.cpp,
-                // 7170c0); with `CRGBA colGlass(...)` cl differs (157 bytes)
                 rw::RGBA colGlass = {255, 255, 255, 32};
                 float size;
 
@@ -470,8 +464,6 @@ void CGlass::GeneratePanesForWindow(uint32 TypeOfAccident, CVector BaseCoors, CV
 
                     pNewPane->GroundZ = OurGroundZ;
                     pNewPane->bShattered = bShattered;
-                    // not UpScale, as Android has it: the original keeps a second copy of UpLength / UpRepetitions
-                    // for this, apart from UpScale's
                     pNewPane->ScaleShatteredTexture = UpLength / UpRepetitions;
                     pNewPane->bWindScreen = bArgWindScreen;
                     pNewPane->Active = true;
@@ -563,8 +555,6 @@ void CGlass::WasGlassHitByBullet(CEntity* pEntity, CVector CoorsOfImpact)
 
 void CGlass::WindowRespondsToExplosion(CEntity* pEntity, CVector CoorsOfExplosion)
 {
-    // declared ahead of the collision test and assigned after it, as libGTASA's DWARF has them (1634-1635; operator-
-    // on 1640, Magnitude on 1641), and the difference scaled in place (operator*= on 1644)
     CVector DeltaVector;
     float Distance;
 
@@ -587,10 +577,6 @@ void CGlass::WindowRespondsToExplosion(CEntity* pEntity, CVector CoorsOfExplosio
     }
 }
 
-// The transforms and dot products are one block, scheduled in regions of 82 nodes. Three bracket pseudo-instructions
-// in the first three dot products end the next-to-last region where the original's does, so the loop's set-up (xor edi,
-// edi; mov edx, 1) issues among the last dot products (1, 2 or 4 give 265, 271 or 279 bytes; the same three later on
-// don't match).
 void CGlass::CarWindscreenShatters(CVehicle* pVehicle, bool bExplosion)
 {
     CVector Coors[6];

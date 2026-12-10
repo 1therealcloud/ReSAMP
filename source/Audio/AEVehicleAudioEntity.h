@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -31,7 +30,7 @@ enum
     AE_SOUND_ENGINE_MAX
 };
 
-// tVehicleAudioSettings::RadioType: from the DWARF, an anonymous enum (AEVehicleAudioEntity.h:39)
+// tVehicleAudioSettings::RadioType
 enum
 {
     AE_RADIO,
@@ -41,23 +40,22 @@ enum
     AE_RADIO_TAXI,
 };
 
-// 0x24 bytes, as GetVehicleAudioSettings copies it
 struct tVehicleAudioSettings
 {
-    int8 VehicleAudioType;        // 0x00
-    short PlayerBank;             // 0x02
-    short DummyBank;              // 0x04
-    int8 BassSetting;             // 0x06
-    float BassFactor;             // 0x08
-    float EnginePitch;            // 0x0c
-    int8 HornType;                // 0x10
-    float HornPitch;              // 0x14
-    int8 DoorType;                // 0x18
-    int8 EngineUpgrade;           // 0x19
-    int8 RadioStation;            // 0x1a
-    int8 RadioType;               // 0x1b
-    int8 VehicleAudioTypeForName; // 0x1c
-    float EngineVolumeOffset;     // 0x20
+    int8 VehicleAudioType;
+    short PlayerBank;
+    short DummyBank;
+    int8 BassSetting;
+    float BassFactor;
+    float EnginePitch;
+    int8 HornType;
+    float HornPitch;
+    int8 DoorType;
+    int8 EngineUpgrade;
+    int8 RadioStation;
+    int8 RadioType;
+    int8 VehicleAudioTypeForName;
+    float EngineVolumeOffset;
 };
 
 typedef struct
@@ -72,29 +70,28 @@ typedef struct
     int16 NumberOfUsers;
 } tDummyEngineSlot;
 
-// 0x4c bytes
 class cVehicleParams
 {
 public:
-    int32 nBaseVehicleType;                // 0x00
-    float fDistSqr;                        // 0x04
-    CVehicle* pVehicle;                    // 0x08
-    cTransmission* pTransmission;          // 0x0c
-    float fSpeed;                          // 0x10
-    int16 ThisAccel;                       // 0x14
-    int16 ThisBrake;                       // 0x16
-    float fAbsSpeed;                       // 0x18
-    float fZOverSpeed;                     // 0x1c
-    float fSpeedRatio;                     // 0x20
-    float fPrevSpeed;                      // 0x24
-    uint8 RealGear;                        // 0x28
-    bool bHandbrakeOn;                     // 0x29
-    float fRealRevsRatio;                  // 0x2c
-    float fWheelSpin;                      // 0x30
-    int16 NumGears;                        // 0x34
-    uint8 NumDriveWheelsOnGround;          // 0x36
-    uint8 NumDriveWheelsOnGroundLastFrame; // 0x37
-    tWheelState* pWheelState;              // 0x38
+    int32 nBaseVehicleType;
+    float fDistSqr;
+    CVehicle* pVehicle;
+    cTransmission* pTransmission;
+    float fSpeed;
+    int16 ThisAccel;
+    int16 ThisBrake;
+    float fAbsSpeed;
+    float fZOverSpeed;
+    float fSpeedRatio;
+    float fPrevSpeed;
+    uint8 RealGear;
+    bool bHandbrakeOn;
+    float fRealRevsRatio;
+    float fWheelSpin;
+    int16 NumGears;
+    uint8 NumDriveWheelsOnGround;
+    uint8 NumDriveWheelsOnGroundLastFrame;
+    tWheelState* pWheelState;
     cVehicleParams()
     {
         nBaseVehicleType = -1;
@@ -114,73 +111,72 @@ public:
     }
 };
 
-// 0x24c bytes: what's between CPhysical and pHandling in CVehicle
+// what's between CPhysical and pHandling in CVehicle
 class CAEVehicleAudioEntity : public CAEAudioEntity
 {
 public:
-    int16 m_nStallCounter; // 0x7c
+    int16 m_nStallCounter;
     static CPlayerPed* s_pPlayerDriver;
-    // Android's is a CPlayerPed *: this keeps main's type, as other files link to the name that goes with it
     static CVehicle* s_pPlayerAttachedForRadio;
-    tVehicleAudioSettings m_VehicleAudioSetting; // 0x80
+    tVehicleAudioSettings m_VehicleAudioSetting;
     static tDummyEngineSlot s_DummyEngineSlots[10];
     static tVehicleAudioSettings* s_pVehicleAudioSettingsForRadio;
     static int16 s_NextDummyEngineSlot;
 
 private:
-    bool m_bInitialised;                 // 0xa4
-    bool m_bPlayerDriven;                // 0xa5
-    bool m_bPlayerOnlyAttached;          // 0xa6
-    bool m_bPlayerDriverAboutToExit;     // 0xa7
-    bool m_bWreckedVehicle;              // 0xa8
-    int8 m_State;                        // 0xa9
-    uint8 m_AudioGear;                   // 0xaa
-    float m_CrzCount;                    // 0xac
-    bool m_bSingleGear;                  // 0xb0
-    int16 m_nRainHitCount;               // 0xb2
-    int16 m_nStalledCount;               // 0xb4
-    uint32 m_nSwapStalledTime;           // 0xb8
-    bool m_bSilentStalled;               // 0xbc
-    bool m_bHelicoptorDisabled;          // 0xbd
-    bool m_bHornOn;                      // 0xbe
-    bool m_bSirenOn;                     // 0xbf
-    bool m_bFastSirenOn;                 // 0xc0
-    float m_HornVolume;                  // 0xc4
-    bool m_bUsesSiren;                   // 0xc8
-    uint32 m_TimeSplashLastTriggered;    // 0xcc
-    uint32 m_TimeBeforeAllowAccelerate;  // 0xd0
-    uint32 m_TimeBeforeAllowCruise;      // 0xd4
-    float m_fEventVolume;                // 0xd8
-    int16 m_DummyEngineBank;             // 0xdc
-    int16 m_PlayerEngineBank;            // 0xde
-    int16 m_DummySlot;                   // 0xe0
-    tEngineSound m_EngineSounds[12];     // 0xe4
-    int16 m_ACPlayPositionThisFrame;     // 0x144
-    int16 m_ACPlayPositionLastFrame;     // 0x146
-    int16 m_FramesAgoACLooped;           // 0x148
-    int16 m_ACPlayPercentWhenStopped;    // 0x14a
-    uint32 m_TimeACStopped;              // 0x14c
-    int16 m_ACPlayPositionWhenStopped;   // 0x150
-    int16 m_SurfaceSoundID;              // 0x152
-    CAESound* m_SurfaceSoundPtr;         // 0x154
-    int16 m_RoadNoiseSoundID;            // 0x158
-    CAESound* m_RoadNoiseSoundPtr;       // 0x15c
-    int16 m_FlatTyreSoundID;             // 0x160
-    CAESound* m_FlatTyreSoundPtr;        // 0x164
-    int16 m_ReverseSoundID;              // 0x168
-    CAESound* m_ReverseSoundPtr;         // 0x16c
-    CAESound* m_HornSoundPtr;            // 0x170
-    CAESound* m_SirenSoundPtr;           // 0x174
-    CAESound* m_FastSirenSoundPtr;       // 0x178
-    CAETwinLoopSoundEntity m_SkidSound;  // 0x17c
-    float m_CurrentRotorFrequency;       // 0x224
-    float m_CurrentDummyEngineVolume;    // 0x228
-    float m_CurrentDummyEngineFrequency; // 0x22c
-    float m_fMovingPartSmoothedSpeed;    // 0x230
-    float m_fFadeIn;                     // 0x234
-    float m_fFadeOut;                    // 0x238
-    bool m_bNitroOnLastFrame;            // 0x23c
-    float m_CurrentNitroRatio;           // 0x240
+    bool m_bInitialised;
+    bool m_bPlayerDriven;
+    bool m_bPlayerOnlyAttached;
+    bool m_bPlayerDriverAboutToExit;
+    bool m_bWreckedVehicle;
+    int8 m_State;
+    uint8 m_AudioGear;
+    float m_CrzCount;
+    bool m_bSingleGear;
+    int16 m_nRainHitCount;
+    int16 m_nStalledCount;
+    uint32 m_nSwapStalledTime;
+    bool m_bSilentStalled;
+    bool m_bHelicoptorDisabled;
+    bool m_bHornOn;
+    bool m_bSirenOn;
+    bool m_bFastSirenOn;
+    float m_HornVolume;
+    bool m_bUsesSiren;
+    uint32 m_TimeSplashLastTriggered;
+    uint32 m_TimeBeforeAllowAccelerate;
+    uint32 m_TimeBeforeAllowCruise;
+    float m_fEventVolume;
+    int16 m_DummyEngineBank;
+    int16 m_PlayerEngineBank;
+    int16 m_DummySlot;
+    tEngineSound m_EngineSounds[12];
+    int16 m_ACPlayPositionThisFrame;
+    int16 m_ACPlayPositionLastFrame;
+    int16 m_FramesAgoACLooped;
+    int16 m_ACPlayPercentWhenStopped;
+    uint32 m_TimeACStopped;
+    int16 m_ACPlayPositionWhenStopped;
+    int16 m_SurfaceSoundID;
+    CAESound* m_SurfaceSoundPtr;
+    int16 m_RoadNoiseSoundID;
+    CAESound* m_RoadNoiseSoundPtr;
+    int16 m_FlatTyreSoundID;
+    CAESound* m_FlatTyreSoundPtr;
+    int16 m_ReverseSoundID;
+    CAESound* m_ReverseSoundPtr;
+    CAESound* m_HornSoundPtr;
+    CAESound* m_SirenSoundPtr;
+    CAESound* m_FastSirenSoundPtr;
+    CAETwinLoopSoundEntity m_SkidSound;
+    float m_CurrentRotorFrequency;
+    float m_CurrentDummyEngineVolume;
+    float m_CurrentDummyEngineFrequency;
+    float m_fMovingPartSmoothedSpeed;
+    float m_fFadeIn;
+    float m_fFadeOut;
+    bool m_bNitroOnLastFrame;
+    float m_CurrentNitroRatio;
     static bool s_HelicoptorsDisabled;
 
 public:
@@ -201,8 +197,6 @@ public:
     void Initialise(CEntity* pVehicle);
     void Terminate();
     void Service();
-    // libGTASA's DWARF declares these (AEVehicleAudioEntity.h:194, 195, 198); no libGTASA unit defines them:
-    // a payment (#3499)
     uint8 GetAudioGear();
     int16 GetPlayerEngineBank();
     int16 GetACPlayPositionWhenStopped();

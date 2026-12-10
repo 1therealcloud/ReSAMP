@@ -16,9 +16,6 @@ typedef enum
     MB_FX_MAXNUM,
 } FxType;
 
-// BlurOn, ms_bJustInitialised, pBufVertCount and Initialise are declared as libGTASA's DWARF and Android's mblur.h
-// have them (mblur.h:92, 94, 95, 84). Not declared: their AddRenderFx, CheckWithinHudArea and PosInside (:88, 101,
-// 102), which PC has nothing of (#2746, mvt)
 class CMBlur
 {
 public:

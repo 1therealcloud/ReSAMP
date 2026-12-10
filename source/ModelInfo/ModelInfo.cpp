@@ -1,5 +1,3 @@
-// handy.h first: the original's layout places it. Its DESTROYATOMIC (4c54e0) is the original's first copy, ahead of
-// BaseModelInfo.h's ~CBaseModelInfo; without this line it comes in later, through 2DEffect.h
 #include "ModelInfo.h"
 
 #include "../Collision/TempColModels.h"
@@ -22,17 +20,11 @@ static CStore<CClumpModelInfo, NUM_CLUMP_MODEL_INFOS> ms_clumpModelStore;
 static CStore<CVehicleModelInfo, NUM_VEHICLE_MODEL_INFOS> ms_vehicleModelStore;
 static CStore<CPedModelInfo, NUM_PED_MODEL_INFOS> ms_pedModelStore;
 
-// libGTASA DWARF: ModelInfo.cpp:58, a file static there (was d2fxModels, the label's name)
 CStore<C2dEffect, NUM_2DEFFECTS> ms_2dEffectStore;
 
 CBaseModelInfo* CModelInfo::ms_modelInfoPtrs[NUM_MODEL_INFOS];
-// Accepted as the original's: class K, maintainer 2026-11-20 on #3296, a zero initialiser the original's .bss layout
-// requires (was FAKEMATCH #3382). Android defines it with no initialiser. ModelInfo.h's GetModelInfo and ResetModelInfoSearch touch
-// ms_modelInfoPtrs and then this first, which under the empty precompiled header puts this ahead of it; the original
-// has it after (aae948, a9b0c8), as a static set to 0 comes after the plain globals
 int32 CModelInfo::ms_lastPositionSearched = 0;
 
-// Android's
 void CModelInfo::Initialise()
 {
     int32 i;

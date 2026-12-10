@@ -1,7 +1,6 @@
 #include "BulletInfo.h"
 
 #include "../Core/Timer.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855860-855900, #383)
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -26,9 +25,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Weapon.h"
-
-// Update's fAngleOfIncidence is Maths.h's RADTODEG: libGTASA's row 393:33 puts every operation at the right-hand side's
-// first column (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
 
 static CBulletInfo gaBulletInfo[MAX_BULLETS];
 CVector PlayerSniperBulletStart;

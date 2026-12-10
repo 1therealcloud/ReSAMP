@@ -245,7 +245,6 @@ int32 BoneNode_c::GetIdFromBoneTag(int32 boneTag)
     return -1;
 }
 
-// keeps the x and z angles in floats like yr
 void BoneNode_c::QuatToEuler(rw::Quat* quat, rw::V3d* euler)
 {
     float matrix[3][3];

@@ -6,7 +6,7 @@
 
 class CVehicle;
 
-// CAutoPilot's default cruise speed. Real name unknown: Android has the literal
+// CAutoPilot's default cruise speed
 #define AUTOPILOT_DEFAULT_CRUISE_SPEED 10
 
 // the area whose path nodes have to be loaded before a new car is steered
@@ -18,20 +18,20 @@ class CVehicle;
 // stuck cars: the move speed that counts as moving, a collision too recent to count as stuck, the speed below which a
 // car is stuck, how long for (by its random seed), the window in which it tries the next of its reverse moves, and each
 // move's length
-#define CARAI_MOVING_SPEED 0.05f           // real name unknown
-#define CARAI_RECENT_COLLISION_TIME 500    // real name unknown
-#define CARAI_STUCK_SPEED 0.012f           // real name unknown
-#define CARAI_STUCK_TIME_SEED_MASK 15      // real name unknown
-#define CARAI_STUCK_TIME_SEED_STEP 500     // real name unknown
-#define CARAI_STUCK_TIME_STOPFORCARS 20000 // real name unknown
-#define CARAI_REVERSE_RETRY_TIME 10000     // real name unknown
-#define CARAI_NUM_REVERSE_TRIES 4          // real name unknown: WhatToTryForReverse's
-#define CARAI_STUCK_REVERSE_TIME_SHORT 1500 // real name unknown
-#define CARAI_STUCK_REVERSE_TIME_LONG 4000  // real name unknown
-#define CARAI_STUCK_REVERSE_TIME_TURN 2500  // real name unknown
+#define CARAI_MOVING_SPEED 0.05f
+#define CARAI_RECENT_COLLISION_TIME 500
+#define CARAI_STUCK_SPEED 0.012f
+#define CARAI_STUCK_TIME_SEED_MASK 15
+#define CARAI_STUCK_TIME_SEED_STEP 500
+#define CARAI_STUCK_TIME_STOPFORCARS 20000
+#define CARAI_REVERSE_RETRY_TIME 10000
+#define CARAI_NUM_REVERSE_TRIES 4          // WhatToTryForReverse's
+#define CARAI_STUCK_REVERSE_TIME_SHORT 1500
+#define CARAI_STUCK_REVERSE_TIME_LONG 4000
+#define CARAI_STUCK_REVERSE_TIME_TURN 2500
 // a car on its roof waits
-#define CARAI_UPSIDE_DOWN_UP_Z 0.7f      // real name unknown: negated
-#define CARAI_UPSIDE_DOWN_WAIT_TIME 1000 // real name unknown
+#define CARAI_UPSIDE_DOWN_UP_Z 0.7f      // negated
+#define CARAI_UPSIDE_DOWN_WAIT_TIME 1000
 // a siren car's random horn: one frame in 256 (by its random seed) sounds it for this many frames
 
 // sa-mp: what's left of the car ai, steering the STATUS_PHYSICS vehicles nobody drives

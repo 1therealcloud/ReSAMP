@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Collision/ColBox.h"
@@ -9,70 +8,70 @@
 class CTimeCycleBox
 {
 public:
-    CBox m_bBox;        // 0x0
-    int16 m_farClip;    // 0x18
-    uint8 m_lodMult;    // 0x1a
-    int32 m_index;      // 0x1c
-    float m_percentage; // 0x20
-    float m_range;      // 0x24
+    CBox m_bBox;
+    int16 m_farClip;
+    uint8 m_lodMult;
+    int32 m_index;
+    float m_percentage;
+    float m_range;
 };
 
 class CColourSet
 {
 public:
-    float m_fAmbientRed;                    // 0x0
-    float m_fAmbientGreen;                  // 0x4
-    float m_fAmbientBlue;                   // 0x8
-    float m_fAmbientRed_Obj;                // 0xc
-    float m_fAmbientGreen_Obj;              // 0x10
-    float m_fAmbientBlue_Obj;               // 0x14
-    float m_fAmbientRed_BeforeBrightness;   // 0x18
-    float m_fAmbientGreen_BeforeBrightness; // 0x1c
-    float m_fAmbientBlue_BeforeBrightness;  // 0x20
-    uint16 m_nSkyTopRed;                    // 0x24
-    uint16 m_nSkyTopGreen;                  // 0x26
-    uint16 m_nSkyTopBlue;                   // 0x28
-    uint16 m_nSkyBottomRed;                 // 0x2a
-    uint16 m_nSkyBottomGreen;               // 0x2c
-    uint16 m_nSkyBottomBlue;                // 0x2e
-    uint16 m_nSunCoreRed;                   // 0x30
-    uint16 m_nSunCoreGreen;                 // 0x32
-    uint16 m_nSunCoreBlue;                  // 0x34
-    uint16 m_nSunCoronaRed;                 // 0x36
-    uint16 m_nSunCoronaGreen;               // 0x38
-    uint16 m_nSunCoronaBlue;                // 0x3a
-    float m_fSunSize;                       // 0x3c
-    float m_fSpriteSize;                    // 0x40
-    float m_fSpriteBrightness;              // 0x44
-    int16 m_nShadowStrength;                // 0x48
-    int16 m_nLightShadowStrength;           // 0x4a
-    int16 m_nPoleShadowStrength;            // 0x4c
-    float m_fFarClip;                       // 0x50
-    float m_fFogStart;                      // 0x54
-    float m_fLightsOnGroundBrightness;      // 0x58
-    uint16 m_nLowCloudsRed;                 // 0x5c
-    uint16 m_nLowCloudsGreen;               // 0x5e
-    uint16 m_nLowCloudsBlue;                // 0x60
-    uint16 m_nFluffyCloudsBottomRed;        // 0x62
-    uint16 m_nFluffyCloudsBottomGreen;      // 0x64
-    uint16 m_nFluffyCloudsBottomBlue;       // 0x66
-    float m_fWaterRed;                      // 0x68
-    float m_fWaterGreen;                    // 0x6c
-    float m_fWaterBlue;                     // 0x70
-    float m_fWaterAlpha;                    // 0x74
-    float m_fPostFx1Red;                    // 0x78
-    float m_fPostFx1Green;                  // 0x7c
-    float m_fPostFx1Blue;                   // 0x80
-    float m_fPostFx1Alpha;                  // 0x84
-    float m_fPostFx2Red;                    // 0x88
-    float m_fPostFx2Green;                  // 0x8c
-    float m_fPostFx2Blue;                   // 0x90
-    float m_fPostFx2Alpha;                  // 0x94
-    float m_fCloudAlpha;                    // 0x98
-    int32 m_nHighLightMinIntensity;         // 0x9c
-    uint16 m_nWaterFogAlpha;                // 0xa0
-    float m_fDirectionalLightMultiplier;    // 0xa4
-    float m_fLODMultiplier;                 // 0xa8
+    float m_fAmbientRed;
+    float m_fAmbientGreen;
+    float m_fAmbientBlue;
+    float m_fAmbientRed_Obj;
+    float m_fAmbientGreen_Obj;
+    float m_fAmbientBlue_Obj;
+    float m_fAmbientRed_BeforeBrightness;
+    float m_fAmbientGreen_BeforeBrightness;
+    float m_fAmbientBlue_BeforeBrightness;
+    uint16 m_nSkyTopRed;
+    uint16 m_nSkyTopGreen;
+    uint16 m_nSkyTopBlue;
+    uint16 m_nSkyBottomRed;
+    uint16 m_nSkyBottomGreen;
+    uint16 m_nSkyBottomBlue;
+    uint16 m_nSunCoreRed;
+    uint16 m_nSunCoreGreen;
+    uint16 m_nSunCoreBlue;
+    uint16 m_nSunCoronaRed;
+    uint16 m_nSunCoronaGreen;
+    uint16 m_nSunCoronaBlue;
+    float m_fSunSize;
+    float m_fSpriteSize;
+    float m_fSpriteBrightness;
+    int16 m_nShadowStrength;
+    int16 m_nLightShadowStrength;
+    int16 m_nPoleShadowStrength;
+    float m_fFarClip;
+    float m_fFogStart;
+    float m_fLightsOnGroundBrightness;
+    uint16 m_nLowCloudsRed;
+    uint16 m_nLowCloudsGreen;
+    uint16 m_nLowCloudsBlue;
+    uint16 m_nFluffyCloudsBottomRed;
+    uint16 m_nFluffyCloudsBottomGreen;
+    uint16 m_nFluffyCloudsBottomBlue;
+    float m_fWaterRed;
+    float m_fWaterGreen;
+    float m_fWaterBlue;
+    float m_fWaterAlpha;
+    float m_fPostFx1Red;
+    float m_fPostFx1Green;
+    float m_fPostFx1Blue;
+    float m_fPostFx1Alpha;
+    float m_fPostFx2Red;
+    float m_fPostFx2Green;
+    float m_fPostFx2Blue;
+    float m_fPostFx2Alpha;
+    float m_fCloudAlpha;
+    int32 m_nHighLightMinIntensity;
+    uint16 m_nWaterFogAlpha;
+    float m_fDirectionalLightMultiplier;
+    float m_fLODMultiplier;
     CColourSet() {}
     CColourSet(int32 Time, int32 Weather);
     void Interpolate(CColourSet* pSet1, CColourSet* pSet2, float Mult1, float Mult2, bool bSkipSky);

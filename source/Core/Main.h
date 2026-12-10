@@ -1,5 +1,4 @@
-// Main.cpp's functions and globals that other units use. Android declares these where it calls them; this is their
-// home, with PC's signatures (Main.cpp's definitions).
+// Main.cpp's functions and globals that other units use
 #pragma once
 
 #include "dma.h"

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "dma.h"
@@ -78,13 +77,12 @@ public:
     bool CheckForInput();
 };
 
-// MousePointerStateHelper is at 0xba6744: code reads and writes m_bUpAndDownInverted directly
 class CMousePointerStateHelper
 {
 public:
     bool m_bLeftAndRightInverted;
     bool m_bUpAndDownInverted;
-    uint8 _pad2[2]; // 0x2: UpdateMouse reads all four bytes
+    uint8 _pad2[2]; // UpdateMouse reads all four bytes
     CMousePointerStateHelper()
     {
         Init();
@@ -126,7 +124,7 @@ public:
     int16 Select;
     int16 ButtonSquare;
     int16 ButtonTriangle;
-    int16 ButtonCross; // 0x20
+    int16 ButtonCross;
     int16 ButtonCircle;
     int16 ShockButtonL;
     int16 ShockButtonR;
@@ -142,7 +140,7 @@ class CKeyboardState
 {
 public:
     int16 kFunc[PAD_NUM_FUNCTION_KEYS];
-    int16 kAscii[PAD_NUM_ASCII_KEYS]; // 0x18
+    int16 kAscii[PAD_NUM_ASCII_KEYS];
     int16 kESC;
     int16 kINS;
     int16 kDEL;
@@ -161,7 +159,7 @@ public:
     int16 kNUMPAD_TIMES;
     int16 kNUMPAD_MINUS;
     int16 kNUMPAD_PLUS;
-    int16 kNUMPAD_ENTER; // 0x23c
+    int16 kNUMPAD_ENTER;
     int16 kNUMPAD_DOT;
     int16 kNUMPAD_ONE;
     int16 kNUMPAD_TWO;
@@ -176,7 +174,7 @@ public:
     int16 kBACKSP;
     int16 kTAB;
     int16 kCAPSLK;
-    int16 kENTER; // 0x25a
+    int16 kENTER;
     int16 kLSHIFT;
     int16 kRSHIFT;
     int16 k98_SHIFT;
@@ -193,33 +191,33 @@ public:
 class CPad
 {
 public:
-    CControllerState NewState;                            // 0x00
-    CControllerState OldState;                            // 0x30
-    int16 SteeringLeftRightBuffer[PAD_DRUNK_BUFFER_SIZE]; // 0x60
-    int32 DrunkDrivingBufferUsed;                         // 0x74
-    CControllerState PCTempKeyState;                      // 0x78
-    CControllerState PCTempJoyState;                      // 0xa8
-    CControllerState PCTempMouseState;                    // 0xd8
-    uint8 Phase;                                          // 0x108
-    uint16 Mode;                                          // 0x10a
-    int16 ShakeDur;                                       // 0x10c
-    uint16 DisablePlayerControls;                         // 0x10e
-    uint8 ShakeFreq;                                      // 0x110
-    uint8 field_111[PAD_HORN_HISTORY_SIZE];               // 0x111: whether the horn was on, a frame each
-    uint8 field_116;                                      // 0x116: where in it this frame goes
-    uint8 JustOutOfFrontEnd;                              // 0x117
-    bool bApplyBrakes;                                    // 0x118
-    bool bDisablePlayerEnterCar;                          // 0x119
-    bool bDisablePlayerDuck;                              // 0x11a
-    bool bDisablePlayerFireWeapon;                        // 0x11b
-    bool bDisablePlayerFireWeaponWithL1;                  // 0x11c
-    bool bDisablePlayerCycleWeapon;                       // 0x11d
-    bool bDisablePlayerJump;                              // 0x11e
-    uint32 LastTimeTouched;                               // 0x120
-    int32 AverageWeapon;                                  // 0x124
-    int32 AverageEntries;                                 // 0x128
-    uint32 NoShakeBeforeThis;                             // 0x12c
-    uint8 NoShakeFreq;                                    // 0x130
+    CControllerState NewState;
+    CControllerState OldState;
+    int16 SteeringLeftRightBuffer[PAD_DRUNK_BUFFER_SIZE];
+    int32 DrunkDrivingBufferUsed;
+    CControllerState PCTempKeyState;
+    CControllerState PCTempJoyState;
+    CControllerState PCTempMouseState;
+    uint8 Phase;
+    uint16 Mode;
+    int16 ShakeDur;
+    uint16 DisablePlayerControls;
+    uint8 ShakeFreq;
+    uint8 field_111[PAD_HORN_HISTORY_SIZE];               // whether the horn was on, a frame each
+    uint8 field_116;                                      // where in it this frame goes
+    uint8 JustOutOfFrontEnd;
+    bool bApplyBrakes;
+    bool bDisablePlayerEnterCar;
+    bool bDisablePlayerDuck;
+    bool bDisablePlayerFireWeapon;
+    bool bDisablePlayerFireWeaponWithL1;
+    bool bDisablePlayerCycleWeapon;
+    bool bDisablePlayerJump;
+    uint32 LastTimeTouched;
+    int32 AverageWeapon;
+    int32 AverageEntries;
+    uint32 NoShakeBeforeThis;
+    uint8 NoShakeFreq;
     static CKeyboardState NewKeyState;
     static CKeyboardState OldKeyState;
     static CKeyboardState TempKeyState;
@@ -233,7 +231,6 @@ public:
     {
         return (NewKeyState.kNUMPAD_ENTER && !OldKeyState.kNUMPAD_ENTER) || (NewKeyState.kENTER && !OldKeyState.kENTER);
     }
-    // reads the keyboard state
     bool GetFunctionKeyJustDown(int FunctionKeyNumOneLess)
     {
         return NewKeyState.kFunc[FunctionKeyNumOneLess] && !OldKeyState.kFunc[FunctionKeyNumOneLess];
@@ -414,7 +411,6 @@ public:
     uint32 GetButtonJustDown();
     uint32 GetButtonJustUp();
     void ClearMouseHistory();
-    // take the ped and return the stick
     int16 AimWeaponLeftRight(CPed* pPed);
     int16 AimWeaponUpDown(CPed* pPed);
     int16 LookAroundLeftRight();
@@ -439,7 +435,6 @@ public:
     bool GetExitVehicle();
     bool ExitVehicleJustDown();
     int8 GetMeleeAttack(bool bAllAttacks = false);
-    // what it does isn't known yet
     int8 MeleeAttackJustDown(bool bAllAttacks = false);
     bool GetStoppie();
     static bool bInvertLook4Pad;
@@ -495,14 +490,12 @@ public:
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();
     bool GetAnaloguePadRight();
-    // reads the keyboard state
     bool GetEscapeJustDown()
     {
         if (NewKeyState.kESC && !OldKeyState.kESC)
             return true;
         return false;
     }
-    // read the keyboard state
     bool GetReturnJustUp()
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
@@ -645,9 +638,9 @@ public:
 extern CPad Pads[];
 
 // sa-mp: what its SetCursorMode patches out of the pad update
-extern bool gbPadKeyboardDisabled;      // UpdatePads' AffectPadFromKeyBoard call (0x541df5)
-extern bool gbPadMouseDisabled;         // UpdateMouse's device read (0x53f417)
-extern bool gbPadMousePointersDisabled; // UpdateMouse's movement and wheel stores (0x53f47a)
+extern bool gbPadKeyboardDisabled;      // UpdatePads' AffectPadFromKeyBoard call
+extern bool gbPadMouseDisabled;         // UpdateMouse's device read
+extern bool gbPadMousePointersDisabled; // UpdateMouse's movement and wheel stores
 
 // Pad.cpp's debug key test, which the renderers call
 void LittleTest();

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Buildings/IplStore.h"
@@ -35,8 +34,7 @@ struct CColDefAccelItem
     bool interior;
 };
 
-// CIplAccelItem::m_iActions: what loading the cache does for an IPL entity, in the order cacheIPLSection checks
-// them. Android's names, not the original's (unconfirmed)
+// CIplAccelItem::m_iActions: what loading the cache does for an IPL entity, in the order cacheIPLSection checks them
 #define IPLACTION_UNDERWATER 1    // the entity's bUnderwater, copied to its LOD (at m_iLodIndex) when it's the only child
 #define IPLACTION_SHARE_LOD_COL 2 // the LOD's model takes the model's collision instead of its own
 #define IPLACTION_LOD_DISTANCE 4  // a LOD model under a LOD with several children: its draw distance becomes 400
@@ -45,9 +43,7 @@ struct CColDefAccelItem
 #define IPL_LOD_CHILD_DRAW_DISTANCE 400.0f
 #define IPL_LOD_MIN_DRAW_DISTANCE 300.0f
 
-// the cache's fixed-size arrays. MAX_IPLDEFS is libGTASA's DWARF name, from an anonymous enum inside CColAccel (a
-// define here, as an enum constant would cost every including unit a symbol); the other two are Android's names, not
-// the original's (unconfirmed)
+// the cache's fixed-size arrays
 #define MAX_IPL_SECTIONS 64
 #define MAX_IPLDEFS 256 // the IPL pool's size (CIplStore)
 #define MAX_COL_DEFS 256

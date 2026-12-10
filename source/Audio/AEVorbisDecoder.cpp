@@ -1,13 +1,8 @@
-// PC only: the Ogg Vorbis decoder, for the radio's streams and the user's tracks, through vorbisfile. Android has
-// CAEMP3Decoder in its place. Written from the asm.
+// the Ogg Vorbis decoder, for the radio's streams and the user's tracks, through vorbisfile
 #include "AEVorbisDecoder.h"
 
 #include "AEDataStream.h"
 
-// PC only, so the original's layout is the evidence for this place: its constructor (5026b0) comes out after every
-// other function and `??_G` (502700) right after it, so the constructor was defined first, making the vtable's first
-// store, and waited on the four callbacks it takes the addresses of, defined after it
-// (docs/symptoms/2026-11-28-0533-cpx-a-g-that-waits-*)
 size_t vorbisReadCB(void* ptr, size_t size, size_t nmemb, void* datasource);
 int vorbisSeekCB(void* datasource, ogg_int64_t offset, int whence);
 int vorbisCloseCB(void* datasource);
@@ -97,7 +92,7 @@ int vorbisSeekCB(void* datasource, ogg_int64_t offset, int whence)
 }
 
 #pragma warning(disable : 4715)
-// the original returns nothing after the close: its result is what Close leaves in eax
+// no return after the close, as in the original: the result is whatever Close leaves
 int vorbisCloseCB(void* datasource)
 {
     if (!datasource)

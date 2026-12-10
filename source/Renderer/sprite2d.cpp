@@ -10,7 +10,6 @@
 
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h's constants at startup (855340, #383)
 #include "../Core/Camera.h"
 
 rw::RWDEVICE::Im2DVertex CSprite2d::maVertices[8];
@@ -161,8 +160,6 @@ void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, 
     rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, maVertices, 4);
 }
 
-// The bar's end and x + w are written out at each use, not kept in locals: cl keeps the common subexpressions in their own
-// slots and copies the bar's end into CMaths::Min's argument each time, as the original does
 #define BAR_END (x + (value * 0.01f) * w)
 // only the hud's bars draw bar charts: their border keeps the hud's aspect
 #define BORDER_HEIGHT ScreenSizeY(2.0f)
@@ -183,8 +180,6 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
 
     if (border)
     {
-        // ME (#3296): libGTASA's fBorderWidth is mobile's screen-scaled border, one width for all four edges
-        // (max(height / 448, 1), Android's text); PC's are 2 * height / 448 and 2 * width / 640 (rvn2, 2026-11-21)
         DrawRect(CRect(x, y, x + w, y + BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));
         DrawRect(CRect(x, y + h, x + w, y + h - BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));
         DrawRect(CRect(x, y, x + BORDER_WIDTH, y + h), CRGBA(0, 0, 0, c.alpha));
@@ -449,6 +444,3 @@ void CSprite2d::DrawRect(const CRect& Rectangle, const CRGBA& topleftrgba, const
 
     rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, maVertices, 4);
 }
-
-// Maths.h's DEGTORAD: libGTASA's row 969:16 puts the multiply and the divide in one column (was the pre-folded
-// `((x) * (PI / 180.0f))`, which has no divide; Android's body gives the same bytes)

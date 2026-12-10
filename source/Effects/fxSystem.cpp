@@ -14,7 +14,6 @@
 
 #include <new>
 #include <stdlib.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84b670-84b710, #383)
 #include "../Core/Camera.h"
 #include "../RwStuff/handy.h"
 #include "../Vehicles/handlingMgr.h"
@@ -64,7 +63,7 @@ int32 FxFrustumInfo_c::IsCollision(FxSphere_c* sphere)
 
     for (int32 i = 0; i < FX_NUM_FRUSTUM_PLANES; i++)
     {
-        // No bracket round the sum: libGTASA's row 152 puts the `+` at 45 and the `&` at 49, as `a + i & 3` does
+        // wraps the sum: + binds tighter than &
         int32 index = sphere->m_lastPlaneRejected + i & (FX_NUM_FRUSTUM_PLANES - 1);
 
         if (sphere->GetDistToPlane(&m_planes[index]) > sphere->m_radius)
@@ -436,7 +435,6 @@ bool FxSystem_c::Update(rw::Camera* camPtr, float deltaTime)
         }
         else if (m_playStatus == FX_STOPPED)
         {
-            // m_distToCam's test first (line 964: its load at column 8, the `&&` at 31)
             if (m_distToCam < cullDist && prevDistToCam >= cullDist)
             {
                 if (m_bpPtr->m_playMode == FX_PLAY_IN_RANGE)
@@ -512,8 +510,6 @@ int32 FxSystem_c::ForAllParticles(particleCB particleCB, void* userPtr)
 
 void FxSystem_c::UpdateBoundingBoxCB(Particle_c* prtPtr, int32 type, void** userPtr)
 {
-    // A switch with one case, as libGTASA's row 1085 shows: the compare at the keyword (:2), where an `if` puts it
-    // at the condition's start; the first test 4 lines down, one level deeper (a braced case)
     switch (type)
     {
         case 0:

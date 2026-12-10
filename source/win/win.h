@@ -1,18 +1,16 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 
-// RsGlobal.ps on PC. Android's has fullScreen and lastMousePos only: PC's has two more members before them, the first
-// the window CMenuManager::CentreMousePointer hands to ClientToScreen
+// RsGlobal.ps
 typedef struct
 {
-    void* m_field0;     // 0x0: the window (HWND)
-    void* m_field4;     // 0x4
-    rw::bool32 fullScreen;  // 0x8
-    rw::V2d lastMousePos; // 0xc
-    void* m_field1c;    // 0x14: the mouse's IDirectInputDevice8
-    void* m_field20;    // 0x18: the first pad's
-    void* m_field24;    // 0x1c: the second pad's
+    void* m_field0;     // the window (HWND)
+    void* m_field4;
+    rw::bool32 fullScreen;
+    rw::V2d lastMousePos;
+    void* m_field1c;    // non-null while the mouse is open
+    void* m_field20;    // the first pad's SDL_Gamepad
+    void* m_field24;    // the second pad's SDL_Gamepad
 } psGlobalType;
 
 #define PSGLOBAL(var) (((psGlobalType*)(RsGlobal.ps))->var)
@@ -22,12 +20,12 @@ extern psGlobalType PsGlobal;
 
 struct JoyStruct
 {
-    uint32 wDeviceID;      // 0x0
-    bool bJoyAttachedToPort; // 0x4
-    bool bZAxisPresent;      // 0x5
-    bool bZRotPresent;       // 0x6
-    uint32 wVendorID;      // 0x8
-    uint32 wProductID;     // 0xc
+    uint32 wDeviceID;
+    bool bJoyAttachedToPort;
+    bool bZAxisPresent;
+    bool bZRotPresent;
+    uint32 wVendorID;
+    uint32 wProductID;
 };
 
 class CJoySticks
@@ -35,7 +33,7 @@ class CJoySticks
 public:
     JoyStruct JoyStickNum[2];
     CJoySticks();
-    // its body is osw.cpp's, where libGTASA defines it (osw.cpp:315)
+    // its body is in osw.cpp
     void ClearJoyInfo(int JoyNumber);
 };
 

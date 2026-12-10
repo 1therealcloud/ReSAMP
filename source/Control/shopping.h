@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -50,7 +49,6 @@ public:
     static int32 GetPrice(uint32 key);
     static void Buy(uint32 key, int32 extraInfo);
     static const char* GetNameTag(uint32 key);
-    // inline: script10.cpp's copies are at shopping.h:95 and :96
     static int32 GetNumItemsInShop()
     {
         return ms_numItemsInShop;
@@ -66,7 +64,6 @@ public:
     static void RemoveLoadedShop();
     static void RemoveLoadedPrices();
     static int32 GetPriceSectionFromName(const char* pSectionName);
-    // inline: its users' copies are at shopping.h:103
     static const char* GetPriceSectionName(int32 i)
     {
         return ms_sectionNames[i];

@@ -7,13 +7,13 @@
 class CEntity;
 
 // gaShotInfo's shots at once (the area-effect weapons': flamethrower, spray can, extinguisher), and ms_afRandTable's
-// spread values. Real names unknown: Android has the literals
-#define MAX_SHOTS 100           // real name unknown
-#define NUM_SHOT_RAND_VALUES 20 // real name unknown
+// spread values
+#define MAX_SHOTS 100
+#define NUM_SHOT_RAND_VALUES 20
 // a shot's velocity's factor per time step (WEAPONINFO_SLOWSDOWN), and its radius's growth per time step
 // (WEAPONINFO_EXPANDS)
-#define SHOT_SLOW_DOWN_RATE 0.96f // real name unknown
-#define SHOT_EXPAND_RATE 0.075f   // real name unknown
+#define SHOT_SLOW_DOWN_RATE 0.96f
+#define SHOT_EXPAND_RATE 0.075f
 
 class CShotInfo
 {

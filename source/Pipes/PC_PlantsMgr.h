@@ -1,34 +1,30 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "../Renderer/color.h"
 
-// the triangle skip mask that processes every triangle (else only those whose index & 7 equals the mask) (name ours,
-// not the original's (unconfirmed))
+// the triangle skip mask that processes every triangle (else only those whose index & 7 equals the mask)
 #define PLANTMGR_PROCESS_ALL_TRIS 0xFAFAFAFA
-// the triangles are processed an eighth a frame: a triangle's index & this, against the frame's skip counter. Real name
-// unknown: Android has the literal
-#define PLANTMGR_TRI_SKIP_MASK 7 // real name unknown
+// the triangles are processed an eighth a frame: a triangle's index & this, against the frame's skip counter
+#define PLANTMGR_TRI_SKIP_MASK 7
 
 // CPlantMgr's arrays: the plant slots (each a list of close triangles, a texture set and a model set), the models and
-// textures of a set, the location triangles, the collision entity entries, and the plant types a triangle has. Real
-// names unknown: Android has the literals
-#define NUM_PLANT_SLOTS 4            // real name unknown
-#define NUM_PLANT_MODELS_PER_SET 4   // real name unknown
-#define NUM_PLANT_TEXTURES_PER_SET 4 // real name unknown
-#define MAX_NUM_PLANT_LOCTRIS 256    // real name unknown
-#define MAX_NUM_PLANT_COLENTRIES 40  // real name unknown
-#define NUM_PLANTS_PER_LOCTRI 3      // real name unknown; same as PLANTSURFPROP_NUM_PLANTS (PlantSurfPropMgr.h)
+// textures of a set, the location triangles, the collision entity entries, and the plant types a triangle has
+#define NUM_PLANT_SLOTS 4
+#define NUM_PLANT_MODELS_PER_SET 4
+#define NUM_PLANT_TEXTURES_PER_SET 4
+#define MAX_NUM_PLANT_LOCTRIS 256
+#define MAX_NUM_PLANT_COLENTRIES 40
+#define NUM_PLANTS_PER_LOCTRI 3 // same as PLANTSURFPROP_NUM_PLANTS (PlantSurfPropMgr.h)
 // CPlantMgr::Update: the entities within this of the camera get their collision cached, and their triangles within the
-// nearer distance get plants. Real names unknown
-#define PLANTMGR_COLENTITY_RANGE 340.0f                                                    // real name unknown
-#define PLANTMGR_LOCTRI_RANGE 100.0f                                                       // real name unknown
-#define PLANTMGR_COLENTITY_RANGE_SQR (PLANTMGR_COLENTITY_RANGE * PLANTMGR_COLENTITY_RANGE) // real name unknown
-#define PLANTMGR_LOCTRI_RANGE_SQR (PLANTMGR_LOCTRI_RANGE * PLANTMGR_LOCTRI_RANGE)          // real name unknown
-// LoadPlantsDat's fields on a line of plants.dat. Real name unknown
-#define NUM_PLANT_CONFIG_FIELDS 18 // real name unknown
+// nearer distance get plants
+#define PLANTMGR_COLENTITY_RANGE 340.0f
+#define PLANTMGR_LOCTRI_RANGE 100.0f
+#define PLANTMGR_COLENTITY_RANGE_SQR (PLANTMGR_COLENTITY_RANGE * PLANTMGR_COLENTITY_RANGE)
+#define PLANTMGR_LOCTRI_RANGE_SQR (PLANTMGR_LOCTRI_RANGE * PLANTMGR_LOCTRI_RANGE)
+// LoadPlantsDat's fields on a line of plants.dat
+#define NUM_PLANT_CONFIG_FIELDS 18
 
 class CAtomicModelInfo;
 class CEntity;
@@ -151,7 +147,6 @@ private:
                                                                  int32 colEndIndex);
     static CPlantColEntEntry* MoveColEntToList(CPlantColEntEntry** ppCurrentList, CPlantColEntEntry** ppNewList, CPlantColEntEntry* pEntry);
     static CPlantLocTri* MoveLocTriToList(CPlantLocTri** ppCurrentList, CPlantLocTri** ppNewList, CPlantLocTri* pTri);
-    // The inline bodies aren't in the DWARF; from their uses (PC_PlantsMgr.cpp)
     static void AdvanceCurrentScanCode()
     {
         m_scanCode++;

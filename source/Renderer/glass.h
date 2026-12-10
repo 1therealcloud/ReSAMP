@@ -10,52 +10,49 @@ class CPtrList;
 class CVector;
 class CVehicle;
 
-// the falling panes (CGlass::aGlassPanes) and the entities AskForObjectToBeRenderedInGlass can hold. Real names
-// unknown: Android has the literals
-#define NUM_GLASS_PANES 45    // real name unknown
-#define NUM_GLASS_ENTITIES 32 // real name unknown
-// a window breaks into this many triangles (CoorsWithTriangle, CentersWithTriangle). Real name unknown
-#define NUM_GLASS_PANE_TRIANGLES 5 // real name unknown
+// the falling panes (CGlass::aGlassPanes) and the entities AskForObjectToBeRenderedInGlass can hold
+#define NUM_GLASS_PANES 45
+#define NUM_GLASS_ENTITIES 32
+// a window breaks into this many triangles (CoorsWithTriangle, CentersWithTriangle)
+#define NUM_GLASS_PANE_TRIANGLES 5
 // CGlass::Render shares the temporary buffers out: the highlights from vertex 0 (index 0), the shattered panes from
-// these and the reflections from these. Real names unknown: Android has the literals
-#define GLASS_SHATTERED_FIRST_VERTEX 1024  // real name unknown
-#define GLASS_SHATTERED_FIRST_INDEX 2048   // real name unknown
-#define GLASS_REFLECTION_FIRST_VERTEX 1536 // real name unknown
-#define GLASS_REFLECTION_FIRST_INDEX 3072  // real name unknown
-// a falling pane's fall per time step: a car's windscreen and any other pane. Real names unknown
-#define GLASS_WINDSCREEN_PANE_GRAVITY 0.01f // real name unknown
-#define GLASS_PANE_GRAVITY 0.02f            // real name unknown
-// GeneratePanesForWindow makes no more than this many rows and columns of panes. Real name unknown
-#define GLASS_MAX_PANE_REPETITIONS 3 // real name unknown
-// SLOWLY_FROM_POINT: a pane falls this many ms per unit away from the point. Real name unknown
-#define GLASS_PANE_DELAY_PER_UNIT 100.0f // real name unknown
+// these and the reflections from these
+#define GLASS_SHATTERED_FIRST_VERTEX 1024
+#define GLASS_SHATTERED_FIRST_INDEX 2048
+#define GLASS_REFLECTION_FIRST_VERTEX 1536
+#define GLASS_REFLECTION_FIRST_INDEX 3072
+// a falling pane's fall per time step: a car's windscreen and any other pane
+#define GLASS_WINDSCREEN_PANE_GRAVITY 0.01f
+#define GLASS_PANE_GRAVITY 0.02f
+// GeneratePanesForWindow makes no more than this many rows and columns of panes
+#define GLASS_MAX_PANE_REPETITIONS 3
+// SLOWLY_FROM_POINT: a pane falls this many ms per unit away from the point
+#define GLASS_PANE_DELAY_PER_UNIT 100.0f
 // WindowRespondsToSoftCollision shatters a window hit harder than GLASS_SHATTER_SOFT_IMPULSE, and
 // WindowRespondsToCollision breaks one hit harder than GLASS_BREAK_ALL_AT_ONCE_IMPULSE all at once (otherwise slowly
-// from the point). Real names unknown
-#define GLASS_SHATTER_SOFT_IMPULSE 50.0f       // real name unknown
-#define GLASS_BREAK_ALL_AT_ONCE_IMPULSE 300.0f // real name unknown
-// WindowRespondsToExplosion: within BREAK_DIST the window breaks (with BREAK_IMPULSE), within SHATTER_DIST it
-// shatters. Real names unknown
-#define GLASS_EXPLOSION_BREAK_DIST 10.0f       // real name unknown
-#define GLASS_EXPLOSION_BREAK_IMPULSE 10000.0f // real name unknown
-#define GLASS_EXPLOSION_SHATTER_DIST 30.0f     // real name unknown
-// BreakGlassPhysically breaks a window at most once every this many ms. Real name unknown
-#define GLASS_BREAK_PHYSICALLY_INTERVAL 1000 // real name unknown
+// from the point)
+#define GLASS_SHATTER_SOFT_IMPULSE 50.0f
+#define GLASS_BREAK_ALL_AT_ONCE_IMPULSE 300.0f
+// WindowRespondsToExplosion: within BREAK_DIST the window breaks (with BREAK_IMPULSE), within SHATTER_DIST it shatters
+#define GLASS_EXPLOSION_BREAK_DIST 10.0f
+#define GLASS_EXPLOSION_BREAK_IMPULSE 10000.0f
+#define GLASS_EXPLOSION_SHATTER_DIST 30.0f
+// BreakGlassPhysically breaks a window at most once every this many ms
+#define GLASS_BREAK_PHYSICALLY_INTERVAL 1000
 
-// 0x70 bytes: CGlass::aGlassPanes steps 0x70 at a time
 class CFallingGlassPane
 {
 public:
-    CMatrix Matrix;              // 0x00
-    CVector MoveSpeed;           // 0x48
-    CVector Spin;                // 0x54
-    uint32 TimeOfActivation;     // 0x60
-    float GroundZ;               // 0x64
-    float ScaleShatteredTexture; // 0x68
-    uint8 TriangleType;          // 0x6c
-    bool Active;                 // 0x6d
-    bool bShattered;             // 0x6e
-    bool bWindScreen;            // 0x6f
+    CMatrix Matrix;
+    CVector MoveSpeed;
+    CVector Spin;
+    uint32 TimeOfActivation;
+    float GroundZ;
+    float ScaleShatteredTexture;
+    uint8 TriangleType;
+    bool Active;
+    bool bShattered;
+    bool bWindScreen;
     void Update();
     void Render();
 };
@@ -63,7 +60,7 @@ public:
 class CGlass
 {
 public:
-    // GeneratePanesForWindow's TypeOfAccident: the DWARF's anonymous enum in the class (glass.h:93)
+    // GeneratePanesForWindow's TypeOfAccident
     enum
     {
         ALL_AT_ONCE,
@@ -81,7 +78,6 @@ public:
     static void GeneratePanesForWindow(uint32 TypeOfAccident, CVector BaseCoors, CVector UpVec, CVector SideVec, CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
                                        bool bShattered, bool bExplosion, int32 NumberMultiplier, bool bArgWindScreen);
     static void AskForObjectToBeRenderedInGlass(CEntity* pEntity);
-    // libGTASA's DWARF declares this (glass.h:116); no libGTASA unit defines it
     static void RenderEntityInGlass(CEntity*);
     static bool GlassObjectKeepsOwnModel(CEntity* pEntity);
     static uint8 CalcAlphaWithNormal(CVector* pNormal);
@@ -113,7 +109,6 @@ inline bool CGlass::IsObjectGlass(CEntity* pEntity)
 
 inline bool CGlass::GlassObjectKeepsOwnModel(CEntity* pEntity)
 {
-    // the DWARF's local (glass.h:139), Android's form
     CAtomicModelInfo* pModel = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex());
     return pModel->GetIsArtistGlass();
 }

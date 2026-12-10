@@ -13,8 +13,6 @@ CArchiveFS* g_pArchive;
 // reading the archive's stream at once
 static SDL_Mutex* s_pArchiveMutex;
 
-//------------------------------------
-
 bool ArchiveLoad()
 {
     if (g_pArchive)
@@ -36,8 +34,6 @@ bool ArchiveLoad()
     return true;
 }
 
-//------------------------------------
-
 void ArchiveUnload()
 {
     if (!g_pArchive)
@@ -49,8 +45,6 @@ void ArchiveUnload()
     SDL_DestroyMutex(s_pArchiveMutex);
     s_pArchiveMutex = NULL;
 }
-
-//------------------------------------
 
 // ArchiveFileNameOnly: the part after the last slash or backslash, the path's trailing space dropped. deviation: into
 // a buffer, the original cut the space off the caller's string
@@ -69,8 +63,6 @@ static const char* ArchiveFileNameOnly(const char* path, char* buffer, size_t si
     return name;
 }
 
-//------------------------------------
-
 AFS_FILE_INDEX ArchiveFindFile(const char* path)
 {
     if (!g_pArchive || !path || !path[0])
@@ -84,8 +76,6 @@ AFS_FILE_INDEX ArchiveFindFile(const char* path)
     SDL_UnlockMutex(s_pArchiveMutex);
     return index;
 }
-
-//------------------------------------
 
 static const BYTE* ArchiveGetIndexData(AFS_FILE_INDEX index, DWORD* pdwSize)
 {
@@ -102,14 +92,10 @@ static const BYTE* ArchiveGetIndexData(AFS_FILE_INDEX index, DWORD* pdwSize)
     return pbData;
 }
 
-//------------------------------------
-
 const BYTE* ArchiveGetFile(const char* path, DWORD* pdwSize)
 {
     return ArchiveGetIndexData(ArchiveFindFile(path), pdwSize);
 }
-
-//------------------------------------
 
 const BYTE* ArchiveGetFile(DWORD dwFileHash, DWORD* pdwSize)
 {
@@ -122,14 +108,10 @@ const BYTE* ArchiveGetFile(DWORD dwFileHash, DWORD* pdwSize)
     return ArchiveGetIndexData(index, pdwSize);
 }
 
-//------------------------------------
-
 static bool ArchiveIsReadMode(const char* mode)
 {
     return mode && mode[0] == 'r' && !strchr(mode, '+');
 }
-
-//------------------------------------
 
 FILE* ArchiveFOpen(const char* path, const char* mode)
 {
@@ -145,8 +127,6 @@ FILE* ArchiveFOpen(const char* path, const char* mode)
     }
     return PlatFOpen(path, mode);
 }
-
-//------------------------------------
 
 SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode)
 {

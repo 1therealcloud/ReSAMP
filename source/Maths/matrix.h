@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -14,8 +13,8 @@ public:
     float xy, yy, zy, pad2; // forward
     float xz, yz, zz, pad3; // up
     float tx, ty, tz, pad4; // translation
-    rw::Matrix* m_pRwMat;     // 0x40
-    uint32 m_owner;         // 0x44
+    rw::Matrix* m_pRwMat;
+    uint32 m_owner;
 
     CMatrix()
     {
@@ -23,8 +22,7 @@ public:
         m_owner = false;
     }
     CMatrix(const CMatrix&);
-    // the default lets ProcessCommands1900To1999 pass an RwMatrix * to SetMatrix: an implicit conversion's temporary is
-    // pushed with `lea` after its constructor, as the original's are, where `CMatrix(m, false)` pushes the constructor's eax
+    // the default lets ProcessCommands1900To1999 pass an RwMatrix * to SetMatrix
     CMatrix(rw::Matrix*, bool = false);
     explicit CMatrix(float s)
     {
@@ -96,10 +94,6 @@ public:
     void SetRotate(float ax, float ay, float az);
     void SetRotate(const CQuaternion& q);
 
-    // Loops over the three axes (right, forward, up), scaling each one's x, y and z. The row index steps by 4 up to 12,
-    // as C3dMarkers::DirectionArrowsDraw's inlined copies count it ([esp + eax*4 + 0x40]); a loop over i < 3 with
-    // i * 4 unrolls, and an inner loop over the columns walks a pointer with a down-counter there. The original's
-    // out-of-line copy (459350) comes out the same either way
     void Scale(float s)
     {
         for (int32 i = 0; i < 12; i += 4)
@@ -109,7 +103,7 @@ public:
             (&xx)[i + 2] *= s;
         }
     }
-    // Scale(float)'s loop, one factor per column: the original's copy (5a2e60) counts the rows down
+    // Scale(float)'s loop, one factor per column
     void Scale(float sx, float sy, float sz)
     {
         for (int32 i = 0; i < 12; i += 4)
@@ -120,7 +114,6 @@ public:
         }
     }
 
-    // inline, defined after the class (see below)
     void Translate(float tx, float ty, float tz);
     void Translate(const CVector& v)
     {
@@ -157,16 +150,12 @@ CMatrix operator*(const CMatrix& m1, const CMatrix& m2);
 CMatrix operator+(const CMatrix& m1, const CMatrix& m2);
 CVector operator*(const CMatrix& m, const CVector& v);
 
-// inline: C3dMarkers::DirectionArrowsDraw calls operator* and operator= in its place
 inline CMatrix& CMatrix::operator*=(const CMatrix& m)
 {
     *this = *this * m;
     return *this;
 }
 
-// after the class, where libGTASA's DWARF has it (matrix.h:242). The in-class Translate(const CVector &) calls it before
-// its body, so cl 13 compiles that one, and every caller, at the end of the unit (#3750: CQuadBike::PreRender waits in
-// the original)
 inline void CMatrix::Translate(float tx, float ty, float tz)
 {
     this->tx += tx;

@@ -2,7 +2,6 @@
 #include "../Maths/Maths.h"
 #include "FurnitureManager.h"
 #include "Interior.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f500-84f5a0, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
@@ -10,7 +9,6 @@ void Interior_c::FurnishKitchen()
 {
     SetTilesStatus(m_box->m_door - 1, 0, 2, 1, TILE_DOORWAY, false);
 
-    // the DWARF gives bottom 0 (and left 1); where the original uses bottom is unconfirmed
     int32 bottom = 0;
     int32 top = m_box->m_depth - 2;
 

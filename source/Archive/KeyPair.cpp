@@ -16,16 +16,10 @@
 #define KEYPAIR_RSA1_MAGIC 0x31415352
 #define KEYPAIR_BLOB_HEADER_SIZE 20
 
-//------------------------------------
-
-//------------------------------------
-
 static DWORD KeyPairReadDword(const BYTE* pbData)
 {
     return pbData[0] | ((DWORD)pbData[1] << 8) | ((DWORD)pbData[2] << 16) | ((DWORD)pbData[3] << 24);
 }
-
-//------------------------------------
 
 CKeyPair::CKeyPair(CCryptoContext* pContext)
 {
@@ -34,24 +28,18 @@ CKeyPair::CKeyPair(CCryptoContext* pContext)
     m_dwModulusSize = 0;
 }
 
-//------------------------------------
-
 CKeyPair::~CKeyPair(void)
 {
     if (m_bLoaded)
         ReleaseKey();
 }
-//------------------------------------
 
 void CKeyPair::ReleaseKey()
 {
-    // Destroy the key pair
     m_bLoaded = false;
     m_dwPubExp = 0;
     m_dwModulusSize = 0;
 }
-
-//------------------------------------
 
 void CKeyPair::LoadFromMemory(DWORD dwPubKeySize, BYTE* pbPubKeyBlob, BYTE bytXORKey)
 {
@@ -69,9 +57,7 @@ void CKeyPair::LoadFromMemory(DWORD dwPubKeySize, BYTE* pbPubKeyBlob, BYTE bytXO
         pbKeyBlob = pbPubKeyBlob;
     }
 
-    // Import the key
     // deviation: the blob is read here in place of CryptImportKey, a blob that isn't an rsa public key loads nothing
-    // (the original's import failed silently too, and its verify then failed)
     if (m_bLoaded)
         ReleaseKey();
     if (dwPubKeySize >= KEYPAIR_BLOB_HEADER_SIZE && pbKeyBlob[0] == KEYPAIR_PUBLICKEYBLOB && KeyPairReadDword(pbKeyBlob + 8) == KEYPAIR_RSA1_MAGIC)
@@ -86,11 +72,8 @@ void CKeyPair::LoadFromMemory(DWORD dwPubKeySize, BYTE* pbPubKeyBlob, BYTE bytXO
         }
     }
 
-    // Clean up
     if (bytXORKey != 0)
     {
         delete[] pbKeyBlob;
     }
 }
-
-//------------------------------------

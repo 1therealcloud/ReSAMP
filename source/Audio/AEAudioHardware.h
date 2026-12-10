@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -16,11 +15,9 @@ class CAEStreamingChannel;
 class CAETrackLoader;
 class CVector;
 
-// real name unknown: named from its use in CAEAudioHardware::PlaySound and RescaleChannelVolumes, the bits of
-// m_nRequestedChannelSoundFlagsList: CAESoundManager::Service ORs them from the CAESound getters of the same names
-// (Android has the numbers; was 0x1, 0x2, 0x4, 0x8, 0x10, 0x40, 0x80 and 0x200; 0x100, GetForcedFront's, is never
-// tested). AE_CHANNEL_STREAM, which picks the stream fader, is set only by the track managers' SetChannelFlags and
-// Initialise's streaming channel (was 0x20)
+// the bits of m_nRequestedChannelSoundFlagsList: CAESoundManager::Service ORs them from the CAESound getters of
+// the same names. AE_CHANNEL_STREAM, which picks the stream fader, is set only by the track managers'
+// SetChannelFlags and Initialise's streaming channel
 #define AE_CHANNEL_FRONT_END 0x1
 #define AE_CHANNEL_UNCOMPRESSABLE 0x2
 #define AE_CHANNEL_UNDUCKABLE 0x4
@@ -30,48 +27,45 @@ class CVector;
 #define AE_CHANNEL_ROLLED_OFF 0x40
 #define AE_CHANNEL_SMOOTH_DUCKING 0x80
 
-// Android's members, with this build's 64 channels where Android has 30. The original's DirectSound members are gone:
-// the channels play through the mixer (AEAudioMixer.h)
+// 64 channels, playing through the mixer (AEAudioMixer.h)
 class CAEAudioHardware
 {
 public:
-    bool m_bInitialised; // 0x000
+    bool m_bInitialised;
 private:
-    bool m_bEffectsLoadingDisabled;                       // 0x001
-    bool m_bLoudestFrontendSoundWasSmoothDucking;         // 0x002
-    bool m_bLoudestOverallSoundWasSmoothDucking;          // 0x003
-    bool m_bHardwareMixing;                               // 0x004
-    int16 m_nRequestedChannelSoundFlagsList[64];          // 0x006
-    uint16 m_nAvailableChannels;                          // 0x088
-    uint16 m_nNumAudioChannels;                           // 0x08a
-    uint16 m_ClientChannelAllocationList[64];             // 0x08c
-    float m_fRequestedChannelVolumeList[64];              // 0x10c
-    float m_fLinearChannelVolumeList[64];                 // 0x20c
-    float m_fRequestedChannelFrequencyScalingFactors[64]; // 0x30c
-    float m_fMusicMasterScalingFactor;                    // 0x40c
-    float m_fEffectsMasterScalingFactor;                  // 0x410
-    float m_fMusicFaderScalingFactor;                     // 0x414
-    float m_fEffectsFaderScalingFactor;                   // 0x418
-    float m_fStreamFaderScalingFactor;                    // 0x41c
-    float m_fNonStreamFaderScalingFactor;                 // 0x420
-    float m_fLoudestFrontendSoundVolumeLastFrame;         // 0x424
-    float m_fLoudestOverallSoundVolumeLastFrame;          // 0x428
-    tVirtualChannelSettings m_VirtualChannelSettings;     // 0x42c
-    int16 m_VirtualChannelLoopTimes[300];                 // 0x8dc
-    int16 m_VirtualChannelSoundLengths[300];              // 0xb34
-    CAEMP3BankLoader* m_pBankLoader;                      // 0xd8c
-    CAETrackLoader* m_pTrackLoader;                       // 0xd90
-    // deviation: no DirectSound device (0xda0), speaker config (0xda4), EAX state (0xda8), caps (0xdac) or 3D
-    // listener (0xe0c): the mixer's device is AEAudioMixer, and EAX's reverb is dropped
-    CAEStreamingChannel* m_pStreamingChannel;      // 0xe04
-    CAEStreamThread m_streamThread;                // 0xe08
-    CAEAudioChannel* m_pPhysicalAudioChannels[64]; // 0xe58
-    int8 m_cTrackFlags;                            // 0x1004
+    bool m_bEffectsLoadingDisabled;
+    bool m_bLoudestFrontendSoundWasSmoothDucking;
+    bool m_bLoudestOverallSoundWasSmoothDucking;
+    bool m_bHardwareMixing;
+    int16 m_nRequestedChannelSoundFlagsList[64];
+    uint16 m_nAvailableChannels;
+    uint16 m_nNumAudioChannels;
+    uint16 m_ClientChannelAllocationList[64];
+    float m_fRequestedChannelVolumeList[64];
+    float m_fLinearChannelVolumeList[64];
+    float m_fRequestedChannelFrequencyScalingFactors[64];
+    float m_fMusicMasterScalingFactor;
+    float m_fEffectsMasterScalingFactor;
+    float m_fMusicFaderScalingFactor;
+    float m_fEffectsFaderScalingFactor;
+    float m_fStreamFaderScalingFactor;
+    float m_fNonStreamFaderScalingFactor;
+    float m_fLoudestFrontendSoundVolumeLastFrame;
+    float m_fLoudestOverallSoundVolumeLastFrame;
+    tVirtualChannelSettings m_VirtualChannelSettings;
+    int16 m_VirtualChannelLoopTimes[300];
+    int16 m_VirtualChannelSoundLengths[300];
+    CAEMP3BankLoader* m_pBankLoader;
+    CAETrackLoader* m_pTrackLoader;
+    // deviation: no DirectSound device, speaker config, EAX state, caps or 3D listener: the mixer's device is
+    // AEAudioMixer, and EAX's reverb is dropped
+    CAEStreamingChannel* m_pStreamingChannel;
+    CAEStreamThread m_streamThread;
+    CAEAudioChannel* m_pPhysicalAudioChannels[64];
+    int8 m_cTrackFlags;
 
 public:
     CAEAudioHardware();
-    // libGTASA's DWARF declares it right after the constructor (AEAudioHardware.h:251-252), and Android's has this
-    // body. AEAudioHardwarePC.obj's copy at 4d83a0 comes where this header is parsed, after AETrackLoader.h's copies
     ~CAEAudioHardware() {}
     bool Initialise();
     void Service();
@@ -126,8 +120,8 @@ public:
     bool IsInitialised();
     bool IsStreamingFromDVD();
     char GetDVDDriveLetter();
-    // deviation: no GetEAXState, InitialisePrimaryBuffer, InitialiseEAX or UpdateReverbEnvironment (sub_4D7880,
-    // sub_4d9640, sub_4d8490): the mixer's device is opened in Initialise, and EAX's reverb is dropped
+    // deviation: no GetEAXState, InitialisePrimaryBuffer, InitialiseEAX or UpdateReverbEnvironment: the mixer's
+    // device is opened in Initialise, and EAX's reverb is dropped
 
 private:
     void RescaleChannelVolumes();

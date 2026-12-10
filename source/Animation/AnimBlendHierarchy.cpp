@@ -8,9 +8,6 @@ CAnimBlendHierarchy::CAnimBlendHierarchy() :
     m_NumSequences(0), m_pSequences(NULL), m_bIsCompressed(false), m_animBlock(-1), m_bRunCompressed(false), m_fTotalTime(0.0f), m_pLink(NULL)
 {}
 
-// Android's order (AnimBlendHierarchy.cpp:17-22, 110): the destructor and Shutdown call RemoveAnimSequences, defined
-// later and held itself by its delete[] (CAnimBlendSequence's vector deleting destructor comes out after
-// GetSequenceBlock, at 4cf590), so they come out a pass after it, at the end, as the original's 4cf8e0-4cf980
 CAnimBlendHierarchy::~CAnimBlendHierarchy()
 {
     RemoveAnimSequences();

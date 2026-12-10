@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -363,7 +362,6 @@ public:
     }
 };
 
-// 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it
 class CTaskComplexSequence : public CTaskComplex
 {
 public:
@@ -574,10 +572,10 @@ public:
 
 class CTaskComplexUseMobilePhone : public CTaskComplex
 {
-    int m_iDuration;    // 0xc
-    CTaskTimer m_timer; // 0x10
-    bool m_bIsAborting; // 0x1c
-    bool m_bQuit;       // 0x1d
+    int m_iDuration;
+    CTaskTimer m_timer;
+    bool m_bIsAborting;
+    bool m_bQuit;
 public:
     CTaskComplexUseMobilePhone(const int);
     virtual ~CTaskComplexUseMobilePhone();

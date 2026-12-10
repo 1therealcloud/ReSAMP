@@ -2,40 +2,38 @@
 
 #include "../Core/dma.h"
 
-// Real names unknown for the defines below: Android has the literals, and libGTASA's DWARF has no constants for them.
-
 // the menus that can be open at once (MenuInUse's size), a menu's columns and items, the length of an item's and a
 // header's GXT key, a car colour grid's columns and colours, and the "none" that CheckForAccept and CheckForSelected
 // return for a menu that isn't open (CurrentOptionInUse until an item is accepted; Process takes it for all menus)
-#define MAX_NUM_MENUS 2          // real name unknown
-#define MAX_MENU_COLUMNS 4       // real name unknown
-#define MAX_MENU_ITEMS 12        // real name unknown
-#define MENU_ITEM_TEXT_LENGTH 10 // real name unknown
-#define MAX_GRID_COLUMNS 8       // real name unknown
-#define NUM_GRID_CAR_COLOURS 64  // real name unknown
-#define MENU_NONE (-99)          // real name unknown
+#define MAX_NUM_MENUS 2
+#define MAX_MENU_COLUMNS 4
+#define MAX_MENU_ITEMS 12
+#define MENU_ITEM_TEXT_LENGTH 10
+#define MAX_GRID_COLUMNS 8
+#define NUM_GRID_CAR_COLOURS 64
+#define MENU_NONE (-99)
 
 // the menus' drawing, on the 640 x 448 screen: a menu that isn't selected is faded by MENU_UNSELECTED_FADE; the border
 // is MENU_BORDER_EXTRA_WIDTH wider than the columns and MENU_BORDER_EXTRA_HEIGHT (or
 // MENU_BORDER_EXTRA_HEIGHT_HEADERS with column headers) taller than the rows, MENU_ROW_HEIGHT each, which start
 // MENU_FIRST_ROW_Y (or MENU_FIRST_ROW_Y_HEADERS) down, below the headers at MENU_HEADER_Y; the text is
 // MENU_TEXT_X_OFFSET in, at MENU_TEXT_SCALE, shrunk by MENU_TEXT_SCALE_STEP until it fits its column
-#define MENU_UNSELECTED_FADE 120            // real name unknown
-#define MENU_BORDER_EXTRA_WIDTH 20.0f       // real name unknown
-#define MENU_BORDER_EXTRA_HEIGHT 50         // real name unknown
-#define MENU_BORDER_EXTRA_HEIGHT_HEADERS 70 // real name unknown
-#define MENU_ROW_HEIGHT 16.0f               // real name unknown
-#define MENU_FIRST_ROW_Y 20.0f              // real name unknown
-#define MENU_FIRST_ROW_Y_HEADERS 40.0f      // real name unknown
-#define MENU_HEADER_Y 20.0f                 // real name unknown
-#define MENU_TEXT_X_OFFSET 10.0f            // real name unknown
-#define MENU_TEXT_SCALE 0.52f               // real name unknown
-#define MENU_TEXT_SCALE_STEP 0.05f          // real name unknown
+#define MENU_UNSELECTED_FADE 120
+#define MENU_BORDER_EXTRA_WIDTH 20.0f
+#define MENU_BORDER_EXTRA_HEIGHT 50
+#define MENU_BORDER_EXTRA_HEIGHT_HEADERS 70
+#define MENU_ROW_HEIGHT 16.0f
+#define MENU_FIRST_ROW_Y 20.0f
+#define MENU_FIRST_ROW_Y_HEADERS 40.0f
+#define MENU_HEADER_Y 20.0f
+#define MENU_TEXT_X_OFFSET 10.0f
+#define MENU_TEXT_SCALE 0.52f
+#define MENU_TEXT_SCALE_STEP 0.05f
 
 // a car colour grid: each colour's swatch is inset GRID_SWATCH_INSET in its cell, and FillGridWithCarColours skips a
 // colour within CAR_COLOUR_MATCH_RANGE (each of red, green and blue) of one already in the grid
-#define GRID_SWATCH_INSET 3.0f    // real name unknown
-#define CAR_COLOUR_MATCH_RANGE 15 // real name unknown
+#define GRID_SWATCH_INSET 3.0f
+#define CAR_COLOUR_MATCH_RANGE 15
 
 class CSelectableMenu
 {
@@ -63,7 +61,7 @@ public:
     int8 CurrentOptionInUse;
 };
 
-// CSelectableMenu::type's values (CMenuSystem::CreateNewMenu's type): the DWARF's anonymous enum (menusystem.h:28)
+// CSelectableMenu::type's values (CMenuSystem::CreateNewMenu's type)
 enum
 {
     MENU_TYPE_STANDARD,

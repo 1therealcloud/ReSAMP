@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../skeleton/skeleton.h"
@@ -181,14 +180,14 @@ enum eContSetOrder
 
 const int NUM_OR_ORDER_STATES = 5;
 const int MAX_WAYS_OF_CONTROL = 4;
-const int MAX_NO_POSSIBLE_BUTTON_RESPONSES = 17; // Android's; libGTASA's DWARF const variable (controllerconfig.h:310)
+const int MAX_NO_POSSIBLE_BUTTON_RESPONSES = 17;
 
 // the length of a controller action's name, in GXT characters (m_arrControllerActionName's rows)
-#define CONTROLLER_ACTION_NAME_LEN 40 // real name unknown
-// PC only: the one joypad (by its DirectInput vendor and product ids) whose face buttons InitDefaultControlConfigJoyPad
+#define CONTROLLER_ACTION_NAME_LEN 40
+// the one joypad (by its DirectInput vendor and product ids) whose face buttons InitDefaultControlConfigJoyPad
 // and UpdateJoyInConfigMenus_ButtonDown/Up number another way
-#define CONTROLLER_SPECIAL_JOY_VENDOR_ID 0x3427  // real name unknown
-#define CONTROLLER_SPECIAL_JOY_PRODUCT_ID 0x1190 // real name unknown
+#define CONTROLLER_SPECIAL_JOY_VENDOR_ID 0x3427
+#define CONTROLLER_SPECIAL_JOY_PRODUCT_ID 0x1190
 
 enum eJOY_BUTTONS
 {
@@ -311,5 +310,4 @@ protected:
     bool GetIsKeyBlank(int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
 };
 
-// defined in ControllerConfig.cpp
 extern CControllerConfigManager ControlsManager;

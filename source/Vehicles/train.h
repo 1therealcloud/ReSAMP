@@ -24,8 +24,6 @@ public:
     {
         bLightingHasBeenCalculated = false;
     }
-    // No casts in the setters: libGTASA's train.h:44-46 (:57/:63/:65/:70) and :51 (:103/:105/:112) put the member, `=`,
-    // the operand and the `*` where `CoorX = Coor * 8.0f;` has them, at one offset per line
     void SetCoorsX(float Coor)
     {
         CoorX = Coor * 8.0f;
@@ -65,7 +63,7 @@ public:
     uint8 GetLightingFromCollision();
 };
 
-// The track files InitTrains reads, one per track
+// the track files InitTrains reads, one per track
 enum
 {
     TTYPE_MAIN,
@@ -75,7 +73,7 @@ enum
     TTYPE_NUMBEROFTHEM,
 };
 
-// the train configurations (TrainConfigs) and the carriages one can have, and the buffer a track file is read into. Real names unknown: Android has the literals
+// the train configurations (TrainConfigs) and the carriages one can have, and the buffer a track file is read into
 #define NUM_TRAIN_CONFIGS 16
 #define MAX_TRAIN_CARRIAGES 16
 #define TRAIN_TRACK_FILE_BUFFER_SIZE 46384
@@ -117,7 +115,7 @@ public:
     rw::Frame* m_aTrainNodes[17]; // 0x664
 
     CTrain(int, uint8);
-    // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round
+    // the virtuals are in the original's vtable order (MSVC puts each overload pair the other way round)
     virtual ~CTrain();
     virtual void SetModelIndex(uint32 index);
     virtual void ProcessControl();

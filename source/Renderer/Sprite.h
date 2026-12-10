@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -11,8 +10,7 @@
 #define TEMPBUFFERINDEXSIZE 4096
 // the 2D half is 1536 vertices; CSprite2d's buffer is full at 1532
 #define TEMPBUFFER2DVERTSIZE 1536
-// CSprite's buffered quads: CheckSpriteBufferLoad flushes at this many (a quad is 4 vertices and 6 indices). Real name
-// unknown
+// CSprite's buffered quads: CheckSpriteBufferLoad flushes at this many (a quad is 4 vertices and 6 indices)
 #define MAX_SPRITES_IN_BUFFER 384
 
 typedef struct
@@ -42,7 +40,7 @@ public:
     static bool CalcScreenCoors(const rw::V3d& In, rw::V3d* pResult, float* pScaleX, float* pScaleY, bool ClipFarPlane, bool ClipNearPlane);
     static void RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ, uint8 Alpha,
                                    bool FlipU,
-                                   bool FlipV); // no uvPad1 and uvPad2 here: CClouds::Render pushes two arguments fewer
+                                   bool FlipV);
     static void RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float ScreenX2, float ScreenY2, float ScreenX3, float ScreenY3, float ScreenZ, uint8 R, uint8 G,
                                             uint8 B, int16 Intensity16, float RecipZ, uint8 Alpha);
     static void RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ,

@@ -1,9 +1,8 @@
 #include "WeaponInfo.h"
 
-#include "../Core/Entity.h" // as Android's (TweakFloat's: libGTASA's DWARF has the typedef from Entity.h here)
+#include "../Core/Entity.h"
 
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855d50-855df0, #383)
 #include "../Core/Camera.h"
 #include "../Core/Stats.h"
 #include "../Vehicles/handlingMgr.h"
@@ -24,8 +23,6 @@ char* CWeaponInfo::ms_aWeaponNames[] = {
 
 void CWeaponInfo::Shutdown() {}
 
-// An if chain where libGTASA has a switch (its tbb on 128): PC's compares each jump past their arm, and under cl 13 any
-// switch on the four skill levels is a jump table, so PC's text isn't mobile's switch (docs/symptoms 2026-11-21-0448)
 CWeaponInfo* CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel)
 {
     // the skill levels' entries follow the standard ones: poor, pro and special for the 11 weapons from the pistol
@@ -43,10 +40,8 @@ CWeaponInfo* CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel
     return &aWeaponInfo[WeaponTypeSlot];
 }
 
-// The switch has no default, so nWeaponIndex has no value there (no weapon in the range reaches it): cl gives the undefined
-// value WeaponType's argument slot, and the dead default's return reloads it (mov eax, [esp + 4]). With
-// `default: nWeaponIndex = WeaponType;` cl switches on a copy in ecx and shares the else's return (40 bytes). The skill
-// stats are from the pistol's (69): the TEC9 uses the micro uzi's and the country rifle the sniper rifle's
+// no default: no weapon in the range reaches it. The skill stats are from the pistol's (69): the TEC9 uses the micro
+// uzi's and the country rifle the sniper rifle's
 int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
 {
     if (WeaponType < WEAPONTYPE_PISTOL || WeaponType > WEAPONTYPE_TEC9)
@@ -83,9 +78,6 @@ eWeaponType CWeaponInfo::FindWeaponType(const char* pString)
     return WEAPONTYPE_UNARMED;
 }
 
-// 0x872CE8: 0.04f, this file's own .rdata apart from the pool of literals, whose copy elsewhere is 0x858CEC. libGTASA's
-// DWARF has it as a TweakFloat of this file (no DW_AT_external) at 189, right before GetTargetHeadRange (191), as Android's
-// text spells it
 static TweakFloat HEAD_RANGE_MULT = 0.04f;
 
 float CWeaponInfo::GetTargetHeadRange()
@@ -97,7 +89,6 @@ int32 CWeaponInfo::GetWeaponReloadTime()
 {
     if (IsWeaponFlagSet(WEAPONINFO_RELOAD))
     {
-        // the rows can't tell this `else return 1000;` from an else-less `return 1000;` and a blank line (sel)
         if (IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
             return WEAPON_TWIN_PISTOL_RELOAD_TIME;
         else
@@ -107,10 +98,6 @@ int32 CWeaponInfo::GetWeaponReloadTime()
         return WEAPON_RELOAD_TIME;
     else
     {
-        // The original's DWARF has this local, as nMaxReloadSampleTime (WeaponInfo.cpp:209), in a lexical block, and one
-        // inlined call per test on every other line (210, 212, 214, 216): an else-if chain storing into it, not
-        // Android's returns. Its tests sit one tab deeper than the `if(` / `else if(` tests at 198:5 and 205:10
-        // (210:6, 212:11), so the chain is in the block; the rows can't tell `else {` from a bare `{`
         int32 nMaxReloadSampleTime = WEAPON_MIN_RELOAD_TIME;
         if (GetReloadSampleTimeA(false) + WEAPON_RELOAD_SAMPLE_MARGIN > nMaxReloadSampleTime)
             nMaxReloadSampleTime = GetReloadSampleTimeA(false) + WEAPON_RELOAD_SAMPLE_MARGIN;

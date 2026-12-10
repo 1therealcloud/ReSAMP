@@ -1,20 +1,16 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 // for gtaTranslateShiftKey's RsKeyCodes
 #include "../skeleton/skeleton.h"
 
-// PC only, not in Android's source: the name is the asm's label at 0x746070
 bool isForegroundWindow();
 
-// PC only, not in Android: the names are the asm's labels
 class CGamma
 {
 public:
-    int32 m_field0; // 0x0: whether the device can do it
-    float m_field4; // 0x4
-    float m_field8; // 0x8: the last gamma set
-    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives
+    int32 m_field0; // whether the device can do it
+    float m_field4;
+    float m_field8; // the last gamma set
     CGamma();
     ~CGamma();
     void init();
@@ -23,12 +19,11 @@ public:
 extern CGamma GammaTable;
 
 // osw.cpp's globals that other units read (PsGlobal and AllValidWinJoys are in win.h, with their types)
-// libGTASA's int PC_Scratch[16384]; PC's is 16384 bytes (osw.cpp)
+// 16384 bytes
 extern int32 PC_Scratch[4096];
 extern uint32 gGameState;                   // GameState.h's values
 
-// osw.cpp's functions that other units call. PC only, not in Android's source: the names are the asm's labels.
-// DirectInput's types aren't needed here: an HRESULT is a long
+// osw.cpp's functions that other units call
 char* InitUserDirectories();
 // it only jumps to RwEngineGetNumVideoModes
 int32 j__RwEngineGetNumVideoModes();

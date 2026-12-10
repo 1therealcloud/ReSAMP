@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimManagerData.h"
@@ -32,7 +31,7 @@ public:
     ~CRideAnimData();
 };
 
-// who created the vehicle (anonymous in the DWARF, Vehicle.h:109)
+// who created the vehicle
 enum
 {
     UNUSED_VEHICLE,
@@ -96,7 +95,7 @@ enum eOrdnanceType
     ORDNANCE_TYPE_SECONDARY,
 };
 
-// CVehicle::m_SelectedWeapon (the DWARF's anonymous enum, Vehicle.h:165)
+// CVehicle::m_SelectedWeapon
 enum
 {
     SELECTEDWEAPON_NONE,
@@ -106,7 +105,7 @@ enum
     SELECTEDWEAPON_MISSILES,
 };
 
-// CVehicle::WinchType, the DWARF's anonymous enum (Vehicle.h:156)
+// CVehicle::WinchType
 enum
 {
     WINCHTYPE_NONE,
@@ -115,7 +114,7 @@ enum
     WINCHTYPE_RCHELI,
 };
 
-// SetComponentRotation's axis (anonymous in the DWARF, Vehicle.h:199)
+// SetComponentRotation's axis
 enum
 {
     ROT_AXIS_X,
@@ -123,7 +122,7 @@ enum
     ROT_AXIS_Z,
 };
 
-// OverrideLights (anonymous in the DWARF, Vehicle.h:201)
+// OverrideLights
 enum
 {
     NO_CAR_LIGHT_OVERRIDE,
@@ -259,7 +258,7 @@ public:
         uint8 bHasBeenResprayed : 1;
         uint8 bUseCarCheats : 1;
         uint8 bDontSetColourWhenRemapping : 1;
-        uint8 bUnknown59 : 1; // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
+        uint8 bUnknown59 : 1; // CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
     CVehicleFlags m_nVehicleFlags;             // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
     uint8 m_colour1;                           // 0x430
@@ -341,8 +340,8 @@ protected:
 public:
     int32 m_baseVehicleType;  // 0x588
     int32 m_vehicleType;      // 0x58c
-    int16 m_remapTxdIndex;    // 0x590: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
-    int16 m_newRemapTxdIndex; // 0x592: Android's m_newRemapTxdName
+    int16 m_remapTxdIndex;    // 0x590
+    int16 m_newRemapTxdIndex; // 0x592
 protected:
     rw::Texture* m_pRemapTexture; // 0x594
 
@@ -632,7 +631,6 @@ public:
     {
         return VehicleCreatedBy;
     }
-    // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
     bool GetIsLawEnforcer() const
     {
         return m_nVehicleFlags.bIsLawEnforcer;

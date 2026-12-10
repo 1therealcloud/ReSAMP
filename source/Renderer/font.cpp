@@ -235,8 +235,6 @@ void CFont::PrintChar(float x, float y, uint8 Character)
     }
 }
 
-// The only user of CFontRenderState's generated operator=, which wouldn't be emitted without it. The parentheses round
-// the PS2 symbol's width load EdgeAmount before ScaleY, as the original does.
 void CFont::RenderFontBuffer()
 {
     uint8 ThisChar;
@@ -332,8 +330,6 @@ void CFont::RenderFontBuffer()
     pFontBufferPosn = fontBuffer;
 }
 
-// Every screen-scaled offset is skeleton.h's SCREEN_SCALE_X / SCREEN_SCALE_Y, bracketed whole as the macro expands:
-// without the outer brackets the fifth edge call loads RsGlobal.screenWidth after reloading y
 void CFont::RenderString(float x, float y, char* pCharacterStart, char* pCharacterEnd, float PixelsToAdd)
 {
     CRGBA ColourInUse = Details.Color;
@@ -978,8 +974,6 @@ void CFont::SetScale(float fWidth, float fHeight)
     Details.ScaleY = fHeight;
 }
 
-// One case per language, French to Spanish, each with its own body: the jump table has four entries
-// that go to one block, which cases sharing a body don't give (they compile to a range check)
 void CFont::SetScaleLang(float fWidth, float fHeight)
 {
     switch ((int32)FrontEndMenuManager.m_PrefsLanguage)

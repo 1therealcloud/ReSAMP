@@ -17,14 +17,10 @@
 #include <stdio.h>
 #include <string.h>
 
-//------------------------------------
-
 DWORD CTinyEncrypt::ms_dwRounds = 32;
 DWORD CTinyEncrypt::ms_dwInitDelta = OBFUSCATE_DATA(0x9E3779B9);
 DWORD CTinyEncrypt::ms_dwInitSum = 0;
 BOOL CTinyEncrypt::ms_bInitDone = FALSE;
-
-//------------------------------------
 
 CTinyEncrypt::CTinyEncrypt(void)
 {
@@ -36,11 +32,7 @@ CTinyEncrypt::CTinyEncrypt(void)
     }
 }
 
-//------------------------------------
-
 CTinyEncrypt::~CTinyEncrypt(void) {}
-
-//------------------------------------
 
 void CTinyEncrypt::SetKey(BYTE* pbKey, BYTE bytXORKey)
 {
@@ -53,8 +45,6 @@ void CTinyEncrypt::SetKey(BYTE* pbKey, BYTE bytXORKey)
             pbKeyRef[i] ^= bytXORKey;
     }
 }
-
-//------------------------------------
 
 void CTinyEncrypt::DecryptData(DWORD dwLength, BYTE* pbData)
 {
@@ -71,8 +61,6 @@ void CTinyEncrypt::DecryptData(DWORD dwLength, BYTE* pbData)
         memcpy(pbData + i * 8 + 4, &dwV1, sizeof(DWORD));
     }
 }
-
-//------------------------------------
 
 void CTinyEncrypt::DecryptBlock(DWORD& dwV0, DWORD& dwV1)
 {
@@ -93,5 +81,3 @@ void CTinyEncrypt::DecryptBlock(DWORD& dwV0, DWORD& dwV1)
     m_pdwKey[2] ^= dwV0old;
     m_pdwKey[3] ^= dwV1old;
 }
-
-//------------------------------------

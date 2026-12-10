@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// PC's grass models and textures, which CPlantMgr::Initialise loads
+// the grass models and textures, which CPlantMgr::Initialise loads
 static rw::Texture* tex_gras07Si;
 
 static rw::Clump* ReadGrassClump(const char* pPath)
@@ -122,8 +122,7 @@ static bool setGeometryPreLitLum(rw::Geometry* pGeometry, rw::RGBA color)
     return true;
 }
 
-// The geometry keeps its prelit colours (set to white here) and drops its normals and lighting, as the mask the
-// original clears (0x30) says.
+// the geometry keeps its prelit colours (set to white here) and drops its normals and lighting (flags 0x30)
 static bool loadGrassModelSet(rw::Atomic** ppAtomics, const char** ppNames)
 {
     char path[128];
@@ -190,7 +189,7 @@ CPlantSurfProp* CPlantSurfPropMgr::AllocSurfProperties(uint16 nSurfaceType, bool
     return pSurfProp;
 }
 
-// Android's is empty. PC's reads data\plants.dat: one surface's plant per line, as 18 fields
+// reads data\plants.dat: one surface's plant per line, as 18 fields
 bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
 {
     char gamePath[64];
@@ -353,13 +352,11 @@ bool CPlantSurfPropMgr::Initialise()
         }
     }
 
-    // PC loads the plants here, where Android's Initialise ends with the defaults
     return LoadPlantsDat("PLANTS.DAT");
 }
 
 bool CPlantMgr::ReloadConfig()
 {
-    // PC stops if the surface properties don't load
     if (!CPlantSurfPropMgr::Initialise())
         return false;
 

@@ -1,4 +1,3 @@
-// Partial: the rendering functions and WaterLevelInitialise are still in asm
 #include "WaterLevel.h"
 
 #include "../Collision/ColPoint.h"
@@ -2496,8 +2495,6 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
             RenderAndEmptyRenderBuffer();
         }
 
-        // (uint8) alphas: arm64 converts them with fcvtzs where armv7 has vcvt.u32 (the macro's own (RwUInt32) alone
-        // gives fcvtzu); uint8 or uint16 is unconfirmed (same code)
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(255, 255, 255, (uint8)(fAlphaA * aAlphaFade[nCurrentSlice]));
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(255, 255, 255, (uint8)(fAlphaA * aAlphaFade[nCurrentSlice + 1]));
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(255, 255, 255, (uint8)(fAlphaB * aAlphaFade[nCurrentSlice + 1]));
@@ -2548,8 +2545,6 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
         fLocalY = (vecSegA.y + fLocalYAdd) / 32.0f;
         fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        // the wind factor before the sine (arm64 loads it before the call): the columns of the first copy put the
-        // factor's `+` at 34 and the wind at 41, `0.4f*CWeather::WindClipped` unspaced
         fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(vecSegA.x);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(vecSegA.y);

@@ -31,7 +31,6 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject& obj)
                 obj.SetIgnoresExplosions(true);
         }
 
-        // Android switches on m_nCollisionSpecial: cl 13 compiles that switch 107 bytes off, this chain exactly
         if (info.m_nCollisionSpecial == OB_COL_SWINGDOOR)
         {
             obj.m_nPhysicalFlags.bDoorPhysics = true;
@@ -60,7 +59,7 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject& obj)
     else
     {
         obj.m_pObjectInfo = &ms_aObjectInfo[0];
-        obj.m_fMass = OBJECT_INFINITE_MASS; // not SetMass: the original inlines no SetMass here (its DWARF)
+        obj.m_fMass = OBJECT_INFINITE_MASS; // not SetMass
         obj.SetTurnMass(OBJECT_INFINITE_MASS);
         obj.m_nPhysicalFlags.bInfiniteMass = true;
         obj.m_nPhysicalFlags.bInfiniteMassFixed = true;

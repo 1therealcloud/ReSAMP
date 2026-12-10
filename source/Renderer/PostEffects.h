@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -7,11 +6,11 @@
 class CPed;
 class CRGBA;
 
-// the heat haze's particles (hpX, hpY and hpS: a scanned rectangle each). Real name unknown: Android has the literal
+// the heat haze's particles (hpX, hpY and hpS: a scanned rectangle each)
 #define NUM_HEAT_HAZE_PARTICLES 180
-// the grain texture's width and height (Initialise fills it with random bytes). Real name unknown
+// the grain texture's width and height (Initialise fills it with random bytes)
 #define GRAIN_RASTER_SIZE 256
-// infrared vision: a dead ped's heat goes from red to blue over this many ms. Real name unknown
+// infrared vision: a dead ped's heat goes from red to blue over this many ms
 #define INFRARED_DEATH_FADE_TIME 10000.0f
 
 class CPostEffects
@@ -46,29 +45,29 @@ public:
     static bool m_waterEnable;
     struct imf
     {
-        float screenZ;                      // 0x0
-        float recipCameraZ;                 // 0x4
-        rw::Raster* pRasterDrawBuffer;         // 0x8
-        int32 sizeDrawBufferX;               // 0xc
-        int32 sizeDrawBufferY;               // 0x10
-        float fFrontBufferU1;               // 0x14
-        float fFrontBufferV1;               // 0x18
-        float fFrontBufferU2;               // 0x1c
-        float fFrontBufferV2;               // 0x20
-        rw::RWDEVICE::Im2DVertex triangle[3];            // 0x24
-        float vMinTri;                      // 0x78
-        float vMaxTri;                      // 0x7c
-        rw::RWDEVICE::Im2DVertex quad[6];                // 0x80
-        rw::BlendFunction blendSrc;            // 0x128
-        rw::BlendFunction blendDst;            // 0x12c
-        rw::bool32 bFog;                         // 0x130
-        rw::CullMode cullMode;                 // 0x134
-        rw::bool32 bZTest;                       // 0x138
-        rw::bool32 bZWrite;                      // 0x13c
-        uint32 shadeMode;                    // 0x140, unused: librw has no shade mode
-        rw::bool32 bVertexAlpha;                 // 0x144
-        rw::Texture::Addressing textureAddress; // 0x148
-        rw::Texture::FilterMode textureFilter;   // 0x14c
+        float screenZ;
+        float recipCameraZ;
+        rw::Raster* pRasterDrawBuffer;
+        int32 sizeDrawBufferX;
+        int32 sizeDrawBufferY;
+        float fFrontBufferU1;
+        float fFrontBufferV1;
+        float fFrontBufferU2;
+        float fFrontBufferV2;
+        rw::RWDEVICE::Im2DVertex triangle[3];
+        float vMinTri;
+        float vMaxTri;
+        rw::RWDEVICE::Im2DVertex quad[6];
+        rw::BlendFunction blendSrc;
+        rw::BlendFunction blendDst;
+        rw::bool32 bFog;
+        rw::CullMode cullMode;
+        rw::bool32 bZTest;
+        rw::bool32 bZWrite;
+        uint32 shadeMode; // unused: librw has no shade mode
+        rw::bool32 bVertexAlpha;
+        rw::Texture::Addressing textureAddress;
+        rw::Texture::FilterMode textureFilter;
     };
     static CPostEffects::imf ms_imf;
     static void FilterFX_StoreAndSetDayNightBalance();
@@ -81,8 +80,6 @@ public:
     static void Close();
     static void SetupBackBufferVertex();
     static void EffectsOff();
-    // not declared: libGTASA's ShouldSeamRemoverBeUsed, SeamRemoverBegin, SeamRemoverEnd and ResetRwRenderState
-    // (its PostEffects.h:385-389), which PC has no code of; it has the seam remover's six statics, unread (#2746, mvt)
     static void Render();
     static void ColourFilter(rw::RGBA col1, rw::RGBA col2);
     static void NightVision(rw::RGBA colour);
@@ -92,10 +89,8 @@ public:
     static void HeatHazeFXInit();
     static void HeatHazeFX(float fIntensity, bool bAlphaMaskMode);
     static void Radiosity(int32 intensityLimit, int32 filterPasses, int32 renderPasses, int32 intensity);
-    // libGTASA's DWARF declares this (PostEffects.h:425); no libGTASA unit defines it: a payment (#3499)
     static void SpeedFXUserFlag(bool);
     static void SetFilterMainColour(rw::Raster* pRaster, rw::RGBA colour);
-    // libGTASA's DWARF declares this (PostEffects.h:438); no libGTASA unit defines it: a payment (#3499)
     static void FilterFX_SetConstantParametersForTimeCycle();
     static void Grain(int32 strengthMask, bool update);
     static void UnderWaterRipple(rw::RGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq);
@@ -114,7 +109,7 @@ private:
     static rw::Raster* pRasterFrontBuffer;
 
 public:
-    // PC only: the grain texture Initialise makes and Close destroys
+    // the grain texture Initialise makes and Close destroys
     static rw::Raster* m_pGrainRaster;
 
 private:
@@ -155,7 +150,6 @@ public:
     {
         m_bSpeedFXUserFlagCurrentFrame = false;
     }
-    // PC's clamps to 1 as well, where Android's only clamps below
     static void SpeedFXManualSpeedForThisFrame(float fSpeed)
     {
         if (fSpeed < 0.0f)
@@ -190,22 +184,15 @@ private:
     static float m_yoffset;
 
 public:
-    // Android's too, unused on PC, declared for the count-fragile functions of Camera.cpp and Init_overlay.cpp, which
-    // read this header: with the eight above alone 51b850 and 5bd830 differ, and with these all five match (the
-    // number of declarations here swept with try-func.py, docs/journal/2026-11-19-2219-dat4-*)
+    // unused
     static void HighlightGlow(int32, int32, int32, int32, bool);
     static void MotionBlur(int32, float, rw::Texture*, float);
     static void OutofFocus(int32, rw::Texture*, float, int32);
     static void SetGrayScaleCLUTRaster256(rw::Texture*, int32, bool);
-    // libGTASA's DWARF declares this (PostEffects.h:452); no libGTASA unit defines it: a payment (#2103)
     static void RainDropFilter();
     static uint32 GetRasterInfo(rw::Raster*, int32&, int32&);
-    // libGTASA's DWARF declares this (PostEffects.h:457, returning uint32 as Android's :77 does); no libGTASA unit
-    // defines it: a payment (#2103)
     static uint32 GetZBufferRasterInfo(int32&);
-    // libGTASA's DWARF declares this (PostEffects.h:459); no libGTASA unit defines it: a payment (#2103)
     static void InitDMAPkt();
-    // libGTASA's DWARF declares this (PostEffects.h:460); no libGTASA unit defines it: a payment (#2103)
     static void SetUpVideoModeForEngine();
     static void DepthOfFieldWithZFog(rw::RGBA);
     static void HeatHaze(bool);
@@ -214,14 +201,10 @@ public:
 
 private:
     static int32 m_defScreenXPosn;
-    // Android's, unread on PC: PostEffects.cpp defines them for the original's .bss. When they came in (#3593) they
-    // took the place of four payments (#3499): RainDropFilter, GetZBufferRasterInfo, InitDMAPkt and
-    // SetUpVideoModeForEngine, as two static data members cost Camera.cpp's 51a740 four. #3685 declared those four
-    // again above, as #2103's payment
+    // unread
     static int32 m_defScreenYPosn;
 
 public:
-    // libGTASA's DWARF declares this (PostEffects.h:689); no libGTASA unit defines it: a payment (#2103)
     static void SetDMAPkt(void*);
 
 };

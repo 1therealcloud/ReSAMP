@@ -18,11 +18,10 @@
 #include "Sprite.h"
 #include "pointlights.h"
 #include "weather.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (854c90-854d30, #383)
 #include "../Network/nethooks.h" // sa-mp
 #include "../Vehicles/handlingMgr.h"
 
-// Android's (fluff.cpp:21), the original's at 8d5890 with these bytes; nothing on PC reads it
+// nothing reads it
 uint8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x00, 0x09, 0x1f, 0x12, 0x00,
                             0x18, 0x18, 0x00, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x00, 0x00, 0x18, 0x00, 0x00,
                             0x15, 0x04, 0x1f, 0x04, 0x15, 0x00, 0x04, 0x0e, 0x04, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x04, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00,
@@ -92,8 +91,6 @@ void CPlaneTrail::Render(float WeatherAlpha)
                 aTimeWhenAdded[Segment] = 0;
             else if (aTimeWhenAdded[Segment])
             {
-                // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call here, and row 2416 has the conversion,
-                // subtract, divide and vmin at one column (24)
                 Alpha2 = Alpha * MIN(1.0f, (30000.0f - Age) / 10000.0f);
                 TempVertexBuffer.m_3d[PointsOnLine].setColor(255, 255, 255, Alpha2);
                 TempVertexBuffer.m_3d[PointsOnLine].setX(aPoints[Segment].x);
@@ -276,7 +273,6 @@ void CEscalators::AddOne(const CVector& Point1, const CVector& Point2, const CVe
     }
 }
 
-// StepMatrix.xz is stored between yx and xy, as the original schedules it.
 void CEscalator::AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, const CVector& ArgPoint3, const CVector& ArgPoint4, bool ArgGoingDown, CEntity* pOwner)
 {
     float ZShift, LengthA, LengthB, LengthC;
@@ -376,9 +372,6 @@ void CEscalator::Update()
 
         if (bGoingDown)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-            // NewStepShift (both) isn't in libGTASA's DWARF; Android updates StepShift in place
-            // (1300 bytes differ)
             float NewStepShift = StepShift - StepShiftChange + 1.0f;
             StepShift = NewStepShift - (int32)NewStepShift;
         }

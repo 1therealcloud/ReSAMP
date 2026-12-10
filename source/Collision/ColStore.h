@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -45,7 +44,6 @@ class CColStore
 public:
     static void Initialise();
     static void Shutdown();
-    // ColStore.h:41 in the original's DWARF, without a body; this file's copy (410300) returns the pool's size
     static int32 GetSize()
     {
         return NUM_COL_SLOTS;

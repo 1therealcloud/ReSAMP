@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -9,7 +8,7 @@ class CEntity;
 class Furniture_c;
 
 // the furniture subgroups of each furniture group (an eInteriorType: IT_SHOP's, IT_OFFICE's...), as
-// FurnitureManager_c::GetSubGroupId reads them from furnitur.dat. names ours, the data file's strings. left, right,
+// FurnitureManager_c::GetSubGroupId reads them from furnitur.dat; _L, _R, _M: left, right,
 // middle
 #define SHOP_UNIT1_L 0
 #define SHOP_UNIT1_R 1

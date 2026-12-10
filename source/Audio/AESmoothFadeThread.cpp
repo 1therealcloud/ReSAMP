@@ -31,7 +31,7 @@ void CAESmoothFadeThread::InitialiseRequestSlots()
 
 void CAESmoothFadeThread::Start()
 {
-    // the original makes the thread suspended in Initialise and resumes it here
+    // std::thread starts here, where the original resumed a thread made suspended in Initialise
     m_bActive = true;
     if (!m_Thread.joinable())
         m_Thread = std::thread(SmoothFadeProc, this);

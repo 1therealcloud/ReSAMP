@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Collision/ColPoint.h"
@@ -11,28 +10,26 @@
 class CFire;
 class CPtrList;
 
-// what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
 class CVehicleModelInfo;
 
 static const float BILLS_EXTENSION_LIMIT = 1.0f;
 
-// the rhino's suspension lines: the four wheels' and its tracks' eight road wheels (CDoor::GetExtraWheelPositions, four
-// a side), so its col model's line count and the col points and ratios kept for them
+// the rhino's suspension lines: the four wheels' and its tracks' eight road wheels (four a side)
 #define RHINO_NUM_SUSPENSION_LINES 12
 // CAutomobile::BouncingPanels' size
 #define NUM_BOUNCING_PANELS 3
 // a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it
 #define NITRO_INFINITE_BOOSTS 101
-// ProcessControl's nCarFlags, which ProcessAI and DoSoftGroundResistance add to (their nProcContFlags): extra grip and
-// drive force (the car cheats, AI cars chasing a wanted player, the rc bandit), more of both (a chaser far behind),
-// bogged down in soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn). Real names unknown
+// ProcessControl's nCarFlags (ProcessAI's and DoSoftGroundResistance's nProcContFlags): extra grip and drive force
+// (the car cheats, AI cars chasing a wanted player, the rc bandit), more of both (a chaser far behind), bogged down in
+// soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn)
 #define PROCCONT_EXTRA_GRIP 1
 #define PROCCONT_MORE_GRIP 2
 #define PROCCONT_SOFT_GROUND 8
 #define PROCCONT_TAXI_BOOST 0x10
 // UpdateWheelMatrix's nOptionFlags, the parts of a wheel's matrix it skips: the suspension's tilt, the steering, and a
-// hovering wheel's turn flat and water spray (the rhino skips the first three). Real names unknown
+// hovering wheel's turn flat and water spray (the rhino skips the first three)
 #define WHEELMATRIX_NO_TILT 1
 #define WHEELMATRIX_NO_STEER 2
 #define WHEELMATRIX_NO_HOVER_TILT 4

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -15,7 +14,7 @@ typedef struct
     CAESound* SoundPtr;
 } tWaterCannonSound;
 
-// The water cannon sound indices, from libGTASA's AEWaterCannonAudioEntity.h:26.
+// the water cannon sound indices
 enum
 {
     AE_WATER_CANNON_SQUIRT_1,

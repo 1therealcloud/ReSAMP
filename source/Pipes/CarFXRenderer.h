@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -6,7 +5,7 @@
 
 class CVehicleModelInfo;
 
-// the dirt levels, from clean to the full grunge texture (name ours, not the original's (unconfirmed))
+// the dirt levels, from clean to the full grunge texture
 #define NUM_DIRT_TEXTURES 16
 
 class CCarFXRenderer
@@ -28,5 +27,4 @@ public:
 private:
 };
 
-// PC's, where Android's CCarFXRenderer::PreRenderUpdate is: not in Android's source
 void DoRWRenderHorizon();

@@ -5,11 +5,8 @@
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855570-855610, #383)
 #include "../Vehicles/handlingMgr.h"
 
-// Android's definitions, with the two bools first: the precompiled header lays out the last defined first, and the
-// original has them after the counts (c87acc, c87acd)
 bool CCullZones::bMilitaryZonesDisabled;
 bool CCullZones::bRenderCullzones;
 int32 CCullZones::NumAttributeZones;
@@ -161,8 +158,6 @@ void CCullZones::AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, flo
     NumMirrorAttributeZones++;
 }
 
-// bool on PC (Android has bool): CamControl, its one caller, turns the result into its bool member with
-// `test al, al; setne al`
 bool CCullZones::CamCloseInForPlayer()
 {
     if (CurrentFlags_Player & ATTRZONE_CAMCLOSEIN)

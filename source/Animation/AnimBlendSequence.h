@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -9,15 +8,14 @@
 #undef MoveMemory
 #endif
 
-// m_bitsFlag bits: the DWARF's names, from an anonymous enum of AnimBlendSequence.h; defines here, as an enum constant
-// costs each including unit a symbol
+// m_bitsFlag bits; defines, as an enum constant costs each including unit a symbol
 #define ABS_FLAG_HASROTATION 1
 #define ABS_FLAG_HASTRANSLATION 2
 #define ABS_FLAG_ISCOMPRESSED 4
 #define ABS_FLAG_DOESNT_OWN_KEYMEM 8 // the keyframes are in the animation block's memory
 #define ABS_FLAG_USE_BONE_TAG 0x10
 
-// a compressed keyframe's fixed-point scales. Real names unknown: Android has the literals
+// a compressed keyframe's fixed-point scales
 #define COMPRESSED_KEYFRAME_TIME_SCALE 60.0f      // a keyframe's time, in 60ths of a second
 #define COMPRESSED_ANIM_TRANSLATION_SCALE 1024.0f // a keyframe's translation, in 1024ths
 
@@ -33,10 +31,6 @@ protected:
         uint32 m_nameHashKey;
         int16 m_boneTag;
     };
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3258).
-    // libGTASA's DWARF and Android have a plain `uint16 m_bitsFlag`, tested with IsFlagSet. The
-    // destructor (4d0c30), the bitfield's one user, shifts a byte as a bitfield's read does (`mov al, [ecx + 4]; shr al,
-    // 3; test al, 1`), where IsFlagSet, with our body or Android's `!= 0`, gives `test byte ptr [ecx + 4], 8` (19 bytes)
     union
     {
         uint16 m_bitsFlag;

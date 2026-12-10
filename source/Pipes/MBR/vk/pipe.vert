@@ -1,6 +1,6 @@
 #version 450
 #extension GL_GOOGLE_include_directive : require
-// vulkan version of s_pipeVertSrc in CustomPipelinesCommon.cpp
+// vulkan version of gl/pipe.vert
 #include "pipe.glsl"
 #include "header.vert"
 

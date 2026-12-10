@@ -1,5 +1,3 @@
-// Not Android's include order (Android Stats.cpp:18-48): in that order the header constants' initialisers this file
-// emits (84e620-) come out in another order (pay10: 31 bytes differ), so the original read them in this one
 #include "Stats.h"
 
 #include "../Audio/AudioEngine.h"
@@ -60,7 +58,7 @@ float CStats::GetStatValue(uint16 index)
 
 void CStats::SetStatValue(uint16 index, float NewValue)
 {
-    // sa-mp: SetMaxStats leaves 55a070 a bare ret
+    // sa-mp: SetMaxStats locks the stats
     if (NetHook_StatsLocked())
         return;
     if (index < MAX_FLOAT_STATS)
@@ -69,16 +67,6 @@ void CStats::SetStatValue(uint16 index, float NewValue)
         StatTypesInt[index - FIRST_INT_STAT] = (int16)NewValue;
 }
 
-// PC's tuning values differ from Android's (MAX_HEALTH_MULT is 176 here, and the fat multipliers are negative and added),
-// and it divides by 1000 less the base level where Android has the difference worked out (800 and 950). FIGHT_SPEED
-// returns where the others break, which leaves JUMP_SPEED the shared tail as in the original, and each `stat / 1000.0f`
-// is bracketed so cl multiplies by the 0.001 before the tuning value. Each case's tuning statics sit inside that case, in
-// braces, where libGTASA's DWARF declares them (decl_lines 2885-3030; only the base levels and MAX_HEALTH_MULT up here).
-// The braces are in libGTASA's columns: a tab-indented r15c splice of braced cases (`{` one tab past the case label) into
-// Android's file puts every row on libGTASA's line and depth column, with the static-holding cases' statements one tab
-// deeper than CLIMB_HEIGHT's, which holds none and has no braces; Android's unbraced form is one column short on each of
-// those rows. cl 13 needs the braces too (C2360 without them). The rows can't tell whether `break` sits inside the braces
-// or after them, nor whether MAX_HEALTH's case is braced as well (spare lines 2978 and 2981)
 float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 {
     static float BASE_FAT_LEVEL = 200.0f;
@@ -125,9 +113,6 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
             fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
             if (fModifier < 0.8f)
                 fModifier = 0.8f;
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-            // libGTASA puts every epilogue on 3042:2, a one-tab `return fModifier;`, so the original
-            // returns once; `break;` here is 46 bytes off from +10b (this case's tail lands after the next case's code)
             return fModifier;
         }
         case STAT_MODIFIER_FIGHT_DAMAGE:

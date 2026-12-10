@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -8,17 +7,16 @@
 
 
 // FxPrimBP_c::m_type, the kind of primitive (and of particle FxManager_c::GetParticle hands out): only emitters exist
-// (name ours, not the original's (unconfirmed))
 #define FX_PRIM_EMITTER 0
 
-// the blend functions a primitive's m_srcBlendId and m_dstBlendId index (g_blendFunctions). Real name unknown
+// the blend functions a primitive's m_srcBlendId and m_dstBlendId index (g_blendFunctions)
 #define FX_NUM_BLEND_FUNCTIONS 11
 // a primitive's matrix (m_matVals_i16): its 12 values (right, up, at, pos) as signed 16-bit fractions of
-// FX_MATRIX_SCALE. Real names unknown: Android has the literals
+// FX_MATRIX_SCALE
 #define FX_NUM_MATRIX_VALUES 12
 #define FX_MATRIX_SCALE 32767.0f
 // FxSystemBP_c::Load's texture names: up to FX_MAX_PRIMS primitives with FX_NUM_PRIM_TEXTURES each
-// (m_texturePtr to m_texturePtr4). Real names unknown: Android has the literals
+// (m_texturePtr to m_texturePtr4)
 #define FX_MAX_PRIMS 8
 #define FX_NUM_PRIM_TEXTURES 4
 

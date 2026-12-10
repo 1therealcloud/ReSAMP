@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -30,7 +29,6 @@ public:
     CAnimBlendAssociation* CopyAnimation(const char* pName);
     CAnimBlendStaticAssociation* GetAnimation(uint32 id);
     CAnimBlendAssociation* CopyAnimation(uint32 id);
-    // The inline bodies aren't in the DWARF; from their uses (CAnimManager)
     void SetGroupId(int32 grpId)
     {
         m_grpId = grpId;

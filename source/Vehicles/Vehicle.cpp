@@ -192,8 +192,7 @@ static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
 static CColSphere TestBladeColSphere;
 
-// a random value from lo to hi in steps of 1/10000, lo added last. Its own brackets are the two pairs the WS_SPINNING
-// case's stores need (below), as fx.cpp's FxRandomRange's are there
+// a random value from lo to hi in steps of 1/10000
 #define UNK_MACRO_6DE880(lo, hi) (((rand() % 10000) * 0.0001f) * ((hi) - (lo)) + (lo))
 
 CRideAnimData::CRideAnimData()
@@ -262,7 +261,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_nVehicleFlags.bCreatedAsPoliceVehicle = false;
     m_nVehicleFlags.bRestingOnPhysical = false;
     m_nVehicleFlags.bParking = false;
-    // an int, not a bool
     m_nVehicleFlags.bCanPark = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.0f ? 1 : 0;
     m_nVehicleFlags.bFireGun = false;
     m_nVehicleFlags.bDriverLastFrame = false;
@@ -788,7 +786,7 @@ void CVehicle::SetModelIndex(uint32 index)
 
     m_nMaxPassengers = CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(index);
 
-    // the RC vehicles (rcbandit, rcbaron, rcraider, rcgoblin, rctiger): a switch here, from its jump table
+    // the RC vehicles (rcbandit, rcbaron, rcraider, rcgoblin, rctiger)
     switch (GetModelIndex())
     {
         case MODEL_RCBANDIT:
@@ -879,10 +877,6 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector& vecF
     return WheelPitchIncrement;
 }
 
-// fMassRot's second quotient and the traction loss's factor are in parentheses. both stop speeds start at 0.0f with no
-// else arms setting them; bDriving is set by an if/else on bBraking; -fBurstTyreMod is fBurstTyreMod * -1.0f; the stop
-// speed test takes the forward one first; the normalising test is <= 0.0f with the 1.0f arm first; fMassRot divides by
-// m_fMass itself
 void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vecSpeed, CVector& vecOffset, int32 nNoOfContactWheels, float fDriveAcceleration,
                             float fDriveDeceleration, float fAdhesiveLimit, char WheelNum, float* pWheelPitchIncrement, tWheelState* pWheelState, uint16 nWheelDamage)
 {
@@ -1081,9 +1075,6 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
     }
 }
 
-// fMassRot's two quotients are in parentheses: both stop speeds start at 0.0f with no else arms setting them;
-// -fBurstBikeTyreMod is fBurstBikeTyreMod * -1.0f; the BMX test comes first, on its own, with no pDriver or
-// GetAccelerate check; the stop speed test takes the forward one first; fMassRot divides by m_fMass itself
 void CVehicle::ProcessBikeWheel(CVector& vecForward, CVector& vecRight, CVector& vecSpeed, CVector& vecOffset, int32 nNoOfContactWheels, float fDriveAcceleration,
                                 float fDriveDeceleration, float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float* pWheelPitchIncrement, tWheelState* pWheelState,
                                 eBikeWheelSpecial WheelSp, uint16 nWheelDamage)
@@ -1692,7 +1683,6 @@ void CVehicle::KillPedsGettingInVehicle()
             if (!pPed->m_nPedFlags.bInVehicle && !pPed->GetUsesCollision())
             {
                 CVehicle* pVehicle = NULL;
-                // the driver's task has its own arm and cast
                 CTask* pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
                 if (pTask)
                 {
@@ -1753,7 +1743,6 @@ bool CVehicle::IsOnItsSide() const
     CVector vCarUp;
     CVector vCarRight;
 
-    // through m_pMat
     vCarRight = m_pMat->GetRight();
     if (vCarRight.z >= 0.8f || vCarRight.z <= -0.8f)
         return true;
@@ -2024,10 +2013,6 @@ float CVehicle::HeightAboveCeiling(float Height, eFlightModel nType)
     }
 }
 
-// the Dodo's fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed) on the copy just made, and its lift is kept in
-// fRudderForceMag; the side slip angles are `-1.0f * DotProduct(...)`; the wind tilt arms store `fForceOffset =
-// -MIN(...)`; the damping denominators are left-associated; and each turn force in the tail is `axis * -1.0f * damp *
-// m_fTurnMass`
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl, float fThrottleControl)
 {
 
@@ -2221,7 +2206,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
             vecRudderForce = GetMatrix().GetUp();
             float fAngleOfAttack = -1.0f * DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetUp());
-            // A unary minus on the pitch term
             vecRudderForce *= (pFlyingHandling->fPitchMult * fPitchControl * fForwardSpd + pFlyingHandling->fPitchStabilise * fAngleOfAttack * CMaths::Abs(fAngleOfAttack)) *
                               m_fTurnMass * CTimer::GetTimeStep();
             ApplyTurnForce(vecRudderForce, vecTailOffset + vecCOM);
@@ -2580,8 +2564,6 @@ bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix& mat, int16 nAxisDirn, f
     return bHitSomething;
 }
 
-// bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's angular velocity is negated
-// with *= -1.0f
 bool CVehicle::BladeColSectorList(CPtrList& list, CColModel& TestColModel, CMatrix& mat, int16 nAxis, float fImpactMult)
 {
     CPtrNode* pNode = list.GetHeadPtr();
@@ -2848,9 +2830,6 @@ void CVehicle::SetTransmissionRotation(rw::Frame* pFrame, float fHeightLeft, flo
     matrix.UpdateRW();
 }
 
-// the cosine is of the negated angle; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped
-// with *= -1.0f; the wave's DotProduct takes the speed first, and the Skimmer's forward speed the forward;
-// m_nModelIndex is read directly. the turn resistance's brackets
 void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrevVolume, bool bBoatHasHitWall, bool bBoatGrounded)
 {
     CVector CentreOfBuoyancy(0.0f, 0.0f, 0.0f);
@@ -3214,7 +3193,6 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData* pBoatHandling, float 
     }
 }
 
-// no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned after their declarations
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
@@ -3523,7 +3501,6 @@ void CVehicle::AddWaterSplashParticles()
 
 void CVehicle::AddExhaustParticles()
 {
-    // statics of this function
     static float fDoExtraGasCar = 0.5f;
     static float fDoExhaustLimitCar = 2.5f;
 
@@ -3674,12 +3651,6 @@ void CVehicle::AddExhaustParticles()
     }
 }
 
-// two things: - The three colour stores of the WS_SPINNING case were each one place late. brackets round vel.z's whole
-// right-hand side leave it. VEHICLE_BILLS_EXTENSION_LIMIT above. the distance test is `distSqr > 64.0f ||
-// !pPlayerVehicle`; the spark test is `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark
-// velocity's z in each arm and sparkDir is a plain copy of it; the slow spark velocity is GetForward() * GetGasPedal()
-// * -12.0f (the out-of-line vector-by-float twice); the type tests take BIKE before QUADBIKE; the particle count is
-// MAX(1, ...)
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed, CColPoint* pColPoint, CVector* pVecPos, float fOutsideVec,
                                          int32 nWheelIndex, uint32 nSkidmarkType, bool* pBloody, uint32 nOptionFlags)
 {
@@ -4898,7 +4869,6 @@ float CVehicle::GetPlaneGunsAutoAimAngle()
 {
     switch (GetModelIndex())
     {
-        // the cases in the order of the angles' definitions, Hunter first
         case MODEL_HUNTER:
             return s_HunterAutoAimAngle;
         case MODEL_SEASPAR:
@@ -5448,7 +5418,6 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
     }
 }
 
-// the read is a `< 1` with the 0 set in an else
 CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* pPreferredExistingTarget)
 {
     CEntity* pTarget = CWeapon::PickTargetForHeatSeekingMissile(GetPosition(), GetMatrix().GetForward(), 1.2f, this, true, pPreferredExistingTarget);

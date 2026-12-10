@@ -2,7 +2,6 @@
 
 #include "EntryInfoNode.h"
 #include "Pools.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84dc30-84dcd0, #383)
 #include "../Vehicles/handlingMgr.h"
 #include "Camera.h"
 

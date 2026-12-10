@@ -1,5 +1,3 @@
-// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c974); the original's .rdata has its
-// MAX_HORIZ_MOUSE_ACCEL ahead of handlingMgr.h's 3.6f and 50.0f (871668) too
 #include "Heli.h"
 
 #include "../Audio/AEVehicleAudioEntity.h"
@@ -43,15 +41,9 @@
 
 #include <new>
 
-// the plain ones the other way round from the original's .bss (c1c960-c1c974): the precompiled header lays out the
-// last defined first. bHeliControlsCheat (c1c970) follows NumberOfSearchLights (c1c96c), which Heli.h's inline
-// GetNumberOfHeliSearchLights touches first, with its zero initialiser. Android defines it with none: class K, a zero
-// initialiser the original's .bss layout requires (maintainer, 2026-11-20 on #3296)
 bool CHeli::bHeliControlsCheat = false;
 uint32 CHeli::NumberOfSearchLights;
 HeliSearchLight CHeli::HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
-// Android's, here (its Heli.cpp:59). cl folds its constructor into a value, and a file's folded objects come after
-// its plain .data: fRotRamp, then this (8d3394)
 CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
 
 CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
@@ -78,8 +70,6 @@ CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, Create
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();
 
-    // libGTASA: the loop's counter is declared on line 109 and the body's first row (111) is m_OldSearchLightX's store
-    // at the line's start: a braced body, X first
     for (int32 C = 0; C < NUM_HELI_SEARCHLIGHT_SAMPLES; C++)
     {
         m_OldSearchLightX[C] = 0.0f;
@@ -116,8 +106,6 @@ CHeli::~CHeli()
     m_VehicleAudioEntity.Terminate();
 }
 
-// The search light's two sums are written as libGTASA's columns have them (277/278: `=` 19, `*` 42, `+` 51, `*` 74,
-// `-` 82, which is `m_OldSearchLightX[1] * Interp + m_OldSearchLightX[2] * (1.0f - Interp)`)
 void CHeli::ProcessControl()
 {
     CAutomobile::ProcessControl();
@@ -199,17 +187,11 @@ void CHeli::ProcessControl()
     ProcessWeapons();
 }
 
-// PC's mouse flying: these follow the handling header's constants in .rdata, and nothing says what they were called,
-// as Planes.cpp's
-// real name unknown: named from its use in the mouse flying of CHeli::ProcessControlInputs (was fConst_871674)
 static const float HELI_MOUSE_CONTROL_MULT = 0.0025f;
-// real name unknown: named from its use in the mouse flying of CHeli::ProcessControlInputs (was fConst_871678)
 static const float HELI_MOUSE_CONTROL_RETURN_LIMIT = 0.5f;
-// real name unknown: named from its use in the mouse flying of CHeli::ProcessControlInputs (was fConst_87167c)
 static const float HELI_MOUSE_CONTROL_RETURN_RATE = 0.98f;
 
-// PC's: Android reads the keyboard through CHID, and PC flies with the mouse, as CPlane::ProcessControlInputs does,
-// and turns with the look buttons
+// flies with the mouse, as CPlane::ProcessControlInputs does, and turns with the look buttons
 void CHeli::ProcessControlInputs(uint8 CtrlNum)
 {
     CPad* pPad = CPad::GetPad(CtrlNum);
@@ -294,7 +276,6 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
-// The throttle test is against the double 0.0 (`fcomp qword`), as the original's is
 void CHeli::ProcessFlyingCarStuff()
 {
     bool bDoRotorWooop = false;
@@ -472,9 +453,6 @@ void CHeli::PreRender()
     while (m_fMainRotorAngle < -2.0f * PI)
         m_fMainRotorAngle += 2.0f * PI;
 
-    // Android has one statement, `* (GetModelIndex() == 417 ? 2.0f : 2.3f)`, which picks the factor and multiplies once;
-    // the original multiplies in each arm (`fadd st(0), st(0)` and `fmul 2.3`) before a shared subtraction, so it had an
-    // if/else whose arms cl tail-merges
     if (GetModelIndex() == MODEL_LEVIATHN)
         m_fRearRotorAngle -= CTimer::GetTimeStep() * m_aWheelAngularVelocity[1] * 2.0f;
     else
@@ -527,8 +505,6 @@ void CHeli::Render()
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
 
-    // RV (#3296): libGTASA's ROTOR_MOVING_MAX_ALPHA is a function-local static (DIE order, 985), but PC uses the 255
-    // immediate, and a static gives other bytes: cl 13 loads it (sta, rvn, 2026-11-21)
     int ROTOR_MOVING_MAX_ALPHA = 255;
 
     {
@@ -634,11 +610,6 @@ void CHeli::RenderAllHeliSearchLights()
     }
 }
 
-// alphaTop's sum is in parentheses: without them, in the loop's vertex positions cl stores all six members first,
-// where the original loads posTop.x and subtracts position.x for stripVec between the stores of the top vertex's x and
-// y (docs/symptoms/2026-11-11-1525-*). PC's corona is at the light itself (Android's is 15 towards the camera), only
-// cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses CCustomBuildingDNPipeline's
-// balance where Android calls cbrGetDayNightBalanceParam.
 void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
                             CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
                             float normalZ)
@@ -668,7 +639,7 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
             dotBrightness = 0.0f;
         dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
 
-        // PC's corona is at the light itself, where Android's is 15 towards the camera
+        // the corona is at the light itself
         CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (uint8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
                                  CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM,
                                  false, CORONA_DEFAULT_FADE_SPEED, false, false);
@@ -898,7 +869,7 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-    CVector Temp; // unused: libGTASA's DWARF declares it here, with no location
+    CVector Temp; // unused
 
     KillPedsInVehicle();
 

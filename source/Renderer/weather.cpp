@@ -392,7 +392,6 @@ void CWeather::Update()
     if (IsFoggy(NewWeatherType))
         Foggyness_SF += InterpolationValue;
 
-    // the 0.0f arm first again, as Foggyness_SF's
     if (!IsExtraSunny(OldWeatherType))
         ExtraSunnyness = 0.0f;
     else
@@ -643,7 +642,6 @@ int8* CWeather::FindWeatherTypesList()
             return WeatherTypesListVegas;
         case WEATHERREGION_DESERT:
             return WeatherTypesListDesert;
-        // the jump table has an entry for the default region as well as the default label
         case WEATHERREGION_DEFAULT:
             return WeatherTypesListDefault;
         default:
@@ -991,7 +989,6 @@ void CWeather::AddRain()
                         SplashPos = Pos;
                         SplashPos.x += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
                         SplashPos.y += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
-                        // two arms that compile the same
                         if (CGeneral::GetRandomNumber() & 1)
                             g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
                         else

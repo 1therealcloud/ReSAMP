@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -11,66 +10,64 @@
 
 // CTaskComplexEnterCar's tuning: the aim-stick push that holds the camera still, the pedal travel that counts as
 // floored, the get-up time after falling off, a bike passenger's delay behind the jacked driver, and how long the
-// people inside look at whoever gets in (friends briefly, strangers longer). Times in ms. Real names unknown: Android
-// has the literals
-#define ENTER_CAR_CAM_AIM_STICK_THRESHOLD 20.0f   // real name unknown
-#define ENTER_CAR_FULL_PEDAL 255.0f               // real name unknown
-#define ENTER_CAR_KNOCKED_DOWN_TIME 2000          // real name unknown
-#define ENTER_CAR_BIKE_PASSENGER_JACKED_DELAY 200 // real name unknown
-#define ENTER_CAR_LOOK_AT_FRIEND_MIN_TIME 2000    // real name unknown
-#define ENTER_CAR_LOOK_AT_FRIEND_MAX_TIME 3000    // real name unknown
-#define ENTER_CAR_LOOK_AT_STRANGER_MIN_TIME 6000  // real name unknown
-#define ENTER_CAR_LOOK_AT_STRANGER_MAX_TIME 8000  // real name unknown
+// people inside look at whoever gets in (friends briefly, strangers longer). Times in ms.
+#define ENTER_CAR_CAM_AIM_STICK_THRESHOLD 20.0f
+#define ENTER_CAR_FULL_PEDAL 255.0f
+#define ENTER_CAR_KNOCKED_DOWN_TIME 2000
+#define ENTER_CAR_BIKE_PASSENGER_JACKED_DELAY 200
+#define ENTER_CAR_LOOK_AT_FRIEND_MIN_TIME 2000
+#define ENTER_CAR_LOOK_AT_FRIEND_MAX_TIME 3000
+#define ENTER_CAR_LOOK_AT_STRANGER_MIN_TIME 6000
+#define ENTER_CAR_LOOK_AT_STRANGER_MAX_TIME 8000
 
 // CTaskComplexLeaveCar::MakeAbortable's fall-out tests: a plane moving this fast, the ground test's lowest z for a
 // parachutist, and a sinking speed in water. CTaskComplexStealCar's and CTaskComplexScreamInCarThenLeave's cruise speed
 // and time (ms)
-#define LEAVE_CAR_PLANE_MOVING_SPEED 0.2f          // real name unknown
-#define LEAVE_CAR_PARACHUTE_GROUND_TEST_Z (-10.0f) // real name unknown
-#define LEAVE_CAR_IN_WATER_SINK_SPEED 0.3f         // real name unknown
+#define LEAVE_CAR_PLANE_MOVING_SPEED 0.2f
+#define LEAVE_CAR_PARACHUTE_GROUND_TEST_Z (-10.0f)
+#define LEAVE_CAR_IN_WATER_SINK_SPEED 0.3f
 
 // CTaskSimpleCarDrive: a driver's glances at its chase target (percent chance a frame, and ms), aTestAnimList's size,
 // the upside-down time before the event, the stolen cop car broadcast's period, the gang drive-by's abort range and
 // frequency (percent), the one-in-60 smoking anim, a driverless passenger's wait and wander speed, and the passenger's
 // remarks: every 16384 frames, on these speeds
-#define CAR_DRIVE_NUM_TEST_ANIMS 12                       // real name unknown: aTestAnimList's size
-#define CAR_DRIVE_UPSIDE_DOWN_TIME 2000                   // real name unknown
-#define CAR_DRIVE_SMOKE_ODDS 60                           // real name unknown
+#define CAR_DRIVE_NUM_TEST_ANIMS 12 // aTestAnimList's size
+#define CAR_DRIVE_UPSIDE_DOWN_TIME 2000
+#define CAR_DRIVE_SMOKE_ODDS 60
 
 // CTaskSimpleCarDrive's bopping to the radio: the passengers whose beat a ped joins, the tempo range (beats a minute),
 // the roll above which (of 1000, each frame) a bop starts or stops, its shortest run (ms), the camera range (squared)
 // it's drawn within, the head nod's types (1 and 2, below this), depth range (degrees) and blend step, and the arm
 // tap's window seat-to-arm heights (trucks and others), start in the beat and wrist angle (degrees)
-#define CAR_DRIVE_BOP_TOGGLE_ROLL 995            // real name unknown
+#define CAR_DRIVE_BOP_TOGGLE_ROLL 995
 
 class CPointRoute;
 class CTaskUtilityLineUpPedWithCar;
 class CEntity;
 class CVehicle;
 
-// 0x50 bytes
 class CTaskComplexEnterCar : public CTaskComplex
 {
 protected:
-    CVehicle* m_pTargetVehicle; // 0x0c
-    uint8 m_bAsDriver : 1;      // 0x10
+    CVehicle* m_pTargetVehicle;
+    uint8 m_bAsDriver : 1;
     uint8 m_bQuitAfterOpeningDoor : 1;
     uint8 m_bQuitAfterDraggingPedOut : 1;
     uint8 m_bCarryOnAfterFallingOff : 1;
-    int m_iTargetDoor;               // 0x14
-    int m_iTargetDoorOppositeToFlag; // 0x18
-    int m_iTargetSeat;               // 0x1c
-    int m_iDraggedPedDownTime;       // 0x20
-    int m_iMoveState;                // 0x24
-    uint8 m_nCamMovementChoice;      // 0x28
+    int m_iTargetDoor;
+    int m_iTargetDoorOppositeToFlag;
+    int m_iTargetSeat;
+    int m_iDraggedPedDownTime;
+    int m_iMoveState;
+    uint8 m_nCamMovementChoice;
 private:
-    CVector m_vTargetDoorPos;                                     // 0x2c
-    CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar; // 0x38
-    bool m_bIsAborting;                                           // 0x3c
-    CPed* m_pDraggedPed;                                          // 0x40
-    uint8 m_nDoorFlagsSet;                                        // 0x44
-    float m_fCruiseSpeed;                                         // 0x48
-    int m_iEnterCarStartTime;                                     // 0x4c
+    CVector m_vTargetDoorPos;
+    CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar;
+    bool m_bIsAborting;
+    CPed* m_pDraggedPed;
+    uint8 m_nDoorFlagsSet;
+    float m_fCruiseSpeed;
+    int m_iEnterCarStartTime;
 public:
     CTaskComplexEnterCar(CVehicle*, const bool, const bool, const bool, const bool);
     virtual ~CTaskComplexEnterCar();
@@ -121,7 +118,6 @@ public:
     {
         return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER;
     }
-    // libGTASA's DWARF declares this (TaskCar.h:309); no libGTASA unit defines it
     static CTask* CreateTask();
 };
 
@@ -142,14 +138,13 @@ public:
     }
 };
 
-// 0x24 bytes
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex
 {
 private:
-    CVehicle* m_pTargetVehicle; // 0x0c
-    int m_iTime;                // 0x10
-    int m_iMoveState;           // 0x14
-    CTaskTimer m_timer;         // 0x18
+    CVehicle* m_pTargetVehicle;
+    int m_iTime;
+    int m_iMoveState;
+    CTaskTimer m_timer;
 public:
     CTaskComplexEnterCarAsDriverTimed(CVehicle*, const int);
     virtual ~CTaskComplexEnterCarAsDriverTimed();
@@ -173,20 +168,18 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     virtual void StopTimer(const CEvent* pEvent);
     CVehicle* GetVehicle();
-    // libGTASA's DWARF declares this (TaskCar.h:524); no libGTASA unit defines it
     static CTask* CreateTask();
 };
 
-// 0x2c bytes
 class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex
 {
 private:
-    CVehicle* m_pTargetVehicle;     // 0x0c
-    int m_iTime;                    // 0x10
-    int m_iTargetSeat;              // 0x14
-    bool m_bCarryOnAfterFallingOff; // 0x18
-    int m_iMoveState;               // 0x1c
-    CTaskTimer m_timer;             // 0x20
+    CVehicle* m_pTargetVehicle;
+    int m_iTime;
+    int m_iTargetSeat;
+    bool m_bCarryOnAfterFallingOff;
+    int m_iMoveState;
+    CTaskTimer m_timer;
 public:
     CTaskComplexEnterCarAsPassengerTimed(CVehicle*, const int, const int, const bool);
     virtual ~CTaskComplexEnterCarAsPassengerTimed();
@@ -212,11 +205,10 @@ public:
     CVehicle* GetTargetVehicle() const;
 };
 
-// 0x10 bytes
 class CTaskComplexEnterBoatAsDriver : public CTaskComplex
 {
     friend class CTaskComplexEnterCar;
-    CVehicle* m_pTargetVehicle; // 0x0c
+    CVehicle* m_pTargetVehicle;
 public:
     virtual ~CTaskComplexEnterBoatAsDriver();
     virtual CTask* Clone() const
@@ -234,7 +226,6 @@ public:
     {
         return m_pTargetVehicle;
     }
-    // libGTASA's DWARF declares this (TaskCar.h:767); no libGTASA unit defines it
     static CTask* CreateTask();
     CTaskComplexEnterBoatAsDriver(CVehicle*);
 
@@ -287,10 +278,6 @@ protected:
 class CTaskComplexLeaveCarAndDie : public CTaskComplexLeaveCar
 {
 public:
-    // inline as Android's TaskCar.h:871-881 has them. TaskBasic.cpp, whose CTaskComplexDieInCar::CreateSubTask
-    // constructs one, is the first object with their copies (62f1a0-62f270) and the vtable (86dd00, among TaskBasic.cpp's
-    // vtables), as in the original. Their cost in the units that read this header is paid in TaskAnims.h and TaskGoTo.h
-    // with declarations Android's headers have (#3751)
     CTaskComplexLeaveCarAndDie(CVehicle* pTargetVehicle, const int iTargetDoor, const int iDelayTime) : CTaskComplexLeaveCar(pTargetVehicle, iTargetDoor, iDelayTime, false, true)
     {
         m_bDie = true;
@@ -307,11 +294,10 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
 };
 
-// 0x14 bytes
 class CTaskComplexLeaveBoat : public CTaskComplex
 {
-    CVehicle* m_pTargetVehicle; // 0x0c
-    int m_iDelayTime;           // 0x10
+    CVehicle* m_pTargetVehicle;
+    int m_iDelayTime;
 public:
     virtual ~CTaskComplexLeaveBoat();
     virtual CTask* Clone() const
@@ -325,24 +311,23 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    // private in the DWARF; CTaskComplexLeaveCar::CreateSubTask constructs it
+    // CTaskComplexLeaveCar::CreateSubTask constructs it
     CTaskComplexLeaveBoat(CVehicle*, const int);
 
 private:
     CTask* CreateSubTask(const int iSubTaskType) const;
 };
 
-// 0x54 bytes
 class CTaskSimpleCarDrive : public CTaskSimple
 {
 public:
-    CVehicle* m_pTargetVehicle;               // 0x08
-    CAnimBlendAssociation* m_pAnimCloseDoor;  // 0x0c
-    CTaskUtilityLineUpPedWithCar* m_pUtility; // 0x10
+    CVehicle* m_pTargetVehicle;
+    CAnimBlendAssociation* m_pAnimCloseDoor;
+    CTaskUtilityLineUpPedWithCar* m_pUtility;
 private:
-    int32 m_bopStartTime;                 // 0x14
-    uint32 m_nUpsideDownCounter;          // 0x18
-    uint8 m_isHeadBopActive : 1;          // 0x1c
+    int32 m_bopStartTime;
+    uint32 m_nUpsideDownCounter;
+    uint8 m_isHeadBopActive : 1;
     uint8 m_isArmBopActive : 1;
     uint8 m_bDriveAnyCar : 1;
     uint8 m_bFirstTime : 1;
@@ -365,17 +350,14 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
-    // Android's TaskCar.h:1338 and the DWARF; no unit defines it
     CVehicle* GetVehicle() const;
     void AbortIK(CPed* pPed);
-    // libGTASA's DWARF declares this (TaskCar.h:1297); no libGTASA unit defines it
     static CTask* CreateTask();
     void StartAnimDoorCloseRolling(const CPed* pPed);
     static void FinishAnimCloseDoorRollingCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
     bool IsBopping();
-    // its body is TaskCar.cpp's, after StartBopping, where libGTASA defines it (:6908)
     void StopBopping();
 };
 
@@ -386,7 +368,6 @@ class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive
 
 public:
     CTaskSimpleCarDriveTimed(CVehicle* pTargetVehicle, const int iTime) : CTaskSimpleCarDrive(pTargetVehicle, NULL, false), m_iTime(iTime) {}
-    // every virtual is inline, as in Android's: script10.cpp's copies (46f570 to 46f690) are the original's
     virtual ~CTaskSimpleCarDriveTimed() {}
     virtual CTask* Clone() const
     {

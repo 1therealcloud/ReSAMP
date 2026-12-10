@@ -5,17 +5,15 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "ColModel.h"
 
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (849390-849430, #383)
 #include "../Vehicles/handlingMgr.h"
 
 // PC_Scratch
 #include "../win/osw.h"
 
-// the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xFA; name ours, not the original's (unconfirmed)
+// the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xFA
 #define rwID_COLLISIONPLUGIN 0x253F2FA
 
-// what RpClumpRegisterPlugin returns, which Android doesn't keep
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
+// what RpClumpRegisterPlugin returns
 static CClumpModelInfo* gpCollisionModelInfo;
 static int32 gPluginOffset;
 
@@ -35,10 +33,9 @@ void* ClumpCollisionDestructor(void* pClump, int32 offset, int32 size)
 }
 
 // the header's name and ID bytes, which its `size` counts besides the model's
-#define COL_TAG_NAME_SIZE 24 // real name unknown
+#define COL_TAG_NAME_SIZE 24
 
-// the record's header: a four-character tag, the size of what follows and the model's name and ID, as libGTASA's DWARF
-// declares it here (CollisionPlugin.cpp:66-70)
+// the record's header: a four-character tag, the size of what follows and the model's name and ID
 typedef struct
 {
     char tag[4];
@@ -46,8 +43,7 @@ typedef struct
     char name[COL_TAG_NAME_SIZE];
 } ColTag;
 
-// the record's version, as libGTASA's DWARF declares it here (CollisionPlugin.cpp:78, just ahead of
-// ClumpCollisionStreamRead at 93; its own numbering, one up from FileLoader.cpp's COLLTYPE1-4)
+// the record's version, one up from FileLoader.cpp's COLLTYPE1-4
 enum
 {
     COLLTYPE0,
@@ -86,8 +82,6 @@ static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void
             break;
     }
 
-    // libGTASA passes the second and third versions `pBuffer, pColTag->size - 24` (the `size` and `-` columns 57 and
-    // 62 of 148 and 156), so pBuffer is past the header by then; the line of this step has no row of its own
     pBuffer += sizeof(ColTag);
     switch (iCollType)
     {

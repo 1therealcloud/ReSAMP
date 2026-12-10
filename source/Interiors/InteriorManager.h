@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -16,10 +15,10 @@ class InteriorGroup_c;
 class Interior_c;
 
 // the interior manager's interiors and groups, an interior effect's 2d effects, and the effects InteriorManager_c::Update looks at
-#define MAX_INTERIORS 8                 // real name unknown
-#define MAX_INTERIOR_GROUPS 8           // real name unknown
-#define MAX_INTERIOR_EFFECT_PARTS 8     // real name unknown
-#define MAX_VISIBLE_INTERIOR_EFFECTS 32 // real name unknown
+#define MAX_INTERIORS 8
+#define MAX_INTERIOR_GROUPS 8
+#define MAX_INTERIOR_EFFECT_PARTS 8
+#define MAX_VISIBLE_INTERIOR_EFFECTS 32
 
 typedef struct
 {
@@ -33,7 +32,7 @@ typedef struct
 
 class InteriorManager_c
 {
-    // not in the DWARF (friends never are): the groups read the ped lists
+    // the groups read the ped lists
     friend class InteriorGroup_c;
     friend class Interior_c;
 

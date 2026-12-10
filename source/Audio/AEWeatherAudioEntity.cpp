@@ -73,31 +73,6 @@ void CAEWeatherAudioEntity::Service()
                 AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
         }
 
-        /*
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_WEATHER_SOUND_WIND_LEFT, this))
-        {
-            if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
-            {
-                newSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_WIND_L, this, vLeft65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
-                newSound.SetAudioEvent(AE_WEATHER_SOUND_WIND_LEFT);
-                AESoundManager.RequestNewSound(&newSound);
-            }
-            else
-                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
-        }
-
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_WEATHER_SOUND_WIND_RIGHT, this))
-        {
-            if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
-            {
-                newSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_WIND_R, this, vRight65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 50);
-                newSound.SetAudioEvent(AE_WEATHER_SOUND_WIND_RIGHT);
-                AESoundManager.RequestNewSound(&newSound);
-            }
-            else
-                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
-        }
-        */
     }
 
     if (CWeather::Rain <= 0.0f || CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CGame::currArea)
@@ -218,9 +193,8 @@ float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 float CAEWeatherAudioEntity::m_sfRainVolume = AE_VOLUME_SILENT;
 int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = SND_GENRL_RAIN_DROP01;
 
-// events are tested with an if chain, each case returns, the city noise's boost and frequency scaling are set at the
-// top, and the volume steps down by AE_WIND_VOLUME_STEP_DOWN_SIZE outside the main map, for the city noise too. the
-// right side's distance is from vLeftStartOffset
+// outside the main map the volume steps down by AE_WIND_VOLUME_STEP_DOWN_SIZE, the city noise's too; the right
+// side's distance is from vLeftStartOffset
 void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     uint32 FadeInMs;

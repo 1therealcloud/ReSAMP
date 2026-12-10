@@ -139,7 +139,7 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed* pOwnerP
     }
     if (id2 != -1)
     {
-        // PC looks the model up again and leaves pModelInfo unused
+        // looks the model up again and leaves pModelInfo unused
         CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(id2);
         CModelInfo::GetModelInfo(id2)->AddRef();
     }
@@ -219,9 +219,7 @@ static bool IsAreaEffectShotDue(CEntity* pShooter)
     return true;
 }
 
-// PC's differs from Android's where the asm shows it: no haptics, a test for a weapon that's reloading, bUseTimer set
-// again after the shotgun and FireM16_1stPerson, and bWeaponFired set by the detonator and not before the switch (the
-// default case returns whatever its stack slot holds)
+// bWeaponFired isn't set before the switch: the default case returns whatever its stack slot holds
 bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, CEntity* pTargetEnt, CVector* pTargetPosn, CVector* pAltPosn)
 {
     bool bWeaponFired;
@@ -444,7 +442,7 @@ bool CWeapon::FireFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsRight, bool
     if (m_nAmmoInClip <= 0)
         return false;
 
-    // PC's FireInstantHitFromCar says whether it fired, and nothing else happens when it didn't (no haptics either)
+    // nothing else happens when it didn't fire
     if (!FireInstantHitFromCar(pVehicle, LeftIsTrue_FalseIsRight, RightIsTrue_ForceForBikes))
         return true;
 
@@ -729,7 +727,7 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
         NetHook_ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
     }
 
-    // PC asks IsPlayer here and does nothing with the answer
+    // asks IsPlayer here and does nothing with the answer
     if (pThisPed && pThisPed->IsPlayer())
     {
     }
@@ -1957,7 +1955,6 @@ void CWeapon::DoDriveByAutoAiming(CEntity* pEntity, CVehicle* pVehicle, CVector*
 
             Dist = CCollision::DistToLine(pShotOrigin, pShotTarget, &ppResults[i]->GetPosition());
 
-            // the plane test first, and one division by the larger of 5 and the distance, where Android has two
             if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
                 Dist /= MAX(5.0f, (ppResults[i]->GetPosition() - pVehicle->GetPosition()).Magnitude());
             else

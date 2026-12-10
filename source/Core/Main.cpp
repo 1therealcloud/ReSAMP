@@ -93,7 +93,6 @@ public:
 #define ROCKET_SCOPE_CLEAR_BOTTOM 170.0f
 // DoFade: the fade rectangle's overlap past each screen edge
 #define FADE_RECT_MARGIN 5
-// Idle: the least time (ms) between two frames
 
 extern "C" uint8 g_bUsingAnimViewer;
 uint8 g_bUsingAnimViewer;
@@ -243,8 +242,7 @@ void Terminate3D(void* param)
 {
     CGame::ShutdownRenderWare();
 
-    // deviation: the original gives the desktop its gamma ramp back here; brightness is a curve over the frame, the
-    // desktop's ramp was never changed
+    // deviation: no gamma ramp restore, brightness is a curve over the frame and the desktop's ramp is never changed
     RsRwTerminate();
 }
 
@@ -482,7 +480,7 @@ void Render2dStuffAfterFade()
 {
     CHud::DrawAfterFade();
 
-    // Suppress the single-player upper-left brief-message window; big mission messages remain separate.
+    // suppress the single-player brief-message window, big mission messages remain
     RenderFontBuffer();
 }
 

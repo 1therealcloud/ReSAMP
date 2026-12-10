@@ -19,10 +19,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// The original's .bss (b74484-b744c8) has these in this order, Android's: cl lays out globals with an initialiser
-// after the others, in definition order (docs/decompiling.md, "The order of a file's .bss"), where without one
-// Pools.h's inlines, which read them all, would decide it. Android has none on them; the `= NULL`s stand for what the
-// PC binary shows and neither binary can spell out.
 CPtrNodeSingleLinkPool* CPools::ms_pPtrNodeSingleLinkPool = NULL;
 CPtrNodeDoubleLinkPool* CPools::ms_pPtrNodeDoubleLinkPool = NULL;
 CEntryInfoNodePool* CPools::ms_pEntryInfoNodePool = NULL;
@@ -37,8 +33,6 @@ CEventPool* CPools::ms_pEventPool = NULL;
 CPointRoutePool* CPools::ms_pPointRoutePool = NULL;
 CPedIntelligencePool* CPools::ms_pPedIntelligencePool = NULL;
 
-// In Android's order: with Initialise first, cl writes the CPool copies class by class in Initialise's order, as the
-// original's object has them (54f6d0-54ff10, 550180-550ef0)
 void CPools::Initialise()
 {
     ms_pPtrNodeSingleLinkPool = new CPtrNodeSingleLinkPool(NUM_PTRNODE_SINGLES, "PtrNode Single");
@@ -108,8 +102,7 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(int32 Slot)
         {
             CObject* pNewObject = new CObject(pOldObject->GetModelIndex(), false);
             CWorld::Remove(pOldObject);
-            // a whole pool slot (CObjectPoolSlot's size): the original's object has GetStorageSize's copy (54f690,
-            // mov eax, 19Ch) first in the object pool's run, so the size is read through it
+            // a whole pool slot (CObjectPoolSlot's size)
             memcpy((void*)pNewObject, (void*)pOldObject, CObjectPool::GetStorageSize());
             CWorld::Add(pNewObject);
             pOldObject->m_pRwObject = NULL;
@@ -119,8 +112,8 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(int32 Slot)
     }
 }
 
-// The pools sized by hand in Pools.h hold their largest classes, as measured for x86-64 (#4421): a class that outgrew
-// its pool's slot would be written past it; checked on 64-bit only
+// the pools sized by hand in Pools.h must hold their largest classes, or a class that outgrew its slot would be
+// written past it; checked on 64-bit only
 #include "../Event/Events.h"
 #include "../Peds/CivilianPed.h"
 #include "../Task/TaskGoTo.h"

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -38,7 +37,7 @@ class CAEAmbienceTrackManager
     bool m_bLastAmbienceOverrodeRadio;
     bool m_bStartAmbienceAtBeginning;
     int8 m_nAmbienceRadioStation;
-    int m_nHardwareClientHandle; // PC stores it as 4 bytes (Initialise)
+    int m_nHardwareClientHandle;
     int m_nAmbienceStatus;
     int m_nSpecialMissionAmbienceTrackID;
     int m_nPreviousAmbiencePlayTimeMs;
@@ -49,9 +48,6 @@ class CAEAmbienceTrackManager
     tAmbienceSettings m_ActiveSettings;
 
 public:
-    // FAKEMATCH (#4400): Reset()'s stores written out in place of the call. The call inlines Reset, which the unit
-    // defines later, so the constructor waits a round; the original writes it first in AEAmbienceTrackManager.obj
-    // (4d6c70), ahead of the destructor and Reset. Same bytes.
     CAEAmbienceTrackManager()
     {
         m_nHardwareClientHandle = -1;

@@ -1,7 +1,4 @@
 #include "CarFXRenderer.h"
-// Ahead of the others: the original's CVehicleModelInfo::GetDirtMaterial copy (5d5a90) comes ahead of the precompiled
-// CCustomCarEnvMapPipeline::SetEnvMapLightingMult and GetEnvMapLightingMult (5d5aa0/5d5ab0), so the unit's own text
-// ahead of it was shorter than those copies' offset in the precompiled header
 #include "../Clothes/ClothesBuilder.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/clouds.h"
@@ -120,9 +117,7 @@ rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
                 pPixelData[pixelIndex] = pPixelData[pixelIndex] * i / NUM_DIRT_TEXTURES + (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
                 pPixelData[pixelIndex + 1] = pPixelData[pixelIndex + 1] * i / NUM_DIRT_TEXTURES + (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
                 pPixelData[pixelIndex + 2] = pPixelData[pixelIndex + 2] * i / NUM_DIRT_TEXTURES + (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
-                // Not in Android's source, but the original's: it computes a pointer for the alpha byte in the loop's
-                // preheader and throws it away, which only a store of the byte's own value gives (cl deletes it after
-                // strength reduction), and libGTASA's rows leave room for one more statement at line 261
+                // a no-op: the alpha is left as it is
                 pPixelData[pixelIndex + 3] = pPixelData[pixelIndex + 3];
             }
         }
@@ -137,7 +132,7 @@ rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
 
 void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel)
 {
-    // every slot of the model's dirt materials (m_aDirtMaterials): 16 here, where Android has 64
+    // every slot of the model's dirt materials
     for (int32 i = 0; i < 16; i++)
     {
         rw::Material* pMaterial = pModelInfo->GetDirtMaterial(i);

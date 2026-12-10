@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "../Effects/fx.h"
 
-// the original's file works out Camera.h's constants at startup (8556a0, #383)
 #include "../Core/Camera.h"
 
 // gGameState
@@ -19,10 +18,7 @@ struct _rwStreamTexDictionary
     uint16 deviceId;    // 0x2
 };
 
-// Android's, defined the other way round: the original's .bss (c87fe8-c88000) has them in Android's order, and the
-// precompiled header lays out the last defined first
-// labelled anisotropySupported: PC's counterpart of Android's CheckAniso (isAnisotropySupported, 0x746940) sets it from
-// the D3D9 caps
+// whether anisotropic filtering is supported
 extern "C" bool anisotropySupported = 0;
 int32 texNumLoaded;
 float texLoadTime;
@@ -64,7 +60,6 @@ rw::Texture* RwTextureGtaStreamRead(rw::Stream* stream)
         texNumLoaded++;
     }
 
-    // PC's returns early here, where Android's wraps the filter mode in if (pTexture), and sets the anisotropy too
     if (!pTexture)
     {
         return NULL;

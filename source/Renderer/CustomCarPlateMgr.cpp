@@ -337,7 +337,6 @@ static bool drawPlateTextEE(char* TheText, rw::Raster* pCharsetRaster, uint16* p
 
     for (int32 LETTER = 0; LETTER < CARPLATE_NUM_CHARS; LETTER++)
     {
-        // the original sets both to 1 before the call
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
@@ -372,7 +371,6 @@ rw::Material* CCustomCarPlateMgr::SetupMaterialPlatebackTexture(rw::Material* pM
     return pMaterial;
 }
 
-// picks the region's design itself and has no flag 0x1000
 // deviation: a 32-bit raster where the original's was 24-bit (C888 in 32 bits on d3d, 3 bytes a pixel on gl3)
 rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plateDesign)
 {

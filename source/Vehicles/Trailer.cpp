@@ -1,5 +1,3 @@
-// Camera.h ahead of handlingMgr.h (Trailer.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
-// (871c04), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ba0)
 #include "Trailer.h"
 
 #include "../Audio/PC/GameAudioEvents.h"
@@ -16,9 +14,7 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "handlingMgr.h"
 
-// Android has literals, but these are constants of this file: other files' 0.002f, 1.0f and so on are elsewhere, and two of
-// these hold the same value
-// real name unknown: this file's own copy of BILLS_EXTENSION_LIMIT, read where Android does (was unk_871c10)
+// this file's own copy of BILLS_EXTENSION_LIMIT
 const float TRAILER_BILLS_EXTENSION_LIMIT = 1.0f;
 const float TRAILER_SUPPORT_RETRACTION_RATE = 0.002f;
 const float TRAILER_SUPPORT_EXTENSION_RATE = 0.002f;
@@ -54,11 +50,6 @@ float TRAILER_TOWED_MINRATIO = 0.9f;
 float RELINK_TRAILER_DIFF_LIMIT_XY = 0.4f;
 float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f;
 
-// pFrame (191 in libGTASA's DWARF) starts at m_aCarNodes[20] and then walks the parents, and pParentFrame (192) is
-// its copy. As pFrame is set more than once, the copy is kept as a range of its own that starts in the if's block, so
-// the spill store of pParentFrame goes there, after the parent's read, as in the original; initialised from the member,
-// pParentFrame was folded into the test's value and stored in the test's block (docs/symptoms/2026-11-15-0847-*).
-// The Abs's sum in parentheses puts `pop edi` and `mov ecx, 4` where the original has them (38 bytes without).
 void CTrailer::SetupSuspensionLines()
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
@@ -332,8 +323,6 @@ void CTrailer::ProcessSuspension()
             }
         }
 
-        // Android has (0.04f / 10.0f), which is handlingMgr.h's G_fGravity: PC reads this file's copy of it (c1cb28, its
-        // initialiser's), so it names it
         float fAdhesiveScalar = G_fGravity * pHandling->fTractionMultiplier * 0.25f;
 
         ProcessCarWheelPair(0, 1, 0.0f, aSpeeds, aOffsets, fAdhesiveScalar, 0.0f, 1000.0f, true);
@@ -390,9 +379,6 @@ void CTrailer::PreRender()
             PropRotate -= TWOPI;
         }
 
-        // One statement, as the original's line table has it (Trailer.cpp:453: PropRotate's store at column 30, the
-        // subtraction at 43, the clamp's compare and the time step's product on the same line), with fRotCarbAngle
-        // declared on its own line ahead of the TWOPI test (450) and passed as the angle
         fRotCarbAngle = PropRotate = PropRotate - CLAMP(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()), 0.0f, 0.1f) * CTimer::GetTimeStep();
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotCarbAngle, true);
     }
@@ -470,8 +456,6 @@ bool CTrailer::SetTowLink(CVehicle* pTractor, bool bWarpPosition)
         return false;
     }
 
-    // the tow link inside the status test, with one `return false` after it: that keeps the original's copy of the
-    // return where the status test fails, which the tractor's test and the hitch and tow bar's failures jump to
     if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED)
     {
         SetStatus(STATUS_TRAILER);
@@ -576,7 +560,6 @@ void CTrailer::ScanForTowLink()
     if (!GetTowHitchPos(vecTowHitchPos, false, this))
         return;
 
-    // pFoundEntity and the outer vecDiff are unused: libGTASA's DWARF declares both at function scope (648, 653)
     CEntity* ppResults[TRAILER_TOW_SCAN_MAX_ENTITIES];
     int16 nNum, i;
     CWorld::FindObjectsInRange(vecTowHitchPos, TRAILER_TOW_SCAN_RANGE, true, &nNum, TRAILER_TOW_SCAN_MAX_ENTITIES, ppResults, false, true, false, false, false);
@@ -610,12 +593,11 @@ int32 CTrailer::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 
     m_nVehicleFlags.bVehicleColProcessed = true;
 
-    // libGTASA's DWARF has colModel and the rest in one block (699-776) that no test row opens
     {
         CColModel& colModel = GetColModel();
         CCollisionData* pColData = colModel.GetCollisionData();
 
-        int32 nNoOfCollisions = 0; // libGTASA's location list starts at 0
+        int32 nNoOfCollisions = 0;
         int32 nNoOfWheelCollisions = 0;
 
         float aWheelRatios[NUM_TRAILER_LINES] = {m_aWheelRatios[0], m_aWheelRatios[1], m_aWheelRatios[2], m_aWheelRatios[3], m_aSupportRatios[0], m_aSupportRatios[1]};

@@ -1,5 +1,4 @@
-// Generated from the DWARF and the original's data. Defines the radio lookup tables; only AERadioTrackManager.cpp
-// includes it.
+// the radio lookup tables; only AERadioTrackManager.cpp includes it
 #pragma once
 
 int gRadioAdverts[2] = {66, 134};

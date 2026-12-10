@@ -1,7 +1,4 @@
-﻿/* PC only: the stencil shadows, which Android doesn't have, so all of this is written from the asm, and the names are
-   made up unless a label gave them */
-
-#include "../Collision/ColModel.h"
+﻿#include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
@@ -30,11 +27,9 @@
 #include "sprite2d.h"
 
 
-// LittleTest
+// for LittleTest
 #include "../Core/Pad.h"
 
-// The stencil shadows' constants, here with CStencilShadowObject, which only this file knows (StencilShadows.h, which
-// this file doesn't include, only declares what other units call). All PC only, so all names are made up
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
 #define MAX_STENCIL_SHADOW_OBJECTS 64
 #define STENCIL_SHADOW_TYPE_BUILDING 1
@@ -115,8 +110,7 @@ rw::RWDEVICE::Im3DVertex* AllocStencilShadowVertices(int32 numVertices)
     return pVertices;
 }
 
-/* True for an object that's invisible, has exploded or has been shattered. The three flags are read into bools first,
-   as the original's shift-and-test of each shows; tested straight in the return, cl tests the bits in place (2026-11-18) */
+/* True for an object that's invisible, has exploded or has been shattered */
 inline bool IsStencilShadowCasterHidden(CEntity* pEntity)
 {
     if (pEntity->GetIsTypeObject())
@@ -457,8 +451,7 @@ bool SetStencilShadowLightDirection(const CVector& vecDirection)
     return true;
 }
 
-/* The entity's shadow, if it has one. Everything but ListEntities' vehicle loop has this inlined, and that loop calls
-   it */
+/* The entity's shadow, if it has one */
 CStencilShadowObject* FindStencilShadowObject(CEntity* pEntity)
 {
     for (CStencilShadowObject* pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
@@ -469,17 +462,11 @@ CStencilShadowObject* FindStencilShadowObject(CEntity* pEntity)
     return NULL;
 }
 
-/* A definition order fitted to the original's layout: StencilShadows is PC only, so no DWARF or Android text shows the
-   original's. The next six come here, ahead of MoveStencilShadowObject and RenderStencilShadowVolumes (declared below).
-   Init and Shutdown inline MoveStencilShadowObject and RenderStencilShadows calls RenderStencilShadowVolumes, both
-   defined later, so cl holds those three a pass and writes them after the two distance functions, as the original's
-   711160-7113b0 has them */
 inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShadowObject** ppTo, CStencilShadowObject* pObject);
 bool RenderStencilShadowVolumes(const CRGBA& colourArg);
 
 /* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
    type of shadow */
-// the first of two copies
 static float GetStencilShadowDistSq(CEntity* pEntity, const CVector& vecCentre)
 {
     CColModel& colModel = pEntity->GetColModel();
@@ -498,7 +485,7 @@ static float GetStencilShadowDistSq(CEntity* pEntity, const CVector& vecCentre)
     return fSign;
 }
 
-// the second of two copies, for vehicles
+// the same, for vehicles
 static float GetStencilShadowDistSq2(CEntity* pEntity, const CVector& vecCentre)
 {
     CColModel& colModel = pEntity->GetColModel();
@@ -559,7 +546,7 @@ void CStencilShadowObject::Shutdown()
     MoveStencilShadowObject(&pStencilShadowObjects, &pFreeStencilShadowObjects, this);
 }
 
-void ShutdownStencilShadows() // named from what it does (PC only)
+void ShutdownStencilShadows()
 {
     CStencilShadowObject* pObject = pStencilShadowObjects;
 
@@ -574,7 +561,7 @@ void ShutdownStencilShadows() // named from what it does (PC only)
 
 /* Renders the shadows: the volumes into the stencil buffer, front faces counting up and back faces down, then a
    darkening rectangle over the screen wherever the count isn't zero */
-bool RenderStencilShadows() // named from what it does (PC only)
+bool RenderStencilShadows()
 {
     if (!AreStencilShadowsEnabled() || AreRtShadowsEnabled())
         return false;
@@ -635,7 +622,6 @@ bool RenderStencilShadows() // named from what it does (PC only)
 }
 
 /* Moves pObject from the list ppFrom heads to the head of ppTo's */
-// moves an object from one list to the head of another
 inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShadowObject** ppTo, CStencilShadowObject* pObject)
 {
     if (!pObject->m_pPrev)
@@ -796,12 +782,7 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
 }
 
 /* Drops the shadows that are no longer wanted and, unless bCleanUpOnly, gives the vehicles, buildings and objects within
-   50 of vecCentre theirs. False when it ran out of free shadows. The if/else and the nested ifs keep one epilogue for
-   every return true, as the original has. PC only, so no text or rows show its loops. The object walks are `while`s,
-   reading the next object first as the sector walks do; as `for (...; pObject = pNext)` the else arm's walk would leak
-   its loop frequency onto the vehicle loop (docs/decompiling.md#cl-13s-inliner-weights) and cl would inline
-   FindStencilShadowObject there, where the original calls it. The sector walks are written out twice: as a helper cl
-   expands them only if it's __forceinline (cost78 253, too big to inline by weight at any frequency) */
+   50 of vecCentre theirs. False when it ran out of free shadows */
 bool CStencilShadows__ListEntities(const CVector& vecCentre, bool bCleanUpOnly)
 {
     CStencilShadowObject* pObject;

@@ -98,7 +98,6 @@
 
 #include <string.h>
 #include <vector>
-// MessageLoop
 #include "../Animation/AnimManager.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Clothes/clothes.h"
@@ -319,7 +318,7 @@ void CGame::Process()
         g_waterCreatureMan.Update(CTimer::GetTimeStepInSeconds());
     }
 
-    // sa-mp runs the network in place of Idle's RenderScene call (53eb13), not while the menu is up, so the server
+    // sa-mp runs the network in place of Idle's RenderScene call, not while the menu is up, so the server
     // sees a paused player
     // deviation: here, before the render list is built, so entities the server deletes are not left in it
     // deviation: a faded out screen still runs it
@@ -481,7 +480,6 @@ static sFilename WeaponFilenames[] = {
 rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer);
 rw::World* LightsCreate(rw::World* world);
 void InitModelIndices();
-// defined in Camera.cpp
 extern bool gPlayerPedVisible;
 
 rw::bool32 Initialise3D(void* param)
@@ -2566,7 +2564,6 @@ void CTaskSimpleFight::LoadMeleeData()
     CFileMgr::CloseFile(fid);
 }
 
-// GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
 uint8 CTaskSimpleFight::GetHitLevel(const char* pString)
 {
     if (pString[0] == 'H')

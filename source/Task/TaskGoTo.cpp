@@ -1063,7 +1063,6 @@ CVector CTaskComplexFollowPointRoute::GetLastWaypoint(CPed* ped)
     return CVector(0.0f, 0.0f, 0.0f);
 }
 
-// The other modes' test written >=, and the zero vector returned from the switch's default
 CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed* ped)
 {
     if (m_pRoute->GetSize() == 1)

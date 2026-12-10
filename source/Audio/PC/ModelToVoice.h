@@ -1,5 +1,4 @@
-// Partial: from the DWARF; declarations are added as decompiled units need them. The tables are defined in
-// AEPedSpeechAudioEntity.cpp.
+// the tables are defined in AEPedSpeechAudioEntity.cpp
 #pragma once
 
 #include "../../Core/dma.h"

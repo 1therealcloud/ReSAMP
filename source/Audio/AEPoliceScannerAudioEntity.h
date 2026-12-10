@@ -45,7 +45,7 @@ public:
     static void Reset();
     static void StopScanner(bool bInstantStop);
     void ReportCrime(int CrimeType, const CVector& vPosition, int16 VehicleModel, int16 VehicleColour);
-    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime); // vtable 0
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
 private:
     static void PopulateScannerDialogueLists(tScannerSlot* pScannerSlotFirst, tScannerSlot* pScannerSlotSecond);
     static bool CanWePlayNewScannerDialogue();

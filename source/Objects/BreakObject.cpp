@@ -40,8 +40,6 @@ typedef struct
 } BreakInfo_tSerialize;
 static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's header is 0x34 bytes");
 
-// update's angle conversion is Maths.h's RADTODEG
-
 // the breakable plugin's ID
 #define rwID_BREAKABLEPLUGIN 0x253F2FD
 
@@ -442,7 +440,6 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t* pInfo, int32 breakStyle)
             lastNonFXAmbB = AmbientLightColourForFrame.blue * 255.0f;
         }
 
-        // MIN, not CMaths::Min (all nine): what it is can't be told
         m_groups[groupId].m_tris[triId].m_col[0].red = MIN(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v1 * 4 + 0]);
         m_groups[groupId].m_tris[triId].m_col[0].green = MIN(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v1 * 4 + 1]);
         m_groups[groupId].m_tris[triId].m_col[0].blue = MIN(255.0f, lastNonFXAmbB + matB * pInfo->preLitCols[v1 * 4 + 2]);

@@ -97,9 +97,6 @@ void Interior_c::FurnishBedroom()
         randChance = CGeneral::GetRandomNumberInRange(0, 20);
     else if (m_box->m_status >= 50)
         randChance = CGeneral::GetRandomNumberInRange(20, 50);
-    // Each arm states its range (#524): the original tests again here, as the logging compiler's inline scores show.
-    // This arm's call is out of line at weighted=86 against inlT=74, which needs a third level of test on its path;
-    // a plain else gives the second arm's 61, and the call inlines
     else if (m_box->m_status < 50)
         randChance = CGeneral::GetRandomNumberInRange(50, 100);
 

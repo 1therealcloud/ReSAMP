@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -12,9 +11,7 @@ class Interior_c;
 // a group's interiors
 #define MAX_GROUP_INTERIORS 8
 
-// Android's names (its InteriorGroup.h)
 // InteriorGroup_c::m_groupType (-1: none of these), which picks the peds and the animation block.
-// Not in the DWARF: names ours (unconfirmed).
 #define INTGROUP_HOUSE 0  // has a lounge: "int_house"
 #define INTGROUP_SHOP 1   // a shop or off-licence: "int_shop"
 #define INTGROUP_OFFICE 2 // "int_office"
@@ -30,7 +27,7 @@ class InteriorGroup_c : public ListItem_c
     bool m_isVisible;
     bool m_lastIsVisible;
     bool m_animsReferenced;
-    // InteriorManager_c sets up the groups (not in the DWARF: friends never are)
+    // InteriorManager_c sets up the groups
     friend class InteriorManager_c;
 
 public:

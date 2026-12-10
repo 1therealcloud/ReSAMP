@@ -397,7 +397,6 @@ void CProjectileInfo::RemoveDetonatorProjectiles()
 
 void CProjectileInfo::RemoveProjectile(CProjectileInfo* pProjInfo, CProjectile* pProj)
 {
-    // an if chain: the types are tested one by one
     if (pProjInfo->m_eProjectileType == WEAPONTYPE_GRENADE)
         CExplosion::AddExplosion(NULL, pProjInfo->m_pEntProjectileOwner, EXP_TYPE_GRENADE, pProj->GetPosition(), 0, true, -1.0f, false);
     else if (pProjInfo->m_eProjectileType == WEAPONTYPE_MOLOTOV)

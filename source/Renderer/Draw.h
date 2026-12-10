@@ -2,13 +2,12 @@
 
 #include "../Core/dma.h"
 
-// The field of view the screen scales of CSprite::CalcScreenCoors and the occlusion's are for (they're scaled by
-// DEFAULT_FOV / CDraw::GetFOV()). Real name unknown: Android has the literal
-#define DEFAULT_FOV 70.0f // real name unknown
-// CGame::Initialise's and Init_overlay's starting field of view and LOD distance, before the camera sets its own.
-// Real names unknown: Android has the literals
-#define INITIAL_FOV 120.0f          // real name unknown
-#define INITIAL_LOD_DISTANCE 500.0f // real name unknown
+// the field of view the screen scales of CSprite::CalcScreenCoors and the occlusion's are for (they're scaled by
+// DEFAULT_FOV / CDraw::GetFOV())
+#define DEFAULT_FOV 70.0f
+// CGame::Initialise's and Init_overlay's starting field of view and LOD distance, before the camera sets its own
+#define INITIAL_FOV 120.0f
+#define INITIAL_LOD_DISTANCE 500.0f
 
 // the widescreen setting's values, as the settings file keeps them: 0 and 1 are the original's off and on
 enum eAspectRatioSetting
@@ -59,8 +58,6 @@ public:
     {
         ms_fLODDistance = LODDistance;
     }
-    // Android's and libGTASA's GetLODDistance declaration is left out: no file defines it and PC has no copy (a count
-    // payment for LinkList.h, #3750)
     static void SetFOV(float fFOV);
     static float GetFOV()
     {

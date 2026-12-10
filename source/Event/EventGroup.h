@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 class CEntity;
@@ -12,7 +11,6 @@ class SArray;
 class CEventGroup
 {
 public:
-    // The DWARF's anonymous enum in CEventGroup (EventGroup.h:23)
     enum
     {
         MAX_NUM_EVENTS = 16,
@@ -40,8 +38,6 @@ public:
         return m_iNoOfEvents;
     }
     void Flush();
-    // libGTASA's DWARF declares it (EventGroup.h:45), as Android's EventGroup.h does, and no unit of libGTASA defines
-    // it; it pays for the count-fragile units' header moves (#3499)
     int CountTasks(SArray<CTask*>&) const;
     int CountEvents() const;
     bool HasScriptCommandOfTaskType(const int iTaskType) const;

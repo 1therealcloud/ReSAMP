@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Maths/Vector.h"
@@ -59,8 +58,6 @@ protected:
     static EntityInfo* ms_pLodDontRenderList;
 
 public:
-    // IsLoadingPriority ahead of SetIsLoadingPriority, as libGTASA declares them (renderer.h:112, :113) and as the
-    // original's copies in streaming.cpp's run come out (407360, then 407370) (#3750, phi)
     static bool IsLoadingPriority()
     {
         return m_loadingPriority;

@@ -4,7 +4,6 @@
 #include "../skeleton/skeleton.h"
 
 #include <stdio.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (850560-850600, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 

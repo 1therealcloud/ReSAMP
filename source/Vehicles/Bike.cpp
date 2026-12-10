@@ -1,4 +1,3 @@
-// camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants
 #include "Bike.h"
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -55,8 +54,6 @@
 
 #include <stdio.h>
 
-// maths.h's DEGTORAD
-
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float BURST_GRIP_MULTIPLIER = 0.4f;
 static const float BIKE_LEAN_TO_PITCH_SCALE = -0.05f;
@@ -98,16 +95,12 @@ static const float fTestSkidMult2 = 0.9f;
 static const float BIKE_BALANCE_MOVESPEED_CAP = 0.1f;
 
 static const float BIKE_STEER_SMOOTH_RATE = 0.2f;
-// these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called named from its use in the mouse steering
-// of ProcessControlInputs
 static const float BIKE_MOUSE_STEER_MULT = -0.0035f;
-// named from its use in the mouse steering of ProcessControlInputs
 static const float BIKE_MOUSE_STEER_RETURN_LIMIT = 0.35f;
-// named from its use in the mouse steering of ProcessControlInputs
 static const float BIKE_MOUSE_STEER_RETURN_RATE = 0.98f;
 
-// the steering's square, kept with its sign: only this function uses it, and nothing says what it was called
-static float fBikeSteerSquared; // named from its use in CBike::ProcessControlInputs
+// the steering's square, kept with its sign
+static float fBikeSteerSquared;
 
 float fBikeBurstForceMult = 0.02f;
 float fBikeBurstFallSpeed = 0.3f;
@@ -293,8 +286,6 @@ void CBike::SetupModelNodes()
     CClumpModelInfo::FillFrameArray((rw::Clump*)m_pRwObject, m_aBikeNodes);
 }
 
-// pFrame is cleared once, at its declaration, the reset heights are an if, the swing arm is read from m_aBikeNodes each
-// time, the suspension's softening is 1 - 1 / (4 * force), and the height above the road adds fLength last
 void CBike::SetupSuspensionLines()
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -775,7 +766,6 @@ void CBike::ProcessControl()
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     uint32 nBikePCFlags = 0;
     int32 i;
-    // the bike's limits as named constants
     const float fMinGroundNormalZ = 0.35f;          // a contact normal's z above this is ground
     const float fSideStandSteerAngle = 0.34906587f; // 20 degrees
     const float fStillSpeed = 0.01f;
@@ -1505,7 +1495,6 @@ void CBike::ProcessControl()
             if (m_pAttachToEntity)
                 fSideForce = 0.0f;
             else if (nNoOfContactWheels == 0)
-                // written out, see fSteerLimitNotSkid above
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
@@ -1740,8 +1729,6 @@ void CBike::ProcessControl()
     }
 }
 
-// the player's inputs go by which player is driving, the bomb goes off on the car gun button with no bomb test, and the
-// lean force is scaled by half the sum of the pedal and the speed scale
 bool CBike::ProcessAI(uint32& nProcContFlags)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -2075,7 +2062,6 @@ void CBike::PreRender()
                                      false, 30.0f, false, true);
         }
 
-        // the forward vector first
         CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition() + GetMatrix().GetForward() + GetMatrix().GetUp() * 0.5f, CVector(0.0f, 0.0f, 0.0f), 10.0f,
                                Red / 1024.0f, 0.0f, Blue / 1024.0f, CPointLights::FOGEFF_OFF, true, NULL);
     }
@@ -2292,7 +2278,6 @@ int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 
                     m_storedCollisionLighting[i] = m_aWheelColPoints[i].GetLightingB();
 
-                    // vehicle first
                     if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
                     {
                         m_aGroundPhysicalPtrs[i] = (CPhysical*)pEntity;
@@ -2512,7 +2497,6 @@ bool CBike::SetUpWheelColModel(CColModel* pColModel)
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
-    // 0.5f first through GetWheelScale
     pColData->m_pSphereArray[0].Set(0.5f * pModelInfo->GetWheelScale(true), tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
     pFrame = m_aBikeNodes[BIKE_WHEEL_R];

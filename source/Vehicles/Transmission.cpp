@@ -14,8 +14,7 @@ float TRANSMISSION_NITROS_MULT = 2.0f;
 float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f;
 float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f;
 
-// where between two gears' top speeds the box changes down and up: the DWARF's file-scope constants (Android's
-// Transmission.cpp:21-22). The file's own .rdata, after the header constants (871d4c)
+// where between two gears' top speeds the box changes down and up
 const float CHANGE_DOWN_RATIO = 0.42f;
 const float CHANGE_UP_RATIO = 0.6667f;
 
@@ -31,7 +30,6 @@ void cTransmission::InitGearRatios()
 
     float fGearFraction = 1.0f / (float)m_nNumberOfGears;
 
-    // libGTASA's DWARF lists it before `this`: a function-local static (L60)
     static float FIRST_GEAR_EXTRA_VEL = 0.5f;
     float fVelocityLostToFirstGear = FIRST_GEAR_EXTRA_VEL * m_fMaxVelocity * fGearFraction;
     float fMaxVelocityForGears = m_fMaxVelocity - fVelocityLostToFirstGear;
@@ -62,18 +60,6 @@ void cTransmission::InitGearRatios()
 
     m_GearRatio[1].fChangeDownVelocity = -0.01f;
 }
-
-// (x87ks, 2026-11-15) The x87 stack allocator's verdict (#2481) decides the gear chain. A float def weighs +2, a read
-// 0, a death on an edge -1 (C2 107a43c3). fScale's last web gets a def in every arm that writes its final value: Android's
-// `fScale = 1.0f + k * fMult * fMult;` in each flag arm (its line table's merged rows) gives five, weight 10, so it is
-// tried before fMult (four defs less the nitros arm's edge, 7). fMult = 1.0f written ahead of fScale's constant in the
-// first two arms is then refused by the "above" rule (fScale is defined while it's live): its def is stored with mov imm
-// where it stands and reloaded at the arm's end, while the third arm's 1.0f, after fScale's, is the kept piece's fld.
-// With a single `fScale += 1.0f` after the flag arms (weight 6) fMult was tried first and fScale spilled instead.
-// fMult holds the gear fraction in the third arm, as the DWARF has it (#2521).
-// The product keeps the original's order of factors only as one statement per factor (or fully parenthesised): cl
-// reorders a plain chain. Android clamps fVal with a CLAMP of its own; Maths.h's CLAMP, a MAX of a MIN with the
-// comparisons constant first, gives the original's clamp.
 
 float cTransmission::CalculateDriveAcceleration(const float& fThrottleSetting, uint8& nCurrentGear, float& fGearChangeCount, const float& v, float* pEngineRevs,
                                                 float* pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)
@@ -192,7 +178,6 @@ float cTransmission::CalculateDriveAcceleration(const float& fThrottleSetting, u
         }
     }
 
-    // libGTASA's DWARF lists it before `this`: a function-local static (L322)
     static float MAX_SPEED_LIMIT_RANGE = 0.05f;
     if (m_GearRatio[nCurrentGear].fMaxVelocity < 0.0f && fVelocity < fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
         fAcceleration *= 1.0f - MIN(1.0f, (fCheat * m_GearRatio[nCurrentGear].fMaxVelocity - fVelocity) / MAX_SPEED_LIMIT_RANGE);

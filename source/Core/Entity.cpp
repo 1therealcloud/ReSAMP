@@ -1,27 +1,15 @@
-// CustomBuildingDNPipeline.h (nvc, nvcClump) and the two inlines that call them come first: the original's layout
-// places them. Their copies (5327c0, 5327d0) are the original's first two, ahead of Entity.h's (Placeable.h's
-// HasFullTransform)
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
-// PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,
-// so the original called those through inlines taking the same arguments
-// The inlines are written from their copies; their real names, owner, header and which calls went through them
-// aren't known (was FAKEMATCH #2870; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on
-// #3296)
-// real name unknown: named from what it does: an invented inline that calls nvc (was sub_5327C0)
 inline void UpdateAtomicDNColours(rw::Atomic* pAtomic, rw::bool32 bForce)
 {
     nvc(pAtomic, bForce);
 }
 
-// real name unknown: named from what it does: an invented inline that calls nvcClump (was sub_5327D0)
 inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 {
     nvcClump(pClump, bForce);
 }
 
-// Placeable.h and Rect.h ahead of Entity.h: the original's layout places them. Its copy run has Placeable.h's
-// HasFullTransform (5327e0), then CRect::Add (5327f0), then ColModel.h's GetBoundOffset (532850), which Entity.h brings
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Buildings/Building.h"
@@ -156,13 +144,8 @@ float WindTabel[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1
 float BannerWindTabel[32] = {0.0f,  0.3f,  0.6f,  0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f,  0.35f, 0.57f, 0.55f, 0.35f, 0.45f,  0.67f,
                              0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f,  0.0f,  -0.1f, -0.17f, -0.12f};
 
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 int32 numBBfailed;
 int32 gBuildings;
-
-// Maths.h's RADTODEG: libGTASA's rows 352:79 and 354:51 put both operations of each heading conversion in
-// CreateEffects in one column, and its outer brackets are what cl 13 needs: without them it adds the rotations right
-// after the fmuls instead of just before each is stored (was `(GetHeading() * 180.0f / PI)`)
 
 void CEntity::CreateEffects()
 {
@@ -202,8 +185,6 @@ void CEntity::CreateEffects()
                 rsFrame->matrix.setIdentity();
                 rsFrame->updateObjects();
 
-                // RV (#3296): libGTASA's axisX/axisY/axisZ are function-local statics (DW_OP_addr, 313-315), but PC builds
-                // them on the stack, and `static const RwV3d` gives other bytes (sta, rvn, 2026-11-21)
                 const rw::V3d axisX = {1.0f, 0.0f, 0.0f};
                 const rw::V3d axisY = {0.0f, 1.0f, 0.0f};
                 const rw::V3d axisZ = {0.0f, 0.0f, 1.0f};
@@ -395,7 +376,7 @@ void CEntity::AttachToRwObject(rw::Object* pObj, bool bUpdateMatrix)
         if (bUpdateMatrix)
             GetMatrix().UpdateMatrix(&((rw::Frame*)m_pRwObject->parent)->matrix);
 
-        // the original tests for rpATOMIC first (cmp al, 1 / je to the end), with nothing to do for it
+        // nothing to do for an atomic
         if (m_pRwObject->type == rw::Atomic::ID)
         {
         }
@@ -583,8 +564,6 @@ bool CEntity::HasPreRenderEffects()
 
 bool CEntity::DoesNotCollideWithFlyers()
 {
-    // libGTASA: two one-line `if (...) return true;` tests (rows 995:7 and 996:7, an `if (`'s column as in
-    // HasPreRenderEffects' 945:7); the ret's row is the closing brace (more than one return); r15c gives its code
     if (((CAtomicModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree())
         return true;
     if (((CAtomicModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer())
@@ -602,10 +581,6 @@ rw::Material* MaterialUpdateUVAnimCB(rw::Material* material, void* data)
     return material;
 }
 
-// The original's frame and out-of-line calls come from reading the camera's right vector through TheCamera.GetMatrix():
-// that raises operator*(CVector, float)'s early inline score from 11 to 14, so it stays a call as in the original (rinl,
-// #2053). The missile's branch skips a replay's playback (PC only). The flare's Max takes its arithmetic argument in
-// brackets, which schedules the corona's `push 1` after the size's fmul as the original does (tiny7).
 void CEntity::PreRender()
 {
     CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
@@ -1036,7 +1011,7 @@ void CEntity::Add(const CRect& unclippedRect)
             for (int32 x = nLeft; x <= nRight; x++)
             {
                 CPtrListDoubleLink* pList;
-                CPtrListSingleLink* pList2; // libGTASA's DWARF has the building list in a local of its own
+                CPtrListSingleLink* pList2;
 
                 switch (m_info.nType)
                 {
@@ -1107,7 +1082,7 @@ void CEntity::Remove()
             for (int32 x = nLeft; x <= nRight; x++)
             {
                 CPtrListDoubleLink* pList;
-                CPtrListSingleLink* pList2; // libGTASA's DWARF has the building list in a local of its own
+                CPtrListSingleLink* pList2;
 
                 switch (m_info.nType)
                 {
@@ -1152,7 +1127,6 @@ void CEntity::SetupBigBuilding()
     CModelInfo::GetModelInfo(m_nModelIndex)->SetIsLod(true);
 }
 
-// PC masks the table index with & 15 as well (and ecx, 0Fh), where Android has only the shift
 void CEntity::ModifyMatrixForTreeInWind()
 {
     if (TIMER_NOT_PAUSED)
@@ -1252,7 +1226,6 @@ bool IsEntityPointerValid(CEntity* pEntity)
             return IsDummyPointerValid((CDummy*)pEntity);
         case ENTITY_TYPE_NOTINPOOLS:
             return true;
-        // a case of its own, as the original's jump table starts at 0 (Android leaves it to the default)
         case ENTITY_TYPE_NOTHING:
             return false;
         default:
@@ -1260,10 +1233,6 @@ bool IsEntityPointerValid(CEntity* pEntity)
     }
 }
 
-// libGTASA's rows give two ifs and two returns: the type test on 2200, the special col model's test on 2202, the
-// first return on 2207 and the second on 2211, with both epilogues on the closing brace (2212:1, where one return
-// puts it at the return's column). An r15c splice of this text into Android's file reproduces that; Android's
-// ternary puts everything on one line, and one `&&` test puts both compares on one line
 CColModel& CEntity::GetColModel()
 {
     if (m_info.nType == ENTITY_TYPE_VEHICLE)

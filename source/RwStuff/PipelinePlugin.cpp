@@ -30,7 +30,7 @@ static rw::Stream* PipelineStreamRead(rw::Stream* pStream, int32 len, void* pDat
     return pStream;
 }
 
-// unlike Android's, this build's gives the ID's size whatever it holds, and there's no write callback
+// gives the ID's size whatever it holds; there's no write callback
 static int32 PipelineStreamGetSize(void* pData, int32 offset, int32 size)
 {
     return sizeof(uint32);

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -64,7 +63,6 @@ enum
     STRINFO_LOADING_LARGEFILE,
 };
 
-// 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
 class CStreamingInfo
 {
     int16 m_nextIndex;

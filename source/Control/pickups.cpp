@@ -1,11 +1,6 @@
-// Weapon.h ahead of TaskJumpFall.h (which brings in Physical.h through Ped.h): the original has Weapon.h's
-// WeaponGroupSharesAmmo copy (454920) ahead of Physical.h's SetIgnoresExplosions (454940), and its object has Camera.h's
-// _$E initialiser that nothing here reads, so it parsed Camera.h, and the Weapon.h and Physical.h that need it, itself
-// (rule E1, #4475). Include order fitted to the original's layout
 #include "../Core/Pad.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Weapons/Weapon.h"
-// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -61,7 +56,6 @@ typedef struct
     float scale;
 } WeaponPickupDisplay;
 
-// defined last to first of the original's .bss (978618-97d66f), as the precompiled header lays out the last defined first
 CVector CPickups::StaticCamCoors;
 int32 CollectPickupBuffer;
 int32 CPickups::PlayerOnWeaponPickup;
@@ -215,8 +209,6 @@ int32 CPickups::GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uin
                 FreeSlot++;
         }
 
-        // returning here, where Android tests FreeSlot < NUMPICKUPS, makes the call below rare enough that cl calls
-        // FindTextIndexForString as the original does, where it inlines it otherwise: the code is the same
         if (FreeSlot >= NUMPICKUPS)
             return -1;
         aPickUps[FreeSlot].GetRidOfObjects();
@@ -287,7 +279,7 @@ eWeaponType CPickups::WeaponForModel(int32 MI)
         return WEAPONTYPE_LAST_WEAPONTYPE;
     if (MI == MI_PICKUP_ADRENALINE)
         return WEAPONTYPE_ARMOUR;
-    // the jetpack's model, tested before -1 here, where Android tests it inside
+    // the jetpack's model
     if (MI == MODEL_JETPACK)
         return WEAPONTYPE_LAST_WEAPONTYPE;
     if (MI != -1)
@@ -322,11 +314,6 @@ void CPickups::RemovePickUp(int32 PickUpNum)
     aPickUps[ActualIndex].Remove();
 }
 
-// The refusal chain is `if (!(... || ...)) { shake test; WeaponForModel; switch }` inside `if (bPickedUp)`: libGTASA's
-// rows run 1437-1443, 1437:11, then the shake test at 1445, and 1444 holds only the `{`. Three statement orders come from
-// the original's bytes, where Android's text gives the same calls: the floating package's `Remove(); ReturnValue = true;`
-// (4586ec), the 2P arm's ReturnValue before Remove() (45823a) and `MonetaryValue != 0` first in the once-only case
-// (457fde).
 bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 PlayerNum)
 {
     float DistanceSqr, TempZ;
@@ -469,8 +456,6 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
             {
                 bool bPickedUp = false;
 
-                // RV (#3296): libGTASA's ModelIndex local isn't PC's: PC reads the model index again at each test, and
-                // Android's `uint32 ModelIndex = pObject->GetModelIndex();` gives other bytes here (rvn, 2026-11-21)
                 if (pObject->GetModelIndex() == MI_PICKUP_BRIBE)
                 {
                     if (pPlayerVehicle)
@@ -496,11 +481,6 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                 {
                     if (pPlayerVehicle == NULL && pPlayerPed->IsAlive())
                     {
-                        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3090).
-                        // Android has one `&&`, and libGTASA can't tell: the bribe and plain arms' tests are tail-merged
-                        // into one block at line 0, and Android's file under r15c gives that same block with the `&&`,
-                        // the plain arm nested, or both nested (r3, #3090). With the `&&` cl 13 colours the weapon part
-                        // differently, and about 1,700 other forms of the test don't match (hd4, hd6, hd8)
                         if (ABS(pPlayerPed->GetPosition().z - pObject->GetPosition().z) < 2.0f)
                             if ((pPlayerPed->GetPosition().x - pObject->GetPosition().x) * (pPlayerPed->GetPosition().x - pObject->GetPosition().x) +
                                     (pPlayerPed->GetPosition().y - pObject->GetPosition().y) * (pPlayerPed->GetPosition().y - pObject->GetPosition().y) <
@@ -561,8 +541,6 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                                             }
                                         }
 
-                                        // ME (#3296): libGTASA's vecOut is mobile's touch test here (Android's IsReleased
-                                        // of the swap-weapons widget); PC tests the button buffer alone (rvn, 2026-11-21)
                                         if (CollectPickupBuffer == 0)
                                             bPickedUp = false;
 
@@ -710,8 +688,6 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                                 }
                                 break;
                             case PICKUP_PROPERTY_FORSALE:
-                                // ME (#3296): libGTASA's vecOut is mobile's touch test here (Android's IsReleased of the
-                                // purchase widget); PC tests the button buffer alone (rvn, 2026-11-21)
                                 if (CollectPickupBuffer && CWorld::Players[CWorld::PlayerInFocus].Score >= MonetaryValue)
                                 {
                                     CWorld::Players[CWorld::PlayerInFocus].Score -= MonetaryValue;
@@ -746,8 +722,6 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
     }
     else if (CTimer::GetTimeInMilliseconds() > RegenerationTime)
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3091).
-        // the brackets round the first `.x` order the calls and the GetCoorsX() stores as the original
         DistanceSqr = ((FindPlayerCoors().x) - GetCoorsX()) * (FindPlayerCoors().x - GetCoorsX()) + (FindPlayerCoors().y - GetCoorsY()) * (FindPlayerCoors().y - GetCoorsY());
 
         if (DistanceSqr > 100.0f || (Type == PICKUP_IN_SHOP && DistanceSqr > 2.4f))
@@ -839,18 +813,12 @@ bool CPickup::PickUpShouldBeInvisible()
     return false;
 }
 
-// Android's bDoLightEffect (unused, though the DWARF has it as the constant true) is left out: with it as well as
-// bShine, cl swaps the operands of Distance's x term.
 void CPickups::DoPickUpEffects(CEntity* pEntity)
 {
     CVector Coors;
     int16 Index; // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's DWARF declares an unused bool bDoLightEffect here (2147, const 1, between Distance
-    // and bShine), as Android's text has it. Declared here (the only position its line allows), or anywhere else among
-    // the locals, it is 8 bytes off from +258: a spill slot moves from [esp+0x10] to [esp+0x14] (no added store)
     bool bShine = false;
 
     CPickup* pPickUp = FindPickUpForThisObject((CObject*)pEntity);
@@ -885,7 +853,7 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
     if (((CObject*)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender)
         return;
 
-    // PC leaves Index unset for the bribe, info, kill frenzy, property and save game pickups, where Android sets it to 0
+    // Index stays unset for the bribe, info, kill frenzy, property and save game pickups
     if (pEntity->GetModelIndex() == MI_PICKUP_ADRENALINE)
     {
         Index = WEAPONTYPE_LAST_WEAPONTYPE; // the first slot past the weapons
@@ -1104,26 +1072,7 @@ void CPickups::DoMineEffects(CEntity* pEntity)
     pEntity->GetMatrix().GetUp().z = 1.0f;
 }
 
-// A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2610),
-// accepted on class K's footing (#3296, 2026-11-20: the maintainer ruled the volatile be swapped for #2631's
-// late-folded reader). The original stores WeaponType (`mov ecx, [eax*4 + aMessages.WeaponType]; mov [esp + 0Ch],
-// ecx`, in the scale conversion's slot) and never reads it, and libGTASA has no rows for pickups.cpp 2560-2770, the
-// else arm, so code clang compiled out was there; bDebug and its reader are guesses standing in for it. The NULL test
-// on StringToPrint, where Android has `else continue;`, is the original's: (ccv, 2026-11-18) Android's text compiled
-// with r15c gives libGTASA's location
-// list for StringToPrint exactly only with the NULL test (cleared at the loop's top, or in a last else arm) and the
-// insert arm passing pGxtString itself with the plain copy in its else; Android's `else continue;` adds an r4 range at
-// the PrintString call (+0x128) and its pGxtString-first arm one at the load (+0x62), which libGTASA lacks. Jump
-// threading turns that test into the original's branches, which puts the store arm between the insert arm and the
-// Amount arm at order regs, so the late layout pass pulls the shared gGxtString copy and the font calls up behind the
-// Amount arm as the original has them (docs/symptoms/2026-11-15-0711-*). With the store dropped the arm is a bare
-// `continue` and nothing is pulled. The increments are swapped for the latch's `add esi, 24h` order.
-// (deadst, 2026-11-15) Not an escape: `&WeaponType` in `if (0)` or under a false flag keeps the store but gives the
-// local a slot of its own (`sub esp, 14h`, 4 bytes off). A late-folded reader whose LIVE code uses the value twice
-// matches with no volatile: `bool bDebug = false;` and, after the load, `if (WeaponType) s = aMessages[WeaponType].Amount;
-// else s = NumMessages; if (bDebug) printf("%d", s);` (docs/symptoms/2026-11-15-1112-*). A reader that uses it once
-// (`if (bDebug) printf("%d", WeaponType)`, before or after the loop, or a `?:` in the dead block) leaves nothing.
-// That reader is the one used below.
+// bDebug and its reader stand in for dead code the original had
 void CPickups::RenderPickUpText()
 {
     int16 Index;
@@ -1184,8 +1133,6 @@ void CPickups::RenderPickUpText()
     }
 }
 
-// The crack moved this function and reassembled it: its padding ahead of the loop is lea esp, [esp] in three bytes, 8d 24 24,
-// where cl's is four, so it's recorded as equivalent
 CPickup* CPickups::FindPickUpForThisObject(CObject* pObj)
 {
     int32 C;
@@ -1422,8 +1369,6 @@ void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
     }
 }
 
-// The crack moved this function and reassembled it: cmp ax, 0x14 is 66 83 f8 14 there, where cl's is 66 3d 14 00, so it's
-// recorded as equivalent
 void CPickups::AddToCollectedPickupsArray(int32 ArrayIndex)
 {
     int32 UniqueIndex;

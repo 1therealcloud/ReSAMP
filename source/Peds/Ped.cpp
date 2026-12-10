@@ -1822,9 +1822,6 @@ static void particleProduceFootSplash(CPed* ThePed, const CVector& Position, flo
     }
 }
 
-// The early return as particleProduceFootSplash has it: the abstract DIE has vec, both constants and fxMults at
-// function scope (4566-4579), rows 4568:6 and 4579:14 one tab deep, the call 8 columns after the test (4561:14).
-// Mobile's lines 4580-4610 have no rows, and its rows from 4611 sit a tab deeper than this text: mobile edited it
 static void particleProduceFootDust(CPed* ThePed, const CVector& Position, float Size, int32 ParticleCount)
 {
     if (ThePed->GetIsOnScreen() == false)
@@ -2241,11 +2238,6 @@ void CPed::AddWeaponModel(int32 weaponId)
     if (IsPlayer())
     {
         CWeapon* pWeapon = GetWeapon();
-        // The type test comes first and the effect's test is a nested `if` (line 6260's `&&` at column 52, after
-        // `GetWeaponType()==WEAPONTYPE_MOLOTOV` written without spaces; line 6262's `if (` three tabs deep):
-        // SimplifyCFG folds the cheap model test into the type test's block, and the split `and` keeps the two
-        // `this + slot * 32` apart on arm64 (MachineCSE doesn't reuse a cheap value from a block that isn't an
-        // immediate predecessor).
         if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV && weaponId == MODEL_MOLOTOV)
         {
             if (pWeapon->m_pWeaponFxSys == NULL)
@@ -3404,8 +3396,6 @@ void CPed::ClearLook()
 
 void CPed::Teleport(CVector NewCoors, bool bClearOrientation)
 {
-    // two flushes (merged; the line table has the task test on its own line, 19 lines below the player test, at
-    // depth 2): the player test isn't folded into a pedtype range check
     if (IsPlayer())
     {
         GetPedIntelligence()->FlushImmediately(true);

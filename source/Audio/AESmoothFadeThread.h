@@ -1,16 +1,12 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 
 #include <thread>
 
-// Android's OALSource. The original's calls go through IDirectSoundBuffer's vtable slots (GetStatus, GetVolume,
-// SetVolume, Stop, AddRef, Release), these through the mixer's buffer's (AEAudioMixer.h), with its volumes in
-// hundredths of a decibel
+// the mixer's buffer (AEAudioMixer.h), with its volumes in hundredths of a decibel
 class CAESoundBuffer;
 
-// real name unknown: named from its use in CAESmoothFadeThread (m_fadeRequests' size and the loops over it; was 64)
 #define MAX_SMOOTH_FADE_REQUESTS 64
 
 enum AE_FADE_STATE

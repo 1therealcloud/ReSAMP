@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -9,7 +8,7 @@
 #define WINDMODIFIER_REGISTER_RANGE 200.0f
 // a helicopter's rotor wash (FindWindModifier): it reaches HELI_HEIGHT_RANGE above and below a point HELI_HEIGHT_OFFSET
 // under the rotor, at full strength out to HELI_FULL_DIST and fading to nothing over the next HELI_FADE_DIST, scaled by
-// HELI_STRENGTH. Real names unknown
+// HELI_STRENGTH
 #define WINDMODIFIER_HELI_HEIGHT_OFFSET 15.0f
 #define WINDMODIFIER_HELI_HEIGHT_RANGE 40.0f
 #define WINDMODIFIER_HELI_RANGE 50.0f
@@ -27,9 +26,9 @@ public:
         HELI,
     };
 
-    CVector Coors;    // 0x0
-    int32 Type;       // 0xc
-    float Multiplier; // 0x10
+    CVector Coors;
+    int32 Type;
+    float Multiplier;
 };
 
 class CWindModifiers

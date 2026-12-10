@@ -1,4 +1,3 @@
-// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1cae4)
 #include "Planes.h"
 
 #include "../Collision/ColBox.h"
@@ -43,9 +42,6 @@
 
 #include <new>
 
-// Maths.h's DEGTORAD: libGTASA has each conversion's operations at one column (Planes.cpp:438, 1845:17) (was written
-// out, `x * PI / 180.0f`)
-
 float CPlane::ANDROM_COL_ANGLE_MULT = 0.00015f;
 int16 CPlane::HARRIER_NOZZLE_ROTATE_LIMIT = 5000;
 int16 CPlane::HARRIER_NOZZLE_SWITCH_LIMIT = 3000;
@@ -54,16 +50,9 @@ float CPlane::PLANE_STD_PROP_SPEED = 0.18f;
 float CPlane::PLANE_MAX_PROP_SPEED = 0.34f;
 float CPlane::PLANE_ROC_PROP_SPEED = 0.01f;
 
-// the other way round from the original's .bss (c1cad8-c1cae4): the precompiled header lays out the last defined first
-
-// this file's constants, in .rdata in the order they're read: literals in Android, and cl doesn't fold these
 static const float PLANE_RETRACT_GEAR_RATE = 0.02f; // m_fLGearAngle's change per time step
-// PC's mouse flying: Android has none of it, so no names
-// real name unknown: named from its use in the mouse flying of CPlane::ProcessControlInputs (was unk_871908)
 static const float PLANE_MOUSE_CONTROL_MULT = 0.0015f;
-// real name unknown: named from its use in the mouse flying of CPlane::ProcessControlInputs (was unk_87190c)
 static const float PLANE_MOUSE_CONTROL_RETURN_LIMIT = 0.15f;
-// real name unknown: named from its use in the mouse flying of CPlane::ProcessControlInputs (was unk_871910)
 static const float PLANE_MOUSE_CONTROL_RETURN_RATE = 0.99f;
 // the control surfaces' full deflections (degrees) and the flaps
 static const float PLANE_RUDDER_ANGLE = 40.0f;
@@ -257,8 +246,7 @@ void CPlane::ProcessControl()
 }
 
 float HARRIER_NOZZLE_ROTATERATE = 25.0f;
-// Android's, after HARRIER_NOZZLE_ROTATERATE (its Planes.cpp:62); nothing here reads it. cl folds its constructor into a
-// value, and a file's folded objects come after its plain .data (8d33f0)
+// nothing reads it
 CVector vecRCBaronGunPos(0.0f, 0.45f, 0.0f);
 
 void CPlane::ProcessControlInputs(uint8 CtrlNum)
@@ -316,14 +304,6 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
     }
 
-    // Android multiplies by the MAX in place. The original keeps it deep on the x87 stack (`fmul st(1)`, popped after
-    // the store), which is what a named float local gives (PR #2084, a value left deep on the x87 stack is a named local)
-    // No steer-multiplier local, as the DWARF has none (pads, 2026-11-18: the invented fSteerMult is no longer needed).
-    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2387). MAX's operands are
-    // the other way round from Android's MAX(1.0f - fSpeed, 0.1f), and libGTASA can't tell them apart: its row 438 has
-    // the whole MAX at the macro's column, and Android's Planes.cpp compiled under r15c with either order gives the
-    // same code and rows (mac, #2387). Android's order, with or without its `(fSteeringLock * -PI / 180.0f)` bracket,
-    // differs under cl
     SetSteerAngle(m_fYawControl * -DEGTORAD(pHandling->fSteeringLock) * MAX(0.1f, 1.0f - fSpeed));
 
     if (GetModelIndex() == MODEL_VORTEX && CPad::GetPad(CtrlNum)->GetHandBrake())
@@ -687,8 +667,6 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
         fDamageThreshhold *= CMaths::Max(1.0f, m_fMass / PLANE_DAMAGE_SCALE_MASS);
         fDestroyThreshhold *= m_fMass / PLANE_DAMAGE_SCALE_MASS;
 
-        // The original's DWARF has one GetDamageEntity here, on its own line ahead of pVecDamagePos's (Planes.cpp:1598),
-        // no local for it and one GetIsTypePed at the ped test: the parameter takes it
         pDamageEntity = GetDamageEntity();
         pVecDamagePos = &m_vecDamagePos;
 
@@ -829,87 +807,6 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
     }
 }
 
-// (tvapply, 2026-11-15) The original's text per libGTASA's rows (fAngle on a line of its own at the three quat.Set
-// sites, the propeller as `fRotationDirn * 2.0f * m_fPropellerAngle`) is 2285 bytes off with any count of 0-20 unused
-// ints: the first difference is the frame (a call result at [esp+18h] for 10h), so the fAngle splits are a
-// frame-packing question before they're a temporary count.
-// (near8, 2026-11-14) MATCHES with FAKEMATCH #2371. The hydraulics test's load order isn't a scheduler tie at heart:
-// the two loads tie (prio 40960) and the first in the block wins, but the block order comes from the compare's
-// operand ranks. m_nSuspensionHydraulics is read for fNozzleAngle first, so cl keeps its address in a CSE temporary
-// (tv2168) and the compare reads `(cvt [tv2168+0])`, rank (n mod 4)*4000h+0x24 = 0x24, below the global limit's
-// `(cvt HARRIER_NOZZLE_SWITCH_LIMIT$N)` (32*N+0x1c), so the limit is loaded first (a probe file shows the same: with
-// an earlier read of the member the global goes first, without one the member does). One more C2 temporary in any
-// earlier statement makes it tv2169 and the member goes first; nothing else moves. The bracket round the first
-// propeller product is that temporary (the elevator RHS bracketed works the same; DEGTORAD's lone-load brackets,
-// Android's elevator text and fAngle splits, and the five other factor orders don't). The ten nUnused ints are still
-// the skirt's count (with the bracket, 0-9 ints leave 19-1161 bytes; 10 matches). Android's DWARF lists no local we
-// lack, so both are FAKEMATCHes.
-// (tvscan, 2026-11-14) The skirt DotProducts' x terms against the count, read with try-func and the masked diff: 4
-// unused ints just ahead of the skirt statics (or 8 at the top plus 1 there) turn the forward line's x term and keep
-// the blends, 8 masked instructions: the right line still loads the move speed first in one or two of its copies, and
-// the hydraulics test stays. Ints put between the forward and the right statements count exactly like ones at the top
-// (k between = k more ahead: mid4+right1 = mid5, 21 placements), since the argument temporaries are numbered after
-// every named local. By the commute ranks (x term = number mod 8) the forward pair ($T1551/1552) turns at +1 to +7 and
-// the right pair ($T1561/1560) only at +7 mod 8, but +7 (37 bytes) breaks the blends that +4 keeps, and nothing in
-// 0-23 ints, in any split, gets below 16 bytes.
-// (free2, 2026-11-13) The Harrier's hydraulics test: the two loads tie in the scheduler (prio 40960) and the limit's
-// movsx is the first in the block, where ProcessControl's same compare (line 680, matched) emits the member's movzx
-// first. Not moved by braces round the call, int32 casts on both sides, `!(a < b)` or `/ 2.0f` in thrust.
-// (opx, 2026-11-13) The commute log: MAX(-L, MIN(L, M * DotProduct(...))) expands the DotProduct four times, each with
-// its own pair of argument temporaries ($T1537/$T1538, $T1548/$T1549, $T1551/$T1552, $T1554/$T1555 for the forward
-// line). The x term reads both through the bare pointers, whose rank keeps only the number mod 8, while y and z read
-// through computed addresses ranked by the whole number, so the x term alone turns round when a pair straddles a multiple
-// of 8 (1551/1552 does). The original turns it in one emitted copy of the forward line and two of the right one, so its
-// pairs sat elsewhere mod 8. Brackets don't move $T numbers. The hydraulics test is an integer compare, which isn't
-// sorted (no commute line).
-// (scr, 2026-11-13) Android's two unused CVectors (vecDamageSkewDirn, vecDamageSkewPos) put back: 17 -> 14 normalised
-// instructions. Each counts like two unused valued int locals (the count sweep shifts by exactly 4). On top of them,
-// 4, 9, 10, 12, 16 or 17 more unused ints give 7 (the skirt blends then keep the clamped value on the x87 stack as the
-// original does); what's left is the hydraulics test's load order and the right vector's x term. Never 0, so no
-// FAKEMATCH: Android's MIN for fAveWheelZ, its `fRate * z` blends, its DotProduct(m_vecMoveSpeed, GetRight()) and a
-// Yoda hydraulics test, in every combination with 0 to 8 extra ints, didn't get below 7.
-// (tiny7, 2026-11-13) A count of the function's locals: 8 or 16 unused `int nUnusedN = 0;` locals at the top give the
-// skirt blends' x87 stack use as the original (17 normalised instructions to 7 in a batch). Left with them: the first two
-// skirt DotProducts' x terms still load the move speed first, and the Harrier's `m_nSuspensionHydraulics >=
-// HARRIER_NOZZLE_SWITCH_LIMIT` loads the limit before the member (the original loads the member first). No change from
-// there: the test written the other way round, the DotProducts written out or through m_pMat, a local for 1 - fRate,
-// Android's `fRate * z` blends, the DotProducts' arguments swapped (worse).
-// 0x16c9 bytes against the original's 0x16d0. All but the Harrier's skirt (539) block matches. There the original
-// blends each skirt shear with the clamped value kept on the x87 stack (`fld [1 - fRate]; fmul st(2)`, then
-// `fstp st(0)` after the store) where cl uses it up (`fxch st(1); fmul [1 - fRate]`), and loads the right vector's x
-// before the move speed's in the first two of the three DotProducts with GetRight. The jump table's alignment then
-// differs by 7 bytes. Tried: the three blends with one variable, declared at the block's or the function's top, a
-// local for 1 - fRate, the second product's factors either way round, the blend first or in parentheses, `*=` then
-// `+=`, the DotProduct's arguments both ways. The suspension heights' sum is h3 + h1 + h2 + h0 only with every step in
-// parentheses (cl reorders a flat sum whatever its order, as the product in 2026-11-11-1503). The propeller loop is
-// written with the break the original tests (`cmp edi, 0Ch`): Android's while loop gives a pointer walk.
-// (nvh2) The angles written as DEGTORAD(PLANE_..._ANGLE) change nothing (51 instructions).
-// (du6, 2026-11-12) VC10 against Steam's 6fe1c0 (likely): there too the x term of the skirt's DotProducts loads the
-// other vector first (`fld [esi + 44h]; fmul [ecx + 10h]` in Steam's where VC10 gives the reverse), for GetForward as
-// well as GetRight, and the MAX/MIN expansions come in another order. Android's DotProduct(m_vecMoveSpeed, GetRight())
-// is 4 instructions worse in cl 13; Android's `fRate * z` blends give cl 13 and VC10 the same bytes as these.
-// (swaps, 2026-11-14) 1073 -> 8 bytes: Android's argument order for the right line, DotProduct(m_vecMoveSpeed,
-// GetRight()), numbers its pair of argument temporaries the forward line's way round, so one count now turns both x
-// terms and keeps the blends: 10 or 18 unused ints at the top (also 34-58 in steps of 8; 4-9 and 11-17 leave 16-37
-// bytes, 19-26 over 1000). The ten nUnused ints are that count probe, kept so the draft shows how close it is. All that's
-// left (masked diff) is the hydraulics test's load order: the original loads the member (`movzx eax`) before the
-// fadd and the limit after, this the limit first; the Yoda test, `!(<)`, int32 casts and thrust as `(1 + t) * 0.5`,
-// `0.5 * (t + 1)` or `/ 2.0f` all keep the 8 bytes at 10 and 18 ints, and 1-3 unused floats lose the blends.
-// (frame, 2026-11-15) The rudder's and ailerons' angles are NOT fAngle in this build, whatever libGTASA's lines say: cl
-// passes a named float local to a call through its slot (`fstp [fAngle]; mov ecx, [fAngle]; push ecx`, as both
-// elevators here do, and as each libGTASA split does at its site), and the original pushes these three with `push ecx;
-// ...; fstp [esp]`, the code of an expression argument. Written as fAngle, each gives fAngle stores and reloads there,
-// which put it in a slot of its own with fSecondRetractAngleL (the original packs it with fExtendFlapAngle and
-// fRotationDirn, live apart), and that repacks every 4-byte slot (1071-1537 bytes each, 2285 all three). So those
-// three lines are this build's text, and libGTASA's separate fAngle lines are mobile's. The propeller as libGTASA
-// writes it, `fRotationDirn * 2.0f * m_fPropellerAngle`, keeps the frame and is 8 bytes off: the hydraulics test's
-// load order only (a temporary count, not the frame).
-// (batch3, 2026-11-18) The propeller step and the second aileron's flap offset have Android's operand orders, as
-// libGTASA's columns give them (1001: m_fEngineSpeed first; 1095: PLANE_FLAPS_MOVE_FLAP_DIST first); same bytes. With
-// them the pad is still exactly 10 (0-9 and 11-14 leave 19-1161 bytes) and the bracket still 8 bytes at +aea.
-// (unr, 2026-11-24) The pad's ten unused locals (FAKEMATCH #2371) are gone: ten values are held in used locals instead
-// (wheelRatio, fPitch, fPropStep, nModelIndex, fGearDownLiftMult, fThrottle, fUpSpeed, fAbsDotProd, fStreakAlpha,
-// nStreakId), which number the skirt DotProducts' argument temporaries as the pad did. Same bytes.
 // ray traced lights: the Harrier's nozzles' flames, a light each side between its two nozzles, how far down the jet,
 // its range and colour at full thrust, and how much of it idling
 static const CVector RT_HARRIER_NOZZLE_CENTRE[2] = { CVector(-0.06f, -0.45f, 0.05f), CVector(-0.06f, -0.45f, 0.07f) };
@@ -1002,7 +899,6 @@ void CPlane::PreRender()
                 vecDirn.Normalise();
             }
 
-            // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
             quat.Set((rw::V3d*)&vecDirn, m_fYawControl * (PLANE_RUDDER_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
 
@@ -1037,7 +933,6 @@ void CPlane::PreRender()
                 vecDirn.Normalise();
             }
 
-            // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
             quat.Set((rw::V3d*)&vecDirn, fExtendFlapAngle + m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
             if (fExtendFlapsMult > 1.0f)
@@ -1047,7 +942,6 @@ void CPlane::PreRender()
                     matrix.GetForward().y *= fExtendFlapsMult;
                 else if (pModelInfo->GetOriginalCompPosition(posn, PLANE_AILERON_R))
                 {
-                    // the factor order is libGTASA's row 1071 (the constant's multiply at 42, the subtraction at 77)
                     posn.y += PLANE_FLAPS_MOVE_FLAP_DIST * colModel.GetBoundBox().m_vecMax.y * (1.0f - fExtendFlapsMult);
                     matrix.SetTranslateOnly(posn);
                 }
@@ -1061,7 +955,6 @@ void CPlane::PreRender()
 
                 vecDirn.x *= -1.0f;
 
-                // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
                 quat.Set((rw::V3d*)&vecDirn, m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f) - fExtendFlapAngle);
                 quat.Get(matrix.GetRwMatrix());
                 if (fExtendFlapsMult > 1.0f)
@@ -1119,8 +1012,6 @@ void CPlane::PreRender()
     {
         if (m_aCarNodes[nCompStatic])
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2371).
-            // the bracket adds the C2 temporary that orders the hydraulics test's loads
             SetComponentRotation(m_aCarNodes[nCompStatic], ROT_AXIS_Y, (fRotationDirn * m_fPropellerAngle) * 2.0f, true);
 
             pRotorAtomic = NULL;
@@ -1350,8 +1241,6 @@ void CPlane::PreRender()
             else if (fAveFwdDiffZ < -SKIRT_LEAN_SHEAR_FWD_LIMIT)
                 fAveFwdDiffZ = -SKIRT_LEAN_SHEAR_FWD_LIMIT;
 
-            // fRate first in the three blends, as in Android's text and libGTASA's rows (1376/1388/1398: the first
-            // multiply 5 columns after the right-hand side's start), and 0.5f first in fAveWheelZ's divisor (1392)
             matrix.GetForward().z = fRate * matrix.GetForward().z + (1.0f - fRate) * fAveFwdDiffZ;
 
             float fAveRightDiffZ = ((m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[0]) + (m_aWheelSuspensionHeights[3] - m_aWheelSuspensionHeights[1])) * 0.5f;
@@ -1502,12 +1391,9 @@ void CPlane::SetGearDown()
 
 void CPlane::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
 {
-    // nothing here writes it, as with CBmx's. It's OpenDoor's static: the original has it after the file's header
-    // constants, in a section of its own (c1cafc). Its name is libGTASA's: the DWARF's one static of CPlane::OpenDoor
-    // is `bool TEST_SLIDE_DOOR_CODE` (1803, its DIE before the parameters, no location: clang folded it; Android :1502)
     CAutomobile::OpenDoor(pPed, index, DoorID, timeRatio, bPlaySoundSample);
 
-    // declared after the call: libGTASA's DWARF has it on 1803, the call's row is 1801:15
+    // nothing writes it
     static bool TEST_SLIDE_DOOR_CODE;
 
     if (GetModelIndex() == MODEL_STUNT && TEST_SLIDE_DOOR_CODE)

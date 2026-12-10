@@ -1,4 +1,4 @@
-// TxdLoad.cpp's texture dictionary readers. Android declares these where it calls them; this is their home.
+// TxdLoad.cpp's texture dictionary readers
 #pragma once
 
 

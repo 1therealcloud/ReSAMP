@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/Wanted.h"
@@ -17,15 +16,12 @@ enum eSprintType
     SPRINT_UNDER_WATER,
 };
 
-// how long the player holds the group control (back or forward, on foot) to disband the group. Real name unknown:
-// Android has the literal
-
 class CPlayerPed : public CPed
 {
 public:
     static bool bHasDisplayedPlayerQuitEnterCarHelpText;
-    CPed* m_pMouseLockOnRecruitPed; // 0x79c
-    int m_iMouseLockOnRecruitTimer; // 0x7a0
+    CPed* m_pMouseLockOnRecruitPed;
+    int m_iMouseLockOnRecruitTimer;
     CPlayerPed(int32 nPlayerInfoIndex);
     virtual ~CPlayerPed();
     virtual void ProcessControl();
@@ -42,9 +38,7 @@ public:
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
-    // libGTASA's DWARF declares this (PlayerPed.h:141); no libGTASA unit defines it: a payment (#3499)
     void SetNearbyPedsToInteractWithPlayer();
-    // libGTASA's DWARF declares these (PlayerPed.h:144-145); no libGTASA unit defines them: a payment (#3499)
     uint32 GetCollectedBusFare();
     void ResetCollectedBusFare();
     bool HandleSprintEnergy(bool bSprint, float fRate);
@@ -52,9 +46,7 @@ public:
     float GetButtonSprintResults(eSprintType nSprintType);
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
-    // libGTASA's DWARF declares this (PlayerPed.h:88); no libGTASA unit defines it: a payment (#3499)
     void PlayerControlRocketLauncher(CPad*);
-    // libGTASA's DWARF declares this (PlayerPed.h:90); no libGTASA unit defines it
     void PlayIdleAnimations(CPad*);
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector* pvecTarget);
@@ -75,6 +67,5 @@ public:
     {
         m_pPlayerData->bCanBeDamaged = DmgeFlag;
     }
-    // libGTASA's DWARF declares this (PlayerPed.h:127); no libGTASA unit defines it: a payment (#3499)
     void DebugMarkVisiblePeds();
 };

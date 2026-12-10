@@ -39,8 +39,6 @@
 #include <math.h>
 #include <stdio.h>
 
-// maths.h's DEGTORAD
-
 CBulletTrace CBulletTraces::aTraces[MAX_NUM_BULLET_TRACES];
 CRegisteredMotionBlurStreak CMotionBlurStreaks::aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
 CBrightLight CBrightLights::aBrightLights[MAX_NUM_BRIGHTLIGHTS];
@@ -74,7 +72,7 @@ float CMirrors::MirrorV;
 uint32 CMirrors::MirrorFlags;
 static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
-// LittleTest
+// for LittleTest
 #include "../Core/Main.h"
 #include "../Core/Pad.h"
 #include "../Text/text.h"
@@ -344,7 +342,7 @@ void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, int32 WeaponType, C
 {
     if (pFiredByEntity == FindPlayerPed() || (FindPlayerVehicle() && FindPlayerVehicle() == pFiredByEntity))
     {
-        // the first-person aiming camera modes, in this build's order
+        // the first-person aiming camera modes
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
@@ -1080,7 +1078,7 @@ void C3dMarker::DeleteMarkerObject()
 void C3dMarker::Render()
 {
     // the alpha used last, which the next marker's is nudged away from
-    static uint8 nLastMarkerAlpha = 255; // named from its use in C3dMarker::Render
+    static uint8 nLastMarkerAlpha = 255;
 
     if (m_pRwObject == NULL)
         return;

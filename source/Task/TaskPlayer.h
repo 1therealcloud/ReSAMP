@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimManager.h"
@@ -37,15 +36,14 @@ class FxSystem_c;
 #define FIGHTER_RUNAWAY_STICK 0.5f
 #define PLAYER_DUCK_STAND_UP_STICK 0.5f
 
-// 0x1c bytes (Clone's operator new). PC has no m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType or m_pClimbEnt
 class CTaskSimplePlayerOnFoot : public CTaskSimple
 {
 public:
-    int32 m_nPlayerIdlesAnimBlock; // 0x08
-    uint32 m_nLastFrameProcessed;  // 0x0c
-    uint32 m_nFightIdleMoveCount;  // 0x10
-    float m_fControlSprint;        // 0x14
-    CEntity* m_lastLookAtEntity;   // 0x18
+    int32 m_nPlayerIdlesAnimBlock;
+    uint32 m_nLastFrameProcessed;
+    uint32 m_nFightIdleMoveCount;
+    float m_fControlSprint;
+    CEntity* m_lastLookAtEntity;
     static float FIGHTER_HEADING_CHANGE_RATE;
     static float DUCK_HEADING_CHANGE_RATE;
     static float SPRINT_THRESHOLD;
@@ -66,7 +64,6 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     void ProcessPlayerWeapon(CPlayerPed* pPlayerPed);
-    // libGTASA's DWARF declares this (TaskPlayer.h:64); no libGTASA unit defines it: a payment (#2103)
     static CTask* CreateTask();
     void PlayerControlZelda(CPlayerPed* pPlayerPed, const bool bMoveOnly);
 
@@ -148,27 +145,26 @@ enum eSwimStates
 #define SWIM_BUBBLE_LIFE 0.5f
 #define SWIM_BUBBLE_RISE_SPEED 2.0f
 
-// 0x64 bytes (Clone's operator new). PC has no m_nLastParticleTime
 class CTaskSimpleSwim : public CTaskSimple
 {
 public:
-    bool m_bAddedIdleAnim;     // 0x08
-    bool m_bAnimsReferenced;   // 0x09
-    int16 m_nSwimState;        // 0x0a
-    AnimationId m_nSwimAnim;   // 0x0c
-    float m_fControlSpeed;     // 0x10
-    CVector m_vecTargetPos;    // 0x14
-    CPed* m_pTargetPed;        // 0x20
-    float m_fDiveAngle;        // 0x24
-    float m_fRollAngle;        // 0x28
-    float m_fPitchTorso;       // 0x2c
-    float m_fRollTorso;        // 0x30
-    float m_fDiveSurfaceSpeed; // 0x34
-    CEntity* m_pClimbEnt;      // 0x38
-    CVector m_vecEdge;         // 0x3c
-    float m_fEdgeHeading;      // 0x48
-    uint8 m_nEdgeSurfaceType;  // 0x4c
-    float fDistanceOffset;     // 0x50
+    bool m_bAddedIdleAnim;
+    bool m_bAnimsReferenced;
+    int16 m_nSwimState;
+    AnimationId m_nSwimAnim;
+    float m_fControlSpeed;
+    CVector m_vecTargetPos;
+    CPed* m_pTargetPed;
+    float m_fDiveAngle;
+    float m_fRollAngle;
+    float m_fPitchTorso;
+    float m_fRollTorso;
+    float m_fDiveSurfaceSpeed;
+    CEntity* m_pClimbEnt;
+    CVector m_vecEdge;
+    float m_fEdgeHeading;
+    uint8 m_nEdgeSurfaceType;
+    float fDistanceOffset;
     static float SWIM_BREAST_FORCE;
     static float SWIM_CRAWL_FORCE;
     static float SWIM_STOP_TIME;
@@ -183,10 +179,10 @@ public:
     static float SWIM_UWATER_RELEASESUB;
 
 private:
-    float m_fStopTimer;      // 0x54
-    uint32 m_nSwimTimer;     // 0x58
-    FxSystem_c* m_pFxSys;    // 0x5c
-    bool m_playedDiveSplash; // 0x60
+    float m_fStopTimer;
+    uint32 m_nSwimTimer;
+    FxSystem_c* m_pFxSys;
+    bool m_playedDiveSplash;
 public:
     CTaskSimpleSwim(const CVector* pTargetPos, CPed* pTargetPed);
     virtual ~CTaskSimpleSwim();
@@ -200,7 +196,6 @@ public:
     }
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
-    // not declared: a GetStopTimer, which PC has nothing of (#2746, mvt)
     void SetStopTimer(float fTime)
     {
         m_fStopTimer = fTime;

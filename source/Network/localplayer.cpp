@@ -661,7 +661,7 @@ void CLocalPlayer::SendAimSyncData()
     if (!pPed)
         return;
 
-    // sa-mp reads Cams[0] (0xb6f1a8 mode, 0xb6f32c front and source), not the active cam
+    // sa-mp reads Cams[0], not the active cam
     CCam& cam = TheCamera.Cams[0];
     AIM_SYNC_DATA aimSync;
     memset(&aimSync, 0, sizeof(aimSync));
@@ -1005,7 +1005,7 @@ void CLocalPlayer::UpdateWeapons()
     if (!pPed)
         return;
 
-    // sa-mp's CPed::GetAimedPed: the free aim target at 0x79c, only with a clump
+    // sa-mp's CPed::GetAimedPed: the free aim target, only with a clump
     CPed* pTarget = pPed->GetRwObject() ? pPed->m_pMouseLockOnRecruitPed : nullptr;
     uint16 wPlayer = FindRemotePlayer(pTarget);
     uint16 wActor = INVALID_ACTOR_ID;

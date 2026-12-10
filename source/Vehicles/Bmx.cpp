@@ -1,4 +1,3 @@
-// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c824)
 #include "Bmx.h"
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -17,9 +16,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Shadows.h"
 #include "Automobile.h"
-
-// PreRender's steer-angle conversion is Maths.h's DEGTORAD: libGTASA's row 1089:40 puts the multiply and the divide in
-// one column (was written out, `x * PI / 180.0f`)
 
 CBmx::CBmx(int nModelIndex, uint8 CreatedBy) : CBike(nModelIndex, CreatedBy)
 {
@@ -90,9 +86,6 @@ float MTB_SPRINT_LEANMULT = 0.087f;
 float MTB_PEDAL_LEANMULT = 0.02f;
 float BMX_PEDAL_LEANSTART;
 
-// Android's TweakFloats, as this file's constants, which cl reads rather than folds: one block in Android's definition
-// order, which is the order of the original's .rdata (8714b0, after Automobile.h's BILLS_EXTENSION_LIMIT). PC's sprint
-// boost is 0.3 where Android's is 0.25
 static const float BMX_LEAN_TO_PITCH_SCALE = -0.05f;
 static const float BMX_INAIR_ROTF = 0.002f;
 static const float BMX_INAIR_ROTLIM = 0.04f;
@@ -114,7 +107,6 @@ static const float BMX_CRANK_TURNLEFTPOS = PI;
 static const float BMX_CRANK_TURNRIGHTPOS = 0.0f;
 static const float BMX_CRANK_BUNNYHOPPOS = PI / 2.0f;
 static const float BMX_CRANK_RETURNRATE = 0.97f;
-// the same value as a literal in Android's ProcessBunnyHop
 static const float MAX_JUMP_CONTROL = 25.0f;
 static const float MAX_CROUCH_ANIM_POS = 0.2f;
 static const float BMX_BUNNYHOP_FORCE = 0.06f;
@@ -157,9 +149,6 @@ void CBmx::ProcessControl()
     }
 }
 
-// PC's: the bunny hop has no timer, there's no sprint on the accelerator alone, the bomb goes off on the car gun button
-// with no bomb test, an AI on car cheats loses its pedalling at twice the recovering rate, and the lean and boost
-// products are in another order, the lean force's half of the pedal plus one included
 bool CBmx::ProcessAI(uint32& nProcContFlags)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -722,9 +711,7 @@ void CBmx::GetFrameOffset(float& fZOffset, float& fAngleOffset)
 
 void CBmx::PreRender()
 {
-    // libGTASA's bMoveWheels (Bmx.cpp:1138): a static of this function, as its DIE comes ahead of `this` (#3549), where
-    // Android's text has a local. Nothing here writes it. PC has it after the file's header constants, in a section of
-    // its own (c1c83c)
+    // nothing writes it
     static bool bMoveWheels;
 
     CVehicle::PreRender();
@@ -966,10 +953,6 @@ void CBmx::PreRender()
     }
 }
 
-// FAKEMATCH (#4396): libGTASA's DWARF has these two bodies in class (Bmx.h:42 and :45, decl_line and rows alike).
-// Defined here, out of class and after GetFrameOffset (the unit's last first-pass function), cl writes them where the
-// original has them (6c0550/6c0560, ahead of the waiting `??_G`); in class, nothing in their bodies can hold them, and
-// they go with the constructor's vtable group (nof, #3750 7253436349).
 float CBmx::FindWheelWidth(bool bRear)
 {
     return 0.07f;

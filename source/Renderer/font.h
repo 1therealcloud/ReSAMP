@@ -1,10 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "color.h"
 
-// The DWARF's anonymous enum (font.h:24), as Android's font.h has it: the sub-font CFontDetails::ExtraFont selects
+// the sub-font CFontDetails::ExtraFont selects
 enum
 {
     SUBFONT_NOT_USED,
@@ -12,8 +11,8 @@ enum
     SUBFONT_LETTERS_ONLY,
 };
 
-// The DWARF's anonymous enums (font.h:141 and font.h:155): CFont::SetFontStyle's styles (FO_FONT_STYLE_JAPAN is the
-// same style as SPACEAGE) and CFont::SetOrientation's alignments
+// CFont::SetFontStyle's styles (FO_FONT_STYLE_JAPAN is the same style as SPACEAGE) and CFont::SetOrientation's
+// alignments
 enum
 {
     FO_FONT_STYLE_BANK,
@@ -26,35 +25,32 @@ enum
     FO_FONT_STYLE_JAPAN = 2,
 };
 
-// half of a glyph's height h at scale s, as PrintChar's rectangles and GetHeight take it, with the / 2.0f of Android's
-// GetHeight. Its parentheses keep cl from folding the two constants into one multiply by 16 (#1143)
-// real name unknown: named from its use in CFont::PrintChar and GetHeight (was UNK_MACRO_718A10)
+// half of a glyph's height h at scale s, as PrintChar's rectangles and GetHeight take it
 #define HALF_GLYPH_HEIGHT(s, h) (((s) * (h)) / 2.0f)
 
-// The two font textures (fonts.txd's font1 and font2), CFont::Size's and CFont::Sprite's entries, one per style up to
-// FO_FONT_STYLE_STANDARD. Real name unknown: Android has the literal (three sprites there)
-#define NUM_FONT_TEXTURES 2 // real name unknown
+// the two font textures (fonts.txd's font1 and font2), CFont::Size's and CFont::Sprite's entries, one per style up to
+// FO_FONT_STYLE_STANDARD
+#define NUM_FONT_TEXTURES 2
 // fonts.dat's [PROP] widths: the characters a font has, then CFontSize::x's last entry, [REPLACEMENT_SPACE_CHAR]'s
-// width, which is also the character PrintChar draws as a space with a sub-font. Real names unknown
-#define FONT_NUM_PROP_CHARACTERS 208    // real name unknown
-#define FONT_REPLACEMENT_SPACE_CHAR 208 // real name unknown
-// A glyph's cell in the font texture, at scale 1 (fonts.dat's widths are out of it), and the taller cell PrintChar
-// draws the two main fonts' characters below 192 in. Real names unknown: Android has the literals
-#define FONT_GLYPH_SIZE 32.0f        // real name unknown
-#define FONT_TALL_GLYPH_HEIGHT 40.0f // real name unknown
-// The gap under each line, at scale 1 (GetHeight, PrintStringFromBottom, ProcessCurrentString, GetTextRect). Real name
-// unknown
-#define FONT_LINE_SPACING 2.0f // real name unknown
-// GetTextRect's border round the text. Real name unknown
-#define FONT_TEXT_RECT_MARGIN 4.0f // real name unknown
-// fontBuffer: the render states and characters queued for RenderFontBuffer. Real name unknown
-#define FONT_BUFFER_SIZE 512 // real name unknown
-// GetStringWidth's copy of the string: at most one less than this many characters. Real name unknown
-#define FONT_MAX_WIDTH_STRING 400 // real name unknown
-// ParseToken's `~h~`: the colour so far, brightened by this (each channel capped at 255). Real name unknown
-#define FONT_HIGHLIGHT_SCALE 1.5f // real name unknown
-// SetScaleLang: French, German, Italian and Spanish text is this much narrower. Real name unknown
-#define FONT_EUROPEAN_SCALE_X 0.8f // real name unknown
+// width, which is also the character PrintChar draws as a space with a sub-font
+#define FONT_NUM_PROP_CHARACTERS 208
+#define FONT_REPLACEMENT_SPACE_CHAR 208
+// a glyph's cell in the font texture, at scale 1 (fonts.dat's widths are out of it), and the taller cell PrintChar
+// draws the two main fonts' characters below 192 in
+#define FONT_GLYPH_SIZE 32.0f
+#define FONT_TALL_GLYPH_HEIGHT 40.0f
+// the gap under each line, at scale 1 (GetHeight, PrintStringFromBottom, ProcessCurrentString, GetTextRect)
+#define FONT_LINE_SPACING 2.0f
+// GetTextRect's border round the text
+#define FONT_TEXT_RECT_MARGIN 4.0f
+// fontBuffer: the render states and characters queued for RenderFontBuffer
+#define FONT_BUFFER_SIZE 512
+// GetStringWidth's copy of the string: at most one less than this many characters
+#define FONT_MAX_WIDTH_STRING 400
+// ParseToken's `~h~`: the colour so far, brightened by this (each channel capped at 255)
+#define FONT_HIGHLIGHT_SCALE 1.5f
+// SetScaleLang: French, German, Italian and Spanish text is this much narrower
+#define FONT_EUROPEAN_SCALE_X 0.8f
 
 enum
 {
@@ -72,55 +68,55 @@ public:
 
 struct CFontDetails
 {
-    CRGBA Color;            // 0x0
-    float ScaleX;           // 0x4
-    float ScaleY;           // 0x8
-    float Slope;            // 0xc
-    float SlopeRefX;        // 0x10
-    float SlopeRefY;        // 0x14
-    bool Justify;           // 0x18
-    bool Centre;            // 0x19
-    bool RightJustify;      // 0x1a
-    bool Background;        // 0x1b
-    bool BackgroundOutline; // 0x1c
-    bool Proportional;      // 0x1d
-    bool Shadow;            // 0x1e
-    float AlphaFade;        // 0x20
-    CRGBA BGColor;          // 0x24
-    float WrapEnd;          // 0x28
-    float Centrex;          // 0x2c
-    float RightJustifyWrap; // 0x30
-    uint8 Style;            // 0x34
-    uint8 ExtraFont;        // 0x35
-    int8 DropAmount;        // 0x36
-    CRGBA DropColor;        // 0x37
-    int8 EdgeAmount;        // 0x3b
-    int8 EdgeSpace;         // 0x3c
+    CRGBA Color;
+    float ScaleX;
+    float ScaleY;
+    float Slope;
+    float SlopeRefX;
+    float SlopeRefY;
+    bool Justify;
+    bool Centre;
+    bool RightJustify;
+    bool Background;
+    bool BackgroundOutline;
+    bool Proportional;
+    bool Shadow;
+    float AlphaFade;
+    CRGBA BGColor;
+    float WrapEnd;
+    float Centrex;
+    float RightJustifyWrap;
+    uint8 Style;
+    uint8 ExtraFont;
+    int8 DropAmount;
+    CRGBA DropColor;
+    int8 EdgeAmount;
+    int8 EdgeSpace;
 };
 
 struct CFontRenderState
 {
-    int32 id;          // 0x0
-    float x;           // 0x4
-    float y;           // 0x8
-    float ScaleX;      // 0xc
-    float ScaleY;      // 0x10
-    CRGBA Colour;      // 0x14
-    float PixelsToAdd; // 0x18
-    float Slope;       // 0x1c
-    float SlopeRefX;   // 0x20
-    float SlopeRefY;   // 0x24
-    bool Shadow;       // 0x28
-    uint8 ExtraFont;   // 0x29
-    bool Proportional; // 0x2a
-    int16 Style;       // 0x2c
-    int8 EdgeAmount;   // 0x2e
+    int32 id;
+    float x;
+    float y;
+    float ScaleX;
+    float ScaleY;
+    CRGBA Colour;
+    float PixelsToAdd;
+    float Slope;
+    float SlopeRefX;
+    float SlopeRefY;
+    bool Shadow;
+    uint8 ExtraFont;
+    bool Proportional;
+    int16 Style;
+    int8 EdgeAmount;
 };
 
 class CRect;
 class CSprite2d;
 
-// The DWARF's anonymous enum (font.h:161): the button icons CFont::PS2Symbol selects (the `~u~`, `~x~`... tokens)
+// the button icons CFont::PS2Symbol selects (the `~u~`, `~x~`... tokens)
 enum
 {
     FO_PS2_NONE,
@@ -141,17 +137,14 @@ enum
     FO_MAX_PS2_SYMBOLS,
 };
 
-// PC's text is 8-bit: PrintString and AsciiToGxtChar take a char pointer (asm labels ...PrintStringEffPc and
-// AsciiToGxtCharPKcPc), and the strings handed to them are char arrays. The characters compare unsigned.
+// the text is 8-bit: the strings are char arrays and the characters compare unsigned
 class CFont
 {
 public:
-    // libGTASA's DWARF declares this (font.h:244); no libGTASA unit defines it
     CFont();
 
 protected:
     static CFontSize Size[NUM_FONT_TEXTURES];
-    // two on PC, where Android has three: its static initialiser (854dc0) constructs two, and PS2Sprite follows 8 bytes on
     static CSprite2d Sprite[NUM_FONT_TEXTURES];
     static CSprite2d PS2Sprite[FO_MAX_PS2_SYMBOLS];
     static CFontDetails Details;
@@ -164,10 +157,6 @@ public:
     static void LoadFontValues();
     static void Shutdown();
     static void InitPerFrame();
-    // Android's (its font.h:142-145), with no body here, as nothing on PC calls them. With MakeLowerCase's declaration
-    // taken out (Android's font.h has none), they pay for weather.h's TwisterPos and TwisterIndex in the units that read
-    // this header: ControllerConfig.cpp's 52fe10 and Stats.cpp's 55a780 match with these four, and not with Android's
-    // fifth, AddStandardTexture, as well (dat9)
     static void ClearSpecialLanguages();
     static void AddEFIGSFont();
     static void AddJapaneseTexture();
@@ -181,8 +170,6 @@ public:
     static int16 GetNumberLines(float x, float y, char* pCharacters);
     static void ProcessStringToDisplay(float x, float y, char* pCharacters);
     static int16 ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars);
-    // libGTASA's DWARF and Android's font.h declare GetMaximumWidth(float, float, char *) here (font.h:278): left out,
-    // as no unit defines it and PC has no copy (a count payment, wid)
     static void GetTextRect(CRect* pRect, float x, float y, char* pCharacters);
     static float GetRenderedCharacterWidth(uint8 Character);
     static float GetCharacterSize(uint8 Character);
@@ -192,14 +179,11 @@ public:
         return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
     }
     static char* GetNextSpace(char* pCharacters);
-    // libGTASA declares GetTokenColour(char *) here (font.h:294) with no body anywhere and PC has no copy: left out (a
-    // count payment, wid)
     static const CFontDetails& GetDetails();
     static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
     static uint8 character_code(uint8 a);
     static void SetProportional(bool prop);
     static void SetBackground(bool bground, bool outline);
-    // PC's takes the width and the height (it stores both at 0x719380), where Android's takes only the height
     static void Initialise();
     static void SetScale(float fWidth, float fHeight);
     static void SetScaleLang(float fWidth, float fHeight);
@@ -220,11 +204,8 @@ public:
     static uint8 RemapCharacterWithoutGraphic(uint8 Character);
 };
 
-// the thunk at 0x71a210 (labelled RenderFontBuffer, no name in Android) that jumps to CFont::RenderFontBuffer: PC's
-// callers call it where Android's call CFont::RenderFontBuffer
+// a thunk that jumps to CFont::RenderFontBuffer
 void RenderFontBuffer();
 
 // defined in font.cpp
 void AsciiToGxtChar(const char* aStr, char* pOutput);
-// GxtCharOvrStr and GxtCharMakeUpperCase aren't declared here: Android's font.h has neither (font.cpp defines them,
-// as libGTASA's DWARF has it), and nothing outside font.cpp calls them

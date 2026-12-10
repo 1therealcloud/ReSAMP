@@ -3,8 +3,7 @@
 #include "../Core/dma.h"
 
 
-// The plate designs (plateback1-3), by the region whose plates they are, from Android's DWARF: an anonymous enum in the
-// original's CustomCarPlateMgr.h
+// the plate designs (plateback1-3), by the region whose plates they are
 enum
 {
     CARPLATE_DESIGN_DEFAULT = 255, // the current map region's (GetMapRegionPlateDesign)
@@ -14,17 +13,16 @@ enum
     CARPLATEMGR_PLATEDESIGN_NUM,
 };
 
-// A plate's text (CreatePlateTexture's raster is one row of them) and platecharset's characters: 8 x 16 pixels of 32
-// bits, 32 bytes a row. Real names unknown: Android has the literals
-#define CARPLATE_NUM_CHARS 8    // real name unknown
-#define CARPLATE_CHAR_WIDTH 8   // real name unknown
-#define CARPLATE_CHAR_HEIGHT 16 // real name unknown
-#define CARPLATE_CHAR_BYTES 32  // real name unknown
+// a plate's text (CreatePlateTexture's raster is one row of them) and platecharset's characters: 8 x 16 pixels of 32
+// bits, 32 bytes a row
+#define CARPLATE_NUM_CHARS 8
+#define CARPLATE_CHAR_WIDTH 8
+#define CARPLATE_CHAR_HEIGHT 16
+#define CARPLATE_CHAR_BYTES 32
 
 class CCustomCarPlateMgr
 {
 public:
-    // libGTASA's DWARF declares this (CustomCarPlateMgr.h:55); no libGTASA unit defines it
     CCustomCarPlateMgr();
 
 private:
@@ -46,8 +44,6 @@ public:
     static rw::Texture* CreatePlateTexture(char* PlateText, uint8 plateDesign);
     static rw::Material* SetupMaterialPlatebackTexture(rw::Material* pMaterial, uint8 plateDesign);
     static bool GeneratePlateText(char* pDestBuf, int32 maxNumChars);
-    // libGTASA's DWARF declares these two (CustomCarPlateMgr.h:80, public, and :84, private); no libGTASA unit defines
-    // them
     static void DebugDrawInternalCamTexture();
 
 private:

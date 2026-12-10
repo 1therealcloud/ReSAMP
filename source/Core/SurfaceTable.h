@@ -1,18 +1,17 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "dma.h"
 
 class CColPoint;
 
-// friction effects (anonymous in the DWARF)
+// friction effects
 enum
 {
     FRICTION_FX_NONE,
     FRICTION_FX_SPARKS,
 };
 
-// surface types (anonymous in the DWARF, SurfaceTable.h line 33)
+// surface types
 enum
 {
     SURFACE_TYPE_DEFAULT,
@@ -197,7 +196,7 @@ enum
     NUM_SURFACE_TYPES,
 };
 
-// adhesion groups (anonymous in the DWARF, SurfaceTable.h line 223)
+// adhesion groups
 enum
 {
     ADHESION_GROUP_RUBBER,
@@ -257,7 +256,7 @@ typedef struct
     uint32 isAudioTile : 1;
 } SurfaceInfo_t;
 
-// The surfaces' bullet effects (GetBulletFx), from the DWARF: an anonymous enum in the original's SurfaceTable.h:259
+// the surfaces' bullet effects (GetBulletFx)
 enum
 {
     BULLETFX_NONE,
@@ -270,8 +269,6 @@ enum
 class SurfaceInfos_c
 {
     float m_adhesiveLimitTable[36];
-    // NUM_SURFACE_TYPES (179) on PC, where Android has 209: the original has CTimeCycle's .bss from
-    // g_surfaceInfos + 0x8f8 (b79e30), and 0x90 + 179 * 12 is 0x8f4
     SurfaceInfo_t m_surfaceInfos[NUM_SURFACE_TYPES];
 
 public:

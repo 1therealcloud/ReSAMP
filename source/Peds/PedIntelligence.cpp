@@ -1,17 +1,9 @@
-// The original's copies give this include order (PedIntelligence.obj): TaskTimer.h's (5fe8c0-5fe920), 2DEffect.h's
-// (5fe930/60), the precompiled CVector2D operator- that Ped.h's inlines are the first to use (5fe9a0), PedType.h's
-// (Ped.h's, 5fe9c0), EventHandler.h's (5fe9e0/f0), Task.h's GetParent (TaskBasic.h's, 5fea00), TaskSecondary.h's
-// GetControlType (5fea10) and TaskGoTo.h's GetMoveState (5fea20), and only then PedIntelligence.h's bodies (5fea30 on).
-// TaskGoTo.h comes right after TaskSecondary.h since CPedStuckChecker's constructor (5ff980) is defined in this file
-// (#4335): with the constructor still in PedIntelligence.h, the line couldn't move up without moving the later copies.
 #include "../EventHandler/EventHandler.h"
 #include "../Renderer/2DEffect.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTimer.h"
 #include "Ped.h"
-// TaskGoTo.h here, where the original's layout places it: CTaskSimpleGoTo::GetMoveState's copy (5fea20) comes ahead of
-// PedIntelligence.h's (from 5fea30)
 #include "../Animation/AnimBlendHierarchy.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -58,36 +50,18 @@
 
 uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 
-// Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
-// original's files before AnimManager.cpp, its first direct reference, call (#3752)
-
-// The file's .rdata (86c8a8-86c948), after the headers' constants: the scanners' constants in the exe's order, which is
-// libGTASA's (its .rodata and DIE order) and Android's PedIntelligence.cpp:57-76 and 1014-1019. The original defined
-// each class's constants just before its functions (the DWARF's g_HalfPedHeight is at line 1158, after the vehicle
-// scanner's and right before ScanForVehiclePotentialCollisionEvents), but this file's functions aren't in the original's
-// order (the sexy ped and fire scanners come first here), so they're one block, ahead of every use of the ints.
 const int CEntityScanner::ms_iScanPeriod = 16;
 
-// The file's .data (8d2358-8d239c), Android's definitions in Android's order, which is the original's
 float STEALTH_KILL_RANGE = 2.5f;
 
-// libGTASA defines this here (PedIntelligence.cpp:71, ahead of TestPedStuck), as Android does (:78), as a strong
-// symbol, so a plain definition; the original's copy is 5ff980, ahead of CEntityScanner's constructor
 CPedStuckChecker::CPedStuckChecker()
 {
     m_nStuckCounter = 0;
     m_nStuck = PED_NOT_STUCK;
 }
 
-// PC's differs from Android's in its flow: the second early-out falls through to the m_nStuck test, the
-// stand-for-jump branch sets m_nStuck itself, the counter's reset test comes first and the MAXes take 0.01f first.
-// The `!(... < ...)` is the original's test, a `<` on the line's hit plus one against the ped's height.
 bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
 {
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1067).
-    // at function scope, so the store in the stand-for-jump branch stays, as the scope goes on past
-    // the calls after it. libGTASA's DWARF declares pEntity in the else block (line 100, after vecCheckDelta);
-    // `CEntity *pEntity = NULL;` there is 6 masked instructions off (fscope, 2026-11-16)
     CEntity* pEntity;
 
     if (!pPed->GetUsesCollision() || pPed->m_pAttachToEntity || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD)
@@ -153,11 +127,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
             }
             else
             {
-                // The original stores the player data in pEntity here, and nothing reads it (was FAKEMATCH #1067).
-                // cl 13 keeps a dead store to a local whose address escapes only when a call can follow it in the
-                // local's scope (GetEventOfType below, as pEntity is at function scope), and an escaped local's slot
-                // is shared with nothing in its scope, so a store into pEntity's slot that survives is pEntity's own
-                // (esc, 2026-11-25)
+                // stores the player data in pEntity, and nothing reads it
                 pEntity = (CEntity*)pPed->GetPlayerData();
                 m_nStuck = PED_STUCK_STAND_FOR_JUMP;
             }
@@ -242,8 +212,6 @@ bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
     return false;
 }
 
-// out of line, as libGTASA has it (PedIntelligence.cpp:238, ahead of the destructor and Clear): the original's copy
-// (5ff990) comes out ahead of Clear, and the vtable it writes (86cd40) after CEventEscalator's
 CEntityScanner::CEntityScanner()
 {
     int i;
@@ -440,13 +408,8 @@ CPedIntelligence::CPedIntelligence(CPed* pPed) :
 
 CPedIntelligence::~CPedIntelligence() {}
 
-// nullsub_406: just before CEventScanner::Clear, as in Android's file
 CEventScanner::~CEventScanner() {}
 
-// Android's, with what the compact exe shows: PC tests m_pTowingVehicle where Android tests for a trailer, fMinVel is an
-// if/else (each value stored in its own arm), the standing impulse's MAX compares 0 first, the object case divides
-// before it multiplies, m_bAlreadyHitByCar is cleared at the end, and the events take ped.m_fDamageImpulseMagnitude and
-// ped.m_pDamageEntity (libGTASA's DWARF has no getter inlined in any event block, and the getter's float leaves a $T).
 void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEventGroup)
 {
     if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)
@@ -500,7 +463,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                             CVector vecHitOffset = ped.GetPosition() - pVehicle->GetPosition();
                             vecHitOffset.Normalise();
                             float fHitSpeed;
-                            // Android's and the DWARF's (3338, uint16, const 0 for the whole function); the arm below tests it
+                            // always 0; the arm below tests it
                             uint16 nForceStep = 0;
                             if (CMaths::Abs(theta2) < cornerAngle || CMaths::Abs(theta2) > PI - cornerAngle)
                                 fHitSpeed = DotProduct(vecHitOffset, pVehicle->m_vecMoveSpeed);
@@ -509,20 +472,12 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                             else
                             {
                                 fHitSpeed = DotProduct(pVehicle->GetMatrix().GetRight(), pVehicle->m_vecMoveSpeed);
-                                // Both exes test these three; what the body did is unknown: Steam keeps the tests with
-                                // nothing after them, 1.0 stores &pVehicle->m_vecMoveSpeed to a dead slot
+                                // what the body did is unknown, only the tests survive
                                 if (fVehicleSpeedSqr > 0.1f * 0.1f && fHitSpeed < 0.1f)
                                 {
                                     if (DotProduct(pVehicle->GetMatrix().GetRight(), ped.GetMatrix().GetForward()) < 0.0f)
                                     {
-                                        // A stand-in for code the PC binary proves was there and neither binary's text
-                                        // recovers (was FAKEMATCH #2755), accepted on class K's footing (#3296,
-                                        // 2026-11-20); pDbgVec and s are guesses: live code using the pointer twice for a
-                                        // block under the always-zero nForceStep (so cl folds it late) leaves its
-                                        // definition as the original's store, and keeps the tests ahead of it. libGTASA has
-                                        // no rows for 3354-3358, so mobile compiled the arm's code out; a block it removed
-                                        // takes its assignments' locations with it, so nForceStep's const 0 doesn't rule
-                                        // out one
+                                        // stand-in for code the exe shows was there but can't be recovered; pDbgVec and s are guesses
                                         const CVector* pDbgVec = &pVehicle->m_vecMoveSpeed;
                                         float s;
                                         if (pDbgVec->x > 0.0f)
@@ -651,7 +606,6 @@ void CEventScanner::ScanForEvents(CPed& ped)
         if (ped.m_pEntityStandingOn)
         {
             const int iModelIndex = ped.m_pEntityStandingOn->GetModelIndex();
-            // the model indices on the left: cmp MI, model
             if (MI_ESCALATORSTEP == iModelIndex || MI_ESCALATORSTEP8 == iModelIndex)
             {
                 CEventEscalator event;
@@ -705,7 +659,6 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask* pTask, const bool bAcce
     AddEvent(event, false);
 }
 
-// PC returns from each step, where Android's keeps going with if (!p)
 CTask* CPedIntelligence::FindTaskByType(const int iType) const
 {
     CTask* p;
@@ -1073,7 +1026,6 @@ void CPedIntelligence::ProcessAfterPreRender()
     }
 }
 
-// ahead of ProcessStaticCounter's ms_iNumCollisionFramesTolerance, for the exe's .rdata order (Android's :2536-2541)
 const float CPedIntelligence::ms_fSenseRange = 15.0f;
 const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
 const int CPedIntelligence::ms_iStaticCounterStuckCount = 30;
@@ -1087,8 +1039,6 @@ bool CPedIntelligence::IsFriendlyWith(const CPed& otherPed) const
 const uint32 CPedIntelligence::ms_iNumCollisionFramesTolerance = 4;
 const float CPedIntelligence::ms_iStaticCountColPosToleranceSqr = 0.0625f;
 
-// bool and TRUE/FALSE, where Android returns bool: its callers (CTaskComplexWanderStandard::WillChat) test al and
-// setne, which a bool return gives, and this body sets all of eax, which the int constants give
 bool CPedIntelligence::AreFriends(const CPed& ped1, const CPed& ped2)
 {
     return ped1.GetPedIntelligence()->IsFriendlyWith(ped2) || ped2.GetPedIntelligence()->IsFriendlyWith(ped1) ? TRUE : FALSE;
@@ -1187,7 +1137,6 @@ bool CPedIntelligence::TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill)
     if (bAboutToDoKill)
         return true;
 
-    // PC compares with PEDMOVE_RUN, where Android's has > PEDMOVE_JOG
     if (pTargetPed->GetMoveState() >= PEDMOVE_RUN)
         return false;
 

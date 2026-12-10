@@ -1,7 +1,7 @@
 #include "TempColModels.h"
 
 #include "ColModel.h"
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (849450)
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 
 CColModel CTempColModels::ms_colModelBBox;

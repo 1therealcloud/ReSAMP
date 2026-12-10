@@ -1,4 +1,3 @@
-// partial: declarations are added as units need them
 #pragma once
 
 #include "../Collision/ColModel.h"
@@ -21,7 +20,6 @@ class CReference;
 template <class T>
 class CLink;
 
-// statuses (m_info.nStatus), up to the last one used
 enum
 {
     ENTITY_TYPE_NOTHING,
@@ -33,6 +31,7 @@ enum
     ENTITY_TYPE_NOTINPOOLS,
 };
 
+// statuses (m_info.nStatus)
 enum
 {
     STATUS_PLAYER,
@@ -178,7 +177,6 @@ public:
     {
         return m_info.nType == ENTITY_TYPE_DUMMY;
     }
-    // a range: compares with 1 and 5
     bool GetIsPhysical() const
     {
         return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY;
@@ -465,8 +463,8 @@ inline float CEntity::GetBoundRadius() const
 #define REGISTER_REFERENCE(p, pp) (p)->RegisterReference(pp)
 #define CLEAN_UP_REFERENCE(p, pp) (p)->CleanUpOldReference(pp)
 
-// Entity.cpp's: whether an entity pointer points at a live object in one of the pools, and the wind sway table the
-// plant manager reads too
+// whether an entity pointer points at a live object in one of the pools, and the wind sway table the plant manager
+// reads too
 bool IsEntityPointerValid(CEntity* pEntity);
 extern float WindTabel[16];
 // entities with an rw object (sa-mp's f5 rwobjects)

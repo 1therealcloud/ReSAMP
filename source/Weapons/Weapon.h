@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Collision/ColModel.h"
@@ -24,7 +23,6 @@ enum eWeaponState
     WEAPONSTATE_MELEE_MADECONTACT,
 };
 
-// Real names unknown, all of these: Android has the literals
 // a weapon's ammo: the most it holds, and a ped's stock from which on its shots don't use it up (the player's still do)
 #define WEAPON_MAX_AMMO 99999
 #define WEAPON_UNLIMITED_AMMO 25000
@@ -59,25 +57,17 @@ enum eWeaponState
 #define FIXED_MACHINE_GUN_DAMAGE 15
 #define FIXED_MACHINE_GUN_RANGE 60.0f
 
-// 0x1c bytes, CPed's constructor builds its 13 m_WeaponSlots with that stride
 class CWeapon
 {
 public:
-    eWeaponType m_eWeaponType;             // 0x00
-    eWeaponState m_eState;                 // 0x04
-    int32 m_nAmmoInClip;                   // 0x08
-    int32 m_nAmmoTotal;                    // 0x0c
-    uint32 m_nTimer;                       // 0x10
-    bool m_bFirstPersonWeaponModeSelected; // 0x14
-    bool m_bDontPlaceInHand;               // 0x15
-    FxSystem_c* m_pWeaponFxSys;            // 0x18
-    // SetFirstPersonWeaponMode(false) in the body, as libGTASA's DWARF has it (inlined in this constructor on its line,
-    // Weapon.h:84), where Android's text puts the member in the initialiser list: the original has
-    // SetFirstPersonWeaponMode's copy (4411b0) among gamelogic.cpp's, whose SavedWeaponSlots are default-constructed,
-    // and nothing else there sets the mode (#3751). The other two stores follow it in the body: with them in the
-    // initialiser list, cl stores 0x15 and 0x18 ahead of 0x14, where the original's copy (441e00) goes in member order.
-    // With the setter below, as the DWARF has it (Weapon.h:110), savegame_overlay.cpp's CPed::Load and CPlayerPed::Load
-    // wait for it and come out last (2 more out of place under LINK); declared above the constructor, they don't
+    eWeaponType m_eWeaponType;
+    eWeaponState m_eState;
+    int32 m_nAmmoInClip;
+    int32 m_nAmmoTotal;
+    uint32 m_nTimer;
+    bool m_bFirstPersonWeaponModeSelected;
+    bool m_bDontPlaceInHand;
+    FxSystem_c* m_pWeaponFxSys;
     CWeapon()
     {
         SetFirstPersonWeaponMode(false);
@@ -97,7 +87,6 @@ public:
     void Shutdown();
     void Reload(CPed* pOwnerPed);
     bool IsTypeMelee() const;
-    // libGTASA's DWARF declares this (Weapon.h:102); no libGTASA unit defines it
     void SetWeaponState(eWeaponState);
     bool HasWeaponAmmoToBeUsed();
     void StopWeaponEffect();
@@ -106,12 +95,11 @@ public:
     void DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pShotOrigin, CVector* pShotTarget, CColPoint* pColPoint, int nIncrementalHit);
     void FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle* pVehicle, CEntity* pShotOwner);
     bool FireFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
-    // PC's returns whether it fired (FireFromCar tests it)
+    // returns whether it fired (FireFromCar tests it)
     bool FireInstantHitFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
     static bool ProcessLineOfSight(const CVector& vecShotOrigin, const CVector& vecShotVector, CColPoint& colPoint, CEntity*& pHitEntity, eWeaponType WeaponType, CEntity* pOwner,
                                    bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
                                    bool bIgnoreSomeObjectsForCamera);
-    // three tests here (CPickup::ExtractAmmoFromPickup), where Android has a range
     static bool WeaponGroupSharesAmmo(int32 nSlot)
     {
         return nSlot == WEAPONSLOT_TYPE_SHOTGUN || nSlot == WEAPONSLOT_TYPE_SMG || nSlot == WEAPONSLOT_TYPE_RIFLE;
@@ -126,7 +114,6 @@ public:
     {
         return m_eState;
     }
-    // libGTASA's DWARF declares these (Weapon.h:95, 173); no libGTASA unit defines them: a payment (#3499)
     void SetWeaponType(eWeaponType);
     static bool WeaponGroupDontCreatePickUpsWithoutAmmo(int32);
     void SetWeaponAmmoInClip(int32 nAmmoInClip)
@@ -145,7 +132,6 @@ public:
     {
         return m_nAmmoTotal;
     }
-    // libGTASA's DWARF declares these (Weapon.h:108, :109); no libGTASA unit defines them
     void SetTimer(uint32);
     uint32 GetTimer();
     bool GetFirstPersonWeaponMode()

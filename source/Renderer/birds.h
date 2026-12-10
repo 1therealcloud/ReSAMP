@@ -1,10 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-// The DWARF's anonymous enum (birds.h:82): what a bird is doing (CBird::Activity)
+// what a bird is doing (CBird::Activity)
 enum
 {
     CACT_NONE,
@@ -12,58 +11,55 @@ enum
     CACT_FLYTOWARDSCAM,
 };
 
-// 0x44 bytes
 class CBird
 {
 public:
-    CVector Coors;            // 0x00
-    CVector Speed;            // 0x0c
-    CVector DesiredSpeed;     // 0x18
-    float Orientation;        // 0x24
-    uint32 StartMovementTime; // 0x28
-    uint32 FlapTime;          // 0x2c
-    float Scale;              // 0x30
-    float Range;              // 0x34
-    uint8 Activity;           // 0x38: CACT_*
-    uint8 R;                  // 0x39
-    uint8 G;                  // 0x3a
-    uint8 B;                  // 0x3b
-    uint8 WingR;              // 0x3c
-    uint8 WingG;              // 0x3d
-    uint8 WingB;              // 0x3e
-    bool bActive;             // 0x3f
-    bool bCircle;             // 0x40
+    CVector Coors;
+    CVector Speed;
+    CVector DesiredSpeed;
+    float Orientation;
+    uint32 StartMovementTime;
+    uint32 FlapTime;
+    float Scale;
+    float Range;
+    uint8 Activity; // CACT_*
+    uint8 R;
+    uint8 G;
+    uint8 B;
+    uint8 WingR;
+    uint8 WingG;
+    uint8 WingB;
+    bool bActive;
+    bool bCircle;
 };
 
-// the bird slots (CBirds::aBirds); name ours, not the original's (unconfirmed)
+// the bird slots (CBirds::aBirds)
 #define MAX_NUM_BIRDS 6
-// no more than this many vultures fly at once (CBirds::Update). Real name unknown: Android has the literal
+// no more than this many vultures fly at once (CBirds::Update)
 #define MAX_NUM_VULTURES 3
 
-// each type's range: a flock is created this far from the camera, and a bird is removed once it's further away (2D).
-// Real names unknown: Android has the literals
+// each type's range: a flock is created this far from the camera, and a bird is removed once it's further away (2D)
 #define BIRD_RANGE_SEAGULL 45.0f
 #define BIRD_RANGE_VULTURE 80.0f
 #define BIRD_RANGE_PIGEON 40.0f
 // CBirds::Update makes a flock at most once every BIRDS_CREATION_FRAME_MASK + 1 frames, between the hours after
-// BIRDS_CREATION_START_HOUR and before BIRDS_CREATION_END_HOUR, and seagulls within BIRDS_SEAGULL_WATER_DIST of water.
-// Real names unknown: Android has the literals
+// BIRDS_CREATION_START_HOUR and before BIRDS_CREATION_END_HOUR, and seagulls within BIRDS_SEAGULL_WATER_DIST of water
 #define BIRDS_CREATION_FRAME_MASK 511
 #define BIRDS_CREATION_START_HOUR 5
 #define BIRDS_CREATION_END_HOUR 22
 #define BIRDS_SEAGULL_WATER_DIST 30.0f
-// a gliding vulture's FlapTime: one flap every 1000 seconds. Real name unknown
+// a gliding vulture's FlapTime: one flap every 1000 seconds
 #define BIRD_GLIDE_FLAP_TIME 1000000
-// CBirds::Render draws a bird as two mirrored halves of this many vertices and indices. Real names unknown
+// CBirds::Render draws a bird as two mirrored halves of this many vertices and indices
 #define BIRD_VERTICES_PER_HALF 8
 #define BIRD_INDICES_PER_HALF 30
-// HandleGunShot's sphere round a bird. Real name unknown: Android has the literal
+// HandleGunShot's sphere round a bird
 #define BIRD_SHOT_RADIUS 0.5f
 
 class CBirds
 {
 public:
-    // The DWARF's anonymous enum in CBirds (birds.h:117): the bird types
+    // the bird types
     enum
     {
         SEAGULL,

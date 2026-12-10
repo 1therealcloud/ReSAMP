@@ -1,10 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "IOPAudioRPC.h"
 
-// Android's AEBankLoader.h (its name, unconfirmed): the most sounds a bank holds
+// the most sounds a bank holds
 #define SFX_BANK_MAX_SOUNDS 400
 
 typedef struct
@@ -59,8 +58,6 @@ typedef struct
     tSound Sounds[SFX_BANK_MAX_SOUNDS];
 } tBankHeader;
 
-// Android's loader reads its banks another way, so what's past m_bInitialised comes from this binary, with invented
-// names.
 class CAEBankLoader
 {
 protected:
@@ -95,8 +92,8 @@ protected:
     bool LoadBankSlotFile();
     bool LoadBankLookupFile();
     bool LoadSFXPakLookupFile();
-    // real name unknown: named from what it does: empties the 50 bank requests (was sub_4dfb60)
+    // empties the 50 bank requests
     void InitialiseBankRequests();
-    // real name unknown: named from what it does: lays the bank slots out in SRAMAddress order (was sub_4dfba0)
+    // lays the bank slots out in SRAMAddress order
     void CalculateBankSlotAddresses();
 };

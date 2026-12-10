@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Maths/Vector.h"
@@ -8,8 +7,7 @@ class CEntity;
 class CObject;
 class CPhysical;
 
-// CRope::RopeType, the DWARF's anonymous enum (Ropes.h:11): the winches hanging from helicopters, the cranes'
-// ropes and the others (the SWAT peds' ropes)
+// CRope::RopeType: the winches hanging from helicopters, the cranes' ropes and the others (the SWAT peds' ropes)
 enum
 {
     ROPETYPE_NONE,
@@ -23,7 +21,7 @@ enum
     ROPETYPE_OTHER,
 };
 
-// CRopes::PlayerControlsCrane: which crane the player is working, the DWARF's anonymous enum (Ropes.h:77)
+// CRopes::PlayerControlsCrane: which crane the player is working
 enum
 {
     CONTROL_NONE,
@@ -34,29 +32,28 @@ enum
 };
 
 // a rope's points (aCoors, aSpeeds: point 0 is where it hangs from, the last one its end) and the ropes there can be
-// (CRopes::aRopes). Real names unknown: Android has the literals
+// (CRopes::aRopes)
 #define ROPE_NUM_POINTS 32
 #define MAX_ROPES 8
 
-// 0x328 bytes: CRopes::aRopes' stride
 class CRope
 {
 public:
-    CVector aCoors[ROPE_NUM_POINTS];  // 0x000
-    CVector aSpeeds[ROPE_NUM_POINTS]; // 0x180
-    u_native ID;                      // 0x300
-    float GroundHeight;               // 0x304
-    float m_RopeLength;               // 0x308
-    float m_SegmentLength;            // 0x30c
-    CPhysical* pConnectedTo;          // 0x310
-    CObject* m_pWinchHookObject;      // 0x314
-    CPhysical* m_pWinchCarriedObject; // 0x318
-    float m_fWinchHeight;             // 0x31c
-    uint32 TimeToBeKeptAliveTill;     // 0x320
-    uint8 FixedAtNode;                // 0x324
-    uint8 RopeType;                   // 0x325
-    uint8 m_WinchDisabled;            // 0x326
-    uint8 bUpdatedThisFrame : 1;      // 0x327
+    CVector aCoors[ROPE_NUM_POINTS];
+    CVector aSpeeds[ROPE_NUM_POINTS];
+    u_native ID;
+    float GroundHeight;
+    float m_RopeLength;
+    float m_SegmentLength;
+    CPhysical* pConnectedTo;
+    CObject* m_pWinchHookObject;
+    CPhysical* m_pWinchCarriedObject;
+    float m_fWinchHeight;
+    uint32 TimeToBeKeptAliveTill;
+    uint8 FixedAtNode;
+    uint8 RopeType;
+    uint8 m_WinchDisabled;
+    uint8 bUpdatedThisFrame : 1;
     uint8 bWeightInRope : 1;
     uint8 bSitOnGround : 1;
     bool DoControlsApply();

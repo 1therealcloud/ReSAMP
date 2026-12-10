@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -7,7 +6,7 @@
 class CPed;
 class CSprite2d;
 
-// CHud::Sprites' indices, from the DWARF: an anonymous enum in the original's hud.h (line 53)
+// CHud::Sprites' indices
 enum
 {
     HUD_FIST,
@@ -19,7 +18,7 @@ enum
     HUD_END,
 };
 
-// a sprite's texture and mask names (the DWARF's, hud.h:10)
+// a sprite's texture and mask names
 typedef struct sFilename
 {
     char* pBitmapFileName;
@@ -34,15 +33,14 @@ typedef enum
     DS_WEAPON,
 } DRAW_FADE_STATE;
 
-// CHud::m_ItemToFlash's items: names Android's, which says they're ours, not the original's (the DWARF has none)
+// CHud::m_ItemToFlash's items
 #define HUD_FLASH_ARMOUR 3
 #define HUD_FLASH_HEALTH 4
 #define HUD_FLASH_RADAR 8
 #define HUD_FLASH_BREATH 10
 
 // The HUD items' places and sizes on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from, the x's
-// measured from the screen's right edge. Real names unknown: Android's HUD is the touch widgets', and PC's literals
-// have no names in libGTASA's DWARF
+// measured from the screen's right edge
 #define HUD_RIGHT_MARGIN 32.0f // the clock's, the money's and the weapon icon's right edge
 #define HUD_CLOCK_Y 22.0f
 #define HUD_MONEY_Y 89.0f
@@ -77,7 +75,7 @@ typedef enum
 #define HUD_MAX_AMMO_SHOWN 9999
 
 // DrawFadeState's timings, in milliseconds: an item fades in over HUD_FADE_TIME, stays HUD_SHOW_TIME, and fades out from
-// HUD_FADE_OUT_START (held at full alpha until it's below HUD_FADE_TIME). Real names unknown
+// HUD_FADE_OUT_START (held at full alpha until it's below HUD_FADE_TIME)
 #define HUD_FADE_TIME 1000.0f
 #define HUD_SHOW_TIME 10000.0f
 #define HUD_FADE_OUT_START 3000
@@ -86,8 +84,7 @@ class CHud
 {
 public:
     CHud();
-    // m_ZoneState's values (the DWARF's anonymous enum in the class, hud.h:136), also m_VehicleState's and the
-    // fading HUD items'
+    // m_ZoneState's values, also m_VehicleState's and the fading HUD items'
     enum
     {
         ZONE_OFF,
@@ -101,14 +98,12 @@ public:
     static void Shutdown();
     static void ReInitialise();
     static void GetRidOfAllHudMessages(bool bIgnoreMissionTitle);
-    // the label's name, not Android's (PC only)
     static float GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster);
     static void SetZoneName(char* pZoneName, bool forced);
     static void SetVehicleName(char* pVehName);
     static void SetMessage(char* pMessage);
     static void SetBigMessage(char* pMessage, uint16 Row);
     static void ResetWastedText();
-    // the labels' names, not Android's (PC only)
     static void PrintArmourForPlayer(int32 player, int32 x, int32 y);
     static void PrintBreathForPlayer(int32 player, int32 x, int32 y);
     static void PrintHealthForPlayer(int32 player, int32 x, int32 y);
@@ -130,7 +125,7 @@ public:
     static void DrawWanted();
     static void DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha);
 
-    static char* m_pZoneName; // labelled ZoneToPrint
+    static char* m_pZoneName;
     static char* m_pLastZoneName;
     static char* m_ZoneToPrint;
     static char m_Message[400];
@@ -163,12 +158,10 @@ public:
     static int32 m_WeaponTimer;
     static int32 m_WeaponFadeTimer;
     static int32 m_WeaponState;
-    static int32 m_ClockState; // labelled EnableClock
+    static int32 m_ClockState;
     static uint32 m_LastBreathTime;
     static CSprite2d Sprites[HUD_END];
     static bool bScriptDontDisplayRadar;
     static bool bScriptDontDisplayVehicleName;
     static bool bScriptDontDisplayAreaName;
-
-    // PC's help messages, which Android draws with a widget: the names are the labels'
 };

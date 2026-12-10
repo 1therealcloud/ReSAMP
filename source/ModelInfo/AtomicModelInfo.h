@@ -24,7 +24,7 @@
 
 // the upgrade id's bits (VEH_UPGRADE_* or a CAR_* node), MI_UPGRADE_ID_SHIFT up
 #define MI_UPGRADE_ID_MASK 0x7c00
-// SetupVehicleUpgradeFlags' name prefixes, each table ended by a NULL. Real names unknown
+// SetupVehicleUpgradeFlags' name prefixes, each table ended by a NULL
 #define NUM_UPGRADE_PREFIXES 13
 #define NUM_REPLACEMENT_PREFIXES 8
 

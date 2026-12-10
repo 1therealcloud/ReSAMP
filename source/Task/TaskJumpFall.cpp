@@ -1,65 +1,3 @@
-// Every function matches. CTaskSimpleClimb::ScanToGrabSectorList has no gotos: the line table's column-7 branches
-// (3278, 3288, 3289, 3294, 3299) are `&&`s starting the continuation lines of one `if` (3277-3300) whose else (at
-// seven tabs) holds the 3363 switch; SimplifyCFG turns its `!=` chains into switches and folds them into the else's
-// switch (cases 16, 4, 10, 0, 1, 6, 12, 18 go straight to the restore or the return). The restores are written
-// `GetIsTypeVehicle() && nNoOfSpheres > -1` (3267/3371/3379: the && at column 39/40/37), nNumCols starts at 0 (its
-// location list) and the edge test's matrix takes the col point's position (a GOT load of m_aTempColPts, not
-// vecTargetPos).
-// CTaskSimpleClimb::ProcessPed's vehicle test after the abort is `m_pClimbEnt && m_pClimbEnt->GetIsTypeVehicle()`
-// (2498): the redundant null test makes jump threading split the block before GVN, so the type load's address is a
-// phi GVN can't translate and the original's reload stays. Its offsets switch follows the original's two pointer
-// tables in .data.rel.ro (hanging while grabbing or pulling up, at the edge while standing up or vaulting).
-// CTaskSimpleJetPack::ProcessThrust: `vecPreThrustSpeed = pPed->GetMoveSpeed()`, line 4024 as
-// `(pPed->GetMoveSpeed() - m_vecOldSpeed) + (pPed->GetMoveSpeed() - vecPreThrustSpeed)` (m_vecOldSpeed at column 50)
-// and `m_vecOldSpeed = pPed->GetMoveSpeed()` (so the late copy reads through GetMoveSpeed's GEP, rematerialised at
-// Physical.h:169), `fThrustLimit = 1.0f` then an if (its location list starts at 1.0), and the fChange clamps test
-// `GetWasStanding()` (a getter call at the first InstCombine keeps the || chain's polarity, giving the original's
-// `it ne; vmovne`).
-// CTaskSimpleInAir::ProcessPed matched from the line table's columns: vecStart and vecEnd are built from
-// `pPed->GetMatrix().tx/ty/tz` (1081:47 and 1082:89 are the `tx`/`tz` members after `= CVector(`), the jump branch's
-// GetAssociation fallback and the BlendAnimation test are sibling ifs (1111, 1114 at three tabs, so a fading glide
-// anim is blended again), the last branch is `else { if(!m_pAnim) ...; if(...) ... }` (1136, 1139), the ground test is
-// `if(!bHitGround) {abseil test} else {landing test}` (1186-1209), `if(pParent==NULL || ...)` (1251:20) and `else
-// if(m_fEdgeHeading < -1000.0f && pParent)` (1259:38: a `!pParent` there gets CSE'd with the 1251 test into a flag),
-// and the climb-grab force is `0.008f * 0.35f` (the pool word 0x3b378035; a 0.0028f literal is one ulp lower).
-// ProcessThrust's drag is `dragDv = 1.0f - ...Magnitude()` (4056) and `SetMoveSpeed(v * CMaths::Pow(dragDv, ts))`
-// (4057: the DWARF's Pow inline line).
-// CTaskSimpleJetPack::ProcessControlInput matched from the line table and the DWARF's inlines: vec2DStickVector is
-// divided by 128 with `v = v / 128.0f` at the start of the keyboard and the plain branches (3780, 3820), the camera
-// front is flipped with `*= -1.0f`, the second keyboard block is `if (GetBrake) -1; else if (GetAccelerate ||
-// y != 0) 1; else 0` and its strafe decay is an if after the hover block (3866, not an else), the ABS tests are the
-// macro (`cmp #0; rsblt`, not abs's `cmp #-1; rsble`) nested in a `Fwd != 0 || !standing` test (3909-3913), and the
-// blend ratio is raised with `+= maxAccel` or set (3933, 3935).
-// CTaskSimpleClimb::ProcessPed's logic from the line table: the finished test (2627) only runs when the position
-// changed this frame (`bDoThePositionChange &&`, the original's `cmp r10, #1` before it), the anim switch's cases are
-// in line order (pull-up/stand-up, vault-over, idle, grab, default), the grab case calls StartAnim in both branches,
-// fDiff is reused for the move speed's magnitude (its location list), the finished block sets bWasStanding in both
-// branches and uses SetMoveSpeed in the else (2643), the end uses SetOrientation (2746).
-// CTaskSimpleFall::ProcessFall matched: the speed-up test is an else-if of the 0.8 test (line 456, column 11), which
-// has no return and tests `!pFallingAnim` first (its && at column 20, 0.8f first in the product at column 70).
-// CTaskComplexInAirAndLand::CreateNextSubTask matched with the move blend ratio test before `pPad` in the condition
-// (the other spellings swap the compare's registers) and m_fFallVel read directly (898: the load's column, no inline).
-// CTaskComplexStuckInAir::ControlSubTask matched with the stand-still case's logic from the line table's columns
-// (`if(` without a space: the IsPedStuckInAir test at 4415 is the then-branch, the player-pad block at 4420 inside
-// it, and SetIsStanding/bIsInTheAir/the anim blend-out loop (4441-4450) after the pad block, so they run whenever the
-// ped is stuck, not only on a jump; GetRwObject for the clump).
-// CTaskSimpleJump::StartLaunchAnim matched with the RUN and WALK fallbacks as two ifs at function depth (2022, 2024:
-// the second if's branch is at column 5); Launch with fJumpUpForce initialised to the ped force and raised in an if
-// (2078-2079), and the ground-physical arm written `-fMinJumpSpeed * Sin(...) + ground.x` so both arms start with
-// the sinf call that SimplifyCFG hoists above the m_pGroundPhysical test.
-// CTaskComplexFallToDeath::CalcFall matched with the DWARF's block locals: testpt1/testpt2 and bClearAtChestHeight
-// (lines 1793-1799), then testpt3/testpt4 and bClearAtShinHeight (1807-1816) in a nested block, `testpt4 +=` on its
-// own line (1810).
-// Shapes read off the DWARF (locals' decl lines, inlined call lines, line table): CTaskSimpleFall::ProcessPed tests
-// m_bIsFinished first and returns from its block; CTaskSimpleLand::ProcessPed clears m_pAnim only when it played the
-// move anims; CTaskSimpleJetPack's constructor zeroes the thrust and leg fields in its body with chained assignments.
-// Unconfirmed: in CTaskSimpleClimb::StartAnim the two change flags are stored in one order in the grab/pull-up cases
-// and the other in the rest (the stores have no line; either split matches, a uniform order doesn't).
-// CTaskComplexFallToDeath::CreateFirstSubTask's knocked-back test is the range check its `&&` column gives (an
-// original bug, see there).
-// fHorz and fVert in CTaskSimpleClimb::ProcessPed aren't DWARF locals (the original reads two pointer tables).
-// The CreateTask functions are header inlines emitted elsewhere. The functions are defined in the DWARF's line order
-// (CTaskComplexFallAndStayDown::CreateNextSubTask calls CreateSubTask, which moves it up in .text).
 #include "TaskJumpFall.h"
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -127,8 +65,7 @@ static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 const float CTaskSimpleFall::ms_fFallingLoopStart = 0.0f;
 const float CTaskSimpleFall::ms_fFallingLoopEnd = 0.667f;
 
-// the player's shortened pause: libGTASA's DWARF has the file's static MAX_PLAYER_DOWNTIME (TaskJumpFall.cpp:398, a
-// uint32, with no location), where Android's text has the literal; PC reads it from .data (was nConst_8d2ef4)
+// the player's shortened pause (ms)
 static uint32 MAX_PLAYER_DOWNTIME = 500;
 
 int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10;
@@ -165,7 +102,6 @@ float CTaskSimpleClimb::ms_fStandUpOffsetHorz = 0.15f;
 float CTaskSimpleClimb::ms_fStandUpOffsetVert = 1.0f;
 float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f;
 float CTaskSimpleClimb::ms_fVaultOffsetVert = 0.0f;
-// defined after the offsets (the DWARF's order), first used in CTaskSimpleInAir::ProcessPed: it starts .data
 float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;
 
 // ray traced lights: the jetpack's flames' light, how far down the flames from the nozzles, past the feet when they
@@ -220,7 +156,6 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp()
 
 bool CTaskSimpleGetUp::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    // PC's: an if-chain, where Android has a switch, and m_pAnim tested before bInvalidDamage
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         if (m_pAnim)
@@ -310,7 +245,7 @@ bool CTaskSimpleGetUp::StartAnim(CPed* pPed)
     {
         pPed->m_nPedFlags.bStuckUnderCar = true;
         float fDamage = 0.0f;
-        if (pPed->IsPlayer()) // PC's order
+        if (pPed->IsPlayer())
             fDamage = CTimer::GetTimeStep();
         else if (CPad::GetPad(0)->DisablePlayerControls)
             fDamage = GETUP_UNDER_CAR_DAMAGE;
@@ -328,9 +263,6 @@ bool CTaskSimpleGetUp::StartAnim(CPed* pPed)
     }
     else
     {
-        // Line 218's store is two tabs in (column 31), in an else block: the anim branch below then starts a block of
-        // its own, so the first SimplifyCFG sinks the two BlendAnimation calls (the clump load after the select on
-        // arm64) instead of hoisting the load.
         pPed->m_pNOCollisionVehicle = NULL;
     }
 
@@ -498,8 +430,6 @@ void CTaskSimpleFall::ProcessFall(CPed* pPed)
         if (!pFallingAnim)
             pFallingAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_FALL_ONFRONT);
 
-        // The line table: `!pFallingAnim` first (its && at column 20), 0.8f first in the product (column 70), and the
-        // speed-up test an else-if of this one (line 456, column 11), with no return in this block
         if (!pFallingAnim && pFallAnim && pFallAnim->GetCurrentTime() > FALL_TUMBLE_START_ANIM_FRAC * pFallAnim->GetTotalTime())
         {
             if (pFallAnim->IsFlagSet(ABA_FLAG_USER4))
@@ -515,8 +445,6 @@ void CTaskSimpleFall::ProcessFall(CPed* pPed)
             pFallingAnim->SetFlag(ABA_FLAG_ISPLAYING);
         }
     }
-    // Line 464: the knocked flags first (columns 11, 47 and 50 are `((pPed`, `||` and its second operand), then the
-    // standing getters, which keeps the two standing tests as separate branches on arm64 (not `(flags & 3) == 1`)
     else if ((pPed->m_nPedFlags.bKnockedUpIntoAir || pPed->m_nPedFlags.bKnockedOffBike) && pPed->GetIsStanding() && !pPed->GetWasStanding())
     {
         CAnimBlendAssociation* pAnim;
@@ -612,8 +540,6 @@ void CTaskComplexFallAndGetUp::SetDownTime(const int iDownTime)
 {
     m_iDownTime = iDownTime;
 
-    // A switch with one case, as libGTASA's row 597 shows: the compare at the keyword (:2), the subtask's load at :9
-    // and the GetTaskType call at :21 (`switch(`); an `if` puts the load and the compare at the condition's start
     switch (m_pSubTask->GetTaskType())
     {
         case CTaskTypes::TASK_SIMPLE_FALL:
@@ -731,7 +657,6 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* pPed)
                     CPad* pPad = ((CPlayerPed*)pPed)->GetPadFromPlayer();
                     if (((CTaskSimpleInAir*)m_pSubTask)->m_pAnim && ((CTaskSimpleInAir*)m_pSubTask)->m_pAnim->GetAnimId() == ANIM_STD_IDLE_HBHB)
                         pNextSubTask = new CTaskSimpleLand(ANIM_STD_IDLE_TIRED);
-                    // PC's compares the sticks as floats
                     else if (pPed->GetPlayerData()->m_moveBlendRatio > IN_AIR_LAND_RUN_BLEND_RATIO && pPad &&
                              (pPad->GetPedWalkLeftRight() != 0.0f || pPad->GetPedWalkUpDown() != 0.0f))
                         pNextSubTask = new CTaskSimpleLand(ANIM_STD_JUMP_LAND);
@@ -748,7 +673,6 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* pPed)
         case CTaskTypes::TASK_SIMPLE_FALL:
             pNextSubTask = new CTaskSimpleGetUp();
             break;
-        // PC's lists the tasks that end it
         case CTaskTypes::TASK_SIMPLE_GET_UP:
         case CTaskTypes::TASK_SIMPLE_LAND:
         case CTaskTypes::TASK_SIMPLE_CLIMB:
@@ -796,7 +720,6 @@ CTaskSimpleInAir::~CTaskSimpleInAir()
 
 bool CTaskSimpleInAir::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    // PC's tests the priorities in an if-chain and returns early
     bool bAbort = false;
     if (iPriority == ABORT_PRIORITY_URGENT)
     {
@@ -877,9 +800,7 @@ bool CTaskSimpleInAir::ProcessPed(CPed* pPed)
     if (m_pAnim && m_pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB && !pPed->GetIsStanding() && m_pAnim->GetCurrentTime() < m_pAnim->GetTotalTime() &&
         (m_pAnim->GetBlendAmount() >= 1.0f || m_pAnim->GetBlendDelta() > 0.0f))
     {
-        // 0.008f * 0.35f rounds to the original's pool word (0x3b378035); a 0.0028f literal is one ulp lower. How the
-        // 0.008f (gravity's acceleration per step) was spelled is unknown (the line's columns put a 50-character
-        // expression before `*pPed->m_fMass`).
+        // 0.008f is gravity's acceleration per step
         pPed->ApplyMoveForce(0.0f, 0.0f, PHYSICAL_GRAVITY * IN_AIR_PRETEND_GRAB_UP_FORCE * pPed->m_fMass * CTimer::GetTimeStep());
     }
     else if ((pPed->m_vecMoveSpeed.z <= 0.0f || (pPed->m_vecMoveSpeed.x == 0.0f && pPed->m_vecMoveSpeed.y == 0.0f && pPed->m_vecMoveSpeed.z == 0.0f)) &&
@@ -888,7 +809,6 @@ bool CTaskSimpleInAir::ProcessPed(CPed* pPed)
         if (pPed->m_vecMoveSpeed.z < m_fFallVel)
             m_fFallVel = pPed->m_vecMoveSpeed.z;
 
-        // PC's starts from the standing flag
         bool bHitGround = pPed->GetIsStanding();
         if (!bHitGround)
             bHitGround = CWorld::ProcessVerticalLine(vecStart, vecEnd.z, colPt, pEntity, true, true, false, true, false, false, NULL);
@@ -912,7 +832,6 @@ bool CTaskSimpleInAir::ProcessPed(CPed* pPed)
         {
             if (pPed->GetPedState() != PED_ABSEIL_FROM_HELI)
             {
-                // PC's tests the anim after its ID
                 if (pPed->m_vecMoveSpeed.z < -IN_AIR_FALL_ANIM_SPEED && (m_pAnim == NULL || m_pAnim->GetAnimId() != ANIM_STD_FALL) && m_pAnim)
                 {
                     m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
@@ -940,11 +859,8 @@ bool CTaskSimpleInAir::ProcessPed(CPed* pPed)
     }
     else if (!m_bIsFallingToDeath && GetParent() && GetParent()->GetParent() && GetParent()->GetParent()->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP)
     {
-        // A jump that stalls (against a wall, say) is pushed forward up to half the minimum jump speed, for at most a
-        // second (m_iNumStuckFrames counts milliseconds here). The minimum speed is IN_AIR_PUSH_FRAC *
-        // ms_fMinJumpSpeed: its 50 characters fill line 1235 up to the `-` at column 68, and fFwdSpeed's location
-        // list holds the force from 1235 on (it's reused for it)
-        // PC's reads the forward vector through m_pMat
+        // a stalled jump (against a wall, say) is pushed forward up to half the minimum jump speed, for at most a
+        // second (m_iNumStuckFrames counts milliseconds here)
         float fFwdSpeed = DotProduct(pPed->m_vecMoveSpeed, pPed->m_pMat->GetForward());
         if (fFwdSpeed < IN_AIR_PUSH_FRAC * CTaskSimpleJump::ms_fMinJumpSpeed && m_iNumStuckFrames < IN_AIR_MAX_PUSH_TIME)
         {
@@ -1035,7 +951,6 @@ bool CTaskSimpleLand::ProcessPed(CPed* pPed)
         return true;
     }
 
-    // Line 1387: the m_pAnim test first (its load at column 5, the && at 19: `m_pAnim==NULL`)
     if (m_pAnim == NULL && !m_bDontPlayAnim)
     {
         m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_animID, 100.0f);
@@ -1109,7 +1024,6 @@ CTaskComplexFallToDeath::~CTaskComplexFallToDeath() {}
 
 bool CTaskComplexFallToDeath::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    // PC's: the immediate case in a block, then false
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         if (m_KnockedBackAnimID != -1)
@@ -1160,10 +1074,8 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* pPed)
     }
 
     // original bug: this tests the anim ID against the nudge directions' range (0..3), but the switch sets it to an
-    // ANIM_STD_HIGHIMPACT_* ID (24..27) or leaves it -1, so the knocked-back anim is never blended (the compiler drops
-    // the call from the switch's paths). The range check is the original's (the line table puts the compare at its
-    // `&&`'s column)
-    if (m_KnockedBackAnimID >= 0 && m_KnockedBackAnimID < 4) // PC's: < 4
+    // ANIM_STD_HIGHIMPACT_* ID (24..27) or leaves it -1, so the knocked-back anim is never blended
+    if (m_KnockedBackAnimID >= 0 && m_KnockedBackAnimID < 4)
     {
         CAnimBlendAssociation* pKnockedBackAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_KnockedBackAnimID, 1000.0f);
     }
@@ -1189,7 +1101,6 @@ CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* pPed)
             }
             break;
         case CTaskTypes::TASK_SIMPLE_LAND:
-            // the original tests for dying first (the line table has this branch's code before the in-air one)
             if (m_bReadyToDie || ABS(pPed->m_vecMoveSpeed.z) < FALL_TO_DEATH_STOPPED_SPEED ||
                 (pPed->m_pEntityStandingOn && pPed->m_pEntityStandingOn->GetType() != ENTITY_TYPE_BUILDING))
             {
@@ -1346,7 +1257,6 @@ bool CTaskSimpleJump::MakeAbortable(CPed* pPed, const int iPriority, const CEven
 
 bool CTaskSimpleJump::ProcessPed(CPed* pPed)
 {
-    // PC's: the launch tested first, and m_bIsFinished returned at the end
     if (m_bIsFinished)
     {
         if ((pPed->IsPlayer() || m_bForceEdgeSearch) && CGame::currArea == AREA_MAIN_MAP)
@@ -1441,7 +1351,6 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* pPed)
             fAnimTime -= 1.0f;
     }
 
-    // PC's: a double 0.5, and two calls where Android picks the anim with ?:
     if (fAnimTime < 0.5)
         m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_LAUNCH, 8.0f);
     else
@@ -1458,7 +1367,6 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* pPed)
 
 void CTaskSimpleJump::Launch(CPed* pPed)
 {
-    // PC's starts from the walking speed
     CAnimBlendAssociation* pRunAnim;
     float fMinJumpSpeed = ms_fMinJumpSpeed;
     if ((pRunAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUNFAST)))
@@ -1762,7 +1670,7 @@ void CTaskSimpleClimb::StartSpeech(CPed* pPed) const
     }
 }
 
-// PC's climbs on the jump button alone and lets go on the exit button, where Android's has touch input
+// climbs on the jump button alone and lets go on the exit button
 bool CTaskSimpleClimb::ProcessPed(CPed* pPed)
 {
     if (m_bIsFinished)
@@ -1807,13 +1715,11 @@ bool CTaskSimpleClimb::ProcessPed(CPed* pPed)
 
     if (m_nHeightForPos > CLIMB_NOT_READY)
     {
-        // The offsets go through vecDiff: the DWARF has no other locals for them (vecDiff is declared on the line
-        // before the switch, 2532); which components the original used is unconfirmed
         CVector vecDiff;
         switch (m_nHeightForPos)
         {
-            // the original's lookup tables (.data.rel.ro): hanging while grabbing and pulling up, at the edge while
-            // standing up or vaulting, the stand-up and vault offsets once finished
+            // lookup tables: hanging while grabbing and pulling up, at the edge while standing up or vaulting, the
+            // stand-up and vault offsets once finished
             case CLIMB_GRAB:
             case CLIMB_PULLUP:
                 vecDiff.x = ms_fHangingOffsetHorz;
@@ -1948,7 +1854,6 @@ bool CTaskSimpleClimb::ProcessPed(CPed* pPed)
                 }
                 break;
             case ANIM_STD_CLIMB_IDLE:
-                // PC's climbs on without a pad
                 if (m_bForceClimb || !pPad || pPad->GetJump())
                 {
                     m_nHeightForAnim++;
@@ -2062,7 +1967,6 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed)
             if (m_pAnim)
                 m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 
-            // PC's: two calls, where Android picks the anim with ?:
             if (m_nHeightForAnim == CLIMB_FINISHED_V)
                 m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTFINISH, 1000.0f);
             else
@@ -2078,7 +1982,6 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed)
 
         if (pPed->GetPlayerData() && m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
         {
-            // PC's: tests of the 16-bit ID, where Android has a switch
             if (m_pAnim->GetAnimId() == ANIM_STD_CLIMB_PULLUP || m_pAnim->GetAnimId() == ANIM_STD_CLIMB_STANDUP || m_pAnim->GetAnimId() == ANIM_STD_CLIMB_VAULTOVER)
                 m_pAnim->SetSpeed(CStats::GetFatAndMuscleModifier(STAT_MODIFIER_CLIMB_SPEED));
         }
@@ -2177,7 +2080,6 @@ void CTaskSimpleClimb::GetCameraStickModifier(CPed* pPed, float& fAlpha, float& 
                 m_nFallAfterVault = CLIMB_VAULT_FALL_NO_GROUND;
         }
 
-        // PC's: the stand target, then the drop's over it, where Android has ?:
         float fAlphaTarget = CLIMB_VAULT_STAND_DESIRED_ALPHA;
         if (m_nFallAfterVault > CLIMB_VAULT_FALL_DROP_MIN)
             fAlphaTarget = CLIMB_VAULT_DROP_DESIRED_ALPHA;
@@ -2467,7 +2369,6 @@ CEntity* CTaskSimpleClimb::ScanToGrabSectorList(CPtrList& list, CPed* pPed, CVec
                         }
                         else
                         {
-                            // PC's tests the piece types in an if-chain
                             if (CWorld::m_aTempColPts[0].GetPieceTypeA() == 0 || CWorld::m_aTempColPts[0].GetPieceTypeA() == 1 || CWorld::m_aTempColPts[0].GetPieceTypeA() == 2 ||
                                 CWorld::m_aTempColPts[0].GetPieceTypeA() == 3 || CWorld::m_aTempColPts[0].GetPieceTypeA() == 4 || CWorld::m_aTempColPts[0].GetPieceTypeA() == 10)
                             {
@@ -2570,10 +2471,6 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector* pVecTargetPos, float fCrui
     m_vecOldSpeed(0.0f, 0.0f, 0.0f), m_fOldHeading(0.0f), m_pJetPackClump(NULL), m_pAnim(NULL), m_vecTargetPos(0.0f, 0.0f, 0.0f), m_fCruiseHeight(fCruiseHeight),
     m_nHoverTime(nHoverTime), m_nStartHover(0), m_pTargetEnt(pTargetEnt)
 {
-    // libGTASA's rows 3538/3540 sit on m_nThrustStop's and m_fThrustStrafe's stores at their lines' starts (r15c gives
-    // our old chained orders' columns at the inner `=`): one store a line, in Android's order. Row 3560:12 is the two
-    // FxSys pointers' merged store with the brace on 3562, so they take a line each; column 12 fits either name, so L
-    // before R is Android's order (Android's `m_pFxSysL = m_pFxSysR = NULL;` chain is 2 bytes off at +ba)
     m_nThrustStop = 0;
     m_nThrustFwd = 0;
     m_fThrustStrafe = 0.0f;
@@ -2664,7 +2561,6 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* pPed)
             m_nThrustStop = 0;
             m_nThrustFwd = 0;
             m_fThrustAngle = 0.0f;
-            // PC's adds or subtracts in two statements
             if (CGeneral::GetRandomNumber() & 1)
                 m_fThrustStrafe += 1.0f;
             else
@@ -2696,7 +2592,6 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* pPed)
 
 bool CTaskSimpleJetPack::ProcessAnims(CPed* pPed)
 {
-    // PC's: the unloaded model tested first, and an early return without the clump
     if (!CStreaming::HasModelLoaded(MODEL_JETPACK))
         CStreaming::RequestModel(MODEL_JETPACK, STRFLAG_FORCE_LOAD);
     else if (!m_pJetPackClump)
@@ -2722,16 +2617,13 @@ bool CTaskSimpleJetPack::ProcessAnims(CPed* pPed)
     return true;
 }
 
-// PC's, written from the asm: Android's reads touch input. PC steers with the mouse when m_bUseMouse3rdPerson is
-// set, hovers with the look-behind button, strafes with the look buttons and drops the jet pack on the exit button
+// steers with the mouse when m_bUseMouse3rdPerson is set, hovers with the look-behind button, strafes with the
+// look buttons and drops the jet pack on the exit button
 void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
 {
     CPad* pPad = pPlayerPed->GetPadFromPlayer();
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), pPlayerPed->GetWeaponSkill());
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
-    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
-    // row), but PC's shr/test needs a bool, and that form tests the dword
     if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_INSTANT_HIT && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pPlayerPed->GetPedIntelligence()->GetTaskDefault() &&
         pPlayerPed->GetPedIntelligence()->GetTaskDefault()->GetTaskType() == CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT)
         ((CTaskSimplePlayerOnFoot*)pPlayerPed->GetPedIntelligence()->GetTaskDefault())->ProcessPlayerWeapon(pPlayerPed);
@@ -2802,7 +2694,6 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
         if (fRange2D < fRangeLimit)
         {
             vecDelta.z = 0.0f;
-            // Android's /=: libGTASA inlines CVector::operator/= on this line (3843); `*= 1.0f / ...` is also exact
             vecDelta /= CMaths::Max(JETPACK_LOCKON_MIN_RANGE, fRange2D);
             vecDelta *= JETPACK_LOCKON_PUSH * (1.0f - fRange2D / fRangeLimit);
             pPlayerPed->ApplyMoveForce(vecDelta * PHYSICAL_GRAVITY * THRUST_FULL * pPlayerPed->m_fMass * CTimer::GetTimeStep());
@@ -2893,9 +2784,7 @@ void CTaskSimpleJetPack::ProcessThrust(CPed* pPed)
             pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
         else
         {
-            // brake against the motion. The minus is on the speed: line 3987's columns leave no room for it
-            // (m_fMass at column 46 is `pPed->ApplyMoveForce(vecDirn*fForce*pPed->m_fMass` at three tabs). PC's
-            // multiplies -1 by it
+            // brake against the motion
             CVector vecDirn = -1.0f * pPed->m_vecMoveSpeed / CMaths::Sqrt(fSpeed);
             pPed->ApplyMoveForce(vecDirn * fForce * pPed->m_fMass);
         }
@@ -3006,8 +2895,7 @@ rw::Clump* CTaskSimpleJetPack::PlaceJetPack(CPed* pPed)
     if (m_pJetPackClump && !m_bIsFinished)
     {
         rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
-        // the jetpack hangs off the upper spine: the matrix array is indexed with the bone's tag (BONETAG_SPINE1 is 3,
-        // its index too), the CU's only use of the BONETAG enum (unconfirmed)
+        // the jetpack hangs off the upper spine (BONETAG_SPINE1's tag is also its index)
         rw::Matrix* pNodeMatrix = &pHierarchy->matrices[BONETAG_SPINE1];
         rw::Frame* pJetPackFrame = m_pJetPackClump->getFrame();
         rw::Matrix* pJetPackMatrix = (&pJetPackFrame->matrix);
@@ -3025,7 +2913,6 @@ rw::Clump* CTaskSimpleJetPack::PlaceJetPack(CPed* pPed)
 
         static float JETPACK_STATIC_NOZZLE_HEADING_LIMIT = 0.2f;
         static float JETPACK_STATIC_NOZZLE_HEADING_MULT = 10.0f;
-        // PC's holds the period already divided by TWOPI
         static float JETPACK_STATIC_NOZZLE_ROTATE_PERIOD = 500.0f / TWOPI;
 
         fHeadingRotate -= m_fOldHeading;
@@ -3237,17 +3124,15 @@ CTask* CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed* pPed)
             pPed->GetPedIntelligence()->ClearPedStuckInAir();
             pSubTask = new CTaskComplexJump(CTaskComplexJump::CLIMB_DISABLE);
             break;
-        case CTaskTypes::TASK_FINISHED: // PC's
+        case CTaskTypes::TASK_FINISHED:
             pSubTask = NULL;
             break;
     }
     return pSubTask;
 }
 
-// the cases in the original's order (the line table): stand still, jump, then the fall
 CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* pPed)
 {
-    // PC's lists the fall-and-get-up case first and the flee case on its own, and tests for the ped unstuck first
     CTask* pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
@@ -3290,7 +3175,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* pPed)
     {
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
             if (!pPed->GetPedIntelligence()->IsPedStuckInAir())
-                pNewSubTask = NULL; // PC's: Android asks CreateSubTask for TASK_FINISHED, after the stuck case
+                pNewSubTask = NULL;
             else
             {
                 if (pPed->GetPlayerData())
@@ -3298,7 +3183,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* pPed)
                     CPad* pPad = ((CPlayerPed*)pPed)->GetPadFromPlayer();
                     float fStickX = pPad->GetPedWalkLeftRight();
                     float fStickY = pPad->GetPedWalkUpDown();
-                    if (CMaths::Abs(fStickX) > 0.0f || CMaths::Abs(fStickY) > 0.0f) // PC's: Abs, not != 0
+                    if (CMaths::Abs(fStickX) > 0.0f || CMaths::Abs(fStickY) > 0.0f)
                     {
                         float fNewHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
                         fNewHeading -= TheCamera.Orientation;
@@ -3312,7 +3197,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* pPed)
                     }
                 }
 
-                pPed->m_nPedFlags.bIsInTheAir = false; // PC's order
+                pPed->m_nPedFlags.bIsInTheAir = false;
                 pPed->SetIsStanding(true);
 
                 // blend out the jump and fall anims (ANIM_STD_JUMP_LAUNCH to ANIM_STD_FALL_GLIDE)

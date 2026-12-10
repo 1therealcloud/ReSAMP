@@ -8,7 +8,6 @@
 
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h's constants at startup (850540, #383)
 #include "../Core/Camera.h"
 #include "fxUtils.h"
 
@@ -724,7 +723,6 @@ FxSystemBP_c* FxManager_c::LoadFxSystemBP(char* filename, s_native fileId)
     return fxSysBPPtr;
 }
 
-// fxLoad.cpp's in Android, and the original's is among this file's code (5c2010) and its .rdata (86b2c0)
 bool FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
 {
     char lineBuff[FX_LINE_LENGTH];
@@ -809,8 +807,6 @@ bool FxManager_c::LoadFxProject(char* filename)
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(m_txdIndex);
 
-    // the file is opened in the `if` test, as libGTASA has it: fileId's declaration line (DWARF 85) has no code, and
-    // row 86 holds OpenFile's call (:16) on the test's own row, `(fileId = ` after the test's column (:6)
     s_native fileId;
     if ((fileId = OpenFile(filename, "r")) <= 0)
         return false;

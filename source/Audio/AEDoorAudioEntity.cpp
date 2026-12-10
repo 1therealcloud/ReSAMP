@@ -9,9 +9,7 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
-// Android's file reaches Camera.h through Physical.h, Entity.h, ModelInfo.h and BaseModelInfo.h, and the original's works
-// out its MIN_HORIZONTAL_ACCEL at startup (84c520, #383): its 0.005 at 85f0f4 is the first .rdata after AEDataStream.cpp's
-// and its store, b612e8, the first .bss after it
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 
 void CAEDoorAudioEntity::Reset()
@@ -119,8 +117,6 @@ void CAEDoorAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
     }
 }
 
-// libGTASA's order (its AEDoorAudioEntity.cpp:37, 44, 112, 149, 192): PlayDoorSound last, so both AddAudioEvents call
-// it ahead of its definition and wait a pass with UpdateParameters, as the original has them (4dc860, 4dc9f0, 4dca60)
 void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     bool bFrontend = false;

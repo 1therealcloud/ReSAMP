@@ -1,14 +1,4 @@
 #include "gamelogic.h"
-// Camera.h and Pad.h first: the original's copies of this file's header inlines start with Placeable.h's
-// CSimpleTransform::GetHeading (4410b0), the precompiled CClock::GetGameClockMinutes (4410c0), Camera.h's
-// ResetCamShakeForce (4410d0) and Pad.h's (4410e0-441110), ahead of WeaponInfo.h's, PedType.h's, Weapon.h's and
-// Ped.h's, so Placeable.h (through CCamera's base) comes first of the headers the file parses itself. Only its
-// CSimpleTransform bodies then come ahead of CPlaceable::GetHeading's in the file's own IL, which puts it at 0x74b,
-// 9204 bytes short of the 0x2b3f the precompiled CMaths::ATan2 it calls has in the precompiled header's IL (cmt,
-// 2026-11-26). That gap, not Placeable.h being first, makes it wait to the end of the unit
-// (docs/symptoms/2026-11-25-1428-*, 2026-11-26-1812-a-header-inline-waits-*), and so does UpdateSkip, its only
-// out-of-line caller: the original has GetHeading's copy at 441db0, first of the file's late batch, with UpdateSkip
-// in the batch
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Audio/audiozones.h"
@@ -40,18 +30,11 @@
 #include "pickups.h"
 #include "restart.h"
 #include "shopping.h"
-// Weapon.h and clothes.h here, ahead of Ped.h, are placed by the original's layout: gamelogic.obj's copies run
-// Weapon.h's ~CWeapon and SetFirstPersonWeaponMode (4411a0, 4411b0), then CPedClothesDesc::GetModel (4411c0), then
-// Ped.h's GetIsStanding (4411d0). With clothes.h alone here, Weapon.h comes in later, through Ped.h, so its copies
-// follow GetModel; with Weapon.h alone here, clothes.h's old line (after pickups.h) puts GetModel ahead of the run
 #include "../Clothes/clothes.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/PostEffects.h"
 #include "../Weapons/Weapon.h"
-// entryexits.h after PostEffects.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run
-// has CEntryExitManager::ClearEntryExitStack (441200) after CPostEffects::EffectsOff (4411f0), last ahead of the
-// file's own functions (an include fitted to the original's layout, #3751 fpa)
 #include "../Core/Renderer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
@@ -59,18 +42,9 @@
 #include "../Weapons/WeaponInfo.h"
 #include "entryexits.h"
 
-// Maths.h's DEGTORAD and RADTODEG, which Android's file defines itself: libGTASA puts both of RADTODEG's operations at
-// one column
-
-// Android's definitions (its 63-90), in its order, which the original's .bss (96a840-96ab24) follows. Under the
-// precompiled header the plain ones come out last defined first (f2PlayerStartHeading at 96a840 to ActivePlayers at
-// 96a8b1), then those with a zero initialiser in definition order (bPlayersCannotTargetEachother at 96a8b2 to
-// nPrintFocusHelpCounter at 96a8b8: class K, #3296), then the header constants and the constructed ones
-// (SkipDestination at 96a8d4 to SavedWeaponSlots at 96a9b8)
 uint8 CGameLogic::GameState;
 uint32 CGameLogic::TimeOfLastEvent;
 
-// The functions are in libGTASA's definition order (its decl_lines, which Android's file follows)
 void CGameLogic::InitAtStartOfGame()
 {
     GameState = GAMESTATE_PLAYING;
@@ -108,13 +82,6 @@ void CGameLogic::Update()
             OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
             TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
 
-            // (rvs) PC tests TimeSinceEvent first and only then reads the previous time (442dc1/4430d5/443467). libGTASA's
-            // order is the same: r15c compiles this `&&` to libGTASA's code, the OldTimeSinceEvent compare first (309:35,
-            // here and at 429/633) and the TimeSinceEvent one at line 0, both at the `&&`'s column, and that column is the
-            // same as the next test's (315:35, `TimeSinceEvent > 3000 &&`), which Android's `OldTimeSinceEvent <= 3000 &&`
-            // order can't give (4 apart). Ours sit 6 columns left of libGTASA's on all six of these lines, as if the first
-            // operand were spelt longer (counted with the literal 3000, now RESTART_WAIT_BEFORE_FADE). Was an RV note
-            // (rvn), which read the source order from the instruction order
             if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && OldTimeSinceEvent <= RESTART_WAIT_BEFORE_FADE)
             {
                 TheCamera.SetFadeColour(0, 0, 0);
@@ -129,7 +96,7 @@ void CGameLogic::Update()
                 {
                     pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - DEATH_HOSPITAL_FEE);
                 }
-                pPlayerInfo->pPed->ClearWeapons(); // PC only
+                pPlayerInfo->pPed->ClearWeapons();
 
                 pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
                 GameState = GAMESTATE_PLAYING;

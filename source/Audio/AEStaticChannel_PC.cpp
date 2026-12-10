@@ -4,8 +4,7 @@
 
 #include <string.h>
 
-// from this binary, where Android's is written for OpenAL: the original fills a DirectSound buffer through Lock and
-// Unlock, this one the mixer's buffer (AEAudioMixer.h)
+// fills the mixer's buffer (AEAudioMixer.h) in place of the original's DirectSound buffer
 
 CAEStaticChannel::CAEStaticChannel(uint16 channelID, bool bHardwareMixing, uint32 frequency, uint16 bitsPerSample) : CAEAudioChannel(channelID, frequency, bitsPerSample)
 {
@@ -19,7 +18,6 @@ CAEStaticChannel::~CAEStaticChannel()
     ReleaseBuffer();
 }
 
-// Android's statement order, with the bool written as an if/else
 void CAEStaticChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
 {
     if ((!m_bLooping || !m_dwLoopStart) && StartOffsetMs)

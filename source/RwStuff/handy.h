@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 
 
-// Partial: declarations are added as units need them
 void CreateDebugFont();
 void DestroyDebugFont();
 void FlushObrsPrintfs();

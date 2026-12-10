@@ -1,11 +1,9 @@
-// The menu screens' table (aScreens, 0x8ce008): 0xe2 bytes a screen, twelve entries of 0x12 bytes from 0xa, as
-// Android's Menus.h lays it out (the member names are Android's, which are its own guesses).
+// the menu screens' table (aScreens)
 #pragma once
 
 #include "../Core/dma.h"
 
-// the menu screens, aScreens's indices. PC's follow Android's up to SCR_QUITTING_TO_OS, less Android's SCR_GAMEOPT
-// after SCR_QUIT
+// the menu screens, aScreens's indices
 enum
 {
     SCR_AUDIO,
@@ -20,7 +18,7 @@ enum
     SCR_OPTIONS,
     SCR_QUIT,
     SCR_CONTROLLER_CONFIG_PC,
-    SCR_REDEFINE_CHOICE, // on foot or in a car (Android's name; aScreens's entry 37)
+    SCR_REDEFINE_CHOICE, // on foot or in a car
     SCR_CONTROLLER_REDEFINE,
     SCR_CONTROLLER_MOUSESETTINGS,
     SCR_CONTROLLER_JOYPADSETTINGS,
@@ -33,15 +31,15 @@ enum
     SCR_ML_MOD,
 };
 
-// a menu screen's entries and the length of a screen's title and entry GXT key. Real names unknown: Android has the literals
-#define NUM_MENU_ENTRIES 12    // real name unknown
-#define MENU_TEXT_KEY_LENGTH 8 // real name unknown
+// a menu screen's entries and the length of a screen's title and entry GXT key
+#define NUM_MENU_ENTRIES 12
+#define MENU_TEXT_KEY_LENGTH 8
 
 // an entry's alignment (sMenuEntry's m_Unknown10[0]): DrawStandardMenus draws it left-aligned, right-aligned or, for
-// anything else, centred (the table's centred entries have 3). Real names unknown: Android has the literals
-#define MENU_ALIGN_LEFT 1   // real name unknown
-#define MENU_ALIGN_RIGHT 2  // real name unknown
-#define MENU_ALIGN_CENTRE 3 // real name unknown
+// anything else, centred (the table's centred entries have 3)
+#define MENU_ALIGN_LEFT 1
+#define MENU_ALIGN_RIGHT 2
+#define MENU_ALIGN_CENTRE 3
 
 struct sMenuEntry
 {
@@ -63,8 +61,7 @@ typedef struct
     sMenuEntry m_aEntries[NUM_MENU_ENTRIES];
 } sMenuScreen;
 
-// what a menu entry does (sMenuEntry's m_nAction): Android's, without its Russian, Japanese and Korean entries
-// (ProcessPCMenuOptions's jump table), up to the last one PC's code shows
+// what a menu entry does (sMenuEntry's m_nAction, ProcessPCMenuOptions)
 enum
 {
     MENUOPT_NONE,
@@ -136,8 +133,7 @@ enum
     MENUOPT_ML_MOD_PRIORITY,
 };
 
-// what a menu entry shows (sMenuEntry's m_nTextType): Android's up to the slots. PC has no SLOTAUTO and CP slots,
-// so its TI_OPTION is 12 (ProcessUserInput)
+// what a menu entry shows (sMenuEntry's m_nTextType)
 enum
 {
     TI_STRING,

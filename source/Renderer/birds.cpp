@@ -22,8 +22,7 @@ int32 CBirds::NumberOfBirds;
 bool CBirds::bHasBirdBeenShot;
 CVector CBirds::BirdShotAt;
 
-// each bird's offset from the flock's creation point, by its place in the flock (in .data here, where Android has them
-// const)
+// each bird's offset from the flock's creation point, by its place in the flock
 static float BirdOffsetInFlockX[MAX_NUM_BIRDS] = {0.0f, -1.0f, 2.0f, -3.0f, 1.0f, -2.0f};
 static float BirdOffsetInFlockY[MAX_NUM_BIRDS] = {0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f};
 static float BirdOffsetInFlockZ[MAX_NUM_BIRDS] = {0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 1.2f};
@@ -116,7 +115,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, int
                         break;
                     case PIGEON:
                         pBird->Speed = pBird->DesiredSpeed = FlightDir * (5.0f + RandomSpeed * 0.02f);
-                        // PC: 128 to 255, where Android ORs in 128
+                        // 128 to 255
                         pBird->R = pBird->G = pBird->B = 128 + (CGeneral::GetRandomNumber() & 127);
                         pBird->WingR = pBird->WingG = pBird->WingB = 128 + (CGeneral::GetRandomNumber() & 127);
                         pBird->Scale = CGeneral::GetRandomNumberInRange(0.5f, 0.6f);
@@ -166,8 +165,7 @@ void CBirds::Update()
         else
             Type = PIGEON;
 
-        // no more than three vultures in the sky. Android has this in the else if; tested apart, the pigeon arm comes out
-        // after the switch's default, as in the original
+        // no more than three vultures in the sky
         if (Type == VULTURE)
             NumBirdsToBeCreated = MIN(NumBirdsToBeCreated, MAX_NUM_VULTURES - NumberOfBirds);
 
@@ -212,9 +210,6 @@ void CBirds::Update()
                     Angle = CamOrientation + ((CGeneral::GetRandomNumber() & 255) - 128) / 256.0f;
                 }
 
-                // Android passes these to the constructor, whose arguments cl reads right to left, so CamPosn.y would
-                // be referenced before CamPosn.x and the range test below would square x first; the original squares y
-                // first, which by docs/symptoms/2026-11-12-1732 (5) means x was referenced first: stored one by one
                 CVector CreationCoors;
                 CreationCoors.x = CamPosn.x + Range * CMaths::Sin(Angle);
                 CreationCoors.y = CamPosn.y + Range * CMaths::Cos(Angle);
@@ -258,8 +253,6 @@ void CBirds::Update()
 
         if (pBird->bActive == true)
         {
-            // Android tests Activity in the if (`cmp byte ptr [ecx+24h], 1`); the original's movzx / dec / jne is a switch's
-            // dispatch, which cl never makes for an if
             switch (pBird->Activity)
             {
                 case CACT_FLYAWAYATRANDOM:
@@ -316,8 +309,6 @@ void CBirds::Render()
             if (CSprite::CalcScreenCoors(BirdMat.GetTranslate(), &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
                 float DisplayOrientation = pBird->Orientation;
-                // libGTASA's row 1160:16 is on xz's `=` with no row for yz (r15c splice exact). Android's
-                // `xz = yz = 0.0f` fits too, but stores yz first (2 bytes off here)
                 BirdMat.xz = 0.0f;
                 BirdMat.yz = 0.0f;
                 BirdMat.zz = pBird->Scale;

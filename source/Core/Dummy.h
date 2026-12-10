@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "Entity.h"
@@ -14,6 +13,5 @@ public:
     static void operator delete(void* pVoid);
 };
 
-// defined in Dummy.cpp; which header declares them isn't in the DWARF (this one, unconfirmed)
 bool IsDummyPointerValid(CDummy* pDummy);
 bool IsDummyPointerValid_NotInWorld(CDummy* pDummy);

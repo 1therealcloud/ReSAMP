@@ -30,7 +30,7 @@
 #include "pointlights.h"
 #include "weather.h"
 
-// LittleTest
+// for LittleTest
 #include "../Core/Pad.h"
 
 // ray traced lights: how far round it a light with only a pool on the ground lights, by the pool's size
@@ -42,10 +42,6 @@ static const float RT_CORONA_LIGHT_BRIGHTNESS = 0.5f;
 static const float RT_CORONA_LIGHT_DIST = 60.0f;
 static const float RT_CORONA_LIGHT_FADE = 20.0f;
 
-// in the reverse of the original's .bss order (c3e000-c3e03b), as the precompiled header lays out the last defined
-// first; Android's text has them the other way round
-// the sprite names come first in the original's .data, before LightsMult (Android has them after the flare
-// definitions)
 static char aCoronaSpriteNames[NUM_CORONA_TEXTURES][CORONA_SPRITE_NAME_LEN] = {
     "coronastar", "coronastar", "coronamoon", "coronareflect", "coronaheadlightline", "", "", "", "", "coronaringb",
 };
@@ -119,8 +115,7 @@ void CCoronas::Shutdown()
     }
 }
 
-// Android's (the DWARF's line 2258): the last of the file's .data in the original, 8-aligned after the flare
-// definitions (8d4fa8); nothing on PC reads it
+// nothing reads it
 uint16 RandomWindowVals[64] = {
     2984,  38394, 49320, 292,   10295, 29434, 40292, 65304, 55555, 30249, 59303, 10234, 13405, 24949, 52045, 49624, 22984, 34394, 320,   10292, 20295, 39434,
     20292, 63304, 46555, 20249, 9303,  50234, 28405, 14949, 59045, 62624, 12984, 34394, 55320, 12292, 14295, 39434, 30292, 55304, 15555, 60249, 51303, 19234,
@@ -327,8 +322,7 @@ void CCoronas::Render()
                             if (aCoronas[Index].Identifier == SPECIALCORONA_SUNCORE)
                                 ShinyDudeScreen.z = Scene.camera->farPlane * 0.95f;
 
-                            // the los check state above is kept, so the sun's corona glows over the geometry in front
-                            // of it as on ps2
+                            // the los check state above is kept, so the sun's corona glows over the geometry in front of it as on ps2
                             rw::SetRenderStatePtr(rw::TEXTURERASTER, aCoronas[Index].pTex->raster);
 
                             CVector Coordinates = coronaCoords;
@@ -338,9 +332,6 @@ void CCoronas::Render()
 
                             if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
                             {
-                                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2397).
-                                // SizeY isn't in the DWARF. Passed straight, as Android has it, cl
-                                // multiplies ScaleY by FogEffect first
                                 float SizeY = aCoronas[Index].Size * ScaleY * FogEffect;
                                 CSprite::RenderOneXLUSprite_Rotate_Aspect(ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z, aCoronas[Index].Size * ScaleX, SizeY,
                                                                           aCoronas[Index].Red / FogEffect, aCoronas[Index].Green / FogEffect, aCoronas[Index].Blue / FogEffect,
@@ -863,7 +854,6 @@ void CCoronas::DoSunAndMoon()
     }
 }
 
-// PC's has a static shadow for each light with a shadow size, which Android's lacks
 void CEntity::ProcessLightsForEntity()
 {
     int32 C;
@@ -1095,8 +1085,6 @@ void CEntity::ProcessLightsForEntity()
 
                     if (pEffect->attr.l.m_flags & LIGHT_FLAG_BLINK_SLOW)
                     {
-                        // the DWARF's block-local F (Coronas.cpp:2678, no location). PC's switch on it: Android's
-                        // `if (F) { if (F == 1) ... else ... }` is a byte longer here
                         int32 F = (CTimer::m_FrameCounter + LocalRandomSeed) & 63;
                         switch (F)
                         {

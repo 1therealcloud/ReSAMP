@@ -1,14 +1,12 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-// AEWeatherAudioEntity.h isn't included here, so the audio headers aren't in the precompiled header (precompiled.h);
-// CWeather's static member needs only the class's name, and weather.cpp includes the header
+// forward declared, so the audio headers stay out of the precompiled header; weather.cpp includes the header
 class CAEWeatherAudioEntity;
 
-// The weather types (indices into timecyc.dat's columns)
+// the weather types (indices into timecyc.dat's columns)
 enum eWeatherType
 {
     WEATHER_EXTRASUNNY_LA,
@@ -37,7 +35,7 @@ enum eWeatherType
     WEATHER_LAST,
 };
 
-// CWeather::WeatherRegion: the enumerators are the DWARF's (an anonymous enum of weather.h)
+// CWeather::WeatherRegion
 enum eWeatherRegion
 {
     WEATHERREGION_DEFAULT,
@@ -49,29 +47,29 @@ enum eWeatherRegion
 
 // CWeather::Update: the weather region is looked up every WEATHER_REGION_FRAME_MASK + 1 frames; above World.h's
 // WORLD_INTERIOR_MIN_Z the weather list doesn't move on, and above WEATHER_NO_RAIN_HEIGHT no rain falls; rain and
-// sand storms change by WEATHER_RAIN_CHANGE_RATE per time step. Real names unknown: Android has the literals
-#define WEATHER_REGION_FRAME_MASK 15    // real name unknown
-#define WEATHER_NO_RAIN_HEIGHT 900.0f   // real name unknown
-#define WEATHER_RAIN_CHANGE_RATE 0.005f // real name unknown
+// sand storms change by WEATHER_RAIN_CHANGE_RATE per time step
+#define WEATHER_REGION_FRAME_MASK 15
+#define WEATHER_NO_RAIN_HEIGHT 900.0f
+#define WEATHER_RAIN_CHANGE_RATE 0.005f
 // a lightning flash switches on or off at most every LIGHTNING_FLASH_CHANGE_TIME ms, and its thunder is heard
-// LIGHTNING_SOUND_DELAY_PER_FRAME ms later for every frame the burst falls short of 20. Real names unknown
-#define LIGHTNING_FLASH_CHANGE_TIME 50      // real name unknown
-#define LIGHTNING_SOUND_DELAY_PER_FRAME 150 // real name unknown
-// the wind's variations (Update's WindVariation and DyingDown tables). Real name unknown
-#define NUM_WIND_VARIATIONS 16 // real name unknown
-// wind above this blows a sand storm's particles (AddRain). Real name unknown
-#define WEATHER_SANDSTORM_MIN_WIND 1.01f // real name unknown
-// AddRain: how many calls the streams after rain keep going. Real name unknown
-#define WEATHER_STREAM_AFTER_RAIN_TIME 800 // real name unknown
+// LIGHTNING_SOUND_DELAY_PER_FRAME ms later for every frame the burst falls short of 20
+#define LIGHTNING_FLASH_CHANGE_TIME 50
+#define LIGHTNING_SOUND_DELAY_PER_FRAME 150
+// the wind's variations (Update's WindVariation and DyingDown tables)
+#define NUM_WIND_VARIATIONS 16
+// wind above this blows a sand storm's particles (AddRain)
+#define WEATHER_SANDSTORM_MIN_WIND 1.01f
+// AddRain: how many calls the streams after rain keep going
+#define WEATHER_STREAM_AFTER_RAIN_TIME 800
 // RenderRainStreaks: a streak further than RAIN_STREAK_MAX_DIST from the camera starts again RAIN_STREAK_AHEAD_DIST
-// ahead of it, up to RAIN_STREAK_SCATTER off each way. Real names unknown: Android has the literals
-#define RAIN_STREAK_MAX_DIST 8.0f   // real name unknown
-#define RAIN_STREAK_AHEAD_DIST 6.0f // real name unknown
-#define RAIN_STREAK_SCATTER 2.5f    // real name unknown
+// ahead of it, up to RAIN_STREAK_SCATTER off each way
+#define RAIN_STREAK_MAX_DIST 8.0f
+#define RAIN_STREAK_AHEAD_DIST 6.0f
+#define RAIN_STREAK_SCATTER 2.5f
 // UpdateInTunnelness: a tunnel's light at its ends is seen from this far, and InTunnelness changes this much per time
-// step. Real names unknown
-#define TUNNEL_LIGHT_DIST 100.0f // real name unknown
-#define TUNNEL_CHANGE_RATE 0.01f // real name unknown
+// step
+#define TUNNEL_LIGHT_DIST 100.0f
+#define TUNNEL_CHANGE_RATE 0.01f
 
 class CWeather
 {
@@ -118,7 +116,7 @@ public:
     static float TrafficLightsBrightness;
 
 private:
-    // Android's: PC defines them (c813ec, c8133c) but nothing reads them
+    // nothing reads them
     static CVector TwisterPos[3];
     static int32 TwisterIndex;
     static CAEWeatherAudioEntity m_WeatherAudioEntity;
@@ -142,15 +140,12 @@ public:
     }
 };
 
-// PC tests the types in another order than Android's for IsSunny, IsExtraSunny and IsCloudy (from the inlined copies
-// in CWeather::Update and IsCloudy's own copy, 0x72a410)
 inline bool IsSunny(int16 WeatherType)
 {
     return WeatherType == WEATHER_SUNNY_LA || WeatherType == WEATHER_SUNNY_SMOG_LA || WeatherType == WEATHER_SUNNY_COUNTRYSIDE || WeatherType == WEATHER_SUNNY_SF ||
            WeatherType == WEATHER_SUNNY_VEGAS || WeatherType == WEATHER_SUNNY_DESERT;
 }
 
-// the countryside's test comes third here, sixth in Android's (CClouds::Render)
 inline bool IsExtraSunny(int16 WeatherType)
 {
     return WeatherType == WEATHER_EXTRASUNNY_LA || WeatherType == WEATHER_EXTRASUNNY_SMOG_LA || WeatherType == WEATHER_EXTRASUNNY_COUNTRYSIDE ||
@@ -167,8 +162,7 @@ inline bool IsRainy(int16 WeatherType)
     return WeatherType == WEATHER_RAINY_COUNTRYSIDE || WeatherType == WEATHER_RAINY_SF;
 }
 
-// Not in Android's header: weather.cpp's inline copies have it after IsRainy (0x72a460); its name is unknown
-inline bool IsFoggy(int16 WeatherType) // real name unknown: named from what it does, after IsRainy (was sub_72A460)
+inline bool IsFoggy(int16 WeatherType)
 {
     return WeatherType == WEATHER_FOGGY_SF;
 }

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -6,60 +5,58 @@
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
 
-// 175 here, against Android's 250 (the name is ours)
 #define NUM_RADAR_TRACES 175
 
-// the radar map's tiles per side (gRadarTextures holds RADAR_NUM_TILES * RADAR_NUM_TILES); name Android's, not the
-// original's (unconfirmed)
+// the radar map's tiles per side (gRadarTextures holds RADAR_NUM_TILES * RADAR_NUM_TILES)
 #define RADAR_NUM_TILES 12
 // a radar tile's side and the map's half width, in world units: the map runs from -3000 to 3000 each way
-// (RADAR_NUM_TILES tiles of 500). Real names unknown: Android has the literals
-#define RADAR_TILE_SIZE 500          // real name unknown
-#define RADAR_MAP_HALF_WIDTH 3000.0f // real name unknown; same as WORLD_HALF_SIZE (World.h), for Frontend.cpp
+// (RADAR_NUM_TILES tiles of 500)
+#define RADAR_TILE_SIZE 500
+#define RADAR_MAP_HALF_WIDTH 3000.0f // same as WORLD_HALF_SIZE (World.h), for Frontend.cpp
 
 // the radar's place on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from: its left edge, its top
-// as a distance up from the screen's bottom, and its size. Real names unknown: Android's radar is the touch widget's
-#define RADAR_LEFT 40.0f             // real name unknown
-#define RADAR_TOP_FROM_BOTTOM 104.0f // real name unknown
+// as a distance up from the screen's bottom, and its size
+#define RADAR_LEFT 40.0f
+#define RADAR_TOP_FROM_BOTTOM 104.0f
 // deviation: round, as many pixels wide as high under HUD_SCALE_X, where the original was 94 wide
-#define RADAR_HEIGHT 76.0f                              // real name unknown
-#define RADAR_WIDTH (RADAR_HEIGHT / SCREEN_UNIT_ASPECT) // real name unknown
+#define RADAR_HEIGHT 76.0f
+#define RADAR_WIDTH (RADAR_HEIGHT / SCREEN_UNIT_ASPECT)
 
 // CRadar::m_radarRange, in world units: on foot, zooming out with the vehicle's speed (or a plane's height / 200) from
-// RADAR_ZOOM_OUT_START to RADAR_ZOOM_OUT_END, and the frontend map's. Real names unknown: Android has the literals
-#define RADAR_MIN_RANGE 180.0f           // real name unknown
-#define RADAR_MAX_RANGE 350.0f           // real name unknown
-#define RADAR_PLANE_MIN_RANGE 340.0f     // real name unknown
-#define RADAR_FRONTEND_MAP_RANGE 2990.0f // real name unknown
-#define RADAR_ZOOM_OUT_START 0.3f        // real name unknown
-#define RADAR_ZOOM_OUT_END 0.9f          // real name unknown
+// RADAR_ZOOM_OUT_START to RADAR_ZOOM_OUT_END, and the frontend map's
+#define RADAR_MIN_RANGE 180.0f
+#define RADAR_MAX_RANGE 350.0f
+#define RADAR_PLANE_MIN_RANGE 340.0f
+#define RADAR_FRONTEND_MAP_RANGE 2990.0f
+#define RADAR_ZOOM_OUT_START 0.3f
+#define RADAR_ZOOM_OUT_END 0.9f
 
 // a blip's handle (GetNewUniqueBlipIndex): its ms_RadarTrace index in the low 16 bits and its slot's reference count
-// (1 to BLIP_MAX_REFERENCE) above. Real names unknown: Android has the literals
-#define BLIP_INDEX_MASK 0xffff    // real name unknown
-#define BLIP_REFERENCE_SHIFT 16   // real name unknown
-#define BLIP_MAX_REFERENCE 0xfffe // real name unknown
+// (1 to BLIP_MAX_REFERENCE) above
+#define BLIP_INDEX_MASK 0xffff
+#define BLIP_REFERENCE_SHIFT 16
+#define BLIP_MAX_REFERENCE 0xfffe
 
 // the map legend's entries for arrow blips (MapLegendList, AddBlipToLegendList): negative, where a sprite blip's entry
-// is its sprite, and ArrowBlipColour is indexed by their negation. Real names unknown: Android has the literals
-#define LEGEND_ARROW_COORDS (-1)   // real name unknown
-#define LEGEND_ARROW_OBJECT (-2)   // real name unknown
-#define LEGEND_ARROW_FRIEND (-3)   // real name unknown: a friendly car or char
-#define LEGEND_ARROW_ENEMY (-4)    // real name unknown: any other car or char
-#define LEGEND_ARROW_OTHER (-5)    // real name unknown
-#define NUM_LEGEND_ARROW_COLOURS 6 // real name unknown: ArrowBlipColour's size, indexed 1 to 5
+// is its sprite, and ArrowBlipColour is indexed by their negation
+#define LEGEND_ARROW_COORDS (-1)
+#define LEGEND_ARROW_OBJECT (-2)
+#define LEGEND_ARROW_FRIEND (-3)   // a friendly car or char
+#define LEGEND_ARROW_ENEMY (-4)    // any other car or char
+#define LEGEND_ARROW_OTHER (-5)
+#define NUM_LEGEND_ARROW_COLOURS 6 // ArrowBlipColour's size, indexed 1 to 5
 
 // the frontend map's timings, in milliseconds: the legend's arrow icon steps through its three shapes, and the player's
-// sprite flashes on and off. Real names unknown: Android has the literals
-#define LEGEND_ARROW_SHAPE_TIME 600   // real name unknown
-#define MAP_PLAYER_FLASH_ON_TIME 500  // real name unknown
-#define MAP_PLAYER_FLASH_OFF_TIME 200 // real name unknown
+// sprite flashes on and off
+#define LEGEND_ARROW_SHAPE_TIME 600
+#define MAP_PLAYER_FLASH_ON_TIME 500
+#define MAP_PLAYER_FLASH_OFF_TIME 200
 // how far from the map's centre (MAP_OFFSET_X and MAP_OFFSET_Y) LimitToMap keeps a point outside the options menu, on
-// the 640 x 448 screen. Real name unknown: Android has the literal
-#define MAP_LIMIT_HALF_SIZE 140 // real name unknown
+// the 640 x 448 screen
+#define MAP_LIMIT_HALF_SIZE 140
 
-// sRadarTrace::nColour's indices (CRadar::GetRadarTraceColour; 5 and 6 repeat red and blue): names Android's, not the
-// original's (unconfirmed). Any other value is an RGBA colour
+// sRadarTrace::nColour's indices (CRadar::GetRadarTraceColour; 5 and 6 repeat red and blue). Any other value is an
+// RGBA colour
 #define BLIP_COLOUR_RED 0
 #define BLIP_COLOUR_GREEN 1
 #define BLIP_COLOUR_BLUE 2
@@ -68,7 +65,7 @@
 #define BLIP_COLOUR_THREAT 7 // red, or blue for a friendly blip
 #define BLIP_COLOUR_DESTINATION 8
 
-// the radar's blip sprites (RadarBlipSprites's indices): the DWARF's anonymous enum (Radar.h:47), Android's names
+// the radar's blip sprites (RadarBlipSprites's indices)
 enum
 {
     RADAR_SPRITE_NONE,
@@ -142,8 +139,7 @@ class CEntryExit;
 class CRGBA;
 class CSprite2d;
 
-// ShowRadarTraceWithHeight's blip shapes, where the blip is against the player (the DWARF's anonymous enum,
-// Radar.h:117)
+// ShowRadarTraceWithHeight's blip shapes, where the blip is against the player
 enum
 {
     BLIP_HEIGHER_THAN_PLAYER,
@@ -179,7 +175,7 @@ enum eCoordBlipAppearance
     COORD_BLIP_APPEARANCE_ENEMY,
 };
 
-// the airstrips planes get a runway blip for (airstrip_table's indices; the DWARF's anonymous enum, Radar.h:165)
+// the airstrips planes get a runway blip for (airstrip_table's indices)
 enum
 {
     RADAR_AIRSTRIP_LA,
@@ -189,25 +185,24 @@ enum
     RADAR_AIRSTRIP_MAX,
 };
 
-// 0x28 bytes (GetNewUniqueBlipIndex's index * 40)
 typedef struct
 {
-    uint32 nColour;         // 0x00
-    int32 PoolIndex;        // 0x04
-    CVector position;       // 0x08
-    uint16 ReferenceIndex;  // 0x14
-    float fBlipMarkerScale; // 0x18
-    int16 nBlipScale;       // 0x1c
-    CEntryExit* pEntryExit; // 0x20
-    int8 nBlipSprite;       // 0x24
-    uint8 bBright : 1;      // 0x25
+    uint32 nColour;
+    int32 PoolIndex;
+    CVector position;
+    uint16 ReferenceIndex;
+    float fBlipMarkerScale;
+    int16 nBlipScale;
+    CEntryExit* pEntryExit;
+    int8 nBlipSprite;
+    uint8 bBright : 1;
     uint8 bTrackingBlip : 1;
     uint8 bShortRange : 1;
     uint8 bFriendly : 1;
     uint8 bBlipRemain : 1;
     uint8 bBlipFade : 1;
     uint8 nCoordBlipAppearance : 2;
-    uint8 nBlipDisplayFlag : 2; // 0x26
+    uint8 nBlipDisplayFlag : 2;
     uint8 BlipType : 4;
 } sRadarTrace;
 
@@ -278,12 +273,9 @@ public:
     static void DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip);
     static void ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uint8 R, uint8 G, uint8 B, uint8 A, uint8 h);
     static void DrawMap();
-    // PC's takes no argument: CHud::DrawRadar jumps to it with nothing pushed, and it reads none (Android's takes the
-    // circle size)
     static void DrawBlips();
     static void DrawRadarSection(int32 x, int32 y);
     static void DrawRadarMap();
-    // PC's takes no opacity: PrintMap, its only caller, passes x, y and the rectangle
     static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos);
     static void DrawLegend(int32 x_position, int32 y_position, int32 legend_list_num);
     static void DrawAreaOnRadar(const CRect& rect, const CRGBA& rgba, bool bFullMap);

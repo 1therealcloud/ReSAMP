@@ -9,7 +9,6 @@
 
 class CAEDataStream;
 
-// real name unknown: not in the original
 class CAEUserTrackDecoder : public CAEStreamingDecoder
 {
 public:

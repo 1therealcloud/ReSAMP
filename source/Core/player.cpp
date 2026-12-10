@@ -52,12 +52,9 @@
 
 static CVector NullVec(0.0f, 0.0f, 0.0f);
 
-// How high above the ground a flying vehicle must be for the player to need a parachute: Android's TweakFloat, a
-// constant in this file's .rdata here
+// how high above the ground a flying vehicle must be for the player to need a parachute
 static const float PLAYER_GET_PARACHUTE_HEIGHT = 50.0f;
 
-// Android's statics (its player.cpp:1502-1504); the precompiled header lays the file's zero statics out last defined
-// first, so OldTime (b9b8f8), OldTargetY (b9b920), OldTargetX (b9b948), then NullVec
 static float OldTargetX[2][5];
 static float OldTargetY[2][5];
 static uint32 OldTime[2][5];
@@ -106,7 +103,7 @@ void CPlayerInfo::Clear()
         StreamParachuteWeapon(false);
 }
 
-// PC checks for a door to get in by here, before working out the distance, where Android does it in EvaluateCarPosition
+// checks for a door to get in by here, before working out the distance
 void CPlayerInfo::SetLastTargetVehicle(CVehicle* pTargetVehicle)
 {
     if (pLastTargetVehicle)
@@ -116,7 +113,7 @@ void CPlayerInfo::SetLastTargetVehicle(CVehicle* pTargetVehicle)
         REGISTER_REFERENCE(pTargetVehicle, (CEntity**)&pLastTargetVehicle);
 }
 
-// PC has no GetNearestCarDoor check here: FindClosestCarSectorList has made it
+// no GetNearestCarDoor check here: FindClosestCarSectorList has made it
 void CPlayerInfo::EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle)
 {
     float PedOrientation, CarOrientation, AngleDiff, Closeness;
@@ -254,9 +251,6 @@ CVehicle* FindPlayerVehicle(int32 Player)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    // nested as libGTASA's rows have it (player.cpp:1516 at columns 6 and 30, the pPed test alone): its bInVehicle test
-    // (1518:7) has one column, the condition's, which a positive test gives under r15c (Android's `!` gives two, the
-    // `!` and the load), and the remote test (1523) is a depth further in
     if (CWorld::Players[Player].pPed)
     {
         if (CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle)
@@ -287,7 +281,6 @@ CTrain* FindPlayerTrain(int32 Player)
     return NULL;
 }
 
-// PC has no CHID::GetInstanceIndex() check
 CPlayerPed* FindPlayerPed(int32 Player)
 {
     if (Player < 0)
@@ -348,7 +341,7 @@ void CPlayerInfo::KillPlayer()
     PlayerState = PLAYERSTATE_HASDIED;
 }
 
-// PC turns replays off while the player is safe, and has no m_bFreeAiming reset
+// turns replays off while the player is safe
 void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
 {
     CPad* pPad = pPed->GetPadFromPlayer();
@@ -524,12 +517,9 @@ void CPlayerPedData::DeAllocateData()
     m_pClothes = NULL;
 }
 
-// MIN and MAX take the constant first, as the original compares that way round, and the other player's
-// vehicle goes to the driver or the passenger with an if/else, as the original reloads the passenger's NULL.
-// PC's differs from Android's: it does nothing while a replay plays back, has no touch widgets, no co-op passenger or
-// put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
-// with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
-// counts when either back (or front) wheel is down, and swimming when walk left/right or accelerate is held.
+// does nothing while a replay plays back. The whole exit, pick-up and enter-vehicle block waits for the exit button,
+// which is read before m_bTryingToExitCar is cleared. A wheelie or stoppie counts when either back (or front) wheel is
+// down, and swimming when walk left/right or accelerate is held
 void CPlayerInfo::Process(int32 PlayerNumber)
 {
     CPad* pPad;
@@ -736,8 +726,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     else if (m_bParachuteReferenced)
         StreamParachuteWeapon(false);
 
-    // ME (#3296): libGTASA's CoopPassenger is mobile's co-op test here (`!TheCamera.IsTargetingActive(pPed) ||
-    // CoopPassenger`, Android's text); PC tests the pad's target button (rvn2, 2026-11-21)
     if (!pPad->GetTarget() && pPed->m_nPedFlags.bCanExitCar && !pPed->m_nPedFlags.bUsingMobilePhone &&
         (pPad->ExitVehicleJustDown() || (m_bTryingToExitCar && pPad->GetExitVehicle() && pPed->m_nPedFlags.bInVehicle)))
     {
@@ -810,8 +798,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
                     if (pTargetVehicle && pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_TRAILER && pTargetVehicle->m_pTowingVehicle)
                         pTargetVehicle = pTargetVehicle->m_pTowingVehicle;
 
-                    // ME (#3296): libGTASA's pWidgetButtonEnterCar and vecVehicle are mobile's enter-car widget for the
-                    // jet pack here (Android's text); PC drops it once a drivable car is found (rvn2, 2026-11-21)
                     // sa-mp: server may refuse the entry (locked etc.)
                     if (pTargetVehicle && pTargetVehicle->CanBeDriven() && NetHook_LocalPlayerEnterVehicle(pTargetVehicle, false))
                     {
@@ -836,9 +822,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
                                 }
                             }
 
-                            // ME (#3296): libGTASA's bFlameThrowerActive, bMinigunActive and bJetPackActive belong to
-                            // mobile's extra guards on this test (widescreen, cutscene, firing, task types; Android's
-                            // text); PC asks only whether the active task aborts (rvn2, 2026-11-21)
                             if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                             {
                                 pPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);

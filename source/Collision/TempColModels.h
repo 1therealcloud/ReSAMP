@@ -2,15 +2,12 @@
 
 class CColModel;
 
-#define NUM_CUTOBJ_COLMODELS 20 // name ours, not the original's (unconfirmed)
+#define NUM_CUTOBJ_COLMODELS 20
 
 class CTempColModels
 {
 public:
     static CColModel ms_colModelBBox;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3377).
-    // the original's array is 4-aligned in TempColModels.cpp's .bss (968a30, at +0x34), which cl 13
-    // only gives a dynamically initialised static member of 64 bytes or more with this on its declaration
     alignas(4) static CColModel ms_colModelCutObj[NUM_CUTOBJ_COLMODELS];
     static CColModel ms_colModelPed1;
     static CColModel ms_colModelPed2;

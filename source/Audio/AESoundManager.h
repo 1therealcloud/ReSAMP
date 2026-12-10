@@ -11,10 +11,7 @@ class CEntity;
 class CPhysical;
 class CVector;
 
-// CAESound::m_Environment's bits, each tested by its accessor (GetFrontEnd, GetUncancellable...: the original's
-// names). The macro names are Android's, not the original's (unconfirmed); macros, as the original units' DWARF has no
-// enum for them (an enum would add one). Callers pass them to CAESound::Initialise, SetEnvironment and
-// SetIndividualEnvironment.
+// CAESound::m_Environment's bits, each tested by its accessor (GetFrontEnd, GetUncancellable...)
 #define SOUND_FRONT_END 0x1
 #define SOUND_UNCANCELLABLE 0x2
 #define SOUND_REQUEST_UPDATES 0x4 // the owner's UpdateParameters is called with the sound on every update
@@ -29,8 +26,7 @@ class CVector;
 #define SOUND_SMOOTH_DUCKING 0x800
 #define SOUND_FORCED_FRONT 0x1000
 
-// CAESoundManager::AreSoundsPlayingInBankSlot's result: libGTASA's DWARF has it as an anonymous enum (AESoundManager.h:50),
-// ahead of CAESound (86). Its 4 symbols are paid by declarations libGTASA declares and no libGTASA unit defines (#3499)
+// CAESoundManager::AreSoundsPlayingInBankSlot's result
 enum
 {
     AE_SOUND_NOT_PLAYING,
@@ -102,12 +98,6 @@ public:
     }
     void RegisterWithPhysicalEntity(CEntity* pPhysicalEntity);
     void UnregisterWithPhysicalEntity();
-    // Accepted as the original's: UB, a bracket libGTASA's columns can't see (maintainer, 2026-11-20, #3296; in place
-    // of #2713's local copy, crY #3807). CalculateVolume reads both getters as Android has it (libGTASA inlines them on
-    // its lines 742-743), and only bracketed, as #2068 and #2242 gave the header's other float getters, do they give
-    // its code.
-    // Nothing backs the bracket itself: libGTASA's rows put each getter's member at AESoundManager.h:131:35 and 134:35,
-    // and its header's text isn't known, so they can't tell `return (x)` from `return x` (aud23)
     float GetEmittedVolume()
     {
         return (m_EmittedVolume);
@@ -129,8 +119,6 @@ public:
         return &m_Position;
     }
     void SetPosition(CVector position);
-    // returns in brackets (also GetRelativeFrequency, GetRelativePlaybackFrequency, GetListenerVolume): inlined, the
-    // value reaches a call argument through the x87 (fld/fstp), as in GetRelativePlaybackFrequencyWithDoppler and Service
     float GetDistanceFromCamera()
     {
         return (m_fDistanceFromCamera);

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -24,8 +23,6 @@ public:
     {
         m_nLastThunderFrequencyIndex = 0;
     }
-    // user-declared, as libGTASA's DWARF has it (AEWeatherAudioEntity.h:45, not artificial; Android's header leaves it
-    // out): in class, cl writes it at this header's parse place, which is weather.obj's first copy (72a400)
     ~CAEWeatherAudioEntity() {}
     static void StaticInitialise();
     static void StaticReset();

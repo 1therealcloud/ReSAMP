@@ -7,8 +7,7 @@
 
 
 // DrawBarChart's legend (the value in %): its scale per pixel of the bar's height, and where it goes. It's drawn right
-// of the bar's end, this many pixels on, when the end is within BAR_LEGEND_MIN_WIDTH of the bar's start. Real names
-// unknown
+// of the bar's end, this many pixels on, when the end is within BAR_LEGEND_MIN_WIDTH of the bar's start
 #define BAR_LEGEND_SCALE_X 0.03f
 #define BAR_LEGEND_SCALE_Y 0.04f
 #define BAR_LEGEND_MIN_WIDTH 50.0f

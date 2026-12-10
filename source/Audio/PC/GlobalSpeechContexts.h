@@ -1,4 +1,4 @@
-// The global speech contexts (CPed::Say's phrase, CAEPedSpeechAudioEntity's contexts), from the DWARF.
+// the global speech contexts (CPed::Say's phrase, CAEPedSpeechAudioEntity's contexts)
 #pragma once
 
 enum GlobalSpeechContexts

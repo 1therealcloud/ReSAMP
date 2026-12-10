@@ -10,9 +10,6 @@
 #include "specialfx.h"
 #include "weather.h"
 
-// the collision headers after PtrList.h, ahead of TimeCycle.h: the original's copies of ColTriangle.h's GetNormalX and
-// GetNormalY (706c30, 706c50) come between RealTimeShadow.h's (706c10, 706c20) and TimeCycle.h's (706c70, 706c80), in
-// place; parsed earlier, they wait on the precompiled DecompressNormalFloat to the end of the unit
 #include "../Collision/ColModel.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/ColTriangle.h"
@@ -35,10 +32,9 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 
-// Android's (its Shadows.cpp:31; libGTASA's DWARF has it): nothing on PC reads it, the first of this file's .data (8d5220)
+// nothing reads it
 uint32 Colours[8] = {0xffffffff, 0xff0000ff, 0x00ff00ff, 0x0000ffff, 0xffff00ff, 0xff00ffff, 0x00ffffff, 0x000000ff};
 
-// defined last to first of the original's .bss (c403d8-c40418): the precompiled header lays out the last defined first
 int32 RenderBuffer::VerticesToBeStored;
 int32 RenderBuffer::IndicesToBeStored;
 rw::Texture* gpPostShadowTex;
@@ -61,8 +57,6 @@ CPolyBunch CShadows::aPolyBunches[MAX_POLYBUNCHES];
 CStaticShadow CShadows::aStaticShadows[MAX_STATIC_SHADOWS];
 CPermanentShadow CShadows::aPermanentShadows[MAX_PERMANENT_SHADOWS];
 
-// Android's static (its Shadows.cpp:53), defined last, so the precompiled header puts it first: c403a8, ahead of
-// pEmptyBunchList
 static uint16 ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
 
 void CShadows::Init()
@@ -290,9 +284,6 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, CVector* pCoors, float Forwar
     }
 }
 
-// libGTASA's braced form: its DWARF puts pStoredShadow in a block (564), and its declaration's row (564:35) and the
-// count's (582:28) are one tab deeper, as an r15c splice of this form into Android's file gives them. The body starts
-// two lines after the test (562), so no `return;` line sits between. The test's column (562:5) is an `if(` spelling
 void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                        uint8 Green, uint8 Blue, float ShadowDepth, bool OnWater, float TextureScale, CRealTimeShadow* pRealTimeShadow, bool bIsPlayer)
 {
@@ -319,16 +310,10 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVecto
     }
 }
 
-// AreStencilShadowsEnabled (70f9b0, filed under Sprite.cpp): true when the effects quality is at least 1 and the
-// camera's raster has 32 bits or more. Its name is invented
+// for AreStencilShadowsEnabled: true when the effects quality is at least 1 and the camera's raster has 32 bits or more
 #include "RtShadows.h"
 #include "StencilShadows.h"
 
-// PC starts with AreStencilShadowsEnabled, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
-// Android doesn't. The model indices' names aren't in the headers. It only matches with StoreStaticShadow's body
-// earlier in the file
-// Also tried (nr2): both parentheses searches (call arguments and product terms too) and 1-3 levels of
-// parentheses at each site.
 void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShadowType)
 {
     if (AreStencilShadowsEnabled() || AreRtShadowsEnabled())
@@ -440,7 +425,6 @@ void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleSha
                     CBike* pBike = (CBike*)pVehicle;
                     float scale = 1.0f;
                     scale += CMaths::Abs(pBike->RideAnimData.m_fLeanAngle) * _1_8_rad;
-                    // status 4: the original's value; its name is unconfirmed
                     if (pVehicle->GetStatus() == 4)
                     {
                         float fZet = CMaths::Abs(pVehicle->GetMatrix().GetRight().z);
@@ -560,8 +544,8 @@ void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleSha
     }
 }
 
-// PC's isn't Android's: it fades by distance itself, skips the camera test from the top-down cameras and in cutscenes,
-// and a moving car or the player's gets its light stored to be rendered rather than as a static shadow
+// fades by distance itself, skips the camera test from the top-down cameras and in cutscenes, and a moving car or the
+// player's gets its light stored to be rendered rather than as a static shadow
 void CShadows::StoreCarLightShadow(CVehicle* pCar, s_native ID, rw::Texture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
                                    uint8 Green, uint8 Blue, float Radius)
 {
@@ -611,7 +595,6 @@ void CShadows::StoreShadowForPedObject(CEntity* pPed, float ShadowDisplacementX,
     {
         CEntity* pPlayer = FindPlayerPed();
         bool bIsPlayer = pPlayer == pPed;
-        // the original compares again here rather than testing bIsPlayer
         if (pPed == pPlayer || TheCamera.IsSphereVisible(pPed->GetPosition(), 2.0f))
         {
             float Dist = CMaths::Sqrt(DistSqr);
@@ -630,12 +613,6 @@ void CShadows::StoreShadowForPedObject(CEntity* pPed, float ShadowDisplacementX,
     }
 }
 
-// libGTASA puts both operations of each of StoreRealTimeShadow's angle conversions (rows 1326:22, 1327:23) at one
-// column, the right-hand side's start: Maths.h's RADTODEG (was its expansion, `((x) * 180.0f / PI)`, written out)
-
-// PC's returns nothing (it never sets al), so it's void here. The angles go through RADTODEG's brackets, and with the
-// parentheses round the first 2.5 product they give the scheduling round CalcPedShadowValues; the scale is a literal
-// 1.5f on PC
 void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                    float ShadowSideY)
 {
@@ -644,8 +621,6 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
         return;
 
     CVector ShadowPos = pPhysical->GetPosition();
-    // ME (#3296): libGTASA's oldZ is mobile's clamp of the root bone's height and its 0.85 drop here (Android's text);
-    // PC takes the bone position as it is (rvn2, 2026-11-21)
     if (pPhysical->GetIsTypePed())
         ((CPed*)pPhysical)->GetBonePosition(ShadowPos, BONETAG_ROOT, false);
 
@@ -671,8 +646,6 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
         pRealTimeShadow->DrawBorderAroundTexture(borderColor);
 
         CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
-        // ME (#3296): libGTASA's modLength is mobile's limit on the sun's elevation here (Android's text), which PC
-        // doesn't have (rvn2, 2026-11-21)
         float azimuth = RADTODEG(CMaths::ATan2(sunVec.x, sunVec.y));
         float elevation = RADTODEG(CMaths::ATan2(sunVec.y, sunVec.z));
         rw::Frame* pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
@@ -681,23 +654,14 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
         dir.Normalise();
 
         CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY, &ShadowDisplacementX, &ShadowDisplacementY);
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-        // libGTASA's row 1336 has no bracket here (its multiply at 39, 23 columns after the `-=` at
-        // 16, as on the y line's 1337, and as Android writes it); without it cl 13 gives 9 other bytes
         ShadowPos.x -= (ShadowDisplacementX * 2.5f);
         ShadowPos.y -= ShadowDisplacementY * 2.5f;
 
-        // ME (#3296): libGTASA's SHADOW_SCALE_FACTOR is mobile's choice of 1.5 for peds and 2.25 for vehicles
-        // (Android's text); PC scales every real-time shadow by 1.5 (rvn2, 2026-11-21)
         StoreShadowToBeRendered(SHAD_TYPE_MASKCOLOR, pTexture, &ShadowPos, ShadowFrontX * 1.5f, ShadowFrontY * 1.5f, ShadowSideX * 1.5f, ShadowSideY * 1.5f, ShadowStrength,
                                 ShadowStrength, ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
     }
 }
 
-// PC starts with AreStencilShadowsEnabled, which Android doesn't have, and the displacements' bracket closes after the half length
-// (-(Length * 0.5f) * sun) where Android's goes round the whole product: with a bracket round the product cl has a
-// bracket pseudo-instruction between each fmul and its fchs, which holds the x87 chain back in the scheduler and lets
-// the intensity's division in ahead of it (45 bytes).
 void CShadows::StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, float ShiftUp, float Length, float Width, uint32 Number)
 {
     if (AreStencilShadowsEnabled() || AreRtShadowsEnabled())
@@ -756,13 +720,8 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
     }
 }
 
-// One corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
-// the shadow's centre.
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2834).
-// U's functional cast `float(... + 1.0f) * 0.5f` is invented. U needs no bracket node (#615) between
-// its `+ 1.0f` and its `* 0.5f`, in all four corners: `(... + 1.0f) * 0.5f`, the C-style cast, a unary plus, U split in
-// two statements or in a block, `/ 2.0f` and 288 bracket shapes of U all keep it. A by-value inline halving it leaves
-// none either, but the original has no copy of one. The water pass is PC-only, so libGTASA has no rows for it either way.
+// one corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
+// the shadow's centre
 
 #define WATER_SHADOW_VERTEX(N, VX, VY)                                                                                                                                             \
     {                                                                                                                                                                              \
@@ -781,24 +740,13 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
         (pVertex[N].setX((float)(VX)), pVertex[N].setY((float)(VY)), pVertex[N].setZ(Z + 0.06f));                                                                                                      \
     }
 
-// Matches (a70, 2026-11-16) with the two parts s70 found (#2831), both tagged under #2834: U's functional cast in the
-// water corners (an invented inline H round U until 2026-11-24), and MaxDeltaX/MaxDeltaY declared at function scope.
-// Without them it was 750 bytes off, all of it order in the four corners: cl 13's scheduler cut corner 0's region a
-// node early (U's inner #615), and corner 0's V dot product took its x term first (its y members' $T numbers came two
-// locals-class symbols too high). The main pass is Android's.
-// PC has no skipDraw or useFullAlpha and takes no argument (Android's renderAdditive; Main.cpp's calls push nothing):
-// every shadow is drawn and the list is always emptied.
-// It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
+// every shadow is drawn and the list is always emptied. A second pass draws each shadow stored OnWater onto the water's
+// waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows()
 {
     CVector ShadowPos;
     CColPoint TestColPoint;
     uint8 lightingMult;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2834).
-    // libGTASA's DWARF declares MaxDeltaX and MaxDeltaY inside the RenderShadowNum block (lines
-    // 1659/1660), and this contradicts it. Declared here they leave two locals-class symbols fewer ahead of the first
-    // water corner, which gives its V dot product the original's term order. Dropping TestColPoint (DWARF line 1573,
-    // function scope) does the same; that would remove a local the DWARF lists, so the scope move is kept.
     float MaxDeltaX, MaxDeltaY;
 
     RenderBuffer::ClearRenderBuffer();
@@ -944,8 +892,6 @@ void CShadows::RenderStoredShadows()
 
 #undef WATER_SHADOW_VERTEX
 
-// PC has no skipDraw here and takes no argument (Android's renderAdditive; Main.cpp's calls push nothing): every shadow
-// is drawn
 void CShadows::RenderStaticShadows()
 {
     RenderBuffer::ClearRenderBuffer();
@@ -1134,72 +1080,6 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList& list, float XMin, float YM
     }
 }
 
-// (last2, 2026-11-15) MATCHED, with ten redundant brackets that only set C2's late-temporary numbers (#2735: accepted
-// as readable 2026-11-24; the plane-z loop's nest of four is single pairs since sch, 2026-11-26, see the loop;
-// rank arithmetic of #2727, tvhook): ForwardTX's and SideTX's right-hand sides (+1 each to the function walk ahead of the
-// plane read, so the plane's array pointer [tv+0] ranks above Tri*10's temp), the first product of the first two
-// closing cuts' Distance (+1 each after it, so the edges' net shift stays 0 mod 4), four in the plane-z loop (52
-// unroller temps each before the bunch loop, so C*12's temp passes pOurBunch's rank), and two in the second closing cut.
-// That cut now stores x before y, as Android's does: the y-first order (orret) gave the same bytes with the members
-// swapped, which only the relocations (masked by rank-drafts) show. wl12a's dead `pFromList[Point].z` read and bDebug
-// local are no longer needed and are gone.
-// (lev, 2026-11-21) Re-measured on main 2abe17a76: without the brackets round ForwardTX's, SideTX's and Points[0]'s
-// right-hand sides (Android's text; libGTASA's columns for Points[0]) the function matches; either pair alone, or with
-// any of the other six brackets also gone, still differs, so the four are gone and the other six stay tagged.
-// (wl12a, 2026-11-15) 19 -> 2 masked instructions with two dead-read probes (since dropped, see above). The plane
-// read's `movsx eax, [edx + eax + 4]` needs the array pointer ([tv3629+0], rank 4008h) ranked above Tri*10 (tv3632,
-// 8c00h); the bunch copy's `lea ecx, [esi + ebx]` needs C*12's temp (tv8227, 08c0h) above pOurBunch ($477, 3ba0h).
-// (num2, 2026-11-15) The triangle test is Android's `CMaths::Abs(pColData->m_pTrianglePlaneArray[Tri].GetNormalZ())`
-// now: the DWARF's Tri block declares only Tri and tri (no plane reference) and inlines CColTrianglePlane::GetNormalZ
-// at its line 2674. It gives the same 19 masked instructions as nbix's plane reference did. line-diff pairs every line
-// of the three edges and the closing cuts with Android's text at libGTASA's columns ('=' throughout), so no operand
-// order or bracket in them has backing; the relative list x / list y shift the rank model below asks for is still
-// without a backed source.
-// (wl11, 2026-11-15) The tv shift is not enough. tvhook: each edge's loop pointers are strength-reduction temps
-// (list x tv6203/6212, list y tv6193/6202, texture tv6186-6208; second edge tv6738-6765, third tv7283-7308), and
-// (1 - Interp) is tv3705 (function VN). A list x sum turns round for a shift of 1 or 2 (mod 4) of its pair, but a
-// whole-edge shift turns that edge's list y or texture sums too: one whole-right-hand-side bracket moves its edge's
-// temps alike (+9 in its own edge, +3 or +11 in the others; +1 everywhere before the loops, +12 after them), and none
-// of the 76 single brackets lowers the masked count (19). A rank model, checked against those logs,
-// says the original needs, inside the first and third edges, the list x pair moved 1 or 2 past the list y pair (an
-// extra strength-reduced temp between them), with the second edge's net shift 0 mod 4. No natural form found.
-// (solo101, 2026-11-15) 41 -> 19 instructions (the frame's slots all the original's now): the world transform's x line
-// reads pToList[C].x, not TempListX, as libGTASA's columns have it (3040: the first `*` 15 columns after the `=`, 12
-// characters of operand, where 3041's y line has TempListX's), and as the original's asm does; TempListX's third
-// reference was what put it a slot below EndTri and NumSect. Left: the four Point-first list x sums (708f23, 708fd8,
-// 7094a5, 70955e) are C2's second commute of the sum, ranked by its two address temporaries (line 1391: the
-// (1 - Interp) product over tv6203 at 103.fcb8 goes before Interp's over tv6212 at 103.3a20), so it's their numbers,
-// not the text; the second edge's fxch pair, the plane's [edx + eax] and the bunch copy's lea are operand order too.
-// (s24, 2026-11-13) S4 (macro vs CMaths::Min/Max) doesn't apply: the twelve CMaths::Min/Max calls are Android's and
-// their code already matches; a sequence diff leaves only the slot pair, the plane's [eax + edx] and the world
-// transform's fld st(1)/st(0) choice. Unchanged.
-// (ch5, 2026-11-13) 1 to 32 dead locals at the top: none better than none (229 bytes at 1-5, 14 and 32; 2076 to 2570
-// at 17-31), so it isn't the function's count of locals.
-// (orret, 2026-11-12) 488 -> 229 bytes (28 -> 14 normalised instructions): the second of the three cut points that
-// close an edge's loop (Points[] edges two and three) stores the list's y before its x, with the ++ on the x (meaning
-// unchanged). y first at the other two, either order at all three, the list lines before the texture ones or the step
-// on its own line are worse. Left: the slot pair (esp+48h/44h against 44h/40h), the [eax+edx] vs [edx+eax] order and
-// the fld st(1)/st(0) choice in the world transform. Splitting `!pColData || ... == 0` into two returns, dropping
-// returns, and gen.py's other generators (one greedy round from here) changed nothing else.
-// Android's, but for the normal's compressed z, PointsOnToList zeroed before InOrOut, and Distance tested before InOrOut
-// when closing each edge. 0x15 bytes short of the original (0x25 without the parentheses round Points[0]'s two sums), a
-// local placed 4 bytes higher (esp+48h against 44h) from +4a8, and the x87 code that interpolates a cut point: in the
-// first and third edges' cases the original works out the list's x as Point's term first (fld st(1) twice), where this
-// and every texture line take Point - 1's first, and in the second edge it schedules one store pair earlier, with an
-// fxch more; the loop paddings after them then differ. Writing the terms the other way round, either factor first, or
-// the list lines before the texture ones changed nothing. With Android's InOrOut-first test in the third edge it comes
-// out the original's size, but that block then sits after the loop instead of inside it.
-// (nbix; num2 replaced the reference with Android's GetNormalZ read, same result) Reading the plane through a
-// reference, as the triangle is, took it from 2084 bytes to 488 (the first and
-// second edges' interpolation now match, and the size is the original's). Left: a local 4 bytes lower than the
-// original's in several slots (TempListX at esp+40h against 4ch), the third edge's interpolation, the x line of the
-// world transform (the original multiplies pToList[C].x read from memory, not TempListX), and two base/index orders:
-// the plane's [Tri*10 + array] (original [array + Tri*10]) and the bunch loop's Coors[C] lea. Tried without effect:
-// each loop's counter shared or block-scoped (one at a time and all), Tri/StartTri/EndTri at the top, a counter of its
-// own for the sections loop, the plane as a pointer/const reference/pointer sum, GetNormal through the plane
-// (2587 bytes), a NumIndices local for StartStoring (fixes the lea in its inlined test but 2084 bytes), TempListX and
-// NormOffSet non-const or at the top, the bunch copy by component or written as pointer sums, valued-locals probes 1-5,
-// and the parentheses search (its one keep, ((ShadowZXFormed - ShadowDepth)), is fewer bytes but more instructions)
 void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, float XMax, float YMax, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY,
                                   int16 Brightness, uint8 Red, uint8 Green, uint8 Blue, float ShadowDepth, float TextureScale, CPolyBunch** ppBunch, uint8* lightingMult,
                                   int32 ShadowType)
@@ -1212,7 +1092,7 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
     int32 i, PointsOnToList, PointsOnFromList;
     float DeltaX, DeltaY, Distance, OldDistance, Interp;
     int16 InOrOut, ToList, FromList;
-    // InOrOut's values: the DWARF's anonymous enum, declared in this function (Shadows.cpp:2579)
+    // InOrOut's values
     enum
     {
         INOROUT_FIRST, // the polygon's first point
@@ -1375,7 +1255,6 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                     InOrOut = INOROUT_OUT;
                                                 }
                                             }
-                                            // the brackets round the first product order the loads
                                             Distance = ((pFromList[0].x - Vtx1.x) * DeltaY) - (pFromList[0].y - Vtx1.y) * DeltaX;
                                             if ((Distance > 0.0f && InOrOut == INOROUT_OUT) || (Distance <= 0.0f && InOrOut == INOROUT_IN))
                                             {
@@ -1449,7 +1328,6 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                     InOrOut = INOROUT_OUT;
                                                 }
                                             }
-                                            // the brackets round the first product order the loads
                                             Distance = ((pFromList[0].x - Vtx2.x) * DeltaY) - (pFromList[0].y - Vtx2.y) * DeltaX;
                                             if ((Distance > 0.0f && InOrOut == INOROUT_OUT) || (Distance <= 0.0f && InOrOut == INOROUT_IN))
                                             {
@@ -1457,7 +1335,6 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                 Interp = CMaths::Abs(OldDistance) / (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
                                                 pToTexture[PointsOnToList].x = pFromTexture[0].x * Interp + pFromTexture[PointsOnFromList - 1].x * (1.0f - Interp);
                                                 pToTexture[PointsOnToList].y = pFromTexture[0].y * Interp + pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
-                                                // the brackets round the x line's first product and the y line's second order the loads
                                                 pToList[PointsOnToList].x = (pFromList[0].x * Interp) + pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
                                                 pToList[PointsOnToList++].y = pFromList[0].y * Interp + (pFromList[PointsOnFromList - 1].y * (1.0f - Interp));
                                             }
@@ -1540,16 +1417,6 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                 CVector normal;
                                                 pColData->m_pTrianglePlaneArray[Tri].GetNormal(normal);
                                                 const float NormOffSet = DotProduct(normal, Vtx1);
-                                                // The products' operands are the original's order, where Android has
-                                                // normal's first: libGTASA's 3030-3031 put each `*` after pToList[C]'s
-                                                // member (3030: `.x` at 42, `*` at 44, `+` at 55). The single bracket
-                                                // pairs here and in the world transform below (each product, the
-                                                // two-product sum and this whole right-hand side) aren't in libGTASA's
-                                                // columns: cl 13 needs their paren nodes, copied five times by the
-                                                // unroller here, for the bunch loop's C * 12 temporary to rank above
-                                                // pOurBunch at +129a (tv8491; 8447 or more is needed). Without this
-                                                // whole-RHS pair or without the transform's pairs it is 1 byte at
-                                                // +129a; with none of them, 2076 bytes from +4e.
                                                 for (int32 C = 0; C < PointsOnToList; C++)
                                                     pToList[C].z = (-(((pToList[C].x * normal.x) + (pToList[C].y * normal.y)) - NormOffSet) / normal.z);
 
@@ -1560,8 +1427,6 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                                    pEntity->GetPosition().x;
                                                     pToList[C].y = ((TempListX * pEntity->GetMatrix().GetRight().y) + (pToList[C].y * pEntity->GetMatrix().GetForward().y)) +
                                                                    pEntity->GetPosition().y;
-                                                    // libGTASA's 3042 keeps the load, the add and the store on
-                                                    // the `+=` (27), GetPosition().z's member at 53
                                                     pToList[C].z += pEntity->GetPosition().z;
                                                 }
 
@@ -1614,16 +1479,15 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
 
 struct ProjectionParam
 {
-    rw::V3d at;              // 0x0
-    rw::Matrix invShdMatrix; // 0xc
-    uint8 shadowValue;   // 0x4c
-    rw::bool32 fade;           // 0x50
-    uint32 numIm3DBatch; // 0x54
-    rw::Matrix AtomicLTM;    // 0x58
+    rw::V3d at;
+    rw::Matrix invShdMatrix;
+    uint8 shadowValue;
+    rw::bool32 fade;
+    uint32 numIm3DBatch;
+    rw::Matrix AtomicLTM;
 };
 
-// sub_709cf0. PC's doesn't push the triangle out along its normal again before projecting it, and lifts each vertex by
-// 0.06. Only CastShadowEntityXYZ calls it, so cl gives it the triangle in ebx, the normal in eax and the param in edi
+// lifts each vertex by 0.06; the triangle isn't pushed out along its normal again before it's projected
 static CVector* IntersectEntityRenderTriangleCB(CVector* collTriangle, CVector* collNormal, void* data)
 {
     ProjectionParam* param = (ProjectionParam*)data;
@@ -1706,8 +1570,8 @@ static CVector* IntersectEntityRenderTriangleCB(CVector* collTriangle, CVector* 
     return collTriangle;
 }
 
-// PC tilts the shadow camera's matrix by -45 degrees about x first, scales x and y by 0.9 of the view window and z by
-// 0.8 of it, translates by 0.5 in x only, and tests a sphere of 2 placed 1.1 times the shadow's forward vector back from
+// tilts the shadow camera's matrix by -45 degrees about x first, scales x and y by 0.9 of the view window and z by 0.8
+// of it, translates by 0.5 in x only, and tests a sphere of 2 placed 1.1 times the shadow's forward vector back from
 // the clump's centre and 0.5 down
 void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red, uint8 Green,
                                    uint8 Blue, float ShadowDepth, float TextureScale, CPolyBunch** ppBunch, CRealTimeShadow* pRealTimeShadow, uint8* lightingMult)
@@ -1727,15 +1591,6 @@ void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float 
 
     rw::Matrix shadowMatrix = *(&shadowCamera->GetRwCamera()->getFrame()->matrix);
 
-    // Accepted as the original's: RV, PC's own code excludes mobile's form
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #2933).
-    // libGTASA's DWARF lists Xaxis (Shadows.cpp:3481, [no location], with a Yaxis and Zaxis PC
-    // doesn't use) BEFORE the formal parameters, which makes the three function-local statics (#3549's rule; clang
-    // r15c hoists a block's static to the function DIE, so the DWARF can't show its scope). As a static cl passes its
-    // .rdata address, where PC builds it on the stack (try-func 70a040 differs), so PC's is a plain local and the DWARF
-    // backs neither its scope nor its storage. At function level the frame changes (792 bytes, 6 masked instructions).
-    // The block gives PC's frame: a local whose address goes to a call is live with everything in its scope (the frame
-    // log's `live:` lists every variable without the block), and PC's Xaxis shares the slot center and collNormal use
     {
         const rw::V3d Xaxis = {1.0f, 0.0f, 0.0f};
         shadowMatrix.rotate(&Xaxis, -45.0f, rw::COMBINEPRECONCAT);
@@ -1829,7 +1684,6 @@ void CShadows::UpdateStaticShadows()
     }
 }
 
-// PC has no texture reloading for Android's shadow setting
 void CShadows::UpdatePermanentShadows()
 {
     for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
@@ -2109,27 +1963,13 @@ void RenderBuffer::RenderStuffInBuffer()
     ClearRenderBuffer();
 }
 
-// PC writes out MAX(ForwardX, -SideY) at each call, where Android keeps it in Size. libGTASA's DWARF keeps, at function
-// scope: SpriteCoors (CVector, line 4383), GroundZ (float, 4384), DistX, DistY, Dist and ColourMult (floats, 4385), Red,
-// Green and Blue (uint8, 4386), and alpha (int32, 4446, the constant 255). SpriteCoors is live: libGTASA's first row
-// after the opening (4382) is 4444:14, `SpriteCoors = *pCoors`, the markers' position. The others have no location, and
-// 4387-4443 have no rows
 void CShadows::RenderIndicatorShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness)
 {
     CVector SpriteCoors;
     float DistX, DistY, Dist, ColourMult;
     uint8 Red, Green, Blue;
 
-    // FAKEMATCH (#4216): a dead block that holds the function in cl's emission order (the bytes are the same without
-    // it), whose text is partly inferred. Backed: the StoreStaticShadow call (the original's copy, 70ccb0, comes out
-    // last, after UpdatePermanentShadows, in StoreStaticShadow's pass; with no call it comes out first, after
-    // RenderStuffInBuffer, and a GeneratePolysForStaticShadow call puts it a pass short), whose first nine arguments
-    // are this function's parameters, the same types in the same order, and whose colour arguments are the dead
-    // locals: StoreStaticShadow's own parameters are uint8 Red, Green and Blue in libGTASA's DWARF, as these are. A
-    // distance (DistX, DistY, Dist) and a colour scale (ColourMult) feeding them follow CPickups::DoCollectableEffects,
-    // the game's other StoreStaticShadow that fades with distance (its depth, scale and distance arguments are reused
-    // here). Inferred: the `if (0)` (what compiled it out on both is unknown), the fade's formula, and GroundZ's use
-    // (none is known: a ground height, by its name)
+    // a dead block: never runs
     if (0)
     {
         DistX = pCoors->x - TheCamera.GetPosition().x;

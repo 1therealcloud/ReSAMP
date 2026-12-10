@@ -3,7 +3,6 @@
 #include "../Task/TaskBasic.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8515c0-851660, #383)
 #include "../Vehicles/handlingMgr.h"
 
 CPedScriptedTaskRecordData::CPedScriptedTaskRecordData() : m_iCommandType(-1), m_pEvent(NULL), m_pTask(NULL), m_pPed(NULL), m_iStage(VACANT_STAGE) {}

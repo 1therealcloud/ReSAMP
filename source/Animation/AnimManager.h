@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -17,17 +16,16 @@ class CAnimBlendHierarchy;
 class CAnimBlendStaticAssociation;
 struct rw::Clump;
 
-// CAnimManager's tables. Real names unknown: Android has the literals
-#define NUM_ANIMATIONS 2500              // real name unknown: ms_aAnimations, every loaded animation hierarchy
-#define NUM_ANIM_BLOCKS 180              // real name unknown: ms_aAnimBlocks, one per animation file (ped.ifp and the .ifp blocks)
-#define NUM_ANIM_ASSOC_DEFINITIONS 145   // real name unknown: ms_aAnimAssocDefinitions, animgrp.dat's groups
-#define ANIM_NAME_LENGTH 24              // real name unknown: an .ifp file's block, animation and node names
-#define ANIM_BLOCK_NAME_LENGTH 16        // real name unknown: CAnimBlock::m_name and a definition's block name
-#define ANIM_GROUP_NAME_LENGTH 16        // real name unknown: a definition's group name
-#define ANIM_UNCOMPRESSED_NAME_LENGTH 32 // real name unknown: LoadAnimFile's list of animations not to compress
-#define ANIM_BLEND_OUT_MIN_DELTA 0.05f   // real name unknown: BlendAnimation's slowest fade-out of the other animations
+// CAnimManager's tables
+#define NUM_ANIMATIONS 2500              // ms_aAnimations, every loaded animation hierarchy
+#define NUM_ANIM_BLOCKS 180              // ms_aAnimBlocks, one per animation file (ped.ifp and the .ifp blocks)
+#define NUM_ANIM_ASSOC_DEFINITIONS 145   // ms_aAnimAssocDefinitions, animgrp.dat's groups
+#define ANIM_NAME_LENGTH 24              // an .ifp file's block, animation and node names
+#define ANIM_BLOCK_NAME_LENGTH 16        // CAnimBlock::m_name and a definition's block name
+#define ANIM_GROUP_NAME_LENGTH 16        // a definition's group name
+#define ANIM_UNCOMPRESSED_NAME_LENGTH 32 // LoadAnimFile's list of animations not to compress
+#define ANIM_BLEND_OUT_MIN_DELTA 0.05f   // BlendAnimation's slowest fade-out of the other animations
 
-// 0x20 bytes, the stride of CAnimManager::ms_aAnimBlocks
 class CAnimBlock
 {
 public:
@@ -37,13 +35,12 @@ public:
     int32 m_animIndex;
     int32 m_numAnims;
     AssocGroupId m_firstAssocGroup;
-    // inline (AnimManager.h:40): the static initialiser of CAnimManager::ms_aAnimBlocks clears these two
+    // the static initialiser of CAnimManager::ms_aAnimBlocks clears these two
     CAnimBlock()
     {
         m_name[0] = '\0';
         m_numRefs = 0;
     }
-    // inline (AnimManager.h:54), from its inlined copies (CAnimManager::RegisterAnimBlock)
     void SetName(const char* pName)
     {
         strncpy(m_name, pName, ANIM_BLOCK_NAME_LENGTH);

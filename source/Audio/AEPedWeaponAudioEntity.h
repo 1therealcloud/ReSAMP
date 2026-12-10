@@ -11,8 +11,8 @@ class CPed;
 
 class CAEPedWeaponAudioEntity : public CAEWeaponAudioEntity
 {
-    bool m_bInitialised; // 0xa0
-    CPed* m_pParentPed;  // 0xa4
+    bool m_bInitialised;
+    CPed* m_pParentPed;
 public:
     CAEPedWeaponAudioEntity()
     {

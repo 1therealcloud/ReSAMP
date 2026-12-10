@@ -186,7 +186,7 @@ void cmdFpsLimit(char* params)
     pChatWindow->AddInfoMessage("-> Frame Limiter: %u", value);
 }
 
-// samp prints the streaming budget (CStreaming::ms_memoryAvailable, 0x8a5a80)
+// samp prints the streaming budget
 void cmdMem(char*)
 {
     pChatWindow->AddDebugMessage("Memory: %u", CStreaming::ms_memoryAvailable);

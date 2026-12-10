@@ -1,6 +1,3 @@
-// AnimBlendNode.h first: the original's layout places it there, as its AnimBlendUpdate.obj has
-// CAnimBlendNode::GetAssociation's copy (4d12b0) ahead of all the others, Quaternion.h's run (4d12c0-4d1320) and
-// AnimBlendAssociation.h's GetAnimHierarchy (4d1360) among them
 #include "../Maths/Quaternion.h"
 #include "../Maths/Vector.h"
 #include "../RwStuff/handy.h"
@@ -12,7 +9,6 @@
 #include "AnimBlendSequence.h"
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84bef0-84bf90, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
@@ -67,8 +63,6 @@ bool CAnimBlendAssociation::UpdateTime(float fTimeStep, float oneOverTotalTime)
 
 bool CAnimBlendAssociation::UpdateBlend(float fTimeStep)
 {
-    // The DWARF puts fBlendStep in a block that ends before the final return (+0xa..+0xa8 without the return's
-    // +0x8a..+0x90): the clamp's store then branches out of it to its own return.
     {
         float fBlendStep = m_fBlendDelta * fTimeStep;
         m_fBlendAmount += fBlendStep;
@@ -103,8 +97,7 @@ bool CAnimBlendAssociation::UpdateBlend(float fTimeStep)
     return true;
 }
 
-// the most associations RpAnimBlendClumpUpdateAnimations blends at once, its node arrays' list ending in a NULL. Real
-// name unknown: Android has the literal
+// the most associations RpAnimBlendClumpUpdateAnimations blends at once, its node arrays' list ending in a NULL
 #define MAX_BLENDED_ANIMATIONS 12
 
 struct AnimBlendUpdateData
@@ -136,7 +129,7 @@ void RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump, float fTimeStep, bool b
     int32 index;
     float averageTime = 0.0f;
     float blendSum = 0.0f;
-    uint32 nodeAddr = 0; // nodeAddr, addr unused: libGTASA's DWARF (270, 271, const 0)
+    uint32 nodeAddr = 0; // nodeAddr, addr unused
     uint32 addr = 0;
 
     gpAnimBlendClump = pAnimBlendClump;
@@ -413,8 +406,6 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData*
 
         pStdKeyFrame->t = vec;
 
-        // The original's `test ah, 5; jnp` is this negated test (`>=` gives `test ah, 1; jne`), and it reads t.z where
-        // Android reads vec.z; the arms' shared `fadd/fstp` is cross-jumping's `merge sunk` after register allocation
         if (!(pStdKeyFrame->t.z < -0.8f))
         {
             if (pStdKeyFrame->t.z < -0.4f)
@@ -684,10 +675,6 @@ static void FrameUpdateCallBackNonSkinned(AnimBlendFrameData* pFrameData, void* 
     CAnimBlendNode** ppAnimBlendNode;
     bool partial = false;
     float partialBlend = 0.0f;
-    // The DWARF's names and order: vec and quat take each node's output (vec has the stack slot, quat
-    // shares one with the inlined velocity function's tempQuat), tempTrans and tempQuat are the zero-initialised sums
-    // (the inlined CQuaternion constructor's call line is tempQuat's declaration). The velocity functions use the
-    // same names.
     CVector vec;
     CQuaternion quat;
     CVector tempTrans(0.0f, 0.0f, 0.0f);

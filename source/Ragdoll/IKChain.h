@@ -4,8 +4,7 @@
 #include "../Effects/fxList.h"
 #include "BoneNode.h"
 
-// IKChainManager_c::LookAt's usual speed, blend time (ms) and priority, which most of its callers pass. Real names
-// unknown: Android has the literals
+// IKChainManager_c::LookAt's usual speed, blend time (ms) and priority, which most of its callers pass
 #define LOOK_AT_DEFAULT_SPEED 0.25f
 #define LOOK_AT_DEFAULT_BLEND_TIME 500
 #define LOOK_AT_DEFAULT_PRIORITY 3
@@ -63,7 +62,7 @@ private:
     void MoveBonesToTarget();
     BoneNode_c* GetBoneNodeFromTag(int32 boneTag);
 
-    // IKChainManager_c reads m_slotId (not in the DWARF)
+    // IKChainManager_c reads m_slotId
     friend class IKChainManager_c;
 };
 

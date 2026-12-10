@@ -13,9 +13,7 @@
 
 // the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) ((CDNGeomExtension*)((uint8*)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
-// the geometry's night colour table
 #define DNGEOMNIGHTCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pNightColTable)
-// the geometry's day colour table
 #define DNGEOMDAYCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pDayColTable)
 
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
@@ -39,7 +37,7 @@ void CCustomBuildingDNPipeline::DestroyPipe()
     }
 }
 
-// the env map pass: the camera space normal map, times the lit vertex colour, added (d3d9 MULTIPLYADD with the diffuse)
+// the env map pass: the camera space normal map, times the lit vertex colour, added
 static void DNPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
 {
     rw::Material* material = pInst->material;
@@ -48,7 +46,6 @@ static void DNPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, C
 
     CustomEnvMapPipeMaterialData* pEnvMatData = ENVMAPPIPEDATAPTR(material);
 
-    // the original sets a scale on the env map's texture transform too, but with the transform off
     int32 shininess = pEnvMatData->GetfShininess() * ENVMAP_SHININESS_SCALE;
     if (shininess > 255)
         shininess = 255;
@@ -62,13 +59,12 @@ static void DNPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, C
     CustomPipeTraceGlass(pAtomic, pParams, (uint8)shininess / 255.0f);
 }
 
-// D3D9 render callback, here librw's. The day and night colours are blended on the cpu (UpdateAtomicPrelitColours)
+// the day and night colours are blended on the cpu (UpdateAtomicPrelitColours)
 void CCustomBuildingDNPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
 {
     CustomPipeRender(atomic, header, DNPipeMeshParams);
 }
 
-// the original picks the reinstance callback by m_bDeviceSupportsVS11: gl3's default instancing reinstances either way
 rwpipe::ObjPipeline* CCustomBuildingDNPipeline::CreateCustomObjPipe()
 {
     return CustomPipeCreate(CUSTOM_BUILDING_DN_PIPE_ID, CustomPipeRenderCB);
@@ -220,7 +216,6 @@ void CCustomBuildingDNPipeline::SetFxEnvTexture(rw::Material* pMaterial, rw::Tex
     if (!pData)
         return;
 
-    // sets the addressing before the filter mode
     if (fxTexture)
         pData->pEnvTexture = fxTexture;
     else
@@ -311,14 +306,12 @@ void nvc(rw::Atomic* pAtomic, rw::bool32 bForce)
     }
 }
 
-// calls nvc for each atomic
 static rw::Atomic* nvcCB(rw::Atomic* pAtomic, void* pData)
 {
     nvc(pAtomic, *(rw::bool32*)pData);
     return pAtomic;
 }
 
-// nvc: the clump's version
 void nvcClump(rw::Clump* pClump, rw::bool32 bForce)
 {
     FORLIST(lnk, pClump->atomics) if (!nvcCB(rw::Atomic::fromClump(lnk), &bForce)) break;

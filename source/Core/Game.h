@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "dma.h"
@@ -39,11 +38,10 @@ enum eVisibleArea
     MAX_VISIBLE_AREAS,
 };
 
-// CGame's tuning. Real names unknown: Android has the literals. The CD stream's channels; the stencil shadows' light
-// direction, from the time cycle's shadow direction; how many textures and index buffers a tidy-up releases
-#define GAME_NUM_CD_STREAM_CHANNELS 5      // real name unknown
-#define GAME_STENCIL_SHADOW_DIR_SCALE 2.0f // real name unknown
-#define GAME_STENCIL_SHADOW_DIR_Z (-1.5f)  // real name unknown
+// the CD stream's channels; the stencil shadows' light direction, from the time cycle's shadow direction
+#define GAME_NUM_CD_STREAM_CHANNELS 5
+#define GAME_STENCIL_SHADOW_DIR_SCALE 2.0f
+#define GAME_STENCIL_SHADOW_DIR_Z (-1.5f)
 
 class CGame
 {
@@ -63,7 +61,6 @@ public:
     static bool Init2(const char* pDatFile);
     static bool Init3(const char* pDatFile);
     static bool Initialise(const char* pDatFile);
-    // libGTASA's DWARF declares this (Game.h:93); no libGTASA unit defines it
     static void GameResetSpecialStuff();
     static void Process();
     static bool CanSeeOutSideFromCurrArea();
@@ -73,5 +70,5 @@ public:
     static bool Shutdown();
 };
 
-// Game.cpp's (C linkage, as Game.cpp defines it): the txd slot of the game's own textures
+// the txd slot of the game's own textures
 extern "C" int32 gameTxdSlot;

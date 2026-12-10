@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -10,9 +9,8 @@ class CQuadTreeNode;
 class CVector;
 
 // an IPL's name (IplDef's name), the 0 included
-#define IPLDEF_NAME_LENGTH 18 // real name unknown
+#define IPLDEF_NAME_LENGTH 18
 
-// 0x34 bytes: ignore at 0x2f (CDummyObject::UpdateFromObject)
 typedef struct
 {
     CRect bb;
@@ -44,7 +42,6 @@ private:
 public:
     static void Initialise();
     static void Shutdown();
-    // IplStore.h:55 in the original's DWARF, without a body; this file's copy (404320) returns the pool's size,
     // MAX_IPLDEFS (ColAccel.h, which this header doesn't include)
     static int32 GetSize()
     {
@@ -56,8 +53,6 @@ public:
     {
         return ms_pPool->GetSlot(index) != NULL;
     }
-    // IsLoaded and GetFirstBuilding to GetLastDummy are declared as libGTASA's DWARF has them (IplStore.h:60, 70-73),
-    // without bodies: no unit of libGTASA defines them, and this build has no code for them
     static bool IsLoaded(int32);
     static bool IsIgnored(int32 index)
     {

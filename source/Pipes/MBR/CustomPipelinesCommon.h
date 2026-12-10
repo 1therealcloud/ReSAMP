@@ -12,7 +12,7 @@ namespace rwpipe = rw::gl3;
 
 
 // the pass configuration is kept in the material's specular surface property: the passes CustomPipeMaterialSetup
-// finds the material needs (names ours, not the original's (unconfirmed))
+// finds the material needs
 #define CARFX_ENVMAP1_PASS_BIT 0x1 // an environment map
 #define CARFX_ENVMAP2_PASS_BIT 0x2 // an environment map on a texture named "x..." (IsTextureUsingEnvMap2FX)
 #define CARFX_SPECMAP_PASS_BIT 0x4 // a specular map
@@ -20,10 +20,8 @@ namespace rwpipe = rw::gl3;
 #define CBMATFX_ENVMAP_PASS_BIT 0x1 // an environment map
 #define CBMATFX_PASS_BITS 0x7
 
-// an environment map's shininess (0 to 1) to the alpha of the texture factor its pass blends by (capped at 255). A
-// #define, so it stays the exe's one shared literal (__real@437e0000, 86be90), which CustomRoadsignMgr.cpp reads too.
-// Real name unknown: Android has the literal
-#define ENVMAP_SHININESS_SCALE 254.0f // real name unknown
+// an environment map's shininess (0 to 1) to the alpha of the texture factor its pass blends by (capped at 255)
+#define ENVMAP_SHININESS_SCALE 254.0f
 
 inline uint32 CARFX_GET_PASS_CFG(rw::Material* pMAT)
 {
@@ -47,9 +45,8 @@ inline void CBMATFX_SET_PASS_CFG(rw::Material* pMAT, uint32 passMask)
     *(uint32*)&pMAT->surfaceProps.specular = passMask;
 }
 
-// the librw side the three custom pipelines share. The original sets d3d9 texture stages and a fixed-function material in
-// SetSurfacePropertiesWithSpecular (0x5DA790), RestoreSurfaceProperties (0x5DAAC0), D3D9RenderNotLit (0x5DA640) and
-// D3D9RenderPreLit (0x5DA6A0); one shader does the same passes here
+// the librw side the three custom pipelines share: one shader does the passes of the original's d3d9 texture stages
+// and fixed-function material
 
 // the second texture pass of a mesh
 enum ePipeEnvMode

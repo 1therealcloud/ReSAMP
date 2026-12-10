@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-// PC's tables are bytes, each key code cut to its low byte: kept whole here and cut where read
+// the original's tables are bytes, each key code cut to its low byte: kept whole here and cut where read
 static const int32 KeysNormal[256] = {
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, 13,       rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,   rsNULL, ' ',    '!',    '"',    '#',    '$',    '%',    '&',    '\'',
@@ -43,23 +43,18 @@ static const int32 KeysShifted[256] = {
 };
 
 // RsInitialize's window size and frame limit, before psInitialize and the video mode change them
-#define RS_DEFAULT_SCREEN_WIDTH 640  // real name unknown
-#define RS_DEFAULT_SCREEN_HEIGHT 480 // real name unknown
-#define RS_DEFAULT_MAX_FPS 30        // real name unknown
+#define RS_DEFAULT_SCREEN_WIDTH 640
+#define RS_DEFAULT_SCREEN_HEIGHT 480
+#define RS_DEFAULT_MAX_FPS 30
 
-// PC only: the name is the asm's label. "-vms" on the command line clears it
+// "-vms" on the command line clears it
 rw::bool32 DefaultVideoMode = TRUE;
 
 RsGlobalType RsGlobal;
 float gfHudScaleX = 1.0f / DEFAULT_SCREEN_WIDTH;
 float gfHudScaleY = 1.0f / DEFAULT_SCREEN_HEIGHT;
-// Android's (its skeleton.cpp:92): under the precompiled header the plain globals come out last defined first, so
-// Scene (c17038) is ahead of RsGlobal (c17040) in the file's .bss, as the original has it
 GlobalScene Scene;
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2923; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_415 is written as a free function with its placeholder name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_415() {}
 
 uint8 RsKeyFromScanCode(uint8 scan, rw::bool32 shiftKeyDown)

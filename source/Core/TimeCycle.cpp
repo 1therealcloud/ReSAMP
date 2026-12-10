@@ -200,8 +200,6 @@ int InterpColorInt(int val1, float mult1, int val2, float mult2)
     return color;
 }
 
-// The products in InterpValInt and InterpValFloat are bracketed: without that, two of the sun core colours' member loads
-// are scheduled round the other way
 void CColourSet::Interpolate(CColourSet* pSet1, CColourSet* pSet2, float Mult1, float Mult2, bool bSkipSky)
 {
     if (!bSkipSky)
@@ -316,7 +314,7 @@ void CTimeCycle::FindTimeCycleBox(CVector vec, CTimeCycleBox** ppCurrentTCB, flo
     {
         CTimeCycleBox* pTestTCBox = &m_aBoxes[i];
 
-        // the original tests the box's address (cmp r0, #0 at the top of the loop)
+        // the original tests the box's address
         if (pTestTCBox == NULL)
             continue;
         if (bLOD && pTestTCBox->m_lodMult == 32.0f)
@@ -444,7 +442,6 @@ float CTimeCycle::GetAmbientBlue_Obj()
     return m_CurrentColours.m_fAmbientBlue_Obj;
 }
 
-// These three go by the member each reads, red first: this binary's labels have them as green, blue and red
 float CTimeCycle::GetAmbientRed_BeforeBrightness()
 {
     return m_CurrentColours.m_fAmbientRed_BeforeBrightness * gfLaRiotsLightMult;

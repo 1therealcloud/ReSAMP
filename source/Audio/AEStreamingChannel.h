@@ -1,10 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "AEAudioChannel.h"
 
-// a channel's play time when no track is playing. Names from Android's decompilation, not the original's (unconfirmed)
+// a channel's play time when no track is playing
 #define STREAM_STATUS_STARTING (-1)
 #define STREAM_STATUS_READY (-2) // a stream is prepared (PrepareStream, SetReady)
 #define STREAM_STATUS_PLAYING (-3)
@@ -14,7 +13,7 @@
 #define STREAM_STATUS_PAUSED (-7) // Pause, a zero frequency scale, a stream switch
 #define STREAM_STATUS_NO_TRACK (-8)
 
-// SetBassEQ's setting (the DWARF's, AEStreamingChannel.h:48)
+// SetBassEQ's setting
 enum BassEQMode
 {
     BASS_EQ_NORMAL,
@@ -26,29 +25,27 @@ class CAEStreamingDecoder;
 
 class CAEStreamingChannel : public CAEAudioChannel
 {
-    bool m_bInitialised;    // 0x60
-    bool m_bLoopTrack;      // 0x61
-    bool m_bNeedSwitch;     // 0x62
-    bool m_bSilenced;       // 0x63
-    bool m_bNeedToFinish;   // 0x64
-    bool m_bEQEnabled;      // 0x65
-    uint8 m_lastSlot;       // 0x66
-    char m_lastWrittenSlot; // 0x67: PC has no numBuffered after it
-    void* m_pReadBuffer;    // 0x68
-    // deviation: two slots, the whole buffer, where the original's is one (0x6c, 0x60000 bytes): PrepareStream decodes
-    // the whole buffer here before it's written under the mixer's lock, where the original decodes into the locked
-    // DirectSound buffer
+    bool m_bInitialised;
+    bool m_bLoopTrack;
+    bool m_bNeedSwitch;
+    bool m_bSilenced;
+    bool m_bNeedToFinish;
+    bool m_bEQEnabled;
+    uint8 m_lastSlot;
+    char m_lastWrittenSlot;
+    void* m_pReadBuffer;
+    // deviation: two slots, the whole buffer: PrepareStream decodes into it, then writes it under the mixer's lock
     char m_ReadBuffer[0xc0000];
-    CAEStreamingDecoder* m_pCurrentStream; // 0x6006c
-    CAEStreamingDecoder* m_pNextStream;    // 0x60070
-    int m_trackStatus;                     // 0x60074
-    long m_lStreamTime;                    // 0x60078
-    long m_lPlayTime;                      // 0x6007c
-    long m_lStoppingFrameCount;            // 0x60080
-    uint64 m_timeLastUpdate;               // 0x60084
-    // deviation: no InitialiseSilence and its looping silent DirectSound buffer (0x60090, not in Android): the mixer's
-    // device plays all the time
-    float m_fEQScaleFactor; // 0x60090
+    CAEStreamingDecoder* m_pCurrentStream;
+    CAEStreamingDecoder* m_pNextStream;
+    int m_trackStatus;
+    long m_lStreamTime;
+    long m_lPlayTime;
+    long m_lStoppingFrameCount;
+    uint64 m_timeLastUpdate;
+    // deviation: no InitialiseSilence and its looping silent DirectSound buffer: the mixer's device plays all
+    // the time
+    float m_fEQScaleFactor;
 
 public:
     CAEStreamingChannel(uint16 channelID);
@@ -69,7 +66,6 @@ public:
     int GetActiveTrackID();
     int GetPlayingTrackID();
     void SetBassEQ(int8 mode, float fScalingFactor);
-    // libGTASA's DWARF declares these (AEStreamingChannel.h:103, :113, :115); no libGTASA unit defines them
     void* GetActiveTrackHeader();
     bool IsSmallStream();
     unsigned int GetDataSize();

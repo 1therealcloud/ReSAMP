@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/Game.h"
@@ -25,41 +24,38 @@ class CMatrix;
 class CVehicle;
 
 // CColCacheEntry::type: which of the ids the entry holds (pEnt is set on every entry: NULL for one more volume of the
-// previous entry's entity). The DWARF's names, from an anonymous enum of Collision.h; defines here, as an enum constant
-// costs each including unit a symbol
+// previous entry's entity)
 #define COL_CACHE_TYPE_NEWENT 0
 #define COL_CACHE_TYPE_TRI 1 // triId; a triangle hit from behind is stored as 0xffff - its index
 #define COL_CACHE_TYPE_SPHERE 2
 #define COL_CACHE_TYPE_BOX 3
 
-// the camera's caches (CCollision::CameraConeCastVsWorldCollision's two arrays); name Android's (unconfirmed)
+// the camera's caches (CCollision::CameraConeCastVsWorldCollision's two arrays)
 #define NUM_COL_CACHE_ENTRIES 100
 // a COL_CACHE_TYPE_TRI entry's triId: below COL_CACHE_TRI_FRONT_END a triangle's index, and for one hit from behind
 // COL_CACHE_TRI_BACK minus its index
-#define COL_CACHE_TRI_BACK 0xffff      // real name unknown
-#define COL_CACHE_TRI_FRONT_END 0x7fff // real name unknown
+#define COL_CACHE_TRI_BACK 0xffff
+#define COL_CACHE_TRI_FRONT_END 0x7fff
 // gpMadeInvisibleEntities' size: the peds (and what they hold) the camera hides
-#define MAX_MADE_INVISIBLE_ENTITIES 10 // real name unknown
+#define MAX_MADE_INVISIBLE_ENTITIES 10
 // CCollision::ms_colModelCache's links
-#define COL_MODEL_CACHE_SIZE 50 // real name unknown
+#define COL_MODEL_CACHE_SIZE 50
 
 // CCollision::ProcessColModels' static lists: model A's lines and spheres, and the volumes of each model that the
-// other's bounding sphere touches (the triangle lists stop one short of their size). Real names unknown: Android has
-// the literals
-#define MAX_COLMODEL_TEST_SPHERES 128   // real name unknown
-#define MAX_COLMODEL_TEST_LINES 16      // real name unknown
-#define MAX_COLMODEL_TEST_BOXES 64      // real name unknown
-#define MAX_COLMODEL_TEST_TRIANGLES 600 // real name unknown
+// other's bounding sphere touches (the triangle lists stop one short of their size)
+#define MAX_COLMODEL_TEST_SPHERES 128
+#define MAX_COLMODEL_TEST_LINES 16
+#define MAX_COLMODEL_TEST_BOXES 64
+#define MAX_COLMODEL_TEST_TRIANGLES 600
 
-// 0x10 bytes
 class CColCacheEntry
 {
 public:
-    uint8 type;    // 0x0
-    CEntity* pEnt; // 0x4
-    uint16 triId;  // 0x8
-    uint16 sphId;  // 0xa
-    uint16 boxId;  // 0xc
+    uint8 type;
+    CEntity* pEnt;
+    uint16 triId;
+    uint16 sphId;
+    uint16 boxId;
     bool AddNewEnt(CEntity* pNewEnt)
     {
         pEnt = pNewEnt;
@@ -104,13 +100,9 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
-    // libGTASA's DWARF declares this (Collision.h:148); no libGTASA unit defines it: a payment (#3499)
     static void LoadCollisionScreen(eLevelName);
-    // libGTASA's DWARF declares this (Collision.h:149); no libGTASA unit defines it: a payment (#3499)
     static void LoadCollisionWhenINeedIt(bool);
-    // libGTASA's DWARF declares this (Collision.h:151); no libGTASA unit defines it: a payment (#3499)
     static void SetCollisionInMemory(eLevelName);
-    // libGTASA's DWARF declares this (Collision.h:152); no libGTASA unit defines it: a payment (#3499)
     static eLevelName GetCollisionInMemory();
     static void CalculateTrianglePlanes(CColModel* pModel);
     static void RemoveTrianglePlanes(CColModel* pModel);
@@ -139,9 +131,7 @@ public:
                                    bool bShootThroughStuff);
     static bool ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
                                     bool bShootThroughStuff, CStoredCollPoly* pStoredPoly);
-    // libGTASA's DWARF declares this (Collision.h:187); no libGTASA unit defines it: a payment (#3499)
     static bool TestPillWithSpheresInColModel(const CColLine&, float, const CMatrix&, CColModel&);
-    // libGTASA's DWARF declares this (Collision.h:188); no libGTASA unit defines it: a payment (#3499)
     static bool TestLineWithSpecificTris(const CColLine&, const CMatrix&, CColModel&, uint8);
     static int32 ProcessColModels(const CMatrix& matA, CColModel& colModelA, const CMatrix& matB, CColModel& colModelB, CColPoint* aColPoints, CColPoint* aLineColPoints,
                                   float* aLineRatios, bool bReturnAllCollisions);

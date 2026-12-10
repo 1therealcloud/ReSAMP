@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "fxPrim.h"
@@ -6,16 +5,15 @@
 class FxSystem_c;
 
 // FxEmitterPrt_c's packed values: the multipliers and random values in 255ths (FX_PRT_MULT_ONE is 1), the brightness
-// in percent, and m_zRot's none. Real names unknown: Android has the literals
-#define FX_PRT_MULT_ONE 255            // real name unknown
-#define FX_PRT_MULT_SCALE 255.0f       // real name unknown
-#define FX_PRT_BRIGHTNESS_SCALE 100.0f // real name unknown
-#define FX_PRT_FULL_BRIGHTNESS 100     // real name unknown
-#define FX_PRT_NO_ZROT 255             // real name unknown
-// FxEmitterBP_c's LOD distances (m_lodStart_ui16, m_lodEnd_ui16) are in 64ths. Real name unknown
-#define FX_LOD_SCALE 64.0f // real name unknown
+// in percent, and m_zRot's none
+#define FX_PRT_MULT_ONE 255
+#define FX_PRT_MULT_SCALE 255.0f
+#define FX_PRT_BRIGHTNESS_SCALE 100.0f
+#define FX_PRT_FULL_BRIGHTNESS 100
+#define FX_PRT_NO_ZROT 255
+// FxEmitterBP_c's LOD distances (m_lodStart_ui16, m_lodEnd_ui16) are in 64ths
+#define FX_LOD_SCALE 64.0f
 
-// 0x3c bytes (FxManager_c::Init's new[])
 class FxEmitterPrt_c : public Particle_c
 {
     // FxManager_c::DestroyFxSystem checks which system a particle belongs to
@@ -76,8 +74,6 @@ public:
     bool CanBeSoft(FxName32_t* textureInfo, int32 version);
 };
 
-// No constructor or destructor declared: libGTASA's DWARF has both implicit (at the class, fxEmitter.h:173), and the
-// original's implicit constructor copy comes at its first user's place, CreateInstance's (4a1920)
 class FxEmitter_c : public FxPrim_c
 {
     float m_particleCount;
@@ -92,7 +88,7 @@ private:
     FxEmitterPrt_c* CreateParticle(EmissionInfo_t* emissionInfo, rw::Matrix* wldMat, rw::V3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness, bool createLocal);
 };
 
-// defined in fxEmitter.cpp; that this header declares them is unconfirmed
+// defined in fxEmitter.cpp
 void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags);
 void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1, float v1, float u2, float v2, float u3, float v3, int32 r1,
                   int32 g1, int32 b1, int32 a1, int32 r2, int32 g2, int32 b2, int32 a2, int32 r3, int32 g3, int32 b3, int32 a3);

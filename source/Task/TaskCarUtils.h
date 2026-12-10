@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -11,7 +10,6 @@ class CVehicle;
 
 // CVehicle's m_nGettingInFlags/m_nGettingOutFlags bits, one per door, and the pairs ComputeDoorFlag sets for a bike's
 // or tandem seat's both sides (front, rear) and QuitEnteringCar clears for a car without passenger seats (left side).
-// Real names unknown: Android has the literals
 #define UPSIDEDOWN_CAR_MAX_UP_Z 0.3f
 
 class CUpsideDownCarCheck

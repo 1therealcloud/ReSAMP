@@ -8,12 +8,12 @@
 
 #include <stddef.h>
 
-#define NUM_QUADTREE_NODES 400 // real name unknown: the node pool's size (Android has the literal)
+#define NUM_QUADTREE_NODES 400 // the node pool's size
 
 class CQuadTreeNode
 {
 public:
-    // the children's indices and count: the DWARF's anonymous enum in the class (QuadTree.h:17)
+    // the children's indices and count
     enum
     {
         TOP_LEFT,

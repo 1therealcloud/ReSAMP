@@ -31,7 +31,7 @@
 #include "TaskCar.h"
 #include "TaskCarAccessories.h"
 #include "TaskTypes.h"
-// for CTaskUtilityLineUpPedWithCar::ProcessPed's draft
+// for CTaskUtilityLineUpPedWithCar::ProcessPed
 #include "../Collision/Collision.h"
 #include "../Peds/pedplacement.h"
 
@@ -229,7 +229,6 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle& vehicle, const int iD
             return false;
     }
 
-    // the result is kept in bHit and tested after the col point's z is read
     bool bHit = CWorld::ProcessVerticalLine(ExitPoint, CAR_EXIT_TEST_HEIGHT, TestColPoint, TestEntity, true, false, false, true, false, false, NULL);
     ZCeiling = TestColPoint.GetPosition().z;
     if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + CAR_EXIT_MIN_HEADROOM > ZCeiling)
@@ -666,7 +665,6 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed& ped, const CVehicle& vehi
             case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
             case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
             case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
-                // through m_pMat, as in GetNearestCarDoor
                 if (DotProduct(ped.GetPosition() - vehicle.GetPosition(), vehicle.m_pMat->GetRight()) > 0.0f)
                     fTaskHeading = (PI / 2.0f) + vehicle.GetHeading();
                 else

@@ -44,7 +44,7 @@ public:
     static void operator delete(void* pVoid);
     void Add(CPtrListSingleLink& list);
     void Remove(CPtrListSingleLink& list);
-    void Remove(CPtrListSingleLink& list, CPtrNodeSingleLink* pPrev); // these three are defined after the lists'
+    void Remove(CPtrListSingleLink& list, CPtrNodeSingleLink* pPrev); // these three are defined after the lists
 };
 
 class CPtrNodeDoubleLink : public CPtrNode
@@ -59,7 +59,7 @@ public:
     static void operator delete(void* pVoid);
     const CPtrNode* GetPreviousPtr() const;
     void Add(CPtrListDoubleLink& list);
-    void Remove(CPtrListDoubleLink& list); // these two are defined after the lists'
+    void Remove(CPtrListDoubleLink& list); // these two are defined after the lists
 };
 
 class CPtrList
@@ -114,8 +114,6 @@ public:
     void Remove(void* pPtr); // these two are defined after the lists, ahead of the nodes' functions
 };
 
-// PtrList.h:126 for CPtrListSingleLink::Add, 141-151 its Remove, 175 CPtrListDoubleLink::Add, 189-199 its Remove, the
-// nodes' 220-293; the declarations are 97/98 and 115/116)
 inline CPtrNodeSingleLink* CPtrListSingleLink::Add(void* pPtr)
 {
     CPtrNodeSingleLink* pNode = new CPtrNodeSingleLink(pPtr);

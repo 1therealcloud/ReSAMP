@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 // kept: the pay 'n' spray, the mod shops, the bomb shops, the hideouts' and impounds' doors and the script garages;
 // gone: mission garages and the stored cars (sa-mp's cars are server vehicles)
 #pragma once
@@ -15,8 +14,7 @@ class CPtrList; // FindDoorsEntitiesSectorList's parameter
 class CVector;
 class CVehicle;
 
-// the garages' array size, a garage's name (7 characters and the terminator) and the message's text key. Real names
-// unknown
+// the garages' array size, a garage's name (7 characters and the terminator) and the message's text key
 #define MAX_NUM_GARAGES 50
 #define GARAGE_NAME_SIZE 8
 #define GARAGE_NAME_MAX_LENGTH 7

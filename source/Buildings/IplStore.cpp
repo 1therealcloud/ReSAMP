@@ -4,9 +4,6 @@
 #include "Building.h"
 
 #include <new>
-// Streaming.h between script.h and Ped.h: the original's layout places it there, as its IplStore.obj has Streaming.h's
-// copies (404490-404530) after CMissionCleanup::GetMissionEntities (404480) and ahead of CPed::GetPedState and the CPools
-// getters (404540-404580). Nothing else IplStore.cpp includes brings Streaming.h in
 #include "../Core/Camera.h"
 #include "../Core/Dummy.h"
 #include "../Core/Entity.h"
@@ -28,14 +25,12 @@
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-// deviation: the original's file defines dinput.h's 51 GUIDs at 858634-858964 (dinput.h read under INITGUID through
-// Frontend.h's controllerconfig.h); the input is sdl's and no longer reads dinput.h, so they're gone
+// deviation: the original defined dinput.h's GUIDs here; the input is sdl's, so they're gone
 #include "../FrontEnd/Frontend.h"
 
 #include <string.h>
 
-// the ports' (#4421): a binary IPL's header has PC's 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's
-// read into one field by field, as Android's arm64 build does (its CIPLFileBinaryHeaderSerialize)
+// a binary IPL's header has 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's read field by field
 static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
 {
     void** ppOffsets = &pTo->pMultiBuildings;
@@ -60,10 +55,6 @@ static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
     }
 }
 
-// Android's definitions, with ppEntityIndexArray ahead of numEntityIndexArrays: the original's .bss (8e3ef8-8e3fdc) is
-// the plain ones reversed, entityAreaCode to ms_pPool, then m_onlyBB (8e3fb4), the header constants and gIplPosn.
-// m_onlyBB's `= false` stands for that: under /Yu, a zero-initialised global comes after the plain ones
-// (docs/symptoms/2026-11-20-1342-*). Android's has no initialiser (K, #3296).
 CPool<IplDef, IplDef>* CIplStore::ms_pPool;
 bool CIplStore::m_onlyBB = false;
 CQuadTreeNode* CIplStore::ms_pQuadTree;
@@ -91,8 +82,6 @@ void CIplStore::Initialise()
     ppEntityArrayToUpdate = NULL;
 }
 
-// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
-// [ecx + esi], and this gives [esi + ecx]. It also has to wait for its ??_G, Flush and ~CPool at 405a60, 4049c0 and 405960
 void CIplStore::Shutdown()
 {
     RemoveAllIpls();
@@ -115,9 +104,6 @@ void CIplStore::Shutdown()
     ms_pQuadTree = NULL;
 }
 
-// Equivalent: bytes cl doesn't give: the strcpy loop has `lea esp, [esp]` in 3 bytes as padding, [ecx + esi] and `cmp dl, bl`
-// as 38 da, and the function ends in junk after the ret (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*). loaded and
-// required are cleared ahead of bb, as the original stores them ahead of left and bottom
 int32 CIplStore::AddIplSlot(const char* pName)
 {
     IplDef* pIplDef = ms_pPool->New();
@@ -139,8 +125,6 @@ int32 CIplStore::AddIplSlot(const char* pName)
     return ms_pPool->GetJustIndex(pIplDef);
 }
 
-// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): all three
-// GetSlot()s are [eax + esi] and [edx + esi], where this gives [esi + eax] and [esi + edx]
 void CIplStore::RemoveIplSlot(int32 index)
 {
     IplDef* pIplDef = ms_pPool->GetSlot(index);
@@ -189,7 +173,6 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
         return rt;
     }
 
-    // declared in the function, as libGTASA's DWARF has it (IplStore.cpp:283; LoadIplBoundingBox's at 434)
     enum IPLLoadingStatus
     {
         LOADING_NOTHING,
@@ -300,9 +283,7 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
     return true;
 }
 
-// rect is unused, but libGTASA's DWARF has it (IplStore.cpp:425, between pIplDef and pEntity), and it is what makes this
-// file emit CRect's default constructor: the copy at 404a10, the first in link order, after the CPool<IplDef> copies. So
-// ColAccel.obj's two copies (5b3160, 5b3180) are IplDef's and CColDefAccelItem's implicit constructors, not CRect's
+// rect is unused
 bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
 {
     IplDef* pIplDef = ms_pPool->GetSlot(index);
@@ -494,8 +475,6 @@ CRect& CIplStore::GetBoundingBox(int32 index)
     return pIplDef->bb;
 }
 
-// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
-// [edx + ecx], and this gives [ecx + edx]. The out-of-line GetJustIndex copies (4047e0, 404820, 404890) come with it
 void CIplStore::IncludeEntity(int32 index, CEntity* pEntity)
 {
     IplDef* pIplDef = ms_pPool->GetSlot(index);
@@ -719,8 +698,6 @@ void CIplStore::EnsureIplsAreInMemory(const CVector& posn)
     if (CStreaming::IsStreamingDisabled())
         return;
 
-    // libGTASA's rows put the area test at depth 1 four lines below the second FindPlayerPed (1028:14, 1032:5), past
-    // an else; an r15c splice of this if/else gives libGTASA's rows exactly, Android's test inside the block doesn't
     int32 areaCode;
     CEntity* pPlayer = FindPlayerPed();
     if (pPlayer)
@@ -792,8 +769,6 @@ void CIplStore::LoadAllRemainingIpls()
     }
 }
 
-// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
-// [edx + eax], and this gives [eax + edx]
 void CIplStore::RequestIplAndIgnore(int32 index)
 {
     IplDef* pIplDef = ms_pPool->GetSlot(index);

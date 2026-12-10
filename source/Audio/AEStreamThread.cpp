@@ -7,7 +7,7 @@
 #include "AEUserRadioTrackManager.h"
 #include "AEVorbisDecoder.h"
 
-// IsForeground (Android's has IsForegroundApp in its place)
+// IsForeground
 #include "../win/osw.h"
 #include "../platform/platform.h"
 
@@ -19,7 +19,6 @@ CAEStreamThread::~CAEStreamThread()
         m_thread.detach();
 }
 
-// unlike Android's, it doesn't test for the streaming channel, and it starts the thread suspended
 bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel)
 {
     m_bInitialised = true;
@@ -48,12 +47,10 @@ void CAEStreamThread::Start()
     m_thread = std::thread(MainLoop, this);
 }
 
-// unlike Android's, it doesn't close the thread
 void CAEStreamThread::Stop()
 {
     m_bActive = false;
 
-    // delete tests the pointer itself: an explicit test, as Android has, saves edi after the branch
     if (m_bInitialised)
         delete m_pTrackLoader;
     m_bInitialised = false;
@@ -76,8 +73,7 @@ void CAEStreamThread::WaitForExit()
         m_thread.join();
 }
 
-// Android's Check is inlined here without its mutex, and the foreground flags it declares are used: the stream pauses
-// while the game is in the background, and plays again when it comes back
+// the stream pauses while the game is in the background, and plays again when it comes back
 void CAEStreamThread::MainLoop(void* pData)
 {
     CAEStreamThread* _this = (CAEStreamThread*)pData;
@@ -125,7 +121,6 @@ void CAEStreamThread::MainLoop(void* pData)
     }
 }
 
-// unlike Android's, it doesn't test IsRemovedTrack first
 void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack)
 {
     m_mutex.lock();
@@ -145,8 +140,7 @@ void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned 
     m_mutex.unlock();
 }
 
-// unlike Android's, it decodes Ogg Vorbis or a user track, only holds the mutex while it services, and doesn't test
-// IsSmallStream
+// decodes Ogg Vorbis or a user track, and only holds the mutex while it services
 void CAEStreamThread::Service()
 {
     unsigned int TrackID, StartOffsetMs;
@@ -265,7 +259,6 @@ void CAEStreamThread::Service()
     m_mutex.unlock();
 }
 
-// unlike Android's, it doesn't test for the streaming channel
 long int CAEStreamThread::GetTrackPlayTime()
 {
     if (!m_bInvalidTrack)

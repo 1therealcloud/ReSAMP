@@ -6,7 +6,7 @@ class CPed;
 class CEventSource
 {
 public:
-    // The DWARF's anonymous enum in CEventSource (EventSources.h:11): what ComputeEventSourceType returns
+    // what ComputeEventSourceType returns
     enum
     {
         EVENT_SOURCE_UNDEFINED,

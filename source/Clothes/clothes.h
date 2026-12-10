@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimManagerData.h"
@@ -57,10 +56,10 @@ enum ePlayerClothesRules
 };
 
 // the rules clothes.dat can give (CClothes::ms_clothesRules' words)
-#define MAX_CLOTHES_RULES 600 // real name unknown
+#define MAX_CLOTHES_RULES 600
 
 // GetPlayerMotionGroupToLoad: the fat or muscle stat past which the player walks fat or muscular
-#define CLOTHES_MOTION_STAT_THRESHOLD 500.0f // real name unknown
+#define CLOTHES_MOTION_STAT_THRESHOLD 500.0f
 
 class CPedClothesDesc
 {
@@ -98,7 +97,7 @@ class CClothesBuilder;
 
 class CClothes
 {
-    // not in the DWARF (friends never are): CClothesBuilder reads the rules and the image id
+    // CClothesBuilder reads the rules and the image id
     friend class CClothesBuilder;
 
     static uint32 ms_clothesRules[MAX_CLOTHES_RULES];

@@ -915,7 +915,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
 bool CWorld::ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                  bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
-    // sa-mp: a ground test hits objects too (hook at 0x5674e0)
+    // sa-mp: a ground test hits objects too
     if (bCheckBuildings && NetHook_IsConnected())
         bCheckObjects = true;
 
@@ -1943,7 +1943,7 @@ float CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool* pBool, CEnt
     }
 }
 
-// Up from the point: the first surface above it. PC prints when there's nowhere to put the answer
+// Up from the point: the first surface above it. Prints when there's nowhere to put the answer
 float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool* pBool)
 {
     CVector TestCoors;
@@ -2273,7 +2273,7 @@ CEntity* CWorld::TestSphereAgainstSectorList(CPtrList& list, CVector Coors, floa
                 if (Distance < pEntity->GetBoundRadius() + Radius)
                 {
                     NumCols = CCollision::ProcessColModels(OurMat, OurColModel, pEntity->GetMatrix(), pEntity->GetColModel(), gaTempSphereColPoints, NULL, NULL, false);
-                    // PC only: the second test is never true, as one member can't be both
+                    // the second test is never true, as one member can't be both
                     if (NumCols || (pEntity->GetIsTypeVehicle() && ((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
                                     ((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE && Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance))
                     {
@@ -2513,9 +2513,7 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
 
             if (pCurrentEnt != pEnt)
             {
-                // the original spelled the entity types as numbers here (the unit's DWARF has no entity type enum),
-                // ENTITY_TYPE_PED as 3. A switch: libGTASA's compare is at the keyword's column (6065:5) and the body
-                // one level deeper (6071:11, 6073:29)
+                // the entity types as numbers, ENTITY_TYPE_PED as 3
                 switch (pCurrentEnt->GetType())
                 {
                     case ENTITY_TYPE_PED:
@@ -2595,7 +2593,7 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
     }
 }
 
-// was CPopulation's: the objects near the player are real, the ones further off dummies
+// the objects near the player are real, the ones further off dummies
 static float FindDummyDistForModel(int32 ModelIndex)
 {
     if (ModelIndex == MI_SAMSITE || ModelIndex == MI_SAMSITE2)
@@ -2632,8 +2630,6 @@ static bool TestSafeForRealObject(CDummyObject* pDummy)
     float radius = pDummy->GetBoundRadius();
     pDummy->GetBoundCentre(centre);
 
-    // libGTASA's location list for nNoOfCollisions (DWARF 1121) holds const 0 from line 1122 until ProcessColModels'
-    // result: an initialiser Android's text lacks
     int32 nNoOfCollisions = 0;
     static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
 
@@ -2641,7 +2637,6 @@ static bool TestSafeForRealObject(CDummyObject* pDummy)
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            // the original's DWARF has the sector as rsector (Population.cpp:1128) and the head on the next line
             CRepeatSector& rsector = CWorld::GetRepeatSector(x, y);
             CPtrNode* pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
             while (pNode)
@@ -2870,14 +2865,13 @@ void CWorld::ManageObjectsAndDummies()
     }
 }
 
-// was CPopulation's
 void CWorld::RemovePed(CPed* pPed)
 {
     CWorld::Remove(pPed);
     delete pPed;
 }
 
-// was CPopulation's: takes the ped out of its vehicle and deletes it
+// takes the ped out of its vehicle and deletes it
 void CWorld::RemoveThisPed(CPed* pPed)
 {
     if (pPed)

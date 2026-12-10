@@ -140,8 +140,6 @@ void CClumpModelInfo::SetClump(rw::Clump* pClump)
         {
             // librw keeps four weights a vertex
             float* pW = &pSkin->weights[i * 4];
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #628).
-            // Android sums the four with no parentheses, which cl reorders as w2, w0, w3, w1
             const float w = (pW[0] + pW[1] + pW[2]) + pW[3];
             pW[0] /= w;
             pW[1] /= w;

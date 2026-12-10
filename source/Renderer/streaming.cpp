@@ -1,4 +1,3 @@
-// Android's streaming.cpp, checked against this binary.
 #include "Streaming.h"
 
 #include "../Network/nethooks.h"
@@ -7,46 +6,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// streaming.cpp's own headers, in the original's layout order (see the note on the original stubs, removed as dead code)
-#include "../Collision/ColModel.h"  // 406d40 CBoundingBox::GetBoundRadius
-#include "../Core/Camera.h"         // 406dc0 CCamera::GetMatrix
-#include "../ModelInfo/ModelInfo.h" // 406dd0-406e30 CBaseModelInfo's (BaseModelInfo.h)
-#include "../Core/Entity.h" // 406fa0-407020 CEntity's
-// Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
-// maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
-// text have no RequestTxd at all, as mobile streams no txds. PC's bytes accept only a body streaming.cpp parses itself:
-// with Streaming.h precompiled, cl inlines a body in the class or after it into RequestModel (4087e0, 119 bytes off),
-// where the original calls the copy (407100), and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258). A
-// plain definition without `inline` gives the same bytes (mbo, rtx). Its place is the original's layout: its copy
-// (407100) comes after script.h's (407060), ahead of RequestAnimations' (407120) and EmptyStreamingFunction1 (407140).
-// Under the unit's own precompiled header (build.STREAMING_PCH_UNITS) Streaming.h's CStreamingInfo copies come ahead of
-// it, as the original's (407070-4070f0), and RequestAnimations' after it once Pools.h's line below is passed. After
-// the include lines RequestTxd's copy would come after RequestAnimations' and leave VehicleModelInfo.h's to cheat.h's
-// copies (4073a0-407410) 0x20 bytes short of the original's addresses
+#include "../Collision/ColModel.h"
+#include "../Core/Camera.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Core/Entity.h"
 inline void CStreaming::RequestTxd(int32 index, int32 flags)
 {
     RequestModel(index + RESOURCE_ID_TXD, flags);
 }
-// Pools.h here, not with the headers that have no copy in the run: its IL between RequestTxd and the stub takes the
-// unit past Streaming.h's precompiled RequestAnimations, whose copy then comes ahead of the stub, as the original's
-// (407120, 407140), instead of after CGeneral's (include order fitted to the original's layout, lc3, #4475)
 #include "../Core/Pools.h"
-// zones.h is precompiled (precompiled_streaming.h), so this line is a repeat. CTheZones::GetLevelPlayerIsIn's copy
-// (407150) comes once the unit's own IL passes its offset in the .pch, and these two lines move it there. They are
-// Android's relative order (zones.h, Radar.h, CutsceneObject.h, Object.h, ..., General.h): their IL puts it after
-// EmptyStreamingFunction1 and ahead of CGeneral's copies, as the original's run has it. This include order is
-// fitted to the original's layout (cen13, #4475)
-#include "../Core/General.h" // 407160-407180 CGeneral's
-#include "../Core/PtrList.h" // 4071f0-407210 CPtrNode's and CPtrList's
-#include "../Core/Sector.h"  // 407220-407240 CSector's and CRepeatSector's
+#include "../Core/General.h"
+#include "../Core/PtrList.h"
+#include "../Core/Sector.h"
 #include "../Core/Wanted.h"
-#include "../Core/World.h"               // 407250-4072e0 CWorld's
-#include "../Core/zones.h"               // 407150 CTheZones::GetLevelPlayerIsIn
-#include "../ModelInfo/ClumpModelInfo.h" // 4071c0 CClumpModelInfo::SetHasComplexHierarchy
-#include "../ModelInfo/TimeModelInfo.h"  // 407320-407330 CTimeInfo's
+#include "../Core/World.h"
+#include "../Core/zones.h"
+#include "../ModelInfo/ClumpModelInfo.h"
+#include "../ModelInfo/TimeModelInfo.h"
 #include "../Objects/Object.h"
-#include "../Vehicles/Vehicle.h" // 4071e0 CVehicle::GetVehicleType
-// the headers with no copy in the run follow
+#include "../Vehicles/Vehicle.h"
 #include "../Animation/AnimManager.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
@@ -63,7 +41,7 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Core/ModelIds.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
-#include "../Core/Renderer.h" // 407360-407380 CRenderer's
+#include "../Core/Renderer.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../FrontEnd/Radar.h"
@@ -71,7 +49,7 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../IOP/cdstream/CdStream.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h" // 4073a0-4073d0 CVehicleModelInfo's
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../RwStuff/MemoryMgr.h"
@@ -79,7 +57,7 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "weather.h"
 
 int32 timeBeforeNextLoad;
-static int32 gForcedLayer; // not in Android's
+static int32 gForcedLayer;
 static bool gbForceLayerRead;
 static int32 gTimeBeforeChangeVehicles;
 static bool gDisableCopsOnBikes;
@@ -118,7 +96,7 @@ CDirectory* CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity*> CStreaming::ms_rwObjectInstances;
 static rw::StreamMemory gStreamingStream;
 static int32 gGta3ImageIndex;
-static int32 gGtaIntImageIndex; // not in Android's
+static int32 gGtaIntImageIndex;
 static CLink<CEntity*>* pCurrentRenderLink;
 uint32 CStreaming::ms_memoryAvailable = 25600000;
 int32 CStreaming::desiredNumVehiclesLoaded = 12;
@@ -175,9 +153,6 @@ CStreamingInfo* CStreamingInfo::GetPrev()
     return &ms_pArrayBase[m_prevIndex];
 }
 
-// Android defines CStreamingInfo::SetNext and SetPrev here for SortRequests (its streaming.cpp:1594), which
-// PC hasn't: the original has neither, and LINK 7.0's /OPT:NOREF keeps every function an object emits (#3736)
-
 bool CStreamingInfo::InList()
 {
     return m_nextIndex != -1;
@@ -225,8 +200,6 @@ void CStreaming::InitImageList()
     gGtaIntImageIndex = AddImageToList("MODELS\\GTA_INT.IMG", true);
 }
 
-// Equivalent, and outside #ifdef NONMATCHING as InitImageList inlines it: its inlined strcpy addresses [eax + edx] in the original
-// and [edx + eax] here. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
 {
     // sa-mp's default.dat lists gta3.img again
@@ -258,8 +231,6 @@ void CStreaming::Shutdown()
     delete ms_pExtraObjectsDir;
 }
 
-// Equivalent, and outside #ifdef NONMATCHING as RemoveScript's copy comes from here: only the padding differs (three nops in the
-// original). The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ReInit()
 {
     FlushRequestList();
@@ -520,10 +491,6 @@ void CStreaming::ProcessEntitiesInSectorList(CPtrList& list, uint32 reqFlag)
             continue;
         pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
-        // One condition, an operand per line: the columns of its first two lines fit
-        // `if(!CStreaming::HasModelLoaded(pEntity->GetModelIndex()) &&` and
-        // `!pEntity->m_nFlags.bStreamingDontDelete &&` exactly; IsInCurrentArea is called on the third line, the
-        // bitfields are tested on the fourth.
         if (!CStreaming::HasModelLoaded(pEntity->GetModelIndex()) && !pEntity->m_nFlags.bStreamingDontDelete && pEntity->IsInCurrentArea() && !pEntity->m_nFlags.bDontStream &&
             pEntity->m_nFlags.bIsVisible)
         {
@@ -619,9 +586,6 @@ void CStreaming::InstanceLoadedModelsInSectorList(CPtrList& list)
 
 void CStreaming::RequestModel(int32 index, int32 flags)
 {
-    // FAKEMATCH (#4349): an invented dead call (rqa's), which only steers RequestAnimations' copy to its place. cl
-    // holds the first precompiled partner of RequestModel's call cycle that it references: this makes that RequestIpl,
-    // so RequestAnimations' copy comes out in the head run, as the original's (407120). C2 deletes it: the same bytes
     if (0)
         RequestIpl(index, flags);
     if (ms_aInfoForModel[index].GetStatus() == STRINFO_LOADREQUESTED)
@@ -760,23 +724,13 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return hasLoaded;
 }
 
-// Android's, with the PC's TXD arm and txd references written from the asm. size is the sector count and the byte
-// length is `size * CDSTREAM_SECTOR_SIZE` at each use, as libGTASA's location list has it (`size` in r1 for the GetCdSize() load only).
-// The `index >= RESOURCE_ID_TXD &&` that vanishes from the bytes keeps the parent's CTxdStore::GetTxd a call (the copy
-// at 408340): the logging compiler scores that site weighted=100 with it and 64 without, against inlT=74. Android's
-// pHasLoaded in the model arm's tail gives `mov al, [flags]; test al, 6; lea ecx, [info]` and the colouring order
-// (pStream edi, the byte length ebp, index * 20 ebx), and in the tail's SetStatus it keeps the status store ahead of
-// the GetCdSize() load. cl also emits the inline copies of CBaseModelInfo::SetAlpha and
-// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function.
-// 2026-11-17: the TXD arm is written like the model arm, the parent test's failure as the else of the success path.
-// The early return ahead of the flags test is gone; with this shape the second arm's IsFlagSet/AddToList also
-// takes Android's pHasLoaded. pHasLoaded at the RequestModel and GetCdSize() sites still spills it to a stack slot
+// size is the sector count; the byte length is size * CDSTREAM_SECTOR_SIZE
 bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo* pModelInfo;
     CStreamingInfo* pHasLoaded = &ms_aInfoForModel[index];
     int32 size;
-    bool fail = false, rt; // fail is unused (libGTASA's DWARF: const 0)
+    bool fail = false, rt; // fail is unused
 
     size = pHasLoaded->GetCdSize();
     uint8* pStreamData = (uint8*)pBuffer;
@@ -837,8 +791,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             if (!rt)
             {
                 RemoveModel(index);
-                // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
-                // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
                 RequestModel(index, ms_aInfoForModel[index].GetFlags());
                 pStream->close();
                 return false;
@@ -847,8 +799,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
         else
         {
             RemoveModel(index);
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
-            // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             pStream->close();
             return false;
@@ -897,8 +847,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
         if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8*)pBuffer, size * CDSTREAM_SECTOR_SIZE))
         {
             RemoveModel(index);
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
-            // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             pStream->close();
             return false;
@@ -909,8 +857,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
         if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8*)pBuffer, size * CDSTREAM_SECTOR_SIZE))
         {
             RemoveModel(index);
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
-            // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             pStream->close();
             return false;
@@ -959,8 +905,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
     if (pHasLoaded->GetStatus() != STRINFO_LOADING_LARGEFILE)
     {
         pHasLoaded->SetStatus(STRINFO_LOADED);
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
-        // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
         ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
     }
 
@@ -969,7 +913,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 
 bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 {
-    bool fail = false, rt; // fail is unused (libGTASA's DWARF: const 0)
+    bool fail = false, rt; // fail is unused
 
     if (ms_aInfoForModel[index].GetStatus() != STRINFO_LOADING_LARGEFILE)
     {
@@ -1143,7 +1087,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
         }
         else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
         {
-            // model 7: its anims wait for it (unnamed)
+            // model 7: its anims wait for it
             if (ms_aInfoForModel[7].GetStatus() != STRINFO_LOADED)
             {
                 pRequest = pNextRequest;
@@ -1177,14 +1121,6 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
     return nextOnCdIndex;
 }
 
-// pToLoad is the DWARF's (a CStreamingInfo * with no location; Android's text declares it unused). Where the original
-// used it is a guess read off the registers: the original keeps &ms_aInfoForModel[index] in ebp only for the status
-// store, RemoveFromList's this and the ClearFlag store, and reads the rest through index * 20 in ebx, so pToLoad is set
-// just before SetStatus and used for those three (SetStatus and one of the other two through it match too; reading
-// IsFlagSet or GetNextModelOnCd through it, or setting it at the loop's top, doesn't). Without it cl swaps ebx and ebp, and the fill's reload of i then
-// moves the breaks' block after the anim test (solo5's and free1's readings). The original stores loadSize before
-// loadStart. PC's code has checks Android's doesn't (the TXD's IsTxdUsedByRequestedModels in the first loop, the model's TXD status,
-// the aIndex stores), and ms_streamingBufferSize is signed, as in Android
 void CStreaming::RequestModelStream(int32 ch)
 {
     CStreamingInfo* pToLoad;
@@ -1196,7 +1132,7 @@ void CStreaming::RequestModelStream(int32 ch)
     int32 cdPosn = CdStreamGetLastPosn();
     bool bIsLoadingPed = false;
     bool bIsLoadingLargeFile = false;
-    // bOnHardDrive and bCopyToHardDrive are unused: libGTASA's DWARF (2589/2590, const 0)
+    // bOnHardDrive and bCopyToHardDrive are unused
     bool bOnHardDrive = false;
     int32 aIndex[NUM_STREAMING_CHANNEL_MODELS];
     int32 numIndex = 0;
@@ -1342,10 +1278,6 @@ void CStreaming::LoadRequestedModels()
         currentChannel = 1 - currentChannel;
 }
 
-// Android's sorted, numberOfEntries, hasSortError, CompareRequest and SortRequests (a qsort of a request list by CD
-// position, which nothing in libGTASA calls) aren't here: the PC binary has no such function, and this file's .bss
-// (8e48a0-965524) is the definitions above with only alignment between them, so the three globals have no room
-
 void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)
 {
     static bool bInsideLoadAll;
@@ -1483,9 +1415,6 @@ void CStreaming::LoadScene(const CVector& posn)
         CWorld::ManageAllObjectsAndDummies();
 }
 
-// Equivalent: only the padding differs, as the original has a jmp over three nops, which no source gives. It stays out of
-// #ifdef NONMATCHING, as LoadScene inlines it
-// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ClearFlagForAll(uint32 flag)
 {
     for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
@@ -1572,11 +1501,9 @@ void CStreaming::RemoveBuildingsNotInArea(int32 area)
     }
 }
 
-// Equivalent: only the padding differs, and the original has junk after its ret, which no source gives
-// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveAllUnusedModels()
 {
-    bool bOnHardDrive = false; // unused: libGTASA's DWARF (3881, const 0)
+    bool bOnHardDrive = false; // unused
 
     for (int32 i = 0; i < 50; i++)
         RemoveLoadedVehicle();
@@ -1595,7 +1522,7 @@ void CStreaming::RemoveUnusedModelsInLoadedList() {}
 
 void CStreaming::MakeSpaceFor(int32 bytes)
 {
-    // never assigned: the DWARF has it constant 0 over the whole function, and the test calls RemoveLeastUsedModel
+    // never assigned
     bool deleted = false;
 
     while ((uint32)ms_memoryUsed >= ms_memoryAvailable - bytes)
@@ -1712,9 +1639,7 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
     return false;
 }
 
-// PC calls RemoveLeastUsedTxds before the last loop of the y branch, which Android doesn't. The second pass's bounds are nStart
-// (the near end) and nEnd (the far end), walked from nEnd back, where Android swaps the two names: the original keeps
-// the second pass's start in the first pass's nEnd slot and its end in the slot nStart shares with dirX.
+// the second pass's bounds are nStart (the near end) and nEnd (the far end), walked from nEnd back
 void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 {
     float dirY, dirX;
@@ -1730,9 +1655,6 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     posnSectorX = SECTOR_FROM_COORD(TheCamera.GetPosition().x);
     posnSectorY = SECTOR_FROM_COORD(TheCamera.GetPosition().y);
 
-    // the forward vector's members read in place, not through CMatrix::GetForward: libGTASA's DWARF has no GetForward
-    // inlined here (GetPosition, two lines up, is), and the original has GetForward's copy (41bd10) among carai.cpp's,
-    // a later object (#3751)
     dirX = TheCamera.GetMatrix().xy;
     dirY = TheCamera.GetMatrix().yy;
 
@@ -1892,11 +1814,6 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     }
 }
 
-// the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
-// IsTxdUsedByRequestedModels) where Android doesn't, and steps the index down in place for each kind, so each removal
-// is RemoveModel of the index stepped back up: RemoveTxd's, RemoveAnimations' and RemoveScript's bodies. The original
-// has the three copies together among this file's (40c180, 40c1a0, 40c1c0), and nothing else here calls
-// RemoveAnimations, so they're written as the calls (#3751)
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
     CStreamingInfo* pToDelete;
@@ -2026,9 +1943,6 @@ bool CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList& list, int32 m
     return false;
 }
 
-// Equivalent: written from the asm. The crack moved it, and try-func.py --equivalent finds its instructions are cl's but
-// for how the crack encoded them. The original tests the loop's counter, not the model, for a txd in the channels: it
-// compares i with both ends of the txd range, which its loop has turned into pointers
 bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
 {
     CStreamingInfo* pRequest = ms_pStartRequestedList->GetNext();
@@ -2101,8 +2015,6 @@ bool CStreaming::RemoveLeastUsedTxds(int32 memory)
             index -= RESOURCE_ID_TXD;
             if (CTxdStore::GetNumRefs(index) == 0)
             {
-                // RemoveTxd: the same call, and the original waits on its late copy (40c180), coming out after
-                // RemoveUnusedTxds as this does (#3750)
                 RemoveTxd(index);
                 if (ms_memoryUsed < memory)
                     return true;
@@ -2154,11 +2066,6 @@ void CStreaming::ImGonnaUseStreamingMemory() {}
 
 void CStreaming::IHaveUsedStreamingMemory() {}
 
-// The flag test is an `&&` whose operator starts a continuation line (the surviving test's branch has column 3 on
-// the line after the `if`, here and in SetMissionDoesntRequireModel), one operand being the flag just cleared. Read
-// through GetModelFlags, the tests' loads reach instruction selection unforwarded, so the cleared flags are computed
-// before the old ones are tested, as in the original. All-IsFlagSet operands also match, but only with the other
-// flag first in each function (the columns rule the same order out); plain m_flags reads don't (unconfirmed which).
 void CStreaming::SetModelIsDeletable(int32 index)
 {
     ms_aInfoForModel[index].ClearFlag(STRFLAG_DONTDELETE);
@@ -2218,7 +2125,6 @@ void CStreaming::RequestSpecialModel(int32 index, const char* pName, int32 flags
         while ((PoolIndex--) && pModelInfo->GetNumRefs() > 0)
         {
             pPed = CPools::GetPedPool().GetSlot(PoolIndex);
-            // Nested ifs, each a level deeper (line table); `== false` from the IsPlayer call's column.
             if (pPed)
             {
                 if (pPed->GetModelIndex() == index)
@@ -2326,7 +2232,7 @@ void CStreaming::LoadInitialWeapons()
 
 void CStreaming::StreamVehiclesAndPeds()
 {
-    // unused; libGTASA's DWARF lists it with the statics (its DIE before the located locals, no location)
+    // unused
     static int32 modelQualityClass;
 
     // no wanted level: the swat, fbi, army and heli models are never needed
@@ -2448,8 +2354,6 @@ int32 CLoadedCarGroup::CountMembers()
     return Result;
 }
 
-// Equivalent: only the padding differs: a 3-byte lea esp, [esp] in the original, which no source gives
-// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveCarModel(int32 modelId)
 {
     ms_vehiclesLoaded.RemoveMember(modelId);

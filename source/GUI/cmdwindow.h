@@ -74,7 +74,7 @@ public:
     bool IsImeActive();
 };
 
-// the reconstruction's class name
+// samp's class name
 typedef CCmdWindow CInput;
 
 extern CCmdWindow* pCmdWindow;

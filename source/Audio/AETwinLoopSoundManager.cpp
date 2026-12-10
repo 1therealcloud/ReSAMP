@@ -157,9 +157,6 @@ bool CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
     return false;
 }
 
-// Android's assign-then-test keeps StartPercent in a register: the original's frame and registers come from an if/else
-// on `!= -1` with the member's arm first (a conditional expression in that order gives the same code), and the xor
-// eax, eax before each read of the member from that test
 void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency, float RollOffFactor, float Doppler, uint16 Environment)
 {
     CAESound LocalSound;
@@ -171,10 +168,6 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     if (m_pSecondSoundPtr)
         m_pSecondSoundPtr->StopSoundAndForget();
 
-    // an if/else with the member's arm first, here and for the second sound: libGTASA's test row is the member's load
-    // at one tab (275:6, the compare in it) and the call is 3 lines down (278, 289 for the second), the else arm of a
-    // brace-less if/else; the member's arm has no code. Android's assign-then-test is 306 bytes off, `== -1` with the
-    // call first 320 (rr3, 2026-11-19)
     if (m_StartPercentFirst != -1)
         SoundStartPos = m_StartPercentFirst;
     else

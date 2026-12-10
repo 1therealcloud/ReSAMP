@@ -104,23 +104,17 @@ rw::Object* CAtomicModelInfo::CreateInstance()
     return (rw::Object*)pAtomic;
 }
 
-// The prefix tables are locals here, built on the stack after the upgrade test, where Android's are static. Their
-// terminators are `{NULL}` with the id left to the zero fill: written out as `{NULL, 0}`, cl folds each loop's first
-// NULL test and keeps `this` and pName in registers (43 masked instructions off).
 void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char* pName)
 {
     if (GetIsUpgrade())
         return;
 
-    // declared here, as libGTASA's DWARF has it (AtomicModelInfo.cpp:266-269: an unnamed struct, a char * prefix)
     typedef struct
     {
         char* pPrefix;
         int32 id;
     } UpgradePrefix;
 
-    // RV (#3296): libGTASA's two prefix tables are function-local statics (DW_OP_addr, 272/288), but PC builds them on
-    // the stack, and `static const` gives other bytes (sta, rvn, 2026-11-21)
     const UpgradePrefix pUpgradePrefixes[NUM_UPGRADE_PREFIXES + 1] = {
         {"bnt_", VEH_UPGRADE_BONNET},        {"bntl_", VEH_UPGRADE_BONNET_LEFT},
         {"bntr_", VEH_UPGRADE_BONNET_RIGHT}, {"spl_", VEH_UPGRADE_SPOILER},
@@ -161,7 +155,7 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char* pName)
 CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* pName)
 {
     char otherName[24];
-    bool isNightTimeObj = false; // unused: libGTASA's DWARF (399, const 0)
+    bool isNightTimeObj = false; // unused
     char* pIdentifier;
     int32 i;
     CBaseModelInfo* pModelInfo;

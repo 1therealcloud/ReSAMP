@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -9,11 +8,10 @@ class CTask;
 template <class T>
 class SArray;
 
-// how many times ManageTasks looks again for an unfinished simplest task before giving up. Real name unknown: Android
-// has the literal
-#define TASKMANAGER_MAX_SIMPLEST_TASK_TRIES 10 // real name unknown
+// how many times ManageTasks looks again for an unfinished simplest task before giving up
+#define TASKMANAGER_MAX_SIMPLEST_TASK_TRIES 10
 
-// Task slots: the DWARF's anonymous enums of TaskManager.h (Android declares them inside CTaskManager).
+// task slots
 enum
 {
     TASK_PRIORITY_PHYSICAL_RESPONSE = 0,
@@ -61,9 +59,6 @@ public:
     void ManageTasks();
     void Flush();
     void FlushImmediately();
-    // libGTASA's DWARF declares CountTasks, CountEvents and DeleteTaskOnServerMachine here and the two static ones
-    // below (TaskManager.h:110-113, 136-137), as Android's TaskManager.h does, and no unit of libGTASA defines them;
-    // they pay for the count-fragile units' header moves (#3499)
     int CountTasks(SArray<CTask*>&) const;
     int CountEvents() const;
     void DeleteTaskOnServerMachine(CTask*);

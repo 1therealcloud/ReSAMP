@@ -2,7 +2,7 @@
 
 #include "gamelogic.h"
 #include "pathfind.h"
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before Vehicle.h's handlingMgr.h constants (84b450)
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
@@ -28,9 +28,7 @@
 #define DIR_NORTH_SOUTH 1
 #define DIR_WEST_EAST 2
 
-// real names unknown: named as Android's trafficlights.h:11-18, which marks them its own, from their use in
-// CTrafficLights::LightForCars1/LightForCars2/LightForPeds and the _Visual riot blink (were 2, 16384, 5000, 6000,
-// 11000, 12000, 1000 and 1024). The phase ends are in the divided timer, not milliseconds
+// the light cycle: the phase ends are in the divided timer, not milliseconds
 #define CYCLE_TIMER_DIVISOR 2
 #define CYCLE_LENGTH 16384
 #define CARS1_GREEN_END 5000
@@ -91,9 +89,6 @@ uint8 CTrafficLights::LightForPeds()
     return LIGHT_YELLOW;
 }
 
-// Android's without its MobileSettings test. What the asm shows besides: the facing test is a bool xor, all three point
-// light colours are MAX(50, c), lightMult is a static (8a621c, in this file's data), and the
-// walk sign is an if chain on an int: a switch gives each case's temporaries slots of their own (0x60 more frame)
 void CTrafficLights::DisplayActualLight(CEntity* pEntity)
 {
     uint32 LightState;
@@ -223,11 +218,6 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
 
     if (bPedLights)
     {
-        // libGTASA's rows put the inlined LightForPeds on 719 and the test on 720:7 (an `if (` at this depth), where a
-        // switch puts both on its one line (r15c, Android's text); its DWARF has no new local, so the result goes to a
-        // function-scope one (T: ThisLight gives the same bytes and the same DWARF; Android's switch is 880 bytes off).
-        // bPedLights starts false (its DIE is const 0, Android's true gives const 1), and the flash test is an early
-        // return at the else block's depth (733:8), followed by green's draw (734:4)
         LightState = LightForPeds();
         if (LightState == LIGHT_RED)
         {

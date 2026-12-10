@@ -227,7 +227,7 @@ void CPlaceable::SetMatrix(const CMatrix& mat)
 
 void CPlaceable::InitMatrixArray()
 {
-    // sa-mp's GameIncreasePoolLimits: 20000 matrices instead of 900 (54f3a1)
+    // sa-mp's GameIncreasePoolLimits: 20000 matrices instead of 900
     gMatrixList.Init(20000);
 }
 
@@ -257,8 +257,6 @@ void CPlaceable::AllocateStaticMatrix()
     m_pMat = &pLink->matrix;
 }
 
-// The early exit is libGTASA's (pLink at function scope, 552; one column on the test's row 548). Mobile edited the
-// function around it: it calls m_pMat->SetUnity() on both exits, which PC's bytes don't have (aud23)
 void CPlaceable::AllocateMatrix()
 {
     if (m_pMat)

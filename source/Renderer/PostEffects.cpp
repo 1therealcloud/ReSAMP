@@ -112,8 +112,7 @@ rw::Raster* CPostEffects::pRasterFrontBuffer = NULL;
 
 static rw::RWDEVICE::Im2DVertex pe_vertex[4];
 static uint16 pe_index[6] = {0, 1, 2, 0, 2, 3};
-// pe_index's six indices once more, right after it, which nothing reads; only an external definition keeps an unread
-// global in the object
+// nothing reads it
 uint16 pe_indexCopy[6] = {0, 1, 2, 0, 2, 3};
 
 bool CPostEffects::m_bColorEnable = true;
@@ -178,11 +177,8 @@ static int32 hpS[NUM_HEAT_HAZE_PARTICLES];
 
 static float fDayNightBalanceParamOld;
 
-// with an initialiser, after pRasterFrontBuffer
 static float gfFogAngle = 0.0f;
 static float gfFogRadius = 0.0f;
-
-// maths.h's DEGTORAD
 
 rw::Raster* CPostEffects::RasterCreatePostEffects(rw::Rect rect)
 {
@@ -1531,7 +1527,7 @@ void CPostEffects::ColourFilter(rw::RGBA col1, rw::RGBA col2)
 // m_pGrainRaster, refilled with noise when update is set, tiled over the screen
 void CPostEffects::Grain(int32 strengthMask, bool update)
 {
-    static int32 grainSeed; // its Grain is empty
+    static int32 grainSeed;
 
     if (update)
     {

@@ -42,8 +42,6 @@ rw::Camera* CShadowCamera::Create(int32 res)
             rw::Raster* raster;
             raster = rw::Raster::create(size, size, 0, rw::Raster::CAMERATEXTURE);
 
-            // libGTASA's Destroy(); return NULL; is a line-0 row (copies merged): one per failure, in the four-line gaps
-            // after the raster and texture tests
             if (!raster)
             {
                 Destroy();
@@ -154,8 +152,6 @@ rw::Camera* CShadowCamera::SetCenter(rw::V3d* center)
     rw::Frame* camFrame = m_pShadowCamera->getFrame();
     rw::Matrix* camMatrix = (&camFrame->matrix);
 
-    // the original's DWARF declares camPos (RealTimeShadow.cpp:203, no location), and its line table has the copy's
-    // `=` at 205:13, `*camPos = *center;`'s column; Android writes camMatrix->pos twice, which swaps two registers here
     rw::V3d* camPos = &camMatrix->pos;
     *camPos = *center;
     *camPos = rw::add(*camPos, rw::scale(camMatrix->at, -0.5f * m_pShadowCamera->farPlane));
@@ -179,9 +175,6 @@ static rw::Atomic* ShCamStdClumpRenderCB(rw::Atomic* pAtomic, void* pData)
 
 rw::Camera* CShadowCamera::Update(rw::Clump* pClump)
 {
-    // RV: libGTASA declares bgColor as a CRGBA (DWARF line 259, in mobile's Update(RpClump *, bool, CPed *); Android's
-    // CRGBA bgColor(255, 255, 255, 0)); declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and
-    // PC's function makes no such call, so PC's source didn't have it
     rw::RGBA bgColor;
     bgColor.red = 255;
     bgColor.green = 255;
@@ -215,7 +208,6 @@ rw::Camera* CShadowCamera::Update(rw::Clump* pClump)
 
 rw::Camera* CShadowCamera::Update(rw::Atomic* pAtomic)
 {
-    // RV: as the RpClump overload's bgColor (here DWARF line 356): PC's function makes no call to CRGBA::CRGBA (7170c0)
     rw::RGBA bgColor;
     bgColor.red = 255;
     bgColor.green = 255;
@@ -295,8 +287,7 @@ void CShadowCamera::InvertRaster()
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 }
 
-// PC's differs from Android's: the two colours are statics (8d5218, 8d521c), the step is (end - start) / Height added
-// each line, the lines stop short of Height and the right end is at Width - 1
+// the step is (end - start) / Height added each line, the lines stop short of Height and the right end is at Width - 1
 rw::Raster* CShadowCamera::MakeGradientRaster()
 {
     if (!m_pShadowCamera)
@@ -389,8 +380,6 @@ rw::Raster* CShadowCamera::ShadowRasterRender(rw::V2d* _vx)
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, GetRwRenderRaster());
 
-    // the products are the call's arguments, over three lines: libGTASA has two on each of 551 and 552 (13 columns
-    // apart) and RwIm2DGetNearScreenZ() on 553, where Android's four `*=` statements would put them on four lines
     Im2DRenderQuad(vx[0].x * crw, vx[0].y * crh, vx[1].x * crw, vx[1].y * crh, rw::im2d::GetNearZ(), recipCamZ, 0.0f);
 
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
@@ -409,8 +398,7 @@ rw::Texture* CShadowCamera::GetRwRenderTexture()
     return m_pShadowTexture;
 }
 
-// Android's name; 0.0f there, D3D9's half texel on pc
-// deviation: android's 0.0f, gl has no half texel offset
+// deviation: no half texel offset, gl doesn't need d3d9's
 const float TEXELOFFSET = 0.0f;
 
 rw::Raster* CShadowCamera::RasterResample(rw::Raster* pSourceRaster)
@@ -531,8 +519,7 @@ rw::Raster* CShadowCamera::RasterGradient(rw::Raster* pSourceRaster)
     return shadowRaster;
 }
 
-// From the binary: Android's has another shape, four quads drawn with no camera update, which faults here as nothing's being rendered to.
-// Each vertex is set in full (position, depth, colour, then its 1/z), and the indices only after them
+// not android's four quads with no camera update, which fault here as nothing's being rendered to
 rw::Raster* CShadowCamera::DrawOutlineBorder(const rw::RGBA& color)
 {
     rw::Raster* pRaster = m_pShadowCamera->frameBuffer;
@@ -1011,7 +998,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
 
 void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow* pRealTimeShadow)
 {
-    bool isPlayer = false; // unused: libGTASA's DWARF (1512, const 0)
+    bool isPlayer = false; // unused
 
     if (m_initialised)
     {

@@ -24,20 +24,20 @@
 #define NUM_ATTRIBUTE_ZONES 1300
 #define NUM_TUNNEL_ATTRIBUTE_ZONES 40
 #define NUM_MIRROR_ATTRIBUTE_ZONES 72
-// CMirrorAttributeZone::MirrorNormalX/Y/Z: the normal's components in hundredths, in an int8 each. Real name unknown
+// CMirrorAttributeZone::MirrorNormalX/Y/Z: the normal's components in hundredths, in an int8 each
 #define MIRROR_NORMAL_SCALE 100.0f
 
 class CZoneDef
 {
 public:
-    int16 CornerX; // 0x0
-    int16 CornerY; // 0x2
-    int16 Vec1X;   // 0x4
-    int16 Vec1Y;   // 0x6
-    int16 Vec2X;   // 0x8
-    int16 Vec2Y;   // 0xa
-    int16 MinZ;    // 0xc
-    int16 MaxZ;    // 0xe
+    int16 CornerX;
+    int16 CornerY;
+    int16 Vec1X;
+    int16 Vec1Y;
+    int16 Vec2X;
+    int16 Vec2Y;
+    int16 MinZ;
+    int16 MaxZ;
 
     bool IsPointWithin(CVector TestCoors);
     CVector FindCenter();
@@ -47,8 +47,8 @@ public:
 class CAttributeZone
 {
 public:
-    CZoneDef ZoneDef; // 0x0
-    int16 Flags;      // 0x10
+    CZoneDef ZoneDef;
+    int16 Flags;
 };
 
 // CMirrorAttributeZone::Flags' and CMirrors::MirrorFlags' bits
@@ -67,12 +67,12 @@ enum
 class CMirrorAttributeZone
 {
 public:
-    CZoneDef ZoneDef;   // 0x0
-    float MirrorV;      // 0x10
-    int8 MirrorNormalX; // 0x14
-    int8 MirrorNormalY; // 0x15
-    int8 MirrorNormalZ; // 0x16
-    int8 Flags;         // 0x17
+    CZoneDef ZoneDef;
+    float MirrorV;
+    int8 MirrorNormalX;
+    int8 MirrorNormalY;
+    int8 MirrorNormalZ;
+    int8 Flags;
 };
 
 class CCullZones

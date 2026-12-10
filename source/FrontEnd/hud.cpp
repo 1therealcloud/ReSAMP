@@ -21,7 +21,6 @@
 #include "Radar.h"
 #include "menusystem.h"
 
-// the includes below come after a removed unused function in the original layout order
 #include "../Audio/AudioEngine.h"
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIds.h"
@@ -278,7 +277,6 @@ void CHud::ResetWastedText()
     m_BigMessage[BIG_MESSAGE_COMPLETE][0] = 0;
 }
 
-// the labels' names (CHud__PrintArmourForPlayer...)
 void CHud::PrintArmourForPlayer(int32 player, int32 x, int32 y)
 {
     // deviation: the flashes here and below count 30 Hz ticks, to blink at any frame rate as at 30 fps
@@ -422,7 +420,6 @@ void CHud::DrawRadar()
 
             rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-            // the thumb's y written out twice, no local
             CSprite2d::DrawRect(CRect(HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_X(25.0f),
                                       RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + HUD_SCALE_Y(RADAR_HEIGHT) - CMaths::Min(HUD_SCALE_Y(RADAR_HEIGHT), fBar),
                                       HUD_SCALE_X(RADAR_LEFT) - 5.0f,
@@ -1335,7 +1332,6 @@ void CHud::DrawCrossHairs()
     bool bExtraCrossHairMode = false;
     float fOffsetx = 0.0f, fOffsety = 0.0f;
 
-    // RV: no CameraMode local
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON ||
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||

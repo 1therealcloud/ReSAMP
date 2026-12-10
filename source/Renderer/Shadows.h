@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -25,124 +24,117 @@ enum
 };
 
 // CShadows' arrays: the shadows stored to be rendered this frame, the static shadows, the permanent ones (oil, blood)
-// and the polygon bunches the static shadows are cut into, with each bunch's greatest number of points. Real names
-// unknown: Android has the literals
-#define MAX_STORED_SHADOWS 48    // real name unknown
-#define MAX_STATIC_SHADOWS 48    // real name unknown
-#define MAX_PERMANENT_SHADOWS 48 // real name unknown
-#define MAX_POLYBUNCHES 360      // real name unknown
-#define MAX_POLYBUNCH_POINTS 7   // real name unknown
-// ShadowIndexList: a fan of 8 triangles over a polygon bunch's points, 3 indices each. Real names unknown
-#define NUM_SHADOW_FAN_TRIANGLES 8 // real name unknown
-#define SHADOW_INDEX_LIST_SIZE 24  // real name unknown
+// and the polygon bunches the static shadows are cut into, with each bunch's greatest number of points
+#define MAX_STORED_SHADOWS 48
+#define MAX_STATIC_SHADOWS 48
+#define MAX_PERMANENT_SHADOWS 48
+#define MAX_POLYBUNCHES 360
+#define MAX_POLYBUNCH_POINTS 7
+// ShadowIndexList: a fan of 8 triangles over a polygon bunch's points, 3 indices each
+#define NUM_SHADOW_FAN_TRIANGLES 8
+#define SHADOW_INDEX_LIST_SIZE 24
 
-// The shadow texture numbers the script passes to the short StoreShadowToBeRendered. Real names unknown: Android has
-// the literals
-#define SHADOWTEX_CAR 1        // real name unknown
-#define SHADOWTEX_PED 2        // real name unknown
-#define SHADOWTEX_EXPLOSION 3  // real name unknown
-#define SHADOWTEX_HELI 4       // real name unknown
-#define SHADOWTEX_HEADLIGHTS 5 // real name unknown
-#define SHADOWTEX_BLOODPOOL 6  // real name unknown
+// the shadow texture numbers the script passes to the short StoreShadowToBeRendered
+#define SHADOWTEX_CAR 1
+#define SHADOWTEX_PED 2
+#define SHADOWTEX_EXPLOSION 3
+#define SHADOWTEX_HELI 4
+#define SHADOWTEX_HEADLIGHTS 5
+#define SHADOWTEX_BLOODPOOL 6
 
-// The usual shadow depth (how far down a shadow is cast) and StoreStaticShadow's usual distance it's drawn up to. Real
-// names unknown
-#define SHADOW_DEFAULT_DEPTH 15.0f            // real name unknown
-#define STATIC_SHADOW_DEFAULT_DRAW_DIST 40.0f // real name unknown
+// the usual shadow depth (how far down a shadow is cast) and StoreStaticShadow's usual distance it's drawn up to
+#define SHADOW_DEFAULT_DEPTH 15.0f
+#define STATIC_SHADOW_DEFAULT_DRAW_DIST 40.0f
 
 // StoreShadowForVehicle: the shadow's depth, the greatest distance from the camera of a plane's or heli's, a huge
-// plane's and any other vehicle's shadow, and a flying player's depth. Real names unknown
-#define VEHICLE_SHADOW_DEPTH 4.5f                // real name unknown
-#define VEHICLE_SHADOW_FLYING_DIST 144.0f        // real name unknown
-#define VEHICLE_SHADOW_HUGEPLANE_DIST 288.0f     // real name unknown
-#define VEHICLE_SHADOW_DIST 18.0f                // real name unknown
-#define VEHICLE_SHADOW_PLAYER_FLYING_DEPTH 50.0f // real name unknown
-// StoreCarLightShadow's greatest distance from the camera. Real name unknown
-#define CAR_LIGHT_SHADOW_DIST 27.0f // real name unknown
+// plane's and any other vehicle's shadow, and a flying player's depth
+#define VEHICLE_SHADOW_DEPTH 4.5f
+#define VEHICLE_SHADOW_FLYING_DIST 144.0f
+#define VEHICLE_SHADOW_HUGEPLANE_DIST 288.0f
+#define VEHICLE_SHADOW_DIST 18.0f
+#define VEHICLE_SHADOW_PLAYER_FLYING_DEPTH 50.0f
+// StoreCarLightShadow's greatest distance from the camera
+#define CAR_LIGHT_SHADOW_DIST 27.0f
 
-// UpdateStaticShadows: a tree's static shadow lasts this long (ms) without an update. Real name unknown
-#define TREE_SHADOW_KEEP_TIME 5000 // real name unknown
-// UpdatePermanentShadows: burnt-out oil stays this long (ms), and its fire spreads to oil this near. Real names unknown
-#define OIL_DONE_BURNING_TIME 2000 // real name unknown
-#define OIL_FIRE_SPREAD_DIST 3.0f  // real name unknown
+// UpdateStaticShadows: a tree's static shadow lasts this long (ms) without an update
+#define TREE_SHADOW_KEEP_TIME 5000
+// UpdatePermanentShadows: burnt-out oil stays this long (ms), and its fire spreads to oil this near
+#define OIL_DONE_BURNING_TIME 2000
+#define OIL_FIRE_SPREAD_DIST 3.0f
 
-// 0x34 bytes
 struct CStoredShadow
 {
-    CVector Coors;                    // 0x00
-    float ForwardX;                   // 0x0c
-    float ForwardY;                   // 0x10
-    float SideX;                      // 0x14
-    float SideY;                      // 0x18
-    float ShadowDepth;                // 0x1c
-    float TextureScale;               // 0x20
-    rw::Texture* pTex;                  // 0x24
-    CRealTimeShadow* pRealTimeShadow; // 0x28
-    int16 Brightness;                 // 0x2c
-    uint8 Type;                       // 0x2e
-    uint8 Red;                        // 0x2f
-    uint8 Green;                      // 0x30
-    uint8 Blue;                       // 0x31
-    uint8 OnWater : 1;                // 0x32
+    CVector Coors;
+    float ForwardX;
+    float ForwardY;
+    float SideX;
+    float SideY;
+    float ShadowDepth;
+    float TextureScale;
+    rw::Texture* pTex;
+    CRealTimeShadow* pRealTimeShadow;
+    int16 Brightness;
+    uint8 Type;
+    uint8 Red;
+    uint8 Green;
+    uint8 Blue;
+    uint8 OnWater : 1;
     uint8 bRendered : 1;
     uint8 bIsPlayer : 1;
 };
 
-// 0x68 bytes
 struct CPolyBunch
 {
-    CVector Coors[MAX_POLYBUNCH_POINTS];   // 0x00
-    CPolyBunch* pNext;                     // 0x54
-    int16 NumPoints;                       // 0x58
-    uint8 nTextureX[MAX_POLYBUNCH_POINTS]; // 0x5a
-    uint8 nTextureY[MAX_POLYBUNCH_POINTS]; // 0x61
+    CVector Coors[MAX_POLYBUNCH_POINTS];
+    CPolyBunch* pNext;
+    int16 NumPoints;
+    uint8 nTextureX[MAX_POLYBUNCH_POINTS];
+    uint8 nTextureY[MAX_POLYBUNCH_POINTS];
 };
 
-// 0x40 bytes
 class CStaticShadow
 {
 public:
-    u_native ID;             // 0x00
-    CPolyBunch* pFirstBunch; // 0x04
-    uint32 TimeAdded;        // 0x08
-    CVector Coors;           // 0x0c
-    float ForwardX;          // 0x18
-    float ForwardY;          // 0x1c
-    float SideX;             // 0x20
-    float SideY;             // 0x24
-    float ShadowDepth;       // 0x28
-    float TextureScale;      // 0x2c
-    rw::Texture* pTex;         // 0x30
-    int16 Brightness;        // 0x34
-    uint8 Type;              // 0x36
-    uint8 Red;               // 0x37
-    uint8 Green;             // 0x38
-    uint8 Blue;              // 0x39
-    uint8 UpdatedThisFrame;  // 0x3a
-    bool bRendered;          // 0x3b
-    bool bFromTree;          // 0x3c
-    uint8 lightingMult;      // 0x3d
+    u_native ID;
+    CPolyBunch* pFirstBunch;
+    uint32 TimeAdded;
+    CVector Coors;
+    float ForwardX;
+    float ForwardY;
+    float SideX;
+    float SideY;
+    float ShadowDepth;
+    float TextureScale;
+    rw::Texture* pTex;
+    int16 Brightness;
+    uint8 Type;
+    uint8 Red;
+    uint8 Green;
+    uint8 Blue;
+    uint8 UpdatedThisFrame;
+    bool bRendered;
+    bool bFromTree;
+    uint8 lightingMult;
     void Free();
 };
 
-// 0x38 bytes
 struct CPermanentShadow
 {
-    CVector Coors;      // 0x00
-    float ForwardX;     // 0x0c
-    float ForwardY;     // 0x10
-    float SideX;        // 0x14
-    float SideY;        // 0x18
-    float ShadowDepth;  // 0x1c
-    float TextureScale; // 0x20
-    uint32 StartTime;   // 0x24
-    uint32 Duration;    // 0x28
-    rw::Texture* pTex;    // 0x2c
-    int16 Brightness;   // 0x30
-    uint8 Type;         // 0x32
-    uint8 Red;          // 0x33
-    uint8 Green;        // 0x34
-    uint8 Blue;         // 0x35
+    CVector Coors;
+    float ForwardX;
+    float ForwardY;
+    float SideX;
+    float SideY;
+    float ShadowDepth;
+    float TextureScale;
+    uint32 StartTime;
+    uint32 Duration;
+    rw::Texture* pTex;
+    int16 Brightness;
+    uint8 Type;
+    uint8 Red;
+    uint8 Green;
+    uint8 Blue;
 };
 
 enum VEH_SHD_TYPE
@@ -180,7 +172,6 @@ public:
                                     uint8 Green, uint8 Blue, float Radius);
     static void StoreShadowForPedObject(CEntity* pPed, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                         float ShadowSideY);
-    // bool in Android, but PC's leaves al alone and CRealTimeShadowManager::Update never asks
     static void StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                     float ShadowSideY);
     static void StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, float ShiftUp, float Length, float Width, uint32 Number);

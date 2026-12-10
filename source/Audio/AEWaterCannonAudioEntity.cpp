@@ -6,15 +6,10 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
-// The original works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84d330, #383): its initialiser sits between
-// AEVehicleAudioEntity.cpp's and AEWeaponAudioEntity.cpp's, its 0.005 at 862de4 between AEWMADecoder.cpp's .rdata and
-// CAEWaveDecoder's vtable, and its store, b6badc, between their .bss. That fits this file or AEWaveDecoder.cpp; in
-// libGTASA's DWARF this file's headers are AEDoorAudioEntity.cpp's (which has the same lone initialiser) and the other
-// entities', while AEWaveDecoder.cpp's are the decoders', none of which has one.
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 
-// The sounds' settings, as data (8cc278). libGTASA's DWARF has them as plain floats of this file (no DW_AT_external), one
-// per line at 31-33, 35-37 and 39-41
+// the sounds' settings
 static float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f;
 static float AE_WATER_CANNON_SQUIRT_1_FREQUENCY = 1.78f;
 static float AE_WATER_CANNON_SQUIRT_1_ROLL_OFF = 2.0f;
@@ -43,8 +38,6 @@ void CAEWaterCannonAudioEntity::Terminate()
         UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, AE_VOLUME_SILENT, m_vSplashPosition, 1.0f);
 }
 
-// 502ee0, the first of this file's functions (it was AEWMADecoder.cpp's nullsub_284): libGTASA's DWARF defines it here,
-// empty, at AEWaterCannonAudioEntity.cpp:69 between Terminate (:57) and UpdateParameters (:99), as Android's file has it
 void CAEWaterCannonAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition) {}
 
 void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)

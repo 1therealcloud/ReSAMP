@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 // windows.h defines MoveMemory as a macro, it would rename CMemoryMgr::MoveMemory
@@ -18,7 +17,6 @@ class CMemoryMgr
 public:
     static void Init();
     static void Shutdown();
-    // its name and type are unknown
     static void* Malloc(size_t size, uint32);
     static void* Calloc(size_t numObj, size_t sizeObj, uint32);
     static void* Realloc(void* pMem, size_t size, uint32);

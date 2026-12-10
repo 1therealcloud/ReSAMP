@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -17,9 +16,6 @@ class CAnimNameDescriptor
     char m_animGroupName[16];
 
 public:
-    // through Clear, as libGTASA's DWARF has it (Clear inlined in this constructor), where Android's text writes the two
-    // stores: the original has Clear's copy (46a390) among script10.cpp's, whose patrol route code default-constructs
-    // one and calls nothing else that clears (#3751)
     CAnimNameDescriptor()
     {
         Clear();
@@ -52,8 +48,6 @@ public:
         m_animName[0] = 0;
         m_animGroupName[0] = 0;
     }
-    // a strcmp with "" here, where Android tests the first char: CTaskComplexFollowPatrolRoute::CreateNextSubTask's copy
-    // compares one byte with repe cmpsb against the game's empty string
     bool IsEmpty() const
     {
         return 0 == strcmp(m_animName, "");
@@ -78,7 +72,6 @@ private:
 class CDefaultAnimCallback
 {
 public:
-    // libGTASA's DWARF declares this (TaskAnims.h:92); no libGTASA unit defines it
     CDefaultAnimCallback();
     static void DefaultAnimCB(CAnimBlendAssociation* pAnim, void* pData) {}
 };
@@ -87,8 +80,6 @@ class CTaskSimpleAnim : public CTaskSimple
 {
 protected:
     CAnimBlendAssociation* m_pAnim;
-    // Signed, as a plain char bit field reads `and cl, 4 / shr cl, 2` into a bool and `shl / sar` into a uint8, which is
-    // what Clone and CreateSubTask do here. A uint8 or bool one gives `shr cl, 2`
     int8 m_bIsFinished : 1;
     int8 m_bDontInterrupt : 1;
     int8 m_bHoldLastFrame : 1;
@@ -177,7 +168,6 @@ public:
     {
         return m_fBlendDelta;
     }
-    // Android's TaskAnims.h:144 and the DWARF; no unit defines it
     float GetBlendDelta();
 
 protected:
@@ -210,16 +200,12 @@ public:
         return m_iTaskType;
     }
     virtual bool ProcessPed(CPed* pPed);
-    // libGTASA's DWARF declares this (TaskAnims.h:281); no libGTASA unit defines it
     static CTask* CreateTask();
 
 protected:
     void StartAnim(CPed* pPed);
 };
 
-// Android's TaskAnims.h:377 (libGTASA's DWARF has it too). TaskCollisionResponse.cpp, which calls the constructor
-// (652ee0), defined it itself to keep them out of EventHandler.cpp's count (#1157): here they
-// pay for CTaskComplexLeaveCarAndDie's inline constructor, Clone and GetTaskType in TaskCar.h (#3751)
 class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim
 {
 public:

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -20,8 +19,7 @@ enum
 
 class CAEPedSpeechAudioEntity;
 
-// the speech ped types (CAEPedSpeechAudioEntity::m_PedType, indexing aAudioPedTypeNames): from the DWARF, an
-// anonymous enum (AEPedSpeechAudioEntity.h:49)
+// the speech ped types (CAEPedSpeechAudioEntity::m_PedType, indexing aAudioPedTypeNames)
 enum
 {
     PED_TYPE_GEN,

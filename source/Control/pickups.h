@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -14,7 +13,7 @@ class CVehicle;
 #define NUMPICKUPMESSAGES 16
 #define NUMCOLLECTEDPICKUPS 20
 
-// Pickup types (CPickup::Type) and states (CPickup::State), the DWARF's names (Android has them inside CPickup)
+// Pickup types (CPickup::Type) and states (CPickup::State)
 enum
 {
     PICKUP_NONE,
@@ -116,7 +115,7 @@ struct CPickupMessage
     uint8 bInsertAmountInString : 1;
     uint8 MessageNumber;
     uint32 Amount;
-    char* pGxtString; // PC text is 8-bit
+    char* pGxtString; // text is 8-bit
 };
 
 class CPickups

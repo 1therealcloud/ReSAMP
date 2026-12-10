@@ -6,7 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// the original's file works out Camera.h's constants at startup (855630, #383)
 #include "../Core/Camera.h"
 
 extern "C" uint32 memMoved;
@@ -114,7 +113,6 @@ void CMemoryHeap::Shutdown()
     m_pHeap = NULL;
 }
 
-// Android's AppendFreeBlocks and FillInBlockData are inline; PC calls both
 HeapFreeBlockDesc* CMemoryHeap::AppendFreeBlocks(HeapFreeBlockDesc* pBlock)
 {
     HeapBlockDesc* pNextBlock = GetNextHeapBlock(&pBlock->hb);
@@ -283,7 +281,7 @@ int32 CMemoryHeap::GetSizeOfHoles() const
     int32 size = 0;
     int32 count = 0;
 
-    // the ordered free list's last block, the largest, isn't a hole; PC tests the next block first
+    // the ordered free list's last block, the largest, isn't a hole
     while (pBlock->m_pNextFreeBlock != &m_endFreeBlock && pBlock != &m_endFreeBlock)
     {
         size += (uint32)(pBlock->hb.blockSize);

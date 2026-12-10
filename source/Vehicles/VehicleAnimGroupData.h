@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -6,22 +5,21 @@
 
 #include <string.h>
 
-// CVehicleAnimGroup::m_specialFlags' bits, named from the accessors that test them (whose polarity is unconfirmed). Real
-// names unknown: Android has the literals
-#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT 0x1 // real name unknown
-#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_IN 0x2  // real name unknown
-#define VAG_SPECIAL_KART_DRIVE_ANIMS 0x4                // real name unknown
-#define VAG_SPECIAL_TRUCK_DRIVE_ANIMS 0x8               // real name unknown
-#define VAG_SPECIAL_LOCKED_DOOR 0x20                    // real name unknown
-#define VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN 0x40 // real name unknown
+// CVehicleAnimGroup::m_specialFlags' bits, named from the accessors that test them (whose polarity is unconfirmed)
+#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT 0x1
+#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_IN 0x2
+#define VAG_SPECIAL_KART_DRIVE_ANIMS 0x4
+#define VAG_SPECIAL_TRUCK_DRIVE_ANIMS 0x8
+#define VAG_SPECIAL_LOCKED_DOOR 0x20
+#define VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN 0x40
 
-// CVehicleAnimGroupData::m_vehicleAnimGroups' size. Real name unknown: Android has the literal
-#define NUM_VEHICLE_ANIM_GROUPS 30 // real name unknown
+// CVehicleAnimGroupData::m_vehicleAnimGroups' size
+#define NUM_VEHICLE_ANIM_GROUPS 30
 
 class CVehicleAnimGroup
 {
 public:
-    // m_criticalBlendTimes' indices (the DWARF's anonymous enum, VehicleAnimGroupData.h:22)
+    // m_criticalBlendTimes' indices
     enum
     {
         GET_IN,
@@ -32,7 +30,7 @@ public:
         MAX_INOUT,
     };
 
-    // the door offsets' indices (anonymous in the DWARF, VehicleAnimGroupData.h:41)
+    // the door offsets' indices
     enum
     {
         ANIM_OFFSET_GET_IN_FRONT_DOOR,
@@ -45,7 +43,7 @@ public:
         MAX_ANIM_OFFSETS,
     };
 
-    // the door times' indices (anonymous in the DWARF, VehicleAnimGroupData.h:32)
+    // the door times' indices
     enum
     {
         DOOR_TIME_OPEN_OUTSIDE,
@@ -66,7 +64,7 @@ private:
     CVector m_offsets[MAX_ANIM_OFFSETS];
 
 public:
-    // PC's copy (5bd420) zeroes in two loops, the first of them only five door offsets, which leaves the last two alone
+    // only the first five door offsets are zeroed (the loop runs to MAX_INOUT), the last two are left alone
     CVehicleAnimGroup()
     {
         int i;
@@ -100,7 +98,6 @@ public:
         m_specialFlags = src.m_specialFlags;
         for (i = 0; i < MAX_INOUT; i++)
             m_criticalBlendTimes[i] = src.m_criticalBlendTimes[i];
-        // one loop for both door-time arrays, as Android has it: the copy (5b9e40) interleaves their stores
         for (i = 0; i < MAX_DOOR_TIMES; i++)
         {
             m_processDoorStartTimes[i] = src.m_processDoorStartTimes[i];
@@ -118,7 +115,6 @@ public:
         m_specialFlags = specialFlags;
         for (i = 0; i < MAX_INOUT; i++)
             m_criticalBlendTimes[i] = pCriticalBlendTimes[i];
-        // one loop for both door-time arrays (Android has two): the copy (5b9eb0) interleaves their stores
         for (i = 0; i < MAX_DOOR_TIMES; i++)
         {
             m_processDoorStartTimes[i] = pProcessDoorStartTimes[i];
@@ -132,7 +128,7 @@ public:
         fStart = m_processDoorStartTimes[iProcessType];
         fStop = m_processDoorStopTimes[iProcessType];
     }
-    // the flags these test are from their inlined copies (TaskCarAccessories.cpp); the polarity is unconfirmed
+    // the polarity of these flags is unconfirmed
     bool DoCloseDoorAfterGettingOut() const
     {
         return (m_specialFlags & VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT) == 0;
@@ -149,24 +145,22 @@ public:
     {
         return (m_specialFlags & VAG_SPECIAL_LOCKED_DOOR) ? true : false;
     }
-    // from ProcessDrivingAnims's inlined copy (CVehicle)
     bool UseKartDriveAnims() const
     {
         return (m_specialFlags & VAG_SPECIAL_KART_DRIVE_ANIMS) ? true : false;
     }
-    // the body is from its inlined copy (CTaskSimpleCarDrive::ProcessArmBopping)
     bool UseTruckDriveAnims() const
     {
         return (m_specialFlags & VAG_SPECIAL_TRUCK_DRIVE_ANIMS) ? true : false;
     }
-    // libGTASA's DWARF declares this (VehicleAnimGroupData.h:161); no libGTASA unit defines it
+    // declared but never defined
     bool UseHoverDriveAnims() const;
 };
 
 class CVehicleAnimGroupData
 {
 public:
-    // libGTASA's DWARF declares this (VehicleAnimGroupData.h:194); no libGTASA unit defines it
+    // declared but never defined
     CVehicleAnimGroupData();
     static CVehicleAnimGroup m_vehicleAnimGroups[NUM_VEHICLE_ANIM_GROUPS];
     static void Set(const int groupIndex, const CVehicleAnimGroup& a)
@@ -179,7 +173,7 @@ public:
     }
     static float ComputeCriticalBlendTime(const int groupIndex, const int animIndex)
     {
-        // the DWARF's const int local (VehicleAnimGroupData.h:215), Android's form; nothing reads it
+        // nothing reads it
         const int animGroup = GetAnimGroup(groupIndex, animIndex);
         return m_vehicleAnimGroups[groupIndex].ComputeCriticalBlendTime(animIndex);
     }
@@ -215,6 +209,6 @@ public:
     {
         return m_vehicleAnimGroups[groupIndex].UseTruckDriveAnims();
     }
-    // libGTASA's DWARF declares this (VehicleAnimGroupData.h:268); no libGTASA unit defines it
+    // declared but never defined
     static bool UseHoverDriveAnims(const int);
 };

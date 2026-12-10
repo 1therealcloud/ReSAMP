@@ -20,29 +20,29 @@ class CTaskUtilityLineUpPedWithCar;
 class CVehicle;
 
 // CTaskComplexFacial's pause between expressions, how long a chewing ped chews and the chance (out of 100) that a ped
-// chews. Real names unknown: Android has the literals
-#define FACIAL_PAUSE_TIME 5000 // real name unknown
-#define FACIAL_CHEW_TIME 5000  // real name unknown
-#define FACIAL_CHEW_CHANCE 70  // real name unknown: a ped chews if the 0 to 100 roll is above it
+// chews
+#define FACIAL_PAUSE_TIME 5000
+#define FACIAL_CHEW_TIME 5000
+#define FACIAL_CHEW_CHANCE 70 // a ped chews if the 0 to 100 roll is above it
 
 // CTaskSimpleHoldEntity's m_nOrientateFlags: only 0x10 is tested (the entity takes the bone's whole matrix and turns
-// with the hand); without it, it keeps the ped's matrix turned by m_fHeadingOffset. Android writes 1 and 16
-#define HOLD_ENTITY_ORIENTATE_BONE 0x10 // real name unknown
+// with the hand); without it, it keeps the ped's matrix turned by m_fHeadingOffset
+#define HOLD_ENTITY_ORIENTATE_BONE 0x10
 
 // DropEntity: a thrown entity's extra speed, along the ped's forward (a random range), right (either way) and up
 // axes, and the quiet sound a stealable one makes when the player throws it
-#define HOLD_ENTITY_THROW_MIN_FORWARD_SPEED 0.03f // real name unknown
-#define HOLD_ENTITY_THROW_MAX_FORWARD_SPEED 0.06f // real name unknown
-#define HOLD_ENTITY_THROW_MAX_SIDE_SPEED 0.03f    // real name unknown
-#define HOLD_ENTITY_THROW_UP_SPEED 0.01f          // real name unknown
+#define HOLD_ENTITY_THROW_MIN_FORWARD_SPEED 0.03f
+#define HOLD_ENTITY_THROW_MAX_FORWARD_SPEED 0.06f
+#define HOLD_ENTITY_THROW_MAX_SIDE_SPEED 0.03f
+#define HOLD_ENTITY_THROW_UP_SPEED 0.01f
 
 // ChoosePutDownHeight's line test, ahead of the ped's feet, and the heights (below the ped's position) that pick the
 // high (ANIM_CARRY_BOX_105) and middle (ANIM_CARRY_BOX_05) put-down anims
-#define PUTDOWN_TEST_FORWARD_DIST 0.65f // real name unknown
-#define PUTDOWN_TEST_START_HEIGHT 0.2f  // real name unknown
-#define PUTDOWN_TEST_DEPTH 1.5f         // real name unknown
-#define PUTDOWN_HIGH_MAX_DROP 0.2f      // real name unknown
-#define PUTDOWN_MIDDLE_MAX_DROP 0.7f    // real name unknown
+#define PUTDOWN_TEST_FORWARD_DIST 0.65f
+#define PUTDOWN_TEST_START_HEIGHT 0.2f
+#define PUTDOWN_TEST_DEPTH 1.5f
+#define PUTDOWN_HIGH_MAX_DROP 0.2f
+#define PUTDOWN_MIDDLE_MAX_DROP 0.7f
 
 // CTaskComplexGoPickUpEntity: an entity this many times longer than it is wide is picked up across its long side;
 // one tipped further than this up.z is set upright first; the go-to's target radius, the heading it then achieves,
@@ -52,16 +52,16 @@ class CVehicle;
 // CTaskSimpleDuck: m_nCountDownFrames' no countdown and its reset while the duck is in control; the random time (ms)
 // a restarted shots-whizzing duck's counter starts from; ControlDuckMove's per-step change of the forward command and
 // the stick thresholds that turn it into a full sidestep
-#define DUCK_NO_COUNTDOWN 0xff             // real name unknown
-#define DUCK_IN_CONTROL_COUNTDOWN_FRAMES 4 // real name unknown
-#define DUCK_MOVE_ACCEL 0.07f              // real name unknown
-#define DUCK_SIDESTEP_MAX_FORWARD 0.1f     // real name unknown
-#define DUCK_SIDESTEP_MIN_SIDE 0.9f        // real name unknown
+#define DUCK_NO_COUNTDOWN 0xff
+#define DUCK_IN_CONTROL_COUNTDOWN_FRAMES 4
+#define DUCK_MOVE_ACCEL 0.07f
+#define DUCK_SIDESTEP_MAX_FORWARD 0.1f
+#define DUCK_SIDESTEP_MIN_SIDE 0.9f
 
 class CTaskSimpleFacial : public CTaskSimple
 {
 public:
-    // m_type's values, from TaskSecondary.h's anonymous enum.
+    // m_type's values
     enum
     {
         FACIAL_SURPRISEPANIC,
@@ -128,17 +128,12 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     void SetRequest(int32 type, int32 time, int32 type2, int32 time2);
     void StopAll();
-    // libGTASA's DWARF declares this (TaskSecondary.h:278); no libGTASA unit defines it
     static CTask* CreateTask();
 
 protected:
     CTask* CreateSubTask(const int) const;
 };
 
-// The entity tasks after CTaskSimpleAffectSecondaryBehaviour, as libGTASA's DWARF has them (CTaskSimpleHoldEntity :353,
-// CTaskSimplePickUpEntity :445, CTaskSimplePutDownEntity :473, CTaskComplexGoPickUpEntity :501, CTaskSimpleDuck :558).
-// TaskSecondary.obj's Clone copies, which wait for a later pass and come out in definition order, follow it
-// (6927b0-692d60); Android's header has the three holding tasks first.
 class CTaskSimpleHoldEntity : public CTaskSimple
 {
 protected:
@@ -188,7 +183,6 @@ public:
     {
         return m_pHoldEntity;
     }
-    // an if, not Android's return m_pAnim != NULL: its copy (667990) is a bare setne with no xor eax, eax first
     bool GetIsAnimPlaying()
     {
         if (m_pAnim != NULL)
@@ -290,8 +284,6 @@ public:
     bool AbortBecauseOfOtherDuck(CPed* pPed);
     virtual bool ProcessPed(CPed* pPed);
     bool ControlDuckMove(CVector2D vecMove);
-    // next to ControlDuckMove, as in libGTASA's DWARF (TaskSecondary.h:583, :584), so its copy comes ahead of StopAimGun's
-    // and StopFireGun's (:587, :588) as the original's does (TaskAttack.obj 61c3c0)
     void PassiveControlDuck()
     {
         m_bIsInControl = true;
@@ -300,17 +292,13 @@ public:
     {
         return m_bIsFinished;
     }
-    // libGTASA's DWARF declares this (TaskSecondary.h:592); no libGTASA unit defines it
     bool GetIsAborting() const;
     bool GetIsAborting()
     {
         return m_bIsAborting;
     }
     void ForceStopMove();
-    // libGTASA's DWARF declares this (TaskSecondary.h:586, between ForceStopMove's 585 and StopAimGun's 587); no
-    // libGTASA unit defines it: a payment (#3499)
     float GetMoveFwdDirection();
-    // StopAimGun and StopFireGun: bodies from their inlined copies (CTaskSimpleUseGun::StartAnim)
     bool StopAimGun()
     {
         return m_vecMoveCommand.x != 0.0f || m_vecMoveCommand.y != 0.0f || m_pDuckAnim == NULL || m_pDuckAnim->GetBlendAmount() < 1.0f || m_bIsAborting ||

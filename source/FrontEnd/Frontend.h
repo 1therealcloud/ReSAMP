@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/Timer.h"
@@ -255,7 +254,7 @@ enum
 // the full map waits this long after the menu opens, with a message
 #define MAP_SHOW_DELAY 400
 
-// the PC's settings file (gta_sa.set, SaveSettings and LoadSettings): three check bytes spread through it, which
+// the settings file (gta_sa.set, SaveSettings and LoadSettings): three check bytes spread through it, which
 // LoadSettings tests before taking the settings
 #define SETTINGS_CHECK1 0x54
 #define SETTINGS_CHECK2 0x1d
@@ -300,133 +299,133 @@ enum
 #define FRONTEND2_TXD_SIZE 0x4c000
 #define FRONTEND3_TXD_SIZE 0x6800
 
-// members at the offsets the code uses (Frontend_PC.cpp); the _padNN ones are bytes nothing declares yet
+// the _padNN members are bytes nothing declares yet
 class CMenuManager
 {
 public:
-    bool m_field0;                  // 0x00: reserved legacy frontend state
-    float m_field4;                 // 0x04: reserved legacy frontend state; stats scrolling removed
-    bool m_PrefsUseVibration;       // 0x20
+    bool m_field0;                  // reserved legacy frontend state
+    float m_field4;                 // reserved legacy frontend state; stats scrolling removed
+    bool m_PrefsUseVibration;
     // MENUOPT_HUD_MODE toggles it and CHud::Draw tests it
-    uint8 m_PrefsDisplayHud;   // 0x21: saved with the settings
-    int32 m_field24;           // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
-    uint8 _pad28[0x2c - 0x28]; // 0x28
-    int32 m_field2c;           // 0x2c: a blip, which DoSettingsBeforeStartingAGame clears (waypoint blip)
-    int8 m_field30;            // 0x30: a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
+    uint8 m_PrefsDisplayHud;   // saved with the settings
+    int32 m_field24;           // saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
+    uint8 _pad28[0x2c - 0x28];
+    int32 m_field2c;           // a blip, which DoSettingsBeforeStartingAGame clears (waypoint blip)
+    int8 m_field30;            // a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
     // MENUOPT_ONOFF_CONTDISPLAY toggles it and the constructor clears it
-    bool m_DisplayControllerOnFoot;        // 0x31
-    bool m_field32;                        // 0x32: MENUOPT_RESUME sets it
-    bool m_field33;                        // 0x33: CGame::InitAfterLostFocus sets it
-    bool bPauseWhenInWidescreen;           // 0x34: lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
-    int32 m_KeyPressedCode;              // 0x38
-    int32 m_field3c;                       // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
+    bool m_DisplayControllerOnFoot;
+    bool m_field32;                        // MENUOPT_RESUME sets it
+    bool m_field33;                        // CGame::InitAfterLostFocus sets it
+    bool bPauseWhenInWidescreen;           // lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
+    int32 m_KeyPressedCode;
+    int32 m_field3c;                       // the brightness, as CTimeCycle::CalcColoursForPoint reads it; LoadSettings sets
                                            // the gamma to it / 512
-    float m_PrefsLOD;                      // 0x40
-    uint8 m_PrefsShowSubtitles;            // 0x44
-    bool m_field45[NUM_MAP_LEGEND_GROUPS]; // 0x45: the legend's groups, which SetDefaultPreferences sets in a loop (one dword and one
-                                           // byte store): CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
+    float m_PrefsLOD;
+    uint8 m_PrefsShowSubtitles;
+    bool m_field45[NUM_MAP_LEGEND_GROUPS]; // the legend's groups, which SetDefaultPreferences sets in a loop:
+                                           // CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
                                            // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
     // MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen
-    uint8 m_PrefsShowLegend;     // 0x4a: saved with the settings
-    uint8 m_PrefsUseWideScreen;  // 0x4b: an eAspectRatioSetting
-    uint8 m_PrefsFrameLimiter;   // 0x4c: a FRAME_LIMITER_*
-    uint8 m_PrefsAutoRetune;     // 0x4d
-    int8 m_PrefsSfxVolume;       // 0x4e
-    int8 m_PrefsMusicVolume;     // 0x4f
-    uint8 m_PrefsUseBass;        // 0x50
-    int8 m_PrefsRadioStation;    // 0x51
-    int32 CurrentOption;         // 0x54
-    bool ExitToOS;               // 0x58
-    bool DisplayingMap;          // 0x59
-    bool m_field5a;              // 0x5a
-    bool m_field5b;              // 0x5b: what Process passes ProcessStreaming
-    bool m_field5c;              // 0x5c: CGame::InitAfterLostFocus reads it
-    bool m_field5d;              // 0x5d: was the restart request, unused (SA-MP still writes it)
-    int8 m_field5e;              // 0x5e: was WinMain's state after a restart, unused (SA-MP still writes it)
-    bool m_field5f;              // 0x5f: was the script save-menu request, unused
-    float NEW_MAP_SCALE;         // 0x64
-    float MAP_OFFSET_X;          // 0x68
-    float MAP_OFFSET_Y;          // 0x6c
-    float m_field70;             // 0x70: the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
-    float m_field74;             // 0x74
+    uint8 m_PrefsShowLegend;     // saved with the settings
+    uint8 m_PrefsUseWideScreen;  // an eAspectRatioSetting
+    uint8 m_PrefsFrameLimiter;   // a FRAME_LIMITER_*
+    uint8 m_PrefsAutoRetune;
+    int8 m_PrefsSfxVolume;
+    int8 m_PrefsMusicVolume;
+    uint8 m_PrefsUseBass;
+    int8 m_PrefsRadioStation;
+    int32 CurrentOption;
+    bool ExitToOS;
+    bool DisplayingMap;
+    bool m_field5a;
+    bool m_field5b;              // what Process passes ProcessStreaming
+    bool m_field5c;              // CGame::InitAfterLostFocus reads it
+    bool m_field5d;              // was the restart request, unused (SA-MP still writes it)
+    int8 m_field5e;              // was WinMain's state after a restart, unused (SA-MP still writes it)
+    bool m_field5f;              // was the script save-menu request, unused
+    float NEW_MAP_SCALE;
+    float MAP_OFFSET_X;
+    float MAP_OFFSET_Y;
+    float m_field70;             // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
+    float m_field74;
     // InOptionsMenu: DrawStandardMenus tests it with SCR_MAP, the current option and the warning screens.
     // OS_Language: the OS's language code, which osw.cpp's InitialiseLanguage sets
-    bool InOptionsMenu;                      // 0x78: CRadar::LimitToMap reads it
-    int32 OS_Language;                       // 0x7c: InitialiseLanguage's system language (a LANG_ code); the constructor sets it to 9
-    int32 m_PrefsKeyboardLanguage;           // 0x80: a LANGUAGE
-    int8 m_PrefsLanguage;                    // 0x84: CFont::SetScaleLang reads it at ba67cc
-    int8 m_previousLanguage;                 // 0x85
-    LANGUAGE m_SystemLanguage;               // 0x88
-    bool LoadedLanguage;                     // 0x8c
-    int32 ListSelection;                     // 0x90
-    int32 RenderScreenOnce;                  // 0x94
-    int32 ScreenXOffset;                     // 0xa0
-    int32 ScreenYOffset;                     // 0xa4
-    uint32 m_PrefsLastUserTrackID;           // 0xa8
-    int8 m_PrefsPlayMode;                    // 0xac
-    bool m_PrefsJoyLeftXInvert;              // 0xad
-    bool m_PrefsJoyLeftYInvert;              // 0xae
-    bool m_PrefsJoyRightXInvert;             // 0xaf
-    bool m_PrefsJoyRightYInvert;             // 0xb0
-    bool m_PrefsJoyLeftAxisInvert;           // 0xb1
-    bool m_PrefsJoyRightAxisInvert;          // 0xb2
-    uint8 RedefiningControls;                // 0xb3
-    bool DisplayTheMouse;                    // 0xb4
-    int32 MousePosX;                         // 0xb8
-    int32 MousePosY;                         // 0xbc
-    bool m_PrefsMipMap;                      // 0xc0
-    bool m_PrefsAutoMediaScan;               // 0xc1
-    int32 m_PrefsAntiAliasing;             // 0xc4
-    int32 m_PrefsAntiAliasingDisp;         // 0xc8
-    int8 m_ControlMethod;                    // 0xcc: 0 mouse and keyboard, 1 joypad
-    int32 m_PrefsResolution;               // 0xd0
-    int32 m_PrefsResolutionDisp;           // 0xd4
-    int32 m_PrefsSubSystem;                  // 0xd8
-    int32 WinMousePosX;                      // 0xdc
-    int32 WinMousePosY;                      // 0xe0
-    bool m_PrefsSavePhotosToGallery;         // 0xe4
-    bool m_MainMenu;                         // 0xe5
+    bool InOptionsMenu;                      // CRadar::LimitToMap reads it
+    int32 OS_Language;                       // InitialiseLanguage's system language (a LANG_ code); the constructor sets it to 9
+    int32 m_PrefsKeyboardLanguage;           // a LANGUAGE
+    int8 m_PrefsLanguage;                    // CFont::SetScaleLang reads it
+    int8 m_previousLanguage;
+    LANGUAGE m_SystemLanguage;
+    bool LoadedLanguage;
+    int32 ListSelection;
+    int32 RenderScreenOnce;
+    int32 ScreenXOffset;
+    int32 ScreenYOffset;
+    uint32 m_PrefsLastUserTrackID;
+    int8 m_PrefsPlayMode;
+    bool m_PrefsJoyLeftXInvert;
+    bool m_PrefsJoyLeftYInvert;
+    bool m_PrefsJoyRightXInvert;
+    bool m_PrefsJoyRightYInvert;
+    bool m_PrefsJoyLeftAxisInvert;
+    bool m_PrefsJoyRightAxisInvert;
+    uint8 RedefiningControls;
+    bool DisplayTheMouse;
+    int32 MousePosX;
+    int32 MousePosY;
+    bool m_PrefsMipMap;
+    bool m_PrefsAutoMediaScan;
+    int32 m_PrefsAntiAliasing;
+    int32 m_PrefsAntiAliasingDisp;
+    int8 m_ControlMethod;                    // 0 mouse and keyboard, 1 joypad
+    int32 m_PrefsResolution;
+    int32 m_PrefsResolutionDisp;
+    int32 m_PrefsSubSystem;
+    int32 WinMousePosX;
+    int32 WinMousePosY;
+    bool m_PrefsSavePhotosToGallery;
+    bool m_MainMenu;
 private:
-    uint8 CurrentPadInUse;          // 0xe6
-    bool bFrontEnd_ReloadObrTxtGxt; // 0xe7
+    uint8 CurrentPadInUse;
+    bool bFrontEnd_ReloadObrTxtGxt;
 public:
-    void* m_fieldec; // 0xe8: CheckRedefineControlInput tests it with pControlEdit
+    void* m_fieldec; // CheckRedefineControlInput tests it with pControlEdit
 private:
-    int32* pControlEdit; // 0xec
+    int32* pControlEdit;
 public:
-    bool m_fieldf4; // 0xf0: Initialise only goes back to the first screen when it's clear
+    bool m_fieldf4; // Initialise only goes back to the first screen when it's clear
 private:
-    CSprite2d FrontEndSprites[SPRITEI_MAX_NUM]; // 0xf4
-    bool TexturesLoaded;                        // 0x158
-    int8 CurrentScreen;                         // 0x159
-    int8 PreviousScreen;                        // 0x15a
+    CSprite2d FrontEndSprites[SPRITEI_MAX_NUM];
+    bool TexturesLoaded;
+    int8 CurrentScreen;
+    int8 PreviousScreen;
 public:
-    bool m_field1ade; // 0x015b: LoadSettings sets it
+    bool m_field1ade; // LoadSettings sets it
 private:
-    eMouseButtons MouseButtonJustClicked; // 0x015c
-    eJOY_BUTTONS JoyButtonJustClicked;    // 0x0160
+    eMouseButtons MouseButtonJustClicked;
+    eJOY_BUTTONS JoyButtonJustClicked;
 public:
-    bool m_field1ae8; // 0x0164: set when the action being defined is a button combination
+    bool m_field1ae8; // set when the action being defined is a button combination
 private:
-    bool MenuIsAbleToQuit;                         // 0x0165
-    int8 DisplayWarningScreenForUnboundControls;   // 0x0166
-    bool DisplayWarningScreenForUserTrackScanning; // 0x0167
-    int32 DefaultsFadeCounter;                     // 0x0168
-    bool key_pressed[5];                           // 0x016c
-    int32 oldMousePosX;                            // 0x0174
-    int32 oldMousePosY;                            // 0x0178
-    int32 MouseInBounds;                           // 0x017c
-    int32 CurrentMouseOption;                      // 0x0180
-    bool m_bJustEnteredOption;                     // 0x0184
-    bool m_EditingControlOptions;                  // 0x0185
-    bool m_DeleteAllBoundControls;                 // 0x0186
-    bool m_DeleteAllNextDefine;                    // 0x0187
-    int32 OptionToChange;                          // 0x0188
-    int32 OptionProcessing;                        // 0x018c
-    bool CanBeDefined;                             // 0x0190
-    bool JustExitedRedefine;                       // 0x0191
-    int CurrentHelperMessage;                      // 0x0194
-    uint32 TimeToStopPadShaking;                   // 0x0198
+    bool MenuIsAbleToQuit;
+    int8 DisplayWarningScreenForUnboundControls;
+    bool DisplayWarningScreenForUserTrackScanning;
+    int32 DefaultsFadeCounter;
+    bool key_pressed[5];
+    int32 oldMousePosX;
+    int32 oldMousePosY;
+    int32 MouseInBounds;
+    int32 CurrentMouseOption;
+    bool m_bJustEnteredOption;
+    bool m_EditingControlOptions;
+    bool m_DeleteAllBoundControls;
+    bool m_DeleteAllNextDefine;
+    int32 OptionToChange;
+    int32 OptionProcessing;
+    bool CanBeDefined;
+    bool JustExitedRedefine;
+    int CurrentHelperMessage;
+    uint32 TimeToStopPadShaking;
 
 public:
     CMenuManager();

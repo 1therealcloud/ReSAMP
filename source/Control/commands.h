@@ -1,7 +1,4 @@
-// The script commands, libGTASA's DWARF anonymous enum from the original's Control/commands.h (line 22), as Android's
-// commands.h has it. Its values run to 2704 there; this binary's list stops at COMMAND_IS_JAPANESE_VERSION (2637):
-// PC's 2638 is what Android numbers COMMAND_DO_DEBUG_STUFF (2640), so the two Xbox player-2 commands before it and
-// the mobile commands after it aren't in this enum.
+// the script commands, up to COMMAND_IS_JAPANESE_VERSION (2637)
 #pragma once
 
 enum
@@ -2646,8 +2643,7 @@ enum
     COMMAND_IS_JAPANESE_VERSION,
 };
 
-// A script command's argument types (the byte before each argument in the script), the DWARF's anonymous enum
-// (commands.h:3386)
+// a script command's argument types (the byte before each argument in the script)
 enum
 {
     ARGLIST_END,
@@ -2672,6 +2668,5 @@ enum
     ARGLIST_LOCAL_TEXT_LABEL16_ARRAY,
 };
 
-// Android's name for PC's last command, after COMMAND_IS_JAPANESE_VERSION: libGTASA's DWARF numbers it 2640, after the
-// two Xbox player-2 commands PC doesn't have
+// the last command, after COMMAND_IS_JAPANESE_VERSION
 #define COMMAND_DO_DEBUG_STUFF 2638

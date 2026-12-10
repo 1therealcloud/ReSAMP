@@ -49,7 +49,7 @@ public:
     void Draw();
 };
 
-// the reconstruction's class name
+// samp's class name
 typedef CScoreBoard CScoreboard;
 
 extern CScoreBoard* pScoreBoard;

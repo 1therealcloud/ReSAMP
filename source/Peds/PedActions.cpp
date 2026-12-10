@@ -111,7 +111,7 @@ void CPed::SetSkin(int iSkin)
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
             ((CBike*)pVehicle)->m_nBikeFlags.bOnSideStand = bOnSideStand;
     }
-    // sa-mp's CPed::SetModelIndex re-inits the speech entity so the voice follows the skin (0x4e68d0)
+    // sa-mp's CPed::SetModelIndex re-inits the speech entity so the voice follows the skin
     m_PedSpeechAudioEntity.Initialise(this);
 }
 

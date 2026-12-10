@@ -524,8 +524,8 @@ void CAEAudioHardware::ResumeAllSounds()
         RescaleChannelVolumes();
 }
 
-// the original has as many channels as the card has free 3D buffers, if it has 24, up to 64, with 7 kept for smooth
-// fades, or else 48 in software: the mixer's are software ones. The user tracks are scanned first if the menu asks for it
+// 48 software channels, where the original used the card's free 3D buffers; the user tracks are scanned first
+// if the menu asks for it
 bool CAEAudioHardware::Initialise()
 {
     int ScanResult;
@@ -539,11 +539,8 @@ bool CAEAudioHardware::Initialise()
     if (!m_pTrackLoader->Initialise())
         return false;
 
-    // the original's CoInitialize for DirectSound goes: sdl's video init has made this thread a single-threaded
-    // apartment already (WIN_VideoInit), which miniaudio's context then leaves as it is
+    // no CoInitialize: sdl's video init already made this thread a single-threaded apartment
 
-    // the original's primary buffer is 48 kHz stereo 16-bit, with the 3D listener at the origin facing +y with -z up,
-    // and EAX's reverb set up on it
     if (!AEAudioMixer.Initialise(48000))
         return false;
 

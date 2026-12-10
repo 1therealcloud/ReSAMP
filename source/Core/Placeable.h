@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Maths/Maths.h"
@@ -15,7 +14,6 @@ public:
     {
         m_heading = CMaths::ATan2(-m.xy, m.yy);
     }
-    // zeroes: the original's copy in CEntity::GetIsBoundingBoxOnScreen clears all 16 bytes
     CSimpleTransform() : m_translate(0.0f, 0.0f, 0.0f), m_heading(0.0f) {}
     const CVector& GetTranslate() const
     {
@@ -27,7 +25,6 @@ public:
         m_translate.y = y;
         m_translate.z = z;
     }
-    // libGTASA's DWARF declares this (Placeable.h:25); no libGTASA or PC unit defines or calls it
     void SetTranslate(const CVector&);
     CVector& GetTranslate()
     {
@@ -37,8 +34,8 @@ public:
     {
         return m_heading;
     }
-    // the DWARF's (Placeable.h:27), as are CPlaceable's GetReverseHeading and SetPitch and CMatrixLinkList's
-    // GetFirstInList1, GetFirstInList2 and GetLastInList2; nothing here uses them
+    // declared only: nothing uses it (nor CPlaceable's GetReverseHeading and SetPitch, CMatrixLinkList's
+    // GetFirstInList1, GetFirstInList2 and GetLastInList2)
     float GetReverseHeading() const;
     void SetHeading(float heading)
     {
@@ -68,12 +65,11 @@ void TransformPoints(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3
 void TransformVectors(rw::V3d* pResult, int32 num, const CSimpleTransform& t, const rw::V3d* pSource);
 void TransformVectors(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource);
 
-// 0x18 bytes
 class CPlaceable
 {
 public:
-    CSimpleTransform m_transform; // 0x04
-    CMatrix* m_pMat;              // 0x14
+    CSimpleTransform m_transform;
+    CMatrix* m_pMat;
     CPlaceable();
     bool HasFullTransform() const
     {
@@ -84,7 +80,6 @@ public:
     static void InitMatrixArray();
     void AllocateStaticMatrix();
     void RemoveMatrix();
-    // an if and two returns: CProjectileInfo::AddProjectile stores each arm into its local
     float GetHeading() const
     {
         if (m_pMat)
@@ -108,9 +103,7 @@ public:
             return m_pMat->GetUp();
         return m_transform.GetUp();
     }
-    // inline, defined after the class: cheat.cpp emits PC's copy (439a80)
     void SetOrientation(float ax, float ay, float az);
-    // libGTASA's DWARF declares this (Placeable.h:79); no libGTASA or PC unit defines or calls it
     void SetOrientation(const CVector&);
     CVector GetForward() const
     {
@@ -120,12 +113,11 @@ public:
     }
     float GetRoll() const
     {
-        // the original's copies record fRoll in a block and an inlined Magnitude2D (CClouds::Render, Placeable.h:149-153)
         if (m_pMat)
         {
             float fRoll = m_pMat->GetRight().Magnitude2D();
             if (m_pMat->GetUp().z < 0.0f)
-                fRoll *= -1.0f; // Android negates; this build multiplies by -1 (CClouds::Render)
+                fRoll *= -1.0f;
             return CMaths::ATan2(m_pMat->zx, fRoll);
         }
         return 0.0f;
@@ -152,12 +144,11 @@ public:
             m_transform.SetHeading(new_heading);
     }
     void SetPitch(float);
-    // const callers read the matrix without allocating one (CCarEnterExit::IsPlayerToQuitCarEnter)
+    // const callers read the matrix without allocating one
     const CMatrix& GetMatrix() const
     {
         return *m_pMat;
     }
-    // inline, though PC calls an out-of-line copy (5334f0, among Entity.cpp's)
     void TransformIntoWorldSpace(rw::V3d& result, const rw::V3d& vec) const
     {
         if (m_pMat)
@@ -165,7 +156,6 @@ public:
         else
             TransformPoint(result, m_transform, vec);
     }
-    // the other's body written out: the original's copies record the local v, not the two-argument one
     rw::V3d TransformIntoWorldSpace(const rw::V3d& vec) const
     {
         rw::V3d v;
@@ -190,7 +180,6 @@ public:
     }
 };
 
-// defined after the class, as libGTASA's DWARF has them (Placeable.h:127 and 137, the test's rows at column 5)
 inline const CVector& CPlaceable::GetPosition() const
 {
     if (m_pMat)
@@ -205,9 +194,6 @@ inline CVector& CPlaceable::GetPosition()
     return m_transform.GetTranslate();
 }
 
-// after the class and after GetPosition, where libGTASA's DWARF has it (Placeable.h:217). In the class, its call to
-// GetPosition would come before GetPosition's body, so cl 13 would compile it, and every caller, at the end of the unit
-// (#3750: CBike's, CBoat's and CTrain's Teleport come out in the original's place this way)
 inline void CPlaceable::SetOrientation(float ax, float ay, float az)
 {
     if (m_pMat)
@@ -220,15 +206,14 @@ inline void CPlaceable::SetOrientation(float ax, float ay, float az)
         m_transform.SetHeading(az);
 }
 
-// 0x54 bytes
 class CMatrixLink
 {
 public:
-    CMatrix matrix;         // 0x0
-    CPlaceable* pPlaceable; // 0x48
+    CMatrix matrix;
+    CPlaceable* pPlaceable;
 private:
-    CMatrixLink* m_pPrev; // 0x4c
-    CMatrixLink* m_pNext; // 0x50
+    CMatrixLink* m_pPrev;
+    CMatrixLink* m_pNext;
     friend class CMatrixLinkList;
 
 public:
@@ -247,13 +232,13 @@ public:
 class CMatrixLinkList
 {
 public:
-    CMatrixLink m_firstLink1;    // 0x0
-    CMatrixLink m_lastLink1;     // 0x54
-    CMatrixLink m_firstLink2;    // 0xa8
-    CMatrixLink m_lastLink2;     // 0xfc
-    CMatrixLink m_firstFreeLink; // 0x150
-    CMatrixLink m_lastFreeLink;  // 0x1a4
-    CMatrixLink* m_pStore;       // 0x1f8
+    CMatrixLink m_firstLink1;
+    CMatrixLink m_lastLink1;
+    CMatrixLink m_firstLink2;
+    CMatrixLink m_lastLink2;
+    CMatrixLink m_firstFreeLink;
+    CMatrixLink m_lastFreeLink;
+    CMatrixLink* m_pStore;
     CMatrixLinkList()
     {
         m_pStore = NULL;
@@ -265,7 +250,6 @@ public:
     void MoveToFreeList(CMatrixLink* pLink);
     void MoveToList2(CMatrixLink* pLink);
     CMatrixLink* GetFirstInList1();
-    // in the class, where libGTASA's DWARF declares it (Placeable.h:319); Placeable.cpp emits PC's copy (54e8d0)
     CMatrixLink* GetLastInList1()
     {
         return &m_lastLink1;

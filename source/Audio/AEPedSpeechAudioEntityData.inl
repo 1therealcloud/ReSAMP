@@ -1,5 +1,4 @@
-// ModelToVoice's tables (Code/Audio/PC/ModelToVoice.h in the DWARF), from the original's data.
-// Only AEPedSpeechAudioEntity.cpp includes it.
+// ModelToVoice's tables, from the original's data. Only AEPedSpeechAudioEntity.cpp includes it.
 
 char gSpecialPedVoiceNameLookup[45][20] = {
     // clang-format off

@@ -6,7 +6,7 @@
 #define MAX_RESTART_POINTS 10
 
 // how many times farther a restart point counts when it lies in another level than the point searched from
-#define RESTART_OTHER_LEVEL_DIST_MULT 6.0f // real name unknown
+#define RESTART_OTHER_LEVEL_DIST_MULT 6.0f
 
 class CRestart
 {

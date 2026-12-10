@@ -1,4 +1,3 @@
-// PC's layout, 0x308 bytes
 #pragma once
 
 #include "../Maths/Quaternion.h"
@@ -38,7 +37,7 @@ struct UpgradePosnDesc
     int32 parentCompId;
 };
 
-// the atomic ids of a vehicle's parts, as Android has them
+// the atomic ids of a vehicle's parts
 enum VehicleAtomicType
 {
     VEHICLE_ATOMIC_NONE,
@@ -62,7 +61,7 @@ enum VehicleAtomicType
     VEHICLE_ATOMIC_TOP = 32768,
 };
 
-// the positions of a vehicle's upgrades, as Android has them
+// the positions of a vehicle's upgrades
 enum VehicleUpgradePosn
 {
     VEH_UPGRADE_BONNET,
@@ -186,35 +185,34 @@ extern rw::TexDictionary* vehicleTxd;
 class CVehicleModelInfo : public CClumpModelInfo
 {
 private:
-    rw::Material* pCustomPlateMaterial;                  // 0x24
-    char tabCustomPlateText[CARPLATE_TEXT_LENGTH + 1]; // 0x28
-    uint8 nCarplateDesign;                             // 0x31
-    char m_gameName[VEHICLE_GAME_NAME_LENGTH];         // 0x32
-    int32 m_vehicleType;                               // 0x3c
+    rw::Material* pCustomPlateMaterial;
+    char tabCustomPlateText[CARPLATE_TEXT_LENGTH + 1];
+    uint8 nCarplateDesign;
+    char m_gameName[VEHICLE_GAME_NAME_LENGTH];
+    int32 m_vehicleType;
 public:
-    float m_wheelScale;     // 0x40
-    float m_wheelScaleRear; // 0x44
+    float m_wheelScale;
+    float m_wheelScaleRear;
 private:
-    int16 m_wheelId; // 0x48
+    int16 m_wheelId;
 public:
-    int16 m_handlingId; // 0x4a
+    int16 m_handlingId;
 private:
-    int8 m_numDoors;          // 0x4c
-    int8 m_flags;             // 0x4d
-    int8 m_wheelUpgradeClass; // 0x4e
-    uint32 m_compRules;       // 0x50
-    float m_steerAngle;       // 0x54
+    int8 m_numDoors;
+    int8 m_flags;
+    int8 m_wheelUpgradeClass;
+    uint32 m_compRules;
+    float m_steerAngle;
 
 public:
-    // no LOD atomics here, where Android has an array of them after m_pXtraAtomic
     class CVehicleStructure
     {
     public:
-        CVector m_positions[15];                     // 0x0
-        UpgradePosnDesc m_upgrades[18];              // 0xb4
-        rw::Atomic* m_pXtraAtomic[NUM_VEHICLE_EXTRAS]; // 0x2f4
-        int8 m_numXtraAtomics;                       // 0x30c
-        uint32 m_nFlagDamageModelsAvailable;         // 0x310
+        CVector m_positions[15];
+        UpgradePosnDesc m_upgrades[18];
+        rw::Atomic* m_pXtraAtomic[NUM_VEHICLE_EXTRAS];
+        int8 m_numXtraAtomics;
+        uint32 m_nFlagDamageModelsAvailable;
         static CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure>* m_pInfoPool;
         CVehicleStructure();
         ~CVehicleStructure();
@@ -229,18 +227,18 @@ public:
     };
 
 private:
-    CVehicleStructure* m_pStructure; // 0x58
-    // 32 here by what's left for it, where Android has 64. CCarFXRenderer::RemapDirt's loop goes through 16 of them
-    rw::Material* m_aDirtMaterials[32];                                                // 0x05c
-    uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS]; // 0x0dc
-    uint8 m_numPossibleColours;                                                      // 0x0fc
-    uint8 m_lastColUsed;                                                             // 0x0fd
-    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];                                       // 0x0fe
-    int16 m_upgradeModels[18];                                                       // 0x102
-    // texture dictionary slots here, where Android has the textures' names
-    int16 m_remaps[NUM_VEHICLE_REMAPS]; // 0x126
+    CVehicleStructure* m_pStructure;
+    // CCarFXRenderer::RemapDirt's loop goes through 16 of them
+    rw::Material* m_aDirtMaterials[32];
+    uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS];
+    uint8 m_numPossibleColours;
+    uint8 m_lastColUsed;
+    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];
+    int16 m_upgradeModels[18];
+    // texture dictionary slots
+    int16 m_remaps[NUM_VEHICLE_REMAPS];
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
-    char* m_animFileIndex; // 0x130
+    char* m_animFileIndex;
 
     static rw::RGBA ms_vehicleColourTable[NUM_VEHICLE_COLOURS];
     static VehicleDesc ms_vehicleDescs[];

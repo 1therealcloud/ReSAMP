@@ -91,10 +91,6 @@ void CEntity::RegisterReference(CEntity** ppAddress)
         }
     }
 
-    // the list's head copied before the test: with Android's test of pEmptyList itself, the optimiser knows it's set
-    // after each loop's break and threads the breaks past the test into the block (`retarget known` to line 114 in the
-    // logging compiler's blocks lines), so cl saves ebx, esi and edi before the first jne; the original's breaks go to
-    // the test, so its test wasn't the global the breaks test
     pNewRef = CReferences::pEmptyList;
     if (pNewRef)
     {

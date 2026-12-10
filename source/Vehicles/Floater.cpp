@@ -1,4 +1,3 @@
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8537c0-853860, #383)
 #include "Floater.h"
 
 #include "../Audio/AudioEngine.h"
@@ -428,7 +427,6 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle* pVehicle, float fBouyConst, CVecto
 
                 FindWaterLevelNorm(ShipPos, &vecWaterLoc, &WaterLevelStatus, &vecWaterNorm);
 
-                // libGTASA's DWARF lists it before `this`: a function-local static (L665, used on 666)
                 static float MellowNormal = 2.0f;
                 vecWaterNorm = (vecWaterNorm + MellowNormal * CVector(0.0f, 0.0f, 1.0f)) / (MellowNormal + 1.0f);
 
@@ -493,7 +491,6 @@ void cBuoyancy::AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector p
     CVector velocity = pPhysical->m_vecMoveSpeed;
     float velMag = velocity.Magnitude();
 
-    // libGTASA's DWARF lists it before `this`: a function-local static (L882), in .data after MellowNormal (8d3388)
     static float velCap = 0.1f;
     if (velMag > velCap)
     {

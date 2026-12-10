@@ -9,7 +9,7 @@
 #include "color.h"
 
 
-// LittleTest
+// for LittleTest
 #include "../Core/Pad.h"
 
 CActiveSkidmark CSkidmarks::aSkidmarks[NUM_SKIDMARKS];
@@ -68,7 +68,6 @@ void CSkidmarks::Update()
 {
     for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
-        // reads NumPoints through both pSkidmark and aSkidmarks[C]
         CActiveSkidmark* pSkidmark = &aSkidmarks[C];
 
         switch (aSkidmarks[C].Status)
@@ -255,7 +254,6 @@ void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, f
 
                     float Length = CMaths::Sqrt(SideX * SideX + SideY * SideY);
 
-                    // the 1.0f arm first
                     if (Length <= 0.0f)
                     {
                         SideX = 1.0f;

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -8,7 +7,6 @@
 static const uint8 MAX_KEYWORD_LENGTH = 14; // a handling.cfg vehicle name's size (VehicleNames' rows)
 
 // handling.cfg's units
-// 3.6f before 50.0f
 static const float HEADER_CONST_3_6 = 3.6f;
 static const float HEADER_CONST_50 = 50.0f;
 static const float HEADER_CONST_1_50 = 1.0f / HEADER_CONST_50;
@@ -235,7 +233,7 @@ typedef enum
     VT_MAX,
 } tVehicleType;
 
-// handlingMgr.cpp's: handling.cfg's vehicle names
+// defined in handlingMgr.cpp: handling.cfg's vehicle names
 extern char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH];
 
 // cHandlingDataMgr::m_aResistanceTable's indices
@@ -435,7 +433,7 @@ struct tBoatHandlingData
     CVector vecTurnResistance;
 };
 
-#define FIRST_BIKE_HANDLING 162 // the bikes' handling ids follow the cars' (from GetBikePointer's code)
+#define FIRST_BIKE_HANDLING 162 // the bikes' handling ids follow the cars'
 // cHandlingDataMgr's bike, flying and boat data: one entry for each handling id from VT_BIKE to VT_FREEWAY, from
 // VT_SEAPLANE to VT_RCRAIDER and from VT_PREDATOR to VT_SEAPLANE (the seaplane is in both)
 #define NUM_BIKE_HANDLING_DATA 13

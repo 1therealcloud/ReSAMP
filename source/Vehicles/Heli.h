@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "Automobile.h"
@@ -23,21 +22,19 @@ struct HeliSearchLight
 };
 
 // the search lights a frame draws, and the search light's history of its target's place, sampled every
-// HELI_SEARCHLIGHT_SAMPLE_TIME ms. Real names unknown: Android has the literals
+// HELI_SEARCHLIGHT_SAMPLE_TIME ms
 #define MAX_HELI_SEARCHLIGHTS 4
 #define NUM_HELI_SEARCHLIGHT_SAMPLES 6
 #define HELI_SEARCHLIGHT_SAMPLE_TIME 1000
 // the search light: full brightness up to HELI_SEARCHLIGHT_FULL_RANGE from the heli, fading out by
-// HELI_SEARCHLIGHT_MAX_RANGE, and on from HELI_SEARCHLIGHT_ON_HOUR to HELI_SEARCHLIGHT_OFF_HOUR. Real names unknown:
-// Android has the literals
+// HELI_SEARCHLIGHT_MAX_RANGE, and on from HELI_SEARCHLIGHT_ON_HOUR to HELI_SEARCHLIGHT_OFF_HOUR
 #define HELI_SEARCHLIGHT_FULL_RANGE 40.0f
 #define HELI_SEARCHLIGHT_MAX_RANGE 60.0f
 #define HELI_SEARCHLIGHT_ON_HOUR 19
 #define HELI_SEARCHLIGHT_OFF_HOUR 6
 // the rotor's speed (m_aWheelAngularVelocity[1]): it spins up to HELI_ROTOR_MAX_SPEED by HELI_ROTOR_SPIN_UP a frame (an
 // RC heli's by HELI_RC_ROTOR_SPIN_UP), flies from HELI_ROTOR_FLYING_SPEED, slows by HELI_ROTOR_SPIN_DOWN a time step with
-// no one at the controls, and makes its "wooop" between HELI_ROTOR_WOOOP_MIN and HELI_ROTOR_WOOOP_MAX. Real names
-// unknown: Android has the literals
+// no one at the controls, and makes its "wooop" between HELI_ROTOR_WOOOP_MIN and HELI_ROTOR_WOOOP_MAX
 #define HELI_ROTOR_MAX_SPEED 0.22f
 #define HELI_ROTOR_SPIN_UP 0.001f
 #define HELI_RC_ROTOR_SPIN_UP 0.003f
@@ -73,7 +70,7 @@ public:
     float m_crashAndBurnTurnSpeed;                         // 0x9fc
 
     CHeli(int, uint8);
-    // the virtuals are in the order of _ZTV5CHeli
+    // the virtuals are in the original's vtable order
     virtual ~CHeli();
     virtual void ProcessControl();
     virtual void PreRender();
@@ -101,11 +98,10 @@ public:
     static void Pre_SearchLightCone();
     static void Post_SearchLightCone();
     static void RenderAllHeliSearchLights();
-    // libGTASA's DWARF declares this (Heli.h:122); no libGTASA unit defines it. Android's header has this body
     static uint32 GetNumberOfHeliSearchLights()
     {
         return NumberOfSearchLights;
     }
-    // Android has no such function, only PC's label names it. Static: CRenderer::PreRender calls it with nothing in ecx
+    // static: CRenderer::PreRender calls it with no object
     static void SpecialHeliPreRender();
 };

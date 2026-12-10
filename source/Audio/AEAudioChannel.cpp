@@ -7,7 +7,7 @@
 
 #include <stdlib.h>
 
-// a channel of the mixer (AEAudioMixer.h), where the original's is a DirectSound buffer
+// a channel of the mixer (AEAudioMixer.h), in place of the original's DirectSound buffer
 
 int g_numSoundChannelsUsed;
 

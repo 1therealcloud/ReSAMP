@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -12,7 +11,7 @@ typedef struct
     char name[32];
 } Name32_t;
 
-// 0x34 bytes: what BreakableStreamRead reads and copies
+// what BreakableStreamRead reads and copies
 typedef struct
 {
     uint32 version;
@@ -30,7 +29,6 @@ typedef struct
     float* matCols;
 } BreakInfo_t;
 
-// 0x48 bytes
 typedef struct
 {
     rw::V3d m_verts[3];
@@ -38,23 +36,21 @@ typedef struct
     rw::RGBA m_col[3];
 } BreakTri_t;
 
-// 0x74 bytes
 typedef struct
 {
     rw::Matrix m_mat;
-    rw::V3d m_vel;           // 0x40
-    bool m_atRest;         // 0x4c
-    uint16 m_numTris;      // 0x4e
-    BreakTri_t* m_tris;    // 0x50
-    rw::Texture* m_pTexture; // 0x54
-    uint8 m_restAxisId;    // 0x58
-    float m_restHeight;    // 0x5c
-    float m_spinSpeed;     // 0x60
-    rw::V3d m_spinAxis;      // 0x64
-    int32 m_timer;         // 0x70
+    rw::V3d m_vel;
+    bool m_atRest;
+    uint16 m_numTris;
+    BreakTri_t* m_tris;
+    rw::Texture* m_pTexture;
+    uint8 m_restAxisId;
+    float m_restHeight;
+    float m_spinSpeed;
+    rw::V3d m_spinAxis;
+    int32 m_timer;
 } BreakGroup_t;
 
-// 0x20 bytes
 class BreakObject_c
 {
     bool m_smashed;
@@ -82,8 +78,8 @@ public:
     void SetBreakInfo(BreakInfo_t* pInfo, int32 breakStyle);
 };
 
-// BreakManager_c's slots: the objects breaking at once. Real name unknown: Android has the literal
-#define MAX_BREAK_OBJECTS 64 // real name unknown
+// BreakManager_c's slots: the objects breaking at once
+#define MAX_BREAK_OBJECTS 64
 
 class BreakManager_c
 {
@@ -102,11 +98,11 @@ private:
     BreakObject_c* GetFirstFreeSlot();
 };
 
-// BreakManager_c::Add's breakStyle: Android's names
+// BreakManager_c::Add's breakStyle
 #define BREAKSTYLE_GROUPS 0
 #define BREAKSTYLE_SMASH 1
 
-// BreakGroup_t::m_restAxisId, the group's matrix axis along its shortest extent: Android's names
+// BreakGroup_t::m_restAxisId, the group's matrix axis along its shortest extent
 #define BREAK_REST_AXIS_RIGHT 0
 #define BREAK_REST_AXIS_UP 1
 #define BREAK_REST_AXIS_AT 2

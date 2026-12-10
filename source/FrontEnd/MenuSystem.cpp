@@ -1,4 +1,3 @@
-// ahead of AudioEngine.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84ef20)
 #include "menusystem.h"
 
 #include "../Audio/AudioEngine.h"
@@ -18,7 +17,6 @@
 
 #include <string.h>
 
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 int8 CMenuSystem::CurrentMenuInUse;
 bool CMenuSystem::MenuInUse[MAX_NUM_MENUS];
 uint8 CMenuSystem::num_menus_in_use;
@@ -182,8 +180,7 @@ void CMenuSystem::Input(uint8 id)
     }
 }
 
-// Each direction steps once and then keeps stepping while the item is inactive or blank: as a do-while, cl rotates the
-// loop and keeps the item's address in edi, where the original reloads the menu each time
+// each direction steps once and then keeps stepping while the item is inactive or blank
 void CMenuSystem::InputStandardMenu(uint8 id)
 {
     if (CurrentMenuInUse < 0)
@@ -303,8 +300,6 @@ void CMenuSystem::Display(uint8 id, bool selected)
     }
 }
 
-// Android's with PC's scales (the text's 0.52 width, a 0.05 shrinking step) and PC's InsertPlayerControlKeysInString
-// call; the HudColour indexes are PC's (no NEWBLUE).
 void CMenuSystem::DisplayStandardMenu(uint8 id, bool selected)
 {
     uint8 colour_fade = 0;
@@ -479,7 +474,7 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool selected)
 
     if (MenuNumber[id]->border)
     {
-        uint8 adjust_value = MENU_BORDER_EXTRA_HEIGHT; // DWARF: const 50, unused
+        uint8 adjust_value = MENU_BORDER_EXTRA_HEIGHT; // unused
 
         FrontEndMenuManager.DrawWindow(CRect(MenuNumber[id]->x_pos, MenuNumber[id]->y_pos,
                                              MenuNumber[id]->x_pos + MenuNumber[id]->ColumnSize[0] * MenuNumber[id]->TotalColumnsInThisMenu,
@@ -722,7 +717,6 @@ void CMenuSystem::SetActiveMenuItem(uint8 id, int8 item)
     MenuNumber[id]->CurrentSelectedItem = item;
 }
 
-// Android's, with each colour test written the other way round
 void CMenuSystem::FillGridWithCarColours(uint8 id)
 {
     CRGBA TempCarCols[NUM_GRID_CAR_COLOURS];

@@ -5,9 +5,6 @@
 #include "../Core/Camera.h"
 #include "../Core/Physical.h"
 #include "AEStreamingChannel.h"
-// ~CAEFrontendAudioEntity, ~CAEExplosionAudioEntity, ~CAEScriptAudioEntity, ~CAECollisionAudioEntity,
-// ~CAEWeaponAudioEntity and ~CAEGlobalWeaponAudioEntity, then AudioEngine.h's ~CAEPedlessSpeechAudioEntity and
-// ~CAudioEngine. The held constructors come in the same order
 #include "../Core/FileMgr.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"

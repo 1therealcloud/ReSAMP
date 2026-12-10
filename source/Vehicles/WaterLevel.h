@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Collision/ColData.h"
@@ -26,7 +25,7 @@ enum eBeachToy
     BEACHTOY_BEACHTOWEL_ANY,
 };
 
-// The water's texture layers (the _OneLayer renderers' WaterLayer)
+// the water's texture layers (the _OneLayer renderers' WaterLayer)
 enum
 {
     WATERLAYER_MAIN,
@@ -64,7 +63,6 @@ public:
         m_Z = Z;
         m_BigWaves = Big;
         m_SmallWaves = Small;
-        // no casts: libGTASA's WaterLevel.h:112/113 (:20/:22/:28) are this text's columns exactly
         m_FlowX = FlowX * 64.0f;
         m_FlowY = FlowY * 64.0f;
     }
@@ -85,8 +83,6 @@ public:
 
     static CRenPar InterpolateAll(CRenPar Par1, CRenPar Par2, float I)
     {
-        // libGTASA's columns (WaterLevel.h 138-142, inlined in FixVertexOnToLine) give each argument in brackets on a
-        // line of its own, and each product as Par.m * factor
         return CRenPar((Par1.m_Z * (1.0f - I) + Par2.m_Z * I), (Par1.m_BigWaves * (1.0f - I) + Par2.m_BigWaves * I), (Par1.m_SmallWaves * (1.0f - I) + Par2.m_SmallWaves * I),
                        (int8)(Par1.m_FlowX * (1.0f - I) + Par2.m_FlowX * I), (int8)(Par1.m_FlowY * (1.0f - I) + Par2.m_FlowY * I));
     }
@@ -138,32 +134,28 @@ enum
     QUADSTRIS_TRI,
     QUADSTRIS_INDEX,
 };
-// an entry's type above this bit, and its index below it. Real names unknown: Android has the literals
-#define QUADSTRIS_TYPE_SHIFT 14     // real name unknown
-#define QUADSTRIS_INDEX_MASK 0x3fff // real name unknown
+// an entry's type above this bit, and its index below it
+#define QUADSTRIS_TYPE_SHIFT 14
+#define QUADSTRIS_INDEX_MASK 0x3fff
 
 // the water's grid: NUM_WATER_BLOCKS_X x NUM_WATER_BLOCKS_Y blocks of WATER_BLOCK_SIZE units each way, from
 // -WATER_WORLD_EDGE to WATER_WORLD_EDGE (the vertices are clamped to it; the float form the code writes is World.h's
-// WORLD_HALF_SIZE). Real names unknown: Android has the literals
-#define NUM_WATER_BLOCKS_X 12     // real name unknown
-#define NUM_WATER_BLOCKS_Y 12     // real name unknown
-#define WATER_BLOCK_SIZE 500      // real name unknown
-#define WATER_BLOCK_SIZE_F 500.0f // real name unknown
-#define WATER_WORLD_EDGE 3000     // real name unknown: WORLD_HALF_SIZE (World.h) as an integer
+// WORLD_HALF_SIZE)
+#define NUM_WATER_BLOCKS_X 12
+#define NUM_WATER_BLOCKS_Y 12
+#define WATER_BLOCK_SIZE 500
+#define WATER_BLOCK_SIZE_F 500.0f
+#define WATER_WORLD_EDGE 3000     // WORLD_HALF_SIZE (World.h) as an integer
 // CWaterLevel's arrays: the water.dat triangles, quads and their vertices, the blocks' shared list of quads and
-// triangles, the blocks outside the world drawn this frame, and the water fog's patches. Real names unknown: Android has
-// the literals
-#define NUM_WATER_TRIANGLES 6             // real name unknown
-#define NUM_WATER_QUADS 301               // real name unknown
-#define NUM_WATER_VERTICES 1021           // real name unknown
-#define WATER_QUADSTRIS_LIST_SIZE 700     // real name unknown
-#define MAX_WATER_BLOCKS_OUTSIDE_WORLD 70 // real name unknown
-#define MAX_WATER_FOG 70                  // real name unknown
-// the sea bed is drawn this far below 0 (water above World.h's WORLD_INTERIOR_MIN_Z is an interior's). Real name
-// unknown: Android has the literal
-#define WATER_SEABED_DEPTH 70.0f // real name unknown
-// CreateBeachToy's toys are temporary objects that last this long (in milliseconds, 12 hours). Real name unknown:
-// Android has the literal
+// triangles, the blocks outside the world drawn this frame, and the water fog's patches
+#define NUM_WATER_TRIANGLES 6
+#define NUM_WATER_QUADS 301
+#define NUM_WATER_VERTICES 1021
+#define WATER_QUADSTRIS_LIST_SIZE 700
+#define MAX_WATER_BLOCKS_OUTSIDE_WORLD 70
+#define MAX_WATER_FOG 70
+// the sea bed is drawn this far below 0 (water above World.h's WORLD_INTERIOR_MIN_Z is an interior's)
+#define WATER_SEABED_DEPTH 70.0f
 
 class CWaterLevel
 {
@@ -190,7 +182,7 @@ public:
     static bool m_bWaterFogScript;
     static int32 m_WaterFogDensity;
     static float m_fWaterFogHeight;
-    // Android's are CRGBAs, but PC's hold their colours as static data, which CRGBA's out-of-line constructor can't give
+    // rw::RGBA rather than CRGBA, so the colours are static data with no constructor call
     static rw::RGBA m_WaterFogCol;
     static rw::RGBA m_WaterFogInsideCol;
     static float m_fWaterFogInsideFadeSpeed;
@@ -204,7 +196,7 @@ public:
     };
     static CWaterLevel::waterFog ms_WaterFog;
     static void WaterLevelInitialise();
-    // libGTASA's DWARF declares this (WaterLevel.h:285); no libGTASA unit defines it: a payment (#3499)
+    // declared but never defined
     static void FixBadVertexSeams();
     static void FillQuadsAndTrianglesList();
     static void AddToQuadsAndTrianglesList(int32 BlockX, int32 BlockY, int32 Element, uint32 Type);
@@ -252,8 +244,7 @@ public:
                                   float& fWakeZ);
     static void RenderAndEmptyRenderBuffer();
     static void HandleBeachToysStuff();
-    // libGTASA's DWARF declares this (WaterLevel.h:358, Android's text); no libGTASA unit defines it: Camera.cpp's
-    // payment under the precompiled header (carai)
+    // declared but never defined
     static CObject* CreateSeaLifeForms(const CVector&, uint16, int32);
     static bool GetGroundLevel(const CVector& pos, float* groundZ, ColData* pColData, float H);
     static bool GetWaterDepth(const CVector& pos, float* pWaterDepth, float* pWaterZ, float* pGroundZ);
@@ -265,5 +256,5 @@ public:
     }
 };
 
-// WaterLevel.cpp's (C linkage, as WaterLevel.cpp defines it): gpWaterTex's raster, which the boats draw with
+// defined in WaterLevel.cpp (C linkage): gpWaterTex's raster, which the boats draw with
 extern "C" rw::Raster* gpWaterRaster;

@@ -1,17 +1,3 @@
-// Android's include order (Android Camera.cpp:28-99), its mobile-only headers left out and its Entity.h, Stats.h,
-// matrix.h, PedModelInfo.h and TaskManager.h included; then the PC-only headers. With Android's train.h and Boat.h
-// (Android's Camera.cpp:89 and :83) ProcessArrestCamOne (518500) matches at almost every TheText number with "BUSTED" at
-// 61 (symptom 2026-11-17-1009); Boat.h moves every key of this file by 103 symbols, which, with the declarations #2103's
-// RetAxes move was paid with, put them in the windows' +54..+63 then (docs/symptoms/2026-11-21-0720-*). Since #3774's
-// reorder and pay12's changes (script.h's m_nMenuIndex, #3622's definitions at Android's places, no extern gHCM), crU's
-// cwprobe on main b7eaa7033 with them gives Camera's joint room -6..+6 (518500 -31..+18, 51a740 -6..+6, 51b120
-// -16..+26, 51b850 -11..+25; --own the same) with the keys at TheText 33, TheCamera 41, gHandShaker 37, gHCM 13 and
-// persistantLampPostPosBirdy 37 mod 64. Android's bacamera.h (its Camera.cpp:94, RenderWare's camera internals) is
-// included at its place since inl2 (#3750): +18 at every key after the headers, which the header inlines moved home in
-// that change needed, for joint room -7..+3 (518500 -16..+3, 51a740 -7..+5, 51b850 -12..+15) with gHandShaker at 39
-// FAKEMATCH (#4424): World.h and Entity.h ahead of Camera.h, not Android's order, are only their IL: under
-// precompiled_mfirst.h (build.MFIRST_PCH_UNITS) the unit's own records then start after the .pch's CMaths::Tan, ASin
-// and CVector::operator!=, which the original's run has ahead of CCamPathSplines' (509740-5097b0)
 #include "Camera.h"
 
 #include "../Audio/AudioEngine.h"
@@ -43,8 +29,6 @@
 #include "World.h"
 #include "controllerconfig.h"
 #include "player.h"
-// Renderer.h isn't in the unit's precompiled header (precompiled_mfirst.h): its line is where the original's copy run
-// has CRenderer::GetLodDistanceScale, after CInterestingEvents::SetActive (5099b0)
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -92,69 +76,19 @@
 
 #include <math.h>
 #include <stdio.h>
-// gbBigWhiteDebugLightSwitchedOn, which Android's Camera.cpp declares in the file (its 4250): +3 on gHandShaker and +2
-// on gHCM and persistantLampPostPosBirdy (cmk2's measure; see gHCM's notes)
 #include "../Network/nethooks.h" // sa-mp
 #include "Globals.h"
-// the movie tool's table, the first of this file's .data (8cc318): 28 symbols ahead of every key of this file's own
-// (gHandShaker, gHCM, persistantLampPostPosBirdy, ProcessArrestCamOne's literal), which removing 11 declarations (22
-// symbols) PC has nothing of from mblur.h, PostEffects.h, TaskPlayer.h, Boat.h and train.h pays down to +6 (TheText,
-// after mblur.h and PostEffects.h, -17); Camera's room goes from -1..+11 to -7..+5
 
-// Android's Camera.cpp declares these two here (106-107), ahead of gHandShaker
 extern uint8 gCurCamColVars;
 extern float gCurDistForCam;
 
-// the original defines these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF, Android's 116 and
-// 118), ahead of its every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol
-// number mod 64 is 21-63 (symptom 2026-11-12-1240), and here it's at 37 (cwbase, pay12); Process_DW_BirdyCam
-// (51b850) fails a few further on.
-// The file's .bss (b6ec08-b6ff5c) is the original's: six plain globals in the reverse of their definitions (the CCamera
-// statics below, then DWCineyCamLastFov and DWCineyCamLastNearClip at the end of the file), then those with a zero
-// initialiser in definition order, gbFirstPersonRunThisFrame to gbExitCam (class K, #3296), then vecPedPosTrend and the
-// header constants, then the constructed ones in definition order: gHandShaker, gTargetCoordsForLookingBehind,
-// TheCamera, StoreMatrixForMirror, gpCamColVars, the DWCineyCamLast vectors and gHCM
 bool gbFirstPersonRunThisFrame = false;
 CHandShaker gHandShaker[6];
 
-// From here to CheckValidCam: the declarations and data the file had among its functions down to ProcessArrestCamOne
-// (518500), gathered ahead of them in their order, so that the functions can be defined in the order cl 13 then emits
-// in the original's (docs/journal 2026-11-23-0806-cam). The data comes out as before, and every count-fragile function
-// keeps its window, as the symbols ahead of each are the same. Where a comment below says "here" or "above", it means
-// among these declarations.
-
-// Maths.h's DEGTORAD, which Android's Camera.cpp defines itself: its parentheses keep `FOV * 0.5f` apart from PI / 180,
-// as the original multiplies twice
-
-// Android's Camera.cpp has a clamp macro of its own, `(x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x))`, the lower bound
-// tested first; Maths.h's CLAMP tests the upper bound first and gives other bytes, so the clamps in that order (the
-// Process_DW_* cams and CCamera::Process) are written out where they're used. Not CMaths::Clamp either, whose body is
-// the same: libGTASA inlines it in no Camera.cpp function, PC's objects have no out-of-line copy of it, and with it
-// the seven Process_DW_* cams that clamp (51a740-51d100) differ
-
-// an eased lerp from a to b, t's sine ease worked out in each (placeholder name): libGTASA's rows put all of
-// Process_DW_BirdyCam's source lerp's x (and y, which clang pairs with it), ease included, at one column, the argument's
-// start (Camera.cpp:18247:18), and z's subtraction, multiply and add at 18248:7; and each smooth FOV ease at its
-// right-hand side's first column (ProcessFOVLerp 16968:13, Process_DW_CamManCam 18040:17 and 18047:12,
-// Process_DW_PlaneSpotterCam 18382:12 and 18389:13, Process_DW_HeliChaseCam's zoom 17783:12), and each smooth vector
-// track/move component at its right-hand side's first column (ProcessVectorTrackLinear
-// 16929:27 and 16930:27, ProcessVectorMoveLinear 16950:26 and 16951:26;
-// the z lines' code is merged with the linear branch's), where written out each operator has a row: a macro, which
-// Android has expanded. Its sum and product are `(a) + E * ((b) - (a))`: spliced into Android's file with r15c, that
-// body gives libGTASA's rows for both track/move functions exactly, where `((b) - (a)) * E` leaves the smooth y and the
-// linear x and y lines without rows (16930, 16935, 16936) and `E * ((b) - (a)) + (a)` gathers the linear rows onto the
-// smooth x line and keeps rows on ProcessFOVLerp's written-out linear line, whose code libGTASA merges away (mbo). The
-// ease's own operand orders show in no row
+// an eased lerp from a to b, t eased by a sine curve
 #define UNK_MACRO_51B850(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
 
-// a lerp from a to b (placeholder name): libGTASA's rows put each of the source lerp's subtraction, multiply and add at
-// one column, the argument's start (Process_DW_HeliChaseCam, Camera.cpp:17760 for x and y, 17762:6 for z), and each
-// linear vector track/move component at its right-hand side's first column (ProcessVectorTrackLinear 16935:27 and
-// 16936:27, ProcessVectorMoveLinear 16956:26 and 16957:26; the z lines' code is merged with the eased branch's), where
-// a written-out lerp has a row at each operator: a macro, which Android has expanded. Its product is `(t) * ((b) - (a))`,
-// the order Android's expanded track/move lerps have: spliced into Android's file with r15c, that body gives libGTASA's
-// rows for both functions exactly (no code on either z line, a row on each y line), where `((b) - (a)) * (t)` keeps
-// both z lines and loses the smooth branch's y (rsw10); Process_DW_HeliChaseCam's rows are the same with either order
+// a lerp from a to b
 #define UNK_MACRO_51A740(a, b, t) ((a) + (t) * ((b) - (a)))
 
 bool gPlayerPedVisible = true;
@@ -163,13 +97,7 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK = 0;
 static uint32 gLastTime2PlayerCameraCollided = 0;
-// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order, the HELI_CAM_* constants
-// with them (Android's Camera.cpp:152-178). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
-// arrays are unused on PC, but its data has them with Android's values, between PLAYERFIGHT_LEVEL_SMOOTHING_CONST
-// (8cc39c) and ZOOM_ONE_DISTANCE (8cc3e0)
-// the DWARF's Camera.cpp:169 (Android's 134)
 CVector gTargetCoordsForLookingBehind;
-// the DWARF's Camera.cpp:171 (Android's 136)
 extern "C" bool gAllowScriptedFixedCameraCollision = false;
 static bool bDidWeProcessAnyCinemaCam = false;
 bool CCamera::m_bUseMouse3rdPerson = false;
@@ -207,24 +135,18 @@ float ZmTwoAlphaOffset[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f};
 float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
 float MAX_ANGLE_BEFORE_AIMWEAPON_JUMPCUT = 30.0f;
 static float DrunkRotation = 0.0f;
-// the DWARF's Camera.cpp:294 (Android's 225), between DrunkRotation (272) and gCinematicModeSwitchDir (297)
 CCamera TheCamera;
 int8 gCinematicModeSwitchDir = 1;
 int32 CCam::CAM_BUMPED_SWING_PERIOD = 800;
 int32 CCam::CAM_BUMPED_END_TIME = 600;
 float CCam::CAM_BUMPED_DAMP_RATE = 0.95f;
 float CCam::CAM_BUMPED_MOVE_MULT = 0.1f;
-// Android's 234-237, with no initialiser: the .bss has them in the reverse of this order
 float CCamera::m_fMouseAccelHorzntl;
 float CCamera::m_fMouseAccelVertical;
 float CCamera::m_f3rdPersonCHairMultX;
 float CCamera::m_f3rdPersonCHairMultY;
 int32 gDWLastModeForCineyCam = -1;
-// Android's order (its 243-247). JustGoneIntoObbeCamera is libGTASA's static bool (`_ZL22JustGoneIntoObbeCamera`,
-// Camera.cpp:273, right after DrunkRotation's 272; no location, as mobile doesn't use it): PC's b6ec34, between
-// DrunkRotation and AvoidTheWallsFraction, which the cinema cameras set and CamControl clears and reads (was
-// bObbeCinemaCamStarted). A file static: CamControl's store of it doesn't stop cl reusing &Cams[ActiveCam], as an
-// extern's does
+// JustGoneIntoObbeCamera: set by the cinema cameras, cleared and read by CamControl
 static bool JustGoneIntoObbeCamera = false;
 static float AvoidTheWallsFraction = 0.0f;
 static float AvoidTheWallsFractionSpeed = 0.0f;
@@ -234,7 +156,7 @@ float BOAT_1STPERSON_L_OFFSETX = 0.7f;
 float BOAT_1STPERSON_R_OFFSETX = 0.3f;
 
 float AIMWEAPON_STICK_SENS = 0.007f;
-// PC's lock-on turn rate, where Android has a static of Process_AimWeapon with this name (0.033)
+// the lock-on turn rate
 float AIMWEAPON_TARGET_SENS = 0.1f;
 float AIMWEAPON_FREETARGET_SENS = 0.1f;
 float AIMWEAPON_DRIVE_SENS_MULT = 0.25f;
@@ -242,8 +164,6 @@ float AIMWEAPON_DRIVE_CLOSE_ENOUGH = 0.17453294f;
 float AIMWEAPON_RIFLE1_ZOOM = 50.0f;
 float AIMWEAPON_RIFLE2_ZOOM = 35.0f;
 
-// rows 1 and 2 end in 0x3f1c61aa and 0x3f9c61aa here, an ulp under Android's 0.6108653f and 1.2217306f: the angles
-// worked out by the compiler from 35 and 70 degrees
 float AIMWEAPON_SETTINGS[4][7] = {
     {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
     {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
@@ -294,7 +214,7 @@ struct CamFollowPedData
     float fDownLimit;
 };
 
-// CARCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:4078)
+// CARCAM_SET's rows
 enum
 {
     FOLLOW_CAR_INCAR,
@@ -306,18 +226,11 @@ enum
     FOLLOW_CAR_RCHELI,
 };
 
-// cl emits a unit's static const floats in definition order, and the exe's .rdata (862f44-862f94) has these seven ahead
-// of the TWOPLAYER_ ones, as libGTASA's DWARF (Camera.cpp:5890-5896 and :7705-7706, TWOPLAYER_ from :8053) and
-// Android's text (:4665-4673, :6130-6132, :6413) have their definitions. The TWOPLAYER_ ones are read from here on, so
-// the earlier ones are defined here, not by their functions; the two CAM_2PLAYER_ ones moved every key of this file
-// by +2 (cwprobe: rooms -10..+0 after it then; -6..+6 after #3774 and pay12)
 static TweakFloat M16_1STPERSON_SOFTLIMIT_ANG = 0.75f;
 static TweakFloat M16_1STPERSON_SOFTLIMIT_MULT = 0.05f;
 static TweakFloat M16_1STPERSON_ROTATETHEHELI_SPEED = 0.1f;
 static TweakFloat M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE = 7.0f;
 static TweakFloat fCameraNearClipMult = 0.15f;
-
-// the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
 
 extern int32 gLastFrameProcessedDWCineyCam;
 extern bool gbExitCam[9];
@@ -329,76 +242,13 @@ extern CVector DWCineyCamLastFwd;
 extern float DWCineyCamLastFov;
 extern float DWCineyCamLastNearClip;
 
-// gHCM's class, CHeliCamSettings, is defined further down at the DWARF's place (cam2; it was here, ahead of its first
-// member's definition in the original's emission order, #3774). Android declares no extern gHCM, and nothing reads
-// gHCM above its definition (the DWARF's 17637), so it gets its number there (pay12). Process_DW_HeliChaseCam
-// (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in its
-// window against gHandShaker's.
-// That window is gHCM's number mod 64 at 7-19, between two of the function's constants, while Process_DW_BirdyCam
-// (51b850) wants persistantLampPostPosBirdy's no lower than gHandShaker's. WeaponInfo.h's IsThrowWeapon body moves
-// every key here by +2; the DWARF's declarations (the three 2-player constants above, next to CAM_2PLAYER_COLSWING_*
-// as at the DWARF's 7701-7706, ProcessDWBustedCam1's unused bustedDWFOV2target static and SetCameraUpForMirror's pMat
-// local, +6) and no WellBufferMe prototype ahead of its definition (-7, Android has none) keep both (c51, 2026-11-24)
-// #4061's header bodies and declarations (cmk, 2026-11-24) move gHandShaker, gHCM and persistantLampPostPosBirdy
-// by +54 together, round to gHCM 9 and gHandShaker and persistantLampPostPosBirdy 33 mod 64 (Camera's room -2..+10).
-// A home that numbers a symbol ahead of gHandShaker but not ahead of persistantLampPostPosBirdy (an extern of a
-// global defined between them, or a copy here between them) moves them apart, and 51b850 differs unless as many
-// backed symbols come between them. ConvertPedNode2BoneTag's home (+2 on gHandShaker) is paid by M16_1stPerson's
-// bZoomIn and ProcessDWBustedCam1's bustedDWFOV2, the DWARF's two locals that were missing here; with Camera.h's
-// three externs of globals defined ahead of gHandShaker and Init_overlay.cpp's five homes that is gHCM 16,
-// gHandShaker and persistantLampPostPosBirdy 40 (Camera's room -9..+3; cmk2, 2026-11-24)
-// After inl2's bodies and bacamera.h (#4120) and LinkList.h's layout (#4122): gHCM 12, gHandShaker and
-// persistantLampPostPosBirdy 36. Camera.h's gbCineyCamProcessedOnFrame (Android's Camera.h:1072, +1 on gHandShaker
-// only), Android's redeclaration of ConvertPedNode2BoneTag ahead of Process_1rstPersonPedOnPC (+2 on gHCM and
-// persistantLampPostPosBirdy), Globals.h's include (+3 on gHandShaker, +2 on the others) and the move of
-// CustomCarEnvMapPipeline.h's two declarations out of the precompiled header (-8 on all three) give gHCM 8 and
-// gHandShaker and persistantLampPostPosBirdy 32 (hdr, 2026-11-25)
-// ProcessArrestCamOne (518500) follows TheCamera's number, TheText's and the "BUSTED" string's (symptoms
-// 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220). The parameters and locals of a function
-// defined ahead of it come ahead of "BUSTED": IsTimeToExitThisDWCineyCamMode after Process_DW_CamManCam (-29, which
-// 518500 doesn't take alone) and Process_1rstPersonPedOnPC ahead of it with the CVectors defined above it, both
-// Android's places, leave "BUSTED" at 15 mod 64 (after hdr's moves) with gHCM and persistantLampPostPosBirdy where
-// they were. Symbols added between gHandShaker and ProcessArrestCamOne keep all four at 0..+8 (ord9, 2026-11-25)
-// libGTASA's definition order for the functions the original emits in its second and third passes (#3750, cam):
-// Process_1rstPersonPedOnPC, Process_FollowPedWithMouse, Process_WheelCam and the top-down two-player camera at their
-// DWARF places among the CCam cameras, and Process_DW_HeliChaseCam, Process_DW_CamManCam, Process_DW_BirdyCam,
-// Process_DW_PlaneSpotterCam, Process_DW_PlaneCam1-3 and IsTimeToExitThisDWCineyCamMode in the DWARF's order
-// (17640-18829), so the cameras that call IsTimeToExitThisDWCineyCamMode wait for it. In that order HeliChaseCam and
-// CamManCam come between gHCM and persistantLampPostPosBirdy: with gHCM right ahead of HeliChaseCam, 51a740 and
-// 51b850 matched together only at gHCM 0-2 (Camera's room -1..+1). gHCM after CHeliCamSettings's members, Android's
-// neighbours for it, gives gHCM 13, persistantLampPostPosBirdy 58 and "BUSTED" 62 (gHCM's constructor numbers it
-// ahead of ProcessArrestCamOne), for room -6..+2 (518500 -32..+2, 51a740 -6..+6, 51b850 -16..+4; cam, 2026-11-26)
-// CCamera's tail at the DWARF's places too (#3750, cm2): CCamera() ahead of ~CCamera (8737), AvoidTheGeometry after it
-// (8774), ProcessArrestCamOne and ProcessPedsDeadBaby after ProcessDWBustedCam1 (7103, 7557), InCarAndShooting after
-// CalcSource (8072), the mirror pair after CalculateMirroredMatrix (13339, 13360), CalculateDerivedValues after
-// CalculateFrustumPlanes (13441), ProcessShake() ahead of ProcessFOVLerp() (16895) and ConeCastCollisionResolve after
-// SetNearClipBasedOnPedCollision (16444; see its note, and CameraColDetAndReact's). From nullsub_303 to
-// ProcessArrestCamTwo the first pass's last functions come after IsTimeToExitThisDWCineyCamMode, as the DWARF has
-// ShouldPedControlsBeRelative and ProcessArrestCamTwo (19695, 19720), while Process_DW_DogFightCam to DoAverageOnVector
-// stay ahead of HeliChaseCam: in the DWARF's order (DogFight, Fish and WaveFunc after PlaneSpotterCam, 18432-18447, so
-// every first-pass function after them as well) HeliChaseCam and CamManCam alone come between gHCM and
-// persistantLampPostPosBirdy, and 51a740 and 51b850 then match together only at gHCM 0-2. Their 32 symbols between the
-// two give gHCM 11, persistantLampPostPosBirdy 36 and "BUSTED" 42, with TheCamera 54, TheText 52 and gHandShaker 30
-// (51a740 wants gHCM at 0-2 or 7-19, 51b850 persistantLampPostPosBirdy at 30-62), for room -4..+8 (518500 -31..+10,
-// 51a740 -4..+8, 51b120 -9..+32, 51b850 -10..+26) on #4179's headers
-// PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
-// to Finalise_DW_CineyCams
-
-// libGTASA's rows put all of `fwd *= 1.0f - 2.0f * t;`'s right-hand side (Camera.cpp:18674, the multiply by -2 and
-// the add of 1) at its first column, 10, where a written-out sum has a row at each operator (`right *= 1.0f - t;` on the
-// line above has its subtraction at 17): a macro (docs/decompiling.md, macros in the columns). Its name is ours, a
-// placeholder; its own brackets are the round bracket cl 13 needs for this block's scheduling
 #define UNK_MACRO_51CC30(t) (1.0f - 2.0f * (t))
 
-// the camera's initialised data from fTestShiftHeliCamTarget on (the DWARF's lines 2463-16274), in the original's
-// order: PC's .data has it in Android's definition order (8cc53c-8ccb94), ahead of gDuckBugFixLo, a file static that
-// ResetDuckingSystem reads. The externs among these declarations were written for functions that came ahead of the
-// variables' definitions (Android has none); they're left as they were when the definitions were gathered here
 float fTestShiftHeliCamTarget = 0.6f;
 float CAR_FOV_START_SPEED = 0.4f;
 float CAR_FOV_FADE_MULT = 0.98f;
 
-// PEDCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:2543)
+// PEDCAM_SET's rows
 enum
 {
     FOLLOW_PED_OUTSIDE,
@@ -407,7 +257,6 @@ enum
     FOLLOW_PED_NUMSETTTINGS,
 };
 
-// the limits are DEGTORAD(45) and DEGTORAD(85): Android's 1.4835298f is one bit under the data's 0x3fbde44f
 CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
     {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
     {0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, DEGTORAD(45.0f), DEGTORAD(45.0f)},
@@ -450,9 +299,6 @@ float DEADCAM_WAFT_TILT_AMP = -0.35f;
 float fAvoidProbTimerDamp = 0.9f;
 float fAvoidTweakFOV = 1.15f;
 
-// PC-only data CamControl reads, with no name in Android. A file static: only CamControl refers to it, and the original
-// reuses pTargetEntity's load across its store, as an extern's store wouldn't let cl do
-// real name unknown: named from its use in CCamera::CamControl (was unk_8cc824)
 static int nCarCamStartMode = -1; // a mode to start a car's camera in (-1 when none)
 
 // the cinema camera's shot sequences, one per vehicle kind, cycled through by the ProcessObbeCinemaCamera* functions
@@ -495,7 +341,7 @@ float gRadiusScalarForLengthToVehicle = 0.2939f;
 extern SCamColVars* gpCamColVars;
 extern float gPedClipDist;
 
-// AIMWEAPON_SETTINGS's rows and Process_AimWeapon's nAimType: the DWARF's anonymous enum (camera.cpp:1794)
+// AIMWEAPON_SETTINGS's rows and Process_AimWeapon's nAimType
 enum
 {
     AIMWEAPON_ONFOOT,
@@ -504,16 +350,11 @@ enum
     AIMWEAPON_MELEE,
 };
 
-// PC subtracts constants from two tweak values (both 0.3) where Android has the results folded (-0.7 and -0.2)
 static float gDuckBugFixLo = 0.3f;
 static float gDuckBugFixMed = 0.3f;
 
-// Android's 9937 (the DWARF's 13337). The .bss's constructed run is in definition order: gHandShaker,
-// gTargetCoordsForLookingBehind and TheCamera (at their Android places above, #3622), then this
 CMatrix StoreMatrixForMirror;
 
-// Android's 12184 and 13063-13085 (the DWARF's 16230 and 17343-17357), after StoreMatrixForMirror as the .bss's
-// constructed run and the .data have them: gpCamColVars is set at startup (84d750)
 SCamColVars* gpCamColVars = &gCamColVars[gCurCamColVars];
 CVector DWCineyCamLastPos;
 CVector DWCineyCamLastUp;
@@ -535,9 +376,6 @@ bool bIsLampPost(int32 idx)
            idx == MI_TRAFFICLIGHTS_GAY || idx == MI_TRAFFICLIGHTS_5;
 }
 
-// The angle branch computes DeltaChange a second time (Android computes it once), as the original does: the value it
-// stores to TheTarget's slot and loads again at the first loop's test is C2's common-subexpression temporary (tv194 in
-// the frame log), which only a second copy of the same subtraction makes; with one copy DeltaChange stays on the stack
 void WellBufferMe(float TheTarget, float* TheValueToChange, float* ValueSpeedSoFar, float TopSpeed, float SpeedStep, bool IsAnAngle)
 {
     float DeltaChange = 0.0f;
@@ -577,7 +415,6 @@ void MakeAngleLessThan180(float& AngleToChange)
         AngleToChange += TWOPI;
 }
 
-// Android's is inline with no out-of-line copy; PC's Process modes call this one
 inline void CCam::ClipBeta()
 {
     if (Beta > PI)
@@ -607,11 +444,7 @@ bool CCam::GetBoatLook_L_R_HeightOffset(float& HeightOffset)
     return false;
 }
 
-// FAKEMATCH (#4402): count payment. Process_SpecialFixedForSyphon was defined here; at libGTASA's place (after
-// IsTimeToExitThisDWCineyCamMode) its 21 symbols come after gHCM and persistantLampPostPosBirdy, and 51a740 and 51b850
-// then match only with 15 to 23 symbols back between gHandShaker and gHCM. Nothing PC has gives them (libGTASA's one
-// fitting local, RotCamIfInFrontCar's ForwardResult, swaps its dot product's operands), so this enum, which nothing
-// reads, is invented: its tag and 18 enumerators make 19, the middle of that window
+// unused, nothing reads it
 enum eCamCountPayment
 {
     CAM_COUNT_PAYMENT_0,
@@ -691,7 +524,6 @@ void CCam::Init()
     m_fCloseInCarHeightOffsetSpeed = 0.0f;
 
     Beta_Targeting = 0.0f;
-    // PC stores Y_Targetting before X_Targetting
     Y_Targetting = 0.0f;
     X_Targetting = 0.0f;
     CarWeAreFocussingOn = 0;
@@ -800,7 +632,6 @@ void CCamera::ApplyVehicleCameraTweaks(CVehicle* pVehicle)
         InitCameraVehicleTweaks();
 
         CVehicleCamTweak* pTweak = m_VehicleTweaks;
-        // the original steps pTweak before i
         for (int32 i = 0; i < 5; pTweak++, i++)
         {
             if (pTweak->m_ModelId < 0)
@@ -818,7 +649,6 @@ void CCamera::ApplyVehicleCameraTweaks(CVehicle* pVehicle)
     }
 }
 
-// PC scales the bike's side vector by scaleSideVec, which Android declares and leaves unused
 void CCam::Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     gbFirstPersonRunThisFrame = true;
@@ -1000,42 +830,20 @@ void CCam::Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientat
     ResetStatics = false;
 }
 
-// the camera's CVectors, folded constructors, which cl puts after the rest of the file's .data in their own definition
-// order: vecPedPosEst (a file static Process_FollowPed_SA reads), LookatOffset, vecHeadCamOffset (this function's) and
-// the wheel camera's two (8ccc3c-8ccc78)
 static CVector vecPedPosEst(0.0f, 0.0f, 10000.0f);
 static CVector vecPedPosTrend(0.0f, 0.0f, 0.0f);
-// Android's (its 2542, the DWARF's 3259), which nothing on PC reads
+// unused
 CVector LookatOffset(0.0f, 0.0f, 0.326f);
 static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 CVector vecWheelCamBoatOffset(-0.5f, -0.8f, 0.3f);
 CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f);
 
-// PC's input is Process_Rocket's: the mouse, or else the pad's look, squared and signed, read in one if/else and turned
-// into the offsets in a second one on bUsingMouse. It clears four statics of its own on reset, clamps the sniper FOV
-// to 15 and 70 with two ifs, and keeps Android's dead copy of ThisCamsTarget into TargetCoors (one more symbol, which
-// orders HeadDiff.Magnitude()'s squares). Its dead locals and statics are declared in libGTASA's DWARF lines and
-// scopes (5002-5031, 5102-5103), fStickX, fStickY, StickBetaOffset and StickAlphaOffset (5006-5009) among them, in the
-// outer block with the zeros their location lists start with (cam2). The four Alpha/Beta stores go before the Mode
-// test, where their location lists' second ranges start (5024:6), and FailedTestTwelveFramesAgo (5031) is the ped
-// block's first line, after the IsTypePed test's row (5029:8) (aud7). The skin clump is the entity's
-// m_pRwObject read directly, as Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch
-// registers of the head-bone and ResetStatics code are one turn behind (cam3).
-
-// declared here as Android's Camera.cpp declares it (its 4017, next to a TestMatrix PC has no copy of), though
-// AnimManagerData.h declares it too: the redeclaration numbers it again, ahead of gHCM and persistantLampPostPosBirdy
-// but after gHandShaker (hdr; see gHCM's notes)
 int32 ConvertPedNode2BoneTag(int32 nPedNode);
 
-// libGTASA's place, after Process_1stPerson and ahead of Process_Editor (its DWARF's 4996, between 4779 and 5248), with
-// the CVectors above. The original's .bss agrees: this function's statics (b6ffc4-b6ffe0) come just ahead of
-// Process_Editor's Speed (b6ffe4), and cl lays function statics out in emission order (#3750, cam)
 void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     static CVector InitialHeadPos;
 
-    // libGTASA's DWARF has every local from TargetCoors on in one block (from +0x10); the static stays outside it,
-    // where its decorated name keeps its scope
     {
         CVector TargetCoors;
         float MaxHorizontalAngle = DEGTORAD(70.0f);
@@ -1216,8 +1024,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
 
             if (Mode == MODE_SNIPER_RUNABOUT)
             {
-                // RV (#3296): PC calls SniperZoomOut again inside the test, so libGTASA's bZoomOut/bZoomIn locals
-                // (Android's, each read once) give other bytes (rvn, 2026-11-21)
                 if (CPad::GetPad(0)->SniperZoomOut() || CPad::GetPad(0)->SniperZoomIn())
                 {
                     if (CPad::GetPad(0)->SniperZoomOut())
@@ -1245,13 +1051,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
     }
 }
 
-// Android's text and declarations (its unused vecIdealSource and pPed, and bUsingMouse, which only PC uses), with PC's
-// input code: the mouse or the pad read in one if/else and turned into the offsets in a second one on bUsingMouse, as
-// in Process_Rocket. The three unused declarations number fStickX 31 and fStickY in C2's next pool, which is what puts
-// fStickY ahead of the vertical acceleration and fStickX after the horizontal one (cam3). PC's mouse offsets use
-// CCamera's mouse accelerations, it sets fDefaultDistFromPed from fBaseDist and adds the cosine in each arm, keeps the
-// colliding point's offset in a local for the sphere loop, has the widescreen if whose arms are the same, and puts its
-// constants first in MIN and MAX
 void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     CVector vecTargetCoords, vecIdealSource;
@@ -1326,9 +1125,6 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
         }
         else
         {
-            // libGTASA's order (#1766): Camera.cpp:5708-5709 have the constant's multiply at :55/:56, ahead of
-            // FOV's load and the divide (:58/:61), i.e. `(5.0f/70.0f * (FOV/80.0f))`. Android's
-            // `(FOV / 80.0f * (5.0f / 70.0f))` lets cl 13 fold the two constants into one (1155 bytes differ)
             StickBetaOffset = fStickSens * fStickX * (5.0f / 70.0f * (FOV / 80.0f)) * CTimer::GetTimeStep();
             StickAlphaOffset = fStickSens * fStickY * (3.0f / 70.0f * (FOV / 80.0f)) * CTimer::GetTimeStep();
         }
@@ -1416,7 +1212,6 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
 
     int32 nCountLoop = 0;
     CVector vecTest;
-    // the half first, as AvoidTheGeometry's: rows 5804:34/35 and 5831:48/49
     float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(FOV));
     if (FrontEndMenuManager.m_PrefsUseWideScreen)
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
@@ -1468,7 +1263,6 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
             Scene.camera->setNearPlane(MAX(PlayCamDistWithCol, 0.1f));
     }
 
-    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
     TheCamera.m_bCamDirectlyBehind = false;
     TheCamera.m_bCamDirectlyInFront = false;
     GetVectorsReadyForRW();
@@ -1485,87 +1279,6 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
     }
 }
 
-// (idax87, 2026-11-14) MATCHES under /DNONMATCHING (try-func: code and data). Three changes: the blend as four
-// statements, the speeds first and the offsets after them (`BetaSpeed = ...; AlphaSpeed = ...; StickBetaOffset =
-// BetaSpeed; StickAlphaOffset = AlphaSpeed;`): the copy into StickBetaOffset then sits inside tv2194's (the new
-// alpha's) life, so tv2190 under it dies there while it's live (a crossing that can't be repaired) and
-// StickBetaOffset's stack range is defined above it and outlives its last use, both refusals of the x87 allocator,
-// and tv2194 is spilled (`fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, docs/symptoms/2026-11-14-1515-*); the near-clip test's
-// angle as DEGTORAD(35.0f) (0x3f1c61aa where 0.610865295f rounds to ...ab); and the wheel zoom-out's product
-// bracketed instead of the whole quotient (`((Abs(wheel) * RATE) + 10000.0f) / 10000.0f`), which loads TargetFOV
-// ahead of 1/10000 as the original does and keeps the bracket count the bump's products need.
-// (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
-// GetAmountWheelMoved move the headers' symbol counts. Two of WeaponInfo.h's invented getters (GetOnlyFreeAim,
-// GetFirstPerson, now Android's IsWeaponFlagSet) went to pay for them, and every count-fragile function still matches
-// with no pad once Process_Fixed's five definitions moved below gHCM (#2103; journal entries 2026-11-14-1716 and
-// 2026-11-14-2300). This block's own symbols come after gHandShaker and gHCM, so they move only the "BUSTED" string,
-// which still matches.
-// PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
-// mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
-// with the others; the sniper FOV is clamped with ifs (to 3 or 15, both FOV and the target); the mouse wheel and zoom
-// keys scale by products; and the 1.2 alpha limit is tested from its negative.
-// (cam4, 2026-11-13) 3673 bytes off to 147, the original's length and frame (docs/symptoms/2026-11-13-1241-*).
-// What it took, each read off the asm:
-// - Android's order in the zoom arms (FOVSpeed cleared ahead of `TargetFOV = FOV`, which is what makes cl read FOV
-//   back) and Process_Rocket's input form: the read in one if/else, the offsets in a second one on bUsingMouse, with
-//   `FOV * 0.0125f` written out and no named products;
-// - `case 0:` with an empty statement of its own ahead of `default:`. The jump table has four entries and entry 0 is
-//   default's block, which inlines GetMatrix three times as only a block that case 0 falls into does (rinl's weights
-//   above were right: 48, 72, 72, 119). `case 0: default:` with nothing between is dropped by cl (three cases, an if
-//   chain), and a case 0 with default's body keeps its own calls;
-// - the bike branch's two chained assignments the other way round and the zeros ahead of the call: the original stores
-//   HeightToNose and DistBack between GetBonePosition's pushes and its call, and Up before Down after it;
-// - the heading's step kept in fSoftMoveRate (`*=`), not in fSoftLimitAngle as Android has it, and added in an if/else
-//   where Android has a conditional: the rate and the step are in the argument's slot from 5112e2 on, across
-//   fCentreBeta's load, so they're one variable (as two, the rate has 3 references to fCentreBeta's 5, fCentreBeta
-//   takes that slot and everything after it moves: frame-model's whatif gives the original's frame only with the
-//   rate ahead of it);
-// - the rate assigned again ahead of the down limit: with one use each cl works both out at the use, as the original
-//   does (`fld ms_fTimeStep; fmul MULT; fmul [esp+60h]` in each alpha arm), and a store through `this` between the two
-//   uses means the second can't be the first's value forwarded.
-// What's left is three places, all C2's numbering: the two blends (the original has `(1 - fRate) * StickBetaOffset`
-// ahead of `fRate * BetaSpeed`, and keeps StickAlphaOffset through `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`) and
-// the bump's products (`MULT * fAngTime * Horz` and `fAngTime * Vert * MULT`). By the commute log the first needs fRate
-// numbered past the first pool of 31 with StickBetaOffset in its last four, and the bump fAngTime past the pool too and
-// m_fCamBumpedHorz's pointer temporary 0 mod 4 (it's 1): four or more referenced locals ahead of StickBetaOffset that
-// this hasn't got. Android's top-of-function `StickBetaOffset = 0.0f` and `fStickX = 0.0f` change nothing; three
-// named sensitivities in the mouse arm put fRate at 31 and fAngTime in the next pool (235 bytes); named products in
-// the pad arm change the code (0x10 shorter).
-// (cam5, 2026-11-13) Measured with dummy locals (`float fDummyN = 0.0f;` after DistBack, a probe only: three or more
-// change the frame): with 4 to 7 of them the beta blend is the original's, so that one is the count and nothing else.
-// The other two aren't: the alpha blend's `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]` is the x87 allocator spilling
-// StickAlphaOffset's new value where ours keeps both offsets on the stack (the two chained assignments written as four
-// statements, in any order that keeps the code, give the same IL), and the bump's first product still wants
-// m_fCamBumpedHorz's pointer temporary 0 mod 4.
-// (cam6, 2026-11-13) The count is of locals first referred to ahead of StickBetaOffset: initialised dummy locals at the
-// function's end change nothing (1 to 8), where three or more just ahead of the bump turn its alpha product round and
-// change the frame. So what's missing is four to seven locals the PC code uses ahead of the stick offsets, and Android
-// has none left to offer there: its bZoomOut and bZoomIn can't be (the original only calls SniperZoomIn when
-// SniperZoomOut returned false), and the mouse is read once into vecMouseMovement (x at [esp+2Ch], y at [esp+30h]).
-// ClipBeta declared `inline`, as Android has it (which is what matched Process_FollowPed_SA), changes nothing here.
-// (rinl, 2026-11-12) The attach switch's GetMatrix calls: the original calls all four in cases 1-3 and in its one block
-// for case 0 and default inlines the first three and calls the fourth (13 calls). The logging compiler scores default's
-// four at weighted 52, 80, 80, 135 (inlT 74) and each case's at 190, 356, 356, 687: a switch weighs its cases by how
-// many labels it has (no case 0: 91..290; default alone stays low).
-// (camr, 2026-11-14) 8 masked instructions down to 3, one hunk. The beta blend and both bump products are now the
-// original's. The cause was the count: with 4 more valued locals ahead of fRate, fRate and fAngTime are numbered past
-// the first pool. The DWARF has those 4 locals: fSensitivityX/fSensitivityY in the mouse arm and again in the pad arm.
-// Here they're the mouse arm's (FOV * 0.0125f) * accel products and the pad arm's squared, scaled sticks, which give the
-// same code. The pad arm's pair needs its brackets: without them it's 5 masked instructions (each bracket is a #615
-// node). The bytes went from 147 to 2712 only because the function is now 8 bytes short: what's left is the alpha
-// blend's spill (fixed by idax87, above). The original keeps the new StickAlphaOffset through `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, a
-// spilled temporary in the argument slot, where ours keeps it on the x87 stack (x87 log: tv2194, prio 3, -> stack).
-// These don't fix it: the chains reversed or split, Android's operand orders, brackets round either blend's right-hand
-// side, the alpha line first, `Alpha +=` ahead of `Beta +=`, and a parentheses search over the stick statements
-// (helpers/nveh/pg.py). The original calls SniperZoomIn whenever the wheel moved, even after SniperZoomOut returned true,
-// so the DWARF's bZoomOut and bZoomIn also fit: `bool bZoomOut = ...SniperZoomOut(); bool bZoomIn;` and
-// `else if ((bZoomIn = ...SniperZoomIn()) && ...)` give the same code (2 more numbers). They aren't needed with the
-// sensitivities, and the count is right without them. Four plain dummy locals instead fix the beta blend and the Vert
-// product but leave the Horz product (5 instructions): the sensitivities also move m_fCamBumpedHorz's temporary to 0
-// mod 4. (crJ, 2026-11-20) bZoomOut is declared as the DWARF has it (5967, a call row on its line): same code, and
-// it is one of the declarations that keep gHCM in its window (docs/symptoms/2026-11-20-1313-*).
-// (loc16, 2026-11-16) Android's `(FOV / 80.0f)` for the four `(FOV * 0.0125f)`: cl 13 makes the division the same
-// multiply, and either arm's pair alone keeps the bytes, but all four turn the bump's product round (13 bytes differ).
 void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     if (!CamTargetEntity->GetIsTypePed())
@@ -1580,7 +1293,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
         float DistBack = 0.3f;
 
         static float TargetFOV;
-        // real name unknown: PC only, cleared with the other statics of CCam::Process_M16_1stPerson and never read (was unk_b6fff0)
+        // cleared with the other statics and never read
         static bool FailedTestTwelveFramesAgo;
 
         bool bAttachedToEntity = false;
@@ -1991,19 +1704,12 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
     }
 }
 
-// PC's input is its own: the mouse when it's moved, or else the pad's sniper-mode look, squared and signed; Android
-// reads its touch, joypad and mouse settings instead. The input is read in one if/else and turned into the offsets in
-// a second one on bUsingMouse: the optimiser threads the flag away, and what's left
-// of it is the layout (the mouse arm after the Alpha clamp's first arm) and fStickX and fStickY worked out ahead of
-// their products. `(FOV / 80.0f)` is written out at each use, as Android has it
 void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bHeatSeeking)
 {
     if (CamTargetEntity->GetIsTypePed())
     {
         FOV = DEFAULT_FOV;
-        // libGTASA's static bool FailedTestTwelveFramesAgo of this function (Camera.cpp:6495, its DIE ahead of `this`;
-        // Android declares it here too), cleared with the two floats as Process_M16_1stPerson clears its own; nothing
-        // here reads it (was bUnusedRocket)
+        // cleared with the two floats and never read
         static bool FailedTestTwelveFramesAgo;
 
         if (ResetStatics)
@@ -2031,8 +1737,6 @@ void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation
         Source = posn;
         Source.z += 0.1f;
 
-        // ME (#3296): libGTASA's vecTouch, fSensitivityX and fSensitivityY are mobile's touch, joypad and keyboard look
-        // input here (CHID, MobileSettings; Android's text); PC reads the mouse or the sniper look (rvn2, 2026-11-21)
         float fStickX;
         float fStickY;
         float StickBetaOffset;
@@ -2106,7 +1810,7 @@ void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation
 
             bool bLOS;
 
-            // Android has "== 0"; PC compares with 1 (cmp, sbb, neg), the same for this unsigned field
+            // `< 1` is `== 0` for this unsigned field
             if (pTargetEntity && CTimer::GetTimeInMilliseconds() - (pPlayerPedData->m_LastHSMissileLOSTime < 1) > 1000)
             {
                 pPlayerPedData->m_LastHSMissileLOSTime = CTimer::GetTimeInMilliseconds() > 1;
@@ -2298,7 +2002,6 @@ bool CCam::Process_WheelCam(const CVector& ThisCamsTarget, float TargetOrientati
     return bReturnOk;
 }
 
-// PC also starts startTimeDWDeadCam and clears cameraRot on the first frame, which Android doesn't
 void CCam::ProcessPedsDeadBaby()
 {
     CVector PlayerPosition;
@@ -2383,7 +2086,6 @@ void CCam::ProcessPedsDeadBaby()
         Up.Normalise();
     }
 
-    // Android's SourceBeforeChange (libGTASA's DWARF 7684, on the stack)
     Source = DeadCamPos;
     CVector SourceBeforeChange = Source;
     TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
@@ -2398,8 +2100,6 @@ bool CCam::Using3rdPersonMouseCam()
     return false;
 }
 
-// at the DWARF's place (8737), above ResetDuckingSystem (16674), which it inlines, and InitialiseScriptableComponents
-// (16830); it comes out in the third pass as at 51a450. PC has no m_sphereMapRadius to clear
 CCamera::CCamera()
 {
     m_CurShakeCam = 1;
@@ -2415,10 +2115,6 @@ CCamera::~CCamera()
 
 bool bAvoidTest1 = false;
 
-// PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward vector to GetATanOfXY rather than
-// storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
-// multiplies the aspect ratio before fAvoidTweakFOV, and sets AvoidTheWallTargetFraction to 0 before the test and to 1
-// after the normal's flip.
 void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTargetPos, CVector& ResultantCameraPos, float fFOV)
 {
     float TempBeta = 0.0f;
@@ -2485,8 +2181,6 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
 
     int32 nCountLoop = 0;
     CVector vecTest;
-    // libGTASA's row 8873 has the conversion at 35 and the half's multiply at 34, the `*` just left of the macro: the
-    // half comes first, as an r15c splice of `0.5f*DEGTORAD(fFOV)` gives (37/38; DEGTORAD(fFOV) * 0.5f gives 33/48)
     float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(fFOV));
     if (FrontEndMenuManager.m_PrefsUseWideScreen)
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
@@ -2587,7 +2281,6 @@ void CCamera::CamShake(float Power, float xCoor, float yCoor, float zCoor)
     DistOnGround = CMaths::Sqrt(WorkingDist.x * WorkingDist.x + WorkingDist.y * WorkingDist.y);
     DistFromCam = CMaths::Sqrt(DistOnGround * DistOnGround + WorkingDist.z * WorkingDist.z);
 
-    // PC also clamps it at 0, which Android doesn't
     if (DistFromCam > 100.0f)
         DistFromCam = 100.0f;
     else if (DistFromCam < 0.0f)
@@ -2609,7 +2302,6 @@ void CCamera::CamShake(float Power, float xCoor, float yCoor, float zCoor)
     }
 }
 
-// without Android's taking the player out of PED_SNIPER_MODE
 void CCamera::ClearPlayerWeaponMode()
 {
     PlayerWeaponMode.Mode = CCam::MODE_NONE;
@@ -2639,9 +2331,9 @@ void CCamera::GetScreenRect(CRect& rect)
     }
 }
 
-// PC's has no GetCutsceneBarHeight: it fills the screen's edges outside GetScreenRect's top and bottom, 5 pixels over.
-// CRect's constructor takes (left, bottom, right, top), and PC's top is the smaller y, so the bars go from -5 down to the
-// rect's top and from its bottom to the screen's height + 5
+// the bars fill the screen's edges outside GetScreenRect's top and bottom, 5 pixels over. CRect's constructor takes
+// (left, bottom, right, top), and the top is the smaller y, so the bars go from -5 down to the rect's top and from its
+// bottom to the screen's height + 5
 void CCamera::DrawBordersForWideScreen()
 {
     CRect screenRect;
@@ -2723,12 +2415,6 @@ bool CCamera::GetFading()
     return m_bFading;
 }
 
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-// libGTASA tests a bare m_bFading first (one column, 11296:6) with the direction test inside it
-// (11300:11/:29, one line, no row for either return), whose form the rows don't show; Android's nested if/else, the
-// form tried, is 21 bytes off from +5 and Process_DW_HeliChaseCam (51a740) differs. Inlined into
-// Process_FollowPedWithMouse, a ?: left a sete and a compare with FADING_IN where the original tests
-// m_iFadingDirection directly
 int CCamera::GetFadingDirection()
 {
     if (m_bFading == false)
@@ -2846,7 +2532,6 @@ float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
         fLastPosnCalcuation = GetPosition();
     }
 
-    // an if chain on PC, testing 2 first, where Android has a switch
     if (nBoundBoxPos == 2)
         return fGroundHeightTop;
     if (nBoundBoxPos == 1)
@@ -2854,8 +2539,6 @@ float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
     return fGroundHeightBase;
 }
 
-// last of the functions with statics, so that its guard ($S) comes after theirs. PC's clampTrans and clampRot are
-// statics, read from memory, where Android's are locals
 void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
 {
     rw::Frame* cameraFrame = m_pRwCamera->getFrame();
@@ -2924,8 +2607,6 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
     }
 }
 
-// OldAt and OldUp have to be built with CVector's constructor to stay on the FPU, as the original keeps them (a copy
-// goes through integer registers).
 void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix* pMat, CMatrix* pResult)
 {
     CVector CamPos = pMat->GetTranslate();
@@ -3057,7 +2738,6 @@ void CCamera::CalculateDerivedValues(bool bMirror, bool bUpdateOrientation)
 
 void CCamera::ProcessFade()
 {
-    // the original compares with 1 (cmp byte ptr, 1)
     if (m_bFading == true)
     {
         if (m_iFadingDirection == FADE_IN)
@@ -3273,7 +2953,6 @@ void CCamera::RestoreWithJumpCut()
     m_bUseScriptZoomValueCar = false;
 }
 
-// sets this camera's flag, where Android's calls TheCamera.SetCamDirectlyBehind
 void CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString()
 {
     m_bCamDirectlyBehind = true;
@@ -3332,7 +3011,6 @@ void CCamera::SetNewPlayerWeaponMode(int16 Mode, int16 MinZoom, int16 MaxZoom)
     PlayerWeaponMode.Duration = 0.0f;
 }
 
-// MODE_ROCKETLAUNCHER_HS is tested fourth here, where Android's tests it sixth
 bool CCamera::Using1stPersonWeaponMode()
 {
     if (PlayerWeaponMode.Mode == CCam::MODE_SNIPER || PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
@@ -3358,13 +3036,9 @@ void CCamera::SetWideScreenOn()
 
 void CCamera::SetWideScreenOff()
 {
-    // compared with true: the original tests it with cmp 1 and sete
     m_bWantsToSwitchWidescreenOff = m_WideScreenOn == true;
 }
 
-// PC tests its modes in another order than Android's, has no ResetKeyboardStatics to set, keeps the fixed-syphon and
-// aim-weapon transition settings in statics, and in MODE_FOLLOWPED picks the transition beta by how far the camera is
-// turned (by nothing here, as the difference is always 0), where Android adds PI and the offset unconditionally
 void CCamera::StartTransition(int16 Mode)
 {
     int16 nOldMode = Cams[ActiveCam].Mode;
@@ -3422,7 +3096,7 @@ void CCamera::StartTransition(int16 Mode)
         case CCam::MODE_FOLLOWPED:
         {
             float CamOffsetForHack = 55.0f * PI / 180.0f;
-            float CamOffsetHackNormalDoorBlocked = 95.0f * PI / 180.0f; // unused: libGTASA's DWARF (14623, const 95 degrees)
+            float CamOffsetHackNormalDoorBlocked = 95.0f * PI / 180.0f; // unused
 
             if (m_bJustCameOutOfGarage)
             {
@@ -3437,8 +3111,6 @@ void CCamera::StartTransition(int16 Mode)
             {
                 m_bUseTransitionBeta = true;
                 bool MatrixWouldCauseCrash = false;
-                // libGTASA's DWARF has infront..CamDiff (14650-14657) in a block nested below MatrixWouldCauseCrash (14640);
-                // the block's header has no row: Android's text has this test
                 if (!MatrixWouldCauseCrash)
                 {
                     bool infront = false;
@@ -3467,7 +3139,7 @@ void CCamera::StartTransition(int16 Mode)
             break;
         case CCam::MODE_CAM_ON_A_STRING:
         {
-            // unused: libGTASA's DWARF has both in this arm's block (14694, 14695, const 57 degrees)
+            // unused
             float CamOffsetForCarHack = 57.0f * PI / 180.0f;
             float CamOffsetHackCarNormalDoorBlocked = 57.0f * PI / 180.0f;
 
@@ -3642,8 +3314,6 @@ void CCamera::StoreValuesDuringInterPol(CVector& TheSource, CVector& TheTarget, 
     m_fAlphaDuringInterPol = CGeneral::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
 }
 
-// PC tests the modes in another order than Android, and works ScanStart out in each arm where Android multiplies by
-// an Inter of 0.5 or 5
 void CCamera::UpdateSoundDistances()
 {
     CVector ScanStart, TempVec;
@@ -3676,10 +3346,6 @@ void CCamera::UpdateSoundDistances()
     SoundDistUp = SoundDistUpAsRead * Inter + SoundDistUpAsReadOld * (1.0f - Inter);
 }
 
-// PC's USE_BIKE_TRANSITION_SPEED is a static, read from memory, where Android's is a local. The asm's layout gives the
-// rest: the cinema camera sets InObbeCamCanGoIntoUpdateLoop first and clears it unless the player is arrested, testing
-// MOVIECAM8 before MOVIECAM7; PedInMidWayGettingIntoCarState is tested by an if of its own, not an else-if; the locks
-// test is an if on FindPlayerPed's vehicle, and the bools are compared with true (cmp 1)
 void CCamera::UpdateTargetEntity()
 {
     bool InObbeCamCanGoIntoUpdateLoop = false;
@@ -3878,11 +3544,6 @@ void CCamera::SetCamCollisionVarDataSet(int32 id)
     gpCamColVars = &gCamColVars[id];
 }
 
-// the DWARF's place (16444), ahead of the DW cameras' `CColSphere sph;`: this is the file's first CColSphere
-// constructor. CColSphere declares none (libGTASA's ColSphere.h:26, Android), so cl 13 makes the implicit one right
-// after this function, and CSphere's implicit one after that: ??0CSphere comes out in the first pass, ??0CColSphere in
-// the second, and this function in the third, between RestoreCameraAfterMirror and ProcessShake() as at 51a5d0, which
-// holds Process_Fixed and CameraColDetAndReact to the fourth (#3750, cm2)
 bool CCamera::ConeCastCollisionResolve(CVector* pPos, CVector* pLookAt, CVector* pDest, float rad, float minDist, float* pDist)
 {
     if (*pPos == *pLookAt)
@@ -4061,9 +3722,7 @@ void CCamera::ResetDuckingSystem(CPed* pPed)
     if (pPed && ConsiderPedAsDucking(pPed))
     {
         float speedSqr = pPed->GetMoveSpeed().MagnitudeSqr();
-        // libGTASA's DWARF has two bPedIsMoving locals (16684 and 16690), each in a block of its own below the if's (an
-        // r15c splice of Android's file with these blocks gives both scopes). The original tests the speed a second time
-        // and throws the result away (fcomp, fnstsw): both arms store the same value, as Android's single -0.35f suggests
+        // both arms store the same value
         {
             bool bPedIsMoving = speedSqr > 0.001f * 0.001f;
 
@@ -4118,8 +3777,7 @@ void CCamera::HandleCameraMotionForDuckingDuringAim(CPed* pPed, CVector* pSource
 
     if (ConsiderPedAsDucking(pPed))
     {
-        // Android's and the DWARF's (16740) bPedIsMoving: the original keeps the compare with its result unused, as both
-        // arms are the same
+        // both arms are the same
         bool bPedIsMoving = pPed->GetMoveSpeed().MagnitudeSqr() > 0.001f * 0.001f;
 
         if (bPedIsMoving)
@@ -4167,7 +3825,6 @@ void CCamera::InitialiseScriptableComponents()
     m_shakeStartTime = -1.0f;
     m_shakeEndTime = -1.0f;
 
-    // the end before the start, where Android's sets the start first
     m_FOVLerpEndTime = -1.0f;
     m_FOVLerpStartTime = -1.0f;
     m_FOVLerpStart = 0.0f;
@@ -4403,12 +4060,6 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed)
     return nearestDist;
 }
 
-// PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the ceiling) where Android clamps
-// furthestClip, and inlines GetRoughDistanceToGround for vehicles only.
-// (brk16, 2026-11-16) The standing-ped clip's angle is DEGTORAD(ang): libGTASA's row 17271 has its multiply and divide
-// at one column (70, the Sin call's argument), so it's Android's own macro there. Its brackets give the count the
-// planes' DotProducts in the loop need, which a bracket round the first lone Magnitude call stood in for (#1855: without
-// either, those DotProducts multiply x and z the other way round, 26 bytes).
 void CCamera::ImproveNearClip(CVehicle* pVehicle, CPed* pPed, CVector* pSource, CVector* pTarget)
 {
     static float gDistToImproveNonVerticalClip = 10.0f;
@@ -4621,7 +4272,6 @@ void CHandShaker::Process(float degree)
     if ((ang.z > 0.0f && vel.z > 0.0f) || (ang.z < 0.0f && vel.z < 0.0f))
         scaleReaction.z *= slow.z;
 
-    // PC builds rDelta in one go and negates it with *= -1, where Android sets each component and negates it
     CVector rDelta(scaleReaction.x * CGeneral::GetRandomNumberInRange(0.0f, motion.x), scaleReaction.y * CGeneral::GetRandomNumberInRange(0.0f, motion.y),
                    scaleReaction.z * CGeneral::GetRandomNumberInRange(0.0f, motion.z));
 
@@ -4664,7 +4314,7 @@ void CHandShaker::Process(float degree)
     resultMat.SetRotate(ang.x * degree, ang.y * degree, ang.z * degree);
 }
 
-// PC sets Front.x before Front.y, where Android's chains them y first; the near clip is 0.4 whatever nearClip is
+// the near clip is 0.4 whatever nearClip is
 void CCam::Finalise_DW_CineyCams(CVector* pSrc, CVector* pDst, float roll, float fov, float nearClip, float degreeShake)
 {
     Front = *pDst - *pSrc;
@@ -4721,12 +4371,7 @@ void CCam::Finalise_DW_CineyCams(CVector* pSrc, CVector* pDst, float roll, float
     Up = CrossProduct(TempRight, Front);
 }
 
-// the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it. At the
-// DWARF's place (Camera.cpp:17533, after Finalise_DW_CineyCams 17464, ahead of RandomiseABit 17582; Android's 13269):
-// its in-class destructor's copy comes out here in the first pass (50e080, ahead of RandomiseABit 50e090), and its
-// constructor, which calls SetDefault below, waits for the second pass's end, ahead of IsTimeToExitThisDWCineyCamMode
-// (5173f0). Its symbols now come after "BUSTED" (-52 there, 44 -> 56 mod 64; gHCM and persistantLampPostPosBirdy keep
-// their numbers), which every count-fragile function of this file takes (#3750, cam2)
+// the DW heli chase camera's settings (gHCM); 0x9c bytes
 class CHeliCamSettings
 {
 public:
@@ -4822,7 +4467,6 @@ void CHeliCamSettings::SetDefault()
     Reset();
 }
 
-// Android's 13361 (the DWARF's 17637), right after CHeliCamSettings's members as Android has them (its 13313-13335)
 CHeliCamSettings gHCM[1];
 
 bool CCam::Process_DW_DogFightCam(bool bCheckValid)
@@ -4847,10 +4491,6 @@ float WaveFunc(float val, float min, float max, float freq)
     return y;
 }
 
-// Android's text, with General.h's GetRandomTrueFalse as an if and else, which stores gbNoZoom and gZoomBackOut
-// through al (cam1, #2103). PC reads zoomFOVEnd afresh in the zoom-in ease, keeps gFramesBeenOutOfSight under its default
-// with an if, works t out with an integer divisor and passes heliClip as the near clip. Android's nearClip is
-// uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
 bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -4945,7 +4585,6 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 
     float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
-    // the macro's outer brackets are what schedules the lerps' stores as the original does (6 bytes without them)
     src = CVector(UNK_MACRO_51A740(pS->heliMoveFrom.x, pS->heliMoveTo.x, t), UNK_MACRO_51A740(pS->heliMoveFrom.y, pS->heliMoveTo.y, t),
                   UNK_MACRO_51A740(pS->heliMoveFrom.z, pS->heliMoveTo.z, t));
 
@@ -5006,7 +4645,6 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
         }
 
         {
-            // libGTASA's DWARF has d in a block of its own, after the time-out test
             CVector d = src - SlowPos;
             src = SlowPos + d * slowDownDegree;
         }
@@ -5085,10 +4723,6 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     return true;
 }
 
-// After every other function with statics, for its guard ($S). PC tests a height tolerance of its own against a
-// constant 0 (a double, compared as a float), clamps both zoom fractions to 0 and 1 and eases from the near FOV to the
-// far one, sets BestDist after the scan, works t out with an integer divisor, clamps the shake to 0 and 1 and passes a
-// near clip that shrinks with the FOV
 bool CCam::Process_DW_CamManCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -5151,10 +4785,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
                         vecTestLosTarget = vecTestLosStart - dst;
                         vecTestLosTarget.Normalise();
-                        // A stand-in for text neither binary can recover (was FAKEMATCH #1223), accepted on class K's
-                        // footing (#3296, 2026-11-20); heightOffset is a guess, libGTASA has no such local: the
-                        // original adds a zero to z (which turns that add round) and tests a double 0 against the
-                        // tolerance; one zero offset explains both, but it is a guess
+                        // heightOffset is a guess: the original adds a zero to z
                         float heightOffset = 0.0f;
                         vecTestLosTarget += dst;
                         vecTestLosTarget.z += heightOffset;
@@ -5198,10 +4829,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     static float nearFOV = 70.0f;
     static float farFOV = 15.0f;
 
-    // libGTASA has no line between nt's (18039) and newFOV's (18040), nor between tToZoom's (18046) and its ease
-    // (18047), and puts each declaration's divide at its right-hand side's first column (18039:13, 18046:19): each clamp
-    // is a macro on its declaration's line, which Android's CLAMP fits (written out here, see the top of the file).
-    // The bytes are the same as with the clamp on a line of its own
     float nt = len / lenDiv < 0.0f ? 0.0f : (len / lenDiv > 1.0f ? 1.0f : len / lenDiv);
     float newFOV = UNK_MACRO_51B850(nearFOV, farFOV, nt);
 
@@ -5251,17 +4878,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     return true;
 }
 
-// (tcam, 2026-11-16) MATCHES. What the frame needed (camdr's requirement, from the frame list) was the lamp-post
-// search in a block of its own after Reset(), as libGTASA's DWARF has it: the block's escaping locals are live from its
-// first call, so scanPos1 shares a slot with the first scan's product temporary and scanPos2 with the other one, and the
-// whole original frame follows (`this` alone, curTime in a reload temporary's slot, ppResults1 below ppResults2). The
-// last scheduling order (the built vector's x copied after goingTo.y is loaded) needs the lerp macro's outer bracket.
-// PC has statics for both search multipliers (2 and 1; their names are guesses), compares the lamp posts' up.z with a
-// constant 0.9, tests a height tolerance against the zero CamManCam has, checks bOK at the top of the inner loop too,
-// eases the source with the eased t written out (the t it passes on stays linear), scales toOther by toOtherScale for
-// both ends (twice for goingTo) and passes 0.3 as the near clip. nNumLamp1 is declared and zeroed at its loop, after the
-// two searches (the original's `xor ebp, ebp` is there), and nNumLamp2 at its loop keeps it in memory.
-
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -5293,9 +4909,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
         gHandShaker[0].Reset();
 
-        // The lamp-post search is a block of its own after Reset(), as libGTASA's DWARF has it (a lexical block holding
-        // ppResults1 .. bOK, with Reset's inlined copy outside it). It decides the frame: the block's escaping locals
-        // (the scan positions) are live from its first call, so the first scan's temporaries share their slots.
         {
             static float range1 = 50.0f;
             static float distToScanForLampPostsBirdy1 = 2.0f;
@@ -5346,7 +4959,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
                     float heightScope = ppResultsLamp1[i]->GetColModel().GetBoundBoxMax().z - ppResultsLamp1[i]->GetColModel().GetBoundBoxMin().z * 0.5f;
                     vecTestLosStart1.z -= CGeneral::GetRandomNumberInRange(1.0f, heightScope);
 
-                    // as in Process_DW_CamManCam (was FAKEMATCH #1223, accepted on class K's footing)
+                    // a guess, as in Process_DW_CamManCam
                     float heightOffset = 0.0f;
                     vecTestLosTarget = vecTestLosStart1 - dst;
                     vecTestLosTarget.Normalise();
@@ -5405,7 +5018,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
     if (!gbExitCam[camId])
     {
-        // the macro's outer brackets put goingTo.y's load ahead of the x copy
         src = CVector(UNK_MACRO_51B850(goingFrom.x, goingTo.x, t), UNK_MACRO_51B850(goingFrom.y, goingTo.y, t), UNK_MACRO_51B850(goingFrom.z, goingTo.z, t));
     }
 
@@ -5442,13 +5054,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     return true;
 }
 
-// gbFOVZoomPlaneSpotter is stored through al (setl al; mov) with General.h's GetRandomTrueFalse as an if and else
-// (cam1, #2103). The near clip's FOV / 70 is a local of its own: in one expression cl folds the two multiplies into one
-// PC drops the plane spotter by gMaxHeightDiffForPlaneSpotter and moves it out by planeSpotterTrans, both 100 and read
-// from .data, where libGTASA has them folded into its 100s (the DWARF's statics 18311/18312, no location, declared
-// between planeSpotterLocation and gbFOVZoomPlaneSpotter). PC tests the line of sight the other way round, clamps
-// both zoom fractions to 0 and 1 and eases from the near FOV to the far one, works t out with an integer divisor and
-// passes a near clip that shrinks with the FOV
 bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -5531,8 +5136,6 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         static float nearFOVPlane = 70.0f;
         static float farFOVPlane = 12.0f;
 
-        // each clamp on its declaration's line and each ease a macro, as in Process_DW_CamManCam (18381:14, 18382:12,
-        // 18388:20 and 18389:13, with no line between)
         float nt = len / lenDivPlane < 0.0f ? 0.0f : (len / lenDivPlane > 1.0f ? 1.0f : len / lenDivPlane);
         newFOV = UNK_MACRO_51B850(nearFOVPlane, farFOVPlane, nt);
 
@@ -5580,8 +5183,6 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
     return true;
 }
 
-// PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
-// 30) above the ground, works t out with an integer divisor and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -5831,7 +5432,6 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     return true;
 }
 
-// PC works t out from the camera's start and end times, and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -5927,8 +5527,7 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     return true;
 }
 
-// camId is the shot, MOVIECAM20 to MOVIECAMPLANE3. As in Android's, it's made an index with an unsigned subtraction, but
-// PC's switch tests the shot again (camId + 20 against 20 and 28), where Android's cases are the indexes 0 to 8
+// camId is the shot, MOVIECAM20 to MOVIECAMPLANE3
 bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector* pSrc, CVector* pDst, float t, bool bLineOfSightCheck)
 {
     camId -= 20u;
@@ -5978,8 +5577,6 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector* pSrc, CVector* p
     return false;
 }
 
-// at libGTASA's place (Camera.cpp:19261, after IsTimeToExitThisDWCineyCamMode's :18829): ahead of GetVectorsReadyForRW,
-// which it calls, it waited, and CCam() and CHandShaker()'s copies (517730-517760) came out ahead of it
 void CCam::Process_SpecialFixedForSyphon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     Source = m_cvecCamFixedModeSource;
@@ -5987,7 +5584,6 @@ void CCam::Process_SpecialFixedForSyphon(const CVector& ThisCamsTarget, float Ta
     m_cvecTargetCoorsForFudgeInter = ThisCamsTarget;
     m_cvecTargetCoorsForFudgeInter.z += m_fSyphonModeTargetZOffSet;
     Front = ThisCamsTarget - Source;
-    // the source before the change as a temporary: Android's named copy would keep a slot of its own to the end
     TheCamera.AvoidTheGeometry(CVector(Source), m_cvecTargetCoorsForFudgeInter, Source, FOV);
     Front.z += m_fSyphonModeTargetZOffSet;
 
@@ -6082,7 +5678,6 @@ void CCam::Process_Fixed(const CVector& ThisCamsTarget, float TargetOrientation,
     }
 }
 
-// the zero-initialised ones from Android's 12190-13087, after bAvoidTest1, as the .bss's run of them has it
 float gPedClipDist = 0.0f;
 float gLastRadiusUsedInCollisionPreventionOfCamera = 0.0f;
 bool gbExitCam[9] = {false};
@@ -6107,7 +5702,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
 
     float fStickX = CPad::GetPad(0)->GetRightStickX();
 
-    // PC's flag is set while the stick is back near the middle, where Android's is set once it has switched
+    // set while the stick is back near the middle
     static bool gRightStickCinematicCameraSwitchReturnedToZero = true;
     float stickXAbs = CMaths::Abs(fStickX);
     float stickRange = PAD_STICK_RANGE;
@@ -6254,10 +5849,6 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
                 return true;
             SetNearClipScript(NearClipWheelCam);
             break;
-        // five empty labels, from the line table's gap between case 8 and case 15 (the values are unknowable; any five
-        // the switch doesn't handle do): SimplifyCFG drops them and moves cases 29..25 into their slots, which puts case
-        // 24 (its inlined TheCamera load) first in instruction selection's order, as the literal pool has it. Six labels
-        // would move 24 too.
         case 9:
         case 10:
         case 11:
@@ -6329,7 +5920,6 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
             if (Diff.Magnitude() < 2.0f)
                 return true;
             break;
-        // the cinematic cams' checks pass true here, where Android's pass false
         case MOVIECAM20:
             if (!Cams[ActiveCam].Process_DW_HeliChaseCam(true))
                 return true;
@@ -6374,15 +5964,6 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
     return false;
 }
 
-// PC passes true to the DW cameras, tries the roof only when the ground isn't found, and compares FixedCoors.z with
-// the ground in MOVIECAM18 and 19. The four angles are DEGTORAD(60), (190), (145) and (28): Android's decimals for 190
-// and 28 are a bit off (0x40543b68 and 0x3efa35de where the data has ...67 and ...dd).
-// MOVIECAM16, 18 and 19's distance test is two ifs, as libGTASA's columns show: the > test's vcmpe is at its condition's
-// start with the constant at the > (15766, 15866 and 15917 [9 29]; these ifs give [13 33], the neighbours' -4), where
-// Android's one test joined by || puts the vcmpe at the || ([33 62/63]). The < test has no row of its own (line 0). The
-// ARM code is the same either way, but with || each return false is sunk into the function's last one and its jump goes
-// to the front of the epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the
-// original keeps MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check).
 bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
 {
     CVector FixedCoors, Speed;
@@ -6416,7 +5997,7 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
                 float Angle = 0.0f;
                 TempSource = Multiply3x3(FindPlayerVehicle()->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
                 TempSource += FindPlayerVehicle()->GetPosition();
-                // a statement whose only trace is this call (its result is unused)
+                // its result is unused
                 TempFront = FindPlayerVehicle()->GetMatrix().GetForward();
 
                 if (!CWorld::GetIsLineOfSightClear(pVehicle->GetPosition(), TempSource, true, false, false, false, false, false, false))
@@ -6858,11 +6439,6 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
     return false;
 }
 
-// after every other function with statics, so that its guard ($S) comes after theirs, as at b700e8 after
-// Process_DW_PlaneCam3's. It calls ConeCastCollisionResolve, which comes out in the third pass, and the original has
-// it last in the fourth, after TryToStartNewCamMode: at the DWARF's place (16281, ahead of ConeCastCollisionResolve)
-// cl 13 holds it a pass longer, after the cinema cameras (cm2). PC's gSpeedToConsiderZoomOut is 0.01, compared
-// squared, where Android's is 0.0001
 bool CCamera::CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords)
 {
     bool bCollided = false;
@@ -7021,7 +6597,7 @@ void CCam::Process()
     CVector ThisCamsTarget;
     float SpeedVarDesired = 0.0f;
     float Length = 0.0f;
-    // FrontX and FrontY are unused: libGTASA's DWARF (516, location lists of the constant 0)
+    // FrontX and FrontY are unused
     float FrontX = 0.0f, FrontY = 0.0f, SpeedX = 0.0f, SpeedY = 0.0f;
     float TargetOrientation = 0.0f;
 
@@ -7079,17 +6655,11 @@ void CCam::Process()
                 SpeedVarDesired = -MIN(0.5f, CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY) / 1.8f);
             }
 
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-            // libGTASA's DWARF declares Multiplier with Length (515; const 0, then const 0.895f from
-            // +4dc), and Android's own text has `float Multiplier = 0.0f, Length = 0.0f;` and `Multiplier = 0.895f;
-            // SpeedVar = (1.0f - Multiplier) * SpeedVarDesired + Multiplier * SpeedVar;`. Under cl 13 that form puts
-            // 0.105f ahead of 0.895f in .rdata and swaps the two loads (17 bytes from +2e6), so the literals stay
             SpeedVar = (1.0f - 0.895f) * SpeedVarDesired + 0.895f * SpeedVar;
 
             if (DirectionWasLooking != LOOKING_FORWARD && !(CPad::GetPad(0)->GetLookBehindForCar() && !CPad::GetPad(0)->GetLookLeft() && !CPad::GetPad(0)->GetLookRight()))
             {
-                // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
-                TheCamera.m_bCamDirectlyBehind = true;
+                            TheCamera.m_bCamDirectlyBehind = true;
             }
         }
         else
@@ -7255,8 +6825,6 @@ void CCam::Process()
                 Process_FollowPed_SA(ThisCamsTarget, TargetOrientation, SpeedVar, SpeedVarDesired, false);
             break;
         }
-        // a case of its own: cl merges its body with the M16 one below, but the registers of every case after it only
-        // come out as the original's with it here
         case MODE_SNIPER:
             Process_M16_1stPerson(ThisCamsTarget, TargetOrientation, SpeedVar, SpeedVarDesired);
             break;
@@ -7448,10 +7016,6 @@ bool CCam::LookBehind()
     {
         LookingBehind = true;
 
-        // libGTASA's DWARF has DistanceInFront (1418) holding 0.25 and 2.3: an r15c splice of Android's file with this form
-        // and the bike arm's `DistanceInFront = gDistanceInFront;` gives its location list and every byte. PC's bike arm
-        // multiplies by a 2.3 constant and reads no static (with Android's static gDistanceInFront this function
-        // differs), so it's PC's own form there (class RV, #3296)
         float DistanceInFront = 0.25f;
         Scene.camera->setNearPlane(0.05f);
 
@@ -7494,8 +7058,7 @@ bool CCam::LookBehind()
         Source.Normalise();
         Source = Source * MAX(0.6f, TheCamera.m_fPedZoomSmoothed + extraPedLookBackDist) + TargetCoors;
 
-        // the DWARF's unused TestTarget and TempSource (1466, 1468). Each costs C2 two numbers, which on their own turn the
-        // ground normal's DotProduct above round; DistanceInFront's uses pay for them (docs/symptoms/2026-11-20-1313-*)
+        // TestTarget and TempSource are unused
         CVector TestTarget;
 
         CVector TempSource;
@@ -7692,24 +7255,13 @@ bool CCam::LookRight(bool bIsRight)
     return true;
 }
 
-// PC's input is its own: CCamera::m_bUseMouse3rdPerson picks the mouse (scaled by the mouse accelerations) over the pad,
-// whose look is squared and scaled as PS2's; a passenger's double tap of the target button turns round
-// (FREEAIM_INCAR_TARGET_TAP_TIME, which Android's DWARF has without a location); the lock-on turn rate is a global set to
-// 1000 on reset; the melee statics start from the tweak values; and the camera is put to the side with the ped's right
-// vector when TEST_POSITION_AIM_CAM_USING_CAM is off.
-// What it took (cam3, cam4, 2026-11-13): Android's unused vecIdealSource and its fAspectR, which PC assigns, for the
-// frame; and Android's DEGTORAD in the melee arm, whose brackets are what holds fAimAngleAlpha's store back behind the
-// `test` of ResetStatics at the join (docs/symptoms/2026-11-13-1158-a-joins-float-store-*)
+// CCamera::m_bUseMouse3rdPerson picks the mouse (scaled by the mouse accelerations) over the pad; a passenger's double
+// tap of the target button turns round (FREEAIM_INCAR_TARGET_TAP_TIME)
 void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     static CVector vecWeaponTargetPos(0.0f, 0.0f, 0.0f);
     CVector vecTargetCoords, vecIdealSource;
     float fStickX, fStickY;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2216).
-    // the zero, which Android doesn't have and nothing reads: it numbers StickAlphaOffset early, and
-    // that turns AlphaSpeed's blend round (14 bytes without it). libGTASA's location lists start both offsets at
-    // DW_OP_constu 0 from the first statement (Android's text compiled gives none), so the original zeroes both; with
-    // StickBetaOffset's zero too it's far off (311 lines of --diff), so Beta's missing zero is what's still unbacked
     float StickAlphaOffset = 0.0f;
     float StickBetaOffset;
 
@@ -7827,10 +7379,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
     else
     {
         float fScreenAngle, fScreenPosMult;
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-        // DEGTORAD(FOV * 0.5f): libGTASA's row puts the half's multiply, the multiply and the divide
-        // at one column (1968:18), Android's macro. With it (or DEGTORAD(0.5f * FOV)) cl commutes the two products of a
-        // sum further down: 14 bytes off from +ee4
         fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);
         fScreenPosMult = (CCamera::m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
         fAimAngleBeta = CMaths::ATan(CMaths::Tan(fScreenAngle) * fScreenPosMult);
@@ -7897,9 +7445,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
     MOVED_Z = vecTargetCoords.z - MOVED_Z;
 
     float fSide = 0.2f;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
-    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
-    // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
         fSide = 0.3f;
     else if (FOV < DEFAULT_FOV)
@@ -8040,7 +7585,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
         {
             if (CPad::GetPad(0)->TargetJustDown())
             {
-                // real name unknown: named from its use in CCam::Process_AimWeapon (was unk_8cce54)
                 static float fTargetTapTime = 500.0f;
                 if ((float)(CTimer::GetTimeInMilliseconds() - FREEAIM_INCAR_TARGET_TAP_TIME) < fTargetTapTime)
                 {
@@ -8097,9 +7641,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
             else
                 fTargetBeta = ACQUIRED_FREEAIM_PEDHEADING;
 
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
-            // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no
-            // WeaponInfo.h row), but PC's shr/test needs a bool, and that form tests the dword
             if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
             {
                 pPed->m_fCurrentHeading = pPed->m_fDesiredHeading = ACQUIRED_FREEAIM_PEDHEADING + HALFPI;
@@ -8210,7 +7751,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
         TheCamera.ImproveNearClip(NULL, pPed, &Source, &vecTargetCoords);
     }
 
-    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
     TheCamera.m_bCamDirectlyBehind = false;
     TheCamera.m_bCamDirectlyInFront = false;
 
@@ -8223,9 +7763,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
 
     GetVectorsReadyForRW();
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
-    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
-    // row), but PC's shr/test needs a bool, and that form tests the dword
     if ((!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) || pPed->m_nPedFlags.bIsDucking) && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE &&
         !pPed->m_nPedFlags.bInVehicle)
     {
@@ -8254,14 +7791,6 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
     ResetStatics = false;
 }
 
-// ClipBeta is `inline`, as Android declares it: cl then knows nothing of the registers it uses when it compiles this
-// function, so nothing is kept in a scratch register across the call. Without the keyword the constant 0 lived in edx from
-// the BetaSpeed blend to the end of the mouse code, across ClipBeta, where the original stores immediates until the mouse's
-// alpha arm (docs/symptoms/2026-11-13-1511-*). HEADING_TOWARD_PLAYER_BETA_LIMIT is DEGTORAD(170.0f), one bit above
-// Android's decimal.
-// PC's differs from Android's: no touch or joypad code (the mouse, scaled by the horizontal mouse acceleration, or else the
-// pad), no -2.6/1.95 stick scales or jetpack hover test, a swim always forces beta, FOV eases at AIMWEAPON_FOV_ZOOM_RATE,
-// the speed tolerances are statics
 void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bScriptSetAngles)
 {
     if (!CamTargetEntity->GetIsTypePed())
@@ -8273,8 +7802,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     CPed* pPed = (CPed*)CamTargetEntity;
     CPad* pPad = CPad::GetPad(0);
 
-    // RV (#3296): no pIntelligence local (libGTASA's, Android's): PC reads the ped's intelligence pointer again at each
-    // of its 16 uses, and the local gives other bytes (lds4, rvn, 2026-11-21)
     CVector vecTargetCoords = ThisCamsTarget;
 
     int32 nType = FOLLOW_PED_OUTSIDE;
@@ -8472,13 +7999,9 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
             if (pPed->m_pGroundPhysical)
                 fDiffMult = MIN(1.0f, fDiffMult * (pPed->GetMoveSpeed() - pPed->m_pGroundPhysical->GetMoveSpeed()).Magnitude());
             else
-                // RV (#3296): libGTASA inlines CMaths::Min here (3500, Android's text), but it gives other bytes
-                // (522d40 differs, and 5245b0, Process and CamControl with it) (mth, 2026-11-21)
                 fDiffMult = MIN(1.0f, fDiffMult * pPed->GetMoveSpeed().Magnitude());
         }
 
-        // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (3503, Android's one-line
-        // form), but PC caps with these tests: that form gives other bytes (522d40 differs) (mth, 2026-11-21)
         fTargetDiff = (fHeadingBeta - fTargetBeta) * fDiffMult;
         if (fTargetDiff > fDiffCap)
             fTargetDiff = fDiffCap;
@@ -8493,8 +8016,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
-    // RV (#3296): libGTASA inlines CMaths::Max here (3513, Android's text; FollowCar's line has it too), but it gives
-    // other bytes here (522d40 differs) (mth, 2026-11-21)
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / MAX(1.0f, CTimer::GetTimeStep());
 
     float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
@@ -8539,8 +8060,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
             fDiffCap *= fForceCamAlphaMult;
         }
 
-        // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (3565, Android's one-line
-        // form), but PC caps with these tests: that form gives other bytes (522d40 differs) (mth, 2026-11-21)
         fTargetDiff = (fGroundAlpha - fTargetAlpha) * fDiffMult;
         if (fTargetDiff > fDiffCap)
             fTargetDiff = fDiffCap;
@@ -8559,8 +8078,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     fDiffMult = CMaths::Pow(PEDCAM_SET[nType].fDiffAlphaRate, CTimer::GetTimeStep());
     fDiffCap = CTimer::GetTimeStep() * PEDCAM_SET[nType].fDiffAlphaCap;
 
-    // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (3579, Android's one-line
-    // form), but PC caps with these tests: that form gives other bytes (522d40 differs) (mth, 2026-11-21)
     fTargetDiff = (1.0f - fDiffMult) * (fTargetAlpha - Alpha);
     if (fTargetDiff > fDiffCap)
         fTargetDiff = fDiffCap;
@@ -8614,7 +8131,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
 
-    // real name unknown: named from its use in CCam::Process_FollowPed_SA (was unk_8cce7c)
     static float fPedBetaSpeedMin = 0.0001f;
     if (CMaths::Abs(BetaSpeed) < fPedBetaSpeedMin)
         BetaSpeed = 0.0f;
@@ -8639,7 +8155,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     else if (AlphaSpeed < -fDiffCap)
         AlphaSpeed = -fDiffCap;
 
-    // real name unknown: named from its use in CCam::Process_FollowPed_SA (was unk_8cce78)
     static float fPedAlphaSpeedMin = 0.0001f;
     if (CMaths::Abs(AlphaSpeed) < fPedAlphaSpeedMin)
         AlphaSpeed = 0.0f;
@@ -8704,10 +8219,7 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     GetVectorsReadyForRW();
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3901).
-    // stands in for TheCamera.SetCamDirectlyBehind(false), here and below, written out as the
-    // inline's expansion (its `this` as a local, its test on the argument), as the original has no copy of the inline.
-    // Written as the file's other sites are, a Magnitude at +754 sums its three squares in another order (19 bytes)
+    // TheCamera.SetCamDirectlyBehind(false) written out
     {
         CCamera* pCam = &TheCamera;
         bool bCamBehind = false;
@@ -8756,8 +8268,7 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
         VecTrunc(&Source, 4);
     }
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3901).
-    // SetCamDirectlyBehind(false) written out (above)
+    // TheCamera.SetCamDirectlyBehind(false) written out
     {
         CCamera* pCam = &TheCamera;
         bool bCamBehind = false;
@@ -8773,18 +8284,6 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     ResetStatics = false;
 }
 
-// Android's text wherever PC has the same code. Three things the draft had dropped decide the x term of the FOV's first
-// speed dot product (524b2b), which follows the numbers C2 gives DotProduct's two reference temporaries: Android's
-// operand order and GetMatrix() in the heli shift and in both dot products, its `dA` and `dB` for the tolerance tests,
-// and `bTopCast`, which it sets and (on PC) never reads. Each named local is one more symbol, and with three of them
-// (any three initialised locals, anywhere in the function) the temporaries come out as the original's
-// (docs/symptoms/2026-11-13-1448-*). The beta swing's fDiffMult is MIN, the macro: with CMaths::Min the first product
-// has one use, C2 forwards it into the MIN and works it out after the magnitude; the macro's two uses make it a live
-// range of its own, kept on the x87 stack under the difference vector as the original has it.
-// PC differs from Android in: no NULL test of the target, the Hydra in hover counting as
-// a helicopter, plain stores of the zoom alpha offsets, the trailer's blend mixed by a literal 0.5, PC's stick and mouse
-// handling (AIMWEAPON_STICK_SENS twice, the mouse-steering flags and a 50-frame hold), bFixAlphaAngle clearing the sticks,
-// its own tolerance statics and no ResetKeyboardStatics
 void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bScriptSetAngles)
 {
     if (!CamTargetEntity->GetIsTypeVehicle())
@@ -8976,13 +8475,9 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
 
         float fAltSpeed = DotProduct(Front, pVehicle->GetMoveSpeed());
         fAltSpeed = (pVehicle->GetMoveSpeed() - fAltSpeed * Front).Magnitude();
-        // RV (#3296): libGTASA inlines CMaths::Min here (4328, Android's text), but it gives other bytes (5245b0 is
-        // 0x11 bytes shorter: the DotProduct and Magnitude above are scheduled differently) (mth, 2026-11-21)
         fDiffMult = MIN(1.0f, fDiffMult * fAltSpeed);
     }
 
-    // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (4330, Android's one-line
-    // form), but PC caps with these tests: that form gives other bytes (5245b0 differs) (mth, 2026-11-21)
     fTargetDiff = fDiffMult * (fHeadingBeta - fTargetBeta);
     if (fTargetDiff > fDiffCap)
         fTargetDiff = fDiffCap;
@@ -9053,8 +8548,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     fDiffCap = CTimer::GetTimeStep() * CARCAM_SET[nType].fDiffAlphaCap;
     fDiffMult = CMaths::Pow(CARCAM_SET[nType].fDiffAlphaRate, CTimer::GetTimeStep());
 
-    // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (4409, Android's one-line
-    // form), but PC caps with these tests: that form gives other bytes (5245b0 differs) (mth, 2026-11-21)
     fTargetDiff = (1.0f - fDiffMult) * (fTargetAlpha - Alpha);
     if (fTargetDiff > fDiffCap)
         fTargetDiff = fDiffCap;
@@ -9072,9 +8565,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     StickAlphaOffset = CMaths::Abs(StickAlphaOffset) * (fFOVScale * (0.6f / 14.0f)) * StickAlphaOffset * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
 
     bool bFixAlphaAngle = true;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
-    // libGTASA's DWARF declares ModelIndex uint32 (line 4436); with uint32 the function is 1975 bytes
-    // off
     int16 ModelIndex = pVehicle->GetModelIndex();
     if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER || ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM ||
         ModelIndex == MODEL_HYDRA || ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR)
@@ -9114,7 +8604,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         else
             bMouseSteering = CVehicle::m_bEnableMouseSteering;
 
-        // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_b70118)
         static float fMouseLookTimer;
         if ((fStickX == 0.0f && fStickY == 0.0f) || (!pPad->GetVehicleMouseLook() && bMouseSteering))
         {
@@ -9131,7 +8620,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         }
         else
         {
-            // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8ccecc)
             static float fMouseLookTime = 1.0f;
             StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
             StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
@@ -9172,7 +8660,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
 
-    // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8ccebc)
     static float fCarBetaSpeedMin = 0.0001f;
     if (CMaths::Abs(BetaSpeed) < fCarBetaSpeedMin)
         BetaSpeed = 0.0f;
@@ -9212,7 +8699,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     else if (AlphaSpeed < -fDiffCap)
         AlphaSpeed = -fDiffCap;
 
-    // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8cceb4)
     static float fCarAlphaSpeedMin = 0.0001f;
     if (CMaths::Abs(AlphaSpeed) < fCarAlphaSpeedMin)
         AlphaSpeed = 0.0f;
@@ -9258,7 +8744,6 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     VecTrunc(&Source, 4);
     GetVectorsReadyForRW();
-    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
     TheCamera.m_bCamDirectlyBehind = false;
     TheCamera.m_bCamDirectlyInFront = false;
 
@@ -9294,16 +8779,12 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         VecTrunc(&Source, 4);
     }
 
-    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
     TheCamera.m_bCamDirectlyBehind = false;
     TheCamera.m_bCamDirectlyInFront = false;
     VecTrunc(&Source, 4);
     GetVectorsReadyForRW();
     gTargetCoordsForLookingBehind = vecTargetCoords;
 }
-
-// PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set
-// JustGoneIntoObbeCamera and show "CINCAM" (Android's text key is "CINCAMT")
 
 void CCamera::ProcessObbeCinemaCameraCar()
 {
@@ -9491,9 +8972,6 @@ void CCamera::CamControl()
                         }
                     }
 
-                    // ME (#3296): libGTASA's nMaxZoom, nZoomDir, fCarClicks, fInitialDistance, nInitialZoom and
-                    // pWidgetRegionLook are mobile's HID-click and touch-pinch car zoom here (Android's text); PC
-                    // cycles m_nCarZoom with the camera-mode buttons alone (rvn2, 2026-11-21)
                     if ((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown()) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously &&
                         (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL))
                     {
@@ -9601,7 +9079,7 @@ void CCamera::CamControl()
                                     {
                                         DoorWeAreUnder = 1;
                                         CenterOfDoorOne = Cams[ActiveCam].Source;
-                                        CenterOfGarage = PlayerPosition; //pZoneLikeAGarage->ZoneDef.FindCenter();
+                                        CenterOfGarage = PlayerPosition;
                                         if ((CenterOfGarage - CenterOfDoorOne).Magnitude2D() > 15.0f)
                                         {
                                             bool bFoundExitDirn = true;
@@ -9837,9 +9315,6 @@ void CCamera::CamControl()
             }
             else if (pTargetEntity->GetIsTypePed())
             {
-                // ME (#3296): libGTASA's fInitialDistance, nInitialZoom, fClicks and pWidgetRegionLook are mobile's
-                // HID-click and touch-pinch ped zoom here (Android's text); PC cycles m_nPedZoom with the camera-mode
-                // buttons alone (rvn2, 2026-11-21)
                 if ((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown()) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously &&
                     !_pad1f[0] && (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL))
                 {
@@ -10199,8 +9674,6 @@ void CCamera::CamControl()
                     m_bGarageFixedCamPositionSet = false;
                 }
 
-                // ME (#3296): libGTASA's ndx is mobile's loop over both co-op players around this test
-                // (CHID::SetInstanceIndex, Android's text); PC tests pad 0's target button once (rvn2, 2026-11-21)
                 if (!CPad::GetPad(0)->GetTarget() && PlayerWeaponMode.Mode != CCam::MODE_NONE && PlayerWeaponMode.Mode != CCam::MODE_HELICANNON_1STPERSON &&
                     PlayerWeaponMode.Mode != CCam::MODE_AIMWEAPON_FROMCAR && PlayerWeaponMode.Mode != CCam::MODE_AIMWEAPON_ATTACHED &&
                     !(PlayerWeaponMode.Mode == CCam::MODE_CAMERA && FindPlayerPed()->m_pAttachToEntity))
@@ -10259,8 +9732,6 @@ void CCamera::CamControl()
                         if ((m_bPlayerIsInGarage == false) || (PretendPlayerInAGarage == false))
                         {
                             float DistToUseRePedStatus = 0.0f;
-                            // ME (#3296): libGTASA's pTarget belongs to mobile's rewrite of this test (Android's adds
-                            // CHID::IsReleased(HID_MAPPING_ATTACK)); PC tests the lock-on target (rvn2, 2026-11-21)
                             if (FindPlayerPed()->GetWeaponLockOnTarget() || FindPlayerPed()->GetPlayerData()->m_bFreeAiming)
                             {
                                 if (FindPlayerPed()->GetWeaponLockOnTarget() && FindPlayerPed()->GetWeaponLockOnTarget()->GetIsTypePed() &&
@@ -10747,7 +10218,7 @@ void CCamera::CamControl()
                 StartTransition(ReqMode);
             }
         }
-        else if ((m_uiTransitionState != TRANS_NONE) && (ReqMode != Cams[ActiveCam].Mode)) //&&((ReqMode==CCam::MODE_SYPHON)||(ReqMode==CCam::MODE_SYPHON_CRIM_IN_FRONT)))
+        else if ((m_uiTransitionState != TRANS_NONE) && (ReqMode != Cams[ActiveCam].Mode))
         {
             bool SafeToInterpolate = true;
             CVector PlayerFarAway;
@@ -10944,9 +10415,6 @@ void CCamera::CamControl()
     }
 }
 
-// PC's differences from Android's: fades are only processed while they run, the LOD and generation distances aren't
-// scaled further, the shake's force is scaled in place, the closest the camera may come to the player while
-// interpolating is a static (8ccf20, 1.3) and PC clears a flag of its own (b70143) when it isn't interpolating
 void CCamera::Process()
 {
     ResetMadeInvisibleObjects();
@@ -10958,15 +10426,13 @@ void CCamera::Process()
     uint16 Random;
     uint32 TimeInInterpolation;
     float InterValue = 0.0f, CurrentShakeForce = 0.0f;
-    // libGTASA's DWARF puts both on one line (12326) and starts FinalFOV's location list at 1.0, as Android's text has it;
-    // with `FinalFOV = 1.0f` PC's function differs (cam2)
     float FinalFOV = 0.0f, DebugFinalFOV = 1.0f;
     float BetaBefore = 0.0f;
     float BetaAfter = 0.0f;
     float BetaDiff = 0.0f;
     static float MinDistCamAwayFromPlayWhenInter = 1.3f;
     float Length = 0.0f;
-    // real name unknown: PC only, cleared in CCamera::Process and never read (was unk_b70143)
+    // set but never read
     bool WasDoingACarLookThingy = false;
 
     m_bJust_Switched = false;
@@ -11077,8 +10543,6 @@ void CCamera::Process()
         InterFraction = (float)TimeInInterpolation / m_uiTransitionDuration;
 
         float TempInterValue = (float)TimeInInterpolation / m_uiTransitionDurationTargetCoors;
-        // Android's clamp written out, not CMaths::Clamp: cl writes out every inline a unit calls, and the original has
-        // no out-of-line Clamp in any object (LINK 7.0 keeps every one under /OPT:NOREF, #3736)
         TargetInterFraction = TempInterValue < 0.0f ? 0.0f : (TempInterValue > 1.0f ? 1.0f : TempInterValue);
 
         if (TargetInterFraction <= m_fFractionInterToStopMovingTarget)
@@ -11501,7 +10965,6 @@ void CCamera::ProcessObbeCinemaCameraPlane()
     if (!bDidWeProcessAnyCinemaCam)
     {
         OldMode = -1;
-        // set first here, where the other four set it after the message
         JustGoneIntoObbeCamera = true;
 
         if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)

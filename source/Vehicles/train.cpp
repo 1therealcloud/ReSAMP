@@ -1,17 +1,7 @@
-// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c3804c)
 #include "../Core/Camera.h"
 #include "../Core/ModelIds.h"
 
 #include <new>
-// Camera.h ahead of handlingMgr.h (train.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
-// (872358), and its initialisers have MIN_HORIZONTAL_ACCEL's first (854410). The rest is Android's order (Android
-// train.cpp:6-52), Android's Planes.h, CustomBuildingDNPipeline.h, Ped.h, PedType.h and TaskTypes.h included, then
-// the PC-only headers. AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3
-// references each) that goes the other way at one count in 64 of the symbols ahead of
-// CEntitySeekPosCalculatorXYOffset's vtable (docs/symptoms/2026-11-13-0710-a-frame-tie-*): in this order that's 13 more
-// (crU's cwprobe on main 85dc4753c after #3777: it keeps from 31 fewer to 12 more; 18 more after #3698's include order,
-// 2 more with the order before it); if a header change lands on the bad count, forward declarations here move it off
-// (#1204)
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
@@ -62,7 +52,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../ModLoader/DataMerge.h"
 
-// defined last to first of the original's .bss (c37fec-c3804c): the precompiled header lays out the last defined first
 CTrainNode* pTrackNodes[TTYPE_NUMBEROFTHEM];
 int32 NumTrackNodes[TTYPE_NUMBEROFTHEM];
 
@@ -553,8 +542,6 @@ void CTrain::FindPositionOnTrackFromCoors()
 
                 LinearSpeed = m_vecMoveSpeed.Magnitude();
                 bool bDir = (DotProduct(m_vecMoveSpeed, Coors2 - Coors1) > 0.0f);
-                // `^`, where Android has `==`: the original's `xor dl, al` comes only from it (`==`, `!=`, `!a == !b`, a bool
-                // or int copy of either side, either side first, an empty arm, a ternary all give `cmp`)
                 if (!(m_nTrainFlags.bDirection ^ bDir))
                     LinearSpeed = -LinearSpeed;
                 return;
@@ -622,7 +609,6 @@ uint8 CTrainNode::GetLightingFromCollision()
 
     TestCoors.x = CoorX / 8.0f;
     TestCoors.y = CoorY / 8.0f;
-    // The bracket round the divide is libGTASA's (row 110: the `/` at 23 and the `+` at 31, one and two columns later)
     TestCoors.z = (CoorZ / 8.0f) + 1.0f;
     ReturnValue = CWorld::ProcessVerticalLine(TestCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, false, false, NULL);
     if (ReturnValue)
@@ -740,62 +726,6 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 Trai
 
 }
 
-// (idapool, 2026-11-14) The static-frame test brackets each MagnitudeSqr() read, as CAutomobile's and CBike's do:
-// libGTASA's row 1428 has its multiply at column 77, which only `(m_vecAverageTurnSpeed.MagnitudeSqr()) <=` gives (75
-// without), and 1427's 79 is the same one-character excess CAutomobile's first line has. Same bytes here; under the
-// if/return GetPosition the two paren nodes open the C2 temporary pool that numbers the bend's and the end's split
-// members past 2048, so the function matches there too (docs/symptoms/2026-11-14-2001-*).
-// (solo38, 2026-11-14) Matches in the DWARF's form, with CMaths::Min/Max the original's if/else (Maths.h): DerailSpeed
-// and BendyLimit are statics declared in the function where the DWARF has them (lines 1052 and 1072, no location), the
-// bend test is the DWARF's inlined DotProduct, and the three reference locals FAKEMATCH #2323 had are gone. Under the
-// ternary Min/Max those locals were what turned the average speeds' x terms round; under the if/else body, without
-// these three changes, the end's (OldPosition - GetPosition()).Magnitude() summed x last instead of first.
-// (u45, 2026-11-13) Matched then with three reference locals (FAKEMATCH #2323): `const CColModel &colModel` for the
-// wheel height and `const CVector &vecMax`/`&vecMin` for WagonLength.
-// (ch9, 2026-11-13) The original's instruction count now and one byte longer, 23 lines of an aligned diff from 87,
-// with five statements read off the asm that aren't Android's: the node tests are `NextNode >= NumTrackNodes_T` with the
-// wrap first (`jl` over it), the front loop tests `< CurrentDist` before `> NextDist`, the wheel height is negated
-// and the suspension limit added to it in the `+=` (`fchs`, `fadd`), the static-frame limits test
-// `!= STATUS_PLAYER` first, and the buoyancy's step is MAX(0.01f, step). What's left: the rear loop's entry loads
-// CurrentNode with a plain `mov dx` where cl has `xor edx, edx / mov dx` (2 bytes, which shift the rest: 2927 bytes
-// differ), the rear point's three sums multiply the current node's term before the next node's (the front point's
-// are right, written the same), pHandling is loaded one instruction early for the wheel height, and the x terms
-// of the average move and turn speeds add the other way round. `int zzN = 0;` probes move the sums (3 and 4 give 16
-// lines, 25 to 28 and 33 about 350 bytes with other sums wrong) but no count from 1 to 33 gives them all, and the
-// `xor` stays at 27. Not it for the entry: TempCurrentNode or NextNode holding CurrentNode there, NextNode set first.
-// The bend test's dot product summed z, x, y as the original only written out as (x + z) + y (with the if/else
-// Min/Max, DotProduct itself does, as the DWARF has it), and the static-frame test
-// takes the original's flags written as CAutomobile::ProcessControl's (`<=`, `<=`, `<` and a negated damage test, not
-// a negated `||`).
-// PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
-// the derail speed is a static 1.0 (shake at 0.95 of it), the bend limit a static 0.996, all three turn speeds are
-// clamped to 0.1, and the buoyancy fraction is 1 - 0.05 * z / (max(step, 0.01) * mass * 0.008)
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
-// (ch23, 2026-11-13) Generated variants, one change each, measured by differing instructions of a sequence diff
-// (19 here): 44 comparisons turned round (best 20), 29 if/else with the arms swapped (19, nothing gained), 13
-// MIN/MAX forms (21), 12 float literals in comparisons as doubles (17 for `PositionOnTrack < 0.0`, where the
-// original compares with the float zero, so that's a shift and not a form), 5 vector
-// assignments member by member (37), and all 28 inline getters that compile as a direct member read: 5 of them
-// move it (GetIsStuck, GetDistanceTravelled, GetDamageImpulseMagnitude and both GetDamageEntity of the damage
-// test, 22 to 29), so the sums do follow that count here too, but no single read gives them.
-// (ch27, 2026-11-13) 17 to 7 differing instructions of the masked sequence diff, with three changes: Android's six
-// track sums without the brackets round each product (the draft's brackets were paren nodes the original doesn't
-// have), GetLengthFromStart's body bracketed in train.h like GetCoorsX's, and one more bracket ahead of the sums (the
-// SpeedDiff one below; Pow's result, PositionOnTrack's first `+=`, either Gas/Brake MIN argument, the derail speed's
-// product or OffsetFromLeader's sum do the same, so the bytes don't say which). The getter's bracket is a paren node
-// in each CurrentDist entry block, which drops the rear loop entry's `xor edx, edx` and puts the `fild` store where the
-// original has it; the extra bracket renumbers C2's temporaries (tv2615/tv2733 against Inter's) so all six sums load
-// the node terms in the original's order (logging cl's `commute` lines). What's left is only the average move and turn
-// speeds' x terms, whose order is the reference temporaries of line `m_vecAverageMoveSpeed = ...`'s operator+ (`$T`,
-// numbers 1791/1875 and 1877/1882, compared by number mod 8): three more initialised named locals anywhere ahead of
-// that line (`int zz1 = 0; ...` probes, or two reference locals for the wheel height's col model and a copy of
-// BendyLimit plus one more) give a byte match, so the original has three more named locals than this draft somewhere
-// before it. Not it: SetTurnSpeed/SetMoveSpeed for the derailed block's negations, a CMatrix reference for the
-// matrix stores, a CColModel reference for WagonLength (one fewer), `* 0.5f` for `/ 2.0f`, the operator+ arguments
-// swapped (y and z turn round too), the limits declared one block up, fHeadingDiff split, and a local copy of the
-// derail speed (the original reads the static twice).
 void CTrain::ProcessControl()
 {
     float CurrentDist, NextDist, SegmentLength;
@@ -906,8 +836,6 @@ void CTrain::ProcessControl()
 
             if (GetStatus() == STATUS_PLAYER)
             {
-                // static, as the DWARF has it with no location at the function's scope (Android's is 0.95, a plain
-                // local)
                 static float DerailSpeed = 1.0f;
                 if (ABS(LinearSpeed) > DerailSpeed * 0.95f)
                 {
@@ -1094,7 +1022,7 @@ void CTrain::ProcessControl()
             else
             {
                 fMoveSpeedLimit = 0.003f;
-                fTurnSpeedLimit = 0.003f * 0.3f; // one ulp above 0.0009f, as in CAutomobile::ProcessControl
+                fTurnSpeedLimit = 0.003f * 0.3f;
                 fDistanceLimit = 0.005f;
             }
 

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Maths/Vector.h"
@@ -7,50 +6,41 @@
 #include "dma.h"
 #include "player.h"
 
-// A world coordinate in sectors and in LOD sectors (the frustum triangles CWorldScan::ScanWorld takes): libGTASA's
-// line table has each frustumTri line's load, divide and add at the one column of the right-hand side's start, a macro's,
-// in ScanWorld, GetObjectsInFrustum and RequestObjectsInFrustum. Names ours (#2596; Android has none). The body's
-// brackets are its #615 scheduler nodes: ScanWorld's last block needs them to put its second CWorldScan::ScanWorld's
-// pushes among the first stores. CEntity::Add and Remove convert a big building's rect with WORLD_TO_LOD_SECTOR too.
+// a world coordinate in sectors and in LOD sectors
 #define WORLD_TO_SECTOR(x) (((x) / 50.0f) + 60.0f)
 #define WORLD_TO_LOD_SECTOR(x) (((x) / 200.0f) + 15.0f)
-// The sector a world coordinate is in, before clamping. Android's (its Entity.cpp, where the name is marked as its own,
-// unconfirmed): wherever the original wrote `CMaths::Floor(x / 50.0f + 60.0f)` into an int, libGTASA has the load,
-// divide, add and conversion all at the column where the right-hand side starts, so the line went through a macro.
-// Android's parameter is `f`, which cl 13's preprocessor also replaces inside `50.0f` and `60.0f` (C2059 'bad suffix on
-// number'), so the parameter is `x` here.
+// the sector a world coordinate is in, before clamping
 #define SECTOR_FROM_COORD(x) CMaths::Floor((x) / 50.0f + 60.0f)
-// the sector grids' sizes: 120 x 120 sectors of 50 units, 30 x 30 LOD sectors of 200, and the 16 x 16 repeating ones.
-// Real names unknown: Android has the literals
-#define NUM_SECTORS_X 120       // real name unknown
-#define NUM_SECTORS_Y 120       // real name unknown
-#define NUM_LOD_SECTORS_X 30    // real name unknown
-#define NUM_LOD_SECTORS_Y 30    // real name unknown
-#define NUM_REPEAT_SECTORS_X 16 // real name unknown
-#define NUM_REPEAT_SECTORS_Y 16 // real name unknown
+// the sector grids' sizes: 120 x 120 sectors of 50 units, 30 x 30 LOD sectors of 200, and the 16 x 16 repeating ones
+#define NUM_SECTORS_X 120
+#define NUM_SECTORS_Y 120
+#define NUM_LOD_SECTORS_X 30
+#define NUM_LOD_SECTORS_Y 30
+#define NUM_REPEAT_SECTORS_X 16
+#define NUM_REPEAT_SECTORS_Y 16
 // the map's half width: the sector grid covers -3000 to 3000 on both axes (CEntity::Add and Remove clip to it), and so
 // do the collision and entry-exit quad trees, the water blocks, the radar's tiles and a bullet's
 // flight
-#define WORLD_HALF_SIZE 3000.0f // real name unknown
+#define WORLD_HALF_SIZE 3000.0f
 // the height above which a place is an interior's (the interiors are built high above the map): the player, a car
 // generator, a water quad or the camera up there is inside one
-#define WORLD_INTERIOR_MIN_Z 950.0f // real name unknown
-// the size of CWorld::Players (Android's header has the literal too)
-#define WORLD_MAX_PLAYERS 210 // real name unknown; sa-mp: remote players use slots 2..209
+#define WORLD_INTERIOR_MIN_Z 950.0f
+// the size of CWorld::Players
+#define WORLD_MAX_PLAYERS 210 // sa-mp: remote players use slots 2..209
 // CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
 // still stuck are marked so
-#define WORLD_NUM_COLLISION_PASSES 2 // real name unknown; deviation: 4 in the original, the last two settle almost nothing in crowds
+#define WORLD_NUM_COLLISION_PASSES 2 // deviation: 4 in the original, the last two settle almost nothing in crowds
 // ManageObjectsAndDummies's batches of the object and dummy pools (one a frame)
 #define WORLD_NUM_MANAGE_BATCHES 32
 // FindGroundZForCoord, FindGroundZFor3DCoord, FindRoofZFor3DCoord and FindLowestZForCoord: the vertical line tests'
 // top and bottom, and the height they give when the line hits nothing
-#define WORLD_LINE_TEST_TOP_Z 1000.0f       // real name unknown
-#define WORLD_LINE_TEST_BOTTOM_Z (-1000.0f) // real name unknown
-#define WORLD_DEFAULT_GROUND_Z 20.0f        // real name unknown
+#define WORLD_LINE_TEST_TOP_Z 1000.0f
+#define WORLD_LINE_TEST_BOTTOM_Z (-1000.0f)
+#define WORLD_DEFAULT_GROUND_Z 20.0f
 // RemoveFallenPeds and RemoveFallenCars: below this an entity has fallen through the world; a ped with no path node to
 // go back to is put back at the second height
-#define WORLD_FALLEN_Z (-100.0f)          // real name unknown
-#define WORLD_FALLEN_PED_RESET_Z (-95.0f) // real name unknown
+#define WORLD_FALLEN_Z (-100.0f)
+#define WORLD_FALLEN_PED_RESET_Z (-95.0f)
 
 class CBox;
 class CColLine;
@@ -93,7 +83,6 @@ public:
                                                    CEntity** ppResults);
     static bool CameraToIgnoreThisObject(CEntity* pObject);
     static int32 FindPlayerSlotWithVehiclePointer(CEntity* pVehicle);
-    // libGTASA's DWARF declares this (World.h:246); no libGTASA unit defines it
     static bool IsPointInWorld(float, float);
     static bool GetIsLineOfSightSectorClear(CSector& sector, CRepeatSector& rsector, const CColLine& line, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
@@ -121,9 +110,6 @@ public:
     static CSector ms_aSectors[NUM_SECTORS_X * NUM_SECTORS_Y];
     static CRepeatSector ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y];
     static uint16 ms_nCurrentScanCode;
-    // ahead of GetSector, where libGTASA's DWARF declares it after AdvanceCurrentScanCode (:60): streaming.cpp's copies
-    // run GetCurrentScanCode 407250, GetSector 407260, GetRepeatSector 4072a0, GetLodPtrList 4072c0,
-    // AdvanceCurrentScanCode 4072e0
     static uint16 GetCurrentScanCode()
     {
         return ms_nCurrentScanCode;
@@ -142,22 +128,18 @@ public:
         y = y & (NUM_REPEAT_SECTORS_Y - 1);
         return ms_aRepeatSectors[x + y * NUM_REPEAT_SECTORS_X];
     }
-    // after GetRepeatSector, where libGTASA's DWARF declares it (:56)
     static CPtrListSingleLink& GetLodPtrList(int32 x, int32 y)
     {
         return ms_aLodPtrLists[y * NUM_LOD_SECTORS_X + x];
     }
-    // in the class, where libGTASA's DWARF declares it (World.h:110); Entity.cpp emits PC's copy (5329f0)
     static CPtrListDoubleLink& GetMovingEntityPtrList()
     {
         return ms_listMovingEntityPtrs;
     }
-    // in the class, where libGTASA's DWARF declares it (World.h:111); Object.cpp emits PC's copy (59f040)
     static CPtrListDoubleLink& GetObjectsWithControlCodePtrList()
     {
         return ms_listObjectsWithControlCode;
     }
-    // the increment first, as every copy in this binary has it (cmp 0xffff; jae to the clear)
     static void AdvanceCurrentScanCode()
     {
         if (ms_nCurrentScanCode < 0xffff)
@@ -169,7 +151,6 @@ public:
     }
     static void Process();
     static void ShutDown();
-    // libGTASA's DWARF declares these (World.h:127, 136, 192, 237); no libGTASA unit defines them: a payment (#3499)
     static float GetLightingAtPoint(const CVector&, float);
     static void Render();
     static void CheckBuildingOrientations();
@@ -185,7 +166,6 @@ public:
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void Add(CEntity* pEntity);
-    // was CPopulation's
     static void ManageObjectsAndDummies();
     static void ManageAllObjectsAndDummies();
     static void RemovePed(CPed* pPed);
@@ -215,5 +195,5 @@ public:
     static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 };
 
-// World.cpp (C linkage, unmangled in the original)
+// World.cpp's, with C linkage
 extern "C" CColPoint gaTempSphereColPoints[32];

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "Vector2D.h"
@@ -6,7 +5,6 @@
 // an empty CRect's sides (Init): beyond any point, so the first one Add takes sets them
 #define RECT_EMPTY_EXTENT 1000000.0f
 
-// the order is CRect::Add's (CRect__includePoint): x against 0x0 and 0x8, y against 0xc and 0x4
 class CRect
 {
 public:
@@ -15,11 +13,6 @@ public:
     float right;
     float bottom;
 
-    // In libGTASA's definition order, which cl 13 writes the copies out in. libGTASA's DWARF declares the other 12 at
-    // its Rect.h:18-37, ahead of IsInvalid's in-class body (:39), and defines them after the class, in that order
-    // (:47-180), so IsInvalid comes first here and the 12 bodies follow it. The original's copies agree: IsInvalid
-    // ahead of CRect(float, float, float, float) (404190, 4041c0), Init ahead of operator+= (4041e0, 404200) and Grow
-    // ahead of IsInside (404260, 404290)
     bool IsInvalid() const
     {
         return left > right || bottom > top;
@@ -103,7 +96,6 @@ public:
         return true;
     }
 
-    // the body is from its inlined copy in CQuadTreeNode::InSector
     bool DoesIntersect(const CRect& r) const
     {
         if (left > r.right || right < r.left || bottom > r.top || top < r.bottom)
@@ -118,8 +110,6 @@ public:
     }
 };
 
-// Android's free functions. In libGTASA's DWARF they're in-class friends (its Rect.h:40 and 41); no PC object calls
-// either one, so no copy shows where the original has them
 inline bool operator==(const CRect& r1, const CRect& r2)
 {
     return r1.left == r2.left && r1.bottom == r2.bottom && r1.right == r2.right && r1.top == r2.top;

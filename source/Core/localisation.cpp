@@ -27,7 +27,6 @@ void CLocalisation::SetFrenchGame()
     nastyGame = true;
 }
 
-// The getters return their flags as 0 or 1 (the bool is compared with 0)
 bool CLocalisation::GermanGame()
 {
     if (germanGame)

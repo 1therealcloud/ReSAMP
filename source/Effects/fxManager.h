@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -7,19 +6,14 @@
 #include "fxSystem.h"
 
 
-// names ours, not the original's (unconfirmed)
 #define FX_NUM_TEMP_MATRICES 8        // FxRwMatrixCreate's matrices
 #define FX_NUM_EMITTER_PARTICLES 1000 // the particles all emitters share
-// a random float in [-1, 1), as the effects write it (needs rand from stdlib.h). Its own parentheses are what
-// FxInfoNoise_c::GetValue and FxInfoJitter_c::GetValue need (#1766), and the other matched users take it too; the
-// product's own parentheses are what FxEmitter_c::CreateParticle (4a2580) and FxInfoGroundCollide_c::GetValue (4a7100),
-// both matched now, need: Android's `(rand() % 10000) * 0.0002f - 1.0f` leaves them 33 bytes off
+// a random float in [-1, 1), as the effects write it (needs rand from stdlib.h)
 #define FX_RAND_SIGNED() (((rand() % 10000) * 0.0002f) - 1.0f)
 
 class FxEmitterPrt_c;
 class Particle_c;
 
-// 0xbc bytes: FxSphere_c::operator new takes g_fxMan.m_fxMemPool at 0xac
 class FxManager_c
 {
     // the particles come from, and go back to, the manager

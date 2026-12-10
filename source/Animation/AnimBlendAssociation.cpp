@@ -1,7 +1,3 @@
-// List.h and AnimBlendNode.h ahead of AnimBlendAssociation.h: the original's AnimBlendAssociation.obj run starts with
-// ClearListLink/RemoveListLink (4ce800/4ce820), then CAnimBlendNode's Set/GetSequence and SetAssociation (4ce850-4ce870),
-// the precompiled CAnimBlendSequence/CAnimBlendHierarchy copies (4ce880-4ce900), and only then
-// CAnimBlendAssociation::IsFlagSet (4ce910) and CAnimBlendClumpData's (4ce920/4ce930)
 #include "AnimBlendAssociation.h"
 
 #include "../RwStuff/MemoryMgr.h"

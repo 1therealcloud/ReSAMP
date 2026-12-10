@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Collision/ColPoint.h"
@@ -13,21 +12,18 @@ class CPed;
 class CPhysical;
 
 // a bike's two wheels (the front's 0, the rear's 1) and its four suspension lines, two to a wheel (the front wheel's 0
-// and 1, the rear's 2 and 3). Real names unknown: Android has the literals
-#define NUM_BIKE_WHEELS 2      // real name unknown
-#define NUM_BIKE_WHEEL_LINES 4 // real name unknown
+// and 1, the rear's 2 and 3)
+#define NUM_BIKE_WHEELS 2
+#define NUM_BIKE_WHEEL_LINES 4
 // the start z CBike's constructor marks lines 0 and 1 with, so SetupSuspensionLines can tell a first set-up and a
-// reset. Real name unknown: Android has the literal
-#define BIKE_LINE_NOT_SET_UP 99999.99f // real name unknown
-// how long (ms) a bike's engine burns (m_BlowUpTimer) before it blows up. Real name unknown: Android has the literal
-#define BIKE_BURN_TIME_TO_BLOW_UP 5000.0f // real name unknown
-// DamageKnockOffRider's direction for the knock-off events before it has the driver's. Real name unknown: Android has
-// the literal
-#define BIKE_NO_KNOCKOFF_DIRECTION (-10) // real name unknown
+// reset
+#define BIKE_LINE_NOT_SET_UP 99999.99f
+// how long (ms) a bike's engine burns (m_BlowUpTimer) before it blows up
+#define BIKE_BURN_TIME_TO_BLOW_UP 5000.0f
+// DamageKnockOffRider's direction for the knock-off events before it has the driver's
+#define BIKE_NO_KNOCKOFF_DIRECTION (-10)
 
 // 0x814 bytes: CBmx's members start there
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order)
 class CBike : public CVehicle
 {
 public:
@@ -89,8 +85,7 @@ public:
     tWheelState m_aWheelState[NUM_BIKE_WHEELS];             // 0x808
 
     CBike(int, uint8);
-    // the virtuals are in libGTASA's DWARF declaration order (Bike.h:120-198), the order of the original's copies of the
-    // in-class bodies in Bike.obj (6b58a0-6b5950). All but ProcessAI override CVehicle's, so their slots don't move
+    // the virtuals are in the original's vtable order; all but ProcessAI override CVehicle's, so their slots don't move
     virtual void PlayCarHorn();
     virtual int GetNumContactWheels()
     {
@@ -168,7 +163,7 @@ public:
     static void ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRideData, tBikeHandlingData* pBikeHandData, int16 nFlags);
     void FixHandsToBars(CPed* pPed);
     void CalculateLeanMatrix();
-    void RemoveOnBikeAnims(CPed*); // Android's and the DWARF's declaration (Bike.h:131), with no body there either
+    void RemoveOnBikeAnims(CPed*); // no body
     void PlaceOnRoadProperly();
     void GetCorrectedWorldDoorPosition(CVector& vecPosToRunTo, CVector vecAnimOffset, CVector vecSeatPos);
     static bool DamageKnockOffRider(CVehicle* pVehicle, float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector& vecDamagePos, CVector& vecDamageNormal);

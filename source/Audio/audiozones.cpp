@@ -3,7 +3,7 @@
 #include "../Core/Timer.h"
 
 #include <string.h>
-// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84d5f0)
+// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
 
 CAudioSphere CAudioZones::m_aSpheres[3];

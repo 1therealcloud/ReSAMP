@@ -50,7 +50,7 @@ const float CTaskComplexGoToCarDoorAndStandStill::ms_fTargetRadius = 0.5f;
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fSlowDownDistance = 4.0f;
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fMaxSeekDistance = 50.0f;
 const int CTaskComplexGoToCarDoorAndStandStill::ms_iMaxSeekTime = 30000;
-const float CTaskComplexGoToCarDoorAndStandStill::ms_fSmallDistSq = 0.1f * 0.1f; // one ulp above 0.01f
+const float CTaskComplexGoToCarDoorAndStandStill::ms_fSmallDistSq = 0.1f * 0.1f;
 
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* pTargetVehicle, const int iMoveState, const bool bIsDriver, const int iTargetSeat,
                                                                            const float fTargetRadius, const float fSlowDownDistance, const float fMaxSeekDistance,
@@ -947,7 +947,6 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed* pPed)
             break;
     }
     // no default: pPad stays unset
-    // cleared here, after picking the pad
     bEngineOnFire = false;
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
@@ -2411,8 +2410,6 @@ CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask(const int iSubTa
     return pSubTask;
 }
 
-// TASK_COMPLEX_LEAVE_CAR and TASK_SIMPLE_CAR_SET_PED_OUT as two cases, each with its own copy of the body: sharing
-// one body sent LEAVE_CAR to the GET_UP case's return and gave the default its own copy of the final return.
 CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed* pPed)
 {
     CTask* pNextSubTask = NULL;

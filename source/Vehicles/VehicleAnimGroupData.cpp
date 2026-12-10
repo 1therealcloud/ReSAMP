@@ -89,8 +89,6 @@ int CVehicleAnimGroup::GetGroup(const int index)
             break;
     }
 
-    // libGTASA's DWARF names the switch's value compressedIndex (12) and the bit k (const int, 95); its column 95:14
-    // puts the call right after `k(`, as here (an unspaced `k=` gives the same rows, `k = (int)` doesn't)
     const int k(CMaths::Pow(2.0f, compressedIndex));
     return (m_flags & k) ? m_secondGroup : m_firstGroup;
 }

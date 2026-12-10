@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -10,8 +9,7 @@ struct AnimBlendFrameData;
 
 typedef void (*AnimBlendFrameCallback)(AnimBlendFrameData*, void*);
 
-// AnimBlendFrameData::Flags bits: not in the DWARF (macros?); names ours, not the original's (unconfirmed), as Android
-// has them. On frame 0, ANIMFRAME_COMPRESSED says the clump's animations run compressed (a cutscene's)
+// AnimBlendFrameData::Flags bits. On frame 0, ANIMFRAME_COMPRESSED says the clump's animations run compressed (a cutscene's)
 #define ANIMFRAME_IGNORE_ROTATION 0x2
 #define ANIMFRAME_IGNORE_TRANSLATION 0x4
 #define ANIMFRAME_VELOCITY_EXTRACTION 0x8
@@ -21,7 +19,7 @@ typedef void (*AnimBlendFrameCallback)(AnimBlendFrameData*, void*);
 #define ANIMFRAME_UPDATED 0x80
 
 // the frame data array and an association's node array are allocated on a 64-byte (cache line) boundary, their sizes
-// rounded up to it. Real name unknown: Android has the literal
+// rounded up to it
 #define ANIM_BLEND_ALIGNMENT 64
 
 struct AnimBlendFrameData
@@ -45,7 +43,7 @@ class CAnimBlendHierarchy;
 
 class CAnimBlendClumpData
 {
-    // not in the DWARF (friends never are): RpAnimBlendClump.cpp walks the association list
+    // RpAnimBlendClump.cpp walks the association list
     friend CAnimBlendAssociation* RpAnimBlendClumpAddAssociation(rw::Clump* pClump, CAnimBlendAssociation* pAssociation, uint32 PlayFlags, float fStartTime, float fBlendAmount);
     friend void RpAnimBlendClumpSetBlendDeltas(rw::Clump* pClump, uint32 flag, float delta);
     friend void RpAnimBlendClumpRemoveAssociations(rw::Clump* pClump, uint32 flag);
@@ -77,9 +75,7 @@ class CAnimBlendClumpData
     AnimBlendFrameData* m_pFrameDataArray;
 
 public:
-    // throw(): RpAnimBlendAllocateData's `new CAnimBlendClumpData` (4d5f50) has no exception handling in the original,
-    // the only function in the game missing the EH /GX would give it (#533's scan of all 366 units); this may well be
-    // the original's own spelling, and stands in for a per-file /GX- otherwise (maintainer, 2026-11-19)
+    // throw(): the original's `new CAnimBlendClumpData` has no exception handling
     CAnimBlendClumpData() throw();
     ~CAnimBlendClumpData();
     void SetNumberOfBones(int32 num);
@@ -87,19 +83,16 @@ public:
     {
         return m_numBones;
     }
-    // inline (AnimBlendClumpData.h:93): RpAnimBlendClumpInit's copy calls SetNumberOfBones
+    // RpAnimBlendClumpInit's copy calls SetNumberOfBones
     void SetNumberOfFrames(int32 num)
     {
         SetNumberOfBones(num);
     }
-    // The inline body isn't in the DWARF; from its users (IKChain_c::Init)
     AnimBlendFrameData* GetFrameDataArray()
     {
         return m_pFrameDataArray;
     }
     void ForAllFrames(AnimBlendFrameCallback cb, void* pData);
-    // SetVelocityPtr to GetList in libGTASA's DWARF order (AnimBlendClumpData.h:102-107), as AnimBlendUpdate.obj's
-    // copies of GetVelocityPtr and GetList are in the original (4d1370, 4d1380)
     void SetVelocityPtr(float* pVelocity)
     {
         m_pExtractedVelocity = pVelocity;

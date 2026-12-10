@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimManager.h"
@@ -475,7 +474,6 @@ public:
     int m_nDownTime;
     CPed* m_pDraggingPed;
     int8 m_nDirn;
-    // signed: From copies m_bWasDriver with shl/sar 7, and Clone reads m_bForce as (x & 2) >> 1
     mutable int8 m_bWasDriver : 1; // set by AffectsPed (const)
     int8 m_bForce : 1;
 

@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include <stddef.h>
@@ -12,7 +11,6 @@ class CPedScriptedTaskRecordData
 public:
     // where the task is (CPedScriptedTaskRecord::Process): its event is still queued, it's the active task, it's
     // waiting in another primary slot, none (a free record), a group's task, a scripted brain's task, secondary
-    // (the DWARF's anonymous enum, PedTaskRecord.h:16)
     enum
     {
         EVENT_STAGE,
@@ -30,7 +28,6 @@ public:
     CPed* m_pPed;
     int m_iStage;
     CPedScriptedTaskRecordData();
-    // inline: the array's destructor call compiles to nothing and there's no out-of-line copy
     ~CPedScriptedTaskRecordData() {}
     bool IsVacant() const
     {
@@ -47,7 +44,6 @@ class CPedScriptedTaskRecord
 {
 public:
     CPedScriptedTaskRecord();
-    // the DWARF's anonymous enum (PedTaskRecord.h:62)
     enum
     {
         MAX_NUM_SCRIPTED_TASKS = 128

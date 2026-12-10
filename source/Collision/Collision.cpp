@@ -1573,10 +1573,6 @@ bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, C
     return false;
 }
 
-// the triangle caps are >= 599, the disk test is m_nNoOfDisks != 0, the early exit tests the sphere, box and triangle
-// counts in that order, and the sections' and the second model's triangle tests read m_pTrianglePlaneArray, not
-// pPlanesB. the guard's bits 1, 2 and 4 are the two sphere arrays and the line array
-
 // the axis aligned box, in the matrix's target space, around the box taken there, padded for rounding
 static void GetLooseBoxInSpace(const CMatrix& mat, const CBox& box, CBox& result)
 {

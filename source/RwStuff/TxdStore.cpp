@@ -4,7 +4,6 @@
 #include "../Renderer/Streaming.h"
 
 #include <stdio.h>
-// the original's file works out Camera.h's constants at startup (8556c0, #383)
 #include "../Core/Camera.h"
 
 #define rwID_TXDPARENTPLUGIN 0x0253F2F5
@@ -57,8 +56,6 @@ bool CTxdStore::PluginAttach()
     return ms_txdPluginOffset != -1;
 }
 
-// A plain delete: its own null test keeps the pool in eax for the test and copies it for the destructor, where an if
-// round it tests the copy
 void CTxdStore::Shutdown()
 {
     delete ms_pTxdPool;

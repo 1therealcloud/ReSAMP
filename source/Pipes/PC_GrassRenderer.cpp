@@ -10,7 +10,6 @@ static rw::Texture* _pPlantTexture;
 float CGrassRenderer::m_closeDist;
 float CGrassRenderer::m_windBending;
 float CGrassRenderer::m_farDist = GRASS_DEFAULT_FAR_ALPHA_DIST;
-// libGTASA's DWARF has it as this file's static (PC_GrassRenderer.cpp:87, no location: mobile never reads it)
 static uint16 m_currScanCode = 0xFFFF;
 
 static CPPTriPlantBuffer PPTriPlantBuffer;
@@ -90,8 +89,6 @@ static void SetMaterialColourAndTexture(rw::Atomic* pAtomic, rw::RGBA color, rw:
     }
 }
 
-// Android's body. The alpha is an if/else, as libGTASA's rows have it (the test at 291, the fade at 297; Android stores
-// srcAlpha first and then overwrites it, reported as gtasa-android-matching#2423)
 bool CGrassRenderer::DrawTriPlants(PPTriPlant* triPlants, int32 numTriPlants, rw::Atomic** plantModelsTab)
 {
     ZoneScopedN("GrassDrawTriPlants");

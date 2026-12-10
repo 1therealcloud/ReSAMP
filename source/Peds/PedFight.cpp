@@ -6,7 +6,6 @@
 
 
 #include <stdio.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)
 #include "../Core/localisation.h"
 // for KillPedWithCar
 #include "../Audio/PC/GameAudioEvents.h"
@@ -27,13 +26,9 @@
 #include "PedIntelligence.h"
 
 rw::Clump* pNastyClump;
-// The file's .data (8d21f8, 8-aligned as cl aligns an array), ahead of KillPedWithCar's statics. LINK lays out an
-// object's .data in one run, and the original has these between Ped.cpp's and PedGeometryAnalyser.cpp's, around
-// gArse1, so they're this file's. Nothing reads the two arrays, and neither Android nor libGTASA has them.
-// real name unknown: named from its place among PedFight.cpp's unread globals (was aSs_33s_33)
+// nothing reads these two arrays
 float gaUnusedFightFloats[5] = {1.2f, 0.95f, 1.4f, 2.0f, 2.7f};
-// real name unknown: named from its values, the fight and weapon group anims and the fight and weapon moves, without
-// ANIM_STD_DETONATE and ANIM_STD_WEAPON_2IDLE (was unk_8d2218). One array: the second row has no padding ahead of it
+// the fight and weapon group anims and moves, without ANIM_STD_DETONATE and ANIM_STD_WEAPON_2IDLE
 int32 gaUnusedFightAnims[2][17] = {
     {ANIM_MELEE_ATTACK_1, ANIM_MELEE_ATTACK_2, ANIM_MELEE_ATTACK_3, ANIM_MELEE_GROUND, ANIM_MELEE_RUNNING, ANIM_MELEE_HIT_1, ANIM_MELEE_HIT_2, ANIM_MELEE_HIT_3, ANIM_MELEE_BLOCK,
      ANIM_MELEE_IDLE, ANIM_WEAPON_ATTACK, ANIM_WEAPON_ATTACK_CROUCH, ANIM_WEAPON_RELOAD, ANIM_WEAPON_RELOAD_CROUCH, ANIM_WEAPON_THROW_START, ANIM_WEAPON_THROW_LO,
@@ -131,26 +126,6 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
     return false;
 }
 
-// Written from Android's, with what this binary does differently: the task type is read into a local first and tested
-// after the if; the knocked-up arm has three cases of the forward vector's z, with the sums built as pos + top * up
-// (+ end * forward); nHitType is set before the audio in each run-over arm and not set again where it's still
-// RAMMEDBYCAR; rand() & 255; the direction turned with += 2 and -= 4; the side test's ABS and the forward test's fabs
-// swapped; a double 1.0 for the play speed; vecTrainMove * dot; the bike's scale as an if; the force's scalar product
-// ahead of vecImpact with no brackets. In the knocked-up arm the height the ped must rise to is kept in fVehicleTop and
-// the distance in fVehicleRear, where Android keeps them in fPedRelativeHeight and fVehicleFront: the original's stack
-// slots say so (docs/symptoms/2026-11-13-0726-a-local-*).
-// The share of the car's speed a run-over ped is carried with is a named constant at the top (fmb, 2026-11-24; was
-// FAKEMATCH #2518's unused valued local): one symbol more there (1 or 2 match), or the run-over arm's distance loads
-// its factors the other way round. The knock-down arm's bAffectsPed is libGTASA's DWARF flag (declared in that arm's
-// block, beside event, with a location list of const 0 then const 1), as Android writes it; it doesn't pay for the
-// count (jnt2, 2026-11-20: with it, 0 and 3-9 unused locals leave 4 bytes at +df8, 1 and 2 match; Android's `== true`
-// test leaves 3 or 7 bytes at +bca whatever the count). The fScale statics are declared in the DWARF's order (741-744, as Android has
-// them); same bytes, and without the pad still 4 off.
-// (inlop, 2026-11-16) libGTASA inlines Android's overloads at both products: operator*(float, const CVector &) at 746
-// (`DotProduct(...) * vecTrainMove`) and operator*(const CVector &, float) at 552 (`vecImpact * (...)`). Here the
-// first is an out-of-line call, to operator*(const CVector &, float) (40fec0), so the asm shows this binary's
-// `vecTrainMove * dot`; Android's form calls 40fe90 there (27 bytes off). Android's force product is 30 bytes off
-// (the scalars' scheduling), with or without the pad.
 void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
 {
     const float fCarriedSpeedMult = 0.9f;

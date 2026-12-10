@@ -147,9 +147,6 @@ static rw::Atomic* cbsCalcMeanBSphereCenterCB(rw::Atomic* pAtomic, void* data)
     return pAtomic;
 }
 
-// Definitions in libGTASA's order (its DWARF's decl_lines, as Android's handy.cpp has them). cl holds this function,
-// RpClumpGetBoundingSphere and the three Skin*BonePositions* ones for a later pass, so they come out last, where the
-// original has them.
 static rw::Atomic* cbsCalcMeanBSphereRadiusCB(rw::Atomic* pAtomic, void* data)
 {
     rw::Sphere* TestSphere = (rw::Sphere*)data;
@@ -214,7 +211,6 @@ rw::Clump* RpClumpGetBoundingSphere(rw::Clump* pClump, rw::Sphere* pSphere, bool
     return pClump;
 }
 
-// libGTASA DWARF: handy.cpp:433 (was skinAtomicGetHAnimHierarchCB, the label's name)
 static rw::Atomic* GetSkinHierarchy(rw::Atomic* pAtomic, void* data)
 {
     *(rw::HAnimHierarchy**)data = rw::Skin::getHierarchy(pAtomic);
@@ -229,7 +225,6 @@ rw::HAnimHierarchy* GetAnimHierarchyFromSkinClump(rw::Clump* pClump)
     return pHierarchy;
 }
 
-// libGTASA DWARF: handy.cpp:462 (was frameGetHAnimHierarchyCB, the label's name)
 static rw::Frame* GetChildFrameHierarchy(rw::Frame* pFrame, void* data)
 {
     rw::HAnimHierarchy* hierarchy = rw::HAnimHierarchy::get(pFrame);
@@ -286,8 +281,8 @@ static void SkinGetBoneToSkinMatrix(rw::Matrix* target, rw::Skin* pSkin, int32 i
 
 struct _boneTranslation
 {
-    uint32 parent; // 0x0
-    rw::V3d offset;    // 0x4
+    uint32 parent;
+    rw::V3d offset;
 };
 
 static _boneTranslation BoneTranslations[64];
@@ -355,8 +350,6 @@ rw::Atomic* AtomicRemoveAnimFromSkinCB(rw::Atomic* pAtomic, void* data)
 bool RpGeometryReplaceOldMaterialWithNewMaterial(rw::Geometry* pGeometry, rw::Material* pOldMaterial, rw::Material* pNewMaterial)
 {
     rw::Mesh* pMesh = pGeometry->meshHeader->getMeshes();
-    // libGTASA's DWARF has retval and the return type bool (lines 1008 and 999); retval bool under a bool return
-    // is 19 bytes off (registers)
     bool retval = false;
 
     const int32 numMeshes = pGeometry->meshHeader->numMeshes;

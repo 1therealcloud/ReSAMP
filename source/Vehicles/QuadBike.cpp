@@ -1,6 +1,3 @@
-// Camera.h ahead of handlingMgr.h (QuadBike.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
-// (871ab0), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ae0)
-// (and .bss has MIN_HORIZONTAL_ACCEL in its place among the header constants, c1cb00-c1cb18)
 #include "QuadBike.h"
 
 #include "../Core/Camera.h"
@@ -14,9 +11,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
 #include "handlingMgr.h"
-
-// libGTASA puts ProcessAI's steering-lock conversion (row 288:86) at one column, its start: Maths.h's one-column
-// DEGTORAD. cl folds it into PC's one multiply by PI / 180 (was pHandling->fSteeringLock * (PI / 180.0f))
 
 #include "Bike.h"
 
@@ -59,15 +53,11 @@ CVector vecQuadResistance(0.995f, 0.995f, 1.0f);
 
 bool bDoQuadDamping = true;
 
-// these sit just before CQuadBike's vtable, and nothing says what they were called
 static const float QUAD_RESISTANCE_INAIR_X = 0.995f;
 static const float QUAD_SPEED_DAMP_X = 0.5f;
 static const float QUAD_SPEED_DAMP_Y = 1.0f;
 static const float QUAD_SPEED_DAMPEXTRA_Y = 1.0f;
 
-// The turn forces are the DWARF's: TurnResistance reused for each force and the TurnOffset local (line 160) for each
-// offset, where a force local of our own needed m_pMat for the second offset's forward vector; the wheelie's MIN takes
-// the constant first, as the asm compares it (Android has it second).
 void CQuadBike::ProcessControl()
 {
     if (GetStatus() == STATUS_PLAYER && bDoQuadDamping)
@@ -122,22 +112,14 @@ void CQuadBike::ProcessControl()
     CAutomobile::ProcessControl();
 }
 
-// Android's TweakFloats, where Android has them (after ProcessControl), in .rdata here after ProcessControl's constants
-// and ahead of the mouse steering's (871acc)
 static const float QUAD_INAIR_ROTF = 0.0015f;
 static const float QUAD_INAIR_ROTLIM = 0.03f;
 static const float QUAD_INAIR_MOUSE_MULT = 0.01f;
 
-// PC's mouse steering: these sit just before CQuadBike's vtable, and nothing says what they were called
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871ad8)
 static const float QUAD_MOUSE_STEER_MULT = -0.0035f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871adc)
 static const float QUAD_MOUSE_STEER_RETURN_LIMIT = 0.35f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871ae0)
 static const float QUAD_MOUSE_STEER_RETURN_RATE = 0.98f;
 
-// the mouse is read through CPad::GetAmountMouseMoved(), as in CBike's (#1207): reading NewMouseControllerState
-// directly loads the lean's product the other way round
 void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
 {
     CAutomobile::ProcessControlInputs(CtrlNum);
@@ -192,11 +174,7 @@ void CQuadBike::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
     }
 }
 
-// PC's: the mouse turns the quad in the air when it's on for the camera (Android tests for a keyboard), each dot product
-// is taken once, and the lean angle subtracts the steering's share where Android divides by the negated lock. The lean
-// forces test for no wheels on the ground first, cap the speed with MIN and the constant first, and take the time step
-// in the call as Bike.cpp does (with Android's `fLeanForce *= CTimer::GetTimeStep();` the second one's fchs and fstp
-// are scheduled after the integer moves around them)
+// the mouse turns the quad in the air when it's on for the camera
 bool CQuadBike::ProcessAI(uint32& nProcContFlags)
 {
     if (GetStatus() != STATUS_PLAYER)
@@ -273,9 +251,6 @@ bool CQuadBike::ProcessAI(uint32& nProcContFlags)
 
                 if (GetIsHandbrakeOn())
                 {
-                    // fRotSpeed again, as in the other arm: libGTASA's DWARF gives fRotSpeed (declared at 241) a
-                    // location right after each arm's DotProduct (272 and 279, inlined once each). Android's text
-                    // writes the DotProduct in both tests: 389 bytes differ here, 293 below (430 both)
                     fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
 
                     if ((fRotSpeed < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotSpeed > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))

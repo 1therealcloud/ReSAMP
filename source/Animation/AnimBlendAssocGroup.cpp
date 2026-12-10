@@ -10,10 +10,6 @@
 
 #include <ctype.h>
 
-/* The out-of-line copies of the inlines this file uses (4cdde0-4cde60: GetAnimBlock, CAnimBlendStaticAssociation's
-   getters and setters, CAnimManager::GetAnimation and CModelInfo::ResetModelInfoSearch) are cl's, emitted before the
-   file's own functions, and stay in asm */
-
 CAnimBlendAssocGroup::CAnimBlendAssocGroup()
 {
     m_pAnimBlock = NULL;

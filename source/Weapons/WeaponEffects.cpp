@@ -3,7 +3,6 @@
 #include "../Core/Timer.h"
 #include "../Peds/PlayerPed.h"
 #include "../RwStuff/TxdStore.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855c60-855d00, #383)
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/World.h"
@@ -94,14 +93,6 @@ void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
     gCrossHair[Index].m_bRender = false;
 }
 
-// Maths.h's DEGTORAD: libGTASA's rows 477:66, 479:66 and 481:66 put the multiply and the divide in one column (was
-// written out, `(i * 120.0f) * PI / 180.0f`)
-
-// PC differs from Android in: the screen test calls CalcScreenCoors with false, false; the three triangles' angles are
-// DEGTORAD(i * 120) and that +-15 inside the macro, with the radius negated and ScreenCoords added after; (m_fScale's
-// clamp is Android's Min then Max on two lines, as the DWARF has them, since CMaths::Min/Max became if/else); the arrow has one size static (15) for Android's 15, 7.5 and 1.5, its apex is triPts[0],
-// and its second triangle is the first moved by a tenth of that and scaled by 0.8; the passenger's crosshair is drawn
-// whatever the ammo, 10 wide, and the lock-on box needs only a target.
 void CWeaponEffects::Render()
 {
     if (TheCamera.m_WideScreenOn)
@@ -185,12 +176,6 @@ void CWeaponEffects::Render()
             }
             else
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-                // libGTASA's DWARF declares an unused float m_fSpread here (385, the block's
-                // start, before the render-state rows from 387; its location list holds 1.0f), as Android's text
-                // has it. Declared here or after any of the next five statements, it makes 10 bytes differ from
-                // +a10; after the inner if/else or at the block's end it gives the same bytes, but the
-                // declaration line rules those places out
                 rw::SetRenderState(rw::ZWRITEENABLE, false);
                 rw::SetRenderState(rw::ZTESTENABLE, false);
                 rw::SetRenderState(rw::VERTEXALPHA, true);

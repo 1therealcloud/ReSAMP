@@ -1,4 +1,3 @@
-// ahead of Automobile.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (853480)
 #include "Automobile.h"
 
 #include "../Audio/AudioEngine.h"
@@ -64,11 +63,6 @@
 #include "WaterLevel.h"
 #include "handlingMgr.h"
 
-// The file's own .rdata (870fd4-8710d0), after the header constants: cl writes it in definition order, and the
-// original's is Android's order of these definitions (Automobile.cpp:87-88, 500-513, 861-868, 2418, 2815-2819,
-// 3645-3648, 4328-4330, 4587-4588, 5655, 6863-6869, 7167-7168, 7246-7249, 7308-7312, 7751-7757, 8315), with PC's
-// mouse steering after CAR_STEER_SMOOTH_RATE, one block from when this file kept the exe's function order (libGTASA's
-// order since #4266; docs/symptoms/2026-11-21-0118). Android's TweakFloats: PC keeps and reads them in its .rdata
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
 static const float MAX_RESTING_SPEED = 0.02f;
@@ -107,18 +101,13 @@ static const float KART_WHEEL_WIDTH_MULT = 3.0f;
 static const float CEMENT_TILT_ANGLE = -0.17453294f;
 static const float CEMENT_ROT_SPEED_MULT = 0.02f;
 static const float CAR_STEER_SMOOTH_RATE = 0.2f;
-// PC's mouse steering (Android has none of it, so no names), as Bike.cpp's and QuadBike.cpp's
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_87105c)
 static const float CAR_MOUSE_STEER_MULT = -0.0035f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871060)
 static const float CAR_MOUSE_STEER_RETURN_LIMIT = 0.7f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871064)
 static const float CAR_MOUSE_STEER_RETURN_RATE = 0.975f;
 static const float TANK_GUN_ELEVATION = 0.2617994f;
 static const float TANK_ROTATE_RATE = 0.015f;
 static const float TANK_ELEVATE_RATE = 0.005f;
-// DEGTORAD(35.0f) and DEGTORAD(-7.0f) written out, as the macro is defined further down: Android's literals
-// (Automobile.cpp:6866-6867, 0.6108653f and -0.122173056f) are one bit off in the last place
+// DEGTORAD(35.0f) and DEGTORAD(-7.0f) written out, as the macro is defined further down
 static const float TANK_ELEVATE_MAX = 35.0f * PI / 180.0f;
 static const float TANK_ELEVATE_MIN = -7.0f * PI / 180.0f;
 static const float TANK_ELEVATE_MIN_REVERSE = -0.05235988f;
@@ -131,8 +120,6 @@ static const float TOWTRUCK_PICKUP_LIMIT_XY = 0.5f;
 static const float TOWTRUCK_PICKUP_LIMIT_Z = 1.0f;
 static const float CAR_TOWBAR_OFFSET_Y = -0.5f;
 static const float TOWTRUCK_OFFSET_Y = -1.05f;
-// Android's (Automobile.cpp:7310). K: nothing on PC reads it, and cl drops an unread static const float, where the
-// original has it (8710a4), so it has external linkage
 extern const float TOWTRUCK_OFFSET_Z;
 const float TOWTRUCK_OFFSET_Z = 1.0f;
 static const float TRACTOR_OFFSET_Y = -0.6f;
@@ -151,10 +138,6 @@ static const float RT_NITRO_LIGHT_BACK = 0.6f;
 static const float RT_NITRO_LIGHT_RANGE = 5.0f;
 static const float RT_NITRO_LIGHT_COLOUR[3] = { 1.2f, 0.9f, 1.4f };
 
-// The file's .data (8d3138-8d31b0), in the original's order: the scalars, Android's line order but for the tow truck's
-// rotation and wire length ahead of DEFAULT_COLLISION_EXTENDLIMIT, then the CVectors (PACKER_COL_PIVOT on), which cl
-// lays out after them wherever they're defined. Android's MOVE_UNDERWATER_*, nTestRotateAxis and DOZER_COL_PIVOT have
-// no reader on PC, but the original's .data has them.
 float CAR_BALANCE_MULT = 0.08f;
 uint16 TOWTRUCK_HOIST_DOWN_LIMIT = 20000;
 uint32 TOWTRUCK_HOIST_UP_LIMIT = 10000;
@@ -167,14 +150,10 @@ float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
 float fBurstForceMult = 0.03f;
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
-// The file's plain .bss, defined last to first as the original has it (c1bfd0-c1bfdc). Android's fTestRotateAngle has
-// no reader on PC or Android; the original has an unread dword between the other two, which fits it. Android's
-// bHeliControl, a bool, has no reader either, so whether PC has it in the padding there isn't known.
 static rw::Texture* pOldMatTexture;
 bool CAutomobile::m_sAllTaxiLights;
 
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
-// Android's, after PACKER_COL_PIVOT (8d3180): nothing on PC reads it
 CVector DOZER_COL_PIVOT(0.0f, 1.0f, -0.5f);
 
 CColPoint aAutomobileColPoints[RHINO_NUM_SUSPENSION_LINES];
@@ -183,7 +162,6 @@ static const CVector vecTURRET_CENTRE(0.0f, -1.394f, 2.296f);
 static const CVector vecBARREL_END(0.0f, 2.95f, 2.97f);
 static const CVector vecTURBAR = vecBARREL_END - vecTURRET_CENTRE;
 
-// in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
 rw::Object* GetCurrentAtomicObjectCB(rw::Object* pObject, void* data)
@@ -203,7 +181,6 @@ CAutomobile::CAutomobile(int nModelIndex, uint8 CreatedBy, uint8 DoSuspensionLin
     m_BlowUpTimer = 0.0f;
     nBrakesOn = 0;
 
-    // PC tests the flag with an if/else, where Android converts it to a bool
     if (m_sAllTaxiLights)
         m_nAutomobileFlags.bTaxiLight = true;
     else
@@ -410,7 +387,7 @@ CAutomobile::CAutomobile(int nModelIndex, uint8 CreatedBy, uint8 DoSuspensionLin
     RightDoorOpenForDriveBys = 0.0f;
     LeftDoorOpenForDriveBys = 0.0f;
 
-    // Model -2 isn't a real model, so this test is dead code in the original
+    // model -2 isn't a real model, so this test is dead code
     if (m_nModelIndex == -2)
     {
         rw::Object* pWheel = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]);
@@ -455,10 +432,6 @@ CAutomobile::~CAutomobile()
 
     m_VehicleAudioEntity.Terminate();
 }
-
-// GetCarRoll's conversion has its operations at one column (11795), Maths.h's RADTODEG. Its DWARF has one local,
-// fRoll, declared at 11791 with the inlined Magnitude2D call, so fRoll holds the magnitude first. ProcessControlInputs'
-// and ProcessControl's steering lock conversions have both operations at one column (8538, 5622), Maths.h's DEGTORAD
 
 void CAutomobile::SetModelIndex(uint32 index)
 {
@@ -513,8 +486,6 @@ void CAutomobile::SetupSuspensionLines()
 
         posn.z += pHandling->fSuspensionUpperLimit;
         pColData->m_pLineArray[i].m_vecStart = posn;
-        // the operand orders here and in the heights below are libGTASA's columns: 656 has the unary minus at 13 and
-        // the upper limit's load at 25; 678, 682 and 690 start with the negated term too, and 677/681 put 4.0f first
         posn.z += -pHandling->fSuspensionUpperLimit + pHandling->fSuspensionLowerLimit - pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f;
         pColData->m_pLineArray[i].m_vecEnd = posn;
 
@@ -577,12 +548,6 @@ void CAutomobile::SetupSuspensionLines()
         {
             for (int nLine = 0; nLine < MAX_WHEELS; nLine++)
             {
-                // Android has fMinMult first and fMaxMult = 1.0f - fMinMult. The original's fxch after the fsub needs a
-                // third value on the x87 stack besides the two multipliers: the product's common-subexpression
-                // temporary, which only the product written twice makes (`x87 node ... tv -> stack` ahead of both)
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-                // libGTASA's DWARF declares fMinMult (737, its initialiser's row) before fMaxMult
-                // (738); in that order cl 13 is 256 bytes off from +3cd
                 float fMaxMult = 1.0f - (nLine + 1) * 0.2f;
                 float fMinMult = (nLine + 1) * 0.2f;
                 pColData->m_pLineArray[4 + nSide * 4 + nLine].m_vecStart =
@@ -594,11 +559,6 @@ void CAutomobile::SetupSuspensionLines()
     }
 }
 
-/* PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in each arm makes cl pick the
-   constant and multiply once); the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the
-   standard ones (Android folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where
-   `<= ACTIVE_COUNTER` gives `cmp cx, 3Ch; ja`); the control array is cleared from [3] down to [0]. The jacked upper limit's
-   Max is an `if (fJackedUpper < X)` (`test ah, 5; jp`, where CMaths::Max gives `test ah, 41h; je`) */
 void CAutomobile::HydraulicControl()
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -617,7 +577,7 @@ void CAutomobile::HydraulicControl()
     float fStdUpper, fStdLower, fStdLength;
     float fJackedUpper, fJackedLower, fJackedLength;
     uint16 i;
-    uint16 setting = 0; // unused: libGTASA's DWARF (795, const 0)
+    uint16 setting = 0; // unused
     CVector posn;
 
     CPlayerPed* pPlayerPed = NULL;
@@ -881,8 +841,6 @@ void CAutomobile::HydraulicControl()
                 fNewUpper = fStdUpper + (fJackedUpper - fStdUpper) * fControlArray[i];
                 fNewLength = fStdLength + (fJackedLength - fStdLength) * fControlArray[i];
 
-                // the bracketed product is one more paren node, which renumbers C2's pointer temporaries: the four
-                // loops' products order their two member reads by those numbers mod 4 (the commute log)
                 aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - (m_aWheelRatios[i] * m_fLineLength[i]);
 
                 pModelInfo->GetWheelPosn(i, posn, false);
@@ -967,9 +925,6 @@ static int16 GetMovingCollisionStep(CAutomobile* pCar, float fStepPerTimeStep)
     return nStep;
 }
 
-/* PC's, written from the asm (6a1460): Android caches the pad's up and down in fCarGunUpDown, and PC asks the pad each
-   time, and its moves are int16s. The 524 and 544 code comes first and returns, as libGTASA's rows show (1255-1264,
-   then the rest one level out) */
 bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 {
     CPad* pPad = NULL;
@@ -1046,7 +1001,6 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
         else
         {
             float fMoveRate = DEFAULT_COLLISION_MOVERATE;
-            // PC's rates are negative, and it tests the other way round
             if (GetModelIndex() == MODEL_FORKLIFT)
                 fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
 
@@ -1383,7 +1337,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector& DamagePosition, fl
 
         for (int32 i = 0; i < numParticles; i++)
         {
-            CVector pos2; // unused: the DWARF has it with no location
+            CVector pos2; // unused
             g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
         }
 
@@ -1401,8 +1355,6 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector& DamagePosition, fl
 void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
 {
     uint8 EngineDamage = Damage.GetEngineStatus();
-
-    // ... 2482-2524
 
     if (m_nHealth < VEHICLE_HEALTH_ON_FIRE && GetStatus() != STATUS_WRECKED && !m_nVehicleFlags.bIsDrowning)
     {
@@ -1551,14 +1503,6 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
     ProcessDelayedExplosion();
 }
 
-/* fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
-   m_vecDamageNormal on this path) gives the original's operand order in all three products. The police test reads the
-   player vehicle's speed through GetMoveSpeed() (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1,
-   false)->GetMoveSpeed().Magnitude()`, and in the `> 0.1f` test after it): with the member read directly, cl takes this
-   car's speed before calling FindPlayerVehicle, where the original calls it first and keeps it in ebp. The health
-   loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
-   matches the original's shared `fsubr [m_nHealth]`.
-   Everything else is PC's: it tests fImpulse == 0.0f first, swaps the arguments of its MIN and MAX and doesn't make the rc vehicles' test an else */
 void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType)
 {
     float fPanelDamageMultiplier = 4.0f;
@@ -1702,11 +1646,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
 
                     if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
                         (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
-                         // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1689).
-                         // Constant-first, where Android has `(... & 3) == 0`: libGTASA's compare has no column of its own
-                         // (the `tst r0, #3` is at 2943:9, the condition's start), so its rows can't tell the two orders
-                         // apart. Android's order folds the mask into `test al, 3` (1570 bytes off), and the original masks
-                         // the int and tests the byte (`and eax, 3; test al, al`); `!(0 != (...))` gives the same bytes
                          (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && 0 == (CGeneral::GetRandomNumber() & 3))))
                         nDamageChoices |= 1;
                     if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 && fImpulse > FRONT_DAMAGE_MAG_MIN_WSCREEN * m_fMass)
@@ -1748,8 +1687,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
 
                 case COLPOINT_PIECETYPE_REARBUMPER:
                     Damage.ApplyDamage(this, CT_PANEL_REAR_BUMPER, fImpulse * fPanelDamageMultiplier, pHandling->fCollisionDamageMultiplier);
-                    // fSideForce isn't read here: libGTASA's DWARF has this DotProduct inlined (line 3002), as in the front
-                    // bumper's case
                     fSideForce = DotProduct(*pVecDamageNormal, GetMatrix().GetRight());
                     fSideOffset = DotProduct(*pVecDamagePos - GetPosition(), GetMatrix().GetRight());
                     fSideOffset /= GetColModel().GetBoundBox().m_vecMax.x;
@@ -2172,9 +2109,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
     pComponent->SetTurnMass(25.0f);
     pComponent->SetAirResistance(0.97f);
     pComponent->SetElasticity(0.1f);
-    // A stand-in for text neither binary can recover (was FAKEMATCH #1075), accepted as class K by the
-    // maintainer (#3296, 2026-11-20).
-    // Android's 0.008f * 10.0f / 0.75f, which cl folds one bit lower
+    // 0.008f * 10.0f / 0.75f, folded one bit lower
     pComponent->SetBuoyancyConstant(0.10666668f);
 
     pComponent->ObjectCreatedBy = TEMP_OBJECT;
@@ -2212,10 +2147,6 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
     if (type == CG_BONNET || type == CG_BOOT || index == CAR_WINDSCREEN)
     {
         vecTemp += GetMatrix().GetUp();
-        // zz rather than GetUp().z (both are CMatrix members in the DWARF): through another address, EarlyCSE doesn't
-        // merge this load with the Translate's up.z, so Reassociate ranks that one after fTemp and puts fTemp first in
-        // its product (vmul s0, s6, s0). arm64 agrees: GetUp().z swaps that product's operands there too (fmadd), zz
-        // gives the original's (#811)
         if (GetMatrix().zz > 0.0f)
         {
             float fTemp = CMaths::Sqrt(m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y);
@@ -2227,7 +2158,6 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 
     if (type == CG_WHEEL)
     {
-        // the order of the inlined setters' call lines (4037, 4039) around the store's line (4038)
         pComponent->SetTurnMass(5.0f);
         pComponent->m_vecTurnSpeed.x = 0.5f;
         pComponent->SetAirResistance(0.99f);
@@ -2263,29 +2193,18 @@ void CAutomobile::ReduceHornCounter()
     }
 }
 
-// PC computes the splash colour and throws it away, so only the three CTimeCycle calls and the rand are left. Its frame
-// follows the EH alias rule (docs/decompiling.md#exception-handlings-aliases): the last block in source order that
-// declares an address-taken local gives every call outside an EH state its alias. With GetSpeed's result ($T) in the
-// last such block, $T is live from the first call to the last and gets a slot of its own; in the original it shares
-// the damage calculators' slot. Android's line table has nothing for lines 4827-4895 after GetSpeed (the splash code
-// clang dropped, fTemp and radius belong to), and a block of its own there with a local built by an inline constructor
-// makes the last group and frees $T, with no code: then the function matches (idaframe, 2026-11-15).
+// the splash colour is computed and thrown away: only the CTimeCycle calls and the rand are left
 void CAutomobile::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
     CVector BuoyancyForce;
 
-    // PC throws the colour away and only the calls are left: the conversions to libGTASA's DWARF's uint8 (Red, Green
-    // and Blue, Automobile.cpp 4123-4125) are dead and cl drops them
     const float COLOR_SCALE = 0.45f;
     uint8 Red = (CTimeCycle::GetAmbientRed_Obj() + CTimeCycle::GetDirectionalRed() * 0.5f) * (COLOR_SCALE * 255.0f);
     uint8 Green = (CTimeCycle::GetAmbientGreen_Obj() + CTimeCycle::GetDirectionalGreen() * 0.5f) * (COLOR_SCALE * 255.0f);
     uint8 Blue = (CTimeCycle::GetAmbientBlue_Obj() + CTimeCycle::GetDirectionalBlue() * 0.5f) * (COLOR_SCALE * 255.0f);
 
     uint8 Alpha = CGeneral::GetRandomNumberInRange(128, 160);
-    // RV: libGTASA declares CRGBA dummyColor and rgbaSplashWaterColor here (DWARF lines 4121 and 4128); declared, each
-    // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's source
-    // didn't have them
 
     if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {
@@ -2349,7 +2268,7 @@ void CAutomobile::ProcessBuoyancy()
         ApplyMoveForce(BuoyancyForce);
         ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
 
-        CVector vecOldMoveSpeed; // unused: the DWARF has it with no location
+        CVector vecOldMoveSpeed; // unused
 
         if ((GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_LEVIATHN) && fBuoyancyFraction < 3.0f && (GetMatrix().GetUp().z > -0.5f || fBuoyancyFraction < 0.6f))
         {
@@ -2461,10 +2380,9 @@ void CAutomobile::ProcessBuoyancy()
 
         m_fBuoyancyConstant = pHandling->fBuoyancyConstant;
 
-        // Android's rgbaSplashWaterColor (155, 155, 185, 196) and rgbaSplashWaterColor2 (white) left no code
         CVector vecWheelSpeed;
         CVector vecWheelPos;
-        float fTemp = 0.0f; // fTemp and radius: the DWARF's constant 0 locations (4815/4816)
+        float fTemp = 0.0f;
         float radius = 0.0f;
 
         for (int32 i = 0; i < MAX_WHEELS; i++)
@@ -2473,11 +2391,9 @@ void CAutomobile::ProcessBuoyancy()
             {
                 vecWheelPos = m_aWheelColPoints[i].GetPosition() + 0.3f * GetMatrix().GetUp() - GetPosition();
                 vecWheelSpeed = GetSpeed(vecWheelPos);
-                // the rest of the loop body (splash particles, using fTemp and radius) left no code
+                // the rest of the loop body (splash particles) left no code
                 {
-                    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was
-                    // FAKEMATCH #2552), accepted on class K's footing (#3296, 2026-11-20): a block of its own with an
-                    // address-taken local is needed (see above); the local's name and initialiser are guesses
+                    // stand-in for the dropped splash code, kept for the stack frame's layout
                     CVector vecSplash(0.0f, 0.0f, 0.0f);
                 }
             }
@@ -2485,23 +2401,6 @@ void CAutomobile::ProcessBuoyancy()
     }
 }
 
-/* PC's: the taxi light, mobile-only, is gone; the model switch is an if-chain (firetruck, tank, the moving collision
-   models, tow trucks, then hydraulics and the boost jump); the bomb is
-   used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
-   ProcessAI return; the plane's speed limits share their turn and distance limits; fDoSpeepSteerFrac is 4.0f, tested
-   before the steer limit and multiplied into the adhesive limit (Android's 16.0f); the hydraulics test has no
-   m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f; bForceStatic tests m_aRatioHistory[3]
-   == 1.0f four times (integer compares, as CBike's); the taxi boost is `nCarFlags += 0x10` (an `add`); the passenger
-   test is `m_nNumPassengers > 0` (`jbe`); fDriveForce is declared at the top, as 0.0f, before fFriction, AND set to
-   0.0f again just before the engine test (only at the top it costs a slot and a store; only before the test, or with
-   no initialiser at the top, edi and ebp swap between fDriveForce and fFriction for the ProcessCarWheelPair calls);
-   fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
-   mass in two statements; the throttle and steer angle tests compare with double zeros (`fcomp qword`);
-   fSteerLimitNotSkid is set to 1.0f in an else; the two water tests are `GetModelIndex() == 539 || cheat && (...)`
-   (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. The
-   hydraulic damping's first fYRotationDampForce quotient is in parentheses: without them the turn offset's sum copies
-   its x right after its store, where the original copies it after the z's; with the next line's difference in
-   parentheses too, or instead, the Multiply3x3 pushes move (docs/symptoms/2026-11-11-1525-*) */
 void CAutomobile::ProcessControl()
 {
     bool forceExplode = false;
@@ -2574,7 +2473,6 @@ void CAutomobile::ProcessControl()
 
     if (m_nNumPassengers > 0 && IsUpsideDown() && CanPedEnterCar())
     {
-        // the original keeps only the calls: whatever was here compiled to nothing
     }
 
     if (ProcessAI(nCarFlags))
@@ -2609,7 +2507,7 @@ void CAutomobile::ProcessControl()
         else
         {
             fMoveSpeedLimit = 0.003f;
-            fTurnSpeedLimit = 0.003f * 0.3f; // the original's constant is 0.003f * 0.3f folded (one ulp above 0.0009f)
+            fTurnSpeedLimit = 0.003f * 0.3f;
             fDistanceLimit = 0.005f;
         }
 
@@ -2618,7 +2516,6 @@ void CAutomobile::ProcessControl()
         float fAverageShare = 1.0f - CMaths::Pow(0.5f, CTimer::GetTimeStepRatio30());
         m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
         m_vecAverageTurnSpeed += (m_vecTurnSpeed - m_vecAverageTurnSpeed) * fAverageShare;
-        // each MagnitudeSqr() bracketed, as libGTASA's columns show (docs/symptoms/2026-11-14-1327-*)
         if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * TIMER_STEP_AT_30FPS) &&
              (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) && GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30() &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()) &&
@@ -2679,7 +2576,6 @@ void CAutomobile::ProcessControl()
 
     VehicleDamage(0.0f, 0, NULL, NULL, NULL, WEAPONTYPE_RAMMEDBYCAR);
 
-    // PC's: a chain of ifs where Android has a switch
     if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == MODEL_FIRETRUK || GetModelIndex() == MODEL_SWATVAN))
     {
         FireTruckControl(NULL);
@@ -2702,7 +2598,7 @@ void CAutomobile::ProcessControl()
     {
         HydraulicControl();
     }
-    // PC's: the taxi boost jumps too, and doesn't get hydraulics
+    // the taxi boost jumps too, and doesn't get hydraulics
     else if ((nCarFlags & PROCCONT_TAXI_BOOST) && GetStatus() == STATUS_PLAYER && m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
     {
         BoostJumpControl();
@@ -2836,8 +2732,6 @@ void CAutomobile::ProcessControl()
 
         float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
 
-        // the line table's columns put the brake test before fSpeed; the compiler folds fSpeed > 0.15f into the brake
-        // test's block and moves it first, as in the original
         if (m_nVehicleFlags.bAudioChangingGear && GetGasPedal() > 0.4f && GetBrakePedal() < 0.1f && fSpeed > 0.15f && this == FindPlayerVehicle() &&
             TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON)
         {
@@ -2876,7 +2770,6 @@ void CAutomobile::ProcessControl()
             if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
                 m_aWheelCounts[i] = 4.0f;
             else
-                // the macro: the original's DWARF has the GetTimeStep inlined on this line (5501) but no CMaths::Max
                 m_aWheelCounts[i] = MAX(m_aWheelCounts[i] - CTimer::GetTimeStep(), 0.0f);
 
             if (m_aWheelCounts[i] > 0.0f)
@@ -2908,10 +2801,6 @@ void CAutomobile::ProcessControl()
         fDriveForce = 0.0f;
         if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & (MF_IS_HELI | MF_IS_PLANE)))
         {
-            // Columns: the call at 5573:42 and the vdiv at 5574:16 (`/=`) with the mass at 19 fit these two
-            // statements at three tabs. The static fThrust is only declared (the DWARF lists it, with no location):
-            // storing the call's result in it keeps a store to its global in the early passes (until the first
-            // GlobalOpt), which changes arm64's wheel loop registers (#2066).
             fDriveForce = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fGearChangeCount, fSpeed, &m_fEngineRevs, &m_fEngineForce,
                                                                              m_nDriveWheelsOnGround, nDriveForceCheat);
             fDriveForce /= m_fMassMultiplier;
@@ -2922,10 +2811,6 @@ void CAutomobile::ProcessControl()
             fAdhesiveScalar = m_fExtraTractionMult * G_fGravity * pHandling->fTractionMultiplier;
         else
             fAdhesiveScalar = G_fGravity * pHandling->fTractionMultiplier;
-        // G_fGravity (handlingMgr.h, 0x3B83126E: one ulp below 0.004f) and nNumWheels are in the original CU's DWARF,
-        // which only lists the constants code uses; G_fGravity is the only use of its value here, the adhesion shared
-        // out over the four wheels the likeliest of nNumWheels' (unconfirmed: any 4 compiles the same).
-        // m_fMassMultiplier is the DWARF's name for the field at 0x98
         fAdhesiveScalar /= nNumWheels;
         fAdhesiveScalar /= m_fMassMultiplier;
 
@@ -2960,7 +2845,6 @@ void CAutomobile::ProcessControl()
                 colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
                 float fAdhesiveLimit = fAdhesiveScalar * fDoSpeepSteerFrac * 4.0f * g_surfaceInfos.GetAdhesiveLimit(colTempPoint);
 
-                // two lines, as the original's DWARF has the Min on one (5621) and the ASin and the divide on the next
                 fSteerLimitNotSkid = CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed));
                 fSteerLimitNotSkid = CMaths::ASin(fSteerLimitNotSkid) / DEGTORAD(pHandling->fSteeringLock);
 
@@ -3028,12 +2912,10 @@ void CAutomobile::ProcessControl()
     {
         float fWheelRatioDiff;
         fWheelRatioDiff = m_aRatioHistory[i] - m_aWheelRatios[i];
-        // columns: the flags test comes before fVelSqr in the source (the compiler moves fVelSqr first)
         if (fWheelRatioDiff > 0.3f && !(nCarFlags & PROCCONT_SOFT_GROUND) && fVelSqr > 0.2f * 0.2f)
         {
             if (Damage.GetWheelStatus(i) == DT_WHEEL_BURST)
             {
-                // the original keeps only the call: whatever was here compiled to nothing
             }
 
             if (fWheelRatioDiff > fBumpShakePad)
@@ -3062,7 +2944,7 @@ void CAutomobile::ProcessControl()
     else
         fCountWheelSpin /= 2.0f;
 
-    float fDampRate = 0.0f; // the DWARF's location lists start fDampRate and fTempMoveSpeed at 0
+    float fDampRate = 0.0f;
     if (fCountWheelSpin < m_fWheelSpinForAudio)
         fDampRate = CMaths::Pow(CVehicle::WHEELSPIN_FALL_RATE, CTimer::GetTimeStep());
     else
@@ -3125,7 +3007,7 @@ void CAutomobile::ProcessControl()
             fYRotationDampForce = fYRotationSpeed * fYRotationDampForce - fYRotationSpeed;
 
             CVector vecTurnForce = -1.0f * GetMatrix().GetUp() * fYRotationDampForce * m_fTurnMass;
-            CVector vecTurnOffset = GetMatrix().GetRight() + Multiply3x3(GetMatrix(), m_vecCOM); // a DWARF local
+            CVector vecTurnOffset = GetMatrix().GetRight() + Multiply3x3(GetMatrix(), m_vecCOM);
             ApplyTurnForce(vecTurnForce, vecTurnOffset);
         }
     }
@@ -3179,8 +3061,6 @@ void CAutomobile::ProcessControl()
     else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) && CMaths::Abs(m_vecMoveSpeed.x) < 0.005f && CMaths::Abs(m_vecMoveSpeed.y) < 0.005f &&
              CMaths::Abs(m_vecMoveSpeed.z) < 0.005f && !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
     {
-        // "!(... && ... != 0.0f)": on arm64 the plane's throttle test branches away on "!=" (b.ne, then b), and the
-        // branch frequencies move forceExplode's reload into the wheel count loop as in the original
         if (!(GetVehicleType() == VEHICLE_TYPE_PLANE && ((CPlane*)this)->m_fThrottleControl != 0.0f) &&
             !(GetVehicleType() == VEHICLE_TYPE_HELI && ((CHeli*)this)->m_fThrottleControl != 0.0f))
         {
@@ -3188,11 +3068,7 @@ void CAutomobile::ProcessControl()
             {
                 if (!m_nPhysicalFlags.bIsInWater)
                 {
-                    // A moving tractor skips the rest, with an empty then-arm: line 6016's columns have the
-                    // m_pTowingVehicle load at the condition's start (no "!"), its branch at the operator one space
-                    // after the name, the x load one "(" after the next operator, and each component's branch 8
-                    // columns after its load ("x!=0.0f ||"). Written as "!m_pTowingVehicle || (x == 0 && ...)" the
-                    // z test is if-converted (other branch weights)
+                    // a moving tractor skips the rest
                     if (m_pTowingVehicle &&
                         (m_pTowingVehicle->m_vecMoveSpeed.x != 0.0f || m_pTowingVehicle->m_vecMoveSpeed.y != 0.0f || m_pTowingVehicle->m_vecMoveSpeed.z != 0.0f))
                     {
@@ -3236,15 +3112,6 @@ void CAutomobile::ProcessControl()
     }
 }
 
-/* PC's: the mouse is used in the air when it's on for the camera (where Android asks CHID for a keyboard), and two tests of the
-   driver's state and the models come in another order; the crime scan's status tests start with ABANDONED and
-   WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on `!(right.z > 0.0f)` (`je`, where
-   `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the stat in the else, then by the Min
-   and the turn mass in two statements; the in-air tests take the turn speed first (`fRotSpeed < CAR_INAIR_ROTLIM &&
-   fStickX < 0.0f`); the soft-ground models are 441, 495, 424. The disabled case returns where the others break (with
-   `break`, cl keeps the wrecked case's copy of the shared steer/gas/alarm tail, where the original keeps the disabled
-   case's and has the wrecked case jump back into it), and the pitch force is `(fRotForce * fStickY * time step) * up`
-   (the roll's `fRotForce * (fStickX * time step)` form schedules its `mov edi, eax` two instructions later) */
 bool CAutomobile::ProcessAI(uint32& nProcContFlags)
 {
     CColModel* pColModel = &GetColModel();
@@ -3316,7 +3183,6 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             if (CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter > 500 && GetVehicleType() != VEHICLE_TYPE_HELI && GetVehicleType() != VEHICLE_TYPE_PLANE)
             {
                 float fCountScale = MIN(CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter - 500, 1000) / 500.0f;
-                // the matrix test before pPad: picked from the bytes (the registers of the compare), unconfirmed
                 if (GetMatrix().GetUp().z > -0.4f && pPad)
                 {
                     if (!(GetMatrix().GetRight().z > 0.0f))
@@ -3334,9 +3200,6 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 m_vecCOM.z = pHandling->CentreOfMass.z;
             }
 
-            // the wheels test first: SimplifyCFG then merges it with the pPad test into one condition, whose two
-            // branches share one column in the original (6339:30); the merged branch's probability places the
-            // strong-grip else above after the in-air code on arm64
             if (nNoOfContactWheels == 0 && pPad && GetVehicleType() != VEHICLE_TYPE_HELI && GetVehicleType() != VEHICLE_TYPE_PLANE)
             {
                 float fRotSpeed;
@@ -3352,7 +3215,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 float fStickX = pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
                 float fStickY = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
 
-                // PC's: the mouse when it's on for the camera, where Android asks CHID for a keyboard
+                // the mouse, when it's on for the camera
                 if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f && CMaths::Abs(fStickY) < 0.05f)
                 {
                     fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT));
@@ -3476,7 +3339,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             if (!IsAlarmActivated())
                 m_cHorn = 0;
             return false;
-        case STATUS_WRECKED: // after STATUS_PLAYER_DISABLED: the inlined calls' lines (6525-6529)
+        case STATUS_WRECKED:
             SetBrakePedal(0.05f);
             SetIsHandbrakeOn(true);
             SetSteerAngle(0.0f);
@@ -3486,7 +3349,6 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 m_cHorn = 0;
             break;
         case STATUS_TRAILER:
-            // the order of the inlined setters' lines in the arm64 DWARF (6537-6540)
             SetBrakePedal(0.0f);
             SetIsHandbrakeOn(false);
             SetSteerAngle(0.0f);
@@ -3548,8 +3410,6 @@ void CAutomobile::ProcessHarvester()
     // make sure the harvester's body parts are streamed in
     CStreaming::m_bStreamHarvesterModelsThisFrame = true;
 
-    // not const, as libGTASA's DWARF has it (6618): the original has no copy of CMatrix's const GetRight, so PC's
-    // unit didn't call it (#3901); a const mat with GetMatrix().GetRight() or m_pMat->GetRight() moves the frame
     CMatrix& mat = GetMatrix();
     if (m_vecMoveSpeed.Magnitude2D() > 0.01f)
     {
@@ -3586,7 +3446,6 @@ void CAutomobile::ProcessHarvester()
         }
         else
         {
-            // the flag, not GetIsVisible(): line 6663's columns (129, then the "&&" at 140) fit m_nFlags.bIsVisible
             CObjectPool& pool = CPools::GetObjectPool();
             CObject* pObject;
             int32 i = pool.GetSize();
@@ -3699,8 +3558,6 @@ void CAutomobile::Teleport(CVector NewCoors, bool bClearOrientation)
 
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
-    // this function's static: the original has it among the functions' statics (8d31cc, between VehicleDamage's and
-    // UpdateWheelMatrix's), not in the file's own .data
     static float BONNET_DRAG_MULT = 0.05f;
 
     uint8 Status = Damage.GetDoorStatus(DoorID);
@@ -3726,9 +3583,6 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
         {
             CMatrix matrix((&m_aCarNodes[index]->matrix), false);
             CVector posn(matrix.GetTranslate());
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1640).
-            // Android's {0.0f, 0.0f, 0.0f} gives the same three stores, but the last DotProduct then
-            // loads m_vecMoveSpeed.x after the forward vector's x, where the original loads it first
             float orien[3];
             orien[0] = 0.0f;
             orien[1] = 0.0f;
@@ -3736,8 +3590,6 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 
             if (DoorID == BONNET && (Door[BONNET].m_nDirn & DOOR_DIRN_MASK) == DOOR_DIRN_POS_Y)
             {
-                // libGTASA's 6816: the multiply at :74 ahead of the add at :80 (`BONNET_DRAG_MULT*(0.1f+...)`), and
-                // DotProduct's v1 loads (Vector.h:33:77) are m_vecMoveSpeed's
                 Door[BONNET].m_fAngVel += DotProduct(m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());
             }
 
@@ -3807,11 +3659,6 @@ void CAutomobile::ResetSuspension()
     }
 }
 
-/* PC's (written from the asm): no splash colour, nWheelNumber and fRhsWheel set before the wheel's flag, fAckermanSteer
-   tested before the option flag, the solid axles' tilt with a -1.0f of its own (PLAYERCAR_WHEELTILT_MULT is for the
-   other axles) in a local, as Android's fTiltAngle (with the ATan2 in the call, the six ASin arms share their push),
-   and the frame test as (m_FrameCounter - 1) & 1 (which gives the original's dec, where (m_FrameCounter & 1) == 0, !
-   and % 2 don't) */
 void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 {
     if (m_aCarNodes[nWheelIndex] == NULL)
@@ -3825,8 +3672,6 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     CMatrix matrix;
     CVector posn, pos;
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-    // RV: libGTASA declares unused CRGBA rgbaSplashWaterColor (DWARF line 6917); declared, it calls PC's out-of-line
-    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
 
     switch (nWheelIndex)
     {
@@ -3985,13 +3830,12 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) || ((pHandling->mFlags & MF_AXLE_F_SOLID) && bFrontWheel) || ((pHandling->mFlags & MF_AXLE_R_SOLID) && bRearWheel)))
     {
         int32 nOppositeWheel;
-        // the rows can't tell this from `nOppositeWheel = nWheelNumber;` then `-= 2` / `+= 2` arms (same code, sel2)
         if (nWheelNumber > 1)
             nOppositeWheel = nWheelNumber - 2;
         else
             nOppositeWheel = nWheelNumber + 2;
 
-        // PC's: the tilt worked out here, with a -1.0f of its own (PLAYERCAR_WHEELTILT_MULT is for the other axles)
+        // the solid axles' tilt, with a -1.0f of its own (PLAYERCAR_WHEELTILT_MULT is for the other axles)
         float fTiltAngle = CMaths::ATan2((m_aWheelSuspensionHeights[nWheelNumber] - m_aWheelSuspensionHeights[nOppositeWheel]) * fRhsWheel * -1.0f, 2.0f * CMaths::Abs(posn.y));
         matrix.RotateY(fTiltAngle);
     }
@@ -4041,27 +3885,6 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     matrix.UpdateRW();
 }
 
-/* PC's, where Android's text differs (read off this binary's bytes): no MobileSettings test on the taxi light, no dummy
-   case (an arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) with only the non-zero
-   colours set (case 407 sets all six, as Android's: the original's `xor cl, cl` for Blue2), the colours zeroed inside
-   the siren block, the siren state masked as it's assigned and the `> 412` fade an else of the `< 100` one; the wheel
-   particles' status test is PHYSICS, PLAYER, PLAYBACKFROMBUFFER, SIMPLE one by one, their flags added, flag 4 set when
-   bDoFrontSkidSmoke is false; the model tests are -2, 539, 441 and 441, -2, 432; a bouncing panel is tested `> -1`; the
-   component switch is an if/else chain in its case order (the original compares `ax` with each, where a switch of
-   those cases is a jump table); the buggy's table is PC's {CAR_MISC_B, CAR_NULL, CAR_MISC_C} (8d31f0) with CAR_MISC_D's
-   transmission; the hydraulics test takes the two flags one by one and only cars. GAME_VELOCITY_CONST is a global
-   (c1bff0). Backed by libGTASA: the colours declared at the top (the DWARF's line 7179); the gas-pedal arms multiply the
-   time step (its inlined GetTimeStep on the line after each test, 7794 and 7951); the tow truck's fRotAngle is set from
-   the first ASin (its location list is s16 to the vsub, then the vsub's d0) by a compound assignment at column 15 of
-   line 7855, `fRotAngle += CMaths::ASin(fTempDist / TOWTRUCK_WIRE_LENGTH)` ('/' at 41, the constant at 43), so it was
-   negated before (PC's `fmul -1` stored back, the only row-less line ahead being 7848), with fTempDist the dot product
-   (its d0 ranges end at each vdiv and vneg) and line 7859's `-fTempDist / TOWTRUCK_WIRE_LENGTH` ('-' at 30, '/' at 41)
-   assigned to fRotAngle (fTempDist there gives 117 instructions off); the forklift's node test is the else-if's `&&`
-   (7880: the test at column 10, m_aCarNodes at 51, and its body at the chain's depth; PC's false branch is the next
-   model compare); the combine's `-CMaths::ATan2(fAveWheelZ - wheelPosn.z, posn.y - wheelPosn.y)` (7908: fAveWheelZ at
-   32 after a 15-character `-CMaths::ATan2(`) and `fAngX + PI` (7911: the add at 66); PACKER_COL_ANGLEMULT and
-   FORKLIFT_MOVE_MULT by name, first (7779, 7840, 7885: the product at their name's end, PC's reads of 87100c and
-   871014). CEMENT_TILT_ANGLE and CEMENT_ROT_SPEED_MULT are read-only (871050, 871054). */
 void CAutomobile::PreRender()
 {
     CVector SirenCoors, SirenCoorsL, SirenCoorsR;
@@ -4086,7 +3909,6 @@ void CAutomobile::PreRender()
             if (ratio > 0.0f)
                 fHeight -= m_fSuspensionLength[i] * ratio;
 
-            // a literal 1.0f: the original reads the shared 1.0f (858624), not BILLS_EXTENSION_LIMIT's copy (870fd0)
             if (m_aWheelRatios[i] < 1.0f && fHeight > m_aWheelSuspensionHeights[i])
             {
                 m_aWheelSuspensionHeights[i] = fHeight;
@@ -4102,21 +3924,18 @@ void CAutomobile::PreRender()
         float fAutomobileSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) / GAME_VELOCITY_CONST;
         float fTempSpeed = m_vecMoveSpeed.Magnitude();
 
-        // the original compares the model index with -2 (no model has that index; why is unknown)
+        // no model has index -2
         if (GetModelIndex() != -2 && GetModelIndex() != MODEL_VORTEX && GetModelIndex() != MODEL_RCBANDIT)
         {
 
             if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER)
             {
                 // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
-                // they skid). The original's location list has `=0` before `=1`, and its line table has a row at the
-                // `||` of the test below, which r15c gives for `== false` and Android's `&& bDoFrontSkidSmoke` but not
-                // for `&& !bDoFrontSkidSmoke` (solo60: same bytes here, line-diff similarity 0.987 -> 0.998)
+                // they skid)
                 bool bDoFrontSkidSmoke = false;
                 if (m_aWheelState[REAR_LEFT_WHEEL] == WS_SKIDDING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SKIDDING)
                     bDoFrontSkidSmoke = true;
 
-                // initialised although both branches below set it: its location list starts with `=1f`
                 float fOutsideVector = 1.0f;
                 uint32 nWheelParticleFlags;
 
@@ -4177,8 +3996,6 @@ void CAutomobile::PreRender()
         }
 
         const float SPEED_LIMIT_NO_EXHAUSTS = 130.0f;
-        // the line table's columns put the handling flag right after bEngineOn (its && splits bEngineOn from the
-        // bIsDrowning | bDisableParticles test the compiler merges)
         if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & MF_NO_EXHAUST) && fAutomobileSpeed < SPEED_LIMIT_NO_EXHAUSTS && !m_nVehicleFlags.bIsDrowning &&
             !m_nVehicleFlags.bDisableParticles)
         {
@@ -4199,10 +4016,8 @@ void CAutomobile::PreRender()
         case MODEL_COPCARRU:
             if (m_nVehicleFlags.bSirenOrAlarm)
             {
-                // one chained assignment: it stores right to left, so Blue2 is zeroed first and Green2's zero is copied
-                // from Blue2's register, as in the original (the six statements in declaration order copy it from Red2's)
                 Red1 = Green1 = Blue1 = Red2 = Green2 = Blue2 = 0;
-                // SirenCoorsL is the one at +x: the order of the products below fixes which is which
+                // SirenCoorsL is the one at +x
                 switch (GetModelIndex())
                 {
                     case MODEL_COPCARRU:
@@ -4265,10 +4080,6 @@ void CAutomobile::PreRender()
                         Blue = Blue2 / 6;
                     }
 
-                    // compound assignments (arm64 converts TimeVal after loading the constant: the right-hand side is
-                    // evaluated first), as the columns show (`*=` at 10, `TimeVal` at 13, `/` at 21 on line 7489); the
-                    // second test's compare is at the first's column (9), two lines after the closing brace: an `else`
-                    // on a line of its own with the `if` under it (Android's separate `if` changes cl's code)
                     TimeVal = TimeVal & 511;
                     if (TimeVal < 100)
                     {
@@ -4276,8 +4087,6 @@ void CAutomobile::PreRender()
                         Green *= TimeVal / 100.0f;
                         Blue *= TimeVal / 100.0f;
                     }
-                    // the `else` is for cl's bytes (Android's separate `if` is 4828 bytes off) and gives libGTASA's code
-                    // too; its line of its own is only layout, which isn't tagged (maintainer, #3296, #3437)
                     else if (TimeVal > 412)
                     {
                         Red *= (512 - TimeVal) / 100.0f;
@@ -4285,8 +4094,6 @@ void CAutomobile::PreRender()
                         Blue *= (512 - TimeVal) / 100.0f;
                     }
 
-                    // Temp is the position (GetPosition is inlined on its line); the offset is added in the call (line
-                    // 7510's inlined operator* and operator+)
                     CVector Temp = GetPosition();
 
                     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp + 2.0f * GetMatrix().GetUp(), CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 200.0f, Green / 200.0f,
@@ -4361,7 +4168,7 @@ void CAutomobile::PreRender()
             break;
     }
 
-    // the original compares the model index with -2 (no model has that index; why is unknown)
+    // no model has index -2
     if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && GetModelIndex() != MODEL_RHINO && !m_nVehicleFlags.bIsRCVehicle && GetVehicleAppearance() != APR_HELI)
     {
         if (GetModelIndex() == MODEL_COMBINE || GetModelIndex() == MODEL_QUAD)
@@ -4409,8 +4216,6 @@ void CAutomobile::PreRender()
     {
         if (m_aWheelCounts[i] > 0.0f && (!bIgnoreRearWheels || i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL))
         {
-            // through aWheelOffsets, as the line table shows: the difference on its own line (7714), the call on the
-            // next with the argument at column 31
             aWheelOffsets[i] = m_aWheelColPoints[i].GetPosition() - GetPosition();
             aWheelSpeeds[i] = GetSpeed(aWheelOffsets[i]);
             if (i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL)
@@ -4459,8 +4264,7 @@ void CAutomobile::PreRender()
             }
         }
 
-        // the frame that swings (model 544 swings its CAR_MISC_B); a one-armed if, as the original's
-        // DW_AT_const_value 21 shows (the speculated store's debug value is the one kept)
+        // the frame that swings (model 544 swings its CAR_MISC_B)
         uint32 nChassisComponent = CAR_CHASSIS;
         if (GetModelIndex() == MODEL_FIRELA)
             nChassisComponent = CAR_MISC_B;
@@ -4500,9 +4304,8 @@ void CAutomobile::PreRender()
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Y, fRotSpeed, false);
         SetComponentRotation(m_aCarNodes[CAR_MISC_E], ROT_AXIS_Y, fRotSpeed * 1.5f, false);
 
-        // PC's: the table (8d31f0) is {CAR_MISC_B, CAR_NULL, CAR_MISC_C}, walked for all three wheels' lines with the
-        // empty entry skipped, and the transmission is CAR_MISC_D's (the original reads m_aCarNodes[23] directly), where
-        // Android has {CAR_MISC_B, CAR_MISC_C, CAR_MISC_D}, two turns and the lines at i * 2
+        // the table is {CAR_MISC_B, CAR_NULL, CAR_MISC_C}, walked for all three wheels' lines with the empty entry
+        // skipped, and the transmission is CAR_MISC_D's
         static uint32 aBuggySuspensionComponents[3] = {CAR_MISC_B, CAR_NULL, CAR_MISC_C};
         CColModel& colModel = GetColModel();
         for (int i = 0; i < 3; i++)
@@ -4532,7 +4335,6 @@ void CAutomobile::PreRender()
         {
             SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, CEMENT_TILT_ANGLE, true);
 
-            // the columns: `+` at 24 before the hydraulics at 32, the product with the multiplier at 94
             PropRotate += (0.5f + m_nSuspensionHydraulics / (float)DEFAULT_COLLISION_EXTENDLIMIT) * CEMENT_ROT_SPEED_MULT * CTimer::GetTimeStep();
             SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_Y, PropRotate, true);
             SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, CEMENT_TILT_ANGLE, false);
@@ -4583,7 +4385,6 @@ void CAutomobile::PreRender()
     }
     else if (GetModelIndex() == MODEL_FORKLIFT && m_aCarNodes[CAR_MISC_A])
     {
-        // GetModelIndex() (its inlined copy indexes the table with the switch's register)
         CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
         rw::Frame* pTempFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)pModelInfo->GetRwObject(), CAR_MISC_A);
         CVector vecMovedPos(pTempFrame->matrix.pos);
@@ -4599,8 +4400,6 @@ void CAutomobile::PreRender()
         if (PropRotate > TWOPI)
             PropRotate -= TWOPI;
 
-        // one line in the original: every compare of the clamp has one column (a macro), the store's column is
-        // that of the second '=', and fRotCarbAngle's location is the new PropRotate up to the call
         fRotCarbAngle = PropRotate = PropRotate - CLAMP(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()), 0.0f, 0.1f) * CTimer::GetTimeStep();
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotCarbAngle, true);
 
@@ -4676,8 +4475,6 @@ void CAutomobile::PreRender()
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, PropRotate, true);
     }
 
-    // PC's: the two flags tested one by one, and only cars (the original's `test eax, eax` on the type), where Android
-    // masks both at once and excludes monster trucks
     if (GetModelIndex() == MODEL_SANDKING || ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (hFlagsLocal & HF_HYDRAULICS_INSTALLED) && GetVehicleType() == VEHICLE_TYPE_CAR))
     {
         pModelInfo->GetWheelPosn(0, posn, false);
@@ -4776,7 +4573,6 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
 
     m_nVehicleFlags.bVehicleColProcessed = true;
 
-    // the DWARF puts everything from here on in a lexical block (from line 8155): a bare one
     {
         CColModel& ColModel = GetColModel();
         CCollisionData* pColData = ColModel.GetCollisionData();
@@ -4803,13 +4599,6 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
             }
         }
 
-        // bHalfSpeedCollision first: the flags load is at column 43, the first "||" after its 36 characters (and the line's
-        // last "||", the branch, at column 103, fits "\tif (" and these names exactly).
-        // The model test before the type test on line 8178 is picked by the code: written the other way round the "&&" is
-        // folded into the flags test's branch and the compare becomes "(flags & 0x9000) == 0", whose zero-compare
-        // heuristic lays the pEntity type tests out of line (8 bytes over on armv7, 4 on arm64: both builds pick this
-        // order). The line table agrees: the original's type-and-model compare sequence is all at 8178:39, a single
-        // location as this order gives (the "&&"), where the other order spreads it over the model "==" (#811)
         if (m_nPhysicalFlags.bHalfSpeedCollision || m_nPhysicalFlags.bSkipLineCol || pEntity->GetIsTypePed() || (m_nModelIndex == -2 && pEntity->GetIsTypeVehicle()))
         {
             pColData->m_nNoOfLines = 0;
@@ -4923,12 +4712,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
 
         if (nNoOfWheelCollisions > 0 && pEntity->GetIsTypeBuilding() && pHandling->fSuspensionHighSpdComDamp > 0.0f)
         {
-            // PC's .data statics are MIN and MAX (at 8d3200 and 8d31fc: a function's statics are in reverse order);
-            // Android's TEST_CAR_LINE_COL_DEPTH_MULT (1.0f) is a constant here. TEST_CAR_LINE_COL_SUB_CHANGE is the
-            // .bss float subtracted from the change (c1c214, after vecTURBAR, where a function's static goes): zero, as
-            // nothing writes it. libGTASA has all four as this function's statics with no location (DWARF 8339-8342,
-            // DIEs ahead of the parameters), and folds `- 0.0f` away; Android's 0.3f for it is inferred, not PC's (was
-            // fLineColChangeOffset)
+            // TEST_CAR_LINE_COL_SUB_CHANGE is zero: nothing writes it
             static float TEST_CAR_LINE_COL_MIN_CHANGE = 0.1f;
             static float TEST_CAR_LINE_COL_SUB_CHANGE;
             static float TEST_CAR_LINE_COL_MAX_CHANGE = 0.2f;
@@ -4975,14 +4759,10 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
     }
 }
 
-// PC steers with the mouse where Android has GetNewSteeringAmt (written from the asm, below), compares the pedals against
-// 150.0f, squares the steering (keeping its sign) before scaling it by the lock, and clamps the steering with Min first
+// steers with the mouse when it's on for cars, squaring the steering (keeping its sign) before scaling it by the lock
 void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 {
-    // the steering's square, kept with its sign: only this function uses it (in this file's .bss after
-    // TEST_CAR_LINE_COL_SUB_CHANGE, where a function's static goes), and nothing says what it was called, as Bike.cpp's
-    // fBikeSteerSquared
-    // real name unknown: named from its use in CAutomobile::ProcessControlInputs (was unk_c1c218)
+    // the steering's square, kept with its sign
     static float fSteerSquared;
     float Forwardness;
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
@@ -5001,7 +4781,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         SetIsHandbrakeOn(CPad::GetPad(CtrlNum)->GetHandBrake() != 0);
     }
 
-    // PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, when it's on for cars
     if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
     {
         if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
@@ -5028,11 +4807,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         CVehicle::m_nLastControlInput = 0;
     }
 
-    // An (RV) form (was FAKEMATCH #3464): libGTASA's DWARF has CMaths::Clamp inlined here (8424, Android's
-    // `CMaths::Clamp(fSteer, -1.0f, 1.0f)`), whose rows test the minimum first; PC's bytes test the maximum first. PC
-    // never called Clamp: cl 13 writes out every inline a unit calls and LINK keeps one copy, and the original's .text
-    // has no Clamp body (cl's is 45 bytes, `fld val; fcomp minval; ...`), where CMaths::Min (404330) and Max (420800)
-    // have theirs (fmv)
     fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
 
     Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
@@ -5068,8 +4842,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         }
         else
         {
-            // gas first: arm64 tail-merges this block with the two other `SetGasPedal(Forwardness);
-            // SetBrakePedal(0.0f);` ones
             SetGasPedal(Forwardness);
             SetBrakePedal(0.0f);
         }
@@ -5118,21 +4890,9 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 
     if (pHandling->hFlags & HF_HANDBRAKE_REARWHEELSTEER)
     {
-        // Both 0.9f: the original's two arms multiply by one 0.9 constant, and (1.0f-TURN) gives the 0.100000024f it
-        // subtracts (a vmul by its negation only after instruction selection). Reassociate would give an added negative
-        // product the mul's location, and the fadd/fmadd is at the '-'s column. Static: the DWARF has both at the
-        // function's scope with no location, in a static's attribute order
         static float HB_REARSTEER_TURN_FRAC = 0.9f;
         static float HB_REARSTEER_RETURN_FRAC = 0.9f;
 
-        // The two getters leave no inlined copy here, in the original or in ours (every row and location is the same
-        // with or without them), but they're the only reads that give the original's code, and both are real methods
-        // (GetIsHandbrakeOn() is inlined elsewhere in this file, GetSteerAngle() in CPlane::ProcessControlInputs). The
-        // original's select is select(icmp ne (flags & 32), 0), then, else), so it forms in the SimplifyCFG
-        // right after inlining, before the next instcombine inverts the branch's one-use compare. That takes
-        // GetIsHandbrakeOn(), which hides the test from the first instcombine, and GetSteerAngle(), whose load EarlyCSE
-        // forwards from SetSteerAngle()'s store: both go through CVehicle. Reading the bitfield or m_fSteerAngle
-        // directly gives the inverted select; arm64's code is the same either way
         if (GetIsHandbrakeOn())
             Set2ndSteerAngle(HB_REARSTEER_TURN_FRAC * Get2ndSteerAngle() - (1.0f - HB_REARSTEER_TURN_FRAC) * GetSteerAngle());
         else
@@ -5230,7 +4990,7 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         rw::Atomic* pCurrentAtomic = NULL;
-        rw::Atomic** ppAtomicData = &pCurrentAtomic; // libGTASA's DWARF has it in the call's argument register
+        rw::Atomic** ppAtomicData = &pCurrentAtomic;
 
         FORLIST(lnk, m_aCarNodes[CAR_WHEEL_LF]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
         if (pCurrentAtomic)
@@ -5245,7 +5005,7 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-    CVector Temp; // unused: libGTASA's DWARF declares it here
+    CVector Temp; // unused
 
     KillPedsInVehicle();
     KillPedsGettingInVehicle();
@@ -5344,7 +5104,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
     }
 
-    CVector Temp = GetPosition(); // unused: libGTASA's DWARF declares it and inlines its GetPosition here
+    CVector Temp = GetPosition(); // unused
 
     KillPedsInVehicle();
 
@@ -5391,9 +5151,6 @@ bool CAutomobile::SetUpWheelColModel(CColModel* pColModel)
     CMatrix matrix;
 
     matrix.Attach((&m_aCarNodes[CAR_WHEEL_LF]->matrix), false);
-    // 0.5f first through GetWheelScale: libGTASA's multiplies are at the `*` four columns into the argument (9141:39
-    // to 9151:39; 9157:40 and 9160:40 in the if), with no row of the member's own and libGTASA's line-0 rows for the
-    // rear scale's loads
     pColData2->m_pSphereArray[0].Set(0.5f * pModelInfo->GetWheelScale(true), matrix.GetTranslate(), SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
     matrix.Attach((&m_aCarNodes[CAR_WHEEL_LR]->matrix), false);
@@ -5532,7 +5289,7 @@ void CAutomobile::FixPanel(int32 index, ePanels iPanel)
 {
     Damage.SetPanelStatus(iPanel, DT_PANEL_INTACT);
 
-    // 4, one past the 3 panels: that the next member's bytes get tested is the original's own
+    // original bug: 4, one past the 3 panels, so the next member's bytes get tested
     for (int i = 0; i < 4; i++)
     {
         if (BouncingPanels[i].m_nComponentIndex == index)
@@ -5611,8 +5368,6 @@ void CAutomobile::ScanForCrimes()
     {
         if (FindPlayerVehicle()->IsAlarmActivated())
         {
-            // declared, then assigned: libGTASA's DWARF declares Dist on 9558 and inlines operator- on 9559, whose row
-            // starts at column 11, `Dist = FindPlayerVehicle()` three tabs in
             CVector Dist;
             Dist = FindPlayerVehicle()->GetPosition() - GetPosition();
         }
@@ -5653,16 +5408,6 @@ void CPed::DeadPedMakesTyresBloody()
     }
 }
 
-/* Four things here aren't Android's text, each decided by this binary's bytes:
-   - pNode is initialised at its declaration, ahead of pCar and pBike's NULLs, and the loop is a `while` (Android: `for
-     (pNode = list.GetHeadPtr(); pNode;)` after them). The prologue is the same either way; what moves is the bike
-     loop's latch, which reloads `this` and then pBike (`mov edi, [esp+10h] / mov esi, [esp+14h]`). With the NULLs
-     ahead of the head's read the allocator numbers pBike's second live range (id 39) below `this`'s (43 to 46) and
-     reloads pBike first; with the head read first that range is numbered 84 (docs/symptoms/2026-11-13-1338);
-   - the wheel ratios are compared with a literal 1.0f, not Automobile.h's BILLS_EXTENSION_LIMIT, a static const with
-     its own copy: the original reads the shared 1.0f eight times (ch17's count on #273);
-   - MIN(1.0f, x) for both forces, the original's `fld 1.0; fcomp st(1)` (Android: MIN(x, 1.0f));
-   - the bike arm sets pCar = NULL ahead of pBike (`xor ebx, ebx` then the store). */
 void CPed::MakeTyresMuddySectorList(CPtrList& list)
 {
     CPtrNode* pNode = list.GetHeadPtr();
@@ -5965,8 +5710,6 @@ void CAutomobile::TankControl()
                     CWorld::ProcessLineOfSight(ShotOrigin, ShotTarget, colPoint, pHitEntity, true, true, true, true, true, true, false, false);
                     CWorld::pIgnoreEntity = NULL;
 
-                    // one AddExplosion per branch: the original's call has line 0 (two calls merged by sinking), and
-                    // with a single call after the if its argument loads pair into an ldrd
                     if (pHitEntity)
                     {
                         ShotTarget = colPoint.GetPosition();
@@ -5992,7 +5735,7 @@ void CAutomobile::BoostJumpControl()
 {
     if (pDriver && pDriver->IsPlayer() && ((CPlayerPed*)pDriver)->GetPadFromPlayer() && ((CPlayerPed*)pDriver)->GetPadFromPlayer()->HornJustDown())
     {
-        // [0] four times
+        // original bug: [0] four times
         if (m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT &&
             m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT)
         {
@@ -6389,11 +6132,6 @@ bool CAutomobile::BreakTowLink()
     return false;
 }
 
-// Each second test has Android's two bodies (gcols: libGTASA's line table has them at line 0, merged by clang), with
-// bHeightFound set after the if/else rather than in the else: the two bodies are then the same and both compilers
-// merge them, the else's copy loading the new height itself where the Abs test's keeps it on the x87 stack. Steam's
-// VC10 build showed it (steamw, 2026-11-14): with one `!bHeightFound || ...` body VC10 hoisted that load above the
-// bHeightFound test, where Steam loads it on each path. Earlier drafts' notes (#2386, #2420 and before) are obsolete.
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
@@ -6668,10 +6406,6 @@ void CAutomobile::DoSoftGroundResistance(uint32& nProcContFlags)
     }
 }
 
-/* PC's: the rhino's three passes are skipped during a replay; the hydraulics test checks its three flags one at a time,
-   the geometry flag first; the hydraulic force is multiplied in both arms; the speed tests take CMaths::Abs of the
-   forward speed again (an out-of-line call); the wheel ratio loops compare with BILLS_EXTENSION_LIMIT and the roll's
-   tests with 1.0f (== as an integer compare) */
 void CAutomobile::ProcessSuspension()
 {
     float aWheelSpringForces[MAX_WHEELS] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -6685,7 +6419,7 @@ void CAutomobile::ProcessSuspension()
     int32 nLoops = 1;
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
     // wheel positions and collision lines 5-10, below)
-    // not during a replay, on PC
+    // not during a replay
     if (GetModelIndex() == MODEL_RHINO)
         nLoops = 3;
 
@@ -6756,8 +6490,6 @@ void CAutomobile::ProcessSuspension()
 
         nLoops--;
 
-        // the model test comes first: the line table has one row for the whole condition (the two tests were folded
-        // into one branch, so the rhino test's false edges reach the loop test instead of being threaded past it)
         if (GetModelIndex() == MODEL_RHINO && nLoops > 0)
         {
             CColModel& colModel = GetColModel();
@@ -6780,7 +6512,7 @@ void CAutomobile::ProcessSuspension()
                 nLineIndex[3] = 10;
             }
             else
-                continue; // the original skips the wheel loop here and goes back to the loop test
+                continue;
 
             for (int i = 0; i < MAX_WHEELS; i++)
             {
@@ -6792,7 +6524,7 @@ void CAutomobile::ProcessSuspension()
         }
     }
 
-    float fRoll = -1111.1f; // the DWARF's location list starts with this value: "no roll"
+    float fRoll = -1111.1f;
     float fSpeedLimit = 0.02f;
     float fRollForce = ROLL_ONTO_WHEELS_FORCE;
     if (GetStatus() != STATUS_PLAYER)
@@ -6813,17 +6545,9 @@ void CAutomobile::ProcessSuspension()
         fRoll = -1.0f;
     }
 
-    // vecTempRight is in a block of its own in the DWARF (from line 11501, 21 lines after fRollForce's): the test
-    // of fRoll fits those lines, and jump threading folds it into the two tests above
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1985).
-        // stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
-        // inlined call's expansion (its two references in a block of their own) without the parentheses round Vector.h's
-        // return: with them the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] *
-        // m_fLineLength[i], where the original loads the member first; an unbracketed inline of its own would leave a copy
-        // the original lacks. The rest is Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed
         float fDot;
         {
             const CVector& v1 = GetMatrix().GetRight();
@@ -6840,7 +6564,6 @@ void CAutomobile::ProcessSuspension()
         }
     }
 }
-// PC's is compiled without optimisation
 #pragma optimize("", off)
 void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector* aWheelSpeeds, CVector* aWheelOffsets, float fAdhesiveScalar, float fDriveForce,
                                       float fFrictionForce, bool bFrontWheels)
@@ -7110,10 +6833,10 @@ float CAutomobile::FindWheelWidth(bool bRear)
 void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
 {
     // a heli's m_aWheelAngularVelocity[1] is its rotor speed (it flies above 0.15): the dust starts at three quarters
-    // of that. The constant is 0x3de66667 (0.15f * 0.75f), not 0.1125f (0x3de66666): its real spelling is unconfirmed
+    // of that
     if ((GetVehicleType() == VEHICLE_TYPE_HELI && m_aWheelAngularVelocity[1] > 0.15f * 0.75f) || GetVehicleType() == VEHICLE_TYPE_PLANE)
     {
-        bool bGround = false; // unused: libGTASA's DWARF (11856, const 0)
+        bool bGround = false; // unused
         float waterlevel = -1000.0f;
 
         CColPoint testColPoint;
@@ -7161,8 +6884,6 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
                 playTime = playTime * playTime;
 
                 if (playTime > m_heliDustRatio)
-                    // MIN and MAX: libGTASA's rows 11922 and 11926 have one column each (written out, the compare adds
-                    // one)
                     m_heliDustRatio = MIN(m_heliDustRatio + 0.04f, playTime);
                 else if (playTime < m_heliDustRatio)
                     m_heliDustRatio = MAX(m_heliDustRatio - 0.04f, playTime);

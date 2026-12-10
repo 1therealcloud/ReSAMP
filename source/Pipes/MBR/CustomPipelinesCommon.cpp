@@ -1,7 +1,5 @@
-// the librw render code the three custom pipelines share: CCustomCarEnvMapPipeline's, CCustomBuildingPipeline's and
-// CCustomBuildingDNPipeline's render callbacks call CustomPipeRender. The original's file (5da640-5daae0) has PC's d3d9
-// helpers here: a fixed-function material with an extra specular light and the texture stages of the env map passes.
-// The shader below does the same sums per vertex and per pixel
+// the render code the three custom pipelines share: their render callbacks call CustomPipeRender. The shader does
+// the original's d3d9 fixed-function material, extra specular light and env map texture stages per vertex and pixel
 #include "CustomPipelinesCommon.h"
 
 #include "CustomBuildingDNPipeline.h"

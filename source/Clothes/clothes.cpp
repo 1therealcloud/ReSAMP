@@ -15,11 +15,10 @@
 #include "ClothesBuilder.h"
 
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84fe70-84ff10, #383)
 #include "../Vehicles/handlingMgr.h"
 #include "../ModLoader/DataMerge.h"
 
-// stat indices (their names aren't in the DWARF)
+// stat indices
 #define STAT_FAT 21
 #define STAT_MUSCLE 23
 
@@ -98,7 +97,6 @@ int32 GetClothesModelFromName(const char* pName)
 
 void CClothes::LoadClothesFile()
 {
-    // declared here, as libGTASA's DWARF has it (clothes.cpp:253)
     enum ClothesLoadingState
     {
         LOADING_NOTHING,
@@ -106,8 +104,6 @@ void CClothes::LoadClothesFile()
     };
     ClothesLoadingState loadingState = LOADING_NOTHING;
     char* pLine;
-    // RV (#3296): libGTASA's whitespace is a function-local static (DW_OP_addr, 259), but PC builds it on the stack,
-    // and `static const char[]` gives other bytes (sta, rvn, 2026-11-21)
     const char whitespace[] = " \t,";
     s_native fd;
     char* pToken1;
@@ -307,8 +303,6 @@ void CClothes::Init()
     LoadClothesFile();
 }
 
-// An if chain where libGTASA has a switch (505:5): PC compares 0x37 and then 0x38 with the first arm between them, where
-// any switch on the two groups is `sub eax, 0x37; je; dec eax; je` under cl 13 (docs/symptoms 2026-11-21-0448)
 void CClothes::RequestMotionGroupAnims()
 {
     AssocGroupId grpId = GetPlayerMotionGroupToLoad();

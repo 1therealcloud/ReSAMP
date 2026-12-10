@@ -1,4 +1,4 @@
-// Most of CPlantSurfPropMgr's functions are in PC_PlantsMgr_overlay.cpp, but its statics are this file's
+// most of CPlantSurfPropMgr's functions are in PC_PlantsMgr_overlay.cpp, its statics are here
 #include "PlantSurfPropMgr.h"
 
 uint32 CPlantSurfPropMgr::m_countSurfPropsAllocated;

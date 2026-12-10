@@ -19,7 +19,6 @@
 #include "../../Core/Timer.h"
 #include <tracy/Tracy.hpp>
 
-// defined below, after CreatePipe, its caller
 rw::bool32 IsEnvirinmentMappingSupprted();
 
 // the screen space reflections' strength: what the least shiny reflects, the shiniest all of it
@@ -45,7 +44,7 @@ static uint32 s_nDirtLevel;
 
 // a material's slot in the specular map plugin
 #define SPECMAPPIPEDATAPTRPTR(_material) ((CustomSpecMapPipeMaterialData**)((uint8*)(_material) + CCustomCarEnvMapPipeline::ms_specularMapPluginOffset))
-// the specular map plugin's data itself, as ENVMAPPIPEDATAPTR is the env map plugin's
+// the specular map plugin's data itself
 #define SPECMAPPIPEDATAPTR(_material) (*SPECMAPPIPEDATAPTRPTR(_material))
 
 int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
@@ -106,7 +105,7 @@ rw::Atomic* CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(rw::Atomic* pAtomic)
     return pAtomic;
 }
 
-// _rpMatFXSyncEnvMap1Data
+// as rw's _rpMatFXSyncEnvMap1Data
 static rw::bool32 D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData* pEnvMatData, rw::Atomic* pAtomic, rw::V2d* outVec)
 {
     float fTransSclX = pEnvMatData->GetfEnvTransSclX();
@@ -159,7 +158,7 @@ static bool CalculateEnvMapTransScale(rw::Atomic* pAtomic, CustomEnvMapPipeMater
         int32 nSectorY = (1.0f / DEPTH_OF_SECTOR) * MapPos.y;
         int32 nSectorX = (1.0f / WIDTH_OF_SECTOR) * MapPos.x;
 
-        // Each sector's fraction counts up across an odd sector and down across an even one
+        // each sector's fraction counts up across an odd sector and down across an even one
         float fU = (nSectorX & 1) ? CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR))
                                   : 1.0f - CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
         float fV = (nSectorY & 1) ? CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR))
@@ -367,7 +366,6 @@ void CCustomCarEnvMapPipeline::SetDirtLevel(uint32 dirtLevel)
     s_nDirtLevel = dirtLevel;
 }
 
-// D3D9 render callback, here librw's
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
 {
     ZoneScopedN("CarEnvMapRender");
@@ -423,8 +421,7 @@ void CClouds::RenderHorizon()
     CustomPipeSetSpecularLight(dir);
 }
 
-// the original checks the d3d9 caps for two texture stages, MULTIPLYADD, BLENDFACTORALPHA and specular shading. gl3 has
-// them all
+// gl3 has all the d3d9 caps the original checks for
 rw::bool32 IsEnvirinmentMappingSupprted()
 {
     return TRUE;
@@ -471,17 +468,15 @@ rw::Texture* CCustomCarEnvMapPipeline::GetFxEnvTexture(rw::Material* pMaterial)
     return pData->pEnvTexture;
 }
 
-// Materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy from the pool
-// first (and keeps the shared one if the pool is full)
+// materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy from the
+// pool first (and keeps the shared one if the pool is full)
 CustomEnvMapPipeMaterialData* CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData** ppData)
 {
     CustomEnvMapPipeMaterialData* pData = *ppData;
 
     if (pData == &fakeEnvMapPipeMatData)
     {
-        // stored and tested through ppData: the callers that inline this test New's result in eax, then copy it
         *ppData = m_gEnvMapPipeMatDataPool->New();
-        // returns early here
         if (!*ppData)
             return NULL;
         pData = *ppData;
@@ -599,7 +594,6 @@ void* CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void* dstObject, v
 
     if (!pDstData)
     {
-        // pNew only keeps pDstData separate from New()'s result
         CustomEnvMapPipeMaterialData* pNew = m_gEnvMapPipeMatDataPool->New();
         *ppDstData = pNew;
         if (!pNew)
@@ -750,7 +744,6 @@ void* CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void* dstObject, v
 
     if (!pDstData)
     {
-        // pNew only keeps pDstData separate from New()'s result
         CustomEnvMapPipeAtomicData* pNew = m_gEnvMapPipeAtmDataPool->New();
         *ppDstData = pNew;
         if (!pNew)
@@ -815,8 +808,6 @@ void* CCustomCarEnvMapPipeline::pluginSpecMatCopyConstructorCB(void* dstObject, 
     return dstObject;
 }
 
-// a return after the texture's block and one after the specularity's: that keeps pStream in ebx and the slot in esi,
-// as the original does
 rw::Stream* CCustomCarEnvMapPipeline::pluginSpecMatStreamReadCB(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
     CustomSpecMapPipeMaterialData** ppExtData = SPECMAPPIPEDATAPTRPTR(pData);

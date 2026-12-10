@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "Automobile.h"
@@ -9,11 +8,10 @@ class CPed;
 class CVector;
 class FxSystem_c;
 
-// the Hydra's jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit. Real names unknown
+// the Hydra's jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit
 #define HARRIER_NUM_NOZZLES 4
 #define PLANE_FIRE_MIN_TIME 2000
 #define PLANE_FIRE_MAX_TIME 4000
-// what CRemote::GivePlayerRemoteControlledCar's new CPlane asks for
 class CPlane : public CAutomobile
 {
 public:

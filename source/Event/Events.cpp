@@ -50,9 +50,6 @@ const float CEventVehicleCollision::ms_fDamageThresholdSpeed = 0.05f;
 
 float CPedDamageResponseCalculator::ms_fStealthKillDamage = 5555.55f;
 
-// bShotgun is one initialiser; the skip branch only sets bSkipAnim. the fight accessors are calls, the hit zone and
-// direction tests are if chains, and the knock-down flag starts false
-
 static TweakFloat PEDHEALTH_KNOCKDOWN = 15.0f;
 static TweakFloat PLAYERPED_KNOCKDOWN_BASIC = 10.0f;
 static TweakFloat PLAYERPED_KNOCKDOWN_EXTRA = 10.0f;
@@ -241,7 +238,6 @@ void CPedDamageResponseCalculator::AccountForPedArmour(CPed* pVictim, CPedDamage
     }
 }
 
-// PC has AdjustPedDamage's super punch cheat inline and none of its intro1 scaling, and no haptics
 void CPedDamageResponseCalculator::ComputeWillKillPed(CPed* pVictim, CPedDamageResponse& damageResponse, const bool bTriggerPainAudio)
 {
     float fOldHealth = pVictim->m_nHealth;
@@ -369,7 +365,6 @@ bool CPedDamageResponseCalculator::IsBleedingWeapon(CPed* pVictim)
 {
     if (pVictim->IsPlayer())
         return false;
-    // a switch gives a range test for KATANA and CHAINSAW where it's inlined in ComputeDamageResponse
     if (m_eWeaponUsed == WEAPONTYPE_KNIFE || m_eWeaponUsed == WEAPONTYPE_KATANA || m_eWeaponUsed == WEAPONTYPE_CHAINSAW)
         return true;
     return false;
@@ -463,8 +458,6 @@ bool CEventDamage::AffectsPed(CPed* pPed) const
     return bRespondsToWeapon;
 }
 
-// the last test's base call is an `else`: that keeps `return true` in line after the first test, as the original has it,
-// and the others jump back to it
 bool CEventDamage::TakesPriorityOver(const CEvent& otherEvent) const
 {
     if (otherEvent.GetEventType() == CEventTypes::EVENT_IN_WATER && HasKilledPed())
@@ -608,7 +601,7 @@ void CEventDamage::ComputeDeathAnim(CPed* pPed, bool bAtGenerateEventStage)
     if (m_pInflictor && m_pInflictor->GetIsTypePed())
         pTaskFight = ((CPed*)m_pInflictor)->GetPedIntelligence()->GetTaskFighting();
     CVector vecHeadPos(0.0f, 0.0f, 0.0f);
-    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false); // the head bone
+    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);
     if (vecHeadPos.z < pPed->GetPosition().z - 0.2f && pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
         (pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL ||
          pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
@@ -685,7 +678,6 @@ void CEventDamage::ComputeDeathAnim(CPed* pPed, bool bAtGenerateEventStage)
                         fKnockDownForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
                 }
                 break;
-            // each case sets its own value and has its own goto
             case WEAPONTYPE_DESERT_EAGLE:
                 fKnockDownForce = 1.0f;
                 goto Gun;
@@ -846,13 +838,12 @@ void CEventDamage::ComputeDamageAnim(CPed* pPed, bool bAtGenerateEventStage)
             else
             {
                 fMeleeStrengthMult = 0.5f + 0.5f * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
-                // which of the two is halved is unconfirmed (both are 10, folded to 15)
                 fMeleeKnockDownHealth = PLAYERPED_KNOCKDOWN_EXTRA * 0.5f + PLAYERPED_KNOCKDOWN_BASIC;
             }
         }
     }
     CVector vecHeadPos(0.0f, 0.0f, 0.0f);
-    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false); // the head bone
+    pPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);
     CTask* pTaskSimplest = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
     if (vecHeadPos.z < pPed->GetPosition().z && !pPed->IsPlayer() && pTaskSimplest &&
         (pTaskSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL || pTaskSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
@@ -952,7 +943,6 @@ void CEventDamage::ComputeDamageAnim(CPed* pPed, bool bAtGenerateEventStage)
                     CEvent* pCurrEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
                     if (pCurrEvent && pCurrEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
                         currAnimId = ((CEventDamage*)pCurrEvent)->m_nAnimId;
-                    // an if chain: the original compares the hit zone and direction one value at a time
                     if (m_eHitZone == PED_SPHERE_UPPERARM_L)
                     {
                         if (m_iPedHitDir == PED_LOCAL_DIR_BACK)
@@ -1201,7 +1191,7 @@ AnimationId CEventKnockOffBike::CalcForcesAndAnims(CPed* pPed)
                     break;
             }
             pPed->m_nPedFlags.bKnockedOffBike = true;
-            // the original calls IsPlayer here and ignores the result: whatever the body did compiles to nothing
+            // an empty test, as in the original
             if (pPed->IsPlayer())
             {
             }

@@ -1,5 +1,4 @@
 #include "Projectile.h"
-// the original's file works out Camera.h's constants at startup (84fde0, #383)
 #include "../Core/Camera.h"
 
 CProjectile::CProjectile(int32 nModelIndex)

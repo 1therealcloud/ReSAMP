@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/Physical.h"
@@ -10,7 +9,6 @@ class CAEGlobalWeaponAudioEntity : public CAEWeaponAudioEntity
     int8 m_nLastMissileFrequencyIndex;
 
 public:
-    // inline as Android's: the original's copies are AudioEngine.cpp's (506c50, 5075b0, among its functions)
     CAEGlobalWeaponAudioEntity()
     {
         m_nLastMissileFrequencyIndex = 0;

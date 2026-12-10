@@ -7,21 +7,20 @@
 class CActiveOccluder;
 class CMatrix;
 
-// 0x12 bytes (AddOne's index * 18)
 class COccluder
 {
-    int16 iCenterX; // 0x0
-    int16 iCenterY; // 0x2
-    int16 iCenterZ; // 0x4
-    int16 iLength;  // 0x6
-    int16 iWidth;   // 0x8
-    int16 iHeight;  // 0xa
-    uint8 iRotZ;    // 0xc
-    uint8 iRotY;    // 0xd
-    uint8 iRotX;    // 0xe
+    int16 iCenterX;
+    int16 iCenterY;
+    int16 iCenterZ;
+    int16 iLength;
+    int16 iWidth;
+    int16 iHeight;
+    uint8 iRotZ;
+    uint8 iRotY;
+    uint8 iRotX;
 
 public:
-    int16 NextInList : 15; // 0x10
+    int16 NextInList : 15;
     int16 bDontStream : 1;
 
     bool ProcessOneOccluder(CActiveOccluder* pActive);
@@ -113,57 +112,53 @@ struct COcclusionLine
     float Length;
 };
 
-// A CActiveOccluder's outline on screen (a box's silhouette has up to six edges) and the faces it hides behind (a box
-// shows the camera up to three). Real names unknown: Android has the literals
+// a CActiveOccluder's outline on screen (a box's silhouette has up to six edges) and the faces it hides behind (a box
+// shows the camera up to three)
 #define MAX_ACTIVE_OCCLUDER_LINES 6
 #define MAX_ACTIVE_OCCLUDER_FACES 3
 
-// 0xac bytes (ProcessBeforeRendering's stride)
 class CActiveOccluder
 {
 public:
-    COcclusionLine Lines[MAX_ACTIVE_OCCLUDER_LINES]; // 0x0
-    int16 DistToCam;                                 // 0x78
-    int8 LinesUsed;                                  // 0x7a
-    int8 FacesUsed;                                  // 0x7b
-    CVector FaceNormals[MAX_ACTIVE_OCCLUDER_FACES];  // 0x7c
-    float FaceOffset[MAX_ACTIVE_OCCLUDER_FACES];     // 0xa0
+    COcclusionLine Lines[MAX_ACTIVE_OCCLUDER_LINES];
+    int16 DistToCam;
+    int8 LinesUsed;
+    int8 FacesUsed;
+    CVector FaceNormals[MAX_ACTIVE_OCCLUDER_FACES];
+    float FaceOffset[MAX_ACTIVE_OCCLUDER_FACES];
 
     bool IsPointWithinOcclusionArea(float PointX, float PointY, float Radius);
     bool IsPointBehindOccluder(CVector Pos, float Radius);
 };
 
-// Names ours, not the original's (unconfirmed)
 #define NUM_OCCLUDERS 1000
 #define NUM_INTERIOR_OCCLUDERS 40
 #define NUM_ACTIVE_OCCLUDERS 28
 
-// ProcessLineSegment: an edge with an end behind the camera is cut where it crosses this view depth. Real name unknown
+// ProcessLineSegment: an edge with an end behind the camera is cut where it crosses this view depth
 #define OCCLUSION_NEAR_CLIP_Z 1.1f
-// ProcessOneOccluder: an occluder whose centre's view depth is outside these isn't used. Real names unknown
+// ProcessOneOccluder: an occluder whose centre's view depth is outside these isn't used
 #define OCCLUSION_MIN_CENTRE_Z -150.0f
 #define OCCLUSION_MAX_CENTRE_Z 300.0f
-// ProcessOneOccluder: the screen extents' start (the minimums from it, the maximums from minus it). Real name unknown
+// ProcessOneOccluder: the screen extents' start (the minimums from it, the maximums from minus it)
 #define OCCLUSION_SCREEN_EXTENT_INIT 999999.88f
 // ProcessOneOccluder: an occluder narrower or lower on screen than these fractions of it hides nothing (a flat one,
-// with a zero length, width or height, and a box). Real names unknown
+// with a zero length, width or height, and a box)
 #define OCCLUDER_FLAT_MIN_SCREEN_WIDTH 0.1f
 #define OCCLUDER_FLAT_MIN_SCREEN_HEIGHT 0.07f
 #define OCCLUDER_BOX_MIN_SCREEN_WIDTH 0.15f
 #define OCCLUDER_BOX_MIN_SCREEN_HEIGHT 0.1f
-// COccluder::NearCamera: an occluder whose nearest side is within this of the camera goes on the nearby list. Real
-// name unknown
+// COccluder::NearCamera: an occluder whose nearest side is within this of the camera goes on the nearby list
 #define OCCLUDER_NEAR_CAMERA_DIST 250.0f
-// ProcessBeforeRendering: the far-away occluders tested for NearCamera each frame. Real name unknown
+// ProcessBeforeRendering: the far-away occluders tested for NearCamera each frame
 #define OCCLUDERS_FAR_AWAY_PER_FRAME 16
 // CEntity::IsEntityOccluded: the bound sphere's screen size is this much of its radius, and an entity longer or wider
-// than OCCLUSION_BIG_ENTITY_SIZE and taller than OCCLUSION_BIG_ENTITY_HEIGHT has two more corners tested. Real names
-// unknown
+// than OCCLUSION_BIG_ENTITY_SIZE and taller than OCCLUSION_BIG_ENTITY_HEIGHT has two more corners tested
 #define OCCLUSION_ENTITY_RADIUS_SCALE 0.9f
 #define OCCLUSION_BIG_ENTITY_SIZE 60.0f
 #define OCCLUSION_BIG_ENTITY_HEIGHT 30.0f
 
-// The map's occluders are in two lists linked by index (NextInList, -1 ending them): the far-away one, walked a few
+// the map's occluders are in two lists linked by index (NextInList, -1 ending them): the far-away one, walked a few
 // at a time each frame for those that came near the camera, and the nearby one, processed every frame
 class COcclusion
 {

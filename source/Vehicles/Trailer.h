@@ -9,17 +9,14 @@ class CEntity;
 class CVector;
 class CVehicle;
 
-// m_fSupportExtension for a trailer that needs no supports (the baggage trailers): NoSupportRequired. Real name
-// unknown: Android has the literal
+// m_fSupportExtension for a trailer that needs no supports (the baggage trailers): NoSupportRequired
 #define TRAILER_NO_SUPPORTS (-1000.0f)
-// a trailer's two supports and its col lines: the four wheels' (MAX_WHEELS), then the left support's and the right's.
-// Real names unknown: Android has the literals
+// a trailer's two supports and its col lines: the four wheels' (MAX_WHEELS), then the left support's and the right's
 #define NUM_TRAILER_SUPPORTS 2
 #define TRAILER_SUPPORT_LINE_LEFT 4
 #define TRAILER_SUPPORT_LINE_RIGHT 5
 #define NUM_TRAILER_LINES 6
-// ScanForTowLink's search for a vehicle to hitch to: its radius around the tow hitch and the most entities it takes.
-// Real names unknown: Android has the literals
+// ScanForTowLink's search for a vehicle to hitch to: its radius around the tow hitch and the most entities it takes
 #define TRAILER_TOW_SCAN_RANGE 10.0f
 #define TRAILER_TOW_SCAN_MAX_ENTITIES 16
 
@@ -47,7 +44,6 @@ public:
     virtual bool SetTowLink(CVehicle* pTractor, bool bWarpPosition);
     virtual bool BreakTowLink();
     void ScanForTowLink();
-    // out of line here (6d0af0, among CAEVehicleAudioEntity's): CVehicle::UpdateTrailerLink calls it
     bool NoSupportRequired()
     {
         if (m_fSupportExtension == TRAILER_NO_SUPPORTS)

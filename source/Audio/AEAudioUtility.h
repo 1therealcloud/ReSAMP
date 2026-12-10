@@ -1,4 +1,3 @@
-// partial: declarations are added as decompiled units need them
 #pragma once
 
 #include "../Core/dma.h"
@@ -6,7 +5,7 @@
 
 class CVehicle;
 
-// AEAudioUtility.cpp's timer state: the performance counter's frequency (the original's LARGE_INTEGER)
+// AEAudioUtility.cpp's timer state: the performance counter's frequency
 extern uint64 Frequency;
 extern uint64 StartTimeInMilliseconds;
 

@@ -1,4 +1,4 @@
-// RwCam.cpp's camera helpers. Android declares these where it calls them; this is their home.
+// RwCam.cpp's camera helpers
 #pragma once
 
 

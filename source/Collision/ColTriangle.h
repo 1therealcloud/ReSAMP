@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -6,7 +5,7 @@
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "CompressedFloat.h"
 
-// the day level in the low nibble and the night level in the high one, each 0-15. Real names unknown
+// the day level in the low nibble and the night level in the high one, each 0-15
 #define COL_LIGHTING_DAY_MASK 0xf
 #define COL_LIGHTING_NIGHT_SHIFT 4
 #define COL_LIGHTING_MAX_LEVEL 15.0f

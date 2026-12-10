@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -11,21 +10,19 @@ class CPhysical;
 
 class CAEWeaponAudioEntity : public CAEAudioEntity
 {
-    bool m_bMiniGunSpinActive;                 // 0x7c
-    bool m_bMiniGunFireActive;                 // 0x7d
-    int8 m_nLastWeaponPlaneFrequencyIndex;     // 0x7e
-    int8 m_nMiniGunState;                      // 0x7f
-    int8 m_nChainsawState;                     // 0x80
-    uint32 m_nLastFlameThrowerFireTimeMs;      // 0x84
-    uint32 m_nLastSprayCanFireTimeMs;          // 0x88
-    uint32 m_nLastFireExtFireTimeMs;           // 0x8c
-    uint32 m_nLastMiniGunFireTimeMs;           // 0x90
-    uint32 m_nLastChainsawEventTimeMs;         // 0x94
-    uint32 m_nLastGunFireTimeMs;               // 0x98
-    CAESound* m_pFlameThrowerIdleGasLoopSound; // 0x9c
+    bool m_bMiniGunSpinActive;
+    bool m_bMiniGunFireActive;
+    int8 m_nLastWeaponPlaneFrequencyIndex;
+    int8 m_nMiniGunState;
+    int8 m_nChainsawState;
+    uint32 m_nLastFlameThrowerFireTimeMs;
+    uint32 m_nLastSprayCanFireTimeMs;
+    uint32 m_nLastFireExtFireTimeMs;
+    uint32 m_nLastMiniGunFireTimeMs;
+    uint32 m_nLastChainsawEventTimeMs;
+    uint32 m_nLastGunFireTimeMs;
+    CAESound* m_pFlameThrowerIdleGasLoopSound;
 public:
-    // PC's stores come in this order in all three copies (CAEWeaponAudioEntity's, CAEPedWeaponAudioEntity's and
-    // CPed's constructors), which an initialiser list in Android's order can't give
     CAEWeaponAudioEntity()
     {
         m_nLastFlameThrowerFireTimeMs = 0;
@@ -39,10 +36,6 @@ public:
         m_nLastChainsawEventTimeMs = 0;
         m_nLastGunFireTimeMs = 0;
     }
-    // Declared as libGTASA's DWARF (AEWeaponAudioEntity.h:52) and Android have it. With the implicit one, its first user
-    // is CAEGlobalWeaponAudioEntity's in-class destructor, which then waits for it (cl 13 makes a compiler-generated
-    // member right after its first user, and that user waits: imp), and so do the ??_G and AudioEngine.cpp's
-    // Shutdown, which came out last; the original has the ??_G at 506dc0, right after Restart
     ~CAEWeaponAudioEntity() {}
     virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void Initialise();

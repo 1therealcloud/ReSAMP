@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../../Collision/CompressedFloat.h"
@@ -9,7 +8,7 @@
 
 #include <string.h>
 
-// the pipeline's ID (GetPipelineID) and its plugins' (names ours, not the original's (unconfirmed))
+// the pipeline's ID (GetPipelineID) and its plugins'
 #define CUSTOM_CAR_ENVMAP_PIPE_ID 0x53F2009A
 #define rwID_CUSTOMENVMAPMATPLUGIN 0x253F2FC
 #define rwID_CUSTOMENVMAPATMPLUGIN 0x253F2F4
@@ -100,7 +99,7 @@ struct CustomSpecMapPipeMaterialData
     rw::Texture* pSpecularTexture;
 };
 
-// the pools' sizes. Real names unknown: Android has the literals
+// the pools' sizes
 #define NUM_ENVMAP_PIPE_MATERIAL_DATA 4096
 #define NUM_ENVMAP_PIPE_ATOMIC_DATA 1024
 #define NUM_SPECMAP_PIPE_MATERIAL_DATA 4096
@@ -165,11 +164,6 @@ public:
     static void SetFxEnvTexture(rw::Material* pMaterial, rw::Texture* fxTexture);
     static rw::Texture* GetFxEnvTexture(rw::Material* pMaterial);
     static float GetFxEnvShininess(rw::Material* pMaterial);
-    // SetEnvMapLightingMult's body ahead of GetEnvMapLightingMult's: the original's copies in CarFXRenderer.cpp's run
-    // are SetEnvMapLightingMult (5d5aa0) then GetEnvMapLightingMult (5d5ab0). libGTASA declares the getter first
-    // (CustomCarEnvMapPipeline.h:173, the setter :174) but defines both after the class, the setter (:238) ahead of the
-    // getter (:242). Defined after the class here, they change PedGroup's count-fragile 5f8180 (9 bytes), so the two
-    // swap places in the class instead (#3750, phi)
     static void SetEnvMapLightingMult(float m)
     {
         m_EnvMapLightingMult = m;
@@ -187,10 +181,7 @@ public:
     static void SetDirtLevel(uint32 dirtLevel);
 };
 
-// name ours, not the original's (unconfirmed): the material's slot in the env map plugin (CustomCarEnvMapPipeline.cpp,
-// CustomBuildingPipeline.cpp and CustomBuildingDNPipeline.cpp read it, each of Android's three defining its own)
+// the material's slot in the env map plugin
 #define ENVMAPPIPEDATAPTRPTR(_material) ((CustomEnvMapPipeMaterialData**)((uint8*)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
-// the material's data itself. libGTASA's rows put all of a `*ENVMAPPIPEDATAPTRPTR(m)` read (the slot's address and its
-// load) at one column, the dereference's, where the two written out have a column each: a macro (#2777). real name
-// unknown: named after the slot's macro
+// the material's data itself
 #define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))

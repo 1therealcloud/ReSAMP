@@ -2,7 +2,6 @@
 
 #include "../Maths/Vector.h"
 
-// 0x2c bytes: CVehicle's two are 0x2c apart, each with its lighting at 0x28
 class CStoredCollPoly
 {
 public:

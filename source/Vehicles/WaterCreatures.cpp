@@ -13,7 +13,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "WaterLevel.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (853e50-853ef0, #383)
 #include "handlingMgr.h"
 
 WaterCreatureManager_c g_waterCreatureMan;
@@ -235,9 +234,6 @@ void WaterCreature_c::Update(float deltaTime)
             m_speedBurstTime += (uint16)(deltaTime * 1000.0f);
             float burstRatio = 1.0f - m_speedBurstTime / (float)m_speedBurstLength;
             burstRatio = MAX(burstRatio, 0.0f);
-            // Android's `speed += speed * (...)` folds into speed * (x + 1); the original adds the increment as a value of its
-            // own, which the brackets (a paren node) and a named increment (`float speedInc = ...; speed += speedInc;`)
-            // give alike, with the same code
             speed += (speed * (m_speedBurstMult * 0.1f) * burstRatio);
             if (m_speedBurstTime >= m_speedBurstLength)
                 m_speedBurstMult = 0;
@@ -424,7 +420,6 @@ void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c* pWaterCreature)
     WaterCreature_c* pCreaturesInGroup[MAX_WATER_CREATURE_GROUP];
 
     WaterCreature_c* pLeader;
-    // libGTASA's select row (709:2) is the closing brace of the NULL test's arm, four lines after the test (705:22)
     if (pWaterCreature->m_pLeader == NULL)
     {
         pLeader = pWaterCreature;

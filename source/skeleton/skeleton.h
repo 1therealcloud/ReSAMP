@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 
@@ -64,21 +63,21 @@ typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void*);
 
 struct RsInputDevice
 {
-    rw::bool32 used;                           // 0x0
-    RsInputEventHandler inputEventHandler; // 0x4
+    rw::bool32 used;
+    RsInputEventHandler inputEventHandler;
 };
 
 struct RsGlobalType
 {
-    const char* appName;  // 0x0
-    int32 screenWidth;    // 0x4
-    int32 screenHeight;   // 0x8
-    int32 maxFPS;         // 0xc
-    rw::bool32 quit;            // 0x10
-    void* ps;               // 0x14: the platform's globals (psGlobalType)
-    RsInputDevice keyboard; // 0x18
-    RsInputDevice mouse;    // 0x24
-    RsInputDevice pad;      // 0x30
+    const char* appName;
+    int32 screenWidth;
+    int32 screenHeight;
+    int32 maxFPS;
+    rw::bool32 quit;
+    void* ps;               // the platform's globals (psGlobalType)
+    RsInputDevice keyboard;
+    RsInputDevice mouse;
+    RsInputDevice pad;
 };
 
 extern RsGlobalType RsGlobal;
@@ -150,8 +149,7 @@ inline float ScreenCentreY(float y)
     return (float)RsGlobal.screenHeight * 0.5f + ScreenSizeY(y - DEFAULT_SCREEN_HEIGHT * 0.5f);
 }
 
-// the hud's and radar's 1 / 640 and 1 / 448 as variables (the exe's 859520 and 859524); sa-mp's textdraws scale by
-// them
+// the hud's and radar's 1 / 640 and 1 / 448 as variables; sa-mp's textdraws scale by them
 extern float gfHudScaleX;
 extern float gfHudScaleY;
 // deviation: the hud and radar scale by ScreenSizeX and ScreenSizeY (the code's `screenWidth - HUD_SCALE_X(a)` and

@@ -37,7 +37,6 @@ rw::Atomic* CCustomBuildingRenderer::AtomicSetup(rw::Atomic* pAtomic)
 {
     rw::Geometry* pGeom = pAtomic->geometry;
 
-    // PC has no test of the geometry's prelit flags here, only the extra vertex colours
     if (CCustomBuildingDNPipeline::GetExtraVertColourPtr(pGeom) && pGeom->colors)
         return CCustomBuildingDNPipeline::CustomPipeAtomicSetup(pAtomic);
 

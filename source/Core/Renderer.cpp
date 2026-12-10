@@ -50,7 +50,7 @@ struct EntityInfo
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
 #define LOD_RENDER_LIST_START 3
 #define LOD_DONT_RENDER_LIST_START 1024
-// PC's model fades over a fixed distance
+// a model fades over a fixed distance
 #define LOD_FADE_LENGTH 20.0f
 // a LOD sector's lower edge in world units
 #define LOD_SECTOR_TO_WORLD(n) (((n) - 15) * 200.0f)
@@ -73,7 +73,7 @@ CEntity* CRenderer::ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
 CEntity* CRenderer::m_pFirstPersonVehicle;
 EntityInfo* CRenderer::ms_pLodRenderList;
 EntityInfo* CRenderer::ms_pLodDontRenderList;
-// Set when the camera hardly moved since the last ScanWorld, and read by nothing here (the name is ours)
+// set when the camera hardly moved since the last ScanWorld, read by nothing here
 static bool gbCameraStill;
 static int32 gStreamingFlags;
 bool CRenderer::ms_bRenderOutsideTunnels;

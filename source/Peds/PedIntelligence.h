@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -39,9 +38,9 @@ public:
     static const int ms_iScanPeriod;
 
 protected:
-    CTickCounter m_timer;                  // 0x04
-    CEntity* m_entities[MAX_NUM_ENTITIES]; // 0x0c
-    CEntity* m_pClosestEntity;             // 0x4c
+    CTickCounter m_timer;
+    CEntity* m_entities[MAX_NUM_ENTITIES];
+    CEntity* m_pClosestEntity;
 public:
     CEntityScanner();
     ~CEntityScanner();
@@ -113,13 +112,12 @@ class CNearbyFireScanner
 {
 };
 
-// 0xd4 bytes, from 0x18c of CPedIntelligence
 class CEventScanner
 {
     friend class CPedIntelligence;
 
 private:
-    int32 m_startTime; // 0x00
+    int32 m_startTime;
 public:
     CEventScanner();
     ~CEventScanner();
@@ -129,9 +127,9 @@ public:
 
 class CPedStuckChecker
 {
-    CVector m_vecPreviousPos; // 0x00
-    uint16 m_nStuckCounter;   // 0x0c
-    uint16 m_nStuck;          // 0x0e
+    CVector m_vecPreviousPos;
+    uint16 m_nStuckCounter;
+    uint16 m_nStuck;
 public:
     CPedStuckChecker();
     bool TestPedStuck(CPed* pPed, CEventGroup* pEventGroup);
@@ -156,7 +154,7 @@ public:
 class CCollisionEventScanner
 {
 public:
-    bool m_bAlreadyHitByCar; // 0x00
+    bool m_bAlreadyHitByCar;
     static const float ms_fMinVelToDamagePedSqr;
     static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner()
@@ -176,19 +174,19 @@ class CPedIntelligence
     friend class CRunningScript;
     CPed* m_pPed;
     CTaskManager m_taskManager;
-    CEventHandler m_eventHandler;                   // 0x34
-    CEventGroup m_eventGroup;                       // 0x68
-    float m_fHearingRange;                          // 0xB4
-    float m_fSeeingRange;                           // 0xB8
-    int8 m_iNextEventResponseSequence;              // 0xC0
-    CVehicleScanner m_vehicleScanner;               // 0xC4
-    CPedScanner m_pedScanner;                       // 0x114
-    CEventScanner m_eventScanner;                   // 0x17C
-    CCollisionEventScanner m_collisionEventScanner; // 0x250
-    CPedStuckChecker m_stuckChecker;                // 0x254
-    int m_iStaticCounter;                           // 0x264
-    uint32 m_iNumFramesWithoutCollision;            // 0x268
-    CVector m_vPedPositionAtFirstCollision;         // 0x26C
+    CEventHandler m_eventHandler;
+    CEventGroup m_eventGroup;
+    float m_fHearingRange;
+    float m_fSeeingRange;
+    int8 m_iNextEventResponseSequence;
+    CVehicleScanner m_vehicleScanner;
+    CPedScanner m_pedScanner;
+    CEventScanner m_eventScanner;
+    CCollisionEventScanner m_collisionEventScanner;
+    CPedStuckChecker m_stuckChecker;
+    int m_iStaticCounter;
+    uint32 m_iNumFramesWithoutCollision;
+    CVector m_vPedPositionAtFirstCollision;
 public:
     CPedIntelligence(CPed* pPed);
     ~CPedIntelligence();

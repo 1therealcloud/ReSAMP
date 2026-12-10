@@ -1,11 +1,9 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "../Templates/Pool.h"
 
 
-// 0xc bytes here: Android's has its database name and keepCPU after these
 typedef struct
 {
     rw::TexDictionary* pTxd;
@@ -14,8 +12,7 @@ typedef struct
     uint32 m_hashKey;
 } TxdDef;
 
-// the texture dictionary slots (RESOURCE_ID_COL - RESOURCE_ID_TXD); Android's name, which its text marks as its own
-// and not confirmed
+// the texture dictionary slots (RESOURCE_ID_COL - RESOURCE_ID_TXD)
 #define TXDSTORE_SIZE 5000
 
 class CTxdStore

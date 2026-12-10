@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Maths/Vector.h"
@@ -9,24 +8,22 @@ class FxSystem_c;
 struct rw::Matrix;
 struct rw::V3d;
 
-// the fire manager's fires. Real name unknown: Android has the literal
+// the fire manager's fires
 #define MAX_NUM_FIRES 60
 
 // StartFire's arguments as most of its callers pass them: the fire's size (StartFire doesn't read it), the burn time in
-// ms of an entity set alight, and the generations (how many times a fire may spread on). Real names unknown: Android
-// has the literals
+// ms of an entity set alight, and the generations (how many times a fire may spread on)
 #define FIRE_DEFAULT_SIZE 0.8f
 #define FIRE_ENTITY_BURN_TIME 7000
 #define FIRE_DEFAULT_GENERATIONS 100
-// CFireManager::Init's m_nMaxGenerationsAllowed: no cap on a fire's generations. Real name unknown
+// CFireManager::Init's m_nMaxGenerationsAllowed: no cap on a fire's generations
 #define FIRE_NO_GENERATIONS_LIMIT 999999
-// CFire::m_RemovalDist's default: from this far from the camera (2D) a fire burns down. Real name unknown
+// CFire::m_RemovalDist's default: from this far from the camera (2D) a fire burns down
 #define FIRE_REMOVAL_DIST 60
 
 // a fire's strength: it grows by FIRE_STRENGTH_GROWTH a time step within its whole level (1, 2 or 3, the effect
 // CreateFxSysForStrength picks) up to FIRE_MAX_STRENGTH. When its burn time runs out it drops a level and burns
-// FIRE_LEVEL_BURN_TIME ms more, and its effect dies down over its last FIRE_FADE_TIME ms. Real names unknown: Android
-// has the literals
+// FIRE_LEVEL_BURN_TIME ms more, and its effect dies down over its last FIRE_FADE_TIME ms
 #define FIRE_MAX_STRENGTH 3.0f
 #define FIRE_STRENGTH_GROWTH 0.002f
 #define FIRE_LEVEL_BURN_TIME 7000
@@ -34,19 +31,17 @@ struct rw::V3d;
 
 // StartFire's burn times: an entity set alight burns FIRE_PLAYER_BURN_TIME ms if it's the player, and otherwise
 // FIRE_VEHICLE_BURN_TIME (a vehicle) or the caller's time (anything else), plus up to FIRE_BURN_TIME_RANDOM. A fire at
-// a place burns the caller's time scaled by up to FIRE_BURN_TIME_MAX_SCALE. Real names unknown: Android has the
-// literals
+// a place burns the caller's time scaled by up to FIRE_BURN_TIME_MAX_SCALE
 #define FIRE_PLAYER_BURN_TIME 2333
 #define FIRE_VEHICLE_BURN_TIME 3000
 #define FIRE_BURN_TIME_RANDOM 1000
 #define FIRE_BURN_TIME_MAX_SCALE 1.3f
-// PlentyFiresAvailable: at least this many fires are free. Real name unknown
+// PlentyFiresAvailable: at least this many fires are free
 #define FIRE_PLENTY_FREE_FIRES 6
-// ExtinguishPointWithWater: water of strength 1 takes away 1 of a fire's strength in this many time steps. Real name
-// unknown
+// ExtinguishPointWithWater: water of strength 1 takes away 1 of a fire's strength in this many time steps
 #define FIRE_WATER_EXTINGUISH_STEPS 50.0f
 
-// CFire::ProcessFire's tuning. Real names unknown: Android has the literals
+// CFire::ProcessFire's tuning
 // - what the fire does to what's near it: the player catches fire within the square root of FIRE_PLAYER_CATCH_DIST_SQR,
 //   a vehicle within FIRE_VEHICLE_CATCH_DIST; objects within FIRE_OBJECT_DAMAGE_DIST take FIRE_OBJECT_DAMAGE a time
 //   step, and a burning vehicle FIRE_VEHICLE_DAMAGE. A burning ped's vehicle (not a fire truck) is kept at
@@ -70,7 +65,7 @@ struct rw::V3d;
 // - the point light a burning fire adds
 #define FIRE_LIGHT_RADIUS 8.0f
 
-// CFireManager::Update's tuning. Real names unknown: Android has the literals
+// CFireManager::Update's tuning
 // - the LA riots: every FIRE_RIOT_INTERVAL ms, riot smoke (ahead of the camera, past FIRE_RIOT_SMOKE_DOT, or at random)
 //   or a fire, FIRE_RIOT_MIN_DIST to FIRE_RIOT_MAX_DIST from the camera, on the ground found from FIRE_RIOT_HEIGHT up
 #define FIRE_RIOT_INTERVAL 500
@@ -85,7 +80,7 @@ struct rw::V3d;
 #define FIRE_GROUP_CORONA_STRENGTH 6.0f
 
 // CCreepingFire: a cell's x is the frame counter's low CRFIRE_GRIDSIZE_SHIFT bits (CRFIRE_GRIDSIZE is 1 << it), and
-// a creeping fire burns CREEPING_FIRE_BURN_TIME ms. Real names unknown: Android has the literals
+// a creeping fire burns CREEPING_FIRE_BURN_TIME ms
 #define CRFIRE_GRIDSIZE_SHIFT 5
 #define CREEPING_FIRE_BURN_TIME 20000
 
@@ -136,7 +131,6 @@ public:
 class CCreepingFire
 {
 public:
-    // the DWARF's anonymous enums (Fire.h:149 and 150), as Android has them
     enum
     {
         CRFIRE_GRIDSIZE = 32,
@@ -158,5 +152,4 @@ public:
     static bool TryToStartFireAtCoors(CVector NewFireCoors, int8 NewNumGenerationsAllowed, bool bIgnoreMaterial, bool bCreatedByScript, float MaxDownDist);
 };
 
-// defined in Fire.cpp
 extern CFireManager gFireManager;

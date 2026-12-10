@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -14,21 +13,20 @@ class CColTriangle;
 class CColTrianglePlane;
 class CColTriangleBvh;
 
-// a collision record's four-character tag, read as a little-endian word: its version. Real names unknown: Android has
-// the literals
-#define COL_FILE_TAG_COLL 0x4C4C4F43 // "COLL", real name unknown
-#define COL_FILE_TAG_COL2 0x324C4F43 // "COL2", real name unknown
-#define COL_FILE_TAG_COL3 0x334C4F43 // "COL3", real name unknown
+// a collision record's four-character tag, read as a little-endian word: its version
+#define COL_FILE_TAG_COLL 0x4C4C4F43 // "COLL"
+#define COL_FILE_TAG_COL2 0x324C4F43 // "COL2"
+#define COL_FILE_TAG_COL3 0x334C4F43 // "COL3"
 template <class T>
 class CLink;
 
-// 0x28 bytes: the box, then the sphere
+// the box, then the sphere
 class CBoundingBox
 {
     // CWorld::ProcessLineOfSightSectorList grows and shrinks a col model's box and sphere directly
     friend class CWorld;
-    CBox m_boxBound;       // 0x0
-    CSphere m_sphereBound; // 0x18
+    CBox m_boxBound;
+    CSphere m_sphereBound;
 public:
     CBoundingBox();
     const CSphere& GetBoundSphere() const
@@ -96,21 +94,20 @@ struct CColModelSection
     int16 endIndex;
 };
 
-// 0x30 bytes (CColModel::AllocateData's new): Android's members, without m_modelSec
 class CCollisionData
 {
 public:
-    int16 m_nNoOfSpheres;   // 0x0
-    int16 m_nNoOfBoxes;     // 0x2
-    int16 m_nNoOfTriangles; // 0x4
+    int16 m_nNoOfSpheres;
+    int16 m_nNoOfBoxes;
+    int16 m_nNoOfTriangles;
     union
     {
-        int8 m_nNoOfLines; // 0x6
+        int8 m_nNoOfLines;
         int8 m_nNoOfDisks;
     };
     union
     {
-        uint8 m_flags; // 0x7
+        uint8 m_flags;
         struct
         {
             uint8 m_useDisksNotLines : 1;
@@ -118,20 +115,20 @@ public:
             uint8 m_hasShadowTris : 1;
         };
     };
-    CColSphere* m_pSphereArray; // 0x8
-    CColBox* m_pBoxArray;       // 0xc
+    CColSphere* m_pSphereArray;
+    CColBox* m_pBoxArray;
     union
     {
-        CColLine* m_pLineArray; // 0x10
+        CColLine* m_pLineArray;
         CColDisk* m_pDiskArray;
     };
-    CollisionVector* m_pTriCompressedVectorArray;     // 0x14
-    CColTriangle* m_pTriangleArray;                   // 0x18
-    CColTrianglePlane* m_pTrianglePlaneArray;         // 0x1c
-    int32 m_nNoOfShadTriangles;                       // 0x20
-    int32 m_nNoOfShadTriangleVerts;                   // 0x24
-    CollisionVector* m_pTriCompressedShadVectorArray; // 0x28
-    CColTriangle* m_pShadTriangleArray;               // 0x2c
+    CollisionVector* m_pTriCompressedVectorArray;
+    CColTriangle* m_pTriangleArray;
+    CColTrianglePlane* m_pTrianglePlaneArray;
+    int32 m_nNoOfShadTriangles;
+    int32 m_nNoOfShadTriangleVerts;
+    CollisionVector* m_pTriCompressedShadVectorArray;
+    CColTriangle* m_pShadTriangleArray;
     CCollisionData();
     int32 GetNoOfLines()
     {
@@ -141,7 +138,6 @@ public:
     {
         return m_pLineArray[index];
     }
-    // libGTASA's DWARF declares this (ColModel.h:101); no libGTASA unit defines it
     int32 GetNoOfDisks();
     CColDisk& GetDisk(int32 index)
     {
@@ -149,8 +145,6 @@ public:
     }
     CCollisionData& Copy(const CCollisionData& cCol);
     void RemoveCollisionVolumes();
-    // the spheres' and the sections' getters at libGTASA's DWARF places (ColModel.h:108-109, :121-122), the order of the
-    // original's copies (Collision.obj 411af0-411b20)
     int32 GetNoOfSpheres()
     {
         return m_nNoOfSpheres;
@@ -182,13 +176,12 @@ public:
 class CColModel : public CBoundingBox
 {
 public:
-    uint8 m_level;                   // 0x28
-    uint8 m_hasCollisionVolumes : 1; // 0x29
+    uint8 m_level;
+    uint8 m_hasCollisionVolumes : 1;
     uint8 m_useSingleAlloc : 1;
-    // Android's third bit, by its place. Here the constructor sets it and the destructor frees the data only when
-    // it's set, and nothing frees uncompressed data, so what it means here is unconfirmed
+    // the constructor sets it and the destructor frees the data only when it's set
     uint8 m_deleteUncompressed : 1;
-    CCollisionData* m_pColData; // 0x2c
+    CCollisionData* m_pColData;
     void SetLevel(uint8 level)
     {
         m_level = level;
@@ -210,7 +203,6 @@ public:
     {
         return m_pColData;
     }
-    // libGTASA's DWARF declares this (ColModel.h:204); no libGTASA unit defines it
     const CCollisionData* GetCollisionData() const;
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();

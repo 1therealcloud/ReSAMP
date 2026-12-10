@@ -176,7 +176,6 @@ CTask* CTaskComplexFacial::CreateFirstSubTask(CPed* pPed)
     return new CTaskSimplePause(FACIAL_PAUSE_TIME);
 }
 
-// the request arm tests a flag after the join
 CTask* CTaskComplexFacial::ControlSubTask(CPed* pPed)
 {
     if (!pPed->IsAlive())

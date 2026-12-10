@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
@@ -39,11 +38,6 @@ public:
     void RemoveUncompressedData();
     bool MoveMemory();
     void Print();
-    // The inline bodies in the order libGTASA's DWARF defines them: SetAnimBlock :49, GetAnimBlock :50, SetNumSequences :51,
-    // SetAnimSequences :52, GetNumSequences :56, GetAnimSequences :57, GetAnimSequence :58, GetTotalTime :64, SetCompressed :67,
-    // IsUncompressed :68, SetRunCompressed :69, IsRunningCompressed :70, GetLinkPtr :82, then SetLinkPtr (declared :81, defined
-    // at :88). A precompiled header's inline bodies are copied in the order they're defined, in the class or after it, so this
-    // is every unit's copy order: the original's AnimManager.obj has GetLinkPtr (4d2850) before SetLinkPtr (4d2860).
     void SetAnimBlock(int32 block)
     {
         m_animBlock = block;

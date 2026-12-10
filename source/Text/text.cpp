@@ -13,18 +13,14 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8533a0-853440, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-// Android's, in its order
 CText TheText;
 char gGxtString[GXT_STRING_LENGTH];
 char gGxtString2[GXT_STRING_LENGTH];
 char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 
-// libGTASA's order (DWARF: UpperCaseTable 521, FrenchUpperCaseTable 531), which the original's .data has too (8d3038,
-// 8d30b8); Android's text has them the other way round
 static unsigned char UpperCaseTable[128] = {
     128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 128, 129, 130, 131, 132, 133, 134, 135, 136,
     137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
@@ -43,8 +39,7 @@ bool CKeyArray::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead,
 {
     int32 C;
 
-    // the ports' (#4421): the file's entries are PC's 8 bytes, a 32-bit offset and the key, where CKeyEntry is wider;
-    // read as such and widened entry by entry, as Android's arm64 build does
+    // the file's entries are 8 bytes, a 32-bit offset and the key, where CKeyEntry is wider: widened entry by entry
     uint32 Entry[2];
 
     Count = Bytes / sizeof(Entry);

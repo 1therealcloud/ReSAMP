@@ -1,6 +1,4 @@
-// The front end's menu screens. The unit holds no code, only this table, as Android's Menus.cpp (the DWARF puts it at
-// Menus.cpp:34). PC's screens aren't Android's (44 of them, and other entries), so the values are the original's
-// .data at 8ce008.
+// the front end's menu screens
 #include "Menus.h"
 
 sMenuScreen aScreens[] = {

@@ -177,7 +177,7 @@ bool NetHook_GuiCursorVisible()
     return g_guiMouse.visible;
 }
 
-// samp: *(float *)0xb73424 = *(float *)0xb73428 = 0, CPad::ClearMouseHistory and maybe CPad::UpdatePads
+// samp: zeroes the mouse movement, CPad::ClearMouseHistory and maybe CPad::UpdatePads
 static void GuiClearPadMouse(bool updatePads)
 {
     CPad::NewMouseControllerState.m_AmountMoved.x = 0.0f;

@@ -72,7 +72,7 @@ float CDraw::CalculateAspectRatio()
     const tAspectRatioSetting& setting = aAspectRatioSettings[FindAspectRatioSetting(FrontEndMenuManager.m_PrefsUseWideScreen)];
     if (setting.fAspectRatio > 0.0f)
         ms_fAspectRatio = setting.fAspectRatio;
-    // as the original (6ff420): 4:3, 5:4 with the camera's widescreen
+    // as the original: 4:3, 5:4 with the camera's widescreen
     else if (TheCamera.m_WideScreenOn)
         ms_fAspectRatio = 5.0f / 4.0f;
     else

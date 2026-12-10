@@ -1,7 +1,6 @@
 #include "../Core/General.h"
 #include "FurnitureManager.h"
 #include "Interior.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84f820-84f8c0, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
@@ -90,7 +89,7 @@ int32 Interior_c::Shop_PlaceEdgeUnits(int32 type, int32 x, int32 y, int32 dir)
 
     if (type == -1)
     {
-        // nothing writes this, so it's always 0 and the last arm is the one taken, which is all Android's source has
+        // nothing writes this, so it's always 0 and the last arm is the one taken
         static int32 unitId;
         if (unitId > 50)
             Shop_Place3PieceUnit(SHOP_UNIT1_L, x, y, dir, len);

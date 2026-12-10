@@ -1,4 +1,4 @@
-// PC's track loader (AEPCTrackLoader.cpp), in Android's AEMP3TrackLoader.h's place, with its types.
+// the stream track loader (AEPCTrackLoader.cpp)
 #pragma once
 
 #include "../Core/dma.h"
@@ -33,8 +33,7 @@ struct tTrackHeader
     short NumStreams;
 };
 
-// 0x1c bytes (CAEStreamThread::Initialise's new). Android's CAEMP3TrackLoader, without its ZIP files and with what lets
-// the game play its streams from the disc
+// can also play the game's streams from the disc
 class CAETrackLoader
 {
     bool m_bInitialised;
@@ -50,17 +49,12 @@ class CAETrackLoader
 public:
     CAETrackLoader();
     ~CAETrackLoader();
-    // real name unknown: named from what it does: reads a track's tTrackHeader from its stream pack (was sub_4e0a70)
     bool Initialise();
     CAEDataStream* GetDataStream(unsigned int TrackID);
-    // the copies at 4d8380 and 4d8390, which CAEAudioHardware's IsStreamingFromDVD and GetDVDDriveLetter call; PC
-    // only, and nothing names them, so the names follow #3299's rule and need no tag (#2977)
-    // real name unknown: named after CAEAudioHardware::IsStreamingFromDVD, which returns it (was sub_4D8380)
     bool IsStreamingFromDVD()
     {
         return m_bStreamsOnDvd;
     }
-    // real name unknown: named after CAEAudioHardware::GetDVDDriveLetter, which returns it (was sub_4D8390)
     char GetDVDDriveLetter()
     {
         return m_pDvdGamePath[0];

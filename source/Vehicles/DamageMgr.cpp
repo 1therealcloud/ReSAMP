@@ -1,4 +1,3 @@
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (853700-8537a0, #383)
 #include "DamageMgr.h"
 
 #include "../Core/Camera.h"
@@ -7,8 +6,6 @@
 #include "Automobile.h"
 
 const float DAMAGE_THESHOLD = 150.0f;
-// Android's (DamageMgr.cpp:8, DWARF :19) has it static, which cl drops as nothing reads it; the original has it in the
-// file's .rdata after DAMAGE_THESHOLD (871644), so it has external linkage, as DAMAGE_THESHOLD has (K: nothing reads it)
 extern const float DAMAGE_ENGINE_THRESHOLD;
 const float DAMAGE_ENGINE_THRESHOLD = 220.0f;
 
@@ -139,9 +136,6 @@ void CDamageManager::SetDoorStatus(int32 iDoorIndex, uint32 Status)
     }
 }
 
-// Equivalent, in bytes the crack patched (the functions after it inline it too): one byte differs, the original's load being
-// [ecx + eax + 9] where this gives [eax + ecx + 9]. SetDoorStatus gets [eax + ecx + 9] in the original too. Tried without
-// change: a pointer local, this->, a uint8 or uint32 local, an (int32) cast, the subscript reversed, the tests reversed, else.
 uint32 CDamageManager::GetDoorStatus(eDoors DoorID) const
 {
     if (DoorID >= BONNET && DoorID < MAX_DOORS)
@@ -151,10 +145,6 @@ uint32 CDamageManager::GetDoorStatus(eDoors DoorID) const
 
 uint32 CDamageManager::GetDoorStatus(int32 iDoorIndex) const
 {
-    // libGTASA's DWARF: `uint32 r` (234), =4 from the entry, and one inlined GetDoorStatus record (247), i.e. one
-    // return. The default's store is #3418's form (class U): an r15c splice gives libGTASA's code, r's location list
-    // and the single record with it and without it, and it has no row; cl needs it (without it, the initialiser's
-    // `mov eax, 4` goes ahead of the `ja`)
     uint32 r = DT_DOOR_MISSING;
     switch (iDoorIndex)
     {

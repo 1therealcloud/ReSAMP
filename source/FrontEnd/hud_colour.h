@@ -1,10 +1,8 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
 #include "../Renderer/color.h"
 
-// Android's enum less HUD_COLOUR_NEWBLUE: this build's constructor sets 15 colours, with no 100, 156, 204 among them.
 enum
 {
     HUD_COLOUR_RED,
@@ -39,5 +37,5 @@ private:
     void SetRGBAValue(uint8 colour_id, uint8 r, uint8 g, uint8 b, uint8 a);
 };
 
-// defined in hud_colour.cpp, by its C name
+// defined in hud_colour.cpp
 extern "C" CHudColours HudColour;

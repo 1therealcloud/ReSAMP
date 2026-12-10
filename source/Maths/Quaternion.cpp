@@ -48,8 +48,7 @@ void CQuaternion::Get(rw::V3d* pVec, float* fRotation) const
 
 void CQuaternion::Slerp(const CQuaternion& quatStart, const CQuaternion& quatEnd, float fTheta, float fOOSinTheta, float fInterpValue)
 {
-    // fBeta weighs quatStart and fAlpha quatEnd: libGTASA's location lists have fAlpha in d0, the value that multiplies
-    // quatEnd, and fBeta in d1, which multiplies quatStart; its rows 269, 274 and 278 put a five-letter name first
+    // fBeta weighs quatStart and fAlpha quatEnd
     float fAlpha, fBeta;
 
     if (fTheta == 0.0f)
@@ -76,8 +75,6 @@ void CQuaternion::Slerp(const CQuaternion& quatStart, const CQuaternion& quatEnd
 
 void CQuaternion::Set(const rw::Matrix& mat)
 {
-    // libGTASA's DWARF: t (9) then rs (10), declared before the first test; each test assigns t on its row (12, 23, 34:
-    // the third's operators sit at -mat.right.x + mat.up.y's columns), as an r15c splice of this form shows
     float t;
     float rs;
 

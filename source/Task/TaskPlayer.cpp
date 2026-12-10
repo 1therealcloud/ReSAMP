@@ -62,7 +62,6 @@ float CTaskSimpleSwim::SWIM_UWATER_TAPADD = 4.0f;
 float CTaskSimpleSwim::SWIM_UWATER_HOLDSUB = 0.5f;
 float CTaskSimpleSwim::SWIM_UWATER_RELEASESUB = 0.5f;
 
-// .rdata, before the swim ranges
 const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
 const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
@@ -426,7 +425,6 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
             ((CTaskSimpleUseGun*)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_RELOAD);
         else if (pPlayerPed->m_nPedFlags.bIsDucking)
         {
-            // function-local static
             static bool FORCE_CROUCH_RELOAD_ANIMS = true;
             if (pWeaponInfo->GetCrouchReloadAnim() && FORCE_CROUCH_RELOAD_ANIMS && pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) &&
                 !pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
@@ -947,7 +945,6 @@ bool CTaskSimpleSwim::MakeAbortable(CPed* pPed, const int iPriority, const CEven
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
-        // stores the move state directly
         pPed->m_eMoveState = PEDMOVE_STILL;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
         if (m_nSwimAnim != ANIM_STD_NUM)
@@ -1350,7 +1347,6 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* pPed)
 
     m_fRollTorso = 0.0f;
     m_fPitchTorso = 0.0f;
-    // function-local static
     static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
     if (!pPed->IsPlayer() && m_fControlSpeed < 0.0f)
         pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;

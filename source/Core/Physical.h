@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV9CPhysical.
 #pragma once
 
 #include "../Maths/Vector.h"
@@ -13,9 +12,9 @@ class CRealTimeShadow;
 class CRepeatSector;
 
 // gravity: the speed it takes off an entity each 50 fps step (and, times the mass, its force on hanging physics and
-// the soft collisions' push). Real name unknown: Android and libGTASA have the literal
+// the soft collisions' push)
 #define PHYSICAL_GRAVITY_DEFAULT 0.008f
-// runtime value (sa-mp writes it at 0x863984 for SetGravity)
+// runtime value (sa-mp's SetGravity changes it)
 extern float PHYSICAL_GRAVITY;
 // the frames an object or a bike has to stay still before it goes static (m_nNoOfStaticFrames' cap)
 #define PHYSICAL_MAX_STATIC_FRAMES 10
@@ -25,13 +24,10 @@ extern float PHYSICAL_GRAVITY;
 // ApplySpringDampeningOld work with
 #define PHYSICAL_SPRING_MAX_TIMESTEP 3.0f
 
-// 0x138 bytes: the offsets are CPhysical::CPhysical's, which writes every member up to m_pRealTimeShadow at 0x134
-// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
-// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CPhysical : public CEntity
 {
 public:
-    uint32 m_LastCollisionTime; // 0x38
+    uint32 m_LastCollisionTime;
     struct CPhysicalFlags
     {
         uint32 bExtraHeavy : 1;
@@ -66,45 +62,45 @@ public:
         uint32 bDoorHitEndStop : 1;
         uint32 bCarriedByRope : 1;
     };
-    CPhysical::CPhysicalFlags m_nPhysicalFlags; // 0x3c
-    CVector m_vecMoveSpeed;                     // 0x40
+    CPhysical::CPhysicalFlags m_nPhysicalFlags;
+    CVector m_vecMoveSpeed;
     CVector& GetMoveSpeed()
     {
         return m_vecMoveSpeed;
     }
-    CVector m_vecTurnSpeed;                                          // 0x4c
-    CVector m_vecMoveFriction;                                       // 0x58
-    CVector m_vecTurnFriction;                                       // 0x64
-    CVector m_vecAverageMoveSpeed;                                   // 0x70
-    CVector m_vecAverageTurnSpeed;                                   // 0x7c
-    float m_fMass;                                                   // 0x88
-    float m_fTurnMass;                                               // 0x8c
-    float m_fMassMultiplier;                                         // 0x90
-    float m_fAirResistance;                                          // 0x94
-    float m_fElasticity;                                             // 0x98
-    float m_fBuoyancyConstant;                                       // 0x9c
-    CVector m_vecCOM;                                                // 0xa0
-    CEntryInfoList m_listEntryInfo;                                  // 0xac
-    CPtrNodeDoubleLink* m_pMovingListNode;                           // 0xb0
-    uint8 m_nNoOfStaticFrames;                                       // 0xb4
-    uint8 m_nNoOfCollisionRecords;                                   // 0xb5
-    uint8 m_LastMaterialToHaveBeenStandingOn;                        // 0xb6
-    CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS]; // 0xb8
-    float m_fTrueDistanceTravelled;                                  // 0xd0
-    float m_fDamageImpulseMagnitude;                                 // 0xd4
-    CEntity* m_pDamageEntity;                                        // 0xd8
-    CVector m_vecDamageNormal;                                       // 0xdc
-    CVector m_vecDamagePos;                                          // 0xe8
-    uint16 m_nDamagedPieceType;                                      // 0xf4
-    CEntity* m_pAttachToEntity;                                      // 0xf8
-    CVector m_vecAttachPosnOffset;                                   // 0x0fc
-    CVector m_vecAttachTiltOffset;                                   // 0x108
-    rw::Quat m_AttachQuat;                                             // 0x114
-    CEntity* m_pNOCollisionVehicle;                                  // 0x124
-    float m_lightingFromCollision;                                   // 0x128
-    float m_lightingFromPointLights;                                 // 0x12c
+    CVector m_vecTurnSpeed;
+    CVector m_vecMoveFriction;
+    CVector m_vecTurnFriction;
+    CVector m_vecAverageMoveSpeed;
+    CVector m_vecAverageTurnSpeed;
+    float m_fMass;
+    float m_fTurnMass;
+    float m_fMassMultiplier;
+    float m_fAirResistance;
+    float m_fElasticity;
+    float m_fBuoyancyConstant;
+    CVector m_vecCOM;
+    CEntryInfoList m_listEntryInfo;
+    CPtrNodeDoubleLink* m_pMovingListNode;
+    uint8 m_nNoOfStaticFrames;
+    uint8 m_nNoOfCollisionRecords;
+    uint8 m_LastMaterialToHaveBeenStandingOn;
+    CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS];
+    float m_fTrueDistanceTravelled;
+    float m_fDamageImpulseMagnitude;
+    CEntity* m_pDamageEntity;
+    CVector m_vecDamageNormal;
+    CVector m_vecDamagePos;
+    uint16 m_nDamagedPieceType;
+    CEntity* m_pAttachToEntity;
+    CVector m_vecAttachPosnOffset;
+    CVector m_vecAttachTiltOffset;
+    rw::Quat m_AttachQuat;
+    CEntity* m_pNOCollisionVehicle;
+    float m_lightingFromCollision;
+    float m_lightingFromPointLights;
     float GetLightingFromCol(bool bLightForRender) const;
-    CRealTimeShadow* m_pRealTimeShadow; // 0x130
+    CRealTimeShadow* m_pRealTimeShadow;
     // optimisation: when Add or RemoveAndAdd last put this at the head of its sector lists, so a later stamp is nearer
     // a list's head (CCollisionGrid orders by it)
     uint64 m_nSectorListStamp;
@@ -163,8 +159,6 @@ public:
     {
         m_fTurnMass = fTurnMass;
     }
-    // PC has no GetAirResistance, GetElasticity or GetBuoyancyConstant: no function in the exe and nothing calls one.
-    // libGTASA's DWARF declares them (Physical.h:179, 181, 183) and no libGTASA unit defines one
     void SetAirResistance(float fAirResistance)
     {
         m_fAirResistance = fAirResistance;
@@ -182,8 +176,6 @@ public:
         m_vecCOM = CVector(x, y, z);
     }
     void SetCentreOfMass(const CVector&);
-    // libGTASA's order (Physical.h:187-192), as Physical.cpp's copies have it: GetIgnoresExplosions 5420b0 ahead of
-    // SetNeverGoStatic 5420c0
     void SetIgnoresExplosions(bool bIgnore)
     {
         m_nPhysicalFlags.bIgnoresExplosions = bIgnore;
@@ -204,8 +196,6 @@ public:
     {
         m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords;
     }
-    // Android declares it with no body, and libGTASA has none; PC's copy (5420e0) is among Physical.cpp's head copies of
-    // this class's inlines, between SetNeverGoStatic's and FlushCollisionRecords'
     bool GetUsesCollisionRecords() const
     {
         return m_nPhysicalFlags.bUsesCollisionRecords;
@@ -216,8 +206,6 @@ public:
         m_nNoOfCollisionRecords = 0;
     }
     void AddCollisionRecord(CEntity* pEntity);
-    // ahead of FlushDamagedPieceRecord, where libGTASA has it after (:208, :212): Physical.cpp's copies run
-    // FlushCollisionRecords 5420f0, GetDamageImpulseMagnitude 542100, FlushDamagedPieceRecord 542110
     float GetDamageImpulseMagnitude() const
     {
         return m_fDamageImpulseMagnitude;
@@ -240,7 +228,6 @@ public:
         return m_pDamageEntity;
     }
     void ApplyMoveForce(CVector vecForce);
-    // Android's inlines, which cl doesn't inline anywhere (their copies are 4abba0 and 65da70)
     void ApplyMoveForce(float fx, float fy, float fz)
     {
         ApplyMoveForce(CVector(fx, fy, fz));

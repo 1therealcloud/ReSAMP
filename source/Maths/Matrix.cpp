@@ -149,7 +149,6 @@ void CMatrix::SetScale(float sx, float sy, float sz)
     tz = 0.0f;
 }
 
-// its stores are on its own lines, three to a line (`xx = 1.0f; yx = 0.0f; zx = 0.0f;`), then `this->tx = tx; ...`
 void CMatrix::SetTranslate(float tx, float ty, float tz)
 {
     xx = 1.0f;
@@ -257,7 +256,6 @@ void CMatrix::SetRotate(float ax, float ay, float az)
     xx = cay * caz - saz_x_sax * say;
     yx = cay * saz + caz_x_sax * say;
     zx = -cax * say;
-    // not -cax * saz: its fneg would be shared with zx's
     xy = -saz * cax;
     yy = cax * caz;
     zy = sax;

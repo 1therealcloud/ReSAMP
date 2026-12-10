@@ -6,13 +6,13 @@
 class CPedClothesDesc;
 
 // the player's clothes archive (MODELS\PLAYER.IMG): the directory entries LoadCdDirectory makes room for
-// real name unknown. mod loader: was 550, player.img's own items nearly fill that and mods add clothes
+// mod loader: was 550, player.img's own items nearly fill that and mods add clothes
 #define PLAYER_IMG_MAX_ENTRIES 1024
 // a clothes model's bones (gBoneIndices' rows, -1 after the last)
-#define CLOTHES_MAX_BONES 64 // real name unknown
+#define CLOTHES_MAX_BONES 64
 // PreprocessClothesDesc's ignore list, and its empty entry
-#define CLOTHES_IGNORE_LIST_SIZE 8     // real name unknown
-#define CLOTHES_IGNORE_NONE 0xffffffff // real name unknown
+#define CLOTHES_IGNORE_LIST_SIZE 8
+#define CLOTHES_IGNORE_NONE 0xffffffff
 
 // builds the player's skinned clump from player.img parts, once at startup
 class CClothesBuilder

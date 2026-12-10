@@ -1,4 +1,4 @@
-// PC's bank loader: what Android splits between AEBankLoader.cpp and AEMP3BankLoader.cpp; the class names are Android's
+// the bank loader (CAEBankLoader and CAEMP3BankLoader)
 #include "../Core/FileMgr.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../ModLoader/ModAudio.h"
@@ -153,15 +153,8 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
 void CAEBankLoader::readAudioStreams()
 {
     // deviation: always on, the sdl cd stream's timing hits the race on every start
-    // A fix of PC's own race (#4677): the requests share one CD stream channel, and PC
-    // asks for its status again at each request, in slot order. Two requests for the same bank slot can then end in the
-    // wrong order: the loading tune's half, asked for first (slot 5, request 4), waits in state 3 for the channel while
-    // the weapons bank (request 13) reads; that read ends between request 4's look and request 13's, so the bank is
-    // copied first and the tune's half after it, over the slot's Bank. CAudioEngine::InitialisePostLoading then waits
-    // for the weapons bank for good (4 of 14 headless x86-64 loads of a save; PC has the same race, rarer at its
-    // speed). Here the channel's status is read once per pass and is busy after a read starts in it, and the requests
-    // are served oldest first (from the next free one, field_668, round the ring), so a slot's requests end in the
-    // order they were made.
+    // fix: the requests share one CD stream channel, so two for one bank slot could end out of order (the original's
+    // race, hanging InitialisePostLoading). The status is read once per pass and requests are served oldest first
     // mod loader: with the mods' banks, CModAudio's reader stands in for the channel, one read at a time as well
     bool bModBanks = CModAudio::HasBankFiles();
     int ChannelStatus = bModBanks ? CModAudio::GetBankReadStatus() : CdStreamGetStatus(field_66a);
@@ -530,7 +523,6 @@ void CAEMP3BankLoader::LoadSoundBank(uint16 BankID, int16 BankSlotID)
     if (IsSoundBankLoaded(BankID, BankSlotID))
         return;
 
-    // PC only (Android's LoadRequest asks HasLoadTask instead)
     int i = 0;
     while (i < 50)
     {

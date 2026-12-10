@@ -1,4 +1,3 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
@@ -31,11 +30,11 @@ struct rw::Clump;
 // CTaskSimpleGetUp's tuning: damage more than three frames old doesn't stop the get-up, the ped counts as fallen down
 // until three quarters of the anim, the stuck-under-car test runs every 8th frame (offset by the ped's seed), and a
 // ped under a car while the player's controls are off takes enough damage to kill it
-#define GETUP_DAMAGE_MAX_AGE_FRAMES 3.0f  // real name unknown
-#define GETUP_FALLEN_DOWN_ANIM_FRAC 0.75f // real name unknown
-#define GETUP_CAR_TEST_FRAME_OFFSET 5     // real name unknown
-#define GETUP_CAR_TEST_FRAME_MASK 7       // real name unknown
-#define GETUP_UNDER_CAR_DAMAGE 1000.0f    // real name unknown
+#define GETUP_DAMAGE_MAX_AGE_FRAMES 3.0f
+#define GETUP_FALLEN_DOWN_ANIM_FRAC 0.75f
+#define GETUP_CAR_TEST_FRAME_OFFSET 5
+#define GETUP_CAR_TEST_FRAME_MASK 7
+#define GETUP_UNDER_CAR_DAMAGE 1000.0f
 
 class CTaskSimpleGetUp : public CTaskSimple
 {
@@ -65,7 +64,6 @@ public:
         return m_pAnim;
     }
     static void FinishAnimGetUpCB(CAnimBlendAssociation* pAnim, void* pData);
-    // libGTASA's DWARF declares this (TaskJumpFall.h:50); no libGTASA unit defines it
     static CTask* CreateTask();
 
 private:
@@ -88,7 +86,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    // libGTASA's DWARF declares this (TaskJumpFall.h:91); no libGTASA unit defines it
     static CTask* CreateTask();
 
 private:
@@ -97,10 +94,10 @@ private:
 
 // CTaskSimpleFall's anims: a knocked-up player's tumble starts after 80% of the fall anim and loops while it's blended
 // in over 0.3, the fall anim plays three times as fast once the ped lands, and the bike fall-back anim starts 0.4 in
-#define FALL_TUMBLE_START_ANIM_FRAC 0.8f   // real name unknown
-#define FALL_TUMBLE_MIN_BLEND 0.3f         // real name unknown
-#define FALL_LANDED_ANIM_SPEED 3.0f        // real name unknown
-#define FALL_BIKE_FALLBACK_START_TIME 0.4f // real name unknown
+#define FALL_TUMBLE_START_ANIM_FRAC 0.8f
+#define FALL_TUMBLE_MIN_BLEND 0.3f
+#define FALL_LANDED_ANIM_SPEED 3.0f
+#define FALL_BIKE_FALLBACK_START_TIME 0.4f
 
 class CTaskSimpleFall : public CTaskSimple
 {
@@ -140,7 +137,7 @@ public:
     static void FinishAnimFallCB(CAnimBlendAssociation* pAnim, void* pData);
     void SetDownTime(const int nPauseLength)
     {
-        m_nPauseCountdown = nPauseLength; // PC's order
+        m_nPauseCountdown = nPauseLength;
         m_nPauseLength = nPauseLength;
     }
 
@@ -181,11 +178,11 @@ private:
 // from the fall anim, a fall speed past 0.4 knocks the ped down for 700 ms; a player with a move blend ratio over 1.5
 // and the stick held lands running. The margin under
 // the stretch-grab height below which an edge found in the air is pulled up onto at once
-#define IN_AIR_LAND_IMPACT_SPEED 0.1f         // real name unknown
-#define IN_AIR_LAND_FALL_SPEED 0.4f           // real name unknown
-#define IN_AIR_LAND_FALL_DOWN_TIME 700        // real name unknown
-#define IN_AIR_LAND_RUN_BLEND_RATIO 1.5f      // real name unknown
-#define IN_AIR_STRETCH_GRAB_MARGIN 0.3f       // real name unknown
+#define IN_AIR_LAND_IMPACT_SPEED 0.1f
+#define IN_AIR_LAND_FALL_SPEED 0.4f
+#define IN_AIR_LAND_FALL_DOWN_TIME 700
+#define IN_AIR_LAND_RUN_BLEND_RATIO 1.5f
+#define IN_AIR_STRETCH_GRAB_MARGIN 0.3f
 
 class CTaskComplexInAirAndLand : public CTaskComplex
 {
@@ -220,18 +217,18 @@ public:
 // CTaskSimpleInAir's tuning: the fall scream's delay (ms) and speed (units a second, the step's speed times 50), the
 // ground probe's depth and the height above the ground that counts as landed, the drop speed that switches to the
 // fall anim, how long a stalled jump is pushed (ms), and the speeds a jumping player needs to test for a climb
-#define IN_AIR_FALL_SCREAM_DELAY 500     // real name unknown
-#define IN_AIR_FALL_SCREAM_SPEED 20.0f   // real name unknown
-#define IN_AIR_GROUND_TEST_DEPTH 4.0f    // real name unknown
-#define IN_AIR_LAND_HEIGHT 1.3f          // real name unknown
-#define IN_AIR_FALL_ANIM_SPEED 0.1f      // real name unknown
-#define IN_AIR_MAX_PUSH_TIME 1000        // real name unknown
-#define IN_AIR_CLIMB_MAX_FALL_SPEED 0.2f // real name unknown
-#define IN_AIR_CLIMB_MIN_SPEED_2D 0.05f  // real name unknown
+#define IN_AIR_FALL_SCREAM_DELAY 500
+#define IN_AIR_FALL_SCREAM_SPEED 20.0f
+#define IN_AIR_GROUND_TEST_DEPTH 4.0f
+#define IN_AIR_LAND_HEIGHT 1.3f
+#define IN_AIR_FALL_ANIM_SPEED 0.1f
+#define IN_AIR_MAX_PUSH_TIME 1000
+#define IN_AIR_CLIMB_MAX_FALL_SPEED 0.2f
+#define IN_AIR_CLIMB_MIN_SPEED_2D 0.05f
 
 class CTaskSimpleInAir : public CTaskSimple
 {
-    // not in the DWARF (friends never are): CTaskComplexInAirAndLand::CreateNextSubTask reads m_pAnim
+    // CTaskComplexInAirAndLand::CreateNextSubTask reads m_pAnim
     friend class CTaskComplexInAirAndLand;
 
 public:
@@ -273,13 +270,9 @@ public:
 };
 
 // CTaskSimpleLand's move anims reset when it ends (walk, run and sprint), and a sprinting player's landing anim speed
-#define LAND_NUM_MOVE_ANIMS 3       // real name unknown
-#define LAND_SPRINT_ANIM_SPEED 2.0f // real name unknown
+#define LAND_NUM_MOVE_ANIMS 3
+#define LAND_SPRINT_ANIM_SPEED 2.0f
 
-// From here the classes are in libGTASA's DWARF order: CTaskSimpleLand :372, CTaskComplexFallToDeath :428,
-// CTaskSimpleJump :512, CTaskComplexJump :594, the climb tasks :646/:691, CTaskSimpleJetPack :785. Android's header has
-// CTaskSimpleJump and CTaskSimpleJetPack earlier, but TaskJumpFall.obj's Clone copies, which wait for a later pass and
-// come out in definition order, follow the DWARF (67c3f0-67c690).
 class CTaskSimpleLand : public CTaskSimple
 {
     CAnimBlendAssociation* m_pAnim;
@@ -308,9 +301,9 @@ public:
 
 // CTaskComplexFallToDeath's tuning: the drop speed below which the ped lands without impact, the speed that counts
 // as stopped, and how far past the edge CalcFall's chest and shin tests reach
-#define FALL_TO_DEATH_IMPACT_SPEED 0.1f   // real name unknown
-#define FALL_TO_DEATH_STOPPED_SPEED 0.01f // real name unknown
-#define FALL_TO_DEATH_PAST_EDGE_DIST 0.7f // real name unknown
+#define FALL_TO_DEATH_IMPACT_SPEED 0.1f
+#define FALL_TO_DEATH_STOPPED_SPEED 0.01f
+#define FALL_TO_DEATH_PAST_EDGE_DIST 0.7f
 
 class CTaskComplexFallToDeath : public CTaskComplex
 {
@@ -358,14 +351,14 @@ private:
 // CTaskSimpleJump's tuning: the wall test's sphere (ahead of and above the ped's head sphere, and its radius); the
 // head test's lift and shrunk sphere radius, and the ped's own sphere radius put back after it; the move anim blend
 // that sets the launch anim's phase, and the offset from the move anim's phase
-#define JUMP_WALL_TEST_FWD_OFFSET 0.25f    // real name unknown
-#define JUMP_WALL_TEST_HEIGHT_OFFSET 0.25f // real name unknown
-#define JUMP_WALL_TEST_RADIUS 0.25f        // real name unknown
-#define JUMP_HEAD_TEST_HEIGHT 0.75f        // real name unknown
-#define JUMP_HEAD_TEST_SPHERE_RADIUS 0.3f  // real name unknown
-#define JUMP_PED_SPHERE_RADIUS 0.35f       // real name unknown: the ped col model's sphere radius
-#define JUMP_MOVE_ANIM_MIN_BLEND 0.3f      // real name unknown
-#define JUMP_LAUNCH_PHASE_OFFSET 0.367f    // real name unknown
+#define JUMP_WALL_TEST_FWD_OFFSET 0.25f
+#define JUMP_WALL_TEST_HEIGHT_OFFSET 0.25f
+#define JUMP_WALL_TEST_RADIUS 0.25f
+#define JUMP_HEAD_TEST_HEIGHT 0.75f
+#define JUMP_HEAD_TEST_SPHERE_RADIUS 0.3f
+#define JUMP_PED_SPHERE_RADIUS 0.35f // the ped col model's sphere radius
+#define JUMP_MOVE_ANIM_MIN_BLEND 0.3f
+#define JUMP_LAUNCH_PHASE_OFFSET 0.367f
 
 class CTaskSimpleJump : public CTaskSimple
 {
@@ -421,7 +414,6 @@ public:
     {
         return m_pClimbEnt;
     }
-    // libGTASA's DWARF declares this (TaskJumpFall.h:564); no libGTASA unit defines it
     static CTask* CreateTask();
 
 private:
@@ -436,8 +428,7 @@ class CTaskComplexJump : public CTaskComplex
     bool m_bUsePlayerLaunchForce;
 
 public:
-    // m_nForceClimb's values (the DWARF's anonymous enum, TaskJumpFall.h:597): no climbing, climb if an edge is found,
-    // always try to climb
+    // m_nForceClimb's values: no climbing, climb if an edge is found, always try to climb
     enum
     {
         CLIMB_DISABLE = -1,
@@ -465,7 +456,6 @@ public:
     {
         m_bUsePlayerLaunchForce = b;
     }
-    // libGTASA's DWARF declares this (TaskJumpFall.h:632); no libGTASA unit defines it
     static CTask* CreateTask();
 
 private:
@@ -488,38 +478,38 @@ enum eClimbHeights
 // cap, the time limits in ms, while playing and while idle, and the push away on giving up); the move speed after
 // standing up; the drop after a vault (the probe's depth, tenths of a unit, the drop
 // when there's no ground, and the drop past which the camera looks down); the idle hold's camera margin
-#define CLIMB_ABORT_FALL_SPEED 0.05f      // real name unknown
-#define CLIMB_TRAIN_MAX_SPEED 0.1f        // real name unknown
-#define CLIMB_TARGET_NEAR_DIST_SQR 0.1f   // real name unknown
-#define CLIMB_TARGET_APPROACH_FRAC 0.25f  // real name unknown
-#define CLIMB_TARGET_MAX_SPEED 0.2f       // real name unknown
-#define CLIMB_GET_TO_POS_TIMEOUT 1000     // real name unknown
-#define CLIMB_IDLE_GET_TO_POS_TIMEOUT 500 // real name unknown
-#define CLIMB_INVALID_PUSH_FORCE 0.1f     // real name unknown
-#define CLIMB_STANDUP_FWD_SPEED 0.05f     // real name unknown
-#define CLIMB_STANDUP_FALL_SPEED 0.01f    // real name unknown
-#define CLIMB_VAULT_FALL_TEST_DEPTH 3.0f  // real name unknown
-#define CLIMB_VAULT_FALL_SCALE 10.0f      // real name unknown
-#define CLIMB_VAULT_FALL_NO_GROUND 20     // real name unknown
-#define CLIMB_VAULT_FALL_DROP_MIN 8       // real name unknown
-#define CLIMB_HOLD_IDLE_BETA_MARGIN 0.2f  // real name unknown
+#define CLIMB_ABORT_FALL_SPEED 0.05f
+#define CLIMB_TRAIN_MAX_SPEED 0.1f
+#define CLIMB_TARGET_NEAR_DIST_SQR 0.1f
+#define CLIMB_TARGET_APPROACH_FRAC 0.25f
+#define CLIMB_TARGET_MAX_SPEED 0.2f
+#define CLIMB_GET_TO_POS_TIMEOUT 1000
+#define CLIMB_IDLE_GET_TO_POS_TIMEOUT 500
+#define CLIMB_INVALID_PUSH_FORCE 0.1f
+#define CLIMB_STANDUP_FWD_SPEED 0.05f
+#define CLIMB_STANDUP_FALL_SPEED 0.01f
+#define CLIMB_VAULT_FALL_TEST_DEPTH 3.0f
+#define CLIMB_VAULT_FALL_SCALE 10.0f
+#define CLIMB_VAULT_FALL_NO_GROUND 20
+#define CLIMB_VAULT_FALL_DROP_MIN 8
+#define CLIMB_HOLD_IDLE_BETA_MARGIN 0.2f
 // TestForClimb's heading when there's no room to stand at the edge, and CTaskSimpleInAir's test for it
-#define CLIMB_NO_ROOM_HEADING 9999.9f      // real name unknown
-#define CLIMB_NO_ROOM_HEADING_TEST 1000.0f // real name unknown
+#define CLIMB_NO_ROOM_HEADING 9999.9f
+#define CLIMB_NO_ROOM_HEADING_TEST 1000.0f
 // ScanToGrab's first target, far ahead of the ped; the edge normal's horizontal parts below which it's flat, and the
 // least dot product with the ped's forward vector for an edge it faces
-#define CLIMB_SCAN_TARGET_DIST 10.0f       // real name unknown
-#define CLIMB_EDGE_NORMAL_FLAT_LIMIT 0.05f // real name unknown
-#define CLIMB_EDGE_FACING_MIN_DOT 0.3f     // real name unknown
+#define CLIMB_SCAN_TARGET_DIST 10.0f
+#define CLIMB_EDGE_NORMAL_FLAT_LIMIT 0.05f
+#define CLIMB_EDGE_FACING_MIN_DOT 0.3f
 // CreateColModel's four col models: their sphere counts and radii
-#define CLIMB_COL_NUM_SPHERES 22               // real name unknown
-#define CLIMB_COL_SPHERE_RADIUS 0.4f           // real name unknown
-#define CLIMB_STANDUP_COL_NUM_SPHERES 7        // real name unknown
-#define CLIMB_STANDUP_COL_SPHERE_RADIUS 0.35f  // real name unknown
-#define CLIMB_VAULT_COL_NUM_SPHERES 6          // real name unknown
-#define CLIMB_VAULT_COL_SPHERE_RADIUS 0.3f     // real name unknown
-#define CLIMB_FIND_EDGE_COL_NUM_SPHERES 16     // real name unknown
-#define CLIMB_FIND_EDGE_COL_SPHERE_RADIUS 0.3f // real name unknown
+#define CLIMB_COL_NUM_SPHERES 22
+#define CLIMB_COL_SPHERE_RADIUS 0.4f
+#define CLIMB_STANDUP_COL_NUM_SPHERES 7
+#define CLIMB_STANDUP_COL_SPHERE_RADIUS 0.35f
+#define CLIMB_VAULT_COL_NUM_SPHERES 6
+#define CLIMB_VAULT_COL_SPHERE_RADIUS 0.3f
+#define CLIMB_FIND_EDGE_COL_NUM_SPHERES 16
+#define CLIMB_FIND_EDGE_COL_SPHERE_RADIUS 0.3f
 
 class CTaskSimpleClimb : public CTaskSimple
 {
@@ -599,25 +589,25 @@ private:
 // push; the move blend ratio's rise a step; the hover's brake reduction; the fade distance above the height limit;
 // the jet pack model's turn on the spine; the nozzles' maximum angle, their wobble while hovering and their strafe
 // angle; the effects' offset below the nozzles and their key time's change a frame
-#define JETPACK_DEAD_STRAFE_LIMIT 3.0f        // real name unknown
-#define JETPACK_STRAFE_LIFT_MIN 0.1f          // real name unknown
-#define JETPACK_STRAFE_RATE 0.1f              // real name unknown
-#define JETPACK_STRAFE_DECAY_RATE 0.05f       // real name unknown
-#define JETPACK_STICK_THRUST_ANGLE_FRAC 0.75f // real name unknown
-#define JETPACK_BLEND_RATIO_TO_STICK 0.46875f // real name unknown
-#define JETPACK_LOCKON_RANGE 3.0f             // real name unknown
-#define JETPACK_LOCKON_RANGE_PER_HEIGHT 0.2f  // real name unknown
-#define JETPACK_LOCKON_MIN_RANGE 0.1f         // real name unknown
-#define JETPACK_LOCKON_PUSH 3.0f              // real name unknown
-#define JETPACK_MOVE_BLEND_ACCEL 0.07f        // real name unknown
-#define JETPACK_STOP_FORCE_REDUCE 0.75f       // real name unknown
-#define JETPACK_HEIGHT_LIMIT_FADE 20.0f       // real name unknown
-#define JETPACK_ROT_ANGLE 90.0f               // real name unknown: about JETPACK_ROT_AXIS, in degrees
-#define JETPACK_NOZZLE_MAX_ANGLE 90.0f        // real name unknown
-#define JETPACK_NOZZLE_WOBBLE_ANGLE 45.0f     // real name unknown
-#define JETPACK_NOZZLE_STRAFE_ANGLE 45.0f     // real name unknown
-#define JETPACK_FX_NOZZLE_OFFSET 0.15f        // real name unknown
-#define JETPACK_FX_KEY_TIME_STEP 0.1f         // real name unknown
+#define JETPACK_DEAD_STRAFE_LIMIT 3.0f
+#define JETPACK_STRAFE_LIFT_MIN 0.1f
+#define JETPACK_STRAFE_RATE 0.1f
+#define JETPACK_STRAFE_DECAY_RATE 0.05f
+#define JETPACK_STICK_THRUST_ANGLE_FRAC 0.75f
+#define JETPACK_BLEND_RATIO_TO_STICK 0.46875f
+#define JETPACK_LOCKON_RANGE 3.0f
+#define JETPACK_LOCKON_RANGE_PER_HEIGHT 0.2f
+#define JETPACK_LOCKON_MIN_RANGE 0.1f
+#define JETPACK_LOCKON_PUSH 3.0f
+#define JETPACK_MOVE_BLEND_ACCEL 0.07f
+#define JETPACK_STOP_FORCE_REDUCE 0.75f
+#define JETPACK_HEIGHT_LIMIT_FADE 20.0f
+#define JETPACK_ROT_ANGLE 90.0f // about JETPACK_ROT_AXIS, in degrees
+#define JETPACK_NOZZLE_MAX_ANGLE 90.0f
+#define JETPACK_NOZZLE_WOBBLE_ANGLE 45.0f
+#define JETPACK_NOZZLE_STRAFE_ANGLE 45.0f
+#define JETPACK_FX_NOZZLE_OFFSET 0.15f
+#define JETPACK_FX_KEY_TIME_STEP 0.1f
 
 class CTaskSimpleJetPack : public CTaskSimple
 {
@@ -677,8 +667,7 @@ public:
     void ApplyRollAndPitch(CPed* pPed);
     void RenderJetPack(CPed* pPed);
     rw::Clump* PlaceJetPack(CPed* pPed);
-    // the strafe test is the inline's (the DWARF's GetThrust covers it), where Android has it in DoJetPackEffect. not
-    // going down: the flames flared up to full while it slowed the fall or sat on the ground
+    // not going down: the flames flared up to full while it slowed the fall or sat on the ground
     int8 GetThrust()
     {
         return m_nThrustFwd > 0 || m_fThrustStrafe != 0.0f;
@@ -698,8 +687,8 @@ private:
 
 // CTaskComplexStuckInAir's subtasks: the stand-still's and the fall's times (ms), and the flee's point (half a unit
 // behind and to one side), safe distance and time (ms)
-#define STUCK_IN_AIR_STAND_STILL_TIME 5000 // real name unknown
-#define STUCK_IN_AIR_DOWN_TIME 1000        // real name unknown
+#define STUCK_IN_AIR_STAND_STILL_TIME 5000
+#define STUCK_IN_AIR_DOWN_TIME 1000
 
 class CTaskComplexStuckInAir : public CTaskComplex
 {
@@ -717,7 +706,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    // libGTASA's DWARF declares this (TaskJumpFall.h:916); no libGTASA unit defines it
     static CTask* CreateTask();
 
 private:

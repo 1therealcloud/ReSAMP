@@ -91,8 +91,7 @@ void CTimer::Initialise()
     ms_nTimeStepMs = ms_nTimeStepMsNonClipped = 0;
     ms_nTicks30 = m_FrameCounter30 = ms_nRealTicks30 = m_RealFrameCounter30 = 0;
 
-    // the performance counter where there is one, as the original's QueryPerformanceFrequency test: whole
-    // milliseconds make the time step jump by 5% a frame
+    // the performance counter where there is one: whole milliseconds make the time step jump by 5% a frame
     uint32 frequency = (uint32)PlatGetPerformanceFrequency();
     if (frequency >= 1000)
     {
@@ -153,15 +152,6 @@ void CTimer::Update()
     m_FrameCounter++;
 }
 
-// (solo38, 2026-11-14) Matches now Maths.h has CMaths::Min/Max as the original's if and else: the if form leaves
-// Min's result one merged value, so cl doesn't thread the 3.0f arm past SetTimeStep's test as it did with the ternary,
-// where this was a draft 34 bytes off. No `(float)` on millisecondsElapsed's line (solo40's column diff: the original
-// has 7 characters fewer ahead of the divide), but the brackets stay: without them the divide comes after the
-// conversion (6 bytes).
-// (solo11, 2026-11-14) Written as the original's DWARF and line table have it: one local, millisecondsElapsed (370),
-// no clipped local (the clamp is part of 377's `+=`, its conversion at the right-hand side's first column), and
-// `SetTimeStep(CMaths::Min(...))` on 394 (Min and SetTimeStep are its two inlined calls). The clamp as MIN(300, x) gives
-// the original's `jbe` (MIN(x, 300) gives `jb`), so no local is needed for it.
 void CTimer::UpdateVariables(float timeElapsed)
 {
     float millisecondsElapsed = (timeElapsed / timerDef.millisecondRatio);
@@ -207,11 +197,6 @@ void CTimer::Resume()
     if (gSuspendDepth != 0)
         return;
 
-    // (rvs) libGTASA's rows: the decrement on its own line (414:15), the depth test's return at the closing brace
-    // (421:1), `time` (DWARF 419, a uint64) set at 419:16/25 and `+= time - suspendTimerValue` at 420:16/24/26, all at
-    // depth 1. An r15c splice of this text into Android's file gives those columns (the first test's one to the right:
-    // `if(`) and libGTASA's bytes. Was an RV note (rvn), whose trial declared `time` a uint32; as the DWARF's uint64 it
-    // gives PC's bytes
     uint64 time = timerDef.GetTime();
     oldTimerValue += time - suspendTimerValue;
 }

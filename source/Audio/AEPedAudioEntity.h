@@ -10,8 +10,6 @@ class CEntity;
 class CPed;
 class CPhysical;
 
-// 0x15c bytes, laid out as Android has it (m_bInitialised at 0x7c, m_ShirtFlapTwinLoopSound at 0xa8, m_pWindRushSound at
-// 0x150): CPed has it at 0x138 and m_PedSpeechAudioEntity at 0x294
 class CAEPedAudioEntity : public CAEAudioEntity
 {
     bool m_bInitialised;
@@ -31,8 +29,6 @@ class CAEPedAudioEntity : public CAEAudioEntity
     float m_fCurrentShirtFlapVolume;
 
 public:
-    // One line in the original (line 48), assignments in this order: the stores' columns 37, 60 and 91 are the `=`s of
-    // m_pParentPed, m_bInitialised and m_pJetPackThrustSound (arm64 keeps the order in CPed's constructor)
     CAEPedAudioEntity()
     {
         m_pParentPed = NULL;

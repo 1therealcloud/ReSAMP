@@ -6,7 +6,7 @@
 #extension GL_EXT_buffer_reference_uvec2 : require
 #extension GL_EXT_nonuniform_qualifier : require
 #endif
-// vulkan version of s_pipeFragSrc in CustomPipelinesCommon.cpp
+// vulkan version of gl/pipe.frag
 #include "pipe.glsl"
 #include "header.frag"
 #ifdef STOCHASTIC
