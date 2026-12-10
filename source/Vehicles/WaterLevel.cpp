@@ -81,10 +81,6 @@ extern "C"
     float aAlphaFade[5] = {0.4f, 1.0f, 0.2f, 1.0f, 0.4f};
 }
 
-// shading scale and offset
-float fShadingOffset = 0.27f;
-float fShadingScale = 0.65f;
-
 // the highlight's random range, the water's scroll speed, the texture address mode and the detailed sea bed's
 // distance
 extern "C"
@@ -1146,6 +1142,17 @@ static rwwater::Shader* GetWaterShader()
     return s_pWaterShader;
 }
 
+// the uvs aren't wrapped per poly, and the stochastic sampling's pattern jumps when the shift wraps, so it wraps by
+// whole tiles rarely, both ways
+static void WrapTextureShift(float& Shift)
+{
+    const float WrapSize = 256.0f;
+    if (Shift > WrapSize)
+        Shift -= WrapSize;
+    else if (Shift < -WrapSize)
+        Shift += WrapSize;
+}
+
 void CWaterLevel::RenderWater()
 {
     if (!CGame::CanSeeWaterFromCurrArea())
@@ -1250,17 +1257,13 @@ void CWaterLevel::RenderWater()
 
     CurrentTextureShiftU += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowX * 0.08f;
     CurrentTextureShiftV += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowY * 0.08f;
-    if (CurrentTextureShiftU > 1.0f)
-        CurrentTextureShiftU -= 1.0f;
-    if (CurrentTextureShiftV > 1.0f)
-        CurrentTextureShiftV -= 1.0f;
+    WrapTextureShift(CurrentTextureShiftU);
+    WrapTextureShift(CurrentTextureShiftV);
 
     CurrentTextureShiftSecondU += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowX * 0.04f;
     CurrentTextureShiftSecondV += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowY * 0.04f;
-    if (CurrentTextureShiftSecondU > 1.0f)
-        CurrentTextureShiftSecondU -= 1.0f;
-    if (CurrentTextureShiftSecondV > 1.0f)
-        CurrentTextureShiftSecondV -= 1.0f;
+    WrapTextureShift(CurrentTextureShiftSecondU);
+    WrapTextureShift(CurrentTextureShiftSecondV);
 
     float Arg = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);
     TextureShiftU = CurrentTextureShiftU + CMaths::Sin(Arg) * CWeather::Wavyness * 0.08f;
@@ -1452,7 +1455,9 @@ void CWaterLevel::CalculateWavesForCoordinate(int32 X, int32 Y, float BigWavesAm
 
     float& Shading = *pResultShading;
 
-    Shading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * fShadingScale + fShadingOffset;
+    // skygfx: without the original's * 0.65 + 0.27, which lit the detailed water round the camera brighter than the flat
+    // water's 0.577 and showed it as a square
+    Shading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal));
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
@@ -1556,6 +1561,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
         DeltaSmallWavesYDir = (P3.GetSmallWaves() - P2.GetSmallWaves()) * invSizeInPolys;
     }
 
+    // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU, BaseTextureV;
 
     switch (WaterLayer)
@@ -1563,14 +1569,10 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
         case WATERLAYER_MAIN:
             BaseTextureU = StartCoorsX * 0.08f + TextureShiftU;
             BaseTextureV = StartCoorsY * 0.08f + TextureShiftV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             break;
         case WATERLAYER_SECOND:
             BaseTextureU = StartCoorsX * 0.04f + TextureShiftSecondU;
             BaseTextureV = StartCoorsY * 0.04f + TextureShiftSecondV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             break;
     }
 
@@ -1665,13 +1667,12 @@ void CWaterLevel::RenderFlatWaterTriangle(int32 X1, int32 Y1, CRenPar P1, int32 
 
 void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P1, int32 X2, int32 Y2, CRenPar P2, int32 X3, int32 Y3, CRenPar P3, int32 WaterLayer)
 {
-    const int32 Try = 7;
-
     if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 3 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 3)
     {
         RenderAndEmptyRenderBuffer();
     }
 
+    // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU, BaseTextureV;
     float DiffTexture, HeightOffset;
     uint8 Alpha;
@@ -1681,8 +1682,6 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
         case WATERLAYER_MAIN:
             BaseTextureU = X1 * 0.08f + TextureShiftU;
             BaseTextureV = Y1 * 0.08f + TextureShiftV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             DiffTexture = 0.08f;
             Alpha = AlphaMain;
             HeightOffset = 0.0f;
@@ -1690,19 +1689,11 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
         case WATERLAYER_SECOND:
             BaseTextureU = X1 * 0.04f + TextureShiftSecondU;
             BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             DiffTexture = 0.04f;
             Alpha = AlphaSecond;
             HeightOffset = 0.0f;
             break;
     }
-
-    BaseTextureU -= Try;
-    if (Y3 - Y1 > 0)
-        BaseTextureV -= Try;
-    else
-        BaseTextureV += Try;
 
     const float Shading = 0.577f;
 
@@ -1827,6 +1818,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
     const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
     const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
 
+    // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU, BaseTextureV;
 
     switch (WaterLayer)
@@ -1834,14 +1826,10 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
         case WATERLAYER_MAIN:
             BaseTextureU = MinX * 0.08f + TextureShiftU;
             BaseTextureV = Y1 * 0.08f + TextureShiftV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             break;
         case WATERLAYER_SECOND:
             BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
             BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             break;
     }
 
@@ -1950,6 +1938,7 @@ void CWaterLevel::RenderFlatWaterRectangle(int32 MinX, int32 MaxX, int32 Y1, int
 
 void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int32 Y1, int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4, int32 WaterLayer)
 {
+    // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU, BaseTextureV;
     float HeightOffset, DiffTexture;
     uint8 Alpha;
@@ -1964,8 +1953,6 @@ void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int3
         case WATERLAYER_MAIN:
             BaseTextureU = MinX * 0.08f + TextureShiftU;
             BaseTextureV = Y1 * 0.08f + TextureShiftV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             DiffTexture = 0.08f;
             Alpha = AlphaMain;
             HeightOffset = 0.0f;
@@ -1973,20 +1960,11 @@ void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int3
         case WATERLAYER_SECOND:
             BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
             BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
-            BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-            BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
             DiffTexture = 0.04f;
             Alpha = AlphaSecond;
             HeightOffset = 0.0f;
             break;
     }
-
-    const int32 Try = 7;
-    BaseTextureU -= Try;
-    if (Y2 - Y1 > 0)
-        BaseTextureV -= Try;
-    else
-        BaseTextureV += Try;
 
     const float Shading = 0.577f;
 
