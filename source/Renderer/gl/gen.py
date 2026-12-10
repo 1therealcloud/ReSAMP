@@ -4,7 +4,7 @@ import os
 
 here = os.path.dirname(os.path.abspath(__file__))
 
-for src in ["im3d.vert", "sky.frag", "water.frag", "../shaders/stochastic.glsl"]:
+for src in ["im3d.vert", "sky.frag", "water.frag", "skyatmo.vert", "skyatmo.frag", "../shaders/stochastic.glsl"]:
 	name = os.path.basename(src).replace(".", "_")
 	with open(os.path.join(here, src)) as f:
 		lines = f.read().splitlines()

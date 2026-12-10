@@ -10,6 +10,8 @@ glslang = sys.argv[1] if len(sys.argv) > 1 else r"C:\VulkanSDK\1.4.363.1\Bin\gls
 variants = [
 	("im3d_vert", os.path.join(rwshaders, "im3d.vert")),
 	("sky_frag", os.path.join(here, "sky.frag")),
+	("skyatmo_vert", os.path.join(here, "skyatmo.vert")),
+	("skyatmo_frag", os.path.join(here, "skyatmo.frag")),
 	("water_frag", os.path.join(here, "water.frag")),
 ]
 

@@ -1,4 +1,5 @@
 #include "RtShadows.h"
+#include "../Renderer/weather.h"
 
 #ifdef RW_VULKAN
 #include "../Core/Camera.h"
@@ -14,7 +15,6 @@
 #include "../Core/player.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/pointlights.h"
-#include "../Renderer/weather.h"
 #include "../Renderer/specialfx.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
@@ -65,16 +65,6 @@ static const float RT_LIGHT_SIZE = 0.15f;
 static const float RT_SCATTER_BRIGHTNESS = 0.6f;
 static const float RT_SCATTER_DENSITY = 0.004f;
 static const float RT_SCATTER_LENGTH = 250.0f;
-// how much more the air scatters in each weather, the hazier the more (stalker's sun_shafts_intensity). past the
-// table, sa-mp's own ones, as in the clear ones
-static const float RT_SCATTER_WEATHER[] = {
-    1.0f, 1.0f, 1.8f, 1.8f, 0.6f,       // la: extra sunny, sunny, extra sunny smog, sunny smog, cloudy
-    1.0f, 1.0f, 0.6f, 0.4f, 2.0f,       // sf: sunny, extra sunny, cloudy, rainy, foggy
-    0.9f, 0.9f, 0.6f,                   // vegas: sunny, extra sunny, cloudy
-    1.0f, 1.0f, 0.6f, 0.4f,             // countryside: extra sunny, sunny, cloudy, rainy
-    1.2f, 1.2f, 2.0f,                   // desert: extra sunny, sunny, sandstorm
-    0.0f,                               // underwater
-};
 // the low sun's rays are longer and stronger: up to this much more, below this height of the direction to it
 static const float RT_SCATTER_LOW_SUN = 1.0f;
 static const float RT_SCATTER_LOW_SUN_HEIGHT = 0.35f;
@@ -112,6 +102,17 @@ static const float RT_SEARCHLIGHT_OUT = 1.5f;
 static const int32 RT_MAX_SPOT_LIGHTS = 128;
 // the flashes kept until they've faded
 static const int32 RT_MAX_FLASHES = 64;
+#endif
+// how much more the air scatters in each weather, the hazier the more (stalker's sun_shafts_intensity). past the
+// table, sa-mp's own ones, as in the clear ones
+static const float RT_SCATTER_WEATHER[] = {
+    1.0f, 1.0f, 1.8f, 1.8f, 0.6f,       // la: extra sunny, sunny, extra sunny smog, sunny smog, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f, 2.0f,       // sf: sunny, extra sunny, cloudy, rainy, foggy
+    0.9f, 0.9f, 0.6f,                   // vegas: sunny, extra sunny, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f,             // countryside: extra sunny, sunny, cloudy, rainy
+    1.2f, 1.2f, 2.0f,                   // desert: extra sunny, sunny, sandstorm
+    0.0f,                               // underwater
+};
 // a muzzle's flash: its range, colour and how long it fades over, a big gun's
 static const float RT_MUZZLE_FLASH_RANGE = 7.0f;
 static const float RT_MUZZLE_FLASH_COLOUR[3] = { 1.0f, 0.77f, 0.33f };
@@ -132,6 +133,7 @@ static const uint32 RT_EXPLOSION_FLASH_TIME = 250;
 // a flame's flicker: its lowest, and its waves' speeds in radians per second
 static const float RT_FLICKER_LOW = 0.7f;
 static const float RT_FLICKER_SPEED[3] = { 11.0f, 17.0f, 29.0f };
+#ifdef RW_VULKAN
 // a spark's flash: how far out from where it's struck, its range, colour and how long it fades over, the shortest
 // time between a source's, and the sources timed at once (the longest unheard of gives way)
 static const float RT_SPARK_OUT = 0.3f;
@@ -172,11 +174,17 @@ static const float RT_SHADOW_CULL_MARGIN = 1.0f;
 // the water has drawn them
 static bool s_bRenderedOnWater;
 
+#endif
+
 static float GetScatterWeather(int16 nWeather)
 {
     return nWeather >= 0 && nWeather < (int16)(sizeof(RT_SCATTER_WEATHER) / sizeof(RT_SCATTER_WEATHER[0])) ? RT_SCATTER_WEATHER[nWeather] : 1.0f;
 }
-#endif
+
+float GetRtScatterWeather()
+{
+    return GetScatterWeather(CWeather::OldWeatherType) * (1.0f - CWeather::InterpolationValue) + GetScatterWeather(CWeather::NewWeatherType) * CWeather::InterpolationValue;
+}
 
 bool AreRtShadowsEnabled()
 {
@@ -801,8 +809,8 @@ void RtShadowsBuild()
 
 void RtShadowsRender()
 {
-    ZoneScopedN("RtShadowsRender");
 #ifdef RW_VULKAN
+    ZoneScopedN("RtShadowsRender");
     if (s_bRenderedOnWater)
     {
         s_bRenderedOnWater = false;

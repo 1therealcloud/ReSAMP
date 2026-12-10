@@ -18,10 +18,12 @@
 #include "Coronas.h"
 #include "Draw.h"
 #include "PostEffects.h"
+#include "RtShadows.h"
 #include "Sprite.h"
 #include "specialfx.h"
 #include "weather.h"
 #include "zonecull.h"
+#include <tracy/Tracy.hpp>
 
 #include <string.h>
 
@@ -383,6 +385,97 @@ static rwsky::Shader* GetSkyShader()
     return s_pSkyShader;
 }
 
+// the sun's glow, skyatmo.frag added over the sky polys above the horizon
+// how bright the haze's halo round the sun is in its middle, by the weather's haze (GetRtScatterWeather) and the sun's
+// brightness
+static const float SKY_HALO = 0.3f;
+// how bright the low sun's glow along the horizon is, and how much of it the weather's haze scales
+static const float SKY_GLOW = 0.4f;
+static const float SKY_GLOW_HAZE = 0.5f;
+// the sun's heights: the glow's whole under SKY_GLOW_LOW and gone over SKY_GLOW_HIGH, the sun lights the air from
+// SKY_TWILIGHT_END under the horizon, fully from SKY_GLOW_LOW
+static const float SKY_GLOW_LOW = 0.05f;
+static const float SKY_GLOW_HIGH = 0.35f;
+static const float SKY_TWILIGHT_END = -0.2f;
+
+#ifdef RW_VULKAN
+// built from vk/skyatmo.vert and vk/skyatmo.frag by vk/gen.py
+#include "vk/spv/skyatmo_vert.spv.inc"
+#include "vk/spv/skyatmo_frag.spv.inc"
+#else
+// built from gl/skyatmo.vert and gl/skyatmo.frag by gl/gen.py
+#include "gl/inc/skyatmo_vert.inc"
+#include "gl/inc/skyatmo_frag.inc"
+#endif
+
+static float SkySmoothStep(float fEdge0, float fEdge1, float fValue)
+{
+    float t = (fValue - fEdge0) / (fEdge1 - fEdge0);
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    return t * t * (3.0f - 2.0f * t);
+}
+
+static rwsky::Shader* GetSkyAtmosphereShader()
+{
+    static rwsky::Shader* s_pShader;
+    static bool s_bTried;
+    if (!s_bTried)
+    {
+        s_bTried = true;
+#ifdef RW_VULKAN
+        s_pShader = rwsky::Shader::create(skyatmo_vert_spv, sizeof(skyatmo_vert_spv), skyatmo_frag_spv, sizeof(skyatmo_frag_spv));
+#else
+        const char* vs[] = {rwsky::shaderDecl, rwsky::header_vert_src, skyatmo_vert_src, NULL};
+        const char* fs[] = {rwsky::shaderDecl, rwsky::header_frag_src, skyatmo_frag_src, NULL};
+        s_pShader = rwsky::Shader::create(vs, fs);
+#endif
+    }
+    return s_pShader;
+}
+
+// the sky polys just drawn, drawn again with the sun's glow: their vertices carry the frame's sun, see
+// skyatmo.vert
+static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
+{
+    rwsky::Shader* pShader = GetSkyAtmosphereShader();
+    if (pShader == NULL)
+        return;
+    ZoneScopedN("RenderSkyAtmosphere");
+
+    CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+    vecToSun.Normalise();
+    float fDay = SkySmoothStep(SKY_TWILIGHT_END, SKY_GLOW_LOW, vecToSun.z);
+    float fHaze = GetRtScatterWeather();
+    float fSunBrightness = CMaths::Max(CTimeCycle::GetSunCoreRed(), CMaths::Max(CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue())) / 255.0f;
+    float fHalo = SKY_HALO * fHaze * fSunBrightness * fDay;
+    float fGlow = SKY_GLOW * (1.0f + (fHaze - 1.0f) * SKY_GLOW_HAZE) * fDay * (1.0f - SkySmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
+    if (fHalo <= 0.0f && fGlow <= 0.0f)
+        return;
+
+    for (int32 i = 0; i < nVertices; i++)
+    {
+        rw::RWDEVICE::Im3DVertex& vertex = TempVertexBuffer.m_3d[i];
+        vertex.setNormalX(vecToSun.x);
+        vertex.setNormalY(vecToSun.y);
+        vertex.setNormalZ(vecToSun.z);
+        vertex.setU(fHalo);
+        vertex.setV(fGlow);
+    }
+    TempBufferVerticesStored = nVertices;
+    TempBufferIndicesStored = nIndices;
+
+    // added to the sky
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rwsky::im3dOverrideShader = pShader;
+    CBrightLights::RenderOutGeometryBuffer();
+    rwsky::im3dOverrideShader = NULL;
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+}
+
 void CClouds::RenderSkyPolys()
 {
     // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
@@ -440,8 +533,11 @@ void CClouds::RenderSkyPolys()
                     InterpolatedGreyColour.blue);
 
     rwsky::im3dOverrideShader = GetSkyShader();
+    int32 nSkyVertices = TempBufferVerticesStored;
+    int32 nSkyIndices = TempBufferIndicesStored;
     CBrightLights::RenderOutGeometryBuffer();
     rwsky::im3dOverrideShader = NULL;
+    RenderSkyAtmosphere(nSkyVertices, nSkyIndices);
 }
 
 void CClouds::RenderBottomFromHeight()
