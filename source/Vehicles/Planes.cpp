@@ -915,7 +915,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
 static const CVector RT_HARRIER_NOZZLE_CENTRE[2] = { CVector(-0.06f, -0.45f, 0.05f), CVector(-0.06f, -0.45f, 0.07f) };
 static const float RT_HARRIER_LIGHT_BACK = 1.5f;
 static const float RT_HARRIER_LIGHT_RANGE = 22.0f;
-static const float RT_HARRIER_LIGHT_COLOUR[3] = { 4.2f, 2.7f, 1.3f };
+static const float RT_HARRIER_LIGHT_COLOUR[3] = { 2.8f, 1.8f, 0.87f };
 static const float RT_HARRIER_LIGHT_IDLE = 0.3f;
 
 void CPlane::PreRender()

@@ -3463,7 +3463,7 @@ bool CVehicle::AddWheelDirtAndWater(CColPoint& WheelColPoint, bool bProduceWheel
 // ray traced lights: a burning engine's light, over the flames, its range and colour
 static const float RT_ENGINE_FIRE_LIGHT_HEIGHT = 1.0f;
 static const float RT_ENGINE_FIRE_LIGHT_RANGE = 16.0f;
-static const float RT_ENGINE_FIRE_LIGHT_COLOUR[3] = { 3.3f, 1.6f, 0.4f };
+static const float RT_ENGINE_FIRE_LIGHT_COLOUR[3] = { 2.2f, 1.07f, 0.27f };
 
 void CVehicle::AddRtEngineFireLight()
 {

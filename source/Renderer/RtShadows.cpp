@@ -86,16 +86,16 @@ static const int32 RT_MAX_SPOT_LIGHTS = 128;
 static const int32 RT_MAX_FLASHES = 64;
 // a muzzle's flash: its range, colour and how long it fades over, a big gun's
 static const float RT_MUZZLE_FLASH_RANGE = 7.0f;
-static const float RT_MUZZLE_FLASH_COLOUR[3] = { 1.5f, 1.15f, 0.5f };
+static const float RT_MUZZLE_FLASH_COLOUR[3] = { 1.0f, 0.77f, 0.33f };
 static const uint32 RT_MUZZLE_FLASH_TIME = 60;
 static const float RT_BIG_MUZZLE_FLASH_RANGE = 16.0f;
-static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 3.2f, 2.1f, 0.8f };
+static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 2.13f, 1.4f, 0.53f };
 static const uint32 RT_BIG_MUZZLE_FLASH_TIME = 150;
 // an explosion's first flash: its range, a big and a small one's, its colour, a small one's dimmer, and how long it
 // fades over
 static const float RT_EXPLOSION_FLASH_RANGE = 60.0f;
 static const float RT_SMALL_EXPLOSION_FLASH_RANGE = 35.0f;
-static const float RT_EXPLOSION_FLASH_COLOUR[3] = { 8.0f, 6.4f, 4.5f };
+static const float RT_EXPLOSION_FLASH_COLOUR[3] = { 5.33f, 4.27f, 3.0f };
 static const float RT_SMALL_EXPLOSION_FLASH_DIM = 0.6f;
 static const uint32 RT_EXPLOSION_FLASH_TIME = 250;
 // a flame's flicker: its lowest, and its waves' speeds in radians per second

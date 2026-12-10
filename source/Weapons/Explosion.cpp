@@ -35,7 +35,7 @@ static CExplosion gaExplosion[MAX_EXPLOSIONS];
 
 // ray traced lights: after the first flash the fireball's light, its colour, how much further than asked it reaches,
 // dying down over this many ms
-static const float RT_FIREBALL_COLOUR[3] = { 3.2f, 1.6f, 0.55f };
+static const float RT_FIREBALL_COLOUR[3] = { 2.13f, 1.07f, 0.37f };
 static const float RT_FIREBALL_RANGE_SCALE = 1.4f;
 static const float RT_FIREBALL_TIME = 1500.0f;
 

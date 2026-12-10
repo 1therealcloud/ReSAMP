@@ -177,7 +177,7 @@ static const float RT_JETPACK_LIGHT_DROP = 1.6f;
 static const float RT_JETPACK_LIGHT_BACK = 0.3f;
 static const float RT_JETPACK_LIGHT_RANGE_IDLE = 8.0f;
 static const float RT_JETPACK_LIGHT_RANGE_THRUST = 22.0f;
-static const float RT_JETPACK_LIGHT_COLOUR[3] = { 5.0f, 2.8f, 1.0f };
+static const float RT_JETPACK_LIGHT_COLOUR[3] = { 3.33f, 1.87f, 0.67f };
 // standing, how far from it what's round it doesn't shadow it: the flames point back from low behind the legs, the
 // jetpack and the legs threw a dark round and long shadows in front
 static const float RT_JETPACK_LIGHT_CLEAR_STANDING = 1.6f;

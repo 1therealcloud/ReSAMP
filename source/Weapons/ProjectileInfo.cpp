@@ -42,7 +42,7 @@ CProjectile* CProjectileInfo::ms_apProjectile[MAX_PROJECTILES];
 // ray traced lights: a rocket's flame's light, how far behind it along its flight, its range and colour
 static const float RT_ROCKET_LIGHT_BACK = 0.8f;
 static const float RT_ROCKET_LIGHT_RANGE = 10.0f;
-static const float RT_ROCKET_LIGHT_COLOUR[3] = { 2.0f, 1.3f, 0.6f };
+static const float RT_ROCKET_LIGHT_COLOUR[3] = { 1.33f, 0.87f, 0.4f };
 
 void CProjectileInfo::Initialise()
 {

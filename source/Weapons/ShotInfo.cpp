@@ -25,7 +25,7 @@ float CShotInfo::ms_afRandTable[NUM_SHOT_RAND_VALUES];
 static const int32 RT_FLAME_STREAMS = 8;
 static const float RT_FLAME_SHOTS_PER_MS = 30.0f / 1000.0f;
 static const float RT_FLAME_LIGHT_RANGE = 6.0f;
-static const float RT_FLAME_LIGHT_COLOUR[3] = { 1.5f, 0.75f, 0.2f };
+static const float RT_FLAME_LIGHT_COLOUR[3] = { 1.0f, 0.5f, 0.13f };
 
 void CShotInfo::Initialise()
 {
