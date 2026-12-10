@@ -1694,7 +1694,7 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity* pEntity, CEntity* pHitEnt
 
 bool CWeapon::FireInstantHitFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
 {
-    CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
+    CVector vecShotVector, vecShotOrigin;
 
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
@@ -1771,14 +1771,18 @@ bool CWeapon::FireInstantHitFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsR
             vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
         else
             vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetForward();
-
-        vecFlashOrigin = vecShotOrigin;
     }
 
     vecShotVector +=
         CVector((CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f, (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f, (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f);
 
     DoDriveByAutoAiming(FindPlayerPed(), pVehicle, &vecShotOrigin, &vecShotVector, false);
+
+    // the muzzle's flash and smoke along the shot: DoGunFlash needs the weapon's "gunflash" frame, the drive by guns'
+    // models have none, so the driver's shots had no flash
+    CVector vecFxDir = vecShotVector - vecShotOrigin;
+    vecFxDir.Normalise();
+    g_fx.TriggerGunshot(NULL, vecShotOrigin, vecFxDir, true);
 
     CWeapon::FireInstantHitFromCar2(vecShotOrigin, vecShotVector, pVehicle, pVehicle->pDriver);
 
