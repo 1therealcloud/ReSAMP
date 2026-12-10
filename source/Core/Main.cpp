@@ -334,6 +334,7 @@ void RenderScene()
     if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
         CClouds::RenderBottomFromHeight();
+        CloudLayerRenderOverScene();
         CWeather::RenderRainStreaks();
         CCoronas::RenderSunReflection();
     }

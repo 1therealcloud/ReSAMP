@@ -1,11 +1,11 @@
 #include "CloudLayer.h"
 
-#include "../Core/Camera.h"
 #include "../Core/ExtraSettings.h"
 #include "../Core/Game.h"
 #include "../Core/Timer.h"
 #include "../Core/TimeCycle.h"
 #include "../Renderer/Weather.h"
+#include "../RwStuff/setup.h"
 #include <tracy/Tracy.hpp>
 
 // the layer's height and thickness
@@ -52,6 +52,12 @@ static float SmoothStep(float fEdge0, float fEdge1, float fValue)
 static float Mix(float a, float b, float t)
 {
     return a + (b - a) * t;
+}
+
+// where the layer's drawn from, the camera's frame: under it before the scene, in or over it after
+static bool IsCameraUnderLayer()
+{
+    return Scene.camera->getFrame()->getLTM()->pos.z < CLOUD_BOTTOM;
 }
 #endif
 
@@ -100,11 +106,22 @@ void CloudLayerRender()
     params.ambient[0] = (CTimeCycle::GetSkyTopRed() * 0.4f + CTimeCycle::GetSkyBottomRed() * 0.6f) / 255.0f;
     params.ambient[1] = (CTimeCycle::GetSkyTopGreen() * 0.4f + CTimeCycle::GetSkyBottomGreen() * 0.6f) / 255.0f;
     params.ambient[2] = (CTimeCycle::GetSkyTopBlue() * 0.4f + CTimeCycle::GetSkyBottomBlue() * 0.6f) / 255.0f;
-    rw::vk::cloudsRender(&params, CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == 2);
+    rw::vk::cloudsSetLayer(&params);
+    if (IsCameraUnderLayer())
+        rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == 2);
 
     const CVector& vecSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     rw::V3d dir = {vecSun.x, vecSun.y, vecSun.z};
     s_fSunVisibility = rw::vk::cloudsTransmittance(dir);
+#endif
+}
+
+void CloudLayerRenderOverScene()
+{
+#ifdef RW_VULKAN
+    if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea() || IsCameraUnderLayer())
+        return;
+    rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == 2);
 #endif
 }
 
