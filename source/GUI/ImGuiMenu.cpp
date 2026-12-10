@@ -13,6 +13,7 @@
 #include <tracy/Tracy.hpp>
 #include "DXUT/fontrender.h"
 #include "../Network/nethooks.h"
+#include "../FrontEnd/Frontend.h"
 
 // the key that opens and closes the menu: free in the game and in sa-mp (f6-f10 are sa-mp's)
 static const SDL_Scancode IMGUI_MENU_KEY = SDL_SCANCODE_F11;
@@ -238,7 +239,8 @@ static bool ProcessKey(const SDL_Event& event)
 
     if (scancode == IMGUI_MENU_KEY)
     {
-        if (!key.repeat)
+        // not over the pause menu
+        if (!key.repeat && !FrontEndMenuManager.IsField5cSet())
             CImGuiMenu::SetOpen(!s_bOpen);
         s_bKeyTaken[scancode] = true;
         return true;
@@ -350,6 +352,11 @@ void CImGuiMenu::Frame()
 {
     if (!s_bInitialised || !s_bOpen)
         return;
+    if (FrontEndMenuManager.IsField5cSet())
+    {
+        SetOpen(false);
+        return;
+    }
 
     ZoneScopedN("ImGuiMenu frame");
 
