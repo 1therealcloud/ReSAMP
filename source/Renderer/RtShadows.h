@@ -21,8 +21,8 @@ void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget,
 // doesn't shadow it, its own model round it (0 for the least)
 void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear);
 // a flash, a shot's or a camera's: a point light that fades out over nTime ms of game time, it lasts as long at any frame
-// rate where a point light lasted a frame
-void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime);
+// rate where a point light lasted a frame. fClear as RtShadowsAddLight's
+void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear = 0.0f);
 // what a muzzle flashes with ray traced lights, a gun's and a big gun's (a tank's, a rocket launcher's)
 void RtShadowsAddMuzzleFlash(const CVector& vecPos);
 void RtShadowsAddBigMuzzleFlash(const CVector& vecPos);

@@ -55,6 +55,14 @@ static const float RT_SKY_STRENGTH = 0.5f;
 static const float RT_SKY_LENGTH = 30.0f;
 // how much the sun's shadows take the sky's colour, it's what lights them
 static const float RT_SKY_TINT = 0.35f;
+// how big the sun is, its radius as a tangent, and the lights in units: their shadows soften further from what
+// casts them
+static const float RT_SUN_SOFTNESS = 0.02f;
+static const float RT_LIGHT_SIZE = 0.15f;
+// the sun's light the air scatters: how bright, how dense the air is and how far along the view it's looked for
+static const float RT_SCATTER_BRIGHTNESS = 0.35f;
+static const float RT_SCATTER_DENSITY = 0.004f;
+static const float RT_SCATTER_LENGTH = 120.0f;
 static const float RT_AO_RANGE = 80.0f;
 // the screen space one's, without ray tracing
 static const float SSAO_STRENGTH = 0.7f;
@@ -88,6 +96,9 @@ static const int32 RT_MAX_FLASHES = 64;
 static const float RT_MUZZLE_FLASH_RANGE = 7.0f;
 static const float RT_MUZZLE_FLASH_COLOUR[3] = { 1.0f, 0.77f, 0.33f };
 static const uint32 RT_MUZZLE_FLASH_TIME = 60;
+// how far from a muzzle flash what's round it doesn't shadow it: the shooter's arms and gun, a drive by's vehicle,
+// flashing with every shot threw big shadows that jerked about
+static const float RT_MUZZLE_FLASH_CLEAR = 1.5f;
 static const float RT_BIG_MUZZLE_FLASH_RANGE = 16.0f;
 static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 2.13f, 1.4f, 0.53f };
 static const uint32 RT_BIG_MUZZLE_FLASH_TIME = 150;
@@ -193,7 +204,7 @@ void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bB
 #endif
 }
 
-void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime)
+void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear)
 {
 #ifdef RW_VULKAN
     if (!AreRtLightsEnabled() || nTime == 0)
@@ -212,7 +223,7 @@ void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fG
     flash.light.color[0] = fRed;
     flash.light.color[1] = fGreen;
     flash.light.color[2] = fBlue;
-    flash.light.clear = 0.0f;
+    flash.light.clear = fClear;
     flash.nStart = CTimer::GetTimeInMilliseconds();
     flash.nTime = nTime;
 #endif
@@ -237,13 +248,14 @@ void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fG
 
 void RtShadowsAddMuzzleFlash(const CVector& vecPos)
 {
-    RtShadowsAddFlash(vecPos, RT_MUZZLE_FLASH_RANGE, RT_MUZZLE_FLASH_COLOUR[0], RT_MUZZLE_FLASH_COLOUR[1], RT_MUZZLE_FLASH_COLOUR[2], RT_MUZZLE_FLASH_TIME);
+    RtShadowsAddFlash(vecPos, RT_MUZZLE_FLASH_RANGE, RT_MUZZLE_FLASH_COLOUR[0], RT_MUZZLE_FLASH_COLOUR[1], RT_MUZZLE_FLASH_COLOUR[2], RT_MUZZLE_FLASH_TIME,
+                      RT_MUZZLE_FLASH_CLEAR);
 }
 
 void RtShadowsAddBigMuzzleFlash(const CVector& vecPos)
 {
     RtShadowsAddFlash(vecPos, RT_BIG_MUZZLE_FLASH_RANGE, RT_BIG_MUZZLE_FLASH_COLOUR[0], RT_BIG_MUZZLE_FLASH_COLOUR[1], RT_BIG_MUZZLE_FLASH_COLOUR[2],
-                      RT_BIG_MUZZLE_FLASH_TIME);
+                      RT_BIG_MUZZLE_FLASH_TIME, RT_MUZZLE_FLASH_CLEAR);
 }
 
 void RtShadowsAddExplosionFlash(const CVector& vecPos, bool bBig)
@@ -684,6 +696,15 @@ void RtShadowsBuild()
     skyColour.blue = (CTimeCycle::GetSkyTopBlue() * 0.7f + CTimeCycle::GetSkyBottomBlue() * 0.3f) / 255.0f;
     skyColour.alpha = 1.0f;
     rw::vk::rtSetSkyTint(&skyColour, s_bSun ? RT_SKY_TINT : 0.0f);
+    rw::vk::rtSetSoftness(RT_SUN_SOFTNESS, RT_LIGHT_SIZE);
+    // the sun's core colour, as bright as its shadows are strong
+    float fScatter = s_bSun && vecToSun.z > 0.0f ? RT_SCATTER_BRIGHTNESS * light : 0.0f;
+    rw::RGBAf sunColour;
+    sunColour.red = CTimeCycle::GetSunCoreRed() / 255.0f * fScatter;
+    sunColour.green = CTimeCycle::GetSunCoreGreen() / 255.0f * fScatter;
+    sunColour.blue = CTimeCycle::GetSunCoreBlue() / 255.0f * fScatter;
+    sunColour.alpha = 1.0f;
+    rw::vk::rtSetScatter(&sunColour, fScatter > 0.0f ? RT_SCATTER_DENSITY : 0.0f, RT_SCATTER_LENGTH);
     rw::vk::rtSetLights(aLights, nLights);
     rw::vk::rtBuild();
 }
