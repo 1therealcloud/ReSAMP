@@ -2,6 +2,7 @@
 #include "GraphicsMenu.h"
 
 #include "../Core/ExtraSettings.h"
+#include "../Renderer/Upscaler.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>
@@ -9,7 +10,7 @@
 #include <stdio.h>
 
 // the most values a setting's list has
-static const int32 GRAPHICS_MENU_MAX_VALUES = 4;
+static const int32 GRAPHICS_MENU_MAX_VALUES = 5;
 // the window's width in the font's heights, and its tallest as a share of the screen: it's as tall as its rows
 static const float GRAPHICS_MENU_WIDTH = 24.0f;
 static const float GRAPHICS_MENU_MAX_HEIGHT = 0.9f;
@@ -22,7 +23,8 @@ static const char* const GRAPHICS_MENU_NO_RAY_QUERIES = "Not available: needs a 
 static const char* const GRAPHICS_MENU_NO_DEVICE = "Not available on this GPU or renderer.";
 
 // a setting's row: its name, what it does, why it can't be on, and its values' names and what each does. no names for
-// an off and on checkbox
+// an off and on checkbox. a list the device makes has its names from pGetValueName instead, and no row while it can't
+// be picked
 struct sGraphicsSetting
 {
     int32 setting;
@@ -31,6 +33,7 @@ struct sGraphicsSetting
     const char* pUnavailable;
     const char* apValues[GRAPHICS_MENU_MAX_VALUES];
     const char* apValueTooltips[GRAPHICS_MENU_MAX_VALUES];
+    const char* (*pGetValueName)(int32 value);
 };
 
 static const sGraphicsSetting aRayTracing[] = {
@@ -94,17 +97,59 @@ static const sGraphicsSetting aPerformance[] = {
      {"No Reflex.", "Lower latency.", "Lower latency, the GPU's clocks kept up."}},
 };
 
+#ifdef USE_AMD_FSR
+static const sGraphicsSetting aUpscaling[] = {
+    {EXTRA_SETTING_UPSCALING,
+     "Upscaling",
+     "Renders the world smaller and builds the full size image from several frames. Replaces MSAA, which stays off while it's on.",
+     GRAPHICS_MENU_NO_DEVICE,
+     {"Off", "FSR"},
+     {"The world at the screen's size, with MSAA if it's on.",
+      "AMD FidelityFX Super Resolution: faster, and its own anti-aliasing. The HUD stays sharp."}},
+    {EXTRA_SETTING_UPSCALE_QUALITY,
+     "Quality",
+     "How much smaller the world is rendered.",
+     GRAPHICS_MENU_NO_DEVICE,
+     {"Native AA", "Quality", "Balanced", "Performance", "Ultra Performance"},
+     {"At the screen's size, FSR only smooths the edges.", "At 67% of the screen's size.", "At 59% of the screen's size.",
+      "At half the screen's size.", "At a third of the screen's size."}},
+    {EXTRA_SETTING_FSR_VERSION,
+     "FSR Version",
+     "Which FSR does the upscaling.",
+     GRAPHICS_MENU_NO_DEVICE,
+     {},
+     {},
+     UpscalerGetVersionName},
+    {EXTRA_SETTING_FRAME_GENERATION,
+     "Frame Generation",
+     "Shows a generated frame between each two rendered ones, for smoother motion. Adds input latency, not recommended "
+     "for competitive play.",
+     GRAPHICS_MENU_NO_DEVICE,
+     {"Off", "On"},
+     {"Only the rendered frames.", "AMD FidelityFX frame generation: about twice the frames shown."}},
+};
+
+static bool IsUpscalingShown()
+{
+    return CExtraSettings::IsAvailable(EXTRA_SETTING_UPSCALING);
+}
+#endif
+
 static const struct
 {
     const char* pName;
     const sGraphicsSetting* pSettings;
     int32 numSettings;
+    bool (*pIsShown)();
 } aGroups[] = {
     {"Ray Tracing", aRayTracing, (int32)IM_ARRAYSIZE(aRayTracing)},
     {"Reflections", aReflections, (int32)IM_ARRAYSIZE(aReflections)},
     {"Weather", aWeather, (int32)IM_ARRAYSIZE(aWeather)},
     {"Detail", aDetail, (int32)IM_ARRAYSIZE(aDetail)},
     {"Camera", aCamera, (int32)IM_ARRAYSIZE(aCamera)},
+#ifdef USE_AMD_FSR
+    {"Upscaling", aUpscaling, (int32)IM_ARRAYSIZE(aUpscaling), IsUpscalingShown},
+#endif
     {"Performance", aPerformance, (int32)IM_ARRAYSIZE(aPerformance)},
 };
 
@@ -117,6 +162,11 @@ static int32 GetRequirement(int32 setting)
             return EXTRA_SETTING_RAY_TRACING;
         case EXTRA_SETTING_VOLUMETRIC_LIGHTS:
             return EXTRA_SETTING_RT_LIGHTS;
+#ifdef USE_AMD_FSR
+        case EXTRA_SETTING_UPSCALE_QUALITY:
+        case EXTRA_SETTING_FSR_VERSION:
+            return EXTRA_SETTING_UPSCALING;
+#endif
     }
     return -1;
 }
@@ -145,6 +195,28 @@ static int32 GetMissingRequirement(int32 setting)
     return -1;
 }
 
+// why an available setting can't be changed now, NULL if it can
+static const char* GetLocked(int32 setting)
+{
+#ifdef USE_AMD_FSR
+    if (setting == EXTRA_SETTING_FRAME_GENERATION && CExtraSettings::Get(EXTRA_SETTING_UPSCALING) == 0)
+        return "Needs Upscaling set to FSR.";
+    if (setting == EXTRA_SETTING_REFLEX && rw::vk::frameGenActive())
+        return "Off while Frame Generation is on, they don't work together.";
+#endif
+    return NULL;
+}
+
+// no row while it isn't available
+static bool IsHiddenUnavailable(const sGraphicsSetting& setting)
+{
+#ifdef USE_AMD_FSR
+    if (setting.setting == EXTRA_SETTING_FRAME_GENERATION)
+        return true;
+#endif
+    return setting.pGetValueName != NULL;
+}
+
 // NULL if it can be picked
 static const char* GetValueUnavailable(int32 setting, int32 value)
 {
@@ -162,27 +234,39 @@ static const char* GetValueUnavailable(int32 setting, int32 value)
 }
 
 // the row's tooltip, over its name and its value
-static void RowTooltip(const sGraphicsSetting& setting, bool bAvailable, int32 missing)
+static void RowTooltip(const sGraphicsSetting& setting, bool bAvailable, int32 missing, const char* pLocked)
 {
     if (!ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
         return;
     if (!bAvailable)
         ImGui::SetTooltip("%s", setting.pUnavailable);
+    else if (pLocked)
+        ImGui::SetTooltip("%s\n%s", setting.pTooltip, pLocked);
     else if (missing >= 0)
         ImGui::SetTooltip("%s\nNo effect with %s off.", setting.pTooltip, GetName(missing));
     else
         ImGui::SetTooltip("%s", setting.pTooltip);
 }
 
+static const char* GetValueName(const sGraphicsSetting& setting, int32 value)
+{
+    if (setting.pGetValueName)
+        return setting.pGetValueName(value);
+    return value < GRAPHICS_MENU_MAX_VALUES && setting.apValues[value] ? setting.apValues[value] : "";
+}
+
 static void DrawSetting(const sGraphicsSetting& setting)
 {
     bool bAvailable = CExtraSettings::IsAvailable(setting.setting);
+    if (!bAvailable && IsHiddenUnavailable(setting))
+        return;
     int32 missing = GetMissingRequirement(setting.setting);
     int32 value = CExtraSettings::Get(setting.setting);
+    const char* pLocked = GetLocked(setting.setting);
 
     ImGui::TableNextRow();
     ImGui::PushID(setting.setting);
-    ImGui::BeginDisabled(!bAvailable);
+    ImGui::BeginDisabled(!bAvailable || pLocked != NULL);
 
     ImGui::TableNextColumn();
     ImGui::AlignTextToFramePadding();
@@ -190,32 +274,37 @@ static void DrawSetting(const sGraphicsSetting& setting)
         ImGui::TextDisabled("%s", setting.pName);
     else
         ImGui::TextUnformatted(setting.pName);
-    RowTooltip(setting, bAvailable, missing);
+    RowTooltip(setting, bAvailable, missing, pLocked);
 
     ImGui::TableNextColumn();
-    if (!setting.apValues[0])
+    if (!setting.apValues[0] && !setting.pGetValueName)
     {
         bool bOn = value != 0;
         if (ImGui::Checkbox("##value", &bOn))
             CExtraSettings::Set(setting.setting, bOn ? 1 : 0);
-        RowTooltip(setting, bAvailable, missing);
+        RowTooltip(setting, bAvailable, missing, pLocked);
     }
     else
     {
         ImGui::SetNextItemWidth(-FLT_MIN);
-        bool bListOpen = ImGui::BeginCombo("##value", setting.apValues[value]);
-        RowTooltip(setting, bAvailable, missing);
+        bool bListOpen = ImGui::BeginCombo("##value", GetValueName(setting, value));
+        RowTooltip(setting, bAvailable, missing, pLocked);
         if (bListOpen)
         {
-            int32 numValues = SDL_min(CExtraSettings::GetNumValues(setting.setting), GRAPHICS_MENU_MAX_VALUES);
+            int32 numValues = CExtraSettings::GetNumValues(setting.setting);
+            if (!setting.pGetValueName)
+                numValues = SDL_min(numValues, GRAPHICS_MENU_MAX_VALUES);
             for (int32 i = 0; i < numValues; i++)
             {
                 const char* pValueUnavailable = GetValueUnavailable(setting.setting, i);
                 ImGui::BeginDisabled(pValueUnavailable != NULL);
-                if (ImGui::Selectable(setting.apValues[i], i == value))
+                ImGui::PushID(i);
+                if (ImGui::Selectable(GetValueName(setting, i), i == value))
                     CExtraSettings::Set(setting.setting, i);
+                ImGui::PopID();
                 ImGui::EndDisabled();
-                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && setting.apValueTooltips[i])
+                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && i < GRAPHICS_MENU_MAX_VALUES &&
+                    setting.apValueTooltips[i])
                 {
                     if (pValueUnavailable)
                         ImGui::SetTooltip("%s\n%s", setting.apValueTooltips[i], pValueUnavailable);
@@ -363,6 +452,18 @@ static const sGraphicsMultiplier aWaterMultipliers[] = {
      "Needs Rain Effects on."},
 };
 
+#ifdef USE_AMD_FSR
+static bool IsUpscalingOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_UPSCALING) != 0;
+}
+
+static const sGraphicsMultiplier aUpscalingMultipliers[] = {
+    {EXTRA_MULT_FSR_SHARPNESS, "FSR Sharpness", "How much FSR sharpens what it upscales. 0 for none.", IsUpscalingOn,
+     "Needs Upscaling set to FSR."},
+};
+#endif
+
 static const sGraphicsMultiplier aDetailMultipliers[] = {
     {EXTRA_MULT_VEGETATION_SWAY, "Vegetation Sway", "How much trees and plants sway in the wind.", IsVegetationWindOn,
      "Needs Vegetation Wind on."},
@@ -373,6 +474,7 @@ static const struct
     const char* pName;
     const sGraphicsMultiplier* pMultipliers;
     int32 numMultipliers;
+    bool (*pIsShown)();
 } aMultiplierGroups[] = {
     {"Sky", aSkyMultipliers, (int32)IM_ARRAYSIZE(aSkyMultipliers)},
     {"Shadows", aShadowMultipliers, (int32)IM_ARRAYSIZE(aShadowMultipliers)},
@@ -380,6 +482,9 @@ static const struct
     {"Lights", aLightMultipliers, (int32)IM_ARRAYSIZE(aLightMultipliers)},
     {"Rain and Water", aWaterMultipliers, (int32)IM_ARRAYSIZE(aWaterMultipliers)},
     {"Detail", aDetailMultipliers, (int32)IM_ARRAYSIZE(aDetailMultipliers)},
+#ifdef USE_AMD_FSR
+    {"Upscaling", aUpscalingMultipliers, (int32)IM_ARRAYSIZE(aUpscalingMultipliers), IsUpscalingShown},
+#endif
 };
 
 static void DrawMultiplier(const sGraphicsMultiplier& entry)
@@ -438,6 +543,8 @@ void CGraphicsMenu::Draw(bool* pbOpen)
 
         for (const auto& group : aGroups)
         {
+            if (group.pIsShown && !group.pIsShown())
+                continue;
             if (!ImGui::CollapsingHeader(group.pName, ImGuiTreeNodeFlags_DefaultOpen))
                 continue;
             if (!ImGui::BeginTable(group.pName, 2, ImGuiTableFlags_RowBg))
@@ -453,6 +560,8 @@ void CGraphicsMenu::Draw(bool* pbOpen)
         {
             for (const auto& group : aMultiplierGroups)
             {
+                if (group.pIsShown && !group.pIsShown())
+                    continue;
                 ImGui::SeparatorText(group.pName);
                 if (!ImGui::BeginTable(group.pName, 2, ImGuiTableFlags_RowBg))
                     continue;

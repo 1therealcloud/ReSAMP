@@ -6,6 +6,8 @@
 #include "pntess.glsl"
 
 layout(vertices = 3) out;
+#define MOTION_TESC
+#include "motion.glsl"
 
 layout(location = 0) in vec4 v_color[];
 layout(location = 1) in vec2 v_tex0[];
@@ -31,6 +33,7 @@ main(void)
 	t_spec[gl_InvocationID] = v_spec[gl_InvocationID];
 	t_worldPos[gl_InvocationID] = v_worldPos[gl_InvocationID];
 	t_worldNormal[gl_InvocationID] = v_worldNormal[gl_InvocationID];
+	DoMotion();
 	if(gl_InvocationID == 0){
 		vec3 p[PN_PATCH_SIZE], n[PN_PATCH_SIZE], h[3];
 		for(int j = 0; j < PN_PATCH_SIZE; j++){

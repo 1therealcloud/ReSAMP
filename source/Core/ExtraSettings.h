@@ -22,6 +22,12 @@ enum eExtraSetting
     EXTRA_SETTING_VEGETATION_WIND,   // the wind plugin's swaying of the models: off, on
     EXTRA_SETTING_SPEED_BLUR,        // SpeedFX at the player vehicle's speed: off, on
     EXTRA_SETTING_NITRO_BLUR,        // SpeedFX with the nos boost: off, on
+#ifdef USE_AMD_FSR
+    EXTRA_SETTING_UPSCALING,       // amd fsr over the scene, replaces msaa: off, on
+    EXTRA_SETTING_UPSCALE_QUALITY, // its render size: rw::vk::UpscaleQuality
+    EXTRA_SETTING_FSR_VERSION,     // 0 the newest, else 1 + rw::vk::upscaleGetVersions's index
+    EXTRA_SETTING_FRAME_GENERATION, // amd fsr frame generation, with the upscaling: off, on
+#endif
     NUM_EXTRA_SETTINGS,
 };
 
@@ -67,6 +73,9 @@ enum eExtraMultiplier
     EXTRA_MULT_RAIN_RIPPLES,
     EXTRA_MULT_RAIN_SPLASHES,
     EXTRA_MULT_VEGETATION_SWAY,
+#ifdef USE_AMD_FSR
+    EXTRA_MULT_FSR_SHARPNESS, // twice fsr's sharpness
+#endif
     NUM_EXTRA_MULTIPLIERS,
 };
 

@@ -3,6 +3,7 @@
 
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Renderer/RealSkybox.h"
+#include "../Renderer/Upscaler.h"
 #include "../RwStuff/TexDb.h"
 #include "../platform/platform.h"
 #include "../win/osw.h"
@@ -35,6 +36,12 @@ static const struct
     {"graphics", "vegetationwind", 2, 1},
     {"graphics", "speedblur", 2, 1},
     {"graphics", "nitroblur", 2, 1},
+#ifdef USE_AMD_FSR
+    {"graphics", "upscaling", 2, 0},
+    {"graphics", "upscalequality", 5, rw::vk::UPSCALE_QUALITY},
+    {"graphics", "fsrversion", 1 + rw::vk::UPSCALE_MAX_VERSIONS, 0},
+    {"graphics", "framegeneration", 2, 0},
+#endif
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -69,6 +76,9 @@ static const struct
     {"rainripples", 0.0f, 2.0f},
     {"rainsplashes", 0.0f, 3.0f},
     {"vegetationsway", 0.0f, 3.0f},
+#ifdef USE_AMD_FSR
+    {"fsrsharpness", 0.0f, 2.0f},
+#endif
 };
 
 static float s_afMultipliers[NUM_EXTRA_MULTIPLIERS];
@@ -147,6 +157,10 @@ int32 CExtraSettings::GetNumValues(int32 setting)
     if (setting == EXTRA_SETTING_REFLECTIONS && !rw::vk::rtSupported())
         return aSettingInfo[setting].numValues - 1;
 #endif
+#ifdef USE_AMD_FSR
+    if (setting == EXTRA_SETTING_FSR_VERSION)
+        return UpscalerGetNumVersions();
+#endif
     return aSettingInfo[setting].numValues;
 }
 
@@ -194,6 +208,15 @@ bool CExtraSettings::IsAvailable(int32 setting)
 #endif
         case EXTRA_SETTING_TEXTURE_VARIATION:
             return IsTexDbLoaded();
+#ifdef USE_AMD_FSR
+        case EXTRA_SETTING_UPSCALING:
+        case EXTRA_SETTING_UPSCALE_QUALITY:
+            return rw::vk::upscaleSupported() != 0;
+        case EXTRA_SETTING_FSR_VERSION:
+            return rw::vk::upscaleSupported() && UpscalerGetNumVersions() > 2;
+        case EXTRA_SETTING_FRAME_GENERATION:
+            return rw::vk::upscaleSupported() && rw::vk::frameGenSupported();
+#endif
     }
     return true;
 }
@@ -202,6 +225,11 @@ bool CExtraSettings::IsValueAvailable(int32 setting, int32 value)
 {
     if (setting == EXTRA_SETTING_AO && value == AO_MODE_RTAO)
         return Get(EXTRA_SETTING_RAY_TRACING) != 0;
+#ifdef USE_AMD_FSR
+    // a version that's gone is the newest
+    if (setting == EXTRA_SETTING_FSR_VERSION)
+        return value < UpscalerGetNumVersions();
+#endif
     if (setting == EXTRA_SETTING_CLOUDS)
     {
         if (value == SKY_REAL_SKYBOX)

@@ -11,6 +11,7 @@
 #include "../Network/vehiclepool.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/MotionVectors.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/StreamingUtil.h"
 #include "../Vehicles/Vehicle.h"
@@ -223,6 +224,11 @@ void cmdCameraTargetLabels(char*)
     g_bCameraTargetLabels = !g_bCameraTargetLabels;
 }
 
+static void cmdMotionDebug(char*)
+{
+    MotionVectorsSetDebug(!MotionVectorsGetDebug());
+}
+
 void cmdToggleObjectLight(char*)
 {
     g_bObjectLighting = !g_bObjectLighting;
@@ -346,5 +352,6 @@ void SetupCommands()
     pCmdWindow->AddCommand("cmpstat", cmdCmpStat);
     pCmdWindow->AddCommand("dl", cmdDebugLabels);
     pCmdWindow->AddCommand("ctd", cmdCameraTargetLabels);
+    pCmdWindow->AddCommand("mvdebug", cmdMotionDebug);
     pCmdWindow->AddCommand("audiomsg", cmdAudioMsg);
 }

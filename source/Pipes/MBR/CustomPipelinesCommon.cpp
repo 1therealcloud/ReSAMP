@@ -324,6 +324,10 @@ static void SetWindParams(rw::Atomic* pAtomic)
     float params[4];
     GetWindParams(pAtomic, pCamera ? &pCamera->getFrame()->getLTM()->pos : NULL, params);
     rwpipe::setUniform(u_pipeWind, params);
+#ifdef RW_VULKAN
+    // the sway's last frame, for the motion vectors
+    rw::vk::setMotionParams(params);
+#endif
 }
 
 static bool IsAtomicSwaying(rw::Atomic* pAtomic)

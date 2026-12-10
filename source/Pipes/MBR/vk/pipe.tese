@@ -5,6 +5,8 @@
 #include "pipe.glsl"
 #include "header_ubo.glsl"
 #include "pntess.glsl"
+#define MOTION_TESE
+#include "motion.glsl"
 
 layout(triangles, fractional_odd_spacing, ccw) in;
 
@@ -35,6 +37,7 @@ main(void)
 	v_worldNormal = t_worldNormal[0]*w.x + t_worldNormal[1]*w.y + t_worldNormal[2]*w.z;
 	v_worldPos = PnPosition(t_worldPos[0], t_worldPos[1], t_worldPos[2], pn_h, w);
 	precise vec4 clip = u_proj * u_view * vec4(v_worldPos, 1.0);
+	DoMotion(w, t_worldPos[0]*w.x + t_worldPos[1]*w.y + t_worldPos[2]*w.z, v_worldPos);
 	v_fog = PnFog(clip.w);
 	gl_Position = PnVulkanClip(clip);
 }

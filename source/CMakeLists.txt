@@ -249,6 +249,8 @@ add_executable(gta_sa WIN32
 	Renderer/font.cpp
 	Renderer/glass.cpp
 	Renderer/mblur.cpp
+	Renderer/MotionVectors.cpp
+	Renderer/Upscaler.cpp
 	Renderer/occlusion.cpp
 	Renderer/PointLights.cpp
 	Renderer/PostEffects.cpp
@@ -378,6 +380,14 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile Tracy::TracyClient imgui)
+
+# dlls librw loads at runtime (amd fsr's), next to the exe
+get_target_property(librw_runtime_files librw LIBRW_RUNTIME_FILES)
+if(librw_runtime_files)
+	add_custom_command(TARGET gta_sa POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${librw_runtime_files} $<TARGET_FILE_DIR:gta_sa>
+		VERBATIM)
+endif()
 
 if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_ CURL_STATICLIB)

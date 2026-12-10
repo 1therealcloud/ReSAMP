@@ -21,6 +21,10 @@
 #include "../Renderer/RealSkybox.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/MotionVectors.h"
+#ifdef USE_AMD_FSR
+#include "../Renderer/Upscaler.h"
+#endif
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/RtShadows.h"
@@ -341,6 +345,11 @@ void RenderScene()
 
     CPlantMgr::Render();
 
+#ifdef USE_AMD_FSR
+    // what's drawn from here is blended, the reactive mask is its difference to this
+    UpscalerSceneOpaque();
+#endif
+
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
@@ -411,6 +420,12 @@ void RenderEffects()
 
     // the scene the cars reflect next frame, not graded or blurred twice
     CustomPipeTakeSceneCopy();
+
+    MotionVectorsResolve();
+
+#ifdef USE_AMD_FSR
+    UpscalerUpscale();
+#endif
 
     CPostEffects::Render();
 }
@@ -609,6 +624,12 @@ void Idle(void* param)
         RtShadowsBuild();
 #endif
 
+#ifdef USE_AMD_FSR
+        // before the motion update, its jitter is for the render size
+        UpscalerUpdate();
+#endif
+        MotionVectorsUpdate();
+
         if (CWeather::LightningFlash)
         {
             CTimeCycle::SetFogRed(255);
@@ -644,6 +665,11 @@ void Idle(void* param)
 
         TheCamera.RenderMotionBlur();
 
+        MotionVectorsRenderDebug();
+
+#ifdef USE_AMD_FSR
+        UpscalerHudless();
+#endif
         Render2dStuff();
     }
     else
