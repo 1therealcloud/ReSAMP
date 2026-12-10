@@ -23,7 +23,8 @@ static const struct
     {"graphics", "ao", 2, 0},
     {"graphics", "rtlights", 2, 0},
     {"graphics", "clouds", 3, 0},
-    {"graphics", "reflections", 3, 1},
+    {"graphics", "reflections", 3, 0},
+    {"graphics", "grass", 2, 0},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];

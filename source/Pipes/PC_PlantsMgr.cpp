@@ -7,6 +7,7 @@
 #include "../Collision/Collision.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
+#include "../Core/ExtraSettings.h"
 #include "../Core/General.h"
 #include "../Core/Placeable.h"
 #include "../Core/PtrList.h"
@@ -130,6 +131,10 @@ bool CPlantMgr::PreUpdateOnceForNewCameraPos(const CVector& newCameraPos)
 
 bool CPlantMgr::Update(const CVector& cameraPos)
 {
+    // the grass is an extra setting, off by default
+    if (!CExtraSettings::Get(EXTRA_SETTING_GRASS))
+        return true;
+
     static uint8 nUpdateEntCache = 0;
     static uint8 nLocTriSkipCounter = 0;
     float bending;
@@ -212,7 +217,7 @@ static bool _IsLocTriVisible(CPlantLocTri* pLocTri)
 
 void CPlantMgr::Render()
 {
-    if (g_fx.GetFxQuality() == FX_QUALITY_LOW)
+    if (g_fx.GetFxQuality() == FX_QUALITY_LOW || !CExtraSettings::Get(EXTRA_SETTING_GRASS))
         return;
 
     // deviation: the alpha test is put back as it was, not left at greater-equal 0

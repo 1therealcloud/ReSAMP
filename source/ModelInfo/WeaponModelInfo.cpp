@@ -1,5 +1,7 @@
 #include "WeaponModelInfo.h"
 
+#include "../Pipes/CarFXRenderer.h"
+#include "../Pipes/CustomBuildingRenderer.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Vehicle.h"
@@ -11,9 +13,29 @@ void CWeaponModelInfo::Init()
     m_weaponInfo = WEAPONTYPE_UNARMED;
 }
 
+// the env mapped ones with no pipeline of their own (the jetpack) are drawn as cars are, so they get their reflections
+static rw::Atomic* SetEnvMapAtomicPipeCB(rw::Atomic* pAtomic, void* data)
+{
+    if (CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic) || CCarFXRenderer::IsCCPCPipelineAttached(pAtomic))
+        return pAtomic;
+
+    rw::Geometry* pGeom = pAtomic->geometry;
+    for (rw::int32 i = 0; i < pGeom->matList.numMaterials; i++)
+    {
+        if (rw::MatFX::getEffects(pGeom->matList.materials[i]) == rw::MatFX::ENVMAP)
+        {
+            CCarFXRenderer::CustomCarPipeAtomicSetup(pAtomic);
+            break;
+        }
+    }
+
+    return pAtomic;
+}
+
 void CWeaponModelInfo::SetClump(rw::Clump* pClump)
 {
     CClumpModelInfo::SetClump(pClump);
+    FORLIST(lnk, pClump->atomics) if (!SetEnvMapAtomicPipeCB(rw::Atomic::fromClump(lnk), NULL)) break;
     FORLIST(lnk, pClump->atomics) if (!SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderWeaponCB)) break;
 
     rw::Frame* pFlashFrame = GetFrameFromName(pClump, "gunflash");

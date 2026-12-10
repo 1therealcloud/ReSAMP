@@ -14,6 +14,7 @@ enum eExtraSetting
     EXTRA_SETTING_CLOUDS,      // the volumetric cloud layer: off, low, high
     EXTRA_SETTING_REFLECTIONS, // reflections: off (the env maps), screen space (the cars'), ray traced (the cars', the
                                // buildings' glass and the wet ground's), with ray tracing, else as screen space
+    EXTRA_SETTING_GRASS,       // the grass the plant manager scatters over the ground: off, on
     NUM_EXTRA_SETTINGS,
 };
 

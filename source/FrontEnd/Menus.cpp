@@ -237,7 +237,7 @@ sMenuScreen aScreens[] = {
     // 22: extra graphics settings, CExtraGraphicsMenu has their texts and does their entries
     {"EG_FHH",
      SCR_OPTIONS,
-     6,
+     7,
      {
          {MENUOPT_EXTRA_OPTION, "EG_FRFX", TI_OPTION, SCR_EXTRA_GRAPHICS, 0, 57, 100, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_EXTRA_OPTION, "EG_FRT", TI_OPTION, SCR_EXTRA_GRAPHICS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
@@ -245,6 +245,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_EXTRA_OPTION, "EG_FRTL", TI_OPTION, SCR_EXTRA_GRAPHICS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_EXTRA_OPTION, "EG_FCLD", TI_OPTION, SCR_EXTRA_GRAPHICS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_EXTRA_OPTION, "EG_FRFL", TI_OPTION, SCR_EXTRA_GRAPHICS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_EXTRA_OPTION, "EG_FGRS", TI_OPTION, SCR_EXTRA_GRAPHICS, 0, 0, 0, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_OPTIONS, 0, 490, 380, {MENU_ALIGN_LEFT, 0}},
      }},
 };
