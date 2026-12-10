@@ -17,6 +17,8 @@ static struct
 } MenuTexts[] = {
     {"EG_FEO", "Extra Graphics Settings"},
     {"EG_FHH", "Extra Graphics"},
+    {"EG_FHM", "More Extra Graphics"},
+    {"EG_FMOR", "More..."},
     {"EG_OFF", "OFF"},
     {"EG_ON", "ON"},
     {"EG_BST", "ON + BOOST"},
@@ -32,6 +34,9 @@ static struct
     {"EG_FCLD", "Volumetric Clouds"},
     {"EG_FRFL", "Reflections"},
     {"EG_FGRS", "Grass"},
+    {"EG_FVOL", "Volumetric Lights"},
+    {"EG_FTES", "Tessellation"},
+    {"EG_FRAN", "Rain Effects"},
     // helper texts
     {"EG_HRFX", "Lowers input latency. Boost keeps the GPU's clocks up."},
     {"EG_HRT", "Ray traced shadows from the sun and the moon."},
@@ -39,8 +44,11 @@ static struct
     {"EG_HNA", "Not available: needs an NVIDIA GPU and driver~n~with Vulkan Reflex."},
     {"EG_HRTL", "Street lamps, headlights and explosions light~n~what they reach. With Ray Tracing on."},
     {"EG_HCLD", "Clouds with depth and light that drift with the wind,~n~more of them the cloudier the weather."},
-    {"EG_HRFL", "Cars reflect what's around them, the cleaner~n~the more. Ray traced: glass and wet roads too."},
+    {"EG_HRFL", "Cars reflect what's around them, the cleaner~n~the more. Ray traced: glass, water, wet ground."},
     {"EG_HGRS", "Grass on the ground, swaying in the wind."},
+    {"EG_HVOL", "Street lamps and headlights glow in the fog~n~and the rain. With Ray Traced Lights on."},
+    {"EG_HTES", "Rounder cars, wheels and people up close."},
+    {"EG_HRAN", "Splashes, rings in the puddles and rain~n~glinting in the lamps and headlights."},
     {"EG_HNRT", "Not available: needs a GPU with Vulkan ray queries."},
     {"EG_HNAO", "Not available on this GPU."},
 };
@@ -62,6 +70,9 @@ static const struct
     {"EG_FCLD", EXTRA_SETTING_CLOUDS, {"EG_OFF", "EG_LOW", "EG_HIGH"}, "EG_HCLD", "EG_HNAO"},
     {"EG_FRFL", EXTRA_SETTING_REFLECTIONS, {"EG_OFF", "EG_SSR", "EG_RT"}, "EG_HRFL", "EG_HNAO"},
     {"EG_FGRS", EXTRA_SETTING_GRASS, {"EG_OFF", "EG_ON"}, "EG_HGRS", "EG_HNAO"},
+    {"EG_FVOL", EXTRA_SETTING_VOLUMETRIC_LIGHTS, {"EG_OFF", "EG_ON"}, "EG_HVOL", "EG_HNRT"},
+    {"EG_FTES", EXTRA_SETTING_TESSELLATION, {"EG_OFF", "EG_ON"}, "EG_HTES", "EG_HNAO"},
+    {"EG_FRAN", EXTRA_SETTING_RAIN_EFFECTS, {"EG_OFF", "EG_ON"}, "EG_HRAN", "EG_HNAO"},
 };
 
 static char s_helperKey[MENU_TEXT_KEY_LENGTH];

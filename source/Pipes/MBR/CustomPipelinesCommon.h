@@ -94,6 +94,8 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
 rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*));
 // moves the wind's noise along with the weather's wind, once a frame
 void CustomPipeUpdateWind();
+// the pn triangles of the tessellation setting near the main camera, the cars' and the peds', once a frame
+void CustomPipeUpdateTessellation();
 // the u_pipeWind an atomic is drawn with seen from camPos, false if it doesn't sway (the rt shadows sway it too)
 bool CustomPipeGetWindParams(rw::Atomic* pAtomic, const rw::V3d& camPos, float* pParams);
 // the material's matfx environment map texture

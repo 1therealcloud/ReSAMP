@@ -285,11 +285,17 @@ void RenderScene()
 
     CRenderer::RenderRoads();
 
-    RtReflectionsRenderWet();
-
     CCoronas::RenderReflections();
 
-    CRenderer::RenderEverythingBarRoads();
+    // the ray traced wet surfaces go over the opaque world, the peds are drawn after them and stay dry, as does
+    // what's sorted: the vehicles (their paint is glossier instead), what's fading and what's see through
+    bool bWet = IsRtWetActive();
+    CRenderer::RenderEverythingBarRoads(bWet);
+    if (bWet)
+    {
+        RtReflectionsRenderWet();
+        CRenderer::RenderDeferredPeds();
+    }
 
     g_breakMan.Render(false);
 
@@ -540,6 +546,7 @@ void Idle(void* param)
     CModLoader::Process();
 
     CustomPipeUpdateWind();
+    CustomPipeUpdateTessellation();
 
     CSprite2d::InitPerFrame();
     CFont::InitPerFrame();

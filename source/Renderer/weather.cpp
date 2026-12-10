@@ -6,6 +6,7 @@
 #include "../Collision/Collision.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
+#include "../Core/ExtraSettings.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -28,6 +29,7 @@
 #include "pointlights.h"
 #include "specialfx.h"
 #include "zonecull.h"
+#include <tracy/Tracy.hpp>
 
 
 #include <new>
@@ -95,6 +97,79 @@ static const uint32 RT_LIGHTNING_AFTERGLOW_TIME = 120;
 // the lightning flashed in the last update, where it was
 static bool s_bRtLightningLit;
 static CVector s_vecRtLightning;
+
+// the extra settings' Rain Effects: more splashes near the camera on the ground under them, the rain streaks lit by
+// the lights near them, and more streaks round those lights that glint in them. near splashes: the ground tests per
+// 30 Hz tick at full rain, the splashes round each and how far they scatter from it, how far from the camera in front
+// of it they are and the half angle (radians) off the view, how far over the camera a test starts and under it it
+// ends, and how much the ground must face up
+static const float RAIN_FX_SPLASH_TESTS = 4.0f;
+static const int32 RAIN_FX_SPLASHES_PER_TEST = 6;
+static const float RAIN_FX_SPLASH_SCATTER = 1.5f;
+static const float RAIN_FX_SPLASH_NEAR = 1.5f;
+static const float RAIN_FX_SPLASH_FAR = 16.0f;
+static const float RAIN_FX_SPLASH_VIEW_ANGLE = 1.0f;
+static const float RAIN_FX_SPLASH_TEST_HEIGHT = 30.0f;
+static const float RAIN_FX_SPLASH_TEST_DEPTH = 30.0f;
+static const float RAIN_FX_SPLASH_MIN_UP = 0.7f;
+// the lit streaks' lights: the nearest point lights and headlights within RAIN_LIT_LIGHT_DIST of the camera that the
+// rain reaches (nothing within RAIN_LIT_COVER_HEIGHT over them), the dimmest colour that counts
+static const int32 RAIN_LIT_MAX_LIGHTS = 6;
+static const float RAIN_LIT_LIGHT_DIST = 35.0f;
+static const float RAIN_LIT_COVER_HEIGHT = 30.0f;
+static const float RAIN_LIT_MIN_COLOUR = 0.05f;
+// a headlight's (a directional light's) cone: dark outside the first cosine, full inside the second
+static const float RAIN_LIT_SPOT_COS_LOW = 0.8f;
+static const float RAIN_LIT_SPOT_COS_HIGH = 0.95f;
+// how bright a light's colour lights them, and how much brighter the original streaks get in full light
+static const float RAIN_LIT_GAIN = 2.0f;
+static const float RAIN_LIT_STREAK_BOOST = 2.0f;
+// the streaks round the lights: how many, how fast they fall (m/s), how fast the wind blows them, how long they are,
+// how bright at full rain and light (alpha), how long they fade in over (s), and how little light they go out at
+static const int32 RAIN_LIT_NUM_STREAKS = 160;
+static const float RAIN_LIT_FALL_SPEED = 9.0f;
+static const float RAIN_LIT_WIND_SPEED = 4.0f;
+static const float RAIN_LIT_LENGTH = 0.4f;
+static const float RAIN_LIT_ALPHA = 200.0f;
+static const float RAIN_LIT_FADE_IN = 0.15f;
+static const float RAIN_LIT_MIN_LIGHT = 0.02f;
+// CurrentRainParticleStrength at full rain in the clear (RenderRainStreaks' Rain * 110)
+static const float RAIN_LIT_FULL_STRENGTH = 110.0f;
+// where they start round a point light: how far to the sides at most and by its range, how far over it and how far
+// under it they fall, by that spread. round a headlight: how far along it, to its sides by that, over and under it,
+// and how far under it they fall
+static const float RAIN_LIT_POINT_SPREAD = 3.5f;
+static const float RAIN_LIT_POINT_RANGE_SHARE = 0.6f;
+static const float RAIN_LIT_POINT_ABOVE = 1.0f;
+static const float RAIN_LIT_POINT_FALL = 1.5f;
+static const float RAIN_LIT_SPOT_NEAR = 2.5f;
+static const float RAIN_LIT_SPOT_FAR = 14.0f;
+static const float RAIN_LIT_SPOT_SIDE = 0.3f;
+static const float RAIN_LIT_SPOT_ABOVE = 1.8f;
+static const float RAIN_LIT_SPOT_BELOW = 0.4f;
+static const float RAIN_LIT_SPOT_FALL = 1.0f;
+
+// a light the streaks are lit by, this frame's
+struct CRainLight
+{
+    CVector vecPos;
+    CVector vecDir;
+    float fRange;
+    float fColour[3];
+    bool bDirectional;
+};
+static CRainLight s_aRainLights[RAIN_LIT_MAX_LIGHTS];
+static int32 s_nRainLights;
+
+// a streak round the lights, falling till it's under fFloor
+struct CRainLitStreak
+{
+    CVector vecPos;
+    float fFloor;
+    float fAge;
+    bool bLive;
+};
+static CRainLitStreak s_aRainLitStreaks[RAIN_LIT_NUM_STREAKS];
 
 // Each region's weather (WEATHER_* types) for each hour of the cycle
 int8 WeatherTypesListDefault[WEATHER_LIST_LENGTH] = {
@@ -598,6 +673,244 @@ void CWeather::AddSandStormParticles()
     }
 }
 
+// Rain Effects: splashes on the ground in front of the camera, a few round each test of where it is. the first thing
+// a test meets from above is what the rain falls on, a roof over the camera has them
+static void AddNearRainSplashes()
+{
+    ZoneScopedN("AddNearRainSplashes");
+    const CVector& vecCam = TheCamera.GetPosition();
+    CVector vecAhead = TheCamera.GetMatrix().GetForward();
+    vecAhead.z = 0.0f;
+    float fLength = vecAhead.Magnitude();
+    if (fLength < 0.01f)
+        vecAhead = CVector(0.0f, 1.0f, 0.0f);
+    else
+        vecAhead /= fLength;
+
+    FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
+    rw::V3d zeroVec = {0.0f, 0.0f, 0.0f};
+    int32 nTests = (int32)(CWeather::Rain * RAIN_FX_SPLASH_TESTS + 0.5f);
+    for (int32 i = 0; i < nTests; i++)
+    {
+        float fAngle = CGeneral::GetRandomNumberInRange(-RAIN_FX_SPLASH_VIEW_ANGLE, RAIN_FX_SPLASH_VIEW_ANGLE);
+        float fDist = CGeneral::GetRandomNumberInRange(RAIN_FX_SPLASH_NEAR, RAIN_FX_SPLASH_FAR);
+        float fSin = CMaths::Sin(fAngle);
+        float fCos = CMaths::Cos(fAngle);
+        CVector vecTest(vecCam.x + (vecAhead.x * fCos - vecAhead.y * fSin) * fDist, vecCam.y + (vecAhead.x * fSin + vecAhead.y * fCos) * fDist,
+                        vecCam.z + RAIN_FX_SPLASH_TEST_HEIGHT);
+        CColPoint colPoint;
+        CEntity* pEntity;
+        if (!CWorld::ProcessVerticalLine(vecTest, vecCam.z - RAIN_FX_SPLASH_TEST_DEPTH, colPoint, pEntity, true, false, false, false, true, false, NULL))
+            continue;
+        if (colPoint.GetNormal().z < RAIN_FX_SPLASH_MIN_UP)
+            continue;
+        float fGround = colPoint.GetPosition().z + 0.1f;
+        for (int32 j = 0; j < RAIN_FX_SPLASHES_PER_TEST; j++)
+        {
+            CVector vecSplash(vecTest.x + CGeneral::GetRandomNumberInRange(-RAIN_FX_SPLASH_SCATTER, RAIN_FX_SPLASH_SCATTER),
+                              vecTest.y + CGeneral::GetRandomNumberInRange(-RAIN_FX_SPLASH_SCATTER, RAIN_FX_SPLASH_SCATTER), fGround);
+            g_fx.m_fxSysSplash->AddParticle(&vecSplash, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+        }
+    }
+}
+
+static float RainSmoothStep(float fEdge0, float fEdge1, float fValue)
+{
+    float t = (fValue - fEdge0) / (fEdge1 - fEdge0);
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    return t * t * (3.0f - 2.0f * t);
+}
+
+// Rain Effects: this frame's lights for the lit streaks, the nearest point lights and headlights (the vehicles'
+// directional lights) that the rain falls round
+static void FindRainLights()
+{
+    ZoneScopedN("FindRainLights");
+    s_nRainLights = 0;
+    const CVector& vecCam = TheCamera.GetPosition();
+    float aDist[RAIN_LIT_MAX_LIGHTS];
+    for (int32 i = 0; i < CPointLights::NumLights; i++)
+    {
+        const CRegisteredPointLight& light = CPointLights::aLights[i];
+        if (light.Type != CPointLights::PLTYPE_POINTLIGHT && light.Type != CPointLights::PLTYPE_DIRECTIONAL)
+            continue;
+        if (light.Red + light.Green + light.Blue < RAIN_LIT_MIN_COLOUR || light.Range <= 0.0f)
+            continue;
+        float fDist = (light.Coors - vecCam).Magnitude();
+        if (fDist > RAIN_LIT_LIGHT_DIST)
+            continue;
+        // the nearest first
+        int32 nAt = s_nRainLights;
+        while (nAt > 0 && aDist[nAt - 1] > fDist)
+            nAt--;
+        if (nAt >= RAIN_LIT_MAX_LIGHTS)
+            continue;
+        int32 nLast = s_nRainLights < RAIN_LIT_MAX_LIGHTS ? s_nRainLights : RAIN_LIT_MAX_LIGHTS - 1;
+        for (int32 j = nLast; j > nAt; j--)
+        {
+            s_aRainLights[j] = s_aRainLights[j - 1];
+            aDist[j] = aDist[j - 1];
+        }
+        CRainLight& rain = s_aRainLights[nAt];
+        rain.vecPos = light.Coors;
+        rain.vecDir = light.Dir;
+        rain.fRange = light.Range;
+        rain.fColour[0] = light.Red;
+        rain.fColour[1] = light.Green;
+        rain.fColour[2] = light.Blue;
+        rain.bDirectional = light.Type == CPointLights::PLTYPE_DIRECTIONAL;
+        aDist[nAt] = fDist;
+        if (s_nRainLights < RAIN_LIT_MAX_LIGHTS)
+            s_nRainLights++;
+    }
+    // the covered ones go: a roof, a bridge over them keeps the rain off. buildings only, the light's own lamp or
+    // vehicle isn't one
+    int32 nKept = 0;
+    for (int32 i = 0; i < s_nRainLights; i++)
+    {
+        const CRainLight& rain = s_aRainLights[i];
+        if (CWorld::GetIsLineOfSightClear(rain.vecPos, rain.vecPos + CVector(0.0f, 0.0f, RAIN_LIT_COVER_HEIGHT), true, false, false, false, false, false, false))
+            s_aRainLights[nKept++] = rain;
+    }
+    s_nRainLights = nKept;
+}
+
+// how the lights light the rain at vecPos, by their colours
+static CVector GetRainLight(const CVector& vecPos)
+{
+    CVector vecLight(0.0f, 0.0f, 0.0f);
+    for (int32 i = 0; i < s_nRainLights; i++)
+    {
+        const CRainLight& rain = s_aRainLights[i];
+        CVector vecTo = vecPos - rain.vecPos;
+        float fDistSqr = vecTo.MagnitudeSqr();
+        if (fDistSqr >= rain.fRange * rain.fRange)
+            continue;
+        float fDist = CMaths::Sqrt(fDistSqr);
+        float fFade = 1.0f - fDist / rain.fRange;
+        fFade *= fFade;
+        if (rain.bDirectional)
+        {
+            if (fDist < 0.01f)
+                continue;
+            fFade *= RainSmoothStep(RAIN_LIT_SPOT_COS_LOW, RAIN_LIT_SPOT_COS_HIGH, DotProduct(vecTo, rain.vecDir) / fDist);
+        }
+        vecLight.x += rain.fColour[0] * fFade * RAIN_LIT_GAIN;
+        vecLight.y += rain.fColour[1] * fFade * RAIN_LIT_GAIN;
+        vecLight.z += rain.fColour[2] * fFade * RAIN_LIT_GAIN;
+    }
+    return vecLight;
+}
+
+// a streak starts again round a light: in its range round a point light, in front of a headlight
+static void SpawnRainLitStreak(CRainLitStreak& streak, const CRainLight& rain)
+{
+    if (rain.bDirectional)
+    {
+        float fFar = rain.fRange < RAIN_LIT_SPOT_FAR ? rain.fRange : RAIN_LIT_SPOT_FAR;
+        float fAlong = CGeneral::GetRandomNumberInRange(RAIN_LIT_SPOT_NEAR, fFar);
+        CVector vecSide(rain.vecDir.y, -rain.vecDir.x, 0.0f);
+        float fSide = CGeneral::GetRandomNumberInRange(-RAIN_LIT_SPOT_SIDE, RAIN_LIT_SPOT_SIDE) * fAlong;
+        streak.vecPos = rain.vecPos + rain.vecDir * fAlong + vecSide * fSide;
+        streak.vecPos.z = rain.vecPos.z + CGeneral::GetRandomNumberInRange(-RAIN_LIT_SPOT_BELOW, RAIN_LIT_SPOT_ABOVE);
+        streak.fFloor = rain.vecPos.z - RAIN_LIT_SPOT_FALL;
+    }
+    else
+    {
+        float fSpread = rain.fRange * RAIN_LIT_POINT_RANGE_SHARE;
+        if (fSpread > RAIN_LIT_POINT_SPREAD)
+            fSpread = RAIN_LIT_POINT_SPREAD;
+        streak.vecPos.x = rain.vecPos.x + CGeneral::GetRandomNumberInRange(-fSpread, fSpread);
+        streak.vecPos.y = rain.vecPos.y + CGeneral::GetRandomNumberInRange(-fSpread, fSpread);
+        streak.vecPos.z = rain.vecPos.z + CGeneral::GetRandomNumberInRange(0.0f, RAIN_LIT_POINT_ABOVE * fSpread);
+        streak.fFloor = rain.vecPos.z - RAIN_LIT_POINT_FALL * fSpread;
+    }
+    streak.fAge = 0.0f;
+    streak.bLive = true;
+}
+
+// Rain Effects: the streaks round the lights fall with the wind, glinting in their colours, added over the scene.
+// they start again round the lights when they've fallen, gone dark or the camera's left them. fStrength is the
+// rain's, 0 to 1
+static void RenderRainLitStreaks(float fStrength)
+{
+    ZoneScopedN("RenderRainLitStreaks");
+    float fStep = CTimer::GetTimeStepInSeconds();
+    CVector vecFall = CWeather::WindDir * (CWeather::Wind * RAIN_LIT_WIND_SPEED) - CVector(0.0f, 0.0f, RAIN_LIT_FALL_SPEED);
+    CVector vecTail = vecFall;
+    vecTail.Normalise();
+    vecTail *= -RAIN_LIT_LENGTH;
+    const CVector& vecCam = TheCamera.GetPosition();
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+    for (int32 i = 0; i < RAIN_LIT_NUM_STREAKS; i++)
+    {
+        CRainLitStreak& streak = s_aRainLitStreaks[i];
+        if (streak.bLive)
+        {
+            streak.vecPos += vecFall * fStep;
+            streak.fAge += fStep;
+            if (streak.vecPos.z < streak.fFloor || (streak.vecPos - vecCam).Magnitude() > RAIN_LIT_LIGHT_DIST + RAIN_LIT_SPOT_FAR)
+                streak.bLive = false;
+        }
+        if (!streak.bLive)
+        {
+            if (s_nRainLights == 0)
+                continue;
+            SpawnRainLitStreak(streak, s_aRainLights[i % s_nRainLights]);
+        }
+
+        CVector vecLight = GetRainLight(streak.vecPos);
+        float fMax = MAX(vecLight.x, MAX(vecLight.y, vecLight.z));
+        if (fMax < RAIN_LIT_MIN_LIGHT)
+        {
+            streak.bLive = false;
+            continue;
+        }
+        float fAlpha = MIN(fMax, 1.0f) * RAIN_LIT_ALPHA * fStrength * MIN(streak.fAge / RAIN_LIT_FADE_IN, 1.0f);
+        fAlpha *= MIN((streak.vecPos.z - streak.fFloor) / RAIN_LIT_LENGTH, 1.0f);
+        uint8 nRed = (uint8)(vecLight.x / fMax * 255.0f);
+        uint8 nGreen = (uint8)(vecLight.y / fMax * 255.0f);
+        uint8 nBlue = (uint8)(vecLight.z / fMax * 255.0f);
+
+        CVector vecTop = streak.vecPos + vecTail;
+        TempBufferRenderIndexList[TempBufferIndicesStored++] = TempBufferVerticesStored;
+        TempBufferRenderIndexList[TempBufferIndicesStored++] = TempBufferVerticesStored + 1;
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(nRed, nGreen, nBlue, (uint8)fAlpha);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(streak.vecPos.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(streak.vecPos.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(streak.vecPos.z);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(nRed, nGreen, nBlue, 0);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(vecTop.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(vecTop.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(vecTop.z);
+        TempBufferVerticesStored += 2;
+    }
+
+    if (TempBufferIndicesStored)
+    {
+        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::FOGENABLE, FALSE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+
+        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ);
+        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPELINELIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+        rw::im3d::End();
+
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+        rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    }
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+}
+
 void CWeather::AddRain()
 {
     if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain() || UnderWaterness > 0.0f || CGame::currArea != AREA_MAIN_MAP ||
@@ -687,6 +1000,9 @@ void CWeather::AddRain()
                 }
             }
 
+            if (Rain > 0.1f && CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0)
+                AddNearRainSplashes();
+
             {
                 if (rainAlpha < Rain * 0.2f)
                     rainAlpha += 0.0025f;
@@ -741,9 +1057,17 @@ void CWeather::RenderRainStreaks()
 
     if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain() || UnderWaterness > 0.0f || CGame::currArea != AREA_MAIN_MAP || TheCamera.GetPosition().z > WEATHER_NO_RAIN_HEIGHT)
         return;
+    ZoneScopedN("RenderRainStreaks");
 
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
+
+    // Rain Effects: the streaks are lit by the lights near them
+    bool bRainEffects = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0;
+    if (bRainEffects)
+        FindRainLights();
+    else
+        s_nRainLights = 0;
 
     static int32* yCoor = NULL;
     static int32* xCoor = NULL;
@@ -811,11 +1135,28 @@ void CWeather::RenderRainStreaks()
         ShiftRandom.y = CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
         ShiftRandom.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
 
-        TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(210, 210, 230, rainAlpha[i]);
+        uint8 aColour[3] = {210, 210, 230};
+        int32 nAlpha = rainAlpha[i];
+        if (s_nRainLights > 0)
+        {
+            // towards the lights' colour and brighter, by how much they light it
+            CVector vecLight = GetRainLight(CVector((float)xCoor[i], (float)yCoor[i], (float)zCoor[i]));
+            float fMax = MAX(vecLight.x, MAX(vecLight.y, vecLight.z));
+            if (fMax > RAIN_LIT_MIN_LIGHT)
+            {
+                float fLit = MIN(fMax, 1.0f);
+                float aLight[3] = {vecLight.x / fMax, vecLight.y / fMax, vecLight.z / fMax};
+                for (int32 c = 0; c < 3; c++)
+                    aColour[c] = (uint8)(aColour[c] + (aLight[c] * 255.0f - aColour[c]) * fLit);
+                nAlpha = MIN((int32)(nAlpha * (1.0f + RAIN_LIT_STREAK_BOOST * fLit)), 255);
+            }
+        }
+
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(aColour[0], aColour[1], aColour[2], nAlpha);
         TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(ShiftRandom.x + xCoor[i]);
         TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(ShiftRandom.y + yCoor[i]);
         TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(ShiftRandom.z + zCoor[i]);
-        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(210, 210, 230, rainAlpha[i] / 2);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(aColour[0], aColour[1], aColour[2], nAlpha / 2);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(x + ShiftRandom.x);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(y + ShiftRandom.y);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(z + ySize + ShiftRandom.z);
@@ -862,6 +1203,9 @@ void CWeather::RenderRainStreaks()
 
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
+
+    if (bRainEffects)
+        RenderRainLitStreaks(MIN(CurrentRainParticleStrength / RAIN_LIT_FULL_STRENGTH, 1.0f));
 }
 
 void CWeather::AddHeatHaze() {}

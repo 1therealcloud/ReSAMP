@@ -37,6 +37,7 @@
 #include "TimeCycle.h"
 #include "World.h"
 #include "player.h"
+#include <tracy/Tracy.hpp>
 
 struct EntityInfo
 {
@@ -85,6 +86,9 @@ static float gfLowLodScaleMaxHeight = 250.0f;
 static float gfLowLodScaleMax = 2.2f;
 static float gfLodZShift = -100.0f;
 static const float TEST_BASE_LIGHTING_VAL = 0.05f;
+// the peds RenderEverythingBarRoads left for RenderDeferredPeds
+static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];
+static int32 s_nNoOfDeferredPeds;
 
 void CRenderer::Init() {}
 
@@ -218,8 +222,10 @@ void CRenderer::RenderFadingInUnderwaterEntities()
     CVisibilityPlugins::RenderFadingUnderwaterEntities();
 }
 
-void CRenderer::RenderEverythingBarRoads()
+void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 {
+    s_nNoOfDeferredPeds = 0;
+
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
@@ -263,6 +269,12 @@ void CRenderer::RenderEverythingBarRoads()
             }
         }
 
+        if (bDeferPeds && pEntity->GetIsTypePed())
+        {
+            s_aDeferredPedPtrs[s_nNoOfDeferredPeds++] = pEntity;
+            continue;
+        }
+
         RenderOneNonRoad(pEntity);
     }
 
@@ -277,6 +289,22 @@ void CRenderer::RenderEverythingBarRoads()
     Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
     Scene.camera->beginUpdate();
+}
+
+void CRenderer::RenderDeferredPeds()
+{
+    ZoneScopedN("RenderDeferredPeds");
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+
+    if (CGame::currArea == AREA_MAIN_MAP)
+        rw::SetRenderState(rw::ALPHATESTREF, 140);
+
+    for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
+        RenderOneNonRoad(s_aDeferredPedPtrs[i]);
+
+    s_nNoOfDeferredPeds = 0;
 }
 
 void CRenderer::RenderFirstPersonVehicle()

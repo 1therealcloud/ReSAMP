@@ -78,7 +78,9 @@ public:
     static void ConstructRenderList();
     static void PreRender();
     static void RenderRoads();
-    static void RenderEverythingBarRoads();
+    // bDeferPeds leaves the opaque peds for RenderDeferredPeds, after the wet surfaces' pass, they don't get wet
+    static void RenderEverythingBarRoads(bool bDeferPeds = false);
+    static void RenderDeferredPeds();
     static void RenderFadingInEntities();
     static void RenderFadingInUnderwaterEntities();
     static void RenderFirstPersonVehicle();

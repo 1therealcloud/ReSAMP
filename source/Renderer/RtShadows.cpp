@@ -78,6 +78,9 @@ static const float SSAO_RANGE = 80.0f;
 // far their rays look. past them the sky and the fog
 static const float RT_REFLECT_RANGE = 200.0f;
 static const float RT_REFLECT_RAY_RANGE = 300.0f;
+// the rain's ripples on the wet ground (the extra settings' Rain Effects): their time wraps at this many ms, a whole
+// number of rtwetblend.frag's ripple periods (1.2 s)
+static const uint32 RT_RIPPLE_TIME_WRAP = 600000;
 
 // the lights: how far round the view their casters are added, a headlight's range, cone and colour, and what scales
 // the lights' colours
@@ -145,6 +148,26 @@ static const int32 RT_SPARK_SOURCES = 16;
 // what the lights add is a share of the pixel's lit colour, at night darker, so they're brighter by it
 static const float RT_LIGHT_GAIN_DAY = 1.5f;
 static const float RT_LIGHT_GAIN_NIGHT = 5.0f;
+// the volumetric lights, the air round the lights glowing: how bright by a light's colour as it lights, a point
+// light's and a spot light's, at a density of 1
+static const float RT_LIGHT_HAZE_POINT = 0.03f;
+static const float RT_LIGHT_HAZE_SPOT = 0.06f;
+// a dim light glows as one this bright at least, in its colour: the street lamps' are dimmed by their pools' alpha
+static const float RT_LIGHT_HAZE_MIN_LEVEL = 1.0f;
+// the glow's core, a point light's and a spot light's radius: nearer than it to the light it's no brighter
+static const float RT_LIGHT_HAZE_CORE_POINT = 0.25f;
+static const float RT_LIGHT_HAZE_CORE_SPOT = 0.6f;
+// the air's density: in the clear, scaled by RT_SCATTER_WEATHER, and what the rain and the fog add
+static const float RT_LIGHT_HAZE_CLEAR = 0.3f;
+static const float RT_LIGHT_HAZE_RAIN = 0.7f;
+static const float RT_LIGHT_HAZE_FOG = 1.0f;
+// it comes in with the night's lighting, between these day and night balances
+static const float RT_LIGHT_HAZE_DARK_LOW = 0.1f;
+static const float RT_LIGHT_HAZE_DARK_HIGH = 0.7f;
+// the most lights that glow, the nearest, and how far from the camera their range may be, they fade out over its
+// last quarter
+static const int32 RT_LIGHT_HAZE_MAX = 12;
+static const float RT_LIGHT_HAZE_RANGE = 80.0f;
 
 // this frame has a sun that casts shadows, ambient occlusion, lights
 static bool s_bSun;
@@ -273,7 +296,7 @@ void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fG
 #endif
 }
 
-void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear)
+void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear, const CVector& vecHaze)
 {
 #ifdef RW_VULKAN
     if (!AreRtLightsEnabled() || s_nSpotLights >= RT_MAX_SPOT_LIGHTS)
@@ -281,7 +304,8 @@ void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fG
     rw::vk::RtLight& light = s_aSpotLights[s_nSpotLights++];
     light.pos = *(rw::V3d*)&vecPos;
     light.range = fRange;
-    light.dir.x = light.dir.y = light.dir.z = 0.0f;
+    // a point light's dir is where its haze is, from it
+    light.dir = *(rw::V3d*)&vecHaze;
     light.spotCos = 0.0f;
     light.color[0] = fRed;
     light.color[1] = fGreen;
@@ -614,6 +638,7 @@ static float SmoothStep(float fEdge0, float fEdge1, float fValue)
 // the frame's point lights and the stored headlights, the nearest to the camera
 static int32 GatherLights(rw::vk::RtLight* pLights)
 {
+    ZoneScopedN("RtGatherLights");
     int32 nLights = 0;
     static rw::vk::RtLight aAll[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS + RT_MAX_FLASHES];
     for (int32 i = 0; i < s_nSpotLights; i++)
@@ -646,7 +671,7 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         rw::vk::RtLight& light = aAll[nLights++];
         light.pos = *(rw::V3d*)&pl.Coors;
         light.range = pl.Range;
-        light.dir = *(rw::V3d*)&pl.Dir;
+        light.dir.x = light.dir.y = light.dir.z = 0.0f;
         light.spotCos = 0.0f;
         light.color[0] = pl.Red;
         light.color[1] = pl.Green;
@@ -679,6 +704,34 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         pLights[nOut++] = light;
     }
     return nOut;
+}
+
+// the volumetric lights: how bright the air round the nearest lights glows, by the weather's density and how dark
+// it is, none for the others
+static void SetLightHaze(rw::vk::RtLight* pLights, int32 nLights, float fWeatherScatter)
+{
+    float fDensity = RT_LIGHT_HAZE_CLEAR * fWeatherScatter + RT_LIGHT_HAZE_RAIN * CWeather::Rain + RT_LIGHT_HAZE_FOG * CWeather::Foggyness;
+    fDensity *= (1.0f - CWeather::UnderWaterness) * SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
+    if (CExtraSettings::Get(EXTRA_SETTING_VOLUMETRIC_LIGHTS) == 0 || CGame::currArea != AREA_MAIN_MAP)
+        fDensity = 0.0f;
+    const CVector& vecCam = TheCamera.GetPosition();
+    int32 nHazy = 0;
+    // they're the nearest first, their range taken off
+    for (int32 i = 0; i < nLights; i++)
+    {
+        rw::vk::RtLight& light = pLights[i];
+        bool bSpot = light.spotCos != 0.0f;
+        CVector vecDist(light.pos.x - vecCam.x, light.pos.y - vecCam.y, light.pos.z - vecCam.z);
+        float fFade = 1.0f - SmoothStep(0.75f * RT_LIGHT_HAZE_RANGE, RT_LIGHT_HAZE_RANGE, vecDist.Magnitude() - light.range);
+        float fHaze = nHazy < RT_LIGHT_HAZE_MAX ? fDensity * fFade * (bSpot ? RT_LIGHT_HAZE_SPOT : RT_LIGHT_HAZE_POINT) : 0.0f;
+        float fLevel = MAX(light.color[0], MAX(light.color[1], light.color[2]));
+        float fScale = fLevel > 0.0f ? fHaze * MAX(fLevel, RT_LIGHT_HAZE_MIN_LEVEL) / fLevel : 0.0f;
+        for (int32 c = 0; c < 3; c++)
+            light.haze[c] = fScale > 0.0f && light.color[c] > 0.0f ? light.color[c] * fScale : 0.0f;
+        light.hazeCore = bSpot ? RT_LIGHT_HAZE_CORE_SPOT : RT_LIGHT_HAZE_CORE_POINT;
+        if (fHaze > 0.0f)
+            nHazy++;
+    }
 }
 
 void RtShadowsBuild()
@@ -802,6 +855,7 @@ void RtShadowsBuild()
     sunColour.blue = CTimeCycle::GetSunCoreBlue() / 255.0f * fScatter;
     sunColour.alpha = 1.0f;
     rw::vk::rtSetScatter(&sunColour, fScatter > 0.0f ? RT_SCATTER_DENSITY * fWeatherScatter : 0.0f, RT_SCATTER_LENGTH);
+    SetLightHaze(aLights, nLights, fWeatherScatter);
     rw::vk::rtSetLights(aLights, nLights);
     rw::vk::rtBuild();
 }
@@ -845,7 +899,9 @@ void RtReflectionsRenderWet()
 #ifdef RW_VULKAN
     if (!IsRtWetActive())
         return;
-    rw::vk::rtRenderWet(CWeather::WetRoads);
+    ZoneScopedN("RtReflectionsRenderWet");
+    float fRipples = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0 ? CWeather::Rain : 0.0f;
+    rw::vk::rtRenderWet(CWeather::WetRoads, fRipples, (CTimer::GetTimeInMilliseconds() % RT_RIPPLE_TIME_WRAP) / 1000.0f);
 #endif
 }
 

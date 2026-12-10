@@ -18,9 +18,11 @@
 #include "../Maths/matrix.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
+#include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Sprite.h"
+#include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/worldscan.h"
 #include "../RwStuff/TxdStore.h"
@@ -33,6 +35,7 @@
 
 #include "../Core/ModelIds.h"
 #include "handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 // the water block a world coordinate is in, from -3000 in blocks of 500
 #define WATER_BLOCK_COORD(a) (((a) / WATER_BLOCK_SIZE_F) + 6.0f)
@@ -1142,6 +1145,53 @@ static rwwater::Shader* GetWaterShader()
     return s_pWaterShader;
 }
 
+#ifdef RW_VULKAN
+// built from ../Renderer/vk/water.vert and water.frag with RT by ../Renderer/vk/gen.py
+#include "../Renderer/vk/spv/water_rt_vert.spv.inc"
+#include "../Renderer/vk/spv/water_rt_frag.spv.inc"
+#endif
+
+// the water's shader with the ray traced reflections on its second layer, NULL where the device has no ray queries
+static rwwater::Shader* GetWaterRtShader()
+{
+#ifdef RW_VULKAN
+    static rwwater::Shader* s_pWaterRtShader;
+    static bool s_bTried;
+    if (!s_bTried)
+    {
+        s_bTried = true;
+        if (rw::vk::rtSupported())
+            s_pWaterRtShader = rwwater::Shader::create(water_rt_vert_spv, sizeof(water_rt_vert_spv), water_rt_frag_spv, sizeof(water_rt_frag_spv));
+    }
+    return s_pWaterRtShader;
+#else
+    return NULL;
+#endif
+}
+
+// the surface is drawn with GetWaterRtShader this frame, its layers are marked
+static bool s_bWaterRtReflections;
+
+// the ray traced reflections (Reflections, Ray Traced) go on the water for the scene's camera, not in a mirror's pass
+// nor from under the surface
+static bool CanTraceWaterReflections()
+{
+    return CustomPipeCanTraceReflections() && !CMirrors::bRenderingReflection && CWeather::UnderWaterness <= 0.0f && GetWaterRtShader();
+}
+
+// the vertices from nFirst on are of WaterLayer: water.vert takes it from their normals' x, 1 for the second layer, which
+// the reflections go on as it's drawn over the main one
+static void MarkWaterLayer(int32 nFirst, int32 WaterLayer)
+{
+#ifdef RW_VULKAN
+    if (!s_bWaterRtReflections)
+        return;
+    float fLayer = WaterLayer == WATERLAYER_SECOND ? 1.0f : 0.0f;
+    for (int32 i = nFirst; i < TempBufferVerticesStored; i++)
+        TempVertexBuffer.m_3d[i].setNormalX(fLayer);
+#endif
+}
+
 // the uvs aren't wrapped per poly, and the stochastic sampling's pattern jumps when the shift wraps, so it wraps by
 // whole tiles rarely, both ways
 static void WrapTextureShift(float& Shift)
@@ -1157,6 +1207,7 @@ void CWaterLevel::RenderWater()
 {
     if (!CGame::CanSeeWaterFromCurrArea())
         return;
+    ZoneScopedN("RenderWater");
 
     SetCameraRange();
 
@@ -1298,7 +1349,8 @@ void CWaterLevel::RenderWater()
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-    rwwater::im3dOverrideShader = GetWaterShader();
+    s_bWaterRtReflections = bAnyWater && CanTraceWaterReflections();
+    rwwater::im3dOverrideShader = s_bWaterRtReflections ? GetWaterRtShader() : GetWaterShader();
 
     for (int32 Poly = 0; Poly < m_nNumOfWaterTriangles; Poly++)
     {
@@ -1344,6 +1396,7 @@ void CWaterLevel::RenderWater()
 
     RenderAndEmptyRenderBuffer();
     rwwater::im3dOverrideShader = NULL;
+    s_bWaterRtReflections = false;
 
     if (bRtShadows)
     {
@@ -1518,6 +1571,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
     TempColourBufferIndex = 0;
 
     RenderAndEmptyRenderBuffer();
+    const int32 FirstVertex = TempBufferVerticesStored;
 
     const float invSizeInPolys = 1.0f / SizeInPolys;
 
@@ -1649,6 +1703,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
             TempBufferIndicesStored += 3;
         }
     }
+    MarkWaterLayer(FirstVertex, WaterLayer);
 }
 
 // draws the second layer too, and tests bSplitBigPolys first
@@ -1671,6 +1726,7 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
     {
         RenderAndEmptyRenderBuffer();
     }
+    const int32 FirstVertex = TempBufferVerticesStored;
 
     // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU, BaseTextureV;
@@ -1724,6 +1780,7 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
 
     TempBufferVerticesStored += 3;
     TempBufferIndicesStored += 3;
+    MarkWaterLayer(FirstVertex, WaterLayer);
 }
 
 // draws the second layer too, counts the polys as triangles and splits at a whole number of polys
@@ -1780,6 +1837,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
     TempColourBufferIndex = 0;
 
     RenderAndEmptyRenderBuffer();
+    const int32 FirstVertex = TempBufferVerticesStored;
 
     const int32 Corner1CoorsX = MinX;
     const int32 Corner1CoorsY = Y1;
@@ -1908,6 +1966,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
             }
         }
     }
+    MarkWaterLayer(FirstVertex, WaterLayer);
 }
 
 void CWaterLevel::RenderFlatWaterRectangle(int32 MinX, int32 MaxX, int32 Y1, int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4)
@@ -1947,6 +2006,7 @@ void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int3
     {
         RenderAndEmptyRenderBuffer();
     }
+    const int32 FirstVertex = TempBufferVerticesStored;
 
     switch (WaterLayer)
     {
@@ -2005,6 +2065,7 @@ void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int3
 
     TempBufferVerticesStored += 4;
     TempBufferIndicesStored += 6;
+    MarkWaterLayer(FirstVertex, WaterLayer);
 }
 
 void CWaterLevel::SetCameraRange()

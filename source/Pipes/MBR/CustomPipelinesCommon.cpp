@@ -18,6 +18,7 @@
 #include "../../RwStuff/setup.h"
 
 #include <math.h>
+#include <tracy/Tracy.hpp>
 
 // deviation: lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
 #ifdef RW_VULKAN
@@ -34,6 +35,8 @@
 #include "vk/spv/pipe_rt_noAT_frag.spv.inc"
 #include "vk/spv/pipe_rt_stochastic_frag.spv.inc"
 #include "vk/spv/pipe_rt_stochastic_noAT_frag.spv.inc"
+#include "vk/spv/pipe_tesc.spv.inc"
+#include "vk/spv/pipe_tese.spv.inc"
 #else
 // built from gl/pipe.vert and gl/pipe.frag by gl/gen.py
 #include "gl/inc/pipe_vert.inc"
@@ -47,6 +50,14 @@ static const int32 NUM_PIPE_SHADERS = sizeof(s_pipeShaders) / sizeof(rwpipe::Sha
 // the same tracing their reflections, with ray queries only
 static rwpipe::Shader* s_pipeRtShaders[2][2][2][2];
 static bool s_bRtShaders;
+#ifdef RW_VULKAN
+// the cars' pn triangles (the tessellation setting) by all lights, stochastic sampling and alpha test, with
+// tessellation only, and the same tracing their reflections
+static rwpipe::Shader* s_pipeTessShaders[2][2][2];
+static rwpipe::Shader* s_pipeRtTessShaders[2][2][2];
+static const int32 NUM_PIPE_TESS_SHADERS = sizeof(s_pipeTessShaders) / sizeof(rwpipe::Shader*);
+static bool s_bTessShaders;
+#endif
 static int32 s_pipeOpenCount;
 
 static int32 u_pipeEnv = -1;
@@ -77,6 +88,13 @@ static const float RT_GLASS_RANGE = 100.0f;
 static const float RT_GLASS_STRENGTH = 1.5f;
 static const float RT_GLASS_F0 = 0.08f;
 static const float RT_GLASS_F0_SHININESS = 0.25f;
+
+// the pn triangles: an edge near the camera is cut in up to TESS_MAX_FACTOR segments, about TESS_EDGE_PIXELS long on
+// the screen, and they fade out to the flat triangles between these distances from the camera
+static const float TESS_MAX_FACTOR = 12.0f;
+static const float TESS_EDGE_PIXELS = 8.0f;
+static const float TESS_FADE_START = 20.0f;
+static const float TESS_FADE_END = 35.0f;
 
 // the specular light's direction (the original's specularLight, a D3DLIGHT9)
 static float s_specularDir[4];
@@ -136,15 +154,15 @@ bool CustomPipeOpen()
                 for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
                     s_pipeShaders[wind][light][stochastic][alphaTest] = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size,
                                                                                               fs[stochastic][alphaTest].code, fs[stochastic][alphaTest].size);
+    Spirv rtFs[2][2] = {
+        {{pipe_rt_noAT_frag_spv, sizeof(pipe_rt_noAT_frag_spv)}, {pipe_rt_frag_spv, sizeof(pipe_rt_frag_spv)}},
+        {{pipe_rt_stochastic_noAT_frag_spv, sizeof(pipe_rt_stochastic_noAT_frag_spv)},
+         {pipe_rt_stochastic_frag_spv, sizeof(pipe_rt_stochastic_frag_spv)}},
+    };
     // their ray queries need the device's
     s_bRtShaders = false;
     if (rw::vk::rtSupported())
     {
-        Spirv rtFs[2][2] = {
-            {{pipe_rt_noAT_frag_spv, sizeof(pipe_rt_noAT_frag_spv)}, {pipe_rt_frag_spv, sizeof(pipe_rt_frag_spv)}},
-            {{pipe_rt_stochastic_noAT_frag_spv, sizeof(pipe_rt_stochastic_noAT_frag_spv)},
-             {pipe_rt_stochastic_frag_spv, sizeof(pipe_rt_stochastic_frag_spv)}},
-        };
         s_bRtShaders = true;
         for (int32 wind = 0; wind < 2; wind++)
             for (int32 light = 0; light < 2; light++)
@@ -157,6 +175,29 @@ bool CustomPipeOpen()
                         if (!pShader)
                             s_bRtShaders = false;
                     }
+    }
+    // the cars' pn triangles need the device's tessellation, the plain vertex shader feeds them
+    s_bTessShaders = false;
+    if (rw::vk::tessellationSupported())
+    {
+        s_bTessShaders = true;
+        for (int32 light = 0; light < 2; light++)
+            for (int32 stochastic = 0; stochastic < 2; stochastic++)
+                for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
+                {
+                    rwpipe::Shader*& pShader = s_pipeTessShaders[light][stochastic][alphaTest];
+                    pShader = rwpipe::Shader::createTess(vs[0][light].code, vs[0][light].size, pipe_tesc_spv, sizeof(pipe_tesc_spv), pipe_tese_spv,
+                                                         sizeof(pipe_tese_spv), fs[stochastic][alphaTest].code, fs[stochastic][alphaTest].size);
+                    if (!pShader)
+                        s_bTessShaders = false;
+                    if (!s_bRtShaders)
+                        continue;
+                    rwpipe::Shader*& pRtShader = s_pipeRtTessShaders[light][stochastic][alphaTest];
+                    pRtShader = rwpipe::Shader::createTess(vs[0][light].code, vs[0][light].size, pipe_tesc_spv, sizeof(pipe_tesc_spv), pipe_tese_spv,
+                                                           sizeof(pipe_tese_spv), rtFs[stochastic][alphaTest].code, rtFs[stochastic][alphaTest].size);
+                    if (!pRtShader)
+                        s_bTessShaders = false;
+                }
     }
 #else
     static const char* vsDefines[2][2] = {
@@ -217,6 +258,26 @@ void CustomPipeClose()
         }
     }
     s_bRtShaders = false;
+#ifdef RW_VULKAN
+    rwpipe::Shader** ppTessShaders = &s_pipeTessShaders[0][0][0];
+    rwpipe::Shader** ppRtTessShaders = &s_pipeRtTessShaders[0][0][0];
+    for (int32 i = 0; i < NUM_PIPE_TESS_SHADERS; i++)
+    {
+        if (ppTessShaders[i])
+        {
+            ppTessShaders[i]->destroy();
+            ppTessShaders[i] = NULL;
+        }
+        if (ppRtTessShaders[i])
+        {
+            ppRtTessShaders[i]->destroy();
+            ppRtTessShaders[i] = NULL;
+        }
+    }
+    s_bTessShaders = false;
+    // the camera may go with the engine
+    rw::vk::setTessellation(NULL, TESS_MAX_FACTOR, TESS_EDGE_PIXELS, TESS_FADE_START, TESS_FADE_END);
+#endif
 }
 
 void CustomPipeUpdateWind()
@@ -253,6 +314,16 @@ static void SetWindParams(rw::Atomic* pAtomic)
     float params[4];
     GetWindParams(pAtomic, pCamera ? &pCamera->getFrame()->getLTM()->pos : NULL, params);
     rwpipe::setUniform(u_pipeWind, params);
+}
+
+void CustomPipeUpdateTessellation()
+{
+#ifdef RW_VULKAN
+    ZoneScopedN("CustomPipeUpdateTessellation");
+    // the main camera's only, the mirrors' and the shadows' stay flat
+    const bool on = CExtraSettings::Get(EXTRA_SETTING_TESSELLATION) != 0;
+    rw::vk::setTessellation(on ? Scene.camera : NULL, TESS_MAX_FACTOR, TESS_EDGE_PIXELS, TESS_FADE_START, TESS_FADE_END);
+#endif
 }
 
 bool CustomPipeGetWindParams(rw::Atomic* pAtomic, const rw::V3d& camPos, float* pParams)
@@ -314,6 +385,12 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     const bool wind = IsAtomicWindShaded(pAtomic);
     if (wind)
         SetWindParams(pAtomic);
+
+#ifdef RW_VULKAN
+    // the cars' pn triangles near the camera
+    const bool tess = s_bTessShaders && !wind && pAtomic->pipeline && pAtomic->pipeline->pluginID == CUSTOM_CAR_ENVMAP_PIPE_ID &&
+                      rw::vk::setupTessellation(pAtomic, pHeader);
+#endif
 
     rwpipe::setupVertexInput(pHeader);
 
@@ -377,12 +454,25 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
         const bool stochastic = IsTextureStochastic(pMaterial->texture);
         const int32 alphaTest = rwpipe::getAlphaTest() ? 1 : 0;
-        if (params.envMode == PIPE_ENV_RT)
-            s_pipeRtShaders[wind][fullLight][stochastic][alphaTest]->use();
+#ifdef RW_VULKAN
+        if (tess)
+        {
+            if (params.envMode == PIPE_ENV_RT)
+                s_pipeRtTessShaders[fullLight][stochastic][alphaTest]->use();
+            else
+                s_pipeTessShaders[fullLight][stochastic][alphaTest]->use();
+            rw::vk::drawInstTess(pHeader, pInst);
+        }
         else
-            s_pipeShaders[wind][fullLight][stochastic][alphaTest]->use();
+#endif
+        {
+            if (params.envMode == PIPE_ENV_RT)
+                s_pipeRtShaders[wind][fullLight][stochastic][alphaTest]->use();
+            else
+                s_pipeShaders[wind][fullLight][stochastic][alphaTest]->use();
 
-        rwpipe::drawInst(pHeader, pInst);
+            rwpipe::drawInst(pHeader, pInst);
+        }
 
         if (params.envMode != PIPE_ENV_NONE)
             rwpipe::setTexture(1, NULL);
@@ -415,6 +505,7 @@ void CustomPipeTakeSceneCopy()
     rw::Camera* pCamera = rw::engine->currentCamera;
     if (CustomPipeGetReflectionMode() != 1 || pCamera == NULL || pCamera != Scene.camera)
         return;
+    ZoneScopedN("CustomPipeTakeSceneCopy");
 
     rw::Raster* pRaster = rw::vk::sceneCopy();
     if (!s_pSceneCopy && pRaster)

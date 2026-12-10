@@ -25,6 +25,9 @@ static const struct
     {"graphics", "clouds", 3, 0},
     {"graphics", "reflections", 3, 0},
     {"graphics", "grass", 2, 0},
+    {"graphics", "volumetriclights", 2, 0},
+    {"graphics", "raineffects", 2, 0},
+    {"graphics", "tessellation", 2, 0},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -92,6 +95,7 @@ bool CExtraSettings::IsAvailable(int32 setting)
 #endif
         case EXTRA_SETTING_RAY_TRACING:
         case EXTRA_SETTING_RT_LIGHTS:
+        case EXTRA_SETTING_VOLUMETRIC_LIGHTS:
 #ifdef RW_VULKAN
             return rw::vk::rtSupported() != 0;
 #else
@@ -112,6 +116,18 @@ bool CExtraSettings::IsAvailable(int32 setting)
         case EXTRA_SETTING_REFLECTIONS:
 #ifdef RW_VULKAN
             return rw::vk::sceneCopySupported() != 0;
+#else
+            return false;
+#endif
+        case EXTRA_SETTING_TESSELLATION:
+#ifdef RW_VULKAN
+            return rw::vk::tessellationSupported() != 0;
+#else
+            return false;
+#endif
+        case EXTRA_SETTING_RAIN_EFFECTS:
+#ifdef RW_VULKAN
+            return true;
 #else
             return false;
 #endif

@@ -15,8 +15,11 @@ variants = [
 	("water_frag", os.path.join(here, "water.frag")),
 	("softparticle_vert", os.path.join(here, "softparticle.vert")),
 	("softparticle_frag", os.path.join(here, "softparticle.frag")),
+	# the water's ray traced reflections, with ray queries
+	("water_rt_vert", os.path.join(here, "water.vert")),
+	("water_rt_frag", os.path.join(here, "water.frag"), ["-DRT"]),
 ]
 
-for name, src in variants:
+for name, src, *defs in variants:
 	out = os.path.join(here, "spv", name + ".spv.inc")
-	subprocess.run([sys.executable, rwgen, glslang, "-o", out, "-n", name, src], check=True)
+	subprocess.run([sys.executable, rwgen, glslang, "-o", out, "-n", name, src] + (defs[0] if defs else []), check=True)

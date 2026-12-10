@@ -21,8 +21,9 @@ void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bB
 // a searchlight from its source to where it lands, its cone's radius over its length, before RtShadowsBuild
 void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness);
 // a point light for the next build, like a point light's but its shadow rays stop fClear short of it: what's nearer
-// doesn't shadow it, its own model round it (0 for the least)
-void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear);
+// doesn't shadow it, its own model round it (0 for the least). the air glows round it moved by vecHaze
+void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear,
+                       const CVector& vecHaze = CVector(0.0f, 0.0f, 0.0f));
 // a flash, a shot's or a camera's: a point light that fades out over nTime ms of game time, it lasts as long at any frame
 // rate where a point light lasted a frame. fClear as RtShadowsAddLight's
 void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear = 0.0f);
@@ -50,9 +51,10 @@ float GetRtScatterWeather();
 // the water has done it. without ray tracing the ambient occlusion is screen space
 void RtShadowsRender();
 
-// the wet ground's ray traced reflections, after the roads. nothing when they're off or it's dry
+// the wet surfaces' ray traced reflections and darkening, after the opaque world. nothing when they're off or it's dry
 void RtReflectionsRenderWet();
-// they're drawn in this pass, the coronas' fake ones on the wet roads aren't
+// they're drawn in this pass, the coronas' fake ones on the wet roads aren't, the peds wait for it and the cars'
+// paint is glossier
 bool IsRtWetActive();
 
 // around the water's surface: it writes depth for the shadows, which then go on it, and what's under it is drawn

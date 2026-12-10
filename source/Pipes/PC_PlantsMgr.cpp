@@ -26,6 +26,7 @@
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include "MBR/CustomBuildingDNPipeline.h"
 #include "PC_GrassRenderer.h"
+#include <tracy/Tracy.hpp>
 
 uint16 CPlantMgr::m_scanCode = 0;
 CRGBA CPlantMgr::m_AmbientColor(255, 255, 255, 255);
@@ -134,6 +135,7 @@ bool CPlantMgr::Update(const CVector& cameraPos)
     // the grass is an extra setting, off by default
     if (!CExtraSettings::Get(EXTRA_SETTING_GRASS))
         return true;
+    ZoneScopedN("PlantMgrUpdate");
 
     static uint8 nUpdateEntCache = 0;
     static uint8 nLocTriSkipCounter = 0;
@@ -219,6 +221,7 @@ void CPlantMgr::Render()
 {
     if (g_fx.GetFxQuality() == FX_QUALITY_LOW || !CExtraSettings::Get(EXTRA_SETTING_GRASS))
         return;
+    ZoneScopedN("PlantMgrRender");
 
     // deviation: the alpha test is put back as it was, not left at greater-equal 0
     const uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);

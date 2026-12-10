@@ -1,4 +1,4 @@
-// The EXTRA GRAPHICS SETTINGS screen (SCR_EXTRA_GRAPHICS in aScreens), under the mod loader's "Mod Configuration" on
+// The EXTRA GRAPHICS SETTINGS screens (SCR_EXTRA_GRAPHICS and SCR_EXTRA_GRAPHICS_MORE in aScreens), under the mod loader's "Mod Configuration" on
 // the options screen. The frontend draws and runs it as its own; this has its texts and does its entries, each a
 // MENUOPT_EXTRA_OPTION that steps through a CExtraSettings setting's values. Another one is a setting in
 // ExtraSettings, a line of aOptions in the .cpp and an entry of the screen

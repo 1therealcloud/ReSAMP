@@ -124,6 +124,7 @@ void CloudLayerRenderOverScene()
 #ifdef RW_VULKAN
     if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea() || IsCameraUnderLayer())
         return;
+    ZoneScopedN("CloudLayerRenderOverScene");
     rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == 2);
 #endif
 }

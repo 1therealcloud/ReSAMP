@@ -3,6 +3,7 @@
 #include "../Core/General.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
+#include <tracy/Tracy.hpp>
 
 CVector CGrassRenderer::m_vecCameraPos;
 static rw::Texture* _pPlantTexture;
@@ -93,6 +94,7 @@ static void SetMaterialColourAndTexture(rw::Atomic* pAtomic, rw::RGBA color, rw:
 // srcAlpha first and then overwrites it, reported as gtasa-android-matching#2423)
 bool CGrassRenderer::DrawTriPlants(PPTriPlant* triPlants, int32 numTriPlants, rw::Atomic** plantModelsTab)
 {
+    ZoneScopedN("GrassDrawTriPlants");
     int32 TriIdx;
 
     TriIdx = 0;

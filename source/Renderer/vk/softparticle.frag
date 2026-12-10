@@ -3,7 +3,7 @@
 #include "header.frag"
 
 // librw's simple.frag for the particles that fade in where they meet what's behind them (soft particles).
-// tex1 is the scene's distance in its alpha, rw::vk::sceneDistance: the camera's viewport, top row first
+// tex1 is the scene's distance in its red, rw::vk::sceneDistance: the camera's viewport, top row first
 
 layout(location = 0) in vec4 v_color;
 layout(location = 1) in vec2 v_tex0;
@@ -20,7 +20,7 @@ main(void)
 		vec2 ndc = v_clip.xy/v_clip.z;
 		ivec2 size = textureSize(tex1, 0);
 		ivec2 px = clamp(ivec2((vec2(ndc.x, -ndc.y)*0.5 + 0.5)*vec2(size)), ivec2(0), size - 1);
-		float behind = texelFetch(tex1, px, 0).a;
+		float behind = texelFetch(tex1, px, 0).r;
 		color.a *= clamp((behind - length(v_view))/v_softDepth, 0.0, 1.0);
 	}
 	color.rgb = mix(u_fogColor.rgb, color.rgb, v_fog);

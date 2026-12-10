@@ -33,6 +33,7 @@ enum
     SCR_ML_MOD,
     // extra graphics settings (ExtraGraphicsMenu.cpp)
     SCR_EXTRA_GRAPHICS,
+    SCR_EXTRA_GRAPHICS_MORE,
 };
 
 // a menu screen's entries and the length of a screen's title and entry GXT key. Real names unknown: Android has the literals

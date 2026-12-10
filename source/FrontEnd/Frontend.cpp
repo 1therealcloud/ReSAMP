@@ -1245,6 +1245,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 DisplayHelperText(pHelperKey);
             break;
         case SCR_EXTRA_GRAPHICS:
+        case SCR_EXTRA_GRAPHICS_MORE:
             if (char* pHelperKey = CExtraGraphicsMenu::GetHelperKey(CurrentScreen, CurrentOption))
                 DisplayHelperText(pHelperKey);
             break;

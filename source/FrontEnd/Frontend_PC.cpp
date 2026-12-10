@@ -2064,7 +2064,7 @@ void CMenuManager::UserInput()
         if (CurrentScreen == SCR_AUDIO || CurrentScreen == SCR_AUDIO_MP3 || CurrentScreen == SCR_DISPLAY || CurrentScreen == SCR_DISPLAY_ADVANCED ||
             CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS ||
             CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD || // mod loader
-            CurrentScreen == SCR_EXTRA_GRAPHICS)
+            CurrentScreen == SCR_EXTRA_GRAPHICS || CurrentScreen == SCR_EXTRA_GRAPHICS_MORE)
         {
             switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
             {

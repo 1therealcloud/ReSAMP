@@ -10,11 +10,14 @@
 #include "../../Core/Camera.h"
 #include "../../Effects/fx.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
+#include "../../Renderer/RtShadows.h"
 #include "../../Renderer/clouds.h"
+#include "../../Renderer/weather.h"
 #include "../../RwStuff/VisibilityPlugins.h"
 #include "../../RwStuff/lights.h"
 
 #include "../../Core/Timer.h"
+#include <tracy/Tracy.hpp>
 
 // defined below, after CreatePipe, its caller
 rw::bool32 IsEnvirinmentMappingSupprted();
@@ -32,6 +35,10 @@ static const float SSR_DIRT_FADE = 0.85f;
 static const float SSR_MAX_DIRT = 15.0f;
 // the ray traced reflections' fade, further than anything's drawn: they don't fade out
 static const float RT_NO_FADE = 100000.0f;
+// with the ray traced wet surfaces the wet paint is glossier, as if the dirt were washed off: how much of what it
+// lacks to the full strength it gets, and the water film's head on reflectance on top, when it's all wet
+static const float RT_WET_GLOSS = 0.6f;
+static const float RT_WET_F0 = 0.02f;
 
 // the body dirt of the vehicle being drawn, 0 for the rest the pipeline draws
 static uint32 s_nDirtLevel;
@@ -316,6 +323,12 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
             // the same strength, the colour from a ray. it doesn't fade out, the far cars are small
             pParams->envMode = PIPE_ENV_RT;
             pParams->pEnvTexture = NULL;
+            if (IsRtWetActive())
+            {
+                float fWet = MIN(CWeather::WetRoads, 1.0f);
+                fStrength += (1.0f - fStrength) * fWet * RT_WET_GLOSS;
+                fF0 += RT_WET_F0 * fWet;
+            }
             pParams->rtStrength = fStrength;
             pParams->rtF0 = fF0;
             pParams->rtFade[0] = RT_NO_FADE;
@@ -357,6 +370,7 @@ void CCustomCarEnvMapPipeline::SetDirtLevel(uint32 dirtLevel)
 // D3D9 render callback, here librw's
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
 {
+    ZoneScopedN("CarEnvMapRender");
     CustomPipeRender(atomic, header, CarPipeMeshParams);
 }
 

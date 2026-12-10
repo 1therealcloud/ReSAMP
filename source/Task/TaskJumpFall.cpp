@@ -3181,17 +3181,22 @@ void CTaskSimpleJetPack::AddJetPackLight(CPed* pPed)
                 vecFlame.x *= RT_JETPACK_LIGHT_BACK / fSide;
                 vecFlame.y *= RT_JETPACK_LIGHT_BACK / fSide;
             }
+            // the air glows round the flames, not where they light from
+            CVector vecHaze = *(CVector*)&pMatL->at * -JETPACK_FX_NOZZLE_OFFSET - vecFlame;
             vecPos += vecFlame;
             if (pPed->m_nPedFlags.bIsStanding)
             {
                 float fLowest = pPed->GetPosition().z - pPed->GetDistanceFromCentreOfMassToBaseOfModel() + RT_JETPACK_LIGHT_STANDING_HEIGHT;
                 if (vecPos.z < fLowest)
+                {
+                    vecHaze.z -= fLowest - vecPos.z;
                     vecPos.z = fLowest;
+                }
             }
             float fRange = RT_JETPACK_LIGHT_RANGE_IDLE + (RT_JETPACK_LIGHT_RANGE_THRUST - RT_JETPACK_LIGHT_RANGE_IDLE) * m_fxKeyTime;
             float fBrightness = (RT_JETPACK_LIGHT_IDLE + (1.0f - RT_JETPACK_LIGHT_IDLE) * m_fxKeyTime) * RtShadowsFlicker((uint32)(u_native)this);
             RtShadowsAddLight(vecPos, fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness, RT_JETPACK_LIGHT_COLOUR[1] * fBrightness,
-                              RT_JETPACK_LIGHT_COLOUR[2] * fBrightness, pPed->m_nPedFlags.bIsStanding ? RT_JETPACK_LIGHT_CLEAR_STANDING : 0.0f);
+                              RT_JETPACK_LIGHT_COLOUR[2] * fBrightness, pPed->m_nPedFlags.bIsStanding ? RT_JETPACK_LIGHT_CLEAR_STANDING : 0.0f, vecHaze);
         }
     }
 }
