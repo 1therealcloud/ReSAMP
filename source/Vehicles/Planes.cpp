@@ -914,8 +914,8 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
 // its range and colour at full thrust, and how much of it idling
 static const CVector RT_HARRIER_NOZZLE_CENTRE[2] = { CVector(-0.06f, -0.45f, 0.05f), CVector(-0.06f, -0.45f, 0.07f) };
 static const float RT_HARRIER_LIGHT_BACK = 1.5f;
-static const float RT_HARRIER_LIGHT_RANGE = 14.0f;
-static const float RT_HARRIER_LIGHT_COLOUR[3] = { 2.5f, 1.6f, 0.8f };
+static const float RT_HARRIER_LIGHT_RANGE = 22.0f;
+static const float RT_HARRIER_LIGHT_COLOUR[3] = { 4.2f, 2.7f, 1.3f };
 static const float RT_HARRIER_LIGHT_IDLE = 0.3f;
 
 void CPlane::PreRender()

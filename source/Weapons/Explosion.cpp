@@ -33,8 +33,10 @@
 CAEExplosionAudioEntity CExplosion::m_ExplosionAudioEntity;
 static CExplosion gaExplosion[MAX_EXPLOSIONS];
 
-// ray traced lights: after the first flash the fireball's light, its colour, dying down over this many ms
-static const float RT_FIREBALL_COLOUR[3] = { 2.0f, 1.0f, 0.35f };
+// ray traced lights: after the first flash the fireball's light, its colour, how much further than asked it reaches,
+// dying down over this many ms
+static const float RT_FIREBALL_COLOUR[3] = { 3.2f, 1.6f, 0.55f };
+static const float RT_FIREBALL_RANGE_SCALE = 1.4f;
 static const float RT_FIREBALL_TIME = 1500.0f;
 
 // ray traced lights: the first flash, then the fireball's light dying down, flickering smoothly
@@ -47,7 +49,7 @@ static void AddRtExplosionLight(CExplosion* pExplosion, const CVector& vecPos, f
     if (fLeft <= 0.0f)
         return;
     float fBrightness = fLeft * fLeft * RtShadowsFlicker((uint32)(pExplosion - gaExplosion));
-    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), fRange, RT_FIREBALL_COLOUR[0] * fBrightness,
+    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), fRange * RT_FIREBALL_RANGE_SCALE, RT_FIREBALL_COLOUR[0] * fBrightness,
                            RT_FIREBALL_COLOUR[1] * fBrightness, RT_FIREBALL_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
 }
 

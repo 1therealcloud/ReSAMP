@@ -1585,6 +1585,7 @@ void CBike::ProcessControl()
             }
         }
 
+        AddRtEngineFireLight();
         m_BlowUpTimer += CTimer::GetTimeElapsedInMilliseconds();
         if (m_BlowUpTimer > BIKE_BURN_TIME_TO_BLOW_UP)
             BlowUpCar(pEntityThatSetUsOnFire, false);

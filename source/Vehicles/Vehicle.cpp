@@ -3460,6 +3460,23 @@ bool CVehicle::AddWheelDirtAndWater(CColPoint& WheelColPoint, bool bProduceWheel
     return NO_BURNING_RUBBER;
 }
 
+// ray traced lights: a burning engine's light, over the flames, its range and colour
+static const float RT_ENGINE_FIRE_LIGHT_HEIGHT = 1.0f;
+static const float RT_ENGINE_FIRE_LIGHT_RANGE = 16.0f;
+static const float RT_ENGINE_FIRE_LIGHT_COLOUR[3] = { 3.3f, 1.6f, 0.4f };
+
+void CVehicle::AddRtEngineFireLight()
+{
+    if (!m_fxSysEngFire || !AreRtLightsEnabled())
+        return;
+    rw::Matrix mat;
+    m_fxSysEngFire->GetCompositeMatrix(&mat);
+    CVector vecLight(mat.pos.x, mat.pos.y, mat.pos.z + RT_ENGINE_FIRE_LIGHT_HEIGHT);
+    float fBrightness = RtShadowsFlicker((uint32)(u_native)this);
+    RtShadowsAddLight(vecLight, RT_ENGINE_FIRE_LIGHT_RANGE, RT_ENGINE_FIRE_LIGHT_COLOUR[0] * fBrightness, RT_ENGINE_FIRE_LIGHT_COLOUR[1] * fBrightness,
+                      RT_ENGINE_FIRE_LIGHT_COLOUR[2] * fBrightness, 0.0f);
+}
+
 void CVehicle::AddWaterSplashParticles()
 {
     CVector vec = TheCamera.GetPosition() - GetPosition();

@@ -463,6 +463,7 @@ void CBoat::ProcessControl()
                     }
                 }
 
+                AddRtEngineFireLight();
                 m_BlowUpTimer += CTimer::GetTimeElapsedInMilliseconds();
                 if (m_BlowUpTimer > BOAT_BLOW_UP_TIME)
                     BlowUpCar(pEntityThatSetUsOnFire, false);

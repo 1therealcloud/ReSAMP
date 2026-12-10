@@ -17,6 +17,9 @@ void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir);
 void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bBrake);
 // a searchlight from its source to where it lands, its cone's radius over its length, before RtShadowsBuild
 void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness);
+// a point light for the next build, like a point light's but its shadow rays stop fClear short of it: what's nearer
+// doesn't shadow it, its own model round it (0 for the least)
+void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear);
 // a flash, a shot's or a camera's: a point light that fades out over nTime ms of game time, it lasts as long at any frame
 // rate where a point light lasted a frame
 void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime);

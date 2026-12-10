@@ -1529,6 +1529,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
         {
             rw::V3d velAdd = GetMoveSpeed() * 50.0f;
             m_fxSysEngFire->SetVelAdd(&velAdd);
+            AddRtEngineFireLight();
         }
     }
     else

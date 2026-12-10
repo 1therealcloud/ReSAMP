@@ -175,9 +175,12 @@ static const float RT_JETPACK_LIGHT_DROP = 1.6f;
 // how far to the side it goes at most: standing the flames point back, from low behind the legs threw long shadows
 // in front
 static const float RT_JETPACK_LIGHT_BACK = 0.3f;
-static const float RT_JETPACK_LIGHT_RANGE_IDLE = 6.0f;
-static const float RT_JETPACK_LIGHT_RANGE_THRUST = 15.0f;
-static const float RT_JETPACK_LIGHT_COLOUR[3] = { 3.0f, 1.7f, 0.6f };
+static const float RT_JETPACK_LIGHT_RANGE_IDLE = 8.0f;
+static const float RT_JETPACK_LIGHT_RANGE_THRUST = 22.0f;
+static const float RT_JETPACK_LIGHT_COLOUR[3] = { 5.0f, 2.8f, 1.0f };
+// standing, how far from it what's round it doesn't shadow it: the flames point back from low behind the legs, the
+// jetpack and the legs threw a dark round and long shadows in front
+static const float RT_JETPACK_LIGHT_CLEAR_STANDING = 1.6f;
 static const float RT_JETPACK_LIGHT_IDLE = 0.4f;
 
 static TweakFloat CLIMB_VAULT_STAND_DESIRED_ALPHA = -0.1f;
@@ -2684,7 +2687,7 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* pPed)
         if (m_nThrustFwd > 0 || CMaths::Abs(m_fThrustStrafe) > JETPACK_STRAFE_LIFT_MIN)
             pPed->SetIsStanding(false);
     }
-    AddJetPackLight();
+    AddJetPackLight(pPed);
     return false;
 }
 
@@ -3155,7 +3158,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* pPed)
         m_pFxSysR->SetConstTime(true, m_fxKeyTime);
 }
 
-void CTaskSimpleJetPack::AddJetPackLight()
+void CTaskSimpleJetPack::AddJetPackLight(CPed* pPed)
 {
     // the flames light round them, one light down them from the nozzles, brighter and further the more they thrust
     if (AreRtLightsEnabled() && m_pJetPackClump && (m_pFxSysL || m_pFxSysR))
@@ -3178,8 +3181,8 @@ void CTaskSimpleJetPack::AddJetPackLight()
             vecPos += vecFlame;
             float fRange = RT_JETPACK_LIGHT_RANGE_IDLE + (RT_JETPACK_LIGHT_RANGE_THRUST - RT_JETPACK_LIGHT_RANGE_IDLE) * m_fxKeyTime;
             float fBrightness = (RT_JETPACK_LIGHT_IDLE + (1.0f - RT_JETPACK_LIGHT_IDLE) * m_fxKeyTime) * RtShadowsFlicker((uint32)(u_native)this);
-            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness,
-                                   RT_JETPACK_LIGHT_COLOUR[1] * fBrightness, RT_JETPACK_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
+            RtShadowsAddLight(vecPos, fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness, RT_JETPACK_LIGHT_COLOUR[1] * fBrightness,
+                              RT_JETPACK_LIGHT_COLOUR[2] * fBrightness, pPed->m_nPedFlags.bIsStanding ? RT_JETPACK_LIGHT_CLEAR_STANDING : 0.0f);
         }
     }
 }

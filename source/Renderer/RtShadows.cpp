@@ -85,17 +85,17 @@ static const int32 RT_MAX_SPOT_LIGHTS = 128;
 // the flashes kept until they've faded
 static const int32 RT_MAX_FLASHES = 64;
 // a muzzle's flash: its range, colour and how long it fades over, a big gun's
-static const float RT_MUZZLE_FLASH_RANGE = 5.0f;
-static const float RT_MUZZLE_FLASH_COLOUR[3] = { 0.9f, 0.7f, 0.3f };
+static const float RT_MUZZLE_FLASH_RANGE = 7.0f;
+static const float RT_MUZZLE_FLASH_COLOUR[3] = { 1.5f, 1.15f, 0.5f };
 static const uint32 RT_MUZZLE_FLASH_TIME = 60;
-static const float RT_BIG_MUZZLE_FLASH_RANGE = 12.0f;
-static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 2.0f, 1.3f, 0.5f };
+static const float RT_BIG_MUZZLE_FLASH_RANGE = 16.0f;
+static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 3.2f, 2.1f, 0.8f };
 static const uint32 RT_BIG_MUZZLE_FLASH_TIME = 150;
 // an explosion's first flash: its range, a big and a small one's, its colour, a small one's dimmer, and how long it
 // fades over
-static const float RT_EXPLOSION_FLASH_RANGE = 45.0f;
-static const float RT_SMALL_EXPLOSION_FLASH_RANGE = 25.0f;
-static const float RT_EXPLOSION_FLASH_COLOUR[3] = { 5.0f, 4.0f, 2.8f };
+static const float RT_EXPLOSION_FLASH_RANGE = 60.0f;
+static const float RT_SMALL_EXPLOSION_FLASH_RANGE = 35.0f;
+static const float RT_EXPLOSION_FLASH_COLOUR[3] = { 8.0f, 6.4f, 4.5f };
 static const float RT_SMALL_EXPLOSION_FLASH_DIM = 0.6f;
 static const uint32 RT_EXPLOSION_FLASH_TIME = 250;
 // a flame's flicker: its lowest, and its waves' speeds in radians per second
@@ -174,7 +174,7 @@ static void AddSpotLight(const CVector& vecPos, const CVector& vecDir, float fOu
     light.color[0] = pColour[0];
     light.color[1] = pColour[1];
     light.color[2] = pColour[2];
-    light.pad = 0.0f;
+    light.clear = 0.0f;
 }
 #endif
 
@@ -212,9 +212,26 @@ void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fG
     flash.light.color[0] = fRed;
     flash.light.color[1] = fGreen;
     flash.light.color[2] = fBlue;
-    flash.light.pad = 0.0f;
+    flash.light.clear = 0.0f;
     flash.nStart = CTimer::GetTimeInMilliseconds();
     flash.nTime = nTime;
+#endif
+}
+
+void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear)
+{
+#ifdef RW_VULKAN
+    if (!AreRtLightsEnabled() || s_nSpotLights >= RT_MAX_SPOT_LIGHTS)
+        return;
+    rw::vk::RtLight& light = s_aSpotLights[s_nSpotLights++];
+    light.pos = *(rw::V3d*)&vecPos;
+    light.range = fRange;
+    light.dir.x = light.dir.y = light.dir.z = 0.0f;
+    light.spotCos = 0.0f;
+    light.color[0] = fRed;
+    light.color[1] = fGreen;
+    light.color[2] = fBlue;
+    light.clear = fClear;
 #endif
 }
 
@@ -554,7 +571,7 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         light.color[0] = pl.Red;
         light.color[1] = pl.Green;
         light.color[2] = pl.Blue;
-        light.pad = 0.0f;
+        light.clear = 0.0f;
     }
     // the nearest, their range taken off
     static float aDist[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS + RT_MAX_FLASHES];

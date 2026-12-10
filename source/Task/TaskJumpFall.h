@@ -692,7 +692,7 @@ private:
     void ProcessThrust(CPed* pPed);
     void DoJetPackEffect(CPed* pPed);
     // ray traced lights: the flames' light, before the frame's lights are gathered, from where the nozzles were drawn
-    void AddJetPackLight();
+    void AddJetPackLight(CPed* pPed);
     void StopJetPackEffect();
 };
 
