@@ -151,3 +151,10 @@ void CExtraSettings::Set(int32 setting, int32 value)
     s_aValues[setting] = value;
     Save();
 }
+
+void CExtraSettings::Reset()
+{
+    for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
+        s_aValues[i] = aSettingInfo[i].defaultValue;
+    Save();
+}

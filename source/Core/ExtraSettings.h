@@ -1,5 +1,5 @@
-// The extra settings, the frontend's EXTRA GRAPHICS SETTINGS screen's: kept in extrasettings.ini in the user files,
-// beside gta_sa.set, as "[section]" and "key = value" lines
+// The extra settings, the imgui menu's graphics settings (GUI/GraphicsMenu.cpp): kept in extrasettings.ini in the user
+// files, beside gta_sa.set, as "[section]" and "key = value" lines
 #pragma once
 
 #include "dma.h"
@@ -37,4 +37,6 @@ public:
     static int32 Get(int32 setting);
     // changes and saves it, if it's available
     static void Set(int32 setting, int32 value);
+    // all of them back to their defaults, saved
+    static void Reset();
 };

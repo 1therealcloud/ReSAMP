@@ -163,7 +163,6 @@ add_executable(gta_sa WIN32
 	Event/EventGroup.cpp
 	Event/Events.cpp
 	Event/EventSources.cpp
-	FrontEnd/ExtraGraphicsMenu.cpp
 	FrontEnd/Frontend.cpp
 	FrontEnd/Frontend_PC.cpp
 	FrontEnd/hud.cpp
@@ -340,7 +339,9 @@ add_executable(gta_sa WIN32
 	GUI/downloadwindow.cpp
 	GUI/DXUT/fontface.cpp
 	GUI/DXUT/fontrender.cpp
+	GUI/GraphicsMenu.cpp
 	GUI/gui.cpp
+	GUI/ImGuiMenu.cpp
 	GUI/DXUT/guibase.cpp
 	GUI/helpdialog.cpp
 	GUI/label.cpp
@@ -375,7 +376,7 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}/miniaudio
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
-target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile Tracy::TracyClient)
+target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile Tracy::TracyClient imgui)
 
 if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_ CURL_STATICLIB)

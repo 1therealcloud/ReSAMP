@@ -31,9 +31,6 @@ enum
     SCR_ML_MAIN,
     SCR_ML_MODS,
     SCR_ML_MOD,
-    // extra graphics settings (ExtraGraphicsMenu.cpp)
-    SCR_EXTRA_GRAPHICS,
-    SCR_EXTRA_GRAPHICS_MORE,
 };
 
 // a menu screen's entries and the length of a screen's title and entry GXT key. Real names unknown: Android has the literals
@@ -137,8 +134,6 @@ enum
     MENUOPT_ML_NEXT,
     MENUOPT_ML_MOD_ENABLED,
     MENUOPT_ML_MOD_PRIORITY,
-    // extra graphics settings: an entry of a setting's values, CExtraGraphicsMenu does them
-    MENUOPT_EXTRA_OPTION,
 };
 
 // what a menu entry shows (sMenuEntry's m_nTextType): Android's up to the slots. PC has no SLOTAUTO and CP slots,

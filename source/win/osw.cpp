@@ -36,6 +36,7 @@
 #include "../ModLoader/ModLoader.h"
 #include "../GUI/gui.h"
 #include "../GUI/DXUT/dxutgui.h"
+#include "../GUI/ImGuiMenu.h"
 #include "../GUI/screenshot.h"
 #include "../Network/netgame.h"
 #include "../Archive/ArchiveFiles.h"
@@ -197,6 +198,8 @@ void psCameraShowRaster(rw::Camera* camera)
 {
     // sa-mp takes the f8 screenshot at the start of Present
     ClientProcessScreenshot();
+    // the imgui menu's frame, the show draws it over this one
+    CImGuiMenu::Frame();
     // no vsync, the frame limiter caps by time
     camera->showRaster(0);
 }
@@ -293,7 +296,9 @@ static void WarpMouse(float x, float y)
 // cursor hidden and held in the window with the movement from raw input
 static void UpdateRelativeMouse()
 {
-    bool relative = (s_mouseExclusive || s_mouseClipped) && WindowHasFocus() && !s_inSizeMove && !s_awaitClientClick;
+    // the imgui menu has the cursor while it's open
+    bool relative = (s_mouseExclusive || s_mouseClipped) && WindowHasFocus() && !s_inSizeMove && !s_awaitClientClick &&
+                    !CImGuiMenu::IsOpen();
 
     if (!s_window || SDL_GetWindowRelativeMouseMode(s_window) == relative)
         return;
@@ -322,8 +327,8 @@ void psMouseSetPos(rw::V2d* pos)
 {
     POINT lastPos;
 
-    // sa-mp: the game centres the cursor every frame, which mustn't take it from another window
-    if (WindowHasFocus())
+    // sa-mp: the game centres the cursor every frame, which mustn't take it from another window, nor from the imgui menu
+    if (WindowHasFocus() && !CImGuiMenu::IsOpen())
     {
         if (!s_inSizeMove)
         {
@@ -1717,6 +1722,16 @@ long DInput8_GetMouseState(MouseState* state)
 
     memset(state, 0, sizeof(*state));
 
+    // the imgui menu takes the mouse while it's open
+    if (CImGuiMenu::IsOpen())
+    {
+        s_mouseDeltaX = 0.0f;
+        s_mouseDeltaY = 0.0f;
+        s_mouseWheel = 0.0f;
+        s_mouseButtonsPressed = 0;
+        return 0;
+    }
+
     state->lX = (LONG)s_mouseDeltaX;
     state->lY = (LONG)s_mouseDeltaY;
     state->lZ = (LONG)s_mouseWheel;
@@ -2679,8 +2694,39 @@ static void FillPadInfo();
 
 #pragma todo("WM_DEVICECHANGE: the dvd's removal and return (the original paused on a missing disc) has no sdl event")
 
+// the imgui menu was open after the last pump
+static bool s_menuWasOpen;
+
+// the imgui menu opened or closed: what the game held is let go, and the cursor is free while it's open
+static void MenuToggled()
+{
+    s_menuWasOpen = CImGuiMenu::IsOpen();
+    PlatSetKeysBlocked(s_menuWasOpen);
+
+    CPad::GetPad(0)->Clear(false, true);
+    CPad::GetPad(1)->Clear(false, true);
+    s_mouseDeltaX = 0.0f;
+    s_mouseDeltaY = 0.0f;
+    s_mouseWheel = 0.0f;
+    s_mouseButtonsPressed = 0;
+    s_deferredKeyUpCount = 0;
+
+    if (WindowHasFocus())
+    {
+        if (s_menuWasOpen)
+            SDL_ShowCursor();
+        else
+            SDL_HideCursor();
+    }
+    UpdateRelativeMouse();
+}
+
 static void HandleEvent(const SDL_Event& event)
 {
+    // the imgui menu's key, and while it's open the keyboard and the mouse, go to it ahead of sa-mp's gui and the game
+    if (CImGuiMenu::ProcessEvent(event))
+        return;
+
     switch (event.type)
     {
         case SDL_EVENT_QUIT:
@@ -2831,6 +2877,10 @@ static void ProcessEvents()
         s_inPump = TRUE;
     }
     s_inPump = FALSE;
+
+    // its key, esc or its window's close button
+    if (CImGuiMenu::IsOpen() != s_menuWasOpen)
+        MenuToggled();
 
     if (s_focusLostTicks && SDL_GetTicks() - s_focusLostTicks >= 150)
     {
@@ -3058,6 +3108,8 @@ static int GameMain(void* instance)
         return FALSE;
     }
 
+    CImGuiMenu::Init(s_window);
+
     // WS_POPUP's
     if (!bMultipleMonitors || PSGLOBAL(fullScreen))
     {
@@ -3259,6 +3311,7 @@ static int GameMain(void* instance)
 
     AudioEngine.Shutdown();
     FreeVideoModeList();
+    CImGuiMenu::Shutdown();
     RsEventHandler(rsRWTERMINATE, NULL);
     SDL_DestroyWindow(s_window);
     s_window = NULL;

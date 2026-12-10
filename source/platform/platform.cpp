@@ -1152,6 +1152,8 @@ static const VirtualKeyScancode s_keypadNoNumLock[] = {
 
 // bit 0 of PlatGetAsyncKeyState
 static bool s_pressed[256];
+// PlatSetKeysBlocked's
+static bool s_keysBlocked;
 
 void PlatNoteKeyPressed(int vk)
 {
@@ -1253,9 +1255,19 @@ static bool IsVirtualKeyDown(int vk)
     return false;
 }
 
+void PlatSetKeysBlocked(bool blocked)
+{
+    s_keysBlocked = blocked;
+    // nothing pressed before carries over
+    SDL_zeroa(s_pressed);
+}
+
 int16_t PlatGetAsyncKeyState(int vk)
 {
     int16_t state = 0;
+
+    if (s_keysBlocked)
+        return 0;
 
     // deviation: sdl's state is the window's, GetAsyncKeyState's was the whole system's
     if (IsVirtualKeyDown(vk))

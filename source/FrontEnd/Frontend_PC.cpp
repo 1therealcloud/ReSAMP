@@ -30,7 +30,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../win/win.h"
 #include "hud_colour.h"
 #include "../ModLoader/ModLoaderMenu.h"
-#include "ExtraGraphicsMenu.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -637,10 +636,6 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
         case MENUOPT_ML_MOD_ENABLED:
         case MENUOPT_ML_MOD_PRIORITY:
             CModLoaderMenu::ProcessOption(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction, LeftRight);
-            break;
-        // extra graphics settings: a setting's next value
-        case MENUOPT_EXTRA_OPTION:
-            CExtraGraphicsMenu::ProcessOption(CurrentScreen, CurrentOption, LeftRight);
             break;
         default:
             action_done = false;
@@ -2063,8 +2058,7 @@ void CMenuManager::UserInput()
     {
         if (CurrentScreen == SCR_AUDIO || CurrentScreen == SCR_AUDIO_MP3 || CurrentScreen == SCR_DISPLAY || CurrentScreen == SCR_DISPLAY_ADVANCED ||
             CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS ||
-            CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD || // mod loader
-            CurrentScreen == SCR_EXTRA_GRAPHICS || CurrentScreen == SCR_EXTRA_GRAPHICS_MORE)
+            CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD) // mod loader
         {
             switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
             {

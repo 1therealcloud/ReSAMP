@@ -59,7 +59,6 @@
 #include "../Audio/AEUserRadioTrackManager.h"
 #include "../Network/gangzonepool.h"
 #include "../ModLoader/ModLoaderMenu.h"
-#include "ExtraGraphicsMenu.h"
 
 // Android defines MousePointerStateHelper here, ahead of FrontEndMenuManager (the original's .bss has them in that order).
 // Its empty constructor's copy is 574330.
@@ -727,9 +726,6 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
             CFont::SetColor(CRGBA(172, 203, 241, 255));
         else
             CFont::SetColor(CRGBA(74, 90, 107, 255));
-        // extra graphics settings: a setting the device hasn't is dim, its value too
-        if (CExtraGraphicsMenu::IsOptionLocked(CurrentScreen, OptionLoop))
-            CFont::SetColor(CRGBA(74, 90, 107, 110));
 
         // m_Unknown10[0] is the entry's alignment: MENU_ALIGN_LEFT, MENU_ALIGN_RIGHT, anything else centred
         switch (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_Unknown10[0])
@@ -1040,10 +1036,6 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 case MENUOPT_ML_MOD_PRIORITY:
                     pExtraString = CModLoaderMenu::GetOptionValue(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction);
                     break;
-                // extra graphics settings: the setting's value
-                case MENUOPT_EXTRA_OPTION:
-                    pExtraString = CExtraGraphicsMenu::GetOptionValue(CurrentScreen, OptionLoop);
-                    break;
             }
 
             if (pMainString)
@@ -1242,11 +1234,6 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         case SCR_ML_MODS:
         case SCR_ML_MOD:
             if (char* pHelperKey = CModLoaderMenu::GetHelperKey(CurrentScreen, CurrentOption))
-                DisplayHelperText(pHelperKey);
-            break;
-        case SCR_EXTRA_GRAPHICS:
-        case SCR_EXTRA_GRAPHICS_MORE:
-            if (char* pHelperKey = CExtraGraphicsMenu::GetHelperKey(CurrentScreen, CurrentOption))
                 DisplayHelperText(pHelperKey);
             break;
     }
