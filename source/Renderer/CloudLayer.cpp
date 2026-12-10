@@ -6,6 +6,7 @@
 #include "../Core/TimeCycle.h"
 #include "../Renderer/Weather.h"
 #include "../RwStuff/setup.h"
+#include <math.h>
 #include <tracy/Tracy.hpp>
 
 // the layer's height and thickness
@@ -19,6 +20,9 @@ static const float CLOUD_COVERAGE_RAIN = 0.95f;
 // their drift, units per second: still air's, and per unit of the wind's
 static const float CLOUD_DRIFT_CALM = 6.0f;
 static const float CLOUD_DRIFT_WIND = 25.0f;
+// the drift wraps where the clouds' noise repeats, a growing float would lose the frame's step and jerk them about.
+// keep in sync with CLOUD_TILE in librw's vkrt.cpp
+static const float CLOUD_DRIFT_WRAP = 6000.0f;
 // how much their shadow darkens the ground in full sun, gone in overcast weather, where the sky lights it evenly
 static const float CLOUD_SHADOW = 0.4f;
 // the sun's light on them, and the moon's
@@ -75,6 +79,8 @@ void CloudLayerRender()
     // the still air's drift north east, the wind's along it
     s_fDriftX += (CLOUD_DRIFT_CALM * 0.7f + CWeather::WindDir.x * CLOUD_DRIFT_WIND) * fSeconds;
     s_fDriftY += (CLOUD_DRIFT_CALM * 0.7f + CWeather::WindDir.y * CLOUD_DRIFT_WIND) * fSeconds;
+    s_fDriftX = fmodf(s_fDriftX, CLOUD_DRIFT_WRAP);
+    s_fDriftY = fmodf(s_fDriftY, CLOUD_DRIFT_WRAP);
 
     rw::vk::CloudParams params;
     float fCoverage = Mix(CLOUD_COVERAGE_SUNNY, CLOUD_COVERAGE_EXTRA_SUNNY, CWeather::ExtraSunnyness);
