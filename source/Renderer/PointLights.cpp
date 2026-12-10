@@ -7,6 +7,7 @@
 #include "../Maths/Maths.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+#include "RtShadows.h"
 #include "Sprite.h"
 #include "clouds.h"
 #include "weather.h"
@@ -90,6 +91,8 @@ float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* 
     int16 Light;
 
     LightMult = 1.0f;
+    // ray traced lights light the peds and vehicles as all else, after they're drawn
+    bool bRtLights = AreRtLightsEnabled();
 
     for (Light = 0; Light < NumLights; Light++)
     {
@@ -153,7 +156,7 @@ float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* 
                                         Multiplier = CMaths::MultNorm(Multiplier, CMaths::Max(0.0f, CMaths::MultNorm(DotPr - 0.5f, 2.0f)));
                                     }
 
-                                    if (Multiplier > 0.0f)
+                                    if (Multiplier > 0.0f && !bRtLights)
                                     {
                                         // The colour is MultNorm's first argument: libGTASA's `a` holds it (231-233)
                                         AddAnExtraDirectionalLight(Scene.world, DirX, DirY, DirZ, CMaths::MultNorm(aLights[Light].Red, Multiplier),

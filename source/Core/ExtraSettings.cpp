@@ -21,6 +21,7 @@ static const struct
     {"graphics", "reflex", 3, 0},
     {"graphics", "raytracing", 2, 0},
     {"graphics", "ao", 2, 0},
+    {"graphics", "rtlights", 2, 0},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -82,6 +83,7 @@ bool CExtraSettings::IsAvailable(int32 setting)
             return false;
 #endif
         case EXTRA_SETTING_RAY_TRACING:
+        case EXTRA_SETTING_RT_LIGHTS:
 #ifdef RW_VULKAN
             return rw::vk::rtSupported() != 0;
 #else

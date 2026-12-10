@@ -23,6 +23,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "2DEffect.h"
 #include "Draw.h"
+#include "RtShadows.h"
 #include "Shadows.h"
 #include "Sprite.h"
 #include "pointlights.h"
@@ -1153,7 +1154,8 @@ void CEntity::ProcessLightsForEntity()
                     }
                 }
 
-                if (pEffect->attr.l.m_shadowSize != 0.0f)
+                // ray traced lights light the ground themselves
+                if (pEffect->attr.l.m_shadowSize != 0.0f && !AreRtLightsEnabled())
                 {
                     float ShadowDepth = SHADOW_DEFAULT_DEPTH;
                     if (pEffect->attr.l.m_shadowDepth)

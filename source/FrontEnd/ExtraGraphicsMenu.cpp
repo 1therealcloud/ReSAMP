@@ -24,11 +24,13 @@ static struct
     {"EG_FRFX", "NVIDIA Reflex"},
     {"EG_FRT", "Ray Tracing"},
     {"EG_FAO", "Ambient Occlusion"},
+    {"EG_FRTL", "Ray Traced Lights"},
     // helper texts
     {"EG_HRFX", "Lowers input latency. Boost keeps the GPU's clocks up."},
     {"EG_HRT", "Ray traced shadows from the sun and the moon."},
     {"EG_HAO", "Darkens corners, gaps and what's under things.~n~Ray traced with Ray Tracing on."},
     {"EG_HNA", "Not available: needs an NVIDIA GPU and driver~n~with Vulkan Reflex."},
+    {"EG_HRTL", "Street lamps, headlights and explosions light~n~what they reach. With Ray Tracing on."},
     {"EG_HNRT", "Not available: needs a GPU with Vulkan ray queries."},
     {"EG_HNAO", "Not available on this GPU."},
 };
@@ -46,6 +48,7 @@ static const struct
     {"EG_FRFX", EXTRA_SETTING_REFLEX, {"EG_OFF", "EG_ON", "EG_BST"}, "EG_HRFX", "EG_HNA"},
     {"EG_FRT", EXTRA_SETTING_RAY_TRACING, {"EG_OFF", "EG_ON"}, "EG_HRT", "EG_HNRT"},
     {"EG_FAO", EXTRA_SETTING_AO, {"EG_OFF", "EG_ON"}, "EG_HAO", "EG_HNAO"},
+    {"EG_FRTL", EXTRA_SETTING_RT_LIGHTS, {"EG_OFF", "EG_ON"}, "EG_HRTL", "EG_HNRT"},
 };
 
 static char s_helperKey[MENU_TEXT_KEY_LENGTH];

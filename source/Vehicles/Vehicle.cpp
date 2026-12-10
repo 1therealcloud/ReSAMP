@@ -47,6 +47,7 @@
 #include "../Pipes/CarFXRenderer.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Shadows.h"
@@ -5857,6 +5858,20 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix& matVehicle)
 
 void CVehicle::DoHeadLightReflection(CMatrix& matVehicle, uint32 nLightFlags, bool doLeft, bool doRight)
 {
+    // ray traced lights: the headlights light what they reach, aimed a little down, instead of their pools on the ground
+    if (AreRtLightsEnabled())
+    {
+        CVector lightPos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
+        CVector dir = matVehicle.GetForward() - 0.08f * matVehicle.GetUp();
+        dir.Normalise();
+        bool bOne = CMaths::Abs(lightPos.x) < 0.1f;
+        if (doRight || bOne)
+            RtShadowsAddHeadLight(matVehicle * lightPos, dir);
+        if (doLeft && !bOne)
+            RtShadowsAddHeadLight(matVehicle * CVector(-lightPos.x, lightPos.y, lightPos.z), dir);
+        return;
+    }
+
     if (nLightFlags & VEHICLE_LIGHTS_TWIN)
     {
         if (doLeft && doRight)

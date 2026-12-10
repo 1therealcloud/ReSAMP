@@ -1,10 +1,18 @@
-// ray traced sun shadows and ambient occlusion (vulkan, with the device's ray queries): every frame the casters around
-// the camera go into librw's acceleration structure, and after the opaque scene rays towards the sun and short ones
-// around darken the screen where the stencil shadows did. They replace the stencil, real-time and blob shadows
+// ray traced sun shadows, ambient occlusion and lights (vulkan, with the device's ray queries): every frame the casters
+// around the camera go into librw's acceleration structure, and after the opaque scene rays towards the sun and short
+// ones around darken the screen where the stencil shadows did, and rays towards the lights light it. They replace the
+// stencil, real-time and blob shadows
 #pragma once
+
+#include "../Maths/Vector.h"
 
 // true when the sun's shadows are ray traced, the old shadows aren't stored or drawn then
 bool AreRtShadowsEnabled();
+// true when the lights are too (Ray Traced Lights, with Ray Tracing): they light all they reach, the light pools on the
+// ground aren't stored and the point lights don't light the peds and vehicles as they're drawn
+bool AreRtLightsEnabled();
+// a vehicle's headlight, a spot light along its forward, before RtShadowsBuild
+void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir);
 
 #ifdef RW_VULKAN
 // the frame's casters and sun, after the peds' bones are set (CRenderer::PreRender) and before the scene is drawn

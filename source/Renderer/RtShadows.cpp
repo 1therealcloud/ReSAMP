@@ -12,10 +12,12 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/PointLights.h"
 #include "../Renderer/Weather.h"
 #include "../Renderer/specialfx.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
@@ -52,9 +54,25 @@ static const float SSAO_STRENGTH = 0.7f;
 static const float SSAO_RADIUS = 1.0f;
 static const float SSAO_RANGE = 80.0f;
 
-// this frame has a sun that casts shadows, ambient occlusion
+// the lights: how far round the view their casters are added, a headlight's range, cone and colour, and what scales
+// the lights' colours
+static const float RT_LIGHT_CASTER_RANGE = 80.0f;
+static const float RT_LIGHT_CASTER_MARGIN = 12.0f;
+static const float RT_HEADLIGHT_RANGE = 30.0f;
+static const float RT_HEADLIGHT_SPOT_COS = 0.8f;
+static const float RT_HEADLIGHT_BRIGHTNESS = 3.0f;
+static const float RT_HEADLIGHT_OUT = 0.5f;
+// what the lights add is a share of the pixel's lit colour, at night darker, so they're brighter by it
+static const float RT_LIGHT_GAIN_DAY = 1.5f;
+static const float RT_LIGHT_GAIN_NIGHT = 5.0f;
+
+// this frame has a sun that casts shadows, ambient occlusion, lights
 static bool s_bSun;
 static bool s_bAo;
+static bool s_bLights;
+// the vehicles' headlights stored for the next build
+static rw::vk::RtLight s_aHeadLights[rw::vk::RT_MAX_LIGHTS];
+static int32 s_nHeadLights;
 // how far from the camera the casters are added
 static float s_fCasterRange;
 // where the casters are added from
@@ -74,6 +92,32 @@ bool AreRtShadowsEnabled()
     return CExtraSettings::Get(EXTRA_SETTING_RAY_TRACING) != 0;
 #else
     return false;
+#endif
+}
+
+bool AreRtLightsEnabled()
+{
+#ifdef RW_VULKAN
+    return AreRtShadowsEnabled() && CExtraSettings::Get(EXTRA_SETTING_RT_LIGHTS) != 0;
+#else
+    return false;
+#endif
+}
+
+void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir)
+{
+#ifdef RW_VULKAN
+    if (s_nHeadLights >= rw::vk::RT_MAX_LIGHTS)
+        return;
+    rw::vk::RtLight& light = s_aHeadLights[s_nHeadLights++];
+    // out of the body round the lamp, it would shadow its own light
+    CVector vecLight = vecPos + vecDir * RT_HEADLIGHT_OUT;
+    light.pos = *(rw::V3d*)&vecLight;
+    light.range = RT_HEADLIGHT_RANGE;
+    light.dir = *(rw::V3d*)&vecDir;
+    light.spotCos = RT_HEADLIGHT_SPOT_COS;
+    light.color[0] = light.color[1] = light.color[2] = RT_HEADLIGHT_BRIGHTNESS;
+    light.pad = 0.0f;
 #endif
 }
 
@@ -116,6 +160,8 @@ static bool CanReachView(const CVector& vecCentre, float fRadius, const CVector&
 static bool CanShadowView(const CVector& vecCentre, float fRadius)
 {
     if (s_bSun && CanReachView(vecCentre, fRadius, s_vecShadowView, RT_SHADOW_CASTER_RANGE))
+        return true;
+    if (s_bLights && CanReachView(vecCentre, fRadius + RT_LIGHT_CASTER_MARGIN, CVector(0.0f, 0.0f, 0.0f), RT_LIGHT_CASTER_RANGE))
         return true;
     return s_bAo && CanReachView(vecCentre, fRadius + RT_AO_RADIUS, CVector(0.0f, 0.0f, 0.0f), RT_AO_RANGE);
 }
@@ -292,8 +338,65 @@ static float SmoothStep(float fEdge0, float fEdge1, float fValue)
     return t * t * (3.0f - 2.0f * t);
 }
 
+// the frame's point lights and the stored headlights, the nearest to the camera
+static int32 GatherLights(rw::vk::RtLight* pLights)
+{
+    int32 nLights = 0;
+    static rw::vk::RtLight aAll[NUM_POINTLIGHTS + rw::vk::RT_MAX_LIGHTS];
+    for (int32 i = 0; i < s_nHeadLights; i++)
+        aAll[nLights++] = s_aHeadLights[i];
+    for (int32 i = 0; i < CPointLights::NumLights; i++)
+    {
+        const CRegisteredPointLight& pl = CPointLights::aLights[i];
+        // the headlights are stored by the vehicles, a brake light has its vehicle as the casting entity
+        bool bSpot = pl.Type == CPointLights::PLTYPE_DIRECTIONAL;
+        if (pl.Type != CPointLights::PLTYPE_POINTLIGHT && !(bSpot && pl.pCastingEntity))
+            continue;
+        if (pl.Red + pl.Green + pl.Blue <= 0.01f || pl.Range <= 0.0f)
+            continue;
+        rw::vk::RtLight& light = aAll[nLights++];
+        light.pos = *(rw::V3d*)&pl.Coors;
+        light.range = pl.Range;
+        light.dir = *(rw::V3d*)&pl.Dir;
+        light.spotCos = bSpot ? 0.5f : 0.0f;
+        light.color[0] = pl.Red;
+        light.color[1] = pl.Green;
+        light.color[2] = pl.Blue;
+        light.pad = 0.0f;
+    }
+    // the nearest, their range taken off
+    float aDist[NUM_POINTLIGHTS + rw::vk::RT_MAX_LIGHTS];
+    const CVector& vecCam = TheCamera.GetPosition();
+    for (int32 i = 0; i < nLights; i++)
+    {
+        CVector vecDist(aAll[i].pos.x - vecCam.x, aAll[i].pos.y - vecCam.y, aAll[i].pos.z - vecCam.z);
+        aDist[i] = vecDist.Magnitude() - aAll[i].range;
+    }
+    float gain = RT_LIGHT_GAIN_DAY + (RT_LIGHT_GAIN_NIGHT - RT_LIGHT_GAIN_DAY) * CCustomBuildingDNPipeline::GetDNBalanceParam();
+    int32 nOut = 0;
+    while (nOut < rw::vk::RT_MAX_LIGHTS && nOut < nLights)
+    {
+        int32 nBest = nOut;
+        for (int32 i = nOut + 1; i < nLights; i++)
+        {
+            if (aDist[i] < aDist[nBest])
+                nBest = i;
+        }
+        rw::vk::RtLight light = aAll[nBest];
+        aAll[nBest] = aAll[nOut];
+        aDist[nBest] = aDist[nOut];
+        for (int32 c = 0; c < 3; c++)
+            light.color[c] *= gain;
+        pLights[nOut++] = light;
+    }
+    return nOut;
+}
+
 void RtShadowsBuild()
 {
+    rw::vk::RtLight aLights[rw::vk::RT_MAX_LIGHTS];
+    int32 nLights = AreRtLightsEnabled() ? GatherLights(aLights) : 0;
+    s_nHeadLights = 0;
     if (!AreRtShadowsEnabled())
         return;
     ZoneScopedN("RtShadowsBuild");
@@ -321,9 +424,10 @@ void RtShadowsBuild()
     s_bSun = strength > 0.0f;
     // the occlusion indoors too
     s_bAo = CExtraSettings::Get(EXTRA_SETTING_AO) != 0;
-    s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : RT_AO_RANGE + RT_AO_RADIUS;
+    s_bLights = nLights > 0;
+    s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : s_bLights ? RT_LIGHT_CASTER_RANGE : RT_AO_RANGE + RT_AO_RADIUS;
     rw::vk::rtBeginFrame();
-    if (s_bSun || s_bAo)
+    if (s_bSun || s_bAo || s_bLights)
     {
         // every caster around the camera, the ones off the screen too: they shadow what's on it
         const CVector& vecCamPos = TheCamera.GetPosition();
@@ -363,6 +467,7 @@ void RtShadowsBuild()
     TracyPlot("rt culled casters", (int64_t)s_nCulledCasters);
     rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength : 0.0f, RT_SHADOW_CASTER_RANGE);
     rw::vk::rtSetAo(s_bAo ? RT_AO_STRENGTH : 0.0f, RT_AO_RADIUS, RT_AO_RANGE);
+    rw::vk::rtSetLights(aLights, nLights);
     rw::vk::rtBuild();
 }
 #endif
@@ -383,7 +488,7 @@ void RtShadowsRender()
             rw::vk::ssaoRender(SSAO_STRENGTH, SSAO_RADIUS, SSAO_RANGE);
         return;
     }
-    if (!(s_bSun || s_bAo))
+    if (!(s_bSun || s_bAo || s_bLights))
         return;
     rw::vk::rtRenderShadows();
 #endif
@@ -394,7 +499,7 @@ bool RtShadowsBeginWater()
 #ifdef RW_VULKAN
     // from under it they fall on the bed, drawn after the water. optimisation: none in a mirror's pass, the casters
     // are built after it, nor is its depth saved
-    if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo) || CWeather::UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
+    if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo || s_bLights) || CWeather::UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
         return false;
     return rw::vk::saveDepth() != 0;
 #else

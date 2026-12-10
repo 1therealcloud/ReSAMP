@@ -13,6 +13,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/pointlights.h"
 #include "../Renderer/specialfx.h"
@@ -171,7 +172,8 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
                                        lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursB[LightState]), CPointLights::FOGEFF_ON, true, NULL);
             }
 
-            if (CWeather::TrafficLightsBrightness > TRAFFIC_LIGHT_SHADOW_MIN_BRIGHTNESS)
+            // ray traced lights light the ground themselves
+            if (CWeather::TrafficLightsBrightness > TRAFFIC_LIGHT_SHADOW_MIN_BRIGHTNESS && !AreRtLightsEnabled())
             {
                 CShadows::StoreStaticShadow(
                     (u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, TRAFFIC_LIGHT_SHADOW_SIZE, 0.0f, 0.0f, -TRAFFIC_LIGHT_SHADOW_SIZE,

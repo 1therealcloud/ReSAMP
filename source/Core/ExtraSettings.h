@@ -10,6 +10,7 @@ enum eExtraSetting
     EXTRA_SETTING_REFLEX,      // nvidia reflex: off, on, on with boost (rw::vk::ReflexMode)
     EXTRA_SETTING_RAY_TRACING, // ray traced shadows: off, on
     EXTRA_SETTING_AO,          // ambient occlusion, ray traced with ray tracing, else screen space: off, on
+    EXTRA_SETTING_RT_LIGHTS,   // lights with ray traced shadows, with ray tracing: off, on
     NUM_EXTRA_SETTINGS,
 };
 
