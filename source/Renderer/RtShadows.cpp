@@ -9,6 +9,7 @@
 #include "../Core/PtrList.h"
 #include "../Core/Sector.h"
 #include "../Core/TimeCycle.h"
+#include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Renderer/Draw.h"
@@ -27,6 +28,7 @@
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
+#include <string.h>
 #include <tracy/Tracy.hpp>
 
 // entities further than this from the camera cast no shadow
@@ -75,6 +77,15 @@ static const float RT_SEARCHLIGHT_BRIGHTNESS = 4.0f;
 static const float RT_SEARCHLIGHT_OUT = 1.5f;
 // the vehicles' lights and the searchlights stored for a build, the nearest of them go to it
 static const int32 RT_MAX_SPOT_LIGHTS = 128;
+// the flashes kept until they've faded
+static const int32 RT_MAX_FLASHES = 64;
+// a muzzle's flash: its range, colour and how long it fades over, a big gun's
+static const float RT_MUZZLE_FLASH_RANGE = 5.0f;
+static const float RT_MUZZLE_FLASH_COLOUR[3] = { 0.9f, 0.7f, 0.3f };
+static const uint32 RT_MUZZLE_FLASH_TIME = 60;
+static const float RT_BIG_MUZZLE_FLASH_RANGE = 12.0f;
+static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 2.0f, 1.3f, 0.5f };
+static const uint32 RT_BIG_MUZZLE_FLASH_TIME = 150;
 // what the lights add is a share of the pixel's lit colour, at night darker, so they're brighter by it
 static const float RT_LIGHT_GAIN_DAY = 1.5f;
 static const float RT_LIGHT_GAIN_NIGHT = 5.0f;
@@ -86,6 +97,14 @@ static bool s_bLights;
 // the vehicles' lights and the searchlights stored for the next build
 static rw::vk::RtLight s_aSpotLights[RT_MAX_SPOT_LIGHTS];
 static int32 s_nSpotLights;
+struct RtFlash
+{
+    rw::vk::RtLight light;
+    uint32 nStart;
+    uint32 nTime;
+};
+static RtFlash s_aFlashes[RT_MAX_FLASHES];
+static int32 s_nFlashes;
 // how far from the camera the casters are added
 static float s_fCasterRange;
 // where the casters are added from
@@ -149,6 +168,42 @@ void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bB
 #ifdef RW_VULKAN
     AddSpotLight(vecPos, vecDir, RT_TAILLIGHT_OUT, RT_TAILLIGHT_RANGE, RT_TAILLIGHT_SPOT_COS, bBrake ? RT_BRAKELIGHT_COLOUR : RT_TAILLIGHT_COLOUR);
 #endif
+}
+
+void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime)
+{
+#ifdef RW_VULKAN
+    if (!AreRtLightsEnabled() || nTime == 0)
+        return;
+    // a full list drops its oldest
+    if (s_nFlashes >= RT_MAX_FLASHES)
+    {
+        memmove(&s_aFlashes[0], &s_aFlashes[1], (RT_MAX_FLASHES - 1) * sizeof(RtFlash));
+        s_nFlashes--;
+    }
+    RtFlash& flash = s_aFlashes[s_nFlashes++];
+    flash.light.pos = *(rw::V3d*)&vecPos;
+    flash.light.range = fRange;
+    flash.light.dir.x = flash.light.dir.y = flash.light.dir.z = 0.0f;
+    flash.light.spotCos = 0.0f;
+    flash.light.color[0] = fRed;
+    flash.light.color[1] = fGreen;
+    flash.light.color[2] = fBlue;
+    flash.light.pad = 0.0f;
+    flash.nStart = CTimer::GetTimeInMilliseconds();
+    flash.nTime = nTime;
+#endif
+}
+
+void RtShadowsAddMuzzleFlash(const CVector& vecPos)
+{
+    RtShadowsAddFlash(vecPos, RT_MUZZLE_FLASH_RANGE, RT_MUZZLE_FLASH_COLOUR[0], RT_MUZZLE_FLASH_COLOUR[1], RT_MUZZLE_FLASH_COLOUR[2], RT_MUZZLE_FLASH_TIME);
+}
+
+void RtShadowsAddBigMuzzleFlash(const CVector& vecPos)
+{
+    RtShadowsAddFlash(vecPos, RT_BIG_MUZZLE_FLASH_RANGE, RT_BIG_MUZZLE_FLASH_COLOUR[0], RT_BIG_MUZZLE_FLASH_COLOUR[1], RT_BIG_MUZZLE_FLASH_COLOUR[2],
+                      RT_BIG_MUZZLE_FLASH_TIME);
 }
 
 void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness)
@@ -387,9 +442,26 @@ static float SmoothStep(float fEdge0, float fEdge1, float fValue)
 static int32 GatherLights(rw::vk::RtLight* pLights)
 {
     int32 nLights = 0;
-    static rw::vk::RtLight aAll[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS];
+    static rw::vk::RtLight aAll[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS + RT_MAX_FLASHES];
     for (int32 i = 0; i < s_nSpotLights; i++)
         aAll[nLights++] = s_aSpotLights[i];
+    // the flashes fading out, the faded ones go
+    uint32 nNow = CTimer::GetTimeInMilliseconds();
+    int32 nKept = 0;
+    for (int32 i = 0; i < s_nFlashes; i++)
+    {
+        const RtFlash& flash = s_aFlashes[i];
+        uint32 nAge = nNow - flash.nStart;
+        if (nAge >= flash.nTime)
+            continue;
+        float fFade = 1.0f - (float)nAge / flash.nTime;
+        rw::vk::RtLight& light = aAll[nLights++];
+        light = flash.light;
+        for (int32 c = 0; c < 3; c++)
+            light.color[c] *= fFade;
+        s_aFlashes[nKept++] = flash;
+    }
+    s_nFlashes = nKept;
     for (int32 i = 0; i < CPointLights::NumLights; i++)
     {
         const CRegisteredPointLight& pl = CPointLights::aLights[i];
@@ -409,7 +481,7 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         light.pad = 0.0f;
     }
     // the nearest, their range taken off
-    static float aDist[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS];
+    static float aDist[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS + RT_MAX_FLASHES];
     const CVector& vecCam = TheCamera.GetPosition();
     for (int32 i = 0; i < nLights; i++)
     {

@@ -5972,6 +5972,8 @@ void CAutomobile::TankControl()
 
                     CVector fireDir = ShotTarget - ShotOrigin;
                     g_fx.TriggerTankFire(ShotOrigin, fireDir);
+                    // ray traced lights: the cannon's flash
+                    RtShadowsAddBigMuzzleFlash(ShotOrigin);
                 }
             }
         }

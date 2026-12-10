@@ -22,6 +22,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/color.h"
 #include "../Renderer/pointlights.h"
@@ -152,6 +153,16 @@ void CExplosion::Update()
                     if (pExplosion->m_eExplosionType == EXP_TYPE_HELI && CGeneral::GetRandomNumberInRange(0, 100) < 5 && pExplosion->m_pExplodingEntity)
                         AddExplosion(pExplosion->m_pExplodingEntity, pExplosion->m_pEntExplosionOwner, EXP_TYPE_ROCKET, pExplosion->m_pExplodingEntity->GetPosition(), 0, true,
                                      -1.0f, false);
+                }
+                break;
+            // ray traced lights: these light round them too, from the tank's shell's down to a small one
+            case EXP_TYPE_TANK_GRENADE:
+            case EXP_TYPE_SMALL:
+            case EXP_TYPE_TINY:
+                if (AreRtLightsEnabled() && (CTimer::m_FrameCounter30 & 1))
+                {
+                    float fRange = pExplosion->m_eExplosionType == EXP_TYPE_TANK_GRENADE ? 20.0f : pExplosion->m_eExplosionType == EXP_TYPE_SMALL ? 8.0f : 4.0f;
+                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), fRange, 1.0f, 0.8f, 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
                 }
                 break;
             case EXP_TYPE_MOLOTOV:

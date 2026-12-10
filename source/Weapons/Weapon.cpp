@@ -37,6 +37,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/birds.h"
@@ -173,6 +174,11 @@ struct tAreaEffectShotGate
 };
 #define AREA_EFFECT_SHOT_GATES 16
 #define AREA_EFFECT_BURST_GAP_MS 200 // a longer pause starts a new burst, which shoots at once
+
+// ray traced lights: a camera's flash, how far it lights, how bright and how long it fades over
+static const float RT_CAMERA_FLASH_RANGE = 10.0f;
+static const float RT_CAMERA_FLASH_BRIGHTNESS = 2.0f;
+static const uint32 RT_CAMERA_FLASH_TIME = 100;
 static tAreaEffectShotGate gaAreaEffectShotGates[AREA_EFFECT_SHOT_GATES];
 
 static bool IsAreaEffectShotDue(CEntity* pShooter)
@@ -774,9 +780,15 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
                 break;
         }
 
+        // ray traced lights: the flash lasts its time at any frame rate, the country rifle's too
+        if (AreRtLightsEnabled() && (fGunShellSize > 0.0f || m_eWeaponType == WEAPONTYPE_COUNTRYRIFLE))
+            RtShadowsAddMuzzleFlash(vecShotGunBarrel);
+
         if (fGunShellSize > 0.0f)
         {
-            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotGunBarrel, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+            if (!AreRtLightsEnabled())
+                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotGunBarrel, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false,
+                                       NULL);
 
             bool bDoGunFlash = true;
             if (pEntity->GetIsTypePed() && ((CPed*)pEntity)->m_pWeaponFlashFrame)
@@ -1369,6 +1381,10 @@ bool CWeapon::FireProjectile(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
         CProjectileInfo::AddProjectile(pEntity, FireWeaponType, *pPosn, fThrowForce, NULL, pTargetEnt);
     }
 
+    // ray traced lights: a rocket's launch flashes
+    if (FireWeaponType == WEAPONTYPE_ROCKET || FireWeaponType == WEAPONTYPE_ROCKET_HS)
+        RtShadowsAddBigMuzzleFlash(*pPosn);
+
     CWorld::pIgnoreEntity = NULL;
 
     CVector vecShotVector;
@@ -1488,6 +1504,9 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
     if (!NetHook_SniperBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity))
         CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
 
+    // ray traced lights: the muzzle's flash, a little in front of the scope
+    RtShadowsAddMuzzleFlash(vecShotOrigin + TheCamera.Cams[TheCamera.ActiveCam].Front);
+
     if (pEntity->GetPedType() == PEDTYPE_PLAYER1)
     {
         CPad::GetPad(pEntity->GetPedType())->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
@@ -1505,6 +1524,8 @@ bool CWeapon::TakePhotograph(CEntity* pEntity, CVector* cameraPos)
 
     if (cameraPos)
     {
+        // ray traced lights: the camera's flash lights round it
+        RtShadowsAddFlash(*cameraPos, RT_CAMERA_FLASH_RANGE, RT_CAMERA_FLASH_BRIGHTNESS, RT_CAMERA_FLASH_BRIGHTNESS, RT_CAMERA_FLASH_BRIGHTNESS, RT_CAMERA_FLASH_TIME);
         CVector offset;
         FxSystem_c* pFxSys = g_fxMan.CreateFxSystem("camflash", (rw::V3d*)cameraPos, NULL, false);
         if (pFxSys)
@@ -1543,6 +1564,9 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
 
     vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
     vecShotTarget = vecShotOrigin + TheCamera.Cams[TheCamera.ActiveCam].Front * 3.0f * pWeaponInfo->GetWeaponRange();
+
+    // ray traced lights: the muzzle's flash, a little in front of the sight
+    RtShadowsAddMuzzleFlash(vecShotOrigin + TheCamera.Cams[TheCamera.ActiveCam].Front);
 
     CWorld::bIncludeDeadPeds = true;
     CWorld::bIncludeCarTyres = true;
@@ -1768,7 +1792,10 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
 
     CColPoint colPoint;
 
-    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotOrigin, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+    if (AreRtLightsEnabled())
+        RtShadowsAddMuzzleFlash(vecShotOrigin);
+    else
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotOrigin, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
 
     CWorld::bIncludeBikers = true;
     CWorld::pIgnoreEntity = pVehicle;
@@ -2096,7 +2123,10 @@ void FireOneInstantHitRound(CVector* pStartCoors, CVector* pEndCoors, int32 Dama
     CPed* pHitPed;
     CVector Temp;
 
-    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, *pStartCoors, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+    if (AreRtLightsEnabled())
+        RtShadowsAddMuzzleFlash(*pStartCoors);
+    else
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, *pStartCoors, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
 
     CWorld::ProcessLineOfSight(*pStartCoors, *pEndCoors, colPoint, pHitEntity, true, true, true, true, true, true, false, false);
 

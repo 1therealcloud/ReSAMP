@@ -17,6 +17,12 @@ void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir);
 void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bBrake);
 // a searchlight from its source to where it lands, its cone's radius over its length, before RtShadowsBuild
 void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness);
+// a flash, a shot's or a camera's: a point light that fades out over nTime ms of game time, it lasts as long at any frame
+// rate where a point light lasted a frame
+void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime);
+// what a muzzle flashes with ray traced lights, a gun's and a big gun's (a tank's, a rocket launcher's)
+void RtShadowsAddMuzzleFlash(const CVector& vecPos);
+void RtShadowsAddBigMuzzleFlash(const CVector& vecPos);
 
 #ifdef RW_VULKAN
 // the frame's casters and sun, after the peds' bones are set (CRenderer::PreRender) and before the scene is drawn

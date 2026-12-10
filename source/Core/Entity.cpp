@@ -690,6 +690,12 @@ void CEntity::PreRender()
                                          gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
                                          false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             }
+            // ray traced lights: a molotov's burning rag lights round it as it flies
+            else if (m_nModelIndex == MODEL_MOLOTOV && !((CObject*)this)->m_nObjectFlags.bIsPickUp && AreRtLightsEnabled())
+            {
+                float I = 0.5f + (CGeneral::GetRandomNumber() & 15) * 0.03f;
+                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition(), CVector(0.0f, 0.0f, 0.0f), 5.0f, I, I * 0.6f, I * 0.2f, CPointLights::FOGEFF_OFF, true, NULL);
+            }
             else if (m_nModelIndex == MI_FLARE)
             {
                 CVector TempCoors = GetPosition();
