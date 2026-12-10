@@ -20,6 +20,7 @@
 #include "../Renderer/CloudLayer.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/EyeAdaptation.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/RtShadows.h"
@@ -406,6 +407,9 @@ void RenderEffects()
     CPointLights::RenderFogEffect();
 
     CRenderer::RenderFirstPersonVehicle();
+
+    // before the post effects, their colour filter and the 2d aren't adapted
+    EyeAdaptationRender();
 
     CPostEffects::Render();
 }

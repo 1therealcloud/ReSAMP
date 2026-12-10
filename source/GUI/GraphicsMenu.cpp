@@ -49,6 +49,13 @@ static const sGraphicsSetting aRayTracing[] = {
       "Ray traced: sees what's off the screen and hidden behind things. Needs Ray Tracing on, GTAO without it."}},
 };
 
+static const sGraphicsSetting aLighting[] = {
+    {EXTRA_SETTING_EYE_ADAPTATION, "Eye Adaptation",
+     "The view brightens slowly in tunnels, interiors and at night, and dims quickly in bright light, as the eye gets "
+     "used to them.",
+     GRAPHICS_MENU_NO_DEVICE},
+};
+
 static const sGraphicsSetting aReflections[] = {
     {EXTRA_SETTING_REFLECTIONS,
      "Reflections",
@@ -91,6 +98,7 @@ static const struct
     int32 numSettings;
 } aGroups[] = {
     {"Ray Tracing", aRayTracing, (int32)IM_ARRAYSIZE(aRayTracing)},
+    {"Lighting", aLighting, (int32)IM_ARRAYSIZE(aLighting)},
     {"Reflections", aReflections, (int32)IM_ARRAYSIZE(aReflections)},
     {"Weather", aWeather, (int32)IM_ARRAYSIZE(aWeather)},
     {"Detail", aDetail, (int32)IM_ARRAYSIZE(aDetail)},

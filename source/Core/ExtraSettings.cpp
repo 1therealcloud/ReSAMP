@@ -28,6 +28,7 @@ static const struct
     {"graphics", "volumetriclights", 2, 0},
     {"graphics", "raineffects", 2, 0},
     {"graphics", "tessellation", 2, 0},
+    {"graphics", "eyeadaptation", 2, 0},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -129,6 +130,12 @@ bool CExtraSettings::IsAvailable(int32 setting)
         case EXTRA_SETTING_TESSELLATION:
 #ifdef RW_VULKAN
             return rw::vk::tessellationSupported() != 0;
+#else
+            return false;
+#endif
+        case EXTRA_SETTING_EYE_ADAPTATION:
+#ifdef RW_VULKAN
+            return rw::vk::eyeAdaptSupported() != 0;
 #else
             return false;
 #endif

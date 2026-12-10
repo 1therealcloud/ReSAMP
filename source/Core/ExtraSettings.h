@@ -18,6 +18,7 @@ enum eExtraSetting
     EXTRA_SETTING_VOLUMETRIC_LIGHTS, // the lights' glow in the air, with ray tracing: off, on
     EXTRA_SETTING_RAIN_EFFECTS,      // the rain's splashes, ripples and lit streaks: off, on
     EXTRA_SETTING_TESSELLATION,      // the cars' and the peds' pn triangles near the camera, with tessellation: off, on
+    EXTRA_SETTING_EYE_ADAPTATION,    // auto exposure: off, on
     NUM_EXTRA_SETTINGS,
 };
 
