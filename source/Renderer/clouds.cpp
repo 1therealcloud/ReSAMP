@@ -18,6 +18,7 @@
 #include "Coronas.h"
 #include "Draw.h"
 #include "PostEffects.h"
+#include "RealSkybox.h"
 #include "RtShadows.h"
 #include "Sprite.h"
 #include "specialfx.h"
@@ -92,6 +93,7 @@ void CClouds::Shutdown()
     gpCloudTex[1] = NULL;
     ms_vc.pTexture[V_CLOUD_TEXTURE_1]->destroy();
     ms_vc.pTexture[V_CLOUD_TEXTURE_1] = NULL;
+    RealSkyboxShutdown();
 }
 
 void CClouds::Update()
@@ -184,7 +186,8 @@ void CClouds::Render()
         else
             StarsBrightNess = 255 * (60 - CClock::ms_nGameClockMinutes) / 60;
 
-        if (StarsBrightNess)
+        // the skybox has its own
+        if (StarsBrightNess && !IsRealSkyboxEnabled())
         {
             StarsBrightNess *= (1.0f - MAX(CWeather::CloudCoverage, CWeather::Foggyness));
 
@@ -236,8 +239,8 @@ void CClouds::Render()
         }
     }
 
-    // the cloud layer instead of the low clouds
-    const float Cloudness = IsCloudLayerEnabled() ? 0.0f : 1.0f - MAX(CWeather::ExtraSunnyness, MAX(CWeather::Foggyness, CWeather::CloudCoverage));
+    // the cloud layer or the skybox instead of the low clouds
+    const float Cloudness = IsCloudLayerEnabled() || IsRealSkyboxEnabled() ? 0.0f : 1.0f - MAX(CWeather::ExtraSunnyness, MAX(CWeather::Foggyness, CWeather::CloudCoverage));
     const uint8 CloudRed = CTimeCycle::GetLowCloudsRed() * Cloudness;
     const uint8 CloudGreen = CTimeCycle::GetLowCloudsGreen() * Cloudness;
     const uint8 CloudBlue = CTimeCycle::GetLowCloudsBlue() * Cloudness;
@@ -551,7 +554,7 @@ void CClouds::RenderSkyPolys()
 
 void CClouds::RenderBottomFromHeight()
 {
-    if (IsCloudLayerEnabled())
+    if (IsCloudLayerEnabled() || IsRealSkyboxEnabled())
         return;
     int32 i, Alpha2;
     float OurWindShift, HeightDiff, Distance, VecToY, VecToX, CloudSize;
@@ -1008,7 +1011,7 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 
 void CClouds::VolumetricCloudsRender()
 {
-    if (IsCloudLayerEnabled())
+    if (IsCloudLayerEnabled() || IsRealSkyboxEnabled())
         return;
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
         return;

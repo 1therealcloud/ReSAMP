@@ -18,6 +18,7 @@
 #include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/CloudLayer.h"
+#include "../Renderer/RealSkybox.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/EyeAdaptation.h"
@@ -274,6 +275,7 @@ void RenderScene()
     {
         CMovingThings::Render_BeforeClouds();
         CClouds::Render();
+        RealSkyboxRender();
         CloudLayerRender();
     }
 

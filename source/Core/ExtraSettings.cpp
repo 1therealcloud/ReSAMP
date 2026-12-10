@@ -2,6 +2,7 @@
 #include "ExtraSettings.h"
 
 #include "../ModLoader/ModLoaderIni.h"
+#include "../Renderer/RealSkybox.h"
 #include "../platform/platform.h"
 #include "../win/osw.h"
 
@@ -22,7 +23,7 @@ static const struct
     {"graphics", "raytracing", 2, 0},
     {"graphics", "ambientocclusion", 4, AO_MODE_OFF},
     {"graphics", "rtlights", 2, 0},
-    {"graphics", "clouds", 3, 0},
+    {"graphics", "clouds", 4, SKY_DEFAULT},
     {"graphics", "reflections", 3, 0},
     {"graphics", "grass", 2, 0},
     {"graphics", "volumetriclights", 2, 0},
@@ -115,12 +116,6 @@ bool CExtraSettings::IsAvailable(int32 setting)
 #else
             return false;
 #endif
-        case EXTRA_SETTING_CLOUDS:
-#ifdef RW_VULKAN
-            return rw::vk::cloudsSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_REFLECTIONS:
 #ifdef RW_VULKAN
             return rw::vk::sceneCopySupported() != 0;
@@ -153,6 +148,19 @@ bool CExtraSettings::IsValueAvailable(int32 setting, int32 value)
 {
     if (setting == EXTRA_SETTING_AO && value == AO_MODE_RTAO)
         return Get(EXTRA_SETTING_RAY_TRACING) != 0;
+    if (setting == EXTRA_SETTING_CLOUDS)
+    {
+        if (value == SKY_REAL_SKYBOX)
+            return IsRealSkyboxAvailable();
+        if (value == SKY_VOLUMETRIC_LOW || value == SKY_VOLUMETRIC_HIGH)
+        {
+#ifdef RW_VULKAN
+            return rw::vk::cloudsSupported() != 0;
+#else
+            return false;
+#endif
+        }
+    }
     return true;
 }
 
@@ -160,9 +168,9 @@ int32 CExtraSettings::Get(int32 setting)
 {
     if (!IsAvailable(setting))
         return 0;
-    // rtao without ray tracing falls back to gtao
+    // rtao without ray tracing falls back to gtao, the rest to off
     if (!IsValueAvailable(setting, s_aValues[setting]))
-        return AO_MODE_GTAO;
+        return setting == EXTRA_SETTING_AO ? AO_MODE_GTAO : 0;
     // a value the device can't do is the highest one it can, the screen space reflections for the ray traced ones
     int32 numValues = GetNumValues(setting);
     return s_aValues[setting] < numValues ? s_aValues[setting] : numValues - 1;

@@ -81,6 +81,8 @@ public:
 #define DAYNIGHT_DAY_START_MINUTES 420.0f
 #define DAYNIGHT_DAY_END_MINUTES 1200.0f
 #define DAYNIGHT_NIGHT_START_MINUTES 1260.0f
+// 0 by day, 1 at night
+float GetDayNightBalance();
 
 // RenderReflections: how far down a corona's ground is looked for, the greatest height above it that is still
 // reflected, the reflections' greatest range and their brightness at ground level

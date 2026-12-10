@@ -41,7 +41,8 @@ static float s_fSunVisibility = 1.0f;
 bool IsCloudLayerEnabled()
 {
 #ifdef RW_VULKAN
-    return CExtraSettings::Get(EXTRA_SETTING_CLOUDS) != 0 && rw::vk::cloudsSupported();
+    int32 sky = CExtraSettings::Get(EXTRA_SETTING_CLOUDS);
+    return (sky == SKY_VOLUMETRIC_LOW || sky == SKY_VOLUMETRIC_HIGH) && rw::vk::cloudsSupported();
 #else
     return false;
 #endif
@@ -117,7 +118,7 @@ void CloudLayerRender()
     params.ambient[2] = (CTimeCycle::GetSkyTopBlue() * 0.4f + CTimeCycle::GetSkyBottomBlue() * 0.6f) / 255.0f;
     rw::vk::cloudsSetLayer(&params);
     if (IsCameraUnderLayer())
-        rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == 2);
+        rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);
 
     const CVector& vecSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     rw::V3d dir = {vecSun.x, vecSun.y, vecSun.z};
@@ -131,7 +132,7 @@ void CloudLayerRenderOverScene()
     if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea() || IsCameraUnderLayer())
         return;
     ZoneScopedN("CloudLayerRenderOverScene");
-    rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == 2);
+    rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);
 #endif
 }
 

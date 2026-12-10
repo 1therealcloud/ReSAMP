@@ -11,7 +11,7 @@ enum eExtraSetting
     EXTRA_SETTING_RAY_TRACING, // ray traced shadows: off, on
     EXTRA_SETTING_AO,          // ambient occlusion: eAoMode
     EXTRA_SETTING_RT_LIGHTS,   // lights with ray traced shadows, with ray tracing: off, on
-    EXTRA_SETTING_CLOUDS,      // the volumetric cloud layer: off, low, high
+    EXTRA_SETTING_CLOUDS,      // the sky: eSkyMode
     EXTRA_SETTING_REFLECTIONS, // reflections: off (the env maps), screen space (the cars'), ray traced (the cars', the
                                // buildings' glass and the wet ground's), with ray tracing, else as screen space
     EXTRA_SETTING_GRASS,       // the grass the plant manager scatters over the ground: off, on
@@ -29,6 +29,15 @@ enum eAoMode
     AO_MODE_SSAO, // screen space, rw::vk::SSAO_SIMPLE
     AO_MODE_GTAO, // screen space, rw::vk::SSAO_GTAO
     AO_MODE_RTAO, // ray traced
+};
+
+// EXTRA_SETTING_CLOUDS's values
+enum eSkyMode
+{
+    SKY_DEFAULT,
+    SKY_VOLUMETRIC_LOW, // vulkan only
+    SKY_VOLUMETRIC_HIGH,
+    SKY_REAL_SKYBOX, // needs the mod's files
 };
 
 class CExtraSettings

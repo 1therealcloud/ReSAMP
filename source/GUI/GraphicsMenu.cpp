@@ -68,11 +68,13 @@ static const sGraphicsSetting aReflections[] = {
 
 static const sGraphicsSetting aWeather[] = {
     {EXTRA_SETTING_CLOUDS,
-     "Volumetric Clouds",
-     "Clouds with depth and light that drift with the wind, more of them the cloudier the weather.",
+     "Sky",
+     "What the sky and its clouds look like.",
      GRAPHICS_MENU_NO_DEVICE,
-     {"Off", "Low", "High"},
-     {"The game's flat clouds.", "Lighter on the GPU.", "Lit through more, with softer edges."}},
+     {"Default", "Volumetric Low", "Volumetric High", "Real Skybox"},
+     {"The game's flat clouds.", "Volumetric clouds that drift with the wind, lighter on the GPU.",
+      "Volumetric clouds, lit through more, with softer edges.",
+      "Junior_Djjr's RealSkybox: a photo sky for each weather, with stars at night."}},
     {EXTRA_SETTING_RAIN_EFFECTS, "Rain Effects", "Splashes, rings in the puddles and rain glinting in the lamps and headlights.",
      GRAPHICS_MENU_NO_DEVICE},
 };
@@ -142,11 +144,17 @@ static int32 GetMissingRequirement(int32 setting)
     return -1;
 }
 
-// NULL if it can be picked, only rtao can be unavailable
+// NULL if it can be picked
 static const char* GetValueUnavailable(int32 setting, int32 value)
 {
     if (CExtraSettings::IsValueAvailable(setting, value))
         return NULL;
+    if (setting == EXTRA_SETTING_CLOUDS)
+    {
+        if (value == SKY_REAL_SKYBOX)
+            return "Not available: needs RealSkybox's realskybox/skybox.dff, skyboxes.txd and skyboxes.dat in the game's folder or a mod.";
+        return GRAPHICS_MENU_NO_DEVICE;
+    }
     if (!CExtraSettings::IsAvailable(EXTRA_SETTING_RAY_TRACING))
         return GRAPHICS_MENU_NO_RAY_QUERIES;
     return "Not available: needs Ray Tracing on.";
