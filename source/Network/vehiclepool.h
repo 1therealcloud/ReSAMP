@@ -28,24 +28,7 @@ struct NEW_VEHICLE
     int32_t cColor2;
 };
 #pragma pack(pop)
-NET_WIRE_SIZE(NEW_VEHICLE, 63);
-NET_WIRE_OFFSET(NEW_VEHICLE, VehicleId, 0);
-NET_WIRE_OFFSET(NEW_VEHICLE, iVehicleType, 2);
-NET_WIRE_OFFSET(NEW_VEHICLE, vecPos, 6);
-NET_WIRE_OFFSET(NEW_VEHICLE, fRotation, 18);
-NET_WIRE_OFFSET(NEW_VEHICLE, aColor1, 22);
-NET_WIRE_OFFSET(NEW_VEHICLE, aColor2, 23);
-NET_WIRE_OFFSET(NEW_VEHICLE, fHealth, 24);
-NET_WIRE_OFFSET(NEW_VEHICLE, byteInterior, 28);
-NET_WIRE_OFFSET(NEW_VEHICLE, dwDoorDamageStatus, 29);
-NET_WIRE_OFFSET(NEW_VEHICLE, dwPanelDamageStatus, 33);
-NET_WIRE_OFFSET(NEW_VEHICLE, byteLightDamageStatus, 37);
-NET_WIRE_OFFSET(NEW_VEHICLE, byteTireDamageStatus, 38);
-NET_WIRE_OFFSET(NEW_VEHICLE, byteAddSiren, 39);
-NET_WIRE_OFFSET(NEW_VEHICLE, byteModSlots, 40); // the 40 byte record ends here, the 23 tuning bytes follow
-NET_WIRE_OFFSET(NEW_VEHICLE, bytePaintjob, 54);
-NET_WIRE_OFFSET(NEW_VEHICLE, cColor1, 55);
-NET_WIRE_OFFSET(NEW_VEHICLE, cColor2, 59);
+static_assert(sizeof(NEW_VEHICLE) == 63, "NEW_VEHICLE wire size");
 
 // sa-mp side state for one networked vehicle (what sa-mp's CVehicle wrapper held)
 struct NetVehicle

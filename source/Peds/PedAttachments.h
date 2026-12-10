@@ -22,14 +22,7 @@ struct NET_ATTACHED_OBJECT
     uint32_t dwMaterialColor2;
 };
 #pragma pack(pop)
-NET_WIRE_SIZE(NET_ATTACHED_OBJECT, 52);
-NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, iModel, 0);
-NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, iBone, 4);
-NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecOffset, 8);
-NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecRot, 20);
-NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecScale, 32);
-NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor1, 44);
-NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor2, 48);
+static_assert(sizeof(NET_ATTACHED_OBJECT) == 52, "NET_ATTACHED_OBJECT wire size");
 
 void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo);
 void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex);

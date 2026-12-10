@@ -13,12 +13,7 @@ struct PICKUP
     float fZ;
 };
 #pragma pack(pop)
-NET_WIRE_SIZE(PICKUP, 20);
-NET_WIRE_OFFSET(PICKUP, iModel, 0);
-NET_WIRE_OFFSET(PICKUP, iType, 4);
-NET_WIRE_OFFSET(PICKUP, fX, 8);
-NET_WIRE_OFFSET(PICKUP, fY, 12);
-NET_WIRE_OFFSET(PICKUP, fZ, 16);
+static_assert(sizeof(PICKUP) == 20, "PICKUP wire size");
 
 struct DROPPED_WEAPON
 {

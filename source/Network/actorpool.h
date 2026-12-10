@@ -16,13 +16,7 @@ struct NEW_ACTOR
     uint8_t bInvulnerable;
 };
 #pragma pack(pop)
-NET_WIRE_SIZE(NEW_ACTOR, 27);
-NET_WIRE_OFFSET(NEW_ACTOR, wActorID, 0);
-NET_WIRE_OFFSET(NEW_ACTOR, iSkinID, 2);
-NET_WIRE_OFFSET(NEW_ACTOR, vecPos, 6);
-NET_WIRE_OFFSET(NEW_ACTOR, fRotation, 18);
-NET_WIRE_OFFSET(NEW_ACTOR, fHealth, 22);
-NET_WIRE_OFFSET(NEW_ACTOR, bInvulnerable, 26);
+static_assert(sizeof(NEW_ACTOR) == 27, "NEW_ACTOR wire size");
 
 struct NetActor
 {

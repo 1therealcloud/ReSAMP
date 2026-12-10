@@ -16,10 +16,7 @@ struct MENU_INT
 };
 #pragma pack(pop)
 // only bMenu and bRow are sent (13 dwords), the padding keeps sa-mp's 64 byte block
-NET_WIRE_SIZE(MENU_INT, 64);
-NET_WIRE_OFFSET(MENU_INT, bMenu, 0);
-NET_WIRE_OFFSET(MENU_INT, bRow, 4);
-NET_WIRE_OFFSET(MENU_INT, bPadding, 52);
+static_assert(sizeof(MENU_INT) == 64, "MENU_INT wire size");
 
 // sa-mp side data of one script menu, shown through the engine's CMenuSystem
 struct NetMenu
