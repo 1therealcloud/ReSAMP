@@ -172,6 +172,9 @@ float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;
 // point down: between the legs they'd throw huge shadows to the sides. its range idling and thrusting, its colour at
 // full thrust and how much of it idling
 static const float RT_JETPACK_LIGHT_DROP = 1.6f;
+// how far to the side it goes at most: standing the flames point back, from low behind the legs threw long shadows
+// in front
+static const float RT_JETPACK_LIGHT_BACK = 0.3f;
 static const float RT_JETPACK_LIGHT_RANGE_IDLE = 6.0f;
 static const float RT_JETPACK_LIGHT_RANGE_THRUST = 15.0f;
 static const float RT_JETPACK_LIGHT_COLOUR[3] = { 3.0f, 1.7f, 0.6f };
@@ -3165,7 +3168,14 @@ void CTaskSimpleJetPack::AddJetPackLight()
             rw::Matrix* pMatR = pNozzleR->getLTM();
             CVector vecPos = (*(CVector*)&pMatL->pos + *(CVector*)&pMatR->pos) * 0.5f;
             // the flames go down the nozzles' z, down in flight, back when standing
-            vecPos -= *(CVector*)&pMatL->at * (JETPACK_FX_NOZZLE_OFFSET + RT_JETPACK_LIGHT_DROP);
+            CVector vecFlame = *(CVector*)&pMatL->at * -(JETPACK_FX_NOZZLE_OFFSET + RT_JETPACK_LIGHT_DROP);
+            float fSide = vecFlame.Magnitude2D();
+            if (fSide > RT_JETPACK_LIGHT_BACK)
+            {
+                vecFlame.x *= RT_JETPACK_LIGHT_BACK / fSide;
+                vecFlame.y *= RT_JETPACK_LIGHT_BACK / fSide;
+            }
+            vecPos += vecFlame;
             float fRange = RT_JETPACK_LIGHT_RANGE_IDLE + (RT_JETPACK_LIGHT_RANGE_THRUST - RT_JETPACK_LIGHT_RANGE_IDLE) * m_fxKeyTime;
             float fBrightness = (RT_JETPACK_LIGHT_IDLE + (1.0f - RT_JETPACK_LIGHT_IDLE) * m_fxKeyTime) * RtShadowsFlicker((uint32)(u_native)this);
             CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness,
