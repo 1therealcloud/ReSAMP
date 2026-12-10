@@ -14,6 +14,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/pointlights.h"
 #include "../Vehicles/Automobile.h"
@@ -715,8 +716,10 @@ void CFireManager::Update()
             float Random = CGeneral::GetRandomNumberInRange(0.6f, 1.0f);
             CVector TempCoors = m_Fires[BiggestFire].m_vLocation;
             TempCoors.z += 5.0f;
-            CShadows::StoreStaticShadow((u_native)&m_Fires[BiggestFire], SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, Size * 1.2f, 0.0f, 0.0f, Size * -1.2f, 0,
-                                        R2 * Random, G2 * Random, B2 * Random, 10.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
+            // ray traced lights: each fire's light lights the ground
+            if (!AreRtLightsEnabled())
+                CShadows::StoreStaticShadow((u_native)&m_Fires[BiggestFire], SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, Size * 1.2f, 0.0f, 0.0f, Size * -1.2f, 0,
+                                            R2 * Random, G2 * Random, B2 * Random, 10.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
 
             if (TotalStrength > FIRE_GROUP_CORONA_STRENGTH)
             {

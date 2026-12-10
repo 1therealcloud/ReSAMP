@@ -15,6 +15,8 @@ bool AreRtLightsEnabled();
 void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir);
 // a vehicle's tail light, red, brighter as a brake light, along its back
 void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bBrake);
+// a searchlight from its source to where it lands, its cone's radius over its length, before RtShadowsBuild
+void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness);
 
 #ifdef RW_VULKAN
 // the frame's casters and sun, after the peds' bones are set (CRenderer::PreRender) and before the scene is drawn

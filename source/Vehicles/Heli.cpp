@@ -27,6 +27,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
@@ -613,6 +614,10 @@ void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest,
     HeliSearchLights[NumberOfSearchLights].ClipIfColliding = clipIfColliding;
     HeliSearchLights[NumberOfSearchLights].bRenderGroundLight = bRenderGroundLight;
 
+    // ray traced lights: the light lights what it reaches instead of its pool on the ground, the cone's radius is at 100
+    if (bRenderGroundLight && AreRtLightsEnabled())
+        RtShadowsAddSearchLight(vecSource, vecDest, radius / 100.0f, brightness);
+
     NumberOfSearchLights++;
 }
 
@@ -779,7 +784,8 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
         *pVecEllipseForward = forward;
         *pVecEllipseSide = side;
 
-        if (doGroundLight)
+        // ray traced lights light the ground themselves, added with the light before the frame's build
+        if (doGroundLight && !AreRtLightsEnabled())
         {
             shadowPos.z += 5.0f;
             forward *= 1.2f;

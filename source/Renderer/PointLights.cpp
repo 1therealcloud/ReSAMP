@@ -13,7 +13,7 @@
 #include "weather.h"
 
 
-CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS];
+CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
 int32 CPointLights::NextCachedValue;
 int32 CPointLights::NumLights;
@@ -47,7 +47,7 @@ void CPointLights::AddLight(uint8 Type, CVector Coors, CVector Dir, float Range,
         DiffY = Coors.y - TheCamera.GetPosition().y;
         if (DiffY < Range + POINTLIGHT_CAMERA_MARGIN && DiffY > -(Range + POINTLIGHT_CAMERA_MARGIN))
         {
-            if (NumLights < NUM_POINTLIGHTS)
+            if (NumLights < (AreRtLightsEnabled() ? NUM_POINTLIGHTS_RT : NUM_POINTLIGHTS))
             {
                 Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY + (Coors.z - TheCamera.GetPosition().z) * (Coors.z - TheCamera.GetPosition().z));
                 if (Distance < Range + POINTLIGHT_CAMERA_MARGIN)

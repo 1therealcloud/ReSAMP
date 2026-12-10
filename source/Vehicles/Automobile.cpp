@@ -44,6 +44,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
@@ -4338,6 +4339,10 @@ void CAutomobile::PreRender()
             if (m_nVehicleFlags.bSirenOrAlarm)
             {
                 CVector offset(0.0f, 1.2f, 0.5f);
+                // ray traced lights: the light behind the windscreen lights round the car as it flashes, from wherever it's seen
+                if ((CTimer::GetTimeInMilliseconds() & 256) && AreRtLightsEnabled())
+                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetMatrix() * offset, CVector(0.0f, 0.0f, 0.0f), 10.0f, 0.0f, 0.0f, 255.0f / 200.0f,
+                                           CPointLights::FOGEFF_OFF, true, NULL);
                 if ((CTimer::GetTimeInMilliseconds() & 256) && DotProduct(GetMatrix().GetForward(), TheCamera.GetForward()) < 0.0f)
                 {
                     CCoronas::RegisterCorona((u_native)this + 21, this, 0, 0, 255, 255, offset, 0.4f, TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_SHINYSTAR,

@@ -40,6 +40,7 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/CustomRoadsignMgr.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/fluff.h"
@@ -680,8 +681,10 @@ void CEntity::PreRender()
             {
                 CVector TempCoors = GetPosition();
                 float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;
-                CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f, 20.0f,
-                                                  false, 1.0f, NULL, false);
+                // ray traced lights light the ground themselves
+                if (!AreRtLightsEnabled())
+                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f,
+                                                      20.0f, false, 1.0f, NULL, false);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I, I * 0.8f, I * 0.6f, CPointLights::FOGEFF_OFF, true, NULL);
                 CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors, I * 6.0f, 300.0f,
                                          gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
@@ -691,8 +694,10 @@ void CEntity::PreRender()
             {
                 CVector TempCoors = GetPosition();
                 float I = CMaths::Max(((CGeneral::GetRandomNumber() & 15) * 0.0625f), 0.5f);
-                CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 200.0f, I * 200.0f, 20.0f,
-                                                  false, 1.0f, NULL, false);
+                // ray traced lights light the ground themselves
+                if (!AreRtLightsEnabled())
+                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 200.0f, I * 200.0f,
+                                                      20.0f, false, 1.0f, NULL, false);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 32.0f, I, I, I, CPointLights::FOGEFF_OFF, true, NULL);
                 CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 255.0f, I * 255.0f, 255, TempCoors, I * 6.0f, 300.0f,
                                          gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f,

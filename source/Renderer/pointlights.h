@@ -23,6 +23,8 @@ struct CRegisteredPointLight
 // real names unknown: named from their use in CPointLights::AddLight and ProcessVerticalLineUsingCache, as Android's
 // pointlights.h names them (was 32 and 32)
 #define NUM_POINTLIGHTS 32
+// with ray traced lights: the street lamps of a dense area fill the original's, the nearest of all go to the build
+#define NUM_POINTLIGHTS_RT 256
 #define NUM_CACHED_MAP_READS 32 // ProcessVerticalLineUsingCache's ring of ground heights
 
 // AddLight: a light is kept only within its range plus this of the camera. Real name unknown: Android has the literal
@@ -62,7 +64,7 @@ public:
         FOGEFF_ON,
         FOGEFF_ALWAYS,
     };
-    static CRegisteredPointLight aLights[NUM_POINTLIGHTS];
+    static CRegisteredPointLight aLights[NUM_POINTLIGHTS_RT];
     static int32 NumLights;
     static CVector aCachedMapReads[NUM_CACHED_MAP_READS];
     static float aCachedMapReadResults[NUM_CACHED_MAP_READS];

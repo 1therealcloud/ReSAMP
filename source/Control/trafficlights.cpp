@@ -171,6 +171,15 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
                                        lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursG[LightState]),
                                        lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursB[LightState]), CPointLights::FOGEFF_ON, true, NULL);
             }
+            // ray traced lights: as dim as the pool on the ground they replace while the lights fade in and out
+            else if (CWeather::TrafficLightsBrightness > TRAFFIC_LIGHT_SHADOW_MIN_BRIGHTNESS && AreRtLightsEnabled())
+            {
+                float lightMult = 0.4f / 255.0f * CWeather::TrafficLightsBrightness / TRAFFIC_LIGHT_POINTLIGHT_MIN_BRIGHTNESS;
+                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, CentralCoors, CVector(0.0f, 0.0f, 0.0f), TRAFFIC_LIGHT_POINTLIGHT_RANGE,
+                                       lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursR[LightState]),
+                                       lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursG[LightState]),
+                                       lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursB[LightState]), CPointLights::FOGEFF_OFF, true, NULL);
+            }
 
             // ray traced lights light the ground themselves
             if (CWeather::TrafficLightsBrightness > TRAFFIC_LIGHT_SHADOW_MIN_BRIGHTNESS && !AreRtLightsEnabled())

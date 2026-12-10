@@ -3,6 +3,7 @@
 #include "../Core/Entity.h"
 #include "../Maths/Maths.h"
 #include "../Objects/Object.h"
+#include "../Renderer/RtShadows.h"
 #include "../Vehicles/Heli.h"
 
 // the cones' ids for CHeli::SearchLightCone, after the helis' ones
@@ -91,6 +92,20 @@ void CSearchLights::Process()
         AimAt(light.pBulb, fRotX, fRotZ, vecTranslation);
         if (light.pHousing)
             AimAt(light.pHousing, fRotX, fRotZ, vecTranslation);
+    }
+
+    // ray traced lights: they light what they reach instead of their pools on the ground, before the frame's build
+    if (!AreRtLightsEnabled())
+        return;
+    for (int32 i = 0; i < NUM_SEARCHLIGHTS; i++)
+    {
+        CSearchLight& light = ms_aLights[i];
+        if (!light.bUsed)
+            continue;
+        CVector vecSource = light.vecSource;
+        if (light.pBulb)
+            vecSource = Multiply3x3(light.pBulb->GetMatrix(), vecSource) + light.pBulb->GetPosition();
+        RtShadowsAddSearchLight(vecSource, light.vecPointAt, light.fRadius / 100.0f, 1.0f);
     }
 }
 

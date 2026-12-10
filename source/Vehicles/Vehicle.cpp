@@ -6074,7 +6074,8 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
                 DoTailLightEffect(1, matVehicle, false, bForcedOff || !bUseRL, nLightFlags, true);
         }
 
-        if (GetVehicleType() != VEHICLE_TYPE_TRAIN && !bForcedOff)
+        // a train's headlights have no pool on the ground, ray traced they light what they reach
+        if ((GetVehicleType() != VEHICLE_TYPE_TRAIN || AreRtLightsEnabled()) && !bForcedOff)
             DoHeadLightReflection(matVehicle, nLightFlags, bUseFL, bUseFR);
 
         if (!bForcedOff)

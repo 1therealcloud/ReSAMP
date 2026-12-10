@@ -33,6 +33,9 @@
 // LittleTest
 #include "../Core/Pad.h"
 
+// ray traced lights: how far round it a light with only a pool on the ground lights, by the pool's size
+static const float RT_POOL_LIGHT_RANGE = 1.5f;
+
 // in the reverse of the original's .bss order (c3e000-c3e03b), as the precompiled header lays out the last defined
 // first; Android's text has them the other way round
 // the sprite names come first in the original's .data, before LightsMult (Android has them after the flare
@@ -861,6 +864,9 @@ void CEntity::ProcessLightsForEntity()
     bool ApplyOnVersion;
     bool ApplyOffVersion;
     bool UpdateCoors;
+    // a directional light's corona is seen only from in front, what it lights doesn't depend on the camera
+    bool bLightOn;
+    float SizeMult;
     float TimeFade = GetDayNightBalance();
     float LightFade;
 
@@ -1055,6 +1061,7 @@ void CEntity::ProcessLightsForEntity()
                     }
                 }
 
+                bLightOn = ApplyOnVersion;
                 if (ApplyOnVersion && (pEffect->attr.l.m_flags & LIGHT_FLAG_DIRECTIONAL))
                 {
                     CVector Dir(pEffect->attr.l.m_lightDirX, pEffect->attr.l.m_lightDirY, pEffect->attr.l.m_lightDirZ);
@@ -1067,7 +1074,8 @@ void CEntity::ProcessLightsForEntity()
                     }
                 }
 
-                if (ApplyOnVersion)
+                SizeMult = 1.0f;
+                if (bLightOn)
                 {
                     if (pEffect->attr.l.m_flags & LIGHT_FLAG_FLICKER)
                         ColourMult *= 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.012f;
@@ -1096,7 +1104,6 @@ void CEntity::ProcessLightsForEntity()
                         }
                     }
 
-                    float SizeMult = 1.0f;
                     if (GetModelIndex() == MODEL_RCBARON)
                     {
                         ColourMult *= 1.9f;
@@ -1104,7 +1111,10 @@ void CEntity::ProcessLightsForEntity()
                     }
 
                     ColourMult *= CTimeCycle::GetSpriteBrightness();
+                }
 
+                if (ApplyOnVersion)
+                {
                     CCoronas::RegisterCorona((u_native)this + C, NULL, ColourMult * pEffect->attr.l.m_colour.red, ColourMult * pEffect->attr.l.m_colour.green,
                                              ColourMult * pEffect->attr.l.m_colour.blue, LightFade * 255.0f, Pos, SizeMult * pEffect->attr.l.m_coronaSize,
                                              pEffect->attr.l.m_lodDistance, pEffect->attr.l.m_pCoronaTex, pEffect->attr.l.m_lensFlareType, pEffect->attr.l.m_reflectionType,
@@ -1127,7 +1137,7 @@ void CEntity::ProcessLightsForEntity()
                 {
                     bool bFogEffectDone = false;
 
-                    if (pEffect->attr.l.m_size != 0.0f && ApplyOnVersion)
+                    if (pEffect->attr.l.m_size != 0.0f && bLightOn)
                     {
                         if (pEffect->attr.l.m_colour.red || pEffect->attr.l.m_colour.green || pEffect->attr.l.m_colour.blue)
                         {
@@ -1160,14 +1170,27 @@ void CEntity::ProcessLightsForEntity()
                     }
                 }
 
-                // ray traced lights light the ground themselves
-                if (pEffect->attr.l.m_shadowSize != 0.0f && !AreRtLightsEnabled())
+                // ray traced lights light the ground themselves, a light with only a pool on the ground lights round it
+                if (pEffect->attr.l.m_shadowSize != 0.0f && AreRtLightsEnabled())
+                {
+                    if (pEffect->attr.l.m_size == 0.0f && bLightOn)
+                    {
+                        float ColourMultL = LightFade * ColourMult * pEffect->attr.l.m_shadowAlpha / (256.0f * 256.0f);
+                        if (ColourMultL > 0.0f && (pEffect->attr.l.m_colour.red || pEffect->attr.l.m_colour.green || pEffect->attr.l.m_colour.blue))
+                        {
+                            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Pos, CVector(0.0f, 0.0f, 0.0f), pEffect->attr.l.m_shadowSize * RT_POOL_LIGHT_RANGE,
+                                                   ColourMultL * pEffect->attr.l.m_colour.red, ColourMultL * pEffect->attr.l.m_colour.green,
+                                                   ColourMultL * pEffect->attr.l.m_colour.blue, CPointLights::FOGEFF_OFF, true, NULL);
+                        }
+                    }
+                }
+                else if (pEffect->attr.l.m_shadowSize != 0.0f)
                 {
                     float ShadowDepth = SHADOW_DEFAULT_DEPTH;
                     if (pEffect->attr.l.m_shadowDepth)
                         ShadowDepth = pEffect->attr.l.m_shadowDepth;
 
-                    if (ApplyOnVersion)
+                    if (bLightOn)
                     {
                         CShadows::StoreStaticShadow((u_native)this + C, SHAD_TYPE_ADDITIVE, pEffect->attr.l.m_pShadowTex, &Pos, pEffect->attr.l.m_shadowSize, 0.0f, 0.0f,
                                                     -pEffect->attr.l.m_shadowSize, 128, pEffect->attr.l.m_colour.red * (float)pEffect->attr.l.m_shadowAlpha * ColourMult / 256.0f,
