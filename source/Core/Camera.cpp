@@ -192,6 +192,10 @@ static const int HELI_CAM_DIST_TOO_CLOSE_TWO = 3;
 static const int HELI_CAM_DIST_TOO_CLOSE_THREE = 2;
 static const int HELI_CAM_DIST_TOO_CLOSE_FOUR = 1;
 static const int HELI_CAM_DIST_TOO_CLOSE_FIVE = 2;
+// the underwater look fades in from this far over the surface to half way at it
+static const float CAM_UNDERWATER_FADE_ABOVE = 0.6f;
+// and is whole this far under it
+static const float CAM_UNDERWATER_FADE_BELOW = 0.1f;
 float TiltTopSpeed[5] = {0.035f, 0.035f, 0.001f, 0.005f, 0.035f};
 float TiltSpeedStep[5] = {0.016f, 0.016f, 0.0002f, 0.0014f, 0.016f};
 float TiltOverShoot[5] = {1.05f, 1.05f, 0.0f, 0.0f, 1.0f};
@@ -11369,13 +11373,15 @@ void CCamera::Process()
     CVector TestPos = GetPosition() + 0.4f * GetForward();
     bool bWaterFound = CWaterLevel::GetWaterLevel(TestPos.x, TestPos.y, TestPos.z, &LocalWaterHeight, true, NULL);
 
-    if (bWaterFound && !(LocalWaterHeight < TestPos.z - 0.6f))
+    if (bWaterFound && !(LocalWaterHeight < TestPos.z - CAM_UNDERWATER_FADE_ABOVE))
     {
         CWeather::WaterDepth = MAX(0.0f, LocalWaterHeight - TestPos.z);
-        if (LocalWaterHeight > TestPos.z + 0.6f)
-            CWeather::UnderWaterness = 1.0f;
+        // over the surface as the original. under it the original faded on for another 0.6, so just under it the
+        // surface was seen from below with the fog, far clip and sky only half underwater
+        if (TestPos.z > LocalWaterHeight)
+            CWeather::UnderWaterness = 0.5f * (1.0f - (TestPos.z - LocalWaterHeight) / CAM_UNDERWATER_FADE_ABOVE);
         else
-            CWeather::UnderWaterness = 1.0f - (TestPos.z - (LocalWaterHeight - 0.6f)) / 1.2f;
+            CWeather::UnderWaterness = 0.5f + 0.5f * MIN(1.0f, (LocalWaterHeight - TestPos.z) / CAM_UNDERWATER_FADE_BELOW);
     }
     else
         CWeather::UnderWaterness = 0.0f;
