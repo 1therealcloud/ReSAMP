@@ -51,8 +51,8 @@ static const sGraphicsSetting aRayTracing[] = {
 
 static const sGraphicsSetting aLighting[] = {
     {EXTRA_SETTING_EYE_ADAPTATION, "Eye Adaptation",
-     "The view brightens slowly in tunnels, interiors and at night, and dims quickly in bright light, as the eye gets "
-     "used to them.",
+     "The eye gets used to the light around it: from a tunnel the street glares, from the street the tunnel is "
+     "black, and it takes a few seconds to adjust.",
      GRAPHICS_MENU_NO_DEVICE},
 };
 
@@ -367,7 +367,7 @@ static const sGraphicsMultiplier aDetailMultipliers[] = {
 };
 
 static const sGraphicsMultiplier aEyeMultipliers[] = {
-    {EXTRA_MULT_EYE_STRENGTH, "Adaptation Strength", "How much the view brightens in the dark and dims in bright light.",
+    {EXTRA_MULT_EYE_STRENGTH, "Adaptation Strength", "How strongly what's much brighter glares and what's much darker sinks into black.",
      IsEyeAdaptationOn, "Needs Eye Adaptation on."},
     {EXTRA_MULT_EYE_SPEED, "Adaptation Speed", "How quickly your eyes get used to dark and bright.", IsEyeAdaptationOn,
      "Needs Eye Adaptation on."},

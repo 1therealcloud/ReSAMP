@@ -66,7 +66,7 @@ static const struct
     {"rainsplashes", 0.0f, 3.0f},
     {"vegetationsway", 0.0f, 3.0f},
     // capped: more would brighten the night past what's tuned
-    {"eyestrength", 0.0f, 1.0f},
+    {"eyestrength", 0.0f, 1.5f},
     {"eyespeed", 0.25f, 4.0f},
 };
 
