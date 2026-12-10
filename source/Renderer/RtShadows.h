@@ -11,8 +11,8 @@ bool AreRtShadowsEnabled();
 void RtShadowsBuild();
 #endif
 
-// darkens the shadowed pixels, after the opaque scene where the stencil shadows are drawn. nothing when the water
-// has done it
+// darkens the shadowed and occluded pixels, after the opaque scene where the stencil shadows are drawn. nothing when
+// the water has done it. without ray tracing the ambient occlusion is screen space
 void RtShadowsRender();
 
 // around the water's surface: it writes depth for the shadows, which then go on it, and what's under it is drawn

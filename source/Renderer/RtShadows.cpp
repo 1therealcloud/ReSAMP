@@ -47,6 +47,10 @@ static const float RT_SHADOW_MOON_FADE_HIGH = -0.02f;
 static const float RT_AO_STRENGTH = 0.7f;
 static const float RT_AO_RADIUS = 1.5f;
 static const float RT_AO_RANGE = 80.0f;
+// the screen space one's, without ray tracing
+static const float SSAO_STRENGTH = 0.7f;
+static const float SSAO_RADIUS = 1.0f;
+static const float SSAO_RANGE = 80.0f;
 
 // this frame has a sun that casts shadows, ambient occlusion
 static bool s_bSun;
@@ -372,7 +376,14 @@ void RtShadowsRender()
         s_bRenderedOnWater = false;
         return;
     }
-    if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo))
+    if (!AreRtShadowsEnabled())
+    {
+        // the screen space occlusion instead, none in a mirror's pass
+        if (CExtraSettings::Get(EXTRA_SETTING_AO) && !CMirrors::bRenderingReflection)
+            rw::vk::ssaoRender(SSAO_STRENGTH, SSAO_RADIUS, SSAO_RANGE);
+        return;
+    }
+    if (!(s_bSun || s_bAo))
         return;
     rw::vk::rtRenderShadows();
 #endif

@@ -30,6 +30,7 @@ static struct
     {"EG_HAO", "Darkens corners, gaps and what's under things.~n~Ray traced with Ray Tracing on."},
     {"EG_HNA", "Not available: needs an NVIDIA GPU and driver~n~with Vulkan Reflex."},
     {"EG_HNRT", "Not available: needs a GPU with Vulkan ray queries."},
+    {"EG_HNAO", "Not available on this GPU."},
 };
 
 // the screen's entries: their key in aScreens, their setting, the texts of its values, the helper and the helper
@@ -44,7 +45,7 @@ static const struct
 } aOptions[] = {
     {"EG_FRFX", EXTRA_SETTING_REFLEX, {"EG_OFF", "EG_ON", "EG_BST"}, "EG_HRFX", "EG_HNA"},
     {"EG_FRT", EXTRA_SETTING_RAY_TRACING, {"EG_OFF", "EG_ON"}, "EG_HRT", "EG_HNRT"},
-    {"EG_FAO", EXTRA_SETTING_AO, {"EG_OFF", "EG_ON"}, "EG_HAO", "EG_HAO"},
+    {"EG_FAO", EXTRA_SETTING_AO, {"EG_OFF", "EG_ON"}, "EG_HAO", "EG_HNAO"},
 };
 
 static char s_helperKey[MENU_TEXT_KEY_LENGTH];

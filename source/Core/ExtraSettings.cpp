@@ -87,6 +87,12 @@ bool CExtraSettings::IsAvailable(int32 setting)
 #else
             return false;
 #endif
+        case EXTRA_SETTING_AO:
+#ifdef RW_VULKAN
+            return rw::vk::ssaoSupported() != 0;
+#else
+            return false;
+#endif
     }
     return true;
 }
