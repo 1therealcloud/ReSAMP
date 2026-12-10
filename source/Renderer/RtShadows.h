@@ -1,6 +1,6 @@
-// ray traced sun shadows (vulkan, with the device's ray queries): every frame the casters around the camera go into
-// librw's acceleration structure, and after the opaque scene one ray per pixel towards the sun darkens the screen where
-// the stencil shadows did. They replace the stencil, real-time and blob shadows
+// ray traced sun shadows and ambient occlusion (vulkan, with the device's ray queries): every frame the casters around
+// the camera go into librw's acceleration structure, and after the opaque scene rays towards the sun and short ones
+// around darken the screen where the stencil shadows did. They replace the stencil, real-time and blob shadows
 #pragma once
 
 // true when the sun's shadows are ray traced, the old shadows aren't stored or drawn then

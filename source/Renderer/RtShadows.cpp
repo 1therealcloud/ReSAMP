@@ -42,9 +42,17 @@ static const float RT_SHADOW_SUN_FADE_LOW = 0.02f;
 static const float RT_SHADOW_SUN_FADE_HIGH = 0.15f;
 static const float RT_SHADOW_MOON_FADE_LOW = -0.15f;
 static const float RT_SHADOW_MOON_FADE_HIGH = -0.02f;
+// the ambient occlusion: how dark the fully occluded is, how far its rays go and how far from the camera it fades
+// out to
+static const float RT_AO_STRENGTH = 0.7f;
+static const float RT_AO_RADIUS = 1.5f;
+static const float RT_AO_RANGE = 80.0f;
 
-// this frame has a sun that casts shadows
+// this frame has a sun that casts shadows, ambient occlusion
 static bool s_bSun;
+static bool s_bAo;
+// how far from the camera the casters are added
+static float s_fCasterRange;
 // where the casters are added from
 static rw::V3d s_camPos;
 // optimisation: casters whose shadows can't reach the view aren't added. how far they go, in the camera's space
@@ -73,14 +81,14 @@ static int32 s_nWindCasters;
 static int32 s_nCulledCasters;
 #endif
 
-// the caster's sphere swept along its shadow, against the view's planes as CCamera::IsSphereVisible tests them. the
-// traced shadows fall only on what's drawn within the casters' range
-static bool CanShadowView(const CVector& vecCentre, float fRadius)
+// the caster's sphere swept along vecSweep in the camera's space, against the view's planes as
+// CCamera::IsSphereVisible tests them, up to fRange
+static bool CanReachView(const CVector& vecCentre, float fRadius, const CVector& vecSweep, float fRange)
 {
     CVector vecA = TheCamera.GetInverseMatrix() * vecCentre;
-    CVector vecB = vecA + s_vecShadowView;
+    CVector vecB = vecA + vecSweep;
     float fR = fRadius + RT_SHADOW_CULL_MARGIN;
-    float fFar = CMaths::Min(CDraw::GetFarClipZ(), RT_SHADOW_CASTER_RANGE);
+    float fFar = CMaths::Min(CDraw::GetFarClipZ(), fRange);
     if (CMaths::Max(vecA.y, vecB.y) + fR < CDraw::GetNearClipZ())
         return false;
     if (CMaths::Min(vecA.y, vecB.y) - fR > fFar)
@@ -98,6 +106,14 @@ static bool CanShadowView(const CVector& vecCentre, float fRadius)
     if (vecA.y * vecTop.y + vecA.z * vecTop.z > fR && vecB.y * vecTop.y + vecB.z * vecTop.z > fR)
         return false;
     return true;
+}
+
+// the traced shadows fall only on what's drawn within the casters' range, the occlusion only near the caster
+static bool CanShadowView(const CVector& vecCentre, float fRadius)
+{
+    if (s_bSun && CanReachView(vecCentre, fRadius, s_vecShadowView, RT_SHADOW_CASTER_RANGE))
+        return true;
+    return s_bAo && CanReachView(vecCentre, fRadius + RT_AO_RADIUS, CVector(0.0f, 0.0f, 0.0f), RT_AO_RANGE);
 }
 
 static void AddAtomic(rw::Atomic* pAtomic)
@@ -212,7 +228,7 @@ static void AddEntity(CEntity* pEntity, const CVector& vecCamPos)
     if (pTimeInfo && !CClock::GetIsTimeInRange(pTimeInfo->GetTimeOn(), pTimeInfo->GetTimeOff()))
         return;
     CVector vecCentre = pEntity->GetBoundCentre();
-    if ((vecCentre - vecCamPos).Magnitude() - pEntity->GetBoundRadius() > RT_SHADOW_CASTER_RANGE)
+    if ((vecCentre - vecCamPos).Magnitude() - pEntity->GetBoundRadius() > s_fCasterRange)
         return;
     if (!CanShadowView(vecCentre, pEntity->GetBoundRadius()))
     {
@@ -298,8 +314,12 @@ void RtShadowsBuild()
     s_nWindCasters = 0;
     s_nCulledCasters = 0;
 #endif
+    s_bSun = strength > 0.0f;
+    // the occlusion indoors too
+    s_bAo = CExtraSettings::Get(EXTRA_SETTING_AO) != 0;
+    s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : RT_AO_RANGE + RT_AO_RADIUS;
     rw::vk::rtBeginFrame();
-    if (strength > 0.0f)
+    if (s_bSun || s_bAo)
     {
         // every caster around the camera, the ones off the screen too: they shadow what's on it
         const CVector& vecCamPos = TheCamera.GetPosition();
@@ -309,10 +329,10 @@ void RtShadowsBuild()
         CVector vecShadow = -vecToSun;
         vecShadow.Normalise();
         s_vecShadowView = Multiply3x3(TheCamera.GetInverseMatrix(), vecShadow) * RT_SHADOW_CASTER_RANGE;
-        int32 nLeft = (int32)SECTOR_FROM_COORD(vecCamPos.x - RT_SHADOW_CASTER_RANGE);
-        int32 nTop = (int32)SECTOR_FROM_COORD(vecCamPos.y - RT_SHADOW_CASTER_RANGE);
-        int32 nRight = (int32)SECTOR_FROM_COORD(vecCamPos.x + RT_SHADOW_CASTER_RANGE);
-        int32 nBottom = (int32)SECTOR_FROM_COORD(vecCamPos.y + RT_SHADOW_CASTER_RANGE);
+        int32 nLeft = (int32)SECTOR_FROM_COORD(vecCamPos.x - s_fCasterRange);
+        int32 nTop = (int32)SECTOR_FROM_COORD(vecCamPos.y - s_fCasterRange);
+        int32 nRight = (int32)SECTOR_FROM_COORD(vecCamPos.x + s_fCasterRange);
+        int32 nBottom = (int32)SECTOR_FROM_COORD(vecCamPos.y + s_fCasterRange);
         nLeft = nLeft > 0 ? nLeft : 0;
         nTop = nTop > 0 ? nTop : 0;
         nRight = nRight < NUM_SECTORS_X - 1 ? nRight : NUM_SECTORS_X - 1;
@@ -337,8 +357,8 @@ void RtShadowsBuild()
     TracyPlot("rt casters", (int64_t)s_nCasters);
     TracyPlot("rt wind casters", (int64_t)s_nWindCasters);
     TracyPlot("rt culled casters", (int64_t)s_nCulledCasters);
-    s_bSun = strength > 0.0f;
     rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength : 0.0f, RT_SHADOW_CASTER_RANGE);
+    rw::vk::rtSetAo(s_bAo ? RT_AO_STRENGTH : 0.0f, RT_AO_RADIUS, RT_AO_RANGE);
     rw::vk::rtBuild();
 }
 #endif
@@ -352,7 +372,7 @@ void RtShadowsRender()
         s_bRenderedOnWater = false;
         return;
     }
-    if (!AreRtShadowsEnabled() || !s_bSun)
+    if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo))
         return;
     rw::vk::rtRenderShadows();
 #endif
@@ -363,7 +383,7 @@ bool RtShadowsBeginWater()
 #ifdef RW_VULKAN
     // from under it they fall on the bed, drawn after the water. optimisation: none in a mirror's pass, the casters
     // are built after it, nor is its depth saved
-    if (!AreRtShadowsEnabled() || !s_bSun || CWeather::UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
+    if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo) || CWeather::UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
         return false;
     return rw::vk::saveDepth() != 0;
 #else

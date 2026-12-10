@@ -23,9 +23,11 @@ static struct
     // the entries
     {"EG_FRFX", "NVIDIA Reflex"},
     {"EG_FRT", "Ray Tracing"},
+    {"EG_FAO", "Ambient Occlusion"},
     // helper texts
     {"EG_HRFX", "Lowers input latency. Boost keeps the GPU's clocks up."},
     {"EG_HRT", "Ray traced shadows from the sun and the moon."},
+    {"EG_HAO", "Darkens corners, gaps and what's under things.~n~Ray traced with Ray Tracing on."},
     {"EG_HNA", "Not available: needs an NVIDIA GPU and driver~n~with Vulkan Reflex."},
     {"EG_HNRT", "Not available: needs a GPU with Vulkan ray queries."},
 };
@@ -42,6 +44,7 @@ static const struct
 } aOptions[] = {
     {"EG_FRFX", EXTRA_SETTING_REFLEX, {"EG_OFF", "EG_ON", "EG_BST"}, "EG_HRFX", "EG_HNA"},
     {"EG_FRT", EXTRA_SETTING_RAY_TRACING, {"EG_OFF", "EG_ON"}, "EG_HRT", "EG_HNRT"},
+    {"EG_FAO", EXTRA_SETTING_AO, {"EG_OFF", "EG_ON"}, "EG_HAO", "EG_HAO"},
 };
 
 static char s_helperKey[MENU_TEXT_KEY_LENGTH];

@@ -20,6 +20,7 @@ static const struct
 } aSettingInfo[NUM_EXTRA_SETTINGS] = {
     {"graphics", "reflex", 3, 0},
     {"graphics", "raytracing", 2, 0},
+    {"graphics", "ao", 2, 0},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
