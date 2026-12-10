@@ -20,7 +20,7 @@ static const struct
 } aSettingInfo[NUM_EXTRA_SETTINGS] = {
     {"graphics", "reflex", 3, 0},
     {"graphics", "raytracing", 2, 0},
-    {"graphics", "ao", 2, 0},
+    {"graphics", "ambientocclusion", 4, AO_MODE_OFF},
     {"graphics", "rtlights", 2, 0},
     {"graphics", "clouds", 3, 0},
     {"graphics", "reflections", 3, 0},
@@ -54,6 +54,13 @@ void CExtraSettings::Load()
         long value = strtol(pValue->c_str(), &pEnd, 10);
         if (pEnd != pValue->c_str() && *pEnd == '\0' && value >= 0 && value < aSettingInfo[i].numValues)
             s_aValues[i] = (int32)value;
+    }
+    // the old on/off ao key, on was rtao with ray tracing, else ssao
+    if (!ini.Get(aSettingInfo[EXTRA_SETTING_AO].pSection, aSettingInfo[EXTRA_SETTING_AO].pKey))
+    {
+        const std::string* pOld = ini.Get("graphics", "ao");
+        if (pOld && *pOld == "1")
+            s_aValues[EXTRA_SETTING_AO] = s_aValues[EXTRA_SETTING_RAY_TRACING] != 0 ? AO_MODE_RTAO : AO_MODE_SSAO;
     }
 }
 
@@ -135,10 +142,20 @@ bool CExtraSettings::IsAvailable(int32 setting)
     return true;
 }
 
+bool CExtraSettings::IsValueAvailable(int32 setting, int32 value)
+{
+    if (setting == EXTRA_SETTING_AO && value == AO_MODE_RTAO)
+        return Get(EXTRA_SETTING_RAY_TRACING) != 0;
+    return true;
+}
+
 int32 CExtraSettings::Get(int32 setting)
 {
     if (!IsAvailable(setting))
         return 0;
+    // rtao without ray tracing falls back to gtao
+    if (!IsValueAvailable(setting, s_aValues[setting]))
+        return AO_MODE_GTAO;
     // a value the device can't do is the highest one it can, the screen space reflections for the ray traced ones
     int32 numValues = GetNumValues(setting);
     return s_aValues[setting] < numValues ? s_aValues[setting] : numValues - 1;
@@ -146,7 +163,8 @@ int32 CExtraSettings::Get(int32 setting)
 
 void CExtraSettings::Set(int32 setting, int32 value)
 {
-    if (!IsAvailable(setting) || value < 0 || value >= GetNumValues(setting) || value == s_aValues[setting])
+    if (!IsAvailable(setting) || value < 0 || value >= GetNumValues(setting) || !IsValueAvailable(setting, value) ||
+        value == s_aValues[setting])
         return;
     s_aValues[setting] = value;
     Save();

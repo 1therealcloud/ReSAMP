@@ -9,7 +9,7 @@ enum eExtraSetting
 {
     EXTRA_SETTING_REFLEX,      // nvidia reflex: off, on, on with boost (rw::vk::ReflexMode)
     EXTRA_SETTING_RAY_TRACING, // ray traced shadows: off, on
-    EXTRA_SETTING_AO,          // ambient occlusion, ray traced with ray tracing, else screen space: off, on
+    EXTRA_SETTING_AO,          // ambient occlusion: eAoMode
     EXTRA_SETTING_RT_LIGHTS,   // lights with ray traced shadows, with ray tracing: off, on
     EXTRA_SETTING_CLOUDS,      // the volumetric cloud layer: off, low, high
     EXTRA_SETTING_REFLECTIONS, // reflections: off (the env maps), screen space (the cars'), ray traced (the cars', the
@@ -19,6 +19,15 @@ enum eExtraSetting
     EXTRA_SETTING_RAIN_EFFECTS,      // the rain's splashes, ripples and lit streaks: off, on
     EXTRA_SETTING_TESSELLATION,      // the cars' and the peds' pn triangles near the camera, with tessellation: off, on
     NUM_EXTRA_SETTINGS,
+};
+
+// EXTRA_SETTING_AO's values, rtao needs ray tracing, gtao replaces it without
+enum eAoMode
+{
+    AO_MODE_OFF,
+    AO_MODE_SSAO, // screen space, rw::vk::SSAO_SIMPLE
+    AO_MODE_GTAO, // screen space, rw::vk::SSAO_GTAO
+    AO_MODE_RTAO, // ray traced
 };
 
 class CExtraSettings
@@ -33,6 +42,8 @@ public:
     static int32 GetNumValues(int32 setting);
     // what the device can do: one that isn't available is off
     static bool IsAvailable(int32 setting);
+    // whether a value can be picked now, rtao only with ray tracing on
+    static bool IsValueAvailable(int32 setting, int32 value);
     // the value in use
     static int32 Get(int32 setting);
     // changes and saves it, if it's available

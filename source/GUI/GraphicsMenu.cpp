@@ -9,7 +9,7 @@
 #include <stdio.h>
 
 // the most values a setting's list has
-static const int32 GRAPHICS_MENU_MAX_VALUES = 3;
+static const int32 GRAPHICS_MENU_MAX_VALUES = 4;
 // the window's width in the font's heights, and its tallest as a share of the screen: it's as tall as its rows
 static const float GRAPHICS_MENU_WIDTH = 24.0f;
 static const float GRAPHICS_MENU_MAX_HEIGHT = 0.9f;
@@ -39,8 +39,14 @@ static const sGraphicsSetting aRayTracing[] = {
      GRAPHICS_MENU_NO_RAY_QUERIES},
     {EXTRA_SETTING_VOLUMETRIC_LIGHTS, "Volumetric Lights", "Street lamps and headlights glow in the fog and the rain.",
      GRAPHICS_MENU_NO_RAY_QUERIES},
-    {EXTRA_SETTING_AO, "Ambient Occlusion", "Darkens corners, gaps and what's under things. Ray traced with Ray Tracing on.",
-     GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_AO,
+     "Ambient Occlusion",
+     "Darkens corners, gaps and what's under things.",
+     GRAPHICS_MENU_NO_DEVICE,
+     {"Off", "SSAO", "GTAO", "RTAO"},
+     {"No ambient occlusion.", "Screen space, from what's on the screen. The lightest on the GPU.",
+      "Screen space ground truth ambient occlusion: more accurate, with fewer dark halos, about as light as SSAO.",
+      "Ray traced: sees what's off the screen and hidden behind things. Needs Ray Tracing on, GTAO without it."}},
 };
 
 static const sGraphicsSetting aReflections[] = {
@@ -128,6 +134,16 @@ static int32 GetMissingRequirement(int32 setting)
     return -1;
 }
 
+// NULL if it can be picked, only rtao can be unavailable
+static const char* GetValueUnavailable(int32 setting, int32 value)
+{
+    if (CExtraSettings::IsValueAvailable(setting, value))
+        return NULL;
+    if (!CExtraSettings::IsAvailable(EXTRA_SETTING_RAY_TRACING))
+        return GRAPHICS_MENU_NO_RAY_QUERIES;
+    return "Not available: needs Ray Tracing on.";
+}
+
 // the row's tooltip, over its name and its value
 static void RowTooltip(const sGraphicsSetting& setting, bool bAvailable, int32 missing)
 {
@@ -177,10 +193,18 @@ static void DrawSetting(const sGraphicsSetting& setting)
             int32 numValues = SDL_min(CExtraSettings::GetNumValues(setting.setting), GRAPHICS_MENU_MAX_VALUES);
             for (int32 i = 0; i < numValues; i++)
             {
+                const char* pValueUnavailable = GetValueUnavailable(setting.setting, i);
+                ImGui::BeginDisabled(pValueUnavailable != NULL);
                 if (ImGui::Selectable(setting.apValues[i], i == value))
                     CExtraSettings::Set(setting.setting, i);
-                if (ImGui::IsItemHovered() && setting.apValueTooltips[i])
-                    ImGui::SetTooltip("%s", setting.apValueTooltips[i]);
+                ImGui::EndDisabled();
+                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && setting.apValueTooltips[i])
+                {
+                    if (pValueUnavailable)
+                        ImGui::SetTooltip("%s\n%s", setting.apValueTooltips[i], pValueUnavailable);
+                    else
+                        ImGui::SetTooltip("%s", setting.apValueTooltips[i]);
+                }
                 if (i == value)
                     ImGui::SetItemDefaultFocus();
             }

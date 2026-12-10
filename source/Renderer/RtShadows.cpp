@@ -767,7 +767,7 @@ void RtShadowsBuild()
 #endif
     s_bSun = bShadows && strength > 0.0f;
     // the occlusion indoors too
-    s_bAo = bShadows && CExtraSettings::Get(EXTRA_SETTING_AO) != 0;
+    s_bAo = bShadows && CExtraSettings::Get(EXTRA_SETTING_AO) == AO_MODE_RTAO;
     s_bLights = bShadows && nLights > 0;
     s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : s_bLights ? RT_LIGHT_CASTER_RANGE : RT_AO_RANGE + RT_AO_RADIUS;
     if (s_bReflections)
@@ -870,13 +870,12 @@ void RtShadowsRender()
         s_bRenderedOnWater = false;
         return;
     }
+    // screen space occlusion, before the traced shadows, none in a mirror's pass
+    int32 nAo = CExtraSettings::Get(EXTRA_SETTING_AO);
+    if ((nAo == AO_MODE_SSAO || nAo == AO_MODE_GTAO) && !CMirrors::bRenderingReflection)
+        rw::vk::ssaoRender(nAo == AO_MODE_GTAO ? rw::vk::SSAO_GTAO : rw::vk::SSAO_SIMPLE, SSAO_STRENGTH, SSAO_RADIUS, SSAO_RANGE);
     if (!AreRtShadowsEnabled())
-    {
-        // the screen space occlusion instead, none in a mirror's pass
-        if (CExtraSettings::Get(EXTRA_SETTING_AO) && !CMirrors::bRenderingReflection)
-            rw::vk::ssaoRender(SSAO_STRENGTH, SSAO_RADIUS, SSAO_RANGE);
         return;
-    }
     if (!(s_bSun || s_bAo || s_bLights))
         return;
     rw::vk::rtRenderShadows();
