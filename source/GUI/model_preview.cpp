@@ -129,7 +129,12 @@ static void EntityRenderForModelPreview(CEntity* entity)
         CVisibilityPlugins::SetupVehicleVariables((rw::Clump*)object);
     entity->PreRender();
     if (object)
+    {
         CRenderer::RenderOneNonRoad(entity);
+        // its glass went to the boat list, drawn after the scene's fading entities when the preview is gone
+        if (entity->GetIsTypeVehicle() && ((CVehicle*)entity)->GetVehicleType() == VEHICLE_TYPE_BOAT)
+            CVisibilityPlugins::RenderClumpBoatAlphaAtomics((rw::Clump*)object);
+    }
 }
 
 static void SetPreviewRenderStates()

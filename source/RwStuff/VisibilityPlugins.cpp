@@ -993,6 +993,23 @@ void CVisibilityPlugins::RenderBoatAlphaAtomics()
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 }
 
+void CVisibilityPlugins::RenderClumpBoatAlphaAtomics(rw::Clump* pClump)
+{
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    CLink<AlphaObjectInfo>* pLink = m_alphaBoatAtomicList.GetLast()->GetPrevious();
+    while (pLink != m_alphaBoatAtomicList.GetFirst())
+    {
+        CLink<AlphaObjectInfo>* pPrevious = pLink->GetPrevious();
+        if (((rw::Atomic*)pLink->item.pObj)->clump == pClump)
+        {
+            pLink->item.RenderFn(pLink->item.pObj, pLink->item.dist);
+            m_alphaBoatAtomicList.Remove(pLink);
+        }
+        pLink = pPrevious;
+    }
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+}
+
 void CVisibilityPlugins::RenderAtomic(void* pObj, float dist)
 {
     rw::Atomic::defaultRenderCB((rw::Atomic*)pObj);

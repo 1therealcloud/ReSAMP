@@ -32,6 +32,8 @@ public:
     static void RenderAtomicList(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);
     static void RenderAlphaAtomics();
     static void RenderBoatAlphaAtomics();
+    // a boat drawn on its own (a model preview), whose atomics can't wait in the boat list for the fading entities
+    static void RenderClumpBoatAlphaAtomics(rw::Clump* pClump);
     static void RenderFadingEntities();
     static void RenderFadingUnderwaterEntities();
     static void RenderReallyDrawLastObjects();
