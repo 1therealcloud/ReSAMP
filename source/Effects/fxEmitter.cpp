@@ -115,6 +115,59 @@ void RenderEnd()
     }
 }
 
+// optimisation: an additive prim's quad held back to be drawn with the others of its texture
+struct FxBatchedQuad_t
+{
+    rw::Raster* raster;
+    rw::V3d topLeft;
+    rw::V3d bottomRight;
+    rw::V3d topRight;
+    rw::V3d bottomLeft;
+    rw::RGBA colour;
+};
+
+// a prim's list can't hold more than all the particles there are
+static FxBatchedQuad_t s_batchedQuads[FX_NUM_EMITTER_PARTICLES];
+
+// one draw per texture, the quads as FxEmitterBP_c::Render adds them
+static void RenderBatchedQuads(int32 numQuads)
+{
+    rw::Raster* rasters[FX_NUM_PRIM_TEXTURES];
+    int32 numRasters = 0;
+
+    for (int32 i = 0; i < numQuads; i++)
+    {
+        int32 r = 0;
+        while (r < numRasters && rasters[r] != s_batchedQuads[i].raster)
+            r++;
+
+        if (r == numRasters && numRasters < FX_NUM_PRIM_TEXTURES)
+            rasters[numRasters++] = s_batchedQuads[i].raster;
+    }
+
+    for (int32 r = 0; r < numRasters; r++)
+    {
+        RenderBegin(rasters[r], NULL, rw::im3d::VERTEXUV);
+
+        for (int32 i = 0; i < numQuads; i++)
+        {
+            FxBatchedQuad_t* quad = &s_batchedQuads[i];
+            if (quad->raster != rasters[r])
+                continue;
+
+            RenderAddTri(quad->topLeft.x, quad->topLeft.y, quad->topLeft.z, quad->bottomRight.x, quad->bottomRight.y, quad->bottomRight.z, quad->topRight.x, quad->topRight.y,
+                         quad->topRight.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red,
+                         quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha);
+
+            RenderAddTri(quad->bottomRight.x, quad->bottomRight.y, quad->bottomRight.z, quad->topLeft.x, quad->topLeft.y, quad->topLeft.z, quad->bottomLeft.x, quad->bottomLeft.y,
+                         quad->bottomLeft.z, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red,
+                         quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha);
+        }
+
+        RenderEnd();
+    }
+}
+
 void RotateVecIntoVec(rw::V3d* vecRes, rw::V3d* vec, rw::V3d* vecAlign)
 {
     rw::V3d vecTest;
@@ -258,7 +311,13 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 // original has it (Android stores it after).
 void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze)
 {
-    bool hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
+    // optimisation: most prims have no particles, and the load already looked for heat haze
+    if (m_particleList.GetNumItems() == 0)
+    {
+        return;
+    }
+
+    bool hasHeatHazeInfo = m_hasHeatHazeFxInfo;
 
     if (doHeatHaze)
     {
@@ -306,6 +365,14 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         rw::SetRenderState(rw::SRCBLEND, g_blendFunctions[1]);
         rw::SetRenderState(rw::DESTBLEND, g_blendFunctions[0]);
     }
+
+    // optimisation: blending by source alpha onto the frame or adding to it, a quad of alpha 0 changes nothing
+    bool skipClearQuads = m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA &&
+                          (g_blendFunctions[m_dstBlendId] == rw::BLENDONE || g_blendFunctions[m_dstBlendId] == rw::BLENDINVSRCALPHA);
+    // optimisation: adding to the frame doesn't depend on the order, so an animated prim's quads are drawn by texture
+    // instead of a draw at each texture change
+    bool batchByTexture = m_texturePtr2 && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA && g_blendFunctions[m_dstBlendId] == rw::BLENDONE;
+    int32 numBatchedQuads = 0;
 
     RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
 
@@ -578,6 +645,12 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
         renderInfo.colour.alpha = alpha;
 
+        if (skipClearQuads && renderInfo.colour.alpha == 0)
+        {
+            prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
+            continue;
+        }
+
         if (renderInfo.hasAnimTextures)
         {
             if (renderInfo.currTexId == 1)
@@ -611,7 +684,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             pNewRaster = m_texturePtr->raster;
         }
 
-        if (pRaster != pNewRaster)
+        if (!batchByTexture && pRaster != pNewRaster)
         {
             RenderEnd();
             pRaster = pNewRaster;
@@ -631,6 +704,34 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         left = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
         right = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
 
+        if (batchByTexture)
+        {
+            if (numBatchedQuads == FX_NUM_EMITTER_PARTICLES)
+            {
+                RenderBatchedQuads(numBatchedQuads);
+                numBatchedQuads = 0;
+            }
+
+            FxBatchedQuad_t* quad = &s_batchedQuads[numBatchedQuads++];
+            quad->raster = pNewRaster;
+            quad->topLeft.x = prtPos.x + top.x + left.x;
+            quad->topLeft.y = prtPos.y + top.y + left.y;
+            quad->topLeft.z = prtPos.z + top.z + left.z;
+            quad->bottomRight.x = prtPos.x + bottom.x + right.x;
+            quad->bottomRight.y = prtPos.y + bottom.y + right.y;
+            quad->bottomRight.z = prtPos.z + bottom.z + right.z;
+            quad->topRight.x = prtPos.x + top.x + right.x;
+            quad->topRight.y = prtPos.y + top.y + right.y;
+            quad->topRight.z = prtPos.z + top.z + right.z;
+            quad->bottomLeft.x = prtPos.x + bottom.x + left.x;
+            quad->bottomLeft.y = prtPos.y + bottom.y + left.y;
+            quad->bottomLeft.z = prtPos.z + bottom.z + left.z;
+            quad->colour = renderInfo.colour;
+
+            prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
+            continue;
+        }
+
         RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z, prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y,
                      prtPos.z + bottom.z + right.z, prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
                      renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
@@ -645,6 +746,9 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
     }
 
     RenderEnd();
+
+    if (batchByTexture)
+        RenderBatchedQuads(numBatchedQuads);
 }
 
 // The size update is Android's with brackets round the product. Each bracket is a node C2 gives a temporary, so it

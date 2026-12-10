@@ -602,19 +602,20 @@ void FxSystem_c::SetMustCreatePrts(bool on)
 
 void FxSystem_c::DoFxAudio(CVector fxPos)
 {
-    const uint32 hash_fire = CKeyGen::GetUppercaseKey("fire");
-    const uint32 hash_fireMed = CKeyGen::GetUppercaseKey("fire_med");
-    const uint32 hash_fireLarge = CKeyGen::GetUppercaseKey("fire_large");
-    const uint32 hash_fireCar = CKeyGen::GetUppercaseKey("fire_car");
-    const uint32 hash_fireBike = CKeyGen::GetUppercaseKey("fire_bike");
-    const uint32 hash_Flame = CKeyGen::GetUppercaseKey("Flame");
-    const uint32 hash_molotovFlame = CKeyGen::GetUppercaseKey("molotov_flame");
-    const uint32 hash_waterHydrant = CKeyGen::GetUppercaseKey("water_hydrant");
-    const uint32 hash_waterFountain = CKeyGen::GetUppercaseKey("water_fountain");
-    const uint32 hash_waterFountainTimed = CKeyGen::GetUppercaseKey("water_fnt_tme");
-    const uint32 hash_smokeFlare = CKeyGen::GetUppercaseKey("smoke_flare");
-    const uint32 hash_teargas = CKeyGen::GetUppercaseKey("teargas");
-    const uint32 hash_heliDust = CKeyGen::GetUppercaseKey("heli_dust");
+    // optimisation: the names' hashes are worked out once, not for every system each frame
+    static const uint32 hash_fire = CKeyGen::GetUppercaseKey("fire");
+    static const uint32 hash_fireMed = CKeyGen::GetUppercaseKey("fire_med");
+    static const uint32 hash_fireLarge = CKeyGen::GetUppercaseKey("fire_large");
+    static const uint32 hash_fireCar = CKeyGen::GetUppercaseKey("fire_car");
+    static const uint32 hash_fireBike = CKeyGen::GetUppercaseKey("fire_bike");
+    static const uint32 hash_Flame = CKeyGen::GetUppercaseKey("Flame");
+    static const uint32 hash_molotovFlame = CKeyGen::GetUppercaseKey("molotov_flame");
+    static const uint32 hash_waterHydrant = CKeyGen::GetUppercaseKey("water_hydrant");
+    static const uint32 hash_waterFountain = CKeyGen::GetUppercaseKey("water_fountain");
+    static const uint32 hash_waterFountainTimed = CKeyGen::GetUppercaseKey("water_fnt_tme");
+    static const uint32 hash_smokeFlare = CKeyGen::GetUppercaseKey("smoke_flare");
+    static const uint32 hash_teargas = CKeyGen::GetUppercaseKey("teargas");
+    static const uint32 hash_heliDust = CKeyGen::GetUppercaseKey("heli_dust");
 
     if (m_bpPtr->m_hashName == hash_fire)
         m_FireAudioEntity.AddAudioEvent(AUDIO_EVENT_FIRE, fxPos);
