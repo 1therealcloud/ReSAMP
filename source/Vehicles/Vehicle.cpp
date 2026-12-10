@@ -3711,6 +3711,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
         CVector sparkDir = sparkVel;
         float sparkSpeed = sparkDir.NormaliseAndMag();
         g_fx.AddSparks(*pVecPos, sparkDir, sparkSpeed, (int32)numParticles, m_vecMoveSpeed, true, 0.1f, 0.3f);
+        // ray traced lights: the rim's sparks flash
+        RtShadowsAddSpark(*pVecPos, pColPoint->GetNormal(), this);
         AudioEngine.ReportCollision(this, FindPlayerPed(0), pColPoint->GetSurfaceTypeA(), pColPoint->GetSurfaceTypeB(), *pVecPos, NULL, 1.0f, 1.0f, false, true);
     }
 

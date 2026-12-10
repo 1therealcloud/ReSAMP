@@ -19,6 +19,8 @@ static const float CLOUD_COVERAGE_RAIN = 0.95f;
 // their drift, units per second: still air's, and per unit of the wind's
 static const float CLOUD_DRIFT_CALM = 6.0f;
 static const float CLOUD_DRIFT_WIND = 25.0f;
+// how much their shadow darkens the ground in full sun, gone in overcast weather, where the sky lights it evenly
+static const float CLOUD_SHADOW = 0.4f;
 // the sun's light on them, and the moon's
 static const float CLOUD_SUN_LIGHT = 1.6f;
 static const float CLOUD_MOON_LIGHT = 0.12f;
@@ -88,6 +90,7 @@ void CloudLayerRender()
     CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     float fSunZ = vecToSun.z;
     float fGlow = SmoothStep(-0.05f, 0.1f, fSunZ);
+    params.shadow = CLOUD_SHADOW * SmoothStep(0.0f, 0.15f, fSunZ) * (1.0f - SmoothStep(CLOUD_COVERAGE_CLOUDY, CLOUD_COVERAGE_RAIN, fCoverage));
     float fSun = SmoothStep(CLOUD_TWILIGHT_END, 0.0f, fSunZ);
     CVector vecToMoon = CLOUD_TO_MOON;
     vecToMoon.Normalise();

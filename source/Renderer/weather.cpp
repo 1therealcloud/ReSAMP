@@ -23,7 +23,9 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "PostEffects.h"
+#include "RtShadows.h"
 #include "Sprite.h"
+#include "pointlights.h"
 #include "specialfx.h"
 #include "zonecull.h"
 
@@ -80,6 +82,19 @@ float CWeather::Earthquake = 0.0f;
 int32 CWeather::StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
 bool CWeather::bScriptsForceRain;
 float CWeather::TrafficLightsBrightness;
+
+// ray traced lights: lightning lights from high in the sky, off to a side each burst turns to so its shadows slant,
+// over the ground round the camera, with an afterglow when it goes out. how high, how far to the side, the turn
+// per burst in radians, its range, colour and how long the afterglow fades over
+static const float RT_LIGHTNING_HEIGHT = 200.0f;
+static const float RT_LIGHTNING_SIDE = 120.0f;
+static const float RT_LIGHTNING_TURN = 2.4f;
+static const float RT_LIGHTNING_RANGE = 450.0f;
+static const float RT_LIGHTNING_COLOUR[3] = { 1.2f, 1.3f, 1.5f };
+static const uint32 RT_LIGHTNING_AFTERGLOW_TIME = 120;
+// the lightning flashed in the last update, where it was
+static bool s_bRtLightningLit;
+static CVector s_vecRtLightning;
 
 // Each region's weather (WEATHER_* types) for each hour of the cycle
 int8 WeatherTypesListDefault[WEATHER_LIST_LENGTH] = {
@@ -209,6 +224,19 @@ void CWeather::Update()
     {
         LightningBurst = LightningFlash = false;
     }
+
+    // ray traced lights: the lightning's light from the sky while it flashes, the timecycle whitens the sky, the fog
+    // and the peds' and vehicles' ambient then
+    if (AreRtLightsEnabled() && LightningFlash)
+    {
+        float fAngle = LightningStart * RT_LIGHTNING_TURN;
+        s_vecRtLightning = TheCamera.GetPosition() + CVector(CMaths::Cos(fAngle) * RT_LIGHTNING_SIDE, CMaths::Sin(fAngle) * RT_LIGHTNING_SIDE, RT_LIGHTNING_HEIGHT);
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, s_vecRtLightning, CVector(0.0f, 0.0f, 0.0f), RT_LIGHTNING_RANGE, RT_LIGHTNING_COLOUR[0],
+                               RT_LIGHTNING_COLOUR[1], RT_LIGHTNING_COLOUR[2], CPointLights::FOGEFF_OFF, true, NULL);
+    }
+    else if (s_bRtLightningLit)
+        RtShadowsAddFlash(s_vecRtLightning, RT_LIGHTNING_RANGE, RT_LIGHTNING_COLOUR[0], RT_LIGHTNING_COLOUR[1], RT_LIGHTNING_COLOUR[2], RT_LIGHTNING_AFTERGLOW_TIME);
+    s_bRtLightningLit = AreRtLightsEnabled() && LightningFlash;
 
     if (WhenToPlayLightningSound != 0 && CTimer::GetTimeInMilliseconds() > WhenToPlayLightningSound)
     {

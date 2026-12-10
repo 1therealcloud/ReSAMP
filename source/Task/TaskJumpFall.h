@@ -676,10 +676,12 @@ public:
     static void DeleteAnimJetPackCB(CAnimBlendAssociation*, void*);
     void ApplyRollAndPitch(CPed* pPed);
     void RenderJetPack(CPed* pPed);
-    // the strafe test is the inline's (the DWARF's GetThrust covers it), where Android has it in DoJetPackEffect
+    rw::Clump* PlaceJetPack(CPed* pPed);
+    // the strafe test is the inline's (the DWARF's GetThrust covers it), where Android has it in DoJetPackEffect. not
+    // going down: the flames flared up to full while it slowed the fall or sat on the ground
     int8 GetThrust()
     {
-        return m_nThrustFwd || m_fThrustStrafe != 0.0f;
+        return m_nThrustFwd > 0 || m_fThrustStrafe != 0.0f;
     }
     void DropJetPack(CPed* pPed);
 
@@ -689,6 +691,8 @@ private:
     bool ProcessAnims(CPed* pPed);
     void ProcessThrust(CPed* pPed);
     void DoJetPackEffect(CPed* pPed);
+    // ray traced lights: the flames' light, before the frame's lights are gathered, from where the nozzles were drawn
+    void AddJetPackLight();
     void StopJetPackEffect();
 };
 

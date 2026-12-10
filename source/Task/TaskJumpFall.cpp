@@ -103,6 +103,8 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"
 #include "../Renderer/HierarchyIds.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -165,6 +167,15 @@ float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f;
 float CTaskSimpleClimb::ms_fVaultOffsetVert = 0.0f;
 // defined after the offsets (the DWARF's order), first used in CTaskSimpleInAir::ProcessPed: it starts .data
 float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;
+
+// ray traced lights: the jetpack's flames' light, how far down the flames from the nozzles, past the feet when they
+// point down: between the legs they'd throw huge shadows to the sides. its range idling and thrusting, its colour at
+// full thrust and how much of it idling
+static const float RT_JETPACK_LIGHT_DROP = 1.6f;
+static const float RT_JETPACK_LIGHT_RANGE_IDLE = 6.0f;
+static const float RT_JETPACK_LIGHT_RANGE_THRUST = 15.0f;
+static const float RT_JETPACK_LIGHT_COLOUR[3] = { 3.0f, 1.7f, 0.6f };
+static const float RT_JETPACK_LIGHT_IDLE = 0.4f;
 
 static TweakFloat CLIMB_VAULT_STAND_DESIRED_ALPHA = -0.1f;
 static TweakFloat CLIMB_VAULT_DROP_DESIRED_ALPHA = -0.6f;
@@ -2670,6 +2681,7 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* pPed)
         if (m_nThrustFwd > 0 || CMaths::Abs(m_fThrustStrafe) > JETPACK_STRAFE_LIFT_MIN)
             pPed->SetIsStanding(false);
     }
+    AddJetPackLight();
     return false;
 }
 
@@ -2967,6 +2979,21 @@ void CTaskSimpleJetPack::ApplyRollAndPitch(CPed* pPed)
 
 void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
 {
+    if (PlaceJetPack(pPed))
+    {
+        m_pJetPackClump->render();
+
+        DoJetPackEffect(pPed);
+    }
+    else
+        StopJetPackEffect();
+
+    m_fOldHeading = pPed->m_fCurrentHeading;
+}
+
+// the jetpack on the ped's back with its nozzles turned, null when it has none
+rw::Clump* CTaskSimpleJetPack::PlaceJetPack(CPed* pPed)
+{
     if (m_pJetPackClump && !m_bIsFinished)
     {
         rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
@@ -3045,14 +3072,9 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
 
         pJetPackFrame->updateObjects();
 
-        m_pJetPackClump->render();
-
-        DoJetPackEffect(pPed);
+        return m_pJetPackClump;
     }
-    else
-        StopJetPackEffect();
-
-    m_fOldHeading = pPed->m_fCurrentHeading;
+    return NULL;
 }
 
 void CTaskSimpleJetPack::DoJetPackEffect(CPed* pPed)
@@ -3128,6 +3150,28 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* pPed)
 
     if (m_pFxSysR)
         m_pFxSysR->SetConstTime(true, m_fxKeyTime);
+}
+
+void CTaskSimpleJetPack::AddJetPackLight()
+{
+    // the flames light round them, one light down them from the nozzles, brighter and further the more they thrust
+    if (AreRtLightsEnabled() && m_pJetPackClump && (m_pFxSysL || m_pFxSysR))
+    {
+        rw::Frame* pNozzleL = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball1");
+        rw::Frame* pNozzleR = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball2");
+        if (pNozzleL && pNozzleR)
+        {
+            rw::Matrix* pMatL = pNozzleL->getLTM();
+            rw::Matrix* pMatR = pNozzleR->getLTM();
+            CVector vecPos = (*(CVector*)&pMatL->pos + *(CVector*)&pMatR->pos) * 0.5f;
+            // the flames go down the nozzles' z, down in flight, back when standing
+            vecPos -= *(CVector*)&pMatL->at * (JETPACK_FX_NOZZLE_OFFSET + RT_JETPACK_LIGHT_DROP);
+            float fRange = RT_JETPACK_LIGHT_RANGE_IDLE + (RT_JETPACK_LIGHT_RANGE_THRUST - RT_JETPACK_LIGHT_RANGE_IDLE) * m_fxKeyTime;
+            float fBrightness = (RT_JETPACK_LIGHT_IDLE + (1.0f - RT_JETPACK_LIGHT_IDLE) * m_fxKeyTime) * RtShadowsFlicker((uint32)(u_native)this);
+            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness,
+                                   RT_JETPACK_LIGHT_COLOUR[1] * fBrightness, RT_JETPACK_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
+        }
+    }
 }
 
 void CTaskSimpleJetPack::StopJetPackEffect()

@@ -34,6 +34,12 @@
 
 CFireManager gFireManager;
 
+// ray traced lights: a fire's light, how far over the flames, how much further each strength on from 1 reaches and
+// its colour
+static const float RT_FIRE_LIGHT_HEIGHT = 1.0f;
+static const float RT_FIRE_LIGHT_RANGE_PER_STRENGTH = 0.4f;
+static const float RT_FIRE_LIGHT_COLOUR[3] = { 1.3f, 0.6f, 0.15f };
+
 CFire::CFire()
 {
     Initialise();
@@ -633,10 +639,24 @@ void CFire::ProcessFire()
 
     if ((CTimer::GetTimeInMilliseconds() < m_nTimeToBurn && (TheCamera.GetPosition() - m_vLocation).Magnitude2D() < m_RemovalDist) || m_bCreatedByScript)
     {
-        int16 Brightness = CGeneral::GetRandomNumber() & 127;
+        // ray traced lights: orange, over the flames, further the stronger it burns, flickering smoothly where a random
+        // brightness each frame strobes
+        if (AreRtLightsEnabled())
+        {
+            CVector vecLight = m_vLocation;
+            vecLight.z += RT_FIRE_LIGHT_HEIGHT;
+            float fRange = FIRE_LIGHT_RADIUS * (1.0f + RT_FIRE_LIGHT_RANGE_PER_STRENGTH * (MIN(m_Strength, 3.0f) - 1.0f));
+            float fBrightness = RtShadowsFlicker((uint32)(this - gFireManager.m_Fires));
+            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecLight, CVector(0.0f, 0.0f, 0.0f), fRange, RT_FIRE_LIGHT_COLOUR[0] * fBrightness,
+                                   RT_FIRE_LIGHT_COLOUR[1] * fBrightness, RT_FIRE_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, false, NULL);
+        }
+        else
+        {
+            int16 Brightness = CGeneral::GetRandomNumber() & 127;
 
-        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, m_vLocation, CVector(0.0f, 0.0f, 0.0f), FIRE_LIGHT_RADIUS, Brightness / 512.0f, Brightness / 512.0f, 0.0f,
-                               CPointLights::FOGEFF_OFF, false, NULL);
+            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, m_vLocation, CVector(0.0f, 0.0f, 0.0f), FIRE_LIGHT_RADIUS, Brightness / 512.0f, Brightness / 512.0f, 0.0f,
+                                   CPointLights::FOGEFF_OFF, false, NULL);
+        }
     }
     else
     {

@@ -9,6 +9,7 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
@@ -263,6 +264,8 @@ void Fx_c::AddBulletImpact(CVector& pos, CVector& dir, int32 surfaceId, int32 nu
         CVector vecMoveSpeed(0.0f, 0.0f, 0.0f);
         float sparkSpeed = 3.0f;
         g_fx.AddSparks(pos, dir, sparkSpeed, num, vecMoveSpeed, true, 0.4f, 1.0f);
+        // ray traced lights: the sparks' flash, the bullets' together
+        RtShadowsAddSpark(pos, dir, NULL);
 
         FxPrtMult_c fxMultsSmoke(1.0f, 1.0f, 1.0f, 0.15f, 0.4f, 0.0f, 0.075f);
 

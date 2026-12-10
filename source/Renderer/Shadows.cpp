@@ -2006,7 +2006,8 @@ void CShadows::CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX,
 
 void CShadows::RenderExtraPlayerShadows()
 {
-    if (CTimeCycle::GetLightShadowStrength() == 0)
+    // ray traced lights cast the car's real shadow
+    if (CTimeCycle::GetLightShadowStrength() == 0 || AreRtLightsEnabled())
         return;
 
     CVehicle* pVeh = FindPlayerVehicle();

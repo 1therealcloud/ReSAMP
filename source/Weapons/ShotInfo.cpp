@@ -12,10 +12,20 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/RtShadows.h"
+#include "../Renderer/pointlights.h"
 #include "Weapon.h"
 
 static CShotInfo gaShotInfo[MAX_SHOTS];
 float CShotInfo::ms_afRandTable[NUM_SHOT_RAND_VALUES];
+
+// ray traced lights: a flamethrower's stream lights from the middle of its younger and of its older shots, at full
+// brightness when either half has all the shots fired at 30 a second. the streams lit at once, their lights' range
+// and colour
+static const int32 RT_FLAME_STREAMS = 8;
+static const float RT_FLAME_SHOTS_PER_MS = 30.0f / 1000.0f;
+static const float RT_FLAME_LIGHT_RANGE = 6.0f;
+static const float RT_FLAME_LIGHT_COLOUR[3] = { 1.5f, 0.75f, 0.2f };
 
 void CShotInfo::Initialise()
 {
@@ -180,6 +190,56 @@ void CShotInfo::Update()
             if ((CTimer::m_FrameCounter30 + i) / 4 != (CTimer::m_FrameCounter30 - CTimer::GetTicks30() + i) / 4)
                 CWorld::SetCarsOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y, pShotInfo->m_vecShotPosition.z, 4.0f, pShotInfo->m_pEntShotOwner);
             CWorld::SetWorldOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y, pShotInfo->m_vecShotPosition.z, 0.1f, pShotInfo->m_pEntShotOwner);
+        }
+    }
+
+    // ray traced lights: two lights along each flamethrower's stream, not one per shot
+    if (AreRtLightsEnabled())
+    {
+        struct FlameStream
+        {
+            CEntity* pOwner;
+            CVector aSum[2];
+            int32 anShots[2];
+        };
+        FlameStream aStreams[RT_FLAME_STREAMS];
+        int32 nStreams = 0;
+        float fLifeSpan = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_FLAMETHROWER, WEAPONSKILL_STD)->GetWeaponLifeSpan();
+        float fNow = (float)CTimer::GetTimeInMilliseconds();
+        for (i = 0; i < MAX_SHOTS; i++)
+        {
+            pShotInfo = &gaShotInfo[i];
+            if (!pShotInfo->m_bShotActive || pShotInfo->m_eShotType != WEAPONTYPE_FLAMETHROWER)
+                continue;
+            int32 s = 0;
+            while (s < nStreams && aStreams[s].pOwner != pShotInfo->m_pEntShotOwner)
+                s++;
+            if (s == nStreams)
+            {
+                if (nStreams == RT_FLAME_STREAMS)
+                    continue;
+                aStreams[s].pOwner = pShotInfo->m_pEntShotOwner;
+                aStreams[s].aSum[0] = aStreams[s].aSum[1] = CVector(0.0f, 0.0f, 0.0f);
+                aStreams[s].anShots[0] = aStreams[s].anShots[1] = 0;
+                nStreams++;
+            }
+            int32 nHalf = pShotInfo->m_fTimeExpires - fNow > fLifeSpan * 0.5f ? 0 : 1;
+            aStreams[s].aSum[nHalf] += pShotInfo->m_vecShotPosition;
+            aStreams[s].anShots[nHalf]++;
+        }
+        float fFullShots = CMaths::Max(1.0f, fLifeSpan * 0.5f * RT_FLAME_SHOTS_PER_MS);
+        for (int32 s = 0; s < nStreams; s++)
+        {
+            for (int32 nHalf = 0; nHalf < 2; nHalf++)
+            {
+                int32 nShots = aStreams[s].anShots[nHalf];
+                if (nShots == 0)
+                    continue;
+                CVector vecLight = aStreams[s].aSum[nHalf] / (float)nShots;
+                float fBrightness = CMaths::Min(1.0f, nShots / fFullShots) * RtShadowsFlicker((uint32)(u_native)aStreams[s].pOwner + nHalf);
+                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecLight, CVector(0.0f, 0.0f, 0.0f), RT_FLAME_LIGHT_RANGE, RT_FLAME_LIGHT_COLOUR[0] * fBrightness,
+                                       RT_FLAME_LIGHT_COLOUR[1] * fBrightness, RT_FLAME_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
+            }
         }
     }
 }

@@ -28,7 +28,9 @@
 #include "../Objects/Projectile.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/pointlights.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Vehicle.h"
 #include "Weapon.h"
@@ -36,6 +38,11 @@
 
 CProjectileInfo gaProjectileInfo[MAX_PROJECTILES];
 CProjectile* CProjectileInfo::ms_apProjectile[MAX_PROJECTILES];
+
+// ray traced lights: a rocket's flame's light, how far behind it along its flight, its range and colour
+static const float RT_ROCKET_LIGHT_BACK = 0.8f;
+static const float RT_ROCKET_LIGHT_RANGE = 10.0f;
+static const float RT_ROCKET_LIGHT_COLOUR[3] = { 2.0f, 1.3f, 0.6f };
 
 void CProjectileInfo::Initialise()
 {
@@ -484,6 +491,18 @@ void CProjectileInfo::Update()
                         vel *= 1.5f;
 
                         g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+                    }
+
+                    // ray traced lights: the flame behind it, flickering smoothly
+                    if (AreRtLightsEnabled() && !pProj->m_nPhysicalFlags.bIsInWater)
+                    {
+                        CVector vecBack = pProj->m_vecMoveSpeed;
+                        if (vecBack.MagnitudeSqr() > 0.0f)
+                            vecBack.Normalise();
+                        CVector vecLight = pProj->GetPosition() - vecBack * RT_ROCKET_LIGHT_BACK;
+                        float fBrightness = RtShadowsFlicker((uint32)i);
+                        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecLight, CVector(0.0f, 0.0f, 0.0f), RT_ROCKET_LIGHT_RANGE, RT_ROCKET_LIGHT_COLOUR[0] * fBrightness,
+                                               RT_ROCKET_LIGHT_COLOUR[1] * fBrightness, RT_ROCKET_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
                     }
                 }
 

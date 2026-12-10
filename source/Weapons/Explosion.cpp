@@ -33,6 +33,24 @@
 CAEExplosionAudioEntity CExplosion::m_ExplosionAudioEntity;
 static CExplosion gaExplosion[MAX_EXPLOSIONS];
 
+// ray traced lights: after the first flash the fireball's light, its colour, dying down over this many ms
+static const float RT_FIREBALL_COLOUR[3] = { 2.0f, 1.0f, 0.35f };
+static const float RT_FIREBALL_TIME = 1500.0f;
+
+// ray traced lights: the first flash, then the fireball's light dying down, flickering smoothly
+static void AddRtExplosionLight(CExplosion* pExplosion, const CVector& vecPos, float fRange, bool bBig)
+{
+    // its first update since it went off
+    if (pExplosion->m_cExplosionActive == 1)
+        RtShadowsAddExplosionFlash(vecPos, bBig);
+    float fLeft = 1.0f - pExplosion->m_fuelTime / RT_FIREBALL_TIME;
+    if (fLeft <= 0.0f)
+        return;
+    float fBrightness = fLeft * fLeft * RtShadowsFlicker((uint32)(pExplosion - gaExplosion));
+    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), fRange, RT_FIREBALL_COLOUR[0] * fBrightness,
+                           RT_FIREBALL_COLOUR[1] * fBrightness, RT_FIREBALL_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
+}
+
 void CExplosion::Initialise()
 {
     ClearAllExplosions();
@@ -134,8 +152,10 @@ void CExplosion::Update()
                         CCreepingFire::TryToStartFireAtCoors(RandomOffset, 0, true, false, FIRE_SPREAD_MAX_DOWN_DIST);
                     }
                 }
+                if (AreRtLightsEnabled())
+                    AddRtExplosionLight(pExplosion, Temp, 15.0f, true);
                 // deviation: 30 Hz ticks, to flicker at any frame rate as at 30 fps
-                if (CTimer::m_FrameCounter30 & 1)
+                else if (CTimer::m_FrameCounter30 & 1)
                     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 15.0f, 1.0f, 0.7f, 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
                 break;
             case EXP_TYPE_GRENADE:
@@ -144,8 +164,10 @@ void CExplosion::Update()
             case EXP_TYPE_HELI:
             case EXP_TYPE_MINE:
             case EXP_TYPE_OBJECT:
+                if (AreRtLightsEnabled())
+                    AddRtExplosionLight(pExplosion, Temp, 20.0f, pExplosion->m_eExplosionType != EXP_TYPE_GRENADE);
                 // deviation: 30 Hz ticks, to flicker at any frame rate as at 30 fps
-                if (CTimer::m_FrameCounter30 & 1)
+                else if (CTimer::m_FrameCounter30 & 1)
                     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 20.0f, 1.0f, 1.0f, 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
                 // deviation: rolled once per 30 Hz tick, for the heli's blasts at any frame rate as at 30 fps
                 for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
@@ -159,11 +181,12 @@ void CExplosion::Update()
             case EXP_TYPE_TANK_GRENADE:
             case EXP_TYPE_SMALL:
             case EXP_TYPE_TINY:
-                if (AreRtLightsEnabled() && (CTimer::m_FrameCounter30 & 1))
-                {
-                    float fRange = pExplosion->m_eExplosionType == EXP_TYPE_TANK_GRENADE ? 20.0f : pExplosion->m_eExplosionType == EXP_TYPE_SMALL ? 8.0f : 4.0f;
-                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), fRange, 1.0f, 0.8f, 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
-                }
+                if (AreRtLightsEnabled() && pExplosion->m_eExplosionType != EXP_TYPE_TINY)
+                    AddRtExplosionLight(pExplosion, Temp, pExplosion->m_eExplosionType == EXP_TYPE_TANK_GRENADE ? 20.0f : 8.0f,
+                                        pExplosion->m_eExplosionType == EXP_TYPE_TANK_GRENADE);
+                else if (AreRtLightsEnabled())
+                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 4.0f, RT_FIREBALL_COLOUR[0] * 0.5f,
+                                           RT_FIREBALL_COLOUR[1] * 0.5f, RT_FIREBALL_COLOUR[2] * 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
                 break;
             case EXP_TYPE_MOLOTOV:
             {

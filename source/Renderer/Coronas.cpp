@@ -35,6 +35,12 @@
 
 // ray traced lights: how far round it a light with only a pool on the ground lights, by the pool's size
 static const float RT_POOL_LIGHT_RANGE = 1.5f;
+// a light with only a corona: how far round it it lights by the corona's size, how bright, and how near the camera,
+// fading out over the last stretch, so the nearest lights picked from too many of them don't pop
+static const float RT_CORONA_LIGHT_RANGE = 5.0f;
+static const float RT_CORONA_LIGHT_BRIGHTNESS = 0.5f;
+static const float RT_CORONA_LIGHT_DIST = 60.0f;
+static const float RT_CORONA_LIGHT_FADE = 20.0f;
 
 // in the reverse of the original's .bss order (c3e000-c3e03b), as the precompiled header lays out the last defined
 // first; Android's text has them the other way round
@@ -1166,6 +1172,25 @@ void CEntity::ProcessLightsForEntity()
                         {
                             CPointLights::AddLight(CPointLights::PLTYPE_ONLYFOGEFFECT, Pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, pEffect->attr.l.m_colour.red / 256.0f,
                                                    pEffect->attr.l.m_colour.green / 256.0f, pEffect->attr.l.m_colour.blue / 256.0f, CPointLights::FOGEFF_ON, true, NULL);
+                        }
+                    }
+                }
+
+                // ray traced lights: a light with only a corona lights round it too, dimly, near the camera. not the
+                // flickering or blinking ones, a light that changes each frame strobes
+                if (AreRtLightsEnabled() && bLightOn && pEffect->attr.l.m_size == 0.0f && pEffect->attr.l.m_shadowSize == 0.0f &&
+                    pEffect->attr.l.m_coronaSize > 0.0f && !(pEffect->attr.l.m_flags & (LIGHT_FLAG_FLICKER | LIGHT_FLAG_BLINK_FAST | LIGHT_FLAG_BLINK_SLOW)))
+                {
+                    float fDist = (Pos - TheCamera.GetPosition()).Magnitude();
+                    if (fDist < RT_CORONA_LIGHT_DIST)
+                    {
+                        float fFade = MIN(1.0f, (RT_CORONA_LIGHT_DIST - fDist) / RT_CORONA_LIGHT_FADE);
+                        float ColourMultL = LightFade * ColourMult * fFade * RT_CORONA_LIGHT_BRIGHTNESS / 256.0f;
+                        if (ColourMultL > 0.0f && (pEffect->attr.l.m_colour.red || pEffect->attr.l.m_colour.green || pEffect->attr.l.m_colour.blue))
+                        {
+                            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Pos, CVector(0.0f, 0.0f, 0.0f), pEffect->attr.l.m_coronaSize * SizeMult * RT_CORONA_LIGHT_RANGE,
+                                                   ColourMultL * pEffect->attr.l.m_colour.red, ColourMultL * pEffect->attr.l.m_colour.green,
+                                                   ColourMultL * pEffect->attr.l.m_colour.blue, CPointLights::FOGEFF_OFF, true, NULL);
                         }
                     }
                 }

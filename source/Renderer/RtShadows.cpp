@@ -13,8 +13,8 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Renderer/Draw.h"
-#include "../Renderer/PointLights.h"
-#include "../Renderer/Weather.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/weather.h"
 #include "../Renderer/specialfx.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
@@ -48,8 +48,13 @@ static const float RT_SHADOW_MOON_FADE_LOW = -0.15f;
 static const float RT_SHADOW_MOON_FADE_HIGH = -0.02f;
 // the ambient occlusion: how dark the fully occluded is, how far its rays go and how far from the camera it fades
 // out to
-static const float RT_AO_STRENGTH = 0.7f;
-static const float RT_AO_RADIUS = 1.5f;
+static const float RT_AO_STRENGTH = 0.85f;
+static const float RT_AO_RADIUS = 2.5f;
+// the sky's occlusion with it: how dark where the sky's hidden, how far its rays look for what hides it
+static const float RT_SKY_STRENGTH = 0.5f;
+static const float RT_SKY_LENGTH = 30.0f;
+// how much the sun's shadows take the sky's colour, it's what lights them
+static const float RT_SKY_TINT = 0.35f;
 static const float RT_AO_RANGE = 80.0f;
 // the screen space one's, without ray tracing
 static const float SSAO_STRENGTH = 0.7f;
@@ -86,6 +91,24 @@ static const uint32 RT_MUZZLE_FLASH_TIME = 60;
 static const float RT_BIG_MUZZLE_FLASH_RANGE = 12.0f;
 static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 2.0f, 1.3f, 0.5f };
 static const uint32 RT_BIG_MUZZLE_FLASH_TIME = 150;
+// an explosion's first flash: its range, a big and a small one's, its colour, a small one's dimmer, and how long it
+// fades over
+static const float RT_EXPLOSION_FLASH_RANGE = 45.0f;
+static const float RT_SMALL_EXPLOSION_FLASH_RANGE = 25.0f;
+static const float RT_EXPLOSION_FLASH_COLOUR[3] = { 5.0f, 4.0f, 2.8f };
+static const float RT_SMALL_EXPLOSION_FLASH_DIM = 0.6f;
+static const uint32 RT_EXPLOSION_FLASH_TIME = 250;
+// a flame's flicker: its lowest, and its waves' speeds in radians per second
+static const float RT_FLICKER_LOW = 0.7f;
+static const float RT_FLICKER_SPEED[3] = { 11.0f, 17.0f, 29.0f };
+// a spark's flash: how far out from where it's struck, its range, colour and how long it fades over, the shortest
+// time between a source's, and the sources timed at once (the longest unheard of gives way)
+static const float RT_SPARK_OUT = 0.3f;
+static const float RT_SPARK_RANGE = 3.0f;
+static const float RT_SPARK_COLOUR[3] = { 1.4f, 0.9f, 0.3f };
+static const uint32 RT_SPARK_TIME = 70;
+static const uint32 RT_SPARK_INTERVAL = 50;
+static const int32 RT_SPARK_SOURCES = 16;
 // what the lights add is a share of the pixel's lit colour, at night darker, so they're brighter by it
 static const float RT_LIGHT_GAIN_DAY = 1.5f;
 static const float RT_LIGHT_GAIN_NIGHT = 5.0f;
@@ -204,6 +227,59 @@ void RtShadowsAddBigMuzzleFlash(const CVector& vecPos)
 {
     RtShadowsAddFlash(vecPos, RT_BIG_MUZZLE_FLASH_RANGE, RT_BIG_MUZZLE_FLASH_COLOUR[0], RT_BIG_MUZZLE_FLASH_COLOUR[1], RT_BIG_MUZZLE_FLASH_COLOUR[2],
                       RT_BIG_MUZZLE_FLASH_TIME);
+}
+
+void RtShadowsAddExplosionFlash(const CVector& vecPos, bool bBig)
+{
+    float fDim = bBig ? 1.0f : RT_SMALL_EXPLOSION_FLASH_DIM;
+    RtShadowsAddFlash(vecPos, bBig ? RT_EXPLOSION_FLASH_RANGE : RT_SMALL_EXPLOSION_FLASH_RANGE, RT_EXPLOSION_FLASH_COLOUR[0] * fDim,
+                      RT_EXPLOSION_FLASH_COLOUR[1] * fDim, RT_EXPLOSION_FLASH_COLOUR[2] * fDim, RT_EXPLOSION_FLASH_TIME);
+}
+
+float RtShadowsFlicker(uint32 nSeed)
+{
+    // the seconds wrap where the waves' phases are still smooth enough, and stay precise
+    float fSeconds = (CTimer::GetTimeInMilliseconds() % 1000000) / 1000.0f;
+    float fPhase = nSeed * 1.7f;
+    float fWave = CMaths::Sin(fSeconds * RT_FLICKER_SPEED[0] + fPhase) * 0.5f + CMaths::Sin(fSeconds * RT_FLICKER_SPEED[1] + fPhase * 2.3f) * 0.3f +
+                  CMaths::Sin(fSeconds * RT_FLICKER_SPEED[2] + fPhase * 0.7f) * 0.2f;
+    return RT_FLICKER_LOW + (1.0f - RT_FLICKER_LOW) * (fWave * 0.5f + 0.5f);
+}
+
+void RtShadowsAddSpark(const CVector& vecPos, const CVector& vecOut, const void* pSource)
+{
+#ifdef RW_VULKAN
+    struct SparkSource
+    {
+        const void* pSource;
+        uint32 nLastTime;
+    };
+    static SparkSource aSources[RT_SPARK_SOURCES];
+    if (!AreRtLightsEnabled())
+        return;
+    uint32 nNow = CTimer::GetTimeInMilliseconds();
+    SparkSource* pFound = NULL;
+    SparkSource* pOldest = &aSources[0];
+    for (int32 i = 0; i < RT_SPARK_SOURCES; i++)
+    {
+        if (aSources[i].pSource == pSource)
+        {
+            pFound = &aSources[i];
+            break;
+        }
+        if (nNow - aSources[i].nLastTime > nNow - pOldest->nLastTime)
+            pOldest = &aSources[i];
+    }
+    if (pFound && nNow - pFound->nLastTime < RT_SPARK_INTERVAL)
+        return;
+    if (!pFound)
+    {
+        pFound = pOldest;
+        pFound->pSource = pSource;
+    }
+    pFound->nLastTime = nNow;
+    RtShadowsAddFlash(vecPos + vecOut * RT_SPARK_OUT, RT_SPARK_RANGE, RT_SPARK_COLOUR[0], RT_SPARK_COLOUR[1], RT_SPARK_COLOUR[2], RT_SPARK_TIME);
+#endif
 }
 
 void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness)
@@ -583,6 +659,14 @@ void RtShadowsBuild()
     TracyPlot("rt culled casters", (int64_t)s_nCulledCasters);
     rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength : 0.0f, RT_SHADOW_CASTER_RANGE);
     rw::vk::rtSetAo(s_bAo ? RT_AO_STRENGTH : 0.0f, RT_AO_RADIUS, RT_AO_RANGE);
+    rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH : 0.0f, RT_SKY_LENGTH);
+    // the sky above more than the horizon
+    rw::RGBAf skyColour;
+    skyColour.red = (CTimeCycle::GetSkyTopRed() * 0.7f + CTimeCycle::GetSkyBottomRed() * 0.3f) / 255.0f;
+    skyColour.green = (CTimeCycle::GetSkyTopGreen() * 0.7f + CTimeCycle::GetSkyBottomGreen() * 0.3f) / 255.0f;
+    skyColour.blue = (CTimeCycle::GetSkyTopBlue() * 0.7f + CTimeCycle::GetSkyBottomBlue() * 0.3f) / 255.0f;
+    skyColour.alpha = 1.0f;
+    rw::vk::rtSetSkyTint(&skyColour, s_bSun ? RT_SKY_TINT : 0.0f);
     rw::vk::rtSetLights(aLights, nLights);
     rw::vk::rtBuild();
 }

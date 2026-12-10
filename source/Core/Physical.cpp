@@ -20,6 +20,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/RealTimeShadow.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/glass.h"
 #include "../Renderer/zonecull.h"
 #include "../Task/TaskJumpFall.h"
@@ -1294,6 +1295,8 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint& colPoint)
 
                                 g_fx.AddSparks(sparkPos, sparkDir, sparkSpeed, 1, vecMoveSpeed, false, 0.1f, 1.0f);
                             }
+                            // ray traced lights: the scrape's sparks flash, one at a time
+                            RtShadowsAddSpark(colPoint.GetPosition(), colPoint.GetNormal(), this);
                         }
                     }
                 }

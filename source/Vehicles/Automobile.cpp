@@ -145,6 +145,11 @@ static const float WHEEL_RATIO_RAILTRACK_BUMP_MULT = 0.3f;
 static const float WHEEL_RATIO_RAILTRACK_BUMP_DIST = 1.5f;
 static const float WHEEL_RATIO_RAILTRACK_BUMP_DIST_SPEED = 0.3f;
 static const float KART_WHEEL_SKID_MULT = 1.5f;
+// ray traced lights: the nitro's flames' light while it burns, one between the exhausts, how far behind them, its range
+// and its colour at full throttle
+static const float RT_NITRO_LIGHT_BACK = 0.6f;
+static const float RT_NITRO_LIGHT_RANGE = 5.0f;
+static const float RT_NITRO_LIGHT_COLOUR[3] = { 1.2f, 0.9f, 1.4f };
 
 // The file's .data (8d3138-8d31b0), in the original's order: the scalars, Android's line order but for the tow truck's
 // rotation and wire length ahead of DEFAULT_COLLISION_EXTENDLIMIT, then the CVectors (PACKER_COL_PIVOT on), which cl
@@ -1357,6 +1362,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector& DamagePosition, fl
             sparkSpeed *= -10.0f;
             CVector pos = DamagePosition;
             g_fx.AddSparks(pos, sparkDir, sparkSpeed, (iImpulse / 10 + 4) & 63, m_vecMoveSpeed, true, 0.3f, 1.0f);
+            // ray traced lights: the sparks flash, a little over where it's struck
+            RtShadowsAddSpark(pos, CVector(0.0f, 0.0f, 1.0f), this);
         }
 
         FxPrtMult_c fxMults(0.4f, 0.4f, 0.4f, 0.6f, 0.4f, 1.0f, 0.1f);
@@ -6071,6 +6078,18 @@ void CAutomobile::DoNitroEffect(float keyframeTime)
             else if (m_pFxSysNitro2->GetPlayStatus() == 1 && !inWater2)
                 m_pFxSysNitro2->Play();
         }
+    }
+
+    // ray traced lights: while the nitro burns (cooling down, it's called too), brighter with the flames
+    if (AreRtLightsEnabled() && m_fTyreTemp < 0.0f && !inWater1)
+    {
+        CVector vecLight = exhaustPos;
+        if (pHandling->mFlags & MF_DOUBLE_EXHAUST)
+            vecLight.x = 0.0f;
+        vecLight = GetMatrix() * vecLight - GetMatrix().GetForward() * RT_NITRO_LIGHT_BACK;
+        float fBrightness = CMaths::Abs(keyframeTime) * RtShadowsFlicker((uint32)(u_native)this);
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecLight, CVector(0.0f, 0.0f, 0.0f), RT_NITRO_LIGHT_RANGE, RT_NITRO_LIGHT_COLOUR[0] * fBrightness,
+                               RT_NITRO_LIGHT_COLOUR[1] * fBrightness, RT_NITRO_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
     }
 }
 

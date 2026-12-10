@@ -23,6 +23,15 @@ void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fG
 // what a muzzle flashes with ray traced lights, a gun's and a big gun's (a tank's, a rocket launcher's)
 void RtShadowsAddMuzzleFlash(const CVector& vecPos);
 void RtShadowsAddBigMuzzleFlash(const CVector& vecPos);
+// an explosion's first flash, lighting far round it even by day: a big one's (a car's, a heli's, a rocket's) or a
+// small one's
+void RtShadowsAddExplosionFlash(const CVector& vecPos, bool bBig);
+// a flame's flicker for the ray traced lights, about 0.7 to 1, smooth over game time where a light random each frame
+// strobes at a high frame rate. nSeed sets the flames apart
+float RtShadowsFlicker(uint32 nSeed);
+// a spark's short flash, a little out along vecOut from where it's struck. at most one every so often from each
+// pSource (a scraping vehicle's, NULL for the bullets'), so a long scrape doesn't fill the flashes
+void RtShadowsAddSpark(const CVector& vecPos, const CVector& vecOut, const void* pSource);
 
 #ifdef RW_VULKAN
 // the frame's casters and sun, after the peds' bones are set (CRenderer::PreRender) and before the scene is drawn
