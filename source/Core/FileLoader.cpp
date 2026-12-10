@@ -1531,12 +1531,11 @@ void CFileLoader::LoadCollisionFile(const char* pFilename, uint8 level)
         {
             if (pModel->DoesItOwnTheColModel())
             {
-                // the new CColModel goes into an inner pColModel, so the outer one keeps what it had (as in Android)
                 if (pModel->HasColModel())
                     pColModel = &pModel->GetColModel();
                 else
                 {
-                    CColModel* pColModel = new CColModel;
+                    pColModel = new CColModel;
                     pModel->SetColModel(pColModel, true);
                 }
 
