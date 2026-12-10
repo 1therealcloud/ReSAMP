@@ -17,6 +17,7 @@
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/2DEffect.h"
+#include "../Renderer/CloudLayer.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/PostEffects.h"
@@ -270,6 +271,7 @@ void RenderScene()
     {
         CMovingThings::Render_BeforeClouds();
         CClouds::Render();
+        CloudLayerRender();
     }
 
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);

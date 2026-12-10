@@ -11,6 +11,7 @@ enum eExtraSetting
     EXTRA_SETTING_RAY_TRACING, // ray traced shadows: off, on
     EXTRA_SETTING_AO,          // ambient occlusion, ray traced with ray tracing, else screen space: off, on
     EXTRA_SETTING_RT_LIGHTS,   // lights with ray traced shadows, with ray tracing: off, on
+    EXTRA_SETTING_CLOUDS,      // the volumetric cloud layer: off, low, high
     NUM_EXTRA_SETTINGS,
 };
 

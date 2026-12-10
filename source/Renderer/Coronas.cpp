@@ -22,6 +22,7 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "2DEffect.h"
+#include "CloudLayer.h"
 #include "Draw.h"
 #include "RtShadows.h"
 #include "Shadows.h"
@@ -568,6 +569,7 @@ void CCoronas::RenderSunReflection()
         Strength *= 1.0f - CWeather::CloudCoverage;
         Strength *= 1.0f - CWeather::Foggyness;
         Strength *= 1.0f - CWeather::Wind;
+        Strength *= CloudLayerSunVisibility();
 
         if (Strength > 0.0f)
         {
@@ -823,13 +825,15 @@ void CCoronas::DoSunAndMoon()
     {
         if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > -0.1f)
         {
-            RegisterCorona(SPECIALCORONA_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue(), 255, SunOffset,
+            // dimmed behind the volumetric clouds
+            const uint8 SunAlpha = (uint8)(255.0f * CloudLayerSunVisibility());
+            RegisterCorona(SPECIALCORONA_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue(), SunAlpha, SunOffset,
                            CTimeCycle::GetSunSize() * SUN_CORE_SIZE_MULT, SUN_CORONA_RANGE, CORONATYPE_SHINYSTAR, FLARETYPE_NONE, CORREFL_NONE, LOSCHECK_OFF, TRAIL_OFF, 0.0f,
                            false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
 
             if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > 0.0f && !CGame::currArea)
             {
-                RegisterCorona(SPECIALCORONA_SUNCORONA, NULL, CTimeCycle::GetSunCoronaRed(), CTimeCycle::GetSunCoronaGreen(), CTimeCycle::GetSunCoronaBlue(), 255, SunOffset,
+                RegisterCorona(SPECIALCORONA_SUNCORONA, NULL, CTimeCycle::GetSunCoronaRed(), CTimeCycle::GetSunCoronaGreen(), CTimeCycle::GetSunCoronaBlue(), SunAlpha, SunOffset,
                                CTimeCycle::GetSunSize() * SUN_CORONA_SIZE_MULT, SUN_CORONA_RANGE, CORONATYPE_SHINYSTAR, FLARETYPE_SUN, CORREFL_NONE, LOSCHECK_ON, TRAIL_OFF, 0.0f,
                                false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             }

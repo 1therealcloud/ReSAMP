@@ -14,6 +14,7 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
+#include "CloudLayer.h"
 #include "Coronas.h"
 #include "Draw.h"
 #include "PostEffects.h"
@@ -223,7 +224,8 @@ void CClouds::Render()
         }
     }
 
-    const float Cloudness = 1.0f - MAX(CWeather::ExtraSunnyness, MAX(CWeather::Foggyness, CWeather::CloudCoverage));
+    // the cloud layer instead of the low clouds
+    const float Cloudness = IsCloudLayerEnabled() ? 0.0f : 1.0f - MAX(CWeather::ExtraSunnyness, MAX(CWeather::Foggyness, CWeather::CloudCoverage));
     const uint8 CloudRed = CTimeCycle::GetLowCloudsRed() * Cloudness;
     const uint8 CloudGreen = CTimeCycle::GetLowCloudsGreen() * Cloudness;
     const uint8 CloudBlue = CTimeCycle::GetLowCloudsBlue() * Cloudness;
@@ -444,6 +446,8 @@ void CClouds::RenderSkyPolys()
 
 void CClouds::RenderBottomFromHeight()
 {
+    if (IsCloudLayerEnabled())
+        return;
     int32 i, Alpha2;
     float OurWindShift, HeightDiff, Distance, VecToY, VecToX, CloudSize;
     CVector Offset1, Offset2, Coors;
@@ -899,6 +903,8 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 
 void CClouds::VolumetricCloudsRender()
 {
+    if (IsCloudLayerEnabled())
+        return;
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
         return;
 

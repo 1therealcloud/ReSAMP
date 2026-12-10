@@ -22,6 +22,7 @@ static const struct
     {"graphics", "raytracing", 2, 0},
     {"graphics", "ao", 2, 0},
     {"graphics", "rtlights", 2, 0},
+    {"graphics", "clouds", 3, 0},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -92,6 +93,12 @@ bool CExtraSettings::IsAvailable(int32 setting)
         case EXTRA_SETTING_AO:
 #ifdef RW_VULKAN
             return rw::vk::ssaoSupported() != 0;
+#else
+            return false;
+#endif
+        case EXTRA_SETTING_CLOUDS:
+#ifdef RW_VULKAN
+            return rw::vk::cloudsSupported() != 0;
 #else
             return false;
 #endif
