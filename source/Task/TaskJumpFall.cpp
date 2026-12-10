@@ -182,6 +182,9 @@ static const float RT_JETPACK_LIGHT_COLOUR[3] = { 3.33f, 1.87f, 0.67f };
 // jetpack and the legs threw a dark round and long shadows in front
 static const float RT_JETPACK_LIGHT_CLEAR_STANDING = 1.6f;
 static const float RT_JETPACK_LIGHT_IDLE = 0.4f;
+// standing, it's at least this high over the feet: down at the ground its rays grazed the ground's bumps, they
+// shadowed a dark ring round the ped
+static const float RT_JETPACK_LIGHT_STANDING_HEIGHT = 0.6f;
 
 static TweakFloat CLIMB_VAULT_STAND_DESIRED_ALPHA = -0.1f;
 static TweakFloat CLIMB_VAULT_DROP_DESIRED_ALPHA = -0.6f;
@@ -3179,6 +3182,12 @@ void CTaskSimpleJetPack::AddJetPackLight(CPed* pPed)
                 vecFlame.y *= RT_JETPACK_LIGHT_BACK / fSide;
             }
             vecPos += vecFlame;
+            if (pPed->m_nPedFlags.bIsStanding)
+            {
+                float fLowest = pPed->GetPosition().z - pPed->GetDistanceFromCentreOfMassToBaseOfModel() + RT_JETPACK_LIGHT_STANDING_HEIGHT;
+                if (vecPos.z < fLowest)
+                    vecPos.z = fLowest;
+            }
             float fRange = RT_JETPACK_LIGHT_RANGE_IDLE + (RT_JETPACK_LIGHT_RANGE_THRUST - RT_JETPACK_LIGHT_RANGE_IDLE) * m_fxKeyTime;
             float fBrightness = (RT_JETPACK_LIGHT_IDLE + (1.0f - RT_JETPACK_LIGHT_IDLE) * m_fxKeyTime) * RtShadowsFlicker((uint32)(u_native)this);
             RtShadowsAddLight(vecPos, fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness, RT_JETPACK_LIGHT_COLOUR[1] * fBrightness,
