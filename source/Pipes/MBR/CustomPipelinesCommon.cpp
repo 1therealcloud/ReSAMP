@@ -8,10 +8,14 @@
 #include "CustomBuildingPipeline.h"
 #include "CustomCarEnvMapPipeline.h"
 
+#include "../../Core/Camera.h"
+#include "../../Core/ExtraSettings.h"
+#include "../../Core/TimeCycle.h"
 #include "../../Core/Timer.h"
 #include "../../Renderer/weather.h"
 #include "../../RwStuff/TexDb.h"
 #include "../../RwStuff/WindPlugin.h"
+#include "../../RwStuff/setup.h"
 
 #include <math.h>
 
@@ -26,6 +30,10 @@
 #include "vk/spv/pipe_noAT_frag.spv.inc"
 #include "vk/spv/pipe_stochastic_frag.spv.inc"
 #include "vk/spv/pipe_stochastic_noAT_frag.spv.inc"
+#include "vk/spv/pipe_rt_frag.spv.inc"
+#include "vk/spv/pipe_rt_noAT_frag.spv.inc"
+#include "vk/spv/pipe_rt_stochastic_frag.spv.inc"
+#include "vk/spv/pipe_rt_stochastic_noAT_frag.spv.inc"
 #else
 // built from gl/pipe.vert and gl/pipe.frag by gl/gen.py
 #include "gl/inc/pipe_vert.inc"
@@ -36,6 +44,9 @@
 // by wind, all lights, stochastic sampling and alpha test
 static rwpipe::Shader* s_pipeShaders[2][2][2][2];
 static const int32 NUM_PIPE_SHADERS = sizeof(s_pipeShaders) / sizeof(rwpipe::Shader*);
+// the same tracing their reflections, with ray queries only
+static rwpipe::Shader* s_pipeRtShaders[2][2][2][2];
+static bool s_bRtShaders;
 static int32 s_pipeOpenCount;
 
 static int32 u_pipeEnv = -1;
@@ -45,6 +56,11 @@ static int32 u_pipeSpec = -1;
 static int32 u_pipeSpecDir = -1;
 static int32 u_pipeCamNormal = -1;
 static int32 u_pipeWind = -1;
+static int32 u_pipeSsrViewProj = -1;
+static int32 u_pipeSsrCamPos = -1;
+static int32 u_pipeSkyTop = -1;
+static int32 u_pipeSkyBottom = -1;
+static int32 u_pipeRtFade = -1;
 
 // the wind's noise position, moving with the wind as skygfx extended's does. The shader's noise repeats every
 // WIND_PERIOD units, so the offsets are kept below it without a jump
@@ -54,8 +70,25 @@ static const float WIND_PERIOD = 256.0f;
 static const float WIND_FADE_START = 150.0f;
 static const float WIND_FADE_END = 200.0f;
 
+// the buildings' glass traces its reflections between these distances from the camera, the env map further away
+static const float RT_GLASS_FADE_START = 80.0f;
+static const float RT_GLASS_RANGE = 100.0f;
+// its strength by its env map's shininess, at most 1, and its fresnel's head on reflectance, more the shinier
+static const float RT_GLASS_STRENGTH = 1.5f;
+static const float RT_GLASS_F0 = 0.08f;
+static const float RT_GLASS_F0_SHININESS = 0.25f;
+
 // the specular light's direction (the original's specularLight, a D3DLIGHT9)
 static float s_specularDir[4];
+
+// the screen space reflections' scene copy, librw's raster as the pipe's second texture, and what it was seen with:
+// the camera's gl view projection without its position, the position (w 1) and the sky's colours
+static rw::Texture* s_pSceneCopy;
+static bool s_bSceneCopyValid;
+static float s_sceneViewProj[16];
+static float s_sceneCamPos[4];
+static float s_sceneSkyTop[4];
+static float s_sceneSkyBottom[4];
 
 void CustomPipeRegisterUniforms()
 {
@@ -69,6 +102,11 @@ void CustomPipeRegisterUniforms()
     u_pipeSpecDir = rwpipe::registerUniform("u_pipeSpecDir", rwpipe::UNIFORM_VEC4);
     u_pipeCamNormal = rwpipe::registerUniform("u_pipeCamNormal", rwpipe::UNIFORM_MAT4);
     u_pipeWind = rwpipe::registerUniform("u_pipeWind", rwpipe::UNIFORM_VEC4);
+    u_pipeSsrViewProj = rwpipe::registerUniform("u_pipeSsrViewProj", rwpipe::UNIFORM_MAT4);
+    u_pipeSsrCamPos = rwpipe::registerUniform("u_pipeSsrCamPos", rwpipe::UNIFORM_VEC4);
+    u_pipeSkyTop = rwpipe::registerUniform("u_pipeSkyTop", rwpipe::UNIFORM_VEC4);
+    u_pipeSkyBottom = rwpipe::registerUniform("u_pipeSkyBottom", rwpipe::UNIFORM_VEC4);
+    u_pipeRtFade = rwpipe::registerUniform("u_pipeRtFade", rwpipe::UNIFORM_VEC4);
 }
 
 bool CustomPipeOpen()
@@ -98,6 +136,28 @@ bool CustomPipeOpen()
                 for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
                     s_pipeShaders[wind][light][stochastic][alphaTest] = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size,
                                                                                               fs[stochastic][alphaTest].code, fs[stochastic][alphaTest].size);
+    // their ray queries need the device's
+    s_bRtShaders = false;
+    if (rw::vk::rtSupported())
+    {
+        Spirv rtFs[2][2] = {
+            {{pipe_rt_noAT_frag_spv, sizeof(pipe_rt_noAT_frag_spv)}, {pipe_rt_frag_spv, sizeof(pipe_rt_frag_spv)}},
+            {{pipe_rt_stochastic_noAT_frag_spv, sizeof(pipe_rt_stochastic_noAT_frag_spv)},
+             {pipe_rt_stochastic_frag_spv, sizeof(pipe_rt_stochastic_frag_spv)}},
+        };
+        s_bRtShaders = true;
+        for (int32 wind = 0; wind < 2; wind++)
+            for (int32 light = 0; light < 2; light++)
+                for (int32 stochastic = 0; stochastic < 2; stochastic++)
+                    for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
+                    {
+                        rwpipe::Shader*& pShader = s_pipeRtShaders[wind][light][stochastic][alphaTest];
+                        pShader = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, rtFs[stochastic][alphaTest].code,
+                                                         rtFs[stochastic][alphaTest].size);
+                        if (!pShader)
+                            s_bRtShaders = false;
+                    }
+    }
 #else
     static const char* vsDefines[2][2] = {
         {"", "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
@@ -132,7 +192,17 @@ void CustomPipeClose()
     if (s_pipeOpenCount <= 0 || --s_pipeOpenCount > 0)
         return;
 
+    // the raster is librw's
+    if (s_pSceneCopy)
+    {
+        s_pSceneCopy->raster = NULL;
+        s_pSceneCopy->destroy();
+        s_pSceneCopy = NULL;
+    }
+    s_bSceneCopyValid = false;
+
     rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0];
+    rwpipe::Shader** ppRtShaders = &s_pipeRtShaders[0][0][0][0];
     for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
     {
         if (ppShaders[i])
@@ -140,7 +210,13 @@ void CustomPipeClose()
             ppShaders[i]->destroy();
             ppShaders[i] = NULL;
         }
+        if (ppRtShaders[i])
+        {
+            ppRtShaders[i]->destroy();
+            ppRtShaders[i] = NULL;
+        }
     }
+    s_bRtShaders = false;
 }
 
 void CustomPipeUpdateWind()
@@ -270,12 +346,24 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
             rwpipe::setTexture(0, (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pMaterial->texture : NULL);
         }
 
-        float env[4] = {(float)params.envMode, params.envFactorDiffuse ? 1.0f : 0.0f, 0.0f, 0.0f};
+        float env[4] = {(float)params.envMode, params.envFactorDiffuse ? 1.0f : 0.0f, params.rtStrength, params.rtF0};
         float spec[4] = {params.fSpecular, params.fSpecPower, 0.0f, 0.0f};
         rwpipe::setUniform(u_pipeEnv, env);
         rwpipe::setUniform(u_pipeEnvFactor, params.envFactor);
         rwpipe::setUniform(u_pipeEnvXform, params.envXform);
         rwpipe::setUniform(u_pipeSpec, spec);
+        if (params.envMode == PIPE_ENV_SSR)
+        {
+            rwpipe::setUniform(u_pipeSsrViewProj, s_sceneViewProj);
+            rwpipe::setUniform(u_pipeSsrCamPos, s_sceneCamPos);
+            rwpipe::setUniform(u_pipeSkyTop, s_sceneSkyTop);
+            rwpipe::setUniform(u_pipeSkyBottom, s_sceneSkyBottom);
+        }
+        if (params.envMode == PIPE_ENV_RT)
+        {
+            float fade[4] = {params.rtFade[0], params.rtFade[1], params.pEnvTexture ? 1.0f : 0.0f, 0.0f};
+            rwpipe::setUniform(u_pipeRtFade, fade);
+        }
         if (params.envMode != PIPE_ENV_NONE)
         {
             rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
@@ -288,7 +376,11 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         // the specular light is a directional, so it needs the shader with all lights
         const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
         const bool stochastic = IsTextureStochastic(pMaterial->texture);
-        s_pipeShaders[wind][fullLight][stochastic][rwpipe::getAlphaTest() ? 1 : 0]->use();
+        const int32 alphaTest = rwpipe::getAlphaTest() ? 1 : 0;
+        if (params.envMode == PIPE_ENV_RT)
+            s_pipeRtShaders[wind][fullLight][stochastic][alphaTest]->use();
+        else
+            s_pipeShaders[wind][fullLight][stochastic][alphaTest]->use();
 
         rwpipe::drawInst(pHeader, pInst);
 
@@ -314,6 +406,102 @@ rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic
     pipe->pluginID = pipeId;
     pipe->pluginData = pipeId;
     return pipe;
+}
+
+void CustomPipeTakeSceneCopy()
+{
+    s_bSceneCopyValid = false;
+#ifdef RW_VULKAN
+    rw::Camera* pCamera = rw::engine->currentCamera;
+    if (CustomPipeGetReflectionMode() != 1 || pCamera == NULL || pCamera != Scene.camera)
+        return;
+
+    rw::Raster* pRaster = rw::vk::sceneCopy();
+    if (!s_pSceneCopy && pRaster)
+    {
+        s_pSceneCopy = rw::Texture::create(NULL);
+        if (!s_pSceneCopy)
+            return;
+        s_pSceneCopy->setFilter(rw::Texture::LINEAR);
+        s_pSceneCopy->setAddressU(rw::Texture::CLAMP);
+        s_pSceneCopy->setAddressV(rw::Texture::CLAMP);
+    }
+    if (s_pSceneCopy)
+        s_pSceneCopy->raster = pRaster;
+    if (!pRaster)
+        return;
+
+    // the world relative to the camera to its gl clip space, as the shader's u_proj * u_view without the position
+    const float* proj = (const float*)&pCamera->devProj;
+    float view[16];
+    memcpy(view, &pCamera->devView, sizeof(view));
+    view[12] = view[13] = view[14] = 0.0f;
+    for (int32 c = 0; c < 4; c++)
+    {
+        for (int32 r = 0; r < 4; r++)
+        {
+            float sum = 0.0f;
+            for (int32 k = 0; k < 4; k++)
+                sum += proj[k * 4 + r] * view[c * 4 + k];
+            s_sceneViewProj[c * 4 + r] = sum;
+        }
+    }
+    const rw::V3d& pos = pCamera->getFrame()->getLTM()->pos;
+    s_sceneCamPos[0] = pos.x;
+    s_sceneCamPos[1] = pos.y;
+    s_sceneCamPos[2] = pos.z;
+    s_sceneCamPos[3] = 1.0f;
+    s_sceneSkyTop[0] = CTimeCycle::m_CurrentColours.m_nSkyTopRed / 255.0f;
+    s_sceneSkyTop[1] = CTimeCycle::m_CurrentColours.m_nSkyTopGreen / 255.0f;
+    s_sceneSkyTop[2] = CTimeCycle::m_CurrentColours.m_nSkyTopBlue / 255.0f;
+    s_sceneSkyTop[3] = 1.0f;
+    s_sceneSkyBottom[0] = CTimeCycle::m_CurrentColours.m_nSkyBottomRed / 255.0f;
+    s_sceneSkyBottom[1] = CTimeCycle::m_CurrentColours.m_nSkyBottomGreen / 255.0f;
+    s_sceneSkyBottom[2] = CTimeCycle::m_CurrentColours.m_nSkyBottomBlue / 255.0f;
+    s_sceneSkyBottom[3] = 1.0f;
+    s_bSceneCopyValid = true;
+#endif
+}
+
+rw::Texture* CustomPipeGetSceneCopy()
+{
+    // other cameras (the mirrors', the model previews') don't see what the copy saw
+    if (!s_bSceneCopyValid || rw::engine->currentCamera != Scene.camera || CustomPipeGetReflectionMode() != 1)
+        return NULL;
+    return s_pSceneCopy;
+}
+
+int32 CustomPipeGetReflectionMode()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_REFLECTIONS);
+}
+
+bool CustomPipeCanTraceReflections()
+{
+#ifdef RW_VULKAN
+    // the other cameras (the mirrors', the model previews') come before the build or aren't the world's
+    return s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::engine->currentCamera == Scene.camera &&
+           rw::vk::rtReflectionsReady();
+#else
+    return false;
+#endif
+}
+
+void CustomPipeTraceGlass(rw::Atomic* pAtomic, CPipeMeshParams* pParams, float fShininess)
+{
+    if (!CustomPipeCanTraceReflections())
+        return;
+    // optimisation: what's all further keeps the env map's shader
+    const rw::Sphere* pSphere = pAtomic->getWorldBoundingSphere();
+    const rw::V3d& cam = rw::engine->currentCamera->getFrame()->getLTM()->pos;
+    rw::V3d dist = {pSphere->center.x - cam.x, pSphere->center.y - cam.y, pSphere->center.z - cam.z};
+    if (sqrtf(dist.x * dist.x + dist.y * dist.y + dist.z * dist.z) - pSphere->radius >= RT_GLASS_RANGE)
+        return;
+    pParams->envMode = PIPE_ENV_RT;
+    pParams->rtStrength = MIN(fShininess * RT_GLASS_STRENGTH, 1.0f);
+    pParams->rtF0 = RT_GLASS_F0 + RT_GLASS_F0_SHININESS * fShininess;
+    pParams->rtFade[0] = RT_GLASS_FADE_START;
+    pParams->rtFade[1] = RT_GLASS_RANGE;
 }
 
 rw::Texture* GetFXMatEnvTexture(rw::Material* pMaterial)

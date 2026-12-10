@@ -45,6 +45,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
+#include "../Pipes/MBR/CustomCarEnvMapPipeline.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/RtShadows.h"
@@ -598,6 +599,7 @@ void CVehicle::ResetAfterRender()
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     CVehicleModelInfo::ResetEditableMaterials((rw::Clump*)GetRwObject());
+    CCustomCarEnvMapPipeline::SetDirtLevel(0);
 
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
@@ -612,6 +614,7 @@ void CVehicle::Render()
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
     CCarFXRenderer::RemapDirt(pModelInfo, GetBodyDirtLevelUInt8() & 0xf);
+    CCustomCarEnvMapPipeline::SetDirtLevel(GetBodyDirtLevelUInt8() & 0xf);
     CEntity::Render();
 }
 

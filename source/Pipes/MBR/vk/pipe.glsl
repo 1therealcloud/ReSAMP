@@ -6,4 +6,9 @@
 	vec4 u_pipeSpec; \
 	vec4 u_pipeSpecDir; \
 	mat4 u_pipeCamNormal; \
-	vec4 u_pipeWind;
+	vec4 u_pipeWind; \
+	mat4 u_pipeSsrViewProj; \
+	vec4 u_pipeSsrCamPos; \
+	vec4 u_pipeSkyTop; \
+	vec4 u_pipeSkyBottom; \
+	vec4 u_pipeRtFade;

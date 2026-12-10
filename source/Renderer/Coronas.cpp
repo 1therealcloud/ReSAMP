@@ -443,7 +443,8 @@ void CCoronas::RenderReflections()
     CEntity* TestEntity;
     float RangeDist;
 
-    if (CWeather::WetRoads <= 0.0f)
+    // the ray traced reflections are drawn instead
+    if (CWeather::WetRoads <= 0.0f || IsRtWetActive())
     {
         for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
         {

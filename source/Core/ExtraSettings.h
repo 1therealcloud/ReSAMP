@@ -12,6 +12,8 @@ enum eExtraSetting
     EXTRA_SETTING_AO,          // ambient occlusion, ray traced with ray tracing, else screen space: off, on
     EXTRA_SETTING_RT_LIGHTS,   // lights with ray traced shadows, with ray tracing: off, on
     EXTRA_SETTING_CLOUDS,      // the volumetric cloud layer: off, low, high
+    EXTRA_SETTING_REFLECTIONS, // reflections: off (the env maps), screen space (the cars'), ray traced (the cars', the
+                               // buildings' glass and the wet ground's), with ray tracing, else as screen space
     NUM_EXTRA_SETTINGS,
 };
 

@@ -347,6 +347,9 @@ protected:
     rw::Texture* m_pRemapTexture; // 0x594
 
 public:
+    // the paint job it's drawn with, NULL for none
+    rw::Texture* GetRemapTexture() const { return m_pRemapTexture; }
+
     CVehicle(uint8 CreatedBy);
     virtual ~CVehicle();
     virtual void SetModelIndex(uint32 index);

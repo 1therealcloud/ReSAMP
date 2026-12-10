@@ -182,6 +182,9 @@ public:
     static rw::Texture* GetFxSpecTexture(rw::Material* pMaterial);
     static float GetFxSpecSpecularity(rw::Material* pMaterial);
     static rw::Atomic* CustomPipeAtomicSetup(rw::Atomic* pAtomic);
+    // the body dirt (0 to 15) of the vehicle drawn next, its reflections fade with it. 0 after it (CVehicle::Render and
+    // CVehicle::ResetAfterRender)
+    static void SetDirtLevel(uint32 dirtLevel);
 };
 
 // name ours, not the original's (unconfirmed): the material's slot in the env map plugin (CustomCarEnvMapPipeline.cpp,

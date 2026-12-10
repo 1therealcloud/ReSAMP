@@ -285,6 +285,8 @@ void RenderScene()
 
     CRenderer::RenderRoads();
 
+    RtReflectionsRenderWet();
+
     CCoronas::RenderReflections();
 
     CRenderer::RenderEverythingBarRoads();
@@ -627,6 +629,9 @@ void Idle(void* param)
             TheCamera.SetMotionBlurAlpha(150);
 
         TheCamera.RenderMotionBlur();
+
+        // the scene the cars reflect next frame, without the 2d
+        CustomPipeTakeSceneCopy();
 
         Render2dStuff();
     }

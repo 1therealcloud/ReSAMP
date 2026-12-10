@@ -84,6 +84,8 @@ static void BuildingPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pI
     pParams->envFactor[0] = pParams->envFactor[1] = pParams->envFactor[2] = (uint8)shininess / 255.0f;
     pParams->envFactor[3] = 1.0f;
     pParams->envFactorDiffuse = false;
+    // the glass reflects what's really around it near the camera
+    CustomPipeTraceGlass(pAtomic, pParams, (uint8)shininess / 255.0f);
 }
 
 // PC's D3D9 render callback, here librw's

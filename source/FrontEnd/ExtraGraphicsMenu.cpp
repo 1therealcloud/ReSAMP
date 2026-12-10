@@ -22,12 +22,15 @@ static struct
     {"EG_BST", "ON + BOOST"},
     {"EG_LOW", "LOW"},
     {"EG_HIGH", "HIGH"},
+    {"EG_SSR", "SCREEN SPACE"},
+    {"EG_RT", "RAY TRACED"},
     // the entries
     {"EG_FRFX", "NVIDIA Reflex"},
     {"EG_FRT", "Ray Tracing"},
     {"EG_FAO", "Ambient Occlusion"},
     {"EG_FRTL", "Ray Traced Lights"},
     {"EG_FCLD", "Volumetric Clouds"},
+    {"EG_FRFL", "Reflections"},
     // helper texts
     {"EG_HRFX", "Lowers input latency. Boost keeps the GPU's clocks up."},
     {"EG_HRT", "Ray traced shadows from the sun and the moon."},
@@ -35,6 +38,7 @@ static struct
     {"EG_HNA", "Not available: needs an NVIDIA GPU and driver~n~with Vulkan Reflex."},
     {"EG_HRTL", "Street lamps, headlights and explosions light~n~what they reach. With Ray Tracing on."},
     {"EG_HCLD", "Clouds with depth and light that drift with the wind,~n~more of them the cloudier the weather."},
+    {"EG_HRFL", "Cars reflect what's around them, the cleaner~n~the more. Ray traced: glass and wet roads too."},
     {"EG_HNRT", "Not available: needs a GPU with Vulkan ray queries."},
     {"EG_HNAO", "Not available on this GPU."},
 };
@@ -54,6 +58,7 @@ static const struct
     {"EG_FAO", EXTRA_SETTING_AO, {"EG_OFF", "EG_ON"}, "EG_HAO", "EG_HNAO"},
     {"EG_FRTL", EXTRA_SETTING_RT_LIGHTS, {"EG_OFF", "EG_ON"}, "EG_HRTL", "EG_HNRT"},
     {"EG_FCLD", EXTRA_SETTING_CLOUDS, {"EG_OFF", "EG_LOW", "EG_HIGH"}, "EG_HCLD", "EG_HNAO"},
+    {"EG_FRFL", EXTRA_SETTING_REFLECTIONS, {"EG_OFF", "EG_SSR", "EG_RT"}, "EG_HRFL", "EG_HNAO"},
 };
 
 static char s_helperKey[MENU_TEXT_KEY_LENGTH];

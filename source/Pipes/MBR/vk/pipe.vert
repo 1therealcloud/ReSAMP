@@ -11,6 +11,9 @@ layout(location = 1) out vec2 v_tex0;
 layout(location = 2) out vec3 v_tex1;
 layout(location = 3) out vec3 v_spec;
 layout(location = 4) out float v_fog;
+// for the screen space reflections
+layout(location = 5) out vec3 v_worldPos;
+layout(location = 6) out vec3 v_worldNormal;
 
 #ifdef WIND
 // the noise repeats every WIND_PERIOD units, so the cpu keeps its offsets small (CustomPipeRender)
@@ -57,6 +60,8 @@ main(void)
 	vec4 Vertex = u_world * vec4(pos, 1.0);
 	gl_Position = u_proj * u_view * Vertex;
 	vec3 Normal = mat3(u_world) * in_normal;
+	v_worldPos = Vertex.xyz;
+	v_worldNormal = Normal;
 	v_tex0 = in_tex0;
 	v_color = color;
 	v_color.rgb += u_ambLight.rgb * surfAmbient;

@@ -8,6 +8,9 @@
 
 // true when the sun's shadows are ray traced, the old shadows aren't stored or drawn then
 bool AreRtShadowsEnabled();
+// true when the reflections are ray traced (the extra graphics settings' Reflections, Ray Traced): the cars' and the
+// near glass's rays go into the same acceleration structure, and the ground mirrors what's round it in the rain
+bool AreRtReflectionsEnabled();
 // true when the lights are too (Ray Traced Lights, with Ray Tracing): they light all they reach, the light pools on the
 // ground aren't stored and the point lights don't light the peds and vehicles as they're drawn
 bool AreRtLightsEnabled();
@@ -44,6 +47,11 @@ void RtShadowsBuild();
 // darkens the shadowed and occluded pixels, after the opaque scene where the stencil shadows are drawn. nothing when
 // the water has done it. without ray tracing the ambient occlusion is screen space
 void RtShadowsRender();
+
+// the wet ground's ray traced reflections, after the roads. nothing when they're off or it's dry
+void RtReflectionsRenderWet();
+// they're drawn in this pass, the coronas' fake ones on the wet roads aren't
+bool IsRtWetActive();
 
 // around the water's surface: it writes depth for the shadows, which then go on it, and what's under it is drawn
 // after as before. false when there are no shadows to draw

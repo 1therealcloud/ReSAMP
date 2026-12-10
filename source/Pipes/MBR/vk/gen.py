@@ -16,6 +16,11 @@ variants = [
 	("pipe_noAT_frag", "pipe.frag", ["-DNO_ALPHATEST"]),
 	("pipe_stochastic_frag", "pipe.frag", ["-DSTOCHASTIC"]),
 	("pipe_stochastic_noAT_frag", "pipe.frag", ["-DSTOCHASTIC", "-DNO_ALPHATEST"]),
+	# the ray traced reflections, with ray queries
+	("pipe_rt_frag", "pipe.frag", ["-DRT"]),
+	("pipe_rt_noAT_frag", "pipe.frag", ["-DRT", "-DNO_ALPHATEST"]),
+	("pipe_rt_stochastic_frag", "pipe.frag", ["-DRT", "-DSTOCHASTIC"]),
+	("pipe_rt_stochastic_noAT_frag", "pipe.frag", ["-DRT", "-DSTOCHASTIC", "-DNO_ALPHATEST"]),
 ]
 
 for name, src, defs in variants:

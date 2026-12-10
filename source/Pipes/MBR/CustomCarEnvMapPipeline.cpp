@@ -19,6 +19,23 @@
 // defined below, after CreatePipe, its caller
 rw::bool32 IsEnvirinmentMappingSupprted();
 
+// the screen space reflections' strength: what the least shiny reflects, the shiniest all of it
+static const float SSR_MIN_STRENGTH = 0.5f;
+// the shininess of the second env map's materials, which have none of their own
+static const float SSR_ENVMAP2_SHININESS = 0.5f;
+// the fresnel's head on reflectance: a clear coat's, and how much more the shiniest have
+static const float SSR_F0 = 0.06f;
+static const float SSR_F0_SHININESS = 0.1f;
+// how much of the reflection the dirtiest body takes away
+static const float SSR_DIRT_FADE = 0.85f;
+// the body dirt's highest level (CVehicle::GetBodyDirtLevelUInt8)
+static const float SSR_MAX_DIRT = 15.0f;
+// the ray traced reflections' fade, further than anything's drawn: they don't fade out
+static const float RT_NO_FADE = 100000.0f;
+
+// the body dirt of the vehicle being drawn, 0 for the rest the pipeline draws
+static uint32 s_nDirtLevel;
+
 // a material's slot in the specular map plugin
 #define SPECMAPPIPEDATAPTRPTR(_material) ((CustomSpecMapPipeMaterialData**)((uint8*)(_material) + CCustomCarEnvMapPipeline::ms_specularMapPluginOffset))
 // the specular map plugin's data itself, as ENVMAPPIPEDATAPTR is the env map plugin's
@@ -278,6 +295,44 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
         pParams->envFactor[3] = (uint8)shininess / 255.0f;
     }
 
+    // screen space or ray traced reflections take the place of the env maps, on what has them or a specular map
+    rw::Texture* pSceneCopy = (bEnvMap1 || bEnvMap2 || bSpecMap) ? CustomPipeGetSceneCopy() : NULL;
+    bool bTrace = (bEnvMap1 || bEnvMap2 || bSpecMap) && CustomPipeCanTraceReflections();
+    if (pSceneCopy || bTrace)
+    {
+        float fShininess = 0.0f;
+        if (bEnvMap1)
+            fShininess = pEnvMatData->GetfShininess();
+        else if (bEnvMap2)
+            fShininess = SSR_ENVMAP2_SHININESS;
+        if (bSpecMap)
+            fShininess = MAX(fShininess, SPECMAPPIPEDATAPTR(pMaterial)->fSpecularity);
+        fShininess = MIN(MAX(fShininess, 0.0f), 1.0f);
+
+        float fStrength = (SSR_MIN_STRENGTH + (1.0f - SSR_MIN_STRENGTH) * fShininess) * (1.0f - s_nDirtLevel / SSR_MAX_DIRT * SSR_DIRT_FADE);
+        float fF0 = SSR_F0 + SSR_F0_SHININESS * fShininess;
+        if (bTrace)
+        {
+            // the same strength, the colour from a ray. it doesn't fade out, the far cars are small
+            pParams->envMode = PIPE_ENV_RT;
+            pParams->pEnvTexture = NULL;
+            pParams->rtStrength = fStrength;
+            pParams->rtF0 = fF0;
+            pParams->rtFade[0] = RT_NO_FADE;
+            pParams->rtFade[1] = RT_NO_FADE * 2.0f;
+            pParams->envFactor[0] = pParams->envFactor[1] = pParams->envFactor[2] = pParams->envFactor[3] = 0.0f;
+        }
+        else
+        {
+            pParams->envMode = PIPE_ENV_SSR;
+            pParams->pEnvTexture = pSceneCopy;
+            pParams->envFactor[0] = fStrength;
+            pParams->envFactor[1] = fF0;
+            pParams->envFactor[2] = 0.0f;
+            pParams->envFactor[3] = 0.0f;
+        }
+    }
+
     // the colours the car paints stand in for
     switch (pColour->red | (pColour->green << 8) | (pColour->blue << 16))
     {
@@ -292,6 +347,11 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
             pColour->red = pColour->green = pColour->blue = 0;
             break;
     }
+}
+
+void CCustomCarEnvMapPipeline::SetDirtLevel(uint32 dirtLevel)
+{
+    s_nDirtLevel = dirtLevel;
 }
 
 // D3D9 render callback, here librw's

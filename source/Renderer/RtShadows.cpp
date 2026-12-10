@@ -18,6 +18,7 @@
 #include "../Renderer/specialfx.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Peds/Ped.h"
@@ -26,6 +27,7 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskJumpFall.h"
 #include "../RwStuff/handy.h"
+#include "../RwStuff/lights.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
@@ -60,14 +62,32 @@ static const float RT_SKY_TINT = 0.35f;
 static const float RT_SUN_SOFTNESS = 0.02f;
 static const float RT_LIGHT_SIZE = 0.15f;
 // the sun's light the air scatters: how bright, how dense the air is and how far along the view it's looked for
-static const float RT_SCATTER_BRIGHTNESS = 0.35f;
+static const float RT_SCATTER_BRIGHTNESS = 0.6f;
 static const float RT_SCATTER_DENSITY = 0.004f;
-static const float RT_SCATTER_LENGTH = 120.0f;
+static const float RT_SCATTER_LENGTH = 250.0f;
+// how much more the air scatters in each weather, the hazier the more (stalker's sun_shafts_intensity). past the
+// table, sa-mp's own ones, as in the clear ones
+static const float RT_SCATTER_WEATHER[] = {
+    1.0f, 1.0f, 1.8f, 1.8f, 0.6f,       // la: extra sunny, sunny, extra sunny smog, sunny smog, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f, 2.0f,       // sf: sunny, extra sunny, cloudy, rainy, foggy
+    0.9f, 0.9f, 0.6f,                   // vegas: sunny, extra sunny, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f,             // countryside: extra sunny, sunny, cloudy, rainy
+    1.2f, 1.2f, 2.0f,                   // desert: extra sunny, sunny, sandstorm
+    0.0f,                               // underwater
+};
+// the low sun's rays are longer and stronger: up to this much more, below this height of the direction to it
+static const float RT_SCATTER_LOW_SUN = 1.0f;
+static const float RT_SCATTER_LOW_SUN_HEIGHT = 0.35f;
 static const float RT_AO_RANGE = 80.0f;
 // the screen space one's, without ray tracing
 static const float SSAO_STRENGTH = 0.7f;
 static const float SSAO_RADIUS = 1.0f;
 static const float SSAO_RANGE = 80.0f;
+
+// the ray traced reflections: how far round the camera what they show is added, the ones out of the view too, and how
+// far their rays look. past them the sky and the fog
+static const float RT_REFLECT_RANGE = 200.0f;
+static const float RT_REFLECT_RAY_RANGE = 300.0f;
 
 // the lights: how far round the view their casters are added, a headlight's range, cone and colour, and what scales
 // the lights' colours
@@ -128,6 +148,8 @@ static const float RT_LIGHT_GAIN_NIGHT = 5.0f;
 static bool s_bSun;
 static bool s_bAo;
 static bool s_bLights;
+// and reflections
+static bool s_bReflections;
 // the vehicles' lights and the searchlights stored for the next build
 static rw::vk::RtLight s_aSpotLights[RT_MAX_SPOT_LIGHTS];
 static int32 s_nSpotLights;
@@ -149,6 +171,11 @@ static CVector s_vecShadowView;
 static const float RT_SHADOW_CULL_MARGIN = 1.0f;
 // the water has drawn them
 static bool s_bRenderedOnWater;
+
+static float GetScatterWeather(int16 nWeather)
+{
+    return nWeather >= 0 && nWeather < (int16)(sizeof(RT_SCATTER_WEATHER) / sizeof(RT_SCATTER_WEATHER[0])) ? RT_SCATTER_WEATHER[nWeather] : 1.0f;
+}
 #endif
 
 bool AreRtShadowsEnabled()
@@ -156,6 +183,15 @@ bool AreRtShadowsEnabled()
 #ifdef RW_VULKAN
     // the extra graphics settings' ray tracing, off where the device can't
     return CExtraSettings::Get(EXTRA_SETTING_RAY_TRACING) != 0;
+#else
+    return false;
+#endif
+}
+
+bool AreRtReflectionsEnabled()
+{
+#ifdef RW_VULKAN
+    return CustomPipeGetReflectionMode() == 2 && rw::vk::rtSupported();
 #else
     return false;
 #endif
@@ -467,6 +503,25 @@ static void AddPedWeapon(CPed* pPed)
     }
 }
 
+// with its paint, as CVehicle::SetupRender sets it for drawing: the reflections take the materials' colours as it's
+// added
+static void AddVehicle(CVehicle* pVehicle)
+{
+    rw::Object* pObject = pVehicle->GetRwObject();
+    if (!s_bReflections || pObject->type != rw::Clump::ID)
+    {
+        AddRwObject(pObject);
+        return;
+    }
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+    pModelInfo->SetVehicleColour(pVehicle->m_colour1, pVehicle->m_colour2, pVehicle->m_colour3, pVehicle->m_colour4);
+    CVehicleModelInfo::SetupLightFlags(pVehicle);
+    CVehicleModelInfo::SetRemapTexture(pVehicle->GetRemapTexture());
+    CVehicleModelInfo::SetEditableMaterials((rw::Clump*)pObject);
+    AddRwObject(pObject);
+    CVehicleModelInfo::ResetEditableMaterials((rw::Clump*)pObject);
+}
+
 static void AddEntity(CEntity* pEntity, const CVector& vecCamPos)
 {
     if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
@@ -485,7 +540,9 @@ static void AddEntity(CEntity* pEntity, const CVector& vecCamPos)
     CVector vecCentre = pEntity->GetBoundCentre();
     if ((vecCentre - vecCamPos).Magnitude() - pEntity->GetBoundRadius() > s_fCasterRange)
         return;
-    if (!CanShadowView(vecCentre, pEntity->GetBoundRadius()))
+    // what's reflected can be anywhere round the camera
+    bool bReflected = s_bReflections && (vecCentre - vecCamPos).Magnitude() - pEntity->GetBoundRadius() < RT_REFLECT_RANGE;
+    if (!bReflected && !CanShadowView(vecCentre, pEntity->GetBoundRadius()))
     {
 #ifdef TRACY_ENABLE
         s_nCulledCasters++;
@@ -511,7 +568,10 @@ static void AddEntity(CEntity* pEntity, const CVector& vecCamPos)
         return;
     }
 
-    AddRwObject(pEntity->GetRwObject());
+    if (pEntity->GetIsTypeVehicle())
+        AddVehicle((CVehicle*)pEntity);
+    else
+        AddRwObject(pEntity->GetRwObject());
 
     // the ones the vehicle draws (CVehicle::RenderDriverAndPassengers)
     if (pEntity->GetIsTypeVehicle())
@@ -618,7 +678,9 @@ void RtShadowsBuild()
     rw::vk::RtLight aLights[rw::vk::RT_MAX_LIGHTS];
     int32 nLights = AreRtLightsEnabled() ? GatherLights(aLights) : 0;
     s_nSpotLights = 0;
-    if (!AreRtShadowsEnabled())
+    bool bShadows = AreRtShadowsEnabled();
+    s_bReflections = AreRtReflectionsEnabled();
+    if (!bShadows && !s_bReflections)
         return;
     ZoneScopedN("RtShadowsBuild");
 
@@ -642,13 +704,37 @@ void RtShadowsBuild()
     s_nWindCasters = 0;
     s_nCulledCasters = 0;
 #endif
-    s_bSun = strength > 0.0f;
+    s_bSun = bShadows && strength > 0.0f;
     // the occlusion indoors too
-    s_bAo = CExtraSettings::Get(EXTRA_SETTING_AO) != 0;
-    s_bLights = nLights > 0;
+    s_bAo = bShadows && CExtraSettings::Get(EXTRA_SETTING_AO) != 0;
+    s_bLights = bShadows && nLights > 0;
     s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : s_bLights ? RT_LIGHT_CASTER_RANGE : RT_AO_RANGE + RT_AO_RADIUS;
+    if (s_bReflections)
+    {
+        s_fCasterRange = MAX(s_fCasterRange, RT_REFLECT_RANGE);
+        // what a ray that hits nothing sees, and how what it hits is lit and fogged
+        rw::vk::RtReflectParams params;
+        params.skyTop.red = CTimeCycle::GetSkyTopRed() / 255.0f;
+        params.skyTop.green = CTimeCycle::GetSkyTopGreen() / 255.0f;
+        params.skyTop.blue = CTimeCycle::GetSkyTopBlue() / 255.0f;
+        params.skyTop.alpha = 1.0f;
+        params.skyBottom.red = CTimeCycle::GetSkyBottomRed() / 255.0f;
+        params.skyBottom.green = CTimeCycle::GetSkyBottomGreen() / 255.0f;
+        params.skyBottom.blue = CTimeCycle::GetSkyBottomBlue() / 255.0f;
+        params.skyBottom.alpha = 1.0f;
+        params.ambient = AmbientLightColourForFrame_PedsCarsAndObjects;
+        params.sunColor = DirectionalLightColourForFrame;
+        params.toSun = *(rw::V3d*)&CTimeCycle::m_vecDirnLightToSun;
+        params.fogColor = params.skyBottom;
+        params.fogStart = CTimeCycle::GetFogStart();
+        params.fogEnd = CTimeCycle::GetFarClip();
+        params.range = RT_REFLECT_RAY_RANGE;
+        rw::vk::rtSetReflections(&params);
+    }
+    else
+        rw::vk::rtSetReflections(NULL);
     rw::vk::rtBeginFrame();
-    if (s_bSun || s_bAo || s_bLights)
+    if (s_bSun || s_bAo || s_bLights || s_bReflections)
     {
         // every caster around the camera, the ones off the screen too: they shadow what's on it
         const CVector& vecCamPos = TheCamera.GetPosition();
@@ -697,14 +783,17 @@ void RtShadowsBuild()
     skyColour.alpha = 1.0f;
     rw::vk::rtSetSkyTint(&skyColour, s_bSun ? RT_SKY_TINT : 0.0f);
     rw::vk::rtSetSoftness(RT_SUN_SOFTNESS, RT_LIGHT_SIZE);
-    // the sun's core colour, as bright as its shadows are strong
-    float fScatter = s_bSun && vecToSun.z > 0.0f ? RT_SCATTER_BRIGHTNESS * light : 0.0f;
+    // the sun's core colour, as bright as its shadows are strong, by the weather and the sun's height
+    float fWeatherScatter = GetScatterWeather(CWeather::OldWeatherType) * (1.0f - CWeather::InterpolationValue) +
+                            GetScatterWeather(CWeather::NewWeatherType) * CWeather::InterpolationValue;
+    float fLowSun = 1.0f - MIN(vecToSun.z / RT_SCATTER_LOW_SUN_HEIGHT, 1.0f);
+    float fScatter = s_bSun && vecToSun.z > 0.0f ? RT_SCATTER_BRIGHTNESS * light * fWeatherScatter * (1.0f + RT_SCATTER_LOW_SUN * fLowSun * fLowSun) : 0.0f;
     rw::RGBAf sunColour;
     sunColour.red = CTimeCycle::GetSunCoreRed() / 255.0f * fScatter;
     sunColour.green = CTimeCycle::GetSunCoreGreen() / 255.0f * fScatter;
     sunColour.blue = CTimeCycle::GetSunCoreBlue() / 255.0f * fScatter;
     sunColour.alpha = 1.0f;
-    rw::vk::rtSetScatter(&sunColour, fScatter > 0.0f ? RT_SCATTER_DENSITY : 0.0f, RT_SCATTER_LENGTH);
+    rw::vk::rtSetScatter(&sunColour, fScatter > 0.0f ? RT_SCATTER_DENSITY * fWeatherScatter : 0.0f, RT_SCATTER_LENGTH);
     rw::vk::rtSetLights(aLights, nLights);
     rw::vk::rtBuild();
 }
@@ -729,6 +818,26 @@ void RtShadowsRender()
     if (!(s_bSun || s_bAo || s_bLights))
         return;
     rw::vk::rtRenderShadows();
+#endif
+}
+
+bool IsRtWetActive()
+{
+#ifdef RW_VULKAN
+    // the reflections are traced for the scene's camera, a mirror's pass keeps the coronas' ones
+    return s_bReflections && CWeather::WetRoads > 0.0f && CGame::currArea == AREA_MAIN_MAP && !CMirrors::bRenderingReflection &&
+           rw::vk::rtReflectionsReady();
+#else
+    return false;
+#endif
+}
+
+void RtReflectionsRenderWet()
+{
+#ifdef RW_VULKAN
+    if (!IsRtWetActive())
+        return;
+    rw::vk::rtRenderWet(CWeather::WetRoads);
 #endif
 }
 

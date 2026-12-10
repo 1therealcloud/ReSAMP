@@ -23,6 +23,7 @@ static const struct
     {"graphics", "ao", 2, 0},
     {"graphics", "rtlights", 2, 0},
     {"graphics", "clouds", 3, 0},
+    {"graphics", "reflections", 3, 1},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -70,6 +71,11 @@ void CExtraSettings::Save()
 
 int32 CExtraSettings::GetNumValues(int32 setting)
 {
+#ifdef RW_VULKAN
+    // the ray traced reflections only with ray tracing
+    if (setting == EXTRA_SETTING_REFLECTIONS && !rw::vk::rtSupported())
+        return aSettingInfo[setting].numValues - 1;
+#endif
     return aSettingInfo[setting].numValues;
 }
 
@@ -102,18 +108,28 @@ bool CExtraSettings::IsAvailable(int32 setting)
 #else
             return false;
 #endif
+        case EXTRA_SETTING_REFLECTIONS:
+#ifdef RW_VULKAN
+            return rw::vk::sceneCopySupported() != 0;
+#else
+            return false;
+#endif
     }
     return true;
 }
 
 int32 CExtraSettings::Get(int32 setting)
 {
-    return IsAvailable(setting) ? s_aValues[setting] : 0;
+    if (!IsAvailable(setting))
+        return 0;
+    // a value the device can't do is the highest one it can, the screen space reflections for the ray traced ones
+    int32 numValues = GetNumValues(setting);
+    return s_aValues[setting] < numValues ? s_aValues[setting] : numValues - 1;
 }
 
 void CExtraSettings::Set(int32 setting, int32 value)
 {
-    if (!IsAvailable(setting) || value < 0 || value >= aSettingInfo[setting].numValues || value == s_aValues[setting])
+    if (!IsAvailable(setting) || value < 0 || value >= GetNumValues(setting) || value == s_aValues[setting])
         return;
     s_aValues[setting] = value;
     Save();
