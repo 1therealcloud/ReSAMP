@@ -57,6 +57,9 @@ static float LowCloudsZ[NUM_LOW_CLOUDS] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0
 static float StarCoorsX[NUM_STAR_POSITIONS] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
 static float StarCoorsY[NUM_STAR_POSITIONS] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
 static float StarSizes[NUM_STAR_POSITIONS] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
+// the stars' twinkle, rolled on the 30 Hz ticks: rolled every frame they flickered at high frame rates. the last one
+// is the bright star's
+static float StarTwinkle[NUM_STARS + 1] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 
 // only RenderBottomFromHeight's draft uses it so far
 static float RandomArray[NUM_CLOUD_RANDOM_VALUES] = {0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
@@ -185,6 +188,13 @@ void CClouds::Render()
         {
             StarsBrightNess *= (1.0f - MAX(CWeather::CloudCoverage, CWeather::Foggyness));
 
+            if (CTimer::GetTicks30())
+            {
+                for (int32 Stars = 0; Stars < NUM_STARS; Stars++)
+                    StarTwinkle[Stars] = 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.015f;
+                StarTwinkle[NUM_STARS] = (CGeneral::GetRandomNumber() & 127) * 0.0015625f + 0.5f;
+            }
+
             rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]->raster);
 
             // eleven stars from nine positions: the last two mirror the first two to the other side
@@ -201,7 +211,7 @@ void CClouds::Render()
                 if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
                 {
                     const float RecipZ = 1.0f / ScreenCoors.z;
-                    ThisStarsBrightNess = StarsBrightNess * (1.0f - (CGeneral::GetRandomNumber() & 31) * 0.015f);
+                    ThisStarsBrightNess = StarsBrightNess * StarTwinkle[Stars];
                     CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleX,
                                                         StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleY, ThisStarsBrightNess, ThisStarsBrightNess, ThisStarsBrightNess, 255,
                                                         RecipZ, 255);
@@ -213,7 +223,7 @@ void CClouds::Render()
             Coors.y += -90.0f;
             Coors.z += 0.0f;
 
-            ThisStarsBrightNess = StarsBrightNess * ((CGeneral::GetRandomNumber() & 127) * 0.0015625f + 0.5f);
+            ThisStarsBrightNess = StarsBrightNess * StarTwinkle[NUM_STARS];
 
             if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
