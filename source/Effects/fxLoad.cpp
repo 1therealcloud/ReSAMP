@@ -150,6 +150,8 @@ bool FxEmitterBP_c::LoadTextures(FxName32_t* textureInfo, int32 version)
         }
     }
 
+    m_isSoft = CanBeSoft(textureInfo, version);
+
     return true;
 }
 

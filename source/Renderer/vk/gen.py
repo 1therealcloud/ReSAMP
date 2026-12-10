@@ -1,4 +1,4 @@
-# compiles the sky's and the water's vulkan shaders into spir-v C arrays (spv/*.spv.inc) with librw's gen.py
+# compiles the sky's, the water's and the soft particles' vulkan shaders into spir-v C arrays (spv/*.spv.inc) with librw's gen.py
 # usage: python gen.py [path to glslangValidator]
 import os, subprocess, sys
 
@@ -13,6 +13,8 @@ variants = [
 	("skyatmo_vert", os.path.join(here, "skyatmo.vert")),
 	("skyatmo_frag", os.path.join(here, "skyatmo.frag")),
 	("water_frag", os.path.join(here, "water.frag")),
+	("softparticle_vert", os.path.join(here, "softparticle.vert")),
+	("softparticle_frag", os.path.join(here, "softparticle.frag")),
 ]
 
 for name, src in variants:

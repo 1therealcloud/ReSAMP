@@ -57,6 +57,8 @@ class FxEmitterBP_c : public FxPrimBP_c
     uint16 m_lodStart_ui16;
     uint16 m_lodEnd_ui16;
     bool m_hasHeatHazeFxInfo;
+    // smoke, dust, fire, steam or splashes facing the camera: soft particles (LoadTextures)
+    bool m_isSoft;
 
 public:
     FxEmitterBP_c();
@@ -71,6 +73,7 @@ public:
     virtual bool FreePrtFromPrim(FxSystem_c* pFxSys);
     bool UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr);
     bool IsFxInfoPresent(int32 type);
+    bool CanBeSoft(FxName32_t* textureInfo, int32 version);
 };
 
 // No constructor or destructor declared: libGTASA's DWARF has both implicit (at the class, fxEmitter.h:173), and the

@@ -7,6 +7,7 @@
 #include "../Maths/Vector.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/weather.h"
+#include "../RwStuff/setup.h"
 #include "../Vehicles/WaterLevel.h"
 #include "fx.h"
 #include "fxManager.h"
@@ -15,10 +16,93 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
+#include <tracy/Tracy.hpp>
 
 // a LOD distance stored as fixed point. libGTASA's rows put all of each `x / 64.0f` (the load, the conversion and the
 // multiply) at one column: a macro (#2777). real name unknown: named from what it does
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
+
+// soft particles: how deep a particle fades in where it meets what's behind it, by its size (half its width)
+static const float FX_SOFT_DEPTH_SCALE = 0.5f;
+// and at least and at most, in metres
+static const float FX_SOFT_DEPTH_MIN = 0.1f;
+static const float FX_SOFT_DEPTH_MAX = 1.0f;
+// the beginnings of the names of the smoke's, dust's, fire's, steam's and splashes' textures, the ones that are soft
+static const char* const FX_SOFT_TEXTURES[] = {"smoke", "collisionsmoke", "bullethitsmoke", "cloudmasked", "fireball", "wjet",
+                                               "gensplash", "boatsplash", "splash_up", "carsplash", "cement"};
+static const int32 FX_NUM_SOFT_TEXTURES = sizeof(FX_SOFT_TEXTURES) / sizeof(FX_SOFT_TEXTURES[0]);
+
+// how deep the particles RenderAddTri adds fade in, in their normals' x: 0 for not at all
+static float s_softDepth;
+
+#ifdef RW_VULKAN
+// built from Renderer/vk/softparticle.vert and softparticle.frag by Renderer/vk/gen.py
+#include "../Renderer/vk/spv/softparticle_vert.spv.inc"
+#include "../Renderer/vk/spv/softparticle_frag.spv.inc"
+namespace rwsoft = rw::vk;
+#else
+// built from Renderer/gl/softparticle.vert and softparticle.frag by Renderer/gl/gen.py
+#include "../Renderer/gl/inc/softparticle_vert.inc"
+#include "../Renderer/gl/inc/softparticle_frag.inc"
+namespace rwsoft = rw::gl3;
+#endif
+
+static rwsoft::Shader* s_pSoftShader;
+static bool s_bSoftShaderTried;
+// what's behind the particles: rw::vk::sceneDistance's raster (the distance) or rw::gl3::sceneDepth's (the depth)
+static rw::Texture* s_pSoftDistance;
+
+// the soft particles' shader and what's behind them for what's drawn until FxSoftEnd, false where they stay hard
+static bool FxSoftBegin(rw::Camera* camPtr)
+{
+    if (camPtr != Scene.camera || (rw::Camera*)rw::engine->currentCamera != camPtr)
+        return false;
+    ZoneScopedN("FxSoftBegin");
+
+    if (!s_bSoftShaderTried)
+    {
+        s_bSoftShaderTried = true;
+#ifdef RW_VULKAN
+        s_pSoftShader = rwsoft::Shader::create(softparticle_vert_spv, sizeof(softparticle_vert_spv), softparticle_frag_spv, sizeof(softparticle_frag_spv));
+#else
+        const char* vs[] = {rwsoft::shaderDecl, rwsoft::header_vert_src, softparticle_vert_src, NULL};
+        const char* fs[] = {rwsoft::shaderDecl, rwsoft::header_frag_src, softparticle_frag_src, NULL};
+        s_pSoftShader = rwsoft::Shader::create(vs, fs);
+#endif
+    }
+    if (!s_pSoftDistance)
+    {
+        s_pSoftDistance = rw::Texture::create(NULL);
+        if (!s_pSoftDistance)
+            return false;
+        s_pSoftDistance->setFilter(rw::Texture::NEAREST);
+        s_pSoftDistance->setAddressU(rw::Texture::CLAMP);
+        s_pSoftDistance->setAddressV(rw::Texture::CLAMP);
+    }
+    if (!s_pSoftShader)
+        return false;
+
+    // the frame's first soft prim makes it, after the opaque scene
+#ifdef RW_VULKAN
+    rw::Raster* pRaster = rwsoft::sceneDistance();
+#else
+    rw::Raster* pRaster = rwsoft::sceneDepth();
+#endif
+    if (!pRaster)
+        return false;
+    s_pSoftDistance->raster = pRaster;
+
+    rwsoft::im3dOverrideShader = s_pSoftShader;
+    rwsoft::setTexture(1, s_pSoftDistance);
+    return true;
+}
+
+static void FxSoftEnd()
+{
+    rwsoft::im3dOverrideShader = NULL;
+    rwsoft::setTexture(1, NULL);
+}
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 rw::RWDEVICE::Im3DVertex* g_pVertex3d;
@@ -53,6 +137,7 @@ void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, fl
     g_pVertex3d->setX(x1);
     g_pVertex3d->setY(y1);
     g_pVertex3d->setZ(z1);
+    g_pVertex3d->setNormalX(s_softDepth);
     g_pVertex3d->setColor(r1, g1, b1, a1);
     g_pVertex3d++;
     g_numVertices++;
@@ -60,6 +145,7 @@ void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, fl
     g_pVertex3d->setX(x2);
     g_pVertex3d->setY(y2);
     g_pVertex3d->setZ(z2);
+    g_pVertex3d->setNormalX(s_softDepth);
     g_pVertex3d->setColor(r2, g2, b2, a2);
     g_pVertex3d++;
     g_numVertices++;
@@ -67,6 +153,7 @@ void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, fl
     g_pVertex3d->setX(x3);
     g_pVertex3d->setY(y3);
     g_pVertex3d->setZ(z3);
+    g_pVertex3d->setNormalX(s_softDepth);
     g_pVertex3d->setColor(r3, g3, b3, a3);
     g_pVertex3d++;
     g_numVertices++;
@@ -124,6 +211,7 @@ struct FxBatchedQuad_t
     rw::V3d topRight;
     rw::V3d bottomLeft;
     rw::RGBA colour;
+    float softDepth;
 };
 
 // a prim's list can't hold more than all the particles there are
@@ -154,6 +242,8 @@ static void RenderBatchedQuads(int32 numQuads)
             FxBatchedQuad_t* quad = &s_batchedQuads[i];
             if (quad->raster != rasters[r])
                 continue;
+
+            s_softDepth = quad->softDepth;
 
             RenderAddTri(quad->topLeft.x, quad->topLeft.y, quad->topLeft.z, quad->bottomRight.x, quad->bottomRight.y, quad->bottomRight.z, quad->topRight.x, quad->topRight.y,
                          quad->topRight.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red,
@@ -249,6 +339,7 @@ void* FxEmitterPrt_c::operator new[](size_t nSize)
 FxEmitterBP_c::FxEmitterBP_c()
 {
     m_type = FX_PRIM_EMITTER;
+    m_isSoft = false;
 }
 
 FxEmitterBP_c::~FxEmitterBP_c() {}
@@ -373,6 +464,10 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
     // instead of a draw at each texture change
     bool batchByTexture = m_texturePtr2 && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA && g_blendFunctions[m_dstBlendId] == rw::BLENDONE;
     int32 numBatchedQuads = 0;
+
+    // soft particles, of the blends that fade with the alpha
+    bool soft = m_isSoft && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA && FxSoftBegin(camPtr);
+    s_softDepth = 0.0f;
 
     RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
 
@@ -560,6 +655,9 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / FX_PRT_MULT_SCALE);
         }
 
+        if (soft)
+            s_softDepth = CMaths::Clamp(CMaths::Max(renderInfo.size.x, renderInfo.size.y) * FX_SOFT_DEPTH_SCALE, FX_SOFT_DEPTH_MIN, FX_SOFT_DEPTH_MAX);
+
         float red = renderInfo.colour.red;
         float green = renderInfo.colour.green;
         float blue = renderInfo.colour.blue;
@@ -727,6 +825,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             quad->bottomLeft.y = prtPos.y + bottom.y + left.y;
             quad->bottomLeft.z = prtPos.z + bottom.z + left.z;
             quad->colour = renderInfo.colour;
+            quad->softDepth = s_softDepth;
 
             prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
             continue;
@@ -749,6 +848,10 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
     if (batchByTexture)
         RenderBatchedQuads(numBatchedQuads);
+
+    if (soft)
+        FxSoftEnd();
+    s_softDepth = 0.0f;
 }
 
 // The size update is Android's with brackets round the product. Each bracket is a node C2 gives a temporary, so it
@@ -1036,6 +1139,29 @@ bool FxEmitterBP_c::IsFxInfoPresent(int32 type)
     }
 
     return false;
+}
+
+// smoke, dust, fire, steam and splashes facing the camera, by their textures: not sparks, trails, glows or debris, nor
+// what lies flat or along a direction
+bool FxEmitterBP_c::CanBeSoft(FxName32_t* textureInfo, int32 version)
+{
+    if (IsFxInfoPresent(FX_INFO_TRAIL_DATA) || IsFxInfoPresent(FX_INFO_FLAT_DATA) || IsFxInfoPresent(FX_INFO_DIR_DATA) || IsFxInfoPresent(FX_INFO_HEATHAZE_DATA))
+        return false;
+
+    int32 numTextures = version > 101 ? FX_NUM_PRIM_TEXTURES : 1;
+    for (int32 i = 0; i < numTextures; i++)
+    {
+        if (i > 0 && strcmp(textureInfo[i].txt, "NULL") == 0)
+            continue;
+
+        bool found = false;
+        for (int32 j = 0; j < FX_NUM_SOFT_TEXTURES && !found; j++)
+            found = rw::strncmp_ci(textureInfo[i].txt, FX_SOFT_TEXTURES[j], (int)strlen(FX_SOFT_TEXTURES[j])) == 0;
+        if (!found)
+            return false;
+    }
+
+    return true;
 }
 
 bool FxEmitterBP_c::FreePrtFromPrim(FxSystem_c* pFxSys)
