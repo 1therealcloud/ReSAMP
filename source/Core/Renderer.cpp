@@ -37,6 +37,7 @@
 #include "TimeCycle.h"
 #include "World.h"
 #include "player.h"
+#include "../Renderer/RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 struct EntityInfo
@@ -293,7 +294,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 
 void CRenderer::RenderDeferredPeds()
 {
-    ZoneScopedN("RenderDeferredPeds");
+    CRenderZone zone("RenderDeferredPeds");
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);

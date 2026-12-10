@@ -36,6 +36,7 @@
 #include "../platform/platform.h"
 #include "Coronas.h"
 #include "weather.h"
+#include "RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
@@ -400,7 +401,7 @@ void RealSkyboxRender()
     if (CTimeCycle::m_bExtraColourOn || CWeather::OldWeatherType == WEATHER_UNDERWATER || CWeather::NewWeatherType == WEATHER_UNDERWATER ||
         CWeather::ForcedWeatherType == WEATHER_UNDERWATER)
         return;
-    ZoneScopedN("RealSkyboxRender");
+    CRenderZone zone("RealSkyboxRender");
 
     bool bInCity = CWeather::WeatherRegion != WEATHERREGION_DEFAULT && CWeather::WeatherRegion != WEATHERREGION_DESERT;
     if (s_bFirstFrame)

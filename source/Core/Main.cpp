@@ -409,6 +409,9 @@ void RenderEffects()
 
     CRenderer::RenderFirstPersonVehicle();
 
+    // the scene the cars reflect next frame, not graded or blurred twice
+    CustomPipeTakeSceneCopy();
+
     CPostEffects::Render();
 }
 
@@ -640,9 +643,6 @@ void Idle(void* param)
             TheCamera.SetMotionBlurAlpha(150);
 
         TheCamera.RenderMotionBlur();
-
-        // the scene the cars reflect next frame, without the 2d
-        CustomPipeTakeSceneCopy();
 
         Render2dStuff();
     }

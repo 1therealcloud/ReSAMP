@@ -16,6 +16,7 @@
 #include "../../RwStuff/setup.h"
 
 #include <math.h>
+#include "../../Renderer/RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 // deviation: lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
@@ -98,10 +99,14 @@ static const float TESS_FADE_END = 35.0f;
 // the specular light's direction (the original's specularLight, a D3DLIGHT9)
 static float s_specularDir[4];
 
-// the screen space reflections' scene copy, librw's raster as the pipe's second texture, and what it was seen with:
-// the camera's gl view projection without its position, the position (w 1) and the sky's colours
+// the screen space reflections' scene copy, librw's raster as the pipe's second texture, its depth levels' as the
+// third, and what it was seen with: the camera's gl view projection without its position, the position (w 1) and the
+// sky's colours
 static rw::Texture* s_pSceneCopy;
+static rw::Texture* s_pSceneLevels;
 static bool s_bSceneCopyValid;
+// a car asked for it since the last copy
+static bool s_bSceneCopyWanted;
 static float s_sceneViewProj[16];
 static float s_sceneCamPos[4];
 static float s_sceneSkyTop[4];
@@ -232,12 +237,18 @@ void CustomPipeClose()
     if (s_pipeOpenCount <= 0 || --s_pipeOpenCount > 0)
         return;
 
-    // the raster is librw's
+    // the rasters are librw's
     if (s_pSceneCopy)
     {
         s_pSceneCopy->raster = NULL;
         s_pSceneCopy->destroy();
         s_pSceneCopy = NULL;
+    }
+    if (s_pSceneLevels)
+    {
+        s_pSceneLevels->raster = NULL;
+        s_pSceneLevels->destroy();
+        s_pSceneLevels = NULL;
     }
     s_bSceneCopyValid = false;
 
@@ -439,6 +450,7 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
             rwpipe::setUniform(u_pipeSsrCamPos, s_sceneCamPos);
             rwpipe::setUniform(u_pipeSkyTop, s_sceneSkyTop);
             rwpipe::setUniform(u_pipeSkyBottom, s_sceneSkyBottom);
+            rwpipe::setTexture(2, s_pSceneLevels);
         }
         if (params.envMode == PIPE_ENV_RT)
         {
@@ -480,6 +492,8 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
 
         if (params.envMode != PIPE_ENV_NONE)
             rwpipe::setTexture(1, NULL);
+        if (params.envMode == PIPE_ENV_SSR)
+            rwpipe::setTexture(2, NULL);
     }
 
     rwpipe::teardownVertexInput(pHeader);
@@ -509,7 +523,12 @@ void CustomPipeTakeSceneCopy()
     rw::Camera* pCamera = rw::engine->currentCamera;
     if (CustomPipeGetReflectionMode() != 1 || pCamera == NULL || pCamera != Scene.camera)
         return;
-    ZoneScopedN("CustomPipeTakeSceneCopy");
+    // optimisation: none when no car was drawn to reflect it this frame, one coming into view has its env map a frame
+    const bool bWanted = s_bSceneCopyWanted;
+    s_bSceneCopyWanted = false;
+    if (!bWanted)
+        return;
+    CRenderZone zone("CustomPipeTakeSceneCopy");
 
     rw::Raster* pRaster = rw::vk::sceneCopy();
     if (!s_pSceneCopy && pRaster)
@@ -525,6 +544,17 @@ void CustomPipeTakeSceneCopy()
         s_pSceneCopy->raster = pRaster;
     if (!pRaster)
         return;
+    // fetched, not filtered
+    if (!s_pSceneLevels)
+    {
+        s_pSceneLevels = rw::Texture::create(NULL);
+        if (!s_pSceneLevels)
+            return;
+        s_pSceneLevels->setFilter(rw::Texture::NEAREST);
+        s_pSceneLevels->setAddressU(rw::Texture::CLAMP);
+        s_pSceneLevels->setAddressV(rw::Texture::CLAMP);
+    }
+    s_pSceneLevels->raster = rw::vk::sceneCopyLevels();
 
     // the world relative to the camera to its gl clip space, as the shader's u_proj * u_view without the position
     const float* proj = (const float*)&pCamera->devProj;
@@ -561,7 +591,10 @@ void CustomPipeTakeSceneCopy()
 rw::Texture* CustomPipeGetSceneCopy()
 {
     // other cameras (the mirrors', the model previews') don't see what the copy saw
-    if (!s_bSceneCopyValid || rw::engine->currentCamera != Scene.camera || CustomPipeGetReflectionMode() != 1)
+    if (rw::engine->currentCamera != Scene.camera || CustomPipeGetReflectionMode() != 1)
+        return NULL;
+    s_bSceneCopyWanted = true;
+    if (!s_bSceneCopyValid)
         return NULL;
     return s_pSceneCopy;
 }

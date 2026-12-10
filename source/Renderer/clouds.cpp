@@ -25,6 +25,7 @@
 #include "specialfx.h"
 #include "weather.h"
 #include "zonecull.h"
+#include "RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 #include <string.h>
@@ -454,7 +455,7 @@ static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
     rwsky::Shader* pShader = GetSkyAtmosphereShader();
     if (pShader == NULL)
         return;
-    ZoneScopedN("RenderSkyAtmosphere");
+    CRenderZone zone("RenderSkyAtmosphere");
 
     CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     vecToSun.Normalise();

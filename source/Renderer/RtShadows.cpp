@@ -31,6 +31,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
+#include "RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 // entities further than this from the camera cast no shadow
@@ -875,7 +876,7 @@ void RtShadowsBuild()
 void RtShadowsRender()
 {
 #ifdef RW_VULKAN
-    ZoneScopedN("RtShadowsRender");
+    CRenderZone zone("RtShadowsRender");
     if (s_bRenderedOnWater)
     {
         s_bRenderedOnWater = false;
@@ -910,7 +911,7 @@ void RtReflectionsRenderWet()
 #ifdef RW_VULKAN
     if (!IsRtWetActive())
         return;
-    ZoneScopedN("RtReflectionsRenderWet");
+    CRenderZone zone("RtReflectionsRenderWet");
     float fRipples = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0 ? CWeather::Rain * CExtraSettings::GetMultiplier(EXTRA_MULT_RAIN_RIPPLES) : 0.0f;
     // only what's drawn, WetRoads itself drives the handling
     float fWet = CWeather::WetRoads * CExtraSettings::GetMultiplier(EXTRA_MULT_WET_REFLECTIONS);
@@ -934,7 +935,7 @@ bool RtShadowsBeginWater()
 void RtShadowsEndWater()
 {
 #ifdef RW_VULKAN
-    ZoneScopedN("RtShadowsRender");
+    CRenderZone zone("RtShadowsRender");
     rw::vk::rtRenderShadows();
     rw::vk::restoreDepth();
     s_bRenderedOnWater = true;

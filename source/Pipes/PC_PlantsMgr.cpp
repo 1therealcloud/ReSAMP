@@ -26,6 +26,7 @@
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include "MBR/CustomBuildingDNPipeline.h"
 #include "PC_GrassRenderer.h"
+#include "../Renderer/RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 uint16 CPlantMgr::m_scanCode = 0;
@@ -221,7 +222,7 @@ void CPlantMgr::Render()
 {
     if (g_fx.GetFxQuality() == FX_QUALITY_LOW || !CExtraSettings::Get(EXTRA_SETTING_GRASS))
         return;
-    ZoneScopedN("PlantMgrRender");
+    CRenderZone zone("PlantMgrRender");
 
     // deviation: the alpha test is put back as it was, not left at greater-equal 0
     const uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);

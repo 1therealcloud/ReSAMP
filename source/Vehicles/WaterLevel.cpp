@@ -34,6 +34,7 @@
 
 #include "../Core/ModelIds.h"
 #include "handlingMgr.h"
+#include "../Renderer/RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 // the water block a world coordinate is in, from -3000 in blocks of 500
@@ -1206,7 +1207,7 @@ void CWaterLevel::RenderWater()
 {
     if (!CGame::CanSeeWaterFromCurrArea())
         return;
-    ZoneScopedN("RenderWater");
+    CRenderZone zone("RenderWater");
 
     SetCameraRange();
 

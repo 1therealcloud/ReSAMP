@@ -27,10 +27,11 @@ layout(location = 4) in float v_fog;
 layout(location = 5) in vec3 v_worldPos;
 layout(location = 6) in vec3 v_worldNormal;
 
-// the screen space reflections (env mode 4): tex1 is the last frame's scene, its alpha each pixel's depth along that
-// camera's view, its levels above the nearest and farthest depth (r, g) under each texel (rw::vk::sceneCopy). the
-// reflected ray is traced in the copy's pixels through the levels: a cell it passes all in front of or far behind is
-// skipped whole and the next is a level up, the others are gone into a level down
+// the screen space reflections (env mode 4): tex1 is the last frame's scene, tex2's first level each pixel's depth
+// along that camera's view (r, g), its levels above the nearest and farthest depth (r, g) under each texel
+// (rw::vk::sceneCopy). the reflected ray is traced in the copy's pixels through the levels: a cell it passes all in
+// front of or far behind is skipped whole and the next is a level up, the others are gone into a level down
+layout(set = 1, binding = 2) uniform sampler2D tex2;
 // optimisation: most rays end in about 20, the few left are misses
 const int SSR_MAX_ITERATIONS = 48;
 // how far behind what was seen the ray may be and still hit it: this, and this much of its depth
@@ -124,7 +125,7 @@ SsrReflect(vec3 P, vec3 N, vec3 R)
 	vec2 invD = 1.0/d;
 	vec2 dirStep = step(0.0, d);
 	float nudge = SSR_NUDGE/len;
-	int maxLevel = textureQueryLevels(tex1) - 1;
+	int maxLevel = textureQueryLevels(tex2) - 1;
 	// from past the start's own pixel
 	vec2 ub0 = (floor(s0) + dirStep - s0)*invD;
 	float u = min(ub0.x, ub0.y) + nudge;
@@ -140,7 +141,7 @@ SsrReflect(vec3 P, vec3 N, vec3 R)
 		float uExit = min(min(ub.x, ub.y), 1.0);
 		// the levels' last texels take the pixels left over
 		ivec2 texel = clamp(ivec2(cell), ivec2(0), max(isize >> level, ivec2(1)) - 1);
-		vec2 range = level == 0 ? texelFetch(tex1, texel, 0).aa : texelFetch(tex1, texel, level).rg;
+		vec2 range = texelFetch(tex2, texel, level).rg;
 		float kA = k0 + dk*u;
 		float kB = k0 + dk*uExit;
 		float kNear = 1.0/range.x;
@@ -173,7 +174,7 @@ SsrReflect(vec3 P, vec3 N, vec3 R)
 	// the sky it goes off to, if the copy saw it at the ray's far end
 	if(u >= 1.0 && cut >= 1.0 && cd.w > 0.0){
 		vec2 end = s0 + d;
-		if(texelFetch(tex1, clamp(ivec2(end), ivec2(0), isize - 1), 0).a >= SSR_FAR)
+		if(texelFetch(tex2, clamp(ivec2(end), ivec2(0), isize - 1), 0).r >= SSR_FAR)
 			return SsrHit(end, size, miss);
 	}
 	return miss;

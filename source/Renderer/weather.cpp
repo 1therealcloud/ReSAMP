@@ -29,6 +29,7 @@
 #include "pointlights.h"
 #include "specialfx.h"
 #include "zonecull.h"
+#include "RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 
@@ -832,7 +833,7 @@ static void SpawnRainLitStreak(CRainLitStreak& streak, const CRainLight& rain)
 // rain's, 0 to 1
 static void RenderRainLitStreaks(float fStrength)
 {
-    ZoneScopedN("RenderRainLitStreaks");
+    CRenderZone zone("RenderRainLitStreaks");
     float fStep = CTimer::GetTimeStepInSeconds();
     CVector vecFall = CWeather::WindDir * (CWeather::Wind * RAIN_LIT_WIND_SPEED) - CVector(0.0f, 0.0f, RAIN_LIT_FALL_SPEED);
     CVector vecTail = vecFall;
@@ -1054,7 +1055,7 @@ void CWeather::RenderRainStreaks()
 
     if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain() || UnderWaterness > 0.0f || CGame::currArea != AREA_MAIN_MAP || TheCamera.GetPosition().z > WEATHER_NO_RAIN_HEIGHT)
         return;
-    ZoneScopedN("RenderRainStreaks");
+    CRenderZone zone("RenderRainStreaks");
 
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;

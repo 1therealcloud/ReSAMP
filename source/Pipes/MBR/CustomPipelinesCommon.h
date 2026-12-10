@@ -98,7 +98,7 @@ bool CustomPipeGetWindParams(rw::Atomic* pAtomic, const rw::V3d& camPos, float* 
 // the material's matfx environment map texture
 rw::Texture* GetFXMatEnvTexture(rw::Material* pMaterial);
 // screen space reflections: the scene's copy that the next frame reflects, once a frame after the world and its
-// effects are drawn and before the 2d (Idle), with reflections on
+// effects are drawn and before the post effects (RenderEffects), with reflections on
 void CustomPipeTakeSceneCopy();
 // the scene's copy the current camera can reflect, NULL with reflections off or without one
 rw::Texture* CustomPipeGetSceneCopy();

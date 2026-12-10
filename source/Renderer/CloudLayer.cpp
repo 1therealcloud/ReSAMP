@@ -7,6 +7,7 @@
 #include "../Renderer/Weather.h"
 #include "../RwStuff/setup.h"
 #include <math.h>
+#include "RenderZone.h"
 #include <tracy/Tracy.hpp>
 
 // the layer's height and thickness
@@ -74,7 +75,7 @@ void CloudLayerRender()
 #ifdef RW_VULKAN
     if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea())
         return;
-    ZoneScopedN("CloudLayerRender");
+    CRenderZone zone("CloudLayerRender");
 
     float fSeconds = CTimer::GetTimeStep() / 50.0f * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SPEED);
     // the still air's drift north east, the wind's along it
@@ -133,7 +134,7 @@ void CloudLayerRenderOverScene()
 #ifdef RW_VULKAN
     if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea() || IsCameraUnderLayer())
         return;
-    ZoneScopedN("CloudLayerRenderOverScene");
+    CRenderZone zone("CloudLayerRenderOverScene");
     rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);
 #endif
 }
