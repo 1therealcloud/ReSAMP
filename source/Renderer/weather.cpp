@@ -687,7 +687,7 @@ static void AddNearRainSplashes()
 
     FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
     rw::V3d zeroVec = {0.0f, 0.0f, 0.0f};
-    int32 nTests = (int32)(CWeather::Rain * RAIN_FX_SPLASH_TESTS + 0.5f);
+    int32 nTests = (int32)(CWeather::Rain * RAIN_FX_SPLASH_TESTS * CExtraSettings::GetMultiplier(EXTRA_MULT_RAIN_SPLASHES) + 0.5f);
     for (int32 i = 0; i < nTests; i++)
     {
         float fAngle = CGeneral::GetRandomNumberInRange(-RAIN_FX_SPLASH_VIEW_ANGLE, RAIN_FX_SPLASH_VIEW_ANGLE);

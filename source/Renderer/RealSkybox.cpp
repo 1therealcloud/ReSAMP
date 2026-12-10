@@ -444,8 +444,8 @@ void RealSkyboxRender()
         fOldAlpha = Clamp01(fOldAlpha + fNewAlpha);
 
     // the new weather's turns slower so the two don't move as one
-    float fCloudsTurn = s_ini.fCloudsRotationSpeed * 0.5f * fFrames;
-    float fStarsTurn = s_ini.fStarsRotationSpeed * 0.5f * fFrames;
+    float fCloudsTurn = s_ini.fCloudsRotationSpeed * 0.5f * fFrames * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SPEED);
+    float fStarsTurn = s_ini.fStarsRotationSpeed * 0.5f * fFrames * CExtraSettings::GetMultiplier(EXTRA_MULT_STARS_SPEED);
     if (pOld)
         pOld->fRotation = fmodf(pOld->fRotation + fCloudsTurn, 360.0f);
     if (pNew && bNewDifferent)
@@ -458,6 +458,7 @@ void RealSkyboxRender()
     if (fDayNight != 0.0f && s_fCity != 0.0f)
         fLight -= fDayNight / 12.0f * (1.0f - s_fCity);
     fLight *= CMaths::Max(1.0f - fDayNight, s_ini.fCloudsNightDarkLimit);
+    fLight *= CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_BRIGHTNESS);
     fLight = Clamp01(CMaths::Max(fLight, s_ini.fCloudsMinBrightness));
 
     // sunrise orange, and the city's lights at night
@@ -473,7 +474,7 @@ void RealSkyboxRender()
         if (HasNoSunrise(newWeather))
             fSunrise -= fNewAlpha;
         if (fSunrise > 0.0f)
-            fSunrise = fSunrise * s_ini.fCloudsMultSunrise + fabsf(1.0f - fSunZ) * fSunZ;
+            fSunrise = fSunrise * s_ini.fCloudsMultSunrise * CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_SUNSET) + fabsf(1.0f - fSunZ) * fSunZ;
         else
             fSunrise = 0.0f;
     }

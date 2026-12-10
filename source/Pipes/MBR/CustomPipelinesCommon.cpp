@@ -290,7 +290,7 @@ void CustomPipeUpdateWind()
 static void GetWindParams(rw::Atomic* pAtomic, const rw::V3d* pCamPos, float* pParams)
 {
     const rw::V3d& pos = pAtomic->getFrame()->getLTM()->pos;
-    float strength = 2.0f + 1.5f * CWeather::Wind;
+    float strength = (2.0f + 1.5f * CWeather::Wind) * CExtraSettings::GetMultiplier(EXTRA_MULT_VEGETATION_SWAY);
     if (pCamPos)
     {
         const rw::V3d& cam = *pCamPos;
@@ -587,7 +587,7 @@ void CustomPipeTraceGlass(rw::Atomic* pAtomic, CPipeMeshParams* pParams, float f
     if (sqrtf(dist.x * dist.x + dist.y * dist.y + dist.z * dist.z) - pSphere->radius >= RT_GLASS_RANGE)
         return;
     pParams->envMode = PIPE_ENV_RT;
-    pParams->rtStrength = MIN(fShininess * RT_GLASS_STRENGTH, 1.0f);
+    pParams->rtStrength = MIN(fShininess * RT_GLASS_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_GLASS_REFLECTIONS), 1.0f);
     pParams->rtF0 = RT_GLASS_F0 + RT_GLASS_F0_SHININESS * fShininess;
     pParams->rtFade[0] = RT_GLASS_FADE_START;
     pParams->rtFade[1] = RT_GLASS_RANGE;

@@ -6,6 +6,7 @@
 #include "../platform/platform.h"
 #include "../win/osw.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -34,6 +35,43 @@ static const struct
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
 
+static const char* const EXTRA_MULT_SECTION = "tuning";
+
+static const struct
+{
+    const char* pKey;
+    float fMin;
+    float fMax;
+} aMultiplierInfo[NUM_EXTRA_MULTIPLIERS] = {
+    {"cloudspeed", 0.0f, 5.0f},
+    {"cloudcoverage", 0.0f, 2.0f},
+    {"cloudshadows", 0.0f, 2.0f},
+    {"starsspeed", 0.0f, 5.0f},
+    {"skybrightness", 0.5f, 2.0f},
+    {"skysunset", 0.0f, 2.0f},
+    {"sunhalo", 0.0f, 2.0f},
+    {"horizonglow", 0.0f, 2.0f},
+    {"shadowdarkness", 0.0f, 2.0f},
+    {"shadowsoftness", 0.0f, 3.0f},
+    {"sunshafts", 0.0f, 3.0f},
+    {"aostrength", 0.0f, 1.5f},
+    {"aoradius", 0.5f, 2.0f},
+    {"skyocclusion", 0.0f, 2.0f},
+    // capped: brighter lamps and headlights at night show players more
+    {"lightbrightness", 0.0f, 1.5f},
+    {"lightglow", 0.0f, 3.0f},
+    {"wetreflections", 0.0f, 2.0f},
+    {"glassreflections", 0.0f, 2.0f},
+    {"rainripples", 0.0f, 2.0f},
+    {"rainsplashes", 0.0f, 3.0f},
+    {"vegetationsway", 0.0f, 3.0f},
+    // capped: more would brighten the night past what's tuned
+    {"eyestrength", 0.0f, 1.0f},
+    {"eyespeed", 0.25f, 4.0f},
+};
+
+static float s_afMultipliers[NUM_EXTRA_MULTIPLIERS];
+
 static void GetPath(char* pPath, size_t size)
 {
     snprintf(pPath, size, "%s" PLAT_PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, InitUserDirectories());
@@ -41,6 +79,8 @@ static void GetPath(char* pPath, size_t size)
 
 void CExtraSettings::Load()
 {
+    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
+        s_afMultipliers[i] = 1.0f;
     char path[PLAT_MAX_PATH * 2];
     GetPath(path, sizeof(path));
 
@@ -64,6 +104,17 @@ void CExtraSettings::Load()
         if (pOld && *pOld == "1")
             s_aValues[EXTRA_SETTING_AO] = s_aValues[EXTRA_SETTING_RAY_TRACING] != 0 ? AO_MODE_RTAO : AO_MODE_SSAO;
     }
+    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
+    {
+        s_afMultipliers[i] = 1.0f;
+        const std::string* pValue = ini.Get(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey);
+        if (!pValue)
+            continue;
+        char* pEnd;
+        float value = strtof(pValue->c_str(), &pEnd);
+        if (pEnd != pValue->c_str() && *pEnd == '\0' && isfinite(value) && value >= aMultiplierInfo[i].fMin && value <= aMultiplierInfo[i].fMax)
+            s_afMultipliers[i] = value;
+    }
 }
 
 void CExtraSettings::Save()
@@ -78,6 +129,12 @@ void CExtraSettings::Save()
         char value[16];
         snprintf(value, sizeof(value), "%d", s_aValues[i]);
         ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, value);
+    }
+    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
+    {
+        char value[16];
+        snprintf(value, sizeof(value), "%.2f", s_afMultipliers[i]);
+        ini.Set(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey, value);
     }
     ini.Save(path);
 }
@@ -189,5 +246,29 @@ void CExtraSettings::Reset()
 {
     for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
         s_aValues[i] = aSettingInfo[i].defaultValue;
+    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
+        s_afMultipliers[i] = 1.0f;
     Save();
+}
+
+float CExtraSettings::GetMultiplier(int32 multiplier)
+{
+    return s_afMultipliers[multiplier];
+}
+
+void CExtraSettings::GetMultiplierRange(int32 multiplier, float* pMin, float* pMax)
+{
+    *pMin = aMultiplierInfo[multiplier].fMin;
+    *pMax = aMultiplierInfo[multiplier].fMax;
+}
+
+void CExtraSettings::SetMultiplier(int32 multiplier, float value, bool bSave)
+{
+    if (!isfinite(value))
+        return;
+    value = roundf(value * 100.0f) / 100.0f;
+    value = value < aMultiplierInfo[multiplier].fMin ? aMultiplierInfo[multiplier].fMin : value > aMultiplierInfo[multiplier].fMax ? aMultiplierInfo[multiplier].fMax : value;
+    s_afMultipliers[multiplier] = value;
+    if (bSave)
+        Save();
 }

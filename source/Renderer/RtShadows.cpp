@@ -429,6 +429,11 @@ static bool CanReachView(const CVector& vecCentre, float fRadius, const CVector&
     return true;
 }
 
+static float GetAoRadius()
+{
+    return RT_AO_RADIUS * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_RADIUS);
+}
+
 // the traced shadows fall only on what's drawn within the casters' range, the occlusion only near the caster
 static bool CanShadowView(const CVector& vecCentre, float fRadius)
 {
@@ -436,7 +441,7 @@ static bool CanShadowView(const CVector& vecCentre, float fRadius)
         return true;
     if (s_bLights && CanReachView(vecCentre, fRadius + RT_LIGHT_CASTER_MARGIN, CVector(0.0f, 0.0f, 0.0f), RT_LIGHT_CASTER_RANGE))
         return true;
-    return s_bAo && CanReachView(vecCentre, fRadius + RT_AO_RADIUS, CVector(0.0f, 0.0f, 0.0f), RT_AO_RANGE);
+    return s_bAo && CanReachView(vecCentre, fRadius + GetAoRadius(), CVector(0.0f, 0.0f, 0.0f), RT_AO_RANGE);
 }
 
 static void AddAtomic(rw::Atomic* pAtomic)
@@ -687,6 +692,7 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         aDist[i] = vecDist.Magnitude() - aAll[i].range;
     }
     float gain = RT_LIGHT_GAIN_DAY + (RT_LIGHT_GAIN_NIGHT - RT_LIGHT_GAIN_DAY) * CCustomBuildingDNPipeline::GetDNBalanceParam();
+    gain *= CExtraSettings::GetMultiplier(EXTRA_MULT_LIGHT_BRIGHTNESS);
     int32 nOut = 0;
     while (nOut < rw::vk::RT_MAX_LIGHTS && nOut < nLights)
     {
@@ -711,7 +717,7 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
 static void SetLightHaze(rw::vk::RtLight* pLights, int32 nLights, float fWeatherScatter)
 {
     float fDensity = RT_LIGHT_HAZE_CLEAR * fWeatherScatter + RT_LIGHT_HAZE_RAIN * CWeather::Rain + RT_LIGHT_HAZE_FOG * CWeather::Foggyness;
-    fDensity *= (1.0f - CWeather::UnderWaterness) * SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
+    fDensity *= CExtraSettings::GetMultiplier(EXTRA_MULT_LIGHT_GLOW) * (1.0f - CWeather::UnderWaterness) * SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
     if (CExtraSettings::Get(EXTRA_SETTING_VOLUMETRIC_LIGHTS) == 0 || CGame::currArea != AREA_MAIN_MAP)
         fDensity = 0.0f;
     const CVector& vecCam = TheCamera.GetPosition();
@@ -769,7 +775,7 @@ void RtShadowsBuild()
     // the occlusion indoors too
     s_bAo = bShadows && CExtraSettings::Get(EXTRA_SETTING_AO) == AO_MODE_RTAO;
     s_bLights = bShadows && nLights > 0;
-    s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : s_bLights ? RT_LIGHT_CASTER_RANGE : RT_AO_RANGE + RT_AO_RADIUS;
+    s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : s_bLights ? RT_LIGHT_CASTER_RANGE : RT_AO_RANGE + GetAoRadius();
     if (s_bReflections)
     {
         s_fCasterRange = MAX(s_fCasterRange, RT_REFLECT_RANGE);
@@ -833,9 +839,10 @@ void RtShadowsBuild()
     TracyPlot("rt casters", (int64_t)s_nCasters);
     TracyPlot("rt wind casters", (int64_t)s_nWindCasters);
     TracyPlot("rt culled casters", (int64_t)s_nCulledCasters);
-    rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength : 0.0f, RT_SHADOW_CASTER_RANGE);
-    rw::vk::rtSetAo(s_bAo ? RT_AO_STRENGTH : 0.0f, RT_AO_RADIUS, RT_AO_RANGE);
-    rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH : 0.0f, RT_SKY_LENGTH);
+    // librw clamps these to 1
+    rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength * CExtraSettings::GetMultiplier(EXTRA_MULT_SHADOW_DARKNESS) : 0.0f, RT_SHADOW_CASTER_RANGE);
+    rw::vk::rtSetAo(s_bAo ? RT_AO_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_STRENGTH) : 0.0f, GetAoRadius(), RT_AO_RANGE);
+    rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_OCCLUSION) : 0.0f, RT_SKY_LENGTH);
     // the sky above more than the horizon
     rw::RGBAf skyColour;
     skyColour.red = (CTimeCycle::GetSkyTopRed() * 0.7f + CTimeCycle::GetSkyBottomRed() * 0.3f) / 255.0f;
@@ -843,12 +850,13 @@ void RtShadowsBuild()
     skyColour.blue = (CTimeCycle::GetSkyTopBlue() * 0.7f + CTimeCycle::GetSkyBottomBlue() * 0.3f) / 255.0f;
     skyColour.alpha = 1.0f;
     rw::vk::rtSetSkyTint(&skyColour, s_bSun ? RT_SKY_TINT : 0.0f);
-    rw::vk::rtSetSoftness(RT_SUN_SOFTNESS, RT_LIGHT_SIZE);
+    float fSoftness = CExtraSettings::GetMultiplier(EXTRA_MULT_SHADOW_SOFTNESS);
+    rw::vk::rtSetSoftness(RT_SUN_SOFTNESS * fSoftness, RT_LIGHT_SIZE * fSoftness);
     // the sun's core colour, as bright as its shadows are strong, by the weather and the sun's height
     float fWeatherScatter = GetScatterWeather(CWeather::OldWeatherType) * (1.0f - CWeather::InterpolationValue) +
                             GetScatterWeather(CWeather::NewWeatherType) * CWeather::InterpolationValue;
     float fLowSun = 1.0f - MIN(vecToSun.z / RT_SCATTER_LOW_SUN_HEIGHT, 1.0f);
-    float fScatter = s_bSun && vecToSun.z > 0.0f ? RT_SCATTER_BRIGHTNESS * light * fWeatherScatter * (1.0f + RT_SCATTER_LOW_SUN * fLowSun * fLowSun) : 0.0f;
+    float fScatter = s_bSun && vecToSun.z > 0.0f ? RT_SCATTER_BRIGHTNESS * CExtraSettings::GetMultiplier(EXTRA_MULT_SUN_SHAFTS) * light * fWeatherScatter * (1.0f + RT_SCATTER_LOW_SUN * fLowSun * fLowSun) : 0.0f;
     rw::RGBAf sunColour;
     sunColour.red = CTimeCycle::GetSunCoreRed() / 255.0f * fScatter;
     sunColour.green = CTimeCycle::GetSunCoreGreen() / 255.0f * fScatter;
@@ -873,7 +881,8 @@ void RtShadowsRender()
     // screen space occlusion, before the traced shadows, none in a mirror's pass
     int32 nAo = CExtraSettings::Get(EXTRA_SETTING_AO);
     if ((nAo == AO_MODE_SSAO || nAo == AO_MODE_GTAO) && !CMirrors::bRenderingReflection)
-        rw::vk::ssaoRender(nAo == AO_MODE_GTAO ? rw::vk::SSAO_GTAO : rw::vk::SSAO_SIMPLE, SSAO_STRENGTH, SSAO_RADIUS, SSAO_RANGE);
+        rw::vk::ssaoRender(nAo == AO_MODE_GTAO ? rw::vk::SSAO_GTAO : rw::vk::SSAO_SIMPLE, SSAO_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_STRENGTH),
+                           SSAO_RADIUS * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_RADIUS), SSAO_RANGE);
     if (!AreRtShadowsEnabled())
         return;
     if (!(s_bSun || s_bAo || s_bLights))
@@ -899,8 +908,10 @@ void RtReflectionsRenderWet()
     if (!IsRtWetActive())
         return;
     ZoneScopedN("RtReflectionsRenderWet");
-    float fRipples = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0 ? CWeather::Rain : 0.0f;
-    rw::vk::rtRenderWet(CWeather::WetRoads, fRipples, (CTimer::GetTimeInMilliseconds() % RT_RIPPLE_TIME_WRAP) / 1000.0f);
+    float fRipples = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0 ? CWeather::Rain * CExtraSettings::GetMultiplier(EXTRA_MULT_RAIN_RIPPLES) : 0.0f;
+    // only what's drawn, WetRoads itself drives the handling
+    float fWet = CWeather::WetRoads * CExtraSettings::GetMultiplier(EXTRA_MULT_WET_REFLECTIONS);
+    rw::vk::rtRenderWet(CMaths::Min(fWet, 1.0f), CMaths::Min(fRipples, 1.0f), (CTimer::GetTimeInMilliseconds() % RT_RIPPLE_TIME_WRAP) / 1000.0f);
 #endif
 }
 

@@ -40,6 +40,35 @@ enum eSkyMode
     SKY_REAL_SKYBOX, // needs the mod's files
 };
 
+// fine tuning sliders, 1 is the default look
+enum eExtraMultiplier
+{
+    EXTRA_MULT_CLOUD_SPEED,
+    EXTRA_MULT_CLOUD_COVERAGE,
+    EXTRA_MULT_CLOUD_SHADOWS,
+    EXTRA_MULT_STARS_SPEED,
+    EXTRA_MULT_SKY_BRIGHTNESS,
+    EXTRA_MULT_SKY_SUNSET,
+    EXTRA_MULT_SUN_HALO,
+    EXTRA_MULT_HORIZON_GLOW,
+    EXTRA_MULT_SHADOW_DARKNESS,
+    EXTRA_MULT_SHADOW_SOFTNESS,
+    EXTRA_MULT_SUN_SHAFTS,
+    EXTRA_MULT_AO_STRENGTH,
+    EXTRA_MULT_AO_RADIUS,
+    EXTRA_MULT_SKY_OCCLUSION,
+    EXTRA_MULT_LIGHT_BRIGHTNESS,
+    EXTRA_MULT_LIGHT_GLOW,
+    EXTRA_MULT_WET_REFLECTIONS,
+    EXTRA_MULT_GLASS_REFLECTIONS,
+    EXTRA_MULT_RAIN_RIPPLES,
+    EXTRA_MULT_RAIN_SPLASHES,
+    EXTRA_MULT_VEGETATION_SWAY,
+    EXTRA_MULT_EYE_STRENGTH,
+    EXTRA_MULT_EYE_SPEED,
+    NUM_EXTRA_MULTIPLIERS,
+};
+
 class CExtraSettings
 {
 public:
@@ -60,4 +89,9 @@ public:
     static void Set(int32 setting, int32 value);
     // all of them back to their defaults, saved
     static void Reset();
+
+    static float GetMultiplier(int32 multiplier);
+    static void GetMultiplierRange(int32 multiplier, float* pMin, float* pMax);
+    // clamped. no save while a slider's dragged, the file would be written every frame
+    static void SetMultiplier(int32 multiplier, float value, bool bSave);
 };

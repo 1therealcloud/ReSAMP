@@ -76,7 +76,7 @@ void CloudLayerRender()
         return;
     ZoneScopedN("CloudLayerRender");
 
-    float fSeconds = CTimer::GetTimeStep() / 50.0f;
+    float fSeconds = CTimer::GetTimeStep() / 50.0f * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SPEED);
     // the still air's drift north east, the wind's along it
     s_fDriftX += (CLOUD_DRIFT_CALM * 0.7f + CWeather::WindDir.x * CLOUD_DRIFT_WIND) * fSeconds;
     s_fDriftY += (CLOUD_DRIFT_CALM * 0.7f + CWeather::WindDir.y * CLOUD_DRIFT_WIND) * fSeconds;
@@ -87,6 +87,7 @@ void CloudLayerRender()
     float fCoverage = Mix(CLOUD_COVERAGE_SUNNY, CLOUD_COVERAGE_EXTRA_SUNNY, CWeather::ExtraSunnyness);
     fCoverage = Mix(fCoverage, CLOUD_COVERAGE_CLOUDY, CWeather::CloudCoverage > 1.0f ? 1.0f : CWeather::CloudCoverage);
     fCoverage = Mix(fCoverage, CLOUD_COVERAGE_RAIN, CMaths::Max(CWeather::Rain, CWeather::Foggyness));
+    fCoverage = CMaths::Min(fCoverage * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_COVERAGE), 1.0f);
     params.coverage = fCoverage;
     params.bottom = CLOUD_BOTTOM;
     params.thickness = CLOUD_THICKNESS;
@@ -97,7 +98,8 @@ void CloudLayerRender()
     CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     float fSunZ = vecToSun.z;
     float fGlow = SmoothStep(-0.05f, 0.1f, fSunZ);
-    params.shadow = CLOUD_SHADOW * SmoothStep(0.0f, 0.15f, fSunZ) * (1.0f - SmoothStep(CLOUD_COVERAGE_CLOUDY, CLOUD_COVERAGE_RAIN, fCoverage));
+    // over 1 rtshadow.frag's shadow goes negative
+    params.shadow = CMaths::Min(CLOUD_SHADOW * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SHADOWS), 1.0f) * SmoothStep(0.0f, 0.15f, fSunZ) * (1.0f - SmoothStep(CLOUD_COVERAGE_CLOUDY, CLOUD_COVERAGE_RAIN, fCoverage));
     float fSun = SmoothStep(CLOUD_TWILIGHT_END, 0.0f, fSunZ);
     CVector vecToMoon = CLOUD_TO_MOON;
     vecToMoon.Normalise();

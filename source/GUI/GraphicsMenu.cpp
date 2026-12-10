@@ -232,6 +232,200 @@ static void DrawSetting(const sGraphicsSetting& setting)
     ImGui::PopID();
 }
 
+// a fine tuning slider, disabled where it does nothing
+struct sGraphicsMultiplier
+{
+    int32 multiplier;
+    const char* pName;
+    const char* pTooltip;
+    bool (*pIsActive)();
+    const char* pInactive;
+};
+
+static bool IsSkyMoving()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_CLOUDS) != SKY_DEFAULT;
+}
+
+static bool IsVolumetricSky()
+{
+    int32 sky = CExtraSettings::Get(EXTRA_SETTING_CLOUDS);
+    return sky == SKY_VOLUMETRIC_LOW || sky == SKY_VOLUMETRIC_HIGH;
+}
+
+static bool IsCloudShadowOn()
+{
+    return IsVolumetricSky() && CExtraSettings::Get(EXTRA_SETTING_RAY_TRACING) != 0;
+}
+
+static bool IsSkyboxOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_REAL_SKYBOX;
+}
+
+static bool IsAlwaysOn()
+{
+    return true;
+}
+
+static bool IsRayTracingOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_RAY_TRACING) != 0;
+}
+
+static bool IsAoOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_AO) != AO_MODE_OFF;
+}
+
+static bool IsRtaoOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_AO) == AO_MODE_RTAO;
+}
+
+static bool IsRtLightsOn()
+{
+    return IsRayTracingOn() && CExtraSettings::Get(EXTRA_SETTING_RT_LIGHTS) != 0;
+}
+
+static bool IsLightGlowOn()
+{
+    return IsRtLightsOn() && CExtraSettings::Get(EXTRA_SETTING_VOLUMETRIC_LIGHTS) != 0;
+}
+
+static bool IsRtReflectionsOn()
+{
+    return IsRayTracingOn() && CExtraSettings::Get(EXTRA_SETTING_REFLECTIONS) == 2;
+}
+
+static bool IsRippleOn()
+{
+    return IsRtReflectionsOn() && CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0;
+}
+
+static bool IsRainEffectsOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0;
+}
+
+static bool IsEyeAdaptationOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_EYE_ADAPTATION) != 0;
+}
+
+static const char* const NEEDS_SKY = "Needs Sky set to Volumetric or Real Skybox.";
+static const char* const NEEDS_VOLUMETRIC = "Needs Sky set to Volumetric.";
+static const char* const NEEDS_SKYBOX = "Needs Sky set to Real Skybox.";
+static const char* const NEEDS_RT = "Needs Ray Tracing on.";
+
+static const sGraphicsMultiplier aSkyMultipliers[] = {
+    {EXTRA_MULT_CLOUD_SPEED, "Cloud Speed", "How fast the clouds move.", IsSkyMoving, NEEDS_SKY},
+    {EXTRA_MULT_CLOUD_COVERAGE, "Cloud Coverage", "How much of the sky the clouds cover, in every weather.", IsVolumetricSky, NEEDS_VOLUMETRIC},
+    {EXTRA_MULT_CLOUD_SHADOWS, "Cloud Shadows", "How dark the clouds' shadows on the ground are.", IsCloudShadowOn,
+     "Needs Sky set to Volumetric and Ray Tracing on."},
+    {EXTRA_MULT_STARS_SPEED, "Star Speed", "How fast the stars turn.", IsSkyboxOn, NEEDS_SKYBOX},
+    {EXTRA_MULT_SKY_BRIGHTNESS, "Skybox Brightness", "How bright the skybox's clouds are.", IsSkyboxOn, NEEDS_SKYBOX},
+    {EXTRA_MULT_SKY_SUNSET, "Sunset Colour", "How orange the skybox's clouds get at sunrise and sunset.", IsSkyboxOn, NEEDS_SKYBOX},
+    {EXTRA_MULT_SUN_HALO, "Sun Halo", "The hazy glow around the sun.", IsAlwaysOn, NULL},
+    {EXTRA_MULT_HORIZON_GLOW, "Horizon Glow", "The low sun's glow along the horizon at sunrise and sunset.", IsAlwaysOn, NULL},
+};
+
+static const sGraphicsMultiplier aShadowMultipliers[] = {
+    {EXTRA_MULT_SHADOW_DARKNESS, "Shadow Darkness", "How dark the sun's and the moon's shadows are.", IsRayTracingOn, NEEDS_RT},
+    {EXTRA_MULT_SHADOW_SOFTNESS, "Shadow Softness", "How soft shadow edges get away from what casts them.", IsRayTracingOn, NEEDS_RT},
+    {EXTRA_MULT_SUN_SHAFTS, "Sun Shafts", "How bright the sunlight scattered in the air between shadows is.", IsRayTracingOn, NEEDS_RT},
+};
+
+static const sGraphicsMultiplier aAoMultipliers[] = {
+    {EXTRA_MULT_AO_STRENGTH, "AO Strength", "How dark corners, gaps and what's under things get.", IsAoOn, "Needs Ambient Occlusion on."},
+    {EXTRA_MULT_AO_RADIUS, "AO Radius", "How far around things the occlusion reaches. Bigger costs more.", IsAoOn,
+     "Needs Ambient Occlusion on."},
+    {EXTRA_MULT_SKY_OCCLUSION, "Sky Occlusion", "How dark it gets where the sky is hidden: under bridges, in tunnels and alleys.", IsRtaoOn,
+     "Needs Ambient Occlusion set to RTAO."},
+};
+
+static const sGraphicsMultiplier aLightMultipliers[] = {
+    {EXTRA_MULT_LIGHT_BRIGHTNESS, "Light Brightness", "How brightly street lamps, headlights and flashes light what they reach.",
+     IsRtLightsOn, "Needs Ray Traced Lights on."},
+    {EXTRA_MULT_LIGHT_GLOW, "Light Glow", "How much the lights glow in fog, rain and night air.", IsLightGlowOn,
+     "Needs Volumetric Lights on."},
+};
+
+static const sGraphicsMultiplier aWaterMultipliers[] = {
+    {EXTRA_MULT_WET_REFLECTIONS, "Wet Reflections", "How strongly wet ground reflects, and how soon it gets wet.", IsRtReflectionsOn,
+     "Needs Reflections set to Ray Traced."},
+    {EXTRA_MULT_GLASS_REFLECTIONS, "Glass Reflections", "How strongly building glass reflects the world.", IsRtReflectionsOn,
+     "Needs Reflections set to Ray Traced."},
+    {EXTRA_MULT_RAIN_RIPPLES, "Rain Ripples", "How strong the rain's rings on puddles are.", IsRippleOn,
+     "Needs Rain Effects on and Reflections set to Ray Traced."},
+    {EXTRA_MULT_RAIN_SPLASHES, "Rain Splashes", "How many splashes the rain makes near you. More costs more.", IsRainEffectsOn,
+     "Needs Rain Effects on."},
+};
+
+static const sGraphicsMultiplier aDetailMultipliers[] = {
+    {EXTRA_MULT_VEGETATION_SWAY, "Vegetation Sway", "How much trees and plants sway in the wind.", IsAlwaysOn, NULL},
+};
+
+static const sGraphicsMultiplier aEyeMultipliers[] = {
+    {EXTRA_MULT_EYE_STRENGTH, "Adaptation Strength", "How much the view brightens in the dark and dims in bright light.",
+     IsEyeAdaptationOn, "Needs Eye Adaptation on."},
+    {EXTRA_MULT_EYE_SPEED, "Adaptation Speed", "How quickly your eyes get used to dark and bright.", IsEyeAdaptationOn,
+     "Needs Eye Adaptation on."},
+};
+
+static const struct
+{
+    const char* pName;
+    const sGraphicsMultiplier* pMultipliers;
+    int32 numMultipliers;
+} aMultiplierGroups[] = {
+    {"Sky", aSkyMultipliers, (int32)IM_ARRAYSIZE(aSkyMultipliers)},
+    {"Shadows", aShadowMultipliers, (int32)IM_ARRAYSIZE(aShadowMultipliers)},
+    {"Ambient Occlusion", aAoMultipliers, (int32)IM_ARRAYSIZE(aAoMultipliers)},
+    {"Lights", aLightMultipliers, (int32)IM_ARRAYSIZE(aLightMultipliers)},
+    {"Rain and Water", aWaterMultipliers, (int32)IM_ARRAYSIZE(aWaterMultipliers)},
+    {"Detail", aDetailMultipliers, (int32)IM_ARRAYSIZE(aDetailMultipliers)},
+    {"Eye Adaptation", aEyeMultipliers, (int32)IM_ARRAYSIZE(aEyeMultipliers)},
+};
+
+static void DrawMultiplier(const sGraphicsMultiplier& entry)
+{
+    bool bActive = entry.pIsActive();
+    float fMin, fMax;
+    CExtraSettings::GetMultiplierRange(entry.multiplier, &fMin, &fMax);
+    float fValue = CExtraSettings::GetMultiplier(entry.multiplier);
+
+    ImGui::TableNextRow();
+    // apart from the settings' ids in the same table
+    ImGui::PushID(NUM_EXTRA_SETTINGS + entry.multiplier);
+    ImGui::BeginDisabled(!bActive);
+
+    ImGui::TableNextColumn();
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted(entry.pName);
+    bool bHovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+
+    ImGui::TableNextColumn();
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    if (ImGui::SliderFloat("##value", &fValue, fMin, fMax, "%.2fx", ImGuiSliderFlags_AlwaysClamp))
+        CExtraSettings::SetMultiplier(entry.multiplier, fValue, false);
+    if (ImGui::IsItemDeactivatedAfterEdit())
+        CExtraSettings::Save();
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+        CExtraSettings::SetMultiplier(entry.multiplier, 1.0f, true);
+    bHovered |= ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+
+    ImGui::EndDisabled();
+    if (bHovered)
+    {
+        if (bActive)
+            ImGui::SetTooltip("%s\nRight-click: back to 1.0. Ctrl+click: type a value.", entry.pTooltip);
+        else
+            ImGui::SetTooltip("%s\n%s", entry.pTooltip, entry.pInactive);
+    }
+    ImGui::PopID();
+}
+
 void CGraphicsMenu::Draw(bool* pbOpen)
 {
     const ImGuiIO& io = ImGui::GetIO();
@@ -259,6 +453,29 @@ void CGraphicsMenu::Draw(bool* pbOpen)
             for (int32 i = 0; i < group.numSettings; i++)
                 DrawSetting(group.pSettings[i]);
             ImGui::EndTable();
+        }
+
+        if (ImGui::CollapsingHeader("Fine Tuning"))
+        {
+            for (const auto& group : aMultiplierGroups)
+            {
+                ImGui::SeparatorText(group.pName);
+                if (!ImGui::BeginTable(group.pName, 2, ImGuiTableFlags_RowBg))
+                    continue;
+                ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch, 1.0f - GRAPHICS_MENU_VALUE_WIDTH);
+                ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch, GRAPHICS_MENU_VALUE_WIDTH);
+                for (int32 i = 0; i < group.numMultipliers; i++)
+                    DrawMultiplier(group.pMultipliers[i]);
+                ImGui::EndTable();
+            }
+            if (ImGui::Button("Reset Fine Tuning", ImVec2(-FLT_MIN, 0.0f)))
+            {
+                for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
+                    CExtraSettings::SetMultiplier(i, 1.0f, false);
+                CExtraSettings::Save();
+            }
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Every slider back to 1.0, saved.");
         }
 
         ImGui::Separator();

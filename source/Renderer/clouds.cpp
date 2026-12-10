@@ -2,6 +2,7 @@
 
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
+#include "../Core/ExtraSettings.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/TimeCycle.h"
@@ -460,8 +461,8 @@ static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
     float fDay = SkySmoothStep(SKY_TWILIGHT_END, SKY_GLOW_LOW, vecToSun.z);
     float fHaze = GetRtScatterWeather();
     float fSunBrightness = CMaths::Max(CTimeCycle::GetSunCoreRed(), CMaths::Max(CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue())) / 255.0f;
-    float fHalo = SKY_HALO * fHaze * fSunBrightness * fDay;
-    float fGlow = SKY_GLOW * (1.0f + (fHaze - 1.0f) * SKY_GLOW_HAZE) * fDay * (1.0f - SkySmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
+    float fHalo = SKY_HALO * CExtraSettings::GetMultiplier(EXTRA_MULT_SUN_HALO) * fHaze * fSunBrightness * fDay;
+    float fGlow = SKY_GLOW * CExtraSettings::GetMultiplier(EXTRA_MULT_HORIZON_GLOW) * (1.0f + (fHaze - 1.0f) * SKY_GLOW_HAZE) * fDay * (1.0f - SkySmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
     if (fHalo <= 0.0f && fGlow <= 0.0f)
         return;
 

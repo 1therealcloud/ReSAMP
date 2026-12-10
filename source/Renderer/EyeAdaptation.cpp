@@ -36,11 +36,12 @@ void EyeAdaptationRender()
     params.dt = CTimer::GetTimeStepInSeconds();
     params.darkLuminance = EYE_DARK_LUMINANCE;
     params.brightLuminance = EYE_BRIGHT_LUMINANCE;
-    params.strength = EYE_STRENGTH;
+    params.strength = EYE_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_EYE_STRENGTH);
     params.maxBrighten = EYE_MAX_BRIGHTEN;
     params.maxDarken = EYE_MAX_DARKEN;
-    params.darkTime = EYE_DARK_TIME;
-    params.brightTime = EYE_BRIGHT_TIME;
+    float fSpeed = CExtraSettings::GetMultiplier(EXTRA_MULT_EYE_SPEED);
+    params.darkTime = EYE_DARK_TIME / fSpeed;
+    params.brightTime = EYE_BRIGHT_TIME / fSpeed;
     params.reset = !s_bWasOn;
     s_bWasOn = true;
     rw::vk::eyeAdapt(&params);
