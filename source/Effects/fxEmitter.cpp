@@ -102,6 +102,8 @@ static void FxSoftEnd()
 {
     rwsoft::im3dOverrideShader = NULL;
     rwsoft::setTexture(1, NULL);
+    // the raster is librw's, lent for the draws: librw's shutdown destroys the textures left, it mustn't take it
+    s_pSoftDistance->raster = NULL;
 }
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
