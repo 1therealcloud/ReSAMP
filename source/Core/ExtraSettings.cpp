@@ -3,6 +3,7 @@
 
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Renderer/RealSkybox.h"
+#include "../RwStuff/TexDb.h"
 #include "../platform/platform.h"
 #include "../win/osw.h"
 
@@ -31,6 +32,10 @@ static const struct
     {"graphics", "raineffects", 2, 0},
     {"graphics", "tessellation", 2, 0},
     {"graphics", "eyeadaptation", 2, 0},
+    {"graphics", "texturevariation", 2, 1},
+    {"graphics", "vegetationwind", 2, 1},
+    {"graphics", "speedblur", 2, 1},
+    {"graphics", "nitroblur", 2, 1},
 };
 
 static int32 s_aValues[NUM_EXTRA_SETTINGS];
@@ -197,6 +202,8 @@ bool CExtraSettings::IsAvailable(int32 setting)
 #else
             return false;
 #endif
+        case EXTRA_SETTING_TEXTURE_VARIATION:
+            return IsTexDbLoaded();
     }
     return true;
 }

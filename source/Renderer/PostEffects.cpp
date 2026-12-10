@@ -2,6 +2,7 @@
 #include "../platform/platform.h"
 
 #include "../Core/Camera.h"
+#include "../Core/ExtraSettings.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
@@ -156,7 +157,7 @@ static float GetSpeedFXSpeedForThisFrame()
         case VEHICLE_TYPE_CAR:
         {
             CAutomobile* pCar = (CAutomobile*)pVehicle;
-            if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0f)
+            if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0f && CExtraSettings::Get(EXTRA_SETTING_NITRO_BLUR) != 0)
             {
                 float fFwdSpeed = DotProduct(pCar->m_vecMoveSpeed, pCar->GetMatrix().GetForward());
                 if (fFwdSpeed > 0.2f)
@@ -168,6 +169,8 @@ static float GetSpeedFXSpeedForThisFrame()
             break;
     }
 
+    if (CExtraSettings::Get(EXTRA_SETTING_SPEED_BLUR) == 0)
+        return 0.0f;
     return FindPlayerSpeed().Magnitude();
 }
 

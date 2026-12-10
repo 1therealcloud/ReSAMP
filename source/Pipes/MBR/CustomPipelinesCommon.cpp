@@ -315,6 +315,11 @@ static void SetWindParams(rw::Atomic* pAtomic)
     rwpipe::setUniform(u_pipeWind, params);
 }
 
+static bool IsAtomicSwaying(rw::Atomic* pAtomic)
+{
+    return CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0 && IsAtomicWindShaded(pAtomic);
+}
+
 void CustomPipeUpdateTessellation()
 {
 #ifdef RW_VULKAN
@@ -329,7 +334,7 @@ bool CustomPipeGetWindParams(rw::Atomic* pAtomic, const rw::V3d& camPos, float* 
 {
     // only CustomPipeRender sways them, the pipes CustomPipeCreate made
     const rw::ObjPipeline* pPipe = pAtomic->pipeline;
-    if (!IsAtomicWindShaded(pAtomic) || pPipe == NULL ||
+    if (!IsAtomicSwaying(pAtomic) || pPipe == NULL ||
         (pPipe->pluginID != CUSTOM_BUILDING_PIPE_ID && pPipe->pluginID != CUSTOM_BUILDING_DN_PIPE_ID &&
          pPipe->pluginID != CUSTOM_CAR_ENVMAP_PIPE_ID))
         return false;
@@ -381,7 +386,7 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     SetCameraNormalMatrix();
     rwpipe::setUniform(u_pipeSpecDir, s_specularDir);
 
-    const bool wind = IsAtomicWindShaded(pAtomic);
+    const bool wind = IsAtomicSwaying(pAtomic);
     if (wind)
         SetWindParams(pAtomic);
 
@@ -451,7 +456,7 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
 
         // the specular light is a directional, so it needs the shader with all lights
         const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
-        const bool stochastic = IsTextureStochastic(pMaterial->texture);
+        const bool stochastic = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0 && IsTextureStochastic(pMaterial->texture);
         const int32 alphaTest = rwpipe::getAlphaTest() ? 1 : 0;
 #ifdef RW_VULKAN
         if (tess)

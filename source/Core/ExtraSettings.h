@@ -19,6 +19,10 @@ enum eExtraSetting
     EXTRA_SETTING_RAIN_EFFECTS,      // the rain's splashes, ripples and lit streaks: off, on
     EXTRA_SETTING_TESSELLATION,      // the cars' and the peds' pn triangles near the camera, with tessellation: off, on
     EXTRA_SETTING_EYE_ADAPTATION,    // auto exposure: off, on
+    EXTRA_SETTING_TEXTURE_VARIATION, // stochastic sampling of models\texdb.txt's textures, with the file: off, on
+    EXTRA_SETTING_VEGETATION_WIND,   // the wind plugin's swaying of the models: off, on
+    EXTRA_SETTING_SPEED_BLUR,        // SpeedFX at the player vehicle's speed: off, on
+    EXTRA_SETTING_NITRO_BLUR,        // SpeedFX with the nos boost: off, on
     NUM_EXTRA_SETTINGS,
 };
 

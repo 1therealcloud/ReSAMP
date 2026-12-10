@@ -82,6 +82,14 @@ static const sGraphicsSetting aWeather[] = {
 static const sGraphicsSetting aDetail[] = {
     {EXTRA_SETTING_GRASS, "Grass", "Grass on the ground, swaying in the wind.", GRAPHICS_MENU_NO_DEVICE},
     {EXTRA_SETTING_TESSELLATION, "Tessellation", "Rounder cars, wheels and people up close.", GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_TEXTURE_VARIATION, "Texture Variation", "Ground, grass and rock textures without visible repeats.",
+     "Not available: needs models\\texdb.txt."},
+    {EXTRA_SETTING_VEGETATION_WIND, "Vegetation Wind", "Trees and plants sway in the wind.", GRAPHICS_MENU_NO_DEVICE},
+};
+
+static const sGraphicsSetting aCamera[] = {
+    {EXTRA_SETTING_SPEED_BLUR, "Speed Blur", "The view blurs at the edges when driving fast.", GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_NITRO_BLUR, "Nitro Blur", "The view blurs when the nitro fires.", GRAPHICS_MENU_NO_DEVICE},
 };
 
 static const sGraphicsSetting aPerformance[] = {
@@ -104,6 +112,7 @@ static const struct
     {"Reflections", aReflections, (int32)IM_ARRAYSIZE(aReflections)},
     {"Weather", aWeather, (int32)IM_ARRAYSIZE(aWeather)},
     {"Detail", aDetail, (int32)IM_ARRAYSIZE(aDetail)},
+    {"Camera", aCamera, (int32)IM_ARRAYSIZE(aCamera)},
     {"Performance", aPerformance, (int32)IM_ARRAYSIZE(aPerformance)},
 };
 
@@ -308,6 +317,11 @@ static bool IsRainEffectsOn()
     return CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0;
 }
 
+static bool IsVegetationWindOn()
+{
+    return CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;
+}
+
 static bool IsEyeAdaptationOn()
 {
     return CExtraSettings::Get(EXTRA_SETTING_EYE_ADAPTATION) != 0;
@@ -363,7 +377,8 @@ static const sGraphicsMultiplier aWaterMultipliers[] = {
 };
 
 static const sGraphicsMultiplier aDetailMultipliers[] = {
-    {EXTRA_MULT_VEGETATION_SWAY, "Vegetation Sway", "How much trees and plants sway in the wind.", IsAlwaysOn, NULL},
+    {EXTRA_MULT_VEGETATION_SWAY, "Vegetation Sway", "How much trees and plants sway in the wind.", IsVegetationWindOn,
+     "Needs Vegetation Wind on."},
 };
 
 static const sGraphicsMultiplier aEyeMultipliers[] = {

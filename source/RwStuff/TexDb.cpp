@@ -161,6 +161,11 @@ void TexDbTextureFound(rw::Texture* pTexture, const char* pName)
     *((uint8*)pTexture + gPluginOffset) = stochastic || pEntry->stochastic;
 }
 
+bool IsTexDbLoaded()
+{
+    return gPluginOffset != -1;
+}
+
 bool IsTextureStochastic(rw::Texture* pTexture)
 {
     return gPluginOffset != -1 && pTexture && *((uint8*)pTexture + gPluginOffset) != 0;

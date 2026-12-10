@@ -8,3 +8,4 @@ rw::bool32 TexDbPluginAttach();
 // marks the texture by its entry, its affiliate's and the current dictionary's sibling's
 void TexDbTextureFound(rw::Texture* pTexture, const char* pName);
 bool IsTextureStochastic(rw::Texture* pTexture);
+bool IsTexDbLoaded();
