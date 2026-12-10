@@ -6035,6 +6035,23 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
     if (!m_nVehicleFlags.bEngineOn && !bManual)
         return;
 
+    // ray traced lights: the tail lights light what's behind, brighter as brake lights, whichever way they're seen from
+    if (AreRtLightsEnabled() && !bForcedOff && (bUseRR || bUseRL))
+    {
+        bool bBrake = m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver;
+        bool bBumperGone = (GetModelIndex() == MODEL_STALLION || GetModelIndex() == MODEL_SABRE) && pCar && pCar->Damage.GetPanelStatus(REAR_BUMPER) != DT_PANEL_INTACT;
+        if ((bBrake || m_nVehicleFlags.bLightsOn || bForcedOn) && !bBumperGone)
+        {
+            CVector lightPos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_TAILLIGHTS_POSN);
+            CVector dir = -matVehicle.GetForward();
+            bool bOne = CMaths::Abs(lightPos.x) < 0.1f;
+            if (bUseRR || bOne)
+                RtShadowsAddTailLight(matVehicle * lightPos, dir, bBrake);
+            if (bUseRL && !bOne)
+                RtShadowsAddTailLight(matVehicle * CVector(-lightPos.x, lightPos.y, lightPos.z), dir, bBrake);
+        }
+    }
+
     if (m_nVehicleFlags.bLightsOn || bForcedOn || bForcedOff)
     {
         m_bLightOnFR = DoHeadLightEffect(0, matVehicle, true, bForcedOff || !bUseFR);

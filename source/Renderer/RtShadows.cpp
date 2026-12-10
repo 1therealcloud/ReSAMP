@@ -62,6 +62,14 @@ static const float RT_HEADLIGHT_RANGE = 30.0f;
 static const float RT_HEADLIGHT_SPOT_COS = 0.8f;
 static const float RT_HEADLIGHT_BRIGHTNESS = 3.0f;
 static const float RT_HEADLIGHT_OUT = 0.5f;
+// a tail light's, wider and shorter, and its colour as a brake light and as a tail light
+static const float RT_TAILLIGHT_RANGE = 7.0f;
+static const float RT_TAILLIGHT_SPOT_COS = 0.2f;
+static const float RT_TAILLIGHT_OUT = 0.3f;
+static const float RT_BRAKELIGHT_COLOUR[3] = { 1.2f, 0.04f, 0.02f };
+static const float RT_TAILLIGHT_COLOUR[3] = { 0.35f, 0.01f, 0.005f };
+// the vehicles' lights stored for a build, the nearest of them go to it
+static const int32 RT_MAX_VEHICLE_LIGHTS = 128;
 // what the lights add is a share of the pixel's lit colour, at night darker, so they're brighter by it
 static const float RT_LIGHT_GAIN_DAY = 1.5f;
 static const float RT_LIGHT_GAIN_NIGHT = 5.0f;
@@ -70,9 +78,9 @@ static const float RT_LIGHT_GAIN_NIGHT = 5.0f;
 static bool s_bSun;
 static bool s_bAo;
 static bool s_bLights;
-// the vehicles' headlights stored for the next build
-static rw::vk::RtLight s_aHeadLights[rw::vk::RT_MAX_LIGHTS];
-static int32 s_nHeadLights;
+// the vehicles' lights stored for the next build
+static rw::vk::RtLight s_aVehicleLights[RT_MAX_VEHICLE_LIGHTS];
+static int32 s_nVehicleLights;
 // how far from the camera the casters are added
 static float s_fCasterRange;
 // where the casters are added from
@@ -104,20 +112,37 @@ bool AreRtLightsEnabled()
 #endif
 }
 
+#ifdef RW_VULKAN
+// out of the body round the lamp by fOut, it would shadow its own light
+static void AddVehicleLight(const CVector& vecPos, const CVector& vecDir, float fOut, float fRange, float fSpotCos, const float* pColour)
+{
+    if (s_nVehicleLights >= RT_MAX_VEHICLE_LIGHTS)
+        return;
+    rw::vk::RtLight& light = s_aVehicleLights[s_nVehicleLights++];
+    CVector vecLight = vecPos + vecDir * fOut;
+    light.pos = *(rw::V3d*)&vecLight;
+    light.range = fRange;
+    light.dir = *(rw::V3d*)&vecDir;
+    light.spotCos = fSpotCos;
+    light.color[0] = pColour[0];
+    light.color[1] = pColour[1];
+    light.color[2] = pColour[2];
+    light.pad = 0.0f;
+}
+#endif
+
 void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir)
 {
 #ifdef RW_VULKAN
-    if (s_nHeadLights >= rw::vk::RT_MAX_LIGHTS)
-        return;
-    rw::vk::RtLight& light = s_aHeadLights[s_nHeadLights++];
-    // out of the body round the lamp, it would shadow its own light
-    CVector vecLight = vecPos + vecDir * RT_HEADLIGHT_OUT;
-    light.pos = *(rw::V3d*)&vecLight;
-    light.range = RT_HEADLIGHT_RANGE;
-    light.dir = *(rw::V3d*)&vecDir;
-    light.spotCos = RT_HEADLIGHT_SPOT_COS;
-    light.color[0] = light.color[1] = light.color[2] = RT_HEADLIGHT_BRIGHTNESS;
-    light.pad = 0.0f;
+    static const float aColour[3] = { RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS };
+    AddVehicleLight(vecPos, vecDir, RT_HEADLIGHT_OUT, RT_HEADLIGHT_RANGE, RT_HEADLIGHT_SPOT_COS, aColour);
+#endif
+}
+
+void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bBrake)
+{
+#ifdef RW_VULKAN
+    AddVehicleLight(vecPos, vecDir, RT_TAILLIGHT_OUT, RT_TAILLIGHT_RANGE, RT_TAILLIGHT_SPOT_COS, bBrake ? RT_BRAKELIGHT_COLOUR : RT_TAILLIGHT_COLOUR);
 #endif
 }
 
@@ -342,15 +367,14 @@ static float SmoothStep(float fEdge0, float fEdge1, float fValue)
 static int32 GatherLights(rw::vk::RtLight* pLights)
 {
     int32 nLights = 0;
-    static rw::vk::RtLight aAll[NUM_POINTLIGHTS + rw::vk::RT_MAX_LIGHTS];
-    for (int32 i = 0; i < s_nHeadLights; i++)
-        aAll[nLights++] = s_aHeadLights[i];
+    static rw::vk::RtLight aAll[NUM_POINTLIGHTS + RT_MAX_VEHICLE_LIGHTS];
+    for (int32 i = 0; i < s_nVehicleLights; i++)
+        aAll[nLights++] = s_aVehicleLights[i];
     for (int32 i = 0; i < CPointLights::NumLights; i++)
     {
         const CRegisteredPointLight& pl = CPointLights::aLights[i];
-        // the headlights are stored by the vehicles, a brake light has its vehicle as the casting entity
-        bool bSpot = pl.Type == CPointLights::PLTYPE_DIRECTIONAL;
-        if (pl.Type != CPointLights::PLTYPE_POINTLIGHT && !(bSpot && pl.pCastingEntity))
+        // the vehicles' head, tail and brake lights are stored by them
+        if (pl.Type != CPointLights::PLTYPE_POINTLIGHT)
             continue;
         if (pl.Red + pl.Green + pl.Blue <= 0.01f || pl.Range <= 0.0f)
             continue;
@@ -358,14 +382,14 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         light.pos = *(rw::V3d*)&pl.Coors;
         light.range = pl.Range;
         light.dir = *(rw::V3d*)&pl.Dir;
-        light.spotCos = bSpot ? 0.5f : 0.0f;
+        light.spotCos = 0.0f;
         light.color[0] = pl.Red;
         light.color[1] = pl.Green;
         light.color[2] = pl.Blue;
         light.pad = 0.0f;
     }
     // the nearest, their range taken off
-    float aDist[NUM_POINTLIGHTS + rw::vk::RT_MAX_LIGHTS];
+    float aDist[NUM_POINTLIGHTS + RT_MAX_VEHICLE_LIGHTS];
     const CVector& vecCam = TheCamera.GetPosition();
     for (int32 i = 0; i < nLights; i++)
     {
@@ -396,7 +420,7 @@ void RtShadowsBuild()
 {
     rw::vk::RtLight aLights[rw::vk::RT_MAX_LIGHTS];
     int32 nLights = AreRtLightsEnabled() ? GatherLights(aLights) : 0;
-    s_nHeadLights = 0;
+    s_nVehicleLights = 0;
     if (!AreRtShadowsEnabled())
         return;
     ZoneScopedN("RtShadowsBuild");
