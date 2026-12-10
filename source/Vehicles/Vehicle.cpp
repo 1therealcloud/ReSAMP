@@ -3467,6 +3467,12 @@ void CVehicle::AddWaterSplashParticles()
         return;
 
     CColModel* pColModel = &GetColModel();
+
+    // no rain under bridges and roofs: the original only checked the no rain zones
+    CVector roofPos = GetPosition();
+    roofPos.z += pColModel->GetBoundBoxMax().z + 0.5f;
+    if (!CWorld::GetIsLineOfSightClear(roofPos, roofPos + CVector(0.0f, 0.0f, 50.0f), true, false, false, true, false, false, false))
+        return;
     CCollisionData* pColData = pColModel->GetCollisionData();
     int32 numTr = pColData->m_nNoOfTriangles;
     for (int32 i = 0; i < numTr; i++)
