@@ -27,20 +27,23 @@ layout(location = 4) in float v_fog;
 layout(location = 5) in vec3 v_worldPos;
 layout(location = 6) in vec3 v_worldNormal;
 
-// the screen space reflections (env mode 4): tex1 is the last frame's scene, its alpha how far each pixel was from
-// the camera then (rw::vk::sceneCopy). the reflected ray is marched in the world with steps that grow, each point
-// seen from the last frame's camera, until it's behind what that camera saw there
-const int SSR_STEPS = 40;
-const float SSR_FIRST_STEP = 0.2;
-const float SSR_STEP_GROWTH = 1.2;
-const int SSR_REFINE_STEPS = 8;
-// how far behind what was seen a point may be and still hit it: this, and this much of the step
+// the screen space reflections (env mode 4): tex1 is the last frame's scene, its alpha each pixel's depth along that
+// camera's view, its levels above the nearest and farthest depth (r, g) under each texel (rw::vk::sceneCopy). the
+// reflected ray is traced in the copy's pixels through the levels: a cell it passes all in front of or far behind is
+// skipped whole and the next is a level up, the others are gone into a level down
+// optimisation: most rays end in about 20, the few left are misses
+const int SSR_MAX_ITERATIONS = 48;
+// how far behind what was seen the ray may be and still hit it: this, and this much of its depth
 const float SSR_THICKNESS = 0.25;
-const float SSR_STEP_THICKNESS = 1.5;
-// a refined hit this much of its distance behind what was seen went past an edge, the march goes on
-const float SSR_HIT_TOLERANCE = 0.03;
-// the copy's sky is 10000 away
-const float SSR_SKY = 9000.0;
+const float SSR_THICKNESS_SCALE = 0.02;
+// the rays end at this depth, short of the copy's sky (10000), or this close to the last frame's camera
+const float SSR_FAR = 9000.0;
+const float SSR_NEAR = 0.1;
+// the ray starts this far off the surface, more further away
+const float SSR_OFFSET = 0.02;
+const float SSR_OFFSET_SCALE = 0.001;
+// a step past a cell's edge, in the copy's pixels
+const float SSR_NUDGE = 0.01;
 // the hits fade out this close to the copy's edges, in uv
 const float SSR_EDGE_FADE = 0.08;
 // what reflects where the ray finds nothing: the sky's colours, darker below the horizon
@@ -56,40 +59,13 @@ const float RT_OFFSET_SCALE = 0.0005;
 // the reflected ray is kept this far above the triangle, the smooth normal may point it in
 const float RT_MIN_ELEVATION = 0.02;
 
-// the point's uv in the copy, outside 0 to 1 if it's off the screen or behind the camera
+// the clip space point in the copy's pixels
 vec2
-SsrProject(vec3 p)
+SsrPixel(vec4 clip, vec2 size)
 {
-	vec4 clip = u_pipeSsrViewProj * vec4(p - u_pipeSsrCamPos.xyz, 1.0);
-	if(clip.w <= 0.01)
-		return vec2(-1.0);
 	// gl's ndc y is up, the copy's top row is first
 	vec2 ndc = clip.xy / clip.w;
-	return vec2(0.5 + 0.5 * ndc.x, 0.5 - 0.5 * ndc.y);
-}
-
-bool
-SsrInside(vec2 uv)
-{
-	return all(greaterThanEqual(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)));
-}
-
-float
-SsrDistance(vec2 uv)
-{
-	ivec2 size = textureSize(tex1, 0);
-	return texelFetch(tex1, clamp(ivec2(uv * vec2(size)), ivec2(0), size - 1), 0).a;
-}
-
-// how far the point at t is behind what the last frame's camera saw there, negative in front
-float
-SsrBehind(vec3 P, vec3 R, float t, out vec2 uv)
-{
-	vec3 p = P + R * t;
-	uv = SsrProject(p);
-	if(!SsrInside(uv))
-		return -1.0;
-	return length(p - u_pipeSsrCamPos.xyz) - SsrDistance(uv);
+	return vec2(0.5 + 0.5*ndc.x, 0.5 - 0.5*ndc.y) * size;
 }
 
 vec3
@@ -106,50 +82,100 @@ SsrEdgeFade(vec2 uv)
 	return smoothstep(0.0, SSR_EDGE_FADE, min(e.x, e.y));
 }
 
+// the copy's colour at the pixel position, faded into the miss at its edges
 vec3
-SsrReflect(vec3 P, vec3 R)
+SsrHit(vec2 px, vec2 size, vec3 miss)
+{
+	vec2 uv = px / size;
+	return mix(miss, textureLod(tex1, uv, 0.0).rgb, SsrEdgeFade(uv));
+}
+
+// the reflection of the ray from P along R, N the surface's normal
+vec3
+SsrReflect(vec3 P, vec3 N, vec3 R)
 {
 	vec3 miss = SsrSky(R);
-	float t = 0.0;
-	float lastT = 0.0;
-	float stepLen = SSR_FIRST_STEP;
-	vec2 uv = vec2(-1.0);
-	vec2 lastUv = vec2(-1.0);
-	for(int i = 0; i < SSR_STEPS; i++){
-		t += stepLen;
-		vec3 p = P + R * t;
-		uv = SsrProject(p);
-		if(!SsrInside(uv))
-			break;
-		float behind = length(p - u_pipeSsrCamPos.xyz) - SsrDistance(uv);
-		if(behind > 0.0 && behind < SSR_THICKNESS + SSR_STEP_THICKNESS * stepLen){
-			// between the last point in front and this one
-			float a = lastT;
-			float b = t;
-			float hitBehind = behind;
-			vec2 hitUv = uv;
-			for(int j = 0; j < SSR_REFINE_STEPS; j++){
-				float m = 0.5 * (a + b);
-				vec2 muv;
-				float mb = SsrBehind(P, R, m, muv);
-				if(mb > 0.0){
-					b = m;
-					hitBehind = mb;
-					hitUv = muv;
-				}else
-					a = m;
-			}
-			// what the ray passed behind was in front of something further, not where it hits
-			if(hitBehind < SSR_THICKNESS + SSR_HIT_TOLERANCE * b)
-				return mix(miss, texture(tex1, hitUv).rgb, SsrEdgeFade(hitUv));
+	vec3 rel = P - u_pipeSsrCamPos.xyz;
+	rel += N * (SSR_OFFSET + SSR_OFFSET_SCALE * length(rel));
+	vec4 c0 = u_pipeSsrViewProj * vec4(rel, 1.0);
+	vec4 cd = u_pipeSsrViewProj * vec4(R, 0.0);
+	if(c0.w <= SSR_NEAR || c0.w >= SSR_FAR)
+		return miss;
+	// to the far depth going away from the camera, to the near one coming closer
+	float tEnd = cd.w > 0.0 ? (SSR_FAR - c0.w)/cd.w : cd.w < 0.0 ? (SSR_NEAR - c0.w)/cd.w : SSR_FAR;
+	ivec2 isize = textureSize(tex1, 0);
+	vec2 size = vec2(isize);
+	vec2 s0 = SsrPixel(c0, size);
+	if(any(lessThan(s0, vec2(0.0))) || any(greaterThanEqual(s0, size)))
+		return miss;
+	vec2 d = SsrPixel(c0 + cd*tEnd, size) - s0;
+	d = mix(d, vec2(1.0e-4), lessThan(abs(d), vec2(1.0e-4)));
+	// 1 over the depth changes linearly along the ray in the copy's pixels
+	float k0 = 1.0/c0.w;
+	float dk = 1.0/(c0.w + cd.w*tEnd) - k0;
+	// cut at the copy's edges, u goes from 0 to 1 over what's left
+	vec2 uEdge = (mix(vec2(0.0), size, greaterThan(d, vec2(0.0))) - s0)/d;
+	float cut = min(1.0, min(uEdge.x, uEdge.y));
+	d *= cut;
+	dk *= cut;
+	float len = max(abs(d.x), abs(d.y));
+	if(len < 1.0)
+		return miss;
+	vec2 invD = 1.0/d;
+	vec2 dirStep = step(0.0, d);
+	float nudge = SSR_NUDGE/len;
+	int maxLevel = textureQueryLevels(tex1) - 1;
+	// from past the start's own pixel
+	vec2 ub0 = (floor(s0) + dirStep - s0)*invD;
+	float u = min(ub0.x, ub0.y) + nudge;
+	int level = 0;
+	// the hits count once the ray's out in front of what was seen. a moving car's last surface, or the depth's
+	// precision, can have it start behind the car's own
+	bool clear = false;
+	for(int i = 0; i < SSR_MAX_ITERATIONS && u < 1.0; i++){
+		vec2 pos = s0 + d*u;
+		float cellSize = float(1 << level);
+		vec2 cell = floor(pos/cellSize);
+		vec2 ub = ((cell + dirStep)*cellSize - s0)*invD;
+		float uExit = min(min(ub.x, ub.y), 1.0);
+		// the levels' last texels take the pixels left over
+		ivec2 texel = clamp(ivec2(cell), ivec2(0), max(isize >> level, ivec2(1)) - 1);
+		vec2 range = level == 0 ? texelFetch(tex1, texel, 0).aa : texelFetch(tex1, texel, level).rg;
+		float kA = k0 + dk*u;
+		float kB = k0 + dk*uExit;
+		float kNear = 1.0/range.x;
+		float kFar = 1.0/range.y;
+		float kBehind = 1.0/(range.y*(1.0 + SSR_THICKNESS_SCALE) + SSR_THICKNESS);
+		// in front of all of the cell or behind all of it and its thickness, still behind all of it before it's clear
+		bool skip = clear ? min(kA, kB) > kNear || max(kA, kB) < kBehind : max(kA, kB) <= kFar;
+		if(skip){
+			u = uExit + nudge;
+			level = min(level + 1, maxLevel);
+			continue;
 		}
-		lastT = t;
-		lastUv = uv;
-		stepLen *= SSR_STEP_GROWTH;
+		if(level > 0){
+			// optimisation: the part before it can reach the cell's depths too
+			if(dk != 0.0 && (clear || dk > 0.0))
+				u = max(u, ((clear ? (dk < 0.0 ? kNear : kBehind) : kFar) - k0)/dk);
+			level--;
+			continue;
+		}
+		if(!clear){
+			// out in front in this pixel, the hits start past it
+			clear = true;
+			u = uExit + nudge;
+			continue;
+		}
+		// coming in front of the depth it hits where it reaches it
+		float uHit = kA > kNear ? clamp((kNear - k0)/dk, u, uExit) : u;
+		return SsrHit(s0 + d*uHit, size, miss);
 	}
-	// the sky the ray last went past, or what it would be
-	if(SsrInside(lastUv) && SsrDistance(lastUv) >= SSR_SKY)
-		return mix(miss, texture(tex1, lastUv).rgb, SsrEdgeFade(lastUv));
+	// the sky it goes off to, if the copy saw it at the ray's far end
+	if(u >= 1.0 && cut >= 1.0 && cd.w > 0.0){
+		vec2 end = s0 + d;
+		if(texelFetch(tex1, clamp(ivec2(end), ivec2(0), isize - 1), 0).a >= SSR_FAR)
+			return SsrHit(end, size, miss);
+	}
 	return miss;
 }
 
@@ -177,8 +203,9 @@ main(void)
 		float fresnel = f0 + (1.0 - f0) * pow(1.0 - clamp(-dot(V, N), 0.0, 1.0), 5.0);
 		// cut out texels (alpha near 0) don't reflect
 		float k = clamp(fresnel * u_pipeEnvFactor.r, 0.0, 1.0) * clamp(color.a * SSR_ALPHA_CUTOUT, 0.0, 1.0);
-		if(k > 0.0){
-			vec3 refl = SsrReflect(v_worldPos, R);
+		// optimisation: none of it would show in 8 bits
+		if(k >= 1.0 / 255.0){
+			vec3 refl = SsrReflect(v_worldPos, N, R);
 			// over what's blended in front of it the reflection isn't seen through: the alpha grows with it
 			float a = color.a + k - color.a * k;
 			if(a > 0.0)
