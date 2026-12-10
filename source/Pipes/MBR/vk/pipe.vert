@@ -57,7 +57,7 @@ main(void)
 	}
 	color.a = 1.0;
 #endif
-	// precise: a pn triangle's neighbour (pipe.tesc) gets the same points in another pipeline
+	// precise: a curved triangle's neighbour (pipe.tesc) gets the same points in another pipeline
 	precise vec4 Vertex = u_world * vec4(pos, 1.0);
 	gl_Position = u_proj * u_view * Vertex;
 	precise vec3 Normal = mat3(u_world) * in_normal;

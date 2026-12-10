@@ -12,7 +12,7 @@ variants = [
 	("pipe_fullLight_vert", "pipe.vert", FULLLIGHT),
 	("pipe_wind_vert", "pipe.vert", ["-DWIND"]),
 	("pipe_wind_fullLight_vert", "pipe.vert", FULLLIGHT + ["-DWIND"]),
-	# the cars' pn triangles near the camera, with the tessellation setting
+	# the cars' curved triangles near the camera, with the tessellation setting
 	("pipe_tesc", "pipe.tesc", []),
 	("pipe_tese", "pipe.tese", []),
 	("pipe_frag", "pipe.frag", []),
