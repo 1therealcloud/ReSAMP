@@ -31,6 +31,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Network/nethooks.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/Draw.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
@@ -1125,7 +1126,8 @@ void CHud::DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha)
                 rw::SetRenderState(rw::ZTESTENABLE, FALSE);
                 rw::SetRenderStatePtr(rw::TEXTURERASTER, pTexture->raster);
 
-                CSprite::RenderOneXLUSprite(x + HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f, y + HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT) * 0.5f, 1.0f,
+                // on the near plane, flying vehicle cams push it past 1.0 and the icon got depth clipped
+                CSprite::RenderOneXLUSprite(x + HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f, y + HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT) * 0.5f, CDraw::GetNearClipZ(),
                                             HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f, HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT) * 0.5f, 255, 255, 255, 255, 1.0f, 255, 0, 0);
 
                 rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
