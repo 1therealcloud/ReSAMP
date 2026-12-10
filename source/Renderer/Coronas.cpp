@@ -519,7 +519,9 @@ void CCoronas::RenderReflections()
 
                                     ReflBrightness = (Intensity * (CORONA_REFLECTION_MAX_HEIGHT - HeightAboveRoad) * CORONA_REFLECTION_BRIGHTNESS) / CORONA_REFLECTION_MAX_HEIGHT;
 
-                                    CSprite::RenderBufferedOneXLUSprite(ShinyDudeScreenR.x, ShinyDudeScreenR.y, rw::im2d::GetNearZ(), aCoronas[Index].Size * ScaleRX * 0.75f,
+                                    // at the reflection's distance: the near z is 0 on d3d and vulkan, the sprite's depth divides by it and
+                                    // it wasn't drawn
+                                    CSprite::RenderBufferedOneXLUSprite(ShinyDudeScreenR.x, ShinyDudeScreenR.y, ShinyDudeScreenR.z, aCoronas[Index].Size * ScaleRX * 0.75f,
                                                                         aCoronas[Index].Size * 2.0f * ScaleRY, (aCoronas[Index].Red * ReflBrightness) >> 8,
                                                                         (aCoronas[Index].Green * ReflBrightness) >> 8, (aCoronas[Index].Blue * ReflBrightness) >> 8, 128,
                                                                         1.0f / Scene.camera->nearPlane, 255);
