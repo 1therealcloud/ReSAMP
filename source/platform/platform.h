@@ -171,8 +171,8 @@ void PlatFree(void* memory);
 int16_t PlatGetAsyncKeyState(int vk);
 // the event loop keeps PlatGetAsyncKeyState's pressed bits
 void PlatNoteKeyPressed(int vk);
-// every key and mouse button reads as up to PlatGetAsyncKeyState while another ui (the imgui menu) has the input
-void PlatSetKeysBlocked(bool blocked);
+// keys and mouse buttons read as up in PlatGetAsyncKeyState while the imgui menu has them
+void PlatSetInputBlocked(bool keys, bool mouseButtons);
 // the sdl scancode of a virtual-key code, 0 if none
 int PlatVirtualKeyToScancode(int vk);
 // the virtual-key code of an sdl scancode, 0 if none

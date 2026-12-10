@@ -245,6 +245,8 @@ static int s_framesNotCentred;
 static rw::bool32 s_awaitClientClick;
 // the buttons pressed since the last DInput8_GetMouseState
 static SDL_MouseButtonFlags s_mouseButtonsPressed;
+// buttons held when the imgui menu closed (its close button), the game sees them only once pressed again
+static SDL_MouseButtonFlags s_mouseButtonsHeldOver;
 // the mouse was opened exclusive (directinput's DISCL_EXCLUSIVE in the original): fullscreen play
 static rw::bool32 s_mouseExclusive;
 // the mouse's movement, wheel (in WHEEL_DELTA units) since the last DInput8_GetMouseState
@@ -1702,6 +1704,7 @@ long DInput8_GetMouseState(MouseState* state)
     // sdl keeps a button down that was let go in another window, unfocused none are
     SDL_MouseButtonFlags buttons = WindowHasFocus() ? SDL_GetMouseState(NULL, NULL) | s_mouseButtonsPressed : 0;
     s_mouseButtonsPressed = 0;
+    buttons &= ~s_mouseButtonsHeldOver;
     state->rgbButtons[0] = (buttons & SDL_BUTTON_LMASK) ? PAD_DI_BUTTON_DOWN : 0;
     state->rgbButtons[1] = (buttons & SDL_BUTTON_RMASK) ? PAD_DI_BUTTON_DOWN : 0;
     state->rgbButtons[2] = (buttons & SDL_BUTTON_MMASK) ? PAD_DI_BUTTON_DOWN : 0;
@@ -2387,7 +2390,9 @@ static void WindowFocused(bool focused)
             s_soundsPaused = FALSE;
         }
         AEAudioMixer.SetMuted(false);
-        SDL_HideCursor();
+        // the imgui menu keeps its cursor
+        if (!CImGuiMenu::IsOpen())
+            SDL_HideCursor();
         RsEventHandler(rsACTIVATE, (void*)TRUE);
         ForegroundApp = TRUE;
     }
@@ -2399,6 +2404,7 @@ static void WindowFocused(bool focused)
     s_mouseDeltaY = 0.0f;
     s_mouseWheel = 0.0f;
     s_mouseButtonsPressed = 0;
+    s_mouseButtonsHeldOver = 0;
     s_deferredKeyUpCount = 0;
 
     UpdateRelativeMouse();
@@ -2588,6 +2594,8 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
             UpdateRelativeMouse();
         }
     }
+    else
+        s_mouseButtonsHeldOver &= ~SDL_BUTTON_MASK(button.button);
 
     // the window keeps the mouse through a drag out of it (SetCapture's): sdl's auto capture does it
     if (message)
@@ -2653,19 +2661,24 @@ static void FillPadInfo();
 // the imgui menu was open after the last pump
 static bool s_menuWasOpen;
 
-// the imgui menu opened or closed: what the game held is let go, and the cursor is free while it's open
+// the imgui menu opened or closed: like sa-mp's scoreboard (cursor mode 3) the game keeps the keyboard, not the mouse.
+// nothing the mouse did meanwhile carries over
 static void MenuToggled()
 {
     s_menuWasOpen = CImGuiMenu::IsOpen();
-    PlatSetKeysBlocked(s_menuWasOpen);
 
-    CPad::GetPad(0)->Clear(false, true);
-    CPad::GetPad(1)->Clear(false, true);
+    CPad::GetPad(0)->ClearMouseHistory();
     s_mouseDeltaX = 0.0f;
     s_mouseDeltaY = 0.0f;
     s_mouseWheel = 0.0f;
     s_mouseButtonsPressed = 0;
-    s_deferredKeyUpCount = 0;
+    if (s_menuWasOpen)
+        s_mouseButtonsHeldOver = 0;
+    else
+    {
+        // non-relative movement continues from where the menu left the cursor
+        s_mouseButtonsHeldOver = SDL_GetMouseState(&s_cursorX, &s_cursorY);
+    }
 
     if (WindowHasFocus())
     {
@@ -2837,6 +2850,8 @@ static void ProcessEvents()
     // its key, esc or its window's close button
     if (CImGuiMenu::IsOpen() != s_menuWasOpen)
         MenuToggled();
+    // sa-mp's key and mouse button tests follow the game's keyboard and mouse
+    PlatSetInputBlocked(CImGuiMenu::WantsTextInput(), CImGuiMenu::IsOpen());
 
     if (s_focusLostTicks && SDL_GetTicks() - s_focusLostTicks >= 150)
     {

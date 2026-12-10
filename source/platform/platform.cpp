@@ -1152,8 +1152,9 @@ static const VirtualKeyScancode s_keypadNoNumLock[] = {
 
 // bit 0 of PlatGetAsyncKeyState
 static bool s_pressed[256];
-// PlatSetKeysBlocked's
+// PlatSetInputBlocked's
 static bool s_keysBlocked;
+static bool s_mouseButtonsBlocked;
 
 void PlatNoteKeyPressed(int vk)
 {
@@ -1255,18 +1256,31 @@ static bool IsVirtualKeyDown(int vk)
     return false;
 }
 
-void PlatSetKeysBlocked(bool blocked)
+static bool IsMouseButton(int vk)
 {
-    s_keysBlocked = blocked;
-    // nothing pressed before carries over
-    SDL_zeroa(s_pressed);
+    return vk == VKEY_LBUTTON || vk == VKEY_RBUTTON || vk == VKEY_MBUTTON || vk == VKEY_XBUTTON1 || vk == VKEY_XBUTTON2;
+}
+
+void PlatSetInputBlocked(bool keys, bool mouseButtons)
+{
+    // nothing pressed before a change carries over
+    if (keys != s_keysBlocked || mouseButtons != s_mouseButtonsBlocked)
+    {
+        for (int vk = 0; vk < (int)SDL_arraysize(s_pressed); vk++)
+        {
+            if (IsMouseButton(vk) ? mouseButtons != s_mouseButtonsBlocked : keys != s_keysBlocked)
+                s_pressed[vk] = false;
+        }
+    }
+    s_keysBlocked = keys;
+    s_mouseButtonsBlocked = mouseButtons;
 }
 
 int16_t PlatGetAsyncKeyState(int vk)
 {
     int16_t state = 0;
 
-    if (s_keysBlocked)
+    if (IsMouseButton(vk) ? s_mouseButtonsBlocked : s_keysBlocked)
         return 0;
 
     // deviation: sdl's state is the window's, GetAsyncKeyState's was the whole system's

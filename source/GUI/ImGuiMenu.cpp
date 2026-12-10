@@ -12,6 +12,7 @@
 #endif
 #include <tracy/Tracy.hpp>
 #include "DXUT/fontrender.h"
+#include "../Network/nethooks.h"
 
 // the key that opens and closes the menu: free in the game and in sa-mp (f6-f10 are sa-mp's)
 static const SDL_Scancode IMGUI_MENU_KEY = SDL_SCANCODE_F11;
@@ -24,6 +25,10 @@ static bool s_bInitialised;
 static bool s_bOpen;
 // a frame was built since the last draw
 static bool s_bFrameReady;
+// keys whose press the menu took, their release is the menu's too
+static bool s_bKeyTaken[SDL_SCANCODE_COUNT];
+// buttons whose press went to sa-mp's cursor, their release goes there too
+static SDL_MouseButtonFlags s_passedButtons;
 // the font's height the style was sized for
 static float s_fScale;
 #ifdef RW_VULKAN
@@ -205,6 +210,94 @@ void CImGuiMenu::SetOpen(bool bOpen)
     io.ClearInputMouse();
 }
 
+bool CImGuiMenu::WantsTextInput()
+{
+    return s_bOpen && ImGui::GetIO().WantTextInput;
+}
+
+// like sa-mp's scoreboard the keyboard stays the game's, the menu takes only its key, esc and a focused text field's
+static bool ProcessKey(const SDL_Event& event)
+{
+    const SDL_KeyboardEvent& key = event.key;
+    SDL_Scancode scancode = key.scancode;
+
+    if (!key.down)
+    {
+        if (s_bKeyTaken[scancode])
+        {
+            s_bKeyTaken[scancode] = false;
+            if (s_bOpen)
+                ImGui_ImplSDL3_ProcessEvent(&event);
+            return true;
+        }
+        // the game had the press, it gets the release too so nothing stays held
+        if (s_bOpen)
+            ImGui_ImplSDL3_ProcessEvent(&event);
+        return false;
+    }
+
+    if (scancode == IMGUI_MENU_KEY)
+    {
+        if (!key.repeat)
+            CImGuiMenu::SetOpen(!s_bOpen);
+        s_bKeyTaken[scancode] = true;
+        return true;
+    }
+    if (!s_bOpen)
+    {
+        s_bKeyTaken[scancode] = false;
+        return false;
+    }
+
+    if (CImGuiMenu::WantsTextInput())
+    {
+        ImGui_ImplSDL3_ProcessEvent(&event);
+        // a key held from before keeps its release for the game
+        if (!key.repeat)
+            s_bKeyTaken[scancode] = true;
+        return true;
+    }
+    // esc only closes the menu, not the chat input, a dialog or the pause menu
+    if (scancode == SDL_SCANCODE_ESCAPE)
+    {
+        if (!key.repeat)
+            CImGuiMenu::SetOpen(false);
+        s_bKeyTaken[scancode] = true;
+        return true;
+    }
+
+    // imgui sees it too, for its modifiers (ctrl+click on a slider)
+    ImGui_ImplSDL3_ProcessEvent(&event);
+    s_bKeyTaken[scancode] = false;
+    return false;
+}
+
+// the mouse is the menu's, the game never gets it. sa-mp's cursor gets what's off the menu's window
+static bool ProcessMouse(const SDL_Event& event)
+{
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+    {
+        SDL_MouseButtonFlags button = SDL_BUTTON_MASK(event.button.button);
+        if (s_passedButtons & button)
+        {
+            s_passedButtons &= ~button;
+            if (s_bOpen)
+                ImGui_ImplSDL3_ProcessEvent(&event);
+            return false;
+        }
+    }
+    if (!s_bOpen)
+        return false;
+
+    ImGui_ImplSDL3_ProcessEvent(&event);
+    if (ImGui::GetIO().WantCaptureMouse || !NetHook_GuiCursorVisible())
+        return true;
+
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+        s_passedButtons |= SDL_BUTTON_MASK(event.button.button);
+    return false;
+}
+
 bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
 {
     if (!s_bInitialised)
@@ -214,32 +307,21 @@ bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
     {
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP:
-            if (event.key.scancode == IMGUI_MENU_KEY)
-            {
-                if (event.key.down && !event.key.repeat)
-                    SetOpen(!s_bOpen);
-                return true;
-            }
-            if (!s_bOpen)
-                return false;
-            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_ESCAPE)
-            {
-                SetOpen(false);
-                return true;
-            }
-            ImGui_ImplSDL3_ProcessEvent(&event);
-            return true;
+            return ProcessKey(event);
 
         case SDL_EVENT_TEXT_INPUT:
         case SDL_EVENT_TEXT_EDITING:
+            // typed text is sa-mp's chat input's unless a menu text field has the focus
+            if (!WantsTextInput())
+                return false;
+            ImGui_ImplSDL3_ProcessEvent(&event);
+            return true;
+
         case SDL_EVENT_MOUSE_MOTION:
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP:
         case SDL_EVENT_MOUSE_WHEEL:
-            if (!s_bOpen)
-                return false;
-            ImGui_ImplSDL3_ProcessEvent(&event);
-            return true;
+            return ProcessMouse(event);
 
         default:
             // the focus and the mouse leaving the window
