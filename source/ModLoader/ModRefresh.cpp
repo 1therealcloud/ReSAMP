@@ -434,7 +434,7 @@ void CModLoader::Refresh(bool bConfig)
         else if (name == "loadscs.txd")
             Log("\"%s\" changed, it's taken as it's next loaded", name.c_str());
         else if (name == "vehicle.txd" || name == "particle.txd" || name == "effectspc.txd" || name == "effects.fxp" || name == "plant1.txd" || name.compare(0, 5, "grass") == 0 ||
-                 name == "ped.ifp" || EndsWith(name, ".img"))
+                 name == "ped.ifp")
             Log("\"%s\" changed, it takes a restart", name.c_str());
     }
 

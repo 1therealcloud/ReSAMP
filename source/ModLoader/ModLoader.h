@@ -31,6 +31,8 @@ public:
     static void Log(const char* fmt, ...);
     // called early from the game's init, before it loads its data
     static void Init();
+    // the data files' merge, once samp.saa is loaded: the game's versions of the files it has are its
+    static void InitData();
     static void Shutdown();
 
     // the folder is there (IsActive may still be off)

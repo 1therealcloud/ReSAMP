@@ -21,8 +21,10 @@ extern char gCdImageNames[MAX_CDIMAGES][64];
 int32 GetGTA3ImgSize();
 void CdStreamInit(int numChannels);
 void CdStreamShutdown();
+// the image's handle (a stream position's top bits), -1 if it can't be opened or no slot is left
 int CdStreamOpen(const char* pFilename, bool bUseHardDrive);
-// mod loader: an image that isn't a file (the mods' streamed files), the stream stays open until CdStreamRemoveImages
+// mod loader: an image that isn't a file (the mods' streamed files), the stream stays open until CdStreamRemoveImages.
+// -1 if no slot is left
 int CdStreamOpenStream(SDL_IOStream* pStream, const char* pName);
 int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size);
 int CdStreamGetStatus(int cid);

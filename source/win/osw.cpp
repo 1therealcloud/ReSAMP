@@ -3035,6 +3035,9 @@ static int GameMain(void* instance)
         return FALSE;
     }
 
+    // mod loader: a merged data file starts from samp.saa's version (its gta.dat has sa-mp's images, ides and ipl)
+    CModLoader::InitData();
+
     PSGLOBAL(m_field0) = InitInstance(instance);
 
     if (!PSGLOBAL(m_field0))

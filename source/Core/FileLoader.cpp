@@ -212,13 +212,12 @@ bool CFileLoader::LoadAtomicFile(rw::Stream* pStream, uint32 index)
         }
     }
 
-    if (pModelInfo->GetRwObject() == NULL)
-        return false;
-
+    // fix: the common vehicle dictionary's find callback goes back on every return, the original left it on for a
+    // file with no atomic and every model after it lost its parent dictionaries' textures
     if (bIsUpgrade)
         CVehicleModelInfo::StopUsingCommonVehicleTexDicationary();
 
-    return true;
+    return pModelInfo->GetRwObject() != NULL;
 }
 
 static rw::Atomic* ClumpAtomicCloneAndAttach(rw::Atomic* atomic, void* pData)

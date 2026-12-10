@@ -12,7 +12,8 @@ class CModData
     static inline bool ms_bActive = false;
 
 public:
-    // merges the mods' data files; CModLoader::Init calls it, after CModFiles::Init and before the game loads its data
+    // merges the mods' data files; CModLoader::InitData calls it, after CModFiles::Init and samp.saa's load and
+    // before the game loads its data
     static void Init();
     static void Rescan();
     static void Shutdown();

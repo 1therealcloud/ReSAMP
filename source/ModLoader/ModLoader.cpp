@@ -654,13 +654,19 @@ void CModLoader::Init()
     LoadProfiles();
     Scan();
 
-    // mod loader: subsystems
+    // mod loader: subsystems, the data files' merge waits for samp.saa (InitData)
     CModFiles::Init();
-    CModData::Init();
     CModAudio::Init();
     UpdateWatcher();
 
     Log("\nMod Loader has started up!\n");
+}
+
+void CModLoader::InitData()
+{
+    if (!s_bPresent)
+        return;
+    CModData::Init();
 }
 
 void CModLoader::Shutdown()

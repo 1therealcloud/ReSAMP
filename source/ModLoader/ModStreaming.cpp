@@ -49,6 +49,7 @@
 struct CModImageFile
 {
     std::string absPath;
+    uint64 offset; // in absPath, an archive entry's start
     uint32 sector;
     uint32 sectors;
     uint32 bytes;
@@ -70,7 +71,7 @@ static uint32 s_imageSectors;
 static SDL_Mutex* s_pImageMutex;
 static SDL_IOStream* s_pImageStream;
 static uint64 s_imagePosn;
-static FILE* s_pReadFile;
+static SDL_IOStream* s_pReadFile;
 static int32 s_readFileIndex = -1;
 // the image's slot in CStreaming::ms_files, -1 without one
 static int32 s_imageIndex = -1;
@@ -105,7 +106,7 @@ static uint32 GetFileSize(const std::string& absPath)
 
 static std::string GetFileStamp(const CModFile& file)
 {
-    return file.absPath + "|" + std::to_string(file.size) + "|" + std::to_string(file.writeTime);
+    return file.absPath + "|" + std::to_string(file.offset) + "|" + std::to_string(file.size) + "|" + std::to_string(file.writeTime);
 }
 
 static std::string ToLower(const char* text)
@@ -125,7 +126,7 @@ static std::string ToLower(const char* text)
 static void CloseReadFile()
 {
     if (s_pReadFile)
-        fclose(s_pReadFile);
+        SDL_CloseIO(s_pReadFile);
     s_pReadFile = NULL;
     s_readFileIndex = -1;
 }
@@ -177,15 +178,17 @@ static size_t SDLCALL ImageRead(void* userdata, void* ptr, size_t size, SDL_IOSt
 
         if (fromFile != 0)
         {
+            // an archive's entries share its handle
             int32 index = (int32)(it - s_imageFiles.begin());
-            if (s_readFileIndex != index)
+            if (s_readFileIndex == -1 || s_imageFiles[s_readFileIndex].absPath != it->absPath)
             {
                 CloseReadFile();
-                s_pReadFile = PlatFOpen(it->absPath.c_str(), "rb");
+                s_pReadFile = SDL_IOFromFile(it->absPath.c_str(), "rb");
                 s_readFileIndex = s_pReadFile ? index : -1;
             }
             // a file gone or cut short since the scan fails the read, the streaming retries it
-            if (!s_pReadFile || fseek(s_pReadFile, (long)offset, SEEK_SET) != 0 || fread(pOut + done, 1, fromFile, s_pReadFile) != fromFile)
+            if (!s_pReadFile || SDL_SeekIO(s_pReadFile, (Sint64)(it->offset + offset), SDL_IO_SEEK_SET) < 0 ||
+                SDL_ReadIO(s_pReadFile, pOut + done, fromFile) != fromFile)
             {
                 CModLoader::Log("Warning: Failed to read \"%s\" for the streaming", it->absPath.c_str());
                 CloseReadFile();
@@ -219,18 +222,23 @@ static bool SDLCALL ImageClose(void* userdata)
 }
 
 // the file's index in the image, added at its end if it isn't there with this size. -1 if the image is full
-static int32 AddImageFile(const std::string& absPath, uint32 bytes)
+static int32 AddImageFile(const std::string& absPath, uint64 offset, uint32 bytes)
 {
-    auto it = s_imageFileByPath.find(absPath);
+    std::string key = absPath + "|" + std::to_string(offset);
+    auto it = s_imageFileByPath.find(key);
     if (it != s_imageFileByPath.end() && s_imageFiles[it->second].bytes == bytes)
         return it->second;
 
     uint32 sectors = SectorsFor(bytes);
     if ((uint64)s_imageSectors + sectors > CDSTREAM_SECTOR_MASK)
+    {
+        CModLoader::Log("Warning: The mods' image is full (%u sectors), \"%s\" is left out", CDSTREAM_SECTOR_MASK, absPath.c_str());
         return -1;
+    }
 
     CModImageFile file;
     file.absPath = absPath;
+    file.offset = offset;
     file.sector = s_imageSectors;
     file.sectors = sectors;
     file.bytes = bytes;
@@ -241,7 +249,7 @@ static int32 AddImageFile(const std::string& absPath, uint32 bytes)
     SDL_UnlockMutex(s_pImageMutex);
 
     int32 index = (int32)s_imageFiles.size() - 1;
-    s_imageFileByPath[absPath] = index;
+    s_imageFileByPath[key] = index;
     return index;
 }
 
@@ -274,8 +282,12 @@ bool CModStreaming::OpenImage()
         return false;
 
     int32 lsn = CdStreamOpenStream(s_pImageStream, MOD_IMAGE_NAME);
-    if (lsn == 0)
+    if (lsn < 0)
+    {
+        CModLoader::Log("Warning: No cd stream slot left for the mods' files");
+        SDL_CloseIO(s_pImageStream);
         return false;
+    }
 
     strcpy(CStreaming::ms_files[slot].m_name, MOD_IMAGE_NAME);
     CStreaming::ms_files[slot].m_lsn = lsn;
@@ -310,19 +322,24 @@ static void ReadPlayerItems()
 }
 
 // coach.dff is a vehicle and a clothes item both: the clothes one holds more than one clump
-static bool HasManyClumps(const std::string& absPath)
+static bool HasManyClumps(const CModFile& file)
 {
-    FILE* file = PlatFOpen(absPath.c_str(), "rb");
-    if (!file)
+    SDL_IOStream* pStream = SDL_IOFromFile(file.absPath.c_str(), "rb");
+    if (!pStream)
         return false;
     struct
     {
         uint32 type, size, version;
     } chunk;
     int32 clumps = 0;
-    while (fread(&chunk, sizeof(chunk), 1, file) == 1 && chunk.type == 0x10 && fseek(file, (long)chunk.size, SEEK_CUR) == 0)
+    uint64 posn = 0;
+    while (posn + sizeof(chunk) <= file.size && SDL_SeekIO(pStream, (Sint64)(file.offset + posn), SDL_IO_SEEK_SET) >= 0 &&
+           SDL_ReadIO(pStream, &chunk, sizeof(chunk)) == sizeof(chunk) && chunk.type == 0x10)
+    {
+        posn += sizeof(chunk) + chunk.size;
         clumps++;
-    fclose(file);
+    }
+    SDL_CloseIO(pStream);
     return clumps > 1;
 }
 
@@ -439,8 +456,8 @@ void CModStreaming::AddEntries(bool bInit)
         std::string base(name, dot - name);
         const char* ext = dot + 1;
 
-        uint32 bytes = GetFileSize(file.absPath);
-        int32 imageFile = bytes != 0 ? AddImageFile(file.absPath, bytes) : -1;
+        uint32 bytes = file.bInArchive ? (uint32)file.size : GetFileSize(file.absPath);
+        int32 imageFile = bytes != 0 ? AddImageFile(file.absPath, file.offset, bytes) : -1;
         if (imageFile == -1)
         {
             prevModel = -1;
@@ -457,7 +474,7 @@ void CModStreaming::AddEntries(bool bInit)
         {
             CModelInfo::GetModelInfo(base.c_str(), &index);
             if (index != -1 && base == "coach")
-                bClothes = HasManyClumps(file.absPath);
+                bClothes = HasManyClumps(file);
         }
         else if (!bClothes && bTxd)
             index = CTxdStore::FindTxdSlot(base.c_str());
@@ -539,6 +556,31 @@ void CModStreaming::AddEntries(bool bInit)
     }
 }
 
+// the txdp sections' links as the streaming starts: a parent without a file leaves its children's models waiting
+static void LogTxdParents()
+{
+    int32 numChildren = 0, numModParents = 0;
+    std::set<int32> parents, missing;
+    for (int32 slot = 0; slot < TXDSTORE_SIZE; slot++)
+    {
+        if (!CTxdStore::IsValidSlot(slot) || CTxdStore::GetParentTxdSlot(slot) == -1)
+            continue;
+        int32 parent = CTxdStore::GetParentTxdSlot(slot);
+        numChildren++;
+        if (!parents.insert(parent).second)
+            continue;
+        uint32 posn, size;
+        if (!CTxdStore::IsValidSlot(parent) || !CStreaming::ms_aInfoForModel[parent + RESOURCE_ID_TXD].GetCdPosnAndSize(posn, size))
+            missing.insert(parent);
+        else if (s_modEntries.count(parent + RESOURCE_ID_TXD))
+            numModParents++;
+    }
+    CModLoader::Log("Texture dictionary parents: %d dictionaries have one of %d parents, %d of them the mods'", numChildren, (int32)parents.size(),
+                    numModParents);
+    if (!missing.empty())
+        CModLoader::Log("Warning: %d parent texture dictionaries have no file, their children's models won't load", (int32)missing.size());
+}
+
 void CModStreaming::LoadCdDirectory()
 {
     s_bLoaded = true;
@@ -561,6 +603,7 @@ void CModStreaming::LoadCdDirectory()
     }
 
     AddEntries(true);
+    LogTxdParents();
 }
 
 //------------------------------------
@@ -967,7 +1010,8 @@ const char* CModStreaming::FindLevelFile(const char* pFilename)
     const std::vector<const CModFile*>& files = CModFiles::GetStreamFiles();
     for (auto file = files.rbegin(); file != files.rend(); ++file)
     {
-        if ((*file)->type == MODFILE_STREAM && key == (*file)->GetName())
+        // the game opens a level file by its path, an archive's entry has none
+        if ((*file)->type == MODFILE_STREAM && !(*file)->bInArchive && key == (*file)->GetName())
         {
             const char* path = CModFiles::KeepString((*file)->absPath);
             s_levelFiles[key] = path;

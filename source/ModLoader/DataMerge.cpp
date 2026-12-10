@@ -872,6 +872,7 @@ void CModData::Rescan()
         if (target.readme.empty() && (target.files.size() == 1 || !target.pTraits))
         {
             s_paths[gamePath] = target.files.back()->absPath;
+            CModLoader::Log("Data file \"%s\" is \"%s\"", gamePath.c_str(), target.files.back()->absPath.c_str());
             continue;
         }
 

@@ -2,7 +2,9 @@
 
 #include "ModLoader.h"
 
+#include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
+#include "../IOP/cdstream/CdStream.h"
 #include "../platform/platform.h"
 
 #include <SDL3/SDL.h>
@@ -38,6 +40,10 @@ static SDL_RWLock* s_pLock;
 
 // the gxt key length fxt keys are cut to (the original's hash took the first 7 characters)
 #define FXT_KEY_LENGTH 7
+
+// an .img's directory: "VER2", the entry count, then the entries
+static const char s_archiveTag[4] = {'V', 'E', 'R', '2'};
+static const size_t ARCHIVE_HEADER_SIZE = 8;
 
 static char ToLowerAscii(char c)
 {
@@ -151,11 +157,14 @@ static bool IsBinaryIpl(const std::string& absPath)
     return bBinary;
 }
 
-static eModFileType Classify(const CModFile& file)
+static eModFileType ClassifyFile(const CModFile& file)
 {
     const char* name = file.GetName();
     const char* ext = GetExtension(name);
     const std::string& key = file.key;
+
+    if (strcmp(ext, "img") == 0)
+        return MODFILE_ARCHIVE;
 
     // the folder the file is in
     std::string folder;
@@ -232,6 +241,15 @@ static eModFileType Classify(const CModFile& file)
     return MODFILE_STREAM;
 }
 
+static eModFileType Classify(const CModFile& file)
+{
+    eModFileType type = ClassifyFile(file);
+    // an archive's entries are only read through the streaming, the rest can't be opened by a path
+    if (file.bInArchive && type != MODFILE_STREAM && type != MODFILE_CLOTHES)
+        return MODFILE_IGNORED;
+    return type;
+}
+
 //------------------------------------
 // the index
 
@@ -246,7 +264,67 @@ static void AddFile(const CMod& mod, const std::string& relPath, const std::stri
     pFile->type = MODFILE_IGNORED;
     pFile->size = entry.size;
     pFile->writeTime = entry.writeTime;
+    pFile->offset = 0;
+    pFile->bInArchive = false;
     s_files.push_back(std::move(pFile));
+}
+
+// an .img's entries, as files in a folder of its name (std.stream's img folders), each its sectors in the archive
+static void AddArchiveEntries(const CModFile& archive, std::vector<std::unique_ptr<CModFile>>& files)
+{
+    FILE* fp = PlatFOpen(archive.absPath.c_str(), "rb");
+    if (!fp)
+        return;
+
+    char tag[4];
+    uint32 numEntries = 0;
+    if (fread(tag, sizeof(tag), 1, fp) != 1 || memcmp(tag, s_archiveTag, sizeof(tag)) != 0 || fread(&numEntries, sizeof(numEntries), 1, fp) != 1 ||
+        ARCHIVE_HEADER_SIZE + (uint64)numEntries * sizeof(CDirectory::DirectoryInfo) > archive.size)
+    {
+        CModLoader::Log("Warning: \"%s\" isn't an archive the game reads (VER2), it's left out", archive.absPath.c_str());
+        fclose(fp);
+        return;
+    }
+
+    std::vector<CDirectory::DirectoryInfo> entries(numEntries);
+    size_t numRead = numEntries != 0 ? fread(entries.data(), sizeof(CDirectory::DirectoryInfo), numEntries, fp) : 0;
+    fclose(fp);
+    if (numRead != numEntries)
+    {
+        CModLoader::Log("Warning: Failed to read the directory of \"%s\"", archive.absPath.c_str());
+        return;
+    }
+
+    int32 numBad = 0;
+    for (CDirectory::DirectoryInfo& entry : entries)
+    {
+        entry.name[sizeof(entry.name) - 1] = '\0';
+        // the size the game takes (CStreaming::LoadCdDirectory)
+        uint32 sectors = entry.realSize != 0 ? entry.realSize : entry.size;
+        uint64 offset = (uint64)entry.posn * CDSTREAM_SECTOR_SIZE;
+        uint64 bytes = (uint64)sectors * CDSTREAM_SECTOR_SIZE;
+        if (entry.name[0] == '\0' || sectors == 0 || offset + bytes > archive.size)
+        {
+            numBad++;
+            continue;
+        }
+
+        std::unique_ptr<CModFile> pFile(new CModFile);
+        pFile->pMod = archive.pMod;
+        pFile->relPath = archive.relPath + "/" + entry.name;
+        pFile->absPath = archive.absPath;
+        pFile->key = NormalisePath(pFile->relPath.c_str());
+        pFile->nameOffset = GetFileName(pFile->key) - pFile->key.c_str();
+        pFile->type = MODFILE_IGNORED;
+        pFile->size = bytes;
+        pFile->writeTime = archive.writeTime;
+        pFile->offset = offset;
+        pFile->bInArchive = true;
+        if (!CModLoader::IsFileIgnored(*pFile->pMod, pFile->key.c_str()))
+            files.push_back(std::move(pFile));
+    }
+    if (numBad != 0)
+        CModLoader::Log("Warning: %d entries of \"%s\" are empty or past its end", numBad, archive.absPath.c_str());
 }
 
 static void WalkFolder(const CMod& mod, const std::string& absDir, const std::string& relDir)
@@ -355,6 +433,22 @@ static void BuildIndex()
                                  [](const std::unique_ptr<CModFile>& pFile) { return CModLoader::IsFileIgnored(*pFile->pMod, pFile->key.c_str()); }),
                   s_files.end());
 
+    // the archives' entries follow them, in their place in the load order
+    std::vector<std::unique_ptr<CModFile>> files;
+    files.reserve(s_files.size());
+    int32 numArchives = 0;
+    for (auto& pFile : s_files)
+    {
+        bool bArchive = strcmp(GetExtension(pFile->GetName()), "img") == 0;
+        files.push_back(std::move(pFile));
+        if (bArchive)
+        {
+            AddArchiveEntries(*files.back(), files);
+            numArchives++;
+        }
+    }
+    s_files.swap(files);
+
     for (const auto& pFile : s_files)
     {
         CModFile& file = *pFile;
@@ -379,8 +473,9 @@ static void BuildIndex()
         }
     }
 
-    CModLoader::Log("Mod files: %d, %d replace game files, %d streamed, %d script textures, %d texts", (int32)s_files.size(),
-                    (int32)s_byName.size(), (int32)s_streamFiles.size(), (int32)s_sprites.size(), (int32)s_texts.size());
+    CModLoader::Log("Mod files: %d (%d archives' entries among them), %d replace game files, %d streamed, %d script textures, %d texts",
+                    (int32)s_files.size(), numArchives, (int32)s_byName.size(), (int32)s_streamFiles.size(), (int32)s_sprites.size(),
+                    (int32)s_texts.size());
 }
 
 void CModFiles::UpdateState()
@@ -434,7 +529,10 @@ void CModFiles::Shutdown()
 void CModFiles::ForEachFile(void (*cb)(const CMod& mod, const char* relPath, const char* absPath, void* user), void* user)
 {
     for (const auto& pFile : s_files)
-        cb(*pFile->pMod, pFile->relPath.c_str(), pFile->absPath.c_str(), user);
+    {
+        if (!pFile->bInArchive)
+            cb(*pFile->pMod, pFile->relPath.c_str(), pFile->absPath.c_str(), user);
+    }
 }
 
 void CModFiles::GetStamps(std::unordered_map<std::string, std::string>& stamps)

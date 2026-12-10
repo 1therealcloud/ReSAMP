@@ -140,7 +140,9 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
         {
             strcpy(Filename, "AUDIO\\SFX\\");
             strcat(Filename, m_pSfxPakLookupData[i].BaseFilename);
-            field_20[i] = CdStreamOpen(Filename, false);
+            // a pack that can't be opened reads from the first image, as it did
+            int32 lsn = CdStreamOpen(Filename, false);
+            field_20[i] = lsn < 0 ? 0 : lsn;
         }
     }
 

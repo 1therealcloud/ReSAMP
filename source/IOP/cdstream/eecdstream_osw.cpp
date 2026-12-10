@@ -209,12 +209,16 @@ int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
             break;
     }
 
-    // original bug: with all MAX_CDIMAGES slots in use, i is 32 and this writes past the end of gImgHandleArray
+    // fix: -1 with all MAX_CDIMAGES slots in use, the original wrote past the end of gImgHandleArray
+    if (i == MAX_CDIMAGES)
+        return -1;
+
     // sa-mp: samp.saa's file first (script.img), as its hooked CreateFileA served the image opens
     gImgHandleArray[i] = ArchiveIOFromFile(pFilename, "rb");
 
+    // fix: -1, the original's 0 was the first image's handle
     if (gImgHandleArray[i] == NULL)
-        return 0;
+        return -1;
 
     strcpy(gCdImageNames[i], pFilename);
 
@@ -232,7 +236,7 @@ int CdStreamOpenStream(SDL_IOStream* pStream, const char* pName)
             break;
     }
     if (i == MAX_CDIMAGES)
-        return 0;
+        return -1;
 
     gImgHandleArray[i] = pStream;
     strcpy(gCdImageNames[i], pName);

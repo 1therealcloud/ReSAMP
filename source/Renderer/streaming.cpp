@@ -208,17 +208,25 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
         if (!_stricmp(ms_files[i].m_name, pImageName))
             return i;
     }
+    char szMsg[128];
     for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
     {
         if (ms_files[i].m_name[0] == '\0')
         {
+            // an image that can't be opened takes no slot, its entries would read another image's sectors
+            int32 lsn = CdStreamOpen(pImageName, false);
+            if (lsn < 0)
+            {
+                snprintf(szMsg, sizeof(szMsg), "streaming: can't open image %s\n", pImageName);
+                PlatDebugOutput(szMsg);
+                return 0;
+            }
             strcpy(ms_files[i].m_name, pImageName);
-            ms_files[i].m_lsn = CdStreamOpen(pImageName, false);
+            ms_files[i].m_lsn = lsn;
             ms_files[i].m_bRegister = bRegisterFiles;
             return i;
         }
     }
-    char szMsg[128];
     snprintf(szMsg, sizeof(szMsg), "streaming: no image slot left for %s\n", pImageName);
     PlatDebugOutput(szMsg);
     return 0;

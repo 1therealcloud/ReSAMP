@@ -13,25 +13,28 @@ struct CMod;
 // what the game takes a mod's file as
 enum eModFileType : uint8
 {
-    MODFILE_GENERIC, // replaces the game's file of the same name, wherever it is (data files, fx, gxt, img, ped.ifp)
+    MODFILE_GENERIC, // replaces the game's file of the same name, wherever it is (data files, fx, gxt, ped.ifp)
     MODFILE_STREAM,  // goes into the streaming as an image's entry (dff, txd, col, binary ipl, nodes, ifp)
     MODFILE_CLOTHES, // a player.img entry (in a player.img folder, or named as one of its items)
     MODFILE_SPRITE,  // a script texture dictionary, models/txd (in a txd folder)
     MODFILE_FXT,     // gxt keys, a text file
     MODFILE_AUDIO,   // banks and streams, CModAudio's
     MODFILE_IGNORED, // files the game doesn't use, or that the port leaves out (scm, rrr, cutscenes)
+    MODFILE_ARCHIVE, // an .img: its entries are files of their own, as if in a folder of its name
 };
 
 struct CModFile
 {
     const CMod* pMod;
     std::string relPath; // inside the mod folder as on disk, '/' separated
-    std::string absPath;
-    std::string key;   // relPath lowercased
+    std::string absPath; // an archive entry's is the archive's
+    std::string key;     // relPath lowercased
     size_t nameOffset; // where the file name starts in key
     eModFileType type;
     uint64 size;      // as the scan found it
     uint64 writeTime; // the system's, only to compare
+    uint64 offset;    // an archive entry's start in absPath
+    bool bInArchive;  // an entry of a mod's .img (relPath "models/gta3.img/infernus.dff")
 
     const char* GetName() const
     {
@@ -46,7 +49,8 @@ public:
     static void Init();
     static void Rescan();
     static void Shutdown();
-    // all files of active mods, in load order (later wins). relPath = path inside the mod folder; absPath = real path
+    // all files of active mods, in load order (later wins), an .img's entries left out. relPath = path inside the mod
+    // folder; absPath = real path
     static void ForEachFile(void (*cb)(const CMod& mod, const char* relPath, const char* absPath, void* user), void* user);
     // map a game-relative path (e.g. "data/handling.cfg", any case/slash style) to a replacement real path, or nullptr
     static const char* Resolve(const char* gamePath);
