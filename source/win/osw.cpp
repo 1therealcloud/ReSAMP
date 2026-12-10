@@ -1726,7 +1726,8 @@ long DInput8_GetMouseState(MouseState* state)
     s_mouseWheel -= (float)state->lZ;
 
     // a press released within one pump still counts for a frame
-    SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL) | s_mouseButtonsPressed;
+    // sdl keeps a button down that was let go in another window, unfocused none are
+    SDL_MouseButtonFlags buttons = WindowHasFocus() ? SDL_GetMouseState(NULL, NULL) | s_mouseButtonsPressed : 0;
     s_mouseButtonsPressed = 0;
     state->rgbButtons[0] = (buttons & SDL_BUTTON_LMASK) ? PAD_DI_BUTTON_DOWN : 0;
     state->rgbButtons[1] = (buttons & SDL_BUTTON_RMASK) ? PAD_DI_BUTTON_DOWN : 0;
@@ -2373,6 +2374,10 @@ static void WindowSized(int width, int height)
     }
 }
 
+static bool s_keysDownInPump[SDL_SCANCODE_COUNT];
+static RsKeyCodes s_deferredKeyUps[16];
+static unsigned int s_deferredKeyUpCount;
+
 // the game was told of the focus loss, and when the window lost it if not yet told (0 none)
 static bool s_appInactive = true;
 static Uint64 s_focusLostTicks;
@@ -2418,6 +2423,12 @@ static void WindowFocused(bool focused)
 
     CPad::GetPad(0)->Clear(false, true);
     CPad::GetPad(1)->Clear(false, true);
+    // what was held or moved when the focus went is dropped, so nothing stays pressed or keeps turning
+    s_mouseDeltaX = 0.0f;
+    s_mouseDeltaY = 0.0f;
+    s_mouseWheel = 0.0f;
+    s_mouseButtonsPressed = 0;
+    s_deferredKeyUpCount = 0;
 
     UpdateRelativeMouse();
 }
@@ -2473,9 +2484,6 @@ static bool KeyToGui(const SDL_KeyboardEvent& key)
 }
 
 // the keys pressed in this pump, and the releases held for the next
-static bool s_keysDownInPump[SDL_SCANCODE_COUNT];
-static RsKeyCodes s_deferredKeyUps[16];
-static unsigned int s_deferredKeyUpCount;
 
 static void HandleKey(const SDL_KeyboardEvent& key)
 {
