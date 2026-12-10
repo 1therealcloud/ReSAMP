@@ -49,6 +49,7 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../skeleton/skeleton.h"
+#include <tracy/Tracy.hpp>
 #include "Camera.h"
 #include "Debug.h"
 #include "Game.h"
@@ -174,6 +175,7 @@ void DoRWStuffEndOfFrame()
     NetGameProcessFrame();
 
     RsCameraShowRaster(Scene.camera);
+    FrameMark;
 }
 
 rw::bool32 PluginAttach()
