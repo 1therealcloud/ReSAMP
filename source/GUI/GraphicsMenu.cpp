@@ -49,13 +49,6 @@ static const sGraphicsSetting aRayTracing[] = {
       "Ray traced: sees what's off the screen and hidden behind things. Needs Ray Tracing on, GTAO without it."}},
 };
 
-static const sGraphicsSetting aLighting[] = {
-    {EXTRA_SETTING_EYE_ADAPTATION, "Eye Adaptation",
-     "The eye gets used to the light around it: from a tunnel the street glares, from the street the tunnel is "
-     "black, and it takes a few seconds to adjust.",
-     GRAPHICS_MENU_NO_DEVICE},
-};
-
 static const sGraphicsSetting aReflections[] = {
     {EXTRA_SETTING_REFLECTIONS,
      "Reflections",
@@ -108,7 +101,6 @@ static const struct
     int32 numSettings;
 } aGroups[] = {
     {"Ray Tracing", aRayTracing, (int32)IM_ARRAYSIZE(aRayTracing)},
-    {"Lighting", aLighting, (int32)IM_ARRAYSIZE(aLighting)},
     {"Reflections", aReflections, (int32)IM_ARRAYSIZE(aReflections)},
     {"Weather", aWeather, (int32)IM_ARRAYSIZE(aWeather)},
     {"Detail", aDetail, (int32)IM_ARRAYSIZE(aDetail)},
@@ -322,11 +314,6 @@ static bool IsVegetationWindOn()
     return CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;
 }
 
-static bool IsEyeAdaptationOn()
-{
-    return CExtraSettings::Get(EXTRA_SETTING_EYE_ADAPTATION) != 0;
-}
-
 static const char* const NEEDS_SKY = "Needs Sky set to Volumetric or Real Skybox.";
 static const char* const NEEDS_VOLUMETRIC = "Needs Sky set to Volumetric.";
 static const char* const NEEDS_SKYBOX = "Needs Sky set to Real Skybox.";
@@ -381,13 +368,6 @@ static const sGraphicsMultiplier aDetailMultipliers[] = {
      "Needs Vegetation Wind on."},
 };
 
-static const sGraphicsMultiplier aEyeMultipliers[] = {
-    {EXTRA_MULT_EYE_STRENGTH, "Adaptation Strength", "How strongly what's much brighter glares and what's much darker sinks into black.",
-     IsEyeAdaptationOn, "Needs Eye Adaptation on."},
-    {EXTRA_MULT_EYE_SPEED, "Adaptation Speed", "How quickly your eyes get used to dark and bright.", IsEyeAdaptationOn,
-     "Needs Eye Adaptation on."},
-};
-
 static const struct
 {
     const char* pName;
@@ -400,7 +380,6 @@ static const struct
     {"Lights", aLightMultipliers, (int32)IM_ARRAYSIZE(aLightMultipliers)},
     {"Rain and Water", aWaterMultipliers, (int32)IM_ARRAYSIZE(aWaterMultipliers)},
     {"Detail", aDetailMultipliers, (int32)IM_ARRAYSIZE(aDetailMultipliers)},
-    {"Eye Adaptation", aEyeMultipliers, (int32)IM_ARRAYSIZE(aEyeMultipliers)},
 };
 
 static void DrawMultiplier(const sGraphicsMultiplier& entry)

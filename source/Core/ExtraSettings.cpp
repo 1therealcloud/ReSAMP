@@ -31,7 +31,6 @@ static const struct
     {"graphics", "volumetriclights", 2, 0},
     {"graphics", "raineffects", 2, 0},
     {"graphics", "tessellation", 2, 0},
-    {"graphics", "eyeadaptation", 2, 0},
     {"graphics", "texturevariation", 2, 1},
     {"graphics", "vegetationwind", 2, 1},
     {"graphics", "speedblur", 2, 1},
@@ -70,9 +69,6 @@ static const struct
     {"rainripples", 0.0f, 2.0f},
     {"rainsplashes", 0.0f, 3.0f},
     {"vegetationsway", 0.0f, 3.0f},
-    // capped: more would brighten the night past what's tuned
-    {"eyestrength", 0.0f, 1.5f},
-    {"eyespeed", 0.25f, 4.0f},
 };
 
 static float s_afMultipliers[NUM_EXTRA_MULTIPLIERS];
@@ -187,12 +183,6 @@ bool CExtraSettings::IsAvailable(int32 setting)
         case EXTRA_SETTING_TESSELLATION:
 #ifdef RW_VULKAN
             return rw::vk::tessellationSupported() != 0;
-#else
-            return false;
-#endif
-        case EXTRA_SETTING_EYE_ADAPTATION:
-#ifdef RW_VULKAN
-            return rw::vk::eyeAdaptSupported() != 0;
 #else
             return false;
 #endif

@@ -253,7 +253,6 @@ add_executable(gta_sa WIN32
 	Renderer/PointLights.cpp
 	Renderer/PostEffects.cpp
 	Renderer/CloudLayer.cpp
-	Renderer/EyeAdaptation.cpp
 	Renderer/RealSkybox.cpp
 	Renderer/RealTimeShadow.cpp
 	Renderer/RtShadows.cpp
