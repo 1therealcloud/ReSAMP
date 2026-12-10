@@ -40,6 +40,7 @@
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Weapons/PedShots.h"
 #include "../Weapons/Weapon.h"
 #include "TaskAnims.h"
 #include "TaskBasic.h"
@@ -1238,6 +1239,7 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* pTargetEntity, CVector vecTarget, 
     m_nNextCommand = nCommand;
     m_nLastCommand = -1;
     m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+    m_bLHandNext = false;
     m_pTargetEntity = pTargetEntity;
     if (m_pTargetEntity)
         REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
@@ -1730,7 +1732,16 @@ bool CTaskSimpleUseGun::SetPedPosition(CPed* pPed)
     if (m_pWeaponInfo == CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill()))
     {
         if (m_nFireGunThisFrame & 1)
-            FireGun(pPed, false);
+        {
+            // the twin uzis' and tec9s' continuous fire takes turns between the hands, a shot each, where all came from
+            // the right one; the twin pistols' and sawnoffs' fire has its own left hand's shot
+            bool bTwinContinuous = m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CONTINUOUSFIRE) &&
+                                   !pPed->m_nPedFlags.bLeftArmBlocked;
+            int32 nAmmoInClip = pPed->GetWeapon()->m_nAmmoInClip;
+            FireGun(pPed, bTwinContinuous && m_bLHandNext);
+            if (bTwinContinuous && pPed->GetWeapon()->m_nAmmoInClip < nAmmoInClip)
+                m_bLHandNext = !m_bLHandNext;
+        }
         if (m_nFireGunThisFrame & 2)
             FireGun(pPed, true);
         m_nFireGunThisFrame = 0;
@@ -2149,10 +2160,13 @@ void CTaskSimpleUseGun::FireGun(CPed* pPed, bool bLHand)
         }
     }
 
+    // sa-mp's shot from the hand that fires
+    SetLocalShotHand(bLHand);
     if (m_vecCoords.x != 0.0f && m_vecCoords.y != 0.0f)
         pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, &m_vecCoords, NULL);
     else
         pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, NULL, NULL);
+    SetLocalShotHand(false);
 
     if (pPed->GetWeapon()->GetWeaponState() != WEAPONSTATE_FIRING)
         return;

@@ -86,6 +86,7 @@ CRemotePlayer::CRemotePlayer()
     m_dwWaitForEntryExitAnims = 0;
     m_dwPlayerColor = 0;
     m_bRemovedForRC = false;
+    m_bShotLHand = false;
     m_bShowGlobalMarker = false;
     m_sGlobalMarkerPos[0] = m_sGlobalMarkerPos[1] = m_sGlobalMarkerPos[2] = 0;
     m_iGlobalMarker = -1;
@@ -833,7 +834,15 @@ void CRemotePlayer::StoreBulletSyncData(BULLET_SYNC_DATA* pData)
             shot.pEntity = pNetGame->GetVehiclePool()->GetAt(pData->wHitID);
     }
     ArmSyncedWeapon(pData->byteWeaponID);
-    m_pPlayerPed->FireWeapon(&shot);
+    // the synced shot doesn't say the hand: twin weapons' take turns, as their fire does
+    bool bLHand = false;
+    if (CWeaponInfo::GetWeaponInfo(m_pPlayerPed->GetWeapon()->m_eWeaponType, m_pPlayerPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) &&
+        !m_pPlayerPed->m_nPedFlags.bLeftArmBlocked && !m_pPlayerPed->m_nPedFlags.bInVehicle)
+    {
+        m_bShotLHand = !m_bShotLHand;
+        bLHand = m_bShotLHand;
+    }
+    m_pPlayerPed->FireWeapon(&shot, bLHand);
 }
 
 void CRemotePlayer::ShowGlobalMarker(short sX, short sY, short sZ)

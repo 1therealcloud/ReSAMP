@@ -667,8 +667,9 @@ public:
     // as sa-mp's CPed::ApplyAnimation (COMMAND_TASK_PLAY_ANIM), loads the anim block synchronously
     void ApplyAnimation(const char* szLibrary, const char* szName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
 
-    // sa-mp's CPed::FireWeapon (Weapons/PedShots.cpp), pData for a remote ped's synced shot
-    void FireWeapon(const ShotData* pData);
+    // sa-mp's CPed::FireWeapon (Weapons/PedShots.cpp), pData for a remote ped's synced shot, from the left hand for
+    // twin weapons' shots from it
+    void FireWeapon(const ShotData* pData, bool bLHand);
 
     // sa-mp's CActor (PedActors.cpp)
     static CPed* CreateScriptActor(int iSkin, const CVector& vecPos, float fRotation);

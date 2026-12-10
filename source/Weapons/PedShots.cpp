@@ -23,6 +23,8 @@ static bool s_bSavedCollision[MAX_PLAYERS];
 static const float SHOT_FRAME_SCALE = 50.0f;
 // g_pedSpawnLift
 static const float SHOT_ORIGIN_LIFT = 0.15f;
+// the local player's shot's hand, as SetLocalShotHand set it
+static bool s_bLocalShotLHand;
 
 void SetShotCompMode(int iLagComp)
 {
@@ -38,6 +40,11 @@ void SetShotCompMode(int iLagComp)
 bool ShotHooksInstalled()
 {
     return s_bShotHooks && NetHook_IsConnected();
+}
+
+void SetLocalShotHand(bool bLHand)
+{
+    s_bLocalShotLHand = bLHand;
 }
 
 // CPlayerPool::ForceCollision / RestoreCollision: remote peds on foot can be hit by the local shot
@@ -64,17 +71,18 @@ static void RestoreCollision()
     }
 }
 
-// CPed::GetWeaponAimOffsets(0): the right hand, lifted by the weapon's fire offset
-static void GetWeaponAimOffsets(CPed* pPed, CVector& vecOrigin, CVector& vecMuzzle)
+// CPed::GetWeaponAimOffsets(0): the right hand, lifted by the weapon's fire offset. the shot and what's synced of it
+// stay the right hand's, twin weapons' left hand's shots only show from the left muzzle: their flash and trace
+static void GetWeaponAimOffsets(CPed* pPed, bool bLHand, CVector& vecOrigin, CVector& vecMuzzle)
 {
     const CVector& vecFireOffset = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->m_eWeaponType, WEAPONSKILL_STD)->m_vecFireOffset;
     vecMuzzle = vecFireOffset;
     pPed->GetBonePosition(vecOrigin, BONETAG_R_HAND, false);
     vecOrigin.z = vecFireOffset.z + vecOrigin.z + SHOT_ORIGIN_LIFT;
-    pPed->GetTransformedBonePosition(vecMuzzle, BONETAG_R_HAND, false);
+    pPed->GetTransformedBonePosition(vecMuzzle, bLHand ? BONETAG_L_HAND : BONETAG_R_HAND, false);
 }
 
-void CPed::FireWeapon(const ShotData* pData)
+void CPed::FireWeapon(const ShotData* pData, bool bLHand)
 {
     // remote peds fire with their synced camera, aim and skills
     bool bRemoteState = this != GetLocalPed() && NetHook_RemoteShotBegin(this);
@@ -86,7 +94,7 @@ void CPed::FireWeapon(const ShotData* pData)
     else
     {
         CVector vecOrigin, vecMuzzle;
-        GetWeaponAimOffsets(this, vecOrigin, vecMuzzle);
+        GetWeaponAimOffsets(this, bLHand, vecOrigin, vecMuzzle);
         pWeapon->FireInstantHit(this, &vecOrigin, &vecMuzzle, nullptr, nullptr, nullptr, false, true);
     }
     s_pFiringPed = nullptr;
@@ -104,7 +112,7 @@ bool NetHook_WeaponFire(CEntity* pShooter)
     if (pShooter && pShooter == (CEntity*)pLocal)
     {
         ForceCollision();
-        pLocal->FireWeapon(nullptr);
+        pLocal->FireWeapon(nullptr, s_bLocalShotLHand);
         RestoreCollision();
     }
     return true;

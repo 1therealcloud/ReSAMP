@@ -359,6 +359,7 @@ private:
     bool m_armIkInUse;              // 0x35
     bool m_lookIkInUse;             // 0x36
     bool m_bAimImmediate;           // 0x37
+    bool m_bLHandNext;              // a twin's continuous fire's next shot from the left hand
 public:
     CTaskSimpleUseGun(CEntity*, CVector, int8, int16, bool);
     virtual ~CTaskSimpleUseGun();
