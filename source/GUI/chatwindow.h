@@ -43,6 +43,9 @@ public:
 
     unsigned int m_nPageSize;
     int m_nMode;
+    // the mode f7 brings back, and the hud hidden with the chat
+    int m_nShownMode;
+    bool m_bHudHidden;
     bool m_bTimestamps;
     bool m_bDoesLogExist;
     char m_szLogPath[PLAT_MAX_PATH];
@@ -67,6 +70,10 @@ public:
     int GetMode()
     {
         return m_nMode;
+    }
+    bool IsHudHidden()
+    {
+        return m_bHudHidden;
     }
     void SwitchMode();
     void RecalcFontSize();

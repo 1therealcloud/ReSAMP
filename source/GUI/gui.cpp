@@ -274,7 +274,7 @@ bool NetHook_HudHidden()
         return false;
     if (pScoreBoard->m_bToggle || pNetStats->m_bVisible || pSvrNetStats->m_bVisible)
         return true;
-    if (pChatWindow->GetMode() == 0 || GetDrunkLevel() > 5000)
+    if (pChatWindow->IsHudHidden() || GetDrunkLevel() > 5000)
         return true;
     if (pNetGame->GetGameState() != GAMESTATE_CONNECTED || pTextDrawSelection->IsActive())
         return true;

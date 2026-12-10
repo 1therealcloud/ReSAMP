@@ -19,6 +19,8 @@ CChatWindow::CChatWindow(CFonts* fonts, const char* logPath)
 {
     m_pFontRenderer = fonts;
     m_nMode = g_guiSettings.chatMode;
+    m_nShownMode = m_nMode != CHAT_WINDOW_MODE_OFF ? m_nMode : CHAT_WINDOW_MODE_FULL;
+    m_bHudHidden = false;
     memset(m_entry, 0, sizeof(m_entry));
     m_textColor = 0xffffffff;
     m_infoColor = 0xff88aa62;
@@ -67,13 +69,21 @@ void CChatWindow::ResetDialogControls(CDXUTDialog* dialog)
 
 void CChatWindow::SwitchMode()
 {
-    // samp cycles full -> light -> off -> full
-    if (m_nMode == CHAT_WINDOW_MODE_OFF)
-        m_nMode = CHAT_WINDOW_MODE_FULL;
-    else if (m_nMode == CHAT_WINDOW_MODE_LIGHT)
+    // chat and hud -> no chat -> no chat and no hud. samp cycled full -> light -> off, off hiding the hud too
+    if (m_nMode != CHAT_WINDOW_MODE_OFF)
+    {
+        m_nShownMode = m_nMode;
         m_nMode = CHAT_WINDOW_MODE_OFF;
+    }
+    else if (!m_bHudHidden)
+    {
+        m_bHudHidden = true;
+    }
     else
-        m_nMode = CHAT_WINDOW_MODE_LIGHT;
+    {
+        m_nMode = m_nShownMode;
+        m_bHudHidden = false;
+    }
     g_guiSettings.chatMode = m_nMode;
 }
 
