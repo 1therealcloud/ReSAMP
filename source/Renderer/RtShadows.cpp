@@ -55,6 +55,8 @@ static const float RT_AO_RADIUS = 2.5f;
 // the sky's occlusion with it: how dark where the sky's hidden, how far its rays look for what hides it
 static const float RT_SKY_STRENGTH = 0.5f;
 static const float RT_SKY_LENGTH = 30.0f;
+// how far from the camera it fades out to, its rays' casters within the sun's
+static const float RT_SKY_RANGE = RT_SHADOW_CASTER_RANGE - RT_SKY_LENGTH;
 // how much the sun's shadows take the sky's colour, it's what lights them
 static const float RT_SKY_TINT = 0.35f;
 // how big the sun is, its radius as a tangent, and the lights in units: their shadows soften further from what
@@ -441,7 +443,8 @@ static bool CanShadowView(const CVector& vecCentre, float fRadius)
         return true;
     if (s_bLights && CanReachView(vecCentre, fRadius + RT_LIGHT_CASTER_MARGIN, CVector(0.0f, 0.0f, 0.0f), RT_LIGHT_CASTER_RANGE))
         return true;
-    return s_bAo && CanReachView(vecCentre, fRadius + GetAoRadius(), CVector(0.0f, 0.0f, 0.0f), RT_AO_RANGE);
+    // the sky's rays reach further than the occlusion's
+    return s_bAo && CanReachView(vecCentre, fRadius + RT_SKY_LENGTH, CVector(0.0f, 0.0f, 0.0f), RT_SKY_RANGE);
 }
 
 static void AddAtomic(rw::Atomic* pAtomic)
@@ -775,7 +778,7 @@ void RtShadowsBuild()
     // the occlusion indoors too
     s_bAo = bShadows && CExtraSettings::Get(EXTRA_SETTING_AO) == AO_MODE_RTAO;
     s_bLights = bShadows && nLights > 0;
-    s_fCasterRange = s_bSun ? RT_SHADOW_CASTER_RANGE : s_bLights ? RT_LIGHT_CASTER_RANGE : RT_AO_RANGE + GetAoRadius();
+    s_fCasterRange = s_bSun || s_bAo ? RT_SHADOW_CASTER_RANGE : RT_LIGHT_CASTER_RANGE;
     if (s_bReflections)
     {
         s_fCasterRange = MAX(s_fCasterRange, RT_REFLECT_RANGE);
@@ -842,7 +845,7 @@ void RtShadowsBuild()
     // librw clamps these to 1
     rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength * CExtraSettings::GetMultiplier(EXTRA_MULT_SHADOW_DARKNESS) : 0.0f, RT_SHADOW_CASTER_RANGE);
     rw::vk::rtSetAo(s_bAo ? RT_AO_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_STRENGTH) : 0.0f, GetAoRadius(), RT_AO_RANGE);
-    rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_OCCLUSION) : 0.0f, RT_SKY_LENGTH);
+    rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_OCCLUSION) : 0.0f, RT_SKY_LENGTH, RT_SKY_RANGE);
     // the sky above more than the horizon
     rw::RGBAf skyColour;
     skyColour.red = (CTimeCycle::GetSkyTopRed() * 0.7f + CTimeCycle::GetSkyBottomRed() * 0.3f) / 255.0f;
