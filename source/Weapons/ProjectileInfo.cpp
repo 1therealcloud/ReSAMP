@@ -371,7 +371,7 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
     }
 }
 
-void CProjectileInfo::RemoveDetonatorProjectiles()
+void CProjectileInfo::RemoveDetonatorProjectiles(CEntity* pOwner)
 {
     int32 i;
 
@@ -382,7 +382,8 @@ void CProjectileInfo::RemoveDetonatorProjectiles()
             CProjectile* pProj = ms_apProjectile[i];
             CProjectileInfo* pProjInfo = &gaProjectileInfo[i];
 
-            if (pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+            // sa-mp: only the user's own, as the car bombs
+            if (pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE && pProjInfo->m_pEntProjectileOwner == pOwner)
             {
                 CExplosion::AddExplosion(NULL, pProjInfo->m_pEntProjectileOwner, EXP_TYPE_GRENADE, pProj->GetPosition(), 0, true, -1.0f, false);
 

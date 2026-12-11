@@ -2167,7 +2167,7 @@ void CWorld::UseDetonator(CEntity* pUser)
         }
     }
 
-    CProjectileInfo::RemoveDetonatorProjectiles();
+    CProjectileInfo::RemoveDetonatorProjectiles(pUser);
 }
 
 CEntity* CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity* pException, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,

@@ -48,7 +48,7 @@ public:
     static void RemoveProjectile(CProjectileInfo* pProjInfo, CProjectile* pProj);
     static void RemoveNotAdd(CEntity* pProjOwner, eWeaponType ProjType, CVector vecPosn);
     static void Update();
-    static void RemoveDetonatorProjectiles();
+    static void RemoveDetonatorProjectiles(CEntity* pOwner);
     static void RemoveAllProjectiles();
     static bool RemoveIfThisIsAProjectile(CObject* pObject);
 };
