@@ -594,6 +594,8 @@ static const char* const s_fontAliases[][4] = {
     {"verdana", "dejavu sans", "liberation sans", nullptr},
     {"times new roman", "liberation serif", "tinos", "dejavu serif"},
     {"courier new", "liberation mono", "cousine", "dejavu sans mono"},
+    {"consolas", "dejavu sans mono", "liberation mono", "cousine"},
+    {"lucida console", "dejavu sans mono", "liberation mono", "cousine"},
 };
 
 static bool FontPickAlias(const std::string& family, int weight, FontMatch& match)
@@ -658,6 +660,16 @@ static bool FontResolve(const char* faceName, int weight, FontMatch& match)
     if (family != "arial" && (FontPickFace(FontFindFamily("arial"), weight, match) || FontPickAlias("arial", weight, match)))
         return true;
     return false;
+}
+
+bool FontFindFile(const char* faceName, int weight, std::string& path, int& index)
+{
+    FontMatch match;
+    if (!FontResolve(faceName, weight, match))
+        return false;
+    path = match.path;
+    index = match.index;
+    return true;
 }
 
 // CFontFace

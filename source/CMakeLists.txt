@@ -350,6 +350,7 @@ add_executable(gta_sa WIN32
 	GUI/GraphicsMenu.cpp
 	GUI/gui.cpp
 	GUI/ImGuiMenu.cpp
+	GUI/console.cpp
 	GUI/DXUT/guibase.cpp
 	GUI/helpdialog.cpp
 	GUI/label.cpp

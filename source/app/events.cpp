@@ -8,6 +8,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/ImGuiMenu.h"
+#include "../GUI/console.h"
 #include "../GUI/gui.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
@@ -605,6 +606,9 @@ void ProcessEvents()
         MenuToggled();
     // sa-mp's key and mouse button tests follow the game's keyboard and mouse
     SetInputBlocked(CImGuiMenu::WantsTextInput(), CImGuiMenu::IsOpen());
+    // from the console's options, out of its frame as alt+enter's toggle is
+    if (CConsole::TakeWindowOptionsChanged())
+        ApplyWindowOptions();
 
     if (s_focusLostTicks && SDL_GetTicks() - s_focusLostTicks >= 150)
     {

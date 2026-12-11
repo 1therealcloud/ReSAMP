@@ -14,6 +14,7 @@
 #include <psapi.h>
 #include <stdio.h>
 #include <string.h>
+#include <tlhelp32.h>
 
 #pragma comment(lib, "psapi.lib")
 
@@ -414,4 +415,230 @@ bool IsMemoryReadable(const void* memory, size_t size)
     if (size == 0)
         return true;
     return !IsBadReadPtr(memory, size);
+}
+
+// the crash report
+
+static char s_crashPath[GAME_MAX_PATH];
+static LPTOP_LEVEL_EXCEPTION_FILTER s_previousFilter;
+
+static const struct
+{
+    DWORD code;
+    const char* name;
+} s_exceptionNames[] = {
+    {EXCEPTION_ACCESS_VIOLATION, "EXCEPTION_ACCESS_VIOLATION"},
+    {EXCEPTION_DATATYPE_MISALIGNMENT, "EXCEPTION_DATATYPE_MISALIGNMENT"},
+    {EXCEPTION_BREAKPOINT, "EXCEPTION_BREAKPOINT"},
+    {EXCEPTION_SINGLE_STEP, "EXCEPTION_SINGLE_STEP"},
+    {EXCEPTION_ARRAY_BOUNDS_EXCEEDED, "EXCEPTION_ARRAY_BOUNDS_EXCEEDED"},
+    {EXCEPTION_FLT_DENORMAL_OPERAND, "EXCEPTION_FLT_DENORMAL_OPERAND"},
+    {EXCEPTION_FLT_DIVIDE_BY_ZERO, "EXCEPTION_FLT_DIVIDE_BY_ZERO"},
+    {EXCEPTION_FLT_INEXACT_RESULT, "EXCEPTION_FLT_INEXACT_RESULT"},
+    {EXCEPTION_FLT_INVALID_OPERATION, "EXCEPTION_FLT_INVALID_OPERATION"},
+    {EXCEPTION_FLT_OVERFLOW, "EXCEPTION_FLT_OVERFLOW"},
+    {EXCEPTION_FLT_STACK_CHECK, "EXCEPTION_FLT_STACK_CHECK"},
+    {EXCEPTION_FLT_UNDERFLOW, "EXCEPTION_FLT_UNDERFLOW"},
+    {EXCEPTION_INT_DIVIDE_BY_ZERO, "EXCEPTION_INT_DIVIDE_BY_ZERO"},
+    {EXCEPTION_INT_OVERFLOW, "EXCEPTION_INT_OVERFLOW"},
+    {EXCEPTION_PRIV_INSTRUCTION, "EXCEPTION_PRIV_INSTRUCTION"},
+    {EXCEPTION_IN_PAGE_ERROR, "EXCEPTION_IN_PAGE_ERROR"},
+    {EXCEPTION_ILLEGAL_INSTRUCTION, "EXCEPTION_ILLEGAL_INSTRUCTION"},
+    {EXCEPTION_NONCONTINUABLE_EXCEPTION, "EXCEPTION_NONCONTINUABLE_EXCEPTION"},
+    {EXCEPTION_STACK_OVERFLOW, "EXCEPTION_STACK_OVERFLOW"},
+    {EXCEPTION_INVALID_DISPOSITION, "EXCEPTION_INVALID_DISPOSITION"},
+    {EXCEPTION_GUARD_PAGE, "EXCEPTION_GUARD_PAGE"},
+    {EXCEPTION_INVALID_HANDLE, "EXCEPTION_INVALID_HANDLE"},
+};
+
+// "module+offset" of an address, its address alone outside the modules
+static void CrashFormatAddress(char* buffer, size_t size, DWORD64 address)
+{
+    HMODULE module = NULL;
+    char path[MAX_PATH];
+
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)address, &module) &&
+        GetModuleFileNameA(module, path, sizeof(path)))
+    {
+        const char* name = strrchr(path, '\\');
+        snprintf(buffer, size, "%s+%llx", name ? name + 1 : path, (unsigned long long)(address - (DWORD64)module));
+    }
+    else
+        snprintf(buffer, size, "%016llx", (unsigned long long)address);
+}
+
+static void CrashWriteStack(FILE* file, const CONTEXT* faultContext)
+{
+    char address[MAX_PATH + 32];
+
+    fprintf(file, "> Stack:\n");
+#if defined(_M_X64)
+    // the unwind tables walk it, a frame without one is a leaf with its return address on top
+    CONTEXT context = *faultContext;
+    for (int i = 0; i < 64 && context.Rip; i++)
+    {
+        CrashFormatAddress(address, sizeof(address), context.Rip);
+        fprintf(file, "%s, %016llx\n", address, (unsigned long long)context.Rsp);
+
+        DWORD64 imageBase = 0;
+        PRUNTIME_FUNCTION function = RtlLookupFunctionEntry(context.Rip, &imageBase, NULL);
+        if (function)
+        {
+            void* handlerData = NULL;
+            DWORD64 establisherFrame = 0;
+            RtlVirtualUnwind(UNW_FLAG_NHANDLER, imageBase, context.Rip, function, &context, &handlerData, &establisherFrame, NULL);
+        }
+        else
+        {
+            if (!IsMemoryReadable((void*)context.Rsp, sizeof(DWORD64)))
+                break;
+            context.Rip = *(DWORD64*)context.Rsp;
+            context.Rsp += sizeof(DWORD64);
+        }
+    }
+#elif defined(_M_IX86)
+    // the ebp chain, as far as the frames keep one
+    CrashFormatAddress(address, sizeof(address), faultContext->Eip);
+    fprintf(file, "%s, %08lx\n", address, faultContext->Esp);
+    DWORD frame = faultContext->Ebp;
+    for (int i = 0; i < 64 && IsMemoryReadable((void*)frame, 2 * sizeof(DWORD)); i++)
+    {
+        DWORD next = ((DWORD*)frame)[0];
+        DWORD returnAddress = ((DWORD*)frame)[1];
+        if (!returnAddress)
+            break;
+        CrashFormatAddress(address, sizeof(address), returnAddress);
+        fprintf(file, "%s, %08lx\n", address, frame);
+        if (next <= frame)
+            break;
+        frame = next;
+    }
+#endif
+}
+
+static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
+{
+    static LONG s_entered;
+    // one report: a fault while writing it, or in another thread meanwhile, goes on unreported
+    if (InterlockedExchange(&s_entered, 1))
+        return EXCEPTION_CONTINUE_SEARCH;
+
+    FILE* file = fopen(s_crashPath, "a");
+    if (!file)
+        return s_previousFilter ? s_previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
+
+    const EXCEPTION_RECORD* record = pointers->ExceptionRecord;
+    const CONTEXT* context = pointers->ContextRecord;
+    char path[MAX_PATH];
+    char address[MAX_PATH + 32];
+
+    if (!GetModuleFileNameA(NULL, path, sizeof(path)))
+        strcpy(path, "gta_sa.exe");
+    const char* exeName = strrchr(path, '\\');
+    fprintf(file, "\n%s caught an exception.\n", exeName ? exeName + 1 : path);
+    fprintf(file, "Base address: %p\n", (void*)GetModuleHandleA(NULL));
+
+    fprintf(file, "> Exception record:\n");
+    fprintf(file, "Exception at address: %p, Flags: %08lx\n", record->ExceptionAddress, record->ExceptionFlags);
+    CrashFormatAddress(address, sizeof(address), (DWORD64)record->ExceptionAddress);
+    fprintf(file, "Module: %s\n", address);
+    const char* cause = NULL;
+    for (size_t i = 0; i < SDL_arraysize(s_exceptionNames); i++)
+    {
+        if (s_exceptionNames[i].code == record->ExceptionCode)
+            cause = s_exceptionNames[i].name;
+    }
+    if (cause)
+        fprintf(file, "Cause: %s\n", cause);
+    else
+        fprintf(file, "Cause: %08lx\n", record->ExceptionCode);
+    if ((record->ExceptionCode == EXCEPTION_ACCESS_VIOLATION || record->ExceptionCode == EXCEPTION_IN_PAGE_ERROR) && record->NumberParameters >= 2)
+    {
+        void* target = (void*)record->ExceptionInformation[1];
+        switch (record->ExceptionInformation[0])
+        {
+            case 0:
+                fprintf(file, "Attempted to read from: %p\n", target);
+                break;
+            case 1:
+                fprintf(file, "Attempted to write to: %p\n", target);
+                break;
+            case 8:
+                fprintf(file, "Data Execution Prevention (DEP) at: %p\n", target);
+                break;
+            default:
+                fprintf(file, "Unknown access violation %d at: %p\n", (int)record->ExceptionInformation[0], target);
+                break;
+        }
+        if (record->ExceptionCode == EXCEPTION_IN_PAGE_ERROR && record->NumberParameters >= 3)
+            fprintf(file, "NTSTATUS: %08lx\n", (unsigned long)record->ExceptionInformation[2]);
+    }
+
+    fprintf(file, "> Exception context:\n");
+#if defined(_M_X64)
+    fprintf(file, "RAX: %016llx    RBX: %016llx    RCX: %016llx\n", context->Rax, context->Rbx, context->Rcx);
+    fprintf(file, "RDX: %016llx    RSI: %016llx    RDI: %016llx\n", context->Rdx, context->Rsi, context->Rdi);
+    fprintf(file, "RBP: %016llx    RSP: %016llx    RIP: %016llx\n", context->Rbp, context->Rsp, context->Rip);
+    fprintf(file, "R8:  %016llx    R9:  %016llx    R10: %016llx\n", context->R8, context->R9, context->R10);
+    fprintf(file, "R11: %016llx    R12: %016llx    R13: %016llx\n", context->R11, context->R12, context->R13);
+    fprintf(file, "R14: %016llx    R15: %016llx    EFlags: %08lx\n", context->R14, context->R15, context->EFlags);
+#elif defined(_M_IX86)
+    fprintf(file, "EAX: %08lx    ESI: %08lx\n", context->Eax, context->Esi);
+    fprintf(file, "EBX: %08lx    EDX: %08lx\n", context->Ebx, context->Edx);
+    fprintf(file, "ECX: %08lx    EDI: %08lx\n", context->Ecx, context->Edi);
+    fprintf(file, "EBP: %08lx    ESP: %08lx\n", context->Ebp, context->Esp);
+    fprintf(file, "EIP: %08lx    EFlags: %08lx\n", context->Eip, context->EFlags);
+#endif
+    CrashWriteStack(file, context);
+
+    fprintf(file, "> Modules:\n");
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+    if (snapshot != INVALID_HANDLE_VALUE)
+    {
+        MODULEENTRY32 entry;
+        entry.dwSize = sizeof(entry);
+        for (BOOL more = Module32First(snapshot, &entry); more; more = Module32Next(snapshot, &entry))
+            fprintf(file, "%s    %p    %08lx    %s\n", entry.szModule, (void*)entry.modBaseAddr, entry.modBaseSize, entry.szExePath);
+        CloseHandle(snapshot);
+    }
+    fclose(file);
+
+    return s_previousFilter ? s_previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
+}
+
+void InstallCrashHandler(const char* path)
+{
+    if (!path || s_crashPath[0])
+        return;
+    SDL_strlcpy(s_crashPath, path, sizeof(s_crashPath));
+    s_previousFilter = SetUnhandledExceptionFilter(CrashFilter);
+}
+
+// OutputDebugString raises the string as an exception, OutputDebugStringW's comes as this one too once it's converted
+static DebugOutputProc s_debugOutputProc;
+static PVOID s_debugOutputHandler;
+
+static LONG CALLBACK DebugOutputFilter(EXCEPTION_POINTERS* pointers)
+{
+    const EXCEPTION_RECORD* record = pointers->ExceptionRecord;
+    DebugOutputProc proc = s_debugOutputProc;
+    if (record->ExceptionCode == DBG_PRINTEXCEPTION_C && record->NumberParameters >= 2 && proc)
+    {
+        // the length counts the terminator
+        const char* text = (const char*)record->ExceptionInformation[1];
+        proc(text, strnlen(text, (size_t)record->ExceptionInformation[0]));
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+void SetDebugOutputHandler(DebugOutputProc proc)
+{
+    s_debugOutputProc = proc;
+    if (proc && !s_debugOutputHandler)
+        s_debugOutputHandler = AddVectoredExceptionHandler(1, DebugOutputFilter);
+    else if (!proc && s_debugOutputHandler)
+    {
+        RemoveVectoredExceptionHandler(s_debugOutputHandler);
+        s_debugOutputHandler = NULL;
+    }
 }

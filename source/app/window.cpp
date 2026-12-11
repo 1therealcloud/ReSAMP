@@ -4,6 +4,7 @@
 #include "../Core/controllerconfig.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
+#include "../GUI/console.h"
 #include "../GUI/gui.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/PostEffects.h"
@@ -407,6 +408,25 @@ static SDL_Rect GetWindowedRect(int32 clientWidth, int32 clientHeight)
     return rect;
 }
 
+// sampfuncs' options: windowed without the frame (WS_POPUP), or on top
+static void UpdateWindowedStyle()
+{
+    bool bBordered = !CConsole::GetOption(CONSOLE_WINDOW_NO_BORDER);
+    SDL_SetWindowBordered(gWindow, bBordered);
+    SDL_SetWindowResizable(gWindow, bBordered);
+    SDL_SetWindowAlwaysOnTop(gWindow, CConsole::GetOption(CONSOLE_WINDOW_TOPMOST));
+}
+
+void ApplyWindowOptions()
+{
+    if (!bRWInitialised || !Scene.camera || !gWindow)
+        return;
+    if (CConsole::GetOption(CONSOLE_WINDOW_MODE) != (IsWindowedMode() != FALSE))
+        ToggleWindowedMode();
+    else if (IsWindowedMode())
+        UpdateWindowedStyle();
+}
+
 // alt+enter: fullscreen <-> windowed, through the same device reset the menu's resolution change uses
 void ToggleWindowedMode()
 {
@@ -437,13 +457,12 @@ void ToggleWindowedMode()
             return;
         }
 
-        // rw may have styled the window itself: ours wins
-        SDL_SetWindowBordered(gWindow, true);
-        SDL_SetWindowResizable(gWindow, true);
 #if defined(_WIN32)
         // d3d9's exclusive mode left the window topmost, which sdl doesn't know about
         SetWindowPos((HWND)PSGLOBAL(m_field0), HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 #endif
+        // rw may have styled the window itself: ours wins
+        UpdateWindowedStyle();
         SDL_SetWindowPosition(gWindow, rect.x, rect.y);
         SDL_SetWindowSize(gWindow, rect.w, rect.h);
         SDL_ShowWindow(gWindow);

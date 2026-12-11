@@ -2,6 +2,8 @@
 #include "ImGuiMenu.h"
 
 #include "GraphicsMenu.h"
+#include "cmdwindow.h"
+#include "console.h"
 
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
@@ -25,7 +27,10 @@ static const float IMGUI_MENU_STYLE_FONT_SIZE = 13.0f;
 static const float IMGUI_MENU_FONT_SCALE = 1.0f / 1.5f;
 
 static bool s_bInitialised;
+// the graphics menu, the console is CConsole's
 static bool s_bOpen;
+// the text the console's key types is dropped
+static bool s_bDropText;
 // a frame was built since the last draw
 static bool s_bFrameReady;
 // keys whose press the menu took, their release is the menu's too
@@ -147,6 +152,7 @@ void CImGuiMenu::Init(SDL_Window* pWindow)
     // the windows' places aren't kept in an imgui.ini in the game's folder
     io.IniFilename = NULL;
     io.Fonts->AddFontDefaultVector();
+    CConsole::InitFonts();
 
 #ifdef RW_VULKAN
     bool bPlatform = ImGui_ImplSDL3_InitForVulkan(pWindow);
@@ -193,11 +199,21 @@ void CImGuiMenu::Shutdown()
     s_bInitialised = false;
     s_bOpen = false;
     s_bFrameReady = false;
+    CConsole::SetOpen(false);
 }
 
 bool CImGuiMenu::IsOpen()
 {
-    return s_bOpen;
+    return s_bOpen || CConsole::IsOpen();
+}
+
+// nothing held or pressed carries over
+static void ResetInput()
+{
+    s_bFrameReady = false;
+    ImGuiIO& io = ImGui::GetIO();
+    io.ClearInputKeys();
+    io.ClearInputMouse();
 }
 
 void CImGuiMenu::SetOpen(bool bOpen)
@@ -206,19 +222,25 @@ void CImGuiMenu::SetOpen(bool bOpen)
         return;
 
     s_bOpen = bOpen;
-    s_bFrameReady = false;
-    // nothing held or pressed carries over
-    ImGuiIO& io = ImGui::GetIO();
-    io.ClearInputKeys();
-    io.ClearInputMouse();
+    ResetInput();
+}
+
+static void SetConsoleOpen(bool bOpen)
+{
+    if (bOpen == CConsole::IsOpen())
+        return;
+    CConsole::SetOpen(bOpen);
+    ResetInput();
 }
 
 bool CImGuiMenu::WantsTextInput()
 {
-    return s_bOpen && ImGui::GetIO().WantTextInput;
+    // the console has the keyboard while it's open
+    return CConsole::IsOpen() || (s_bOpen && ImGui::GetIO().WantTextInput);
 }
 
-// like sa-mp's scoreboard the keyboard stays the game's, the menu takes only its key, esc and a focused text field's
+// like sa-mp's scoreboard the keyboard stays the game's, the menu takes only its key, esc and a focused text field's.
+// The console has all of it, as sampfuncs' did
 static bool ProcessKey(const SDL_Event& event)
 {
     const SDL_KeyboardEvent& key = event.key;
@@ -226,15 +248,17 @@ static bool ProcessKey(const SDL_Event& event)
 
     if (!key.down)
     {
+        if (scancode == SDL_SCANCODE_GRAVE)
+            s_bDropText = false;
         if (s_bKeyTaken[scancode])
         {
             s_bKeyTaken[scancode] = false;
-            if (s_bOpen)
+            if (CImGuiMenu::IsOpen())
                 ImGui_ImplSDL3_ProcessEvent(&event);
             return true;
         }
         // the game had the press, it gets the release too so nothing stays held
-        if (s_bOpen)
+        if (CImGuiMenu::IsOpen())
             ImGui_ImplSDL3_ProcessEvent(&event);
         return false;
     }
@@ -247,12 +271,34 @@ static bool ProcessKey(const SDL_Event& event)
         s_bKeyTaken[scancode] = true;
         return true;
     }
-    if (!s_bOpen)
+    if (CConsole::IsToggleKey(scancode))
+    {
+        // sampfuncs': not over the pause menu or while sa-mp's chat input or a menu text field is
+        bool bMenuTyping = s_bOpen && ImGui::GetIO().WantTextInput;
+        bool bChatTyping = pCmdWindow && pCmdWindow->IsActive();
+        if (CConsole::IsOpen() || (!FrontEndMenuManager.IsField5cSet() && !bMenuTyping && !bChatTyping))
+        {
+            if (!key.repeat)
+                SetConsoleOpen(!CConsole::IsOpen());
+            s_bDropText = true;
+            s_bKeyTaken[scancode] = true;
+            return true;
+        }
+    }
+    if (!CImGuiMenu::IsOpen())
     {
         s_bKeyTaken[scancode] = false;
         return false;
     }
 
+    // esc closes the console first
+    if (scancode == SDL_SCANCODE_ESCAPE && CConsole::IsOpen())
+    {
+        if (!key.repeat)
+            SetConsoleOpen(false);
+        s_bKeyTaken[scancode] = true;
+        return true;
+    }
     if (CImGuiMenu::WantsTextInput())
     {
         ImGui_ImplSDL3_ProcessEvent(&event);
@@ -285,12 +331,12 @@ static bool ProcessMouse(const SDL_Event& event)
         if (s_passedButtons & button)
         {
             s_passedButtons &= ~button;
-            if (s_bOpen)
+            if (CImGuiMenu::IsOpen())
                 ImGui_ImplSDL3_ProcessEvent(&event);
             return false;
         }
     }
-    if (!s_bOpen)
+    if (!CImGuiMenu::IsOpen())
         return false;
 
     ImGui_ImplSDL3_ProcessEvent(&event);
@@ -314,8 +360,15 @@ bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
             return ProcessKey(event);
 
         case SDL_EVENT_TEXT_INPUT:
+            // the console's key's
+            if (s_bDropText)
+            {
+                s_bDropText = false;
+                return true;
+            }
+            [[fallthrough]];
         case SDL_EVENT_TEXT_EDITING:
-            // typed text is sa-mp's chat input's unless a menu text field has the focus
+            // typed text is sa-mp's chat input's unless a menu text field or the console has the focus
             if (!WantsTextInput())
                 return false;
             ImGui_ImplSDL3_ProcessEvent(&event);
@@ -329,7 +382,7 @@ bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
 
         default:
             // the focus and the mouse leaving the window
-            if (s_bOpen)
+            if (IsOpen())
                 ImGui_ImplSDL3_ProcessEvent(&event);
             return false;
     }
@@ -352,11 +405,12 @@ static void UpdateScale()
 
 void CImGuiMenu::Frame()
 {
-    if (!s_bInitialised || !s_bOpen)
+    if (!s_bInitialised || (!IsOpen() && !CConsole::HasOverlay()))
         return;
     if (FrontEndMenuManager.IsField5cSet())
     {
         SetOpen(false);
+        SetConsoleOpen(false);
         return;
     }
 
@@ -378,6 +432,7 @@ void CImGuiMenu::Frame()
             s_bInitialised = false;
             s_bOpen = false;
             s_bFrameReady = false;
+            CConsole::SetOpen(false);
             return;
         }
     }
@@ -385,12 +440,20 @@ void CImGuiMenu::Frame()
 #else
     ImGui_ImplOpenGL3_NewFrame();
 #endif
+    // the fps counter alone leaves the cursor to the game
+    ImGuiIO& io = ImGui::GetIO();
+    if (IsOpen())
+        io.ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
+    else
+        io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
     ImGui_ImplSDL3_NewFrame();
     UpdateScale();
     ImGui::NewFrame();
 
     bool bOpen = true;
-    CGraphicsMenu::Draw(&bOpen);
+    if (s_bOpen)
+        CGraphicsMenu::Draw(&bOpen);
+    CConsole::Draw(s_fScale);
 
     ImGui::Render();
     s_bFrameReady = true;

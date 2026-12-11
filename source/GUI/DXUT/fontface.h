@@ -4,9 +4,13 @@
 
 #include <stdint.h>
 
+#include <string>
 #include <vector>
 
 struct FT_FaceRec_;
+
+// the font file and the face in it gdi's mapper would take for a face name and weight, its stand-ins included
+bool FontFindFile(const char* faceName, int weight, std::string& path, int& index);
 
 // TEXTMETRIC's fields the layout uses
 struct FontFaceMetrics

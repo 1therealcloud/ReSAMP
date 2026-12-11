@@ -20,6 +20,7 @@
 #include "../FrontEnd/loadingscreen.h"
 #include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/ImGuiMenu.h"
+#include "../GUI/console.h"
 #include "../GUI/screenshot.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/netgame.h"
@@ -370,6 +371,8 @@ rw::bool32 psInitialize()
     // mod loader: before the game loads anything, its files can come from the mods
     CModLoader::Init();
     InitUserDirectories();
+    // console.ini, before the single instance check its multiprocess option skips
+    CConsole::Init();
     InitialiseLanguage();
 
     gGameState = GS_START_UP;
@@ -468,10 +471,12 @@ static int GameMain(void* instance)
 #endif
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
-    if (isAlreadyRunning())
+    // sampfuncs' multiprocess lets another copy run
+    if (!CConsole::GetOption(CONSOLE_MULTIPROCESS) && isAlreadyRunning())
     {
         return FALSE;
     }
+    CConsole::Start();
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
@@ -485,6 +490,9 @@ static int GameMain(void* instance)
         if (strcmp(argv[i], "-w") == 0)
             gbStartWindowed = TRUE;
     }
+    // sampfuncs' window mode
+    if (CConsole::GetOption(CONSOLE_WINDOW_MODE))
+        gbStartWindowed = TRUE;
 
     for (i = 1; i < argc; i++)
     {
@@ -742,6 +750,7 @@ static int GameMain(void* instance)
     AudioEngine.Shutdown();
     FreeVideoModeList();
     CImGuiMenu::Shutdown();
+    CConsole::Shutdown();
     RsEventHandler(rsRWTERMINATE, NULL);
     SDL_DestroyWindow(gWindow);
     gWindow = NULL;

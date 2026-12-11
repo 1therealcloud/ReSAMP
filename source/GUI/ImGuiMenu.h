@@ -2,9 +2,10 @@
 
 #include <SDL3/SDL.h>
 
-// Dear ImGui over the game, the in-game settings menu (GraphicsMenu.cpp's window). F11 opens and closes it, Esc and its
-// window's close button close it. Open, like sa-mp's scoreboard, it has the mouse and the game keeps the keyboard. librw
-// draws it over the finished frame, after the gamma curve, so screenshots don't have it
+// Dear ImGui over the game, the in-game settings menu (GraphicsMenu.cpp's window) and the console (console.cpp). F11
+// opens and closes the menu, Esc and its window's close button close it. Open, like sa-mp's scoreboard, it has the mouse
+// and the game keeps the keyboard; the console has both. librw draws them over the finished frame, after the gamma
+// curve, so screenshots don't have them
 class CImGuiMenu
 {
 public:
@@ -13,10 +14,12 @@ public:
     // before the device goes
     static void Shutdown();
 
+    // the menu or the console
     static bool IsOpen();
+    // the menu
     static void SetOpen(bool bOpen);
 
-    // a menu text field has the focus, the keyboard is the menu's
+    // a menu text field has the focus or the console is open, the keyboard is theirs
     static bool WantsTextInput();
 
     // an event of the pump, true if the menu took it. the window's own events go to it and on to the game

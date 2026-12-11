@@ -30,6 +30,8 @@ extern rw::bool32 gSoundsPaused;
 bool RunsInBackground();
 void ScreenSizeChanged(rw::bool32 fonts);
 void SaveWindowedRect();
+// the console's window options changed: windowed or not, the frame, on top
+void ApplyWindowOptions();
 bool ShouldSkipDeviceSelection();
 void RememberDeviceSelection(bool bDoNotShowAgain);
 

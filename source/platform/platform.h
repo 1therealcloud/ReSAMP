@@ -153,3 +153,10 @@ bool GetProcessMemory(uint64_t* committed, uint64_t* resident);
 void RequestQuit();
 // whether size bytes at memory can be read without a fault
 bool IsMemoryReadable(const void* memory, size_t size);
+// sampfuncs' exception handler: a crash appends its cause, the registers, the stack and the modules to path, then
+// goes on as it would have (windows' error reporting, the signal's default). Not on every platform
+void InstallCrashHandler(const char* path);
+// windows' OutputDebugString: proc gets each string, then the debugger does as it would have. NULL stops it, not on
+// every platform
+typedef void (*DebugOutputProc)(const char* text, size_t length);
+void SetDebugOutputHandler(DebugOutputProc proc);
