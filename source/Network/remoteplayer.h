@@ -174,9 +174,9 @@ private:
     uint32 m_dwLastHeadUpdate;
     uint32 m_dwWaitForEntryExitAnims;
     uint32 m_dwPlayerColor;
-    uint8 m_byteStatus;     // sa-mp's status, 2 paused
-    bool m_bRemovedForRC;   // the ped is out of the world while driving an rc vehicle
-    bool m_bShotLHand;      // twin weapons' synced shots take turns between the hands, the last from the left
+    uint8 m_byteStatus;   // sa-mp's status, 2 paused
+    bool m_bRemovedForRC; // the ped is out of the world while driving an rc vehicle
+    bool m_bShotLHand;    // twin weapons' synced shots take turns between the hands, the last from the left
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;

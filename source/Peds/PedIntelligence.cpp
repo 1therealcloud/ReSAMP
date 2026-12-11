@@ -1,9 +1,5 @@
-#include "../EventHandler/EventHandler.h"
-#include "../Renderer/2DEffect.h"
-#include "../Task/TaskBasic.h"
-#include "../Task/TaskSecondary.h"
-#include "../Task/TaskTimer.h"
-#include "Ped.h"
+#include "PedIntelligence.h"
+
 #include "../Animation/AnimBlendHierarchy.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -16,37 +12,42 @@
 #include "../Core/Fire.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
+#include "../Core/Pools.h"
 #include "../Core/PtrList.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
-#include "../Event/EventTypes.h"
-#include "../Event/Events.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Ragdoll/IKChain.h"
-#include "../Task/TaskGoTo.h"
-#include "PedGeometryAnalyser.h"
-#include "PedIntelligence.h"
-#include "PedTaskRecord.h"
-#include "../ModelInfo/PedModelInfo.h"
-#include "PlayerPed.h"
-
-#include <float.h>
-#include <stdio.h>
-#include "../Core/Pools.h"
 #include "../Effects/fxSystem.h"
 #include "../Event/EventSources.h"
+#include "../Event/EventTypes.h"
+#include "../Event/Events.h"
+#include "../EventHandler/EventHandler.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
+#include "../Ragdoll/IKChain.h"
+#include "../Renderer/2DEffect.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskAttack.h"
+#include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
+#include "../Task/TaskGoTo.h"
 #include "../Task/TaskPlayer.h"
+#include "../Task/TaskSecondary.h"
+#include "../Task/TaskTimer.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
+#include "Ped.h"
+#include "PedGeometryAnalyser.h"
+#include "PedTaskRecord.h"
+#include "PlayerPed.h"
+
+#include <float.h>
+#include <stdio.h>
 
 uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 
@@ -401,10 +402,9 @@ CPed* CPedScanner::GetClosestPedInRange() const
 }
 
 CPedIntelligence::CPedIntelligence(CPed* pPed) :
-    m_pPed(pPed), m_eventGroup(pPed), m_taskManager(pPed), m_eventHandler(pPed), m_fHearingRange(ms_fSenseRange), m_fSeeingRange(ms_fSenseRange),
-    m_iNextEventResponseSequence(-1), m_iStaticCounter(0), m_iNumFramesWithoutCollision(0)
-{
-}
+    m_pPed(pPed), m_eventGroup(pPed), m_taskManager(pPed), m_eventHandler(pPed), m_fHearingRange(ms_fSenseRange), m_fSeeingRange(ms_fSenseRange), m_iNextEventResponseSequence(-1),
+    m_iStaticCounter(0), m_iNumFramesWithoutCollision(0)
+{}
 
 CPedIntelligence::~CPedIntelligence() {}
 
@@ -560,7 +560,6 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                 break;
             }
         }
-
     }
 
     m_bAlreadyHitByCar = false;
@@ -912,7 +911,6 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
 
 void CPedIntelligence::ProcessFirst()
 {
-
     ProcessStaticCounter();
 
     if (!m_stuckChecker.TestPedStuck(m_pPed, &m_eventGroup))
@@ -935,7 +933,6 @@ void CPedIntelligence::ProcessFirst()
 
 void CPedIntelligence::Process()
 {
-
     m_vehicleScanner.ScanForVehiclesInRange(*m_pPed);
     m_pedScanner.ScanForPedsInRange(*m_pPed);
 
@@ -951,7 +948,6 @@ const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.
 
 void CPedIntelligence::ProcessAfterProcCol()
 {
-
     bool bNoTask = true;
     bool bDidPositioning = false;
     CTask* pSimplestTask = m_taskManager.GetSimplestActiveTask();
@@ -980,7 +976,6 @@ void CPedIntelligence::ProcessAfterProcCol()
 
 void CPedIntelligence::ProcessAfterPreRender()
 {
-
     if (GetTaskSecondaryPartialAnim() && GetTaskSecondaryPartialAnim()->IsSimpleTask())
     {
         if (((CTaskSimple*)GetTaskSecondaryPartialAnim())->SetPedPosition(m_pPed))

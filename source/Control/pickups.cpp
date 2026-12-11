@@ -1,6 +1,5 @@
-#include "../Core/Pad.h"
-#include "../Task/TaskJumpFall.h"
-#include "../Weapons/Weapon.h"
+#include "pickups.h"
+
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -12,6 +11,7 @@
 #include "../Core/General.h"
 #include "../Core/ModelIds.h"
 #include "../Core/ModelIndices.h"
+#include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
@@ -33,17 +33,18 @@
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
+#include "../Task/TaskJumpFall.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
+#include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Weapons/explosion.h"
 #include "../skeleton/skeleton.h"
 #include "gamelogic.h"
 #include "garages.h"
-#include "pickups.h"
 
 #include <stdio.h>
 #include <string.h>

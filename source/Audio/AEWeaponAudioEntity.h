@@ -22,6 +22,7 @@ class CAEWeaponAudioEntity : public CAEAudioEntity
     uint32 m_nLastChainsawEventTimeMs;
     uint32 m_nLastGunFireTimeMs;
     CAESound* m_pFlameThrowerIdleGasLoopSound;
+
 public:
     CAEWeaponAudioEntity()
     {

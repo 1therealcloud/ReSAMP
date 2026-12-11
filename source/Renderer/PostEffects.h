@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class CPed;
 class CRGBA;
 
@@ -206,5 +205,4 @@ private:
 
 public:
     static void SetDMAPkt(void*);
-
 };

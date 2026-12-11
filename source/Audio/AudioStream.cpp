@@ -19,23 +19,22 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #endif
+#include <atomic>
+#include <chrono>
 #include <curl/curl.h>
 #include <dr_flac.h>
 #include <dr_mp3.h>
 #include <dr_wav.h>
 #include <miniaudio.h>
+#include <mutex>
+#include <thread>
 #include <vorbis/vorbisfile.h>
 
-#include <atomic>
-#include <chrono>
 #include <memory>
-#include <mutex>
-#include <string>
-#include <thread>
-#include <vector>
-
 #include <stdlib.h>
 #include <string.h>
+#include <string>
+#include <vector>
 
 // sa-mp's bass settings: BASS_CONFIG_NET_AGENT and BASS_CONFIG_NET_TIMEOUT
 #define STREAM_USER_AGENT "SA-MP/0.3"
@@ -70,7 +69,8 @@ static CVector s_vecPos;
 static float s_fRadius = 50.0f;
 static bool s_bUsePos;
 
-template <typename T> static T Min(T a, T b)
+template <typename T>
+static T Min(T a, T b)
 {
     return a < b ? a : b;
 }
@@ -814,36 +814,36 @@ static CStreamDecoder* CreateDecoder(eStreamFormat format, CStreamConnection& co
     bool bOk = false;
     switch (format)
     {
-    case STREAM_FORMAT_MP3:
-    {
-        CMp3Decoder* p = new CMp3Decoder;
-        pDecoder = p;
-        bOk = p->Init(&conn);
-        break;
-    }
-    case STREAM_FORMAT_VORBIS:
-    {
-        CVorbisDecoder* p = new CVorbisDecoder;
-        pDecoder = p;
-        bOk = p->Init(&conn);
-        break;
-    }
-    case STREAM_FORMAT_FLAC:
-    {
-        CFlacDecoder* p = new CFlacDecoder;
-        pDecoder = p;
-        bOk = p->Init(&conn);
-        break;
-    }
-    case STREAM_FORMAT_WAV:
-    {
-        CWavDecoder* p = new CWavDecoder;
-        pDecoder = p;
-        bOk = p->Init(&conn);
-        break;
-    }
-    default:
-        break;
+        case STREAM_FORMAT_MP3:
+        {
+            CMp3Decoder* p = new CMp3Decoder;
+            pDecoder = p;
+            bOk = p->Init(&conn);
+            break;
+        }
+        case STREAM_FORMAT_VORBIS:
+        {
+            CVorbisDecoder* p = new CVorbisDecoder;
+            pDecoder = p;
+            bOk = p->Init(&conn);
+            break;
+        }
+        case STREAM_FORMAT_FLAC:
+        {
+            CFlacDecoder* p = new CFlacDecoder;
+            pDecoder = p;
+            bOk = p->Init(&conn);
+            break;
+        }
+        case STREAM_FORMAT_WAV:
+        {
+            CWavDecoder* p = new CWavDecoder;
+            pDecoder = p;
+            bOk = p->Init(&conn);
+            break;
+        }
+        default:
+            break;
     }
     if (bOk && (pDecoder->m_nChannels < 1 || pDecoder->m_nChannels > DECODER_MAX_CHANNELS || !pDecoder->m_nSampleRate))
         bOk = false;

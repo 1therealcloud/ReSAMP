@@ -793,7 +793,6 @@ void CHeli::Pre_SearchLightCone()
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::FOGENABLE, FALSE);
 
-
     rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
 }

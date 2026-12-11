@@ -3,9 +3,8 @@
 #include "../Core/FileLoader.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../RwStuff/MemoryMgr.h"
-#include "ColModel.h"
-
 #include "../Vehicles/handlingMgr.h"
+#include "ColModel.h"
 
 // PC_Scratch
 #include "../win/osw.h"

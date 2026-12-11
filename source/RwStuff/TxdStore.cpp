@@ -1,15 +1,15 @@
 #include "TxdStore.h"
 
+#include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/Streaming.h"
 
 #include <stdio.h>
-#include "../Core/Camera.h"
 
 #define rwID_TXDPARENTPLUGIN 0x0253F2F5
 
-#include "TxdLoad.h"
 #include "TexDb.h"
+#include "TxdLoad.h"
 
 static int32 ms_txdPluginOffset;
 int32 CTxdStore::ms_lastSlotFound;

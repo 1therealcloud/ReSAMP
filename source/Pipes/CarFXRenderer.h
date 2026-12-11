@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class CVehicleModelInfo;
 
 // the dirt levels, from clean to the full grunge texture

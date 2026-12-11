@@ -5,7 +5,6 @@
 #include "fxMem.h"
 #include "fxSystem.h"
 
-
 #define FX_NUM_TEMP_MATRICES 8        // FxRwMatrixCreate's matrices
 #define FX_NUM_EMITTER_PARTICLES 1000 // the particles all emitters share
 // a random float in [-1, 1), as the effects write it (needs rand from stdlib.h)

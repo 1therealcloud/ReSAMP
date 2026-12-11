@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-
 class CEntity;
 class CPhysical;
 class CPtrList;

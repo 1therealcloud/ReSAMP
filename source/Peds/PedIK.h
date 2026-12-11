@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 struct AnimBlendFrameData;
 class CPed;
 class CVector;

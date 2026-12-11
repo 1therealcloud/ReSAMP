@@ -35,7 +35,6 @@ void CMessages::Init()
         BriefMessages[C].pMessage = NULL;
         BriefMessages[C].pShortMessage = NULL;
     }
-
 }
 
 uint16 CMessages::GetGxtStringLength(char* pGxtString)

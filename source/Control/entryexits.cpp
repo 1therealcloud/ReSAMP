@@ -661,7 +661,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
     g_interiorMan.SetEntryExitPtr(this);
 
-
     CStreaming::LoadAllRequestedModels(false);
 
     CTimer::Suspend();
@@ -692,7 +691,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
         CTimeCycle::StopExtraColour(false);
     else
         CTimeCycle::StartExtraColour(ms_spawnPoint->extracol - 1, false);
-
 
     if (pPed->m_nPedFlags.bInVehicle)
     {

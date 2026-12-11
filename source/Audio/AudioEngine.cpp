@@ -3,9 +3,8 @@
 #include <new>
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
-#include "../Core/Physical.h"
-#include "AEStreamingChannel.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Physical.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
@@ -27,6 +26,7 @@
 #include "AERadioTrackManager.h"
 #include "AEScriptAudioEntity.h"
 #include "AESoundManager.h"
+#include "AEStreamingChannel.h"
 #include "AETwinLoopSoundManager.h"
 #include "AEUserRadioTrackManager.h"
 #include "AEVehicleAudioEntity.h"

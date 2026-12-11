@@ -1,9 +1,9 @@
+#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
+#include "../Vehicles/handlingMgr.h"
 #include "FurnitureManager.h"
 #include "Interior.h"
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 void Interior_c::FurnishKitchen()
 {

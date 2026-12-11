@@ -60,6 +60,7 @@ protected:
     int m_iDraggedPedDownTime;
     int m_iMoveState;
     uint8 m_nCamMovementChoice;
+
 private:
     CVector m_vTargetDoorPos;
     CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar;
@@ -68,6 +69,7 @@ private:
     uint8 m_nDoorFlagsSet;
     float m_fCruiseSpeed;
     int m_iEnterCarStartTime;
+
 public:
     CTaskComplexEnterCar(CVehicle*, const bool, const bool, const bool, const bool);
     virtual ~CTaskComplexEnterCar();
@@ -145,6 +147,7 @@ private:
     int m_iTime;
     int m_iMoveState;
     CTaskTimer m_timer;
+
 public:
     CTaskComplexEnterCarAsDriverTimed(CVehicle*, const int);
     virtual ~CTaskComplexEnterCarAsDriverTimed();
@@ -180,6 +183,7 @@ private:
     bool m_bCarryOnAfterFallingOff;
     int m_iMoveState;
     CTaskTimer m_timer;
+
 public:
     CTaskComplexEnterCarAsPassengerTimed(CVehicle*, const int, const int, const bool);
     virtual ~CTaskComplexEnterCarAsPassengerTimed();
@@ -209,6 +213,7 @@ class CTaskComplexEnterBoatAsDriver : public CTaskComplex
 {
     friend class CTaskComplexEnterCar;
     CVehicle* m_pTargetVehicle;
+
 public:
     virtual ~CTaskComplexEnterBoatAsDriver();
     virtual CTask* Clone() const
@@ -298,6 +303,7 @@ class CTaskComplexLeaveBoat : public CTaskComplex
 {
     CVehicle* m_pTargetVehicle;
     int m_iDelayTime;
+
 public:
     virtual ~CTaskComplexLeaveBoat();
     virtual CTask* Clone() const
@@ -324,6 +330,7 @@ public:
     CVehicle* m_pTargetVehicle;
     CAnimBlendAssociation* m_pAnimCloseDoor;
     CTaskUtilityLineUpPedWithCar* m_pUtility;
+
 private:
     int32 m_bopStartTime;
     uint32 m_nUpsideDownCounter;

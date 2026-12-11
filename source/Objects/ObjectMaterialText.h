@@ -2,7 +2,6 @@
 
 #include "../platform/wintypes.h"
 
-
 enum
 {
     OBJECT_MATERIAL_TEXT_ALIGN_LEFT = 0,

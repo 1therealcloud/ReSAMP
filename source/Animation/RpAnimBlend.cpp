@@ -3,7 +3,6 @@
 #include "../RwStuff/NodeNamePlugin.h"
 #include "AnimBlendClumpData.h"
 
-
 #define rwID_ANIMBLENDPLUGIN 0x253f2fb
 
 int32 ClumpOffset;

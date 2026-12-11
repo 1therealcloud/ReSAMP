@@ -20,12 +20,13 @@
 #include "Draw.h"
 #include "PostEffects.h"
 #include "RealSkybox.h"
+#include "RenderZone.h"
 #include "RtShadows.h"
 #include "Sprite.h"
 #include "specialfx.h"
 #include "weather.h"
 #include "zonecull.h"
-#include "RenderZone.h"
+
 #include <tracy/Tracy.hpp>
 
 #include <string.h>
@@ -415,12 +416,12 @@ static const float SKY_TWILIGHT_END = -0.2f;
 
 #ifdef RW_VULKAN
 // built from vk/skyatmo.vert and vk/skyatmo.frag by vk/gen.py
-#include "vk/spv/skyatmo_vert.spv.inc"
 #include "vk/spv/skyatmo_frag.spv.inc"
+#include "vk/spv/skyatmo_vert.spv.inc"
 #else
 // built from gl/skyatmo.vert and gl/skyatmo.frag by gl/gen.py
-#include "gl/inc/skyatmo_vert.inc"
 #include "gl/inc/skyatmo_frag.inc"
+#include "gl/inc/skyatmo_vert.inc"
 #endif
 
 static float SkySmoothStep(float fEdge0, float fEdge1, float fValue)
@@ -463,7 +464,8 @@ static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
     float fHaze = GetRtScatterWeather();
     float fSunBrightness = CMaths::Max(CTimeCycle::GetSunCoreRed(), CMaths::Max(CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue())) / 255.0f;
     float fHalo = SKY_HALO * CExtraSettings::GetMultiplier(EXTRA_MULT_SUN_HALO) * fHaze * fSunBrightness * fDay;
-    float fGlow = SKY_GLOW * CExtraSettings::GetMultiplier(EXTRA_MULT_HORIZON_GLOW) * (1.0f + (fHaze - 1.0f) * SKY_GLOW_HAZE) * fDay * (1.0f - SkySmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
+    float fGlow = SKY_GLOW * CExtraSettings::GetMultiplier(EXTRA_MULT_HORIZON_GLOW) * (1.0f + (fHaze - 1.0f) * SKY_GLOW_HAZE) * fDay *
+                  (1.0f - SkySmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
     if (fHalo <= 0.0f && fGlow <= 0.0f)
         return;
 
@@ -527,9 +529,9 @@ void CClouds::RenderSkyPolys()
                     Center + (Forward - Right * fWidth) * 30.0f, Center + (Right * fWidth + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
                     CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right * fWidth) * 30.0f, Center + (Right * fWidth + Forward) * 30.0f, Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(),
-                    CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
+    SetUpOneSkyPoly(Center + (Forward - Right * fWidth) * 30.0f, Center + (Right * fWidth + Forward) * 30.0f,
+                    Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
 
     SetUpOneSkyPoly(Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
                     Center + (Forward - Right * fWidth - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (Right * fWidth + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,

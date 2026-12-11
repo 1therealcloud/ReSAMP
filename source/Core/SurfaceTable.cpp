@@ -1,11 +1,11 @@
 #include "SurfaceTable.h"
 
 #include "../Collision/ColPoint.h"
+#include "../ModLoader/DataMerge.h"
 #include "../Renderer/skidmarks.h"
 #include "../Renderer/weather.h"
 #include "FileLoader.h"
 #include "FileMgr.h"
-#include "../ModLoader/DataMerge.h"
 
 #include <stdio.h>
 #include <string.h>

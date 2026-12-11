@@ -1729,8 +1729,8 @@ void CDXUTIMEEditBox::CheckInputLocale()
     else
     {
         // a latin keymap: the system language unless it is written in another script
-        static const char* const s_nonLatin[] = {"ru", "uk", "be", "bg", "mk", "sr", "kk", "ky", "mn", "tg", "el", "hy", "he",
-                                                 "yi", "ar", "fa", "ur", "th", "ka", "hi", "bn", "ta", "te"};
+        static const char* const s_nonLatin[] = {"ru", "uk", "be", "bg", "mk", "sr", "kk", "ky", "mn", "tg", "el", "hy",
+                                                 "he", "yi", "ar", "fa", "ur", "th", "ka", "hi", "bn", "ta", "te"};
         abbreviation = language[0] ? language : "en";
         for (const char* nonLatin : s_nonLatin)
             if (!SDL_strcmp(language, nonLatin))

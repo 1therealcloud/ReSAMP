@@ -203,8 +203,8 @@ public:
     int16 ShakeDur;
     uint16 DisablePlayerControls;
     uint8 ShakeFreq;
-    uint8 field_111[PAD_HORN_HISTORY_SIZE];               // whether the horn was on, a frame each
-    uint8 field_116;                                      // where in it this frame goes
+    uint8 field_111[PAD_HORN_HISTORY_SIZE]; // whether the horn was on, a frame each
+    uint8 field_116;                        // where in it this frame goes
     uint8 JustOutOfFrontEnd;
     bool bApplyBrakes;
     bool bDisablePlayerEnterCar;

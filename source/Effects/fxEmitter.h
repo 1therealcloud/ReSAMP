@@ -85,7 +85,8 @@ private:
     virtual void AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal);
     virtual void AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal);
     void CreateParticles(float currTime, float deltaTime);
-    FxEmitterPrt_c* CreateParticle(EmissionInfo_t* emissionInfo, rw::Matrix* wldMat, rw::V3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness, bool createLocal);
+    FxEmitterPrt_c* CreateParticle(EmissionInfo_t* emissionInfo, rw::Matrix* wldMat, rw::V3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness,
+                                   bool createLocal);
 };
 
 // defined in fxEmitter.cpp

@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 extern rw::Light* pAmbient;
 extern rw::Light* pDirect;
 extern rw::Light* pExtraDirectionals[6];

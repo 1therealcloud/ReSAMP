@@ -155,8 +155,8 @@ void CRegisteredCorona::Update()
 
     // the sun's corona is drawn over the geometry, so peds, vehicles and objects block it too. glass doesn't
     const bool bSun = Identifier == SPECIALCORONA_SUNCORONA;
-    if (LOSCheck && ((CCoronas::SunBlockedByClouds && bSun) ||
-                     !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, bSun, bSun, bSun, false, bSun, false)))
+    if (LOSCheck &&
+        ((CCoronas::SunBlockedByClouds && bSun) || !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, bSun, bSun, bSun, false, bSun, false)))
     {
         FadedIntensity = CMaths::Max(0.0f, FadedIntensity - CTimer::GetTimeStep() * FadeSpeed);
     }
@@ -360,7 +360,8 @@ void CCoronas::Render()
                             // optimisation: the line of sight is the same for every sprite of the flare, test it once
                             CColPoint colPoint;
                             CEntity* pHitEntity;
-                            bool bFlareVisible = !CWorld::ProcessLineOfSight(coronaCoords, TheCamera.GetPosition(), colPoint, pHitEntity, false, true, true, false, false, false, false, true);
+                            bool bFlareVisible =
+                                !CWorld::ProcessLineOfSight(coronaCoords, TheCamera.GetPosition(), colPoint, pHitEntity, false, true, true, false, false, false, false, true);
 
                             while (pFlareDef->Sprite)
                             {
@@ -701,8 +702,8 @@ void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, 
 }
 
 void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
-                              rw::Texture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
-                              bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore)
+                              rw::Texture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade,
+                              float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore)
 {
     uint16 Index;
     CVector coronaPos;
@@ -1167,8 +1168,8 @@ void CEntity::ProcessLightsForEntity()
 
                 // ray traced lights: a light with only a corona lights round it too, dimly, near the camera. not the
                 // flickering or blinking ones, a light that changes each frame strobes
-                if (AreRtLightsEnabled() && bLightOn && pEffect->attr.l.m_size == 0.0f && pEffect->attr.l.m_shadowSize == 0.0f &&
-                    pEffect->attr.l.m_coronaSize > 0.0f && !(pEffect->attr.l.m_flags & (LIGHT_FLAG_FLICKER | LIGHT_FLAG_BLINK_FAST | LIGHT_FLAG_BLINK_SLOW)))
+                if (AreRtLightsEnabled() && bLightOn && pEffect->attr.l.m_size == 0.0f && pEffect->attr.l.m_shadowSize == 0.0f && pEffect->attr.l.m_coronaSize > 0.0f &&
+                    !(pEffect->attr.l.m_flags & (LIGHT_FLAG_FLICKER | LIGHT_FLAG_BLINK_FAST | LIGHT_FLAG_BLINK_SLOW)))
                 {
                     float fDist = (Pos - TheCamera.GetPosition()).Magnitude();
                     if (fDist < RT_CORONA_LIGHT_DIST)

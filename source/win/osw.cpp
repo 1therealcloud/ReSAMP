@@ -1,11 +1,12 @@
 // windows' types and messages, which the gui takes (windows.h itself on windows, which the device dialog needs)
 #include "../platform/wintypes.h"
 
+#include <SDL3/SDL.h>
+
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <SDL3/SDL.h>
 // WinMain is the game's own, sdl only registers the window class
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
@@ -13,36 +14,36 @@
 #include <commctrl.h>
 #endif
 
-#include "../Audio/AudioStream.h"
-#include "../Core/Camera.h"
-#include "../Core/Pad.h"
-#include "../Core/controllerconfig.h"
-#include "../skeleton/platform.h"
-#include "../skeleton/skeleton.h"
-#include "GameState.h"
-#include "osw.h"
-#include "win.h"
+#include "../Archive/ArchiveFiles.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/AudioStream.h"
+#include "../Core/Camera.h"
 #include "../Core/ExtraSettings.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
+#include "../Core/Pad.h"
+#include "../Core/controllerconfig.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/loadingscreen.h"
-#include "../ModLoader/ModLoader.h"
-#include "../GUI/gui.h"
 #include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/ImGuiMenu.h"
+#include "../GUI/gui.h"
 #include "../GUI/screenshot.h"
+#include "../ModLoader/ModLoader.h"
 #include "../Network/netgame.h"
-#include "../Archive/ArchiveFiles.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/PostEffects.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
 #include "../platform/platform.h"
+#include "../skeleton/platform.h"
+#include "../skeleton/skeleton.h"
+#include "GameState.h"
+#include "osw.h"
+#include "win.h"
 
 rw::bool32 bMultipleMonitors;
 static rw::bool32 multiMonitor;
@@ -280,8 +281,7 @@ static void WarpMouse(float x, float y)
 static void UpdateRelativeMouse()
 {
     // the imgui menu has the cursor while it's open
-    bool relative = (s_mouseExclusive || s_mouseClipped) && WindowHasFocus() && !s_inSizeMove && !s_awaitClientClick &&
-                    !CImGuiMenu::IsOpen();
+    bool relative = (s_mouseExclusive || s_mouseClipped) && WindowHasFocus() && !s_inSizeMove && !s_awaitClientClick && !CImGuiMenu::IsOpen();
 
     if (!s_window || SDL_GetWindowRelativeMouseMode(s_window) == relative)
         return;
@@ -973,7 +973,6 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
         GcurSelVM = 0;
     }
 
-
     SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
     SetFocus(hWndDevice);
 }
@@ -1004,8 +1003,8 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 static void AddRememberChoiceTooltip(HWND hDlg)
 {
     HWND hCheckbox = GetDlgItem(hDlg, 1003);
-    HWND hTip = CreateWindowExA(WS_EX_TOPMOST, TOOLTIPS_CLASSA, NULL, WS_POPUP | TTS_ALWAYSTIP, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, hDlg,
-                                NULL, GetModuleHandleA(NULL), NULL);
+    HWND hTip = CreateWindowExA(WS_EX_TOPMOST, TOOLTIPS_CLASSA, NULL, WS_POPUP | TTS_ALWAYSTIP, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, hDlg, NULL,
+                                GetModuleHandleA(NULL), NULL);
     if (!hCheckbox || !hTip)
         return;
 
@@ -1013,7 +1012,7 @@ static void AddRememberChoiceTooltip(HWND hDlg)
     toolInfo.hwnd = hDlg;
     toolInfo.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
     toolInfo.uId = (UINT_PTR)hCheckbox;
-    toolInfo.lpszText = (LPSTR)"Delete '" DEVICE_REMEMBERED_FILE "' from GTA San Andreas User Files to show this dialog again.";
+    toolInfo.lpszText = (LPSTR) "Delete '" DEVICE_REMEMBERED_FILE "' from GTA San Andreas User Files to show this dialog again.";
     SendMessageA(hTip, TTM_ADDTOOLA, 0, (LPARAM)&toolInfo);
 }
 
@@ -1054,7 +1053,6 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                     }
 
                     return TRUE;
-
 
                 case IDOK:
                     if (HIWORD(wParam) == BN_CLICKED)
@@ -2757,8 +2755,7 @@ static void HandleEvent(const SDL_Event& event)
             break;
 
         case SDL_EVENT_TEXT_EDITING_CANDIDATES:
-            InputImeCandidates(event.edit_candidates.candidates, event.edit_candidates.num_candidates, event.edit_candidates.selected_candidate,
-                               event.edit_candidates.horizontal);
+            InputImeCandidates(event.edit_candidates.candidates, event.edit_candidates.num_candidates, event.edit_candidates.selected_candidate, event.edit_candidates.horizontal);
             break;
 
 #endif
@@ -2998,7 +2995,6 @@ static int GameMain(void* instance)
     PlatClearForegroundLockTimeout();
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
-
     if (isAlreadyRunning())
     {
         return FALSE;
@@ -3058,7 +3054,6 @@ static int GameMain(void* instance)
     SDL_StartTextInput(s_window);
 
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
-
 
 #if defined(_WIN32)
     SDL_WaitThread(s_displayModesThread, NULL);
@@ -3160,8 +3155,7 @@ static int GameMain(void* instance)
 
         // nvidia reflex: the playing game's frame waits before its events are pumped. the menu's and the background's
         // frames are the limiter's: the driver doesn't hold the menu to the cap, nor wake the background in time
-        bool bReflexPaced = bRWInitialised && gGameState == GS_PLAYING_GAME && ForegroundApp &&
-                            !FrontEndMenuManager.IsField5cSet() && ReflexSleep();
+        bool bReflexPaced = bRWInitialised && gGameState == GS_PLAYING_GAME && ForegroundApp && !FrontEndMenuManager.IsField5cSet() && ReflexSleep();
 
         ProcessEvents();
         if (RsGlobal.quit)

@@ -38,7 +38,7 @@ public:
         uint8 bEngineOnFire : 1;
         uint8 bWheelieForCamera : 1;
     };
-    rw::Frame* m_aBikeNodes[10];                              // 0x5a0
+    rw::Frame* m_aBikeNodes[10];                            // 0x5a0
     bool m_bLeanMatrix;                                     // 0x5c8
     CMatrix m_LeanMatrix;                                   // 0x5cc
     CBikeFlags m_nBikeFlags;                                // 0x614

@@ -957,8 +957,7 @@ bool CTaskSimpleSwim::MakeAbortable(CPed* pPed, const int iPriority, const CEven
     }
     else if (pEvent)
     {
-        if (pEvent->GetEventPriority() >= E_PRIORITY_SCRIPT_COMMAND_SP ||
-            (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage*)pEvent)->HasKilledPed()))
+        if (pEvent->GetEventPriority() >= E_PRIORITY_SCRIPT_COMMAND_SP || (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage*)pEvent)->HasKilledPed()))
         {
             DestroyFxSystem();
             return true;

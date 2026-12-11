@@ -1,17 +1,17 @@
 #include "controllerconfig.h"
 
 #include "../FrontEnd/Frontend.h"
+#include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
 #include "../Text/messages.h"
+#include "../Text/text.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
 #include "Camera.h"
 #include "FileMgr.h"
 #include "Pad.h"
-#include "../Peds/PlayerPed.h"
-#include "../Text/text.h"
 #include "player.h"
-#include "../Vehicles/handlingMgr.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -905,8 +905,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(int3
         ControllerToUpdate.m_bChatIndicated = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType,
-                                                                                            CControllerState& ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonTriangle = PAD_BUTTON_DOWN;

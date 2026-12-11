@@ -1,9 +1,8 @@
 #include "PostEffects.h"
-#include "../platform/platform.h"
 
 #include "../Core/Camera.h"
-#include "../Core/ExtraSettings.h"
 #include "../Core/Debug.h"
+#include "../Core/ExtraSettings.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
@@ -29,6 +28,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "../jpeg/jpeg.h"
+#include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
 #include "Sprite.h"
 #include "clouds.h"

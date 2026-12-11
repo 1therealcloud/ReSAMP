@@ -106,12 +106,12 @@ public:
         uint8 bDerailed : 1;
         uint8 bIsForcedToSlowDown : 1;
     };
-    CTrainFlags m_nTrainFlags;        // 0x5b8
-    uint8 TrainType;                  // 0x5c0
-    int16 DoorState;                  // 0x5c4
-    CTrain* pLinkedToForward;   // 0x5cc
-    CTrain* pLinkedToBackward;  // 0x5d0
-    CDoor Door[MAX_DOORS];      // 0x5d4
+    CTrainFlags m_nTrainFlags;    // 0x5b8
+    uint8 TrainType;              // 0x5c0
+    int16 DoorState;              // 0x5c4
+    CTrain* pLinkedToForward;     // 0x5cc
+    CTrain* pLinkedToBackward;    // 0x5d0
+    CDoor Door[MAX_DOORS];        // 0x5d4
     rw::Frame* m_aTrainNodes[17]; // 0x664
 
     CTrain(int, uint8);

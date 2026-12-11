@@ -21,11 +21,11 @@
 #include "../Event/Events.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"
 #include "../Renderer/HierarchyIds.h"
@@ -44,7 +44,6 @@
 #include "TaskJumpFall.h"
 #include "TaskPlayer.h"
 #include "TaskTypes.h"
-
 
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fTargetRadius = 0.5f;
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fSlowDownDistance = 4.0f;
@@ -2838,4 +2837,3 @@ bool CTaskSimpleWaitUntilPedIsOutCar::ProcessPed(CPed* pPed)
         return false;
     return true;
 }
-

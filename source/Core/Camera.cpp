@@ -2,6 +2,8 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Clothes/clothes.h"
+#include "../Collision/ColModel.h"
+#include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
 #include "../Control/gamelogic.h"
@@ -11,27 +13,11 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Task/TaskAttack.h"
-#include "../Task/TaskSecondary.h"
-#include "Entity.h"
-#include "Game.h"
-#include "General.h"
-#include "ModelIndices.h"
-#include "Pad.h"
-#include "Pools.h"
-#include "Stats.h"
-#include "TimeCycle.h"
-#include "Timer.h"
-#include "World.h"
-#include "controllerconfig.h"
-#include "player.h"
-#include "../Collision/ColModel.h"
-#include "../Collision/ColPoint.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Draw.h"
@@ -44,11 +30,13 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
+#include "../Task/TaskAttack.h"
 #include "../Task/TaskCar.h"
+#include "../Task/TaskGoTo.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"
-#include "../Task/TaskGoTo.h"
+#include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -64,20 +52,32 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../Weapons/WeaponInfo.h"
+#include "Entity.h"
+#include "Game.h"
+#include "General.h"
+#include "ModelIndices.h"
+#include "Pad.h"
+#include "Pools.h"
 #include "Renderer.h"
+#include "Stats.h"
+#include "TimeCycle.h"
+#include "Timer.h"
+#include "World.h"
+#include "controllerconfig.h"
+#include "player.h"
 // for the model IDs this file compares with
 #include "../Animation/AnimManagerData.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Rect.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Renderer/HierarchyIds.h"
 #include "../skeleton/skeleton.h"
+#include "Globals.h"
 #include "ModelIds.h"
 
 #include <math.h>
 #include <stdio.h>
-#include "../Network/nethooks.h" // sa-mp
-#include "Globals.h"
 
 extern uint8 gCurCamColVars;
 extern float gCurDistForCam;
@@ -3457,7 +3457,6 @@ void CCamera::UpdateTargetEntity()
             pTargetEntity = FindPlayerPed();
             REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
         }
-
     }
 }
 
@@ -6659,7 +6658,7 @@ void CCam::Process()
 
             if (DirectionWasLooking != LOOKING_FORWARD && !(CPad::GetPad(0)->GetLookBehindForCar() && !CPad::GetPad(0)->GetLookLeft() && !CPad::GetPad(0)->GetLookRight()))
             {
-                            TheCamera.m_bCamDirectlyBehind = true;
+                TheCamera.m_bCamDirectlyBehind = true;
             }
         }
         else
@@ -6695,8 +6694,7 @@ void CCam::Process()
 
                     // deviation: the trend per step (the test above keeps the step at 0.2 or more), where the original's
                     // Max(1.0f, step) made it a trend per frame above 50 fps; the same at any frame rate as at 30 fps
-                    vecNewTrendEstimate =
-                        fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) / CTimer::GetTimeStep() + (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
+                    vecNewTrendEstimate = fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) / CTimer::GetTimeStep() + (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
                     vecNewTrendEstimate.z = 0.0f;
                 }
 

@@ -1,15 +1,15 @@
-#include "../Core/Camera.h"
-#include "../Core/ModelIds.h"
+#include "train.h"
 
-#include <new>
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
 #include "../Control/gamelogic.h"
+#include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
+#include "../Core/ModelIds.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -25,10 +25,10 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/HierarchyIds.h"
@@ -43,8 +43,8 @@
 #include "Heli.h"
 #include "Planes.h"
 #include "handlingMgr.h"
-#include "train.h"
 
+#include <new>
 #include <stdio.h>
 #include <string.h>
 
@@ -155,7 +155,6 @@ CTrain::~CTrain()
 void CTrain::SetModelIndex(uint32 index)
 {
     CVehicle::SetModelIndex(index);
-
 
     for (int32 i = 0; i < MAX_TRAIN_NODES; i++)
         m_aTrainNodes[i] = NULL;
@@ -364,7 +363,8 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
 
     if (Door[DoorID].IsClosed())
     {
-        FORLIST(lnk, m_aTrainNodes[index]->objectList) if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+        FORLIST(lnk, m_aTrainNodes[index]->objectList)
+        if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
         bClosedAtStart = true;
     }
 
@@ -374,7 +374,8 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
     {
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
-            FORLIST(lnk, m_aTrainNodes[index]->objectList) if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+            FORLIST(lnk, m_aTrainNodes[index]->objectList)
+            if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
         }
     }
 
@@ -723,7 +724,6 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 Trai
         CWorld::Remove(pTrainsToBeAdded[C]);
         CWorld::Add(pTrainsToBeAdded[C]);
     }
-
 }
 
 void CTrain::ProcessControl()
@@ -1032,7 +1032,8 @@ void CTrain::ProcessControl()
             m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
             m_vecAverageTurnSpeed += (m_vecTurnSpeed - m_vecAverageTurnSpeed) * fAverageShare;
             if ((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * TIMER_STEP_AT_30FPS) &&
-                (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) && GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30() &&
+                (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) &&
+                GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30() &&
                 !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()))
             {
                 m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);

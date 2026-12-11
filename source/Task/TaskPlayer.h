@@ -6,7 +6,6 @@
 #include "Task.h"
 #include "TaskTypes.h"
 
-
 class CEntity;
 class CEvent;
 class CPed;
@@ -183,6 +182,7 @@ private:
     uint32 m_nSwimTimer;
     FxSystem_c* m_pFxSys;
     bool m_playedDiveSplash;
+
 public:
     CTaskSimpleSwim(const CVector* pTargetPos, CPed* pTargetPed);
     virtual ~CTaskSimpleSwim();

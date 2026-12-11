@@ -1,4 +1,5 @@
 #include "MotionVectors.h"
+
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../RwStuff/setup.h"
@@ -33,8 +34,7 @@ void MotionVectorsUpdate()
     rw::vk::setMotionCamera(s_bWanted || s_bDebug ? Scene.camera : NULL);
     // a cut's last frame is somewhere else, as is a teleport's and an interior's
     const CVector& vecCamPos = TheCamera.GetPosition();
-    if (TheCamera.Get_Just_Switched_Status() || (vecCamPos - s_vecLastCamPos).Magnitude() > MOTION_RESET_DISTANCE ||
-        CGame::currArea != s_nLastArea)
+    if (TheCamera.Get_Just_Switched_Status() || (vecCamPos - s_vecLastCamPos).Magnitude() > MOTION_RESET_DISTANCE || CGame::currArea != s_nLastArea)
         rw::vk::motionReset();
     s_vecLastCamPos = vecCamPos;
     s_nLastArea = CGame::currArea;

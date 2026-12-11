@@ -136,7 +136,7 @@ static const float KART_WHEEL_SKID_MULT = 1.5f;
 // and its colour at full throttle
 static const float RT_NITRO_LIGHT_BACK = 0.6f;
 static const float RT_NITRO_LIGHT_RANGE = 5.0f;
-static const float RT_NITRO_LIGHT_COLOUR[3] = { 1.2f, 0.9f, 1.4f };
+static const float RT_NITRO_LIGHT_COLOUR[3] = {1.2f, 0.9f, 1.4f};
 
 float CAR_BALANCE_MULT = 0.08f;
 uint16 TOWTRUCK_HOIST_DOWN_LIMIT = 20000;
@@ -1127,8 +1127,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 CVector CAutomobile::AddMovingCollisionSpeed(CVector& vecOffset)
 {
     CVector vecResult(0.0f, 0.0f, 0.0f);
-    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_DISABLED ||
-        (m_nSuspensionHydraulics != 0 || m_nOldSuspensionHydraulics != 0))
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_DISABLED || (m_nSuspensionHydraulics != 0 || m_nOldSuspensionHydraulics != 0))
     {
         float fAngleMult = 0.0f;
         float fAngleSpeed;
@@ -1209,7 +1208,8 @@ void CAutomobile::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRat
 
     if (Door[DoorID].IsClosed())
     {
-        FORLIST(lnk, m_aCarNodes[index]->objectList) if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+        FORLIST(lnk, m_aCarNodes[index]->objectList)
+        if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
         bClosedAtStart = true;
     }
 
@@ -1219,12 +1219,12 @@ void CAutomobile::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRat
     {
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
-            FORLIST(lnk, m_aCarNodes[index]->objectList) if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+            FORLIST(lnk, m_aCarNodes[index]->objectList)
+            if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
 
             if (bPlaySoundSample)
             {
                 m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)(DoorID + AUDIO_EVENT_CAR_BONNET_OPEN), 0.0f);
-
             }
         }
     }
@@ -1242,7 +1242,6 @@ void CAutomobile::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRat
         if (bPlaySoundSample)
         {
             m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)(DoorID + AUDIO_EVENT_CAR_BONNET_CLOSE), 0.0f);
-
         }
     }
 
@@ -1645,8 +1644,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
                         nDamageChoices = 4;
 
                     if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
-                        (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
-                         (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && 0 == (CGeneral::GetRandomNumber() & 3))))
+                        (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass || (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && 0 == (CGeneral::GetRandomNumber() & 3))))
                         nDamageChoices |= 1;
                     if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 && fImpulse > FRONT_DAMAGE_MAG_MIN_WSCREEN * m_fMass)
                         nDamageChoices |= 2;
@@ -1828,7 +1826,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
             pEntityThatSetUsOnFire = GetDamageEntity();
             if (pEntityThatSetUsOnFire)
                 pEntityThatSetUsOnFire->RegisterReference(&pEntityThatSetUsOnFire);
-
         }
     }
     else if (m_nModelIndex == MODEL_BFINJECT)
@@ -2024,7 +2021,8 @@ void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
     }
     else if (Status == DT_DOOR_SWINGING_FREE || Status == DT_DOOR_BASHED_AND_SWINGING_FREE)
     {
-        FORLIST(lnk, m_aCarNodes[index]->objectList) if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)1024 /* VEHICLE_ATOMIC_DONTCULL */)) break;
+        FORLIST(lnk, m_aCarNodes[index]->objectList)
+        if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)1024 /* VEHICLE_ATOMIC_DONTCULL */)) break;
         if (DoorID == BONNET)
             Door[DoorID].m_fAngVel = 0.2f;
     }
@@ -2517,7 +2515,8 @@ void CAutomobile::ProcessControl()
         m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
         m_vecAverageTurnSpeed += (m_vecTurnSpeed - m_vecAverageTurnSpeed) * fAverageShare;
         if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * TIMER_STEP_AT_30FPS) &&
-             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) && GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30() &&
+             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) &&
+             GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30() &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()) &&
              !(m_nPhysicalFlags.bIsInWater && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)) ||
             bForceStatic)
@@ -3149,8 +3148,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
         m_vecCOM = pHandling->CentreOfMass;
     }
 
-    if (GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED && GetStatus() != STATUS_PLAYER &&
-        GetStatus() != STATUS_PLAYER_DISABLED)
+    if (GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_DISABLED)
     {
         if (GetIsLawEnforcer())
             ScanForCrimes();
@@ -3318,11 +3316,10 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             }
             break;
         case STATUS_PLAYER_DISABLED:
-            if (m_vecMoveSpeed.MagnitudeSqr() < 0.01f ||
-                (pDriver && pDriver->IsPlayer() &&
-                 (pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
-                  pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
-                  pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN))))
+            if (m_vecMoveSpeed.MagnitudeSqr() < 0.01f || (pDriver && pDriver->IsPlayer() &&
+                                                          (pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
+                                                           pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
+                                                           pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN))))
             {
                 SetIsHandbrakeOn(true);
                 SetBrakePedal(1.0f);
@@ -3927,7 +3924,6 @@ void CAutomobile::PreRender()
         // no model has index -2
         if (GetModelIndex() != -2 && GetModelIndex() != MODEL_VORTEX && GetModelIndex() != MODEL_RCBANDIT)
         {
-
             if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER)
             {
                 // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
@@ -4486,7 +4482,6 @@ void CAutomobile::PreRender()
 
 void CAutomobile::Render()
 {
-
     uint32 alphaTestRef = 1;
     alphaTestRef = rw::GetRenderState(rw::ALPHATESTREF);
     rw::SetRenderState(rw::ALPHATESTREF, 1);
@@ -6050,7 +6045,6 @@ bool CAutomobile::SetTowLink(CVehicle* pTractor, bool bWarpPosition)
 
     if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED)
     {
-
         SetStatus(STATUS_TRAILER);
         m_pTowingVehicle = pTractor;
         REGISTER_REFERENCE(pTractor, (CEntity**)&m_pTowingVehicle);
@@ -6863,7 +6857,6 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
         float distToCamSqr = (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
         if (distToCamSqr < 50.0f * 50.0f && GetPosition().z - landlevel < fRadius)
         {
-
             if (m_fxSysHeliDust == NULL)
             {
                 CVector offsetPos(0.0f, 0.0f, 0.0f);

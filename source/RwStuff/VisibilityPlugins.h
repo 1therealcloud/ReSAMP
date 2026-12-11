@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 #include "../Templates/LinkList.h"
 
-
 class CBaseModelInfo;
 class CClumpModelInfo;
 class CEntity;

@@ -4,11 +4,11 @@
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
+#include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/2DEffect.h"
 #include "../Vehicles/handlingMgr.h"
 #include "InteriorManager.h"
-#include "../ModLoader/DataMerge.h"
 
 #include <stdio.h>
 #include <string.h>

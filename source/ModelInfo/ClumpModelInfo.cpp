@@ -11,7 +11,6 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 
-
 #include <string.h>
 
 void CClumpModelInfo::Init()
@@ -124,7 +123,6 @@ void CClumpModelInfo::SetClump(rw::Clump* pClump)
             FORLIST(lnk, pClump->atomics) if (!SetHierarchyForSkinAtomic(rw::Atomic::fromClump(lnk), NULL)) break;
             return;
         }
-
 
         rw::Atomic* pAtomic = GetFirstAtomic(pClump);
         rw::Geometry* pGeom = pAtomic->geometry;

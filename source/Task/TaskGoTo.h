@@ -329,6 +329,7 @@ private:
     float m_SpeedIncreaseDistance;
     float m_SpeedDecreaseAmt;
     float m_SpeedIncreaseAmt;
+
 public:
     CTaskComplexFollowPointRoute(const int, const CPointRoute&, const int, const float, const float, const bool, const bool, const bool);
     virtual ~CTaskComplexFollowPointRoute();

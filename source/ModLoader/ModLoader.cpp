@@ -1,24 +1,25 @@
 // Mod Loader built into the game: the folder, its settings, the profile and the mods (the original's loader.cpp,
 // config.cpp, folder.cpp, profiles.cpp and logging.cpp). Mods aren't loaded from here
 #include "ModLoader.h"
+
+#include "../platform/platform.h"
 #include "DataMerge.h"
 #include "ModAudio.h"
 #include "ModFiles.h"
-
 #include "ModLoaderIni.h"
 #include "ModLoaderMenu.h"
-#include "../platform/platform.h"
+
+#include <mutex>
+#include <unordered_map>
 
 #include <algorithm>
 #include <ctype.h>
 #include <map>
 #include <memory>
-#include <mutex>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unordered_map>
 
 // mod loader: the original's defaults (loader.hpp, loader.cpp)
 #define MODLOADER_DEFAULT_PRIORITY 50
@@ -197,7 +198,7 @@ static void CopyTemplate(const std::string& templatePath, const std::string& pat
 // profiles
 
 // the profile's own list and its parents' (not theirs), as the original's CallHierarchy
-static bool IsOnList(const CModLoaderProfile& profile, const std::string& name, std::vector<std::string> CModLoaderProfile::*pList)
+static bool IsOnList(const CModLoaderProfile& profile, const std::string& name, std::vector<std::string> CModLoaderProfile::* pList)
 {
     if (MatchWildcards(name, profile.*pList))
         return true;

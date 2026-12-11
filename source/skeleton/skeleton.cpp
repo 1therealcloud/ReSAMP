@@ -1,11 +1,12 @@
 #include "skeleton.h"
-#include "../win/osw.h"
-#include <SDL3/SDL.h>
 
-#include "../RwStuff/setup.h"
-#include "platform.h"
-#include "../platform/platform.h"
 #include "../Archive/ArchiveFiles.h"
+#include "../RwStuff/setup.h"
+#include "../platform/platform.h"
+#include "../win/osw.h"
+#include "platform.h"
+
+#include <SDL3/SDL.h>
 
 #include <string.h>
 

@@ -4,8 +4,9 @@
 
 #include "../Core/dma.h"
 
-#include <string>
 #include <unordered_map>
+
+#include <string>
 #include <vector>
 
 struct CMod;
@@ -29,7 +30,7 @@ struct CModFile
     std::string relPath; // inside the mod folder as on disk, '/' separated
     std::string absPath; // an archive entry's is the archive's
     std::string key;     // relPath lowercased
-    size_t nameOffset; // where the file name starts in key
+    size_t nameOffset;   // where the file name starts in key
     eModFileType type;
     uint64 size;      // as the scan found it
     uint64 writeTime; // the system's, only to compare

@@ -5,7 +5,6 @@
 #include "../Core/KeyGen.h"
 #include "../Core/dma.h"
 
-
 class C2dEffect;
 class CAtomicModelInfo;
 class CBoundingBox;

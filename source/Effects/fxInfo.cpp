@@ -1,12 +1,12 @@
 #include "fxInfo.h"
 
 #include "../Collision/ColPoint.h"
+#include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 
 #include <stdlib.h>
-#include "../Core/Camera.h"
 
 void FindClosestPtOnLine(rw::V3d* res, rw::V3d* lineA, rw::V3d* lineB, rw::V3d* pt)
 {

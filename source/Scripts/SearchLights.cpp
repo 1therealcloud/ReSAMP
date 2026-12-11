@@ -121,7 +121,7 @@ void CSearchLights::Render()
         if (light.pBulb)
             vecSource = Multiply3x3(light.pBulb->GetMatrix(), vecSource) + light.pBulb->GetPosition();
 
-        CHeli::SearchLightCone(SEARCHLIGHT_FIRST_CONE_ID + i, vecSource, light.vecPointAt, light.fRadius, 1.0f, false, true, &light.vecEllipseCentre,
-                               &light.vecEllipseForward, &light.vecEllipseSide, true, light.fSourceRadius, 0.0f, 0.0f, 1.0f);
+        CHeli::SearchLightCone(SEARCHLIGHT_FIRST_CONE_ID + i, vecSource, light.vecPointAt, light.fRadius, 1.0f, false, true, &light.vecEllipseCentre, &light.vecEllipseForward,
+                               &light.vecEllipseSide, true, light.fSourceRadius, 0.0f, 0.0f, 1.0f);
     }
 }

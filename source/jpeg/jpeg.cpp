@@ -1,11 +1,11 @@
 #include "jpeg.h"
 
+#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../skeleton/skeleton.h"
 
 #include <stdio.h>
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 // stb replaces libjpeg, png and bmp are the sa-mp gui's files
 #define STB_IMAGE_IMPLEMENTATION

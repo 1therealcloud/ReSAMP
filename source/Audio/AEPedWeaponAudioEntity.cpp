@@ -2,9 +2,9 @@
 
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "PC/GameAudioEvents.h"
-#include "../Vehicles/handlingMgr.h"
 
 void CAEPedWeaponAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {

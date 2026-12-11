@@ -4,15 +4,15 @@
 
 class CAnimBlendAssociation;
 #include "../Animation/AnimManagerData.h"
+#include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AEPedWeaponAudioEntity.h"
 #include "../Collision/StoredCollPoly.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Weapons/Weapon.h"
 #include "PedIK.h"
-#include "../Audio/AEPedAudioEntity.h"
-#include "../ModelInfo/PedModelInfo.h"
 
 class CPtrList;
 class CPedIntelligence;
@@ -277,9 +277,11 @@ public:
     CStoredCollPoly m_storedCollPoly;
     CPedFlags m_nPedFlags;
     CPedIntelligence* m_pPedIntelligence;
+
 protected:
     CPlayerPedData* m_pPlayerData;
     uint8 CharCreatedBy;
+
 public:
     AnimBlendFrameData* m_aPedFrames[19];
     AssocGroupId m_motionAnimGroup;
@@ -294,12 +296,14 @@ public:
     int16 m_nGunFlashBlendOutRate2;
     static uint16 m_sGunFlashBlendStart;
     CPedIK m_ik;
+
 private:
     friend class CTaskSimpleCarSetPedOut;
     friend class CTaskSimpleCarSetPedSlowDraggedOut;
     friend class CTaskSimpleCarSlowDragPedOut;
     friend class CEventHandler; // ComputeReviveResponse stores m_nPedState
     ePedState m_nPedState;
+
 public:
     eMoveState m_eMoveState;
     eMoveState m_eMoveStateAnim;

@@ -26,7 +26,6 @@
 #include "color.h"
 #include "sprite2d.h"
 
-
 // for LittleTest
 #include "../Core/Pad.h"
 

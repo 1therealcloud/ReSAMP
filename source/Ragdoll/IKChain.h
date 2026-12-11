@@ -39,8 +39,8 @@ class IKChain_c : public ListItem_c
 public:
     IKChain_c();
     ~IKChain_c();
-    bool Init(const char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
-              float speed, int32 priority);
+    bool Init(const char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
+              rw::V3d offsetPos, float speed, int32 priority);
     void Exit();
     void Update(float deltaTime);
     void SetBlend(float blend);
@@ -84,8 +84,8 @@ public:
     void RemoveIKChain(IKChain_c* pIKChain);
     bool CanAccept(CPed* pPed, float range);
     bool CanAcceptLookAt(CPed* pPed);
-    void LookAt(const char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime, int32 priority,
-                bool fromScript);
+    void LookAt(const char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
+                int32 priority, bool fromScript);
     bool IsLooking(CPed* pPed);
     CEntity* GetLookAtEntity(CPed* pPed);
     void GetLookAtOffset(CPed* pPed, CVector* pOffset);

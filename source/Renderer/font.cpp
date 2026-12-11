@@ -7,6 +7,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud_colour.h"
 #include "../Maths/Rect.h"
+#include "../ModLoader/DataMerge.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -16,7 +17,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "../ModLoader/DataMerge.h"
 
 bool CFont::NewLine;
 uint8 CFont::PS2Symbol;

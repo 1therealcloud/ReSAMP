@@ -78,7 +78,6 @@ typedef class CPool<CEvent, char[EVENT_POOL_SLOT_SIZE]> CEventPool;
 
 typedef class CPool<CPointRoute, CPointRoute> CPointRoutePool;
 
-
 typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 
 class CPools

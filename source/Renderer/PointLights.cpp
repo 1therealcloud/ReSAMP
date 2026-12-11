@@ -12,7 +12,6 @@
 #include "clouds.h"
 #include "weather.h"
 
-
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
 int32 CPointLights::NextCachedValue;

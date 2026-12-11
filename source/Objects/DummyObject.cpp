@@ -1,9 +1,9 @@
 #include "DummyObject.h"
 
 #include "../Buildings/IplStore.h"
-#include "Object.h"
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "Object.h"
 
 CDummyObject::CDummyObject() {}
 

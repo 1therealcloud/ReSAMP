@@ -431,24 +431,24 @@ void CRope::Update()
                 else
                 {
                     {
-                    fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonSquare() * 0.00001f;
-                    if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
-                        fMoveDistance > 0.0f)
-                    {
-                        if (m_fWinchHeight + fMoveDistance < 0.9f)
-                            AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f, 1.0f);
+                        fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonSquare() * 0.00001f;
+                        if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
+                            fMoveDistance > 0.0f)
+                        {
+                            if (m_fWinchHeight + fMoveDistance < 0.9f)
+                                AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f, 1.0f);
+                        }
+                        m_fWinchHeight += fMoveDistance;
                     }
-                    m_fWinchHeight += fMoveDistance;
-                    }
                     {
-                    fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonCross() * 0.00001f;
-                    if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
-                        fMoveDistance > 0.0f)
-                    {
-                        if (m_fWinchHeight - fMoveDistance > 0.01f)
-                            AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f, 1.0f);
-                    }
-                    m_fWinchHeight -= fMoveDistance;
+                        fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonCross() * 0.00001f;
+                        if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
+                            fMoveDistance > 0.0f)
+                        {
+                            if (m_fWinchHeight - fMoveDistance > 0.01f)
+                                AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f, 1.0f);
+                        }
+                        m_fWinchHeight -= fMoveDistance;
                     }
                 }
             }

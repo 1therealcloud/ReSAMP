@@ -11,4 +11,3 @@ typedef struct
     int Time;
     int Type;
 } tBeatInfoBeat;
-

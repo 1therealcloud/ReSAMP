@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 // RpAnimBlendClumpInitSkinned's table of a skin's bone positions
 #define MAX_SKIN_BONE_POSITIONS 64
 

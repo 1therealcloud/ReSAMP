@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-
 #include <string.h>
 
 class CVector;

@@ -2,6 +2,11 @@
 
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
+#include "../Network/labelpool.h"
+#include "../Network/localplayer.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/textdrawpool.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
@@ -11,11 +16,6 @@
 #include "clientconfig.h"
 #include "cmdprocs.h"
 #include "model_preview.h"
-#include "../Network/labelpool.h"
-#include "../Network/localplayer.h"
-#include "../Network/netgame.h"
-#include "../Network/playerpool.h"
-#include "../Network/textdrawpool.h"
 #include "screenshot.h"
 
 static bool s_initialised;

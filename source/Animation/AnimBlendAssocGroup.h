@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 #include <stddef.h>
 
 class CAnimBlendAssociation;

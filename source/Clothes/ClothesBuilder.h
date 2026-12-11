@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class CPedClothesDesc;
 
 // the player's clothes archive (MODELS\PLAYER.IMG): the directory entries LoadCdDirectory makes room for

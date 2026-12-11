@@ -18,10 +18,10 @@
 #include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/CloudLayer.h"
-#include "../Renderer/RealSkybox.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/MotionVectors.h"
+#include "../Renderer/RealSkybox.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
 #endif
@@ -44,9 +44,9 @@
 #include "../Renderer/weather.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/TexDb.h"
-#include "../RwStuff/WindPlugin.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/WindPlugin.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
@@ -56,7 +56,6 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../skeleton/skeleton.h"
-#include <tracy/Tracy.hpp>
 #include "Camera.h"
 #include "Debug.h"
 #include "Game.h"
@@ -68,6 +67,8 @@
 #include "player.h"
 #include "ropes.h"
 #include "user.h"
+
+#include <tracy/Tracy.hpp>
 
 #include <stdio.h>
 #include <string.h>
@@ -507,7 +508,6 @@ void Render2dStuffAfterFade()
 // unused
 void InitialiseGame()
 {
-
     version_number = 78;
 
     CGame::Initialise("DATA\\GTA.DAT");

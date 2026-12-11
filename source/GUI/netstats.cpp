@@ -1,10 +1,9 @@
 #include "netstats.h"
 
+#include "../Network/netgame.h"
+#include "../platform/platform.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
-#include "../Network/netgame.h"
-
-#include "../platform/platform.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -68,6 +67,4 @@ void CNetStats::Draw()
 CSvrNetStats::CSvrNetStats() : m_bVisible(FALSE) {}
 
 // sa-mp's CSrvNetStats::Draw draws nothing, f10 only hides the hud
-void CSvrNetStats::Draw()
-{
-}
+void CSvrNetStats::Draw() {}

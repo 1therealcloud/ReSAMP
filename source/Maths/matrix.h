@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 #include "Vector.h"
 
-
 class CQuaternion;
 
 class CMatrix

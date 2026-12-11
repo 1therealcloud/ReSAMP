@@ -5,9 +5,12 @@
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Network/actorpool.h"
+#include "../Network/localplayer.h"
 #include "../Network/netgame.h"
 #include "../Network/nethooks.h"
 #include "../Network/objectpool.h"
+#include "../Network/playerpool.h"
+#include "../Network/remoteplayer.h"
 #include "../Network/vehiclepool.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
@@ -25,10 +28,6 @@
 #include "deathwindow.h"
 #include "gui.h"
 #include "label.h"
-#include "../Network/localplayer.h"
-#include "../Network/netgame.h"
-#include "../Network/playerpool.h"
-#include "../Network/remoteplayer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -258,8 +257,8 @@ static void DrawVehicleInfoLabels()
         if (distance > 20.0f)
             continue;
         char text[256];
-        snprintf(text, sizeof(text), "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f", i,
-                 vehicle->GetModelIndex(), vehicle->GetVehicleType(), vehicle->m_nHealth, (unsigned)IsRequiredVehicleModel(vehicle->GetModelIndex()), distance,
+        snprintf(text, sizeof(text), "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f",
+                 i, vehicle->GetModelIndex(), vehicle->GetVehicleType(), vehicle->m_nHealth, (unsigned)IsRequiredVehicleModel(vehicle->GetModelIndex()), distance,
                  (unsigned)vehicle->m_nMaxPassengers, position.x, position.y, position.z, net->vecSpawnPos.x, net->vecSpawnPos.y, net->vecSpawnPos.z);
         pLabel->Draw(&position, text, 0xff358bd4, true, false);
     }

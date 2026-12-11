@@ -25,6 +25,7 @@
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/mblur.h"
+#include "../Scripts/World.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Text/messages.h"
@@ -43,7 +44,6 @@
 #include "remoteplayer.h"
 #include "textdrawpool.h"
 #include "vehiclepool.h"
-#include "../Scripts/World.h"
 
 #include <StringCompressor.h>
 

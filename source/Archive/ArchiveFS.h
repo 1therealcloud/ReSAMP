@@ -10,15 +10,14 @@
 #include "ArchiveCommon.h"
 #include "Obfuscator.h"
 #include "Stream.h"
-
-#include <stddef.h>
-
 #include "keys/pkey.h"
 #include "keys/skey.h"
 
+#include <stddef.h>
+
 // deviation: a file index is the entry's tree node, pointer wide (the original's DWORD truncates it on x64)
 typedef DWORD_PTR AFS_FILE_INDEX;
-#define FS_INVALID_FILE ((AFS_FILE_INDEX)-1)
+#define FS_INVALID_FILE ((AFS_FILE_INDEX) - 1)
 
 typedef struct _AFS_ENTRYBT_NODE
 {

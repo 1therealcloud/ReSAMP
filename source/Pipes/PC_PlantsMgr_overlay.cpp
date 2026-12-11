@@ -1,6 +1,7 @@
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/SurfaceTable.h"
+#include "../ModLoader/DataMerge.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
 #include "../RwStuff/TxdStore.h"
@@ -8,7 +9,6 @@
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include "PC_GrassRenderer.h"
 #include "PC_PlantsMgr.h"
-#include "../ModLoader/DataMerge.h"
 
 #include <stdio.h>
 #include <stdlib.h>

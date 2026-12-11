@@ -2,7 +2,6 @@
 
 #include "../platform/wintypes.h"
 
-
 #include <stddef.h>
 
 #define MAX_TEXT_DRAW_TEXTURES 200

@@ -16,20 +16,20 @@ class CPlane : public CAutomobile
 {
 public:
     static float ANDROM_COL_ANGLE_MULT;
-    float m_fYawControl;                    // 0x988
-    float m_fPitchControl;                  // 0x98c
-    float m_fRollControl;                   // 0x990
-    float m_fThrottleControl;               // 0x994
-    uint32 m_nStallCounter;                 // 0x998
-    float m_fEngineSpeed;                   // 0x99c
-    float m_fPropellerAngle;                // 0x9a0
-    float m_fLGearAngle;                    // 0x9a4
-    uint32 m_nDamageControlWaveCounter;     // 0x9a8
-    FxSystem_c** m_GunflashFxPtrs;          // 0x9ac
-    uint8 m_FiringRateMultiplier;           // 0x9b0
-    uint32 m_FireMissilePressedTime;        // 0x9b4
-    CEntity* m_pLastMissileTarget;          // 0x9b8
-    uint32 m_LastHSMissileLOSTime : 31;     // 0x9bc
+    float m_fYawControl;                // 0x988
+    float m_fPitchControl;              // 0x98c
+    float m_fRollControl;               // 0x990
+    float m_fThrottleControl;           // 0x994
+    uint32 m_nStallCounter;             // 0x998
+    float m_fEngineSpeed;               // 0x99c
+    float m_fPropellerAngle;            // 0x9a0
+    float m_fLGearAngle;                // 0x9a4
+    uint32 m_nDamageControlWaveCounter; // 0x9a8
+    FxSystem_c** m_GunflashFxPtrs;      // 0x9ac
+    uint8 m_FiringRateMultiplier;       // 0x9b0
+    uint32 m_FireMissilePressedTime;    // 0x9b4
+    CEntity* m_pLastMissileTarget;      // 0x9b8
+    uint32 m_LastHSMissileLOSTime : 31; // 0x9bc
     uint32 m_bLastHSMissileLOS : 1;
     FxSystem_c* m_fxSysNozzle[HARRIER_NUM_NOZZLES]; // 0x9c0
     FxSystem_c* m_fxSysFire;                        // 0x9d0

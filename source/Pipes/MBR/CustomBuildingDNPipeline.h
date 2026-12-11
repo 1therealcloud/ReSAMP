@@ -3,7 +3,6 @@
 #include "../../Core/dma.h"
 #include "CustomPipelinesCommon.h"
 
-
 // the pipeline's ID (GetPipelineID) and its plugin's
 #define CUSTOM_BUILDING_DN_PIPE_ID 0x53F20098
 #define rwID_EXTRAVERTCOLOURPLUGIN 0x253F2F9

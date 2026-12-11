@@ -4,7 +4,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Maths/Maths.h"
 
-
 #include <math.h>
 
 BoneNode_c::BoneNode_c() {}

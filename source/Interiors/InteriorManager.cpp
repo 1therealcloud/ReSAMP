@@ -392,7 +392,6 @@ bool InteriorManager_c::Init()
 
     m_pEntryExit = NULL;
 
-
     m_timeLastPickupsGenerated = -180000;
 
     return true;

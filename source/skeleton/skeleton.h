@@ -1,6 +1,5 @@
 #pragma once
 
-
 enum RsInputDeviceType
 {
     rsKEYBOARD,
@@ -74,7 +73,7 @@ struct RsGlobalType
     int32 screenHeight;
     int32 maxFPS;
     rw::bool32 quit;
-    void* ps;               // the platform's globals (psGlobalType)
+    void* ps; // the platform's globals (psGlobalType)
     RsInputDevice keyboard;
     RsInputDevice mouse;
     RsInputDevice pad;

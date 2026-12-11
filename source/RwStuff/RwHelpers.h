@@ -159,15 +159,15 @@ inline rw::Quat* QuatRotate(rw::Quat* pQuat, const rw::V3d* pAxis, float angle, 
     const rw::Quat rot = rw::makeQuat(cosf(halfAngle), axis.x * s, axis.y * s, axis.z * s);
     switch (op)
     {
-    case rw::COMBINEREPLACE:
-        *pQuat = rot;
-        break;
-    case rw::COMBINEPRECONCAT:
-        *pQuat = rw::mult(*pQuat, rot);
-        break;
-    case rw::COMBINEPOSTCONCAT:
-        *pQuat = rw::mult(rot, *pQuat);
-        break;
+        case rw::COMBINEREPLACE:
+            *pQuat = rot;
+            break;
+        case rw::COMBINEPRECONCAT:
+            *pQuat = rw::mult(*pQuat, rot);
+            break;
+        case rw::COMBINEPOSTCONCAT:
+            *pQuat = rw::mult(rot, *pQuat);
+            break;
     }
     return pQuat;
 }
@@ -260,8 +260,7 @@ inline rw::Quat QuatSlerp(const rw::Quat& from, const rw::Quat& to, float t)
         sclFrom = sinf(sclFrom * omega) * cosecOm;
         sclTo = sinf(sclTo * omega) * cosecOm;
     }
-    return rw::makeQuat(from.w * sclFrom + raTo.w * sclTo, from.x * sclFrom + raTo.x * sclTo, from.y * sclFrom + raTo.y * sclTo,
-                        from.z * sclFrom + raTo.z * sclTo);
+    return rw::makeQuat(from.w * sclFrom + raTo.w * sclTo, from.x * sclFrom + raTo.x * sclTo, from.y * sclFrom + raTo.y * sclTo, from.z * sclFrom + raTo.z * sclTo);
 }
 
 // rw's locked pixels run top down, librw's gl3 rasters bottom up (it samples 1 - v): the locked row of image row y

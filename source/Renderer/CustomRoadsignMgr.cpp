@@ -77,7 +77,9 @@ rw::Atomic* CCustomRoadsignMgr::SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha)
 {
     rw::Geometry* pGeometry = pAtomic->geometry;
 
-    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++) if (!SetMaterialAlphaCB(pGeometry->matList.materials[i_], (void*)(uintptr_t)alpha)) break;
+    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++)
+        if (!SetMaterialAlphaCB(pGeometry->matList.materials[i_], (void*)(uintptr_t)alpha))
+            break;
 
     return pAtomic;
 }
@@ -88,12 +90,12 @@ rw::Atomic* CCustomRoadsignMgr::SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha)
         for (int32 i = 0; i < 4; i++)                                                                                                                                              \
         {                                                                                                                                                                          \
             if (pMaterials[i])                                                                                                                                                     \
-                pMaterials[i]->destroy();                                                                                                                                  \
+                pMaterials[i]->destroy();                                                                                                                                          \
         }                                                                                                                                                                          \
         if (pGeometry)                                                                                                                                                             \
-            pGeometry->destroy();                                                                                                                                          \
+            pGeometry->destroy();                                                                                                                                                  \
         if (pAtomic)                                                                                                                                                               \
-            pAtomic->destroy();                                                                                                                                              \
+            pAtomic->destroy();                                                                                                                                                    \
     }                                                                                                                                                                              \
     while (0)
 #define COPY_VERTEX(o, a)                                                                                                                                                          \
@@ -113,7 +115,7 @@ rw::Atomic* CCustomRoadsignMgr::SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha)
     }                                                                                                                                                                              \
     while (0)
 rw::Atomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3,
-                                                    char* RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)
+                                                      char* RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)
 {
     rw::Atomic* pAtomic = NULL;
     rw::Frame* pFrame;
@@ -357,7 +359,7 @@ rw::Atomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsH
 #undef DESTROY_ROADSIGN_PARTS
 
 rw::Atomic* CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
-                                                   uint8 nPalID)
+                                                     uint8 nPalID)
 {
     char dummyLine[16] = {' '};
 

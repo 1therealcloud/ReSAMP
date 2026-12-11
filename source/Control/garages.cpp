@@ -703,9 +703,8 @@ void CGarage::Update(int32 MyIndex)
                 case GSTATE_OPEN:
                     DistanceSqr = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
 
-                    if (((DistanceSqr > HIDEOUT_CLOSE_DISTANCE * HIDEOUT_CLOSE_DISTANCE ||
-                          (DistanceSqr > HIDEOUT_CLOSE_DISTANCE_ON_FOOT * HIDEOUT_CLOSE_DISTANCE_ON_FOOT &&
-                           (!FindPlayerVehicle() || FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_BMX))) &&
+                    if (((DistanceSqr > HIDEOUT_CLOSE_DISTANCE * HIDEOUT_CLOSE_DISTANCE || (DistanceSqr > HIDEOUT_CLOSE_DISTANCE_ON_FOOT * HIDEOUT_CLOSE_DISTANCE_ON_FOOT &&
+                                                                                            (!FindPlayerVehicle() || FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_BMX))) &&
                          !IsAnyCarBlockingDoor()) ||
                         (FindPlayerVehicle() && CountCarsWithCenterPointWithinGarage(FindPlayerVehicle()) >= FindMaxNumStoredCarsForGarage() &&
                          IsPlayerOutsideGarage(HIDEOUT_PLAYER_OUTSIDE_MARGIN)))
@@ -737,8 +736,7 @@ void CGarage::Update(int32 MyIndex)
                         DistanceSqr = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
 
                         if (DistanceSqr < HIDEOUT_OPEN_DISTANCE_ON_FOOT * HIDEOUT_OPEN_DISTANCE_ON_FOOT ||
-                            (DistanceSqr < HIDEOUT_OPEN_DISTANCE * HIDEOUT_OPEN_DISTANCE && FindPlayerVehicle() &&
-                             FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_BMX))
+                            (DistanceSqr < HIDEOUT_OPEN_DISTANCE * HIDEOUT_OPEN_DISTANCE && FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_BMX))
                         {
                             SetState(GSTATE_OPENING);
                         }

@@ -42,15 +42,14 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/MBR/CustomCarEnvMapPipeline.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Coronas.h"
-#include "../Renderer/RtShadows.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
+#include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
@@ -2015,7 +2014,6 @@ float CVehicle::HeightAboveCeiling(float Height, eFlightModel nType)
 
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl, float fThrottleControl)
 {
-
     if (pFlyingHandling == NULL || CTimer::GetTimeStep() <= 0.0f)
         return;
 
@@ -2057,8 +2055,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             ApplyTurnForce(vecRudderForce, vecRudderArm);
 
             fRudderForceMag = (fAngleOfAttack * 3.5 + 0.5) * 0.05 * fRudderForceMag * m_fMass * CTimer::GetTimeStep();
-            if (GetStatus() == STATUS_PLAYER && fRudderForceMag > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass &&
-                HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
+            if (GetStatus() == STATUS_PLAYER && fRudderForceMag > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass && HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
                 // capped at 90% of gravity
                 fRudderForceMag = 0.9 * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * m_fMass;
             vecRudderForce = fRudderForceMag * GetMatrix().GetUp();
@@ -3289,7 +3286,9 @@ void CVehicle::SetComponentAtomicAlpha(rw::Atomic* pAtomic, int32 nAlpha)
     rw::Geometry* pGeom = pAtomic->geometry;
     uint32 flags = pGeom->flags;
     pGeom->flags = flags | rw::Geometry::MODULATE;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha)) break;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++)
+        if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha))
+            break;
 }
 
 void CVehicle::UpdateClumpAlpha()
@@ -3444,7 +3443,7 @@ bool CVehicle::AddWheelDirtAndWater(CColPoint& WheelColPoint, bool bProduceWheel
 // ray traced lights: a burning engine's light, over the flames, its range and colour
 static const float RT_ENGINE_FIRE_LIGHT_HEIGHT = 1.0f;
 static const float RT_ENGINE_FIRE_LIGHT_RANGE = 16.0f;
-static const float RT_ENGINE_FIRE_LIGHT_COLOUR[3] = { 2.2f, 1.07f, 0.27f };
+static const float RT_ENGINE_FIRE_LIGHT_COLOUR[3] = {2.2f, 1.07f, 0.27f};
 
 void CVehicle::AddRtEngineFireLight()
 {
@@ -4394,7 +4393,9 @@ rw::Atomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* pUpgradeModel, const U
     CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_UPGRADE);
     CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_DONTCULL);
     bool hasAlpha = false;
-    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!CVehicleModelInfo::HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+        if (!CVehicleModelInfo::HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha))
+            break;
     if (hasAlpha)
     {
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -4497,7 +4498,9 @@ rw::Atomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* pUpgradeModel, rw:
     else
         CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_OK);
     bool hasAlpha = false;
-    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!CVehicleModelInfo::HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+        if (!CVehicleModelInfo::HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha))
+            break;
     if (hasAlpha)
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
     else
@@ -5568,8 +5571,8 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
     {
         // deviation: the original reads the pad's 5-frame horn history (a tap of up to 3 frames toggles the siren, a
         // hold of 3 frames sounds the horn), too short to tap in at high fps: the same in time, as at 30 fps
-        static const uint32 SIREN_TAP_MAX_TIME = 117;  // 3.5 frames at 30 fps
-        static const uint32 SIREN_HORN_MIN_TIME = 50;  // 1.5 frames at 30 fps
+        static const uint32 SIREN_TAP_MAX_TIME = 117; // 3.5 frames at 30 fps
+        static const uint32 SIREN_HORN_MIN_TIME = 50; // 1.5 frames at 30 fps
         static uint32 nHornDownTime = 0;
         static uint32 nLastFrame = 0;
         static bool bHornWasDown = false;

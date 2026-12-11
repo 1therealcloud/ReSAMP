@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 // the plate designs (plateback1-3), by the region whose plates they are
 enum
 {

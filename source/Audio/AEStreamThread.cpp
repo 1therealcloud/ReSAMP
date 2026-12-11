@@ -8,8 +8,8 @@
 #include "AEVorbisDecoder.h"
 
 // IsForeground
-#include "../win/osw.h"
 #include "../platform/platform.h"
+#include "../win/osw.h"
 
 CAEStreamThread::CAEStreamThread() {}
 

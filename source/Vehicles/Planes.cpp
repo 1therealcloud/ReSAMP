@@ -30,9 +30,9 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/RtShadows.h"
-#include "../Renderer/pointlights.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/pointlights.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -809,10 +809,10 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
 
 // ray traced lights: the Harrier's nozzles' flames, a light each side between its two nozzles, how far down the jet,
 // its range and colour at full thrust, and how much of it idling
-static const CVector RT_HARRIER_NOZZLE_CENTRE[2] = { CVector(-0.06f, -0.45f, 0.05f), CVector(-0.06f, -0.45f, 0.07f) };
+static const CVector RT_HARRIER_NOZZLE_CENTRE[2] = {CVector(-0.06f, -0.45f, 0.05f), CVector(-0.06f, -0.45f, 0.07f)};
 static const float RT_HARRIER_LIGHT_BACK = 1.5f;
 static const float RT_HARRIER_LIGHT_RANGE = 22.0f;
-static const float RT_HARRIER_LIGHT_COLOUR[3] = { 2.8f, 1.8f, 0.87f };
+static const float RT_HARRIER_LIGHT_COLOUR[3] = {2.8f, 1.8f, 0.87f};
 static const float RT_HARRIER_LIGHT_IDLE = 0.3f;
 
 void CPlane::PreRender()
@@ -1182,15 +1182,14 @@ void CPlane::PreRender()
             if (AreRtLightsEnabled())
             {
                 CVector vecJet = -(CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() + CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp());
-                float fBrightness = (RT_HARRIER_LIGHT_IDLE + (1.0f - RT_HARRIER_LIGHT_IDLE) * CMaths::Min(1.0f, CMaths::Max(0.0f, thrust))) *
-                                    RtShadowsFlicker((uint32)(u_native)this);
+                float fBrightness =
+                    (RT_HARRIER_LIGHT_IDLE + (1.0f - RT_HARRIER_LIGHT_IDLE) * CMaths::Min(1.0f, CMaths::Max(0.0f, thrust))) * RtShadowsFlicker((uint32)(u_native)this);
                 for (int32 i = 0; i < 2; i++)
                 {
                     CMatrix nozzleMat = GetMatrix() * *(CMatrix*)(i == 0 ? pNozzleMat1 : pNozzleMat2);
                     CVector vecPos = nozzleMat * RT_HARRIER_NOZZLE_CENTRE[i] + vecJet * RT_HARRIER_LIGHT_BACK;
-                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), RT_HARRIER_LIGHT_RANGE,
-                                           RT_HARRIER_LIGHT_COLOUR[0] * fBrightness, RT_HARRIER_LIGHT_COLOUR[1] * fBrightness, RT_HARRIER_LIGHT_COLOUR[2] * fBrightness,
-                                           CPointLights::FOGEFF_OFF, true, NULL);
+                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), RT_HARRIER_LIGHT_RANGE, RT_HARRIER_LIGHT_COLOUR[0] * fBrightness,
+                                           RT_HARRIER_LIGHT_COLOUR[1] * fBrightness, RT_HARRIER_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
                 }
             }
         }
@@ -1338,7 +1337,6 @@ void CPlane::PreRender()
 
 void CPlane::Render()
 {
-
     CVehicle::Render();
 }
 

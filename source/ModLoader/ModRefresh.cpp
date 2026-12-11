@@ -1,12 +1,6 @@
 // Mod Loader built into the game: the refresh, what changed in the modloader folder taken while the game runs (the
 // original's watcher.cpp, its journal and the plugins' reinstalls). The watcher only tells; the refresh runs at the
 // frame's start, from Idle
-#include "DataMerge.h"
-#include "ModAudio.h"
-#include "ModFiles.h"
-#include "ModLoader.h"
-#include "ModStreaming.h"
-
 #include "../Control/shopping.h"
 #include "../Core/FileMgr.h"
 #include "../Core/SurfaceTable.h"
@@ -25,16 +19,21 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../platform/platform.h"
+#include "DataMerge.h"
+#include "ModAudio.h"
+#include "ModFiles.h"
+#include "ModLoader.h"
+#include "ModStreaming.h"
 
 #include <SDL3/SDL.h>
-
-#include <algorithm>
 #include <atomic>
 #include <mutex>
-#include <string.h>
-#include <string>
 #include <thread>
 #include <unordered_map>
+
+#include <algorithm>
+#include <string.h>
+#include <string>
 #include <vector>
 
 // a burst of changes is taken once nothing came for this long, in ms, as the original waits 1000 ms after the last one

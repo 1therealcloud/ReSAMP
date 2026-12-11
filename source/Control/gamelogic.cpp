@@ -1,7 +1,9 @@
 #include "gamelogic.h"
+
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Audio/audiozones.h"
+#include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -9,6 +11,7 @@
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
+#include "../Core/Renderer.h"
 #include "../Core/Stats.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
@@ -18,29 +21,27 @@
 #include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/Streaming.h"
 #include "../Renderer/mblur.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
+#include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../Weapons/WeaponInfo.h"
+#include "entryexits.h"
 #include "garages.h"
 #include "pickups.h"
 #include "restart.h"
 #include "shopping.h"
-#include "../Clothes/clothes.h"
-#include "../Peds/Ped.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Renderer/PostEffects.h"
-#include "../Weapons/Weapon.h"
-#include "../Core/Renderer.h"
-#include "../Peds/PlayerPed.h"
-#include "../Renderer/Streaming.h"
-#include "../Vehicles/Vehicle.h"
-#include "../Weapons/WeaponInfo.h"
-#include "entryexits.h"
 
 uint8 CGameLogic::GameState;
 uint32 CGameLogic::TimeOfLastEvent;
@@ -204,7 +205,6 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CV
     pPlayerPed->m_nFlags.bRemoveFromWorld = false;
     pPlayerPed->ClearWeaponTarget();
     pPlayerPed->SetInitialState();
-
 
     pPlayerPed->Teleport(NewCoors + CVector(0.0f, 0.0f, 1.0f), false);
     pPlayerPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);

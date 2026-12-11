@@ -260,34 +260,34 @@ public:
         uint8 bDontSetColourWhenRemapping : 1;
         uint8 bUnknown59 : 1; // CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
-    CVehicleFlags m_nVehicleFlags;             // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 m_colour1;                           // 0x430
-    uint8 m_colour2;                           // 0x431
-    uint8 m_colour3;                           // 0x432
-    uint8 m_colour4;                           // 0x433
-    int8 m_comp1;                              // 0x434
-    int8 m_comp2;                              // 0x435
-    int16 m_upgrades[NUM_VEHICLE_UPGRADES];    // 0x436
-    float m_wheelScale;                        // 0x454
-    uint16 CarAlarmState;                      // 0x458
-    uint16 ForcedRandomSeed;                   // 0x45a
-    CPed* pDriver;                             // 0x45c
-    CPed* pPassengers[MAX_PASSENGERS];         // 0x460
-    uint8 m_nNumPassengers;                    // 0x480
-    uint8 m_nGettingInFlags;                   // 0x481
-    uint8 m_nGettingOutFlags;                  // 0x482
-    uint8 m_nMaxPassengers;                    // 0x483
-    int8 m_nNitroBoosts;                       // 0x484
-    int8 m_nSpecialColModel;                   // 0x485
-    class CFire* m_pFire;                      // 0x488
-    float m_fSteerAngle;                       // 0x48c
-    float m_f2ndSteerAngle;                    // 0x490
-    float m_fGasPedal;                         // 0x494
-    float m_fBrakePedal;                       // 0x498
+    CVehicleFlags m_nVehicleFlags;          // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
+    uint8 m_colour1;                        // 0x430
+    uint8 m_colour2;                        // 0x431
+    uint8 m_colour3;                        // 0x432
+    uint8 m_colour4;                        // 0x433
+    int8 m_comp1;                           // 0x434
+    int8 m_comp2;                           // 0x435
+    int16 m_upgrades[NUM_VEHICLE_UPGRADES]; // 0x436
+    float m_wheelScale;                     // 0x454
+    uint16 CarAlarmState;                   // 0x458
+    uint16 ForcedRandomSeed;                // 0x45a
+    CPed* pDriver;                          // 0x45c
+    CPed* pPassengers[MAX_PASSENGERS];      // 0x460
+    uint8 m_nNumPassengers;                 // 0x480
+    uint8 m_nGettingInFlags;                // 0x481
+    uint8 m_nGettingOutFlags;               // 0x482
+    uint8 m_nMaxPassengers;                 // 0x483
+    int8 m_nNitroBoosts;                    // 0x484
+    int8 m_nSpecialColModel;                // 0x485
+    class CFire* m_pFire;                   // 0x488
+    float m_fSteerAngle;                    // 0x48c
+    float m_f2ndSteerAngle;                 // 0x490
+    float m_fGasPedal;                      // 0x494
+    float m_fBrakePedal;                    // 0x498
 protected:
     uint8 VehicleCreatedBy; // 0x49c
 public:
-    uint8 BombOnBoard : 3;      // 0x4a0
+    uint8 BombOnBoard : 3; // 0x4a0
     uint8 OverrideLights : 2;
     uint8 WinchType : 2;
     uint8 m_GunsCycleIndex : 2; // 0x4a1
@@ -334,9 +334,9 @@ public:
     uint8 m_bLightOnRL : 1;
 
 protected:
-    friend class CNetVehiclePool;   // sa-mp SetVehicleNumberPlate swaps the plate texture
+    friend class CNetVehiclePool;     // sa-mp SetVehicleNumberPlate swaps the plate texture
     rw::Texture* pCustomPlateTexture; // 0x580
-    float fSteer;                   // 0x584
+    float fSteer;                     // 0x584
 public:
     int32 m_baseVehicleType;  // 0x588
     int32 m_vehicleType;      // 0x58c
@@ -347,7 +347,10 @@ protected:
 
 public:
     // the paint job it's drawn with, NULL for none
-    rw::Texture* GetRemapTexture() const { return m_pRemapTexture; }
+    rw::Texture* GetRemapTexture() const
+    {
+        return m_pRemapTexture;
+    }
 
     CVehicle(uint8 CreatedBy);
     virtual ~CVehicle();

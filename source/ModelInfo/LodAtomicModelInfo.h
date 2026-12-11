@@ -5,9 +5,7 @@
 class CLodAtomicModelInfo : public CAtomicModelInfo
 {
 public:
-    CLodAtomicModelInfo()
-    {
-    }
+    CLodAtomicModelInfo() {}
     virtual uint8 GetModelType()
     {
         return MI_TYPE_LOD;

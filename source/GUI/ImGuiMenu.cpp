@@ -10,10 +10,11 @@
 #else
 #include <imgui_impl_opengl3.h>
 #endif
-#include <tracy/Tracy.hpp>
-#include "DXUT/fontrender.h"
-#include "../Network/nethooks.h"
 #include "../FrontEnd/Frontend.h"
+#include "../Network/nethooks.h"
+#include "DXUT/fontrender.h"
+
+#include <tracy/Tracy.hpp>
 
 // the key that opens and closes the menu: free in the game and in sa-mp (f6-f10 are sa-mp's)
 static const SDL_Scancode IMGUI_MENU_KEY = SDL_SCANCODE_F11;

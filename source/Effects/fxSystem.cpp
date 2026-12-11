@@ -1,22 +1,21 @@
 #include "fxSystem.h"
 
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
 #include "../Core/KeyGen.h"
 #include "../Maths/Vector.h"
 #include "../RwStuff/MemoryMgr.h"
+#include "../RwStuff/handy.h"
+#include "../Vehicles/handlingMgr.h"
 #include "fx.h"
 #include "fxEmitter.h"
 #include "fxManager.h"
 #include "fxPrim.h"
 
-
 #include <new>
 #include <stdlib.h>
-#include "../Core/Camera.h"
-#include "../RwStuff/handy.h"
-#include "../Vehicles/handlingMgr.h"
 
 FxSphere_c::FxSphere_c()
 {

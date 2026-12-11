@@ -20,6 +20,7 @@
 #include "../Renderer/weather.h"
 #include "../Scripts/Checkpoints.h"
 #include "../Scripts/Shops/CarMod.h"
+#include "../Scripts/World.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/PedShots.h"
 #include "../platform/platform.h"
@@ -31,7 +32,6 @@
 #include "playerpool.h"
 #include "remoteplayer.h"
 #include "vehiclepool.h"
-#include "../Scripts/World.h"
 
 #include <BitStream.h>
 #include <GetTime.h>

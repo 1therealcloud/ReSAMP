@@ -9,7 +9,6 @@
 #include "AnimBlendHierarchy.h"
 #include "RpAnimBlend.h"
 
-
 #include <string.h>
 
 // defined in AnimManagerData.cpp

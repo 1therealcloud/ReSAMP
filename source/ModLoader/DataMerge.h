@@ -4,8 +4,9 @@
 // readers open the file GetPath gives. Without mods nothing here is set, and they read the game's files as before
 #pragma once
 
-#include <string>
 #include <unordered_map>
+
+#include <string>
 
 class CModData
 {

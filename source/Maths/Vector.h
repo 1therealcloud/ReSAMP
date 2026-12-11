@@ -2,7 +2,6 @@
 
 #include "Maths.h"
 
-
 class CMatrix;
 
 class CVector : public rw::V3d

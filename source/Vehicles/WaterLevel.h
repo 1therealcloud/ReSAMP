@@ -145,7 +145,7 @@ enum
 #define NUM_WATER_BLOCKS_Y 12
 #define WATER_BLOCK_SIZE 500
 #define WATER_BLOCK_SIZE_F 500.0f
-#define WATER_WORLD_EDGE 3000     // WORLD_HALF_SIZE (World.h) as an integer
+#define WATER_WORLD_EDGE 3000 // WORLD_HALF_SIZE (World.h) as an integer
 // CWaterLevel's arrays: the water.dat triangles, quads and their vertices, the blocks' shared list of quads and
 // triangles, the blocks outside the world drawn this frame, and the water fog's patches
 #define NUM_WATER_TRIANGLES 6

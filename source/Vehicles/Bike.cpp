@@ -30,12 +30,12 @@
 #include "../Maths/Quaternion.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/nethooks.h" // sa-mp
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
 #include "../Peds/PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/HierarchyIds.h"
@@ -776,14 +776,12 @@ void CBike::ProcessControl()
     const float fBurnoutGasPedal = 0.75f;
 
     // no gas and slower than the stopped speed: the bike's speed is zeroed at the end of the frame
-    auto IsHeldStopped = [&]() -> bool
-    {
+    auto IsHeldStopped = [&]() -> bool {
         return (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) && CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed &&
                CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed && !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed());
     };
 
     m_VehicleAudioEntity.Service();
-
 
     m_bLeanMatrix = false;
     nBrakesOn = 0;
@@ -894,14 +892,16 @@ void CBike::ProcessControl()
         m_vecAverageTurnSpeed += (m_vecTurnSpeed - m_vecAverageTurnSpeed) * fAverageShare;
 
         if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * TIMER_STEP_AT_30FPS) &&
-             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) && GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30()) ||
+             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) &&
+             GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30()) ||
             bForceStatic)
         {
             m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
                 if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
-                    m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES + 1; // deviation: capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
+                    m_nNoOfStaticFrames =
+                        PHYSICAL_MAX_STATIC_FRAMES + 1; // deviation: capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
 
                 bSkipPhysics = true;
 
@@ -1733,7 +1733,6 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-
     switch (GetStatus())
     {
         case STATUS_PLAYER:
@@ -2200,7 +2199,6 @@ void CBike::Render()
     alphaTestRef = rw::GetRenderState(rw::ALPHATESTREF);
     rw::SetRenderState(rw::ALPHATESTREF, 1);
 
-
     CVehicle::Render();
 
     if (m_bLightOnFR)
@@ -2536,7 +2534,6 @@ bool CBike::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
         m_nWheelStatus[nWheelPieceType] = DT_WHEEL_BURST;
 
         m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TYRE_BURST, 0.0f);
-
 
         if (bApplyForce)
         {
@@ -3120,8 +3117,10 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     if (fForwardSpeed > 0.3f)
     {
         RpHAnimBlendInterpFrame* iFrame = pPed->m_aPedFrames[PED_HEAD]->pStdKeyFrame;
-        QuatRotate(&iFrame->q,&CPedIK::XaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
-        QuatRotate(&iFrame->q,&CPedIK::YaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q, &CPedIK::XaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed),
+                   rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q, &CPedIK::YaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed),
+                   rw::COMBINEPOSTCONCAT);
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
 }

@@ -1,5 +1,6 @@
 #include "CarMod.h"
 
+#include "../../Animation/RpAnimBlend.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Audio/RadioStations.h"
 #include "../../Collision/ColStore.h"
@@ -17,6 +18,7 @@
 #include "../../Core/World.h"
 #include "../../Core/player.h"
 #include "../../FrontEnd/Frontend.h"
+#include "../../FrontEnd/Radar.h"
 #include "../../FrontEnd/hud.h"
 #include "../../FrontEnd/menusystem.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
@@ -33,10 +35,8 @@
 #include "../../Vehicles/Automobile.h"
 #include "../../Vehicles/handlingMgr.h"
 #include "../../skeleton/skeleton.h"
-#include "../ScriptDraw.h"
 #include "../Checkpoints.h"
-#include "../../Animation/RpAnimBlend.h"
-#include "../../FrontEnd/Radar.h"
+#include "../ScriptDraw.h"
 
 #include <string.h>
 

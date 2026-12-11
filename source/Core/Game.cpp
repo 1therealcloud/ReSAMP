@@ -1,7 +1,10 @@
 #include "Game.h"
 
+#include "../Animation/AnimManager.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/audiozones.h"
+#include "../Clothes/clothes.h"
 #include "../Collision/ColAccel.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/Collision.h"
@@ -9,6 +12,7 @@
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
+#include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
 #include "../Control/shopping.h"
@@ -21,10 +25,17 @@
 #include "../FrontEnd/menusystem.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../Interiors/InteriorManager.h"
+#include "../Maths/Maths.h"
+#include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
+#include "../Network/netgame.h"  // sa-mp
+#include "../Network/nethooks.h" // sa-mp
 #include "../Objects/BreakObject.h"
+#include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
@@ -36,6 +47,7 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/CustomRoadsignMgr.h"
+#include "../Renderer/Draw.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/Shadows.h"
@@ -48,6 +60,7 @@
 #include "../Renderer/font.h"
 #include "../Renderer/glass.h"
 #include "../Renderer/mblur.h"
+#include "../Renderer/occlusion.h"
 #include "../Renderer/skidmarks.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/sprite2d.h"
@@ -73,63 +86,49 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/WaterCreatures.h"
 #include "../Vehicles/WaterLevel.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
+#include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../Weapons/WeaponInfo.h"
+#include "../skeleton/skeleton.h"
+#include "../win/osw.h"
 #include "Camera.h"
 #include "Clock.h"
+#include "Debug.h"
 #include "FileLoader.h"
 #include "FileMgr.h"
 #include "Fire.h"
+#include "General.h"
 #include "Main.h"
+#include "ModelIndices.h"
 #include "Pad.h"
+#include "Placeable.h"
 #include "Pools.h"
 #include "PtrList.h"
+#include "QuadTree.h"
 #include "Renderer.h"
+#include "Stats.h"
+#include "SurfaceTable.h"
 #include "TimeCycle.h"
 #include "Timer.h"
 #include "World.h"
+#include "inifile.h"
 #include "localisation.h"
 #include "player.h"
+#include "references.h"
 #include "ropes.h"
 #include "user.h"
 #include "zones.h"
 
-#include <string.h>
-#include <vector>
-#include "../Animation/AnimManager.h"
-#include "../Audio/PC/GameAudioEvents.h"
-#include "../Clothes/clothes.h"
-#include "../Control/pathfind.h"
-#include "../Maths/Maths.h"
-#include "../ModelInfo/WeaponModelInfo.h"
-#include "../Network/netgame.h"  // sa-mp
-#include "../Network/nethooks.h" // sa-mp
-#include "../Peds/Ped.h"
-#include "../ModelInfo/PedModelInfo.h"
-#include "../Renderer/Draw.h"
-#include "../Renderer/occlusion.h"
-#include "../Vehicles/VehicleAnimGroupData.h"
-#include "../Vehicles/handlingMgr.h"
-#include "../Weapons/Weapon.h"
-#include "../Weapons/WeaponInfo.h"
-#include "../skeleton/skeleton.h"
-#include "../win/osw.h"
-#include "Debug.h"
-#include "General.h"
-#include "ModelIndices.h"
-#include "Placeable.h"
-#include "QuadTree.h"
-#include "Stats.h"
-#include "SurfaceTable.h"
-#include "inifile.h"
-#include "references.h"
-#include "../ModLoader/DataMerge.h"
-
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <vector>
 
 class CAutomobile;
 class CBoat;
@@ -442,7 +441,6 @@ bool CGame::Shutdown()
     CWeaponEffects::Shutdown();
     CTimeCycle::Shutdown();
 
-
     CPools::ShutDown();
 
     CCarFXRenderer::Shutdown();
@@ -565,7 +563,6 @@ bool CGame::InitialiseRenderWare()
     CFont::Initialise();
     CHud::Initialise();
 
-
     CPostEffects::Initialise();
 
     m_pWorkingMatrix1 = rw::Matrix::create();
@@ -648,7 +645,6 @@ bool CGame::Init1(const char* pDatFile)
     CWorld::Initialise();
 
     CAnimManager::Initialise();
-
 
     InitModelIndices();
     CModelInfo::Initialise();
@@ -780,9 +776,6 @@ bool CGame::Init2(const char* pDatFile)
     CRopes::Init();
     CWaterCannons::Init();
 
-
-
-
     LoadingScreen(NULL, NULL, NULL);
 
     CShopping::Init();
@@ -820,8 +813,7 @@ rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer)
         if (zBuffer)
             camera->zBuffer = rw::Raster::create(width, height, 0, rw::Raster::ZBUFFER);
 
-        if (camera->getFrame() && camera->frameBuffer && camera->frameBuffer->parent &&
-            (!zBuffer || (camera->zBuffer && camera->zBuffer->parent)))
+        if (camera->getFrame() && camera->frameBuffer && camera->frameBuffer->parent && (!zBuffer || (camera->zBuffer && camera->zBuffer->parent)))
         {
             return camera;
         }

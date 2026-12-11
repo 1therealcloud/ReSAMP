@@ -14,10 +14,11 @@
 #include "fxSystem.h"
 #include "fxUtils.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 // a LOD distance stored as fixed point
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
@@ -28,8 +29,8 @@ static const float FX_SOFT_DEPTH_SCALE = 0.5f;
 static const float FX_SOFT_DEPTH_MIN = 0.1f;
 static const float FX_SOFT_DEPTH_MAX = 1.0f;
 // the beginnings of the names of the smoke's, dust's, fire's, steam's and splashes' textures, the ones that are soft
-static const char* const FX_SOFT_TEXTURES[] = {"smoke", "collisionsmoke", "bullethitsmoke", "cloudmasked", "fireball", "wjet",
-                                               "gensplash", "boatsplash", "splash_up", "carsplash", "cement"};
+static const char* const FX_SOFT_TEXTURES[] = {"smoke",     "collisionsmoke", "bullethitsmoke", "cloudmasked", "fireball", "wjet",
+                                               "gensplash", "boatsplash",     "splash_up",      "carsplash",   "cement"};
 static const int32 FX_NUM_SOFT_TEXTURES = sizeof(FX_SOFT_TEXTURES) / sizeof(FX_SOFT_TEXTURES[0]);
 
 // how deep the particles RenderAddTri adds fade in, in their normals' x: 0 for not at all
@@ -37,13 +38,13 @@ static float s_softDepth;
 
 #ifdef RW_VULKAN
 // built from Renderer/vk/softparticle.vert and softparticle.frag by Renderer/vk/gen.py
-#include "../Renderer/vk/spv/softparticle_vert.spv.inc"
 #include "../Renderer/vk/spv/softparticle_frag.spv.inc"
+#include "../Renderer/vk/spv/softparticle_vert.spv.inc"
 namespace rwsoft = rw::vk;
 #else
 // built from Renderer/gl/softparticle.vert and softparticle.frag by Renderer/gl/gen.py
-#include "../Renderer/gl/inc/softparticle_vert.inc"
 #include "../Renderer/gl/inc/softparticle_frag.inc"
+#include "../Renderer/gl/inc/softparticle_vert.inc"
 namespace rwsoft = rw::gl3;
 #endif
 

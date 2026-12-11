@@ -4,10 +4,11 @@
 #include "../Core/KeyGen.h"
 #include "TxdStore.h"
 
+#include <unordered_map>
+
 #include <ctype.h>
 #include <map>
 #include <string>
-#include <unordered_map>
 #include <utility>
 
 #define rwID_TEXDBPLUGIN 0xBADEAFFE

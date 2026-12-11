@@ -1,5 +1,6 @@
 #include "text.h"
 
+#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/KeyGen.h"
@@ -8,13 +9,12 @@
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/nethooks.h" // sa-mp
+#include "../Vehicles/handlingMgr.h"
 #include "messages.h"
 
 #include <new>
 #include <stdio.h>
 #include <string.h>
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 CText TheText;
 char gGxtString[GXT_STRING_LENGTH];

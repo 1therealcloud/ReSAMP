@@ -1,8 +1,7 @@
 #pragma once
 
-#include "../platform/wintypes.h"
-
 #include "../platform/platform.h"
+#include "../platform/wintypes.h"
 
 class CDXUTDialog;
 class CDXUTListBoxDL;

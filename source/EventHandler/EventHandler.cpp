@@ -24,7 +24,6 @@
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Task/Task.h"
@@ -686,8 +685,8 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
                         }
                         else
                         {
-                            pNewAnim =
-                                CAnimManager::BlendAnimation((rw::Clump*)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(), pEventDamage->GetAnimBlend());
+                            pNewAnim = CAnimManager::BlendAnimation((rw::Clump*)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(),
+                                                                    pEventDamage->GetAnimBlend());
                             pNewAnim->SetSpeed(pEventDamage->GetAnimSpeed());
                             pNewAnim->SetCurrentTime(0.0f);
                             pEventDamage->SetAnimAdded();
@@ -1006,6 +1005,5 @@ bool CEventHandler::IsTemporaryEvent(const CEvent& event)
 {
     const int iEventType = event.GetEventType();
     return iEventType == CEventTypes::EVENT_VEHICLE_COLLISION || iEventType == CEventTypes::EVENT_OBJECT_COLLISION || iEventType == CEventTypes::EVENT_BUILDING_COLLISION ||
-           iEventType == CEventTypes::EVENT_IN_AIR || iEventType == CEventTypes::EVENT_STUCK_IN_AIR ||
-           iEventType == CEventTypes::EVENT_ON_ESCALATOR;
+           iEventType == CEventTypes::EVENT_IN_AIR || iEventType == CEventTypes::EVENT_STUCK_IN_AIR || iEventType == CEventTypes::EVENT_ON_ESCALATOR;
 }

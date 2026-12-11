@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 #include "List.h"
 
-
 struct RpHAnimBlendInterpFrame;
 struct AnimBlendFrameData;
 

@@ -1,8 +1,8 @@
 // the user track player: scans "User Tracks" in My Documents into sa-ufiles.dat (the paths) and sa-utrax.dat (where
 // each one is in it), and makes a decoder for one
-#include <thread>
-
 #include "../FrontEnd/Frontend.h"
+
+#include <thread>
 // shell links are windows'
 #if defined(_WIN32)
 #include <windows.h>
@@ -11,9 +11,9 @@
 #include <shlguid.h>
 #include <shlobj.h>
 #endif
-#include "../platform/platform.h"
 #include "../Core/Camera.h"
 #include "../RwStuff/MemoryMgr.h"
+#include "../platform/platform.h"
 #include "AEAudioUtility.h"
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"

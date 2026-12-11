@@ -1,24 +1,26 @@
 // mod loader: std.bank and std.tracks, natively
 #include "ModAudio.h"
+
 #include "../Audio/AEAudioHardware.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../platform/platform.h"
 #include "ModFiles.h"
 #include "ModLoader.h"
 
-#include <algorithm>
 #include <atomic>
 #include <condition_variable>
+#include <mutex>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+
+#include <algorithm>
 #include <ctype.h>
 #include <map>
-#include <mutex>
 #include <set>
 #include <stdio.h>
 #include <string.h>
 #include <string>
-#include <thread>
-#include <tuple>
-#include <unordered_map>
 #include <vector>
 
 namespace
@@ -219,8 +221,7 @@ void AddModWave(const CMod& mod, const std::vector<std::string>& parts, const ch
     unsigned int bank, sound;
     char end;
     size_t count = parts.size();
-    if (count < 2 || sscanf(parts[count - 2].c_str(), "bank_%u%c", &bank, &end) != 1 || sscanf(parts[count - 1].c_str(), "sound_%u.wa%c", &sound, &end) != 2 ||
-        end != 'v')
+    if (count < 2 || sscanf(parts[count - 2].c_str(), "bank_%u%c", &bank, &end) != 1 || sscanf(parts[count - 1].c_str(), "sound_%u.wa%c", &sound, &end) != 2 || end != 'v')
         return;
     // both are counted from 1: bank_000 and sound_000 name nothing
     if (bank == 0 || sound == 0 || sound > SFX_BANK_MAX_SOUNDS)
@@ -282,8 +283,7 @@ void CollectModFile(const CMod& mod, const char* pRelPath, const char* pAbsPath,
         else if (bInStreams || IsInList(name, gDefaultStreamPaks, sizeof(gDefaultStreamPaks) / sizeof(gDefaultStreamPaks[0])))
             SetModFile(gModStreamPaks, name, mod, pAbsPath);
     }
-    else if (name == "banklkup.dat" || name == "bankslot.dat" || name == "pakfiles.dat" || name == "eventvol.dat" || name == "strmpaks.dat" ||
-             name == "traklkup.dat")
+    else if (name == "banklkup.dat" || name == "bankslot.dat" || name == "pakfiles.dat" || name == "eventvol.dat" || name == "strmpaks.dat" || name == "traklkup.dat")
         SetModFile(gModConfigFiles, name, mod, pAbsPath);
     else if (name.compare(dot, std::string::npos, ".wav") == 0)
         AddModWave(mod, parts, pAbsPath);

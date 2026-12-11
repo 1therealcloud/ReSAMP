@@ -21,7 +21,7 @@ extern CGamma GammaTable;
 // osw.cpp's globals that other units read (PsGlobal and AllValidWinJoys are in win.h, with their types)
 // 16384 bytes
 extern int32 PC_Scratch[4096];
-extern uint32 gGameState;                   // GameState.h's values
+extern uint32 gGameState; // GameState.h's values
 
 // osw.cpp's functions that other units call
 char* InitUserDirectories();

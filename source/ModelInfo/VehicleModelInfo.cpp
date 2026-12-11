@@ -18,7 +18,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "ModelInfo.h"
 
-
 #include <ctype.h>
 #include <math.h>
 #include <new>
@@ -842,7 +841,9 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB(rw::Atomic* pAtomic, void* pD
     {
         bool hasAlpha = false;
 
-        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+            if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha))
+                break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -872,7 +873,9 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_RealHeli(rw::Atomic* pAtomic,
     {
         bool hasAlpha = false;
 
-        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+            if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha))
+                break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -898,7 +901,9 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(rw::Atomic* pAtomi
     {
         bool hasAlpha = false;
 
-        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+            if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha))
+                break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle);
@@ -917,7 +922,9 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_Boat(rw::Atomic* pAtomic, voi
     const char* pName = GetFrameNodeName(pFrame);
     bool hasAlpha = false;
 
-    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+        if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha))
+            break;
 
     if (!strcmp(pName, "boat_hi"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB_Boat);
@@ -947,7 +954,9 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_Train(rw::Atomic* pAtomic, vo
     {
         bool hasAlpha = false;
 
-        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+            if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha))
+                break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderTrainHiDetailAlphaCB);
@@ -1096,7 +1105,8 @@ void CVehicleModelInfo::PreprocessHierarchy()
                         while (pFrame->getParent())
                         {
                             pMatrix = (&pFrame->matrix);
-                            rw::V3d::transformPoints(&m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], &m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], 1, pMatrix);
+                            rw::V3d::transformPoints(&m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], &m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], 1,
+                                                     pMatrix);
                             pFrame = pFrame->getParent();
                         }
                     }
@@ -1537,9 +1547,13 @@ rw::Atomic* CVehicleModelInfo::SetEditableMaterialsCB(rw::Atomic* pAtomic, void*
     if (pAtomic->getFlags() & rw::Atomic::RENDER)
     {
         if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_DONTRENDERALPHA)
-            for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!RemoveWindowAlphaCB(pAtomic->geometry->matList.materials[i_], pData)) break;
+            for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+                if (!RemoveWindowAlphaCB(pAtomic->geometry->matList.materials[i_], pData))
+                    break;
 
-        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!SetEditableMaterialsCB(pAtomic->geometry->matList.materials[i_], pData)) break;
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+            if (!SetEditableMaterialsCB(pAtomic->geometry->matList.materials[i_], pData))
+                break;
     }
 
     return pAtomic;
@@ -1657,7 +1671,6 @@ void CVehicleModelInfo::DeleteVehicleColourTextures() {}
 
 void CVehicleModelInfo::LoadEnvironmentMaps()
 {
-
     int32 particleTxdId = CTxdStore::FindTxdSlot("particle");
 
     CTxdStore::PushCurrentTxd();
@@ -1687,7 +1700,9 @@ void CVehicleModelInfo::ShutdownEnvironmentMaps()
 
 rw::Atomic* CVehicleModelInfo::SetEnvironmentMapAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!SetEnvironmentMapCB(pAtomic->geometry->matList.materials[i_], pData)) break;
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+        if (!SetEnvironmentMapCB(pAtomic->geometry->matList.materials[i_], pData))
+            break;
 
     return pAtomic;
 }
@@ -1715,7 +1730,9 @@ rw::Material* CVehicleModelInfo::SetEnvironmentMapCB(rw::Material* pMaterial, vo
 
 rw::Atomic* CVehicleModelInfo::SetEnvMapCoeffAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!SetEnvMapCoeffCB(pAtomic->geometry->matList.materials[i_], pData)) break;
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
+        if (!SetEnvMapCoeffCB(pAtomic->geometry->matList.materials[i_], pData))
+            break;
 
     return pAtomic;
 }

@@ -22,8 +22,7 @@ void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bB
 void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness);
 // a point light for the next build, like a point light's but its shadow rays stop fClear short of it: what's nearer
 // doesn't shadow it, its own model round it (0 for the least). the air glows round it moved by vecHaze
-void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear,
-                       const CVector& vecHaze = CVector(0.0f, 0.0f, 0.0f));
+void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear, const CVector& vecHaze = CVector(0.0f, 0.0f, 0.0f));
 // a flash, a shot's or a camera's: a point light that fades out over nTime ms of game time, it lasts as long at any frame
 // rate where a point light lasted a frame. fClear as RtShadowsAddLight's
 void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear = 0.0f);

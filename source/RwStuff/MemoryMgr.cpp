@@ -1,11 +1,11 @@
 #include "MemoryMgr.h"
 
 #include "../Animation/MemoryHeap.h"
+#include "../Core/Camera.h"
 #include "../Maths/Maths.h"
 
 #include <stdlib.h>
 #include <string.h>
-#include "../Core/Camera.h"
 
 // defined in osw.cpp
 #include "../win/osw.h"

@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class FxSystemBP_c;
 
 // CObjectData::ms_aObjectInfo's size: the five built-in entries, then object.dat's

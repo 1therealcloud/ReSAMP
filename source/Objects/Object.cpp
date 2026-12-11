@@ -290,8 +290,8 @@ void CObject::Init()
     SetNeverGoStatic(false);
 
     m_pControlListNode = NULL;
-    if (GetModelIndex() == MI_TRAINCROSSING || m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 ||
-        m_nModelIndex == miTwrCraneM02 || m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex))
+    if (GetModelIndex() == MI_TRAINCROSSING || m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 || m_nModelIndex == miTwrCraneM02 ||
+        m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex))
     {
         AddToControlCodeList();
     }

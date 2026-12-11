@@ -1,6 +1,7 @@
 #include "pathfind.h"
 
 #include "../Collision/Collision.h"
+#include "../Core/Arch64Serialize.h"
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -13,7 +14,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "../Core/Arch64Serialize.h"
 
 // CPathNode as nodes*.dat stores it
 struct CPathNodeSerialize

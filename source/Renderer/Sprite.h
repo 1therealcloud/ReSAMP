@@ -4,7 +4,6 @@
 #include "../Maths/Rect.h"
 #include "color.h"
 
-
 // the shared immediate-mode buffers' sizes
 #define TEMPBUFFERVERTSIZE 2048
 #define TEMPBUFFERINDEXSIZE 4096
@@ -39,8 +38,7 @@ public:
     static void Initialise();
     static bool CalcScreenCoors(const rw::V3d& In, rw::V3d* pResult, float* pScaleX, float* pScaleY, bool ClipFarPlane, bool ClipNearPlane);
     static void RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ, uint8 Alpha,
-                                   bool FlipU,
-                                   bool FlipV);
+                                   bool FlipU, bool FlipV);
     static void RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float ScreenX2, float ScreenY2, float ScreenX3, float ScreenY3, float ScreenZ, uint8 R, uint8 G,
                                             uint8 B, int16 Intensity16, float RecipZ, uint8 Alpha);
     static void RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ,

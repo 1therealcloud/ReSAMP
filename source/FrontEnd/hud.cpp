@@ -1,5 +1,6 @@
 #include "hud.h"
 
+#include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
@@ -8,28 +9,22 @@
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"
 #include "../Core/Game.h"
+#include "../Core/KeyGen.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Vehicles/Vehicle.h"
-#include "Frontend.h"
-#include "Radar.h"
-#include "menusystem.h"
-
-#include "../Audio/AudioEngine.h"
-#include "../Core/KeyGen.h"
-#include "../Core/ModelIds.h"
 #include "../Core/user.h"
 #include "../Core/zones.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/nethooks.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Sprite.h"
@@ -40,9 +35,13 @@
 #include "../Task/TaskAttack.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../skeleton/skeleton.h"
+#include "Frontend.h"
+#include "Radar.h"
 #include "hud_colour.h"
+#include "menusystem.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1103,7 +1102,6 @@ void CHud::DrawAfterFade()
         DrawAreaName();
 
     DrawMissionTitle();
-
 }
 
 void CHud::DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha)

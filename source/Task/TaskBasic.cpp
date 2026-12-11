@@ -870,8 +870,8 @@ CTaskSimpleIKChain* CTaskSimpleIKManager::GetTaskAtSlot(int32 slotID)
     return m_pIKChainTasks[slotID];
 }
 
-CTaskSimpleIKChain::CTaskSimpleIKChain(const char* idString, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
-                                       float speed, int32 time, int32 blendTime)
+CTaskSimpleIKChain::CTaskSimpleIKChain(const char* idString, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
+                                       rw::V3d offsetPos, float speed, int32 time, int32 blendTime)
 {
     m_pIKChain = NULL;
     m_time = time;

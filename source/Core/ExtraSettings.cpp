@@ -260,8 +260,7 @@ int32 CExtraSettings::Get(int32 setting)
 
 void CExtraSettings::Set(int32 setting, int32 value)
 {
-    if (!IsAvailable(setting) || value < 0 || value >= GetNumValues(setting) || !IsValueAvailable(setting, value) ||
-        value == s_aValues[setting])
+    if (!IsAvailable(setting) || value < 0 || value >= GetNumValues(setting) || !IsValueAvailable(setting, value) || value == s_aValues[setting])
         return;
     s_aValues[setting] = value;
     Save();

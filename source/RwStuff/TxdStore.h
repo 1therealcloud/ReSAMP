@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 #include "../Templates/Pool.h"
 
-
 typedef struct
 {
     rw::TexDictionary* pTxd;

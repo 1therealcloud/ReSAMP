@@ -5,7 +5,6 @@
 #include "../Maths/matrix.h"
 #include "color.h"
 
-
 class CEntity;
 
 // the special effects' arrays: the bullet traces, the motion blur streaks and each streak's points, the user's 3d

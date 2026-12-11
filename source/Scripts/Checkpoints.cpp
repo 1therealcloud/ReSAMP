@@ -1,9 +1,9 @@
 #include "Checkpoints.h"
 
-#include "../FrontEnd/Radar.h"
-#include "../Renderer/specialfx.h"
 #include "../Core/World.h"
+#include "../FrontEnd/Radar.h"
 #include "../Renderer/Shadows.h"
+#include "../Renderer/specialfx.h"
 
 #include <math.h>
 
@@ -90,7 +90,7 @@ void CheckpointsProcess()
     {
         // what LOCATE_CHAR_ANY_MEANS_3D draws with its highlight flag
         CheckpointsHighlightArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize, s_Normal.vecPos.y - s_Normal.fSize, s_Normal.vecPos.x + s_Normal.fSize,
-                                             s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
+                                 s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
         if (!s_Normal.iBlip)
             s_Normal.iBlip = CreateBlip(s_Normal.vecPos);
     }

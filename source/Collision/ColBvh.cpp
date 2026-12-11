@@ -216,8 +216,7 @@ int32 CColTriangleBvh::FindNearLine(const CColLine& line, uint16* aIndices) cons
     for (;;)
     {
         const Node& node = m_pNodes[nodeIndex];
-        bool bHit = node.min.x <= lineMax.x && node.max.x >= lineMin.x && node.min.y <= lineMax.y && node.max.y >= lineMin.y && node.min.z <= lineMax.z &&
-                    node.max.z >= lineMin.z;
+        bool bHit = node.min.x <= lineMax.x && node.max.x >= lineMin.x && node.min.y <= lineMax.y && node.max.y >= lineMin.y && node.min.z <= lineMax.z && node.max.z >= lineMin.z;
         if (bHit)
         {
             float tMin = 0.0f, tMax = 1.0f;

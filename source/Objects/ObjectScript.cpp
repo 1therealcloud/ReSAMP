@@ -4,7 +4,6 @@
 #include "Object.h"
 #include "ObjectData.h"
 
-
 // sa-mp's CObject ctor: COMMAND_CREATE_OBJECT, a non zero draw distance as the model's lod distance
 CObject* CObject::CreateScriptObject(int iModel, const CVector& vecPos, const CVector& vecRot, float fDrawDistance)
 {

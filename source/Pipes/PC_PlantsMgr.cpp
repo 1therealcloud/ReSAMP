@@ -20,13 +20,14 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include "MBR/CustomBuildingDNPipeline.h"
 #include "PC_GrassRenderer.h"
-#include "../Renderer/RenderZone.h"
+
 #include <tracy/Tracy.hpp>
 
 uint16 CPlantMgr::m_scanCode = 0;

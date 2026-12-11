@@ -10,17 +10,17 @@
 #include FT_TRUETYPE_TABLES_H
 #include FT_TRUETYPE_TAGS_H
 
+#include <map>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include <map>
 #include <string>
 
 #if defined(_WIN32)
 #include <windows.h>
 #else
 #include <dirent.h>
+
 #include <sys/stat.h>
 #if defined(HAVE_FONTCONFIG)
 #include <fontconfig/fontconfig.h>
@@ -465,7 +465,7 @@ static void FontListSystemFiles(std::vector<FontSystemFile>& out)
 #endif
 
 static std::vector<FontFaceInfo> s_fontPrivateFaces;
-static std::map<std::string, std::vector<FontFaceInfo> > s_fontFamilyCache;
+static std::map<std::string, std::vector<FontFaceInfo>> s_fontFamilyCache;
 
 static const std::vector<FontSystemFile>& FontSystemFiles()
 {
@@ -512,7 +512,7 @@ static bool FontDisplayMatches(const std::string& display, const std::string& fa
 
 static const std::vector<FontFaceInfo>& FontFindFamily(const std::string& family)
 {
-    std::map<std::string, std::vector<FontFaceInfo> >::iterator it = s_fontFamilyCache.find(family);
+    std::map<std::string, std::vector<FontFaceInfo>>::iterator it = s_fontFamilyCache.find(family);
     if (it != s_fontFamilyCache.end())
         return it->second;
     std::vector<FontFaceInfo>& found = s_fontFamilyCache[family];
@@ -923,18 +923,18 @@ bool CFontFace::RenderGlyph(uint32_t codepoint, FontFaceGlyph& glyph)
         {
             switch (bitmap.pixel_mode)
             {
-            case FT_PIXEL_MODE_MONO:
-                out[x] = (row[x >> 3] & (0x80 >> (x & 7))) ? 255 : 0;
-                break;
-            case FT_PIXEL_MODE_GRAY:
-                out[x] = bitmap.num_grays == 256 || bitmap.num_grays < 2 ? row[x] : (uint8_t)(row[x] * 255 / (bitmap.num_grays - 1));
-                break;
-            case FT_PIXEL_MODE_BGRA:
-                out[x] = row[x * 4 + 3];
-                break;
-            default:
-                out[x] = 0;
-                break;
+                case FT_PIXEL_MODE_MONO:
+                    out[x] = (row[x >> 3] & (0x80 >> (x & 7))) ? 255 : 0;
+                    break;
+                case FT_PIXEL_MODE_GRAY:
+                    out[x] = bitmap.num_grays == 256 || bitmap.num_grays < 2 ? row[x] : (uint8_t)(row[x] * 255 / (bitmap.num_grays - 1));
+                    break;
+                case FT_PIXEL_MODE_BGRA:
+                    out[x] = row[x * 4 + 3];
+                    break;
+                default:
+                    out[x] = 0;
+                    break;
             }
         }
     }

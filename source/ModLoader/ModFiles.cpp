@@ -1,20 +1,19 @@
 #include "ModFiles.h"
 
-#include "ModLoader.h"
-
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../platform/platform.h"
+#include "ModLoader.h"
 
 #include <SDL3/SDL.h>
+#include <unordered_map>
+#include <unordered_set>
 
 #include <algorithm>
 #include <memory>
 #include <stdio.h>
 #include <string.h>
-#include <unordered_map>
-#include <unordered_set>
 
 bool CModFiles::ms_bActive;
 bool CModFiles::ms_bHasTexts;
@@ -118,16 +117,14 @@ const char* CModFiles::KeepString(const std::string& text)
 
 // the files std.fx loads by name, wherever they are
 static const char* const s_fxFiles[] = {
-    "loadscs.txd",  "hud.txd",      "fonts.txd",    "pcbtns.txd",   "fronten1.txd", "fronten2.txd", "fronten_pc.txd",
-    "vehicle.txd",  "particle.txd", "effectspc.txd", "effects.fxp", "plant1.txd",   "grass0_1.dff", "grass0_2.dff",
-    "grass0_3.dff", "grass0_4.dff", "grass1_1.dff", "grass1_2.dff", "grass1_3.dff", "grass1_4.dff",
+    "loadscs.txd", "hud.txd",    "fonts.txd",    "pcbtns.txd",   "fronten1.txd", "fronten2.txd", "fronten_pc.txd", "vehicle.txd",  "particle.txd", "effectspc.txd",
+    "effects.fxp", "plant1.txd", "grass0_1.dff", "grass0_2.dff", "grass0_3.dff", "grass0_4.dff", "grass1_1.dff",   "grass1_2.dff", "grass1_3.dff", "grass1_4.dff",
 };
 
 // the generic files the game never loads, which std.fx keeps from the streaming so they take no ids
 static const char* const s_unusedFiles[] = {
-    "fronten3.txd", "misc.txd",     "wheels.txd",   "wheels.dff",   "zonecylb.dff", "hoop.dff",     "arrow.dff",
-    "air_vlo.dff",  "plant1.dff",   "grass2_1.dff", "grass2_2.dff", "grass2_3.dff", "grass2_4.dff", "grass3_1.dff",
-    "grass3_2.dff", "grass3_3.dff", "grass3_4.dff", "peds.col",     "vehicles.col",
+    "fronten3.txd", "misc.txd",     "wheels.txd",   "wheels.dff",   "zonecylb.dff", "hoop.dff",     "arrow.dff",    "air_vlo.dff", "plant1.dff",   "grass2_1.dff",
+    "grass2_2.dff", "grass2_3.dff", "grass2_4.dff", "grass3_1.dff", "grass3_2.dff", "grass3_3.dff", "grass3_4.dff", "peds.col",    "vehicles.col",
 };
 
 // the audio configuration files, CModAudio's
@@ -177,8 +174,8 @@ static eModFileType ClassifyFile(const CModFile& file)
     const char* folderExt = GetExtension(folder.c_str());
 
     // audio: the banks' wavs, the paks and streams (no extension), their configuration and anything in an audio folder
-    if (ext[0] == '\0' || strcmp(ext, "wav") == 0 || StartsWith(key, "audio/") || key.find("/audio/") != std::string::npos ||
-        StartsWith(folder, "bank_") || IsInList(name, s_audioFiles, SDL_arraysize(s_audioFiles)))
+    if (ext[0] == '\0' || strcmp(ext, "wav") == 0 || StartsWith(key, "audio/") || key.find("/audio/") != std::string::npos || StartsWith(folder, "bank_") ||
+        IsInList(name, s_audioFiles, SDL_arraysize(s_audioFiles)))
         return MODFILE_AUDIO;
 
     // cutscenes' archive: its dat and ifp files aren't the streaming's
@@ -345,9 +342,7 @@ static void WalkFolder(const CMod& mod, const std::string& absDir, const std::st
     PlatCloseDirectory(pDirectory);
 
     // the same order on every system
-    std::sort(entries.begin(), entries.end(), [](const PlatDirectoryEntry& a, const PlatDirectoryEntry& b) {
-        return NormalisePath(a.name) < NormalisePath(b.name);
-    });
+    std::sort(entries.begin(), entries.end(), [](const PlatDirectoryEntry& a, const PlatDirectoryEntry& b) { return NormalisePath(a.name) < NormalisePath(b.name); });
 
     for (const PlatDirectoryEntry& found : entries)
     {
@@ -429,9 +424,9 @@ static void BuildIndex()
         WalkFolder(*pMod, pMod->path, "");
 
     // the profile's IgnoreFiles
-    s_files.erase(std::remove_if(s_files.begin(), s_files.end(),
-                                 [](const std::unique_ptr<CModFile>& pFile) { return CModLoader::IsFileIgnored(*pFile->pMod, pFile->key.c_str()); }),
-                  s_files.end());
+    s_files.erase(
+        std::remove_if(s_files.begin(), s_files.end(), [](const std::unique_ptr<CModFile>& pFile) { return CModLoader::IsFileIgnored(*pFile->pMod, pFile->key.c_str()); }),
+        s_files.end());
 
     // the archives' entries follow them, in their place in the load order
     std::vector<std::unique_ptr<CModFile>> files;
@@ -473,9 +468,8 @@ static void BuildIndex()
         }
     }
 
-    CModLoader::Log("Mod files: %d (%d archives' entries among them), %d replace game files, %d streamed, %d script textures, %d texts",
-                    (int32)s_files.size(), numArchives, (int32)s_byName.size(), (int32)s_streamFiles.size(), (int32)s_sprites.size(),
-                    (int32)s_texts.size());
+    CModLoader::Log("Mod files: %d (%d archives' entries among them), %d replace game files, %d streamed, %d script textures, %d texts", (int32)s_files.size(), numArchives,
+                    (int32)s_byName.size(), (int32)s_streamFiles.size(), (int32)s_sprites.size(), (int32)s_texts.size());
 }
 
 void CModFiles::UpdateState()

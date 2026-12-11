@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class CRGBA : public rw::RGBA
 {
 public:

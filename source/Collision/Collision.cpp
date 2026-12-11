@@ -1,5 +1,4 @@
 #include "Collision.h"
-#include "ColBvh.h"
 
 #include "../Core/Camera.h"
 #include "../Core/SurfaceTable.h"
@@ -20,6 +19,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "ColBox.h"
+#include "ColBvh.h"
 #include "ColLine.h"
 #include "ColModel.h"
 #include "ColPoint.h"
@@ -1591,15 +1591,14 @@ static bool TestLooseSphereBox(const CSphere& sphere, const CBox& box)
 {
     float fRadius = sphere.m_fRadius * 1.7321f;
     const CVector& centre = sphere.m_vecCentre;
-    return centre.x + fRadius >= box.m_vecMin.x && centre.x - fRadius <= box.m_vecMax.x && centre.y + fRadius >= box.m_vecMin.y &&
-           centre.y - fRadius <= box.m_vecMax.y && centre.z + fRadius >= box.m_vecMin.z && centre.z - fRadius <= box.m_vecMax.z;
+    return centre.x + fRadius >= box.m_vecMin.x && centre.x - fRadius <= box.m_vecMax.x && centre.y + fRadius >= box.m_vecMin.y && centre.y - fRadius <= box.m_vecMax.y &&
+           centre.z + fRadius >= box.m_vecMin.z && centre.z - fRadius <= box.m_vecMax.z;
 }
 
 // moves the spheres that pass the loose test into the other space and keeps the ones touching box there, returns how
 // many. Only the kept ones are written to aOut
 // optimisation: four spheres at a time with sse, the same operations in the same order as the plain loop
-static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMatrix& mat, bool bLoose, const CBox& looseBox, const CBox& box,
-                           CColSphere* aOut, int32* aIndices)
+static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMatrix& mat, bool bLoose, const CBox& looseBox, const CBox& box, CColSphere* aOut, int32* aIndices)
 {
     int32 n = 0;
     int32 i = 0;
@@ -1618,15 +1617,20 @@ static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMa
         {
             __m128 lr = _mm_mul_ps(r, vLooseMul);
             vPass = _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cx, lr), _mm_set1_ps(looseBox.m_vecMin.x)), _mm_cmple_ps(_mm_sub_ps(cx, lr), _mm_set1_ps(looseBox.m_vecMax.x)));
-            vPass = _mm_and_ps(vPass, _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cy, lr), _mm_set1_ps(looseBox.m_vecMin.y)), _mm_cmple_ps(_mm_sub_ps(cy, lr), _mm_set1_ps(looseBox.m_vecMax.y))));
-            vPass = _mm_and_ps(vPass, _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cz, lr), _mm_set1_ps(looseBox.m_vecMin.z)), _mm_cmple_ps(_mm_sub_ps(cz, lr), _mm_set1_ps(looseBox.m_vecMax.z))));
+            vPass = _mm_and_ps(vPass,
+                               _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cy, lr), _mm_set1_ps(looseBox.m_vecMin.y)), _mm_cmple_ps(_mm_sub_ps(cy, lr), _mm_set1_ps(looseBox.m_vecMax.y))));
+            vPass = _mm_and_ps(vPass,
+                               _mm_and_ps(_mm_cmpge_ps(_mm_add_ps(cz, lr), _mm_set1_ps(looseBox.m_vecMin.z)), _mm_cmple_ps(_mm_sub_ps(cz, lr), _mm_set1_ps(looseBox.m_vecMax.z))));
             if (_mm_movemask_ps(vPass) == 0)
                 continue;
         }
 
-        __m128 tx = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.xx), cx), _mm_mul_ps(_mm_set1_ps(mat.xy), cy)), _mm_mul_ps(_mm_set1_ps(mat.xz), cz)), _mm_set1_ps(mat.tx));
-        __m128 ty = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.yx), cx), _mm_mul_ps(_mm_set1_ps(mat.yy), cy)), _mm_mul_ps(_mm_set1_ps(mat.yz), cz)), _mm_set1_ps(mat.ty));
-        __m128 tz = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.zx), cx), _mm_mul_ps(_mm_set1_ps(mat.zy), cy)), _mm_mul_ps(_mm_set1_ps(mat.zz), cz)), _mm_set1_ps(mat.tz));
+        __m128 tx =
+            _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.xx), cx), _mm_mul_ps(_mm_set1_ps(mat.xy), cy)), _mm_mul_ps(_mm_set1_ps(mat.xz), cz)), _mm_set1_ps(mat.tx));
+        __m128 ty =
+            _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.yx), cx), _mm_mul_ps(_mm_set1_ps(mat.yy), cy)), _mm_mul_ps(_mm_set1_ps(mat.yz), cz)), _mm_set1_ps(mat.ty));
+        __m128 tz =
+            _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(mat.zx), cx), _mm_mul_ps(_mm_set1_ps(mat.zy), cy)), _mm_mul_ps(_mm_set1_ps(mat.zz), cz)), _mm_set1_ps(mat.tz));
 
         // TestSphereBox's rejections, a nan rejects nothing there either
         __m128 vOut = _mm_or_ps(_mm_cmplt_ps(_mm_add_ps(tx, r), _mm_set1_ps(box.m_vecMin.x)), _mm_cmpgt_ps(_mm_sub_ps(tx, r), _mm_set1_ps(box.m_vecMax.x)));
@@ -1717,10 +1721,8 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     if (bLooseB)
         GetLooseBoxInSpace(matAB, colModelA.GetBoundBox(), boxAInB);
 
-    int32 nNoOfSphereIndicesA =
-        FilterSpheres(pColDataA->m_pSphereArray, pColDataA->m_nNoOfSpheres, matAB, bLooseA, boxBInA, colModelB.GetBoundBox(), aSpheresA, aSphereIndicesA);
-    int32 nNoOfSphereIndicesB =
-        FilterSpheres(pColDataB->m_pSphereArray, pColDataB->m_nNoOfSpheres, matBA, bLooseB, boxAInB, colModelA.GetBoundBox(), aSpheresB, aSphereIndicesB);
+    int32 nNoOfSphereIndicesA = FilterSpheres(pColDataA->m_pSphereArray, pColDataA->m_nNoOfSpheres, matAB, bLooseA, boxBInA, colModelB.GetBoundBox(), aSpheresA, aSphereIndicesA);
+    int32 nNoOfSphereIndicesB = FilterSpheres(pColDataB->m_pSphereArray, pColDataB->m_nNoOfSpheres, matBA, bLooseB, boxAInB, colModelA.GetBoundBox(), aSpheresB, aSphereIndicesB);
 
     if (nNoOfSphereIndicesA == 0 && pColDataA->m_nNoOfLines == 0 && nNoOfSphereIndicesB == 0)
         return 0;

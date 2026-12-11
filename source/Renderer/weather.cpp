@@ -24,14 +24,14 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "PostEffects.h"
+#include "RenderZone.h"
 #include "RtShadows.h"
 #include "Sprite.h"
 #include "pointlights.h"
 #include "specialfx.h"
 #include "zonecull.h"
-#include "RenderZone.h"
-#include <tracy/Tracy.hpp>
 
+#include <tracy/Tracy.hpp>
 
 #include <new>
 
@@ -93,7 +93,7 @@ static const float RT_LIGHTNING_HEIGHT = 200.0f;
 static const float RT_LIGHTNING_SIDE = 120.0f;
 static const float RT_LIGHTNING_TURN = 2.4f;
 static const float RT_LIGHTNING_RANGE = 450.0f;
-static const float RT_LIGHTNING_COLOUR[3] = { 1.2f, 1.3f, 1.5f };
+static const float RT_LIGHTNING_COLOUR[3] = {1.2f, 1.3f, 1.5f};
 static const uint32 RT_LIGHTNING_AFTERGLOW_TIME = 120;
 // the lightning flashed in the last update, where it was
 static bool s_bRtLightningLit;
@@ -307,8 +307,8 @@ void CWeather::Update()
     {
         float fAngle = LightningStart * RT_LIGHTNING_TURN;
         s_vecRtLightning = TheCamera.GetPosition() + CVector(CMaths::Cos(fAngle) * RT_LIGHTNING_SIDE, CMaths::Sin(fAngle) * RT_LIGHTNING_SIDE, RT_LIGHTNING_HEIGHT);
-        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, s_vecRtLightning, CVector(0.0f, 0.0f, 0.0f), RT_LIGHTNING_RANGE, RT_LIGHTNING_COLOUR[0],
-                               RT_LIGHTNING_COLOUR[1], RT_LIGHTNING_COLOUR[2], CPointLights::FOGEFF_OFF, true, NULL);
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, s_vecRtLightning, CVector(0.0f, 0.0f, 0.0f), RT_LIGHTNING_RANGE, RT_LIGHTNING_COLOUR[0], RT_LIGHTNING_COLOUR[1],
+                               RT_LIGHTNING_COLOUR[2], CPointLights::FOGEFF_OFF, true, NULL);
     }
     else if (s_bRtLightningLit)
         RtShadowsAddFlash(s_vecRtLightning, RT_LIGHTNING_RANGE, RT_LIGHTNING_COLOUR[0], RT_LIGHTNING_COLOUR[1], RT_LIGHTNING_COLOUR[2], RT_LIGHTNING_AFTERGLOW_TIME);

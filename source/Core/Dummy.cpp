@@ -1,8 +1,8 @@
 #include "Dummy.h"
 
-#include "Pools.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Camera.h"
+#include "Pools.h"
 
 CDummy::CDummy()
 {

@@ -25,12 +25,12 @@ class CVehicle;
 #define CARAI_STUCK_TIME_SEED_STEP 500
 #define CARAI_STUCK_TIME_STOPFORCARS 20000
 #define CARAI_REVERSE_RETRY_TIME 10000
-#define CARAI_NUM_REVERSE_TRIES 4          // WhatToTryForReverse's
+#define CARAI_NUM_REVERSE_TRIES 4 // WhatToTryForReverse's
 #define CARAI_STUCK_REVERSE_TIME_SHORT 1500
 #define CARAI_STUCK_REVERSE_TIME_LONG 4000
 #define CARAI_STUCK_REVERSE_TIME_TURN 2500
 // a car on its roof waits
-#define CARAI_UPSIDE_DOWN_UP_Z 0.7f      // negated
+#define CARAI_UPSIDE_DOWN_UP_Z 0.7f // negated
 #define CARAI_UPSIDE_DOWN_WAIT_TIME 1000
 // a siren car's random horn: one frame in 256 (by its random seed) sounds it for this many frames
 

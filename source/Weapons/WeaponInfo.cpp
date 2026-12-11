@@ -1,11 +1,11 @@
 #include "WeaponInfo.h"
 
-#include "../Core/Entity.h"
-
-#include <string.h>
 #include "../Core/Camera.h"
+#include "../Core/Entity.h"
 #include "../Core/Stats.h"
 #include "../Vehicles/handlingMgr.h"
+
+#include <string.h>
 
 CWeaponInfo aWeaponInfo[NUM_WEAPON_INFOS];
 

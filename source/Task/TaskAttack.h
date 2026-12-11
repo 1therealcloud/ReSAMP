@@ -225,6 +225,7 @@ private:
     CEntity* m_pTargetEntity;
     CAnimBlendAssociation* m_pAnim;
     CAnimBlendAssociation* m_pIdleAnim;
+
 public:
     int8 m_nComboSet;
     int8 m_nCurrentMove;
@@ -358,7 +359,7 @@ private:
     bool m_armIkInUse;
     bool m_lookIkInUse;
     bool m_bAimImmediate;
-    bool m_bLHandNext;              // a twin's continuous fire's next shot from the left hand
+    bool m_bLHandNext; // a twin's continuous fire's next shot from the left hand
 public:
     CTaskSimpleUseGun(CEntity*, CVector, int8, int16, bool);
     virtual ~CTaskSimpleUseGun();

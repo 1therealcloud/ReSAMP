@@ -1,6 +1,5 @@
 #pragma once
 
-
 class CVector;
 
 // style 5 textdraws: the model rendered into a 256x256 camera texture

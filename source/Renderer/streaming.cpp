@@ -1,30 +1,19 @@
 #include "Streaming.h"
 
+#include "../Collision/ColModel.h"
+#include "../Core/Camera.h"
+#include "../Core/Entity.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Network/nethooks.h"
 #include "../platform/platform.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../Collision/ColModel.h"
-#include "../Core/Camera.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../Core/Entity.h"
 inline void CStreaming::RequestTxd(int32 index, int32 flags)
 {
     RequestModel(index + RESOURCE_ID_TXD, flags);
 }
-#include "../Core/Pools.h"
-#include "../Core/General.h"
-#include "../Core/PtrList.h"
-#include "../Core/Sector.h"
-#include "../Core/Wanted.h"
-#include "../Core/World.h"
-#include "../Core/zones.h"
-#include "../ModelInfo/ClumpModelInfo.h"
-#include "../ModelInfo/TimeModelInfo.h"
-#include "../Objects/Object.h"
-#include "../Vehicles/Vehicle.h"
 #include "../Animation/AnimManager.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
@@ -37,23 +26,34 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
+#include "../Core/General.h"
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIds.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
+#include "../Core/Pools.h"
+#include "../Core/PtrList.h"
 #include "../Core/Renderer.h"
+#include "../Core/Sector.h"
 #include "../Core/Timer.h"
+#include "../Core/Wanted.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/ClumpModelInfo.h"
+#include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
+#include "../Vehicles/Vehicle.h"
 #include "weather.h"
 
 int32 timeBeforeNextLoad;
@@ -279,7 +279,6 @@ void CStreaming::ReInit()
 
 void CStreaming::Update()
 {
-
     if (TIMER_PAUSED)
         return;
 

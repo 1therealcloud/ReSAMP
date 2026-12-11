@@ -1,8 +1,8 @@
 #include "chatwindow.h"
 
 #include "../RwStuff/setup.h"
-#include "../platform/platform.h"
 #include "../Text/messages.h"
+#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
@@ -463,8 +463,8 @@ bool CChatWindow::UpdateCache()
         m_pCacheCamera->setProjection(rw::Camera::PARALLEL);
     }
 
-    uintptr_t key[9] = {m_nContentVersion, (uintptr_t)m_pScrollbar->GetTrackPos(), (uintptr_t)m_nMode, m_nPageSize, m_bTimestamps, (uintptr_t)m_pFontRenderer->m_pFont,
-                        (uintptr_t)m_nCharHeight, (uintptr_t)(GuiScreenWidth() > 1280), (uintptr_t)height};
+    uintptr_t key[9] = {m_nContentVersion,        (uintptr_t)m_pScrollbar->GetTrackPos(), (uintptr_t)m_nMode, m_nPageSize, m_bTimestamps, (uintptr_t)m_pFontRenderer->m_pFont,
+                        (uintptr_t)m_nCharHeight, (uintptr_t)(GuiScreenWidth() > 1280),   (uintptr_t)height};
     if (m_bCacheValid && memcmp(key, m_cacheKey, sizeof(key)) == 0)
         return true;
     memcpy(m_cacheKey, key, sizeof(key));

@@ -1,7 +1,6 @@
 #include "guibase.h"
 
 #include "../../Archive/ArchiveFiles.h"
-
 #include "../../Core/Pad.h"
 #include "../../Maths/Rect.h"
 #include "../../Network/nethooks.h"

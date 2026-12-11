@@ -13,6 +13,7 @@ class CAEPedWeaponAudioEntity : public CAEWeaponAudioEntity
 {
     bool m_bInitialised;
     CPed* m_pParentPed;
+
 public:
     CAEPedWeaponAudioEntity()
     {

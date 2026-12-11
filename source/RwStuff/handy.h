@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 void CreateDebugFont();
 void DestroyDebugFont();
 void FlushObrsPrintfs();

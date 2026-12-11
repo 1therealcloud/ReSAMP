@@ -13,7 +13,6 @@
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
 
-
 #include <string.h>
 
 struct NetPedAttachment

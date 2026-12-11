@@ -97,7 +97,6 @@ void CPlayerInfo::Clear()
     MaxHealth = MaxArmour = 100;
     bCanDoDriveBy = true;
 
-
     m_nRequireParachuteTimer = 0;
     if (m_bParachuteReferenced)
         StreamParachuteWeapon(false);
@@ -694,7 +693,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
         nTempBufferCounter = 0;
     }
 
-
     // the displayed score catches up with the real one
     // deviation: one step per 30 Hz tick, to roll at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30() && DisplayScore != Score; tick++)
@@ -735,7 +733,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
         {
             // leave the vehicle
             if (pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED && pPed->m_pMyVehicle->GetStatus() != STATUS_TRAIN_MOVING &&
-                     pPed->m_pMyVehicle->m_eDoorLockState != CARLOCK_LOCKED_PLAYER_INSIDE)
+                pPed->m_pMyVehicle->m_eDoorLockState != CARLOCK_LOCKED_PLAYER_INSIDE)
             {
                 CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
                 if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
@@ -870,7 +868,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
             }
         }
     }
-
 
     Score = MIN(Score, PLAYER_MAX_SCORE);
     DisplayScore = MIN(DisplayScore, PLAYER_MAX_SCORE);

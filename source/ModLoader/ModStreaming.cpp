@@ -1,8 +1,5 @@
 #include "ModStreaming.h"
 
-#include "ModFiles.h"
-#include "ModLoader.h"
-
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -26,8 +23,12 @@
 #include "../Task/Task.h"
 #include "../Vehicles/Vehicle.h"
 #include "../platform/platform.h"
+#include "ModFiles.h"
+#include "ModLoader.h"
 
 #include <SDL3/SDL.h>
+#include <unordered_map>
+#include <unordered_set>
 
 #include <algorithm>
 #include <map>
@@ -35,8 +36,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <string>
-#include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 // the image's name in the streaming's and cd stream's lists
@@ -187,8 +186,7 @@ static size_t SDLCALL ImageRead(void* userdata, void* ptr, size_t size, SDL_IOSt
                 s_readFileIndex = s_pReadFile ? index : -1;
             }
             // a file gone or cut short since the scan fails the read, the streaming retries it
-            if (!s_pReadFile || SDL_SeekIO(s_pReadFile, (Sint64)(it->offset + offset), SDL_IO_SEEK_SET) < 0 ||
-                SDL_ReadIO(s_pReadFile, pOut + done, fromFile) != fromFile)
+            if (!s_pReadFile || SDL_SeekIO(s_pReadFile, (Sint64)(it->offset + offset), SDL_IO_SEEK_SET) < 0 || SDL_ReadIO(s_pReadFile, pOut + done, fromFile) != fromFile)
             {
                 CModLoader::Log("Warning: Failed to read \"%s\" for the streaming", it->absPath.c_str());
                 CloseReadFile();
@@ -575,8 +573,7 @@ static void LogTxdParents()
         else if (s_modEntries.count(parent + RESOURCE_ID_TXD))
             numModParents++;
     }
-    CModLoader::Log("Texture dictionary parents: %d dictionaries have one of %d parents, %d of them the mods'", numChildren, (int32)parents.size(),
-                    numModParents);
+    CModLoader::Log("Texture dictionary parents: %d dictionaries have one of %d parents, %d of them the mods'", numChildren, (int32)parents.size(), numModParents);
     if (!missing.empty())
         CModLoader::Log("Warning: %d parent texture dictionaries have no file, their children's models won't load", (int32)missing.size());
 }

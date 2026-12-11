@@ -53,6 +53,7 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "TimeCycle.h"
 #include "Timer.h"
 #include "World.h"
+
 #include <float.h>
 
 // RenderWare's UV animation and MatFX plugins
@@ -600,7 +601,9 @@ void CEntity::PreRender()
             {
                 rw::Geometry* pGeom = pAtomic->geometry;
                 if (pGeom)
-                    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!MaterialUpdateUVAnimCB(pGeom->matList.materials[i_], NULL)) break;
+                    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++)
+                        if (!MaterialUpdateUVAnimCB(pGeom->matList.materials[i_], NULL))
+                            break;
             }
         }
 
@@ -658,8 +661,8 @@ void CEntity::PreRender()
                 float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;
                 // ray traced lights light the ground themselves
                 if (!AreRtLightsEnabled())
-                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f,
-                                                      20.0f, false, 1.0f, NULL, false);
+                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f, 20.0f,
+                                                      false, 1.0f, NULL, false);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I, I * 0.8f, I * 0.6f, CPointLights::FOGEFF_OFF, true, NULL);
                 CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors, I * 6.0f, 300.0f,
                                          gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
@@ -669,7 +672,8 @@ void CEntity::PreRender()
             else if (m_nModelIndex == MODEL_MOLOTOV && !((CObject*)this)->m_nObjectFlags.bIsPickUp && AreRtLightsEnabled())
             {
                 float I = 0.5f + (CGeneral::GetRandomNumber() & 15) * 0.03f;
-                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition(), CVector(0.0f, 0.0f, 0.0f), 5.0f, I, I * 0.6f, I * 0.2f, CPointLights::FOGEFF_OFF, true, NULL);
+                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition(), CVector(0.0f, 0.0f, 0.0f), 5.0f, I, I * 0.6f, I * 0.2f, CPointLights::FOGEFF_OFF, true,
+                                       NULL);
             }
             else if (m_nModelIndex == MI_FLARE)
             {
@@ -677,8 +681,8 @@ void CEntity::PreRender()
                 float I = CMaths::Max(((CGeneral::GetRandomNumber() & 15) * 0.0625f), 0.5f);
                 // ray traced lights light the ground themselves
                 if (!AreRtLightsEnabled())
-                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 200.0f, I * 200.0f,
-                                                      20.0f, false, 1.0f, NULL, false);
+                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 200.0f, I * 200.0f, 20.0f,
+                                                      false, 1.0f, NULL, false);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 32.0f, I, I, I, CPointLights::FOGEFF_OFF, true, NULL);
                 CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 255.0f, I * 255.0f, 255, TempCoors, I * 6.0f, 300.0f,
                                          gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
@@ -1203,7 +1207,9 @@ static rw::Atomic* SetAtomicAlpha(rw::Atomic* pAtomic, void* data)
     rw::Geometry* pGeom = pAtomic->geometry;
     uint32 flags = pGeom->flags;
     pGeom->flags = flags | rw::Geometry::MODULATE;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha)) break;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++)
+        if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha))
+            break;
     return pAtomic;
 }
 

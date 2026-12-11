@@ -41,6 +41,7 @@ protected:
     CTickCounter m_timer;
     CEntity* m_entities[MAX_NUM_ENTITIES];
     CEntity* m_pClosestEntity;
+
 public:
     CEntityScanner();
     ~CEntityScanner();
@@ -109,8 +110,7 @@ public:
 };
 
 class CNearbyFireScanner
-{
-};
+{};
 
 class CEventScanner
 {
@@ -118,6 +118,7 @@ class CEventScanner
 
 private:
     int32 m_startTime;
+
 public:
     CEventScanner();
     ~CEventScanner();
@@ -130,6 +131,7 @@ class CPedStuckChecker
     CVector m_vecPreviousPos;
     uint16 m_nStuckCounter;
     uint16 m_nStuck;
+
 public:
     CPedStuckChecker();
     bool TestPedStuck(CPed* pPed, CEventGroup* pEventGroup);
@@ -187,6 +189,7 @@ class CPedIntelligence
     int m_iStaticCounter;
     uint32 m_iNumFramesWithoutCollision;
     CVector m_vPedPositionAtFirstCollision;
+
 public:
     CPedIntelligence(CPed* pPed);
     ~CPedIntelligence();

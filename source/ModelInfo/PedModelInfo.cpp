@@ -11,7 +11,6 @@
 
 #include <string.h>
 
-
 RwObjectNameIdAssocation CPedModelInfo::m_pPedIds[] = {
     {"Smid", PED_TORSO, 0},
     {"Shead", PED_HEAD, 0},

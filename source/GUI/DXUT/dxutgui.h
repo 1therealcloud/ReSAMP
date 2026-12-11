@@ -10,7 +10,6 @@
 #endif
 
 #include <string.h>
-
 #include <vector>
 
 class CGuiFont;

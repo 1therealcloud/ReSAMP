@@ -9,7 +9,6 @@
 #undef GetCurrentTime
 #endif
 
-
 class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
 class CAnimBlendNode;

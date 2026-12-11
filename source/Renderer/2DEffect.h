@@ -5,7 +5,6 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
-
 // the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a
 // ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters)
 #define EFFECT_TEXTURE_NAME_LENGTH 24

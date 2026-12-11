@@ -43,9 +43,9 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
+#include "Ped.h"
 #include "PedIntelligence.h"
 #include "PedParachute.h"
-#include "Ped.h"
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
 
@@ -251,17 +251,17 @@ void CPlayerPed::ProcessControl()
 
     if (GetPlayerData()->m_nCarDangerCounter == 0)
 
-    if (GetPlayerData()->m_bFadeDrunkenness)
-    {
-        if (GetPlayerData()->m_nDrunkenness - 1 <= 0)
+        if (GetPlayerData()->m_bFadeDrunkenness)
         {
-            GetPlayerData()->m_nDrunkenness = 0;
-            CMBlur::ClearDrunkBlur();
-            GetPlayerData()->m_bFadeDrunkenness = false;
+            if (GetPlayerData()->m_nDrunkenness - 1 <= 0)
+            {
+                GetPlayerData()->m_nDrunkenness = 0;
+                CMBlur::ClearDrunkBlur();
+                GetPlayerData()->m_bFadeDrunkenness = false;
+            }
+            else
+                GetPlayerData()->m_nDrunkenness -= 1;
         }
-        else
-            GetPlayerData()->m_nDrunkenness -= 1;
-    }
 
     if (GetPlayerData()->m_nDrunkenness)
         CMBlur::SetDrunkBlur(GetPlayerData()->m_nDrunkenness / 255.0f);
@@ -1298,7 +1298,6 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
             REGISTER_REFERENCE(pTarget, (CEntity**)&m_pMouseLockOnRecruitPed);
         }
         m_iMouseLockOnRecruitTimer = CTimer::GetTimeInMilliseconds() + 1000;
-
     }
     else if (m_pMouseLockOnRecruitPed && (uint32)m_iMouseLockOnRecruitTimer < CTimer::GetTimeInMilliseconds())
     {

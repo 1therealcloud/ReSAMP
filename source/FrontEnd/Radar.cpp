@@ -18,8 +18,8 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/nethooks.h"
 #include "../Objects/Object.h"
-#include "../Peds/PlayerPed.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"
@@ -34,7 +34,6 @@
 #include "Frontend.h"
 #include "hud.h"
 #include "hud_colour.h"
-
 
 #include <stdio.h>
 

@@ -2,7 +2,6 @@
 
 #include "MBR/CustomBuildingDNPipeline.h"
 
-
 class CCustomBuildingRenderer
 {
 public:

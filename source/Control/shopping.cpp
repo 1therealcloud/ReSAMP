@@ -1,4 +1,5 @@
 #include "shopping.h"
+
 #include "../Animation/AnimManager.h"
 #include "../Audio/AERadioTrackManager.h"
 #include "../Clothes/clothes.h"
@@ -12,6 +13,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"
+#include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -20,7 +22,6 @@
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../ModLoader/DataMerge.h"
 
 #include <stdlib.h>
 #include <string.h>

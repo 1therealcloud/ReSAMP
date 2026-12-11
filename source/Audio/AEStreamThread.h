@@ -30,6 +30,7 @@ class CAEStreamThread
     int m_playingTrackID;
     std::mutex m_mutex;
     bool m_bPaused = false;
+
 public:
     CAEStreamThread();
     ~CAEStreamThread();

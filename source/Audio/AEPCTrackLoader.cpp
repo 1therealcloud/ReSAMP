@@ -4,10 +4,9 @@
 #include "../ModLoader/ModAudio.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../platform/platform.h"
 #include "AEDataStream.h"
 #include "AETrackLoader.h"
-
-#include "../platform/platform.h"
 // getDvdGamePath
 #include "../win/osw.h"
 
@@ -192,4 +191,3 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
 
     return stream;
 }
-

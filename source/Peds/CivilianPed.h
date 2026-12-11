@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Core/dma.h"
-#include "Ped.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "Ped.h"
 
 class CCivilianPed : public CPed
 {

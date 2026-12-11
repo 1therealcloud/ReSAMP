@@ -51,6 +51,7 @@ public:
     {
         return &m_lastLink;
     }
+
 private:
     CLink<T> m_firstLink;
     CLink<T> m_lastLink;

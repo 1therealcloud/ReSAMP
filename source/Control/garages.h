@@ -30,13 +30,13 @@ class CVehicle;
 // their height over 1.1), the height's margin, and how far outside a garage a door may be to belong to it
 #define GARAGE_DOOR_OPEN_SPEED 0.011f
 #define GARAGE_DOOR_CLOSE_SPEED 0.013f
-#define GARAGE_DOOR_SLOW_OPEN_SPEED 0.0011f  // the 17th and 18th hideouts'
+#define GARAGE_DOOR_SLOW_OPEN_SPEED 0.0011f // the 17th and 18th hideouts'
 #define GARAGE_DOOR_SLOW_CLOSE_SPEED 0.0013f
 #define GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS 0.4f
 #define GARAGE_CONTROLS_BACK_OPENNESS 0.5f
 #define GARAGE_ROTATING_DOOR_RISE 0.48f
 #define GARAGE_DOOR_RISE_DIVISOR 1.1f
-#define GARAGE_SLIDING_DOOR_DISTANCE 14.0f  // the 18th hideout's door slides this far sideways
+#define GARAGE_SLIDING_DOOR_DISTANCE 14.0f // the 18th hideout's door slides this far sideways
 #define GARAGE_DOOR_HEIGHT_MARGIN 0.1f
 #define GARAGE_DOOR_SEARCH_MARGIN 7.0f
 
@@ -56,12 +56,12 @@ class CVehicle;
 #define GARAGE_CLOSE_CHECK_FRAME_MASK 31
 #define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f
 #define HIDEOUT_CLOSE_DISTANCE 15.0f
-#define HIDEOUT_CLOSE_DISTANCE_ON_FOOT 4.0f  // on foot or on a bmx
+#define HIDEOUT_CLOSE_DISTANCE_ON_FOOT 4.0f // on foot or on a bmx
 #define HIDEOUT_FAR_CLOSE_DISTANCE 70.0f
 #define HIDEOUT_PLAYER_OUTSIDE_MARGIN 0.25f
 #define HIDEOUT_OPEN_DISTANCE_ON_FOOT 3.5f
-#define HIDEOUT_OPEN_DISTANCE 10.0f  // in a vehicle but a bmx
-#define HIDEOUT_MAX_CARS 4  // a hideout's door closes once this many cars are in it
+#define HIDEOUT_OPEN_DISTANCE 10.0f // in a vehicle but a bmx
+#define HIDEOUT_MAX_CARS 4          // a hideout's door closes once this many cars are in it
 #define HIDEOUT_ONE_MAX_CARS 2
 #define IMPOUND_CEILING_MARGIN 2.0f
 #define IMPOUND_CLOSE_DISTANCE 65.0f

@@ -1,10 +1,9 @@
+#include "../Core/Camera.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Timer.h"
 #include "../Core/dma.h"
 #include "../Effects/fx.h"
-
-#include "../Core/Camera.h"
 
 // gGameState
 #include "../win/osw.h"

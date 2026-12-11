@@ -430,7 +430,9 @@ static rw::Material* SetCarPlateMatAfterUpgradeCB(rw::Material* pMaterial, void*
 static rw::Atomic* SetCustomCarPlateAfterUpgradeCB(rw::Atomic* pAtomic, void* pData)
 {
     rw::Geometry* pGeom = pAtomic->geometry;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCarPlateMatAfterUpgradeCB(pGeom->matList.materials[i_], pGeom)) break;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++)
+        if (!SetCarPlateMatAfterUpgradeCB(pGeom->matList.materials[i_], pGeom))
+            break;
 
     return pAtomic;
 }
@@ -488,7 +490,9 @@ static rw::Material* SetCarPlateMatCB(rw::Material* pMaterial, void* pData)
 static rw::Atomic* SetCustomCarPlateCB(rw::Atomic* pAtomic, void* pData)
 {
     rw::Geometry* pGeom = pAtomic->geometry;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCarPlateMatCB(pGeom->matList.materials[i_], pData)) break;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++)
+        if (!SetCarPlateMatCB(pGeom->matList.materials[i_], pData))
+            break;
 
     return pAtomic;
 }

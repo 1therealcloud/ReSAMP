@@ -1,6 +1,5 @@
 #include "AECollisionAudioEntity.h"
 
-#include "../Peds/Ped.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Core/Camera.h"
@@ -14,6 +13,7 @@
 #include "../Maths/Vector.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Vehicles/Vehicle.h"
 #include "AEAudioHardware.h"

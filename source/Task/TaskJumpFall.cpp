@@ -41,10 +41,10 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"
 #include "../Renderer/HierarchyIds.h"
-#include "../Renderer/pointlights.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/pointlights.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskManager.h"
@@ -55,7 +55,6 @@
 #include "TaskBasic.h"
 #include "TaskCollisionResponse.h"
 #include "TaskPlayer.h"
-
 
 // windows.h's macro would turn CAnimBlendAssociation::GetCurrentTime into GetTickCount
 #undef GetCurrentTime
@@ -113,7 +112,7 @@ static const float RT_JETPACK_LIGHT_DROP = 1.6f;
 static const float RT_JETPACK_LIGHT_BACK = 0.3f;
 static const float RT_JETPACK_LIGHT_RANGE_IDLE = 8.0f;
 static const float RT_JETPACK_LIGHT_RANGE_THRUST = 22.0f;
-static const float RT_JETPACK_LIGHT_COLOUR[3] = { 3.33f, 1.87f, 0.67f };
+static const float RT_JETPACK_LIGHT_COLOUR[3] = {3.33f, 1.87f, 0.67f};
 // standing, how far from it what's round it doesn't shadow it: the flames point back from low behind the legs, the
 // jetpack and the legs threw a dark round and long shadows in front
 static const float RT_JETPACK_LIGHT_CLEAR_STANDING = 1.6f;
@@ -404,8 +403,8 @@ bool CTaskSimpleFall::ProcessPed(CPed* pPed)
             return true;
         }
 
-        if (m_nPauseCountdown > MAX_PLAYER_DOWNTIME && pPed->IsPlayer() &&
-            ((CPlayerPed*)pPed)->GetPadFromPlayer() && !((CPlayerPed*)pPed)->GetPadFromPlayer()->DisablePlayerControls)
+        if (m_nPauseCountdown > MAX_PLAYER_DOWNTIME && pPed->IsPlayer() && ((CPlayerPed*)pPed)->GetPadFromPlayer() &&
+            !((CPlayerPed*)pPed)->GetPadFromPlayer()->DisablePlayerControls)
             m_nPauseCountdown = MAX_PLAYER_DOWNTIME - CTimer::GetTimeElapsedInMilliseconds();
         return false;
     }
@@ -648,7 +647,6 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* pPed)
                     pNextSubTask = new CTaskSimpleLand(ANIM_STD_FALL_COLLAPSE);
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_COLLAPSE_AFTER_FALL, 0.0f, 1.0f, NULL, 0, 0, 0);
-
             }
             else
             {
@@ -667,7 +665,6 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* pPed)
                     pNextSubTask = new CTaskSimpleLand(ANIM_STD_FALL_LAND);
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_LAND_ON_FEET_AFTER_FALL, 0.0f, 1.0f, NULL, 0, 0, 0);
-
             }
             break;
         case CTaskTypes::TASK_SIMPLE_FALL:
@@ -2865,11 +2862,11 @@ void CTaskSimpleJetPack::ApplyRollAndPitch(CPed* pPed)
     if (!pPed->GetIsStanding() && !pPed->GetWasStanding())
     {
         RpHAnimBlendInterpFrame* iFrame = pPed->m_aPedFrames[PED_UPPERLEGL]->pStdKeyFrame;
-        QuatRotate(&iFrame->q,&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
-        QuatRotate(&iFrame->q,&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q, &CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q, &CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
         iFrame = pPed->m_aPedFrames[PED_UPPERLEGR]->pStdKeyFrame;
-        QuatRotate(&iFrame->q,&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
-        QuatRotate(&iFrame->q,&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q, &CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q, &CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
 
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
@@ -3082,8 +3079,8 @@ void CTaskSimpleJetPack::AddJetPackLight(CPed* pPed)
             }
             float fRange = RT_JETPACK_LIGHT_RANGE_IDLE + (RT_JETPACK_LIGHT_RANGE_THRUST - RT_JETPACK_LIGHT_RANGE_IDLE) * m_fxKeyTime;
             float fBrightness = (RT_JETPACK_LIGHT_IDLE + (1.0f - RT_JETPACK_LIGHT_IDLE) * m_fxKeyTime) * RtShadowsFlicker((uint32)(u_native)this);
-            RtShadowsAddLight(vecPos, fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness, RT_JETPACK_LIGHT_COLOUR[1] * fBrightness,
-                              RT_JETPACK_LIGHT_COLOUR[2] * fBrightness, pPed->m_nPedFlags.bIsStanding ? RT_JETPACK_LIGHT_CLEAR_STANDING : 0.0f, vecHaze);
+            RtShadowsAddLight(vecPos, fRange, RT_JETPACK_LIGHT_COLOUR[0] * fBrightness, RT_JETPACK_LIGHT_COLOUR[1] * fBrightness, RT_JETPACK_LIGHT_COLOUR[2] * fBrightness,
+                              pPed->m_nPedFlags.bIsStanding ? RT_JETPACK_LIGHT_CLEAR_STANDING : 0.0f, vecHaze);
         }
     }
 }

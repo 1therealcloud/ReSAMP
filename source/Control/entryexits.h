@@ -26,10 +26,10 @@ class CVector2D;
 #define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24
 
 // the yellow cone marking an enabled entry exit near the camera
-#define ENTRYEXIT_MARKER_AHEAD_DIST 30.0f    // the search square's centre ahead of the camera
-#define ENTRYEXIT_MARKER_SEARCH_RANGE 30.0f  // and its half size
+#define ENTRYEXIT_MARKER_AHEAD_DIST 30.0f   // the search square's centre ahead of the camera
+#define ENTRYEXIT_MARKER_SEARCH_RANGE 30.0f // and its half size
 #define ENTRYEXIT_MARKER_VISIBLE_RADIUS 1.0f
-#define ENTRYEXIT_MARKER_RANGE 40.0f         // from the camera, in 2D
+#define ENTRYEXIT_MARKER_RANGE 40.0f // from the camera, in 2D
 #define ENTRYEXIT_MARKER_Z_OFFSET 1.0f
 #define ENTRYEXIT_MARKER_SIZE 2.0f
 #define ENTRYEXIT_MARKER_PERIOD 1024         // PlaceMarkerCone's nPeriod

@@ -30,12 +30,14 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "Camera.h"
+#include "CollisionGrid.h"
 #include "EntryInfoList.h"
 #include "EntryInfoNode.h"
 #include "Game.h"
 #include "General.h"
 #include "ModelIds.h"
 #include "ModelIndices.h"
+#include "Pools.h"
 #include "PtrList.h"
 #include "Sector.h"
 #include "Stats.h"
@@ -44,8 +46,6 @@
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
-#include "CollisionGrid.h"
-#include "Pools.h"
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
 

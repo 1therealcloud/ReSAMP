@@ -40,7 +40,7 @@ public:
         uint8 bLockedToXY : 1;
     };
     CBoat::CBoatFlags m_nBoatFlags;                  // 0x5ac
-    rw::Frame* m_aBoatNodes[12];                       // 0x5b0
+    rw::Frame* m_aBoatNodes[12];                     // 0x5b0
     CDoor BoatDoor;                                  // 0x5e0
     tBoatHandlingData* pBoatHandling;                // 0x5f8
     float fLockedHeading;                            // 0x5fc

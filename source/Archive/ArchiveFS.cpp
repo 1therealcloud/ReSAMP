@@ -7,14 +7,13 @@
 
 #include "ArchiveFS.h"
 
+#include "../platform/platform.h"
 #include "CryptoContext.h"
 #include "Hasher.h"
 #include "KeyPair.h"
 #include "Obfuscator.h"
 #include "Signer.h"
 #include "TinyEncrypt.h"
-
-#include "../platform/platform.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -42,35 +41,35 @@ DWORD CArchiveFS::HashString(const char* szString)
 {
     // This is an implementation of the Jenkins hash
 
-#define mix(a, b, c)                                                                                                   \
-    {                                                                                                                  \
-        a -= b;                                                                                                        \
-        a -= c;                                                                                                        \
-        a ^= (c >> 13);                                                                                                \
-        b -= c;                                                                                                        \
-        b -= a;                                                                                                        \
-        b ^= (a << 8);                                                                                                 \
-        c -= a;                                                                                                        \
-        c -= b;                                                                                                        \
-        c ^= (b >> 13);                                                                                                \
-        a -= b;                                                                                                        \
-        a -= c;                                                                                                        \
-        a ^= (c >> 12);                                                                                                \
-        b -= c;                                                                                                        \
-        b -= a;                                                                                                        \
-        b ^= (a << 16);                                                                                                \
-        c -= a;                                                                                                        \
-        c -= b;                                                                                                        \
-        c ^= (b >> 5);                                                                                                 \
-        a -= b;                                                                                                        \
-        a -= c;                                                                                                        \
-        a ^= (c >> 3);                                                                                                 \
-        b -= c;                                                                                                        \
-        b -= a;                                                                                                        \
-        b ^= (a << 10);                                                                                                \
-        c -= a;                                                                                                        \
-        c -= b;                                                                                                        \
-        c ^= (b >> 15);                                                                                                \
+#define mix(a, b, c)                                                                                                                                                               \
+    {                                                                                                                                                                              \
+        a -= b;                                                                                                                                                                    \
+        a -= c;                                                                                                                                                                    \
+        a ^= (c >> 13);                                                                                                                                                            \
+        b -= c;                                                                                                                                                                    \
+        b -= a;                                                                                                                                                                    \
+        b ^= (a << 8);                                                                                                                                                             \
+        c -= a;                                                                                                                                                                    \
+        c -= b;                                                                                                                                                                    \
+        c ^= (b >> 13);                                                                                                                                                            \
+        a -= b;                                                                                                                                                                    \
+        a -= c;                                                                                                                                                                    \
+        a ^= (c >> 12);                                                                                                                                                            \
+        b -= c;                                                                                                                                                                    \
+        b -= a;                                                                                                                                                                    \
+        b ^= (a << 16);                                                                                                                                                            \
+        c -= a;                                                                                                                                                                    \
+        c -= b;                                                                                                                                                                    \
+        c ^= (b >> 5);                                                                                                                                                             \
+        a -= b;                                                                                                                                                                    \
+        a -= c;                                                                                                                                                                    \
+        a ^= (c >> 3);                                                                                                                                                             \
+        b -= c;                                                                                                                                                                    \
+        b -= a;                                                                                                                                                                    \
+        b ^= (a << 10);                                                                                                                                                            \
+        c -= a;                                                                                                                                                                    \
+        c -= b;                                                                                                                                                                    \
+        c ^= (b >> 15);                                                                                                                                                            \
     }
 
     const BYTE* k = (const BYTE*)szString;

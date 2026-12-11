@@ -2,7 +2,6 @@
 #include "../Renderer/Draw.h"
 #include "../skeleton/skeleton.h"
 
-
 void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspectRatio)
 {
     if (camera)

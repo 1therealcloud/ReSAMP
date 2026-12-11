@@ -1,4 +1,5 @@
 #include "RtShadows.h"
+
 #include "../Renderer/weather.h"
 
 #ifdef RW_VULKAN
@@ -13,26 +14,28 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
-#include "../Renderer/Draw.h"
-#include "../Renderer/pointlights.h"
-#include "../Renderer/specialfx.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
-#include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Pipes/MBR/CustomPipelinesCommon.h"
+#include "../Renderer/Draw.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/specialfx.h"
 #include "../RwStuff/VisibilityPlugins.h"
-#include "../Task/TaskJumpFall.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
+#include "../Task/TaskJumpFall.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
-#include <string.h>
 #include "RenderZone.h"
+
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // entities further than this from the camera cast no shadow
 static const float RT_SHADOW_CASTER_RANGE = 200.0f;
@@ -97,8 +100,8 @@ static const float RT_HEADLIGHT_OUT = 0.5f;
 static const float RT_TAILLIGHT_RANGE = 7.0f;
 static const float RT_TAILLIGHT_SPOT_COS = 0.2f;
 static const float RT_TAILLIGHT_OUT = 0.3f;
-static const float RT_BRAKELIGHT_COLOUR[3] = { 1.2f, 0.04f, 0.02f };
-static const float RT_TAILLIGHT_COLOUR[3] = { 0.35f, 0.01f, 0.005f };
+static const float RT_BRAKELIGHT_COLOUR[3] = {1.2f, 0.04f, 0.02f};
+static const float RT_TAILLIGHT_COLOUR[3] = {0.35f, 0.01f, 0.005f};
 // a searchlight's: how much past its target it reaches, its brightness and how much off its source it starts, the
 // heli's body is round it
 static const float RT_SEARCHLIGHT_REACH = 1.5f;
@@ -112,39 +115,39 @@ static const int32 RT_MAX_FLASHES = 64;
 // how much more the air scatters in each weather, the hazier the more (stalker's sun_shafts_intensity). past the
 // table, sa-mp's own ones, as in the clear ones
 static const float RT_SCATTER_WEATHER[] = {
-    1.0f, 1.0f, 1.8f, 1.8f, 0.6f,       // la: extra sunny, sunny, extra sunny smog, sunny smog, cloudy
-    1.0f, 1.0f, 0.6f, 0.4f, 2.0f,       // sf: sunny, extra sunny, cloudy, rainy, foggy
-    0.9f, 0.9f, 0.6f,                   // vegas: sunny, extra sunny, cloudy
-    1.0f, 1.0f, 0.6f, 0.4f,             // countryside: extra sunny, sunny, cloudy, rainy
-    1.2f, 1.2f, 2.0f,                   // desert: extra sunny, sunny, sandstorm
-    0.0f,                               // underwater
+    1.0f, 1.0f, 1.8f, 1.8f, 0.6f, // la: extra sunny, sunny, extra sunny smog, sunny smog, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f, 2.0f, // sf: sunny, extra sunny, cloudy, rainy, foggy
+    0.9f, 0.9f, 0.6f,             // vegas: sunny, extra sunny, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f,       // countryside: extra sunny, sunny, cloudy, rainy
+    1.2f, 1.2f, 2.0f,             // desert: extra sunny, sunny, sandstorm
+    0.0f,                         // underwater
 };
 // a muzzle's flash: its range, colour and how long it fades over, a big gun's
 static const float RT_MUZZLE_FLASH_RANGE = 7.0f;
-static const float RT_MUZZLE_FLASH_COLOUR[3] = { 1.0f, 0.77f, 0.33f };
+static const float RT_MUZZLE_FLASH_COLOUR[3] = {1.0f, 0.77f, 0.33f};
 static const uint32 RT_MUZZLE_FLASH_TIME = 60;
 // how far from a muzzle flash what's round it doesn't shadow it: the shooter's arms and gun, a drive by's vehicle,
 // flashing with every shot threw big shadows that jerked about
 static const float RT_MUZZLE_FLASH_CLEAR = 1.5f;
 static const float RT_BIG_MUZZLE_FLASH_RANGE = 16.0f;
-static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = { 2.13f, 1.4f, 0.53f };
+static const float RT_BIG_MUZZLE_FLASH_COLOUR[3] = {2.13f, 1.4f, 0.53f};
 static const uint32 RT_BIG_MUZZLE_FLASH_TIME = 150;
 // an explosion's first flash: its range, a big and a small one's, its colour, a small one's dimmer, and how long it
 // fades over
 static const float RT_EXPLOSION_FLASH_RANGE = 60.0f;
 static const float RT_SMALL_EXPLOSION_FLASH_RANGE = 35.0f;
-static const float RT_EXPLOSION_FLASH_COLOUR[3] = { 5.33f, 4.27f, 3.0f };
+static const float RT_EXPLOSION_FLASH_COLOUR[3] = {5.33f, 4.27f, 3.0f};
 static const float RT_SMALL_EXPLOSION_FLASH_DIM = 0.6f;
 static const uint32 RT_EXPLOSION_FLASH_TIME = 250;
 // a flame's flicker: its lowest, and its waves' speeds in radians per second
 static const float RT_FLICKER_LOW = 0.7f;
-static const float RT_FLICKER_SPEED[3] = { 11.0f, 17.0f, 29.0f };
+static const float RT_FLICKER_SPEED[3] = {11.0f, 17.0f, 29.0f};
 #ifdef RW_VULKAN
 // a spark's flash: how far out from where it's struck, its range, colour and how long it fades over, the shortest
 // time between a source's, and the sources timed at once (the longest unheard of gives way)
 static const float RT_SPARK_OUT = 0.3f;
 static const float RT_SPARK_RANGE = 3.0f;
-static const float RT_SPARK_COLOUR[3] = { 1.4f, 0.9f, 0.3f };
+static const float RT_SPARK_COLOUR[3] = {1.4f, 0.9f, 0.3f};
 static const uint32 RT_SPARK_TIME = 70;
 static const uint32 RT_SPARK_INTERVAL = 50;
 static const int32 RT_SPARK_SOURCES = 16;
@@ -262,7 +265,7 @@ static void AddSpotLight(const CVector& vecPos, const CVector& vecDir, float fOu
 void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir)
 {
 #ifdef RW_VULKAN
-    static const float aColour[3] = { RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS };
+    static const float aColour[3] = {RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS};
     AddSpotLight(vecPos, vecDir, RT_HEADLIGHT_OUT, RT_HEADLIGHT_RANGE, RT_HEADLIGHT_SPOT_COS, aColour);
 #endif
 }
@@ -319,21 +322,20 @@ void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fG
 
 void RtShadowsAddMuzzleFlash(const CVector& vecPos)
 {
-    RtShadowsAddFlash(vecPos, RT_MUZZLE_FLASH_RANGE, RT_MUZZLE_FLASH_COLOUR[0], RT_MUZZLE_FLASH_COLOUR[1], RT_MUZZLE_FLASH_COLOUR[2], RT_MUZZLE_FLASH_TIME,
-                      RT_MUZZLE_FLASH_CLEAR);
+    RtShadowsAddFlash(vecPos, RT_MUZZLE_FLASH_RANGE, RT_MUZZLE_FLASH_COLOUR[0], RT_MUZZLE_FLASH_COLOUR[1], RT_MUZZLE_FLASH_COLOUR[2], RT_MUZZLE_FLASH_TIME, RT_MUZZLE_FLASH_CLEAR);
 }
 
 void RtShadowsAddBigMuzzleFlash(const CVector& vecPos)
 {
-    RtShadowsAddFlash(vecPos, RT_BIG_MUZZLE_FLASH_RANGE, RT_BIG_MUZZLE_FLASH_COLOUR[0], RT_BIG_MUZZLE_FLASH_COLOUR[1], RT_BIG_MUZZLE_FLASH_COLOUR[2],
-                      RT_BIG_MUZZLE_FLASH_TIME, RT_MUZZLE_FLASH_CLEAR);
+    RtShadowsAddFlash(vecPos, RT_BIG_MUZZLE_FLASH_RANGE, RT_BIG_MUZZLE_FLASH_COLOUR[0], RT_BIG_MUZZLE_FLASH_COLOUR[1], RT_BIG_MUZZLE_FLASH_COLOUR[2], RT_BIG_MUZZLE_FLASH_TIME,
+                      RT_MUZZLE_FLASH_CLEAR);
 }
 
 void RtShadowsAddExplosionFlash(const CVector& vecPos, bool bBig)
 {
     float fDim = bBig ? 1.0f : RT_SMALL_EXPLOSION_FLASH_DIM;
-    RtShadowsAddFlash(vecPos, bBig ? RT_EXPLOSION_FLASH_RANGE : RT_SMALL_EXPLOSION_FLASH_RANGE, RT_EXPLOSION_FLASH_COLOUR[0] * fDim,
-                      RT_EXPLOSION_FLASH_COLOUR[1] * fDim, RT_EXPLOSION_FLASH_COLOUR[2] * fDim, RT_EXPLOSION_FLASH_TIME);
+    RtShadowsAddFlash(vecPos, bBig ? RT_EXPLOSION_FLASH_RANGE : RT_SMALL_EXPLOSION_FLASH_RANGE, RT_EXPLOSION_FLASH_COLOUR[0] * fDim, RT_EXPLOSION_FLASH_COLOUR[1] * fDim,
+                      RT_EXPLOSION_FLASH_COLOUR[2] * fDim, RT_EXPLOSION_FLASH_TIME);
 }
 
 float RtShadowsFlicker(uint32 nSeed)
@@ -392,7 +394,7 @@ void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget,
     vecDir /= fDist;
     float fSpotCos = 1.0f / CMaths::Sqrt(1.0f + fTanCone * fTanCone);
     float fColour = RT_SEARCHLIGHT_BRIGHTNESS * fBrightness;
-    float aColour[3] = { fColour * 200.0f / 255.0f, fColour * 200.0f / 255.0f, fColour };
+    float aColour[3] = {fColour * 200.0f / 255.0f, fColour * 200.0f / 255.0f, fColour};
     AddSpotLight(vecSource, vecDir, RT_SEARCHLIGHT_OUT, fDist * RT_SEARCHLIGHT_REACH, fSpotCos, aColour);
 #endif
 }
@@ -457,8 +459,7 @@ static void AddAtomic(rw::Atomic* pAtomic)
     // shadow their own high detail ones
     if (!(pAtomic->getFlags() & rw::Atomic::RENDER))
         return;
-    if (pAtomic->renderCB == CVisibilityPlugins::RenderVehicleReallyLowDetailCB ||
-        pAtomic->renderCB == CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle ||
+    if (pAtomic->renderCB == CVisibilityPlugins::RenderVehicleReallyLowDetailCB || pAtomic->renderCB == CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle ||
         pAtomic->renderCB == CVisibilityPlugins::RenderVehicleLoDetailCB_Boat)
         return;
 
@@ -488,7 +489,7 @@ static void AddRwObject(rw::Object* pObject)
     {
         rw::Clump* pClump = (rw::Clump*)pObject;
         FORLIST(lnk, pClump->atomics)
-            AddAtomic(rw::Atomic::fromClump(lnk));
+        AddAtomic(rw::Atomic::fromClump(lnk));
     }
 }
 
@@ -721,7 +722,8 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
 static void SetLightHaze(rw::vk::RtLight* pLights, int32 nLights, float fWeatherScatter)
 {
     float fDensity = RT_LIGHT_HAZE_CLEAR * fWeatherScatter + RT_LIGHT_HAZE_RAIN * CWeather::Rain + RT_LIGHT_HAZE_FOG * CWeather::Foggyness;
-    fDensity *= CExtraSettings::GetMultiplier(EXTRA_MULT_LIGHT_GLOW) * (1.0f - CWeather::UnderWaterness) * SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
+    fDensity *= CExtraSettings::GetMultiplier(EXTRA_MULT_LIGHT_GLOW) * (1.0f - CWeather::UnderWaterness) *
+                SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
     if (CExtraSettings::Get(EXTRA_SETTING_VOLUMETRIC_LIGHTS) == 0 || CGame::currArea != AREA_MAIN_MAP)
         fDensity = 0.0f;
     const CVector& vecCam = TheCamera.GetPosition();
@@ -857,10 +859,12 @@ void RtShadowsBuild()
     float fSoftness = CExtraSettings::GetMultiplier(EXTRA_MULT_SHADOW_SOFTNESS);
     rw::vk::rtSetSoftness(RT_SUN_SOFTNESS * fSoftness, RT_LIGHT_SIZE * fSoftness);
     // the sun's core colour, as bright as its shadows are strong, by the weather and the sun's height
-    float fWeatherScatter = GetScatterWeather(CWeather::OldWeatherType) * (1.0f - CWeather::InterpolationValue) +
-                            GetScatterWeather(CWeather::NewWeatherType) * CWeather::InterpolationValue;
+    float fWeatherScatter =
+        GetScatterWeather(CWeather::OldWeatherType) * (1.0f - CWeather::InterpolationValue) + GetScatterWeather(CWeather::NewWeatherType) * CWeather::InterpolationValue;
     float fLowSun = 1.0f - MIN(vecToSun.z / RT_SCATTER_LOW_SUN_HEIGHT, 1.0f);
-    float fScatter = s_bSun && vecToSun.z > 0.0f ? RT_SCATTER_BRIGHTNESS * CExtraSettings::GetMultiplier(EXTRA_MULT_SUN_SHAFTS) * light * fWeatherScatter * (1.0f + RT_SCATTER_LOW_SUN * fLowSun * fLowSun) : 0.0f;
+    float fScatter = s_bSun && vecToSun.z > 0.0f
+                         ? RT_SCATTER_BRIGHTNESS * CExtraSettings::GetMultiplier(EXTRA_MULT_SUN_SHAFTS) * light * fWeatherScatter * (1.0f + RT_SCATTER_LOW_SUN * fLowSun * fLowSun)
+                         : 0.0f;
     rw::RGBAf sunColour;
     sunColour.red = CTimeCycle::GetSunCoreRed() / 255.0f * fScatter;
     sunColour.green = CTimeCycle::GetSunCoreGreen() / 255.0f * fScatter;
@@ -899,8 +903,7 @@ bool IsRtWetActive()
 {
 #ifdef RW_VULKAN
     // the reflections are traced for the scene's camera, a mirror's pass keeps the coronas' ones
-    return s_bReflections && CWeather::WetRoads > 0.0f && CGame::currArea == AREA_MAIN_MAP && !CMirrors::bRenderingReflection &&
-           rw::vk::rtReflectionsReady();
+    return s_bReflections && CWeather::WetRoads > 0.0f && CGame::currArea == AREA_MAIN_MAP && !CMirrors::bRenderingReflection && rw::vk::rtReflectionsReady();
 #else
     return false;
 #endif

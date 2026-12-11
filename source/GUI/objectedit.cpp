@@ -4,6 +4,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/World.h"
+#include "../Network/netgame.h"
 #include "../Network/objectpool.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedAttachments.h"
@@ -12,7 +13,6 @@
 #include "DXUT/guibase.h"
 #include "cmdwindow.h"
 #include "label.h"
-#include "../Network/netgame.h"
 
 #include <SDL3/SDL.h>
 

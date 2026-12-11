@@ -2,7 +2,6 @@
 
 #include "dma.h"
 
-
 rw::bool32 Initialise3D(void* param);
 
 enum eLevelName

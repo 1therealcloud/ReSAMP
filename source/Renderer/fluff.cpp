@@ -13,13 +13,13 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Objects/Object.h"
+#include "../Vehicles/handlingMgr.h"
 #include "Coronas.h"
 #include "Sprite.h"
 #include "pointlights.h"
 #include "weather.h"
-#include "../Network/nethooks.h" // sa-mp
-#include "../Vehicles/handlingMgr.h"
 
 // nothing reads it
 uint8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x00, 0x09, 0x1f, 0x12, 0x00,

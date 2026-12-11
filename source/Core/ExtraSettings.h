@@ -7,14 +7,14 @@
 // the settings, CExtraSettings's indices
 enum eExtraSetting
 {
-    EXTRA_SETTING_REFLEX,      // nvidia reflex: off, on, on with boost (rw::vk::ReflexMode)
-    EXTRA_SETTING_RAY_TRACING, // ray traced shadows: off, on
-    EXTRA_SETTING_AO,          // ambient occlusion: eAoMode
-    EXTRA_SETTING_RT_LIGHTS,   // lights with ray traced shadows, with ray tracing: off, on
-    EXTRA_SETTING_CLOUDS,      // the sky: eSkyMode
-    EXTRA_SETTING_REFLECTIONS, // reflections: off (the env maps), screen space (the cars'), ray traced (the cars', the
-                               // buildings' glass and the wet ground's), with ray tracing, else as screen space
-    EXTRA_SETTING_GRASS,       // the grass the plant manager scatters over the ground: off, on
+    EXTRA_SETTING_REFLEX,            // nvidia reflex: off, on, on with boost (rw::vk::ReflexMode)
+    EXTRA_SETTING_RAY_TRACING,       // ray traced shadows: off, on
+    EXTRA_SETTING_AO,                // ambient occlusion: eAoMode
+    EXTRA_SETTING_RT_LIGHTS,         // lights with ray traced shadows, with ray tracing: off, on
+    EXTRA_SETTING_CLOUDS,            // the sky: eSkyMode
+    EXTRA_SETTING_REFLECTIONS,       // reflections: off (the env maps), screen space (the cars'), ray traced (the cars', the
+                                     // buildings' glass and the wet ground's), with ray tracing, else as screen space
+    EXTRA_SETTING_GRASS,             // the grass the plant manager scatters over the ground: off, on
     EXTRA_SETTING_VOLUMETRIC_LIGHTS, // the lights' glow in the air, with ray tracing: off, on
     EXTRA_SETTING_RAIN_EFFECTS,      // the rain's splashes, ripples and lit streaks: off, on
     EXTRA_SETTING_TESSELLATION,      // the cars' and the peds' pn triangles near the camera, with tessellation: off, on
@@ -23,9 +23,9 @@ enum eExtraSetting
     EXTRA_SETTING_SPEED_BLUR,        // SpeedFX at the player vehicle's speed: off, on
     EXTRA_SETTING_NITRO_BLUR,        // SpeedFX with the nos boost: off, on
 #ifdef USE_AMD_FSR
-    EXTRA_SETTING_UPSCALING,       // amd fsr over the scene, replaces msaa: off, on
-    EXTRA_SETTING_UPSCALE_QUALITY, // its render size: rw::vk::UpscaleQuality
-    EXTRA_SETTING_FSR_VERSION,     // 0 the newest, else 1 + rw::vk::upscaleGetVersions's index
+    EXTRA_SETTING_UPSCALING,        // amd fsr over the scene, replaces msaa: off, on
+    EXTRA_SETTING_UPSCALE_QUALITY,  // its render size: rw::vk::UpscaleQuality
+    EXTRA_SETTING_FSR_VERSION,      // 0 the newest, else 1 + rw::vk::upscaleGetVersions's index
     EXTRA_SETTING_FRAME_GENERATION, // amd fsr frame generation, with the upscaling: off, on
 #endif
     NUM_EXTRA_SETTINGS,

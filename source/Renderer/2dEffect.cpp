@@ -1,11 +1,11 @@
 #include "2DEffect.h"
 
+#include "../Core/Camera.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
+#include "../Vehicles/handlingMgr.h"
 
 #include <string.h>
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 int32 g2dEffectPluginOffset;
 

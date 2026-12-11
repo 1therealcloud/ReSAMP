@@ -2,7 +2,6 @@
 
 #include "dma.h"
 
-
 // a line LoadLine gave that's to be skipped: empty or a comment
 #define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
 
@@ -120,6 +119,7 @@ private:
     static void LoadCullZone(const char* pLine);
     static void LoadOcclusionVolume(const char* pLine, const char* pFilename);
     static void LoadAudioZone(const char* pLine);
+
 public:
     static CEntity* LoadObjectInstance(const char* pLine);
     static CEntity* LoadObjectInstance(CFileObjectInstance* pObject, const char* pName);

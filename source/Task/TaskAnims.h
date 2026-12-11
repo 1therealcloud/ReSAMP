@@ -9,7 +9,6 @@
 
 #include <string.h>
 
-
 class CAnimNameDescriptor
 {
     char m_animName[24];

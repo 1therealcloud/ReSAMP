@@ -635,7 +635,6 @@ void CAERadioTrackManager::GetRadioStationNameKey(int8 Station, char* KeyName)
         sprintf(KeyName, "FEA_R%d", Station - 1);
 }
 
-
 void CAERadioTrackManager::DisplayRadioStationName()
 {
     int CurrentStationID;

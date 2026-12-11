@@ -4,7 +4,6 @@
 #include "fxInterp.h"
 #include "fxManager.h"
 
-
 #include <stddef.h>
 
 class FxInfo_c;

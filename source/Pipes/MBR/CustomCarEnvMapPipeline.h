@@ -2,9 +2,8 @@
 
 #include "../../Collision/CompressedFloat.h"
 #include "../../Core/dma.h"
-#include "CustomPipelinesCommon.h"
 #include "../../Templates/Pool.h"
-
+#include "CustomPipelinesCommon.h"
 
 #include <string.h>
 

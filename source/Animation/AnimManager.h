@@ -8,7 +8,6 @@
 #include "AnimBlendHierarchy.h"
 #include "AnimManagerData.h"
 
-
 #include <string.h>
 
 class CAnimBlendAssociation;

@@ -153,7 +153,6 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-
     m_bIsFreewheeling = false;
 
     switch (GetStatus())

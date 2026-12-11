@@ -16,8 +16,10 @@
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #endif
 
+// clang-format off
 #include <rw.h>
 #include "RwStuff/RwHelpers.h"
+// clang-format on
 
 #include "Animation/AnimManager.h"
 #include "Collision/ColStore.h"
@@ -30,8 +32,11 @@
 #include "FrontEnd/loadingscreen.h"
 #include "Maths/Quaternion.h"
 #include "Maths/matrix.h"
+// clang-format off
+// plants first, windows.h after it keeps InsertMenu consistent
 #include "Pipes/PC_PlantsMgr.h"
 #include "Pipes/MBR/CustomCarEnvMapPipeline.h"
+// clang-format on
 #include "Renderer/Draw.h"
 #include "Renderer/Streaming.h"
 #include "Renderer/color.h"

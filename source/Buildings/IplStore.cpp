@@ -1,9 +1,6 @@
 #include "IplStore.h"
 
 #include "../Collision/ColAccel.h"
-#include "Building.h"
-
-#include <new>
 #include "../Core/Camera.h"
 #include "../Core/Dummy.h"
 #include "../Core/Entity.h"
@@ -25,6 +22,9 @@
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "Building.h"
+
+#include <new>
 // deviation: the original defined dinput.h's GUIDs here; the input is sdl's, so they're gone
 #include "../FrontEnd/Frontend.h"
 

@@ -2,8 +2,9 @@
 // same key in the game's file and the mods' ones is the same piece of data, merged on its own
 #pragma once
 
-#include <string>
 #include <unordered_map>
+
+#include <string>
 #include <vector>
 
 // one keyed piece of a data file: a line, or lines kept as one (a handling line with its boat/bike/plane line)
@@ -71,9 +72,7 @@ public:
     virtual ~CDataTraits() = default;
 
     // before a file is read
-    virtual void Reset()
-    {
-    }
+    virtual void Reset() {}
     // a trimmed line (TrimDataLine) into the entry, which comes with the line as its text and value; false skips it
     virtual bool ParseLine(const std::string& line, CDataEntry& entry) = 0;
     // a readme line of that kind, on its own
@@ -83,9 +82,7 @@ public:
         return ParseLine(line, entry);
     }
     // the read file before it's merged
-    virtual void Finish(CDataStore& store)
-    {
-    }
+    virtual void Finish(CDataStore& store) {}
 
     // the line that ends the data: what follows it isn't read, and it's written at the end
     const char* m_pEndLine = nullptr;

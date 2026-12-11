@@ -1,12 +1,11 @@
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
+#include "../Core/localisation.h"
 #include "../Task/TaskAttack.h"
 #include "Ped.h"
 
-
 #include <stdio.h>
-#include "../Core/localisation.h"
 // for KillPedWithCar
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"

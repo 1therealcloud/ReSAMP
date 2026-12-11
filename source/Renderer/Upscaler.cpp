@@ -2,10 +2,10 @@
 #include "Upscaler.h"
 
 #ifdef USE_AMD_FSR
-#include "MotionVectors.h"
-#include "RenderZone.h"
 #include "../Core/ExtraSettings.h"
 #include "../Core/Timer.h"
+#include "MotionVectors.h"
+#include "RenderZone.h"
 
 static bool s_bScene;
 static bool s_bWasOn;
@@ -57,8 +57,7 @@ void UpscalerUpdate()
         return;
     }
     s_bWasOn = true;
-    s_bScene = rw::vk::upscaleBeginScene(CExtraSettings::Get(EXTRA_SETTING_UPSCALE_QUALITY),
-                                         GetVersionId(CExtraSettings::Get(EXTRA_SETTING_FSR_VERSION))) != 0;
+    s_bScene = rw::vk::upscaleBeginScene(CExtraSettings::Get(EXTRA_SETTING_UPSCALE_QUALITY), GetVersionId(CExtraSettings::Get(EXTRA_SETTING_FSR_VERSION))) != 0;
 }
 
 void UpscalerSceneOpaque()

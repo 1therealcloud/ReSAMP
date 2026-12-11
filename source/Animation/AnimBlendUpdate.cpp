@@ -1,7 +1,9 @@
+#include "../Core/Camera.h"
 #include "../Maths/Quaternion.h"
 #include "../Maths/Vector.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskAnims.h"
+#include "../Vehicles/handlingMgr.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendHierarchy.h"
@@ -9,8 +11,6 @@
 #include "AnimBlendSequence.h"
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTime)
 {

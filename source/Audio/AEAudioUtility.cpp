@@ -6,9 +6,9 @@
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../platform/platform.h"
 #include "PC/SoundBanks.h"
-#include "../Vehicles/handlingMgr.h"
 
 int gScriptBanksLookup[30] = {
     SND_BANK_SCRIPT_VIDEO_POKER,   SND_BANK_SCRIPT_SHOOTING_RANGE,

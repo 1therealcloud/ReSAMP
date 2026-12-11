@@ -194,7 +194,8 @@ void CGlass::RenderShatteredPolys()
 
         rw::im3d::Transform(&TempVertexBuffer.m_3d[GLASS_SHATTERED_FIRST_VERTEX], TempBufferVerticesStoredShattered - GLASS_SHATTERED_FIRST_VERTEX, NULL, rw::im3d::VERTEXUV);
         {
-            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_SHATTERED_FIRST_INDEX], TempBufferIndicesStoredShattered - GLASS_SHATTERED_FIRST_INDEX);
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_SHATTERED_FIRST_INDEX],
+                                             TempBufferIndicesStoredShattered - GLASS_SHATTERED_FIRST_INDEX);
             rw::im3d::End();
         }
 
@@ -213,7 +214,8 @@ void CGlass::RenderReflectionPolys()
 
         rw::im3d::Transform(&TempVertexBuffer.m_3d[GLASS_REFLECTION_FIRST_VERTEX], TempBufferVerticesStoredReflection - GLASS_REFLECTION_FIRST_VERTEX, NULL, rw::im3d::VERTEXUV);
         {
-            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_REFLECTION_FIRST_INDEX], TempBufferIndicesStoredReflection - GLASS_REFLECTION_FIRST_INDEX);
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &TempBufferRenderIndexList[GLASS_REFLECTION_FIRST_INDEX],
+                                             TempBufferIndicesStoredReflection - GLASS_REFLECTION_FIRST_INDEX);
             rw::im3d::End();
         }
 
@@ -699,8 +701,8 @@ void CGlass::Render()
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
     rw::SetRenderState(rw::FOGENABLE, TRUE);
-    rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
-                                                              CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
+    rw::SetRenderState(
+        rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen, CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);

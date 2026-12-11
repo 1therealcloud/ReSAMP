@@ -1,32 +1,16 @@
 #include "FileLoader.h"
 
+#include "../Animation/AnimManager.h"
+#include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/audiozones.h"
 #include "../Buildings/Building.h"
+#include "../Buildings/IplStore.h"
+#include "../Clothes/ClothesBuilder.h"
+#include "../Collision/ColAccel.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/CollisionPlugin.h"
-#include "../Maths/Quaternion.h"
-#include "../ModelInfo/AtomicModelInfo.h"
-#include "../ModelInfo/ClumpModelInfo.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Objects/DummyObject.h"
-#include "../Objects/Object.h"
-#include "../Pipes/PC_PlantsMgr.h"
-#include "../Renderer/glass.h"
-#include "../RwStuff/MemoryMgr.h"
-#include "../RwStuff/VisibilityPlugins.h"
-#include "FileMgr.h"
-#include "KeyGen.h"
-#include "ModelIndices.h"
-
-#include <stdio.h>
-#include <string.h>
-#include "../Animation/AnimManager.h"
-#include "../Audio/AEPedSpeechAudioEntity.h"
-#include "../Audio/audiozones.h"
-#include "../Buildings/IplStore.h"
-#include "../Collision/ColAccel.h"
 #include "../Collision/TempColModels.h"
 #include "../Control/entryexits.h"
 #include "../Control/garages.h"
@@ -35,36 +19,50 @@
 #include "../Effects/fxManager.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../IOP/cdstream/CdStream.h"
+#include "../Maths/Quaternion.h"
+#include "../ModLoader/DataMerge.h"
+#include "../ModLoader/ModStreaming.h"
+#include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/ClumpModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
+#include "../Objects/DummyObject.h"
+#include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Pipes/CarFXRenderer.h"
+#include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/StreamingUtil.h"
+#include "../Renderer/glass.h"
 #include "../Renderer/occlusion.h"
 #include "../Renderer/zonecull.h"
+#include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/TxdLoad.h"
 #include "../RwStuff/TxdStore.h"
+#include "../RwStuff/VisibilityPlugins.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "../win/osw.h"
 #include "Debug.h"
 #include "Directory.h"
 #include "Entity.h"
+#include "FileMgr.h"
 #include "Game.h"
+#include "KeyGen.h"
 #include "Main.h"
+#include "ModelIndices.h"
 #include "TimeCycle.h"
 #include "World.h"
-#include "../Clothes/ClothesBuilder.h"
-#include "../ModLoader/ModStreaming.h"
 #include "zones.h"
-#include "../ModLoader/DataMerge.h"
 
 #include <new>
+#include <stdio.h>
+#include <string.h>
 
 typedef struct
 {
@@ -177,7 +175,6 @@ rw::Atomic* CFileLoader::SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
     pAtomic->setFrame(pNewFrame);
 
     CVisibilityPlugins::SetModelInfoIndex(pAtomic, gpRelatedModelInfoIndex);
-
 
     return pAtomic;
 }
@@ -1040,7 +1037,6 @@ rw::Atomic* CFileLoader::FindRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
         else
             pAtomicModel->SetAtomic(pAtomic);
 
-
         pClump->removeAtomic(pAtomic);
         pNewFrame = rw::Frame::create();
         pAtomic->setFrame(pNewFrame);
@@ -1751,8 +1747,7 @@ void CObjectData::Initialise(const char* pFilename, bool bReload)
                &ms_aObjectInfo[nObjectIndex].m_fUprootLimit, &ms_aObjectInfo[nObjectIndex].m_fCollisionDamageMultiplier, &Num1, &Num2, &CamAvoid, &causesExplosion, &fxMode,
                &ms_aObjectInfo[nObjectIndex].m_fxOffset.x, &ms_aObjectInfo[nObjectIndex].m_fxOffset.y, &ms_aObjectInfo[nObjectIndex].m_fxOffset.z, fxName,
                &ms_aObjectInfo[nObjectIndex].m_smashMult, &ms_aObjectInfo[nObjectIndex].m_breakVelX, &ms_aObjectInfo[nObjectIndex].m_breakVelY,
-               &ms_aObjectInfo[nObjectIndex].m_breakVelZ, &ms_aObjectInfo[nObjectIndex].m_breakVelRand, &ms_aObjectInfo[nObjectIndex].m_gunBreakMode,
-               &produceSparks);
+               &ms_aObjectInfo[nObjectIndex].m_breakVelZ, &ms_aObjectInfo[nObjectIndex].m_breakVelRand, &ms_aObjectInfo[nObjectIndex].m_gunBreakMode, &produceSparks);
         ms_aObjectInfo[nObjectIndex].m_produceSparks = produceSparks;
 
         ms_aObjectInfo[nObjectIndex].m_pFxSysBP = NULL;
@@ -2023,8 +2018,8 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
         vehicleTxdSlot = CTxdStore::AddTxdSlot("vehicle");
 
     // the spawn class and frequency are skipped
-    sscanf(pLine, "%d %s %s %s %s %s %s %*s %*d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, &flags, &rules,
-           &wheelId, &wheelScale, &wheelScaleRear, &wheelClass);
+    sscanf(pLine, "%d %s %s %s %s %s %s %*s %*d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, &flags, &rules, &wheelId,
+           &wheelScale, &wheelScaleRear, &wheelClass);
 
     pModel = CModelInfo::AddVehicleModel(vehicleId);
     pModel->SetModelName(name);
@@ -2328,8 +2323,8 @@ void CFileLoader::Load2dEffect(const char* pLine)
             sscanf(pLine,
                    "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d %d %d %d "
                    " %d %d %d %d",
-                   &id, &x, &y, &z, &type, &interiorType, &width, &depth, &height, &pEffect->attr.i.m_rot, &door, &seed, &group, &status, &lDoorStart, &lDoorEnd,
-                   &tDoorStart, &tDoorEnd, &rDoorStart, &rDoorEnd, &lWindowStart, &lWindowEnd, &tWindowStart, &tWindowEnd, &rWindowStart, &rWindowEnd, &noGoLeft[0], &noGoBottom[0],
+                   &id, &x, &y, &z, &type, &interiorType, &width, &depth, &height, &pEffect->attr.i.m_rot, &door, &seed, &group, &status, &lDoorStart, &lDoorEnd, &tDoorStart,
+                   &tDoorEnd, &rDoorStart, &rDoorEnd, &lWindowStart, &lWindowEnd, &tWindowStart, &tWindowEnd, &rWindowStart, &rWindowEnd, &noGoLeft[0], &noGoBottom[0],
                    &noGoWidth[0], &noGoDepth[0], &noGoLeft[1], &noGoBottom[1], &noGoWidth[1], &noGoDepth[1], &noGoLeft[2], &noGoBottom[2], &noGoWidth[2], &noGoDepth[2]);
 
             pEffect->attr.i.m_type = interiorType;

@@ -4,7 +4,6 @@
 #include "../Maths/Vector.h"
 #include "fxList.h"
 
-
 class CEntity;
 class CVehicle;
 class FxSystem_c;

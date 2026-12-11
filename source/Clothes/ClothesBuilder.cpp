@@ -13,7 +13,6 @@
 #include "../RwStuff/handy.h"
 #include "clothes.h"
 
-
 #include <string.h>
 
 typedef struct

@@ -510,8 +510,7 @@ void CGuiFont::DrawQuads(const std::vector<GlyphQuad>& quads, int x, int y)
 
 // CFonts
 
-CFonts::CFonts() :
-    m_pFont(nullptr), m_pLittleFont(nullptr), m_pShadow(nullptr), m_pLittleShadow(nullptr), m_pLicensePlateFont(nullptr), m_nFontHeight(0), m_nLittleFontHeight(0)
+CFonts::CFonts() : m_pFont(nullptr), m_pLittleFont(nullptr), m_pShadow(nullptr), m_pLittleShadow(nullptr), m_pLicensePlateFont(nullptr), m_nFontHeight(0), m_nLittleFontHeight(0)
 {
     Reset();
 }

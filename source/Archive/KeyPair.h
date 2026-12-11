@@ -15,7 +15,6 @@
 class CKeyPair
 {
 private:
-
     // deviation: the public key's parts in place of the wincrypt key (HCRYPTKEY): the modulus little endian, as a
     // PUBLICKEYBLOB has it
     bool m_bLoaded;

@@ -41,8 +41,8 @@
 // is its sprite, and ArrowBlipColour is indexed by their negation
 #define LEGEND_ARROW_COORDS (-1)
 #define LEGEND_ARROW_OBJECT (-2)
-#define LEGEND_ARROW_FRIEND (-3)   // a friendly car or char
-#define LEGEND_ARROW_ENEMY (-4)    // any other car or char
+#define LEGEND_ARROW_FRIEND (-3) // a friendly car or char
+#define LEGEND_ARROW_ENEMY (-4)  // any other car or char
 #define LEGEND_ARROW_OTHER (-5)
 #define NUM_LEGEND_ARROW_COLOURS 6 // ArrowBlipColour's size, indexed 1 to 5
 

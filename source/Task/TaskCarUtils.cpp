@@ -1654,8 +1654,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, 
     {
         if (vehicle.pPassengers[0] && !(vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
         {
-            if (vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar ||
-                vehicle.GetVehicleCreatedBy() == MISSION_VEHICLE)
+            if (vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar || vehicle.GetVehicleCreatedBy() == MISSION_VEHICLE)
             {
                 if (IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))
                 {

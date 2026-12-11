@@ -65,7 +65,6 @@ CBoat::CBoat(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     m_vecOldMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
     m_vecOldTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 
-
     SetModelIndex(nModelIndex);
 
     pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
@@ -299,7 +298,6 @@ void CBoat::PreRender()
 
 void CBoat::SetupModelNodes()
 {
-
     for (int32 i = 0; i < MAX_BOAT_NODES; i++)
         m_aBoatNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((rw::Clump*)m_pRwObject, m_aBoatNodes);
@@ -458,7 +456,6 @@ void CBoat::ProcessControl()
                         if (m_fxSysEngFire)
                         {
                             m_fxSysEngFire->Play();
-
                         }
                     }
                 }
@@ -524,7 +521,6 @@ bool CBoat::IsComponentPresent(int32 component) const
 
 void CBoat::Render()
 {
-
     CVehicle::Render();
 
     if (GetModelIndex() == MODEL_SKIMMER)

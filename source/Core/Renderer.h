@@ -3,7 +3,6 @@
 #include "../Maths/Vector.h"
 #include "dma.h"
 
-
 class CBaseModelInfo;
 class CEntity;
 class CPhysical;

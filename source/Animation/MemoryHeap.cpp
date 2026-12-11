@@ -1,12 +1,12 @@
 #include "MemoryHeap.h"
 
+#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Timer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../Core/Camera.h"
 
 extern "C" uint32 memMoved;
 

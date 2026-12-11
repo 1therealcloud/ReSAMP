@@ -8,10 +8,10 @@
 #include "../Effects/fxUtils.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/RtShadows.h"
@@ -39,7 +39,7 @@ CFireManager gFireManager;
 static const float RT_FIRE_LIGHT_HEIGHT = 1.0f;
 static const float RT_FIRE_LIGHT_RANGE_SCALE = 1.4f;
 static const float RT_FIRE_LIGHT_RANGE_PER_STRENGTH = 0.5f;
-static const float RT_FIRE_LIGHT_COLOUR[3] = { 2.2f, 1.07f, 0.27f };
+static const float RT_FIRE_LIGHT_COLOUR[3] = {2.2f, 1.07f, 0.27f};
 
 CFire::CFire()
 {

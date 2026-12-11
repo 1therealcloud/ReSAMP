@@ -1,7 +1,6 @@
 #include "netgame.h"
 
-#include <algorithm>
-
+#include "../Archive/ArchiveFiles.h"
 #include "../Audio/AEAmbienceTrackManager.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
@@ -22,18 +21,17 @@
 #include "../FrontEnd/hud.h"
 #include "../GUI/clientconfig.h"
 #include "../GUI/gui.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Objects/ObjectMaterial.h"
 #include "../Peds/PedAttachments.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Scripts/Checkpoints.h"
 #include "../Scripts/Shops/CarMod.h"
-#include "../Archive/ArchiveFiles.h"
+#include "../Vehicles/Vehicle.h"
 #include "../platform/platform.h"
 #include "../win/osw.h"
 #include "actorpool.h"
@@ -58,6 +56,7 @@
 #include <SHA1.h>
 #include <SocketLayer.h>
 
+#include <algorithm>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

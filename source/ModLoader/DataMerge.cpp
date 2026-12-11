@@ -1,19 +1,19 @@
 #include "DataMerge.h"
 
+#include "../Archive/ArchiveFiles.h"
+#include "../platform/platform.h"
 #include "DataTraits.h"
 #include "ModFiles.h"
 #include "ModLoader.h"
 
-#include "../Archive/ArchiveFiles.h"
-#include "../platform/platform.h"
+#include <filesystem>
+#include <unordered_map>
 
 #include <algorithm>
-#include <filesystem>
 #include <map>
 #include <set>
 #include <stdio.h>
 #include <string.h>
-#include <unordered_map>
 
 namespace fs = std::filesystem;
 
@@ -437,21 +437,13 @@ static std::string MergeStores(CDataTraits* pTraits, const std::vector<const CDa
             merged.push_back(pBest->pEntry);
     }
 
-    auto getGroupRank = [&](const CDataEntry* pEntry)
-    {
-        return pEntry->groupRank >= 0 ? pEntry->groupRank : groupOrder[pEntry->group];
-    };
-    auto getRank = [&](const CDataEntry* pEntry)
-    {
-        return pEntry->rank >= 0 ? pEntry->rank : keyOrder[pEntry->key];
-    };
-    std::stable_sort(merged.begin(), merged.end(),
-                     [&](const CDataEntry* pA, const CDataEntry* pB)
-                     {
-                         int32 a[] = {getGroupRank(pA), pA->groupPart, groupOrder[pA->group + '\x1f' + pA->subGroup], pA->subPart, getRank(pA), keyOrder[pA->key]};
-                         int32 b[] = {getGroupRank(pB), pB->groupPart, groupOrder[pB->group + '\x1f' + pB->subGroup], pB->subPart, getRank(pB), keyOrder[pB->key]};
-                         return std::lexicographical_compare(std::begin(a), std::end(a), std::begin(b), std::end(b));
-                     });
+    auto getGroupRank = [&](const CDataEntry* pEntry) { return pEntry->groupRank >= 0 ? pEntry->groupRank : groupOrder[pEntry->group]; };
+    auto getRank = [&](const CDataEntry* pEntry) { return pEntry->rank >= 0 ? pEntry->rank : keyOrder[pEntry->key]; };
+    std::stable_sort(merged.begin(), merged.end(), [&](const CDataEntry* pA, const CDataEntry* pB) {
+        int32 a[] = {getGroupRank(pA), pA->groupPart, groupOrder[pA->group + '\x1f' + pA->subGroup], pA->subPart, getRank(pA), keyOrder[pA->key]};
+        int32 b[] = {getGroupRank(pB), pB->groupPart, groupOrder[pB->group + '\x1f' + pB->subGroup], pB->subPart, getRank(pB), keyOrder[pB->key]};
+        return std::lexicographical_compare(std::begin(a), std::end(a), std::begin(b), std::end(b));
+    });
 
     std::string text;
     const std::string* pSection = NULL;
@@ -798,8 +790,7 @@ void CModData::Rescan()
     }
 
     // the readmes' lines go to the files that take them
-    auto findIde = [&](const char* pName, const char* pDefault)
-    {
+    auto findIde = [&](const char* pName, const char* pDefault) {
         auto it = levelFiles.find(pName);
         return it != levelFiles.end() && it->second.size() == 1 ? *it->second.begin() : std::string(pDefault);
     };

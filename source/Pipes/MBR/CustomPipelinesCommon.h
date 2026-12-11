@@ -10,7 +10,6 @@ namespace rwpipe = rw::vk;
 namespace rwpipe = rw::gl3;
 #endif
 
-
 // the pass configuration is kept in the material's specular surface property: the passes CustomPipeMaterialSetup
 // finds the material needs
 #define CARFX_ENVMAP1_PASS_BIT 0x1 // an environment map
@@ -71,7 +70,7 @@ struct CPipeMeshParams
     float envXform[4];     // scale x, scale y, offset x, offset y
     float fSpecular;       // the specular light's material term, 0: off
     float fSpecPower;
-    float rtStrength;      // PIPE_ENV_RT's: how strong, the fresnel's head on reflectance, where it fades out
+    float rtStrength; // PIPE_ENV_RT's: how strong, the fresnel's head on reflectance, where it fades out
     float rtF0;
     float rtFade[2];
 };

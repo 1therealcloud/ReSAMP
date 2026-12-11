@@ -2,7 +2,6 @@
 
 #include "CustomPipelinesCommon.h"
 
-
 // the pipeline's ID (GetPipelineID)
 #define CUSTOM_BUILDING_PIPE_ID 0x53F2009C
 

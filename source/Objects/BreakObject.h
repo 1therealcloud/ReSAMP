@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class BreakObject_c;
 class CObject;
 

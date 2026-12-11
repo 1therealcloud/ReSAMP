@@ -54,7 +54,7 @@ public:
 
     CDamageManager Damage;                              // 0x5a0
     CDoor Door[MAX_DOORS];                              // 0x5b8
-    rw::Frame* m_aCarNodes[MAX_CAR_NODES];                // 0x648
+    rw::Frame* m_aCarNodes[MAX_CAR_NODES];              // 0x648
     CBouncingPanel BouncingPanels[NUM_BOUNCING_PANELS]; // 0x6ac
     CDoor ChassisDoor;                                  // 0x70c
     CColPoint m_aWheelColPoints[MAX_WHEELS];            // 0x724

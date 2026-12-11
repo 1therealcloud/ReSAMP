@@ -17,6 +17,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Core/controllerconfig.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
+#include "../ModLoader/ModLoaderMenu.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/font.h"
@@ -29,7 +30,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../win/osw.h"
 #include "../win/win.h"
 #include "hud_colour.h"
-#include "../ModLoader/ModLoaderMenu.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
 #endif
@@ -2064,8 +2064,7 @@ void CMenuManager::UserInput()
     if (LeftRight)
     {
         if (CurrentScreen == SCR_AUDIO || CurrentScreen == SCR_AUDIO_MP3 || CurrentScreen == SCR_DISPLAY || CurrentScreen == SCR_DISPLAY_ADVANCED ||
-            CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS ||
-            CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD) // mod loader
+            CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS || CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD) // mod loader
         {
             switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
             {

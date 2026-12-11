@@ -16,10 +16,9 @@
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
-
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 static uint16 WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];

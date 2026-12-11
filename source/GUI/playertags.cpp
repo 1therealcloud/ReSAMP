@@ -5,16 +5,16 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../ModelInfo/ModelUtil.h"
-#include "../Vehicles/Vehicle.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/remoteplayer.h"
 #include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
 #include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "cmdprocs.h"
 #include "deathwindow.h"
-#include "../Network/netgame.h"
-#include "../Network/playerpool.h"
-#include "../Network/remoteplayer.h"
 
 #include <stdio.h>
 #include <string>
@@ -191,8 +191,8 @@ void ClientDrawPlayerTags()
     static GuiRect rects[MAX_PLAYERS * 6];
     int rectCount = 0;
     for (int i = 0; i < count; i++)
-        rectCount += pPlayerTags->DrawHealthBar(&tagged[i].position, tagged[i].remote->GetReportedHealth(), tagged[i].remote->GetReportedArmour(), tagged[i].distance,
-                                                rects + rectCount);
+        rectCount +=
+            pPlayerTags->DrawHealthBar(&tagged[i].position, tagged[i].remote->GetReportedHealth(), tagged[i].remote->GetReportedArmour(), tagged[i].distance, rects + rectCount);
     GuiDrawRects(rects, rectCount);
 
     CGuiFont* font = pDefaultFont->m_pLittleFont;

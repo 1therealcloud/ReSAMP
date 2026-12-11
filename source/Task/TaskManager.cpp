@@ -1,8 +1,8 @@
 #include "TaskManager.h"
 
-#include "Task.h"
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "Task.h"
 
 CTaskManager::CTaskManager(CPed* pPed) : m_pPed(pPed)
 {

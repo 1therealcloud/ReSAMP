@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
 #include "../RwStuff/TxdStore.h"
 #include "fxEmitter.h"
@@ -8,8 +9,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "../Core/Camera.h"
-#include "fxUtils.h"
 
 bool FxSystemBP_c::Load(const char* filename, s_native fileId, int32 version)
 {

@@ -5,7 +5,6 @@
 #include "../Templates/Pool.h"
 #include "ClumpModelInfo.h"
 
-
 #include <string.h>
 
 enum
@@ -190,13 +189,17 @@ private:
     uint8 nCarplateDesign;
     char m_gameName[VEHICLE_GAME_NAME_LENGTH];
     int32 m_vehicleType;
+
 public:
     float m_wheelScale;
     float m_wheelScaleRear;
+
 private:
     int16 m_wheelId;
+
 public:
     int16 m_handlingId;
+
 private:
     int8 m_numDoors;
     int8 m_flags;

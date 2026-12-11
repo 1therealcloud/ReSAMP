@@ -25,7 +25,7 @@ float CShotInfo::ms_afRandTable[NUM_SHOT_RAND_VALUES];
 static const int32 RT_FLAME_STREAMS = 8;
 static const float RT_FLAME_SHOTS_PER_MS = 30.0f / 1000.0f;
 static const float RT_FLAME_LIGHT_RANGE = 6.0f;
-static const float RT_FLAME_LIGHT_COLOUR[3] = { 1.0f, 0.5f, 0.13f };
+static const float RT_FLAME_LIGHT_COLOUR[3] = {1.0f, 0.5f, 0.13f};
 
 void CShotInfo::Initialise()
 {
@@ -180,8 +180,8 @@ void CShotInfo::Update()
         else if (pShotInfo->m_eShotType == WEAPONTYPE_EXTINGUISHER)
         {
             // deviation: a shot puts out what a 30 fps frame's shot does, as there are 30 shots a second
-            if (!pShotInfo->m_bSprayPaintDone &&
-                gFireManager.ExtinguishPointWithWater(pShotInfo->m_vecShotPosition, pShotInfo->m_fShotRadius, 2.0f * CMaths::Max(1.0f, TIMER_STEP_AT_30FPS / CTimer::GetTimeStep())))
+            if (!pShotInfo->m_bSprayPaintDone && gFireManager.ExtinguishPointWithWater(pShotInfo->m_vecShotPosition, pShotInfo->m_fShotRadius,
+                                                                                       2.0f * CMaths::Max(1.0f, TIMER_STEP_AT_30FPS / CTimer::GetTimeStep())))
                 pShotInfo->m_bSprayPaintDone = true;
         }
         else

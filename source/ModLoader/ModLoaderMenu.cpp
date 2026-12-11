@@ -1,12 +1,12 @@
 // Mod Loader's in-game menu (the original's menu.cpp) on the game's own menu screens
 #include "ModLoaderMenu.h"
 
-#include "ModLoader.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Pad.h"
 #include "../FrontEnd/Menus.h"
 #include "../platform/platform.h"
+#include "ModLoader.h"
 
 #include <algorithm>
 #include <ctype.h>

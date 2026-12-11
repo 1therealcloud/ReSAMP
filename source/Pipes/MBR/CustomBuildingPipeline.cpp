@@ -4,7 +4,6 @@
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
 
-
 rwpipe::ObjPipeline* CCustomBuildingPipeline::ObjPipeline;
 
 CCustomBuildingPipeline::CCustomBuildingPipeline() {}
@@ -55,7 +54,9 @@ rw::Atomic* CCustomBuildingPipeline::CustomPipeAtomicSetup(rw::Atomic* pAtomic)
 {
     rw::Geometry* pGeometry = pAtomic->geometry;
 
-    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++) if (!CustomPipeMaterialSetup(pGeometry->matList.materials[i_], NULL)) break;
+    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++)
+        if (!CustomPipeMaterialSetup(pGeometry->matList.materials[i_], NULL))
+            break;
     pAtomic->pipeline = ObjPipeline;
     SetPipelineID(pAtomic, CUSTOM_BUILDING_PIPE_ID);
 

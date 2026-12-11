@@ -38,10 +38,8 @@ struct sGraphicsSetting
 
 static const sGraphicsSetting aRayTracing[] = {
     {EXTRA_SETTING_RAY_TRACING, "Ray Tracing", "Ray traced shadows from the sun and the moon.", GRAPHICS_MENU_NO_RAY_QUERIES},
-    {EXTRA_SETTING_RT_LIGHTS, "Ray Traced Lights", "Street lamps, headlights and explosions light what they reach.",
-     GRAPHICS_MENU_NO_RAY_QUERIES},
-    {EXTRA_SETTING_VOLUMETRIC_LIGHTS, "Volumetric Lights", "Street lamps and headlights glow in the fog and the rain.",
-     GRAPHICS_MENU_NO_RAY_QUERIES},
+    {EXTRA_SETTING_RT_LIGHTS, "Ray Traced Lights", "Street lamps, headlights and explosions light what they reach.", GRAPHICS_MENU_NO_RAY_QUERIES},
+    {EXTRA_SETTING_VOLUMETRIC_LIGHTS, "Volumetric Lights", "Street lamps and headlights glow in the fog and the rain.", GRAPHICS_MENU_NO_RAY_QUERIES},
     {EXTRA_SETTING_AO,
      "Ambient Occlusion",
      "Darkens corners, gaps and what's under things.",
@@ -58,8 +56,7 @@ static const sGraphicsSetting aReflections[] = {
      "Cars reflect what's around them, the cleaner the more.",
      GRAPHICS_MENU_NO_DEVICE,
      {"Off", "Screen Space", "Ray Traced"},
-     {"The cars' environment maps.", "The cars reflect what's on the screen.",
-      "The cars, glass, water and wet ground reflect the world around them. Needs Vulkan ray queries."}},
+     {"The cars' environment maps.", "The cars reflect what's on the screen.", "The cars, glass, water and wet ground reflect the world around them. Needs Vulkan ray queries."}},
 };
 
 static const sGraphicsSetting aWeather[] = {
@@ -68,18 +65,15 @@ static const sGraphicsSetting aWeather[] = {
      "What the sky and its clouds look like.",
      GRAPHICS_MENU_NO_DEVICE,
      {"Default", "Volumetric Low", "Volumetric High", "Real Skybox"},
-     {"The game's flat clouds.", "Volumetric clouds that drift with the wind, lighter on the GPU.",
-      "Volumetric clouds, lit through more, with softer edges.",
+     {"The game's flat clouds.", "Volumetric clouds that drift with the wind, lighter on the GPU.", "Volumetric clouds, lit through more, with softer edges.",
       "Junior_Djjr's RealSkybox: a photo sky for each weather, with stars at night."}},
-    {EXTRA_SETTING_RAIN_EFFECTS, "Rain Effects", "Splashes, rings in the puddles and rain glinting in the lamps and headlights.",
-     GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_RAIN_EFFECTS, "Rain Effects", "Splashes, rings in the puddles and rain glinting in the lamps and headlights.", GRAPHICS_MENU_NO_DEVICE},
 };
 
 static const sGraphicsSetting aDetail[] = {
     {EXTRA_SETTING_GRASS, "Grass", "Grass on the ground, swaying in the wind.", GRAPHICS_MENU_NO_DEVICE},
     {EXTRA_SETTING_TESSELLATION, "Tessellation", "Rounder cars, wheels and people up close.", GRAPHICS_MENU_NO_DEVICE},
-    {EXTRA_SETTING_TEXTURE_VARIATION, "Texture Variation", "Ground, grass and rock textures without visible repeats.",
-     "Not available: needs models\\texdb.txt."},
+    {EXTRA_SETTING_TEXTURE_VARIATION, "Texture Variation", "Ground, grass and rock textures without visible repeats.", "Not available: needs models\\texdb.txt."},
     {EXTRA_SETTING_VEGETATION_WIND, "Vegetation Wind", "Trees and plants sway in the wind.", GRAPHICS_MENU_NO_DEVICE},
 };
 
@@ -104,22 +98,15 @@ static const sGraphicsSetting aUpscaling[] = {
      "Renders the world smaller and builds the full size image from several frames. Replaces MSAA, which stays off while it's on.",
      GRAPHICS_MENU_NO_DEVICE,
      {"Off", "FSR"},
-     {"The world at the screen's size, with MSAA if it's on.",
-      "AMD FidelityFX Super Resolution: faster, and its own anti-aliasing. The HUD stays sharp."}},
+     {"The world at the screen's size, with MSAA if it's on.", "AMD FidelityFX Super Resolution: faster, and its own anti-aliasing. The HUD stays sharp."}},
     {EXTRA_SETTING_UPSCALE_QUALITY,
      "Quality",
      "How much smaller the world is rendered.",
      GRAPHICS_MENU_NO_DEVICE,
      {"Native AA", "Quality", "Balanced", "Performance", "Ultra Performance"},
-     {"At the screen's size, FSR only smooths the edges.", "At 67% of the screen's size.", "At 59% of the screen's size.",
-      "At half the screen's size.", "At a third of the screen's size."}},
-    {EXTRA_SETTING_FSR_VERSION,
-     "FSR Version",
-     "Which FSR does the upscaling.",
-     GRAPHICS_MENU_NO_DEVICE,
-     {},
-     {},
-     UpscalerGetVersionName},
+     {"At the screen's size, FSR only smooths the edges.", "At 67% of the screen's size.", "At 59% of the screen's size.", "At half the screen's size.",
+      "At a third of the screen's size."}},
+    {EXTRA_SETTING_FSR_VERSION, "FSR Version", "Which FSR does the upscaling.", GRAPHICS_MENU_NO_DEVICE, {}, {}, UpscalerGetVersionName},
     {EXTRA_SETTING_FRAME_GENERATION,
      "Frame Generation",
      "Shows a generated frame between each two rendered ones, for smoother motion. Adds input latency, not recommended "
@@ -303,8 +290,7 @@ static void DrawSetting(const sGraphicsSetting& setting)
                     CExtraSettings::Set(setting.setting, i);
                 ImGui::PopID();
                 ImGui::EndDisabled();
-                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && i < GRAPHICS_MENU_MAX_VALUES &&
-                    setting.apValueTooltips[i])
+                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && i < GRAPHICS_MENU_MAX_VALUES && setting.apValueTooltips[i])
                 {
                     if (pValueUnavailable)
                         ImGui::SetTooltip("%s\n%s", setting.apValueTooltips[i], pValueUnavailable);
@@ -411,8 +397,7 @@ static const char* const NEEDS_RT = "Needs Ray Tracing on.";
 static const sGraphicsMultiplier aSkyMultipliers[] = {
     {EXTRA_MULT_CLOUD_SPEED, "Cloud Speed", "How fast the clouds move.", IsSkyMoving, NEEDS_SKY},
     {EXTRA_MULT_CLOUD_COVERAGE, "Cloud Coverage", "How much of the sky the clouds cover, in every weather.", IsVolumetricSky, NEEDS_VOLUMETRIC},
-    {EXTRA_MULT_CLOUD_SHADOWS, "Cloud Shadows", "How dark the clouds' shadows on the ground are.", IsCloudShadowOn,
-     "Needs Sky set to Volumetric and Ray Tracing on."},
+    {EXTRA_MULT_CLOUD_SHADOWS, "Cloud Shadows", "How dark the clouds' shadows on the ground are.", IsCloudShadowOn, "Needs Sky set to Volumetric and Ray Tracing on."},
     {EXTRA_MULT_STARS_SPEED, "Star Speed", "How fast the stars turn.", IsSkyboxOn, NEEDS_SKYBOX},
     {EXTRA_MULT_SKY_BRIGHTNESS, "Skybox Brightness", "How bright the skybox's clouds are.", IsSkyboxOn, NEEDS_SKYBOX},
     {EXTRA_MULT_SKY_SUNSET, "Sunset Colour", "How orange the skybox's clouds get at sunrise and sunset.", IsSkyboxOn, NEEDS_SKYBOX},
@@ -428,28 +413,21 @@ static const sGraphicsMultiplier aShadowMultipliers[] = {
 
 static const sGraphicsMultiplier aAoMultipliers[] = {
     {EXTRA_MULT_AO_STRENGTH, "AO Strength", "How dark corners, gaps and what's under things get.", IsAoOn, "Needs Ambient Occlusion on."},
-    {EXTRA_MULT_AO_RADIUS, "AO Radius", "How far around things the occlusion reaches. Bigger costs more.", IsAoOn,
-     "Needs Ambient Occlusion on."},
+    {EXTRA_MULT_AO_RADIUS, "AO Radius", "How far around things the occlusion reaches. Bigger costs more.", IsAoOn, "Needs Ambient Occlusion on."},
     {EXTRA_MULT_SKY_OCCLUSION, "Sky Occlusion", "How dark it gets where the sky is hidden: under bridges, in tunnels and alleys.", IsRtaoOn,
      "Needs Ambient Occlusion set to RTAO."},
 };
 
 static const sGraphicsMultiplier aLightMultipliers[] = {
-    {EXTRA_MULT_LIGHT_BRIGHTNESS, "Light Brightness", "How brightly street lamps, headlights and flashes light what they reach.",
-     IsRtLightsOn, "Needs Ray Traced Lights on."},
-    {EXTRA_MULT_LIGHT_GLOW, "Light Glow", "How much the lights glow in fog, rain and night air.", IsLightGlowOn,
-     "Needs Volumetric Lights on."},
+    {EXTRA_MULT_LIGHT_BRIGHTNESS, "Light Brightness", "How brightly street lamps, headlights and flashes light what they reach.", IsRtLightsOn, "Needs Ray Traced Lights on."},
+    {EXTRA_MULT_LIGHT_GLOW, "Light Glow", "How much the lights glow in fog, rain and night air.", IsLightGlowOn, "Needs Volumetric Lights on."},
 };
 
 static const sGraphicsMultiplier aWaterMultipliers[] = {
-    {EXTRA_MULT_WET_REFLECTIONS, "Wet Reflections", "How strongly wet ground reflects, and how soon it gets wet.", IsRtReflectionsOn,
-     "Needs Reflections set to Ray Traced."},
-    {EXTRA_MULT_GLASS_REFLECTIONS, "Glass Reflections", "How strongly building glass reflects the world.", IsRtReflectionsOn,
-     "Needs Reflections set to Ray Traced."},
-    {EXTRA_MULT_RAIN_RIPPLES, "Rain Ripples", "How strong the rain's rings on puddles are.", IsRippleOn,
-     "Needs Rain Effects on and Reflections set to Ray Traced."},
-    {EXTRA_MULT_RAIN_SPLASHES, "Rain Splashes", "How many splashes the rain makes near you. More costs more.", IsRainEffectsOn,
-     "Needs Rain Effects on."},
+    {EXTRA_MULT_WET_REFLECTIONS, "Wet Reflections", "How strongly wet ground reflects, and how soon it gets wet.", IsRtReflectionsOn, "Needs Reflections set to Ray Traced."},
+    {EXTRA_MULT_GLASS_REFLECTIONS, "Glass Reflections", "How strongly building glass reflects the world.", IsRtReflectionsOn, "Needs Reflections set to Ray Traced."},
+    {EXTRA_MULT_RAIN_RIPPLES, "Rain Ripples", "How strong the rain's rings on puddles are.", IsRippleOn, "Needs Rain Effects on and Reflections set to Ray Traced."},
+    {EXTRA_MULT_RAIN_SPLASHES, "Rain Splashes", "How many splashes the rain makes near you. More costs more.", IsRainEffectsOn, "Needs Rain Effects on."},
 };
 
 #ifdef USE_AMD_FSR
@@ -459,14 +437,12 @@ static bool IsUpscalingOn()
 }
 
 static const sGraphicsMultiplier aUpscalingMultipliers[] = {
-    {EXTRA_MULT_FSR_SHARPNESS, "FSR Sharpness", "How much FSR sharpens what it upscales. 0 for none.", IsUpscalingOn,
-     "Needs Upscaling set to FSR."},
+    {EXTRA_MULT_FSR_SHARPNESS, "FSR Sharpness", "How much FSR sharpens what it upscales. 0 for none.", IsUpscalingOn, "Needs Upscaling set to FSR."},
 };
 #endif
 
 static const sGraphicsMultiplier aDetailMultipliers[] = {
-    {EXTRA_MULT_VEGETATION_SWAY, "Vegetation Sway", "How much trees and plants sway in the wind.", IsVegetationWindOn,
-     "Needs Vegetation Wind on."},
+    {EXTRA_MULT_VEGETATION_SWAY, "Vegetation Sway", "How much trees and plants sway in the wind.", IsVegetationWindOn, "Needs Vegetation Wind on."},
 };
 
 static const struct
@@ -531,8 +507,7 @@ void CGraphicsMenu::Draw(bool* pbOpen)
     float fFontSize = ImGui::GetFontSize();
 
     ImGui::SetNextWindowPos(ImVec2(fFontSize * GRAPHICS_MENU_OFFSET, fFontSize * GRAPHICS_MENU_OFFSET), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(fFontSize * GRAPHICS_MENU_WIDTH, 0.0f),
-                                        ImVec2(fFontSize * GRAPHICS_MENU_WIDTH, io.DisplaySize.y * GRAPHICS_MENU_MAX_HEIGHT));
+    ImGui::SetNextWindowSizeConstraints(ImVec2(fFontSize * GRAPHICS_MENU_WIDTH, 0.0f), ImVec2(fFontSize * GRAPHICS_MENU_WIDTH, io.DisplaySize.y * GRAPHICS_MENU_MAX_HEIGHT));
 
     // the id after ### stays the same as the frame rate changes
     char title[64];

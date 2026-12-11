@@ -3,7 +3,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-
 // gCrossHair's crosshairs, one per player, and how long (milliseconds) ClearCrossHair leaves one showing
 #define NUM_CROSSHAIRS 2
 #define CROSSHAIR_CLEAR_TIME 400

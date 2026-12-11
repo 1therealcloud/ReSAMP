@@ -8,7 +8,6 @@
 #include "Placeable.h"
 #include "dma.h"
 
-
 // constants the original could tune
 typedef const float TweakFloat;
 
@@ -119,6 +118,7 @@ protected:
     mutable int16 m_nBoundCacheModel;
     mutable CBox m_boundBoxCache;
     void UpdateBoundCache() const;
+
 public:
     // padded world aabb of the col box, for non-physical entities only
     const CBox& GetWorldBoundBox() const

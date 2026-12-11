@@ -8,7 +8,6 @@
 #include "Sprite.h"
 #include "color.h"
 
-
 // for LittleTest
 #include "../Core/Pad.h"
 

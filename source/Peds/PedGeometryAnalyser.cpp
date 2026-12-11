@@ -23,8 +23,8 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Ped.h"
-#include "PlayerPed.h"
 #include "PedIntelligence.h"
+#include "PlayerPed.h"
 
 #include <float.h>
 

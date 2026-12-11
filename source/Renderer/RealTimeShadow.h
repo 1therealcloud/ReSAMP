@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class CPed;
 class CPhysical;
 class CRealTimeShadow;

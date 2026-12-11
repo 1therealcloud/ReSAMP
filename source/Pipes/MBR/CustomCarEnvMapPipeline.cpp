@@ -1,23 +1,22 @@
 #include "CustomCarEnvMapPipeline.h"
 
-#include "../../Maths/Vector.h"
-#include "../../RwStuff/PipelinePlugin.h"
-#include "CustomPipelinesCommon.h"
-
-
-#include <math.h>
-#include <string.h>
 #include "../../Core/Camera.h"
+#include "../../Core/Timer.h"
 #include "../../Effects/fx.h"
+#include "../../Maths/Vector.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Renderer/RtShadows.h"
 #include "../../Renderer/clouds.h"
 #include "../../Renderer/weather.h"
+#include "../../RwStuff/PipelinePlugin.h"
 #include "../../RwStuff/VisibilityPlugins.h"
 #include "../../RwStuff/lights.h"
+#include "CustomPipelinesCommon.h"
 
-#include "../../Core/Timer.h"
 #include <tracy/Tracy.hpp>
+
+#include <math.h>
+#include <string.h>
 
 rw::bool32 IsEnvirinmentMappingSupprted();
 
@@ -98,7 +97,9 @@ rw::Atomic* CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(rw::Atomic* pAtomic)
 {
     rw::Geometry* pGeometry = pAtomic->geometry;
 
-    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++) if (!CustomPipeMaterialSetup(pGeometry->matList.materials[i_], NULL)) break;
+    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++)
+        if (!CustomPipeMaterialSetup(pGeometry->matList.materials[i_], NULL))
+            break;
     pAtomic->pipeline = ObjPipeline;
     SetPipelineID(pAtomic, CUSTOM_CAR_ENVMAP_PIPE_ID);
 
@@ -515,7 +516,8 @@ float CCustomCarEnvMapPipeline::GetFxSpecSpecularity(rw::Material* pMaterial)
 
 rw::bool32 CCustomCarEnvMapPipeline::RegisterPlugin()
 {
-    ms_envMapPluginOffset = rw::Material::registerPlugin(sizeof(CustomEnvMapPipeMaterialData*), rwID_CUSTOMENVMAPMATPLUGIN, pluginEnvMatConstructorCB, pluginEnvMatDestructorCB, pluginEnvMatCopyConstructorCB);
+    ms_envMapPluginOffset = rw::Material::registerPlugin(sizeof(CustomEnvMapPipeMaterialData*), rwID_CUSTOMENVMAPMATPLUGIN, pluginEnvMatConstructorCB, pluginEnvMatDestructorCB,
+                                                         pluginEnvMatCopyConstructorCB);
     if (ms_envMapPluginOffset < 0)
         return FALSE;
 
@@ -530,12 +532,13 @@ rw::bool32 CCustomCarEnvMapPipeline::RegisterPlugin()
 
     SetCustomEnvMapPipeMaterialDataDefaults(&fakeEnvMapPipeMatData);
 
-    ms_envMapAtmPluginOffset =
-        rw::Atomic::registerPlugin(sizeof(CustomEnvMapPipeAtomicData*), rwID_CUSTOMENVMAPATMPLUGIN, pluginEnvAtmConstructorCB, pluginEnvAtmDestructorCB, pluginEnvAtmCopyConstructorCB);
+    ms_envMapAtmPluginOffset = rw::Atomic::registerPlugin(sizeof(CustomEnvMapPipeAtomicData*), rwID_CUSTOMENVMAPATMPLUGIN, pluginEnvAtmConstructorCB, pluginEnvAtmDestructorCB,
+                                                          pluginEnvAtmCopyConstructorCB);
     if (ms_envMapAtmPluginOffset < 0)
         return FALSE;
 
-    ms_specularMapPluginOffset = rw::Material::registerPlugin(sizeof(CustomSpecMapPipeMaterialData*), rwID_CUSTOMSPECMAPMATPLUGIN, pluginSpecMatConstructorCB, pluginSpecMatDestructorCB, pluginSpecMatCopyConstructorCB);
+    ms_specularMapPluginOffset = rw::Material::registerPlugin(sizeof(CustomSpecMapPipeMaterialData*), rwID_CUSTOMSPECMAPMATPLUGIN, pluginSpecMatConstructorCB,
+                                                              pluginSpecMatDestructorCB, pluginSpecMatCopyConstructorCB);
     if (ms_specularMapPluginOffset < 0)
         return FALSE;
 

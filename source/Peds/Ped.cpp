@@ -75,7 +75,6 @@
 #include "../Weapons/WeaponInfo.h"
 #include "PedIK.h"
 #include "PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "PlayerPed.h"
 #include "pedplacement.h"
 

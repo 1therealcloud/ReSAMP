@@ -16,12 +16,12 @@
 #include "../GUI/DXUT/guibase.h"
 #include "../GUI/gui.h"
 #include "../ModelInfo/ModelUtil.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedAttachments.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedSpecialActions.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Draw.h"
@@ -1073,8 +1073,7 @@ static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd
 // sa-mp's CVehiclePool/CPlayerPool/CActorPool::FindInRay: the closest entity of ids 0..iLastId whose sphere the ray hits,
 // getEntity gives nullptr for the ids to skip
 template <typename GetEntity>
-static uint16 FindEntityInRay(int iLastId, uint16 wInvalid, float fScale, float fMaxCameraDistance, const CVector& vecOrigin,
-                              const CVector& vecEnd, GetEntity getEntity)
+static uint16 FindEntityInRay(int iLastId, uint16 wInvalid, float fScale, float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd, GetEntity getEntity)
 {
     uint16 wSelected = wInvalid;
     float fClosest = 100000.0f;
@@ -1119,8 +1118,7 @@ static uint16 FindPlayerInRay(float fMaxCameraDistance, const CVector& vecOrigin
 static uint16 FindActorInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
     CActorPool* pPool = pNetGame->GetActorPool();
-    return FindEntityInRay(pPool->GetLastActorId(), INVALID_ACTOR_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd,
-                           [pPool](uint16 wId) -> CEntity* { return pPool->GetAt(wId); });
+    return FindEntityInRay(pPool->GetLastActorId(), INVALID_ACTOR_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* { return pPool->GetAt(wId); });
 }
 
 static uint16 FindObjectInRay(float fMaxDistance, const CVector& vecOrigin, const CVector& vecEnd)

@@ -10,10 +10,10 @@
 #include "../RwStuff/handy.h"
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "../Vehicles/handlingMgr.h"
 
 LimbMovementInfo CPedIK::ms_torsoInfo = {DEGTORAD(50.0f), DEGTORAD(-50.0f), DEGTORAD(3.0f), DEGTORAD(60.0f), DEGTORAD(-55.0f), DEGTORAD(5.0f)};
 
@@ -176,8 +176,8 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
     }
 
     RpHAnimBlendInterpFrame* iFrame = m_pPed->m_aPedFrames[PED_TORSO]->pStdKeyFrame;
-    QuatRotate(&iFrame->q,&PitchAxis, RADTODEG(m_torsoOrien.pitch), rw::COMBINEPOSTCONCAT);
-    QuatRotate(&iFrame->q,&XaxisIK, RADTODEG(m_torsoOrien.yaw), rw::COMBINEPOSTCONCAT);
+    QuatRotate(&iFrame->q, &PitchAxis, RADTODEG(m_torsoOrien.pitch), rw::COMBINEPOSTCONCAT);
+    QuatRotate(&iFrame->q, &XaxisIK, RADTODEG(m_torsoOrien.yaw), rw::COMBINEPOSTCONCAT);
     m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
 
     return rt;
@@ -188,10 +188,10 @@ void CPedIK::RotateTorso(AnimBlendFrameData* pFrameData, LimbOrientation& torso,
     RpHAnimBlendInterpFrame* iFrame = pFrameData->pStdKeyFrame;
 
     if (bCancelRoll)
-        QuatRotate(&iFrame->q,&XaxisIK, RADTODEG(torso.yaw), rw::COMBINEPRECONCAT);
+        QuatRotate(&iFrame->q, &XaxisIK, RADTODEG(torso.yaw), rw::COMBINEPRECONCAT);
     else
-        QuatRotate(&iFrame->q,&XaxisIK, RADTODEG(torso.yaw), rw::COMBINEREPLACE);
-    QuatRotate(&iFrame->q,&ZaxisIK, RADTODEG(torso.pitch), rw::COMBINEPRECONCAT);
+        QuatRotate(&iFrame->q, &XaxisIK, RADTODEG(torso.yaw), rw::COMBINEREPLACE);
+    QuatRotate(&iFrame->q, &ZaxisIK, RADTODEG(torso.pitch), rw::COMBINEPRECONCAT);
     m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
 }
 
@@ -252,11 +252,11 @@ void CPedIK::RotateTorsoForArm(const CVector& vecTarget)
         {
             fTargetHeading *= 0.5f;
             RpHAnimBlendInterpFrame* iFrame2 = m_pPed->m_aPedFrames[PED_NECK]->pStdKeyFrame;
-            QuatRotate(&iFrame2->q,&XaxisIK, RADTODEG(fTargetHeading), rw::COMBINEPOSTCONCAT);
+            QuatRotate(&iFrame2->q, &XaxisIK, RADTODEG(fTargetHeading), rw::COMBINEPOSTCONCAT);
         }
 
         RpHAnimBlendInterpFrame* iFrame = m_pPed->m_aPedFrames[PED_TORSO]->pStdKeyFrame;
-        QuatRotate(&iFrame->q,&XaxisIK, RADTODEG(fTargetHeading), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q, &XaxisIK, RADTODEG(fTargetHeading), rw::COMBINEPOSTCONCAT);
     }
 }
 
@@ -337,12 +337,12 @@ void CPedIK::PitchForSlope()
 
             if (m_pPed->GetPedIntelligence()->GetTaskActive() && m_pPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
             {
-                QuatRotate(&iFrame->q,&ZaxisIK, RADTODEG(m_fSlopePitch), rw::COMBINEPRECONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, RADTODEG(m_fSlopePitch), rw::COMBINEPRECONCAT);
                 m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
             }
             else
             {
-                QuatRotate(&iFrame->q,&ZaxisIK, RADTODEG(-m_fSlopePitch) * IK_APPLY_ROT_UPPERBODY_MULT, rw::COMBINEPRECONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, RADTODEG(-m_fSlopePitch) * IK_APPLY_ROT_UPPERBODY_MULT, rw::COMBINEPRECONCAT);
                 m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
 
                 float fHipAngle = 0.0f;
@@ -357,15 +357,15 @@ void CPedIK::PitchForSlope()
                 else
                     fApplyAngle = IK_APPLY_ROT_HIPS_MULT * m_fSlopePitch * fHipAngle;
                 iFrame = pAnimBlendClump->GetFrameDataArray()[pHierarchy->getIndex(BONETAG_R_THIGH)].pStdKeyFrame;
-                QuatRotate(&iFrame->q,&ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * IK_APPLY_ROT_KNEES_MULT;
                 iFrame = pAnimBlendClump->GetFrameDataArray()[pHierarchy->getIndex(BONETAG_R_CALF)].pStdKeyFrame;
-                QuatRotate(&iFrame->q,&ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * IK_APPLY_ROT_ANKLE_MULT;
                 iFrame = pAnimBlendClump->GetFrameDataArray()[pHierarchy->getIndex(BONETAG_R_FOOT)].pStdKeyFrame;
-                QuatRotate(&iFrame->q,&ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
 
                 pMatrix = &pHierarchy->matrices[pHierarchy->getIndex(BONETAG_L_THIGH)];
                 fHipAngle = CMaths::ASin(pMatrix->up.z);
@@ -375,15 +375,15 @@ void CPedIK::PitchForSlope()
                 else
                     fApplyAngle = IK_APPLY_ROT_HIPS_MULT * m_fSlopePitch * fHipAngle;
                 iFrame = pAnimBlendClump->GetFrameDataArray()[pHierarchy->getIndex(BONETAG_L_THIGH)].pStdKeyFrame;
-                QuatRotate(&iFrame->q,&ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * IK_APPLY_ROT_KNEES_MULT;
                 iFrame = pAnimBlendClump->GetFrameDataArray()[pHierarchy->getIndex(BONETAG_L_CALF)].pStdKeyFrame;
-                QuatRotate(&iFrame->q,&ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * IK_APPLY_ROT_ANKLE_MULT;
                 iFrame = pAnimBlendClump->GetFrameDataArray()[pHierarchy->getIndex(BONETAG_L_FOOT)].pStdKeyFrame;
-                QuatRotate(&iFrame->q,&ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
+                QuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rw::COMBINEPOSTCONCAT);
 
                 CMatrix bodyMat(m_pPed->GetRwMatrix(), false);
                 CMatrix rotMat;
@@ -415,7 +415,7 @@ void CPedIK::PitchForSlope()
             fFootYaw = CGeneral::LimitRadianAngle(fFootYaw);
 
             rw::V3d PitchAxis = {0.0f, CMaths::Cos(fFootYaw), CMaths::Sin(fFootYaw)};
-            QuatRotate(&iFrame->q,&PitchAxis, RADTODEG(m_fSlopeRoll), rw::COMBINEPRECONCAT);
+            QuatRotate(&iFrame->q, &PitchAxis, RADTODEG(m_fSlopeRoll), rw::COMBINEPRECONCAT);
 
             boneIndex = pHierarchy->getIndex(BONETAG_R_FOOT);
             iFrame = pAnimBlendClump->GetFrameDataArray()[boneIndex].pStdKeyFrame;
@@ -428,7 +428,7 @@ void CPedIK::PitchForSlope()
 
             PitchAxis.y = CMaths::Cos(fFootYaw);
             PitchAxis.z = CMaths::Sin(fFootYaw);
-            QuatRotate(&iFrame->q,&PitchAxis, RADTODEG(m_fSlopeRoll), rw::COMBINEPRECONCAT);
+            QuatRotate(&iFrame->q, &PitchAxis, RADTODEG(m_fSlopeRoll), rw::COMBINEPRECONCAT);
 
             m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
         }

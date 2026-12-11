@@ -64,8 +64,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* pTargetVehicle, const bool 
                                            const bool bCarryOnAfterFallingOff) :
     CTaskComplex(), m_pTargetVehicle(pTargetVehicle), m_bAsDriver(bAsDriver), m_bQuitAfterOpeningDoor(bQuitAfterOpeningDoor), m_bQuitAfterDraggingPedOut(bQuitAfterDraggingPedOut),
     m_bCarryOnAfterFallingOff(bCarryOnAfterFallingOff), m_iTargetDoor(0), m_iTargetDoorOppositeToFlag(0), m_iTargetSeat(0), m_iDraggedPedDownTime(0), m_iMoveState(PEDMOVE_RUN),
-    m_pTaskUtilityLineUpPedWithCar(NULL), m_bIsAborting(false), m_pDraggedPed(NULL), m_nDoorFlagsSet(0), m_nCamMovementChoice(GETIN_ROT_SLOW),
-    m_fCruiseSpeed(-1.0f)
+    m_pTaskUtilityLineUpPedWithCar(NULL), m_bIsAborting(false), m_pDraggedPed(NULL), m_nDoorFlagsSet(0), m_nCamMovementChoice(GETIN_ROT_SLOW), m_fCruiseSpeed(-1.0f)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
@@ -727,7 +726,6 @@ CTask* CTaskComplexEnterCar::ControlSubTask(CPed* pPed)
 
     if (!m_bQuitAfterDraggingPedOut && m_pTargetVehicle && CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iEnterCarStartTime, m_pSubTask))
     {
-
         CPed* pTempDraggedPed = NULL;
         if (m_iTargetDoor > 0)
             pTempDraggedPed = CCarEnterExit::ComputeSlowJackedPed(*m_pTargetVehicle, m_iTargetDoor);
@@ -1171,8 +1169,7 @@ CTask* CTaskComplexEnterBoatAsDriver::CreateSubTask(const int iSubTaskType) cons
 
 CTaskComplexLeaveCar::CTaskComplexLeaveCar(CVehicle* pTargetVehicle, const int iTargetDoor, const int iDelayTime, const bool bSensibleLeaveCar, const bool bForceGetOut) :
     m_pTargetVehicle(pTargetVehicle), m_iTargetDoor(iTargetDoor), m_pTaskUtilityLineUpPedWithCar(NULL), m_iDelayTime(iDelayTime), m_bSensibleLeaveCar(bSensibleLeaveCar),
-    m_bForceGetOut(bForceGetOut), m_nDoorFlagsSet(0), m_bDie(false), m_dieAnim(ANIM_STD_KO_FRONT), m_fDieAnimBlendDelta(4.0f), m_fDieAnimSpeed(1.0f),
-    m_bIsInAir(false)
+    m_bForceGetOut(bForceGetOut), m_nDoorFlagsSet(0), m_bDie(false), m_dieAnim(ANIM_STD_KO_FRONT), m_fDieAnimBlendDelta(4.0f), m_fDieAnimSpeed(1.0f), m_bIsInAir(false)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
@@ -1264,8 +1261,8 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pPed, const int iPriority, const 
                     CEntity* pTestEntity;
                     if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE && m_pTargetVehicle->m_vecMoveSpeed.Magnitude() > LEAVE_CAR_PLANE_MOVING_SPEED)
                         fDoFallFrontBlend = 8.0f;
-                    else if (!CWorld::ProcessVerticalLine(pPed->GetPosition(), LEAVE_CAR_PARACHUTE_GROUND_TEST_Z, TestColPoint, pTestEntity, true, false, false,
-                                                                              false, true, false, NULL))
+                    else if (!CWorld::ProcessVerticalLine(pPed->GetPosition(), LEAVE_CAR_PARACHUTE_GROUND_TEST_Z, TestColPoint, pTestEntity, true, false, false, false, true, false,
+                                                          NULL))
                         fDoFallFrontBlend = 8.0f;
                 }
                 else if (pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER && pPed->m_vecMoveSpeed.z < -LEAVE_CAR_IN_WATER_SINK_SPEED)
@@ -1643,8 +1640,8 @@ CTask* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed* pPed)
 }
 
 CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* pTargetVehicle, CTaskUtilityLineUpPedWithCar* pUtility, const bool bDriveAnyCar) :
-    CTaskSimple(), m_pTargetVehicle(pTargetVehicle), m_pAnimCloseDoor(NULL), m_pUtility(NULL), m_bSetGettingInFlag(false), m_bDriveAnyCar(bDriveAnyCar),
-    m_bFirstTime(true), m_bAddedPassengerAnim(false), m_nUpsideDownCounter(0)
+    CTaskSimple(), m_pTargetVehicle(pTargetVehicle), m_pAnimCloseDoor(NULL), m_pUtility(NULL), m_bSetGettingInFlag(false), m_bDriveAnyCar(bDriveAnyCar), m_bFirstTime(true),
+    m_bAddedPassengerAnim(false), m_nUpsideDownCounter(0)
 {
     if (m_pTargetVehicle)
     {

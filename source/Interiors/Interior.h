@@ -4,7 +4,6 @@
 #include "../Renderer/2DEffect.h"
 #include "FurnitureManager.h"
 
-
 class CEntity;
 
 class CVector;

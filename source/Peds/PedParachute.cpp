@@ -400,7 +400,8 @@ void CPedParachute::DeleteObjects()
             m_pChute->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
         CObject::CleanUpThisObject(m_pChute);
         if (m_pChute->GetRwObject())
-            FORLIST(lnk, ((rw::Clump*)m_pChute->m_pRwObject)->atomics) if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
+            FORLIST(lnk, ((rw::Clump*)m_pChute->m_pRwObject)->atomics)
+            if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
         m_pChute->m_nObjectFlags.bFadeOut = TRUE;
         m_pChute->CleanUpOldReference((CEntity**)&m_pChute);
         m_pChute = NULL;

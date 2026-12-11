@@ -2,7 +2,6 @@
 // write PC's 32-bit save format and saves move between builds
 #pragma once
 
-
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 #include "../Weapons/Weapon.h"
@@ -84,4 +83,3 @@ static_assert(sizeof(CMatrixSerialize) == 0x48, "CMatrix is 0x48 bytes in PC's s
 static_assert(sizeof(CWeaponSaveStructure) == 0x1c, "CWeapon is 0x1c bytes in PC's saves");
 static_assert(sizeof(sRadarTraceSerialize) == 0x28, "sRadarTrace is 0x28 bytes in PC's saves");
 static_assert(sizeof(CPickupSerialize) == 0x20, "CPickup is 0x20 bytes in PC's saves");
-

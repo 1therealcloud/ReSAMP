@@ -2,7 +2,6 @@
 
 #include "Maths.h"
 
-
 typedef struct
 {
     float v[4];

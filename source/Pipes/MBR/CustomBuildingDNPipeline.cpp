@@ -282,7 +282,9 @@ rw::Atomic* CCustomBuildingDNPipeline::CustomPipeAtomicSetup(rw::Atomic* pAtomic
 {
     rw::Geometry* pGeometry = pAtomic->geometry;
 
-    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++) if (!CustomPipeMaterialSetup(pGeometry->matList.materials[i_], NULL)) break;
+    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++)
+        if (!CustomPipeMaterialSetup(pGeometry->matList.materials[i_], NULL))
+            break;
     pAtomic->pipeline = ObjPipeline;
     SetPipelineID(pAtomic, CUSTOM_BUILDING_DN_PIPE_ID);
 
@@ -325,7 +327,8 @@ rw::bool32 CCustomBuildingDNPipeline::ExtraVertColourPluginAttach()
         rw::Geometry::registerPlugin(sizeof(CDNGeomExtension), rwID_EXTRAVERTCOLOURPLUGIN, pluginExtraVertColourConstructorCB, pluginExtraVertColourDestructorCB, NULL);
     if (ms_extraVertColourPluginOffset != -1)
     {
-        if (rw::Geometry::registerPluginStream(rwID_EXTRAVERTCOLOURPLUGIN, pluginExtraVertColourStreamReadCB, pluginExtraVertColourStreamWriteCB, pluginExtraVertColourStreamGetSizeCB) < 0)
+        if (rw::Geometry::registerPluginStream(rwID_EXTRAVERTCOLOURPLUGIN, pluginExtraVertColourStreamReadCB, pluginExtraVertColourStreamWriteCB,
+                                               pluginExtraVertColourStreamGetSizeCB) < 0)
             ms_extraVertColourPluginOffset = -1;
     }
 

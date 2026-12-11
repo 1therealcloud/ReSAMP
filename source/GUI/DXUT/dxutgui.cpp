@@ -6,7 +6,6 @@
 #include "fontrender.h"
 #include "guibase.h"
 
-
 #include <assert.h>
 #include <math.h>
 #include <stdlib.h>
@@ -579,8 +578,8 @@ HRESULT CDXUTDialog::DrawSprite(CDXUTElement* pElement, RECT* prcDest)
     float tw = (float)pTextureNode->nRasterWidth, th = (float)pTextureNode->nRasterHeight;
     uint32 color = pElement->TextureColor.Current;
     float offset = GuiPixelOffset();
-    DXUTDrawQuad(pTextureNode->pTexture, x0 + offset, y0 + offset, x1 + offset, y1 + offset, rcTexture.left / tw, rcTexture.top / th, rcTexture.right / tw, rcTexture.bottom / th, color,
-                 color, color, color);
+    DXUTDrawQuad(pTextureNode->pTexture, x0 + offset, y0 + offset, x1 + offset, y1 + offset, rcTexture.left / tw, rcTexture.top / th, rcTexture.right / tw, rcTexture.bottom / th,
+                 color, color, color, color);
     return S_OK;
 }
 

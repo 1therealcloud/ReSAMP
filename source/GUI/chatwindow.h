@@ -1,10 +1,10 @@
 #pragma once
 
+#include "../platform/platform.h"
 #include "../platform/wintypes.h"
 
-#include "../platform/platform.h"
-
 #include <stdint.h>
+
 #include <time.h>
 
 class CFonts;

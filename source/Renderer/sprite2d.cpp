@@ -1,5 +1,6 @@
 #include "sprite2d.h"
 
+#include "../Core/Camera.h"
 #include "../Maths/Maths.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
@@ -7,10 +8,8 @@
 #include "Sprite.h"
 #include "font.h"
 
-
 #include <stdio.h>
 #include <string.h>
-#include "../Core/Camera.h"
 
 rw::RWDEVICE::Im2DVertex CSprite2d::maVertices[8];
 float CSprite2d::RecipNearClip;

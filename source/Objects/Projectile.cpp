@@ -1,4 +1,5 @@
 #include "Projectile.h"
+
 #include "../Core/Camera.h"
 
 CProjectile::CProjectile(int32 nModelIndex)

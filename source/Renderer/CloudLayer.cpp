@@ -2,13 +2,15 @@
 
 #include "../Core/ExtraSettings.h"
 #include "../Core/Game.h"
-#include "../Core/Timer.h"
 #include "../Core/TimeCycle.h"
-#include "../Renderer/Weather.h"
+#include "../Core/Timer.h"
+#include "../Renderer/weather.h"
 #include "../RwStuff/setup.h"
-#include <math.h>
 #include "RenderZone.h"
+
 #include <tracy/Tracy.hpp>
+
+#include <math.h>
 
 // the layer's height and thickness
 static const float CLOUD_BOTTOM = 800.0f;
@@ -100,7 +102,8 @@ void CloudLayerRender()
     float fSunZ = vecToSun.z;
     float fGlow = SmoothStep(-0.05f, 0.1f, fSunZ);
     // over 1 rtshadow.frag's shadow goes negative
-    params.shadow = CMaths::Min(CLOUD_SHADOW * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SHADOWS), 1.0f) * SmoothStep(0.0f, 0.15f, fSunZ) * (1.0f - SmoothStep(CLOUD_COVERAGE_CLOUDY, CLOUD_COVERAGE_RAIN, fCoverage));
+    params.shadow = CMaths::Min(CLOUD_SHADOW * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SHADOWS), 1.0f) * SmoothStep(0.0f, 0.15f, fSunZ) *
+                    (1.0f - SmoothStep(CLOUD_COVERAGE_CLOUDY, CLOUD_COVERAGE_RAIN, fCoverage));
     float fSun = SmoothStep(CLOUD_TWILIGHT_END, 0.0f, fSunZ);
     CVector vecToMoon = CLOUD_TO_MOON;
     vecToMoon.Normalise();

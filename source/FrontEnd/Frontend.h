@@ -12,7 +12,6 @@ inline uint32 GETTIMEINMILLISECONDS()
 #include "../Core/controllerconfig.h"
 #include "../Renderer/sprite2d.h"
 
-
 class CRect;
 
 // m_PrefsLanguage: the languages
@@ -303,32 +302,32 @@ enum
 class CMenuManager
 {
 public:
-    bool m_field0;                  // reserved legacy frontend state
-    float m_field4;                 // reserved legacy frontend state; stats scrolling removed
+    bool m_field0;  // reserved legacy frontend state
+    float m_field4; // reserved legacy frontend state; stats scrolling removed
     bool m_PrefsUseVibration;
     // MENUOPT_HUD_MODE toggles it and CHud::Draw tests it
-    uint8 m_PrefsDisplayHud;   // saved with the settings
-    int32 m_field24;           // saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
+    uint8 m_PrefsDisplayHud; // saved with the settings
+    int32 m_field24;         // saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
     uint8 _pad28[0x2c - 0x28];
-    int32 m_field2c;           // a blip, which DoSettingsBeforeStartingAGame clears (waypoint blip)
-    int8 m_field30;            // a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
+    int32 m_field2c; // a blip, which DoSettingsBeforeStartingAGame clears (waypoint blip)
+    int8 m_field30;  // a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
     // MENUOPT_ONOFF_CONTDISPLAY toggles it and the constructor clears it
     bool m_DisplayControllerOnFoot;
-    bool m_field32;                        // MENUOPT_RESUME sets it
-    bool m_field33;                        // CGame::InitAfterLostFocus sets it
-    bool bPauseWhenInWidescreen;           // lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
+    bool m_field32;              // MENUOPT_RESUME sets it
+    bool m_field33;              // CGame::InitAfterLostFocus sets it
+    bool bPauseWhenInWidescreen; // lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
     int32 m_KeyPressedCode;
-    int32 m_field3c;                       // the brightness, as CTimeCycle::CalcColoursForPoint reads it; LoadSettings sets
-                                           // the gamma to it / 512
+    int32 m_field3c; // the brightness, as CTimeCycle::CalcColoursForPoint reads it; LoadSettings sets
+                     // the gamma to it / 512
     float m_PrefsLOD;
     uint8 m_PrefsShowSubtitles;
     bool m_field45[NUM_MAP_LEGEND_GROUPS]; // the legend's groups, which SetDefaultPreferences sets in a loop:
                                            // CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
                                            // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
     // MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen
-    uint8 m_PrefsShowLegend;     // saved with the settings
-    uint8 m_PrefsUseWideScreen;  // an eAspectRatioSetting
-    uint8 m_PrefsFrameLimiter;   // a FRAME_LIMITER_*
+    uint8 m_PrefsShowLegend;    // saved with the settings
+    uint8 m_PrefsUseWideScreen; // an eAspectRatioSetting
+    uint8 m_PrefsFrameLimiter;  // a FRAME_LIMITER_*
     uint8 m_PrefsAutoRetune;
     int8 m_PrefsSfxVolume;
     int8 m_PrefsMusicVolume;
@@ -338,22 +337,22 @@ public:
     bool ExitToOS;
     bool DisplayingMap;
     bool m_field5a;
-    bool m_field5b;              // what Process passes ProcessStreaming
-    bool m_field5c;              // CGame::InitAfterLostFocus reads it
-    bool m_field5d;              // was the restart request, unused (SA-MP still writes it)
-    int8 m_field5e;              // was WinMain's state after a restart, unused (SA-MP still writes it)
-    bool m_field5f;              // was the script save-menu request, unused
+    bool m_field5b; // what Process passes ProcessStreaming
+    bool m_field5c; // CGame::InitAfterLostFocus reads it
+    bool m_field5d; // was the restart request, unused (SA-MP still writes it)
+    int8 m_field5e; // was WinMain's state after a restart, unused (SA-MP still writes it)
+    bool m_field5f; // was the script save-menu request, unused
     float NEW_MAP_SCALE;
     float MAP_OFFSET_X;
     float MAP_OFFSET_Y;
-    float m_field70;             // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
+    float m_field70; // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
     float m_field74;
     // InOptionsMenu: DrawStandardMenus tests it with SCR_MAP, the current option and the warning screens.
     // OS_Language: the OS's language code, which osw.cpp's InitialiseLanguage sets
-    bool InOptionsMenu;                      // CRadar::LimitToMap reads it
-    int32 OS_Language;                       // InitialiseLanguage's system language (a LANG_ code); the constructor sets it to 9
-    int32 m_PrefsKeyboardLanguage;           // a LANGUAGE
-    int8 m_PrefsLanguage;                    // CFont::SetScaleLang reads it
+    bool InOptionsMenu;            // CRadar::LimitToMap reads it
+    int32 OS_Language;             // InitialiseLanguage's system language (a LANG_ code); the constructor sets it to 9
+    int32 m_PrefsKeyboardLanguage; // a LANGUAGE
+    int8 m_PrefsLanguage;          // CFont::SetScaleLang reads it
     int8 m_previousLanguage;
     LANGUAGE m_SystemLanguage;
     bool LoadedLanguage;
@@ -377,7 +376,7 @@ public:
     bool m_PrefsAutoMediaScan;
     int32 m_PrefsAntiAliasing;
     int32 m_PrefsAntiAliasingDisp;
-    int8 m_ControlMethod;                    // 0 mouse and keyboard, 1 joypad
+    int8 m_ControlMethod; // 0 mouse and keyboard, 1 joypad
     int32 m_PrefsResolution;
     int32 m_PrefsResolutionDisp;
     int32 m_PrefsSubSystem;
@@ -385,13 +384,16 @@ public:
     int32 WinMousePosY;
     bool m_PrefsSavePhotosToGallery;
     bool m_MainMenu;
+
 private:
     uint8 CurrentPadInUse;
     bool bFrontEnd_ReloadObrTxtGxt;
+
 public:
     void* m_fieldec; // CheckRedefineControlInput tests it with pControlEdit
 private:
     int32* pControlEdit;
+
 public:
     bool m_fieldf4; // Initialise only goes back to the first screen when it's clear
 private:
@@ -399,11 +401,13 @@ private:
     bool TexturesLoaded;
     int8 CurrentScreen;
     int8 PreviousScreen;
+
 public:
     bool m_field1ade; // LoadSettings sets it
 private:
     eMouseButtons MouseButtonJustClicked;
     eJOY_BUTTONS JoyButtonJustClicked;
+
 public:
     bool m_field1ae8; // set when the action being defined is a button combination
 private:

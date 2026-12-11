@@ -1,9 +1,9 @@
 #include "PedTaskRecord.h"
 
 #include "../Task/TaskBasic.h"
+#include "../Vehicles/handlingMgr.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "../Vehicles/handlingMgr.h"
 
 CPedScriptedTaskRecordData::CPedScriptedTaskRecordData() : m_iCommandType(-1), m_pEvent(NULL), m_pTask(NULL), m_pPed(NULL), m_iStage(VACANT_STAGE) {}
 
@@ -120,8 +120,7 @@ void CPedScriptedTaskRecord::Process()
             CPedIntelligence* pPedIntelligence = r.m_pPed->GetPedIntelligence();
             if (pPedIntelligence->GetTaskActive() == r.m_pTask)
                 r.m_iStage = CPedScriptedTaskRecordData::ACTIVE_TASK_STAGE;
-            else if (pPedIntelligence->GetTaskEventResponse() == r.m_pTask || pPedIntelligence->GetTaskPrimary() == r.m_pTask ||
-                     pPedIntelligence->GetTaskDefault() == r.m_pTask)
+            else if (pPedIntelligence->GetTaskEventResponse() == r.m_pTask || pPedIntelligence->GetTaskPrimary() == r.m_pTask || pPedIntelligence->GetTaskDefault() == r.m_pTask)
                 r.m_iStage = CPedScriptedTaskRecordData::DORMANT_TASK_STAGE;
             else if (pPedIntelligence->HasTaskSecondary(r.m_pTask))
                 r.m_iStage = CPedScriptedTaskRecordData::SECONDARY_TASK_STAGE;

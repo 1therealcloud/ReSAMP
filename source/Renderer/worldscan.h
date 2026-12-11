@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 // ScanWorld's points: at most the frustum's five (the camera and its far plane's corners)
 #define MAX_WORLDSCAN_POINTS 5
 // ScanWorld's starts: the smallest angle difference so far, and the leftmost (from it) and rightmost (from minus it)

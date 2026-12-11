@@ -1,9 +1,9 @@
 #include "EntryInfoList.h"
 
-#include "EntryInfoNode.h"
-#include "Pools.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Camera.h"
+#include "EntryInfoNode.h"
+#include "Pools.h"
 
 void* CEntryInfoNode::operator new(size_t nSize)
 {

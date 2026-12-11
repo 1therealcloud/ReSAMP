@@ -1,8 +1,5 @@
 #include "AEPedSpeechAudioEntity.h"
 
-#include "../Peds/Ped.h"
-
-#include <string.h>
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/KeyGen.h"
@@ -12,6 +9,7 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/HierarchyIds.h"
@@ -28,6 +26,8 @@
 #include "PC/Pain.h"
 #include "PC/SoundBankSlots.h"
 
+#include <string.h>
+
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
 
@@ -36,7 +36,6 @@ float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
 float PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT;
 
 int32 tempTimeOffset;
-
 
 int16 CAEPedSpeechAudioEntity::s_PhraseMemory[150][2];
 CAEPedSpeechSlot CAEPedSpeechAudioEntity::s_PedSpeechSlots[6];

@@ -4,7 +4,6 @@
 #include "../GUI/DXUT/guibase.h"
 
 #include <string.h>
-
 #include <vector>
 
 CObjectMaterialText* pObjectMaterialText;
@@ -25,7 +24,7 @@ void CObjectMaterialText::GetMaterialSize(uint8 materialSize, int* width, int* h
 }
 
 rw::Texture* CObjectMaterialText::Create(const char* text, const char* fontFace, uint8 fontSize, uint8 materialSize, uint32 fontColor, uint32 backgroundColor, uint8 bold,
-                                       uint8 align)
+                                         uint8 align)
 {
     int width, height;
     GetMaterialSize(materialSize, &width, &height);

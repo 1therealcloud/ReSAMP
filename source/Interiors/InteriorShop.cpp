@@ -1,8 +1,8 @@
+#include "../Core/Camera.h"
 #include "../Core/General.h"
+#include "../Vehicles/handlingMgr.h"
 #include "FurnitureManager.h"
 #include "Interior.h"
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 bool Interior_c::Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len)
 {
@@ -180,9 +180,7 @@ int32 Interior_c::Shop_GetRandomUnitType()
     }
 }
 
-void Interior_c::Shop_FurnishCeiling()
-{
-}
+void Interior_c::Shop_FurnishCeiling() {}
 
 void Interior_c::Shop_FurnishEdges()
 {

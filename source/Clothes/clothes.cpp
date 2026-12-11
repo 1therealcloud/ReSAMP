@@ -7,16 +7,16 @@
 #include "../Core/ModelIds.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
+#include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/TxdStore.h"
+#include "../Vehicles/handlingMgr.h"
 #include "ClothesBuilder.h"
 
 #include <string.h>
-#include "../Vehicles/handlingMgr.h"
-#include "../ModLoader/DataMerge.h"
 
 // stat indices
 #define STAT_FAT 21

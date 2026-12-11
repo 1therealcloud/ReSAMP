@@ -1,8 +1,9 @@
 #include "DataTraits.h"
 
+#include <regex>
+
 #include <algorithm>
 #include <ctype.h>
-#include <regex>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1152,8 +1153,8 @@ bool DataFileTakesReadme(const char* pFileName, eReadmeKind kind)
 
 eReadmeKind ClassifyReadmeLine(const std::string& line)
 {
-    static const std::regex gtaDat(
-        R"(^(?:IDE|IPL|IMG|CDIMAGE|COLFILE \d|TEXDICTION|MODELFILE|HIERFILE) \w+[\\/].*\.(?:IDE|IPL|ZON|IMG|COL|TXD|DFF)\s*$)", std::regex::icase | std::regex::optimize);
+    static const std::regex gtaDat(R"(^(?:IDE|IPL|IMG|CDIMAGE|COLFILE \d|TEXDICTION|MODELFILE|HIERFILE) \w+[\\/].*\.(?:IDE|IPL|ZON|IMG|COL|TXD|DFF)\s*$)",
+                                   std::regex::icase | std::regex::optimize);
     static const std::regex ideCars(DataFormatRegex("%d %s %s %{car|mtruck|quad|heli|f_heli|plane|f_plane|boat|train|bike|bmx|trailer} %s %s %s "
                                                     "%{normal|special|poorfamily|richfamily|executive|worker|big|taxi|moped|motorbike|leisureboat|workerboat|bicycle|ignore} "
                                                     "%d %d %x(?: %d)?(?: %f)?(?: %f)?(?: %d)?"),
@@ -1170,10 +1171,9 @@ eReadmeKind ClassifyReadmeLine(const std::string& line)
                                     R"(bbb_\w+|lgt_\w+|rf_\w+|fbmp_\w+|rbmp_\w+|misc_a_\w+|misc_b_\w+|misc_c_\w+))+\s*$)",
                                     std::regex::optimize);
     static const std::string weaponBase = "%c %s %{MELEE|INSTANT_HIT|PROJECTILE|AREA_EFFECT|CAMERA|USE} %f %f %d %d %d";
-    static const std::regex weaponMelee(DataFormatRegex((weaponBase + " %{UNARMED|BBALLBAT|KNIFE|GOLFCLUB|SWORD|CHAINSAW|DILDO|FLOWERS} %d %x %s").c_str()),
-                                        std::regex::optimize);
-    static const std::regex weaponGun(
-        DataFormatRegex((weaponBase + " %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x(?: %f)?(?: %f)?(?: %f)?(?: %f)?").c_str()), std::regex::optimize);
+    static const std::regex weaponMelee(DataFormatRegex((weaponBase + " %{UNARMED|BBALLBAT|KNIFE|GOLFCLUB|SWORD|CHAINSAW|DILDO|FLOWERS} %d %x %s").c_str()), std::regex::optimize);
+    static const std::regex weaponGun(DataFormatRegex((weaponBase + " %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x(?: %f)?(?: %f)?(?: %f)?(?: %f)?").c_str()),
+                                      std::regex::optimize);
 
     if (std::regex_match(line, gtaDat))
         return README_GTADAT;

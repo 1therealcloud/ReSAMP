@@ -12,10 +12,10 @@
 #include "../Peds/PedIntelligence.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskBasic.h"
+#include "../Vehicles/handlingMgr.h"
 #include "BoneNode.h"
 
 #include <new>
-#include "../Vehicles/handlingMgr.h"
 
 // a debug check, compiled out
 #define TestMatrix(m)
@@ -24,8 +24,8 @@ IKChain_c::IKChain_c() {}
 
 IKChain_c::~IKChain_c() {}
 
-bool IKChain_c::Init(const char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
-                     float speed, int32 priority)
+bool IKChain_c::Init(const char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
+                     rw::V3d offsetPos, float speed, int32 priority)
 {
     m_pPed = pPed;
 
@@ -547,7 +547,8 @@ void IKChainManager_c::AbortLookAt(CPed* pPed, int32 blendTime)
         pTaskIKLookAt->BlendOut(blendTime);
 }
 
-void IKChainManager_c::PointArm(const char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, rw::V3d* pOffsetPos, float speed, int32 blendTime, float cullDist)
+void IKChainManager_c::PointArm(const char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, rw::V3d* pOffsetPos, float speed, int32 blendTime,
+                                float cullDist)
 {
     if (!CanAccept(pPed, cullDist))
         return;

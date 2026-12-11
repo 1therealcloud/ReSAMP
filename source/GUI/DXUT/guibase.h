@@ -4,7 +4,6 @@
 
 #include "../../platform/wintypes.h"
 
-
 #include <string>
 #include <vector>
 

@@ -11,6 +11,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/PostEffects.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/glass.h"
@@ -37,7 +38,7 @@
 #include "TimeCycle.h"
 #include "World.h"
 #include "player.h"
-#include "../Renderer/RenderZone.h"
+
 #include <tracy/Tracy.hpp>
 
 struct EntityInfo

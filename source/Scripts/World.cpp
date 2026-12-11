@@ -1,5 +1,4 @@
 #include "World.h"
-#include "SearchLights.h"
 
 #include "../Buildings/IplStore.h"
 #include "../Clothes/clothes.h"
@@ -34,6 +33,7 @@
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "SearchLights.h"
 
 #include <string.h>
 
@@ -336,7 +336,6 @@ static void PrintWithNumbers(const char* pLabel, uint32 duration, uint16 colour,
 {
     CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6);
 }
-
 
 void CScriptWorld::Init()
 {

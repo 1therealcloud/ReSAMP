@@ -148,12 +148,13 @@ public:
     CObjectInfo* m_pObjectInfo;
     CFire* m_pFire;
     int16 StreamedScriptBrainToLoad;
-    int16 m_remapTxdIndex;                // an index (SetRemapTexture)
+    int16 m_remapTxdIndex; // an index (SetRemapTexture)
 private:
     rw::Texture* m_pRemapTexture;
     CDummyObject* m_pRelatedDummy;
     int32 m_burnTimer;
     float m_burnMult;
+
 public:
     CDummyObject* GetRelatedDummy()
     {
@@ -236,7 +237,6 @@ public:
 
 // the object pool's slot
 class CObjectPoolSlot : public CObject
-{
-};
+{};
 
 bool IsObjectPointerValid(CObject* pObject);

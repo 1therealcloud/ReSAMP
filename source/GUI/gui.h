@@ -2,9 +2,8 @@
 
 // samp client gui: entry points the engine calls and the global gui objects
 
-#include "../platform/wintypes.h"
-
 #include "../Objects/ObjectMaterialText.h"
+#include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "chatbubble.h"
@@ -36,8 +35,8 @@ extern CDXUTDialog* g_pDownloadDialog;
 
 // engine hooks
 void GuiPreRender(); // before the main camera update, render-to-texture work
-void GuiRender2d(); // end of Render2dStuff: input enabling and the textdraws
-void GuiRender();   // samp's present hook: the frame's last draws, before the camera's end update
+void GuiRender2d();  // end of Render2dStuff: input enabling and the textdraws
+void GuiRender();    // samp's present hook: the frame's last draws, before the camera's end update
 // MainWndProc, true when the message was consumed by the gui
 bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void GuiShutdown();

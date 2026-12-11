@@ -586,7 +586,7 @@ void CMotionBlurStreaks::Render()
                 rw::SetRenderState(rw::VERTEXALPHA, TRUE);
                 rw::SetRenderState(rw::FOGENABLE, TRUE);
                 rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
-                                                                          CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
+                                                            CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
                 rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
                 rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
                 rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
@@ -770,10 +770,15 @@ void CBrightLights::Render()
                 for (Vertex = 0; Vertex < 6; Vertex++)
                 {
                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setColor(Red, Green, Blue, Alpha);
-                    (TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
-                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x), TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
-                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y), TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
-                                           TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z));
+                    (TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x +
+                                                                                   TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
+                                                                                   TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x),
+                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y +
+                                                                                   TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
+                                                                                   TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y),
+                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z +
+                                                                                   TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
+                                                                                   TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z));
                 }
 
                 for (Index = 0; Index < 12; Index++)
@@ -794,9 +799,12 @@ void CBrightLights::Render()
                     float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
                     float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setColor(Red, Green, Blue, Alpha);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x + X * aBrightLights[CurrentLight].Side.x);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y + X * aBrightLights[CurrentLight].Side.y);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z + X * aBrightLights[CurrentLight].Side.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x +
+                                                                                  X * aBrightLights[CurrentLight].Side.x);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y +
+                                                                                  X * aBrightLights[CurrentLight].Side.y);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z +
+                                                                                  X * aBrightLights[CurrentLight].Side.z);
                 }
 
                 for (Index = 0; Index < 6; Index++)
@@ -1890,7 +1898,6 @@ void CCheckpoints::Update()
 
 void CCheckpoints::Render()
 {
-
     for (int32 i = 0; i < MAX_NUM_CHECKPOINTS; i++)
     {
         if (m_aCheckPtArray[i].m_bIsUsed)

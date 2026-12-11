@@ -74,7 +74,6 @@ public:
     static uint16 TotalNumberOfMapZones;
 
 private:
-
 public:
     static eLevelName GetLevelPlayerIsIn()
     {

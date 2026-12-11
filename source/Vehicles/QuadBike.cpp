@@ -10,9 +10,8 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
-#include "handlingMgr.h"
-
 #include "Bike.h"
+#include "handlingMgr.h"
 
 CQuadBike::CQuadBike(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {
@@ -183,7 +182,6 @@ bool CQuadBike::ProcessAI(uint32& nProcContFlags)
     }
 
     CColModel* pColModel = &GetColModel();
-
 
     m_vecCOM = pHandling->CentreOfMass;
 

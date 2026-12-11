@@ -5,7 +5,6 @@
 #include "../Maths/Vector.h"
 #include "../Renderer/2DEffect.h"
 
-
 #include <string.h>
 
 void CreateDebugFont() {}
@@ -24,8 +23,8 @@ void DefinedState()
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
     rw::SetRenderState(rw::FOGENABLE, FALSE);
-    rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
-                                                              CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
+    rw::SetRenderState(
+        rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen, CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 

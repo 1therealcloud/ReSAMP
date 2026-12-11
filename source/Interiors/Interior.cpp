@@ -25,7 +25,6 @@
 #include "InteriorGroup.h"
 #include "InteriorManager.h"
 
-
 Interior_c::Interior_c() {}
 
 Interior_c::~Interior_c() {}

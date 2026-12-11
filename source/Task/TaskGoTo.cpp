@@ -22,12 +22,12 @@
 #include "../Interiors/InteriorManager.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"
 #include "../Ragdoll/IKChain.h"
@@ -1272,4 +1272,3 @@ CTask* CTaskComplexGotoDoorAndOpen::ControlSubTask(CPed* pPed)
     }
     return m_pSubTask;
 }
-

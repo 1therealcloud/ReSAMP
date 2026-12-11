@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "fxList.h"
 
-
 #include <stddef.h>
 
 class CEntity;

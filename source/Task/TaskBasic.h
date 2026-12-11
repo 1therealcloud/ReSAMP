@@ -576,6 +576,7 @@ class CTaskComplexUseMobilePhone : public CTaskComplex
     CTaskTimer m_timer;
     bool m_bIsAborting;
     bool m_bQuit;
+
 public:
     CTaskComplexUseMobilePhone(const int);
     virtual ~CTaskComplexUseMobilePhone();
@@ -634,4 +635,3 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     static CTask* CreateTask();
 };
-

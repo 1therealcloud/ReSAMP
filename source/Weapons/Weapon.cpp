@@ -684,8 +684,7 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
 
             bool bDoVehicles = ((CVehicle*)pEntity)->GetVehicleType() == VEHICLE_TYPE_PLANE || ((CVehicle*)pEntity)->GetVehicleType() == VEHICLE_TYPE_HELI;
 
-            DoDriveByAutoAiming(((CVehicle*)pEntity)->pDriver, (CVehicle*)pEntity, &vecShotOrigin, &vecShotVector,
-                                bDoVehicles);
+            DoDriveByAutoAiming(((CVehicle*)pEntity)->pDriver, (CVehicle*)pEntity, &vecShotOrigin, &vecShotVector, bDoVehicles);
 
             vecShotVector -= vecShotOrigin;
             vecShotVector.Normalise();
@@ -803,8 +802,7 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
     }
 
     if (pTargetEnt ? (pTargetEnt->GetIsPhysical() && ((CPhysical*)pTargetEnt)->m_nPhysicalFlags.bIsInWater)
-                   : ((pThisPed && pThisPed->IsPlayer() && vecShotVector.z < vecShotOrigin.z) ||
-                      ((pEntity->GetStatus() == STATUS_PLAYER) && vecShotVector.z < vecShotOrigin.z)))
+                   : ((pThisPed && pThisPed->IsPlayer() && vecShotVector.z < vecShotOrigin.z) || ((pEntity->GetStatus() == STATUS_PLAYER) && vecShotVector.z < vecShotOrigin.z)))
     {
         CVector waterPos;
         if ((pHitEntity && CWaterLevel::TestLineAgainstWater(vecShotOrigin, colPoint.GetPosition(), &waterPos)) ||

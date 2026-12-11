@@ -183,12 +183,12 @@ public:
     {
         PED_MAX_ZOOM_OUT = 1,
     };
-    bool m_bCamLookingAtVector;            // 0x00
-    bool m_bCollisionChecksOn;             // 0x01
-    bool LookBehindCamWasInFront;          // 0x02
-    bool LookingBehind;                    // 0x3
-    bool LookingLeft;                      // 0x4
-    bool LookingRight;                     // 0x5
+    bool m_bCamLookingAtVector;              // 0x00
+    bool m_bCollisionChecksOn;               // 0x01
+    bool LookBehindCamWasInFront;            // 0x02
+    bool LookingBehind;                      // 0x3
+    bool LookingLeft;                        // 0x4
+    bool LookingRight;                       // 0x5
     bool ResetStatics;                       // 0x06
     bool Rotating;                           // 0x07
     int16 Mode;                              // 0x08
@@ -207,35 +207,35 @@ public:
     float m_fCloseInCarHeightOffsetSpeed;    // 0x40
     float m_fFovSpeedOverOneFrame;           // 0x44
     uint8 _pad78[0x7c - 0x78];               // 0x48
-    float m_fTransitionBeta;              // 0x4c
-    float m_fTrueBeta;                    // 0x50
-    float m_fTrueAlpha;                   // 0x54
-    float Alpha;                          // 0x58
-    float AlphaSpeed;                     // 0x5c
-    float FOV;                            // 0x60
-    float FOVSpeed;                       // 0x64
-    float Beta;                           // 0x68
-    float BetaSpeed;                      // 0x6c
-    float Distance;                       // 0x70
-    float DistanceSpeed;                  // 0x74
-    float CA_MIN_DISTANCE;                // 0x78
-    float CA_MAX_DISTANCE;                // 0x7c
-    float SpeedVar;                       // 0x80
-    float m_fTargetZoomGroundOne;         // 0x84
-    float m_fTargetZoomGroundTwo;         // 0x88
-    float m_fTargetZoomGroundThree;       // 0x8c
-    float m_fTargetZoomOneZExtra;         // 0x90
-    float m_fTargetZoomTwoZExtra;         // 0x94
-    float m_fTargetZoomTwoInteriorZExtra; // 0x98
-    float m_fTargetZoomThreeZExtra;       // 0x9c
-    float Beta_Targeting;                 // 0x0a0
-    float X_Targetting;                   // 0x0a4
-    float Y_Targetting;                   // 0x0a8
-    int32 CarWeAreFocussingOn;            // 0x0ac
-    float CarWeAreFocussingOnI;           // 0x0b0
-    float m_fCamBumpedHorz;               // 0x0b4
-    float m_fCamBumpedVert;               // 0x0b8
-    int32 m_nCamBumpedTime;               // 0x0bc
+    float m_fTransitionBeta;                 // 0x4c
+    float m_fTrueBeta;                       // 0x50
+    float m_fTrueAlpha;                      // 0x54
+    float Alpha;                             // 0x58
+    float AlphaSpeed;                        // 0x5c
+    float FOV;                               // 0x60
+    float FOVSpeed;                          // 0x64
+    float Beta;                              // 0x68
+    float BetaSpeed;                         // 0x6c
+    float Distance;                          // 0x70
+    float DistanceSpeed;                     // 0x74
+    float CA_MIN_DISTANCE;                   // 0x78
+    float CA_MAX_DISTANCE;                   // 0x7c
+    float SpeedVar;                          // 0x80
+    float m_fTargetZoomGroundOne;            // 0x84
+    float m_fTargetZoomGroundTwo;            // 0x88
+    float m_fTargetZoomGroundThree;          // 0x8c
+    float m_fTargetZoomOneZExtra;            // 0x90
+    float m_fTargetZoomTwoZExtra;            // 0x94
+    float m_fTargetZoomTwoInteriorZExtra;    // 0x98
+    float m_fTargetZoomThreeZExtra;          // 0x9c
+    float Beta_Targeting;                    // 0x0a0
+    float X_Targetting;                      // 0x0a4
+    float Y_Targetting;                      // 0x0a8
+    int32 CarWeAreFocussingOn;               // 0x0ac
+    float CarWeAreFocussingOnI;              // 0x0b0
+    float m_fCamBumpedHorz;                  // 0x0b4
+    float m_fCamBumpedVert;                  // 0x0b8
+    int32 m_nCamBumpedTime;                  // 0x0bc
     static int32 CAM_BUMPED_SWING_PERIOD;
     static int32 CAM_BUMPED_END_TIME;
     static float CAM_BUMPED_DAMP_RATE;
@@ -347,82 +347,82 @@ public:
     static float m_f3rdPersonCHairMultX;
     static float m_f3rdPersonCHairMultY;
     static bool m_bUseMouse3rdPerson;
-    bool m_bCamDirectlyBehind;           // 0x18
-    bool m_bCamDirectlyInFront;          // 0x19
-    bool m_bCullZoneChecksOn;            // 0x1a
-    uint8 _pad1f[0x21 - 0x1f]; // 0x1b
-    bool m_bIdleOn;                    // 0x1d
-    bool m_bInATunnelAndABigVehicle;   // 0x1e
-    bool m_bIgnoreFadingStuffForMusic; // 0x1f
-    bool m_bPlayerIsInGarage;          // 0x20
-    bool m_bPlayerWasOnBike;           // 0x21
-    bool m_bJustCameOutOfGarage;       // 0x22
-    bool m_bJustInitalised;            // 0x23
-    bool m_bJust_Switched;             // 0x24
-    bool m_bLookingAtPlayer;           // 0x25
-    bool m_bLookingAtVector;           // 0x26
-    bool m_bMoveCamToAvoidGeom;        // 0x27
-    bool m_bObbeCinematicPedCamOn;     // 0x28
-    bool m_bObbeCinematicCarCamOn;     // 0x29
-    bool m_bRestoreByJumpCut;          // 0x2a
-    bool m_bUseNearClipScript;                          // 0x2b
-    bool m_bStartInterScript;                           // 0x2c
-    bool m_bTargetJustBeenOnTrain;                      // 0x2d
-    bool m_bTargetJustCameOffTrain;                     // 0x2e
-    bool m_bUseSpecialFovTrain;                         // 0x2f
-    bool m_bUseTransitionBeta;                          // 0x30
-    bool m_bUseScriptZoomValuePed;                      // 0x31
-    bool m_bUseScriptZoomValueCar;                      // 0x32
-    bool m_bWaitForInterpolToFinish;                    // 0x33
-    bool m_bWantsToSwitchWidescreenOff;                 // 0x34
-    bool m_WideScreenOn;                                // 0x35
-    bool m_bHeadBob;                                    // 0x36
-    bool m_bEnable1rstPersonCamCntrlsScript;            // 0x37
-    bool m_bAllow1rstPersonWeaponsCamera;               // 0x38
-    bool m_bDisableFirstPersonInCar;                    // 0x39
-    bool m_bGarageFixedCamPositionSet;                  // 0x3a
-    bool m_vecDoingSpecialInterPolation;                // 0x3b
-    bool m_bScriptParametersSetForInterPol;             // 0x3c
-    bool m_bFading;                                     // 0x3d
-    bool m_bMusicFading;                                // 0x3e
-    bool m_bFailedCullZoneTestPreviously;               // 0x3f
-    bool m_FadeTargetIsSplashScreen;                    // 0x40
-    bool WorldViewerBeingUsed;                          // 0x41
-    uint8 m_uiTransitionState;                          // 0x42
-    uint8 ActiveCam;                                    // 0x43
-    uint32 m_uiCamShakeStart;                           // 0x44
-    uint32 m_uiFirstPersonCamLastInputTime;             // 0x48
-    uint32 m_uiTimeLastChange;                          // 0x4c
-    uint32 m_uiTimeTransitionStart;                     // 0x50
-    uint32 m_uiTransitionDuration;                      // 0x54
-    uint32 m_uiTransitionDurationTargetCoors;           // 0x58
-    int m_BlurBlue;                                     // 0x5c
-    int m_BlurGreen;                                    // 0x60
-    int m_BlurRed;                                      // 0x64
-    int32 m_BlurType;                                   // 0x68
-    int m_iWorkOutSpeedThisNumFrames;                   // 0x6c
-    int m_iNumFramesSoFar;                              // 0x70
-    int m_motionBlur;                                   // 0x74
-    int m_imotionBlurAddAlpha;                          // 0x78
-    int m_iCheckCullZoneThisNumFrames;                  // 0x7c
-    int m_iZoneCullFrameNumWereAt;                      // 0x80
-    int WhoIsInControlOfTheCamera;                      // 0x84
-    int32 m_nCarZoom;                                   // 0x88
-    float m_fCarZoomBase;                               // 0x8c
-    float m_fCarZoomTotal;                              // 0x90
-    float m_fCarZoomSmoothed;                           // 0x94
-    float m_fCarZoomValueScript;                        // 0x98
-    int32 m_nPedZoom;                                   // 0x9c
-    float m_fPedZoomBase;                               // 0xa0
-    float m_fPedZoomTotal;                              // 0xa4
-    float m_fPedZoomSmoothed;                           // 0xa8
-    float m_fPedZoomValueScript;                        // 0xac
-    float CamFrontXNorm;                                // 0xb0
-    float CamFrontYNorm;                                // 0xb4
-    float DistanceToWater;                              // 0xb8
-    float HeightOfNearestWater;                         // 0xbc
-    float FOVDuringInter;                               // 0xc0
-    float LODDistMultiplier;                            // 0xc4
+    bool m_bCamDirectlyBehind;                // 0x18
+    bool m_bCamDirectlyInFront;               // 0x19
+    bool m_bCullZoneChecksOn;                 // 0x1a
+    uint8 _pad1f[0x21 - 0x1f];                // 0x1b
+    bool m_bIdleOn;                           // 0x1d
+    bool m_bInATunnelAndABigVehicle;          // 0x1e
+    bool m_bIgnoreFadingStuffForMusic;        // 0x1f
+    bool m_bPlayerIsInGarage;                 // 0x20
+    bool m_bPlayerWasOnBike;                  // 0x21
+    bool m_bJustCameOutOfGarage;              // 0x22
+    bool m_bJustInitalised;                   // 0x23
+    bool m_bJust_Switched;                    // 0x24
+    bool m_bLookingAtPlayer;                  // 0x25
+    bool m_bLookingAtVector;                  // 0x26
+    bool m_bMoveCamToAvoidGeom;               // 0x27
+    bool m_bObbeCinematicPedCamOn;            // 0x28
+    bool m_bObbeCinematicCarCamOn;            // 0x29
+    bool m_bRestoreByJumpCut;                 // 0x2a
+    bool m_bUseNearClipScript;                // 0x2b
+    bool m_bStartInterScript;                 // 0x2c
+    bool m_bTargetJustBeenOnTrain;            // 0x2d
+    bool m_bTargetJustCameOffTrain;           // 0x2e
+    bool m_bUseSpecialFovTrain;               // 0x2f
+    bool m_bUseTransitionBeta;                // 0x30
+    bool m_bUseScriptZoomValuePed;            // 0x31
+    bool m_bUseScriptZoomValueCar;            // 0x32
+    bool m_bWaitForInterpolToFinish;          // 0x33
+    bool m_bWantsToSwitchWidescreenOff;       // 0x34
+    bool m_WideScreenOn;                      // 0x35
+    bool m_bHeadBob;                          // 0x36
+    bool m_bEnable1rstPersonCamCntrlsScript;  // 0x37
+    bool m_bAllow1rstPersonWeaponsCamera;     // 0x38
+    bool m_bDisableFirstPersonInCar;          // 0x39
+    bool m_bGarageFixedCamPositionSet;        // 0x3a
+    bool m_vecDoingSpecialInterPolation;      // 0x3b
+    bool m_bScriptParametersSetForInterPol;   // 0x3c
+    bool m_bFading;                           // 0x3d
+    bool m_bMusicFading;                      // 0x3e
+    bool m_bFailedCullZoneTestPreviously;     // 0x3f
+    bool m_FadeTargetIsSplashScreen;          // 0x40
+    bool WorldViewerBeingUsed;                // 0x41
+    uint8 m_uiTransitionState;                // 0x42
+    uint8 ActiveCam;                          // 0x43
+    uint32 m_uiCamShakeStart;                 // 0x44
+    uint32 m_uiFirstPersonCamLastInputTime;   // 0x48
+    uint32 m_uiTimeLastChange;                // 0x4c
+    uint32 m_uiTimeTransitionStart;           // 0x50
+    uint32 m_uiTransitionDuration;            // 0x54
+    uint32 m_uiTransitionDurationTargetCoors; // 0x58
+    int m_BlurBlue;                           // 0x5c
+    int m_BlurGreen;                          // 0x60
+    int m_BlurRed;                            // 0x64
+    int32 m_BlurType;                         // 0x68
+    int m_iWorkOutSpeedThisNumFrames;         // 0x6c
+    int m_iNumFramesSoFar;                    // 0x70
+    int m_motionBlur;                         // 0x74
+    int m_imotionBlurAddAlpha;                // 0x78
+    int m_iCheckCullZoneThisNumFrames;        // 0x7c
+    int m_iZoneCullFrameNumWereAt;            // 0x80
+    int WhoIsInControlOfTheCamera;            // 0x84
+    int32 m_nCarZoom;                         // 0x88
+    float m_fCarZoomBase;                     // 0x8c
+    float m_fCarZoomTotal;                    // 0x90
+    float m_fCarZoomSmoothed;                 // 0x94
+    float m_fCarZoomValueScript;              // 0x98
+    int32 m_nPedZoom;                         // 0x9c
+    float m_fPedZoomBase;                     // 0xa0
+    float m_fPedZoomTotal;                    // 0xa4
+    float m_fPedZoomSmoothed;                 // 0xa8
+    float m_fPedZoomValueScript;              // 0xac
+    float CamFrontXNorm;                      // 0xb0
+    float CamFrontYNorm;                      // 0xb4
+    float DistanceToWater;                    // 0xb8
+    float HeightOfNearestWater;               // 0xbc
+    float FOVDuringInter;                     // 0xc0
+    float LODDistMultiplier;                  // 0xc4
     // m_vecFrustumNormals' planes
     enum
     {
@@ -483,7 +483,7 @@ public:
     CVector SourceDuringInter;                              // 0x8a4
     CVector TargetDuringInter;                              // 0x8b0
     CVector UpDuringInter;                                  // 0x8bc
-    rw::Camera* m_pRwCamera;                                  // 0x8e4
+    rw::Camera* m_pRwCamera;                                // 0x8e4
     CEntity* pTargetEntity;                                 // 0x8e8
     bool m_bMirrorActive;                                   // 0x8f0
     bool m_bResetOldMatrix;                                 // 0x8f1

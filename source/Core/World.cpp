@@ -20,20 +20,20 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/nethooks.h" // sa-mp
+#include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PlayerPed.h"
-#include "../Objects/DummyObject.h"
-#include "../RwStuff/VisibilityPlugins.h"
-#include "../Task/TaskSecondary.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/glass.h"
+#include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
+#include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
@@ -41,6 +41,7 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
+#include "CollisionGrid.h"
 #include "Debug.h"
 #include "Dummy.h"
 #include "Entity.h"
@@ -52,7 +53,6 @@
 #include "player.h"
 #include "references.h"
 
-#include "CollisionGrid.h"
 #include <stdio.h>
 
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
@@ -2445,7 +2445,6 @@ void CWorld::ExtinguishAllCarFiresInArea(CVector Centre, float Radius)
 
 bool CWorld::CameraToIgnoreThisObject(CEntity* pObject)
 {
-
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
     {
         return false;

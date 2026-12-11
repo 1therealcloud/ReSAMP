@@ -35,8 +35,9 @@
 #include "../RwStuff/setup.h"
 #include "../platform/platform.h"
 #include "Coronas.h"
-#include "weather.h"
 #include "RenderZone.h"
+#include "weather.h"
+
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
@@ -178,8 +179,8 @@ static bool LoadModel()
     bool bLoaded = false;
     rw::Atomic* pAtomic = GetFirstAtomic(pClump);
     rw::Geometry* pGeometry = pAtomic ? pAtomic->geometry : NULL;
-    if (pGeometry && pGeometry->numVertices > 0 && pGeometry->numTriangles > 0 && pGeometry->numTexCoordSets > 0 &&
-        pGeometry->morphTargets && pGeometry->morphTargets[0].vertices && pGeometry->triangles)
+    if (pGeometry && pGeometry->numVertices > 0 && pGeometry->numTriangles > 0 && pGeometry->numTexCoordSets > 0 && pGeometry->morphTargets &&
+        pGeometry->morphTargets[0].vertices && pGeometry->triangles)
     {
         s_numVertices = pGeometry->numVertices;
         s_numIndices = pGeometry->numTriangles * 3;
@@ -384,8 +385,7 @@ static void RenderDome(const sSkyboxTexture* pTexture, float fScale, const rw::R
         vertex.setZ(vecCamera.z + z * fDrawScale);
         vertex.setU(s_pTexCoords[i].u);
         vertex.setV(s_pTexCoords[i].v);
-        vertex.setColor(colour.red * s_materialColour.red, colour.green * s_materialColour.green, colour.blue * s_materialColour.blue,
-                        fAlpha * fClear * s_materialColour.alpha);
+        vertex.setColor(colour.red * s_materialColour.red, colour.green * s_materialColour.green, colour.blue * s_materialColour.blue, fAlpha * fClear * s_materialColour.alpha);
     }
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, pTexture->pTexture->raster);
@@ -434,8 +434,8 @@ void RealSkyboxRender()
     float fStarsAlpha = 0.0f;
     if (fDayNight > 0.0f)
     {
-        float fSky = (CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue() + CTimeCycle::GetSkyTopRed() +
-                      CTimeCycle::GetSkyTopGreen() + CTimeCycle::GetSkyTopBlue()) /
+        float fSky = (CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue() + CTimeCycle::GetSkyTopRed() + CTimeCycle::GetSkyTopGreen() +
+                      CTimeCycle::GetSkyTopBlue()) /
                      255.0f;
         fStarsAlpha = (1.0f - Clamp01(fSky)) * fDayNight - s_fCity * s_ini.fStarsCityAlphaRemove * 0.5f;
     }
@@ -454,8 +454,7 @@ void RealSkyboxRender()
     if (pStars)
         pStars->fRotation = fmodf(pStars->fRotation + fStarsTurn, 360.0f);
 
-    float fLight = Clamp01((CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue()) *
-                           s_ini.fCloudsMultBrightness / 255.0f);
+    float fLight = Clamp01((CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue()) * s_ini.fCloudsMultBrightness / 255.0f);
     if (fDayNight != 0.0f && s_fCity != 0.0f)
         fLight -= fDayNight / 12.0f * (1.0f - s_fCity);
     fLight *= CMaths::Max(1.0f - fDayNight, s_ini.fCloudsNightDarkLimit);

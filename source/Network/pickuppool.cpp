@@ -5,9 +5,9 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "nethooks.h"
 
-#define PICKUP_WEAPON_TYPE 4 // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
+#define PICKUP_WEAPON_TYPE 4      // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
 #define PICKUP_NOTIFY_COOLDOWN 15 // sa-mp: Process calls (each 7th frame) before a pickup the player's on is reported again
-#define PICKUP_VEHICLE_TYPE 14 // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
+#define PICKUP_VEHICLE_TYPE 14    // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
 
 CPickupPool::CPickupPool()
 {

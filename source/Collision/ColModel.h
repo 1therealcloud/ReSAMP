@@ -27,6 +27,7 @@ class CBoundingBox
     friend class CWorld;
     CBox m_boxBound;
     CSphere m_sphereBound;
+
 public:
     CBoundingBox();
     const CSphere& GetBoundSphere() const

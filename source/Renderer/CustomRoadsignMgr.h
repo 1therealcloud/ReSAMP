@@ -2,7 +2,6 @@
 
 #include "../Core/dma.h"
 
-
 class CVector;
 
 // CreateRoadsignAtomic's nPalID: the text's colour (anything else is white)
@@ -33,12 +32,12 @@ public:
     static bool Initialise();
     static void Shutdown();
     static rw::Atomic* CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
-                                          uint8 nPalID);
+                                            uint8 nPalID);
     static rw::Atomic* RenderRoadsignAtomic(rw::Atomic* pAtomic, const CVector& camPos);
 
 private:
     static rw::Texture* CreateRoadsignTexture(char* PlateText, int32 numLettersInLine);
     static rw::Atomic* CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3, char* RoadsignText4,
-                                           int32 nNumLettersInLine, uint8 nPalID);
+                                             int32 nNumLettersInLine, uint8 nPalID);
     static rw::Atomic* SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha);
 };

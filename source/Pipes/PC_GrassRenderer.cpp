@@ -3,6 +3,7 @@
 #include "../Core/General.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
+
 #include <tracy/Tracy.hpp>
 
 CVector CGrassRenderer::m_vecCameraPos;

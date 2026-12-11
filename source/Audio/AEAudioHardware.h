@@ -32,6 +32,7 @@ class CAEAudioHardware
 {
 public:
     bool m_bInitialised;
+
 private:
     bool m_bEffectsLoadingDisabled;
     bool m_bLoudestFrontendSoundWasSmoothDucking;

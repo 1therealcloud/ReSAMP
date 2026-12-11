@@ -12,16 +12,18 @@
 #if defined(_WIN32)
 #include <windows.h>
 // psapi.h and shellapi.h need windows.h first
-#include <psapi.h>
 #include <shellapi.h>
+
+#include <psapi.h>
 // _setmode for PlatFMemOpen
 #include <fcntl.h>
 #include <io.h>
 #pragma comment(lib, "psapi.lib")
 #else
 #include <dirent.h>
-#include <sys/stat.h>
 #include <unistd.h>
+
+#include <sys/stat.h>
 #if defined(__linux__)
 #include <sys/uio.h>
 #endif
@@ -130,10 +132,9 @@ const char* PlatGetSystemCharset()
             const char* language;
             const char* codepage;
         } codepages[] = {
-            {"uk", "CP1251"}, {"ru", "CP1251"}, {"be", "CP1251"}, {"bg", "CP1251"}, {"sr", "CP1251"}, {"mk", "CP1251"},
-            {"pl", "CP1250"}, {"cs", "CP1250"}, {"sk", "CP1250"}, {"hu", "CP1250"}, {"ro", "CP1250"}, {"hr", "CP1250"},
-            {"sl", "CP1250"}, {"el", "CP1253"}, {"tr", "CP1254"}, {"he", "CP1255"}, {"ar", "CP1256"}, {"lt", "CP1257"},
-            {"lv", "CP1257"}, {"et", "CP1257"}, {"vi", "CP1258"},
+            {"uk", "CP1251"}, {"ru", "CP1251"}, {"be", "CP1251"}, {"bg", "CP1251"}, {"sr", "CP1251"}, {"mk", "CP1251"}, {"pl", "CP1250"},
+            {"cs", "CP1250"}, {"sk", "CP1250"}, {"hu", "CP1250"}, {"ro", "CP1250"}, {"hr", "CP1250"}, {"sl", "CP1250"}, {"el", "CP1253"},
+            {"tr", "CP1254"}, {"he", "CP1255"}, {"ar", "CP1256"}, {"lt", "CP1257"}, {"lv", "CP1257"}, {"et", "CP1257"}, {"vi", "CP1258"},
         };
         for (size_t i = 0; i < SDL_arraysize(codepages); i++)
         {
@@ -487,8 +488,9 @@ bool PlatGetUserDataDirectory(char* buffer, size_t size)
 // game paths off windows
 
 #if !defined(_WIN32)
-#include <string>
 #include <unordered_map>
+
+#include <string>
 
 // an entry's name as found, by its directory's absolute path and its lowered name ("dir\0name")
 static std::unordered_map<std::string, std::string> s_pathCache;
@@ -1564,8 +1566,9 @@ void PlatCloseDirectoryWatcher(PlatDirectoryWatcher* watcher)
     delete watcher;
 }
 #elif defined(__linux__)
-#include <algorithm>
 #include <poll.h>
+
+#include <algorithm>
 #include <sys/eventfd.h>
 #include <sys/inotify.h>
 
@@ -1861,11 +1864,10 @@ size_t PlatWideToUtf8(const wchar_t* text, char* out, size_t outSize)
         else if (cp < 0x800)
             bytes[0] = (char)(0xc0 | (cp >> 6)), bytes[1] = (char)(0x80 | (cp & 0x3f)), count = 2;
         else if (cp < 0x10000)
-            bytes[0] = (char)(0xe0 | (cp >> 12)), bytes[1] = (char)(0x80 | ((cp >> 6) & 0x3f)),
-            bytes[2] = (char)(0x80 | (cp & 0x3f)), count = 3;
+            bytes[0] = (char)(0xe0 | (cp >> 12)), bytes[1] = (char)(0x80 | ((cp >> 6) & 0x3f)), bytes[2] = (char)(0x80 | (cp & 0x3f)), count = 3;
         else
-            bytes[0] = (char)(0xf0 | (cp >> 18)), bytes[1] = (char)(0x80 | ((cp >> 12) & 0x3f)),
-            bytes[2] = (char)(0x80 | ((cp >> 6) & 0x3f)), bytes[3] = (char)(0x80 | (cp & 0x3f)), count = 4;
+            bytes[0] = (char)(0xf0 | (cp >> 18)), bytes[1] = (char)(0x80 | ((cp >> 12) & 0x3f)), bytes[2] = (char)(0x80 | ((cp >> 6) & 0x3f)),
+            bytes[3] = (char)(0x80 | (cp & 0x3f)), count = 4;
         // never a cut character
         if (length + count >= outSize)
             break;

@@ -211,6 +211,7 @@ class CMatrixLink
 public:
     CMatrix matrix;
     CPlaceable* pPlaceable;
+
 private:
     CMatrixLink* m_pPrev;
     CMatrixLink* m_pNext;

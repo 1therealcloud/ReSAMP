@@ -17,10 +17,10 @@
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
@@ -35,7 +35,7 @@ static CExplosion gaExplosion[MAX_EXPLOSIONS];
 
 // ray traced lights: after the first flash the fireball's light, its colour, how much further than asked it reaches,
 // dying down over this many ms
-static const float RT_FIREBALL_COLOUR[3] = { 2.13f, 1.07f, 0.37f };
+static const float RT_FIREBALL_COLOUR[3] = {2.13f, 1.07f, 0.37f};
 static const float RT_FIREBALL_RANGE_SCALE = 1.4f;
 static const float RT_FIREBALL_TIME = 1500.0f;
 
@@ -187,8 +187,8 @@ void CExplosion::Update()
                     AddRtExplosionLight(pExplosion, Temp, pExplosion->m_eExplosionType == EXP_TYPE_TANK_GRENADE ? 20.0f : 8.0f,
                                         pExplosion->m_eExplosionType == EXP_TYPE_TANK_GRENADE);
                 else if (AreRtLightsEnabled())
-                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 4.0f, RT_FIREBALL_COLOUR[0] * 0.5f,
-                                           RT_FIREBALL_COLOUR[1] * 0.5f, RT_FIREBALL_COLOUR[2] * 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
+                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 4.0f, RT_FIREBALL_COLOUR[0] * 0.5f, RT_FIREBALL_COLOUR[1] * 0.5f,
+                                           RT_FIREBALL_COLOUR[2] * 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
                 break;
             case EXP_TYPE_MOLOTOV:
             {

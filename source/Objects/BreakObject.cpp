@@ -2,6 +2,7 @@
 
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
+#include "../Core/Arch64Serialize.h"
 #include "../Core/General.h"
 #include "../Core/World.h"
 #include "../Effects/fx.h"
@@ -17,9 +18,7 @@
 #include "Object.h"
 #include "ObjectData.h"
 
-
 #include <math.h>
-#include "../Core/Arch64Serialize.h"
 
 // BreakInfo_t as a breakable geometry's plugin data stores it
 typedef struct

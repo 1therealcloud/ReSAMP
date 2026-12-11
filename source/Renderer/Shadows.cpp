@@ -1,20 +1,14 @@
 #include "Shadows.h"
 
-#include "../Core/Camera.h"
-#include "../Core/Fire.h"
-#include "../Core/Physical.h"
-#include "../Core/PtrList.h"
-#include "RealTimeShadow.h"
-#include "Sprite.h"
-#include "pointlights.h"
-#include "specialfx.h"
-#include "weather.h"
-
 #include "../Collision/ColModel.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
+#include "../Core/Camera.h"
+#include "../Core/Fire.h"
 #include "../Core/ModelIds.h"
+#include "../Core/Physical.h"
+#include "../Core/PtrList.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -31,6 +25,11 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
+#include "RealTimeShadow.h"
+#include "Sprite.h"
+#include "pointlights.h"
+#include "specialfx.h"
+#include "weather.h"
 
 // nothing reads it
 uint32 Colours[8] = {0xffffffff, 0xff0000ff, 0x00ff00ff, 0x0000ffff, 0xffff00ff, 0xff00ffff, 0x00ffffff, 0x000000ff};
@@ -733,11 +732,11 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
         float V = 0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,                                                                    \
                                     CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY, 0.0f)) *                                                     \
                              (1.0f / ForwardSqr) * 0.5f;                                                                                                                           \
-        pVertex[N].setColor(asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green, asShadowsStored[ShadowNum].Blue, \
+        pVertex[N].setColor(asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green, asShadowsStored[ShadowNum].Blue,                                                     \
                             (uint8)(asShadowsStored[ShadowNum].Brightness * 0.6f));                                                                                                \
-        pVertex[N].setU(U);                                                                                                                                          \
-        pVertex[N].setV(V);                                                                                                                                          \
-        (pVertex[N].setX((float)(VX)), pVertex[N].setY((float)(VY)), pVertex[N].setZ(Z + 0.06f));                                                                                                      \
+        pVertex[N].setU(U);                                                                                                                                                        \
+        pVertex[N].setV(V);                                                                                                                                                        \
+        (pVertex[N].setX((float)(VX)), pVertex[N].setY((float)(VY)), pVertex[N].setZ(Z + 0.06f));                                                                                  \
     }
 
 // every shadow is drawn and the list is always emptied. A second pass draws each shadow stored OnWater onto the water's

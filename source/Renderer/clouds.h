@@ -4,7 +4,6 @@
 #include "../Maths/Vector.h"
 #include "color.h"
 
-
 // defined in clouds.cpp
 extern rw::Texture* gpMoonMask;
 

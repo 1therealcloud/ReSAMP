@@ -52,8 +52,8 @@ struct CGrid
 
 static CGridEntry gaPedEntries[NUM_PEDS];
 static CGridEntry gaVehicleEntries[NUM_VEHICLES];
-static CGrid gPedGrid = { {}, {}, gaPedEntries, false };
-static CGrid gVehicleGrid = { {}, {}, gaVehicleEntries, true };
+static CGrid gPedGrid = {{}, {}, gaPedEntries, false};
+static CGrid gVehicleGrid = {{}, {}, gaVehicleEntries, true};
 static uint32 gnFoundStamp;
 
 // the peds and vehicles with an m_pNOCollisionVehicle when the passes began: the passes only clear theirs

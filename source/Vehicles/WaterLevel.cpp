@@ -6,6 +6,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/ModelIds.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
@@ -19,6 +20,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Renderer/PostEffects.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/specialfx.h"
@@ -28,14 +30,12 @@
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
 #include "Boat.h"
+#include "handlingMgr.h"
+
+#include <tracy/Tracy.hpp>
 
 #include <stdio.h>
 #include <string.h>
-
-#include "../Core/ModelIds.h"
-#include "handlingMgr.h"
-#include "../Renderer/RenderZone.h"
-#include <tracy/Tracy.hpp>
 
 // the water block a world coordinate is in, from -3000 in blocks of 500
 #define WATER_BLOCK_COORD(a) (((a) / WATER_BLOCK_SIZE_F) + 6.0f)
@@ -1147,8 +1147,8 @@ static rwwater::Shader* GetWaterShader()
 
 #ifdef RW_VULKAN
 // built from ../Renderer/vk/water.vert and water.frag with RT by ../Renderer/vk/gen.py
-#include "../Renderer/vk/spv/water_rt_vert.spv.inc"
 #include "../Renderer/vk/spv/water_rt_frag.spv.inc"
+#include "../Renderer/vk/spv/water_rt_vert.spv.inc"
 #endif
 
 // the water's shader with the ray traced reflections on its second layer, NULL where the device has no ray queries
@@ -1436,10 +1436,10 @@ void CWaterLevel::ScanThroughBlocks()
     const rw::V2d* pVw = &TheCamera.m_pRwCamera->viewWindow;
     float farPlane = TheCamera.m_pRwCamera->farPlane;
     rw::V3d frustumPoints[5] = {{-pVw->x * farPlane, pVw->y * farPlane, farPlane},
-                              {pVw->x * farPlane, pVw->y * farPlane, farPlane},
-                              {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
-                              {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
-                              {0.0f, 0.0f, 0.0f}};
+                                {pVw->x * farPlane, pVw->y * farPlane, farPlane},
+                                {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+                                {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+                                {0.0f, 0.0f, 0.0f}};
 
     rw::V2d FrustumPoints[5];
     rw::Frame* pFrame = TheCamera.m_pRwCamera->getFrame();
@@ -1658,7 +1658,8 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(CalculatedCoorsX);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(CalculatedCoorsY);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(CalculatedCoorsZ);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor((uint8)(Shading * WaterColor.red), (uint8)(Shading * WaterColor.green), (uint8)(Shading * WaterColor.blue), AlphaMain);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor((uint8)(Shading * WaterColor.red), (uint8)(Shading * WaterColor.green),
+                                                                             (uint8)(Shading * WaterColor.blue), AlphaMain);
                     TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
                     TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
                     TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
@@ -1667,7 +1668,8 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
                 case WATERLAYER_SECOND:
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setU(BaseTextureU + XLoop * DeltaCoorsXDirX * 0.04f);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setV(BaseTextureV + YLoop * DeltaCoorsYDirY * 0.04f);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex], TempColourBufferB[TempColourBufferIndex], AlphaSecond);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
+                                                                             TempColourBufferB[TempColourBufferIndex], AlphaSecond);
                     TempColourBufferIndex++;
                     break;
                 case WATERLAYER_HIGHLIGHT:
@@ -1676,7 +1678,8 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(CalculatedCoorsX);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(CalculatedCoorsY);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(CalculatedCoorsZ + 0.1f);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor((uint8)(HighLight * HighLightAlpha), (uint8)(HighLight * HighLightAlpha), (uint8)(HighLight * HighLightAlpha), 255);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor((uint8)(HighLight * HighLightAlpha), (uint8)(HighLight * HighLightAlpha),
+                                                                             (uint8)(HighLight * HighLightAlpha), 255);
                     break;
             }
 
@@ -1758,21 +1761,24 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(X1);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(Y1);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(P1.m_Z + HeightOffset);
-    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor((uint8)(WaterColorDebug.red * Shading), (uint8)(WaterColorDebug.green * Shading), (uint8)(WaterColorDebug.blue * Shading), Alpha);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor((uint8)(WaterColorDebug.red * Shading), (uint8)(WaterColorDebug.green * Shading),
+                                                                 (uint8)(WaterColorDebug.blue * Shading), Alpha);
 
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(BaseTextureU + (X2 - X1) * DiffTexture);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(BaseTextureV + (Y2 - Y1) * DiffTexture);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(X2);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(Y2);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(P2.m_Z + HeightOffset);
-    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor((uint8)(WaterColorDebug.red * Shading), (uint8)(WaterColorDebug.green * Shading), (uint8)(WaterColorDebug.blue * Shading), Alpha);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor((uint8)(WaterColorDebug.red * Shading), (uint8)(WaterColorDebug.green * Shading),
+                                                                 (uint8)(WaterColorDebug.blue * Shading), Alpha);
 
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setU(BaseTextureU + (X3 - X1) * DiffTexture);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setV(BaseTextureV + (Y3 - Y1) * DiffTexture);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(X3);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(Y3);
     TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(P3.m_Z + HeightOffset);
-    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor((uint8)(WaterColorDebug.red * Shading), (uint8)(WaterColorDebug.green * Shading), (uint8)(WaterColorDebug.blue * Shading), Alpha);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor((uint8)(WaterColorDebug.red * Shading), (uint8)(WaterColorDebug.green * Shading),
+                                                                 (uint8)(WaterColorDebug.blue * Shading), Alpha);
 
     TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
     TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
@@ -1931,7 +1937,8 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(CalculatedCoorsX);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(CalculatedCoorsY);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(CalculatedCoorsZ);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor((uint8)(Shading * WaterColor.red), (uint8)(Shading * WaterColor.green), (uint8)(Shading * WaterColor.blue), AlphaMain);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor((uint8)(Shading * WaterColor.red), (uint8)(Shading * WaterColor.green),
+                                                                             (uint8)(Shading * WaterColor.blue), AlphaMain);
                     TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
                     TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
                     TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
@@ -1940,7 +1947,8 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
                 case WATERLAYER_SECOND:
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setU(BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.04f);
                     TempVertexBuffer.m_3d[TempBufferVerticesStored].setV(BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.04f);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex], TempColourBufferB[TempColourBufferIndex], AlphaSecond);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
+                                                                             TempColourBufferB[TempColourBufferIndex], AlphaSecond);
                     TempColourBufferIndex++;
                     break;
             }

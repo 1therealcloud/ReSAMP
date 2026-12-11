@@ -4594,7 +4594,6 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
     CVector PositionRelativeToCamera;
     float fDistanceFromCamera;
 
-
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
         return;
 
@@ -4771,7 +4770,6 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
 
     CVector PositionRelativeToCamera;
     float fDistanceFromCamera;
-
 
     if (m_DummyEngineBank == -1)
         return;

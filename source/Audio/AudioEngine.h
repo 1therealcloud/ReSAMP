@@ -1,13 +1,13 @@
 #pragma once
 
+#include "../Core/dma.h"
+#include "../Weapons/WeaponInfo.h"
 #include "AEBasicDefinitions.h"
+#include "AECollisionAudioEntity.h"
 #include "AEDoorAudioEntity.h"
 #include "AEFrontendAudioEntity.h"
 #include "AEPedSpeechAudioEntity.h"
 #include "AEScriptAudioEntity.h"
-#include "../Core/dma.h"
-#include "../Weapons/WeaponInfo.h"
-#include "AECollisionAudioEntity.h"
 #include "AEVehicleAudioEntity.h"
 #include "IOPAudioRPC.h"
 

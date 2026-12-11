@@ -24,13 +24,13 @@
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/HierarchyIds.h"
@@ -1693,8 +1693,8 @@ bool CTaskSimpleUseGun::SetPedPosition(CPed* pPed)
         {
             // the twin uzis' and tec9s' continuous fire takes turns between the hands, a shot each, where all came from
             // the right one; the twin pistols' and sawnoffs' fire has its own left hand's shot
-            bool bTwinContinuous = m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CONTINUOUSFIRE) &&
-                                   !pPed->m_nPedFlags.bLeftArmBlocked;
+            bool bTwinContinuous =
+                m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CONTINUOUSFIRE) && !pPed->m_nPedFlags.bLeftArmBlocked;
             int32 nAmmoInClip = pPed->GetWeapon()->m_nAmmoInClip;
             FireGun(pPed, bTwinContinuous && m_bLHandNext);
             if (bTwinContinuous && pPed->GetWeapon()->m_nAmmoInClip < nAmmoInClip)
@@ -2669,8 +2669,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* pPed, const int iPriority, cons
 {
     if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE &&
-            (!((const CEventDamage*)pEvent)->HasKilledPed()))
+        if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && (!((const CEventDamage*)pEvent)->HasKilledPed()))
             return false;
         m_nNextCommand = GCOMMAND_END_NOW;
         if (ManageAnim(pPed))

@@ -33,10 +33,8 @@
 #include "../platform/platform.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
-
 
 #include <math.h>
 #include <stdlib.h>
@@ -510,7 +508,8 @@ void CPed::CheckParachuteWeapon()
         pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
     CObject::CleanUpThisObject(pObject);
     if (pObject->GetRwObject())
-        FORLIST(lnk, ((rw::Clump*)pObject->m_pRwObject)->atomics) if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
+        FORLIST(lnk, ((rw::Clump*)pObject->m_pRwObject)->atomics)
+        if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
     pObject->m_nObjectFlags.bFadeOut = TRUE;
     pObject->CleanUpOldReference((CEntity**)&s->pChute);
     s->pChute = nullptr;
