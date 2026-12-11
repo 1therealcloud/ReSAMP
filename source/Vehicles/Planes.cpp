@@ -1188,8 +1188,9 @@ void CPlane::PreRender()
                 {
                     CMatrix nozzleMat = GetMatrix() * *(CMatrix*)(i == 0 ? pNozzleMat1 : pNozzleMat2);
                     CVector vecPos = nozzleMat * RT_HARRIER_NOZZLE_CENTRE[i] + vecJet * RT_HARRIER_LIGHT_BACK;
-                    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecPos, CVector(0.0f, 0.0f, 0.0f), RT_HARRIER_LIGHT_RANGE, RT_HARRIER_LIGHT_COLOUR[0] * fBrightness,
-                                           RT_HARRIER_LIGHT_COLOUR[1] * fBrightness, RT_HARRIER_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
+                    // the air glows round the nozzle, not under it where the light is
+                    RtShadowsAddLight(vecPos, RT_HARRIER_LIGHT_RANGE, RT_HARRIER_LIGHT_COLOUR[0] * fBrightness, RT_HARRIER_LIGHT_COLOUR[1] * fBrightness,
+                                      RT_HARRIER_LIGHT_COLOUR[2] * fBrightness, 0.0f, vecJet * -RT_HARRIER_LIGHT_BACK);
                 }
             }
         }
