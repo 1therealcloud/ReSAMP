@@ -3088,7 +3088,7 @@ void CStreaming::Init2()
     ms_memoryAvailable = GetStreamingBudget();
     desiredNumVehiclesLoaded = 22;
 
-    ms_rwObjectInstances.Init(1000);
+    ms_rwObjectInstances.Init(12000);
 
     ms_bIsInitialised = true;
 }
