@@ -251,10 +251,12 @@ public:
     {
         m_bJoyJustInitialised = false;
         MouseFoundInitSet = false;
+        InitialiseControllerActionNameArray();
         MakeControllerActionsBlank();
         InitDefaultControlConfiguration();
     }
     eJOY_BUTTONS GetJoyButtonJustDown();
+    void InitialiseControllerActionNameArray();
     void InitDefaultControlConfiguration();
     void InitDefaultControlConfigMouse(const CMouseControllerState& MouseSetUp, bool bMouseControls);
     void InitDefaultControlConfigJoyPad(uint32 NumButtons);
