@@ -148,6 +148,20 @@ void CRenderer::ConstructRenderList()
 
     ProcessLodRenderLists();
 
+    ms_cullStats.numLods = ms_nNoOfVisibleLods;
+    for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
+    {
+        CEntity* pEntity = ms_aVisibleEntityPtrs[i];
+        if (pEntity->GetIsTypeBuilding())
+            ms_cullStats.numBuildings++;
+        else if (pEntity->GetIsTypeObject())
+            ms_cullStats.numObjects++;
+        else if (pEntity->GetIsTypePed())
+            ms_cullStats.numPeds++;
+        else if (pEntity->GetIsTypeVehicle())
+            ms_cullStats.numVehicles++;
+    }
+
     CStreaming::StartRenderEntities();
 }
 
@@ -599,11 +613,15 @@ void CRenderer::AddEntityToRenderList(CEntity* pEntity, float dist)
     if (pEntity->m_nFlags.bDistanceFade)
     {
         if (CVisibilityPlugins::InsertEntityIntoSortedList(pEntity, dist))
+        {
+            ms_cullStats.numFading++;
             return;
+        }
     }
     else if (pEntity->m_nFlags.bDrawLast && CVisibilityPlugins::InsertEntityIntoSortedList(pEntity, dist))
     {
         pEntity->m_nFlags.bDistanceFade = false;
+        ms_cullStats.numFading++;
         return;
     }
 

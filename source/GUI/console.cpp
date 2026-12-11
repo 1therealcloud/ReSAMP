@@ -7,11 +7,15 @@
 #include "../Core/Renderer.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
+#include "../Core/zones.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
+#include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
@@ -1299,11 +1303,37 @@ static int Percent(int32 part, int32 total)
     return total ? (int)((int64)part * 100 / total) : 0;
 }
 
+// the streaming counters over the last second
+struct DebugRates
+{
+    uint64 time;
+    CStreaming::DebugStats last;
+    uint32 rwObjectsAdded;
+    uint32 rwObjectsRemoved;
+    uint32 rwObjectsEvicted;
+    uint32 modelsLoaded;
+};
+static DebugRates s_debugRates;
+
+static void UpdateDebugRates()
+{
+    const CStreaming::DebugStats& stats = CStreaming::GetDebugStats();
+    uint64 now = SDL_GetTicksNS();
+    if (now - s_debugRates.time < SDL_NS_PER_SECOND)
+        return;
+    s_debugRates.rwObjectsAdded = stats.numRwObjectsAdded - s_debugRates.last.numRwObjectsAdded;
+    s_debugRates.rwObjectsRemoved = stats.numRwObjectsRemoved - s_debugRates.last.numRwObjectsRemoved;
+    s_debugRates.rwObjectsEvicted = stats.numRwObjectsEvicted - s_debugRates.last.numRwObjectsEvicted;
+    s_debugRates.modelsLoaded = stats.numModelsLoaded - s_debugRates.last.numModelsLoaded;
+    s_debugRates.last = stats;
+    s_debugRates.time = now;
+}
+
 // where sampfuncs' debug mode put its lines
 static void DrawDebug(float k)
 {
     const int MB = 1024 * 1024;
-    char lines[11][160];
+    char lines[14][160];
     int numLines = 0;
 
     snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %.2f ms", GetFps(), GetFrameTime());
@@ -1313,23 +1343,32 @@ static void DrawDebug(float k)
     rw::uint64 vramUsed, vramBudget;
     rw::vk::getVideoMemory(&vramUsed, &vramBudget);
     snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb, vram: %d / %d mb", ram, (int)(vramUsed / MB), (int)(vramBudget / MB));
+    rw::vk::FrameStats frameStats;
+    rw::vk::getFrameStats(&frameStats);
+    snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline binds: %u", frameStats.numDraws, frameStats.numPipelineBinds);
 #else
     snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb", ram);
 #endif
-    snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d / %d mb", CStreaming::GetMemoryUsed() / MB, (int)(CStreaming::ms_memoryAvailable / MB));
+    UpdateDebugRates();
+    snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d / %d mb, requested %d (%d priority), loaded %u/s", CStreaming::GetMemoryUsed() / MB,
+             (int)(CStreaming::ms_memoryAvailable / MB), CStreaming::GetNumberModelsRequested(), CStreaming::GetNumberPriorityRequests(), s_debugRates.modelsLoaded);
+    snprintf(lines[numLines++], sizeof(lines[0]), "rw objects: %d / %d, created %u/s, deleted %u/s, evicted %u/s", CStreaming::GetDebugStats().numRwObjects,
+             MAX_RW_OBJECT_INSTANCES, s_debugRates.rwObjectsAdded, s_debugRates.rwObjectsRemoved, s_debugRates.rwObjectsEvicted);
 
     // the console draws before the pools exist
     if (CPools::ms_pPedPool)
     {
-        snprintf(lines[numLines++], sizeof(lines[0]), "peds: %d / %d, vehicles: %d / %d, objects: %d / %d", CPools::GetPedPool().GetNoOfUsedSpaces(), CPools::GetPedPool().GetSize(),
-                 CPools::GetVehiclePool().GetNoOfUsedSpaces(), CPools::GetVehiclePool().GetSize(), CPools::GetObjectPool().GetNoOfUsedSpaces(), CPools::GetObjectPool().GetSize());
+        snprintf(lines[numLines++], sizeof(lines[0]), "peds: %d / %d, vehicles: %d / %d, objects: %d / %d", CPools::GetPedPool().GetNoOfUsedSpaces(),
+                 CPools::GetPedPool().GetSize(), CPools::GetVehiclePool().GetNoOfUsedSpaces(), CPools::GetVehiclePool().GetSize(), CPools::GetObjectPool().GetNoOfUsedSpaces(),
+                 CPools::GetObjectPool().GetSize());
     }
 
     const CRenderer::CullStats& cull = CRenderer::GetCullStats();
     int32 numCulled = cull.numFrustum + cull.numOccluded;
     snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%)", numCulled, cull.numTested,
              Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested));
-    snprintf(lines[numLines++], sizeof(lines[0]), "entities: %d scanned, %d drawn", cull.numScanned, CRenderer::GetNoOfVisibleEntities());
+    snprintf(lines[numLines++], sizeof(lines[0]), "entities: %d scanned, %d drawn: %d buildings, %d lods, %d objects, %d peds, %d vehicles, %d fading", cull.numScanned,
+             CRenderer::GetNoOfVisibleEntities(), cull.numBuildings, cull.numLods, cull.numObjects, cull.numPeds, cull.numVehicles, cull.numFading);
 
     CVector camPos = TheCamera.GetPosition();
     CVector camFront = TheCamera.GetForward();
@@ -1341,8 +1380,23 @@ static void DrawDebug(float k)
                  pPlayer->GetAreaCode());
     }
     rw::Camera* rwCamera = TheCamera;
-    snprintf(lines[numLines++], sizeof(lines[0]), "clip: %.2f - %.1f, weather %d / %d, %02d:%02d", rwCamera ? rwCamera->nearPlane : 0.0f, rwCamera ? rwCamera->farPlane : 0.0f,
-             CWeather::OldWeatherType, CWeather::NewWeatherType, CClock::ms_nGameClockHours, CClock::ms_nGameClockMinutes);
+    snprintf(lines[numLines++], sizeof(lines[0]), "clip: %.2f - %.1f, fog %.1f, weather %d / %d (%.2f), %02d:%02d", rwCamera ? rwCamera->nearPlane : 0.0f,
+             rwCamera ? rwCamera->farPlane : 0.0f, CTimeCycle::GetFogStart(), CWeather::OldWeatherType, CWeather::NewWeatherType, CWeather::InterpolationValue,
+             CClock::ms_nGameClockHours, CClock::ms_nGameClockMinutes);
+    // the zones load with the map
+    if (CPools::ms_pPedPool)
+    {
+        CZone* pZone = CTheZones::FindSmallestZoneForPosition(&camPos, false);
+        // the label isn't terminated when it takes all 8 chars
+        char label[sizeof(pZone->TextLabel) + 1] = "-";
+        if (pZone)
+        {
+            memcpy(label, &pZone->TextLabel, sizeof(pZone->TextLabel));
+            label[sizeof(pZone->TextLabel)] = 0;
+        }
+        snprintf(lines[numLines++], sizeof(lines[0]), "zone: %s (%s), attributes 0x%x, tunnel 0x%x, mirror %d", pZone ? GxtCharToAscii((char*)pZone->GetTranslatedName(), 0) : "-",
+                 label, CCullZones::CurrentFlags_Camera, CCullZones::FindTunnelAttributesForCoors(camPos), CMirrors::TypeOfMirror);
+    }
 
     ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(ImGui::GetIO().DisplaySize.y - 450.0f * k));
     for (int i = 0; i < numLines; i++)

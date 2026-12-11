@@ -94,6 +94,7 @@ bool CStreaming::ms_bLoadingBigModel;
 CStreamingFile CStreaming::ms_files[STREAMING_MAX_IMAGES];
 CDirectory* CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity*> CStreaming::ms_rwObjectInstances;
+CStreaming::DebugStats CStreaming::ms_debugStats;
 static rw::StreamMemory gStreamingStream;
 static int32 gGta3ImageIndex;
 static int32 gGtaIntImageIndex;
@@ -912,6 +913,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
     if (pHasLoaded->GetStatus() != STRINFO_LOADING_LARGEFILE)
     {
         pHasLoaded->SetStatus(STRINFO_LOADED);
+        ms_debugStats.numModelsLoaded++;
         ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
     }
 
@@ -943,6 +945,7 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 
     ms_aInfoForModel[index].SetStatus(STRINFO_LOADED);
     ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
+    ms_debugStats.numModelsLoaded++;
 
     if (!rt)
     {
@@ -1559,11 +1562,17 @@ CLink<CEntity*>* CStreaming::AddEntity(CEntity* pEntity)
             if (!pLastLink->item->m_nFlags.bImBeingRendered && !pLastLink->item->m_nFlags.bStreamingDontDelete)
             {
                 pLastLink->item->DeleteRwObject();
+                ms_debugStats.numRwObjectsEvicted++;
                 break;
             }
             pLastLink = pLastLink->GetPrevious();
         }
         pLink = ms_rwObjectInstances.Insert(pEntity);
+    }
+    if (pLink)
+    {
+        ms_debugStats.numRwObjects++;
+        ms_debugStats.numRwObjectsAdded++;
     }
     return pLink;
 }
@@ -1590,6 +1599,8 @@ void CStreaming::RemoveEntity(CLink<CEntity*>* pLink)
         if (pLink == pCurrentRenderLink)
             pCurrentRenderLink = pCurrentRenderLink->GetPrevious();
         ms_rwObjectInstances.Remove(pLink);
+        ms_debugStats.numRwObjects--;
+        ms_debugStats.numRwObjectsRemoved++;
     }
 }
 

@@ -8,6 +8,8 @@ class CEntity;
 class CPtrList;
 // .img files streamed from; was 8, too few for sa-mp's extra images plus player.img
 #define STREAMING_MAX_IMAGES 16
+// entities with an rw object at once, past it the least recently drawn loses its own
+#define MAX_RW_OBJECT_INSTANCES 12000
 
 struct CStreamingFile;
 class CStreamingInfo;
@@ -196,6 +198,10 @@ public:
     {
         return ms_numModelsRequested;
     }
+    static int32 GetNumberPriorityRequests()
+    {
+        return ms_numPriorityRequests;
+    }
     static void ClearFlagForAll(uint32 flag);
     static bool IsVeryBusy();
     static void DeleteAllRwObjects();
@@ -290,6 +296,19 @@ public:
     static void StartRenderEntities();
     static void RemoveEntity(CLink<CEntity*>* pLink);
     static bool DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreFlags);
+    // since the start, for the debug overlay's rates
+    struct DebugStats
+    {
+        int32 numRwObjects;
+        uint32 numRwObjectsAdded;
+        uint32 numRwObjectsRemoved;
+        uint32 numRwObjectsEvicted;
+        uint32 numModelsLoaded;
+    };
+    static const DebugStats& GetDebugStats()
+    {
+        return ms_debugStats;
+    }
     static bool Save();
     static bool Load();
     static uint32 ms_memoryAvailable;
@@ -347,6 +366,7 @@ private:
     static bool ms_bLoadingBigModel;
     static CDirectory* ms_pExtraObjectsDir;
     static CLinkList<CEntity*> ms_rwObjectInstances;
+    static DebugStats ms_debugStats;
     static CStreamingFile ms_files[STREAMING_MAX_IMAGES];
 
 public:

@@ -36,6 +36,13 @@ public:
         int32 numTested;
         int32 numFrustum;
         int32 numOccluded;
+        // the render list by type, the lods apart, and what went to the sorted list to fade
+        int32 numBuildings;
+        int32 numLods;
+        int32 numObjects;
+        int32 numPeds;
+        int32 numVehicles;
+        int32 numFading;
     };
     static const CullStats& GetCullStats()
     {
