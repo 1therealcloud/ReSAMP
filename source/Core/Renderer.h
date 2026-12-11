@@ -29,6 +29,23 @@ protected:
     static float ms_lodDistScale;
 
 public:
+    // the last render list's culling: the entities tested against the frustum and the occluders, and what each culled
+    struct CullStats
+    {
+        int32 numScanned;
+        int32 numTested;
+        int32 numFrustum;
+        int32 numOccluded;
+    };
+    static const CullStats& GetCullStats()
+    {
+        return ms_cullStats;
+    }
+    static int32 GetNoOfVisibleEntities()
+    {
+        return ms_nNoOfVisibleEntities + ms_nNoOfVisibleLods;
+    }
+
     static void SetLodDistanceScale(float scale)
     {
         ms_lodDistScale = scale;
@@ -48,6 +65,9 @@ protected:
     static CEntity* ms_aVisibleSuperLodPtrs[MAX_VISIBLE_SUPERLOD_PTRS];
     static CEntity* ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
     static bool m_loadingPriority;
+    static CullStats ms_cullStats;
+    // off the screen or behind an occluder, counted
+    static bool IsEntityCulled(CEntity* pEntity);
 
 protected:
     static bool ms_bInTheSky;

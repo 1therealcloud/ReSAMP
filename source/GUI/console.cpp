@@ -1,8 +1,14 @@
 // sampfuncs' console on imgui: its window, its commands, its options in console.ini and its log
 #include "console.h"
 
+#include "../Core/Pools.h"
+#include "../Core/Renderer.h"
 #include "../Core/Timer.h"
 #include "../ModLoader/ModLoaderIni.h"
+#include "../Objects/Object.h"
+#include "../Peds/PlayerPed.h"
+#include "../Renderer/Streaming.h"
+#include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
 #include "DXUT/fontface.h"
@@ -77,6 +83,7 @@ enum : uint32
     COLOUR_SCROLL_ACTIVE = 0xff4e4e4e,
     COLOUR_OWNED_COMMAND = 0xff9cb2d8,
     COLOUR_MACRO = 0xffb9d99d,
+    COLOUR_DEBUG = 0xffdddddd,
     COLOUR_FPS = 0xc8ffd23f,
 };
 
@@ -127,6 +134,7 @@ static const struct
     {"window-mode-topmost", "Window topmost", false},
     {"window-mode-no-border", "Window mode without titlebar", false},
     {"fps", "Show fps counter", false},
+    {"debug-mode", "Debug mode", false},
 };
 
 static const char* const aRectKeys[4] = {"x", "y", "width", "height"};
@@ -650,6 +658,15 @@ static int GetFps()
     return (int)SDL_roundf((float)(s_frameTimes.size() - 1) * SDL_NS_PER_SECOND / (float)elapsed);
 }
 
+// a frame's milliseconds over the same frames
+static float GetFrameTime()
+{
+    if (s_frameTimes.size() < 2)
+        return CTimer::game_FPS > 0.0f ? 1000.0f / CTimer::game_FPS : 0.0f;
+    uint64 elapsed = s_frameTimes.back() - s_frameTimes.front();
+    return (float)elapsed / SDL_NS_PER_MS / (float)(s_frameTimes.size() - 1);
+}
+
 static void CmdClear(const char* params)
 {
     Clear();
@@ -660,6 +677,13 @@ static void CmdFps(const char* params)
     bool bFps = !CConsole::GetOption(CONSOLE_FPS);
     CConsole::SetOption(CONSOLE_FPS, bFps);
     CConsole::Print(bFps ? "fps counter enabled." : "fps counter disabled.");
+}
+
+static void CmdDebug(const char* params)
+{
+    bool bDebug = !CConsole::GetOption(CONSOLE_DEBUG);
+    CConsole::SetOption(CONSOLE_DEBUG, bDebug);
+    CConsole::Print(bDebug ? "debug enabled" : "debug disabled");
 }
 
 static void CmdGetFps(const char* params)
@@ -753,6 +777,7 @@ void CConsole::Init()
     ::AddCommand("clear", "clear console output", CmdClear, true);
     ::AddCommand("fps", "toggle fps indicator", CmdFps, true);
     ::AddCommand("getfps", "print current fps to console output", CmdGetFps, true);
+    ::AddCommand("debug", "toggle debug mode", CmdDebug, true);
 }
 
 void CConsole::Start()
@@ -823,7 +848,7 @@ bool CConsole::IsToggleKey(int scancode)
 
 bool CConsole::HasOverlay()
 {
-    return s_aOptions[CONSOLE_FPS];
+    return s_aOptions[CONSOLE_FPS] || s_aOptions[CONSOLE_DEBUG];
 }
 
 // drawing
@@ -1240,15 +1265,11 @@ static void DrawOptions(ImVec2 consolePos, ImVec2 consoleSize, float k)
 }
 
 // sampfuncs' font has its glyphs outlined, and a shadow of them
-static void DrawFps(float k)
+static void DrawOutlinedText(ImVec2 pos, uint32 colour, const char* text, float k)
 {
-    char text[16];
-    snprintf(text, sizeof(text), "%d", GetFps());
     ImDrawList* drawList = ImGui::GetForegroundDrawList();
     float offset = SDL_max(1.0f, SDL_roundf(k));
-    ImVec2 size = ImGui::CalcTextSize(text);
-    ImVec2 pos(SDL_roundf(ImGui::GetIO().DisplaySize.x - size.x - 4.0f * k), SDL_roundf(2.0f * k));
-    ImU32 black = Argb(COLOUR_FPS & 0xff000000);
+    ImU32 black = Argb(colour & 0xff000000);
     // the shadow first, a step down and right, then the outline
     for (int pass = 1; pass >= 0; pass--)
     {
@@ -1258,7 +1279,60 @@ static void DrawFps(float k)
                 if (x || y || pass == 1)
                     drawList->AddText(ImVec2(at.x + x * offset, at.y + y * offset), black, text);
     }
-    drawList->AddText(pos, Argb(COLOUR_FPS), text);
+    drawList->AddText(pos, Argb(colour), text);
+}
+
+static void DrawFps(float k)
+{
+    char text[16];
+    snprintf(text, sizeof(text), "%d", GetFps());
+    ImVec2 size = ImGui::CalcTextSize(text);
+    DrawOutlinedText(ImVec2(SDL_roundf(ImGui::GetIO().DisplaySize.x - size.x - 4.0f * k), SDL_roundf(2.0f * k)), COLOUR_FPS, text, k);
+}
+
+static int Percent(int32 part, int32 total)
+{
+    return total ? (int)((int64)part * 100 / total) : 0;
+}
+
+// where sampfuncs' debug mode put its lines
+static void DrawDebug(float k)
+{
+    const int MB = 1024 * 1024;
+    char lines[8][160];
+    int numLines = 0;
+
+    snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %.2f ms", GetFps(), GetFrameTime());
+
+    int ram = (int)(GetProcessMemoryUsage() / MB);
+#ifdef RW_VULKAN
+    rw::uint64 vramUsed, vramBudget;
+    rw::vk::getVideoMemory(&vramUsed, &vramBudget);
+    snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb, vram: %d / %d mb", ram, (int)(vramUsed / MB), (int)(vramBudget / MB));
+#else
+    snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb", ram);
+#endif
+    snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d / %d mb", CStreaming::GetMemoryUsed() / MB, (int)(CStreaming::ms_memoryAvailable / MB));
+
+    // the console draws before the pools exist
+    if (CPools::ms_pPedPool)
+    {
+        snprintf(lines[numLines++], sizeof(lines[0]), "peds: %d / %d, vehicles: %d / %d, objects: %d / %d", CPools::GetPedPool().GetNoOfUsedSpaces(), CPools::GetPedPool().GetSize(),
+                 CPools::GetVehiclePool().GetNoOfUsedSpaces(), CPools::GetVehiclePool().GetSize(), CPools::GetObjectPool().GetNoOfUsedSpaces(), CPools::GetObjectPool().GetSize());
+    }
+
+    const CRenderer::CullStats& cull = CRenderer::GetCullStats();
+    int32 numCulled = cull.numFrustum + cull.numOccluded;
+    snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%)", numCulled, cull.numTested,
+             Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested));
+    snprintf(lines[numLines++], sizeof(lines[0]), "entities: %d scanned, %d drawn", cull.numScanned, CRenderer::GetNoOfVisibleEntities());
+
+    ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(ImGui::GetIO().DisplaySize.y - 450.0f * k));
+    for (int i = 0; i < numLines; i++)
+    {
+        DrawOutlinedText(pos, COLOUR_DEBUG, lines[i], k);
+        pos.y += ImGui::GetFontSize();
+    }
 }
 
 static void DrawWindow(float k)
@@ -1425,7 +1499,7 @@ static void DrawWindow(float k)
 
 void CConsole::Draw(float fFontSize)
 {
-    if (!s_bOpen && !s_aOptions[CONSOLE_FPS])
+    if (!s_bOpen && !CConsole::HasOverlay())
     {
         s_frameTimes.clear();
         return;
@@ -1445,6 +1519,12 @@ void CConsole::Draw(float fFontSize)
     {
         ImGui::PushFont(s_pFpsFont, SDL_roundf(CONSOLE_FPS_FONT_SIZE * k));
         DrawFps(k);
+        ImGui::PopFont();
+    }
+    if (s_aOptions[CONSOLE_DEBUG])
+    {
+        ImGui::PushFont(s_pFpsFont, SDL_roundf(CONSOLE_FPS_FONT_SIZE * k));
+        DrawDebug(k);
         ImGui::PopFont();
     }
 }

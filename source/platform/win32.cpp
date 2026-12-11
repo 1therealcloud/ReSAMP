@@ -606,6 +606,14 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     return s_previousFilter ? s_previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
 }
 
+size_t GetProcessMemoryUsage()
+{
+    PROCESS_MEMORY_COUNTERS counters = {};
+    if (!GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)))
+        return 0;
+    return counters.WorkingSetSize;
+}
+
 void InstallCrashHandler(const char* path)
 {
     if (!path || s_crashPath[0])

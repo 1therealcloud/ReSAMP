@@ -12,6 +12,7 @@ enum eConsoleOption
     CONSOLE_WINDOW_TOPMOST,   // windowed on top of the others
     CONSOLE_WINDOW_NO_BORDER, // windowed without the frame
     CONSOLE_FPS,              // the fps counter in the corner
+    CONSOLE_DEBUG,            // the debug overlay: frame times, memory, pools, culling
     NUM_CONSOLE_OPTIONS
 };
 

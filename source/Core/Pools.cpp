@@ -57,18 +57,31 @@ void CPools::ShutDown()
     printf("Shutdown pool started\n");
 
     delete ms_pPtrNodeSingleLinkPool;
+    ms_pPtrNodeSingleLinkPool = NULL;
     delete ms_pPtrNodeDoubleLinkPool;
+    ms_pPtrNodeDoubleLinkPool = NULL;
     delete ms_pEntryInfoNodePool;
+    ms_pEntryInfoNodePool = NULL;
     delete ms_pPedPool;
+    ms_pPedPool = NULL;
     delete ms_pVehiclePool;
+    ms_pVehiclePool = NULL;
     delete ms_pBuildingPool;
+    ms_pBuildingPool = NULL;
     delete ms_pObjectPool;
+    ms_pObjectPool = NULL;
     delete ms_pDummyPool;
+    ms_pDummyPool = NULL;
     delete ms_pColModelPool;
+    ms_pColModelPool = NULL;
     delete ms_pTaskPool;
+    ms_pTaskPool = NULL;
     delete ms_pEventPool;
+    ms_pEventPool = NULL;
     delete ms_pPointRoutePool;
+    ms_pPointRoutePool = NULL;
     delete ms_pPedIntelligencePool;
+    ms_pPedIntelligencePool = NULL;
 
     printf("Shutdown pool done\n");
 }

@@ -68,6 +68,7 @@ int32 CRenderer::ms_nNoOfVisibleEntities;
 int32 CRenderer::ms_nNoOfVisibleLods;
 int32 CRenderer::ms_nNoOfInVisibleEntities;
 int32 CRenderer::ms_nNoOfVisibleSuperLods;
+CRenderer::CullStats CRenderer::ms_cullStats;
 CEntity* CRenderer::ms_aVisibleEntityPtrs[MAX_VISIBLE_ENTITY_PTRS];
 CEntity* CRenderer::ms_aVisibleLodPtrs[MAX_VISIBLE_LOD_PTRS];
 CEntity* CRenderer::ms_aVisibleSuperLodPtrs[MAX_VISIBLE_SUPERLOD_PTRS];
@@ -135,6 +136,7 @@ void CRenderer::ConstructRenderList()
     ms_nNoOfVisibleEntities = 0;
     ms_nNoOfVisibleLods = 0;
     ms_nNoOfInVisibleEntities = 0;
+    ms_cullStats = CullStats();
 
     ms_vecCameraPosition = TheCamera.GetPosition();
     ms_fCameraHeading = TheCamera.GetHeading();
@@ -617,6 +619,22 @@ void CRenderer::AddEntityToRenderList(CEntity* pEntity, float dist)
     }
 }
 
+bool CRenderer::IsEntityCulled(CEntity* pEntity)
+{
+    ms_cullStats.numTested++;
+    if (!pEntity->GetIsOnScreen())
+    {
+        ms_cullStats.numFrustum++;
+        return true;
+    }
+    if (pEntity->IsEntityOccluded())
+    {
+        ms_cullStats.numOccluded++;
+        return true;
+    }
+    return false;
+}
+
 CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity* pEntity, CBaseModelInfo* pModelInfo, float dist, bool doStream)
 {
     rw::Object* pRwObject = pModelInfo->GetRwObject();
@@ -659,7 +677,7 @@ CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity* pEntity,
         }
         if (!pEntity->m_nFlags.bIsVisible)
             return ENTITY_INVISIBLE;
-        if (pEntity->GetIsOnScreen() && !pEntity->IsEntityOccluded())
+        if (!IsEntityCulled(pEntity))
         {
             if (pModelInfo->GetAlpha() != 255)
                 pEntity->m_nFlags.bDistanceFade = true;
@@ -699,7 +717,7 @@ CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity* pEntity,
         }
         if (!pEntity->m_nFlags.bIsVisible)
             return ENTITY_INVISIBLE;
-        else if (pEntity->GetIsOnScreen() && !pEntity->IsEntityOccluded())
+        else if (!IsEntityCulled(pEntity))
         {
             pEntity->m_nFlags.bDistanceFade = true;
             if (pEntity->GetLod() && pEntity->GetLod()->GetNumLodChildren() > 1)
@@ -777,7 +795,7 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity* pEntity, fl
                 return ENTITY_INVISIBLE;
             if (!pEntity->IsInCurrentArea() && pEntity->GetIsTypeVehicle())
                 return ENTITY_INVISIBLE;
-            if (!pEntity->GetIsOnScreen() || pEntity->IsEntityOccluded())
+            if (IsEntityCulled(pEntity))
                 return ENTITY_OFFSCREEN;
             if (pEntity->m_nFlags.bDrawLast)
             {
@@ -813,7 +831,7 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity* pEntity, fl
             return ENTITY_INVISIBLE;
         if (!pEntity->m_nFlags.bIsVisible && !(CMirrors::TypeOfMirror != CMirrors::MIRTYPE_NONE && pEntity->GetModelIndex() == 0))
             return ENTITY_INVISIBLE;
-        if (!pEntity->GetIsOnScreen() || pEntity->IsEntityOccluded())
+        if (IsEntityCulled(pEntity))
             return ENTITY_OFFSCREEN;
         if (pEntity->m_nFlags.bDrawLast)
         {
@@ -876,7 +894,7 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity* pEntit
     }
     else if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (pEntity->IsVisible() && !pEntity->IsEntityOccluded())
+        if (pEntity->GetRwObject() && pEntity->m_nFlags.bIsVisible && !IsEntityCulled(pEntity))
             return ENTITY_VISIBLE;
         return ENTITY_INVISIBLE;
     }
@@ -984,6 +1002,7 @@ void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
                 pEntity->SetScanCode(CWorld::GetCurrentScanCode());
                 pEntity->m_nFlags.bOffscreen = false;
 
+                ms_cullStats.numScanned++;
                 visState = SetupEntityVisibility(pEntity, distance);
                 switch (visState)
                 {
@@ -1072,6 +1091,7 @@ void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
                 continue;
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
+            ms_cullStats.numScanned++;
             visState = SetupBigBuildingVisibility(pEntity, distance);
 
             switch (visState)

@@ -156,6 +156,8 @@ bool IsMemoryReadable(const void* memory, size_t size);
 // sampfuncs' exception handler: a crash appends its cause, the registers, the stack and the modules to path, then
 // goes on as it would have (windows' error reporting, the signal's default). Not on every platform
 void InstallCrashHandler(const char* path);
+// the process's memory in ram, in bytes, 0 where it isn't known
+size_t GetProcessMemoryUsage();
 // windows' OutputDebugString: proc gets each string, then the debugger does as it would have. NULL stops it, not on
 // every platform
 typedef void (*DebugOutputProc)(const char* text, size_t length);
