@@ -59,6 +59,7 @@
 #include "Camera.h"
 #include "Debug.h"
 #include "Game.h"
+#include "Main.h"
 #include "Pad.h"
 #include "Renderer.h"
 #include "TimeCycle.h"
@@ -68,6 +69,7 @@
 #include "ropes.h"
 #include "user.h"
 
+#include <SDL3/SDL_timer.h>
 #include <tracy/Tracy.hpp>
 
 #include <stdio.h>
@@ -174,6 +176,14 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
     return true;
 }
 
+static FrameTimings s_frameTimings;
+static uint64 s_netTime;
+
+const FrameTimings& GetFrameTimings()
+{
+    return s_frameTimings;
+}
+
 void DoRWStuffEndOfFrame()
 {
     CDebug::DebugDisplayTextBuffer();
@@ -183,7 +193,9 @@ void DoRWStuffEndOfFrame()
     Scene.camera->endUpdate();
 
     // sa-mp's Present hook, so the menu's frames run it too
+    uint64 netStart = SDL_GetTicksNS();
     NetGameProcessFrame();
+    s_netTime = SDL_GetTicksNS() - netStart;
 
     RsCameraShowRaster(Scene.camera);
     FrameMark;
@@ -557,6 +569,8 @@ void Idle(void* param)
 {
     // deviation: no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
 
+    uint64 frameStart = SDL_GetTicksNS();
+
 #ifdef RW_VULKAN
     // nvidia reflex: the frame's markers, the device marks its submit and present
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_START);
@@ -591,6 +605,8 @@ void Idle(void* param)
 
     if (param == NULL)
         return;
+
+    uint64 updated = SDL_GetTicksNS();
 
 #ifdef RW_VULKAN
     // from here the frame is built and recorded, the present thread submits it
@@ -682,6 +698,8 @@ void Idle(void* param)
             return;
     }
 
+    uint64 rendered = SDL_GetTicksNS();
+
     drawMenu();
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
@@ -692,7 +710,15 @@ void Idle(void* param)
     // samp: the gui overlay of its d3d9 present hook, over the fade
     GuiRender();
 
+    uint64 drawn = SDL_GetTicksNS();
     DoRWStuffEndOfFrame();
+    uint64 frameEnd = SDL_GetTicksNS();
+
+    s_frameTimings.update = updated - frameStart;
+    s_frameTimings.scene = rendered - updated;
+    s_frameTimings.ui = drawn - rendered;
+    s_frameTimings.net = s_netTime;
+    s_frameTimings.present = frameEnd - drawn - s_netTime;
 }
 
 RsEventStatus AppEventHandler(RsEvent event, void* param)

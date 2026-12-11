@@ -308,6 +308,8 @@ public:
     void CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
     void CancelSoundsInBankSlot(int16 BankSlotID, bool Forget);
     void CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, bool Forget);
+    // the sounds in use, those of them playing on a channel and the channels, for the debug overlay
+    void GetDebugStats(int32* pNumSounds, int32* pNumPlaying, int32* pNumChannels);
 };
 
 extern CAESoundManager AESoundManager;

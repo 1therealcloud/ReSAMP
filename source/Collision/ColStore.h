@@ -49,6 +49,8 @@ public:
         return NUM_COL_SLOTS;
     }
     static int32 AddColSlot(const char* pName);
+    // the slots and those in memory, for the debug overlay
+    static void GetNumLoaded(int32* pNumSlots, int32* pNumLoaded);
     static void RemoveColSlot(int32 index);
     static bool IsValidSlot(int32 index)
     {

@@ -7,6 +7,13 @@
 #include "ModelInfo.h"
 #include "TimeModelInfo.h"
 
+#include <unordered_map>
+
+#include <string>
+
+// the models' names by their keys, which is all the game keeps of them, for the debug overlay
+static std::unordered_map<uint32, std::string> s_modelNames;
+
 CBaseModelInfo::CBaseModelInfo() : m_numRefs(0), m_txdIndex(-1) {}
 
 void CBaseModelInfo::Init()
@@ -162,4 +169,16 @@ void CBaseModelInfo::GetOriginalImage(uint8 (&image)[0x20]) const
     memcpy(image + 0x14, &dwColModel, 4);
     memcpy(image + 0x18, &m_lodDistance, 4);
     memcpy(image + 0x1c, &dwRwObject, 4);
+}
+
+void CBaseModelInfo::SetModelName(const char* pName)
+{
+    m_hashKey = CKeyGen::GetUppercaseKey(pName);
+    s_modelNames[m_hashKey] = pName;
+}
+
+const char* CBaseModelInfo::GetModelName()
+{
+    auto it = s_modelNames.find(m_hashKey);
+    return it != s_modelNames.end() ? it->second.c_str() : NULL;
 }

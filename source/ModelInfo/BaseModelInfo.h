@@ -80,6 +80,7 @@ public:
     {
         return m_hashKey;
     }
+    // the name the model was defined with, NULL for none
     const char* GetModelName();
     // the 0x20 bytes as gta_sa.exe lays them out (32-bit pointers), for sa-mp's ClientCheck
     void GetOriginalImage(uint8 (&image)[0x20]) const;
@@ -263,10 +264,7 @@ public:
     {
         return -1;
     }
-    void SetModelName(const char* pName)
-    {
-        m_hashKey = CKeyGen::GetUppercaseKey(pName);
-    }
+    void SetModelName(const char* pName);
     bool IsVisibleFromDistance(float dist)
     {
         return m_lodDistance * TheCamera.LODDistMultiplier > dist;

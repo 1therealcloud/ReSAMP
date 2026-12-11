@@ -36,6 +36,11 @@ public:
     // engine notification, CPickups slot index that the local player collected
     void PickedUp(int iEnginePickupIndex);
 
+    int GetCount()
+    {
+        return m_iPickupCount;
+    }
+
 private:
     int GetNumberFromEnginePickupIndex(int iEnginePickupIndex);
     void SendWeaponNotification(int iPickup);

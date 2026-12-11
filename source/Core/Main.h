@@ -11,3 +11,14 @@ void DoRWStuffEndOfFrame();
 void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName);
 void RenderScene();
 void InitialiseGame();
+
+// the last game frame's phases, in nanoseconds
+struct FrameTimings
+{
+    uint64 update;  // the world and the audio
+    uint64 scene;   // the render lists and the 3d
+    uint64 ui;      // the menu, the fade and the gui
+    uint64 net;     // sa-mp's frame
+    uint64 present; // the rest of the frame's end
+};
+const FrameTimings& GetFrameTimings();

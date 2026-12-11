@@ -64,6 +64,8 @@ public:
     static void RemoveRef(int32 index);
     static void RemoveRefWithoutDelete(int32 index);
     static int32 GetNumRefs(int32 index);
+    // the dictionaries in memory, for the debug overlay
+    static int32 GetNumLoaded();
     static int32 GetSpecialTxdSlot(int32 index);
     static rw::Texture* TxdStoreFindCB(const char* pTexname);
 

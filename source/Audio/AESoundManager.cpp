@@ -992,3 +992,19 @@ void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntit
         }
     }
 }
+
+void CAESoundManager::GetDebugStats(int32* pNumSounds, int32* pNumPlaying, int32* pNumChannels)
+{
+    *pNumSounds = 0;
+    *pNumPlaying = 0;
+    for (int i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    {
+        const CAESound& sound = m_VirtuallyPlayingSoundList[i];
+        if (!sound.m_bCurrentlyInUse)
+            continue;
+        (*pNumSounds)++;
+        if (sound.m_bPhysicallyPlaying)
+            (*pNumPlaying)++;
+    }
+    *pNumChannels = m_AllocatedPhysicalChannels;
+}

@@ -339,3 +339,15 @@ rw::Texture* CTxdStore::TxdStoreFindCB(const char* pTexname)
 
     return NULL;
 }
+
+int32 CTxdStore::GetNumLoaded()
+{
+    int32 numLoaded = 0;
+    for (int32 i = 0; i < ms_pTxdPool->GetSize(); i++)
+    {
+        TxdDef* pDef = ms_pTxdPool->GetSlot(i);
+        if (pDef && pDef->pTxd)
+            numLoaded++;
+    }
+    return numLoaded;
+}

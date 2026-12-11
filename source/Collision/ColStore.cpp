@@ -425,3 +425,18 @@ void CColStore::BoundingBoxesPostProcess()
         }
     }
 }
+
+void CColStore::GetNumLoaded(int32* pNumSlots, int32* pNumLoaded)
+{
+    *pNumSlots = 0;
+    *pNumLoaded = 0;
+    for (int32 i = 0; i < ms_nNumSlots; i++)
+    {
+        ColDef* pDef = ms_pColPool->GetSlot(i);
+        if (!pDef)
+            continue;
+        (*pNumSlots)++;
+        if (pDef->loaded)
+            (*pNumLoaded)++;
+    }
+}
