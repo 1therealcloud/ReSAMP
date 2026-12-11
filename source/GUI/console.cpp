@@ -1,13 +1,17 @@
 // sampfuncs' console on imgui: its window, its commands, its options in console.ini and its log
 #include "console.h"
 
+#include "../Core/Camera.h"
+#include "../Core/Clock.h"
 #include "../Core/Pools.h"
 #include "../Core/Renderer.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
@@ -1299,7 +1303,7 @@ static int Percent(int32 part, int32 total)
 static void DrawDebug(float k)
 {
     const int MB = 1024 * 1024;
-    char lines[8][160];
+    char lines[11][160];
     int numLines = 0;
 
     snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %.2f ms", GetFps(), GetFrameTime());
@@ -1326,6 +1330,19 @@ static void DrawDebug(float k)
     snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%)", numCulled, cull.numTested,
              Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested));
     snprintf(lines[numLines++], sizeof(lines[0]), "entities: %d scanned, %d drawn", cull.numScanned, CRenderer::GetNoOfVisibleEntities());
+
+    CVector camPos = TheCamera.GetPosition();
+    CVector camFront = TheCamera.GetForward();
+    snprintf(lines[numLines++], sizeof(lines[0]), "camera: %.1f %.1f %.1f, front %.2f %.2f %.2f", camPos.x, camPos.y, camPos.z, camFront.x, camFront.y, camFront.z);
+    if (CPlayerPed* pPlayer = FindPlayerPed())
+    {
+        const CVector& playerPos = pPlayer->GetPosition();
+        snprintf(lines[numLines++], sizeof(lines[0]), "player: %.2f %.2f %.2f, heading %.1f, interior %d", playerPos.x, playerPos.y, playerPos.z, RADTODEG(pPlayer->GetHeading()),
+                 pPlayer->GetAreaCode());
+    }
+    rw::Camera* rwCamera = TheCamera;
+    snprintf(lines[numLines++], sizeof(lines[0]), "clip: %.2f - %.1f, weather %d / %d, %02d:%02d", rwCamera ? rwCamera->nearPlane : 0.0f, rwCamera ? rwCamera->farPlane : 0.0f,
+             CWeather::OldWeatherType, CWeather::NewWeatherType, CClock::ms_nGameClockHours, CClock::ms_nGameClockMinutes);
 
     ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(ImGui::GetIO().DisplaySize.y - 450.0f * k));
     for (int i = 0; i < numLines; i++)
