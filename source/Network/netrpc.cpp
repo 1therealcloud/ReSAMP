@@ -42,9 +42,18 @@
 #include <assert.h>
 #include <string.h>
 
-// SrvNetStats history, read by the gui's net stats page
-uint8 g_SrvNetStats[0x128];
-static_assert(sizeof(g_SrvNetStats) == 0x128, "SrvNetStats is read raw");
+// the server's statistics, read raw
+static RakNetStatisticsStruct s_srvNetStats;
+static uint32 s_srvNetStatsSerial;
+static uint32 s_srvNetStatsTick;
+static_assert(sizeof(RakNetStatisticsStruct) == 0x128, "SrvNetStats is read raw");
+
+const RakNetStatisticsStruct& NetGetServerStats(uint32* serial, uint32* tick)
+{
+    *serial = s_srvNetStatsSerial;
+    *tick = s_srvNetStatsTick;
+    return s_srvNetStats;
+}
 
 // as sa-mp's CGame::SetWorldWeather: a running clock only gets the forced type and blends to it
 static void SetWorldWeather(uint8 byteWeather)
@@ -958,7 +967,12 @@ static void ScrServerQuit(RPCParameters* p)
 static void SrvNetStats(RPCParameters* p)
 {
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
-    bs.Read((char*)g_SrvNetStats, sizeof(g_SrvNetStats));
+    RakNetStatisticsStruct stats;
+    if (!bs.Read((char*)&stats, sizeof(stats)))
+        return;
+    s_srvNetStats = stats;
+    s_srvNetStatsSerial++;
+    s_srvNetStatsTick = TickCount();
 }
 
 static void ScrSetCheckpoint(RPCParameters* p)

@@ -1395,6 +1395,15 @@ bool NetGetStatsHeader(char* buffer, int size)
 }
 
 // raknet's own counters at sa-mp's verbosity
+bool NetRequestServerStats()
+{
+    RakClientInterface* pRak = pNetGame ? pNetGame->GetRakClient() : nullptr;
+    if (!pRak || !pRak->IsConnected() || pNetGame->GetGameState() != GAMESTATE_CONNECTED)
+        return false;
+    RakNet::BitStream bs;
+    return pRak->RPC(&RPC_SrvNetStats, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+}
+
 void NetGetStatisticsString(char* buffer, int size)
 {
     if (size <= 0)

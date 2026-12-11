@@ -250,6 +250,11 @@ void NetGameShutdown();
 // raknet statistics text for the gui's net stats window
 bool NetGetStatsHeader(char* buffer, int size);
 void NetGetStatisticsString(char* buffer, int size);
+// the server's raknet statistics (SrvNetStats) for the gui's server stats window: asked for, then the last
+// ones with how many came since the start and the tick the last came at
+struct RakNetStatisticsStruct;
+bool NetRequestServerStats();
+const RakNetStatisticsStruct& NetGetServerStats(uint32* serial, uint32* tick);
 
 // shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)
 void NetReadNormQuat(RakNet::BitStream* bs, CGameQuaternion* q);

@@ -315,18 +315,19 @@ static void GuiDrawOverlay()
         ClientDrawDebugLabels();
 
         // the scoreboard, or the stats while F5 or F10 is held, is all that gets drawn
-        if (pScoreBoard->m_bToggle)
+        const bool bScoreBoard = pScoreBoard->m_bToggle;
+        pNetStats->m_bVisible = !bScoreBoard && AsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+        pSvrNetStats->SetVisible(!bScoreBoard && !pNetStats->m_bVisible && AsyncKeyState(VK_F10));
+        if (bScoreBoard)
         {
             pScoreBoard->Draw();
             return;
         }
-        pNetStats->m_bVisible = AsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
         if (pNetStats->m_bVisible)
         {
             pNetStats->Draw();
             return;
         }
-        pSvrNetStats->m_bVisible = AsyncKeyState(VK_F10) != 0;
         if (pSvrNetStats->m_bVisible)
         {
             pSvrNetStats->Draw();

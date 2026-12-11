@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../Core/dma.h"
+
 class CNetStats
 {
 public:
@@ -9,14 +11,27 @@ public:
     void Draw();
 };
 
-// sa-mp's server stats window (f10), which draws nothing
+// the server's stats (f10): nothing until the server answers, then its last ones, forgotten on close
 class CSvrNetStats
 {
 public:
     bool m_bVisible;
 
     CSvrNetStats();
+    // asks the server on open
+    void SetVisible(bool bVisible);
     void Draw();
+
+private:
+    // the server's stats up to it came before the window opened
+    uint32 m_dwOpenSerial;
+    uint32 m_dwLastSerial;
+    uint32 m_dwLastRequest;
+    uint32 m_dwLastBytesSent;
+    uint32 m_dwLastBytesReceived;
+    uint32 m_dwLastTick;
+    uint32 m_dwDownload;
+    uint32 m_dwUpload;
 };
 
 extern CNetStats* pNetStats;
