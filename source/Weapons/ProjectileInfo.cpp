@@ -241,9 +241,8 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
     }
 
     {
-        // original bug: tests the slot before the bound, so a full table reads gaProjectileInfo[MAX_PROJECTILES]
         int32 i = 0;
-        while (gaProjectileInfo[i].m_bProjectileActive && i < MAX_PROJECTILES)
+        while (i < MAX_PROJECTILES && gaProjectileInfo[i].m_bProjectileActive)
         {
             i++;
         }
@@ -512,7 +511,10 @@ void CProjectileInfo::Update()
                     // player has no detonator left its time is cleared, so it's updated as a plain projectile again
                     if (pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
                     {
-                        if (pProjInfo->m_pEntProjectileOwner->GetIsTypePed() && ((CPed*)pProjInfo->m_pEntProjectileOwner)->IsPlayer())
+                        // sa-mp: the owner's ped goes when its player quits or streams out, nobody sets it off then
+                        if (!pProjInfo->m_pEntProjectileOwner)
+                            pProjInfo->m_fTimeExpires = 0;
+                        else if (pProjInfo->m_pEntProjectileOwner->GetIsTypePed() && ((CPed*)pProjInfo->m_pEntProjectileOwner)->IsPlayer())
                         {
                             CPed* pDetonatorPed = (CPed*)pProjInfo->m_pEntProjectileOwner;
 

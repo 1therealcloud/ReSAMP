@@ -243,9 +243,8 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
     bool bFoundGround;
     float WaterZ;
 
-    // original bug: tests the slot before the bound, so a full table reads gaExplosion[MAX_EXPLOSIONS]
     int32 I = 0;
-    while (gaExplosion[I].m_cExplosionActive && I < MAX_EXPLOSIONS)
+    while (I < MAX_EXPLOSIONS && gaExplosion[I].m_cExplosionActive)
     {
         I++;
     }
