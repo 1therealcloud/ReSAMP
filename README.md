@@ -1,0 +1,105 @@
+# ReSAMP
+
+![](docs/images/samp.svg)
+
+ReSAMP is a project that builds GTA San Andreas from source with the SA-MP 0.3.7-R5 client built directly into the engine: no hooks, no address patches, no loaders.\
+It ships as a single native executable for Windows (x64, x86) and Linux (x64), rendering through librw on Vulkan 1.3 or OpenGL 3.3
+
+The single-player game was cut out, and sa-mp's client was ported into
+the engine in its place.
+
+The repository has no game files: you need your own GTA San Andreas 1.0 and SA-MP 0.3.7-R5's client files.
+
+Goals: cross-platform, fixes and improvements, a base for modding and scripts.
+
+## Status
+
+The multiplayer is complete (0.3.7-R5).\
+Scripts and plugins made for the original
+(CLEO, SAMPFUNCS, `.asi`, MoonLoader) don't load:\
+they patch and hook the 32-bit `gta_sa.exe` and `samp.dll`, which
+aren't here.
+
+## Changes
+
+- Single player removed entirely.
+- Linux and Windows, 32-bit and 64-bit builds.
+- Vulkan 1.3 or OpenGL 3.3, on librw.
+- Most high frame rate bugs fixed: the game logic runs at any frame rate as it does at 30 fps.
+- Aspect ratios from 4:3 to 32:9 in the settings (like exdisp.asi), the HUD isn't stretched.
+- Collision reworked and optimised (a triangle BVH for col models, a finer ped grid, SSE sphere tests, cached bounds).
+- Sound on miniaudio instead of DirectSound and BASS, server audio streams on libcurl.
+- All text in UTF-8, converted where it enters and leaves the network.
+- Frame limiter at the monitor's refresh rate, `/fpslimit` up to 1000.
+- Proper windowed mode: `-w` starts in a window, alt+tab no longer gives a black screen.
+- F7 hides the chat, then the HUD too.
+- Sky fix (skygrad).
+- Mod Loader built in, reading the `modloader` folder.
+- A SAMPFUNCS-like console and a debug overlay.
+
+## Graphics
+
+Everything is optional and off by default. The settings menu opens on F11.
+
+- Hardware ray tracing (ray queries) on Vulkan: shadows, reflections, lights and ambient occlusion.
+- Soft ray traced shadows with temporal accumulation.
+- SSAO and GTAO: ambient occlusion without ray tracing.
+- SSR: reflections without ray tracing.
+- Volumetric clouds and their shadows.
+- God rays, volumetric light from street lamps and headlights.
+- Wet surfaces, puddles and rain splashes.
+- Tessellation of vehicles and peds.
+- Texture variation without repeats, from SkyGFX (needs `models/texdb.txt`).
+- RealSkybox (by JuniorDjjr), adapted.
+- SkyGFX's wind plugin for models.
+- NVIDIA Reflex.
+- FSR upscaling and frame generation on Vulkan: build with `-DLIBRW_AMD_FSR=ON` (off by default).
+
+## Building
+
+CMake with presets: `windows-x64`, `windows-x86` and `linux`.
+
+```sh
+git clone --recursive https://github.com/1therealcloud/ReSAMP
+cd ReSAMP
+cmake --preset windows-x64          # or windows-x86, linux
+cmake --build build/cmake/windows-x64 --config Release
+```
+
+`-DGTA_RENDERER=VULKAN` picks Vulkan (the default is `GL3`). The executable goes to
+`build/binaries/<arch>[-vulkan]/<config>/`. `GTA_GAME_DIR` and `GTA_DEBUG_ARGS` set the debugger's working folder and
+command line; `-DGTA_TRACY=ON` builds with the Tracy profiler.
+
+CI builds Windows x64 and Linux x64 and publishes a nightly release from `master`.
+
+## Running
+
+Put the executable in your GTA San Andreas folder together with SA-MP's client files.
+
+Windows: launching via samp.exe\
+On Windows you can also start the game with ReSAMP's own samp.exe launcher.
+
+| Argument | |
+|---|---|
+| `-c` | start the multiplayer |
+| `-h` | server host |
+| `-p` | server port |
+| `-n` | nickname |
+| `-z` | server password |
+| `-w` | start windowed |
+
+Without arguments an empty game starts, with no server. To connect:
+
+```sh
+./gta_sa.exe -c -h 127.0.0.1 -p 7777 -n Player
+```
+
+## Authors
+
+Cloud and Claude.
+
+## Thanks
+
+Almamu and the gtasa-pc-matching contributors, aap for librw, librwgta and SkyGFX, JuniorDjjr for RealSkybox and
+SkyGFX Extended, LINK/2012 for Mod Loader, Silent for SilentPatch, the re3 and reVC teams, the SA-MP and open.mp
+teams.
