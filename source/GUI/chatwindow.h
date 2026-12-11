@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 
@@ -35,8 +36,8 @@ public:
     {
         time_t timestamp;
         // utf-8, the lengths above are in characters
-        char prefix[24 * PLAT_UTF8_MAX_CHAR + 2];
-        char text[MAX_MESSAGE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
+        char prefix[24 * UTF8_MAX_CHAR + 2];
+        char text[MAX_MESSAGE_LENGTH * UTF8_MAX_CHAR + 1];
         int type;
         uint32 textColor, prefixColor;
     };
@@ -48,7 +49,7 @@ public:
     bool m_bHudHidden;
     bool m_bTimestamps;
     bool m_bDoesLogExist;
-    char m_szLogPath[PLAT_MAX_PATH];
+    char m_szLogPath[GAME_MAX_PATH];
     CDXUTDialog* m_pGameUi;
     CDXUTScrollBar* m_pScrollbar;
     uint32 m_textColor, m_infoColor, m_debugColor;

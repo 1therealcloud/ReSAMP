@@ -405,9 +405,8 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     config.playback.format = ma_format_f32;
     config.playback.channels = 2;
     config.sampleRate = sampleRate;
-    // deviation: directsound mixed in audiodg, this mixes in the game's process, which runs pinned to one busy core
-    // (osw's affinity), so its thread joins mmcss' games task and keeps 3 periods of 20 ms (miniaudio's 10 ms
-    // underruns there)
+    // deviation: directsound mixed in audiodg, this mixes in the game's busy process, so its thread joins mmcss'
+    // games task and keeps 3 periods of 20 ms (miniaudio's 10 ms underruns there)
     config.periodSizeInMilliseconds = 20;
     config.periods = 3;
     config.wasapi.usage = ma_wasapi_usage_games;

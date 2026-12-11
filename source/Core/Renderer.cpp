@@ -47,7 +47,7 @@ struct EntityInfo
     float dist;
 };
 
-#include "../win/osw.h"
+#include "../app/app.h"
 
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
 #define LOD_RENDER_LIST_START 3

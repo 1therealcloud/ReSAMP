@@ -94,7 +94,7 @@ bool CModLoaderIni::Load(const char* pPath)
     m_bBom = false;
     m_pNewLine = "\r\n";
 
-    FILE* pFile = PlatFOpen(pPath, "rb");
+    FILE* pFile = GameFOpen(pPath, "rb");
     if (!pFile)
         return false;
 
@@ -143,7 +143,7 @@ bool CModLoaderIni::Save(const char* pPath) const
         data += m_pNewLine;
     }
 
-    FILE* pFile = PlatFOpen(pPath, "wb");
+    FILE* pFile = GameFOpen(pPath, "wb");
     if (!pFile)
         return false;
     bool written = fwrite(data.data(), 1, data.size(), pFile) == data.size();

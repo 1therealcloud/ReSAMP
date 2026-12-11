@@ -46,7 +46,7 @@ public:
 private:
     ConfigEntry m_entries[MAX_ENTRIES];
     bool m_occupied[MAX_ENTRIES];
-    char m_filename[PLAT_MAX_PATH];
+    char m_filename[GAME_MAX_PATH];
     int m_upperBound;
     bool m_loading, m_saveDeferred;
 

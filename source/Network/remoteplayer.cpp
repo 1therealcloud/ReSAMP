@@ -146,7 +146,7 @@ void CRemotePlayer::SetState(uint8 byteState)
     if (byteState == m_byteState)
         return;
     if (byteState == PLAYER_STATE_DRIVER || byteState == PLAYER_STATE_PASSENGER)
-        m_dwWaitForEntryExitAnims = PlatGetTickCount();
+        m_dwWaitForEntryExitAnims = TickCount();
     // sa-mp's ChangeState: car jacked when going from on foot to driving the local player's car
     if (byteState == PLAYER_STATE_DRIVER && m_byteState == PLAYER_STATE_ONFOOT && pNetGame)
     {
@@ -184,7 +184,7 @@ void CRemotePlayer::Process()
         return;
 
     CNetVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     int iElapsed = (int)(dwNow - m_dwLastRecvTick);
 
     // sa-mp: the driver of an rc vehicle is taken out of the world, put back once out of it
@@ -660,7 +660,7 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
     m_fReportedHealth = pData->byteHealth;
     m_fReportedArmour = pData->byteArmour;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = PlatGetTickCount();
+    m_dwLastRecvTick = TickCount();
     // sa-mp: on foot while still in a car, not entering or leaving it, warps out where the ped stands
     if (m_pPlayerPed && m_pPlayerPed->IsInVehicle() && m_byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE && m_byteSpecialAction != SPECIAL_ACTION_EXIT_VEHICLE &&
         !m_pPlayerPed->HasLeaveCarTask())
@@ -679,7 +679,7 @@ void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime)
     m_fReportedArmour = pData->bytePlayerArmour;
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = PlatGetTickCount();
+    m_dwLastRecvTick = TickCount();
     SetState(PLAYER_STATE_DRIVER);
 }
 
@@ -692,7 +692,7 @@ void CRemotePlayer::StorePassengerSyncData(PASSENGER_SYNC_DATA* pData)
     m_fReportedArmour = pData->bytePlayerArmour;
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = PlatGetTickCount();
+    m_dwLastRecvTick = TickCount();
     SetState(PLAYER_STATE_PASSENGER);
 }
 
@@ -909,7 +909,7 @@ bool CRemotePlayer::Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRot
     }
     m_vecOnFootTargetPos = *vecPos;
     m_fReportedHealth = 100.0f;
-    m_dwLastRecvTick = PlatGetTickCount();
+    m_dwLastRecvTick = TickCount();
     m_byteState = PLAYER_STATE_SPAWNED;
     return true;
 }
@@ -949,7 +949,7 @@ void CRemotePlayer::EnterVehicle(uint16 wVehicleID, bool bPassenger)
         return;
     ClearSyncedKeys();
     m_pPlayerPed->EnterVehicle(pVehicle, bPassenger);
-    m_dwWaitForEntryExitAnims = PlatGetTickCount();
+    m_dwWaitForEntryExitAnims = TickCount();
 }
 
 void CRemotePlayer::ExitVehicle()
@@ -958,7 +958,7 @@ void CRemotePlayer::ExitVehicle()
         return;
     ClearSyncedKeys();
     m_pPlayerPed->ExitVehicle();
-    m_dwWaitForEntryExitAnims = PlatGetTickCount();
+    m_dwWaitForEntryExitAnims = TickCount();
 }
 
 void CRemotePlayer::Say(const char* szText)

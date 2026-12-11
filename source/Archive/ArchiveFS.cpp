@@ -192,7 +192,7 @@ void CArchiveFS::LoadEntries()
 
     delete[] pbSignature;
 
-    PlatDebugOutput(bVerified ? "ArchiveFS: RSA ok\n" : "ArchiveFS: RSA INVALID\n");
+    DebugOutput(bVerified ? "ArchiveFS: RSA ok\n" : "ArchiveFS: RSA INVALID\n");
 
     // Set the obfuscation decoding mask based on the bVerified value
     m_dwObfsMask = (DWORD)(-(INT)bVerified); // if its 1 (true), then 0xffffffff, else 0.
@@ -320,7 +320,7 @@ AFS_FILE_INDEX CArchiveFS::GetFileIndex(const char* szFileName)
     {
         CHAR szDebugMsg[1024];
         snprintf(szDebugMsg, sizeof(szDebugMsg), "ArchiveFS: Requested file: %s...\n", szFileNameLC);
-        PlatDebugOutput(szDebugMsg);
+        DebugOutput(szDebugMsg);
     }
 #endif
 

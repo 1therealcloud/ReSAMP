@@ -5,7 +5,7 @@
 
 #include <stdint.h>
 
-// deviation: directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (osw.cpp)
+// deviation: directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (app/input.cpp)
 struct JoyState
 {
     int32_t lX;

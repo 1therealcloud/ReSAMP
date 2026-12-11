@@ -7,7 +7,7 @@
 #include <string.h>
 
 // InitUserDirectories
-#include "../win/osw.h"
+#include "../app/app.h"
 
 uint32 CFileMgr::ms_layerStart;
 int32 CFileMgr::ms_dualLayer;
@@ -16,7 +16,7 @@ char CFileMgr::ms_dirName[128];
 
 void CFileMgr::Initialise()
 {
-    PlatGetCurrentDirectory(ms_rootDirName, 128);
+    GetWorkingDirectory(ms_rootDirName, 128);
     strcat(ms_rootDirName, "\\");
 }
 
@@ -35,7 +35,7 @@ void CFileMgr::ChangeDir(const char* pDirName)
             strcat(ms_dirName, "\\");
     }
 
-    PlatSetCurrentDirectory(ms_dirName);
+    SetWorkingDirectory(ms_dirName);
 }
 
 void CFileMgr::SetDir(const char* pDirName)
@@ -48,13 +48,13 @@ void CFileMgr::SetDir(const char* pDirName)
             strcat(ms_dirName, "\\");
     }
 
-    PlatSetCurrentDirectory(ms_dirName);
+    SetWorkingDirectory(ms_dirName);
 }
 
 void CFileMgr::SetDirMyDocuments()
 {
     strcpy(ms_dirName, InitUserDirectories());
-    PlatSetCurrentDirectory(ms_dirName);
+    SetWorkingDirectory(ms_dirName);
 }
 
 int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString)
@@ -82,7 +82,7 @@ int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize
 
 s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString)
 {
-    // deviation: off windows the game's backslashed, any-case names are looked up (PlatFOpen)
+    // deviation: off windows the game's backslashed, any-case names are looked up (GameFOpen)
     // sa-mp: samp.saa's file first, as its hooked CreateFileA served the game's fopen
     return (s_native)ArchiveFOpen(pFilename, pReadString);
 }

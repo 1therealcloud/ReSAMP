@@ -218,7 +218,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
             if (lsn < 0)
             {
                 snprintf(szMsg, sizeof(szMsg), "streaming: can't open image %s\n", pImageName);
-                PlatDebugOutput(szMsg);
+                DebugOutput(szMsg);
                 return 0;
             }
             strcpy(ms_files[i].m_name, pImageName);
@@ -228,7 +228,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
         }
     }
     snprintf(szMsg, sizeof(szMsg), "streaming: no image slot left for %s\n", pImageName);
-    PlatDebugOutput(szMsg);
+    DebugOutput(szMsg);
     return 0;
 }
 

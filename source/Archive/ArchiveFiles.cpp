@@ -18,7 +18,7 @@ bool ArchiveLoad()
     if (g_pArchive)
         return true;
 
-    PlatDebugOutput("Loading Archive\n");
+    DebugOutput("Loading Archive\n");
 
     // deviation: from the working directory, the game's folder, as the original's load (it worked out samp.dll's
     // folder and then didn't use it)
@@ -117,15 +117,15 @@ FILE* ArchiveFOpen(const char* path, const char* mode)
 {
     // mod loader: priority is disk, then the archive, then mods, so a mod's file wins over both
     if (const char* modPath = CModFiles::ResolveOpen(path, mode))
-        return PlatFOpen(modPath, mode);
+        return GameFOpen(modPath, mode);
     if (ArchiveIsReadMode(mode))
     {
         DWORD dwSize;
         const BYTE* pbData = ArchiveGetFile(path, &dwSize);
         if (pbData)
-            return PlatFMemOpen(pbData, dwSize, !strchr(mode, 'b'));
+            return MemFOpen(pbData, dwSize, !strchr(mode, 'b'));
     }
-    return PlatFOpen(path, mode);
+    return GameFOpen(path, mode);
 }
 
 SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode)
@@ -140,6 +140,6 @@ SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode)
         if (pbData)
             return SDL_IOFromConstMem(pbData, dwSize);
     }
-    char resolved[PLAT_MAX_RESOLVED_PATH];
-    return SDL_IOFromFile(PlatResolvePath(path, resolved, sizeof(resolved)), mode);
+    char resolved[MAX_RESOLVED_PATH];
+    return SDL_IOFromFile(ResolveGamePath(path, resolved, sizeof(resolved)), mode);
 }

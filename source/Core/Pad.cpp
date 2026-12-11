@@ -10,8 +10,8 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
+#include "../app/app.h"
 #include "../skeleton/skeleton.h"
-#include "../win/win.h"
 #include "Camera.h"
 #include "Timer.h"
 #include "controllerconfig.h"
@@ -34,7 +34,6 @@ CMouseControllerState CPad::OldMouseControllerState;
 CPad Pads[MAX_PADS];
 
 // IsForeground, isCurrentModeFullscreen, DInput_InitMouseDevice, DInput8_GetMouseState and CapturePad
-#include "../win/osw.h"
 
 #include <string.h>
 

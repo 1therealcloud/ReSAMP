@@ -596,7 +596,7 @@ void CAEMP3BankLoader::ReloadModBanks()
             CModLoader::Log("audio: the bank reads didn't end, the waves take a restart");
             return;
         }
-        PlatSleep(1);
+        SDL_Delay(1);
     }
 
     std::vector<bool> changed;

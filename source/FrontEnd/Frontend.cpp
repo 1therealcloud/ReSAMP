@@ -1,9 +1,7 @@
 #include "Frontend.h"
 
-#include "../Core/Pad.h"
-#include "../Network/nethooks.h"
-#include "../Text/text.h"
 #include "../Audio/AEAudioUtility.h"
+#include "../Audio/AEUserRadioTrackManager.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/RadioStations.h"
@@ -11,6 +9,9 @@
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
+#include "../Core/Main.h"
+#include "../Core/Pad.h"
+#include "../Core/Renderer.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
@@ -20,6 +21,9 @@
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
+#include "../ModLoader/ModLoaderMenu.h"
+#include "../Network/gangzonepool.h"
+#include "../Network/nethooks.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Streaming.h"
@@ -29,26 +33,20 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
+#include "../Text/messages.h"
+#include "../Text/text.h"
+#include "../Vehicles/Vehicle.h"
+#include "../app/app.h"
+#include "../platform/wintypes.h"
+#include "../skeleton/skeleton.h"
 #include "Menus.h"
 #include "Radar.h"
 #include "hud.h"
 #include "hud_colour.h"
 #include "menusystem.h"
-#include "../Core/Main.h"
-#include "../Core/Renderer.h"
-#include "../Text/messages.h"
-#include "../Vehicles/Vehicle.h"
-#include "../platform/wintypes.h"
-#include "../win/osw.h"
-#include "../skeleton/skeleton.h"
-#include "../win/osw.h"
 
 #include <stdio.h>
 #include <string.h>
-
-#include "../Audio/AEUserRadioTrackManager.h"
-#include "../Network/gangzonepool.h"
-#include "../ModLoader/ModLoaderMenu.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
 #endif
@@ -997,7 +995,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     }
                     else
 #endif
-                    if (m_PrefsAntiAliasingDisp > 1)
+                        if (m_PrefsAntiAliasingDisp > 1)
                     {
                         sprintf(pStr, "%d", m_PrefsAntiAliasingDisp - 1);
                         AsciiToGxtChar(pStr, PrintString);
@@ -1061,8 +1059,8 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                                 ArrowPosition = ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX) + ScreenSizeX(MENU_ARROW_GAP);
                                 break;
                             default:
-                                ArrowPosition = ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX) - ScreenSizeX(MENU_ARROW_GAP) -
-                                                CFont::GetStringWidth(pMainString, true) / 2;
+                                ArrowPosition =
+                                    ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX) - ScreenSizeX(MENU_ARROW_GAP) - CFont::GetStringWidth(pMainString, true) / 2;
                                 break;
                         }
                     }
@@ -1518,7 +1516,8 @@ void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMe
             CurrentOption++;
             if (CurrentOption >= NUM_MENU_ENTRIES || aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_NONE)
                 CurrentOption = aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE ? 1 : 0;
-        } while (IsOptionSkipped(CurrentOption));
+        }
+        while (IsOptionSkipped(CurrentOption));
     }
 
     if (GetNumberOfMenuOptions() > 1 && GoUpMenu)
@@ -1539,7 +1538,8 @@ void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMe
                 while (CurrentOption < NUM_MENU_ENTRIES - 1 && aScreens[CurrentScreen].m_aEntries[CurrentOption + 1].m_nAction != MENUOPT_NONE)
                     CurrentOption++;
             }
-        } while (IsOptionSkipped(CurrentOption));
+        }
+        while (IsOptionSkipped(CurrentOption));
     }
 
     if (EnterMenuOption)
@@ -2243,7 +2243,7 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                 {
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
                     m_field30 = CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, "FEP_OPT", StretchX(77.0f), StretchY(250.0f), StretchX(100.0f), 2, true, true, true);
-                    CMenuSystem::InsertMenu(m_field30, 0, NULL, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5", NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+                    CMenuSystem::InsertItems(m_field30, 0, NULL, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5", NULL, NULL, NULL, NULL, NULL, NULL, NULL);
                     if (m_field45[0])
                         strcpy(BlipText[0], "FEM_ON");
                     else
@@ -2264,7 +2264,7 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                         strcpy(BlipText[4], "FEM_ON");
                     else
                         strcpy(BlipText[4], "FEM_OFF");
-                    CMenuSystem::InsertMenu(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3], BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+                    CMenuSystem::InsertItems(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3], BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
                 }
                 if (m_field30 >= 0)
                 {
@@ -2292,7 +2292,7 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                             strcpy(BlipText[4], "FEM_ON");
                         else
                             strcpy(BlipText[4], "FEM_OFF");
-                        CMenuSystem::InsertMenu(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3], BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+                        CMenuSystem::InsertItems(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3], BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
                         if (CMenuSystem::CheckForSelected(m_field30) == NUM_MAP_LEGEND_GROUPS - 1)
                             CMenuSystem::SetActiveMenuItem(m_field30, 0);
                         else

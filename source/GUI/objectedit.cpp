@@ -21,7 +21,7 @@
 #include <string.h>
 
 CObjectSelection* pObjectSelection;
-#include "../win/osw.h"
+#include "../app/app.h"
 
 CObjectEdit* pObjectEdit;
 
@@ -239,8 +239,7 @@ void CObjectSelection::Process()
 
 CObjectEdit::CObjectEdit() :
     m_nButtonW(0), m_nButtonH(0), m_nTarget(OBJECT_EDIT_NONE), m_nMode(0), m_bEditing(FALSE), m_bControlsVisible(FALSE), m_wObjectId(INVALID_OBJECT_ID), m_iAttachedSlot(0),
-    m_bPlayerObject(FALSE), m_dwLastTick(PlatGetTickCount()), m_bShowScale(FALSE), m_bDragging(FALSE), m_nHovered(OBJECT_EDIT_CTRL_NONE), m_pSmallFont(nullptr),
-    m_pLargeFont(nullptr)
+    m_bPlayerObject(FALSE), m_dwLastTick(TickCount()), m_bShowScale(FALSE), m_bDragging(FALSE), m_nHovered(OBJECT_EDIT_CTRL_NONE), m_pSmallFont(nullptr), m_pLargeFont(nullptr)
 {
     memset(m_rcButtons, 0, sizeof(m_rcButtons));
     memset(m_fRotation, 0, sizeof(m_fRotation));
@@ -458,7 +457,7 @@ void CObjectEdit::TryChangeProcessType()
 void CObjectEdit::ResetMousePos()
 {
     int width = 0, height = 0;
-    SDL_GetWindowSize(OswGetWindow(), &width, &height);
+    SDL_GetWindowSize(gWindow, &width, &height);
     m_ptDragAnchor.x = width / 2;
     m_ptDragAnchor.y = height / 2;
     SDL_WarpMouseGlobal((float)m_ptDragAnchor.x, (float)m_ptDragAnchor.y);
@@ -545,9 +544,9 @@ void CObjectEdit::SendEditEndNotification(int status)
     CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
     if (!object || !pNetGame->GetRakClient())
         return;
-    if (status == 2 && (LONG)(PlatGetTickCount() - m_dwLastTick) < 250)
+    if (status == 2 && (LONG)(TickCount() - m_dwLastTick) < 250)
         return;
-    m_dwLastTick = PlatGetTickCount();
+    m_dwLastTick = TickCount();
     CVector position = object->GetPosition();
     RakNet::BitStream bs;
     bs.Write(m_bPlayerObject != FALSE);
@@ -582,7 +581,7 @@ bool CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bEditing)
         return FALSE;
-    SDL_Window* window = OswGetWindow();
+    SDL_Window* window = gWindow;
     int windowX = 0, windowY = 0;
     SDL_GetWindowPosition(window, &windowX, &windowY);
     if (message == WM_LBUTTONDOWN)
@@ -596,7 +595,7 @@ bool CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
             m_ptDragStart.y -= windowY;
             SDL_CaptureMouse(true);
             // samp hides the windows cursor here, the game keeps it hidden
-            OswReleaseMouse();
+            ReleaseMouse();
             return TRUE;
         }
     }

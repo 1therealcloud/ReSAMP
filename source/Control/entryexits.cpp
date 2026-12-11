@@ -48,7 +48,7 @@
 #include "../Vehicles/handlingMgr.h"
 
 // PC_Scratch
-#include "../win/osw.h"
+#include "../app/app.h"
 
 CEntryExit* CEntryExit::ms_spawnPoint;
 CEntity* CEntryExit::ms_pDoor;

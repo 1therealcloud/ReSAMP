@@ -626,7 +626,7 @@ void CAEAudioUtility::StaticInitialise()
         m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
     }
 
-    Frequency = PlatGetPerformanceFrequency();
+    Frequency = SDL_GetPerformanceFrequency();
     StartTimeInMilliseconds = 0;
     StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
 }

@@ -6,7 +6,7 @@
 #include "../Effects/fx.h"
 
 // gGameState
-#include "../win/osw.h"
+#include "../app/app.h"
 #include "handy.h"
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;

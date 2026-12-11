@@ -47,7 +47,7 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
-#include "../win/osw.h"
+#include "../app/app.h"
 #include "Debug.h"
 #include "Directory.h"
 #include "Entity.h"

@@ -93,7 +93,7 @@ static uint32 SectorsFor(uint32 bytes)
 
 static uint32 GetFileSize(const std::string& absPath)
 {
-    FILE* file = PlatFOpen(absPath.c_str(), "rb");
+    FILE* file = GameFOpen(absPath.c_str(), "rb");
     if (!file)
         return 0;
     long size = 0;

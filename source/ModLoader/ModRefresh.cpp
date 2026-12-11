@@ -66,7 +66,7 @@ enum eWatchPath
 } // namespace
 
 static std::thread s_watcher;
-static PlatDirectoryWatcher* s_pWatcher;
+static DirectoryWatcher* s_pWatcher;
 // the watcher's: a burst of changes ended, and whether it had a modloader.ini or a .profiles one
 static std::atomic<bool> s_bChangesReady;
 static std::atomic<bool> s_bConfigChanged;
@@ -162,10 +162,10 @@ static bool IsOwnWrite(const std::string& root, const std::string& relPath)
         own = it->second;
     }
 
-    std::string path = root + PLAT_PATH_SEPARATOR_STRING + relPath;
-    std::replace(path.begin(), path.end(), '/', PLAT_PATH_SEPARATOR);
+    std::string path = root + PATH_SEPARATOR_STRING + relPath;
+    std::replace(path.begin(), path.end(), '/', PATH_SEPARATOR);
     CWatchStamp now;
-    return PlatGetFileInfo(path.c_str(), &now.size, &now.writeTime) && now.size == own.size && now.writeTime == own.writeTime;
+    return GetFileInfo(path.c_str(), &now.size, &now.writeTime) && now.size == own.size && now.writeTime == own.writeTime;
 }
 
 // the burst ended: the refresh is asked for, unless all of it was the mod loader's own writes. They're looked at now,
@@ -183,7 +183,7 @@ static void TakeBurst(const std::string& root, CWatchBurst& burst)
     burst = CWatchBurst();
 }
 
-static void WatcherThread(PlatDirectoryWatcher* pWatcher, std::string root)
+static void WatcherThread(DirectoryWatcher* pWatcher, std::string root)
 {
     SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
 
@@ -196,7 +196,7 @@ static void WatcherThread(PlatDirectoryWatcher* pWatcher, std::string root)
         int32 timeout = -1;
         if (bPending)
         {
-            uint64 quiet = PlatGetTicks() - lastChange;
+            uint64 quiet = SDL_GetTicks() - lastChange;
             if (quiet >= WATCH_QUIET_TIME)
             {
                 TakeBurst(root, burst);
@@ -206,10 +206,10 @@ static void WatcherThread(PlatDirectoryWatcher* pWatcher, std::string root)
             timeout = (int32)(WATCH_QUIET_TIME - quiet);
         }
 
-        ePlatWatchResult result = PlatWaitDirectoryWatcher(pWatcher, timeout, OnWatchedChange, &burst);
-        if (result == PLAT_WATCH_STOPPED)
+        eWatchResult result = WaitDirectoryWatcher(pWatcher, timeout, OnWatchedChange, &burst);
+        if (result == WATCH_STOPPED)
             break;
-        if (result == PLAT_WATCH_FAILED)
+        if (result == WATCH_FAILED)
         {
             // the folder went or can't be watched: what came is taken now
             if (bPending || burst.bNew)
@@ -221,7 +221,7 @@ static void WatcherThread(PlatDirectoryWatcher* pWatcher, std::string root)
         {
             burst.bNew = false;
             bPending = true;
-            lastChange = PlatGetTicks();
+            lastChange = SDL_GetTicks();
         }
     }
 }
@@ -238,7 +238,7 @@ void CModLoader::UpdateWatcher()
         return;
     }
 
-    s_pWatcher = PlatOpenDirectoryWatcher(GetRootPath().c_str());
+    s_pWatcher = OpenDirectoryWatcher(GetRootPath().c_str());
     if (!s_pWatcher)
     {
         Log("Warning: The mods' folder can't be watched for changes.");
@@ -253,9 +253,9 @@ void CModLoader::StopWatcher()
     if (!s_pWatcher)
         return;
 
-    PlatStopDirectoryWatcher(s_pWatcher);
+    StopDirectoryWatcher(s_pWatcher);
     s_watcher.join();
-    PlatCloseDirectoryWatcher(s_pWatcher);
+    CloseDirectoryWatcher(s_pWatcher);
     s_pWatcher = NULL;
     // what it saw and the frame hasn't taken goes with it
     s_bChangesReady = false;
@@ -269,20 +269,20 @@ void CModLoader::IgnoreOwnChanges()
     const std::string& root = GetRootPath();
     std::unordered_map<std::string, CWatchStamp> stamps;
     CWatchStamp stamp;
-    if (PlatGetFileInfo((root + PLAT_PATH_SEPARATOR_STRING "modloader.ini").c_str(), &stamp.size, &stamp.writeTime))
+    if (GetFileInfo((root + PATH_SEPARATOR_STRING "modloader.ini").c_str(), &stamp.size, &stamp.writeTime))
         stamps["modloader.ini"] = stamp;
 
-    if (PlatDirectory* pDirectory = PlatOpenDirectory((root + PLAT_PATH_SEPARATOR_STRING ".profiles").c_str()))
+    if (Directory* pDirectory = OpenDirectory((root + PATH_SEPARATOR_STRING ".profiles").c_str()))
     {
-        PlatDirectoryEntry entry;
-        while (PlatReadDirectory(pDirectory, &entry))
+        DirectoryEntry entry;
+        while (ReadDirectory(pDirectory, &entry))
         {
             // the file's own stamp, as the watcher takes it (a folder's listing can lag behind)
             if (!entry.isDirectory && entry.name[0] != '.' && HasIniExtension(entry.name) &&
-                PlatGetFileInfo((root + PLAT_PATH_SEPARATOR_STRING ".profiles" PLAT_PATH_SEPARATOR_STRING + entry.name).c_str(), &stamp.size, &stamp.writeTime))
+                GetFileInfo((root + PATH_SEPARATOR_STRING ".profiles" PATH_SEPARATOR_STRING + entry.name).c_str(), &stamp.size, &stamp.writeTime))
                 stamps[".profiles/" + ToLowerPath(entry.name)] = stamp;
         }
-        PlatCloseDirectory(pDirectory);
+        CloseDirectory(pDirectory);
     }
 
     std::lock_guard<std::mutex> lock(s_ownWritesMutex);

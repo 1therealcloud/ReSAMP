@@ -24,11 +24,10 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Renderer/sprite2d.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
+#include "../app/app.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 #include "../skeleton/skeleton.h"
-#include "../win/osw.h"
-#include "../win/win.h"
 #include "hud_colour.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
@@ -112,7 +111,7 @@ void CMenuManager::CentreMousePointer()
 
     if (CenterOfScreen.x != 0.0f && CenterOfScreen.y != 0.0f)
     {
-        OswWarpMouse((float)(RsGlobal.screenWidth / 2), (float)(RsGlobal.screenHeight / 2));
+        WarpMouse((float)(RsGlobal.screenWidth / 2), (float)(RsGlobal.screenHeight / 2));
 
         POINT HalfScreen;
         HalfScreen.x = RsGlobal.screenWidth / 2;
@@ -314,7 +313,7 @@ void CMenuManager::LoadSettings()
                         TheText.Load();
                         bFrontEnd_ReloadObrTxtGxt = true;
                         InitialiseChangedLanguageSettings(false);
-                        PlatDebugOutput("The previously saved language is now in use");
+                        DebugOutput("The previously saved language is now in use");
                     }
                     else
                         LoadedLanguage = false;

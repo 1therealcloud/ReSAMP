@@ -4,6 +4,7 @@
 #include "../Network/netgame.h"
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
+#include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
@@ -142,7 +143,7 @@ void CScoreBoard::UpdateList()
     if (!rows)
         return;
     uint16 localId = players->GetLocalPlayerID();
-    PlatUtf8Copy(rows[0].name, sizeof(rows[0].name), players->GetLocalPlayerName(), 28);
+    Utf8Copy(rows[0].name, sizeof(rows[0].name), players->GetLocalPlayerName(), 28);
     rows[0].color = players->GetLocalPlayer() ? players->GetLocalPlayer()->GetPlayerColorAsARGB() : 0xffffffff;
     rows[0].score = players->GetLocalPlayerScore();
     rows[0].ping = players->GetLocalPlayerPing();
@@ -155,7 +156,7 @@ void CScoreBoard::UpdateList()
         ScoreboardRow* row = &rows[count++];
         CRemotePlayer* remote = players->GetAt((uint16)id);
         row->ping = players->GetPlayerPing((uint16)id);
-        PlatUtf8Copy(row->name, sizeof(row->name), players->GetPlayerName((uint16)id), 28);
+        Utf8Copy(row->name, sizeof(row->name), players->GetPlayerName((uint16)id), 28);
         row->score = players->GetPlayerScore((uint16)id);
         row->color = remote ? remote->GetPlayerColorAsARGB() : 0xffffffff;
         row->id = id;

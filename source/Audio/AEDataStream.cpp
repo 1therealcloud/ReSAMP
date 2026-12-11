@@ -102,7 +102,7 @@ bool CAEDataStream::Initialise()
 
     bool ret = false;
 
-    m_File = PlatFOpen(m_pFileName, "rb");
+    m_File = GameFOpen(m_pFileName, "rb");
 
     if (m_File)
     {

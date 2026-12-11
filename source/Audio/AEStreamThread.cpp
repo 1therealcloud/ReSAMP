@@ -8,8 +8,8 @@
 #include "AEVorbisDecoder.h"
 
 // IsForeground
+#include "../app/app.h"
 #include "../platform/platform.h"
-#include "../win/osw.h"
 
 CAEStreamThread::CAEStreamThread() {}
 
@@ -85,7 +85,7 @@ void CAEStreamThread::MainLoop(void* pData)
     {
         if (_this->m_bPaused)
         {
-            PlatSleep(5);
+            SDL_Delay(5);
             continue;
         }
 
@@ -103,7 +103,7 @@ void CAEStreamThread::MainLoop(void* pData)
             now = (uint32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
             if (now - lastTime < 5)
-                PlatSleep(5 - (now - lastTime));
+                SDL_Delay(5 - (now - lastTime));
         }
         else if (wasForeground)
         {
@@ -117,7 +117,7 @@ void CAEStreamThread::MainLoop(void* pData)
         }
 
         wasForeground = Foreground;
-        PlatSleep(100);
+        SDL_Delay(100);
     }
 }
 

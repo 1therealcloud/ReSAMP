@@ -32,11 +32,8 @@
 #include "FrontEnd/loadingscreen.h"
 #include "Maths/Quaternion.h"
 #include "Maths/matrix.h"
-// clang-format off
-// plants first, windows.h after it keeps InsertMenu consistent
-#include "Pipes/PC_PlantsMgr.h"
 #include "Pipes/MBR/CustomCarEnvMapPipeline.h"
-// clang-format on
+#include "Pipes/PC_PlantsMgr.h"
 #include "Renderer/Draw.h"
 #include "Renderer/Streaming.h"
 #include "Renderer/color.h"

@@ -4,9 +4,9 @@
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
+#include "../app/app.h"
 #include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
-#include "../win/osw.h"
 #include "DXUT/guibase.h"
 
 #include <ctype.h>
@@ -16,7 +16,7 @@
 
 CConfig* g_pConfig;
 bool g_bHeadMove = true;
-static char s_dataDirectory[PLAT_MAX_PATH];
+static char s_dataDirectory[GAME_MAX_PATH];
 
 CConfig::CConfig(const char* file)
 {
@@ -27,7 +27,7 @@ CConfig::CConfig(const char* file)
     m_loading = m_saveDeferred = false;
     if (file && *file)
     {
-        PlatStrCopy(m_filename, file);
+        StrCopy(m_filename, file);
         Load();
     }
 }
@@ -64,8 +64,8 @@ int CConfig::CreateEntry(const char* name)
     if (index == MAX_ENTRIES || strlen(name) > MAX_ENTRY_NAME)
         return -1;
     ConfigEntry& entry = m_entries[index];
-    PlatStrCopy(entry.name, name);
-    PlatStrLower(entry.name);
+    StrCopy(entry.name, name);
+    StrLower(entry.name);
     entry.readOnly = FALSE;
     entry.type = VALUE_TYPE_NONE;
     entry.stringValue = nullptr;
@@ -109,7 +109,7 @@ bool CConfig::Save()
     }
     if (!m_filename[0])
         return FALSE;
-    FILE* file = PlatFOpen(m_filename, "w");
+    FILE* file = GameFOpen(m_filename, "w");
     if (!file)
         return FALSE;
     for (int i = 0; i < MAX_ENTRIES; i++)
@@ -210,7 +210,7 @@ void CConfig::WriteRaw(const char* name, char* value)
 
 bool CConfig::Load()
 {
-    FILE* file = PlatFOpen(m_filename, "r");
+    FILE* file = GameFOpen(m_filename, "r");
     if (!file)
         return FALSE;
     m_loading = true;
@@ -260,26 +260,21 @@ const char* ClientGetDataDirectory()
     return s_dataDirectory;
 }
 
-static bool PathExists(const char* path)
-{
-    return PlatPathExists(path);
-}
-
 static void InitialisePaths()
 {
     const char* userFiles = InitUserDirectories();
     if (!userFiles || !*userFiles)
     {
-        PlatGetCurrentDirectory(s_dataDirectory, sizeof(s_dataDirectory));
+        GetWorkingDirectory(s_dataDirectory, sizeof(s_dataDirectory));
         return;
     }
     snprintf(s_dataDirectory, sizeof(s_dataDirectory), "%s\\SAMP", userFiles);
     if (!PathExists(s_dataDirectory))
-        PlatCreateDirectory(s_dataDirectory);
-    char screens[PLAT_MAX_PATH];
+        MakeDirectory(s_dataDirectory);
+    char screens[GAME_MAX_PATH];
     snprintf(screens, sizeof(screens), "%s\\screens", s_dataDirectory);
     if (!PathExists(screens))
-        PlatCreateDirectory(screens);
+        MakeDirectory(screens);
 }
 
 // samp only moves the engine's fps cap, the menu frame limiter still gates it. up to 1000 where sa-mp stops at 90
@@ -296,7 +291,7 @@ void ClientConfigInitialise()
     if (g_pConfig)
         return;
     InitialisePaths();
-    char path[PLAT_MAX_PATH];
+    char path[GAME_MAX_PATH];
     snprintf(path, sizeof(path), "%s\\sa-mp.cfg", s_dataDirectory);
     g_pConfig = new CConfig(path);
 
@@ -305,7 +300,7 @@ void ClientConfigInitialise()
     g_guiSettings.fontWeight = g_pConfig->GetIntValue("fontweight");
     const char* face = g_pConfig->GetStringValue("fontface");
     if (face && *face)
-        PlatStrCopy(g_guiSettings.fontFace, face);
+        StrCopy(g_guiSettings.fontFace, face);
     g_guiSettings.timestamps = g_pConfig->GetIntValue("timestamp") != 0;
     int pageSize = g_pConfig->GetIntValue("pagesize");
     if (pageSize >= 10 && pageSize <= 20)

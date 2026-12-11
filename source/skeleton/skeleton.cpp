@@ -2,8 +2,8 @@
 
 #include "../Archive/ArchiveFiles.h"
 #include "../RwStuff/setup.h"
+#include "../app/app.h"
 #include "../platform/platform.h"
-#include "../win/osw.h"
 #include "platform.h"
 
 #include <SDL3/SDL.h>
@@ -387,7 +387,7 @@ rw::bool32 RsRwInitialize(void* displayID)
     // deviation: the platform's sdl window in place of the win32 handle (displayID), librw's gl3 device makes its
     // context in it and leaves its size and fullscreen to the platform
     static SDL_Window* window;
-    window = OswGetWindow();
+    window = gWindow;
     openParams.window = &window;
     openParams.fullscreen = FALSE;
     openParams.width = RsGlobal.screenWidth;
@@ -400,7 +400,7 @@ rw::bool32 RsRwInitialize(void* displayID)
         return FALSE;
     }
 
-    // renderware's files open by the game's paths: looked up off windows (PlatFOpen), fopen's on windows
+    // renderware's files open by the game's paths: looked up off windows (GameFOpen), fopen's on windows
     rw::engine->filefuncs.rwfopen = RwFileOpen;
 
     if (RsEventHandler(rsSELECTDEVICE, displayID) == rsEVENTERROR)

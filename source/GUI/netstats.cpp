@@ -52,15 +52,15 @@ void CNetStats::Draw()
         return;
     char line[512];
     uint64_t committed, resident;
-    if (PlatGetProcessMemory(&committed, &resident))
+    if (GetProcessMemory(&committed, &resident))
     {
         snprintf(line, sizeof(line), "Process Mem: %uKB Working Set: %uKB\n", (unsigned)(committed >> 10), (unsigned)(resident >> 10));
-        PlatStrCat(s_netStatsDisplay, line);
+        StrCat(s_netStatsDisplay, line);
     }
     // rates and raknet counters come from the netcode
     static char net[16384];
     NetGetStatisticsString(net, sizeof(net));
-    PlatStrCat(s_netStatsDisplay, net);
+    StrCat(s_netStatsDisplay, net);
     DrawStatsBox("Client Network Stats", s_netStatsDisplay);
 }
 

@@ -2,6 +2,7 @@
 // config.cpp, folder.cpp, profiles.cpp and logging.cpp). Mods aren't loaded from here
 #include "ModLoader.h"
 
+#include "../app/keyboard.h"
 #include "../platform/platform.h"
 #include "DataMerge.h"
 #include "ModAudio.h"
@@ -113,7 +114,7 @@ static const char* BoolText(bool value)
 
 static std::string JoinPath(const std::string& a, const char* b)
 {
-    return a + PLAT_PATH_SEPARATOR + b;
+    return a + PATH_SEPARATOR + b;
 }
 
 static bool IsSlash(char c)
@@ -188,7 +189,7 @@ static std::string GetBasicConfigPath()
 // the original copies the .0 templates to a missing config
 static void CopyTemplate(const std::string& templatePath, const std::string& path)
 {
-    if (PlatGetPathType(path.c_str()) != PLAT_PATH_NONE)
+    if (GetPathType(path.c_str()) != PATH_NONE)
         return;
     CModLoaderIni ini;
     if (ini.Load(templatePath.c_str()) && !ini.Save(path.c_str()))
@@ -442,9 +443,9 @@ static void ReadProfiles(CModLoaderFolder& folder, const CModLoaderIni& ini, con
 // the folder's .profiles, any case off windows
 static std::string GetProfilesPath(const CModLoaderFolder& folder)
 {
-    char resolved[PLAT_MAX_RESOLVED_PATH];
+    char resolved[MAX_RESOLVED_PATH];
     std::string path = JoinPath(folder.path, ".profiles");
-    return PlatResolvePath(path.c_str(), resolved, sizeof(resolved));
+    return ResolveGamePath(path.c_str(), resolved, sizeof(resolved));
 }
 
 // the .ini files in the folder's .profiles, any name, sorted by it
@@ -453,12 +454,12 @@ static void GetProfileFiles(const CModLoaderFolder& folder, std::vector<std::str
     std::string profilesPath = GetProfilesPath(folder);
 
     files.clear();
-    PlatDirectory* pDirectory = PlatOpenDirectory(profilesPath.c_str());
+    Directory* pDirectory = OpenDirectory(profilesPath.c_str());
     if (!pDirectory)
         return;
     std::vector<std::string> names;
-    PlatDirectoryEntry entry;
-    while (PlatReadDirectory(pDirectory, &entry))
+    DirectoryEntry entry;
+    while (ReadDirectory(pDirectory, &entry))
     {
         // the original's walk leaves out the names starting with '.'
         size_t length = strlen(entry.name);
@@ -466,7 +467,7 @@ static void GetProfileFiles(const CModLoaderFolder& folder, std::vector<std::str
             continue;
         names.push_back(entry.name);
     }
-    PlatCloseDirectory(pDirectory);
+    CloseDirectory(pDirectory);
 
     std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return ToLower(a) < ToLower(b); });
     for (const std::string& name : names)
@@ -528,7 +529,7 @@ static void ScanFolder(CModLoaderFolder& folder, bool bParentEnabled, int32 dept
 {
     CModLoader::Log("\n\nScanning mods at \"%s\"...", folder.path.c_str());
 
-    PlatDirectory* pDirectory = PlatOpenDirectory(folder.path.c_str());
+    Directory* pDirectory = OpenDirectory(folder.path.c_str());
     if (!pDirectory)
     {
         CModLoader::Log("Warning: Failed to read the mods folder.");
@@ -536,8 +537,8 @@ static void ScanFolder(CModLoaderFolder& folder, bool bParentEnabled, int32 dept
     }
 
     std::vector<CMod*> found;
-    PlatDirectoryEntry entry;
-    while (PlatReadDirectory(pDirectory, &entry))
+    DirectoryEntry entry;
+    while (ReadDirectory(pDirectory, &entry))
     {
         // ".data", ".profiles" and the like, "." and ".." too
         if (!entry.isDirectory || entry.name[0] == '.')
@@ -553,7 +554,7 @@ static void ScanFolder(CModLoaderFolder& folder, bool bParentEnabled, int32 dept
         s_modFolders[pMod.get()] = &folder;
         s_mods.push_back(std::move(pMod));
     }
-    PlatCloseDirectory(pDirectory);
+    CloseDirectory(pDirectory);
 
     std::sort(found.begin(), found.end(), [](const CMod* a, const CMod* b) { return ToLower(a->name) < ToLower(b->name); });
     for (CMod* pMod : found)
@@ -570,10 +571,10 @@ static void ScanFolder(CModLoaderFolder& folder, bool bParentEnabled, int32 dept
         return;
     for (CMod* pMod : found)
     {
-        char resolved[PLAT_MAX_RESOLVED_PATH];
+        char resolved[MAX_RESOLVED_PATH];
         std::string nested = JoinPath(pMod->path, "modloader");
-        nested = PlatResolvePath(nested.c_str(), resolved, sizeof(resolved));
-        if (PlatGetPathType(nested.c_str()) != PLAT_PATH_DIRECTORY)
+        nested = ResolveGamePath(nested.c_str(), resolved, sizeof(resolved));
+        if (GetPathType(nested.c_str()) != PATH_DIRECTORY)
             continue;
 
         s_folders.emplace_back(new CModLoaderFolder);
@@ -632,16 +633,16 @@ char* CModLoader::GetText(const char* pKey)
 
 void CModLoader::Init()
 {
-    char currentDir[PLAT_MAX_PATH];
-    char resolved[PLAT_MAX_RESOLVED_PATH];
+    char currentDir[GAME_MAX_PATH];
+    char resolved[MAX_RESOLVED_PATH];
 
-    if (s_bPresent || !PlatGetCurrentDirectory(currentDir, sizeof(currentDir)))
+    if (s_bPresent || !GetWorkingDirectory(currentDir, sizeof(currentDir)))
         return;
 
     // the folder in any case off windows, as the game's own files
     std::string root = JoinPath(currentDir, "modloader");
-    root = PlatResolvePath(root.c_str(), resolved, sizeof(resolved));
-    if (PlatGetPathType(root.c_str()) != PLAT_PATH_DIRECTORY)
+    root = ResolveGamePath(root.c_str(), resolved, sizeof(resolved));
+    if (GetPathType(root.c_str()) != PATH_DIRECTORY)
         return;
 
     s_bPresent = true;
@@ -748,7 +749,7 @@ void CModLoader::SaveBasicConfig()
         return;
 
     std::string path = GetBasicConfigPath();
-    PlatCreateDirectory(JoinPath(s_rootPath, ".data").c_str());
+    MakeDirectory(JoinPath(s_rootPath, ".data").c_str());
 
     // the file as it is, its keys changed
     CModLoaderIni ini;
@@ -775,8 +776,8 @@ void CModLoader::LoadProfiles()
     GetRootFolder().path = s_rootPath;
     // the original makes the profiles' folder at the start
     std::string profilesPath = GetProfilesPath(GetRootFolder());
-    if (PlatGetPathType(profilesPath.c_str()) == PLAT_PATH_NONE)
-        PlatCreateDirectory(profilesPath.c_str());
+    if (GetPathType(profilesPath.c_str()) == PATH_NONE)
+        MakeDirectory(profilesPath.c_str());
     LoadFolderConfig(GetRootFolder());
 }
 
@@ -870,7 +871,7 @@ void CModLoader::OpenLog()
     if (s_pLogFile)
         return;
     // a new log each run, one opened again in the same run goes on
-    s_pLogFile = PlatFOpen(JoinPath(s_rootPath, "modloader.log").c_str(), s_bLogOpened ? "a" : "w");
+    s_pLogFile = GameFOpen(JoinPath(s_rootPath, "modloader.log").c_str(), s_bLogOpened ? "a" : "w");
     s_bLogOpened = s_bLogOpened || s_pLogFile != NULL;
     s_logBytes = 0;
 }
@@ -920,7 +921,7 @@ void CModLoader::Log(const char* fmt, ...)
     if (s_logBytes >= ms_nMaxLogSize)
     {
         fclose(s_pLogFile);
-        s_pLogFile = PlatFOpen(JoinPath(s_rootPath, "modloader.log").c_str(), "w");
+        s_pLogFile = GameFOpen(JoinPath(s_rootPath, "modloader.log").c_str(), "w");
         s_logBytes = 0;
     }
 }

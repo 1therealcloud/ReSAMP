@@ -7,8 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-// defined in osw.cpp
-#include "../win/osw.h"
+// defined in app/main.cpp
+#include "../app/app.h"
 
 static CMemoryHeap gMainHeap;
 static CMemoryHeap gSmallHeap;

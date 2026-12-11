@@ -6,10 +6,9 @@
 #include "../../Network/nethooks.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/sprite2d.h"
+#include "../../app/app.h"
 #include "../../platform/platform.h"
 #include "../../skeleton/skeleton.h"
-#include "../../win/osw.h"
-#include "../../win/win.h"
 #include "fontrender.h"
 
 #include <SDL3/SDL.h>
@@ -128,7 +127,7 @@ HWND GuiGetWindow()
 static void GuiClientScale(float* sx, float* sy)
 {
     int width = 0, height = 0;
-    SDL_GetWindowSize(OswGetWindow(), &width, &height);
+    SDL_GetWindowSize(gWindow, &width, &height);
     *sx = width > 0 ? (float)GuiScreenWidth() / width : 1.0f;
     *sy = height > 0 ? (float)GuiScreenHeight() / height : 1.0f;
 }
@@ -147,7 +146,7 @@ void GuiGetCursorPos(POINT* point)
     float cursorX = 0.0f, cursorY = 0.0f;
     int windowX = 0, windowY = 0;
     SDL_GetGlobalMouseState(&cursorX, &cursorY);
-    SDL_GetWindowPosition(OswGetWindow(), &windowX, &windowY);
+    SDL_GetWindowPosition(gWindow, &windowX, &windowY);
     point->x = (LONG)cursorX - windowX;
     point->y = (LONG)cursorY - windowY;
     float sx, sy;
@@ -160,7 +159,7 @@ void GuiSetMousePos(int x, int y)
 {
     float sx, sy;
     GuiClientScale(&sx, &sy);
-    OswWarpMouse((float)(LONG)(x / sx), (float)(LONG)(y / sy));
+    WarpMouse((float)(LONG)(x / sx), (float)(LONG)(y / sy));
 }
 
 void GuiShowCursor(bool show)

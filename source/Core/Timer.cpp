@@ -63,7 +63,7 @@ uint64 GetMillisecondTime()
 
 uint64 GetPerformanceTime()
 {
-    return PlatGetPerformanceCounter();
+    return SDL_GetPerformanceCounter();
 }
 
 void CTimer::Initialise()
@@ -92,7 +92,7 @@ void CTimer::Initialise()
     ms_nTicks30 = m_FrameCounter30 = ms_nRealTicks30 = m_RealFrameCounter30 = 0;
 
     // the performance counter where there is one: whole milliseconds make the time step jump by 5% a frame
-    uint32 frequency = (uint32)PlatGetPerformanceFrequency();
+    uint32 frequency = (uint32)SDL_GetPerformanceFrequency();
     if (frequency >= 1000)
     {
         GetTime = GetPerformanceTime;

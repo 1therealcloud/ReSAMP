@@ -7,7 +7,7 @@
 #include "ColModel.h"
 
 // PC_Scratch
-#include "../win/osw.h"
+#include "../app/app.h"
 
 // the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xFA
 #define rwID_COLLISIONPLUGIN 0x253F2FA

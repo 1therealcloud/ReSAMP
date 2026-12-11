@@ -509,7 +509,8 @@ void CPed::CheckParachuteWeapon()
     CObject::CleanUpThisObject(pObject);
     if (pObject->GetRwObject())
         FORLIST(lnk, ((rw::Clump*)pObject->m_pRwObject)->atomics)
-        if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
+    if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB))
+        break;
     pObject->m_nObjectFlags.bFadeOut = TRUE;
     pObject->CleanUpOldReference((CEntity**)&s->pChute);
     s->pChute = nullptr;
@@ -675,7 +676,7 @@ void CPed::ProcessHead(const CVector& vecAimFront, int iTime)
     PedSpecialState* s = GetState(this);
     if (!s || s->iStuffType || !g_bHeadMove)
         return;
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     if (dwNow - s->dwHeadDirTick > 1000)
     {
         s->dwHeadDirTick = dwNow;
@@ -740,7 +741,7 @@ void ProcessDrunk(CPed* pPed)
     if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
     {
         CVehicle* pVehicle = pPed->m_pMyVehicle;
-        uint32 dwNow = PlatGetTickCount();
+        uint32 dwNow = TickCount();
         if (!s_dwDrunkVehicleTick || dwNow - s_dwDrunkVehicleTick > 200)
         {
             float fDelta = 0.0f;
@@ -758,7 +759,7 @@ void ProcessDrunk(CPed* pPed)
                 vecTurn.z += fDelta;
                 pVehicle->SetTurnSpeed(vecTurn);
             }
-            s_dwDrunkVehicleTick = PlatGetTickCount();
+            s_dwDrunkVehicleTick = TickCount();
         }
     }
     s_dwDrunkLevel--;

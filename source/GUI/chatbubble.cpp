@@ -7,6 +7,7 @@
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
 #include "../Peds/PlayerPed.h"
+#include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "label.h"
 
@@ -59,16 +60,16 @@ void CChatBubble::Add(uint16 player, const char* text, uint32 color, float drawD
         return;
     ChatBubbleEntry* entry = &m_entries[player];
     memset(entry, 0, sizeof(*entry));
-    if (PlatUtf8Length(text) > 144)
+    if (Utf8Length(text) > 144)
         return;
     wchar_t wide[320] = {0};
-    PlatUtf8ToWide(text, wide, 319);
+    Utf8ToWide(text, wide, 319);
     entry->rows = FormatChatBubbleText(wide, 36, 12);
-    PlatWideToUtf8(wide, entry->text, sizeof(entry->text));
+    WideToUtf8(wide, entry->text, sizeof(entry->text));
     entry->color = (color >> 8) | 0xff000000;
     entry->drawDistance = drawDistance;
     entry->lifespan = (uint32)lifespan;
-    entry->created = PlatGetTickCount();
+    entry->created = TickCount();
     entry->active = TRUE;
 }
 
@@ -78,7 +79,7 @@ void CChatBubble::Draw()
     CPlayerPool* players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!local || !players || !pLabel)
         return;
-    uint32 now = PlatGetTickCount();
+    uint32 now = TickCount();
     for (int player = 0; player < MAX_CHAT_BUBBLES; player++)
     {
         ChatBubbleEntry* entry = &m_entries[player];

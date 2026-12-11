@@ -145,7 +145,7 @@ static bool IsInList(const char* name, const char* const* list, size_t count)
 // a binary ipl starts with "bnry", a text one is std.data's
 static bool IsBinaryIpl(const std::string& absPath)
 {
-    FILE* file = PlatFOpen(absPath.c_str(), "rb");
+    FILE* file = GameFOpen(absPath.c_str(), "rb");
     if (!file)
         return false;
     char magic[4];
@@ -250,7 +250,7 @@ static eModFileType Classify(const CModFile& file)
 //------------------------------------
 // the index
 
-static void AddFile(const CMod& mod, const std::string& relPath, const std::string& absPath, const PlatDirectoryEntry& entry)
+static void AddFile(const CMod& mod, const std::string& relPath, const std::string& absPath, const DirectoryEntry& entry)
 {
     std::unique_ptr<CModFile> pFile(new CModFile);
     pFile->pMod = &mod;
@@ -269,7 +269,7 @@ static void AddFile(const CMod& mod, const std::string& relPath, const std::stri
 // an .img's entries, as files in a folder of its name (std.stream's img folders), each its sectors in the archive
 static void AddArchiveEntries(const CModFile& archive, std::vector<std::unique_ptr<CModFile>>& files)
 {
-    FILE* fp = PlatFOpen(archive.absPath.c_str(), "rb");
+    FILE* fp = GameFOpen(archive.absPath.c_str(), "rb");
     if (!fp)
         return;
 
@@ -326,27 +326,27 @@ static void AddArchiveEntries(const CModFile& archive, std::vector<std::unique_p
 
 static void WalkFolder(const CMod& mod, const std::string& absDir, const std::string& relDir)
 {
-    PlatDirectory* pDirectory = PlatOpenDirectory(absDir.c_str());
+    Directory* pDirectory = OpenDirectory(absDir.c_str());
     if (!pDirectory)
         return;
 
-    std::vector<PlatDirectoryEntry> entries;
-    PlatDirectoryEntry entry;
-    while (PlatReadDirectory(pDirectory, &entry))
+    std::vector<DirectoryEntry> entries;
+    DirectoryEntry entry;
+    while (ReadDirectory(pDirectory, &entry))
     {
         // ".", "..", hidden folders; a nested modloader folder's mods are CModLoader's own
         if (entry.name[0] == '.' || (entry.isDirectory && NormalisePath(entry.name) == "modloader"))
             continue;
         entries.push_back(entry);
     }
-    PlatCloseDirectory(pDirectory);
+    CloseDirectory(pDirectory);
 
     // the same order on every system
-    std::sort(entries.begin(), entries.end(), [](const PlatDirectoryEntry& a, const PlatDirectoryEntry& b) { return NormalisePath(a.name) < NormalisePath(b.name); });
+    std::sort(entries.begin(), entries.end(), [](const DirectoryEntry& a, const DirectoryEntry& b) { return NormalisePath(a.name) < NormalisePath(b.name); });
 
-    for (const PlatDirectoryEntry& found : entries)
+    for (const DirectoryEntry& found : entries)
     {
-        std::string absPath = absDir + PLAT_PATH_SEPARATOR_STRING + found.name;
+        std::string absPath = absDir + PATH_SEPARATOR_STRING + found.name;
         std::string relPath = relDir.empty() ? std::string(found.name) : relDir + "/" + found.name;
         if (found.isDirectory)
             WalkFolder(mod, absPath, relPath);
@@ -358,7 +358,7 @@ static void WalkFolder(const CMod& mod, const std::string& absDir, const std::st
 // fxt: "KEY text" lines, '#' starts a comment
 static void LoadFxt(const CModFile& file)
 {
-    FILE* fp = PlatFOpen(file.absPath.c_str(), "r");
+    FILE* fp = GameFOpen(file.absPath.c_str(), "r");
     if (!fp)
         return;
 
@@ -410,7 +410,7 @@ static void BuildIndex()
     s_sprites.clear();
     s_texts.clear();
 
-    char root[PLAT_MAX_PATH];
+    char root[GAME_MAX_PATH];
     snprintf(root, sizeof(root), "%s", CFileMgr::GetRootDirectory());
     // the root ends in a backslash, which comes out as the slash
     s_rootPath = NormalisePath(root);

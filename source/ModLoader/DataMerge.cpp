@@ -115,7 +115,7 @@ static bool StatFile(const std::string& path, uint64& size, int64& time)
 
 static bool ReadFileText(const char* pPath, std::string& text)
 {
-    FILE* pFile = PlatFOpen(pPath, "rb");
+    FILE* pFile = GameFOpen(pPath, "rb");
     if (!pFile)
         return false;
     text.clear();
@@ -129,7 +129,7 @@ static bool ReadFileText(const char* pPath, std::string& text)
 
 static bool WriteFileText(const std::string& path, const std::string& text)
 {
-    FILE* pFile = PlatFOpen(path.c_str(), "wb");
+    FILE* pFile = GameFOpen(path.c_str(), "wb");
     if (!pFile)
         return false;
     bool bWritten = fwrite(text.data(), 1, text.size(), pFile) == text.size();
@@ -566,7 +566,7 @@ static std::string FindLevelFilePath(const std::string& relPath, const std::map<
 static bool IsBinaryIpl(const std::string& path)
 {
     char magic[4];
-    FILE* pFile = PlatFOpen(path.c_str(), "rb");
+    FILE* pFile = GameFOpen(path.c_str(), "rb");
     if (!pFile)
         return false;
     bool bBinary = fread(magic, 4, 1, pFile) == 1 && !memcmp(magic, "bnry", 4);

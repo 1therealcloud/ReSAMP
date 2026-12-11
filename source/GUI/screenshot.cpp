@@ -1,11 +1,10 @@
 #include "screenshot.h"
 
 #include "../RwStuff/setup.h"
+#include "../app/app.h"
 #include "../platform/platform.h"
 #include "../skeleton/platform.h"
 #include "../skeleton/skeleton.h"
-#include "../win/osw.h"
-#include "../win/win.h"
 #include "chatwindow.h"
 #include "clientconfig.h"
 
@@ -28,7 +27,7 @@ static int FindScreenshotFilename(char* path, size_t size)
     for (index = 0; index < 1000; index++)
     {
         snprintf(path, size, "%s\\screens\\sa-mp-%03i.png", ClientGetDataDirectory(), index);
-        if (!PlatPathExists(path))
+        if (!PathExists(path))
             break;
     }
     return index;
@@ -47,7 +46,7 @@ static bool SaveClientArea(const char* path)
     if (!pImage)
         return false;
     bool bSaved = false;
-    FILE* file = PlatFOpen(path, "wb");
+    FILE* file = GameFOpen(path, "wb");
     if (file)
     {
         bSaved = stbi_write_png_to_func(WriteToFile, file, pImage->width, pImage->height, 4, pImage->pixels, pImage->stride) != 0;
@@ -62,7 +61,7 @@ void ClientProcessScreenshot()
     if (!s_bRequested)
         return;
     s_bRequested = false;
-    char path[PLAT_MAX_PATH];
+    char path[GAME_MAX_PATH];
     int index = FindScreenshotFilename(path, sizeof(path));
     if (!pChatWindow)
         return;

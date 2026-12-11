@@ -126,8 +126,8 @@ public:
                 break;
         }
 
-        // deviation: the game's path lookup (PlatFOpen) in place of fopen_s
-        m_fiFile = PlatFOpen(szFilename, szMode);
+        // deviation: the game's path lookup (GameFOpen) in place of fopen_s
+        m_fiFile = GameFOpen(szFilename, szMode);
         if (m_fiFile == NULL)
             return false;
 

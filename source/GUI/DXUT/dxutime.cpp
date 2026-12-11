@@ -1,3 +1,4 @@
+#include "../../app/keyboard.h"
 #include "../../platform/platform.h"
 #include "dxutgui.h"
 #include "fontrender.h"
@@ -59,7 +60,7 @@ CGrowableArray<CDXUTIMEEditBox::CInputLocale> CDXUTIMEEditBox::s_Locale;
 
 #else
 
-#include "../../win/osw.h"
+#include "../../app/app.h"
 
 #include <SDL3/SDL.h>
 
@@ -1061,7 +1062,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
             s_bHideCaret = false;
             s_bShowReadingWindow = false;
             // samp: chat enter / escape are ignored for 300 ms after ime activity
-            g_inputImeActivityTick = PlatGetTickCount();
+            g_inputImeActivityTick = TickCount();
             break;
 
         case WM_IME_NOTIFY:
@@ -1076,7 +1077,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
                 case IMN_CHANGECANDIDATE:
                 {
                     s_CandList.bShowWindow = true;
-                    g_inputImeActivityTick = PlatGetTickCount();
+                    g_inputImeActivityTick = TickCount();
                     trapped = true;
                     if (nullptr == (hImc = ImmGetContext(window)))
                         break;
@@ -1166,7 +1167,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
                 case IMN_CLOSECANDIDATE:
                     s_CandList.bShowWindow = false;
-                    g_inputImeActivityTick = PlatGetTickCount();
+                    g_inputImeActivityTick = TickCount();
                     if (!s_bShowReadingWindow)
                     {
                         s_CandList.dwCount = 0;
@@ -1214,11 +1215,11 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
         // with tsf the first released key of alt+shift / ctrl+shift sends no keyup, synthesise it
         case WM_KEYUP:
         case WM_SYSKEYUP:
-            if (!(lAlt & 0x80000000) && wParam != VK_MENU && (PlatGetAsyncKeyState(VK_MENU) & 0x8000) == 0)
+            if (!(lAlt & 0x80000000) && wParam != VK_MENU && (AsyncKeyState(VK_MENU) & 0x8000) == 0)
                 PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_MENU, (lAlt & 0x01ff0000) | 0xC0000001);
-            else if (!(lCtrl & 0x80000000) && wParam != VK_CONTROL && (PlatGetAsyncKeyState(VK_CONTROL) & 0x8000) == 0)
+            else if (!(lCtrl & 0x80000000) && wParam != VK_CONTROL && (AsyncKeyState(VK_CONTROL) & 0x8000) == 0)
                 PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_CONTROL, (lCtrl & 0x01ff0000) | 0xC0000001);
-            else if (!(lShift & 0x80000000) && wParam != VK_SHIFT && (PlatGetAsyncKeyState(VK_SHIFT) & 0x8000) == 0)
+            else if (!(lShift & 0x80000000) && wParam != VK_SHIFT && (AsyncKeyState(VK_SHIFT) & 0x8000) == 0)
                 PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_SHIFT, (lShift & 0x01ff0000) | 0xC0000001);
             [[fallthrough]];
         case WM_KEYDOWN:
@@ -1552,7 +1553,7 @@ void CDXUTIMEEditBox::Render(float fElapsedTime)
         {
             static SDL_Rect s_rcLastArea;
             POINT origin = m_pDialog->GetClientOrigin();
-            float density = SDL_GetWindowPixelDensity(OswGetWindow());
+            float density = SDL_GetWindowPixelDensity(gWindow);
             if (density <= 0.0f)
                 density = 1.0f;
             SDL_Rect area;
@@ -1565,7 +1566,7 @@ void CDXUTIMEEditBox::Render(float fElapsedTime)
             if (memcmp(&area, &s_rcLastArea, sizeof(area)))
             {
                 s_rcLastArea = area;
-                SDL_SetTextInputArea(OswGetWindow(), &area, 0);
+                SDL_SetTextInputArea(gWindow, &area, 0);
             }
         }
 #endif
@@ -1577,7 +1578,7 @@ void CDXUTIMEEditBox::Initialize()
     if (s_bImeInitialized)
         return;
     s_bImeInitialized = true;
-    g_inputImeActivityTick = PlatGetTickCount();
+    g_inputImeActivityTick = TickCount();
 
     s_CompString.SetBufferSize(MAX_COMPSTRING_SIZE);
 }
@@ -1622,7 +1623,7 @@ bool ChatImeActive()
         return true;
     if (CDXUTIMEEditBox::ReadingWindowVisible())
         return true;
-    const uint32 now = PlatGetTickCount();
+    const uint32 now = TickCount();
     if ((LONG)(now - g_inputImeActivityTick) < 300)
         return true;
     return false;
@@ -1761,7 +1762,7 @@ void CDXUTIMEEditBox::OnFocusOut()
     if (!s_bEnableImeSystem)
         return;
     // the comp string is dropped like richedit does
-    SDL_ClearComposition(OswGetWindow());
+    SDL_ClearComposition(gWindow);
     ResetCompositionString();
     SetCandidates(nullptr, 0, -1, false);
     s_bHideCaret = false;
@@ -1772,7 +1773,7 @@ void CDXUTIMEEditBox::SetComposition(const char* text, int start, int length)
 {
     if (!s_bEnableImeSystem)
         return;
-    g_inputImeActivityTick = PlatGetTickCount();
+    g_inputImeActivityTick = TickCount();
     WCHAR wszComp[MAX_COMPSTRING_SIZE];
     InputUtf8ToWide(text ? text : "", wszComp, MAX_COMPSTRING_SIZE);
     ResetCompositionString();
@@ -1791,7 +1792,7 @@ void CDXUTIMEEditBox::SetCandidates(const char* const* candidates, int count, in
 {
     if (!s_bEnableImeSystem)
         return;
-    g_inputImeActivityTick = PlatGetTickCount();
+    g_inputImeActivityTick = TickCount();
     memset(s_CandList.awszCandidate, 0, sizeof(s_CandList.awszCandidate));
     s_CandList.HoriCand.SetText(L"");
     if (!candidates || count <= 0)
@@ -1886,7 +1887,7 @@ bool ChatImeActive()
         return true;
     if (CDXUTIMEEditBox::CompositionOpen())
         return true;
-    const uint32 now = PlatGetTickCount();
+    const uint32 now = TickCount();
     if ((LONG)(now - g_inputImeActivityTick) < 300)
         return true;
     return false;

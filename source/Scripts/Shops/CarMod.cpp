@@ -444,7 +444,7 @@ static void SetMenuColumn(uint8 Menu, uint8 Column, const char* pHeader, const c
     CopyMenuLabel(Header, pHeader);
     for (int i = 0; i < 12; i++)
         CopyMenuLabel(Items[i], ppItems[i]);
-    CMenuSystem::InsertMenu(Menu, Column, Header, Items[0], Items[1], Items[2], Items[3], Items[4], Items[5], Items[6], Items[7], Items[8], Items[9], Items[10], Items[11]);
+    CMenuSystem::InsertItems(Menu, Column, Header, Items[0], Items[1], Items[2], Items[3], Items[4], Items[5], Items[6], Items[7], Items[8], Items[9], Items[10], Items[11]);
 }
 
 static void SetMenuItemWithNumber(uint8 Menu, uint8 Column, uint8 Row, const char* pKey, int32 Number)

@@ -41,7 +41,7 @@ void cmdQuit(char*)
 {
     // deviation: sa-mp's PostQuitMessage, whose WM_QUIT sdl's event loop drops; the quit event ends the game as
     // closing the window does
-    PlatRequestQuit();
+    RequestQuit();
 }
 
 static float HeadingDegrees(CEntity* entity)
@@ -58,12 +58,12 @@ static void SavePositionTo(const char* file, bool raw, char* params)
     CPlayerPed* ped = FindPlayerPed();
     if (!ped)
         return;
-    char path[PLAT_MAX_PATH];
+    char path[GAME_MAX_PATH];
     if (strcmp(file, "rawvehicles.txt"))
         snprintf(path, sizeof(path), "%s\\%s", ClientGetDataDirectory(), file);
     else
-        PlatStrCopy(path, file);
-    FILE* out = PlatFOpen(path, "a");
+        StrCopy(path, file);
+    FILE* out = GameFOpen(path, "a");
     if (!out)
     {
         pChatWindow->AddDebugMessage("I can't open the %s file for append.", file);

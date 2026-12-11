@@ -88,8 +88,8 @@ public:
 #include "../Renderer/StencilShadows.h"
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/RwCam.h"
-#include "../win/event.h"
-#include "../win/osw.h"
+#include "../app/app.h"
+#include "../skeleton/event.h"
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom

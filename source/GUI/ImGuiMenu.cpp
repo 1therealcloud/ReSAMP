@@ -12,6 +12,7 @@
 #endif
 #include "../FrontEnd/Frontend.h"
 #include "../Network/nethooks.h"
+#include "../app/keyboard.h"
 #include "DXUT/fontrender.h"
 
 #include <tracy/Tracy.hpp>

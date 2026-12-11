@@ -91,8 +91,8 @@ public:
     static void SetColumnHeader(uint8 id, uint8 column, char* Item);
     static void InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* Item);
     static void InsertOneMenuItemWithNumber(uint8 MenuIndex, uint8 ColumnIndex, uint8 RowIndex, char* String, int32 FirstNumber, int32 SecondNumber);
-    static void InsertMenu(uint8 id, uint8 column, const char* Header, const char* Item1, const char* Item2, const char* Item3, const char* Item4, const char* Item5,
-                           const char* Item6, const char* Item7, const char* Item8, const char* Item9, const char* Item10, const char* Item11, const char* Item12);
+    static void InsertItems(uint8 id, uint8 column, const char* Header, const char* Item1, const char* Item2, const char* Item3, const char* Item4, const char* Item5,
+                            const char* Item6, const char* Item7, const char* Item8, const char* Item9, const char* Item10, const char* Item11, const char* Item12);
     static void SetColumnWidth(uint8 id, uint8 column, uint16 size);
     static void SetColumnOrientation(uint8 id, uint8 column, uint8 orientation);
     static uint8 NumMenusInUse()

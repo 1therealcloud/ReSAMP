@@ -21,6 +21,7 @@
 #include "../Scripts/Checkpoints.h"
 #include "../Scripts/Shops/CarMod.h"
 #include "../Scripts/World.h"
+#include "../Text/charset.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/PedShots.h"
 #include "../platform/platform.h"
@@ -64,7 +65,7 @@ static void ScrInitGame(RPCParameters* p)
     int iLagCompMode = 0;
     uint8 byteLength;
     uint8 byteModels[212];
-    char szHostName[257], szHostNameUtf8[256 * PLAT_UTF8_MAX_CHAR + 1];
+    char szHostName[257], szHostNameUtf8[256 * UTF8_MAX_CHAR + 1];
 
     bs.Read(s->bZoneNames);
     bs.Read(s->bUseCJWalk);
@@ -102,7 +103,7 @@ static void ScrInitGame(RPCParameters* p)
         bs.Read(szHostName, byteLength);
     szHostName[byteLength] = 0;
     // the client's text is utf-8, the server's in its charset
-    PlatServerToUtf8(szHostName, szHostNameUtf8, sizeof(szHostNameUtf8));
+    ServerToUtf8(szHostName, szHostNameUtf8, sizeof(szHostNameUtf8));
     pNetGame->SetHostName(szHostNameUtf8);
 
     bs.Read((char*)byteModels, 212);
@@ -132,8 +133,8 @@ static void ScrInitGame(RPCParameters* p)
     SetWorldWeather(s->byteWeather);
 
     // samp's %.64s, in characters
-    char szShortHostName[64 * PLAT_UTF8_MAX_CHAR + 1];
-    PlatUtf8Copy(szShortHostName, sizeof(szShortHostName), pNetGame->GetHostName(), 64);
+    char szShortHostName[64 * UTF8_MAX_CHAR + 1];
+    Utf8Copy(szShortHostName, sizeof(szShortHostName), pNetGame->GetHostName(), 64);
     pChatWindow->AddDebugMessage("Connected to {B9C9BF}%s", szShortHostName);
     pNetGame->SetGameState(GAMESTATE_CONNECTED);
     pPlayerPool->GetLocalPlayer()->HandleClassSelection();
@@ -502,7 +503,7 @@ static void ClientCheck(RPCParameters* p)
             if (dwArg < 0x400000 || dwArg > 0x856E00)
                 return;
             const uint8* pData = (const uint8*)(uintptr_t)dwArg + wOffset;
-            if (PlatIsReadable(pData, wLength))
+            if (IsMemoryReadable(pData, wLength))
                 byteResult = ClientCheckChecksum(pData, wLength);
             SendClientCheckResponse(5, dwArg, byteResult);
             break;
@@ -602,7 +603,7 @@ static void Chat(RPCParameters* p)
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
     if (pNetGame->GetGameState() != GAMESTATE_CONNECTED)
         return;
-    char szText[256], szTextUtf8[255 * PLAT_UTF8_MAX_CHAR + 1];
+    char szText[256], szTextUtf8[255 * UTF8_MAX_CHAR + 1];
     memset(szText, 0, sizeof(szText));
     uint16 wPlayerID;
     uint8 byteLength;
@@ -610,7 +611,7 @@ static void Chat(RPCParameters* p)
     bs.Read(byteLength);
     bs.Read(szText, byteLength);
     szText[byteLength] = 0;
-    PlatServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
+    ServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
         pChatWindow->AddChatMessage(pPlayerPool->GetLocalPlayerName(), pPlayerPool->GetLocalPlayer()->GetPlayerColorAsARGB(), szTextUtf8);
@@ -811,7 +812,7 @@ static void ScrCreate3DTextLabel(RPCParameters* p)
     if (!pLabelPool)
         return;
     char szText[2049];
-    static char szTextUtf8[2048 * PLAT_UTF8_MAX_CHAR + 1];
+    static char szTextUtf8[2048 * UTF8_MAX_CHAR + 1];
     memset(szText, 0, sizeof(szText));
     uint16 wLabelID, wPlayerID, wVehicleID;
     uint32 dwColor;
@@ -828,7 +829,7 @@ static void ScrCreate3DTextLabel(RPCParameters* p)
     bs.Read(wPlayerID);
     bs.Read(wVehicleID);
     StringCompressor::Instance()->DecodeString(szText, 2048, &bs, 0);
-    PlatServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
+    ServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
     if (wLabelID < MAX_LABELS)
         pLabelPool->New(wLabelID, szTextUtf8, dwColor, vecPos, fDistance, byteLOS != 0, wPlayerID, wVehicleID);
 }
@@ -851,7 +852,7 @@ static void ScrChatBubble(RPCParameters* p)
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     if (!pPlayerPool)
         return;
-    char szText[257], szTextUtf8[256 * PLAT_UTF8_MAX_CHAR + 1];
+    char szText[257], szTextUtf8[256 * UTF8_MAX_CHAR + 1];
     memset(szText, 0, sizeof(szText));
     uint16 wPlayerID;
     uint32 dwColor;
@@ -867,7 +868,7 @@ static void ScrChatBubble(RPCParameters* p)
         return;
     bs.Read(szText, byteLength);
     szText[byteLength] = 0;
-    PlatServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
+    ServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
     if (pPlayerPool->GetSlotState(wPlayerID))
         pChatBubble->Add(wPlayerID, szTextUtf8, dwColor, fDistance, iDuration);
 }
@@ -892,12 +893,11 @@ static void ScrShowDialog(RPCParameters* p)
     bs.Read(szButton2, byteLength);
     StringCompressor::Instance()->DecodeString(szInfo, 4096, &bs, 0);
     // the dialog's text is utf-8
-    static char szCaptionUtf8[256 * PLAT_UTF8_MAX_CHAR + 1], szButton1Utf8[256 * PLAT_UTF8_MAX_CHAR + 1], szButton2Utf8[256 * PLAT_UTF8_MAX_CHAR + 1],
-        szInfoUtf8[4096 * PLAT_UTF8_MAX_CHAR + 1];
-    PlatServerToUtf8(szCaption, szCaptionUtf8, sizeof(szCaptionUtf8));
-    PlatServerToUtf8(szButton1, szButton1Utf8, sizeof(szButton1Utf8));
-    PlatServerToUtf8(szButton2, szButton2Utf8, sizeof(szButton2Utf8));
-    PlatServerToUtf8(szInfo, szInfoUtf8, sizeof(szInfoUtf8));
+    static char szCaptionUtf8[256 * UTF8_MAX_CHAR + 1], szButton1Utf8[256 * UTF8_MAX_CHAR + 1], szButton2Utf8[256 * UTF8_MAX_CHAR + 1], szInfoUtf8[4096 * UTF8_MAX_CHAR + 1];
+    ServerToUtf8(szCaption, szCaptionUtf8, sizeof(szCaptionUtf8));
+    ServerToUtf8(szButton1, szButton1Utf8, sizeof(szButton1Utf8));
+    ServerToUtf8(szButton2, szButton2Utf8, sizeof(szButton2Utf8));
+    ServerToUtf8(szInfo, szInfoUtf8, sizeof(szInfoUtf8));
     // id < 0 hides inside Show, so like sa-mp it needs a caption and text too
     if (strlen(szCaptionUtf8) && strlen(szInfoUtf8))
         pDialog->Show(sDialogID, byteStyle, szCaptionUtf8, szInfoUtf8, szButton1Utf8, szButton2Utf8, TRUE);
@@ -915,8 +915,8 @@ static void ScrClientMessage(RPCParameters* p)
         return;
     bs.Read(szText, dwLength);
     szText[dwLength] = 0;
-    char szTextUtf8[255 * PLAT_UTF8_MAX_CHAR + 1];
-    PlatServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
+    char szTextUtf8[255 * UTF8_MAX_CHAR + 1];
+    ServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
     pChatWindow->AddClientMessage(dwColor, szTextUtf8);
 }
 
@@ -937,8 +937,8 @@ static void ScrServerJoin(RPCParameters* p)
     szName[byteLength] = 0;
     if (strlen(szName) >= 25)
         return;
-    char szNameUtf8[24 * PLAT_UTF8_MAX_CHAR + 1];
-    PlatServerToUtf8(szName, szNameUtf8, sizeof(szNameUtf8));
+    char szNameUtf8[24 * UTF8_MAX_CHAR + 1];
+    ServerToUtf8(szName, szNameUtf8, sizeof(szNameUtf8));
     pPlayerPool->New(wPlayerID, szNameUtf8, byteNPC != 0);
     if (dwColor && pPlayerPool->GetSlotState(wPlayerID))
         if (CRemotePlayer* pRemote = pPlayerPool->GetAt(wPlayerID))

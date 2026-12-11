@@ -348,7 +348,7 @@ public:
     float m_field70; // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
     float m_field74;
     // InOptionsMenu: DrawStandardMenus tests it with SCR_MAP, the current option and the warning screens.
-    // OS_Language: the OS's language code, which osw.cpp's InitialiseLanguage sets
+    // OS_Language: the OS's language code, which app/main.cpp's InitialiseLanguage sets
     bool InOptionsMenu;            // CRadar::LimitToMap reads it
     int32 OS_Language;             // InitialiseLanguage's system language (a LANG_ code); the constructor sets it to 9
     int32 m_PrefsKeyboardLanguage; // a LANGUAGE

@@ -138,7 +138,7 @@ bool IsInList(const std::string& name, const char* const* pList, size_t count)
 std::string GetFileStamp(const char* pAbsPath)
 {
     uint64_t size = 0, time = 0;
-    PlatGetFileInfo(pAbsPath, &size, &time);
+    GetFileInfo(pAbsPath, &size, &time);
     return std::string(pAbsPath) + "|" + std::to_string(size) + "|" + std::to_string(time);
 }
 
@@ -163,7 +163,7 @@ uint16 ReadLE16(const unsigned char* p)
 // a riff wave's sound data, which must be mono pcm16 as the banks' are
 bool ReadWaveInfo(const char* pPath, tModWave& wave)
 {
-    FILE* file = PlatFOpen(pPath, "rb");
+    FILE* file = GameFOpen(pPath, "rb");
     if (!file)
         return false;
 
@@ -296,7 +296,7 @@ FILE* GetSfxPakFile(uint32 pack)
     if (gSfxPakFiles.size() < gSfxPakPaths.size())
         gSfxPakFiles.resize(gSfxPakPaths.size(), NULL);
     if (!gSfxPakFiles[pack])
-        gSfxPakFiles[pack] = PlatFOpen(gSfxPakPaths[pack].c_str(), "rb");
+        gSfxPakFiles[pack] = GameFOpen(gSfxPakPaths[pack].c_str(), "rb");
     return gSfxPakFiles[pack];
 }
 
@@ -335,7 +335,7 @@ void ReadBankData(int16 BankID, uint32 offset, char* pDest, uint32 size)
         uint32 source = piece.source + (from - piece.start);
         if (!piece.wavePath.empty())
         {
-            FILE* file = PlatFOpen(piece.wavePath.c_str(), "rb");
+            FILE* file = GameFOpen(piece.wavePath.c_str(), "rb");
             if (file)
             {
                 ReadFromFile(file, source, pDest + (from - offset), to - from);
@@ -374,7 +374,7 @@ uint32 GetSoundSize(const tBankHeader& header, int sound, int numSounds, uint32 
 
 void BuildModBank(int32 BankID, tBankLookup& lookup, const std::map<uint32, const tModWave*>& waves)
 {
-    FILE* file = PlatFOpen(gSfxPakPaths[lookup.PackFile].c_str(), "rb");
+    FILE* file = GameFOpen(gSfxPakPaths[lookup.PackFile].c_str(), "rb");
     tBankHeader original;
     bool bRead = file && fseek(file, (long)lookup.FileOffset, SEEK_SET) == 0 && fread(&original, sizeof(original), 1, file) == 1;
     if (file)

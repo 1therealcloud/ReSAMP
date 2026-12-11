@@ -1,4 +1,4 @@
-// the executable's resources: the device selection dialog osw.cpp's DialogFunc runs when there's more than
+// the executable's resources: the device selection dialog devicedialog.cpp's DialogFunc runs when there's more than
 // one monitor, and the icon
 #include <windows.h>
 

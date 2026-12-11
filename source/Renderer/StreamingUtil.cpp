@@ -49,7 +49,7 @@ void SetRequiredVehicleModels(const uint8 byteCounts[212])
 
 unsigned int GetStreamingBudget()
 {
-    unsigned int physMB = PlatGetSystemMemoryMB();
+    unsigned int physMB = (uint32_t)SDL_GetSystemRAM();
     if (physMB > 4000)
         return 0x40000000;
     if (physMB > 2000)

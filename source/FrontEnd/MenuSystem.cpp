@@ -620,8 +620,8 @@ void CMenuSystem::InsertOneMenuItemWithNumber(uint8 MenuIndex, uint8 ColumnIndex
     }
 }
 
-void CMenuSystem::InsertMenu(uint8 id, uint8 column, const char* Header, const char* Item1, const char* Item2, const char* Item3, const char* Item4, const char* Item5,
-                             const char* Item6, const char* Item7, const char* Item8, const char* Item9, const char* Item10, const char* Item11, const char* Item12)
+void CMenuSystem::InsertItems(uint8 id, uint8 column, const char* Header, const char* Item1, const char* Item2, const char* Item3, const char* Item4, const char* Item5,
+                              const char* Item6, const char* Item7, const char* Item8, const char* Item9, const char* Item10, const char* Item11, const char* Item12)
 {
     uint8 row_loop;
 

@@ -343,7 +343,7 @@ void CNetVehiclePool::Process()
     CPlayerPed* pLocalPed = GetLocalPed();
     CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     bool bManual = pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     int iUnoccupiedSent = 0;
 
     for (int i = 0; i <= m_iLastVehicleId; i++)
@@ -400,7 +400,7 @@ void CNetVehiclePool::Process()
         if (pLocal && !bLocalInside && !bTowedTrailer && iUnoccupiedSent < 3 && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE &&
             pLocal->ProcessUnoccupiedSync((uint16)i, pVehicle))
         {
-            nv->dwLastUnoccupiedSync = PlatGetTickCount();
+            nv->dwLastUnoccupiedSync = TickCount();
             iUnoccupiedSent++;
         }
 

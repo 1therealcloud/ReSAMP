@@ -35,16 +35,16 @@ static CRGBA TextDrawColor(uint32 color)
 static bool GameFileExists(const char* path)
 {
     // mod loader: a mod's script texture dictionary too, CTxdStore::LoadTxd opens it in the game's
-    return PlatPathExists(path) || CModFiles::ResolveOpen(path, "rb");
+    return PathExists(path) || CModFiles::ResolveOpen(path, "rb");
 }
 
 static bool GameLoadTextureDictionary(const char* name, const char* filename, uint8 fromSamp)
 {
     char directory[65], path[129];
     if (fromSamp)
-        PlatStrCopy(directory, "SAMP\\");
+        StrCopy(directory, "SAMP\\");
     else
-        PlatStrCopy(directory, "models\\txd");
+        StrCopy(directory, "models\\txd");
     int index = CTxdStore::FindTxdSlot(name);
     if (index != -1)
         return TRUE;
@@ -184,7 +184,7 @@ void CTextDraw::SetText(const char* text)
     memset(state, 0, 800);
     if (strlen(text) >= 800)
         return;
-    PlatStrCopyN(state, 801, text, 800);
+    StrCopyN(state, 801, text, 800);
     state[800] = 0;
     data.hasKeyCodes = 0;
     char* p = state;
@@ -238,28 +238,28 @@ void CTextDraw::LoadTexture()
     if (colon - text >= (int)sizeof(dictionary))
         return;
     memcpy(dictionary, text, colon - text);
-    PlatStrCopy(texture, colon + 1);
+    StrCopy(texture, colon + 1);
     if (data.format.textureSlot == -1)
         return;
 #pragma todo("custom models: mdl<id> dictionaries resolve to the custom object's txd hash")
     if (!memcmp(dictionary, "hud", 4))
-        PlatStrCopy(selected, "hud");
+        StrCopy(selected, "hud");
     else if (!memcmp(dictionary, "samaps", 7))
     {
-        PlatStrCopy(selected, "samaps");
+        StrCopy(selected, "samaps");
         if (!GameLoadTextureDictionary(selected, "samaps", 1))
             return;
     }
     else if (!memcmp(dictionary, "vehicleprev", 12))
     {
-        PlatStrCopy(selected, "vehicleprev");
+        StrCopy(selected, "vehicleprev");
         if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
             return;
     }
     else
     {
         // samp checks mdl<id> custom object dictionaries ahead of this
-        PlatStrCopyN(selected, dictionary, 10);
+        StrCopyN(selected, dictionary, 10);
         if (!GameLoadTextureDictionary(selected, dictionary, 0))
             return;
     }
@@ -311,7 +311,7 @@ void CTextDraw::DrawText()
     if (!text[0])
         return;
     char* buffer = data.processedText;
-    PlatStrCopy(buffer, sizeof(data.processedText), text);
+    StrCopy(buffer, sizeof(data.processedText), text);
     const float screenW = (float)RsGlobal.screenWidth, screenH = (float)RsGlobal.screenHeight;
     const float hudX = gfHudScaleX, hudY = gfHudScaleY;
     const float scaleY = (float)((double)screenH * data.format.letterHeight * hudY * g_textDrawHalf);

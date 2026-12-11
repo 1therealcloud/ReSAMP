@@ -132,7 +132,7 @@ float CAEAudioUtility::AudioLog10(float fRatio)
 
 uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
 {
-    uint64 Counter = PlatGetPerformanceCounter();
+    uint64 Counter = SDL_GetPerformanceCounter();
 
     return (uint64)((float)Counter / (float)Frequency * 1000.0f - StartTimeInMilliseconds);
 }

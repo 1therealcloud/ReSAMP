@@ -709,7 +709,7 @@ void CPostEffects::Render()
             uint32 file_count = 1;
             sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
             FILE* fp;
-            while ((fp = PlatFOpen(gString, "r")))
+            while ((fp = GameFOpen(gString, "r")))
             {
                 file_count++;
                 sprintf(gString, "Gallery\\gallery%d.jpg", file_count);

@@ -31,6 +31,7 @@
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/GameText.h"
+#include "../Text/charset.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Planes.h"
@@ -38,6 +39,7 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../app/keyboard.h"
 #include "../platform/platform.h"
 #include "actorpool.h"
 #include "nethooks.h"
@@ -146,8 +148,8 @@ CLocalPlayer::CLocalPlayer()
     m_bWaitingForSpawnRequestReply = false;
     m_bClearedToSpawn = false;
     m_bClassSelectionActive = false;
-    m_dwInitialSelectionTick = PlatGetTickCount();
-    m_dwLastSpawnSelectionTick = PlatGetTickCount();
+    m_dwInitialSelectionTick = TickCount();
+    m_dwLastSpawnSelectionTick = TickCount();
     memset(&m_SpawnInfo, 0, sizeof(m_SpawnInfo));
     ResetData();
 }
@@ -181,7 +183,7 @@ void CLocalPlayer::ResetData()
     memset(&m_TrailerData, 0, sizeof(m_TrailerData));
     memset(&m_AimData, 0, sizeof(m_AimData));
 
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     m_dwLastSendTick = dwNow;
     m_dwLastSendSpecTick = dwNow;
     m_dwLastAimSendTick = dwNow;
@@ -288,7 +290,7 @@ uint16 CLocalPlayer::GetKeys(uint16* pLR, uint16* pUD)
 // one tick shared by on foot, in car, passenger, aim and trailer data, as sa-mp
 bool CLocalPlayer::HasDataChanged(const void* pNew, void* pOld, int iSize)
 {
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     if (dwNow - m_dwLastChangedDataTick > 500 || memcmp(pNew, pOld, iSize))
     {
         memcpy(pOld, pNew, iSize);
@@ -574,7 +576,7 @@ void CLocalPlayer::SendInCarFullSyncData()
         SendTrailerData(wTrailerID);
 
     // turret vehicles send aim with every in car send
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     if (HasTurretModel(iModel) || dwNow - m_dwLastAimSendTick > 1000)
     {
         m_dwLastAimSendTick = dwNow;
@@ -647,7 +649,7 @@ void CLocalPlayer::SendPassengerFullSyncData()
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     if (dwNow - m_dwLastAimSendTick > (uint32)(m_bPassengerDriveByMode ? 100 : 1000))
     {
         m_dwLastAimSendTick = dwNow;
@@ -919,7 +921,7 @@ void CLocalPlayer::SendEnterVehicleNotification(uint16 wVehicleID, bool bPasseng
     {
         // opcode 0158, follow the train while boarding
         TheCamera.TakeControl(pVehicle, 3, 2, 1);
-        m_dwTrainCamTick = PlatGetTickCount();
+        m_dwTrainCamTick = TickCount();
     }
 }
 
@@ -1021,7 +1023,7 @@ void CLocalPlayer::UpdateWeapons()
         m_wAimedActor = wActor;
         bChanged = true;
     }
-    else if (byteWeapon == m_byteCurrentWeapon && PlatGetTickCount() - m_dwLastWeaponsUpdateTick < 100)
+    else if (byteWeapon == m_byteCurrentWeapon && TickCount() - m_dwLastWeaponsUpdateTick < 100)
         return;
     m_byteCurrentWeapon = byteWeapon;
 
@@ -1046,7 +1048,7 @@ void CLocalPlayer::UpdateWeapons()
     }
     if (bChanged)
     {
-        m_dwLastWeaponsUpdateTick = PlatGetTickCount();
+        m_dwLastWeaponsUpdateTick = TickCount();
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE, 0);
     }
 }
@@ -1157,7 +1159,7 @@ void CLocalPlayer::UpdateCameraTarget()
             m_wCameraTarget[i] = 0xFFFF;
         return;
     }
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     if (dwNow - m_dwLastCameraTargetTick <= 100)
         return;
     m_dwLastCameraTargetTick = dwNow;
@@ -1275,7 +1277,7 @@ bool CLocalPlayer::Spawn()
     RakNet::BitStream bs;
     Rak()->RPC(&RPC_Spawn, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 
-    m_dwZoneDisplayTick = PlatGetTickCount() + 1000;
+    m_dwZoneDisplayTick = TickCount() + 1000;
     return true;
 }
 
@@ -1317,8 +1319,8 @@ void CLocalPlayer::HandleClassSelection()
         pPed->m_nHealth = 100.0f;
         SetLocalControllable(false);
     }
-    m_dwInitialSelectionTick = PlatGetTickCount();
-    m_dwLastSpawnSelectionTick = PlatGetTickCount();
+    m_dwInitialSelectionTick = TickCount();
+    m_dwLastSpawnSelectionTick = TickCount();
 }
 
 // samp's PrepareForClassSelection_Outcome: a refused class leaves the permission as it is
@@ -1366,14 +1368,14 @@ void CLocalPlayer::ProcessClassSelection()
         RequestClass(m_iSelectedClass);
         return;
     }
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     if (dwNow - m_dwInitialSelectionTick < 2000)
         return;
     if (!m_bWaitingForSpawnRequestReply)
     {
         if (!m_bClearedToSpawn)
             return;
-        if (PlatGetAsyncKeyState(VK_SHIFT) < 0 && !(pCmdWindow && pCmdWindow->IsActive()))
+        if (AsyncKeyState(VK_SHIFT) < 0 && !(pCmdWindow && pCmdWindow->IsActive()))
         {
             RequestSpawn();
             return;
@@ -1381,16 +1383,16 @@ void CLocalPlayer::ProcessClassSelection()
     }
     if (!m_bClearedToSpawn)
         return;
-    uint32 dwElapsed = PlatGetTickCount() - m_dwLastSpawnSelectionTick;
-    if (PlatGetAsyncKeyState(VK_LEFT) < 0 && dwElapsed > 250)
+    uint32 dwElapsed = TickCount() - m_dwLastSpawnSelectionTick;
+    if (AsyncKeyState(VK_LEFT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = PlatGetTickCount();
+        m_dwLastSpawnSelectionTick = TickCount();
         SelectPrevClass();
         return;
     }
-    if (PlatGetAsyncKeyState(VK_RIGHT) < 0 && dwElapsed > 250)
+    if (AsyncKeyState(VK_RIGHT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = PlatGetTickCount();
+        m_dwLastSpawnSelectionTick = TickCount();
         SelectNextClass();
     }
 }
@@ -1444,7 +1446,7 @@ void CLocalPlayer::Say(const char* szText)
         return;
     // the client's text is utf-8, the server's in its charset
     char szServerText[256];
-    PlatUtf8ToServer(szText, szServerText, sizeof(szServerText));
+    Utf8ToServer(szText, szServerText, sizeof(szServerText));
     uint8 byteLen = (uint8)strlen(szServerText);
     RakNet::BitStream bs;
     bs.Write(byteLen);
@@ -1457,7 +1459,7 @@ void CLocalPlayer::SendCommand(const char* szCmd)
     if (!szCmd)
         return;
     char szServerCmd[256 * 4 + 1];
-    PlatUtf8ToServer(szCmd, szServerCmd, sizeof(szServerCmd));
+    Utf8ToServer(szCmd, szServerCmd, sizeof(szServerCmd));
     int iLen = (int)strlen(szServerCmd);
     RakNet::BitStream bs;
     bs.Write(iLen);
@@ -1509,7 +1511,7 @@ void CLocalPlayer::SpectateVehicle(uint16 wVehicleID)
 void CLocalPlayer::ProcessSpectating()
 {
     CPlayerPed* pPed = GetPed();
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
 
     if (dwNow - m_dwLastSendSpecTick > (uint32)GetOptimumOnFootSendRate())
     {
@@ -1651,7 +1653,7 @@ void CLocalPlayer::ProcessSurfing()
         return;
     }
 
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
     if (!iMode)
     {
         if (!m_byteSurfMode)
@@ -1841,7 +1843,7 @@ void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle* pVehicle)
 bool CLocalPlayer::Process()
 {
     CPlayerPed* pPed = GetPed();
-    uint32 dwNow = PlatGetTickCount();
+    uint32 dwNow = TickCount();
 
     if (m_bIsActive && pPed)
     {

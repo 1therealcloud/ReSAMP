@@ -7,35 +7,35 @@
 #include <time.h>
 
 // ascii case, as the crt's "C" locale
-inline int PlatToLower(int c)
+inline int AsciiToLower(int c)
 {
     return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c;
 }
-inline int PlatToUpper(int c)
+inline int AsciiToUpper(int c)
 {
     return c >= 'a' && c <= 'z' ? c - ('a' - 'A') : c;
 }
 
 // case-insensitive compares as _stricmp and _strnicmp: both sides lowered
-inline int PlatStrNICmp(const char* a, const char* b, size_t count)
+inline int StrNICmp(const char* a, const char* b, size_t count)
 {
     for (; count > 0; count--)
     {
-        int ca = PlatToLower((unsigned char)*a++);
-        int cb = PlatToLower((unsigned char)*b++);
+        int ca = AsciiToLower((unsigned char)*a++);
+        int cb = AsciiToLower((unsigned char)*b++);
         if (ca != cb || ca == 0)
             return ca - cb;
     }
     return 0;
 }
-inline int PlatStrICmp(const char* a, const char* b)
+inline int StrICmp(const char* a, const char* b)
 {
-    return PlatStrNICmp(a, b, (size_t)-1);
+    return StrNICmp(a, b, (size_t)-1);
 }
 
 // copies at most count characters of src, cut to fit size and always terminated when size > 0 (strncpy_s with
 // _TRUNCATE). Returns the length copied
-inline size_t PlatStrCopyN(char* dst, size_t size, const char* src, size_t count)
+inline size_t StrCopyN(char* dst, size_t size, const char* src, size_t count)
 {
     if (size == 0)
         return 0;
@@ -49,52 +49,52 @@ inline size_t PlatStrCopyN(char* dst, size_t size, const char* src, size_t count
     return length;
 }
 template <size_t N>
-inline size_t PlatStrCopyN(char (&dst)[N], const char* src, size_t count)
+inline size_t StrCopyN(char (&dst)[N], const char* src, size_t count)
 {
-    return PlatStrCopyN(dst, N, src, count);
+    return StrCopyN(dst, N, src, count);
 }
-inline size_t PlatStrCopy(char* dst, size_t size, const char* src)
+inline size_t StrCopy(char* dst, size_t size, const char* src)
 {
-    return PlatStrCopyN(dst, size, src, (size_t)-1);
+    return StrCopyN(dst, size, src, (size_t)-1);
 }
 template <size_t N>
-inline size_t PlatStrCopy(char (&dst)[N], const char* src)
+inline size_t StrCopy(char (&dst)[N], const char* src)
 {
-    return PlatStrCopyN(dst, N, src, (size_t)-1);
+    return StrCopyN(dst, N, src, (size_t)-1);
 }
 
 // appends src, cut to fit (strncat_s with _TRUNCATE). Returns the new length
-inline size_t PlatStrCat(char* dst, size_t size, const char* src)
+inline size_t StrCat(char* dst, size_t size, const char* src)
 {
     size_t length = 0;
     while (length < size && dst[length])
         length++;
     if (length == size)
         return length;
-    return length + PlatStrCopy(dst + length, size - length, src);
+    return length + StrCopy(dst + length, size - length, src);
 }
 template <size_t N>
-inline size_t PlatStrCat(char (&dst)[N], const char* src)
+inline size_t StrCat(char (&dst)[N], const char* src)
 {
-    return PlatStrCat(dst, N, src);
+    return StrCat(dst, N, src);
 }
 
 // in place, as _strlwr and _strupr
-inline char* PlatStrLower(char* text)
+inline char* StrLower(char* text)
 {
     for (char* p = text; *p; p++)
-        *p = (char)PlatToLower((unsigned char)*p);
+        *p = (char)AsciiToLower((unsigned char)*p);
     return text;
 }
-inline char* PlatStrUpper(char* text)
+inline char* StrUpper(char* text)
 {
     for (char* p = text; *p; p++)
-        *p = (char)PlatToUpper((unsigned char)*p);
+        *p = (char)AsciiToUpper((unsigned char)*p);
     return text;
 }
 
 // the local time of t, false if there is none
-inline bool PlatLocalTime(time_t t, struct tm* out)
+inline bool LocalTime(time_t t, struct tm* out)
 {
 #if defined(_MSC_VER)
     return localtime_s(out, &t) == 0;
@@ -109,20 +109,20 @@ inline bool PlatLocalTime(time_t t, struct tm* out)
 #include <errno.h>
 
 #define _TRUNCATE ((size_t)-1)
-#define _stricmp PlatStrICmp
-#define stricmp PlatStrICmp
-#define _strnicmp PlatStrNICmp
-#define strnicmp PlatStrNICmp
+#define _stricmp StrICmp
+#define stricmp StrICmp
+#define _strnicmp StrNICmp
+#define strnicmp StrNICmp
 
 inline int strncpy_s(char* dst, size_t size, const char* src, size_t count)
 {
-    PlatStrCopyN(dst, size, src, count);
+    StrCopyN(dst, size, src, count);
     return 0;
 }
 template <size_t N>
 inline int strncpy_s(char (&dst)[N], const char* src, size_t count)
 {
-    PlatStrCopyN(dst, N, src, count);
+    StrCopyN(dst, N, src, count);
     return 0;
 }
 template <size_t N>
@@ -130,18 +130,18 @@ inline int strncat_s(char (&dst)[N], const char* src, size_t count)
 {
     size_t length = strnlen(dst, N);
     if (length < N)
-        PlatStrCopyN(dst + length, N - length, src, count);
+        StrCopyN(dst + length, N - length, src, count);
     return 0;
 }
-FILE* PlatFOpen(const char* path, const char* mode);
+FILE* GameFOpen(const char* path, const char* mode);
 // through the path lookup: callers pass windows paths
 inline int fopen_s(FILE** file, const char* name, const char* mode)
 {
-    *file = PlatFOpen(name, mode);
+    *file = GameFOpen(name, mode);
     return *file ? 0 : errno;
 }
 inline int localtime_s(struct tm* out, const time_t* t)
 {
-    return PlatLocalTime(*t, out) ? 0 : EINVAL;
+    return LocalTime(*t, out) ? 0 : EINVAL;
 }
 #endif

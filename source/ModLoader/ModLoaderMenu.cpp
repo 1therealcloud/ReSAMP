@@ -134,7 +134,7 @@ static void SetTimedHelper(const char* pKey, int8 screen, uint32 time)
 {
     s_pTimedHelper = pKey;
     s_timedHelperScreen = screen;
-    s_timedHelperEnd = PlatGetTickCount() + time;
+    s_timedHelperEnd = TickCount() + time;
 }
 
 // the mods whose names have every keyword, by name (RetrieveModsList)
@@ -212,7 +212,7 @@ static void ChangeModsPage(int32 change)
 // typed keys search the mods (ProcessModsSearch)
 static void ProcessModsSearch()
 {
-    uint32 now = PlatGetTickCount();
+    uint32 now = TickCount();
     bool bExpired = now - s_searchTime > ML_SEARCH_TIME;
     if (bExpired)
         s_bSearchShown = false;
@@ -312,7 +312,7 @@ char* CModLoaderMenu::GetHelperKey(int8 screen, int32 option)
 
     if (s_pTimedHelper)
     {
-        if (s_timedHelperScreen == screen && (int32)(s_timedHelperEnd - PlatGetTickCount()) > 0)
+        if (s_timedHelperScreen == screen && (int32)(s_timedHelperEnd - TickCount()) > 0)
         {
             snprintf(s_helperKey, sizeof(s_helperKey), "%s", s_pTimedHelper);
             return s_helperKey;
@@ -323,7 +323,7 @@ char* CModLoaderMenu::GetHelperKey(int8 screen, int32 option)
     if (screen == SCR_ML_MODS)
     {
         // what's typed for a while, then the screen's own
-        if (s_bSearchShown && PlatGetTickCount() - s_searchTime <= ML_SEARCH_TIME)
+        if (s_bSearchShown && TickCount() - s_searchTime <= ML_SEARCH_TIME)
             snprintf(s_helperKey, sizeof(s_helperKey), "%s", "ML__SM");
         else
             snprintf(s_helperKey, sizeof(s_helperKey), "%s", "ML_HMHH");

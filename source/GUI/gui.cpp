@@ -10,6 +10,7 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
+#include "../app/keyboard.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"
@@ -125,7 +126,7 @@ void GuiInitialise()
     FontAddPrivateFile("sampaux3.ttf");
 
     ClientConfigInitialise();
-    char chatLog[PLAT_MAX_PATH];
+    char chatLog[GAME_MAX_PATH];
     snprintf(chatLog, sizeof(chatLog), "%s\\chatlog.txt", ClientGetDataDirectory());
 
     s_fontScreenWidth = GuiScreenWidth();
@@ -165,7 +166,7 @@ void GuiInitialise()
     g_pDownloadDialog = GuiCreateDialog(GuiDownloadEvent, 500, 160, 0xdc050505, false, false);
     pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
     SetupCommands();
-    // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (osw)
+    // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (app/events.cpp)
 }
 
 void GuiShutdown()
@@ -319,19 +320,19 @@ static void GuiDrawOverlay()
             pScoreBoard->Draw();
             return;
         }
-        pNetStats->m_bVisible = PlatGetAsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+        pNetStats->m_bVisible = AsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
         if (pNetStats->m_bVisible)
         {
             pNetStats->Draw();
             return;
         }
-        pSvrNetStats->m_bVisible = PlatGetAsyncKeyState(VK_F10) != 0;
+        pSvrNetStats->m_bVisible = AsyncKeyState(VK_F10) != 0;
         if (pSvrNetStats->m_bVisible)
         {
             pSvrNetStats->Draw();
             return;
         }
-        if (PlatGetAsyncKeyState(VK_F1))
+        if (AsyncKeyState(VK_F1))
             pHelpDialog->Show();
 
         pChatBubble->Draw();

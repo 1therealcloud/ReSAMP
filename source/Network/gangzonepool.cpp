@@ -69,7 +69,7 @@ void CGangZonePool::Delete(uint16 wZone)
 
 void CGangZonePool::Draw(bool bFullMap)
 {
-    bool bAlt = (PlatGetTickCount() / GANG_ZONE_FLASH_TIME) & 1;
+    bool bAlt = (TickCount() / GANG_ZONE_FLASH_TIME) & 1;
     for (int i = 0; i < MAX_GANG_ZONES; i++)
     {
         if (!m_bSlotState[i])

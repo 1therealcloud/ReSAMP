@@ -4,6 +4,7 @@
 #include "../GUI/chatwindow.h"
 #include "../GUI/gui.h"
 #include "../Peds/PlayerPed.h"
+#include "../Text/charset.h"
 #include "../Vehicles/Vehicle.h"
 #include "localplayer.h"
 #include "playerpool.h"
@@ -34,7 +35,7 @@ void CLabelPool::New(uint16 wLabelID, const char* szText, uint32 dwColor, CVecto
     TEXT_LABELS* pLabel = &m_Labels[wLabelID];
     // sa-mp: room for 399 characters, ~k~ key tokens expanded as in the chat
     size_t len = szText ? strlen(szText) : 0;
-    size_t size = len + 1 < 400 * PLAT_UTF8_MAX_CHAR ? 400 * PLAT_UTF8_MAX_CHAR : len + 1;
+    size_t size = len + 1 < 400 * UTF8_MAX_CHAR ? 400 * UTF8_MAX_CHAR : len + 1;
     pLabel->text = new char[size];
     memcpy(pLabel->text, szText ? szText : "", len + 1);
     ChatPrepareMessage(pLabel->text, 399, (int)size);

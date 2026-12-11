@@ -31,9 +31,11 @@
 #include "../Renderer/weather.h"
 #include "../Scripts/Checkpoints.h"
 #include "../Scripts/Shops/CarMod.h"
+#include "../Text/charset.h"
 #include "../Vehicles/Vehicle.h"
+#include "../app/app.h"
+#include "../app/keyboard.h"
 #include "../platform/platform.h"
-#include "../win/osw.h"
 #include "actorpool.h"
 #include "gangzonepool.h"
 #include "labelpool.h"
@@ -202,8 +204,8 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     SetDefaultSettings(&m_Settings);
     memset(m_szHostName, 0, sizeof(m_szHostName));
     memset(m_szHostOrIp, 0, sizeof(m_szHostOrIp));
-    PlatStrCopy(m_szHostName, "SA-MP");
-    PlatStrCopy(m_szHostOrIp, szHostOrIp);
+    StrCopy(m_szHostName, "SA-MP");
+    StrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
 
     m_pRakClient = RakNetworkFactory::GetRakClientInterface();
@@ -224,7 +226,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     RegisterScriptRPCs(m_pRakClient);
     // the password goes out in the server's charset
     char szServerPass[256];
-    PlatUtf8ToServer(szPass, szServerPass, sizeof(szServerPass));
+    Utf8ToServer(szPass, szServerPass, sizeof(szServerPass));
     m_pRakClient->SetPassword(szServerPass);
 
     memset(m_iMapIcons, 0, sizeof(m_iMapIcons));
@@ -242,7 +244,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     m_iSpawnsAvailable = 0;
     m_bUpdateCameraTarget = false;
     m_bShowNameTagStatus = !(g_pConfig && g_pConfig->GetIntValue("nonametagstatus"));
-    m_dwLastConnectAttempt = PlatGetTickCount();
+    m_dwLastConnectAttempt = TickCount();
     m_dwLastScoreUpdate = 0;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
     m_bLanMode = false;
@@ -288,7 +290,7 @@ void CNetGame::InitPools()
 
 void CNetGame::SetHostName(const char* szName)
 {
-    PlatStrCopy(m_szHostName, szName);
+    StrCopy(m_szHostName, szName);
 }
 
 uint32 CNetGame::GetTime()
@@ -489,7 +491,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* p)
 
     // the name goes out in the server's charset, at most MAX_PLAYER_NAME bytes of it
     char szName[MAX_PLAYER_NAME + 1];
-    PlatUtf8ToServer(m_pPlayerPool->GetLocalPlayerName(), szName, sizeof(szName));
+    Utf8ToServer(m_pPlayerPool->GetLocalPlayerName(), szName, sizeof(szName));
     char szGpci[101] = {0};
     // sa-mp seeds with the user files path from its 5th char
     const char* szUserDir = InitUserDirectories();
@@ -776,12 +778,12 @@ void CNetGame::Packet_MarkersSync(Packet* p)
 
 void CNetGame::Connect()
 {
-    if (PlatGetTickCount() - m_dwLastConnectAttempt > 3000)
+    if (TickCount() - m_dwLastConnectAttempt > 3000)
     {
         if (pChatWindow)
             pChatWindow->AddDebugMessage("Connecting to %s:%d...", m_szHostOrIp, m_iPort);
         m_pRakClient->Connect(m_szHostOrIp, (unsigned short)m_iPort, 0, 0, 2);
-        m_dwLastConnectAttempt = PlatGetTickCount();
+        m_dwLastConnectAttempt = TickCount();
         m_iGameState = GAMESTATE_CONNECTING;
     }
 }
@@ -954,9 +956,9 @@ void CNetGame::SetMapIcon(uint8 byteIndex, float fX, float fY, float fZ, uint8 b
 
 void CNetGame::UpdatePlayerScoresAndPings()
 {
-    if (PlatGetTickCount() - m_dwLastScoreUpdate > 3000)
+    if (TickCount() - m_dwLastScoreUpdate > 3000)
     {
-        m_dwLastScoreUpdate = PlatGetTickCount();
+        m_dwLastScoreUpdate = TickCount();
         RakNet::BitStream bs;
         m_pRakClient->RPC(&iRPC_UpdateScoresPingsIPs, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
     }
@@ -1044,7 +1046,7 @@ void NetSendRcon(const char* szCommand)
     if (!pNetGame || !pNetGame->GetRakClient())
         return;
     char szServerCommand[256 * 4 + 1];
-    PlatUtf8ToServer(szCommand, szServerCommand, sizeof(szServerCommand));
+    Utf8ToServer(szCommand, szServerCommand, sizeof(szServerCommand));
     RakNet::BitStream bs;
     bs.Write((uint8)ID_NET_RCON_COMMAND);
     uint32 dwLen = (uint32)strlen(szServerCommand);
@@ -1061,7 +1063,7 @@ static void GuiDialogResponse(uint16 wDialogID, uint8 byteButton, uint16 wListIt
         return;
     // the input goes out in the server's charset
     char szServerInput[256];
-    PlatUtf8ToServer(szInput ? szInput : "", szServerInput, sizeof(szServerInput));
+    Utf8ToServer(szInput ? szInput : "", szServerInput, sizeof(szServerInput));
     uint8 byteLen = (uint8)(std::min)(strlen(szServerInput), (size_t)255);
     RakNet::BitStream bs;
     bs.Write(wDialogID);
@@ -1106,7 +1108,7 @@ struct NetLaunchArgs
     bool bConnect = false;
     char szHost[256] = "";
     // utf-8 like the rest of the client's text, MAX_PLAYER_NAME characters
-    char szName[MAX_PLAYER_NAME * PLAT_UTF8_MAX_CHAR + 1] = "Player";
+    char szName[MAX_PLAYER_NAME * UTF8_MAX_CHAR + 1] = "Player";
     char szPass[256] = "";
     int iPort = 7777;
 };
@@ -1114,7 +1116,7 @@ struct NetLaunchArgs
 static void ReadCommandLine(NetLaunchArgs& args)
 {
     int argc = 0;
-    char** argv = PlatGetCommandLineUtf8(&argc);
+    char** argv = GetCommandLineArgs(&argc);
     if (!argv)
         return;
     for (int i = 1; i < argc; i++)
@@ -1130,32 +1132,31 @@ static void ReadCommandLine(NetLaunchArgs& args)
         if (i + 1 >= argc)
             break;
         // deviation: utf-8 in place of CP_ACP, the client converts its text at the network
-        char szValue[256 * PLAT_UTF8_MAX_CHAR];
+        char szValue[256 * UTF8_MAX_CHAR];
         // one that doesn't fit is none, as the conversion failing on it was
         if (strlen(argv[i + 1]) >= sizeof(szValue))
             szValue[0] = 0;
         else
-            PlatStrCopy(szValue, argv[i + 1]);
+            StrCopy(szValue, argv[i + 1]);
         switch (argv[i][1])
         {
             case 'h':
-                PlatStrCopy(args.szHost, szValue);
+                StrCopy(args.szHost, szValue);
                 break;
             case 'p':
                 args.iPort = atoi(szValue);
                 break;
             case 'n':
-                PlatUtf8Copy(args.szName, sizeof(args.szName), szValue, MAX_PLAYER_NAME);
+                Utf8Copy(args.szName, sizeof(args.szName), szValue, MAX_PLAYER_NAME);
                 break;
             case 'z':
-                PlatUtf8Copy(args.szPass, sizeof(args.szPass), szValue, 255);
+                Utf8Copy(args.szPass, sizeof(args.szPass), szValue, 255);
                 break;
             default:
                 continue;
         }
         i++;
     }
-    PlatFree(argv);
 }
 
 static bool IsNetworkLaunch(const NetLaunchArgs& args)
@@ -1189,16 +1190,16 @@ bool NetCheckClientFiles()
     char szMissing[512] = "";
     for (const char* szFile : s_aszFiles)
     {
-        if (PlatPathExists(szFile))
+        if (PathExists(szFile))
             continue;
-        PlatStrCat(szMissing, szFile);
-        PlatStrCat(szMissing, "\n");
+        StrCat(szMissing, szFile);
+        StrCat(szMissing, "\n");
     }
     if (!szMissing[0])
         return true;
     char szText[640];
     snprintf(szText, sizeof(szText), "These files are missing from the game folder:\n\n%s", szMissing);
-    PlatMessageBox("SA-MP", szText, PLAT_MESSAGEBOX_ERROR);
+    ShowMessageBox("SA-MP", szText, MESSAGEBOX_ERROR);
     return false;
 }
 
@@ -1254,7 +1255,7 @@ void NetGameProcessPedsAfterPreRender()
 static void NetProcessMapClick()
 {
     // deviation: the click is read every frame, so one from before the map was opened isn't taken for one on it
-    const bool bClicked = (PlatGetAsyncKeyState(VK_RBUTTON) & 1) != 0;
+    const bool bClicked = (AsyncKeyState(VK_RBUTTON) & 1) != 0;
     if (!bClicked || !FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c)
         return;
     // sa-mp tests DrawStandardMenus's static background kind, 0 only on the map screen
@@ -1309,9 +1310,9 @@ bool NetGetStatsHeader(char* buffer, int size)
 
     // bytes a second, sampled once a second
     static uint32 s_dwLastTick, s_dwLastReceived, s_dwLastSent, s_dwDownload, s_dwUpload;
-    if (PlatGetTickCount() - s_dwLastTick > 1000)
+    if (TickCount() - s_dwLastTick > 1000)
     {
-        s_dwLastTick = PlatGetTickCount();
+        s_dwLastTick = TickCount();
         uint32 dwReceived = (uint32)(pStats->bitsReceived >> 3);
         uint32 dwSent = (uint32)(pStats->totalBitsSent >> 3);
         s_dwDownload = dwReceived - s_dwLastReceived;
@@ -1321,7 +1322,7 @@ bool NetGetStatsHeader(char* buffer, int size)
     }
     char line[512];
     snprintf(line, sizeof(line), "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", s_dwDownload / 1024.0, s_dwUpload / 1024.0);
-    PlatStrCat(buffer, size, line);
+    StrCat(buffer, size, line);
 
     CNetVehiclePool* pVehicles = pNetGame->GetVehiclePool();
     if (pVehicles)
@@ -1370,7 +1371,7 @@ bool NetGetStatsHeader(char* buffer, int size)
         snprintf(line, sizeof(line),
                  "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", dwVehicles,
                  dwModels, dwModelsLoaded, (uint32)gBuildings, (uint32)CountUsedPlayerSlots(), dwObjects, dwShotComp, dwFreeIDEs);
-        PlatStrCat(buffer, size, line);
+        StrCat(buffer, size, line);
     }
 
     CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
@@ -1381,14 +1382,14 @@ bool NetGetStatsHeader(char* buffer, int size)
             snprintf(line, sizeof(line), "OnFoot Send Rate: %u\n", (uint32)pLocal->GetOptimumOnFootSendRate());
         else
             snprintf(line, sizeof(line), "InCar Send Rate: %u\n", (uint32)pLocal->GetOptimumInCarSendRate());
-        PlatStrCat(buffer, size, line);
+        StrCat(buffer, size, line);
     }
 
     if (CStreaming::GetMemoryUsed() && CStreaming::ms_memoryAvailable)
     {
         snprintf(line, sizeof(line), "Streaming Mem: %uMB Total: %uMB System: %uMB\n", (uint32)CStreaming::GetMemoryUsed() >> 20, CStreaming::ms_memoryAvailable >> 20,
-                 PlatGetSystemMemoryMB());
-        PlatStrCat(buffer, size, line);
+                 (uint32_t)SDL_GetSystemRAM());
+        StrCat(buffer, size, line);
     }
     return true;
 }
@@ -1408,7 +1409,7 @@ void NetGetStatisticsString(char* buffer, int size)
     // StatisticsToString has no size parameter
     static char szBuf[16384];
     StatisticsToString(pStats, szBuf, 4);
-    PlatStrCopy(buffer, size, szBuf);
+    StrCopy(buffer, size, szBuf);
 }
 
 static bool s_bOutdoorAmbienceDisabled = false;

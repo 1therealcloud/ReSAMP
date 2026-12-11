@@ -1,5 +1,6 @@
 #include "dialog.h"
 
+#include "../Text/charset.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "clientconfig.h"
@@ -97,10 +98,10 @@ int CDialog::GetTextWidth(const char* text)
 {
     CGuiFont* font = m_pDialog->GetFont(1)->pFont;
     RECT rect = {0, 0, 0, 0};
-    char buffer[128 * PLAT_UTF8_MAX_CHAR + 1];
+    char buffer[128 * UTF8_MAX_CHAR + 1];
     if (text && *text && font)
     {
-        PlatUtf8Copy(buffer, sizeof(buffer), text, 128);
+        Utf8Copy(buffer, sizeof(buffer), text, 128);
         ChatStripColorTags(buffer);
         font->DrawTextA(false, buffer, -1, &rect, DT_CALCRECT | DT_NOCLIP | DT_EXPANDTABS, 0xffffffff);
         return rect.right - rect.left;
@@ -215,7 +216,7 @@ bool CDialog::PopulateList(const char* text, SIZE* size)
     int widest = 0, totalHeight = 0, row = 0;
     while (text && *text)
     {
-        char line[255 * PLAT_UTF8_MAX_CHAR + 1] = {0};
+        char line[255 * UTF8_MAX_CHAR + 1] = {0};
         text = CopyLine(text, line, 255);
         if (line[0])
         {
@@ -244,8 +245,8 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
     m_pList->RemoveAllItems();
     m_pList->columnCount = 0;
     int widths[4] = {0, 0, 0, 0};
-    char cell[128 * PLAT_UTF8_MAX_CHAR + 1];
-    char line[255 * PLAT_UTF8_MAX_CHAR + 1] = {0};
+    char cell[128 * UTF8_MAX_CHAR + 1];
+    char line[255 * UTF8_MAX_CHAR + 1] = {0};
     int totalHeight = 0;
     const char* cursor = text;
     const char* next = CopyLine(text, line, 255);
@@ -264,7 +265,7 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
         memset(m_szColumnTitles[columns], 0, sizeof(m_szColumnTitles[columns]));
         if (header)
         {
-            PlatStrCopy(m_szColumnTitles[columns], cell);
+            StrCopy(m_szColumnTitles[columns], cell);
             int measured = GetTextWidth(cell);
             if (measured > widths[columns])
                 widths[columns] = measured;
@@ -351,7 +352,7 @@ void CDialog::Show(int id, int type, const char* title, const char* text, const 
     m_nType = type;
     m_bServerSide = serverSide;
     memset(m_szTitle, 0, sizeof(m_szTitle));
-    PlatUtf8Copy(m_szTitle, sizeof(m_szTitle), title, 64);
+    Utf8Copy(m_szTitle, sizeof(m_szTitle), title, 64);
     free(m_szText);
     size_t length = strlen(text);
     m_szText = (char*)calloc(1, length + 64);
@@ -488,16 +489,16 @@ void CDialog::Close(char response)
 {
     if (!m_bActive)
         return;
-    char reply[128 * PLAT_UTF8_MAX_CHAR + 1] = {0};
+    char reply[128 * UTF8_MAX_CHAR + 1] = {0};
     int selection = -1;
     if (m_nType == DIALOG_STYLE_INPUT || m_nType == DIALOG_STYLE_PASSWORD)
-        PlatUtf8Copy(reply, sizeof(reply), m_pInput->GetText(), 128);
+        Utf8Copy(reply, sizeof(reply), m_pInput->GetText(), 128);
     else if (m_nType == DIALOG_STYLE_LIST || m_nType == DIALOG_STYLE_TABLIST || m_nType == DIALOG_STYLE_TABLIST_HEADERS)
     {
         selection = m_pList->GetSelectedIndex(-1);
         DXUTListBoxItemDL* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
         if (item)
-            PlatUtf8Copy(reply, sizeof(reply), item->text, 128);
+            Utf8Copy(reply, sizeof(reply), item->text, 128);
         ChatStripColorTags(reply);
     }
     if (m_bServerSide && m_pResponseProc)

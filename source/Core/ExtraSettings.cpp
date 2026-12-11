@@ -5,8 +5,8 @@
 #include "../Renderer/RealSkybox.h"
 #include "../Renderer/Upscaler.h"
 #include "../RwStuff/TexDb.h"
+#include "../app/app.h"
 #include "../platform/platform.h"
-#include "../win/osw.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -85,14 +85,14 @@ static float s_afMultipliers[NUM_EXTRA_MULTIPLIERS];
 
 static void GetPath(char* pPath, size_t size)
 {
-    snprintf(pPath, size, "%s" PLAT_PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, InitUserDirectories());
+    snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, InitUserDirectories());
 }
 
 void CExtraSettings::Load()
 {
     for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
         s_afMultipliers[i] = 1.0f;
-    char path[PLAT_MAX_PATH * 2];
+    char path[GAME_MAX_PATH * 2];
     GetPath(path, sizeof(path));
 
     CModLoaderIni ini;
@@ -130,7 +130,7 @@ void CExtraSettings::Load()
 
 void CExtraSettings::Save()
 {
-    char path[PLAT_MAX_PATH * 2];
+    char path[GAME_MAX_PATH * 2];
     GetPath(path, sizeof(path));
 
     CModLoaderIni ini;

@@ -69,7 +69,6 @@
 #include "../Animation/AnimManagerData.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Rect.h"
-#include "../ModelInfo/PedModelInfo.h"
 #include "../Network/nethooks.h" // sa-mp
 #include "../Renderer/HierarchyIds.h"
 #include "../skeleton/skeleton.h"

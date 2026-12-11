@@ -114,7 +114,7 @@ static bool s_bFirstFrame = true;
 
 static bool FileExists(const char* pPath)
 {
-    return PlatPathExists(pPath) || CModFiles::ResolveOpen(pPath, "rb");
+    return PathExists(pPath) || CModFiles::ResolveOpen(pPath, "rb");
 }
 
 static void ReadIni()

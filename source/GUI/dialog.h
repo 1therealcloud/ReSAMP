@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 
@@ -33,10 +34,10 @@ public:
     char* m_szText;
     int m_nTextWidth, m_nTextHeight;
     // utf-8, the sizes hold samp's lengths in characters
-    char m_szTitle[64 * PLAT_UTF8_MAX_CHAR + 1];
+    char m_szTitle[64 * UTF8_MAX_CHAR + 1];
     bool m_bServerSide;
     int m_nColumnCount;
-    char m_szColumnTitles[4][128 * PLAT_UTF8_MAX_CHAR + 1];
+    char m_szColumnTitles[4][128 * UTF8_MAX_CHAR + 1];
     int m_nColumnWidths[4];
     DialogResponseProc m_pResponseProc;
 
@@ -67,7 +68,7 @@ public:
 private:
     int GetTextWidth(const char* text);
     int GetFontHeight();
-    // limit counts characters, output holds limit * PLAT_UTF8_MAX_CHAR + 1 bytes
+    // limit counts characters, output holds limit * UTF8_MAX_CHAR + 1 bytes
     const char* CopyColumn(const char* text, char* output, int limit);
     const char* CopyLine(const char* text, char* output, int limit);
     bool PopulateList(const char* text, SIZE* size);

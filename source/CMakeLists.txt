@@ -299,6 +299,7 @@ add_executable(gta_sa WIN32
 	Text/messages.cpp
 	Text/text.cpp
 	Text/GameText.cpp
+	Text/charset.cpp
 	Vehicles/Automobile.cpp
 	Vehicles/Bike.cpp
 	Vehicles/Bmx.cpp
@@ -327,8 +328,12 @@ add_executable(gta_sa WIN32
 	Weapons/Weapon.cpp
 	Weapons/WeaponEffects.cpp
 	Weapons/WeaponInfo.cpp
-	win/event.cpp
-	win/osw.cpp
+	skeleton/event.cpp
+	app/main.cpp
+	app/window.cpp
+	app/input.cpp
+	app/events.cpp
+	app/keyboard.cpp
 	platform/platform.cpp
 	GUI/chatbubble.cpp
 	GUI/chatwindow.cpp
@@ -362,7 +367,11 @@ add_executable(gta_sa WIN32
 )
 
 if(WIN32)
-	target_sources(gta_sa PRIVATE win/gta_sa.rc)
+	target_sources(gta_sa PRIVATE app/gta_sa.rc app/devicedialog.cpp platform/win32.cpp)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	target_sources(gta_sa PRIVATE platform/posix.cpp platform/linux.cpp)
+else()
+	message(FATAL_ERROR "no platform layer for ${CMAKE_SYSTEM_NAME}")
 endif()
 
 set_target_properties(gta_sa PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)

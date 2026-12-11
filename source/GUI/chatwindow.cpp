@@ -1,6 +1,7 @@
 #include "chatwindow.h"
 
 #include "../RwStuff/setup.h"
+#include "../Text/charset.h"
 #include "../Text/messages.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
@@ -156,7 +157,7 @@ void CChatWindow::Scroll(int delta)
 {
     if (m_nMode && m_pScrollbar)
     {
-        UINT lines = PlatGetWheelScrollLines();
+        UINT lines = GetWheelScrollLines();
         m_pScrollbar->Scroll(-(int)(lines * delta));
     }
 }
@@ -185,10 +186,10 @@ void CChatWindow::Log(int type, const char* text, const char* prefix)
     if (!file)
         return;
     // the log keeps the system's charset like samp's, the window's text is utf-8
-    char systemText[MAX_MESSAGE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
+    char systemText[MAX_MESSAGE_LENGTH * UTF8_MAX_CHAR + 1];
     char systemPrefix[sizeof(ChatEntry::prefix)];
-    PlatConvert("UTF-8", PlatGetSystemCharset(), text, systemText, sizeof(systemText));
-    PlatConvert("UTF-8", PlatGetSystemCharset(), prefix ? prefix : "", systemPrefix, sizeof(systemPrefix));
+    ConvertCharset("UTF-8", GetSystemCharset(), text, systemText, sizeof(systemText));
+    ConvertCharset("UTF-8", GetSystemCharset(), prefix ? prefix : "", systemPrefix, sizeof(systemPrefix));
     char stamp[32] = {0};
     time_t now = time(nullptr);
     tm info;
@@ -205,7 +206,7 @@ void CChatWindow::AddEntry(int type, const char* text, const char* prefix, uint3
 {
     // samp pushes before the prefix check, a long prefix leaves an empty line
     PushBack();
-    if (prefix && PlatUtf8Length(prefix) > 24)
+    if (prefix && Utf8Length(prefix) > 24)
         return;
     ChatEntry* entry = &m_entry[MAX_MESSAGES - 1];
     entry->type = type;
@@ -214,22 +215,22 @@ void CChatWindow::AddEntry(int type, const char* text, const char* prefix, uint3
     entry->timestamp = time(nullptr);
     if (prefix)
     {
-        PlatUtf8Copy(entry->prefix, sizeof(entry->prefix) - 1, prefix, 24);
+        Utf8Copy(entry->prefix, sizeof(entry->prefix) - 1, prefix, 24);
         strncat_s(entry->prefix, ":", _TRUNCATE);
     }
     else
         entry->prefix[0] = 0;
     Log(type, text, prefix);
     // long chat lines wrap onto a second entry at a word boundary; lengths count characters, the text is utf-8
-    if (type == ENTRY_TYPE_CHAT && PlatUtf8Length(text) > MAX_LINE_LENGTH)
+    if (type == ENTRY_TYPE_CHAT && Utf8Length(text) > MAX_LINE_LENGTH)
     {
-        char line[MAX_LINE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
-        int end = (int)PlatUtf8Copy(line, sizeof(line), text, MAX_LINE_LENGTH);
+        char line[MAX_LINE_LENGTH * UTF8_MAX_CHAR + 1];
+        int end = (int)Utf8Copy(line, sizeof(line), text, MAX_LINE_LENGTH);
         int split = end;
         while (text[split] != ' ' && split)
             --split;
         int skip = 1;
-        if (PlatUtf8Length(text + split) - PlatUtf8Length(text + end) > 12)
+        if (Utf8Length(text + split) - Utf8Length(text + end) > 12)
         {
             split = end;
             skip = 0;
@@ -248,17 +249,17 @@ void CChatWindow::AddEntry(int type, const char* text, const char* prefix, uint3
 
 void CChatWindow::AddChatMessage(const char* prefix, uint32 prefixColor, const char* text)
 {
-    char buffer[MAX_MESSAGE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
-    PlatUtf8Copy(buffer, sizeof(buffer), text, MAX_MESSAGE_LENGTH);
+    char buffer[MAX_MESSAGE_LENGTH * UTF8_MAX_CHAR + 1];
+    Utf8Copy(buffer, sizeof(buffer), text, MAX_MESSAGE_LENGTH);
     FilterOutInvalidChars(buffer);
     AddEntry(ENTRY_TYPE_CHAT, buffer, prefix, m_textColor, prefixColor);
 }
 
 void CChatWindow::AddClientMessage(uint32 color, const char* text)
 {
-    if (PlatUtf8Length(text) > MAX_MESSAGE_LENGTH)
+    if (Utf8Length(text) > MAX_MESSAGE_LENGTH)
         return;
-    char buffer[MAX_MESSAGE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
+    char buffer[MAX_MESSAGE_LENGTH * UTF8_MAX_CHAR + 1];
     strncpy_s(buffer, text, _TRUNCATE);
     ChatPrepareMessage(buffer, 255, sizeof(buffer));
     FilterOutInvalidChars(buffer);
@@ -499,13 +500,13 @@ bool CChatWindow::UpdateCache()
 int ChatPrepareMessage(char* text, int maximumLength, int size)
 {
     // expands ~k~ key tokens with the game's own routine; the limits count utf-8 characters
-    if (!text || PlatUtf8Length(text) >= 400 || !strstr(text, "~k~"))
+    if (!text || Utf8Length(text) >= 400 || !strstr(text, "~k~"))
         return 0;
-    char buffer[2049 * PLAT_UTF8_MAX_CHAR];
+    char buffer[2049 * UTF8_MAX_CHAR];
     strncpy_s(buffer, text, _TRUNCATE);
     CMessages::InsertPlayerControlKeysInString(buffer);
     int length = (int)strlen(buffer);
-    if ((int)PlatUtf8Length(buffer) > maximumLength || length >= size)
+    if ((int)Utf8Length(buffer) > maximumLength || length >= size)
         return 0;
     memcpy(text, buffer, length + 1);
     return length;

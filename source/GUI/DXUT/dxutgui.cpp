@@ -1,8 +1,10 @@
 #include "dxutgui.h"
 
+#include "../../Text/charset.h"
+#include "../../app/app.h"
+#include "../../app/keyboard.h"
 #include "../../platform/platform.h"
 #include "../../skeleton/skeleton.h"
-#include "../../win/win.h"
 #include "fontrender.h"
 #include "guibase.h"
 
@@ -140,7 +142,7 @@ void CDXUTDialog::SetCallback(PCALLBACKDXUTGUIEVENT pCallback, void* pUserContex
 
 void CDXUTDialog::SetCaptionText(const char* text)
 {
-    PlatUtf8Copy(m_wszCaption, sizeof(m_wszCaption), text, 255);
+    Utf8Copy(m_wszCaption, sizeof(m_wszCaption), text, 255);
 }
 
 void CDXUTDialog::RemoveAllControls()
@@ -198,7 +200,7 @@ HRESULT CDXUTDialog::OnRender(float fElapsedTime)
         DrawSprite(&m_CapElement, &rc);
         rc.left += 5;
         char output[sizeof(m_wszCaption)];
-        PlatStrCopy(output, m_wszCaption);
+        StrCopy(output, m_wszCaption);
         DrawTextA(output, &m_CapElement, &rc, false, -1);
     }
 
@@ -328,7 +330,7 @@ bool CDXUTDialog::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         }
                         else
                         {
-                            bool bShiftDown = ((PlatGetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+                            bool bShiftDown = ((AsyncKeyState(VK_SHIFT) & 0x8000) != 0);
                             return OnCycleFocus(!bShiftDown);
                         }
                         return true;
@@ -975,7 +977,7 @@ int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weig
     }
     DXUTFontNode* node = new DXUTFontNode;
     memset(node, 0, sizeof(DXUTFontNode));
-    PlatStrCopy(node->strFace, face);
+    StrCopy(node->strFace, face);
     node->nHeight = height;
     node->nWeight = weight;
     m_FontCache.Add(node);
@@ -1006,7 +1008,7 @@ int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
     }
     DXUTTextureNode* pNewTextureNode = new DXUTTextureNode();
     memset(pNewTextureNode, 0, sizeof(DXUTTextureNode));
-    PlatStrCopy(pNewTextureNode->strFilename, strFilename);
+    StrCopy(pNewTextureNode->strFilename, strFilename);
     m_TextureCache.Add(pNewTextureNode);
     int iTexture = m_TextureCache.GetSize() - 1;
     if (m_bDevice)
@@ -1801,20 +1803,20 @@ void CDXUTEditBox::CopyToClipboard()
     {
         int nFirst = MIN(m_nCaret, m_nSelStart);
         int nLast = MAX(m_nCaret, m_nSelStart);
-        PlatSetClipboardTextWide(m_Buffer.GetBuffer() + nFirst, (size_t)(nLast - nFirst));
+        SetClipboardTextWide(m_Buffer.GetBuffer() + nFirst, (size_t)(nLast - nFirst));
     }
 }
 
 void CDXUTEditBox::PasteFromClipboard()
 {
     DeleteSelectionText();
-    wchar_t* pwszText = PlatGetClipboardTextWide();
+    wchar_t* pwszText = GetClipboardTextWide();
     if (pwszText)
     {
         if (m_Buffer.InsertString(m_nCaret, pwszText))
             PlaceCaret(m_nCaret + (int)wcslen(pwszText));
         m_nSelStart = m_nCaret;
-        PlatFree(pwszText);
+        SDL_free(pwszText);
     }
 }
 
@@ -1836,7 +1838,7 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
                 case VK_HOME:
                     PlaceCaret(0);
-                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
+                    if (AsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
@@ -1844,16 +1846,16 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
                 case VK_END:
                     PlaceCaret(m_Buffer.GetTextSize());
-                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
+                    if (AsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
                     break;
 
                 case VK_INSERT:
-                    if (PlatGetAsyncKeyState(VK_CONTROL) < 0)
+                    if (AsyncKeyState(VK_CONTROL) < 0)
                         CopyToClipboard();
-                    else if (PlatGetAsyncKeyState(VK_SHIFT) < 0)
+                    else if (AsyncKeyState(VK_SHIFT) < 0)
                         PasteFromClipboard();
                     else
                         m_bInsertMode = !m_bInsertMode;
@@ -1875,28 +1877,28 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
                     break;
 
                 case VK_LEFT:
-                    if (PlatGetAsyncKeyState(VK_CONTROL) < 0)
+                    if (AsyncKeyState(VK_CONTROL) < 0)
                     {
                         m_Buffer.GetPriorItemPos(m_nCaret, &m_nCaret);
                         PlaceCaret(m_nCaret);
                     }
                     else if (m_nCaret > 0)
                         PlaceCaret(m_nCaret - 1);
-                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
+                    if (AsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
                     break;
 
                 case VK_RIGHT:
-                    if (PlatGetAsyncKeyState(VK_CONTROL) < 0)
+                    if (AsyncKeyState(VK_CONTROL) < 0)
                     {
                         m_Buffer.GetNextItemPos(m_nCaret, &m_nCaret);
                         PlaceCaret(m_nCaret);
                     }
                     else if (m_nCaret < m_Buffer.GetTextSize())
                         PlaceCaret(m_nCaret + 1);
-                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
+                    if (AsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
@@ -2047,7 +2049,7 @@ bool CDXUTEditBox::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
                 DeleteSelectionText();
             // samp caps the text at 128 bytes in the ansi code page, what it is sent in
             char serverText[257];
-            if (PlatUtf8ToServer(InputWideToUtf8(m_Buffer.GetBuffer()), serverText, sizeof(serverText)) >= 128)
+            if (Utf8ToServer(InputWideToUtf8(m_Buffer.GetBuffer()), serverText, sizeof(serverText)) >= 128)
                 break;
             // deviation: WM_CHAR carries utf-16 (the text input hands the gui unicode), samp converted ansi bytes
             bool inserted;
@@ -2182,7 +2184,7 @@ HRESULT CDXUTStaticDL::SetText(const char* value)
         text[0] = 0;
         return S_OK;
     }
-    PlatUtf8Copy(text, sizeof(text), value, 259);
+    Utf8Copy(text, sizeof(text), value, 259);
     return S_OK;
 }
 
@@ -2398,7 +2400,7 @@ bool CDXUTListBoxDL::HandleKeyboard(UINT message, WPARAM key, LPARAM lparam)
         {
             for (int i = 0; i < items.GetSize(); ++i)
                 items[i]->selected = false;
-            if (PlatGetAsyncKeyState(VK_SHIFT) < 0)
+            if (AsyncKeyState(VK_SHIFT) < 0)
             {
                 int first = selectionStart, last = selected;
                 if (first > last)
@@ -2546,7 +2548,7 @@ bool CDXUTListBoxDL::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM 
 
         case WM_MOUSEWHEEL:
         {
-            UINT lines = PlatGetWheelScrollLines();
+            UINT lines = GetWheelScrollLines();
             int amount = (short)HIWORD(keys) / WHEEL_DELTA * lines;
             scrollBar.Scroll(-amount);
             return true;
@@ -2668,7 +2670,7 @@ void CDXUTListBoxDL::UpdateRects()
 HRESULT CDXUTListBoxDL::AddItem(const char* value, void* data, int row)
 {
     DXUTListBoxItemDL* item = new DXUTListBoxItemDL;
-    PlatUtf8Copy(item->text, sizeof(item->text), value, 256);
+    Utf8Copy(item->text, sizeof(item->text), value, 256);
     item->data = data;
     SetRect(&item->activeRect, 0, 0, 0, 0);
     item->selected = false;
@@ -2690,7 +2692,7 @@ void CDXUTListBoxDL::SetSubItemText(int row, int column, const char* value)
     if (row < 0 || row >= items.GetSize() || column < 0 || column >= columnCount)
         return;
     memset(items[row]->subitems[column], 0, sizeof(items[row]->subitems[column]));
-    PlatUtf8Copy(items[row]->subitems[column], sizeof(items[row]->subitems[column]), value, 128);
+    Utf8Copy(items[row]->subitems[column], sizeof(items[row]->subitems[column]), value, 128);
 }
 
 DXUTListBoxItemDL* CDXUTListBoxDL::GetItem(int row)

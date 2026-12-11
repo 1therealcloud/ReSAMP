@@ -172,7 +172,7 @@ void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpee
     }
 
     pNet->vecStart = pObject->GetPosition();
-    pNet->qwMoveStartCounter = PlatGetPerformanceCounter();
+    pNet->qwMoveStartCounter = SDL_GetPerformanceCounter();
     pNet->vecTarget = vecTarget;
     pNet->fMoveSpeed = fSpeed;
     pNet->bIsMoving = true;
@@ -332,7 +332,7 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
     }
 
     CMatrix mat(pObject->GetMatrix());
-    double dSeconds = (double)(PlatGetPerformanceCounter() - pNetObject->qwMoveStartCounter) / (double)PlatGetPerformanceFrequency();
+    double dSeconds = (double)(SDL_GetPerformanceCounter() - pNetObject->qwMoveStartCounter) / (double)SDL_GetPerformanceFrequency();
     double dTravelled = dSeconds * pNetObject->fMoveSpeed;
     if (dTravelled >= pNetObject->fMoveDistance)
     {

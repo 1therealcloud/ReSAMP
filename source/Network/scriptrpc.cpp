@@ -28,6 +28,7 @@
 #include "../Scripts/World.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
+#include "../Text/charset.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
@@ -127,8 +128,8 @@ static void ScrSetPlayerName(RPCParameters* rpcParams)
     if (!ReadString8(bsData, szName, MAX_PLAYER_NAME + 1))
         return;
     bsData.Read(byteStatus);
-    char szNameUtf8[MAX_PLAYER_NAME * PLAT_UTF8_MAX_CHAR + 1];
-    PlatServerToUtf8(szName, szNameUtf8, sizeof(szNameUtf8));
+    char szNameUtf8[MAX_PLAYER_NAME * UTF8_MAX_CHAR + 1];
+    ServerToUtf8(szName, szNameUtf8, sizeof(szNameUtf8));
     // sa-mp renames a remote only on status 1 but always takes the local name
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     if (byteStatus == 1)

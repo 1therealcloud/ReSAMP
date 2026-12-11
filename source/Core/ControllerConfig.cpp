@@ -6,8 +6,8 @@
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../app/app.h"
 #include "../skeleton/skeleton.h"
-#include "../win/win.h"
 #include "Camera.h"
 #include "FileMgr.h"
 #include "Pad.h"
@@ -16,8 +16,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// AllValidWinJoys (win.h) and gtaTranslateShiftKey
-#include "../win/osw.h"
+// AllValidWinJoys (app.h) and gtaTranslateShiftKey
 
 static const char EmptySettingsFileMarker[] = "THIS FILE IS NOT VALID YET";
 CControllerConfigManager ControlsManager;
@@ -131,7 +130,7 @@ void CControllerConfigManager::ReinitControls()
 
     if (AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort)
     {
-        ControlsManager.InitDefaultControlConfigJoyPad(OswPadButtonCount());
+        ControlsManager.InitDefaultControlConfigJoyPad(PAD_BUTTON_COUNT);
     }
 }
 
