@@ -247,9 +247,9 @@ public:
     static void TransformRadarPointToRealWorldSpace(CVector2D& worldPt, const CVector2D& radar);
     static void TransformRealWorldToTexCoordSpace(CVector2D& texCoord, const CVector2D& worldPt, int32 tileX, int32 tileY);
     static uint32 GetRadarTraceColour(uint32 nColourIndex, bool bBrightness, bool bFriend);
-    static int32 SetCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName);
+    static int32 SetCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, const char* pScriptName);
     static int32 SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName);
-    static int32 SetEntityBlip(eBlipType BlpType, int32 IndexInPool, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName);
+    static int32 SetEntityBlip(eBlipType BlpType, int32 IndexInPool, uint32 nColour, eBlipDisplay DispFlag, const char* pScriptName);
     static void ClearBlipForEntity(eBlipType BlpType, int32 IndexInPool);
     static void ClearBlip(int32 nIndex);
     static void ChangeBlipColour(int32 nIndex, uint32 nNewColour);

@@ -5253,8 +5253,7 @@ void CAutomobile::Fix()
     Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, DT_WHEEL_INTACT);
     Damage.SetWheelStatus(REAR_RIGHT_WHEEL, DT_WHEEL_INTACT);
 
-    // 4, as in FixPanel
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
     {
         BouncingPanels[i].m_nComponentIndex = -1;
     }
@@ -5289,8 +5288,7 @@ void CAutomobile::FixPanel(int32 index, ePanels iPanel)
 {
     Damage.SetPanelStatus(iPanel, DT_PANEL_INTACT);
 
-    // original bug: 4, one past the 3 panels, so the next member's bytes get tested
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
     {
         if (BouncingPanels[i].m_nComponentIndex == index)
         {

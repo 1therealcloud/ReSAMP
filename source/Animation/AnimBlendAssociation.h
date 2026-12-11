@@ -9,7 +9,6 @@
 #undef GetCurrentTime
 #endif
 
-struct rw::Clump;
 
 class CAnimBlendAssociation;
 class CAnimBlendHierarchy;

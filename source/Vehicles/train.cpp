@@ -182,7 +182,7 @@ void CTrain::Render()
     CVehicle::Render();
 }
 
-void CTrain::ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNodes, int32* pNumTrackNodes, float* pTotalLengthOfTrack, int32 TrackType)
+void CTrain::ReadAndInterpretTrackFile(const char* pFileName, CTrainNode** ppTrackNodes, int32* pNumTrackNodes, float* pTotalLengthOfTrack, int32 TrackType)
 {
     int32 nFileSize;
     int32 Node;

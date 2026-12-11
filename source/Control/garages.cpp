@@ -1149,7 +1149,7 @@ void CGarage::BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount)
     pDoor->GetMatrix().zz = UpVector.z;
 }
 
-void CGarages::TriggerMessage(char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2)
+void CGarages::TriggerMessage(const char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2)
 {
     if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() <= MessageEndTime)
     {

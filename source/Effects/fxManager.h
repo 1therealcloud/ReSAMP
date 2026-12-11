@@ -43,14 +43,14 @@ public:
     void Exit();
     void Update(rw::Camera* camPtr, float deltaTime);
     void Render(rw::Camera* camPtr, bool doHeatHaze);
-    bool LoadFxProject(char* filename);
-    FxSystem_c* CreateFxSystem(char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
-    FxSystem_c* CreateFxSystem(char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation);
+    bool LoadFxProject(const char* filename);
+    FxSystem_c* CreateFxSystem(const char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(const char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation);
     FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
     FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation);
     void DestroyFxSystem(FxSystem_c* fxSysPtr);
     void DestroyAllFxSystems();
-    FxSystemBP_c* FindFxSystemBP(char* name);
+    FxSystemBP_c* FindFxSystemBP(const char* name);
     void SetWindData(rw::V3d* dir, float* strength);
     FxFrustumInfo_c* GetFrustumInfo();
     rw::Matrix* FxRwMatrixCreate();
@@ -58,7 +58,7 @@ public:
 
 private:
     bool ShouldCreate(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
-    FxSystemBP_c* LoadFxSystemBP(char* filename, s_native fileId);
+    FxSystemBP_c* LoadFxSystemBP(const char* filename, s_native fileId);
     Particle_c* GetParticle(int8 primType);
     void ReturnParticle(FxEmitterPrt_c* prtPtr);
     void CalcFrustumInfo(rw::Camera* camPtr);

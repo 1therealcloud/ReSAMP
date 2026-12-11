@@ -734,7 +734,7 @@ void CRadar::CalculateCachedSinCos()
     }
 }
 
-int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName)
+int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, const char* pScriptName)
 {
     uint32 Index = 0;
 
@@ -776,7 +776,7 @@ int32 CRadar::SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, uin
     return UniqueIndex;
 }
 
-int32 CRadar::SetEntityBlip(eBlipType BlpType, int32 IndexInPool, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName)
+int32 CRadar::SetEntityBlip(eBlipType BlpType, int32 IndexInPool, uint32 nColour, eBlipDisplay DispFlag, const char* pScriptName)
 {
     uint32 Index = 0;
 

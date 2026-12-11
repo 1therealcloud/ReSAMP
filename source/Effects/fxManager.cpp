@@ -141,12 +141,12 @@ void FxManager_c::Render(rw::Camera* camPtr, bool doHeatHaze)
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(const char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetMat, parentMat, forceCreation);
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(const char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetPos, parentMat, forceCreation);
 }
@@ -275,7 +275,7 @@ void FxManager_c::DestroyAllFxSystems()
     }
 }
 
-FxSystemBP_c* FxManager_c::FindFxSystemBP(char* name)
+FxSystemBP_c* FxManager_c::FindFxSystemBP(const char* name)
 {
     uint32 hashKey = CKeyGen::GetUppercaseKey(name);
 

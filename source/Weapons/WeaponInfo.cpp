@@ -11,7 +11,7 @@ CWeaponInfo aWeaponInfo[NUM_WEAPON_INFOS];
 
 tAnimAimOffsets CWeaponInfo::ms_aWeaponAimOffsets[NUM_WEAPON_AIM_OFFSETS];
 
-char* CWeaponInfo::ms_aWeaponNames[] = {
+const char* CWeaponInfo::ms_aWeaponNames[] = {
     "UNARMED",      "BRASSKNUCKLE", "GOLFCLUB",     "NIGHTSTICK", "KNIFE",        "BASEBALLBAT",   "SHOVEL",    "POOLCUE",
     "KATANA",       "CHAINSAW",     "DILDO1",       "DILDO2",     "VIBE1",        "VIBE2",         "FLOWERS",   "CANE",
     "GRENADE",      "TEARGAS",      "MOLOTOV",      "ROCKET",     "ROCKET_HS",    "FREEFALL_BOMB", "PISTOL",    "PISTOL_SILENCED",

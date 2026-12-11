@@ -92,12 +92,12 @@ int vorbisSeekCB(void* datasource, ogg_int64_t offset, int whence)
 }
 
 #pragma warning(disable : 4715)
-// no return after the close, as in the original: the result is whatever Close leaves
 int vorbisCloseCB(void* datasource)
 {
     if (!datasource)
         return -1;
     ((CAEDataStream*)datasource)->Close();
+    return 0;
 }
 
 long vorbisTellCB(void* datasource)

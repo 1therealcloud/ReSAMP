@@ -989,7 +989,7 @@ void Fx_c::ExitEntitySystems()
     }
 }
 
-void Fx_c::CreateEntityFx(CEntity* pEntity, char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat)
+void Fx_c::CreateEntityFx(CEntity* pEntity, const char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat)
 {
     FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem(bpName, offsetPos, parentMat, true);
 

@@ -25,7 +25,6 @@ class CEvent;
 class CPlayerPed;
 class CTask;
 class FxSystem_c;
-struct rw::Clump;
 
 // CTaskSimpleGetUp's tuning: damage more than three frames old doesn't stop the get-up, the ped counts as fallen down
 // until three quarters of the anim, the stuck-under-car test runs every 8th frame (offset by the ped's seed), and a

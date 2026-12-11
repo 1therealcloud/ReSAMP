@@ -25,7 +25,6 @@ struct AnimBlendFrameData;
 class CVehicle;
 class CControllerState;
 struct ShotData;
-struct rw::Clump;
 
 enum ePedState
 {

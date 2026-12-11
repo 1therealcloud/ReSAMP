@@ -201,7 +201,7 @@ public:
     float m_fSpread;
     int16 m_nAimOffsetIndex;
     int8 m_defaultCombo;
-    static char* ms_aWeaponNames[];
+    static const char* ms_aWeaponNames[];
     static tAnimAimOffsets ms_aWeaponAimOffsets[NUM_WEAPON_AIM_OFFSETS];
     CWeaponInfo() {}
     ~CWeaponInfo() {}

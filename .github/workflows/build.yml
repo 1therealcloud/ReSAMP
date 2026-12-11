@@ -71,7 +71,6 @@ jobs:
           path: |
             build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.exe
             build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.pdb
-            build/binaries/${{ matrix.out }}/RelWithDebInfo/amd_fidelityfx_*.dll
 
   linux:
     runs-on: ubuntu-24.04

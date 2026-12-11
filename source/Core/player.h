@@ -16,8 +16,6 @@ class CPtrList;
 class CTrain;
 class CVehicle;
 class CWanted;
-struct rw::Atomic;
-struct rw::Texture;
 
 class CPlayerPedData
 {

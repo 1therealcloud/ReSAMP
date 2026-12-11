@@ -40,8 +40,8 @@ public:
     static bool IsVertexBufferFull();
     static void RenderVertexBuffer();
     void Delete();
-    void SetTexture(char* pFilename);
-    void SetTexture(char* pFilename, char* pMaskFilename);
+    void SetTexture(const char* pFilename);
+    void SetTexture(const char* pFilename, const char* pMaskFilename);
     rw::Texture* SetAddressing(rw::Texture::Addressing address);
     void Draw(float x, float y, float Width, float Height, const CRGBA& rgba);
     void Draw(const CRect& Rectangle, const CRGBA& rgba);

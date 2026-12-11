@@ -862,7 +862,7 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
     }
 }
 
-void CMenuManager::DisplayHelperText(char* passedHelper)
+void CMenuManager::DisplayHelperText(const char* passedHelper)
 {
     char* pHelperString;
     static bool ColourSwitch = false; // unused
@@ -1445,21 +1445,21 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
                 }
 
                 if (!m_DeleteAllBoundControls)
-                    DisplayHelperText((char*)"FET_RIG");
+                    DisplayHelperText("FET_RIG");
                 else
-                    DisplayHelperText((char*)"FET_CIG");
+                    DisplayHelperText("FET_CIG");
 
                 CanBeDefined = true;
             }
             else
             {
-                DisplayHelperText((char*)"FET_CIG");
+                DisplayHelperText("FET_CIG");
                 CanBeDefined = false;
                 m_DeleteAllBoundControls = false;
             }
         }
         else if (OptionProcessing == ListSelection)
-            DisplayHelperText((char*)"FET_EIG");
+            DisplayHelperText("FET_EIG");
 
         OptionProcessing++;
 

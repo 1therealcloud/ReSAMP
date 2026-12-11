@@ -1442,7 +1442,7 @@ int32 CPickup::FindTextIndexForString(char* pString)
     return 0;
 }
 
-char* CPickup::FindStringForTextIndex(int32 TextIndex)
+const char* CPickup::FindStringForTextIndex(int32 TextIndex)
 {
     switch (TextIndex)
     {

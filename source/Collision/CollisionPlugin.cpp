@@ -41,7 +41,7 @@ typedef struct
     char tag[4];
     int32 size;
     char name[COL_TAG_NAME_SIZE];
-} ColTag;
+} ColPluginTag;
 
 // the record's version, one up from FileLoader.cpp's COLLTYPE1-4
 enum
@@ -65,7 +65,7 @@ static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void
     // (22 bytes) and ID (2), then the model from PC_Scratch[8] on. The tag gives the record's version first, 0 for
     // none, as LoadCollisionFile's iCollType does, and without one the whole buffer goes to the first version's loader
     int32 iCollType;
-    ColTag* pColTag = (ColTag*)pBuffer;
+    ColPluginTag* pColTag = (ColPluginTag*)pBuffer;
     switch (PC_Scratch[0])
     {
         case COL_FILE_TAG_COLL:
@@ -82,7 +82,7 @@ static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void
             break;
     }
 
-    pBuffer += sizeof(ColTag);
+    pBuffer += sizeof(ColPluginTag);
     switch (iCollType)
     {
         case COLLTYPE1:

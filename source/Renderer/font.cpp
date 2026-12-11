@@ -27,7 +27,7 @@ CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
 CFontSize CFont::Size[NUM_FONT_TEXTURES];
 
 // entry 0x30 is 0
-extern "C" uint16 foreign_table[128] = {
+static const uint16 foreign_table[128] = {
     0,    0,    0,    0, 0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0, 0,    0, 0, 0,    0,    0,    0,    0, 0, 0,
     0,    0xb0, 0,    0, 0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0, 0,    0,    0,    0xb1, 0, 0,    0, 0, 0,    0x5f, 0,    0,    0, 0, 0xaf,
     0x80, 0x81, 0x82, 0, 0x83, 0, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0, 0xad, 0x8e, 0x8f, 0x90, 0, 0x91, 0, 0, 0x92, 0x93, 0x94, 0x95, 0, 0, 0x96,

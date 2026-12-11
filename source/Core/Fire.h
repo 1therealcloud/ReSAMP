@@ -5,8 +5,6 @@
 
 class CEntity;
 class FxSystem_c;
-struct rw::Matrix;
-struct rw::V3d;
 
 // the fire manager's fires
 #define MAX_NUM_FIRES 60

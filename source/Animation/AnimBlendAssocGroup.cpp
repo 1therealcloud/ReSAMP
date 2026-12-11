@@ -150,7 +150,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, rw::Cl
     DestroyAssociations();
 
     m_pAnimBlock = CAnimManager::GetAnimationBlock(pAnimBlockName);
-    m_aAssociationArray = new CAnimBlendStaticAssociation[num];
+    m_aAssociationArray = new CAnimBlendStaticAssociation[(uint32)num];
     m_numAssociations = 0;
 
     for (int32 i = 0; i < num; i++)

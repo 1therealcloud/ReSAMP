@@ -19,7 +19,7 @@ struct _rwStreamTexDictionary
 };
 
 // whether anisotropic filtering is supported
-extern "C" bool anisotropySupported = 0;
+bool anisotropySupported = false;
 int32 texNumLoaded;
 float texLoadTime;
 

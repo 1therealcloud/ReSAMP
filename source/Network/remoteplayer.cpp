@@ -902,7 +902,7 @@ bool CRemotePlayer::Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRot
     if (pNetGame->GetSettings()->iShowPlayerMarkers)
     {
         // as ADD_BLIP_FOR_CHAR (scale 3), then sa-mp's colour (player id, see the radar colour hook) and blip only mode
-        m_iArrowMarker = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), 1, BLIPDISPLAY_BOTH, (char*)"");
+        m_iArrowMarker = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), 1, BLIPDISPLAY_BOTH, "");
         CRadar::ChangeBlipScale(m_iArrowMarker, 3);
         CRadar::ChangeBlipColour(m_iArrowMarker, m_wPlayerID);
         CRadar::ChangeBlipDisplay(m_iArrowMarker, BLIPDISPLAY_BLIPONLY);

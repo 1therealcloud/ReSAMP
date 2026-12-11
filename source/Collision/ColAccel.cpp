@@ -10,7 +10,7 @@
 #include <new>
 
 CColAccel::CacheState CColAccel::m_iCacheState = STATE_NONE;
-char* CColAccel::mp_cCacheName = "MODELS\\CINFO.BIN";
+const char* CColAccel::mp_cCacheName = "MODELS\\CINFO.BIN";
 CColAccelItem* CColAccel::mp_caccColItems = NULL;
 int32 CColAccel::m_iNumColItems = 0;
 int32 CColAccel::m_iCachingColSize;

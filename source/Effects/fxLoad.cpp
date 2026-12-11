@@ -11,7 +11,7 @@
 #include "../Core/Camera.h"
 #include "fxUtils.h"
 
-bool FxSystemBP_c::Load(char* filename, s_native fileId, int32 version)
+bool FxSystemBP_c::Load(const char* filename, s_native fileId, int32 version)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[32];
@@ -706,7 +706,7 @@ void FxInterpInfo255_c::Load(s_native fileId)
     }
 }
 
-FxSystemBP_c* FxManager_c::LoadFxSystemBP(char* filename, s_native fileId)
+FxSystemBP_c* FxManager_c::LoadFxSystemBP(const char* filename, s_native fileId)
 {
     FxSystemBP_c* fxSysBPPtr;
     int32 version;
@@ -785,7 +785,7 @@ bool FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
     return true;
 }
 
-bool FxManager_c::LoadFxProject(char* filename)
+bool FxManager_c::LoadFxProject(const char* filename)
 {
     char txdFilename[128];
 

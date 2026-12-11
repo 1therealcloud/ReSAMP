@@ -58,7 +58,7 @@ CMousePointerStateHelper MousePointerStateHelper;
 CMenuManager FrontEndMenuManager;
 
 // the sprites' texture and mask names
-char* FrontEndFilenames[SPRITEI_MAX_NUM][2] = {
+const char* FrontEndFilenames[SPRITEI_MAX_NUM][2] = {
     {"arrow", "arrowA"},
     {"radio_playback", ""},
     {"radio_krose", ""},
@@ -966,7 +966,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     {
                         rw::VideoMode videoMode;
                         rw::Engine::getVideoModeInfo(&videoMode, mode);
-                        sprintf(PrintString, "%lux%lu", videoMode.width, videoMode.height); // deviation: the modes are all 32 bit
+                        sprintf(PrintString, "%dx%d", videoMode.width, videoMode.height); // deviation: the modes are all 32 bit
                     }
                     else
                     {
@@ -2466,7 +2466,7 @@ bool CMenuManager::IsOptionSkipped(int32 option)
     return aScreens[CurrentScreen].m_aEntries[option].m_nAction == MENUOPT_SKIP || CModLoaderMenu::IsOptionHidden(CurrentScreen, option);
 }
 
-void CMenuManager::DrawWindow(const CRect& Rectangle, char* Header, uint8 FadedAmount, CRGBA colour, uint8 swirls, bool background)
+void CMenuManager::DrawWindow(const CRect& Rectangle, const char* Header, uint8 FadedAmount, CRGBA colour, uint8 swirls, bool background)
 {
     float pos;
 

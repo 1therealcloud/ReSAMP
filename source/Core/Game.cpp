@@ -891,8 +891,8 @@ void CFont::Initialise()
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(fontTxdId);
 
-    Sprite[0].SetTexture((char*)"font2", (char*)"font2m");
-    Sprite[1].SetTexture((char*)"font1", (char*)"font1m");
+    Sprite[0].SetTexture("font2", "font2m");
+    Sprite[1].SetTexture("font1", "font1m");
 
     LoadFontValues();
 
@@ -919,10 +919,10 @@ void CFont::Initialise()
     CTxdStore::AddRef(fontTxdId);
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(fontTxdId);
-    PS2Sprite[1].SetTexture((char*)"up", (char*)"upA");
-    PS2Sprite[2].SetTexture((char*)"down", (char*)"downA");
-    PS2Sprite[3].SetTexture((char*)"left", (char*)"leftA");
-    PS2Sprite[4].SetTexture((char*)"right", (char*)"rightA");
+    PS2Sprite[1].SetTexture("up", "upA");
+    PS2Sprite[2].SetTexture("down", "downA");
+    PS2Sprite[3].SetTexture("left", "leftA");
+    PS2Sprite[4].SetTexture("right", "rightA");
     CTxdStore::PopCurrentTxd();
 }
 
@@ -2574,12 +2574,8 @@ uint8 CTaskSimpleFight::GetHitLevel(const char* pString)
         return MHIT_LEVEL_GROUND;
     else if (pString[0] == 'B')
         return MHIT_LEVEL_BEHIND;
-    else if (pString[0] == 'HL')
-        return MHIT_LEVEL_HIGH_LONG;
-    else if (pString[0] == 'LL')
-        return MHIT_LEVEL_LOW_LONG;
-    else if (pString[0] == 'GL')
-        return MHIT_LEVEL_GROUND_LONG;
+    // the original's HL, LL and GL never matched (multi-character constants), so no move has the long levels: kept,
+    // they'd give those moves more reach than other sa-mp clients
 
     return MHIT_LEVEL_NUM;
 }

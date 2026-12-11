@@ -447,7 +447,7 @@ public:
     void DrawStandardMenus(bool DrawingCurrentScreen);
     void DrawBackground();
     void CalculateMapLimits(float* pTop, float* pBottom, float* pLeft, float* pRight);
-    void DrawWindow(const CRect& Rectangle, char* Header, uint8 FadedAmount, CRGBA colour, uint8 swirls, bool background);
+    void DrawWindow(const CRect& Rectangle, const char* Header, uint8 FadedAmount, CRGBA colour, uint8 swirls, bool background);
     void DrawFrontEnd();
     void Process();
     void UnloadTextures();
@@ -492,7 +492,7 @@ public:
     void CentreMousePointer();
     void SetHelperText(int helper_type);
     void ResetHelperText();
-    void DisplayHelperText(char* passedHelper);
+    void DisplayHelperText(const char* passedHelper);
     bool CheckHover(int32 bleft, int32 bright, int32 btop, int32 bbottom);
     void DrawQuitGameScreen();
     bool IsField5cSet()

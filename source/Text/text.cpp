@@ -370,7 +370,7 @@ char* CText::Get(const char* Ident)
 
     if (Ident[0] == ' ' || Ident[0] == 0)
     {
-        sprintf(ErrorString, "");
+        ErrorString[0] = '\0';
         memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
         return GxtErrorString;
     }
@@ -388,7 +388,7 @@ char* CText::Get(const char* Ident)
     if (Found)
         return pReturnText;
 
-    sprintf(ErrorString, "");
+    ErrorString[0] = '\0';
     memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
     return GxtErrorString;
 }

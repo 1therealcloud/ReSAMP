@@ -34,7 +34,7 @@ void CMenuSystem::Initialise()
     CurrentMenuInUse = 0;
 }
 
-uint8 CMenuSystem::CreateNewMenu(uint8 type, char* Header, float x, float y, float column_size, uint8 num_columns, bool input, bool border, uint8 orientation)
+uint8 CMenuSystem::CreateNewMenu(uint8 type, const char* Header, float x, float y, float column_size, uint8 num_columns, bool input, bool border, uint8 orientation)
 {
     uint8 this_menu_id;
     this_menu_id = NumMenusInUse();
@@ -620,8 +620,8 @@ void CMenuSystem::InsertOneMenuItemWithNumber(uint8 MenuIndex, uint8 ColumnIndex
     }
 }
 
-void CMenuSystem::InsertMenu(uint8 id, uint8 column, char* Header, char* Item1, char* Item2, char* Item3, char* Item4, char* Item5, char* Item6, char* Item7, char* Item8,
-                             char* Item9, char* Item10, char* Item11, char* Item12)
+void CMenuSystem::InsertMenu(uint8 id, uint8 column, const char* Header, const char* Item1, const char* Item2, const char* Item3, const char* Item4, const char* Item5, const char* Item6, const char* Item7, const char* Item8,
+                             const char* Item9, const char* Item10, const char* Item11, const char* Item12)
 {
     uint8 row_loop;
 

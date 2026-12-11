@@ -24,7 +24,7 @@ IKChain_c::IKChain_c() {}
 
 IKChain_c::~IKChain_c() {}
 
-bool IKChain_c::Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
+bool IKChain_c::Init(const char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
                      float speed, int32 priority)
 {
     m_pPed = pPed;
@@ -361,7 +361,7 @@ void IKChainManager_c::Update(float deltaTime)
     }
 }
 
-IKChain_c* IKChainManager_c::AddIKChain(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity,
+IKChain_c* IKChainManager_c::AddIKChain(const char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity,
                                         int32 offsetBoneTag, rw::V3d offsetPos, float speed, int32 priority)
 {
     IKChain_c* pIKChain = (IKChain_c*)m_ikChainPool.RemoveHead();
@@ -436,7 +436,7 @@ bool IKChainManager_c::CanAcceptLookAt(CPed* pPed)
     return true;
 }
 
-void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
+void IKChainManager_c::LookAt(const char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
                               int32 priority, bool fromScript)
 {
     static bool bTestReturnFromLookAt = false;
@@ -547,7 +547,7 @@ void IKChainManager_c::AbortLookAt(CPed* pPed, int32 blendTime)
         pTaskIKLookAt->BlendOut(blendTime);
 }
 
-void IKChainManager_c::PointArm(char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, rw::V3d* pOffsetPos, float speed, int32 blendTime, float cullDist)
+void IKChainManager_c::PointArm(const char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, rw::V3d* pOffsetPos, float speed, int32 blendTime, float cullDist)
 {
     if (!CanAccept(pPed, cullDist))
         return;

@@ -131,9 +131,10 @@ bool CAETrackLoader::LoadTrackLookupTable()
 
     m_pTrackLookupTable = (tTrackLookup*)CMemoryMgr::Malloc(dwSize, 0);
 
-    fread(m_pTrackLookupTable, 1, dwSize, file);
+    // a short read has fewer tracks
+    size_t numRead = fread(m_pTrackLookupTable, 1, dwSize, file);
 
-    m_numTracks = dwSize / sizeof(tTrackLookup);
+    m_numTracks = (unsigned int)(numRead / sizeof(tTrackLookup));
 
     fclose(file);
 

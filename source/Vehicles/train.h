@@ -126,7 +126,7 @@ public:
     virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;
     virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const;
     virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffset);
-    static void ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNodes, int32* pNumTrackNodes, float* pTotalLengthOfTrack, int32 TrackType);
+    static void ReadAndInterpretTrackFile(const char* pFileName, CTrainNode** ppTrackNodes, int32* pNumTrackNodes, float* pTotalLengthOfTrack, int32 TrackType);
     static void InitTrains();
     static void Shutdown();
     static void UpdateTrains();

@@ -14,7 +14,6 @@
 class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
 class CAnimBlendStaticAssociation;
-struct rw::Clump;
 
 // CAnimManager's tables
 #define NUM_ANIMATIONS 2500              // ms_aAnimations, every loaded animation hierarchy

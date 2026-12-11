@@ -5,7 +5,7 @@
 
 typedef struct
 {
-    char* pName;
+    const char* pName;
     int32 hierId;
     uint32 flags;
 } RwObjectNameIdAssocation;

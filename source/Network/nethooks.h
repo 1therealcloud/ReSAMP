@@ -12,7 +12,6 @@ class CEntity;
 class CObject;
 class CVector;
 class CColPoint;
-struct rw::Clump;
 
 // Peds/PlayerPed.cpp CPlayerPed::ProcessControl: swap in a remote player's synced pad/aim around its processing
 // returns true when state was swapped and NetHook_PlayerPedProcessControlEnd must be called (remoteplayer.cpp)

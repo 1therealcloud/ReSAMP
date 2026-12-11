@@ -1,8 +1,5 @@
 #pragma once
 
-struct rw::World;
-struct rw::Camera;
-
 struct GlobalSceneTag
 {
     rw::World* world;

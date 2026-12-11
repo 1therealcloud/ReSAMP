@@ -401,7 +401,7 @@ void CAnimManager::LoadAnimFiles()
 {
     LoadAnimFile("ANIM\\PED.IFP");
 
-    ms_aAnimAssocGroups = new CAnimBlendAssocGroup[ms_numAnimAssocDefinitions];
+    ms_aAnimAssocGroups = new CAnimBlendAssocGroup[(uint32)ms_numAnimAssocDefinitions];
 
     CreateAnimAssocGroups();
 }
@@ -603,7 +603,7 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
             pAnim->SetAnimBlock((int32)(pAnimBlock - ms_aAnimBlocks));
             pAnim->SetRunCompressed(false);
             pAnim->SetNumSequences(iNumNodes);
-            pAnim->SetAnimSequences(new CAnimBlendSequence[iNumNodes]);
+            pAnim->SetAnimSequences(new CAnimBlendSequence[(uint32)iNumNodes]);
 
             bool bFirstNode = true;
 
@@ -744,7 +744,7 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
         int32 iNumNodes = *(int32*)blockData;
 
         pAnim->SetNumSequences(iNumNodes);
-        pAnim->SetAnimSequences(new CAnimBlendSequence[iNumNodes]);
+        pAnim->SetAnimSequences(new CAnimBlendSequence[(uint32)iNumNodes]);
 
         for (int32 node = 0; node < iNumNodes; node++)
         {

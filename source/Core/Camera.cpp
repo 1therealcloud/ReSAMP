@@ -98,7 +98,7 @@ static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK = 0;
 static uint32 gLastTime2PlayerCameraCollided = 0;
 CVector gTargetCoordsForLookingBehind;
-extern "C" bool gAllowScriptedFixedCameraCollision = false;
+static bool gAllowScriptedFixedCameraCollision = false;
 static bool bDidWeProcessAnyCinemaCam = false;
 bool CCamera::m_bUseMouse3rdPerson = false;
 float fRangePlayerRadius = 0.5f;

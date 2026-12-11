@@ -111,7 +111,7 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char* pName)
 
     typedef struct
     {
-        char* pPrefix;
+        const char* pPrefix;
         int32 id;
     } UpgradePrefix;
 

@@ -44,8 +44,8 @@ namespace
 {
 struct CWatchStamp
 {
-    uint64 size;
-    uint64 writeTime;
+    uint64_t size;
+    uint64_t writeTime;
 };
 
 // what came since the last burst was taken
@@ -350,7 +350,7 @@ static bool ReloadDataFile(const std::string& gamePath)
             CShopping::LoadShop(shop.c_str());
     }
     else if (gamePath == "data/object.dat")
-        CObjectData::Initialise((char*)"DATA\\OBJECT.DAT", true);
+        CObjectData::Initialise("DATA\\OBJECT.DAT", true);
     else if (gamePath == "data/surface.dat" || gamePath == "data/surfinfo.dat" || gamePath == "data/surfaud.dat")
         g_surfaceInfos.Init();
     else if (gamePath == "data/plants.dat")

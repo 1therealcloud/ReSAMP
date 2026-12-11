@@ -91,7 +91,7 @@ public:
     void TriggerWaterSplash(CVector& pos);
     void TriggerBulletSplash(CVector& pos);
     void TriggerFootSplash(CVector& pos);
-    void CreateEntityFx(CEntity* pEntity, char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat);
+    void CreateEntityFx(CEntity* pEntity, const char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat);
     void DestroyEntityFx(CEntity* pEntity);
     void CreateMatFromVec(rw::Matrix* resMat, CVector* pos, CVector* dir);
     void SetFxQuality(FxQuality_e fxQuality);

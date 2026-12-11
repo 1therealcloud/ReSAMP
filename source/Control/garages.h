@@ -285,7 +285,7 @@ public:
     static int16 FindGarageIndex(char* pName);
     static void ChangeGarageType(int16 NumGarage, uint8 NewType, uint32 ModelIndexToBeCollected);
     static void PrintMessages();
-    static void TriggerMessage(char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2);
+    static void TriggerMessage(const char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2);
     static void DeActivateGarage(int16 NumGarage);
     static bool IsGarageOpen(int16 NumGarage);
     static bool IsPointInAGarageCameraZone(CVector Coors);

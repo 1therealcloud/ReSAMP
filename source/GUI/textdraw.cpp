@@ -68,7 +68,7 @@ static rw::Texture* GameLoadDictionaryTexture(const char* dictionary, const char
     CTxdStore::SetCurrentTxd(index);
     // a one-pointer sprite on the stack, its texture is handed out
     CSprite2d sprite;
-    sprite.SetTexture((char*)name);
+    sprite.SetTexture(name);
     rw::Texture* texture = sprite.mpTexture;
     sprite.mpTexture = nullptr;
     CTxdStore::PopCurrentTxd();

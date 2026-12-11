@@ -77,9 +77,9 @@ int windowsVersion;
 rw::bool32 ForegroundApp = TRUE;
 static int32 GcurSelVM = -1;
 static rw::bool32 s_bSaveDialogMode; // the device dialog chose a new mode
-extern "C" char* AppClassName = "Grand theft auto San Andreas";
+static const char* AppClassName = "Grand theft auto San Andreas";
 rw::MemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Realloc, CMemoryMgr::Free, NULL, NULL};
-extern "C" char cpuVendor[16] = "UnknownVendr";
+static char cpuVendor[16] = "UnknownVendr";
 int32 nVideoModeListSubSystem = -1;
 
 // the sdl window librw's gl3 device draws into; PSGLOBAL(m_field0) keeps its win32 handle
@@ -97,7 +97,7 @@ static SDL_Gamepad** PadSlot(unsigned int padID)
     return padID == 0 ? (SDL_Gamepad**)&PSGLOBAL(m_field20) : (SDL_Gamepad**)&PSGLOBAL(m_field24);
 }
 
-extern "C" bool anisotropySupported;
+extern bool anisotropySupported;
 
 CGamma GammaTable;
 
@@ -441,7 +441,7 @@ static void Resolutions(HWND wnd)
         if (0 != (vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             // deviation: the resolution alone, the modes are all 32 bit
-            sprintf(text, "%lux%lu", vm.width, vm.height);
+            sprintf(text, "%dx%d", vm.width, vm.height);
 
             int32 index = (int32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
 
@@ -503,7 +503,7 @@ extern "C" char** GetVideoModeStringArray_()
             char* text = (char*)CMemoryMgr::Calloc(100, 1, 0);
 
             arrayOfVideomode[i] = text;
-            sprintf(text, "%lux%lu", vm.width, vm.height);
+            sprintf(text, "%dx%d", vm.width, vm.height);
         }
         else
         {
@@ -1296,11 +1296,11 @@ rw::bool32 psSelectDevice()
 
 static char** CommandLineToArgv(const char* cmdLine, int* argCount)
 {
-    int numArgs = 0;
-    int len = (int)strlen(cmdLine);
+    size_t numArgs = 0;
+    size_t len = strlen(cmdLine);
     int inString = FALSE;
     int inArg = FALSE;
-    int i;
+    size_t i;
     char* res;
     char* str;
     char** aptr;
@@ -1365,7 +1365,7 @@ static char** CommandLineToArgv(const char* cmdLine, int* argCount)
         }
     }
 
-    *argCount = numArgs;
+    *argCount = (int)numArgs;
 
     return (char**)res;
 }

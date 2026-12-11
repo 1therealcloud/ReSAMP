@@ -1692,7 +1692,7 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     }
 }
 
-void CObjectData::Initialise(char* pFilename, bool bReload)
+void CObjectData::Initialise(const char* pFilename, bool bReload)
 {
     uint32 loop;
     bool bFound;
@@ -2957,9 +2957,12 @@ void CVehicleModelInfo::LoadVehicleColours()
             pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carName, NULL);
 
             num = num - 1; // the values after the name, two colours per variation
-            pModelInfo->m_numPossibleColours = num / 2;
+            num = num > 0 ? num / 2 : 0;
+            if (num > MAX_POSSIBLE_VEHICLE_COLOURS)
+                num = MAX_POSSIBLE_VEHICLE_COLOURS;
+            pModelInfo->m_numPossibleColours = num;
 
-            for (i = 0; i < pModelInfo->m_numPossibleColours; i++)
+            for (i = 0; i < num; i++)
             {
                 pModelInfo->m_possibleColours[0][i] = index[i][0];
                 pModelInfo->m_possibleColours[1][i] = index[i][1];

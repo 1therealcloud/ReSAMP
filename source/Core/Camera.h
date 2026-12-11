@@ -5,7 +5,6 @@
 #include "Timer.h"
 #include "dma.h"
 
-struct rw::Camera;
 class CEntity;
 class CPed;
 class CVector;
