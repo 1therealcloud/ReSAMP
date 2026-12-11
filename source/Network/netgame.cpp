@@ -1,4 +1,5 @@
 #include "netgame.h"
+#include "offline.h"
 
 #include "../Archive/ArchiveFiles.h"
 #include "../Audio/AEAmbienceTrackManager.h"
@@ -1216,7 +1217,10 @@ void NetGameStartup()
     NetLaunchArgs args;
     ReadCommandLine(args);
     if (!IsNetworkLaunch(args))
+    {
+        OfflineStartup();
         return;
+    }
     // the gui must exist before the first rpc lands in the chat window
     GuiInitialise();
     pDialog->SetResponseHandler(GuiDialogResponse);
@@ -1239,6 +1243,8 @@ void NetGameProcess()
         NetGameStartup();
     if (pNetGame)
         pNetGame->Process();
+    else
+        OfflineProcess();
 }
 
 // sa-mp's hook after CWorld::ProcessPedsAfterPreRender (CPlayerPool::ProcessPlayerPosesAndAccessories): the poses and

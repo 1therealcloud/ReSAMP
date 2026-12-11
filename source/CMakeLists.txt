@@ -13,6 +13,7 @@ add_executable(gta_sa WIN32
 	Network/localplayer.cpp
 	Network/menupool.cpp
 	Network/netgame.cpp
+	Network/offline.cpp
 	Network/netrpc.cpp
 	Animation/PedAnims.cpp
 	Peds/PedSpecialActions.cpp
