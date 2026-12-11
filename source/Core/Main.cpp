@@ -20,9 +20,9 @@
 #include "../Renderer/CloudLayer.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
-#include "../Renderer/MotionVectors.h"
 #include "../Renderer/RealSkybox.h"
 #ifdef USE_AMD_FSR
+#include "../Renderer/MotionVectors.h"
 #include "../Renderer/Upscaler.h"
 #endif
 #include "../Renderer/PostEffects.h"
@@ -434,9 +434,8 @@ void RenderEffects()
     // the scene the cars reflect next frame, not graded or blurred twice
     CustomPipeTakeSceneCopy();
 
-    MotionVectorsResolve();
-
 #ifdef USE_AMD_FSR
+    MotionVectorsResolve();
     UpscalerUpscale();
 #endif
 
@@ -643,8 +642,8 @@ void Idle(void* param)
 #ifdef USE_AMD_FSR
         // before the motion update, its jitter is for the render size
         UpscalerUpdate();
-#endif
         MotionVectorsUpdate();
+#endif
 
         if (CWeather::LightningFlash)
         {
@@ -681,9 +680,8 @@ void Idle(void* param)
 
         TheCamera.RenderMotionBlur();
 
-        MotionVectorsRenderDebug();
-
 #ifdef USE_AMD_FSR
+        MotionVectorsRenderDebug();
         UpscalerHudless();
 #endif
         Render2dStuff();

@@ -1,5 +1,6 @@
 #include "MotionVectors.h"
 
+#ifdef USE_AMD_FSR
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../RwStuff/setup.h"
@@ -60,3 +61,5 @@ void MotionVectorsRenderDebug()
     rw::vk::motionRenderDebug();
 #endif
 }
+
+#endif

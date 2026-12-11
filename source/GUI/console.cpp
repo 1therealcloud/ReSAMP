@@ -32,6 +32,9 @@
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
+#ifdef USE_AMD_FSR
+#include "../Renderer/MotionVectors.h"
+#endif
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
@@ -715,6 +718,15 @@ static void CmdDebug(const char* params)
     CConsole::Print(bDebug ? "debug enabled" : "debug disabled");
 }
 
+#ifdef USE_AMD_FSR
+static void CmdMotionDebug(const char* params)
+{
+    bool bDebug = !MotionVectorsGetDebug();
+    MotionVectorsSetDebug(bDebug);
+    CConsole::Print(bDebug ? "motion vectors shown" : "motion vectors hidden");
+}
+#endif
+
 static void CmdGetFps(const char* params)
 {
     CConsole::Print("fps: %d", GetFps());
@@ -807,6 +819,9 @@ void CConsole::Init()
     ::AddCommand("fps", "toggle fps indicator", CmdFps, true);
     ::AddCommand("getfps", "print current fps to console output", CmdGetFps, true);
     ::AddCommand("debug", "toggle debug mode", CmdDebug, true);
+#ifdef USE_AMD_FSR
+    ::AddCommand("mvdebug", "toggle the upscaler's motion vectors over the scene", CmdMotionDebug, true);
+#endif
 }
 
 void CConsole::Start()
