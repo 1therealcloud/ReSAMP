@@ -1498,7 +1498,8 @@ static void DrawDebug(float k)
     snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb, vram: %d / %d mb", ram, (int)(vramUsed / MB), (int)(vramBudget / MB));
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
-    snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline binds: %u", frameStats.numDraws, frameStats.numPipelineBinds);
+    snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline binds: %u, present: %s x%u", frameStats.numDraws, frameStats.numPipelineBinds,
+             frameStats.presentMode, frameStats.numImages);
 #else
     snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb", ram);
 #endif
