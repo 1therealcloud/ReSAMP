@@ -62,5 +62,4 @@ struct SDL_Window* OswGetWindow();
 void OswWarpMouse(float x, float y);
 // lets go of the held cursor (ClipCursor(NULL))
 void OswReleaseMouse();
-char* getDvdGamePath();
 extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down);

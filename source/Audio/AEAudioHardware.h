@@ -119,8 +119,6 @@ public:
     void SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags);
     void DisableBassEq();
     bool IsInitialised();
-    bool IsStreamingFromDVD();
-    char GetDVDDriveLetter();
     // deviation: no GetEAXState, InitialisePrimaryBuffer, InitialiseEAX or UpdateReverbEnvironment: the mixer's
     // device is opened in Initialise, and EAX's reverb is dropped
 

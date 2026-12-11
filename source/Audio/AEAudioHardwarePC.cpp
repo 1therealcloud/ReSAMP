@@ -499,16 +499,6 @@ void CAEAudioHardware::SetNonStreamFaderScalingFactor(float fScalingFactor)
     m_fNonStreamFaderScalingFactor = fScalingFactor;
 }
 
-bool CAEAudioHardware::IsStreamingFromDVD()
-{
-    return m_pTrackLoader->IsStreamingFromDVD();
-}
-
-char CAEAudioHardware::GetDVDDriveLetter()
-{
-    return m_pTrackLoader->GetDVDDriveLetter();
-}
-
 void CAEAudioHardware::PauseAllSounds()
 {
     if (m_bInitialised)

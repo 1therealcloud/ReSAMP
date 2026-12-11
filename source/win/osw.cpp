@@ -64,23 +64,12 @@ float padX1;
 float padY2;
 float padX2;
 psGlobalType PsGlobal;
-// MEMORYSTATUS's fields are SIZE_T, 64 bits wide in a 64-bit build
-size_t dwAvailVirtualMemory;
-size_t dwTotalVirtualMemory;
-size_t dwAvailPhysMemory;
-size_t dwTotalPhysMemory;
-extern "C"
-{
-    uint32 DXVersion;
-}
-int windowsVersion;
 
 rw::bool32 ForegroundApp = TRUE;
 static int32 GcurSelVM = -1;
 static rw::bool32 s_bSaveDialogMode; // the device dialog chose a new mode
 static const char* AppClassName = "Grand theft auto San Andreas";
 rw::MemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Realloc, CMemoryMgr::Free, NULL, NULL};
-static char cpuVendor[16] = "UnknownVendr";
 int32 nVideoModeListSubSystem = -1;
 
 // the sdl window librw's gl3 device draws into; PSGLOBAL(m_field0) keeps its win32 handle
@@ -409,13 +398,6 @@ void* InitInstance(void* instance)
 
     // the win32 handle on windows, which the gui takes
     return PlatGetNativeWindow(s_window);
-}
-
-// deviation: the original probes ddraw, d3d8, dpnhpast and d3d9; gl3 needs none of them, so this reports dx9 as the
-// check after it wants
-uint32 GetDirectXVersion()
-{
-    return 0x900;
 }
 
 void psTerminate() {}
@@ -1792,23 +1774,6 @@ void CGamma::setGamma(float fGamma, bool bApply)
 #endif
 }
 
-char* getDvdGamePath()
-{
-    char root[5];
-    char* result = NULL;
-
-    PlatSuppressCriticalErrorBoxes(true);
-
-    // the drive whose disc is the game's
-    if (PlatFindCdromVolume("GTA_SAN_ANDREAS", root, sizeof(root)))
-    {
-        result = new char[strlen(root) + 33];
-        strcpy(result, root);
-    }
-
-    return result;
-}
-
 CJoySticks::CJoySticks()
 {
     for (int JoyNumber = 0; JoyNumber < 2; JoyNumber++)
@@ -1838,9 +1803,6 @@ static int SDLCALL ListDisplayModes(void*)
 
 rw::bool32 psInitialize()
 {
-    uint32 platformId, majorVersion, minorVersion;
-    PlatMemoryStatus memory;
-
     PsGlobal.lastMousePos.y = 0.0f;
     PsGlobal.lastMousePos.x = 0.0f;
     PsGlobal.fullScreen = FALSE;
@@ -1890,64 +1852,9 @@ rw::bool32 psInitialize()
 
     gGameState = GS_START_UP;
 
-    // cpuid: the vendor (the feature bits the original read went unused)
-    PlatGetCpuVendor(cpuVendor);
-
-    windowsVersion = 0;
-
-    PlatGetOsVersion(&platformId, &majorVersion, &minorVersion);
-
-    if (platformId == PLAT_OS_WIN32_NT)
-    {
-        if (majorVersion == 4)
-        {
-            windowsVersion = 2;
-        }
-        else if (majorVersion == 5)
-        {
-            windowsVersion = 3;
-        }
-        else if (majorVersion > 5)
-        {
-            windowsVersion = 4;
-        }
-    }
-    else if (platformId == PLAT_OS_WIN32_WINDOWS)
-    {
-        if (majorVersion > 4 || (majorVersion == 4 && minorVersion > 0))
-        {
-            windowsVersion = 1;
-        }
-        else
-        {
-            windowsVersion = 0;
-        }
-    }
-
     FrontEndMenuManager.LoadSettings();
     // extra graphics settings: extrasettings.ini, before the device needs them
     CExtraSettings::Load();
-
-    DXVersion = GetDirectXVersion();
-
-    if (windowsVersion == 0)
-    {
-        PlatMessageBox(TheText.Get("WIN_TTL"), TheText.Get("WIN_95"), PLAT_MESSAGEBOX_INFORMATION);
-        return FALSE;
-    }
-
-    if (DXVersion < 0x900)
-    {
-        PlatMessageBox(TheText.Get("WIN_TTL"), TheText.Get("WIN_DX"), PLAT_MESSAGEBOX_INFORMATION);
-        return FALSE;
-    }
-
-    PlatGetMemoryStatus(&memory);
-
-    dwTotalPhysMemory = memory.totalPhys;
-    dwAvailPhysMemory = memory.availPhys;
-    dwTotalVirtualMemory = memory.totalVirtual;
-    dwAvailVirtualMemory = memory.availVirtual;
 
     // deviation: no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
 
@@ -1981,11 +1888,6 @@ static bool gtaTranslateKey(RsKeyCodes* ck, SDL_Scancode scancode, SDL_Keycode k
     {
         case SDL_SCANCODE_LSHIFT:
         case SDL_SCANCODE_RSHIFT:
-            if (windowsVersion == 1)
-            {
-                *ck = rsSHIFT;
-            }
-
             break;
 
         case SDL_SCANCODE_RETURN:
@@ -2224,11 +2126,6 @@ static bool gtaTranslateKey(RsKeyCodes* ck, SDL_Scancode scancode, SDL_Keycode k
 extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 {
     const bool* keys = SDL_GetKeyboardState(NULL);
-
-    if (windowsVersion == 1)
-    {
-        return;
-    }
 
     *ck = rsNULL;
 
@@ -3126,8 +3023,6 @@ static int GameMain(void* instance)
     if (s_bSaveDialogMode)
         FrontEndMenuManager.SaveSettings();
 
-    PlatSuppressCriticalErrorBoxes(true);
-
     pos.x = RsGlobal.screenWidth * 0.5f;
     pos.y = RsGlobal.screenHeight * 0.5f;
 
@@ -3279,7 +3174,6 @@ static int GameMain(void* instance)
     PlatRestoreSystemSettings();
     CModLoader::Shutdown(); // mod loader
     CMemoryMgr::Shutdown();
-    PlatSuppressCriticalErrorBoxes(false);
     SDL_Quit();
 #if defined(_WIN32)
     SDL_UnregisterApp();

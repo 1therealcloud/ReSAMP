@@ -395,17 +395,6 @@ bool PlatCreateDirectory(const char* path)
     return SDL_CreateDirectory(utf8);
 }
 
-bool PlatGetDocumentsDirectory(char* buffer, size_t size)
-{
-    const char* folder = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-    if (!folder || size == 0 || !Utf8ToAnsi(folder, buffer, (int)size))
-        return false;
-    size_t length = strlen(buffer);
-    while (length > 0 && (buffer[length - 1] == '\\' || buffer[length - 1] == '/'))
-        buffer[--length] = '\0';
-    return length > 0;
-}
-
 bool PlatGetCurrentDirectory(char* buffer, size_t size)
 {
     char* current = SDL_GetCurrentDirectory();
@@ -461,7 +450,13 @@ void PlatActivateOtherInstance(const char* windowClass, const char* title)
 bool PlatGetUserDataDirectory(char* buffer, size_t size)
 {
 #if defined(_WIN32)
-    return PlatGetDocumentsDirectory(buffer, size);
+    const char* folder = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
+    if (!folder || size == 0 || !Utf8ToAnsi(folder, buffer, (int)size))
+        return false;
+    size_t length = strlen(buffer);
+    while (length > 0 && (buffer[length - 1] == '\\' || buffer[length - 1] == '/'))
+        buffer[--length] = '\0';
+    return length > 0;
 #else
     // the xdg spec ignores a relative XDG_DATA_HOME
     const char* data = getenv("XDG_DATA_HOME");
@@ -640,16 +635,7 @@ FILE* PlatFMemOpen(const void* data, size_t size, bool text)
 
 // the process and the system
 
-#if defined(_WIN32)
-#include <intrin.h>
-#else
-#if defined(__i386__) || defined(__x86_64__)
-#include <cpuid.h>
-#include <x86intrin.h>
-#endif
-#if defined(__linux__)
-#include <sys/sysinfo.h>
-#endif
+#if !defined(_WIN32)
 #include <string>
 
 static std::string s_commandLine;
@@ -722,79 +708,6 @@ bool PlatIsDebuggerPresent()
 #endif
 }
 
-bool PlatGetCpuVendor(char* vendor)
-{
-    // cpuid 0: the vendor in ebx, edx, ecx
-#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
-    int registers[4];
-
-    __cpuid(registers, 0);
-    memcpy(vendor, &registers[1], 4);
-    memcpy(vendor + 4, &registers[3], 4);
-    memcpy(vendor + 8, &registers[2], 4);
-    return true;
-#elif defined(__i386__) || defined(__x86_64__)
-    unsigned int eax, ebx, ecx, edx;
-
-    if (!__get_cpuid(0, &eax, &ebx, &ecx, &edx))
-        return false;
-    memcpy(vendor, &ebx, 4);
-    memcpy(vendor + 4, &edx, 4);
-    memcpy(vendor + 8, &ecx, 4);
-    return true;
-#else
-    (void)vendor;
-    return false;
-#endif
-}
-
-void PlatGetOsVersion(uint32_t* platformId, uint32_t* major, uint32_t* minor)
-{
-#if defined(_WIN32)
-    OSVERSIONINFOA version;
-
-    version.dwOSVersionInfoSize = sizeof(version);
-#pragma warning(suppress : 4996)
-    GetVersionExA(&version);
-    *platformId = version.dwPlatformId;
-    *major = version.dwMajorVersion;
-    *minor = version.dwMinorVersion;
-#else
-    *platformId = PLAT_OS_WIN32_NT;
-    *major = 10;
-    *minor = 0;
-#endif
-}
-
-void PlatGetMemoryStatus(PlatMemoryStatus* status)
-{
-#if defined(_WIN32)
-    MEMORYSTATUS memory;
-
-    GlobalMemoryStatus(&memory);
-    status->totalPhys = memory.dwTotalPhys;
-    status->availPhys = memory.dwAvailPhys;
-    status->totalVirtual = memory.dwTotalVirtual;
-    status->availVirtual = memory.dwAvailVirtual;
-#elif defined(__linux__)
-    struct sysinfo info;
-
-    memset(status, 0, sizeof(*status));
-    if (sysinfo(&info) != 0)
-        return;
-    status->totalPhys = (uint64_t)info.totalram * info.mem_unit;
-    status->availPhys = (uint64_t)info.freeram * info.mem_unit;
-    // deviation: the memory and swap the system has, windows' was the process's address space
-    status->totalVirtual = status->totalPhys + (uint64_t)info.totalswap * info.mem_unit;
-    status->availVirtual = status->availPhys + (uint64_t)info.freeswap * info.mem_unit;
-#else
-    status->totalPhys = (uint64_t)SDL_GetSystemRAM() << 20;
-    status->availPhys = status->totalPhys;
-    status->totalVirtual = status->totalPhys;
-    status->availVirtual = status->totalPhys;
-#endif
-}
-
 #if !defined(_WIN32)
 // the locale's language as a windows language id: the languages the game has texts or keyboards for, else english
 static uint16_t LocaleLanguageId()
@@ -839,57 +752,6 @@ void PlatGetLanguageIds(uint16_t* system, uint16_t* user, uint16_t* keyboard)
 #else
     // deviation: the keyboard's layout is the locale's language too
     *system = *user = *keyboard = LocaleLanguageId();
-#endif
-}
-
-bool PlatFindCdromVolume(const char* label, char* root, size_t size)
-{
-#if defined(_WIN32)
-    char drive[5];
-    char volume[256];
-    int length = 0;
-    bool found = false;
-
-    uint32_t needed = GetLogicalDriveStringsA(0, NULL);
-    char* drives = new char[needed];
-    uint32_t count = GetLogicalDriveStringsA(needed, drives);
-
-    // "C:\", "D:\" and so on, each terminated
-    for (uint32_t i = 0; i < count; i++)
-    {
-        drive[length] = drives[i];
-        length++;
-
-        if (drives[i] == '\0')
-        {
-            if (GetDriveTypeA(drive) == DRIVE_CDROM && GetVolumeInformationA(drive, volume, 255, NULL, NULL, NULL, NULL, 0) && strcmp(volume, label) == 0)
-            {
-                found = SDL_strlcpy(root, drive, size) < size;
-                break;
-            }
-
-            length = 0;
-        }
-    }
-
-    delete[] drives;
-
-    return found;
-#else
-    // deviation: no disc lookup off windows
-    (void)label;
-    (void)root;
-    (void)size;
-    return false;
-#endif
-}
-
-void PlatSuppressCriticalErrorBoxes(bool suppress)
-{
-#if defined(_WIN32)
-    SetErrorMode(suppress ? SEM_FAILCRITICALERRORS : 0);
-#else
-    (void)suppress;
 #endif
 }
 
@@ -1162,16 +1024,6 @@ void PlatNoteKeyPressed(int vk)
 {
     if (vk > 0 && vk < 256)
         s_pressed[vk] = true;
-}
-
-int PlatVirtualKeyToScancode(int vk)
-{
-    for (size_t i = 0; i < SDL_arraysize(s_keys); i++)
-    {
-        if (s_keys[i].vk == vk)
-            return s_keys[i].scancode;
-    }
-    return SDL_SCANCODE_UNKNOWN;
 }
 
 int PlatScancodeToVirtualKey(int scancode)

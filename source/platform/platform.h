@@ -46,8 +46,6 @@ void PlatMessageBox(const char* title, const char* text, ePlatMessageBox type);
 bool PlatPathExists(const char* path);
 // one level; true if it exists afterwards
 bool PlatCreateDirectory(const char* path);
-// the user's documents folder, without a trailing separator; false if there is none
-bool PlatGetDocumentsDirectory(char* buffer, size_t size);
 bool PlatGetCurrentDirectory(char* buffer, size_t size);
 bool PlatSetCurrentDirectory(const char* path);
 // the separator the game's paths are built with
@@ -91,33 +89,10 @@ void PlatSetCommandLine(int argc, char** argv);
 // those holding spaces in quotes
 const char* PlatGetCommandLine();
 bool PlatIsDebuggerPresent();
-// cpuid's twelve vendor characters (not terminated); false off x86, leaving vendor as it was
-bool PlatGetCpuVendor(char* vendor);
-
-// GetVersionEx's platform ids
-#define PLAT_OS_WIN32_WINDOWS 1 // VER_PLATFORM_WIN32_WINDOWS
-#define PLAT_OS_WIN32_NT 2      // VER_PLATFORM_WIN32_NT
-// windows' version; off windows a windows 10 is reported
-void PlatGetOsVersion(uint32_t* platformId, uint32_t* major, uint32_t* minor);
-
-// GlobalMemoryStatus' figures in bytes
-struct PlatMemoryStatus
-{
-    uint64_t totalPhys;
-    uint64_t availPhys;
-    uint64_t totalVirtual;
-    uint64_t availVirtual;
-};
-void PlatGetMemoryStatus(PlatMemoryStatus* status);
 
 // windows' language ids (primary | sub << 10) of the system, the user and the keyboard layout. Off windows all three are
 // the locale's, in windows' numbers for the languages the game knows, else english
 void PlatGetLanguageIds(uint16_t* system, uint16_t* user, uint16_t* keyboard);
-
-// the cd drive's root ("D:\") whose volume has label; false if there's none (always off windows)
-bool PlatFindCdromVolume(const char* label, char* root, size_t size);
-// windows' "insert a disk" boxes off (SetErrorMode's SEM_FAILCRITICALERRORS) or on again; nothing elsewhere
-void PlatSuppressCriticalErrorBoxes(bool suppress);
 
 // windows' settings the game turns off while it runs: the foreground lock timeout (at its start, never restored); the
 // screen saver, the monitor's power saving and the sticky keys hotkey (restored by PlatRestoreSystemSettings).
@@ -173,8 +148,6 @@ int16_t PlatGetAsyncKeyState(int vk);
 void PlatNoteKeyPressed(int vk);
 // keys and mouse buttons read as up in PlatGetAsyncKeyState while the imgui menu has them
 void PlatSetInputBlocked(bool keys, bool mouseButtons);
-// the sdl scancode of a virtual-key code, 0 if none
-int PlatVirtualKeyToScancode(int vk);
 // the virtual-key code of an sdl scancode, 0 if none
 int PlatScancodeToVirtualKey(int scancode);
 // whether the scancode is one windows flags as extended (lParam bit 24)
