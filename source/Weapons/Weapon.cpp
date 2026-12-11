@@ -29,6 +29,7 @@
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/nethooks.h"
 #include "../Objects/Object.h"
@@ -389,6 +390,8 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
 
         if (m_eWeaponType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
         {
+            // sa-mp: nothing else streams the detonator in, without it there's no model in the hand and no hud icon
+            LoadModel(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, WEAPONSKILL_STD)->GetModelId());
             ((CPed*)pEntity)->GiveWeapon(WEAPONTYPE_DETONATOR, 1, true);
             if (((CPed*)pEntity)->m_WeaponSlots[((CPed*)pEntity)->GetWeaponSlot(WEAPONTYPE_REMOTE_SATCHEL_CHARGE)].m_nAmmoTotal <= 1)
             {
