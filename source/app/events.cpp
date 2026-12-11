@@ -117,6 +117,15 @@ static void WindowFocused(bool focused)
             // the normal arrow over an unfocused window (WM_SETCURSOR's)
             SDL_ShowCursor();
         }
+#if !defined(_WIN32)
+        else
+        {
+            // deviation: the super key's launcher or another window takes a fullscreen game to the taskbar, as d3d9's
+            // exclusive mode did on windows, rather than leaving it fullscreen under what came over it (sdl's own
+            // minimize on focus loss is off, the game keeps its fullscreen)
+            SDL_MinimizeWindow(gWindow);
+        }
+#endif
         // every sound goes silent while unfocused
         AEAudioMixer.SetMuted(true);
         // fullscreen stops the loop, so its sounds pause where they are. windowed runs on, and the next frame's
