@@ -40,3 +40,6 @@ set(GTA_SRC_DIR ${CMAKE_SOURCE_DIR}/source)
 
 add_subdirectory(third-party)
 add_subdirectory(source)
+if(WIN32)
+	add_subdirectory(tools/exgui)
+endif()

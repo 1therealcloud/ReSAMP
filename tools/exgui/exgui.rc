@@ -1,0 +1,47 @@
+#include <windows.h>
+#include "resource.h"
+
+1 RT_MANIFEST "exgui.manifest"
+
+IDI_MAIN        ICON    "resource\\samp.ico"
+IDI_SETTINGS         ICON "resource\\icons\\settings.ico"
+IDI_COPY_INFO        ICON "resource\\icons\\copy_info.ico"
+IDI_MASTER_UPDATE    ICON "resource\\icons\\master_update.ico"
+IDI_ABOUT            ICON "resource\\icons\\about.ico"
+IDI_HELP             ICON "resource\\icons\\help.ico"
+IDI_PADLOCK          ICON "resource\\icons\\padlock.ico"
+IDI_CONNECT          ICON "resource\\icons\\connect.ico"
+IDI_REFRESH          ICON "resource\\icons\\refresh.ico"
+IDI_ADD_SERVER       ICON "resource\\icons\\add_server.ico"
+IDI_DELETE_SERVER    ICON "resource\\icons\\delete_server.ico"
+IDI_PROPERTIES       ICON "resource\\icons\\properties.ico"
+IDI_EXPORT           ICON "resource\\icons\\export.ico"
+IDI_IMPORT           ICON "resource\\icons\\import.ico"
+IDI_EXIT             ICON "resource\\icons\\exit.ico"
+IDI_WEBSITE          ICON "resource\\icons\\website.ico"
+IDI_CONSOLE          ICON "resource\\icons\\console.ico"
+IDB_PADLOCK     BITMAP  "resource\\imPadlock.bmp"
+IDB_PADLOCKED   BITMAP  "resource\\imPadlocked.bmp"
+IDB_LOGO        BITMAP  "resource\\imLogo.bmp"
+IDB_BROWSE      BITMAP  "resource\\sbBrowse.bmp"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,3,0,0
+PRODUCTVERSION 0,3,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "FileDescription", "SA-MP server browser"
+      VALUE "ProductName", "SA-MP 0.3"
+      VALUE "OriginalFilename", "samp.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
