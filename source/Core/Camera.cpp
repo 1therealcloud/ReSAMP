@@ -8596,7 +8596,10 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         float fStickY = pPad->GetAmountMouseMoved().y * 2.0f;
         float fStickX = pPad->GetAmountMouseMoved().x * -2.0f;
         bool bMouseSteering;
-        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+        // sa-mp: a passenger doesn't steer, the mouse looks around
+        if (pVehicle->pDriver != FindPlayerPed())
+            bMouseSteering = false;
+        else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
             bMouseSteering = CVehicle::m_bEnableMouseFlying;
         else
             bMouseSteering = CVehicle::m_bEnableMouseSteering;
