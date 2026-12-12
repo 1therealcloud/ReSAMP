@@ -1308,6 +1308,31 @@ void CPed::ProcessControl()
     m_nPedFlags.bPedHitWallLastFrame = false;
     m_nPedFlags.bTestForShotInVehicle = false;
 
+    // a ped getting in or out of a vehicle has no collision, shots still hit it while it's out of the seat
+    if (CTask* pTask = GetPedIntelligence()->GetTaskActiveSimplest())
+    {
+        switch (pTask->GetTaskType())
+        {
+            case CTaskTypes::TASK_SIMPLE_CAR_ALIGN:
+            case CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE:
+            case CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE:
+            case CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP:
+            case CTaskTypes::TASK_SIMPLE_CAR_GET_IN:
+            case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE:
+            case CTaskTypes::TASK_SIMPLE_CAR_GET_OUT:
+            case CTaskTypes::TASK_SIMPLE_CAR_JUMP_OUT:
+            case CTaskTypes::TASK_SIMPLE_CAR_FALL_OUT:
+            case CTaskTypes::TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT:
+            case CTaskTypes::TASK_SIMPLE_CAR_QUICK_BE_DRAGGED_OUT:
+            case CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT:
+            case CTaskTypes::TASK_SIMPLE_CAR_SLOW_BE_DRAGGED_OUT:
+                m_nPedFlags.bTestForShotInVehicle = true;
+                break;
+            default:
+                break;
+        }
+    }
+
     m_fHitHeadHeight = PED_NO_HIT_HEAD_HEIGHT;
 
     if (m_nGunFlashBlendAmount > 0)
