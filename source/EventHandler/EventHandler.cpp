@@ -643,9 +643,8 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
                 pEventDamage->ComputeDamageAnim(m_pPed, false);
             }
 
-            // original bug: pInflictorPed is NULL if the gas didn't come from a ped
             if ((eWeaponUsed == WEAPONTYPE_SPRAYCAN || eWeaponUsed == WEAPONTYPE_EXTINGUISHER || eWeaponUsed == WEAPONTYPE_TEARGAS) &&
-                (!pInflictorPed->GetPedIntelligence()->GetTaskUseGun() || pInflictorPed->GetPedIntelligence()->GetTaskUseGun()->GetCurrentCommand() != GCOMMAND_PISTOLWHIP))
+                (!pInflictorPed || !pInflictorPed->GetPedIntelligence()->GetTaskUseGun() || pInflictorPed->GetPedIntelligence()->GetTaskUseGun()->GetCurrentCommand() != GCOMMAND_PISTOLWHIP))
             {
                 if (m_pPed->GetPedIntelligence()->GetTaskPhysResponse() && m_pPed->GetPedIntelligence()->GetTaskPhysResponse()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CHOKING)
                 {

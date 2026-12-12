@@ -5702,8 +5702,7 @@ void CAutomobile::TankControl()
                         Offset.y = sinx * vecTURBAR.x + cosx * vecTURBAR.y;
                         Offset.z = vecTURBAR.z - 1.0f;
                         Offset += vecTURRET_CENTRE;
-                        // the original's bug: this ShotOrigin hides the outer one, which stays unset
-                        CVector ShotOrigin = GetMatrix() * Offset;
+                        ShotOrigin = GetMatrix() * Offset;
                     }
 
                     Offset = ShotOrigin - GetPosition();
@@ -5744,9 +5743,8 @@ void CAutomobile::BoostJumpControl()
 {
     if (pDriver && pDriver->IsPlayer() && ((CPlayerPed*)pDriver)->GetPadFromPlayer() && ((CPlayerPed*)pDriver)->GetPadFromPlayer()->HornJustDown())
     {
-        // original bug: [0] four times
-        if (m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT &&
-            m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT)
+        if (m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[REAR_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT &&
+            m_aWheelRatios[FRONT_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[REAR_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT)
         {
             ApplyMoveForce(m_fMass * 0.15f * CVector(0.0f, 0.0f, 1.0f));
             ApplyTurnForce(m_fTurnMass * 0.01f * GetMatrix().GetUp(), 1.0f * GetMatrix().GetForward());
@@ -6849,10 +6847,14 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
 
         CColPoint testColPoint;
         CEntity* testEntity;
-        bool returnVal = CWorld::ProcessVerticalLine(GetPosition(), -1000.0f, testColPoint, testEntity, true, false, false, false, false, false, NULL);
-        float landlevel = testColPoint.GetPosition().z;
-        uint8 surfaceType = testColPoint.GetSurfaceTypeB();
-        bool isSand = g_surfaceInfos.IsSand(surfaceType);
+        // the col point was read unset with no ground below
+        float landlevel = -1000.0f;
+        bool isSand = false;
+        if (CWorld::ProcessVerticalLine(GetPosition(), -1000.0f, testColPoint, testEntity, true, false, false, false, false, false, NULL))
+        {
+            landlevel = testColPoint.GetPosition().z;
+            isSand = g_surfaceInfos.IsSand(testColPoint.GetSurfaceTypeB());
+        }
 
         bool isWater = false;
         if (CWaterLevel::GetWaterLevel(GetPosition().x, GetPosition().y, GetPosition().z, &waterlevel, false, NULL))

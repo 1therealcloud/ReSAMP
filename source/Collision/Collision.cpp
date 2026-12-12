@@ -574,7 +574,6 @@ bool CCollision::TestSphereTriangle(const CColSphere& sphere, const CollisionVec
         return true;
     return false;
 }
-// no default case: the switch goes straight to the test after it when no case is taken
 bool CCollision::ProcessSphereTriangle(const CColSphere& sphere, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane, CColPoint& colPoint,
                                        float& fDistanceSqr)
 {
@@ -1712,24 +1711,19 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     int32 nNoOfDiskIndicesB = 0;
     if (pColDataB->m_useDisksNotLines && pColDataB->m_nNoOfDisks)
     {
-        for (i = 0; i < pColDataB->m_nNoOfDisks; i++)
+        // the disks go after the spheres, as indices past the sphere count
+        for (i = 0; i < pColDataB->m_nNoOfDisks && i + pColDataB->m_nNoOfSpheres < MAX_COLMODEL_TEST_SPHERES; i++)
         {
-            aSpheresB[i + pColDataB->m_nNoOfSpheres].m_fRadius = pColDataB->m_pDiskArray[i].m_fRadius;
-            aSpheresB[i + pColDataB->m_nNoOfSpheres].m_vecCentre = matBA * pColDataB->m_pDiskArray[i].m_vecCentre;
-            aSpheresB[i + pColDataB->m_nNoOfSpheres].m_data = pColDataB->m_pDiskArray[i].m_data;
-        }
+            CColSphere& disk = aSpheresB[i + pColDataB->m_nNoOfSpheres];
+            disk.m_fRadius = pColDataB->m_pDiskArray[i].m_fRadius;
+            disk.m_vecCentre = matBA * pColDataB->m_pDiskArray[i].m_vecCentre;
+            disk.m_data = pColDataB->m_pDiskArray[i].m_data;
 
-        int32 nNoOfSphereIndicesB = 0;
-        for (i = 0; i < pColDataB->m_nNoOfDisks; i++)
-        {
-            if (TestSphereBox(aSpheresB[i + pColDataB->m_nNoOfSpheres], colModelA.GetBoundBox()))
+            if (nNoOfSphereIndicesB < MAX_COLMODEL_TEST_SPHERES && TestSphereBox(disk, colModelA.GetBoundBox()))
             {
-                aSphereIndicesB[nNoOfSphereIndicesB] = i;
+                aSphereIndicesB[nNoOfSphereIndicesB] = i + pColDataB->m_nNoOfSpheres;
                 nNoOfSphereIndicesB++;
                 nNoOfDiskIndicesB++;
-
-                if (nNoOfSphereIndicesB >= MAX_COLMODEL_TEST_SPHERES)
-                    break;
             }
         }
     }
@@ -1938,7 +1932,7 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
                 float fDistanceSqr = 1.0e24f;
                 float fCollisionDistSqr = 1.0e24f;
 
-                for (j = 0; j < nNoOfSphereIndicesB; j++)
+                for (j = 0; j < nNoOfSphereIndicesB - nNoOfDiskIndicesB; j++)
                 {
                     if (ProcessSphereSphere(aSpheresA[i], pColDataB->m_pSphereArray[aSphereIndicesB[j]], aColPoints[nNoOfCollisions], fDistanceSqr))
                     {
@@ -2055,7 +2049,7 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
         {
             aCollided[j] = false;
 
-            for (i = 0; i < nNoOfSphereIndicesB; i++)
+            for (i = 0; i < nNoOfSphereIndicesB - nNoOfDiskIndicesB; i++)
             {
                 if (ProcessLineSphere(aLinesA[aLineIndicesA[j]], pColDataB->m_pSphereArray[aSphereIndicesB[i]], aLineColPoints[aLineIndicesA[j]], aLineRatios[aLineIndicesA[j]]))
                     aCollided[j] = true;

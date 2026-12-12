@@ -55,17 +55,15 @@ void CShopping::Init()
 
 uint32 CShopping::GetKey(const char* pTag, int32 section)
 {
-    uint32 key;
+    // a paint job's has no key
+    uint32 key = -1;
 
     if (section == ClothesPrices || section == TattoosPrices || section == HaircutPrices)
         key = CKeyGen::GetUppercaseKey(pTag);
     else if (section == WeaponsPrices)
         key = CWeaponInfo::FindWeaponType(pTag);
     else if (section != CarPaintJobPrices)
-    {
-        key = -1;
         CModelInfo::GetModelInfo(pTag, (int32*)&key);
-    }
 
     return key;
 }

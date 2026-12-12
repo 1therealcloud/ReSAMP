@@ -237,7 +237,7 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
             mat.GetTranslate() = vecInitialPosition;
             break;
         default:
-            break;
+            return false;
     }
 
     {

@@ -817,7 +817,7 @@ bool CPickup::PickUpShouldBeInvisible()
 void CPickups::DoPickUpEffects(CEntity* pEntity)
 {
     CVector Coors;
-    int16 Index; // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
+    int16 Index = WEAPONTYPE_LAST_WEAPONTYPE; // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
     bool bShine = false;
@@ -839,8 +839,7 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
             {
                 int32 Colour = CGeneral::GetRandomNumberInRange(100, 150);
                 float Size = (CMaths::Sin((CTimer::GetTimeInMilliseconds() & 8191) * (6.28f / 8192.0f)) + 1.7f) * 3.7f;
-                // original bug: the corona's ID is the address of the local pPickUp, not of the pickup
-                CCoronas::RegisterCorona((u_native)&pPickUp + 29, NULL, Colour, Colour * 0.7f, Colour * 0.7f, 255, pEntity->GetPosition(), Size, 100.0f,
+                CCoronas::RegisterCorona((u_native)pPickUp + 29, NULL, Colour, Colour * 0.7f, Colour * 0.7f, 255, pEntity->GetPosition(), Size, 100.0f,
                                          CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false,
                                          CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             }
@@ -854,47 +853,15 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
     if (((CObject*)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender)
         return;
 
-    // Index stays unset for the bribe, info, kill frenzy, property and save game pickups
-    if (pEntity->GetModelIndex() == MI_PICKUP_ADRENALINE)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE; // the first slot past the weapons
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_BODYARMOUR)
-    {
+    // the pickups that aren't weapons keep the first slot past the weapons
+    int32 mi = pEntity->GetModelIndex();
+    if (mi == MI_PICKUP_BODYARMOUR)
         Index = WEAPONTYPE_ARMOUR;
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_BRIBE)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_INFO || pEntity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_HEALTH || pEntity->GetModelIndex() == MI_PICKUP_BONUS)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE; // the first slot past the weapons
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY_FORSALE)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE; // the first slot past the weapons
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_REVENUE)
-    {
+    else if (mi == MI_PICKUP_REVENUE)
         Index = 53; // aWeaponDisplay's last slot
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_SAVEGAME)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_CLOTHES)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE; // the first slot past the weapons
-    }
-    else
-    {
-        Index = WeaponForModel(pEntity->GetModelIndex());
-    }
+    else if (mi != MI_PICKUP_ADRENALINE && mi != MI_PICKUP_BRIBE && mi != MI_PICKUP_INFO && mi != MI_PICKUP_KILLFRENZY && mi != MI_PICKUP_HEALTH && mi != MI_PICKUP_BONUS &&
+             mi != MI_PICKUP_PROPERTY && mi != MI_PICKUP_PROPERTY_FORSALE && mi != MI_PICKUP_SAVEGAME && mi != MI_PICKUP_CLOTHES)
+        Index = WeaponForModel(mi);
 
     if (((CObject*)pEntity)->m_nObjectFlags.bPickUpCostsMoney || ((CObject*)pEntity)->m_nObjectFlags.bPickUpOutOfStock || ((CObject*)pEntity)->ObjectMessage ||
         ((CObject*)pEntity)->ObjectMessageAmount)

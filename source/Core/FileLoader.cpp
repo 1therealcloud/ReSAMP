@@ -310,6 +310,10 @@ bool CFileLoader::LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level)
         pBuffer += sizeof(ColTag);
         size -= sizeof(ColTag);
 
+        // a broken record ends the file
+        if (tag.size < 24 || (uint32)tag.size > size)
+            return true;
+
         switch (*(uint32*)tag.tag)
         {
             case 0x4c4c4f43: // "COLL"
@@ -1490,7 +1494,14 @@ void CFileLoader::LoadCollisionFile(const char* pFilename, uint8 level)
             case 0x334c4f43: // "COL3"
                 iCollType = COLLTYPE3;
                 break;
+            default:
+                iCollType = -1;
+                break;
         }
+
+        // an unknown or broken record ends the file
+        if (iCollType == -1 || tag.size < 24 || tag.size - 24 > (int32)sizeof(tempBuffer))
+            break;
 
         CFileMgr::Read(fileId, colModelName, 24);
         CFileMgr::Read(fileId, (char*)tempBuffer, tag.size - 24);
@@ -1545,6 +1556,10 @@ bool CFileLoader::LoadCollisionFileFirstTime(uint8* pBuffer, uint32 size, uint8 
         tag = *(ColTag*)pBuffer;
         pBuffer += sizeof(ColTag);
         size -= sizeof(ColTag);
+
+        // a broken record ends the file
+        if (tag.size < 24 || (uint32)tag.size > size)
+            return true;
 
         switch (*(uint32*)tag.tag)
         {
@@ -2550,7 +2565,7 @@ void CFileLoader::LoadEntryExit(const char* pLine)
     float wx, wy, wz;
     float spawnx, spawny, spawnz, spawnrot;
     int32 areacode, flags, extracol;
-    char cTemp[32];
+    char cTemp[32] = "";
     char* p_cIndex;
     float posX, posY, posZ;
     float normX, normY, normZ;

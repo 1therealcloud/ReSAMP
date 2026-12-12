@@ -349,8 +349,7 @@ int32 CRadar::GetActualBlipArrayIndex(int32 Index)
     return -1;
 }
 
-// prints the entry's name next to its icon. Original bug: the sprites without a name (0 to 2, 4 and 56) leave pText
-// unset, and PrintString still gets it
+// prints the entry's name next to its icon, none for the sprites without a name (0 to 2, 4 and 56)
 void CRadar::DrawLegend(int32 x_position, int32 y_position, int32 legend_list_num)
 {
     char* pText;
@@ -548,6 +547,8 @@ void CRadar::DrawLegend(int32 x_position, int32 y_position, int32 legend_list_nu
         case LEGEND_ARROW_OTHER:
             pText = TheText.Get("LG_56");
             break;
+        default:
+            return;
     }
 
     CFont::PrintString(x_position + HUD_SCALE_X(1.0f) * 20.0f, y_position + HUD_SCALE_Y(1.0f) * 3.0f, pText);
@@ -2228,8 +2229,7 @@ void CRadar::DrawBlips()
             {
                 if (!FindPlayerVehicle(Player) || FindPlayerVehicle(Player)->GetVehicleType() != VEHICLE_TYPE_PLANE || FindPlayerVehicle(Player)->GetModelIndex() == MODEL_VORTEX)
                 {
-                    // original bug: every player's arrow is drawn at player 0's position (0 here, not Player)
-                    CVector PlayerCoors = FindPlayerCentreOfWorldForMap(0);
+                    CVector PlayerCoors = FindPlayerCentreOfWorldForMap(Player);
                     TransformRealWorldPointToRadarSpace(radarPt, CVector2D(PlayerCoors));
                     LimitRadarPoint(radarPt);
                     TransformRadarPointToScreenSpace(screenPt, radarPt);

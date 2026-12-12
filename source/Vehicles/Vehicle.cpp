@@ -6201,7 +6201,6 @@ float CVehicle::GetDooorAngleOpenRatio(const eDoors doorId) const
 void CVehicle::ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId, float fCurrTime)
 {
     eDoors DoorId;
-    // no default: DoorId is left as it is for any other door
     switch (nDoor)
     {
         case CAR_DOOR_LF:
@@ -6216,6 +6215,8 @@ void CVehicle::ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nAnimGroupId, ui
         case CAR_DOOR_RR:
             DoorId = REAR_RIGHT_DOOR;
             break;
+        default:
+            return; // the windscreen has no door to move
     }
 
     if (IsDoorMissing(DoorId))

@@ -169,7 +169,6 @@ public:
                 break;
         }
 
-        // original bug: passed seekMode, not mode (the same values with msvc's c library)
         fseek(m_fiFile, nOffset, mode);
     }
 

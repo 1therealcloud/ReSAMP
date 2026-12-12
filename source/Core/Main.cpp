@@ -447,7 +447,7 @@ void Render2dStuff()
         TheCamera.DrawBordersForWideScreen();
     }
 
-    eWeaponType weaponType;
+    eWeaponType weaponType = WEAPONTYPE_UNARMED;
     CPed* pPed = FindPlayerPed();
     if (pPed)
         weaponType = pPed->GetWeapon()->m_eWeaponType;

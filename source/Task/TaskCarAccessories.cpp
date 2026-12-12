@@ -938,21 +938,14 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed* pPed)
     m_pTargetVehicle->m_nNoOfStaticFrames = 0;
     m_pTargetVehicle->m_vecMoveSpeed += CVector(CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE);
     m_pTargetVehicle->m_vecTurnSpeed += CVector(CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE);
-    CPad* pPad;
-    switch (pPed->GetPedType())
-    {
-        case PEDTYPE_PLAYER1:
-            pPad = CPad::GetPad(0);
-            break;
-    }
-    // no default: pPad stays unset
+    CPad* pPad = pPed->GetPedType() == PEDTYPE_PLAYER1 ? CPad::GetPad(0) : NULL;
     bEngineOnFire = false;
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         if (((CAutomobile*)m_pTargetVehicle)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
             bEngineOnFire = true;
     }
-    if ((!pPad->IsDisabled() && m_pTargetVehicle->m_eDoorLockState != CARLOCK_FORCE_SHUT_DOORS &&
+    if ((pPad && !pPad->IsDisabled() && m_pTargetVehicle->m_eDoorLockState != CARLOCK_FORCE_SHUT_DOORS &&
          (pPad->GetTarget() || pPad->GetLeftStickX() || pPad->GetLeftStickY() || pPad->GetDPadUp() || pPad->GetDPadDown() || pPad->GetDPadLeft() || pPad->GetDPadRight())) ||
         m_pTargetVehicle->m_pFire || bEngineOnFire)
     {
@@ -1062,9 +1055,8 @@ bool CTaskSimpleCarGetIn::SetPedPosition(CPed* pPed)
 
 void CTaskSimpleCarGetIn::StartAnim(const CPed* pPed)
 {
-    // no default: the default path reads animGroup unset
     int animGroup;
-    int animID;
+    int animID = ANIM_VEH_GETIN_FRONT_LHS;
     switch (m_iTargetDoor)
     {
         case CAR_DOOR_LF:

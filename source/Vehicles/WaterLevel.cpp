@@ -224,8 +224,7 @@ void CWaterLevel::WaterLevelInitialise()
                 sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f", &X1, &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2,
                        &flowX2, &flowY2, &Big2, &Small2, &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &X4, &Y4, &Z4, &flowX4, &flowY4, &Big4, &Small4) == 28)
             {
-                // original bug: the first corner takes the second's flowY (flowY1 is read and never used)
-                CWaterLevel::AddWaterLevelQuad(X1, Y1, CRenPar(Z1, Big1, Small1, flowX1, flowY2), X2, Y2, CRenPar(Z2, Big2, Small2, flowX2, flowY2), X3, Y3,
+                CWaterLevel::AddWaterLevelQuad(X1, Y1, CRenPar(Z1, Big1, Small1, flowX1, flowY1), X2, Y2, CRenPar(Z2, Big2, Small2, flowX2, flowY2), X3, Y3,
                                                CRenPar(Z3, Big3, Small3, flowX3, flowY3), X4, Y4, CRenPar(Z4, Big4, Small4, flowX4, flowY4), Flags);
             }
             else

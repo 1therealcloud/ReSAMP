@@ -1455,7 +1455,7 @@ int32 CAERadioTrackManager::ChooseDJBanterIndex(int8 Station)
 
 int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(int8 Station, int (*DJBanterList)[2])
 {
-    bool bDuplicateTrack; // not initialised
+    bool bDuplicateTrack = false;
     int32 DJBanterIndex = -1, DJBanterOffsetIndex, DJBanterStartOffset, NumDJBanterVariations, i;
 
     // NUM_AUDIO_TRACKS marks a station with no banter of this kind

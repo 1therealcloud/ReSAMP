@@ -46,8 +46,7 @@ GxtChar* CPlaceName::GetForMap(float x, float y)
 
 void CPlaceName::Display()
 {
-    // the original's bug: with no zone this passes an uninitialised pointer on
-    GxtChar* DisplayName;
+    GxtChar* DisplayName = NULL;
     if (pNavZone)
         DisplayName = pNavZone->GetTranslatedName();
     CHud::SetZoneName((char*)DisplayName, false);

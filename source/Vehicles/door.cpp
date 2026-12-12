@@ -73,7 +73,7 @@ bool CDoor::Process(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOl
 
     float fSin = CMaths::Sin(m_fAngle);
     float fCos = CMaths::Cos(m_fAngle);
-    float fAngVel;
+    float fAngVel = 0.0f;
 
     switch (m_nAxis)
     {
@@ -84,6 +84,10 @@ bool CDoor::Process(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOl
         case DOOR_AXIS_X:
             vecDirn = CVector(vecDirn.x, fCos * vecDirn.y - fSin * vecDirn.z, fSin * vecDirn.y + fCos * vecDirn.z);
             fAngVel = CrossProduct(vecAcceleration, vecDirn).x;
+            break;
+        case DOOR_AXIS_Y:
+            vecDirn = CVector(fCos * vecDirn.x + fSin * vecDirn.z, vecDirn.y, fCos * vecDirn.z - fSin * vecDirn.x);
+            fAngVel = CrossProduct(vecAcceleration, vecDirn).y;
             break;
     }
 
@@ -203,7 +207,7 @@ bool CDoor::ProcessImpact(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector&
             break;
     }
 
-    float fAngVel;
+    float fAngVel = 0.0f;
     switch (m_nAxis)
     {
         case DOOR_AXIS_Z:
@@ -211,6 +215,9 @@ bool CDoor::ProcessImpact(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector&
             break;
         case DOOR_AXIS_X:
             fAngVel = CrossProduct(vecAcceleration, vecDirection).x;
+            break;
+        case DOOR_AXIS_Y:
+            fAngVel = CrossProduct(vecAcceleration, vecDirection).y;
             break;
     }
 

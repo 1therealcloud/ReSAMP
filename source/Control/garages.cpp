@@ -415,11 +415,13 @@ void CGarage::Update(int32 MyIndex)
                             CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
                         }
 
-                        if (FindPlayerVehicle())
+                        if (CVehicle* pVehicle = FindPlayerVehicle())
                         {
-                            // original bug: a bike is sprayable too, and this writes CAutomobile's m_BlowUpTimer into it
-                            ((CAutomobile*)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
-                            FindPlayerVehicle()->m_nVehicleFlags.bDisableParticles = true;
+                            if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                                ((CAutomobile*)pVehicle)->m_BlowUpTimer = 0.0f;
+                            else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                                ((CBike*)pVehicle)->m_BlowUpTimer = 0.0f;
+                            pVehicle->m_nVehicleFlags.bDisableParticles = true;
                         }
                         break;
 
@@ -430,6 +432,7 @@ void CGarage::Update(int32 MyIndex)
                             {
                                 SetState(GSTATE_OPENING);
                                 bChargeMoney = false;
+                                bChangedColour = false;
 
                                 if (FindPlayerVehicle() &&
                                     (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR || FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
@@ -462,9 +465,9 @@ void CGarage::Update(int32 MyIndex)
                                         FindPlayerVehicle()->GetMatrix().zx = -FindPlayerVehicle()->GetMatrix().zx;
                                     }
 
-                                    bChangedColour = false;
                                     CVehicle* pPlayerVehicle = FindPlayerVehicle();
-                                    if (!((CAutomobile*)pPlayerVehicle)->m_nAutomobileFlags.bShouldNotChangeColour && pPlayerVehicle->GetRemapIndex() < 0)
+                                    bool bKeepColour = pPlayerVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile*)pPlayerVehicle)->m_nAutomobileFlags.bShouldNotChangeColour;
+                                    if (!bKeepColour && pPlayerVehicle->GetRemapIndex() < 0)
                                     {
                                         CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex());
                                         pVehicleModelInfo->ChooseVehicleColour(NewCol1, NewCol2, NewCol3, NewCol4, 1);

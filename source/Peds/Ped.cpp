@@ -1931,12 +1931,11 @@ void CPed::DoFootLanded(bool left, bool doWobble)
     {
         CVector pedPos = GetPosition();
         float waterHeight;
-        bool bWaterFound = CWaterLevel::GetWaterLevel(pedPos.x, pedPos.y, pedPos.z + 1.5f, &waterHeight, true, NULL);
-        CVector ripplePos = pedPos + m_vecMoveSpeed * CTimer::GetTimeStep() * 2.0f;
-        ripplePos.z = waterHeight;
-
-        if (pedPos.z - 0.4f > waterHeight)
+        // the height was used unset where no water was found
+        if (CWaterLevel::GetWaterLevel(pedPos.x, pedPos.y, pedPos.z + 1.5f, &waterHeight, true, NULL) && pedPos.z - 0.4f > waterHeight)
         {
+            CVector ripplePos = pedPos + m_vecMoveSpeed * CTimer::GetTimeStep() * 2.0f;
+            ripplePos.z = waterHeight;
             g_fx.TriggerFootSplash(ripplePos);
 
             m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_FOOTSTEP_LEFT, 0.0f, 1.0f, NULL, SURFACE_TYPE_WATER_SHALLOW, 0, 0);

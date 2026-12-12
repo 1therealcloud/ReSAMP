@@ -214,10 +214,10 @@ static bool IsAreaEffectShotDue(CEntity* pShooter)
     return true;
 }
 
-// bWeaponFired isn't set before the switch: the default case returns whatever its stack slot holds
 bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, CEntity* pTargetEnt, CVector* pTargetPosn, CVector* pAltPosn)
 {
-    bool bWeaponFired;
+    // the default case returned it unset
+    bool bWeaponFired = false;
     bool bUseTimer = true;
     bool bTakeAmmo = true; // see IsAreaEffectShotDue
     CVector offset(0.0f, 0.0f, 0.6f);

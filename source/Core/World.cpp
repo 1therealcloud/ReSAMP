@@ -992,8 +992,6 @@ void CWorld::TriggerExplosion(const CVector& vecPosition, float fEffectRadius, f
 void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity,
                                         CEntity* pExplosionOwner, bool BlowUpQuick, float DamagePercentage)
 {
-    float LocalStrength;
-
     CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
@@ -1006,6 +1004,8 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
 
         if (fDistance < fEffectRadius)
         {
+            float LocalStrength = MIN(2.0f * (fEffectRadius - fDistance) / fEffectRadius, 1.0f);
+
             if (pPhysical->GetIsTypeObject())
                 ((CObject*)pPhysical)->TryToExplode();
 
@@ -1043,14 +1043,11 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
 
                             if (pPhysical->GetModelIndex() == miKmbAtm3 && pExplosionOwner == FindPlayerPed())
                             {
-                                // original bug: LocalStrength isn't set for this entity yet, so this is whatever the
-                                // last entity left in it, or garbage for the first
                                 ((CObject*)pPhysical)->m_fHealth -= 2.0f * LocalStrength;
                             }
 
                             if (pPhysical->GetIsStatic())
                             {
-                                LocalStrength = MIN(2.0f * (fEffectRadius - fDistance) / fEffectRadius, 1.0f);
                                 ((CObject*)pPhysical)->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner, WEAPONTYPE_EXPLOSION);
                             }
                         }
@@ -1063,7 +1060,6 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
 
                     if (!pPhysical->GetIsStatic() && pPhysical->m_nFlags.bUsesCollision)
                     {
-                        LocalStrength = MIN(2.0f * (fEffectRadius - fDistance) / fEffectRadius, 1.0f);
                         float fForce = LocalStrength * fImpulseMagnitude * (pPhysical->m_fMass / 1400.0f);
 
                         CVector vecForce = vecDistance / CMaths::Max(0.01f, fDistance);

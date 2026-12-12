@@ -486,7 +486,7 @@ bool CTrain::IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffset)
 
 int32 CTrain::FindClosestTrackNode(CVector Coors, int32* pTrackType)
 {
-    int32 TestNode, ClosestNode;
+    int32 TestNode, ClosestNode = 0;
     float ClosestDist = 99999.9f, Dist;
 
     for (int32 TrackType = 0; TrackType < TTYPE_NUMBEROFTHEM; TrackType++)

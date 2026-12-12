@@ -3532,8 +3532,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                         {
                             if (((CObject*)this)->m_nCollisionDamageEffect && fMaxImpulseB > 20.0f)
                                 ((CObject*)this)->ObjectDamage(fMaxImpulseB, &aColPoints[0].GetPosition(), &aColPoints[0].GetNormal(), pEntity, WEAPONTYPE_RUNOVERBYCAR);
-                            // original bug: pPhysical is the vehicle here (this is the object), read as a CObject
-                            else if (((CObject*)pPhysical)->m_nCollisionDamageEffect >= D_EFFECT_SMASH_COMPLETELY)
+                            else if (((CObject*)this)->m_nCollisionDamageEffect >= D_EFFECT_SMASH_COMPLETELY)
                             {
                                 CMatrix matInv;
                                 CVector vecCentre = CModelInfo::GetModelInfo(m_nModelIndex)->GetBoundingBox().GetBoundBoxMax() -

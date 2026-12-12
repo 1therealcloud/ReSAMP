@@ -587,29 +587,23 @@ void* CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void* object, int32 off
 
 void* CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void* dstObject, void* srcObject, int32 offsetInObject, int32 sizeInObject)
 {
-    CustomEnvMapPipeMaterialData** ppSrcData = (CustomEnvMapPipeMaterialData**)((uint8*)srcObject + offsetInObject);
+    CustomEnvMapPipeMaterialData* pSrcData = *(CustomEnvMapPipeMaterialData**)((uint8*)srcObject + offsetInObject);
     CustomEnvMapPipeMaterialData** ppDstData = (CustomEnvMapPipeMaterialData**)((uint8*)dstObject + offsetInObject);
 
-    CustomEnvMapPipeMaterialData* pSrcData = *ppSrcData;
-    CustomEnvMapPipeMaterialData* pDstData = *ppDstData;
-
-    if (!pSrcData)
+    // the shared fake stays shared, it's never written
+    if (!pSrcData || pSrcData == &fakeEnvMapPipeMatData)
         return dstObject;
 
-    if (!pDstData)
+    CustomEnvMapPipeMaterialData* pDstData = *ppDstData;
+    if (!pDstData || pDstData == &fakeEnvMapPipeMatData)
     {
-        CustomEnvMapPipeMaterialData* pNew = m_gEnvMapPipeMatDataPool->New();
-        *ppDstData = pNew;
-        if (!pNew)
-        {
-            *ppDstData = &fakeEnvMapPipeMatData;
+        pDstData = m_gEnvMapPipeMatDataPool->New();
+        if (!pDstData)
             return dstObject;
-        }
-        pDstData = pNew;
+        *ppDstData = pDstData;
     }
 
-    // original bug: sizeInObject is the plugin's slot, a pointer, so only the data's first 4 bytes are copied
-    memcpy(pDstData, pSrcData, sizeInObject);
+    *pDstData = *pSrcData;
     return dstObject;
 }
 
@@ -755,8 +749,7 @@ void* CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void* dstObject, v
         pDstData = pNew;
     }
 
-    // original bug: sizeInObject is the plugin's slot, a pointer, so only the data's first 4 bytes are copied
-    memcpy(pDstData, pSrcData, sizeInObject);
+    *pDstData = *pSrcData;
     return dstObject;
 }
 
