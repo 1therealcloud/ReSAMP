@@ -22,7 +22,7 @@ if(WIN32)
 	enable_language(RC)
 endif()
 
-add_executable(samp WIN32
+set(SAMP_SOURCES
 	source/launcher.h
 	source/main.cpp
 	source/mainwindow.cpp
@@ -49,6 +49,13 @@ add_executable(samp WIN32
 	source/settings.h
 	resources.qrc
 )
+
+if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+	# qt's own entry point: a plain win32 add_executable leaves the linker looking for a WinMain that qt6 doesn't provide
+	qt_add_executable(samp ${SAMP_SOURCES})
+else()
+	add_executable(samp WIN32 ${SAMP_SOURCES})
+endif()
 set_target_properties(samp PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
 set_target_properties(samp PROPERTIES AUTOMOC ON AUTORCC ON)
 
