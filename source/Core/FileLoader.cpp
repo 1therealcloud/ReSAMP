@@ -2826,22 +2826,30 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
                     {
                         int32 index = -1;
                         CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pToken, &index);
+                        // a modded list may name a vehicle or an upgrade that isn't loaded
+                        if (!pModelInfo)
+                            break;
 
                         i = 0;
                         for (pToken = strtok(NULL, whitespace); pToken; pToken = strtok(NULL, whitespace))
                         {
                             CAtomicModelInfo* pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &index);
+                            if (!pUpgradeInfo)
+                                continue;
                             pUpgradeInfo->SetupVehicleUpgradeFlags(pToken);
                             ((CVehicleModelInfo*)pModelInfo)->SetVehicleUpgrade(i++, index);
                         }
 
                         // every vehicle in the list can also take the hydraulics and the stereo
-                        CAtomicModelInfo* pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo("hydralics", &index);
-                        pUpgradeInfo->SetupVehicleUpgradeFlags("hydralics");
-                        ((CVehicleModelInfo*)pModelInfo)->SetVehicleUpgrade(i++, index);
-                        pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo("stereo", &index);
-                        pUpgradeInfo->SetupVehicleUpgradeFlags("stereo");
-                        ((CVehicleModelInfo*)pModelInfo)->SetVehicleUpgrade(i++, index);
+                        static const char* const s_aCommonUpgrades[] = {"hydralics", "stereo"};
+                        for (const char* pName : s_aCommonUpgrades)
+                        {
+                            CAtomicModelInfo* pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pName, &index);
+                            if (!pUpgradeInfo)
+                                continue;
+                            pUpgradeInfo->SetupVehicleUpgradeFlags(pName);
+                            ((CVehicleModelInfo*)pModelInfo)->SetVehicleUpgrade(i++, index);
+                        }
                     }
                     break;
                 case LOADING_LINKS:
@@ -2850,12 +2858,16 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
                     pToken = strtok(pLine, whitespace);
                     if (pToken)
                     {
-                        CAtomicModelInfo* pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &id1);
-                        pUpgradeInfo->SetupVehicleUpgradeFlags(pToken);
+                        CAtomicModelInfo* pUpgradeInfo1 = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &id1);
+                        const char* pName1 = pToken;
                         pToken = strtok(NULL, whitespace);
-                        pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &id2);
-                        pUpgradeInfo->SetupVehicleUpgradeFlags(pToken);
-                        ms_linkedUpgrades.AddUpgradeLink(id1, id2);
+                        CAtomicModelInfo* pUpgradeInfo2 = pToken ? (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &id2) : NULL;
+                        if (pUpgradeInfo1 && pUpgradeInfo2)
+                        {
+                            pUpgradeInfo1->SetupVehicleUpgradeFlags(pName1);
+                            pUpgradeInfo2->SetupVehicleUpgradeFlags(pToken);
+                            ms_linkedUpgrades.AddUpgradeLink(id1, id2);
+                        }
                     }
                     break;
                 }
@@ -2868,6 +2880,8 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
                     for (pToken = strtok(NULL, whitespace); pToken; pToken = strtok(NULL, whitespace))
                     {
                         CAtomicModelInfo* pWheelInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &index);
+                        if (!pWheelInfo)
+                            continue;
                         pWheelInfo->SetupVehicleUpgradeFlags(pToken);
                         AddWheelUpgrade(wheelClass, index);
                     }
@@ -2934,25 +2948,23 @@ void CVehicleModelInfo::LoadVehicleColours()
         }
         else if (status == COLLOAD_COLOURS)
         {
-            sscanf(line, "%d %d %d", &r, &g, &b);
-            ms_vehicleColourTable[colNum].red = r;
-            ms_vehicleColourTable[colNum].green = g;
-            ms_vehicleColourTable[colNum].blue = b;
-            ms_vehicleColourTable[colNum].alpha = 255;
-
-            // finds the colour's comment (its name), but nothing uses it. original bug: a line without a '#' runs past
-            // its end
-            for (i = lineStart; line[i] != '#'; i++)
-                ;
-
-            colNum++;
+            if (colNum < NUM_VEHICLE_COLOURS && sscanf(line, "%d %d %d", &r, &g, &b) == 3)
+            {
+                ms_vehicleColourTable[colNum].red = r;
+                ms_vehicleColourTable[colNum].green = g;
+                ms_vehicleColourTable[colNum].blue = b;
+                ms_vehicleColourTable[colNum].alpha = 255;
+                colNum++;
+            }
         }
         else if (status == COLLOAD_CARS)
         {
-            num = sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", carName, &index[0][0], &index[0][1], &index[1][0], &index[1][1], &index[2][0], &index[2][1],
+            num = sscanf(line, "%63s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", carName, &index[0][0], &index[0][1], &index[1][0], &index[1][1], &index[2][0], &index[2][1],
                          &index[3][0], &index[3][1], &index[4][0], &index[4][1], &index[5][0], &index[5][1], &index[6][0], &index[6][1], &index[7][0], &index[7][1]);
 
             pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carName, NULL);
+            if (!pModelInfo)
+                continue;
 
             num = num - 1; // the values after the name, two colours per variation
             num = num > 0 ? num / 2 : 0;
@@ -2970,15 +2982,17 @@ void CVehicleModelInfo::LoadVehicleColours()
         }
         else if (status == COLLOAD_CARS4)
         {
-            num = sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", carName, &index[0][0], &index[0][1],
+            num = sscanf(line, "%63s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", carName, &index[0][0], &index[0][1],
                          &index[0][2], &index[0][3], &index[1][0], &index[1][1], &index[1][2], &index[1][3], &index[2][0], &index[2][1], &index[2][2], &index[2][3], &index[3][0],
                          &index[3][1], &index[3][2], &index[3][3], &index[4][0], &index[4][1], &index[4][2], &index[4][3], &index[5][0], &index[5][1], &index[5][2], &index[5][3],
                          &index[6][0], &index[6][1], &index[6][2], &index[6][3], &index[7][0], &index[7][1], &index[7][2], &index[7][3]);
 
             pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carName, NULL);
+            if (!pModelInfo)
+                continue;
 
             num = num - 1; // the values after the name, four colours per variation
-            pModelInfo->m_numPossibleColours = num / 4;
+            pModelInfo->m_numPossibleColours = num > 0 ? num / 4 : 0;
 
             for (i = 0; i < pModelInfo->m_numPossibleColours; i++)
             {

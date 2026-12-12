@@ -239,7 +239,7 @@ private:
     uint8 m_numPossibleColours;
     uint8 m_lastColUsed;
     uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];
-    int16 m_upgradeModels[18];
+    int16 m_upgradeModels[VEH_UPGRADE_MAX];
     // texture dictionary slots
     int16 m_remaps[NUM_VEHICLE_REMAPS];
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
@@ -499,7 +499,8 @@ public:
     }
     void SetVehicleUpgrade(int32 index, int32 modelId)
     {
-        m_upgradeModels[index] = modelId;
+        if (index < VEH_UPGRADE_MAX)
+            m_upgradeModels[index] = modelId;
     }
     static const CLinkedUpgradeList& GetLinkedUpgradeList()
     {
