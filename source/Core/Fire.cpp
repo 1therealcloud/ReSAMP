@@ -135,7 +135,7 @@ CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool bExtin
         pNewFire->m_bMakesNoise = true;
         pNewFire->m_bFirstGeneration = true;
         pNewFire->m_vLocation = vecLocation;
-        pNewFire->m_nTimeToBurn = CTimer::GetTimeInMilliseconds() + ArgBurnTime * CGeneral::GetRandomNumberInRange(1.0f, FIRE_BURN_TIME_MAX_SCALE);
+        pNewFire->m_nTimeToBurn = CTimer::GetTimeInMilliseconds() + (uint32)(ArgBurnTime * CGeneral::GetRandomNumberInRange(1.0f, FIRE_BURN_TIME_MAX_SCALE));
         CLEAR_REFERENCE(pNewFire->m_pEntityOnFire);
         pNewFire->m_pEntityOnFire = NULL;
         pNewFire->m_bBeingExtinguished = false;

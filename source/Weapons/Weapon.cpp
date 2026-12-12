@@ -585,8 +585,8 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
                     vecUp.Normalise();
                 }
 
-                vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
-                vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
+                vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeAngle(fPlayerAimRotRate));
+                vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeAngle(fPlayerAimRotRate));
 
                 pThisPed->GetPlayerData()->m_fAttackButtonCounter += pWeaponInfo->GetWeaponDamage() / 25.0f;
             }
@@ -646,8 +646,8 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
                 vecUp.Normalise();
             }
 
-            vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
-            vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
+            vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeAngle(fPlayerAimRotRate));
+            vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeAngle(fPlayerAimRotRate));
 
             pThisPed->GetPlayerData()->m_fAttackButtonCounter += pWeaponInfo->GetWeaponDamage() / 25.0f;
         }

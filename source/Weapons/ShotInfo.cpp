@@ -40,7 +40,7 @@ void CShotInfo::Initialise()
         gaShotInfo[i].m_vecShotVelocity = CVector(0.0f, 0.0f, 0.0f);
         gaShotInfo[i].m_fShotRadius = 1.0f;
         gaShotInfo[i].m_pEntShotOwner = NULL;
-        gaShotInfo[i].m_fTimeExpires = 0.0f;
+        gaShotInfo[i].m_fTimeExpires = 0;
     }
 
     float fRandValue = -0.05f;
@@ -97,7 +97,7 @@ bool CShotInfo::AddShot(CEntity* pEntShotOwner, eWeaponType eShotType, CVector v
         gaShotInfo[i].m_vecShotVelocity *= pWeaponInfo->GetWeaponSpeed();
 
     gaShotInfo[i].m_pEntShotOwner = pEntShotOwner;
-    gaShotInfo[i].m_fTimeExpires = (int32)(pWeaponInfo->GetWeaponLifeSpan() + CTimer::GetTimeInMilliseconds());
+    gaShotInfo[i].m_fTimeExpires = CTimer::GetTimeInMilliseconds() + (uint32)pWeaponInfo->GetWeaponLifeSpan();
 
     return true;
 }
@@ -205,7 +205,6 @@ void CShotInfo::Update()
         FlameStream aStreams[RT_FLAME_STREAMS];
         int32 nStreams = 0;
         float fLifeSpan = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_FLAMETHROWER, WEAPONSKILL_STD)->GetWeaponLifeSpan();
-        float fNow = (float)CTimer::GetTimeInMilliseconds();
         for (i = 0; i < MAX_SHOTS; i++)
         {
             pShotInfo = &gaShotInfo[i];
@@ -223,7 +222,7 @@ void CShotInfo::Update()
                 aStreams[s].anShots[0] = aStreams[s].anShots[1] = 0;
                 nStreams++;
             }
-            int32 nHalf = pShotInfo->m_fTimeExpires - fNow > fLifeSpan * 0.5f ? 0 : 1;
+            int32 nHalf = (float)(int32)(pShotInfo->m_fTimeExpires - CTimer::GetTimeInMilliseconds()) > fLifeSpan * 0.5f ? 0 : 1;
             aStreams[s].aSum[nHalf] += pShotInfo->m_vecShotPosition;
             aStreams[s].anShots[nHalf]++;
         }

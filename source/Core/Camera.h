@@ -522,26 +522,26 @@ public:
     CEntity* m_pExtrasEntitysToIgnore[2]; // 0xb9c
     float m_duckZMod;                     // 0xba4
     float m_duckZMod_Aim;                 // 0xba8
-    float m_vectorTrackStartTime;         // 0xbac
-    float m_vectorTrackEndTime;           // 0xbb0
+    double m_vectorTrackStartTime;         // 0xbac
+    double m_vectorTrackEndTime;           // 0xbb0
     CVector m_vectorTrackFrom;            // 0xbb4
     CVector m_vectorTrackTo;              // 0xbc0
     bool m_bVectorTrackSmoothEnds;        // 0xbcc
     CVector m_VectorTrackScript;          // 0xbd0
     bool m_bVectorTrackScript;            // 0xbdc
     float m_DegreeHandShake;              // 0xbe0
-    float m_shakeStartTime;               // 0xbe4
-    float m_shakeEndTime;                 // 0xbe8
+    double m_shakeStartTime;               // 0xbe4
+    double m_shakeEndTime;                 // 0xbe8
     int32 m_CurShakeCam;                  // 0xbec
-    float m_FOVLerpStartTime;             // 0xbf0
-    float m_FOVLerpEndTime;               // 0xbf4
+    double m_FOVLerpStartTime;             // 0xbf0
+    double m_FOVLerpEndTime;               // 0xbf4
     float m_FOVLerpStart;                 // 0xbf8
     float m_FOVLerpEnd;                   // 0xbfc
     bool m_bFOVLerpSmoothEnds;            // 0xc00
     bool m_bFOVScript;                    // 0xc01
     float m_MyFOV;                        // 0xc04
-    float m_vectorMoveStartTime;          // 0xc08
-    float m_vectorMoveEndTime;            // 0xc0c
+    double m_vectorMoveStartTime;          // 0xc08
+    double m_vectorMoveEndTime;            // 0xc0c
     CVector m_vectorMoveFrom;             // 0xc10
     CVector m_vectorMoveTo;               // 0xc1c
     bool m_bVectorMoveSmoothEnds;         // 0xc28

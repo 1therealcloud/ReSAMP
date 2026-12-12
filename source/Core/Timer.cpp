@@ -239,3 +239,8 @@ void CTimer::EndUserPause()
 {
     m_UserPause = false;
 }
+
+float CTimer::GetTimeAngle(float fRadiansPerMs)
+{
+    return (float)fmod(m_snTimeInMilliseconds * (double)fRadiansPerMs, 6.283185307179586);
+}

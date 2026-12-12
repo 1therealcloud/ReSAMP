@@ -2120,9 +2120,9 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 
     CObject::nNoTempObjects++;
     if (CObject::nNoTempObjects > 20)
-        pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 4000.0f;
+        pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 4000;
     else if (CObject::nNoTempObjects > 10)
-        pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 10000.0f;
+        pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 10000;
     else
         pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000;
 

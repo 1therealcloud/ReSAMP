@@ -690,10 +690,10 @@ void CCam::Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientat
     }
     else
     {
-        static float timeLastWheelieWheelCam = -1.0f;
+        static double timeLastWheelieWheelCam = -1.0;
         static float timeMinimumForWheelieWheelCam = 3000.0f;
 
-        float time = CTimer::GetTimeInMilliseconds();
+        double time = CTimer::GetTimeInMilliseconds();
 
         if (timeLastWheelieWheelCam > time)
             timeLastWheelieWheelCam = 0.0f;
@@ -3845,7 +3845,7 @@ void CCamera::InitialiseScriptableComponents()
 
 void CCamera::ProcessVectorTrackLinear()
 {
-    float curTime = CTimer::GetTimeInMilliseconds();
+    double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorTrackEndTime)
     {
         float t = (curTime - m_vectorTrackStartTime) / (m_vectorTrackEndTime - m_vectorTrackStartTime);
@@ -3877,7 +3877,7 @@ void CCamera::ProcessVectorTrackLinear(float t)
 
 void CCamera::ProcessVectorMoveLinear()
 {
-    float curTime = CTimer::GetTimeInMilliseconds();
+    double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorMoveEndTime)
     {
         float t = (curTime - m_vectorMoveStartTime) / (m_vectorMoveEndTime - m_vectorMoveStartTime);
@@ -3909,7 +3909,7 @@ void CCamera::ProcessVectorMoveLinear(float t)
 
 void CCamera::ProcessShake()
 {
-    float curTime = CTimer::GetTimeInMilliseconds();
+    double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_shakeEndTime)
     {
         float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
@@ -3919,7 +3919,7 @@ void CCamera::ProcessShake()
 
 void CCamera::ProcessFOVLerp()
 {
-    float curTime = CTimer::GetTimeInMilliseconds();
+    double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_FOVLerpEndTime)
     {
         float t = (curTime - m_FOVLerpStartTime) / (m_FOVLerpEndTime - m_FOVLerpStartTime);
@@ -5691,8 +5691,7 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
     static float maxTimeForAnyCam = 20000.0f;
     static float aNewReasonableMaxTimeForSomeCams = 15000.0f;
 
-    float t = CTimer::GetTimeInMilliseconds();
-    float tExpired = t - TimeWhenStarted;
+    float tExpired = (float)(int32)(CTimer::GetTimeInMilliseconds() - TimeWhenStarted);
 
     if (tExpired > maxTimeForAnyCam)
         return true;

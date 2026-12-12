@@ -1592,7 +1592,7 @@ void CPostEffects::UnderWaterRipple(rw::RGBA col, float xoffset, float yoffset, 
 
     for (y = 0; y < pRasterFrontBuffer->height; y += yoffset)
     {
-        xofs = xoffset * CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
+        xofs = xoffset * CMaths::Sin(CTimer::GetTimeAngle(speed) + y * freq);
         u = (xofs + xoffset) / pRasterFrontBuffer->width;
         v = (float)y / pRasterFrontBuffer->height;
 
@@ -1616,7 +1616,7 @@ void CPostEffects::UnderWaterRipple(rw::RGBA col, float xoffset, float yoffset, 
         TempBufferVerticesStored += 2;
     }
 
-    xofs = CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
+    xofs = CMaths::Sin(CTimer::GetTimeAngle(speed) + y * freq);
 
     u = (xofs + xoffset) / pRasterFrontBuffer->width;
     v = (float)y / pRasterFrontBuffer->height;

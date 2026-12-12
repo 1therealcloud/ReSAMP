@@ -2568,7 +2568,7 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* pPed)
                 m_fThrustStrafe = -JETPACK_DEAD_STRAFE_LIMIT;
 
             pPed->m_fDesiredHeading +=
-                JETPACK_TURN_RATE * CMaths::Sin(CTimer::GetTimeInMilliseconds() * HALFPI / 1000.0f) * CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * CTimer::GetTimeStep();
+                JETPACK_TURN_RATE * CMaths::Sin(CTimer::GetTimeAngle(HALFPI / 1000.0f)) * CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * CTimer::GetTimeStep();
 
             if (pPed->GetPlayerData())
                 pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
@@ -2931,8 +2931,8 @@ rw::Clump* CTaskSimpleJetPack::PlaceJetPack(CPed* pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
-                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) * JETPACK_NOZZLE_WOBBLE_ANGLE;
-                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) * JETPACK_NOZZLE_WOBBLE_ANGLE;
+                fXRot = CMaths::Sin(CTimer::GetTimeAngle(1.0f / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD)) * JETPACK_NOZZLE_WOBBLE_ANGLE;
+                fYRot = CMaths::Cos(CTimer::GetTimeAngle(1.0f / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD)) * JETPACK_NOZZLE_WOBBLE_ANGLE;
             }
             else
             {
@@ -2951,8 +2951,8 @@ rw::Clump* CTaskSimpleJetPack::PlaceJetPack(CPed* pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
-                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) * -JETPACK_NOZZLE_WOBBLE_ANGLE;
-                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) * JETPACK_NOZZLE_WOBBLE_ANGLE;
+                fXRot = CMaths::Sin(CTimer::GetTimeAngle(1.0f / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD)) * -JETPACK_NOZZLE_WOBBLE_ANGLE;
+                fYRot = CMaths::Cos(CTimer::GetTimeAngle(1.0f / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD)) * JETPACK_NOZZLE_WOBBLE_ANGLE;
             }
             else
             {

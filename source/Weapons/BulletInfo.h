@@ -16,7 +16,7 @@ class CBulletInfo
 public:
     eWeaponType m_eBulletType;
     CEntity* m_pEntBulletOwner;
-    float m_fTimeExpires;
+    uint32 m_fTimeExpires;
     bool m_bBulletActive;
     CVector m_vecPosition;
     CVector m_vecVelocity;

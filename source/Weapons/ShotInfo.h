@@ -23,7 +23,7 @@ private:
     CVector m_vecShotVelocity;
     float m_fShotRadius;
     CEntity* m_pEntShotOwner;
-    float m_fTimeExpires;
+    uint32 m_fTimeExpires;
     bool m_bShotActive;
     bool m_bSprayPaintDone;
     static float ms_afRandTable[NUM_SHOT_RAND_VALUES];

@@ -44,6 +44,8 @@ public:
     {
         return m_snPreviousTimeInMilliseconds;
     }
+    // the time times a rate as an angle in [0, 2pi), worked out in double: as a float a big time loses its precision
+    static float GetTimeAngle(float fRadiansPerMs);
     static float GetTimeStep()
     {
         return ms_fTimeStep;
