@@ -127,7 +127,7 @@ void CAEAudioHardware::PlaySound(int16 ClientHandle, uint16 Channel, uint16 Soun
 
             channel = ClientHandle + Channel;
 
-            if (channel <= 64)
+            if (channel < 64)
             {
                 if (((CAEStaticChannel*)m_pPhysicalAudioChannels[channel])->SetAudioData(buf, numBytes, SoundID, BankSlotID, loopStartOffset, freq))
                 {

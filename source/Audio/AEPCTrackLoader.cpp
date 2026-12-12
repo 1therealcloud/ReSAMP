@@ -108,7 +108,7 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
     if (TrackID >= m_numTracks)
         return NULL;
 
-    if (m_pTrackLookupTable[TrackID].PackFile > m_numPacks)
+    if (m_pTrackLookupTable[TrackID].PackFile >= m_numPacks)
         return NULL;
 
     fileName = new char[strlen(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21];
