@@ -770,6 +770,9 @@ bool CAudioEngine::Initialise()
 
     CLoadingScreen::Pause();
 
+    // the hardware's stream thread asks for the time already
+    CAEAudioUtility::StaticInitialise();
+
     if (!AEAudioHardware.Initialise())
         return false;
 
@@ -802,7 +805,6 @@ bool CAudioEngine::Initialise()
 
     SetEffectsFaderScalingFactor(0.0f);
 
-    CAEAudioUtility::StaticInitialise();
     CAEPedAudioEntity::StaticInitialise();
     CAEPedSpeechAudioEntity::StaticInitialise();
     CAEVehicleAudioEntity::StaticInitialise();
