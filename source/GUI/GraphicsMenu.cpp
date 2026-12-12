@@ -100,7 +100,7 @@ static const sGraphicsSetting aPerformance[] = {
 static const sGraphicsSetting aAudio[] = {
     {EXTRA_SETTING_REVERB, "Reverb", "Rooms, tunnels and streets reverberate, from how far the walls around are.", GRAPHICS_MENU_NO_DEVICE},
     {EXTRA_SETTING_ECHO, "Echo", "Far walls and hillsides send gunshots and explosions back.", GRAPHICS_MENU_NO_DEVICE},
-    {EXTRA_SETTING_OCCLUSION, "Occlusion", "Sounds behind walls and under water are muffled.", GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_OCCLUSION, "Occlusion", "Sounds behind walls and under water are muffled, less so when a way around the wall is open.", GRAPHICS_MENU_NO_DEVICE},
     {EXTRA_SETTING_HRTF, "HRTF", "3D sound for headphones: what's above, below and behind can be told apart.", GRAPHICS_MENU_NO_DEVICE},
 };
 

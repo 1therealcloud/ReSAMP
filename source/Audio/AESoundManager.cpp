@@ -537,11 +537,14 @@ void CAESoundManager::PauseManually(bool On)
 }
 
 // optimisation: a few channels' rays a frame, a new sound's at once
-static const int32 OCCLUSION_RAYS_A_FRAME = 4;
+static const int32 OCCLUSION_RAYS_A_FRAME = 2;
 static const float OCCLUSION_FADE_MS = 200.0f;
 // closer there's nothing between, and the ray stops short of the sound, often on a wall or in a door
 static const float OCCLUSION_MIN_DISTANCE = 2.0f;
 static const float OCCLUSION_END_SHORT = 1.0f;
+// a blocked sound's tried again around the wall, over it and to the sides at both ends, half muffled if one gets by
+static const float OCCLUSION_DETOUR = 3.0f;
+static const float OCCLUSION_DIFFRACTED = 0.5f;
 // behind a wall, -6 db and the highs cut, and under water, everything but the frontend's
 static const float OCCLUSION_GAIN = 0.5f;
 static const float OCCLUSION_GAIN_HF = 0.15f;
@@ -552,18 +555,44 @@ static const float AIR_ABSORPTION_GAIN_HF = 0.99f;
 // a car's, a ped's or a heli's sound as big as it, a big object's no bigger than this
 static const float SOUND_MAX_RADIUS = 8.0f;
 
-// buildings and objects but the sound's own, glass and fences let it through
-static bool IsOccluded(CAESound* pSound)
+static bool IsPathClear(const CVector& from, const CVector& to)
+{
+    return CWorld::GetIsLineOfSightClear(from, to, true, false, false, true, false, true, false);
+}
+
+// buildings and objects but the sound's own, glass and fences let it through. 0 for a clear line, 1 for no way
+static float GetOcclusion(CAESound* pSound)
 {
     CVector camPos = TheCamera.GetPosition();
     CVector toSound = *pSound->GetpPosition() - camPos;
     float distance = toSound.Magnitude();
     if (distance < OCCLUSION_MIN_DISTANCE)
-        return false;
+        return 0.0f;
+    CVector soundPos = camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance);
     CWorld::pIgnoreEntity = pSound->GetpPhysicalEntity();
-    bool bClear = CWorld::GetIsLineOfSightClear(camPos, camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance), true, false, false, true, false, true, false);
+    float occlusion = 1.0f;
+    if (IsPathClear(camPos, soundPos))
+        occlusion = 0.0f;
+    else
+    {
+        CVector up(0.0f, 0.0f, OCCLUSION_DETOUR);
+        CVector side = CrossProduct(toSound, CVector(0.0f, 0.0f, 1.0f));
+        if (side.NormaliseAndMag() == 0.0f)
+            side = CVector(OCCLUSION_DETOUR, 0.0f, 0.0f);
+        else
+            side *= OCCLUSION_DETOUR;
+        CVector detours[] = {soundPos + up, soundPos + side, soundPos - side, camPos + up, camPos + side, camPos - side};
+        for (const CVector& detour : detours)
+        {
+            if (IsPathClear(camPos, detour) && IsPathClear(detour, soundPos))
+            {
+                occlusion = OCCLUSION_DIFFRACTED;
+                break;
+            }
+        }
+    }
     CWorld::pIgnoreEntity = NULL;
-    return !bClear;
+    return occlusion;
 }
 
 void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
@@ -574,13 +603,13 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
         if (ref != -1 && m_afOcclusionTarget[ref] < 0.0f)
-            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() || !IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 0.0f : 1.0f;
+            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() ? 0.0f : GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
     }
     for (int32 i = 0; i < OCCLUSION_RAYS_A_FRAME; i++)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[m_nNextOcclusionChannel++ % m_AllocatedPhysicalChannels].GetSoundReference();
         if (ref != -1 && !m_VirtuallyPlayingSoundList[ref].GetFrontEnd())
-            m_afOcclusionTarget[ref] = IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 1.0f : 0.0f;
+            m_afOcclusionTarget[ref] = GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
     }
     float step = TimeElapsed / OCCLUSION_FADE_MS;
     for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
