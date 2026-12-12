@@ -125,6 +125,8 @@ function(silence_warnings dir)
 		get_target_property(options ${target} COMPILE_OPTIONS)
 		if(options)
 			list(FILTER options EXCLUDE REGEX "^(/W[0-4]|/Wall|/WX|/we[0-9]+|/w[0-9][0-9]+|-W.*)$")
+			# a generator expression of several -W flags is split by the list, its opening goes too or it stays unclosed
+			list(FILTER options EXCLUDE REGEX ":-W")
 			set_target_properties(${target} PROPERTIES COMPILE_OPTIONS "${options}")
 		endif()
 		if(MSVC)
