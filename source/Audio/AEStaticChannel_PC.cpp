@@ -33,7 +33,7 @@ void CAEStaticChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
     m_bShouldPlay = true;
 }
 
-// the buffer is new and stopped, so it's filled without the mixer's lock. A sound with a loop start plays from its
+// a sound with a loop start plays from its
 // start once and then loops from there, the buffer going back to it itself
 bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint16 SampleRate)
 {
@@ -54,13 +54,12 @@ bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundI
     m_WaveFormat.nChannels = 1;
     m_WaveFormat.wBitsPerSample = 16;
     m_WaveFormat.nBlockAlign = 2;
-    m_pSoundBuffer = CAESoundBuffer::Create(numBytes, m_WaveFormat, true);
+    m_pSoundBuffer = CAESoundBuffer::Create(numBytes, m_WaveFormat, true, buffer);
     if (!m_pSoundBuffer)
         return false;
 
     g_numSoundChannelsUsed++;
 
-    memcpy(m_pSoundBuffer->GetData(), buffer, numBytes);
     if (m_bLooping)
         m_pSoundBuffer->SetLoopStart((uint32)loopStartOffset * 2);
 

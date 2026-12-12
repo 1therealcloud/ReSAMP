@@ -105,7 +105,7 @@ class CAESoundBuffer
     tAEParamEq m_EQ[AE_BUFFER_MAX_EQ_BANDS];
     tAEPeakFilter m_EQFilters[AE_BUFFER_MAX_EQ_BANDS];
 
-    CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D);
+    CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D, const void* pData);
     ~CAESoundBuffer();
     bool CreateSource();
     void UpdateEQ();
@@ -113,8 +113,8 @@ class CAESoundBuffer
     static int32 Callback(void* pUser, void* pOut, int32 numBytes) noexcept;
 
 public:
-    // a silent stopped buffer, or NULL without a mixer
-    static CAESoundBuffer* Create(uint32 numBytes, const tAEWaveFormat& format, bool b3D);
+    // a stopped buffer with a copy of the data, silent without it, or NULL without a mixer
+    static CAESoundBuffer* Create(uint32 numBytes, const tAEWaveFormat& format, bool b3D, const void* pData = NULL);
 
     long AddRef();
     long Release();
@@ -122,11 +122,6 @@ public:
     uint32 GetSize()
     {
         return m_nBytes;
-    }
-    // the sample data, to fill while the buffer isn't playing
-    void* GetData()
-    {
-        return m_pData;
     }
     // copies to the sample data under the lock, clipped to the buffer
     void Write(uint32 offset, const void* pSrc, uint32 numBytes);

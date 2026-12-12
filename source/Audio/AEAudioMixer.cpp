@@ -26,7 +26,7 @@ static float VolumeToGain(int32 volume)
     return powf(10.0f, volume / 2000.0f);
 }
 
-CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D) :
+CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D, const void* pData) :
     m_nRefs(1), m_nBytes(numBytes), m_nChannels(numChannels), m_nSampleRate(sampleRate), m_b3D(b3D), m_nVolume(AE_BUFFER_VOLUME_MAX), m_nSource(0), m_nBuffer(0),
     m_nCursor(0), m_bLooping(false), m_bEnded(false), m_bEQEnabled(false), m_fFilterGain(1.0f), m_fFilterGainLF(1.0f),
     m_fFilterGainHF(1.0f), m_fReverbSendGain(1.0f), m_bReverbSend(false), m_fRadius(0.0f)
@@ -34,7 +34,10 @@ CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampl
     m_nLoopBytes = numBytes / (numChannels * 2) * (numChannels * 2);
     m_nLoopStart = 0;
     m_pData = new uint8[numBytes];
-    memset(m_pData, 0, numBytes);
+    if (pData)
+        memcpy(m_pData, pData, numBytes);
+    else
+        memset(m_pData, 0, numBytes);
     memset(m_aPosition, 0, sizeof(m_aPosition));
     memset(m_EQ, 0, sizeof(m_EQ));
     memset(m_EQFilters, 0, sizeof(m_EQFilters));
@@ -86,12 +89,12 @@ bool CAESoundBuffer::CreateSource()
     return alGetError() == AL_NO_ERROR;
 }
 
-CAESoundBuffer* CAESoundBuffer::Create(uint32 numBytes, const tAEWaveFormat& format, bool b3D)
+CAESoundBuffer* CAESoundBuffer::Create(uint32 numBytes, const tAEWaveFormat& format, bool b3D, const void* pData)
 {
     if (!AEAudioMixer.IsInitialised() || !numBytes || format.wBitsPerSample != 16 || (format.nChannels != 1 && format.nChannels != 2))
         return NULL;
 
-    CAESoundBuffer* pBuffer = new CAESoundBuffer(numBytes, format.nChannels, format.nSamplesPerSec, b3D);
+    CAESoundBuffer* pBuffer = new CAESoundBuffer(numBytes, format.nChannels, format.nSamplesPerSec, b3D, pData);
     if (!pBuffer->CreateSource())
     {
         delete pBuffer;
