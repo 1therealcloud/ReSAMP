@@ -2050,6 +2050,13 @@ void CControllerConfigManager::GetGxtStringOfCommandKeys(uint16 KeyIndex, char* 
     if (pRetString == NULL)
         pRetString = GetControllerSettingTextMouse((e_ControllerAction)KeyIndex);
 
+    // no key bound to it (anyone's chat can name such an action)
+    if (pRetString == NULL)
+    {
+        pStringToFill[0] = 0;
+        return;
+    }
+
     uint16 BigStringLength = CMessages::GetGxtStringLength(pRetString);
     CMessages::GxtStringCopy(pStringToFill, pRetString, MaximumLength - BigStringLength);
 }

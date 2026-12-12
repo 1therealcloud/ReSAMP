@@ -461,16 +461,19 @@ void CMessages::InsertPlayerControlKeysInString(char* pString)
 
                     for (KeyLoop = 0; KeyLoop < KeyLength; KeyLoop++)
                     {
-                        TotalString[NewCharLoop++] = KeyString[KeyLoop];
+                        if (NewCharLoop < MAX_MESSAGE_LENGTH - 1)
+                            TotalString[NewCharLoop++] = KeyString[KeyLoop];
                         KeyString[KeyLoop] = 0;
                     }
                 }
             }
         }
-        else
+        else if (NewCharLoop < MAX_MESSAGE_LENGTH - 1)
         {
             TotalString[NewCharLoop++] = pString[CharLoop++];
         }
+        else
+            break;
     }
 
     TotalString[NewCharLoop] = 0;
