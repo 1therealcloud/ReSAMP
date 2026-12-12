@@ -493,7 +493,9 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         RenderInfo_t renderInfo;
         m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
 
-        if (renderInfo.smokeType > -1)
+        // a chance by the frame's step, every drawn frame made the smoke as thick as the frame rate (and kept it coming
+        // while paused)
+        if (renderInfo.smokeType > -1 && (rand() % 10000) * 0.0001f < CTimer::GetTimeStepRatio30())
         {
             float bright = CGeneral::GetRandomNumberInRange(-renderInfo.smokeBright, renderInfo.smokeBright) / 255.0f;
 
@@ -1302,13 +1304,16 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
 
     m_particleCount += rateMult * (fadeRatio * emissionInfo.count);
 
+    // dropping the whole particles the weather holds back, they used to pile up and burst out when it changed
     if (CWeather::Wind < emissionInfo.weather[0] || CWeather::Wind > emissionInfo.weather[1])
     {
+        m_particleCount -= (int32)m_particleCount;
         return;
     }
 
     if (CWeather::Rain < emissionInfo.weather[2] || CWeather::Rain > emissionInfo.weather[3])
     {
+        m_particleCount -= (int32)m_particleCount;
         return;
     }
 

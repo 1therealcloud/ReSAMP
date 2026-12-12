@@ -8,6 +8,9 @@
 
 #include <stdlib.h>
 
+// a frame at 30 fps, in seconds
+#define FX_RANDOM_WALK_STEP (1.0f / 30.0f)
+
 void FindClosestPtOnLine(rw::V3d* res, rw::V3d* lineA, rw::V3d* lineB, rw::V3d* pt)
 {
     rw::V3d ab;
@@ -539,7 +542,8 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool useCo
     randomVec.z = FX_RAND_SIGNED();
 
     V3dNormalize(&randomVec, &randomVec);
-    randomVec = rw::scale(randomVec, values[0] * dt);
+    // a random walk spreads by the root of the step count, so the step goes by the root of dt to stay as at 30 fps
+    randomVec = rw::scale(randomVec, values[0] * CMaths::Sqrt(dt * FX_RANDOM_WALK_STEP));
 
     float origLen = rw::length(*(&((MovementInfo_t*)settings)->vel));
 
@@ -765,7 +769,8 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
             randomVec.z = FX_RAND_SIGNED();
 
             V3dNormalize(&randomVec, &randomVec);
-            randomVec = rw::scale(randomVec, values[2] * dt * 5.0f);
+            // once per bounce, so the 30 fps step rather than the frame's
+            randomVec = rw::scale(randomVec, values[2] * FX_RANDOM_WALK_STEP * 5.0f);
 
             float origLen = rw::length(inRay);
 
@@ -841,7 +846,8 @@ void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool useC
     randomVec.z = FX_RAND_SIGNED();
 
     V3dNormalize(&randomVec, &randomVec);
-    randomVec = rw::scale(randomVec, values[0] * dt);
+    // a random walk, as the noise's
+    randomVec = rw::scale(randomVec, values[0] * CMaths::Sqrt(dt * FX_RANDOM_WALK_STEP));
 
     *(&((MovementInfo_t*)settings)->pos) = rw::add(*(&((MovementInfo_t*)settings)->pos), randomVec);
 }
