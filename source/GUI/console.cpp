@@ -1578,7 +1578,8 @@ static void DrawDebug(float k)
         else if (reverb.fGain < 0.001f)
             snprintf(lines[numLines++], sizeof(lines[0]), "reverb: none");
         else
-            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: %.0f db, %.2f s", 20.0f * log10f(reverb.fGain), reverb.fDecayTime);
+            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: %.0f db, %.2f s, echo: %.0f db, %.0f ms", 20.0f * log10f(reverb.fGain), reverb.fDecayTime,
+                     20.0f * log10f(SDL_max(reverb.fEchoGain, 0.001f)), reverb.fEchoDelay * 1000.0f);
         AEAudioMixer.GetHrtfInfo(text, sizeof(text));
         snprintf(lines[numLines++], sizeof(lines[0]), "hrtf: %s", text);
     }

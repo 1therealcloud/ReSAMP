@@ -224,7 +224,10 @@ void CAESoundBuffer::SetPosition(float x, float y, float z)
 void CAESoundBuffer::SetReverbSend(bool bOn)
 {
     if (m_b3D && AEAudioMixer.m_nReverbSlot)
+    {
         alSource3i(m_nSource, AL_AUXILIARY_SEND_FILTER, bOn ? AEAudioMixer.m_nReverbSlot : AL_EFFECTSLOT_NULL, 0, AL_FILTER_NULL);
+        alSource3i(m_nSource, AL_AUXILIARY_SEND_FILTER, bOn ? AEAudioMixer.m_nEchoSlot : AL_EFFECTSLOT_NULL, 1, AL_FILTER_NULL);
+    }
 }
 
 void CAESoundBuffer::SetLowPass(float gain, float gainHF)
@@ -363,7 +366,10 @@ static void PrintDevice(ALCdevice* pDevice)
     CConsole::Print("* sound: %s", text);
 }
 
-CAEAudioMixer::CAEAudioMixer() : m_pDevice(NULL), m_pContext(NULL), m_nReverbEffect(0), m_nReverbSlot(0), m_nLowPassFilter(0) {}
+CAEAudioMixer::CAEAudioMixer() :
+    m_pDevice(NULL), m_pContext(NULL), m_nReverbEffect(0), m_nReverbSlot(0), m_nLowPassFilter(0), m_nEchoEffect(0), m_nEchoSlot(0), m_fEchoGain(0.0f), m_bMuted(false)
+{
+}
 
 // at exit without CAEAudioHardware::Terminate only the device is closed: the smooth fade thread, destroyed in another
 // unit's order, may still hold buffers, their openal calls then do nothing
@@ -392,7 +398,8 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
         return false;
 
     // no hrtf, it dulls the sound
-    const ALCint attributes[] = {ALC_FREQUENCY, (ALCint)sampleRate, ALC_HRTF_SOFT, ALC_FALSE, 0};
+    // the reverb's and the echo's sends
+    const ALCint attributes[] = {ALC_FREQUENCY, (ALCint)sampleRate, ALC_HRTF_SOFT, ALC_FALSE, ALC_MAX_AUXILIARY_SENDS, 2, 0};
     static_assert(sizeof(attributes) == sizeof(m_aAttributes), "attributes");
     memcpy(m_aAttributes, attributes, sizeof(attributes));
     ALCcontext* pContext = alcCreateContext(pDevice, attributes);
@@ -414,21 +421,33 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     alGenEffects(1, &m_nReverbEffect);
     alGenAuxiliaryEffectSlots(1, &m_nReverbSlot);
     alGenFilters(1, &m_nLowPassFilter);
+    alGenEffects(1, &m_nEchoEffect);
+    alGenAuxiliaryEffectSlots(1, &m_nEchoSlot);
     if (alGetError() == AL_NO_ERROR)
     {
         alEffecti(m_nReverbEffect, AL_EFFECT_TYPE, AL_EFFECT_EAXREVERB);
         alAuxiliaryEffectSlotf(m_nReverbSlot, AL_EFFECTSLOT_GAIN, 1.0f);
         alFilteri(m_nLowPassFilter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
+        // one echo, its highs damped, a little to each side
+        alEffecti(m_nEchoEffect, AL_EFFECT_TYPE, AL_EFFECT_ECHO);
+        alEffectf(m_nEchoEffect, AL_ECHO_DAMPING, 0.6f);
+        alEffectf(m_nEchoEffect, AL_ECHO_FEEDBACK, 0.1f);
+        alEffectf(m_nEchoEffect, AL_ECHO_SPREAD, -0.6f);
+        alAuxiliaryEffectSlotf(m_nEchoSlot, AL_EFFECTSLOT_GAIN, 0.0f);
     }
     else
     {
+        if (m_nEchoSlot)
+            alDeleteAuxiliaryEffectSlots(1, &m_nEchoSlot);
+        if (m_nEchoEffect)
+            alDeleteEffects(1, &m_nEchoEffect);
         if (m_nLowPassFilter)
             alDeleteFilters(1, &m_nLowPassFilter);
         if (m_nReverbSlot)
             alDeleteAuxiliaryEffectSlots(1, &m_nReverbSlot);
         if (m_nReverbEffect)
             alDeleteEffects(1, &m_nReverbEffect);
-        m_nReverbSlot = m_nReverbEffect = m_nLowPassFilter = 0;
+        m_nReverbSlot = m_nReverbEffect = m_nLowPassFilter = m_nEchoEffect = m_nEchoSlot = 0;
     }
 
     s_bDefaultDeviceChanged = false;
@@ -489,10 +508,12 @@ void CAEAudioMixer::Shutdown()
 
     if (m_nReverbSlot)
     {
+        alDeleteAuxiliaryEffectSlots(1, &m_nEchoSlot);
+        alDeleteEffects(1, &m_nEchoEffect);
         alDeleteFilters(1, &m_nLowPassFilter);
         alDeleteAuxiliaryEffectSlots(1, &m_nReverbSlot);
         alDeleteEffects(1, &m_nReverbEffect);
-        m_nReverbSlot = m_nReverbEffect = m_nLowPassFilter = 0;
+        m_nReverbSlot = m_nReverbEffect = m_nLowPassFilter = m_nEchoEffect = m_nEchoSlot = 0;
     }
 
     alcEventControlSOFT(1, s_aDeviceEvents, ALC_FALSE);
@@ -548,6 +569,12 @@ void CAEAudioMixer::SetReverb(const tAEReverb& reverb)
     props.flLateReverbDelay = reverb.fLateReverbDelay;
     props.flDensity = reverb.fDensity;
     LoadReverb(m_nReverbEffect, m_nReverbSlot, props);
+
+    alEffectf(m_nEchoEffect, AL_ECHO_DELAY, reverb.fEchoDelay);
+    alEffectf(m_nEchoEffect, AL_ECHO_LRDELAY, reverb.fEchoLRDelay);
+    alAuxiliaryEffectSloti(m_nEchoSlot, AL_EFFECTSLOT_EFFECT, m_nEchoEffect);
+    m_fEchoGain = reverb.fEchoGain;
+    alAuxiliaryEffectSlotf(m_nEchoSlot, AL_EFFECTSLOT_GAIN, m_bMuted ? 0.0f : m_fEchoGain);
 }
 
 // the game's underwater room level, -12 db
@@ -559,6 +586,9 @@ void CAEAudioMixer::SetUnderwaterReverb()
     EFXEAXREVERBPROPERTIES props = EFX_REVERB_PRESET_UNDERWATER;
     props.flGain = VolumeToGain(-1200);
     LoadReverb(m_nReverbEffect, m_nReverbSlot, props);
+
+    m_fEchoGain = 0.0f;
+    alAuxiliaryEffectSlotf(m_nEchoSlot, AL_EFFECTSLOT_GAIN, 0.0f);
 }
 
 // the listener's gain doesn't reach the reverb's tail, the slot is muted too
@@ -566,7 +596,11 @@ void CAEAudioMixer::SetMuted(bool bMuted)
 {
     if (!m_pContext)
         return;
+    m_bMuted = bMuted;
     alListenerf(AL_GAIN, bMuted ? 0.0f : 1.0f);
     if (m_nReverbSlot)
+    {
         alAuxiliaryEffectSlotf(m_nReverbSlot, AL_EFFECTSLOT_GAIN, bMuted ? 0.0f : 1.0f);
+        alAuxiliaryEffectSlotf(m_nEchoSlot, AL_EFFECTSLOT_GAIN, bMuted ? 0.0f : m_fEchoGain);
+    }
 }

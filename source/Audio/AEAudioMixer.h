@@ -63,6 +63,10 @@ struct tAEReverb
     float fReflectionsDelay;
     float fLateReverbDelay;
     float fDensity;
+    // the echo effect's: a far wall's or hillside's single echo
+    float fEchoGain;
+    float fEchoDelay;
+    float fEchoLRDelay;
 };
 
 class CAEAudioMixer;
@@ -150,7 +154,11 @@ class CAEAudioMixer
     uint32 m_nReverbEffect; // ALuint
     uint32 m_nReverbSlot;   // ALuint
     uint32 m_nLowPassFilter; // ALuint, its settings copied into a source as it's set
-    int32 m_aAttributes[5]; // ALCint, the context's, to reopen the device with
+    uint32 m_nEchoEffect;   // ALuint
+    uint32 m_nEchoSlot;     // ALuint, the sources' second send
+    float m_fEchoGain;
+    bool m_bMuted;
+    int32 m_aAttributes[7]; // ALCint, the context's, to reopen the device with
 
 public:
     CAEAudioMixer();

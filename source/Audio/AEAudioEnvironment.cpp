@@ -219,8 +219,14 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& Relative
 #define REVERB_RAYS_A_FRAME 4
 #define REVERB_RAY_LENGTH 60.0f
 #define SPEED_OF_SOUND 343.0f
+// a wall farther than this sends back an echo heard apart from the sound, 70 ms after it
+#define ECHO_MIN_DISTANCE 12.0f
+#define ECHO_GAIN 0.3f
+// the echo effect's longest delays
+#define ECHO_MAX_DELAY 0.207f
+#define ECHO_MAX_LR_DELAY 0.404f
 
-tAEReverb CAEAudioEnvironment::ms_Reverb = {0.0f, 1.49f, 0.83f, 0.05f, 0.007f, 0.011f, 1.0f};
+tAEReverb CAEAudioEnvironment::ms_Reverb = {0.0f, 1.49f, 0.83f, 0.05f, 0.007f, 0.011f, 1.0f, 0.0f, 0.1f, 0.1f};
 
 // by ray: how far it hit, -1 for nothing, and that surface's absorption and high frequencies' decay
 static float s_aRayDistances[REVERB_RAYS];
@@ -277,8 +283,8 @@ bool CAEAudioEnvironment::ProbeReverb()
         return false;
     s_nNextRay = 0;
 
-    int32 hits = 0, sides = 0, sideHits = 0;
-    float distance = 0.0f, nearest = REVERB_RAY_LENGTH, absorption = 0.0f, decayHF = 0.0f;
+    int32 hits = 0, sides = 0, sideHits = 0, farHits = 0;
+    float distance = 0.0f, nearest = REVERB_RAY_LENGTH, absorption = 0.0f, decayHF = 0.0f, farDistance = 0.0f, farNearest = REVERB_RAY_LENGTH;
     for (int32 ray = 0; ray < REVERB_RAYS; ray++)
     {
         // walls and a ceiling enclose, the ground doesn't
@@ -292,6 +298,12 @@ bool CAEAudioEnvironment::ProbeReverb()
         nearest = CMaths::Min(nearest, s_aRayDistances[ray]);
         absorption += s_aRayAbsorptions[ray];
         decayHF += s_aRayDecayHFs[ray];
+        if (side && s_aRayDistances[ray] >= ECHO_MIN_DISTANCE)
+        {
+            farHits++;
+            farDistance += s_aRayDistances[ray];
+            farNearest = CMaths::Min(farNearest, s_aRayDistances[ray]);
+        }
     }
 
     float enclosure = (float)sideHits / sides;
@@ -306,5 +318,12 @@ bool CAEAudioEnvironment::ProbeReverb()
     Ease(ms_Reverb.fReflectionsDelay, CMaths::Min(2.0f * nearest / SPEED_OF_SOUND, 0.3f));
     Ease(ms_Reverb.fLateReverbDelay, CMaths::Min(size / SPEED_OF_SOUND, 0.1f));
     Ease(ms_Reverb.fDensity, CMaths::Clamp(size / 20.0f, 0.1f, 1.0f));
+    // a street's or a canyon's far walls, the nearest's echo first and the rest's spread after it
+    Ease(ms_Reverb.fEchoGain, ECHO_GAIN * farHits / sides);
+    if (farHits)
+    {
+        Ease(ms_Reverb.fEchoDelay, CMaths::Min(2.0f * farNearest / SPEED_OF_SOUND, ECHO_MAX_DELAY));
+        Ease(ms_Reverb.fEchoLRDelay, CMaths::Min(2.0f * (farDistance / farHits - farNearest) / SPEED_OF_SOUND, ECHO_MAX_LR_DELAY));
+    }
     return true;
 }
