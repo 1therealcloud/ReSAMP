@@ -111,6 +111,9 @@ static void FillFrameArrayIndiciesSkinned(rw::Clump* pClump, AnimBlendFrameData*
     {
         int32 bone = ConvertPedNode2BoneTag(i);
         int32 boneIndex = pHierarchy->getIndex(bone);
+        // a custom skin missing the bone falls back to the root
+        if (boneIndex < 0)
+            boneIndex = 0;
 
         ppFrameArray[i] = &pAnimBlendClump->GetFrameDataArray()[boneIndex];
     }

@@ -498,17 +498,44 @@ typedef struct
     if ((size) & 3)                                                                                                                                                                \
     (size) += 4 - ((size) & 3)
 
-int32 CAnimManager::RegisterAnimBlock(const char* pName)
+// finds the block or adds it, NULL once all the blocks are taken
+CAnimBlock* CAnimManager::AddAnimBlock(const char* pName)
 {
     CAnimBlock* pAnimBlock = GetAnimationBlock(pName);
     if (pAnimBlock == NULL)
     {
+        if (ms_numAnimBlocks >= NUM_ANIM_BLOCKS)
+            return NULL;
+
         pAnimBlock = &ms_aAnimBlocks[ms_numAnimBlocks++];
         pAnimBlock->SetName(pName);
         pAnimBlock->m_numAnims = 0;
         pAnimBlock->m_firstAssocGroup = GetFirstAssocGroup(pAnimBlock->m_name);
     }
-    return (int32)(pAnimBlock - ms_aAnimBlocks);
+    return pAnimBlock;
+}
+
+// a block keeps its range of ms_aAnimations across reloads, a file that grew since (a mod swapped in) gets a new one
+bool CAnimManager::ReserveAnimations(CAnimBlock* pAnimBlock, int32 numAnims)
+{
+    if (numAnims < 0)
+        return false;
+
+    if (pAnimBlock->m_numAnims == 0 || numAnims > pAnimBlock->m_numAnims)
+    {
+        if (numAnims > NUM_ANIMATIONS - ms_numAnimations)
+            return false;
+        pAnimBlock->m_animIndex = ms_numAnimations;
+        ms_numAnimations += numAnims;
+    }
+    pAnimBlock->m_numAnims = numAnims;
+    return true;
+}
+
+int32 CAnimManager::RegisterAnimBlock(const char* pName)
+{
+    CAnimBlock* pAnimBlock = AddAnimBlock(pName);
+    return pAnimBlock ? (int32)(pAnimBlock - ms_aAnimBlocks) : -1;
 }
 
 // the ANP2/ANP3 path comes first and returns; the old format's KRT0 keys have no clamps here
@@ -549,20 +576,9 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
         pStream->read8(cNameBuffer, ANIM_NAME_LENGTH);
         pStream->read8(&iNumAnims, sizeof(int32));
 
-        pAnimBlock = GetAnimationBlock(cNameBuffer);
-        if (!pAnimBlock)
-        {
-            pAnimBlock = &ms_aAnimBlocks[ms_numAnimBlocks++];
-            pAnimBlock->SetName(cNameBuffer);
-            pAnimBlock->m_numAnims = iNumAnims;
-            pAnimBlock->m_animIndex = ms_numAnimations;
-            pAnimBlock->m_firstAssocGroup = GetFirstAssocGroup(pAnimBlock->m_name);
-        }
-        else if (pAnimBlock->m_numAnims == 0)
-        {
-            pAnimBlock->m_numAnims = iNumAnims;
-            pAnimBlock->m_animIndex = ms_numAnimations;
-        }
+        pAnimBlock = AddAnimBlock(cNameBuffer);
+        if (!pAnimBlock || !ReserveAnimations(pAnimBlock, iNumAnims))
+            return;
 
         pAnimBlock->m_loaded = true;
 
@@ -669,8 +685,6 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
             }
         }
 
-        if (animIndex > ms_numAnimations)
-            ms_numAnimations = animIndex;
         return;
     }
 
@@ -683,20 +697,9 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
 
     size += pStream->read8(blockData, block.size);
 
-    CAnimBlock* pAnimBlock = GetAnimationBlock(blockData + sizeof(int32));
-    if (!pAnimBlock)
-    {
-        pAnimBlock = &ms_aAnimBlocks[ms_numAnimBlocks++];
-        pAnimBlock->SetName(blockData + sizeof(int32));
-        pAnimBlock->m_numAnims = *(int32*)blockData;
-        pAnimBlock->m_animIndex = ms_numAnimations;
-        pAnimBlock->m_firstAssocGroup = GetFirstAssocGroup(pAnimBlock->m_name);
-    }
-    else if (pAnimBlock->m_numAnims == 0)
-    {
-        pAnimBlock->m_numAnims = *(int32*)blockData;
-        pAnimBlock->m_animIndex = ms_numAnimations;
-    }
+    CAnimBlock* pAnimBlock = AddAnimBlock(blockData + sizeof(int32));
+    if (!pAnimBlock || !ReserveAnimations(pAnimBlock, *(int32*)blockData))
+        return;
 
     pAnimBlock->m_loaded = true;
 
@@ -879,9 +882,6 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
             pAnim->CalcTotalTime();
         }
     }
-
-    if (animIndex > ms_numAnimations)
-        ms_numAnimations = animIndex;
 }
 
 void CAnimManager::LoadAnimFile(const char* pShortName)

@@ -147,6 +147,8 @@ public:
 
 protected:
     static CAnimBlendAssociation* AddAnimationAndSync(rw::Clump* pClump, CAnimBlendAssociation* pSyncAnim, AssocGroupId groupId, AnimationId animId);
+    static CAnimBlock* AddAnimBlock(const char* pName);
+    static bool ReserveAnimations(CAnimBlock* pAnimBlock, int32 numAnims);
     static int32 ms_numAnimations;
     static int32 ms_numAnimBlocks;
     static CAnimBlendAssocGroup* ms_aAnimAssocGroups;

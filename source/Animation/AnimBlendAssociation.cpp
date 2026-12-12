@@ -211,17 +211,15 @@ void CAnimBlendAssociation::ReferenceAnimBlock()
 
 void CAnimBlendAssociation::SetCurrentTime(float fCurrentTime)
 {
+    const float fTotalTime = m_pAnimBlendHierarchy->GetTotalTime();
+
     m_fCurrentTime = fCurrentTime;
-
-    while (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
+    if (m_fCurrentTime >= fTotalTime)
     {
-        if (!IsFlagSet(ABA_FLAG_ISLOOPED))
-        {
-            m_fCurrentTime = m_pAnimBlendHierarchy->GetTotalTime();
-            break;
-        }
-
-        m_fCurrentTime -= m_pAnimBlendHierarchy->GetTotalTime();
+        if (IsFlagSet(ABA_FLAG_ISLOOPED) && fTotalTime > 0.0f)
+            m_fCurrentTime = fmodf(m_fCurrentTime, fTotalTime);
+        else
+            m_fCurrentTime = fTotalTime;
     }
 
     CAnimManager::UncompressAnimation(m_pAnimBlendHierarchy);
@@ -246,7 +244,7 @@ void CAnimBlendAssociation::SetCurrentTime(float fCurrentTime)
 
 void CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation* pAssociation)
 {
-    float timeRatio = pAssociation->GetCurrentTime() / pAssociation->GetTotalTime();
+    float timeRatio = pAssociation->GetTotalTime() > 0.0f ? pAssociation->GetCurrentTime() / pAssociation->GetTotalTime() : 0.0f;
     SetCurrentTime(timeRatio * GetTotalTime());
 }
 

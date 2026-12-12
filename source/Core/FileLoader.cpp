@@ -2733,7 +2733,10 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
             }
             else if (!strnicmp(pDot + 1, "IFP", 3))
             {
-                index = CAnimManager::RegisterAnimBlock(info.name) + RESOURCE_ID_IFP;
+                index = CAnimManager::RegisterAnimBlock(info.name);
+                if (index == -1)
+                    isValid = false;
+                index += RESOURCE_ID_IFP;
             }
             else
             {

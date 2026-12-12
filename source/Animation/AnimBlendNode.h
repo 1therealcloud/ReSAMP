@@ -35,12 +35,10 @@ public:
     {
         return m_pAssociation;
     }
-    float GetTimeRemaining();
     bool FindKeyFrame(float fCurrentTime);
     void GetEndTranslation(CVector& translation, float partialScale);
     void GetCurrentTranslation(CVector& translation, float partialScale);
     bool Update(CVector& translation, CQuaternion& rotation, float partialScale);
-    bool UpdateTime();
     void CalcDeltas();
     bool UpdateCompressed(CVector& translation, CQuaternion& rotation, float partialScale);
     void CalcDeltasCompressed();
@@ -49,7 +47,6 @@ public:
     bool SetupKeyFrameCompressed();
 
 private:
-    bool NextKeyFrame();
-    bool NextKeyFrameNoCalc();
-    bool NextKeyFrameCompressed();
+    // steps to the keyframe the remaining time falls in, false if there's nothing to step to
+    bool NextKeyFrame(bool bCompressed, bool& bLooped);
 };

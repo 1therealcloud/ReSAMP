@@ -14,26 +14,13 @@ void CAnimBlendNode::Init()
     m_iCurrentFrame = -1;
 }
 
-bool CAnimBlendNode::UpdateTime()
-{
-    if (m_pAssociation->IsFlagSet(ABA_FLAG_ISPLAYING))
-    {
-        m_fTimeRemaining -= m_pAssociation->GetTimeStep();
-        if (m_fTimeRemaining <= 0.0f)
-            return NextKeyFrameNoCalc();
-    }
-
-    return false;
-}
-
-bool CAnimBlendNode::NextKeyFrameNoCalc()
+bool CAnimBlendNode::NextKeyFrame(bool bCompressed, bool& bLooped)
 {
     int32 numKeys = m_pSequence->GetNumKeyFrames();
 
+    bLooped = false;
     if (numKeys <= 1)
         return false;
-
-    bool hasLooped = false;
 
     m_iPreviousFrame = m_iCurrentFrame;
 
@@ -51,17 +38,20 @@ bool CAnimBlendNode::NextKeyFrameNoCalc()
             }
 
             m_iCurrentFrame = 0;
-            hasLooped = true;
+            bLooped = true;
         }
 
-        m_fTimeRemaining += m_pSequence->GetKeyFrame(m_iCurrentFrame).m_fDeltaTime;
+        if (bCompressed)
+            m_fTimeRemaining += DecompressKeyframeTimeFloat(m_pSequence->GetCompressedKeyFrame(m_iCurrentFrame).m_fDeltaTime);
+        else
+            m_fTimeRemaining += m_pSequence->GetKeyFrame(m_iCurrentFrame).m_fDeltaTime;
     }
 
     m_iPreviousFrame = m_iCurrentFrame - 1;
     if (m_iPreviousFrame < 0)
         m_iPreviousFrame += numKeys;
 
-    return hasLooped;
+    return true;
 }
 
 bool CAnimBlendNode::Update(CVector& translation, CQuaternion& rotation, float partialScale)
@@ -80,8 +70,8 @@ bool CAnimBlendNode::Update(CVector& translation, CQuaternion& rotation, float p
     if (m_pAssociation->IsFlagSet(ABA_FLAG_ISPLAYING))
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
-        if (m_fTimeRemaining <= 0.0f)
-            hasLooped = NextKeyFrame();
+        if (m_fTimeRemaining <= 0.0f && NextKeyFrame(false, hasLooped))
+            CalcDeltas();
     }
 
     float blendAmount = m_pAssociation->GetBlendAmount();
@@ -113,46 +103,6 @@ bool CAnimBlendNode::Update(CVector& translation, CQuaternion& rotation, float p
             rotation.Scale(blendAmount);
         }
     }
-
-    return hasLooped;
-}
-
-bool CAnimBlendNode::NextKeyFrame()
-{
-    int32 numKeys = m_pSequence->GetNumKeyFrames();
-
-    if (numKeys <= 1)
-        return false;
-
-    bool hasLooped = false;
-
-    m_iPreviousFrame = m_iCurrentFrame;
-
-    while (m_fTimeRemaining <= 0.0f)
-    {
-        m_iCurrentFrame++;
-
-        if (m_iCurrentFrame >= numKeys)
-        {
-            if (!m_pAssociation->IsFlagSet(ABA_FLAG_ISLOOPED))
-            {
-                m_iCurrentFrame--;
-                m_fTimeRemaining = 0.0f;
-                return false;
-            }
-
-            m_iCurrentFrame = 0;
-            hasLooped = true;
-        }
-
-        m_fTimeRemaining += m_pSequence->GetKeyFrame(m_iCurrentFrame).m_fDeltaTime;
-    }
-
-    m_iPreviousFrame = m_iCurrentFrame - 1;
-    if (m_iPreviousFrame < 0)
-        m_iPreviousFrame += numKeys;
-
-    CalcDeltas();
 
     return hasLooped;
 }
@@ -273,8 +223,8 @@ bool CAnimBlendNode::UpdateCompressed(CVector& translation, CQuaternion& rotatio
     if (m_pAssociation->IsFlagSet(ABA_FLAG_ISPLAYING))
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
-        if (m_fTimeRemaining <= 0.0f)
-            hasLooped = NextKeyFrameCompressed();
+        if (m_fTimeRemaining <= 0.0f && NextKeyFrame(true, hasLooped))
+            CalcDeltasCompressed();
     }
 
     float blendAmount = m_pAssociation->GetBlendAmount();
@@ -311,46 +261,6 @@ bool CAnimBlendNode::UpdateCompressed(CVector& translation, CQuaternion& rotatio
             rotation.Scale(blendAmount);
         }
     }
-
-    return hasLooped;
-}
-
-bool CAnimBlendNode::NextKeyFrameCompressed()
-{
-    int32 numKeys = m_pSequence->GetNumKeyFrames();
-
-    if (numKeys <= 1)
-        return false;
-
-    bool hasLooped = false;
-
-    m_iPreviousFrame = m_iCurrentFrame;
-
-    while (m_fTimeRemaining <= 0.0f)
-    {
-        m_iCurrentFrame++;
-
-        if (m_iCurrentFrame >= numKeys)
-        {
-            if (!m_pAssociation->IsFlagSet(ABA_FLAG_ISLOOPED))
-            {
-                m_iCurrentFrame--;
-                m_fTimeRemaining = 0.0f;
-                return false;
-            }
-
-            m_iCurrentFrame = 0;
-            hasLooped = true;
-        }
-
-        m_fTimeRemaining += DecompressKeyframeTimeFloat(m_pSequence->GetCompressedKeyFrame(m_iCurrentFrame).m_fDeltaTime);
-    }
-
-    m_iPreviousFrame = m_iCurrentFrame - 1;
-    if (m_iPreviousFrame < 0)
-        m_iPreviousFrame += numKeys;
-
-    CalcDeltasCompressed();
 
     return hasLooped;
 }
