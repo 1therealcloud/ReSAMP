@@ -46,6 +46,8 @@ public:
     uint32 GetFlags();
     // whether the sound goes to the reverb, EAX's source room. SetReverbAndDepth's reverb is the mixer's own
     void UpdateEnvironmentWithSoundType(bool bReverb);
+    // the buffer's low pass (CAESoundBuffer::SetLowPass)
+    void SetLowPass(float gain, float gainHF);
 
 protected:
     void UpdateStatus();

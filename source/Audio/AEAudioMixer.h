@@ -90,6 +90,8 @@ class CAESoundBuffer
     bool m_bLooping;
     bool m_bEnded; // a sound that isn't looped has been read to its end, the source plays out what it was given
     bool m_bEQEnabled;
+    float m_fLowPassGain;
+    float m_fLowPassGainHF;
     tAEParamEq m_EQ[AE_BUFFER_MAX_EQ_BANDS];
     tAEPeakFilter m_EQFilters[AE_BUFFER_MAX_EQ_BANDS];
 
@@ -132,6 +134,8 @@ public:
     void SetEQ(bool bEnabled, const tAEParamEq* pBands);
     // a 3D buffer's send to the reverb, on from the start as EAX's default source room
     void SetReverbSend(bool bOn);
+    // the direct sound's low pass, the reverb's send not: its gain and its high frequencies' further gain, 1 for none
+    void SetLowPass(float gain, float gainHF);
 };
 
 // the playback device and the buffers it plays
@@ -145,6 +149,7 @@ class CAEAudioMixer
     void* m_pContext; // ALCcontext
     uint32 m_nReverbEffect; // ALuint
     uint32 m_nReverbSlot;   // ALuint
+    uint32 m_nLowPassFilter; // ALuint, its settings copied into a source as it's set
     int32 m_aAttributes[5]; // ALCint, the context's, to reopen the device with
 
 public:

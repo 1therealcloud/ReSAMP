@@ -213,6 +213,15 @@ void CAEAudioHardware::SetChannelPosition(int16 ClientHandle, uint16 Channel, CV
     }
 }
 
+void CAEAudioHardware::SetChannelLowPass(int16 ClientHandle, uint16 Channel, float gain, float gainHF)
+{
+    if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
+    {
+        if (m_pPhysicalAudioChannels[ClientHandle + Channel])
+            m_pPhysicalAudioChannels[ClientHandle + Channel]->SetLowPass(gain, gainHF);
+    }
+}
+
 void CAEAudioHardware::SetChannelFrequencyScalingFactor(int16 ClientHandle, uint16 Channel, float fScalingFactor)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])

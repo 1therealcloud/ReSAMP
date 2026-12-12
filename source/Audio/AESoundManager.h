@@ -291,6 +291,12 @@ class CAESoundManager
     bool m_GamePausedLastFrame;
     bool m_bManualPause;
     uint32 m_TimeLastCalledUnpaused;
+    // how much each sound is behind a wall from the camera, 0 to 1 eased to its ray's, -1 for a new one's untested
+    float m_afOcclusion[MAX_VIRTUAL_SOUNDS];
+    float m_afOcclusionTarget[MAX_VIRTUAL_SOUNDS];
+    uint16 m_nNextOcclusionChannel;
+
+    void UpdateOcclusion(int16 TimeElapsed);
 
 public:
     CAESoundManager() {}

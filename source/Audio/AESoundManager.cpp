@@ -3,6 +3,9 @@
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Maths/Maths.h"
+#include "../Renderer/weather.h"
 #include "AEAudioEntity.h"
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
@@ -532,6 +535,60 @@ void CAESoundManager::PauseManually(bool On)
     m_bManualPause = On;
 }
 
+// optimisation: a few channels' rays a frame, a new sound's at once
+static const int32 OCCLUSION_RAYS_A_FRAME = 4;
+static const float OCCLUSION_FADE_MS = 200.0f;
+// closer there's nothing between, and the ray stops short of the sound, often on a wall or in a door
+static const float OCCLUSION_MIN_DISTANCE = 2.0f;
+static const float OCCLUSION_END_SHORT = 1.0f;
+// behind a wall, -6 db and the highs cut, and under water, everything but the frontend's
+static const float OCCLUSION_GAIN = 0.5f;
+static const float OCCLUSION_GAIN_HF = 0.15f;
+static const float UNDERWATER_GAIN = 0.7f;
+static const float UNDERWATER_GAIN_HF = 0.05f;
+
+// buildings and objects but the sound's own, glass and fences let it through
+static bool IsOccluded(CAESound* pSound)
+{
+    CVector camPos = TheCamera.GetPosition();
+    CVector toSound = *pSound->GetpPosition() - camPos;
+    float distance = toSound.Magnitude();
+    if (distance < OCCLUSION_MIN_DISTANCE)
+        return false;
+    CWorld::pIgnoreEntity = pSound->GetpPhysicalEntity();
+    bool bClear = CWorld::GetIsLineOfSightClear(camPos, camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance), true, false, false, true, false, true, false);
+    CWorld::pIgnoreEntity = NULL;
+    return !bClear;
+}
+
+void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
+{
+    if (!m_AllocatedPhysicalChannels)
+        return;
+    for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
+    {
+        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
+        if (ref != -1 && m_afOcclusionTarget[ref] < 0.0f)
+            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() || !IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 0.0f : 1.0f;
+    }
+    for (int32 i = 0; i < OCCLUSION_RAYS_A_FRAME; i++)
+    {
+        tSoundReference ref = m_PhysicallyPlayingSoundList[m_nNextOcclusionChannel++ % m_AllocatedPhysicalChannels].GetSoundReference();
+        if (ref != -1 && !m_VirtuallyPlayingSoundList[ref].GetFrontEnd())
+            m_afOcclusionTarget[ref] = IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 1.0f : 0.0f;
+    }
+    float step = TimeElapsed / OCCLUSION_FADE_MS;
+    for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
+    {
+        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
+        if (ref == -1)
+            continue;
+        float& occlusion = m_afOcclusion[ref];
+        float target = m_afOcclusionTarget[ref];
+        occlusion = occlusion < target ? CMaths::Min(occlusion + step, target) : CMaths::Max(occlusion - step, target);
+    }
+}
+
 void CAESoundManager::Service()
 {
     int16 i, j, k, l;
@@ -770,6 +827,9 @@ void CAESoundManager::Service()
         }
     }
 
+    UpdateOcclusion(TimeElapsed);
+    bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
+
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
         if (m_PhysicallyPlayingSoundList[i].m_SoundReference != -1)
@@ -801,6 +861,20 @@ void CAESoundManager::Service()
 
                 pTempSound->GetRelativePosition(&RelativePosition);
                 AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &RelativePosition, FALSE);
+
+                float gain = 1.0f, gainHF = 1.0f;
+                if (!pTempSound->GetFrontEnd())
+                {
+                    float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
+                    gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
+                    gainHF = 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
+                    if (bUnderwater)
+                    {
+                        gain *= UNDERWATER_GAIN;
+                        gainHF *= UNDERWATER_GAIN_HF;
+                    }
+                }
+                AEAudioHardware.SetChannelLowPass(m_AudioHardwareHandle, i, gain, gainHF);
             }
         }
     }
@@ -836,6 +910,7 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
             m_VirtuallyPlayingSoundList[i] = *pRequestedSound;
             pRequestedSound->UnregisterWithPhysicalEntity();
             m_VirtuallyPlayingSoundList[i].NewVPSLentry();
+            m_afOcclusion[i] = m_afOcclusionTarget[i] = -1.0f;
 
             AEAudioHardware.RequestVirtualChannelSoundInfo(i, m_VirtuallyPlayingSoundList[i].GetSoundID(), m_VirtuallyPlayingSoundList[i].GetBankSlotID());
 

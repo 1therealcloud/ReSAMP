@@ -77,6 +77,12 @@ void CAEAudioChannel::UpdateEnvironmentWithSoundType(bool bReverb)
         m_pSoundBuffer->SetReverbSend(bReverb);
 }
 
+void CAEAudioChannel::SetLowPass(float gain, float gainHF)
+{
+    if (m_pSoundBuffer)
+        m_pSoundBuffer->SetLowPass(gain, gainHF);
+}
+
 void CAEAudioChannel::SetPosition(CVector* pPosition)
 {
     if (m_pSoundBuffer)
