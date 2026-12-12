@@ -19,6 +19,11 @@ variants = [
 	("pipe_noAT_frag", "pipe.frag", ["-DNO_ALPHATEST"]),
 	("pipe_stochastic_frag", "pipe.frag", ["-DSTOCHASTIC"]),
 	("pipe_stochastic_noAT_frag", "pipe.frag", ["-DSTOCHASTIC", "-DNO_ALPHATEST"]),
+	# the screen space reflections, apart: their march would weigh on every other draw
+	("pipe_ssr_frag", "pipe.frag", ["-DSSR"]),
+	("pipe_ssr_noAT_frag", "pipe.frag", ["-DSSR", "-DNO_ALPHATEST"]),
+	("pipe_ssr_stochastic_frag", "pipe.frag", ["-DSSR", "-DSTOCHASTIC"]),
+	("pipe_ssr_stochastic_noAT_frag", "pipe.frag", ["-DSSR", "-DSTOCHASTIC", "-DNO_ALPHATEST"]),
 	# the ray traced reflections, with ray queries
 	("pipe_rt_frag", "pipe.frag", ["-DRT"]),
 	("pipe_rt_noAT_frag", "pipe.frag", ["-DRT", "-DNO_ALPHATEST"]),

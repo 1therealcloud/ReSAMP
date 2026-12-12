@@ -302,8 +302,9 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
         pParams->envFactor[3] = (uint8)shininess / 255.0f;
     }
 
-    // screen space or ray traced reflections take the place of the env maps, on what has them or a specular map
-    rw::Texture* pSceneCopy = (bEnvMap1 || bEnvMap2 || bSpecMap) ? CustomPipeGetSceneCopy() : NULL;
+    // screen space or ray traced reflections take the place of the env maps, on what has them or a specular map.
+    // optimisation: not the screen space ones on the lods and what has no extra passes, the specular map's kept there
+    rw::Texture* pSceneCopy = (bEnvMap1 || bEnvMap2 || bSpecMap) && !bNoExtraPasses ? CustomPipeGetSceneCopy() : NULL;
     bool bTrace = (bEnvMap1 || bEnvMap2 || bSpecMap) && CustomPipeCanTraceReflections();
     if (pSceneCopy || bTrace)
     {

@@ -29,13 +29,20 @@ layout(location = 4) in float v_fog;
 layout(location = 5) in vec3 v_worldPos;
 layout(location = 6) in vec3 v_worldNormal;
 
-// the screen space reflections (env mode 4): tex1 is the last frame's scene, tex2's first level each pixel's depth
-// along that camera's view (r, g), its levels above the nearest and farthest depth (r, g) under each texel
+// the screen space reflections (env mode 4, SSR): tex1 is the last frame's scene at half its size, tex2's levels the
+// nearest and farthest depth along that camera's view (r, g) under each texel, the first at the copy's size
 // (rw::vk::sceneCopy). the reflected ray is traced in the copy's pixels through the levels: a cell it passes all in
 // front of or far behind is skipped whole and the next is a level up, the others are gone into a level down
 layout(set = 1, binding = 2) uniform sampler2D tex2;
-// optimisation: most rays end in about 20, the few left are misses
+#ifdef SSR
+// optimisation: the steps a ray may take, more the more it shows. most rays end in about 20, the few left are misses
+const int SSR_MIN_ITERATIONS = 12;
 const int SSR_MAX_ITERATIONS = 48;
+const float SSR_FULL_ITERATIONS = 0.25;
+// optimisation: a reflection fainter than this, or further than the fade, is the sky's, no ray is traced for it
+const float SSR_MIN_TRACED = 0.02;
+const float SSR_FADE_START = 50.0;
+const float SSR_FADE_END = 80.0;
 // how far behind what was seen the ray may be and still hit it: this, and this much of its depth
 const float SSR_THICKNESS = 0.25;
 const float SSR_THICKNESS_SCALE = 0.02;
@@ -51,6 +58,7 @@ const float SSR_NUDGE = 0.01;
 const float SSR_EDGE_FADE = 0.08;
 // what reflects where the ray finds nothing: the sky's colours, darker below the horizon
 const float SSR_GROUND_DARKEN = 0.4;
+#endif
 // texels with an alpha under 1 / this reflect less, the cut out ones not at all
 const float SSR_ALPHA_CUTOUT = 10.0;
 
@@ -62,6 +70,7 @@ const float RT_OFFSET_SCALE = 0.0005;
 // the reflected ray is kept this far above the triangle, the smooth normal may point it in
 const float RT_MIN_ELEVATION = 0.02;
 
+#ifdef SSR
 // the clip space point in the copy's pixels
 vec2
 SsrPixel(vec4 clip, vec2 size)
@@ -93,11 +102,10 @@ SsrHit(vec2 px, vec2 size, vec3 miss)
 	return mix(miss, textureLod(tex1, uv, 0.0).rgb, SsrEdgeFade(uv));
 }
 
-// the reflection of the ray from P along R, N the surface's normal
+// the reflection of the ray from P along R in up to maxSteps steps, N the surface's normal, miss where it finds nothing
 vec3
-SsrReflect(vec3 P, vec3 N, vec3 R)
+SsrReflect(vec3 P, vec3 N, vec3 R, vec3 miss, int maxSteps)
 {
-	vec3 miss = SsrSky(R);
 	vec3 rel = P - u_pipeSsrCamPos.xyz;
 	rel += N * (SSR_OFFSET + SSR_OFFSET_SCALE * length(rel));
 	vec4 c0 = u_pipeSsrViewProj * vec4(rel, 1.0);
@@ -135,7 +143,7 @@ SsrReflect(vec3 P, vec3 N, vec3 R)
 	// the hits count once the ray's out in front of what was seen. a moving car's last surface, or the depth's
 	// precision, can have it start behind the car's own
 	bool clear = false;
-	for(int i = 0; i < SSR_MAX_ITERATIONS && u < 1.0; i++){
+	for(int i = 0; i < maxSteps && u < 1.0; i++){
 		vec2 pos = s0 + d*u;
 		float cellSize = float(1 << level);
 		vec2 cell = floor(pos/cellSize);
@@ -181,6 +189,7 @@ SsrReflect(vec3 P, vec3 N, vec3 R)
 	}
 	return miss;
 }
+#endif
 
 void
 main(void)
@@ -193,10 +202,15 @@ main(void)
 #endif
 	float alpha = color.a;
 	int mode = int(u_pipeEnv.x);
+#ifdef SSR
 	if(mode == 4){
+		// optimisation: what the texture's alpha test discards traces nothing. nothing after it needs derivatives
+		DoAlphaTest(alpha);
 		// the camera's position from its view matrix, a rotation and the position turned by it
 		vec3 camPos = -transpose(mat3(u_view)) * u_view[3].xyz;
-		vec3 V = normalize(v_worldPos - camPos);
+		vec3 toPos = v_worldPos - camPos;
+		float dist = length(toPos);
+		vec3 V = toPos / dist;
 		vec3 N = normalize(v_worldNormal);
 		if(dot(N, V) > 0.0)
 			N = -N;
@@ -208,7 +222,13 @@ main(void)
 		float k = clamp(fresnel * u_pipeEnvFactor.r, 0.0, 1.0) * clamp(color.a * SSR_ALPHA_CUTOUT, 0.0, 1.0);
 		// optimisation: none of it would show in 8 bits
 		if(k >= 1.0 / 255.0){
-			vec3 refl = SsrReflect(v_worldPos, N, R);
+			vec3 refl = SsrSky(R);
+			float near = 1.0 - smoothstep(SSR_FADE_START, SSR_FADE_END, dist);
+			float traced = k * near;
+			if(traced >= SSR_MIN_TRACED){
+				int steps = int(mix(float(SSR_MIN_ITERATIONS), float(SSR_MAX_ITERATIONS), clamp(traced / SSR_FULL_ITERATIONS, 0.0, 1.0)));
+				refl = mix(refl, SsrReflect(v_worldPos, N, R, refl, steps), near);
+			}
 			// over what's blended in front of it the reflection isn't seen through: the alpha grows with it
 			float a = color.a + k - color.a * k;
 			if(a > 0.0)
@@ -216,8 +236,10 @@ main(void)
 			color.a = a;
 		}
 	}
+	else
+#endif
 #ifdef RT
-	else if(mode == 5){
+	if(mode == 5){
 		vec3 camPos = -transpose(mat3(u_view)) * u_view[3].xyz;
 		vec3 toPos = v_worldPos - camPos;
 		float dist = length(toPos);
@@ -250,8 +272,9 @@ main(void)
 			color.a = a;
 		}
 	}
+	else
 #endif
-	else if(mode != 0){
+	if(mode != 0){
 		vec2 uv = mode == 2 ? v_tex1.xy / v_tex1.z : v_tex1.xy;
 		vec4 env = texture(tex1, TEXCOORD(uv));
 		if(mode == 3)

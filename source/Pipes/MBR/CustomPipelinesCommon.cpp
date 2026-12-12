@@ -29,6 +29,10 @@
 #include "vk/spv/pipe_rt_noAT_frag.spv.inc"
 #include "vk/spv/pipe_rt_stochastic_frag.spv.inc"
 #include "vk/spv/pipe_rt_stochastic_noAT_frag.spv.inc"
+#include "vk/spv/pipe_ssr_frag.spv.inc"
+#include "vk/spv/pipe_ssr_noAT_frag.spv.inc"
+#include "vk/spv/pipe_ssr_stochastic_frag.spv.inc"
+#include "vk/spv/pipe_ssr_stochastic_noAT_frag.spv.inc"
 #include "vk/spv/pipe_stochastic_frag.spv.inc"
 #include "vk/spv/pipe_stochastic_noAT_frag.spv.inc"
 #include "vk/spv/pipe_tesc.spv.inc"
@@ -43,17 +47,22 @@
 #include "gl/inc/pipe_vert.inc"
 #endif
 
-// by wind, all lights, stochastic sampling and alpha test
-static rwpipe::Shader* s_pipeShaders[2][2][2][2];
+// the shaders' reflections: the env maps, the screen space ones, the ray traced ones (with ray queries only)
+enum
+{
+    PIPE_REFLECT_ENV,
+    PIPE_REFLECT_SSR,
+    PIPE_REFLECT_RT,
+    NUM_PIPE_REFLECTS
+};
+// by reflections, wind, all lights, stochastic sampling and alpha test
+static rwpipe::Shader* s_pipeShaders[NUM_PIPE_REFLECTS][2][2][2][2];
 static const int32 NUM_PIPE_SHADERS = sizeof(s_pipeShaders) / sizeof(rwpipe::Shader*);
-// the same tracing their reflections, with ray queries only
-static rwpipe::Shader* s_pipeRtShaders[2][2][2][2];
 static bool s_bRtShaders;
 #ifdef RW_VULKAN
-// the cars' curved triangles (the tessellation setting) by all lights, stochastic sampling and alpha test, with
-// tessellation only, and the same tracing their reflections
-static rwpipe::Shader* s_pipeTessShaders[2][2][2];
-static rwpipe::Shader* s_pipeRtTessShaders[2][2][2];
+// the cars' curved triangles (the tessellation setting) by reflections, all lights, stochastic sampling and alpha
+// test, with tessellation only
+static rwpipe::Shader* s_pipeTessShaders[NUM_PIPE_REFLECTS][2][2][2];
 static const int32 NUM_PIPE_TESS_SHADERS = sizeof(s_pipeTessShaders) / sizeof(rwpipe::Shader*);
 static bool s_bTessShaders;
 #endif
@@ -148,58 +157,52 @@ bool CustomPipeOpen()
         {{pipe_vert_spv, sizeof(pipe_vert_spv)}, {pipe_fullLight_vert_spv, sizeof(pipe_fullLight_vert_spv)}},
         {{pipe_wind_vert_spv, sizeof(pipe_wind_vert_spv)}, {pipe_wind_fullLight_vert_spv, sizeof(pipe_wind_fullLight_vert_spv)}},
     };
-    Spirv fs[2][2] = {
-        {{pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv)}, {pipe_frag_spv, sizeof(pipe_frag_spv)}},
-        {{pipe_stochastic_noAT_frag_spv, sizeof(pipe_stochastic_noAT_frag_spv)}, {pipe_stochastic_frag_spv, sizeof(pipe_stochastic_frag_spv)}},
+    Spirv fs[NUM_PIPE_REFLECTS][2][2] = {
+        {
+            {{pipe_noAT_frag_spv, sizeof(pipe_noAT_frag_spv)}, {pipe_frag_spv, sizeof(pipe_frag_spv)}},
+            {{pipe_stochastic_noAT_frag_spv, sizeof(pipe_stochastic_noAT_frag_spv)}, {pipe_stochastic_frag_spv, sizeof(pipe_stochastic_frag_spv)}},
+        },
+        {
+            {{pipe_ssr_noAT_frag_spv, sizeof(pipe_ssr_noAT_frag_spv)}, {pipe_ssr_frag_spv, sizeof(pipe_ssr_frag_spv)}},
+            {{pipe_ssr_stochastic_noAT_frag_spv, sizeof(pipe_ssr_stochastic_noAT_frag_spv)}, {pipe_ssr_stochastic_frag_spv, sizeof(pipe_ssr_stochastic_frag_spv)}},
+        },
+        {
+            {{pipe_rt_noAT_frag_spv, sizeof(pipe_rt_noAT_frag_spv)}, {pipe_rt_frag_spv, sizeof(pipe_rt_frag_spv)}},
+            {{pipe_rt_stochastic_noAT_frag_spv, sizeof(pipe_rt_stochastic_noAT_frag_spv)}, {pipe_rt_stochastic_frag_spv, sizeof(pipe_rt_stochastic_frag_spv)}},
+        },
     };
-    for (int32 wind = 0; wind < 2; wind++)
-        for (int32 light = 0; light < 2; light++)
-            for (int32 stochastic = 0; stochastic < 2; stochastic++)
-                for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
-                    s_pipeShaders[wind][light][stochastic][alphaTest] =
-                        rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, fs[stochastic][alphaTest].code, fs[stochastic][alphaTest].size);
-    Spirv rtFs[2][2] = {
-        {{pipe_rt_noAT_frag_spv, sizeof(pipe_rt_noAT_frag_spv)}, {pipe_rt_frag_spv, sizeof(pipe_rt_frag_spv)}},
-        {{pipe_rt_stochastic_noAT_frag_spv, sizeof(pipe_rt_stochastic_noAT_frag_spv)}, {pipe_rt_stochastic_frag_spv, sizeof(pipe_rt_stochastic_frag_spv)}},
-    };
-    // their ray queries need the device's
-    s_bRtShaders = false;
-    if (rw::vk::rtSupported())
-    {
-        s_bRtShaders = true;
+    // the ray traced ones' ray queries need the device's
+    s_bRtShaders = rw::vk::rtSupported();
+    const int32 numReflects = s_bRtShaders ? NUM_PIPE_REFLECTS : PIPE_REFLECT_RT;
+    for (int32 reflect = 0; reflect < numReflects; reflect++)
         for (int32 wind = 0; wind < 2; wind++)
             for (int32 light = 0; light < 2; light++)
                 for (int32 stochastic = 0; stochastic < 2; stochastic++)
                     for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
                     {
-                        rwpipe::Shader*& pShader = s_pipeRtShaders[wind][light][stochastic][alphaTest];
-                        pShader = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, rtFs[stochastic][alphaTest].code, rtFs[stochastic][alphaTest].size);
-                        if (!pShader)
+                        const Spirv& frag = fs[reflect][stochastic][alphaTest];
+                        rwpipe::Shader*& pShader = s_pipeShaders[reflect][wind][light][stochastic][alphaTest];
+                        pShader = rwpipe::Shader::create(vs[wind][light].code, vs[wind][light].size, frag.code, frag.size);
+                        if (!pShader && reflect == PIPE_REFLECT_RT)
                             s_bRtShaders = false;
                     }
-    }
     // the cars' curved triangles need the device's tessellation, the plain vertex shader feeds them
     s_bTessShaders = false;
     if (rw::vk::tessellationSupported())
     {
         s_bTessShaders = true;
-        for (int32 light = 0; light < 2; light++)
-            for (int32 stochastic = 0; stochastic < 2; stochastic++)
-                for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
-                {
-                    rwpipe::Shader*& pShader = s_pipeTessShaders[light][stochastic][alphaTest];
-                    pShader = rwpipe::Shader::createTess(vs[0][light].code, vs[0][light].size, pipe_tesc_spv, sizeof(pipe_tesc_spv), pipe_tese_spv, sizeof(pipe_tese_spv),
-                                                         fs[stochastic][alphaTest].code, fs[stochastic][alphaTest].size);
-                    if (!pShader)
-                        s_bTessShaders = false;
-                    if (!s_bRtShaders)
-                        continue;
-                    rwpipe::Shader*& pRtShader = s_pipeRtTessShaders[light][stochastic][alphaTest];
-                    pRtShader = rwpipe::Shader::createTess(vs[0][light].code, vs[0][light].size, pipe_tesc_spv, sizeof(pipe_tesc_spv), pipe_tese_spv, sizeof(pipe_tese_spv),
-                                                           rtFs[stochastic][alphaTest].code, rtFs[stochastic][alphaTest].size);
-                    if (!pRtShader)
-                        s_bTessShaders = false;
-                }
+        for (int32 reflect = 0; reflect < (s_bRtShaders ? NUM_PIPE_REFLECTS : PIPE_REFLECT_RT); reflect++)
+            for (int32 light = 0; light < 2; light++)
+                for (int32 stochastic = 0; stochastic < 2; stochastic++)
+                    for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
+                    {
+                        const Spirv& frag = fs[reflect][stochastic][alphaTest];
+                        rwpipe::Shader*& pShader = s_pipeTessShaders[reflect][light][stochastic][alphaTest];
+                        pShader = rwpipe::Shader::createTess(vs[0][light].code, vs[0][light].size, pipe_tesc_spv, sizeof(pipe_tesc_spv), pipe_tese_spv, sizeof(pipe_tese_spv),
+                                                             frag.code, frag.size);
+                        if (!pShader)
+                            s_bTessShaders = false;
+                    }
     }
 #else
     static const char* vsDefines[2][2] = {
@@ -217,12 +220,18 @@ bool CustomPipeOpen()
                 {
                     const char* vs[] = {rwpipe::shaderDecl, vsDefines[wind][light], rwpipe::header_vert_src, pipe_vert_src, NULL};
                     const char* fs[] = {rwpipe::shaderDecl, fsDefines[stochastic][alphaTest], rwpipe::header_frag_src, stochastic_glsl_src, pipe_frag_src, NULL};
-                    s_pipeShaders[wind][light][stochastic][alphaTest] = rwpipe::Shader::create(vs, fs);
+                    s_pipeShaders[PIPE_REFLECT_ENV][wind][light][stochastic][alphaTest] = rwpipe::Shader::create(vs, fs);
                 }
 #endif
 
-    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0];
-    for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
+    // the env maps' are needed, and on vulkan the screen space reflections'
+    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0][0];
+#ifdef RW_VULKAN
+    const int32 numNeeded = NUM_PIPE_SHADERS / NUM_PIPE_REFLECTS * (PIPE_REFLECT_SSR + 1);
+#else
+    const int32 numNeeded = NUM_PIPE_SHADERS / NUM_PIPE_REFLECTS;
+#endif
+    for (int32 i = 0; i < numNeeded; i++)
     {
         if (!ppShaders[i])
             return false;
@@ -250,8 +259,7 @@ void CustomPipeClose()
     }
     s_bSceneCopyValid = false;
 
-    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0];
-    rwpipe::Shader** ppRtShaders = &s_pipeRtShaders[0][0][0][0];
+    rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0][0];
     for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
     {
         if (ppShaders[i])
@@ -259,27 +267,16 @@ void CustomPipeClose()
             ppShaders[i]->destroy();
             ppShaders[i] = NULL;
         }
-        if (ppRtShaders[i])
-        {
-            ppRtShaders[i]->destroy();
-            ppRtShaders[i] = NULL;
-        }
     }
     s_bRtShaders = false;
 #ifdef RW_VULKAN
-    rwpipe::Shader** ppTessShaders = &s_pipeTessShaders[0][0][0];
-    rwpipe::Shader** ppRtTessShaders = &s_pipeRtTessShaders[0][0][0];
+    rwpipe::Shader** ppTessShaders = &s_pipeTessShaders[0][0][0][0];
     for (int32 i = 0; i < NUM_PIPE_TESS_SHADERS; i++)
     {
         if (ppTessShaders[i])
         {
             ppTessShaders[i]->destroy();
             ppTessShaders[i] = NULL;
-        }
-        if (ppRtTessShaders[i])
-        {
-            ppRtTessShaders[i]->destroy();
-            ppRtTessShaders[i] = NULL;
         }
     }
     s_bTessShaders = false;
@@ -470,23 +467,17 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
         const bool stochastic = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0 && IsTextureStochastic(pMaterial->texture);
         const int32 alphaTest = rwpipe::getAlphaTest() ? 1 : 0;
+        const int32 reflect = params.envMode == PIPE_ENV_RT ? PIPE_REFLECT_RT : params.envMode == PIPE_ENV_SSR ? PIPE_REFLECT_SSR : PIPE_REFLECT_ENV;
 #ifdef RW_VULKAN
         if (tess)
         {
-            if (params.envMode == PIPE_ENV_RT)
-                s_pipeRtTessShaders[fullLight][stochastic][alphaTest]->use();
-            else
-                s_pipeTessShaders[fullLight][stochastic][alphaTest]->use();
+            s_pipeTessShaders[reflect][fullLight][stochastic][alphaTest]->use();
             rw::vk::drawInstTess(pHeader, pInst);
         }
         else
 #endif
         {
-            if (params.envMode == PIPE_ENV_RT)
-                s_pipeRtShaders[wind][fullLight][stochastic][alphaTest]->use();
-            else
-                s_pipeShaders[wind][fullLight][stochastic][alphaTest]->use();
-
+            s_pipeShaders[reflect][wind][fullLight][stochastic][alphaTest]->use();
             rwpipe::drawInst(pHeader, pInst);
         }
 
