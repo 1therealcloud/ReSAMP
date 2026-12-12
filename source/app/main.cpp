@@ -673,7 +673,6 @@ static int GameMain(void* instance)
                     FrontEndMenuManager.m_field5c = false;
                     FrontEndMenuManager.DoSettingsBeforeStartingAGame();
 
-                    CPad::StopPadsShaking();
                     CTimer::Stop();
 
                     gGameState = GS_INIT_PLAYING_GAME;
@@ -766,7 +765,6 @@ static int GameMain(void* instance)
     RestoreSystemSettings();
 #endif
     CModLoader::Shutdown(); // mod loader
-    CMemoryMgr::Shutdown();
     SDL_Quit();
 #if defined(_WIN32)
     SDL_UnregisterApp();

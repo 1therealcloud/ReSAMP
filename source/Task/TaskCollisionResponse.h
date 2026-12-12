@@ -61,7 +61,6 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     static void FinishAnimHitHeadCB(CAnimBlendAssociation* pAnim, void* pData);
-    static CTask* CreateTask();
 
 private:
     void StartAnim(CPed* pPed);
@@ -93,7 +92,6 @@ public:
 private:
     CTaskSimpleEvasiveStep(CEntity*);
     void StartAnim(CPed* pPed);
-    void SetPlayerPadJolt() const;
 };
 
 class CTaskComplexEvasiveStep : public CTaskComplex

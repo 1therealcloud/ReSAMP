@@ -36,7 +36,6 @@ class CVehicle;
 class CTrafficLights
 {
 public:
-    static void ScanForLightsOnMap_JustCrossings();
     static uint8 LightForCars1();
     static uint8 LightForCars2();
     static uint8 LightForCars1_Visual();

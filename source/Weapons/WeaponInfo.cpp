@@ -21,8 +21,6 @@ const char* CWeaponInfo::ms_aWeaponNames[] = {
     "ARMOUR",
 };
 
-void CWeaponInfo::Shutdown() {}
-
 CWeaponInfo* CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel)
 {
     // the skill levels' entries follow the standard ones: poor, pro and special for the 11 weapons from the pistol

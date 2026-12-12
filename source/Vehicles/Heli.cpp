@@ -44,7 +44,6 @@
 bool CHeli::bHeliControlsCheat = false;
 uint32 CHeli::NumberOfSearchLights;
 HeliSearchLight CHeli::HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
-CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
 
 CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {
@@ -774,8 +773,6 @@ void CHeli::Post_SearchLightCone()
     rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
     rw::SetRenderState(rw::ALPHATESTREF, 2);
 }
-
-void CHeli::SpecialHeliPreRender() {}
 
 void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {

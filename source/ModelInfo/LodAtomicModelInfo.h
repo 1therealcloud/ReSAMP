@@ -15,9 +15,4 @@ public:
         return this;
     }
     virtual void Init();
-    void AddLodChild();
-    int32 GetNumLodChildren();
-    void AddLodChildRendered();
-    void ResetLodRenderedCounter();
-    bool HasLodChildBeenRendered();
 };

@@ -291,8 +291,6 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
     }
 }
 
-void CTheZones::PostZoneCreation() {}
-
 void CTheZones::Update()
 {
     static uint32 CountSeconds = CTimer::GetTimeInMilliseconds() - 5000;

@@ -36,7 +36,6 @@ public:
 
 private:
     static CShopping::ItemPrice ms_prices[300];
-    static int32 ms_shopType;
     static char ms_shopLoaded[24];
     static int32 ms_numItemsInShop;
     static uint32 ms_shopContents[300];

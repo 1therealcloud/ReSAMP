@@ -17,8 +17,6 @@ void CDebug::DebugInitTextBuffer()
     ms_nCurrentTextLine = 0;
 }
 
-void CDebug::DebugDisplayTextBuffer() {}
-
 uint32* GetReturnAddress()
 {
     return NULL;

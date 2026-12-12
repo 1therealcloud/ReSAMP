@@ -51,8 +51,6 @@ void CShotInfo::Initialise()
     }
 }
 
-void CShotInfo::Shutdown() {}
-
 bool CShotInfo::AddShot(CEntity* pEntShotOwner, eWeaponType eShotType, CVector vecInitialPosition, CVector vecTargetPosition)
 {
     int32 i = 0;

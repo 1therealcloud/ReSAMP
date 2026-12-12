@@ -86,7 +86,6 @@ public:
     {
         return m_pTargetVehicle;
     }
-    int GetTargetDoor() const;
     int GetEnterCarStartTime() const
     {
         return m_iEnterCarStartTime;
@@ -120,7 +119,6 @@ public:
     {
         return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER;
     }
-    static CTask* CreateTask();
 };
 
 class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar
@@ -170,8 +168,6 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
     virtual void StopTimer(const CEvent* pEvent);
-    CVehicle* GetVehicle();
-    static CTask* CreateTask();
 };
 
 class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex
@@ -206,7 +202,6 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
     virtual void StopTimer(const CEvent* pEvent);
-    CVehicle* GetTargetVehicle() const;
 };
 
 class CTaskComplexEnterBoatAsDriver : public CTaskComplex
@@ -231,7 +226,6 @@ public:
     {
         return m_pTargetVehicle;
     }
-    static CTask* CreateTask();
     CTaskComplexEnterBoatAsDriver(CVehicle*);
 
 private:
@@ -357,9 +351,7 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
-    CVehicle* GetVehicle() const;
     void AbortIK(CPed* pPed);
-    static CTask* CreateTask();
     void StartAnimDoorCloseRolling(const CPed* pPed);
     static void FinishAnimCloseDoorRollingCB(CAnimBlendAssociation* pAnim, void* pData);
 

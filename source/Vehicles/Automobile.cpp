@@ -492,10 +492,6 @@ void CAutomobile::SetupSuspensionLines()
         m_fLineLength[i] = pColData->m_pLineArray[i].m_vecStart.z - pColData->m_pLineArray[i].m_vecEnd.z;
     }
 
-    if (GetVehicleAppearance() == APR_PLANE || GetVehicleAppearance() == APR_HELI)
-    {
-    }
-
     float fStart = pColData->m_pLineArray[0].m_vecStart.z;
     float fLength = m_fSuspensionLength[FRONT_LEFT_WHEEL];
     fLength *= 1.0f - 1.0f / (4.0f * pHandling->fSuspensionForce);
@@ -2468,10 +2464,6 @@ void CAutomobile::ProcessControl()
         m_nVehicleFlags.bDriverLastFrame = false;
     }
 
-    if (m_nNumPassengers > 0 && IsUpsideDown() && CanPedEnterCar())
-    {
-    }
-
     if (ProcessAI(nCarFlags))
         return;
 
@@ -2912,10 +2904,6 @@ void CAutomobile::ProcessControl()
         fWheelRatioDiff = m_aRatioHistory[i] - m_aWheelRatios[i];
         if (fWheelRatioDiff > 0.3f && !(nCarFlags & PROCCONT_SOFT_GROUND) && fVelSqr > 0.2f * 0.2f)
         {
-            if (Damage.GetWheelStatus(i) == DT_WHEEL_BURST)
-            {
-            }
-
             if (fWheelRatioDiff > fBumpShakePad)
                 fBumpShakePad = fWheelRatioDiff;
         }

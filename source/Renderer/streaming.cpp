@@ -74,8 +74,6 @@ char* CStreaming::ms_pStreamingBuffer[NUM_STREAMING_CHANNELS];
 int32 CStreaming::ms_streamingBufferSize;
 bool CStreaming::ms_bEnableRequestListPurge;
 uint32 CStreaming::ms_imageOffsets[6];
-uint32 CStreaming::ms_imageSizes[6];
-uint32 CStreaming::ms_interiorImageOffsets[2];
 uint32 CStreaming::ms_imageSize;
 uint32 CStreaming::ms_lastImageRead;
 CStreamingInfo* CStreaming::ms_pStartLoadedList;
@@ -345,11 +343,6 @@ bool CStreaming::IsVeryBusy()
 void CStreaming::RetryLoadFile(int32 ch)
 {
     int32 cdStreamStatus;
-
-    CPad::StopPadsShaking();
-
-    if (ms_channelError != -1)
-        CLoadingScreen::Pause();
 
     while (ms_channelError != -1)
     {
@@ -783,9 +776,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             }
             else
             {
-                if (pModelInfo->GetModelType() == MI_TYPE_PED)
-                {
-                }
                 rt = CFileLoader::LoadClumpFile(pStream, index);
             }
 
@@ -1530,8 +1520,6 @@ void CStreaming::RemoveAllUnusedModels()
     }
 }
 
-void CStreaming::RemoveUnusedModelsInLoadedList() {}
-
 void CStreaming::MakeSpaceFor(int32 bytes)
 {
     // never assigned
@@ -2081,10 +2069,6 @@ bool CStreaming::AreAnimsUsedByRequestedModels(int32 index)
 
     return false;
 }
-
-void CStreaming::ImGonnaUseStreamingMemory() {}
-
-void CStreaming::IHaveUsedStreamingMemory() {}
 
 void CStreaming::SetModelIsDeletable(int32 index)
 {

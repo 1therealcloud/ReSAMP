@@ -182,8 +182,6 @@ public:
     }
     static void GetPositionRelativeToOutsideWorld(CVector& posn);
     static CEntity* FindNearestDoor(const CEntryExit& entryExit, float range);
-    static bool Save();
-    static bool Load();
     static void SetAreaCodeForVisibleObjects();
     static void ResetAreaCodeForVisibleObjects();
 };

@@ -33,7 +33,6 @@ class CLoadingScreen
     static volatile bool m_bActive;
     static volatile bool m_bWantToPause;
     static volatile bool m_bPaused;
-    static volatile bool m_bForceShutdown;
     static CSprite2d m_aSplashes[NUM_LOADING_SPLASHES];
     static int32 m_currDisplayedSplash;
     static bool m_bFading;
@@ -49,7 +48,6 @@ class CLoadingScreen
     static float m_TimeBarAppeared;
     static char m_LoadingGxtMsg1[80];
     static char m_LoadingGxtMsg2[80];
-    static char m_PopUpMessage[16];
     static volatile bool m_bSignalDelete;
     static bool m_bReadyToDelete;
     static int m_numChunksLoaded;
@@ -64,7 +62,6 @@ public:
     static void LoadSplashes(bool use_splash_id, uint8 id);
     static void Init(bool bLegalScreen, bool dont_reload);
     static void Shutdown(bool bForce);
-    static void Pause();
     static void Continue();
     static void SetLoadingBarMsg(const char* pMsg, const char* pMsg2);
     static void DisplayNextSplash();

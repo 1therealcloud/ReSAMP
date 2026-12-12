@@ -107,8 +107,6 @@ void CMemoryHeap::Init(void* pBuffer, size_t size, bool bIncludeCommonSizes)
 
 void CMemoryHeap::Shutdown()
 {
-    PrintMemoryLeaks();
-
     free(m_pHeap);
     m_pHeap = NULL;
 }
@@ -272,8 +270,6 @@ void* CMemoryHeap::Realloc(void* pMem, size_t size)
     }
     return pNewMem;
 }
-
-void CMemoryHeap::PrintMemoryLeaks() {}
 
 int32 CMemoryHeap::GetSizeOfHoles() const
 {

@@ -16,7 +16,6 @@ public:
     static void Shutdown();
     static void Update();
     static void Render_BeforeClouds();
-    static void Render();
 };
 
 class CScrollBar
@@ -38,11 +37,7 @@ public:
     uint8 G;
     uint8 B;
     float SpriteSize;
-    static int32 TonightsEvent;
     CScrollBar();
-    void Init(CVector, CVector, uint8, uint8, uint8, uint8, float);
-    void Update();
-    void Render();
 };
 
 // the planes' vapour trails (CPlaneTrails::aArray) and each trail's points. A point is added every
@@ -70,24 +65,6 @@ public:
     static void Render();
     static void RegisterPoint(CVector Coors, uint32 ID);
     static void Update();
-};
-
-class CPlaneBanner
-{
-public:
-    void Init();
-    void Render();
-    void Update();
-    void RegisterPoint(CVector Coors);
-};
-
-class CPlaneBanners
-{
-public:
-    static void Init();
-    static void Render();
-    static void Update();
-    static void RegisterPoint(CVector Coors, uint32 ID);
 };
 
 // the escalators (CEscalators::aArray) and the steps one can have

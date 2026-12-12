@@ -20,7 +20,6 @@ class CCustomBuildingDNPipeline
     static float m_fDNBalanceParam;
     static uint32 m_AtmDNWorkingIndex;
     static rw::bool32 m_bCameraChange;
-    static rw::bool32 m_bDeviceSupportsVS11;
     // steps m_bCameraChange and sets m_AtmDNWorkingIndex
     friend void UpdateDNWorkingIndex(uint32 index);
     friend void nvc(rw::Atomic* pAtomic, rw::bool32 bForce);

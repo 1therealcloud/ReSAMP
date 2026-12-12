@@ -67,8 +67,6 @@ public:
         }
         return false;
     }
-    // declared, never defined
-    bool Insert(int, const CVector&);
     const CVector& Get(const int i) const
     {
         return m_routePoints[i];
@@ -77,8 +75,6 @@ public:
     {
         return m_iRouteSize;
     }
-    // declared, never defined
-    void SetSize(const int);
     void Reverse()
     {
         int i0 = 0;

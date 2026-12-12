@@ -256,14 +256,11 @@ public:
     CVector m_aTargetHistoryPos[4];         // 0x15c
     uint32 m_nTargetHistoryTime[4];         // 0x18c
     CEntity* CamTargetEntity;               // 0x19c
-public:
     CCam()
     {
         Init();
     }
     ~CCam() {}
-    // unused
-    void AvoidWallsTopDownPed(const CVector&, const CVector&, float*, float*, float);
     void Init();
     void Process();
     void ClipBeta();
@@ -271,10 +268,6 @@ public:
     void GetVectorsReadyForRW();
     bool LookBehind();
     bool LookRight(bool bIsRight);
-    bool CollisionPointsVerticalLineCheck(const CVector&, const float&, const CVector&, const float, const float, float&, bool, const CVector&);
-    float GetPlayerVelocityFor1stPerson();
-    void LoadRoutine(uint8*, uint32);
-    void PrintMode();
     void KeepTrackOfTheSpeed(const CVector& TheSource, const CVector& TheTargetToLookAt, const CVector& TheUpVector, const float& TrueAlpha, const float& TrueBeta,
                              const float& TheFOV);
     void Process_Fixed(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
@@ -282,19 +275,6 @@ public:
     void Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     bool Process_WheelCam(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_BehindCar(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_Circle(const CVector&, float, float, float);
-    void Process_Debug(const CVector&, float, float, float);
-    void Process_ModelView(const CVector&, float, float, float);
-    bool Process_CushyPillows_Arse();
-    void Process_TopDown(const CVector&, float, float, float);
-    void Process_TopDownPed(const CVector&, float, float, float);
-    void SaveRoutine(uint8**, uint32*);
-    void WorkOutCamHeightWeeCar(const CVector&, float);
-    CVector WorkOutHeadDisplacement1rstPerson(float);
-    bool CheckCollisionAboveVehicle(class CVehicle*, CVector*);
-    void ResetFirstPersonUpCastFixer();
-    void ClipAlpha();
     void Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bHeatSeeking);
     void Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
@@ -786,35 +766,11 @@ public:
     void CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix* pMat, CMatrix* pResult);
     CCamera();
     ~CCamera();
-    const CMatrix& GetMatrix() const;
-    bool GetCamDirectlyBehind();
-    bool CanWeBeInIdleMode();
-    void SetGaitSway(float);
-    int GetMotionBlur();
-    bool GetIsSurfaceTypeSteepHill(int);
-    float FindCamOrientation();
     const CMatrix& GetOldMatrix() const
     {
         return m_cameraMatrixOld;
     }
-    const CVector* GetFrustumNormals() const;
-    bool GetBetaAngleAmendmentForClearView(const CVector&, float, float, const float, float*, float, bool, bool, bool, bool, bool);
-    float GetCutsceneBarHeight();
-    bool IsTargetingActive();
-    bool IsTargetingActive(class CPlayerPed* pPlayerPed);
     void UpdateSoundDistances();
-    void Process_Train_Camera_Control();
-    void LoadTrainCamNodes(const char*);
-    void NoTrainNodeFoundDefaults();
-    CVector FindCamFrontVector();
-    bool IsSphereVisible2d(const CVector&, float, const CMatrix*);
-    int32 GetFadeTimeLeftMS();
-    bool RayCastForNastyCollisionRightAboveCar(CVector*, CVector*);
-    bool IsCamShakeScriptRunning();
-    bool IsFOVScriptRunning();
-    void CameraRunFOVLockOnLerp(CVector*);
-    void CameraSetupFOVLockOn(CVector*, CVector*, float, float, bool);
-    void ProcessFOVLockOnCam(CVector*, float, float, bool);
 };
 
 inline const CMatrix& CCamera::GetViewMatrix() const

@@ -78,7 +78,6 @@ public:
     static void GeneratePanesForWindow(uint32 TypeOfAccident, CVector BaseCoors, CVector UpVec, CVector SideVec, CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
                                        bool bShattered, bool bExplosion, int32 NumberMultiplier, bool bArgWindScreen);
     static void AskForObjectToBeRenderedInGlass(CEntity* pEntity);
-    static void RenderEntityInGlass(CEntity*);
     static bool GlassObjectKeepsOwnModel(CEntity* pEntity);
     static uint8 CalcAlphaWithNormal(CVector* pNormal);
     static void RenderHiLightPolys();

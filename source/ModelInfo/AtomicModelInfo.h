@@ -144,7 +144,6 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CRANE << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    void SetIsCrane(uint32);
     void SetIsDisplayInWetOnly(uint32 isDisplayWet)
     {
         if (isDisplayWet)
@@ -192,7 +191,6 @@ public:
     }
     virtual void Init();
     void SetDamagedAtomic(rw::Atomic* pAtomic);
-    rw::Atomic* GetDamagedAtomic();
     virtual rw::Object* CreateInstance();
     virtual rw::Object* CreateInstance(rw::Matrix* pMatrix);
     virtual void DeleteRwObject();

@@ -14,16 +14,6 @@ static CMemoryHeap gMainHeap;
 static CMemoryHeap gSmallHeap;
 static CMemoryHeap gScratchPadHeap;
 
-// nothing refers to m_bMallocHintDebugging, m_minLargeAllocation, m_largeAllocation or m_idCapture
-int32 CMemoryMgr::m_idCapture;
-uint32 CMemoryMgr::m_largeAllocation;
-uint32 CMemoryMgr::m_minLargeAllocation;
-bool CMemoryMgr::m_bMallocHintDebugging;
-
-void CMemoryMgr::Init() {}
-
-void CMemoryMgr::Shutdown() {}
-
 void* CMemoryMgr::Malloc(size_t size, uint32)
 {
     return malloc(size);
@@ -48,10 +38,6 @@ void CMemoryMgr::InitScratchPad()
 {
     gScratchPadHeap.Init(PC_Scratch, 16384, false);
 }
-
-void CMemoryMgr::LockScratchPad() {}
-
-void CMemoryMgr::ReleaseScratchPad() {}
 
 void* CMemoryMgr::MallocAlign(size_t size, size_t align, uint32)
 {

@@ -28,13 +28,11 @@ bool CLoadingScreen::m_bFadeOutCurrSplashToBlack;
 bool CLoadingScreen::m_bFadeInNextSplashFromBlack;
 bool CLoadingScreen::m_bLegalScreen;
 bool CLoadingScreen::m_bFading;
-volatile bool CLoadingScreen::m_bForceShutdown;
 volatile bool CLoadingScreen::m_bPaused;
 volatile bool CLoadingScreen::m_bWantToPause;
 volatile bool CLoadingScreen::m_bActive;
 char CLoadingScreen::m_LoadingGxtMsg1[80];
 char CLoadingScreen::m_LoadingGxtMsg2[80];
-char CLoadingScreen::m_PopUpMessage[16];
 int32 CLoadingScreen::m_currDisplayedSplash = -1;
 int CLoadingScreen::m_numChunksLoaded = -1;
 int CLoadingScreen::m_chunkBarAppeared = -1;
@@ -161,8 +159,6 @@ void CLoadingScreen::Init(bool bLegalScreen, bool dont_reload)
 
     m_bActive = true;
 }
-
-void CLoadingScreen::Pause() {}
 
 void CLoadingScreen::Continue()
 {

@@ -59,13 +59,10 @@ public:
     bool RequestFade(CAESoundBuffer* oalSource, float finishVolume, int16 duration, bool shouldStop);
     void CancelFade(CAESoundBuffer* oalSource);
     void SetBufferVolume(CAESoundBuffer* oalSource, float volume);
-    void Enable();
-    void Disable();
     void SetSmoothFadeLimit(int nSmoothFades)
     {
         m_nSmoothFades = nSmoothFades;
     }
-    uint64 GetTimeInMilliseconds();
 
 private:
     void InitialiseRequestSlots();

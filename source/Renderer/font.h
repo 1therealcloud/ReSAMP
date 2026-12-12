@@ -157,10 +157,6 @@ public:
     static void LoadFontValues();
     static void Shutdown();
     static void InitPerFrame();
-    static void ClearSpecialLanguages();
-    static void AddEFIGSFont();
-    static void AddJapaneseTexture();
-    static void AddRussianTexture();
     static void RenderFontBuffer();
     static void PrintChar(float x, float y, uint8 Character);
     static void RenderString(float x, float y, char* pStart, char* pEnd, float PixelsToAdd);
@@ -179,7 +175,6 @@ public:
         return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
     }
     static char* GetNextSpace(char* pCharacters);
-    static const CFontDetails& GetDetails();
     static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
     static uint8 character_code(uint8 a);
     static void SetProportional(bool prop);

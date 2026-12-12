@@ -83,7 +83,6 @@ public:
                                                    CEntity** ppResults);
     static bool CameraToIgnoreThisObject(CEntity* pObject);
     static int32 FindPlayerSlotWithVehiclePointer(CEntity* pVehicle);
-    static bool IsPointInWorld(float, float);
     static bool GetIsLineOfSightSectorClear(CSector& sector, CRepeatSector& rsector, const CColLine& line, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static bool GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
@@ -151,10 +150,6 @@ public:
     }
     static void Process();
     static void ShutDown();
-    static float GetLightingAtPoint(const CVector&, float);
-    static void Render();
-    static void CheckBuildingOrientations();
-    static void FindZoneRespawnPoint(eLevelName, eLevelName, CVector*);
     static void RemoveReferencesToDeletedObject(CEntity* pToBeDeletedEntity);
     static bool ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                     bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly);

@@ -14,7 +14,6 @@ int32 CAudioZones::m_NumActiveSpheres;
 int32 CAudioZones::m_NumActiveBoxes;
 int32 CAudioZones::m_aActiveSpheres[10];
 int32 CAudioZones::m_aActiveBoxes[10];
-bool CAudioZones::m_bRenderAudioZones;
 
 CVector LastUpdateCoors;
 

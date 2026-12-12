@@ -149,8 +149,6 @@ public:
     {
         return m_bSuccessful;
     }
-    void SetMustOverShootTarget(const bool);
-    bool GetMustOverShootTarget();
     void SetDontCompleteThisFrame()
     {
         m_bDontCompleteThisFrame = true;
@@ -277,8 +275,6 @@ public:
     {
         return m_iMoveState;
     }
-    void SetMustOverShootTarget(const bool);
-    bool GetMustOverShootTarget();
     void SelectMoveState(CTaskSimpleGoToPoint* pGoToPoint, CPed* pPed, float fRunDistance, float fSprintDistance) const;
     void SetTrackingEntity(bool b)
     {
@@ -308,7 +304,6 @@ public:
     };
     static const float ms_fTargetRadius;
     static const float ms_fSlowDownDistance;
-    static CPointRoute ms_pointRoute;
 
 private:
     int m_iMode;
@@ -383,9 +378,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int);
 };
 
 class CEntryExit;

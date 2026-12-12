@@ -40,27 +40,8 @@
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
 
-// unread
-float CTaskSimplePlayerOnFoot::FIGHTER_HEADING_CHANGE_RATE = -0.05f;
-float CTaskSimplePlayerOnFoot::DUCK_HEADING_CHANGE_RATE = 0.05f;
-float CTaskSimplePlayerOnFoot::SPRINT_THRESHOLD = 5.0f;
-float CTaskSimplePlayerOnFoot::SPRINT_MAX = 11.0f;
-float CTaskSimplePlayerOnFoot::SPRINT_TAPADD = 4.0f;
-float CTaskSimplePlayerOnFoot::SPRINT_HOLDSUB = 0.7f;
-float CTaskSimplePlayerOnFoot::SPRINT_RELEASESUB = 0.2f;
-
-float CTaskSimpleSwim::SWIM_BREAST_FORCE = 0.1f;
-float CTaskSimpleSwim::SWIM_CRAWL_FORCE = 0.3f;
 float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
 float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f;
-float CTaskSimpleSwim::SWIM_CRAWL_THRESHOLD = 5.0f;
-float CTaskSimpleSwim::SWIM_CRAWL_TAPADD = 4.0f;
-float CTaskSimpleSwim::SWIM_CRAWL_HOLDSUB = 0.7f;
-float CTaskSimpleSwim::SWIM_CRAWL_RELEASESUB = 0.2f;
-float CTaskSimpleSwim::SWIM_UWATER_THRESHOLD = 1.0f;
-float CTaskSimpleSwim::SWIM_UWATER_TAPADD = 4.0f;
-float CTaskSimpleSwim::SWIM_UWATER_HOLDSUB = 0.5f;
-float CTaskSimpleSwim::SWIM_UWATER_RELEASESUB = 0.5f;
 
 const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
 const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;

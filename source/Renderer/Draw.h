@@ -30,8 +30,6 @@ protected:
     static float ms_fLODDistance;
     static float ms_fFOV;
     static float ms_fAspectRatio;
-    static int32 Drawn;
-    static int32 NotDrawn;
 
 public:
     static uint8 FadeRed;

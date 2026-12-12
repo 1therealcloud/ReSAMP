@@ -83,7 +83,6 @@ public:
     static void LoadObjectTypes(const char* pFilename);
     static void LoadScene(const char* pFilename);
     static void LoadLevel(const char* pDatFilename);
-    static void LoadCollisionFromDatFile(uint32);
     static void LoadAtomicFile(const char* pFilename);
     static void LoadClumpFile(const char* pFilename);
     static rw::TexDictionary* LoadTexDictionary(const char* pFilename);
@@ -105,13 +104,11 @@ private:
     static rw::Atomic* SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data);
     static int32 LoadObject(const char* pLine);
     static int32 LoadTimeObject(const char* pLine);
-    static int32 LoadMLO(const char* pLine);
     static int32 LoadWeaponObject(const char* pLine);
     static int32 LoadAnimatedClumpObject(const char* pLine);
     static int32 LoadClumpObject(const char* pLine);
     static int32 LoadVehicleObject(const char* pLine);
     static int32 LoadPedObject(const char* pLine);
-    static void LoadXtraCompsObject(const char* pLine);
     static void LoadGarage(const char* pLine);
     static void LoadEntryExit(const char* pLine);
     static void Load2dEffect(const char* pLine);

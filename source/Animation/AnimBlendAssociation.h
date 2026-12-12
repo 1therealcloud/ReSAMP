@@ -66,16 +66,10 @@ public:
     {
         m_bitsFlag |= flag;
     }
-    // unused
-    void ClearFlag(uint32);
-    uint32 GetFlags();
-    void SetFlags(uint32);
     bool IsFlagSet(uint32 flag)
     {
         return (m_bitsFlag & flag) ? true : false;
     }
-    CAnimBlendSequence* GetSequence(int32);
-    int32 GetNumNodes() const;
 
 private:
     void SetAnimId(int32 id)
@@ -163,9 +157,6 @@ public:
     CAnimBlendAssociation(CAnimBlendAssociation& assoc);
     explicit CAnimBlendAssociation(CAnimBlendStaticAssociation& assoc);
     virtual ~CAnimBlendAssociation();
-    // GetFlags, SetAnimId, SetAnimGrp, GetCallbackFunction, HasNoFinishCallback and GetCallBackDataPtr below
-    // are unused
-    void CheckValidity();
     void Init(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);
     void Init(CAnimBlendAssociation& assoc);
     void Init(CAnimBlendStaticAssociation& assoc);
@@ -180,7 +171,6 @@ public:
     {
         m_bitsFlag &= ~flag;
     }
-    uint32 GetFlags();
     void SetFlags(uint32 flags)
     {
         m_bitsFlag = flags;
@@ -250,8 +240,6 @@ public:
     {
         return m_animGrp;
     }
-    void SetAnimId(int32);
-    void SetAnimGrp(int32);
     void Start(float fStartTime);
     bool UpdateBlend(float fTimeStep);
     bool UpdateTime(float fTimeStep, float oneOverTotalTime);
@@ -263,13 +251,10 @@ public:
     {
         return m_cbType;
     }
-    CAnimBlendAssocationCallback GetCallbackFunction();
-    bool HasNoFinishCallback();
     bool HasCallBackDataPtr() const
     {
         return m_pCBData != NULL;
     }
-    void* GetCallBackDataPtr();
 };
 
 // the association a list link belongs to (the link follows the vtable pointer)

@@ -76,7 +76,6 @@ public:
     bool PointGunAtPosition(const CVector& pos, float fBlendAmount);
     bool PointGunInDirection(float yaw, float pitch, bool bRollPitch, float fBlendAmount);
     void RotateTorso(AnimBlendFrameData* pFrameData, LimbOrientation& torso, bool bCancelRoll);
-    void StopUsingTorso();
     void RotateTorsoForArm(const CVector& vecTarget);
     void PitchForSlope();
     float GetSlopeAngle()

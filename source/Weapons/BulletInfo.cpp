@@ -42,8 +42,6 @@ void CBulletInfo::Initialise()
     }
 }
 
-void CBulletInfo::Shutdown() {}
-
 bool CBulletInfo::AddBullet(CEntity* pEntBulletOwner, eWeaponType BulletType, CVector vecInitialPosition, CVector vecInitialVelocity)
 {
     int32 i = 0;

@@ -102,6 +102,4 @@ public:
     {
         return NumberOfSearchLights;
     }
-    // static: CRenderer::PreRender calls it with no object
-    static void SpecialHeliPreRender();
 };

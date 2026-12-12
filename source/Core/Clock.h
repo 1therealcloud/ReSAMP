@@ -17,11 +17,6 @@ public:
     static uint8 ms_nGameClockMinutes;
     static uint16 ms_nGameClockSeconds;
     static uint8 CurrentDay;
-    static uint8 ms_Stored_nGameClockMonths;
-    static uint8 ms_Stored_nGameClockDays;
-    static uint8 ms_Stored_nGameClockHours;
-    static uint8 ms_Stored_nGameClockMinutes;
-    static uint16 ms_Stored_nGameClockSeconds;
     static bool bClockHasBeenStored;
     static void Initialise(uint32 nMillisecondsPerGameMinute);
     static void SetGameClock(uint8 nHours, uint8 nMinutes, uint8 nDay);

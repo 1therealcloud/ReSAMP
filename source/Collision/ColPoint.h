@@ -100,7 +100,6 @@ public:
     {
         m_dataA.m_lighting = light;
     }
-    uint8 GetLightingA();
     void SetDataB(const ColData& data)
     {
         m_dataB = data;

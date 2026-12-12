@@ -42,7 +42,6 @@ struct CommonSize
     void Init(int32 size);
     HeapBlockDesc* Malloc();
     void Free(HeapFreeBlockDesc* pData);
-    void PreAlloc(CMemoryHeap&, int32);
 };
 
 class CMemoryHeap
@@ -59,7 +58,6 @@ public:
     CMemoryHeap();
     void Init(void* pBuffer, size_t size, bool bIncludeCommonSizes);
     void Shutdown();
-    void PrintMemoryLeaks();
     void* Malloc(size_t size);
     void Free(void* pMem);
     void* Realloc(void* pMem, size_t size);
@@ -77,7 +75,6 @@ public:
     {
         m_restrictMemoryMove = bRestrict;
     }
-    int32 GetMemoryUsed();
     void SetMemId(int32 id)
     {
         m_id = id;

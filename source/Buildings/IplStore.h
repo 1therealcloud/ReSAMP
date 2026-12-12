@@ -31,8 +31,6 @@ typedef struct
 class CIplStore
 {
 public:
-    static bool Save();
-    static bool Load();
     static CPool<IplDef, IplDef>* ms_pPool;
 
 private:
@@ -53,7 +51,6 @@ public:
     {
         return ms_pPool->GetSlot(index) != NULL;
     }
-    static bool IsLoaded(int32);
     static bool IsIgnored(int32 index)
     {
         IplDef* pIplDef = ms_pPool->GetSlot(index);
@@ -64,10 +61,6 @@ public:
     static bool LoadIplBoundingBox(int32 index, uint8* pData, int32 size);
     static void RemoveIpl(int32 index);
     static void IncludeEntity(int32 index, CEntity* pEntity);
-    static int32 GetFirstBuilding(int32);
-    static int32 GetLastBuilding(int32);
-    static int32 GetFirstDummy(int32);
-    static int32 GetLastDummy(int32);
     static void EnableDynamicStreaming(int32 index, bool bEnable);
     static int32 SetupRelatedIpls(const char* pFilename, int32 index, CEntity** ppLoadedBuildingsArray);
     static void RemoveRelatedIpls(int32 index);

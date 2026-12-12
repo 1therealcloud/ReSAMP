@@ -71,8 +71,6 @@ public:
     int GetActiveTrackID();
     int GetPlayingTrackID();
     void SetBassEQ(int8 mode, float fScalingFactor);
-    void* GetActiveTrackHeader();
-    bool IsSmallStream();
     unsigned int GetDataSize();
     void Pause();
     bool Initialise();

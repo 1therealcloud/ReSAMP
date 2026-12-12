@@ -35,7 +35,6 @@ private:
     static bool m_bFlushSpriteBufferSwitchZTest;
 
 public:
-    static void Initialise();
     static bool CalcScreenCoors(const rw::V3d& In, rw::V3d* pResult, float* pScaleX, float* pScaleY, bool ClipFarPlane, bool ClipNearPlane);
     static void RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ, uint8 Alpha,
                                    bool FlipU, bool FlipV);
@@ -45,10 +44,8 @@ public:
                                                  float Rotation, uint8 Alpha);
     static void Set4Vertices2D(rw::RWDEVICE::Im2DVertex* maVertices, const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba,
                                const CRGBA& BottomRightrgba);
-    static void Set6Vertices2D(rw::RWDEVICE::Im2DVertex*, const CRect&, const CRGBA&, const CRGBA&, const CRGBA&, const CRGBA&);
     static void Set4Vertices2D(rw::RWDEVICE::Im2DVertex* maVertices, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, const CRGBA& TopLeftrgba,
                                const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba);
-    static void Set6Vertices2D(rw::RWDEVICE::Im2DVertex*, float, float, float, float, float, float, float, float, const CRGBA&, const CRGBA&, const CRGBA&, const CRGBA&);
     static void RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ,
                                            uint8 Alpha);
     static void RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16,

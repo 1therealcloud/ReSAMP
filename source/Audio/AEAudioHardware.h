@@ -88,8 +88,6 @@ public:
     void GetChannelPlayTimes(int16 ClientHandle, int16* pPlayTimes);
     void PauseAllSounds();
     void ResumeAllSounds();
-
-public:
     float GetEffectsMasterScalingFactor();
     float GetMusicMasterScalingFactor();
     float GetSoundHeadroom(uint16 SoundID, int16 BankSlotID);
@@ -123,12 +121,10 @@ public:
     void SetBassSetting(int8 bassSetting, float fScalingFactor);
     void SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags);
     void DisableBassEq();
-    bool IsInitialised();
 
 private:
     void UpdateReverbEnvironment();
     void RescaleChannelVolumes();
-    void ApplyChannelPositions();
 };
 
 extern CAEAudioHardware AEAudioHardware;

@@ -17,7 +17,6 @@ public:
     uint8 m_nDoorState;
     float m_fTrans;
     void Open(float fRatio);
-    float RetDoorTransVel() const;
     float RetDoorTrans() const
     {
         return m_fTrans;
@@ -26,8 +25,6 @@ public:
     float RetTranslationWhenOpen() const;
     bool IsClosed() const;
     bool IsFullyOpen() const;
-    uint8 RetAxes() const;
-    uint8 RetDoorState() const;
 };
 
 // CDoor's swing
@@ -94,7 +91,6 @@ public:
     bool Process(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOldTurnSpeed, CVector& vecOffset);
     bool ProcessImpact(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOldTurnSpeed, CVector& vecOffset);
     void Open(float fAngRatio);
-    float RetDoorAngVel() const;
     float RetDoorAngle() const
     {
         return m_fAngle;
@@ -114,7 +110,6 @@ public:
     {
         return m_nAxis;
     }
-    uint8 RetDoorState() const;
     // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision)
     void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
     {

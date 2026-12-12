@@ -51,8 +51,6 @@ public:
     {
         return m_iMaxZ / 8.0f;
     }
-    CVector GetMinCoors();
-    CVector GetMaxCoors();
     void SetMinCoors(CVector Val)
     {
         m_iMinX = Val.x * 8.0f;
@@ -78,7 +76,6 @@ public:
     static int32 m_NumActiveBoxes;
     static int32 m_aActiveSpheres[10];
     static int32 m_aActiveBoxes[10];
-    static bool m_bRenderAudioZones;
     static void Init();
     static void Update(bool bForceUpdate, CVector TestCoors);
     static void RegisterAudioSphere(char* pName, int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range);

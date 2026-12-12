@@ -142,7 +142,6 @@ public:
     void SetAeroplaneCompStatus(int32 CompID, uint32 Status);
     uint32 GetAeroplaneCompStatus(int32 CompID) const;
     bool ApplyDamage(CAutomobile* pAutomobile, tComponent Component, float fImpact, float fDamageMultiplier);
-    void DisplayDamageData();
     void FuckCarCompletely(bool bKeepWheels);
     static int32 GetCarNodeIndexFromPanel(ePanels PanelIndex);
     static int32 GetCarNodeIndexFromDoor(eDoors DoorIndex);

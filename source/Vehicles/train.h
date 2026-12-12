@@ -129,7 +129,6 @@ public:
     static void ReadAndInterpretTrackFile(const char* pFileName, CTrainNode** ppTrackNodes, int32* pNumTrackNodes, float* pTotalLengthOfTrack, int32 TrackType);
     static void InitTrains();
     static void Shutdown();
-    static void UpdateTrains();
     static void CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 TrainConfig, CTrain** ppEngine, CTrain** ppLastCarriage, int32 Node, int32 TrackType,
                                    bool bIsMissionTrain);
     static void RemoveOneMissionTrain(CTrain* pEngine);

@@ -63,7 +63,6 @@ public:
         return m_pAnim;
     }
     static void FinishAnimGetUpCB(CAnimBlendAssociation* pAnim, void* pData);
-    static CTask* CreateTask();
 
 private:
     bool StartAnim(CPed* pPed);
@@ -85,7 +84,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
 
 private:
     CTask* CreateSubTask(const int iSubTaskType);
@@ -265,7 +263,6 @@ public:
         return m_pClimbEnt;
     }
     static void DeleteInAirAnimCB(CAnimBlendAssociation* pAnim, void* pData);
-    void ApplyRollAndPitch(CPed* pPed);
 };
 
 // CTaskSimpleLand's move anims reset when it ends (walk, run and sprint), and a sprinting player's landing anim speed
@@ -342,9 +339,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-
-private:
-    CTask* CreateSubTask(const int);
 };
 
 // CTaskSimpleJump's tuning: the wall test's sphere (ahead of and above the ped's head sphere, and its radius); the
@@ -413,7 +407,6 @@ public:
     {
         return m_pClimbEnt;
     }
-    static CTask* CreateTask();
 
 private:
     bool StartLaunchAnim(CPed* pPed);
@@ -455,7 +448,6 @@ public:
     {
         m_bUsePlayerLaunchForce = b;
     }
-    static CTask* CreateTask();
 
 private:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
@@ -662,7 +654,6 @@ public:
     }
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
-    static void DeleteAnimJetPackCB(CAnimBlendAssociation*, void*);
     void ApplyRollAndPitch(CPed* pPed);
     void RenderJetPack(CPed* pPed);
     rw::Clump* PlaceJetPack(CPed* pPed);
@@ -675,7 +666,6 @@ public:
 
 private:
     void ProcessControlInput(CPlayerPed* pPlayerPed);
-    void ProcessControlAI(CPed* pPed);
     bool ProcessAnims(CPed* pPed);
     void ProcessThrust(CPed* pPed);
     void DoJetPackEffect(CPed* pPed);
@@ -705,7 +695,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
 
 private:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);

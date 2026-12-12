@@ -157,7 +157,6 @@ void CMenuManager::Initialise()
         MAP_OFFSET_Y += 448.0f - map_limit_bottom;
     CRadar::SetMapCentreToPlayerCoords();
 
-    CPad::StopPadsShaking();
     if (!m_fieldf4)
     {
         CurrentScreen = SCR_MAIN;
@@ -181,7 +180,6 @@ void CMenuManager::LoadAllTextures()
 
     CTimer::Stop();
     CStreaming::MakeSpaceFor(FRONTEND1_TXD_SIZE);
-    CStreaming::ImGonnaUseStreamingMemory();
     CGame::TidyUpMemory(false, true);
     CTxdStore::PushCurrentTxd();
     FrontEndTxdId = CTxdStore::FindTxdSlot("frontend1");
@@ -196,10 +194,8 @@ void CMenuManager::LoadAllTextures()
         FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
     }
     CTxdStore::PopCurrentTxd();
-    CStreaming::IHaveUsedStreamingMemory();
 
     CStreaming::MakeSpaceFor(FRONTEND_PC_TXD_SIZE);
-    CStreaming::ImGonnaUseStreamingMemory();
     CGame::TidyUpMemory(false, true);
     CTxdStore::PushCurrentTxd();
     FrontEndTxdId = CTxdStore::FindTxdSlot("frontend_pc");
@@ -214,10 +210,8 @@ void CMenuManager::LoadAllTextures()
         FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
     }
     CTxdStore::PopCurrentTxd();
-    CStreaming::IHaveUsedStreamingMemory();
 
     CStreaming::MakeSpaceFor(FRONTEND2_TXD_SIZE);
-    CStreaming::ImGonnaUseStreamingMemory();
     CTxdStore::PushCurrentTxd();
     FrontEndTxdId = CTxdStore::FindTxdSlot("frontend2");
     if (FrontEndTxdId == -1)
@@ -231,7 +225,6 @@ void CMenuManager::LoadAllTextures()
         FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
     }
     CTxdStore::PopCurrentTxd();
-    CStreaming::IHaveUsedStreamingMemory();
 
     TexturesLoaded = true;
     CTimer::Update();
@@ -280,7 +273,6 @@ void CMenuManager::SwapTexturesRound(bool loadMap)
         CTxdStore::RemoveTxd(FrontEndTxdId);
 
         CStreaming::MakeSpaceFor(FRONTEND2_TXD_SIZE);
-        CStreaming::ImGonnaUseStreamingMemory();
         CTxdStore::PushCurrentTxd();
         FrontEndTxdId = CTxdStore::FindTxdSlot("frontend2");
         if (FrontEndTxdId == -1)
@@ -294,7 +286,6 @@ void CMenuManager::SwapTexturesRound(bool loadMap)
             FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
         }
         CTxdStore::PopCurrentTxd();
-        CStreaming::IHaveUsedStreamingMemory();
     }
     else
     {
@@ -304,7 +295,6 @@ void CMenuManager::SwapTexturesRound(bool loadMap)
         CTxdStore::RemoveTxd(FrontEndTxdId);
 
         CStreaming::MakeSpaceFor(FRONTEND3_TXD_SIZE);
-        CStreaming::ImGonnaUseStreamingMemory();
         CTxdStore::PushCurrentTxd();
         FrontEndTxdId = CTxdStore::FindTxdSlot("frontend3");
         if (FrontEndTxdId == -1)
@@ -318,7 +308,6 @@ void CMenuManager::SwapTexturesRound(bool loadMap)
             FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
         }
         CTxdStore::PopCurrentTxd();
-        CStreaming::IHaveUsedStreamingMemory();
     }
 }
 
@@ -2498,7 +2487,6 @@ void CMenuManager::MessageScreen(const char* pMsg, bool bClearScreen, bool bLoad
         if (bClearScreen)
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), CRGBA(0, 0, 0, 255));
     }
-    CSprite2d::SetRecipNearClip();
     CSprite2d::InitPerFrame();
     CFont::InitPerFrame();
     DefinedState2d();

@@ -24,8 +24,6 @@ bool CGrassRenderer::Initialise()
     return true;
 }
 
-void CGrassRenderer::Shutdown() {}
-
 void CGrassRenderer::SetCurrentScanCode(uint16 currScanCode)
 {
     m_currScanCode = currScanCode;

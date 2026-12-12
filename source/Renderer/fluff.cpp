@@ -65,8 +65,6 @@ void CMovingThings::Render_BeforeClouds()
     CPlaneTrails::Render();
 }
 
-void CMovingThings::Render() {}
-
 void CPlaneTrail::Init()
 {
     int32 Point;
@@ -206,22 +204,6 @@ void CPlaneTrails::Update()
             CCoronas::UpdateCoronaCoors(103, Coors, 2000.0f, 0.0f);
     }
 }
-
-void CPlaneBanner::Init() {}
-
-void CPlaneBanner::Render() {}
-
-void CPlaneBanner::Update() {}
-
-void CPlaneBanner::RegisterPoint(CVector Coors) {}
-
-void CPlaneBanners::Init() {}
-
-void CPlaneBanners::Render() {}
-
-void CPlaneBanners::Update() {}
-
-void CPlaneBanners::RegisterPoint(CVector Coors, uint32 ID) {}
 
 void CEscalators::Init()
 {

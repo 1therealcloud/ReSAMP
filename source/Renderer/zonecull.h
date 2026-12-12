@@ -87,7 +87,6 @@ public:
     static CAttributeZone aAttributeZones[NUM_ATTRIBUTE_ZONES];
     static CAttributeZone aTunnelAttributeZones[NUM_TUNNEL_ATTRIBUTE_ZONES];
     static CMirrorAttributeZone aMirrorAttributeZones[NUM_MIRROR_ATTRIBUTE_ZONES];
-    static bool bRenderCullzones;
 
     static void Init();
     static void Update();

@@ -59,9 +59,6 @@ public:
     void ManageTasks();
     void Flush();
     void FlushImmediately();
-    int CountTasks(SArray<CTask*>&) const;
-    int CountEvents() const;
-    void DeleteTaskOnServerMachine(CTask*);
     static CTask* GetSimplestTask(CTask* pTask);
     void StopTimers(const CEvent* pEvent);
 
@@ -69,6 +66,4 @@ private:
     void AddSubTasks(CTask* pTask);
     void SetNextSubTask(CTask* pTask);
     void ParentsControlChildren(CTask* pTask);
-    static void CountTasks(CTask*, int&, SArray<CTask*>&);
-    static void CountEvents(CTask*, int&);
 };

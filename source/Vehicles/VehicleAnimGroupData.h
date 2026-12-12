@@ -153,8 +153,6 @@ public:
     {
         return (m_specialFlags & VAG_SPECIAL_TRUCK_DRIVE_ANIMS) ? true : false;
     }
-    // declared but never defined
-    bool UseHoverDriveAnims() const;
 };
 
 class CVehicleAnimGroupData
@@ -209,6 +207,4 @@ public:
     {
         return m_vehicleAnimGroups[groupIndex].UseTruckDriveAnims();
     }
-    // declared but never defined
-    static bool UseHoverDriveAnims(const int);
 };

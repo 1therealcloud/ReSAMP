@@ -420,7 +420,6 @@ bool CPlantMgr::Initialise()
         return false;
 
     CStreaming::MakeSpaceFor(0x8800);
-    CStreaming::ImGonnaUseStreamingMemory();
     CTxdStore::PushCurrentTxd();
 
     int32 txdSlot = CTxdStore::FindTxdSlot("grass_pc");
@@ -442,7 +441,6 @@ bool CPlantMgr::Initialise()
     tex_gras07Si = ReadGrassTexture("gras07Si", NULL);
 
     CTxdStore::PopCurrentTxd();
-    CStreaming::IHaveUsedStreamingMemory();
 
     PC_PlantSlotTextureTab[0] = PC_PlantTextureTab0;
     PC_PlantSlotTextureTab[1] = PC_PlantTextureTab1;

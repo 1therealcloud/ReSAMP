@@ -103,7 +103,6 @@ public:
     {
         m_vTarget = vecTarget;
     }
-    void SetTargetSeat(int);
     const CVector& GetTargetDoorPos() const
     {
         return m_vTarget;
@@ -153,7 +152,6 @@ public:
     static void FinishAnimCarAlignCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
-    void SetUpAnim(const CPed*);
     void StartAnim(const CPed* pPed);
     void FixHeading(CPed* pPed);
 };
@@ -326,7 +324,6 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
-    CVehicle* GetTargetVehicle();
     static void FinishAnimCarGetInCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
@@ -462,11 +459,6 @@ class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
 
 public:
     CTaskSimpleCarSetPedInAsPassenger(CVehicle* pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar* pUtility);
-
-private:
-    void StartAnim(const CPed*);
-
-public:
     virtual ~CTaskSimpleCarSetPedInAsPassenger();
     virtual CTask* Clone() const
     {
@@ -488,7 +480,6 @@ public:
     {
         m_bWarpingInToCar = true;
     }
-    void SetDoorFlagsToClear(const uint8);
 };
 
 class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
@@ -502,11 +493,6 @@ class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
 
 public:
     CTaskSimpleCarSetPedInAsDriver(CVehicle* pTargetVehicle, CTaskUtilityLineUpPedWithCar* pUtility);
-
-private:
-    void StartAnim(const CPed*);
-
-public:
     virtual ~CTaskSimpleCarSetPedInAsDriver();
     virtual CTask* Clone() const
     {
@@ -527,7 +513,6 @@ public:
     {
         m_bWarpingInToCar = true;
     }
-    void SetDoorFlagsToClear(const uint8);
     virtual bool ProcessPed(CPed* pPed);
 };
 
@@ -586,7 +571,6 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
-    void SetDoorFlagsToClear(const uint8);
     static void FinishAnimCarJumpOutCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
@@ -723,7 +707,6 @@ public:
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
     static void FinishAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation* pAnim, void* pData);
-    static void DeleteAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation*, void*);
 
 private:
     void ComputeAnimID(int& animGroup, int& animID) const;
@@ -778,7 +761,6 @@ public:
 
 private:
     CTask* CreateSubTask(const int iSubTaskType);
-    uint32 ComputeVehicleGetOutFlag();
     void CreateTaskUtilityLineUpPedWithCar(CPed* pPed);
     void PrepareVehicleForPedExit(CPed* pPed);
     void PreparePedForVehicleExit(CPed* pPed);

@@ -308,11 +308,6 @@ void CPlayerPed::ProcessControl()
         }
     }
 
-    // the original calls GetTaskSwim here and does nothing with the result: the block's body isn't in this build
-    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW && GetPedState() != PED_ATTACK && !m_nPedFlags.bInVehicle && GetPedIntelligence()->GetTaskSwim())
-    {
-    }
-
     if (GetWeaponLockOnTarget())
     {
         Clear3rdPersonMouseTarget();
@@ -882,8 +877,6 @@ bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
 
     return true;
 }
-
-void CPlayerPed::ProcessPlayerWeapon(CPad* pPad) {}
 
 void CPlayerPed::ProcessWeaponSwitch(CPad* pPad)
 {

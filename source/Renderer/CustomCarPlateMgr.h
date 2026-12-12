@@ -39,8 +39,4 @@ public:
     static rw::Texture* CreatePlateTexture(char* PlateText, uint8 plateDesign);
     static rw::Material* SetupMaterialPlatebackTexture(rw::Material* pMaterial, uint8 plateDesign);
     static bool GeneratePlateText(char* pDestBuf, int32 maxNumChars);
-    static void DebugDrawInternalCamTexture();
-
-private:
-    static bool DrawPlate(char*);
 };

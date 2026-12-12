@@ -99,7 +99,6 @@ public:
 private:
     void InitStaticSystems();
     void ExitStaticSystems();
-    void InitEntitySystems();
     void ExitEntitySystems();
 };
 

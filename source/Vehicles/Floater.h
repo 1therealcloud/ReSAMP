@@ -46,8 +46,6 @@ private:
     void PreCalcSetup(CPhysical* pPhysical, float fBouyConst);
     bool CalcBuoyancyForce(CPhysical* pPhysical, CVector* pCentreOfBuoyancy, CVector* pBuoyancyForce);
     void FindWaterLevel(const CVector& ShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus);
-    // UnderWaterLevel, GenerateWaves and IsSkipping are declared but never defined
-    void UnderWaterLevel(const CVector&, CVector, tWaterLevel*);
     void SimpleCalcBuoyancy(CPhysical* pPhysical);
     float SimpleSumBuoyancyData(CVector& WaterLevelLocation, tWaterLevel WaterLevelStatus);
     void AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector pos2, CVector normal, bool isPed);
@@ -62,8 +60,6 @@ public:
     {
         return fWaterLevel;
     }
-    void GenerateWaves();
-    bool IsSkipping();
 };
 
 // defined in Floater.cpp

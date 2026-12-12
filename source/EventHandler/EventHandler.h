@@ -34,15 +34,12 @@ public:
     {
         m_pAbortedTask = pAbortedTask;
     }
-    CEvent* GetCurrentEventActive() const;
-    CEvent* GetCurrentEventPassive() const;
     void RecordCurrentEvent(CPed* pPed, const CEvent& rCurrentEvent);
     void ClearAllEvents();
     void ClearTempEvent();
     void ClearNonTempEvent();
     CEvent* GetCurrentEvent() const;
     void TickStoredEvent(CPed* pPed);
-    int CountEvents() const;
     bool TakesPriorityOverCurrentEvent(const CEvent& newEvent);
 
 private:
@@ -84,8 +81,6 @@ public:
     {
         m_history.ClearAllEvents();
     }
-    int CountTasks(SArray<CTask*>&) const;
-    int CountEvents() const;
 
 private:
     void ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTaskEventResponse);
@@ -101,5 +96,4 @@ private:
     void ComputeCarUpsideDownResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeOnEscalatorResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void SetEventResponseTask(const CEvent& event) const;
-    bool Response() const;
 };

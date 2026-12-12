@@ -43,13 +43,6 @@ public:
     uint32 m_nFightIdleMoveCount;
     float m_fControlSprint;
     CEntity* m_lastLookAtEntity;
-    static float FIGHTER_HEADING_CHANGE_RATE;
-    static float DUCK_HEADING_CHANGE_RATE;
-    static float SPRINT_THRESHOLD;
-    static float SPRINT_MAX;
-    static float SPRINT_TAPADD;
-    static float SPRINT_HOLDSUB;
-    static float SPRINT_RELEASESUB;
     CTaskSimplePlayerOnFoot();
     virtual ~CTaskSimplePlayerOnFoot();
     virtual CTask* Clone() const
@@ -63,7 +56,6 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     void ProcessPlayerWeapon(CPlayerPed* pPlayerPed);
-    static CTask* CreateTask();
     void PlayerControlZelda(CPlayerPed* pPlayerPed, const bool bMoveOnly);
 
 private:
@@ -164,18 +156,8 @@ public:
     float m_fEdgeHeading;
     uint8 m_nEdgeSurfaceType;
     float fDistanceOffset;
-    static float SWIM_BREAST_FORCE;
-    static float SWIM_CRAWL_FORCE;
     static float SWIM_STOP_TIME;
     static float SWIM_DIVE_UNDER_ANGLE;
-    static float SWIM_CRAWL_THRESHOLD;
-    static float SWIM_CRAWL_TAPADD;
-    static float SWIM_CRAWL_HOLDSUB;
-    static float SWIM_CRAWL_RELEASESUB;
-    static float SWIM_UWATER_THRESHOLD;
-    static float SWIM_UWATER_TAPADD;
-    static float SWIM_UWATER_HOLDSUB;
-    static float SWIM_UWATER_RELEASESUB;
 
 private:
     float m_fStopTimer;

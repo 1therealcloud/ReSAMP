@@ -533,8 +533,6 @@ bool CBike::IsComponentPresent(int32 component) const
     return m_aBikeNodes[component];
 }
 
-void CBike::dmgDrawCarCollidingParticles(const CVector& DamagePosition, float fImpulse, eWeaponType weaponType) {}
-
 bool CBike::DamageKnockOffRider(CVehicle* pVehicle, float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector& vecDamagePos, CVector& vecDamageNormal)
 {
     float fFallImpulse = fImpulse * 800.0f / pVehicle->m_fMass;

@@ -20,8 +20,6 @@ float CSprite::m_f2DNearScreenZ;
 float CSprite::m_f2DFarScreenZ;
 float CSprite::m_fRecipNearClipPlane;
 
-void CSprite::Initialise() {}
-
 bool CSprite::CalcScreenCoors(const rw::V3d& In, rw::V3d* pResult, float* pScaleX, float* pScaleY, bool ClipFarPlane, bool ClipNearPlane)
 {
     float nearClip, farClip;

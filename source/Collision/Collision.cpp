@@ -107,8 +107,6 @@ void CCollision::Shutdown()
     CColStore::Shutdown();
 }
 
-void CCollision::Update() {}
-
 // optimisation: the triangles a tree found, for the test that asked
 static uint16 s_aNearTriangles[32768];
 

@@ -299,7 +299,6 @@ public:
     void ProcessCarOnFireAndExplode(bool forceExplode);
     void dmgDrawCarCollidingParticles(const CVector& DamagePosition, float fImpulse, eWeaponType weaponType);
     static bool m_sAllTaxiLights;
-    static CVector vecHunterGunPos;
     void SetupModelNodes();
     float GetRearHeightAboveRoad() const
     {

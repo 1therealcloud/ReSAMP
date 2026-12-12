@@ -107,8 +107,6 @@ bool CPostEffects::m_bRadiosityBypassTimeCycleIntensityLimit = false;
 bool CPostEffects::m_bDisableAllPostEffect = false;
 bool CPostEffects::m_bRainEnable = false;
 bool CPostEffects::m_waterEnable = false;
-int32 CPostEffects::m_defScreenXPosn;
-int32 CPostEffects::m_defScreenYPosn;
 rw::Raster* CPostEffects::pRasterFrontBuffer = NULL;
 
 static rw::RWDEVICE::Im2DVertex pe_vertex[4];

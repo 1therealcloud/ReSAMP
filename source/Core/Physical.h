@@ -177,7 +177,6 @@ public:
     {
         m_vecCOM = CVector(x, y, z);
     }
-    void SetCentreOfMass(const CVector&);
     void SetIgnoresExplosions(bool bIgnore)
     {
         m_nPhysicalFlags.bIgnoresExplosions = bIgnore;

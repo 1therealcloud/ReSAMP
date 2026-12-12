@@ -163,11 +163,9 @@ public:
     static void ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRideData, tBikeHandlingData* pBikeHandData, int16 nFlags);
     void FixHandsToBars(CPed* pPed);
     void CalculateLeanMatrix();
-    void RemoveOnBikeAnims(CPed*); // no body
     void PlaceOnRoadProperly();
     void GetCorrectedWorldDoorPosition(CVector& vecPosToRunTo, CVector vecAnimOffset, CVector vecSeatPos);
     static bool DamageKnockOffRider(CVehicle* pVehicle, float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector& vecDamagePos, CVector& vecDamageNormal);
 
     void SetupModelNodes();
-    void dmgDrawCarCollidingParticles(const CVector& DamagePosition, float fImpulse, eWeaponType weaponType);
 };

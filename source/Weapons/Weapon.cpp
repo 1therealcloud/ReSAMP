@@ -101,11 +101,7 @@ void CWeapon::InitialiseWeapons()
 
 void CWeapon::ShutdownWeapons()
 {
-    CWeaponInfo::Shutdown();
-    CShotInfo::Shutdown();
-    CExplosion::Shutdown();
     CProjectileInfo::Shutdown();
-    CBulletInfo::Shutdown();
 
     ms_PelletTestCol.RemoveCollisionVolumes();
 }
@@ -730,11 +726,6 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
         NetHook_ShotLineBegin(vecShotOrigin, vecShotVector);
         ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, m_eWeaponType, pEntity, true, true, true, true, true, false, false);
         NetHook_ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
-    }
-
-    // asks IsPlayer here and does nothing with the answer
-    if (pThisPed && pThisPed->IsPlayer())
-    {
     }
 
     vecShotOrigin = *pStartPosn;

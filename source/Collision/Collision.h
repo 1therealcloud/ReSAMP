@@ -99,11 +99,6 @@ protected:
 public:
     static void Init();
     static void Shutdown();
-    static void Update();
-    static void LoadCollisionScreen(eLevelName);
-    static void LoadCollisionWhenINeedIt(bool);
-    static void SetCollisionInMemory(eLevelName);
-    static eLevelName GetCollisionInMemory();
     static void CalculateTrianglePlanes(CColModel* pModel);
     static void RemoveTrianglePlanes(CColModel* pModel);
     static void CalculateTrianglePlanes(CCollisionData* pColData);
@@ -131,8 +126,6 @@ public:
                                    bool bShootThroughStuff);
     static bool ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
                                     bool bShootThroughStuff, CStoredCollPoly* pStoredPoly);
-    static bool TestPillWithSpheresInColModel(const CColLine&, float, const CMatrix&, CColModel&);
-    static bool TestLineWithSpecificTris(const CColLine&, const CMatrix&, CColModel&, uint8);
     static int32 ProcessColModels(const CMatrix& matA, CColModel& colModelA, const CMatrix& matB, CColModel& colModelB, CColPoint* aColPoints, CColPoint* aLineColPoints,
                                   float* aLineRatios, bool bReturnAllCollisions);
     static bool CameraConeCastVsWorldCollision(CColSphere* pA, CColSphere* pB, float* pDist, float minDist);

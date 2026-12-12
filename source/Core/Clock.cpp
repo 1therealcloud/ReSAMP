@@ -14,11 +14,6 @@ uint8 CClock::ms_nGameClockHours;
 uint8 CClock::ms_nGameClockMinutes;
 uint16 CClock::ms_nGameClockSeconds;
 uint8 CClock::CurrentDay;
-uint8 CClock::ms_Stored_nGameClockMonths;
-uint8 CClock::ms_Stored_nGameClockDays;
-uint8 CClock::ms_Stored_nGameClockHours;
-uint8 CClock::ms_Stored_nGameClockMinutes;
-uint16 CClock::ms_Stored_nGameClockSeconds;
 bool CClock::bClockHasBeenStored;
 
 void CClock::Initialise(uint32 nMillisecondsPerGameMinute)

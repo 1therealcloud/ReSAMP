@@ -29,7 +29,6 @@ public:
     static void RenderEntity(void* pObj, float dist);
     static void RenderAtomic(void* pObj, float dist);
     static void RenderBlurredAtomic(void* pObj, float dist);
-    static void RenderAtomicList(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);
     static void RenderAlphaAtomics();
     static void RenderBoatAlphaAtomics();
     // a boat drawn on its own (a model preview), whose atomics can't wait in the boat list for the fading entities
@@ -78,9 +77,7 @@ public:
     static void RenderPlanePropAlphaCB(rw::Atomic* pAtomic);
     static void RenderBigVehicleAlpha(rw::Atomic* pAtomic, RenderFunction renderFn);
     static void RenderVehicleReallyLowDetailCB_BigVehicle(rw::Atomic* pAtomic);
-    static void RenderVehicleLowDetailCB_BigVehicle(rw::Atomic*);
     static void RenderVehicleHiDetailCB_BigVehicle(rw::Atomic* pAtomic);
-    static void RenderVehicleLowDetailAlphaCB_BigVehicle(rw::Atomic*);
     static void RenderVehicleHiDetailAlphaCB_BigVehicle(rw::Atomic* pAtomic);
     static void RenderVehicleHiDetailCB_Boat(rw::Atomic* pAtomic);
     static void RenderVehicleHiDetailAlphaCB_Boat(rw::Atomic* pAtomic);

@@ -60,7 +60,6 @@ public:
     static bool Init2(const char* pDatFile);
     static bool Init3(const char* pDatFile);
     static bool Initialise(const char* pDatFile);
-    static void GameResetSpecialStuff();
     static void Process();
     static bool CanSeeOutSideFromCurrArea();
     static bool CanSeeWaterFromCurrArea();

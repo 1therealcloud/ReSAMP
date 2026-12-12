@@ -139,7 +139,6 @@ public:
     {
         return m_pLineArray[index];
     }
-    int32 GetNoOfDisks();
     CColDisk& GetDisk(int32 index)
     {
         return m_pDiskArray[index];
@@ -204,7 +203,6 @@ public:
     {
         return m_pColData;
     }
-    const CCollisionData* GetCollisionData() const;
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();
     void MakeMultipleAlloc();

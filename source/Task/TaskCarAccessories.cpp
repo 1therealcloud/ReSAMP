@@ -1371,7 +1371,6 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* pPed)
         m_pTargetVehicle->AddPassenger(pPed, (uint8)iSeat);
     else
         m_pTargetVehicle->AddPassenger(pPed);
-    pPed->UpdateStatEnteringVehicle();
     pPed->SetMoveState(PEDMOVE_NONE);
     pPed->SetMoveAnim();
     pPed->SetUsesCollision(false);
@@ -1429,7 +1428,6 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
     pPed->m_nPedFlags.bInVehicle = true;
     ((CPlayerPed*)pPed)->ClearAdrenaline();
     m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-    pPed->UpdateStatEnteringVehicle();
     pPed->SetMoveState(PEDMOVE_NONE);
     pPed->SetMoveAnim();
     pPed->SetUsesCollision(false);
@@ -1880,7 +1878,6 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pPed)
     CVector vecNewPosition;
     pPed->SetUsesCollision(true);
     pPed->m_nPedFlags.bInVehicle = false;
-    pPed->UpdateStatLeavingVehicle();
     if (!m_bKnockedOffBike)
         PositionPedOutOfCollision(pPed, NULL, m_iTargetDoor);
     CCarEnterExit::RemoveCarSitAnim(*pPed);
@@ -2213,7 +2210,6 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* pPed)
     pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
     pPed->RestartNonPartialAnims();
     pPed->SetUsesCollision(true);
-    pPed->UpdateStatLeavingVehicle();
     pPed->ReplaceWeaponWhenExitingVehicle();
     const CMatrix& Matrix = pPed->GetMatrix();
     CVector vecAnimPos;

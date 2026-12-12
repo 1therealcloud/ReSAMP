@@ -43,7 +43,6 @@ public:
     void SetFrequency(uint32 frequency);
     void SetOriginalFrequency(uint32 frequency);
     virtual void SetFrequencyScalingFactor(float fScalingFactor);
-    uint32 GetFlags();
     // whether the sound goes to the reverb, EAX's source room. SetReverbAndDepth's reverb is the mixer's own
     void UpdateEnvironmentWithSoundType(bool bReverb);
     // the buffer's band pass and reverb send (CAESoundBuffer::SetFilter)

@@ -72,9 +72,6 @@ public:
     static uint16 TotalNumberOfZoneInfos;
     static CZone MapZoneArray[MAX_MAP_ZONES];
     static uint16 TotalNumberOfMapZones;
-
-private:
-public:
     static eLevelName GetLevelPlayerIsIn()
     {
         return m_CurrLevel;
@@ -86,11 +83,7 @@ public:
     static void CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
                            char* pTextLabel);
     static void AssignZoneInfoForThisZone(uint16 NewZoneIndex);
-    static void PostZoneCreation();
     static bool PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
     static eLevelName GetLevelFromPosition(const CVector* pPoint);
     static CZone* FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly);
-    static bool Save();
-    static bool Load();
-    static float PickZoneToAttack();
 };

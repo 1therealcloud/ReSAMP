@@ -95,7 +95,6 @@ class CVehicleThreats
 public:
     CVehicleThreats();
     ~CVehicleThreats() {}
-    void Add(const int);
     bool IsThreat(const CVehicle&) const
     {
         return false;
@@ -108,9 +107,6 @@ public:
     CVehicleThreatScanner();
     ~CVehicleThreatScanner() {}
 };
-
-class CNearbyFireScanner
-{};
 
 class CEventScanner
 {
@@ -226,8 +222,6 @@ public:
         return MAX(m_fHearingRange, m_fSeeingRange);
     }
     void FlushIntelligence();
-    int CountTasks(SArray<CTask*>&) const;
-    int CountEvents() const;
     class CEntity** GetNearbyPeds()
     {
         return m_pedScanner.GetEntitiesInRange();
@@ -463,8 +457,6 @@ public:
     class CTaskSimpleThrowProjectile* GetTaskThrow() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
-    void ActivateEffectScanner();
-    void DeActivateEffectScanner();
     class CTaskSimpleDuck* GetTaskDuck(bool bSecondaryVersionOnly) const;
     static bool AreFriends(const CPed& ped1, const CPed& ped2);
     void ProcessAfterProcCol();
@@ -473,8 +465,6 @@ public:
 private:
     static const uint32 ms_iNumCollisionFramesTolerance;
     static const float ms_iStaticCountColPosToleranceSqr;
-
-private:
     void ProcessStaticCounter();
 
 public:

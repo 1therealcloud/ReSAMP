@@ -9,14 +9,8 @@
 
 class CMemoryMgr
 {
-    static uint32 m_minLargeAllocation;
-    static uint32 m_largeAllocation;
-    static int32 m_idCapture;
-    static bool m_bMallocHintDebugging;
 
 public:
-    static void Init();
-    static void Shutdown();
     static void* Malloc(size_t size, uint32);
     static void* Calloc(size_t numObj, size_t sizeObj, uint32);
     static void* Realloc(void* pMem, size_t size, uint32);
@@ -24,17 +18,9 @@ public:
     static void Free(void* pMem);
     static void FreeAlign(void* pMem);
     static void InitScratchPad();
-    static void LockScratchPad();
-    static void ReleaseScratchPad();
     static void* MoveMemory(void* pMem);
     static void* MoveMemory(void* pMem, void** pMemAlign, int32 align);
     static void SetRestrictMemoryMove(bool bRestrict);
-    static void InitAllocationCapture(uint32);
-    static uint32 CaptureAllocation();
     static uint32 GetLargestFreeBlock();
     static uint32 GetSizeOfHoles();
-    static void CaptureFreeOfMemoryWithoutId(int32);
-    static int32 GetCaptureId();
-    static void ReleaseFreeCapture();
-    static void EnableMallocHintDebugging(bool);
 };

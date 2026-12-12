@@ -114,8 +114,6 @@ public:
     bool Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
     void Reset();
-    static bool Save();
-    static bool Load();
     void StartRadio(int8 Station, int8 BassSetting, float BassFactor, bool bSkipTrack);
     void StartRadio(tVehicleAudioSettings* pSettings);
     void StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop);

@@ -674,7 +674,6 @@ CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* pPed)
 
 const float CTaskComplexFollowPointRoute::ms_fTargetRadius = 0.5f;
 const float CTaskComplexFollowPointRoute::ms_fSlowDownDistance = 5.0f;
-CPointRoute CTaskComplexFollowPointRoute::ms_pointRoute;
 
 CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(const int iMoveState, const CPointRoute& route, const int iMode, const float fTargetRadius,
                                                            const float fSlowDownDistance, const bool bMustOvershootTarget, const bool bUseBlending,

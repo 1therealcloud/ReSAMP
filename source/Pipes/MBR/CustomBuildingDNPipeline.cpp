@@ -18,7 +18,6 @@
 
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
-rw::bool32 CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
 rwpipe::ObjPipeline* CCustomBuildingDNPipeline::ObjPipeline;
 uint32 CCustomBuildingDNPipeline::m_AtmDNWorkingIndex;
 rw::bool32 CCustomBuildingDNPipeline::m_bCameraChange;

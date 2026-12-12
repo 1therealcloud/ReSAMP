@@ -88,8 +88,6 @@ void CPed::RemoveBodyPart(int32 index, int8 dirn)
     }
 }
 
-void CPed::SpawnFlyingComponent(int32 index, int8 dirn) {}
-
 void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 {
     CAnimBlendAssociation* pAnim;

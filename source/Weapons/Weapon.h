@@ -87,7 +87,6 @@ public:
     void Shutdown();
     void Reload(CPed* pOwnerPed);
     bool IsTypeMelee() const;
-    void SetWeaponState(eWeaponState);
     bool HasWeaponAmmoToBeUsed();
     void StopWeaponEffect();
     void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
@@ -114,8 +113,6 @@ public:
     {
         return m_eState;
     }
-    void SetWeaponType(eWeaponType);
-    static bool WeaponGroupDontCreatePickUpsWithoutAmmo(int32);
     void SetWeaponAmmoInClip(int32 nAmmoInClip)
     {
         m_nAmmoInClip = nAmmoInClip;
@@ -132,8 +129,6 @@ public:
     {
         return m_nAmmoTotal;
     }
-    void SetTimer(uint32);
-    uint32 GetTimer();
     bool GetFirstPersonWeaponMode()
     {
         return m_bFirstPersonWeaponModeSelected;

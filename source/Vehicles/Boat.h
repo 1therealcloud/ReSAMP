@@ -58,7 +58,6 @@ public:
     float m_fWakePtCounters[NUM_BOAT_WAKE_POINTS];   // 0x748
     uint8 m_fWakeBoatSpeed[NUM_BOAT_WAKE_POINTS];    // 0x7c8
     static CBoat* apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
-    static float MAX_WAKE_LENGTH;
     static float MIN_WAKE_INTERVAL;
     static float WAKE_LIFETIME;
     CBoat(int, uint8);

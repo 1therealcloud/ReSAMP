@@ -2841,10 +2841,6 @@ void CCamera::ProcessWideScreenOn()
 
 void CCamera::RenderMotionBlur()
 {
-    if (m_BlurType != 0)
-    {
-        CMBlur::MotionBlurRender(m_pRwCamera, m_BlurRed, m_BlurGreen, m_BlurBlue, m_motionBlur, m_BlurType, m_imotionBlurAddAlpha);
-    }
 }
 
 void CCamera::Restore()
@@ -9947,10 +9943,6 @@ void CCamera::CamControl()
 
     if (m_bLookingAtPlayer == true)
     {
-        if (Cams[ActiveCam].Mode != ReqMode)
-        {
-        }
-
         if ((ReqMode == CCam::MODE_TOPDOWN) || (ReqMode == CCam::MODE_1STPERSON) || (ReqMode == CCam::MODE_TOP_DOWN_PED))
         {
             NeedToDoAJumpCutForGameCam = true;

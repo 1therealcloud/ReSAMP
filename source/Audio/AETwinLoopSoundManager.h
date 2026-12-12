@@ -36,22 +36,12 @@ public:
                     int16 StartPercentSecond);
     void StopSound();
     void StopSoundAndForget();
-    int16 GetFirstSoundID();
-    int16 GetSecondSoundID();
-    int16 GetBankSlotID();
     bool GetCurrentlyInUse()
     {
         return m_bCurrentlyInUse;
     }
-    void SetCurrentlyInUse(bool);
     void SetEmittedVolume(float ev);
     float GetEmittedVolume();
-    void SetRollOffFactor(float);
-    void SetPosition(CVector);
-    void SetDoppler(float);
-    void SetRelativeFrequency(float);
-    void SetEnvironment(uint16);
-    void SetIndividualEnvironment(uint16, bool);
     virtual void UpdateParameters(CAESound* pSound, int16 PlayPosition);
     void PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency, float RollOffFactor, float Doppler, uint16 Environment);
     void UpdateTwinLoopSound(CVector Position, float Volume, float RelativeFrequency);

@@ -75,15 +75,6 @@
 #include <stdio.h>
 #include <string.h>
 
-class CWeapon_
-{
-public:
-};
-class CWorldPeds
-{
-public:
-};
-
 #include "../Animation/RpAnimBlend.h"
 #include "../Network/netgame.h"        // sa-mp
 #include "../Objects/ObjectMaterial.h" // sa-mp
@@ -186,8 +177,6 @@ const FrameTimings& GetFrameTimings()
 
 void DoRWStuffEndOfFrame()
 {
-    CDebug::DebugDisplayTextBuffer();
-
     FlushObrsPrintfs();
 
     Scene.camera->endUpdate();
@@ -396,8 +385,6 @@ void RenderEffects()
     CRopes::Render();
 
     CGlass::Render();
-
-    CMovingThings::Render();
 
     CVisibilityPlugins::RenderReallyDrawLastObjects();
 

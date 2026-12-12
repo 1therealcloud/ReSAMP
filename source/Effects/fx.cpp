@@ -39,7 +39,6 @@ bool Fx_c::Init()
     g_fxMan.SetWindData(&CWeather::WindDir, &CWeather::Wind);
 
     InitStaticSystems();
-    InitEntitySystems();
 
     m_randomizer = 0;
 
@@ -970,8 +969,6 @@ FxQuality_e Fx_c::GetFxQuality()
 {
     return m_fxQuality;
 }
-
-void Fx_c::InitEntitySystems() {}
 
 void Fx_c::ExitEntitySystems()
 {

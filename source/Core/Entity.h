@@ -273,7 +273,6 @@ public:
     {
         return m_nFlags.bHasHitWall;
     }
-    bool GetIsBackfaceCulled() const;
     void SetIsUnimportantStream(bool bUnimportantStream)
     {
         m_nFlags.bUnimportantStream = bUnimportantStream;
@@ -358,7 +357,6 @@ public:
         return (GetAreaCode() == area || GetAreaCode() == AREA_CODE_ALL) ? true : false;
     }
     bool IsVisible();
-    bool IsVisibleComplex();
     virtual void ProcessControl() {}
     virtual void ProcessCollision() {}
     virtual void ProcessShift() {}

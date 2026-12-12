@@ -85,8 +85,6 @@ void CExplosion::ClearAllExplosions()
     }
 }
 
-void CExplosion::Shutdown() {}
-
 void CExplosion::RemoveAllExplosionsInArea(CVector Centre, float Radius)
 {
     int32 i;

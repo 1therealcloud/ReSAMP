@@ -69,16 +69,10 @@ public:
     static CClumpModelInfo* AddClumpModel(int32 index);
     static CVehicleModelInfo* AddVehicleModel(int32 index);
     static CPedModelInfo* AddPedModel(int32 index);
-    static void ConstructMloClumps();
     static void SetModelInfo(int32 index, CBaseModelInfo* pModelInfo)
     {
         ms_modelInfoPtrs[index] = pModelInfo;
     }
-
-private:
-    static void RemoveModelInfo(int32);
-
-public:
     static bool IsBoatModel(int32 index);
     static void ShutDown();
     static CColModel& GetColModel(int32 i)

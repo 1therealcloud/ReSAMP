@@ -180,8 +180,6 @@ int32 Interior_c::Shop_GetRandomUnitType()
     }
 }
 
-void Interior_c::Shop_FurnishCeiling() {}
-
 void Interior_c::Shop_FurnishEdges()
 {
     int32 left = 0;
@@ -326,5 +324,4 @@ void Interior_c::FurnishShop(int32 subType)
     Shop_PlaceFixedUnits();
     Shop_FurnishEdges();
     Shop_FurnishAisles();
-    Shop_FurnishCeiling();
 }

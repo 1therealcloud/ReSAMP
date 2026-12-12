@@ -8,14 +8,13 @@
 class CEntity;
 
 // the special effects' arrays: the bullet traces, the motion blur streaks and each streak's points, the user's 3d
-// markers and direction arrows (the script's), the 3d markers, the checkpoints and CLightFxs's lights
+// markers and direction arrows (the script's), the 3d markers and the checkpoints
 #define MAX_NUM_BULLET_TRACES 16
 #define MAX_NUM_MOTIONBLUR_STREAKS 4
 #define MOTIONBLUR_STREAK_POINTS 3
 #define MAX_NUM_DIRECTION_ARROWS 5
 #define MAX_NUM_3DMARKERS 32
 #define MAX_NUM_CHECKPOINTS 32
-#define MAX_NUM_LIGHTFXS 32
 // the m_nType of a free 3d marker and of a free checkpoint
 #define MARKER3D_FREE 257
 #define CHECKPOINT_FREE 257
@@ -309,45 +308,12 @@ public:
     static CCheckpoint m_aCheckPtArray[MAX_NUM_CHECKPOINTS];
     static int32 NumActiveCPts;
     static void Init();
-    static void Shutdown();
     static void Update();
     static void SetHeading(uint32 nIdentifier, float fHeading);
     static void Render();
     static CCheckpoint* PlaceMarker(uint32 nIdentifier, uint16 nType, CVector& vecPosition, CVector& pointDir, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
                                     float fPulseFrac, int16 nRotRate);
     static void DeleteCP(uint32 nIdentifier, uint16 nType);
-};
-
-class CLightFx
-{
-public:
-    CVector Coors;
-    CVector Up;
-    CVector Side;
-    CVector Front;
-    float DistToCam;
-    uint8 Red;
-    uint8 Green;
-    uint8 Blue;
-    uint8 Alpha;
-    float intensityMin;
-    float intensityMax;
-    float sizeXMin;
-    float sizeXMax;
-    float sizeYMin;
-    float sizeYMax;
-    void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, uint8, uint8, uint8, uint8, uint8, uint8, uint8, uint8, uint8, uint8,
-                  uint8, uint8, uint8, uint8, uint8, uint8);
-};
-
-// data members only
-class CLightFxs
-{
-public:
-    static CLightFx m_aLightFxArray[MAX_NUM_LIGHTFXS];
-    // unread
-    static int32 NumActiveLightFxs;
-    static rw::Raster* backBufferRas;
 };
 
 class CSpecialFX
@@ -373,7 +339,6 @@ public:
 
     static rw::Raster* pBuffer;
     static rw::Raster* pZBuffer;
-    static rw::Raster* reflBuffer[2];
     static float MirrorV;
     static CVector MirrorNormal;
     static int32 TypeOfMirror;

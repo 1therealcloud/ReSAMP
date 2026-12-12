@@ -96,27 +96,6 @@ public:
     static CEventPool* ms_pEventPool;
     static CPointRoutePool* ms_pPointRoutePool;
     static CPedIntelligencePool* ms_pPedIntelligencePool;
-    // saves only the ped and object pools, and stops if the peds fail
-    static bool Save()
-    {
-        if (!SavePedPool())
-            return false;
-        return SaveObjectPool();
-    }
-    static bool Load()
-    {
-        if (!LoadPedPool())
-            return false;
-        return LoadObjectPool();
-    }
-    static bool SavePedPool();
-    static bool LoadPedPool();
-    static bool SaveVehiclePool();
-    static bool LoadVehiclePool();
-    static bool SaveObjectPool();
-    static bool LoadObjectPool();
-    static bool SavePedTasks();
-    static bool LoadPedTasks();
     static void MakeSureSlotInObjectPoolIsEmpty(int32 Slot);
     static void Initialise();
     static void ShutDown();

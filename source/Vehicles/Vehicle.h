@@ -467,8 +467,6 @@ public:
         return false;
     }
     virtual float FindWheelWidth(bool bRear);
-    // declared but never defined
-    static CEntity* GetTappedGasTankVehicle();
     void SetupRender();
     void ResetAfterRender();
     bool CanBeDeleted() const;
@@ -510,7 +508,6 @@ public:
     {
         return m_nCurrentGear;
     }
-    bool ClutchDisengaged() const;
     void SetSteerAngle(float fAngle)
     {
         m_fSteerAngle = fAngle;
@@ -690,8 +687,6 @@ public:
     void FireFixedMachineGuns();
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(rw::Atomic* pAtomic, int32 nAlpha);
-    // declared but never defined
-    static void HeliDustGenerate(CEntity*, float, float, int32);
     void ChangeLawEnforcerState(bool NewState);
     bool IsLawEnforcementVehicle() const;
     void SetCanBeDamaged(bool DamageFlag)

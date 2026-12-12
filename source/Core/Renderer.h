@@ -75,8 +75,6 @@ protected:
     static CullStats ms_cullStats;
     // off the screen or behind an occluder, counted
     static bool IsEntityCulled(CEntity* pEntity);
-
-protected:
     static bool ms_bInTheSky;
     static CEntity* m_pFirstPersonVehicle;
     static float ms_lowLodDistScale;
@@ -96,8 +94,6 @@ public:
     {
         return ms_lowLodDistScale;
     }
-    static void Init();
-    static void Shutdown();
     static void ConstructRenderList();
     static void PreRender();
     static void RenderRoads();

@@ -240,7 +240,6 @@ public:
     static void Initialise();
     static CPad* GetPad(int32 nPadNumber);
     static void UpdatePads();
-    static void StopPadsShaking();
     static void SetMapPadOneToPadTwo(bool OnOrOff)
     {
         m_bMapPadOneToPadTwo = OnOrOff;
@@ -253,11 +252,9 @@ public:
     {
         return m_bMapPadOneToPadTwo;
     }
-    void StopShaking(int16 PadNum);
     void SetDrunkInputDelay(int32 FrameDelay);
     void StartShake(int16 Duration, uint8 Frequency, uint32 DelayAfterThisOne);
     void StartShake_Distance(int16 Duration, uint8 Frequency, float X, float Y, float Z);
-    void ProcessPCSpecificStuff();
     int16 GetLeftStickX()
     {
         return NewState.LeftStickX;
@@ -326,7 +323,6 @@ public:
     {
         return NewState.LeftShoulder1 && !OldState.LeftShoulder1;
     }
-    bool LeftShoulder1JustUp();
     bool LeftShoulder2JustDown()
     {
         return NewState.LeftShoulder2 && !OldState.LeftShoulder2;
@@ -395,21 +391,14 @@ public:
     {
         return NewState.ShockButtonL && !OldState.ShockButtonL;
     }
-    bool ShockButtonLJustUp();
     bool GetPedWalk()
     {
         return NewState.m_bPedWalk ? true : false;
     }
-    bool PedWalkJustDown();
-    bool GetRadioTrackSkip();
-    bool RadioTrackSkipJustDown();
     bool GetVehicleMouseLook()
     {
         return NewState.m_bVehicleMouseLook ? true : false;
     }
-    bool VehicleMouseLookJustDown();
-    uint32 GetButtonJustDown();
-    uint32 GetButtonJustUp();
     void ClearMouseHistory();
     int16 AimWeaponLeftRight(CPed* pPed);
     int16 AimWeaponUpDown(CPed* pPed);
@@ -436,7 +425,6 @@ public:
     bool ExitVehicleJustDown();
     int8 GetMeleeAttack(bool bAllAttacks = false);
     int8 MeleeAttackJustDown(bool bAllAttacks = false);
-    bool GetStoppie();
     static bool bInvertLook4Pad;
     CControllerState ReconcileTwoControllersInput(const CControllerState& From1rstController, const CControllerState& From2ndController);
     void Update(int16 PadNum);
@@ -451,9 +439,6 @@ public:
     {
         return NewState.ShockButtonR && !OldState.ShockButtonR;
     }
-    bool ShockButtonRJustUp();
-    bool ChatIndicatedJustUp();
-    bool ChatIndicatedJustDown();
     void UpdateMouse();
     int32 GetWeapon(CPlayerPed* pPed);
     bool WeaponJustDown(CPlayerPed* pPed);
@@ -522,10 +507,6 @@ public:
     {
         return NewKeyState.kRIGHT && !OldKeyState.kRIGHT;
     }
-    bool GetLeftArrowJustUp();
-    bool GetRightArrowJustUp();
-    // Frontend_PC.cpp, its only user, defines it
-    bool GetLeftArrow();
     static int32* EditCodesForControls(int32* pRwKeyCode, int32 MaxCodeLength);
     bool DPadLeftDown()
     {
@@ -543,8 +524,6 @@ public:
     {
         return NewMouseControllerState.m_bLeftButton;
     }
-    bool GetFirstXButtonMouseButtonOn();
-    bool GetSecondXButtonMouseButtonOn();
     bool GetMsWheelBackward()
     {
         return NewMouseControllerState.m_bWheelMovedDown;
@@ -605,8 +584,6 @@ public:
     {
         DisablePlayerControls &= ~DISABLE_CONTROLS_CAMERA;
     }
-    void DisableControlsCranes();
-    void EnableControlsCranes();
     void DisableControlsGarages()
     {
         DisablePlayerControls |= DISABLE_CONTROLS_GARAGES;
@@ -623,8 +600,6 @@ public:
     {
         DisablePlayerControls &= ~DISABLE_CONTROLS_PED_CODE;
     }
-    void DisableControlsFadeOut();
-    void EnableControlsFadeOut();
     void DisableControlsScript()
     {
         DisablePlayerControls |= DISABLE_CONTROLS_SCRIPT;

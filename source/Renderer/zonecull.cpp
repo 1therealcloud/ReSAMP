@@ -8,7 +8,6 @@
 #include "../Vehicles/handlingMgr.h"
 
 bool CCullZones::bMilitaryZonesDisabled;
-bool CCullZones::bRenderCullzones;
 int32 CCullZones::NumAttributeZones;
 int32 CCullZones::NumMirrorAttributeZones;
 int32 CCullZones::NumTunnelAttributeZones;

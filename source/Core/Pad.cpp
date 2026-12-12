@@ -402,8 +402,6 @@ void CPad::StartShake_Distance(int16 Duration, uint8 Frequency, float X, float Y
     }
 }
 
-void CPad::StopShaking(int16 PadNum) {}
-
 CPad* CPad::GetPad(int32 nPadNumber)
 {
     return &Pads[nPadNumber];
@@ -1595,8 +1593,6 @@ void CPad::Update(int16 PadNum)
     if (JustOutOfFrontEnd)
         JustOutOfFrontEnd--;
 }
-
-void CPad::StopPadsShaking() {}
 
 CPad::CPad()
 {

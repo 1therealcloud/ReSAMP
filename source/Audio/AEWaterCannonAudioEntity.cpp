@@ -38,8 +38,6 @@ void CAEWaterCannonAudioEntity::Terminate()
         UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, AE_VOLUME_SILENT, m_vSplashPosition, 1.0f);
 }
 
-void CAEWaterCannonAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition) {}
-
 void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     int16 i;

@@ -10,7 +10,6 @@ class CEntity;
 class CGarage;
 class CObject;
 class CPed;
-class CPtrList; // FindDoorsEntitiesSectorList's parameter
 class CVector;
 class CVehicle;
 
@@ -210,8 +209,6 @@ public:
     void ThrowCarsNearDoorOutOfGarage(CVehicle* pException);
     static void BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount);
     float CalcDistToGarageRectangleSquared(float X, float Y);
-    void FindDoorsEntities();
-    void FindDoorsEntitiesSectorList(CPtrList&, bool);
     void TidyUpGarage();
     void TidyUpGarageClose();
     void PlayerArrestedOrDied();
@@ -255,8 +252,6 @@ public:
     uint32 TimeOfNextEvent;
     char Name[GARAGE_NAME_SIZE];
     uint8 OriginalType;
-    void CopyGarageIntoSaveGarage(CGarage* pGarage);
-    void CopyGarageOutOfSaveGarage(CGarage* pGarage);
 };
 
 class CGarages

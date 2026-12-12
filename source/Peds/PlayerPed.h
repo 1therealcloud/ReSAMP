@@ -38,23 +38,17 @@ public:
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
-    void SetNearbyPedsToInteractWithPlayer();
-    uint32 GetCollectedBusFare();
-    void ResetCollectedBusFare();
     bool HandleSprintEnergy(bool bSprint, float fRate);
     float ControlButtonSprint(eSprintType nSprintType);
     float GetButtonSprintResults(eSprintType nSprintType);
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
-    void PlayerControlRocketLauncher(CPad*);
-    void PlayIdleAnimations(CPad*);
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector* pvecTarget);
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
     void ProcessWeaponSwitch(CPad* pPad);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
-    void ProcessPlayerWeapon(CPad* pPad);
     float GetWeaponRadiusOnScreen();
     void Compute3rdPersonMouseTarget(bool bUseCrosshair);
     void DrawTriangleForMouseRecruitPed() const;
@@ -67,5 +61,4 @@ public:
     {
         m_pPlayerData->bCanBeDamaged = DmgeFlag;
     }
-    void DebugMarkVisiblePeds();
 };

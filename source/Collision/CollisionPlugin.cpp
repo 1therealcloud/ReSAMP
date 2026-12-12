@@ -53,8 +53,6 @@ enum
 
 static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
-    CMemoryMgr::LockScratchPad();
-
     uint8* pBuffer = (uint8*)PC_Scratch;
     pStream->read8(pBuffer, len);
 
@@ -102,8 +100,6 @@ static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void
 
     gpCollisionModelInfo->SetColModel(pColModel, true);
     gpCollisionModelInfo->SetCollisionWasStreamedWithModel(true);
-
-    CMemoryMgr::ReleaseScratchPad();
 
     return pStream;
 }

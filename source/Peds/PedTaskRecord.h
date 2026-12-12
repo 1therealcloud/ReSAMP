@@ -54,6 +54,4 @@ public:
     static int GetStatus(const CPed* pPed, const int iCommandType);
     static int GetStatus(const CPed* pPed);
     static CPedScriptedTaskRecordData* GetRecordAssociatedWithEvent(CEventScriptCommand* p);
-    static void Save();
-    static void Load();
 };

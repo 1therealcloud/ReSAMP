@@ -48,7 +48,6 @@ public:
     int GetTrackLengthMs();
     int GetActiveTrackID();
     int GetPlayingTrackID();
-    bool IsUserTrack();
 
 private:
     void Service();

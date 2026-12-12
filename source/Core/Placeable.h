@@ -25,7 +25,6 @@ public:
         m_translate.y = y;
         m_translate.z = z;
     }
-    void SetTranslate(const CVector&);
     CVector& GetTranslate()
     {
         return m_translate;
@@ -34,9 +33,6 @@ public:
     {
         return m_heading;
     }
-    // declared only: nothing uses it (nor CPlaceable's GetReverseHeading and SetPitch, CMatrixLinkList's
-    // GetFirstInList1, GetFirstInList2 and GetLastInList2)
-    float GetReverseHeading() const;
     void SetHeading(float heading)
     {
         m_heading = heading;
@@ -135,7 +131,6 @@ public:
     {
         SetPosition(vec.x, vec.y, vec.z);
     }
-    float GetReverseHeading() const;
     void SetHeading(float new_heading)
     {
         if (m_pMat)
@@ -143,7 +138,6 @@ public:
         else
             m_transform.SetHeading(new_heading);
     }
-    void SetPitch(float);
     // const callers read the matrix without allocating one
     const CMatrix& GetMatrix() const
     {
@@ -250,11 +244,8 @@ public:
     CMatrixLink* AddToList2();
     void MoveToFreeList(CMatrixLink* pLink);
     void MoveToList2(CMatrixLink* pLink);
-    CMatrixLink* GetFirstInList1();
     CMatrixLink* GetLastInList1()
     {
         return &m_lastLink1;
     }
-    CMatrixLink* GetFirstInList2();
-    CMatrixLink* GetLastInList2();
 };

@@ -104,7 +104,6 @@ public:
     {
         return m_alpha;
     }
-    uint16 GetFlags();
     uint32 GetHasBeenPreRendered()
     {
         return m_flags & MI_HAS_BEEN_PRERENDERED;

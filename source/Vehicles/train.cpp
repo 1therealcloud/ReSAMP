@@ -311,8 +311,6 @@ void CTrain::Shutdown()
     }
 }
 
-void CTrain::UpdateTrains() {}
-
 float CTrain::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 {
     float f = 0.0f;

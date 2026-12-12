@@ -137,7 +137,6 @@ void CGameLogic::Update()
                 SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
                 TheCamera.ResetCamShakeForce();
                 TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
-                CPad::GetPad(0)->StopShaking(0);
 
                 CReferences::RemoveReferencesToPlayer();
 
@@ -158,7 +157,6 @@ void CGameLogic::SortOutStreamingAndMemory(const CVector& posn, float heading)
     ((rw::Camera*)TheCamera)->setFarPlane(farClip);
     CStreaming::FlushRequestList();
     // sa-mp: no DeleteRwObjectsAfterDeath, it would drop the server's objects
-    CStreaming::RemoveUnusedModelsInLoadedList();
     CGame::DrasticTidyUpMemory(true);
     CStreaming::LoadSceneCollision(posn);
     CRenderer::RequestObjectsInDirection(posn, heading, STRFLAG_LOADSCENE);

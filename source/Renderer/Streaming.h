@@ -211,7 +211,6 @@ public:
     static void RequestModel(int32 index, int32 flags);
     static void RemoveModel(int32 index);
     static void RemoveAllUnusedModels();
-    static void RemoveUnusedModelsInLoadedList();
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
     static void LoadRequestedModels();
     static void FlushChannels();
@@ -223,8 +222,6 @@ public:
     static void RequestSpecialModel(int32 index, const char* pName, int32 flags);
     static void RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags);
     static void MakeSpaceFor(int32 bytes);
-    static void ImGonnaUseStreamingMemory();
-    static void IHaveUsedStreamingMemory();
     static void RequestBigBuildings(const CVector& posn);
     static void RemoveBuildingsNotInArea(int32 area);
     static void RequestModelStream(int32 ch);
@@ -309,8 +306,6 @@ public:
     {
         return ms_debugStats;
     }
-    static bool Save();
-    static bool Load();
     static uint32 ms_memoryAvailable;
     static void LoadCdDirectory();
     static void LoadCdDirectory(const char* pDirName, int32 imgIndex);
@@ -341,8 +336,6 @@ public:
 
 private:
     static uint32 ms_imageOffsets[6];
-    static uint32 ms_imageSizes[6];
-    static uint32 ms_interiorImageOffsets[2];
     static uint32 ms_imageSize;
     static uint32 ms_lastImageRead;
     static CStreamingInfo* ms_pStartLoadedList;

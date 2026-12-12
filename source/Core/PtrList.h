@@ -57,7 +57,6 @@ public:
     CPtrNodeDoubleLink(void* pVoid) : CPtrNode(pVoid) {}
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
-    const CPtrNode* GetPreviousPtr() const;
     void Add(CPtrListDoubleLink& list);
     void Remove(CPtrListDoubleLink& list); // these two are defined after the lists
 };
@@ -92,7 +91,6 @@ public:
     {
         return (CPtrNodeSingleLink*)m_pHead;
     }
-    void SetHeadPtr(CPtrNodeSingleLink*);
     CPtrNodeSingleLink* Add(void* pPtr);
     void Remove(void* pPtr); // these two are defined after the lists, ahead of the nodes' functions
 };
@@ -109,7 +107,6 @@ public:
     {
         return (CPtrNodeDoubleLink*)m_pHead;
     }
-    void SetHeadPtr(CPtrNodeDoubleLink*);
     CPtrNodeDoubleLink* Add(void* pPtr);
     void Remove(void* pPtr); // these two are defined after the lists, ahead of the nodes' functions
 };

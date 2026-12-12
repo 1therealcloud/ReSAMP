@@ -895,8 +895,6 @@ void CTaskSimpleInAir::DeleteInAirAnimCB(CAnimBlendAssociation* pAnim, void* pDa
     }
 }
 
-void CTaskSimpleInAir::ApplyRollAndPitch(CPed* pPed) {}
-
 CTaskSimpleLand::CTaskSimpleLand(const AnimationId anim) : CTaskSimple(), m_pAnim(NULL), m_animID(anim), m_bIsFinished(false), m_bFirstTime(true)
 {
     m_bDontPlayAnim = (anim == -1);
@@ -2575,8 +2573,6 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* pPed)
         }
         else if (pPed->IsPlayer())
             ProcessControlInput((CPlayerPed*)pPed);
-        else
-            ProcessControlAI(pPed);
 
         ProcessThrust(pPed);
 
@@ -2763,8 +2759,6 @@ void CTaskSimpleJetPack::DropJetPack(CPed* pPed)
     m_nThrustFwd = 0;
     m_fThrustStrafe = 0.0f;
 }
-
-void CTaskSimpleJetPack::ProcessControlAI(CPed* pPed) {}
 
 void CTaskSimpleJetPack::ProcessThrust(CPed* pPed)
 {

@@ -198,9 +198,6 @@ public:
     void Initialise(CEntity* pVehicle);
     void Terminate();
     void Service();
-    uint8 GetAudioGear();
-    int16 GetPlayerEngineBank();
-    int16 GetACPlayPositionWhenStopped();
     uint32 GetTimeACStopped()
     {
         return m_TimeACStopped;

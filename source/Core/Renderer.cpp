@@ -93,10 +93,6 @@ static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];
 static int32 s_nNoOfDeferredPeds;
 
-void CRenderer::Init() {}
-
-void CRenderer::Shutdown() {}
-
 void CRenderer::ConstructRenderList()
 {
     int32 TunnelAttrFlags = CCullZones::FindTunnelAttributesForCoors(TheCamera.GetPosition());
@@ -199,7 +195,6 @@ void CRenderer::PreRender()
         }
     }
 
-    CHeli::SpecialHeliPreRender();
     CShadows::RenderExtraPlayerShadows();
 }
 

@@ -36,7 +36,6 @@ public:
     {
         return m_ID;
     }
-    void SetStartOffset(unsigned long);
 
     // IUnknown's reference count, kept without the interface
     unsigned long AddRef();

@@ -104,7 +104,6 @@ public:
 
 private:
     bool Load(const char* filename, s_native fileId, int32 version);
-    void Unload();
     int32 Update(float deltaTime);
     void Render(rw::Camera* camPtr, float brightness, bool doHeatHaze);
     bool FreePrtFromSystem(FxSystem_c* pFxSys);

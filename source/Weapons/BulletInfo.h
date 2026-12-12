@@ -22,7 +22,6 @@ public:
     CVector m_vecVelocity;
     int16 m_nBulletDamage;
     static void Initialise();
-    static void Shutdown();
     static void Update();
     static bool AddBullet(CEntity* pEntBulletOwner, eWeaponType BulletType, CVector vecInitialPosition, CVector vecInitialVelocity);
 };

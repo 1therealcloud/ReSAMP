@@ -147,7 +147,6 @@ rw::Matrix* CGame::m_pWorkingMatrix2 = NULL;
 
 bool CGame::InitialiseOnceBeforeRW()
 {
-    CMemoryMgr::Init();
     CLocalisation::Initialise();
     CFileMgr::Initialise();
     CdStreamInit(GAME_NUM_CD_STREAM_CHANNELS);
@@ -231,7 +230,6 @@ void CGame::Process()
 
     if (TIMER_NOT_PAUSED)
     {
-        CSprite2d::SetRecipNearClip();
         CSprite2d::InitPerFrame();
         CFont::InitPerFrame();
 
@@ -243,11 +241,7 @@ void CGame::Process()
         CScriptWorld::Process();
         CCarMod::Update();
 
-        CCollision::Update();
-
         ThePaths.UpdateStreaming(false);
-
-        CTrain::UpdateTrains();
 
         CHeli::UpdateHelis();
 
@@ -384,7 +378,6 @@ bool CGame::Shutdown()
     ShutdownStencilShadows();
 
     CPlantMgr::Shutdown();
-    CGrassRenderer::Shutdown();
 
     CRopes::Shutdown();
 
@@ -410,7 +403,6 @@ bool CGame::Shutdown()
         CWorld::Players[C].Clear();
     }
 
-    CRenderer::Shutdown();
     CWorld::ShutDown();
 
     CEntryExitManager::Shutdown();
@@ -424,7 +416,6 @@ bool CGame::Shutdown()
 
     CModelInfo::ShutDown();
     CAnimManager::Shutdown();
-    CVehicleModelInfo::DeleteVehicleColourTextures();
     CVehicleModelInfo::ShutdownEnvironmentMaps();
     CRadar::Shutdown();
     CStreaming::Shutdown();
@@ -439,7 +430,6 @@ bool CGame::Shutdown()
     CCoronas::Shutdown();
     CSkidmarks::Shutdown();
     CWeaponEffects::Shutdown();
-    CTimeCycle::Shutdown();
 
     CPools::ShutDown();
 
@@ -691,7 +681,6 @@ bool CGame::Init2(const char* pDatFile)
 {
     LoadingScreen("Loading the Game", "Add Particles", NULL);
 
-    CTheZones::PostZoneCreation();
     CEntryExitManager::PostEntryExitsCreation();
 
     for (int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
@@ -725,8 +714,6 @@ bool CGame::Init2(const char* pDatFile)
 
     LoadingScreen("Loading the Game", "Ped Init", NULL);
     CPed::Initialise();
-
-    CRenderer::Init();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
     CRadar::Initialise();

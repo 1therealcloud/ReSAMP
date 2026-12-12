@@ -34,7 +34,6 @@ public:
     }
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
-    CSector* GetSectorPtr();
     CRepeatSector* GetRepeatSectorPtr()
     {
         return m_pSector.m_pRepeatSector;
@@ -47,7 +46,6 @@ public:
     {
         return m_pNode;
     }
-    void SetSectorPtr(CSector*);
     void SetSectorPtr(CRepeatSector* pSector)
     {
         m_pSector.m_pRepeatSector = pSector;
@@ -56,7 +54,6 @@ public:
     {
         m_pList = pList;
     }
-    CEntryInfoNode* GetPreviousPtr();
     CEntryInfoNode* GetNextPtr()
     {
         return m_pNext;

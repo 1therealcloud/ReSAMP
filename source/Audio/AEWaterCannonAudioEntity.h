@@ -40,10 +40,8 @@ public:
     {
         Terminate();
     }
-    static void StaticInitialise();
     void Initialise(CWaterCannon* pWaterCannon);
     void Terminate();
-    void AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition);
     virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void Service();
     void SetSplashInfo(CVector vPosition, float fStrength);

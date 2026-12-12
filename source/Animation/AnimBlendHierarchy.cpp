@@ -212,11 +212,3 @@ bool CAnimBlendHierarchy::MoveMemory()
 
     return bMoved;
 }
-
-void CAnimBlendHierarchy::Print()
-{
-    CAnimManager::UncompressAnimation(this);
-
-    for (int32 i = 0; i < m_NumSequences; i++)
-        m_pSequences[i].Print();
-}

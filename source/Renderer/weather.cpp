@@ -66,7 +66,6 @@ float CWeather::Rainbow;
 float CWeather::SunGlare;
 float CWeather::HeatHaze;
 float CWeather::HeatHazeFXControl;
-float CWeather::WaterFog;
 float CWeather::WaterFogFXControl = 0.0f;
 float CWeather::HeadLightsSpectrum;
 bool CWeather::LightningBurst;
@@ -78,9 +77,6 @@ uint32 CWeather::LightningFlashLastChange;
 int32 CWeather::LightningStartX;
 int32 CWeather::LightningStartY;
 int32 CWeather::CurrentRainParticleStrength;
-// unread
-CVector CWeather::TwisterPos[3];
-int32 CWeather::TwisterIndex = 0;
 float CWeather::Earthquake = 0.0f;
 int32 CWeather::StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
 bool CWeather::bScriptsForceRain;
@@ -582,20 +578,6 @@ void CWeather::Update()
     TrafficLightsBrightness = MAX(TrafficLightsBrightness, Rain);
 
     AddRain();
-
-    // bPlayerInAir is set when the player is climbing
-    bool bPlayerInAir = false;
-    if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest() &&
-        FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)
-        bPlayerInAir = true;
-
-    if ((IsSunny(NewWeatherType) || IsExtraSunny(NewWeatherType)) && CGame::currArea == AREA_MAIN_MAP)
-    {
-        if (!(CTimer::m_FrameCounter & 7) && bPlayerInAir)
-            FindPlayerPed();
-    }
-
-    AddHeatHaze();
 
     UpdateInTunnelness();
 
@@ -1205,8 +1187,6 @@ void CWeather::RenderRainStreaks()
     if (bRainEffects)
         RenderRainLitStreaks(MIN(CurrentRainParticleStrength / RAIN_LIT_FULL_STRENGTH, 1.0f));
 }
-
-void CWeather::AddHeatHaze() {}
 
 bool CWeather::ForecastWeather(int32 WeatherType, int32 HoursAhead)
 {

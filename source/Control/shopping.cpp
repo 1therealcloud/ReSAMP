@@ -28,7 +28,6 @@
 
 int32 CShopping::ms_numItemsInShop;
 char CShopping::ms_shopLoaded[24];
-int32 CShopping::ms_shopType;
 int32 CShopping::ms_numPrices;
 int32 CShopping::ms_priceSectionLoaded;
 uint32 CShopping::ms_shopContents[300];

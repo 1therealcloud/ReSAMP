@@ -74,7 +74,6 @@ public:
     void Render(int32 shadowNum, float ShadowStrength);
     rw::Frame* SetLightProperties(float Azimuth, float Elevation, bool bUpdateCamera);
     void DrawBorderAroundTexture(const rw::RGBA& borderColor);
-    rw::Sphere* GetClumpBoundingSphere();
     rw::Sphere* GetClumpWorldBoundingSphere()
     {
         return &m_ClumpWorldBoundingSphere;
@@ -101,8 +100,6 @@ public:
     CRealTimeShadow* m_pRealTimeShadows[MAX_NUM_REALTIME_SHADOWS];
     CShadowCamera m_IPCameraMB;
     CShadowCamera m_IPCameraGradient;
-
-public:
     CRealTimeShadowManager();
     ~CRealTimeShadowManager();
     void Init();

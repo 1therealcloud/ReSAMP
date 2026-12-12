@@ -88,9 +88,7 @@ public:
     static void HeatHazeFXInit();
     static void HeatHazeFX(float fIntensity, bool bAlphaMaskMode);
     static void Radiosity(int32 intensityLimit, int32 filterPasses, int32 renderPasses, int32 intensity);
-    static void SpeedFXUserFlag(bool);
     static void SetFilterMainColour(rw::Raster* pRaster, rw::RGBA colour);
-    static void FilterFX_SetConstantParametersForTimeCycle();
     static void Grain(int32 strengthMask, bool update);
     static void UnderWaterRipple(rw::RGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq);
     static void Update();
@@ -181,28 +179,4 @@ private:
     static float m_waterFreq;
     static float m_xoffset;
     static float m_yoffset;
-
-public:
-    // unused
-    static void HighlightGlow(int32, int32, int32, int32, bool);
-    static void MotionBlur(int32, float, rw::Texture*, float);
-    static void OutofFocus(int32, rw::Texture*, float, int32);
-    static void SetGrayScaleCLUTRaster256(rw::Texture*, int32, bool);
-    static void RainDropFilter();
-    static uint32 GetRasterInfo(rw::Raster*, int32&, int32&);
-    static uint32 GetZBufferRasterInfo(int32&);
-    static void InitDMAPkt();
-    static void SetUpVideoModeForEngine();
-    static void DepthOfFieldWithZFog(rw::RGBA);
-    static void HeatHaze(bool);
-    static void FlashBang(int32);
-    static void SmokeyFilter(int32);
-
-private:
-    static int32 m_defScreenXPosn;
-    // unread
-    static int32 m_defScreenYPosn;
-
-public:
-    static void SetDMAPkt(void*);
 };

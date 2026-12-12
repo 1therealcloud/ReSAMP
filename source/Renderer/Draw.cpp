@@ -4,8 +4,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../skeleton/skeleton.h" // RsGlobal
 
-int32 CDraw::Drawn;
-int32 CDraw::NotDrawn;
 uint8 CDraw::FadeValue;
 uint8 CDraw::FadeBlue;
 uint8 CDraw::FadeGreen;

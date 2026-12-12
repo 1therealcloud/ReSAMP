@@ -102,7 +102,6 @@ public:
     static float Wavyness;
     static float HeatHaze;
     static float HeatHazeFXControl;
-    static float WaterFog;
     static float WaterFogFXControl;
     static bool LightningBurst;
     static uint32 LightningStart;
@@ -116,9 +115,6 @@ public:
     static float TrafficLightsBrightness;
 
 private:
-    // nothing reads them
-    static CVector TwisterPos[3];
-    static int32 TwisterIndex;
     static CAEWeatherAudioEntity m_WeatherAudioEntity;
 
 public:
@@ -131,7 +127,6 @@ public:
     static int8* FindWeatherTypesList();
     static void AddSandStormParticles();
     static void AddRain();
-    static void AddHeatHaze();
     static void RenderRainStreaks();
     static bool ForecastWeather(int32 WeatherType, int32 HoursAhead);
     static bool IsRaining()

@@ -76,7 +76,6 @@ public:
     static CAEExplosionAudioEntity m_ExplosionAudioEntity;
     static void Initialise();
     static void ClearAllExplosions();
-    static void Shutdown();
     static bool AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionOwner, eExplosionType ExplosionType, CVector vecExplosionPosition, uint32 ActivationDelay,
                              bool bMakeSound, float fCamShake, bool noDamage);
     static void Update();

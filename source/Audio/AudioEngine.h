@@ -90,8 +90,6 @@ public:
     void ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
     void PauseAllSounds();
     void ResumeAllSounds();
-    void Save();
-    void Load();
 };
 
 // defined in AudioEngine.cpp

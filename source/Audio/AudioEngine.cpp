@@ -683,8 +683,6 @@ void CAEFireAudioEntity::StaticInitialise()
     AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
 }
 
-void CAEWaterCannonAudioEntity::StaticInitialise() {}
-
 void CAEPoliceScannerAudioEntity::StaticInitialise()
 {
     s_NextNewScannerDialogueTime = 0;
@@ -755,8 +753,6 @@ bool CAudioEngine::Initialise()
     s_native hFile = 0;
     int BytesRead = 0;
 
-    CLoadingScreen::Pause();
-
     // the hardware's stream thread asks for the time already
     CAEAudioUtility::StaticInitialise();
 
@@ -799,7 +795,6 @@ bool CAudioEngine::Initialise()
     CAEWeatherAudioEntity::StaticInitialise();
     CAEDoorAudioEntity::StaticInitialise();
     CAEFireAudioEntity::StaticInitialise();
-    CAEWaterCannonAudioEntity::StaticInitialise();
     CAEPoliceScannerAudioEntity::StaticInitialise();
     m_ScriptAudioEntity.Initialise();
     m_CollisionAudioEntity.Initialise();

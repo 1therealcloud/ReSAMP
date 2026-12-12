@@ -178,7 +178,6 @@ public:
         return MI_TYPE_PED;
     }
     virtual void SetClump(rw::Clump* pClump);
-    void SetLowDetailClump(rw::Clump*);
     virtual void DeleteRwObject();
     void SetMotionAnimGroup(AssocGroupId grp)
     {
@@ -220,7 +219,6 @@ public:
     {
         return m_flags & (1 << type);
     }
-    static rw::Texture* GetLastFaceTexture();
     // was CPedType's: peds.ide's ped type names
     static ePedType FindPedType(char* pString);
     static bool IsFemaleType(const int32 PedTypeIndex)

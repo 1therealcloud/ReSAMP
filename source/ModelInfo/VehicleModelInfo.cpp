@@ -3,13 +3,11 @@
 #include "../Animation/AnimManager.h"
 #include "../Core/General.h"
 #include "../Core/ModelIds.h"
-#include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/weather.h"
-#include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -106,10 +104,10 @@ static RwObjectNameIdAssocation planeIds[] = {
     {"door_rr_dummy", CAR_DOOR_RR, VEHCOMP_DAMAGEABLE | VEHCOMP_DOOR | VEHCOMP_ALPHA | VEHCOMP_DONTCULL},
     {"door_lf_dummy", CAR_DOOR_LF, VEHCOMP_DAMAGEABLE | VEHCOMP_DOOR | VEHCOMP_ALPHA | VEHCOMP_DONTCULL},
     {"door_lr_dummy", CAR_DOOR_LR, VEHCOMP_DAMAGEABLE | VEHCOMP_DOOR | VEHCOMP_ALPHA | VEHCOMP_DONTCULL},
-    {"static_prop", PLANE_STATIC_PROP, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
-    {"moving_prop", PLANE_MOVING_PROP, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
-    {"static_prop2", PLANE_STATIC_PROP2, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
-    {"moving_prop2", PLANE_MOVING_PROP2, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
+    {"static_prop", PLANE_STATIC_PROP, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA},
+    {"moving_prop", PLANE_MOVING_PROP, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA},
+    {"static_prop2", PLANE_STATIC_PROP2, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA},
+    {"moving_prop2", PLANE_MOVING_PROP2, VEHCOMP_DAMAGEABLE | VEHCOMP_FRONT | VEHCOMP_ALPHA},
     {"rudder", PLANE_RUDDER, VEHCOMP_DAMAGEABLE | VEHCOMP_REAR},
     {"elevator_l", PLANE_ELEVATOR_L, VEHCOMP_DAMAGEABLE | VEHCOMP_REAR},
     {"elevator_r", PLANE_ELEVATOR_R, VEHCOMP_DAMAGEABLE | VEHCOMP_REAR},
@@ -155,10 +153,10 @@ static RwObjectNameIdAssocation heliIds[] = {
     {"door_rr_dummy", CAR_DOOR_RR, VEHCOMP_DAMAGEABLE | VEHCOMP_DOOR | VEHCOMP_RIGHT | VEHCOMP_REAR | VEHCOMP_REARDOOR | VEHCOMP_DONTCULL},
     {"door_lf_dummy", CAR_DOOR_LF, VEHCOMP_DAMAGEABLE | VEHCOMP_DOOR | VEHCOMP_LEFT | VEHCOMP_FRONTDOOR | VEHCOMP_DONTCULL},
     {"door_lr_dummy", CAR_DOOR_LR, VEHCOMP_DAMAGEABLE | VEHCOMP_DOOR | VEHCOMP_LEFT | VEHCOMP_REAR | VEHCOMP_REARDOOR | VEHCOMP_DONTCULL},
-    {"static_rotor", HELI_STATIC_ROTOR, VEHCOMP_DAMAGEABLE | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
-    {"moving_rotor", HELI_MOVING_ROTOR, VEHCOMP_DAMAGEABLE | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
-    {"static_rotor2", HELI_STATIC_ROTOR2, VEHCOMP_DAMAGEABLE | VEHCOMP_RIGHT | VEHCOMP_UNIQUE_MATERIALS},
-    {"moving_rotor2", HELI_MOVING_ROTOR2, VEHCOMP_DAMAGEABLE | VEHCOMP_RIGHT | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
+    {"static_rotor", HELI_STATIC_ROTOR, VEHCOMP_DAMAGEABLE | VEHCOMP_ALPHA},
+    {"moving_rotor", HELI_MOVING_ROTOR, VEHCOMP_DAMAGEABLE | VEHCOMP_ALPHA},
+    {"static_rotor2", HELI_STATIC_ROTOR2, VEHCOMP_DAMAGEABLE | VEHCOMP_RIGHT},
+    {"moving_rotor2", HELI_MOVING_ROTOR2, VEHCOMP_DAMAGEABLE | VEHCOMP_RIGHT | VEHCOMP_ALPHA},
     {"rudder", HELI_RUDDER, VEHCOMP_DAMAGEABLE | VEHCOMP_REAR},
     {"elevators", HELI_ELEVATORS, VEHCOMP_DAMAGEABLE | VEHCOMP_REAR},
     {"misc_a", HELI_MISC_A, VEHCOMP_DAMAGEABLE},
@@ -287,10 +285,10 @@ static RwObjectNameIdAssocation boatIds[] = {
     {"boat_flap_right", BOAT_FLAP_RIGHT, 0},
     {"boat_rearflap_left", BOAT_REARFLAP_LEFT, 0},
     {"boat_rearflap_right", BOAT_REARFLAP_RIGHT, 0},
-    {"static_prop", BOAT_STATIC_PROP, VEHCOMP_REAR | VEHCOMP_UNIQUE_MATERIALS},
-    {"moving_prop", BOAT_MOVING_PROP, VEHCOMP_REAR | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
-    {"static_prop2", BOAT_STATIC_PROP2, VEHCOMP_REAR | VEHCOMP_UNIQUE_MATERIALS},
-    {"moving_prop2", BOAT_MOVING_PROP2, VEHCOMP_REAR | VEHCOMP_ALPHA | VEHCOMP_UNIQUE_MATERIALS},
+    {"static_prop", BOAT_STATIC_PROP, VEHCOMP_REAR},
+    {"moving_prop", BOAT_MOVING_PROP, VEHCOMP_REAR | VEHCOMP_ALPHA},
+    {"static_prop2", BOAT_STATIC_PROP2, VEHCOMP_REAR},
+    {"moving_prop2", BOAT_MOVING_PROP2, VEHCOMP_REAR | VEHCOMP_ALPHA},
     {"windscreen_hi_ok", BOAT_WINDSCREEN, VEHCOMP_ALPHA | VEHCOMP_WINDSCREEN},
     {"ped_frontseat", BOAT_FRONTSEAT_POSN, VEHCOMP_NO_FRAME_ID | VEHCOMP_POSITION},
     {"extra1", 0, VEHCOMP_NO_FRAME_ID | VEHCOMP_EXTRA | VEHCOMP_ALPHA},
@@ -696,8 +694,6 @@ void CVehicleModelInfo::SetClump(rw::Clump* pClump)
 
     PreprocessHierarchy();
 
-    ReduceMaterialsInVehicle();
-
     FindEditableMaterialList();
 
     SetCarCustomPlate();
@@ -1041,9 +1037,6 @@ void CVehicleModelInfo::SetVehicleComponentFlags(rw::Frame* pFrame, uint32 flags
 
     if (flags & VEHCOMP_DONTCULL)
         FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
-
-    if (flags & VEHCOMP_UNIQUE_MATERIALS)
-        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_UNIQUE_MATERIALS)) break;
 
     if (flags & VEHCOMP_FRONT)
     {
@@ -1729,8 +1722,6 @@ int32 CVehicleModelInfo::GetWheelUpgrade(int32 wheelClass, int32 index)
     return ms_upgradeWheels[wheelClass][index];
 }
 
-void CVehicleModelInfo::DeleteVehicleColourTextures() {}
-
 void CVehicleModelInfo::LoadEnvironmentMaps()
 {
     int32 particleTxdId = CTxdStore::FindTxdSlot("particle");
@@ -1922,77 +1913,6 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
 
         return num_of_doors - 1;
     }
-}
-
-// AddUniqueMaterialToList's comparison: it always gives false, so every material is appended
-static bool AreMaterialsEqual(rw::Material* pMaterial1, rw::Material* pMaterial2)
-{
-    if (pMaterial1->texture == pMaterial2->texture && *(uint32*)&pMaterial1->color == *(uint32*)&pMaterial2->color && pMaterial1->pipeline == pMaterial2->pipeline &&
-        pMaterial1->surfaceProps.specular == pMaterial2->surfaceProps.specular)
-        return false;
-
-    return false;
-}
-
-static int32 AddUniqueMaterialToList(rw::MaterialList* pMatList, rw::Material* pMat)
-{
-    for (int32 i = 0; i < pMatList->numMaterials; i++)
-    {
-        if (AreMaterialsEqual(pMatList->materials[i], pMat))
-            return i;
-    }
-
-    pMatList->appendMaterial(pMat);
-
-    return 0;
-}
-
-static rw::Atomic* UseReducedMaterialListCB(rw::Atomic* pAtomic, void* pData)
-{
-    rw::MaterialList* pMatList = (rw::MaterialList*)pData;
-    rw::Geometry* pGeom = pAtomic->geometry;
-    rw::Mesh* pMesh = pGeom->meshHeader->getMeshes();
-
-    if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UNIQUE_MATERIALS)
-        return pAtomic;
-
-    for (int32 i = 0; i < pGeom->meshHeader->numMeshes; i++)
-    {
-        rw::Material* pMat = pMesh->material;
-        AddUniqueMaterialToList(pMatList, pMat);
-        pMesh++;
-    }
-
-    return pAtomic;
-}
-
-void CVehicleModelInfo::ReduceMaterialsInVehicle()
-{
-    rw::MaterialList matList;
-    rw::Clump* pClump = GetClump();
-
-    CMemoryMgr::LockScratchPad();
-    CMemoryMgr::InitScratchPad();
-
-    // deviation: librw grows the list with its own allocator, so it starts empty rather than on the scratch pad
-    matList.init();
-
-    uint32 time = CTimer::GetCurrentTimeInCycles();
-
-    FORLIST(lnk, pClump->atomics) if (!UseReducedMaterialListCB(rw::Atomic::fromClump(lnk), &matList)) break;
-    for (int32 i = 0; i < m_pStructure->m_numXtraAtomics; i++)
-        UseReducedMaterialListCB(m_pStructure->m_pXtraAtomic[i], &matList);
-
-    // timing left over from development: nothing reads it
-    time = CTimer::GetCurrentTimeInCycles() - time;
-
-    float timef = (float)time / CTimer::GetCyclesPerMillisecond();
-
-    matList.deinit();
-
-    CMemoryMgr::ReleaseScratchPad();
-
-    CVisibilityPlugins::ClearClumpForAllAtomicsFlag(pClump, VEHICLE_ATOMIC_UNIQUE_MATERIALS);
 }
 
 void CVehicleModelInfo::SetupLightFlags(CVehicle* pVehicle)

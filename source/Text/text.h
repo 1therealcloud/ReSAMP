@@ -87,7 +87,6 @@ public:
     void Load();
     void Unload();
     char* Get(const char* Ident);
-    bool IsJapanese();
     bool IsBasicTextLoaded()
     {
         return bTextIsLoaded;

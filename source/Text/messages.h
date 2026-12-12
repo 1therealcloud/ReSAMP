@@ -60,8 +60,6 @@ public:
     static void Process();
     static void Display(bool bBeforeFade);
     static void AddMessage(char* pText, uint32 Duration, uint16 Colour);
-    // phones.cpp's strings are still GxtChar *
-    static void AddMessage(GxtChar* pText, uint32 Duration, uint16 Colour);
     static void AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour);
     static void ClearMessages(bool bIgnoreMissionTitle);
     static void AddBigMessage(char* pText, uint32 Duration, uint16 Row);

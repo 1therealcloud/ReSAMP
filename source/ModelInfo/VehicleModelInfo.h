@@ -55,7 +55,6 @@ enum VehicleAtomicType
     VEHICLE_ATOMIC_DONTCULL = 1024,
     VEHICLE_ATOMIC_UPGRADE = 2048,
     VEHICLE_ATOMIC_DONTRENDERALPHA = 4096,
-    VEHICLE_ATOMIC_UNIQUE_MATERIALS = 8192,
     VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES_LOD = 8192,
     VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES = 16384,
     VEHICLE_ATOMIC_TOP = 32768,
@@ -363,7 +362,6 @@ public:
     int32 ChooseComponent();
     int32 ChooseSecondComponent();
     static int32 GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index);
-    static void DeleteVehicleColourTextures();
     static rw::RGBA& GetVehicleColour(int32 col)
     {
         return ms_vehicleColourTable[col];
@@ -375,9 +373,6 @@ public:
         return m_numPossibleColours;
     }
     void ChooseVehicleColour(uint8& col1, uint8& col2, uint8& col3, uint8& col4, int32 inc);
-    // declared but never defined
-    void AvoidSameVehicleColour(uint8*, uint8*, uint8*, uint8*);
-    static void UpdateVehicleColour(rw::Clump*, CVehicleModelInfo*);
     void SetEnvMapCoeff(float coeff);
     const std::vector<rw::Material*>& GetDirtMaterials() const
     {
@@ -490,9 +485,6 @@ public:
     {
         m_flags = flags;
     }
-    // no body
-    void SetFlag(int32);
-    void ClearFlag(int32);
     bool GetFlag(int32 flag)
     {
         return (m_flags & (1 << flag)) ? true : false;
@@ -526,7 +518,6 @@ public:
         return m_platebackMaterials;
     }
     void PreprocessHierarchy();
-    void ReduceMaterialsInVehicle();
     static void ResetEditableMaterials(rw::Clump* pClump);
     static rw::Frame* CollapseFramesCB(rw::Frame* pFrame, void* pData);
     static rw::Object* MoveObjectsCB(rw::Object* pObj, void* pData);

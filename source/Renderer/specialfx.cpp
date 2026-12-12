@@ -46,7 +46,6 @@ CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
 C3dMarker C3dMarkers::m_aMarkerArray[MAX_NUM_3DMARKERS];
 CCheckpoint CCheckpoints::m_aCheckPtArray[MAX_NUM_CHECKPOINTS];
 
-CLightFx CLightFxs::m_aLightFxArray[MAX_NUM_LIGHTFXS];
 
 bool bFudgeNow;
 bool CMirrors::d3dRestored;
@@ -55,7 +54,6 @@ int32 CMirrors::TypeOfMirror;
 rw::Raster* CMirrors::pZBuffer;
 rw::Raster* CMirrors::pBuffer;
 rw::Texture* gpFinishFlagTex;
-rw::Raster* CLightFxs::backBufferRas;
 bool C3dMarkers::IgnoreRenderLimit;
 rw::RGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
 float C3dMarkers::m_angleDiamond;
@@ -64,7 +62,6 @@ int32 CShinyTexts::NumShinyTexts;
 rw::Clump* C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
 int32 C3dMarkers::NumActiveMarkers;
 int32 CCheckpoints::NumActiveCPts;
-int32 CLightFxs::NumActiveLightFxs;
 static uint16 StreakIndexList[12];
 static rw::RWDEVICE::Im3DVertex StreakVertices[4];
 rw::RGBA C3dMarkers::m_user3dMarkerColor;
@@ -1793,8 +1790,6 @@ void CCheckpoints::Init()
 
     NumActiveCPts = 0;
 }
-
-void CCheckpoints::Shutdown() {}
 
 void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 {

@@ -24,7 +24,6 @@ public:
     static int32 nextBufferIndex;
     CSprite2d();
     ~CSprite2d();
-    static void SetRecipNearClip();
     static void InitPerFrame();
     static void AddTrilistIndices(uint16* pIndices, uint16 baseIndex)
     {

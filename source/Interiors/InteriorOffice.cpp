@@ -317,5 +317,4 @@ void Interior_c::FurnishOffice()
 
     Office_FurnishEdges();
     Office_FurnishCenter();
-    Shop_FurnishCeiling();
 }

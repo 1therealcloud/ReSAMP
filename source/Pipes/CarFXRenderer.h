@@ -22,8 +22,6 @@ public:
     static void SetFxEnvMapLightMult(float m);
     static rw::bool32 InitialiseDirtTexture();
     static void RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel);
-
-private:
 };
 
 void DoRWRenderHorizon();

@@ -156,7 +156,6 @@ public:
         return true;
     }
     virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
 };
 
 class CTaskSimpleOnEscalator : public CTaskSimpleStandStill
@@ -173,7 +172,6 @@ public:
         return CTaskTypes::TASK_SIMPLE_ON_ESCALATOR;
     }
     virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
 };
 
 class CTaskSimpleDie : public CTaskSimple
@@ -228,7 +226,6 @@ public:
         return CTaskTypes::TASK_SIMPLE_DROWN;
     }
     virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
     CTaskSimpleDrown();
 };
 
@@ -272,7 +269,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
     CTaskComplexDieInCar(const eWeaponType);
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed) const;
     void PreparePedVehicleForPedDeath(CVehicle* pVehicle) const;
@@ -295,8 +291,6 @@ public:
         return false;
     }
     virtual bool ProcessPed(CPed* pPed);
-    static void FinishAnimDieCB(CAnimBlendAssociation*, void*);
-    static CTask* CreateTask();
     CTaskSimpleDrownInCar();
 };
 
@@ -328,7 +322,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    CTask* CreateSubTask(const int, CPed*) const;
     void SayDeathSample(CPed* pPed) const;
 };
 
@@ -405,8 +398,6 @@ public:
     CTask* CreateNextSubTask(CPed* pPed, int& iProgress, int& iRepeatProgress);
     bool AddTask(CTask* pTask);
     void AddTask(const int index, CTask* pTask);
-    int GetProgress() const;
-    bool Contains(CTask*);
     bool IsEmpty() const
     {
         return m_tasks[0] == NULL;
@@ -420,7 +411,6 @@ public:
     {
         m_iRepeatMode = iRepeatMode;
     }
-    void SetProgress(const int);
     void Register()
     {
         m_iRefCount++;
@@ -471,7 +461,6 @@ public:
         return false;
     }
     virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
 };
 
 class CTaskSimpleIKChain : public CTaskSimple
@@ -593,7 +582,6 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
     void Stop(CPed* pPed);
-    static CTask* CreateTask();
     void RemovePhoneModel(CPed* pPed);
 };
 
@@ -614,7 +602,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
 };
 
 class CTaskComplexInWater : public CTaskComplex
@@ -633,5 +620,4 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    static CTask* CreateTask();
 };

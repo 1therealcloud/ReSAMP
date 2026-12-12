@@ -88,8 +88,6 @@ void* FxSystemBP_c::operator new(size_t nSize)
     return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
 
-void FxSystemBP_c::Unload() {}
-
 int32 FxSystemBP_c::Update(float deltaTime)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)

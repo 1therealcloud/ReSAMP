@@ -251,8 +251,6 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     bool ControlFight(CEntity* pTargetEntity, int8 nCommand);
-    CEntity* GetTargetEntity() const;
-    bool GetIsFinished() const;
     int8 GetCurrentCombo() const
     {
         return m_nComboSet;
@@ -282,7 +280,6 @@ public:
     {
         return m_nLastCommand;
     }
-    tMeleeComboSet& GetMeleeComboData();
     float GetStrikeDamage(CPed* pPed);
     bool BeHitWhileBlocking(CPed* pPed, CPed* pAttacker, int8 nAttackCombo, int8 nAttackMove);
     static float GetBaseAttackRange()
@@ -382,7 +379,6 @@ public:
         m_nBurstLength = nBurstLength;
     }
     virtual bool SetPedPosition(CPed* pPed);
-    CEntity* GetTargetEntity() const;
     CWeaponInfo* GetWeaponInfo()
     {
         return m_pWeaponInfo;
@@ -399,7 +395,6 @@ public:
     {
         return m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST;
     }
-    bool GetIsAiming() const;
     bool GetIsReloading() const
     {
         return m_nLastCommand == GCOMMAND_RELOAD && m_pAnim;
@@ -577,7 +572,6 @@ public:
         return CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY;
     }
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
-    int8 GetCurrentCommand() const;
     virtual bool ProcessPed(CPed* pPed);
     static void FinishAnimGangDriveByCB(CAnimBlendAssociation* pAnim, void* pData);
     void SetFromScriptCommand(const bool b)
@@ -620,12 +614,10 @@ public:
     {
         return m_bAttacker;
     }
-    const CPed* GetOtherPed() const;
     const AssocGroupId GetAnimGroup() const
     {
         return m_nAnimGroup;
     }
-    CAnimBlendAssociation* GetCurrentAnim() const;
 
 private:
     void ManageAnim(CPed* pPed);

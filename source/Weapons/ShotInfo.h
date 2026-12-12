@@ -30,7 +30,6 @@ private:
 
 public:
     static void Initialise();
-    static void Shutdown();
     static bool AddShot(CEntity* pEntShotOwner, eWeaponType eShotType, CVector vecInitialPosition, CVector vecTargetPosition);
     static void Update();
 };

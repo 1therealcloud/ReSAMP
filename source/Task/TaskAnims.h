@@ -167,7 +167,6 @@ public:
     {
         return m_fBlendDelta;
     }
-    float GetBlendDelta();
 
 protected:
     void StartAnim(CPed* pPed);
@@ -199,7 +198,6 @@ public:
         return m_iTaskType;
     }
     virtual bool ProcessPed(CPed* pPed);
-    static CTask* CreateTask();
 
 protected:
     void StartAnim(CPed* pPed);

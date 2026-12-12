@@ -101,7 +101,6 @@ private:
     int32 Shop_PlaceEdgeUnits(int32 type, int32 x, int32 y, int32 dir);
     bool Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len);
     void Shop_FurnishAisles();
-    void Shop_FurnishCeiling();
     void FurnishOffice();
     void Office_FurnishEdges();
     void Office_FurnishCenter();

@@ -4,14 +4,8 @@
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 
-// nothing reads these
-static uint16 BlurIndices[6] = {0, 1, 2, 0, 2, 3};
-bool CMBlur::BlurOn = true;
-// nothing reads ms_bJustInitialised or pBufVertCount
-int32 CMBlur::pBufVertCount;
 float CMBlur::Drunkness;
 rw::Raster* CMBlur::pFrontBuffer;
-bool CMBlur::ms_bJustInitialised;
 
 static rw::RGBA drunkColor = {128, 128, 128, 255};
 
@@ -24,8 +18,6 @@ CMBlur::~CMBlur()
 {
     MotionBlurClose();
 }
-
-void CMBlur::MotionBlurRender(rw::Camera* camera, uint32 m_BlurRed, uint32 m_BlurGreen, uint32 m_BlurBlue, uint32 alpha, int BlurType, uint32 AddAlpha) {}
 
 rw::bool32 CMBlur::MotionBlurOpen(rw::Camera* camera)
 {

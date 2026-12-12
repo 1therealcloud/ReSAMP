@@ -87,7 +87,6 @@ public:
     void Uncompress(uint8* pDataBlock);
     void RemoveUncompressedData(uint8* pDataBlock);
     void CompressKeyframes(uint8* pDataBlock);
-    void Print();
     bool MoveMemory();
 };
 

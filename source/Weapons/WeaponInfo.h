@@ -206,7 +206,6 @@ public:
     CWeaponInfo() {}
     ~CWeaponInfo() {}
     static void Initialise();
-    static void Shutdown();
     static void LoadWeaponData();
     static eWeaponType FindWeaponType(const char* pString);
     static eFireType FindWeaponFireType(const char* pString);
@@ -260,7 +259,6 @@ public:
     {
         return m_vecFireOffset;
     }
-    eWeaponSkill GetSkillLevel();
     float GetAccuracy()
     {
         return m_fAccuracy;
@@ -282,13 +280,10 @@ public:
     {
         return bSet2 ? m_anim2FireTime : m_animFireTime;
     }
-    float GetAnim2LoopStart();
-    float GetAnim2LoopEnd();
     float GetAnim2FireTime()
     {
         return m_anim2FireTime;
     }
-    float GetAnimBreakoutTime();
     float GetWeaponSpeed()
     {
         return m_fSpeed;
@@ -305,17 +300,14 @@ public:
     {
         return m_fSpread;
     }
-    AnimationId GetAnimation();
     AnimationId GetReloadAnim()
     {
         return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK;
     }
-    AnimationId GetCrouchFireAnim();
     AnimationId GetCrouchReloadAnim()
     {
         return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH : ANIM_STD_WALK;
     }
-    static bool IsWeaponAGift(eWeaponType);
     int32 GetWeaponFiringRate()
     {
         return (m_animLoopEnd - m_animLoopStart) * 900.0f;
@@ -345,7 +337,6 @@ public:
     {
         return m_defaultCombo;
     }
-    int8 GetNumMeleeCombos();
 };
 
 // WeaponInfo.cpp's table

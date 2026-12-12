@@ -36,8 +36,6 @@ void CSprite2d::Delete()
     }
 }
 
-void CSprite2d::SetRecipNearClip() {}
-
 void CSprite2d::SetTexture(const char* pFilename)
 {
     Delete();

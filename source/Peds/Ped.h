@@ -356,7 +356,6 @@ public:
     class CEntryExit* m_pLastEntryExit;
     int16 StreamedScriptBrainToLoad;
     uint32 LastTalkSfx;
-    uint8 GetPedRadioCategory(uint32);
 
     uint8 GetCharCreatedBy() const
     {
@@ -381,19 +380,13 @@ public:
     virtual bool SetupLighting();
     virtual void RemoveLighting(bool reset);
     virtual void FlagToDestroyWhenNextProcessed();
-    void SetJump();
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     virtual void SetMoveAnim();
     void SetRadioStation();
     void SetCharCreatedBy(const uint8 a);
     int16 Say(uint16 Phrase, uint32 StartTimeDelay, float Probability, bool bOverideSilence, bool bForceAudible, bool bFrontEnd);
-    void PlayHitSound(CPed*);
-    bool ServiceTalkingWhenDead();
-    void ServiceTalking();
     static void Initialise();
-    static void Shutdown();
     void SetPedStats(ePedStats nIndex);
-    static void Update();
     bool IsPointerValid();
     int32 GetLocalDirection(const CVector2D& dir);
     bool IsPedInControl();
@@ -411,7 +404,6 @@ public:
     {
         m_nShootingAccuracy = nShotAcc;
     }
-    CEntity* GetMagnetizeTarget();
     void SetWeaponLockOnTarget(CEntity* pEntLockOnTarget)
     {
         if (m_pEntLockOnTarget)
@@ -428,7 +420,6 @@ public:
     {
         return m_pEntLockOnTarget != NULL;
     }
-    void GetHeadAndFootPositions(CVector& vecPedHead, CVector& vecPedFeet, bool bOffset);
     void AddWeaponModel(int32 weaponId);
     void RemoveWeaponModel(int32 weaponId);
     void AddGogglesModel(int32 weaponId, bool* pbEffectFlag);
@@ -455,7 +446,6 @@ public:
     {
         return m_nPedState;
     }
-    const char* GetPedStateString();
     void SetPedState(const ePedState pedState);
     void SetLookTimer(uint32 nTime);
     void ClearLook();
@@ -492,17 +482,14 @@ public:
     bool CanBeDeleted();
     bool CanBeDeletedEvenInVehicle();
     bool CanSeeEntity(CEntity* pEntity, float viewAngle);
-    void ReactToAttack(CEntity*);
     bool IsPlayer() const;
     bool IsRemotePlayer() const;
     void SetPedPositionInCar();
-    void SetPedPositionInTrain();
     void SetStayInSamePlaceFlag(bool bValue)
     {
         m_nPedFlags.bStayInSamePlace = bValue;
     }
     void RemoveBodyPart(int32 index, int8 dirn);
-    void SpawnFlyingComponent(int32 index, int8 dirn);
     uint8 IsPedHeadAbovePos(float fTestHeight);
     void SetHeadingRate(float fRate)
     {
@@ -514,8 +501,6 @@ public:
     void MakeTyresMuddySectorList(CPtrList& list);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     bool PositionPedOutOfCollision(int nDoor, CVehicle* pVehicle, bool bUseNodes);
-    void UpdateStatEnteringVehicle();
-    void UpdateStatLeavingVehicle();
     CEntity* GetEntityThatThisPedIsHolding();
     void DropEntityThatThisPedIsHolding(bool deleteObj);
     bool PedCanPickUpPickUp();
@@ -549,14 +534,10 @@ public:
     {
         return m_fHeadingChangeRate;
     }
-    void SetHealth(const float);
     float GetHealth() const
     {
         return m_nHealth;
     }
-    void SetArmour(const float);
-    float GetArmour() const;
-    void ApplyDamageResponse(const CPedDamageResponse&);
     void GetBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera);
     void GetTransformedBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera);
     class CTaskSimpleHoldEntity* GetHoldingTask();
@@ -689,8 +670,6 @@ public:
     uint8 m_nExtraMeleeCombo;      // 0x188
     uint8 m_nExtraMeleeComboFlags; // 0x189
 
-    void Construct(CPed* pPed);
-    void Extract(CPed* pPed);
 };
 
 bool IsPedPointerValid(CPed* pPed);

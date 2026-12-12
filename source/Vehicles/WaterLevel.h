@@ -196,8 +196,6 @@ public:
     };
     static CWaterLevel::waterFog ms_WaterFog;
     static void WaterLevelInitialise();
-    // declared but never defined
-    static void FixBadVertexSeams();
     static void FillQuadsAndTrianglesList();
     static void AddToQuadsAndTrianglesList(int32 BlockX, int32 BlockY, int32 Element, uint32 Type);
     static void MarkQuadsAndPolysToBeRendered(int32 BlockX, int32 BlockY, bool bInInterior);
@@ -244,8 +242,6 @@ public:
                                   float& fWakeZ);
     static void RenderAndEmptyRenderBuffer();
     static void HandleBeachToysStuff();
-    // declared but never defined
-    static CObject* CreateSeaLifeForms(const CVector&, uint16, int32);
     static bool GetGroundLevel(const CVector& pos, float* groundZ, ColData* pColData, float H);
     static bool GetWaterDepth(const CVector& pos, float* pWaterDepth, float* pWaterZ, float* pGroundZ);
     static void SetUpWaterFog(int32 minX, int32 minY, int32 maxX, int32 maxY);

@@ -349,7 +349,6 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
     {
         // sa-mp: no police to call off, remote cop cars keep their synced speed
         pPad->DisableControlsScript();
-        CPad::StopPadsShaking();
 
         pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer = true;
         pPed->m_nPhysicalFlags.bNotDamagedByBullets = true;

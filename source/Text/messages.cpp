@@ -175,8 +175,6 @@ void CMessages::Display(bool bBeforeFade)
     }
 }
 
-void CMessages::AddMessage(GxtChar* pText, uint32 Duration, uint16 Colour) {}
-
 void CMessages::AddMessage(char* pText, uint32 Duration, uint16 Colour)
 {
     int16 Index;

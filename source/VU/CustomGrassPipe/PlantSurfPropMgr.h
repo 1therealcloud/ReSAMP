@@ -42,7 +42,6 @@ public:
     CPlantSurfPropMgr();
     ~CPlantSurfPropMgr();
     static bool Initialise();
-    static void Shutdown();
     static CPlantSurfProp* GetSurfProperties(uint16 nSurfaceType);
     static CPlantSurfProp* AllocSurfProperties(uint16 nSurfaceType, bool restartAlloc);
 

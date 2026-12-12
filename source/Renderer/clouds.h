@@ -56,12 +56,7 @@ public:
 
     static float CloudRotation;
     static uint32 IndividualRotation;
-    static CRGBA ms_colourTop;
-    static CRGBA ms_colourBottom;
-    static float ms_horizonZ;
     static float ms_cameraRoll;
-    static float ms_HorizonTilt;
-    static CVector m_FrothCoors;
     static void Init();
     static void Shutdown();
     static void Update();

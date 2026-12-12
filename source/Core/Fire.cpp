@@ -194,9 +194,6 @@ CFire* CFireManager::StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEnt
         {
             pBurningPed = (CPed*)pBurningEntity;
             pBurningPed->m_pFire = pNewFire;
-            if (pBurningPed == FindPlayerPed())
-            {
-            }
         }
         else if (pBurningEntity->GetIsTypeVehicle())
         {

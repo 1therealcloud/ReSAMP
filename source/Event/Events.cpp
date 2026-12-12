@@ -1191,10 +1191,6 @@ AnimationId CEventKnockOffBike::CalcForcesAndAnims(CPed* pPed)
                     break;
             }
             pPed->m_nPedFlags.bKnockedOffBike = true;
-            // an empty test, as in the original
-            if (pPed->IsPlayer())
-            {
-            }
             break;
         }
         case WEAPONTYPE_UNARMED:

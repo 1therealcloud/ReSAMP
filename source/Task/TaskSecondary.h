@@ -128,10 +128,6 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     void SetRequest(int32 type, int32 time, int32 type2, int32 time2);
     void StopAll();
-    static CTask* CreateTask();
-
-protected:
-    CTask* CreateSubTask(const int) const;
 };
 
 class CTaskSimpleHoldEntity : public CTaskSimple
@@ -292,13 +288,11 @@ public:
     {
         return m_bIsFinished;
     }
-    bool GetIsAborting() const;
     bool GetIsAborting()
     {
         return m_bIsAborting;
     }
     void ForceStopMove();
-    float GetMoveFwdDirection();
     bool StopAimGun()
     {
         return m_vecMoveCommand.x != 0.0f || m_vecMoveCommand.y != 0.0f || m_pDuckAnim == NULL || m_pDuckAnim->GetBlendAmount() < 1.0f || m_bIsAborting ||

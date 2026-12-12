@@ -37,7 +37,6 @@ public:
     void CompressKeyframes();
     void RemoveUncompressedData();
     bool MoveMemory();
-    void Print();
     void SetAnimBlock(int32 block)
     {
         m_animBlock = block;

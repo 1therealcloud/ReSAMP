@@ -29,7 +29,6 @@ typedef struct
 #define VEHCOMP_TOP 0x8000               // VEHICLE_ATOMIC_TOP
 #define VEHCOMP_PARENT_WHEEL 0x10000     // the wheel whose atomic the VEHCOMP_WHEEL frames copy
 #define VEHCOMP_UPGRADE_POSN 0x20000     // an upgrade's position (CVehicleStructure::m_upgrades)
-#define VEHCOMP_UNIQUE_MATERIALS 0x40000 // VEHICLE_ATOMIC_UNIQUE_MATERIALS
 #define VEHCOMP_PARENT_CLONE 0x100000    // the frame whose atomic the VEHCOMP_CLONE frames copy
 #define VEHCOMP_CLONE 0x200000           // gets a copy of the VEHCOMP_PARENT_CLONE frame's atomic
 #define VEHCOMP_DONTCULL 0x400000        // VEHICLE_ATOMIC_DONTCULL

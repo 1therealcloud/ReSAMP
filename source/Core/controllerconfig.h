@@ -274,7 +274,6 @@ public:
     void AffectControllerStateOn_ButtonUp(int32 ButtonPress, eControllerType ControllerType);
     void AffectControllerStateOn_ButtonUp_All_Player_States(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
     void ClearSettingsAssociatedWithAction(e_ControllerAction Action, eControllerType ArrayToEnter);
-    void ClearUniquePcButtons();
     void MakeControllerActionsBlank();
     void ReinitControls();
     bool GetIsActionAButtonCombo(e_ControllerAction Action);
@@ -286,8 +285,6 @@ public:
     uint32 GetNumOfSettingsForAction(e_ControllerAction Action);
     void GetGxtStringOfCommandKeys(uint16 KeyIndex, char* pStringToFill, uint16 MaximumLength);
     char* GetControllerSettingTextWithOrderNumber(e_ControllerAction Action, eContSetOrder OrderSet);
-    void LoadUserControlConfiguration();
-    void SaveUserControlConfiguration();
     void SetControllerKeyAssociatedWithAction(e_ControllerAction Action, int32 RwKeyCode, eControllerType ControllerArraytoEnter);
     int32 GetControllerKeyAssociatedWithAction(e_ControllerAction Action, eControllerType ControllerArraytoEnter);
     void SetMouseButtonAssociatedWithAction(e_ControllerAction Action, int32 MouseAction);

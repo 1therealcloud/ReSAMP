@@ -368,8 +368,6 @@ void CTimeCycle::FindTimeCycleBox(CVector vec, CTimeCycleBox** ppCurrentTCB, flo
     }
 }
 
-void CTimeCycle::Shutdown() {}
-
 void CTimeCycle::SetConstantParametersForPostFX()
 {
     if (CPostEffects::IsVisionFXActive())

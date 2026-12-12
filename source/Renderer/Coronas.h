@@ -175,7 +175,6 @@ public:
                                float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
     static void UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range, float fNormalAngle);
     static void DoSunAndMoon();
-    static int32 NumFreeCoronas();
 };
 
 // defined in Coronas.cpp

@@ -158,7 +158,6 @@ public:
     {
         return m_vNormal;
     }
-    const CVector& GetPos() const;
     const int GetMoveState() const
     {
         return m_iMoveState;
@@ -285,7 +284,6 @@ private:
 public:
     CPedDamageResponseCalculator(const CEntity*, const float, const eWeaponType, const ePedPieceTypes, const bool);
     ~CPedDamageResponseCalculator();
-    void AdjustPedDamage(CPed* pVictim);
     void ComputeDamageResponse(CPed* pVictim, CPedDamageResponse& damageResponse, const bool bTriggerPainAudio);
 
 private:
@@ -396,7 +394,6 @@ public:
     {
         return m_nAnimId;
     }
-    void SetAnimId(AnimationId);
     float GetAnimBlend()
     {
         return m_fAnimBlendSpeed;

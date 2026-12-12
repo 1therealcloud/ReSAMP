@@ -440,7 +440,6 @@ public:
     void ScrollRadioStations(int8 direction);
     void SetFrontEndRenderStates();
     bool HasLanguageChanged();
-    void ChangeLanguage(int8 newLang);
     void ProcessStreaming(bool bLoadAllModels);
     void SmallMessageScreen(const char* pMsg);
     void PrintRadioStationList();
@@ -473,15 +472,8 @@ public:
     // mod loader: an entry the cursor passes over, not drawn: MENUOPT_SKIP or one the mod loader hides
     bool IsOptionSkipped(int32 option);
     void SaveSettings();
-    void DoGameResume();
     void LoadSettings();
-    void ReinitControls();
     void SetDefaultPreferences(int8 ScreenToDefault);
-
-private:
-    void RenderHeadingOptionsMenu(bool);
-
-public:
     bool CheckFrontEndUpInput();
     bool CheckFrontEndDownInput();
     bool CheckFrontEndLeftInput();

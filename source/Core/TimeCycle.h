@@ -346,7 +346,6 @@ public:
         return m_BelowHorizonGrey.blue;
     }
     static void Initialise(bool bPalFile);
-    static void Shutdown();
     static void Update();
     static void CalcColoursForPoint(CVector Coors, CColourSet* pResult);
     static float FindFarClipForCoors(CVector Coors);

@@ -426,8 +426,6 @@ void CPed::SetPedStats(ePedStats nIndex)
     m_pPedStats = CPedStats::GetPedStatInfo(nIndex);
 }
 
-void CPed::Update() {}
-
 void CPed::DeleteRwObject()
 {
     CEntity::DeleteRwObject();
@@ -2826,7 +2824,6 @@ void CPed::PreRenderAfterTest()
 
     if (GetPedIntelligence()->GetTaskInAir())
     {
-        GetPedIntelligence()->GetTaskInAir()->ApplyRollAndPitch(this);
         m_ik.ClearFlag(PEDIK_SLOPE_PITCH);
     }
     else if (m_ik.IsFlagSet(PEDIK_SLOPE_PITCH) || (!IsPlayer() && m_ik.GetSlopeAngle() != 0.0f))
@@ -3759,10 +3756,6 @@ bool CPed::IsAlive() const
 {
     return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
 }
-
-void CPed::UpdateStatEnteringVehicle() {}
-
-void CPed::UpdateStatLeavingVehicle() {}
 
 void CPed::GetBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera)
 {
