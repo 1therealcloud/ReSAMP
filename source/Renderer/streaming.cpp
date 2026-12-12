@@ -915,7 +915,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
     if (pHasLoaded->GetStatus() != STRINFO_LOADING_LARGEFILE)
     {
         pHasLoaded->SetStatus(STRINFO_LOADED);
-        ms_debugStats.numModelsLoaded++;
+        ms_debugStats.numBytesLoaded += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
         ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
     }
 
@@ -947,7 +947,7 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 
     ms_aInfoForModel[index].SetStatus(STRINFO_LOADED);
     ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
-    ms_debugStats.numModelsLoaded++;
+    ms_debugStats.numBytesLoaded += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
 
     if (!rt)
     {

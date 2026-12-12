@@ -30,6 +30,7 @@
 #include "../Network/textdrawpool.h"
 #include "../Network/vehiclepool.h"
 #include "../Objects/Object.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #ifdef USE_AMD_FSR
@@ -1351,9 +1352,7 @@ struct DebugRates
     uint64 time;
     CStreaming::DebugStats last;
     uint32 rwObjectsAdded;
-    uint32 rwObjectsRemoved;
-    uint32 rwObjectsEvicted;
-    uint32 modelsLoaded;
+    uint64 bytesLoaded;
     DebugTimes sum;
     int numFrames;
     DebugTimes times;
@@ -1375,6 +1374,8 @@ static void UpdateDebugRates()
     rw::vk::getFrameStats(&frameStats);
     sum.wait += frameStats.waitTime;
     sum.gpu += frameStats.gpuTime;
+#else
+    sum.gpu += std::max(rw::gl3::getGpuTime(), 0.0f);
 #endif
     s_debugRates.numFrames++;
 
@@ -1387,74 +1388,31 @@ static void UpdateDebugRates()
     sum = {};
     s_debugRates.numFrames = 0;
     s_debugRates.rwObjectsAdded = stats.numRwObjectsAdded - s_debugRates.last.numRwObjectsAdded;
-    s_debugRates.rwObjectsRemoved = stats.numRwObjectsRemoved - s_debugRates.last.numRwObjectsRemoved;
-    s_debugRates.rwObjectsEvicted = stats.numRwObjectsEvicted - s_debugRates.last.numRwObjectsEvicted;
-    s_debugRates.modelsLoaded = stats.numModelsLoaded - s_debugRates.last.numModelsLoaded;
+    s_debugRates.bytesLoaded = stats.numBytesLoaded - s_debugRates.last.numBytesLoaded;
     s_debugRates.last = stats;
     s_debugRates.time = now;
 }
 
-// km/h in a speed of units per frame at 50 frames a second
-static const float KMH_PER_SPEED_UNIT = 50.0f * 3.6f;
+// m/s in a speed of units per frame at 50 frames a second
+static const float MS_PER_SPEED_UNIT = 50.0f;
 // how far the aim line looks
 static const float DEBUG_AIM_RANGE = 300.0f;
 
-// what sa-mp has streamed in
-static void FormatNetCounts(char* text, size_t size)
+// up to two decimals, without the trailing zeros
+static const char* FormatFloat(char* text, size_t size, float value)
 {
-    int numPlayers = 0, numStreamed = 0, numVehicles = 0, numObjects = 0, numLabels = 0, numTextDraws = 0, numActors = 0;
-    CPlayerPool* pPlayers = pNetGame->GetPlayerPool();
-    for (uint16 i = 0; i < MAX_PLAYERS; i++)
-    {
-        if (!pPlayers->GetSlotState(i))
-            continue;
-        numPlayers++;
-        CRemotePlayer* pRemote = pPlayers->GetAt(i);
-        if (pRemote && pRemote->GetPlayerPed())
-            numStreamed++;
-    }
-    for (uint16 i = 0; i < MAX_VEHICLES; i++)
-        numVehicles += pNetGame->GetVehiclePool()->GetSlotState(i);
-    for (uint16 i = 0; i < MAX_OBJECTS; i++)
-        numObjects += pNetGame->GetObjectPool()->GetSlotState(i);
-    for (uint16 i = 0; i < MAX_LABELS_TOTAL; i++)
-        numLabels += pNetGame->GetLabelPool()->GetSlotState(i);
-    for (uint16 i = 0; i < MAX_TEXT_DRAWS_TOTAL; i++)
-        numTextDraws += pNetGame->GetTextDrawPool()->active[i] != 0;
-    for (uint16 i = 0; i < MAX_ACTORS; i++)
-        numActors += pNetGame->GetActorPool()->GetSlotState(i);
-    snprintf(text, size, "sa-mp: players %d / %d streamed, vehicles %d, objects %d / %d, pickups %d, labels %d, textdraws %d, actors %d", numStreamed, numPlayers, numVehicles,
-             numObjects, MAX_OBJECTS, pNetGame->GetPickupPool()->GetCount(), numLabels, numTextDraws, numActors);
+    snprintf(text, size, "%.2f", value);
+    char* pEnd = text + strlen(text);
+    while (pEnd[-1] == '0')
+        *--pEnd = 0;
+    if (pEnd[-1] == '.')
+        pEnd[-1] = 0;
+    return text;
 }
 
-// sa-mp's id for an entity of its own, -1 for none
-static int FindNetId(CEntity* pEntity)
+// the entity at the middle of the screen and how far it is
+static CEntity* GetAimEntity(const CVector& camPos, const CVector& camFront, CEntity* pIgnore, float* pDistance)
 {
-    if (!pNetGame)
-        return -1;
-    uint16 id = 0xFFFF;
-    if (pEntity->GetIsTypeObject())
-        id = pNetGame->GetObjectPool()->FindIDFromGtaPtr(pEntity);
-    else if (pEntity->GetIsTypeVehicle())
-        id = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pEntity);
-    else if (pEntity->GetIsTypePed())
-    {
-        CPlayerPool* pPlayers = pNetGame->GetPlayerPool();
-        for (uint16 i = 0; i < MAX_PLAYERS; i++)
-        {
-            CRemotePlayer* pRemote = pPlayers->GetSlotState(i) ? pPlayers->GetAt(i) : nullptr;
-            if (pRemote && (CEntity*)pRemote->GetPlayerPed() == pEntity)
-                return i;
-        }
-        id = pNetGame->GetActorPool()->FindIDFromGtaPtr((CPed*)pEntity);
-    }
-    return id == 0xFFFF ? -1 : id;
-}
-
-// what's at the middle of the screen
-static void FormatAim(char* text, size_t size, const CVector& camPos, const CVector& camFront, CEntity* pIgnore)
-{
-    static const char* const typeNames[] = {"nothing", "building", "vehicle", "ped", "object", "dummy", "not in pools"};
     CColPoint colPoint;
     CEntity* pEntity = NULL;
     CEntity* pOldIgnore = CWorld::pIgnoreEntity;
@@ -1462,122 +1420,147 @@ static void FormatAim(char* text, size_t size, const CVector& camPos, const CVec
     bool bHit = CWorld::ProcessLineOfSight(camPos, camPos + camFront * DEBUG_AIM_RANGE, colPoint, pEntity, true, true, true, true, true, false, false, false);
     CWorld::pIgnoreEntity = pOldIgnore;
     if (!bHit || !pEntity)
-    {
-        snprintf(text, size, "aim: -");
-        return;
-    }
+        return NULL;
+    *pDistance = (colPoint.GetPosition() - camPos).Magnitude();
+    return pEntity;
+}
 
-    CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-    const char* pName = pModelInfo ? pModelInfo->GetModelName() : NULL;
-    CEntity* pLod = pEntity->GetLod();
-    char lod[16] = "-";
-    if (pLod)
-        snprintf(lod, sizeof(lod), "%u", pLod->GetModelIndex());
-    // the ipls streamed by area, 0 is the text ones
-    const char* pIpl = "-";
-    int32 ipl = pEntity->GetIplIndex();
-    if (ipl && CIplStore::IsValidSlot(ipl))
-        pIpl = CIplStore::ms_pPool->GetSlot(ipl)->name;
-    char netId[24] = "";
-    int id = FindNetId(pEntity);
-    if (id >= 0)
-        snprintf(netId, sizeof(netId), " (sa-mp %d)", id);
-    int32 type = pEntity->GetType();
-    snprintf(text, size, "aim: %s %u \"%s\"%s, lod %s, ipl %s, %.1f m, rw object %s, alpha %d", type < (int32)SDL_arraysize(typeNames) ? typeNames[type] : "?",
-             pEntity->GetModelIndex(), pName && *pName ? pName : "-", netId, lod, pIpl, (colPoint.GetPosition() - camPos).Magnitude(), pEntity->m_pRwObject ? "yes" : "no",
-             pModelInfo ? pModelInfo->GetAlpha() : 0);
+// the script handle of a ped, vehicle or object, -1 for the rest
+static int32 GetEntityHandle(CEntity* pEntity)
+{
+    if (pEntity->GetIsTypePed())
+        return CPools::GetPedPool().GetIndex((CPed*)pEntity);
+    if (pEntity->GetIsTypeVehicle())
+        return CPools::GetVehiclePool().GetIndex((CVehicle*)pEntity);
+    if (pEntity->GetIsTypeObject())
+        return CPools::GetObjectPool().GetIndex((CObject*)pEntity);
+    return -1;
+}
+
+static const char* GetPlayerState(CPlayerPed* pPlayer, CVehicle* pVehicle)
+{
+    if (!pPlayer->IsAlive())
+        return "dead";
+    if (pVehicle)
+        return pVehicle->pDriver == pPlayer ? "incar" : "passenger";
+    if (pPlayer->GetPedIntelligence()->GetTaskJetPack())
+        return "jetpack";
+    if (pPlayer->GetPedIntelligence()->GetTaskSwim())
+        return "swimming";
+    return pPlayer->GetIsStanding() ? "onfoot" : "inair";
 }
 
 // where sampfuncs' debug mode put its lines
 static void DrawDebug(float k)
 {
     const int MB = 1024 * 1024;
-    char lines[24][192];
+    char lines[20][192];
     int numLines = 0;
+    char a[16], b[16];
 
-    snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %.2f ms", GetFps(), GetFrameTime());
+    snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %s ms", GetFps(), FormatFloat(a, sizeof(a), GetFrameTime()));
     UpdateDebugRates();
     const DebugTimes& times = s_debugRates.times;
+    // the waits for the gpu aren't the cpu's work
+    float cpu = times.update + times.scene + times.ui + times.net + times.present - times.wait;
 #ifdef RW_VULKAN
-    snprintf(lines[numLines++], sizeof(lines[0]), "cpu: update %.2f, scene %.2f, ui %.2f, net %.2f, present %.2f ms (gpu wait %.2f), gpu %.2f ms", times.update, times.scene,
-             times.ui, times.net, times.present, times.wait, times.gpu);
+    snprintf(lines[numLines++], sizeof(lines[0]), "  cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
 #else
-    snprintf(lines[numLines++], sizeof(lines[0]), "cpu: update %.2f, scene %.2f, ui %.2f, net %.2f, present %.2f ms", times.update, times.scene, times.ui, times.net,
-             times.present);
+    // no timer queries on gles and below gl 3.3
+    if (rw::gl3::getGpuTime() >= 0.0f)
+        snprintf(lines[numLines++], sizeof(lines[0]), "  cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
+    else
+        snprintf(lines[numLines++], sizeof(lines[0]), "  cpu: %s ms", FormatFloat(a, sizeof(a), cpu));
 #endif
-
     int ram = (int)(GetProcessMemoryUsage() / MB);
 #ifdef RW_VULKAN
     rw::uint64 vramUsed, vramBudget;
     rw::vk::getVideoMemory(&vramUsed, &vramBudget);
-    snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb, vram: %d / %d mb", ram, (int)(vramUsed / MB), (int)(vramBudget / MB));
+    snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)(vramUsed / MB), (int)(vramBudget / MB));
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
-    snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline binds: %u", frameStats.numDraws, frameStats.numPipelineBinds);
+    snprintf(lines[numLines++], sizeof(lines[0]), "  draws: %u, pipeline: %u", frameStats.numDraws, frameStats.numPipelineBinds);
 #else
-    snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb", ram);
+    rw::uint64 vramTotal, vramAvailable;
+    if (!rw::gl3::getVideoMemory(&vramTotal, &vramAvailable))
+        snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: unknown mb", ram, SDL_GetSystemRAM());
+    else if (vramTotal == 0)
+        snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: %d mb free", ram, SDL_GetSystemRAM(), (int)(vramAvailable / MB));
+    else
+        snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB),
+                 (int)(vramTotal / MB));
 #endif
-    snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d / %d mb, requested %d (%d priority), loaded %u/s", CStreaming::GetMemoryUsed() / MB,
-             (int)(CStreaming::ms_memoryAvailable / MB), CStreaming::GetNumberModelsRequested(), CStreaming::GetNumberPriorityRequests(), s_debugRates.modelsLoaded);
-    snprintf(lines[numLines++], sizeof(lines[0]), "rw objects: %d / %d, created %u/s, deleted %u/s, evicted %u/s", CStreaming::GetDebugStats().numRwObjects,
-             MAX_RW_OBJECT_INSTANCES, s_debugRates.rwObjectsAdded, s_debugRates.rwObjectsRemoved, s_debugRates.rwObjectsEvicted);
+
+    snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d / %d mb, %s mb/s", CStreaming::GetMemoryUsed() / MB, (int)(CStreaming::ms_memoryAvailable / MB),
+             FormatFloat(a, sizeof(a), (float)s_debugRates.bytesLoaded / MB));
+    snprintf(lines[numLines++], sizeof(lines[0]), "rw objects: %d / %d, %u/s", CStreaming::GetDebugStats().numRwObjects, MAX_RW_OBJECT_INSTANCES, s_debugRates.rwObjectsAdded);
 
     // the console draws before the pools exist
     if (CPools::ms_pPedPool)
     {
         int32 numColSlots, numColsLoaded;
         CColStore::GetNumLoaded(&numColSlots, &numColsLoaded);
-        snprintf(lines[numLines++], sizeof(lines[0]), "txds: %d loaded, cols: %d / %d loaded", CTxdStore::GetNumLoaded(), numColsLoaded, numColSlots);
-        snprintf(lines[numLines++], sizeof(lines[0]), "pools: peds %d / %d, vehicles %d / %d, objects %d / %d, buildings %d / %d, dummies %d / %d",
-                 CPools::GetPedPool().GetNoOfUsedSpaces(), CPools::GetPedPool().GetSize(), CPools::GetVehiclePool().GetNoOfUsedSpaces(), CPools::GetVehiclePool().GetSize(),
-                 CPools::GetObjectPool().GetNoOfUsedSpaces(), CPools::GetObjectPool().GetSize(), CPools::GetBuildingPool().GetNoOfUsedSpaces(), CPools::GetBuildingPool().GetSize(),
-                 CPools::GetDummyPool().GetNoOfUsedSpaces(), CPools::GetDummyPool().GetSize());
-        snprintf(lines[numLines++], sizeof(lines[0]), "pools: ptr nodes %d / %d single, %d / %d double, entry nodes %d / %d, col models %d / %d",
-                 CPools::GetPtrNodeSingleLinkPool().GetNoOfUsedSpaces(), CPools::GetPtrNodeSingleLinkPool().GetSize(), CPools::GetPtrNodeDoubleLinkPool().GetNoOfUsedSpaces(),
-                 CPools::GetPtrNodeDoubleLinkPool().GetSize(), CPools::GetEntryInfoNodePool().GetNoOfUsedSpaces(), CPools::GetEntryInfoNodePool().GetSize(),
-                 CPools::GetColModelPool().GetNoOfUsedSpaces(), CPools::GetColModelPool().GetSize());
+        snprintf(lines[numLines++], sizeof(lines[0]), "txds: %d / %d, cols: %d / %d", CTxdStore::GetNumLoaded(), TXDSTORE_SIZE, numColsLoaded, NUM_COL_SLOTS);
+        snprintf(lines[numLines++], sizeof(lines[0]), "peds: %d / %d, vehicles: %d / %d", CPools::GetPedPool().GetNoOfUsedSpaces(), CPools::GetPedPool().GetSize(),
+                 CPools::GetVehiclePool().GetNoOfUsedSpaces(), CPools::GetVehiclePool().GetSize());
+        snprintf(lines[numLines++], sizeof(lines[0]), "builds: %d / %d, objs: %d / %d, dummies: %d / %d", CPools::GetBuildingPool().GetNoOfUsedSpaces(),
+                 CPools::GetBuildingPool().GetSize(), CPools::GetObjectPool().GetNoOfUsedSpaces(), CPools::GetObjectPool().GetSize(), CPools::GetDummyPool().GetNoOfUsedSpaces(),
+                 CPools::GetDummyPool().GetSize());
     }
-    if (pNetGame)
-        FormatNetCounts(lines[numLines++], sizeof(lines[0]));
 
     const CRenderer::CullStats& cull = CRenderer::GetCullStats();
     int32 numCulled = cull.numFrustum + cull.numOccluded;
     snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%)", numCulled, cull.numTested,
              Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested));
-    snprintf(lines[numLines++], sizeof(lines[0]), "entities: %d scanned, %d drawn: %d buildings, %d lods, %d objects, %d peds, %d vehicles, %d fading", cull.numScanned,
-             CRenderer::GetNoOfVisibleEntities(), cull.numBuildings, cull.numLods, cull.numObjects, cull.numPeds, cull.numVehicles, cull.numFading);
 
     CVector camPos = TheCamera.GetPosition();
     CVector camFront = TheCamera.GetForward();
-    snprintf(lines[numLines++], sizeof(lines[0]), "camera: %.1f %.1f %.1f, front %.2f %.2f %.2f", camPos.x, camPos.y, camPos.z, camFront.x, camFront.y, camFront.z);
+    CEntity* pIgnore = NULL;
     if (CPlayerPed* pPlayer = FindPlayerPed())
     {
         const CVector& playerPos = pPlayer->GetPosition();
         CVehicle* pVehicle = FindPlayerVehicle();
+        pIgnore = pVehicle ? (CEntity*)pVehicle : pPlayer;
         CVector speed = pVehicle ? pVehicle->GetMoveSpeed() : pPlayer->GetMoveSpeed();
-        snprintf(lines[numLines++], sizeof(lines[0]), "player: %.2f %.2f %.2f, heading %.1f, interior %d, speed %.1f km/h, %s, surface %d", playerPos.x, playerPos.y, playerPos.z,
-                 RADTODEG(pPlayer->GetHeading()), pPlayer->GetAreaCode(), speed.Magnitude() * KMH_PER_SPEED_UNIT,
-                 pVehicle ? "in vehicle" : (pPlayer->GetIsStanding() ? "standing" : "in air"),
-                 pVehicle ? pVehicle->m_LastMaterialToHaveBeenStandingOn : pPlayer->m_LastMaterialToHaveBeenStandingOn);
-        FormatAim(lines[numLines++], sizeof(lines[0]), camPos, camFront, pVehicle ? (CEntity*)pVehicle : pPlayer);
+        snprintf(lines[numLines++], sizeof(lines[0]), "player: %.2f %.2f %.2f, rotating %.1f, %s m/s", playerPos.x, playerPos.y, playerPos.z, RADTODEG(pPlayer->GetHeading()),
+                 FormatFloat(a, sizeof(a), speed.Magnitude() * MS_PER_SPEED_UNIT));
+        snprintf(lines[numLines++], sizeof(lines[0]), "interior: %d, state: %s", pPlayer->GetAreaCode(), GetPlayerState(pPlayer, pVehicle));
     }
-    rw::Camera* rwCamera = TheCamera;
-    snprintf(lines[numLines++], sizeof(lines[0]), "clip: %.2f - %.1f, fog %.1f, weather %d / %d (%.2f), %02d:%02d", rwCamera ? rwCamera->nearPlane : 0.0f,
-             rwCamera ? rwCamera->farPlane : 0.0f, CTimeCycle::GetFogStart(), CWeather::OldWeatherType, CWeather::NewWeatherType, CWeather::InterpolationValue,
-             CClock::ms_nGameClockHours, CClock::ms_nGameClockMinutes);
+    float aimDistance = 0.0f;
+    CEntity* pAim = GetAimEntity(camPos, camFront, pIgnore, &aimDistance);
+    if (pAim)
+    {
+        snprintf(lines[numLines++], sizeof(lines[0]), "camera: %.2f, %.2f, %.2f, distance %s", camPos.x, camPos.y, camPos.z, FormatFloat(a, sizeof(a), aimDistance));
+        static const char* const aEntityTypes[] = {"nothing", "building", "vehicle", "ped", "object", "dummy", "not in pools"};
+        static const char* const aModelTypes[] = {"none", "atomic", "mlo", "timed", "weapon", "clump", "vehicle", "ped", "lod", "extra comps"};
+        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pAim->GetModelIndex());
+        const char* pName = pModelInfo ? pModelInfo->GetModelName() : NULL;
+        int32 entityType = pAim->GetType();
+        int32 modelType = pModelInfo ? pModelInfo->GetModelType() : MI_TYPE_NONE;
+        char handle[16] = "-";
+        if (GetEntityHandle(pAim) != -1)
+            snprintf(handle, sizeof(handle), "%d", GetEntityHandle(pAim));
+        snprintf(lines[numLines++], sizeof(lines[0]), "obj: %s (%d), %s, handle: %s, type: %s", pName && *pName ? pName : "-", pAim->GetModelIndex(),
+                 entityType < (int32)SDL_arraysize(aEntityTypes) ? aEntityTypes[entityType] : "?", handle,
+                 modelType < (int32)SDL_arraysize(aModelTypes) ? aModelTypes[modelType] : "?");
+    }
+    else
+    {
+        snprintf(lines[numLines++], sizeof(lines[0]), "camera: %.2f, %.2f, %.2f, distance -", camPos.x, camPos.y, camPos.z);
+        snprintf(lines[numLines++], sizeof(lines[0]), "obj: -");
+    }
+
     // the zones load with the map
     if (CPools::ms_pPedPool)
     {
+        static const char* const aZoneTypes[] = {"navigation", "local navigation", "information", "map"};
+        static const char* const aLevels[] = {"countryside", "los santos", "san fierro", "las venturas"};
         CZone* pZone = CTheZones::FindSmallestZoneForPosition(&camPos, false);
-        // the label isn't terminated when it takes all 8 chars
-        char label[sizeof(pZone->TextLabel) + 1] = "-";
         if (pZone)
-        {
-            memcpy(label, &pZone->TextLabel, sizeof(pZone->TextLabel));
-            label[sizeof(pZone->TextLabel)] = 0;
-        }
-        snprintf(lines[numLines++], sizeof(lines[0]), "zone: %s (%s), attributes 0x%x, tunnel 0x%x, mirror %d", pZone ? GxtCharToAscii((char*)pZone->GetTranslatedName(), 0) : "-",
-                 label, CCullZones::CurrentFlags_Camera, CCullZones::FindTunnelAttributesForCoors(camPos), CMirrors::TypeOfMirror);
+            snprintf(lines[numLines++], sizeof(lines[0]), "zone: %s, %s, %s", GxtCharToAscii((char*)pZone->GetTranslatedName(), 0),
+                     pZone->ZoneType < SDL_arraysize(aZoneTypes) ? aZoneTypes[pZone->ZoneType] : "?", pZone->Level < SDL_arraysize(aLevels) ? aLevels[pZone->Level] : "?");
+        else
+            snprintf(lines[numLines++], sizeof(lines[0]), "zone: -");
         int32 numSounds, numPlaying, numChannels;
         AESoundManager.GetDebugStats(&numSounds, &numPlaying, &numChannels);
         snprintf(lines[numLines++], sizeof(lines[0]), "audio: sounds %d / %d, playing %d on %d channels", numSounds, MAX_VIRTUAL_SOUNDS, numPlaying, numChannels);

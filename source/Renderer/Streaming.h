@@ -303,7 +303,7 @@ public:
         uint32 numRwObjectsAdded;
         uint32 numRwObjectsRemoved;
         uint32 numRwObjectsEvicted;
-        uint32 numModelsLoaded;
+        uint64 numBytesLoaded;
     };
     static const DebugStats& GetDebugStats()
     {
