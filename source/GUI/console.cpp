@@ -1614,14 +1614,22 @@ static void DrawDebug(float k)
 static void PrintSwapchain()
 {
     static const char* s_pPresentMode;
+    static const char* s_pFormat;
     static rw::uint32 s_numImages;
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
-    if (frameStats.numImages == 0 || (frameStats.numImages == s_numImages && s_pPresentMode && strcmp(frameStats.presentMode, s_pPresentMode) == 0))
+    if (frameStats.numImages == 0)
         return;
+
+    const char* format = rw::vk::getSwapchainFormatName();
+    if (frameStats.numImages == s_numImages && s_pPresentMode && strcmp(frameStats.presentMode, s_pPresentMode) == 0 &&
+        s_pFormat && strcmp(format, s_pFormat) == 0)
+        return;
+
     s_pPresentMode = frameStats.presentMode;
+    s_pFormat = format;
     s_numImages = frameStats.numImages;
-    CConsole::Print("* swapchain: %s, %u images", frameStats.presentMode, frameStats.numImages);
+    CConsole::Print("* swapchain: %s, %u images, %s", frameStats.presentMode, frameStats.numImages, format);
 }
 #endif
 

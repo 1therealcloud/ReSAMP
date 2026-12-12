@@ -97,6 +97,11 @@ void CExtraSettings::Load()
 
     CModLoaderIni ini;
     ini.Load(path);
+#ifdef RW_VULKAN
+    // Startup preference only. Missing, auto, bgra8 and unknown values keep the driver-facing default.
+    const std::string* format = ini.Get("vulkan", "swapchain-format");
+    rw::vk::preferRgba8Swapchain(format && SDL_strcasecmp(format->c_str(), "rgba8") == 0);
+#endif
     for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
     {
         s_aValues[i] = aSettingInfo[i].defaultValue;
