@@ -607,15 +607,12 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
         }
 
-        while (prtPtr->m_currRot < 0.0f)
-        {
+        // fmod, stepping by 360 never ended for a huge or infinite angle
+        prtPtr->m_currRot = fmodf(prtPtr->m_currRot, 360.0f);
+        if (prtPtr->m_currRot < 0.0f)
             prtPtr->m_currRot += 360.0f;
-        }
-
-        while (prtPtr->m_currRot >= 360.0f)
-        {
-            prtPtr->m_currRot -= 360.0f;
-        }
+        if (!(prtPtr->m_currRot < 360.0f))
+            prtPtr->m_currRot = 0.0f;
 
         if (prtPtr->m_currRot > 0.0f)
         {
@@ -719,14 +716,16 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         }
         else
         {
+            // per particle, it used to carry over into the next ones
+            float prtBrightness = brightness;
             if (prtPtr->m_brightness <= FX_PRT_FULL_BRIGHTNESS)
             {
-                brightness = prtPtr->m_brightness * 0.01f;
+                prtBrightness = prtPtr->m_brightness * 0.01f;
             }
 
-            renderInfo.colour.red = red * brightness;
-            renderInfo.colour.green = green * brightness;
-            renderInfo.colour.blue = blue * brightness;
+            renderInfo.colour.red = red * prtBrightness;
+            renderInfo.colour.green = green * prtBrightness;
+            renderInfo.colour.blue = blue * prtBrightness;
         }
 
         renderInfo.colour.alpha = alpha;
@@ -898,6 +897,11 @@ void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float 
             if (renderInfo.useVel)
             {
                 prtUp = prtPtr->m_vel;
+
+                if (prtUp.x == 0.0f && prtUp.y == 0.0f && prtUp.z == 0.0f)
+                {
+                    prtUp.z = 1.0f;
+                }
             }
             else
             {
@@ -934,15 +938,12 @@ void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float 
             prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
         }
 
-        while (prtPtr->m_currRot < 0.0f)
-        {
+        // fmod, stepping by 360 never ended for a huge or infinite angle
+        prtPtr->m_currRot = fmodf(prtPtr->m_currRot, 360.0f);
+        if (prtPtr->m_currRot < 0.0f)
             prtPtr->m_currRot += 360.0f;
-        }
-
-        while (prtPtr->m_currRot >= 360.0f)
-        {
-            prtPtr->m_currRot -= 360.0f;
-        }
+        if (!(prtPtr->m_currRot < 360.0f))
+            prtPtr->m_currRot = 0.0f;
 
         if (prtPtr->m_currRot > 0.0f)
         {
@@ -1471,7 +1472,12 @@ FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, rw::Ma
         prtPtr->m_vel.y += m_fxSysPtr->m_velAdd.y;
         prtPtr->m_vel.z += m_fxSysPtr->m_velAdd.z;
 
-        ((FxEmitterBP_c*)m_bpPtr)->UpdateParticle(timeSince, prtPtr);
+        // dead already (no life or out of the water), back to the pool instead of a frame drawn past its end
+        if (((FxEmitterBP_c*)m_bpPtr)->UpdateParticle(timeSince, prtPtr))
+        {
+            g_fxMan.ReturnParticle(prtPtr);
+            return NULL;
+        }
 
         m_bpPtr->m_particleList.AddItem(prtPtr);
     }

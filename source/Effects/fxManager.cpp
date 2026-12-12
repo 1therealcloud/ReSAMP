@@ -288,9 +288,6 @@ FxSystemBP_c* FxManager_c::FindFxSystemBP(const char* name)
         fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr);
     }
 
-    char txt[128];
-    sprintf(txt, "Cannot Find Fx System Blueprint - %s", name);
-
     return NULL;
 }
 
@@ -318,21 +315,20 @@ void FxManager_c::SetWindData(rw::V3d* dir, float* strength)
 
 void FxManager_c::FreeUpParticle()
 {
-    bool done = false;
+    int32 numSystems = m_fxSystemList.GetNumItems();
+    if (numSystems == 0)
+        return;
 
-    while (!done)
+    // each system once from a random one, picking at random forever hung when none could give a particle up
+    FxSystem_c* pFxSys = (FxSystem_c*)m_fxSystemList.GetItemOffset(true, rand() % numSystems);
+    for (int32 i = 0; i < numSystems; i++)
     {
-        int32 numSystems = m_fxSystemList.GetNumItems();
-        int32 sysId = rand() % numSystems;
-        FxSystem_c* pFxSys = (FxSystem_c*)m_fxSystemList.GetItemOffset(true, sysId);
+        if (!pFxSys->m_mustCreatePrts && pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys))
+            return;
 
-        if (!pFxSys->m_mustCreatePrts)
-        {
-            if (pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys))
-            {
-                done = true;
-            }
-        }
+        pFxSys = (FxSystem_c*)m_fxSystemList.GetNext(pFxSys);
+        if (pFxSys == NULL)
+            pFxSys = (FxSystem_c*)m_fxSystemList.GetHead();
     }
 }
 

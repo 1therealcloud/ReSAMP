@@ -41,11 +41,10 @@ FxPrimBP_c::~FxPrimBP_c()
         m_texturePtr3 = NULL;
     }
 
-    // original bug: tests the third one twice, and never the fourth
-    if (m_texturePtr3)
+    if (m_texturePtr4)
     {
-        m_texturePtr3->destroy();
-        m_texturePtr3 = NULL;
+        m_texturePtr4->destroy();
+        m_texturePtr4 = NULL;
     }
 }
 

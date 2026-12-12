@@ -14,6 +14,7 @@
 #include "fxManager.h"
 #include "fxPrim.h"
 
+#include <float.h>
 #include <new>
 #include <stdlib.h>
 
@@ -231,7 +232,10 @@ void FxSystem_c::AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, FxP
         prtBrightness = 1.0f - lightMultLimit + lightMult;
 
     for (int32 i = 0; i < m_bpPtr->m_numFxPrimBPs; i++)
-        m_fxPrimPtrs[i]->AddParticle(mat, vel, timeSince, fxMults, zRot, prtBrightness, createLocal);
+    {
+        if (m_fxPrimPtrs[i]->m_enabled)
+            m_fxPrimPtrs[i]->AddParticle(mat, vel, timeSince, fxMults, zRot, prtBrightness, createLocal);
+    }
 }
 
 void FxSystem_c::EnablePrim(int32 primId, bool on)
@@ -290,6 +294,8 @@ bool FxSystem_c::Init(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matri
     m_createLocal = false;
     m_useZTest = true;
     m_boundingSphere = NULL;
+    // out of range until the first update, so one made in range starts playing in range
+    m_distToCam = FLT_MAX;
 
     if (fxSysBPPtr->m_boundingSphere)
     {
@@ -354,12 +360,13 @@ bool FxSystem_c::Update(rw::Camera* camPtr, float deltaTime)
 
         float prevDistToCam = m_distToCam;
         rw::V3d* camPos = &camPtr->getFrame()->matrix.pos;
-        rw::V3d* fxPos = &pCompositeMat->pos;
+        // a copy, the temp matrix is reused by the visibility test and the prims before the audio reads it
+        rw::V3d fxPos = pCompositeMat->pos;
 
         g_fxMan.FxRwMatrixDestroy(pCompositeMat);
 
         rw::V3d fx2Cam;
-        fx2Cam = rw::sub(*camPos, *fxPos);
+        fx2Cam = rw::sub(*camPos, fxPos);
         m_distToCam = rw::length(fx2Cam);
 
         float cullDist = FX_DIV256(m_bpPtr->m_cullDist_ui16);
@@ -444,7 +451,7 @@ bool FxSystem_c::Update(rw::Camera* camPtr, float deltaTime)
         m_prevCulled = culled;
 
         if (m_playStatus == FX_PLAYING)
-            DoFxAudio(*fxPos);
+            DoFxAudio(fxPos);
 
         return false;
     }
