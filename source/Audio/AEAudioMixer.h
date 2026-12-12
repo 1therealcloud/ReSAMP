@@ -81,6 +81,7 @@ class CAESoundBuffer
     uint8* m_pData;
     uint32 m_nBytes;
     uint32 m_nLoopBytes; // the whole frames' bytes
+    uint32 m_nLoopStart; // where a looped sound goes back to
     uint16 m_nChannels;
     uint32 m_nSampleRate;
     bool m_b3D;
@@ -129,6 +130,8 @@ public:
     // copies to the sample data under the lock, clipped to the buffer
     void Write(uint32 offset, const void* pSrc, uint32 numBytes);
 
+    // a looped sound plays its start once, then loops from here
+    void SetLoopStart(uint32 offset);
     void Play(bool bLooping);
     void Stop();
     uint32 GetStatus();

@@ -5,18 +5,8 @@
 
 class CAEStaticChannel : public CAEAudioChannel
 {
-    bool m_bNeedData;
     bool m_bNeedFade;
     bool m_bShouldPlay;
-    uint32 m_dwLoopStart;
-    uint32 m_dwLoopEnd;
-    uint32 m_dwLoopSlots;
-    uint32 m_dwPlayStartTime;
-    uint32 m_dwPreLoopTime;
-    uint32 m_plOffset;
-    uint32 m_dwLoopLength;
-    uint16 m_preLoopSlots;
-    void* m_pAudioData;
     bool m_bHardwareMixing;
 
 public:

@@ -1,4 +1,3 @@
-#include "../Core/Timer.h"
 #include "AESmoothFadeThread.h"
 #include "AEStaticChannel.h"
 
@@ -9,7 +8,6 @@
 CAEStaticChannel::CAEStaticChannel(uint16 channelID, bool bHardwareMixing, uint32 frequency, uint16 bitsPerSample) : CAEAudioChannel(channelID, frequency, bitsPerSample)
 {
     m_bHardwareMixing = bHardwareMixing;
-    m_bNeedData = false;
     m_bShouldPlay = false;
 }
 
@@ -20,7 +18,7 @@ CAEStaticChannel::~CAEStaticChannel()
 
 void CAEStaticChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
 {
-    if ((!m_bLooping || !m_dwLoopStart) && StartOffsetMs)
+    if (StartOffsetMs)
     {
         m_pSoundBuffer->SetCurrentPosition(ConvertFromMsToBytes(StartOffsetMs));
         m_bNeedFade = true;
@@ -35,44 +33,19 @@ void CAEStaticChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
     m_bShouldPlay = true;
 }
 
-// the buffer is new and stopped, so it's filled without the mixer's lock
+// the buffer is new and stopped, so it's filled without the mixer's lock. A sound with a loop start plays from its
+// start once and then loops from there, the buffer going back to it itself
 bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint16 SampleRate)
 {
-    uint32 bufferBytes;
-    void* pAudioPtr;
-    uint32 offset = 0, minSize;
-
     if (!numBytes || !SampleRate)
         return false;
 
     ReleaseBuffer();
 
-    m_dwLoopStart = 0;
-    m_dwLoopEnd = 0;
-    m_bLooping = false;
-    m_bNeedData = false;
+    m_bLooping = loopStartOffset != -1;
     m_bPaused = false;
-    m_dwLoopSlots = 0;
-
-    m_pAudioData = buffer;
     m_dwBufSize = numBytes;
-
-    if (loopStartOffset != -1)
-    {
-        m_bLooping = true;
-        m_dwLoopStart = (loopStartOffset * 16) >> 3;
-        m_dwLoopEnd = numBytes;
-    }
-
-    if (m_bLooping && m_dwLoopStart)
-    {
-        m_dwLoopLength = m_dwLoopEnd - m_dwLoopStart;
-        minSize = m_dwLoopEnd < 24000 ? 24000 : m_dwLoopEnd;
-        m_dwLoopSlots = minSize / m_dwLoopLength + 1;
-        m_dwTotalBufferBytes = bufferBytes = m_dwLoopSlots * m_dwLoopLength;
-    }
-    else
-        m_dwTotalBufferBytes = bufferBytes = numBytes;
+    m_dwTotalBufferBytes = numBytes;
 
     m_WaveFormat.nAvgBytesPerSec = SampleRate * 2;
     m_WaveFormat.nSamplesPerSec = SampleRate;
@@ -81,36 +54,17 @@ bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundI
     m_WaveFormat.nChannels = 1;
     m_WaveFormat.wBitsPerSample = 16;
     m_WaveFormat.nBlockAlign = 2;
-    m_pSoundBuffer = CAESoundBuffer::Create(bufferBytes, m_WaveFormat, true);
+    m_pSoundBuffer = CAESoundBuffer::Create(numBytes, m_WaveFormat, true);
     if (!m_pSoundBuffer)
         return false;
 
     g_numSoundChannelsUsed++;
 
-    pAudioPtr = m_pSoundBuffer->GetData();
+    memcpy(m_pSoundBuffer->GetData(), buffer, numBytes);
+    if (m_bLooping)
+        m_pSoundBuffer->SetLoopStart((uint32)loopStartOffset * 2);
 
-    if (!m_dwLoopStart)
-    {
-        memcpy(pAudioPtr, m_pAudioData, numBytes);
-        m_bNeedData = false;
-    }
-    else
-    {
-        offset = m_dwTotalBufferBytes - m_dwLoopStart;
-
-        memcpy((void*)((u_native)pAudioPtr + offset), m_pAudioData, m_dwLoopStart);
-
-        m_preLoopSlots = m_dwLoopStart / m_dwLoopLength + 1;
-        m_plOffset = m_dwTotalBufferBytes - m_preLoopSlots * m_dwLoopLength;
-
-        for (uint16 c = 0; c < m_dwLoopSlots - m_preLoopSlots; c++)
-            memcpy((void*)((u_native)pAudioPtr + c * m_dwLoopLength), (void*)((u_native)m_pAudioData + m_dwLoopStart), m_dwLoopLength);
-
-        m_dwPreLoopTime = ConvertFromBytesToMS(m_dwLoopStart);
-        m_bNeedData = true;
-    }
-
-    m_pSoundBuffer->SetCurrentPosition(offset);
+    m_pSoundBuffer->SetCurrentPosition(0);
 
     m_fVol = -100.0f;
     m_pSoundBuffer->SetVolume(AE_BUFFER_VOLUME_MIN);
@@ -167,7 +121,6 @@ void CAEStaticChannel::SynchPlayback()
         }
 
         m_pSoundBuffer->Play(m_bLooping != 0);
-        m_dwPlayStartTime = CTimer::GetTimeInMilliseconds();
         m_bShouldPlay = false;
     }
 }
@@ -176,18 +129,6 @@ void CAEStaticChannel::Service()
 {
     if (m_pSoundBuffer)
     {
-        if (m_bNeedData)
-        {
-            if (CTimer::GetTimeInMilliseconds() - m_dwPlayStartTime > m_dwPreLoopTime)
-            {
-                // the buffer's playing, so its pre-loop part is written under the mixer's lock
-                for (int c = 0; c < m_preLoopSlots; c++)
-                    m_pSoundBuffer->Write(m_plOffset + c * m_dwLoopLength, (void*)((u_native)m_pAudioData + m_dwLoopStart), m_dwLoopLength);
-
-                m_bNeedData = false;
-            }
-        }
-
         UpdateStatus();
 
         if (!m_bPaused && !(m_dwBufferStatus & AE_BUFFER_STATUS_PLAYING))

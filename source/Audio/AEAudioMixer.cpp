@@ -32,6 +32,7 @@ CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampl
     m_fFilterGainHF(1.0f), m_fReverbSendGain(1.0f), m_bReverbSend(false), m_fRadius(0.0f)
 {
     m_nLoopBytes = numBytes / (numChannels * 2) * (numChannels * 2);
+    m_nLoopStart = 0;
     m_pData = new uint8[numBytes];
     memset(m_pData, 0, numBytes);
     memset(m_EQ, 0, sizeof(m_EQ));
@@ -139,6 +140,13 @@ void CAESoundBuffer::Write(uint32 offset, const void* pSrc, uint32 numBytes)
     if (numBytes > m_nBytes - offset)
         numBytes = m_nBytes - offset;
     memcpy(m_pData + offset, pSrc, numBytes);
+}
+
+void CAESoundBuffer::SetLoopStart(uint32 offset)
+{
+    std::lock_guard<std::mutex> lock(m_Lock);
+    uint32 blockAlign = m_nChannels * 2;
+    m_nLoopStart = offset < m_nLoopBytes ? offset / blockAlign * blockAlign : 0;
 }
 
 // on a playing buffer only the looping changes, as DirectSound's. One that was read to its end but still plays it out
@@ -326,7 +334,7 @@ int32 CAESoundBuffer::Read(void* pOut, int32 numBytes)
                 m_bEnded = true;
                 break;
             }
-            m_nCursor = 0;
+            m_nCursor = m_nLoopStart;
         }
         uint32 part = m_nLoopBytes - m_nCursor;
         if (part > (uint32)(numBytes - given))
