@@ -3313,8 +3313,8 @@ void CCamera::UpdateSoundDistances()
     CVector ScanStart, TempVec;
     CColPoint TestColPoint;
     CEntity* TestEntity;
-    int16 Count;
     float Inter;
+    static uint32 LastScanTime;
 
     if ((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_SNIPER || Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
          Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
@@ -3326,9 +3326,11 @@ void CCamera::UpdateSoundDistances()
     else
         ScanStart = GetPosition() + m_cameraMatrix.GetForward() * 5.0f;
 
-    Count = CTimer::m_FrameCounter % 12;
-    if (Count == 0)
+    // a scan every 400 ms (12 frames at 30 fps), blended in over the next 200 ms
+    uint32 Now = CTimer::GetTimeInMilliseconds();
+    if (Now - LastScanTime >= 400)
     {
+        LastScanTime = Now;
         SoundDistUpAsReadOld = SoundDistUpAsRead;
         if (CWorld::ProcessVerticalLine(ScanStart, ScanStart.z + 20.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL))
             SoundDistUpAsRead = TestColPoint.GetPosition().z - ScanStart.z;
@@ -3336,7 +3338,7 @@ void CCamera::UpdateSoundDistances()
             SoundDistUpAsRead = 20.0f;
     }
 
-    Inter = (Count + 1) / 6.0f;
+    Inter = CMaths::Min(1.0f, (Now - LastScanTime + 1000.0f / 30.0f) / 200.0f);
     SoundDistUp = SoundDistUpAsRead * Inter + SoundDistUpAsReadOld * (1.0f - Inter);
 }
 

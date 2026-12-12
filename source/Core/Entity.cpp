@@ -140,12 +140,15 @@ void CEntity::SetModelIndexNoCreate(uint32 index)
         m_nFlags.bBackfaceCulled = false;
 }
 
+// a flicker from 0 to 15/16 that changes 30 times a second whatever the frame rate, different per entity
+static float GetFlicker(const CEntity* pEntity)
+{
+    uint32 hash = (CTimer::m_FrameCounter30 + pEntity->RandomSeed) * 2654435761u;
+    return ((hash >> 24) & 15) * 0.0625f;
+}
+
 float WindTabel[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f};
 
-float BannerWindTabel[32] = {0.0f,  0.3f,  0.6f,  0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f,  0.35f, 0.57f, 0.55f, 0.35f, 0.45f,  0.67f,
-                             0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f,  0.0f,  -0.1f, -0.17f, -0.12f};
-
-int32 numBBfailed;
 int32 gBuildings;
 
 void CEntity::CreateEffects()
@@ -317,8 +320,7 @@ void CEntity::CreateRwObject()
 
         if (m_pRwObject->type == rw::Atomic::ID)
         {
-            if (m_pRwObject)
-                UpdateAtomicDNColours((rw::Atomic*)m_pRwObject, true);
+            UpdateAtomicDNColours((rw::Atomic*)m_pRwObject, true);
         }
         else if (m_pRwObject->type == rw::Clump::ID)
         {
@@ -377,11 +379,7 @@ void CEntity::AttachToRwObject(rw::Object* pObj, bool bUpdateMatrix)
         if (bUpdateMatrix)
             GetMatrix().UpdateMatrix(&((rw::Frame*)m_pRwObject->parent)->matrix);
 
-        // nothing to do for an atomic
-        if (m_pRwObject->type == rw::Atomic::ID)
-        {
-        }
-        else if (m_pRwObject->type == rw::Clump::ID)
+        if (m_pRwObject->type == rw::Clump::ID)
         {
             CClumpModelInfo* pModel = (CClumpModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
             if (pModel->GetIsAnimated())
@@ -658,7 +656,7 @@ void CEntity::PreRender()
             else if (m_nModelIndex == MODEL_MISSILE) // the missile
             {
                 CVector TempCoors = GetPosition();
-                float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;
+                float I = GetFlicker(this);
                 // ray traced lights light the ground themselves
                 if (!AreRtLightsEnabled())
                     CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f, 20.0f,
@@ -671,14 +669,14 @@ void CEntity::PreRender()
             // ray traced lights: a molotov's burning rag lights round it as it flies
             else if (m_nModelIndex == MODEL_MOLOTOV && !((CObject*)this)->m_nObjectFlags.bIsPickUp && AreRtLightsEnabled())
             {
-                float I = 0.5f + (CGeneral::GetRandomNumber() & 15) * 0.03f;
+                float I = 0.5f + GetFlicker(this) * 0.48f;
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition(), CVector(0.0f, 0.0f, 0.0f), 5.0f, I, I * 0.6f, I * 0.2f, CPointLights::FOGEFF_OFF, true,
                                        NULL);
             }
             else if (m_nModelIndex == MI_FLARE)
             {
                 CVector TempCoors = GetPosition();
-                float I = CMaths::Max(((CGeneral::GetRandomNumber() & 15) * 0.0625f), 0.5f);
+                float I = CMaths::Max(GetFlicker(this), 0.5f);
                 // ray traced lights light the ground themselves
                 if (!AreRtLightsEnabled())
                     CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 200.0f, I * 200.0f, 20.0f,
@@ -984,7 +982,7 @@ void CEntity::Add(const CRect& unclippedRect)
         clippedRect.right = WORLD_HALF_SIZE - 1.0f;
     if (clippedRect.bottom < -WORLD_HALF_SIZE)
         clippedRect.bottom = -WORLD_HALF_SIZE;
-    if (clippedRect.top > WORLD_HALF_SIZE)
+    if (clippedRect.top >= WORLD_HALF_SIZE)
         clippedRect.top = WORLD_HALF_SIZE - 1.0f;
 
     if (m_nFlags.bIsBIGBuilding)
@@ -1035,6 +1033,8 @@ void CEntity::Add(const CRect& unclippedRect)
                     case ENTITY_TYPE_DUMMY:
                         pList = &CWorld::GetSector(x, y).GetOverlapDummyPtrList();
                         break;
+                    default:
+                        continue;
                 }
 
                 pList->Add(this);
@@ -1055,7 +1055,7 @@ void CEntity::Remove()
         clippedRect.right = WORLD_HALF_SIZE - 1.0f;
     if (clippedRect.bottom < -WORLD_HALF_SIZE)
         clippedRect.bottom = -WORLD_HALF_SIZE;
-    if (clippedRect.top > WORLD_HALF_SIZE)
+    if (clippedRect.top >= WORLD_HALF_SIZE)
         clippedRect.top = WORLD_HALF_SIZE - 1.0f;
 
     if (m_nFlags.bIsBIGBuilding)
@@ -1106,6 +1106,8 @@ void CEntity::Remove()
                     case ENTITY_TYPE_DUMMY:
                         pList = &CWorld::GetSector(x, y).GetOverlapDummyPtrList();
                         break;
+                    default:
+                        continue;
                 }
 
                 pList->Remove(this);
@@ -1193,24 +1195,6 @@ void CEntity::PreRenderForGlassWindow()
         CGlass::AskForObjectToBeRenderedInGlass(this);
         m_nFlags.bIsVisible = false;
     }
-}
-
-static rw::Material* SetCompAlphaCB(rw::Material* pMaterial, void* pData)
-{
-    pMaterial->color.alpha = (uint8)(s_native)pData;
-    return pMaterial;
-}
-
-static rw::Atomic* SetAtomicAlpha(rw::Atomic* pAtomic, void* data)
-{
-    int32 nAlpha = (int32)(s_native)data;
-    rw::Geometry* pGeom = pAtomic->geometry;
-    uint32 flags = pGeom->flags;
-    pGeom->flags = flags | rw::Geometry::MODULATE;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++)
-        if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha))
-            break;
-    return pAtomic;
 }
 
 bool IsEntityPointerValid(CEntity* pEntity)

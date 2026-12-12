@@ -13,21 +13,14 @@ public:
     static uint32 m_snTimeInMilliseconds;
     static uint32 m_snTimeInMillisecondsNonClipped;
     static uint32 m_snPreviousTimeInMilliseconds;
-    static uint32 m_snPPreviousTimeInMilliseconds;
-    static uint32 m_snPPPreviousTimeInMilliseconds;
-    static uint32 m_snPPPPreviousTimeInMilliseconds;
-    static uint32 m_snPreviousTimeInMillisecondsNonClipped;
     static uint32 m_snTimeInMillisecondsPauseMode;
     static float game_FPS;
-    static float ms_fSlowMotionScale;
     static float ms_fTimeScale;
     static float ms_fTimeStep;
     static float ms_fTimeStepNonClipped;
-    static float ms_fOldTimeStep;
     static uint32 m_FrameCounter;
     static bool m_UserPause;
     static bool m_CodePause;
-    static bool bSlowMotionActive;
     static bool bSkipProcessThisFrame;
     static void Initialise();
     static void Shutdown();
@@ -71,10 +64,11 @@ public:
     {
         return ms_nTicks30;
     }
-    // whether this frame's 30 Hz ticks reach a multiple of period, as `!(m_FrameCounter % period)` at 30 fps
-    static bool IsTick30Period(uint32 period)
+    // whether this frame's 30 Hz ticks reach a multiple of period, as `(m_FrameCounter % period) == offset` at 30 fps
+    static bool IsTick30Period(uint32 period, uint32 offset = 0)
     {
-        return m_FrameCounter30 / period != (m_FrameCounter30 - ms_nTicks30) / period;
+        uint32 counter = m_FrameCounter30 + period - offset;
+        return counter / period != (counter - ms_nTicks30) / period;
     }
     // the same in real time, running while paused as m_FrameCounter does, for presentation (hud and menu flashes)
     static uint32 ms_nRealTicks30;

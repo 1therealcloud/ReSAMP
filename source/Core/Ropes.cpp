@@ -389,7 +389,7 @@ void CRope::Update()
             aSpeeds[0].z -= CTimer::GetTimeStep() * 0.0015f;
             aCoors[0] += aSpeeds[0] * CTimer::GetTimeStep();
         }
-        if (bSitOnGround && (CTimer::m_FrameCounter & 7) == 2)
+        if (bSitOnGround && CTimer::IsTick30Period(8, 2))
             GroundHeight = CWorld::FindGroundZFor3DCoord(aCoors[0].x, aCoors[0].y, aCoors[0].z, NULL, NULL);
         if (bSitOnGround && m_pWinchCarriedObject &&
             (m_pWinchCarriedObject->GetIsTypeVehicle() || m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 ||

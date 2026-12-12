@@ -63,7 +63,6 @@ bool CWorld::bIncludeDeadPeds;
 bool CWorld::bIncludeCarTyres;
 bool CWorld::bIncludeBikers;
 bool CWorld::bForceProcessControl;
-bool CWorld::bProcessCutsceneOnly;
 bool CWorld::bSecondShift;
 CEntity* CWorld::pIgnoreEntity;
 float CWorld::fWeaponSpreadRate;
@@ -76,16 +75,12 @@ CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
 CColPoint CWorld::m_aTempColPts[MAX_COLLISION_POINTS];
 
-int FilledColPointIndex = 0;
-
-float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
+static const float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 
 CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
 CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
 CColPoint gaTempSphereColPoints[MAX_COLLISION_POINTS];
-
-static uint32 MIs[NUM_VEHICLES]; // one per vehicle pool slot
 
 void CWorld::ResetLineTestOptions()
 {
@@ -104,7 +99,6 @@ void CWorld::Initialise()
     bIncludeCarTyres = false;
     bIncludeBikers = false;
     bForceProcessControl = false;
-    bProcessCutsceneOnly = false;
     bSecondShift = false;
     pIgnoreEntity = NULL;
     fWeaponSpreadRate = 0.0f;
@@ -188,42 +182,12 @@ void CWorld::ShutDown()
         sector.GetOverlapDummyPtrList().Flush();
     }
 
-    for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
-    {
-        CSector& sector = ms_aSectors[i];
-
-        if (sector.GetOverlapBuildingPtrList().GetHeadPtr())
-        {
-            sprintf(gString, "Building overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
-            sector.GetOverlapBuildingPtrList().Flush();
-        }
-        if (sector.GetOverlapDummyPtrList().GetHeadPtr())
-        {
-            sprintf(gString, "Dummy overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
-            sector.GetOverlapDummyPtrList().Flush();
-        }
-    }
-
     for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
         CRepeatSector& sector = ms_aRepeatSectors[i];
-
-        if (sector.GetOverlapVehiclePtrList().GetHeadPtr())
-        {
-            // original bug: these three use the sector grid's 120 for the 16x16 repeat sectors
-            sprintf(gString, "Vehicle overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
-            sector.GetOverlapVehiclePtrList().Flush();
-        }
-        if (sector.GetOverlapPedPtrList().GetHeadPtr())
-        {
-            sprintf(gString, "Ped overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
-            sector.GetOverlapPedPtrList().Flush();
-        }
-        if (sector.GetOverlapObjectPtrList().GetHeadPtr())
-        {
-            sprintf(gString, "Object overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
-            sector.GetOverlapObjectPtrList().Flush();
-        }
+        sector.GetOverlapVehiclePtrList().Flush();
+        sector.GetOverlapPedPtrList().Flush();
+        sector.GetOverlapObjectPtrList().Flush();
     }
 
     ms_listMovingEntityPtrs.Flush();
@@ -1287,8 +1251,8 @@ void CWorld::Process()
     CEntity* pEntity;
     CObject* pObj;
 
-    // Every 64 frames
-    if ((CTimer::m_FrameCounter & 63) == 0)
+    // every 64 frames at 30 fps
+    if (CTimer::IsTick30Period(64))
         CReferences::PruneAllReferencesInWorld();
 
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
@@ -1506,10 +1470,10 @@ void CWorld::Process()
 
     CPedScriptedTaskRecord::Process();
 
-    // Each every 8 frames, on frames of their own
-    if ((CTimer::m_FrameCounter & 7) == 1)
+    // each every 8 frames at 30 fps, on ticks of their own
+    if (CTimer::IsTick30Period(8, 1))
         RemoveFallenPeds();
-    else if ((CTimer::m_FrameCounter & 7) == 5)
+    if (CTimer::IsTick30Period(8, 5))
         RemoveFallenCars();
 }
 

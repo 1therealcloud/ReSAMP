@@ -97,7 +97,6 @@ public:
                                               CStoredCollPoly* pStoredPoly);
     static CPlayerInfo Players[WORLD_MAX_PLAYERS];
     static uint8 PlayerInFocus;
-    static bool bProcessCutsceneOnly;
     static bool ProcessLineOfSight(const CVector& vecStart, const CVector& vecEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles,
                                    bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool ProcessLineOfSightSector(CSector& sector, CRepeatSector& rsector, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr,

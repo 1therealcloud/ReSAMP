@@ -11,20 +11,13 @@ struct TimerDefinition
 };
 
 bool CTimer::bSkipProcessThisFrame;
-bool CTimer::bSlowMotionActive;
 uint32 CTimer::m_snTimeInMilliseconds;
 uint32 CTimer::m_snTimeInMillisecondsNonClipped;
 uint32 CTimer::m_snTimeInMillisecondsPauseMode;
 uint32 CTimer::m_snPreviousTimeInMilliseconds;
-uint32 CTimer::m_snPPreviousTimeInMilliseconds;
-uint32 CTimer::m_snPPPreviousTimeInMilliseconds;
-uint32 CTimer::m_snPPPPreviousTimeInMilliseconds;
-uint32 CTimer::m_snPreviousTimeInMillisecondsNonClipped;
 float CTimer::ms_fTimeScale;
-float CTimer::ms_fSlowMotionScale;
 float CTimer::ms_fTimeStep;
 float CTimer::ms_fTimeStepNonClipped;
-float CTimer::ms_fOldTimeStep;
 float CTimer::game_FPS;
 uint32 CTimer::m_FrameCounter;
 bool CTimer::m_UserPause;
@@ -72,15 +65,11 @@ void CTimer::Initialise()
 
     m_UserPause = false;
     m_CodePause = false;
-    bSlowMotionActive = false;
     bSkipProcessThisFrame = false;
     m_snTimeInMillisecondsNonClipped = 1;
     m_snTimeInMillisecondsPauseMode = 1;
-    m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds = m_snPPPPreviousTimeInMilliseconds = 0;
-    m_snPreviousTimeInMillisecondsNonClipped = 0;
+    m_snPreviousTimeInMilliseconds = 0;
     ms_fTimeStep = ms_fTimeScale = 1.0f;
-    ms_fOldTimeStep = 1.0f;
-    ms_fSlowMotionScale = -1.0f;
     m_snTimeInMilliseconds = 0;
     m_FrameCounter = 0;
     gSuspendDepth = 0;
@@ -119,13 +108,7 @@ void CTimer::Update()
         return;
 
     gTimerRunning = true;
-    game_FPS = 1000.0f / (m_snTimeInMillisecondsNonClipped - m_snPreviousTimeInMillisecondsNonClipped);
-
-    m_snPPPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds;
-    m_snPPPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds;
-    m_snPPreviousTimeInMilliseconds = m_snPreviousTimeInMilliseconds;
     m_snPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
-    m_snPreviousTimeInMillisecondsNonClipped = m_snTimeInMillisecondsNonClipped;
 
     uint64 time = timerDef.GetTime();
 
@@ -141,6 +124,9 @@ void CTimer::Update()
     m_snTimeInMillisecondsPauseMode += TakeWholeMs(gMsCarryPauseMode, (double)timeElapsed / timerDef.millisecondRatio);
     // deviation: real-time 30 Hz ticks, capped as the game step is, for presentation at any frame rate as at 30 fps
     double realMs = (double)timeElapsed / timerDef.millisecondRatio;
+    // the whole ms clocks can stand still for a frame at a high frame rate, the real time can't
+    if (realMs > 0.0)
+        game_FPS = (float)(1000.0 / realMs);
     ms_nRealTicks30 = TakeWholeMs(gRealTicks30Carry, MIN(realMs, 60.0) * 30.0 / 1000.0);
     m_RealFrameCounter30 += ms_nRealTicks30;
 
@@ -166,7 +152,6 @@ void CTimer::UpdateVariables(float timeElapsed)
     if (ms_fTimeStepNonClipped < 0.01f && !m_UserPause && !m_CodePause)
         ms_fTimeStepNonClipped = 0.01f;
 
-    ms_fOldTimeStep = ms_fTimeStep;
     SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));
 
     // deviation: one whole-ms step per frame with the fraction carried, for GetTimeElapsedInMilliseconds at any
@@ -218,9 +203,8 @@ uint32 CTimer::GetCurrentTimeInCycles()
 
 void CTimer::Stop()
 {
-    m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds = m_snPPPPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
+    m_snPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
     gTimerRunning = false;
-    m_snPreviousTimeInMillisecondsNonClipped = m_snTimeInMillisecondsNonClipped;
 }
 
 bool CTimer::GetIsSlowMotionActive()

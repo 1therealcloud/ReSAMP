@@ -973,7 +973,7 @@ void CPed::CalculateNewVelocity()
     m_vecCurrentVelocity += fGroundNormalFwd * m_extractedVelocity.y * GetMatrix().GetForward();
     m_vecCurrentVelocity += fGroundNormalRight * m_extractedVelocity.x * GetMatrix().GetRight();
 
-    if (CTimer::GetTimeStep() < 0.01f && !CTimer::bSlowMotionActive)
+    if (CTimer::GetTimeStep() < 0.01f)
         m_vecCurrentVelocity *= 0.01f;
     else
         m_vecCurrentVelocity /= CTimer::GetTimeStep();
