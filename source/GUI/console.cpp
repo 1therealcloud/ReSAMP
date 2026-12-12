@@ -1380,7 +1380,7 @@ static void UpdateDebugRates()
     sum.wait += frameStats.waitTime;
     sum.gpu += frameStats.gpuTime;
 #else
-    sum.gpu += std::max(rw::gl3::getGpuTime(), 0.0f);
+    sum.gpu += (std::max)(rw::gl3::getGpuTime(), 0.0f);
 #endif
     s_debugRates.numFrames++;
 
