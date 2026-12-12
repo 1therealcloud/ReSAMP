@@ -1,0 +1,26 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/">
+        <file>resource/samp.ico</file>
+        <file>resource/imLogo.bmp</file>
+        <file>resource/imPadlock.bmp</file>
+        <file>resource/imPadlocked.bmp</file>
+        <file>resource/sbBrowse.bmp</file>
+        <file>resource/icons/about.ico</file>
+        <file>resource/icons/add_server.ico</file>
+        <file>resource/icons/connect.ico</file>
+        <file>resource/icons/console.ico</file>
+        <file>resource/icons/copy_info.ico</file>
+        <file>resource/icons/delete_server.ico</file>
+        <file>resource/icons/exit.ico</file>
+        <file>resource/icons/export.ico</file>
+        <file>resource/icons/help.ico</file>
+        <file>resource/icons/import.ico</file>
+        <file>resource/icons/master_update.ico</file>
+        <file>resource/icons/padlock.ico</file>
+        <file>resource/icons/properties.ico</file>
+        <file>resource/icons/refresh.ico</file>
+        <file>resource/icons/settings.ico</file>
+        <file>resource/icons/website.ico</file>
+    </qresource>
+</RCC>

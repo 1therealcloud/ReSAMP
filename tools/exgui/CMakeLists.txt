@@ -1,18 +1,63 @@
-# the server browser, samp.exe: it starts gta_sa.exe with the server's address
+# the server browser, samp: it starts gta_sa with the server's address
+#
+# qt is a system dependency (widgets and network), not a vendored one; where it isn't installed the launcher is left
+# out of the build and the game alone still builds. tools/exgui/README.md has the packages per distribution.
+find_package(QT NAMES Qt6 Qt5 QUIET COMPONENTS Widgets Network)
+if(NOT QT_FOUND OR NOT QT_VERSION_MAJOR)
+	message(STATUS "samp: Qt not found, the launcher is left out (install qt6-base-dev, or see tools/exgui/README.md)")
+	return()
+endif()
+find_package(Qt${QT_VERSION_MAJOR} QUIET COMPONENTS Widgets Network)
+if(NOT Qt${QT_VERSION_MAJOR}_FOUND)
+	message(STATUS "samp: Qt ${QT_VERSION_MAJOR} Widgets/Network not found, the launcher is left out")
+	return()
+endif()
+if(Qt${QT_VERSION_MAJOR}_VERSION VERSION_LESS 5.15)
+	message(STATUS "samp: Qt ${Qt${QT_VERSION_MAJOR}_VERSION} is older than 5.15, the launcher is left out")
+	return()
+endif()
+message(STATUS "samp: using Qt ${Qt${QT_VERSION_MAJOR}_VERSION}")
+
+if(WIN32)
+	enable_language(RC)
+endif()
+
 add_executable(samp WIN32
-	source/controls.cpp
-	source/dialogs.cpp
-	source/favorites.cpp
-	source/forms.cpp
+	source/launcher.h
 	source/main.cpp
-	source/master.cpp
-	source/menus.cpp
+	source/mainwindow.cpp
+	source/mainwindow.h
+	source/servermodel.cpp
+	source/servermodel.h
 	source/query.cpp
+	source/query.h
+	source/master.cpp
+	source/master.h
+	source/favorites.cpp
+	source/favorites.h
+	source/dialogs.cpp
+	source/dialogs.h
 	source/rcon.cpp
-	source/serverlist.cpp
+	source/rcon.h
+	source/pingchart.cpp
+	source/pingchart.h
+	source/logowidget.cpp
+	source/logowidget.h
 	source/util.cpp
-	exgui.rc
+	source/util.h
+	source/settings.cpp
+	source/settings.h
+	resources.qrc
 )
-target_compile_features(samp PRIVATE cxx_std_17)
-# the manifest is in the resources
-target_link_options(samp PRIVATE /MANIFEST:NO)
+set_target_properties(samp PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(samp PROPERTIES AUTOMOC ON AUTORCC ON)
+
+if(WIN32)
+	# windows' icon and version resource; qt 6 sets dpi awareness itself, so the old manifest is gone
+	target_sources(samp PRIVATE exgui.rc)
+endif()
+
+target_link_libraries(samp PRIVATE
+	Qt${QT_VERSION_MAJOR}::Widgets
+	Qt${QT_VERSION_MAJOR}::Network
+)

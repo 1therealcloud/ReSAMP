@@ -1,29 +1,9 @@
-#include <windows.h>
 #include "resource.h"
+// VS_VERSION_INFO, VOS_NT_WINDOWS32 and VFT_APP come from the headers, not
+// from rc.exe itself
+#include <windows.h>
 
-1 RT_MANIFEST "exgui.manifest"
-
-IDI_MAIN        ICON    "resource\\samp.ico"
-IDI_SETTINGS         ICON "resource\\icons\\settings.ico"
-IDI_COPY_INFO        ICON "resource\\icons\\copy_info.ico"
-IDI_MASTER_UPDATE    ICON "resource\\icons\\master_update.ico"
-IDI_ABOUT            ICON "resource\\icons\\about.ico"
-IDI_HELP             ICON "resource\\icons\\help.ico"
-IDI_PADLOCK          ICON "resource\\icons\\padlock.ico"
-IDI_CONNECT          ICON "resource\\icons\\connect.ico"
-IDI_REFRESH          ICON "resource\\icons\\refresh.ico"
-IDI_ADD_SERVER       ICON "resource\\icons\\add_server.ico"
-IDI_DELETE_SERVER    ICON "resource\\icons\\delete_server.ico"
-IDI_PROPERTIES       ICON "resource\\icons\\properties.ico"
-IDI_EXPORT           ICON "resource\\icons\\export.ico"
-IDI_IMPORT           ICON "resource\\icons\\import.ico"
-IDI_EXIT             ICON "resource\\icons\\exit.ico"
-IDI_WEBSITE          ICON "resource\\icons\\website.ico"
-IDI_CONSOLE          ICON "resource\\icons\\console.ico"
-IDB_PADLOCK     BITMAP  "resource\\imPadlock.bmp"
-IDB_PADLOCKED   BITMAP  "resource\\imPadlocked.bmp"
-IDB_LOGO        BITMAP  "resource\\imLogo.bmp"
-IDB_BROWSE      BITMAP  "resource\\sbBrowse.bmp"
+IDI_MAIN ICON "resource\\samp.ico"
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION 0,3,0,0
