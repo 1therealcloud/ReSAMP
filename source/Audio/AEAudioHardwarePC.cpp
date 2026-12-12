@@ -1,4 +1,5 @@
 #include "../Core/ExtraSettings.h"
+#include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/weather.h"
@@ -239,8 +240,20 @@ void CAEAudioHardware::SetChannelFrequencyScalingFactor(int16 ClientHandle, uint
         m_fRequestedChannelFrequencyScalingFactors[ClientHandle + Channel] = fScalingFactor;
 }
 
+// hdr: the loudest sound sets the top, the others are pushed down under it. The original's 1.2 and 0.5 db a frame were at 30
+// fps, the release is per second now and slower after a moment's hold, so a near gunshot or explosion drowns the rest out
+static const float DUCKING_RELEASE = 20.0f;
+static const float SMOOTH_DUCKING_RELEASE = 15.0f;
+static const float FRONTEND_DUCKING_RELEASE = 36.0f;
+static const uint32 DUCKING_HOLD_MS = 250;
+static const uint32 DUCKING_MAX_STEP_MS = 100;
+
 void CAEAudioHardware::RescaleChannelVolumes()
 {
+    uint32 now = CTimer::GetCurrentTimeInMilleseconds();
+    float elapsed = CMaths::Min(now - m_nLastRescaleTime, DUCKING_MAX_STEP_MS) / 1000.0f;
+    m_nLastRescaleTime = now;
+
     bool bLoudestIsSmoothDucking = false, bLoudestFrontendIsSmoothDucking = false;
     int16 SoundLengthMs;
     int Channel;
@@ -271,32 +284,36 @@ void CAEAudioHardware::RescaleChannelVolumes()
             m_fRequestedChannelVolumeList[Channel] = AE_VOLUME_SILENT;
     }
 
-    if (fLoudest < m_fLoudestOverallSoundVolumeLastFrame)
+    if (fLoudest >= m_fLoudestOverallSoundVolumeLastFrame)
+        m_nLoudestOverallSoundPeakTime = now;
+    else if (now - m_nLoudestOverallSoundPeakTime < DUCKING_HOLD_MS)
     {
-        if (m_bLoudestOverallSoundWasSmoothDucking)
-        {
-            if (m_fLoudestOverallSoundVolumeLastFrame - 0.5f > fLoudest)
-            {
-                fLoudest = m_fLoudestOverallSoundVolumeLastFrame - 0.5f;
-                bLoudestIsSmoothDucking = true;
-            }
-        }
-        else
-            fLoudest = CMaths::Max(m_fLoudestOverallSoundVolumeLastFrame - 1.2f, fLoudest);
+        fLoudest = m_fLoudestOverallSoundVolumeLastFrame;
+        bLoudestIsSmoothDucking = m_bLoudestOverallSoundWasSmoothDucking;
     }
+    else if (m_bLoudestOverallSoundWasSmoothDucking)
+    {
+        if (m_fLoudestOverallSoundVolumeLastFrame - SMOOTH_DUCKING_RELEASE * elapsed > fLoudest)
+        {
+            fLoudest = m_fLoudestOverallSoundVolumeLastFrame - SMOOTH_DUCKING_RELEASE * elapsed;
+            bLoudestIsSmoothDucking = true;
+        }
+    }
+    else
+        fLoudest = CMaths::Max(m_fLoudestOverallSoundVolumeLastFrame - DUCKING_RELEASE * elapsed, fLoudest);
 
     if (fLoudestFrontend < m_fLoudestFrontendSoundVolumeLastFrame)
     {
         if (m_bLoudestFrontendSoundWasSmoothDucking)
         {
-            if (m_fLoudestFrontendSoundVolumeLastFrame - 0.5f > fLoudestFrontend)
+            if (m_fLoudestFrontendSoundVolumeLastFrame - SMOOTH_DUCKING_RELEASE * elapsed > fLoudestFrontend)
             {
-                fLoudestFrontend = m_fLoudestFrontendSoundVolumeLastFrame - 0.5f;
+                fLoudestFrontend = m_fLoudestFrontendSoundVolumeLastFrame - SMOOTH_DUCKING_RELEASE * elapsed;
                 bLoudestFrontendIsSmoothDucking = true;
             }
         }
         else
-            fLoudestFrontend = MAX(m_fLoudestFrontendSoundVolumeLastFrame - 1.2f, fLoudestFrontend);
+            fLoudestFrontend = MAX(m_fLoudestFrontendSoundVolumeLastFrame - FRONTEND_DUCKING_RELEASE * elapsed, fLoudestFrontend);
     }
 
     for (Channel = 0; Channel < m_nNumAudioChannels; Channel++)

@@ -39,6 +39,9 @@ private:
     bool m_bEffectsLoadingDisabled;
     bool m_bLoudestFrontendSoundWasSmoothDucking;
     bool m_bLoudestOverallSoundWasSmoothDucking;
+    // when the loudest's level last rose, held a moment before the others come back, and when the levels were rescaled
+    uint32 m_nLoudestOverallSoundPeakTime;
+    uint32 m_nLastRescaleTime;
     bool m_bHardwareMixing;
     int16 m_nRequestedChannelSoundFlagsList[64];
     uint16 m_nAvailableChannels;
