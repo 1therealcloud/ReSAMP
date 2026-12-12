@@ -90,6 +90,7 @@ void CAEAudioHardware::Terminate()
 void CAEAudioHardware::Service()
 {
     IsForeground();
+    AEAudioMixer.Service();
 
     // the original commits the 3D listener's deferred settings here: the mixer's positions apply at once
     RescaleChannelVolumes();

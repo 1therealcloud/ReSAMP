@@ -2,6 +2,7 @@
 #include "console.h"
 
 #include "../Audio/AEAudioEnvironment.h"
+#include "../Audio/AEAudioMixer.h"
 #include "../Audio/AESoundManager.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
@@ -1458,7 +1459,7 @@ static const char* GetPlayerState(CPlayerPed* pPlayer, CVehicle* pVehicle)
 static void DrawDebug(float k)
 {
     const int MB = 1024 * 1024;
-    char lines[20][192];
+    char lines[24][192];
     int numLines = 0;
     char a[16], b[16];
 
@@ -1568,6 +1569,9 @@ static void DrawDebug(float k)
         int32 numSounds, numPlaying, numChannels;
         AESoundManager.GetDebugStats(&numSounds, &numPlaying, &numChannels);
         snprintf(lines[numLines++], sizeof(lines[0]), "audio: sounds %d/%d, playing %d on %d channels", numSounds, MAX_VIRTUAL_SOUNDS, numPlaying, numChannels);
+        char text[160];
+        AEAudioMixer.GetDeviceInfo(text, sizeof(text));
+        snprintf(lines[numLines++], sizeof(lines[0]), "device: %s", text);
         static const char* const aReverbs[] = {"generic", "padded cell", "room", "bathroom", "living room", "stone room", "auditorium", "concert hall",
                                                "cave", "arena", "hangar", "carpeted hallway", "hallway", "stone corridor", "alley", "forest",
                                                "city", "mountains", "quarry", "plain", "parking lot", "sewer pipe", "underwater", "none"};
@@ -1578,6 +1582,8 @@ static void DrawDebug(float k)
             snprintf(lines[numLines++], sizeof(lines[0]), "reverb: none");
         else
             snprintf(lines[numLines++], sizeof(lines[0]), "reverb: %s, %d db", (uint8)reverb < SDL_arraysize(aReverbs) ? aReverbs[reverb] : "?", reverbDepth);
+        AEAudioMixer.GetHrtfInfo(text, sizeof(text));
+        snprintf(lines[numLines++], sizeof(lines[0]), "hrtf: %s", text);
     }
 
     // minecraft's f3 crosshair at half its length: the world's axes from the screen's centre in the camera's orientation,

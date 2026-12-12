@@ -133,6 +133,7 @@ class CAEAudioMixer
     void* m_pContext; // ALCcontext
     uint32 m_nReverbEffect; // ALuint
     uint32 m_nReverbSlot;   // ALuint
+    int32 m_aAttributes[5]; // ALCint, the context's, to reopen the device with
 
 public:
     CAEAudioMixer();
@@ -145,6 +146,12 @@ public:
     }
     // muted, everything plays on (buffers play out, the stream drains) but the output is silence
     void SetMuted(bool bMuted);
+    // on the game thread: a change of the system's default device moves the output to it, the sources, buffers and
+    // reverb going along
+    void Service();
+    // for the debug overlay: the device's name and rate, and hrtf's state
+    void GetDeviceInfo(char* pText, size_t size);
+    void GetHrtfInfo(char* pText, size_t size);
     // EAX's reverb: one of its environments (eReverbEnvironments' order) at a room level in hundredths of a decibel
     void SetReverb(int32 environment, int32 room);
 };

@@ -9,7 +9,9 @@
 #include <AL/alext.h>
 #include <AL/efx-presets.h>
 
+#include <atomic>
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 CAEAudioMixer AEAudioMixer;
@@ -330,6 +332,31 @@ int32 CAESoundBuffer::Callback(void* pUser, void* pOut, int32 numBytes) noexcept
     return pBuffer->Read(pOut, numBytes);
 }
 
+// on openal's event thread, which mustn't call into openal: the device is reopened on the game's
+static std::atomic<bool> s_bDefaultDeviceChanged;
+static const ALCenum s_aDeviceEvents[] = {ALC_EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT};
+
+static void ALC_APIENTRY DeviceEventCallback(ALCenum eventType, ALCenum deviceType, ALCdevice* pDevice, ALCsizei length, const ALCchar* pMessage, void* pUser) noexcept
+{
+    if (eventType == ALC_EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT && deviceType == ALC_PLAYBACK_DEVICE_SOFT)
+        s_bDefaultDeviceChanged = true;
+}
+
+static void GetDeviceText(ALCdevice* pDevice, char* pText, size_t size)
+{
+    ALCint frequency = 0;
+    alcGetIntegerv(pDevice, ALC_FREQUENCY, 1, &frequency);
+    const ALCchar* pName = alcGetString(pDevice, ALC_ALL_DEVICES_SPECIFIER);
+    snprintf(pText, size, "%s, %d hz", pName ? pName : "unknown", frequency);
+}
+
+static void PrintDevice(ALCdevice* pDevice)
+{
+    char text[256];
+    GetDeviceText(pDevice, text, sizeof(text));
+    CConsole::Print("* sound: %s", text);
+}
+
 CAEAudioMixer::CAEAudioMixer() : m_pDevice(NULL), m_pContext(NULL), m_nReverbEffect(0), m_nReverbSlot(0) {}
 
 // at exit without CAEAudioHardware::Terminate only the device is closed: the smooth fade thread, destroyed in another
@@ -358,7 +385,10 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     if (!pDevice)
         return false;
 
+    // no hrtf, it dulls the sound
     const ALCint attributes[] = {ALC_FREQUENCY, (ALCint)sampleRate, ALC_HRTF_SOFT, ALC_FALSE, 0};
+    static_assert(sizeof(attributes) == sizeof(m_aAttributes), "attributes");
+    memcpy(m_aAttributes, attributes, sizeof(attributes));
     ALCcontext* pContext = alcCreateContext(pDevice, attributes);
     if (!pContext || !alcMakeContextCurrent(pContext))
     {
@@ -391,12 +421,50 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
         m_nReverbSlot = m_nReverbEffect = 0;
     }
 
-    ALCint frequency = 0;
-    alcGetIntegerv(pDevice, ALC_FREQUENCY, 1, &frequency);
+    s_bDefaultDeviceChanged = false;
+    alcEventCallbackSOFT(DeviceEventCallback, NULL);
+    alcEventControlSOFT(1, s_aDeviceEvents, ALC_TRUE);
 
-    const ALCchar* pName = alcGetString(pDevice, ALC_ALL_DEVICES_SPECIFIER);
-    CConsole::Print("* sound: %s, %d hz", pName ? pName : "unknown", frequency > 0 ? frequency : (ALCint)sampleRate);
+    PrintDevice(pDevice);
     return true;
+}
+
+void CAEAudioMixer::Service()
+{
+    if (!m_pDevice || !s_bDefaultDeviceChanged.exchange(false))
+        return;
+    if (alcReopenDeviceSOFT((ALCdevice*)m_pDevice, NULL, (const ALCint*)m_aAttributes))
+        PrintDevice((ALCdevice*)m_pDevice);
+}
+
+void CAEAudioMixer::GetDeviceInfo(char* pText, size_t size)
+{
+    if (m_pDevice)
+        GetDeviceText((ALCdevice*)m_pDevice, pText, size);
+    else
+        snprintf(pText, size, "none");
+}
+
+void CAEAudioMixer::GetHrtfInfo(char* pText, size_t size)
+{
+    ALCint status = ALC_HRTF_DISABLED_SOFT;
+    if (m_pDevice)
+        alcGetIntegerv((ALCdevice*)m_pDevice, ALC_HRTF_STATUS_SOFT, 1, &status);
+    const ALCchar* pName = m_pDevice ? alcGetString((ALCdevice*)m_pDevice, ALC_HRTF_SPECIFIER_SOFT) : NULL;
+    switch (status)
+    {
+        case ALC_HRTF_ENABLED_SOFT:
+        case ALC_HRTF_REQUIRED_SOFT:
+        case ALC_HRTF_HEADPHONES_DETECTED_SOFT:
+            snprintf(pText, size, "on%s, %s", status == ALC_HRTF_HEADPHONES_DETECTED_SOFT ? " with headphones" : "", pName ? pName : "unknown");
+            break;
+        case ALC_HRTF_UNSUPPORTED_FORMAT_SOFT:
+            snprintf(pText, size, "off, the output isn't stereo");
+            break;
+        default:
+            snprintf(pText, size, "off");
+            break;
+    }
 }
 
 // the buffers still alive (the smooth fade thread's) are freed with the device
@@ -415,6 +483,9 @@ void CAEAudioMixer::Shutdown()
         alDeleteEffects(1, &m_nReverbEffect);
         m_nReverbSlot = m_nReverbEffect = 0;
     }
+
+    alcEventControlSOFT(1, s_aDeviceEvents, ALC_FALSE);
+    alcEventCallbackSOFT(NULL, NULL);
 
     alcMakeContextCurrent(NULL);
     alcDestroyContext((ALCcontext*)m_pContext);
