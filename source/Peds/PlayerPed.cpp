@@ -644,6 +644,9 @@ void CPlayerPed::SetRealMoveAnim()
                 pStartWalk->SetBlendAmount(1.0f);
                 pStartWalk->SetBlendDelta(0.0f);
             }
+            // a group whose start is its idle (the skaters') would stand still until it ends: it's done at once
+            if (pStartWalk->GetAnimHashKey() == CAnimManager::GetAnimAssociation(m_motionAnimGroup, ANIM_STD_IDLE)->GetAnimHashKey())
+                pStartWalk->ClearFlag(ABA_FLAG_ISPLAYING);
             if (pWalk)
                 pWalk->SetCurrentTime(0.0f);
             if (pRun)
