@@ -245,7 +245,13 @@ void CRemotePlayer::Process()
             const CVector& vecSpeed = m_ofSync.vecMoveSpeed;
             if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
             {
-                m_pPlayerPed->SetMoveSpeed(vecSpeed);
+                // standing still: slide the rest of the way to the synced position, sa-mp left it short
+                CVector vecDelta = m_vecOnFootTargetPos - m_pPlayerPed->GetPosition();
+                vecDelta.z = 0.0f;
+                if (!pSurf && vecDelta.MagnitudeSqr() > 0.01f * 0.01f)
+                    m_pPlayerPed->SetMoveSpeed(vecDelta * 0.1f);
+                else
+                    m_pPlayerPed->SetMoveSpeed(vecSpeed);
                 if (iElapsed >= 3000)
                     m_byteStatus = 2;
             }
@@ -390,13 +396,13 @@ void CRemotePlayer::UpdateOnFootTargetPosition()
     m_pPlayerPed->SetMoveSpeed(vecSpeed);
 }
 
-// every frame: slerp a quarter of the way to the synced rotation, then set the heading from it
+// every frame: slerp a quarter of the way to the synced rotation (per 30 fps frame), then set the heading from it
 void CRemotePlayer::UpdateOnFootRotation()
 {
     CMatrix& mat = m_pPlayerPed->GetMatrix();
     CGameQuaternion qCur, qOut;
     qCur.Set(mat);
-    qOut.Slerp(m_ofSync.quat, qCur, 0.75f);
+    qOut.Slerp(m_ofSync.quat, qCur, powf(0.75f, CTimer::GetTimeStepRatio30()));
     CMatrix matRot;
     qOut.Get(&matRot);
     mat.GetRight() = matRot.GetRight();
@@ -421,7 +427,7 @@ void CRemotePlayer::UpdateInCarMatrixAndSpeed(CGameQuaternion* quat, CVector* ve
     UpdateInCarTargetPosition();
 }
 
-// every frame: clamp the turn speed to +-0.02 and slerp a quarter of the way to the synced rotation
+// every frame: clamp the turn speed to +-0.02 and slerp a quarter of the way to the synced rotation (per 30 fps frame)
 void CRemotePlayer::UpdateVehicleRotation()
 {
     if (!m_pCurrentVehicle)
@@ -435,7 +441,7 @@ void CRemotePlayer::UpdateVehicleRotation()
     CMatrix& veh = m_pCurrentVehicle->GetMatrix();
     CGameQuaternion qCur, qOut;
     qCur.Set(veh);
-    qOut.Slerp(m_InCarQuaternion, qCur, 0.75f);
+    qOut.Slerp(m_InCarQuaternion, qCur, powf(0.75f, CTimer::GetTimeStepRatio30()));
     qOut.Normalise();
     CMatrix mat;
     qOut.Get(&mat);
