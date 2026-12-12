@@ -364,14 +364,16 @@ int32 CAESoundBuffer::Read(void* pOut, int32 numBytes)
         for (int b = 0; b < AE_BUFFER_MAX_EQ_BANDS; b++)
         {
             tAEPeakFilter& filter = m_EQFilters[b];
-            for (uint32 i = 0; i < numFrames * m_nChannels; i++)
+            for (uint32 c = 0; c < m_nChannels; c++)
             {
-                int32 c = i % m_nChannels;
-                float x = pSamples[i];
-                float y = filter.b0 * x + filter.z1[c];
-                filter.z1[c] = filter.b1 * x - filter.a1 * y + filter.z2[c];
-                filter.z2[c] = filter.b2 * x - filter.a2 * y;
-                pSamples[i] = (int16)(y < -32768.0f ? -32768.0f : y > 32767.0f ? 32767.0f : y);
+                for (uint32 i = c; i < numFrames * m_nChannels; i += m_nChannels)
+                {
+                    float x = pSamples[i];
+                    float y = filter.b0 * x + filter.z1[c];
+                    filter.z1[c] = filter.b1 * x - filter.a1 * y + filter.z2[c];
+                    filter.z2[c] = filter.b2 * x - filter.a2 * y;
+                    pSamples[i] = (int16)(y < -32768.0f ? -32768.0f : y > 32767.0f ? 32767.0f : y);
+                }
             }
         }
     }
