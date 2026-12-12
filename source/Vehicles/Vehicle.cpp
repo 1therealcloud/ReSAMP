@@ -2253,7 +2253,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             float fFormLift = pFlyingHandling->fFormLiftMult;
             if (nType == FLIGHTMODEL_RCPLANE)
             {
-                static float LIMIT_RC_PLANE_FORM_LIFT = 0.5f;
+                static const float LIMIT_RC_PLANE_FORM_LIFT = 0.5f;
                 if (fFormLift * fForwardSpdSqr > LIMIT_RC_PLANE_FORM_LIFT * PHYSICAL_GRAVITY)
                     fFormLift = LIMIT_RC_PLANE_FORM_LIFT * PHYSICAL_GRAVITY / fForwardSpdSqr;
             }
@@ -3280,8 +3280,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 float fSidePosMultZ = 0.0f;
                 if (GetModelIndex() == MODEL_SKIMMER)
                 {
-                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_X = 0.25f;
-                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_Z = 0.85f;
+                    static const float SEAPLANE_SPLASH_SIDE_POS_MULT_X = 0.25f;
+                    static const float SEAPLANE_SPLASH_SIDE_POS_MULT_Z = 0.85f;
                     fSidePosMultX = SEAPLANE_SPLASH_SIDE_POS_MULT_X;
                     fSidePosMultZ = SEAPLANE_SPLASH_SIDE_POS_MULT_Z;
                 }
@@ -3537,8 +3537,8 @@ void CVehicle::AddWaterSplashParticles()
 
 void CVehicle::AddExhaustParticles()
 {
-    static float fDoExtraGasCar = 0.5f;
-    static float fDoExhaustLimitCar = 2.5f;
+    static const float fDoExtraGasCar = 0.5f;
+    static const float fDoExhaustLimitCar = 2.5f;
 
     if (m_nFlags.bOffscreen)
         return;
@@ -6186,9 +6186,9 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
             {
                 if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
                 {
-                    static float redLight = 0.1f;
-                    static float greenLight = 0.02f;
-                    static float blueLight = 0.02f;
+                    static const float redLight = 0.1f;
+                    static const float greenLight = 0.02f;
+                    static const float blueLight = 0.02f;
                     CPointLights::AddLight(CPointLights::PLTYPE_DIRECTIONAL, lightPos, -matVehicle.GetForward(), 10.0f, redLight, greenLight, blueLight, CPointLights::FOGEFF_OFF,
                                            false, this);
                 }

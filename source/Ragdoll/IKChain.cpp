@@ -167,7 +167,7 @@ void IKChain_c::MoveBonesToTarget()
 
             QuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rw::COMBINEPOSTCONCAT);
 
-            static bool testClampStuff = true;
+            static const bool testClampStuff = true;
             if (testClampStuff)
                 pCurrNode->Limit(m_blend);
 
@@ -439,7 +439,7 @@ bool IKChainManager_c::CanAcceptLookAt(CPed* pPed)
 void IKChainManager_c::LookAt(const char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
                               int32 priority, bool fromScript)
 {
-    static bool bTestReturnFromLookAt = false;
+    static const bool bTestReturnFromLookAt = false;
     if (!fromScript)
     {
         if (!CanAcceptLookAt(pPed))

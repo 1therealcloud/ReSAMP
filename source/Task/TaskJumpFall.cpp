@@ -65,7 +65,7 @@ const float CTaskSimpleFall::ms_fFallingLoopStart = 0.0f;
 const float CTaskSimpleFall::ms_fFallingLoopEnd = 0.667f;
 
 // the player's shortened pause (ms)
-static uint32 MAX_PLAYER_DOWNTIME = 500;
+static const uint32 MAX_PLAYER_DOWNTIME = 500;
 
 int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10;
 float CTaskSimpleInAir::ms_fMaxStuckVelocity = -0.05f;
@@ -1802,8 +1802,8 @@ bool CTaskSimpleClimb::ProcessPed(CPed* pPed)
         pPed->m_nPedFlags.bIsInTheAir = false;
         pPed->m_nPedFlags.bIsLanding = false;
 
-        static float CLIMB_VAULT_FALL_SPEED_Y = 0.02f;
-        static float CLIMB_VAULT_FALL_SPEED_Z = -0.05f;
+        static const float CLIMB_VAULT_FALL_SPEED_Y = 0.02f;
+        static const float CLIMB_VAULT_FALL_SPEED_Z = -0.05f;
         if (m_nHeightForPos == CLIMB_FINISHED_V)
         {
             pPed->m_vecMoveSpeed = CLIMB_VAULT_FALL_SPEED_Y * pPed->GetMatrix().GetForward() + CVector(0.0f, 0.0f, CLIMB_VAULT_FALL_SPEED_Z);
@@ -2903,8 +2903,8 @@ rw::Clump* CTaskSimpleJetPack::PlaceJetPack(CPed* pPed)
         else if (fHeadingRotate < m_fOldHeading - PI)
             fHeadingRotate += TWOPI;
 
-        static float JETPACK_STATIC_NOZZLE_HEADING_LIMIT = 0.2f;
-        static float JETPACK_STATIC_NOZZLE_HEADING_MULT = 10.0f;
+        static const float JETPACK_STATIC_NOZZLE_HEADING_LIMIT = 0.2f;
+        static const float JETPACK_STATIC_NOZZLE_HEADING_MULT = 10.0f;
         static float JETPACK_STATIC_NOZZLE_ROTATE_PERIOD = 500.0f / TWOPI;
 
         fHeadingRotate -= m_fOldHeading;

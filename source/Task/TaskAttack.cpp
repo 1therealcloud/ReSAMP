@@ -220,7 +220,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
 
         if (m_nComboSet < MCOMBO_UNARMED_1)
         {
-            static float SHUFFLE_SIDE_END_TIME = 0.4f;
+            static const float SHUFFLE_SIDE_END_TIME = 0.4f;
             if ((m_nLastCommand == MCOMMAND_SHUFFLE_LEFT || m_nLastCommand == MCOMMAND_SHUFFLE_RIGHT) &&
                 m_pAnim->GetCurrentTime() / m_pAnim->GetTotalTime() > SHUFFLE_SIDE_END_TIME && m_pAnim->GetBlendDelta() > -4.0f)
                 m_pAnim->SetBlendDelta(-4.0f);
@@ -1027,7 +1027,7 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed* pPed)
         }
     }
 
-    static float PLAYER_MELEE_SNAP_DISTANCE = 2.0f;
+    static const float PLAYER_MELEE_SNAP_DISTANCE = 2.0f;
     if (bLookForTarget)
     {
         float fBestHeading = -1000.0f, fHeading;

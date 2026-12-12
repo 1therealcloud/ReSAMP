@@ -346,8 +346,8 @@ rw::Raster* CShadowCamera::MakeGradientRaster()
         rw::SetRenderState(rw::DESTBLEND, rw::BLENDZERO);
         rw::SetRenderState(rw::SRCBLEND, rw::BLENDINVDESTCOLOR);
 
-        static int startColor = 128;
-        static int endColor = 64;
+        static const int startColor = 128;
+        static const int endColor = 64;
 
         const float stepColor = (float)(endColor - startColor) / Height;
 

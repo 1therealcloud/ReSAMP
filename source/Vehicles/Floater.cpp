@@ -430,7 +430,7 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle* pVehicle, float fBouyConst, CVecto
 
                 FindWaterLevelNorm(ShipPos, &vecWaterLoc, &WaterLevelStatus, &vecWaterNorm);
 
-                static float MellowNormal = 2.0f;
+                static const float MellowNormal = 2.0f;
                 vecWaterNorm = (vecWaterNorm + MellowNormal * CVector(0.0f, 0.0f, 1.0f)) / (MellowNormal + 1.0f);
 
                 switch (pVehicle->GetModelIndex())
@@ -494,7 +494,7 @@ void cBuoyancy::AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector p
     CVector velocity = pPhysical->m_vecMoveSpeed;
     float velMag = velocity.Magnitude();
 
-    static float velCap = 0.1f;
+    static const float velCap = 0.1f;
     if (velMag > velCap)
     {
         velocity = velocity / velMag * velCap;

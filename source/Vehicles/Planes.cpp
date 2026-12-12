@@ -444,9 +444,9 @@ void CPlane::ProcessFlyingCarStuff()
                     case PLANE_STATIC_PROP2:
                     case PLANE_MOVING_PROP2:
                     {
-                        static float PLANE_THROTTLE_DAMAGE_MULT = 0.2f;
-                        static float PLANE_THROTTLE_DAMAGE_VAR = 0.8f;
-                        static uint32 PLANE_THROTTLE_WAVE_PERIOD = 2500;
+                        static const float PLANE_THROTTLE_DAMAGE_MULT = 0.2f;
+                        static const float PLANE_THROTTLE_DAMAGE_VAR = 0.8f;
+                        static const uint32 PLANE_THROTTLE_WAVE_PERIOD = 2500;
 
                         if (m_fThrottleControl > 0.0f)
                         {
@@ -460,9 +460,9 @@ void CPlane::ProcessFlyingCarStuff()
                     }
                     case PLANE_RUDDER:
                     {
-                        static float PLANE_YAW_DAMAGE_VAR = 0.05f;
-                        static float PLANE_YAW_DAMAGE_BOUNCEVAR = 0.002f;
-                        static float PLANE_YAW_DAMAGE_BOUNCEMULT = 10.0f;
+                        static const float PLANE_YAW_DAMAGE_VAR = 0.05f;
+                        static const float PLANE_YAW_DAMAGE_BOUNCEVAR = 0.002f;
+                        static const float PLANE_YAW_DAMAGE_BOUNCEMULT = 10.0f;
 
                         m_fYawControl *= (1.0f - 0.2f * nDamageLevel);
                         m_fYawControl += nDamageLevel * nDamageLevel * fDamageControlSpeed * CGeneral::GetRandomNumberInRange(-PLANE_YAW_DAMAGE_VAR, PLANE_YAW_DAMAGE_VAR) *
@@ -487,9 +487,9 @@ void CPlane::ProcessFlyingCarStuff()
                     case PLANE_ELEVATOR_L:
                     case PLANE_ELEVATOR_R:
                     {
-                        static float PLANE_PITCH_DAMAGE_VAR = 0.05f;
-                        static float PLANE_PITCH_DAMAGE_BOUNCEVAR = 0.002f;
-                        static float PLANE_PITCH_DAMAGE_BOUNCEMULT = 10.0f;
+                        static const float PLANE_PITCH_DAMAGE_VAR = 0.05f;
+                        static const float PLANE_PITCH_DAMAGE_BOUNCEVAR = 0.002f;
+                        static const float PLANE_PITCH_DAMAGE_BOUNCEMULT = 10.0f;
 
                         m_fPitchControl *= (1.0f - 0.2f * nDamageLevel);
                         m_fPitchControl += nDamageLevel * nDamageLevel * fDamageControlSpeed * CGeneral::GetRandomNumberInRange(-PLANE_PITCH_DAMAGE_VAR, PLANE_PITCH_DAMAGE_VAR) *
@@ -514,9 +514,9 @@ void CPlane::ProcessFlyingCarStuff()
                     case PLANE_AILERON_L:
                     case PLANE_AILERON_R:
                     {
-                        static float PLANE_ROLL_DAMAGE_VAR = 0.05f;
-                        static float PLANE_ROLL_DAMAGE_BOUNCEVAR = 0.002f;
-                        static float PLANE_ROLL_DAMAGE_BOUNCEMULT = 10.0f;
+                        static const float PLANE_ROLL_DAMAGE_VAR = 0.05f;
+                        static const float PLANE_ROLL_DAMAGE_BOUNCEVAR = 0.002f;
+                        static const float PLANE_ROLL_DAMAGE_BOUNCEMULT = 10.0f;
 
                         m_fRollControl *= (1.0f - 0.2f * nDamageLevel);
                         m_fRollControl += nDamageLevel * nDamageLevel * fDamageControlSpeed * CGeneral::GetRandomNumberInRange(-PLANE_ROLL_DAMAGE_VAR, PLANE_ROLL_DAMAGE_VAR) *
@@ -606,7 +606,7 @@ void CPlane::ProcessFlyingCarStuff()
                 CVehicleModelInfo* pHeliModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(MODEL_HUNTER);
                 pFlyingHandling = mod_HandlingManager.GetFlyingPointer(pHeliModelInfo->m_handlingId);
 
-                static float HARRIER_HOVER_THRUST_MULT = 0.25f;
+                static const float HARRIER_HOVER_THRUST_MULT = 0.25f;
                 if (m_fThrottleControl > 0.0 || !(nNoOfContactWheels >= 4 || m_nPhysicalFlags.bForceFullWaterCheck))
                     FlyingControl(FLIGHTMODEL_HELI, fApplyYawControl, fApplyPitchControl, -fApplyRollControl, HARRIER_HOVER_THRUST_MULT * m_fThrottleControl);
 
@@ -1215,18 +1215,18 @@ void CPlane::PreRender()
             pModelInfo->GetWheelPosn(0, wheelPosn, false);
             matrix.Attach((&m_aCarNodes[PLANE_MISC_A]->matrix), false);
 
-            static float SKIRT_DRAG_SHEAR_MULT = 2.0f;
-            static float SKIRT_DRAG_SHEAR_LIMIT = 0.3f;
+            static const float SKIRT_DRAG_SHEAR_MULT = 2.0f;
+            static const float SKIRT_DRAG_SHEAR_LIMIT = 0.3f;
             matrix.GetUp().y = CLAMP(SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()), -SKIRT_DRAG_SHEAR_LIMIT, SKIRT_DRAG_SHEAR_LIMIT);
             matrix.GetUp().x = CLAMP(SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetRight()), -SKIRT_DRAG_SHEAR_LIMIT, SKIRT_DRAG_SHEAR_LIMIT);
 
-            static float SKIRT_LEAN_BLEND_RATE = 0.9f;
+            static const float SKIRT_LEAN_BLEND_RATE = 0.9f;
             float fRate = CMaths::Pow(SKIRT_LEAN_BLEND_RATE, CTimer::GetTimeStep());
 
             float fAveFwdDiffZ = ((m_aWheelSuspensionHeights[0] - m_aWheelSuspensionHeights[1]) + (m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[3])) * 0.5f;
             fAveFwdDiffZ /= pColData->m_pLineArray[0].m_vecStart.y - pColData->m_pLineArray[1].m_vecStart.y;
 
-            static float SKIRT_LEAN_SHEAR_FWD_LIMIT = 0.1f;
+            static const float SKIRT_LEAN_SHEAR_FWD_LIMIT = 0.1f;
             if (fAveFwdDiffZ > SKIRT_LEAN_SHEAR_FWD_LIMIT)
                 fAveFwdDiffZ = SKIRT_LEAN_SHEAR_FWD_LIMIT;
             else if (fAveFwdDiffZ < -SKIRT_LEAN_SHEAR_FWD_LIMIT)
@@ -1237,7 +1237,7 @@ void CPlane::PreRender()
             float fAveRightDiffZ = ((m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[0]) + (m_aWheelSuspensionHeights[3] - m_aWheelSuspensionHeights[1])) * 0.5f;
             fAveRightDiffZ /= pColData->m_pLineArray[3].m_vecStart.x - pColData->m_pLineArray[1].m_vecStart.x;
 
-            static float SKIRT_LEAN_SHEAR_SIDE_LIMIT = 0.1f;
+            static const float SKIRT_LEAN_SHEAR_SIDE_LIMIT = 0.1f;
             if (fAveRightDiffZ > SKIRT_LEAN_SHEAR_SIDE_LIMIT)
                 fAveRightDiffZ = SKIRT_LEAN_SHEAR_SIDE_LIMIT;
             else if (fAveRightDiffZ < -SKIRT_LEAN_SHEAR_SIDE_LIMIT)
@@ -1248,7 +1248,7 @@ void CPlane::PreRender()
             float fAveWheelZ = (((m_aWheelSuspensionHeights[3] + m_aWheelSuspensionHeights[1]) + m_aWheelSuspensionHeights[2]) + m_aWheelSuspensionHeights[0]) * 0.25f;
             fAveWheelZ = 1.0f - (fAveWheelZ - wheelPosn.z) / (0.5f * pModelInfo->m_wheelScale);
 
-            static float SKIRT_SCALE_Z_MAX_LIMIT = 1.3f;
+            static const float SKIRT_SCALE_Z_MAX_LIMIT = 1.3f;
             if (fAveWheelZ > SKIRT_SCALE_Z_MAX_LIMIT)
                 fAveWheelZ = SKIRT_SCALE_Z_MAX_LIMIT;
 
@@ -1258,8 +1258,8 @@ void CPlane::PreRender()
         }
     }
 
-    static float PLANE_BOUNCE_PANEL_RETURN_MULT = 0.03f;
-    static float PLANE_BOUNCE_PANEL_DAMP_MULT = 0.98f;
+    static const float PLANE_BOUNCE_PANEL_RETURN_MULT = 0.03f;
+    static const float PLANE_BOUNCE_PANEL_DAMP_MULT = 0.98f;
     for (int i = 0; i < 3; i++)
     {
         if (BouncingPanels[i].GetCompIndex() > -1)

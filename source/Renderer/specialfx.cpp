@@ -789,7 +789,7 @@ void CBrightLights::Render()
             case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
             case CBrightLight::TRAFFICLIGHT_RED_SMALL:
             {
-                static float Size = 0.1f;
+                static const float Size = 0.1f;
 
                 for (Vertex = 0; Vertex < 8; Vertex++)
                 {

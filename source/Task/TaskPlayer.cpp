@@ -720,7 +720,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed* pPlayerPed)
 void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
 {
     // blend delta for standing up
-    static float fStandUpBlendDelta = 4.0f;
+    static const float fStandUpBlendDelta = 4.0f;
     CTaskSimpleDuck* pDuckTask = (CTaskSimpleDuck*)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryDuck();
     if (pDuckTask == NULL)
         return;
@@ -1329,7 +1329,7 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* pPed)
 
     m_fRollTorso = 0.0f;
     m_fPitchTorso = 0.0f;
-    static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
+    static const float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
     if (!pPed->IsPlayer() && m_fControlSpeed < 0.0f)
         pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
 }

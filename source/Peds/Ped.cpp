@@ -81,9 +81,9 @@
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 
 // tweak values, in the order the bones are scaled: the neck, the body (clavicles and spine), the upper arms
-static float fBikeNeckWobble = 0.2f;
-static float fBikeBodyWobble = 0.1f;
-static float fBikeUpperArmWobble = 0.2f;
+static const float fBikeNeckWobble = 0.2f;
+static const float fBikeBodyWobble = 0.1f;
+static const float fBikeUpperArmWobble = 0.2f;
 
 static CVector vecVehicleSeatPosOffset(0.0f, 0.0f, -0.5f);
 CVector vecTestTemp(-1.0f, -1.0f, -1.0f);
@@ -1554,7 +1554,7 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 
                 if (IsPlayer())
                 {
-                    static float PLAYER_LIGHTING_CHANGE_RATE = 0.1f;
+                    static const float PLAYER_LIGHTING_CHANGE_RATE = 0.1f;
                     float fChangeRate = PLAYER_LIGHTING_CHANGE_RATE * CTimer::GetTimeStep();
                     m_lightingFromCollision = fChangeRate * CColTriangle::CalculateLighting(aLegColPoints[0].GetLightingB(), 0.5f) + (1.0f - fChangeRate) * m_lightingFromCollision;
                 }
@@ -1949,8 +1949,8 @@ void CPed::DoFootLanded(bool left, bool doWobble)
     else if (g_surfaceInfos.IsShallowWater(m_LastMaterialToHaveBeenStandingOn))
     {
         CVector footPos = vec;
-        static float yOffset = -0.2f;
-        static float zOffset = 0.3f;
+        static const float yOffset = -0.2f;
+        static const float zOffset = 0.3f;
         footPos.z += zOffset;
         footPos += GetForward() * yOffset;
         g_fx.TriggerFootSplash(footPos);
@@ -2668,7 +2668,7 @@ void CPed::SetGunFlashAlpha(bool bLHand)
         rw::Atomic* pFlashAtomic = (rw::Atomic*)GetFirstObject(m_pWeaponFlashFrame);
         if (pFlashAtomic)
         {
-            static int32 FLASH_BLEND_MULT = 350;
+            static const int32 FLASH_BLEND_MULT = 350;
             int32 nAlpha = CMaths::Min(255.0f, nBlend * FLASH_BLEND_MULT / m_sGunFlashBlendStart);
 
             if (nBlend <= 0)
@@ -2752,7 +2752,7 @@ void CPed::ShoulderBoneRotation(rw::Clump* pClump)
     int32 nBone;
     const int32 rotationOrder = 21;
     // halves the shoulders' x rotation while set
-    static bool bPlayerShoulderRotation = true;
+    static const bool bPlayerShoulderRotation = true;
     float rx, ry, rz;
     rw::Matrix* pMatrix2;
 
@@ -3036,7 +3036,7 @@ void CPed::PreRenderAfterTest()
     rw::V3d axis = {0.0f, 0.0f, 1.0f};
     float angleWobble;
     // nothing writes it
-    static float wobbleDepth = 5.0f;
+    static const float wobbleDepth = 5.0f;
 
     if (m_wobble > 0.0f)
     {

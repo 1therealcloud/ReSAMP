@@ -2332,7 +2332,7 @@ bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox* pBox, C
 
     static CEntity* gpLastSittingOnEntity = NULL;
     static int32 gFramesSittingOnTimeOut = 0;
-    static int32 gFramesToConsiderSittingOnStillTrue = 30;
+    static const int32 gFramesToConsiderSittingOnStillTrue = 30;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {
@@ -2442,7 +2442,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVect
     CVector planePos = *pPos;
     float normalOffset = DotProduct(planePos, norm);
     // unused
-    static float nomul = 1.0f;
+    static const float nomul = 1.0f;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {

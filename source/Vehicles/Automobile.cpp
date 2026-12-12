@@ -872,9 +872,9 @@ void CAutomobile::HydraulicControl()
             if (fOldLowerPos < 0.4f || fOldLowerPos > 0.6f)
                 bResetHistory = true;
 
-            static float TRIGGER_MOVEMENT_DOWN = 0.05f;
-            static float TRIGGER_MOVEMENT_UP = 0.05f;
-            static float TRIGGER_MOVEMENT_UP_SLOW = 0.025f;
+            static const float TRIGGER_MOVEMENT_DOWN = 0.05f;
+            static const float TRIGGER_MOVEMENT_UP = 0.05f;
+            static const float TRIGGER_MOVEMENT_UP_SLOW = 0.025f;
             if (fOldLowerPos < 0.5f - CTimer::GetTimeStep() * TRIGGER_MOVEMENT_DOWN)
                 m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_HYDRAULIC, 0.0f);
             else if (fOldLowerPos > CTimer::GetTimeStep() * TRIGGER_MOVEMENT_UP + 0.5f)
@@ -1156,7 +1156,7 @@ CVector CAutomobile::AddMovingCollisionSpeed(CVector& vecOffset)
 
         if (GetModelIndex() == MODEL_FORKLIFT)
         {
-            static float TEST_FORKLIFT_VEL_MULT = 2.0f;
+            static const float TEST_FORKLIFT_VEL_MULT = 2.0f;
             fAngleSpeed = (float)m_nSuspensionHydraulics - (float)m_nOldSuspensionHydraulics;
             fAngleSpeed = fAngleSpeed / CTimer::GetTimeStep() * TEST_FORKLIFT_VEL_MULT * FORKLIFT_MOVE_MULT;
             vecResult = fAngleSpeed * GetMatrix().GetUp();
@@ -1542,7 +1542,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
                 return;
         }
 
-        static float VEH_DAMAGE_TEMPACT_DOTLIM = 0.4f;
+        static const float VEH_DAMAGE_TEMPACT_DOTLIM = 0.4f;
         float fDamageFwd = DotProduct(*pVecDamageNormal, GetMatrix().GetForward());
 
         if (CGame::currArea != AREA_MAIN_MAP && CMaths::Abs(fDamageFwd) > VEH_DAMAGE_TEMPACT_DOTLIM && pDamageEntity && pDamageEntity->GetIsTypeVehicle())
@@ -2821,7 +2821,7 @@ void CAutomobile::ProcessControl()
             }
         }
 
-        static float fDoSpeepSteerFrac = 4.0f;
+        static const float fDoSpeepSteerFrac = 4.0f;
 
         if (fDoSpeepSteerFrac > 0.0f)
         {
@@ -2982,8 +2982,8 @@ void CAutomobile::ProcessControl()
                 bDoDamping = true;
         }
 
-        static float HYDRAULIC_Y_ROTATION_DAMPING = 0.985f;
-        static float HYDRAULIC_Y_ROTATION_SPEED_DAMPING = 5.0f;
+        static const float HYDRAULIC_Y_ROTATION_DAMPING = 0.985f;
+        static const float HYDRAULIC_Y_ROTATION_SPEED_DAMPING = 5.0f;
         if (bDoDamping)
         {
             float fYRotationResistance = CMaths::Pow(HYDRAULIC_Y_ROTATION_DAMPING, CTimer::GetTimeStep());
@@ -3544,7 +3544,7 @@ void CAutomobile::Teleport(CVector NewCoors, bool bClearOrientation)
 
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
-    static float BONNET_DRAG_MULT = 0.05f;
+    static const float BONNET_DRAG_MULT = 0.05f;
 
     uint8 Status = Damage.GetDoorStatus(DoorID);
 
@@ -3761,8 +3761,8 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 
     if (GetModelIndex() == MODEL_COMBINE && (nWheelIndex == CAR_WHEEL_LM || nWheelIndex == CAR_WHEEL_RM))
     {
-        static float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;
-        static float COMBINE_MIDDLE_WHEEL_POS = 0.45f;
+        static const float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;
+        static const float COMBINE_MIDDLE_WHEEL_POS = 0.45f;
 
         fScale = COMBINE_MIDDLE_WHEEL_SIZE / pModelInfo->m_wheelScale;
         posn.z += (COMBINE_MIDDLE_WHEEL_SIZE - pModelInfo->m_wheelScaleRear) * COMBINE_MIDDLE_WHEEL_POS;
@@ -4413,7 +4413,7 @@ void CAutomobile::PreRender()
                 fChassisRollAngle = -COMBINE_CHASSIS_ROLL_LIMIT;
         }
 
-        static float COMBINE_CHASSIS_ROLL_SPEED = 0.95f;
+        static const float COMBINE_CHASSIS_ROLL_SPEED = 0.95f;
         float fRate = CMaths::Pow(COMBINE_CHASSIS_ROLL_SPEED, CTimer::GetTimeStep());
         GunOrientation = fRate * GunOrientation + fChassisRollAngle * (1.0f - fRate);
 
@@ -4675,9 +4675,9 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
         if (nNoOfWheelCollisions > 0 && pEntity->GetIsTypeBuilding() && pHandling->fSuspensionHighSpdComDamp > 0.0f)
         {
             // TEST_CAR_LINE_COL_SUB_CHANGE is zero: nothing writes it
-            static float TEST_CAR_LINE_COL_MIN_CHANGE = 0.1f;
+            static const float TEST_CAR_LINE_COL_MIN_CHANGE = 0.1f;
             static float TEST_CAR_LINE_COL_SUB_CHANGE;
-            static float TEST_CAR_LINE_COL_MAX_CHANGE = 0.2f;
+            static const float TEST_CAR_LINE_COL_MAX_CHANGE = 0.2f;
 
             for (int32 i = 0; i < MAX_WHEELS; i++)
             {
@@ -4852,8 +4852,8 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 
     if (pHandling->hFlags & HF_HANDBRAKE_REARWHEELSTEER)
     {
-        static float HB_REARSTEER_TURN_FRAC = 0.9f;
-        static float HB_REARSTEER_RETURN_FRAC = 0.9f;
+        static const float HB_REARSTEER_TURN_FRAC = 0.9f;
+        static const float HB_REARSTEER_RETURN_FRAC = 0.9f;
 
         if (GetIsHandbrakeOn())
             Set2ndSteerAngle(HB_REARSTEER_TURN_FRAC * Get2ndSteerAngle() - (1.0f - HB_REARSTEER_TURN_FRAC) * GetSteerAngle());

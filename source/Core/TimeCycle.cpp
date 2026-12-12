@@ -708,7 +708,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet* pResult)
         pResult->Interpolate(pResult, &UnderWater, 1.0f - CWeather::UnderWaterness, CWeather::UnderWaterness, false);
     }
 
-    static int32 TUNNEL_EXTRA_COLOUR = 9;
+    static const int32 TUNNEL_EXTRA_COLOUR = 9;
     if (CWeather::InTunnelness > 0.0f)
     {
         const float Inter = 1.0f - CWeather::InTunnelness;

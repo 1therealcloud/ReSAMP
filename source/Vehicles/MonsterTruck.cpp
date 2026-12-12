@@ -270,8 +270,8 @@ void CMonsterTruck::ProcessSuspension()
     {
         if (m_aWheelRatios[i] < 1.0f && m_aGroundPhysicalPtrs[i] && m_aGroundPhysicalPtrs[i]->GetIsTypeVehicle())
         {
-            static float MONSTER_TRUCK_WHEEL_FORCE_MULT = -0.05f;
-            static float MONSTER_TRUCK_WHEEL_DAMAGE_MULT = 0.05f;
+            static const float MONSTER_TRUCK_WHEEL_FORCE_MULT = -0.05f;
+            static const float MONSTER_TRUCK_WHEEL_DAMAGE_MULT = 0.05f;
 
             if (m_aWheelRatios[i] < 0.5f)
             {

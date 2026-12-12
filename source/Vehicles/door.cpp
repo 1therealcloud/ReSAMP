@@ -214,7 +214,7 @@ bool CDoor::ProcessImpact(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector&
             break;
     }
 
-    static float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
+    static const float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
     float fLimit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
 
     bool bPosOpenRotation = !(m_fOpenAngle < m_fClosedAngle);

@@ -410,10 +410,10 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
         bApplyForceToVehicle = true;
     }
 
-    static float fScaleMass = 1600.0f;
-    static float fScaleImpact = -0.5f;
-    static float fScaleImpactBikes = -0.75f;
-    static float fScaleOffset = 0.25f;
+    static const float fScaleMass = 1600.0f;
+    static const float fScaleImpact = -0.5f;
+    static const float fScaleImpactBikes = -0.75f;
+    static const float fScaleOffset = 0.25f;
 
     if (bApplyForceToVehicle)
     {

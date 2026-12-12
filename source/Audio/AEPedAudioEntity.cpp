@@ -24,55 +24,55 @@
 #include <tracy/Tracy.hpp>
 
 // the jetpack's tuning values: the thrust's frequencies run from 1.0 at its minimum to 0.93 at its maximum
-static float AE_JETPACK_MASTER_VOLUME = 0.0f;
+static const float AE_JETPACK_MASTER_VOLUME = 0.0f;
 static float AE_JETPACK_GAS_MIN_VOLUME = AE_VOLUME_SILENT;
-static float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
-static float AE_JETPACK_GAS_MIN_FREQ = 0.56f;
-static float AE_JETPACK_GAS_MAX_FREQ = 0.56f;
+static const float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
+static const float AE_JETPACK_GAS_MIN_FREQ = 0.56f;
+static const float AE_JETPACK_GAS_MAX_FREQ = 0.56f;
 static float AE_JETPACK_THRUST_MIN_VOLUME = AE_VOLUME_SILENT;
-static float AE_JETPACK_THRUST_MAX_VOLUME = -15.0f;
-static float AE_JETPACK_THRUST_MIN_FREQ = 1.0f;
-static float AE_JETPACK_THRUST_MAX_FREQ = 0.93f;
+static const float AE_JETPACK_THRUST_MAX_VOLUME = -15.0f;
+static const float AE_JETPACK_THRUST_MIN_FREQ = 1.0f;
+static const float AE_JETPACK_THRUST_MAX_FREQ = 0.93f;
 static float AE_JETPACK_THRUST_FREQ_RANGE = AE_JETPACK_THRUST_MAX_FREQ - AE_JETPACK_THRUST_MIN_FREQ;
-static float AE_JETPACK_ROAR_MIN_VOLUME = 2.0f;
-static float AE_JETPACK_ROAR_MAX_VOLUME = 11.0f;
-static float AE_JETPACK_ROAR_MIN_FREQ = 0.4f;
-static float AE_JETPACK_ROAR_MAX_FREQ = 0.71f;
-static float AE_JETPACK_ROAR_FREQ_RANGE_ANGLE = 0.2f;
-static float AE_ROAR_DEC = 0.3f;
-static float AE_ROAR_INC = 0.3f;
-static float AE_ROAR_FREQ_INC = 0.031f;
-static float AE_ROAR_FREQ_DEC = 0.031f;
-static float AE_GAS_DEC = 7.1f;
-static float AE_GAS_INC = 6.0f;
-static float AE_THRUST_DEC = 5.0f;
-static float AE_THRUST_INC = 15.0f;
+static const float AE_JETPACK_ROAR_MIN_VOLUME = 2.0f;
+static const float AE_JETPACK_ROAR_MAX_VOLUME = 11.0f;
+static const float AE_JETPACK_ROAR_MIN_FREQ = 0.4f;
+static const float AE_JETPACK_ROAR_MAX_FREQ = 0.71f;
+static const float AE_JETPACK_ROAR_FREQ_RANGE_ANGLE = 0.2f;
+static const float AE_ROAR_DEC = 0.3f;
+static const float AE_ROAR_INC = 0.3f;
+static const float AE_ROAR_FREQ_INC = 0.031f;
+static const float AE_ROAR_FREQ_DEC = 0.031f;
+static const float AE_GAS_DEC = 7.1f;
+static const float AE_GAS_INC = 6.0f;
+static const float AE_THRUST_DEC = 5.0f;
+static const float AE_THRUST_INC = 15.0f;
 
 // Service's other tuning values
-static float AE_SHIRT_FLAP_SKYDIVE_FREQ = 0.5f;
-static float AE_SHIRT_FLAP_SKYDIVE_VOLUME = 4.0f;
-static float AE_SHIRT_FLAP_PARA_DECEL_VOLUME = -6.0f;
-static float AE_SHIRT_FLAP_BIKE_MAX_VOL = -10.0f;
-static float AE_SHIRT_FLAP_BMX_MAX_VOL = -17.0f;
-static float AE_SHIRT_FLAP_BIKE_MIN_FREQ = 0.8f;
-static float AE_SHIRT_FLAP_BIKE_MAX_FREQ = 1.2f;
+static const float AE_SHIRT_FLAP_SKYDIVE_FREQ = 0.5f;
+static const float AE_SHIRT_FLAP_SKYDIVE_VOLUME = 4.0f;
+static const float AE_SHIRT_FLAP_PARA_DECEL_VOLUME = -6.0f;
+static const float AE_SHIRT_FLAP_BIKE_MAX_VOL = -10.0f;
+static const float AE_SHIRT_FLAP_BMX_MAX_VOL = -17.0f;
+static const float AE_SHIRT_FLAP_BIKE_MIN_FREQ = 0.8f;
+static const float AE_SHIRT_FLAP_BIKE_MAX_FREQ = 1.2f;
 static float AE_SHIRT_FLAP_BIKE_FREQ_RANGE = AE_SHIRT_FLAP_BIKE_MAX_FREQ - AE_SHIRT_FLAP_BIKE_MIN_FREQ;
-static float AE_SHIRT_FLAP_ON_FOOT_MAX_VOL = -16.0f;
-static float AE_SHIRT_FLAP_PARACHUTE_MAX_VOL = -7.0f;
-static float AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ = 0.8f;
-static float AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ = 1.6f;
+static const float AE_SHIRT_FLAP_ON_FOOT_MAX_VOL = -16.0f;
+static const float AE_SHIRT_FLAP_PARACHUTE_MAX_VOL = -7.0f;
+static const float AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ = 0.8f;
+static const float AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ = 1.6f;
 static float AE_SHIRT_FLAP_PARACHUTE_FREQ_RANGE = AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ - AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ;
-static float AE_SHIRT_FLAP_INC = 5.0f;
-static float AE_SHIRT_FLAP_DEC = 2.0f;
+static const float AE_SHIRT_FLAP_INC = 5.0f;
+static const float AE_SHIRT_FLAP_DEC = 2.0f;
 // unread
-static float AE_SHIRT_FLAP2_BIKE_MIN_FREQ = 0.8f;
-static float AE_SHIRT_FLAP2_BIKE_MAX_FREQ = 1.2f;
-static float AE_SHIRT_FLAP2_PARACHUTE_MIN_FREQ = 1.0f;
-static float AE_SHIRT_FLAP2_PARACHUTE_MAX_FREQ = 1.6f;
-static float MIN_AUDIO_FLAP_SPEED_ON_FOOT = 0.5f;
+static const float AE_SHIRT_FLAP2_BIKE_MIN_FREQ = 0.8f;
+static const float AE_SHIRT_FLAP2_BIKE_MAX_FREQ = 1.2f;
+static const float AE_SHIRT_FLAP2_PARACHUTE_MIN_FREQ = 1.0f;
+static const float AE_SHIRT_FLAP2_PARACHUTE_MAX_FREQ = 1.6f;
+static const float MIN_AUDIO_FLAP_SPEED_ON_FOOT = 0.5f;
 static float AUDIO_FLAP_SPEED_RANGE_ON_FOOT = 1.0f - MIN_AUDIO_FLAP_SPEED_ON_FOOT;
-static float AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME = -20.0f;
-static float AE_MAX_PED_SPEED = 0.7f;
+static const float AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME = -20.0f;
+static const float AE_MAX_PED_SPEED = 0.7f;
 
 void CAEPedAudioEntity::Initialise(CEntity* pPed)
 {

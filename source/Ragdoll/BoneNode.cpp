@@ -46,7 +46,7 @@ void BoneNode_c::InitLimits()
 
 void BoneNode_c::ClampLimitsDefault(bool xAxis, bool yAxis, bool zAxis)
 {
-    static bool bTestSkipClampDefault = true;
+    static const bool bTestSkipClampDefault = true;
 
     if (!bTestSkipClampDefault)
     {
@@ -63,7 +63,7 @@ void BoneNode_c::ClampLimitsDefault(bool xAxis, bool yAxis, bool zAxis)
 
 void BoneNode_c::ClampLimitsCurrent(bool xAxis, bool yAxis, bool zAxis)
 {
-    static bool bTestSkipClampCurrent = true;
+    static const bool bTestSkipClampCurrent = true;
 
     if (!bTestSkipClampCurrent)
     {

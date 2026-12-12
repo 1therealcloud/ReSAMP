@@ -494,9 +494,9 @@ void BreakObject_c::Exit()
 
 void BreakObject_c::DoCollisionResponse(BreakGroup_t* group, float timeStep, rw::V3d* groundNormal, float groundZ)
 {
-    static float bounce = 0.85f;
-    static float speedMult = 0.8f;
-    static float error = 0.05f;
+    static const float bounce = 0.85f;
+    static const float speedMult = 0.8f;
+    static const float error = 0.05f;
 
     rw::V3d inRay;
     inRay.x = group->m_vel.x;

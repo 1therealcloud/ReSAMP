@@ -716,9 +716,9 @@ void CFireManager::Update()
 
         if (TotalStrength > FIRE_GROUP_GLOW_STRENGTH && TotalWeight != 0)
         {
-            static uint8 R2 = 64;
-            static uint8 G2 = 50;
-            static uint8 B2 = 32;
+            static const uint8 R2 = 64;
+            static const uint8 G2 = 50;
+            static const uint8 B2 = 32;
             float Size = MIN(7.0f, TotalStrength - 6.0f + 3.0f);
             float Random = CGeneral::GetRandomNumberInRange(0.6f, 1.0f);
             CVector TempCoors = m_Fires[BiggestFire].m_vLocation;

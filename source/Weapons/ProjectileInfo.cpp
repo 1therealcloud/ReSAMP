@@ -670,8 +670,8 @@ void CProjectileInfo::Update()
                             if (bSuperMissiles)
                             {
                                 // statics (unused A and D)
-                                static float A = 0.15f;
-                                static float D = 0.95f;
+                                static const float A = 0.15f;
+                                static const float D = 0.95f;
                                 Accel = A;
                                 Friction = CMaths::Pow(D, CTimer::GetTimeStep());
                             }

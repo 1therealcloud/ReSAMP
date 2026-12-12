@@ -84,10 +84,10 @@ bool CRenderer::ms_bRenderTunnels;
 float CRenderer::ms_lodDistScale = 1.2f;
 float CRenderer::ms_lowLodDistScale = 1.0f;
 // the low LOD scale's range, as heights and a scale
-static float gfLowLodScaleMinHeight = 80.0f;
-static float gfLowLodScaleMaxHeight = 250.0f;
-static float gfLowLodScaleMax = 2.2f;
-static float gfLodZShift = -100.0f;
+static const float gfLowLodScaleMinHeight = 80.0f;
+static const float gfLowLodScaleMaxHeight = 250.0f;
+static const float gfLowLodScaleMax = 2.2f;
+static const float gfLodZShift = -100.0f;
 static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 // the peds RenderEverythingBarRoads left for RenderDeferredPeds
 static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];

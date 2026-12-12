@@ -195,7 +195,7 @@ void CWeaponEffects::Render()
                     float fTargetSizeMult = CWorld::Players[C].pPed->GetWeaponRadiusOnScreen();
                     if (fTargetSizeMult > 0.0f)
                     {
-                        static float TARGET_AIM_RADIUS_MULT = 30.0f;
+                        static const float TARGET_AIM_RADIUS_MULT = 30.0f;
                         fInnerRadius = fTargetSizeMult * TARGET_AIM_RADIUS_MULT * fSizeScale;
                         fOuterRadius = fInnerRadius + gCrossHair[C].m_fScale * 20.0f * fSizeScale;
                     }

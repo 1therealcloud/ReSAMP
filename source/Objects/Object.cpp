@@ -448,9 +448,9 @@ void CObject::ProcessControl()
     if (m_nFlags.bIsBIGBuilding)
         SetIsInSafePosition(true);
 
-    static float DOOR_PHYSICS_SPRING_ANGLE_LIMIT = 0.3f;
-    static float DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT = 0.02f;
-    static float DOOR_PHYSICS_SPRING_ROT_FORCE = 0.002f;
+    static const float DOOR_PHYSICS_SPRING_ANGLE_LIMIT = 0.3f;
+    static const float DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT = 0.02f;
+    static const float DOOR_PHYSICS_SPRING_ROT_FORCE = 0.002f;
 
     if (m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle > OBJECT_ANGLE_SET_ABOVE)
     {
@@ -808,7 +808,7 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, boo
             if (col.GetBoundBoxMax().z - col.GetBoundBoxMin().z < fMinDimension)
                 fMinDimension = col.GetBoundBoxMax().z - col.GetBoundBoxMin().z;
 
-            static float TEST_STEALABLE_SPEED_LIMIT_MULT = 0.5f;
+            static const float TEST_STEALABLE_SPEED_LIMIT_MULT = 0.5f;
             fMinDimension *= TEST_STEALABLE_SPEED_LIMIT_MULT;
 
             if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >= fMinDimension * fMinDimension)

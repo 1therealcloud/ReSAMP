@@ -268,7 +268,7 @@ void RenderScene()
 {
     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
 
-    static float gBufferFixAmount = 2.0f;
+    static const float gBufferFixAmount = 2.0f;
     static float smallestZUnit = 1.0f / 16777216.0f;
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);

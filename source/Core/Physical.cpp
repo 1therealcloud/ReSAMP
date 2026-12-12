@@ -1454,9 +1454,9 @@ bool CPhysical::ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPo
         float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
         // 0.707 is cos 45 degrees, a dot-product bound
-        static float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
-        static float TEST_FRICTION_SIDE_LIMIT_DOTPROD = 0.707f;
-        static float TEST_FRICTION_SIDE_LIMIT_SPEED = 0.2f;
+        static const float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
+        static const float TEST_FRICTION_SIDE_LIMIT_DOTPROD = 0.707f;
+        static const float TEST_FRICTION_SIDE_LIMIT_SPEED = 0.2f;
         if (CMaths::Abs(fSpeedAlongNormalA) < TEST_FRICTION_SIDE_LIMIT_DOTPROD * TEST_FRICTION_SIDE_LIMIT_SPEED)
             fAdhesiveLimit *= TEST_FRICTION_SIDE_LIMIT_MULT;
 
@@ -1637,8 +1637,8 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
         if (fMagnitudeOfAverage > 1.0f)
             vecAveNormal /= fMagnitudeOfAverage;
 
-        static float SHIFT_DEPTH_MULT = 1.5f;
-        static float SHIFT_DOWN_DEPTH_MULT = 0.75f;
+        static const float SHIFT_DEPTH_MULT = 1.5f;
+        static const float SHIFT_DOWN_DEPTH_MULT = 0.75f;
 
         if (vecAveNormal.z < -0.5f)
             vecShiftIncrement = vecAveNormal * fDeepestCol * SHIFT_DOWN_DEPTH_MULT;
@@ -1827,8 +1827,8 @@ void CPhysical::PositionAttachedEntity()
             if (m_pAttachToEntity->GetUsesCollision() && !((CPhysical*)m_pAttachToEntity)->m_nPhysicalFlags.bInfiniteMass)
                 ((CPhysical*)m_pAttachToEntity)->ApplyForce(-vecDelta, vecPos + GetPosition() - m_pAttachToEntity->GetPosition(), true);
 
-            static float HANGING_ATTACH_APPLY_TURNSPEED_MULT = 0.00001f;
-            static float HANGING_ATTACH_APPLY_TURNSPEED_CAP = 0.5f;
+            static const float HANGING_ATTACH_APPLY_TURNSPEED_MULT = 0.00001f;
+            static const float HANGING_ATTACH_APPLY_TURNSPEED_CAP = 0.5f;
             float fHeadingDiff = m_pAttachToEntity->GetHeading() - GetHeading();
 
             if (fHeadingDiff > PI)
@@ -1961,8 +1961,8 @@ void CPhysical::ApplySpeed()
     }
     else if (m_nPhysicalFlags.bDoorPhysics && GetIsTypeObject() && ((CObject*)this)->m_fOriginalAngle > -1000.0f)
     {
-        static float DOOR_LIMIT_ANGLE = 1.88495576f;
-        static float DOOR_LIMIT_BOUNCE_MULT = -0.2f;
+        static const float DOOR_LIMIT_ANGLE = 1.88495576f;
+        static const float DOOR_LIMIT_BOUNCE_MULT = -0.2f;
 
         float fOriginalHeading = ((CObject*)this)->m_fOriginalAngle;
         float fAfterHeading;
@@ -2033,9 +2033,9 @@ void CPhysical::UnsetIsInSafePosition()
 
 void CPhysical::ApplyFriction()
 {
-    static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
-    static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
-    static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
+    static const float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
+    static const float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
+    static const float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
 
     if (m_nPhysicalFlags.bPoolBallPhysics)
     {
@@ -2274,7 +2274,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
 
                         if (!m_nPhysicalFlags.bInfiniteMass && pObject->m_pObjectInfo->m_fUprootLimit > 200.0f)
                         {
-                            static float TEST_HIT_TREE_FORCE_MULT = 0.2f;
+                            static const float TEST_HIT_TREE_FORCE_MULT = 0.2f;
                             ApplyForce(TEST_HIT_TREE_FORCE_MULT * colPoint.GetNormal() * fImpulseMagnitudeA, vecOffsetA, true);
                         }
                     }
@@ -2315,7 +2315,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
             Vcog = Vb;
         else if (((CPed*)this)->m_nPedFlags.bPushOtherPeds)
         {
-            static float PED_PUSH_PED_MULT = 4.0f;
+            static const float PED_PUSH_PED_MULT = 4.0f;
             Vcog = (PED_PUSH_PED_MULT * Ma * Va + Mb * Vb) / (PED_PUSH_PED_MULT * Ma + Mb);
             bForceSecondPedResponse = true;
         }

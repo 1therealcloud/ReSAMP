@@ -111,25 +111,25 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
     CAESound LocalSound;
     static CVector vFogHornPosition(-2683.0f, 1445.0f, 37.0f);
     static CVector vFogHornPosition2(-2683.0f, 1804.0f, 69.0f);
-    static float fFogHornRadiusSqr = 4000000.0f;
-    static float AE_FOG_HORN_VOLUME = 12.0f;
-    static float AE_FOG_HORN_ROLL_OFF = 60.0f;
-    static int32 AE_FOG_HORN_LENGTH = 5000;
-    static int32 AE_FOG_HORN_FULL_VOLUME_LENGTH = 5000;
-    static int32 AE_SECOND_FOG_HORN_DELAY = 6500;
-    static float AE_FOG_HORN_VOLUME_DEC = 3.3f;
-    static float AE_FOG_HORN_FREQ = 1.0f;
-    static float AE_FOG_HORN_FREQ_2 = 1.2f;
+    static const float fFogHornRadiusSqr = 4000000.0f;
+    static const float AE_FOG_HORN_VOLUME = 12.0f;
+    static const float AE_FOG_HORN_ROLL_OFF = 60.0f;
+    static const int32 AE_FOG_HORN_LENGTH = 5000;
+    static const int32 AE_FOG_HORN_FULL_VOLUME_LENGTH = 5000;
+    static const int32 AE_SECOND_FOG_HORN_DELAY = 6500;
+    static const float AE_FOG_HORN_VOLUME_DEC = 3.3f;
+    static const float AE_FOG_HORN_FREQ = 1.0f;
+    static const float AE_FOG_HORN_FREQ_2 = 1.2f;
 
     static CVector vWaterfallPosition1(2075.3f, 1925.9f, 13.0f);
     static CVector vWaterfallPosition2(2085.8f, 1905.5f, 11.3f);
     static CVector vWaterfallPosition3(2091.5f, 1888.9f, 11.1f);
 
-    static float AE_WATERFALL_VOLUME = -3.0f;
-    static float AE_WATERFALL_FREQ = 1.0f;
-    static float AE_WATERFALL_ROLL_OFF = 2.5f;
-    static float fWaterfallRadiusSqr = 10000.0f;
-    static float AE_WATERFALL_ANTIPHASE_FREQ = 0.01f;
+    static const float AE_WATERFALL_VOLUME = -3.0f;
+    static const float AE_WATERFALL_FREQ = 1.0f;
+    static const float AE_WATERFALL_ROLL_OFF = 2.5f;
+    static const float fWaterfallRadiusSqr = 10000.0f;
+    static const float AE_WATERFALL_ANTIPHASE_FREQ = 0.01f;
 
     float fDistanceToFogHornSqr;
     float fDistanceToWaterfallSqr;

@@ -634,8 +634,8 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.y;
 
         // unused: only mobile's particle fade reads these
-        static float fadeAreaStart = 2.0f;
-        static float fadeAreaEnd = 4.0f;
+        static const float fadeAreaStart = 2.0f;
+        static const float fadeAreaEnd = 4.0f;
 
         if (prtPtr->m_multSize < FX_PRT_MULT_ONE)
         {

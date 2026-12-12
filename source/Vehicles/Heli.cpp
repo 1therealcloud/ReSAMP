@@ -443,7 +443,7 @@ void CHeli::PreRender()
         DoHeliDustEffect(1.0f, 1.0f);
     }
 
-    static float EXTRA_HELI_ROTOR_SPIN_SPEED_MULT = 1.66f;
+    static const float EXTRA_HELI_ROTOR_SPIN_SPEED_MULT = 1.66f;
     if (GetModelIndex() == MODEL_SPARROW || GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_MAVERICK || GetModelIndex() == MODEL_VCNMAV ||
         GetModelIndex() == MODEL_POLMAV)
         m_fMainRotorAngle -= m_aWheelAngularVelocity[1] * EXTRA_HELI_ROTOR_SPIN_SPEED_MULT * CTimer::GetTimeStep();

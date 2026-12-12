@@ -247,7 +247,7 @@ void CPedIK::RotateTorsoForArm(const CVector& vecTarget)
 
     if (fTargetHeading != 0.0f)
     {
-        static bool bTestMoveNeck = true;
+        static const bool bTestMoveNeck = true;
         if (bTestMoveNeck)
         {
             fTargetHeading *= 0.5f;

@@ -13,7 +13,7 @@
 #include "AEAudioUtility.h"
 #include <tracy/Tracy.hpp>
 
-static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
+static const float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 
 CAESoundManager AESoundManager;
 

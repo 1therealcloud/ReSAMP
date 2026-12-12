@@ -990,7 +990,7 @@ void CWeather::AddRain()
                     rainAlpha -= 0.0025f;
                 rainAlpha = MAX(0.0f, rainAlpha);
 
-                static float rainAlphaMult = 1.0f;
+                static const float rainAlphaMult = 1.0f;
                 rainAlpha = MIN(1.0f, rainAlpha * rainAlphaMult);
 
                 FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, rainAlpha, 1.0f, 0.0f, 0.2f);

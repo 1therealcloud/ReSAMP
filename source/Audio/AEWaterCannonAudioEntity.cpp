@@ -10,17 +10,17 @@
 #include "../Core/Camera.h"
 
 // the sounds' settings
-static float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f;
-static float AE_WATER_CANNON_SQUIRT_1_FREQUENCY = 1.78f;
-static float AE_WATER_CANNON_SQUIRT_1_ROLL_OFF = 2.0f;
+static const float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f;
+static const float AE_WATER_CANNON_SQUIRT_1_FREQUENCY = 1.78f;
+static const float AE_WATER_CANNON_SQUIRT_1_ROLL_OFF = 2.0f;
 
-static float AE_WATER_CANNON_SQUIRT_2_VOLUME = -9.0f;
-static float AE_WATER_CANNON_SQUIRT_2_FREQUENCY = 0.5f;
-static float AE_WATER_CANNON_SQUIRT_2_ROLL_OFF = 2.0f;
+static const float AE_WATER_CANNON_SQUIRT_2_VOLUME = -9.0f;
+static const float AE_WATER_CANNON_SQUIRT_2_FREQUENCY = 0.5f;
+static const float AE_WATER_CANNON_SQUIRT_2_ROLL_OFF = 2.0f;
 
-static float AE_WATER_CANNON_SPLASH_VOLUME = -3.0f;
-static float AE_WATER_CANNON_SPLASH_FREQUENCY = 1.0f;
-static float AE_WATER_CANNON_SPLASH_ROLL_OFF = 2.0f;
+static const float AE_WATER_CANNON_SPLASH_VOLUME = -3.0f;
+static const float AE_WATER_CANNON_SPLASH_FREQUENCY = 1.0f;
+static const float AE_WATER_CANNON_SPLASH_ROLL_OFF = 2.0f;
 
 void CAEWaterCannonAudioEntity::Initialise(CWaterCannon* pWaterCannon)
 {

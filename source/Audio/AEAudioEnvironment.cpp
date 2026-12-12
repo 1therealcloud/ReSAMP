@@ -12,12 +12,12 @@
 #include "../Vehicles/handlingMgr.h"
 #include <tracy/Tracy.hpp>
 
-static float AE_COS_CONE_ANGLE = 0.707f;
-static float AE_COS_REAR_CONE_ANGLE = -0.707f;
-static float AE_MAX_DIRNL_MIKE_ATTN = -6.0f;
-static float AE_BOOM_MIKE_LENGTH = 0.5f;
-static float AE_MIN_MIKE_DIST_TO_PLAYER = 0.5f;
-static float AE_1ST_PERSON_PULLBACK_DIST = 2.0f;
+static const float AE_COS_CONE_ANGLE = 0.707f;
+static const float AE_COS_REAR_CONE_ANGLE = -0.707f;
+static const float AE_MAX_DIRNL_MIKE_ATTN = -6.0f;
+static const float AE_BOOM_MIKE_LENGTH = 0.5f;
+static const float AE_MIN_MIKE_DIST_TO_PLAYER = 0.5f;
+static const float AE_1ST_PERSON_PULLBACK_DIST = 2.0f;
 
 float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float fNewDistance, uint32 TimeOldDistanceUpdated, uint32 TimeNewDistanceUpdated, float fDopplerScale)
 {

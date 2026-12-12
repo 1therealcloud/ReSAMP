@@ -537,7 +537,7 @@ static u_native gStoredMaterials[NUM_STORED_MATERIAL_WORDS];
 #define MAX_STORED_WORDS_PER_MATERIAL 12
 
 static rw::Frame* pMatFxIdentityFrame = NULL;
-static float fEnvMapCoefficient = 0.25f;
+static const float fEnvMapCoefficient = 0.25f;
 static bool initialised = false;
 
 CVehicleModelInfo::CVehicleStructure::CVehicleStructure()
@@ -1235,7 +1235,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                             ((rw::Frame*)assoc.pObject)->addChild(pExtraFrame);
                             rw::Matrix* pExtraMatrix = (&pExtraFrame->matrix);
                             pExtraMatrix->setIdentity();
-                            static float DOUBLE_WHEEL_POS_MULT = 1.15f;
+                            static const float DOUBLE_WHEEL_POS_MULT = 1.15f;
                             pExtraMatrix->pos.x = -0.25f * DOUBLE_WHEEL_POS_MULT;
 
                             ((rw::Clump*)m_pRwObject)->addAtomic(pAtomic);

@@ -1151,9 +1151,9 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject* pDoor) :
 }
 
 // the door offsets
-static float offsetFromDoorHinge = 0.75f;
-static float offsetBeforeOpen = -0.5f;
-static float offsetGoingIn = 2.0f;
+static const float offsetFromDoorHinge = 0.75f;
+static const float offsetBeforeOpen = -0.5f;
+static const float offsetGoingIn = 2.0f;
 
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(const CVector& target1, const CVector& target2) :
     m_pDoor(NULL), m_bDoor(false), m_bOpenedDoor(false), m_target1(target1), m_target2(target2), m_bPlayerControlDisabled(false)

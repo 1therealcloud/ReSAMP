@@ -30,7 +30,7 @@ void cTransmission::InitGearRatios()
 
     float fGearFraction = 1.0f / (float)m_nNumberOfGears;
 
-    static float FIRST_GEAR_EXTRA_VEL = 0.5f;
+    static const float FIRST_GEAR_EXTRA_VEL = 0.5f;
     float fVelocityLostToFirstGear = FIRST_GEAR_EXTRA_VEL * m_fMaxVelocity * fGearFraction;
     float fMaxVelocityForGears = m_fMaxVelocity - fVelocityLostToFirstGear;
 
@@ -178,7 +178,7 @@ float cTransmission::CalculateDriveAcceleration(const float& fThrottleSetting, u
         }
     }
 
-    static float MAX_SPEED_LIMIT_RANGE = 0.05f;
+    static const float MAX_SPEED_LIMIT_RANGE = 0.05f;
     if (m_GearRatio[nCurrentGear].fMaxVelocity < 0.0f && fVelocity < fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
         fAcceleration *= 1.0f - MIN(1.0f, (fCheat * m_GearRatio[nCurrentGear].fMaxVelocity - fVelocity) / MAX_SPEED_LIMIT_RANGE);
     else if (m_GearRatio[nCurrentGear].fMaxVelocity > 0.0f && fVelocity > fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)

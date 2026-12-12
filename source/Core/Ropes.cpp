@@ -455,8 +455,8 @@ void CRope::Update()
             m_fWinchHeight = CMaths::Max(0.01f, m_fWinchHeight);
             m_fWinchHeight = CMaths::Min(0.9f, m_fWinchHeight);
 
-            static float RelHookWeightHook = 0.06f;
-            static float RelHookWeightCar = 0.13f;
+            static const float RelHookWeightHook = 0.06f;
+            static const float RelHookWeightCar = 0.13f;
             if (m_pWinchCarriedObject)
             {
                 pWeightPhys = m_pWinchCarriedObject;

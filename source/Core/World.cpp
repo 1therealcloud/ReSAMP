@@ -1112,11 +1112,11 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
                                 fDistance = (vecApplyPoint + pVehicle->GetPosition() - vecPosition).Magnitude();
                                 LocalStrength = CMaths::Min((fEffectRadius - fDistance) * 2.0f / fEffectRadius, 1.0f);
 
-                                static float VEHICLE_EXPLOSION_THIS_EXPLODING_MULT = 0.2f;
+                                static const float VEHICLE_EXPLOSION_THIS_EXPLODING_MULT = 0.2f;
                                 if (pVehicle == pExplodingEntity)
                                     LocalStrength *= VEHICLE_EXPLOSION_THIS_EXPLODING_MULT;
 
-                                static float VEHICLE_EXPLOSION_STD_MASS = 3000.0f;
+                                static const float VEHICLE_EXPLOSION_STD_MASS = 3000.0f;
                                 LocalStrength = CMaths::Min(1.0f, pVehicle->m_fMass / VEHICLE_EXPLOSION_STD_MASS) * LocalStrength * fImpulseMagnitude;
 
                                 float fDrag = DotProduct(vecForce, pVehicle->GetSpeed(vecApplyPoint)) * pVehicle->m_fMass;

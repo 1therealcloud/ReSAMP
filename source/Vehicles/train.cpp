@@ -834,7 +834,7 @@ void CTrain::ProcessControl()
 
             if (GetStatus() == STATUS_PLAYER)
             {
-                static float DerailSpeed = 1.0f;
+                static const float DerailSpeed = 1.0f;
                 if (ABS(LinearSpeed) > DerailSpeed * 0.95f)
                 {
                     CPad::GetPad(0)->StartShake(300, 70, 0);

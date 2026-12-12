@@ -1698,11 +1698,11 @@ void CBike::ProcessControl()
                            vecCOM + GetMatrix().GetForward());
 
             float fSpeedMag = m_vecMoveSpeed.Magnitude();
-            static float WHEELIE_STEER_MOVE_FORCE_MULT = 0.01f;
+            static const float WHEELIE_STEER_MOVE_FORCE_MULT = 0.01f;
             ApplyMoveForce(m_vecMoveSpeed.Magnitude() * m_fMass * pBikeHandling->fWheelieSteerMult * RideAnimData.m_fBarSteerAngle * CTimer::GetTimeStep() *
                            WHEELIE_STEER_MOVE_FORCE_MULT * GetMatrix().GetRight() * m_vecMoveSpeed.Magnitude());
 
-            static float WHEELIE_STEER_LEAN_ANGLE_MULT = -0.1f;
+            static const float WHEELIE_STEER_LEAN_ANGLE_MULT = -0.1f;
             RideAnimData.m_fLeanAngle += CTimer::GetTimeStep() * RideAnimData.m_fBarSteerAngle * WHEELIE_STEER_LEAN_ANGLE_MULT;
         }
         else if (m_aWheelCounts[2] <= 0.0f && m_aWheelCounts[3] <= 0.0f && GetMatrix().GetForward().z < 0.0f && (m_aWheelCounts[0] > 0.0f || m_aWheelCounts[1] > 0.0f))
@@ -1718,7 +1718,7 @@ void CBike::ProcessControl()
             fWheelieStabiliseForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BIKE_BALANCE_FORCE);
             ApplyTurnForce(fWheelieStabiliseForce * m_fTurnMass * CTimer::GetTimeStep() * 0.5f * GetMatrix().GetUp(), vecCOM + GetMatrix().GetForward());
 
-            static float STOPPIE_RUDDER_EFFECT_MULT = 0.05f;
+            static const float STOPPIE_RUDDER_EFFECT_MULT = 0.05f;
             float fSideForce = DotProduct(m_vecMoveSpeed, GetMatrix().GetRight());
             fSideForce *= m_fTurnMass * CTimer::GetTimeStep() * STOPPIE_RUDDER_EFFECT_MULT;
             CVector vecFlatFwd = CrossProduct(CVector(0.0f, 0.0f, 1.0f), GetMatrix().GetRight());

@@ -585,7 +585,7 @@ void CPlayerPed::SetRealMoveAnim()
     {
         if (GetPadFromPlayer()->GetForceCameraBehindPlayer() && GetPadFromPlayer()->AimWeaponLeftRight(NULL) && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
         {
-            static float PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT = 1.0f;
+            static const float PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT = 1.0f;
             if (GetPadFromPlayer()->AimWeaponLeftRight(NULL) < 0.0)
             {
                 if (pLeft == NULL || pLeft->GetBlendDelta() < 0.0f || (pLeft->GetBlendAmount() < 1.0f && pLeft->GetBlendDelta() <= 0.0f))
@@ -1182,13 +1182,13 @@ float CPlayerPed::GetWeaponRadiusOnScreen()
 
     if (weaponType == WEAPONTYPE_SHOTGUN || weaponType == WEAPONTYPE_SAWNOFF_SHOTGUN || weaponType == WEAPONTYPE_SPAS12_SHOTGUN)
     {
-        static float SCOPE_SHOTGUN_MULT = 1.0f;
+        static const float SCOPE_SHOTGUN_MULT = 1.0f;
         fScopeSizeMult *= SCOPE_SHOTGUN_MULT;
     }
     else
     {
-        static float SCOPE_RANGE_BASE = 15.0f;
-        static float SCOPE_BUTTON_COUNTER_MULT = 0.5f;
+        static const float SCOPE_RANGE_BASE = 15.0f;
+        static const float SCOPE_BUTTON_COUNTER_MULT = 0.5f;
         fScopeSizeMult *= MIN(1.0f, SCOPE_RANGE_BASE / pWeaponInfo->GetWeaponRange());
         fScopeSizeMult *= 1.0f + SCOPE_BUTTON_COUNTER_MULT * GetPlayerData()->m_fAttackButtonCounter;
         if (m_nPedFlags.bIsDucking)

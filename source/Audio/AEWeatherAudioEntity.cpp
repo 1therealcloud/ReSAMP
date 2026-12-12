@@ -178,18 +178,18 @@ void CAEWeatherAudioEntity::Service()
     }
 }
 
-static float AE_WIND_MIN_VOLUME = -33.0f;
-static float AE_WIND_VOLUME_STEP_UP_SIZE = 0.6f;
-static float AE_WIND_VOLUME_STEP_DOWN_SIZE = 0.6f;
-static float AE_WIND_MAX_VOLUME = 21.0f;
-static float AE_WIND_MAX_FREQ = 1.2f;
-static float AE_WIND_FREQ_STEP_UP_SIZE = 0.1f;
-static float AE_WIND_FREQ_STEP_DOWN_SIZE = 0.1f;
+static const float AE_WIND_MIN_VOLUME = -33.0f;
+static const float AE_WIND_VOLUME_STEP_UP_SIZE = 0.6f;
+static const float AE_WIND_VOLUME_STEP_DOWN_SIZE = 0.6f;
+static const float AE_WIND_MAX_VOLUME = 21.0f;
+static const float AE_WIND_MAX_FREQ = 1.2f;
+static const float AE_WIND_FREQ_STEP_UP_SIZE = 0.1f;
+static const float AE_WIND_FREQ_STEP_DOWN_SIZE = 0.1f;
 static float sfWindOffset;
 static bool sbWindOffset = true;
 static float sfWindFreq;
 static float sfOldFreqLeft = 1.0f;
-static float AE_SWITCH_PROBABILITY = 0.07f;
+static const float AE_SWITCH_PROBABILITY = 0.07f;
 static float fWindRatioLowerRange[3][2] = {{0.0f, 0.0f}, {0.3f, 0.4f}, {1.0001f, 0.5f}};
 static float fWindRatioUpperRange[3][2] = {{0.0f, 0.5f}, {0.3f, 1.0f}, {1.0001f, 1.0f}};
 

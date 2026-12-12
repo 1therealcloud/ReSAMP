@@ -166,7 +166,7 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed* pPed, float fCamDist, fl
             fStickBeta += fTargetBeta * MOVEMENT_RATES[m_nCamMovementChoice];
 
             // -10 degrees
-            static float BASE_GETIN_ALPHA = -0.17453294f;
+            static const float BASE_GETIN_ALPHA = -0.17453294f;
             if (fAlpha > BASE_GETIN_ALPHA)
                 fStickAlpha -= MOVEMENT_RATES[m_nCamMovementChoice] * MOVEMENT_CAPS[m_nCamMovementChoice];
         }

@@ -540,8 +540,8 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                         fTempDamageImpuse = CMaths::Max(0.0f, fTempDamageImpuse + fPedVelAlongCol * ped.m_fMass);
                 }
 
-                static float PED_OBJECT_COLLISION_DAMAGE_THRESHOLD = 1.0f;
-                static float PLAYER_OBJECT_COLLISION_DAMAGE_THRESHOLD = 2.0f;
+                static const float PED_OBJECT_COLLISION_DAMAGE_THRESHOLD = 1.0f;
+                static const float PLAYER_OBJECT_COLLISION_DAMAGE_THRESHOLD = 2.0f;
                 float fCollisionDamageThreshold = PED_OBJECT_COLLISION_DAMAGE_THRESHOLD;
                 if (ped.GetPlayerData())
                     fCollisionDamageThreshold = PLAYER_OBJECT_COLLISION_DAMAGE_THRESHOLD;
@@ -549,7 +549,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                 if (fTempDamageImpuse > fCollisionDamageThreshold && !pDamageObj->GetIsStatic() && ped.GetIsStanding() && pDamageObj != ped.m_pEntityStandingOn &&
                     !(pDamageObj->m_pAttachToEntity && pDamageObj == pDamageObj->m_pAttachToEntity))
                 {
-                    static float OBJECT_COLLISION_DAMAGE_MULTIPLIER = 10.0f;
+                    static const float OBJECT_COLLISION_DAMAGE_MULTIPLIER = 10.0f;
                     fTempDamageImpuse = fTempDamageImpuse / fCollisionDamageThreshold * OBJECT_COLLISION_DAMAGE_MULTIPLIER;
 
                     int32 dir = ped.GetLocalDirection(-CVector2D::ConvertTo2D(ped.m_vecDamageNormal));

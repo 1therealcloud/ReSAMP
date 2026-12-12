@@ -178,8 +178,8 @@ static int32 hpS[NUM_HEAT_HAZE_PARTICLES];
 
 static float fDayNightBalanceParamOld;
 
-static float gfFogAngle = 0.0f;
-static float gfFogRadius = 0.0f;
+static const float gfFogAngle = 0.0f;
+static const float gfFogRadius = 0.0f;
 
 rw::Raster* CPostEffects::RasterCreatePostEffects(rw::Rect rect)
 {
