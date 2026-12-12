@@ -165,7 +165,7 @@ void CAEAudioHardware::GetChannelPlayTimes(int16 ClientHandle, int16* pPlayTimes
 
     if (pPlayTimes)
     {
-        for (uint32 i = firstChannel; i < firstChannel + numChannels - 1; i++)
+        for (uint32 i = firstChannel; i < firstChannel + numChannels; i++)
             pPlayTimes[idx++] = (uint16)m_pPhysicalAudioChannels[i]->GetPlayTime();
     }
 }
