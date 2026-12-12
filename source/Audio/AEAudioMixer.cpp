@@ -28,7 +28,8 @@ static float VolumeToGain(int32 volume)
 
 CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D) :
     m_nRefs(1), m_nBytes(numBytes), m_nChannels(numChannels), m_nSampleRate(sampleRate), m_b3D(b3D), m_nVolume(AE_BUFFER_VOLUME_MAX), m_nSource(0), m_nBuffer(0),
-    m_nCursor(0), m_bLooping(false), m_bEnded(false), m_bEQEnabled(false), m_fLowPassGain(1.0f), m_fLowPassGainHF(1.0f), m_fRadius(0.0f)
+    m_nCursor(0), m_bLooping(false), m_bEnded(false), m_bEQEnabled(false), m_fFilterGain(1.0f), m_fFilterGainLF(1.0f),
+    m_fFilterGainHF(1.0f), m_fReverbSendGain(1.0f), m_bReverbSend(false), m_fRadius(0.0f)
 {
     m_nLoopBytes = numBytes / (numChannels * 2) * (numChannels * 2);
     m_pData = new uint8[numBytes];
@@ -233,26 +234,46 @@ void CAESoundBuffer::SetReverbSend(bool bOn)
 {
     if (m_b3D && AEAudioMixer.m_nReverbSlot)
     {
-        alSource3i(m_nSource, AL_AUXILIARY_SEND_FILTER, bOn ? AEAudioMixer.m_nReverbSlot : AL_EFFECTSLOT_NULL, 0, AL_FILTER_NULL);
+        m_bReverbSend = bOn;
+        ALuint filter = AL_FILTER_NULL;
+        if (m_fReverbSendGain < 1.0f)
+        {
+            filter = AEAudioMixer.m_nFilter;
+            alFilterf(filter, AL_BANDPASS_GAIN, m_fReverbSendGain);
+            alFilterf(filter, AL_BANDPASS_GAINLF, 1.0f);
+            alFilterf(filter, AL_BANDPASS_GAINHF, 1.0f);
+        }
+        alSource3i(m_nSource, AL_AUXILIARY_SEND_FILTER, bOn ? AEAudioMixer.m_nReverbSlot : AL_EFFECTSLOT_NULL, 0, filter);
         alSource3i(m_nSource, AL_AUXILIARY_SEND_FILTER, bOn ? AEAudioMixer.m_nEchoSlot : AL_EFFECTSLOT_NULL, 1, AL_FILTER_NULL);
     }
 }
 
-void CAESoundBuffer::SetLowPass(float gain, float gainHF)
+void CAESoundBuffer::SetFilter(float gain, float gainLF, float gainHF, float sendGain)
 {
-    ALuint filter = AEAudioMixer.m_nLowPassFilter;
-    if (!filter || (gain == m_fLowPassGain && gainHF == m_fLowPassGainHF))
+    ALuint filter = AEAudioMixer.m_nFilter;
+    if (!filter)
         return;
-    m_fLowPassGain = gain;
-    m_fLowPassGainHF = gainHF;
-    if (gain >= 1.0f && gainHF >= 1.0f)
+    if (gain != m_fFilterGain || gainLF != m_fFilterGainLF || gainHF != m_fFilterGainHF)
     {
-        alSourcei(m_nSource, AL_DIRECT_FILTER, AL_FILTER_NULL);
-        return;
+        m_fFilterGain = gain;
+        m_fFilterGainLF = gainLF;
+        m_fFilterGainHF = gainHF;
+        if (gain >= 1.0f && gainLF >= 1.0f && gainHF >= 1.0f)
+            alSourcei(m_nSource, AL_DIRECT_FILTER, AL_FILTER_NULL);
+        else
+        {
+            alFilterf(filter, AL_BANDPASS_GAIN, gain);
+            alFilterf(filter, AL_BANDPASS_GAINLF, gainLF);
+            alFilterf(filter, AL_BANDPASS_GAINHF, gainHF);
+            alSourcei(m_nSource, AL_DIRECT_FILTER, filter);
+        }
     }
-    alFilterf(filter, AL_LOWPASS_GAIN, gain);
-    alFilterf(filter, AL_LOWPASS_GAINHF, gainHF);
-    alSourcei(m_nSource, AL_DIRECT_FILTER, filter);
+    if (sendGain != m_fReverbSendGain)
+    {
+        m_fReverbSendGain = sendGain;
+        if (m_bReverbSend)
+            SetReverbSend(true);
+    }
 }
 
 void CAESoundBuffer::SetEQ(bool bEnabled, const tAEParamEq* pBands)
@@ -375,7 +396,7 @@ static void PrintDevice(ALCdevice* pDevice)
 }
 
 CAEAudioMixer::CAEAudioMixer() :
-    m_pDevice(NULL), m_pContext(NULL), m_nReverbEffect(0), m_nReverbSlot(0), m_nLowPassFilter(0), m_nEchoEffect(0), m_nEchoSlot(0), m_fEchoGain(0.0f), m_bMuted(false)
+    m_pDevice(NULL), m_pContext(NULL), m_nReverbEffect(0), m_nReverbSlot(0), m_nFilter(0), m_nEchoEffect(0), m_nEchoSlot(0), m_fEchoGain(0.0f), m_bMuted(false)
 {
 }
 
@@ -428,14 +449,14 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     alGetError();
     alGenEffects(1, &m_nReverbEffect);
     alGenAuxiliaryEffectSlots(1, &m_nReverbSlot);
-    alGenFilters(1, &m_nLowPassFilter);
+    alGenFilters(1, &m_nFilter);
     alGenEffects(1, &m_nEchoEffect);
     alGenAuxiliaryEffectSlots(1, &m_nEchoSlot);
     if (alGetError() == AL_NO_ERROR)
     {
         alEffecti(m_nReverbEffect, AL_EFFECT_TYPE, AL_EFFECT_EAXREVERB);
         alAuxiliaryEffectSlotf(m_nReverbSlot, AL_EFFECTSLOT_GAIN, 1.0f);
-        alFilteri(m_nLowPassFilter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
+        alFilteri(m_nFilter, AL_FILTER_TYPE, AL_FILTER_BANDPASS);
         // one echo, its highs damped, a little to each side
         alEffecti(m_nEchoEffect, AL_EFFECT_TYPE, AL_EFFECT_ECHO);
         alEffectf(m_nEchoEffect, AL_ECHO_DAMPING, 0.6f);
@@ -449,13 +470,13 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
             alDeleteAuxiliaryEffectSlots(1, &m_nEchoSlot);
         if (m_nEchoEffect)
             alDeleteEffects(1, &m_nEchoEffect);
-        if (m_nLowPassFilter)
-            alDeleteFilters(1, &m_nLowPassFilter);
+        if (m_nFilter)
+            alDeleteFilters(1, &m_nFilter);
         if (m_nReverbSlot)
             alDeleteAuxiliaryEffectSlots(1, &m_nReverbSlot);
         if (m_nReverbEffect)
             alDeleteEffects(1, &m_nReverbEffect);
-        m_nReverbSlot = m_nReverbEffect = m_nLowPassFilter = m_nEchoEffect = m_nEchoSlot = 0;
+        m_nReverbSlot = m_nReverbEffect = m_nFilter = m_nEchoEffect = m_nEchoSlot = 0;
     }
 
     s_bDefaultDeviceChanged = false;
@@ -505,10 +526,10 @@ void CAEAudioMixer::Shutdown()
     {
         alDeleteAuxiliaryEffectSlots(1, &m_nEchoSlot);
         alDeleteEffects(1, &m_nEchoEffect);
-        alDeleteFilters(1, &m_nLowPassFilter);
+        alDeleteFilters(1, &m_nFilter);
         alDeleteAuxiliaryEffectSlots(1, &m_nReverbSlot);
         alDeleteEffects(1, &m_nReverbEffect);
-        m_nReverbSlot = m_nReverbEffect = m_nLowPassFilter = m_nEchoEffect = m_nEchoSlot = 0;
+        m_nReverbSlot = m_nReverbEffect = m_nFilter = m_nEchoEffect = m_nEchoSlot = 0;
     }
 
     alcEventControlSOFT(1, s_aDeviceEvents, ALC_FALSE);

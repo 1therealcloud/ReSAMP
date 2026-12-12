@@ -77,10 +77,10 @@ void CAEAudioChannel::UpdateEnvironmentWithSoundType(bool bReverb)
         m_pSoundBuffer->SetReverbSend(bReverb);
 }
 
-void CAEAudioChannel::SetLowPass(float gain, float gainHF)
+void CAEAudioChannel::SetFilter(float gain, float gainLF, float gainHF, float sendGain)
 {
     if (m_pSoundBuffer)
-        m_pSoundBuffer->SetLowPass(gain, gainHF);
+        m_pSoundBuffer->SetFilter(gain, gainLF, gainHF, sendGain);
 }
 
 void CAEAudioChannel::SetRadius(float radius)

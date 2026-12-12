@@ -552,6 +552,24 @@ static const float UNDERWATER_GAIN = 0.7f;
 static const float UNDERWATER_GAIN_HF = 0.05f;
 // the air takes the highs of far sounds, a share a metre
 static const float AIR_ABSORPTION_GAIN_HF = 0.99f;
+// near, the direct sound's over the reverb, far the reverb's more of it
+static const float REVERB_SEND_NEAR = 0.3f;
+static const float REVERB_SEND_NEAR_DISTANCE = 5.0f;
+static const float REVERB_SEND_FAR_DISTANCE = 60.0f;
+static const float DIRECT_FAR_GAIN = 0.7f;
+static const float DIRECT_FAR_START = 30.0f;
+static const float DIRECT_FAR_END = 120.0f;
+// a far gunshot's or explosion's (louder than that) lows go too, it's a thin crack
+static const float LOUD_SOUND_VOLUME = 6.0f;
+static const float FAR_LOUD_GAIN_LF = 0.4f;
+static const float FAR_LOUD_START = 60.0f;
+static const float FAR_LOUD_END = 150.0f;
+
+// 0 at start, 1 at end
+static float DistanceFactor(float distance, float start, float end)
+{
+    return CMaths::Clamp((distance - start) / (end - start), 0.0f, 1.0f);
+}
 // a far sound's heard late, as the light's quicker
 static const float SPEED_OF_SOUND = 343.0f;
 static const float SOUND_DELAY_MAX_DISTANCE = 350.0f;
@@ -877,6 +895,7 @@ void CAESoundManager::Service()
     if (bOcclusion)
         UpdateOcclusion(TimeElapsed);
     bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
+    bool bReverb = CExtraSettings::Get(EXTRA_SETTING_REVERB) != 0;
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
@@ -910,14 +929,20 @@ void CAESoundManager::Service()
                 pTempSound->GetRelativePosition(&RelativePosition);
                 AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &RelativePosition, FALSE);
 
-                float gain = 1.0f, gainHF = 1.0f;
+                float gain = 1.0f, gainLF = 1.0f, gainHF = 1.0f, sendGain = 1.0f;
                 if (!pTempSound->GetFrontEnd())
                 {
-                    gainHF = powf(AIR_ABSORPTION_GAIN_HF, (*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude());
+                    float distance = (*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude();
+                    gainHF = powf(AIR_ABSORPTION_GAIN_HF, distance);
+                    sendGain = REVERB_SEND_NEAR + (1.0f - REVERB_SEND_NEAR) * DistanceFactor(distance, REVERB_SEND_NEAR_DISTANCE, REVERB_SEND_FAR_DISTANCE);
+                    if (bReverb)
+                        gain = 1.0f + (DIRECT_FAR_GAIN - 1.0f) * DistanceFactor(distance, DIRECT_FAR_START, DIRECT_FAR_END);
+                    if (pTempSound->GetEmittedVolume() > LOUD_SOUND_VOLUME)
+                        gainLF = 1.0f + (FAR_LOUD_GAIN_LF - 1.0f) * DistanceFactor(distance, FAR_LOUD_START, FAR_LOUD_END);
                     if (bOcclusion)
                     {
                         float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
-                        gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
+                        gain *= 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
                         gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
                         if (bUnderwater)
                         {
@@ -926,7 +951,7 @@ void CAESoundManager::Service()
                         }
                     }
                 }
-                AEAudioHardware.SetChannelLowPass(m_AudioHardwareHandle, i, gain, gainHF);
+                AEAudioHardware.SetChannelFilter(m_AudioHardwareHandle, i, gain, gainLF, gainHF, sendGain);
                 CEntity* pEntity = pTempSound->GetpPhysicalEntity();
                 AEAudioHardware.SetChannelRadius(m_AudioHardwareHandle, i, pEntity && !pTempSound->GetFrontEnd() ? CMaths::Min(pEntity->GetBoundRadius(), SOUND_MAX_RADIUS) : 0.0f);
             }
