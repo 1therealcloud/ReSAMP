@@ -50,6 +50,8 @@ void CAEStreamThread::Start()
 void CAEStreamThread::Stop()
 {
     m_bActive = false;
+    // the loop uses the loader until it ends
+    WaitForExit();
 
     if (m_bInitialised)
         delete m_pTrackLoader;
