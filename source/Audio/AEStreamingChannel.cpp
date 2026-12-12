@@ -215,9 +215,6 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, int8 SoundFl
         else
             m_bNeedToFinish = false;
 
-        for (unsigned int i = 0; i < dwBytes / 4; i++)
-            ((uint32*)pAudio)[i] |= 0x10001;
-
         m_pSoundBuffer->Write(0, pAudio, dwBytes);
     }
 
@@ -492,9 +489,6 @@ void CAEStreamingChannel::Service()
         uint32 dwBytes = 0x60000;
 
         memset(pAudio + read, 0, 0x60000 - read);
-
-        for (unsigned int i = 0; i < dwBytes / 4; i++)
-            ((uint32*)pAudio)[i] |= 0x10001;
 
         m_pSoundBuffer->Write(m_lastSlot * 0x60000, pAudio, dwBytes);
     }
