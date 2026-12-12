@@ -75,14 +75,15 @@ static void ScrInitGame(RPCParameters* p)
     uint8 byteLength;
     uint8 byteModels[212];
     char szHostName[257], szHostNameUtf8[256 * UTF8_MAX_CHAR + 1];
+    float fGlobalChatRadius = s->fGlobalChatRadius, fNameTagDrawDistance = s->fNameTagDrawDistance, fGravity = s->fGravity;
 
     bs.Read(s->bZoneNames);
     bs.Read(s->bUseCJWalk);
     bs.Read(s->bAllowWeapons);
     bs.Read(s->bLimitGlobalChatRadius);
-    bs.Read(s->fGlobalChatRadius);
+    bs.Read(fGlobalChatRadius);
     bs.Read(bStunt);
-    bs.Read(s->fNameTagDrawDistance);
+    bs.Read(fNameTagDrawDistance);
     bs.Read(s->bDisableEnterExits);
     bs.Read(s->bNameTagLOS);
     s->bNameTagLOS = true;
@@ -93,7 +94,7 @@ static void ScrInitGame(RPCParameters* p)
     bs.Read(s->iShowPlayerMarkers);
     bs.Read(s->byteWorldTime_Hour);
     bs.Read(s->byteWeather);
-    bs.Read(s->fGravity);
+    bs.Read(fGravity);
     bs.Read(bLanMode);
     bs.Read(s->iDeathDropMoney);
     bs.Read(s->bInstagib);
@@ -120,6 +121,13 @@ static void ScrInitGame(RPCParameters* p)
     // checked by NetHook_BlockVehicleDamage
     bs.Read(s->bVehicleFriendlyFire);
 
+    // a nan or inf one keeps what it was, the rest of the game init can't be dropped
+    if (IsFinite(fGlobalChatRadius))
+        s->fGlobalChatRadius = fGlobalChatRadius;
+    if (IsFinite(fNameTagDrawDistance))
+        s->fNameTagDrawDistance = fNameTagDrawDistance;
+    if (IsFinite(fGravity))
+        s->fGravity = fGravity;
     s->bStuntBonus = bStunt;
     // sa-mp's InitializeGameLogic resets the world bounds
     s->fWorldBoundaries[0] = 20000.0f;
@@ -176,6 +184,8 @@ static void ScrWorldPlayerAdd(RPCParameters* p)
     bs.Read(dwColor);
     bs.Read(byteFightingStyle);
     bs.Read((char*)wSkills, 22);
+    if (!IsFinite(vecPos, fRotation))
+        return;
 
     if (!pPlayerPool || !pPlayerPool->GetSlotState(wPlayerID))
         return;
@@ -211,6 +221,8 @@ static void ScrWorldVehicleAdd(RPCParameters* p)
     memset(&nv, 0, sizeof(nv));
     bs.Read((char*)&nv, 40);
     bs.Read((char*)&nv.byteModSlots, 23);
+    if (!IsFinite(nv.vecPos, nv.fRotation, nv.fHealth))
+        return;
 
     if (nv.iVehicleType < 400 || nv.iVehicleType > 611)
         return;
@@ -539,7 +551,7 @@ static void RequestClass(RPCParameters* p)
     memset(&spawn, 0, sizeof(spawn));
     bs.Read(byteOutcome);
     bs.Read((char*)&spawn, sizeof(PLAYER_SPAWN_INFO));
-    if (byteOutcome)
+    if (byteOutcome && IsFinite(spawn.vecPos, spawn.fRotation))
         pLocal->SetSpawnInfo(&spawn);
     pLocal->HandleClassSelectionOutcome(byteOutcome != 0);
 }
@@ -742,6 +754,8 @@ static void ScrCreateActor(RPCParameters* p)
     NEW_ACTOR actor;
     memset(&actor, 0, sizeof(actor));
     bs.Read((char*)&actor, sizeof(NEW_ACTOR));
+    if (!IsFinite(actor.vecPos, actor.fRotation, actor.fHealth))
+        return;
     if (IsValidPedModel(actor.iSkinID))
         pActorPool->New(&actor);
 }
@@ -837,6 +851,8 @@ static void ScrCreate3DTextLabel(RPCParameters* p)
     bs.Read(byteLOS);
     bs.Read(wPlayerID);
     bs.Read(wVehicleID);
+    if (!IsFinite(vecPos, fDistance))
+        return;
     StringCompressor::Instance()->DecodeString(szText, 2048, &bs, 0);
     ServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
     if (wLabelID < MAX_LABELS)
@@ -873,6 +889,8 @@ static void ScrChatBubble(RPCParameters* p)
     bs.Read(fDistance);
     bs.Read(iDuration);
     bs.Read(byteLength);
+    if (!IsFinite(fDistance))
+        return;
     if (byteLength >= 145)
         return;
     bs.Read(szText, byteLength);
@@ -984,6 +1002,8 @@ static void ScrSetCheckpoint(RPCParameters* p)
     bs.Read(vecPos.y);
     bs.Read(vecPos.z);
     bs.Read(fSize);
+    if (!IsFinite(vecPos, fSize))
+        return;
     CheckpointsSetNormal(vecPos, fSize);
 }
 
@@ -1006,6 +1026,8 @@ static void ScrSetRaceCheckpoint(RPCParameters* p)
     bs.Read(vecNext.y);
     bs.Read(vecNext.z);
     bs.Read(fSize);
+    if (!IsFinite(vecPos, vecNext, fSize))
+        return;
     CheckpointsSetRace(byteType, vecPos, vecNext, fSize);
 }
 
@@ -1021,6 +1043,8 @@ static void ScrCreatePickup(RPCParameters* p)
     PICKUP pickup;
     bs.Read(iPickup);
     bs.Read((char*)&pickup, sizeof(PICKUP));
+    if (!IsFinite(pickup.fX, pickup.fY, pickup.fZ))
+        return;
     if (CPickupPool* pPickupPool = pNetGame->GetPickupPool())
         pPickupPool->New(&pickup, iPickup);
 }

@@ -3,10 +3,34 @@
 #include "../Maths/GameQuaternion.h"
 #include "../Maths/Vector.h"
 
+#include <cmath>
+
 // wire layouts must stay byte-identical to sa-mp 0.3.7
 
 // CVector is three packed floats inside every sync record
 static_assert(sizeof(CVector) == 12, "CVector wire size");
+
+// a nan or inf from the network is never valid, whatever packet or rpc it came in
+inline bool IsFinite(float f)
+{
+    return std::isfinite(f);
+}
+
+inline bool IsFinite(const CVector& v)
+{
+    return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+}
+
+inline bool IsFinite(const CGameQuaternion& q)
+{
+    return std::isfinite(q.w) && std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z);
+}
+
+template <typename T, typename... Rest>
+inline bool IsFinite(const T& first, const Rest&... rest)
+{
+    return IsFinite(first) && IsFinite(rest...);
+}
 
 #pragma pack(push, 1)
 

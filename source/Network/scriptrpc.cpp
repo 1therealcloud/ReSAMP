@@ -145,6 +145,8 @@ static void ScrSetPlayerPos(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
+    if (!IsFinite(vecPos))
+        return;
     CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
@@ -159,6 +161,8 @@ static void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
+    if (!IsFinite(vecPos))
+        return;
     // 02ce GET_GROUND_Z_FOR_3D_COORD: the ground below the given point
     vecPos.z = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, nullptr, nullptr) + 1.5f;
     CPlayerPed* pPed = GetLocalPed();
@@ -173,6 +177,8 @@ static void ScrSetPlayerHealth(RPCParameters* rpcParams)
     SCRIPT_BS;
     float fHealth;
     bsData.Read(fHealth);
+    if (!IsFinite(fHealth))
+        return;
     CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->m_nHealth = fHealth;
@@ -183,6 +189,8 @@ static void ScrSetPlayerArmour(RPCParameters* rpcParams)
     SCRIPT_BS;
     float fArmour;
     bsData.Read(fArmour);
+    if (!IsFinite(fArmour))
+        return;
     CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->m_nArmour = fArmour;
@@ -205,17 +213,20 @@ static void ScrPlaySound(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
+    if (!IsFinite(vecPos))
+        return;
     NetPlaySound(iSound, vecPos);
 }
 
 static void ScrSetWorldBounds(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
-    NETGAME_SETTINGS* pSettings = pNetGame->GetSettings();
-    bsData.Read(pSettings->fWorldBoundaries[0]);
-    bsData.Read(pSettings->fWorldBoundaries[1]);
-    bsData.Read(pSettings->fWorldBoundaries[2]);
-    bsData.Read(pSettings->fWorldBoundaries[3]);
+    float fBounds[4];
+    for (float& f : fBounds)
+        bsData.Read(f);
+    if (!IsFinite(fBounds[0], fBounds[1], fBounds[2], fBounds[3]))
+        return;
+    memcpy(pNetGame->GetSettings()->fWorldBoundaries, fBounds, sizeof(fBounds));
 }
 
 static void ScrGivePlayerMoney(RPCParameters* rpcParams)
@@ -238,6 +249,8 @@ static void ScrSetPlayerFacingAngle(RPCParameters* rpcParams)
     SCRIPT_BS;
     float fAngle;
     bsData.Read(fAngle);
+    if (!IsFinite(fAngle))
+        return;
     CPlayerPed* pPed = GetLocalPed();
     if (pPed)
         pPed->SetHeadingDeg(fAngle);
@@ -391,6 +404,8 @@ static void ScrSetSpawnInfo(RPCParameters* rpcParams)
     PLAYER_SPAWN_INFO SpawnInfo;
     memset(&SpawnInfo, 0, sizeof(SpawnInfo));
     bsData.Read((char*)&SpawnInfo, sizeof(PLAYER_SPAWN_INFO));
+    if (!IsFinite(SpawnInfo.vecPos, SpawnInfo.fRotation))
+        return;
     LocalPlayer()->SetSpawnInfo(&SpawnInfo);
 }
 
@@ -426,6 +441,8 @@ static void ScrSetPlayerVelocity(RPCParameters* rpcParams)
     bsData.Read(vecSpeed.x);
     bsData.Read(vecSpeed.y);
     bsData.Read(vecSpeed.z);
+    if (!IsFinite(vecSpeed))
+        return;
     CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
@@ -543,7 +560,7 @@ static void ScrSetPlayerAttachedObject(RPCParameters* rpcParams)
     bsData.Read(bCreate);
     if (bCreate)
     {
-        if (!bsData.Read((char*)&info, sizeof(info)))
+        if (!bsData.Read((char*)&info, sizeof(info)) || !IsFinite(info.vecOffset, info.vecRot, info.vecScale))
             return;
         PlayerAttachObject(wPlayerID, iIndex, &info);
     }
@@ -562,6 +579,8 @@ static void ScrRemoveBuilding(RPCParameters* rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     bsData.Read(fRadius);
+    if (!IsFinite(vecPos, fRadius))
+        return;
     RemoveBuilding(iModel, vecPos, fRadius);
 }
 
@@ -581,6 +600,8 @@ static void ScrPlayCrimeReport(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
+    if (!IsFinite(vecPos))
+        return;
     // sa-mp feeds the local player's scanner (AddAudioEvent with the swim/jetpack branch nopped and a temp vehicle
     // for the description), here the description is passed straight in
     static CAEPoliceScannerAudioEntity s_CrimeReportScanner;
@@ -602,6 +623,8 @@ static void ScrPlayAudioStream(RPCParameters* rpcParams)
     bsData.Read(fRadius);
     // a whole byte on the wire (sa-mp's ReadBits 8), not a bool bit
     bsData.Read(byteUsePos);
+    if (!IsFinite(vecPos, fRadius))
+        return;
     AudioStreamPlay(szURL, vecPos, fRadius, byteUsePos != 0);
 }
 
@@ -629,6 +652,8 @@ static void ScrApplyAnimation(RPCParameters* rpcParams)
     bsData.Read(bLockY);
     bsData.Read(bFreeze);
     bsData.Read(iTime);
+    if (!IsFinite(fDelta))
+        return;
     // before the remote is flagged
     if (!IsAnimationNameValid(szLib, szName))
         return;
@@ -713,6 +738,8 @@ static void ScrSetCameraPos(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
+    if (!IsFinite(vecPos))
+        return;
     // as sa-mp's CCamera::Set: stop, detach, then COMMAND_SET_FIXED_CAMERA_POSITION
     ScriptCameraStop();
     TheCamera.SetCamPositionForFixedMode(vecPos, CVector(0.0f, 0.0f, 0.0f));
@@ -727,6 +754,8 @@ static void ScrSetCameraLookAt(RPCParameters* rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     bsData.Read(byteStyle);
+    if (!IsFinite(vecPos))
+        return;
     if (byteStyle < 1 || byteStyle > 2)
         byteStyle = 2;
     // as sa-mp's CCamera::PointAt: stop, detach, then COMMAND_POINT_CAMERA_AT_POINT
@@ -772,6 +801,8 @@ static void ScrInterpolateCamera(RPCParameters* rpcParams)
     bsData.Read(vecTo.z);
     bsData.Read(iTime);
     bsData.Read(byteMode);
+    if (!IsFinite(vecFrom, vecTo))
+        return;
     if (byteMode < 1 || byteMode > 2)
         byteMode = 2;
     if (iTime <= 0)
@@ -790,7 +821,7 @@ static void ScrCreateObject(RPCParameters* rpcParams)
     SCRIPT_BS;
     uint16 wObjectID, wVehicle, wAttachedObject;
     int iModel;
-    CVector vecPos, vecRot, vecOffset, vecAttachRot;
+    CVector vecPos, vecRot, vecOffset(0.0f, 0.0f, 0.0f), vecAttachRot(0.0f, 0.0f, 0.0f);
     float fDrawDistance;
     uint8 byteNoCamCol, byteSyncRot = 0, byteMaterials = 0;
     bsData.Read(wObjectID);
@@ -816,6 +847,8 @@ static void ScrCreateObject(RPCParameters* rpcParams)
         bsData.Read(byteSyncRot);
     }
     bsData.Read(byteMaterials);
+    if (!IsFinite(vecPos, vecRot, fDrawDistance, vecOffset, vecAttachRot))
+        return;
 
     auto* pObjectPool = pNetGame->GetObjectPool();
     pObjectPool->New(wObjectID, iModel, vecPos, vecRot, fDrawDistance);
@@ -848,6 +881,8 @@ static void ScrSetObjectPos(RPCParameters* rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     bsData.Read(fUnused);
+    if (!IsFinite(vecPos))
+        return;
     pNetGame->GetObjectPool()->SetPosition(wObjectID, vecPos);
 }
 
@@ -860,6 +895,8 @@ static void ScrSetObjectRotation(RPCParameters* rpcParams)
     bsData.Read(vecRot.x);
     bsData.Read(vecRot.y);
     bsData.Read(vecRot.z);
+    if (!IsFinite(vecRot))
+        return;
     pNetGame->GetObjectPool()->SetRotation(wObjectID, vecRot);
 }
 
@@ -891,6 +928,8 @@ static void ScrMoveObject(RPCParameters* rpcParams)
     bsData.Read(vecRot.x);
     bsData.Read(vecRot.y);
     bsData.Read(vecRot.z);
+    if (!IsFinite(vecTarget, fSpeed, vecRot))
+        return;
     // sa-mp ignores the origin, and any move of the object being edited
     if (pObjectEdit && pObjectEdit->m_bEditing && pObjectEdit->m_wObjectId == wObjectID)
         return;
@@ -926,6 +965,8 @@ static void ScrAttachObjectToPlayer(RPCParameters* rpcParams)
     bsData.Read(vecRot.x);
     bsData.Read(vecRot.y);
     bsData.Read(vecRot.z);
+    if (!IsFinite(vecOffset, vecRot))
+        return;
     CObject* pObject = pNetGame->GetObjectPool()->GetAt(wObjectID);
     if (!pObject)
         return;
@@ -972,6 +1013,8 @@ static void ScrSetActorAnimation(RPCParameters* rpcParams)
     bsData.Read(bLockY);
     bsData.Read(bFreeze);
     bsData.Read(iTime);
+    if (!IsFinite(fDelta))
+        return;
     if (!IsAnimationNameValid(szLib, szName))
         return;
     pNetGame->GetActorPool()->ApplyAnimation(wActorID, szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
@@ -992,6 +1035,8 @@ static void ScrSetActorFacingAngle(RPCParameters* rpcParams)
     float fAngle;
     bsData.Read(wActorID);
     bsData.Read(fAngle);
+    if (!IsFinite(fAngle))
+        return;
     pNetGame->GetActorPool()->SetFacingAngle(wActorID, fAngle);
 }
 
@@ -1004,6 +1049,8 @@ static void ScrSetActorPos(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
+    if (!IsFinite(vecPos))
+        return;
     pNetGame->GetActorPool()->SetPos(wActorID, vecPos);
 }
 
@@ -1014,6 +1061,8 @@ static void ScrSetActorHealth(RPCParameters* rpcParams)
     float fHealth;
     bsData.Read(wActorID);
     bsData.Read(fHealth);
+    if (!IsFinite(fHealth))
+        return;
     pNetGame->GetActorPool()->SetHealth(wActorID, fHealth);
 }
 
@@ -1032,6 +1081,8 @@ static void ScrSetMapIcon(RPCParameters* rpcParams)
     bsData.Read(byteIcon);
     bsData.Read(dwColor);
     bsData.Read(byteStyle);
+    if (!IsFinite(vecPos))
+        return;
     pNetGame->SetMapIcon(byteIndex, vecPos.x, vecPos.y, vecPos.z, byteIcon, dwColor, byteStyle);
 }
 
@@ -1054,6 +1105,8 @@ static void ScrCreateExplosion(RPCParameters* rpcParams)
     bsData.Read(vecPos.z);
     bsData.Read(iType);
     bsData.Read(fRadius);
+    if (!IsFinite(vecPos, fRadius))
+        return;
     // COMMAND_ADD_EXPLOSION_VARIABLE_SHAKE: sa-mp passes the radius as a double where an int is read, so the shake is
     // the double's low dword (0 for most radii, no shake)
     double dRadius = fRadius;
@@ -1070,6 +1123,8 @@ static void ScrSetGravity(RPCParameters* rpcParams)
     SCRIPT_BS;
     float fGravity;
     bsData.Read(fGravity);
+    if (!IsFinite(fGravity))
+        return;
     pNetGame->GetSettings()->fGravity = fGravity;
     PHYSICAL_GRAVITY = fGravity;
 }
@@ -1125,6 +1180,8 @@ static void ScrSetVehiclePos(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
+    if (!IsFinite(vecPos))
+        return;
     if (CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID))
     {
         // sa-mp: engines and trams are moved along their track
@@ -1142,6 +1199,8 @@ static void ScrSetVehicleZAngle(RPCParameters* rpcParams)
     float fAngle;
     bsData.Read(wVehicleID);
     bsData.Read(fAngle);
+    if (!IsFinite(fAngle))
+        return;
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
     if (!pVehicle)
         return;
@@ -1182,6 +1241,8 @@ static void ScrSetVehicleHealth(RPCParameters* rpcParams)
     float fHealth;
     bsData.Read(wVehicleID);
     bsData.Read(fHealth);
+    if (!IsFinite(fHealth))
+        return;
     if (CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID))
         pVehicle->m_nHealth = fHealth;
 }
@@ -1224,6 +1285,8 @@ static void ScrSetVehicleVelocity(RPCParameters* rpcParams)
     bsData.Read(vecSpeed.x);
     bsData.Read(vecSpeed.y);
     bsData.Read(vecSpeed.z);
+    if (!IsFinite(vecSpeed))
+        return;
     CPlayerPed* pPed = GetLocalPed();
     if (!pPed || !pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
         return;
@@ -1372,7 +1435,7 @@ static void ScrInitMenu(RPCParameters* rpcParams)
     bsData.Read(Interaction.bMenu);
     for (int i = 0; i < MAX_MENU_ITEMS; i++)
         bsData.Read(Interaction.bRow[i]);
-    if (byteMenuID >= MAX_MENUS)
+    if (byteMenuID >= MAX_MENUS || !IsFinite(fX, fY, fCol1Width, fCol2Width))
         return;
 
     // as sa-mp, everything is read before the pool is touched and a column over 12 rows drops the packet
@@ -1425,6 +1488,8 @@ static void ScrShowTextDraw(RPCParameters* rpcParams)
     char szText[MAX_TEXT_DRAW_LINE + 1];
     bsData.Read(wTextID);
     bsData.Read((char*)&Transmit, sizeof(TEXT_DRAW_TRANSMIT));
+    if (!IsFinite(Transmit.fLetterWidth, Transmit.fLetterHeight, Transmit.fLineWidth, Transmit.fLineHeight, Transmit.fX, Transmit.fY, Transmit.vecRot, Transmit.fZoom))
+        return;
     bsData.Read(wLength);
     if (wLength >= MAX_TEXT_DRAW_LINE)
     {
@@ -1494,6 +1559,8 @@ static void ScrGangZoneCreate(RPCParameters* rpcParams)
     bsData.Read(fMaxX);
     bsData.Read(fMaxY);
     bsData.Read(dwColor);
+    if (!IsFinite(fMinX, fMinY, fMaxX, fMaxY))
+        return;
     pNetGame->GetGangZonePool()->New(wZone, fMinX, fMinY, fMaxX, fMaxY, dwColor);
 }
 

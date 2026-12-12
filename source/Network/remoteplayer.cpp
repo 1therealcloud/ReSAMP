@@ -281,7 +281,10 @@ void CRemotePlayer::Process()
             float fExtra;
             memcpy(&fExtra, &m_icSync.fTrainSpeed, 4);
             if (bTrain)
-                UpdateTrainDriverMatrixAndSpeed(&m_icSync.vecPos, &m_icSync.vecMoveSpeed, fExtra);
+            {
+                if (IsFinite(fExtra))
+                    UpdateTrainDriverMatrixAndSpeed(&m_icSync.vecPos, &m_icSync.vecMoveSpeed, fExtra);
+            }
             else
                 UpdateInCarMatrixAndSpeed(&m_icSync.quat, &m_icSync.vecPos, &m_icSync.vecMoveSpeed);
             ApplyVehicleExtras(pVehicle, fExtra);

@@ -604,6 +604,8 @@ void CNetGame::Packet_PlayerSync(Packet* p)
     if (bPresent)
         bs.Read(ofSync.iCurrentAnimationID);
 
+    if (!IsFinite(ofSync.vecPos, ofSync.vecMoveSpeed, ofSync.vecSurfOffsets))
+        return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreSyncData(&ofSync, dwTime);
@@ -654,6 +656,9 @@ void CNetGame::Packet_VehicleSync(Packet* p)
     if (bPresent)
         bs.Read(icSync.TrailerID);
 
+    // the train speed is checked where it's used, other vehicles send it as ints
+    if (!IsFinite(icSync.vecPos, icSync.vecMoveSpeed))
+        return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreInCarSyncData(&icSync, dwTime);
@@ -670,6 +675,8 @@ void CNetGame::Packet_PassengerSync(Packet* p)
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&psSync, sizeof(psSync));
+    if (!IsFinite(psSync.vecPos))
+        return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StorePassengerSyncData(&psSync);
@@ -686,6 +693,8 @@ void CNetGame::Packet_AimSync(Packet* p)
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&aimSync, sizeof(aimSync));
+    if (!IsFinite(aimSync.vecAimf1, aimSync.vecAimPos, aimSync.fAimZ))
+        return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreAimSyncData(&aimSync);
@@ -702,6 +711,8 @@ void CNetGame::Packet_BulletSync(Packet* p)
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&btSync, sizeof(btSync));
+    if (!IsFinite(btSync.vecOrigin, btSync.vecHitPos, btSync.vecOffsets))
+        return;
     if (!m_pPlayerPool->GetSlotState(wPlayerID))
         return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
@@ -721,6 +732,8 @@ void CNetGame::Packet_UnoccupiedSync(Packet* p)
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&unocSync, sizeof(unocSync));
+    if (!IsFinite(unocSync.vecRoll, unocSync.vecDirection, unocSync.vecPos, unocSync.vecMoveSpeed, unocSync.vecTurnSpeed, unocSync.fHealth))
+        return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreUnoccupiedSyncData(&unocSync);
@@ -737,6 +750,8 @@ void CNetGame::Packet_TrailerSync(Packet* p)
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&trSync, sizeof(trSync));
+    if (!IsFinite(trSync.vecPos, trSync.quat, trSync.vecMoveSpeed, trSync.vecTurnSpeed))
+        return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreTrailerSyncData(&trSync);
