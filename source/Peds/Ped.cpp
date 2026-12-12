@@ -1424,7 +1424,7 @@ void CPed::ProcessControl()
         if (BleedingFrames)
             BleedingFrames--;
 
-        if ((CTimer::m_FrameCounter & 3) == 0 && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
+        if (CTimer::IsTick30Period(4) && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
         {
             CVector vecTemp;
             float fSize = 0.15f + (CGeneral::GetRandomNumber() & 127) * 0.0015f;
@@ -3109,8 +3109,9 @@ void CPed::PreRenderAfterTest()
         pMatrix->rotate(&axis, EQuake, rw::COMBINEPOSTCONCAT);
     }
 
-    // bleed from the neck four frames in eight once the head is off
-    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck && (CTimer::m_FrameCounter & 7) > 3)
+    // bleed from the neck four ticks in eight once the head is off
+    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck && CTimer::GetTicks30() &&
+        (CTimer::m_FrameCounter30 & 7) > 3)
     {
         rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
         int32 nBone = pHierarchy->getIndex(BONETAG_HEAD);

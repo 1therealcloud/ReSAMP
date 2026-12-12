@@ -1080,17 +1080,17 @@ void CEntity::ProcessLightsForEntity()
                 if (bLightOn)
                 {
                     if (pEffect->attr.l.m_flags & LIGHT_FLAG_FLICKER)
-                        ColourMult *= 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.012f;
+                        ColourMult *= 1.0f - ((((CTimer::m_FrameCounter30 + LocalRandomSeed) * 2654435761u) >> 24) & 31) * 0.012f;
 
                     if (pEffect->attr.l.m_flags & LIGHT_FLAG_BLINK_FAST)
                     {
-                        if ((CTimer::m_FrameCounter + LocalRandomSeed) & 3)
+                        if ((CTimer::m_FrameCounter30 + LocalRandomSeed) & 3)
                             ColourMult = 0.0f;
                     }
 
                     if (pEffect->attr.l.m_flags & LIGHT_FLAG_BLINK_SLOW)
                     {
-                        int32 F = (CTimer::m_FrameCounter + LocalRandomSeed) & 63;
+                        int32 F = (CTimer::m_FrameCounter30 + LocalRandomSeed) & 63;
                         switch (F)
                         {
                             case 0:

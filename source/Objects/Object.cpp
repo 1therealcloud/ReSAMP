@@ -426,7 +426,8 @@ void CObject::ProcessControl()
     {
         if (m_nObjectFlags.bHasExploded && m_nFlags.bIsVisible)
         {
-            if ((CGeneral::GetRandomNumber() & 31) == 10)
+            // a 1 in 32 chance per 30 Hz tick
+            if ((uint32)(CGeneral::GetRandomNumber() & 31) < CTimer::GetTicks30())
             {
                 m_nPhysicalFlags.bIgnoresExplosions = true;
                 m_nFlags.bIsVisible = false;

@@ -3540,14 +3540,15 @@ void CVehicle::AddExhaustParticles()
     static const float fDoExtraGasCar = 0.5f;
     static const float fDoExhaustLimitCar = 2.5f;
 
-    if (m_nFlags.bOffscreen)
+    // emitted per 30 Hz tick, as the wheel particles
+    if (m_nFlags.bOffscreen || !CTimer::GetTicks30())
         return;
 
     CVector vec = TheCamera.GetPosition() - GetPosition();
     float distSqr = vec.MagnitudeSqr();
     if (distSqr > 256.0f)
         return;
-    if (distSqr > 64.0f && !((CTimer::m_FrameCounter + GetModelIndex()) & 1))
+    if (distSqr > 64.0f && !((CTimer::m_FrameCounter30 + GetModelIndex()) & 1))
         return;
 
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
@@ -3587,7 +3588,7 @@ void CVehicle::AddExhaustParticles()
 
         if (DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) < 0.05f)
         {
-            static float speed = CGeneral::GetRandomNumberInRange(-1.8f, -0.9f);
+            float speed = CGeneral::GetRandomNumberInRange(-1.8f, -0.9f);
             prtVel.x = GetMatrix().GetForward().x * speed;
             prtVel.y = GetMatrix().GetForward().y * speed;
         }
@@ -3703,12 +3704,12 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     bool doRubberParticles = true;
     if (distSqr > 400.0f)
     {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 3)
+        if ((CTimer::m_FrameCounter30 + GetModelIndex()) & 3)
             doRubberParticles = false;
     }
     else if (distSqr > 64.0f || !pPlayerVehicle)
     {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 1)
+        if ((CTimer::m_FrameCounter30 + GetModelIndex()) & 1)
             doRubberParticles = false;
     }
 

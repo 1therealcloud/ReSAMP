@@ -1399,7 +1399,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
                         fxMults.m_life = 0.3f;
                     }
 
-                    if ((CTimer::m_FrameCounter & 1) == 0)
+                    if (CTimer::IsTick30Period(2))
                     {
                         CVector pos = GetPosition();
                         CVector vel;
@@ -3839,7 +3839,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 
             if (g_surfaceInfos.IsWater(m_aWheelColPoints[nWheelNumber].GetSurfaceTypeB()))
             {
-                if ((CTimer::m_FrameCounter - 1) & 1)
+                if (CTimer::IsTick30Period(2, 1))
                 {
                     vel.z += 2.0f;
                     g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);

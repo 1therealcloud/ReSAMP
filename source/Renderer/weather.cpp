@@ -414,7 +414,8 @@ void CWeather::Update()
         SunGlare *= MIN(1.0f, SunHeight * 7.0f);
         SunGlare = MIN(1.0f, MAX(0.0f, SunGlare));
 
-        SunGlare *= 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.007f;
+        // flickers per 30 Hz tick
+        SunGlare *= 1.0f - ((CTimer::m_FrameCounter30 * 2654435761u) >> 27) * 0.007f;
     }
 
     int32 hhw01 = WEATHER_SUNNY_DESERT;

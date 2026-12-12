@@ -727,7 +727,8 @@ void CBrightLights::Render()
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 40)
             RenderOutGeometryBuffer();
 
-        FlickerMin = (CGeneral::GetRandomNumber() & 255) * 0.2f;
+        // flickers per 30 Hz tick
+        FlickerMin = (((CTimer::m_FrameCounter30 + CurrentLight * 7919u) * 2654435761u) >> 24) * 0.2f;
         CurrentType = aBrightLights[CurrentLight].Type;
 
         switch (CurrentType)

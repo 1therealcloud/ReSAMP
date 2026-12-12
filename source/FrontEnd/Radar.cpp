@@ -2020,7 +2020,7 @@ void CRadar::SetupAirstripBlips()
 {
     if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE && FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
     {
-        if (CTimer::m_FrameCounter & 4)
+        if (CTimer::m_FrameCounter30 & 4)
         {
             float Distance[RADAR_AIRSTRIP_MAX];
             for (uint8 c = 0; c < RADAR_AIRSTRIP_MAX; c++)
