@@ -82,6 +82,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
     NetVehicle* nv = &m_Vehicles[id];
     memset(nv, 0, sizeof(NetVehicle));
     nv->pVehicle = pVehicle;
+    pVehicle->m_wNetPoolID = id;
     nv->wTrailerID = 0xFFFF;
     nv->wUnoccupiedSyncer = INVALID_PLAYER_ID;
     nv->iObjectiveMarker = -1;
@@ -195,12 +196,11 @@ void CNetVehiclePool::UpdateLastVehicleId()
 
 uint16 CNetVehiclePool::FindIDFromGtaPtr(CEntity* pGtaVehicle)
 {
-    if (!pGtaVehicle)
+    // optimisation: the id the pool gave the vehicle, not a search of the pool
+    if (!pGtaVehicle || !pGtaVehicle->GetIsTypeVehicle())
         return 0xFFFF;
-    for (int i = 0; i <= m_iLastVehicleId; i++)
-        if (m_bVehicleSlotState[i] && (CEntity*)m_Vehicles[i].pVehicle == pGtaVehicle)
-            return (uint16)i;
-    return 0xFFFF;
+    uint16 id = ((CVehicle*)pGtaVehicle)->m_wNetPoolID;
+    return GetAt(id) == pGtaVehicle ? id : 0xFFFF;
 }
 
 uint16 CNetVehiclePool::FindNearestToLocalPlayerPed()

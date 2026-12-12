@@ -893,6 +893,7 @@ bool CRemotePlayer::Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRot
     }
     m_iGameSlot = iSlot;
     m_pPlayerPed = pPed;
+    pPed->m_wNetPoolID = m_wPlayerID;
     m_byteTeam = byteTeam;
     if (dwColor)
         SetPlayerColor(dwColor);
@@ -1147,16 +1148,13 @@ bool NetHook_PlayerPedProcessControlBegin(CPlayerPed* pPed)
 {
     if (!pNetGame || !pPed)
         return false;
-    int iSlot = FindPlayerSlot(pPed);
-    if (iSlot == 0)
+    if (pPed == CWorld::Players[0].pPed)
     {
         // cuffed / carry block buttons of the local pad (sa-mp's ped process hook)
         pPed->BlockInput(CPad::GetPad(0)->NewState);
         return false;
     }
-    if (iSlot < FIRST_REMOTE_PLAYER_SLOT)
-        return false;
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(iSlot);
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
     if (!pRemote)
         return false;
     pRemote->ApplyControlState();
@@ -1167,7 +1165,7 @@ void NetHook_PlayerPedProcessControlEnd(CPlayerPed* pPed)
 {
     if (!pNetGame || !pPed)
         return;
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
     if (pRemote)
         pRemote->RestoreControlState();
 }
@@ -1178,10 +1176,7 @@ bool NetHook_VehicleProcessControlBegin(CVehicle* pVehicle)
 {
     if (!pNetGame || !pVehicle || !pVehicle->pDriver)
         return false;
-    int iSlot = FindPlayerSlot(pVehicle->pDriver);
-    if (iSlot < FIRST_REMOTE_PLAYER_SLOT)
-        return false;
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(iSlot);
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pVehicle->pDriver);
     if (!pRemote || pRemote->IsControlStateApplied())
         return false;
     pRemote->ApplyControlState(false);
@@ -1192,7 +1187,7 @@ void NetHook_VehicleProcessControlEnd(CVehicle* pVehicle)
 {
     if (!pNetGame || !pVehicle || !pVehicle->pDriver)
         return;
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pVehicle->pDriver));
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pVehicle->pDriver);
     if (pRemote)
         pRemote->RestoreControlState();
 }

@@ -126,7 +126,7 @@ public:
 
     // player id for an engine ped (local player included), INVALID_PLAYER_ID when none
     uint16 FindRemotePlayerIDFromPed(CPed* pPed);
-    CRemotePlayer* FindRemotePlayerFromGameSlot(int iSlot);
+    CRemotePlayer* FindRemotePlayerFromPed(CPed* pPed);
 
     int GetLastPlayerId()
     {

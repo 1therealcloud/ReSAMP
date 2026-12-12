@@ -206,24 +206,19 @@ uint16 CPlayerPool::FindRemotePlayerIDFromPed(CPed* pPed)
         return INVALID_PLAYER_ID;
     if (pPed == (CPed*)GetLocalPed())
         return m_wLocalPlayerID;
-    for (int i = 0; i <= m_iLastPlayerId; i++)
-    {
-        if (m_bPlayerSlotState[i] && m_pPlayers[i] && (CPed*)m_pPlayers[i]->GetRemotePlayer()->GetPlayerPed() == pPed)
-            return (uint16)i;
-    }
-    return INVALID_PLAYER_ID;
+    return FindRemotePlayerFromPed(pPed) ? pPed->m_wNetPoolID : INVALID_PLAYER_ID;
 }
 
-CRemotePlayer* CPlayerPool::FindRemotePlayerFromGameSlot(int iSlot)
+// optimisation: the id the pool gave the ped, not a search of the pool
+CRemotePlayer* CPlayerPool::FindRemotePlayerFromPed(CPed* pPed)
 {
-    if (iSlot < FIRST_REMOTE_PLAYER_SLOT)
+    if (!pPed)
         return nullptr;
-    for (int i = 0; i <= m_iLastPlayerId; i++)
-    {
-        if (m_bPlayerSlotState[i] && m_pPlayers[i] && m_pPlayers[i]->GetRemotePlayer()->GetGameSlot() == iSlot)
-            return m_pPlayers[i]->GetRemotePlayer();
-    }
-    return nullptr;
+    uint16 id = pPed->m_wNetPoolID;
+    if (id >= MAX_PLAYERS || !m_bPlayerSlotState[id] || !m_pPlayers[id])
+        return nullptr;
+    CRemotePlayer* pRemote = m_pPlayers[id]->GetRemotePlayer();
+    return (CPed*)pRemote->GetPlayerPed() == pPed ? pRemote : nullptr;
 }
 
 void CPlayerPool::UpdateLastPlayerId()
@@ -283,7 +278,7 @@ CPed* NetHook_GetRemotePlayerPed(unsigned short wPlayerID)
 
 bool NetHook_RemoteShotBegin(CPed* pPed)
 {
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
     if (!pRemote || pRemote->IsControlStateApplied())
         return false;
     pRemote->ApplyControlState(false);
@@ -292,12 +287,12 @@ bool NetHook_RemoteShotBegin(CPed* pPed)
 
 bool NetHook_IsRemotePlayerPed(CPed* pPed)
 {
-    return pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    return pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
 }
 
 void NetHook_RemoteShotEnd(CPed* pPed)
 {
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
     if (pRemote)
         pRemote->RestoreControlState();
 }

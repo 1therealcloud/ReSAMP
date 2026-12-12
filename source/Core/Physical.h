@@ -28,6 +28,8 @@ class CPhysical : public CEntity
 {
 public:
     uint32 m_LastCollisionTime;
+    // sa-mp: the id its net pool (vehicles, objects, actors) gave it, 0xffff when none did
+    uint16 m_wNetPoolID;
     struct CPhysicalFlags
     {
         uint32 bExtraHeavy : 1;

@@ -79,6 +79,7 @@ CPhysical::CPhysical()
 {
     uint32 loop;
 
+    m_wNetPoolID = 0xFFFF;
     AllocateStaticMatrix();
 
     m_pMat->SetUnity();

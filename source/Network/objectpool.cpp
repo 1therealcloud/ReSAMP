@@ -66,6 +66,7 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     NetObject* pNet = &m_Objects[wObjectID];
     memset(pNet, 0, sizeof(NetObject));
     pNet->pObject = pObject;
+    pObject->m_wNetPoolID = wObjectID;
     pNet->iModel = iModel;
     pNet->fDrawDistance = fDrawDistance;
     pNet->wAttachedVehicleID = INVALID_VEHICLE_ID;
@@ -102,10 +103,11 @@ bool CNetObjectPool::Delete(uint16 wObjectID)
 
 uint16 CNetObjectPool::FindIDFromGtaPtr(CEntity* pGtaObject)
 {
-    for (int i = 0; i <= m_iLastObjectId; i++)
-        if (m_bObjectSlotState[i] && (CEntity*)m_Objects[i].pObject == pGtaObject)
-            return (uint16)i;
-    return INVALID_OBJECT_ID;
+    // optimisation: the id the pool gave the object, not a search of the pool
+    if (!pGtaObject || !pGtaObject->GetIsTypeObject())
+        return INVALID_OBJECT_ID;
+    uint16 id = ((CObject*)pGtaObject)->m_wNetPoolID;
+    return GetAt(id) == pGtaObject ? id : INVALID_OBJECT_ID;
 }
 
 void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)

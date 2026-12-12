@@ -66,6 +66,7 @@ bool CActorPool::New(NEW_ACTOR* pNewActor)
 
     NetActor* pNet = &m_Actors[wActorID];
     pNet->pPed = pPed;
+    pPed->m_wNetPoolID = wActorID;
     pNet->iSkin = pNewActor->iSkinID;
     pNet->fHealth = pNewActor->fHealth;
     pNet->bInvulnerable = pNewActor->bInvulnerable != 0;
@@ -92,10 +93,11 @@ bool CActorPool::Delete(uint16 wActorID)
 
 uint16 CActorPool::FindIDFromGtaPtr(CPed* pGtaPed)
 {
-    for (int i = 0; i <= m_iLastActorId; i++)
-        if (m_bActorSlotState[i] && m_Actors[i].pPed == pGtaPed)
-            return (uint16)i;
-    return INVALID_ACTOR_ID;
+    // optimisation: the id the pool gave the actor, not a search of the pool
+    if (!pGtaPed)
+        return INVALID_ACTOR_ID;
+    uint16 id = pGtaPed->m_wNetPoolID;
+    return GetAt(id) == pGtaPed ? id : INVALID_ACTOR_ID;
 }
 
 void CActorPool::ApplyAnimation(uint16 wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
