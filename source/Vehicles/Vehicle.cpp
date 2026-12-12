@@ -4178,6 +4178,14 @@ int32 CVehicle::AddVehicleUpgrade(int32 modelId)
                 AddReplacementUpgrade(modelId, CAR_WHEEL_LF);
                 AddReplacementUpgrade(modelId, CAR_WHEEL_RR);
                 AddReplacementUpgrade(modelId, CAR_WHEEL_LR);
+                // 6-wheelers' middle axle too, not the rhino, its middle wheels are hidden
+                if (GetModelIndex() != MODEL_RHINO)
+                {
+                    if (CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, CAR_WHEEL_RM))
+                        AddReplacementUpgrade(modelId, CAR_WHEEL_RM);
+                    if (CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, CAR_WHEEL_LM))
+                        AddReplacementUpgrade(modelId, CAR_WHEEL_LM);
+                }
                 if (GetVehicleType() == VEHICLE_TYPE_CAR)
                 {
                     CAutomobile* pCar = (CAutomobile*)this;
@@ -4235,6 +4243,13 @@ void CVehicle::RemoveVehicleUpgrade(int32 modelId)
             RemoveReplacementUpgrade(CAR_WHEEL_LF);
             RemoveReplacementUpgrade(CAR_WHEEL_RR);
             RemoveReplacementUpgrade(CAR_WHEEL_LR);
+            if (GetModelIndex() != MODEL_RHINO)
+            {
+                if (CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, CAR_WHEEL_RM))
+                    RemoveReplacementUpgrade(CAR_WHEEL_RM);
+                if (CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, CAR_WHEEL_LM))
+                    RemoveReplacementUpgrade(CAR_WHEEL_LM);
+            }
         }
     }
     else
