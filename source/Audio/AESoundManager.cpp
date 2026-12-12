@@ -11,6 +11,7 @@
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include <tracy/Tracy.hpp>
 
 static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 
@@ -670,6 +671,8 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
 
 void CAESoundManager::Service()
 {
+    ZoneScopedN("CAESoundManager::Service");
+
     int16 i, j, k, l;
 
     tSoundReference FirstFreeSlot;
@@ -987,6 +990,8 @@ void CAESoundManager::Service()
 
 CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
 {
+    ZoneScopedN("CAESoundManager::RequestNewSound");
+
     int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)

@@ -2,6 +2,7 @@
 #include "AEVorbisDecoder.h"
 
 #include "AEDataStream.h"
+#include <tracy/Tracy.hpp>
 
 size_t vorbisReadCB(void* ptr, size_t size, size_t nmemb, void* datasource);
 int vorbisSeekCB(void* datasource, ogg_int64_t offset, int whence);
@@ -34,6 +35,8 @@ int CAEVorbisDecoder::GetStreamID()
 
 long CAEVorbisDecoder::FillBuffer(void* pBuffer, unsigned long size)
 {
+    ZoneScopedN("CAEVorbisDecoder::FillBuffer");
+
     int bitstream = -1;
     unsigned long total = 0;
 
@@ -50,6 +53,8 @@ long CAEVorbisDecoder::FillBuffer(void* pBuffer, unsigned long size)
 
 bool CAEVorbisDecoder::Initialise()
 {
+    ZoneScopedN("CAEVorbisDecoder::Initialise");
+
     bool bResult = false;
 
     m_pOggFile = new OggVorbis_File;

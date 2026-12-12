@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // GetFileSize's for a file just opened
 static uint32 GetConfigFileSize(FILE* file)
@@ -103,6 +104,8 @@ bool CAETrackLoader::LoadTrackLookupTable()
 
 CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
 {
+    ZoneScopedN("CAETrackLoader::GetDataStream");
+
     char* fileName;
 
     if (TrackID >= m_numTracks)

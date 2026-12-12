@@ -6,6 +6,7 @@
 #include "AEAudioUtility.h"
 
 #include <chrono>
+#include <tracy/Tracy.hpp>
 
 CAESmoothFadeThread::CAESmoothFadeThread() : m_bInitialised(false), m_bActive(false), m_bPending(false), m_numRequests(0), m_lastRequest(0)
 {
@@ -188,6 +189,8 @@ void CAESmoothFadeThread::SetBufferVolume(CAESoundBuffer* oalSource, float volum
 
 void CAESmoothFadeThread::Service()
 {
+    ZoneScopedN("CAESmoothFadeThread::Service");
+
     float currentVol;
 
     std::lock_guard<std::mutex> lock(m_Mutex);

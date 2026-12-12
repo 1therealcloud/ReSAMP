@@ -44,6 +44,7 @@ tUserTrackFileType audioFileTypes[4] = {
 // windows.h's GetCurrentDirectory macro would turn CFileMgr::GetCurrentDirectory into GetCurrentDirectoryA
 #undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
+#include <tracy/Tracy.hpp>
 
 // a file in the user files folder: other threads use these, so no changing dir
 static void GetUserFilePath(char* pPath, size_t size, const char* pName)
@@ -88,6 +89,8 @@ bool CUserTracksStuff::InitializeUtrax()
 
 bool CUserTracksStuff::readSaUtraxDat()
 {
+    ZoneScopedN("CUserTracksStuff::readSaUtraxDat");
+
     char path[512];
     GetUserFilePath(path, sizeof(path), "sa-utrax.dat");
     s_native file = CFileMgr::OpenFile(path, "rb");
@@ -246,6 +249,8 @@ void CUserTracksStuff::SetLastTrackID(int32 TrackID)
 // has the old types' numbers
 CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(int32 TrackID)
 {
+    ZoneScopedN("CUserTracksStuff::CreateDecoder");
+
     if (!m_bTracksLoaded)
         return NULL;
 

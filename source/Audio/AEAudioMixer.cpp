@@ -13,6 +13,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CAEAudioMixer AEAudioMixer;
 
@@ -91,6 +92,8 @@ bool CAESoundBuffer::CreateSource()
 
 CAESoundBuffer* CAESoundBuffer::Create(uint32 numBytes, const tAEWaveFormat& format, bool b3D, const void* pData)
 {
+    ZoneScopedN("CAESoundBuffer::Create");
+
     if (!AEAudioMixer.IsInitialised() || !numBytes || format.wBitsPerSample != 16 || (format.nChannels != 1 && format.nChannels != 2))
         return NULL;
 
@@ -138,6 +141,8 @@ long CAESoundBuffer::Release()
 
 void CAESoundBuffer::Write(uint32 offset, const void* pSrc, uint32 numBytes)
 {
+    ZoneScopedN("CAESoundBuffer::Write");
+
     std::lock_guard<std::mutex> lock(m_Lock);
     if (offset >= m_nBytes)
         return;
@@ -333,6 +338,8 @@ void CAESoundBuffer::UpdateEQ()
 // A sound that isn't looped leaves its cursor back at the start, as DirectSound's
 int32 CAESoundBuffer::Read(void* pOut, int32 numBytes)
 {
+    ZoneScopedN("CAESoundBuffer::Read");
+
     uint8* pDst = (uint8*)pOut;
     int32 given = 0;
 
@@ -519,6 +526,8 @@ void CAEAudioMixer::SetHrtf(bool bOn)
 
 void CAEAudioMixer::Service()
 {
+    ZoneScopedN("CAEAudioMixer::Service");
+
     if (!m_pDevice || !s_bDefaultDeviceChanged.exchange(false))
         return;
     if (alcReopenDeviceSOFT((ALCdevice*)m_pDevice, NULL, (const ALCint*)m_aAttributes))
@@ -594,6 +603,8 @@ static void LoadReverb(ALuint effect, ALuint slot, const EFXEAXREVERBPROPERTIES&
 
 void CAEAudioMixer::SetReverb(const tAEReverb& reverb)
 {
+    ZoneScopedN("CAEAudioMixer::SetReverb");
+
     if (!m_nReverbSlot)
         return;
 

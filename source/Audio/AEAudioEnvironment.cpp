@@ -10,6 +10,7 @@
 #include "../Maths/Vector.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 static float AE_COS_CONE_ANGLE = 0.707f;
 static float AE_COS_REAR_CONE_ANGLE = -0.707f;
@@ -261,6 +262,8 @@ void CAEAudioEnvironment::GetReflectionsPan(float* pPan)
 
 bool CAEAudioEnvironment::ProbeReverb()
 {
+    ZoneScopedN("CAEAudioEnvironment::ProbeReverb");
+
     CVector origin = TheCamera.GetPosition();
     for (int32 i = 0; i < REVERB_RAYS_A_FRAME; i++)
     {

@@ -11,6 +11,7 @@
 #include <dr_wav.h>
 
 #include <stdio.h>
+#include <tracy/Tracy.hpp>
 
 // as CAEVorbisDecoder's: a shorter track doesn't initialise
 #define MIN_STREAM_LENGTH_MS 7000
@@ -107,6 +108,8 @@ CAEUserTrackDecoder::~CAEUserTrackDecoder()
 
 bool CAEUserTrackDecoder::Initialise()
 {
+    ZoneScopedN("CAEUserTrackDecoder::Initialise");
+
     m_bInitialised = false;
 
     switch (m_Format)
@@ -197,6 +200,8 @@ bool CAEUserTrackDecoder::SeekToFrame(uint64 frame)
 // a mono track goes to both sides, and a track of more channels keeps its front left and right
 long CAEUserTrackDecoder::FillBuffer(void* pBuffer, unsigned long size)
 {
+    ZoneScopedN("CAEUserTrackDecoder::FillBuffer");
+
     if (!m_bInitialised)
         return 0;
 

@@ -10,6 +10,7 @@
 // IsForeground
 #include "../app/app.h"
 #include "../platform/platform.h"
+#include <tracy/Tracy.hpp>
 
 CAEStreamThread::CAEStreamThread() {}
 
@@ -149,6 +150,8 @@ void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned 
 // decodes Ogg Vorbis or a user track, and only holds the mutex while it services
 void CAEStreamThread::Service()
 {
+    ZoneScopedN("CAEStreamThread::Service");
+
     unsigned int TrackID, StartOffsetMs;
     int NextTrackID;
     char TrackFlags;

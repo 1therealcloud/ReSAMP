@@ -18,6 +18,7 @@
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 #include "ScriptAudioEvents.h"
+#include <tracy/Tracy.hpp>
 
 uint8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(uint8 Slot)
 {
@@ -253,6 +254,8 @@ void CAEScriptAudioEntity::PlayMissionBankSound(uint16 Event, CVector& vPosition
 
 void CAEScriptAudioEntity::Service()
 {
+    ZoneScopedN("CAEScriptAudioEntity::Service");
+
     CVector vNull(-1000.0f, -1000.0f, -1000.0f);
 
     if (m_pCrane && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(SOUND_CRANE_ENTER, this))

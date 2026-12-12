@@ -11,6 +11,7 @@
 
 #include <string.h>
 #include <vector>
+#include <tracy/Tracy.hpp>
 
 // mod loader: how long ReloadModBanks waits for the bank reads on their way, in ms
 static constexpr int32 MOD_BANK_FLUSH_TIMEOUT = 5000;
@@ -154,6 +155,8 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
 
 void CAEBankLoader::readAudioStreams()
 {
+    ZoneScopedN("CAEBankLoader::readAudioStreams");
+
     // deviation: always on, the sdl cd stream's timing hits the race on every start
     // fix: the requests share one CD stream channel, so two for one bank slot could end out of order (the original's
     // race, hanging InitialisePostLoading). The status is read once per pass and requests are served oldest first
@@ -360,6 +363,8 @@ uint8 CAEMP3BankLoader::GetSoundLoadingStatus(uint16 BankID, uint16 SoundID, int
 
 void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings* pSettings, int16* pSoundLengths, int16* pLoopTimes)
 {
+    ZoneScopedN("CAEBankLoader::UpdateVirtualChannels");
+
     // a dead debug block, folded away with no code
     bool bDebug = false;
     if (bDebug)
@@ -516,6 +521,8 @@ bool CAEBankLoader::LoadBankSlotFile()
 
 void CAEMP3BankLoader::LoadSoundBank(uint16 BankID, int16 BankSlotID)
 {
+    ZoneScopedN("CAEMP3BankLoader::LoadSoundBank");
+
     if (!m_bInitialised)
         return;
 
@@ -548,6 +555,8 @@ void CAEMP3BankLoader::LoadSoundBank(uint16 BankID, int16 BankSlotID)
 
 void CAEMP3BankLoader::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID)
 {
+    ZoneScopedN("CAEMP3BankLoader::LoadSound");
+
     if (!m_bInitialised)
         return;
 

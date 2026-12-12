@@ -25,6 +25,7 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
+#include <tracy/Tracy.hpp>
 
 enum
 {
@@ -311,6 +312,8 @@ void CAECollisionAudioEntity::ReportWaterSplash(CVector vPosition, float fForced
 
 void CAECollisionAudioEntity::Service()
 {
+    ZoneScopedN("CAECollisionAudioEntity::Service");
+
     uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     for (int CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)

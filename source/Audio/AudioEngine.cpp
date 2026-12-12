@@ -43,11 +43,14 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CAudioEngine AudioEngine;
 
 void CAudioEngine::Service()
 {
+    ZoneScopedN("CAudioEngine::Service");
+
     int TrackPlayTime;
 
     ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_WAKEUP_AMPLIFIER, 0.0f, 1.0f);

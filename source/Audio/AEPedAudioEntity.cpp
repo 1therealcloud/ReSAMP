@@ -21,6 +21,7 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
+#include <tracy/Tracy.hpp>
 
 // the jetpack's tuning values: the thrust's frequencies run from 1.0 at its minimum to 0.93 at its maximum
 static float AE_JETPACK_MASTER_VOLUME = 0.0f;
@@ -1238,6 +1239,8 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 #define CLAMP_TO_UNIT(x) 0.0f > (!(1.0f < x) ? x : 1.0f) ? 0.0f : (!(1.0f < x) == 0 ? 1.0f : x)
 void CAEPedAudioEntity::Service()
 {
+    ZoneScopedN("CAEPedAudioEntity::Service");
+
     float fRatio = 0.0f;
     float fLogRatio = 0.0f;
     float fShirtFlapVolume = AE_VOLUME_SILENT;

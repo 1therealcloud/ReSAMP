@@ -20,6 +20,7 @@
 #include "PC/GameAudioEvents.h"
 #include "RadioStations.h"
 #include "audiozones.h"
+#include <tracy/Tracy.hpp>
 
 enum eAmbienceStreams
 {
@@ -30,6 +31,8 @@ CAEAmbienceTrackManager AEAmbienceTrackManager;
 
 void CAEAmbienceTrackManager::Service(int TrackPlayTime)
 {
+    ZoneScopedN("CAEAmbienceTrackManager::Service");
+
     int PlayTime;
 
     if (TIMER_NOT_PAUSED && !FrontEndMenuManager.m_MainMenu)

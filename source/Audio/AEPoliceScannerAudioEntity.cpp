@@ -13,6 +13,7 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
+#include <tracy/Tracy.hpp>
 
 // the delays and volumes
 int AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE = 10000;
@@ -107,6 +108,8 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayT
 
 void CAEPoliceScannerAudioEntity::Service()
 {
+    ZoneScopedN("CAEPoliceScannerAudioEntity::Service");
+
     if (TheCamera.m_WideScreenOn)
         StopScanner(false);
 

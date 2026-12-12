@@ -30,6 +30,7 @@
 
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
+#include <tracy/Tracy.hpp>
 
 // the CJ strains' loud ends, which nothing writes, so they're 0
 float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
@@ -205,6 +206,8 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 
 void CAEPedSpeechAudioEntity::Service()
 {
+    ZoneScopedN("CAEPedSpeechAudioEntity::Service");
+
     int16 i;
     bool bForceAudible = false;
 

@@ -21,6 +21,7 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
+#include <tracy/Tracy.hpp>
 
 // the weather's own tags for its sounds (CAESound::SetAudioEvent), which UpdateParameters tests: GameAudioEvents'
 // values, but not its names (AddAudioEvent's AUDIO_EVENT_THUNDER is one)
@@ -45,6 +46,8 @@ void CAEWeatherAudioEntity::StaticReset()
 
 void CAEWeatherAudioEntity::Service()
 {
+    ZoneScopedN("CAEWeatherAudioEntity::Service");
+
     int16 RainDropSoundID;
     float fNewRainVolume, fRainDropVolume;
     CVector vLeft(-1.0f, 0.0f, 0.0f);

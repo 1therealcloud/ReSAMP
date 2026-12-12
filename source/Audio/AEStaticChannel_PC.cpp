@@ -2,6 +2,7 @@
 #include "AEStaticChannel.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // fills the mixer's buffer (AEAudioMixer.h) in place of the original's DirectSound buffer
 
@@ -126,6 +127,8 @@ void CAEStaticChannel::SynchPlayback()
 
 void CAEStaticChannel::Service()
 {
+    ZoneScopedN("CAEStaticChannel::Service");
+
     if (m_pSoundBuffer)
     {
         UpdateStatus();

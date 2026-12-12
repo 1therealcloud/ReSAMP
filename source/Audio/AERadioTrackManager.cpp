@@ -73,6 +73,7 @@ enum eTalkRadioShows
 };
 
 #include "AEUserRadioTrackManager.h"
+#include <tracy/Tracy.hpp>
 
 int32 gnTalkRadioShowLengthsMs[NUM_TALK_SHOWS] = {
     156000, 167000, 178000, 356000, 282000, 400000, 21000,  334000, 272000, 219000, 178000, 318000, 58000,  80000,  241000, 351000,
@@ -103,6 +104,8 @@ int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_
 
 void CAERadioTrackManager::Service(int TrackPlayTime)
 {
+    ZoneScopedN("CAERadioTrackManager::Service");
+
     int8 TrackIndex;
     static int OldPlayTime = -1; // written and never read
 

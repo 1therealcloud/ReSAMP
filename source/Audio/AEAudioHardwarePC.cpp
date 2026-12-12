@@ -22,6 +22,7 @@
 
 #include <chrono>
 #include <thread>
+#include <tracy/Tracy.hpp>
 
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
@@ -91,6 +92,8 @@ void CAEAudioHardware::Terminate()
 
 void CAEAudioHardware::Service()
 {
+    ZoneScopedN("CAEAudioHardware::Service");
+
     IsForeground();
     AEAudioMixer.Service();
     AEAudioMixer.SetHrtf(CExtraSettings::Get(EXTRA_SETTING_HRTF) != 0);
@@ -112,6 +115,8 @@ void CAEAudioHardware::Service()
 
 void CAEAudioHardware::PlaySound(int16 ClientHandle, uint16 Channel, uint16 SoundID, uint16 BankSlotID, int16 StartOffsetMs, int16 SoundFlags, float FrequencyFac)
 {
+    ZoneScopedN("CAEAudioHardware::PlaySound");
+
     uint32 numBytes;
     uint16 freq, channel;
     void* buf;
@@ -178,6 +183,8 @@ void CAEAudioHardware::SetChannelVolume(int16 ClientHandle, uint16 Channel, floa
 
 void CAEAudioHardware::LoadSoundBank(uint16 BankID, int16 BankSlotID)
 {
+    ZoneScopedN("CAEAudioHardware::LoadSoundBank");
+
     if (!m_bEffectsLoadingDisabled)
         m_pBankLoader->LoadSoundBank(BankID, BankSlotID);
 }
@@ -250,6 +257,8 @@ static const uint32 DUCKING_MAX_STEP_MS = 100;
 
 void CAEAudioHardware::RescaleChannelVolumes()
 {
+    ZoneScopedN("CAEAudioHardware::RescaleChannelVolumes");
+
     uint32 now = CTimer::GetCurrentTimeInMilleseconds();
     float elapsed = CMaths::Min(now - m_nLastRescaleTime, DUCKING_MAX_STEP_MS) / 1000.0f;
     m_nLastRescaleTime = now;
@@ -404,6 +413,8 @@ static float s_aReflectionsPan[3];
 
 void CAEAudioHardware::UpdateReverbEnvironment()
 {
+    ZoneScopedN("CAEAudioHardware::UpdateReverbEnvironment");
+
     bool bReverb = CExtraSettings::Get(EXTRA_SETTING_REVERB) != 0;
     bool bEcho = CExtraSettings::Get(EXTRA_SETTING_ECHO) != 0;
     bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
@@ -474,6 +485,8 @@ void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(int16* pSoundLoopSta
 
 void CAEAudioHardware::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID)
 {
+    ZoneScopedN("CAEAudioHardware::LoadSound");
+
     if (!m_bEffectsLoadingDisabled)
         m_pBankLoader->LoadSound(BankID, SoundID, BankSlotID);
 }

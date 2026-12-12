@@ -41,6 +41,7 @@
 #include <string.h>
 #include <string>
 #include <vector>
+#include <tracy/Tracy.hpp>
 
 // sa-mp's bass settings: BASS_CONFIG_NET_AGENT and BASS_CONFIG_NET_TIMEOUT
 #define STREAM_USER_AGENT "SA-MP/0.3"
@@ -1157,6 +1158,8 @@ static void UpdateSpatial()
 
 void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bool bUsePos)
 {
+    ZoneScopedN("AudioStreamPlay");
+
     if (!Init())
         return;
     AudioStreamStop();
@@ -1205,6 +1208,8 @@ void AudioStreamStop(bool bWait)
 
 void AudioStreamProcess()
 {
+    ZoneScopedN("AudioStreamProcess");
+
     if (!s_bActive)
         return;
     // sa-mp's ControlGameRadio keeps the game radio off while a stream plays

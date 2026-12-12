@@ -5,6 +5,7 @@
 #include "AEStreamingDecoder.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // the only bit of the track flags this code tests
 #define STREAM_FLAG_LOOP 0x1
@@ -186,6 +187,8 @@ bool CAEStreamingChannel::Initialise()
 
 int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, int8 SoundFlags, bool bNeedStop)
 {
+    ZoneScopedN("CAEStreamingChannel::PrepareStream");
+
     if (stream == NULL || m_pSoundBuffer == NULL)
         return -1;
 
@@ -282,6 +285,8 @@ int CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* stream)
 
 unsigned long CAEStreamingChannel::FillBuffer(void* pBuf, unsigned long dwSize)
 {
+    ZoneScopedN("CAEStreamingChannel::FillBuffer");
+
     unsigned long read = m_pCurrentStream->FillBuffer(pBuf, dwSize);
 
     if (read < dwSize)
@@ -416,6 +421,8 @@ void CAEStreamingChannel::Pause()
 
 void CAEStreamingChannel::Service()
 {
+    ZoneScopedN("CAEStreamingChannel::Service");
+
     unsigned long read = 0;
     std::unique_lock<std::recursive_mutex> lock(m_Mutex);
 

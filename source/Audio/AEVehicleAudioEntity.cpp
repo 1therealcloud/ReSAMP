@@ -29,6 +29,7 @@
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 #include "RadioStations.h"
+#include <tracy/Tracy.hpp>
 
 enum
 {
@@ -1620,6 +1621,8 @@ void CAEVehicleAudioEntity::Terminate()
 
 void CAEVehicleAudioEntity::Service()
 {
+    ZoneScopedN("CAEVehicleAudioEntity::Service");
+
     bool bNowPlayerDriven;
     bool bNowPlayerAttached;
     bool bNowPlayerOnlyAttached;
@@ -1698,6 +1701,8 @@ void CAEVehicleAudioEntity::Service()
 
 void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
 {
+    ZoneScopedN("CAEVehicleAudioEntity::ProcessVehicle");
+
     cVehicleParams VehicleParams;
     tHandlingData* pHandlingData;
 
