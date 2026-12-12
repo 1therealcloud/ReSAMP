@@ -2307,7 +2307,8 @@ void CPed::AddGogglesModel(int32 weaponId, bool* pbEffectFlag)
     pModelInfo->AddRef();
 
     m_pbGogglesEffect = pbEffectFlag;
-    *pbEffectFlag = true;
+    if (pbEffectFlag)
+        *pbEffectFlag = true;
 }
 
 void CPed::RemoveGogglesModel()
@@ -2343,10 +2344,11 @@ void CPed::PutOnGoggles()
     {
         modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), WEAPONSKILL_STD)->GetModelId();
 
-        if (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED)
-            AddGogglesModel(modelId, &CPostEffects::m_bInfraredVision);
-        else
-            AddGogglesModel(modelId, &CPostEffects::m_bNightVision);
+        // only the local player's goggles change the screen, not every ped's
+        bool* pbEffect = nullptr;
+        if (this == FindPlayerPed())
+            pbEffect = pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED ? &CPostEffects::m_bInfraredVision : &CPostEffects::m_bNightVision;
+        AddGogglesModel(modelId, pbEffect);
 
         pWeapon->m_bDontPlaceInHand = true;
 
