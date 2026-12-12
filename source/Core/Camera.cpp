@@ -8547,7 +8547,10 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     bool bFixAlphaAngle = true;
     int16 ModelIndex = pVehicle->GetModelIndex();
-    if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER || ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM ||
+    // the stick works the hydraulics or the arm only for the driver, a passenger or a spectator looks around
+    if (pVehicle->pDriver != FindPlayerPed())
+        bFixAlphaAngle = false;
+    else if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER || ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM ||
         ModelIndex == MODEL_HYDRA || ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR)
         StickAlphaOffset = 0.0f;
     else if (ModelIndex == MODEL_RCTIGER || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && (pVehicle->hFlagsLocal & HF_HYDRAULICS_INSTALLED))
