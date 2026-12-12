@@ -173,8 +173,13 @@ void CPed::DropStuff()
         CWorld::RemoveReferencesToDeletedObject(pObject);
         delete pObject;
     }
-    if (s->iStuffType)
-        ResetInPlace(this);
+    // only the smoke or drink anim stops with it, sa-mp's teleport in place stopped the ped too
+    CTask* pAnim = GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_SIMPLE_NAMED_ANIM);
+    rw::Clump* pClump = (rw::Clump*)m_pRwObject;
+    if (s->iStuffType && pAnim &&
+        (RpAnimBlendClumpGetAssociation(pClump, "smkcig_prtl") || RpAnimBlendClumpGetAssociation(pClump, "dnk_stndM_loop") ||
+         RpAnimBlendClumpGetAssociation(pClump, "dnk_stndF_loop")))
+        pAnim->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, nullptr);
     s->iStuffType = STUFF_NONE;
 }
 
