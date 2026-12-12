@@ -32,7 +32,7 @@ bool ArchiveLoad()
     }
 
     s_pArchiveMutex = SDL_CreateMutex();
-    CConsole::Print("* archive: samp.saa, %u files", (unsigned)g_pArchive->GetNumEntries());
+    CConsole::Print("* archive: samp.saa, %u files", (unsigned)g_pArchive->GetNumFiles());
     return true;
 }
 

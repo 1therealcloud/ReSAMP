@@ -268,6 +268,26 @@ void CArchiveFS::Unload()
     m_bEntriesLoaded = false;
 }
 
+DWORD CArchiveFS::GetNumFiles()
+{
+    if (!m_bLoaded)
+        return 0;
+
+    if (!m_bEntriesLoaded)
+        LoadEntries();
+
+    // the index is always full, its fake entries link to themselves
+    DWORD dwNumFiles = 0;
+    for (DWORD i = 0; i < m_dwNumEntries; i++)
+    {
+        SAA_ENTRY entry = m_pEntries[i];
+        entry.dwDataBlock = UNOBFUSCATE_DATA(entry.dwDataBlock) ^ (entry.dwFileNameHash & m_dwObfsMask);
+        if (entry.dwPrevEntry != i)
+            dwNumFiles++;
+    }
+    return dwNumFiles;
+}
+
 AFS_FILE_INDEX CArchiveFS::GetFileIndex(DWORD dwFileHash)
 {
     // nothing is found before a load, the original read through the null stream
