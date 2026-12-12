@@ -77,9 +77,11 @@ static void GetWeaponAimOffsets(CPed* pPed, bool bLHand, CVector& vecOrigin, CVe
 {
     const CVector& vecFireOffset = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->m_eWeaponType, WEAPONSKILL_STD)->m_vecFireOffset;
     vecMuzzle = vecFireOffset;
-    pPed->GetBonePosition(vecOrigin, BONETAG_R_HAND, false);
+    // remote shots come between the ped's ProcessControl and PreRender, its skeleton isn't set up yet and the
+    // fallback bone positions put the hand at the feet
+    pPed->GetBonePosition(vecOrigin, BONETAG_R_HAND, true);
     vecOrigin.z = vecFireOffset.z + vecOrigin.z + SHOT_ORIGIN_LIFT;
-    pPed->GetTransformedBonePosition(vecMuzzle, bLHand ? BONETAG_L_HAND : BONETAG_R_HAND, false);
+    pPed->GetTransformedBonePosition(vecMuzzle, bLHand ? BONETAG_L_HAND : BONETAG_R_HAND, true);
 }
 
 void CPed::FireWeapon(const ShotData* pData, bool bLHand)
