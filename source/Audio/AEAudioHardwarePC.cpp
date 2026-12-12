@@ -1,5 +1,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
+#include "../Renderer/weather.h"
 #include "../app/app.h"
 #include "../skeleton/skeleton.h"
 #include "AEAudioChannel.h"
@@ -50,8 +51,7 @@ CAEAudioHardware::CAEAudioHardware()
     m_bEffectsLoadingDisabled = false;
     m_bInitialised = false;
     // none yet, the first update sets it
-    m_nReverbEnvironment = -1;
-    m_nReverbDepth = 0;
+    m_bUnderwaterReverb = false;
 }
 
 void CAEAudioHardware::Terminate()
@@ -361,18 +361,17 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
 void CAEAudioHardware::UpdateReverbEnvironment()
 {
-    int8 Environment;
-    int32 Depth;
-
-    CAEAudioEnvironment::GetReverbEnvironmentAndDepth(&Environment, &Depth);
-
-    if (Environment == m_nReverbEnvironment && Depth == m_nReverbDepth)
-        return;
-
-    m_nReverbEnvironment = Environment;
-    m_nReverbDepth = Depth;
-    // the environments are EAX's in its order, no reverb is its room at the minimum room level
-    AEAudioMixer.SetReverb(Environment == AE_ENVIRONMENT_NOREVERB ? AE_ENVIRONMENT_ROOM : Environment, Depth * 100);
+    if (CWeather::UnderWaterness >= 0.5f)
+    {
+        if (!m_bUnderwaterReverb)
+            AEAudioMixer.SetUnderwaterReverb();
+        m_bUnderwaterReverb = true;
+    }
+    else if (CAEAudioEnvironment::ProbeReverb() || m_bUnderwaterReverb)
+    {
+        AEAudioMixer.SetReverb(CAEAudioEnvironment::ms_Reverb);
+        m_bUnderwaterReverb = false;
+    }
 }
 
 float CAEAudioHardware::GetSoundHeadroom(uint16 SoundID, int16 BankSlotID)

@@ -26,17 +26,6 @@ static float VolumeToGain(int32 volume)
     return powf(10.0f, volume / 2000.0f);
 }
 
-// EAX's environments in its order, as openal soft's efx presets
-static const EFXEAXREVERBPROPERTIES s_aReverbPresets[] = {
-    EFX_REVERB_PRESET_GENERIC,         EFX_REVERB_PRESET_PADDEDCELL, EFX_REVERB_PRESET_ROOM,       EFX_REVERB_PRESET_BATHROOM,
-    EFX_REVERB_PRESET_LIVINGROOM,      EFX_REVERB_PRESET_STONEROOM,  EFX_REVERB_PRESET_AUDITORIUM, EFX_REVERB_PRESET_CONCERTHALL,
-    EFX_REVERB_PRESET_CAVE,            EFX_REVERB_PRESET_ARENA,      EFX_REVERB_PRESET_HANGAR,     EFX_REVERB_PRESET_CARPETEDHALLWAY,
-    EFX_REVERB_PRESET_HALLWAY,         EFX_REVERB_PRESET_STONECORRIDOR, EFX_REVERB_PRESET_ALLEY,   EFX_REVERB_PRESET_FOREST,
-    EFX_REVERB_PRESET_CITY,            EFX_REVERB_PRESET_MOUNTAINS,  EFX_REVERB_PRESET_QUARRY,     EFX_REVERB_PRESET_PLAIN,
-    EFX_REVERB_PRESET_PARKINGLOT,      EFX_REVERB_PRESET_SEWERPIPE,  EFX_REVERB_PRESET_UNDERWATER, EFX_REVERB_PRESET_DRUGGED,
-    EFX_REVERB_PRESET_DIZZY,           EFX_REVERB_PRESET_PSYCHOTIC,
-};
-
 CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D) :
     m_nRefs(1), m_nBytes(numBytes), m_nChannels(numChannels), m_nSampleRate(sampleRate), m_b3D(b3D), m_nVolume(AE_BUFFER_VOLUME_MAX), m_nSource(0), m_nBuffer(0),
     m_nCursor(0), m_bLooping(false), m_bEnded(false), m_bEQEnabled(false)
@@ -494,39 +483,60 @@ void CAEAudioMixer::Shutdown()
     m_pDevice = NULL;
 }
 
-// the preset with EAX's room in place of its own, as EAXREVERB_ENVIRONMENT then EAXREVERB_ROOM set it. The effect is
-// loaded into the slot again for the change to apply
-void CAEAudioMixer::SetReverb(int32 environment, int32 room)
+// loaded into the slot again for a change to apply
+static void LoadReverb(ALuint effect, ALuint slot, const EFXEAXREVERBPROPERTIES& props)
 {
-    if (!m_nReverbSlot || environment < 0 || environment >= (int32)(sizeof(s_aReverbPresets) / sizeof(s_aReverbPresets[0])))
+    alEffectf(effect, AL_EAXREVERB_DENSITY, props.flDensity);
+    alEffectf(effect, AL_EAXREVERB_DIFFUSION, props.flDiffusion);
+    alEffectf(effect, AL_EAXREVERB_GAIN, props.flGain);
+    alEffectf(effect, AL_EAXREVERB_GAINHF, props.flGainHF);
+    alEffectf(effect, AL_EAXREVERB_GAINLF, props.flGainLF);
+    alEffectf(effect, AL_EAXREVERB_DECAY_TIME, props.flDecayTime);
+    alEffectf(effect, AL_EAXREVERB_DECAY_HFRATIO, props.flDecayHFRatio);
+    alEffectf(effect, AL_EAXREVERB_DECAY_LFRATIO, props.flDecayLFRatio);
+    alEffectf(effect, AL_EAXREVERB_REFLECTIONS_GAIN, props.flReflectionsGain);
+    alEffectf(effect, AL_EAXREVERB_REFLECTIONS_DELAY, props.flReflectionsDelay);
+    alEffectfv(effect, AL_EAXREVERB_REFLECTIONS_PAN, props.flReflectionsPan);
+    alEffectf(effect, AL_EAXREVERB_LATE_REVERB_GAIN, props.flLateReverbGain);
+    alEffectf(effect, AL_EAXREVERB_LATE_REVERB_DELAY, props.flLateReverbDelay);
+    alEffectfv(effect, AL_EAXREVERB_LATE_REVERB_PAN, props.flLateReverbPan);
+    alEffectf(effect, AL_EAXREVERB_ECHO_TIME, props.flEchoTime);
+    alEffectf(effect, AL_EAXREVERB_ECHO_DEPTH, props.flEchoDepth);
+    alEffectf(effect, AL_EAXREVERB_MODULATION_TIME, props.flModulationTime);
+    alEffectf(effect, AL_EAXREVERB_MODULATION_DEPTH, props.flModulationDepth);
+    alEffectf(effect, AL_EAXREVERB_AIR_ABSORPTION_GAINHF, props.flAirAbsorptionGainHF);
+    alEffectf(effect, AL_EAXREVERB_HFREFERENCE, props.flHFReference);
+    alEffectf(effect, AL_EAXREVERB_LFREFERENCE, props.flLFReference);
+    alEffectf(effect, AL_EAXREVERB_ROOM_ROLLOFF_FACTOR, props.flRoomRolloffFactor);
+    alEffecti(effect, AL_EAXREVERB_DECAY_HFLIMIT, props.iDecayHFLimit);
+    alAuxiliaryEffectSloti(slot, AL_EFFECTSLOT_EFFECT, effect);
+}
+
+void CAEAudioMixer::SetReverb(const tAEReverb& reverb)
+{
+    if (!m_nReverbSlot)
         return;
 
-    const EFXEAXREVERBPROPERTIES& preset = s_aReverbPresets[environment];
-    ALuint effect = m_nReverbEffect;
-    alEffectf(effect, AL_EAXREVERB_DENSITY, preset.flDensity);
-    alEffectf(effect, AL_EAXREVERB_DIFFUSION, preset.flDiffusion);
-    alEffectf(effect, AL_EAXREVERB_GAIN, VolumeToGain(room));
-    alEffectf(effect, AL_EAXREVERB_GAINHF, preset.flGainHF);
-    alEffectf(effect, AL_EAXREVERB_GAINLF, preset.flGainLF);
-    alEffectf(effect, AL_EAXREVERB_DECAY_TIME, preset.flDecayTime);
-    alEffectf(effect, AL_EAXREVERB_DECAY_HFRATIO, preset.flDecayHFRatio);
-    alEffectf(effect, AL_EAXREVERB_DECAY_LFRATIO, preset.flDecayLFRatio);
-    alEffectf(effect, AL_EAXREVERB_REFLECTIONS_GAIN, preset.flReflectionsGain);
-    alEffectf(effect, AL_EAXREVERB_REFLECTIONS_DELAY, preset.flReflectionsDelay);
-    alEffectfv(effect, AL_EAXREVERB_REFLECTIONS_PAN, preset.flReflectionsPan);
-    alEffectf(effect, AL_EAXREVERB_LATE_REVERB_GAIN, preset.flLateReverbGain);
-    alEffectf(effect, AL_EAXREVERB_LATE_REVERB_DELAY, preset.flLateReverbDelay);
-    alEffectfv(effect, AL_EAXREVERB_LATE_REVERB_PAN, preset.flLateReverbPan);
-    alEffectf(effect, AL_EAXREVERB_ECHO_TIME, preset.flEchoTime);
-    alEffectf(effect, AL_EAXREVERB_ECHO_DEPTH, preset.flEchoDepth);
-    alEffectf(effect, AL_EAXREVERB_MODULATION_TIME, preset.flModulationTime);
-    alEffectf(effect, AL_EAXREVERB_MODULATION_DEPTH, preset.flModulationDepth);
-    alEffectf(effect, AL_EAXREVERB_AIR_ABSORPTION_GAINHF, preset.flAirAbsorptionGainHF);
-    alEffectf(effect, AL_EAXREVERB_HFREFERENCE, preset.flHFReference);
-    alEffectf(effect, AL_EAXREVERB_LFREFERENCE, preset.flLFReference);
-    alEffectf(effect, AL_EAXREVERB_ROOM_ROLLOFF_FACTOR, preset.flRoomRolloffFactor);
-    alEffecti(effect, AL_EAXREVERB_DECAY_HFLIMIT, preset.iDecayHFLimit);
-    alAuxiliaryEffectSloti(m_nReverbSlot, AL_EFFECTSLOT_EFFECT, effect);
+    EFXEAXREVERBPROPERTIES props = EFX_REVERB_PRESET_GENERIC;
+    props.flGain = reverb.fGain;
+    props.flDecayTime = reverb.fDecayTime;
+    props.flDecayHFRatio = reverb.fDecayHFRatio;
+    props.flReflectionsGain = reverb.fReflectionsGain;
+    props.flReflectionsDelay = reverb.fReflectionsDelay;
+    props.flLateReverbDelay = reverb.fLateReverbDelay;
+    props.flDensity = reverb.fDensity;
+    LoadReverb(m_nReverbEffect, m_nReverbSlot, props);
+}
+
+// the game's underwater room level, -12 db
+void CAEAudioMixer::SetUnderwaterReverb()
+{
+    if (!m_nReverbSlot)
+        return;
+
+    EFXEAXREVERBPROPERTIES props = EFX_REVERB_PRESET_UNDERWATER;
+    props.flGain = VolumeToGain(-1200);
+    LoadReverb(m_nReverbEffect, m_nReverbSlot, props);
 }
 
 // the listener's gain doesn't reach the reverb's tail, the slot is muted too

@@ -1,15 +1,15 @@
 #include "AEAudioEnvironment.h"
 
 #include "../Core/Camera.h"
-#include "../Core/Game.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/Placeable.h"
+#include "../Core/SurfaceTable.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../Peds/PlayerPed.h"
-#include "../Renderer/weather.h"
 #include "../Vehicles/handlingMgr.h"
-#include "audiozones.h"
 
 static float AE_COS_CONE_ANGLE = 0.707f;
 static float AE_COS_REAR_CONE_ANGLE = -0.707f;
@@ -215,61 +215,96 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& Relative
     return fTranslatedRatio * AE_MAX_DIRNL_MIKE_ATTN;
 }
 
-// the reverb by audio zone sound: the environment and its room level in decibels, -100 for none
-static const tReverbEnvironmentAndDepth gAudioZoneToReverbEnvironmentMap[] = {
-    {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_PLAIN, -100},     {AE_ENVIRONMENT_FOREST, -100},
-    {AE_ENVIRONMENT_CITY, -100},      {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_NOREVERB, -100},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_HANGAR, -30},
-    {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_NOREVERB, -100},
-    {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_STONEROOM, -30},
-    {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_HANGAR, -30},     {AE_ENVIRONMENT_HANGAR, -30},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_HANGAR, -30},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_STONEROOM, -30},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_STONEROOM, -30},  {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_PADDEDCELL, -12}, {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_NOREVERB, -100},
-    {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_ARENA, -20},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_STONEROOM, -20},  {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_HANGAR, -30},
-    {AE_ENVIRONMENT_NOREVERB, -100},  {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_LIVINGROOM, -12},
-    {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_LIVINGROOM, -12},
-};
+#define REVERB_RAYS 24
+#define REVERB_RAYS_A_FRAME 4
+#define REVERB_RAY_LENGTH 60.0f
+#define SPEED_OF_SOUND 343.0f
 
-void CAEAudioEnvironment::GetReverbEnvironmentAndDepth(int8* pEnvironment, int32* pDepth)
+tAEReverb CAEAudioEnvironment::ms_Reverb = {0.0f, 1.49f, 0.83f, 0.05f, 0.007f, 0.011f, 1.0f};
+
+// by ray: how far it hit, -1 for nothing, and that surface's absorption and high frequencies' decay
+static float s_aRayDistances[REVERB_RAYS];
+static float s_aRayAbsorptions[REVERB_RAYS];
+static float s_aRayDecayHFs[REVERB_RAYS];
+static int32 s_nNextRay;
+
+// a fibonacci sphere's
+static CVector GetRayDirection(int32 ray)
 {
-    if (CWeather::UnderWaterness >= 0.5f)
+    float z = 1.0f - (ray + 0.5f) * 2.0f / REVERB_RAYS;
+    float r = CMaths::Sqrt(1.0f - z * z);
+    float angle = ray * 2.39996323f;
+    return CVector(r * CMaths::Cos(angle), r * CMaths::Sin(angle), z);
+}
+
+static void Ease(float& value, float target)
+{
+    value += (target - value) * 0.4f;
+}
+
+bool CAEAudioEnvironment::ProbeReverb()
+{
+    CVector origin = TheCamera.GetPosition();
+    for (int32 i = 0; i < REVERB_RAYS_A_FRAME; i++)
     {
-        *pEnvironment = AE_ENVIRONMENT_UNDERWATER;
-        *pDepth = -12;
-        return;
-    }
+        int32 ray = s_nNextRay++;
+        CColPoint colPoint;
+        CEntity* pEntity = nullptr;
+        s_aRayDistances[ray] = -1.0f;
+        if (!CWorld::ProcessLineOfSight(origin, origin + GetRayDirection(ray) * REVERB_RAY_LENGTH, colPoint, pEntity, true, false, false, true, false, true, false, false))
+            continue;
 
-    int16 AudioZoneSound = -1;
-
-    if (CAudioZones::m_NumActiveSpheres > 0)
-        AudioZoneSound = CAudioZones::m_aSpheres[CAudioZones::m_aActiveSpheres[0]].m_Sound;
-    else if (CAudioZones::m_NumActiveBoxes > 0)
-        AudioZoneSound = CAudioZones::m_aBoxes[CAudioZones::m_aActiveBoxes[0]].m_Sound;
-
-    if (AudioZoneSound == -1)
-    {
-        if (CGame::currArea != AREA_MAIN_MAP)
-            AudioZoneSound = AZ_ROOM;
+        uint32 surface = colPoint.GetSurfaceTypeB();
+        s_aRayDistances[ray] = (colPoint.GetPosition() - origin).Magnitude();
+        // sabine's absorption coefficients
+        if (g_surfaceInfos.IsAudioGrass(surface) || g_surfaceInfos.IsAudioLongGrass(surface) || g_surfaceInfos.IsAudioSand(surface) || g_surfaceInfos.IsAudioGravel(surface))
+        {
+            s_aRayAbsorptions[ray] = 0.4f;
+            s_aRayDecayHFs[ray] = 0.3f;
+        }
+        else if (g_surfaceInfos.IsAudioWood(surface))
+        {
+            s_aRayAbsorptions[ray] = 0.15f;
+            s_aRayDecayHFs[ray] = 0.6f;
+        }
         else
         {
-            *pEnvironment = AE_ENVIRONMENT_NOREVERB;
-            *pDepth = -100;
-            return;
+            s_aRayAbsorptions[ray] = 0.08f;
+            s_aRayDecayHFs[ray] = 0.85f;
         }
     }
+    if (s_nNextRay < REVERB_RAYS)
+        return false;
+    s_nNextRay = 0;
 
-    *pEnvironment = gAudioZoneToReverbEnvironmentMap[AudioZoneSound].Environment;
-    *pDepth = gAudioZoneToReverbEnvironmentMap[AudioZoneSound].Depth;
+    int32 hits = 0, sides = 0, sideHits = 0;
+    float distance = 0.0f, nearest = REVERB_RAY_LENGTH, absorption = 0.0f, decayHF = 0.0f;
+    for (int32 ray = 0; ray < REVERB_RAYS; ray++)
+    {
+        // walls and a ceiling enclose, the ground doesn't
+        bool side = GetRayDirection(ray).z > -0.3f;
+        sides += side;
+        if (s_aRayDistances[ray] < 0.0f)
+            continue;
+        hits++;
+        sideHits += side;
+        distance += s_aRayDistances[ray];
+        nearest = CMaths::Min(nearest, s_aRayDistances[ray]);
+        absorption += s_aRayAbsorptions[ray];
+        decayHF += s_aRayDecayHFs[ray];
+    }
+
+    float enclosure = (float)sideHits / sides;
+    float size = hits ? distance / hits : REVERB_RAY_LENGTH;
+    // where no ray hit is open air, absorbing everything
+    float meanAbsorption = (absorption + (REVERB_RAYS - hits)) / REVERB_RAYS;
+    // sabine's rt60 = 0.161 V / (S a) for a cube twice the mean distance across
+    Ease(ms_Reverb.fGain, 0.316f * enclosure * enclosure);
+    Ease(ms_Reverb.fDecayTime, CMaths::Clamp(0.161f * 2.0f * size / (6.0f * meanAbsorption), 0.1f, 20.0f));
+    Ease(ms_Reverb.fDecayHFRatio, hits ? decayHF / hits : 0.83f);
+    Ease(ms_Reverb.fReflectionsGain, 0.05f + 0.6f * enclosure * CMaths::Min(1.0f, 3.0f / size));
+    Ease(ms_Reverb.fReflectionsDelay, CMaths::Min(2.0f * nearest / SPEED_OF_SOUND, 0.3f));
+    Ease(ms_Reverb.fLateReverbDelay, CMaths::Min(size / SPEED_OF_SOUND, 0.1f));
+    Ease(ms_Reverb.fDensity, CMaths::Clamp(size / 20.0f, 0.1f, 1.0f));
+    return true;
 }

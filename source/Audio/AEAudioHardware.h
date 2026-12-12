@@ -60,9 +60,7 @@ private:
     int16 m_VirtualChannelSoundLengths[300];
     CAEMP3BankLoader* m_pBankLoader;
     CAETrackLoader* m_pTrackLoader;
-    // the reverb set last
-    int8 m_nReverbEnvironment;
-    int32 m_nReverbDepth;
+    bool m_bUnderwaterReverb;
     CAEStreamingChannel* m_pStreamingChannel;
     CAEStreamThread m_streamThread;
     CAEAudioChannel* m_pPhysicalAudioChannels[64];

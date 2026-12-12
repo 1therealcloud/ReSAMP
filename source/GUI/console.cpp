@@ -1572,16 +1572,13 @@ static void DrawDebug(float k)
         char text[160];
         AEAudioMixer.GetDeviceInfo(text, sizeof(text));
         snprintf(lines[numLines++], sizeof(lines[0]), "device: %s", text);
-        static const char* const aReverbs[] = {"generic", "padded cell", "room", "bathroom", "living room", "stone room", "auditorium", "concert hall",
-                                               "cave", "arena", "hangar", "carpeted hallway", "hallway", "stone corridor", "alley", "forest",
-                                               "city", "mountains", "quarry", "plain", "parking lot", "sewer pipe", "underwater", "none"};
-        int8 reverb;
-        int32 reverbDepth;
-        CAEAudioEnvironment::GetReverbEnvironmentAndDepth(&reverb, &reverbDepth);
-        if (reverb == AE_ENVIRONMENT_NOREVERB)
+        const tAEReverb& reverb = CAEAudioEnvironment::ms_Reverb;
+        if (CWeather::UnderWaterness >= 0.5f)
+            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: underwater");
+        else if (reverb.fGain < 0.001f)
             snprintf(lines[numLines++], sizeof(lines[0]), "reverb: none");
         else
-            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: %s, %d db", (uint8)reverb < SDL_arraysize(aReverbs) ? aReverbs[reverb] : "?", reverbDepth);
+            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: %.0f db, %.2f s", 20.0f * log10f(reverb.fGain), reverb.fDecayTime);
         AEAudioMixer.GetHrtfInfo(text, sizeof(text));
         snprintf(lines[numLines++], sizeof(lines[0]), "hrtf: %s", text);
     }

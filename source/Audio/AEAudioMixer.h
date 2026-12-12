@@ -53,6 +53,18 @@ struct tAEPeakFilter
     float z1[2], z2[2];
 };
 
+// the eax reverb's properties the listener's surroundings set, the rest being its generic environment's
+struct tAEReverb
+{
+    float fGain;
+    float fDecayTime;
+    float fDecayHFRatio;
+    float fReflectionsGain;
+    float fReflectionsDelay;
+    float fLateReverbDelay;
+    float fDensity;
+};
+
 class CAEAudioMixer;
 
 // one playback voice, in IDirectSoundBuffer's place. Reference counted as DirectSound's were: the smooth fade thread
@@ -152,8 +164,8 @@ public:
     // for the debug overlay: the device's name and rate, and hrtf's state
     void GetDeviceInfo(char* pText, size_t size);
     void GetHrtfInfo(char* pText, size_t size);
-    // EAX's reverb: one of its environments (eReverbEnvironments' order) at a room level in hundredths of a decibel
-    void SetReverb(int32 environment, int32 room);
+    void SetReverb(const tAEReverb& reverb);
+    void SetUnderwaterReverb();
 };
 
 extern CAEAudioMixer AEAudioMixer;
