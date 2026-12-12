@@ -1376,9 +1376,6 @@ void CHud::DrawCrossHairs()
             float f3rdPersonAimY = RsGlobal.screenHeight * CCamera::m_f3rdPersonCHairMultY;
             float fScopeSizeMult = pPlayerPed->GetWeaponRadiusOnScreen();
 
-            if (fScopeSizeMult == 0.2f)
-                CSprite2d::DrawRect(CRect(f3rdPersonAimX - 1.0f, f3rdPersonAimY - 1.0f, f3rdPersonAimX + 1.0f, f3rdPersonAimY + 1.0f), CRGBA(255, 255, 255, 255));
-
             float ch_size_x = (HUD_SCALE_SQUARE(64.0f))*fScopeSizeMult;
             float ch_size_y = (HUD_SCALE_Y(64.0f))*fScopeSizeMult;
 
