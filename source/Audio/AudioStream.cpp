@@ -1,5 +1,5 @@
-// sa-mp's internet audio streams (AudioStream.h): libcurl downloads, dr_libs and vorbisfile decode, and a miniaudio
-// data source plays the pcm through the game's mixer, in bass' place
+// sa-mp's internet audio streams (AudioStream.h): libcurl downloads, dr_libs and vorbisfile decode, and an openal
+// source plays the pcm, in bass' place
 #include "AudioStream.h"
 
 #include "../FrontEnd/Frontend.h"
@@ -18,13 +18,15 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #endif
+#define AL_ALEXT_PROTOTYPES
+#include <AL/al.h>
+#include <AL/alext.h>
 #include <atomic>
 #include <chrono>
 #include <curl/curl.h>
 #include <dr_flac.h>
 #include <dr_mp3.h>
 #include <dr_wav.h>
-#include <miniaudio.h>
 #include <mutex>
 #include <thread>
 #include <vorbis/vorbisfile.h>
@@ -46,10 +48,12 @@
 #define PLAYLIST_MAX_DEPTH 3
 // the icy header of a shoutcast v1 reply, which curl takes as an http/0.9 body
 #define ICY_HEADER_MAX_BYTES (16 * 1024)
-// the decoded pcm ring, and how much of it fills before playback starts or resumes after an underrun
+// the decoded pcm queued in buffers of BUFFER_MS, and how many fill before playback starts or resumes after an
+// underrun
 // deviation: bass buffered 5 s of the download (BASS_CONFIG_NET_BUFFER) and started at 75% of it
-#define RING_MS 2000
-#define PREBUFFER_MS 1000
+#define BUFFER_MS 100
+#define QUEUE_BUFFERS 20
+#define PREBUFFER_BUFFERS 10
 #define DECODE_FRAMES 2048
 #define DECODER_MAX_CHANNELS 8
 // the least an mp3 read waits for: dr_mp3 asks for 64 kB at once, seconds of a live stream
@@ -854,183 +858,133 @@ static CStreamDecoder* CreateDecoder(eStreamFormat format, CStreamConnection& co
     return pDecoder;
 }
 
-// the mixer's data source: the pcm ring's f32 stereo at the output rate, at the stream volume. Read on the mixer's
-// device thread, it never blocks: an empty ring plays silence and buffers again
+// the decoded pcm as f32 stereo at the stream's rate on an openal source's queue, openal resampling it. Played
+// straight to the speakers at the stream volume
 // deviation: bass played on its own output device, the stream now mixes with the game's sounds and their clipping
-struct tStreamSource
-{
-    ma_data_source_base base;
-    ma_pcm_rb* pRing;
-    uint32 nSampleRate;
-    uint32 nPrebufferFrames;
-    std::atomic<bool> bEnded; // no more data comes, the rest plays out
-    bool bPrimed;
-    float fGain;
-};
-
-static ma_result SourceRead(ma_data_source* pDataSource, void* pFramesOut, ma_uint64 frameCount, ma_uint64* pFramesRead)
-{
-    tStreamSource* pSource = (tStreamSource*)pDataSource;
-    float* pOut = (float*)pFramesOut;
-    ma_uint64 done = 0;
-
-    if (!pSource->bPrimed && (pSource->bEnded || ma_pcm_rb_available_read(pSource->pRing) >= pSource->nPrebufferFrames))
-        pSource->bPrimed = true;
-
-    if (pSource->bPrimed)
-    {
-        while (done < frameCount)
-        {
-            ma_uint32 frames = (ma_uint32)(frameCount - done);
-            void* pRead;
-            if (ma_pcm_rb_acquire_read(pSource->pRing, &frames, &pRead) != MA_SUCCESS || !frames)
-                break;
-            if (pOut)
-                memcpy(pOut + done * 2, pRead, frames * 2 * sizeof(float));
-            ma_pcm_rb_commit_read(pSource->pRing, frames);
-            done += frames;
-        }
-        if (done < frameCount && !pSource->bEnded)
-            pSource->bPrimed = false;
-    }
-
-    if (pOut)
-    {
-        memset(pOut + done * 2, 0, (size_t)(frameCount - done) * 2 * sizeof(float));
-
-        // ramped to the new volume over the block, against clicks
-        float target = s_fGain;
-        float step = frameCount ? (target - pSource->fGain) / frameCount : 0.0f;
-        for (ma_uint64 i = 0; i < frameCount; i++)
-        {
-            float gain = pSource->fGain + step * (i + 1);
-            pOut[i * 2] *= gain;
-            pOut[i * 2 + 1] *= gain;
-        }
-        pSource->fGain = target;
-    }
-
-    if (pFramesRead)
-        *pFramesRead = frameCount;
-    return MA_SUCCESS;
-}
-
-static ma_result SourceSeek(ma_data_source* pDataSource, ma_uint64 frameIndex)
-{
-    return MA_NOT_IMPLEMENTED;
-}
-
-static ma_result SourceGetDataFormat(ma_data_source* pDataSource, ma_format* pFormat, ma_uint32* pChannels, ma_uint32* pSampleRate, ma_channel* pChannelMap, size_t channelMapCap)
-{
-    tStreamSource* pSource = (tStreamSource*)pDataSource;
-    *pFormat = ma_format_f32;
-    *pChannels = 2;
-    *pSampleRate = pSource->nSampleRate;
-    if (pChannelMap)
-        ma_channel_map_init_standard(ma_standard_channel_map_default, pChannelMap, channelMapCap, 2);
-    return MA_SUCCESS;
-}
-
-static ma_data_source_vtable s_SourceVTable = {SourceRead, SourceSeek, SourceGetDataFormat, nullptr, nullptr, nullptr, 0};
-
-// the decoder's pcm converted to the mixer's format into the ring, and the source playing it
 class CStreamOutput
 {
-    ma_pcm_rb m_Ring;
-    tStreamSource m_Source;
-    ma_data_converter m_Converter;
-    bool m_bRing = false;
-    bool m_bSource = false;
-    bool m_bConverter = false;
-    bool m_bAdded = false;
-    uint32 m_nOutputRate = 0;
-    uint32 m_nInChannels = 0;
-    uint32 m_nInRate = 0;
+    ALuint m_nSource = 0;
+    ALuint m_aBuffers[QUEUE_BUFFERS] = {};
+    std::vector<ALuint> m_FreeBuffers;
+    // the frames short of a buffer
+    std::vector<float> m_Pending;
+    uint32 m_nSampleRate = 0;
+
+    // takes back the played buffers, follows the volume, and plays once enough is queued: an underrun stops the
+    // source, which then buffers again
+    void Service(bool bEnded)
+    {
+        ALint processed = 0;
+        alGetSourcei(m_nSource, AL_BUFFERS_PROCESSED, &processed);
+        while (processed-- > 0)
+        {
+            ALuint buffer;
+            alSourceUnqueueBuffers(m_nSource, 1, &buffer);
+            m_FreeBuffers.push_back(buffer);
+        }
+        alSourcef(m_nSource, AL_GAIN, s_fGain);
+
+        ALint state = AL_PLAYING;
+        ALint queued = 0;
+        alGetSourcei(m_nSource, AL_SOURCE_STATE, &state);
+        alGetSourcei(m_nSource, AL_BUFFERS_QUEUED, &queued);
+        if (state != AL_PLAYING && queued && (bEnded || queued >= PREBUFFER_BUFFERS))
+            alSourcePlay(m_nSource);
+    }
+
+    // blocks while all the buffers are queued; false on a stop
+    bool Queue(CStreamConnection& conn)
+    {
+        Service(false);
+        while (m_FreeBuffers.empty())
+        {
+            if (s_bStopRequested)
+                return false;
+            conn.Idle(10);
+            Service(false);
+        }
+        ALuint buffer = m_FreeBuffers.back();
+        m_FreeBuffers.pop_back();
+        alBufferData(buffer, AL_FORMAT_STEREO_FLOAT32, m_Pending.data(), (ALsizei)(m_Pending.size() * sizeof(float)), (ALsizei)m_nSampleRate);
+        alSourceQueueBuffers(m_nSource, 1, &buffer);
+        m_Pending.clear();
+        return true;
+    }
 
 public:
     ~CStreamOutput()
     {
-        // once removed the device thread no longer reads the ring
-        if (m_bAdded)
-            AEAudioMixer.RemoveSource(&m_Source);
-        if (m_bConverter)
-            ma_data_converter_uninit(&m_Converter, nullptr);
-        if (m_bSource)
-            ma_data_source_uninit(&m_Source.base);
-        if (m_bRing)
-            ma_pcm_rb_uninit(&m_Ring);
+        if (m_nSource)
+        {
+            alSourceStop(m_nSource);
+            alSourcei(m_nSource, AL_BUFFER, 0);
+            alDeleteSources(1, &m_nSource);
+        }
+        if (m_aBuffers[0])
+            alDeleteBuffers(QUEUE_BUFFERS, m_aBuffers);
     }
 
     bool Init()
     {
-        m_nOutputRate = AEAudioMixer.GetOutputRate();
-        if (!m_nOutputRate)
+        if (!AEAudioMixer.IsInitialised())
             return false;
-        if (ma_pcm_rb_init(ma_format_f32, 2, m_nOutputRate * RING_MS / 1000, nullptr, nullptr, &m_Ring) != MA_SUCCESS)
+        alGetError();
+        alGenSources(1, &m_nSource);
+        if (alGetError() != AL_NO_ERROR)
+        {
+            m_nSource = 0;
             return false;
-        m_bRing = true;
-
-        ma_data_source_config config = ma_data_source_config_init();
-        config.vtable = &s_SourceVTable;
-        if (ma_data_source_init(&config, &m_Source.base) != MA_SUCCESS)
+        }
+        alGenBuffers(QUEUE_BUFFERS, m_aBuffers);
+        if (alGetError() != AL_NO_ERROR)
+        {
+            m_aBuffers[0] = 0;
             return false;
-        m_bSource = true;
-        m_Source.pRing = &m_Ring;
-        m_Source.nSampleRate = m_nOutputRate;
-        m_Source.nPrebufferFrames = m_nOutputRate * PREBUFFER_MS / 1000;
-        m_Source.bEnded = false;
-        m_Source.bPrimed = false;
-        m_Source.fGain = s_fGain;
-
-        m_bAdded = AEAudioMixer.AddSource(&m_Source);
-        return m_bAdded;
+        }
+        m_FreeBuffers.assign(m_aBuffers, m_aBuffers + QUEUE_BUFFERS);
+        alSourcei(m_nSource, AL_SOURCE_RELATIVE, AL_TRUE);
+        alSourcei(m_nSource, AL_DIRECT_CHANNELS_SOFT, AL_REMIX_UNMATCHED_SOFT);
+        alSourcef(m_nSource, AL_GAIN, s_fGain);
+        return true;
     }
 
-    // blocks while the ring is full; false on a stop
+    // blocks while the queue is full; false on a stop
     bool Write(const float* pFrames, uint32 numFrames, uint32 channels, uint32 sampleRate, CStreamConnection& conn)
     {
-        if (!m_bConverter || channels != m_nInChannels || sampleRate != m_nInRate)
+        // a queue's buffers share their rate, the old one's play out first
+        if (sampleRate != m_nSampleRate)
         {
-            if (m_bConverter)
-                ma_data_converter_uninit(&m_Converter, nullptr);
-            m_bConverter = false;
-            ma_data_converter_config config = ma_data_converter_config_init(ma_format_f32, ma_format_f32, channels, 2, sampleRate, m_nOutputRate);
-            if (ma_data_converter_init(&config, nullptr, &m_Converter) != MA_SUCCESS)
+            if (m_nSampleRate && !Drain(conn))
                 return false;
-            m_bConverter = true;
-            m_nInChannels = channels;
-            m_nInRate = sampleRate;
+            m_nSampleRate = sampleRate;
         }
 
-        while (numFrames && !s_bStopRequested)
+        uint32 bufferFrames = m_nSampleRate * BUFFER_MS / 1000 + 1;
+        for (uint32 i = 0; i < numFrames; i++, pFrames += channels)
         {
-            ma_uint32 room = ma_pcm_rb_available_write(&m_Ring);
-            if (!room)
-            {
-                conn.Idle(10);
-                continue;
-            }
-            void* pWrite;
-            if (ma_pcm_rb_acquire_write(&m_Ring, &room, &pWrite) != MA_SUCCESS)
+            // mono to both sides, past stereo the front left and right
+            m_Pending.push_back(pFrames[0]);
+            m_Pending.push_back(pFrames[channels > 1 ? 1 : 0]);
+            if (m_Pending.size() >= bufferFrames * 2 && !Queue(conn))
                 return false;
-            ma_uint64 framesIn = numFrames;
-            ma_uint64 framesOut = room;
-            ma_data_converter_process_pcm_frames(&m_Converter, pFrames, &framesIn, pWrite, &framesOut);
-            ma_pcm_rb_commit_write(&m_Ring, (ma_uint32)framesOut);
-            pFrames += framesIn * channels;
-            numFrames -= (uint32)framesIn;
-            if (!framesIn && !framesOut)
-                break;
         }
         return !s_bStopRequested;
     }
 
-    // the stream ended: plays out what's in the ring
-    void Drain()
+    // the stream ended, or changed its rate: plays out what's queued. False on a stop
+    bool Drain(CStreamConnection& conn)
     {
-        m_Source.bEnded = true;
-        for (int ms = 0; ms < RING_MS + 500 && !s_bStopRequested && ma_pcm_rb_available_read(&m_Ring); ms += 20)
-            SleepMs(20);
+        if (!m_Pending.empty() && !Queue(conn))
+            return false;
+        for (;;)
+        {
+            if (s_bStopRequested)
+                return false;
+            Service(true);
+            if (m_FreeBuffers.size() == QUEUE_BUFFERS)
+                return true;
+            conn.Idle(20);
+        }
     }
 };
 
@@ -1078,7 +1032,7 @@ static void Worker(std::string url)
                         break;
                 }
                 if (!s_bStopRequested)
-                    output.Drain();
+                    output.Drain(conn);
             }
         }
     }

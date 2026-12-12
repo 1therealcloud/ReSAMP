@@ -46,6 +46,13 @@ struct tAEParamEq
     float fGain;
 };
 
+// a peaking eq band's biquad, its state by channel
+struct tAEPeakFilter
+{
+    float b0, b1, b2, a1, a2;
+    float z1[2], z2[2];
+};
+
 class CAEAudioMixer;
 
 // one playback voice, in IDirectSoundBuffer's place. Reference counted as DirectSound's were: the smooth fade thread
@@ -72,7 +79,7 @@ class CAESoundBuffer
     bool m_bEnded; // a sound that isn't looped has been read to its end, the source plays out what it was given
     bool m_bEQEnabled;
     tAEParamEq m_EQ[AE_BUFFER_MAX_EQ_BANDS];
-    void* m_pEQFilters[AE_BUFFER_MAX_EQ_BANDS]; // ma_peak2, kept opaque to keep miniaudio.h out of the game's headers
+    tAEPeakFilter m_EQFilters[AE_BUFFER_MAX_EQ_BANDS];
 
     CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D);
     ~CAESoundBuffer();
@@ -115,24 +122,15 @@ public:
     void SetReverbSend(bool bOn);
 };
 
-// the playback device and the buffers it plays, then its data sources
+// the playback device and the buffers it plays
 class CAEAudioMixer
 {
     friend class CAESoundBuffer;
 
-    struct tSource
-    {
-        void* pDataSource; // ma_data_source
-        uint32 nSource;    // ALuint
-        uint32 nBuffer;    // ALuint
-    };
-
     std::mutex m_Mutex;
     std::vector<CAESoundBuffer*> m_Buffers;
-    std::vector<tSource> m_Sources;
     void* m_pDevice;  // ALCdevice
     void* m_pContext; // ALCcontext
-    uint32 m_nOutputRate;
     uint32 m_nReverbEffect; // ALuint
     uint32 m_nReverbSlot;   // ALuint
 
@@ -145,16 +143,7 @@ public:
     {
         return m_pDevice != NULL;
     }
-    uint32 GetOutputRate()
-    {
-        return m_nOutputRate;
-    }
-    // a miniaudio data source of f32 stereo at the output rate, read on openal's mixer thread, so its read must not
-    // block. Returns false without a mixer
-    bool AddSource(void* pDataSource);
-    // once it returns the mixer thread no longer reads the source
-    void RemoveSource(void* pDataSource);
-    // muted, everything plays on (buffers play out, sources drain) but the output is silence
+    // muted, everything plays on (buffers play out, the stream drains) but the output is silence
     void SetMuted(bool bMuted);
     // EAX's reverb: one of its environments (eReverbEnvironments' order) at a room level in hundredths of a decibel
     void SetReverb(int32 environment, int32 room);

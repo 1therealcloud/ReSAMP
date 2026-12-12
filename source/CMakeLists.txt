@@ -22,7 +22,6 @@ add_executable(gta_sa WIN32
 	Objects/ObjectMaterial.cpp
 	Peds/PedAttachments.cpp
 	Audio/AEAudioMixer.cpp
-	${THIRDPARTY_DIR}/miniaudio/miniaudio.c
 	Audio/AEUserTrackDecoder.cpp
 	Audio/AudioStream.cpp
 	Network/objectpool.cpp
@@ -391,15 +390,9 @@ target_include_directories(gta_sa PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 set_target_properties(gta_sa PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_precompile_headers(gta_sa PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${GTA_SRC_DIR}/stdafx.h>)
 
-# its mixer thread shares the game's one core, so optimised in debug too
-if(NOT MSVC)
-	set_source_files_properties(${THIRDPARTY_DIR}/miniaudio/miniaudio.c PROPERTIES COMPILE_OPTIONS -O2)
-endif()
-
 target_include_directories(gta_sa PRIVATE
 	${GTA_SRC_DIR}
 	${THIRDPARTY_DIR}
-	${THIRDPARTY_DIR}/miniaudio
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui)

@@ -7,9 +7,6 @@
 [submodule "third-party/vorbis"]
 	path = third-party/vorbis
 	url = https://github.com/xiph/vorbis.git
-[submodule "third-party/miniaudio"]
-	path = third-party/miniaudio
-	url = https://github.com/mackron/miniaudio.git
 [submodule "third-party/dr_libs"]
 	path = third-party/dr_libs
 	url = https://github.com/mackron/dr_libs.git

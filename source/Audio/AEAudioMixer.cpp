@@ -9,8 +9,6 @@
 #include <AL/alext.h>
 #include <AL/efx-presets.h>
 
-#include <miniaudio.h>
-
 #include <math.h>
 #include <string.h>
 
@@ -45,8 +43,7 @@ CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampl
     m_pData = new uint8[numBytes];
     memset(m_pData, 0, numBytes);
     memset(m_EQ, 0, sizeof(m_EQ));
-    for (int i = 0; i < AE_BUFFER_MAX_EQ_BANDS; i++)
-        m_pEQFilters[i] = NULL;
+    memset(m_EQFilters, 0, sizeof(m_EQFilters));
 }
 
 // once the source is stopped the mixer no longer calls the callback
@@ -60,14 +57,6 @@ CAESoundBuffer::~CAESoundBuffer()
     }
     if (m_nBuffer)
         alDeleteBuffers(1, &m_nBuffer);
-    for (int i = 0; i < AE_BUFFER_MAX_EQ_BANDS; i++)
-    {
-        if (m_pEQFilters[i])
-        {
-            ma_peak2_uninit((ma_peak2*)m_pEQFilters[i], NULL);
-            delete (ma_peak2*)m_pEQFilters[i];
-        }
-    }
     delete[] m_pData;
 }
 
@@ -258,8 +247,8 @@ void CAESoundBuffer::SetEQ(bool bEnabled, const tAEParamEq* pBands)
     }
 }
 
-// under the lock: DirectSound's ParamEq bandwidth is in semitones, miniaudio's peaking filter takes a q. It runs on
-// the buffer's samples as the source reads them, as DirectSound ran its effects before mixing
+// under the lock: DirectSound's ParamEq bandwidth is in semitones, rbj's peaking biquad takes a q. A change keeps the
+// filters' state. It runs on the buffer's samples as the source reads them, as DirectSound ran its effects before mixing
 void CAESoundBuffer::UpdateEQ()
 {
     for (int i = 0; i < AE_BUFFER_MAX_EQ_BANDS; i++)
@@ -267,20 +256,17 @@ void CAESoundBuffer::UpdateEQ()
         double octaves = (m_EQ[i].fBandwidth < 1.0f ? 1.0 : m_EQ[i].fBandwidth) / 12.0;
         double q = sqrt(pow(2.0, octaves)) / (pow(2.0, octaves) - 1.0);
         double centre = m_EQ[i].fCenter < 80.0f ? 80.0 : m_EQ[i].fCenter;
-        ma_peak2_config config = ma_peak2_config_init(ma_format_s16, m_nChannels, m_nSampleRate, m_EQ[i].fGain, q, centre);
+        double a = pow(10.0, m_EQ[i].fGain / 40.0);
+        double w0 = 2.0 * M_PI * centre / m_nSampleRate;
+        double alpha = sin(w0) / (2.0 * q);
+        double a0 = 1.0 + alpha / a;
 
-        if (m_pEQFilters[i])
-            ma_peak2_reinit(&config, (ma_peak2*)m_pEQFilters[i]);
-        else
-        {
-            ma_peak2* pFilter = new ma_peak2;
-            if (ma_peak2_init(&config, NULL, pFilter) != MA_SUCCESS)
-            {
-                delete pFilter;
-                continue;
-            }
-            m_pEQFilters[i] = pFilter;
-        }
+        tAEPeakFilter& filter = m_EQFilters[i];
+        filter.b0 = (float)((1.0 + alpha * a) / a0);
+        filter.b1 = (float)(-2.0 * cos(w0) / a0);
+        filter.b2 = (float)((1.0 - alpha * a) / a0);
+        filter.a1 = filter.b1;
+        filter.a2 = (float)((1.0 - alpha / a) / a0);
     }
 }
 
@@ -317,11 +303,20 @@ int32 CAESoundBuffer::Read(void* pOut, int32 numBytes)
 
     if (m_bEQEnabled && given)
     {
+        int16* pSamples = (int16*)pDst;
         uint32 numFrames = given / (m_nChannels * 2);
         for (int b = 0; b < AE_BUFFER_MAX_EQ_BANDS; b++)
         {
-            if (m_pEQFilters[b])
-                ma_peak2_process_pcm_frames((ma_peak2*)m_pEQFilters[b], pDst, pDst, numFrames);
+            tAEPeakFilter& filter = m_EQFilters[b];
+            for (uint32 i = 0; i < numFrames * m_nChannels; i++)
+            {
+                int32 c = i % m_nChannels;
+                float x = pSamples[i];
+                float y = filter.b0 * x + filter.z1[c];
+                filter.z1[c] = filter.b1 * x - filter.a1 * y + filter.z2[c];
+                filter.z2[c] = filter.b2 * x - filter.a2 * y;
+                pSamples[i] = (int16)(y < -32768.0f ? -32768.0f : y > 32767.0f ? 32767.0f : y);
+            }
         }
     }
     return given;
@@ -335,18 +330,7 @@ int32 CAESoundBuffer::Callback(void* pUser, void* pOut, int32 numBytes) noexcept
     return pBuffer->Read(pOut, numBytes);
 }
 
-// on openal's mixer thread: a source that runs dry plays silence, it isn't stopped
-static ALsizei AL_APIENTRY SourceCallback(ALvoid* pUser, ALvoid* pOut, ALsizei numBytes) noexcept
-{
-    ALsizei numFrames = numBytes / (2 * sizeof(float));
-    ma_uint64 framesRead = 0;
-    ma_data_source_read_pcm_frames((ma_data_source*)pUser, pOut, numFrames, &framesRead);
-    if ((ALsizei)framesRead < numFrames)
-        memset((float*)pOut + framesRead * 2, 0, (numFrames - framesRead) * 2 * sizeof(float));
-    return numBytes;
-}
-
-CAEAudioMixer::CAEAudioMixer() : m_pDevice(NULL), m_pContext(NULL), m_nOutputRate(0), m_nReverbEffect(0), m_nReverbSlot(0) {}
+CAEAudioMixer::CAEAudioMixer() : m_pDevice(NULL), m_pContext(NULL), m_nReverbEffect(0), m_nReverbSlot(0) {}
 
 // at exit without CAEAudioHardware::Terminate only the device is closed: the smooth fade thread, destroyed in another
 // unit's order, may still hold buffers, their openal calls then do nothing
@@ -396,7 +380,7 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     if (alGetError() == AL_NO_ERROR)
     {
         alEffecti(m_nReverbEffect, AL_EFFECT_TYPE, AL_EFFECT_EAXREVERB);
-        alAuxiliaryEffectSlotf(m_nReverbSlot, AL_EFFECTSLOT_GAIN, 0.0f);
+        alAuxiliaryEffectSlotf(m_nReverbSlot, AL_EFFECTSLOT_GAIN, 1.0f);
     }
     else
     {
@@ -409,10 +393,9 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
 
     ALCint frequency = 0;
     alcGetIntegerv(pDevice, ALC_FREQUENCY, 1, &frequency);
-    m_nOutputRate = frequency > 0 ? frequency : sampleRate;
 
     const ALCchar* pName = alcGetString(pDevice, ALC_ALL_DEVICES_SPECIFIER);
-    CConsole::Print("* sound: %s, %u hz", pName ? pName : "unknown", m_nOutputRate);
+    CConsole::Print("* sound: %s, %d hz", pName ? pName : "unknown", frequency > 0 ? frequency : (ALCint)sampleRate);
     return true;
 }
 
@@ -425,15 +408,6 @@ void CAEAudioMixer::Shutdown()
     for (size_t i = 0; i < m_Buffers.size(); i++)
         delete m_Buffers[i];
     m_Buffers.clear();
-    // the sources belong to their owners, only openal's part goes
-    for (size_t i = 0; i < m_Sources.size(); i++)
-    {
-        alSourceStop(m_Sources[i].nSource);
-        alSourcei(m_Sources[i].nSource, AL_BUFFER, 0);
-        alDeleteSources(1, &m_Sources[i].nSource);
-        alDeleteBuffers(1, &m_Sources[i].nBuffer);
-    }
-    m_Sources.clear();
 
     if (m_nReverbSlot)
     {
@@ -447,49 +421,6 @@ void CAEAudioMixer::Shutdown()
     m_pContext = NULL;
     alcCloseDevice((ALCdevice*)m_pDevice);
     m_pDevice = NULL;
-}
-
-bool CAEAudioMixer::AddSource(void* pDataSource)
-{
-    std::lock_guard<std::mutex> lock(m_Mutex);
-    if (!m_pDevice)
-        return false;
-
-    tSource source = {pDataSource, 0, 0};
-    alGetError();
-    alGenSources(1, &source.nSource);
-    if (alGetError() != AL_NO_ERROR)
-        return false;
-    alGenBuffers(1, &source.nBuffer);
-    if (alGetError() != AL_NO_ERROR)
-    {
-        alDeleteSources(1, &source.nSource);
-        return false;
-    }
-    alBufferCallbackSOFT(source.nBuffer, AL_FORMAT_STEREO_FLOAT32, m_nOutputRate, SourceCallback, pDataSource);
-    alSourcei(source.nSource, AL_BUFFER, source.nBuffer);
-    alSourcei(source.nSource, AL_SOURCE_RELATIVE, AL_TRUE);
-    alSourcei(source.nSource, AL_DIRECT_CHANNELS_SOFT, AL_REMIX_UNMATCHED_SOFT);
-    alSourcePlay(source.nSource);
-    m_Sources.push_back(source);
-    return true;
-}
-
-void CAEAudioMixer::RemoveSource(void* pDataSource)
-{
-    std::lock_guard<std::mutex> lock(m_Mutex);
-    for (size_t i = 0; i < m_Sources.size(); i++)
-    {
-        if (m_Sources[i].pDataSource == pDataSource)
-        {
-            alSourceStop(m_Sources[i].nSource);
-            alSourcei(m_Sources[i].nSource, AL_BUFFER, 0);
-            alDeleteSources(1, &m_Sources[i].nSource);
-            alDeleteBuffers(1, &m_Sources[i].nBuffer);
-            m_Sources.erase(m_Sources.begin() + i);
-            break;
-        }
-    }
 }
 
 // the preset with EAX's room in place of its own, as EAXREVERB_ENVIRONMENT then EAXREVERB_ROOM set it. The effect is
@@ -525,11 +456,14 @@ void CAEAudioMixer::SetReverb(int32 environment, int32 room)
     alEffectf(effect, AL_EAXREVERB_ROOM_ROLLOFF_FACTOR, preset.flRoomRolloffFactor);
     alEffecti(effect, AL_EAXREVERB_DECAY_HFLIMIT, preset.iDecayHFLimit);
     alAuxiliaryEffectSloti(m_nReverbSlot, AL_EFFECTSLOT_EFFECT, effect);
-    alAuxiliaryEffectSlotf(m_nReverbSlot, AL_EFFECTSLOT_GAIN, 1.0f);
 }
 
+// the listener's gain doesn't reach the reverb's tail, the slot is muted too
 void CAEAudioMixer::SetMuted(bool bMuted)
 {
-    if (m_pContext)
-        alListenerf(AL_GAIN, bMuted ? 0.0f : 1.0f);
+    if (!m_pContext)
+        return;
+    alListenerf(AL_GAIN, bMuted ? 0.0f : 1.0f);
+    if (m_nReverbSlot)
+        alAuxiliaryEffectSlotf(m_nReverbSlot, AL_EFFECTSLOT_GAIN, bMuted ? 0.0f : 1.0f);
 }

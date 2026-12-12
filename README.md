@@ -28,7 +28,7 @@ aren't here.
 - Most high frame rate bugs fixed: the game logic runs at any frame rate as it does at 30 fps.
 - Aspect ratios from 4:3 to 32:9 in the settings (like exdisp.asi), the HUD isn't stretched.
 - Collision reworked and optimised (a triangle BVH for col models, a finer ped grid, SSE sphere tests, cached bounds).
-- Sound on miniaudio instead of DirectSound and BASS, server audio streams on libcurl.
+- Sound on OpenAL Soft instead of DirectSound and BASS; server audio streams on libcurl.
 - All text in UTF-8, converted where it enters and leaves the network.
 - Frame limiter at the monitor's refresh rate, `/fpslimit` up to 1000.
 - Proper windowed mode: `-w` starts in a window, alt+tab no longer gives a black screen.
