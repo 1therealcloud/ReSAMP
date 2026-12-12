@@ -1,162 +1,300 @@
-#include "exgui.h"
+#include "master.h"
 
-static const wchar_t* MASTER_HOST = L"api.open.mp";
-static const wchar_t* MASTER_PATH = L"/servers";
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
+#include <QJsonValue>
+#include <QList>
+#include <QNetworkProxy>
+#include <QNetworkProxyFactory>
+#include <QNetworkProxyQuery>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QUrl>
 
-bool HttpsGet(const wchar_t* host, const wchar_t* path, string& out) {
-    bool ok = false;
-    HINTERNET ses = WinHttpOpen(L"Mozilla/5.0 (compatible; SA:MP v0.3.DL)", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
-                                WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
-    if (!ses) return false;
-    WinHttpSetTimeouts(ses, 0, 60000, 30000, 20000);
-    HINTERNET con = WinHttpConnect(ses, host, INTERNET_DEFAULT_HTTPS_PORT, 0);
-    HINTERNET req = con ? WinHttpOpenRequest(con, L"GET", path, nullptr, WINHTTP_NO_REFERER,
-                                             WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : nullptr;
-    if (req && WinHttpSendRequest(req, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
-        WinHttpReceiveResponse(req, nullptr)) {
-        DWORD status = 0, sz = sizeof(status);
-        WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, nullptr, &status, &sz, nullptr);
-        if (status == 200) {
-            ok = true;
-            char buf[16384];
-            DWORD got = 0;
-            while (WinHttpReadData(req, buf, sizeof(buf), &got) && got) out.append(buf, got);
+namespace {
+
+constexpr char kMasterUrl[] = "https://api.open.mp/servers";
+constexpr char kUserAgent[] = "Mozilla/5.0 (compatible; SA:MP v0.3.DL)";
+
+bool sameProxy(const QNetworkProxy& a, const QNetworkProxy& b)
+{
+    return a.type() == b.type() && a.hostName() == b.hostName()
+           && a.port() == b.port() && a.user() == b.user();
+}
+
+QNetworkProxy systemProxyForMaster()
+{
+    const QList<QNetworkProxy> proxies = QNetworkProxyFactory::systemProxyForQuery(
+        QNetworkProxyQuery(QUrl(QString::fromLatin1(kMasterUrl))));
+    for (const QNetworkProxy& proxy : proxies) {
+        if (proxy.type() != QNetworkProxy::NoProxy)
+            return proxy;
+    }
+    return QNetworkProxy(QNetworkProxy::NoProxy);
+}
+
+QNetworkProxy proxyFromString(const QString& value)
+{
+    const QString text = value.trimmed();
+    if (text.isEmpty())
+        return QNetworkProxy(QNetworkProxy::NoProxy);
+
+    const QString normalized = text.contains(QStringLiteral("://"))
+                                   ? text
+                                   : QStringLiteral("http://") + text;
+    const QUrl url(normalized);
+    if (!url.isValid() || url.host().isEmpty())
+        return QNetworkProxy(QNetworkProxy::NoProxy);
+
+    QNetworkProxy proxy;
+    const QString scheme = url.scheme().toLower();
+    if (scheme == QStringLiteral("socks5") || scheme == QStringLiteral("socks5h"))
+        proxy.setType(QNetworkProxy::Socks5Proxy);
+    else
+        proxy.setType(QNetworkProxy::HttpProxy);
+    proxy.setHostName(url.host());
+    proxy.setPort(quint16(url.port(proxy.type() == QNetworkProxy::Socks5Proxy ? 1080 : 8080)));
+    if (!url.userName().isEmpty())
+        proxy.setUser(url.userName());
+    if (!url.password().isEmpty())
+        proxy.setPassword(url.password());
+    return proxy;
+}
+
+QVector<ServerInfo> parseMasterList(const QByteArray& payload, bool hostedOnly, bool* ok)
+{
+    QVector<ServerInfo> servers;
+    QJsonParseError error{};
+    const QJsonDocument document = QJsonDocument::fromJson(payload, &error);
+    if (error.error != QJsonParseError::NoError) {
+        *ok = false;
+        return servers;
+    }
+
+    QJsonArray entries;
+    if (document.isArray()) {
+        entries = document.array();
+    } else if (document.isObject()) {
+        entries = document.object().value(QStringLiteral("servers")).toArray();
+    } else {
+        *ok = false;
+        return servers;
+    }
+
+    for (const QJsonValue& entry : entries) {
+        if (!entry.isObject())
+            continue;
+        const QJsonObject object = entry.toObject();
+        const QString ip = object.value(QStringLiteral("ip")).toString().trimmed();
+        if (ip.isEmpty())
+            continue;
+
+        const QJsonValue premium = object.value(QStringLiteral("pr"));
+        const bool hosted = premium.isBool()
+                                ? premium.toBool()
+                                : premium.toString().trimmed().compare(QStringLiteral("true"), Qt::CaseInsensitive) == 0;
+        if (hostedOnly && !hosted)
+            continue;
+
+        ServerInfo server;
+        const int colon = ip.lastIndexOf(QLatin1Char(':'));
+        if (colon >= 0) {
+            server.address = ip.left(colon);
+            bool portOk = false;
+            const int port = ip.mid(colon + 1).toInt(&portOk);
+            server.port = portOk && port > 0 && port <= 65535 ? port : kDefaultPort;
+        } else {
+            server.address = ip;
+            server.port = kDefaultPort;
+        }
+        if (server.address.isEmpty())
+            continue;
+        server.tag = quint16(server.port);
+        server.ping = kUnknownPing;
+
+        // The current open.mp API already returns the browsable information,
+        // so the list is usable immediately instead of waiting for a UDP query
+        // per server.  The periodic queries still refresh it with live data.
+        const QString hostName = object.value(QStringLiteral("hn")).toString().trimmed();
+        server.hostName = hostName.isEmpty()
+                              ? QStringLiteral("(Retrieving info...) ") + ip
+                              : hostName;
+        server.players = qBound(0, object.value(QStringLiteral("pc")).toInt(), 1000000);
+        server.maxPlayers = qBound(0, object.value(QStringLiteral("pm")).toInt(), 1000000);
+        if (server.maxPlayers > 0 && server.players > server.maxPlayers)
+            server.players = server.maxPlayers;
+
+        const QString mode = object.value(QStringLiteral("gm")).toString().trimmed();
+        server.mode = mode.isEmpty() ? QStringLiteral("-") : mode;
+        const QString language = object.value(QStringLiteral("la")).toString().trimmed();
+        server.map = language.isEmpty() ? QStringLiteral("-") : language;
+
+        const QJsonValue passworded = object.value(QStringLiteral("pa"));
+        server.passworded = passworded.isBool()
+                                ? passworded.toBool()
+                                : passworded.toString().trimmed().compare(QStringLiteral("true"),
+                                                                          Qt::CaseInsensitive) == 0;
+
+        servers.append(server);
+    }
+
+    *ok = true;
+    return servers;
+}
+
+} // namespace
+
+MasterClient::MasterClient(QObject* parent)
+    : QObject(parent)
+{
+}
+
+void MasterClient::fetch(const QString& proxy, bool useSystemProxy, bool hostedOnly)
+{
+    if (m_reply)
+        return;
+
+    m_hostedOnly = hostedOnly;
+    m_lastError.clear();
+    m_candidates.clear();
+    m_attempt = 0;
+
+    const QString customProxy = proxy.trimmed();
+    if (!customProxy.isEmpty()) {
+        const QNetworkProxy parsed = proxyFromString(customProxy);
+        if (parsed.type() == QNetworkProxy::NoProxy) {
+            m_lastError = tr("The configured download proxy is invalid. "
+                             "Check Settings \u2192 Download Proxy.");
+            emit finished(false, {});
+            return;
+        }
+        m_candidates.append(parsed);
+    } else {
+        const QNetworkProxy systemProxy = systemProxyForMaster();
+        const bool hasSystemProxy = systemProxy.type() != QNetworkProxy::NoProxy;
+        if (useSystemProxy) {
+            // Prefer the system proxy, but still try a direct connection if the
+            // proxy is unusable.
+            if (hasSystemProxy)
+                m_candidates.append(systemProxy);
+            m_candidates.append(QNetworkProxy(QNetworkProxy::NoProxy));
+        } else {
+            // Try direct first (e.g. through a TUN interface).  Many setups
+            // cannot reach api.open.mp directly, so automatically fall back to
+            // the system proxy instead of leaving the Internet tab empty.
+            m_candidates.append(QNetworkProxy(QNetworkProxy::NoProxy));
+            if (hasSystemProxy)
+                m_candidates.append(systemProxy);
         }
     }
-    if (req) WinHttpCloseHandle(req);
-    if (con) WinHttpCloseHandle(con);
-    WinHttpCloseHandle(ses);
-    return ok;
-}
 
-static void PutUtf8(string& s, unsigned cp) {
-    if (cp < 0x80) s += (char)cp;
-    else if (cp < 0x800) { s += (char)(0xC0 | cp >> 6); s += (char)(0x80 | (cp & 0x3F)); }
-    else if (cp < 0x10000) { s += (char)(0xE0 | cp >> 12); s += (char)(0x80 | (cp >> 6 & 0x3F)); s += (char)(0x80 | (cp & 0x3F)); }
-    else { s += (char)(0xF0 | cp >> 18); s += (char)(0x80 | (cp >> 12 & 0x3F)); s += (char)(0x80 | (cp >> 6 & 0x3F)); s += (char)(0x80 | (cp & 0x3F)); }
-}
-
-std::vector<ServerInfo> ParseMasterList(const string& json, bool hostedOnly) {
-    std::vector<ServerInfo> out;
-    size_t i = 0, n = json.size();
-    auto ws = [&] { while (i < n && (unsigned char)json[i] <= ' ') i++; };
-    auto hex4 = [&](size_t p) -> unsigned {
-        unsigned v = 0;
-        for (size_t k = p; k < p + 4 && k < n; k++) {
-            char c = json[k];
-            v = v * 16 + (c >= '0' && c <= '9' ? c - '0' : (c | 32) >= 'a' && (c | 32) <= 'f' ? (c | 32) - 'a' + 10 : 0);
-        }
-        return v;
-    };
-    auto str = [&](string& v) {
-        v.clear();
-        for (i++; i < n && json[i] != '"'; i++) {
-            char c = json[i];
-            if (c != '\\' || i + 1 >= n) { v += c; continue; }
-            c = json[++i];
-            switch (c) {
-            case 'n': v += '\n'; break;
-            case 't': v += '\t'; break;
-            case 'r': v += '\r'; break;
-            case 'b': v += '\b'; break;
-            case 'f': v += '\f'; break;
-            case 'u': {
-                unsigned cp = hex4(i + 1);
-                i += 4;
-                if (cp >= 0xD800 && cp < 0xDC00 && i + 6 < n && json[i + 1] == '\\' && json[i + 2] == 'u') {
-                    unsigned lo = hex4(i + 3);
-                    if (lo >= 0xDC00 && lo < 0xE000) { cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00); i += 6; }
-                }
-                PutUtf8(v, cp);
+    QVector<QNetworkProxy> unique;
+    for (const QNetworkProxy& candidate : m_candidates) {
+        bool duplicate = false;
+        for (const QNetworkProxy& existing : unique) {
+            if (sameProxy(existing, candidate)) {
+                duplicate = true;
                 break;
             }
-            default: v += c;
-            }
         }
-        i++;
-    };
-    auto skip = [&] {
-        int depth = 0;
-        for (; i < n; i++) {
-            char c = json[i];
-            if (c == '"') { string t; str(t); i--; continue; }
-            if (c == '{' || c == '[') depth++;
-            else if (c == '}' || c == ']') { if (depth == 0) return; depth--; }
-            else if (c == ',' && depth == 0) return;
-        }
-    };
-
-    ws();
-    if (i >= n || json[i] != '[') return out;
-    i++;
-    while (true) {
-        ws();
-        if (i >= n || json[i] != '{') break;
-        i++;
-        string ip, pr, key;
-        while (true) {
-            ws();
-            if (i >= n || json[i] != '"') break;
-            str(key);
-            ws();
-            if (i >= n || json[i] != ':') break;
-            i++;
-            ws();
-            size_t v0 = i;
-            if (key == "ip" && i < n && json[i] == '"') str(ip);
-            else skip();
-            if (key == "pr") pr = Trim(json.substr(v0, i - v0));
-            ws();
-            if (i < n && json[i] == ',') { i++; continue; }
-            break;
-        }
-        if (i < n && json[i] == '}') i++;
-
-        ip = Trim(ip);
-        if (!ip.empty() && (!hostedOnly || pr == "true")) {
-            ServerInfo s;
-            size_t c = ip.find(':');
-            s.Address = c == string::npos ? ip : ip.substr(0, c);
-            s.Port = c == string::npos ? 7777 : StrToIntDef(ip.substr(c + 1, 5), 7777);
-            s.Tag = (WORD)s.Port;
-            s.Ping = 9999;
-            s.HostName = "(Retrieving info...) " + ip;
-            out.push_back(std::move(s));
-        }
-        ws();
-        if (i < n && json[i] == ',') { i++; continue; }
-        break;
+        if (!duplicate)
+            unique.append(candidate);
     }
-    return out;
+    m_candidates = unique;
+
+    startAttempt();
 }
 
-void MasterServerUpdateClick() {
-    FormCtx pc;
-    HWND popup = MakeForm(&pc, "Master Server Update", 300, 103, false, true);
-    Lbl(popup, "Please Wait", 0, 24, 300, 13, fArial11B, DT_CENTER);
-    Lbl(popup, "Retrieving list from master server...", 0, 56, 300, 13, fArial11B, DT_CENTER);
-    ShowWindow(popup, SW_SHOW);
-    UpdateWindow(popup);
-    EnableWindow(g_hMain, FALSE);
+void MasterClient::startAttempt()
+{
+    if (m_attempt < 0 || m_attempt >= m_candidates.size()) {
+        emit finished(false, {});
+        return;
+    }
 
-    string json;
-    std::vector<ServerInfo> list;
-    bool ok = HttpsGet(MASTER_HOST, MASTER_PATH, json);
-    if (ok) list = ParseMasterList(json, MasterFile == 2);
+    const QNetworkProxy proxy = m_candidates.at(m_attempt);
+    m_manager.setProxy(proxy);
+    if (proxy.type() == QNetworkProxy::NoProxy) {
+        emit statusChanged(tr("Connecting to the master server directly..."));
+    } else {
+        emit statusChanged(tr("Connecting to the master server via proxy %1:%2...")
+                               .arg(proxy.hostName())
+                               .arg(proxy.port()));
+    }
 
-    ClearLists();
-    Servers.clear();
-    KillTimer(g_hMain, T_QUEUE);
-    KillTimer(g_hMain, T_LIST);
+    QNetworkRequest request(QUrl(QString::fromLatin1(kMasterUrl)));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QString::fromLatin1(kUserAgent));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::NoLessSafeRedirectPolicy);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+    // The timeout covers the whole transfer, and the list is hundreds of
+    // kilobytes, so a short one empties the Internet tab on a slow link.  The
+    // direct attempt still fails faster than the proxy one.
+    request.setTransferTimeout(proxy.type() == QNetworkProxy::NoProxy ? 30000 : 60000);
+#endif
 
-    EnableWindow(g_hMain, TRUE);
-    DestroyWindow(popup);
-    SetActiveWindow(g_hMain);
+    m_reply = m_manager.get(request);
+    connect(m_reply, &QNetworkReply::finished, this, &MasterClient::onReplyFinished);
+}
 
-    QueryQueue.clear();
-    Servers = std::move(list);
-    for (auto& s : Servers) QueryQueue.push_back(QueryKey(s));
-    SetTimer(g_hMain, T_QUEUE, 100, nullptr);
-    SetTimer(g_hMain, T_LIST, 200, nullptr);
-    g_badHosts.clear();
+void MasterClient::onReplyFinished()
+{
+    QNetworkReply* reply = m_reply;
+    m_reply = nullptr;
+    if (!reply)
+        return;
+
+    bool ok = reply->error() == QNetworkReply::NoError;
+    QByteArray payload;
+    QString attemptError;
+
+    if (ok) {
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status != 200) {
+            ok = false;
+            attemptError = tr("HTTP status %1").arg(status);
+        } else {
+            payload = reply->readAll();
+        }
+    } else {
+        attemptError = reply->errorString();
+    }
+
+    QVector<ServerInfo> servers;
+    if (ok) {
+        servers = parseMasterList(payload, m_hostedOnly, &ok);
+        if (!ok)
+            attemptError = tr("The master server returned an invalid server list.");
+    }
+
+    reply->deleteLater();
+
+    if (ok) {
+        emit finished(true, servers);
+        return;
+    }
+
+    if (!attemptError.isEmpty()) {
+        if (!m_lastError.isEmpty())
+            m_lastError += QLatin1Char('\n');
+        m_lastError += attemptError;
+    }
+
+    ++m_attempt;
+    if (m_attempt < m_candidates.size()) {
+        const QNetworkProxy next = m_candidates.at(m_attempt);
+        if (next.type() == QNetworkProxy::NoProxy) {
+            emit statusChanged(tr("Master server unreachable, retrying directly..."));
+        } else {
+            emit statusChanged(tr("Master server unreachable, retrying via proxy %1:%2...")
+                                   .arg(next.hostName())
+                                   .arg(next.port()));
+        }
+        startAttempt();
+        return;
+    }
+
+    emit finished(false, servers);
 }

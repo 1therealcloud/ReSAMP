@@ -1,173 +1,355 @@
-#include "exgui.h"
+#include "query.h"
 
-void QueryServerInfo(const string& server, bool bPing, bool bInfo, bool bPlayers, bool bRules) {
-    string host;
-    int port;
-    WORD tag = 0;
-    size_t col = server.find(':');
-    if (col != string::npos) {
-        host = server.substr(0, col);
-        size_t hash = server.find('#');
-        if (hash != string::npos && hash > col) {
-            port = StrToIntDef(server.substr(col + 1, hash - col - 1), 7777);
-            tag = (WORD)StrToIntDef(server.substr(hash + 1), 0);
-        } else {
-            port = StrToIntDef(server.substr(col + 1), 7777);
+#include <QHostAddress>
+#include <QHostInfo>
+#include <QNetworkDatagram>
+#include <QNetworkProxy>
+
+#include "util.h"
+
+namespace {
+
+constexpr int kGtaSaPort = 7777;
+constexpr int kMaxPlayers = 1000;
+constexpr int kMaxPlayerList = 100;
+constexpr int kMaxRules = 30;
+
+quint16 readLE16(const QByteArray& data, int offset)
+{
+    return quint16(quint8(data[offset])) | (quint16(quint8(data[offset + 1])) << 8);
+}
+
+quint32 readLE32(const QByteArray& data, int offset)
+{
+    return quint32(quint8(data[offset]))
+         | (quint32(quint8(data[offset + 1])) << 8)
+         | (quint32(quint8(data[offset + 2])) << 16)
+         | (quint32(quint8(data[offset + 3])) << 24);
+}
+
+bool readString(const QByteArray& data, int& pos, QString& value)
+{
+    if (pos + 4 > data.size())
+        return false;
+    const quint32 length = readLE32(data, pos);
+    pos += 4;
+    if (length > quint32(data.size() - pos))
+        return false;
+    value = util::decodeBytes(data.mid(pos, int(length)));
+    pos += int(length);
+    return true;
+}
+
+void appendLE16(QByteArray& out, quint16 value)
+{
+    out.append(char(value & 0xFF));
+    out.append(char((value >> 8) & 0xFF));
+}
+
+void appendLE32(QByteArray& out, quint32 value)
+{
+    out.append(char(value & 0xFF));
+    out.append(char((value >> 8) & 0xFF));
+    out.append(char((value >> 16) & 0xFF));
+    out.append(char((value >> 24) & 0xFF));
+}
+
+} // namespace
+
+QueryClient::QueryClient(QObject* parent)
+    : QObject(parent)
+{
+    m_clock.start();
+    // Server queries are raw UDP and must never be routed through an HTTP/SOCKS
+    // proxy; the operating system picks the interface (including TUN devices).
+    m_socket.setProxy(QNetworkProxy(QNetworkProxy::NoProxy));
+    // The explicit construction disambiguates the overload in Qt 5.15, where
+    // QHostAddress::AnyIPv4 converts to both QHostAddress and quint16.
+    if (!m_socket.bind(QHostAddress(QHostAddress::AnyIPv4), 0))
+        m_socket.bind(QHostAddress(QHostAddress::Any), 0);
+    connect(&m_socket, &QUdpSocket::readyRead, this, &QueryClient::onReadyRead);
+}
+
+QueryClient::~QueryClient() = default;
+
+void QueryClient::query(const QString& host, int port, quint16 tag,
+                        bool ping, bool info, bool players, bool rules)
+{
+    PendingRequest request;
+    request.port = port > 0 && port <= 65535 ? port : kGtaSaPort;
+    request.tag = tag != 0 ? tag : quint16(request.port);
+    request.ping = ping;
+    request.info = info;
+    request.players = players;
+    request.rules = rules;
+
+    const QString trimmed = host.trimmed();
+    if (trimmed.isEmpty())
+        return;
+
+    QHostAddress address;
+    if (address.setAddress(trimmed) && address.protocol() == QAbstractSocket::IPv4Protocol) {
+        const QString ip = address.toString();
+        m_resolved.insert(trimmed, ip);
+        send(ip, request);
+        return;
+    }
+
+    const auto cached = m_resolved.constFind(trimmed);
+    if (cached != m_resolved.constEnd()) {
+        if (!cached.value().isEmpty())
+            send(cached.value(), request);
+        return;
+    }
+
+    m_waiting[trimmed].append(request);
+    lookup(trimmed);
+}
+
+void QueryClient::query(const QueryTarget& target, bool ping, bool info, bool players, bool rules)
+{
+    query(target.host, target.port, target.tag, ping, info, players, rules);
+}
+
+void QueryClient::lookup(const QString& host)
+{
+    if (m_lookups.contains(host))
+        return;
+    m_lookups.insert(host);
+    QHostInfo::lookupHost(host, this, [this, host](const QHostInfo& info) {
+        m_lookups.remove(host);
+        QString ip;
+        if (info.error() == QHostInfo::NoError) {
+            const auto addresses = info.addresses();
+            for (const QHostAddress& address : addresses) {
+                if (address.protocol() == QAbstractSocket::IPv4Protocol) {
+                    ip = address.toString();
+                    break;
+                }
+            }
         }
-    } else {
-        host = server;
-        port = 7777;
-    }
-    if (tag == 0) tag = (WORD)port;
+        m_resolved.insert(host, ip);
+        const QVector<PendingRequest> pending = m_waiting.take(host);
+        if (ip.isEmpty())
+            return;
+        for (const PendingRequest& request : pending)
+            send(ip, request);
+    });
+}
 
-    host = GetIPFromHost(host);
-    if (host.size() < 7 || host.size() > 15) return;
-    unsigned long addr = inet_addr(host.c_str());
-    if (addr == INADDR_NONE) return;
+void QueryClient::send(const QString& ip, const PendingRequest& request)
+{
+    QHostAddress address;
+    if (!address.setAddress(ip) || address.protocol() != QAbstractSocket::IPv4Protocol)
+        return;
 
-    unsigned char buf[15];
-    memcpy(buf, "SAMP", 4);
-    memcpy(buf + 4, &addr, 4);
-    memcpy(buf + 8, &tag, 2);
+    QByteArray packet("SAMP", 4);
+    const quint32 ipv4 = address.toIPv4Address();
+    packet.append(char((ipv4 >> 24) & 0xFF));
+    packet.append(char((ipv4 >> 16) & 0xFF));
+    packet.append(char((ipv4 >> 8) & 0xFF));
+    packet.append(char(ipv4 & 0xFF));
+    appendLE16(packet, request.tag);
 
-    sockaddr_in to = {};
-    to.sin_family = AF_INET;
-    to.sin_port = htons((u_short)port);
-    to.sin_addr.s_addr = addr;
+    const auto dispatch = [&](char opcode, const QByteArray& extra) {
+        QByteArray body = packet;
+        body.append(opcode);
+        body.append(extra);
+        m_socket.writeDatagram(body, address, quint16(request.port));
+    };
 
-    if (bInfo) {
-        buf[10] = 'i';
-        sendto(QuerySocket, (const char*)buf, 11, 0, (sockaddr*)&to, sizeof(to));
+    if (request.info)
+        dispatch('i', QByteArray());
+    if (request.ping) {
+        QByteArray extra;
+        appendLE32(extra, quint32(m_clock.elapsed()));
+        dispatch('p', extra);
     }
-    if (bPing) {
-        buf[10] = 'p';
-        DWORD ticks = timeGetTime();
-        memcpy(buf + 11, &ticks, 4);
-        sendto(QuerySocket, (const char*)buf, 15, 0, (sockaddr*)&to, sizeof(to));
-    }
-    if (bPlayers) {
-        buf[10] = 'c';
-        sendto(QuerySocket, (const char*)buf, 11, 0, (sockaddr*)&to, sizeof(to));
-    }
-    if (bRules) {
-        buf[10] = 'r';
-        sendto(QuerySocket, (const char*)buf, 11, 0, (sockaddr*)&to, sizeof(to));
+    if (request.players)
+        dispatch('c', QByteArray());
+    if (request.rules)
+        dispatch('r', QByteArray());
+}
+
+void QueryClient::onReadyRead()
+{
+    while (m_socket.hasPendingDatagrams()) {
+        const QNetworkDatagram datagram = m_socket.receiveDatagram();
+        if (!datagram.isValid())
+            break;
+        processDatagram(datagram.data(), datagram.senderAddress().toString(), datagram.senderPort());
     }
 }
 
-template <class T> static T Rd(const unsigned char* b, int pos) { T v; memcpy(&v, b + pos, sizeof(T)); return v; }
+void QueryClient::processDatagram(const QByteArray& data, const QString& ip, quint16 sourcePort)
+{
+    if (data.size() < 11 || data.left(4) != QByteArrayLiteral("SAMP"))
+        return;
 
-void QueryServerInfoParse(const string& srcIP, WORD srcPort, const unsigned char* buf, int len) {
-    if (len < 11 || memcmp(buf, "SAMP", 4) != 0) return;
-    string strIP = IntToStr(buf[4]) + "." + IntToStr(buf[5]) + "." + IntToStr(buf[6]) + "." + IntToStr(buf[7]);
-    WORD port = Rd<WORD>(buf, 8);
-    if (srcIP != strIP) return;
+    const QString embeddedIp = QStringLiteral("%1.%2.%3.%4")
+                                   .arg(quint8(data[4]))
+                                   .arg(quint8(data[5]))
+                                   .arg(quint8(data[6]))
+                                   .arg(quint8(data[7]));
+    if (embeddedIp != ip)
+        return;
 
-    int idx = -1;
-    for (int i = 0; i < (int)Servers.size(); i++) {
-        ServerInfo& s = Servers[i];
-        if (s.DottedAddress.empty() && !s.HasAddress) {
-            s.DottedAddress = GetIPFromHost(s.Address);
-            s.HasAddress = true;
-        }
-        if ((s.Address == srcIP || s.DottedAddress == srcIP) && s.Port == srcPort) { idx = i; break; }
+    const quint16 tag = readLE16(data, 8);
+    int pos = 11;
+
+    switch (data.at(10)) {
+    case 'p': {
+        if (data.size() != 15)
+            return;
+        const quint32 stamp = readLE32(data, 11);
+        const quint32 now = quint32(m_clock.elapsed());
+        QueryResult result;
+        result.kind = QueryResult::PingKind;
+        result.ip = ip;
+        result.sourcePort = sourcePort;
+        result.tag = tag;
+        result.ping = int(now - stamp); // unsigned subtraction is wrap safe
+        emit this->result(result);
+        return;
     }
-    if (idx == -1) return;
-    ServerInfo& s = Servers[idx];
-    if (s.Tag != 0 && s.Tag != port) return;
-
-    bool rsServers = false, rsPlayers = false, rsRules = false;
-    int p = 11;
-    switch (buf[10]) {
-    case 'p':
-        if (len == 15) {
-            s.Ping = (int)(timeGetTime() - Rd<DWORD>(buf, 11));
-            if (SelIdx() == idx) {
-                double v = std::max(1, s.Ping);
-                g_ping.push_back(v);
-                if (g_ping.size() > 61) g_ping.pop_front();
-                double mx = 0;
-                for (double d : g_ping) mx = std::max(mx, d);
-                g_pingMax = mx / 2 * 3;
-                InvalidateRect(hChart, nullptr, FALSE);
-            }
-            rsServers = true;
-        }
-        break;
-
     case 'i': {
-        s.Passworded = buf[p] != 0; p += 1;
-        WORD w = std::min<WORD>(Rd<WORD>(buf, p), 1000); p += 2;
-        s.Players = w;
-        w = std::min<WORD>(Rd<WORD>(buf, p), 1000); p += 2;
-        s.MaxPlayers = w;
-        if (s.Players > s.MaxPlayers) s.Players = s.MaxPlayers;
-        s.HostName = s.Mode = s.Map = "-";
-        DWORD n = Rd<DWORD>(buf, p);
-        if (n > 0 && n < 64) {
-            p += 4; s.HostName.assign((const char*)buf + p, n); p += n;
-            n = Rd<DWORD>(buf, p);
-            if (n > 0 && n < 40) {
-                p += 4; s.Mode.assign((const char*)buf + p, n); p += n;
-                n = Rd<DWORD>(buf, p);
-                if (n > 0 && n < 40) { p += 4; s.Map.assign((const char*)buf + p, n); }
-            }
-        }
-        rsServers = true;
-        QueryServerInfo(QueryKey(s), true, false, false, false);
-        break;
-    }
+        if (pos >= data.size())
+            return;
+        QueryResult result;
+        result.kind = QueryResult::InfoKind;
+        result.ip = ip;
+        result.sourcePort = sourcePort;
+        result.tag = tag;
+        result.passworded = quint8(data[pos]) != 0;
+        ++pos;
+        if (pos + 2 > data.size())
+            return;
+        result.players = readLE16(data, pos);
+        pos += 2;
+        if (pos + 2 > data.size())
+            return;
+        result.maxPlayers = readLE16(data, pos);
+        pos += 2;
+        result.players = qMin(result.players, kMaxPlayers);
+        result.maxPlayers = qMin(result.maxPlayers, kMaxPlayers);
+        if (result.players > result.maxPlayers)
+            result.players = result.maxPlayers;
 
+        result.hostName = QStringLiteral("-");
+        result.mode = QStringLiteral("-");
+        result.map = QStringLiteral("-");
+
+        QString value;
+        if (readString(data, pos, value) && !value.isEmpty() && value.size() < 64)
+            result.hostName = value;
+        if (readString(data, pos, value) && !value.isEmpty() && value.size() < 40)
+            result.mode = value;
+        if (readString(data, pos, value) && !value.isEmpty() && value.size() < 40)
+            result.map = value;
+
+        emit this->result(result);
+        return;
+    }
     case 'c': {
-        WORD n = std::min<WORD>(Rd<WORD>(buf, p), 100); p += 2;
-        s.Players = n;
-        s.aPlayers.assign(n, PlayerInfo());
-        for (int i = 0; i < n; i++) {
-            unsigned char l = buf[p]; p += 1;
-            if (p > len) break;
-            s.aPlayers[i].Name.assign((const char*)buf + p, l); p += l;
-            if (p > len) break;
-            int sc = Rd<int>(buf, p);
-            s.aPlayers[i].Score = std::min(std::max(sc, 0), 1000000);
-            p += 4;
-            if (p > len) break;
+        if (pos + 2 > data.size())
+            return;
+        int count = readLE16(data, pos);
+        pos += 2;
+        count = qMin(count, kMaxPlayerList);
+        QueryResult result;
+        result.kind = QueryResult::PlayersKind;
+        result.ip = ip;
+        result.sourcePort = sourcePort;
+        result.tag = tag;
+        result.playerList.reserve(count);
+        for (int i = 0; i < count; ++i) {
+            if (pos >= data.size())
+                break;
+            const int length = quint8(data[pos]);
+            ++pos;
+            if (pos + length + 4 > data.size())
+                break;
+            PlayerInfo player;
+            player.name = util::decodeBytes(data.mid(pos, length));
+            pos += length;
+            const int score = int(readLE32(data, pos));
+            pos += 4;
+            player.score = qMin(qMax(score, 0), 1000000);
+            result.playerList.append(player);
         }
-        rsPlayers = true;
-        break;
+        result.players = int(result.playerList.size());
+        emit this->result(result);
+        return;
     }
-
     case 'r': {
-        WORD n = std::min<WORD>(Rd<WORD>(buf, p), 30); p += 2;
-        s.aRules.assign(n, RuleInfo());
-        for (int i = 0; i < n; i++) {
-            if (p > len) break;
-            unsigned char l = buf[p]; p += 1;
-            if (p > len) break;
-            s.aRules[i].Rule.assign((const char*)buf + p, l); p += l;
-            if (p > len) break;
-            l = buf[p]; p += 1;
-            if (p > len) break;
-            s.aRules[i].Value.assign((const char*)buf + p, l); p += l;
+        if (pos + 2 > data.size())
+            return;
+        int count = readLE16(data, pos);
+        pos += 2;
+        count = qMin(count, kMaxRules);
+        QueryResult result;
+        result.kind = QueryResult::RulesKind;
+        result.ip = ip;
+        result.sourcePort = sourcePort;
+        result.tag = tag;
+        result.ruleList.reserve(count);
+        for (int i = 0; i < count; ++i) {
+            // Rules use a single length byte per string, unlike the server info
+            // packet which uses a 32-bit length.
+            if (pos >= data.size())
+                break;
+            const int ruleLength = quint8(data[pos]);
+            ++pos;
+            if (pos + ruleLength >= data.size())
+                break;
+            RuleInfo rule;
+            rule.rule = util::decodeBytes(data.mid(pos, ruleLength));
+            pos += ruleLength;
+            const int valueLength = quint8(data[pos]);
+            ++pos;
+            if (pos + valueLength > data.size())
+                break;
+            rule.value = util::decodeBytes(data.mid(pos, valueLength));
+            pos += valueLength;
+            result.ruleList.append(rule);
         }
-        rsRules = true;
-        break;
+        emit this->result(result);
+        return;
     }
+    default:
+        return;
     }
-
-    if (QueryQueue.empty()) UpdateServers();
-    if (rsServers) InvalidateRect(hLbServers, nullptr, FALSE);
-    if (rsPlayers) InvalidateRect(hLbPlayers, nullptr, FALSE);
-    if (rsRules) InvalidateRect(hLbRules, nullptr, FALSE);
 }
 
-void OnRecv() {
-    static unsigned char buf[65536 + 4096];
-    while (true) {
-        sockaddr_in from = {};
-        int fl = sizeof(from);
-        int n = recvfrom(QuerySocket, (char*)buf, 65536, 0, (sockaddr*)&from, &fl);
-        if (n <= 0) break;
-        memset(buf + n, 0, 4096);
-        QueryServerInfoParse(inet_ntoa(from.sin_addr), ntohs(from.sin_port), buf, n);
-    }
+QString QueryClient::resolvedIp(const QString& host) const
+{
+    const QString trimmed = host.trimmed();
+    QHostAddress address;
+    if (address.setAddress(trimmed) && address.protocol() == QAbstractSocket::IPv4Protocol)
+        return address.toString();
+    const auto it = m_resolved.constFind(trimmed);
+    if (it != m_resolved.constEnd())
+        return it.value();
+    return trimmed;
+}
+
+QString QueryClient::resolveSync(const QString& host)
+{
+    const QString trimmed = host.trimmed();
+    QHostAddress address;
+    if (address.setAddress(trimmed) && address.protocol() == QAbstractSocket::IPv4Protocol)
+        return address.toString();
+    const auto it = m_resolved.constFind(trimmed);
+    if (it != m_resolved.constEnd() && !it.value().isEmpty())
+        return it.value();
+    const QString ip = util::resolveHost(trimmed);
+    m_resolved.insert(trimmed, ip);
+    return ip;
+}
+
+void QueryClient::clearCache()
+{
+    m_resolved.clear();
+    m_waiting.clear();
+    m_lookups.clear();
 }
