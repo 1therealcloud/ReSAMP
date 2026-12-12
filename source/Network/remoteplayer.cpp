@@ -486,11 +486,26 @@ void CRemotePlayer::UpdateTrainDriverMatrixAndSpeed(CVector* vecPos, CVector* ve
     if (!m_pCurrentVehicle)
         return;
     CVector vecCur = m_pCurrentVehicle->GetPosition();
-    if (fabsf(vecPos->x - vecCur.x) > 10.0f || fabsf(vecPos->y - vecCur.y) > 10.0f)
+    bool bMoved = fabsf(vecPos->x - vecCur.x) > 10.0f || fabsf(vecPos->y - vecCur.y) > 10.0f;
+    if (bMoved)
         CTrain::SetNewTrainPosition((CTrain*)m_pCurrentVehicle, *vecPos); // sa-mp: moved along its track
     m_pCurrentVehicle->SetMoveSpeed(*vecMoveSpeed);
     if (fSpeed >= -100.0f && fSpeed <= 100.0f && m_pCurrentVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN)
-        ((CTrain*)m_pCurrentVehicle)->LinearSpeed = fSpeed;
+    {
+        CTrain* pTrain = (CTrain*)m_pCurrentVehicle;
+        // nudge the speed by 6% of the error along the track, the track position runs against the front
+        // when the train runs backwards
+        float fError = 0.0f;
+        if (!bMoved)
+        {
+            fError = DotProduct(*vecPos - vecCur, pTrain->GetForward());
+            if (!pTrain->m_nTrainFlags.bDirection)
+                fError = -fError;
+            if (fabsf(fError) <= 0.05f)
+                fError = 0.0f;
+        }
+        pTrain->LinearSpeed = fSpeed + fError * 0.06f;
+    }
 }
 
 // siren, landing gear, hydra nozzles, bike lean, health and trailer detach from the driver sync
