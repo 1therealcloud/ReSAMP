@@ -614,6 +614,14 @@ void CAEAudioMixer::SetReverb(const tAEReverb& reverb)
     alAuxiliaryEffectSlotf(m_nEchoSlot, AL_EFFECTSLOT_GAIN, m_bMuted ? 0.0f : m_fEchoGain);
 }
 
+void CAEAudioMixer::SetSourceSends(uint32 source, uint32 filter)
+{
+    if (!m_nReverbSlot)
+        return;
+    alSource3i(source, AL_AUXILIARY_SEND_FILTER, m_nReverbSlot, 0, filter);
+    alSource3i(source, AL_AUXILIARY_SEND_FILTER, m_nEchoSlot, 1, AL_FILTER_NULL);
+}
+
 // the game's underwater room level, -12 db
 void CAEAudioMixer::SetUnderwaterReverb()
 {

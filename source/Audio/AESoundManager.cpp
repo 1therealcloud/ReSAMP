@@ -581,16 +581,16 @@ static bool IsPathClear(const CVector& from, const CVector& to)
     return CWorld::GetIsLineOfSightClear(from, to, true, false, false, true, false, true, false);
 }
 
-// buildings and objects but the sound's own, glass and fences let it through. 0 for a clear line, 1 for no way
-static float GetOcclusion(CAESound* pSound)
+// buildings and objects but the sound's own, glass and fences let it through
+float CAESoundManager::GetOcclusion(const CVector& position, CEntity* pIgnoreEntity)
 {
     CVector camPos = TheCamera.GetPosition();
-    CVector toSound = *pSound->GetpPosition() - camPos;
+    CVector toSound = position - camPos;
     float distance = toSound.Magnitude();
     if (distance < OCCLUSION_MIN_DISTANCE)
         return 0.0f;
     CVector soundPos = camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance);
-    CWorld::pIgnoreEntity = pSound->GetpPhysicalEntity();
+    CWorld::pIgnoreEntity = pIgnoreEntity;
     float occlusion = 1.0f;
     if (IsPathClear(camPos, soundPos))
         occlusion = 0.0f;
@@ -616,6 +616,30 @@ static float GetOcclusion(CAESound* pSound)
     return occlusion;
 }
 
+void CAESoundManager::GetFilter(float distance, bool bLoud, float occlusion, float* pGain, float* pGainLF, float* pGainHF, float* pSendGain)
+{
+    float gain = 1.0f, gainLF = 1.0f;
+    float gainHF = powf(AIR_ABSORPTION_GAIN_HF, distance);
+    *pSendGain = REVERB_SEND_NEAR + (1.0f - REVERB_SEND_NEAR) * DistanceFactor(distance, REVERB_SEND_NEAR_DISTANCE, REVERB_SEND_FAR_DISTANCE);
+    if (CExtraSettings::Get(EXTRA_SETTING_REVERB))
+        gain = 1.0f + (DIRECT_FAR_GAIN - 1.0f) * DistanceFactor(distance, DIRECT_FAR_START, DIRECT_FAR_END);
+    if (bLoud)
+        gainLF = 1.0f + (FAR_LOUD_GAIN_LF - 1.0f) * DistanceFactor(distance, FAR_LOUD_START, FAR_LOUD_END);
+    if (CExtraSettings::Get(EXTRA_SETTING_OCCLUSION))
+    {
+        gain *= 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
+        gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
+        if (CWeather::UnderWaterness >= 0.5f)
+        {
+            gain *= UNDERWATER_GAIN;
+            gainHF *= UNDERWATER_GAIN_HF;
+        }
+    }
+    *pGain = gain;
+    *pGainLF = gainLF;
+    *pGainHF = gainHF;
+}
+
 void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
 {
     if (!m_AllocatedPhysicalChannels)
@@ -624,13 +648,13 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
         if (ref != -1 && m_afOcclusionTarget[ref] < 0.0f)
-            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() ? 0.0f : GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
+            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() ? 0.0f : GetOcclusion(*m_VirtuallyPlayingSoundList[ref].GetpPosition(), m_VirtuallyPlayingSoundList[ref].GetpPhysicalEntity());
     }
     for (int32 i = 0; i < OCCLUSION_RAYS_A_FRAME; i++)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[m_nNextOcclusionChannel++ % m_AllocatedPhysicalChannels].GetSoundReference();
         if (ref != -1 && !m_VirtuallyPlayingSoundList[ref].GetFrontEnd())
-            m_afOcclusionTarget[ref] = GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
+            m_afOcclusionTarget[ref] = GetOcclusion(*m_VirtuallyPlayingSoundList[ref].GetpPosition(), m_VirtuallyPlayingSoundList[ref].GetpPhysicalEntity());
     }
     float step = TimeElapsed / OCCLUSION_FADE_MS;
     for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
@@ -894,8 +918,6 @@ void CAESoundManager::Service()
     bool bOcclusion = CExtraSettings::Get(EXTRA_SETTING_OCCLUSION) != 0;
     if (bOcclusion)
         UpdateOcclusion(TimeElapsed);
-    bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
-    bool bReverb = CExtraSettings::Get(EXTRA_SETTING_REVERB) != 0;
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
@@ -931,26 +953,8 @@ void CAESoundManager::Service()
 
                 float gain = 1.0f, gainLF = 1.0f, gainHF = 1.0f, sendGain = 1.0f;
                 if (!pTempSound->GetFrontEnd())
-                {
-                    float distance = (*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude();
-                    gainHF = powf(AIR_ABSORPTION_GAIN_HF, distance);
-                    sendGain = REVERB_SEND_NEAR + (1.0f - REVERB_SEND_NEAR) * DistanceFactor(distance, REVERB_SEND_NEAR_DISTANCE, REVERB_SEND_FAR_DISTANCE);
-                    if (bReverb)
-                        gain = 1.0f + (DIRECT_FAR_GAIN - 1.0f) * DistanceFactor(distance, DIRECT_FAR_START, DIRECT_FAR_END);
-                    if (pTempSound->GetEmittedVolume() > LOUD_SOUND_VOLUME)
-                        gainLF = 1.0f + (FAR_LOUD_GAIN_LF - 1.0f) * DistanceFactor(distance, FAR_LOUD_START, FAR_LOUD_END);
-                    if (bOcclusion)
-                    {
-                        float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
-                        gain *= 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
-                        gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
-                        if (bUnderwater)
-                        {
-                            gain *= UNDERWATER_GAIN;
-                            gainHF *= UNDERWATER_GAIN_HF;
-                        }
-                    }
-                }
+                    GetFilter((*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude(), pTempSound->GetEmittedVolume() > LOUD_SOUND_VOLUME,
+                              bOcclusion ? m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()] : 0.0f, &gain, &gainLF, &gainHF, &sendGain);
                 AEAudioHardware.SetChannelFilter(m_AudioHardwareHandle, i, gain, gainLF, gainHF, sendGain);
                 CEntity* pEntity = pTempSound->GetpPhysicalEntity();
                 AEAudioHardware.SetChannelRadius(m_AudioHardwareHandle, i, pEntity && !pTempSound->GetFrontEnd() ? CMaths::Min(pEntity->GetBoundRadius(), SOUND_MAX_RADIUS) : 0.0f);

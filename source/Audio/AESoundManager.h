@@ -316,6 +316,11 @@ public:
     void CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
     void CancelSoundsInBankSlot(int16 BankSlotID, bool Forget);
     void CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, bool Forget);
+    // how much a sound at a position is behind a wall from the camera, 0 for a clear line, 1 for no way around
+    static float GetOcclusion(const CVector& position, CEntity* pIgnoreEntity);
+    // a sound's filter at its distance from the camera: the air's, the reverb's share, a loud one's lost lows, and the
+    // wall's and the water's by its occlusion
+    static void GetFilter(float distance, bool bLoud, float occlusion, float* pGain, float* pGainLF, float* pGainHF, float* pSendGain);
     // the sounds in use, those of them playing on a channel and the channels, for the debug overlay
     void GetDebugStats(int32* pNumSounds, int32* pNumPlaying, int32* pNumChannels);
 };

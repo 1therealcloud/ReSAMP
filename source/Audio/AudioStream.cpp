@@ -2,6 +2,9 @@
 // source plays the pcm, in bass' place
 #include "AudioStream.h"
 
+#include "../Core/Camera.h"
+#include "../Core/ExtraSettings.h"
+#include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/clientconfig.h"
 #include "../GUI/gui.h"
@@ -9,7 +12,9 @@
 #include "../Peds/PlayerSlots.h"
 #include "../app/app.h"
 #include "../skeleton/skeleton.h"
+#include "AEAudioEnvironment.h"
 #include "AEAudioMixer.h"
+#include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "RadioStations.h"
 
@@ -71,11 +76,29 @@ static char s_szURL[257];
 static CVector s_vecPos;
 static float s_fRadius = 50.0f;
 static bool s_bUsePos;
+// a positional stream is a sound in the world: mono, placed from the camera and filtered as the game's sounds. The
+// game thread sets it, the worker passes it on to the source
+struct tStreamSpatial
+{
+    float position[3]; // openal's, from the listener
+    float gain, gainLF, gainHF, sendGain;
+};
+static std::mutex s_SpatialMutex;
+static tStreamSpatial s_Spatial;
+#define STREAM_OCCLUSION_MS 200
+static float s_fOcclusion, s_fOcclusionTarget;
+static uint32 s_nOcclusionTime, s_nLastSpatialTime;
 
 template <typename T>
 static T Min(T a, T b)
 {
     return a < b ? a : b;
+}
+
+template <typename T>
+static T Max(T a, T b)
+{
+    return a > b ? a : b;
 }
 
 static void SleepMs(int ms)
@@ -865,6 +888,10 @@ class CStreamOutput
 {
     ALuint m_nSource = 0;
     ALuint m_aBuffers[QUEUE_BUFFERS] = {};
+    // a positional stream's direct and reverb send filters
+    ALuint m_nFilter = 0;
+    ALuint m_nSendFilter = 0;
+    uint32 m_nChannels = 2;
     std::vector<ALuint> m_FreeBuffers;
     // the frames short of a buffer
     std::vector<float> m_Pending;
@@ -883,6 +910,21 @@ class CStreamOutput
             m_FreeBuffers.push_back(buffer);
         }
         alSourcef(m_nSource, AL_GAIN, s_fGain);
+        if (m_nFilter)
+        {
+            tStreamSpatial spatial;
+            {
+                std::lock_guard<std::mutex> lock(s_SpatialMutex);
+                spatial = s_Spatial;
+            }
+            alSourcefv(m_nSource, AL_POSITION, spatial.position);
+            alFilterf(m_nFilter, AL_BANDPASS_GAIN, spatial.gain);
+            alFilterf(m_nFilter, AL_BANDPASS_GAINLF, spatial.gainLF);
+            alFilterf(m_nFilter, AL_BANDPASS_GAINHF, spatial.gainHF);
+            alSourcei(m_nSource, AL_DIRECT_FILTER, m_nFilter);
+            alFilterf(m_nSendFilter, AL_BANDPASS_GAIN, spatial.sendGain);
+            AEAudioMixer.SetSourceSends(m_nSource, m_nSendFilter);
+        }
 
         ALint state = AL_PLAYING;
         ALint queued = 0;
@@ -905,7 +947,7 @@ class CStreamOutput
         }
         ALuint buffer = m_FreeBuffers.back();
         m_FreeBuffers.pop_back();
-        alBufferData(buffer, AL_FORMAT_STEREO_FLOAT32, m_Pending.data(), (ALsizei)(m_Pending.size() * sizeof(float)), (ALsizei)m_nSampleRate);
+        alBufferData(buffer, m_nChannels == 1 ? AL_FORMAT_MONO_FLOAT32 : AL_FORMAT_STEREO_FLOAT32, m_Pending.data(), (ALsizei)(m_Pending.size() * sizeof(float)), (ALsizei)m_nSampleRate);
         alSourceQueueBuffers(m_nSource, 1, &buffer);
         m_Pending.clear();
         return true;
@@ -922,6 +964,10 @@ public:
         }
         if (m_aBuffers[0])
             alDeleteBuffers(QUEUE_BUFFERS, m_aBuffers);
+        if (m_nFilter)
+            alDeleteFilters(1, &m_nFilter);
+        if (m_nSendFilter)
+            alDeleteFilters(1, &m_nSendFilter);
     }
 
     bool Init()
@@ -943,7 +989,19 @@ public:
         }
         m_FreeBuffers.assign(m_aBuffers, m_aBuffers + QUEUE_BUFFERS);
         alSourcei(m_nSource, AL_SOURCE_RELATIVE, AL_TRUE);
-        alSourcei(m_nSource, AL_DIRECT_CHANNELS_SOFT, AL_REMIX_UNMATCHED_SOFT);
+        if (s_bUsePos)
+        {
+            m_nChannels = 1;
+            alSourcei(m_nSource, AL_SOURCE_SPATIALIZE_SOFT, AL_TRUE);
+            alGenFilters(1, &m_nFilter);
+            alGenFilters(1, &m_nSendFilter);
+            if (alGetError() != AL_NO_ERROR)
+                return false;
+            alFilteri(m_nFilter, AL_FILTER_TYPE, AL_FILTER_BANDPASS);
+            alFilteri(m_nSendFilter, AL_FILTER_TYPE, AL_FILTER_BANDPASS);
+        }
+        else
+            alSourcei(m_nSource, AL_DIRECT_CHANNELS_SOFT, AL_REMIX_UNMATCHED_SOFT);
         alSourcef(m_nSource, AL_GAIN, s_fGain);
         return true;
     }
@@ -962,10 +1020,16 @@ public:
         uint32 bufferFrames = m_nSampleRate * BUFFER_MS / 1000 + 1;
         for (uint32 i = 0; i < numFrames; i++, pFrames += channels)
         {
-            // mono to both sides, past stereo the front left and right
-            m_Pending.push_back(pFrames[0]);
-            m_Pending.push_back(pFrames[channels > 1 ? 1 : 0]);
-            if (m_Pending.size() >= bufferFrames * 2 && !Queue(conn))
+            // mono to both sides, past stereo the front left and right, and a positional stream's both to one
+            float left = pFrames[0], right = pFrames[channels > 1 ? 1 : 0];
+            if (m_nChannels == 1)
+                m_Pending.push_back((left + right) * 0.5f);
+            else
+            {
+                m_Pending.push_back(left);
+                m_Pending.push_back(right);
+            }
+            if (m_Pending.size() >= bufferFrames * m_nChannels && !Queue(conn))
                 return false;
         }
         return !s_bStopRequested;
@@ -1052,6 +1116,45 @@ static bool Init()
     return true;
 }
 
+// the stream's place from the camera, and its filter as a sound's there
+static void UpdateSpatial()
+{
+    if (!s_bUsePos)
+        return;
+    CVector position = s_vecPos, relative;
+    CAEAudioEnvironment::GetPositionRelativeToCamera(&relative, &position);
+    float distance = (s_vecPos - TheCamera.GetPosition()).Magnitude();
+
+    uint32 now = CTimer::GetTimeInMilliseconds();
+    if (!CExtraSettings::Get(EXTRA_SETTING_OCCLUSION))
+        s_fOcclusion = s_fOcclusionTarget = 0.0f;
+    else if (s_fOcclusion < 0.0f)
+    {
+        s_fOcclusion = s_fOcclusionTarget = CAESoundManager::GetOcclusion(s_vecPos, NULL);
+        s_nOcclusionTime = now;
+    }
+    else
+    {
+        if (now - s_nOcclusionTime >= STREAM_OCCLUSION_MS)
+        {
+            s_fOcclusionTarget = CAESoundManager::GetOcclusion(s_vecPos, NULL);
+            s_nOcclusionTime = now;
+        }
+        float step = (float)(now - s_nLastSpatialTime) / STREAM_OCCLUSION_MS;
+        s_fOcclusion = s_fOcclusion < s_fOcclusionTarget ? Min(s_fOcclusion + step, s_fOcclusionTarget) : Max(s_fOcclusion - step, s_fOcclusionTarget);
+    }
+    s_nLastSpatialTime = now;
+
+    tStreamSpatial spatial;
+    // as the mixer's buffers: x right, y forward, z down to openal's
+    spatial.position[0] = relative.x;
+    spatial.position[1] = -relative.z;
+    spatial.position[2] = -relative.y;
+    CAESoundManager::GetFilter(distance, false, s_fOcclusion, &spatial.gain, &spatial.gainLF, &spatial.gainHF, &spatial.sendGain);
+    std::lock_guard<std::mutex> lock(s_SpatialMutex);
+    s_Spatial = spatial;
+}
+
 void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bool bUsePos)
 {
     if (!Init())
@@ -1064,6 +1167,8 @@ void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bo
     s_vecPos = vecPos;
     s_fRadius = fRadius;
     s_bUsePos = bUsePos;
+    s_fOcclusion = s_fOcclusionTarget = -1.0f;
+    UpdateSpatial();
     // sa-mp.cfg audiomsgoff, toggled by /audiomsg
     if (!(g_pConfig && g_pConfig->GetIntValue("audiomsgoff")) && pChatWindow)
         pChatWindow->AddInfoMessage("Audio stream: %s", s_szURL);
@@ -1125,4 +1230,5 @@ void AudioStreamProcess()
             fGain = fRadioVolume * 0.7f;
     }
     s_fGain = fGain;
+    UpdateSpatial();
 }
