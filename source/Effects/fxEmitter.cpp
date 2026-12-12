@@ -190,6 +190,7 @@ void RenderEnd()
 {
     if (g_numTris)
     {
+        ZoneScopedN("fx RenderEnd");
         rw::im3d::Transform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags);
         {
             rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
@@ -1061,6 +1062,7 @@ bool FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr)
 
     if (movementInfo.hasFloatInfo || movementInfo.hasUnderwaterInfo)
     {
+        ZoneScopedN("fx water level");
         float waterLevel;
         bool waterFound = CWaterLevel::GetWaterLevel(prtPtr->m_pos.x, prtPtr->m_pos.y, prtPtr->m_pos.z, &waterLevel, true, NULL);
 

@@ -6,6 +6,8 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdlib.h>
 
 // a frame at 30 fps, in seconds
@@ -719,6 +721,7 @@ void FxInfoGroundCollide_c::Load(s_native fileId, int32 version)
 
 void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
+    ZoneScopedN("fx ground collide");
     float time;
     if (m_timeModeParticle)
         time = pt;

@@ -102,6 +102,8 @@ void FxManager_c::CalcFrustumInfo(rw::Camera* camPtr)
 void FxManager_c::Update(rw::Camera* camPtr, float deltaTime)
 {
     ZoneScopedN("FxManager_c::Update");
+    TracyPlot("fx particles", (int64_t)(FX_NUM_EMITTER_PARTICLES - m_emitterParticleList.GetNumItems()));
+    TracyPlot("fx systems", (int64_t)m_fxSystemList.GetNumItems());
     CalcFrustumInfo(camPtr);
 
     {
