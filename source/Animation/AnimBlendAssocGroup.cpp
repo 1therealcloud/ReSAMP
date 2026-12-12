@@ -9,6 +9,7 @@
 #include "RpAnimBlend.h"
 
 #include <ctype.h>
+#include <tracy/Tracy.hpp>
 
 CAnimBlendAssocGroup::CAnimBlendAssocGroup()
 {
@@ -26,6 +27,8 @@ CAnimBlendAssocGroup::~CAnimBlendAssocGroup()
 
 void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName)
 {
+    ZoneScopedN("CAnimBlendAssocGroup::CreateAssociations");
+
     int32 i;
 
     DestroyAssociations();
@@ -64,6 +67,8 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName)
 
 void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, const char* pAnimNames, const char* pModelNames, int32 iElementSize)
 {
+    ZoneScopedN("CAnimBlendAssocGroup::CreateAssociations");
+
     int32 i, j;
 
     if (pModelNames == NULL)
@@ -126,6 +131,8 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, const 
 
 void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, rw::Clump* pClump)
 {
+    ZoneScopedN("CAnimBlendAssocGroup::CreateAssociations");
+
     DestroyAssociations();
 
     m_pAnimBlock = CAnimManager::GetAnimationBlock(pAnimBlockName);
@@ -147,6 +154,8 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, rw::Cl
 
 void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, rw::Clump* pClump, const char** ppRequiredAnims, int32 num)
 {
+    ZoneScopedN("CAnimBlendAssocGroup::CreateAssociations");
+
     DestroyAssociations();
 
     m_pAnimBlock = CAnimManager::GetAnimationBlock(pAnimBlockName);
@@ -178,6 +187,8 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, rw::Cl
 
 void CAnimBlendAssocGroup::DestroyAssociations()
 {
+    ZoneScopedN("CAnimBlendAssocGroup::DestroyAssociations");
+
     if (m_aAssociationArray)
     {
         delete[] m_aAssociationArray;
@@ -208,6 +219,8 @@ CAnimBlendStaticAssociation* CAnimBlendAssocGroup::GetAnimation(uint32 id)
 
 CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(const char* pName)
 {
+    ZoneScopedN("CAnimBlendAssocGroup::CopyAnimation");
+
     CAnimBlendStaticAssociation* pAssoc = GetAnimation(pName);
 
     if (pAssoc == NULL)
@@ -219,6 +232,8 @@ CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(const char* pName)
 
 CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(uint32 id)
 {
+    ZoneScopedN("CAnimBlendAssocGroup::CopyAnimation");
+
     CAnimBlendStaticAssociation* pAssoc = GetAnimation(id);
 
     if (pAssoc == NULL)

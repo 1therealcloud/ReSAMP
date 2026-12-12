@@ -16,6 +16,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CAnimBlendHierarchy CAnimManager::ms_aAnimations[NUM_ANIMATIONS];
 CAnimBlock CAnimManager::ms_aAnimBlocks[NUM_ANIM_BLOCKS];
@@ -43,6 +44,8 @@ void CAnimManager::Shutdown()
 
 void CAnimManager::UncompressAnimation(CAnimBlendHierarchy* pAnim)
 {
+    ZoneScopedN("CAnimManager::UncompressAnimation");
+
     CLink<CAnimBlendHierarchy*>* pLink;
 
     if (pAnim->IsRunningCompressed())
@@ -160,6 +163,8 @@ CAnimBlendStaticAssociation* CAnimManager::GetAnimAssociation(AssocGroupId group
 
 CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, AssocGroupId groupId, AnimationId animId)
 {
+    ZoneScopedN("CAnimManager::AddAnimation");
+
     NetHook_PedAnimationQueued(pClump, groupId, animId, -1.0f);
     CAnimBlendAssociation* pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendAssociation* pSyncAnim;
@@ -197,6 +202,8 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, AssocGroupI
 
 CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, CAnimBlendHierarchy* pHier, int32 flags)
 {
+    ZoneScopedN("CAnimManager::AddAnimation");
+
     CAnimBlendAssociation* pAssociation = new CAnimBlendAssociation(pClump, pHier);
     CAnimBlendAssociation* pSyncAnim;
 
@@ -237,6 +244,8 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, CAnimBlendH
 
 CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(rw::Clump* pClump, CAnimBlendAssociation* pSyncAnim, AssocGroupId groupId, AnimationId animId)
 {
+    ZoneScopedN("CAnimManager::AddAnimationAndSync");
+
     CAnimBlendAssociation* pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendClumpData* pAnimBlendClump;
 
@@ -258,6 +267,8 @@ CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(rw::Clump* pClump, CAni
 
 CAnimBlendAssociation* CAnimManager::BlendAnimation(rw::Clump* pClump, CAnimBlendHierarchy* pHier, int32 flags, float delta)
 {
+    ZoneScopedN("CAnimManager::BlendAnimation");
+
     int32 numAnims = 0;
     CAnimBlendAssociation* pAnim;
     CAnimBlendAssociation* pNewAnim = NULL;
@@ -322,6 +333,8 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(rw::Clump* pClump, CAnimBlen
 
 CAnimBlendAssociation* CAnimManager::BlendAnimation(rw::Clump* pClump, AssocGroupId groupId, AnimationId animId, float delta)
 {
+    ZoneScopedN("CAnimManager::BlendAnimation");
+
     NetHook_PedAnimationQueued(pClump, groupId, animId, delta);
     int32 numAnims = 0;
     CAnimBlendAssociation* pAnim;
@@ -399,6 +412,8 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(rw::Clump* pClump, AssocGrou
 
 void CAnimManager::LoadAnimFiles()
 {
+    ZoneScopedN("CAnimManager::LoadAnimFiles");
+
     LoadAnimFile("ANIM\\PED.IFP");
 
     ms_aAnimAssocGroups = new CAnimBlendAssocGroup[(uint32)ms_numAnimAssocDefinitions];
@@ -446,6 +461,8 @@ void CAnimManager::AddAnimToAssocDefinition(CAnimManager::AnimAssocDefinition* p
 
 void CAnimManager::CreateAnimAssocGroups()
 {
+    ZoneScopedN("CAnimManager::CreateAnimAssocGroups");
+
     for (int32 i = 0; i < ms_numAnimAssocDefinitions; i++)
     {
         CAnimBlock* pAnimBlock = GetAnimationBlock(ms_aAnimAssocDefinitions[i].pBlockName);
@@ -541,6 +558,8 @@ int32 CAnimManager::RegisterAnimBlock(const char* pName)
 // the ANP2/ANP3 path comes first and returns; the old format's KRT0 keys have no clamps here
 void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH])
 {
+    ZoneScopedN("CAnimManager::LoadAnimFile");
+
     IFFBlockHeader anpkblock;
     IFFBlockHeader dganblock;
     IFFBlockHeader block;
@@ -886,6 +905,8 @@ void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const
 
 void CAnimManager::LoadAnimFile(const char* pShortName)
 {
+    ZoneScopedN("CAnimManager::LoadAnimFile");
+
     char pFilename[260];
     rw::Stream* pStream;
 
@@ -900,6 +921,8 @@ void CAnimManager::LoadAnimFile(const char* pShortName)
 
 void CAnimManager::RemoveAnimBlock(int32 index)
 {
+    ZoneScopedN("CAnimManager::RemoveAnimBlock");
+
     CAnimBlock* pAnimBlock = &ms_aAnimBlocks[index];
     int32 i;
 

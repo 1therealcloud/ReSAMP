@@ -10,6 +10,7 @@
 #include "RpAnimBlend.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // defined in AnimManagerData.cpp
 const char* ConvertBoneTag2BoneName(int32 boneTag);
@@ -36,6 +37,8 @@ static void FrameFindByNameCBnonskin(AnimBlendFrameData* pFrameData, void* pData
 
 AnimBlendFrameData* RpAnimBlendClumpFindFrame(rw::Clump* pClump, const char* pName)
 {
+    ZoneScopedN("RpAnimBlendClumpFindFrame");
+
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     pFrameDataFound = NULL;
@@ -67,6 +70,8 @@ static void FrameFindByHashKeyCBnonskin(AnimBlendFrameData* pFrameData, void* pD
 
 AnimBlendFrameData* RpAnimBlendClumpFindFrameFromHashKey(rw::Clump* pClump, uint32 key)
 {
+    ZoneScopedN("RpAnimBlendClumpFindFrameFromHashKey");
+
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     pFrameDataFound = NULL;
@@ -87,6 +92,8 @@ static void FrameFindByBoneCB(AnimBlendFrameData* pFrameData, void* pData)
 
 AnimBlendFrameData* RpAnimBlendClumpFindBone(rw::Clump* pClump, uint32 boneTag)
 {
+    ZoneScopedN("RpAnimBlendClumpFindBone");
+
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     pFrameDataFound = NULL;
@@ -121,6 +128,8 @@ static void FillFrameArrayIndiciesSkinned(rw::Clump* pClump, AnimBlendFrameData*
 
 void RpAnimBlendClumpFillFrameArray(rw::Clump* pClump, AnimBlendFrameData** ppFrameArray)
 {
+    ZoneScopedN("RpAnimBlendClumpFillFrameArray");
+
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     if (IsClumpSkinned(pClump))
@@ -215,6 +224,8 @@ static void RpAnimBlendClumpInitNonSkinned(rw::Clump* pClump)
 
 void RpAnimBlendClumpInit(rw::Clump* pClump)
 {
+    ZoneScopedN("RpAnimBlendClumpInit");
+
     if (IsClumpSkinned(pClump))
         RpAnimBlendClumpInitSkinned(pClump);
     else
@@ -260,11 +271,15 @@ void RpAnimBlendClumpSetBlendDeltas(rw::Clump* pClump, uint32 flag, float delta)
 
 void RpAnimBlendClumpRemoveAllAssociations(rw::Clump* pClump)
 {
+    ZoneScopedN("RpAnimBlendClumpRemoveAllAssociations");
+
     RpAnimBlendClumpRemoveAssociations(pClump, 0);
 }
 
 void RpAnimBlendClumpRemoveAssociations(rw::Clump* pClump, uint32 flag)
 {
+    ZoneScopedN("RpAnimBlendClumpRemoveAssociations");
+
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     ListLink* pList = pAnimBlendClump->m_list.pNext;
     ListLink* pListNext;
@@ -326,6 +341,8 @@ CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, bool bS
 
 CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(rw::Clump* pClump, CAnimBlendAssociation** pp2ndAnim, float* pBlendVal2nd)
 {
+    ZoneScopedN("RpAnimBlendClumpGetMainAssociation");
+
     float HighestVal = 0.0f, HighestVal2nd = 0.0f;
     CAnimBlendAssociation *pHighestAnim = NULL, *pHighestAnim2nd = NULL;
 

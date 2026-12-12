@@ -12,6 +12,8 @@
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
 
+#include <tracy/Tracy.hpp>
+
 void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTime)
 {
     if (IsFlagSet(ABA_FLAG_ISPLAYING))
@@ -116,6 +118,8 @@ static void RpAnimBlendNodeUpdateKeyframes(AnimBlendFrameData* pFrameData, AnimB
 
 void RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump, float fTimeStep, bool bOnScreen)
 {
+    ZoneScopedN("RpAnimBlendClumpUpdateAnimations");
+
     AnimBlendUpdateData animBlendUpdateData;
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     CAnimBlendAssociation* pAssociation;

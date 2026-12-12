@@ -3,6 +3,7 @@
 #include "../Core/KeyGen.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "AnimManager.h"
+#include <tracy/Tracy.hpp>
 
 CAnimBlendHierarchy::CAnimBlendHierarchy() :
     m_NumSequences(0), m_pSequences(NULL), m_bIsCompressed(false), m_animBlock(-1), m_bRunCompressed(false), m_fTotalTime(0.0f), m_pLink(NULL)
@@ -117,6 +118,8 @@ void CAnimBlendHierarchy::RemoveAnimSequences()
 
 void CAnimBlendHierarchy::Uncompress()
 {
+    ZoneScopedN("CAnimBlendHierarchy::Uncompress");
+
     uint8* pNewBlock = AllocSequenceBlock(false);
     uint8* pHeader = GetSequenceBlock();
 
@@ -140,6 +143,8 @@ void CAnimBlendHierarchy::Uncompress()
 
 void CAnimBlendHierarchy::CompressKeyframes()
 {
+    ZoneScopedN("CAnimBlendHierarchy::CompressKeyframes");
+
     uint8* pNewBlock = AllocSequenceBlock(true);
     uint8* pHeader = GetSequenceBlock();
 
@@ -155,6 +160,8 @@ void CAnimBlendHierarchy::CompressKeyframes()
 
 void CAnimBlendHierarchy::RemoveUncompressedData()
 {
+    ZoneScopedN("CAnimBlendHierarchy::RemoveUncompressedData");
+
     uint8* pNewBlock = AllocSequenceBlock(true);
     uint8* pHeader = GetSequenceBlock();
 
@@ -172,6 +179,8 @@ void CAnimBlendHierarchy::RemoveUncompressedData()
 
 bool CAnimBlendHierarchy::MoveMemory()
 {
+    ZoneScopedN("CAnimBlendHierarchy::MoveMemory");
+
     bool bMoved = false;
     int32 i;
 

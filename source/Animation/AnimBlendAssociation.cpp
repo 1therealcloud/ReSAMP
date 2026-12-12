@@ -8,6 +8,7 @@
 #include "AnimManager.h"
 #include "List.h"
 #include "RpAnimBlend.h"
+#include <tracy/Tracy.hpp>
 
 CAnimBlendStaticAssociation::CAnimBlendStaticAssociation() : m_bitsFlag(0), m_animId(-1), m_animGrp(-1), m_pAnimBlendSequences(NULL), m_pAnimBlendHierarchy(NULL) {}
 
@@ -120,6 +121,8 @@ CAnimBlendAssociation::~CAnimBlendAssociation()
 
 void CAnimBlendAssociation::Init(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy)
 {
+    ZoneScopedN("CAnimBlendAssociation::Init");
+
     int32 i;
 
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
@@ -154,6 +157,8 @@ void CAnimBlendAssociation::Init(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBl
 
 void CAnimBlendAssociation::Init(CAnimBlendAssociation& assoc)
 {
+    ZoneScopedN("CAnimBlendAssociation::Init");
+
     m_pAnimBlendHierarchy = assoc.m_pAnimBlendHierarchy;
     m_iNumAnimBlendNodes = assoc.m_iNumAnimBlendNodes;
     m_bitsFlag = assoc.m_bitsFlag;
@@ -171,6 +176,8 @@ void CAnimBlendAssociation::Init(CAnimBlendAssociation& assoc)
 
 void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation& assoc)
 {
+    ZoneScopedN("CAnimBlendAssociation::Init");
+
     m_pAnimBlendHierarchy = assoc.m_pAnimBlendHierarchy;
     m_iNumAnimBlendNodes = assoc.m_iNumAnimBlendNodes;
     m_bitsFlag = assoc.m_bitsFlag;
@@ -211,6 +218,8 @@ void CAnimBlendAssociation::ReferenceAnimBlock()
 
 void CAnimBlendAssociation::SetCurrentTime(float fCurrentTime)
 {
+    ZoneScopedN("CAnimBlendAssociation::SetCurrentTime");
+
     const float fTotalTime = m_pAnimBlendHierarchy->GetTotalTime();
 
     m_fCurrentTime = fCurrentTime;
