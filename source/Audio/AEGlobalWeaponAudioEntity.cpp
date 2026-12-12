@@ -238,7 +238,7 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
             else if (CTimer::GetTimeInMilliseconds() > (uint32)(LastTime + AE_FOG_HORN_FULL_VOLUME_LENGTH))
             {
                 if (pFogHorn)
-                    pFogHorn->SetEmittedVolume(pFogHorn->GetEmittedVolume() - AE_FOG_HORN_VOLUME_DEC);
+                    pFogHorn->SetEmittedVolume(pFogHorn->GetEmittedVolume() - AE_FOG_HORN_VOLUME_DEC * CTimer::GetTimeStepRatio30());
             }
             break;
         case 3:
@@ -267,7 +267,7 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
             else if (CTimer::GetTimeInMilliseconds() > (uint32)(LastTime + AE_FOG_HORN_FULL_VOLUME_LENGTH))
             {
                 if (pFogHorn)
-                    pFogHorn->SetEmittedVolume(pFogHorn->GetEmittedVolume() - AE_FOG_HORN_VOLUME_DEC);
+                    pFogHorn->SetEmittedVolume(pFogHorn->GetEmittedVolume() - AE_FOG_HORN_VOLUME_DEC * CTimer::GetTimeStepRatio30());
             }
             break;
         case 5:

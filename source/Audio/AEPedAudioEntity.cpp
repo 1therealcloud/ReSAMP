@@ -178,7 +178,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                     fOldEmittedVolume = pSound->GetEmittedVolume();
                     if (fOldEmittedVolume > fEventVolume)
                     {
-                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.6f, fEventVolume));
+                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.6f * CTimer::GetTimeStepRatio30(), fEventVolume));
                     }
                     else
                     {
@@ -191,7 +191,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                     fOldEmittedVolume = pSound->GetEmittedVolume();
                     if (fOldEmittedVolume < fEventVolume)
                     {
-                        pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.6f, fEventVolume));
+                        pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.6f * CTimer::GetTimeStepRatio30(), fEventVolume));
                     }
                 }
                 break;

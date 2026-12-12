@@ -1,5 +1,6 @@
 #include "AEFireAudioEntity.h"
 
+#include "../Core/Timer.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
@@ -65,7 +66,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume < pSound->GetClientVariable())
-                pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 2.0f, pSound->GetClientVariable()));
+                pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 2.0f * CTimer::GetTimeStepRatio30(), pSound->GetClientVariable()));
             else
                 pSound->SetAudioEvent(2);
         }
@@ -73,7 +74,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume > -30.0f)
-                pSound->SetEmittedVolume(fOldEmittedVolume - 0.75f);
+                pSound->SetEmittedVolume(fOldEmittedVolume - 0.75f * CTimer::GetTimeStepRatio30());
             else
                 pSound->StopSoundAndForget();
         }
@@ -88,7 +89,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume > AE_VOLUME_SILENT)
-                    pSound->SetEmittedVolume(fOldEmittedVolume - 1.0f);
+                    pSound->SetEmittedVolume(fOldEmittedVolume - 1.0f * CTimer::GetTimeStepRatio30());
             }
         }
     }

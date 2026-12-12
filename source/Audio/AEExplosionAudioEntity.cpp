@@ -1,5 +1,6 @@
 #include "AEExplosionAudioEntity.h"
 
+#include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "AEAudioEnvironment.h"
@@ -84,7 +85,7 @@ void CAEExplosionAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
     {
         if ((fOldEmittedVolume = pSound->GetEmittedVolume()) > 0.0f)
         {
-            pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 1.0f, 0.0f));
+            pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 1.0f * CTimer::GetTimeStepRatio30(), 0.0f));
         }
     }
 }

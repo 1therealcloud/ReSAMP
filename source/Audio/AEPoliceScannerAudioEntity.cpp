@@ -96,7 +96,7 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayT
             PlayLoadedDialogue();
     }
     else if (s_bStoppingScanner)
-        pSound->SetEmittedVolume(pSound->GetEmittedVolume() - AE_PS_VOL_FADE_STEP);
+        pSound->SetEmittedVolume(pSound->GetEmittedVolume() - AE_PS_VOL_FADE_STEP * CTimer::GetTimeStepRatio30());
     else if (pSound->GetLength() > 0 && PlayTime > pSound->GetLength() - AE_PS_OVERLAP && pSound->GetBankSlotID() != SND_BANK_SLOT_SCANNER_AREA)
     {
         pSound->SetIndividualEnvironment(SOUND_REQUEST_UPDATES, false);

@@ -2706,11 +2706,11 @@ void CAEVehicleAudioEntity::ProcessDummyStateTransition(int16 NewState, float fR
         if (NewState == 1)
         {
             m_State = AE_STATE_DUMMY_ID;
-            m_fFadeIn = MIN(AE_FADE_IN_IDLE_STEP + m_fFadeIn, 1.0f);
+            m_fFadeIn = MIN(AE_FADE_IN_IDLE_STEP * CTimer::GetTimeStepRatio30() + m_fFadeIn, 1.0f);
             Volume = GetVolumeForDummyIdle(fRatio, m_fFadeIn);
             Frequency = GetFrequencyForDummyIdle(fRatio, m_fFadeIn);
             UpdateVehicleEngineSound(AE_SOUND_CAR_ID, Frequency, Volume);
-            m_fFadeOut = MIN(AE_FADE_OUT_REV_STEP + m_fFadeOut, 1.0f);
+            m_fFadeOut = MIN(AE_FADE_OUT_REV_STEP * CTimer::GetTimeStepRatio30() + m_fFadeOut, 1.0f);
             if (m_fFadeOut < 0.99)
             {
                 Volume = GetVolumeForDummyRev(fRatio, m_fFadeOut);
@@ -2756,11 +2756,11 @@ void CAEVehicleAudioEntity::ProcessDummyStateTransition(int16 NewState, float fR
         else if (NewState == 2)
         {
             m_State = AE_STATE_DUMMY_CRZ;
-            m_fFadeIn = MIN(AE_FADE_IN_REV_STEP + m_fFadeIn, 1.0f);
+            m_fFadeIn = MIN(AE_FADE_IN_REV_STEP * CTimer::GetTimeStepRatio30() + m_fFadeIn, 1.0f);
             Volume = GetVolumeForDummyRev(fRatio, m_fFadeIn);
             Frequency = GetFrequencyForDummyRev(fRatio, m_fFadeIn);
             UpdateVehicleEngineSound(AE_SOUND_CAR_REV, Frequency, Volume);
-            m_fFadeOut = MIN(AE_FADE_OUT_IDLE_STEP + m_fFadeOut, 1.0f);
+            m_fFadeOut = MIN(AE_FADE_OUT_IDLE_STEP * CTimer::GetTimeStepRatio30() + m_fFadeOut, 1.0f);
             if (m_fFadeOut < 0.99)
             {
                 if (m_fFadeOut > 0.65 && m_fFadeOut < 0.75)
@@ -4540,9 +4540,9 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams& vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -4755,9 +4755,9 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -4850,9 +4850,9 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -4961,14 +4961,14 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams& vp)
         if (fSpinNorm < 0.63)
             Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.03);
         else
-            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     }
     else
     {
         if (fSpinNorm < 0.63)
             Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.03);
         else
-            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
     }
     m_CurrentRotorFrequency = Frequency;
 
@@ -5076,14 +5076,14 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams& vp)
         if (fSpinNorm < 0.63)
             Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.03);
         else
-            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     }
     else
     {
         if (fSpinNorm < 0.63)
             Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.03);
         else
-            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
     }
     m_CurrentRotorFrequency = Frequency;
 
@@ -5180,9 +5180,9 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams& vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5314,9 +5314,9 @@ void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(cVehicleParams& vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5486,7 +5486,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(bool bEngineOn, cVehicleParams& vp
     if (fAccelRatio > 0.0f)
         m_CurrentDummyEngineVolume = fThrustMaxVol;
     else
-        m_CurrentDummyEngineVolume -= 1.0;
+        m_CurrentDummyEngineVolume -= 1.0f * CTimer::GetTimeStepRatio30();
 
     NearVolume = m_CurrentDummyEngineVolume + 20.0f * CAEAudioUtility::AudioLog10(fEngineSpeed);
 
@@ -5496,9 +5496,9 @@ void CAEVehicleAudioEntity::ProcessGenericJet(bool bEngineOn, cVehicleParams& vp
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5663,7 +5663,7 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(cVehicleParams& vp)
         }
     }
 
-    s_VolumeSprintIncrease = MAX(0.0f, s_VolumeSprintIncrease - 0.7f);
+    s_VolumeSprintIncrease = MAX(0.0f, s_VolumeSprintIncrease - 0.7f * CTimer::GetTimeStepRatio30());
 
     NumContactWheels = ((CBike*)vp.pVehicle)->nNoOfContactWheels;
     fRatio = MIN(ABS(vp.fSpeed / vp.pTransmission->m_fMaxVelocity), 1.0);
@@ -5954,7 +5954,7 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(bool bHornOn, bool bSirenOn, bool bF
         }
         else
         {
-            m_HornVolume = MAX(m_HornVolume - AE_BIKE_BELL_VOLUME_DEC, AE_VOLUME_SILENT);
+            m_HornVolume = MAX(m_HornVolume - AE_BIKE_BELL_VOLUME_DEC * CTimer::GetTimeStepRatio30(), AE_VOLUME_SILENT);
             if (m_HornSoundPtr)
             {
                 if (m_HornVolume > AE_VOLUME_SILENT)
@@ -6120,14 +6120,14 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams& VehicleParams)
         m_CurrentDummyEngineVolume = TargetVol;
 
     if (TargetFreq > m_CurrentDummyEngineFrequency)
-        TargetFreq = MIN(TargetFreq, m_CurrentDummyEngineFrequency + 0.02f);
+        TargetFreq = MIN(TargetFreq, m_CurrentDummyEngineFrequency + 0.02f * CTimer::GetTimeStepRatio30());
     else
-        TargetFreq = MAX(TargetFreq, m_CurrentDummyEngineFrequency - 0.02f);
+        TargetFreq = MAX(TargetFreq, m_CurrentDummyEngineFrequency - 0.02f * CTimer::GetTimeStepRatio30());
 
     if (TargetVol > m_CurrentDummyEngineVolume)
-        TargetVol = MIN(TargetVol, m_CurrentDummyEngineVolume + 3.0f);
+        TargetVol = MIN(TargetVol, m_CurrentDummyEngineVolume + 3.0f * CTimer::GetTimeStepRatio30());
     else
-        TargetVol = MAX(TargetVol, m_CurrentDummyEngineVolume - 3.0f);
+        TargetVol = MAX(TargetVol, m_CurrentDummyEngineVolume - 3.0f * CTimer::GetTimeStepRatio30());
 
     if (CWeather::UnderWaterness >= 0.5f)
     {
@@ -6700,9 +6700,9 @@ void CAEVehicleAudioEntity::ProcessDummyRCPlane(cVehicleParams& vp)
         m_CurrentRotorFrequency = fFrequency;
 
     if (fFrequency >= m_CurrentRotorFrequency)
-        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = fFrequency;
 
@@ -6782,9 +6782,9 @@ void CAEVehicleAudioEntity::ProcessDummyRCHeli(cVehicleParams& vp)
         m_CurrentRotorFrequency = fFrequency;
 
     if (fFrequency >= m_CurrentRotorFrequency)
-        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = fFrequency;
 
@@ -6904,9 +6904,9 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams& vp)
         m_CurrentRotorFrequency = fFrequency;
 
     if (fFrequency >= m_CurrentRotorFrequency)
-        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f * CTimer::GetTimeStepRatio30());
     else
-        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f * CTimer::GetTimeStepRatio30());
 
     m_CurrentRotorFrequency = fFrequency;
 
@@ -7097,9 +7097,9 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams& vp)
             m_CurrentNitroRatio = fRatio;
 
         if (fRatio >= m_CurrentNitroRatio)
-            fRatio = MIN(fRatio, AE_NITRO_RATIO_MAX_INC + m_CurrentNitroRatio);
+            fRatio = MIN(fRatio, AE_NITRO_RATIO_MAX_INC * CTimer::GetTimeStepRatio30() + m_CurrentNitroRatio);
         else
-            fRatio = MAX(fRatio, m_CurrentNitroRatio - AE_NITRO_RATIO_MAX_DEC);
+            fRatio = MAX(fRatio, m_CurrentNitroRatio - AE_NITRO_RATIO_MAX_DEC * CTimer::GetTimeStepRatio30());
 
         m_CurrentNitroRatio = fRatio;
 

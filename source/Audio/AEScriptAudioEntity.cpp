@@ -305,7 +305,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume > -40.0f)
-                    pSound->SetEmittedVolume(fOldEmittedVolume - 0.1f);
+                    pSound->SetEmittedVolume(fOldEmittedVolume - 0.1f * CTimer::GetTimeStepRatio30());
                 else
                 {
                     pSound->StopSoundAndForget();
@@ -314,7 +314,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 
                 fOldFrequencyScaling = pSound->GetRelativeFrequency();
                 if (fOldFrequencyScaling > 0.0f)
-                    pSound->SetRelativeFrequency(MAX(0.0f, fOldFrequencyScaling - 0.001f));
+                    pSound->SetRelativeFrequency(MAX(0.0f, fOldFrequencyScaling - 0.001f * CTimer::GetTimeStepRatio30()));
             }
 
             if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 4800 && !m_bMiniGameOneShotTriggered)
@@ -348,7 +348,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume < fEventVolume)
                 {
-                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f * CTimer::GetTimeStepRatio30(), fEventVolume));
                 }
             }
             else if (m_fMissionSoundEnvelopePhase == 2.0f)
@@ -357,7 +357,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume > fEventVolume)
                 {
-                    pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
+                    pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f * CTimer::GetTimeStepRatio30(), fEventVolume));
                 }
                 else
                     pSound->StopSoundAndForget();
@@ -370,7 +370,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume < fEventVolume)
                 {
-                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f * CTimer::GetTimeStepRatio30(), fEventVolume));
                 }
             }
             else if (m_fMissionSoundEnvelopePhase == 2.0f)
@@ -379,7 +379,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume > fEventVolume)
                 {
-                    pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
+                    pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f * CTimer::GetTimeStepRatio30(), fEventVolume));
                 }
                 else
                     pSound->StopSoundAndForget();
