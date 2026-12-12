@@ -123,6 +123,8 @@ void CPed::RemoveFromVehicle()
         return;
     const CVector vStartPos = GetPosition();
     const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*pVehicle, *this);
+    // the ped stays where it was, so it isn't positioned out of the car's collision, which stops the car dead
+    m_nPedFlags.bDonePositionOutOfCollision = true;
     CTaskSimpleCarSetPedOut task(pVehicle, iTargetDoor, false);
     task.ProcessPed(this);
     SetPosition(vStartPos);
