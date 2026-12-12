@@ -58,7 +58,7 @@ uint8 CMenuSystem::CreateNewMenu(uint8 type, const char* Header, float x, float 
             MenuNumber[this_menu_id]->border = border;
 
             if (Header)
-                strcpy(MenuNumber[this_menu_id]->MainHeader, Header);
+                StrCopy(MenuNumber[this_menu_id]->MainHeader, Header);
             else
                 MenuNumber[this_menu_id]->MainHeader[0] = 0;
 
@@ -567,7 +567,7 @@ void CMenuSystem::ActivateOneItem(uint8 id, uint8 item, bool active)
 void CMenuSystem::SetColumnHeader(uint8 id, uint8 column, char* Item)
 {
     if (Item)
-        strcpy(MenuNumber[id]->ColumnHeader[column], Item);
+        StrCopy(MenuNumber[id]->ColumnHeader[column], Item);
     else
         MenuNumber[id]->ColumnHeader[column][0] = 0;
 }
@@ -575,7 +575,7 @@ void CMenuSystem::SetColumnHeader(uint8 id, uint8 column, char* Item)
 void CMenuSystem::InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* Item)
 {
     if (Item)
-        strcpy(MenuNumber[id]->Item[column][item], Item);
+        StrCopy(MenuNumber[id]->Item[column][item], Item);
     else
         MenuNumber[id]->Item[column][item][0] = 0;
 
@@ -599,7 +599,7 @@ void CMenuSystem::InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* It
 void CMenuSystem::InsertOneMenuItemWithNumber(uint8 MenuIndex, uint8 ColumnIndex, uint8 RowIndex, char* String, int32 FirstNumber, int32 SecondNumber)
 {
     if (String)
-        strcpy(MenuNumber[MenuIndex]->Item[ColumnIndex][RowIndex], String);
+        StrCopy(MenuNumber[MenuIndex]->Item[ColumnIndex][RowIndex], String);
     else
         MenuNumber[MenuIndex]->Item[ColumnIndex][RowIndex][0] = 0;
 
@@ -626,56 +626,56 @@ void CMenuSystem::InsertItems(uint8 id, uint8 column, const char* Header, const 
     uint8 row_loop;
 
     if (Header)
-        strcpy(MenuNumber[id]->ColumnHeader[column], Header);
+        StrCopy(MenuNumber[id]->ColumnHeader[column], Header);
     else
         MenuNumber[id]->ColumnHeader[column][0] = 0;
 
     if (Item1)
-        strcpy(MenuNumber[id]->Item[column][0], Item1);
+        StrCopy(MenuNumber[id]->Item[column][0], Item1);
     else
         MenuNumber[id]->Item[column][0][0] = 0;
     if (Item2)
-        strcpy(MenuNumber[id]->Item[column][1], Item2);
+        StrCopy(MenuNumber[id]->Item[column][1], Item2);
     else
         MenuNumber[id]->Item[column][1][0] = 0;
     if (Item3)
-        strcpy(MenuNumber[id]->Item[column][2], Item3);
+        StrCopy(MenuNumber[id]->Item[column][2], Item3);
     else
         MenuNumber[id]->Item[column][2][0] = 0;
     if (Item4)
-        strcpy(MenuNumber[id]->Item[column][3], Item4);
+        StrCopy(MenuNumber[id]->Item[column][3], Item4);
     else
         MenuNumber[id]->Item[column][3][0] = 0;
     if (Item5)
-        strcpy(MenuNumber[id]->Item[column][4], Item5);
+        StrCopy(MenuNumber[id]->Item[column][4], Item5);
     else
         MenuNumber[id]->Item[column][4][0] = 0;
     if (Item6)
-        strcpy(MenuNumber[id]->Item[column][5], Item6);
+        StrCopy(MenuNumber[id]->Item[column][5], Item6);
     else
         MenuNumber[id]->Item[column][5][0] = 0;
     if (Item7)
-        strcpy(MenuNumber[id]->Item[column][6], Item7);
+        StrCopy(MenuNumber[id]->Item[column][6], Item7);
     else
         MenuNumber[id]->Item[column][6][0] = 0;
     if (Item8)
-        strcpy(MenuNumber[id]->Item[column][7], Item8);
+        StrCopy(MenuNumber[id]->Item[column][7], Item8);
     else
         MenuNumber[id]->Item[column][7][0] = 0;
     if (Item9)
-        strcpy(MenuNumber[id]->Item[column][8], Item9);
+        StrCopy(MenuNumber[id]->Item[column][8], Item9);
     else
         MenuNumber[id]->Item[column][8][0] = 0;
     if (Item10)
-        strcpy(MenuNumber[id]->Item[column][9], Item10);
+        StrCopy(MenuNumber[id]->Item[column][9], Item10);
     else
         MenuNumber[id]->Item[column][9][0] = 0;
     if (Item11)
-        strcpy(MenuNumber[id]->Item[column][10], Item11);
+        StrCopy(MenuNumber[id]->Item[column][10], Item11);
     else
         MenuNumber[id]->Item[column][10][0] = 0;
     if (Item12)
-        strcpy(MenuNumber[id]->Item[column][11], Item12);
+        StrCopy(MenuNumber[id]->Item[column][11], Item12);
     else
         MenuNumber[id]->Item[column][11][0] = 0;
 

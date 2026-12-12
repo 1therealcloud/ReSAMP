@@ -932,7 +932,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     // deviation: windowed shows the window's size, greyed: changing the mode there breaks the video
                     if (IsWindowedMode())
                     {
-                        sprintf(PrintString, "%d X %d", RsGlobal.screenWidth, RsGlobal.screenHeight);
+                        StrPrintf(PrintString, "%d X %d", RsGlobal.screenWidth, RsGlobal.screenHeight);
                         pExtraString = PrintString;
                         CFont::SetColor(CRGBA(14, 30, 47, 255));
                         break;
@@ -957,7 +957,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     }
                     else
                     {
-                        strcpy(PrintString, "Unavailable");
+                        StrCopy(PrintString, "Unavailable");
                     }
                     for (int32 i = 0; PrintString[i] != '\0'; i++)
                     {
@@ -974,7 +974,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 }
                 case MENUOPT_ANTIALIASING:
                 {
-                    char* pStr = (char*)CMemoryMgr::Calloc(100, 1, 0);
+                    char aStr[16];
 #ifdef USE_AMD_FSR
                     // fsr does the anti-aliasing, msaa's kept for when it's off
                     if (UpscalerIsOn())
@@ -986,13 +986,12 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
 #endif
                         if (m_PrefsAntiAliasingDisp > 1)
                     {
-                        sprintf(pStr, "%d", m_PrefsAntiAliasingDisp - 1);
-                        AsciiToGxtChar(pStr, PrintString);
+                        StrPrintf(aStr, "%d", m_PrefsAntiAliasingDisp - 1);
+                        AsciiToGxtChar(aStr, PrintString);
                         pExtraString = PrintString;
                     }
                     else
                         pExtraString = TheText.Get("FEM_OFF");
-                    CMemoryMgr::Free(pStr);
                     break;
                 }
                 case MENUOPT_CONTROLMETHOD:
@@ -2234,25 +2233,25 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     m_field30 = CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, "FEP_OPT", StretchX(77.0f), StretchY(250.0f), StretchX(100.0f), 2, true, true, true);
                     CMenuSystem::InsertItems(m_field30, 0, NULL, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5", NULL, NULL, NULL, NULL, NULL, NULL, NULL);
                     if (m_field45[0])
-                        strcpy(BlipText[0], "FEM_ON");
+                        StrCopy(BlipText[0], "FEM_ON");
                     else
-                        strcpy(BlipText[0], "FEM_OFF");
+                        StrCopy(BlipText[0], "FEM_OFF");
                     if (m_field45[1])
-                        strcpy(BlipText[1], "FEM_ON");
+                        StrCopy(BlipText[1], "FEM_ON");
                     else
-                        strcpy(BlipText[1], "FEM_OFF");
+                        StrCopy(BlipText[1], "FEM_OFF");
                     if (m_field45[2])
-                        strcpy(BlipText[2], "FEM_ON");
+                        StrCopy(BlipText[2], "FEM_ON");
                     else
-                        strcpy(BlipText[2], "FEM_OFF");
+                        StrCopy(BlipText[2], "FEM_OFF");
                     if (m_field45[3])
-                        strcpy(BlipText[3], "FEM_ON");
+                        StrCopy(BlipText[3], "FEM_ON");
                     else
-                        strcpy(BlipText[3], "FEM_OFF");
+                        StrCopy(BlipText[3], "FEM_OFF");
                     if (m_field45[4])
-                        strcpy(BlipText[4], "FEM_ON");
+                        StrCopy(BlipText[4], "FEM_ON");
                     else
-                        strcpy(BlipText[4], "FEM_OFF");
+                        StrCopy(BlipText[4], "FEM_OFF");
                     CMenuSystem::InsertItems(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3], BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
                 }
                 if (m_field30 >= 0)
@@ -2262,25 +2261,25 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     {
                         m_field45[Accepted] = !m_field45[Accepted];
                         if (m_field45[0])
-                            strcpy(BlipText[0], "FEM_ON");
+                            StrCopy(BlipText[0], "FEM_ON");
                         else
-                            strcpy(BlipText[0], "FEM_OFF");
+                            StrCopy(BlipText[0], "FEM_OFF");
                         if (m_field45[1])
-                            strcpy(BlipText[1], "FEM_ON");
+                            StrCopy(BlipText[1], "FEM_ON");
                         else
-                            strcpy(BlipText[1], "FEM_OFF");
+                            StrCopy(BlipText[1], "FEM_OFF");
                         if (m_field45[2])
-                            strcpy(BlipText[2], "FEM_ON");
+                            StrCopy(BlipText[2], "FEM_ON");
                         else
-                            strcpy(BlipText[2], "FEM_OFF");
+                            StrCopy(BlipText[2], "FEM_OFF");
                         if (m_field45[3])
-                            strcpy(BlipText[3], "FEM_ON");
+                            StrCopy(BlipText[3], "FEM_ON");
                         else
-                            strcpy(BlipText[3], "FEM_OFF");
+                            StrCopy(BlipText[3], "FEM_OFF");
                         if (m_field45[4])
-                            strcpy(BlipText[4], "FEM_ON");
+                            StrCopy(BlipText[4], "FEM_ON");
                         else
-                            strcpy(BlipText[4], "FEM_OFF");
+                            StrCopy(BlipText[4], "FEM_OFF");
                         CMenuSystem::InsertItems(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3], BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
                         if (CMenuSystem::CheckForSelected(m_field30) == NUM_MAP_LEGEND_GROUPS - 1)
                             CMenuSystem::SetActiveMenuItem(m_field30, 0);

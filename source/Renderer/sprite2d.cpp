@@ -188,7 +188,7 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
         char bufGxt[10];
         char ttext[10];
 
-        sprintf(ttext, "%d%%", (int)value);
+        StrPrintf(ttext, "%d%%", (int)value);
         AsciiToGxtChar(ttext, bufGxt);
 
         CFont::SetWrapx(x);

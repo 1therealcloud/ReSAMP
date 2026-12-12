@@ -33,11 +33,11 @@ const char* GetSystemCharset()
         return charset;
     UINT codepage = GetACP();
     if (codepage == CP_UTF8)
-        strcpy(charset, "UTF-8");
+        StrCopy(charset, "UTF-8");
     else
         snprintf(charset, sizeof(charset), "CP%u", codepage);
     if (!charset[0] || !CharsetExists(charset))
-        strcpy(charset, "WINDOWS-1252");
+        StrCopy(charset, "WINDOWS-1252");
     return charset;
 }
 
@@ -152,7 +152,7 @@ bool ReadDirectory(Directory* directory, DirectoryEntry* entry)
     if (!directory->first && !FindNextFileA(directory->find, &directory->data))
         return false;
     directory->first = false;
-    strcpy(entry->name, directory->data.cFileName);
+    StrCopy(entry->name, directory->data.cFileName);
     entry->isDirectory = (directory->data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
     entry->size = entry->isDirectory ? 0 : ((uint64_t)directory->data.nFileSizeHigh << 32) | directory->data.nFileSizeLow;
     entry->writeTime = ((uint64_t)directory->data.ftLastWriteTime.dwHighDateTime << 32) | directory->data.ftLastWriteTime.dwLowDateTime;
@@ -533,7 +533,7 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     char address[MAX_PATH + 32];
 
     if (!GetModuleFileNameA(NULL, path, sizeof(path)))
-        strcpy(path, "gta_sa.exe");
+        StrCopy(path, "gta_sa.exe");
     const char* exeName = strrchr(path, '\\');
     fprintf(file, "\n%s caught an exception.\n", exeName ? exeName + 1 : path);
     fprintf(file, "Base address: %p\n", (void*)GetModuleHandleA(NULL));

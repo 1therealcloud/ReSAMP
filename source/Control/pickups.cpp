@@ -1091,7 +1091,7 @@ void CPickups::RenderPickUpText()
             StringToPrint = NULL;
             if (pPickUpMsg->Amount)
             {
-                sprintf(gString, "$%d", pPickUpMsg->Amount);
+                StrPrintf(gString, "$%d", pPickUpMsg->Amount);
                 AsciiToGxtChar(gString, gGxtString);
                 StringToPrint = gGxtString;
             }

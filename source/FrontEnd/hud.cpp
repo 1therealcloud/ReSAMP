@@ -326,13 +326,13 @@ void CHud::DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha)
     if (nClipSize > 1 && nClipSize < 1000)
     {
         if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-            sprintf(gString, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, (nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) / 10), pPed->GetWeapon()->GetWeaponAmmoInClip() / 10);
+            StrPrintf(gString, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, (nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) / 10), pPed->GetWeapon()->GetWeaponAmmoInClip() / 10);
         else
-            sprintf(gString, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()), pPed->GetWeapon()->GetWeaponAmmoInClip());
+            StrPrintf(gString, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()), pPed->GetWeapon()->GetWeaponAmmoInClip());
     }
     else
     {
-        sprintf(gString, "%d", nAmmo);
+        StrPrintf(gString, "%d", nAmmo);
     }
 
     AsciiToGxtChar(gString, gGxtString);
@@ -1492,7 +1492,7 @@ void CHud::DrawPlayerInfo()
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
-        sprintf(TempString, "%02d:%02d", CClock::GetGameClockHours(), CClock::GetGameClockMinutes());
+        StrPrintf(TempString, "%02d:%02d", CClock::GetGameClockHours(), CClock::GetGameClockMinutes());
         AsciiToGxtChar(TempString, GxtTempString);
 
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
@@ -1551,12 +1551,12 @@ void CHud::DrawPlayerInfo()
         if (CWorld::Players[CWorld::PlayerInFocus].DisplayScore >= 0)
         {
             CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, alpha));
-            sprintf(TempString, "$%08d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
+            StrPrintf(TempString, "$%08d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
         }
         else
         {
             CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_RED, alpha));
-            sprintf(TempString, "-$%07d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
+            StrPrintf(TempString, "-$%07d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
         }
 
         AsciiToGxtChar(TempString, GxtTempString);

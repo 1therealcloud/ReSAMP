@@ -429,8 +429,8 @@ CAnimManager::AnimAssocDefinition* CAnimManager::AddAnimAssocDefinition(const ch
 
     AnimAssocDefinition* pDef = &ms_aAnimAssocDefinitions[ms_numAnimAssocDefinitions];
 
-    strcpy(pDef->pName, pName);
-    strcpy(pDef->pBlockName, pFile);
+    StrCopy(pDef->pName, pName);
+    StrCopy(pDef->pBlockName, pFile);
     pDef->associatedClumpId = modelId;
     pDef->numReqAnims = numAnims;
     pDef->aAnimDesc = pAnimDescs;
@@ -456,7 +456,7 @@ void CAnimManager::AddAnimToAssocDefinition(CAnimManager::AnimAssocDefinition* p
     while (pDef->aReqAnims[i][0] != '\0')
         i++;
 
-    strcpy((char*)pDef->aReqAnims[i], pName);
+    StrCopy((char*)pDef->aReqAnims[i], ANIM_NAME_LENGTH, pName);
 }
 
 void CAnimManager::CreateAnimAssocGroups()
@@ -910,7 +910,7 @@ void CAnimManager::LoadAnimFile(const char* pShortName)
     char pFilename[260];
     rw::Stream* pStream;
 
-    sprintf(pFilename, "%s", pShortName);
+    StrPrintf(pFilename, "%s", pShortName);
 
     pStream = StreamOpenFileRead(pFilename);
 

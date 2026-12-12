@@ -111,11 +111,11 @@ void CMenuPool::ShowMenu(uint8 byteMenuID)
     for (uint8 col = 0; col < pMenu->byteColumns; col++)
     {
         char szKey[8];
-        sprintf(szKey, "SAMPRW%d", col + 1);
+        StrPrintf(szKey, "SAMPRW%d", col + 1);
         CMenuSystem::SetColumnHeader(m_iEngineMenu, col, szKey);
         for (uint8 row = 0; row < pMenu->byteColCount[col]; row++)
         {
-            sprintf(szKey, "SAMP%d%02d", col, row);
+            StrPrintf(szKey, "SAMP%d%02d", col, row);
             CMenuSystem::InsertOneMenuItem(m_iEngineMenu, col, row, szKey);
         }
     }

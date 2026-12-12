@@ -145,7 +145,7 @@ void CShopping::LoadShop(const char* pShopName)
     if (!stricmp(pShopName, ms_shopLoaded))
         return;
 
-    strcpy(ms_shopLoaded, pShopName);
+    StrCopy(ms_shopLoaded, pShopName);
 
     CTimer::Suspend();
 
@@ -175,7 +175,7 @@ void CShopping::LoadShop(const char* pShopName)
         {
             pToken = strtok(NULL, " \t");
 
-            strcpy(sectionName, pToken);
+            StrCopy(sectionName, pToken);
             LoadPrices(sectionName);
         }
         else if (!strcmp("item", pToken))

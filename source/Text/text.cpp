@@ -281,19 +281,19 @@ void CText::Load()
     switch (FrontEndMenuManager.m_PrefsLanguage)
     {
         case LANGUAGE_ENGLISH:
-            sprintf(Filename, "AMERICAN.GXT");
+            StrPrintf(Filename, "AMERICAN.GXT");
             break;
         case LANGUAGE_FRENCH:
-            sprintf(Filename, "FRENCH.GXT");
+            StrPrintf(Filename, "FRENCH.GXT");
             break;
         case LANGUAGE_GERMAN:
-            sprintf(Filename, "GERMAN.GXT");
+            StrPrintf(Filename, "GERMAN.GXT");
             break;
         case LANGUAGE_ITALIAN:
-            sprintf(Filename, "ITALIAN.GXT");
+            StrPrintf(Filename, "ITALIAN.GXT");
             break;
         case LANGUAGE_SPANISH:
-            sprintf(Filename, "SPANISH.GXT");
+            StrPrintf(Filename, "SPANISH.GXT");
             break;
     }
 
@@ -342,7 +342,7 @@ void CText::Load()
 
     CFileMgr::CloseFile(FileId);
 
-    strcpy(LoadedCDErrorText, GxtCharToAscii(TheText.Get("CDERROR"), 0));
+    StrCopy(LoadedCDErrorText, GxtCharToAscii(TheText.Get("CDERROR"), 0));
     bTextIsLoaded = true;
 
     CFileMgr::SetDir("");

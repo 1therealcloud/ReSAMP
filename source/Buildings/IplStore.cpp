@@ -118,7 +118,7 @@ int32 CIplStore::AddIplSlot(const char* pName)
     pIplDef->staticIplIndex = -1;
     pIplDef->interior = false;
     pIplDef->largeIpl = false;
-    strcpy(pIplDef->name, pName);
+    StrCopy(pIplDef->name, pName);
     pIplDef->ignoreWhenDeleted = false;
     pIplDef->ignore = true;
 
@@ -524,7 +524,8 @@ int32 CIplStore::SetupRelatedIpls(const char* pFilename, int32 index, CEntity** 
 
     pName++;
     int32 i = 0;
-    while (pName != pDot)
+    // room left for "_stream"
+    while (pName != pDot && i < (int32)sizeof(name) - 8)
         name[i++] = *pName++;
     name[i] = '\0';
 
@@ -533,7 +534,7 @@ int32 CIplStore::SetupRelatedIpls(const char* pFilename, int32 index, CEntity** 
         !stricmp(name, "int_veg") || !stricmp(name, "int_cont") || !stricmp(name, "levelmap"))
         bInterior = true;
 
-    strcpy(&name[i], "_stream");
+    StrCopy(&name[i], sizeof(name) - i, "_stream");
 
     ppEntityArrayToUpdate = ppLoadedBuildingsArray;
 

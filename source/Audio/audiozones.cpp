@@ -66,7 +66,7 @@ void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
 
 void CAudioZones::RegisterAudioSphere(char* pName, int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range)
 {
-    strcpy(m_aSpheres[m_NumSpheres].m_Name, pName);
+    StrCopy(m_aSpheres[m_NumSpheres].m_Name, pName);
     m_aSpheres[m_NumSpheres].m_Sound = Sound;
     m_aSpheres[m_NumSpheres].m_bActive = bActive;
     m_aSpheres[m_NumSpheres].m_Coors.x = CoorsX;
@@ -78,7 +78,7 @@ void CAudioZones::RegisterAudioSphere(char* pName, int32 Sound, bool bActive, fl
 
 void CAudioZones::RegisterAudioBox(char* pName, int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ)
 {
-    strcpy(m_aBoxes[m_NumBoxes].m_Name, pName);
+    StrCopy(m_aBoxes[m_NumBoxes].m_Name, pName);
     m_aBoxes[m_NumBoxes].m_Sound = Sound;
     m_aBoxes[m_NumBoxes].m_bActive = bActive;
     m_aBoxes[m_NumBoxes].SetMinCoors(CVector(MinCoorsX, MinCoorsY, MinCoorsZ));

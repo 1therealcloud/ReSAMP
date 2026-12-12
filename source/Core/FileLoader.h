@@ -125,4 +125,4 @@ public:
 };
 
 // a frame name's object name, and whether it's a damage model
-void GetNameAndDamage(const char* pName, char* pObjName, bool& bIsDamageModel);
+void GetNameAndDamage(const char* pName, char* pObjName, size_t objNameSize, bool& bIsDamageModel);

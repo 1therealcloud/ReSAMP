@@ -2078,7 +2078,7 @@ void CRadar::Initialise()
     for (i = 0; i < RADAR_NUM_TILES * RADAR_NUM_TILES; i++)
     {
         char name[16];
-        sprintf(name, "radar%02d", i);
+        StrPrintf(name, "radar%02d", i);
         gRadarTextures[i] = CTxdStore::FindTxdSlot(name);
     }
 }

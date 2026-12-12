@@ -1615,9 +1615,9 @@ void CPedStats::LoadPedStats()
         if (*pLine == '#' || *pLine == '\0')
             continue;
 
-        sscanf(pLine, "%s %f %f %d %d %d %d %f %f %d", aString, &fFleeDist, &fHeadingRate, &nFear, &nTemper, &nLawfulness, &nSexiness, &fAttackMult, &fDefendMult, &nFlags);
+        sscanf(pLine, "%31s %f %f %d %d %d %d %f %f %d", aString, &fFleeDist, &fHeadingRate, &nFear, &nTemper, &nLawfulness, &nSexiness, &fAttackMult, &fDefendMult, &nFlags);
 
-        strcpy(ms_apPedStats[i].m_sPedStatName, aString);
+        StrCopy(ms_apPedStats[i].m_sPedStatName, aString);
         ms_apPedStats[i].m_fMaxHeadingChange = fHeadingRate;
         ms_apPedStats[i].m_nTemper = nTemper;
         ms_apPedStats[i].m_fDefendMult = fDefendMult;
@@ -1943,13 +1943,13 @@ void CAnimManager::ReadAnimAssociationDefinitions()
 
         if (!loadingAnims)
         {
-            sscanf(pLine, "%s %s %s %d", name, file, type, &numAnims);
+            sscanf(pLine, "%31s %31s %31s %d", name, file, type, &numAnims);
             pDef = AddAnimAssocDefinition(name, file, 7, numAnims, aStdAnimDescs);
             loadingAnims = true;
         }
         else
         {
-            if (sscanf(pLine, "%s", name) == 1)
+            if (sscanf(pLine, "%31s", name) == 1)
             {
                 if (!strcmp(name, "end"))
                     loadingAnims = false;
@@ -2225,7 +2225,7 @@ void CWeaponInfo::LoadWeaponData()
 
         if (*pLine == '\xa3')
         {
-            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %x %s", aIdent, aWeaponName, aFireType, &fRange1, &fRange2, &nModelId, &nModelId2, &nSlot, aComboName, &nNumCombos,
+            sscanf(pLine, "%7s %31s %31s %f %f %d %d %d %31s %d %x %31s", aIdent, aWeaponName, aFireType, &fRange1, &fRange2, &nModelId, &nModelId2, &nSlot, aComboName, &nNumCombos,
                    &nFlags, aAnimGroupName);
 
             WeaponType = FindWeaponType(aWeaponName);
@@ -2258,7 +2258,7 @@ void CWeaponInfo::LoadWeaponData()
         {
             fSpeed = fRadius = fLifeSpan = fSpread = 0.0f;
 
-            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x %f %f %f %f", aIdent, aWeaponName, aFireType, &fRange1, &fRange2,
+            sscanf(pLine, "%7s %31s %31s %f %f %d %d %d %31s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x %f %f %f %f", aIdent, aWeaponName, aFireType, &fRange1, &fRange2,
                    &nModelId, &nModelId2, &nSlot, aAnimGroupName, &nAmmo, &nDamage, &vecFireOffset.x, &vecFireOffset.y, &vecFireOffset.z, &nSkillLevel, &nReqStatLevel,
                    &fSkillAccuracy, &fSkillMoveSpeed, &nLoopStart, &nLoopEnd, &nFireTime, &nLoopStart2, &nLoopEnd2, &nFireTime2, &nBreakTime, &nFlags, &fSpeed, &fRadius,
                    &fLifeSpan, &fSpread);
@@ -2349,7 +2349,7 @@ void CWeaponInfo::LoadWeaponData()
         }
         else if (*pLine == '%')
         {
-            sscanf(pLine, "%s %s %f %f %f %f %d %d %d %d", aIdent, aAnimGroupName, &vecFireOffset.x, &vecFireOffset.z, &fRange1, &fRange2, &nRSampleA, &nRSampleB,
+            sscanf(pLine, "%7s %31s %f %f %f %f %d %d %d %d", aIdent, aAnimGroupName, &vecFireOffset.x, &vecFireOffset.z, &fRange1, &fRange2, &nRSampleA, &nRSampleB,
                    &nRSampleCrouchedA, &nRSampleCrouchedB);
             int32 nFindAnimGroup;
             for (nFindAnimGroup = 0; nFindAnimGroup < CAnimManager::GetNumAnimAssocDefinitions(); nFindAnimGroup++)
@@ -2369,7 +2369,7 @@ void CWeaponInfo::LoadWeaponData()
         }
         else
         {
-            sscanf(pLine, "%s", aWeaponName);
+            sscanf(pLine, "%31s", aWeaponName);
             if (!strncmp(aWeaponName, "ENDWEAPONDATA", 13))
                 break;
         }
@@ -2471,7 +2471,7 @@ void CTaskSimpleFight::LoadMeleeData()
             }
             else if (bReadingLevels)
             {
-                sscanf(pLine, "%s %f %f %f", aDataType, &vecHitLevel.x, &vecHitLevel.y, &vecHitLevel.z);
+                sscanf(pLine, "%31s %f %f %f", aDataType, &vecHitLevel.x, &vecHitLevel.y, &vecHitLevel.z);
                 m_aHitOffset[nCurrentLine] = vecHitLevel;
                 nCurrentLine++;
             }
@@ -2481,7 +2481,7 @@ void CTaskSimpleFight::LoadMeleeData()
                 switch (nCurrentLine)
                 {
                     case 1:
-                        sscanf(pLine, "%s %s", aDataType, aTempName);
+                        sscanf(pLine, "%31s %31s", aDataType, aTempName);
                         for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
                         {
                             if (!strcmp(aTempName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
@@ -2492,7 +2492,7 @@ void CTaskSimpleFight::LoadMeleeData()
                         }
                         break;
                     case 2:
-                        sscanf(pLine, "%s %f", aDataType, &fRange);
+                        sscanf(pLine, "%31s %f", aDataType, &fRange);
                         m_aComboData[nCurrentCombo].fGroupRange = fRange;
                         break;
                     case 3:
@@ -2501,7 +2501,7 @@ void CTaskSimpleFight::LoadMeleeData()
                     case 6:
                     case 7:
                         fGroundLoop = 0.0f;
-                        sscanf(pLine, "%s %f %f %f %s %d %d %d %f", aDataType, &fHitTime, &fChainTime, &fRadius, aTempName, &nDamage, &nHitSound, &nAltHitSound, &fGroundLoop);
+                        sscanf(pLine, "%31s %f %f %f %31s %d %d %d %f", aDataType, &fHitTime, &fChainTime, &fRadius, aTempName, &nDamage, &nHitSound, &nAltHitSound, &fGroundLoop);
                         switch (nCurrentLine)
                         {
                             case 3:
@@ -2535,12 +2535,12 @@ void CTaskSimpleFight::LoadMeleeData()
                         }
                         break;
                     case 8:
-                        sscanf(pLine, "%s %f %f", aDataType, &fHitTime, &fChainTime);
+                        sscanf(pLine, "%31s %f %f", aDataType, &fHitTime, &fChainTime);
                         m_aComboData[nCurrentCombo].aBlockLoopStart = fHitTime * (1.0f / 30.0f);
                         m_aComboData[nCurrentCombo].aBlockLoopEnd = fChainTime * (1.0f / 30.0f);
                         break;
                     case 9:
-                        sscanf(pLine, "%s %x", aDataType, &nFlags);
+                        sscanf(pLine, "%31s %x", aDataType, &nFlags);
                         m_aComboData[nCurrentCombo].nFlags = nFlags;
                         break;
                 }

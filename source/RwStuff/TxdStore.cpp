@@ -128,7 +128,7 @@ bool CTxdStore::LoadTxd(int32 index, const char* pFilename)
     char path[260];
     rw::Stream* pStream;
 
-    sprintf(path, "%s", pFilename);
+    StrPrintf(path, "%s", pFilename);
 
     do
     {

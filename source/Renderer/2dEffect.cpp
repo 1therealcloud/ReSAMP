@@ -201,7 +201,7 @@ static rw::Stream* RpGeometry2dEffectStreamRead(rw::Stream* pStream, int32 len, 
                 if (effectFileSize == sizeof(ParticleAttrFileStructure))
                 {
                     pStream->read8(&particle, sizeof(ParticleAttrFileStructure));
-                    strcpy(pEffects[i].attr.p.m_name, particle.m_name);
+                    StrCopy(pEffects[i].attr.p.m_name, particle.m_name);
                 }
                 else
                 {

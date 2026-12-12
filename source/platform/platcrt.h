@@ -1,6 +1,7 @@
 // the c runtime's string helpers the game and sa-mp need beyond the standard, the same on every compiler
 #pragma once
 
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -77,6 +78,17 @@ template <size_t N>
 inline size_t StrCat(char (&dst)[N], const char* src)
 {
     return StrCat(dst, N, src);
+}
+
+// sprintf into an array, cut to fit
+template <size_t N>
+inline int StrPrintf(char (&dst)[N], const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    int length = vsnprintf(dst, N, format, args);
+    va_end(args);
+    return length;
 }
 
 // in place, as _strlwr and _strupr

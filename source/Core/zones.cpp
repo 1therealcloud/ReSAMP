@@ -150,8 +150,8 @@ void CTheZones::Init()
 
     MaxZCoord = 2000.0f;
 
-    strcpy((char*)&NavigationZoneArray[0].InfoLabel, "SAN_AND");
-    strcpy((char*)&NavigationZoneArray[0].TextLabel, "SAN_AND");
+    StrCopy((char*)&NavigationZoneArray[0].InfoLabel, sizeof(NavigationZoneArray[0].InfoLabel), "SAN_AND");
+    StrCopy((char*)&NavigationZoneArray[0].TextLabel, sizeof(NavigationZoneArray[0].TextLabel), "SAN_AND");
     NavigationZoneArray[0].x1 = -3000;
     NavigationZoneArray[0].y1 = -3000;
     NavigationZoneArray[0].z1 = -3000 + 1000;
@@ -179,8 +179,8 @@ void CTheZones::Init()
 
     TotalNumberOfMapZones = 1;
 
-    strcpy((char*)&MapZoneArray[0].InfoLabel, "THEMAP");
-    strcpy((char*)&MapZoneArray[0].TextLabel, "THEMAP");
+    StrCopy((char*)&MapZoneArray[0].InfoLabel, sizeof(MapZoneArray[0].InfoLabel), "THEMAP");
+    StrCopy((char*)&MapZoneArray[0].TextLabel, sizeof(MapZoneArray[0].TextLabel), "THEMAP");
     MapZoneArray[0].x1 = -3000;
     MapZoneArray[0].y1 = -3000;
     MapZoneArray[0].z1 = -3000 + 1000;
@@ -251,8 +251,8 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
     {
         case ZONE_NAVIGATION:
         case ZONE_LOCAL_NAVIGATION:
-            strcpy((char*)&NavigationZoneArray[TotalNumberOfNavigationZones].InfoLabel, InfoLabel);
-            strcpy((char*)&NavigationZoneArray[TotalNumberOfNavigationZones].TextLabel, TextLabel);
+            StrCopy((char*)&NavigationZoneArray[TotalNumberOfNavigationZones].InfoLabel, sizeof(NavigationZoneArray[TotalNumberOfNavigationZones].InfoLabel), InfoLabel);
+            StrCopy((char*)&NavigationZoneArray[TotalNumberOfNavigationZones].TextLabel, sizeof(NavigationZoneArray[TotalNumberOfNavigationZones].TextLabel), TextLabel);
 
             NavigationZoneArray[TotalNumberOfNavigationZones].ZoneType = NewZoneType;
 
@@ -271,8 +271,8 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
             TotalNumberOfNavigationZones++;
             break;
         case ZONE_MAP:
-            strcpy((char*)&MapZoneArray[TotalNumberOfMapZones].InfoLabel, InfoLabel);
-            strcpy((char*)&MapZoneArray[TotalNumberOfMapZones].TextLabel, TextLabel);
+            StrCopy((char*)&MapZoneArray[TotalNumberOfMapZones].InfoLabel, sizeof(MapZoneArray[TotalNumberOfMapZones].InfoLabel), InfoLabel);
+            StrCopy((char*)&MapZoneArray[TotalNumberOfMapZones].TextLabel, sizeof(MapZoneArray[TotalNumberOfMapZones].TextLabel), TextLabel);
 
             MapZoneArray[TotalNumberOfMapZones].ZoneType = ZONE_MAP;
 

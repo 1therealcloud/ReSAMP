@@ -130,7 +130,7 @@ static bool loadGrassModelSet(rw::Atomic** ppAtomics, const char** ppNames)
 
     for (int32 i = 0; i < NUM_PLANT_MODELS_PER_SET; i++)
     {
-        sprintf(path, "models\\grass\\%s", ppNames[i]);
+        StrPrintf(path, "models\\grass\\%s", ppNames[i]);
 
         rw::Clump* pClump = ReadGrassClump(path);
         // deviation: a missing model fails the load, the original read through the null

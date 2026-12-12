@@ -38,7 +38,7 @@ void SurfaceInfos_c::LoadAdhesiveLimits()
             continue;
 
         char surfacename[256];
-        sscanf(pLine, "%s", surfacename);
+        sscanf(pLine, "%255s", surfacename);
 
         while (*pLine != ' ' && *pLine != '\t')
             pLine++;
@@ -91,7 +91,7 @@ void SurfaceInfos_c::LoadSurfaceInfos()
         int32 createsWheelMud, createsWheelDust, createsWheelSand, createsWheelSpray;
         int32 createsPlants, createsObjects, canClimb;
 
-        sscanf(pLine, "%s %s %f %f %s %s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %s", surfaceName, adhesionGroup, &typeGrip,
+        sscanf(pLine, "%63s %31s %f %f %31s %31s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %31s", surfaceName, adhesionGroup, &typeGrip,
                &wetMult, skidmarkType, frictionEffect, &isSoftLanding, &isSeeThrough, &isShootThrough, &isSand, &isWater, &isShallowWater, &isBeach, &isSteepSlope, &isGlass,
                &isStairs, &isSkateable, &isPavement, &roughness, &flammability, &createsSparks, &cantSprintOn, &leavesFootsteps, &producesFootDust, &makesCarDirty, &makesCarClean,
                &createsWheelGrass, &createsWheelGravel, &createsWheelMud, &createsWheelDust, &createsWheelSand, &createsWheelSpray, &createsPlants, &createsObjects, &canClimb,
@@ -190,7 +190,7 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
         int32 isConcrete, isGrass, isSand, isGravel;
         int32 isWood, isWater, isMetal, isLongGrass, isTile;
 
-        sscanf(pLine, "%s %d %d %d %d %d %d %d %d %d", surfaceName, &isConcrete, &isGrass, &isSand, &isGravel, &isWood, &isWater, &isMetal, &isLongGrass, &isTile);
+        sscanf(pLine, "%63s %d %d %d %d %d %d %d %d %d", surfaceName, &isConcrete, &isGrass, &isSand, &isGravel, &isWood, &isWater, &isMetal, &isLongGrass, &isTile);
 
         uint32 surfaceId = GetSurfaceIdFromName(surfaceName);
 

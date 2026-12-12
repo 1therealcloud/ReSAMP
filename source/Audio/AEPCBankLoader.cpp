@@ -139,8 +139,8 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
     {
         for (int i = 0; i < m_nSfxPakCount; i++)
         {
-            strcpy(Filename, "AUDIO\\SFX\\");
-            strcat(Filename, m_pSfxPakLookupData[i].BaseFilename);
+            StrCopy(Filename, "AUDIO\\SFX\\");
+            StrCat(Filename, m_pSfxPakLookupData[i].BaseFilename);
             // a pack that can't be opened reads from the first image, as it did
             int32 lsn = CdStreamOpen(Filename, false);
             field_20[i] = lsn < 0 ? 0 : lsn;

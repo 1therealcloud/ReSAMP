@@ -1168,7 +1168,7 @@ void CGarages::TriggerMessage(const char* pMessageID, int16 NumberInString, uint
     }
     else
     {
-        strcpy(MessageIDString, pMessageID);
+        StrCopy(MessageIDString, pMessageID);
         MessageStartTime = CTimer::GetTimeInMilliseconds();
         MessageEndTime = CTimer::GetTimeInMilliseconds() + Duration;
         MessageNumberInString = NumberInString;

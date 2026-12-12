@@ -123,28 +123,22 @@ char* CFileLoader::LoadLine(uint8** ppData, int32& size)
     return pLineStart;
 }
 
-void GetNameAndDamage(const char* pName, char* pObjName, bool& bIsDamageModel)
+void GetNameAndDamage(const char* pName, char* pObjName, size_t objNameSize, bool& bIsDamageModel)
 {
-    const char* pChar = pName; // unused
-    int32 len = (int32)strlen(pName);
+    // short names were read before their start, long ones overran the caller's buffer
+    size_t len = strlen(pName);
 
-    if (pName[len - 4] == '_' && pName[len - 3] == 'd' && pName[len - 2] == 'a' && pName[len - 1] == 'm')
+    bIsDamageModel = false;
+    if (len >= 4 && pName[len - 4] == '_' && pName[len - 3] == 'd' && pName[len - 2] == 'a' && pName[len - 1] == 'm')
     {
         bIsDamageModel = true;
-        strncpy(pObjName, pName, len - 4);
-        pObjName[len - 4] = '\0';
+        len -= 4;
     }
-    else if (pName[len - 3] == '_' && (pName[len - 2] == 'L' || pName[len - 2] == 'l') && pName[len - 1] == '0')
+    else if (len >= 3 && pName[len - 3] == '_' && (pName[len - 2] == 'L' || pName[len - 2] == 'l') && pName[len - 1] == '0')
     {
-        bIsDamageModel = false;
-        strncpy(pObjName, pName, len - 3);
-        pObjName[len - 3] = '\0';
+        len -= 3;
     }
-    else
-    {
-        bIsDamageModel = false;
-        strcpy(pObjName, pName);
-    }
+    StrCopyN(pObjName, objNameSize, pName, len);
 }
 
 rw::Atomic* CFileLoader::SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
@@ -153,10 +147,10 @@ rw::Atomic* CFileLoader::SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
     rw::Clump* pClump = (rw::Clump*)data;
     rw::Frame* pFrame = pAtomic->getFrame();
     rw::Frame* pNewFrame;
-    char objName[21];
+    char objName[24];
     bool bDamage;
 
-    GetNameAndDamage(GetFrameNodeName(pFrame), objName, bDamage);
+    GetNameAndDamage(GetFrameNodeName(pFrame), objName, sizeof(objName), bDamage);
 
     CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, NULL);
 
@@ -871,10 +865,10 @@ void CFileLoader::LoadCollisionModel(uint8* p, CColModel& colModel, const char* 
 
 CEntity* CFileLoader::LoadObjectInstance(const char* pLine)
 {
-    char name[21];
+    char name[24];
     CFileObjectInstance objectInstance;
 
-    sscanf(pLine, "%d %s %d %f %f %f %f %f %f %f %d", &objectInstance.instanceIndex, name, &objectInstance.areaCodeAndFlags, &objectInstance.posx, &objectInstance.posy,
+    sscanf(pLine, "%d %23s %d %f %f %f %f %f %f %f %d", &objectInstance.instanceIndex, name, &objectInstance.areaCodeAndFlags, &objectInstance.posx, &objectInstance.posy,
            &objectInstance.posz, &objectInstance.quatx, &objectInstance.quaty, &objectInstance.quatz, &objectInstance.quatw, &objectInstance.lodIndex);
 
     return LoadObjectInstance(&objectInstance, name);
@@ -977,7 +971,7 @@ const char* GetFilename(const char* pPath)
 
 void LoadingScreenLoadingFile(const char* pFilename)
 {
-    sprintf(gString, "Loading %s", GetFilename(pFilename));
+    StrPrintf(gString, "Loading %s", GetFilename(pFilename));
     LoadingScreen("Loading the Game", gString, NULL);
 }
 
@@ -1017,13 +1011,13 @@ rw::Atomic* CFileLoader::FindRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
     rw::Clump* pClump = (rw::Clump*)data;
     rw::Frame* pFrame;
     rw::Frame* pNewFrame;
-    char objName[21];
+    char objName[24];
     int32 index;
     CBaseModelInfo* pModel;
     bool bDamage;
 
     pFrame = pAtomic->getFrame();
-    GetNameAndDamage(GetFrameNodeName(pFrame), objName, bDamage);
+    GetNameAndDamage(GetFrameNodeName(pFrame), objName, sizeof(objName), bDamage);
     pModel = CModelInfo::GetModelInfo(objName, &index);
     if (pModel)
     {
@@ -1118,7 +1112,7 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
 
     char strFilename[255];
-    strcpy(strFilename, pFilename);
+    StrCopy(strFilename, pFilename);
 
     while ((pLine = LoadLine(id)) != NULL)
     {
@@ -1235,29 +1229,29 @@ void SetClumpModelInfoFlags(CClumpModelInfo* pModelInfo, uint32 flags)
 int32 CFileLoader::LoadObject(const char* pLine)
 {
     int32 modelIndex;
-    char name[21];
-    char txdName[21];
+    char name[24];
+    char txdName[24];
     float lodDist;
     uint32 flags;
 
-    if (sscanf(pLine, "%d %s %s %f %d", &modelIndex, name, txdName, &lodDist, &flags) != 5 || lodDist < 4.0f)
+    if (sscanf(pLine, "%d %23s %23s %f %d", &modelIndex, name, txdName, &lodDist, &flags) != 5 || lodDist < 4.0f)
     {
         int32 numberLod;
         float lodDists[2];
 
-        if (sscanf(pLine, "%d %s %s %d", &modelIndex, name, txdName, &numberLod) != 4)
+        if (sscanf(pLine, "%d %23s %23s %d", &modelIndex, name, txdName, &numberLod) != 4)
             return -1;
 
         switch (numberLod)
         {
             case 1:
-                sscanf(pLine, "%d %s %s %d %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags);
+                sscanf(pLine, "%d %23s %23s %d %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags);
                 break;
             case 2:
-                sscanf(pLine, "%d %s %s %d %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &flags);
+                sscanf(pLine, "%d %23s %23s %d %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &flags);
                 break;
             case 3:
-                sscanf(pLine, "%d %s %s %d %f %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &lodDists[1], &flags);
+                sscanf(pLine, "%d %23s %23s %d %f %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &lodDists[1], &flags);
                 break;
         }
     }
@@ -1279,30 +1273,30 @@ int32 CFileLoader::LoadObject(const char* pLine)
 int32 CFileLoader::LoadTimeObject(const char* pLine)
 {
     int32 modelIndex;
-    char name[21];
-    char txdName[21];
+    char name[24];
+    char txdName[24];
     float lodDist;
     uint32 flags;
     int32 timeOn, timeOff;
 
-    if (sscanf(pLine, "%d %s %s %f %d %d %d", &modelIndex, name, txdName, &lodDist, &flags, &timeOn, &timeOff) != 7 || lodDist < 4.0f)
+    if (sscanf(pLine, "%d %23s %23s %f %d %d %d", &modelIndex, name, txdName, &lodDist, &flags, &timeOn, &timeOff) != 7 || lodDist < 4.0f)
     {
         int32 numberLod;
         float lodDists[2];
 
-        if (sscanf(pLine, "%d %s %s %d", &modelIndex, name, txdName, &numberLod) != 4)
+        if (sscanf(pLine, "%d %23s %23s %d", &modelIndex, name, txdName, &numberLod) != 4)
             return -1;
 
         switch (numberLod)
         {
             case 1:
-                sscanf(pLine, "%d %s %s %d %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags, &timeOn, &timeOff);
+                sscanf(pLine, "%d %23s %23s %d %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags, &timeOn, &timeOff);
                 break;
             case 2:
-                sscanf(pLine, "%d %s %s %d %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &flags, &timeOn, &timeOff);
+                sscanf(pLine, "%d %23s %23s %d %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &flags, &timeOn, &timeOff);
                 break;
             case 3:
-                sscanf(pLine, "%d %s %s %d %f %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &lodDists[1], &flags, &timeOn, &timeOff);
+                sscanf(pLine, "%d %23s %23s %d %f %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0], &lodDists[1], &flags, &timeOn, &timeOff);
                 break;
         }
     }
@@ -1328,13 +1322,13 @@ int32 CFileLoader::LoadTimeObject(const char* pLine)
 int32 CFileLoader::LoadWeaponObject(const char* pLine)
 {
     int32 index;
-    char name[21];
-    char txdName[21];
+    char name[24];
+    char txdName[24];
     char animFileName[16];
     int32 numLods;
     float lodDist;
 
-    sscanf(pLine, "%d %s %s %s %d %f", &index, name, txdName, animFileName, &numLods, &lodDist);
+    sscanf(pLine, "%d %23s %23s %15s %d %f", &index, name, txdName, animFileName, &numLods, &lodDist);
 
     CWeaponModelInfo* pModelInfo = CModelInfo::AddWeaponModel(index);
     pModelInfo->SetModelName(name);
@@ -1354,7 +1348,7 @@ int32 CFileLoader::LoadClumpObject(const char* pLine)
     CClumpModelInfo* pModel;
     float lodDistance = 2000.0f; // unused
 
-    if (sscanf(pLine, "%d %s %s", &id, name, txdname) != 3)
+    if (sscanf(pLine, "%d %23s %23s", &id, name, txdname) != 3)
         return -1;
 
     pModel = CModelInfo::AddClumpModel(id);
@@ -1374,7 +1368,7 @@ int32 CFileLoader::LoadAnimatedClumpObject(const char* pLine)
     float lodDistance = 2000.0f;
     int flags;
 
-    if (sscanf(pLine, "%d %s %s %s %f %d", &id, name, txdname, animFileName, &lodDistance, &flags) != 6)
+    if (sscanf(pLine, "%d %23s %23s %15s %f %d", &id, name, txdname, animFileName, &lodDistance, &flags) != 6)
         return -1;
 
     pModel = CModelInfo::AddClumpModel(id);
@@ -1400,19 +1394,19 @@ void CFileLoader::LoadGarage(const char* pLine)
     int32 type;
     char cBuffer[8];
 
-    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %d %d %s", &x1, &y1, &z1, &x2, &y2, &x3, &y3, &ztop, &flag, &type, cBuffer) == 11)
+    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %d %d %7s", &x1, &y1, &z1, &x2, &y2, &x3, &y3, &ztop, &flag, &type, cBuffer) == 11)
         CGarages::AddOne(x1, y1, z1, x2, y2, x3, y3, ztop, type, 0, cBuffer, flag);
 }
 
 void CFileLoader::LoadZone(const char* pLine)
 {
-    char name[21];
+    char name[24];
     char text_label[10];
     rw::V3d min, max;
     int32 type;
     int32 level;
 
-    if (sscanf(pLine, "%s %d %f %f %f %f %f %f %d %s", name, &type, &min.x, &min.y, &min.z, &max.x, &max.y, &max.z, &level, text_label) == 10)
+    if (sscanf(pLine, "%23s %d %f %f %f %f %f %f %d %9s", name, &type, &min.x, &min.y, &min.z, &max.x, &max.y, &max.z, &level, text_label) == 10)
         CTheZones::CreateZone(name, (eZoneType)type, min.x, min.y, min.z, max.x, max.y, max.z, (eLevelName)level, text_label);
 }
 
@@ -1464,13 +1458,13 @@ void CFileLoader::LoadAudioZone(const char* pLine)
     float MaxCoorsX, MaxCoorsY, MaxCoorsZ;
     float Range;
 
-    if (sscanf(pLine, "%s %d %d %f %f %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ, &MaxCoorsX, &MaxCoorsY, &MaxCoorsZ) == 9)
+    if (sscanf(pLine, "%15s %d %d %f %f %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ, &MaxCoorsX, &MaxCoorsY, &MaxCoorsZ) == 9)
     {
         CAudioZones::RegisterAudioBox(Name, Sound, Active != 0, MinCoorsX, MinCoorsY, MinCoorsZ, MaxCoorsX, MaxCoorsY, MaxCoorsZ);
     }
     else
     {
-        sscanf(pLine, "%s %d %d %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ, &Range);
+        sscanf(pLine, "%15s %d %d %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ, &Range);
         CAudioZones::RegisterAudioSphere(Name, Sound, Active != 0, MinCoorsX, MinCoorsY, MinCoorsZ, Range);
     }
 }
@@ -1742,7 +1736,7 @@ void CObjectData::Initialise(const char* pFilename, bool bReload)
         uint32 Num1, Num2, CamAvoid;
         int32 produceSparks;
 
-        sscanf(pLine, "%s %f %f %f %f %f %f %f %d %d %d %d %d %f %f %f %s %f %f %f %f %f %d %d", name, &ms_aObjectInfo[nObjectIndex].m_fMass,
+        sscanf(pLine, "%255s %f %f %f %f %f %f %f %d %d %d %d %d %f %f %f %255s %f %f %f %f %f %d %d", name, &ms_aObjectInfo[nObjectIndex].m_fMass,
                &ms_aObjectInfo[nObjectIndex].m_fTurnMass, &ms_aObjectInfo[nObjectIndex].m_fAirResistance, &ms_aObjectInfo[nObjectIndex].m_fElasticity, &fPercentSubmerged,
                &ms_aObjectInfo[nObjectIndex].m_fUprootLimit, &ms_aObjectInfo[nObjectIndex].m_fCollisionDamageMultiplier, &Num1, &Num2, &CamAvoid, &causesExplosion, &fxMode,
                &ms_aObjectInfo[nObjectIndex].m_fxOffset.x, &ms_aObjectInfo[nObjectIndex].m_fxOffset.y, &ms_aObjectInfo[nObjectIndex].m_fxOffset.z, fxName,
@@ -2018,7 +2012,7 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
         vehicleTxdSlot = CTxdStore::AddTxdSlot("vehicle");
 
     // the spawn class and frequency are skipped
-    sscanf(pLine, "%d %s %s %s %s %s %s %*s %*d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, &flags, &rules, &wheelId,
+    sscanf(pLine, "%d %23s %23s %7s %15s %31s %15s %*s %*d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, &flags, &rules, &wheelId,
            &wheelScale, &wheelScaleRear, &wheelClass);
 
     pModel = CModelInfo::AddVehicleModel(vehicleId);
@@ -2121,7 +2115,7 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     char firstVoice[60];
     char lastVoice[60];
 
-    sscanf(pLine, "%d %s %s %s %s %s %x %x %s %d %d %s %s %s", &id, name, txdname, pedtype, pedstats, animtype, &bDrivesCars, &Flags, animFileName, &radio1, &radio2, audioPedType,
+    sscanf(pLine, "%d %23s %23s %23s %23s %23s %x %x %15s %d %d %19s %59s %59s", &id, name, txdname, pedtype, pedstats, animtype, &bDrivesCars, &Flags, animFileName, &radio1, &radio2, audioPedType,
            firstVoice, lastVoice);
 
     pModel = CModelInfo::AddPedModel(id);
@@ -2158,7 +2152,7 @@ void CFileLoader::LoadTXDParent(const char* pLine)
     char txdName[32];
     char txdParentName[32];
 
-    sscanf(pLine, "%s %s", txdName, txdParentName);
+    sscanf(pLine, "%31s %31s", txdName, txdParentName);
 
     int32 txdSlot = CTxdStore::FindTxdSlot(txdName);
     if (txdSlot == -1)
@@ -2203,7 +2197,7 @@ void CFileLoader::Load2dEffect(const char* pLine)
             char text3[33] = {' '};
             char text4[33] = {' '};
 
-            sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %d %s %s %s %s", &id, &x, &y, &z, &type, &rsWidth, &rsHeight, &rsRotX, &rsRotY, &rsRotZ, &flags32, text1, text2, text3,
+            sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %d %32s %32s %32s %32s", &id, &x, &y, &z, &type, &rsWidth, &rsHeight, &rsRotX, &rsRotY, &rsRotZ, &flags32, text1, text2, text3,
                    text4);
 
             pEffect->attr.rs.width = rsWidth;
@@ -2278,7 +2272,7 @@ void CFileLoader::Load2dEffect(const char* pLine)
             break;
         }
         case ET_PARTICLE:
-            sscanf(pLine, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, pEffect->attr.p.m_name);
+            sscanf(pLine, "%d %f %f %f %d %23s", &id, &x, &y, &z, &type, pEffect->attr.p.m_name);
             break;
         case ET_PEDQUEUE:
         {
@@ -2286,13 +2280,13 @@ void CFileLoader::Load2dEffect(const char* pLine)
             int32 interest, lookAt;
             char scriptName[128];
 
-            sscanf(pLine, "%d %f %f %f %d %d %f %f %f %f %f %f %f %f %f %d %d %s", &id, &x, &y, &z, &type, &lookatType, &pEffect->attr.q.m_queueDir.x,
+            sscanf(pLine, "%d %f %f %f %d %d %f %f %f %f %f %f %f %f %f %d %d %127s", &id, &x, &y, &z, &type, &lookatType, &pEffect->attr.q.m_queueDir.x,
                    &pEffect->attr.q.m_queueDir.y, &pEffect->attr.q.m_queueDir.z, &pEffect->attr.q.m_useDir.x, &pEffect->attr.q.m_useDir.y, &pEffect->attr.q.m_useDir.z,
                    &pEffect->attr.q.m_forwardDir.x, &pEffect->attr.q.m_forwardDir.y, &pEffect->attr.q.m_forwardDir.z, &interest, &lookAt, scriptName);
 
             pEffect->attr.q.m_type = lookatType;
 
-            strcpy(pEffect->attr.q.m_scriptName, scriptName);
+            StrCopy(pEffect->attr.q.m_scriptName, scriptName);
             break;
         }
         case ET_INTERIOR:
@@ -2372,7 +2366,7 @@ void CFileLoader::Load2dEffect(const char* pLine)
             int32 extracol;
             char name[16];
 
-            sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, &pEffect->attr.e.prot, &pEffect->attr.e.wx, &pEffect->attr.e.wy,
+            sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %15s %d", &id, &x, &y, &z, &type, &pEffect->attr.e.prot, &pEffect->attr.e.wx, &pEffect->attr.e.wy,
                    &pEffect->attr.e.spawnx, &pEffect->attr.e.spawny, &pEffect->attr.e.spawnz, &pEffect->attr.e.spawnrot, &areacode, &flags, name, &extracol);
 
             pEffect->attr.e.areacode = areacode;
@@ -2571,8 +2565,8 @@ void CFileLoader::LoadEntryExit(const char* pLine)
     // dead stores
     posX = posY = posZ = normX = normY = normZ = 0.0f;
 
-    int32 iNumVals = sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %s %d %d %d %d", &px, &py, &pz, &prot, &wx, &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode,
-                            &flags, cTemp, &extracol, &numRandomPeds, &openTime, &shutTime);
+    sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %31s %d %d %d %d", &px, &py, &pz, &prot, &wx, &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode,
+                  &flags, cTemp, &extracol, &numRandomPeds, &openTime, &shutTime);
 
     p_cIndex = strrchr(cTemp, '"');
     if (p_cIndex)
@@ -3172,7 +3166,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
 
         if (!strncmp("TEXDICTION", pLine, 10))
         {
-            strcpy(filename, pLine + 11);
+            StrCopy(filename, pLine + 11);
             LoadingScreenLoadingFile(filename);
             pTxd = LoadTexDictionary(filename);
             AddTexDictionaries(pCurrentTxd, pTxd);
@@ -3213,7 +3207,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
             if (!startedLoadingIPLs)
                 MatchAllModelStrings();
 
-            strcpy(filename, pLine + 4);
+            StrCopy(filename, pLine + 4);
 
             if (!startedLoadingIPLs)
             {

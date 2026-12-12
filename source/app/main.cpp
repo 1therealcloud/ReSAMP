@@ -73,19 +73,19 @@ char* InitUserDirectories()
     // user's data folder (~/.local/share)
     if (GetUserDataDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
     {
-        strcat(gUserFilesDir, PATH_SEPARATOR_STRING "GTA San Andreas User Files");
+        StrCat(gUserFilesDir, PATH_SEPARATOR_STRING "GTA San Andreas User Files");
 
         if (!PathExists(gUserFilesDir))
             MakeDirectory(gUserFilesDir);
 
-        strcpy(gGalleryDir, gUserFilesDir);
-        strcat(gGalleryDir, PATH_SEPARATOR_STRING "Gallery");
+        StrCopy(gGalleryDir, gUserFilesDir);
+        StrCat(gGalleryDir, PATH_SEPARATOR_STRING "Gallery");
 
         if (!PathExists(gGalleryDir))
             MakeDirectory(gGalleryDir);
 
-        strcpy(gUserTracksDir, gUserFilesDir);
-        strcat(gUserTracksDir, PATH_SEPARATOR_STRING "User Tracks");
+        StrCopy(gUserTracksDir, gUserFilesDir);
+        StrCat(gUserTracksDir, PATH_SEPARATOR_STRING "User Tracks");
 
         if (!PathExists(gUserTracksDir))
             MakeDirectory(gUserTracksDir);
@@ -93,7 +93,7 @@ char* InitUserDirectories()
         return gUserFilesDir;
     }
 
-    strcpy(gUserFilesDir, "data");
+    StrCopy(gUserFilesDir, "data");
 
     return gUserFilesDir;
 }

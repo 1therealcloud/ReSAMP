@@ -243,7 +243,7 @@ rw::bool32 RsSetModelTexturePath(const char* objectPathName)
     int32 i;
 
     separator = RsPathGetSeparator();
-    strcpy(imagePath, objectPathName);
+    StrCopy(imagePath, objectPathName);
 
     i = (int32)strlen(imagePath) - 1;
 
@@ -258,7 +258,7 @@ rw::bool32 RsSetModelTexturePath(const char* objectPathName)
         }
     }
 
-    strcpy(texturesPath, objectPathName);
+    StrCopy(texturesPath, objectPathName);
 
     i = (int32)strlen(texturesPath) - 1;
 
@@ -271,10 +271,10 @@ rw::bool32 RsSetModelTexturePath(const char* objectPathName)
         }
     }
 
-    sprintf(temp, "textures%c", separator);
+    StrPrintf(temp, "textures%c", separator);
 
-    strcat(imagePath, texturesPath);
-    strcat(imagePath, temp);
+    StrCat(imagePath, texturesPath);
+    StrCat(imagePath, temp);
 
     rw::Image::setSearchPath(imagePath);
 

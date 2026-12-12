@@ -220,7 +220,7 @@ int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
     if (gImgHandleArray[i] == NULL)
         return -1;
 
-    strcpy(gCdImageNames[i], pFilename);
+    StrCopy(gCdImageNames[i], pFilename);
 
     // the handle is the image's index in the top 8 bits of a stream position
     return i << CDSTREAM_IMAGE_SHIFT;
@@ -239,7 +239,7 @@ int CdStreamOpenStream(SDL_IOStream* pStream, const char* pName)
         return -1;
 
     gImgHandleArray[i] = pStream;
-    strcpy(gCdImageNames[i], pName);
+    StrCopy(gCdImageNames[i], pName);
     return i << CDSTREAM_IMAGE_SHIFT;
 }
 

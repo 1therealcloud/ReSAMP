@@ -64,13 +64,13 @@ const char* GetSystemCharset()
         {
             if (SDL_strncasecmp(locale, codepages[i].language, 2) == 0)
             {
-                strcpy(charset, codepages[i].codepage);
+                StrCopy(charset, codepages[i].codepage);
                 break;
             }
         }
     }
     if (!charset[0] || !CharsetExists(charset))
-        strcpy(charset, "WINDOWS-1252");
+        StrCopy(charset, "WINDOWS-1252");
     return charset;
 }
 

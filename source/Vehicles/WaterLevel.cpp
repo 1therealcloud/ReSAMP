@@ -194,10 +194,10 @@ void CWaterLevel::WaterLevelInitialise()
     switch (m_nWaterConfiguration)
     {
         case 0:
-            strcpy(FileName, "DATA\\water.dat");
+            StrCopy(FileName, "DATA\\water.dat");
             break;
         case 1:
-            strcpy(FileName, "DATA\\water1.dat");
+            StrCopy(FileName, "DATA\\water1.dat");
             break;
     }
 
@@ -232,8 +232,8 @@ void CWaterLevel::WaterLevelInitialise()
             }
             else
             {
-                int32 Test = sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &X1, &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2,
-                                    &flowX2, &flowY2, &Big2, &Small2, &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &Flags);
+                sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &X1, &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2,
+                       &flowX2, &flowY2, &Big2, &Small2, &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &Flags);
 
                 CWaterLevel::AddWaterLevelTriangle(X1, Y1, CRenPar(Z1, Big1, Small1, flowX1, flowY1), X2, Y2, CRenPar(Z2, Big2, Small2, flowX2, flowY2), X3, Y3,
                                                    CRenPar(Z3, Big3, Small3, flowX3, flowY3), Flags);

@@ -16,6 +16,6 @@ void SetupExceptionHandler();
 uint32* GetReturnAddress();
 uint32* GetStackPointer();
 
-extern char gString[];
+extern char gString[352];
 // the stats screen builds its lines in this
 extern char gString2[352];

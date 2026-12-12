@@ -131,8 +131,8 @@ CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* pAnimName, const ch
     m_bOffsetAtEnd = bOffsetPed;
     m_bOffsetAvailable = false;
 
-    strcpy(m_animName, pAnimName);
-    strcpy(m_animGroupName, pAnimGroupName);
+    StrCopy(m_animName, pAnimName);
+    StrCopy(m_animGroupName, pAnimGroupName);
     CAnimBlock* pAnimBlock = CAnimManager::GetAnimationBlock(m_animGroupName);
     if (pAnimBlock)
         m_pAnimHierarchy = CAnimManager::GetAnimation(m_animName, pAnimBlock);

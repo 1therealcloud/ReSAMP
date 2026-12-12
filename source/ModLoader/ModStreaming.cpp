@@ -287,7 +287,7 @@ bool CModStreaming::OpenImage()
         return false;
     }
 
-    strcpy(CStreaming::ms_files[slot].m_name, MOD_IMAGE_NAME);
+    StrCopy(CStreaming::ms_files[slot].m_name, MOD_IMAGE_NAME);
     CStreaming::ms_files[slot].m_lsn = lsn;
     CStreaming::ms_files[slot].m_bRegister = false;
     s_imageIndex = slot;

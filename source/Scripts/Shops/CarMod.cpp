@@ -634,13 +634,13 @@ void CCarMod::BuildMainMenu()
     m_NumPaintjobs = pModelInfo->GetNumRemaps();
     if (m_NumPaintjobs != 0 && m_NumMainItems < NUM_MENU_ITEMS)
     {
-        strcpy(m_Labels[m_NumMainItems], "CARM11");
+        StrCopy(m_Labels[m_NumMainItems], "CARM11");
         m_MenuTypes[m_NumMainItems++] = TYPE_PAINTJOB;
     }
     m_NumColours = pModelInfo->GetNumPossibleColours();
     if (m_NumColours != 0 && m_NumMainItems < NUM_MENU_ITEMS)
     {
-        strcpy(m_Labels[m_NumMainItems], "CARM1");
+        StrCopy(m_Labels[m_NumMainItems], "CARM1");
         m_MenuTypes[m_NumMainItems++] = TYPE_COLOUR;
     }
 
@@ -654,7 +654,7 @@ void CCarMod::BuildMainMenu()
                 continue;
             if (m_TypeCount[Type] == 0 && m_NumMainItems < NUM_MENU_ITEMS)
             {
-                strcpy(m_Labels[m_NumMainItems], ModTypes[Type].pLabel);
+                StrCopy(m_Labels[m_NumMainItems], ModTypes[Type].pLabel);
                 m_MenuTypes[m_NumMainItems++] = Type;
             }
             // the script's lists are 12 long, the next one following on
@@ -672,7 +672,7 @@ void CCarMod::PadItemList(int From)
     {
         m_ItemModels[i] = -1;
         m_Prices[i] = 0;
-        strcpy(m_Labels[i], "DUMMY");
+        StrCopy(m_Labels[i], "DUMMY");
     }
 }
 
@@ -686,7 +686,7 @@ void CCarMod::BuildItemList()
         m_NumItemsToActivate = m_NumPaintjobs;
         for (; m_NumItems < m_NumPaintjobs && m_NumItems < NUM_MENU_ITEMS; m_NumItems++)
         {
-            strcpy(m_Labels[m_NumItems], "PAINTJB");
+            StrCopy(m_Labels[m_NumItems], "PAINTJB");
             m_Prices[m_NumItems] = CARMOD_PAINTJOB_PRICE;
             m_ItemActive[m_NumItems] = m_Paintjob != m_NumItems;
         }

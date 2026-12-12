@@ -286,7 +286,7 @@ void CMessages::InsertNumberInString(char* pOriginalString, int32 NumberToInsert
     }
 
     NumberOfNumbersInserted = 0;
-    sprintf(NumberAsAsciiString, "%d", NumberToInsert);
+    StrPrintf(NumberAsAsciiString, "%d", NumberToInsert);
     NumberStringLength = (uint32)strlen(NumberAsAsciiString);
     AsciiToGxtChar(NumberAsAsciiString, NumberAsGxtString);
 
@@ -317,19 +317,19 @@ void CMessages::InsertNumberInString(char* pOriginalString, int32 NumberToInsert
             switch (NumberOfNumbersInserted)
             {
                 case 1:
-                    sprintf(NumberAsAsciiString, "%d", NumberToInsert2);
+                    StrPrintf(NumberAsAsciiString, "%d", NumberToInsert2);
                     break;
                 case 2:
-                    sprintf(NumberAsAsciiString, "%d", NumberToInsert3);
+                    StrPrintf(NumberAsAsciiString, "%d", NumberToInsert3);
                     break;
                 case 3:
-                    sprintf(NumberAsAsciiString, "%d", NumberToInsert4);
+                    StrPrintf(NumberAsAsciiString, "%d", NumberToInsert4);
                     break;
                 case 4:
-                    sprintf(NumberAsAsciiString, "%d", NumberToInsert5);
+                    StrPrintf(NumberAsAsciiString, "%d", NumberToInsert5);
                     break;
                 case 5:
-                    sprintf(NumberAsAsciiString, "%d", NumberToInsert6);
+                    StrPrintf(NumberAsAsciiString, "%d", NumberToInsert6);
                     break;
             }
 

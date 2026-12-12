@@ -225,19 +225,19 @@ void FurnitureManager_c::LoadFurniture()
             continue;
 
         char tag[32];
-        sscanf(pLine, "%s", tag);
+        sscanf(pLine, "%31s", tag);
 
         if (strcmp(tag, "GROUP:") == 0)
         {
             char groupString[64];
-            sscanf(pLine, "%s %s", tag, groupString);
+            sscanf(pLine, "%31s %63s", tag, groupString);
             groupId = GetGroupId(groupString);
         }
         else if (strcmp(tag, "SUBGROUP:") == 0)
         {
             char subGroupString[64];
             int32 minW, maxW, minD, maxD, onWindow, isTall, isStealable;
-            sscanf(pLine, "%s %s %d %d %d %d %d %d %d", tag, subGroupString, &minW, &minD, &maxW, &maxD, &onWindow, &isTall, &isStealable);
+            sscanf(pLine, "%31s %63s %d %d %d %d %d %d %d", tag, subGroupString, &minW, &minD, &maxW, &maxD, &onWindow, &isTall, &isStealable);
             subGroupId = GetSubGroupId(subGroupString);
             m_groups[groupId].AddSubGroup(subGroupId, minW, minD, maxW, maxD, onWindow, isTall, isStealable);
         }
@@ -246,7 +246,7 @@ void FurnitureManager_c::LoadFurniture()
             char filename[64];
             int32 id;
             int32 statusMin, statusMax, maxAngle;
-            sscanf(pLine, "%s %s %d %d %d %d", tag, filename, &id, &statusMin, &statusMax, &maxAngle);
+            sscanf(pLine, "%31s %63s %d %d %d %d", tag, filename, &id, &statusMin, &statusMax, &maxAngle);
 
             int32 modelIndex;
             if (CModelInfo::GetModelInfo(filename, &modelIndex))
@@ -256,7 +256,7 @@ void FurnitureManager_c::LoadFurniture()
             else
             {
                 char txt[128];
-                sprintf(txt, "Cannot find model %s", filename);
+                StrPrintf(txt, "Cannot find model %s", filename);
             }
         }
     }

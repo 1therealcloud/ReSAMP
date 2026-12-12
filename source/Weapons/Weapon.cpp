@@ -2604,17 +2604,17 @@ void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
 
     if (weaponType == WEAPONTYPE_FLAMETHROWER)
     {
-        strcpy(fxName, "flamethrower");
+        StrCopy(fxName, "flamethrower");
         createFx = true;
     }
     else if (weaponType == WEAPONTYPE_SPRAYCAN)
     {
-        strcpy(fxName, "spraycan");
+        StrCopy(fxName, "spraycan");
         createFx = true;
     }
     else if (weaponType == WEAPONTYPE_EXTINGUISHER)
     {
-        strcpy(fxName, "extinguisher");
+        StrCopy(fxName, "extinguisher");
         createFx = true;
     }
 

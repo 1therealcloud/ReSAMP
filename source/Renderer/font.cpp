@@ -93,7 +93,7 @@ void CFont::LoadFontValues()
         if (*pLine == '#' || *pLine == 0)
             continue;
 
-        sscanf(pLine, "%s", title);
+        sscanf(pLine, "%31s", title);
 
         if (!strcmp(title, "[TOTAL_FONTS]"))
         {
@@ -590,7 +590,7 @@ int16 CFont::ProcessCurrentString(bool PrintTheString, float x, float y, char* N
 
             if (PreviousColourTokenUsed)
             {
-                sprintf(gString, "~%c~", PreviousColourTokenUsed);
+                StrPrintf(gString, "~%c~", PreviousColourTokenUsed);
 
                 AsciiToGxtChar(gString, NewTempChars);
 

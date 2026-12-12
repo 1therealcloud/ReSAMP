@@ -221,7 +221,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
                 DebugOutput(szMsg);
                 return 0;
             }
-            strcpy(ms_files[i].m_name, pImageName);
+            StrCopy(ms_files[i].m_name, pImageName);
             ms_files[i].m_lsn = lsn;
             ms_files[i].m_bRegister = bRegisterFiles;
             CConsole::Print("* image: %s", pImageName);

@@ -17,22 +17,22 @@ char CFileMgr::ms_dirName[128];
 void CFileMgr::Initialise()
 {
     GetWorkingDirectory(ms_rootDirName, 128);
-    strcat(ms_rootDirName, "\\");
+    StrCat(ms_rootDirName, "\\");
 }
 
 void CFileMgr::ChangeDir(const char* pDirName)
 {
     if (*pDirName == '\\')
     {
-        strcpy(ms_dirName, ms_rootDirName);
+        StrCopy(ms_dirName, ms_rootDirName);
         pDirName++;
     }
 
     if (*pDirName != '\0')
     {
-        strcat(ms_dirName, pDirName);
+        StrCat(ms_dirName, pDirName);
         if (pDirName[strlen(pDirName) - 1] != '\\')
-            strcat(ms_dirName, "\\");
+            StrCat(ms_dirName, "\\");
     }
 
     SetWorkingDirectory(ms_dirName);
@@ -40,12 +40,12 @@ void CFileMgr::ChangeDir(const char* pDirName)
 
 void CFileMgr::SetDir(const char* pDirName)
 {
-    strcpy(ms_dirName, ms_rootDirName);
+    StrCopy(ms_dirName, ms_rootDirName);
     if (*pDirName != '\0')
     {
-        strcat(ms_dirName, pDirName);
+        StrCat(ms_dirName, pDirName);
         if (pDirName[strlen(pDirName) - 1] != '\\')
-            strcat(ms_dirName, "\\");
+            StrCat(ms_dirName, "\\");
     }
 
     SetWorkingDirectory(ms_dirName);
@@ -53,7 +53,7 @@ void CFileMgr::SetDir(const char* pDirName)
 
 void CFileMgr::SetDirMyDocuments()
 {
-    strcpy(ms_dirName, InitUserDirectories());
+    StrCopy(ms_dirName, InitUserDirectories());
     SetWorkingDirectory(ms_dirName);
 }
 

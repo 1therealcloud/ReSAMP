@@ -26,8 +26,8 @@ static void Resolutions(HWND wnd)
 
         if (0 != (vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
-            // deviation: the resolution alone, the modes are all 32 bit
-            sprintf(text, "%dx%d", vm.width, vm.height);
+            // the resolution alone, the modes are all 32 bit
+            StrPrintf(text, "%dx%d", vm.width, vm.height);
 
             int32 index = (int32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
 

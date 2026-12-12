@@ -47,8 +47,8 @@ static iconv_t GetConverter(const char* from, const char* to)
     if (s_converterCount < (int)(sizeof(s_converters) / sizeof(s_converters[0])) && strlen(from) < 64 && strlen(to) < 64)
     {
         Converter& converter = s_converters[s_converterCount++];
-        strcpy(converter.from, from);
-        strcpy(converter.to, to);
+        StrCopy(converter.from, from);
+        StrCopy(converter.to, to);
         converter.cd = cd;
     }
     return cd;

@@ -705,12 +705,12 @@ void CPostEffects::Render()
             CVisibilityPlugins::ResetWeaponPedsForPC();
             CFileMgr::SetDirMyDocuments();
             uint32 file_count = 1;
-            sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
+            StrPrintf(gString, "Gallery\\gallery%d.jpg", file_count);
             FILE* fp;
             while ((fp = GameFOpen(gString, "r")))
             {
                 file_count++;
-                sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
+                StrPrintf(gString, "Gallery\\gallery%d.jpg", file_count);
                 fclose(fp);
             }
             JPegCompressScreenToFile(TheCamera, gString);
