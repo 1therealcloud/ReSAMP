@@ -138,7 +138,7 @@ public:
     void SetFrequency(uint32 frequency);
     uint32 GetCurrentPosition();
     void SetCurrentPosition(uint32 offset);
-    // the source's position relative to the listener, for 3D buffers: x right, y forward, z down
+    // the source's position relative to the listener, for 3D buffers: x right, y forward, z up
     void SetPosition(float x, float y, float z);
     // a 3D buffer's size in metres: nearer than it the sound comes from all around, 0 for a point
     void SetRadius(float radius);

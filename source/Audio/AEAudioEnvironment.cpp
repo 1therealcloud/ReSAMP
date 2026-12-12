@@ -250,13 +250,13 @@ static void Ease(float& value, float target)
     value += (target - value) * 0.4f;
 }
 
-// as the mixer's sources: x right, y forward, z down to openal's
+// efx pans are left-handed: x right, y up, z forward. the camera's right points left
 void CAEAudioEnvironment::GetReflectionsPan(float* pPan)
 {
     const CMatrix& camera = TheCamera.GetMatrix();
     pPan[0] = -DotProduct(s_vecReflections, camera.GetRight());
-    pPan[1] = -DotProduct(s_vecReflections, camera.GetUp());
-    pPan[2] = -DotProduct(s_vecReflections, camera.GetForward());
+    pPan[1] = DotProduct(s_vecReflections, camera.GetUp());
+    pPan[2] = DotProduct(s_vecReflections, camera.GetForward());
 }
 
 bool CAEAudioEnvironment::ProbeReverb()

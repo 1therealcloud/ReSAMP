@@ -1146,9 +1146,9 @@ static void UpdateSpatial()
     s_nLastSpatialTime = now;
 
     tStreamSpatial spatial;
-    // as the mixer's buffers: x right, y forward, z down to openal's
+    // as the mixer's buffers: x right, y forward, z up to openal's
     spatial.position[0] = relative.x;
-    spatial.position[1] = -relative.z;
+    spatial.position[1] = relative.z;
     spatial.position[2] = -relative.y;
     CAESoundManager::GetFilter(distance, false, s_fOcclusion, &spatial.gain, &spatial.gainLF, &spatial.gainHF, &spatial.sendGain);
     std::lock_guard<std::mutex> lock(s_SpatialMutex);

@@ -233,10 +233,10 @@ void CAESoundBuffer::SetCurrentPosition(uint32 offset)
 // openal's listener looks down -z with y up
 void CAESoundBuffer::SetPosition(float x, float y, float z)
 {
-    if (!m_b3D || (m_aPosition[0] == x && m_aPosition[1] == -z && m_aPosition[2] == -y))
+    if (!m_b3D || (m_aPosition[0] == x && m_aPosition[1] == z && m_aPosition[2] == -y))
         return;
     m_aPosition[0] = x;
-    m_aPosition[1] = -z;
+    m_aPosition[1] = z;
     m_aPosition[2] = -y;
     alSourcefv(m_nSource, AL_POSITION, m_aPosition);
 }
