@@ -1984,14 +1984,19 @@ bool CLocalPlayer::Process()
                 m_bInRCMode = false;
                 CWorld::Add(pPed);
             }
-            // sa-mp starts the drive-by on the look-behind/aim key, stops it when unarmed or out of ammo
+            // sa-mp starts the drive-by on the look-behind/aim key, stops it when unarmed or out of ammo. the key also
+            // takes the ped back in, and a drive-by a server's animation ended can be started again
             CWeapon* pWeapon = pPed->GetWeapon();
+            CPad* pPad = CPad::GetPad(0);
+            bool bDriveByKey = pPad->NewState.ShockButtonL && !pPad->OldState.ShockButtonL;
+            if (m_bPassengerDriveByMode && !pPed->HasDriveBy())
+                m_bPassengerDriveByMode = false;
             if (!m_bPassengerDriveByMode)
             {
-                if (CPad::GetPad(0)->NewState.ShockButtonL && pPed->StartDriveBy())
+                if (bDriveByKey && pPed->StartDriveBy())
                     m_bPassengerDriveByMode = true;
             }
-            else if (pWeapon->m_eWeaponType == WEAPONTYPE_UNARMED ||
+            else if (bDriveByKey || pWeapon->m_eWeaponType == WEAPONTYPE_UNARMED ||
                      ((int)pWeapon->m_eWeaponType > 15 && pWeapon->m_eWeaponType != WEAPONTYPE_PARACHUTE && pWeapon->m_nAmmoTotal == 0))
             {
                 pPed->StopDriveBy();
