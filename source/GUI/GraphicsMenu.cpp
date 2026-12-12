@@ -1,4 +1,4 @@
-// The imgui menu's graphics settings window
+// The imgui menu's graphics and audio settings window
 #include "GraphicsMenu.h"
 
 #include "../Core/ExtraSettings.h"
@@ -91,6 +91,13 @@ static const sGraphicsSetting aPerformance[] = {
      {"No Reflex.", "Lower latency.", "Lower latency, the GPU's clocks kept up."}},
 };
 
+static const sGraphicsSetting aAudio[] = {
+    {EXTRA_SETTING_REVERB, "Reverb", "Rooms, tunnels and streets reverberate, from how far the walls around are.", GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_ECHO, "Echo", "Far walls and hillsides send gunshots and explosions back.", GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_OCCLUSION, "Occlusion", "Sounds behind walls and under water are muffled.", GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_HRTF, "HRTF", "3D sound for headphones: what's above, below and behind can be told apart.", GRAPHICS_MENU_NO_DEVICE},
+};
+
 #ifdef USE_AMD_FSR
 static const sGraphicsSetting aUpscaling[] = {
     {EXTRA_SETTING_UPSCALING,
@@ -138,6 +145,7 @@ static const struct
     {"Upscaling", aUpscaling, (int32)IM_ARRAYSIZE(aUpscaling), IsUpscalingShown},
 #endif
     {"Performance", aPerformance, (int32)IM_ARRAYSIZE(aPerformance)},
+    {"Audio", aAudio, (int32)IM_ARRAYSIZE(aAudio)},
 };
 
 // the setting another has no effect without, -1 for none
@@ -511,7 +519,7 @@ void CGraphicsMenu::Draw(bool* pbOpen)
 
     // the id after ### stays the same as the frame rate changes
     char title[64];
-    snprintf(title, sizeof(title), "Graphics - %.0f fps###graphics", io.Framerate);
+    snprintf(title, sizeof(title), "Settings - %.0f fps###graphics", io.Framerate);
     if (ImGui::Begin(title, pbOpen, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::TextDisabled("Changes apply at once and are saved.");

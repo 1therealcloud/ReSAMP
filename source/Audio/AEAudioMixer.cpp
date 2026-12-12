@@ -397,7 +397,7 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     if (!pDevice)
         return false;
 
-    // no hrtf, it dulls the sound
+    // hrtf off until SetHrtf
     // the reverb's and the echo's sends
     const ALCint attributes[] = {ALC_FREQUENCY, (ALCint)sampleRate, ALC_HRTF_SOFT, ALC_FALSE, ALC_MAX_AUXILIARY_SENDS, 2, 0};
     static_assert(sizeof(attributes) == sizeof(m_aAttributes), "attributes");
@@ -458,6 +458,15 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     return true;
 }
 
+void CAEAudioMixer::SetHrtf(bool bOn)
+{
+    ALCint hrtf = bOn ? ALC_TRUE : ALC_FALSE;
+    if (!m_pDevice || m_aAttributes[3] == hrtf)
+        return;
+    m_aAttributes[3] = hrtf;
+    alcResetDeviceSOFT((ALCdevice*)m_pDevice, (const ALCint*)m_aAttributes);
+}
+
 void CAEAudioMixer::Service()
 {
     if (!m_pDevice || !s_bDefaultDeviceChanged.exchange(false))
@@ -472,28 +481,6 @@ void CAEAudioMixer::GetDeviceInfo(char* pText, size_t size)
         GetDeviceText((ALCdevice*)m_pDevice, pText, size);
     else
         snprintf(pText, size, "none");
-}
-
-void CAEAudioMixer::GetHrtfInfo(char* pText, size_t size)
-{
-    ALCint status = ALC_HRTF_DISABLED_SOFT;
-    if (m_pDevice)
-        alcGetIntegerv((ALCdevice*)m_pDevice, ALC_HRTF_STATUS_SOFT, 1, &status);
-    const ALCchar* pName = m_pDevice ? alcGetString((ALCdevice*)m_pDevice, ALC_HRTF_SPECIFIER_SOFT) : NULL;
-    switch (status)
-    {
-        case ALC_HRTF_ENABLED_SOFT:
-        case ALC_HRTF_REQUIRED_SOFT:
-        case ALC_HRTF_HEADPHONES_DETECTED_SOFT:
-            snprintf(pText, size, "on%s, %s", status == ALC_HRTF_HEADPHONES_DETECTED_SOFT ? " with headphones" : "", pName ? pName : "unknown");
-            break;
-        case ALC_HRTF_UNSUPPORTED_FORMAT_SOFT:
-            snprintf(pText, size, "off, the output isn't stereo");
-            break;
-        default:
-            snprintf(pText, size, "off");
-            break;
-    }
 }
 
 // the buffers still alive (the smooth fade thread's) are freed with the device

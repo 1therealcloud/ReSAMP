@@ -171,12 +171,13 @@ public:
     }
     // muted, everything plays on (buffers play out, the stream drains) but the output is silence
     void SetMuted(bool bMuted);
+    // the device is reset with it, the sources staying
+    void SetHrtf(bool bOn);
     // on the game thread: a change of the system's default device moves the output to it, the sources, buffers and
     // reverb going along
     void Service();
-    // for the debug overlay: the device's name and rate, and hrtf's state
+    // for the debug overlay: the device's name and rate
     void GetDeviceInfo(char* pText, size_t size);
-    void GetHrtfInfo(char* pText, size_t size);
     void SetReverb(const tAEReverb& reverb);
     void SetUnderwaterReverb();
 };

@@ -1,3 +1,4 @@
+#include "../Core/ExtraSettings.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/weather.h"
@@ -91,6 +92,7 @@ void CAEAudioHardware::Service()
 {
     IsForeground();
     AEAudioMixer.Service();
+    AEAudioMixer.SetHrtf(CExtraSettings::Get(EXTRA_SETTING_HRTF) != 0);
 
     // the original commits the 3D listener's deferred settings here: the mixer's positions apply at once
     RescaleChannelVolumes();
@@ -368,19 +370,32 @@ void CAEAudioHardware::RescaleChannelVolumes()
     }
 }
 
+// the settings the reverb was last set with
+static bool s_bReverbOn, s_bEchoOn;
+
 void CAEAudioHardware::UpdateReverbEnvironment()
 {
-    if (CWeather::UnderWaterness >= 0.5f)
+    bool bReverb = CExtraSettings::Get(EXTRA_SETTING_REVERB) != 0;
+    bool bEcho = CExtraSettings::Get(EXTRA_SETTING_ECHO) != 0;
+    bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
+    if (bReverb && bUnderwater)
     {
         if (!m_bUnderwaterReverb)
             AEAudioMixer.SetUnderwaterReverb();
         m_bUnderwaterReverb = true;
     }
-    else if (CAEAudioEnvironment::ProbeReverb() || m_bUnderwaterReverb)
+    else if (((bReverb || bEcho) && CAEAudioEnvironment::ProbeReverb()) || m_bUnderwaterReverb || bReverb != s_bReverbOn || bEcho != s_bEchoOn)
     {
-        AEAudioMixer.SetReverb(CAEAudioEnvironment::ms_Reverb);
+        tAEReverb reverb = CAEAudioEnvironment::ms_Reverb;
+        if (!bReverb)
+            reverb.fGain = 0.0f;
+        if (!bEcho || bUnderwater)
+            reverb.fEchoGain = 0.0f;
+        AEAudioMixer.SetReverb(reverb);
         m_bUnderwaterReverb = false;
     }
+    s_bReverbOn = bReverb;
+    s_bEchoOn = bEcho;
 }
 
 float CAEAudioHardware::GetSoundHeadroom(uint16 SoundID, int16 BankSlotID)

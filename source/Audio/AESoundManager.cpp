@@ -2,6 +2,7 @@
 
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
+#include "../Core/ExtraSettings.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
@@ -827,7 +828,9 @@ void CAESoundManager::Service()
         }
     }
 
-    UpdateOcclusion(TimeElapsed);
+    bool bOcclusion = CExtraSettings::Get(EXTRA_SETTING_OCCLUSION) != 0;
+    if (bOcclusion)
+        UpdateOcclusion(TimeElapsed);
     bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
@@ -863,7 +866,7 @@ void CAESoundManager::Service()
                 AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &RelativePosition, FALSE);
 
                 float gain = 1.0f, gainHF = 1.0f;
-                if (!pTempSound->GetFrontEnd())
+                if (bOcclusion && !pTempSound->GetFrontEnd())
                 {
                     float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
                     gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;

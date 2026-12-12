@@ -1,4 +1,4 @@
-// The extra settings, the imgui menu's graphics settings (GUI/GraphicsMenu.cpp): kept in extrasettings.ini in the user
+// The extra settings, the imgui menu's graphics and audio settings (GUI/GraphicsMenu.cpp): kept in extrasettings.ini in the user
 // files, beside gta_sa.set, as "[section]" and "key = value" lines
 #pragma once
 
@@ -22,6 +22,10 @@ enum eExtraSetting
     EXTRA_SETTING_VEGETATION_WIND,   // the wind plugin's swaying of the models: off, on
     EXTRA_SETTING_SPEED_BLUR,        // SpeedFX at the player vehicle's speed: off, on
     EXTRA_SETTING_NITRO_BLUR,        // SpeedFX with the nos boost: off, on
+    EXTRA_SETTING_REVERB,            // the reverb from the rays around the listener, and under water: off, on
+    EXTRA_SETTING_ECHO,              // the far walls' echo: off, on
+    EXTRA_SETTING_OCCLUSION,         // sounds behind walls and under water muffled: off, on
+    EXTRA_SETTING_HRTF,              // openal's hrtf: off, on
 #ifdef USE_AMD_FSR
     EXTRA_SETTING_UPSCALING,        // amd fsr over the scene, replaces msaa: off, on
     EXTRA_SETTING_UPSCALE_QUALITY,  // its render size: rw::vk::UpscaleQuality
