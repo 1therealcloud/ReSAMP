@@ -845,6 +845,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
 void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness)
 {
+    ZoneScopedN("FxEmitterBP_c::RenderHeatHaze");
     if (m_particleList.GetNumItems() == 0)
     {
         return;
@@ -1280,6 +1281,7 @@ void FxEmitter_c::AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, Fx
 
 void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
 {
+    ZoneScopedN("FxEmitter_c::CreateParticles");
     EmissionInfo_t emissionInfo;
     m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(currTime, deltaTime, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
 

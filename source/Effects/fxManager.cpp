@@ -3,6 +3,8 @@
 #include "fx.h"
 #include "fxEmitter.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <stdlib.h>
 // for MIN_HORIZONTAL_ACCEL
@@ -99,27 +101,35 @@ void FxManager_c::CalcFrustumInfo(rw::Camera* camPtr)
 
 void FxManager_c::Update(rw::Camera* camPtr, float deltaTime)
 {
+    ZoneScopedN("FxManager_c::Update");
     CalcFrustumInfo(camPtr);
 
-    FxSystemBP_c* fxSysBPPtr;
-
-    for (fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
-        fxSysBPPtr->Update(deltaTime);
-
-    FxSystem_c* fxSysPtr = (FxSystem_c*)m_fxSystemList.GetHead();
-    while (fxSysPtr)
     {
-        FxSystem_c* nextPtr = (FxSystem_c*)m_fxSystemList.GetNext(fxSysPtr);
+        ZoneScopedN("fx particles");
+        FxSystemBP_c* fxSysBPPtr;
 
-        if (fxSysPtr->Update(camPtr, deltaTime))
-            DestroyFxSystem(fxSysPtr);
+        for (fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
+            fxSysBPPtr->Update(deltaTime);
+    }
 
-        fxSysPtr = nextPtr;
+    {
+        ZoneScopedN("fx systems");
+        FxSystem_c* fxSysPtr = (FxSystem_c*)m_fxSystemList.GetHead();
+        while (fxSysPtr)
+        {
+            FxSystem_c* nextPtr = (FxSystem_c*)m_fxSystemList.GetNext(fxSysPtr);
+
+            if (fxSysPtr->Update(camPtr, deltaTime))
+                DestroyFxSystem(fxSysPtr);
+
+            fxSysPtr = nextPtr;
+        }
     }
 }
 
 void FxManager_c::Render(rw::Camera* camPtr, bool doHeatHaze)
 {
+    ZoneScopedN("FxManager_c::Render");
     float brightness = 1.0f;
 
     brightness = 1.0f - cbrGetDayNightBalanceParam();
