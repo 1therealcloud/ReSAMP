@@ -2,6 +2,7 @@
 
 #include "../Core/dma.h"
 
+#include <mutex>
 #include <thread>
 
 // the mixer's buffer (AEAudioMixer.h), with its volumes in hundredths of a decibel
@@ -33,6 +34,8 @@ class CAESmoothFadeThread
 {
     // deviation: a std::thread in place of the original's CreateThread handle and thread id
     std::thread m_Thread;
+    // the requests, shared by the game, stream and fade threads
+    std::mutex m_Mutex;
     FadeRequest m_fadeRequests[MAX_SMOOTH_FADE_REQUESTS];
     bool m_bInitialised;
     bool m_bActive;

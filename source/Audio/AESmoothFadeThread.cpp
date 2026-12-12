@@ -53,6 +53,7 @@ void CAESmoothFadeThread::CancelFade(CAESoundBuffer* oalSource)
     if (m_bSmoothFadesDisabled)
         return;
 
+    std::lock_guard<std::mutex> lock(m_Mutex);
     for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
     {
         if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource == oalSource)
@@ -86,6 +87,7 @@ bool CAESmoothFadeThread::RequestFade(CAESoundBuffer* oalSource, float finishVol
         return true;
     }
 
+    std::lock_guard<std::mutex> lock(m_Mutex);
     for (int i = 0; i < m_nSmoothFades; i++)
     {
         if (m_fadeRequests[i].state == AE_FADE_STATE_IDLE)
@@ -150,6 +152,7 @@ void CAESmoothFadeThread::SetBufferVolume(CAESoundBuffer* oalSource, float volum
 {
     if (!m_bSmoothFadesDisabled)
     {
+        std::lock_guard<std::mutex> lock(m_Mutex);
         for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
         {
             if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource == oalSource)
@@ -173,6 +176,7 @@ void CAESmoothFadeThread::Service()
 {
     float currentVol;
 
+    std::lock_guard<std::mutex> lock(m_Mutex);
     m_currentTime = (uint32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
     for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
