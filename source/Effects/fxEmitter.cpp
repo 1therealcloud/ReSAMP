@@ -1282,6 +1282,14 @@ void FxEmitter_c::AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, Fx
 void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
 {
     ZoneScopedN("FxEmitter_c::CreateParticles");
+
+    // optimisation: with the pool empty nothing would be made, only the systems that must create free one up
+    if (g_fxMan.m_emitterParticleList.GetNumItems() == 0 && !m_fxSysPtr->m_mustCreatePrts)
+    {
+        m_particleCount -= (int32)m_particleCount;
+        return;
+    }
+
     EmissionInfo_t emissionInfo;
     m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(currTime, deltaTime, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
 
