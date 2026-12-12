@@ -111,8 +111,10 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
     if (m_pTrackLookupTable[TrackID].PackFile >= m_numPacks)
         return NULL;
 
-    fileName = new char[strlen(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21];
-    strcpy(fileName, "AUDIO\\STREAMS\\");
+    // from the root by its full path: the stream thread can't rely on the current dir
+    fileName = new char[strlen(CFileMgr::GetRootDirectory()) + strlen(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21];
+    strcpy(fileName, CFileMgr::GetRootDirectory());
+    strcat(fileName, "AUDIO\\STREAMS\\");
 
     strcat(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
 
@@ -125,8 +127,6 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
     }
 
     CAEDataStream* stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader), m_pTrackLookupTable[TrackID].NumBytes, true);
-
-    CFileMgr::SetDir("");
 
     if (!stream->Initialise())
     {

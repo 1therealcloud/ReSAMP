@@ -12,6 +12,7 @@
 #include <shlobj.h>
 #endif
 #include "../Core/Camera.h"
+#include "../app/app.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../platform/platform.h"
 #include "AEAudioUtility.h"
@@ -44,6 +45,12 @@ tUserTrackFileType audioFileTypes[4] = {
 #undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
 
+// a file in the user files folder: other threads use these, so no changing dir
+static void GetUserFilePath(char* pPath, size_t size, const char* pName)
+{
+    snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING "%s", InitUserDirectories(), pName);
+}
+
 CUserTracksStuff::CUserTracksStuff()
 {
     m_pTrackInfo = NULL;
@@ -60,8 +67,11 @@ CUserTracksStuff::~CUserTracksStuff() {}
 // AudioEngine's Shutdown calls it
 void CUserTracksStuff::Func4f2fb0()
 {
-    if (m_bTracksLoaded && m_pTrackInfo)
+    std::lock_guard<std::mutex> lock(m_TrackInfoMutex);
+    if (m_pTrackInfo)
         CMemoryMgr::Free(m_pTrackInfo);
+    m_pTrackInfo = NULL;
+    m_nNumTracks = 0;
 }
 
 bool CUserTracksStuff::InitializeUtrax()
@@ -78,45 +88,59 @@ bool CUserTracksStuff::InitializeUtrax()
 
 bool CUserTracksStuff::readSaUtraxDat()
 {
-    CFileMgr::SetDirMyDocuments();
-    s_native file = CFileMgr::OpenFile("sa-utrax.dat", "rb");
-    CFileMgr::SetDir("");
+    char path[512];
+    GetUserFilePath(path, sizeof(path), "sa-utrax.dat");
+    s_native file = CFileMgr::OpenFile(path, "rb");
+    tUserTrackInfo* pTrackInfo = NULL;
+    uint16 numTracks = 0;
+
     // the ports': a FILE pointer above 2 GB is negative as an s_native
-    if (!file)
-        return false;
-
-    int32 size = CFileMgr::GetTotalSize(file);
-
-    if (size == 0)
+    if (file)
     {
+        int32 size = CFileMgr::GetTotalSize(file);
+
+        numTracks = (uint16)((uint32)size / sizeof(tUserTrackInfo));
+        if (numTracks)
+        {
+            pTrackInfo = (tUserTrackInfo*)CMemoryMgr::Malloc(numTracks * sizeof(tUserTrackInfo), 0);
+            CFileMgr::Read(file, (char*)pTrackInfo, numTracks * sizeof(tUserTrackInfo));
+        }
         CFileMgr::CloseFile(file);
-        return false;
     }
-    m_nNumTracks = (uint16)((uint32)size / sizeof(tUserTrackInfo));
-    m_pTrackInfo = (tUserTrackInfo*)CMemoryMgr::Malloc(size, 0);
-    CFileMgr::Read(file, (char*)m_pTrackInfo, size);
-    CFileMgr::CloseFile(file);
-    return true;
+
+    std::lock_guard<std::mutex> lock(m_TrackInfoMutex);
+    if (m_pTrackInfo)
+        CMemoryMgr::Free(m_pTrackInfo);
+    m_pTrackInfo = pTrackInfo;
+    m_nNumTracks = numTracks;
+    return pTrackInfo != NULL;
 }
 
 // a new[] copy of the track's path, or NULL
 char* CUserTracksStuff::GetTrackPath(int32 TrackID)
 {
-    if (TrackID >= m_nNumTracks)
+    tUserTrackInfo info;
+    {
+        std::lock_guard<std::mutex> lock(m_TrackInfoMutex);
+        if (TrackID < 0 || TrackID >= m_nNumTracks || !m_pTrackInfo)
+            return NULL;
+        info = m_pTrackInfo[TrackID];
+    }
+    if (info.m_nPathLength <= 0 || info.m_nPathOffset < 0)
         return NULL;
 
-    CFileMgr::SetDirMyDocuments();
-    s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "rb");
-    CFileMgr::SetDir("");
+    char path[512];
+    GetUserFilePath(path, sizeof(path), "sa-ufiles.dat");
+    s_native file = CFileMgr::OpenFile(path, "rb");
     if (!file) // as in readSaUtraxDat
         return NULL;
 
-    char* pPath = new char[m_pTrackInfo[TrackID].m_nPathLength + 1];
+    char* pPath = new char[info.m_nPathLength + 1];
 
-    CFileMgr::Seek(file, m_pTrackInfo[TrackID].m_nPathOffset, SEEK_SET);
-    CFileMgr::Read(file, pPath, m_pTrackInfo[TrackID].m_nPathLength);
+    CFileMgr::Seek(file, info.m_nPathOffset, SEEK_SET);
+    int32 numRead = CFileMgr::Read(file, pPath, info.m_nPathLength);
     CFileMgr::CloseFile(file);
-    pPath[m_pTrackInfo[TrackID].m_nPathLength] = '\0';
+    pPath[numRead > 0 ? numRead : 0] = '\0';
     return pPath;
 }
 
@@ -224,9 +248,8 @@ CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;
-    if (TrackID < 0 || TrackID >= m_nNumTracks)
-        return NULL;
 
+    // the bounds are checked under the table's lock
     char* pPath = GetTrackPath(TrackID);
 
     if (!pPath)
@@ -246,10 +269,7 @@ CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(int32 TrackID)
     if (!pStream)
         return NULL;
 
-    CFileMgr::SetDirMyDocuments();
-    bool bInitialised = pStream->Initialise();
-    CFileMgr::SetDir("");
-    if (!bInitialised)
+    if (!pStream->Initialise())
     {
         delete pStream;
         return NULL;
@@ -375,12 +395,14 @@ static void writeUtraxThread(void* pParam)
 #endif
     std::vector<tUserTrackInfo*> tracks;
 
-    CFileMgr::SetDirMyDocuments();
-    s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "wb");
+    char filesPath[512];
+    char tracksPath[512];
+    GetUserFilePath(filesPath, sizeof(filesPath), "sa-ufiles.dat");
+    GetUserFilePath(tracksPath, sizeof(tracksPath), "sa-utrax.dat");
+    s_native file = CFileMgr::OpenFile(filesPath, "wb");
 
     if (!file)
     {
-        CFileMgr::SetDir("");
         pUserTracks->m_nScanState = USER_TRACKS_SCAN_FAILED;
 #if defined(_WIN32)
         CoUninitialize();
@@ -388,16 +410,11 @@ static void writeUtraxThread(void* pParam)
         return;
     }
 
-    char* pPath = new char[strlen(CFileMgr::GetCurrentDirectory()) + 15];
-
-    strcpy(pPath, CFileMgr::GetCurrentDirectory());
-    strcat(pPath, PATH_SEPARATOR_STRING "User Tracks" PATH_SEPARATOR_STRING);
-    int32 numTracks = pUserTracks->writeSaUtraxDat(pPath, &tracks, file, &offset, 0);
-    delete[] pPath;
+    char path[512];
+    GetUserFilePath(path, sizeof(path), "User Tracks" PATH_SEPARATOR_STRING);
+    pUserTracks->writeSaUtraxDat(path, &tracks, file, &offset, 0);
     CFileMgr::CloseFile(file);
-    file = CFileMgr::OpenFile("sa-utrax.dat", "wb");
-    if (file && numTracks == 1)
-        CFileMgr::Write(file, (char*)tracks[0], sizeof(tUserTrackInfo));
+    file = CFileMgr::OpenFile(tracksPath, "wb");
     for (uint32 i = 0; i < tracks.size(); i++)
     {
         if (file)
@@ -406,7 +423,6 @@ static void writeUtraxThread(void* pParam)
     }
     if (file)
         CFileMgr::CloseFile(file);
-    CFileMgr::SetDir("");
     FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
     pUserTracks->m_nScanState = file ? USER_TRACKS_SCAN_DONE : USER_TRACKS_SCAN_FAILED;
 #if defined(_WIN32)

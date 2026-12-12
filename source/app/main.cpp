@@ -65,6 +65,10 @@ char* InitUserDirectories()
     static char gUserTracksDir[256];
     static char gGalleryDir[256];
     static char gUserFilesDir[256];
+    // built once, other threads read it while the main thread keeps calling this
+    if (gUserFilesDir[0])
+        return gUserFilesDir;
+
     // deviation: the documents folder from sdl, the original read the shell folders' registry key; off windows the
     // user's data folder (~/.local/share)
     if (GetUserDataDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))

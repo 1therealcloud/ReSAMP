@@ -4,6 +4,7 @@
 
 #include "../Core/dma.h"
 
+#include <mutex>
 #include <vector>
 
 class CAEStreamingDecoder;
@@ -45,6 +46,7 @@ public:
     uint16 m_nNumTracks;
     bool m_bDecoderAvailable[NUM_USER_TRACK_TYPES];
     int32 m_nScanState; // 1 while the scan runs, 2 when it worked and 3 when it failed
+    std::mutex m_TrackInfoMutex; // the stream thread reads the table the main thread replaces after a scan
 
     // the scan's result, cleared once it's read as finished
     int32 GetScanResult()
