@@ -402,7 +402,7 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}/miniaudio
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
-target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile Tracy::TracyClient imgui)
+target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui)
 
 # dlls librw loads at runtime (amd fsr's), next to the exe
 get_target_property(librw_runtime_files librw LIBRW_RUNTIME_FILES)

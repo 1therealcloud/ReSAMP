@@ -37,3 +37,6 @@
 [submodule "third-party/imgui"]
 	path = third-party/imgui
 	url = https://github.com/ocornut/imgui
+[submodule "third-party/openal-soft"]
+	path = third-party/openal-soft
+	url = https://github.com/kcat/openal-soft.git
