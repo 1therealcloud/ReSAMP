@@ -109,16 +109,16 @@ bool CDoor::Process(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOl
         m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_CHASSIS * CTimer::GetTimeStep();
     }
     else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-        m_fAngVel *= DOOR_DAMP_RATE_BOAT;
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_BOAT, CTimer::GetTimeStepRatio30());
     else if (pVehicle->GetModelIndex() == MODEL_FIRELA)
     {
-        m_fAngVel *= DOOR_DAMP_RATE_FIRETRUCK;
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_FIRETRUCK, CTimer::GetTimeStepRatio30());
         m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_FIRETRUCK * CTimer::GetTimeStep();
     }
     else if (m_nDirn & DOOR_FLAG_BONNET)
-        m_fAngVel *= DOOR_DAMP_RATE_BONNET;
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_BONNET, CTimer::GetTimeStepRatio30());
     else
-        m_fAngVel *= DOOR_DAMP_RATE;
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE, CTimer::GetTimeStepRatio30());
 
     float fCapSpeed = DOOR_SPEED_MAX_CAPPED;
     if (m_nDirn & DOOR_FLAG_SPRING)
@@ -131,7 +131,8 @@ bool CDoor::Process(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOl
     else if (m_fAngVel < -fCapSpeed)
         m_fAngVel = -fCapSpeed;
 
-    float fAngle = m_fAngle + m_fAngVel;
+    // the speed is per 30 fps frame
+    float fAngle = m_fAngle + m_fAngVel * CTimer::GetTimeStepRatio30();
     m_fAngle = fAngle;
 
     if (!(m_nDirn & DOOR_FLAG_KEEP_STATE))

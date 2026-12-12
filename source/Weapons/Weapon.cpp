@@ -297,6 +297,9 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
         case WEAPONTYPE_TEC9:
         case WEAPONTYPE_COUNTRYRIFLE:
         case WEAPONTYPE_MINIGUN:
+            // on foot the minigun fires every frame, its shots at the 30 fps rate as the area effect weapons'
+            if (m_eWeaponType == WEAPONTYPE_MINIGUN && pThisPed && !pThisPed->m_nPedFlags.bInVehicle && !IsAreaEffectShotDue(pEntity))
+                return false;
             if (pThisPed && pThisPed->GetPedType() == PEDTYPE_PLAYER1 &&
                 (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON))
             {

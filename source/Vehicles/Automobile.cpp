@@ -3056,8 +3056,10 @@ void CAutomobile::ProcessControl()
         m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
     }
-    else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) && CMaths::Abs(m_vecMoveSpeed.x) < 0.005f && CMaths::Abs(m_vecMoveSpeed.y) < 0.005f &&
-             CMaths::Abs(m_vecMoveSpeed.z) < 0.005f && !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
+    // a frame's gravity is below a fixed limit at a high frame rate, the car would stop each frame and never settle
+    else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) && CMaths::Abs(m_vecMoveSpeed.x) < 0.005f * CTimer::GetTimeStepRatio30() &&
+             CMaths::Abs(m_vecMoveSpeed.y) < 0.005f * CTimer::GetTimeStepRatio30() && CMaths::Abs(m_vecMoveSpeed.z) < 0.005f * CTimer::GetTimeStepRatio30() &&
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
     {
         if (!(GetVehicleType() == VEHICLE_TYPE_PLANE && ((CPlane*)this)->m_fThrottleControl != 0.0f) &&
             !(GetVehicleType() == VEHICLE_TYPE_HELI && ((CHeli*)this)->m_fThrottleControl != 0.0f))
@@ -6558,7 +6560,8 @@ void CAutomobile::ProcessSuspension()
 
     float fRoll = -1111.1f;
     float fSpeedLimit = 0.02f;
-    float fRollForce = ROLL_ONTO_WHEELS_FORCE;
+    // applied each frame, so per 30 fps frame
+    float fRollForce = ROLL_ONTO_WHEELS_FORCE * CTimer::GetTimeStepRatio30();
     if (GetStatus() != STATUS_PLAYER)
     {
         fSpeedLimit = 0.04f;
