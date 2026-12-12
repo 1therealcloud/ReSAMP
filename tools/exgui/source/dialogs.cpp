@@ -1,320 +1,577 @@
-#include "exgui.h"
+#include "dialogs.h"
 
-struct CreditLine { const char* Line; COLORREF Color; bool Bold; };
-static const COLORREF COLOR_TITLE = 0x000080FF, COLOR_NAME = 0x00FFFFFF, COLOR_URL = 0x00FFAA00, SPACER = 666;
-static const CreditLine CreditLines[] = {
-    { "San Andreas", COLOR_NAME, true }, { "Multiplayer", COLOR_TITLE, true },
-    { "", SPACER, false }, { "", SPACER, false },
-    { "Coding:", COLOR_TITLE, true }, { "", SPACER, false }, { "Kalcor", COLOR_NAME, false }, { "spookie", COLOR_NAME, false },
-    { "", SPACER, false }, { "", SPACER, false },
-    { "Past coders:", COLOR_TITLE, true }, { "", SPACER, false }, { "Y_Less", COLOR_NAME, false },
-    { "", SPACER, false }, { "", SPACER, false },
-    { "Beta Testing:", COLOR_TITLE, true }, { "", SPACER, false },
-    { "BlueG, cessil, CrazyBob", COLOR_NAME, false }, { "DamianC, dugi, d0", COLOR_NAME, false },
-    { "Jay, JernejL, kaisersouse", COLOR_NAME, false }, { "KingJ, Matite, Mmartin", COLOR_NAME, false },
-    { "RayW, Si|ent, Wicko", COLOR_NAME, false },
-    { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false },
-    { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false },
-    { "www.sa-mp.com", COLOR_URL, true },
-    { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false },
-    { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false },
-    { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false }, { "", SPACER, false },
-};
-static const int CREDIT_HIGH = (int)(sizeof(CreditLines) / sizeof(CreditLines[0])) - 1;
+#include <QCheckBox>
+#include <QFileDialog>
+#include <QFont>
+#include <QGridLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <QWidget>
 
-void AboutClick() {
-    FormCtx c;
-    HWND f = MakeForm(&c, "About SA-MP", 350, 246, false, true);
-    int rollY = 300, tempCRY = 0;
-    DWORD ticks = timeGetTime();
-    HFONT norm = MkFont("Arial", 18, false, false, false, true);
-    HFONT bold = MkFont("Arial", 18, true, false, false, true);
-    SetTimer(f, 1, 10, nullptr);
-    c.proc = [&](HWND h, UINT m, WPARAM, LPARAM l, bool& handled) -> LRESULT {
-        switch (m) {
-        case WM_TIMER: {
-            DWORD t = timeGetTime();
-            int scale = (int)((t - ticks) / 10.0 + 0.5);
-            ticks = t;
-            tempCRY += scale;
-            if (tempCRY >= 5) {
-                tempCRY = 0;
-                rollY -= scale;
-                if (rollY < -(CREDIT_HIGH * 12 + 50)) rollY = 300;
-                InvalidateRect(h, nullptr, FALSE);
-            }
-            handled = true;
-            return 0;
-        }
-        case WM_ERASEBKGND:
-            handled = true;
-            return 1;
-        case WM_PAINT: {
-            PAINTSTRUCT ps;
-            HDC pdc = BeginPaint(h, &ps);
-            RECT cr;
-            GetClientRect(h, &cr);
-            HBRUSH gray = CreateSolidBrush(RGB(128, 128, 128));
-            FillRect(pdc, &cr, gray);
-            DeleteObject(gray);
-            int dw = cr.right - S(4), dh = cr.bottom - S(4);
-            HDC dc = CreateCompatibleDC(pdc);
-            HBITMAP bm = CreateCompatibleBitmap(pdc, dw, dh);
-            HGDIOBJ ob = SelectObject(dc, bm);
-            RECT all = { 0, 0, dw, dh };
-            FillRect(dc, &all, (HBRUSH)GetStockObject(BLACK_BRUSH));
-            SetBkMode(dc, TRANSPARENT);
-            int top = rollY;
-            for (int i = 0; i <= CREDIT_HIGH; i++) {
-                if (CreditLines[i].Color != SPACER && top > -12 && top < 300) {
-                    SetTextColor(dc, CreditLines[i].Color);
-                    HGDIOBJ of = SelectObject(dc, CreditLines[i].Bold ? bold : norm);
-                    RECT tr = { 0, S(top), cr.right, S(top) + S(24) };
-                    DrawTextA(dc, CreditLines[i].Line, -1, &tr, DT_NOCLIP | DT_CENTER | DT_NOPREFIX);
-                    SelectObject(dc, of);
-                }
-                top += 20;
-            }
-            BitBlt(pdc, S(2), S(2), dw, dh, dc, 0, 0, SRCCOPY);
-            SelectObject(dc, ob);
-            DeleteObject(bm);
-            DeleteDC(dc);
-            EndPaint(h, &ps);
-            handled = true;
-            return 0;
-        }
-        case WM_LBUTTONDOWN:
-            SetCapture(h);
-            handled = true;
-            return 0;
-        case WM_LBUTTONUP:
-            if (GetCapture() == h) {
-                ReleaseCapture();
-                POINT p = { GET_X_LPARAM(l), GET_Y_LPARAM(l) };
-                RECT cr;
-                GetClientRect(h, &cr);
-                if (PtInRect(&cr, p)) c.done = true;
-            }
-            handled = true;
-            return 0;
-        }
-        return 0;
-    };
-    RunModal(f, &c);
-    DeleteObject(norm);
-    DeleteObject(bold);
+#include "settings.h"
+#include "util.h"
+
+namespace {
+
+QLabel* captionLabel(const QString& text)
+{
+    return new QLabel(text);
 }
 
-void ServerPropertiesClick() {
-    int idx = SelIdx();
-    if (idx == -1) return;
-    ServerInfo& s = Servers[idx];
-    FormCtx c;
-    c.defId = 10;
-    HWND f = MakeForm(&c, "Server Properties - ( Just click \"Connect\"! )", 278, 227, true, false);
-    SendMessageA(f, WM_SETFONT, (WPARAM)fVerdana11, FALSE);
-    Lbl(f, "Address:", 16, 40, 45, 14, fArial11);
-    Lbl(f, "Players:", 16, 56, 39, 14, fArial11);
-    Lbl(f, "Ping:", 16, 72, 23, 14, fArial11);
-    Lbl(f, "Mode:", 16, 88, 29, 14, fArial11);
-    Lbl(f, "Language:", 16, 104, 51, 14, fArial11);
-    Lbl(f, s.Map.c_str(), 80, 104, 185, 13, fArial11B);
-    Lbl(f, s.Mode.c_str(), 80, 88, 185, 13, fArial11B);
-    Lbl(f, IntToStr(s.Ping).c_str(), 80, 71, 185, 13, fArial11B);
-    Lbl(f, (IntToStr(s.Players) + " / " + IntToStr(s.MaxPlayers)).c_str(), 80, 56, 185, 13, fArial11B);
-    Lbl(f, s.HostName.c_str(), 16, 8, 251, 16, fArial13B, DT_CENTER);
-    Lbl(f, "Server Password:", 16, 136, 89, 14, fArial11);
-    Lbl(f, "RCON Password:", 16, 160, 85, 14, fArial11);
-    Ctl(f, "BUTTON", "Connect", WS_TABSTOP | BS_DEFPUSHBUTTON, 16, 192, 75, 25, 10, fArial11);
-    Ctl(f, "BUTTON", "Save", WS_TABSTOP, 112, 192, 75, 25, 11, fArial11);
-    Ctl(f, "BUTTON", "Cancel", WS_TABSTOP, 192, 192, 75, 25, 12, fArial11);
-    HWND ed[2];
-    ed[0] = Ctl(f, "EDIT", s.ServerPassword.c_str(), WS_TABSTOP | ES_PASSWORD | ES_AUTOHSCROLL, 128, 135, 139, 16, 0, fArial13);
-    ed[1] = Ctl(f, "EDIT", s.RconPassword.c_str(), WS_TABSTOP | ES_PASSWORD | ES_AUTOHSCROLL, 128, 159, 139, 16, 0, fArial13);
-    for (HWND e : ed) MakeFlatEdit(e);
-    EnableWindow(ed[0], s.Passworded);
-    HWND addr = Ctl(f, "EDIT", AddrPort(s).c_str(), ES_READONLY | ES_AUTOHSCROLL, 80, 40, 185, 13, 0, fArial11B);
-    SetWindowSubclass(addr, CopyEditProc, 1, 0);
-
-    c.proc = [&](HWND, UINT m, WPARAM w, LPARAM, bool& handled) -> LRESULT {
-        if (m == WM_COMMAND && LOWORD(w) >= 10 && LOWORD(w) <= 12) {
-            if (LOWORD(w) != 12) {
-                s.ServerPassword = GetText(ed[0]);
-                s.RconPassword = GetText(ed[1]);
-                FavoritesChanged = true;
-                if (LOWORD(w) == 10) ConnectClick();
-            }
-            c.done = true;
-            handled = true;
-        }
-        return 0;
-    };
-    RunModal(f, &c, GetDlgItem(f, 10));
+QLabel* valueLabel(const QString& text)
+{
+    auto* label = new QLabel(text);
+    QFont font = label->font();
+    font.setBold(true);
+    label->setFont(font);
+    label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    return label;
 }
 
-LRESULT CALLBACK SpeedProc(HWND h, UINT m, WPARAM w, LPARAM l) {
-    LONG_PTR st = GetWindowLongPtrA(h, GWLP_USERDATA);
-    enum { HOT = 1, DOWN = 2, DRAG = 4 };
-    auto inside = [&](LPARAM lp) {
-        RECT r;
-        GetClientRect(h, &r);
-        POINT p = { GET_X_LPARAM(lp), GET_Y_LPARAM(lp) };
-        return PtInRect(&r, p) != 0;
-    };
-    auto set = [&](LONG_PTR n) { if (n != st) { SetWindowLongPtrA(h, GWLP_USERDATA, n); InvalidateRect(h, nullptr, FALSE); } };
-    switch (m) {
-    case WM_MOUSEMOVE: {
-        LONG_PTR n = st;
-        if (!(st & HOT)) {
-            TRACKMOUSEEVENT t = { sizeof(t), TME_LEAVE, h, 0 };
-            TrackMouseEvent(&t);
-            n |= HOT;
-        }
-        if (st & DRAG) n = inside(l) ? (n | DOWN) : (n & ~DOWN);
-        set(n);
-        return 0;
-    }
-    case WM_MOUSELEAVE:
-        set(st & ~HOT);
-        return 0;
-    case WM_LBUTTONDOWN:
-    case WM_LBUTTONDBLCLK:
-        SetCapture(h);
-        set(st | DOWN | DRAG);
-        return 0;
-    case WM_LBUTTONUP:
-        if (st & DRAG) {
-            ReleaseCapture();
-            bool in = inside(l);
-            set(in ? ((st & ~(DOWN | DRAG)) | HOT) : (st & ~(DOWN | DRAG | HOT)));
-            if (in) SendMessageA(GetParent(h), WM_COMMAND, MAKEWPARAM(GetDlgCtrlID(h), BN_CLICKED), (LPARAM)h);
-        }
-        return 0;
-    case WM_CAPTURECHANGED:
-        if ((HWND)l != h && (st & DRAG)) set(st & ~(DOWN | DRAG));
-        return 0;
-    case WM_ERASEBKGND:
-        return 1;
-    case WM_PAINT: {
-        PAINTSTRUCT ps;
-        HDC pdc = BeginPaint(h, &ps);
-        RECT r;
-        GetClientRect(h, &r);
-        HDC dc = CreateCompatibleDC(pdc);
-        HBITMAP bm = CreateCompatibleBitmap(pdc, r.right, r.bottom);
-        HGDIOBJ ob = SelectObject(dc, bm);
-        FillRect(dc, &r, GetSysColorBrush(COLOR_BTNFACE));
-        int state = !IsWindowEnabled(h) ? TS_DISABLED : (st & DOWN) ? TS_PRESSED : (st & HOT) ? TS_HOT : TS_NORMAL;
-        RECT content = r;
-        HTHEME th = OpenThemeData(h, L"TOOLBAR");
-        if (th) {
-            DrawThemeBackground(th, dc, TP_BUTTON, state, &r, nullptr);
-            GetThemeBackgroundContentRect(th, dc, TP_BUTTON, state, &r, &content);
-            CloseThemeData(th);
-        } else if (st & (DOWN | HOT)) {
-            DrawEdge(dc, &r, (st & DOWN) ? BDR_SUNKENOUTER : BDR_RAISEDINNER, BF_RECT);
-        }
-        int g = S(16);
-        int x = content.left + (content.right - content.left - g + 1) / 2;
-        int y = content.top + (content.bottom - content.top - g + 1) / 2;
-        if (state == TS_PRESSED) { x++; if (!th) y++; }
-        DrawBmp(dc, bmBrowse, x, y, g, g, true, BmpPixel(bmBrowse, 0, 15));
-        BitBlt(pdc, 0, 0, r.right, r.bottom, dc, 0, 0, SRCCOPY);
-        SelectObject(dc, ob);
-        DeleteObject(bm);
-        DeleteDC(dc);
-        EndPaint(h, &ps);
-        return 0;
-    }
-    }
-    return DefWindowProcA(h, m, w, l);
+QPoint eventPosition(QMouseEvent* event)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    return event->position().toPoint();
+#else
+    return event->pos();
+#endif
 }
 
-void SettingsClick() {
-    static bool reg = false;
-    if (!reg) {
-        WNDCLASSA wc = {};
-        wc.style = CS_DBLCLKS;
-        wc.lpfnWndProc = SpeedProc;
-        wc.hInstance = g_inst;
-        wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-        wc.lpszClassName = "ExSpeed";
-        RegisterClassA(&wc);
-        reg = true;
-    }
-    FormCtx c;
-    c.defId = 10;
-    HWND f = MakeForm(&c, "Settings", 318, 251, true, false);
-    HFONT v = fVerdana11;
-    HWND bnSave = Ctl(f, "BUTTON", "Save", WS_TABSTOP | BS_DEFPUSHBUTTON, 8, 216, 75, 25, 10, v);
-    Ctl(f, "BUTTON", "Cancel", WS_TABSTOP, 88, 216, 75, 25, 12, v);
-    Ctl(f, "BUTTON", " Passwords ", BS_GROUPBOX, 8, 8, 305, 201, 0, v);
-    Lbl(f, "San Andreas Installation Location:", 24, 80, 200, 13, v);
-    Ctl(f, "ExSpeed", "", 0, 280, 96, 23, 21, 20);
-    Lbl(f, "Model Cache Location:", 24, 120, 132, 13, v);
-    Ctl(f, "ExSpeed", "", 0, 280, 136, 23, 21, 21);
-    Lbl(f, "Download Proxy: (http://,https://,socks5://)", 24, 160, 260, 13, v);
-    HWND cbServ = Ctl(f, "BUTTON", "Auto-Save Server Passwords", WS_TABSTOP | BS_AUTOCHECKBOX, 24, 32, 201, 17, 0, v);
-    HWND cbRcon = Ctl(f, "BUTTON", "Auto-Save Rcon Passwords", WS_TABSTOP | BS_AUTOCHECKBOX, 24, 56, 201, 17, 0, v);
-    HWND edInst = Ctl(f, "EDIT", "", WS_TABSTOP | ES_READONLY | ES_AUTOHSCROLL, 24, 96, 257, 21, 0, v, WS_EX_CLIENTEDGE);
-    HWND edCache = Ctl(f, "EDIT", "", WS_TABSTOP | ES_READONLY | ES_AUTOHSCROLL, 24, 136, 257, 21, 0, v, WS_EX_CLIENTEDGE);
-    HWND edProxy = Ctl(f, "EDIT", "", WS_TABSTOP | ES_AUTOHSCROLL | ES_NOHIDESEL, 24, 176, 257, 21, 0, v, WS_EX_CLIENTEDGE);
-    SendMessageA(edProxy, EM_LIMITTEXT, 64, 0);
+} // namespace
 
-    bool b = false;
-    if (RegReadBool("SaveServPasses", b)) Button_SetCheck(cbServ, b ? BST_CHECKED : BST_UNCHECKED);
-    if (RegReadBool("SaveRconPasses", b)) Button_SetCheck(cbRcon, b ? BST_CHECKED : BST_UNCHECKED);
-    SetText(edInst, ExtractFilePath(gta_sa_exe));
-    SetText(edCache, model_cache);
-    SetText(edProxy, artwork_proxy);
+namespace dialogs {
 
-    c.proc = [&](HWND h, UINT m, WPARAM w, LPARAM, bool& handled) -> LRESULT {
-        if (m != WM_COMMAND) return 0;
-        switch (LOWORD(w)) {
-        case 10:
-            RegWriteBool("SaveServPasses", Button_GetCheck(cbServ) == BST_CHECKED);
-            RegWriteBool("SaveRconPasses", Button_GetCheck(cbRcon) == BST_CHECKED);
-            RegWrite("artwork_proxy", GetText(edProxy));
-            artwork_proxy = GetText(edProxy);
-            c.done = true;
-            handled = true;
-            break;
-        case 12:
-            c.done = true;
-            handled = true;
-            break;
-        case 20:
-            GetGTAExe(h);
-            SetText(edInst, ExtractFilePath(gta_sa_exe));
-            handled = true;
-            break;
-        case 21:
-            GetModelCacheFolder(h);
-            SetText(edCache, model_cache);
-            handled = true;
-            break;
-        }
-        return 0;
-    };
-    RunModal(f, &c, bnSave);
+QString inputQuery(QWidget* parent, const QString& title, const QString& prompt,
+                   const QString& value, bool* ok)
+{
+    QInputDialog dialog(parent);
+    dialog.setWindowTitle(title);
+    dialog.setLabelText(prompt);
+    dialog.setInputMode(QInputDialog::TextInput);
+    dialog.setTextValue(value);
+    if (auto* edit = dialog.findChild<QLineEdit*>())
+        edit->setMaxLength(255);
+    const bool accepted = dialog.exec() == QDialog::Accepted;
+    if (ok)
+        *ok = accepted;
+    return accepted ? dialog.textValue() : value;
 }
 
-int WebRunDialog(const string& text) {
-    FormCtx c;
-    c.defId = 12;
-    HWND f = MakeForm(&c, "SA-MP URL", 382, 91, true, false);
-    Lbl(f, text.c_str(), 11, 11, 358, 30, fArial11);
-    HWND bnAdd = Ctl(f, "BUTTON", "Add to Favorites.", WS_TABSTOP, 142, 55, 100, 25, 10, fArial11);
-    Ctl(f, "BUTTON", "Cancel", WS_TABSTOP, 249, 55, 75, 25, 11, fArial11);
-    Ctl(f, "BUTTON", "Play", WS_TABSTOP | BS_DEFPUSHBUTTON, 61, 55, 75, 25, 12, fArial11);
-    c.proc = [&](HWND, UINT m, WPARAM w, LPARAM, bool& handled) -> LRESULT {
-        if (m == WM_COMMAND && LOWORD(w) >= 10 && LOWORD(w) <= 12) {
-            static const int res[] = { IDYES, IDCANCEL, IDOK };
-            c.result = res[LOWORD(w) - 10];
-            c.done = true;
-            handled = true;
-        }
-        return 0;
+void showError(QWidget* parent, const QString& text)
+{
+    QMessageBox::critical(parent, QStringLiteral("SA-MP Error"), text);
+}
+
+void showInfo(QWidget* parent, const QString& text)
+{
+    QMessageBox::information(parent, QStringLiteral("SA-MP 0.3"), text);
+}
+
+bool confirm(QWidget* parent, const QString& text)
+{
+    return QMessageBox::question(parent, QStringLiteral("SA-MP 0.3"), text,
+                                 QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes;
+}
+
+} // namespace dialogs
+
+AboutDialog::AboutDialog(QWidget* parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("About SA-MP"));
+    setFixedSize(350, 246);
+    setSizeGripEnabled(false);
+
+    const QColor titleColor(255, 128, 0);
+    const QColor nameColor(255, 255, 255);
+    const QColor urlColor(255, 170, 0);
+
+    const auto addLine = [this](const QString& text, const QColor& color, bool bold) {
+        CreditLine line;
+        line.text = text;
+        line.color = color;
+        line.bold = bold;
+        m_lines.append(line);
     };
-    return RunModal(f, &c, bnAdd);
+    const auto addSpacers = [this](int count) {
+        for (int i = 0; i < count; ++i) {
+            CreditLine line;
+            line.spacer = true;
+            m_lines.append(line);
+        }
+    };
+
+    addLine(QStringLiteral("San Andreas"), nameColor, true);
+    addLine(QStringLiteral("Multiplayer"), titleColor, true);
+    addSpacers(2);
+    addLine(QStringLiteral("Coding:"), titleColor, true);
+    addSpacers(1);
+    addLine(QStringLiteral("Kalcor"), nameColor, false);
+    addLine(QStringLiteral("spookie"), nameColor, false);
+    addSpacers(2);
+    addLine(QStringLiteral("Past coders:"), titleColor, true);
+    addSpacers(1);
+    addLine(QStringLiteral("Y_Less"), nameColor, false);
+    addSpacers(2);
+    addLine(QStringLiteral("Beta Testing:"), titleColor, true);
+    addSpacers(1);
+    addLine(QStringLiteral("BlueG, cessil, CrazyBob"), nameColor, false);
+    addLine(QStringLiteral("DamianC, dugi, d0"), nameColor, false);
+    addLine(QStringLiteral("Jay, JernejL, kaisersouse"), nameColor, false);
+    addLine(QStringLiteral("KingJ, Matite, Mmartin"), nameColor, false);
+    addLine(QStringLiteral("RayW, Si|ent, Wicko"), nameColor, false);
+    addSpacers(12);
+    addLine(QStringLiteral("www.sa-mp.com"), urlColor, true);
+    addSpacers(20);
+
+    m_timer = new QTimer(this);
+    m_timer->setInterval(30);
+    connect(m_timer, &QTimer::timeout, this, [this] {
+        m_rollY -= 2;
+        if (m_rollY < -(m_lines.size() * 20 + 50))
+            m_rollY = 300;
+        update();
+    });
+}
+
+void AboutDialog::showEvent(QShowEvent* event)
+{
+    m_rollY = 300;
+    m_timer->start();
+    QDialog::showEvent(event);
+}
+
+void AboutDialog::hideEvent(QHideEvent* event)
+{
+    m_timer->stop();
+    QDialog::hideEvent(event);
+}
+
+void AboutDialog::paintEvent(QPaintEvent*)
+{
+    QPainter painter(this);
+    painter.fillRect(rect(), QColor(128, 128, 128));
+    const QRect inner = rect().adjusted(2, 2, -2, -2);
+    painter.fillRect(inner, Qt::black);
+    painter.setClipRect(inner);
+
+    QFont normal(QStringLiteral("Arial"));
+    normal.setPixelSize(18);
+    QFont bold = normal;
+    bold.setBold(true);
+
+    for (int i = 0; i < m_lines.size(); ++i) {
+        const CreditLine& line = m_lines.at(i);
+        if (line.spacer || line.text.isEmpty())
+            continue;
+        const int y = inner.top() + m_rollY + i * 20;
+        if (y < inner.top() - 24 || y > inner.bottom())
+            continue;
+        painter.setFont(line.bold ? bold : normal);
+        painter.setPen(line.color);
+        painter.drawText(QRect(inner.left(), y, inner.width(), 24),
+                         Qt::AlignHCenter | Qt::AlignTop | Qt::TextSingleLine, line.text);
+    }
+}
+
+void AboutDialog::mousePressEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton) {
+        m_pressed = true;
+        event->accept();
+        return;
+    }
+    QDialog::mousePressEvent(event);
+}
+
+void AboutDialog::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton && m_pressed) {
+        m_pressed = false;
+        if (rect().contains(eventPosition(event)))
+            accept();
+        event->accept();
+        return;
+    }
+    QDialog::mouseReleaseEvent(event);
+}
+
+ServerPropertiesDialog::ServerPropertiesDialog(const ServerInfo& server, QWidget* parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("Server Properties - ( Just click \"Connect\"! )"));
+    setMinimumWidth(360);
+
+    auto* layout = new QVBoxLayout(this);
+
+    auto* title = new QLabel(server.hostName);
+    QFont titleFont = title->font();
+    titleFont.setBold(true);
+    titleFont.setPointSize(titleFont.pointSize() + 2);
+    title->setFont(titleFont);
+    title->setAlignment(Qt::AlignCenter);
+    title->setWordWrap(true);
+    layout->addWidget(title);
+
+    auto* grid = new QGridLayout;
+    grid->setHorizontalSpacing(6);
+    grid->setVerticalSpacing(3);
+
+    auto* address = new QLineEdit(util::addrPort(server));
+    address->setReadOnly(true);
+
+    int row = 0;
+    grid->addWidget(captionLabel(QStringLiteral("Address:")), row, 0);
+    grid->addWidget(address, row++, 1);
+    grid->addWidget(captionLabel(QStringLiteral("Players:")), row, 0);
+    grid->addWidget(valueLabel(QStringLiteral("%1 / %2").arg(server.players).arg(server.maxPlayers)), row++, 1);
+    grid->addWidget(captionLabel(QStringLiteral("Ping:")), row, 0);
+    grid->addWidget(valueLabel(server.ping == kUnknownPing ? QStringLiteral("-") : QString::number(server.ping)), row++, 1);
+    grid->addWidget(captionLabel(QStringLiteral("Mode:")), row, 0);
+    grid->addWidget(valueLabel(server.mode), row++, 1);
+    grid->addWidget(captionLabel(QStringLiteral("Language:")), row, 0);
+    grid->addWidget(valueLabel(server.map), row++, 1);
+    grid->addItem(new QSpacerItem(0, 8), row++, 0, 1, 2);
+    grid->addWidget(captionLabel(QStringLiteral("Server Password:")), row, 0);
+    m_serverPassword = new QLineEdit(server.serverPassword);
+    m_serverPassword->setEchoMode(QLineEdit::Password);
+    m_serverPassword->setEnabled(server.passworded);
+    grid->addWidget(m_serverPassword, row++, 1);
+    grid->addWidget(captionLabel(QStringLiteral("RCON Password:")), row, 0);
+    m_rconPassword = new QLineEdit(server.rconPassword);
+    m_rconPassword->setEchoMode(QLineEdit::Password);
+    grid->addWidget(m_rconPassword, row++, 1);
+    layout->addLayout(grid);
+
+    auto* buttons = new QHBoxLayout;
+    buttons->addStretch(1);
+    auto* connectButton = new QPushButton(QStringLiteral("Connect"));
+    connectButton->setDefault(true);
+    auto* saveButton = new QPushButton(QStringLiteral("Save"));
+    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"));
+    buttons->addWidget(connectButton);
+    buttons->addWidget(saveButton);
+    buttons->addWidget(cancelButton);
+    layout->addLayout(buttons);
+
+    connect(connectButton, &QPushButton::clicked, this, [this] {
+        m_connectRequested = true;
+        accept();
+    });
+    connect(saveButton, &QPushButton::clicked, this, &QDialog::accept);
+    connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+}
+
+QString ServerPropertiesDialog::serverPassword() const
+{
+    return m_serverPassword ? m_serverPassword->text() : QString();
+}
+
+QString ServerPropertiesDialog::rconPassword() const
+{
+    return m_rconPassword ? m_rconPassword->text() : QString();
+}
+
+SettingsDialog::SettingsDialog(const QString& gameExecutable, const QString& modelCache,
+                               const QString& proxy, QWidget* parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("Settings"));
+
+    auto* layout = new QVBoxLayout(this);
+
+    auto* group = new QGroupBox(QStringLiteral(" Passwords "));
+    auto* groupLayout = new QVBoxLayout(group);
+    m_saveServerPasswords = new QCheckBox(QStringLiteral("Auto-Save Server Passwords"));
+    m_saveRconPasswords = new QCheckBox(QStringLiteral("Auto-Save Rcon Passwords"));
+    m_saveServerPasswords->setChecked(settings::boolValue(QStringLiteral("SaveServPasses")));
+    m_saveRconPasswords->setChecked(settings::boolValue(QStringLiteral("SaveRconPasses")));
+    groupLayout->addWidget(m_saveServerPasswords);
+    groupLayout->addWidget(m_saveRconPasswords);
+    layout->addWidget(group);
+
+    auto* grid = new QGridLayout;
+    grid->setHorizontalSpacing(6);
+    grid->setVerticalSpacing(5);
+
+    auto addFileRow = [&](int row, const QString& caption, QLineEdit*& edit) {
+        grid->addWidget(captionLabel(caption), row, 0, 1, 2);
+        edit = new QLineEdit;
+        edit->setReadOnly(true);
+        grid->addWidget(edit, row + 1, 0);
+        auto* browse = new QPushButton(QStringLiteral("Browse..."));
+        grid->addWidget(browse, row + 1, 1);
+        return browse;
+    };
+
+    QPushButton* browseGame = addFileRow(0, QStringLiteral("San Andreas Installation Location:"), m_gamePath);
+    QPushButton* browseCache = addFileRow(2, QStringLiteral("Model Cache Location:"), m_cachePath);
+    m_gamePath->setText(gameExecutable);
+    m_cachePath->setText(modelCache);
+
+    grid->addWidget(captionLabel(QStringLiteral("Download Proxy: (http://,https://,socks5://)")), 4, 0, 1, 2);
+    m_proxy = new QLineEdit(proxy);
+    m_proxy->setMaxLength(64);
+    m_proxy->setPlaceholderText(QStringLiteral("http://127.0.0.1:8080"));
+    m_proxy->setToolTip(QStringLiteral(
+        "Optional HTTP/SOCKS5 proxy used only for downloading the master server "
+        "list. Leave empty to connect directly or to use the system proxy."));
+    grid->addWidget(m_proxy, 5, 0, 1, 2);
+
+    m_useSystemProxy = new QCheckBox(QStringLiteral("Prefer system proxy for master list"));
+    m_useSystemProxy->setChecked(settings::boolValue(QStringLiteral("UseSystemProxy"), false));
+    m_useSystemProxy->setToolTip(QStringLiteral(
+        "When unchecked, the launcher tries a direct connection through the default "
+        "OS route (for example a TUN interface) and falls back to the system proxy "
+        "if the master server cannot be reached. Server queries and RCON are raw "
+        "UDP and never use a proxy."));
+    grid->addWidget(m_useSystemProxy, 6, 0, 1, 2);
+
+    m_startWindowed = new QCheckBox(QStringLiteral("Start windowed (-w)"));
+    m_startWindowed->setChecked(settings::boolValue(QStringLiteral("StartWindowed"), false));
+    m_startWindowed->setToolTip(QStringLiteral(
+        "Pass -w to the game so it starts in windowed mode."));
+    grid->addWidget(m_startWindowed, 7, 0, 1, 2);
+    layout->addLayout(grid);
+
+    auto* buttons = new QHBoxLayout;
+    buttons->addStretch(1);
+    auto* saveButton = new QPushButton(QStringLiteral("Save"));
+    saveButton->setDefault(true);
+    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"));
+    buttons->addWidget(saveButton);
+    buttons->addWidget(cancelButton);
+    layout->addLayout(buttons);
+
+    connect(browseGame, &QPushButton::clicked, this, [this] {
+        const QString start = util::extractFilePath(m_gamePath->text());
+        const QString directory = QFileDialog::getExistingDirectory(
+            this, QStringLiteral("Please locate your GTA: San Andreas installation..."), start);
+        if (directory.isEmpty())
+            return;
+        const QString executable = util::pickGameExecutable(directory);
+        if (executable.isEmpty()) {
+#ifdef Q_OS_WIN
+            const QString wanted = QStringLiteral("gta_sa.exe");
+#else
+            const QString wanted = QStringLiteral("gta_sa");
+#endif
+            QMessageBox::warning(this, QStringLiteral("Settings"),
+                                 QStringLiteral("%1 was not found in the selected folder.").arg(wanted));
+            return;
+        }
+        m_gamePath->setText(executable);
+        settings::setValue(QStringLiteral("gta_sa_exe"), executable);
+    });
+
+    connect(browseCache, &QPushButton::clicked, this, [this] {
+        const QString directory = QFileDialog::getExistingDirectory(
+            this, QStringLiteral("Please locate your model cache..."), m_cachePath->text());
+        if (directory.isEmpty())
+            return;
+        m_cachePath->setText(directory);
+        settings::setValue(QStringLiteral("model_cache"), directory);
+    });
+
+    connect(saveButton, &QPushButton::clicked, this, [this] {
+        settings::setBool(QStringLiteral("SaveServPasses"), m_saveServerPasswords->isChecked());
+        settings::setBool(QStringLiteral("SaveRconPasses"), m_saveRconPasswords->isChecked());
+        settings::setValue(QStringLiteral("artwork_proxy"), m_proxy->text().trimmed());
+        settings::setBool(QStringLiteral("UseSystemProxy"), m_useSystemProxy->isChecked());
+        settings::setBool(QStringLiteral("StartWindowed"), m_startWindowed->isChecked());
+        accept();
+    });
+    connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+
+    setMinimumWidth(430);
+}
+
+QString SettingsDialog::gameExecutable() const
+{
+    return m_gamePath ? m_gamePath->text() : QString();
+}
+
+QString SettingsDialog::modelCache() const
+{
+    return m_cachePath ? m_cachePath->text() : QString();
+}
+
+QString SettingsDialog::proxy() const
+{
+    return m_proxy ? m_proxy->text().trimmed() : QString();
+}
+
+bool SettingsDialog::useSystemProxy() const
+{
+    return m_useSystemProxy && m_useSystemProxy->isChecked();
+}
+
+bool SettingsDialog::startWindowed() const
+{
+    return m_startWindowed && m_startWindowed->isChecked();
+}
+
+ImportFavoritesDialog::ImportFavoritesDialog(QWidget* parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("Import Favorites"));
+    auto* layout = new QVBoxLayout(this);
+    m_add = new QRadioButton(QStringLiteral("Add to current favorites"));
+    auto* replace = new QRadioButton(QStringLiteral("Replace current favorites"));
+    m_add->setChecked(true);
+    layout->addWidget(m_add);
+    layout->addWidget(replace);
+
+    auto* buttons = new QHBoxLayout;
+    buttons->addStretch(1);
+    auto* okButton = new QPushButton(QStringLiteral("OK"));
+    okButton->setDefault(true);
+    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"));
+    buttons->addWidget(okButton);
+    buttons->addWidget(cancelButton);
+    layout->addLayout(buttons);
+
+    connect(okButton, &QPushButton::clicked, this, &QDialog::accept);
+    connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+    setMinimumWidth(280);
+}
+
+bool ImportFavoritesDialog::addToCurrent() const
+{
+    return m_add && m_add->isChecked();
+}
+
+ExportFavoritesDialog::ExportFavoritesDialog(QWidget* parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("Export Favorites"));
+    auto* layout = new QVBoxLayout(this);
+    m_include = new QCheckBox(QStringLiteral("Include Saved Passwords"));
+    layout->addWidget(m_include);
+
+    auto* buttons = new QHBoxLayout;
+    buttons->addStretch(1);
+    auto* okButton = new QPushButton(QStringLiteral("OK"));
+    okButton->setDefault(true);
+    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"));
+    buttons->addWidget(okButton);
+    buttons->addWidget(cancelButton);
+    layout->addLayout(buttons);
+
+    connect(okButton, &QPushButton::clicked, this, &QDialog::accept);
+    connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+    setMinimumWidth(280);
+}
+
+bool ExportFavoritesDialog::includePasswords() const
+{
+    return m_include && m_include->isChecked();
+}
+
+WebRunDialog::WebRunDialog(const QString& text, QWidget* parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("SA-MP URL"));
+    auto* layout = new QVBoxLayout(this);
+    auto* label = new QLabel(text);
+    label->setWordWrap(true);
+    layout->addWidget(label);
+
+    auto* buttons = new QHBoxLayout;
+    auto* playButton = new QPushButton(QStringLiteral("Play"));
+    playButton->setDefault(true);
+    auto* addButton = new QPushButton(QStringLiteral("Add to Favorites."));
+    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"));
+    buttons->addWidget(playButton);
+    buttons->addWidget(addButton);
+    buttons->addWidget(cancelButton);
+    layout->addLayout(buttons);
+
+    connect(playButton, &QPushButton::clicked, this, [this] { done(Play); });
+    connect(addButton, &QPushButton::clicked, this, [this] { done(AddToFavorites); });
+    connect(cancelButton, &QPushButton::clicked, this, [this] { done(Cancelled); });
+    setMinimumWidth(400);
+}
+
+RconConfigDialog::RconConfigDialog(const QString& defaultHost, const QString& defaultPassword,
+                                   QWidget* parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("Remote Console Config"));
+
+    auto* layout = new QGridLayout(this);
+    layout->setHorizontalSpacing(6);
+    layout->setVerticalSpacing(8);
+
+    m_host = new QLineEdit(defaultHost);
+    m_host->setValidator(new QRegularExpressionValidator(
+        QRegularExpression(QStringLiteral("[A-Za-z0-9._:\\-]*")), m_host));
+    m_password = new QLineEdit(defaultPassword);
+    m_password->setEchoMode(QLineEdit::Password);
+
+    layout->addWidget(captionLabel(QStringLiteral("Host:Port -")), 0, 0);
+    layout->addWidget(m_host, 0, 1);
+    layout->addWidget(captionLabel(QStringLiteral("Password -")), 1, 0);
+    layout->addWidget(m_password, 1, 1);
+
+    auto* connectButton = new QPushButton(QStringLiteral("Connect"));
+    connectButton->setDefault(true);
+    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"));
+    layout->addWidget(connectButton, 2, 1, Qt::AlignRight);
+    layout->addWidget(cancelButton, 2, 2, Qt::AlignRight);
+
+    const auto updateEnabled = [connectButton, this] {
+        connectButton->setEnabled(!m_host->text().trimmed().isEmpty()
+                                  && !m_password->text().isEmpty());
+    };
+    connect(m_host, &QLineEdit::textChanged, this, [updateEnabled] { updateEnabled(); });
+    connect(m_password, &QLineEdit::textChanged, this, [updateEnabled] { updateEnabled(); });
+    updateEnabled();
+
+    connect(connectButton, &QPushButton::clicked, this, &RconConfigDialog::accept);
+    connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+    setMinimumWidth(300);
+}
+
+QString RconConfigDialog::password() const
+{
+    return m_password ? m_password->text() : QString();
+}
+
+void RconConfigDialog::accept()
+{
+    const QString text = m_host->text().trimmed();
+    const int colon = text.indexOf(QLatin1Char(':'));
+    const QString host = colon >= 0 ? text.left(colon) : text;
+    const QString portText = colon >= 0 ? text.mid(colon + 1) : QString();
+
+    if (host.isEmpty()) {
+        QMessageBox::warning(this, QStringLiteral("Remote Console"),
+                             QStringLiteral("Please enter a server host."));
+        return;
+    }
+
+    bool portOk = true;
+    const int port = portText.isEmpty() ? kRconDefaultPort : portText.toInt(&portOk);
+    if (!portOk || port <= 0 || port > 65535) {
+        QMessageBox::warning(this, QStringLiteral("Remote Console"),
+                             QStringLiteral("Please enter a valid port."));
+        return;
+    }
+
+    m_hostName = host;
+    m_port = port;
+    QDialog::accept();
 }

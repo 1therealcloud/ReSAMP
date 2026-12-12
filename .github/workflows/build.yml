@@ -44,6 +44,14 @@ jobs:
         with:
           arch: x64
 
+      # the launcher is qt, so the kit matching this generator is needed; tools/exgui sticks to widgets and network
+      - name: qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+
       - uses: mozilla-actions/sccache-action@v0.0.9
 
       # ninja for the compiler launcher, which the vs generator has no use for. /Z7, sccache can't cache /Zi's
@@ -66,13 +74,15 @@ jobs:
       - name: build
         run: cmake --build build/ci --target gta_sa samp
 
+      # qt's dlls and plugins next to samp.exe, so the artifact runs on a machine without qt installed
+      - name: deploy qt
+        run: windeployqt --no-translations --release build/binaries/${{ matrix.out }}/RelWithDebInfo/samp.exe
+
       - uses: actions/upload-artifact@v4
         with:
           name: RelWithDebInfo-Windows-${{ matrix.name }}-x64
           path: |
-            build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.exe
-            build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.pdb
-            build/binaries/${{ matrix.out }}/RelWithDebInfo/samp.exe
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/**
 
   linux:
     runs-on: ubuntu-24.04
@@ -108,7 +118,8 @@ jobs:
             libcurl4-openssl-dev libfreetype-dev libfontconfig-dev libvorbis-dev \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev \
             libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev libegl-dev libgl-dev libdrm-dev libgbm-dev \
-            libpulse-dev libasound2-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
+            libpulse-dev libasound2-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev \
+            qt6-base-dev
 
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -137,7 +148,7 @@ jobs:
           "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=-Wl,-O1 -Wl,--gc-sections -Wl,--as-needed"
 
       - name: build
-        run: cmake --build build/ci --target gta_sa
+        run: cmake --build build/ci --target gta_sa samp
 
       # the symbols go to gta_sa.debug, which gdb finds through the binary's debuglink
       - name: symbols
@@ -153,6 +164,7 @@ jobs:
           path: |
             build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa
             build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.debug
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/samp
 
   # every master build that passes replaces the nightly release
   nightly:
