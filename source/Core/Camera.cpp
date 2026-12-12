@@ -283,7 +283,6 @@ float fAngleDist = 2.0f;
 float fFalloff = 3.0f;
 float fStickSens = 0.01f;
 float fTranslateCamUp = 0.8f;
-uint16 nFadeControlThreshhold = 45;
 float fDefaultAlphaOrient = -0.22f;
 
 float fWheelCamCarXOffset = 0.33f;
@@ -1129,8 +1128,8 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
         }
     }
 
-    if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN && CDraw::FadeValue > nFadeControlThreshhold) || CDraw::FadeValue > 200 ||
-        CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
+    // silentpatch: not during fades, the mouse's vertical axis locked up
+    if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
     {
         if (Alpha < fDefaultAlphaOrient - 0.05f)
             StickAlphaOffset = 0.05f;
@@ -8160,23 +8159,8 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
     {
+        // silentpatch: the vertical axis isn't locked during fades
         StickAlphaOffset = (pPad->GetAmountMouseMoved().y * 2.5f) * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
-
-        if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN && CDraw::FadeValue > 45) || CDraw::FadeValue > 200)
-        {
-            float fDefaultAlphaOrient = -fCamAlpha;
-
-            if (Alpha < fDefaultAlphaOrient - 0.05f)
-                StickAlphaOffset = 0.05f;
-            else if (Alpha < fDefaultAlphaOrient)
-                StickAlphaOffset = fDefaultAlphaOrient - Alpha;
-            else if (Alpha > fDefaultAlphaOrient + 0.05f)
-                StickAlphaOffset = -0.05f;
-            else if (Alpha > fDefaultAlphaOrient)
-                StickAlphaOffset = fDefaultAlphaOrient - Alpha;
-            else
-                StickAlphaOffset = 0.0f;
-        }
 
         AlphaSpeed = 0.0f;
         Alpha += StickAlphaOffset;
@@ -8591,7 +8575,8 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         StickAlphaOffset *= 0.5f;
 
     bool bUsingMouse = false;
-    if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
+    // silentpatch: only when looking forwards, looking left/right/behind the mouse moved the camera up and down
+    if (CCamera::m_bUseMouse3rdPerson && DirectionIsLooking == LOOKING_FORWARD && !pPad->DisablePlayerControls)
     {
         float fStickY = pPad->GetAmountMouseMoved().y * 2.0f;
         float fStickX = pPad->GetAmountMouseMoved().x * -2.0f;

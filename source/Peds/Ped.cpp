@@ -2928,7 +2928,9 @@ void CPed::PreRenderAfterTest()
         bWindyDay = true;
 
     if (m_nPedState == PED_DRIVING && m_pMyVehicle &&
-        (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && m_pMyVehicle->IsOpenTopCar())))
+        (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+         // silentpatch: on the quad as well
+         (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && (m_pMyVehicle->IsOpenTopCar() || m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))))
         bOnBike = true;
 
     // a vest or bare torso doesn't flap in the wind
@@ -3271,6 +3273,38 @@ rw::Clump* CPed::PlaceGoggles()
     pGogglesMatrix->pos = *(rw::V3d*)&vec;
     pGogglesFrame->updateObjects();
     return m_pGogglesClump;
+}
+
+// the weapon in the ped's right hand, or the second pistol in the left one, null when it has none
+rw::Clump* CPed::PlaceWeapon(bool bLeftHand)
+{
+    if (!m_pWeaponClump)
+        return NULL;
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
+    if (!pHierarchy)
+        return NULL;
+    bool bParachute = GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE;
+    int32 index = pHierarchy->getIndex(bLeftHand ? BONETAG_L_HAND : bParachute ? BONETAG_SPINE1 : BONETAG_R_HAND);
+    if (index < 0)
+        return NULL;
+    rw::Frame* pWeaponFrame = m_pWeaponClump->getFrame();
+    rw::Matrix* pWeaponMatrix = &pWeaponFrame->matrix;
+    *pWeaponMatrix = pHierarchy->matrices[index];
+    if (bLeftHand)
+    {
+        static const rw::V3d axis = {1.0f, 0.0f, 0.0f};
+        static const rw::V3d trans = {0.04f, -0.05f, 0.0f};
+        pWeaponMatrix->rotate(&axis, 180.0f, rw::COMBINEPRECONCAT);
+        pWeaponMatrix->translate(&trans, rw::COMBINEPRECONCAT);
+    }
+    else if (bParachute)
+    {
+        static const rw::V3d parachuteOffset = {0.1f, -0.15f, 0.0f};
+        pWeaponMatrix->translate(&parachuteOffset, rw::COMBINEPRECONCAT);
+        pWeaponMatrix->rotate(&CPedIK::YaxisIK, 90.0f, rw::COMBINEPRECONCAT);
+    }
+    pWeaponFrame->updateObjects();
+    return m_pWeaponClump;
 }
 
 void CPed::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol)

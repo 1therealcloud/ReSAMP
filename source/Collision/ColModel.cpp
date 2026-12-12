@@ -9,6 +9,8 @@
 #include "ColTriangle.h"
 #include "Collision.h"
 
+#include <new>
+
 CBoundingBox::CBoundingBox()
 {
     m_boxBound.m_vecMin = CVector(1.0f, 1.0f, 1.0f);
@@ -367,7 +369,8 @@ void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, i
     size = align4bytes(size);
     size += sizeof(CColTriangle) * numTriangles;
 
-    m_pColData = (CCollisionData*)CMemoryMgr::Malloc(size, 0);
+    // silentpatch: constructed, the flags and shadow triangles were left uninitialised
+    m_pColData = new (CMemoryMgr::Malloc(size, 0)) CCollisionData;
     m_pColData->m_nNoOfSpheres = numSpheres;
     m_pColData->m_nNoOfLines = numLines;
     m_pColData->m_nNoOfBoxes = numBoxes;

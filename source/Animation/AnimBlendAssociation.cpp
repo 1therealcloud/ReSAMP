@@ -255,6 +255,11 @@ CAnimBlendNode* CAnimBlendAssociation::GetNode(int32 iNodeNum)
     return &m_pAnimBlendNodes[iNodeNum];
 }
 
+int32 CAnimBlendAssociation::GetNumNodes() const
+{
+    return m_iNumAnimBlendNodes;
+}
+
 void CAnimBlendAssociation::Start(float fStartTime)
 {
     SetFlag(ABA_FLAG_ISPLAYING);

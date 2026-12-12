@@ -128,6 +128,7 @@ static const float PED_BIKE_SPINFALL_SPEED = 0.3f;
 
 static const float PED_BIKE_LEANFWD_RATE = 0.89f;
 static const float PED_BIKE_LEANLEFT_RATE = 0.86f;
+static const float PED_BIKE_STEER_ANIM_MIN_SPEED = 0.02f;
 
 static const float PED_BIKE_LEANBLENDLIMIT = 0.56f;
 static const float PED_BIKE_FWDBLENDOUTSTART = 0.3f;
@@ -2973,6 +2974,11 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
         fReqLeanLeft = 1.0f;
     else if (fReqLeanLeft < -1.0f)
         fReqLeanLeft = -1.0f;
+
+    // silentpatch: no steering lean while reversing, in a drive-by or near stopped, where the steering animations aren't
+    // played, so the handlebars (the quad's most of all) follow what the rider's hands do
+    if (pAnimWalkBack || pAnimDriveBy || CMaths::Abs(fForwardSpeed) < PED_BIKE_STEER_ANIM_MIN_SPEED)
+        fReqLeanLeft = 0.0f;
 
     float fLeanLeftRate_Timed = CMaths::Pow(PED_BIKE_LEANLEFT_RATE, CTimer::GetTimeStep());
 

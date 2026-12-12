@@ -307,8 +307,6 @@ public:
     }
     void SetHeliOrientation(float Orientation);
     void ReduceHornCounter();
-    void CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo);
-    void CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo);
     void StopNitroEffect();
     void ProcessSwingingDoor(int32 index, eDoors DoorID);
     void DoSoftGroundResistance(uint32& nProcContFlags);
@@ -318,6 +316,8 @@ public:
     void DoNitroEffect(float keyframeTime);
     void TowTruckControl();
     CPhysical* SpawnFlyingComponent(int32 index, uint32 type);
+    void LoseMissingWheels(bool bSpawn);
+    void SetRotorAlpha(int32 nStaticNode, int32 nMovingNode, float fSpeedRatio);
     CPhysical* RemoveBonnetInPedCollision();
     void ScanForCrimes();
     bool IsInAir();

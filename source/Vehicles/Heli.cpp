@@ -505,44 +505,9 @@ void CHeli::Render()
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
 
-    int ROTOR_MOVING_MAX_ALPHA = 255;
-
-    {
-        int32 alpha1 = ROTOR_MOVING_MAX_ALPHA, alpha2 = 0;
-        rw::Atomic* pRotorAtomic = NULL;
-        rw::Atomic** ppAtomicData = &pRotorAtomic;
-
-        if (m_aCarNodes[HELI_STATIC_ROTOR])
-        {
-            FORLIST(lnk, m_aCarNodes[HELI_STATIC_ROTOR]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha1);
-        }
-
-        pRotorAtomic = NULL;
-        if (m_aCarNodes[HELI_STATIC_ROTOR2])
-        {
-            FORLIST(lnk, m_aCarNodes[HELI_STATIC_ROTOR2]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha1);
-        }
-
-        pRotorAtomic = NULL;
-        if (m_aCarNodes[HELI_MOVING_ROTOR])
-        {
-            FORLIST(lnk, m_aCarNodes[HELI_MOVING_ROTOR]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha2);
-        }
-
-        pRotorAtomic = NULL;
-        if (m_aCarNodes[HELI_MOVING_ROTOR2])
-        {
-            FORLIST(lnk, m_aCarNodes[HELI_MOVING_ROTOR2]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha2);
-        }
-    }
+    float fRotorSpeedRatio = m_aWheelAngularVelocity[1] / HELI_ROTOR_MAX_SPEED;
+    SetRotorAlpha(HELI_STATIC_ROTOR, HELI_MOVING_ROTOR, fRotorSpeedRatio);
+    SetRotorAlpha(HELI_STATIC_ROTOR2, HELI_MOVING_ROTOR2, fRotorSpeedRatio);
 
     CEntity::Render();
 }
@@ -852,14 +817,7 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
-        SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
-
-        rw::Atomic* pCurrentAtomic = NULL;
-        rw::Atomic** ppAtomicData = &pCurrentAtomic;
-
-        FORLIST(lnk, m_aCarNodes[CAR_WHEEL_LF]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-        if (pCurrentAtomic)
-            pCurrentAtomic->setFlags(0);
+        LoseMissingWheels(true);
     }
 
     m_nHealth = 0.0f;

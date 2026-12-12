@@ -6,6 +6,7 @@
 #include "ClumpModelInfo.h"
 
 #include <string.h>
+#include <vector>
 
 enum
 {
@@ -139,7 +140,7 @@ enum VehiclePartPosn
 #define COMPRULE_COMPS_MASK 0xfff // a rule's three extras
 #define COMPRULE_KIND_SHIFT 12    // a rule's kind, above its extras
 #define COMPRULE_SECOND_SHIFT 16  // the second rule
-#define COMPRULE_ANY_NUM_EXTRAS 5 // COMPRULE_ANY's choice
+#define COMPRULE_ANY_NUM_EXTRAS 6 // COMPRULE_ANY's choice, silentpatch: 5 -> 6, extra6 was never picked
 
 // a vehicle's tables
 #define NUM_VEHICLE_EXTRAS 6           // CVehicleStructure::m_pXtraAtomic, extra1 to extra6
@@ -231,8 +232,10 @@ public:
 
 private:
     CVehicleStructure* m_pStructure;
-    // CCarFXRenderer::RemapDirt's loop goes through 16 of them
-    rw::Material* m_aDirtMaterials[32];
+    // the vehiclegrunge256 materials CCarFXRenderer::RemapDirt swaps the dirt level's texture on
+    std::vector<rw::Material*> m_dirtMaterials;
+    // the carpback materials, each vehicle's plate design swapped onto them at render
+    std::vector<rw::Material*> m_platebackMaterials;
     uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS];
     uint8 m_numPossibleColours;
     uint8 m_lastColUsed;
@@ -376,9 +379,9 @@ public:
     void AvoidSameVehicleColour(uint8*, uint8*, uint8*, uint8*);
     static void UpdateVehicleColour(rw::Clump*, CVehicleModelInfo*);
     void SetEnvMapCoeff(float coeff);
-    rw::Material* GetDirtMaterial(uint32 idx)
+    const std::vector<rw::Material*>& GetDirtMaterials() const
     {
-        return m_aDirtMaterials[idx];
+        return m_dirtMaterials;
     }
     int32 GetNumRemaps();
     void AddRemap(int16 txdIndex);
@@ -421,6 +424,11 @@ public:
     static void UseCommonVehicleTexDicationary();
     static void StopUsingCommonVehicleTexDicationary();
     static void SetupLightFlags(CVehicle* pVehicle);
+    static void ClearLightFlags()
+    {
+        for (bool& bOn : ms_lightsOn)
+            bOn = false;
+    }
     void SetCustomCarPlateText(char* pText);
     char* GetCustomCarPlateText();
     bool CustomCarPlatingAvailable()
@@ -437,6 +445,7 @@ public:
     }
     static rw::Material* HasAlphaMaterialCB(rw::Material* pMaterial, void* pData);
     static void SetEditableMaterials(rw::Clump* pClump);
+    static void SetEditableMaterials(rw::Atomic* pAtomic);
     static rw::Atomic* SetEditableMaterialsCB(rw::Atomic* pAtomic, void* pData);
     void SetAtomicRenderCallbacks();
     void SetVehicleComponentFlags(rw::Frame* pFrame, uint32 flags);
@@ -511,6 +520,10 @@ public:
     rw::Material* GetCustomPlateMaterial()
     {
         return pCustomPlateMaterial;
+    }
+    const std::vector<rw::Material*>& GetPlatebackMaterials() const
+    {
+        return m_platebackMaterials;
     }
     void PreprocessHierarchy();
     void ReduceMaterialsInVehicle();

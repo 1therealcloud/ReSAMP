@@ -628,17 +628,34 @@ void CObject::Render()
     if (m_nObjectFlags.bDoPreRenderButDontRender)
         return;
 
-    if (m_nParentModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && m_nObjectFlags.bParentIsACar)
+    bool bCarPart = m_pRwObject && m_nParentModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && m_nObjectFlags.bParentIsACar;
+    uint32 cullMode = 0;
+    if (bCarPart)
     {
         CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nParentModelIndex);
         pModelInfo->SetRemapTexture(m_pRemapTexture);
         pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
+
+        // silentpatch: the colours were set but never put on the part's materials, and its inside shows
+        CVehicleModelInfo::ClearLightFlags();
+        if (GetRwObject()->type == rw::Atomic::ID)
+            CVehicleModelInfo::SetEditableMaterials((rw::Atomic*)GetRwObject());
+        else
+            CVehicleModelInfo::SetEditableMaterials((rw::Clump*)GetRwObject());
+        cullMode = rw::GetRenderState(rw::CULLMODE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     }
 
     bool bNetMaterials = NetHook_ObjectRenderBegin(this); // sa-mp: object materials
     CEntity::Render();
     if (bNetMaterials)
         NetHook_ObjectRenderEnd(this);
+
+    if (bCarPart)
+    {
+        CVehicleModelInfo::ResetEditableMaterials(NULL);
+        rw::SetRenderState(rw::CULLMODE, cullMode);
+    }
 }
 
 void CObject::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol)
@@ -1193,29 +1210,38 @@ void CObject::Teleport(CVector NewCoors, bool bClearOrientation)
     CWorld::Add(this);
 }
 
-void CObject::TryToFreeUpTempObjects(int32 num)
+// frees up to num temp objects, the visible ones only when forced, and counts the temp objects it went over
+static int32 FreeUpTempObjects(int32 num, bool bForce, int32& numProcessed)
 {
-    CObject* pObj;
     CObjectPool& pObjPool = CPools::GetObjectPool();
-    int32 i = pObjPool.GetSize();
+    int32 numFreed = 0;
+    numProcessed = 0;
 
-    while (i)
+    for (int32 i = pObjPool.GetSize() - 1; i >= 0 && numFreed < num; i--)
     {
-        i--;
-        if (num <= 0)
-            return;
-
-        pObj = pObjPool.GetSlot(i);
-        if (pObj)
+        CObject* pObj = pObjPool.GetSlot(i);
+        if (pObj && pObj->ObjectCreatedBy == TEMP_OBJECT)
         {
-            if (pObj->ObjectCreatedBy == TEMP_OBJECT && !pObj->IsVisible())
+            numProcessed++;
+            if (bForce || !pObj->IsVisible())
             {
                 CWorld::Remove(pObj);
                 delete pObj;
-                num--;
+                numFreed++;
             }
         }
     }
+    return numFreed;
+}
+
+void CObject::TryToFreeUpTempObjects(int32 num)
+{
+    int32 numProcessed;
+    int32 numFreed = FreeUpTempObjects(num, false, numProcessed);
+
+    // silentpatch: with the visible ones too if that wasn't enough, a full pool of them (vending machine cans) crashed
+    if (numFreed < num)
+        FreeUpTempObjects(CMaths::Min(numProcessed, num - numFreed), true, numProcessed);
 }
 
 void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)

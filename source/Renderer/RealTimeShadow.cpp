@@ -4,13 +4,16 @@
 #include "../Core/Physical.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/World.h"
+#include "../Core/player.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../RwStuff/handy.h"
+#include "../Task/TaskJumpFall.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
+#include "../Weapons/WeaponInfo.h"
 #include "Shadows.h"
 #include "color.h"
 
@@ -163,17 +166,24 @@ rw::Camera* CShadowCamera::SetCenter(rw::V3d* center)
     return m_pShadowCamera;
 }
 
-static rw::Atomic* ShCamStdClumpRenderCB(rw::Atomic* pAtomic, void* pData)
+static void ShCamRenderAtomic(rw::Atomic* pAtomic)
 {
+    if (!(pAtomic->getFlags() & rw::Atomic::RENDER))
+        return;
+
+    rw::Geometry* pGeometry = pAtomic->geometry;
+    uint32 oldFlags = pGeometry->flags;
+    pGeometry->flags &= ~(rw::Geometry::TEXTURED | rw::Geometry::PRELIT | rw::Geometry::LIGHT | rw::Geometry::MODULATE | rw::Geometry::TEXTURED2);
+
     rw::Atomic::RenderCB pOldCB = pAtomic->renderCB;
     pAtomic->setRenderCB(rw::Atomic::defaultRenderCB);
     pAtomic->render();
     pAtomic->setRenderCB(pOldCB);
 
-    return pAtomic;
+    pGeometry->flags = oldFlags;
 }
 
-rw::Camera* CShadowCamera::Update(rw::Clump* pClump)
+rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed)
 {
     rw::RGBA bgColor;
     bgColor.red = 255;
@@ -185,18 +195,39 @@ rw::Camera* CShadowCamera::Update(rw::Clump* pClump)
 
     m_pShadowCamera->beginUpdate();
     {
-        rw::Geometry* pGeometry = GetFirstAtomic(pClump)->geometry;
+        // silentpatch: the flags were only cleared on the first atomic's geometry
+        FORLIST(lnk, pClump->atomics)
+            ShCamRenderAtomic(rw::Atomic::fromClump(lnk));
 
-        uint32 flags, oldFlags;
-        flags = oldFlags = pGeometry->flags;
+        // silentpatch: the weapon and the jetpack cast shadows too
+        if (pPed)
+        {
+            bool bRenderWeapon = !pPed->GetPlayerData() || pPed->GetPlayerData()->m_bRenderWeapon;
+            if (bRenderWeapon && (!pPed->m_nPhysicalFlags.bIsInWater || !pPed->GetPedIntelligence()->GetTaskSwim()))
+            {
+                bool bTwinPistol =
+                    CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL);
+                for (int32 i = 0; i < (bTwinPistol ? 2 : 1); i++)
+                {
+                    rw::Clump* pWeaponClump = pPed->PlaceWeapon(i != 0);
+                    if (!pWeaponClump)
+                        break;
+                    FORLIST(lnk, pWeaponClump->atomics)
+                    {
+                        rw::Atomic* pAtomic = rw::Atomic::fromClump(lnk);
+                        if (pAtomic->getFrame() != pPed->m_pWeaponFlashFrame)
+                            ShCamRenderAtomic(pAtomic);
+                    }
+                }
+            }
 
-        flags &= ~(rw::Geometry::TEXTURED | rw::Geometry::PRELIT | rw::Geometry::LIGHT | rw::Geometry::MODULATE | rw::Geometry::TEXTURED2);
-
-        pGeometry->flags = flags;
-
-        FORLIST(lnk, pClump->atomics) if (!ShCamStdClumpRenderCB(rw::Atomic::fromClump(lnk), NULL)) break;
-
-        pGeometry->flags = oldFlags;
+            CTaskSimpleJetPack* pJetPackTask = pPed->GetPedIntelligence()->GetTaskJetPack();
+            if (rw::Clump* pJetPackClump = pJetPackTask ? pJetPackTask->PlaceJetPack(pPed) : NULL)
+            {
+                FORLIST(lnk, pJetPackClump->atomics)
+                    ShCamRenderAtomic(rw::Atomic::fromClump(lnk));
+            }
+        }
 
         InvertRaster();
 
@@ -737,7 +768,7 @@ rw::Texture* CRealTimeShadow::Update()
     switch (m_rpObjectType)
     {
         case rw::Clump::ID:
-            m_ShadowCamera.Update((rw::Clump*)m_pPhysical->GetRwObject());
+            m_ShadowCamera.Update((rw::Clump*)m_pPhysical->GetRwObject(), m_pPhysical->GetIsTypePed() ? (CPed*)m_pPhysical : NULL);
             break;
         case rw::Atomic::ID:
             m_ShadowCamera.Update((rw::Atomic*)m_pPhysical->GetRwObject());

@@ -4,6 +4,8 @@
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 
+#include <vector>
+
 class CEntity;
 class CObject;
 
@@ -133,13 +135,15 @@ public:
     ~CEscalator() {}
     void AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, const CVector& ArgPoint3, const CVector& ArgPoint4, bool ArgGoingDown, CEntity* pOwner);
     void Update();
-    void SwitchOff();
+    void SwitchOff(bool bDeferRemoval = false);
 };
 
 class CEscalators
 {
 public:
     static CEscalator aArray[NUM_ESCALATORS];
+    static std::vector<CObject*> ms_stepsToRemove;
+    static void RemoveDeferredSteps();
     static void Init();
     static void Update();
     static void Shutdown();

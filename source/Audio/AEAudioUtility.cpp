@@ -134,7 +134,8 @@ uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
 {
     uint64 Counter = SDL_GetPerformanceCounter();
 
-    return (uint64)((float)Counter / (float)Frequency * 1000.0f - StartTimeInMilliseconds);
+    // silentpatch: integer maths, floats lost the precision after a while and the audio stuttered
+    return Counter / Frequency * 1000 + Counter % Frequency * 1000 / Frequency - StartTimeInMilliseconds;
 }
 
 int32 CAEAudioUtility::ConvertFromBytesToMS(uint32 NumBytes, uint32 SamplesPerSecond, uint16 NumChannels)

@@ -2697,7 +2697,14 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
         }
     }
 
-    if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding())
+    // silentpatch: checked first so hovering works with mouse steering too
+    if (pPad->GetLookBehindForCar())
+    {
+        m_nThrustStop = 1;
+        m_nThrustFwd = 0;
+        m_fThrustStrafe = 0.0f;
+    }
+    else if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding())
     {
         m_nThrustStop = 0;
         if (pPad->GetBrake())
@@ -2711,12 +2718,6 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
             m_fThrustStrafe = CMaths::Max(0.0f, m_fThrustStrafe - JETPACK_STRAFE_DECAY_RATE * CTimer::GetTimeStep());
         else if (m_fThrustStrafe < 0.0f)
             m_fThrustStrafe = CMaths::Min(0.0f, m_fThrustStrafe + JETPACK_STRAFE_DECAY_RATE * CTimer::GetTimeStep());
-    }
-    else if (pPad->GetLookBehindForCar())
-    {
-        m_nThrustStop = 1;
-        m_nThrustFwd = 0;
-        m_fThrustStrafe = 0.0f;
     }
     else
     {

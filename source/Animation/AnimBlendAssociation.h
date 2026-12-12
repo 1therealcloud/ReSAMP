@@ -163,7 +163,7 @@ public:
     CAnimBlendAssociation(CAnimBlendAssociation& assoc);
     explicit CAnimBlendAssociation(CAnimBlendStaticAssociation& assoc);
     virtual ~CAnimBlendAssociation();
-    // GetFlags, GetNumNodes, SetAnimId, SetAnimGrp, GetCallbackFunction, HasNoFinishCallback and GetCallBackDataPtr below
+    // GetFlags, SetAnimId, SetAnimGrp, GetCallbackFunction, HasNoFinishCallback and GetCallBackDataPtr below
     // are unused
     void CheckValidity();
     void Init(rw::Clump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy);

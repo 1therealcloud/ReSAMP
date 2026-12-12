@@ -1,5 +1,6 @@
 #include "Vehicle.h"
 
+#include "../Animation/AnimBlendNode.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -555,11 +556,8 @@ void CVehicle::SetupRender()
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
-    if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-    {
-        CAutomobile* pAutomobile = (CAutomobile*)this;
-        pAutomobile->CustomCarPlate_BeforeRenderingStart(pModelInfo);
-    }
+    // silentpatch: bikes have plates too
+    CustomCarPlate_BeforeRenderingStart(pModelInfo);
 
     if (m_newRemapTxdIndex >= 0)
     {
@@ -598,12 +596,7 @@ void CVehicle::ResetAfterRender()
     CVehicleModelInfo::ResetEditableMaterials((rw::Clump*)GetRwObject());
     CCustomCarEnvMapPipeline::SetDirtLevel(0);
 
-    if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-    {
-        CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-        CAutomobile* pAutomobile = (CAutomobile*)this;
-        pAutomobile->CustomCarPlate_AfterRenderingStop(pModelInfo);
-    }
+    CustomCarPlate_AfterRenderingStop((CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex));
 }
 
 void CVehicle::Render()
@@ -819,26 +812,68 @@ void CVehicle::SetModelIndex(uint32 index)
 bool CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo* pModelInfo)
 {
     pCustomPlateTexture = NULL;
-    if (pModelInfo->CustomCarPlatingAvailable())
+    m_nPlateDesign = CCustomCarPlateMgr::GetMapRegionPlateDesign();
+    if (!pModelInfo->CustomCarPlatingAvailable())
+        return false;
+
+    // silentpatch: a plate of its own, every car of a model without a script's text shared the model's
+    char plateText[CARPLATE_NUM_CHARS + 1];
+    if (const char* pPlateText = pModelInfo->GetCustomCarPlateText())
+        strncpy(plateText, pPlateText, CARPLATE_NUM_CHARS);
+    else
+        CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_NUM_CHARS);
+    plateText[CARPLATE_NUM_CHARS] = '\0';
+
+    // the script's design, else the region's but now and then another region's car
+    if (pModelInfo->GetCustomCarPlateDesign() != CARPLATE_DESIGN_DEFAULT)
+        m_nPlateDesign = pModelInfo->GetCustomCarPlateDesign();
+    else if (!IsLawEnforcementVehicle() && CGeneral::GetRandomNumberInRange(0, 20) == 0)
+        m_nPlateDesign = CGeneral::GetRandomNumberInRange(0, CARPLATEMGR_PLATEDESIGN_NUM);
+
+    pCustomPlateTexture = CCustomCarPlateMgr::CreatePlateTexture(plateText, m_nPlateDesign);
+    pModelInfo->SetCustomCarPlateText(NULL);
+    pModelInfo->SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
+    return true;
+}
+
+// the textures the vehicle's plate swapped out, back once it's drawn
+static rw::Texture* s_pOldPlateTexture;
+static std::vector<rw::Texture*> s_oldPlatebackTextures;
+
+void CVehicle::CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo)
+{
+    rw::Material* pMaterial = pModelInfo->GetCustomPlateMaterial();
+    if (!pMaterial || !pCustomPlateTexture)
+        return;
+
+    s_pOldPlateTexture = pMaterial->texture;
+    s_pOldPlateTexture->addRef();
+    pMaterial->setTexture(pCustomPlateTexture);
+
+    for (rw::Material* pPlateback : pModelInfo->GetPlatebackMaterials())
     {
-        char* pPlateText = pModelInfo->GetCustomCarPlateText();
-        if (pPlateText)
-        {
-            const uint8 carplateDesign = pModelInfo->GetCustomCarPlateDesign();
-            rw::Texture* pTex = CCustomCarPlateMgr::CreatePlateTexture(pPlateText, carplateDesign);
-            pCustomPlateTexture = pTex;
-            pModelInfo->SetCustomCarPlateText(NULL);
-            pModelInfo->SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
-        }
-        else
-        {
-            rw::Texture* pTex = pModelInfo->pCustomPlateMaterial->texture;
-            pTex->addRef();
-            pCustomPlateTexture = pTex;
-        }
-        return true;
+        s_oldPlatebackTextures.push_back(pPlateback->texture);
+        pPlateback->texture->addRef();
+        CCustomCarPlateMgr::SetupMaterialPlatebackTexture(pPlateback, m_nPlateDesign);
     }
-    return false;
+}
+
+void CVehicle::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo)
+{
+    if (!s_pOldPlateTexture)
+        return;
+
+    pModelInfo->GetCustomPlateMaterial()->setTexture(s_pOldPlateTexture);
+    s_pOldPlateTexture->destroy();
+    s_pOldPlateTexture = NULL;
+
+    const std::vector<rw::Material*>& platebacks = pModelInfo->GetPlatebackMaterials();
+    for (size_t i = 0; i < s_oldPlatebackTextures.size(); i++)
+    {
+        platebacks[i]->setTexture(s_oldPlatebackTextures[i]);
+        s_oldPlatebackTextures[i]->destroy();
+    }
+    s_oldPlatebackTextures.clear();
 }
 
 void CVehicle::CustomCarPlate_TextureDestroy()
@@ -1567,7 +1602,9 @@ void CVehicle::SetDriver(CPed* pPed)
 
 void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
 {
-    SetStatus(STATUS_ABANDONED);
+    // silentpatch: a driver leaving a wreck set it back to abandoned and it exploded again
+    if (GetStatus() != STATUS_WRECKED)
+        SetStatus(STATUS_ABANDONED);
     if (!bDontTurnOffEngine)
     {
         if (pDriver == NULL || !pDriver->IsPlayer())
@@ -3900,6 +3937,41 @@ bool CVehicle::GetSpecialColModel()
     return false;
 }
 
+// silentpatch: the radio change animation on the right arm and head only, the rest of the body kept to the vehicle's
+// sitting animation
+static void LimitRadioAnimToRightArm(CAnimBlendAssociation* pAnim, bool bNotPartial)
+{
+    if (!pAnim)
+        return;
+
+    for (int32 i = 0; i < pAnim->GetNumNodes(); i++)
+    {
+        CAnimBlendNode* pNode = pAnim->GetNode(i);
+        CAnimBlendSequence* pSequence = pNode->GetSequence();
+        if (!pSequence || !pSequence->HasBoneTag())
+            continue;
+
+        switch (pSequence->GetBoneTag())
+        {
+            case BONETAG_HEAD:
+            case BONETAG_R_CLAVICLE:
+            case BONETAG_R_UPPERARM:
+            case BONETAG_R_FOREARM:
+            case BONETAG_R_HAND:
+            case BONETAG_R_FINGERS:
+            case BONETAG_R_FINGER01:
+            case BONETAG_R_BREAST:
+                break;
+            default:
+                pNode->SetSequence(NULL);
+                break;
+        }
+    }
+
+    if (bNotPartial)
+        pAnim->ClearFlag(ABA_FLAG_ISPARTIAL);
+}
+
 void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
 {
     if (m_nFlags.bOffscreen)
@@ -3909,8 +3981,13 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
         return;
 
     CAnimBlendAssociation* pAnimRadio = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_RADIO);
-    if (playRadioAnim)
+    // silentpatch: no reaching for a radio from the kart
+    if (playRadioAnim && !RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_SIT_KART))
+    {
         pAnimRadio = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_RADIO, 4.0f);
+        // standing at a boat's wheel it's not added on top, so the hand doesn't reach as far
+        LimitRadioAnimToRightArm(pAnimRadio, RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_BOAT_DRIVE) != NULL);
+    }
 
     if (pAnimRadio)
         return;
@@ -6016,8 +6093,8 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
     bool bUseFR = (nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) || (pCar && pCar->Damage.GetLightStatus(RIGHT_HEADLIGHT) == DT_LIGHT_OK);
     bool bUseFL = (nLightFlags & VEHICLE_LIGHTS_TWIN) && ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) || (pCar && pCar->Damage.GetLightStatus(LEFT_HEADLIGHT) == DT_LIGHT_OK));
     bool bUseRR = (nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) || (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK);
-    // the rear left light tests the right tail light's damage
-    bool bUseRL = (nLightFlags & VEHICLE_LIGHTS_TWIN) && ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) || (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK));
+    // silentpatch: the rear left light tested the right tail light's damage
+    bool bUseRL = (nLightFlags & VEHICLE_LIGHTS_TWIN) && ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) || (pCar && pCar->Damage.GetLightStatus(LEFT_TAIL_LIGHT) == DT_LIGHT_OK));
 
     // sa-mp: manual mode drops the disable-front flag too
     if ((nLightFlags & VEHICLE_LIGHTS_DISABLE_FRONT) && !bManual)

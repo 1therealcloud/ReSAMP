@@ -2677,7 +2677,8 @@ float CWeapon::TargetWeaponRangeMultiplier(CEntity* pTarget, CEntity* pOwner)
         if (pTarget->GetType() == ENTITY_TYPE_PED)
         {
             CPed* pPed = (CPed*)pTarget;
-            if (pPed->m_pMyVehicle)
+            // silentpatch: m_pMyVehicle stays set after getting out
+            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
             {
                 if (pPed->m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
                     return 3.0f;

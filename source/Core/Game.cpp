@@ -1654,6 +1654,9 @@ void CPedStats::LoadPedStats()
     CFileMgr::CloseFile(fid);
 }
 
+// the values on a timecyc.dat line
+#define TIMECYC_LINE_VALUES 52
+
 // no colorcycle.dat part; the sun's direction is worked out from two angles
 void CTimeCycle::Initialise(bool bPalFile)
 {
@@ -1667,6 +1670,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
     float fCloudAlpha;
     float fDirLightMult;
+    int32 nLastAmbR = 0, nLastAmbG = 0, nLastAmbB = 0;
     s_native fid;
     int16 i;
     int16 Weathers;
@@ -1683,7 +1687,10 @@ void CTimeCycle::Initialise(bool bPalFile)
             for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0'); pLine = CFileLoader::LoadLine(fid))
                 ;
 
-            sscanf(pLine,
+            // silentpatch: the pc file has no directional multiplier
+            fDirLightMult = 1.0f;
+
+            int32 nParsed = sscanf(pLine,
                    "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
                    "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
                    &nAmbR, &nAmbG, &nAmbB, &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR, &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB, &nSunCoreR,
@@ -1691,6 +1698,29 @@ void CTimeCycle::Initialise(bool bPalFile)
                    &nPoleShadowStrength, &fFarClip, &fFogStart, &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG, &nFluffBotB, &fWaterRed,
                    &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green, &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red, &fPostFx2Green,
                    &fPostFx2Blue, &fCloudAlpha, &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+
+            // silentpatch: the pc file's rainy countryside line misses its first two values and has the third corrupted, it's read past them with
+            // the ambient of the last good line
+            if (nParsed <= TIMECYC_LINE_VALUES - 3)
+            {
+                sscanf(pLine,
+                       "%*d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
+                       "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
+                       &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR, &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB, &nSunCoreR, &nSunCoreG,
+                       &nSunCoreB, &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness, &nShadowStrength, &nLightShadowStrength,
+                       &nPoleShadowStrength, &fFarClip, &fFogStart, &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG, &nFluffBotB, &fWaterRed,
+                       &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green, &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red, &fPostFx2Green,
+                       &fPostFx2Blue, &fCloudAlpha, &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+                nAmbR = nLastAmbR;
+                nAmbG = nLastAmbG;
+                nAmbB = nLastAmbB;
+            }
+            else
+            {
+                nLastAmbR = nAmbR;
+                nLastAmbG = nAmbG;
+                nLastAmbB = nAmbB;
+            }
 
             m_nAmbientRed[Weathers][i] = nAmbR;
             m_nAmbientGreen[Weathers][i] = nAmbG;
@@ -1740,8 +1770,8 @@ void CTimeCycle::Initialise(bool bPalFile)
             m_fCloudAlpha[Weathers][i] = fCloudAlpha;
             m_nHighLightMinIntensity[Weathers][i] = nHighLightMinIntensity;
             m_nWaterFogAlpha[Weathers][i] = nWaterFogAlpha;
-            m_nDirectionalMult[Weathers][i] = fDirLightMult;
-            m_nDirectionalMult[Weathers][i] *= 100.0f;
+            // silentpatch: scaled before it's stored, the byte truncated it to 0 or 1 first
+            m_nDirectionalMult[Weathers][i] = fDirLightMult * 100.0f;
         }
     }
 

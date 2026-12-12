@@ -130,6 +130,7 @@ void CWeaponEffects::Render()
                         ScaleX *= Mult;
                         ScaleY *= Mult;
                     }
+                    // silentpatch: sizes scaled to the resolution
                     float SizeMult = 1.8f;
                     rw::SetRenderState(rw::ZWRITEENABLE, false);
                     rw::SetRenderState(rw::ZTESTENABLE, false);
@@ -141,11 +142,11 @@ void CWeaponEffects::Render()
                     float faBorderMult[2] = {0.95f, 1.05f};
                     for (i = 0; i < 2; i++)
                     {
-                        CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * CMaths::Min(28.0f, ScaleX) * faBorderMult[i],
-                                                                  SizeMult * CMaths::Min(20.0f, ScaleY) * faBorderMult[i], 0, 0, 0, 255, 0.01f, 0.0f, 255);
+                        CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)) * faBorderMult[i],
+                                                                  SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)) * faBorderMult[i], 0, 0, 0, 255, 0.01f, 0.0f, 255);
                     }
-                    CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * CMaths::Min(28.0f, ScaleX),
-                                                              SizeMult * CMaths::Min(20.0f, ScaleY), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue, 255, 0.01f,
+                    CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)),
+                                                              SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue, 255, 0.01f,
                                                               0.0f, gCrossHair[C].m_alpha);
 
                     rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCrossHairTexFlight[1]->raster);
@@ -164,11 +165,11 @@ void CWeaponEffects::Render()
                     for (i = 0; i < 2; i++)
                     {
                         CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z,
-                                                                  SizeMult * CMaths::Min(28.0f, ScaleX) * faBorderMult[i], SizeMult * CMaths::Min(20.0f, ScaleY) * faBorderMult[i],
+                                                                  SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)) * faBorderMult[i], SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)) * faBorderMult[i],
                                                                   0, 0, 0, 255, 0.01f, rotate, 255);
                     }
-                    CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z, SizeMult * CMaths::Min(28.0f, ScaleX),
-                                                              SizeMult * CMaths::Min(20.0f, ScaleY), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue,
+                    CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z, SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)),
+                                                              SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue,
                                                               gCrossHair[C].m_alpha, 0.01f, rotate, 255);
                 }
                 rw::SetRenderState(rw::ZWRITEENABLE, true);
@@ -185,16 +186,18 @@ void CWeaponEffects::Render()
                 {
                     gCrossHair[C].m_fScale = CMaths::Min(gCrossHair[C].m_fScale, 1.2f);
                     gCrossHair[C].m_fScale = CMaths::Max(gCrossHair[C].m_fScale, 0.3f);
-                    float fInnerRadius = gCrossHair[C].m_fScale * 5.0f;
-                    float fOuterRadius = gCrossHair[C].m_fScale * 25.0f;
+                    // silentpatch: sizes scaled to the screen height
+                    const float fSizeScale = SCREEN_SCALE_Y(1.0f);
+                    float fInnerRadius = gCrossHair[C].m_fScale * 5.0f * fSizeScale;
+                    float fOuterRadius = gCrossHair[C].m_fScale * 25.0f * fSizeScale;
                     if (ScreenCoords.z < 2.5f)
                         ScreenCoords.z = 2.5f;
                     float fTargetSizeMult = CWorld::Players[C].pPed->GetWeaponRadiusOnScreen();
                     if (fTargetSizeMult > 0.0f)
                     {
                         static float TARGET_AIM_RADIUS_MULT = 30.0f;
-                        fInnerRadius = fTargetSizeMult * TARGET_AIM_RADIUS_MULT;
-                        fOuterRadius = fInnerRadius + gCrossHair[C].m_fScale * 20.0f;
+                        fInnerRadius = fTargetSizeMult * TARGET_AIM_RADIUS_MULT * fSizeScale;
+                        fOuterRadius = fInnerRadius + gCrossHair[C].m_fScale * 20.0f * fSizeScale;
                     }
                     rw::SetRenderState(rw::SRCBLEND, rw::BLENDZERO);
                     rw::SetRenderState(rw::DESTBLEND, rw::BLENDZERO);

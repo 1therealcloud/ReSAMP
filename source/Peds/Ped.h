@@ -377,6 +377,7 @@ public:
     virtual void PreRender();
     virtual void Render();
     rw::Clump* PlaceGoggles();
+    rw::Clump* PlaceWeapon(bool bLeftHand);
     virtual bool SetupLighting();
     virtual void RemoveLighting(bool reset);
     virtual void FlagToDestroyWhenNextProcessed();

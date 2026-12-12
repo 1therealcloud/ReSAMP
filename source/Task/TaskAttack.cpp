@@ -2111,13 +2111,15 @@ void CTaskSimpleUseGun::FireGun(CPed* pPed, bool bLHand)
 
     // sa-mp's shot from the hand that fires
     SetLocalShotHand(bLHand);
+    bool bFired;
     if (m_vecCoords.x != 0.0f && m_vecCoords.y != 0.0f)
-        pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, &m_vecCoords, NULL);
+        bFired = pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, &m_vecCoords, NULL);
     else
-        pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, NULL, NULL);
+        bFired = pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, NULL, NULL);
     SetLocalShotHand(false);
 
-    if (pPed->GetWeapon()->GetWeaponState() != WEAPONSTATE_FIRING)
+    // silentpatch: the last bullet leaves the weapon reloading, so check whether it fired
+    if (!bFired)
         return;
     static uint16 nDuration = 250;
     pPed->DoGunFlash(nDuration, bLHand);

@@ -242,7 +242,8 @@ bool CQuadBike::ProcessAI(uint32& nProcContFlags)
             {
                 float fStickX = pPad->GetSteeringLeftRight() * (1.0f / PAD_STICK_RANGE);
 
-                if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f)
+                // silentpatch: only with steer with mouse on, the camera mouse spun it
+                if (CVehicle::m_bEnableMouseSteering && CMaths::Abs(fStickX) < 0.05f)
                 {
                     fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT));
                 }

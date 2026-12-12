@@ -133,12 +133,6 @@ rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
 
 void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel)
 {
-    // every slot of the model's dirt materials
-    for (int32 i = 0; i < 16; i++)
-    {
-        rw::Material* pMaterial = pModelInfo->GetDirtMaterial(i);
-
-        if (pMaterial)
-            pMaterial->setTexture(ms_aDirtTextures[dirtLevel]);
-    }
+    for (rw::Material* pMaterial : pModelInfo->GetDirtMaterials())
+        pMaterial->setTexture(ms_aDirtTextures[dirtLevel]);
 }

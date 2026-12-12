@@ -332,6 +332,7 @@ public:
     uint8 m_bLightOnFL : 1;
     uint8 m_bLightOnRR : 1;
     uint8 m_bLightOnRL : 1;
+    uint8 m_nPlateDesign; // 0x57d, its own plate's design
 
 protected:
     friend class CNetVehiclePool;     // sa-mp SetVehicleNumberPlate swaps the plate texture
@@ -562,6 +563,8 @@ public:
     uint32 GetPlaneOrdnanceRateOfFire(eOrdnanceType iType);
     CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
     bool CustomCarPlate_TextureCreate(class CVehicleModelInfo* pModelInfo);
+    void CustomCarPlate_BeforeRenderingStart(class CVehicleModelInfo* pModelInfo);
+    void CustomCarPlate_AfterRenderingStop(class CVehicleModelInfo* pModelInfo);
     bool IsPassenger(const CPed* pPed) const;
     bool CanPedLeanOut(CPed* pPed) const;
     bool IsPassenger(int iModelIndex) const;

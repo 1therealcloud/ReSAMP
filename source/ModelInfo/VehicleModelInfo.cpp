@@ -748,6 +748,9 @@ rw::Object* CVehicleModelInfo::CreateInstance()
     {
         ms_compsUsed[0] = -1;
         ms_compsUsed[1] = -1;
+        // silentpatch: the requested extras would carry over to the next vehicle that has some
+        ms_compsToUse[0] = -2;
+        ms_compsToUse[1] = -2;
     }
 
     FORLIST(lnk, pClump->atomics) if (!SetEnvironmentMapAtomicCB(rw::Atomic::fromClump(lnk), (void*)0)) break;
@@ -765,6 +768,9 @@ void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
 
 void CVehicleModelInfo::DeleteRwObject()
 {
+    m_dirtMaterials.clear();
+    m_platebackMaterials.clear();
+
     if (m_pStructure)
     {
         delete m_pStructure;
@@ -863,9 +869,10 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_RealHeli(rw::Atomic* pAtomic,
     rw::Frame* pFrame = pAtomic->getFrame();
     const char* pName = GetFrameNodeName(pFrame);
 
-    if (!strcmp(pName, "moving_rotor"))
+    // silentpatch: the static rotors fade out as the moving ones fade in, so they're sorted with them
+    if (!strcmp(pName, "moving_rotor") || !strcmp(pName, "static_rotor"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderHeliRotorAlphaCB);
-    else if (!strcmp(pName, "moving_rotor2"))
+    else if (!strcmp(pName, "moving_rotor2") || !strcmp(pName, "static_rotor2"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderHeliTailRotorAlphaCB);
     else if (strstr(pName, "_vlo"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB);
@@ -897,6 +904,9 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(rw::Atomic* pAtomi
 
     if (strstr(pName, "_vlo"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
+    // silentpatch: the props fade between their static and blurred atomics
+    else if (strstr(pName, "_prop"))
+        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderPlanePropAlphaCB);
     else
     {
         bool hasAlpha = false;
@@ -1216,7 +1226,10 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
                         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
 
-                        if (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF && pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF && (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
+                        // silentpatch: a trailer's wheels are all rear ones
+                        bool bRearWheel = m_vehicleType == VEHICLE_TYPE_TRAILER ||
+                                          (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF && pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF);
+                        if (bRearWheel && (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
                         {
                             pAtomic = pParentWheelAtomic->clone();
                             rw::Frame* pExtraFrame = rw::Frame::create();
@@ -1249,6 +1262,17 @@ void CVehicleModelInfo::PreprocessHierarchy()
             }
         }
         i++;
+    }
+
+    // silentpatch: the rustler animations' door opens upwards, culled as a left side the hunter's hid its inside
+    if (GetAnimFileIndex() != -1 && GetAnimFileIndex() == CAnimManager::GetAnimationBlockIndex("rustler"))
+    {
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics)
+        {
+            rw::Atomic* pDoorAtomic = rw::Atomic::fromClump(lnk);
+            if (!strncmp(GetFrameNodeName(pDoorAtomic->getFrame()), "door_lf", 7))
+                CVisibilityPlugins::ClearAtomicFlag(pDoorAtomic, VEHICLE_ATOMIC_LEFT);
+        }
     }
 }
 
@@ -1566,6 +1590,13 @@ void CVehicleModelInfo::SetEditableMaterials(rw::Clump* pClump)
     *pData = 0;
 }
 
+void CVehicleModelInfo::SetEditableMaterials(rw::Atomic* pAtomic)
+{
+    MATERIAL_WORD* pData = gStoredMaterials;
+    SetEditableMaterialsCB(pAtomic, &pData);
+    *pData = 0;
+}
+
 void CVehicleModelInfo::ResetEditableMaterials(rw::Clump* pClump)
 {
     MATERIAL_WORD* pData = gStoredMaterials;
@@ -1581,8 +1612,24 @@ void CVehicleModelInfo::ResetEditableMaterials(rw::Clump* pClump)
     }
 }
 
+static void FindDirtMaterials(rw::Atomic* pAtomic, std::vector<rw::Material*>& materials)
+{
+    for (rw::int32 i = 0; i < pAtomic->geometry->matList.numMaterials; i++)
+    {
+        rw::Material* pMaterial = pAtomic->geometry->matList.materials[i];
+        if (pMaterial->texture && !strcmp(pMaterial->texture->name, "vehiclegrunge256"))
+            materials.push_back(pMaterial);
+    }
+}
+
 void CVehicleModelInfo::FindEditableMaterialList()
 {
+    // silentpatch: nothing filled the dirt materials, every car stayed as clean as it loaded
+    m_dirtMaterials.clear();
+    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) FindDirtMaterials(rw::Atomic::fromClump(lnk), m_dirtMaterials);
+    for (int32 i = 0; i < m_pStructure->m_numXtraAtomics; i++)
+        FindDirtMaterials(m_pStructure->m_pXtraAtomic[i], m_dirtMaterials);
+
     m_lastCol[0] = VEHICLE_COLOUR_NONE;
     m_lastCol[1] = VEHICLE_COLOUR_NONE;
     m_lastCol[2] = VEHICLE_COLOUR_NONE;
@@ -1776,6 +1823,19 @@ void CVehicleModelInfo::SetCarCustomPlate()
 
     char plateText[CARPLATE_NUM_CHARS + 1] = "DEFAULT";
     CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_NUM_CHARS);
+
+    // found before SetupClump gives them the design's texture and its name
+    m_platebackMaterials.clear();
+    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics)
+    {
+        rw::Geometry* pGeom = rw::Atomic::fromClump(lnk)->geometry;
+        for (rw::int32 i = 0; i < pGeom->matList.numMaterials; i++)
+        {
+            rw::Material* pPlateback = pGeom->matList.materials[i];
+            if (pPlateback->texture && !_stricmp(pPlateback->texture->name, "carpback"))
+                m_platebackMaterials.push_back(pPlateback);
+        }
+    }
 
     rw::Material* pMaterial = CCustomCarPlateMgr::SetupClump((rw::Clump*)m_pRwObject, plateText, GetCustomCarPlateDesign());
     if (pMaterial)

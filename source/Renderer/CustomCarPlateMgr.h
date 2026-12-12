@@ -32,11 +32,7 @@ private:
 public:
     static bool Initialise();
     static void Shutdown();
-
-private:
     static uint8 GetMapRegionPlateDesign();
-
-public:
     static rw::Material* SetupClump(rw::Clump* pClump, char* pText, uint8 plateDesign);
     static bool SetupClumpAfterVehicleUpgrade(rw::Clump* pClump, rw::Material* pCarPlateMaterial, uint8 plateDesign);
     static rw::Material* SetupMaterialPlateTexture(rw::Material* pMaterial, char* PlateText, uint8 plateDesign);

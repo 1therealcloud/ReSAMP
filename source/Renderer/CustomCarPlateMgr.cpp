@@ -403,7 +403,8 @@ rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plate
         return NULL;
 
     strncpy(pTex->name, PlateText, sizeof(pTex->name));
-    pTex->setFilter(rw::Texture::NEAREST);
+    // silentpatch: filtered, the plate's text shimmered unfiltered
+    pTex->setFilter(rw::Texture::LINEAR);
 
     return pTex;
 }

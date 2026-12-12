@@ -1367,6 +1367,10 @@ rw::Clump* C3dMarkers::LoadMarker(const char* name)
     pAtomic = (rw::Atomic*)pModelInfo->CreateInstance();
     pModelInfo->AddRef();
 
+    // silentpatch: coloured by its material, else the direction arrows came out white until a 3d marker set it on the
+    // geometry they share
+    pAtomic->geometry->flags |= rw::Geometry::MODULATE;
+
     pClump = rw::Clump::create();
 
     pFrame = pAtomic->getFrame();

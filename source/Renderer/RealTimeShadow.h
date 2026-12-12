@@ -21,7 +21,7 @@ public:
     rw::Camera* SetFrustum(float objectRadius);
     rw::Camera* SetLight(rw::Light* light);
     rw::Camera* SetCenter(rw::V3d* center);
-    rw::Camera* Update(rw::Clump* pClump);
+    rw::Camera* Update(rw::Clump* pClump, CPed* pPed);
     rw::Camera* Update(rw::Atomic* pAtomic);
     rw::Raster* ShadowRasterRender(rw::V2d* _vx);
     rw::Raster* GetRwRenderRaster();

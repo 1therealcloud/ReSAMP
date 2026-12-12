@@ -289,7 +289,8 @@ void CPhysical::SetDamagedPieceRecord(float fImpulseMagnitude, CEntity* pEntity,
 {
     if (fImpulseMagnitude > m_fDamageImpulseMagnitude)
     {
-        m_nDamagedPieceType = colPoint.GetPieceTypeA();
+        // silentpatch: the piece of this side of the collision, both cars got the same piece damaged
+        m_nDamagedPieceType = fReverseNormal > 0.0f ? colPoint.GetPieceTypeA() : colPoint.GetPieceTypeB();
         m_fDamageImpulseMagnitude = fImpulseMagnitude;
         CLEAR_REFERENCE(m_pDamageEntity);
         m_pDamageEntity = pEntity;

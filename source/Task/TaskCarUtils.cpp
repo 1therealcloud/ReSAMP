@@ -307,7 +307,9 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle& vehicle, const i
     }
     else
     {
-        if (vehicle.pHandling->AnimGroup == 101 && (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR))
+        // silentpatch: the handling's group counts from ANIM_VEH_STD, so the van's (101) never matched and its rear doors
+        // took the side offset
+        if (vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_VAN && (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR))
             fWideVehicleXBlendOffset = 0.0f;
         else
             fWideVehicleXBlendOffset = vehicle.pHandling->fSeatOffsetDist;

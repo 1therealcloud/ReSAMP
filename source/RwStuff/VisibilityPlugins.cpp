@@ -187,10 +187,7 @@ void CVisibilityPlugins::Shutdown()
 void CVisibilityPlugins::RenderWeaponPedsForPC()
 {
     CLink<CPed*>* pLink = ms_weaponPedsForPC.GetLast()->GetPrevious();
-    int32 boneTag;
     CPed* pPed;
-    rw::Matrix* pNodeMatrix;
-    rw::HAnimHierarchy* pHierarchy;
 
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
@@ -211,47 +208,16 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
         }
 
         pPed->SetupLighting();
-        if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE)
-            boneTag = BONETAG_SPINE1;
-        else
-            boneTag = BONETAG_R_HAND;
-
-        pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
-        pNodeMatrix = &pHierarchy->matrices[pHierarchy->getIndex(boneTag)];
-
-        // the bone can't be 0 here, as it's BONETAG_SPINE1 or BONETAG_R_HAND
-        if (boneTag == 0)
-            pNodeMatrix = pPed->m_pRwObject ? (&(((rw::Clump*)pPed->m_pRwObject)->getFrame())->matrix) : NULL;
-
-        rw::Frame* pWeaponFrame = pPed->m_pWeaponClump->getFrame();
-        rw::Matrix* pWeaponMatrix = (&pWeaponFrame->matrix);
-
-        *pWeaponMatrix = *pNodeMatrix;
-
-        if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE)
-        {
-            static rw::V3d parachuteOffset = {0.1f, -0.15f, 0.0f};
-            pWeaponMatrix->translate(&parachuteOffset, rw::COMBINEPRECONCAT);
-            pWeaponMatrix->rotate(&CPedIK::YaxisIK, 90.0f, rw::COMBINEPRECONCAT);
-        }
 
         pPed->SetGunFlashAlpha(false);
-        pWeaponFrame->updateObjects();
-        pPed->m_pWeaponClump->render();
+        if (pPed->PlaceWeapon(false))
+            pPed->m_pWeaponClump->render();
 
         if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
         {
-            *pWeaponMatrix = pHierarchy->matrices[pHierarchy->getIndex(BONETAG_L_HAND)];
-
-            static rw::V3d axis = {1.0f, 0.0f, 0.0f};
-            pWeaponMatrix->rotate(&axis, 180.0f, rw::COMBINEPRECONCAT);
-
-            static rw::V3d trans = {0.04f, -0.05f, 0.0f};
-            pWeaponMatrix->translate(&trans, rw::COMBINEPRECONCAT);
-
             pPed->SetGunFlashAlpha(true);
-            pWeaponFrame->updateObjects();
-            pPed->m_pWeaponClump->render();
+            if (pPed->PlaceWeapon(true))
+                pPed->m_pWeaponClump->render();
         }
 
         pPed->ResetGunFlashAlpha();
@@ -562,8 +528,8 @@ void CVisibilityPlugins::RenderHeliRotorAlphaCB(rw::Atomic* pAtomic)
         result = rw::sub(*(&pMatrix->pos), *ms_pCameraPosn);
         dotProduct = rw::dot(result, *(&pCarMatrix->at));
 
-        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct * 20.0f))
-            rw::Atomic::defaultRenderCB(pAtomic);
+        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct * 20.0f, RenderBlurredAtomic))
+            RenderBlurredAtomic(pAtomic, 0.0f);
     }
 
     return;
@@ -584,8 +550,8 @@ void CVisibilityPlugins::RenderHeliTailRotorAlphaCB(rw::Atomic* pAtomic)
         result = rw::sub(*(&pMatrix->pos), *ms_pCameraPosn);
         dotProduct = -rw::dot(result, *(&pCarMatrix->right)) - rw::dot(result, *(&pCarMatrix->up));
 
-        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct))
-            rw::Atomic::defaultRenderCB(pAtomic);
+        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct, RenderBlurredAtomic))
+            RenderBlurredAtomic(pAtomic, 0.0f);
     }
 
     return;
@@ -683,6 +649,16 @@ void CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle(rw::Atomic* pAtomic)
 
 void CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(rw::Atomic* pAtomic)
 {
+    RenderBigVehicleAlpha(pAtomic, RenderAtomic);
+}
+
+void CVisibilityPlugins::RenderPlanePropAlphaCB(rw::Atomic* pAtomic)
+{
+    RenderBigVehicleAlpha(pAtomic, RenderBlurredAtomic);
+}
+
+void CVisibilityPlugins::RenderBigVehicleAlpha(rw::Atomic* pAtomic, RenderFunction renderFn)
+{
     if (gVehicleDistanceFromCamera < ms_bigVehicleLod0Dist)
     {
         RenderVehicleCB_ControlRenderMultiPassLOD(pAtomic, gVehicleDistanceFromCamera);
@@ -703,17 +679,15 @@ void CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(rw::Atomic* pAt
 
         if (atomicId & VEHICLE_ATOMIC_ALPHA)
         {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera - 0.0001f))
-                rw::Atomic::defaultRenderCB(pAtomic);
+            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera - 0.0001f, renderFn))
+                renderFn(pAtomic, 0.0f);
         }
         else
         {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct))
-                rw::Atomic::defaultRenderCB(pAtomic);
+            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct, renderFn))
+                renderFn(pAtomic, 0.0f);
         }
     }
-
-    return;
 }
 
 void CVisibilityPlugins::RenderVehicleLoDetailCB_Boat(rw::Atomic* pAtomic)
@@ -922,11 +896,11 @@ void CVisibilityPlugins::InitAlphaEntityList()
     m_alphaReallyDrawLastList.Clear();
 }
 
-bool CVisibilityPlugins::InsertAtomicIntoSortedList(rw::Atomic* pAtomic, float dist)
+bool CVisibilityPlugins::InsertAtomicIntoSortedList(rw::Atomic* pAtomic, float dist, RenderFunction renderFn)
 {
     AlphaObjectInfo info;
     info.pObj = pAtomic;
-    info.RenderFn = RenderAtomic;
+    info.RenderFn = renderFn;
     info.dist = dist;
 
     return m_alphaList.InsertSorted(info) != NULL;
@@ -1013,6 +987,18 @@ void CVisibilityPlugins::RenderClumpBoatAlphaAtomics(rw::Clump* pClump)
 void CVisibilityPlugins::RenderAtomic(void* pObj, float dist)
 {
     rw::Atomic::defaultRenderCB((rw::Atomic*)pObj);
+}
+
+// silentpatch: rotors and props fading between their static and blurred atomics, blended and without the alpha test
+void CVisibilityPlugins::RenderBlurredAtomic(void* pObj, float dist)
+{
+    uint32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+    uint32 vertexAlpha = rw::GetRenderState(rw::VERTEXALPHA);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::Atomic::defaultRenderCB((rw::Atomic*)pObj);
+    rw::SetRenderState(rw::ALPHATESTREF, alphaRef);
+    rw::SetRenderState(rw::VERTEXALPHA, vertexAlpha);
 }
 
 void CVisibilityPlugins::RenderEntity(void* pObj, float dist)

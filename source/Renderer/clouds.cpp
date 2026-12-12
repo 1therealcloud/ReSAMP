@@ -319,6 +319,8 @@ void CClouds::Render()
             TempVertexBuffer.m_3d[1].setY(Coors2.y);
             TempVertexBuffer.m_3d[1].setZ(Coors2.z);
 
+            // silentpatch: still on the star's texture the trail came out black
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
             rw::im3d::Transform(TempVertexBuffer.m_3d, 2, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
             {
                 rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPEPOLYLINE, LTrailIndices, 2);

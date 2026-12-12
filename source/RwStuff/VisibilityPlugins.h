@@ -28,6 +28,7 @@ public:
     static void InitAlphaEntityList();
     static void RenderEntity(void* pObj, float dist);
     static void RenderAtomic(void* pObj, float dist);
+    static void RenderBlurredAtomic(void* pObj, float dist);
     static void RenderAtomicList(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);
     static void RenderAlphaAtomics();
     static void RenderBoatAlphaAtomics();
@@ -38,7 +39,7 @@ public:
     static void RenderReallyDrawLastObjects();
     static void RenderFadingEntities(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);
     static void RenderOrderedList(CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list);
-    static bool InsertAtomicIntoSortedList(rw::Atomic* pAtomic, float dist);
+    static bool InsertAtomicIntoSortedList(rw::Atomic* pAtomic, float dist, RenderFunction renderFn = RenderAtomic);
     static bool InsertAtomicIntoBoatSortedList(rw::Atomic* pAtomic, float dist);
     static bool InsertEntityIntoSortedList(CEntity* pEntity, float dist);
     static bool InsertEntityIntoUnderwaterList(CEntity* pEntity, float dist);
@@ -74,6 +75,8 @@ public:
     static void RenderWheelAtomicCB(rw::Atomic* pAtomic);
     static void RenderHeliRotorAlphaCB(rw::Atomic* pAtomic);
     static void RenderHeliTailRotorAlphaCB(rw::Atomic* pAtomic);
+    static void RenderPlanePropAlphaCB(rw::Atomic* pAtomic);
+    static void RenderBigVehicleAlpha(rw::Atomic* pAtomic, RenderFunction renderFn);
     static void RenderVehicleReallyLowDetailCB_BigVehicle(rw::Atomic* pAtomic);
     static void RenderVehicleLowDetailCB_BigVehicle(rw::Atomic*);
     static void RenderVehicleHiDetailCB_BigVehicle(rw::Atomic* pAtomic);

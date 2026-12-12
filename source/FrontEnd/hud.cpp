@@ -1106,7 +1106,8 @@ void CHud::DrawAfterFade()
 
 void CHud::DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha)
 {
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    // silentpatch: mipmapped, the icons are downscaled a lot
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::MIPLINEAR);
 
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
 

@@ -379,7 +379,7 @@ void CVehicle::SetNumberPlateText(const char* szPlate)
     memcpy(szText + (CARPLATE_NUM_CHARS - len) / 2, szPlate, len);
 
     // as CVehicle::CustomCarPlate_TextureCreate, the vehicle's own plate texture swapped in at render
-    rw::Texture* pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, pModelInfo->GetCustomCarPlateDesign());
+    rw::Texture* pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, m_nPlateDesign);
     if (!pTex)
         return;
     CustomCarPlate_TextureDestroy();

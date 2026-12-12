@@ -1419,15 +1419,9 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                 for (int32 C = 0; C < PointsOnToList; C++)
                                                     pToList[C].z = (-(((pToList[C].x * normal.x) + (pToList[C].y * normal.y)) - NormOffSet) / normal.z);
 
+                                                // silentpatch: full transform, the up axis of tilted objects was ignored
                                                 for (int32 C = 0; C < PointsOnToList; C++)
-                                                {
-                                                    const float TempListX = pToList[C].x;
-                                                    pToList[C].x = ((pToList[C].x * pEntity->GetMatrix().GetRight().x) + (pToList[C].y * pEntity->GetMatrix().GetForward().x)) +
-                                                                   pEntity->GetPosition().x;
-                                                    pToList[C].y = ((TempListX * pEntity->GetMatrix().GetRight().y) + (pToList[C].y * pEntity->GetMatrix().GetForward().y)) +
-                                                                   pEntity->GetPosition().y;
-                                                    pToList[C].z += pEntity->GetPosition().z;
-                                                }
+                                                    pToList[C] = pEntity->GetMatrix() * pToList[C];
 
                                                 *lightingMult = pColData->m_pTriangleArray[Tri].m_nLighting;
 

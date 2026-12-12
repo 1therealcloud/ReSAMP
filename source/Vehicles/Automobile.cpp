@@ -150,7 +150,6 @@ float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
 float fBurstForceMult = 0.03f;
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
-static rw::Texture* pOldMatTexture;
 bool CAutomobile::m_sAllTaxiLights;
 
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
@@ -3213,8 +3212,8 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 float fStickX = pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
                 float fStickY = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
 
-                // the mouse, when it's on for the camera
-                if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f && CMaths::Abs(fStickY) < 0.05f)
+                // the mouse, silentpatch: only with steer with mouse on, the camera mouse spun it
+                if (CVehicle::m_bEnableMouseSteering && CMaths::Abs(fStickX) < 0.05f && CMaths::Abs(fStickY) < 0.05f)
                 {
                     fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT));
                     fStickY = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * CAR_INAIR_MOUSE_MULT));
@@ -4164,8 +4163,8 @@ void CAutomobile::PreRender()
             break;
     }
 
-    // no model has index -2
-    if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && GetModelIndex() != MODEL_RHINO && !m_nVehicleFlags.bIsRCVehicle && GetVehicleAppearance() != APR_HELI)
+    // silentpatch: the rhino has working lights, its exclusion was left over from iii/vc
+    if (GetModelIndex() != MODEL_RCBANDIT && !m_nVehicleFlags.bIsRCVehicle && GetVehicleAppearance() != APR_HELI)
     {
         if (GetModelIndex() == MODEL_COMBINE || GetModelIndex() == MODEL_QUAD)
             DoVehicleLights(GetMatrix(), 0);
@@ -4525,7 +4524,7 @@ void CAutomobile::Render()
 
     rw::SetRenderState(rw::ALPHATESTREF, alphaTestRef);
 
-    if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && GetModelIndex() != MODEL_RHINO && !m_nVehicleFlags.bIsRCVehicle && GetVehicleAppearance() != APR_HELI)
+    if (GetModelIndex() != MODEL_RCBANDIT && !m_nVehicleFlags.bIsRCVehicle && GetVehicleAppearance() != APR_HELI)
     {
         if (m_bLightOnFR)
         {
@@ -4536,28 +4535,6 @@ void CAutomobile::Render()
         {
             DoHeadLightBeam(0, GetMatrix(), false);
         }
-    }
-}
-
-void CAutomobile::CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo)
-{
-    if (pModelInfo->GetCustomPlateMaterial())
-    {
-        rw::Material* pMaterial = pModelInfo->GetCustomPlateMaterial();
-        pOldMatTexture = pMaterial->texture;
-        pOldMatTexture->addRef();
-        pMaterial->setTexture(pCustomPlateTexture);
-    }
-}
-
-void CAutomobile::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo)
-{
-    if (pModelInfo->GetCustomPlateMaterial())
-    {
-        rw::Material* pMaterial = pModelInfo->GetCustomPlateMaterial();
-        pMaterial->setTexture(pOldMatTexture);
-        pOldMatTexture->destroy();
-        pOldMatTexture = NULL;
     }
 }
 
@@ -4953,6 +4930,64 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
+// silentpatch: the static rotor fades into the blurred one as it spins up, the pc only ever showed the static one.
+// fSpeedRatio is 1 at the speed the blur takes over
+void CAutomobile::SetRotorAlpha(int32 nStaticNode, int32 nMovingNode, float fSpeedRatio)
+{
+    float fSpeed = CMaths::Clamp(1.7f * fSpeedRatio, 0.0f, 1.5f);
+    float fMovingSpeed = CMaths::Max(fSpeed - 0.4f, 0.0f);
+    bool bHasMoving = m_aCarNodes[nMovingNode] != NULL;
+
+    rw::Atomic* pAtomic = NULL;
+    if (m_aCarNodes[nStaticNode])
+    {
+        FORLIST(lnk, m_aCarNodes[nStaticNode]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), &pAtomic)) break;
+        if (pAtomic)
+            SetComponentAtomicAlpha(pAtomic, bHasMoving ? (int32)CMaths::Min((1.5f - fSpeed) * 255.0f, 255.0f) : 255);
+    }
+
+    pAtomic = NULL;
+    if (bHasMoving)
+    {
+        FORLIST(lnk, m_aCarNodes[nMovingNode]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), &pAtomic)) break;
+        if (pAtomic)
+            SetComponentAtomicAlpha(pAtomic, (int32)CMaths::Min(fMovingSpeed * 175.0f, 175.0f));
+    }
+}
+
+// silentpatch: hides the wheels the damage manager lost, the front left one was always the one gone instead
+void CAutomobile::LoseMissingWheels(bool bSpawn)
+{
+    // the rear ones take the middle wheel with them
+    static const int32 aWheelNodes[MAX_WHEELS][2] = {
+        {CAR_WHEEL_LF, -1},
+        {CAR_WHEEL_LM, CAR_WHEEL_LR},
+        {CAR_WHEEL_RF, -1},
+        {CAR_WHEEL_RM, CAR_WHEEL_RR},
+    };
+
+    for (int32 nWheel = 0; nWheel < MAX_WHEELS; nWheel++)
+    {
+        if (Damage.GetWheelStatus(nWheel) != DT_WHEEL_MISSING)
+            continue;
+
+        for (int32 nNode : aWheelNodes[nWheel])
+        {
+            if (nNode < 0 || !m_aCarNodes[nNode])
+                continue;
+
+            rw::Atomic* pAtomic = NULL;
+            FORLIST(lnk, m_aCarNodes[nNode]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), &pAtomic)) break;
+            if (!pAtomic)
+                continue;
+
+            if (bSpawn)
+                SpawnFlyingComponent(nNode, CG_WHEEL);
+            pAtomic->setFlags(0);
+        }
+    }
+}
+
 void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
@@ -4982,16 +5017,7 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
-        SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
-
-        rw::Atomic* pCurrentAtomic = NULL;
-        rw::Atomic** ppAtomicData = &pCurrentAtomic;
-
-        FORLIST(lnk, m_aCarNodes[CAR_WHEEL_LF]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-        if (pCurrentAtomic)
-        {
-            pCurrentAtomic->setFlags(0);
-        }
+        LoseMissingWheels(true);
     }
 
     m_nHealth = 0.0f;
@@ -5073,21 +5099,8 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         SetDoorDamage(REAR_LEFT_DOOR, bDontSpawnStuff);
         SetDoorDamage(REAR_RIGHT_DOOR, bDontSpawnStuff);
 
-        if (!bDontSpawnStuff)
-        {
-            SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
-        }
-
-        rw::Atomic* pCurrentAtomic = NULL;
-
         if (!bNoExplosion)
-        {
-            FORLIST(lnk, m_aCarNodes[CAR_WHEEL_LF]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), &pCurrentAtomic)) break;
-            if (pCurrentAtomic)
-            {
-                pCurrentAtomic->setFlags(0);
-            }
-        }
+            LoseMissingWheels(!bDontSpawnStuff);
     }
 
     m_nHealth = 0.0f;
@@ -5233,13 +5246,25 @@ void CAutomobile::Fix()
 
     FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!CVehicleModelInfo::HideAllComponentsAtomicCB(rw::Atomic::fromClump(lnk), (void*)VEHICLE_ATOMIC_DAMAGED)) break;
 
+    // silentpatch: back to the model's frames, zeroing the rotation broke the parts modelled rotated (the bandito's misc ones)
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+    rw::Clump* pModelClump = (rw::Clump*)pModelInfo->GetRwObject();
     for (int32 i = CAR_DOOR_RF; i < MAX_CAR_NODES; i++)
     {
         if (m_aCarNodes[i])
         {
-            CMatrix matrix((&m_aCarNodes[i]->matrix), false);
-            matrix.SetTranslate(matrix.GetTranslate());
-            matrix.UpdateRW();
+            rw::Frame* pModelFrame = pModelClump ? CClumpModelInfo::GetFrameFromId(pModelClump, i) : NULL;
+            if (pModelFrame)
+            {
+                m_aCarNodes[i]->matrix = pModelFrame->matrix;
+                m_aCarNodes[i]->updateObjects();
+            }
+            else
+            {
+                CMatrix matrix((&m_aCarNodes[i]->matrix), false);
+                matrix.SetTranslate(matrix.GetTranslate());
+                matrix.UpdateRW();
+            }
         }
     }
 
@@ -5248,9 +5273,23 @@ void CAutomobile::Fix()
     Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, DT_WHEEL_INTACT);
     Damage.SetWheelStatus(REAR_RIGHT_WHEEL, DT_WHEEL_INTACT);
 
-    for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
+    // silentpatch: the towtruck's hook and the tractor's boot swing on the first panel for good
+    bool bKeepFirstPanel = (GetModelIndex() == MODEL_TOWTRUCK && m_aCarNodes[CAR_MISC_B]) || (GetModelIndex() == MODEL_TRACTOR && m_aCarNodes[CAR_BOOT]);
+    for (int i = bKeepFirstPanel ? 1 : 0; i < NUM_BOUNCING_PANELS; i++)
     {
         BouncingPanels[i].m_nComponentIndex = -1;
+    }
+
+    // silentpatch: showing the intact atomics showed the rhino's hidden middle wheels too
+    if (GetModelIndex() == MODEL_RHINO)
+    {
+        Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+        Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+
+        if (m_aCarNodes[CAR_WHEEL_LM])
+            GetFirstObject(m_aCarNodes[CAR_WHEEL_LM])->flags = 0;
+        if (m_aCarNodes[CAR_WHEEL_RM])
+            GetFirstObject(m_aCarNodes[CAR_WHEEL_RM])->flags = 0;
     }
 }
 
@@ -5904,7 +5943,8 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
     }
     else
     {
-        float fCooling = CMaths::Max(0.25f, 1.0f - m_fGasPedal);
+        // silentpatch: reversing (a negative gas pedal) cooled it faster than idling
+        float fCooling = CMaths::Max(0.25f, 1.0f - CMaths::Max(m_fGasPedal, 0.0f));
         m_fTyreTemp += CTimer::GetTimeStep() * NOS_COOL_RATE * fCooling;
         if (m_fTyreTemp > 1.0f)
             m_fTyreTemp = 1.0f;

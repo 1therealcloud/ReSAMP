@@ -628,7 +628,8 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     {
                         if (m_pTargetVehicle->pDriver)
                         {
-                            if (m_pTargetVehicle->pDriver->IsAlive())
+                            // silentpatch: was inverted, live drivers got the leave and die task
+                            if (!m_pTargetVehicle->pDriver->IsAlive())
                                 m_pTargetVehicle->pDriver->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
                                     new CTaskComplexLeaveCarAndDie(m_pTargetVehicle, CCarEnterExit::ComputeTargetDoorToExit(*m_pTargetVehicle, *m_pTargetVehicle->pDriver), 0),
                                     true);

@@ -325,7 +325,7 @@ void CDamageManager::FuckCarCompletely(bool bKeepWheels)
     int32 i;
 
     if (!bKeepWheels)
-        m_Wheel[CGeneral::GetRandomNumberInRange(0, 3)] = DT_WHEEL_MISSING;
+        m_Wheel[CGeneral::GetRandomNumberInRange(0, MAX_WHEELS)] = DT_WHEEL_MISSING;
 
     for (i = 0; i < MAX_DOORS; i++)
         m_Door[i] = DT_DOOR_MISSING;
@@ -336,8 +336,8 @@ void CDamageManager::FuckCarCompletely(bool bKeepWheels)
         ProgressPanelDamage(REAR_BUMPER);
     }
 
+    // silentpatch: the panels aren't reset, the damaged ones swing after the explosion
     m_Lights = 0;
-    m_Panels = 0;
     m_Engine = DT_ENGINE_MAX;
 }
 

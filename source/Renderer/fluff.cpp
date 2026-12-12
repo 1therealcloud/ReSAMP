@@ -38,6 +38,7 @@ uint8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00
 uint16 TrailIndices[NUM_PLANE_TRAIL_POINTS * 2] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
 
 CEscalator CEscalators::aArray[NUM_ESCALATORS];
+std::vector<CObject*> CEscalators::ms_stepsToRemove;
 CPlaneTrail CPlaneTrails::aArray[NUM_PLANE_TRAILS];
 bool deletingEscalator;
 
@@ -235,15 +236,30 @@ void CEntity::RemoveEscalatorsForEntity()
     {
         if (CEscalators::aArray[C].bUsed && CEscalators::aArray[C].pOwnerEntity == this)
         {
-            CEscalators::aArray[C].SwitchOff();
+            // silentpatch: the owner can go while the world's iterating its lists, the steps are removed on the next update
+            CEscalators::aArray[C].SwitchOff(true);
             CEscalators::aArray[C].bUsed = false;
         }
     }
 }
 
+void CEscalators::RemoveDeferredSteps()
+{
+    for (CObject* pStep : ms_stepsToRemove)
+    {
+        CWorld::Remove(pStep);
+        deletingEscalator = true;
+        delete pStep;
+        deletingEscalator = false;
+    }
+    ms_stepsToRemove.clear();
+}
+
 void CEscalators::Update()
 {
     int32 C;
+
+    RemoveDeferredSteps();
 
     for (C = 0; C < NUM_ESCALATORS; C++)
     {
@@ -254,6 +270,7 @@ void CEscalators::Update()
 
 void CEscalators::Shutdown()
 {
+    RemoveDeferredSteps();
     for (int32 C = 0; C < NUM_ESCALATORS; C++)
     {
         aArray[C].SwitchOff();
@@ -457,13 +474,18 @@ void CEscalator::Update()
     }
 }
 
-void CEscalator::SwitchOff()
+void CEscalator::SwitchOff(bool bDeferRemoval)
 {
     if (bActive)
     {
         for (int32 C = 0; C < NumNormalStepsNeeded + NumBiggerStepsNeeded1 + NumBiggerStepsNeeded2; C++)
         {
-            if (pSteps[C])
+            if (pSteps[C] && bDeferRemoval)
+            {
+                CEscalators::ms_stepsToRemove.push_back(pSteps[C]);
+                pSteps[C] = NULL;
+            }
+            else if (pSteps[C])
             {
                 CWorld::Remove(pSteps[C]);
                 deletingEscalator = true;

@@ -503,6 +503,9 @@ CMatrix& Invert(const CMatrix& m, CMatrix& output)
 CMatrix operator*(const CMatrix& m1, const CMatrix& m2)
 {
     CMatrix mat;
+    // silentpatch: pad1 is the rw matrix's flags, left as whatever was on the stack a product passed on as one (the
+    // hydra's jets) could read as identity
+    mat.pad1 = 0;
     mat.xx = m1.xx * m2.xx + m1.xy * m2.yx + m1.xz * m2.zx;
     mat.yx = m1.yx * m2.xx + m1.yy * m2.yx + m1.yz * m2.zx;
     mat.zx = m1.zx * m2.xx + m1.zy * m2.yx + m1.zz * m2.zx;

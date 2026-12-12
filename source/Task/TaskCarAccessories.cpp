@@ -2343,6 +2343,10 @@ void CTaskComplexCarSlowBeDraggedOut::CreateTaskUtilityLineUpPedWithCar(CPed* pP
 
 void CTaskComplexCarSlowBeDraggedOut::PrepareVehicleForPedExit(CPed* pPed)
 {
+    // silentpatch: a driver leaving a wreck set it back to abandoned and it exploded again
+    if (m_pTargetVehicle->GetStatus() == STATUS_WRECKED)
+        return;
+
     if (m_iTargetDoor == CAR_DOOR_LF)
     {
         // 9 isn't named in the status enum

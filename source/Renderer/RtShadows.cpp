@@ -510,39 +510,13 @@ static void AddPedWeapon(CPed* pPed)
         return;
     if (pPed->m_nPhysicalFlags.bIsInWater && pPed->GetPedIntelligence()->GetTaskSwim())
         return;
-    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->GetRwObject());
-    if (!pHierarchy)
+    if (!pPed->PlaceWeapon(false))
         return;
-
-    bool bParachute = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE;
-    int32 index = pHierarchy->getIndex(bParachute ? BONETAG_SPINE1 : BONETAG_R_HAND);
-    if (index < 0)
-        return;
-    rw::Frame* pFrame = pPed->m_pWeaponClump->getFrame();
-    pFrame->matrix = pHierarchy->matrices[index];
-    if (bParachute)
-    {
-        static const rw::V3d parachuteOffset = {0.1f, -0.15f, 0.0f};
-        pFrame->matrix.translate(&parachuteOffset, rw::COMBINEPRECONCAT);
-        pFrame->matrix.rotate(&CPedIK::YaxisIK, 90.0f, rw::COMBINEPRECONCAT);
-    }
-    pFrame->updateObjects();
     AddWeaponClump(pPed);
 
     // the second pistol in the left hand, rtAddAtomic has taken the first one's matrix
-    if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
-    {
-        index = pHierarchy->getIndex(BONETAG_L_HAND);
-        if (index < 0)
-            return;
-        static const rw::V3d axis = {1.0f, 0.0f, 0.0f};
-        static const rw::V3d trans = {0.04f, -0.05f, 0.0f};
-        pFrame->matrix = pHierarchy->matrices[index];
-        pFrame->matrix.rotate(&axis, 180.0f, rw::COMBINEPRECONCAT);
-        pFrame->matrix.translate(&trans, rw::COMBINEPRECONCAT);
-        pFrame->updateObjects();
+    if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && pPed->PlaceWeapon(true))
         AddWeaponClump(pPed);
-    }
 }
 
 // with its paint, as CVehicle::SetupRender sets it for drawing: the reflections take the materials' colours as it's

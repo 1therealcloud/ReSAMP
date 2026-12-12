@@ -428,8 +428,7 @@ void CPlane::ProcessFlyingCarStuff()
             if (m_aCarNodes[nComp] && nDamageLevel > 0)
             {
                 int nBounceIndex = -1;
-                // original bug: reads past BouncingPanels[2] into ChassisDoor
-                for (int i = 0; i <= NUM_BOUNCING_PANELS; i++)
+                for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
                 {
                     if (BouncingPanels[i].m_nComponentIndex == nComp)
                     {
@@ -815,9 +814,11 @@ static const float RT_HARRIER_LIGHT_RANGE = 22.0f;
 static const float RT_HARRIER_LIGHT_COLOUR[3] = {2.8f, 1.8f, 0.87f};
 static const float RT_HARRIER_LIGHT_IDLE = 0.3f;
 
+// the prop speed the blurred prop takes over at
+static const float PLANE_PROP_BLUR_SPEED = 0.31f;
+
 void CPlane::PreRender()
 {
-    int32 alpha = 255;
     CQuaternion quat;
     CMatrix matrix;
     CVector posn;
@@ -825,8 +826,6 @@ void CPlane::PreRender()
     CVector vecDamageSkewDirn;
     CVector vecDamageSkewPos;
     float fAngle;
-    rw::Atomic* pRotorAtomic = NULL;
-    rw::Atomic** ppAtomicData = &pRotorAtomic;
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
     CColModel& colModel = GetColModel();
 
@@ -1013,22 +1012,14 @@ void CPlane::PreRender()
         if (m_aCarNodes[nCompStatic])
         {
             SetComponentRotation(m_aCarNodes[nCompStatic], ROT_AXIS_Y, (fRotationDirn * m_fPropellerAngle) * 2.0f, true);
-
-            pRotorAtomic = NULL;
-            FORLIST(lnk, m_aCarNodes[nCompStatic]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha);
         }
 
         if (m_aCarNodes[nCompMoving])
         {
             SetComponentRotation(m_aCarNodes[nCompMoving], ROT_AXIS_Y, -fRotationDirn * m_fPropellerAngle, true);
-
-            pRotorAtomic = NULL;
-            FORLIST(lnk, m_aCarNodes[nCompMoving]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, 0);
         }
+
+        SetRotorAlpha(nCompStatic, nCompMoving, m_fEngineSpeed / PLANE_PROP_BLUR_SPEED);
 
         if (nCompStatic != PLANE_STATIC_PROP)
             break;
@@ -1358,6 +1349,10 @@ void CPlane::Fix()
             Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
     }
 
+    // silentpatch: the damaged props kept bouncing after a fix, the vortex's exhaust flap stays
+    for (int i = GetModelIndex() == MODEL_VORTEX ? 1 : 0; i < NUM_BOUNCING_PANELS; i++)
+        BouncingPanels[i].m_nComponentIndex = -1;
+
     m_nVehicleFlags.bIsDamaged = false;
 }
 
@@ -1458,17 +1453,9 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
-        SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
-
-        if (m_aCarNodes[CAR_WHEEL_LF])
-        {
-            rw::Atomic* pCurrentAtomic = NULL;
-            rw::Atomic** ppAtomicData = &pCurrentAtomic;
-
-            FORLIST(lnk, m_aCarNodes[CAR_WHEEL_LF]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
-            if (pCurrentAtomic)
-                pCurrentAtomic->setFlags(0);
-        }
+        // a raised gear reads as four missing wheels
+        if (m_fLGearAngle == 0.0f)
+            LoseMissingWheels(true);
     }
 
     m_nHealth = 0.0f;

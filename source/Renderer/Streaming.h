@@ -9,7 +9,7 @@ class CPtrList;
 // .img files streamed from; was 8, too few for sa-mp's extra images plus player.img
 #define STREAMING_MAX_IMAGES 16
 // entities with an rw object at once, past it the least recently drawn loses its own
-#define MAX_RW_OBJECT_INSTANCES 12000
+#define MAX_RW_OBJECT_INSTANCES 15000 // silentpatch: 12000 -> 15000, the world flickered looking down with a high draw distance
 
 struct CStreamingFile;
 class CStreamingInfo;
