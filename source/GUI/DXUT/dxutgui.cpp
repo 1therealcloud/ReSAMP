@@ -1867,6 +1867,16 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
                         DeleteSelectionText();
                         m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
                     }
+                    else if (AsyncKeyState(VK_CONTROL) < 0)
+                    {
+                        // ctrl+delete: the next word
+                        m_Buffer.GetNextItemPos(m_nCaret, &m_nSelStart);
+                        if (m_nSelStart != m_nCaret)
+                        {
+                            DeleteSelectionText();
+                            m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+                        }
+                    }
                     else
                     {
                         if (m_Buffer.RemoveChar(m_nCaret))
@@ -2004,6 +2014,13 @@ bool CDXUTEditBox::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
         case VK_BACK:
             if (m_nCaret != m_nSelStart)
             {
+                DeleteSelectionText();
+                m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+            }
+            else if (m_nCaret > 0 && AsyncKeyState(VK_CONTROL) < 0)
+            {
+                // ctrl+backspace: the previous word
+                m_Buffer.GetPriorItemPos(m_nCaret, &m_nSelStart);
                 DeleteSelectionText();
                 m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
             }
