@@ -3,6 +3,8 @@
 #include "../Core/dma.h"
 #include "AEAudioChannel.h"
 
+#include <mutex>
+
 // a channel's play time when no track is playing
 #define STREAM_STATUS_STARTING (-1)
 #define STREAM_STATUS_READY (-2) // a stream is prepared (PrepareStream, SetReady)
@@ -46,6 +48,9 @@ class CAEStreamingChannel : public CAEAudioChannel
     // deviation: no InitialiseSilence and its looping silent DirectSound buffer: the mixer's device plays all
     // the time
     float m_fEQScaleFactor;
+    // the game thread's calls against the stream thread's. the stream thread alone changes the streams, and decodes
+    // without it so the game thread isn't held up
+    std::recursive_mutex m_Mutex;
 
 public:
     CAEStreamingChannel(uint16 channelID);

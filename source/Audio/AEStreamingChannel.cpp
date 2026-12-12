@@ -47,6 +47,7 @@ CAEStreamingChannel::~CAEStreamingChannel()
 
 long CAEStreamingChannel::GetLength()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (!m_pCurrentStream)
         return -1;
     return m_pCurrentStream->GetStreamLengthMs();
@@ -54,6 +55,7 @@ long CAEStreamingChannel::GetLength()
 
 long CAEStreamingChannel::UpdatePlayTime()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARTING)
     {
         m_lPlayTime = m_trackStatus;
@@ -97,6 +99,7 @@ long CAEStreamingChannel::UpdatePlayTime()
 // within a second of the last update, the play time moves on by the clock rather than being read again
 long CAEStreamingChannel::GetPlayTime()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_PLAYING)
     {
         if (CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate < 1000)
@@ -108,6 +111,7 @@ long CAEStreamingChannel::GetPlayTime()
 
 int CAEStreamingChannel::GetActiveTrackID()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_pCurrentStream)
         return m_pCurrentStream->GetStreamID();
     return -1;
@@ -115,6 +119,7 @@ int CAEStreamingChannel::GetActiveTrackID()
 
 int CAEStreamingChannel::GetPlayingTrackID()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_pCurrentStream &&
         (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED || m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_STOPPING))
         return m_pCurrentStream->GetStreamID();
@@ -123,6 +128,7 @@ int CAEStreamingChannel::GetPlayingTrackID()
 
 void CAEStreamingChannel::Stop(bool bUpdateState)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, AE_VOLUME_SILENT, 35, true))
         m_pSoundBuffer->Stop();
 
@@ -183,24 +189,27 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, int8 SoundFl
     if (stream == NULL || m_pSoundBuffer == NULL)
         return -1;
 
-    if (bNeedStop)
     {
-        if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED || m_trackStatus == STREAM_STATUS_STARTING)
+        std::lock_guard<std::recursive_mutex> lock(m_Mutex);
+        if (bNeedStop)
         {
-            if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, AE_VOLUME_SILENT, 35, true))
-                m_pSoundBuffer->Stop();
+            if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED || m_trackStatus == STREAM_STATUS_STARTING)
+            {
+                if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, AE_VOLUME_SILENT, 35, true))
+                    m_pSoundBuffer->Stop();
+            }
+            m_trackStatus = STREAM_STATUS_STOPPED;
         }
-        m_trackStatus = STREAM_STATUS_STOPPED;
-    }
 
-    if (m_pCurrentStream)
-    {
-        delete m_pCurrentStream;
-        m_pCurrentStream = NULL;
-    }
-    m_pCurrentStream = stream;
+        if (m_pCurrentStream)
+        {
+            delete m_pCurrentStream;
+            m_pCurrentStream = NULL;
+        }
+        m_pCurrentStream = stream;
 
-    m_bLoopTrack = SoundFlags & STREAM_FLAG_LOOP;
+        m_bLoopTrack = SoundFlags & STREAM_FLAG_LOOP;
+    }
 
     // the whole buffer, decoded into the read buffer and then written under the mixer's lock
     void* pAudio = m_ReadBuffer;
@@ -218,6 +227,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, int8 SoundFl
         m_pSoundBuffer->Write(0, pAudio, dwBytes);
     }
 
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARTING && m_trackStatus != STREAM_STATUS_PAUSED)
         m_trackStatus = STREAM_STATUS_READY;
 
@@ -236,6 +246,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, int8 SoundFl
 
 void CAEStreamingChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_pCurrentStream && m_pSoundBuffer)
     {
         SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
@@ -259,6 +270,7 @@ void CAEStreamingChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqF
 
 int CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* stream)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_pNextStream)
     {
         delete m_pNextStream;
@@ -286,10 +298,12 @@ unsigned long CAEStreamingChannel::FillBuffer(void* pBuf, unsigned long dwSize)
         {
             if (m_pCurrentStream->GetSampleRate() == m_pNextStream->GetSampleRate())
             {
-                if (m_pCurrentStream)
+                {
+                    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
                     delete m_pCurrentStream;
-                m_pCurrentStream = m_pNextStream;
-                m_pNextStream = NULL;
+                    m_pCurrentStream = m_pNextStream;
+                    m_pNextStream = NULL;
+                }
                 read += m_pCurrentStream->FillBuffer(((uint8*)pBuf + read), dwSize - read);
             }
             else
@@ -300,9 +314,13 @@ unsigned long CAEStreamingChannel::FillBuffer(void* pBuf, unsigned long dwSize)
             }
         }
         else
+        {
+            std::lock_guard<std::recursive_mutex> lock(m_Mutex);
             m_trackStatus = STREAM_STATUS_STARVED;
+        }
     }
 
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_pCurrentStream)
         m_lStreamTime = m_pCurrentStream->GetStreamPlayTimeMs();
 
@@ -311,6 +329,7 @@ unsigned long CAEStreamingChannel::FillBuffer(void* pBuf, unsigned long dwSize)
 
 void CAEStreamingChannel::SetBassEQ(int8 mode, float fScalingFactor)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (mode == BASS_EQ_NORMAL)
     {
         if (m_bEQEnabled)
@@ -332,6 +351,7 @@ void CAEStreamingChannel::SetBassEQ(int8 mode, float fScalingFactor)
 
 void CAEStreamingChannel::SetReady()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_trackStatus == STREAM_STATUS_STOPPING)
     {
         AESmoothFadeThread.CancelFade(m_pSoundBuffer);
@@ -345,6 +365,7 @@ void CAEStreamingChannel::SetReady()
 // no test for STREAM_STATUS_PAUSED
 bool CAEStreamingChannel::IsSoundPlaying()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED || m_trackStatus == STREAM_STATUS_STOPPING || m_trackStatus == STREAM_STATUS_STARTING)
         return true;
     return false;
@@ -352,6 +373,7 @@ bool CAEStreamingChannel::IsSoundPlaying()
 
 void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (fScalingFactor == 0.0f)
     {
         if (m_pSoundBuffer && m_trackStatus != STREAM_STATUS_PAUSED && IsBufferPlaying())
@@ -383,6 +405,7 @@ void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
 
 void CAEStreamingChannel::Pause()
 {
+    std::lock_guard<std::recursive_mutex> lock(m_Mutex);
     if (m_pSoundBuffer && IsBufferPlaying())
     {
         if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, AE_VOLUME_SILENT, 35, true))
@@ -394,6 +417,7 @@ void CAEStreamingChannel::Pause()
 void CAEStreamingChannel::Service()
 {
     unsigned long read = 0;
+    std::unique_lock<std::recursive_mutex> lock(m_Mutex);
 
     UpdateStatus();
 
@@ -472,7 +496,9 @@ void CAEStreamingChannel::Service()
         }
         else if (!m_bNeedToFinish)
         {
+            lock.unlock();
             read = FillBuffer(m_pReadBuffer, 0x60000);
+            lock.lock();
             m_lastWrittenSlot = playSlot;
         }
         else

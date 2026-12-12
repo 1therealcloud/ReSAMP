@@ -2,6 +2,7 @@
 
 #include "../Core/dma.h"
 
+#include <atomic>
 #include <mutex>
 #include <thread>
 
@@ -15,21 +16,22 @@ class CAEStreamThread
     CAEStreamingChannel* m_pStreamingChannel;
     CAETrackLoader* m_pTrackLoader;
     bool m_bInitialised;
-    bool m_bActive;
-    bool m_bNeedService;
+    // these are read by the other thread outside the mutex
+    std::atomic<bool> m_bActive;
+    std::atomic<bool> m_bNeedService;
     bool m_bUserTrack;
     bool m_bUserNextTrack;
-    bool m_bInvalidTrack;
-    bool m_bShouldStop;
+    std::atomic<bool> m_bInvalidTrack;
+    std::atomic<bool> m_bShouldStop;
     unsigned int m_trackID;
     unsigned int m_startOffsetMs;
     int m_nextTrackID;
     char m_trackFlags;
-    int m_trackLengthMs;
-    int m_activeTrackID;
-    int m_playingTrackID;
+    std::atomic<int> m_trackLengthMs;
+    std::atomic<int> m_activeTrackID;
+    std::atomic<int> m_playingTrackID;
     std::mutex m_mutex;
-    bool m_bPaused = false;
+    std::atomic<bool> m_bPaused{false};
 
 public:
     CAEStreamThread();
