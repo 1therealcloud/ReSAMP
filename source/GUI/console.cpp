@@ -1,7 +1,6 @@
 // sampfuncs' console on imgui: its window, its commands, its options in console.ini and its log
 #include "console.h"
 
-#include "../Audio/AEAudioEnvironment.h"
 #include "../Audio/AEAudioMixer.h"
 #include "../Audio/AESoundManager.h"
 #include "../Buildings/Building.h"
@@ -1572,14 +1571,6 @@ static void DrawDebug(float k)
         char text[160];
         AEAudioMixer.GetDeviceInfo(text, sizeof(text));
         snprintf(lines[numLines++], sizeof(lines[0]), "device: %s", text);
-        const tAEReverb& reverb = CAEAudioEnvironment::ms_Reverb;
-        if (CWeather::UnderWaterness >= 0.5f)
-            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: underwater");
-        else if (reverb.fGain < 0.001f)
-            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: none");
-        else
-            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: %.0f db, %.2f s, echo: %.0f db, %.0f ms", 20.0f * log10f(reverb.fGain), reverb.fDecayTime,
-                     20.0f * log10f(SDL_max(reverb.fEchoGain, 0.001f)), reverb.fEchoDelay * 1000.0f);
     }
 
     // minecraft's f3 crosshair at half its length: the world's axes from the screen's centre in the camera's orientation,
