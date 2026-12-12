@@ -11,8 +11,6 @@ extern uint64 StartTimeInMilliseconds;
 
 class CAEAudioUtility
 {
-    static float m_sfLogLookup[50][2];
-
 public:
     CAEAudioUtility();
     ~CAEAudioUtility();

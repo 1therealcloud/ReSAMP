@@ -28,8 +28,6 @@ int gScriptBanksLookup[30] = {
     SND_BANK_SCRIPT_RESTAURANT,    SND_BANK_SCRIPT_TEMPEST,
 };
 
-float CAEAudioUtility::m_sfLogLookup[50][2];
-
 // timer state for CAEAudioUtility::GetCurrentTimeInMilliseconds
 uint64 StartTimeInMilliseconds;
 uint64 Frequency;

@@ -610,20 +610,6 @@ bool CAESoundManager::Initialise()
 
 void CAEAudioUtility::StaticInitialise()
 {
-    int16 i;
-
-    m_sfLogLookup[0][0] = 0.0f;
-    m_sfLogLookup[0][1] = AE_VOLUME_SILENT;
-    m_sfLogLookup[1][0] = 0.00001f;
-    m_sfLogLookup[1][1] = AE_VOLUME_SILENT;
-
-    for (i = 2; i < 50; i++)
-    {
-        float fRatio = 10.0f / CMaths::Pow(1.2f, 49 - i);
-        m_sfLogLookup[i][0] = fRatio;
-        m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
-    }
-
     Frequency = SDL_GetPerformanceFrequency();
     StartTimeInMilliseconds = 0;
     StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
