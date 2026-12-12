@@ -110,6 +110,9 @@ bool CPlayerPool::New(uint16 wPlayerID, const char* szPlayerName, bool bIsNPC)
     if (m_pPlayers[wPlayerID])
         Delete(wPlayerID, 0);
     m_pPlayers[wPlayerID] = new CNetPlayerInfo(szPlayerName, bIsNPC);
+    // the id's last player's colour doesn't carry over to a new one the server sends no colour for
+    if (wPlayerID < 1000)
+        s_dwPlayerColors[wPlayerID] = s_dwDefaultPlayerColors[wPlayerID % 100];
     CRemotePlayer* pRemote = m_pPlayers[wPlayerID]->GetRemotePlayer();
     pRemote->SetID(wPlayerID);
     if (bIsNPC)
