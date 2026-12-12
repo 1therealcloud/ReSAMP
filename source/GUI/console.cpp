@@ -45,7 +45,10 @@
 #include "../app/app.h"
 #include "../platform/platform.h"
 #include "DXUT/fontface.h"
+#include "DXUT/dxutgui.h"
+#include "chatwindow.h"
 #include "cmdwindow.h"
+#include "netstats.h"
 
 #include <SDL3/SDL.h>
 #include <condition_variable>
@@ -1464,30 +1467,30 @@ static void DrawDebug(float k)
     // the waits for the gpu aren't the cpu's work
     float cpu = times.update + times.scene + times.ui + times.net + times.present - times.wait;
 #ifdef RW_VULKAN
-    snprintf(lines[numLines++], sizeof(lines[0]), "  cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
+    snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
 #else
     // no timer queries on gles and below gl 3.3
     if (rw::gl3::getGpuTime() >= 0.0f)
-        snprintf(lines[numLines++], sizeof(lines[0]), "  cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
+        snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
     else
-        snprintf(lines[numLines++], sizeof(lines[0]), "  cpu: %s ms", FormatFloat(a, sizeof(a), cpu));
+        snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms", FormatFloat(a, sizeof(a), cpu));
 #endif
     int ram = (int)(GetProcessMemoryUsage() / MB);
 #ifdef RW_VULKAN
     rw::uint64 vramUsed, vramBudget;
     rw::vk::getVideoMemory(&vramUsed, &vramBudget);
-    snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)(vramUsed / MB), (int)(vramBudget / MB));
+    snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)(vramUsed / MB), (int)(vramBudget / MB));
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
-    snprintf(lines[numLines++], sizeof(lines[0]), "  draws: %u, pipeline: %u", frameStats.numDraws, frameStats.numPipelineBinds);
+    snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline: %u", frameStats.numDraws, frameStats.numPipelineBinds);
 #else
     rw::uint64 vramTotal, vramAvailable;
     if (!rw::gl3::getVideoMemory(&vramTotal, &vramAvailable))
-        snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: unknown mb", ram, SDL_GetSystemRAM());
+        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: unknown mb", ram, SDL_GetSystemRAM());
     else if (vramTotal == 0)
-        snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: %d mb free", ram, SDL_GetSystemRAM(), (int)(vramAvailable / MB));
+        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: %d mb free", ram, SDL_GetSystemRAM(), (int)(vramAvailable / MB));
     else
-        snprintf(lines[numLines++], sizeof(lines[0]), "  ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB),
+        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB),
                  (int)(vramTotal / MB));
 #endif
 
@@ -1566,13 +1569,39 @@ static void DrawDebug(float k)
         snprintf(lines[numLines++], sizeof(lines[0]), "audio: sounds %d / %d, playing %d on %d channels", numSounds, MAX_VIRTUAL_SOUNDS, numPlaying, numChannels);
     }
 
-    // where the aim line goes
+    // minecraft's f3 crosshair at half its length: the world's axes from the screen's centre in the camera's orientation,
+    // 5 of its gui pixels long at its automatic gui scale, 4 pixels wide black lines under 2 pixels wide coloured ones. its x, y and z
+    // are east, up and south, those directions keep its colours here
     ImDrawList* drawList = ImGui::GetForegroundDrawList();
-    ImVec2 centre(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f);
-    drawList->AddCircleFilled(centre, 3.0f * k, Argb(0xff000000));
-    drawList->AddCircleFilled(centre, 2.0f * k, Argb(COLOUR_DEBUG));
+    const ImVec2& displaySize = ImGui::GetIO().DisplaySize;
+    ImVec2 centre(SDL_roundf(displaySize.x * 0.5f), SDL_roundf(displaySize.y * 0.5f));
+    float guiScale = SDL_max(SDL_min(SDL_floorf(displaySize.x / 320.0f), SDL_floorf(displaySize.y / 240.0f)), 1.0f);
+    CVector camUp = TheCamera.GetUp();
+    CVector camRight = CrossProduct(camFront, camUp);
+    struct
+    {
+        CVector dir;
+        uint32 colour;
+        float depth;
+    } axes[] = {{CVector(1.0f, 0.0f, 0.0f), 0xffff0000}, {CVector(0.0f, 0.0f, 1.0f), 0xff00ff00}, {CVector(0.0f, -1.0f, 0.0f), 0xff7f7fff}};
+    for (auto& axis : axes)
+        axis.depth = DotProduct(axis.dir, camFront);
+    // the farthest first, the nearer ones cover it
+    std::sort(std::begin(axes), std::end(axes), [](const auto& a, const auto& b) { return a.depth > b.depth; });
+    for (const auto& axis : axes)
+    {
+        ImVec2 end(centre.x + DotProduct(axis.dir, camRight) * 5.0f * guiScale, centre.y - DotProduct(axis.dir, camUp) * 5.0f * guiScale);
+        drawList->AddLine(centre, end, Argb(0xff000000), 4.0f);
+        drawList->AddLine(centre, end, Argb(axis.colour), 2.0f);
+    }
 
-    ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(ImGui::GetIO().DisplaySize.y - 450.0f * k));
+    // under the chat's input box, and the f5 stats then: a title and up to 27 lines in its font from 10 down
+    float top = 0.0f;
+    if (pCmdWindow && pCmdWindow->m_pEditbox)
+        top = (float)(pCmdWindow->m_pEditbox->m_y + pCmdWindow->m_pEditbox->m_height);
+    if (pNetStats && pNetStats->m_bVisible && pChatWindow)
+        top = SDL_max(top, 10.0f + 28.0f * pChatWindow->m_nCharHeight);
+    ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(top + 10.0f * k));
     for (int i = 0; i < numLines; i++)
     {
         DrawOutlinedText(pos, COLOUR_DEBUG, lines[i], k);
