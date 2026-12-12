@@ -86,6 +86,7 @@ class CAESoundBuffer
     uint32 m_nSampleRate;
     bool m_b3D;
     int32 m_nVolume;
+    float m_aPosition[3]; // as last set, openal's
     uint32 m_nSource; // ALuint
     uint32 m_nBuffer; // ALuint
 

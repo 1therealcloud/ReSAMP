@@ -35,6 +35,7 @@ CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampl
     m_nLoopStart = 0;
     m_pData = new uint8[numBytes];
     memset(m_pData, 0, numBytes);
+    memset(m_aPosition, 0, sizeof(m_aPosition));
     memset(m_EQ, 0, sizeof(m_EQ));
     memset(m_EQFilters, 0, sizeof(m_EQFilters));
 }
@@ -194,6 +195,9 @@ void CAESoundBuffer::SetVolume(int32 volume)
         volume = AE_BUFFER_VOLUME_MIN;
     else if (volume > AE_BUFFER_VOLUME_MAX)
         volume = AE_BUFFER_VOLUME_MAX;
+    // optimisation: most channels' volumes stay the same from frame to frame
+    if (volume == m_nVolume)
+        return;
     m_nVolume = volume;
     alSourcef(m_nSource, AL_GAIN, VolumeToGain(volume));
 }
@@ -226,8 +230,12 @@ void CAESoundBuffer::SetCurrentPosition(uint32 offset)
 // openal's listener looks down -z with y up
 void CAESoundBuffer::SetPosition(float x, float y, float z)
 {
-    if (m_b3D)
-        alSource3f(m_nSource, AL_POSITION, x, -z, -y);
+    if (!m_b3D || (m_aPosition[0] == x && m_aPosition[1] == -z && m_aPosition[2] == -y))
+        return;
+    m_aPosition[0] = x;
+    m_aPosition[1] = -z;
+    m_aPosition[2] = -y;
+    alSourcefv(m_nSource, AL_POSITION, m_aPosition);
 }
 
 void CAESoundBuffer::SetRadius(float radius)
