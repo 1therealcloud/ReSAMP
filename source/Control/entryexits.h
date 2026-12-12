@@ -20,6 +20,7 @@ class CVector2D;
 #define ENTRYEXIT_QUADTREE_DEPTH 4
 #define ENTRYEXIT_STACK_SIZE 4
 #define ENTRYEXIT_MAX_VISIBLE_ENTITIES 32
+#define ENTRYEXIT_MAX_FRUSTUM_ENTITIES 512
 #define ENTRYEXIT_VISIBLE_OBJECTS_RANGE 6.0f // GetObjectsInFrustum's far plane for them
 #define ENTRYEXIT_TITLE_LENGTH 8             // Renderer/2DEffect.h defines it too, identically
 // shutTime for an entry exit open all day (with openTime 0), also defined in Renderer/2DEffect.h

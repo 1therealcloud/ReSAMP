@@ -47,11 +47,8 @@ struct EntityInfo
     float dist;
 };
 
-#include "../app/app.h"
-
-// PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
-#define LOD_RENDER_LIST_START 3
-#define LOD_DONT_RENDER_LIST_START 1024
+// the LODs in view, sorted out by ProcessLodRenderLists once the scan is done
+#define MAX_LOD_RENDER_LIST 4000
 // a model fades over a fixed distance
 #define LOD_FADE_LENGTH 20.0f
 // a LOD sector's lower edge in world units
@@ -67,18 +64,17 @@ float CRenderer::ms_fFarClipPlane;
 int32 CRenderer::ms_nNoOfVisibleEntities;
 int32 CRenderer::ms_nNoOfVisibleLods;
 int32 CRenderer::ms_nNoOfInVisibleEntities;
-int32 CRenderer::ms_nNoOfVisibleSuperLods;
 CRenderer::CullStats CRenderer::ms_cullStats;
 CEntity* CRenderer::ms_aVisibleEntityPtrs[MAX_VISIBLE_ENTITY_PTRS];
 CEntity* CRenderer::ms_aVisibleLodPtrs[MAX_VISIBLE_LOD_PTRS];
-CEntity* CRenderer::ms_aVisibleSuperLodPtrs[MAX_VISIBLE_SUPERLOD_PTRS];
 CEntity* CRenderer::ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
 CEntity* CRenderer::m_pFirstPersonVehicle;
 EntityInfo* CRenderer::ms_pLodRenderList;
-EntityInfo* CRenderer::ms_pLodDontRenderList;
 // set when the camera hardly moved since the last ScanWorld, read by nothing here
-static bool gbCameraStill;
 static int32 gStreamingFlags;
+static CEntity** gpEntityListEnd;
+static CPtrList* s_apPtrLists[5];
+static EntityInfo s_aLodRenderList[MAX_LOD_RENDER_LIST];
 bool CRenderer::ms_bRenderOutsideTunnels;
 bool CRenderer::ms_bRenderTunnels;
 float CRenderer::ms_lodDistScale = 1.2f;
@@ -168,9 +164,6 @@ void CRenderer::PreRender()
 
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
         ms_aVisibleEntityPtrs[i]->PreRender();
-
-    for (int32 i = 0; i < ms_nNoOfVisibleSuperLods; i++)
-        ms_aVisibleSuperLodPtrs[i]->PreRender();
 
     for (int32 i = 0; i < ms_nNoOfInVisibleEntities; i++)
         ms_aInVisibleEntityPtrs[i]->PreRender();
@@ -518,8 +511,6 @@ void CVehicle::RemoveLighting(bool reset)
 
 void CRenderer::ScanWorld()
 {
-    static CVector oldCameraPosn;
-    static CVector oldCameraView;
     const rw::V2d* pVw = (&TheCamera.m_pRwCamera->viewWindow);
     float farPlane = ((rw::Camera*)TheCamera)->farPlane;
     rw::V3d frustumPoints[13] = {
@@ -538,16 +529,6 @@ void CRenderer::ScanWorld()
     CVisibilityPlugins::InitAlphaEntityList();
 
     CWorld::AdvanceCurrentScanCode();
-
-    if ((TheCamera.GetPosition() - oldCameraPosn).MagnitudeSqr() < 16.0f &&
-        (float)((TheCamera.m_cameraMatrix.GetForward().x * oldCameraView.x + TheCamera.m_cameraMatrix.GetForward().z * oldCameraView.z) +
-                TheCamera.m_cameraMatrix.GetForward().y * oldCameraView.y) > 0.98f)
-        gbCameraStill = true;
-    else
-        gbCameraStill = false;
-
-    oldCameraPosn = TheCamera.GetPosition();
-    oldCameraView = TheCamera.m_cameraMatrix.GetForward();
 
     frustumPoints[5] = CVector(frustumPoints[1]) * 300.0f / farPlane;
     frustumPoints[6] = CVector(frustumPoints[2]) * 300.0f / farPlane;
@@ -620,15 +601,15 @@ void CRenderer::AddEntityToRenderList(CEntity* pEntity, float dist)
         return;
     }
 
+    // the lists were unbounded, an object heavy server overran them
     if (pEntity->GetNumLodChildren() > 0 && !pEntity->m_nFlags.bUnderwater)
     {
-        ms_aVisibleLodPtrs[ms_nNoOfVisibleLods] = pEntity;
-        ms_nNoOfVisibleLods++;
+        if (ms_nNoOfVisibleLods < MAX_VISIBLE_LOD_PTRS)
+            ms_aVisibleLodPtrs[ms_nNoOfVisibleLods++] = pEntity;
     }
-    else
+    else if (ms_nNoOfVisibleEntities < MAX_VISIBLE_ENTITY_PTRS)
     {
-        ms_aVisibleEntityPtrs[ms_nNoOfVisibleEntities] = pEntity;
-        ms_nNoOfVisibleEntities++;
+        ms_aVisibleEntityPtrs[ms_nNoOfVisibleEntities++] = pEntity;
     }
 }
 
@@ -952,7 +933,7 @@ void CRenderer::ConstructPtrList(int32 BlockX, int32 BlockY)
 
     pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
 
-    CPtrList** ppPtrList = (CPtrList**)PC_Scratch;
+    CPtrList** ppPtrList = s_apPtrLists;
 
     if (BlockX >= 0 && BlockY >= 0 && BlockX < NUM_SECTORS_X && BlockY < NUM_SECTORS_Y)
     {
@@ -999,7 +980,7 @@ void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
 
     ConstructPtrList(BlockX, BlockY);
 
-    CPtrList** ppPtrListArray = (CPtrList**)PC_Scratch;
+    CPtrList** ppPtrListArray = s_apPtrLists;
     while (i--)
     {
         if (*ppPtrListArray != NULL)
@@ -1225,7 +1206,7 @@ void CRenderer::ScanSectorList_ListModels(int32 BlockX, int32 BlockY)
 
     ConstructPtrList(BlockX, BlockY);
 
-    CPtrList** ppPtrListArray = (CPtrList**)PC_Scratch;
+    CPtrList** ppPtrListArray = s_apPtrLists;
 
     while (i--)
     {
@@ -1238,11 +1219,8 @@ void CRenderer::ScanSectorList_ListModels(int32 BlockX, int32 BlockY)
                 if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
                 {
                     pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-                    if (pEntity->IsInCurrentArea())
-                    {
-                        *gpEntityList = pEntity;
-                        gpEntityList++;
-                    }
+                    if (pEntity->IsInCurrentArea() && gpEntityList < gpEntityListEnd)
+                        *gpEntityList++ = pEntity;
                 }
             }
         }
@@ -1257,14 +1235,14 @@ void CRenderer::ScanSectorList_ListModelsVisible(int32 BlockX, int32 BlockY)
 
     ConstructPtrList(BlockX, BlockY);
 
-    CPtrList** ppPtrListArray = (CPtrList**)PC_Scratch;
+    CPtrList** ppPtrListArray = s_apPtrLists;
 
     while (i--)
     {
+        // the pointer only moved past a list that was there, off the map the first NULL list hid the rest
         if (*ppPtrListArray)
         {
             pNode = (*ppPtrListArray)->GetHeadPtr();
-            ppPtrListArray++;
 
             while (pNode)
             {
@@ -1274,18 +1252,16 @@ void CRenderer::ScanSectorList_ListModelsVisible(int32 BlockX, int32 BlockY)
                 if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
                 {
                     pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-                    if (pEntity->IsInCurrentArea() && pEntity->IsVisible())
-                    {
-                        *gpEntityList = pEntity;
-                        gpEntityList++;
-                    }
+                    if (pEntity->IsInCurrentArea() && pEntity->IsVisible() && gpEntityList < gpEntityListEnd)
+                        *gpEntityList++ = pEntity;
                 }
             }
         }
+        ppPtrListArray++;
     }
 }
 
-int32 CRenderer::GetObjectsInFrustum(CEntity** pEntityList, float farPlane, rw::Matrix* pMatrix)
+int32 CRenderer::GetObjectsInFrustum(CEntity** pEntityList, int32 maxNum, float farPlane, rw::Matrix* pMatrix)
 {
     const rw::V2d* pVw = &TheCamera.m_pRwCamera->viewWindow;
     rw::V3d frustumPoints[13] = {
@@ -1328,6 +1304,7 @@ int32 CRenderer::GetObjectsInFrustum(CEntity** pEntityList, float farPlane, rw::
     frustumTri[2].y = WORLD_TO_SECTOR(frustumPoints[2].y);
 
     gpEntityList = pEntityList;
+    gpEntityListEnd = pEntityList + maxNum;
 
     if (pMatrix)
         CWorldScan::ScanWorld(frustumTri, 3, ScanSectorList_ListModels);
@@ -1361,22 +1338,19 @@ bool CRenderer::ShouldModelBeStreamed(CEntity* pEntity, const CVector& posn, flo
 
 EntityInfo* CRenderer::GetLodRenderListBase()
 {
-    return (EntityInfo*)PC_Scratch + LOD_RENDER_LIST_START;
-}
-
-EntityInfo* CRenderer::GetLodDontRenderListBase()
-{
-    return (EntityInfo*)PC_Scratch + LOD_DONT_RENDER_LIST_START;
+    return s_aLodRenderList;
 }
 
 void CRenderer::ResetLodRenderLists()
 {
     ms_pLodRenderList = GetLodRenderListBase();
-    ms_pLodDontRenderList = GetLodDontRenderListBase();
 }
 
 void CRenderer::AddToLodRenderList(CEntity* pEntity, float dist)
 {
+    // on x64 the scratch buffer it shared took about 1000 with no check
+    if (ms_pLodRenderList == s_aLodRenderList + MAX_LOD_RENDER_LIST)
+        return;
     ms_pLodRenderList->pEntity = pEntity;
     ms_pLodRenderList->dist = dist;
     ms_pLodRenderList++;

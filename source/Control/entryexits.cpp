@@ -47,9 +47,6 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
 
-// PC_Scratch
-#include "../app/app.h"
-
 CEntryExit* CEntryExit::ms_spawnPoint;
 CEntity* CEntryExit::ms_pDoor;
 bool CEntryExit::ms_bWarping;
@@ -909,9 +906,9 @@ CEntity* CEntryExitManager::FindNearestDoor(const CEntryExit& entryExit, float r
 
 void CEntryExitManager::SetAreaCodeForVisibleObjects()
 {
-    // 256 bytes into the scratch buffer
-    CEntity** pSprEntities = (CEntity**)&PC_Scratch[64];
-    int32 num = CRenderer::GetObjectsInFrustum(pSprEntities, ENTRYEXIT_VISIBLE_OBJECTS_RANGE, NULL);
+    CEntity* aEntities[ENTRYEXIT_MAX_FRUSTUM_ENTITIES];
+    CEntity** pSprEntities = aEntities;
+    int32 num = CRenderer::GetObjectsInFrustum(pSprEntities, ENTRYEXIT_MAX_FRUSTUM_ENTITIES, ENTRYEXIT_VISIBLE_OBJECTS_RANGE, NULL);
     CEntity* pPlayer = FindPlayerPed();
 
     ms_numVisibleEntities = 0;

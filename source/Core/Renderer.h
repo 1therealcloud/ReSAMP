@@ -9,11 +9,10 @@ class CPhysical;
 class CPtrList;
 struct EntityInfo;
 
-// the render lists' sizes (ms_aVisibleEntityPtrs, ms_aVisibleLodPtrs, ms_aVisibleSuperLodPtrs and
-// ms_aInVisibleEntityPtrs, the off-screen entities whose pre-render effects still run)
-#define MAX_VISIBLE_ENTITY_PTRS 1000
-#define MAX_VISIBLE_LOD_PTRS 1000
-#define MAX_VISIBLE_SUPERLOD_PTRS 50
+// the render lists' sizes (ms_aVisibleEntityPtrs, ms_aVisibleLodPtrs and ms_aInVisibleEntityPtrs, the off-screen
+// entities whose pre-render effects still run)
+#define MAX_VISIBLE_ENTITY_PTRS 4000
+#define MAX_VISIBLE_LOD_PTRS 2000
 #define MAX_INVISIBLE_ENTITY_PTRS 150
 
 class CRenderer
@@ -65,11 +64,9 @@ public:
 protected:
     static int32 ms_nNoOfVisibleEntities;
     static int32 ms_nNoOfVisibleLods;
-    static int32 ms_nNoOfVisibleSuperLods;
     static int32 ms_nNoOfInVisibleEntities;
     static CEntity* ms_aVisibleEntityPtrs[MAX_VISIBLE_ENTITY_PTRS];
     static CEntity* ms_aVisibleLodPtrs[MAX_VISIBLE_LOD_PTRS];
-    static CEntity* ms_aVisibleSuperLodPtrs[MAX_VISIBLE_SUPERLOD_PTRS];
     static CEntity* ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
     static bool m_loadingPriority;
     static CullStats ms_cullStats;
@@ -79,7 +76,6 @@ protected:
     static CEntity* m_pFirstPersonVehicle;
     static float ms_lowLodDistScale;
     static EntityInfo* ms_pLodRenderList;
-    static EntityInfo* ms_pLodDontRenderList;
 
 public:
     static bool IsLoadingPriority()
@@ -109,7 +105,7 @@ public:
     static void RemoveVehiclePedLights(CPhysical* pEntity, bool ResetColours);
     static void RequestObjectsInDirection(const CVector& posn, float heading, int32 flags);
     static void RequestObjectsInFrustum(rw::Matrix* pMatrix, int32 flags);
-    static int32 GetObjectsInFrustum(CEntity** pEntityList, float farPlane, rw::Matrix* pMatrix);
+    static int32 GetObjectsInFrustum(CEntity** pEntityList, int32 maxNum, float farPlane, rw::Matrix* pMatrix);
     enum VisibilityState
     {
         ENTITY_INVISIBLE,
@@ -133,7 +129,6 @@ protected:
     static void ScanSectorList_ListModelsVisible(int32 BlockX, int32 BlockY);
     static void ScanBigBuildingList(int32 BlockX, int32 BlockY);
     static EntityInfo* GetLodRenderListBase();
-    static EntityInfo* GetLodDontRenderListBase();
     static void ResetLodRenderLists();
     static void AddToLodRenderList(CEntity* pEntity, float dist);
     static void ProcessLodRenderLists();
