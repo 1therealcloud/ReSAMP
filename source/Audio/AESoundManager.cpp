@@ -750,10 +750,11 @@ void CAESoundManager::Service()
 
                     AEAudioHardware.PlaySound(m_AudioHardwareHandle, NextPotentialPhysicalSlot, pSoundPlaying->GetSoundID(), pSoundPlaying->m_BankSlotID,
                                               pSoundPlaying->m_nPlayTime,
-                                              (int32)pSoundPlaying->GetFrontEnd() | (pSoundPlaying->GetStartPercentage() * 8) | (pSoundPlaying->GetMusicMastered() * 16) |
-                                                  (pSoundPlaying->GetUnduckable() * 4) | (pSoundPlaying->GetUncompressable() * 2) | (pSoundPlaying->GetRolledOff() * 64) |
-                                                  (pSoundPlaying->GetSmoothDucking() * 128) | (pSoundPlaying->GetForcedFront() * 256) |
-                                                  ((pSoundPlaying->GetFrontEnd() && pSoundPlaying->GetUnpausable()) * 512),
+                                              (int32)pSoundPlaying->GetFrontEnd() | (pSoundPlaying->GetStartPercentage() * AE_CHANNEL_START_PERCENTAGE) |
+                                                  (pSoundPlaying->GetMusicMastered() * AE_CHANNEL_MUSIC_MASTERED) | (pSoundPlaying->GetUnduckable() * AE_CHANNEL_UNDUCKABLE) |
+                                                  (pSoundPlaying->GetUncompressable() * AE_CHANNEL_UNCOMPRESSABLE) | (pSoundPlaying->GetRolledOff() * AE_CHANNEL_ROLLED_OFF) |
+                                                  (pSoundPlaying->GetSmoothDucking() * AE_CHANNEL_SMOOTH_DUCKING) | (pSoundPlaying->GetForcedFront() * AE_CHANNEL_FORCED_FRONT) |
+                                                  ((pSoundPlaying->GetFrontEnd() && pSoundPlaying->GetUnpausable()) * AE_CHANNEL_FRONT_END_UNPAUSABLE),
                                               pSoundPlaying->GetRelativeFrequency());
 
                     AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, NextPotentialPhysicalSlot, pSoundPlaying->GetListenerVolume(), FALSE);

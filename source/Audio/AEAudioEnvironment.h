@@ -33,6 +33,12 @@ enum eReverbEnvironments
     AE_ENVIRONMENT_NOREVERB,
 };
 
+struct tReverbEnvironmentAndDepth
+{
+    int8 Environment;
+    int32 Depth;
+};
+
 class CAEAudioEnvironment
 {
 public:
@@ -43,4 +49,6 @@ public:
     static void GetPositionRelativeToCamera(CVector* pRelativePosition, CPlaceable* pPlaceableObject);
     static float GetDistanceAttenuation(float fDistance);
     static float GetDirectionalMikeAttenuation(const CVector& RelativePosition);
+    // the listener's reverb: its environment and its room level in decibels
+    static void GetReverbEnvironmentAndDepth(int8* pEnvironment, int32* pDepth);
 };

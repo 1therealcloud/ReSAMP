@@ -1,11 +1,14 @@
-// the portable audio output in DirectSound's place: a software mixer on a miniaudio playback device. The channels keep
-// DirectSound's model: each owns a CAESoundBuffer of 16-bit pcm, with a play cursor, volume in hundredths of a decibel,
-// a frequency, a 3D position for panning, looping, play and stop, and the engine refills it as before.
+// the portable audio output in DirectSound's place, on openal soft. The channels keep DirectSound's model: each owns a
+// CAESoundBuffer of 16-bit pcm, with a play cursor, volume in hundredths of a decibel, a frequency, a 3D position,
+// looping, play and stop, and the engine refills it as before.
 //
-// threading: miniaudio's device thread mixes every playing buffer in its callback, under the mixer's mutex. Every
-// CAESoundBuffer method takes the same mutex, so the game, stream and smooth fade threads can call them as they called
-// DirectSound's. The sample data may be written without the mutex only while the buffer isn't playing (SetAudioData's
-// fill); a playing buffer's data goes through Write
+// a buffer is an openal source playing a callback buffer that reads the buffer's memory at its cursor, so the cursor
+// and Write keep DirectSound's meaning: a ring the streaming channel refills behind the cursor, a static sound's loop.
+//
+// threading: openal's mixer thread calls a buffer's callback under the buffer's own lock, the game, stream and smooth
+// fade threads call its methods as they called DirectSound's. No openal call is made under that lock: stopping a source
+// waits for the mixer. The sample data may be written without the lock only while the buffer isn't playing
+// (SetAudioData's fill); a playing buffer's data goes through Write
 #pragma once
 
 #include "../Core/dma.h"
@@ -54,27 +57,29 @@ class CAESoundBuffer
     long m_nRefs;
     uint8* m_pData;
     uint32 m_nBytes;
-    uint32 m_nFrames;
+    uint32 m_nLoopBytes; // the whole frames' bytes
     uint16 m_nChannels;
+    uint32 m_nSampleRate;
     bool m_b3D;
-    uint32 m_nStatus;
     int32 m_nVolume;
-    uint32 m_nFrequency;
-    uint32 m_nFrame;    // the play cursor, in frames
-    double m_fFraction; // the play cursor's fraction of a frame
-    float m_fPosition[3];
-    float m_fGain[2];     // the target gains of the left and right outputs
-    float m_fLastGain[2]; // the gains the last mix ended on, ramped from to avoid clicks
-    bool m_bFirstMix;
+    uint32 m_nSource; // ALuint
+    uint32 m_nBuffer; // ALuint
+
+    // the callback's state
+    std::mutex m_Lock;
+    uint32 m_nCursor;
+    bool m_bLooping;
+    bool m_bEnded; // a sound that isn't looped has been read to its end, the source plays out what it was given
     bool m_bEQEnabled;
     tAEParamEq m_EQ[AE_BUFFER_MAX_EQ_BANDS];
     void* m_pEQFilters[AE_BUFFER_MAX_EQ_BANDS]; // ma_peak2, kept opaque to keep miniaudio.h out of the game's headers
 
     CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D);
     ~CAESoundBuffer();
-    void UpdateGains();
+    bool CreateSource();
     void UpdateEQ();
-    void Mix(float* pOut, uint32 numFrames, uint32 outputRate);
+    int32 Read(void* pOut, int32 numBytes);
+    static int32 Callback(void* pUser, void* pOut, int32 numBytes) noexcept;
 
 public:
     // a silent stopped buffer, or NULL without a mixer
@@ -92,7 +97,7 @@ public:
     {
         return m_pData;
     }
-    // copies to the sample data under the mixer's lock, clipped to the buffer
+    // copies to the sample data under the lock, clipped to the buffer
     void Write(uint32 offset, const void* pSrc, uint32 numBytes);
 
     void Play(bool bLooping);
@@ -106,24 +111,32 @@ public:
     // the source's position relative to the listener, for 3D buffers: x right, y forward, z down
     void SetPosition(float x, float y, float z);
     void SetEQ(bool bEnabled, const tAEParamEq* pBands);
+    // a 3D buffer's send to the reverb, on from the start as EAX's default source room
+    void SetReverbSend(bool bOn);
 };
 
-// the playback device and the buffers it mixes, then its data sources
+// the playback device and the buffers it plays, then its data sources
 class CAEAudioMixer
 {
     friend class CAESoundBuffer;
 
+    struct tSource
+    {
+        void* pDataSource; // ma_data_source
+        uint32 nSource;    // ALuint
+        uint32 nBuffer;    // ALuint
+    };
+
     std::mutex m_Mutex;
     std::vector<CAESoundBuffer*> m_Buffers;
-    std::vector<void*> m_Sources; // ma_data_source
-    void* m_pDevice;              // ma_device
+    std::vector<tSource> m_Sources;
+    void* m_pDevice;  // ALCdevice
+    void* m_pContext; // ALCcontext
     uint32 m_nOutputRate;
-    std::vector<float> m_MixBuffer;
-    bool m_bMuted;
+    uint32 m_nReverbEffect; // ALuint
+    uint32 m_nReverbSlot;   // ALuint
 
 public:
-    // the device's data callback, on miniaudio's thread
-    static void DataCallback(void* pDevice, void* pOutput, const void* pInput, uint32 frameCount);
     CAEAudioMixer();
     ~CAEAudioMixer();
     bool Initialise(uint32 sampleRate);
@@ -136,13 +149,15 @@ public:
     {
         return m_nOutputRate;
     }
-    // a miniaudio data source of f32 stereo at the output rate, read on the device thread under the mixer's lock, so
-    // its read must not block. Returns false without a mixer
+    // a miniaudio data source of f32 stereo at the output rate, read on openal's mixer thread, so its read must not
+    // block. Returns false without a mixer
     bool AddSource(void* pDataSource);
-    // once it returns the device thread no longer reads the source
+    // once it returns the mixer thread no longer reads the source
     void RemoveSource(void* pDataSource);
-    // muted, everything mixes on (buffers play out, sources drain) but the output is silence
+    // muted, everything plays on (buffers play out, sources drain) but the output is silence
     void SetMuted(bool bMuted);
+    // EAX's reverb: one of its environments (eReverbEnvironments' order) at a room level in hundredths of a decibel
+    void SetReverb(int32 environment, int32 room);
 };
 
 extern CAEAudioMixer AEAudioMixer;

@@ -71,6 +71,12 @@ void CAEAudioChannel::SetVolume(float fVolume)
     }
 }
 
+void CAEAudioChannel::UpdateEnvironmentWithSoundType(bool bReverb)
+{
+    if (m_pSoundBuffer)
+        m_pSoundBuffer->SetReverbSend(bReverb);
+}
+
 void CAEAudioChannel::SetPosition(CVector* pPosition)
 {
     if (m_pSoundBuffer)

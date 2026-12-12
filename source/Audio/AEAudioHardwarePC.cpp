@@ -49,6 +49,9 @@ CAEAudioHardware::CAEAudioHardware()
 
     m_bEffectsLoadingDisabled = false;
     m_bInitialised = false;
+    // none yet, the first update sets it
+    m_nReverbEnvironment = -1;
+    m_nReverbDepth = 0;
 }
 
 void CAEAudioHardware::Terminate()
@@ -91,7 +94,7 @@ void CAEAudioHardware::Service()
     // the original commits the 3D listener's deferred settings here: the mixer's positions apply at once
     RescaleChannelVolumes();
 
-    // deviation: no EAX, so no UpdateReverbEnvironment
+    UpdateReverbEnvironment();
 
     for (int i = 1; i < m_nNumAudioChannels; i++)
         m_pPhysicalAudioChannels[i]->SynchPlayback();
@@ -135,7 +138,7 @@ void CAEAudioHardware::PlaySound(int16 ClientHandle, uint16 Channel, uint16 Soun
                     if (StartOffsetMs > SoundLengthMs)
                         StartOffsetMs = SoundLengthMs;
 
-                    // deviation: no EAX, so no UpdateEnvironmentWithSoundType
+                    m_pPhysicalAudioChannels[channel]->UpdateEnvironmentWithSoundType(!(SoundFlags & AE_CHANNEL_FRONT_END_UNPAUSABLE));
                     m_pPhysicalAudioChannels[channel]->Play(StartOffsetMs, SoundFlags, FrequencyFac);
 
                     m_nRequestedChannelSoundFlagsList[ClientHandle + Channel] = SoundFlags;
@@ -353,6 +356,22 @@ void CAEAudioHardware::RescaleChannelVolumes()
         if (m_pPhysicalAudioChannels[Channel])
             m_pPhysicalAudioChannels[Channel]->SetFrequencyScalingFactor(m_fRequestedChannelFrequencyScalingFactors[Channel]);
     }
+}
+
+void CAEAudioHardware::UpdateReverbEnvironment()
+{
+    int8 Environment;
+    int32 Depth;
+
+    CAEAudioEnvironment::GetReverbEnvironmentAndDepth(&Environment, &Depth);
+
+    if (Environment == m_nReverbEnvironment && Depth == m_nReverbDepth)
+        return;
+
+    m_nReverbEnvironment = Environment;
+    m_nReverbDepth = Depth;
+    // the environments are EAX's in its order, no reverb is its room at the minimum room level
+    AEAudioMixer.SetReverb(Environment == AE_ENVIRONMENT_NOREVERB ? AE_ENVIRONMENT_ROOM : Environment, Depth * 100);
 }
 
 float CAEAudioHardware::GetSoundHeadroom(uint16 SoundID, int16 BankSlotID)

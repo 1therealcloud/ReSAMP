@@ -26,8 +26,10 @@ class CVector;
 #define AE_CHANNEL_STREAM 0x20
 #define AE_CHANNEL_ROLLED_OFF 0x40
 #define AE_CHANNEL_SMOOTH_DUCKING 0x80
+#define AE_CHANNEL_FORCED_FRONT 0x100
+#define AE_CHANNEL_FRONT_END_UNPAUSABLE 0x200
 
-// 64 channels, playing through the mixer (AEAudioMixer.h)
+// 64 channels, playing through the mixer (AEAudioMixer.h). EAX's reverb is the mixer's effect slot
 class CAEAudioHardware
 {
 public:
@@ -58,8 +60,9 @@ private:
     int16 m_VirtualChannelSoundLengths[300];
     CAEMP3BankLoader* m_pBankLoader;
     CAETrackLoader* m_pTrackLoader;
-    // deviation: no DirectSound device, speaker config, EAX state, caps or 3D listener: the mixer's device is
-    // AEAudioMixer, and EAX's reverb is dropped
+    // the reverb set last
+    int8 m_nReverbEnvironment;
+    int32 m_nReverbDepth;
     CAEStreamingChannel* m_pStreamingChannel;
     CAEStreamThread m_streamThread;
     CAEAudioChannel* m_pPhysicalAudioChannels[64];
@@ -84,9 +87,6 @@ public:
     void GetChannelPlayTimes(int16 ClientHandle, int16* pPlayTimes);
     void PauseAllSounds();
     void ResumeAllSounds();
-
-private:
-    void InitialiseReverb();
 
 public:
     float GetEffectsMasterScalingFactor();
@@ -119,10 +119,9 @@ public:
     void SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags);
     void DisableBassEq();
     bool IsInitialised();
-    // deviation: no GetEAXState, InitialisePrimaryBuffer, InitialiseEAX or UpdateReverbEnvironment: the mixer's
-    // device is opened in Initialise, and EAX's reverb is dropped
 
 private:
+    void UpdateReverbEnvironment();
     void RescaleChannelVolumes();
     void ApplyChannelPositions();
 };

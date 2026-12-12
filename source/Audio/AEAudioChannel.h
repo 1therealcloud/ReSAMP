@@ -44,7 +44,8 @@ public:
     void SetOriginalFrequency(uint16 frequency);
     virtual void SetFrequencyScalingFactor(float fScalingFactor);
     uint32 GetFlags();
-    // deviation: no EAX, so SetReverbAndDepth and UpdateEnvironmentWithSoundType are gone
+    // whether the sound goes to the reverb, EAX's source room. SetReverbAndDepth's reverb is the mixer's own
+    void UpdateEnvironmentWithSoundType(bool bReverb);
 
 protected:
     void UpdateStatus();
