@@ -130,17 +130,7 @@
 #include <string.h>
 #include <vector>
 
-class CAutomobile;
-class CBoat;
-
-// nothing reads gpCar and gpBoat
-eLevelName CGame::currLevel;
 int32 CGame::currArea = 0;
-char CGame::aDatFile[32];
-extern "C" CAutomobile* gpCar;
-CAutomobile* gpCar = NULL;
-extern "C" CBoat* gpBoat;
-CBoat* gpBoat = NULL;
 int32 gameTxdSlot;
 rw::Matrix* CGame::m_pWorkingMatrix1 = NULL;
 rw::Matrix* CGame::m_pWorkingMatrix2 = NULL;
@@ -190,7 +180,7 @@ void CGame::FinalShutdown()
 
 bool CGame::Initialise(const char* pDatFile)
 {
-    Init1(pDatFile);
+    Init1();
 
     CColAccel::startCache();
 
@@ -199,7 +189,7 @@ bool CGame::Initialise(const char* pDatFile)
 
     CColAccel::endCache();
 
-    Init2(pDatFile);
+    Init2();
 
     CCarMod::Shutdown();
 
@@ -209,7 +199,7 @@ bool CGame::Initialise(const char* pDatFile)
 
     TheCamera.Process();
 
-    Init3(pDatFile);
+    Init3();
 
     return true;
 }
@@ -579,18 +569,15 @@ bool CGame::InitialiseEssentialsAfterRW()
     return true;
 }
 
-bool CGame::Init1(const char* pDatFile)
+bool CGame::Init1()
 {
     CMaths::InitMathsTables();
-
-    strcpy(aDatFile, pDatFile);
 
     CPools::Initialise();
 
     CPlaceable::InitMatrixArray();
 
     CIniFile::LoadIniFile();
-    currLevel = LEVEL_GENERIC;
     currArea = AREA_MAIN_MAP;
 
     gameTxdSlot = CTxdStore::AddTxdSlot("generic");
@@ -677,7 +664,7 @@ bool CGame::InitialiseCoreDataAfterRW()
     return false;
 }
 
-bool CGame::Init2(const char* pDatFile)
+bool CGame::Init2()
 {
     LoadingScreen("Loading the Game", "Add Particles", NULL);
 
@@ -771,7 +758,7 @@ bool CGame::Init2(const char* pDatFile)
     return true;
 }
 
-bool CGame::Init3(const char* pDatFile)
+bool CGame::Init3()
 {
     LoadingScreen("Loading the Game", "Load scene", NULL);
 

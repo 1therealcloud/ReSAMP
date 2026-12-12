@@ -45,9 +45,7 @@ enum eVisibleArea
 class CGame
 {
 public:
-    static eLevelName currLevel;
     static int32 currArea;
-    static char aDatFile[32];
     static rw::Matrix* m_pWorkingMatrix1;
     static rw::Matrix* m_pWorkingMatrix2;
     static bool InitialiseOnceBeforeRW();
@@ -56,9 +54,9 @@ public:
     static bool InitialiseCoreDataAfterRW();
     static void ShutdownRenderWare();
     static void FinalShutdown();
-    static bool Init1(const char* pDatFile);
-    static bool Init2(const char* pDatFile);
-    static bool Init3(const char* pDatFile);
+    static bool Init1();
+    static bool Init2();
+    static bool Init3();
     static bool Initialise(const char* pDatFile);
     static void Process();
     static bool CanSeeOutSideFromCurrArea();

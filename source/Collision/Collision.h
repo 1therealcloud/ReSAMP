@@ -94,7 +94,6 @@ public:
 
 protected:
     static CLinkList<CCollisionData*> ms_colModelCache;
-    static eLevelName ms_collisionInMemory;
 
 public:
     static void Init();

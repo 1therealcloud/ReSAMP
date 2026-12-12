@@ -57,7 +57,6 @@ static bool gbTryDoubleSidedCollision;
 bool gTopSphereCastTest = false;
 int32 gNumEntitiesSetInvisible;
 int32 gNumColCacheEntries;
-eLevelName CCollision::ms_collisionInMemory;
 uint32 CCollision::ms_iProcessLineNumCrossings;
 CColCacheEntry* gpColCache;
 CColCacheEntry* gpColCache2;
@@ -90,7 +89,6 @@ float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
 void CCollision::Init()
 {
     ms_colModelCache.Init(COL_MODEL_CACHE_SIZE);
-    ms_collisionInMemory = LEVEL_GENERIC;
     CColStore::Initialise();
 }
 

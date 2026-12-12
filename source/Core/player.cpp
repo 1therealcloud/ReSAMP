@@ -55,10 +55,6 @@ static CVector NullVec(0.0f, 0.0f, 0.0f);
 // how high above the ground a flying vehicle must be for the player to need a parachute
 static const float PLAYER_GET_PARACHUTE_HEIGHT = 50.0f;
 
-static float OldTargetX[2][5];
-static float OldTargetY[2][5];
-static uint32 OldTime[2][5];
-
 CPlayerInfo::CPlayerInfo()
 {
     m_bParachuteReferenced = false;
@@ -605,7 +601,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
             if (pBike->m_aRatioHistory[0] == BILLS_EXTENSION_LIMIT && pBike->m_aRatioHistory[1] == BILLS_EXTENSION_LIMIT && nBikeFrontWheelCounter == 0)
             {
                 // wheelie
-                if (pBike->m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT || pBike->m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT && pBike->GetDamageImpulseMagnitude() == 0.0f)
+                if ((pBike->m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT || pBike->m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT) && pBike->GetDamageImpulseMagnitude() == 0.0f)
                 {
                     nBikeRearWheelCounter += CTimer::GetTimeElapsedInMilliseconds();
                     fBikeRearWheelDist += pBike->m_fTrueDistanceTravelled;
@@ -639,7 +635,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
             else if (pBike->m_aRatioHistory[2] == BILLS_EXTENSION_LIMIT && pBike->m_aRatioHistory[3] == BILLS_EXTENSION_LIMIT)
             {
                 // stoppie
-                if (pBike->m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT || pBike->m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT && pBike->GetDamageImpulseMagnitude() == 0.0f)
+                if ((pBike->m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT || pBike->m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT) && pBike->GetDamageImpulseMagnitude() == 0.0f)
                 {
                     nBikeFrontWheelCounter += CTimer::GetTimeElapsedInMilliseconds();
                     fBikeFrontWheelDist += pBike->m_fTrueDistanceTravelled;

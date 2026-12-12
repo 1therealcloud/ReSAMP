@@ -641,9 +641,10 @@ void CFire::ProcessFire()
         }
         else
         {
-            int16 Brightness = CGeneral::GetRandomNumber() & 127;
+            // a smooth flicker, a random brightness each frame strobed at a high frame rate
+            float fBrightness = RtShadowsFlicker((uint32)(this - gFireManager.m_Fires)) * 0.25f;
 
-            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, m_vLocation, CVector(0.0f, 0.0f, 0.0f), FIRE_LIGHT_RADIUS, Brightness / 512.0f, Brightness / 512.0f, 0.0f,
+            CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, m_vLocation, CVector(0.0f, 0.0f, 0.0f), FIRE_LIGHT_RADIUS, fBrightness, fBrightness, 0.0f,
                                    CPointLights::FOGEFF_OFF, false, NULL);
         }
     }
@@ -660,11 +661,8 @@ void CFire::ProcessFire()
     }
 }
 
-// GroupCenter gets the weighted positions but is never used
 void CFireManager::Update()
 {
-    CVector vecLocation;
-
     for (int32 i = 0; i < MAX_NUM_FIRES; i++)
     {
         if (m_Fires[i].m_bActive)
@@ -683,8 +681,6 @@ void CFireManager::Update()
 
     while (FiresLeft > 0)
     {
-        CVector GroupCenter;
-        int32 TotalWeight;
         int32 BiggestFire = -1;
         float BiggestStrength = -1.0f;
 
@@ -698,29 +694,25 @@ void CFireManager::Update()
         }
 
         float TotalStrength = 0.0f;
-        GroupCenter = CVector(0.0f, 0.0f, 0.0f);
-        TotalWeight = 0;
 
         for (int32 C = 0; C < MAX_NUM_FIRES; C++)
         {
             if (!bFireUsed[C] && m_Fires[C].m_bActive && (m_Fires[C].m_vLocation - m_Fires[BiggestFire].m_vLocation).Magnitude2D() < FIRE_GROUP_RADIUS)
             {
                 TotalStrength += m_Fires[C].m_Strength;
-                int32 Weight = CMaths::Ceil(m_Fires[C].m_Strength);
-                TotalWeight += Weight;
                 bFireUsed[C] = true;
                 FiresLeft--;
-                GroupCenter += m_Fires[C].m_vLocation * Weight;
             }
         }
 
-        if (TotalStrength > FIRE_GROUP_GLOW_STRENGTH && TotalWeight != 0)
+        if (TotalStrength > FIRE_GROUP_GLOW_STRENGTH)
         {
             static const uint8 R2 = 64;
             static const uint8 G2 = 50;
             static const uint8 B2 = 32;
             float Size = MIN(7.0f, TotalStrength - 6.0f + 3.0f);
-            float Random = CGeneral::GetRandomNumberInRange(0.6f, 1.0f);
+            // smooth, as the fire's light
+            float Random = 0.6f + 0.4f * RtShadowsFlicker(BiggestFire);
             CVector TempCoors = m_Fires[BiggestFire].m_vLocation;
             TempCoors.z += 5.0f;
             // ray traced lights: each fire's light lights the ground
