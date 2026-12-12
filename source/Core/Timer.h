@@ -4,7 +4,7 @@
 
 // the time step is a 50th of a second (20 ms): a speed per step times this is per second
 #define TIMER_STEPS_PER_SECOND 50.0f
-// deviation: the time step of one frame at 30 fps, the rate the game's per-frame logic was tuned at
+// the time step of one frame at 30 fps, the rate the game's per-frame logic was tuned at
 #define TIMER_STEP_AT_30FPS (TIMER_STEPS_PER_SECOND / 30.0f)
 
 class CTimer
@@ -43,7 +43,7 @@ public:
     {
         return ms_fTimeStep;
     }
-    // deviation: whole ms of this frame's step with the fraction carried across frames (set in UpdateVariables), so
+    // whole ms of this frame's step with the fraction carried across frames (set in UpdateVariables), so
     // timers advance at the real rate at any frame rate as at 30 fps
     static uint32 ms_nTimeStepMs;
     static uint32 ms_nTimeStepMsNonClipped;
@@ -51,7 +51,7 @@ public:
     {
         return ms_nTimeStepMs;
     }
-    // deviation: helpers to run per-frame logic at any frame rate as at 30 fps. The ratio of this frame's step to a
+    // helpers to run per-frame logic at any frame rate as at 30 fps. The ratio of this frame's step to a
     // 30 fps frame's (1 at 30 fps): scale per-frame steps by it, and raise per-frame factors to its power
     static float GetTimeStepRatio30()
     {

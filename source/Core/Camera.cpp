@@ -4277,7 +4277,7 @@ void CHandShaker::Process(float degree)
     if (ang.z > 0.0f)
         rDelta.z *= -1.0f;
 
-    // deviation: the push and the movement are scaled by the frame's share of a 30 fps frame (unrounded), and the
+    // the push and the movement are scaled by the frame's share of a 30 fps frame (unrounded), and the
     // twitch is rolled once per 30 Hz tick at its 30 fps odds, so the shake is the same at any frame rate as at 30 fps
     float timeExpiredScale = CTimer::ms_fTimeStepNonClipped / TIMER_STEP_AT_30FPS;
     vel += rDelta * timeExpiredScale;
@@ -6552,7 +6552,7 @@ bool CCamera::CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords)
         CVector d = *pSource - gCamPosCached;
         float len = d.MagnitudeSqr();
 
-        // deviation: the move threshold and the cap are per 30 fps frame, scaled by the step, so the camera zooms
+        // the move threshold and the cap are per 30 fps frame, scaled by the step, so the camera zooms
         // back out at any frame rate as at 30 fps
         float StepRatio = CTimer::GetTimeStepRatio30();
         if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut * StepRatio * StepRatio)
@@ -6687,7 +6687,7 @@ void CCam::Process()
                     vecNewPosEstimate = fTimeScaledLevelSmooth * vecTargetPedPos + (1.0f - fTimeScaledLevelSmooth) * (vecPedPosEst + vecPedPosTrend * CTimer::GetTimeStep());
                     vecNewPosEstimate.z = vecTargetPedPos.z;
 
-                    // deviation: the trend per step (the test above keeps the step at 0.2 or more), where the original's
+                    // the trend per step (the test above keeps the step at 0.2 or more), where the original's
                     // Max(1.0f, step) made it a trend per frame above 50 fps; the same at any frame rate as at 30 fps
                     vecNewTrendEstimate = fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) / CTimer::GetTimeStep() + (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
                     vecNewTrendEstimate.z = 0.0f;
@@ -10693,7 +10693,7 @@ void CCamera::Process()
         FinalUp = CrossProduct(Right, FinalFront);
         FinalUp.Normalise();
 
-        // deviation: scaled by the step, to sway at any frame rate as at 30 fps
+        // scaled by the step, to sway at any frame rate as at 30 fps
         DrunkRotation += 5.0f * CTimer::GetTimeStepRatio30();
     }
 

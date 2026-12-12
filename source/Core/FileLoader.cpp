@@ -3075,7 +3075,7 @@ void CStreaming::Init2()
     ms_numPriorityRequests = 0;
 
     LoadCdDirectory();
-    // deviation: the buffer also fits player.img's largest file, the original sized it by the registered images only
+    // the buffer also fits player.img's largest file, the original sized it by the registered images only
     // and a clothes txd larger than their largest file (stripped gta3.imgs) ran past it
     ms_streamingBufferSize = MAX(ms_streamingBufferSize, (int32)CClothesBuilder::LoadCdDirectory());
 

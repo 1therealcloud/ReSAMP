@@ -26,7 +26,7 @@ public:
     {
         return GetRandomNumber();
     }
-    // deviation: the game expects msvc's 15-bit rand, glibc's goes to 2^31 and overran the ranges
+    // the game expects msvc's 15-bit rand, glibc's goes to 2^31 and overran the ranges
     static constexpr int32 RANDOM_MAX = 0x7fff;
     static int32 GetRandomNumber()
     {

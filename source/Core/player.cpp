@@ -693,7 +693,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     }
 
     // the displayed score catches up with the real one
-    // deviation: one step per 30 Hz tick, to roll at any frame rate as at 30 fps
+    // one step per 30 Hz tick, to roll at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30() && DisplayScore != Score; tick++)
     {
         int32 Diff, AbsDiff, Change;
@@ -839,7 +839,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
         m_bTryingToExitCar = false;
 
     // cars stuck upside down catch fire
-    // deviation: every 32 ticks of 30 Hz, to catch fire at any frame rate as at 30 fps
+    // every 32 ticks of 30 Hz, to catch fire at any frame rate as at 30 fps
     if (CTimer::IsTick30Period(32))
     {
         if (FindPlayerVehicle() && pPed->m_nPedFlags.bInVehicle && FindPlayerVehicle()->GetMatrix().GetUp().z < 0.0f && FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() < 0.05f &&

@@ -180,7 +180,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
         DInput_InitMouseDevice(bExclusive);
     }
 
-    // deviation: sdl doesn't tell a mouse's buttons and axes, it's taken to have three buttons and a wheel
+    // sdl doesn't tell a mouse's buttons and axes, it's taken to have three buttons and a wheel
     if (PSGLOBAL(m_field1c))
     {
         MouseSetUp.m_bMiddleButton = true;
@@ -1583,7 +1583,7 @@ void CPad::Update(int16 PadNum)
 
     field_111[field_116] = GetHorn();
 
-    // deviation: shifted once per 30 Hz tick, so the drunk steering delay lasts as at 30 fps
+    // shifted once per 30 Hz tick, so the drunk steering delay lasts as at 30 fps
     for (uint32 nTick = 0; nTick < CTimer::GetTicks30() && nTick < PAD_DRUNK_BUFFER_SIZE; nTick++)
     {
         for (int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)

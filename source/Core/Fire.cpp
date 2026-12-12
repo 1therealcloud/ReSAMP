@@ -402,7 +402,7 @@ void CCreepingFire::Update()
 {
     int32 X, Y;
 
-    // deviation: a cell per 30 Hz tick, so the grid recovers at any frame rate as at 30 fps
+    // a cell per 30 Hz tick, so the grid recovers at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         uint32 Counter = CTimer::m_FrameCounter30 - tick;
@@ -531,7 +531,7 @@ void CFire::ProcessFire()
         }
     }
 
-    // deviation: rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
+    // rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         if ((CGeneral::GetRandomNumber() & 31) == 0)
@@ -570,7 +570,7 @@ void CFire::ProcessFire()
         }
     }
 
-    // deviation: rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
+    // rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         if (m_nNumGenerationsAllowed > 0 && (CGeneral::GetRandomNumber() & 127) == 0)
@@ -595,7 +595,7 @@ void CFire::ProcessFire()
         }
     }
 
-    // deviation: rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
+    // rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         if (m_Strength <= 2.0f && m_nNumGenerationsAllowed && (CGeneral::GetRandomNumber() & 15) == 0)

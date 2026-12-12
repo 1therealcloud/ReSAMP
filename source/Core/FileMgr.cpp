@@ -82,7 +82,7 @@ int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize
 
 s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString)
 {
-    // deviation: off windows the game's backslashed, any-case names are looked up (GameFOpen)
+    // off windows the game's backslashed, any-case names are looked up (GameFOpen)
     // sa-mp: samp.saa's file first, as its hooked CreateFileA served the game's fopen
     return (s_native)ArchiveFOpen(pFilename, pReadString);
 }
@@ -111,7 +111,7 @@ bool CFileMgr::ReadLine(s_native id, char* pLine, int32 maxLen)
 {
     if (!fgets(pLine, maxLen, (FILE*)id))
         return false;
-    // deviation: crlf ends as lf, as windows' text mode reads it; elsewhere the data's crlf lines kept a cr that
+    // crlf ends as lf, as windows' text mode reads it; elsewhere the data's crlf lines kept a cr that
     // made blank lines count as lines
     size_t length = strlen(pLine);
     if (length >= 2 && pLine[length - 2] == '\r' && pLine[length - 1] == '\n')

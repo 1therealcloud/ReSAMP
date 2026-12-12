@@ -61,7 +61,7 @@ public:
     CEntity* m_LastHSMissileTarget;
     uint32 m_LastHSMissileLOSTime : 31;
     uint32 m_bLastHSMissileLOS : 1;
-    // deviation: the drowning damage's fraction carried between frames, so it is dealt as at 30 fps
+    // the drowning damage's fraction carried between frames, so it is dealt as at 30 fps
     float m_fDrownDamageCarry;
     CPlayerPedData();
     ~CPlayerPedData();

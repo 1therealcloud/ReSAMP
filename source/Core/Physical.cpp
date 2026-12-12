@@ -49,25 +49,25 @@
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
 
-float HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
+static const float HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
 
-float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
+static const float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
 
-float SOFTCOL_DEPTH_MIN = 0.5f;
-float SOFTCOL_DEPTH_MULT = 2.0f;
-float SOFTCOL_SPEED_MULT = 0.95f;
-float SOFTCOL_SPEED_MULT2 = 1.05f;
-float SOFTCOL_CARLINE_SPEED_MULT = 0.4f;
+static const float SOFTCOL_DEPTH_MIN = 0.5f;
+static const float SOFTCOL_DEPTH_MULT = 2.0f;
+static const float SOFTCOL_SPEED_MULT = 0.95f;
+static const float SOFTCOL_SPEED_MULT2 = 1.05f;
+static const float SOFTCOL_CARLINE_SPEED_MULT = 0.4f;
 
-float DAMPING_LIMIT_IN_FRAME = 0.25f;
-float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
+static const float DAMPING_LIMIT_IN_FRAME = 0.25f;
+static const float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
 
-float PHYSICAL_CAR_FRICTION_MULT = 150.0f;
-float PHYSICAL_CARCAR_FRICTION_MULT = 1.0f;
-float PHYSICAL_CAR_FRICTION_SPEED_LIMSQR = 0.02f;
-float PHYSICAL_CAR_FRICTION_TURN_LIMSQR = 0.01f;
+static const float PHYSICAL_CAR_FRICTION_MULT = 150.0f;
+static const float PHYSICAL_CARCAR_FRICTION_MULT = 1.0f;
+static const float PHYSICAL_CAR_FRICTION_SPEED_LIMSQR = 0.02f;
+static const float PHYSICAL_CAR_FRICTION_TURN_LIMSQR = 0.01f;
 
-float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
+static const float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
 static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
 static const float POOL_BALL_CUSHION_ADHESIVE_LIMIT = 10.0f;
@@ -99,7 +99,7 @@ CPhysical::CPhysical()
     m_pMovingListNode = NULL;
     m_nNoOfStaticFrames = 0;
     m_nNoOfCollisionRecords = 0;
-    // deviation: zeroed, the original leaves garbage the player's sprint check reads before any ground hit
+    // zeroed, the original leaves garbage the player's sprint check reads before any ground hit
     m_LastMaterialToHaveBeenStandingOn = 0;
 
     for (loop = 0; loop < PHYSICAL_MAX_COLLISION_RECORDS; loop++)
@@ -707,7 +707,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     else if (fImpulseMagnitude < -DAMPING_LIMIT_IN_FRAME)
         fImpulseMagnitude = -DAMPING_LIMIT_IN_FRAME;
 
-    // deviation: the share taken off per frame, limited as in a 30 fps frame and compounded: per second as at 30 fps
+    // the share taken off per frame, limited as in a 30 fps frame and compounded: per second as at 30 fps
     if (timeStep < TIMER_STEP_AT_30FPS)
     {
         float fShare30 = fDampeningScalar * TIMER_STEP_AT_30FPS;
@@ -1044,8 +1044,9 @@ void CPhysical::ApplyAirResistance()
             (((CVehicle*)this)->GetVehicleType() == VEHICLE_TYPE_CAR || ((CVehicle*)this)->GetVehicleType() == VEHICLE_TYPE_BIKE))
             dragDv *= CVehicle::m_fAirResistanceMult;
 
-        m_vecMoveSpeed *= CMaths::Pow(1.0f - dragDv, CTimer::GetTimeStep());
-        // deviation: the original takes 1% each frame; per second as at 30 fps
+        // a fast enough flung entity took the pow of a negative base, a nan speed
+        m_vecMoveSpeed *= CMaths::Pow(1.0f - CMaths::Min(dragDv, 1.0f), CTimer::GetTimeStep());
+        // the original takes 1% each frame; per second as at 30 fps
         m_vecTurnSpeed *= CMaths::Pow(0.99f, CTimer::GetTimeStepRatio30());
     }
 }
@@ -1503,7 +1504,6 @@ bool CPhysical::ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPo
 
 bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
 {
-    static float PHYSICAL_SHIFT_SPEED_DAMP = 1.5f;
     CColPoint aColPoints[MAX_COLLISION_POINTS];
     int32 count = 4;
     CVector vecShiftIncrement;
@@ -1650,7 +1650,7 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
         CVector vec = GetPosition() + vecShiftIncrement;
         SetPosition(vec);
 
-        if (GetIsTypeVehicle() && PHYSICAL_SHIFT_SPEED_DAMP > 0.0f)
+        if (GetIsTypeVehicle())
         {
             if (vecAveNormal.z < 0.0f)
                 vecAveNormal.z = 0.0f;
@@ -1812,7 +1812,7 @@ void CPhysical::PositionAttachedEntity()
         if (vecDelta.MagnitudeSqr() > 4.0f)
             vecDelta *= 2.0f / vecDelta.Magnitude();
 
-        // deviation: the original divides by at least 1 step, short above 50 fps; the frame's speed as at 30 fps
+        // the original divides by at least 1 step, short above 50 fps; the frame's speed as at 30 fps
         CVector vecNewVel = vecDelta / CTimer::GetTimeStep();
         vecDelta = vecNewVel - m_vecMoveSpeed;
         SetMoveSpeed(vecNewVel);
@@ -2427,7 +2427,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
                 if (pPhysical->GetIsInSafePosition())
                     pPhysical->UnsetIsInSafePosition();
 
-                // deviation: a walking ped's speed is set again each frame, so this push repeats every frame: per
+                // a walking ped's speed is set again each frame, so this push repeats every frame: per
                 // second as at 30 fps
                 vecForceB *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 pPhysical->ApplyForce(vecForceB, vecOffsetB, true);
@@ -2483,7 +2483,7 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
             {
                 if (vecForceA.z < 0.0f)
                     vecForceA.z = 0.0f;
-                // deviation: as the ped's push above, it repeats every frame: per second as at 30 fps
+                // as the ped's push above, it repeats every frame: per second as at 30 fps
                 vecForceA *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 ApplyForce(vecForceA, vecOffsetA, true);
             }
@@ -2883,7 +2883,7 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
 
             if (!pPhysical->m_nPhysicalFlags.bInfiniteMass && !bThisStandingOnPhysical)
             {
-                // deviation: as the ped's push in ApplyCollision: per second as at 30 fps
+                // as the ped's push in ApplyCollision: per second as at 30 fps
                 vecForceB *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 pPhysical->ApplyForce(vecForceB, vecOffsetB, true);
             }
@@ -2936,7 +2936,7 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
             {
                 if (vecForceA.z < 0.0f)
                     vecForceA.z = 0.0f;
-                // deviation: as the ped's push in ApplyCollision: per second as at 30 fps
+                // as the ped's push in ApplyCollision: per second as at 30 fps
                 vecForceA *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 ApplyForce(vecForceA, vecOffsetA, true);
             }

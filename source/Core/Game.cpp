@@ -313,8 +313,8 @@ void CGame::Process()
 
     // sa-mp runs the network in place of Idle's RenderScene call, not while the menu is up, so the server
     // sees a paused player
-    // deviation: here, before the render list is built, so entities the server deletes are not left in it
-    // deviation: a faded out screen still runs it
+    // here, before the render list is built, so entities the server deletes are not left in it
+    // a faded out screen still runs it
     if (!FrontEndMenuManager.m_field5c)
         NetGameProcess();
 
@@ -348,7 +348,7 @@ void CGame::DrasticTidyUpMemory(bool bWait)
 {
     if (0)
         TidyUpMemory(false, false);
-    // deviation: the original also frees its pooled d3d9 textures and index buffers here; gl3 has no such pools
+    // the original also frees its pooled d3d9 textures and index buffers here; gl3 has no such pools
 }
 
 void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
@@ -558,7 +558,7 @@ bool CGame::InitialiseRenderWare()
     m_pWorkingMatrix1 = rw::Matrix::create();
     m_pWorkingMatrix2 = rw::Matrix::create();
 
-    // deviation: gl3 loses no device, so the original's d3d9 restore callback (which reinits the real time shadows,
+    // gl3 loses no device, so the original's d3d9 restore callback (which reinits the real time shadows,
     // the mirrors and sa-mp's device objects) has nothing to chain to
 
     return true;

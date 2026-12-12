@@ -249,7 +249,7 @@ void Terminate3D(void* param)
 {
     CGame::ShutdownRenderWare();
 
-    // deviation: no gamma ramp restore, brightness is a curve over the frame and the desktop's ramp is never changed
+    // no gamma ramp restore, brightness is a curve over the frame and the desktop's ramp is never changed
     RsRwTerminate();
 }
 
@@ -553,7 +553,7 @@ void DoFade()
 
 void Idle(void* param)
 {
-    // deviation: no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
+    // no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
 
     uint64 frameStart = SDL_GetTicksNS();
 
