@@ -1216,6 +1216,13 @@ void NetGameStartup()
     bNetStartupDone = true;
     NetLaunchArgs args;
     ReadCommandLine(args);
+    // sa-mp's CGame::SetMaxStats: the vehicle and weapon skill cheats, then the stats stay locked
+    static const uint16 aVehicleStats[] = {160, 223, 229, 230};
+    for (uint16 stat : aVehicleStats)
+        CStats::SetStatValue(stat, 1000.0f);
+    for (uint16 stat = WEAPONTYPE_PISTOL_SKILL; stat <= WEAPONTYPE_SNIPERRIFLE_SKILL; stat++)
+        CStats::SetStatValue(stat, 1000.0f);
+    s_bStatsLocked = true;
     if (!IsNetworkLaunch(args))
     {
         OfflineStartup();
@@ -1227,13 +1234,6 @@ void NetGameStartup()
     pScoreBoard->m_pClickProc = GuiClickPlayer;
     pScoreBoard->m_pUpdateProc = GuiScoreBoardUpdate;
     pTextDrawSelection->SetClickHandler(GuiClickTextDraw);
-    // sa-mp's CGame::SetMaxStats: the vehicle and weapon skill cheats, then the stats stay locked
-    static const uint16 aVehicleStats[] = {160, 223, 229, 230};
-    for (uint16 stat : aVehicleStats)
-        CStats::SetStatValue(stat, 1000.0f);
-    for (uint16 stat = WEAPONTYPE_PISTOL_SKILL; stat <= WEAPONTYPE_SNIPERRIFLE_SKILL; stat++)
-        CStats::SetStatValue(stat, 1000.0f);
-    s_bStatsLocked = true;
     pNetGame = new CNetGame(args.szHost, args.iPort, args.szName, args.szPass);
 }
 
