@@ -552,6 +552,9 @@ static const float UNDERWATER_GAIN = 0.7f;
 static const float UNDERWATER_GAIN_HF = 0.05f;
 // the air takes the highs of far sounds, a share a metre
 static const float AIR_ABSORPTION_GAIN_HF = 0.99f;
+// a far sound's heard late, as the light's quicker
+static const float SPEED_OF_SOUND = 343.0f;
+static const float SOUND_DELAY_MAX_DISTANCE = 350.0f;
 // a car's, a ped's or a heli's sound as big as it, a big object's no bigger than this
 static const float SOUND_MAX_RADIUS = 8.0f;
 
@@ -678,6 +681,14 @@ void CAESoundManager::Service()
     AEAudioHardware.GetVirtualChannelSoundLengths(m_VirtualChannelSoundLengths);
     AEAudioHardware.GetVirtualChannelSoundLoopStartTimes(m_VirtualChannelSoundLoopStartTimes);
 
+    // a loop's not delayed, the one it replaces stops at once and there'd be a gap
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    {
+        if (m_anStartDelay[i] > 0 && m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() &&
+            m_VirtualChannelSoundLoopStartTimes[i] != -1)
+            m_anStartDelay[i] = 0;
+    }
+
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetStartPercentage())
@@ -705,7 +716,8 @@ void CAESoundManager::Service()
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
+        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 &&
+            m_anStartDelay[i] <= 0)
         {
             if ((CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) && !m_VirtuallyPlayingSoundList[i].GetUnpausable())
             {
@@ -728,7 +740,7 @@ void CAESoundManager::Service()
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
+        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 && m_anStartDelay[i] <= 0)
         {
             if (m_VirtuallyPlayingSoundList[i].GetPlayTime() == -1)
             {
@@ -768,7 +780,7 @@ void CAESoundManager::Service()
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && !(m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying() && m_VirtuallyPlayingSoundList[i].GetUncancellable()) &&
-            m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
+            m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 && m_anStartDelay[i] <= 0)
         {
             ContenderSoundVolume = m_VirtuallyPlayingSoundList[i].GetListenerVolume();
             ContenderPlayPhysically = m_VirtuallyPlayingSoundList[i].GetPlayPhysically();
@@ -930,6 +942,9 @@ void CAESoundManager::Service()
             m_VirtuallyPlayingSoundList[i].SetAudioHardwareAware(TRUE);
             nFrameDelay = m_VirtuallyPlayingSoundList[i].GetFrameDelay();
 
+            if (m_anStartDelay[i] > 0 && (!(CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) || m_VirtuallyPlayingSoundList[i].GetUnpausable()))
+                m_anStartDelay[i] -= TimeElapsed;
+
             if (nFrameDelay > 0)
             {
                 if (!(CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) || m_VirtuallyPlayingSoundList[i].GetUnpausable())
@@ -953,6 +968,12 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
             pRequestedSound->UnregisterWithPhysicalEntity();
             m_VirtuallyPlayingSoundList[i].NewVPSLentry();
             m_afOcclusion[i] = m_afOcclusionTarget[i] = -1.0f;
+            m_anStartDelay[i] = 0;
+            if (!m_VirtuallyPlayingSoundList[i].GetFrontEnd())
+            {
+                float distance = (*m_VirtuallyPlayingSoundList[i].GetpPosition() - TheCamera.GetPosition()).Magnitude();
+                m_anStartDelay[i] = (int16)(CMaths::Min(distance, SOUND_DELAY_MAX_DISTANCE) * 1000.0f / SPEED_OF_SOUND);
+            }
 
             AEAudioHardware.RequestVirtualChannelSoundInfo(i, m_VirtuallyPlayingSoundList[i].GetSoundID(), m_VirtuallyPlayingSoundList[i].GetBankSlotID());
 
