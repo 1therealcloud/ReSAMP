@@ -107,19 +107,23 @@ void CAEStreamThread::MainLoop(void* pData)
             if (now - lastTime < 5)
                 SDL_Delay(5 - (now - lastTime));
         }
-        else if (wasForeground)
+        else
         {
-            if (_this->m_pStreamingChannel->IsBufferPlaying())
+            if (wasForeground)
             {
-                _this->m_pStreamingChannel->Pause();
-                wasPlaying = true;
+                if (_this->m_pStreamingChannel->IsBufferPlaying())
+                {
+                    _this->m_pStreamingChannel->Pause();
+                    wasPlaying = true;
+                }
+                else
+                    wasPlaying = false;
             }
-            else
-                wasPlaying = false;
+            SDL_Delay(100);
         }
 
+        // optimisation: in the foreground only the pass's own 5 ms, a new track starts without waiting 100 more
         wasForeground = Foreground;
-        SDL_Delay(100);
     }
 }
 
