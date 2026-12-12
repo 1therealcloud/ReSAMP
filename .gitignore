@@ -3,3 +3,4 @@
 *.vcxproj.user
 .claude/
 CMakeUserPresets.json
+docs/todo.md
