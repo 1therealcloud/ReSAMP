@@ -12,7 +12,7 @@ class CAEStaticChannel : public CAEAudioChannel
 public:
     CAEStaticChannel(uint16 channelID, bool bHardwareMixing, uint32 frequency, uint16 bitsPerSample);
     virtual ~CAEStaticChannel();
-    bool SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint16 SampleRate);
+    bool SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint32 SampleRate);
     virtual void Service();
     virtual bool IsSoundPlaying();
     virtual long int GetPlayTime();

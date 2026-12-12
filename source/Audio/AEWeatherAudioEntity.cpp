@@ -56,7 +56,8 @@ void CAEWeatherAudioEntity::Service()
     CVector vRainDropPosition;
     CAESound newSound;
 
-    if (CGame::currArea == AREA_MAIN_MAP)
+    // the update stops them at once while the server mutes outdoor ambience
+    if (CGame::currArea == AREA_MAIN_MAP && !NetHook_OutdoorAmbienceDisabled())
     {
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_WEATHER_SOUND_CITY_NOISE, this))
         {
@@ -222,7 +223,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
     if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_THUNDER_NEAR)
     {
         fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_THUNDER] + CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
-        FadeInMs = (1 - CWeather::LightningDuration / 20) * 500 + 100;
+        FadeInMs = (uint32)((1.0f - CWeather::LightningDuration / 20.0f) * 500.0f) + 100;
 
         if ((uint32)PlayTime <= FadeInMs)
             pSound->SetEmittedVolume(fEventVolume + CMaths::Log10((float)PlayTime / FadeInMs) * 20.0f);
@@ -307,7 +308,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 
                     if (fRelativeVelocity > 0.35f)
                     {
-                        float fVelocityScalingFactor = (fRelativeVelocity - 0.35f) / (1.3f - 0.35f);
+                        float fVelocityScalingFactor = MIN((fRelativeVelocity - 0.35f) / (1.3f - 0.35f), 1.0f);
                         CVector vRelativeDistance = vCentre + vLeftStartOffset - CamColPoint.GetPosition();
                         float fDistanceScalingFactor = 1.0f - vRelativeDistance.Magnitude() / 6.0f;
                         fCityNoiseVolumeBoost = CMaths::Log10(fDistanceScalingFactor * fVelocityScalingFactor) * 20.0f + 30.0f;
@@ -356,8 +357,8 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 
                     if (fRelativeVelocity > 0.35f)
                     {
-                        float fVelocityScalingFactor = (fRelativeVelocity - 0.35f) / (1.3f - 0.35f);
-                        CVector vRelativeDistance = vCentre + vLeftStartOffset - CamColPoint.GetPosition();
+                        float fVelocityScalingFactor = MIN((fRelativeVelocity - 0.35f) / (1.3f - 0.35f), 1.0f);
+                        CVector vRelativeDistance = vCentre + vRightStartOffset - CamColPoint.GetPosition();
                         float fDistanceScalingFactor = 1.0f - vRelativeDistance.Magnitude() / 6.0f;
                         fCityNoiseVolumeBoost = CMaths::Log10(fDistanceScalingFactor * fVelocityScalingFactor) * 20.0f + 30.0f;
                         fCityNoiseFrequencyScaling = (fVelocityScalingFactor * 1.75f) + 1.75f;

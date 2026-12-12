@@ -1104,6 +1104,10 @@ void CAEPedAudioEntity::TurnOnJetPack()
     ScratchSound.SetRelativeFrequency(1.0f);
     ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
     m_pJetPackRoarSound = AESoundManager.RequestNewSound(&ScratchSound);
+
+    // the update needs all three, try again next frame
+    if (!m_pJetPackThrustSound || !m_pJetPackGasSound || !m_pJetPackRoarSound)
+        TurnOffJetPack();
 }
 
 void CAEPedAudioEntity::TurnOffJetPack()

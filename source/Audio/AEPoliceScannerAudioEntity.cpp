@@ -253,6 +253,9 @@ void CAEPoliceScannerAudioEntity::PlayLoadedDialogue()
             s_SlotState[i] = AE_PS_SLOT_PLAYING;
             s_nScannerPlaybackState = AE_PS_PLAYING;
         }
+        // no free sound, nothing would ever call back
+        else
+            FinishedPlayingScannerDialogue();
     }
     else
     {
@@ -418,7 +421,7 @@ void CAEPoliceScannerAudioEntity::ReportCrime(int CrimeType, const CVector& vPos
         return;
 
     CrimeSlots[AE_PS_INSTRUCTION_SLOT].BankID = SND_BANK_SCRIPT_SCANNER_INSTRUCTIONS;
-    CrimeSlots[AE_PS_INSTRUCTION_SLOT].SoundID = gnCrimeInstructions[CAEAudioUtility::GetRandomNumberInRange(0, 3)];
+    CrimeSlots[AE_PS_INSTRUCTION_SLOT].SoundID = gnCrimeInstructions[CAEAudioUtility::GetRandomNumberInRange(0, 2)];
     CrimeSlots[AE_PS_NUMBER_SLOT].BankID = SND_BANK_SCRIPT_SCANNER_NUMBERS;
     CrimeSlots[AE_PS_NUMBER_SLOT].SoundID = gnCrimeNumberLookup[CrimeType];
 
@@ -488,7 +491,7 @@ void CAEPoliceScannerAudioEntity::ReportCrime(int CrimeType, const CVector& vPos
                     else
                         LastSeenSlots[1].SoundID = SND_SCRIPT_SCANNER_INSTRUCTIONS_IN_A_;
 
-                    if (gbColouredVehicleTypeLookup[PlayerVehicleType] && VehicleColour > 0 && VehicleColour < 127 && gnPlayerVehicleColourLookup[VehicleColour] >= 0)
+                    if (gbColouredVehicleTypeLookup[PlayerVehicleType] && VehicleColour >= 0 && VehicleColour < 127 && gnPlayerVehicleColourLookup[VehicleColour] >= 0)
                     {
                         LastSeenSlots[3].BankID = SND_BANK_SCRIPT_SCANNER_COLOURS;
                         LastSeenSlots[3].SoundID = gnPlayerVehicleColourLookup[VehicleColour];

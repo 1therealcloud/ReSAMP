@@ -714,49 +714,50 @@ bool SurfaceInfos_c::CanClimb(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].canClimb;
 }
 
+// the audio-only surfaces (bmx, pool ball...) are past the table
 bool SurfaceInfos_c::IsAudioConcrete(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioConcrete;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioConcrete;
 }
 
 bool SurfaceInfos_c::IsAudioGrass(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioGrass;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioGrass;
 }
 
 bool SurfaceInfos_c::IsAudioSand(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioSand;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioSand;
 }
 
 bool SurfaceInfos_c::IsAudioGravel(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioGravel;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioGravel;
 }
 
 bool SurfaceInfos_c::IsAudioWood(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioWood;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioWood;
 }
 
 bool SurfaceInfos_c::IsAudioWater(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioWater;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioWater;
 }
 
 bool SurfaceInfos_c::IsAudioMetal(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioMetal;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioMetal;
 }
 
 bool SurfaceInfos_c::IsAudioLongGrass(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioLongGrass;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioLongGrass;
 }
 
 bool SurfaceInfos_c::IsAudioTile(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].isAudioTile;
+    return surfaceId < NUM_SURFACE_TYPES && m_surfaceInfos[surfaceId].isAudioTile;
 }
 
 float SurfaceInfos_c::GetAdhesiveLimit(CColPoint& colPoint)

@@ -280,114 +280,118 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 
             if (m_MissionSlotSettings[i].pAttachedPhysical)
                 pSound->SetPosition(m_MissionSlotSettings[i].pAttachedPhysical->GetPosition());
+            return;
         }
-        else
-        {
-            CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+    }
 
-            switch (pSound->GetAudioEvent())
+    if (PlayTime == -1)
+        return;
+
+    CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+
+    switch (pSound->GetAudioEvent())
+    {
+        case SOUND_DUAL_THRUST:
+        case SOUND_BEE_BUZZ:
+        case SOUND_TEMPEST_SHIELD_GLOW:
+            if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 300)
             {
-                case SOUND_DUAL_THRUST:
-                case SOUND_BEE_BUZZ:
-                case SOUND_TEMPEST_SHIELD_GLOW:
-                    if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 300)
-                    {
-                        pSound->StopSoundAndForget();
-                        m_nLastMiniGameLoopTriggerTimeMs = 0;
-                    }
-                    break;
-                case SOUND_ROULETTE_SPIN:
-                    if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 4500)
-                    {
-                        fOldEmittedVolume = pSound->GetEmittedVolume();
-                        if (fOldEmittedVolume > -40.0f)
-                            pSound->SetEmittedVolume(fOldEmittedVolume - 0.1f);
-                        else
-                        {
-                            pSound->StopSoundAndForget();
-                            m_nLastMiniGameLoopTriggerTimeMs = 0;
-                        }
-
-                        fOldFrequencyScaling = pSound->GetRelativeFrequency();
-                        if (fOldFrequencyScaling > 0.0f)
-                            pSound->SetRelativeFrequency(MAX(0.0f, fOldFrequencyScaling - 0.001f));
-                    }
-
-                    if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 4800 && !m_bMiniGameOneShotTriggered)
-                    {
-                        PlayMissionBankSound(SOUND_ROULETTE_BALL_BOUNCING, vNull, NULL,
-                                             CAEAudioUtility::GetRandomNumberInRange(SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE1, SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE3), 3,
-                                             false, 0.0f, 2.0f, 1.0f);
-                        m_bMiniGameOneShotTriggered = true;
-                    }
-                    break;
-                case AUDIO_EVENT_CRANE_WINCH_MOVE:
-                    if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 300)
-                    {
-                        pSound->StopSoundAndForget();
-                        m_nLastMiniGameLoopTriggerTimeMs = 0;
-                        PlayResidentSoundEvent(SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_CRANE_P, SND_GENRL_CRANE_P_CRANE_LIMIT, SOUND_CRANE_MOVE_STOP, *pSound->GetpPosition(),
-                                               (CPhysical*)pSound->GetpPhysicalEntity(), -12.0f, 1.0f, 0, 2.5f);
-                    }
-                    else
-                    {
-                        pSound->SetEmittedVolume(m_fCraneVolume);
-                        pSound->SetRelativeFrequency(m_fCraneFrequencyScaling);
-                    }
-                    break;
-                case SOUND_GYM_BIKE_START:
-                    fEventVolume = m_pAudioEventVolumes[SOUND_GYM_BIKE_START];
-                    if (m_fMissionSoundEnvelopePhase == 1.0f)
-                    {
-                        fOldEmittedVolume = pSound->GetEmittedVolume();
-                        if (fOldEmittedVolume < fEventVolume)
-                        {
-                            pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
-                        }
-                    }
-                    else if (m_fMissionSoundEnvelopePhase == 2.0f)
-                    {
-                        fEventVolume -= 18.0f;
-                        fOldEmittedVolume = pSound->GetEmittedVolume();
-                        if (fOldEmittedVolume > fEventVolume)
-                        {
-                            pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
-                        }
-                        else
-                            pSound->StopSoundAndForget();
-                    }
-                    break;
-                case SOUND_GYM_RUNNING_MACHINE_START:
-                    fEventVolume = m_pAudioEventVolumes[SOUND_GYM_RUNNING_MACHINE_START];
-                    if (m_fMissionSoundEnvelopePhase == 1.0f)
-                    {
-                        fOldEmittedVolume = pSound->GetEmittedVolume();
-                        if (fOldEmittedVolume < fEventVolume)
-                        {
-                            pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
-                        }
-                    }
-                    else if (m_fMissionSoundEnvelopePhase == 2.0f)
-                    {
-                        fEventVolume -= 18.0f;
-                        fOldEmittedVolume = pSound->GetEmittedVolume();
-                        if (fOldEmittedVolume > fEventVolume)
-                        {
-                            pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
-                        }
-                        else
-                            pSound->StopSoundAndForget();
-                    }
-                    break;
-                case SOUND_SWEETS_HORN:
-                    if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 500)
-                    {
-                        pSound->StopSoundAndForget();
-                        m_nLastMiniGameLoopTriggerTimeMs = 0;
-                    }
-                    break;
+                pSound->StopSoundAndForget();
+                m_nLastMiniGameLoopTriggerTimeMs = 0;
             }
-        }
+            break;
+        case SOUND_ROULETTE_SPIN:
+            if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 4500)
+            {
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume > -40.0f)
+                    pSound->SetEmittedVolume(fOldEmittedVolume - 0.1f);
+                else
+                {
+                    pSound->StopSoundAndForget();
+                    m_nLastMiniGameLoopTriggerTimeMs = 0;
+                }
+
+                fOldFrequencyScaling = pSound->GetRelativeFrequency();
+                if (fOldFrequencyScaling > 0.0f)
+                    pSound->SetRelativeFrequency(MAX(0.0f, fOldFrequencyScaling - 0.001f));
+            }
+
+            if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 4800 && !m_bMiniGameOneShotTriggered)
+            {
+                PlayMissionBankSound(SOUND_ROULETTE_BALL_BOUNCING, vNull, NULL,
+                                     CAEAudioUtility::GetRandomNumberInRange(SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE1, SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE3), 3,
+                                     false, 0.0f, 2.0f, 1.0f);
+                m_bMiniGameOneShotTriggered = true;
+            }
+            break;
+        case AUDIO_EVENT_CRANE_WINCH_MOVE:
+            if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 300)
+            {
+                // stopping forgets the physical
+                CPhysical* pCrane = (CPhysical*)pSound->GetpPhysicalEntity();
+                pSound->StopSoundAndForget();
+                m_nLastMiniGameLoopTriggerTimeMs = 0;
+                PlayResidentSoundEvent(SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_CRANE_P, SND_GENRL_CRANE_P_CRANE_LIMIT, SOUND_CRANE_MOVE_STOP, *pSound->GetpPosition(), pCrane,
+                                       -12.0f, 1.0f, 0, 2.5f);
+            }
+            else
+            {
+                pSound->SetEmittedVolume(m_fCraneVolume);
+                pSound->SetRelativeFrequency(m_fCraneFrequencyScaling);
+            }
+            break;
+        case SOUND_GYM_BIKE_START:
+            fEventVolume = m_pAudioEventVolumes[SOUND_GYM_BIKE_START];
+            if (m_fMissionSoundEnvelopePhase == 1.0f)
+            {
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume < fEventVolume)
+                {
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
+                }
+            }
+            else if (m_fMissionSoundEnvelopePhase == 2.0f)
+            {
+                fEventVolume -= 18.0f;
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume > fEventVolume)
+                {
+                    pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
+                }
+                else
+                    pSound->StopSoundAndForget();
+            }
+            break;
+        case SOUND_GYM_RUNNING_MACHINE_START:
+            fEventVolume = m_pAudioEventVolumes[SOUND_GYM_RUNNING_MACHINE_START];
+            if (m_fMissionSoundEnvelopePhase == 1.0f)
+            {
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume < fEventVolume)
+                {
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
+                }
+            }
+            else if (m_fMissionSoundEnvelopePhase == 2.0f)
+            {
+                fEventVolume -= 18.0f;
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume > fEventVolume)
+                {
+                    pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
+                }
+                else
+                    pSound->StopSoundAndForget();
+            }
+            break;
+        case SOUND_SWEETS_HORN:
+            if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 500)
+            {
+                pSound->StopSoundAndForget();
+                m_nLastMiniGameLoopTriggerTimeMs = 0;
+            }
+            break;
     }
 }
 

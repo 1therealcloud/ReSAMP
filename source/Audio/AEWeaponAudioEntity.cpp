@@ -425,6 +425,9 @@ void CAEWeaponAudioEntity::ReportChainsawEvent(CPhysical* pParentPhysical, tAudi
 
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_CHAINSAW_P, SND_BANK_SLOT_PLAYER_ENGINE_P))
     {
+        // the slot holds the local player's engine while they drive
+        if (FindPlayerVehicle())
+            return;
         if (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P))
             AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P, false);
         AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_CHAINSAW_P, SND_BANK_SLOT_PLAYER_ENGINE_P);
@@ -511,7 +514,7 @@ void CAEWeaponAudioEntity::ReportStealthKill(eWeaponType WeaponType, CPhysical* 
     }
 }
 
-void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 SubID, int16 MainLeftID, int16 MainRightID, int16 TailID, tAudioEvent AudioEvent,
+bool CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 SubID, int16 MainLeftID, int16 MainRightID, int16 TailID, tAudioEvent AudioEvent,
                                          float fVolumeOffsetdB, float fPrimaryFrequencyScalingFactor, float fTailFrequencyScalingFactor)
 {
     int8 WeaponPlaneFrequencyIndex;
@@ -527,12 +530,12 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFi
     {
         if (!AudioEngine.IsLoadingTuneActive())
             AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
-        return;
+        return false;
     }
 
     uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
     if (CurrentTimeMs < m_nLastGunFireTimeMs + 25)
-        return;
+        return false;
     m_nLastGunFireTimeMs = CurrentTimeMs;
 
     fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
@@ -682,6 +685,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFi
         ScratchSound.SetAudioEvent(AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO ? AE_WEAPON_SOUND_CAT_MINIGUN_TAIL : AE_WEAPON_SOUND_CAT_TAIL);
         AESoundManager.RequestNewSound(&ScratchSound);
     }
+    return true;
 }
 
 void CAEWeaponAudioEntity::PlayFlameThrowerSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 FlameID, tAudioEvent AudioEvent, float fVolumeOffsetdB,
@@ -770,9 +774,8 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CPhysical* pParentPhysical, tAu
     {
         if (!m_bMiniGunFireActive)
         {
-            PlayGunSounds(pParentPhysical, SND_GENRL_WEAPONS_MINIGUNHIGHS, SND_GENRL_WEAPONS_MINIGUNLOWS, SND_GENRL_WEAPONS_MINIGUN_SHOT_L, SND_GENRL_WEAPONS_MINIGUN_SHOT_R,
-                          SND_GENRL_WEAPONS_MINIGUN_TAIL, AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO, 0.0f, 1.0f, 1.0f);
-            m_bMiniGunFireActive = true;
+            m_bMiniGunFireActive = PlayGunSounds(pParentPhysical, SND_GENRL_WEAPONS_MINIGUNHIGHS, SND_GENRL_WEAPONS_MINIGUNLOWS, SND_GENRL_WEAPONS_MINIGUN_SHOT_L,
+                                                 SND_GENRL_WEAPONS_MINIGUN_SHOT_R, SND_GENRL_WEAPONS_MINIGUN_TAIL, AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO, 0.0f, 1.0f, 1.0f);
         }
         m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_FIRING;
     }
@@ -780,9 +783,8 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CPhysical* pParentPhysical, tAu
     {
         if (!m_bMiniGunFireActive)
         {
-            PlayGunSounds(pParentPhysical, SND_GENRL_WEAPONS_MINIGUNHIGHS, SND_GENRL_WEAPONS_MINIGUNLOWS, SND_GENRL_WEAPONS_MINIGUN_SHOT_L, SND_GENRL_WEAPONS_MINIGUN_SHOT_R,
-                          SND_GENRL_WEAPONS_MINIGUN_TAIL, AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE, 0.0f, 1.0f, 1.0f);
-            m_bMiniGunFireActive = true;
+            m_bMiniGunFireActive = PlayGunSounds(pParentPhysical, SND_GENRL_WEAPONS_MINIGUNHIGHS, SND_GENRL_WEAPONS_MINIGUNLOWS, SND_GENRL_WEAPONS_MINIGUN_SHOT_L,
+                                                 SND_GENRL_WEAPONS_MINIGUN_SHOT_R, SND_GENRL_WEAPONS_MINIGUN_TAIL, AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE, 0.0f, 1.0f, 1.0f);
         }
         m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_FIRING;
     }

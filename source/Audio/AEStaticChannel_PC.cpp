@@ -35,7 +35,7 @@ void CAEStaticChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
 
 // a sound with a loop start plays from its
 // start once and then loops from there, the buffer going back to it itself
-bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint16 SampleRate)
+bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint32 SampleRate)
 {
     if (!numBytes || !SampleRate)
         return false;

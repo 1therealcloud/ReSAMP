@@ -90,7 +90,8 @@ void CAEAmbienceTrackManager::Service(int TrackPlayTime)
             m_nAmbienceStatus = AMBIENCE_WAITING_TO_STOP;
             break;
         case AMBIENCE_WAITING_TO_STOP:
-            if (TrackPlayTime == STREAM_STATUS_STOPPED)
+            // a missing track never reports stopped
+            if (TrackPlayTime == STREAM_STATUS_STOPPED || TrackPlayTime == STREAM_STATUS_NO_TRACK)
                 m_nAmbienceStatus = AMBIENCE_STOPPED;
             else if (TrackPlayTime == STREAM_STATUS_PAUSED || TrackPlayTime == STREAM_STATUS_READY)
                 AEAudioHardware.StopTrack();

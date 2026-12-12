@@ -52,7 +52,7 @@ protected:
     void ReportStealthKill(eWeaponType WeaponType, CPhysical* pParentPhysical, tAudioEvent AudioEvent);
 
 private:
-    void PlayGunSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 SubID, int16 MainLeftID, int16 MainRightID, int16 TailID, tAudioEvent AudioEvent, float fVolumeOffsetdB,
+    bool PlayGunSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 SubID, int16 MainLeftID, int16 MainRightID, int16 TailID, tAudioEvent AudioEvent, float fVolumeOffsetdB,
                        float fPrimaryFrequencyScalingFactor, float fTailFrequencyScalingFactor);
     void PlayFlameThrowerSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 FlameID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor);
     void PlayWeaponLoopSound(CPhysical* pParentPhysical, int16 LoopSoundID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor, int SoundCategory);

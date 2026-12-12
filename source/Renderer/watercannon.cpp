@@ -93,6 +93,8 @@ void CWaterCannon::Update_OncePerFrame(int16 StreamNumber)
     }
 
     ID = 0;
+    // render, which clears the splash each frame, skips a free cannon
+    m_AEWaterCannonAudioEntity.ClearSplashInfo();
 }
 
 void CWaterCannon::Update_NewInput(CVector* pCoors, CVector* pSpeed)

@@ -380,7 +380,11 @@ static void writeUtraxThread(void* pParam)
 
     if (!file)
     {
+        CFileMgr::SetDir("");
         pUserTracks->m_nScanState = USER_TRACKS_SCAN_FAILED;
+#if defined(_WIN32)
+        CoUninitialize();
+#endif
         return;
     }
 
@@ -392,17 +396,19 @@ static void writeUtraxThread(void* pParam)
     delete[] pPath;
     CFileMgr::CloseFile(file);
     file = CFileMgr::OpenFile("sa-utrax.dat", "wb");
-    if (numTracks == 1)
+    if (file && numTracks == 1)
         CFileMgr::Write(file, (char*)tracks[0], sizeof(tUserTrackInfo));
     for (uint32 i = 0; i < tracks.size(); i++)
     {
-        CFileMgr::Write(file, (char*)tracks[i], sizeof(tUserTrackInfo));
+        if (file)
+            CFileMgr::Write(file, (char*)tracks[i], sizeof(tUserTrackInfo));
         delete tracks[i];
     }
-    CFileMgr::CloseFile(file);
+    if (file)
+        CFileMgr::CloseFile(file);
     CFileMgr::SetDir("");
     FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
-    pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
+    pUserTracks->m_nScanState = file ? USER_TRACKS_SCAN_DONE : USER_TRACKS_SCAN_FAILED;
 #if defined(_WIN32)
     CoUninitialize();
 #endif

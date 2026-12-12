@@ -40,8 +40,8 @@ public:
     void SetVolume(float fVolume);
     float GetVolume();
     void SetPosition(CVector* pPosition);
-    void SetFrequency(uint16 frequency);
-    void SetOriginalFrequency(uint16 frequency);
+    void SetFrequency(uint32 frequency);
+    void SetOriginalFrequency(uint32 frequency);
     virtual void SetFrequencyScalingFactor(float fScalingFactor);
     uint32 GetFlags();
     // whether the sound goes to the reverb, EAX's source room. SetReverbAndDepth's reverb is the mixer's own

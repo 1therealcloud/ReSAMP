@@ -41,6 +41,9 @@ void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTi
             }
         }
     }
+
+    // the gun tails and loops it plays need the weapon entity's handling
+    CAEWeaponAudioEntity::UpdateParameters(pSound, PlayTime);
 }
 
 void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int32& GunShots, eWeaponType& Weapon, int32& Delay)

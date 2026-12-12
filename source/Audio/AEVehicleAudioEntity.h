@@ -176,6 +176,7 @@ private:
     float m_fFadeIn;
     float m_fFadeOut;
     bool m_bNitroOnLastFrame;
+    bool m_bFreeWheelLastFrame;
     float m_CurrentNitroRatio;
     static bool s_HelicoptorsDisabled;
 
@@ -211,6 +212,7 @@ public:
     void PlayerAboutToExitVehicleAsDriver();
     void TurnOnRadioForVehicle();
     void TurnOffRadioForVehicle();
+    bool IsPlayerDriverInAnotherVehicle();
 
 private:
     void ProcessVehicle(CPhysical* pObject);

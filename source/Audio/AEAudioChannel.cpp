@@ -169,7 +169,7 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
     }
 }
 
-void CAEAudioChannel::SetFrequency(uint16 frequency)
+void CAEAudioChannel::SetFrequency(uint32 frequency)
 {
     if (m_frequency != frequency)
     {
@@ -180,7 +180,7 @@ void CAEAudioChannel::SetFrequency(uint16 frequency)
     }
 }
 
-void CAEAudioChannel::SetOriginalFrequency(uint16 frequency)
+void CAEAudioChannel::SetOriginalFrequency(uint32 frequency)
 {
     SetFrequency(frequency);
 

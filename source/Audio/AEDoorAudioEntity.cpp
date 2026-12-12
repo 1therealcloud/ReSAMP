@@ -52,6 +52,8 @@ void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPositio
         case AUDIO_EVENT_GARAGE_DOOR_CLOSING:
             if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
             {
+                AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
+
                 if (CurrentTimeMs > m_nLastGarageDoorEventTimeMs + 300)
                     PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 1.0f);
 

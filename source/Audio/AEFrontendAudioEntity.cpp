@@ -608,7 +608,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 if (PlayTime >= 0 && PlayTime <= 350)
                 {
                     ProportionThrough = PlayTime / 350.0f;
-                    BulletPassPosition = CVector(-0.1f, 0.0f, 2.0f * ProportionThrough - 1.0f);
+                    BulletPassPosition = CVector(-0.1f, 2.0f * ProportionThrough - 1.0f, 0.0f);
                     pSound->SetPosition(BulletPassPosition);
                 }
                 break;
@@ -616,7 +616,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 if (PlayTime >= 0 && PlayTime <= 350)
                 {
                     ProportionThrough = PlayTime / 350.0f;
-                    BulletPassPosition = CVector(-0.1f, 0.0f, 1.0f - 2.0f * ProportionThrough);
+                    BulletPassPosition = CVector(-0.1f, 1.0f - 2.0f * ProportionThrough, 0.0f);
                     pSound->SetPosition(BulletPassPosition);
                 }
                 break;
@@ -624,7 +624,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 if (PlayTime >= 0 && PlayTime <= 350)
                 {
                     ProportionThrough = PlayTime / 350.0f;
-                    BulletPassPosition = CVector(0.1f, 0.0f, 2.0f * ProportionThrough - 1.0f);
+                    BulletPassPosition = CVector(0.1f, 2.0f * ProportionThrough - 1.0f, 0.0f);
                     pSound->SetPosition(BulletPassPosition);
                 }
                 break;
@@ -632,7 +632,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                 if (PlayTime >= 0 && PlayTime <= 350)
                 {
                     ProportionThrough = PlayTime / 350.0f;
-                    BulletPassPosition = CVector(0.1f, 0.0f, 1.0f - 2.0f * ProportionThrough);
+                    BulletPassPosition = CVector(0.1f, 1.0f - 2.0f * ProportionThrough, 0.0f);
                     pSound->SetPosition(BulletPassPosition);
                 }
                 break;

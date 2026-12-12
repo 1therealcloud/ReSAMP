@@ -57,7 +57,8 @@ bool CAEVorbisDecoder::Initialise()
     {
         m_pInfo = ov_info(m_pOggFile, -1);
         m_bInitialised = true;
-        if (m_bCheckLength && GetStreamLengthMs() < 7000)
+        // a user track has to be long enough and stereo, the stream channel plays 16 bit stereo
+        if (m_bCheckLength && (GetStreamLengthMs() < 7000 || m_pInfo->channels != 2))
         {
             bResult = false;
             m_bInitialised = false;
