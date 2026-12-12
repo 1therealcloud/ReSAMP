@@ -1,6 +1,7 @@
 // sampfuncs' console on imgui: its window, its commands, its options in console.ini and its log
 #include "console.h"
 
+#include "../Audio/AEAudioEnvironment.h"
 #include "../Audio/AESoundManager.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
@@ -44,8 +45,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
-#include "DXUT/fontface.h"
 #include "DXUT/dxutgui.h"
+#include "DXUT/fontface.h"
 #include "chatwindow.h"
 #include "cmdwindow.h"
 #include "netstats.h"
@@ -1567,6 +1568,16 @@ static void DrawDebug(float k)
         int32 numSounds, numPlaying, numChannels;
         AESoundManager.GetDebugStats(&numSounds, &numPlaying, &numChannels);
         snprintf(lines[numLines++], sizeof(lines[0]), "audio: sounds %d/%d, playing %d on %d channels", numSounds, MAX_VIRTUAL_SOUNDS, numPlaying, numChannels);
+        static const char* const aReverbs[] = {"generic", "padded cell", "room", "bathroom", "living room", "stone room", "auditorium", "concert hall",
+                                               "cave", "arena", "hangar", "carpeted hallway", "hallway", "stone corridor", "alley", "forest",
+                                               "city", "mountains", "quarry", "plain", "parking lot", "sewer pipe", "underwater", "none"};
+        int8 reverb;
+        int32 reverbDepth;
+        CAEAudioEnvironment::GetReverbEnvironmentAndDepth(&reverb, &reverbDepth);
+        if (reverb == AE_ENVIRONMENT_NOREVERB)
+            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: none");
+        else
+            snprintf(lines[numLines++], sizeof(lines[0]), "reverb: %s, %d db", (uint8)reverb < SDL_arraysize(aReverbs) ? aReverbs[reverb] : "?", reverbDepth);
     }
 
     // minecraft's f3 crosshair at half its length: the world's axes from the screen's centre in the camera's orientation,
@@ -1595,10 +1606,12 @@ static void DrawDebug(float k)
         drawList->AddLine(centre, end, Argb(axis.colour), 2.0f);
     }
 
-    // under the chat's input box, and the f5 stats then: a title and up to 27 lines in its font from 10 down
+    // under where the chat's input box opens (CChatWindow::Render's bottom, CCmdWindow::ResetLayout's height), and
+    // the f5 stats then: a title and up to 27 lines in its font from 10 down
     float top = 0.0f;
-    if (pCmdWindow && pCmdWindow->m_pEditbox)
-        top = (float)(pCmdWindow->m_pEditbox->m_y + pCmdWindow->m_pEditbox->m_height);
+    DXUTFontNode* pInputFont = pCmdWindow && pCmdWindow->m_pGameUi ? pCmdWindow->m_pGameUi->GetFont(0) : nullptr;
+    if (pChatWindow && pInputFont)
+        top = 10.0f + (pChatWindow->m_nPageSize + 1) * (pChatWindow->m_nCharHeight + 1.0f) + 14.0f + pInputFont->nHeight * 1.5f;
     if (pNetStats && pNetStats->m_bVisible && pChatWindow)
         top = SDL_max(top, 10.0f + 28.0f * pChatWindow->m_nCharHeight);
     ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(top + 10.0f * k));
