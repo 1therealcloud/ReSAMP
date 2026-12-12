@@ -41,6 +41,8 @@
 
 #define FIRST_WEAPON_SKILL_STAT 69
 #define NUM_WEAPON_SKILL_STATS 11
+// how long after getting into a car an on foot sync that's still entering it is let be
+#define ENTER_VEHICLE_SYNC_GRACE 10000
 
 // saved local state while a remote ped's control state is swapped in
 struct NetSavedControl
@@ -661,10 +663,15 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
     m_fReportedArmour = pData->byteArmour;
     m_byteUpdateFromNetwork = 1;
     m_dwLastRecvTick = TickCount();
-    // sa-mp: on foot while still in a car, not entering or leaving it, warps out where the ped stands
-    if (m_pPlayerPed && m_pPlayerPed->IsInVehicle() && m_byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE && m_byteSpecialAction != SPECIAL_ACTION_EXIT_VEHICLE &&
-        !m_pPlayerPed->HasLeaveCarTask())
-        m_pPlayerPed->WarpFromVehicle(m_pPlayerPed->GetPosition());
+    // sa-mp: on foot while still in a car warps out where the ped stands. one leaving it gets out as the exit rpc
+    // does (which may never come), one entering it is let be only just after it got in
+    if (m_pPlayerPed && m_pPlayerPed->IsInVehicle() && !m_pPlayerPed->HasLeaveCarTask())
+    {
+        if (m_byteSpecialAction == SPECIAL_ACTION_EXIT_VEHICLE)
+            ExitVehicle();
+        else if (m_byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE || TickCount() - m_dwWaitForEntryExitAnims > ENTER_VEHICLE_SYNC_GRACE)
+            m_pPlayerPed->WarpFromVehicle(m_pPlayerPed->GetPosition());
+    }
     SetState(PLAYER_STATE_ONFOOT);
 }
 
