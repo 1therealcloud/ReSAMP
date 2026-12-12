@@ -227,13 +227,11 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
             if (m_ActiveSettings.StationID == RS_MP3 && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER || userTracksStuff.GetPlayMode() == AE_PLAY_MODE_RADIO) &&
                 CPad::GetPad(0)->UserTrackSkipButtonJustPressed())
             {
+                // the station change waits for the stop in the next frames instead of spinning here until the stream
+                // thread has stopped
                 StopRadio(NULL, true);
-                while (IsRadioOn())
-                {
-                    Service(AEAudioHardware.GetTrackPlayTime());
-                    AEAudioHardware.Service();
-                }
                 StartRadio(m_ActiveSettings.StationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, true);
+                break;
             }
 
             CheckForPause();
@@ -336,7 +334,8 @@ void CAERadioTrackManager::Reset()
 
 void CAERadioTrackManager::StartRadio(int8 Station, int8 BassSetting, float BassFactor, bool bSkipTrack)
 {
-    if (Station >= NUM_RADIO_STATIONS)
+    // no user tracks (a rescan can leave none), the MP3 player is off rather than silent
+    if (Station >= NUM_RADIO_STATIONS || (Station == RS_MP3 && !userTracksStuff.HasTracks()))
         Station = RS_OFF;
 
     if (TIMER_PAUSED)
