@@ -34,6 +34,7 @@
 #include "../skeleton/skeleton.h"
 #include "app.h"
 #include "internal.h"
+#include "startuplog.h"
 
 #include <SDL3/SDL_main.h>
 
@@ -371,8 +372,6 @@ rw::bool32 psInitialize()
     // mod loader: before the game loads anything, its files can come from the mods
     CModLoader::Init();
     InitUserDirectories();
-    // console.ini, before the single instance check its multiprocess option skips
-    CConsole::Init();
     InitialiseLanguage();
 
     gGameState = GS_START_UP;
@@ -471,6 +470,8 @@ static int GameMain(void* instance)
 #endif
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
+    // console.ini, before the single instance check its multiprocess option skips and the log its start opens
+    CConsole::Init();
     // sampfuncs' multiprocess lets another copy run
     if (!CConsole::GetOption(CONSOLE_MULTIPROCESS) && isAlreadyRunning())
     {
@@ -484,6 +485,7 @@ static int GameMain(void* instance)
     }
 
     argv = GetCommandLineArgs(&argc);
+    LogStartup(argc, argv);
 
     for (i = 1; i < argc; i++)
     {

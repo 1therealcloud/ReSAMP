@@ -1,6 +1,8 @@
 // the software mixer in DirectSound's place (AEAudioMixer.h)
 #include "AEAudioMixer.h"
 
+#include "../GUI/console.h"
+
 #include <miniaudio.h>
 
 #include <math.h>
@@ -428,6 +430,10 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
         Shutdown();
         return false;
     }
+    char name[MA_MAX_DEVICE_NAME_LENGTH + 1];
+    if (ma_device_get_name(pDevice, ma_device_type_playback, name, sizeof(name), NULL) != MA_SUCCESS)
+        snprintf(name, sizeof(name), "unknown");
+    CConsole::Print("* sound: %s (%s), %u hz", name, ma_get_backend_name(pDevice->pContext->backend), pDevice->sampleRate);
     return true;
 }
 

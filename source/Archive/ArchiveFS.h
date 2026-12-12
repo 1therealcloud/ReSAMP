@@ -155,6 +155,11 @@ public:
     virtual DWORD GetFileSize(AFS_FILE_INDEX dwFileIndex);
     virtual BYTE* GetFileData(AFS_FILE_INDEX dwFileIndex);
 
+    DWORD GetNumEntries() const
+    {
+        return m_dwNumEntries;
+    }
+
     // deviation: whether the signature checked out, the original only printed it
 };
 #pragma pack(pop)

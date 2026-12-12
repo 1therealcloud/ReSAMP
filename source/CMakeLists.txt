@@ -331,6 +331,7 @@ add_executable(gta_sa WIN32
 	Weapons/WeaponInfo.cpp
 	skeleton/event.cpp
 	app/main.cpp
+	app/startuplog.cpp
 	app/window.cpp
 	app/input.cpp
 	app/events.cpp
@@ -375,6 +376,17 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 else()
 	message(FATAL_ERROR "no platform layer for ${CMAKE_SYSTEM_NAME}")
 endif()
+
+# the commit, branch and day of the build for the console's start, looked at on each build
+find_package(Git QUIET)
+set(BUILD_INFO_HEADER ${CMAKE_CURRENT_BINARY_DIR}/generated/buildinfo.h)
+add_custom_target(gta_sa_buildinfo
+	COMMAND ${CMAKE_COMMAND} -DGIT_EXECUTABLE=${GIT_EXECUTABLE} -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DOUTPUT=${BUILD_INFO_HEADER}
+		-P ${CMAKE_CURRENT_SOURCE_DIR}/buildinfo.cmake
+	BYPRODUCTS ${BUILD_INFO_HEADER}
+	VERBATIM)
+add_dependencies(gta_sa gta_sa_buildinfo)
+target_include_directories(gta_sa PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 set_target_properties(gta_sa PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_precompile_headers(gta_sa PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${GTA_SRC_DIR}/stdafx.h>)

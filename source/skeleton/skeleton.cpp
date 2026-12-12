@@ -3,6 +3,7 @@
 #include "../Archive/ArchiveFiles.h"
 #include "../RwStuff/setup.h"
 #include "../app/app.h"
+#include "../app/startuplog.h"
 #include "../platform/platform.h"
 #include "platform.h"
 
@@ -416,6 +417,7 @@ rw::bool32 RsRwInitialize(void* displayID)
         rw::Engine::term();
         return FALSE;
     }
+    LogRenderDevice();
 
     RsEventHandler(rsREGISTERIMAGELOADER, NULL);
 

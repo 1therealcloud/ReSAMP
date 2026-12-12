@@ -1513,8 +1513,7 @@ static void DrawDebug(float k)
     snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb, vram: %d / %d mb", ram, (int)(vramUsed / MB), (int)(vramBudget / MB));
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
-    snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline binds: %u, present: %s x%u", frameStats.numDraws, frameStats.numPipelineBinds,
-             frameStats.presentMode, frameStats.numImages);
+    snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline binds: %u", frameStats.numDraws, frameStats.numPipelineBinds);
 #else
     snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d mb", ram);
 #endif
@@ -1597,6 +1596,22 @@ static void DrawDebug(float k)
         pos.y += ImGui::GetFontSize();
     }
 }
+
+#ifdef RW_VULKAN
+// the swapchain's only changes on its recreation, it's printed then
+static void PrintSwapchain()
+{
+    static const char* s_pPresentMode;
+    static rw::uint32 s_numImages;
+    rw::vk::FrameStats frameStats;
+    rw::vk::getFrameStats(&frameStats);
+    if (frameStats.numImages == 0 || (frameStats.numImages == s_numImages && s_pPresentMode && strcmp(frameStats.presentMode, s_pPresentMode) == 0))
+        return;
+    s_pPresentMode = frameStats.presentMode;
+    s_numImages = frameStats.numImages;
+    CConsole::Print("* swapchain: %s, %u images", frameStats.presentMode, frameStats.numImages);
+}
+#endif
 
 static void DrawWindow(float k)
 {
@@ -1768,6 +1783,9 @@ void CConsole::Draw(float fFontSize)
         return;
     }
     SampleFps();
+#ifdef RW_VULKAN
+    PrintSwapchain();
+#endif
 
     // scaled as the menu, by sa-mp's chat font's height
     float k = fFontSize / CONSOLE_BASE_FONT_SIZE;

@@ -1,5 +1,6 @@
 #include "ArchiveFiles.h"
 
+#include "../GUI/console.h"
 #include "../ModLoader/ModFiles.h"
 #include "../platform/platform.h"
 
@@ -31,6 +32,7 @@ bool ArchiveLoad()
     }
 
     s_pArchiveMutex = SDL_CreateMutex();
+    CConsole::Print("* archive: samp.saa, %u files", (unsigned)g_pArchive->GetNumEntries());
     return true;
 }
 

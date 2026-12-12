@@ -42,6 +42,7 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/loadingscreen.h"
+#include "../GUI/console.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -225,6 +226,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
             strcpy(ms_files[i].m_name, pImageName);
             ms_files[i].m_lsn = lsn;
             ms_files[i].m_bRegister = bRegisterFiles;
+            CConsole::Print("* image: %s", pImageName);
             return i;
         }
     }
