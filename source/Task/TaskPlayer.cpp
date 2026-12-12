@@ -100,6 +100,10 @@ static const float SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE = 0.3f;
 static const float SWIM_SURFACE_ROT_MULT = 0.002f;
 static const float SWIM_SURFACE_ROT_CAP = 0.05f;
 static const float SWIM_SURFACE_UWATER_HEIGHT = 0.65f;
+// the head above the root when upright, the dive angle tilting it
+static const float SWIM_HEAD_ABOVE_ROOT = 0.6f;
+// pc's 25 fps frame in time steps, the rate the strokes were tuned at
+static const float SWIM_STROKE_TIME_STEP = TIMER_STEPS_PER_SECOND / 25.0f;
 
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() :
     CTaskSimple(), m_nPlayerIdlesAnimBlock(-1), // the player idle anims are never loaded
@@ -1570,8 +1574,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
     CAnimBlendAssociation* pAnim;
 
     // the extracted velocity isn't divided by the time step
-    // deviation: the frame's anim offset as a 30 fps frame's, so the swim speed is as at 30 fps
-    CVector2D vecExtracted = pPed->m_extractedVelocity * (TIMER_STEP_AT_30FPS / CTimer::GetTimeStep());
+    // the frame's anim offset as a 25 fps frame's, so the strokes are as strong at any frame rate
+    CVector2D vecExtracted = pPed->m_extractedVelocity * (SWIM_STROKE_TIME_STEP / CTimer::GetTimeStep());
     switch (m_nSwimState)
     {
         case SWIM_IDLE:
@@ -1630,7 +1634,9 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
     {
         if (m_nSwimState == SWIM_UNDERWATER && !(m_fDiveSurfaceSpeed < 0.0f))
         {
-            if (fWaterZPos < pPed->GetPosition().z + SWIM_SURFACE_UWATER_HEIGHT && m_fDiveAngle > PI / 4.0f)
+            // by the head, not the root: buoyancy holds an upright ped with its root below the surfacing height
+            float fHeadZ = pPed->GetPosition().z + SWIM_HEAD_ABOVE_ROOT * CMaths::Sin(m_fDiveAngle);
+            if (fWaterZPos < fHeadZ + SWIM_SURFACE_UWATER_HEIGHT && m_fDiveAngle > PI / 4.0f)
             {
                 m_nSwimState = SWIM_IDLE;
                 m_fDiveSurfaceSpeed = 0.0f;
