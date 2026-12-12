@@ -11,6 +11,13 @@
 
 #include <string.h>
 
+// a custom skin can miss a bone, the root stands in for it
+static rw::Matrix* GetBoneMatrix(rw::HAnimHierarchy* pHierarchy, int32 boneId)
+{
+    int32 index = pHierarchy->getIndex(boneId);
+    return &pHierarchy->matrices[index < 0 ? 0 : index];
+}
+
 RwObjectNameIdAssocation CPedModelInfo::m_pPedIds[] = {
     {"Smid", PED_TORSO, 0},
     {"Shead", PED_HEAD, 0},
@@ -71,7 +78,6 @@ void CPedModelInfo::CreateHitColModelSkinned(rw::Clump* pClump)
     CColSphere* pColSpheres;
     CVector zero;
     CVector posn;
-    int32 nBone = -1; // unused
 
     rw::Matrix* pInvertMatrix = CGame::m_pWorkingMatrix1;
     rw::Matrix* pResultantMatrix = CGame::m_pWorkingMatrix2;
@@ -90,7 +96,7 @@ void CPedModelInfo::CreateHitColModelSkinned(rw::Clump* pClump)
 
         *pResultantMatrix = *pInvertMatrix;
 
-        pMatrix = &pHierarchy->matrices[pHierarchy->getIndex(m_pColNodeInfos[i].boneId)];
+        pMatrix = GetBoneMatrix(pHierarchy, m_pColNodeInfos[i].boneId);
 
         pResultantMatrix->transform(pMatrix, rw::COMBINEPRECONCAT);
 
@@ -123,7 +129,6 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump)
     rw::Matrix* pMatrix;
     CVector zero(0.0f, 0.0f, 0.0f);
     CVector posn;
-    int32 nBone = -1;
 
     rw::Matrix* pInvertMatrix = CGame::m_pWorkingMatrix1;
     rw::Matrix* pResultantMatrix = CGame::m_pWorkingMatrix2;
@@ -138,7 +143,7 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump)
 
         *pResultantMatrix = *pInvertMatrix;
 
-        pMatrix = &pHierarchy->matrices[pHierarchy->getIndex(m_pColNodeInfos[i].boneId)];
+        pMatrix = GetBoneMatrix(pHierarchy, m_pColNodeInfos[i].boneId);
 
         pResultantMatrix->transform(pMatrix, rw::COMBINEPRECONCAT);
 
@@ -149,8 +154,7 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump)
 
     posn = zero;
     *pResultantMatrix = *pInvertMatrix;
-    nBone = pHierarchy->getIndex(BONETAG_SPINE1);
-    pMatrix = &pHierarchy->matrices[nBone];
+    pMatrix = GetBoneMatrix(pHierarchy, BONETAG_SPINE1);
     pResultantMatrix->transform(pMatrix, rw::COMBINEPRECONCAT);
 
     rw::V3d::transformPoints(&posn, &posn, 1, pResultantMatrix);
@@ -174,7 +178,6 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(rw::Clump* pClump)
     rw::Matrix* pMatrix;
     CVector zero(0.0f, 0.0f, 0.0f);
     CVector posn;
-    int32 nBone = -1;
 
     for (int32 i = 0; i < NUM_PED_COL_SPHERES; i++)
     {
@@ -182,7 +185,7 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(rw::Clump* pClump)
         posn.y = m_pColNodeInfos[i].yOffset;
         posn.z = m_pColNodeInfos[i].zOffset;
 
-        pMatrix = &pHierarchy->matrices[pHierarchy->getIndex(m_pColNodeInfos[i].boneId)];
+        pMatrix = GetBoneMatrix(pHierarchy, m_pColNodeInfos[i].boneId);
 
         rw::V3d::transformPoints(&posn, &posn, 1, pMatrix);
 
@@ -190,8 +193,7 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(rw::Clump* pClump)
     }
 
     posn = zero;
-    nBone = pHierarchy->getIndex(BONETAG_SPINE1);
-    pMatrix = &pHierarchy->matrices[nBone];
+    pMatrix = GetBoneMatrix(pHierarchy, BONETAG_SPINE1);
 
     rw::V3d::transformPoints(&posn, &posn, 1, pMatrix);
 

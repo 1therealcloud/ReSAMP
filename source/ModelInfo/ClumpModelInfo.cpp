@@ -139,6 +139,8 @@ void CClumpModelInfo::SetClump(rw::Clump* pClump)
             // librw keeps four weights a vertex
             float* pW = &pSkin->weights[i * 4];
             const float w = (pW[0] + pW[1] + pW[2]) + pW[3];
+            if (w <= 0.0f)
+                continue;
             pW[0] /= w;
             pW[1] /= w;
             pW[2] /= w;

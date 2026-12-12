@@ -533,7 +533,10 @@ static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_
      *(*(pp))++ = sizeof(*(pValue)) == sizeof(u_native) ? *(u_native*)(pValue) : *(uint32*)(pValue))
 #define MATERIAL_WORD u_native
 
-static u_native gStoredMaterials[768];
+#define NUM_STORED_MATERIAL_WORDS 4096
+static u_native gStoredMaterials[NUM_STORED_MATERIAL_WORDS];
+// a material stores at most 4 values (window alpha, colour, texture, surface props), 3 words each
+#define MAX_STORED_WORDS_PER_MATERIAL 12
 
 static rw::Frame* pMatFxIdentityFrame = NULL;
 static float fEnvMapCoefficient = 0.25f;
@@ -583,6 +586,9 @@ void CVehicleModelInfo::ShutdownLightTexture()
 
 void CVehicleModelInfo::CLinkedUpgradeList::AddUpgradeLink(int16 m1, int16 m2)
 {
+    if (m_number >= MAX_LINKED_UPGRADES)
+        return;
+
     m_model1[m_number] = m1;
     m_model2[m_number] = m2;
     m_number++;
@@ -617,8 +623,7 @@ rw::Texture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
             {
                 char name[32];
 
-                strcpy(name, pTexname);
-                name[0] = '#';
+                snprintf(name, sizeof(name), "#%s", pTexname + 1);
                 return rw::TexDictionary::getCurrent()->find(name);
             }
 
@@ -1136,7 +1141,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                     m_pStructure->m_upgrades[id].quat.Set(*pMatrix);
                     m_pStructure->m_upgrades[id].parentCompId = parentId;
                 }
-                else
+                else if (m_pStructure->m_numXtraAtomics < NUM_VEHICLE_EXTRAS)
                 {
                     pFrame = (rw::Frame*)nameAssoc.pObject;
                     pAtomic = (rw::Atomic*)GetFirstObject(pFrame);
@@ -1570,14 +1575,20 @@ rw::Atomic* CVehicleModelInfo::SetEditableMaterialsCB(rw::Atomic* pAtomic, void*
 {
     if (pAtomic->getFlags() & rw::Atomic::RENDER)
     {
-        if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_DONTRENDERALPHA)
-            for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
-                if (!RemoveWindowAlphaCB(pAtomic->geometry->matList.materials[i_], pData))
-                    break;
+        MATERIAL_WORD** ppData = (MATERIAL_WORD**)pData;
+        const bool bWindows = (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_DONTRENDERALPHA) != 0;
 
         for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++)
-            if (!SetEditableMaterialsCB(pAtomic->geometry->matList.materials[i_], pData))
+        {
+            // leave room for the terminator, materials past a full store keep their model colours
+            if (*ppData + MAX_STORED_WORDS_PER_MATERIAL >= gStoredMaterials + NUM_STORED_MATERIAL_WORDS)
                 break;
+
+            rw::Material* pMat = pAtomic->geometry->matList.materials[i_];
+            if (bWindows)
+                RemoveWindowAlphaCB(pMat, pData);
+            SetEditableMaterialsCB(pMat, pData);
+        }
     }
 
     return pAtomic;
@@ -1686,7 +1697,7 @@ int32 CVehicleModelInfo::GetNumRemaps()
 {
     int32 count = 0;
 
-    while (m_remaps[count] != -1 && count < NUM_VEHICLE_REMAPS)
+    while (count < NUM_VEHICLE_REMAPS && m_remaps[count] != -1)
         count++;
 
     return count;
@@ -1695,11 +1706,15 @@ int32 CVehicleModelInfo::GetNumRemaps()
 void CVehicleModelInfo::AddRemap(int16 txdIndex)
 {
     int32 index = GetNumRemaps();
-    m_remaps[index] = txdIndex;
+    if (index < NUM_VEHICLE_REMAPS)
+        m_remaps[index] = txdIndex;
 }
 
 void CVehicleModelInfo::AddWheelUpgrade(int32 wheelClass, int32 model)
 {
+    if (ms_numWheelUpgrades[wheelClass] >= MAX_WHEEL_UPGRADES)
+        return;
+
     ms_upgradeWheels[wheelClass][ms_numWheelUpgrades[wheelClass]] = model;
     ms_numWheelUpgrades[wheelClass]++;
 }
@@ -1861,6 +1876,9 @@ void CVehicleModelInfo::SetCustomCarPlateText(char* pText)
 int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index)
 {
     uint8 num_of_doors;
+    if (model_index == -1)
+        return 0;
+
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(model_index);
 
     int32 nHandlingIndex = pModelInfo->GetHandlingId();
@@ -1873,9 +1891,7 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
         if (pModelInfo->GetVehicleClass() == VEHICLE_TYPE_TRAILER)
             return 0;
 
-        if (model_index == -1)
-            num_of_doors = 3;
-        else if (model_index == MODEL_FIRETRUK || model_index == MODEL_JOURNEY)
+        if (model_index == MODEL_FIRETRUK || model_index == MODEL_JOURNEY)
             num_of_doors = 2;
         else if (model_index == MODEL_HUNTER)
             num_of_doors = 1;

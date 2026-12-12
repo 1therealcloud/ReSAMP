@@ -161,7 +161,7 @@ CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* pName)
     CBaseModelInfo* pModelInfo;
     CTimeInfo* pTimeInfo;
 
-    strcpy(otherName, pName);
+    snprintf(otherName, sizeof(otherName), "%s", pName);
 
     if ((pIdentifier = strstr(otherName, "_nt")) != NULL)
     {
