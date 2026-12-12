@@ -226,7 +226,9 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& Relative
 #define ECHO_MAX_DELAY 0.207f
 #define ECHO_MAX_LR_DELAY 0.404f
 
-tAEReverb CAEAudioEnvironment::ms_Reverb = {0.0f, 1.49f, 0.83f, 0.05f, 0.007f, 0.011f, 1.0f, 0.0f, 0.1f, 0.1f};
+tAEReverb CAEAudioEnvironment::ms_Reverb = {0.0f, 1.49f, 0.83f, 0.05f, 0.007f, 0.011f, 1.0f, 0.0f, 0.1f, 0.1f, {0.0f, 0.0f, 0.0f}};
+// the walls' direction in the world, the nearer weighing more: as long as 1 with them all on one side
+static CVector s_vecReflections;
 
 // by ray: how far it hit, -1 for nothing, and that surface's absorption and high frequencies' decay
 static float s_aRayDistances[REVERB_RAYS];
@@ -246,6 +248,15 @@ static CVector GetRayDirection(int32 ray)
 static void Ease(float& value, float target)
 {
     value += (target - value) * 0.4f;
+}
+
+// as the mixer's sources: x right, y forward, z down to openal's
+void CAEAudioEnvironment::GetReflectionsPan(float* pPan)
+{
+    const CMatrix& camera = TheCamera.GetMatrix();
+    pPan[0] = -DotProduct(s_vecReflections, camera.GetRight());
+    pPan[1] = -DotProduct(s_vecReflections, camera.GetUp());
+    pPan[2] = -DotProduct(s_vecReflections, camera.GetForward());
 }
 
 bool CAEAudioEnvironment::ProbeReverb()
@@ -284,6 +295,8 @@ bool CAEAudioEnvironment::ProbeReverb()
     s_nNextRay = 0;
 
     int32 hits = 0, sides = 0, sideHits = 0, farHits = 0;
+    CVector reflections(0.0f, 0.0f, 0.0f);
+    float reflectionsWeight = 0.0f;
     float distance = 0.0f, nearest = REVERB_RAY_LENGTH, absorption = 0.0f, decayHF = 0.0f, farDistance = 0.0f, farNearest = REVERB_RAY_LENGTH;
     for (int32 ray = 0; ray < REVERB_RAYS; ray++)
     {
@@ -298,6 +311,12 @@ bool CAEAudioEnvironment::ProbeReverb()
         nearest = CMaths::Min(nearest, s_aRayDistances[ray]);
         absorption += s_aRayAbsorptions[ray];
         decayHF += s_aRayDecayHFs[ray];
+        if (side)
+        {
+            float weight = 1.0f / CMaths::Max(s_aRayDistances[ray], 1.0f);
+            reflections += GetRayDirection(ray) * weight;
+            reflectionsWeight += weight;
+        }
         if (side && s_aRayDistances[ray] >= ECHO_MIN_DISTANCE)
         {
             farHits++;
@@ -316,6 +335,11 @@ bool CAEAudioEnvironment::ProbeReverb()
     Ease(ms_Reverb.fDecayHFRatio, hits ? decayHF / hits : 0.83f);
     Ease(ms_Reverb.fReflectionsGain, 0.05f + 0.6f * enclosure * CMaths::Min(1.0f, 3.0f / size));
     Ease(ms_Reverb.fReflectionsDelay, CMaths::Min(2.0f * nearest / SPEED_OF_SOUND, 0.3f));
+    if (reflectionsWeight > 0.0f)
+        reflections /= reflectionsWeight;
+    Ease(s_vecReflections.x, reflections.x);
+    Ease(s_vecReflections.y, reflections.y);
+    Ease(s_vecReflections.z, reflections.z);
     Ease(ms_Reverb.fLateReverbDelay, CMaths::Min(size / SPEED_OF_SOUND, 0.1f));
     Ease(ms_Reverb.fDensity, CMaths::Clamp(size / 20.0f, 0.1f, 1.0f));
     // a street's or a canyon's far walls, the nearest's echo first and the rest's spread after it

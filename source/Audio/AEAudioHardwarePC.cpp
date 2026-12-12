@@ -398,6 +398,9 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
 // the settings the reverb was last set with
 static bool s_bReverbOn, s_bEchoOn;
+static float s_aReflectionsPan[3];
+// the reflections' direction turns with the camera, set again past this
+#define REFLECTIONS_PAN_STEP 0.05f
 
 void CAEAudioHardware::UpdateReverbEnvironment()
 {
@@ -410,15 +413,26 @@ void CAEAudioHardware::UpdateReverbEnvironment()
             AEAudioMixer.SetUnderwaterReverb();
         m_bUnderwaterReverb = true;
     }
-    else if (((bReverb || bEcho) && CAEAudioEnvironment::ProbeReverb()) || m_bUnderwaterReverb || bReverb != s_bReverbOn || bEcho != s_bEchoOn)
+    else
     {
-        tAEReverb reverb = CAEAudioEnvironment::ms_Reverb;
-        if (!bReverb)
-            reverb.fGain = 0.0f;
-        if (!bEcho || bUnderwater)
-            reverb.fEchoGain = 0.0f;
-        AEAudioMixer.SetReverb(reverb);
-        m_bUnderwaterReverb = false;
+        bool bProbed = (bReverb || bEcho) && CAEAudioEnvironment::ProbeReverb();
+        float pan[3];
+        CAEAudioEnvironment::GetReflectionsPan(pan);
+        bool bPanMoved = false;
+        for (int i = 0; i < 3; i++)
+            bPanMoved |= CMaths::Abs(pan[i] - s_aReflectionsPan[i]) > REFLECTIONS_PAN_STEP;
+        if (bProbed || (bReverb && bPanMoved) || m_bUnderwaterReverb || bReverb != s_bReverbOn || bEcho != s_bEchoOn)
+        {
+            tAEReverb reverb = CAEAudioEnvironment::ms_Reverb;
+            if (!bReverb)
+                reverb.fGain = 0.0f;
+            if (!bEcho || bUnderwater)
+                reverb.fEchoGain = 0.0f;
+            for (int i = 0; i < 3; i++)
+                reverb.aReflectionsPan[i] = s_aReflectionsPan[i] = pan[i];
+            AEAudioMixer.SetReverb(reverb);
+            m_bUnderwaterReverb = false;
+        }
     }
     s_bReverbOn = bReverb;
     s_bEchoOn = bEcho;

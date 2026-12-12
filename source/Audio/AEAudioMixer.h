@@ -67,6 +67,8 @@ struct tAEReverb
     float fEchoGain;
     float fEchoDelay;
     float fEchoLRDelay;
+    // where the early reflections come from, openal's from the listener, 0 for all around
+    float aReflectionsPan[3];
 };
 
 class CAEAudioMixer;

@@ -603,6 +603,8 @@ void CAEAudioMixer::SetReverb(const tAEReverb& reverb)
     props.flDecayHFRatio = reverb.fDecayHFRatio;
     props.flReflectionsGain = reverb.fReflectionsGain;
     props.flReflectionsDelay = reverb.fReflectionsDelay;
+    for (int i = 0; i < 3; i++)
+        props.flReflectionsPan[i] = reverb.aReflectionsPan[i];
     props.flLateReverbDelay = reverb.fLateReverbDelay;
     props.flDensity = reverb.fDensity;
     LoadReverb(m_nReverbEffect, m_nReverbSlot, props);
