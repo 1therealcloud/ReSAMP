@@ -230,6 +230,7 @@ void CAEWeaponAudioEntity::Reset()
     m_bMiniGunFireActive = false;
     m_nLastChainsawEventTimeMs = 0;
     m_nLastGunFireTimeMs = 0;
+    m_pLastGunFirePhysical = NULL;
 }
 
 void CAEWeaponAudioEntity::WeaponFire(eWeaponType WeaponType, CPhysical* pParentPhysical, tAudioEvent AudioEvent)
@@ -534,9 +535,11 @@ bool CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFi
     }
 
     uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-    if (CurrentTimeMs < m_nLastGunFireTimeMs + 25)
+    // the same shooter's shots 25 ms apart at least, other shooters aren't held back
+    if (pParentPhysical == m_pLastGunFirePhysical && CurrentTimeMs < m_nLastGunFireTimeMs + 25)
         return false;
     m_nLastGunFireTimeMs = CurrentTimeMs;
+    m_pLastGunFirePhysical = pParentPhysical;
 
     fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
 
