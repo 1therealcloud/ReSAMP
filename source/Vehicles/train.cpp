@@ -780,7 +780,7 @@ void CTrain::ProcessControl()
             else
             {
                 float DesiredSpeed = AutoPilot.CruiseSpeed;
-                // deviation: no station stops, the timer that held unmanned engines for the first 22 s of game
+                // no station stops, the timer that held unmanned engines for the first 22 s of game
                 // time is gone with them
                 float SpeedDiff = (DesiredSpeed / 50.0f) - LinearSpeed;
                 if (SpeedDiff > 0.0f)
@@ -1024,7 +1024,7 @@ void CTrain::ProcessControl()
                 fDistanceLimit = 0.005f;
             }
 
-            // deviation: the averages are per frame, the speed limits have the frame's step in them and the distance is
+            // the averages are per frame, the speed limits have the frame's step in them and the distance is
             // the frame's: averaged, limited and counted (30 fps frames still) as at 30 fps
             float fAverageShare = 1.0f - CMaths::Pow(0.5f, CTimer::GetTimeStepRatio30());
             m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
@@ -1038,7 +1038,7 @@ void CTrain::ProcessControl()
                 if (m_nNoOfStaticFrames > 10)
                 {
                     if (m_nNoOfStaticFrames > 10)
-                        m_nNoOfStaticFrames = 10 + 1; // deviation: capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
+                        m_nNoOfStaticFrames = 10 + 1; // capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
                     m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
                     m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
                     bSkipPhysics = true;

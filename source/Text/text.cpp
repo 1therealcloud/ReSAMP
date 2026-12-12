@@ -306,7 +306,7 @@ void CText::Load()
 
     while (!bReadKeyChunk || !bReadTextChunk)
     {
-        // deviation: a file that ends before its key and text chunks stops the load, the original read on forever
+        // a file that ends before its key and text chunks stops the load, the original read on forever
         if (!ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false))
             break;
 

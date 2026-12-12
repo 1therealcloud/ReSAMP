@@ -41,7 +41,7 @@ rw::bool32 IsMouseOutsideGameWindow();
 bool IsAudioForeground();
 // pumps the window's messages
 void MessageLoop();
-// deviation: the mouse and pads are sdl's underneath, the names are the original's
+// the mouse and pads are sdl's underneath, the names are the original's
 // directinput's DIMOUSESTATE2 layout: movement since the last read, the wheel in WHEEL_DELTA units, buttons' bytes
 struct MouseState
 {

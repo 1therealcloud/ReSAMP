@@ -188,7 +188,7 @@ static eModFileType ClassifyFile(const CModFile& file)
     if (IsInList(name, s_unusedFiles, SDL_arraysize(s_unusedFiles)))
         return MODFILE_IGNORED;
 
-    // std.sprites. deviation: any dictionary in a txd folder is a script's, the original took only those under
+    // std.sprites. any dictionary in a txd folder is a script's, the original took only those under
     // models/txd with a short name and left the rest for iii and vc's splash screens
     if (strcmp(ext, "txd") == 0 && folder == "txd")
         return MODFILE_SPRITE;

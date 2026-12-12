@@ -113,7 +113,7 @@ static void GenerateAuthKey(char* szOut, const char* szChallenge)
     static const uint8 byteGroupKeys[4] = {0x2f, 0x45, 0x6f, 0xdb};
     uint8 result[20];
     Sha1WordSwapped(szChallenge, result);
-    // sa-mp reads the table from samp.saa's entry. deviation: without the entry the table's copy here, sa-mp then
+    // sa-mp reads the table from samp.saa's entry. without the entry the table's copy here, sa-mp then
     // left the digest unmixed
     DWORD dwTableSize = 0;
     const uint8* pTable = ArchiveGetFile((DWORD)0xbaddea6b, &dwTableSize);
@@ -543,7 +543,7 @@ void CNetGame::Packet_DisconnectionNotification(Packet* p)
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Server closed the connection.");
     AudioStreamStop();
-    // deviation: sa-mp keeps the removed buildings and skills once the server has closed the connection
+    // sa-mp keeps the removed buildings and skills once the server has closed the connection
     ResetLocalWorldChanges();
     m_pRakClient->Disconnect(2000, 0);
 }
@@ -1147,7 +1147,7 @@ static void ReadCommandLine(NetLaunchArgs& args)
         }
         if (i + 1 >= argc)
             break;
-        // deviation: utf-8 in place of CP_ACP, the client converts its text at the network
+        // utf-8 in place of CP_ACP, the client converts its text at the network
         char szValue[256 * UTF8_MAX_CHAR];
         // one that doesn't fit is none, as the conversion failing on it was
         if (strlen(argv[i + 1]) >= sizeof(szValue))
@@ -1275,7 +1275,7 @@ void NetGameProcessPedsAfterPreRender()
 // sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
 static void NetProcessMapClick()
 {
-    // deviation: the click is read every frame, so one from before the map was opened isn't taken for one on it
+    // the click is read every frame, so one from before the map was opened isn't taken for one on it
     const bool bClicked = (AsyncKeyState(VK_RBUTTON) & 1) != 0;
     if (!bClicked || !FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c)
         return;
@@ -1367,7 +1367,7 @@ bool NetGetStatsHeader(char* buffer, int size)
         {
             if (aModelCounts[i])
                 dwModels++;
-            // deviation: sa-mp counts the vehicles' streaming entries that are in a list, here the loaded ones
+            // sa-mp counts the vehicles' streaming entries that are in a list, here the loaded ones
             if (i < 211 && CStreaming::HasModelLoaded(400 + i))
                 dwModelsLoaded++;
         }

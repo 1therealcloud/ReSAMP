@@ -32,7 +32,7 @@ struct tUserTrackFileType
     int32 m_nType;
 };
 
-// deviation: the original's are .ogg, .mp3, .wav, .wma, .wmv, .aac, .m4a and .mov, through QuickTime and Windows Media:
+// the original's are .ogg, .mp3, .wav, .wma, .wmv, .aac, .m4a and .mov, through QuickTime and Windows Media:
 // only what the portable decoders read is scanned
 tUserTrackFileType audioFileTypes[4] = {
     {".ogg", USER_TRACK_OGG},
@@ -151,7 +151,7 @@ char* CUserTracksStuff::GetTrackPath(int32 TrackID)
 char* CUserTracksStuff::RetrievePathFromShortcutFile(const char* pShortcut)
 {
 #if !defined(_WIN32)
-    // deviation: no shell links off windows, a symbolic link in "User Tracks" stands for a shortcut and the scan
+    // no shell links off windows, a symbolic link in "User Tracks" stands for a shortcut and the scan
     // follows it as a file or folder (ReadDirectory and GetPathType see through it)
     (void)pShortcut;
     return NULL;

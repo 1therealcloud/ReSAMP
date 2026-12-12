@@ -268,7 +268,7 @@ int16_t AsyncKeyState(int vk)
     if (IsMouseButton(vk) ? s_mouseButtonsBlocked : s_keysBlocked)
         return 0;
 
-    // deviation: sdl's state is the window's, GetAsyncKeyState's was the whole system's
+    // sdl's state is the window's, GetAsyncKeyState's was the whole system's
     if (IsVirtualKeyDown(vk))
         state |= (int16_t)0x8000;
     if (vk > 0 && vk < 256 && s_pressed[vk])

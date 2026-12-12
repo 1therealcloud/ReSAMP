@@ -31,7 +31,7 @@ void MessageLoop()
 }
 
 // the window's events, which were MainWndProc's messages. sa-mp's gui still takes windows' messages, so the
-// events it wants are handed to it as those (deviation: from sdl's events)
+// events it wants are handed to it as those (from sdl's events)
 
 // the window was resized inside a drag of its frame
 static rw::bool32 s_resizedInSizeMove;
@@ -87,7 +87,7 @@ static void WindowSized(int width, int height)
         RsEventHandler(rsCAMERASIZE, &rect);
 
         // sa-mp: windowed, the post effects' buffers follow the client size (the fonts once the drag ends)
-        // deviation: and fullscreen too, where a compositor can size the window after the mode change returned
+        // and fullscreen too, where a compositor can size the window after the mode change returned
         if (!gToggling)
         {
             ScreenSizeChanged(!gInSizeMove);
@@ -120,7 +120,7 @@ static void WindowFocused(bool focused)
 #if !defined(_WIN32)
         else
         {
-            // deviation: the super key's launcher or another window takes a fullscreen game to the taskbar, as d3d9's
+            // the super key's launcher or another window takes a fullscreen game to the taskbar, as d3d9's
             // exclusive mode did on windows, rather than leaving it fullscreen under what came over it (sdl's own
             // minimize on focus loss is off, the game keeps its fullscreen)
             SDL_MinimizeWindow(gWindow);
@@ -257,7 +257,7 @@ static void HandleKey(const SDL_KeyboardEvent& key)
 
     if (gtaTranslateKey(&ck, key.scancode, key.key))
     {
-        // deviation: a release in the pump of its press waits for the next one, so the game sees the press for a frame
+        // a release in the pump of its press waits for the next one, so the game sees the press for a frame
         if (!key.down && s_keysDownInPump[key.scancode] && s_deferredKeyUpCount < SDL_arraysize(s_deferredKeyUps))
             s_deferredKeyUps[s_deferredKeyUpCount++] = ck;
         else
@@ -374,7 +374,7 @@ static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
         gMouseDeltaY += motion.y - gCursorY;
     }
 #else
-    // deviation: sdl's own movement, which skips warps however late their motion comes; the first one after the
+    // sdl's own movement, which skips warps however late their motion comes; the first one after the
     // relative mode is taken is dropped, as x11 (xwayland) gives it the jump from wherever the pointer last was
     if (gDropNextMotion)
         gDropNextMotion = FALSE;
@@ -489,7 +489,7 @@ static void HandleEvent(const SDL_Event& event)
 #if defined(_WIN32)
             WindowFocused(false);
 #else
-            // deviation: the game is told only if the focus stays lost, as grabs make it flap on x11 and wayland
+            // the game is told only if the focus stays lost, as grabs make it flap on x11 and wayland
             s_focusLostTicks = SDL_GetTicks() | 1;
             gAwaitClientClick = FALSE;
             UpdateRelativeMouse();
@@ -539,7 +539,7 @@ static void HandleEvent(const SDL_Event& event)
             break;
 
         case SDL_EVENT_GAMEPAD_ADDED:
-            // deviation: a pad plugged in while the game runs is taken too, directinput's were only enumerated at start
+            // a pad plugged in while the game runs is taken too, directinput's were only enumerated at start
             if (OpenPad(event.gdevice.which))
                 FillPadInfo();
             break;

@@ -48,7 +48,7 @@ void CTinyEncrypt::SetKey(BYTE* pbKey, BYTE bytXORKey)
 
 void CTinyEncrypt::DecryptData(DWORD dwLength, BYTE* pbData)
 {
-    // deviation: whole 8 byte blocks only, the original's odd last word decrypted with the word past the data
+    // whole 8 byte blocks only, the original's odd last word decrypted with the word past the data
     DWORD dwBlocks = dwLength / 8;
     for (DWORD i = 0; i < dwBlocks; i++)
     {

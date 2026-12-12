@@ -55,7 +55,7 @@ void CWaterCannon::Update_OncePerFrame(int16 StreamNumber)
 {
     int16 i, Point;
 
-    // deviation: the jet advances a point per 30 Hz tick, not per frame, so it is as long at any frame rate as at
+    // the jet advances a point per 30 Hz tick, not per frame, so it is as long at any frame rate as at
     // 30 fps
     if (CTimer::GetTimeInMilliseconds() > LastTimeElementStored + WATERCANNON_POINT_INTERVAL && CTimer::GetTicks30())
     {
@@ -80,7 +80,7 @@ void CWaterCannon::Update_OncePerFrame(int16 StreamNumber)
         }
     }
 
-    // deviation: 30 Hz ticks, to push at any frame rate as at 30 fps
+    // 30 Hz ticks, to push at any frame rate as at 30 fps
     if (CTimer::GetTicks30() && ((CTimer::m_FrameCounter30 + StreamNumber) & WATERCANNON_PUSH_FRAME_MASK) == 0)
     {
         PushPeds();
@@ -204,7 +204,7 @@ void CWaterCannon::Render()
 
                     CVector vel2 = vel * 0.6f;
 
-                    // deviation: the splashes are added once per 30 Hz tick, spread over a 30 fps frame, at any frame
+                    // the splashes are added once per 30 Hz tick, spread over a 30 fps frame, at any frame
                     // rate as at 30 fps (and no divide by a 0 ms frame)
                     for (int32 k = 0; k < 2 && CTimer::GetTicks30(); k++)
                     {

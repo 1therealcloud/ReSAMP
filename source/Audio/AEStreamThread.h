@@ -9,7 +9,7 @@
 class CAETrackLoader;
 class CAEStreamingChannel;
 
-// deviation: std::thread and std::mutex in place of the original's CreateThread handle and critical section
+// std::thread and std::mutex in place of the original's CreateThread handle and critical section
 class CAEStreamThread
 {
     std::thread m_thread;

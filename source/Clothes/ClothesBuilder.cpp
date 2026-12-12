@@ -134,7 +134,7 @@ static int32 GetClothesImage(uint32& posn, int32 clothesImage)
     return image != 0 ? image : clothesImage;
 }
 
-// deviation: a part missing from player.img isn't requested, the original streamed its stack garbage
+// a part missing from player.img isn't requested, the original streamed its stack garbage
 bool CClothesBuilder::RequestGeometry(int32 index, uint32 key)
 {
     uint32 posn, size;
@@ -156,7 +156,7 @@ int32 CClothesBuilder::RequestTexture(uint32 key)
     uint32 posn, size;
     int32 txd = CTxdStore::GetSpecialTxdSlot(n);
 
-    // deviation: as RequestGeometry, a texture missing from player.img gives none
+    // as RequestGeometry, a texture missing from player.img gives none
     uint32 fullKey = CKeyGen::AppendStringToKey(key, ".TXD");
     if (key == 0 || !gPlayerImageDir.FindItem(fullKey, posn, size))
         return -1;
@@ -602,7 +602,7 @@ rw::Texture* CClothesBuilder::CopyTexture(rw::Texture* pSrc)
 {
     rw::Raster* pSrcRaster = pSrc->raster;
 
-    // deviation: always a 32-bit copy through an image: the gl3 rasters can be dxt or palettized, which the callers'
+    // always a 32-bit copy through an image: the gl3 rasters can be dxt or palettized, which the callers'
     // 4 bytes a pixel would run past
     rw::Raster* pDestRaster = RasterCopyAs8888(pSrcRaster);
 
@@ -613,7 +613,7 @@ rw::Texture* CClothesBuilder::CopyTexture(rw::Texture* pSrc)
 
 void CClothesBuilder::PlaceTextureOnTopOfTexture(rw::Texture* pDest, rw::Texture* pSrc)
 {
-    // deviation: the clothes txd's raster read through a 32-bit copy, the gl3 one may not have 4 bytes a pixel
+    // the clothes txd's raster read through a 32-bit copy, the gl3 one may not have 4 bytes a pixel
     rw::Raster* pSrcRaster = RasterCopyAs8888(pSrc->raster);
     rw::Raster* pDestRaster = pDest->raster;
     int32 i;

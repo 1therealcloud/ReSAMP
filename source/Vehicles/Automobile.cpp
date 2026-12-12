@@ -667,13 +667,13 @@ void CAutomobile::HydraulicControl()
             bResetHistory = true;
         }
         else
-            // deviation: the counters count 30 fps frames, not frames (a parked car dropped at once at high fps); as
+            // the counters count 30 fps frames, not frames (a parked car dropped at once at high fps); as
             // at 30 fps
             m_nSuspensionHydraulics = MIN(CRAWL_COUNTER, m_nSuspensionHydraulics + (int32)CTimer::GetTicks30());
     }
     else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 && fPrevSpeed < MAX_LOWER_SPEED)
     {
-        // deviation: as above
+        // as above
         m_nSuspensionHydraulics -= MIN((int32)m_nSuspensionHydraulics, (int32)CTimer::GetTicks30());
         if (m_nSuspensionHydraulics == 0)
             m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_OFF, 0.0f);
@@ -772,7 +772,7 @@ void CAutomobile::HydraulicControl()
 
         if (m_nSuspensionHydraulics >= JACKED_COUNTER)
         {
-            // deviation: as the counters above, 30 fps frames
+            // as the counters above, 30 fps frames
             if (m_nSuspensionHydraulics < JACKED_COUNTER + 4)
                 m_nSuspensionHydraulics = MIN(JACKED_COUNTER + 4, m_nSuspensionHydraulics + (int32)CTimer::GetTicks30());
 
@@ -899,7 +899,7 @@ void CAutomobile::HydraulicControl()
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] = 0.0f;
 }
 
-// deviation: the moving parts' step is truncated to whole units each frame, so they move slower at high fps and not at
+// the moving parts' step is truncated to whole units each frame, so they move slower at high fps and not at
 // all at very high fps: a 30 fps frame's whole step, shared out over the frame's share of it with the fraction carried,
 // as at 30 fps. Only the player's car reads the pad, so one carry does
 static int16 GetMovingCollisionStep(CAutomobile* pCar, float fStepPerTimeStep)
@@ -2283,7 +2283,7 @@ void CAutomobile::ProcessBuoyancy()
                 m_vecMoveSpeed.z = -0.1f;
 
             if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
-                // deviation: sinks by a step a frame; per second as at 30 fps
+                // sinks by a step a frame; per second as at 30 fps
                 m_fBuoyancyConstant -= m_fMass * 0.001f * PHYSICAL_GRAVITY * CTimer::GetTimeStepRatio30();
 
             if (m_fBuoyancyConstant < m_fMass * PHYSICAL_GRAVITY)
@@ -2500,7 +2500,7 @@ void CAutomobile::ProcessControl()
             fDistanceLimit = 0.005f;
         }
 
-        // deviation: the averages are per frame, the speed limits have the frame's step in them and the distance is
+        // the averages are per frame, the speed limits have the frame's step in them and the distance is
         // the frame's: averaged, limited and counted (30 fps frames still) as at 30 fps
         float fAverageShare = 1.0f - CMaths::Pow(0.5f, CTimer::GetTimeStepRatio30());
         m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
@@ -2516,7 +2516,7 @@ void CAutomobile::ProcessControl()
             if (m_nNoOfStaticFrames > 10 || bForceStatic)
             {
                 if (!bForceStatic || m_nNoOfStaticFrames > 10)
-                    m_nNoOfStaticFrames = 10 + 1; // deviation: capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
+                    m_nNoOfStaticFrames = 10 + 1; // capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
 
                 bSkipPhysics = true;
                 m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
@@ -6612,7 +6612,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             fFrictionForce = 0.0f;
             fAdhesiveScalar = 0.0f;
             float fBurnoutRotForce = BURNOUT_STEER_MULT * m_fTurnMass * CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
-            // deviation: the burnout's turn is applied each frame with no time step in it; per second as at 30 fps
+            // the burnout's turn is applied each frame with no time step in it; per second as at 30 fps
             fBurnoutRotForce *= CTimer::GetTimeStepRatio30();
             // the force and the point are swapped (kept as the original has them)
             ApplyTurnForce(aWheelOffsets[nWheel1], m_fSteerAngle * fBurnoutRotForce * GetMatrix().GetRight());
@@ -6775,7 +6775,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             {
                 if (fDriveForce > 0.0f)
                 {
-                    // deviation: the airborne wheel's spin steps and decay are per frame; per second as at 30 fps
+                    // the airborne wheel's spin steps and decay are per frame; per second as at 30 fps
                     if (m_aWheelAngularVelocity[nWheel1] < 1.0f)
                         m_aWheelAngularVelocity[nWheel1] -= 0.1f * CTimer::GetTimeStepRatio30();
                 }
@@ -6799,7 +6799,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             {
                 if (fDriveForce > 0.0f)
                 {
-                    // deviation: the airborne wheel's spin steps and decay are per frame; per second as at 30 fps
+                    // the airborne wheel's spin steps and decay are per frame; per second as at 30 fps
                     if (m_aWheelAngularVelocity[nWheel2] < 1.0f)
                         m_aWheelAngularVelocity[nWheel2] -= 0.1f * CTimer::GetTimeStepRatio30();
                 }

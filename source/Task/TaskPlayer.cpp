@@ -1607,7 +1607,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
     pPed->m_vecMoveSpeed = fResistance * pPed->m_vecMoveSpeed + (1.0f - fResistance) * vecNewSpeed;
     CVector vecNewPos = pPed->GetPosition() + pPed->m_vecMoveSpeed * CTimer::GetTimeStep();
     float fWaterZPos = 0.0f;
-    // deviation: the per-frame surfacing decay as at 30 fps
+    // the per-frame surfacing decay as at 30 fps
     float fSurfaceSpeedDecay = CMaths::Pow(SWIM_SURFACE_SPEED_DECAY, CTimer::GetTimeStepRatio30());
     if (CWaterLevel::GetWaterLevel(vecNewPos.x, vecNewPos.y, pPed->GetPosition().z, &fWaterZPos, true, NULL))
     {
@@ -1656,7 +1656,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
         {
             fWaterZPos -= fHeightBelowWater + pPed->GetPosition().z;
             float fReqZSpeed = fWaterZPos / CTimer::GetTimeStep();
-            // deviation: the speed cap at its 30 fps value, as at 30 fps
+            // the speed cap at its 30 fps value, as at 30 fps
             fReqZSpeed = CMaths::Max(-SWIM_BUOYANCY_BOB_SPEED_LIMIT * TIMER_STEP_AT_30FPS, CMaths::Min(SWIM_BUOYANCY_BOB_SPEED_LIMIT * TIMER_STEP_AT_30FPS, fReqZSpeed));
             fReqZSpeed -= pPed->m_vecMoveSpeed.z;
             fReqZSpeed = CMaths::Max(-SWIM_BUOYANCY_BOB_RATE * CTimer::GetTimeStep(), CMaths::Min(SWIM_BUOYANCY_BOB_RATE * CTimer::GetTimeStep(), fReqZSpeed));
@@ -1738,7 +1738,7 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
 
     if (m_nSwimState != SWIM_DIVE)
         m_playedDiveSplash = false;
-    // deviation: the wake, stroke splashes and bubbles at the 30 fps rate, as at 30 fps
+    // the wake, stroke splashes and bubbles at the 30 fps rate, as at 30 fps
     bool bEffectsTick = CTimer::GetTicks30() > 0;
     {
         if (m_nSwimState == SWIM_BREAST || m_nSwimState == SWIM_CRAWL)

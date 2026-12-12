@@ -116,7 +116,7 @@ size_t ConvertCharset(const char* fromCharset, const char* toCharset, const char
         // E2BIG: out is full, iconv stopped on a whole character
         if (errno != EILSEQ && errno != EINVAL)
             break;
-        // deviation: characters the other side can't represent become '?' (sa-mp passed the bytes through)
+        // characters the other side can't represent become '?' (sa-mp passed the bytes through)
         size_t length = InputCharLength(utf8, input, inputLeft);
         input += length;
         inputLeft -= length;

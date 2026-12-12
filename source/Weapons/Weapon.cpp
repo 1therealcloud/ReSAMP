@@ -79,7 +79,7 @@ CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
     // stored, then clamped in place, as in Initialise
     m_nAmmoTotal = nAmmoTotal;
     m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
-    // deviation: a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
+    // a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
     m_nAmmoTotal = MAX(0, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(NULL);
@@ -121,7 +121,7 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed* pOwnerP
     // stored, then clamped in place
     m_nAmmoTotal = nAmmoTotal;
     m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
-    // deviation: a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
+    // a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
     m_nAmmoTotal = MAX(0, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(pOwnerPed);
@@ -161,7 +161,7 @@ void CWeapon::Shutdown()
     m_nTimer = 0;
 }
 
-// deviation: an area weapon (flamethrower, spraycan, extinguisher) shoots and spends ammo once per frame, so at most
+// an area weapon (flamethrower, spraycan, extinguisher) shoots and spends ammo once per frame, so at most
 // once per 30 fps frame per shooter here, as at 30 fps. kept outside CWeapon, whose layout sa-mp shares
 struct tAreaEffectShotGate
 {
@@ -221,7 +221,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
 {
     bool bWeaponFired;
     bool bUseTimer = true;
-    bool bTakeAmmo = true; // deviation: see IsAreaEffectShotDue
+    bool bTakeAmmo = true; // see IsAreaEffectShotDue
     CVector offset(0.0f, 0.0f, 0.6f);
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
     CPed* pThisPed = NULL;
@@ -353,7 +353,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
         case WEAPONTYPE_FLAMETHROWER:
         case WEAPONTYPE_SPRAYCAN:
         case WEAPONTYPE_EXTINGUISHER:
-            // deviation: the shot and its ammo at the 30 fps rate, see IsAreaEffectShotDue
+            // the shot and its ammo at the 30 fps rate, see IsAreaEffectShotDue
             bTakeAmmo = IsAreaEffectShotDue(pEntity);
             bWeaponFired = FireAreaEffect(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, bTakeAmmo);
             bUseTimer = false;
@@ -1147,7 +1147,7 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
                                 break;
                         }
 
-                        // deviation: no load monitor, so the force is always applied (its normal-load result)
+                        // no load monitor, so the force is always applied (its normal-load result)
                         fShootForce *= CMaths::Min(1.0f, ((CPhysical*)pHitEntity)->m_fMass / 1000.0f);
                         ((CPhysical*)pHitEntity)->ApplyForce(fShootForce * pColPoint->GetNormal(), pColPoint->GetPosition() - pHitEntity->GetPosition(), true);
                     }
@@ -1444,7 +1444,7 @@ bool CWeapon::FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
         vecShotDestination = vecShotOrigin + vecShotVector;
     }
 
-    // deviation: the shot and the creeping fire roll only when one is due, as at 30 fps
+    // the shot and the creeping fire roll only when one is due, as at 30 fps
     if (bShotDue)
         CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
 

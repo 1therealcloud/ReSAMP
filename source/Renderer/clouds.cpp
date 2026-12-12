@@ -367,7 +367,7 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
-// deviation: the sky gradient is dithered (as skygrad), the 8-bit gradients between close colours band
+// the sky gradient is dithered (as skygrad), the 8-bit gradients between close colours band
 #ifdef RW_VULKAN
 // built from vk/sky.frag and librw's im3d.vert by vk/gen.py
 #include "vk/spv/im3d_vert.spv.inc"
@@ -499,7 +499,7 @@ void CClouds::RenderSkyPolys()
     Forward.Normalise();
     CVector Right(Forward.y, -Forward.x, 0.0f);
     CVector Center = TheCamera.GetPosition();
-    // deviation: as skygrad, wide enough for the fov and aspect ratio (and the camera's roll), never narrower than the
+    // as skygrad, wide enough for the fov and aspect ratio (and the camera's roll), never narrower than the
     // original's 1.4
     float fWidth = CMaths::Max(1.4f, CMaths::Tan(DEGTORAD(CDraw::GetFOV() * 0.5f)) * 1.25f * (CDraw::GetAspectRatio() / (4.0f / 3.0f)));
 

@@ -51,7 +51,7 @@ struct NetObject
     CVector vecTargetEuler;
     CVector vecEulerDelta;
     float fMoveSpeed;
-    // deviation: the move is placed from where it started and a high resolution clock, where sa-mp steps it a frame
+    // the move is placed from where it started and a high resolution clock, where sa-mp steps it a frame
     // at a time in whole ms and a slow move never arrives at a high frame rate
     CVector vecStart;
     uint64 qwMoveStartCounter;

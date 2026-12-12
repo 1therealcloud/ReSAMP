@@ -261,7 +261,7 @@ static void ScrWorldVehicleRemove(RPCParameters* p)
 
     CPlayerPed* pLocalPed = GetLocalPed();
     if (pLocalPed && pLocalPed->m_nPedFlags.bInVehicle && pLocalPed->m_pMyVehicle == pVehicle)
-        // sa-mp warps out at the current spot (0362), deviation: without its one frame process skip
+        // sa-mp warps out at the current spot (0362), without its one frame process skip
         pLocalPed->WarpFromVehicle(pLocalPed->GetPosition());
     pPlayerPool->GetLocalPlayer()->ClearSurfing(pVehicle);
 
@@ -444,7 +444,7 @@ static void SendClientCheckResponse(uint8 byteType, uint32 dwArg, uint8 byteResu
     pNetGame->GetRakClient()->RPC(&RPC_ClientCheck, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
-// deviation: an image hashed past its end reads what follows it in the game's memory, which an image hasn't got: zeros
+// an image hashed past its end reads what follows it in the game's memory, which an image hasn't got: zeros
 static uint8 ChecksumImage(const uint8* pImage, size_t imageSize, uint16 wOffset, uint16 wLength)
 {
     uint8 buffer[512] = {};
@@ -532,7 +532,7 @@ static void ClientCheck(RPCParameters* p)
         case 0x45: // samp.dll memory
             if (dwArg > 800000)
                 return;
-            // deviation: there is no samp.dll image to hash, so the answer is unreadable memory's (0); hashing our own
+            // there is no samp.dll image to hash, so the answer is unreadable memory's (0); hashing our own
             // module in its place gave a value no server knows either
             SendClientCheckResponse(0x45, dwArg, byteResult);
             break;

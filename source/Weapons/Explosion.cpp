@@ -139,7 +139,7 @@ void CExplosion::Update()
             case EXP_TYPE_CAR:
             case EXP_TYPE_CAR_QUICK:
             case EXP_TYPE_BOAT:
-                // deviation: rolled once per 30 Hz tick, to start fires at any frame rate as at 30 fps
+                // rolled once per 30 Hz tick, to start fires at any frame rate as at 30 fps
                 for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
                 {
                     if (pExplosion->m_pExplodingEntity && (CGeneral::GetRandomNumber() & 31) == 0)
@@ -154,7 +154,7 @@ void CExplosion::Update()
                 }
                 if (AreRtLightsEnabled())
                     AddRtExplosionLight(pExplosion, Temp, 15.0f, true);
-                // deviation: 30 Hz ticks, to flicker at any frame rate as at 30 fps
+                // 30 Hz ticks, to flicker at any frame rate as at 30 fps
                 else if (CTimer::m_FrameCounter30 & 1)
                     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 15.0f, 1.0f, 0.7f, 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
                 break;
@@ -166,10 +166,10 @@ void CExplosion::Update()
             case EXP_TYPE_OBJECT:
                 if (AreRtLightsEnabled())
                     AddRtExplosionLight(pExplosion, Temp, 20.0f, pExplosion->m_eExplosionType != EXP_TYPE_GRENADE);
-                // deviation: 30 Hz ticks, to flicker at any frame rate as at 30 fps
+                // 30 Hz ticks, to flicker at any frame rate as at 30 fps
                 else if (CTimer::m_FrameCounter30 & 1)
                     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 20.0f, 1.0f, 1.0f, 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
-                // deviation: rolled once per 30 Hz tick, for the heli's blasts at any frame rate as at 30 fps
+                // rolled once per 30 Hz tick, for the heli's blasts at any frame rate as at 30 fps
                 for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
                 {
                     if (pExplosion->m_eExplosionType == EXP_TYPE_HELI && CGeneral::GetRandomNumberInRange(0, 100) < 5 && pExplosion->m_pExplodingEntity)
@@ -201,7 +201,7 @@ void CExplosion::Update()
                 break;
         }
 
-        // deviation: the count stops at 255 where it wrapped to 0 and ended the explosion early above 60 fps; the
+        // the count stops at 255 where it wrapped to 0 and ended the explosion early above 60 fps; the
         // explosion ends on its time
         if (nTimeLeft > 0)
         {
@@ -216,7 +216,7 @@ void CExplosion::Update()
         // vehicle explosions throw up to three jets of burning fuel for their first 200 ms (AddExplosion picks them)
         if ((pExplosion->m_eExplosionType == EXP_TYPE_CAR || pExplosion->m_eExplosionType == EXP_TYPE_CAR_QUICK || pExplosion->m_eExplosionType == EXP_TYPE_BOAT ||
              pExplosion->m_eExplosionType == EXP_TYPE_HELI) &&
-            pExplosion->m_fuelTime <= 200 && CTimer::GetTicks30()) // deviation: jets once per 30 Hz tick, at any frame rate as at 30 fps
+            pExplosion->m_fuelTime <= 200 && CTimer::GetTicks30()) // jets once per 30 Hz tick, at any frame rate as at 30 fps
         {
             for (int32 i = 0; i < NUM_EXPLOSION_FUEL_JETS; i++)
             {

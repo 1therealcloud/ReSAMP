@@ -10,7 +10,7 @@
 #include "../platform/wintypes.h"
 #include "Stream.h"
 
-// deviation: the client's reader only, the archive tool's writer side (ARCTOOL) isn't ported
+// the client's reader only, the archive tool's writer side (ARCTOOL) isn't ported
 
 // SAA_FILE_ID := {'S', 'A', 'M', 'P'} ignoring first 3 bits of each char
 //	first 3 bits are 010 anyhow :)
@@ -95,7 +95,7 @@ typedef struct _SAA_FILE_HEADER
         this->headerV2.dwCompleteID ^= this->headerV2.dwXORKey;
     }
 
-    // deviation: false when the file is shorter than the header, the original read on regardless
+    // false when the file is shorter than the header, the original read on regardless
     bool Read(CAbstractStream* pStream)
     {
         DWORD dwV1Size = sizeof(DWORD) * 2 + sizeof(WORD) * dwFakeDataSize;

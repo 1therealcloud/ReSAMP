@@ -643,7 +643,7 @@ void CGarage::Update(int32 MyIndex)
                                 if (Type == GARAGE_BOMBSHOP3)
                                     CGarages::GivePlayerDetonator();
                             }
-                            // deviation: no help box (removed from chud), nor the explosives stat
+                            // no help box (removed from chud), nor the explosives stat
                         }
                         else
                         {
@@ -704,7 +704,7 @@ void CGarage::Update(int32 MyIndex)
         case GARAGE_HIDEOUT_SIXTEEN:
         case GARAGE_HIDEOUT_SEVENTEEN:
         case GARAGE_HIDEOUT_EIGHTEEN:
-            // deviation: only the door: sa-mp's cars are server vehicles, none are stored, restored or removed
+            // only the door: sa-mp's cars are server vehicles, none are stored, restored or removed
             switch (State)
             {
                 case GSTATE_OPEN:
@@ -762,7 +762,7 @@ void CGarage::Update(int32 MyIndex)
         case GARAGE_POLICE_IMPOUND_LA:
         case GARAGE_POLICE_IMPOUND_SF:
         case GARAGE_POLICE_IMPOUND_LV:
-            // deviation: only the state: no cars are stored, restored or lined up
+            // only the state: no cars are stored, restored or lined up
             switch (State)
             {
                 case GSTATE_OPEN:
@@ -1387,7 +1387,7 @@ void CGarage::PlayerArrestedOrDied()
     }
 }
 
-// deviation: only snaps the doors shut, no cars are stored or removed
+// only snaps the doors shut, no cars are stored or removed
 void CGarages::CloseHideOutGaragesBeforeSave()
 {
     for (int32 Index = 0; Index < MAX_NUM_GARAGES; Index++)

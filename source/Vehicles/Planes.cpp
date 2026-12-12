@@ -1343,7 +1343,7 @@ void CPlane::Fix()
         Damage.SetDoorStatus(REAR_LEFT_DOOR, DT_DOOR_MISSING);
         Damage.SetDoorStatus(REAR_RIGHT_DOOR, DT_DOOR_MISSING);
 
-        // deviation: keep the door the constructor gave these planes (the hydra's canopy), fixing one lost it
+        // keep the door the constructor gave these planes (the hydra's canopy), fixing one lost it
         int32 mi = GetModelIndex();
         if (mi == MODEL_HYDRA || mi == MODEL_RUSTLER || mi == MODEL_CROPDUST || mi == MODEL_SHAMAL || mi == MODEL_NEVADA || mi == MODEL_STUNT)
             Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);

@@ -22,7 +22,7 @@ bool CCustomRoadsignMgr::Initialise()
     {
         rw::Texture* texture;
         texture = rw::Texture::read("roadsignfont", NULL);
-        // deviation: the plates copy the charset's pixels at 4 bytes each, which the gl3 raster may not have
+        // the plates copy the charset's pixels at 4 bytes each, which the gl3 raster may not have
         TextureMake8888(texture);
         texture->setFilter(rw::Texture::NEAREST);
         texture->setAddressU(rw::Texture::CLAMP);
@@ -791,7 +791,7 @@ static bool drawPlateTextEE(char* TheText, int32 nNumLetters, rw::Raster* pChars
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        // deviation: gl3's locked rows run bottom up, so rows are found with RasterLockedRow and walked downwards
+        // gl3's locked rows run bottom up, so rows are found with RasterLockedRow and walked downwards
         uint8* Src = RasterLockedRow(pCharsetRaster, pCharset, PY * ROADSIGN_CHAR_HEIGHT) + PX * ROADSIGN_CHAR_BYTES;
         uint8* Dst = RasterLockedRow(pPlateRaster, pDestRaster, 0) + LETTER * ROADSIGN_CHAR_BYTES;
 

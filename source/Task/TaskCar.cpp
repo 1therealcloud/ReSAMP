@@ -1908,7 +1908,7 @@ void CTaskSimpleCarDrive::StopBopping()
     m_bopStartTime = -1;
 }
 
-// deviation: the toggle roll's chance per 30 fps frame, so bopping starts and stops as at 30 fps
+// the toggle roll's chance per 30 fps frame, so bopping starts and stops as at 30 fps
 static bool RollHeadBopToggle30()
 {
     const float fChance30 = (999 - CAR_DRIVE_BOP_TOGGLE_ROLL) / 1000.0f;

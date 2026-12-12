@@ -18,7 +18,7 @@
 // as a distance up from the screen's bottom, and its size
 #define RADAR_LEFT 40.0f
 #define RADAR_TOP_FROM_BOTTOM 104.0f
-// deviation: round, as many pixels wide as high under HUD_SCALE_X, where the original was 94 wide
+// round, as many pixels wide as high under HUD_SCALE_X, where the original was 94 wide
 #define RADAR_HEIGHT 76.0f
 #define RADAR_WIDTH (RADAR_HEIGHT / SCREEN_UNIT_ASPECT)
 

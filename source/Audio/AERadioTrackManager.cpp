@@ -1230,7 +1230,7 @@ void CAERadioTrackManager::CheckForTrackConcatenation()
 
         // when both run in one frame (the play mode changed to or from sequential just as the stream moved on to the
         // next track), the queue started at TrackIDs[2] with TrackIDs[1] left -1, and the MP3 player went silent
-        // deviation: queue starts at the next track's slot, the mp3 player no longer goes silent
+        // queue starts at the next track's slot, the mp3 player no longer goes silent
         TrackIndex = 1;
         if (m_ActiveSettings.TrackIDs[1] == -1)
         {

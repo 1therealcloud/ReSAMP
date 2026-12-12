@@ -63,7 +63,7 @@ float padX1;
 
 float padY1;
 
-// deviation: sdl in place of directinput. PSGLOBAL(m_field1c) is non-null while the mouse is open, m_field20 and
+// sdl in place of directinput. PSGLOBAL(m_field1c) is non-null while the mouse is open, m_field20 and
 // m_field24 hold the pads' SDL_Gamepad, m_field18 is unused
 SDL_Gamepad** PadSlot(unsigned int padID)
 {
@@ -93,7 +93,7 @@ void WarpMouse(float x, float y)
     SDL_WarpMouseInWindow(gWindow, x, y);
 }
 
-// deviation: what directinput's exclusive mouse and the windowed ClipCursor did is sdl's relative mouse mode, the
+// what directinput's exclusive mouse and the windowed ClipCursor did is sdl's relative mouse mode, the
 // cursor hidden and held in the window with the movement from raw input
 void UpdateRelativeMouse()
 {
@@ -140,7 +140,7 @@ void psMouseSetPos(rw::V2d* pos)
 #if defined(_WIN32)
         if (gInSizeMove || !SDL_GetWindowRelativeMouseMode(gWindow))
 #else
-        // deviation: no warp while the relative mode is refused or waits, as async warps (x11) undo the movement
+        // no warp while the relative mode is refused or waits, as async warps (x11) undo the movement
         if (gInSizeMove)
 #endif
             WarpMouse(pos->x, pos->y);
@@ -189,7 +189,7 @@ rw::bool32 IsMouseOutsideGameWindow()
     return !IsCursorInClientArea();
 }
 
-// deviation: the mouse is sdl's. Exclusive (directinput's DISCL_EXCLUSIVE, fullscreen play) is sdl's relative mode,
+// the mouse is sdl's. Exclusive (directinput's DISCL_EXCLUSIVE, fullscreen play) is sdl's relative mode,
 // which hides the cursor and gives raw movement as the exclusive device did
 long DInput_InitMouseDevice(bool exclusive)
 {
@@ -212,7 +212,7 @@ static LONG PadAxis(SDL_Gamepad* pad, SDL_GamepadAxis axis)
     return (LONG)SDL_GetGamepadAxis(pad, axis) * 2000 / 32767;
 }
 
-// deviation: the pad's state from sdl's gamepad in place of directinput's, laid out as a generic usb pad of the
+// the pad's state from sdl's gamepad in place of directinput's, laid out as a generic usb pad of the
 // original's days: the buttons in the order InitDefaultControlConfigJoyPad's generic defaults expect (ps2 names), the
 // right stick on z and z rotation, the d-pad on the pov hat. Bindings saved from a directinput pad may differ
 static void ReadPadState(SDL_Gamepad* pad, JoyState* state)
@@ -511,7 +511,7 @@ long initPads()
     return PSGLOBAL(m_field20) ? 0 : 1;
 }
 
-// deviation: from sdl's key events in place of WM_KEYDOWN's virtual keys. The keypad's keys are always the keypad's, as
+// from sdl's key events in place of WM_KEYDOWN's virtual keys. The keypad's keys are always the keypad's, as
 // the original gave them with num lock off too; the shifts go through gtaTranslateShiftKey
 bool gtaTranslateKey(RsKeyCodes* ck, SDL_Scancode scancode, SDL_Keycode key)
 {

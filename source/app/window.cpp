@@ -54,7 +54,7 @@ void psWindowSetText(const char* text)
     SDL_SetWindowTitle(gWindow, title);
 }
 
-// deviation: sdl makes the window (hidden until librw has its context, as the original's had no WS_VISIBLE), and librw
+// sdl makes the window (hidden until librw has its context, as the original's had no WS_VISIBLE), and librw
 // gets it through EngineOpenParams
 void* InitInstance(void* instance)
 {
@@ -187,7 +187,7 @@ void ApplyVideoMode(int32 Mode)
 
         if (SDL_GetClosestFullscreenDisplayMode(display, vm.width, vm.height, desktop ? desktop->refresh_rate : 0.0f, false, &mode))
         {
-            // deviation: the desktop's own mode goes fullscreen without a mode set, which blanked the screen for half
+            // the desktop's own mode goes fullscreen without a mode set, which blanked the screen for half
             // a second to set the mode it already had
             if (desktop && mode.w == desktop->w && mode.h == desktop->h && mode.refresh_rate == desktop->refresh_rate)
                 SDL_SetWindowFullscreenMode(gWindow, NULL);
@@ -195,7 +195,7 @@ void ApplyVideoMode(int32 Mode)
                 SDL_SetWindowFullscreenMode(gWindow, &mode);
         }
 #else
-        // deviation: the desktop's mode, as x11 and wayland fake a mode change with a window of the desktop's size
+        // the desktop's mode, as x11 and wayland fake a mode change with a window of the desktop's size
         SDL_SetWindowFullscreenMode(gWindow, NULL);
 #endif
         SDL_SetWindowFullscreen(gWindow, true);
@@ -331,7 +331,7 @@ void SaveWindowedRect()
     if (!IsWindowedMode() || !gWindow)
         return;
 
-    // deviation: sdl has no restored rect of a maximized window (GetWindowPlacement's), so a maximized or minimized
+    // sdl has no restored rect of a maximized window (GetWindowPlacement's), so a maximized or minimized
     // window keeps the last normal one
     if (SDL_GetWindowFlags(gWindow) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_MAXIMIZED))
         return;
@@ -371,7 +371,7 @@ static SDL_Rect GetWindowedRect(int32 clientWidth, int32 clientHeight)
     if (s_windowedRect.w > 0 && IsRectOnDisplay(&s_windowedRect))
         return s_windowedRect;
 
-    // deviation: the first window is half the fullscreen size, not all of it
+    // the first window is half the fullscreen size, not all of it
     clientWidth /= 2;
     clientHeight /= 2;
 
@@ -559,7 +559,7 @@ static rw::bool32 ShowDeviceDialog(void* instance, void* window)
     SetThreadDpiAwarenessContext(oldDpiContext);
     return result;
 #else
-    // deviation: no dialog off windows, the current display in the saved mode
+    // no dialog off windows, the current display in the saved mode
     GcurSelVM = FindFullscreenMode(FrontEndMenuManager.m_PrefsResolutionDisp);
     return GcurSelVM >= 0;
 #endif
@@ -648,7 +648,7 @@ rw::bool32 psSelectDevice()
         if (!rw::Engine::setSubSystem(uiAdapter))
             return FALSE;
 
-        // deviation: pc leaves the dialog's mode unsaved, so the next start offers the default again; saved by
+        // pc leaves the dialog's mode unsaved, so the next start offers the default again; saved by
         // WinMain once the controls are read back, as saving here would write the default controls
         if (!multiMonitor && GcurSelVM >= 0 && (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
         {
@@ -757,7 +757,7 @@ CGamma::CGamma() {}
 
 CGamma::~CGamma() {}
 
-// deviation: the ramp is librw's curve over the finished frame, which also takes in a window, where the original's
+// the ramp is librw's curve over the finished frame, which also takes in a window, where the original's
 // ramp only did in fullscreen. the desktop's ramp is never touched. the gl device has no such pass, so there m_field0
 // stays 0, the original's own state for a device that can't take a ramp
 void CGamma::init()

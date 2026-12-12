@@ -946,7 +946,7 @@ void CEventHandler::ComputeVehicleDiedResponse(CEvent* pEvent, CTask* pTaskActiv
 
 void CEventHandler::ComputeOnFireResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
 {
-    // deviation: actors burn in place as players do, they don't run from the player
+    // actors burn in place as players do, they don't run from the player
     if (m_pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim() == NULL)
     {
         m_pTaskSecondaryPartialAnim = new CTaskSimplePlayerOnFire();

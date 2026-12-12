@@ -25,7 +25,7 @@
 #include "Building.h"
 
 #include <new>
-// deviation: the original defined dinput.h's GUIDs here; the input is sdl's, so they're gone
+// the original defined dinput.h's GUIDs here; the input is sdl's, so they're gone
 #include "../FrontEnd/Frontend.h"
 
 #include <string.h>

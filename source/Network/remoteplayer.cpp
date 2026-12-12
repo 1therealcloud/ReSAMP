@@ -228,7 +228,7 @@ void CRemotePlayer::Process()
             }
             else
             {
-                // deviation: sa-mp drops it for the whole entry, but a ped without collision doesn't apply its move speed
+                // sa-mp drops it for the whole entry, but a ped without collision doesn't apply its move speed
                 // (CPhysical::ProcessCollision), so it ran on the spot until the sync teleported it; walking to the door
                 // keeps collision
                 bool bGoingToDoor = m_pPlayerPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL) != nullptr;
@@ -327,7 +327,7 @@ void CRemotePlayer::Process()
     if (m_byteStatus == 2 && iElapsed < 1500)
         m_byteStatus = 0;
 
-    // deviation: the ped carries the synced health (sa-mp held it at 1000, so the target triangle stayed green);
+    // the ped carries the synced health (sa-mp held it at 1000, so the target triangle stayed green);
     // death comes from the server, so it stays above 0 locally
     if (m_byteState != PLAYER_STATE_WASTED)
     {

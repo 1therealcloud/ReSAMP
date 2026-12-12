@@ -252,7 +252,7 @@ void CWeather::Update()
     if (IsRainy(NewWeatherType) && IsRainy(OldWeatherType) && !CCullZones::CamNoRain() && !(CCullZones::PlayerNoRain()) && UnderWaterness <= 0.0f &&
         CGame::currArea == AREA_MAIN_MAP)
     {
-        // deviation: the rolls are made only on 30 Hz ticks and the burst counts them, so storms flash at any frame
+        // the rolls are made only on 30 Hz ticks and the burst counts them, so storms flash at any frame
         // rate as at 30 fps
         if (CTimer::GetTicks30())
         {
@@ -517,7 +517,7 @@ void CWeather::Update()
     if (WaterFogFXControl > 1.0f)
         WaterFogFXControl = 1.0f;
 
-    // deviation: servers set weather ids past WEATHER_LAST, the original read past the table
+    // servers set weather ids past WEATHER_LAST, the original read past the table
     OldWindyness = (OldWeatherType >= 0 && OldWeatherType < WEATHER_LAST) ? Windyness[OldWeatherType] : 0.0f;
     NewWindyness = (NewWeatherType >= 0 && NewWeatherType < WEATHER_LAST) ? Windyness[NewWeatherType] : 0.0f;
     Wind = (1.0f - InterpolationValue) * OldWindyness + InterpolationValue * NewWindyness;
@@ -918,7 +918,7 @@ void CWeather::AddRain()
     {
         if (StreamAfterRainTimer > 0)
         {
-            StreamAfterRainTimer -= CTimer::GetTicks30(); // deviation: 30 Hz ticks, at any frame rate as at 30 fps
+            StreamAfterRainTimer -= CTimer::GetTicks30(); // 30 Hz ticks, at any frame rate as at 30 fps
         }
         else
         {
@@ -927,7 +927,7 @@ void CWeather::AddRain()
         }
     }
 
-    // deviation: the particles are added and the haze fades once per 30 Hz tick, at any frame rate as at 30 fps
+    // the particles are added and the haze fades once per 30 Hz tick, at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         if (Wind > WEATHER_SANDSTORM_MIN_WIND && !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && UnderWaterness <= 0.0f)
@@ -1024,7 +1024,7 @@ void CWeather::RenderRainStreaks()
 
     RainStrength = (64.0f - CTimeCycle::m_FogReduction) / 64.0f * RainStrength;
 
-    // deviation: a step per 30 Hz tick, at any frame rate as at 30 fps
+    // a step per 30 Hz tick, at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         if (CurrentRainParticleStrength < RainStrength)
@@ -1145,7 +1145,7 @@ void CWeather::RenderRainStreaks()
         TempBufferVerticesStored += 2;
         TempBufferIndicesStored += 2;
 
-        // deviation: the streaks fall and fade per 30 Hz tick, at any frame rate as at 30 fps
+        // the streaks fall and fade per 30 Hz tick, at any frame rate as at 30 fps
         for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
         {
             zCoor[i] -= CGeneral::GetRandomNumberInRange(0.01f, 0.1f);

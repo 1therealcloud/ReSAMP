@@ -11,7 +11,7 @@ extern int g_numSoundChannelsUsed;
 class CAEAudioChannel
 {
 protected:
-    // deviation: the mixer's buffer (AEAudioMixer.h) in place of DirectSound's; a 3D buffer pans by SetPosition
+    // the mixer's buffer (AEAudioMixer.h) in place of DirectSound's; a 3D buffer pans by SetPosition
     CAESoundBuffer* m_pSoundBuffer;
     uint8 _pad10[0x14]; // not worked out yet
     uint32 m_dwTotalBufferBytes;
@@ -54,7 +54,7 @@ protected:
     void UpdateStatus();
     int16 ConvertFromBytesToMS(uint32 dwBytes);
     int32 ConvertFromMsToBytes(uint32 dwMs);
-    // deviation: the mixer's buffers are never lost, so RestoreBuffer and Lost are gone
+    // the mixer's buffers are never lost, so RestoreBuffer and Lost are gone
     uint32 GetCurrentPlaybackPosition();
     // releases the buffer, where the original releases its DirectSound buffer and 3D buffer
     void ReleaseBuffer();

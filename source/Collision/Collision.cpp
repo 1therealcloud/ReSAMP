@@ -752,7 +752,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere& sphere, const Collision
         colPoint.SetDataA(sphere.m_data);
         colPoint.SetSurfaceTypeB(triangle.m_nSurfaceType);
         colPoint.SetPieceTypeB(COLPOINT_PIECETYPE_DEFAULT);
-        // deviation: the triangle's lighting too, the point kept whatever an earlier test left there
+        // the triangle's lighting too, the point kept whatever an earlier test left there
         colPoint.SetLightingB(triangle.m_nLighting);
         colPoint.SetDepth(sphere.m_fRadius - fFinalDistance);
         fDistanceSqr = fFinalDistanceSqr;
@@ -857,7 +857,7 @@ bool CCollision::ProcessLineSphere(const CColLine& line, const CColSphere& spher
         colPoint.SetDataB(sphere.m_data);
         colPoint.SetSurfaceTypeA(0);
         colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
-        // deviation: a line's A lighting and depth are set too, the point kept whatever an earlier test left there
+        // a line's A lighting and depth are set too, the point kept whatever an earlier test left there
         colPoint.SetLightingA(0);
         colPoint.SetDepth(0.0f);
         fCollisionRatio = fRatio;
@@ -972,7 +972,7 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
         CalculateColPointInsideBox(box, line.m_vecStart, colPoint);
         colPoint.SetSurfaceTypeA(0);
         colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
-        // deviation: as in ProcessLineSphere
+        // as in ProcessLineSphere
         colPoint.SetLightingA(0);
         colPoint.SetDataB(box.m_data);
         fCollisionRatio = 0.0f;
@@ -1100,7 +1100,7 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
         colPoint.SetDataB(box.m_data);
         colPoint.SetSurfaceTypeA(0);
         colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
-        // deviation: as in ProcessLineSphere
+        // as in ProcessLineSphere
         colPoint.SetLightingA(0);
         colPoint.SetDepth(0.0f);
         fCollisionRatio = fFinalRatio;
@@ -1349,7 +1349,7 @@ bool CCollision::ProcessLineTriangle(const CColLine& line, const CollisionVector
             colPoint.SetLightingB(triangle.m_nLighting);
             colPoint.SetSurfaceTypeA(0);
             colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
-            // deviation: as in ProcessLineSphere
+            // as in ProcessLineSphere
             colPoint.SetLightingA(0);
             colPoint.SetDepth(0.0f);
 
@@ -1431,7 +1431,7 @@ bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CC
     if (pColData == NULL)
         return false;
 
-    // deviation: the crossings are this line's, nothing cleared them and every line and col model test added to them
+    // the crossings are this line's, nothing cleared them and every line and col model test added to them
     ms_iProcessLineNumCrossings = 0;
 
     Invert(mat, matTransform);

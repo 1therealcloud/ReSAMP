@@ -1973,7 +1973,7 @@ void CPed::PlayFootSteps()
 
     bool bThisPedIsSkater = (m_pPedStats == CPedStats::GetPedStatInfo(PEDSTAT_SKATER));
 
-    // deviation: counted down in 30 fps frames, so the trail lasts as at 30 fps
+    // counted down in 30 fps frames, so the trail lasts as at 30 fps
     if (m_nPedFlags.bDoBloodyFootprints && m_nTimeOfDeath > 0 && m_nTimeOfDeath < 300)
     {
         m_nTimeOfDeath -= MIN(m_nTimeOfDeath, CTimer::GetTicks30());
@@ -2441,7 +2441,7 @@ void CPed::GiveDelayedWeapon(eWeaponType weaponType, uint32 ammo)
     }
 }
 
-// deviation: the ammo is signed (sa-mp's GivePlayerWeapon passes a negative amount to take ammo away) and the sum is
+// the ammo is signed (sa-mp's GivePlayerWeapon passes a negative amount to take ammo away) and the sum is
 // kept in 0..WEAPON_MAX_AMMO; the original only capped the top, so a negative or wrapped total jammed the weapon
 static int32 AddAmmoClamped(int32 total, uint32 ammoQuantity)
 {
@@ -3416,7 +3416,7 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& 
 {
     uint8 nNumChecks = 1;
 
-    // deviation: a remote player steps like any other ped, the local player's extra sub steps are there to stop our own
+    // a remote player steps like any other ped, the local player's extra sub steps are there to stop our own
     // ped tunnelling through walls, a remote one is put back by its sync anyway and paid them every collision pass
     bool bPlayerSteps = GetPlayerData() && !IsRemotePlayer();
 

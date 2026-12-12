@@ -385,7 +385,7 @@ rw::bool32 RsRwInitialize(void* displayID)
     if (RsEventHandler(rsINPUTDEVICEATTACH, NULL) == rsEVENTERROR)
         return FALSE;
 
-    // deviation: the platform's sdl window in place of the win32 handle (displayID), librw's gl3 device makes its
+    // the platform's sdl window in place of the win32 handle (displayID), librw's gl3 device makes its
     // context in it and leaves its size and fullscreen to the platform
     static SDL_Window* window;
     window = gWindow;

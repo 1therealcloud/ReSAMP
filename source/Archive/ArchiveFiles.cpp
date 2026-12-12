@@ -10,7 +10,7 @@
 
 CArchiveFS* g_pArchive;
 
-// deviation: lookups are serialised, the hooks ran on whichever thread opened a file with nothing to keep two from
+// lookups are serialised, the hooks ran on whichever thread opened a file with nothing to keep two from
 // reading the archive's stream at once
 static SDL_Mutex* s_pArchiveMutex;
 
@@ -21,7 +21,7 @@ bool ArchiveLoad()
 
     DebugOutput("Loading Archive\n");
 
-    // deviation: from the working directory, the game's folder, as the original's load (it worked out samp.dll's
+    // from the working directory, the game's folder, as the original's load (it worked out samp.dll's
     // folder and then didn't use it)
     g_pArchive = new CArchiveFS;
     if (!g_pArchive->Load("samp.saa"))
@@ -48,7 +48,7 @@ void ArchiveUnload()
     s_pArchiveMutex = NULL;
 }
 
-// ArchiveFileNameOnly: the part after the last slash or backslash, the path's trailing space dropped. deviation: into
+// ArchiveFileNameOnly: the part after the last slash or backslash, the path's trailing space dropped. into
 // a buffer, the original cut the space off the caller's string
 static const char* ArchiveFileNameOnly(const char* path, char* buffer, size_t size)
 {

@@ -2289,7 +2289,7 @@ bool CStreaming::CarIsCandateForRemoval(int32 MI)
     return CModelInfo::GetModelInfo(MI)->GetNumRefs() == 0 && !ms_aInfoForModel[MI].IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED) && HasModelLoaded(MI);
 }
 
-// deviation: no zone car groups, so the loaded car models go in the order they came in
+// no zone car groups, so the loaded car models go in the order they came in
 bool CStreaming::RemoveLoadedVehicle()
 {
     for (int32 C = 0; C < ms_vehiclesLoaded.CountMembers(); C++)

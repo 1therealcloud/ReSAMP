@@ -74,7 +74,7 @@ void CLoadingScreen::NewChunkLoaded()
         return;
     }
 
-    // deviation: don't step past the last splash
+    // don't step past the last splash
     if (m_currDisplayedSplash < NUM_LOADING_SPLASHES - 1 &&
         ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) || (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME)))
     {

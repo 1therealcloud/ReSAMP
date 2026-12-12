@@ -133,7 +133,7 @@ static bool loadGrassModelSet(rw::Atomic** ppAtomics, const char** ppNames)
         StrPrintf(path, "models\\grass\\%s", ppNames[i]);
 
         rw::Clump* pClump = ReadGrassClump(path);
-        // deviation: a missing model fails the load, the original read through the null
+        // a missing model fails the load, the original read through the null
         if (!pClump)
             return false;
 
@@ -198,7 +198,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
     s_native fd = CFileMgr::OpenFile(CModData::GetPath(gamePath, pFilename), "r");
     CFileMgr::SetDir("");
 
-    // deviation: a missing file fails the load, the original read from it anyway
+    // a missing file fails the load, the original read from it anyway
     if (!fd)
         return false;
 
@@ -209,7 +209,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
         if (!strcmp(pLine, ";the end"))
             break;
 
-        // deviation: empty lines are skipped, the original parsed them as a surface name
+        // empty lines are skipped, the original parsed them as a surface name
         if (pLine[0] == ';' || pLine[0] == '\0')
             continue;
 
@@ -313,7 +313,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
         }
     }
 
-    // deviation: the file is closed on a failed load too
+    // the file is closed on a failed load too
     CFileMgr::CloseFile(fd);
     return bLoaded;
 }

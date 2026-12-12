@@ -81,7 +81,7 @@ public:
             Close();
     }
 
-    // deviation: whether the file opened, the archive checks it before reading
+    // whether the file opened, the archive checks it before reading
     bool IsOpen() const
     {
         return m_fiFile != NULL;
@@ -116,7 +116,7 @@ public:
         switch (type)
         {
             case TypeText:
-                // deviation: no 't' off windows, the c library's text mode is its default
+                // no 't' off windows, the c library's text mode is its default
 #if defined(_WIN32)
                 szMode[nPos++] = 't';
 #endif
@@ -126,7 +126,7 @@ public:
                 break;
         }
 
-        // deviation: the game's path lookup (GameFOpen) in place of fopen_s
+        // the game's path lookup (GameFOpen) in place of fopen_s
         m_fiFile = GameFOpen(szFilename, szMode);
         if (m_fiFile == NULL)
             return false;

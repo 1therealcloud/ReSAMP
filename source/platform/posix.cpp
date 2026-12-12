@@ -289,7 +289,7 @@ static uint16_t LocaleLanguageId()
 
 void GetLanguageIds(uint16_t* system, uint16_t* user, uint16_t* keyboard)
 {
-    // deviation: the keyboard's layout is the locale's language too
+    // the keyboard's layout is the locale's language too
     *system = *user = *keyboard = LocaleLanguageId();
 }
 

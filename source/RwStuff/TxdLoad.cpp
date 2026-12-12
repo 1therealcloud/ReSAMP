@@ -49,7 +49,7 @@ rw::Texture* RwTextureGtaStreamRead(rw::Stream* stream)
     {
         return NULL;
     }
-    // deviation: the pc txds hold d3d rasters, which librw's gl3 can't draw, so they're converted as they load
+    // the pc txds hold d3d rasters, which librw's gl3 can't draw, so they're converted as they load
     pTexture->raster = rw::Raster::convertTexToCurrentPlatform(pTexture->raster);
 
     if (gGameState == 8)

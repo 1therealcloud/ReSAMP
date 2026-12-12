@@ -321,7 +321,7 @@ void CBoat::ProcessControl()
     if (m_nPhysicalFlags.bRenderScorched)
     {
         if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
-            // deviation: sinks by a step a frame; per second as at 30 fps
+            // sinks by a step a frame; per second as at 30 fps
             m_fBuoyancyConstant += m_fMass * -0.001f * PHYSICAL_GRAVITY * CTimer::GetTimeStepRatio30();
     }
 

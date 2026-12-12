@@ -15,7 +15,7 @@
 
 #include <stddef.h>
 
-// deviation: a file index is the entry's tree node, pointer wide (the original's DWORD truncates it on x64)
+// a file index is the entry's tree node, pointer wide (the original's DWORD truncates it on x64)
 typedef DWORD_PTR AFS_FILE_INDEX;
 #define FS_INVALID_FILE ((AFS_FILE_INDEX) - 1)
 
@@ -69,7 +69,7 @@ typedef struct _AFS_ENTRYBT_NODE
 
     _AFS_ENTRYBT_NODE* FindEntry(DWORD dwHash)
     {
-        // deviation: an empty tree finds nothing, the original read through the null entry
+        // an empty tree finds nothing, the original read through the null entry
         if (this->pEntry == NULL)
             return NULL;
 
@@ -96,7 +96,7 @@ typedef struct _AFS_ENTRYBT_NODE
         }
     }
 
-    // deviation: empties the tree, for an archive loaded again (the original's Unload left the old nodes in)
+    // empties the tree, for an archive loaded again (the original's Unload left the old nodes in)
     void Clear()
     {
         if (this->pLNode != NULL)
@@ -160,7 +160,7 @@ public:
         return m_dwNumEntries;
     }
 
-    // deviation: whether the signature checked out, the original only printed it
+    // whether the signature checked out, the original only printed it
 };
 #pragma pack(pop)
 

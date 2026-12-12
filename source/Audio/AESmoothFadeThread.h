@@ -33,7 +33,7 @@ typedef struct
 
 class CAESmoothFadeThread
 {
-    // deviation: a std::thread in place of the original's CreateThread handle and thread id
+    // a std::thread in place of the original's CreateThread handle and thread id
     std::thread m_Thread;
     // the requests, shared by the game, stream and fade threads
     std::mutex m_Mutex;

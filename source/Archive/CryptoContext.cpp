@@ -9,10 +9,10 @@
 
 CCryptoContext::CCryptoContext(void)
 {
-    // deviation: no provider to open (CryptAcquireContextA), nothing can fail
+    // no provider to open (CryptAcquireContextA), nothing can fail
 }
 
 CCryptoContext::~CCryptoContext(void)
 {
-    // deviation: no provider to release or key set to delete
+    // no provider to release or key set to delete
 }

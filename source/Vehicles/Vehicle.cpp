@@ -951,7 +951,7 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) * CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
     }
 
-    // deviation: a stop speed cancels the slip in one frame, but the limit has the time step in it, so a high fps
+    // a stop speed cancels the slip in one frame, but the limit has the time step in it, so a high fps
     // frame would judge a wheel skidding that a 30 fps frame keeps rolling: judged on the stop speeds as a 30 fps frame
     // has them (the slip parts by the frame's share, the drive and limits as they are)
     float fJudgedAlongForward = 0.0f;
@@ -990,7 +990,7 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
-            // deviation: the rolling friction is per frame with no time step in it; per second as at 30 fps
+            // the rolling friction is per frame with no time step in it; per second as at 30 fps
             fDriveDeceleration *= CTimer::GetTimeStepRatio30();
         }
 
@@ -1045,7 +1045,7 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
     }
     else
     {
-        // deviation: a rolling wheel cancels its slip at up to the frame's limit, as much per second as at 30 fps
+        // a rolling wheel cancels its slip at up to the frame's limit, as much per second as at 30 fps
         float fStopSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
         if (fStopSqr > fAdhesiveLimitSqr)
         {
@@ -1191,7 +1191,7 @@ void CVehicle::ProcessBikeWheel(CVector& vecForward, CVector& vecRight, CVector&
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
-            // deviation: the rolling friction is per frame with no time step in it; per second as at 30 fps
+            // the rolling friction is per frame with no time step in it; per second as at 30 fps
             fDriveDeceleration *= CTimer::GetTimeStepRatio30();
         }
 
@@ -1473,7 +1473,7 @@ void CVehicle::ProcessDelayedExplosion()
     {
         uint32 OldDelayedExplosion = DelayedExplosion;
         uint32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
-        // deviation: truncated each frame, the fuse runs slower at high fps and stops above about 600 fps: a 30 fps
+        // truncated each frame, the fuse runs slower at high fps and stops above about 600 fps: a 30 fps
         // frame's whole count, shared out over the frame's share of it with the fraction carried, as at 30 fps
         if (CTimer::GetTimeStep() < TIMER_STEP_AT_30FPS)
         {
@@ -1857,7 +1857,7 @@ bool CVehicle::CanPedJumpOutCar(CPed* pPed) const
             {
                 if (!CanPedStepOutCar(false))
                 {
-                    // deviation: the braking while a ped waits to jump out is per frame, and the speed test has a
+                    // the braking while a ped waits to jump out is per frame, and the speed test has a
                     // frame's gravity in it: both as at 30 fps
                     ((CVehicle*)this)->m_vecTurnSpeed *= CMaths::Pow(0.9f, CTimer::GetTimeStepRatio30());
                     float fTempVelMagSqr = m_vecMoveSpeed.MagnitudeSqr();
@@ -2454,7 +2454,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     vecResistance.x = CMaths::Pow(pFlyingHandling->vecTurnRes.x, CTimer::GetTimeStep());
     vecResistance.y = CMaths::Pow(pFlyingHandling->vecTurnRes.y, CTimer::GetTimeStep());
     vecResistance.z = CMaths::Pow(pFlyingHandling->vecTurnRes.z, CTimer::GetTimeStep());
-    // deviation: the speed-dependent terms below raise this frame's resistance to the time step again, so it acts as
+    // the speed-dependent terms below raise this frame's resistance to the time step again, so it acts as
     // TurnRes to the time step squared (less damping per second at high fps): they take a 30 fps frame's, as at 30 fps
     CVector vecResistance30;
     vecResistance30.x = CMaths::Pow(pFlyingHandling->vecTurnRes.x, TIMER_STEP_AT_30FPS);
@@ -2932,7 +2932,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
                            GetMatrix().GetUp());
             bBoatInWater = false;
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
-            // deviation: takes half the forward speed each frame; per second as at 30 fps
+            // takes half the forward speed each frame; per second as at 30 fps
             float fHitForwardMult = CMaths::Pow(1.0f + SEAPLANE_H_FWD_MULT, CTimer::GetTimeStepRatio30()) - 1.0f;
             ApplyMoveForce(m_fMass * (fHitForwardSpeed * fHitForwardMult) * GetMatrix().GetForward());
 
@@ -2945,7 +2945,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
 
         if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
         {
-            // deviation: the buoyancy force has the time step in it already, so a second one made the lift go with its
+            // the buoyancy force has the time step in it already, so a second one made the lift go with its
             // square (boats don't plane at high fps): a 30 fps frame's step, as at 30 fps
             float fAquaplaneForce = pBoatHandling->fAquaplaneForce * BuoyancyForce.z * m_vecMoveSpeed.MagnitudeSqr() * TIMER_STEP_AT_30FPS * 0.5f;
 
@@ -3132,7 +3132,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
 
             m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
-            // deviation: the pitch settle is per frame; per second as at 30 fps
+            // the pitch settle is per frame; per second as at 30 fps
             TurnResistance.x *= CMaths::Pow(1 / (1 + (1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x)), CTimer::GetTimeStepRatio30());
             float fTempTurnForce = ((m_vecTurnSpeed.x * TurnResistance.x) - m_vecTurnSpeed.x);
 
@@ -3146,7 +3146,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
             ApplyTurnForce(TurnResistance, TurnOffset);
         }
 
-        // deviation: the rise is per frame, so waves stop hitting at high fps: judged over 30 fps frames (the volume
+        // the rise is per frame, so waves stop hitting at high fps: judged over 30 fps frames (the volume
         // kept from the last 30 Hz tick), as at 30 fps
         bool bWaveTick = CTimer::GetTicks30() != 0 || CTimer::GetTimeStepRatio30() >= 1.0f;
         int16 nWaveHit = 0;
@@ -5662,7 +5662,7 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
 {
     if (UsesSiren() || NetHook_VehicleHasSiren(this))
     {
-        // deviation: the original reads the pad's 5-frame horn history (a tap of up to 3 frames toggles the siren, a
+        // the original reads the pad's 5-frame horn history (a tap of up to 3 frames toggles the siren, a
         // hold of 3 frames sounds the horn), too short to tap in at high fps: the same in time, as at 30 fps
         static const uint32 SIREN_TAP_MAX_TIME = 117; // 3.5 frames at 30 fps
         static const uint32 SIREN_HORN_MIN_TIME = 50; // 1.5 frames at 30 fps

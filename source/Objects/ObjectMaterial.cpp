@@ -382,7 +382,7 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
     {
         SavedGeometry saved = {pGeometry, pGeometry->flags};
         s_savedGeometries.push_back(saved);
-        // deviation: prelit stays, librw picks the vertex layout when it first instances the shared geometry, so
+        // prelit stays, librw picks the vertex layout when it first instances the shared geometry, so
         // a cleared flag there drops prelight for every user of the model and leaves it unlit, the colour multiplies it
         pGeometry->flags = saved.flags | rw::Geometry::MODULATE;
     }

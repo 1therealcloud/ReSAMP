@@ -503,7 +503,7 @@ bool CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(int32 iModel)
     if (m_PedType == PED_TYPE_SPECIAL)
         return GetVoiceAndTypeForSpecialPed(pModelInfo->GetHashKey());
 
-    // deviation: pain needs no voice, so a model without one says it too
+    // pain needs no voice, so a model without one says it too
     return true;
 }
 

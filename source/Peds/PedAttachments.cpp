@@ -166,7 +166,7 @@ static void PlaceOnBone(CPed* pPed, rw::HAnimHierarchy* pHierarchy, NetPedAttach
     CWorld::Add(pObject);
 }
 
-// the objects of players that left or whose ped went away. deviation: sa-mp does this in ProcessAccessories, after
+// the objects of players that left or whose ped went away. sa-mp does this in ProcessAccessories, after
 // the render list is built, here it runs with the network so a deleted object isn't left in it
 void RemoveStaleAttachedObjects()
 {

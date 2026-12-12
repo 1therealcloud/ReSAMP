@@ -301,7 +301,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
                 {
                     if (m_nComboSet == MCOMBO_CHAINSAW)
                     {
-                        // deviation: rewound for a strike only once per 30 fps strike period, else held just past
+                        // rewound for a strike only once per 30 fps strike period, else held just past
                         // the hit so it doesn't strike, as at 30 fps
                         uint32 nNow = CTimer::GetTimeInMilliseconds();
                         if (CTimer::GetTimeStep() >= TIMER_STEP_AT_30FPS || (int32)(nNow - m_nNextChainsawStrikeTime) >= 0)
@@ -1665,7 +1665,7 @@ bool CTaskSimpleUseGun::PlayerPassiveControlGun()
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D* pMoveVec)
 {
     // sa-mp repoints the time step operand to its own 250ms averaged time step times 3
-    // deviation: a 30 fps frame's step every frame, so aiming walk works above ~105 fps as at 30 fps
+    // a 30 fps frame's step every frame, so aiming walk works above ~105 fps as at 30 fps
     float maxAccel = USE_GUN_MOVE_MAX_ACCEL * TIMER_STEP_AT_30FPS * 3.0f;
     float diff = pMoveVec->y - m_vecMoveCommand.y;
     if (diff > maxAccel)

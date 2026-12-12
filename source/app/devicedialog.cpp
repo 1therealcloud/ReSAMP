@@ -129,7 +129,7 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
             }
             SendMessageA(hDlg, WM_SETICON, ICON_SMALL, (LPARAM)LoadIconA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(100)));
             AddRememberChoiceTooltip(hDlg);
-            // deviation: always on top, the game's window covered it
+            // always on top, the game's window covered it
             SetWindowPos(hDlg, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
             SetForegroundWindow(hDlg);
             return FALSE;

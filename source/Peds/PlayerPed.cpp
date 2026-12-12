@@ -1569,7 +1569,7 @@ void CPlayerPed::HandlePlayerBreath(bool bUnderwater, float fRate)
             GetPlayerData()->m_fBreath = CMaths::Max(0.0f, GetPlayerData()->m_fBreath - ts);
         else
         {
-            // deviation: the damage carried and dealt in about a 30 fps frame's amount, where the truncation deals
+            // the damage carried and dealt in about a 30 fps frame's amount, where the truncation deals
             // none above ~167 fps, so it comes as at 30 fps
             GetPlayerData()->m_fDrownDamageCarry += ts * 3.0f;
             float fDamage30 = TIMER_STEP_AT_30FPS * fRate * 3.0f;

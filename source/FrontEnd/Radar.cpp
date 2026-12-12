@@ -1889,7 +1889,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                 WorldPosition.y -= CMaths::Sin(DEGTORAD(airstrip_table[airstrip_location].direction)) * offset_pos;
                 TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
 
-                // deviation: the light steps once per 30 Hz tick of real time, where the original stepped on frames
+                // the light steps once per 30 Hz tick of real time, where the original stepped on frames
                 // over 3 ms apart, so it sweeps at any frame rate as at 30 fps
                 for (uint32 tick = 0; tick < CTimer::ms_nRealTicks30; tick++)
                 {

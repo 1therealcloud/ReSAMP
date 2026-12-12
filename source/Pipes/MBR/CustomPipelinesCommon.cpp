@@ -19,7 +19,7 @@
 
 #include <math.h>
 
-// deviation: lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
+// lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
 #ifdef RW_VULKAN
 // built from vk/pipe.vert and vk/pipe.frag by vk/gen.py
 #include "vk/spv/pipe_frag.spv.inc"

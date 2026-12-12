@@ -429,7 +429,7 @@ rw::Texture* CShadowCamera::GetRwRenderTexture()
     return m_pShadowTexture;
 }
 
-// deviation: no half texel offset, gl doesn't need d3d9's
+// no half texel offset, gl doesn't need d3d9's
 const float TEXELOFFSET = 0.0f;
 
 rw::Raster* CShadowCamera::RasterResample(rw::Raster* pSourceRaster)
@@ -1013,7 +1013,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
 
         if (pRealTimeShadow)
         {
-            // deviation: the player's shadow is taken from its last owner, which kept pointing at it and freed it
+            // the player's shadow is taken from its last owner, which kept pointing at it and freed it
             // again when destroyed (sa-mp has several player peds, a recreated one takes over)
             if (pRealTimeShadow->m_pPhysical)
                 ReturnRealTimeShadow(pRealTimeShadow);

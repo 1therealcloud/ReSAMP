@@ -235,7 +235,7 @@ bool GetProcessMemory(uint64_t* committed, uint64_t* resident)
     if (fields != 6)
         return false;
     uint64_t pageSize = (uint64_t)sysconf(_SC_PAGESIZE);
-    // deviation: data and stack stand for windows' committed private bytes
+    // data and stack stand for windows' committed private bytes
     *committed = data * pageSize;
     *resident = pages * pageSize;
     return true;

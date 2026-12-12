@@ -57,7 +57,7 @@ void CKeyPair::LoadFromMemory(DWORD dwPubKeySize, BYTE* pbPubKeyBlob, BYTE bytXO
         pbKeyBlob = pbPubKeyBlob;
     }
 
-    // deviation: the blob is read here in place of CryptImportKey, a blob that isn't an rsa public key loads nothing
+    // the blob is read here in place of CryptImportKey, a blob that isn't an rsa public key loads nothing
     if (m_bLoaded)
         ReleaseKey();
     if (dwPubKeySize >= KEYPAIR_BLOB_HEADER_SIZE && pbKeyBlob[0] == KEYPAIR_PUBLICKEYBLOB && KeyPairReadDword(pbKeyBlob + 8) == KEYPAIR_RSA1_MAGIC)

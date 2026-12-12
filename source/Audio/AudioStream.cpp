@@ -56,7 +56,7 @@
 #define ICY_HEADER_MAX_BYTES (16 * 1024)
 // the decoded pcm queued in buffers of BUFFER_MS, and how many fill before playback starts or resumes after an
 // underrun
-// deviation: bass buffered 5 s of the download (BASS_CONFIG_NET_BUFFER) and started at 75% of it
+// bass buffered 5 s of the download (BASS_CONFIG_NET_BUFFER) and started at 75% of it
 #define BUFFER_MS 100
 #define QUEUE_BUFFERS 20
 #define PREBUFFER_BUFFERS 10
@@ -363,7 +363,7 @@ public:
         curl_easy_setopt(m_pEasy, CURLOPT_WRITEDATA, this);
         curl_easy_setopt(m_pEasy, CURLOPT_HEADERFUNCTION, OnHeader);
         curl_easy_setopt(m_pEasy, CURLOPT_HEADERDATA, this);
-        // deviation: bass asked for shoutcast metadata (Icy-MetaData: 1) and nothing read it; it isn't asked for, and a
+        // bass asked for shoutcast metadata (Icy-MetaData: 1) and nothing read it; it isn't asked for, and a
         // server sending it anyway has its blocks dropped
 #if LIBCURL_VERSION_NUM >= 0x081400
         // the cleanup doesn't wait for a resolver thread stuck in getaddrinfo
@@ -884,7 +884,7 @@ static CStreamDecoder* CreateDecoder(eStreamFormat format, CStreamConnection& co
 
 // the decoded pcm as f32 stereo at the stream's rate on an openal source's queue, openal resampling it. Played
 // straight to the speakers at the stream volume
-// deviation: bass played on its own output device, the stream now mixes with the game's sounds and their clipping
+// bass played on its own output device, the stream now mixes with the game's sounds and their clipping
 class CStreamOutput
 {
     ALuint m_nSource = 0;
@@ -1102,7 +1102,7 @@ static void Worker(std::string url)
         }
     }
 
-    // deviation: sa-mp's worker kept its loop (and the radio off) until the stop even after its stream ended, so a
+    // sa-mp's worker kept its loop (and the radio off) until the stop even after its stream ended, so a
     // server's one-shot join song left the radio dead for the session; here the worker ends with its stream
     s_bActive = false;
 }
@@ -1213,7 +1213,7 @@ void AudioStreamProcess()
     if (!s_bActive)
         return;
     // sa-mp's ControlGameRadio keeps the game radio off while a stream plays
-    // deviation: sa-mp requests station -1, which the radio manager indexes out of its station list; RS_OFF is the
+    // sa-mp requests station -1, which the radio manager indexes out of its station list; RS_OFF is the
     // same request (no station, no tracks) inside it
     AudioEngine.StartRadio(RS_OFF, 0);
     AudioEngine.StopRadio(nullptr, false);

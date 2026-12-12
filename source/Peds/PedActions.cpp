@@ -58,7 +58,7 @@ void CPed::WarpFromVehicle(CVector vecPos)
 {
     if (!m_nPedFlags.bInVehicle || !m_pMyVehicle)
         return;
-    // deviation: the ped is set out of the car first, where the opcode only flushes and teleports
+    // the ped is set out of the car first, where the opcode only flushes and teleports
     RemoveFromVehicle();
     GetPedIntelligence()->FlushImmediately(true);
     if (vecPos.z <= -100.0f)

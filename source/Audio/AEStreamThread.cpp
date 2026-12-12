@@ -32,7 +32,7 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel)
     m_activeTrackID = pStreamingChannel->GetActiveTrackID();
     m_trackLengthMs = pStreamingChannel->GetLength();
 
-    // deviation: the original created the thread suspended here, std::thread starts it in Start
+    // the original created the thread suspended here, std::thread starts it in Start
 
     m_pStreamingChannel = pStreamingChannel;
 
@@ -59,7 +59,7 @@ void CAEStreamThread::Stop()
     m_bInitialised = false;
 }
 
-// deviation: a flag the loop tests in place of SuspendThread and ResumeThread, which std::thread doesn't have
+// a flag the loop tests in place of SuspendThread and ResumeThread, which std::thread doesn't have
 void CAEStreamThread::Pause()
 {
     m_bPaused = true;

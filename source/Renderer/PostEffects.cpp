@@ -220,7 +220,7 @@ void CPostEffects::SetupBackBufferVertex()
     float w = rect.w;
     float h = rect.h;
     float u, v, U, V;
-    // deviation: the original's half texel (0.5f) lined d3d9's texels up with its pixel centres, gl's already sit
+    // the original's half texel (0.5f) lined d3d9's texels up with its pixel centres, gl's already sit
     // on whole pixel corners and the half texel puts the colour filter's point sampling on texel edges
     const float texelOffset = 0.0f;
     V = (texelOffset + h) / rect.h;
@@ -1153,7 +1153,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
-    // deviation: the near z where the original had 0.0f, d3d's near plane; gl's is -1, and 0 fails the z test
+    // the near z where the original had 0.0f, d3d's near plane; gl's is -1, and 0 fails the z test
     TempBufferVerticesStored = 0;
     if (!m_bRadiosityStripCopyMode)
     {
@@ -1532,7 +1532,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
 
     if (update)
     {
-        // deviation: nofetch, every pixel is written; gl3 would read the texture back first, stalling on the gpu
+        // nofetch, every pixel is written; gl3 would read the texture back first, stalling on the gpu
         uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         uint32 count = 0;
         srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));

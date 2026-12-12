@@ -66,7 +66,7 @@ const char* CDraw::GetAspectRatioSettingName(uint8 setting)
 
 float CDraw::CalculateAspectRatio()
 {
-    // deviation: the menu's widescreen picks one of several aspect ratios, where the original's was on (16:9) or off
+    // the menu's widescreen picks one of several aspect ratios, where the original's was on (16:9) or off
     const tAspectRatioSetting& setting = aAspectRatioSettings[FindAspectRatioSetting(FrontEndMenuManager.m_PrefsUseWideScreen)];
     if (setting.fAspectRatio > 0.0f)
         ms_fAspectRatio = setting.fAspectRatio;

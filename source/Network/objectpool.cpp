@@ -59,7 +59,7 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     CObject* pObject = CObject::CreateScriptObject(iModel, vecPos, vecRot, fDrawDistance);
     if (!pObject)
         return false;
-    // deviation: the script places it (move, attach), so it doesn't test the world itself. peds and vehicles still
+    // the script places it (move, attach), so it doesn't test the world itself. peds and vehicles still
     // collide with it from their side, without it every moving one ran up to six collision passes a frame
     pObject->m_nPhysicalFlags.bDontProcessCollisionOurSelves = true;
 
@@ -321,7 +321,7 @@ void CNetObjectPool::ProcessAttachment(NetObject* pNetObject)
     pObject->AttachToEntityDeg(pParent, pNetObject->vecAttachOffset, pNetObject->vecAttachRot);
 }
 
-// the motion half of sa-mp's CObject::Process. deviation: placed where the clock says the move is, between where it
+// the motion half of sa-mp's CObject::Process. placed where the clock says the move is, between where it
 // started and its target, with the move speed the game reads (surfing) set to it, so it moves and arrives as the
 // server has it at any frame rate as at 30 fps
 void CNetObjectPool::ProcessMovement(NetObject* pNetObject)

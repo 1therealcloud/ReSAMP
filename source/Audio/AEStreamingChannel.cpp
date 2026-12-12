@@ -492,7 +492,7 @@ void CAEStreamingChannel::Service()
             CAEStreamingDecoder* tempStream = m_pNextStream;
             m_pNextStream = NULL;
             m_trackStatus = STREAM_STATUS_PAUSED;
-            // deviation: stop the buffer at once instead of Stop(false)'s fade
+            // stop the buffer at once instead of Stop(false)'s fade
             // (fixes the original's bug: the fade would stop the buffer after Play below starts the next track, which
             // then stays silent; the buffer only holds silence)
             AESmoothFadeThread.CancelFade(m_pSoundBuffer);

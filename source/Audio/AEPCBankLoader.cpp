@@ -157,7 +157,7 @@ void CAEBankLoader::readAudioStreams()
 {
     ZoneScopedN("CAEBankLoader::readAudioStreams");
 
-    // deviation: always on, the sdl cd stream's timing hits the race on every start
+    // always on, the sdl cd stream's timing hits the race on every start
     // fix: the requests share one CD stream channel, so two for one bank slot could end out of order (the original's
     // race, hanging InitialisePostLoading). The status is read once per pass and requests are served oldest first
     // mod loader: with the mods' banks, CModAudio's reader stands in for the channel, one read at a time as well

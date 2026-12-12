@@ -21,7 +21,7 @@ const BYTE* ArchiveGetFile(const char* path, DWORD* pdwSize);
 const BYTE* ArchiveGetFile(DWORD dwFileHash, DWORD* pdwSize);
 
 // the game's stdio open: the archive's file first, as the hooked CreateFileA served it, the disk (GameFOpen) after.
-// deviation: only a read opens from the archive, the hook served writes from it too
+// only a read opens from the archive, the hook served writes from it too
 FILE* ArchiveFOpen(const char* path, const char* mode);
 // the same for sdl's streams (the cd stream's images)
 SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode);

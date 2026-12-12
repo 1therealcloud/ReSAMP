@@ -17,7 +17,7 @@
 class CHasher
 {
 private:
-    // deviation: raknet's sha-1 in place of the wincrypt hash object (CryptCreateHash)
+    // raknet's sha-1 in place of the wincrypt hash object (CryptCreateHash)
     CSHA1 m_Hash;
     bool m_bFinal;
 
@@ -27,6 +27,6 @@ public:
 
     void AddData(DWORD dwDataLength, BYTE* pbData);
 
-    // deviation: the digest itself, the original handed the wincrypt hash to CryptVerifySignature (GetContainer)
+    // the digest itself, the original handed the wincrypt hash to CryptVerifySignature (GetContainer)
     void GetHash(BYTE* pbHash);
 };

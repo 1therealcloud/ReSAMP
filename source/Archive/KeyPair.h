@@ -15,7 +15,7 @@
 class CKeyPair
 {
 private:
-    // deviation: the public key's parts in place of the wincrypt key (HCRYPTKEY): the modulus little endian, as a
+    // the public key's parts in place of the wincrypt key (HCRYPTKEY): the modulus little endian, as a
     // PUBLICKEYBLOB has it
     bool m_bLoaded;
     DWORD m_dwPubExp;
@@ -31,7 +31,7 @@ public:
 
     void ReleaseKey();
 
-    // deviation: the key's parts, the original handed the wincrypt key to CryptVerifySignature (GetContainer)
+    // the key's parts, the original handed the wincrypt key to CryptVerifySignature (GetContainer)
     bool IsLoaded() const
     {
         return m_bLoaded;

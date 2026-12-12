@@ -39,7 +39,7 @@ rw::Texture* CObjectMaterialText::Create(const char* text, const char* fontFace,
         format |= DT_CENTER;
     else if (align == OBJECT_MATERIAL_TEXT_ALIGN_RIGHT)
         format |= DT_RIGHT;
-    // deviation: user32's DrawText took '&' as a mnemonic prefix, the text is utf-8 in place of the ansi codepage
+    // user32's DrawText took '&' as a mnemonic prefix, the text is utf-8 in place of the ansi codepage
     RECT rect = {0, 0, width, height};
     font.DrawTextToCoverage(text ? text : "", &rect, format, coverage.data(), width, height);
 

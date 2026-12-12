@@ -147,7 +147,7 @@ public:
     static float EvaluateTargetForHeatSeekingMissile(CEntity* pPotentialTarget, CVector& vOrigin, CVector& vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity* pPreferredExistingTarget);
     static void CheckForShootingVehicleOccupant(CEntity** ppHitEntity, CColPoint* pColPoint, eWeaponType nWeaponType, const CVector& vecShotStart, const CVector& vecShotEnd);
-    // deviation: bShotDue false draws the effect without a shot, so shots come at the 30 fps rate
+    // bShotDue false draws the effect without a shot, so shots come at the 30 fps rate
     bool FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetEnt, CVector* pTargetPosn, bool bShotDue = true);
     void SetUpPelletCol(int nNumPellets, CEntity* pEntity, CEntity* pHitEntity, CVector& vecStart, CColPoint& colPoint, CMatrix& testMat);
     bool TakePhotograph(CEntity* pEntity, CVector* cameraPos);

@@ -18,7 +18,7 @@ void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspe
 
         if (!rect)
         {
-            // deviation: off windows fullscreen has no mode change (x11, wayland), the camera keeps the window's size
+            // off windows fullscreen has no mode change (x11, wayland), the camera keeps the window's size
 #if defined(_WIN32)
             if (videoMode.flags & rw::VIDEOMODEEXCLUSIVE)
             {
@@ -48,7 +48,7 @@ void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspe
             raster->height = zRaster->height = rect->h;
         }
 
-        // deviation: a fixed widescreen setting applies in a window too, where the original took the window's shape
+        // a fixed widescreen setting applies in a window too, where the original took the window's shape
         if ((videoMode.flags & rw::VIDEOMODEEXCLUSIVE) || FrontEndMenuManager.m_PrefsUseWideScreen != ASPECT_RATIO_DEFAULT)
         {
             vw.x = viewWindow;

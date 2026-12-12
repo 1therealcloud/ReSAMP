@@ -73,7 +73,7 @@ void CAutoPilot::UpdateStuckAndHorn(CVehicle* pVehicle)
 }
 
 // was CCarCtrl::SteerAICarWithPhysics: the STATUS_PHYSICS vehicles' controls
-// deviation: parked cars no longer wait or brake for peds in front of them (ScanForPedDanger), they keep the handbrake
+// parked cars no longer wait or brake for peds in front of them (ScanForPedDanger), they keep the handbrake
 void CAutoPilot::Process(CVehicle* pVehicle)
 {
     CAutoPilot& AutoPilot = pVehicle->AutoPilot;

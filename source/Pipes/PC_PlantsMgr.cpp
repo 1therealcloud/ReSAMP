@@ -225,7 +225,7 @@ void CPlantMgr::Render()
         return;
     CRenderZone zone("PlantMgrRender");
 
-    // deviation: the alpha test is put back as it was, not left at greater-equal 0
+    // the alpha test is put back as it was, not left at greater-equal 0
     const uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);
     const uint32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
 
@@ -749,7 +749,7 @@ CPlantLocTri* CPlantLocTri::Add(const rw::V3d& v1, const rw::V3d& v2, const rw::
 {
     CPlantSurfProp* pSurfProp = CPlantSurfPropMgr::GetSurfProperties(nSurfaceType);
 
-    // deviation: a plant surface plants.dat has no line for gets no plants (the original read through the null)
+    // a plant surface plants.dat has no line for gets no plants (the original read through the null)
     if (!pSurfProp)
         return NULL;
 
@@ -810,7 +810,7 @@ CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* pEntity)
     {
         if (pColData->m_nNoOfTriangles > 0)
         {
-            // deviation: the reference is only registered once the entry is used; the original left it registered on
+            // the reference is only registered once the entry is used; the original left it registered on
             // an unused entry
             m_pEntity = pEntity;
             REGISTER_REFERENCE(pEntity, &m_pEntity);

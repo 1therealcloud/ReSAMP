@@ -28,7 +28,7 @@ bool CCustomCarPlateMgr::Initialise()
     {
         rw::Texture* texture;
         texture = rw::Texture::read("platecharset", NULL);
-        // deviation: the plates copy the charset's pixels at 4 bytes each, which the gl3 raster may not have
+        // the plates copy the charset's pixels at 4 bytes each, which the gl3 raster may not have
         TextureMake8888(texture);
         texture->setFilter(rw::Texture::NEAREST);
         texture->setAddressU(rw::Texture::CLAMP);
@@ -340,7 +340,7 @@ static bool drawPlateTextEE(char* TheText, rw::Raster* pCharsetRaster, uint16* p
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        // deviation: gl3's locked rows run bottom up, so rows are found with RasterLockedRow and walked downwards
+        // gl3's locked rows run bottom up, so rows are found with RasterLockedRow and walked downwards
         uint8* Src = RasterLockedRow(pCharsetRaster, pCharset, PY * CARPLATE_CHAR_HEIGHT) + PX * CARPLATE_CHAR_BYTES;
         uint8* Dst = RasterLockedRow(pPlateRaster, pDestRaster, 0) + LETTER * CARPLATE_CHAR_BYTES;
 
@@ -371,7 +371,7 @@ rw::Material* CCustomCarPlateMgr::SetupMaterialPlatebackTexture(rw::Material* pM
     return pMaterial;
 }
 
-// deviation: a 32-bit raster where the original's was 24-bit (C888 in 32 bits on d3d, 3 bytes a pixel on gl3)
+// a 32-bit raster where the original's was 24-bit (C888 in 32 bits on d3d, 3 bytes a pixel on gl3)
 rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plateDesign)
 {
     if (plateDesign == CARPLATE_DESIGN_DEFAULT)

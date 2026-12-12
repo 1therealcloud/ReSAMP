@@ -149,7 +149,7 @@ static bool CalculateEnvMapTransScale(rw::Atomic* pAtomic, CustomEnvMapPipeMater
     const float DEPTH_OF_SECTOR = fTransSclY * 50.0f;
     rw::V3d MapPos = atomicLtm->pos;
     float fOffsetU = pAtomicData->fOffsetU;
-    // deviation: the game's frame counter stands in for rw's render frame
+    // the game's frame counter stands in for rw's render frame
     uint16 nFrame = (uint16)CTimer::m_FrameCounter;
 
     if (pEnvMatData->nCurrentRenderFrame != nFrame)

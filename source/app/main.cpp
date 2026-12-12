@@ -69,7 +69,7 @@ char* InitUserDirectories()
     if (gUserFilesDir[0])
         return gUserFilesDir;
 
-    // deviation: the documents folder from sdl, the original read the shell folders' registry key; off windows the
+    // the documents folder from sdl, the original read the shell folders' registry key; off windows the
     // user's data folder (~/.local/share)
     if (GetUserDataDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
     {
@@ -128,11 +128,11 @@ void psCameraShowRaster(rw::Camera* camera)
 
 uint32 psTimer()
 {
-    // deviation: sdl's millisecond clock in place of timeGetTime (sdl holds the 1ms timer period itself)
+    // sdl's millisecond clock in place of timeGetTime (sdl holds the 1ms timer period itself)
     return (uint32)SDL_GetTicks();
 }
 
-// deviation: the frame being drawn, read back through librw's camera raster (gl's back buffer, bottom up rgb), in
+// the frame being drawn, read back through librw's camera raster (gl's back buffer, bottom up rgb), in
 // place of d3d9's front buffer; windowed, the original grabs the window's frame too
 rw::Image* psGrabScreen(rw::Camera* camera)
 {
@@ -339,7 +339,7 @@ rw::bool32 psInitialize()
     PsGlobal.m_field24 = NULL;
     RsGlobal.ps = &PsGlobal;
 
-    // deviation: the window, input and timers are sdl's (the original's were win32 and directinput)
+    // the window, input and timers are sdl's (the original's were win32 and directinput)
     SDL_SetMainReady();
 #if defined(_WIN32)
     // the window class keeps the original's name (isAlreadyRunning finds the other copy by it) and its icon
@@ -384,7 +384,7 @@ rw::bool32 psInitialize()
     // extra graphics settings: extrasettings.ini, before the device needs them
     CExtraSettings::Load();
 
-    // deviation: no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
+    // no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
 
     TheText.Unload();
 
@@ -509,7 +509,7 @@ static int GameMain(void* instance)
         return FALSE;
 
     // sa-mp's dllmain loads samp.saa before the game starts, its files come ahead of the disk's from then on.
-    // deviation: a message and out where the original stopped at a breakpoint (int 3)
+    // a message and out where the original stopped at a breakpoint (int 3)
     if (NetIsNetworkLaunch() && !ArchiveLoad())
     {
         ShowMessageBox("SA-MP", "samp.saa couldn't be loaded.", MESSAGEBOX_ERROR);
@@ -705,7 +705,7 @@ static int GameMain(void* instance)
                             s_frameStartNs = nowNs;
                             RsEventHandler(rsIDLE, (void*)TRUE);
                             // frames that don't centre the cursor (menu, chat, dialogs) let it go
-                            // deviation: only after a few, so a single one doesn't drop and retake the grab
+                            // only after a few, so a single one doesn't drop and retake the grab
                             gFramesNotCentred = gMouseCentred ? 0 : gFramesNotCentred + 1;
 #if defined(_WIN32)
                             if (gMouseClipped && gFramesNotCentred >= 1)
@@ -718,7 +718,7 @@ static int GameMain(void* instance)
                             }
                             gMouseCentred = FALSE;
                         }
-                        // deviation: wait out the rest of the period instead of spinning the last ms
+                        // wait out the rest of the period instead of spinning the last ms
                         else
                             SDL_DelayPrecise((uint64_t)((period - ms) * 1000000.0f));
                     }

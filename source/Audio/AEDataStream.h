@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-// deviation: no IStream, and a stdio file in place of the Win32 one
+// no IStream, and a stdio file in place of the Win32 one
 class CAEDataStream
 {
     FILE* m_File;

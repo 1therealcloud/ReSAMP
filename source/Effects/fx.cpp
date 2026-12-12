@@ -388,7 +388,7 @@ void Fx_c::AddGlass(CVector& pos, rw::RGBA& col, float sizeScale, int32 num)
     }
 }
 
-// deviation: the wheel emitters below emit on 30 Hz ticks only (with the frame masks on the tick count), spreading
+// the wheel emitters below emit on 30 Hz ticks only (with the frame masks on the tick count), spreading
 // over the time since the last tick, so they emit at any frame rate as at 30 fps; at or below 30 fps every frame
 // emits over its own step as before
 static float FxWheelEmitTimeStep()
@@ -405,7 +405,7 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // deviation: see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
     {
         if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
         {
@@ -480,7 +480,7 @@ void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, floa
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // deviation: see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
     {
         if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
         {
@@ -529,7 +529,7 @@ void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, flo
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // deviation: see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
     {
         if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
         {
@@ -578,7 +578,7 @@ void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // deviation: see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
     {
         if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
         {
@@ -622,7 +622,7 @@ void Fx_c::AddWheelSand(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // deviation: see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
     {
         if (GetFxQuality() >= FX_QUALITY_MEDIUM)
         {
@@ -713,7 +713,7 @@ void Fx_c::AddWheelDust(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // deviation: see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
     {
         if (GetFxQuality() >= FX_QUALITY_MEDIUM)
         {
@@ -1014,7 +1014,7 @@ void Fx_c::DestroyEntityFx(CEntity* pEntity)
         {
             m_entityFxList.RemoveItem(fxEntityPtr);
 
-            // deviation: drop the parent matrix, the entity frame may already be freed while the killed system still plays audio
+            // drop the parent matrix, the entity frame may already be freed while the killed system still plays audio
             if (!fxEntityPtr->pFxSys->m_allocatedParentMat)
                 fxEntityPtr->pFxSys->m_parentMat = NULL;
             fxEntityPtr->pFxSys->Kill();

@@ -1,5 +1,5 @@
 // the CD image streaming layer: a reader thread fed through semaphores
-// deviation: on sdl, reads are always the thread's synchronous ones; the original opened the images overlapped and
+// on sdl, reads are always the thread's synchronous ones; the original opened the images overlapped and
 // unbuffered and fell back to this when a test read failed
 #include "../../Archive/ArchiveFiles.h"
 #include "../../Core/dma.h"
@@ -17,7 +17,7 @@ typedef struct
     unsigned int size;
     void* pBuffer;
     char dmaToEE;
-    SDL_AtomicInt sync; // deviation: a char in the original, see CdStreamSync
+    SDL_AtomicInt sync; // a char in the original, see CdStreamSync
     char loading;
     int error;
     SDL_Semaphore* semaphore;
@@ -54,7 +54,7 @@ void CdStreamShutdown()
 {
     if (streamingInitialized)
     {
-        // deviation: the original left the thread blocked on its semaphore, this tells it to stop and waits for it
+        // the original left the thread blocked on its semaphore, this tells it to stop and waits for it
         streamingInitialized = false;
         SDL_SignalSemaphore(cdSemaphore);
         SDL_WaitThread(cdThread, NULL);
@@ -323,7 +323,7 @@ void CdStreamInit(int numChannels)
     gNumChannels = numChannels;
     gpReadInfo = (CdStreamReadInfo*)SDL_calloc(numChannels, sizeof(CdStreamReadInfo));
 
-    // deviation: the original's test read of models\gta3.img, which picked overlapped or plain reads, is gone
+    // the original's test read of models\gta3.img, which picked overlapped or plain reads, is gone
     CdStreamInitThread();
     streamingInitialized = true;
 }

@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-// deviation: CryptVerifySignatureA(CRYPT_NOHASHOID) done here: the signature, little endian as wincrypt keeps it, is
+// CryptVerifySignatureA(CRYPT_NOHASHOID) done here: the signature, little endian as wincrypt keeps it, is
 // raised to the public exponent modulo the key's modulus, and the block has to be pkcs #1 v1.5's type 1 padding
 // around the bare sha-1 digest (no DigestInfo, that's what CRYPT_NOHASHOID leaves out): 00 01 ff .. ff 00 digest
 

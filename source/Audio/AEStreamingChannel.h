@@ -36,7 +36,7 @@ class CAEStreamingChannel : public CAEAudioChannel
     uint8 m_lastSlot;
     char m_lastWrittenSlot;
     void* m_pReadBuffer;
-    // deviation: two slots, the whole buffer: PrepareStream decodes into it, then writes it under the mixer's lock
+    // two slots, the whole buffer: PrepareStream decodes into it, then writes it under the mixer's lock
     char m_ReadBuffer[0xc0000];
     CAEStreamingDecoder* m_pCurrentStream;
     CAEStreamingDecoder* m_pNextStream;
@@ -45,7 +45,7 @@ class CAEStreamingChannel : public CAEAudioChannel
     long m_lPlayTime;
     long m_lStoppingFrameCount;
     uint64 m_timeLastUpdate;
-    // deviation: no InitialiseSilence and its looping silent DirectSound buffer: the mixer's device plays all
+    // no InitialiseSilence and its looping silent DirectSound buffer: the mixer's device plays all
     // the time
     float m_fEQScaleFactor;
     // the game thread's calls against the stream thread's. the stream thread alone changes the streams, and decodes

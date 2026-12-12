@@ -519,7 +519,7 @@ void CMenuManager::DrawBackground()
 
         static int anim_x = 320;
         static int dir = -1;
-        // deviation: a step per 30 Hz tick of real time, to move at any frame rate as at 30 fps
+        // a step per 30 Hz tick of real time, to move at any frame rate as at 30 fps
         for (uint32 tick = 0; tick < CTimer::ms_nRealTicks30; tick++)
         {
             if (!((CTimer::m_RealFrameCounter30 - tick) & 4))
@@ -929,7 +929,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     break;
                 case MENUOPT_RESOLUTION:
                 {
-                    // deviation: windowed shows the window's size, greyed: changing the mode there breaks the video
+                    // windowed shows the window's size, greyed: changing the mode there breaks the video
                     if (IsWindowedMode())
                     {
                         StrPrintf(PrintString, "%d X %d", RsGlobal.screenWidth, RsGlobal.screenHeight);
@@ -953,7 +953,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     {
                         rw::VideoMode videoMode;
                         rw::Engine::getVideoModeInfo(&videoMode, mode);
-                        sprintf(PrintString, "%dx%d", videoMode.width, videoMode.height); // deviation: the modes are all 32 bit
+                        StrPrintf(PrintString, "%dx%d", videoMode.width, videoMode.height); // the modes are all 32 bit
                     }
                     else
                     {
@@ -1670,7 +1670,7 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
     TheCamera.Fade(2.0f, CCamera::FADE_IN);
 }
 
-// deviation: only the full-screen map keeps these stretched scales, the menu's own layout uses skeleton.h's
+// only the full-screen map keeps these stretched scales, the menu's own layout uses skeleton.h's
 // ScreenCentreX / ScreenCentreY / ScreenSizeX / ScreenSizeY (drawing and mouse tests alike)
 float CMenuManager::StretchX(float x)
 {
@@ -1902,7 +1902,7 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
         case SCR_MAP:
             if (!m_field5b)
             {
-                // deviation: the map scrolls and zooms a step per 30 Hz tick of real time, where the original stepped
+                // the map scrolls and zooms a step per 30 Hz tick of real time, where the original stepped
                 // on frames at least MAP_PRESS_TIME apart, so it moves at any frame rate as at 30 fps. A wheel notch
                 // is seen for one frame only, so it always zooms one step
                 uint32 MapTicks = CTimer::ms_nRealTicks30;

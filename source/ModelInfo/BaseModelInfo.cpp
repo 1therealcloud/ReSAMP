@@ -151,7 +151,7 @@ void CBaseModelInfo::Add2dEffect(C2dEffect* pEffect)
 
 void CBaseModelInfo::GetOriginalImage(uint8 (&image)[0x20]) const
 {
-    // deviation: built field by field, so a 64-bit build answers as the 32-bit original; pointers keep their low dword
+    // built field by field, so a 64-bit build answers as the 32-bit original; pointers keep their low dword
     const void* pVtable = *(void* const*)this;
     uint32 dwVtable = (uint32)(uintptr_t)pVtable;
     uint32 dwColModel = (uint32)(uintptr_t)m_pColModel;

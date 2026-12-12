@@ -26,12 +26,12 @@ CArchiveFS::CArchiveFS(void)
     m_dwNumEntries = SAA_MAX_ENTRIES;
     m_bLoaded = false;
     m_bEntriesLoaded = false;
-    // deviation: the stream and the mask start cleared
+    // the stream and the mask start cleared
     m_pStream = NULL;
     m_dwObfsMask = 0;
 }
 
-// deviation: the stream is closed, the original's destructor left it open
+// the stream is closed, the original's destructor left it open
 CArchiveFS::~CArchiveFS(void)
 {
     Unload();
@@ -172,7 +172,7 @@ void CArchiveFS::LoadEntries()
     for (i = m_Header.SizeOf(); i < dwSignDataEnd;)
     {
         dwReadSize = m_pStream->Read(pbReadData, dwReadBlockSize);
-        // deviation: stops at the file's end, the original looped forever on a short read
+        // stops at the file's end, the original looped forever on a short read
         if (dwReadSize == 0)
             break;
         if (i + dwReadSize > dwSignDataEnd)
@@ -200,7 +200,7 @@ void CArchiveFS::LoadEntries()
     // 4. Decode the TEA encrypted archive entry
 
     m_pStream->Seek((dwSignDataEnd - m_dwNumEntries * sizeof(SAA_ENTRY)));
-    // deviation: a short read leaves zeroed entries, not the last archive's
+    // a short read leaves zeroed entries, not the last archive's
     memset(m_pEntries, 0, sizeof(m_pEntries));
     m_pStream->Read(m_pEntries, sizeof(SAA_ENTRY), m_dwNumEntries);
 
@@ -227,7 +227,7 @@ bool CArchiveFS::Load(const char* szFileName)
 
     m_bLoaded = true;
 
-    // deviation: a file that isn't there or is too short fails the load, the original read from a null file
+    // a file that isn't there or is too short fails the load, the original read from a null file
     if (!pFileStream->IsOpen() || !m_Header.Read(m_pStream))
     {
         Unload();
@@ -242,7 +242,7 @@ bool CArchiveFS::Load(const char* szFileName)
         return false;
     }
 
-    // deviation: too short for the entries and the signature fails the load, the original read before the file
+    // too short for the entries and the signature fails the load, the original read before the file
     m_pStream->Seek(0, CAbstractStream::SeekEnd);
     if (m_pStream->Tell() < m_Header.SizeOf() + m_dwNumEntries * sizeof(SAA_ENTRY) + 128)
     {
@@ -261,7 +261,7 @@ void CArchiveFS::Unload()
     delete m_pStream;
     m_pStream = NULL;
 
-    // deviation: the tree and its files' data go too, a later load builds them again
+    // the tree and its files' data go too, a later load builds them again
     m_EntryBTreeRoot.Clear();
 
     m_bLoaded = false;
@@ -270,7 +270,7 @@ void CArchiveFS::Unload()
 
 AFS_FILE_INDEX CArchiveFS::GetFileIndex(DWORD dwFileHash)
 {
-    // deviation: nothing is found before a load, the original read through the null stream
+    // nothing is found before a load, the original read through the null stream
     if (!m_bLoaded)
         return FS_INVALID_FILE;
 
@@ -305,7 +305,7 @@ AFS_FILE_INDEX CArchiveFS::GetFileIndex(const char* szFileName)
     if (!m_bEntriesLoaded)
         LoadEntries();
 
-    // deviation: lowered here, ascii only as _strlwr_s in the c locale
+    // lowered here, ascii only as _strlwr_s in the c locale
     CHAR szFileNameLC[MAX_PATH];
     snprintf(szFileNameLC, sizeof(szFileNameLC), "%s", szFileName);
     for (CHAR* p = szFileNameLC; *p; p++)
@@ -367,7 +367,7 @@ BYTE* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
         if (saaEntry.dwPrevEntry != m_Header.headerV2.dwInvalidIndex)
         {
             prevEntry = saaEntry;
-            // deviation: at most one step per entry, a chain that loops (a damaged archive) doesn't hang
+            // at most one step per entry, a chain that loops (a damaged archive) doesn't hang
             DWORD dwSteps = 0;
             do
             {
@@ -391,7 +391,7 @@ BYTE* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
 
         for (DWORD i = 0; i < saaEntry.dwFileSize; i += SAA_BLOCK_SIZE)
         {
-            // deviation: a block cut short by the file's end is zero filled, not left uninitialised
+            // a block cut short by the file's end is zero filled, not left uninitialised
             DWORD dwRead = m_pStream->Read(node->pbData + i, SAA_BLOCK_SIZE);
             if (dwRead < SAA_BLOCK_SIZE)
                 memset(node->pbData + i + dwRead, 0, SAA_BLOCK_SIZE - dwRead);

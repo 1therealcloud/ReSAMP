@@ -628,7 +628,7 @@ void BreakObject_c::Update(float timeStep)
             DoCollision(&m_groups[j], timeStep);
         }
 
-        // deviation: counts 30 Hz ticks, to last at any frame rate as at 30 fps
+        // counts 30 Hz ticks, to last at any frame rate as at 30 fps
         m_groups[j].m_timer -= CTimer::GetTicks30();
 
         if (m_groups[j].m_timer > 0)
@@ -646,7 +646,7 @@ void BreakObject_c::Update(float timeStep)
         Exit();
     }
 
-    m_age += CTimer::GetTicks30(); // deviation: 30 Hz ticks, as the timers above
+    m_age += CTimer::GetTicks30(); // 30 Hz ticks, as the timers above
 }
 
 void BreakObject_c::Render(bool renderAlphas)

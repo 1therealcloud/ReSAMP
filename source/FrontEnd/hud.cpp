@@ -279,7 +279,7 @@ void CHud::ResetWastedText()
 
 void CHud::PrintArmourForPlayer(int32 player, int32 x, int32 y)
 {
-    // deviation: the flashes here and below count 30 Hz ticks, to blink at any frame rate as at 30 fps
+    // the flashes here and below count 30 Hz ticks, to blink at any frame rate as at 30 fps
     if (m_ItemToFlash != HUD_FLASH_ARMOUR || CTimer::m_RealFrameCounter30 & 8)
     {
         if (CWorld::Players[player].pPed->m_nArmour > 1.0f)
@@ -371,7 +371,7 @@ void CHud::DrawRadar()
         return;
 
     // flashing
-    // deviation: 30 Hz ticks, to blink at any frame rate as at 30 fps
+    // 30 Hz ticks, to blink at any frame rate as at 30 fps
     if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_RealFrameCounter30 & 8))
         return;
 
@@ -974,7 +974,7 @@ void CHud::DrawOddJobMessage()
             case 1:
                 if (OddJob2XOffset > 2.0f)
                 {
-                    // deviation: the slide at any frame rate as at 30 fps
+                    // the slide at any frame rate as at 30 fps
                     float MoveAmount = OddJob2XOffset * (1.0f - CMaths::Pow(5.0f / 6.0f, CTimer::GetTimeStepRatio30()));
                     if (MoveAmount > 40.0f * CTimer::GetTimeStepRatio30())
                         MoveAmount = 40.0f * CTimer::GetTimeStepRatio30();
@@ -994,7 +994,7 @@ void CHud::DrawOddJobMessage()
                 break;
             case 3:
             {
-                // deviation: the slide at any frame rate as at 30 fps
+                // the slide at any frame rate as at 30 fps
                 float MoveAmount = OddJob2XOffset * (1.0f - CMaths::Pow(0.8f, CTimer::GetTimeStepRatio30()));
                 if (MoveAmount < 30.0f * CTimer::GetTimeStepRatio30())
                     MoveAmount = 30.0f * CTimer::GetTimeStepRatio30();

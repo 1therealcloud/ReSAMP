@@ -86,7 +86,7 @@ void CFallingGlassPane::Update()
             MoveSpeed.z -= GLASS_PANE_GRAVITY * CTimer::GetTimeStep();
         }
 
-        // deviation: the spin is scaled by the step, to turn at any frame rate as at 30 fps
+        // the spin is scaled by the step, to turn at any frame rate as at 30 fps
         float SpinScale = CTimer::GetTimeStepRatio30();
         CVector vec = CrossProduct(Spin, Matrix.GetRight()) * SpinScale;
         Matrix.xx += vec.x;

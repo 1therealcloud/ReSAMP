@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// deviation: GetTickCount counts from boot, sdl from its start; an hour on top keeps tests like `now - last > n`
+// GetTickCount counts from boot, sdl from its start; an hour on top keeps tests like `now - last > n`
 // against a zero-initialised last true from the start, as they are with the system's uptime
 #define TICK_COUNT_BASE 3600000u
 
@@ -30,7 +30,7 @@ void ShowMessageBox(const char* title, const char* text, eMessageBox type)
         flags = SDL_MESSAGEBOX_WARNING;
     ConvertCharset(GetSystemCharset(), "UTF-8", title, utf8Title, sizeof(utf8Title));
     ConvertCharset(GetSystemCharset(), "UTF-8", text, utf8Text, sizeof(utf8Text));
-    // deviation: no MB_TOPMOST | MB_TASKMODAL, sdl's boxes are modal to the calling thread
+    // no MB_TOPMOST | MB_TASKMODAL, sdl's boxes are modal to the calling thread
     SDL_ShowSimpleMessageBox(flags, utf8Title, utf8Text, NULL);
 }
 

@@ -129,7 +129,7 @@ bool CGrassRenderer::DrawTriPlants(PPTriPlant* triPlants, int32 numTriPlants, rw
 
         rw::Matrix* pRwMatrix = &pFrame->matrix;
 
-        // deviation: the seed is spread over rand's range; the original's 0..1 float truncated to 0, so every triangle
+        // the seed is spread over rand's range; the original's 0..1 float truncated to 0, so every triangle
         // got the same sequence
         CGeneral::SetRandomSeed((uint32)(pCurrTriPlant->seed * CGeneral::RANDOM_MAX));
 
