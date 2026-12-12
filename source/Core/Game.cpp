@@ -1605,7 +1605,6 @@ void CPedStats::LoadPedStats()
     int32 nFear, nTemper, nLawfulness, nSexiness, nFlags;
     float fFleeDist, fHeadingRate, fAttackMult, fDefendMult;
 
-    ePedStats CurrentPedStat = PEDSTAT_NUM; // unused
 
     fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\PEDSTATS.DAT"), "r");
 
@@ -2431,7 +2430,6 @@ void CTaskSimpleFight::LoadMeleeData()
         m_aHitOffset[i] = CVector(0.0f, 0.75f, 0.0f);
     }
 
-    uint32 filePosn = 0;
     uint8 lineNo = 0;
 
     char aDataType[32], aTempName[32];

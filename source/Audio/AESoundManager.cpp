@@ -1130,7 +1130,6 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(int
 void CAESoundManager::CancelSoundsInBankSlot(int16 BankSlotID, bool Forget)
 {
     int16 i;
-    bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {

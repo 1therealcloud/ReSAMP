@@ -859,9 +859,6 @@ rw::Stream* CCustomCarEnvMapPipeline::pluginSpecMatStreamWriteCB(rw::Stream* pSt
 
 int32 CCustomCarEnvMapPipeline::pluginSpecMatStreamGetSizeCB(void* pData, int32 offset, int32 size)
 {
-    // unused
-    CustomSpecMapPipeMaterialData* pExtData = SPECMAPPIPEDATAPTR(pData);
-
     if (ms_specularMapPluginOffset != -1)
         return sizeof(CustomSpecMapPipeMaterialDiskData);
     else

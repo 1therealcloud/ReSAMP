@@ -67,32 +67,6 @@ void InteriorGroup_c::AddInterior(Interior_c* pInterior)
     }
 }
 
-bool InteriorGroup_c::RemoveInterior(Interior_c* pInterior)
-{
-    int32 i;
-    for (i = 0; i < 8; i++)
-    {
-        if (m_pInteriors[i] == pInterior)
-        {
-            m_pInteriors[i] = NULL;
-            m_numInteriors--;
-            break;
-        }
-    }
-
-    bool isEmpty = true;
-    for (int32 i = 0; i < 8; i++)
-    {
-        if (m_pInteriors[i])
-        {
-            isEmpty = false;
-            break;
-        }
-    }
-
-    return isEmpty;
-}
-
 CEntity* InteriorGroup_c::GetEntity()
 {
     return m_pEntity;

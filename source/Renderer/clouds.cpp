@@ -137,7 +137,6 @@ void CClouds::Render()
 
             if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
-                const float RecipZ = 1.0f / CDraw::GetFarClipZ();
                 float LunarCycle = CClock::GetGameClockDays() / MOON_CYCLE_DAYS;
 
                 rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);

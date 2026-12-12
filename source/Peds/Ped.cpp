@@ -1129,10 +1129,6 @@ void CPed::ProcessBuoyancy()
         }
 
         const float COLOR_SCALE = 0.5f;
-        uint8 Red = (int32)((CTimeCycle::GetAmbientRed() + CTimeCycle::GetDirectionalRed() * COLOR_SCALE) * 127.5f);
-        uint8 Green = (int32)((CTimeCycle::GetAmbientGreen() + CTimeCycle::GetDirectionalGreen() * COLOR_SCALE) * 127.5f);
-        uint8 Blue = (int32)((CTimeCycle::GetAmbientBlue() + CTimeCycle::GetDirectionalBlue() * COLOR_SCALE) * 127.5f);
-        uint8 Alpha = CGeneral::GetRandomNumberInRange(48, 96);
 
         if (!m_nPhysicalFlags.bForceFullWaterCheck && m_vecMoveSpeed.z < -0.01f)
         {

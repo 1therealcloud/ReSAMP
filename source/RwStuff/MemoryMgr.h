@@ -17,7 +17,6 @@ public:
     static void* MallocAlign(size_t size, size_t align, uint32);
     static void Free(void* pMem);
     static void FreeAlign(void* pMem);
-    static void InitScratchPad();
     static void* MoveMemory(void* pMem);
     static void* MoveMemory(void* pMem, void** pMemAlign, int32 align);
     static void SetRestrictMemoryMove(bool bRestrict);

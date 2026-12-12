@@ -111,27 +111,6 @@ void CPlantMgr::Shutdown()
         CTxdStore::RemoveTxdSlot(grassTxdId);
 }
 
-bool CPlantMgr::PreUpdateOnceForNewCameraPos(const CVector& newCameraPos)
-{
-    float bending;
-
-    AdvanceCurrentScanCode();
-    CGrassRenderer::SetCurrentScanCode(GetCurrentScanCode());
-
-    CGrassRenderer::SetGlobalCameraPos(newCameraPos);
-
-    UpdateAmbientColor();
-
-    bending = CalculateWindBending();
-    CGrassRenderer::SetGlobalWindBending(bending);
-
-    _ColEntityCache_Update(newCameraPos, false);
-
-    _UpdateLocTris(newCameraPos, PLANTMGR_PROCESS_ALL_TRIS);
-
-    return true;
-}
-
 bool CPlantMgr::Update(const CVector& cameraPos)
 {
     // the grass is an extra setting, off by default
@@ -476,13 +455,6 @@ CPlantColEntEntry* CPlantMgr::_ColEntityCache_Add(CEntity* pEntity, bool bCheckC
     }
 
     return NULL;
-}
-
-void CPlantMgr::_ColEntityCache_Remove(CEntity* pEntity)
-{
-    CPlantColEntEntry* pEntry = _ColEntityCache_FindInCache(pEntity);
-    if (pEntry)
-        pEntry->ReleaseEntry();
 }
 
 bool CPlantMgr::_ProcessEntryCollisionDataSections(CPlantColEntEntry* pEntry, const CVector& camPos, int32 iTriProcessSkipMask)

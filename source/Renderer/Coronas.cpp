@@ -31,8 +31,6 @@
 #include "pointlights.h"
 #include "weather.h"
 
-// for LittleTest
-#include "../Core/Pad.h"
 
 // ray traced lights: how far round it a light with only a pool on the ground lights, by the pool's size
 static const float RT_POOL_LIGHT_RANGE = 1.5f;

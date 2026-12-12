@@ -205,7 +205,6 @@ int32 BreakableStreamGetSize(void* pData, int32 offset, int32 size)
 
 rw::bool32 BreakablePluginAttach()
 {
-    int iSize = 52;
 
     g_BreakablePlugin = rw::Geometry::registerPlugin(sizeof(BreakInfo_t*), rwID_BREAKABLEPLUGIN, BreakableConstructor, BreakableDestructor, NULL);
 

@@ -1390,12 +1390,6 @@ int16 CPad::AimWeaponUpDown(CPed* pPed)
     return RightStick;
 }
 
-void LittleTest()
-{
-    static uint32 Cunt;
-    Cunt++;
-}
-
 int32* CPad::EditCodesForControls(int32* pRwKeyCode, int32 MaxCodeLength)
 {
     int32 Key;

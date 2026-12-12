@@ -248,7 +248,6 @@ bool CShopping::FindSection(s_native fid, const char* pSectionName)
     const char* seps = " \t";
     char* pToken;
     int32 inSection = 0;
-    int32 inParentSection = 0;
     char* pLine;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)

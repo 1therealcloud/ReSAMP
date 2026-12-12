@@ -1471,7 +1471,6 @@ void CVehicle::ProcessDelayedExplosion()
 {
     if (DelayedExplosion)
     {
-        uint32 OldDelayedExplosion = DelayedExplosion;
         uint32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
         // truncated each frame, the fuse runs slower at high fps and stops above about 600 fps: a 30 fps
         // frame's whole count, shared out over the frame's share of it with the fraction carried, as at 30 fps
@@ -1800,21 +1799,6 @@ bool CVehicle::CanDoorsBeDamaged() const
     if (m_eDoorLockState == CARLOCK_NONE || m_eDoorLockState == CARLOCK_UNLOCKED || m_eDoorLockState == CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED)
         return true;
     return false;
-}
-
-bool CVehicle::CanPedEnterCar() const
-{
-    CVector vecCarUp = GetMatrix().GetUp();
-    if (GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
-    {
-        if (vecCarUp.z <= 0.1f && vecCarUp.z >= -0.1f)
-            return false;
-    }
-    if (m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
-        return false;
-    if (m_vecTurnSpeed.MagnitudeSqr() > 0.2f * 0.2f)
-        return false;
-    return true;
 }
 
 bool CVehicle::CanPedStepOutCar(bool bIgnoreSpeedCheck) const
@@ -5389,7 +5373,6 @@ void CVehicle::FirePlaneGuns()
     {
         eWeaponType iWeaponType;
         bool bDualCannons;
-        bool bSimultaneousFire = true;
         int iShakeFreq;
 
         // each case sets all three here
@@ -5472,7 +5455,6 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
         eWeaponType iWeaponType = WEAPONTYPE_ROCKETLAUNCHER;
         // bDualCannons doesn't start false
         bool bDualCannons;
-        bool bSimultaneousFire = false;
         int iShakeFreq = 160;
 
         switch (GetModelIndex())
@@ -5802,7 +5784,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
         lightPos -= 2.0f * lightPosLcl.x * matVehicle.GetRight();
 
     CVector lightToCam = TheCamera.GetPosition() - lightPos;
-    float lightToCamDist = lightToCam.NormaliseAndMag();
+    lightToCam.Normalise();
 
     float dotProd = DotProduct(lightToCam, matVehicle.GetForward());
 

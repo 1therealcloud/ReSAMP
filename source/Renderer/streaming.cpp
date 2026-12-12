@@ -733,7 +733,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
     CBaseModelInfo* pModelInfo;
     CStreamingInfo* pHasLoaded = &ms_aInfoForModel[index];
     int32 size;
-    bool fail = false, rt; // fail is unused
+    bool rt;
 
     size = pHasLoaded->GetCdSize();
     uint8* pStreamData = (uint8*)pBuffer;
@@ -914,7 +914,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 
 bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 {
-    bool fail = false, rt; // fail is unused
+    bool rt;
 
     if (ms_aInfoForModel[index].GetStatus() != STRINFO_LOADING_LARGEFILE)
     {
@@ -1134,8 +1134,6 @@ void CStreaming::RequestModelStream(int32 ch)
     int32 cdPosn = CdStreamGetLastPosn();
     bool bIsLoadingPed = false;
     bool bIsLoadingLargeFile = false;
-    // bOnHardDrive and bCopyToHardDrive are unused
-    bool bOnHardDrive = false;
     int32 aIndex[NUM_STREAMING_CHANNEL_MODELS];
     int32 numIndex = 0;
 
@@ -1381,7 +1379,6 @@ void CStreaming::FlushRequestList()
 
 void CStreaming::LoadScene(const CVector& posn)
 {
-    eLevelName level = CTheZones::GetLevelFromPosition(&posn);
 
     bLoadingScene = true;
 
@@ -1505,7 +1502,6 @@ void CStreaming::RemoveBuildingsNotInArea(int32 area)
 
 void CStreaming::RemoveAllUnusedModels()
 {
-    bool bOnHardDrive = false; // unused
 
     for (int32 i = 0; i < 50; i++)
         RemoveLoadedVehicle();
@@ -1522,9 +1518,6 @@ void CStreaming::RemoveAllUnusedModels()
 
 void CStreaming::MakeSpaceFor(int32 bytes)
 {
-    // never assigned
-    bool deleted = false;
-
     while ((uint32)ms_memoryUsed >= ms_memoryAvailable - bytes)
     {
         if (!RemoveLeastUsedModel(STRFLAG_LOADSCENE))

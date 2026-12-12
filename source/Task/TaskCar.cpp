@@ -1376,7 +1376,6 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* pPed)
                 {
                     int iNewTargetDoor = 0;
                     bool bPassengerBlocking = false;
-                    CPed* pPassenger = NULL; // unused
                     switch (m_iTargetDoor)
                     {
                         case CAR_DOOR_LF:

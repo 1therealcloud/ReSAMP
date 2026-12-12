@@ -4118,7 +4118,6 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle* pVehicle, i
 {
     float fRatio = 0.0f;
     CVector vecTurnSpeed;
-    float fSpin = 0.0f; // unused
     float fAbsVel;
 
     if (!bDriveSkidOn)
@@ -4156,7 +4155,6 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle* pVehicle, i
 float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle* pVehicle, int32 WheelState, cTransmission* pTransmission, float fSpeed)
 {
     float fRatio = 0.0f;
-    float fSpin = 0.0f; // unused
     CVector vecTurnSpeed;
     float fAbsVel;
 
@@ -4288,7 +4286,6 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams& vp)
     CPlane* pPlane;
     float fSpinNorm;
     float fSpinNorm2;
-    float FreqAdd = 0.0f; // unused
     bool bEngineShagged = FALSE;
     float fStalledFreqFactor;
     float fStalledVolume;
@@ -4637,10 +4634,6 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams& vp)
     vp.ThisAccel = pPlane->GetGasPedal() * 255.0f;
     vp.ThisBrake = pPlane->GetBrakePedal() * 255.0f;
 
-    float fMaxDrive = MAX(vp.ThisAccel, vp.ThisBrake) / 255.0f;
-
-    float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
-
     fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
 
     fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
@@ -4830,10 +4823,6 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams& vp)
 
     Accel = pPlane->GetGasPedal() * 255.0f;
     Brake = pPlane->GetBrakePedal() * 255.0f;
-
-    float fMaxDrive = MAX(Accel, Brake) / 255.0f;
-
-    float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
     fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
 

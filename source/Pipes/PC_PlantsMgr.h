@@ -125,7 +125,6 @@ public:
     static void Shutdown();
     static bool ReloadConfig();
     static bool Update(const CVector& cameraPos);
-    static bool PreUpdateOnceForNewCameraPos(const CVector& newCameraPos);
     static void Render();
     static void UpdateAmbientColor();
 
@@ -139,7 +138,6 @@ private:
     static bool _ColEntityCache_Update(const CVector& camPos, bool bQuickUpdate);
     static CPlantColEntEntry* _ColEntityCache_FindInCache(CEntity* pEntity);
     static CPlantColEntEntry* _ColEntityCache_Add(CEntity* pEntity, bool bCheckCacheFirst);
-    static void _ColEntityCache_Remove(CEntity* pEntity);
     static bool _UpdateLocTris(const CVector& camPos, int32 iTriProcessSkipMask);
     static bool _ProcessEntryCollisionDataSections(CPlantColEntEntry* pEntry, const CVector& camPos, int32 iTriProcessSkipMask);
     static void _ProcessEntryCollisionDataSections_AddLocTris(CPlantColEntEntry* pEntry, const CVector& camPos, int32 iTriProcessSkipMask, int32 colStartIndex, int32 colEndIndex);

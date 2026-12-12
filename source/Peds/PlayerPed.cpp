@@ -857,7 +857,6 @@ void CPlayerPed::SetRealMoveAnim()
 
 bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
 {
-    CPad* pPad = GetPadFromPlayer();
     int32 slot = CWeaponInfo::GetWeaponInfo(newWeapon, WEAPONSKILL_STD)->m_nWeaponSlot;
     eWeaponType playersWeapon = m_WeaponSlots[slot].m_eWeaponType;
 

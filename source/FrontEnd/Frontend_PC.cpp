@@ -701,7 +701,6 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
     for (OptionToDisplay = 0; (uint32)OptionToDisplay < NumOptions; OptionToDisplay++)
     {
         x_pos = ScreenCentreX(240.0f);
-        uint32 TimeForFlash = 1500; // unused
         int8 OptionOrderToDisplay;
 
         for (OptionOrderToDisplay = FIRST; OptionOrderToDisplay < NUM_OR_ORDER_STATES; OptionOrderToDisplay++)
@@ -759,11 +758,6 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
 void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 {
-    // unused
-    int NumOfKeyBoardSettingsAlreadyFound = 0;
-    int NumOfMouseSettingsAlreadyFound = 0;
-    int NumOfJoySettingsAlreadyFound = 0;
-    bool EnterSettingPart;
     bool EscapeKeyPressed = false;
     bool RestrictedKeyPressed = false;
 
@@ -789,7 +783,6 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
         else
         {
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-            EnterSettingPart = true;
             ArrayToEnter = KEYBOARD;
 
             if (ControlsManager.GetControllerKeyAssociatedWithAction((e_ControllerAction)Action, KEYBOARD) != rsNULL)
@@ -802,13 +795,11 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
     else if (WhereInputHasCameFrom == MOUSE)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-        EnterSettingPart = true;
         ArrayToEnter = MOUSE;
     }
     else if (WhereInputHasCameFrom == JOY_STICK)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-        EnterSettingPart = true;
         ArrayToEnter = JOY_STICK;
 
         if (ControlsManager.GetIsActionAButtonCombo((e_ControllerAction)Action))
@@ -864,7 +855,6 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 void CMenuManager::DisplayHelperText(const char* passedHelper)
 {
     char* pHelperString;
-    static bool ColourSwitch = false; // unused
     static uint32 LastFlash = 0;
     int fade_value = 255;
 
@@ -1014,7 +1004,6 @@ bool CMenuManager::CheckRedefineControlInput()
                 {
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
 
-                    int ArraytoClear = 0; // unused
 
                     CanBeDefined = false;
                     m_DeleteAllNextDefine = true;
@@ -1090,7 +1079,6 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
     {
         x_pos = ScreenCentreX(270.0f);
         char* NoOptionSetText;
-        uint32 TimeForFlash = 1500; // unused
         int OptionOrderToDisplay = FIRST;
         int NumOfOptionsFoundWithOrder = 0;
 
@@ -1820,7 +1808,6 @@ void CMenuManager::UserInput()
         if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENUOPT_NONE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE &&
             !IsOptionSkipped(OptionLoop))
         {
-            int32 text_size = CFont::GetStringWidth(TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true);
 
             if (MousePosY > ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) &&
                 MousePosY < ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + MENU_OPTION_HOVER_HEIGHT))

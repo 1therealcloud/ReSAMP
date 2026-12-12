@@ -97,8 +97,6 @@ extern "C"
 bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane);
 
 #include "../RwStuff/handy.h"
-// LittleTest
-#include "../Core/Pad.h"
 #include "../ModLoader/DataMerge.h"
 
 static float fWaterFogVolumeLeaveFadeWaitTimer;
@@ -2415,7 +2413,6 @@ void CWaterLevel::RenderBoatWakes()
             fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
             fWakeAlphaA *= 0.0f;
 
-            float fade = 1.0f; // unused
             CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
             camToBoat.z = 0.0f;
             float distToBoat = camToBoat.Magnitude();
@@ -2606,7 +2603,6 @@ void CWaterLevel::RenderAndEmptyRenderBuffer()
 {
     if (TempBufferVerticesStored)
     {
-        LittleTest();
         rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
         {
             rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);

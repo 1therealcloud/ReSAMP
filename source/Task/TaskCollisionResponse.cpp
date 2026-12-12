@@ -332,7 +332,6 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed* pPed) const
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed* pPed) const
 {
     const float fMinDamageImpulse = pPed->IsPlayer() ? ms_fMinPlayerDamageImpulse : ms_fMinDamageImpulse;
-    bool bReturnValue = false; // unused
     if (m_fImpulseMagnitude > fMinDamageImpulse)
         return true;
     else if (pPed->m_vecDamageNormal.z < -HIT_PED_VERT_DAMAGE_NORMAL_Z && m_fImpulseMagnitude > HIT_PED_MIN_VERT_DAMAGE_IMPULSE)

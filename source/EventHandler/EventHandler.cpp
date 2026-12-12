@@ -415,7 +415,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTask
     CTask* pTaskActive = m_pPed->GetPedIntelligence()->GetTaskActive();
     CTask* pTaskActiveSimplest = pTaskActive ? m_pPed->GetPedIntelligence()->GetTaskActiveSimplest() : NULL;
 
-    int iEventType = pEvent->GetEventType();
 
     switch (pEvent->GetEventType())
     {
@@ -956,7 +955,6 @@ void CEventHandler::ComputeOnFireResponse(CEvent* pEvent, CTask* pTaskActive, CT
 void CEventHandler::ComputeWaterCannonResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest)
 {
     CEventHitByWaterCannon* pEventWaterCannon = (CEventHitByWaterCannon*)pEvent;
-    const CVector& vPos = pEventWaterCannon->GetPosition();
     const CVector& vVel = pEventWaterCannon->GetVelocity();
 
     m_pPed->Say(CONTEXT_GLOBAL_PAIN_HIGH, 0, 1.0f, false, false, false);

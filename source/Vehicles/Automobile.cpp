@@ -440,7 +440,6 @@ void CAutomobile::SetModelIndex(uint32 index)
 
 void CAutomobile::SetupModelNodes()
 {
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
     for (int32 i = 0; i < MAX_CAR_NODES; i++)
         m_aCarNodes[i] = NULL;
@@ -466,7 +465,6 @@ void CAutomobile::SetupSuspensionLines()
     }
 
     int16 i;
-    bool bFrontWheel = true; // unused
     for (i = 0; i < MAX_WHEELS; i++)
     {
         CVector posn;
@@ -572,7 +570,6 @@ void CAutomobile::HydraulicControl()
     float fStdUpper, fStdLower, fStdLength;
     float fJackedUpper, fJackedLower, fJackedLength;
     uint16 i;
-    uint16 setting = 0; // unused
     CVector posn;
 
     CPlayerPed* pPlayerPed = NULL;
@@ -1500,7 +1497,6 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
 void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType)
 {
     float fPanelDamageMultiplier = 4.0f;
-    bool bDamageDone = false;
     float fAffectHealthMult = 0.333f;
     float fDamageThreshhold = 25.0f;
 
@@ -2193,11 +2189,7 @@ void CAutomobile::ProcessBuoyancy()
     CVector BuoyancyForce;
 
     const float COLOR_SCALE = 0.45f;
-    uint8 Red = (CTimeCycle::GetAmbientRed_Obj() + CTimeCycle::GetDirectionalRed() * 0.5f) * (COLOR_SCALE * 255.0f);
-    uint8 Green = (CTimeCycle::GetAmbientGreen_Obj() + CTimeCycle::GetDirectionalGreen() * 0.5f) * (COLOR_SCALE * 255.0f);
-    uint8 Blue = (CTimeCycle::GetAmbientBlue_Obj() + CTimeCycle::GetDirectionalBlue() * 0.5f) * (COLOR_SCALE * 255.0f);
 
-    uint8 Alpha = CGeneral::GetRandomNumberInRange(128, 160);
 
     if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {
@@ -2375,8 +2367,6 @@ void CAutomobile::ProcessBuoyancy()
 
         CVector vecWheelSpeed;
         CVector vecWheelPos;
-        float fTemp = 0.0f;
-        float radius = 0.0f;
 
         for (int32 i = 0; i < MAX_WHEELS; i++)
         {
@@ -4292,7 +4282,6 @@ void CAutomobile::PreRender()
         // the table is {CAR_MISC_B, CAR_NULL, CAR_MISC_C}, walked for all three wheels' lines with the empty entry
         // skipped, and the transmission is CAR_MISC_D's
         static uint32 aBuggySuspensionComponents[3] = {CAR_MISC_B, CAR_NULL, CAR_MISC_C};
-        CColModel& colModel = GetColModel();
         for (int i = 0; i < 3; i++)
         {
             if (aBuggySuspensionComponents[i] != CAR_NULL && m_aCarNodes[aBuggySuspensionComponents[i]])
@@ -4422,7 +4411,6 @@ void CAutomobile::PreRender()
     else if (GetModelIndex() == MODEL_BANDITO || GetModelIndex() == MODEL_HOTKNIFE)
     {
         static uint32 aBanditoSuspensionComponents[4] = {CAR_MISC_A, CAR_MISC_C, CAR_MISC_B, CAR_MISC_D};
-        CColModel& colModel = GetColModel();
         for (int i = 0; i < 4; i++)
         {
             if (m_aCarNodes[aBanditoSuspensionComponents[i]])
@@ -5636,7 +5624,6 @@ void CAutomobile::TankControl()
             if (pPad == NULL)
                 return;
 
-            float OldGunOrientation = GunOrientation;
             if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
             {
                 CVector vecForward = TheCamera.Cams[TheCamera.ActiveCam].Front;
@@ -6285,7 +6272,6 @@ void CAutomobile::DoHoverSuspensionRatios()
     if (GetMatrix().GetUp().z < 0.3f || m_nVehicleFlags.bIsDrowning)
         return;
 
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel& colModel = GetColModel();
     CCollisionData* pColData = colModel.GetCollisionData();
 
@@ -6859,7 +6845,6 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
     // of that
     if ((GetVehicleType() == VEHICLE_TYPE_HELI && m_aWheelAngularVelocity[1] > 0.15f * 0.75f) || GetVehicleType() == VEHICLE_TYPE_PLANE)
     {
-        bool bGround = false; // unused
         float waterlevel = -1000.0f;
 
         CColPoint testColPoint;

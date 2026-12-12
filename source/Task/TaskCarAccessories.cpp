@@ -2531,7 +2531,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(CPed* pPed)
         CEventKnockOffBike event(m_pTargetVehicle, m_pTargetVehicle->m_vecMoveSpeed, m_pTargetVehicle->m_vecDamageNormal, 0.0f, 0.0f, WEAPONTYPE_UNIDENTIFIED, 0, m_iDownTime,
                                  m_pDraggingPed, m_bWasDriver, true);
         event.ForceKnockOffBike();
-        CEvent* pEvent = pPed->GetPedIntelligence()->AddEvent(event, true);
+        pPed->GetPedIntelligence()->AddEvent(event, true);
         m_nFinishAnim = ANIM_STD_NUM;
         return false;
     }

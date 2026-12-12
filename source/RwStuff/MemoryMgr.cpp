@@ -34,11 +34,6 @@ void* CMemoryMgr::Calloc(size_t numObj, size_t sizeObj, uint32)
     return calloc(numObj, sizeObj);
 }
 
-void CMemoryMgr::InitScratchPad()
-{
-    gScratchPadHeap.Init(PC_Scratch, 16384, false);
-}
-
 void* CMemoryMgr::MallocAlign(size_t size, size_t align, uint32)
 {
     void* memAddr = Malloc(size + align, 0);

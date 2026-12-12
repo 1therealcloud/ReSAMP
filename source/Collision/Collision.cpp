@@ -544,15 +544,6 @@ bool CCollision::TestSphereTriangle(const CColSphere& sphere, const CollisionVec
             {
                 float fDeltaA = fCoorVec2A - fCoorVec1A;
                 float fDeltaB = fCoorVec2B - fCoorVec1B;
-                bool bDebugEdges = false;
-                if (bDebugEdges)
-                {
-                    fFinalDistance = (vec1 - vec2).Magnitude();
-                    fFinalDistance = (vec1 - vec3).Magnitude();
-                    fFinalDistance = (vec2 - vec3).Magnitude();
-                    fFinalDistance = (vec2 - vec1).Magnitude();
-                    fFinalDistance = (vec3 - vec1).Magnitude();
-                }
                 float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
                 float fOnAxis = (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
 
@@ -579,11 +570,6 @@ bool CCollision::TestSphereTriangle(const CColSphere& sphere, const CollisionVec
             return false;
     }
 
-    bool bDebug = false;
-    if (bDebug)
-    {
-        fFinalDistance = (vec1 - vec2).Magnitude();
-    }
     if (fFinalDistance < sphere.m_fRadius)
         return true;
     return false;
@@ -1940,7 +1926,6 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
             aSpheresA[i].m_data = pColDataA->m_pDiskArray[i].m_data;
         }
 
-        int32 nNoOfSphereIndicesA = 0; // unused
         for (i = 0; i < pColDataA->m_nNoOfDisks; i++)
         {
             aCollided[i] = false;
@@ -2431,16 +2416,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVect
     CPtrNode* pNode = List.GetHeadPtr();
     bool bCollided = false;
 
-    float pedHeight = 2.0f;
     float pedCylWidthSqr = CMaths::Sqr(gPedCylinderWidth);
-
-    CVector norm = *pNorm;
-    norm.z = 0.0f;
-    norm.Normalise();
-    CVector planePos = *pPos;
-    float normalOffset = DotProduct(planePos, norm);
-    // unused
-    static const float nomul = 1.0f;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {

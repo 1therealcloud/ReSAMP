@@ -483,7 +483,6 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed& ped, co
     if (route.GetSize() > 1)
     {
         const CVector& v0 = vStartPos2;
-        const CVector& v1 = route.Get(0);
         const CVector& v2 = route.Get(1);
         const int iSide0 = ComputeEntityHitSide(v0, entity);
         const int iSide2 = ComputeEntityHitSide(v2, entity);
@@ -519,15 +518,6 @@ bool CPedGeometryAnalyser::IsInAir(const CPed& ped)
         }
         return !bGetGround;
     }
-}
-
-int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector& vStart, const CVector& vTarget)
-{
-    CColPoint colPointTmp;
-    CEntity* pHitEntityTmp;
-    CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false, false, false);
-    int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
-    return iNoOfHitPoints;
 }
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity& entity, CVector* corners)

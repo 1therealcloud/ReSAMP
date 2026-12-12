@@ -62,7 +62,6 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData* pHand)
 
     pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * HANDLING_COLLISION_DAMAGE_MASS / pHand->fMass;
 
-    uint16 nCount = 0;
 
     float fSpeed = pHand->Transmission.m_fMaxVelocity;
     float fThrust;

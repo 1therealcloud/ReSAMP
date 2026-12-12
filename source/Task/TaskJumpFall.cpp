@@ -1072,7 +1072,7 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* pPed)
     // ANIM_STD_HIGHIMPACT_* ID (24..27) or leaves it -1, so the knocked-back anim is never blended
     if (m_KnockedBackAnimID >= 0 && m_KnockedBackAnimID < 4)
     {
-        CAnimBlendAssociation* pKnockedBackAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_KnockedBackAnimID, 1000.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_KnockedBackAnimID, 1000.0f);
     }
 
     return new CTaskSimpleInAir(false, true, false);
@@ -1108,7 +1108,7 @@ CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* pPed)
                             pKnockedBackAnim->SetBlendDelta(-1000.0f);
                     }
                     m_DeathAnimID = ANIM_STD_HIGHIMPACT_FRONT;
-                    CAnimBlendAssociation* pDeathAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_DeathAnimID, 8.0f);
+                    CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_DeathAnimID, 8.0f);
                 }
                 pPed->GetPedIntelligence()->ClearTasks(false, true);
                 pNextSubTask = new CTaskSimpleDead(CTimer::GetTimeInMilliseconds(), false);

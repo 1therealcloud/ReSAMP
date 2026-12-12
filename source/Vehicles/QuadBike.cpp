@@ -181,7 +181,6 @@ bool CQuadBike::ProcessAI(uint32& nProcContFlags)
         return CAutomobile::ProcessAI(nProcContFlags);
     }
 
-    CColModel* pColModel = &GetColModel();
 
     m_vecCOM = pHandling->CentreOfMass;
 

@@ -112,7 +112,6 @@ void CCustomCarPlateMgr::Shutdown()
 
 uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
 {
-    uint8 plateDesign = 0; // unused
     switch (CWeather::WeatherRegion)
     {
         case WEATHERREGION_LA:

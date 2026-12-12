@@ -35,7 +35,6 @@ public:
     void Exit();
     void Update();
     void AddInterior(Interior_c* pInterior);
-    bool RemoveInterior(Interior_c* pInterior);
     CEntity* GetEntity();
 
 private:

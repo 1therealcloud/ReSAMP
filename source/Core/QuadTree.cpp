@@ -102,7 +102,6 @@ int32 CQuadTreeNode::FindSector(const CRect& bb)
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
-    int32 ChildIndex = -1; // never holds a sector
 
     if (m_Depth == 0)
         return -1;

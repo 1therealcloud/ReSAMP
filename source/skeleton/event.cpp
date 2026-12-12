@@ -10,7 +10,6 @@
 // PCTempKeyState
 RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)
 {
-    CPad* pad0 = CPad::GetPad(0);
     CPad* pad1 = CPad::GetPad(1);
     int32 c = pKeyStatus->keyCharCode;
 
@@ -300,7 +299,6 @@ RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)
 
 RsEventStatus HandleKeyUp(RsKeyStatus* pKeyStatus)
 {
-    CPad* pad0 = CPad::GetPad(0);
     CPad* pad1 = CPad::GetPad(1);
     int32 c = pKeyStatus->keyCharCode;
 

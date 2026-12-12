@@ -233,9 +233,7 @@ void InitialiseLanguage()
     int systemLanguage = PRIMARYLANGID(systemId);
     int userLanguage = PRIMARYLANGID(userId);
     int layoutLanguage = PRIMARYLANGID(layoutId);
-    int systemSubLanguage = SUBLANGID(systemId);
     int userSubLanguage = SUBLANGID(userId);
-    int layoutSubLanguage = SUBLANGID(layoutId);
     int language;
 
     if (userLanguage == LANG_GERMAN)

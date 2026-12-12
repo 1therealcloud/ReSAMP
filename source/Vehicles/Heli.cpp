@@ -408,7 +408,6 @@ void CHeli::PreRender()
         }
     }
 
-    CColModel& colModel = GetColModel();
 
     if (m_nVehicleFlags.bVehicleColProcessed)
     {

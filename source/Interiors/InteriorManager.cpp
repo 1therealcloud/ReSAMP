@@ -45,11 +45,6 @@ void InteriorManager_c::Exit()
     g_furnitureMan.Exit();
 }
 
-void InteriorManager_c::Activate(bool active)
-{
-    m_active = active;
-}
-
 bool InteriorManager_c::GetBoundingBox(CEntity* pEntity, CVector* pCorners)
 {
     FurnitureEntity_c* pFurnEntity;
@@ -316,7 +311,6 @@ bool InteriorManager_c::Update()
         pInteriorGroup = pNextItem;
     }
 
-    CBuildingPool& buildingPool = CPools::GetBuildingPool();
 
     for (int32 i = 0; i < numVisible2dEffects; i++)
     {

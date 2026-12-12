@@ -35,7 +35,6 @@ public:
     static bool GetIsLineOfSightClear(const CVector& vStart, const CVector& vTarget, CEntity& entity);
     static int ComputePedShotSide(const CPed& ped, const CVector& ShotOrigin);
     static bool IsInAir(const CPed& ped);
-    static int ComputeBuildingHitPoints(const CVector& vStart, const CVector& vTarget);
     static bool LiesInsideBoundingBox(const CPed& ped, const CVector& vPos, CEntity& entity);
     static bool IsEntityBlockingTarget(CEntity* pEntity, const CVector& pos, float radius);
     // ComputeEntityBoundingBoxCorners' corners, in order

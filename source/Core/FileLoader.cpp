@@ -749,8 +749,6 @@ void CFileLoader::LoadCollisionModel(uint8* p, CColModel& colModel, const char* 
 
     int32 i;
     int32 index;
-    int32 numDodgyTris = 0; // numDodgyTris, numDodgyTris2 unused
-    int32 numDodgyTris2 = 0;
 
     // as in LoadBoundingBox
     colModel.GetBoundSphere().m_fRadius = *(float*)p;
@@ -1101,9 +1099,7 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
     };
 
     char* pLine;
-    int32 lineNum = 0;
     IDELoadingStatus status = LOADING_NOTHING;
-    int32 currentMlo = 0;
     int32 maxIndex = -1;
     int32 minIndex = 0x7ffffff;
     int32 index;
@@ -1346,7 +1342,6 @@ int32 CFileLoader::LoadClumpObject(const char* pLine)
     char name[24];
     char txdname[24];
     CClumpModelInfo* pModel;
-    float lodDistance = 2000.0f; // unused
 
     if (sscanf(pLine, "%d %23s %23s", &id, name, txdname) != 3)
         return -1;
@@ -2621,7 +2616,6 @@ void CFileLoader::LoadTimeCyclesModifier(const char* pLine)
 
 void CStreaming::LoadCdDirectory()
 {
-    int32 prevModel = -1; // unused
     int32 i;
 
     ms_imageOffsets[0] = 0;

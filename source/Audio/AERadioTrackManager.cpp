@@ -384,7 +384,7 @@ void CAERadioTrackManager::StartRadio(int8 Station, int8 BassSetting, float Bass
 
 void CAERadioTrackManager::StartRadio(tVehicleAudioSettings* pSettings)
 {
-    int8 TrackIndex = 0, LastMonth;
+    int8 LastMonth;
     int32 GameClockDaysPassed, GameClockHoursPassed;
     uint32 CurrentTimeMs;
 

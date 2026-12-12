@@ -213,7 +213,6 @@ void CPedModelInfo::SetClump(rw::Clump* pClump)
 
     FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderPedCB)) break;
 
-    rw::HAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
 }
 
 static const char* aPedTypeNames[PEDTYPE_LAST_PEDTYPE] = {

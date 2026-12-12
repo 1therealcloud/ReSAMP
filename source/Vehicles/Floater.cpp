@@ -59,7 +59,6 @@ bool cBuoyancy::ProcessBuoyancy(CPhysical* pPhysical, float fBouyConst, CVector*
 
         if (pPhysical->GetIsTypePed())
         {
-            CColModel& pedCol = pPhysical->GetColModel();
             VolumeUnderWater = fWaterLevel - pPhysical->GetPosition().z - -1.0f;
 
             VolumeUnderWater *= 1.0f / 1.9f;

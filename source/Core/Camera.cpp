@@ -652,18 +652,6 @@ void CCam::Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientat
     gbFirstPersonRunThisFrame = true;
 
     CVector TargetCoors;
-    float MaxHorizontalAngle = 70.0f * PI / 180.0f;
-    float MaxVerticalRotation = 89.5f * PI / 180.0f;
-    float MaxRotationUp = 60.0f * PI / 180.0f;
-    float MaxRotationDown = 89.5f * PI / 180.0f;
-    float fStickX = 0.0f;
-    float fStickY = 0.0f;
-    float StickBetaOffset = 0.0f;
-    float StickAlphaOffset = 0.0f;
-    float DistBack = 0.3f;
-    float HeightToNose = 0.1f;
-    float DistToNose = 0.19f;
-    float AlphaStep = 0.015f, AlphaMultiplier = 0.1f, BetaStep = 0.015f, BetaMultiplier = 0.1f, ReqSpeed = 0.0f, DeltaAlpha = 0.0f, DeltaBeta = 0.0f;
     static float DontLookThroughWorldFixer = 0.0f;
 
     FOV = DEFAULT_FOV;
@@ -844,19 +832,12 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
 
     {
         CVector TargetCoors;
-        float MaxHorizontalAngle = DEGTORAD(70.0f);
-        float MaxVerticalRotation = DEGTORAD(89.5f);
-        float MaxRotationUp = DEGTORAD(60.0f);
-        float MaxRotationDown = DEGTORAD(89.5f);
         float fStickX = 0.0f;
         float fStickY = 0.0f;
         float StickBetaOffset = 0.0f;
         float StickAlphaOffset = 0.0f;
-        float DistBack = 0.13f;
-        const float CloseDistCamToWall = 0.75f;
-        float AlphaStep = 0.0f, AlphaMultiplier = 0.0f, BetaStep = 0.0f, BetaMultiplier = 0.0f, ReqSpeed = 0.0f, DeltaAlpha = 0.0f, DeltaBeta = 0.0f;
+        float AlphaStep = 0.0f, AlphaMultiplier = 0.0f, BetaStep = 0.0f, BetaMultiplier = 0.0f;
         static float DontLookThroughWorldFixer = 0.0f;
-        float HeadToWallDist = 0.0f;
         CColPoint colPoint;
 
         TargetCoors = ThisCamsTarget;
@@ -1065,7 +1046,6 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
     if (!CamTargetEntity->GetIsTypePed())
         return;
 
-    CPed* pPed = (CPed*)CamTargetEntity;
 
     if (ResetStatics)
     {
@@ -2177,7 +2157,6 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
         }
     }
 
-    int32 nCountLoop = 0;
     CVector vecTest;
     float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(fFOV));
     if (FrontEndMenuManager.m_PrefsUseWideScreen)
@@ -3090,7 +3069,6 @@ void CCamera::StartTransition(int16 Mode)
         case CCam::MODE_FOLLOWPED:
         {
             float CamOffsetForHack = 55.0f * PI / 180.0f;
-            float CamOffsetHackNormalDoorBlocked = 95.0f * PI / 180.0f; // unused
 
             if (m_bJustCameOutOfGarage)
             {
@@ -3107,7 +3085,6 @@ void CCamera::StartTransition(int16 Mode)
                 bool MatrixWouldCauseCrash = false;
                 if (!MatrixWouldCauseCrash)
                 {
-                    bool infront = false;
                     float TargetOrientation = 0.0f;
                     float TempBeta = 0.0f;
                     TempBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
@@ -3133,10 +3110,6 @@ void CCamera::StartTransition(int16 Mode)
             break;
         case CCam::MODE_CAM_ON_A_STRING:
         {
-            // unused
-            float CamOffsetForCarHack = 57.0f * PI / 180.0f;
-            float CamOffsetHackCarNormalDoorBlocked = 57.0f * PI / 180.0f;
-
             if (m_bLookingAtPlayer == true && !m_bJustCameOutOfGarage)
             {
                 m_bUseTransitionBeta = true;
@@ -3498,7 +3471,6 @@ void CCamera::TakeControl(CEntity* NewTarget, int16 CamMode, int16 CamSwitchStyl
     m_bLookingAtPlayer = false;
     m_bStartInterScript = true;
     {
-        CPlayerPed* pPlayer = FindPlayerPed();
     }
 }
 
@@ -3739,7 +3711,6 @@ void CCamera::ResetDuckingSystem(CPed* pPed)
 
 void CCamera::HandleCameraMotionForDucking(CPed* pPed, CVector* pSource, CVector* pTarget, bool bIsLookingBehind)
 {
-    CTaskSimpleDuck* pTask = pPed->GetPedIntelligence()->GetTaskDuck(true);
     float duckZModTo = 0.0f;
 
     if (ConsiderPedAsDucking(pPed))
@@ -3767,7 +3738,6 @@ void CCamera::HandleCameraMotionForDucking(CPed* pPed, CVector* pSource, CVector
 
 void CCamera::HandleCameraMotionForDuckingDuringAim(CPed* pPed, CVector* pSource, CVector* pTarget, bool bIsLookingBehind)
 {
-    CTaskSimpleDuck* pTask = pPed->GetPedIntelligence()->GetTaskDuck(true);
     float duckZModTo = 0.0f;
 
     if (ConsiderPedAsDucking(pPed))
@@ -5681,7 +5651,6 @@ bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
 {
     CVector Diff;
     float NearClipWheelCam = 0.6f;
-    float NearClipCarOnFloor = 0.0f;
 
     if (MovieCamMode < 0)
         return true;
@@ -5988,7 +5957,6 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
 
             {
                 CVector TempSource, TempFront;
-                float Angle = 0.0f;
                 TempSource = Multiply3x3(FindPlayerVehicle()->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
                 TempSource += FindPlayerVehicle()->GetPosition();
                 // its result is unused
@@ -6591,8 +6559,7 @@ void CCam::Process()
     CVector ThisCamsTarget;
     float SpeedVarDesired = 0.0f;
     float Length = 0.0f;
-    // FrontX and FrontY are unused
-    float FrontX = 0.0f, FrontY = 0.0f, SpeedX = 0.0f, SpeedY = 0.0f;
+    float SpeedX = 0.0f, SpeedY = 0.0f;
     float TargetOrientation = 0.0f;
 
     if (CamTargetEntity == NULL)
@@ -6977,7 +6944,6 @@ bool CCam::LookBehind()
 
         LookingBehind = true;
 
-        bool ViewNotClear = false;
         float GroundDistance = 0.0f;
 
         if (Mode == MODE_CAM_ON_A_STRING)
@@ -7131,7 +7097,6 @@ bool CCam::LookRight(bool bIsRight)
 
         float Offset = HALFPI;
 
-        bool ViewNotClear = false;
         TargetCoors = CamTargetEntity->GetPosition();
 
         float GroundDistance = 0.0f;
@@ -8903,8 +8868,6 @@ void CCamera::CamControl()
             if (m_bTargetJustBeenOnTrain == true)
             {
                 bool NeedToRestoreCamera = false;
-                float TrainSpeed = 0.0f;
-                bool ComingToAStopAStation = true;
 
                 if ((pTargetEntity->GetIsTypeVehicle()) == false)
                 {
@@ -9695,10 +9658,6 @@ void CCamera::CamControl()
                     }
                     else if (ReqMode != CCam::MODE_TOP_DOWN_PED)
                     {
-                        float Crim_Player_Cam_Angle = 0.0f;
-                        float CurrentDistOnGround = 0.0f;
-                        float DistanceOnGround = 0.0f;
-                        float Length = 0.0f;
                         float CrimToPlayerDist = 0.0f;
                         float PlayerToCamDistance = 0.0f;
                         static const float MinDistBetweenPlayerDeadCrim = 3.0f;
@@ -10407,13 +10366,11 @@ void CCamera::Process()
     uint16 Random;
     uint32 TimeInInterpolation;
     float InterValue = 0.0f, CurrentShakeForce = 0.0f;
-    float FinalFOV = 0.0f, DebugFinalFOV = 1.0f;
+    float FinalFOV = 0.0f;
     float BetaBefore = 0.0f;
     float BetaAfter = 0.0f;
     float BetaDiff = 0.0f;
     static const float MinDistCamAwayFromPlayWhenInter = 1.3f;
-    float Length = 0.0f;
-    // set but never read
     bool WasDoingACarLookThingy = false;
 
     m_bJust_Switched = false;
@@ -10515,7 +10472,6 @@ void CCamera::Process()
         float InterFraction = 0.0f;
         float TargetInterFraction = 0.0f;
         float TempBeta = 0.0f;
-        float TemporaryDistanceGround = 0.0f;
         CVector TempDistanceVec;
 
         TimeInInterpolation = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;

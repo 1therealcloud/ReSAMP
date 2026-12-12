@@ -276,11 +276,6 @@ static rw::Atomic* clearClumpForAllAtomicsFlagCB(rw::Atomic* pAtomic, void* data
     return pAtomic;
 }
 
-void CVisibilityPlugins::ClearClumpForAllAtomicsFlag(rw::Clump* pClump, int32 id)
-{
-    FORLIST(lnk, pClump->atomics) if (!clearClumpForAllAtomicsFlagCB(rw::Atomic::fromClump(lnk), (void*)(intptr_t)id)) break;
-}
-
 int32 CVisibilityPlugins::GetAtomicId(rw::Atomic* pAtomic)
 {
     return ATOMICPLG(pAtomic, m_flags);

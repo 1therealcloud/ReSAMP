@@ -1311,11 +1311,9 @@ void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
 {
     *ppObject = NULL;
 
-    int16 MI2 = -1;
 
     if (CModelInfo::GetModelInfo(MI)->GetModelType() == MI_TYPE_WEAPON)
     {
-        CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo((eWeaponType)((CWeaponModelInfo*)CModelInfo::GetModelInfo(MI))->GetWeaponInfo(), WEAPONSKILL_STD);
     }
 
     if (ForcedObjectIndex >= 0)

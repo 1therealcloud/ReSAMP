@@ -1103,7 +1103,6 @@ bool CPhysical::ApplyCollisionAlt(CEntity* pEntity, CColPoint& colPoint, float& 
 
         if (fSpeedAlongNormal < 0.0f)
         {
-            float fTurnMass = m_fTurnMass; // unused
             CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
             if (m_nPhysicalFlags.bHangingPhysics)
                 vecCOM = CVector(0.0f, 0.0f, 0.0f);

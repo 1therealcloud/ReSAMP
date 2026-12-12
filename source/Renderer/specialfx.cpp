@@ -69,9 +69,7 @@ float CMirrors::MirrorV;
 uint32 CMirrors::MirrorFlags;
 static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
-// for LittleTest
 #include "../Core/Main.h"
-#include "../Core/Pad.h"
 #include "../Text/text.h"
 #include "StencilShadows.h"
 
@@ -687,7 +685,6 @@ void CRegisteredMotionBlurStreak::Render()
             StreakVertices[3].setY(SecondPoints[i + 1].y);
             StreakVertices[3].setZ(SecondPoints[i + 1].z);
 
-            LittleTest();
             rw::im3d::Transform(StreakVertices, 4, NULL, rw::im3d::VERTEXUV);
             {
                 rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, StreakIndexList, 12);
@@ -829,7 +826,6 @@ void CBrightLights::RenderOutGeometryBuffer()
 {
     if (TempBufferIndicesStored)
     {
-        LittleTest();
         rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
         {
             rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
@@ -959,7 +955,6 @@ void CShinyTexts::RenderOutGeometryBuffer()
 {
     if (TempBufferIndicesStored)
     {
-        LittleTest();
         rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
         {
             rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);

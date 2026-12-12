@@ -474,7 +474,6 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool selected)
 
     if (MenuNumber[id]->border)
     {
-        uint8 adjust_value = MENU_BORDER_EXTRA_HEIGHT; // unused
 
         FrontEndMenuManager.DrawWindow(CRect(MenuNumber[id]->x_pos, MenuNumber[id]->y_pos,
                                              MenuNumber[id]->x_pos + MenuNumber[id]->ColumnSize[0] * MenuNumber[id]->TotalColumnsInThisMenu,

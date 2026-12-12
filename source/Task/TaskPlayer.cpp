@@ -523,7 +523,6 @@ LOOK_AT:
     if (currTarget && currTarget->GetIsTypePed())
         targetOnGround = ((CPed*)currTarget)->m_nPedFlags.bFallenDown || ((CPed*)currTarget)->GetPedState() == PED_DEAD;
 
-    bool abortIK = false; // unused
     if (currTarget && ((pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE && (!pPlayerPed->GetPedIntelligence()->GetTaskFighting() || targetOnGround)) ||
                        (!pPlayerPed->m_nPedFlags.bIsDucking && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))))
     {

@@ -667,7 +667,6 @@ public:
     }
     bool CanPedOpenLocks(const CPed* pEnteringPed) const;
     bool CanDoorsBeDamaged() const;
-    bool CanPedEnterCar() const;
     void ProcessBoatControl(struct tBoatHandlingData* pBoatHandling, float& fPrevVolume, bool bBoatHasHitWall, bool bBoatGrounded);
     void ProcessSirenAndHorn(bool bHornAvailable);
     void UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);

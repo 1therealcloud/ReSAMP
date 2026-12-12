@@ -618,7 +618,6 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 ButtonPr
 
         if (pPad0)
         {
-            eWhatThePedIsDoing CurrentPedState = NO_STATE_YET; // unused
             if (PlayerDriving)
             {
                 AffectControllerStateOn_ButtonDown_Driving(ButtonPress, ControllerType, *ControllerToUpdate);
@@ -808,7 +807,6 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
 
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
-    CPad* pPad0 = CPad::GetPad(0);
 
     if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonCircle = PAD_BUTTON_DOWN;

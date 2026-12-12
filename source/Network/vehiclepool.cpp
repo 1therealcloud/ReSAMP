@@ -267,7 +267,7 @@ void CNetVehiclePool::SetNumberPlate(uint16 VehicleID, const char* szPlate)
 void CNetVehiclePool::SetParamsEx(uint16 VehicleID, const uint8 params[16])
 {
     uint8 engine = params[0], lights = params[1], alarm = params[2], doors = params[3];
-    uint8 bonnet = params[4], boot = params[5], objective = params[6];
+    uint8 objective = params[6];
     NetVehicle* nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
         return;

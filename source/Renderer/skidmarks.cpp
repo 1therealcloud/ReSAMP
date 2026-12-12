@@ -8,8 +8,6 @@
 #include "Sprite.h"
 #include "color.h"
 
-// for LittleTest
-#include "../Core/Pad.h"
 
 CActiveSkidmark CSkidmarks::aSkidmarks[NUM_SKIDMARKS];
 
@@ -189,8 +187,6 @@ void CSkidmarks::Render()
                 vert->setU(1.0f);
                 vert->setV(Point * SKIDMARK_V_PER_POINT);
             }
-
-            LittleTest();
 
             rw::im3d::Transform(TempVertexBuffer.m_3d, pSkidmark->NumPoints * 2 + 2, NULL, rw::im3d::VERTEXUV);
             {

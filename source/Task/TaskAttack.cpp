@@ -654,7 +654,6 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* pPed, CPed* pHitPed, CVector& vecHitPo
         return NULL;
     }
 
-    CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
     tMeleeComboSet& currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
     int32 nStrikeDamage = GetStrikeDamage(pPed);
     CVector vecStrikePos = vecHitPoint + vecDelta;
@@ -804,7 +803,6 @@ uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
     uint8 nColPieceType = 0;
     uint8 nSwingMissed = true;
     float fSphereDist = 0.0f, fBoundCentreDist = 0.0f;
-    CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
     tMeleeComboSet& currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
 
     CMatrix matTestPoint;

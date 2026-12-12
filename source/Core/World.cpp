@@ -1841,8 +1841,6 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& 
             else
                 Distance = Diff.Magnitude();
 
-            // unused
-            float Temp = pEntity11->GetBoundRadius();
             if (Distance < Range + pEntity11->GetBoundRadius())
             {
                 if (*pNum < MaxNum)
@@ -2280,7 +2278,6 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
     CPedPool& pPedPool = CPools::GetPedPool();
     CVehicle* pVehicle;
     CVehiclePool& pVehPool = CPools::GetVehiclePool();
-    CDummyPool& pDummyPool = CPools::GetDummyPool();
 
     nPoolSize = pPedPool.GetSize();
     for (loop = 0; loop < nPoolSize; loop++)

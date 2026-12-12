@@ -814,7 +814,6 @@ rw::Atomic* CVehicleModelInfo::HideDamagedAtomicCB(rw::Atomic* pAtomic, void* pD
 
 rw::Atomic* CVehicleModelInfo::HideAllComponentsAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    rw::Frame* pFrame = pAtomic->getFrame(); // unused
 
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)(u_native)pData)
         pAtomic->setFlags(0);

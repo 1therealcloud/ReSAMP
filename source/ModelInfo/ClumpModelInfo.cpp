@@ -66,7 +66,6 @@ static rw::Atomic* SetHierarchyForSkinAtomic(rw::Atomic* pAtomic, void* data)
 
 static rw::Atomic* SetAtomicPipeCB(rw::Atomic* pAtomic, void* data)
 {
-    CClumpModelInfo* clumpMI = (CClumpModelInfo*)data;
 
     if (CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic))
     {

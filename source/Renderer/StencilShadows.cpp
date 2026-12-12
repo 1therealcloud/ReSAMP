@@ -26,8 +26,6 @@
 #include "color.h"
 #include "sprite2d.h"
 
-// for LittleTest
-#include "../Core/Pad.h"
 
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
 #define MAX_STENCIL_SHADOW_OBJECTS 64
@@ -653,7 +651,6 @@ void FlushStencilShadowBuffersIfFull(int32 numIndices, int32 numVertices)
         if (TempBufferIndicesStored && TempBufferVerticesStored)
         {
             rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-            LittleTest();
             rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
             {
                 rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
@@ -768,7 +765,6 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
     if (TempBufferIndicesStored && TempBufferVerticesStored)
     {
         rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-        LittleTest();
         rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
         {
             rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);

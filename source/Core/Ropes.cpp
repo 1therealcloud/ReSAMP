@@ -213,7 +213,6 @@ void CRope::Render()
         if (Dist < 120.0f)
         {
             DefinedState();
-            uint32 Alpha = 120;
             for (C = 0; C < ROPE_NUM_POINTS; C++)
             {
                 TempVertexBuffer.m_3d[C].setColor(0, 0, 0, 128);

@@ -414,7 +414,6 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
 {
     if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)
     {
-        const int iMoveState = ped.GetPedIntelligence()->GetMoveStateFromGoToTask();
         switch (ped.GetDamageEntity()->GetType())
         {
             case ENTITY_TYPE_VEHICLE:

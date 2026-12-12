@@ -136,8 +136,6 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed* pOwnerP
     }
     if (id2 != -1)
     {
-        // looks the model up again and leaves pModelInfo unused
-        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(id2);
         CModelInfo::GetModelInfo(id2)->AddRef();
     }
 
@@ -440,7 +438,6 @@ bool CWeapon::FireFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsRight, bool
     if (m_eState != WEAPONSTATE_READY && m_eState != WEAPONSTATE_FIRING)
         return false;
 
-    bool bWeaponFired = true; // unused
     if (m_nAmmoInClip <= 0)
         return false;
 
@@ -905,7 +902,6 @@ void CWeapon::AddGunshell(CEntity* pEntity, const CVector& posGunshell, const CV
     gunshellSpeed.y = dirGunshell.y * 20.0f * 0.05f;
     gunshellSpeed.z = 20.0f * CGeneral::GetRandomNumberInRange(0.02f, 0.08f);
 
-    const int32 rot_spd = CGeneral::GetRandomNumberInRange(-20, 20);
 
     FxPrtMult_c fxMults(0.5f, 0.5f, 0.5f, 1.0f, fGunshellSize, 1.0f, 1.0f);
     if (m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_SPAS12_SHOTGUN)
@@ -1784,7 +1780,6 @@ bool CWeapon::FireInstantHitFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsR
 
 void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle* pVehicle, CEntity* pShotOwner)
 {
-    CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
     CEntity* pHitEntity = NULL;
 
     CColPoint colPoint;
@@ -2144,7 +2139,6 @@ void FireOneInstantHitRound(CVector* pStartCoors, CVector* pEndCoors, int32 Dama
                 CVector2D vec2DPedDist(pStartCoors->x - vecTarget.x, pStartCoors->y - vecTarget.y);
                 int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
                 CAnimBlendAssociation* pNewAnim;
-                AnimationId koBaseAnim = ANIM_STD_KO_FRONT;
 
                 pNewAnim = CAnimManager::AddAnimation((rw::Clump*)pHitPed->m_pRwObject, ANIM_STD_PED, (AnimationId)(ANIM_STD_HITBYGUN_FRONT + dir));
                 pNewAnim->SetBlendAmount(0.0f);

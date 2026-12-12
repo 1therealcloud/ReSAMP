@@ -280,7 +280,6 @@ void CBike::SetModelIndex(uint32 index)
 
 void CBike::SetupModelNodes()
 {
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
     for (int32 i = 0; i < MAX_BIKE_NODES; i++)
         m_aBikeNodes[i] = NULL;
@@ -1697,7 +1696,6 @@ void CBike::ProcessControl()
             ApplyTurnForce(pBikeHandling->fWheelieSteerMult * RideAnimData.m_fBarSteerAngle * m_fTurnMass * CTimer::GetTimeStep() * 0.5f * GetMatrix().GetRight(),
                            vecCOM + GetMatrix().GetForward());
 
-            float fSpeedMag = m_vecMoveSpeed.Magnitude();
             static const float WHEELIE_STEER_MOVE_FORCE_MULT = 0.01f;
             ApplyMoveForce(m_vecMoveSpeed.Magnitude() * m_fMass * pBikeHandling->fWheelieSteerMult * RideAnimData.m_fBarSteerAngle * CTimer::GetTimeStep() *
                            WHEELIE_STEER_MOVE_FORCE_MULT * GetMatrix().GetRight() * m_vecMoveSpeed.Magnitude());
@@ -1730,7 +1728,6 @@ void CBike::ProcessControl()
 
 bool CBike::ProcessAI(uint32& nProcContFlags)
 {
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
     switch (GetStatus())
     {
@@ -1981,7 +1978,7 @@ void CBike::PreRender()
         float fTempSpeed = m_vecMoveSpeed.Magnitude();
         float fOutsideVector;
         uint32 nWheelParticleFlags;
-        int32 nExtendToLine = -1, nUseWheelLine;
+        int32 nUseWheelLine;
         CVector vecWheelColPoint;
 
         for (int32 i = 0; i < NUM_BIKE_WHEELS; i++)

@@ -50,7 +50,6 @@ public:
     bool Init();
     void Exit();
     bool Update();
-    void Activate(bool active);
     bool GetBoundingBox(CEntity* pEntity, CVector* pCorners);
     void SetEntryExitPtr(CEntryExit* pEntryExit);
     Interior_c* GetInteriorFromPool();

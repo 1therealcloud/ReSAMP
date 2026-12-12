@@ -616,6 +616,3 @@ extern CPad Pads[];
 extern bool gbPadKeyboardDisabled;      // UpdatePads' AffectPadFromKeyBoard call
 extern bool gbPadMouseDisabled;         // UpdateMouse's device read
 extern bool gbPadMousePointersDisabled; // UpdateMouse's movement and wheel stores
-
-// Pad.cpp's debug key test, which the renderers call
-void LittleTest();
