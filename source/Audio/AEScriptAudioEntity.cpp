@@ -115,7 +115,8 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(uint8 Slot)
             fEventVolume = AE_VOLUME_SILENT;
         else
         {
-            fEventVolume = m_pAudioEventVolumes[m_MissionSlotSettings[Slot].AudioEvent];
+            // a server can ask for any bank sound, past the events with a volume
+            fEventVolume = m_MissionSlotSettings[Slot].AudioEvent < AUDIO_EVENT_VOLUMES_SIZE ? m_pAudioEventVolumes[m_MissionSlotSettings[Slot].AudioEvent] : 0.0f;
 
             if (Slot < 2)
             {

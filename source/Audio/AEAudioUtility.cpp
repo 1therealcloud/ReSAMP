@@ -59,6 +59,8 @@ bool CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent* pScri
 
     if (*pScriptSlotAudioEvent < 2000)
     {
+        if (*pScriptSlotAudioEvent - 1800 >= (int)(sizeof(gScriptBanksLookup) / sizeof(gScriptBanksLookup[0])))
+            return false;
         *pBankID = gScriptBanksLookup[*pScriptSlotAudioEvent - 1800];
         *pSoundID = -1;
     }

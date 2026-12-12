@@ -456,8 +456,6 @@ void CAudioEngine::ResumeAllSounds()
     AEAudioHardware.ResumeAllSounds();
 }
 
-#define AUDIO_EVENT_VOLUMES_SIZE 45401
-
 signed char* CAEAudioEntity::m_pAudioEventVolumes;
 
 int16 CAEAudioHardware::AllocateChannels(uint16 NumChannels)

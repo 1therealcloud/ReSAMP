@@ -519,7 +519,7 @@ void CAEMP3BankLoader::LoadSoundBank(uint16 BankID, int16 BankSlotID)
     if (!m_bInitialised)
         return;
 
-    if (BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
+    if (BankID >= m_nBankCount || BankSlotID < 0 || BankSlotID >= m_nBankSlotCount)
         return;
 
     if (IsSoundBankLoaded(BankID, BankSlotID))
@@ -551,7 +551,7 @@ void CAEMP3BankLoader::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID
     if (!m_bInitialised)
         return;
 
-    if (SoundID >= SFX_BANK_MAX_SOUNDS || BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
+    if (SoundID >= SFX_BANK_MAX_SOUNDS || BankID >= m_nBankCount || BankSlotID < 0 || BankSlotID >= m_nBankSlotCount)
         return;
 
     if (IsSoundLoaded(BankID, SoundID, BankSlotID))
