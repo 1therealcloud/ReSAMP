@@ -5692,7 +5692,8 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(cVehicleParams& vp)
     SprocketVolume = (20.0f * CAEAudioUtility::AudioLog10(LinearSprocketVolume)) + m_fEventVolume + AE_RELATIVE_BIKE_SPROCKET_VOL;
     SprocketFrequency = AE_BICYCLE_SPROCKET_MIN_FREQ + (fRatio * AE_BICYCLE_SPROCKET_FREQ_RANGE);
 
-    PlayBicycleSound(AE_SOUND_BICYCLE_TYRE, m_DummySlot, SND_GENRL_BICYCLE_D_BICYCLE_TYRE_LOOP, TyreVolume, TyreFrequency);
+    // each half turn of the cranks while pedalling hard pushes the tyre louder for a moment
+    PlayBicycleSound(AE_SOUND_BICYCLE_TYRE, m_DummySlot, SND_GENRL_BICYCLE_D_BICYCLE_TYRE_LOOP, TyreVolume + s_VolumeSprintIncrease, TyreFrequency);
 
     PlayBicycleSound(AE_SOUND_BICYCLE_SPROCKET_1, m_DummySlot, SND_GENRL_BICYCLE_D_SPROCKET_LOOP_SLOW, SprocketVolume, SprocketFrequency);
 
