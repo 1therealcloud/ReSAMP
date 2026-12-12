@@ -284,6 +284,13 @@ void CGarages::ChangeGarageType(int16 NumGarage, uint8 NewType, uint32 ModelInde
     }
 }
 
+// the driver pays for the respray, a passenger's is free
+static bool IsPlayerDrivingCar()
+{
+    CVehicle* pVehicle = FindPlayerVehicle();
+    return pVehicle && pVehicle->pDriver == FindPlayerPed();
+}
+
 void CGarage::Update(int32 MyIndex)
 {
     uint8 NewCol1, NewCol2, NewCol3, NewCol4;
@@ -374,7 +381,7 @@ void CGarage::Update(int32 MyIndex)
                         if (IsStaticPlayerCarEntirelyInside())
                         {
                             // every vehicle is sprayable
-                            if (CWorld::Players[CWorld::PlayerInFocus].Score >= RESPRAY_COST || CGarages::RespraysAreFree)
+                            if (CWorld::Players[CWorld::PlayerInFocus].Score >= RESPRAY_COST || CGarages::RespraysAreFree || !IsPlayerDrivingCar())
                             {
                                 SetState(GSTATE_CLOSING);
                                 CPad::GetPad(0)->DisableControlsGarages();
@@ -507,7 +514,7 @@ void CGarage::Update(int32 MyIndex)
                                 {
                                     CGarages::TriggerMessage("GA_22", -1, GARAGE_MESSAGE_TIME, -1);
                                 }
-                                else if (bChargeMoney && !CGarages::RespraysAreFree)
+                                else if (bChargeMoney && !CGarages::RespraysAreFree && IsPlayerDrivingCar())
                                 {
                                     if (CWorld::Players[CWorld::PlayerInFocus].Score > 0)
                                     {
