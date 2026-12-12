@@ -48,6 +48,9 @@ void CAEExplosionAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPo
 
             CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vPosition);
             fDistance = vRelativePosition.Magnitude();
+            // the distant layer from the explosion's side, not from both
+            if (fDistance > 0.0f)
+                vLeft = vRight = vRelativePosition / fDistance;
             fNormalisedDistance = fDistance / 12.0f;
             fDistVolume = fEventVolume + CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance);
 

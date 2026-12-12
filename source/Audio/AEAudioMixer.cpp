@@ -28,7 +28,7 @@ static float VolumeToGain(int32 volume)
 
 CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D) :
     m_nRefs(1), m_nBytes(numBytes), m_nChannels(numChannels), m_nSampleRate(sampleRate), m_b3D(b3D), m_nVolume(AE_BUFFER_VOLUME_MAX), m_nSource(0), m_nBuffer(0),
-    m_nCursor(0), m_bLooping(false), m_bEnded(false), m_bEQEnabled(false), m_fLowPassGain(1.0f), m_fLowPassGainHF(1.0f)
+    m_nCursor(0), m_bLooping(false), m_bEnded(false), m_bEQEnabled(false), m_fLowPassGain(1.0f), m_fLowPassGainHF(1.0f), m_fRadius(0.0f)
 {
     m_nLoopBytes = numBytes / (numChannels * 2) * (numChannels * 2);
     m_pData = new uint8[numBytes];
@@ -219,6 +219,14 @@ void CAESoundBuffer::SetPosition(float x, float y, float z)
 {
     if (m_b3D)
         alSource3f(m_nSource, AL_POSITION, x, -z, -y);
+}
+
+void CAESoundBuffer::SetRadius(float radius)
+{
+    if (!m_b3D || radius == m_fRadius)
+        return;
+    m_fRadius = radius;
+    alSourcef(m_nSource, AL_SOURCE_RADIUS, radius);
 }
 
 void CAESoundBuffer::SetReverbSend(bool bOn)

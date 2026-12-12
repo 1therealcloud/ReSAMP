@@ -547,6 +547,10 @@ static const float OCCLUSION_GAIN = 0.5f;
 static const float OCCLUSION_GAIN_HF = 0.15f;
 static const float UNDERWATER_GAIN = 0.7f;
 static const float UNDERWATER_GAIN_HF = 0.05f;
+// the air takes the highs of far sounds, a share a metre
+static const float AIR_ABSORPTION_GAIN_HF = 0.99f;
+// a car's, a ped's or a heli's sound as big as it, a big object's no bigger than this
+static const float SOUND_MAX_RADIUS = 8.0f;
 
 // buildings and objects but the sound's own, glass and fences let it through
 static bool IsOccluded(CAESound* pSound)
@@ -866,18 +870,24 @@ void CAESoundManager::Service()
                 AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &RelativePosition, FALSE);
 
                 float gain = 1.0f, gainHF = 1.0f;
-                if (bOcclusion && !pTempSound->GetFrontEnd())
+                if (!pTempSound->GetFrontEnd())
                 {
-                    float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
-                    gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
-                    gainHF = 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
-                    if (bUnderwater)
+                    gainHF = powf(AIR_ABSORPTION_GAIN_HF, (*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude());
+                    if (bOcclusion)
                     {
-                        gain *= UNDERWATER_GAIN;
-                        gainHF *= UNDERWATER_GAIN_HF;
+                        float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
+                        gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
+                        gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
+                        if (bUnderwater)
+                        {
+                            gain *= UNDERWATER_GAIN;
+                            gainHF *= UNDERWATER_GAIN_HF;
+                        }
                     }
                 }
                 AEAudioHardware.SetChannelLowPass(m_AudioHardwareHandle, i, gain, gainHF);
+                CEntity* pEntity = pTempSound->GetpPhysicalEntity();
+                AEAudioHardware.SetChannelRadius(m_AudioHardwareHandle, i, pEntity && !pTempSound->GetFrontEnd() ? CMaths::Min(pEntity->GetBoundRadius(), SOUND_MAX_RADIUS) : 0.0f);
             }
         }
     }

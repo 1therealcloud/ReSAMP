@@ -48,6 +48,8 @@ public:
     void UpdateEnvironmentWithSoundType(bool bReverb);
     // the buffer's low pass (CAESoundBuffer::SetLowPass)
     void SetLowPass(float gain, float gainHF);
+    // the buffer's size (CAESoundBuffer::SetRadius)
+    void SetRadius(float radius);
 
 protected:
     void UpdateStatus();

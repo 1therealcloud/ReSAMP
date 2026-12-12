@@ -575,6 +575,9 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFi
         CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, pParentPhysical);
         fDistance = vRelativePosition.Magnitude();
         fNormalisedDistance = fDistance / (1.25f * fRolloffFactor);
+        // the stereo layer and the tail from the shot's side, not from both
+        if (fDistance > 0.0f)
+            vLeft = vRight = vRelativePosition / fDistance;
 
         float fInverseRolloff = 1.0f / fRolloffFactor;
         float fNearDistance = 5.0f * fInverseRolloff;

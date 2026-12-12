@@ -111,6 +111,8 @@ public:
     void SetChannelFrequencyScalingFactor(int16 ClientHandle, uint16 Channel, float fScalingFactor);
     // the channel's low pass, for occlusion and under water (CAESoundBuffer::SetLowPass)
     void SetChannelLowPass(int16 ClientHandle, uint16 Channel, float gain, float gainHF);
+    // the sound's size in metres (CAESoundBuffer::SetRadius)
+    void SetChannelRadius(int16 ClientHandle, uint16 Channel, float radius);
     void RequestVirtualChannelSoundInfo(uint16 VirtualChannel, uint16 SoundID, uint16 BankSlotID);
     void PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack);
     void StopTrack();

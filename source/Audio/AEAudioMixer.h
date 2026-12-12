@@ -96,6 +96,7 @@ class CAESoundBuffer
     bool m_bEQEnabled;
     float m_fLowPassGain;
     float m_fLowPassGainHF;
+    float m_fRadius;
     tAEParamEq m_EQ[AE_BUFFER_MAX_EQ_BANDS];
     tAEPeakFilter m_EQFilters[AE_BUFFER_MAX_EQ_BANDS];
 
@@ -135,6 +136,8 @@ public:
     void SetCurrentPosition(uint32 offset);
     // the source's position relative to the listener, for 3D buffers: x right, y forward, z down
     void SetPosition(float x, float y, float z);
+    // a 3D buffer's size in metres: nearer than it the sound comes from all around, 0 for a point
+    void SetRadius(float radius);
     void SetEQ(bool bEnabled, const tAEParamEq* pBands);
     // a 3D buffer's send to the reverb, on from the start as EAX's default source room
     void SetReverbSend(bool bOn);

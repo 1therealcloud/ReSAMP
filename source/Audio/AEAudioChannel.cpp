@@ -83,6 +83,12 @@ void CAEAudioChannel::SetLowPass(float gain, float gainHF)
         m_pSoundBuffer->SetLowPass(gain, gainHF);
 }
 
+void CAEAudioChannel::SetRadius(float radius)
+{
+    if (m_pSoundBuffer)
+        m_pSoundBuffer->SetRadius(radius);
+}
+
 void CAEAudioChannel::SetPosition(CVector* pPosition)
 {
     if (m_pSoundBuffer)

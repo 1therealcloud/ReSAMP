@@ -224,6 +224,15 @@ void CAEAudioHardware::SetChannelLowPass(int16 ClientHandle, uint16 Channel, flo
     }
 }
 
+void CAEAudioHardware::SetChannelRadius(int16 ClientHandle, uint16 Channel, float radius)
+{
+    if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
+    {
+        if (m_pPhysicalAudioChannels[ClientHandle + Channel])
+            m_pPhysicalAudioChannels[ClientHandle + Channel]->SetRadius(radius);
+    }
+}
+
 void CAEAudioHardware::SetChannelFrequencyScalingFactor(int16 ClientHandle, uint16 Channel, float fScalingFactor)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
