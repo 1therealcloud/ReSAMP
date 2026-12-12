@@ -26,6 +26,7 @@ enum eExtraSetting
     EXTRA_SETTING_ECHO,              // the far walls' echo: off, on
     EXTRA_SETTING_OCCLUSION,         // sounds behind walls and under water muffled: off, on
     EXTRA_SETTING_HRTF,              // openal's hrtf: off, on
+    EXTRA_SETTING_SWAPCHAIN_FORMAT,  // the vulkan swapchain's, at startup: bgra8, rgba8, the other one if it can't
 #ifdef USE_AMD_FSR
     EXTRA_SETTING_UPSCALING,        // amd fsr over the scene, replaces msaa: off, on
     EXTRA_SETTING_UPSCALE_QUALITY,  // its render size: rw::vk::UpscaleQuality

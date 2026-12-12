@@ -40,6 +40,7 @@ static const struct
     {"audio", "echo", 2, 0},
     {"audio", "occlusion", 2, 0},
     {"audio", "hrtf", 2, 0},
+    {"graphics", "swapchainformat", 2, 0},
 #ifdef USE_AMD_FSR
     {"graphics", "upscaling", 2, 0},
     {"graphics", "upscalequality", 5, rw::vk::UPSCALE_QUALITY},
@@ -101,11 +102,6 @@ void CExtraSettings::Load()
 
     CModLoaderIni ini;
     ini.Load(path);
-#ifdef RW_VULKAN
-    // Startup preference only. Missing, auto, bgra8 and unknown values keep the driver-facing default.
-    const std::string* format = ini.Get("vulkan", "swapchain-format");
-    rw::vk::preferRgba8Swapchain(format && SDL_strcasecmp(format->c_str(), "rgba8") == 0);
-#endif
     for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
     {
         s_aValues[i] = aSettingInfo[i].defaultValue;
@@ -124,6 +120,17 @@ void CExtraSettings::Load()
         if (pOld && *pOld == "1")
             s_aValues[EXTRA_SETTING_AO] = s_aValues[EXTRA_SETTING_RAY_TRACING] != 0 ? AO_MODE_RTAO : AO_MODE_SSAO;
     }
+    // the old swapchain format key, rgba8 or anything else for bgra8
+    if (!ini.Get(aSettingInfo[EXTRA_SETTING_SWAPCHAIN_FORMAT].pSection, aSettingInfo[EXTRA_SETTING_SWAPCHAIN_FORMAT].pKey))
+    {
+        const std::string* pOld = ini.Get("vulkan", "swapchain-format");
+        if (pOld && SDL_strcasecmp(pOld->c_str(), "rgba8") == 0)
+            s_aValues[EXTRA_SETTING_SWAPCHAIN_FORMAT] = 1;
+    }
+#ifdef RW_VULKAN
+    // only at startup, the pipelines are made for it
+    rw::vk::preferRgba8Swapchain(s_aValues[EXTRA_SETTING_SWAPCHAIN_FORMAT] == 1);
+#endif
     for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
     {
         s_afMultipliers[i] = 1.0f;
@@ -210,6 +217,7 @@ bool CExtraSettings::IsAvailable(int32 setting)
             return false;
 #endif
         case EXTRA_SETTING_RAIN_EFFECTS:
+        case EXTRA_SETTING_SWAPCHAIN_FORMAT:
 #ifdef RW_VULKAN
             return true;
 #else

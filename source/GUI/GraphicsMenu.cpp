@@ -89,6 +89,12 @@ static const sGraphicsSetting aPerformance[] = {
      "Not available: needs an NVIDIA GPU and driver with Vulkan Reflex.",
      {"Off", "On", "On + Boost"},
      {"No Reflex.", "Lower latency.", "Lower latency, the GPU's clocks kept up."}},
+    {EXTRA_SETTING_SWAPCHAIN_FORMAT,
+     "Swapchain Format",
+     "The format of the images the game shows. RGBA8 may fix low FPS on some laptops. Applies after a restart.",
+     GRAPHICS_MENU_NO_DEVICE,
+     {"BGRA8", "RGBA8"},
+     {"The usual one on Windows.", "May fix low FPS on some laptops. BGRA8 if the GPU can't."}},
 };
 
 static const sGraphicsSetting aAudio[] = {
