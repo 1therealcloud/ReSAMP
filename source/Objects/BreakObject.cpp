@@ -807,7 +807,11 @@ bool BreakObject_c::Init(CObject* pObj, rw::V3d* vel, float error, int32 breakSt
             objPos = pObj->GetMatrix() * objPos;
         }
 
-        if (CWorld::ProcessVerticalLine(objPos, -1000.0f, testColPoint, testEntity, true, false, false, false, false, false, NULL))
+        // sa-mp ground tests hit objects, don't land the pieces on the object itself
+        CWorld::pIgnoreEntity = pObj;
+        bool bHitGround = CWorld::ProcessVerticalLine(objPos, -1000.0f, testColPoint, testEntity, true, false, false, false, false, false, NULL);
+        CWorld::pIgnoreEntity = NULL;
+        if (bHitGround)
         {
             m_groundZ = testColPoint.GetPosition().z;
             m_groundNormal = testColPoint.GetNormal();
