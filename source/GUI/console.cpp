@@ -1479,34 +1479,34 @@ static void DrawDebug(float k)
 #ifdef RW_VULKAN
     rw::uint64 vramUsed, vramBudget;
     rw::vk::getVideoMemory(&vramUsed, &vramBudget);
-    snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)(vramUsed / MB), (int)(vramBudget / MB));
+    snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d/%d mb", ram, SDL_GetSystemRAM(), (int)(vramUsed / MB), (int)(vramBudget / MB));
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
     snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline: %u", frameStats.numDraws, frameStats.numPipelineBinds);
 #else
     rw::uint64 vramTotal, vramAvailable;
     if (!rw::gl3::getVideoMemory(&vramTotal, &vramAvailable))
-        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: unknown mb", ram, SDL_GetSystemRAM());
+        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: unknown mb", ram, SDL_GetSystemRAM());
     else if (vramTotal == 0)
-        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: %d mb free", ram, SDL_GetSystemRAM(), (int)(vramAvailable / MB));
+        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d mb free", ram, SDL_GetSystemRAM(), (int)(vramAvailable / MB));
     else
-        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d / %d mb, vram: %d / %d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB),
+        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d/%d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB),
                  (int)(vramTotal / MB));
 #endif
 
-    snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d / %d mb, %s mb/s", CStreaming::GetMemoryUsed() / MB, (int)(CStreaming::ms_memoryAvailable / MB),
+    snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d/%d mb, %s mb/s", CStreaming::GetMemoryUsed() / MB, (int)(CStreaming::ms_memoryAvailable / MB),
              FormatFloat(a, sizeof(a), (float)s_debugRates.bytesLoaded / MB));
-    snprintf(lines[numLines++], sizeof(lines[0]), "rw objects: %d / %d, %u/s", CStreaming::GetDebugStats().numRwObjects, MAX_RW_OBJECT_INSTANCES, s_debugRates.rwObjectsAdded);
+    snprintf(lines[numLines++], sizeof(lines[0]), "rw objects: %d/%d, %u/s", CStreaming::GetDebugStats().numRwObjects, MAX_RW_OBJECT_INSTANCES, s_debugRates.rwObjectsAdded);
 
     // the console draws before the pools exist
     if (CPools::ms_pPedPool)
     {
         int32 numColSlots, numColsLoaded;
         CColStore::GetNumLoaded(&numColSlots, &numColsLoaded);
-        snprintf(lines[numLines++], sizeof(lines[0]), "txds: %d / %d, cols: %d / %d", CTxdStore::GetNumLoaded(), TXDSTORE_SIZE, numColsLoaded, NUM_COL_SLOTS);
-        snprintf(lines[numLines++], sizeof(lines[0]), "peds: %d / %d, vehicles: %d / %d", CPools::GetPedPool().GetNoOfUsedSpaces(), CPools::GetPedPool().GetSize(),
+        snprintf(lines[numLines++], sizeof(lines[0]), "txds: %d/%d, cols: %d/%d", CTxdStore::GetNumLoaded(), TXDSTORE_SIZE, numColsLoaded, NUM_COL_SLOTS);
+        snprintf(lines[numLines++], sizeof(lines[0]), "peds: %d/%d, vehicles: %d/%d", CPools::GetPedPool().GetNoOfUsedSpaces(), CPools::GetPedPool().GetSize(),
                  CPools::GetVehiclePool().GetNoOfUsedSpaces(), CPools::GetVehiclePool().GetSize());
-        snprintf(lines[numLines++], sizeof(lines[0]), "builds: %d / %d, objs: %d / %d, dummies: %d / %d", CPools::GetBuildingPool().GetNoOfUsedSpaces(),
+        snprintf(lines[numLines++], sizeof(lines[0]), "builds: %d/%d, objs: %d/%d, dummies: %d/%d", CPools::GetBuildingPool().GetNoOfUsedSpaces(),
                  CPools::GetBuildingPool().GetSize(), CPools::GetObjectPool().GetNoOfUsedSpaces(), CPools::GetObjectPool().GetSize(), CPools::GetDummyPool().GetNoOfUsedSpaces(),
                  CPools::GetDummyPool().GetSize());
     }
@@ -1566,7 +1566,7 @@ static void DrawDebug(float k)
             snprintf(lines[numLines++], sizeof(lines[0]), "zone: -");
         int32 numSounds, numPlaying, numChannels;
         AESoundManager.GetDebugStats(&numSounds, &numPlaying, &numChannels);
-        snprintf(lines[numLines++], sizeof(lines[0]), "audio: sounds %d / %d, playing %d on %d channels", numSounds, MAX_VIRTUAL_SOUNDS, numPlaying, numChannels);
+        snprintf(lines[numLines++], sizeof(lines[0]), "audio: sounds %d/%d, playing %d on %d channels", numSounds, MAX_VIRTUAL_SOUNDS, numPlaying, numChannels);
     }
 
     // minecraft's f3 crosshair at half its length: the world's axes from the screen's centre in the camera's orientation,
