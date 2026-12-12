@@ -534,14 +534,6 @@ void CAEAudioMixer::Service()
         PrintDevice((ALCdevice*)m_pDevice);
 }
 
-void CAEAudioMixer::GetDeviceInfo(char* pText, size_t size)
-{
-    if (m_pDevice)
-        GetDeviceText((ALCdevice*)m_pDevice, pText, size);
-    else
-        snprintf(pText, size, "none");
-}
-
 // the buffers still alive (the smooth fade thread's) are freed with the device
 void CAEAudioMixer::Shutdown()
 {

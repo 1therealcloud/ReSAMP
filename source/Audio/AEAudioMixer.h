@@ -184,8 +184,6 @@ public:
     // on the game thread: a change of the system's default device moves the output to it, the sources, buffers and
     // reverb going along
     void Service();
-    // for the debug overlay: the device's name and rate
-    void GetDeviceInfo(char* pText, size_t size);
     void SetReverb(const tAEReverb& reverb);
     // an openal source of its own sent to the reverb through a filter, and to the echo
     void SetSourceSends(uint32 source, uint32 filter);
