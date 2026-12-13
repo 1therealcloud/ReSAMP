@@ -704,6 +704,11 @@ void CAESoundManager::Service()
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
         m_PrioritisedSoundList[i] = -1;
 
+    // optimisation: the loops stop past the last sound in use, RequestNewSound moves it on for what's requested meanwhile
+    m_nSoundsInUseEnd = MAX_VIRTUAL_SOUNDS;
+    while (m_nSoundsInUseEnd > 0 && !m_VirtuallyPlayingSoundList[m_nSoundsInUseEnd - 1].GetCurrentlyInUse())
+        m_nSoundsInUseEnd--;
+
     if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
     {
         TimeNow = CTimer::GetCurrentTimeInPauseMode();
@@ -740,14 +745,14 @@ void CAESoundManager::Service()
     AEAudioHardware.GetVirtualChannelSoundLoopStartTimes(m_VirtualChannelSoundLoopStartTimes);
 
     // a loop's not delayed, the one it replaces stops at once and there'd be a gap
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_anStartDelay[i] > 0 && m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() &&
             m_VirtualChannelSoundLoopStartTimes[i] != -1)
             m_anStartDelay[i] = 0;
     }
 
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetStartPercentage())
         {
@@ -772,7 +777,7 @@ void CAESoundManager::Service()
         }
     }
 
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 &&
             m_anStartDelay[i] <= 0)
@@ -796,7 +801,7 @@ void CAESoundManager::Service()
         }
     }
 
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 && m_anStartDelay[i] <= 0)
         {
@@ -807,7 +812,7 @@ void CAESoundManager::Service()
         }
     }
 
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -815,7 +820,7 @@ void CAESoundManager::Service()
         }
     }
 
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -835,7 +840,7 @@ void CAESoundManager::Service()
         }
     }
 
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && !(m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying() && m_VirtuallyPlayingSoundList[i].GetUncancellable()) &&
             m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 && m_anStartDelay[i] <= 0)
@@ -980,7 +985,7 @@ void CAESoundManager::Service()
 
     AEAudioHardware.Service();
 
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -1014,6 +1019,8 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
             m_VirtuallyPlayingSoundList[i] = *pRequestedSound;
             pRequestedSound->UnregisterWithPhysicalEntity();
             m_VirtuallyPlayingSoundList[i].NewVPSLentry();
+            if (i >= m_nSoundsInUseEnd)
+                m_nSoundsInUseEnd = i + 1;
             m_afOcclusion[i] = m_afOcclusionTarget[i] = -1.0f;
             m_anStartDelay[i] = 0;
             if (!m_VirtuallyPlayingSoundList[i].GetFrontEnd())
