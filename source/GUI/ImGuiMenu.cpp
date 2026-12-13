@@ -33,6 +33,8 @@ static bool s_bOpen;
 static bool s_bDropText;
 // a frame was built since the last draw
 static bool s_bFrameReady;
+// the last frame's drawing is the overlay's alone, CImGuiMenu::Frame can show it again
+static bool s_bOverlayDrawn;
 // keys whose press the menu took, their release is the menu's too
 static bool s_bKeyTaken[SDL_SCANCODE_COUNT];
 // buttons whose press went to sa-mp's cursor, their release goes there too
@@ -422,6 +424,7 @@ void CImGuiMenu::Frame()
     rw::vk::getOverlayInfo(&info);
     if ((VkFormat)info.colorFormat != s_colorFormat)
     {
+        s_bOverlayDrawn = false;
         ShutdownRenderer();
         if (!InitRenderer())
         {
@@ -436,6 +439,17 @@ void CImGuiMenu::Frame()
             return;
         }
     }
+#endif
+    // optimisation: the overlay alone is drawn again when it changes, else what the last frame drew is
+    bool bOverlayChanged = CConsole::UpdateOverlay();
+    if (!IsOpen() && !bOverlayChanged && s_bOverlayDrawn)
+    {
+        s_bFrameReady = true;
+        return;
+    }
+    s_bOverlayDrawn = !IsOpen();
+
+#ifdef RW_VULKAN
     ImGui_ImplVulkan_NewFrame();
 #else
     ImGui_ImplOpenGL3_NewFrame();

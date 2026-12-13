@@ -679,6 +679,10 @@ static void CmdHelp(const char* params)
 // the fps over the last second's frames, steadier than the timer's
 static const uint64 CONSOLE_FPS_WINDOW_NS = SDL_NS_PER_SECOND;
 static std::deque<uint64> s_frameTimes;
+// the counter's number is taken this often, one a frame flickers past reading at high frame rates
+static const uint64 CONSOLE_FPS_SHOW_NS = SDL_NS_PER_SECOND / 4;
+static int s_nShownFps = -1;
+static uint64 s_nFpsShownTime;
 
 static void SampleFps()
 {
@@ -1335,7 +1339,7 @@ static void DrawOutlinedText(ImVec2 pos, uint32 colour, const char* text, float 
 static void DrawFps(float k)
 {
     char text[16];
-    snprintf(text, sizeof(text), "%d", GetFps());
+    snprintf(text, sizeof(text), "%d", s_nShownFps);
     ImVec2 size = ImGui::CalcTextSize(text);
     DrawOutlinedText(ImVec2(SDL_roundf(ImGui::GetIO().DisplaySize.x - size.x - 4.0f * k), SDL_roundf(2.0f * k)), COLOUR_FPS, text, k);
 }
@@ -1807,17 +1811,34 @@ static void DrawWindow(float k)
     }
 }
 
-void CConsole::Draw(float fFontSize)
+bool CConsole::UpdateOverlay()
 {
     if (!s_bOpen && !CConsole::HasOverlay())
     {
         s_frameTimes.clear();
-        return;
+        return false;
     }
     SampleFps();
 #ifdef RW_VULKAN
     PrintSwapchain();
 #endif
+
+    bool bChanged = s_aOptions[CONSOLE_DEBUG];
+    uint64 now = SDL_GetTicksNS();
+    if (s_nShownFps < 0 || now - s_nFpsShownTime >= CONSOLE_FPS_SHOW_NS)
+    {
+        int fps = GetFps();
+        bChanged |= fps != s_nShownFps;
+        s_nShownFps = fps;
+        s_nFpsShownTime = now;
+    }
+    return bChanged;
+}
+
+void CConsole::Draw(float fFontSize)
+{
+    if (!s_bOpen && !CConsole::HasOverlay())
+        return;
 
     // scaled as the menu, by sa-mp's chat font's height
     float k = fFontSize / CONSOLE_BASE_FONT_SIZE;

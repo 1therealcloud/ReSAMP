@@ -48,6 +48,8 @@ public:
     static void AddCommand(const char* name, const char* description, ConsoleCommandProc proc);
     static void Execute(const char* text);
 
+    // each frame the menu's run for the console or the overlay, before Draw: whether the overlay's to be drawn again
+    static bool UpdateOverlay();
     // in imgui's frame, at the font size of the menu
     static void Draw(float fFontSize);
 };
