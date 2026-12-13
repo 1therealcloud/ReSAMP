@@ -16,6 +16,8 @@ class CChatBubble
 {
 public:
     ChatBubbleEntry m_entries[MAX_CHAT_BUBBLES];
+    // optimisation: the active ones, none to look for usually
+    int m_nActive;
 
     CChatBubble();
     // color is rgba as sent by RPC_ChatBubble

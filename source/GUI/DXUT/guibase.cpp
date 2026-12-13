@@ -295,18 +295,22 @@ void GuiMouseMessage(UINT message, WPARAM wparam, LPARAM lparam)
 
 void GuiUpdateMouse()
 {
-    POINT point;
-    GuiGetCursorPos(&point);
-    if (point.x < 0)
-        point.x = 0;
-    if (point.y < 0)
-        point.y = 0;
-    if (point.x > GuiScreenWidth() - 1)
-        point.x = GuiScreenWidth() - 1;
-    if (point.y > GuiScreenHeight() - 1)
-        point.y = GuiScreenHeight() - 1;
-    g_guiMouse.x = (float)point.x;
-    g_guiMouse.y = (float)point.y;
+    // optimisation: the position only for a cursor that's shown, the system's is a call into the kernel
+    if (g_guiMouse.visible)
+    {
+        POINT point;
+        GuiGetCursorPos(&point);
+        if (point.x < 0)
+            point.x = 0;
+        if (point.y < 0)
+            point.y = 0;
+        if (point.x > GuiScreenWidth() - 1)
+            point.x = GuiScreenWidth() - 1;
+        if (point.y > GuiScreenHeight() - 1)
+            point.y = GuiScreenHeight() - 1;
+        g_guiMouse.x = (float)point.x;
+        g_guiMouse.y = (float)point.y;
+    }
     g_guiMouse.left = s_mouseLeft;
     g_guiMouse.leftPressed = s_mouseDown;
     g_guiMouse.leftDouble = s_mouseDouble;

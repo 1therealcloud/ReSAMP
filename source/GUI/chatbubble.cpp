@@ -52,6 +52,7 @@ static int FormatChatBubbleText(wchar_t* text, int width, int tolerance)
 CChatBubble::CChatBubble()
 {
     memset(m_entries, 0, sizeof(m_entries));
+    m_nActive = 0;
 }
 
 void CChatBubble::Add(uint16 player, const char* text, uint32 color, float drawDistance, int lifespan)
@@ -59,6 +60,8 @@ void CChatBubble::Add(uint16 player, const char* text, uint32 color, float drawD
     if (player >= MAX_CHAT_BUBBLES)
         return;
     ChatBubbleEntry* entry = &m_entries[player];
+    if (entry->active)
+        m_nActive--;
     memset(entry, 0, sizeof(*entry));
     if (Utf8Length(text) > 144)
         return;
@@ -71,13 +74,14 @@ void CChatBubble::Add(uint16 player, const char* text, uint32 color, float drawD
     entry->lifespan = (uint32)lifespan;
     entry->created = TickCount();
     entry->active = TRUE;
+    m_nActive++;
 }
 
 void CChatBubble::Draw()
 {
     CPlayerPed* local = FindPlayerPed();
     CPlayerPool* players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
-    if (!local || !players || !pLabel)
+    if (!local || !players || !pLabel || m_nActive == 0)
         return;
     uint32 now = TickCount();
     for (int player = 0; player < MAX_CHAT_BUBBLES; player++)
@@ -88,6 +92,7 @@ void CChatBubble::Draw()
         if (now > entry->created + entry->lifespan)
         {
             entry->active = FALSE;
+            m_nActive--;
             continue;
         }
         CRemotePlayer* remote = players->GetSlotState((uint16)player) ? players->GetAt((uint16)player) : nullptr;
