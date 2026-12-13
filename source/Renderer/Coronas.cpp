@@ -153,13 +153,11 @@ void CRegisteredCorona::Update()
     }
 
     // the sun's corona is drawn over the geometry, so peds, vehicles and objects block it too. glass doesn't
+    // optimisation: off the screen first, it fades the same without the line of sight
     const bool bSun = Identifier == SPECIALCORONA_SUNCORONA;
-    if (LOSCheck &&
-        ((CCoronas::SunBlockedByClouds && bSun) || !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, bSun, bSun, bSun, false, bSun, false)))
-    {
-        FadedIntensity = CMaths::Max(0.0f, FadedIntensity - CTimer::GetTimeStep() * FadeSpeed);
-    }
-    else if (OffScreen || (OnlyFromBelow && TheCamera.GetPosition().z > Coordinates.z))
+    if (OffScreen || (OnlyFromBelow && TheCamera.GetPosition().z > Coordinates.z) ||
+        (LOSCheck &&
+         ((CCoronas::SunBlockedByClouds && bSun) || !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, bSun, bSun, bSun, false, bSun, false))))
     {
         FadedIntensity = CMaths::Max(0.0f, FadedIntensity - CTimer::GetTimeStep() * FadeSpeed);
     }
