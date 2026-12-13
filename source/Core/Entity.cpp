@@ -958,11 +958,27 @@ bool CEntity::IsVisible()
     return false;
 }
 
+// optimisation: a non-physical entity's from the bound cache, as GetIsTouching's, without the model's col model and
+// the matrix each time
+void CEntity::GetBoundSphere(CVector& centre, float& radius) const
+{
+    if (!GetIsPhysical())
+    {
+        UpdateBoundCache();
+        centre = m_vecBoundCentreCache;
+        radius = m_fBoundRadiusCache;
+        return;
+    }
+    GetBoundCentre(centre);
+    radius = GetBoundRadius();
+}
+
 bool CEntity::GetIsOnScreen()
 {
     CVector centre;
-    GetBoundCentre(centre);
-    return TheCamera.IsSphereVisible(centre, GetBoundRadius());
+    float radius;
+    GetBoundSphere(centre, radius);
+    return TheCamera.IsSphereVisible(centre, radius);
 }
 
 void CEntity::Add()

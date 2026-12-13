@@ -503,22 +503,23 @@ bool CEntity::IsEntityOccluded()
     float ScaleX, ScaleY, Size;
     int32 ActiveOcc;
 
-    CVector Coors;
-    GetBoundCentre(Coors);
-
     if (!COcclusion::NumActiveOccluders)
         return false;
 
+    CVector Coors;
+    float Radius;
+    GetBoundSphere(Coors, Radius);
+
     if (CalcScreenCoors(Coors, &OnScreenCoors, &ScaleX, &ScaleY))
     {
-        Size = CMaths::Max(ScaleX, ScaleY) * GetBoundRadius() * OCCLUSION_ENTITY_RADIUS_SCALE;
+        Size = CMaths::Max(ScaleX, ScaleY) * Radius * OCCLUSION_ENTITY_RADIUS_SCALE;
 
         for (ActiveOcc = 0; ActiveOcc < COcclusion::NumActiveOccluders; ActiveOcc++)
         {
-            if (OnScreenCoors.z - GetBoundRadius() > COcclusion::aActiveOccluders[ActiveOcc].DistToCam)
+            if (OnScreenCoors.z - Radius > COcclusion::aActiveOccluders[ActiveOcc].DistToCam)
             {
                 if (COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(OnScreenCoors.x, OnScreenCoors.y, Size) &&
-                    COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(Coors, GetBoundRadius()))
+                    COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(Coors, Radius))
                     return true;
 
                 if (COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(OnScreenCoors.x, OnScreenCoors.y, 0.0f))
