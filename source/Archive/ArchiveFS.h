@@ -156,8 +156,8 @@ public:
     virtual BYTE* GetFileData(AFS_FILE_INDEX dwFileIndex);
 
     DWORD GetNumFiles();
-
-    // whether the signature checked out, the original only printed it
+    // whether the rsa signature checked out, an unsigned archive loads too
+    bool IsVerified();
 };
 #pragma pack(pop)
 

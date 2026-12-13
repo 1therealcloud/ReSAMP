@@ -288,6 +288,17 @@ DWORD CArchiveFS::GetNumFiles()
     return dwNumFiles;
 }
 
+bool CArchiveFS::IsVerified()
+{
+    if (!m_bLoaded)
+        return false;
+
+    if (!m_bEntriesLoaded)
+        LoadEntries();
+
+    return m_dwObfsMask != 0;
+}
+
 AFS_FILE_INDEX CArchiveFS::GetFileIndex(DWORD dwFileHash)
 {
     // nothing is found before a load, the original read through the null stream

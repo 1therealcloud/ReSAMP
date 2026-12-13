@@ -32,7 +32,7 @@ bool ArchiveLoad()
     }
 
     s_pArchiveMutex = SDL_CreateMutex();
-    CConsole::Print("* archive: samp.saa, %u files", (unsigned)g_pArchive->GetNumFiles());
+    CConsole::Print("* archive: samp.saa, %u files, rsa signature %s", (unsigned)g_pArchive->GetNumFiles(), g_pArchive->IsVerified() ? "valid" : "invalid");
     return true;
 }
 
