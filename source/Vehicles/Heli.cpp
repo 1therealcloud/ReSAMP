@@ -587,11 +587,6 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
         targetVec.Normalise();
         targetPos += targetVec * 3.0f;
 
-        CColPoint colPoint;
-        CEntity* pEntity;
-        if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false, false, false))
-            targetPos = colPoint.GetPosition();
-
         CVector fakePos = position + targetVec * 100.0f;
 
         CVector lightToCam = TheCamera.GetPosition() - position;
@@ -606,6 +601,17 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
         CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (uint8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
                                  CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM,
                                  false, CORONA_DEFAULT_FADE_SPEED, false, false);
+
+        // optimisation: no cone, its ground light or its line of sight when they're off the screen. the cone ends 100
+        // from its top at most, the ground light at the target, as wide as 120 at most
+        const float length = (targetPos - position).Magnitude();
+        if (!TheCamera.IsSphereVisible(position, MAX(100.0f + topRadius, length + 120.0f)))
+            return;
+
+        CColPoint colPoint;
+        CEntity* pEntity;
+        if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false, false, false))
+            targetPos = colPoint.GetPosition();
 
         float maxAlphaMult = 0.0f;
 
