@@ -41,6 +41,9 @@
 #include "player.h"
 
 #include <algorithm>
+#if defined(_MSC_VER)
+#include <xmmintrin.h>
+#endif
 #include <tracy/Tracy.hpp>
 
 struct EntityInfo
@@ -261,6 +264,104 @@ void CRenderer::RenderFadingInUnderwaterEntities()
     CVisibilityPlugins::RenderFadingUnderwaterEntities();
 }
 
+static inline void Prefetch(const void* p)
+{
+#if defined(_MSC_VER)
+    _mm_prefetch((const char*)p, _MM_HINT_T0);
+#else
+    __builtin_prefetch(p);
+#endif
+}
+
+static inline void Prefetch(const void* p, int32 lines)
+{
+    for (int32 i = 0; i < lines; i++)
+        Prefetch((const uint8*)p + i * 64);
+}
+
+static rw::Atomic* GetPrefetchAtomic(CEntity* pEntity)
+{
+    rw::Object* pObject = (rw::Object*)pEntity->GetRwObject();
+    return pObject && pObject->type == rw::Atomic::ID ? (rw::Atomic*)pObject : NULL;
+}
+
+// optimisation: an entity's render data is a chain of loads spread over memory, each waiting for the one before, and
+// drawing one is mostly that waiting. the chain is fetched ahead a link an entity: the one 8 ahead its first link,
+// the one 7 ahead its second and so on, each link's pointer read from what the step before fetched
+void CRenderer::PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n)
+{
+    // the entity
+    if (i + 8 < n && apEntities[i + 8])
+        Prefetch(apEntities[i + 8], 3);
+    // its atomic or clump
+    if (i + 7 < n && apEntities[i + 7])
+    {
+        if (void* pObject = apEntities[i + 7]->GetRwObject())
+            Prefetch(pObject, 3);
+    }
+    // its model info, geometry and frame
+    if (i + 6 < n && apEntities[i + 6])
+    {
+        CEntity* pEntity = apEntities[i + 6];
+        Prefetch(CModelInfo::GetModelInfo(pEntity->GetModelIndex()), 2);
+        if (rw::Atomic* pAtomic = GetPrefetchAtomic(pEntity))
+        {
+            Prefetch(pAtomic->geometry, 3);
+            Prefetch(pAtomic->getFrame(), 4);
+        }
+    }
+    // the instance data and meshes
+    if (i + 5 < n && apEntities[i + 5])
+    {
+        rw::Atomic* pAtomic = GetPrefetchAtomic(apEntities[i + 5]);
+        if (pAtomic && pAtomic->geometry)
+        {
+            Prefetch(pAtomic->geometry->instData, 2);
+            Prefetch(pAtomic->geometry->meshHeader);
+        }
+    }
+    // the rest is the meshes', up to a few
+    rwpipe::InstanceDataHeader* apHeaders[3] = {};
+    for (int32 k = 0; k < 3; k++)
+    {
+        if (i + 4 - k >= n || !apEntities[i + 4 - k])
+            continue;
+        rw::Atomic* pAtomic = GetPrefetchAtomic(apEntities[i + 4 - k]);
+        rw::Geometry* pGeometry = pAtomic ? pAtomic->geometry : NULL;
+        if (pGeometry && !(pGeometry->flags & rw::Geometry::NATIVE))
+            apHeaders[k] = (rwpipe::InstanceDataHeader*)pGeometry->instData;
+    }
+    const uint32 MAX_MESHES = 8;
+    // the mesh list
+    if (apHeaders[0] && apHeaders[0]->inst)
+        Prefetch(apHeaders[0]->inst, 2);
+    // the materials
+    if (apHeaders[1] && apHeaders[1]->inst)
+        for (uint32 m = 0; m < apHeaders[1]->numMeshes && m < MAX_MESHES; m++)
+            Prefetch(apHeaders[1]->inst[m].material);
+    // the textures, then their rasters
+    if (apHeaders[2] && apHeaders[2]->inst)
+        for (uint32 m = 0; m < apHeaders[2]->numMeshes && m < MAX_MESHES; m++)
+        {
+            rw::Material* pMaterial = apHeaders[2]->inst[m].material;
+            if (pMaterial && pMaterial->texture)
+                Prefetch(pMaterial->texture);
+        }
+    if (i + 1 < n && apEntities[i + 1])
+    {
+        rw::Atomic* pAtomic = GetPrefetchAtomic(apEntities[i + 1]);
+        rw::Geometry* pGeometry = pAtomic ? pAtomic->geometry : NULL;
+        rwpipe::InstanceDataHeader* pHeader = pGeometry && !(pGeometry->flags & rw::Geometry::NATIVE) ? (rwpipe::InstanceDataHeader*)pGeometry->instData : NULL;
+        if (pHeader && pHeader->inst)
+            for (uint32 m = 0; m < pHeader->numMeshes && m < MAX_MESHES; m++)
+            {
+                rw::Material* pMaterial = pHeader->inst[m].material;
+                if (pMaterial && pMaterial->texture && pMaterial->texture->raster)
+                    Prefetch(pMaterial->texture->raster, 3);
+            }
+    }
+}
+
 // a building's or an object's atomic, whose blended meshes can wait
 static bool CanDeferAlpha(CEntity* pEntity)
 {
@@ -297,6 +398,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
     {
+        PrefetchRenderData(ms_aVisibleEntityPtrs, i, ms_nNoOfVisibleEntities);
         CEntity* pEntity = ms_aVisibleEntityPtrs[i];
         if (pEntity->GetIsTypeBuilding() && ((CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection())
             continue;
@@ -350,7 +452,10 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
     Scene.camera->beginUpdate();
 
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
+    {
+        PrefetchRenderData(ms_aVisibleLodPtrs, i, ms_nNoOfVisibleLods);
         RenderOneNonRoadOpaque(ms_aVisibleLodPtrs[i], s_aLodAlphaDeferredPtrs, s_nNoOfLodAlphaDeferred);
+    }
 
     Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
@@ -1086,6 +1191,14 @@ void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
             {
                 CEntity* pEntity = (CEntity*)pNode->GetPtr();
                 pNode = pNode->GetNextPtr();
+                // optimisation: the next node's entity and the node after it are fetched while this one's looked at,
+                // the next node itself was the step before
+                if (pNode)
+                {
+                    Prefetch(pNode->GetPtr(), 2);
+                    if (pNode->GetNextPtr())
+                        Prefetch(pNode->GetNextPtr());
+                }
 
                 if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
                     continue;
@@ -1177,6 +1290,13 @@ void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
         for (; pNode; pNode = pNode->GetNextPtr())
         {
             CEntity* pEntity = (CEntity*)pNode->GetPtr();
+            // optimisation: as ScanSectorList's
+            if (CPtrNode* pNext = pNode->GetNextPtr())
+            {
+                Prefetch(pNext->GetPtr(), 2);
+                if (pNext->GetNextPtr())
+                    Prefetch(pNext->GetNextPtr());
+            }
             if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
                 continue;
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
@@ -1224,6 +1344,13 @@ void CRenderer::ScanPtrList_RequestModels(CPtrList& ptrList)
     {
         CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
+        // optimisation: as ScanSectorList's
+        if (pNode)
+        {
+            Prefetch(pNode->GetPtr(), 2);
+            if (pNode->GetNextPtr())
+                Prefetch(pNode->GetNextPtr());
+        }
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());

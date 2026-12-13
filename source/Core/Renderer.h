@@ -103,6 +103,8 @@ public:
     static void RenderFirstPersonVehicle();
     static void RenderOneRoad(CEntity* pEntity);
     static void RenderOneNonRoad(CEntity* pEntity);
+    // fetches the render data of the entities after the i'th ahead, NULL ones are skipped
+    static void PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n);
     static bool SetupVehiclePedLights(CPhysical* pEntity);
     static void RemoveVehiclePedLights(CPhysical* pEntity, bool ResetColours);
     static void RequestObjectsInDirection(const CVector& posn, float heading, int32 flags);

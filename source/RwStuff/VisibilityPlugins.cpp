@@ -1055,12 +1055,36 @@ void CVisibilityPlugins::RenderEntity(void* pObj, float dist)
         rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 }
 
+static void RenderEntityAlphaMeshes(void* pObj, float dist);
+static void RenderEntityNothing(void* pObj, float dist);
+
+// the lists' entities fetched ahead, up to this many
+static const int32 MAX_PREFETCH_ENTITIES = 256;
+
+// the entity an info's render function draws, NULL for an atomic's
+static CEntity* GetRenderedEntity(const CVisibilityPlugins::AlphaObjectInfo& info)
+{
+    if (info.RenderFn == CVisibilityPlugins::RenderEntity || info.RenderFn == RenderEntityAlphaMeshes)
+        return (CEntity*)info.pObj;
+    return NULL;
+}
+
 void CVisibilityPlugins::RenderOrderedList(CLinkList<AlphaObjectInfo>& list)
 {
     CLink<AlphaObjectInfo>* pLink;
 
-    for (pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst(); pLink = pLink->GetPrevious())
+    // optimisation: the entities' render data fetched ahead, as the opaque list's
+    CEntity* apEntities[MAX_PREFETCH_ENTITIES];
+    int32 n = 0;
+    for (pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst() && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetPrevious())
+        apEntities[n++] = GetRenderedEntity(pLink->item);
+
+    int32 i = 0;
+    for (pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst(); pLink = pLink->GetPrevious(), i++)
+    {
+        CRenderer::PrefetchRenderData(apEntities, i, n);
         pLink->item.RenderFn(pLink->item.pObj, pLink->item.dist);
+    }
 }
 
 // a sorted entity whose opaque meshes RenderSortedEntitiesOpaqueMeshes drew
@@ -1082,8 +1106,16 @@ void CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes()
     // shader and blend change each. an atomic's, as RenderEverythingBarRoads' blended meshes after the rest. a mirror's
     // render of the lists before has set the render functions already
     CLink<AlphaObjectInfo>* pLink;
-    for (pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast(); pLink = pLink->GetNext())
+    // optimisation: the entities' render data fetched ahead, as the opaque list's
+    CEntity* apEntities[MAX_PREFETCH_ENTITIES];
+    int32 n = 0;
+    for (pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast() && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetNext())
+        apEntities[n++] = pLink->item.RenderFn == RenderEntityNothing ? (CEntity*)pLink->item.pObj : GetRenderedEntity(pLink->item);
+
+    int32 i = 0;
+    for (pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast(); pLink = pLink->GetNext(), i++)
     {
+        CRenderer::PrefetchRenderData(apEntities, i, n);
         AlphaObjectInfo& info = pLink->item;
         if (info.RenderFn != RenderEntity && info.RenderFn != RenderEntityAlphaMeshes && info.RenderFn != RenderEntityNothing)
             continue;
