@@ -1,5 +1,6 @@
 #include "Shadows.h"
 
+#include "../Collision/ColBvh.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/ColTriangle.h"
@@ -1633,20 +1634,21 @@ void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float 
     CColSphere collSphereObj2;
     collSphereObj2.Set(collSphereObj.radius, CVector(collSphereObj.center), 0, 0, 255);
 
-    for (int32 Tri = 0; Tri < pColData->m_nNoOfTriangles; Tri++)
+    // optimisation: the tree's triangles near the sphere, in the same order, not all of the model's. their points unpacked
+    // only for those the sphere reaches
+    static uint16 s_aNearTriangles[32768];
+    const CColTriangleBvh* pBvh = pColData->GetTriangleBvh();
+    const int32 nTriangles = pBvh ? pBvh->FindNearSphere(collSphereObj2, s_aNearTriangles) : pColData->m_nNoOfTriangles;
+    for (int32 k = 0; k < nTriangles; k++)
     {
-        CVector collTriangle[3];
-
-        const uint16 Index1 = pColData->m_pTriangleArray[Tri].m_nIndex1;
-        const uint16 Index2 = pColData->m_pTriangleArray[Tri].m_nIndex2;
-        const uint16 Index3 = pColData->m_pTriangleArray[Tri].m_nIndex3;
-
-        pColData->GetTrianglePoint(collTriangle[0], Index1);
-        pColData->GetTrianglePoint(collTriangle[1], Index2);
-        pColData->GetTrianglePoint(collTriangle[2], Index3);
-
+        const int32 Tri = pBvh ? s_aNearTriangles[k] : k;
         if (CCollision::TestSphereTriangle(collSphereObj2, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[Tri], pColData->m_pTrianglePlaneArray[Tri]))
         {
+            CVector collTriangle[3];
+            pColData->GetTrianglePoint(collTriangle[0], pColData->m_pTriangleArray[Tri].m_nIndex1);
+            pColData->GetTrianglePoint(collTriangle[1], pColData->m_pTriangleArray[Tri].m_nIndex2);
+            pColData->GetTrianglePoint(collTriangle[2], pColData->m_pTriangleArray[Tri].m_nIndex3);
+
             const float NORMAL_SCALE = 0.028f;
             CVector collNormal;
             collNormal.x = pColData->m_pTrianglePlaneArray[Tri].GetNormalX();
