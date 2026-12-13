@@ -39,6 +39,7 @@
 #include "World.h"
 #include "player.h"
 
+#include <algorithm>
 #include <tracy/Tracy.hpp>
 
 struct EntityInfo
@@ -88,6 +89,29 @@ static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 // the peds RenderEverythingBarRoads left for RenderDeferredPeds
 static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];
 static int32 s_nNoOfDeferredPeds;
+// the visible entities' and lods' distances from the camera, as they were added
+static float s_aVisibleEntityDists[MAX_VISIBLE_ENTITY_PTRS];
+static float s_aVisibleLodDists[MAX_VISIBLE_LOD_PTRS];
+
+struct tSortedEntity
+{
+    float dist;
+    CEntity* pEntity;
+};
+
+// optimisation: front to back, what's nearer fills the depth first and hides what's behind it from the pixel shaders
+static void SortFrontToBack(CEntity** apEntities, const float* aDists, int32 nEntities)
+{
+    static tSortedEntity s_aSorted[MAX_VISIBLE_ENTITY_PTRS];
+    for (int32 i = 0; i < nEntities; i++)
+    {
+        s_aSorted[i].dist = aDists[i];
+        s_aSorted[i].pEntity = apEntities[i];
+    }
+    std::sort(s_aSorted, s_aSorted + nEntities, [](const tSortedEntity& a, const tSortedEntity& b) { return a.dist < b.dist; });
+    for (int32 i = 0; i < nEntities; i++)
+        apEntities[i] = s_aSorted[i].pEntity;
+}
 
 void CRenderer::ConstructRenderList()
 {
@@ -139,6 +163,9 @@ void CRenderer::ConstructRenderList()
     ScanWorld();
 
     ProcessLodRenderLists();
+
+    SortFrontToBack(ms_aVisibleEntityPtrs, s_aVisibleEntityDists, ms_nNoOfVisibleEntities);
+    SortFrontToBack(ms_aVisibleLodPtrs, s_aVisibleLodDists, ms_nNoOfVisibleLods);
 
     ms_cullStats.numLods = ms_nNoOfVisibleLods;
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
@@ -605,10 +632,14 @@ void CRenderer::AddEntityToRenderList(CEntity* pEntity, float dist)
     if (pEntity->GetNumLodChildren() > 0 && !pEntity->m_nFlags.bUnderwater)
     {
         if (ms_nNoOfVisibleLods < MAX_VISIBLE_LOD_PTRS)
+        {
+            s_aVisibleLodDists[ms_nNoOfVisibleLods] = dist;
             ms_aVisibleLodPtrs[ms_nNoOfVisibleLods++] = pEntity;
+        }
     }
     else if (ms_nNoOfVisibleEntities < MAX_VISIBLE_ENTITY_PTRS)
     {
+        s_aVisibleEntityDists[ms_nNoOfVisibleEntities] = dist;
         ms_aVisibleEntityPtrs[ms_nNoOfVisibleEntities++] = pEntity;
     }
 }
