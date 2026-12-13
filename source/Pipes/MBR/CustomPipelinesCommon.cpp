@@ -436,18 +436,20 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     // optimisation: the opaque meshes first, then the blended ones, so the shader and blend change once at most
     const int32 numMeshes = pHeader->numMeshes;
     int32 order[MAX_ORDERED_MESHES];
+    bool alpha[MAX_ORDERED_MESHES];
     const bool bOrdered = numMeshes <= MAX_ORDERED_MESHES;
     int32 numOpaque = 0;
     if (bOrdered)
     {
         for (int32 i = 0; i < numMeshes; i++)
         {
-            if (!IsMeshAlpha(&pHeader->inst[i], flags, noLighting, wind))
+            alpha[i] = IsMeshAlpha(&pHeader->inst[i], flags, noLighting, wind);
+            if (!alpha[i])
                 order[numOpaque++] = i;
         }
         for (int32 i = 0, j = numOpaque; i < numMeshes; i++)
         {
-            if (IsMeshAlpha(&pHeader->inst[i], flags, noLighting, wind))
+            if (alpha[i])
                 order[j++] = i;
         }
     }
