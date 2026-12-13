@@ -21,8 +21,8 @@ public:
     rw::Camera* SetFrustum(float objectRadius);
     rw::Camera* SetLight(rw::Light* light);
     rw::Camera* SetCenter(rw::V3d* center);
-    rw::Camera* Update(rw::Clump* pClump, CPed* pPed);
-    rw::Camera* Update(rw::Atomic* pAtomic);
+    rw::Camera* Update(rw::Clump* pClump, CPed* pPed, bool bInvert);
+    rw::Camera* Update(rw::Atomic* pAtomic, bool bInvert);
     rw::Raster* ShadowRasterRender(rw::V2d* _vx);
     rw::Raster* GetRwRenderRaster();
     rw::Texture* GetRwRenderTexture();
@@ -34,6 +34,7 @@ public:
     rw::Raster* RasterResample(rw::Raster* pSourceRaster);
     rw::Raster* RasterBlur(rw::Raster* pSourceRaster, int numPass);
     rw::Raster* RasterGradient(rw::Raster* pSourceRaster);
+    rw::Raster* RasterFilter(rw::Raster* pSourceRaster, rw::Texture* pGradientTexture);
     rw::Raster* MakeGradientRaster();
     rw::Raster* DrawOutlineBorder(const rw::RGBA& color);
 
@@ -58,6 +59,10 @@ private:
     rw::Light* m_pDirectionalLight;
     rw::Sphere m_ClumpBoundingSphere;
     rw::Sphere m_ClumpWorldBoundingSphere;
+    // the texture is the filter's, its border drawn in. since when, valid till the object or the rasters change
+    bool m_bFiltered;
+    bool m_bTextureValid;
+    uint32 m_nUpdateTime;
     // CRealTimeShadowManager::Update hands out the cameras
     friend class CRealTimeShadowManager;
     // CShadows::RenderStoredShadows reads the world bounding sphere's radius directly
@@ -91,6 +96,8 @@ public:
 // CRealTimeShadowManager::Update: a shadow fades in and out by this much a frame, up to the most
 #define REALTIME_SHADOW_FADE_STEP 3
 #define REALTIME_SHADOW_FADE_MAX 100
+// CRealTimeShadow::Update draws the texture again after this many milliseconds at the soonest
+#define REALTIME_SHADOW_UPDATE_TIME 4
 
 class CRealTimeShadowManager
 {

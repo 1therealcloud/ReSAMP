@@ -3,6 +3,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Physical.h"
 #include "../Core/TimeCycle.h"
+#include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Effects/fx.h"
@@ -183,7 +184,7 @@ static void ShCamRenderAtomic(rw::Atomic* pAtomic)
     pGeometry->flags = oldFlags;
 }
 
-rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed)
+rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed, bool bInvert)
 {
     rw::RGBA bgColor;
     bgColor.red = 255;
@@ -229,7 +230,8 @@ rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed)
             }
         }
 
-        InvertRaster();
+        if (bInvert)
+            InvertRaster();
 
         m_pShadowCamera->endUpdate();
     }
@@ -237,7 +239,7 @@ rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed)
     return m_pShadowCamera;
 }
 
-rw::Camera* CShadowCamera::Update(rw::Atomic* pAtomic)
+rw::Camera* CShadowCamera::Update(rw::Atomic* pAtomic, bool bInvert)
 {
     rw::RGBA bgColor;
     bgColor.red = 255;
@@ -264,7 +266,8 @@ rw::Camera* CShadowCamera::Update(rw::Atomic* pAtomic)
 
         pGeometry->flags = oldFlags;
 
-        InvertRaster();
+        if (bInvert)
+            InvertRaster();
 
         m_pShadowCamera->endUpdate();
     }
@@ -429,6 +432,36 @@ rw::Texture* CShadowCamera::GetRwRenderTexture()
     return m_pShadowTexture;
 }
 
+#ifdef RW_VULKAN
+// built from librw's im2d.vert and vk/shadowblur.frag by vk/gen.py
+#include "vk/spv/im2d_vert.spv.inc"
+#include "vk/spv/shadowblur_frag.spv.inc"
+namespace rwshadow = rw::vk;
+#else
+// built from gl/im2d.vert and gl/shadowblur.frag by gl/gen.py
+#include "gl/inc/im2d_vert.inc"
+#include "gl/inc/shadowblur_frag.inc"
+namespace rwshadow = rw::gl3;
+#endif
+
+static rwshadow::Shader* GetShadowFilterShader()
+{
+    static rwshadow::Shader* s_pShader;
+    static bool s_bTried;
+    if (!s_bTried)
+    {
+        s_bTried = true;
+#ifdef RW_VULKAN
+        s_pShader = rwshadow::Shader::create(im2d_vert_spv, sizeof(im2d_vert_spv), shadowblur_frag_spv, sizeof(shadowblur_frag_spv));
+#else
+        const char* vs[] = {rwshadow::shaderDecl, rwshadow::header_vert_src, im2d_vert_src, NULL};
+        const char* fs[] = {rwshadow::shaderDecl, rwshadow::header_frag_src, shadowblur_frag_src, NULL};
+        s_pShader = rwshadow::Shader::create(vs, fs);
+#endif
+    }
+    return s_pShader;
+}
+
 // no half texel offset, gl doesn't need d3d9's
 const float TEXELOFFSET = 0.0f;
 
@@ -550,6 +583,39 @@ rw::Raster* CShadowCamera::RasterGradient(rw::Raster* pSourceRaster)
     return shadowRaster;
 }
 
+// optimisation: the inversion, resample, blur passes and gradient in one pass, see shadowblur.frag. a raster of the
+// size the shadow camera's is resampled from, into this camera's
+rw::Raster* CShadowCamera::RasterFilter(rw::Raster* pSourceRaster, rw::Texture* pGradientTexture)
+{
+    rw::Raster* destRaster = GetRwRenderRaster();
+    float size = (float)destRaster->width;
+    float recipCamZ = 1.0f / m_pShadowCamera->nearPlane;
+
+    m_pShadowCamera->beginUpdate();
+    {
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDZERO);
+        rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+        rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, pSourceRaster);
+        rwshadow::setTexture(1, pGradientTexture);
+        rwshadow::im2dOverrideShader = GetShadowFilterShader();
+
+        Im2DRenderQuad(0.0f, 0.0f, size, size, rw::im2d::GetNearZ(), recipCamZ, 0.0f);
+
+        rwshadow::im2dOverrideShader = NULL;
+        rwshadow::setTexture(1, NULL);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+
+        m_pShadowCamera->endUpdate();
+    }
+
+    return destRaster;
+}
+
 // not android's four quads with no camera update, which fault here as nothing's being rendered to
 rw::Raster* CShadowCamera::DrawOutlineBorder(const rw::RGBA& color)
 {
@@ -613,6 +679,9 @@ CRealTimeShadow::CRealTimeShadow()
     m_bGradientDistDisappear = false;
     m_usedThisFrame = false;
     m_fadeVal = 0;
+    m_bFiltered = false;
+    m_bTextureValid = false;
+    m_nUpdateTime = 0;
 }
 
 CRealTimeShadow::~CRealTimeShadow()
@@ -696,6 +765,7 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical* pPhysical)
 
     m_ShadowCamera.SetFrustum(1.1f * m_ClumpBoundingSphere.radius);
     m_ShadowCamera.SetCenter(&m_ClumpWorldBoundingSphere.center);
+    m_bTextureValid = false;
 
     return true;
 }
@@ -743,6 +813,17 @@ CShadowCamera* CRealTimeShadow::GetShadowCamera()
 
 rw::Texture* CRealTimeShadow::Update()
 {
+    // the filter's the passes CRealTimeShadowManager::Init creates every shadow with
+    const bool bFilter = m_bAAResample && m_nNumBlurPass == REALTIME_SHADOW_BLUR_PASSES && m_bGradientDistDisappear && GetShadowFilterShader();
+    // optimisation: the filter's texture at 250 fps at most, a pose moves no further in between. it's in the camera's
+    // space, which follows the object
+    const uint32 now = CTimer::m_snTimeInMillisecondsNonClipped;
+    if (bFilter && m_bFiltered && m_bTextureValid && now - m_nUpdateTime < REALTIME_SHADOW_UPDATE_TIME)
+        return GetShadowRwTexture();
+    m_bFiltered = bFilter;
+    m_bTextureValid = true;
+    m_nUpdateTime = now;
+
     switch (m_rpObjectType)
     {
         case rw::Clump::ID:
@@ -768,14 +849,20 @@ rw::Texture* CRealTimeShadow::Update()
     switch (m_rpObjectType)
     {
         case rw::Clump::ID:
-            m_ShadowCamera.Update((rw::Clump*)m_pPhysical->GetRwObject(), m_pPhysical->GetIsTypePed() ? (CPed*)m_pPhysical : NULL);
+            m_ShadowCamera.Update((rw::Clump*)m_pPhysical->GetRwObject(), m_pPhysical->GetIsTypePed() ? (CPed*)m_pPhysical : NULL, !bFilter);
             break;
         case rw::Atomic::ID:
-            m_ShadowCamera.Update((rw::Atomic*)m_pPhysical->GetRwObject());
+            m_ShadowCamera.Update((rw::Atomic*)m_pPhysical->GetRwObject(), !bFilter);
             break;
     }
 
     rw::Raster* shadowRaster = m_ShadowCamera.GetRwRenderRaster();
+
+    if (bFilter)
+    {
+        m_ResampleCamera.RasterFilter(shadowRaster, g_realTimeShadowMan.m_IPCameraGradient.GetRwRenderTexture());
+        return GetShadowRwTexture();
+    }
 
     if (m_bAAResample)
         shadowRaster = m_ResampleCamera.RasterResample(shadowRaster);
@@ -799,6 +886,9 @@ rw::Texture* CRealTimeShadow::GetShadowRwTexture()
 
 void CRealTimeShadow::DrawBorderAroundTexture(const rw::RGBA& borderColor)
 {
+    // the filter's black border (the colour CShadows gives) is drawn with it
+    if (m_bFiltered)
+        return;
     if (m_bAAResample)
         m_ResampleCamera.DrawOutlineBorder(borderColor);
     else
@@ -957,6 +1047,7 @@ void CRealTimeShadowManager::ReInit()
     {
         m_pRealTimeShadows[i]->m_ShadowCamera.ReInitRasters();
         m_pRealTimeShadows[i]->m_ResampleCamera.ReInitRasters();
+        m_pRealTimeShadows[i]->m_bTextureValid = false;
     }
 
     m_IPCameraMB.ReInitRasters();
