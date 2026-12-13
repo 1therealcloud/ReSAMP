@@ -397,7 +397,7 @@ static rwsky::Shader* GetSkyShader()
     return s_pSkyShader;
 }
 
-// the sun's glow, skyatmo.frag added over the sky polys above the horizon
+// the sun's glow, skyatmo.frag's over the sky polys above the horizon
 // how bright the haze's halo round the sun is in its middle, by the weather's haze (GetRtScatterWeather) and the sun's
 // brightness
 static const float SKY_HALO = 0.3f;
@@ -445,14 +445,13 @@ static rwsky::Shader* GetSkyAtmosphereShader()
     return s_pShader;
 }
 
-// the sky polys just drawn, drawn again with the sun's glow: their vertices carry the frame's sun, see
-// skyatmo.vert
-static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
+// optimisation: the sky polys drawn once with their glow, not again over the screen added. their vertices carry the
+// frame's sun, see skyatmo.vert. the shader to draw them with, the plain sky's without a glow
+static rwsky::Shader* SetUpSkyAtmosphere(int32 nVertices)
 {
     rwsky::Shader* pShader = GetSkyAtmosphereShader();
     if (pShader == NULL)
-        return;
-    CRenderZone zone("RenderSkyAtmosphere");
+        return GetSkyShader();
 
     CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     vecToSun.Normalise();
@@ -463,7 +462,7 @@ static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
     float fGlow = SKY_GLOW * CExtraSettings::GetMultiplier(EXTRA_MULT_HORIZON_GLOW) * (1.0f + (fHaze - 1.0f) * SKY_GLOW_HAZE) * fDay *
                   (1.0f - SkySmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
     if (fHalo <= 0.0f && fGlow <= 0.0f)
-        return;
+        return GetSkyShader();
 
     for (int32 i = 0; i < nVertices; i++)
     {
@@ -474,19 +473,7 @@ static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
         vertex.setU(fHalo);
         vertex.setV(fGlow);
     }
-    TempBufferVerticesStored = nVertices;
-    TempBufferIndicesStored = nIndices;
-
-    // added to the sky
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
-    rwsky::im3dOverrideShader = pShader;
-    CBrightLights::RenderOutGeometryBuffer();
-    rwsky::im3dOverrideShader = NULL;
-    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    return pShader;
 }
 
 // as skygrad, wide enough for the fov and aspect ratio (and the camera's roll), never narrower than the original's 1.4
@@ -555,12 +542,17 @@ void CClouds::RenderSkyPolys()
                     InterpolatedGreyColour.red, InterpolatedGreyColour.green, InterpolatedGreyColour.blue, InterpolatedGreyColour.red, InterpolatedGreyColour.green,
                     InterpolatedGreyColour.blue);
 
-    rwsky::im3dOverrideShader = GetSkyShader();
-    int32 nSkyVertices = TempBufferVerticesStored;
-    int32 nSkyIndices = TempBufferIndicesStored;
+    CRenderZone zone("RenderSkyPolys");
+    rwsky::im3dOverrideShader = SetUpSkyAtmosphere(TempBufferVerticesStored);
+#ifdef RW_VULKAN
+    // optimisation: the gradient and the glow are smooth, shaded 2x2 pixels at a time
+    rw::vk::setCoarseShading(TRUE);
+#endif
     CBrightLights::RenderOutGeometryBuffer();
+#ifdef RW_VULKAN
+    rw::vk::setCoarseShading(FALSE);
+#endif
     rwsky::im3dOverrideShader = NULL;
-    RenderSkyAtmosphere(nSkyVertices, nSkyIndices);
 }
 
 void CClouds::RenderBottomFromHeight()
