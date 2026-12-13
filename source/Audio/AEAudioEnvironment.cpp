@@ -4,6 +4,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/Placeable.h"
 #include "../Core/SurfaceTable.h"
+#include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
@@ -218,6 +219,8 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& Relative
 
 #define REVERB_RAYS 24
 #define REVERB_RAYS_A_FRAME 4
+// the rays go round in this long, as REVERB_RAYS_A_FRAME did at 60 fps
+#define REVERB_SWEEP_TIME 0.1f
 #define REVERB_RAY_LENGTH 60.0f
 #define SPEED_OF_SOUND 343.0f
 // a wall farther than this sends back an echo heard apart from the sound, 70 ms after it
@@ -236,6 +239,7 @@ static float s_aRayDistances[REVERB_RAYS];
 static float s_aRayAbsorptions[REVERB_RAYS];
 static float s_aRayDecayHFs[REVERB_RAYS];
 static int32 s_nNextRay;
+static float s_fRaysDue;
 
 // a fibonacci sphere's
 static CVector GetRayDirection(int32 ray)
@@ -264,8 +268,13 @@ bool CAEAudioEnvironment::ProbeReverb()
 {
     ZoneScopedN("CAEAudioEnvironment::ProbeReverb");
 
+    // optimisation: by the time, a high frame rate doesn't go round sooner
+    s_fRaysDue = CMaths::Min(s_fRaysDue + CTimer::GetTimeStepInSecondsNonClipped() * (REVERB_RAYS / REVERB_SWEEP_TIME), (float)REVERB_RAYS_A_FRAME);
+    int32 numRays = (int32)s_fRaysDue;
+    s_fRaysDue -= numRays;
+
     CVector origin = TheCamera.GetPosition();
-    for (int32 i = 0; i < REVERB_RAYS_A_FRAME; i++)
+    for (int32 i = 0; i < numRays && s_nNextRay < REVERB_RAYS; i++)
     {
         int32 ray = s_nNextRay++;
         CColPoint colPoint;
