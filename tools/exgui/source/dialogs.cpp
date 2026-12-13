@@ -212,59 +212,67 @@ ServerPropertiesDialog::ServerPropertiesDialog(const ServerInfo& server, QWidget
     : QDialog(parent)
 {
     setWindowTitle(QStringLiteral("Server Properties - ( Just click \"Connect\"! )"));
-    setMinimumWidth(360);
+    // the original form is a fixed 278x227 client area with absolute rows
+    setFixedSize(278, 227);
 
-    auto* layout = new QVBoxLayout(this);
-
-    auto* title = new QLabel(server.hostName);
-    QFont titleFont = title->font();
+    QFont titleFont = font();
     titleFont.setBold(true);
-    titleFont.setPointSize(titleFont.pointSize() + 2);
+    titleFont.setPixelSize(13);
+
+    auto* title = new QLabel(server.hostName, this);
     title->setFont(titleFont);
     title->setAlignment(Qt::AlignCenter);
-    title->setWordWrap(true);
-    layout->addWidget(title);
+    title->setWordWrap(false);
+    title->setGeometry(16, 8, 251, 16);
 
-    auto* grid = new QGridLayout;
-    grid->setHorizontalSpacing(6);
-    grid->setVerticalSpacing(3);
+    const auto addCaption = [this](const QString& text, int x, int y, int width) {
+        QLabel* label = captionLabel(text);
+        label->setParent(this);
+        label->setGeometry(x, y, width, 16);
+    };
+    const auto addValue = [this](const QString& text, int x, int y, int width) {
+        QLabel* label = valueLabel(text);
+        label->setParent(this);
+        label->setGeometry(x, y, width, 16);
+    };
 
-    auto* address = new QLineEdit(util::addrPort(server));
+    addCaption(QStringLiteral("Address:"), 16, 40, 56);
+    addCaption(QStringLiteral("Players:"), 16, 56, 56);
+    addCaption(QStringLiteral("Ping:"), 16, 72, 56);
+    addCaption(QStringLiteral("Mode:"), 16, 88, 56);
+    addCaption(QStringLiteral("Language:"), 16, 104, 56);
+    addCaption(QStringLiteral("Server Password:"), 16, 136, 105);
+    addCaption(QStringLiteral("RCON Password:"), 16, 160, 105);
+
+    auto* address = new QLineEdit(util::addrPort(server), this);
     address->setReadOnly(true);
+    QFont addressFont = address->font();
+    addressFont.setBold(true);
+    address->setFont(addressFont);
+    address->setGeometry(80, 36, 185, 20);
 
-    int row = 0;
-    grid->addWidget(captionLabel(QStringLiteral("Address:")), row, 0);
-    grid->addWidget(address, row++, 1);
-    grid->addWidget(captionLabel(QStringLiteral("Players:")), row, 0);
-    grid->addWidget(valueLabel(QStringLiteral("%1 / %2").arg(server.players).arg(server.maxPlayers)), row++, 1);
-    grid->addWidget(captionLabel(QStringLiteral("Ping:")), row, 0);
-    grid->addWidget(valueLabel(server.ping == kUnknownPing ? QStringLiteral("-") : QString::number(server.ping)), row++, 1);
-    grid->addWidget(captionLabel(QStringLiteral("Mode:")), row, 0);
-    grid->addWidget(valueLabel(server.mode), row++, 1);
-    grid->addWidget(captionLabel(QStringLiteral("Language:")), row, 0);
-    grid->addWidget(valueLabel(server.map), row++, 1);
-    grid->addItem(new QSpacerItem(0, 8), row++, 0, 1, 2);
-    grid->addWidget(captionLabel(QStringLiteral("Server Password:")), row, 0);
-    m_serverPassword = new QLineEdit(server.serverPassword);
+    addValue(QStringLiteral("%1 / %2").arg(server.players).arg(server.maxPlayers), 80, 56, 185);
+    addValue(server.ping == kUnknownPing ? QStringLiteral("-") : QString::number(server.ping),
+             80, 72, 185);
+    addValue(server.mode, 80, 88, 185);
+    addValue(server.map, 80, 104, 185);
+
+    m_serverPassword = new QLineEdit(server.serverPassword, this);
     m_serverPassword->setEchoMode(QLineEdit::Password);
     m_serverPassword->setEnabled(server.passworded);
-    grid->addWidget(m_serverPassword, row++, 1);
-    grid->addWidget(captionLabel(QStringLiteral("RCON Password:")), row, 0);
-    m_rconPassword = new QLineEdit(server.rconPassword);
-    m_rconPassword->setEchoMode(QLineEdit::Password);
-    grid->addWidget(m_rconPassword, row++, 1);
-    layout->addLayout(grid);
+    m_serverPassword->setGeometry(128, 133, 139, 20);
 
-    auto* buttons = new QHBoxLayout;
-    buttons->addStretch(1);
-    auto* connectButton = new QPushButton(QStringLiteral("Connect"));
+    m_rconPassword = new QLineEdit(server.rconPassword, this);
+    m_rconPassword->setEchoMode(QLineEdit::Password);
+    m_rconPassword->setGeometry(128, 157, 139, 20);
+
+    auto* connectButton = new QPushButton(QStringLiteral("Connect"), this);
     connectButton->setDefault(true);
-    auto* saveButton = new QPushButton(QStringLiteral("Save"));
-    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"));
-    buttons->addWidget(connectButton);
-    buttons->addWidget(saveButton);
-    buttons->addWidget(cancelButton);
-    layout->addLayout(buttons);
+    connectButton->setGeometry(16, 192, 75, 25);
+    auto* saveButton = new QPushButton(QStringLiteral("Save"), this);
+    saveButton->setGeometry(112, 192, 75, 25);
+    auto* cancelButton = new QPushButton(QStringLiteral("Cancel"), this);
+    cancelButton->setGeometry(192, 192, 75, 25);
 
     connect(connectButton, &QPushButton::clicked, this, [this] {
         m_connectRequested = true;

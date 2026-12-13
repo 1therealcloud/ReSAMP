@@ -47,6 +47,8 @@ set(SAMP_SOURCES
 	source/util.h
 	source/settings.cpp
 	source/settings.h
+	source/win32style.cpp
+	source/win32style.h
 	resources.qrc
 )
 

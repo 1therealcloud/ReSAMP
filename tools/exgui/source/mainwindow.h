@@ -139,7 +139,7 @@ private:
     QCheckBox* m_notFull = nullptr;
     QCheckBox* m_notEmpty = nullptr;
     QCheckBox* m_noPass = nullptr;
-    QLineEdit* m_infoAddress = nullptr;
+    QLabel* m_infoAddress = nullptr;
     QLabel* m_infoPlayers = nullptr;
     QLabel* m_infoPing = nullptr;
     QLabel* m_infoMode = nullptr;

@@ -108,6 +108,12 @@ QVariant ServerListModel::headerData(int section, Qt::Orientation orientation, i
         const QPixmap pixmap = util::padlockPixmap(false);
         return pixmap.isNull() ? QVariant() : QVariant(QIcon(pixmap));
     }
+    if (role == Qt::TextAlignmentRole) {
+        // the numeric headers sit against the right edge, as in the original
+        if (section == PlayersColumn || section == PingColumn)
+            return int(Qt::AlignHCenter | Qt::AlignVCenter);
+        return int(Qt::AlignLeft | Qt::AlignVCenter);
+    }
     if (role != Qt::DisplayRole)
         return QVariant();
     switch (section) {

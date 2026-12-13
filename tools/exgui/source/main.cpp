@@ -3,6 +3,7 @@
 
 #include "mainwindow.h"
 #include "util.h"
+#include "win32style.h"
 
 int main(int argc, char** argv)
 {
@@ -12,6 +13,7 @@ int main(int argc, char** argv)
 #endif
 
     QApplication application(argc, argv);
+    win32style::apply(application);
     QApplication::setApplicationName(QStringLiteral("samp"));
     QApplication::setApplicationDisplayName(QStringLiteral("San Andreas Multiplayer"));
     QApplication::setOrganizationName(QStringLiteral("SAMP"));

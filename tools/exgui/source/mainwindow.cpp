@@ -8,7 +8,6 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -46,12 +45,13 @@
 
 namespace {
 
-constexpr int kFilterPanelHeight = 150;
+constexpr int kFilterPanelHeight = 100;
 constexpr int kCollapsedPanelHeight = 30;
-constexpr int kRightPanelWidth = 240;
-constexpr int kServerRowHeight = 20;
+constexpr int kRightPanelWidth = 216;
+constexpr int kServerRowHeight = 18;
 
-void configureDetailsTable(QTableWidget* table, const QString& first, const QString& second)
+void configureDetailsTable(QTableWidget* table, const QString& first, const QString& second,
+                           int firstWidth, int secondWidth)
 {
     table->setColumnCount(2);
     table->setHorizontalHeaderLabels({first, second});
@@ -63,10 +63,15 @@ void configureDetailsTable(QTableWidget* table, const QString& first, const QStr
     table->verticalHeader()->hide();
     table->verticalHeader()->setDefaultSectionSize(kServerRowHeight);
     table->horizontalHeader()->setHighlightSections(false);
-    table->horizontalHeader()->setStretchLastSection(false);
-    table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
     table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
-    table->setColumnWidth(1, 80);
+    table->setColumnWidth(0, firstWidth);
+    // stretch-last fills from a small seed width; keeping the nominal width
+    // here would make the last section force a horizontal scrollbar instead
+    // of shrinking to the available space
+    table->setColumnWidth(1, qMin(secondWidth, 20));
+    table->horizontalHeader()->setStretchLastSection(true);
     table->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     table->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
 }
@@ -77,7 +82,7 @@ MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle(mainCaption());
-    resize(900, 640);
+    resize(823, 570);
     setMinimumSize(560, 460);
 
     m_query = new QueryClient(this);
@@ -216,6 +221,7 @@ void MainWindow::createToolBar()
     m_toolBar = addToolBar(tr("Main"));
     m_toolBar->setMovable(false);
     m_toolBar->setFloatable(false);
+    m_toolBar->setFixedHeight(30);
     m_toolBar->setIconSize(QSize(16, 16));
     m_toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
@@ -239,7 +245,8 @@ void MainWindow::createToolBar()
     m_toolBar->addWidget(new QLabel(QStringLiteral("   Name: "), this));
     m_nameEdit = new QLineEdit(this);
     m_nameEdit->setMaxLength(30);
-    m_nameEdit->setFixedWidth(160);
+    m_nameEdit->setFixedWidth(170);
+    m_nameEdit->setFixedHeight(20);
     m_toolBar->addWidget(m_nameEdit);
 
     auto* spacer = new QWidget(this);
@@ -248,6 +255,10 @@ void MainWindow::createToolBar()
 
     m_logo = new LogoWidget(this);
     m_toolBar->addWidget(m_logo);
+
+    auto* logoMargin = new QWidget(this);
+    logoMargin->setFixedWidth(4);
+    m_toolBar->addWidget(logoMargin);
     connect(m_logo, &LogoWidget::clicked, this, [this] {
         AboutDialog dialog(this);
         dialog.exec();
@@ -274,39 +285,51 @@ void MainWindow::createCentralWidget()
     m_filterGroup->setFont(compactFont);
 
     auto* filterLayout = new QVBoxLayout(m_filterGroup);
-    filterLayout->setContentsMargins(10, 18, 10, 6);
-    filterLayout->setSpacing(4);
+    filterLayout->setContentsMargins(3, 0, 6, 4);
+    filterLayout->setSpacing(2);
 
-    auto* filterFields = new QFormLayout;
+    // the original has the captions above their edits and the three checks in
+    // a column to the right, not a two-row form
+    auto* filterBody = new QHBoxLayout;
+    filterBody->setContentsMargins(0, 0, 0, 0);
+    filterBody->setSpacing(12);
+
+    auto* filterFields = new QVBoxLayout;
     filterFields->setContentsMargins(0, 0, 0, 0);
-    filterFields->setHorizontalSpacing(6);
-    filterFields->setVerticalSpacing(4);
+    filterFields->setSpacing(1);
+    auto* modeCaption = new QLabel(tr("Mode:"), m_filterGroup);
+    auto* languageCaption = new QLabel(tr("Language:"), m_filterGroup);
     m_modeEdit = new QLineEdit(m_filterGroup);
     m_modeEdit->setClearButtonEnabled(true);
+    m_modeEdit->setFixedWidth(119);
     m_mapEdit = new QLineEdit(m_filterGroup);
     m_mapEdit->setClearButtonEnabled(true);
-    filterFields->addRow(tr("Mode:"), m_modeEdit);
-    filterFields->addRow(tr("Language:"), m_mapEdit);
-    filterLayout->addLayout(filterFields);
+    m_mapEdit->setFixedWidth(119);
+    filterFields->addWidget(modeCaption);
+    filterFields->addWidget(m_modeEdit);
+    filterFields->addSpacing(4);
+    filterFields->addWidget(languageCaption);
+    filterFields->addWidget(m_mapEdit);
+    filterBody->addLayout(filterFields);
 
-    auto* checks = new QGridLayout;
-    checks->setContentsMargins(0, 0, 0, 0);
-    checks->setHorizontalSpacing(8);
-    checks->setVerticalSpacing(2);
+    auto* checks = new QVBoxLayout;
+    checks->setContentsMargins(0, 13, 0, 0);
+    checks->setSpacing(3);
     m_notFull = new QCheckBox(tr("Not Full"), m_filterGroup);
     m_notEmpty = new QCheckBox(tr("Not Empty"), m_filterGroup);
     m_noPass = new QCheckBox(tr("No Password"), m_filterGroup);
-    checks->addWidget(m_notFull, 0, 0);
-    checks->addWidget(m_notEmpty, 0, 1);
-    checks->addWidget(m_noPass, 1, 0);
-    filterLayout->addLayout(checks);
+    checks->addWidget(m_notFull);
+    checks->addWidget(m_notEmpty);
+    checks->addWidget(m_noPass);
+    filterBody->addLayout(checks);
+    filterLayout->addLayout(filterBody);
     filterLayout->addStretch(1);
 
     // Server info panel.
     m_infoGroup = new QGroupBox(tr(" Server Info "), m_filterPanel);
     m_infoGroup->setFont(compactFont);
     auto* infoLayout = new QVBoxLayout(m_infoGroup);
-    infoLayout->setContentsMargins(8, 18, 8, 4);
+    infoLayout->setContentsMargins(4, 0, 4, 2);
 
     m_infoContent = new QWidget(m_infoGroup);
     auto* contentLayout = new QHBoxLayout(m_infoContent);
@@ -327,9 +350,11 @@ void MainWindow::createCentralWidget()
         infoGrid->addWidget(value, row, 1);
     };
 
-    m_infoAddress = new QLineEdit(QStringLiteral("- - -"), m_infoContent);
-    m_infoAddress->setReadOnly(true);
+    m_infoAddress = new QLabel(QStringLiteral("- - -"), m_infoContent);
     m_infoAddress->setFixedWidth(175);
+    m_infoAddress->setFixedHeight(16);
+    m_infoAddress->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_infoAddress->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_infoPlayers = new QLabel(QStringLiteral("- - -"), m_infoContent);
     m_infoPing = new QLabel(QStringLiteral("- - -"), m_infoContent);
     m_infoMode = new QLabel(QStringLiteral("- - -"), m_infoContent);
@@ -371,6 +396,7 @@ void MainWindow::createCentralWidget()
     m_serverView->verticalHeader()->hide();
     m_serverView->verticalHeader()->setDefaultSectionSize(kServerRowHeight);
     m_serverView->horizontalHeader()->setHighlightSections(false);
+    m_serverView->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_serverView->horizontalHeader()->setSectionsClickable(true);
     m_serverView->horizontalHeader()->setSortIndicatorShown(true);
     m_serverView->horizontalHeader()->setSectionResizeMode(ServerListModel::PadlockColumn,
@@ -402,9 +428,9 @@ void MainWindow::createCentralWidget()
 
     // Players / rules.
     m_playersTable = new QTableWidget(0, 2, central);
-    configureDetailsTable(m_playersTable, tr("Player"), tr("Score"));
+    configureDetailsTable(m_playersTable, tr("Player"), tr("Score"), 140, 60);
     m_rulesTable = new QTableWidget(0, 2, central);
-    configureDetailsTable(m_rulesTable, tr("Rule"), tr("Value"));
+    configureDetailsTable(m_rulesTable, tr("Rule"), tr("Value"), 120, 100);
 
     m_urlLabel = new QLabel(central);
     m_urlLabel->setAlignment(Qt::AlignCenter);
@@ -424,7 +450,8 @@ void MainWindow::createCentralWidget()
     m_rightSplitter->addWidget(m_playersTable);
     m_rightSplitter->addWidget(rulesPanel);
     m_rightSplitter->setChildrenCollapsible(false);
-    m_rightSplitter->setSizes({220, 160});
+    m_rightSplitter->setHandleWidth(2);
+    m_rightSplitter->setSizes({256, 123});
 
     m_mainSplitter = new QSplitter(Qt::Horizontal, central);
     m_mainSplitter->addWidget(m_serverView);
@@ -433,7 +460,7 @@ void MainWindow::createCentralWidget()
     m_mainSplitter->setStretchFactor(1, 0);
     m_mainSplitter->setChildrenCollapsible(false);
     m_mainSplitter->setHandleWidth(6);
-    m_mainSplitter->setSizes({900 - kRightPanelWidth, kRightPanelWidth});
+    m_mainSplitter->setSizes({823 - kRightPanelWidth - 6, kRightPanelWidth});
     mainLayout->addWidget(m_mainSplitter, 1);
 
     // The filter / server info strip sits below the lists and above the tabs,
@@ -471,6 +498,7 @@ void MainWindow::createCentralWidget()
 
 void MainWindow::createStatusBar()
 {
+    statusBar()->setFixedHeight(19);
     statusBar()->showMessage(tr("Client Loaded."));
 }
 
