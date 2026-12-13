@@ -537,8 +537,9 @@ void CAESoundManager::PauseManually(bool On)
     m_bManualPause = On;
 }
 
-// optimisation: a few channels' rays a frame, a new sound's at once
-static const int32 OCCLUSION_RAYS_A_FRAME = 2;
+// optimisation: a channel's rays every few ms (two a frame at 60 fps) whatever the frame rate, a new sound's at once
+static const int32 OCCLUSION_RAY_MS = 8;
+static const int32 OCCLUSION_RAYS_MAX = 4;
 static const float OCCLUSION_FADE_MS = 200.0f;
 // closer there's nothing between, and the ray stops short of the sound, often on a wall or in a door
 static const float OCCLUSION_MIN_DISTANCE = 2.0f;
@@ -643,6 +644,8 @@ void CAESoundManager::GetFilter(float distance, bool bLoud, float occlusion, flo
 
 void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
 {
+    ZoneScopedN("UpdateOcclusion");
+
     if (!m_AllocatedPhysicalChannels)
         return;
     for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
@@ -651,7 +654,17 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
         if (ref != -1 && m_afOcclusionTarget[ref] < 0.0f)
             m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() ? 0.0f : GetOcclusion(*m_VirtuallyPlayingSoundList[ref].GetpPosition(), m_VirtuallyPlayingSoundList[ref].GetpPhysicalEntity());
     }
-    for (int32 i = 0; i < OCCLUSION_RAYS_A_FRAME; i++)
+    if (TimeElapsed > 0)
+        m_nOcclusionRayTime += TimeElapsed;
+    int32 rays = m_nOcclusionRayTime / OCCLUSION_RAY_MS;
+    if (rays >= OCCLUSION_RAYS_MAX)
+    {
+        rays = OCCLUSION_RAYS_MAX;
+        m_nOcclusionRayTime = 0;
+    }
+    else
+        m_nOcclusionRayTime -= rays * OCCLUSION_RAY_MS;
+    for (int32 i = 0; i < rays; i++)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[m_nNextOcclusionChannel++ % m_AllocatedPhysicalChannels].GetSoundReference();
         if (ref != -1 && !m_VirtuallyPlayingSoundList[ref].GetFrontEnd())

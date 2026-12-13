@@ -295,6 +295,8 @@ class CAESoundManager
     float m_afOcclusion[MAX_VIRTUAL_SOUNDS];
     float m_afOcclusionTarget[MAX_VIRTUAL_SOUNDS];
     uint16 m_nNextOcclusionChannel;
+    // ms gathered toward the next channel's rays
+    int32 m_nOcclusionRayTime;
     // ms left until a sound reaches the camera, it waits as a frame delay does
     int16 m_anStartDelay[MAX_VIRTUAL_SOUNDS];
 
