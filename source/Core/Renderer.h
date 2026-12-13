@@ -95,7 +95,7 @@ public:
     static void RenderRoads();
     // bDeferPeds leaves the opaque peds for RenderDeferredPeds, after the wet surfaces' pass, they don't get wet
     static void RenderEverythingBarRoads(bool bDeferPeds = false);
-    // the buildings' and objects' blended meshes RenderEverythingBarRoads left
+    // the buildings' and objects' blended meshes RenderEverythingBarRoads left, after the sky
     static void RenderDeferredAlpha();
     static void RenderDeferredPeds();
     static void RenderFadingInEntities();

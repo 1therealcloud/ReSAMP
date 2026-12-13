@@ -140,6 +140,17 @@ bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 Bo
     return true;
 }
 
+// optimisation: the sky after the solid world, at the far plane where nothing's been drawn, it isn't shaded and
+// written over the whole screen first. not under the volumetric layer, that's drawn before the world
+static bool IsSkyDrawnLast()
+{
+#ifdef RW_VULKAN
+    return !IsCloudLayerEnabled();
+#else
+    return false;
+#endif
+}
+
 bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
 {
     float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
@@ -162,7 +173,8 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
     DefinedState();
     TheCamera.UpdateViewMatrix();
 
-    CClouds::RenderSkyPolys();
+    if (!IsSkyDrawnLast())
+        CClouds::RenderSkyPolys();
 
     return true;
 }
@@ -264,13 +276,8 @@ void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName)
 // the alpha the dual pass's solid part starts at
 static const int32 DUAL_PASS_ALPHA_REF = 128;
 
-void RenderScene()
+static void RenderSky()
 {
-    bool bUnderWater = CWeather::UnderWaterness > 0.0f;
-
-    static const float gBufferFixAmount = 2.0f;
-    static float smallestZUnit = 1.0f / 16777216.0f;
-
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
@@ -283,6 +290,46 @@ void RenderScene()
         RealSkyboxRender();
         CloudLayerRender();
     }
+}
+
+#ifdef RW_VULKAN
+// the sky polys and what's over them, behind the solid world drawn before
+static void RenderSkyBehindWorld()
+{
+    // the alpha test as the frame starts, the world's would drop the clouds' faint parts
+    uint32 nAlphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+    rw::SetRenderState(rw::ALPHATESTREF, 2);
+    rw::SetRenderState(rw::GSALPHATEST, FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::vk::setFarDepth(TRUE);
+    CClouds::RenderSkyPolys();
+    RenderSky();
+    rw::vk::setFarDepth(FALSE);
+
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+    rw::SetRenderState(rw::GSALPHATEST, TRUE);
+    rw::SetRenderState(rw::GSALPHATESTREF, DUAL_PASS_ALPHA_REF);
+    rw::SetRenderState(rw::ALPHATESTREF, nAlphaRef);
+}
+#endif
+
+void RenderScene()
+{
+    bool bUnderWater = CWeather::UnderWaterness > 0.0f;
+    // the main camera's, the mirror's has none
+    const bool bSkyLast = !CMirrors::bRenderingReflection && IsSkyDrawnLast();
+
+    static const float gBufferFixAmount = 2.0f;
+    static float smallestZUnit = 1.0f / 16777216.0f;
+
+    if (!bSkyLast)
+        RenderSky();
 
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
@@ -300,13 +347,17 @@ void RenderScene()
     // the ray traced wet surfaces go over the opaque world, the peds are drawn after them and stay dry, as does
     // what's sorted: the vehicles (their paint is glossier instead), what's fading and what's see through
     bool bWet = IsRtWetActive();
-    CRenderer::RenderEverythingBarRoads(bWet);
+    // with the sky last the peds' soft edges are blended over it, not drawn over by it
+    CRenderer::RenderEverythingBarRoads(bWet || bSkyLast);
+#ifdef RW_VULKAN
+    if (bSkyLast)
+        RenderSkyBehindWorld();
+#endif
     CRenderer::RenderDeferredAlpha();
     if (bWet)
-    {
         RtReflectionsRenderWet();
+    if (bWet || bSkyLast)
         CRenderer::RenderDeferredPeds();
-    }
 
     g_breakMan.Render(false);
 
