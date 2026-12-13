@@ -10,6 +10,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
+#include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/Shadows.h"
@@ -88,7 +89,12 @@ static const float gfLodZShift = -100.0f;
 static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 // the peds RenderEverythingBarRoads left for RenderDeferredPeds
 static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];
+// the buildings and objects whose blended meshes are drawn after all that's solid
+static CEntity* s_aAlphaDeferredPtrs[MAX_VISIBLE_ENTITY_PTRS];
+static CEntity* s_aLodAlphaDeferredPtrs[MAX_VISIBLE_LOD_PTRS];
 static int32 s_nNoOfDeferredPeds;
+static int32 s_nNoOfAlphaDeferred;
+static int32 s_nNoOfLodAlphaDeferred;
 // the visible entities' and lods' distances from the camera, as they were added
 static float s_aVisibleEntityDists[MAX_VISIBLE_ENTITY_PTRS];
 static float s_aVisibleLodDists[MAX_VISIBLE_LOD_PTRS];
@@ -255,9 +261,32 @@ void CRenderer::RenderFadingInUnderwaterEntities()
     CVisibilityPlugins::RenderFadingUnderwaterEntities();
 }
 
+// a building's or an object's atomic, whose blended meshes can wait
+static bool CanDeferAlpha(CEntity* pEntity)
+{
+    return (pEntity->GetIsTypeBuilding() || pEntity->GetIsTypeObject()) && pEntity->GetRwObject() && pEntity->GetRwObject()->type == rw::Atomic::ID;
+}
+
+// its solid meshes now, its blended ones kept in the list for later
+static void RenderOneNonRoadOpaque(CEntity* pEntity, CEntity** apDeferred, int32& nDeferred)
+{
+    if (!CanDeferAlpha(pEntity))
+    {
+        CRenderer::RenderOneNonRoad(pEntity);
+        return;
+    }
+    CustomPipeSetMeshes(PIPE_MESHES_OPAQUE);
+    CRenderer::RenderOneNonRoad(pEntity);
+    if (CustomPipeSkippedAlpha())
+        apDeferred[nDeferred++] = pEntity;
+    CustomPipeSetMeshes(PIPE_MESHES_ALL);
+}
+
 void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 {
     s_nNoOfDeferredPeds = 0;
+    s_nNoOfAlphaDeferred = 0;
+    s_nNoOfLodAlphaDeferred = 0;
 
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
@@ -308,8 +337,12 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
             continue;
         }
 
-        RenderOneNonRoad(pEntity);
+        // optimisation: a building's or an object's blended meshes after all that's solid, the shader and blend don't
+        // change back and forth with each. they're blended over what's behind them that way too. an atomic's, its
+        // roadsigns are drawn with it and a clump's atomics aren't all the custom pipes'
+        RenderOneNonRoadOpaque(pEntity, s_aAlphaDeferredPtrs, s_nNoOfAlphaDeferred);
     }
+    CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes();
 
     float oldZShift = Scene.camera->zShift;
     Scene.camera->endUpdate();
@@ -317,11 +350,43 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
     Scene.camera->beginUpdate();
 
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
-        RenderOneNonRoad(ms_aVisibleLodPtrs[i]);
+        RenderOneNonRoadOpaque(ms_aVisibleLodPtrs[i], s_aLodAlphaDeferredPtrs, s_nNoOfLodAlphaDeferred);
 
     Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
     Scene.camera->beginUpdate();
+}
+
+void CRenderer::RenderDeferredAlpha()
+{
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+
+    if (CGame::currArea == AREA_MAIN_MAP)
+        rw::SetRenderState(rw::ALPHATESTREF, 140);
+
+    // back to front, the lists are front to back, and the lods behind the rest
+    CustomPipeSetMeshes(PIPE_MESHES_ALPHA);
+    if (s_nNoOfLodAlphaDeferred)
+    {
+        float oldZShift = Scene.camera->zShift;
+        Scene.camera->endUpdate();
+        Scene.camera->zShift += gfLodZShift;
+        Scene.camera->beginUpdate();
+
+        for (int32 i = s_nNoOfLodAlphaDeferred - 1; i >= 0; i--)
+            RenderOneNonRoad(s_aLodAlphaDeferredPtrs[i]);
+
+        Scene.camera->endUpdate();
+        Scene.camera->zShift = oldZShift;
+        Scene.camera->beginUpdate();
+    }
+    for (int32 i = s_nNoOfAlphaDeferred - 1; i >= 0; i--)
+        RenderOneNonRoad(s_aAlphaDeferredPtrs[i]);
+    CustomPipeSetMeshes(PIPE_MESHES_ALL);
+    s_nNoOfAlphaDeferred = 0;
+    s_nNoOfLodAlphaDeferred = 0;
 }
 
 void CRenderer::RenderDeferredPeds()

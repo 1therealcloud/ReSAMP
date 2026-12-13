@@ -105,6 +105,9 @@ static const float TESS_ERROR_PIXELS = 0.5f;
 static const float TESS_FADE_START = 20.0f;
 static const float TESS_FADE_END = 35.0f;
 
+// an atomic's meshes drawn opaque first, up to this many
+static const int32 MAX_ORDERED_MESHES = 64;
+
 // the specular light's direction (the original's specularLight, a D3DLIGHT9)
 static float s_specularDir[4];
 
@@ -381,6 +384,30 @@ static void SetCameraNormalMatrix()
     rwpipe::setUniform(u_pipeCamNormal, m);
 }
 
+static ePipeMeshes s_meshes = PIPE_MESHES_ALL;
+static bool s_bSkippedAlpha;
+
+void CustomPipeSetMeshes(ePipeMeshes meshes)
+{
+    s_meshes = meshes;
+    s_bSkippedAlpha = false;
+}
+
+bool CustomPipeSkippedAlpha()
+{
+    return s_bSkippedAlpha;
+}
+
+// blended, as the mesh loop below sets it up
+static bool IsMeshAlpha(const rwpipe::InstanceData* pInst, uint32 flags, bool noLighting, bool wind)
+{
+    const rw::Material* pMaterial = pInst->material;
+    if ((pInst->vertexAlpha && !wind) || pMaterial->color.alpha != 0xFF)
+        return true;
+    rw::Texture* pTexture = pMaterial->texture;
+    return !noLighting && (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) && pTexture && pTexture->raster && rwpipe::rasterHasAlpha(pTexture->raster);
+}
+
 void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
 {
     static const rw::RGBA black = {0, 0, 0, 255};
@@ -406,9 +433,38 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
 
     rwpipe::setupVertexInput(pHeader);
 
-    rwpipe::InstanceData* pInst = pHeader->inst;
-    for (int32 n = pHeader->numMeshes; n > 0; n--, pInst++)
+    // optimisation: the opaque meshes first, then the blended ones, so the shader and blend change once at most
+    const int32 numMeshes = pHeader->numMeshes;
+    int32 order[MAX_ORDERED_MESHES];
+    const bool bOrdered = numMeshes <= MAX_ORDERED_MESHES;
+    int32 numOpaque = 0;
+    if (bOrdered)
     {
+        for (int32 i = 0; i < numMeshes; i++)
+        {
+            if (!IsMeshAlpha(&pHeader->inst[i], flags, noLighting, wind))
+                order[numOpaque++] = i;
+        }
+        for (int32 i = 0, j = numOpaque; i < numMeshes; i++)
+        {
+            if (IsMeshAlpha(&pHeader->inst[i], flags, noLighting, wind))
+                order[j++] = i;
+        }
+    }
+
+    // all of them past the order's room
+    int32 first = 0, last = numMeshes;
+    if (bOrdered && s_meshes == PIPE_MESHES_OPAQUE)
+    {
+        last = numOpaque;
+        s_bSkippedAlpha |= numOpaque < numMeshes;
+    }
+    else if (s_meshes == PIPE_MESHES_ALPHA)
+        first = bOrdered ? numOpaque : numMeshes;
+
+    for (int32 k = first; k < last; k++)
+    {
+        rwpipe::InstanceData* pInst = &pHeader->inst[bOrdered ? order[k] : k];
         rw::Material* pMaterial = pInst->material;
 
         CPipeMeshParams params;

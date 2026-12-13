@@ -86,6 +86,17 @@ void CustomPipeSetSpecularLight(const rw::V3d& dir);
 typedef void (*CustomPipeMeshParamsCB)(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour);
 // renders the atomic's meshes with the shared shader
 void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams);
+
+// which of the atomics' meshes CustomPipeRender draws, the blended ones can wait for all that's solid
+enum ePipeMeshes
+{
+    PIPE_MESHES_ALL,
+    PIPE_MESHES_OPAQUE,
+    PIPE_MESHES_ALPHA,
+};
+void CustomPipeSetMeshes(ePipeMeshes meshes);
+// whether blended meshes were left out since CustomPipeSetMeshes
+bool CustomPipeSkippedAlpha();
 // a librw object pipeline with the default instancing and the render callback
 rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*));
 // moves the wind's noise along with the weather's wind, once a frame

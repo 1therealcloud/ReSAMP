@@ -34,6 +34,8 @@ public:
     // a boat drawn on its own (a model preview), whose atomics can't wait in the boat list for the fading entities
     static void RenderClumpBoatAlphaAtomics(rw::Clump* pClump);
     static void RenderFadingEntities();
+    // the opaque meshes of the sorted buildings and objects that aren't fading, with the rest of the world
+    static void RenderSortedEntitiesOpaqueMeshes();
     static void RenderFadingUnderwaterEntities();
     static void RenderReallyDrawLastObjects();
     static void RenderFadingEntities(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);

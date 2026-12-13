@@ -13,6 +13,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/nethooks.h"
+#include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
 #include "../Vehicles/Vehicle.h"
@@ -1060,6 +1061,42 @@ void CVisibilityPlugins::RenderOrderedList(CLinkList<AlphaObjectInfo>& list)
 
     for (pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst(); pLink = pLink->GetPrevious())
         pLink->item.RenderFn(pLink->item.pObj, pLink->item.dist);
+}
+
+// a sorted entity whose opaque meshes RenderSortedEntitiesOpaqueMeshes drew
+static void RenderEntityAlphaMeshes(void* pObj, float dist)
+{
+    CustomPipeSetMeshes(PIPE_MESHES_ALPHA);
+    CVisibilityPlugins::RenderEntity(pObj, dist);
+    CustomPipeSetMeshes(PIPE_MESHES_ALL);
+}
+
+// one that had no others
+static void RenderEntityNothing(void* pObj, float dist)
+{
+}
+
+void CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes()
+{
+    // optimisation: a tree's trunk with the rest of the world, not between the blended meshes back to front with a
+    // shader and blend change each. an atomic's, as RenderEverythingBarRoads' blended meshes after the rest. a mirror's
+    // render of the lists before has set the render functions already
+    CLink<AlphaObjectInfo>* pLink;
+    for (pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast(); pLink = pLink->GetNext())
+    {
+        AlphaObjectInfo& info = pLink->item;
+        if (info.RenderFn != RenderEntity && info.RenderFn != RenderEntityAlphaMeshes && info.RenderFn != RenderEntityNothing)
+            continue;
+        CEntity* pEntity = (CEntity*)info.pObj;
+        if (pEntity->m_nFlags.bDistanceFade || !(pEntity->GetIsTypeBuilding() || pEntity->GetIsTypeObject()) || !pEntity->GetRwObject() ||
+            pEntity->GetRwObject()->type != rw::Atomic::ID || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetDontWriteZBuffer())
+            continue;
+
+        CustomPipeSetMeshes(PIPE_MESHES_OPAQUE);
+        CRenderer::RenderOneNonRoad(pEntity);
+        info.RenderFn = CustomPipeSkippedAlpha() ? RenderEntityAlphaMeshes : RenderEntityNothing;
+    }
+    CustomPipeSetMeshes(PIPE_MESHES_ALL);
 }
 
 void CVisibilityPlugins::RenderFadingEntities()

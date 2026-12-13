@@ -301,6 +301,7 @@ void RenderScene()
     // what's sorted: the vehicles (their paint is glossier instead), what's fading and what's see through
     bool bWet = IsRtWetActive();
     CRenderer::RenderEverythingBarRoads(bWet);
+    CRenderer::RenderDeferredAlpha();
     if (bWet)
     {
         RtReflectionsRenderWet();
