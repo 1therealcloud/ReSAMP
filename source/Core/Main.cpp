@@ -150,11 +150,11 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
-    // the colour too, to the fog's that the world fades into: the swapchain image's last contents are undefined, and
-    // show (differently in each image, flickering) wherever nothing's drawn: past a far clip nearer than the sky polys,
-    // as sa-mp's weathers past the table read at night (0 around 22:00)
+    // the colour too, to the fog's that the world fades into, with a far clip nearer than the sky polys: the swapchain
+    // image's last contents are undefined, and show (differently in each image, flickering) wherever nothing's drawn,
+    // as with sa-mp's weathers past the table read at night (0 around 22:00). optimisation: else the sky polys cover it
     CRGBA ClearColour(BottomRed, BottomGreen, BottomBlue, 255);
-    Scene.camera->clear((rw::RGBA*)&ClearColour, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ | rw::Camera::CLEARSTENCIL);
+    Scene.camera->clear((rw::RGBA*)&ClearColour, (CClouds::SkyPolysCoverView() ? 0 : rw::Camera::CLEARIMAGE) | rw::Camera::CLEARZ | rw::Camera::CLEARSTENCIL);
 
     if (!RsCameraBeginUpdate(Scene.camera))
         return false;

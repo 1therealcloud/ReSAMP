@@ -489,6 +489,19 @@ static void RenderSkyAtmosphere(int32 nVertices, int32 nIndices)
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 }
 
+// as skygrad, wide enough for the fov and aspect ratio (and the camera's roll), never narrower than the original's 1.4
+static float GetSkyPolysWidth()
+{
+    return CMaths::Max(1.4f, CMaths::Tan(DEGTORAD(CDraw::GetFOV() * 0.5f)) * 1.25f * (CDraw::GetAspectRatio() / (4.0f / 3.0f)));
+}
+
+bool CClouds::SkyPolysCoverView()
+{
+    // the farthest corners, 30 away along the forward and the width, half of it up
+    float fWidth = GetSkyPolysWidth();
+    return Scene.camera->farPlane > 30.0f * CMaths::Sqrt(1.25f + fWidth * fWidth);
+}
+
 void CClouds::RenderSkyPolys()
 {
     // no downConst, and the last poly is always drawn
@@ -498,9 +511,7 @@ void CClouds::RenderSkyPolys()
     Forward.Normalise();
     CVector Right(Forward.y, -Forward.x, 0.0f);
     CVector Center = TheCamera.GetPosition();
-    // as skygrad, wide enough for the fov and aspect ratio (and the camera's roll), never narrower than the
-    // original's 1.4
-    float fWidth = CMaths::Max(1.4f, CMaths::Tan(DEGTORAD(CDraw::GetFOV() * 0.5f)) * 1.25f * (CDraw::GetAspectRatio() / (4.0f / 3.0f)));
+    float fWidth = GetSkyPolysWidth();
 
     CRGBA InterpolatedGreyColour;
     float I = CMaths::Max(0.0f, CMaths::Min(1.0f, (TheCamera.GetPosition().z - 25.0f) / 80.0f));

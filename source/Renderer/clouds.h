@@ -65,6 +65,7 @@ public:
     static void SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, uint8 R_1and2, uint8 G_1and2, uint8 B_1and2, uint8 R_3and4, uint8 G_3and4,
                                 uint8 B_3and4);
     static void RenderSkyPolys();
+    static bool SkyPolysCoverView();
     static void RenderBottomFromHeight();
     static float m_fVolumetricCloudDensity;
     static int32 m_VolumetricCloudsUsedNum;
