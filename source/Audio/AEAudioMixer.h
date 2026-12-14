@@ -67,8 +67,6 @@ struct tAEReverb
     float fEchoGain;
     float fEchoDelay;
     float fEchoLRDelay;
-    // where the early reflections come from, openal's from the listener, 0 for all around
-    float aReflectionsPan[3];
 };
 
 class CAEAudioMixer;
@@ -98,11 +96,8 @@ class CAESoundBuffer
     bool m_bLooping;
     bool m_bEnded; // a sound that isn't looped has been read to its end, the source plays out what it was given
     bool m_bEQEnabled;
-    float m_fFilterGain;
-    float m_fFilterGainLF;
-    float m_fFilterGainHF;
-    float m_fReverbSendGain;
-    bool m_bReverbSend;
+    float m_fLowPassGain;
+    float m_fLowPassGainHF;
     float m_fRadius;
     tAEParamEq m_EQ[AE_BUFFER_MAX_EQ_BANDS];
     tAEPeakFilter m_EQFilters[AE_BUFFER_MAX_EQ_BANDS];
@@ -145,9 +140,8 @@ public:
     void SetEQ(bool bEnabled, const tAEParamEq* pBands);
     // a 3D buffer's send to the reverb, on from the start as EAX's default source room
     void SetReverbSend(bool bOn);
-    // the direct sound's band pass: its gain and its low and high frequencies' further gains, and the reverb send's gain,
-    // 1 for none
-    void SetFilter(float gain, float gainLF, float gainHF, float sendGain);
+    // the direct sound's low pass, the reverb's send not: its gain and its high frequencies' further gain, 1 for none
+    void SetLowPass(float gain, float gainHF);
 };
 
 // the playback device and the buffers it plays
@@ -161,7 +155,7 @@ class CAEAudioMixer
     void* m_pContext; // ALCcontext
     uint32 m_nReverbEffect; // ALuint
     uint32 m_nReverbSlot;   // ALuint
-    uint32 m_nFilter;        // ALuint, a band pass, its settings copied into a source as it's set
+    uint32 m_nLowPassFilter; // ALuint, its settings copied into a source as it's set
     uint32 m_nEchoEffect;   // ALuint
     uint32 m_nEchoSlot;     // ALuint, the sources' second send
     float m_fEchoGain;
@@ -185,8 +179,6 @@ public:
     // reverb going along
     void Service();
     void SetReverb(const tAEReverb& reverb);
-    // an openal source of its own sent to the reverb through a filter, and to the echo
-    void SetSourceSends(uint32 source, uint32 filter);
     void SetUnderwaterReverb();
 };
 

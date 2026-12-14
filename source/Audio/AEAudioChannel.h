@@ -45,8 +45,8 @@ public:
     virtual void SetFrequencyScalingFactor(float fScalingFactor);
     // whether the sound goes to the reverb, EAX's source room. SetReverbAndDepth's reverb is the mixer's own
     void UpdateEnvironmentWithSoundType(bool bReverb);
-    // the buffer's band pass and reverb send (CAESoundBuffer::SetFilter)
-    void SetFilter(float gain, float gainLF, float gainHF, float sendGain);
+    // the buffer's low pass (CAESoundBuffer::SetLowPass)
+    void SetLowPass(float gain, float gainHF);
     // the buffer's size (CAESoundBuffer::SetRadius)
     void SetRadius(float radius);
 

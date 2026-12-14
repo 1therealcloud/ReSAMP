@@ -19,7 +19,5 @@ public:
     // the reverb by the listener's surroundings, eased towards what rays around the camera hit, a few cast a frame.
     // Returns true when it changed, once they've all been cast again
     static bool ProbeReverb();
-    // the early reflections' direction from the camera as it's turned now, out of the walls' around it
-    static void GetReflectionsPan(float* pPan);
     static tAEReverb ms_Reverb;
 };

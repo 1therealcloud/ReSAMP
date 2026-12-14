@@ -544,9 +544,6 @@ static const float OCCLUSION_FADE_MS = 200.0f;
 // closer there's nothing between, and the ray stops short of the sound, often on a wall or in a door
 static const float OCCLUSION_MIN_DISTANCE = 2.0f;
 static const float OCCLUSION_END_SHORT = 1.0f;
-// a blocked sound's tried again around the wall, over it and to the sides at both ends, half muffled if one gets by
-static const float OCCLUSION_DETOUR = 3.0f;
-static const float OCCLUSION_DIFFRACTED = 0.5f;
 // behind a wall, -6 db and the highs cut, and under water, everything but the frontend's
 static const float OCCLUSION_GAIN = 0.5f;
 static const float OCCLUSION_GAIN_HF = 0.15f;
@@ -554,92 +551,21 @@ static const float UNDERWATER_GAIN = 0.7f;
 static const float UNDERWATER_GAIN_HF = 0.05f;
 // the air takes the highs of far sounds, a share a metre
 static const float AIR_ABSORPTION_GAIN_HF = 0.99f;
-// near, the direct sound's over the reverb, far the reverb's more of it
-static const float REVERB_SEND_NEAR = 0.3f;
-static const float REVERB_SEND_NEAR_DISTANCE = 5.0f;
-static const float REVERB_SEND_FAR_DISTANCE = 60.0f;
-static const float DIRECT_FAR_GAIN = 0.7f;
-static const float DIRECT_FAR_START = 30.0f;
-static const float DIRECT_FAR_END = 120.0f;
-// a far gunshot's or explosion's (louder than that) lows go too, it's a thin crack
-static const float LOUD_SOUND_VOLUME = 6.0f;
-static const float FAR_LOUD_GAIN_LF = 0.4f;
-static const float FAR_LOUD_START = 60.0f;
-static const float FAR_LOUD_END = 150.0f;
-
-// 0 at start, 1 at end
-static float DistanceFactor(float distance, float start, float end)
-{
-    return CMaths::Clamp((distance - start) / (end - start), 0.0f, 1.0f);
-}
-// a far sound's heard late, as the light's quicker
-static const float SPEED_OF_SOUND = 343.0f;
-static const float SOUND_DELAY_MAX_DISTANCE = 350.0f;
 // a car's, a ped's or a heli's sound as big as it, a big object's no bigger than this
 static const float SOUND_MAX_RADIUS = 8.0f;
 
-static bool IsPathClear(const CVector& from, const CVector& to)
-{
-    return CWorld::GetIsLineOfSightClear(from, to, true, false, false, true, false, true, false);
-}
-
 // buildings and objects but the sound's own, glass and fences let it through
-float CAESoundManager::GetOcclusion(const CVector& position, CEntity* pIgnoreEntity)
+static bool IsOccluded(CAESound* pSound)
 {
     CVector camPos = TheCamera.GetPosition();
-    CVector toSound = position - camPos;
+    CVector toSound = *pSound->GetpPosition() - camPos;
     float distance = toSound.Magnitude();
     if (distance < OCCLUSION_MIN_DISTANCE)
-        return 0.0f;
-    CVector soundPos = camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance);
-    CWorld::pIgnoreEntity = pIgnoreEntity;
-    float occlusion = 1.0f;
-    if (IsPathClear(camPos, soundPos))
-        occlusion = 0.0f;
-    else
-    {
-        CVector up(0.0f, 0.0f, OCCLUSION_DETOUR);
-        CVector side = CrossProduct(toSound, CVector(0.0f, 0.0f, 1.0f));
-        if (side.NormaliseAndMag() == 0.0f)
-            side = CVector(OCCLUSION_DETOUR, 0.0f, 0.0f);
-        else
-            side *= OCCLUSION_DETOUR;
-        CVector detours[] = {soundPos + up, soundPos + side, soundPos - side, camPos + up, camPos + side, camPos - side};
-        for (const CVector& detour : detours)
-        {
-            if (IsPathClear(camPos, detour) && IsPathClear(detour, soundPos))
-            {
-                occlusion = OCCLUSION_DIFFRACTED;
-                break;
-            }
-        }
-    }
+        return false;
+    CWorld::pIgnoreEntity = pSound->GetpPhysicalEntity();
+    bool bClear = CWorld::GetIsLineOfSightClear(camPos, camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance), true, false, false, true, false, true, false);
     CWorld::pIgnoreEntity = NULL;
-    return occlusion;
-}
-
-void CAESoundManager::GetFilter(float distance, bool bLoud, float occlusion, float* pGain, float* pGainLF, float* pGainHF, float* pSendGain)
-{
-    float gain = 1.0f, gainLF = 1.0f;
-    float gainHF = powf(AIR_ABSORPTION_GAIN_HF, distance);
-    *pSendGain = REVERB_SEND_NEAR + (1.0f - REVERB_SEND_NEAR) * DistanceFactor(distance, REVERB_SEND_NEAR_DISTANCE, REVERB_SEND_FAR_DISTANCE);
-    if (CExtraSettings::Get(EXTRA_SETTING_REVERB))
-        gain = 1.0f + (DIRECT_FAR_GAIN - 1.0f) * DistanceFactor(distance, DIRECT_FAR_START, DIRECT_FAR_END);
-    if (bLoud)
-        gainLF = 1.0f + (FAR_LOUD_GAIN_LF - 1.0f) * DistanceFactor(distance, FAR_LOUD_START, FAR_LOUD_END);
-    if (CExtraSettings::Get(EXTRA_SETTING_OCCLUSION))
-    {
-        gain *= 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
-        gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
-        if (CWeather::UnderWaterness >= 0.5f)
-        {
-            gain *= UNDERWATER_GAIN;
-            gainHF *= UNDERWATER_GAIN_HF;
-        }
-    }
-    *pGain = gain;
-    *pGainLF = gainLF;
-    *pGainHF = gainHF;
+    return !bClear;
 }
 
 void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
@@ -652,7 +578,7 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
         if (ref != -1 && m_afOcclusionTarget[ref] < 0.0f)
-            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() ? 0.0f : GetOcclusion(*m_VirtuallyPlayingSoundList[ref].GetpPosition(), m_VirtuallyPlayingSoundList[ref].GetpPhysicalEntity());
+            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() || !IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 0.0f : 1.0f;
     }
     if (TimeElapsed > 0)
         m_nOcclusionRayTime += TimeElapsed;
@@ -668,7 +594,7 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[m_nNextOcclusionChannel++ % m_AllocatedPhysicalChannels].GetSoundReference();
         if (ref != -1 && !m_VirtuallyPlayingSoundList[ref].GetFrontEnd())
-            m_afOcclusionTarget[ref] = GetOcclusion(*m_VirtuallyPlayingSoundList[ref].GetpPosition(), m_VirtuallyPlayingSoundList[ref].GetpPhysicalEntity());
+            m_afOcclusionTarget[ref] = IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 1.0f : 0.0f;
     }
     float step = TimeElapsed / OCCLUSION_FADE_MS;
     for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
@@ -744,14 +670,6 @@ void CAESoundManager::Service()
     AEAudioHardware.GetVirtualChannelSoundLengths(m_VirtualChannelSoundLengths);
     AEAudioHardware.GetVirtualChannelSoundLoopStartTimes(m_VirtualChannelSoundLoopStartTimes);
 
-    // a loop's not delayed, the one it replaces stops at once and there'd be a gap
-    for (i = 0; i < m_nSoundsInUseEnd; i++)
-    {
-        if (m_anStartDelay[i] > 0 && m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() &&
-            m_VirtualChannelSoundLoopStartTimes[i] != -1)
-            m_anStartDelay[i] = 0;
-    }
-
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetStartPercentage())
@@ -779,8 +697,7 @@ void CAESoundManager::Service()
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 &&
-            m_anStartDelay[i] <= 0)
+        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
         {
             if ((CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) && !m_VirtuallyPlayingSoundList[i].GetUnpausable())
             {
@@ -803,7 +720,7 @@ void CAESoundManager::Service()
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 && m_anStartDelay[i] <= 0)
+        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
         {
             if (m_VirtuallyPlayingSoundList[i].GetPlayTime() == -1)
             {
@@ -843,7 +760,7 @@ void CAESoundManager::Service()
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && !(m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying() && m_VirtuallyPlayingSoundList[i].GetUncancellable()) &&
-            m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0 && m_anStartDelay[i] <= 0)
+            m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
         {
             ContenderSoundVolume = m_VirtuallyPlayingSoundList[i].GetListenerVolume();
             ContenderPlayPhysically = m_VirtuallyPlayingSoundList[i].GetPlayPhysically();
@@ -939,6 +856,7 @@ void CAESoundManager::Service()
     bool bOcclusion = CExtraSettings::Get(EXTRA_SETTING_OCCLUSION) != 0;
     if (bOcclusion)
         UpdateOcclusion(TimeElapsed);
+    bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
@@ -972,11 +890,23 @@ void CAESoundManager::Service()
                 pTempSound->GetRelativePosition(&RelativePosition);
                 AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &RelativePosition, FALSE);
 
-                float gain = 1.0f, gainLF = 1.0f, gainHF = 1.0f, sendGain = 1.0f;
+                float gain = 1.0f, gainHF = 1.0f;
                 if (!pTempSound->GetFrontEnd())
-                    GetFilter((*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude(), pTempSound->GetEmittedVolume() > LOUD_SOUND_VOLUME,
-                              bOcclusion ? m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()] : 0.0f, &gain, &gainLF, &gainHF, &sendGain);
-                AEAudioHardware.SetChannelFilter(m_AudioHardwareHandle, i, gain, gainLF, gainHF, sendGain);
+                {
+                    gainHF = powf(AIR_ABSORPTION_GAIN_HF, (*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude());
+                    if (bOcclusion)
+                    {
+                        float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
+                        gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
+                        gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
+                        if (bUnderwater)
+                        {
+                            gain *= UNDERWATER_GAIN;
+                            gainHF *= UNDERWATER_GAIN_HF;
+                        }
+                    }
+                }
+                AEAudioHardware.SetChannelLowPass(m_AudioHardwareHandle, i, gain, gainHF);
                 CEntity* pEntity = pTempSound->GetpPhysicalEntity();
                 AEAudioHardware.SetChannelRadius(m_AudioHardwareHandle, i, pEntity && !pTempSound->GetFrontEnd() ? CMaths::Min(pEntity->GetBoundRadius(), SOUND_MAX_RADIUS) : 0.0f);
             }
@@ -991,9 +921,6 @@ void CAESoundManager::Service()
         {
             m_VirtuallyPlayingSoundList[i].SetAudioHardwareAware(TRUE);
             nFrameDelay = m_VirtuallyPlayingSoundList[i].GetFrameDelay();
-
-            if (m_anStartDelay[i] > 0 && (!(CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) || m_VirtuallyPlayingSoundList[i].GetUnpausable()))
-                m_anStartDelay[i] -= TimeElapsed;
 
             if (nFrameDelay > 0)
             {
@@ -1022,12 +949,6 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
             if (i >= m_nSoundsInUseEnd)
                 m_nSoundsInUseEnd = i + 1;
             m_afOcclusion[i] = m_afOcclusionTarget[i] = -1.0f;
-            m_anStartDelay[i] = 0;
-            if (!m_VirtuallyPlayingSoundList[i].GetFrontEnd())
-            {
-                float distance = (*m_VirtuallyPlayingSoundList[i].GetpPosition() - TheCamera.GetPosition()).Magnitude();
-                m_anStartDelay[i] = (int16)(CMaths::Min(distance, SOUND_DELAY_MAX_DISTANCE) * 1000.0f / SPEED_OF_SOUND);
-            }
 
             AEAudioHardware.RequestVirtualChannelSoundInfo(i, m_VirtuallyPlayingSoundList[i].GetSoundID(), m_VirtuallyPlayingSoundList[i].GetBankSlotID());
 

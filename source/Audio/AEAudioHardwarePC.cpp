@@ -223,12 +223,12 @@ void CAEAudioHardware::SetChannelPosition(int16 ClientHandle, uint16 Channel, CV
     }
 }
 
-void CAEAudioHardware::SetChannelFilter(int16 ClientHandle, uint16 Channel, float gain, float gainLF, float gainHF, float sendGain)
+void CAEAudioHardware::SetChannelLowPass(int16 ClientHandle, uint16 Channel, float gain, float gainHF)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
     {
         if (m_pPhysicalAudioChannels[ClientHandle + Channel])
-            m_pPhysicalAudioChannels[ClientHandle + Channel]->SetFilter(gain, gainLF, gainHF, sendGain);
+            m_pPhysicalAudioChannels[ClientHandle + Channel]->SetLowPass(gain, gainHF);
     }
 }
 
@@ -248,11 +248,11 @@ void CAEAudioHardware::SetChannelFrequencyScalingFactor(int16 ClientHandle, uint
 }
 
 // hdr: the loudest sound sets the top, the others are pushed down under it. The original's 1.2 and 0.5 db a frame were at 30
-// fps, the release is per second now and slower after a moment's hold, so a near gunshot or explosion drowns the rest out
-static const float DUCKING_RELEASE = 20.0f;
+// fps, the release is per second now
+static const float DUCKING_RELEASE = 36.0f;
 static const float SMOOTH_DUCKING_RELEASE = 15.0f;
 static const float FRONTEND_DUCKING_RELEASE = 36.0f;
-static const uint32 DUCKING_HOLD_MS = 250;
+static const uint32 DUCKING_HOLD_MS = 0;
 static const uint32 DUCKING_MAX_STEP_MS = 100;
 
 void CAEAudioHardware::RescaleChannelVolumes()
@@ -407,9 +407,6 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
 // the settings the reverb was last set with
 static bool s_bReverbOn, s_bEchoOn;
-static float s_aReflectionsPan[3];
-// the reflections' direction turns with the camera, set again past this
-#define REFLECTIONS_PAN_STEP 0.05f
 
 void CAEAudioHardware::UpdateReverbEnvironment()
 {
@@ -424,26 +421,15 @@ void CAEAudioHardware::UpdateReverbEnvironment()
             AEAudioMixer.SetUnderwaterReverb();
         m_bUnderwaterReverb = true;
     }
-    else
+    else if (((bReverb || bEcho) && CAEAudioEnvironment::ProbeReverb()) || m_bUnderwaterReverb || bReverb != s_bReverbOn || bEcho != s_bEchoOn)
     {
-        bool bProbed = (bReverb || bEcho) && CAEAudioEnvironment::ProbeReverb();
-        float pan[3];
-        CAEAudioEnvironment::GetReflectionsPan(pan);
-        bool bPanMoved = false;
-        for (int i = 0; i < 3; i++)
-            bPanMoved |= CMaths::Abs(pan[i] - s_aReflectionsPan[i]) > REFLECTIONS_PAN_STEP;
-        if (bProbed || (bReverb && bPanMoved) || m_bUnderwaterReverb || bReverb != s_bReverbOn || bEcho != s_bEchoOn)
-        {
-            tAEReverb reverb = CAEAudioEnvironment::ms_Reverb;
-            if (!bReverb)
-                reverb.fGain = 0.0f;
-            if (!bEcho || bUnderwater)
-                reverb.fEchoGain = 0.0f;
-            for (int i = 0; i < 3; i++)
-                reverb.aReflectionsPan[i] = s_aReflectionsPan[i] = pan[i];
-            AEAudioMixer.SetReverb(reverb);
-            m_bUnderwaterReverb = false;
-        }
+        tAEReverb reverb = CAEAudioEnvironment::ms_Reverb;
+        if (!bReverb)
+            reverb.fGain = 0.0f;
+        if (!bEcho || bUnderwater)
+            reverb.fEchoGain = 0.0f;
+        AEAudioMixer.SetReverb(reverb);
+        m_bUnderwaterReverb = false;
     }
     s_bReverbOn = bReverb;
     s_bEchoOn = bEcho;
