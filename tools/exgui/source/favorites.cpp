@@ -1,153 +1,153 @@
-#include "exgui.h"
+#include "favorites.h"
 
-static const int FavoritesFileVersion = 1;
+#include <QDataStream>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QMessageBox>
+#include <QWidget>
 
-bool ReadStr(FILE* f, string& s) {
-    int len = 0;
-    if (fread(&len, 4, 1, f) != 1 || len < 0 || len > (1 << 20)) return false;
-    s.assign(len, '\0');
-    return len == 0 || fread(&s[0], 1, len, f) == (size_t)len;
+#include <cstring>
+
+#include "util.h"
+
+namespace favorites {
+
+namespace {
+
+constexpr qint32 kFileVersion = 1;
+constexpr qint32 kMaxCount = 1000000;
+constexpr qint32 kMaxString = 1 << 20;
+
+bool readString(QDataStream& stream, QString& value)
+{
+    qint32 length = 0;
+    stream >> length;
+    if (stream.status() != QDataStream::Ok || length < 0 || length > kMaxString)
+        return false;
+    QByteArray raw;
+    if (length > 0) {
+        raw.resize(length);
+        if (stream.readRawData(raw.data(), length) != length)
+            return false;
+    }
+    value = util::decodeBytes(raw);
+    return true;
 }
 
-void WriteStr(FILE* f, const string& s) {
-    int len = (int)s.size();
-    fwrite(&len, 4, 1, f);
-    if (len) fwrite(s.data(), 1, len, f);
+void writeString(QDataStream& stream, const QString& value)
+{
+    // Keep the file compatible with the Windows client: strings are stored in
+    // the platform 8-bit encoding, not as UTF-16.
+    const QByteArray raw = value.toLocal8Bit();
+    stream << qint32(raw.size());
+    if (!raw.isEmpty())
+        stream.writeRawData(raw.constData(), raw.size());
 }
 
-void ImportFavorites(const string& fileName, bool addToFavs) {
-    FILE* f = fopen(fileName.c_str(), "rb");
-    if (!f) { MessageBoxA(g_hMain, "File not found.", "SA-MP 0.3", MB_ICONSTOP); return; }
+} // namespace
+
+LoadStatus load(const QString& path, QVector<ServerInfo>& servers, QWidget* parent, bool reportErrors)
+{
+    QFile file(path);
+    if (!file.exists()) {
+        if (reportErrors)
+            QMessageBox::critical(parent, QStringLiteral("SA-MP 0.3"), QStringLiteral("File not found."));
+        return LoadStatus::NotFound;
+    }
+    if (!file.open(QIODevice::ReadOnly)) {
+        if (reportErrors)
+            QMessageBox::critical(parent, QStringLiteral("SA-MP 0.3"),
+                                  QStringLiteral("Unable to open the favorites file.\n(%1)").arg(path));
+        return LoadStatus::Unreadable;
+    }
+
+    QDataStream stream(&file);
+    stream.setByteOrder(QDataStream::LittleEndian);
+
     char tag[4] = {};
-    int ver = 0, count = 0;
-    if (fread(tag, 1, 4, f) != 4 || memcmp(tag, "SAMP", 4) != 0) {
-        MsgError("Invalid SA-MP file.");
-        fclose(f);
-        return;
+    if (stream.readRawData(tag, 4) != 4 || memcmp(tag, "SAMP", 4) != 0) {
+        if (reportErrors)
+            QMessageBox::critical(parent, QStringLiteral("SA-MP 0.3"), QStringLiteral("Invalid SA-MP file."));
+        return LoadStatus::Invalid;
     }
-    if (fread(&ver, 4, 1, f) != 1 || ver != FavoritesFileVersion) {
-        MsgError("Bad SA-MP favorites file version.\r\n\r\nYour client may need updating.");
-        fclose(f);
-        return;
+
+    qint32 version = 0;
+    stream >> version;
+    if (stream.status() != QDataStream::Ok || version != kFileVersion) {
+        if (reportErrors)
+            QMessageBox::critical(parent, QStringLiteral("SA-MP 0.3"),
+                                  QStringLiteral("Bad SA-MP favorites file version.\n\nYour client may need updating."));
+        return LoadStatus::BadVersion;
     }
-    fread(&count, 4, 1, f);
-    if (!addToFavs) Servers.clear();
 
-    for (int j = 0; j < count; j++) {
-        ServerInfo s;
-        if (!ReadStr(f, s.Address)) break;
-        if (fread(&s.Port, 4, 1, f) != 1) break;
-        if (!ReadStr(f, s.HostName) || !ReadStr(f, s.ServerPassword) || !ReadStr(f, s.RconPassword)) break;
-        bool dup = false;
-        for (auto& o : Servers)
-            if (o.Address == s.Address && o.Port == s.Port) { dup = true; break; }
-        s.Ping = 9999;
-        s.Tag = (WORD)s.Port;
-        if (!dup) {
-            QueryQueue.push_back(QueryKey(s));
-            Servers.push_back(std::move(s));
-        }
+    qint32 count = 0;
+    stream >> count;
+    if (stream.status() != QDataStream::Ok || count < 0 || count > kMaxCount) {
+        if (reportErrors)
+            QMessageBox::critical(parent, QStringLiteral("SA-MP 0.3"), QStringLiteral("Invalid SA-MP file."));
+        return LoadStatus::Invalid;
     }
-    fclose(f);
-    UpdateServers();
-}
 
-void ExportFavorites(const string& fileName, bool exportPasswords) {
-    FILE* f = fopen(fileName.c_str(), "wb");
-    if (!f) return;
-    fwrite("SAMP", 1, 4, f);
-    int v = FavoritesFileVersion;
-    fwrite(&v, 4, 1, f);
-    v = (int)Servers.size();
-    fwrite(&v, 4, 1, f);
-    for (auto& s : Servers) {
-        WriteStr(f, s.Address);
-        fwrite(&s.Port, 4, 1, f);
-        WriteStr(f, s.HostName);
-        if (exportPasswords) {
-            WriteStr(f, s.ServerPassword);
-            WriteStr(f, s.RconPassword);
-        } else {
-            WriteStr(f, "");
-            WriteStr(f, "");
-        }
+    for (qint32 i = 0; i < count; ++i) {
+        ServerInfo server;
+        if (!readString(stream, server.address))
+            break;
+        qint32 port = 0;
+        stream >> port;
+        if (stream.status() != QDataStream::Ok)
+            break;
+        if (!readString(stream, server.hostName))
+            break;
+        if (!readString(stream, server.serverPassword))
+            break;
+        if (!readString(stream, server.rconPassword))
+            break;
+
+        server.address = server.address.trimmed();
+        server.port = port > 0 && port <= 65535 ? port : kDefaultPort;
+        server.tag = quint16(server.port);
+        server.ping = kUnknownPing;
+        servers.append(server);
     }
-    fclose(f);
+
+    return LoadStatus::Ok;
 }
 
-string UserData() { return GetUserFilesPath() + "USERDATA.DAT"; }
+bool save(const QString& path, const QVector<ServerInfo>& servers, bool includePasswords,
+          bool includeRconPasswords, QWidget* parent)
+{
+    const QString directory = QFileInfo(path).absolutePath();
+    if (!directory.isEmpty())
+        QDir().mkpath(directory);
 
-int ImportFavoritesDialog() {
-    FormCtx c;
-    HWND f = MakeForm(&c, "Import Favorites", 204, 108, true, false);
-    SendMessageA(f, WM_SETFONT, (WPARAM)fVerdana11, FALSE);
-    HWND rbAdd = Ctl(f, "BUTTON", "Add to current favorites", WS_TABSTOP | WS_GROUP | BS_AUTORADIOBUTTON, 16, 16, 169, 17, 0, fArial11);
-    Ctl(f, "BUTTON", "Replace current favorites", BS_AUTORADIOBUTTON, 16, 40, 169, 17, 0, fArial11);
-    Ctl(f, "BUTTON", "OK", WS_TABSTOP | WS_GROUP, 64, 72, 75, 25, 10, fArial11);
-    Button_SetCheck(rbAdd, BST_CHECKED);
-    bool add = true;
-    c.proc = [&](HWND, UINT m, WPARAM w, LPARAM, bool& handled) -> LRESULT {
-        if (m == WM_COMMAND && LOWORD(w) == 10) { c.result = IDOK; c.done = true; handled = true; }
-        if (m == WM_DESTROY) add = Button_GetCheck(rbAdd) == BST_CHECKED;
-        return 0;
-    };
-    RunModal(f, &c, rbAdd);
-    return add ? 1 : 0;
-}
-
-bool ExportFavoritesDialog() {
-    FormCtx c;
-    HWND f = MakeForm(&c, "Export Favorites", 204, 83, true, false);
-    SendMessageA(f, WM_SETFONT, (WPARAM)fVerdana11, FALSE);
-    HWND cb = Ctl(f, "BUTTON", "Include Saved Passwords", WS_TABSTOP | BS_AUTOCHECKBOX, 16, 16, 169, 17, 0, fArial11);
-    Ctl(f, "BUTTON", "OK", WS_TABSTOP, 64, 48, 75, 25, 10, fArial11);
-    bool inc = false;
-    c.proc = [&](HWND, UINT m, WPARAM w, LPARAM, bool& handled) -> LRESULT {
-        if (m == WM_COMMAND && LOWORD(w) == 10) { c.result = IDOK; c.done = true; handled = true; }
-        if (m == WM_DESTROY) inc = Button_GetCheck(cb) == BST_CHECKED;
-        return 0;
-    };
-    RunModal(f, &c, cb);
-    return inc;
-}
-
-static const char* FAV_FILTER = "SA-MP Favorites List (*.fav)\0*.fav\0";
-
-void ImportFavoritesClick() {
-    SetTab(0);
-    char file[MAX_PATH] = "";
-    OPENFILENAMEA of = { sizeof(of) };
-    of.hwndOwner = g_hMain;
-    of.lpstrFilter = FAV_FILTER;
-    of.lpstrFile = file;
-    of.nMaxFile = MAX_PATH;
-    of.lpstrDefExt = "fav";
-    of.lpstrTitle = "Import Favorites";
-    of.Flags = OFN_EXPLORER | OFN_ENABLESIZING | OFN_FILEMUSTEXIST;
-    HookFileDialog(of);
-    if (!GetOpenFileNameA(&of)) return;
-    bool add = ImportFavoritesDialog() != 0;
-    ImportFavorites(file, add);
-    ExportFavorites(UserData(), true);
-}
-
-void ExportFavoritesClick() {
-    SetTab(0);
-    char file[MAX_PATH] = "";
-    OPENFILENAMEA of = { sizeof(of) };
-    of.hwndOwner = g_hMain;
-    of.lpstrFilter = FAV_FILTER;
-    of.lpstrFile = file;
-    of.nMaxFile = MAX_PATH;
-    of.lpstrDefExt = "fav";
-    of.lpstrTitle = "Export Favorites";
-    of.Flags = OFN_EXPLORER | OFN_ENABLESIZING | OFN_HIDEREADONLY;
-    HookFileDialog(of);
-    if (!GetSaveFileNameA(&of)) return;
-    if (FileExists(file)) {
-        string q = string("File '") + file + "' already exists. Overwrite?";
-        if (MessageDlg(q, mtConfirmation, mbYes | mbNo) == IDNO) return;
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        QMessageBox::critical(parent, QStringLiteral("SA-MP 0.3"),
+                              QStringLiteral("Unable to save the favorites file.\n(%1)").arg(path));
+        return false;
     }
-    bool pw = ExportFavoritesDialog();
-    ExportFavorites(file, pw);
+
+    QDataStream stream(&file);
+    stream.setByteOrder(QDataStream::LittleEndian);
+    stream.writeRawData("SAMP", 4);
+    stream << kFileVersion;
+    stream << qint32(servers.size());
+
+    for (const ServerInfo& server : servers) {
+        writeString(stream, server.address);
+        stream << qint32(server.port);
+        writeString(stream, server.hostName);
+        writeString(stream, includePasswords ? server.serverPassword : QString());
+        writeString(stream, includeRconPasswords ? server.rconPassword : QString());
+    }
+
+    const bool ok = stream.status() == QDataStream::Ok;
+    file.close();
+    if (!ok)
+        QMessageBox::critical(parent, QStringLiteral("SA-MP 0.3"),
+                              QStringLiteral("Unable to save the favorites file.\n(%1)").arg(path));
+    return ok;
 }
+
+} // namespace favorites
