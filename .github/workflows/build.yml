@@ -183,8 +183,8 @@ jobs:
         run: |
           cd artifacts
           for d in RelWithDebInfo-*; do
-            [ -f "$d/gta_sa" ] && chmod +x "$d/gta_sa"
-            (cd "$d" && zip -9 "../$d.zip" *)
+            for f in gta_sa samp; do [ -f "$d/$f" ] && chmod +x "$d/$f"; done
+            (cd "$d" && zip -9 -r "../$d.zip" .)
           done
 
       - name: release
