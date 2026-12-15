@@ -26,6 +26,8 @@ public:
     float m_moveBlendRatio;
     float m_fSprintEnergy;
     float m_fSprintControlCounter;
+    // a remote player's run and sprint anim speed, from its synced speed
+    float m_fRemoteRunAnimSpeed;
     int8 m_nChosenWeapon;
     uint8 m_nCarDangerCounter;
     int32 m_nStandStillTimer;

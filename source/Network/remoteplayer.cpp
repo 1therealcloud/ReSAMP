@@ -113,6 +113,8 @@ void CRemotePlayer::ResetAllSyncAttributes()
     memset(&m_trSync, 0, sizeof(m_trSync));
     m_icSync.fCarHealth = 1000.0f;
     m_vecOnFootTargetPos = CVector(0.0f, 0.0f, 0.0f);
+    m_vecRunMeasurePos = CVector(0.0f, 0.0f, 0.0f);
+    m_vecRunPulled = CVector(0.0f, 0.0f, 0.0f);
     m_vecOnFootTargetSpeed = CVector(0.0f, 0.0f, 0.0f);
     m_vecInCarTargetPos = CVector(0.0f, 0.0f, 0.0f);
     m_vecInCarTargetSpeed = CVector(0.0f, 0.0f, 0.0f);
@@ -206,9 +208,12 @@ void CRemotePlayer::Process()
         if (m_byteUpdateFromNetwork && !m_pPlayerPed->IsInVehicle())
         {
             m_byteUpdateFromNetwork = 0;
+            UpdateRunAnimSpeed(m_pPlayerPed->GetPosition());
             UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
             if (!GetSurfingEntity())
                 UpdateOnFootTargetPosition();
+            m_vecRunMeasurePos = m_pPlayerPed->GetPosition();
+            m_vecRunPulled = CVector(0.0f, 0.0f, 0.0f);
             ArmSyncedWeapon(m_ofSync.byteCurrentWeapon & 0x3f);
             // sa-mp: aiming a sniper or rocket launcher holds the sniper stance
             if (m_ofSync.wKeys & 0x80)
@@ -255,8 +260,13 @@ void CRemotePlayer::Process()
                 if (iElapsed >= 3000)
                     m_byteStatus = 2;
             }
-            else if (iElapsed >= 1500)
-                m_byteStatus = 2;
+            else
+            {
+                if (!pSurf)
+                    PullToOnFootTarget(iElapsed);
+                if (iElapsed >= 1500)
+                    m_byteStatus = 2;
+            }
             // stale sync: the sticks are released (keys stay), the ped stops in place at the last synced position
             if (iElapsed > 3000)
             {
@@ -370,6 +380,42 @@ void CRemotePlayer::UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMo
     m_pPlayerPed->SetMoveSpeed(*vecMoveSpeed);
 }
 
+#pragma todo("remote on foot sync: still lags about a metre behind a sprinting player and slides, smooth it out")
+
+// once a packet, before the new one is taken: the run anim's speed so it moves the ped as far as the remote went since
+// the last packet, the pull towards it left out
+void CRemotePlayer::UpdateRunAnimSpeed(const CVector& vecPedPos)
+{
+    CPlayerPedData* pData = m_pPlayerPed->GetPlayerData();
+    if (!pData)
+        return;
+    float fSync = (m_ofSync.vecPos - m_vecOnFootTargetPos).Magnitude2D();
+    float fPed = (vecPedPos - m_vecRunMeasurePos - m_vecRunPulled).Magnitude2D();
+    eMoveState eState = m_pPlayerPed->m_eMoveState;
+    float fCur = pData->m_fRemoteRunAnimSpeed;
+    float fTarget = 1.0f;
+    // past 5 it was a teleport
+    if ((eState == PEDMOVE_RUN || eState == PEDMOVE_SPRINT) && fSync > 0.05f && fSync < 5.0f && fPed > 0.05f && !GetSurfingEntity())
+        fTarget = CMaths::Clamp(fCur * fSync / fPed, 0.7f, 1.6f);
+    pData->m_fRemoteRunAnimSpeed = fCur + (fTarget - fCur) * 0.3f;
+}
+
+// every frame while moving: towards the synced position moved on by the synced speed, the ped's own run anim is
+// slower or faster than the remote's (a client mod's cj run) and it fell behind till the 2 unit teleport
+void CRemotePlayer::PullToOnFootTarget(int iElapsed)
+{
+    // the move speed is per 50 fps frame
+    float fAhead = (iElapsed < 250 ? (float)iElapsed : 250.0f) * 0.05f;
+    CVector vecTarget = m_vecOnFootTargetPos + m_vecOnFootTargetSpeed * fAhead;
+    CVector vecPos = m_pPlayerPed->GetPosition();
+    CVector vecDelta = vecTarget - vecPos;
+    vecDelta.z = 0.0f;
+    // half the gap every 0.15 s, the run anim's speed does most of it
+    float fPull = 1.0f - powf(0.5f, CTimer::GetTimeStep() / 7.5f);
+    m_pPlayerPed->SetPosition(vecPos + vecDelta * fPull);
+    m_vecRunPulled += vecDelta * fPull;
+}
+
 void CRemotePlayer::UpdateOnFootTargetPosition()
 {
     if (!m_pPlayerPed || m_pPlayerPed->IsInVehicle())
@@ -380,8 +426,10 @@ void CRemotePlayer::UpdateOnFootTargetPosition()
     const CVector& d = m_vecPositionInaccuracy;
     if (d.x <= 0.00001f && d.y <= 0.00001f && d.z <= 0.00001f)
         return;
-    // past 2 (z 1) the matrix position is just set, a teleport would flush the ped's tasks
-    if (d.x > 2.0f || d.y > 2.0f || d.z > 1.0f)
+    // past 2 (z 1) the matrix position is just set, a teleport would flush the ped's tasks. a fast sprint covers 2 in
+    // 0.2 s, past it what it runs in 0.2 s more
+    float fLimit = 2.0f + m_vecOnFootTargetSpeed.Magnitude2D() * 50.0f * 0.2f;
+    if (d.x > fLimit || d.y > fLimit || d.z > 1.0f)
     {
         m_pPlayerPed->SetPosition(m_vecOnFootTargetPos);
         return;

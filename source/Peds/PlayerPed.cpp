@@ -853,6 +853,15 @@ void CPlayerPed::SetRealMoveAnim()
         else
             pSprint->SetSpeed(CMaths::Max(1.0f, GetButtonSprintResults(SPRINT_ON_FOOT)));
     }
+
+    // the remote's sprint taps come only as the keys of each packet, its speed says how fast it really runs
+    if (IsRemotePlayer())
+    {
+        if (pRun)
+            pRun->SetSpeed(GetPlayerData()->m_fRemoteRunAnimSpeed);
+        if (pSprint)
+            pSprint->SetSpeed(GetPlayerData()->m_fRemoteRunAnimSpeed);
+    }
 }
 
 bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
