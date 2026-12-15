@@ -94,6 +94,9 @@ struct tGpuModel
     uint32 frame;
     uint32 checkFrame;
     int32 model;
+    // what the model index is, checked with its atomic
+    bool bGlass;
+    bool bRoad;
 };
 
 static bool s_bEnabled;
@@ -233,10 +236,8 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         return false;
 
     const int32 mi = pEntity->GetModelIndex();
-    if (mi == MI_JELLYFISH || mi == MI_JELLYFISH01)
-        return false;
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(mi);
-    if (pModelInfo->GetAlpha() != 255 || pModelInfo->GetModelType() == MI_TYPE_TIME || CGlass::IsObjectGlass(pEntity))
+    if (pModelInfo->GetAlpha() != 255)
         return false;
     rw::Atomic* pAtomic = (rw::Atomic*)pObject;
     // optimisation: once a frame for a model, its entities share the geometry
@@ -258,7 +259,11 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         }
         if (!bChecked)
         {
-            model = CustomPipeSceneModel(pAtomic);
+            CAtomicModelInfo* pAtomicInfo = pModelInfo->AsAtomicModelInfoPtr();
+            const bool bTime = pModelInfo->GetModelType() == MI_TYPE_TIME;
+            pModel->bGlass = pAtomicInfo && (pAtomicInfo->GetIsCodeGlass() || pAtomicInfo->GetIsArtistGlass());
+            pModel->bRoad = pAtomicInfo && pAtomicInfo->GetWetRoadReflection();
+            model = bTime || mi == MI_JELLYFISH || mi == MI_JELLYFISH01 ? -1 : CustomPipeSceneModel(pAtomic);
             pModel->pGeometry = pAtomic->geometry;
             pModel->pPipeline = pAtomic->pipeline;
             pModel->checkFrame = s_nFrame;
@@ -269,13 +274,15 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     const int32 model = pModel->model;
     if (model < 0)
         return false;
+    // as CGlass::IsObjectGlass
+    if (pModel->bGlass && pEntity->GetIsTypeObject())
+        return false;
 
     // the lists AddEntityToRenderList and RenderRoads would put it in
     uint8 group = GPU_SCENE_MAIN;
-    CAtomicModelInfo* pAtomicInfo = pModelInfo->AsAtomicModelInfoPtr();
     if (pEntity->GetNumLodChildren() > 0)
         group = GPU_SCENE_LODS;
-    else if (pEntity->GetIsTypeBuilding() && pAtomicInfo && pAtomicInfo->GetWetRoadReflection())
+    else if (pEntity->GetIsTypeBuilding() && pModel->bRoad)
         group = GPU_SCENE_ROADS;
     const uint32 flags = (pEntity->m_nFlags.bBackfaceCulled ? 0 : rw::vk::SCENE_CULL_NONE) | (uint32)group << rw::vk::SCENE_GROUP_SHIFT;
 
