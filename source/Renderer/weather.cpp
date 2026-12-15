@@ -217,6 +217,7 @@ void CWeather::Init()
 
 void CWeather::Update()
 {
+    ZoneScopedN("CWeather::Update");
     float NewInterpolationValue;
     float DesiredRain, DesiredSandstorm, NewWindyness, OldWindyness;
 

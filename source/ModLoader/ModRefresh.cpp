@@ -35,6 +35,7 @@
 #include <string.h>
 #include <string>
 #include <vector>
+#include <tracy/Tracy.hpp>
 
 // a burst of changes is taken once nothing came for this long, in ms, as the original waits 1000 ms after the last one
 static constexpr uint64 WATCH_QUIET_TIME = 1000;
@@ -302,6 +303,7 @@ void CModLoader::Rescan()
 // comes after, so the models, the banks and the data change between two frames
 void CModLoader::Process()
 {
+    ZoneScopedN("CModLoader::Process");
     if (!IsPresent())
         return;
 

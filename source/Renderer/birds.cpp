@@ -16,6 +16,8 @@
 #include "clouds.h"
 #include "specialfx.h"
 #include "weather.h"
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 CBird CBirds::aBirds[MAX_NUM_BIRDS];
 int32 CBirds::NumberOfBirds;
@@ -144,6 +146,7 @@ void CBirds::Shutdown()
 
 void CBirds::Update()
 {
+    ZoneScopedN("CBirds::Update");
     CBird* pBird;
     const CVector CamPosn = TheCamera.GetPosition();
     int32 Type, Bird;
@@ -282,6 +285,7 @@ void CBirds::Update()
 
 void CBirds::Render()
 {
+    CRenderZone zone("CBirds::Render");
     int32 Bird;
     CVector SpriteCoors;
     float ScaleX, ScaleY, Scale;

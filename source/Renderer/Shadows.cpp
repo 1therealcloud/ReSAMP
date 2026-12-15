@@ -31,6 +31,8 @@
 #include "pointlights.h"
 #include "specialfx.h"
 #include "weather.h"
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 // nothing reads it
 uint32 Colours[8] = {0xffffffff, 0xff0000ff, 0x00ff00ff, 0x0000ffff, 0xffff00ff, 0xff00ffff, 0x00ffffff, 0x000000ff};
@@ -744,6 +746,7 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
 // waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows()
 {
+    CRenderZone zone("CShadows::RenderStoredShadows");
     CVector ShadowPos;
     CColPoint TestColPoint;
     uint8 lightingMult;
@@ -894,6 +897,7 @@ void CShadows::RenderStoredShadows()
 
 void CShadows::RenderStaticShadows()
 {
+    CRenderZone zone("CShadows::RenderStaticShadows");
     RenderBuffer::ClearRenderBuffer();
 
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
@@ -1668,6 +1672,7 @@ void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float 
 
 void CShadows::UpdateStaticShadows()
 {
+    CRenderZone zone("CShadows::UpdateStaticShadows");
     for (int32 C = 0; C < MAX_STATIC_SHADOWS; C++)
     {
         if (aStaticShadows[C].pFirstBunch && !aStaticShadows[C].UpdatedThisFrame &&
@@ -1681,6 +1686,7 @@ void CShadows::UpdateStaticShadows()
 
 void CShadows::UpdatePermanentShadows()
 {
+    ZoneScopedN("CShadows::UpdatePermanentShadows");
     for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
     {
         if (aPermanentShadows[C].Type != SHAD_TYPE_NONE)
@@ -1855,6 +1861,7 @@ void CShadows::CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX,
 
 void CShadows::RenderExtraPlayerShadows()
 {
+    ZoneScopedN("CShadows::RenderExtraPlayerShadows");
     // ray traced lights cast the car's real shadow
     if (CTimeCycle::GetLightShadowStrength() == 0 || AreRtLightsEnabled())
         return;

@@ -7,6 +7,8 @@
 #include "../Vehicles/handlingMgr.h"
 #include "Sprite.h"
 #include "color.h"
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 
 CActiveSkidmark CSkidmarks::aSkidmarks[NUM_SKIDMARKS];
@@ -63,6 +65,7 @@ void CSkidmarks::Clear()
 
 void CSkidmarks::Update()
 {
+    ZoneScopedN("CSkidmarks::Update");
     for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
         CActiveSkidmark* pSkidmark = &aSkidmarks[C];
@@ -106,6 +109,7 @@ void CSkidmarks::Update()
 // the cases are bloody, muddy, sandy, default; the alpha is stored back into the int16 Brightness before packing
 void CSkidmarks::Render()
 {
+    CRenderZone zone("CSkidmarks::Render");
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);

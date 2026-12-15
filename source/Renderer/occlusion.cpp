@@ -12,6 +12,8 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../skeleton/skeleton.h"
 #include "Draw.h"
+#include "RenderZone.h"
+#include <tracy/Tracy.hpp>
 
 typedef CVector COccVector;
 
@@ -598,6 +600,7 @@ bool CEntity::IsEntityOccluded()
 
 void COcclusion::ProcessBeforeRendering()
 {
+    ZoneScopedN("COcclusion::ProcessBeforeRendering");
     int32 ActiveOccluder, HideBehindOccluder, C;
     int16 ListWalkThrough, PreviousListWalkThrough;
 
@@ -773,6 +776,7 @@ bool COcclusion::IsDepthCullingOn()
 
 void COcclusion::SetupDepthCulling()
 {
+    ZoneScopedN("COcclusion::SetupDepthCulling");
 #ifdef RW_VULKAN
     s_pDepth = NULL;
     if (!IsDepthCullingOn() || TheCamera.m_bMirrorActive)
@@ -797,6 +801,7 @@ void COcclusion::SetupDepthCulling()
 
 void COcclusion::CaptureDepth()
 {
+    CRenderZone zone("COcclusion::CaptureDepth");
 #ifdef RW_VULKAN
     uint32 now = CTimer::GetTimeInMilliseconds();
     if (!IsDepthCullingOn() || (now - s_nLastCapture < DEPTH_CULL_CAPTURE_INTERVAL && now >= s_nLastCapture))

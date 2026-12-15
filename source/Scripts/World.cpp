@@ -36,6 +36,7 @@
 #include "SearchLights.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // on until the server turns it off
 bool CScriptWorld::ms_bStuntBonusEnabled = true;
@@ -560,6 +561,7 @@ void CScriptWorld::InitInitil2()
 
 void CScriptWorld::Process()
 {
+    ZoneScopedN("CScriptWorld::Process");
     ProcessStatReset();
     ProcessStuntBonus();
 }

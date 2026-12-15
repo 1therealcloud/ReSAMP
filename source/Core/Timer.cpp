@@ -3,6 +3,7 @@
 #include "../Maths/Maths.h"
 #include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
+#include <tracy/Tracy.hpp>
 
 struct TimerDefinition
 {
@@ -104,6 +105,7 @@ void CTimer::Shutdown()
 
 void CTimer::Update()
 {
+    ZoneScopedN("CTimer::Update");
     if (!timerDef.GetTime)
         return;
 

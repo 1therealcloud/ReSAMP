@@ -29,6 +29,7 @@
 #include "../FrontEnd/Frontend.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // a binary IPL's header has 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's read field by field
 static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
@@ -647,6 +648,7 @@ void CIplStore::SetIplsRequired(const CVector& posn, int32 areaCode)
 
 void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
 {
+    ZoneScopedN("CIplStore::LoadIpls");
     if (CStreaming::IsStreamingDisabled())
         return;
 
@@ -696,6 +698,7 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
 
 void CIplStore::EnsureIplsAreInMemory(const CVector& posn)
 {
+    ZoneScopedN("CIplStore::EnsureIplsAreInMemory");
     if (CStreaming::IsStreamingDisabled())
         return;
 

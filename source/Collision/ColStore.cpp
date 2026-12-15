@@ -22,6 +22,7 @@
 
 #include <new>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // strncasecmp under its old crt name (General.h has strcasecmp)
 #if defined(_MSC_VER)
@@ -248,6 +249,7 @@ void CColStore::SetCollisionRequired(const CVector& posn, int32 areaCode)
 
 void CColStore::LoadCollision(CVector posn, bool bLoadScene)
 {
+    ZoneScopedN("CColStore::LoadCollision");
     if (CStreaming::IsStreamingDisabled())
         return;
 
@@ -292,6 +294,7 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
 
 void CColStore::EnsureCollisionIsInMemory(const CVector& posn)
 {
+    ZoneScopedN("CColStore::EnsureCollisionIsInMemory");
     if (CStreaming::IsStreamingDisabled())
         return;
 

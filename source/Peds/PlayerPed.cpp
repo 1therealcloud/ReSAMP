@@ -46,6 +46,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PedParachute.h"
+#include <tracy/Tracy.hpp>
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
 
@@ -231,6 +232,7 @@ bool CPlayerPed::CanPlayerStartMission()
 
 void CPlayerPed::ProcessControl()
 {
+    ZoneScopedN("CPlayerPed::ProcessControl");
     // sa-mp: swap in a remote player's synced pad/aim for this call
     struct NetControlScope
     {

@@ -8,6 +8,7 @@
 #include "PtrList.h"
 
 #include <vector>
+#include <tracy/Tracy.hpp>
 
 // cells of 4 metres, an entity is in every cell its bound sphere's square overlaps. Cells share buckets by a hash, a
 // bucket only gives candidates and each is checked against the list it has to be in
@@ -146,6 +147,7 @@ static void EndGrid(CGrid& grid)
 
 void CCollisionGrid::Begin()
 {
+    ZoneScopedN("CCollisionGrid::Begin");
     BeginGrid(gPedGrid);
     BeginGrid(gVehicleGrid);
     ms_bActive = true;
@@ -153,6 +155,7 @@ void CCollisionGrid::Begin()
 
 void CCollisionGrid::End()
 {
+    ZoneScopedN("CCollisionGrid::End");
     EndGrid(gPedGrid);
     EndGrid(gVehicleGrid);
     gaNoCollisionPhysicals.clear();

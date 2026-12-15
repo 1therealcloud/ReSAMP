@@ -13,6 +13,7 @@
 #include "zones.h"
 
 #include <stddef.h>
+#include <tracy/Tracy.hpp>
 
 CPlaceName CUserDisplay::PlaceName;
 CCurrentVehicle CUserDisplay::CurrentVehicle;
@@ -137,6 +138,7 @@ void CCurrentVehicle::Process()
 
 void CUserDisplay::Process()
 {
+    ZoneScopedN("CUserDisplay::Process");
     PlaceName.Process();
     CurrentVehicle.Process();
 }

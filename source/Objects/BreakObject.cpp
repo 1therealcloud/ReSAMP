@@ -19,6 +19,8 @@
 #include "ObjectData.h"
 
 #include <math.h>
+#include <tracy/Tracy.hpp>
+#include "../Renderer/RenderZone.h"
 
 // BreakInfo_t as a breakable geometry's plugin data stores it
 typedef struct
@@ -722,6 +724,7 @@ void BreakManager_c::Exit() {}
 
 void BreakManager_c::Update(float timeStep)
 {
+    ZoneScopedN("BreakManager_c::Update");
     for (int32 i = 0; i < MAX_BREAK_OBJECTS; i++)
     {
         if (m_breakObjects[i].m_active)
@@ -733,6 +736,7 @@ void BreakManager_c::Update(float timeStep)
 
 void BreakManager_c::Render(bool renderAlphas)
 {
+    CRenderZone zone("BreakManager_c::Render");
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);

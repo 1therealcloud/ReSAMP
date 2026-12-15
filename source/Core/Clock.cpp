@@ -4,6 +4,7 @@
 #include "Camera.h"
 #include "Stats.h"
 #include "Timer.h"
+#include <tracy/Tracy.hpp>
 
 uint8 CClock::daysInMonth[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 uint32 CClock::ms_nMillisecondsPerGameMinute;
@@ -87,6 +88,7 @@ bool CClock::GetIsTimeInRange(uint8 nStartHour, uint8 nEndHour)
 
 void CClock::Update()
 {
+    ZoneScopedN("CClock::Update");
     if ((int32)(CTimer::GetTimeInMilliseconds() - ms_nLastClockTick) > (int32)ms_nMillisecondsPerGameMinute)
     {
         ms_nGameClockMinutes++;

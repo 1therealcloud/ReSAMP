@@ -49,6 +49,7 @@
 #include "World.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 static CVector NullVec(0.0f, 0.0f, 0.0f);
 
@@ -517,6 +518,7 @@ void CPlayerPedData::DeAllocateData()
 // down, and swimming when walk left/right or accelerate is held
 void CPlayerInfo::Process(int32 PlayerNumber)
 {
+    ZoneScopedN("CPlayerInfo::Process");
     CPad* pPad;
     float MinX, MinY, MaxX, MaxY;
     int32 nLeft, nTop, nRight, nBottom;

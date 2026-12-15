@@ -10,6 +10,7 @@
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 int32 NumExtraDirLightsInWorld;
 rw::Light* pExtraDirectionals[6];
@@ -24,6 +25,7 @@ static rw::RGBAf DirectionalLightColour;
 
 void SetLightsWithTimeOfDayColour(rw::World* world)
 {
+    ZoneScopedN("SetLightsWithTimeOfDayColour");
     rw::Matrix Matrix;
     CVector OtherVec1, OtherVec2;
 

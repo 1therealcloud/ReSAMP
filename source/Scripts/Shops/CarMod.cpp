@@ -39,6 +39,7 @@
 #include "../ScriptDraw.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // is_button_pressed's buttons
 #define CARMOD_BUTTON_TRIANGLE 15
@@ -488,6 +489,7 @@ void CCarMod::CommitEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, 
 
 void CCarMod::Update()
 {
+    ZoneScopedN("CCarMod::Update");
     if (pCarMod && !pCarMod->Process())
     {
         delete pCarMod;

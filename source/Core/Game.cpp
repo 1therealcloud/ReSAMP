@@ -129,6 +129,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
+#include <tracy/Tracy.hpp>
 
 int32 CGame::currArea = 0;
 int32 gameTxdSlot;
@@ -206,6 +207,7 @@ bool CGame::Initialise(const char* pDatFile)
 
 void CGame::Process()
 {
+    ZoneScopedN("CGame::Process");
     CPad::UpdatePads();
 
     CStreaming::Update();

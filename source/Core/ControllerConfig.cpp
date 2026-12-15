@@ -15,6 +15,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // AllValidWinJoys (app.h) and gtaTranslateShiftKey
 
@@ -1124,6 +1125,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_State
 
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
+    ZoneScopedN("CControllerConfigManager::AffectPadFromKeyBoard");
     int ActionNumber;
     int32 KeyFromArrayZero = 0;
     int32 KeyFromArrayOne = 0;
@@ -1157,6 +1159,7 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 
 void CControllerConfigManager::AffectPadFromMouse()
 {
+    ZoneScopedN("CControllerConfigManager::AffectPadFromMouse");
     int ActionNumber;
     int32 KeyFromArrayMouse = 0;
     bool ProcessMouseDown = false;

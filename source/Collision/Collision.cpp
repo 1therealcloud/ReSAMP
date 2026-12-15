@@ -29,6 +29,7 @@
 #include "StoredCollPoly.h"
 
 #include <new>
+#include <tracy/Tracy.hpp>
 #if defined(__SSE2__) || defined(_M_X64)
 #include <emmintrin.h>
 #endif
@@ -1652,6 +1653,7 @@ static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMa
 int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, const CMatrix& matB, CColModel& colModelB, CColPoint* aColPoints, CColPoint* aLineColPoints,
                                    float* aLineRatios, bool bReturnAllCollisions)
 {
+    ZoneScopedN("CCollision::ProcessColModels");
     static CColSphere aSpheresA[MAX_COLMODEL_TEST_SPHERES];
     static CColSphere aSpheresB[MAX_COLMODEL_TEST_SPHERES];
     static CColLine aLinesA[MAX_COLMODEL_TEST_LINES];

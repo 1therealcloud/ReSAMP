@@ -11,6 +11,7 @@
 #include "Camera.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CZone CTheZones::NavigationZoneArray[MAX_NAVIGATION_ZONES];
 uint16 CTheZones::TotalNumberOfNavigationZones;
@@ -293,6 +294,7 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
 
 void CTheZones::Update()
 {
+    ZoneScopedN("CTheZones::Update");
     static uint32 CountSeconds = CTimer::GetTimeInMilliseconds() - 5000;
 
     if (CGame::currArea == AREA_MAIN_MAP)

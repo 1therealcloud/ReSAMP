@@ -1,4 +1,5 @@
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include <tracy/Tracy.hpp>
 
 inline void UpdateAtomicDNColours(rw::Atomic* pAtomic, rw::bool32 bForce)
 {
@@ -516,6 +517,7 @@ void CEntity::UpdateRpHAnim()
 
 void CEntity::UpdateAnim()
 {
+    ZoneScopedN("CEntity::UpdateAnim");
     m_nFlags.bDontUpdateHierarchy = false;
 
     if (m_pRwObject)
@@ -582,6 +584,7 @@ rw::Material* MaterialUpdateUVAnimCB(rw::Material* material, void* data)
 
 void CEntity::PreRender()
 {
+    ZoneScopedN("CEntity::PreRender");
     CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
     CAtomicModelInfo* pAtomicModel = pBaseModel->AsAtomicModelInfoPtr();
 

@@ -15,6 +15,7 @@
 #include "../skeleton/skeleton.h"
 #include "Weapon.h"
 #include "WeaponInfo.h"
+#include "../Renderer/RenderZone.h"
 
 CWeaponEffects gCrossHair[NUM_CROSSHAIRS];
 rw::Texture* gpCrossHairTex;
@@ -95,6 +96,7 @@ void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
 
 void CWeaponEffects::Render()
 {
+    CRenderZone zone("CWeaponEffects::Render");
     if (TheCamera.m_WideScreenOn)
         return;
 

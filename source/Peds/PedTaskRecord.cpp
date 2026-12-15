@@ -4,6 +4,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
+#include <tracy/Tracy.hpp>
 
 CPedScriptedTaskRecordData::CPedScriptedTaskRecordData() : m_iCommandType(-1), m_pEvent(NULL), m_pTask(NULL), m_pPed(NULL), m_iStage(VACANT_STAGE) {}
 
@@ -96,6 +97,7 @@ CPedScriptedTaskRecordData* CPedScriptedTaskRecord::GetRecordAssociatedWithEvent
 
 void CPedScriptedTaskRecord::Process()
 {
+    ZoneScopedN("CPedScriptedTaskRecord::Process");
     int i;
     for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {

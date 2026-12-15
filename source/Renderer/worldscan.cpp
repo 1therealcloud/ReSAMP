@@ -3,6 +3,7 @@
 #include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
+#include <tracy/Tracy.hpp>
 
 #define MAX_EXTRA_BLOCKS 4
 
@@ -17,6 +18,7 @@ float CalcNewDeltaVal(rw::V2d* pStartPoint, rw::V2d* pEndPoint)
 
 void CWorldScan::ScanWorld(rw::V2d* Points, int32 NumPoints, void (*HitFunc)(int32, int32))
 {
+    ZoneScopedN("CWorldScan::ScanWorld");
     bool bFrustumPointAllreadyFound[MAX_WORLDSCAN_POINTS] = {false, false, false, false, false};
     int32 C2, C3, C, NumHullPoints;
     rw::V2d HullPoints[MAX_WORLDSCAN_POINTS];

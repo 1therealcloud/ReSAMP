@@ -60,6 +60,7 @@
 #include "explosion.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 bool CWeapon::ms_bTakePhoto;
 CColModel CWeapon::ms_PelletTestCol;
@@ -108,6 +109,7 @@ void CWeapon::ShutdownWeapons()
 
 void CWeapon::UpdateWeapons()
 {
+    ZoneScopedN("CWeapon::UpdateWeapons");
     CShotInfo::Update();
     CExplosion::Update();
     CProjectileInfo::Update();

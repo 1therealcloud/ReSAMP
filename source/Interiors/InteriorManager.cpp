@@ -26,6 +26,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 InteriorManager_c g_interiorMan;
 
@@ -268,6 +269,7 @@ int32 InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* pInteriorEffect
 
 bool InteriorManager_c::Update()
 {
+    ZoneScopedN("InteriorManager_c::Update");
     if (m_freeze)
         return false;
 

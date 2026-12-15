@@ -14,6 +14,7 @@
 #include "../Peds/PlayerPed.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 WaterCreatureManager_c g_waterCreatureMan;
 
@@ -297,6 +298,7 @@ void WaterCreatureManager_c::Exit()
 
 void WaterCreatureManager_c::Update(float deltaTime)
 {
+    ZoneScopedN("WaterCreatureManager_c::Update");
     if (FindPlayerPed(0)->GetPlayerData()->m_waterCoverPerc > WATER_CREATURE_MIN_WATER_COVER)
     {
         int32 currTime = CTimer::GetTimeInMilliseconds();

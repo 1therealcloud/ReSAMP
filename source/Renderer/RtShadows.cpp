@@ -722,6 +722,7 @@ static void SetLightHaze(rw::vk::RtLight* pLights, int32 nLights, float fWeather
 
 void RtShadowsBuild()
 {
+    CRenderZone zone("RtShadowsBuild");
     rw::vk::RtLight aLights[rw::vk::RT_MAX_LIGHTS];
     int32 nLights = AreRtLightsEnabled() ? GatherLights(aLights) : 0;
     s_nSpotLights = 0;

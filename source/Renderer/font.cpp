@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "RenderZone.h"
 
 bool CFont::NewLine;
 uint8 CFont::PS2Symbol;
@@ -1137,5 +1138,6 @@ uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
 
 void RenderFontBuffer()
 {
+    CRenderZone zone("RenderFontBuffer");
     CFont::RenderFontBuffer();
 }

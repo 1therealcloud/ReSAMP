@@ -14,6 +14,7 @@
 #include <ctype.h>
 #include <string.h>
 #include <vector>
+#include "../Renderer/RenderZone.h"
 
 #define MATERIAL_TEXT_MAX_SIZE 512
 
@@ -320,6 +321,7 @@ static void RenderText(NetObjectMaterial* pMat)
 
 void ObjectMaterialsPreRender()
 {
+    CRenderZone zone("ObjectMaterialsPreRender");
     if (s_objects.empty() || !Scene.camera)
         return;
     bool bCamera = false;

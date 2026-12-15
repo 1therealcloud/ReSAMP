@@ -40,6 +40,7 @@
 #include "WaterLevel.h"
 
 #include <new>
+#include <tracy/Tracy.hpp>
 
 bool CHeli::bHeliControlsCheat = false;
 uint32 CHeli::NumberOfSearchLights;
@@ -539,6 +540,7 @@ void CHeli::InitHelis()
 // random police/news helis removed, only the per-frame search light reset is left
 void CHeli::UpdateHelis()
 {
+    ZoneScopedN("CHeli::UpdateHelis");
     NumberOfSearchLights = 0;
 }
 

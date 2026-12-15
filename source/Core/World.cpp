@@ -54,6 +54,7 @@
 #include "references.h"
 
 #include <stdio.h>
+#include <tracy/Tracy.hpp>
 
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
@@ -447,6 +448,7 @@ bool CWorld::GetIsLineOfSightClear(const CVector& vecStart, const CVector& vecEn
 bool CWorld::ProcessLineOfSight(const CVector& vecStart, const CVector& vecEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles,
                                 bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
 {
+    ZoneScopedN("CWorld::ProcessLineOfSight");
     AdvanceCurrentScanCode();
 
     ms_iProcessLineNumCrossings = 0;
@@ -1243,6 +1245,7 @@ static void ProcessEntityControl(CEntity* pEntity)
 
 void CWorld::Process()
 {
+    ZoneScopedN("CWorld::Process");
     CPtrNode* pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     CEntity* pEntity;
     CObject* pObj;
@@ -1475,6 +1478,7 @@ void CWorld::Process()
 
 void CWorld::ProcessAttachedEntities()
 {
+    ZoneScopedN("CWorld::ProcessAttachedEntities");
     CVehiclePool& VehPool = CPools::GetVehiclePool();
     CVehicle* pVehicle;
     int32 i = VehPool.GetSize();
@@ -1514,6 +1518,7 @@ void CWorld::ProcessAttachedEntities()
 
 void CWorld::ProcessPedsAfterPreRender()
 {
+    ZoneScopedN("CWorld::ProcessPedsAfterPreRender");
     if (CTimer::bSkipProcessThisFrame)
         return;
 
@@ -2791,6 +2796,7 @@ void CWorld::ManageAllObjectsAndDummies()
 
 void CWorld::ManageObjectsAndDummies()
 {
+    ZoneScopedN("CWorld::ManageObjectsAndDummies");
     CVector vecCentre;
     CDummyPool& pDummyPool = CPools::GetDummyPool();
     CObjectPool& pObjPool = CPools::GetObjectPool();

@@ -21,6 +21,8 @@
 #include "Pools.h"
 #include "Timer.h"
 #include "World.h"
+#include <tracy/Tracy.hpp>
+#include "../Renderer/RenderZone.h"
 
 CRope CRopes::aRopes[MAX_ROPES];
 int32 CRopes::PlayerControlsCrane;
@@ -253,6 +255,7 @@ void CRope::Render()
 
 void CRopes::Render()
 {
+    CRenderZone zone("CRopes::Render");
     int32 C;
     for (C = 0; C < MAX_ROPES; C++)
     {
@@ -753,6 +756,7 @@ void CRope::Update()
 
 void CRopes::Update()
 {
+    ZoneScopedN("CRopes::Update");
     int32 C;
     for (C = 0; C < MAX_ROPES; C++)
     {

@@ -6,6 +6,7 @@
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 bool CCullZones::bMilitaryZonesDisabled;
 int32 CCullZones::NumAttributeZones;
@@ -79,6 +80,7 @@ int32 CCullZones::FindAttributesForCoors(CVector TestCoors)
 
 int32 CCullZones::FindTunnelAttributesForCoors(CVector TestCoors)
 {
+    ZoneScopedN("CCullZones::FindTunnelAttributesForCoors");
     int32 Zone;
     int32 Flags = 0;
 
@@ -201,6 +203,7 @@ bool CCullZones::DoExtraAirResistanceForPlayer()
 
 void CCullZones::Update()
 {
+    ZoneScopedN("CCullZones::Update");
     CVector TestCoors;
 
     switch (CTimer::m_FrameCounter & 7)

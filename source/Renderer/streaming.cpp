@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 inline void CStreaming::RequestTxd(int32 index, int32 flags)
 {
     RequestModel(index + RESOURCE_ID_TXD, flags);
@@ -280,6 +281,7 @@ void CStreaming::ReInit()
 
 void CStreaming::Update()
 {
+    ZoneScopedN("CStreaming::Update");
     if (TIMER_PAUSED)
         return;
 
@@ -320,6 +322,7 @@ void CStreaming::Update()
 
 void CStreaming::PurgeRequestList()
 {
+    ZoneScopedN("CStreaming::PurgeRequestList");
     CStreamingInfo* pToDelete;
     CStreamingInfo* pPrev;
     int32 index;
@@ -382,6 +385,7 @@ void CStreaming::RetryLoadFile(int32 ch)
 
 void CStreaming::AddModelsToRequestList(const CVector& posn, uint32 reqFlag)
 {
+    ZoneScopedN("CStreaming::AddModelsToRequestList");
     float MinX, MinY, MaxX, MaxY;
     int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY, nDistX, nDistY;
     int32 LoopX, LoopY;
@@ -511,6 +515,7 @@ void CStreaming::ProcessEntitiesInSectorList(CPtrList& list, uint32 reqFlag)
 
 void CStreaming::AddLodsToRequestList(const CVector& posn, uint32 reqFlag)
 {
+    ZoneScopedN("CStreaming::AddLodsToRequestList");
     float MinX, MinY, MaxX, MaxY;
     int32 nLeft, nBottom, nRight, nTop;
     int32 LoopX, LoopY;
@@ -1258,6 +1263,7 @@ void CStreaming::RequestModelStream(int32 ch)
 
 void CStreaming::LoadRequestedModels()
 {
+    ZoneScopedN("CStreaming::LoadRequestedModels");
     static int32 currentChannel;
 
     if (ms_bLoadingBigModel)
@@ -1562,6 +1568,7 @@ CLink<CEntity*>* CStreaming::AddEntity(CEntity* pEntity)
 
 void CStreaming::StartRenderEntities()
 {
+    ZoneScopedN("CStreaming::StartRenderEntities");
     pCurrentRenderLink = ms_rwObjectInstances.GetFirst();
 }
 
@@ -2229,6 +2236,7 @@ void CStreaming::LoadInitialWeapons()
 
 void CStreaming::StreamVehiclesAndPeds()
 {
+    ZoneScopedN("CStreaming::StreamVehiclesAndPeds");
     // unused
     static int32 modelQualityClass;
 

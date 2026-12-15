@@ -25,6 +25,7 @@
 #include "Sprite.h"
 #include "color.h"
 #include "sprite2d.h"
+#include "RenderZone.h"
 
 
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
@@ -560,6 +561,7 @@ void ShutdownStencilShadows()
    darkening rectangle over the screen wherever the count isn't zero */
 bool RenderStencilShadows()
 {
+    CRenderZone zone("RenderStencilShadows");
     if (!AreStencilShadowsEnabled() || AreRtShadowsEnabled())
         return false;
 

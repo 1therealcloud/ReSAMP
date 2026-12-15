@@ -16,6 +16,7 @@
 #include "Timer.h"
 #include "controllerconfig.h"
 #include "player.h"
+#include <tracy/Tracy.hpp>
 
 #define MAX_PADS 2
 
@@ -199,6 +200,7 @@ bool gbPadMousePointersDisabled;
 
 void CPad::UpdateMouse()
 {
+    ZoneScopedN("CPad::UpdateMouse");
     if (!IsForeground())
         return;
 
@@ -1561,6 +1563,7 @@ void CPad::ClearMouseHistory()
 
 void CPad::Update(int16 PadNum)
 {
+    ZoneScopedN("CPad::Update");
     OldState = NewState;
     NewState = ReconcileTwoControllersInput(PCTempKeyState, PCTempJoyState);
     NewState = ReconcileTwoControllersInput(PCTempMouseState, NewState);
@@ -1606,6 +1609,7 @@ void CPad::Initialise()
 
 void CPad::UpdatePads()
 {
+    ZoneScopedN("CPad::UpdatePads");
     Pads[0].UpdateMouse();
     CapturePad(0);
 

@@ -20,6 +20,8 @@
 #include "Sprite.h"
 #include "pointlights.h"
 #include "weather.h"
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 // nothing reads it
 uint8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x00, 0x09, 0x1f, 0x12, 0x00,
@@ -56,12 +58,14 @@ void CMovingThings::Shutdown()
 
 void CMovingThings::Update()
 {
+    ZoneScopedN("CMovingThings::Update");
     CPlaneTrails::Update();
     CEscalators::Update();
 }
 
 void CMovingThings::Render_BeforeClouds()
 {
+    CRenderZone zone("CMovingThings::Render_BeforeClouds");
     CPlaneTrails::Render();
 }
 

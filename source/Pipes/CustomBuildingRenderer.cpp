@@ -3,6 +3,7 @@
 #include "../Core/Clock.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "MBR/CustomBuildingPipeline.h"
+#include <tracy/Tracy.hpp>
 
 CCustomBuildingRenderer::CCustomBuildingRenderer() {}
 
@@ -79,6 +80,7 @@ void CCustomBuildingRenderer::UpdateDayNightBalanceParam()
 
 void CCustomBuildingRenderer::Update()
 {
+    ZoneScopedN("CCustomBuildingRenderer::Update");
     UpdateDayNightBalanceParam();
     UpdateDNWorkingIndex(0);
 }

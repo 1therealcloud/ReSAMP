@@ -970,6 +970,7 @@ bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane)
 
 void CWaterLevel::PreRenderWater()
 {
+    ZoneScopedN("CWaterLevel::PreRenderWater");
     if (!CGame::CanSeeWaterFromCurrArea())
         return;
 
@@ -2714,6 +2715,7 @@ void CWaterLevel::SetUpWaterFog(int32 minX, int32 minY, int32 maxX, int32 maxY)
 
 void CWaterLevel::RenderWaterFog()
 {
+    CRenderZone zone("CWaterLevel::RenderWaterFog");
     if (!m_bWaterFog || !m_bWaterFogScript)
         return;
 

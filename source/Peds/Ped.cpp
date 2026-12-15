@@ -77,6 +77,7 @@
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
 #include "pedplacement.h"
+#include <tracy/Tracy.hpp>
 
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 
@@ -1212,6 +1213,7 @@ void CPed::ProcessBuoyancy()
 
 void CPed::ProcessControl()
 {
+    ZoneScopedN("CPed::ProcessControl");
     m_PedAudioEntity.Service();
 
     if (IsPlayer())
@@ -2800,6 +2802,7 @@ void CPed::ShoulderBoneRotation(rw::Clump* pClump)
 
 void CPed::PreRender()
 {
+    ZoneScopedN("CPed::PreRender");
     if (!DoesRenderAndPreRenderThroughVehicle())
         PreRenderAfterTest();
 }

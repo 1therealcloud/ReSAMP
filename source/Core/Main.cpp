@@ -84,6 +84,7 @@
 #include "../RwStuff/RwCam.h"
 #include "../app/app.h"
 #include "../skeleton/event.h"
+#include "../Renderer/RenderZone.h"
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
@@ -154,6 +155,7 @@ static bool IsSkyDrawnLast()
 
 bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
 {
+    CRenderZone zone("DoRWStuffStartOfFrame_Horizon");
     float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
 
     CDraw::CalculateAspectRatio();
@@ -190,6 +192,7 @@ const FrameTimings& GetFrameTimings()
 
 void DoRWStuffEndOfFrame()
 {
+    ZoneScopedN("DoRWStuffEndOfFrame");
     FlushObrsPrintfs();
 
     Scene.camera->endUpdate();
@@ -279,6 +282,7 @@ static const int32 DUAL_PASS_ALPHA_REF = 128;
 
 static void RenderSky()
 {
+    CRenderZone zone("RenderSky");
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
@@ -322,6 +326,7 @@ static void RenderSkyBehindWorld()
 
 void RenderScene()
 {
+    CRenderZone zone("RenderScene");
     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
     // the main camera's, the mirror's has none
     const bool bSkyLast = !CMirrors::bRenderingReflection && IsSkyDrawnLast();
@@ -433,6 +438,7 @@ void RenderScene()
 
 void RenderEffects()
 {
+    CRenderZone zone("RenderEffects");
     CBirds::Render();
 
     CSkidmarks::Render();
@@ -486,6 +492,7 @@ void RenderEffects()
 
 void Render2dStuff()
 {
+    CRenderZone zone("Render2dStuff");
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
@@ -546,12 +553,14 @@ void Render2dStuff()
 
 void drawMenu()
 {
+    CRenderZone zone("drawMenu");
     if (FrontEndMenuManager.m_field5c)
         FrontEndMenuManager.DrawFrontEnd();
 }
 
 void Render2dStuffAfterFade()
 {
+    CRenderZone zone("Render2dStuffAfterFade");
     CHud::DrawAfterFade();
 
     // suppress the single-player brief-message window, big mission messages remain
@@ -608,6 +617,7 @@ void DoFade()
 
 void Idle(void* param)
 {
+    ZoneScopedN("Idle");
     // no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
 
     uint64 frameStart = SDL_GetTicksNS();

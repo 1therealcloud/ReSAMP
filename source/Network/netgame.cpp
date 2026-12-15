@@ -64,6 +64,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CNetGame* pNetGame = nullptr;
 
@@ -325,6 +326,7 @@ void CNetGame::Process()
 
 void CNetGame::ProcessGameStuff()
 {
+    ZoneScopedN("CNetGame::ProcessGameStuff");
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)
     {
@@ -371,6 +373,7 @@ void CNetGame::ApplyHeldWorldTime()
 
 void CNetGame::UpdateNetwork()
 {
+    ZoneScopedN("CNetGame::UpdateNetwork");
     if (!m_pRakClient)
         return;
     Packet* p;
@@ -1254,6 +1257,7 @@ void NetGameStartup()
 
 void NetGameProcess()
 {
+    ZoneScopedN("NetGameProcess");
     if (!bNetStartupDone)
         NetGameStartup();
     if (pNetGame)
@@ -1266,6 +1270,7 @@ void NetGameProcess()
 // the attached objects on the bones as they're rendered
 void NetGameProcessPedsAfterPreRender()
 {
+    ZoneScopedN("NetGameProcessPedsAfterPreRender");
     if (!pNetGame)
         return;
     ProcessPedPoses();
@@ -1300,6 +1305,7 @@ static void NetProcessMapClick()
 // sa-mp's Present hook, every frame, the menu's too
 void NetGameProcessFrame()
 {
+    ZoneScopedN("NetGameProcessFrame");
     NetProcessMapClick();
     // sa-mp's stream thread mutes it in the menu, which the network's step doesn't run in
     if (pNetGame)

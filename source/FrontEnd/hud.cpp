@@ -46,6 +46,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../Renderer/RenderZone.h"
+#include <tracy/Tracy.hpp>
 
 CSprite2d CHud::Sprites[HUD_END];
 int16 OddJob2On;
@@ -363,6 +365,7 @@ void CHud::DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha)
 
 void CHud::DrawRadar()
 {
+    ZoneScopedN("CHud::DrawRadar");
     if (CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
         return;
 
@@ -588,6 +591,7 @@ void CHud::DrawAreaName()
 
 void CHud::DrawVehicleName()
 {
+    ZoneScopedN("CHud::DrawVehicleName");
     float VehicleNameTextAlpha;
 
     if (m_pVehicleName == NULL)
@@ -700,6 +704,7 @@ void CHud::DrawVehicleName()
 
 void CHud::DrawSubtitles()
 {
+    ZoneScopedN("CHud::DrawSubtitles");
     if (m_Message[0] && !m_BigMessage[BIG_MESSAGE_WASTED][0])
     {
         if (m_VehicleState != ZONE_OFF)
@@ -859,6 +864,7 @@ void CHud::DrawBustedWastedMessage()
 
 void CHud::Draw()
 {
+    CRenderZone zone("CHud::Draw");
     if (CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33)
         return;
 
@@ -1089,6 +1095,7 @@ void CHud::DrawMissionTitle()
 
 void CHud::DrawAfterFade()
 {
+    CRenderZone zone("CHud::DrawAfterFade");
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
@@ -1141,6 +1148,7 @@ void CHud::DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha)
 
 void CHud::DrawWanted()
 {
+    ZoneScopedN("CHud::DrawWanted");
     // the stars are hidden for the frame the wanted level changes in
     static bool wait_frame;
     float alpha;
@@ -1327,6 +1335,7 @@ float CHud::DrawFadeState(DRAW_FADE_STATE flag, rw::bool32 change)
 
 void CHud::DrawCrossHairs()
 {
+    ZoneScopedN("CHud::DrawCrossHairs");
     CPlayerPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
 
     bool bOrig1stPersonMode = false;
@@ -1475,6 +1484,7 @@ void CHud::DrawCrossHairs()
 
 void CHud::DrawPlayerInfo()
 {
+    ZoneScopedN("CHud::DrawPlayerInfo");
     CPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
     float alpha;
 

@@ -5,6 +5,7 @@
 #include "../Objects/Object.h"
 #include "../Renderer/RtShadows.h"
 #include "../Vehicles/Heli.h"
+#include <tracy/Tracy.hpp>
 
 // the cones' ids for CHeli::SearchLightCone, after the helis' ones
 #define SEARCHLIGHT_FIRST_CONE_ID 534
@@ -77,6 +78,7 @@ static void AimAt(CObject* pObj, float fRotX, float fRotZ, const CVector& vecTra
 
 void CSearchLights::Process()
 {
+    ZoneScopedN("CSearchLights::Process");
     for (int32 i = 0; i < NUM_SEARCHLIGHTS; i++)
     {
         CSearchLight& light = ms_aLights[i];

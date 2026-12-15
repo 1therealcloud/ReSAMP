@@ -62,6 +62,7 @@
 #include "Planes.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
@@ -2386,6 +2387,7 @@ void CAutomobile::ProcessBuoyancy()
 
 void CAutomobile::ProcessControl()
 {
+    ZoneScopedN("CAutomobile::ProcessControl");
     bool forceExplode = false;
     static float fThrust;
     float fDriveForce = 0.0f;
@@ -3863,6 +3865,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 
 void CAutomobile::PreRender()
 {
+    ZoneScopedN("CAutomobile::PreRender");
     CVector SirenCoors, SirenCoorsL, SirenCoorsR;
     uint8 SirenNum, SirenState;
     uint8 Red1, Green1, Blue1, Red2, Green2, Blue2;

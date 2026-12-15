@@ -30,6 +30,8 @@
 #include "Sprite.h"
 #include "pointlights.h"
 #include "weather.h"
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 
 // ray traced lights: how far round it a light with only a pool on the ground lights, by the pool's size
@@ -192,6 +194,7 @@ void CRegisteredCorona::Update()
 
 void CCoronas::Update()
 {
+    ZoneScopedN("CCoronas::Update");
     int32 Index;
     static int32 LastCamLook = 0;
     int32 CamLook;
@@ -224,6 +227,7 @@ void CCoronas::Update()
 
 void CCoronas::Render()
 {
+    CRenderZone zone("CCoronas::Render");
     int16 Index, Intensity16;
     rw::V3d ShinyDudeScreen;
     float ScaleX, ScaleY;
@@ -427,6 +431,7 @@ void CCoronas::Render()
 
 void CCoronas::RenderReflections()
 {
+    CRenderZone zone("CCoronas::RenderReflections");
     int16 ReflBrightness;
     rw::V3d ShinyDudeScreenR;
     float ScaleRX, ScaleRY;
@@ -562,6 +567,7 @@ float FadeVectorLocation(CVector Location, float Range)
 
 void CCoronas::RenderSunReflection()
 {
+    CRenderZone zone("CCoronas::RenderSunReflection");
     if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > -0.05f)
     {
         CVector CamFront, CamRight;
@@ -818,6 +824,7 @@ void CCoronas::UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range,
 
 void CCoronas::DoSunAndMoon()
 {
+    ZoneScopedN("CCoronas::DoSunAndMoon");
     float ScaleX, ScaleY;
     rw::V3d DudeOnScreen;
 

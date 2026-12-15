@@ -19,6 +19,7 @@
 #include "color.h"
 
 #include <stdlib.h>
+#include <tracy/Tracy.hpp>
 
 CRealTimeShadowManager g_realTimeShadowMan;
 
@@ -1002,6 +1003,7 @@ void CRealTimeShadowManager::Exit()
 
 void CRealTimeShadowManager::Update()
 {
+    ZoneScopedN("CRealTimeShadowManager::Update");
     if (m_initialised && m_needReinit)
     {
         ReInit();

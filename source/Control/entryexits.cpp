@@ -46,6 +46,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 CEntryExit* CEntryExit::ms_spawnPoint;
 CEntity* CEntryExit::ms_pDoor;
@@ -98,6 +99,7 @@ void CEntryExitManager::Shutdown()
 
 void CEntryExitManager::Update()
 {
+    ZoneScopedN("CEntryExitManager::Update");
     bool bDisabled = CPad::GetPad(0)->IsDisabled() || ms_bDisabled;
 
     if (ms_exitEnterState == EE_DOING_NOTHING)

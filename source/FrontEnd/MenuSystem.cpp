@@ -16,6 +16,7 @@
 #include "hud_colour.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 int8 CMenuSystem::CurrentMenuInUse;
 bool CMenuSystem::MenuInUse[MAX_NUM_MENUS];
@@ -120,6 +121,7 @@ void CMenuSystem::SwitchOffMenu(uint8 id)
 
 void CMenuSystem::Process(int8 menu_num)
 {
+    ZoneScopedN("CMenuSystem::Process");
     if (menu_num == MENU_NONE)
     {
         for (uint8 count = 0; count < MAX_NUM_MENUS; count++)

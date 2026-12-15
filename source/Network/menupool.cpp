@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CMenuPool::CMenuPool()
 {
@@ -179,6 +180,7 @@ void CMenuPool::HideMenu(uint8 byteMenuID)
 // as sa-mp's CMenuPool::Process on the raw pad: cross picks the row, triangle quits, the menu goes a frame later
 void CMenuPool::Process()
 {
+    ZoneScopedN("CMenuPool::Process");
     if (m_byteCurrentMenu == MAX_MENUS)
         return;
     NetMenu* pMenu = GetAt(m_byteCurrentMenu);

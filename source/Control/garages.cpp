@@ -48,6 +48,7 @@
 #include "gamelogic.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CGarage CGarages::aGarages[MAX_NUM_GARAGES];
 uint32 CGarages::NumGarages;
@@ -99,6 +100,7 @@ void CGarages::Init_AfterRestart()
 
 void CGarages::Update()
 {
+    ZoneScopedN("CGarages::Update");
     int32 Index;
     static uint32 GarageToBeTidied = 0;
 

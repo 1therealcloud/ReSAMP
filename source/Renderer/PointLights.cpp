@@ -11,6 +11,7 @@
 #include "Sprite.h"
 #include "clouds.h"
 #include "weather.h"
+#include "RenderZone.h"
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
@@ -163,6 +164,7 @@ void CPointLights::RemoveLightsAffectingObject()
 
 void CPointLights::RenderFogEffect()
 {
+    CRenderZone zone("CPointLights::RenderFogEffect");
     CVector EndPoint, ScreenCoors;
     float MinX, MaxX, MinY, MaxY;
     float RelX, RelY, RelZ, Dot, I, Dist;

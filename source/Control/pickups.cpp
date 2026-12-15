@@ -48,6 +48,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 typedef struct
 {
@@ -120,6 +121,7 @@ void CPickups::ReInit()
 
 void CPickups::Update()
 {
+    ZoneScopedN("CPickups::Update");
     int32 Batch, Index;
 
     Batch = CTimer::m_FrameCounter % 32;

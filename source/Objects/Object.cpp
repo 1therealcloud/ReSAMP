@@ -48,6 +48,7 @@
 #include "BreakObject.h"
 #include "DummyObject.h"
 #include "ObjectData.h"
+#include <tracy/Tracy.hpp>
 
 typedef const float TweakFloat;
 
@@ -338,6 +339,7 @@ void CObject::SetRelatedDummy(CDummyObject* pDummy)
 
 void CObject::ProcessControl()
 {
+    ZoneScopedN("CObject::ProcessControl");
     bool bIsAnimated = false;
 
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
@@ -495,6 +497,7 @@ void CObject::ProcessControl()
 
 void CObject::ProcessControlLogic()
 {
+    ZoneScopedN("CObject::ProcessControlLogic");
     if (GetModelIndex() == MI_TRAINCROSSING || GetModelIndex() == miTraincross1)
         ProcessTrainCrossingBehaviour();
 
@@ -579,6 +582,7 @@ void CObject::GetLightingFromCollisionBelow()
 
 void CObject::PreRender()
 {
+    ZoneScopedN("CObject::PreRender");
     if (m_nObjectFlags.bCalculateLighting)
         GetLightingFromCollisionBelow();
 

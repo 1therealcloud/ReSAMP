@@ -31,6 +31,7 @@
 
 #include <float.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CFireManager gFireManager;
 
@@ -400,6 +401,7 @@ int32 CFireManager::GetNumFiresInRange(CVector* pos, float range)
 
 void CCreepingFire::Update()
 {
+    ZoneScopedN("CCreepingFire::Update");
     int32 X, Y;
 
     // a cell per 30 Hz tick, so the grid recovers at any frame rate as at 30 fps
@@ -663,6 +665,7 @@ void CFire::ProcessFire()
 
 void CFireManager::Update()
 {
+    ZoneScopedN("CFireManager::Update");
     for (int32 i = 0; i < MAX_NUM_FIRES; i++)
     {
         if (m_Fires[i].m_bActive)

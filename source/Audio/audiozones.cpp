@@ -5,6 +5,7 @@
 #include <string.h>
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
+#include <tracy/Tracy.hpp>
 
 CAudioSphere CAudioZones::m_aSpheres[3];
 CAudioBox CAudioZones::m_aBoxes[158];
@@ -27,6 +28,7 @@ void CAudioZones::Init()
 
 void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
 {
+    ZoneScopedN("CAudioZones::Update");
     if (!bForceUpdate && (CTimer::m_FrameCounter & 15) != 6 && (TestCoors - LastUpdateCoors).Magnitude() < 20.0f)
         return;
 

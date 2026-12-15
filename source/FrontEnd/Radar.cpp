@@ -36,6 +36,7 @@
 #include "hud_colour.h"
 
 #include <stdio.h>
+#include <tracy/Tracy.hpp>
 
 uint16 CRadar::MapLegendCounter;
 // slots in the txd store
@@ -1414,6 +1415,7 @@ void CRadar::SetMapCentreToPlayerCoords()
 
 void CRadar::Draw3dMarkers()
 {
+    ZoneScopedN("CRadar::Draw3dMarkers");
     CEntity* pEntity;
     int32 ActualPickupIndex;
 

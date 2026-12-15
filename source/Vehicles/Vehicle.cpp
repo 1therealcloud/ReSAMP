@@ -78,6 +78,7 @@
 #include "train.h"
 
 #include <new>
+#include <tracy/Tracy.hpp>
 
 static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;
@@ -531,6 +532,7 @@ void CVehicle::CalculateLightingFromCollision()
 
 void CVehicle::PreRender()
 {
+    ZoneScopedN("CVehicle::PreRender");
     if (m_baseVehicleType != VEHICLE_TYPE_TRAIN)
         CalculateLightingFromCollision();
 

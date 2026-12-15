@@ -41,6 +41,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 // the globals set at startup (their static initialisers)
 float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
@@ -279,6 +281,7 @@ void CPostEffects::Initialise()
 
 void CPostEffects::Update()
 {
+    ZoneScopedN("CPostEffects::Update");
     m_bRainEnable = CWeather::Rain > 0.0f;
     if (!pRasterFrontBuffer)
         SetupBackBufferVertex();
@@ -487,6 +490,7 @@ void CPostEffects::EffectsOff()
 
 void CPostEffects::Render()
 {
+    CRenderZone zone("CPostEffects::Render");
     if (m_bDisableAllPostEffect)
         return;
 

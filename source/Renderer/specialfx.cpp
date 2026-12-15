@@ -38,6 +38,8 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 CBulletTrace CBulletTraces::aTraces[MAX_NUM_BULLET_TRACES];
 CRegisteredMotionBlurStreak CMotionBlurStreaks::aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
@@ -311,6 +313,7 @@ void CSpecialFX::Shutdown()
 
 void CSpecialFX::Update()
 {
+    ZoneScopedN("CSpecialFX::Update");
     CMotionBlurStreaks::Update();
     CBulletTraces::Update();
     CCheckpoints::Update();
@@ -319,6 +322,7 @@ void CSpecialFX::Update()
 
 void CSpecialFX::Render()
 {
+    CRenderZone zone("CSpecialFX::Render");
     CMotionBlurStreaks::Render();
     CBulletTraces::Render();
     CBrightLights::Render();
@@ -2033,6 +2037,7 @@ void CMirrors::Init()
 
 void CMirrors::BeforeConstructRenderList()
 {
+    ZoneScopedN("CMirrors::BeforeConstructRenderList");
     bool bMirrorsGoingOn = false;
     CMirrorAttributeZone* pMirrorZone;
 
@@ -2106,6 +2111,7 @@ void CMirrors::BeforeConstructRenderList()
 
 void CMirrors::BeforeMainRender()
 {
+    ZoneScopedN("CMirrors::BeforeMainRender");
     if (TypeOfMirror)
     {
         rw::Raster* OldRaster = Scene.camera->frameBuffer;
@@ -2181,6 +2187,7 @@ void CMirrors::CreateBuffer()
 
 void CMirrors::RenderMirrorBuffer()
 {
+    CRenderZone zone("CMirrors::RenderMirrorBuffer");
     if (TypeOfMirror == MIRTYPE_NONE)
         return;
 

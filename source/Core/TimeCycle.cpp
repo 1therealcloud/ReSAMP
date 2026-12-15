@@ -15,6 +15,7 @@
 #include "Globals.h"
 
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CTimeCycleTables CTimeCycle::ms_Tables;
 static_assert(sizeof(CTimeCycleTables) == 0x24a8, "the tables lie back to back, as the original's do");
@@ -838,5 +839,6 @@ float CTimeCycle::FindFarClipForCoors(CVector Coors)
 
 void CTimeCycle::Update()
 {
+    ZoneScopedN("CTimeCycle::Update");
     CalcColoursForPoint(TheCamera.GetPosition(), &m_CurrentColours);
 }

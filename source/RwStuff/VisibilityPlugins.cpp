@@ -23,6 +23,8 @@
 #include "lights.h"
 
 #include <new>
+#include "../Renderer/RenderZone.h"
+#include <tracy/Tracy.hpp>
 
 // the file's own square macro
 #define SQR(x) ((x) * (x))
@@ -187,6 +189,7 @@ void CVisibilityPlugins::Shutdown()
 
 void CVisibilityPlugins::RenderWeaponPedsForPC()
 {
+    CRenderZone zone("CVisibilityPlugins::RenderWeaponPedsForPC");
     CLink<CPed*>* pLink = ms_weaponPedsForPC.GetLast()->GetPrevious();
     CPed* pPed;
 
@@ -886,6 +889,7 @@ void CVisibilityPlugins::InitAlphaAtomicList()
 
 void CVisibilityPlugins::InitAlphaEntityList()
 {
+    ZoneScopedN("CVisibilityPlugins::InitAlphaEntityList");
     m_alphaEntityList.Clear();
     m_alphaBoatAtomicList.Clear();
     m_alphaUnderwaterEntityList.Clear();
@@ -1102,6 +1106,7 @@ static void RenderEntityNothing(void* pObj, float dist)
 
 void CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes()
 {
+    ZoneScopedN("CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes");
     // optimisation: a tree's trunk with the rest of the world, not between the blended meshes back to front with a
     // shader and blend change each. an atomic's, as RenderEverythingBarRoads' blended meshes after the rest. a mirror's
     // render of the lists before has set the render functions already
@@ -1145,6 +1150,7 @@ void CVisibilityPlugins::RenderFadingUnderwaterEntities()
 
 void CVisibilityPlugins::RenderReallyDrawLastObjects()
 {
+    CRenderZone zone("CVisibilityPlugins::RenderReallyDrawLastObjects");
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);

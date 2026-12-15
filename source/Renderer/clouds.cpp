@@ -96,6 +96,7 @@ void CClouds::Shutdown()
 
 void CClouds::Update()
 {
+    ZoneScopedN("CClouds::Update");
     float AngleDiff = TheCamera.Orientation - 0.85f;
 
     CloudRotation += CMaths::Sin(AngleDiff) * 0.001f * CWeather::Wind;
@@ -105,6 +106,7 @@ void CClouds::Update()
 
 void CClouds::Render()
 {
+    CRenderZone zone("CClouds::Render");
     static uint16 LTrailIndices[2] = {0, 1};
 
     rw::V3d ScreenCoors;
@@ -557,6 +559,7 @@ void CClouds::RenderSkyPolys()
 
 void CClouds::RenderBottomFromHeight()
 {
+    CRenderZone zone("CClouds::RenderBottomFromHeight");
     if (IsCloudLayerEnabled() || IsRealSkyboxEnabled())
         return;
     int32 i, Alpha2;
@@ -1014,6 +1017,7 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 
 void CClouds::VolumetricCloudsRender()
 {
+    CRenderZone zone("CClouds::VolumetricCloudsRender");
     if (IsCloudLayerEnabled() || IsRealSkyboxEnabled())
         return;
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
@@ -1366,6 +1370,7 @@ void CClouds::MovingFog_Update()
 
 void CClouds::MovingFogRender()
 {
+    CRenderZone zone("CClouds::MovingFogRender");
     if (MovingFog_GetFXIntensity() == 0.0f)
         return;
 

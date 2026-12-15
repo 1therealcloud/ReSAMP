@@ -6,6 +6,7 @@
 #include "../Renderer/specialfx.h"
 
 #include <math.h>
+#include <tracy/Tracy.hpp>
 
 // ids handed to the engine, out of the script's unique id range
 #define NETCP_AREA_ID 0x5A4D5001
@@ -86,6 +87,7 @@ void CheckpointsDisableRace()
 
 void CheckpointsProcess()
 {
+    ZoneScopedN("CheckpointsProcess");
     if (s_Normal.bEnabled)
     {
         // what LOCATE_CHAR_ANY_MEANS_3D draws with its highlight flag

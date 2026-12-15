@@ -111,6 +111,7 @@ struct tSortedEntity
 // optimisation: front to back, what's nearer fills the depth first and hides what's behind it from the pixel shaders
 static void SortFrontToBack(CEntity** apEntities, const float* aDists, int32 nEntities)
 {
+    ZoneScopedN("SortFrontToBack");
     static tSortedEntity s_aSorted[MAX_VISIBLE_ENTITY_PTRS];
     for (int32 i = 0; i < nEntities; i++)
     {
@@ -124,6 +125,7 @@ static void SortFrontToBack(CEntity** apEntities, const float* aDists, int32 nEn
 
 void CRenderer::ConstructRenderList()
 {
+    ZoneScopedN("CRenderer::ConstructRenderList");
     int32 TunnelAttrFlags = CCullZones::FindTunnelAttributesForCoors(TheCamera.GetPosition());
 
     ms_bRenderTunnels = (TunnelAttrFlags & (ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION)) != 0;
@@ -196,6 +198,7 @@ void CRenderer::ConstructRenderList()
 
 void CRenderer::PreRender()
 {
+    ZoneScopedN("CRenderer::PreRender");
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
         ms_aVisibleLodPtrs[i]->PreRender();
 
@@ -230,6 +233,7 @@ void CRenderer::PreRender()
 
 void CRenderer::RenderRoads()
 {
+    CRenderZone zone("CRenderer::RenderRoads");
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
@@ -247,6 +251,7 @@ void CRenderer::RenderRoads()
 
 void CRenderer::RenderFadingInEntities()
 {
+    CRenderZone zone("CRenderer::RenderFadingInEntities");
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
@@ -259,6 +264,7 @@ void CRenderer::RenderFadingInEntities()
 
 void CRenderer::RenderFadingInUnderwaterEntities()
 {
+    CRenderZone zone("CRenderer::RenderFadingInUnderwaterEntities");
     DeActivateDirectional();
     SetAmbientColours();
 
@@ -386,6 +392,7 @@ static void RenderOneNonRoadOpaque(CEntity* pEntity, CEntity** apDeferred, int32
 
 void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 {
+    CRenderZone zone("CRenderer::RenderEverythingBarRoads");
     s_nNoOfDeferredPeds = 0;
     s_nNoOfAlphaDeferred = 0;
     s_nNoOfLodAlphaDeferred = 0;
@@ -465,6 +472,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 
 void CRenderer::RenderDeferredAlpha()
 {
+    CRenderZone zone("CRenderer::RenderDeferredAlpha");
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
@@ -513,6 +521,7 @@ void CRenderer::RenderDeferredPeds()
 
 void CRenderer::RenderFirstPersonVehicle()
 {
+    CRenderZone zone("CRenderer::RenderFirstPersonVehicle");
     if (m_pFirstPersonVehicle)
     {
         bool bDontDrawWindows = false;
@@ -555,6 +564,7 @@ void CRenderer::RenderOneRoad(CEntity* pEntity)
 
 void CRenderer::RenderOneNonRoad(CEntity* pEntity)
 {
+    ZoneScopedN("CRenderer::RenderOneNonRoad");
     bool ResetColours;
 
     if (pEntity->GetIsTypePed() && ((CPed*)pEntity)->GetPedState() == PED_DRIVING)
@@ -709,6 +719,7 @@ void CVehicle::RemoveLighting(bool reset)
 
 void CRenderer::ScanWorld()
 {
+    ZoneScopedN("CRenderer::ScanWorld");
     const rw::V2d* pVw = (&TheCamera.m_pRwCamera->viewWindow);
     float farPlane = ((rw::Camera*)TheCamera)->farPlane;
     rw::V3d frustumPoints[13] = {
@@ -1166,6 +1177,7 @@ void CRenderer::ConstructPtrList(int32 BlockX, int32 BlockY)
 
 void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
 {
+    ZoneScopedN("CRenderer::ScanSectorList");
     int32 i = 5;
     float DiffX, DiffY;
     VisibilityState visState;
@@ -1273,6 +1285,7 @@ void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
 
 void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
 {
+    ZoneScopedN("CRenderer::ScanBigBuildingList");
     if (BlockX >= 0 && BlockY >= 0 && BlockX < NUM_LOD_SECTORS_X && BlockY < NUM_LOD_SECTORS_Y)
     {
         CPtrList* pList = &CWorld::GetLodPtrList(BlockX, BlockY);
@@ -1575,6 +1588,7 @@ EntityInfo* CRenderer::GetLodRenderListBase()
 
 void CRenderer::ResetLodRenderLists()
 {
+    ZoneScopedN("CRenderer::ResetLodRenderLists");
     ms_pLodRenderList = GetLodRenderListBase();
 }
 
@@ -1590,6 +1604,7 @@ void CRenderer::AddToLodRenderList(CEntity* pEntity, float dist)
 
 void CRenderer::ProcessLodRenderLists()
 {
+    ZoneScopedN("CRenderer::ProcessLodRenderLists");
     EntityInfo* pDoRenderList;
     CEntity* pEntity;
     CEntity* pLod;

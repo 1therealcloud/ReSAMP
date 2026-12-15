@@ -46,6 +46,7 @@
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
+#include <tracy/Tracy.hpp>
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
 
@@ -1503,6 +1504,7 @@ bool CPhysical::ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPo
 
 bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
 {
+    ZoneScopedN("CPhysical::ProcessShiftSectorList");
     CColPoint aColPoints[MAX_COLLISION_POINTS];
     int32 count = 4;
     CVector vecShiftIncrement;
@@ -3063,6 +3065,7 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
 // piece A is tested twice in the last soft-collision test
 bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
 {
+    ZoneScopedN("CPhysical::ProcessCollisionSectorList");
     static CColPoint aColPoints[MAX_COLLISION_POINTS];
     int32 count = 4;
     float fImpulseMagnitudeA = -1.0f, fImpulseMagnitudeB = -1.0f;
@@ -3664,6 +3667,7 @@ CEntity* CPhysical::AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, rw::Qu
 
 bool CPhysical::CheckCollision()
 {
+    ZoneScopedN("CPhysical::CheckCollision");
     SetCollisionProcessed(false);
 
     if (GetIsTypePed() && !m_pAttachToEntity && !m_nPhysicalFlags.bSkipLineCol && !m_nPhysicalFlags.bHalfSpeedCollision && !m_nPhysicalFlags.bForceHitReturnFalse)
@@ -3702,6 +3706,7 @@ bool CPhysical::CheckCollision()
 
 void CPhysical::ProcessShift()
 {
+    ZoneScopedN("CPhysical::ProcessShift");
     CRect rect = GetBoundRect();
     m_fTrueDistanceTravelled = 0.0f;
     int32 nLeft, nBottom, nRight, nTop;
@@ -3824,6 +3829,7 @@ bool CPhysical::TestCollision(bool bApplySpeed)
 // the ped test checks bTestForBlockedPositions before bIsStanding
 void CPhysical::ProcessCollision()
 {
+    ZoneScopedN("CPhysical::ProcessCollision");
     m_fTrueDistanceTravelled = 0.0f;
     m_nPhysicalFlags.bHalfSpeedCollision = false;
     m_nPhysicalFlags.bSkipLineCol = false;

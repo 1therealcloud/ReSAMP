@@ -47,6 +47,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
 #endif
@@ -1472,6 +1473,7 @@ int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
 
 void CMenuManager::Process()
 {
+    ZoneScopedN("CMenuManager::Process");
     if (m_field5c)
     {
         ProcessStreaming(m_field5b);

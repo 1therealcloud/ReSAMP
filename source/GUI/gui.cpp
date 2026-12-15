@@ -18,6 +18,7 @@
 #include "cmdprocs.h"
 #include "model_preview.h"
 #include "screenshot.h"
+#include "../Renderer/RenderZone.h"
 
 static bool s_initialised;
 static int s_fontScreenWidth;
@@ -248,6 +249,7 @@ static bool s_bDeviceRestored;
 
 void GuiPreRender()
 {
+    CRenderZone zone("GuiPreRender");
     if (!s_initialised || !pNetGame)
         return;
     CTextDrawPool* textDraws = pNetGame->GetTextDrawPool();
@@ -288,6 +290,7 @@ bool NetHook_HudHidden()
 
 void GuiRender2d()
 {
+    CRenderZone zone("GuiRender2d");
     GuiInitialise();
     if (GuiScreenWidth() != s_fontScreenWidth)
         GuiRecreateFonts();
@@ -361,6 +364,7 @@ static void GuiDrawOverlay()
 
 void GuiRender()
 {
+    CRenderZone zone("GuiRender");
     if (!s_initialised)
         return;
 

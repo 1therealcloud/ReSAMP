@@ -4,6 +4,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "nethooks.h"
+#include <tracy/Tracy.hpp>
 
 #define PICKUP_WEAPON_TYPE 4      // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
 #define PICKUP_NOTIFY_COOLDOWN 15 // sa-mp: Process calls (each 7th frame) before a pickup the player's on is reported again
@@ -103,6 +104,7 @@ void CPickupPool::PickedUp(int iEnginePickupIndex)
 
 void CPickupPool::Process()
 {
+    ZoneScopedN("CPickupPool::Process");
     for (int i = 0; i < MAX_PICKUPS; i++)
     {
         if (!m_dwHnd[i])

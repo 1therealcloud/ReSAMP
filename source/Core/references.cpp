@@ -7,6 +7,7 @@
 #include "Entity.h"
 #include "Pools.h"
 #include "player.h"
+#include <tracy/Tracy.hpp>
 
 CReference* CReferences::pEmptyList;
 CReference CReferences::aRefs[NUM_REFERENCES];
@@ -191,6 +192,7 @@ void CReferences::RemoveReferencesToPlayer()
 
 void CReferences::PruneAllReferencesInWorld()
 {
+    ZoneScopedN("CReferences::PruneAllReferencesInWorld");
     CPedPool& PedPool = CPools::GetPedPool();
     CPed* pPed;
     int32 i = PedPool.GetSize();

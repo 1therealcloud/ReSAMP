@@ -19,6 +19,8 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
+#include <tracy/Tracy.hpp>
+#include "RenderZone.h"
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 static uint16 WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];
@@ -355,6 +357,7 @@ void CWaterCannons::UpdateOne(uint32 ID, CVector* pCoors, CVector* pSpeed)
 
 void CWaterCannons::Update()
 {
+    ZoneScopedN("CWaterCannons::Update");
     int16 i;
     for (i = 0; i < NUM_WATERCANNONS; i++)
     {
@@ -369,6 +372,7 @@ void CWaterCannons::Update()
 
 void CWaterCannons::Render()
 {
+    CRenderZone zone("CWaterCannons::Render");
     int16 i;
     for (i = 0; i < NUM_WATERCANNONS; i++)
     {

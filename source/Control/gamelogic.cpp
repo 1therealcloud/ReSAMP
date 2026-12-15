@@ -42,6 +42,7 @@
 #include "pickups.h"
 #include "restart.h"
 #include "shopping.h"
+#include <tracy/Tracy.hpp>
 
 uint8 CGameLogic::GameState;
 uint32 CGameLogic::TimeOfLastEvent;
@@ -54,6 +55,7 @@ void CGameLogic::InitAtStartOfGame()
 
 void CGameLogic::Update()
 {
+    ZoneScopedN("CGameLogic::Update");
     CPlayerInfo* pPlayerInfo;
     uint32 TimeSinceEvent, OldTimeSinceEvent;
     float NewHeading;

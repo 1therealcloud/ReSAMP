@@ -9,6 +9,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include "../Renderer/RenderZone.h"
+#include <tracy/Tracy.hpp>
 
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 uint32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
@@ -99,6 +101,7 @@ bool CMessages::GxtStringCompare(char* pGxtString1, char* pGxtString2, uint16 Nu
 
 void CMessages::Process()
 {
+    ZoneScopedN("CMessages::Process");
     int16 CopyIndex;
     uint16 BigMessageRow;
 
@@ -146,6 +149,7 @@ void CMessages::Process()
 
 void CMessages::Display(bool bBeforeFade)
 {
+    CRenderZone zone("CMessages::Display");
     uint16 BigMessageRow;
     char StringToDisplay[MAX_MESSAGE_LENGTH];
 

@@ -77,6 +77,8 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <tracy/Tracy.hpp>
+#include "../Renderer/RenderZone.h"
 
 extern uint8 gCurCamColVars;
 extern float gCurDistForCam;
@@ -2473,6 +2475,7 @@ bool CCamera::GetArrPosForVehicleType(int eTypeOfVehicle, int& ArrPosResult)
 
 float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
 {
+    ZoneScopedN("CCamera::CalculateGroundHeight");
     static float fGroundHeight;
     static float fGroundHeightBase;
     static float fGroundHeightTop;
@@ -2518,6 +2521,7 @@ float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
 
 void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
 {
+    ZoneScopedN("CCamera::CopyCameraMatrixToRWCam");
     rw::Frame* cameraFrame = m_pRwCamera->getFrame();
     rw::Matrix* cameraMatrix = (&cameraFrame->matrix);
 
@@ -2686,6 +2690,7 @@ void CCamera::CalculateFrustumPlanes(bool bMirrored)
 
 void CCamera::CalculateDerivedValues(bool bMirror, bool bUpdateOrientation)
 {
+    ZoneScopedN("CCamera::CalculateDerivedValues");
     m_matInverse = Invert(GetMatrix());
 
     CalculateFrustumPlanes(bMirror);
@@ -2824,6 +2829,7 @@ void CCamera::RenderMotionBlur()
 
 void CCamera::Restore()
 {
+    CRenderZone zone("CCamera::RenderMotionBlur");
     m_bLookingAtPlayer = true;
     m_bLookingAtVector = false;
     m_iTypeOfSwitch = TRANS_INTERPOLATION;
@@ -3283,6 +3289,7 @@ void CCamera::StoreValuesDuringInterPol(CVector& TheSource, CVector& TheTarget, 
 
 void CCamera::UpdateSoundDistances()
 {
+    ZoneScopedN("CCamera::UpdateSoundDistances");
     CVector ScanStart, TempVec;
     CColPoint TestColPoint;
     CEntity* TestEntity;
@@ -6556,6 +6563,7 @@ bool CCamera::CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords)
 
 void CCam::Process()
 {
+    ZoneScopedN("CCam::Process");
     CVector ThisCamsTarget;
     float SpeedVarDesired = 0.0f;
     float Length = 0.0f;
@@ -8787,6 +8795,7 @@ void CCamera::ProcessObbeCinemaCameraCar()
 
 void CCamera::CamControl()
 {
+    ZoneScopedN("CCamera::CamControl");
     static int16 GameMode;
     static int16 ReqMode, ReqMinZoom, ReqMaxZoom;
     static bool PlaceForFixedWhenSniperFound = false;
@@ -10357,6 +10366,7 @@ void CCamera::CamControl()
 
 void CCamera::Process()
 {
+    ZoneScopedN("CCamera::Process");
     ResetMadeInvisibleObjects();
 
     CVector Right;
