@@ -112,6 +112,11 @@ public:
     {
         return ms_nCurrentScanCode;
     }
+    // a range query's sectors, far off coordinates looped near forever
+    static int32 ClampSector(float f, int32 num)
+    {
+        return !(f >= 0.0f) ? 0 : f >= (float)num ? num - 1 : (int32)f;
+    }
     static CSector& GetSector(int32 x, int32 y)
     {
         x = x > 0 ? x : 0;

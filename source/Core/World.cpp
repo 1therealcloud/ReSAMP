@@ -966,10 +966,10 @@ bool CWorld::ProcessVerticalLineSectorList(CPtrList& list, const CColLine& Line,
 void CWorld::TriggerExplosion(const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity, CEntity* pExplosionOwner, bool BlowUpQuick,
                               float DamagePercentage)
 {
-    int32 nLeft = SECTOR_FROM_COORD(vecPosition.x - fEffectRadius);
-    int32 nBottom = SECTOR_FROM_COORD(vecPosition.y - fEffectRadius);
-    int32 nRight = SECTOR_FROM_COORD(vecPosition.x + fEffectRadius);
-    int32 nTop = SECTOR_FROM_COORD(vecPosition.y + fEffectRadius);
+    int32 nLeft = ClampSector(SECTOR_FROM_COORD(vecPosition.x - fEffectRadius), NUM_SECTORS_X);
+    int32 nBottom = ClampSector(SECTOR_FROM_COORD(vecPosition.y - fEffectRadius), NUM_SECTORS_Y);
+    int32 nRight = ClampSector(SECTOR_FROM_COORD(vecPosition.x + fEffectRadius), NUM_SECTORS_X);
+    int32 nTop = ClampSector(SECTOR_FROM_COORD(vecPosition.y + fEffectRadius), NUM_SECTORS_Y);
 
     for (int32 y = nBottom; y <= nTop; y++)
     {
@@ -1600,10 +1600,10 @@ bool CWorld::GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& lin
 void CWorld::FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                 bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
-    int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
-    int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
-    int32 nRight = SECTOR_FROM_COORD(Coors.x + Range);
-    int32 nTop = SECTOR_FROM_COORD(Coors.y + Range);
+    int32 nLeft = ClampSector(SECTOR_FROM_COORD(Coors.x - Range), NUM_SECTORS_X);
+    int32 nBottom = ClampSector(SECTOR_FROM_COORD(Coors.y - Range), NUM_SECTORS_Y);
+    int32 nRight = ClampSector(SECTOR_FROM_COORD(Coors.x + Range), NUM_SECTORS_X);
+    int32 nTop = ClampSector(SECTOR_FROM_COORD(Coors.y + Range), NUM_SECTORS_Y);
 
     AdvanceCurrentScanCode();
 
@@ -1681,10 +1681,10 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList& list, const CVector& Coors, 
 void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
-    int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
-    int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
-    int32 nRight = SECTOR_FROM_COORD(Coors.x + Range);
-    int32 nTop = SECTOR_FROM_COORD(Coors.y + Range);
+    int32 nLeft = ClampSector(SECTOR_FROM_COORD(Coors.x - Range), NUM_SECTORS_X);
+    int32 nBottom = ClampSector(SECTOR_FROM_COORD(Coors.y - Range), NUM_SECTORS_Y);
+    int32 nRight = ClampSector(SECTOR_FROM_COORD(Coors.x + Range), NUM_SECTORS_X);
+    int32 nTop = ClampSector(SECTOR_FROM_COORD(Coors.y + Range), NUM_SECTORS_Y);
 
     AdvanceCurrentScanCode();
 
@@ -1723,10 +1723,10 @@ void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, fl
 
 void CWorld::FindLodOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults)
 {
-    int32 nLeft = WORLD_TO_LOD_SECTOR(Coors.x - Range);
-    int32 nBottom = WORLD_TO_LOD_SECTOR(Coors.y - Range);
-    int32 nRight = WORLD_TO_LOD_SECTOR(Coors.x + Range);
-    int32 nTop = WORLD_TO_LOD_SECTOR(Coors.y + Range);
+    int32 nLeft = ClampSector(WORLD_TO_LOD_SECTOR(Coors.x - Range), NUM_LOD_SECTORS_X);
+    int32 nBottom = ClampSector(WORLD_TO_LOD_SECTOR(Coors.y - Range), NUM_LOD_SECTORS_Y);
+    int32 nRight = ClampSector(WORLD_TO_LOD_SECTOR(Coors.x + Range), NUM_LOD_SECTORS_X);
+    int32 nTop = ClampSector(WORLD_TO_LOD_SECTOR(Coors.y + Range), NUM_LOD_SECTORS_Y);
 
     AdvanceCurrentScanCode();
 
@@ -1785,10 +1785,10 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list
 void CWorld::FindObjectsKindaColliding(const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                        bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
-    int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
-    int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
-    int32 nRight = SECTOR_FROM_COORD(Coors.x + Range);
-    int32 nTop = SECTOR_FROM_COORD(Coors.y + Range);
+    int32 nLeft = ClampSector(SECTOR_FROM_COORD(Coors.x - Range), NUM_SECTORS_X);
+    int32 nBottom = ClampSector(SECTOR_FROM_COORD(Coors.y - Range), NUM_SECTORS_Y);
+    int32 nRight = ClampSector(SECTOR_FROM_COORD(Coors.x + Range), NUM_SECTORS_X);
+    int32 nTop = ClampSector(SECTOR_FROM_COORD(Coors.y + Range), NUM_SECTORS_Y);
 
     AdvanceCurrentScanCode();
 
@@ -2132,10 +2132,10 @@ CEntity* CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity* pE
                                         bool bCheckDummies, bool bCamIgnoreCertainObjects)
 {
     CEntity* pColEnt = NULL;
-    int32 nLeft = SECTOR_FROM_COORD(Coors.x - Radius);
-    int32 nBottom = SECTOR_FROM_COORD(Coors.y - Radius);
-    int32 nRight = SECTOR_FROM_COORD(Coors.x + Radius);
-    int32 nTop = SECTOR_FROM_COORD(Coors.y + Radius);
+    int32 nLeft = ClampSector(SECTOR_FROM_COORD(Coors.x - Radius), NUM_SECTORS_X);
+    int32 nBottom = ClampSector(SECTOR_FROM_COORD(Coors.y - Radius), NUM_SECTORS_Y);
+    int32 nRight = ClampSector(SECTOR_FROM_COORD(Coors.x + Radius), NUM_SECTORS_X);
+    int32 nTop = ClampSector(SECTOR_FROM_COORD(Coors.y + Radius), NUM_SECTORS_Y);
 
     AdvanceCurrentScanCode();
 
