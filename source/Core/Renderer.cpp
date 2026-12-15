@@ -157,6 +157,7 @@ void CRenderer::ConstructRenderList()
     CMirrors::BeforeConstructRenderList();
 
     COcclusion::ProcessBeforeRendering();
+    COcclusion::SetupDepthCulling();
 
     ms_nNoOfVisibleEntities = 0;
     ms_nNoOfVisibleLods = 0;
@@ -825,6 +826,11 @@ bool CRenderer::IsEntityCulled(CEntity* pEntity)
     if (pEntity->IsEntityOccluded())
     {
         ms_cullStats.numOccluded++;
+        return true;
+    }
+    if (COcclusion::IsBehindDepth(pEntity))
+    {
+        ms_cullStats.numBehindDepth++;
         return true;
     }
     return false;

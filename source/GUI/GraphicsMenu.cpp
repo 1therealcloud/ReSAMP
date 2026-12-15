@@ -95,6 +95,8 @@ static const sGraphicsSetting aPerformance[] = {
      GRAPHICS_MENU_NO_DEVICE,
      {"BGRA8", "RGBA8"},
      {"The usual one on Windows.", "May fix low FPS on some laptops. BGRA8 if the GPU can't."}},
+    {EXTRA_SETTING_OCCLUSION_CULLING, "Occlusion Culling", "What's hidden behind walls and hills isn't drawn, from the depth the GPU drew a frame or two ago.",
+     GRAPHICS_MENU_NO_DEVICE},
 };
 
 static const sGraphicsSetting aAudio[] = {

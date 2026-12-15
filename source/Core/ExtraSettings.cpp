@@ -41,6 +41,7 @@ static const struct
     {"audio", "occlusion", 2, 0},
     {"audio", "hrtf", 2, 0},
     {"graphics", "swapchainformat", 2, 0},
+    {"graphics", "occlusionculling", 2, 0},
 #ifdef USE_AMD_FSR
     {"graphics", "upscaling", 2, 0},
     {"graphics", "upscalequality", 5, rw::vk::UPSCALE_QUALITY},
@@ -213,6 +214,12 @@ bool CExtraSettings::IsAvailable(int32 setting)
         case EXTRA_SETTING_TESSELLATION:
 #ifdef RW_VULKAN
             return rw::vk::tessellationSupported() != 0;
+#else
+            return false;
+#endif
+        case EXTRA_SETTING_OCCLUSION_CULLING:
+#ifdef RW_VULKAN
+            return rw::vk::occlusionSupported() != 0;
 #else
             return false;
 #endif

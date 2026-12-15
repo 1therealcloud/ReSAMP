@@ -118,9 +118,9 @@ protected:
     mutable int16 m_nBoundCacheModel;
     mutable CBox m_boundBoxCache;
     void UpdateBoundCache() const;
-    void GetBoundSphere(CVector& centre, float& radius) const;
 
 public:
+    void GetBoundSphere(CVector& centre, float& radius) const;
     // padded world aabb of the col box, for non-physical entities only
     const CBox& GetWorldBoundBox() const
     {

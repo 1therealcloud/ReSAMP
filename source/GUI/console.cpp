@@ -35,6 +35,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/occlusion.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/MotionVectors.h"
 #endif
@@ -1518,9 +1519,15 @@ static void DrawDebug(float k)
     }
 
     const CRenderer::CullStats& cull = CRenderer::GetCullStats();
-    int32 numCulled = cull.numFrustum + cull.numOccluded;
-    snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%)", numCulled, cull.numTested,
-             Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested));
+    int32 numCulled = cull.numFrustum + cull.numOccluded + cull.numBehindDepth;
+    snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%), hi-z %d (%d%%)", numCulled, cull.numTested,
+             Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested),
+             cull.numBehindDepth, Percent(cull.numBehindDepth, cull.numTested));
+    int32 depthAge = COcclusion::GetDepthAge();
+    if (depthAge == -2)
+        snprintf(lines[numLines++], sizeof(lines[0]), "hi-z: no depth");
+    else if (depthAge >= 0)
+        snprintf(lines[numLines++], sizeof(lines[0]), "hi-z: depth %d ms old", depthAge);
 
     CVector camPos = TheCamera.GetPosition();
     CVector camFront = TheCamera.GetForward();

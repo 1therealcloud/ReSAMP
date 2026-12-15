@@ -3,6 +3,9 @@
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
+#include "../Core/ExtraSettings.h"
+#include "../Core/Physical.h"
+#include "../Core/Timer.h"
 #include "../Core/Game.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -695,4 +698,235 @@ void COcclusion::ProcessBeforeRendering()
             }
         }
     }
+}
+
+#ifdef RW_VULKAN
+// past this the camera's view differs too much from the depth's
+static const float DEPTH_CULL_MAX_CAMERA_MOVE = 5.0f;
+static const float DEPTH_CULL_MARGIN = 0.5f;
+static const float DEPTH_CULL_MIN_DEPTH = 1.0f;
+// a bigger rect goes up a level
+static const int32 DEPTH_CULL_MAX_TEXELS = 4;
+// optimisation: the gpu's capture costs more than the culling saves every frame at high fps
+static const uint32 DEPTH_CULL_CAPTURE_INTERVAL = 8;
+// the gpu's levels, then down to 1x1 from its last
+static const int32 DEPTH_CULL_LEVELS = 9;
+
+static const rw::vk::OcclusionDepth* s_pDepth;
+static float s_fDepthMargin;
+static float s_fDepthAge;
+static uint32 s_nLastCapture;
+static uint32 s_nLevelsTag;
+static const rw::vk::OcclusionDepth* s_pLevelsDepth;
+static const float* s_apLevels[DEPTH_CULL_LEVELS];
+static float s_aCoarse[8 * 5 + 4 * 3 + 2 * 2 + 1];
+
+static int32 LevelWidth(int32 level)
+{
+    return ((rw::vk::OCCLUSION_W - 1) >> level) + 1;
+}
+
+static int32 LevelHeight(int32 level)
+{
+    return ((rw::vk::OCCLUSION_H - 1) >> level) + 1;
+}
+
+static void BuildCoarseLevels(const rw::vk::OcclusionDepth* pDepth)
+{
+    for (int32 l = 0; l < rw::vk::OCCLUSION_LEVELS; l++)
+        s_apLevels[l] = pDepth->levels[l];
+    float* pOut = s_aCoarse;
+    for (int32 l = rw::vk::OCCLUSION_LEVELS; l < DEPTH_CULL_LEVELS; l++)
+    {
+        const float* pIn = s_apLevels[l - 1];
+        int32 inW = LevelWidth(l - 1), inH = LevelHeight(l - 1);
+        int32 w = LevelWidth(l), h = LevelHeight(l);
+        for (int32 y = 0; y < h; y++)
+        {
+            for (int32 x = 0; x < w; x++)
+            {
+                int32 x1 = x * 2 + 1 < inW ? x * 2 + 1 : inW - 1, y1 = y * 2 + 1 < inH ? y * 2 + 1 : inH - 1;
+                float d = CMaths::Max(CMaths::Max(pIn[y * 2 * inW + x * 2], pIn[y * 2 * inW + x1]), CMaths::Max(pIn[y1 * inW + x * 2], pIn[y1 * inW + x1]));
+                pOut[y * w + x] = d;
+            }
+        }
+        s_apLevels[l] = pOut;
+        pOut += w * h;
+    }
+}
+
+static int32 ClampPixel(float p, int32 size)
+{
+    int32 i = (int32)CMaths::Floor(p);
+    return i < 0 ? 0 : i >= size ? size - 1 : i;
+}
+#endif
+
+bool COcclusion::IsDepthCullingOn()
+{
+#ifdef RW_VULKAN
+    return CExtraSettings::Get(EXTRA_SETTING_OCCLUSION_CULLING) && CExtraSettings::IsAvailable(EXTRA_SETTING_OCCLUSION_CULLING);
+#else
+    return false;
+#endif
+}
+
+void COcclusion::SetupDepthCulling()
+{
+#ifdef RW_VULKAN
+    s_pDepth = NULL;
+    if (!IsDepthCullingOn() || TheCamera.m_bMirrorActive)
+        return;
+    const rw::vk::OcclusionDepth* pDepth = rw::vk::occlusionDepth();
+    if (pDepth == NULL)
+        return;
+    float fMove = (TheCamera.GetPosition() - CVector(pDepth->camPos.x, pDepth->camPos.y, pDepth->camPos.z)).Magnitude();
+    if (fMove > DEPTH_CULL_MAX_CAMERA_MOVE)
+        return;
+    if (pDepth != s_pLevelsDepth || pDepth->tag != s_nLevelsTag)
+    {
+        BuildCoarseLevels(pDepth);
+        s_pLevelsDepth = pDepth;
+        s_nLevelsTag = pDepth->tag;
+    }
+    s_pDepth = pDepth;
+    s_fDepthMargin = fMove + DEPTH_CULL_MARGIN;
+    s_fDepthAge = (CTimer::GetTimeInMilliseconds() - pDepth->tag) / 1000.0f;
+#endif
+}
+
+void COcclusion::CaptureDepth()
+{
+#ifdef RW_VULKAN
+    uint32 now = CTimer::GetTimeInMilliseconds();
+    if (!IsDepthCullingOn() || (now - s_nLastCapture < DEPTH_CULL_CAPTURE_INTERVAL && now >= s_nLastCapture))
+        return;
+    s_nLastCapture = now;
+    rw::vk::occlusionCapture(now);
+#endif
+}
+
+int32 COcclusion::GetDepthAge()
+{
+#ifdef RW_VULKAN
+    if (!IsDepthCullingOn())
+        return -1;
+    return s_pDepth ? (int32)(s_fDepthAge * 1000.0f) : -2;
+#else
+    return -1;
+#endif
+}
+
+bool COcclusion::IsBehindDepth(CEntity* pEntity)
+{
+#ifdef RW_VULKAN
+    const rw::vk::OcclusionDepth* pDepth = s_pDepth;
+    if (pDepth == NULL)
+        return false;
+
+    float margin = s_fDepthMargin;
+    // move speed is per 50 fps frame
+    if (pEntity->GetIsPhysical())
+        margin += ((CPhysical*)pEntity)->GetMoveSpeed().Magnitude() * 50.0f * s_fDepthAge;
+
+    const float* m = pDepth->viewProj;
+    CVector camPos(pDepth->camPos.x, pDepth->camPos.y, pDepth->camPos.z);
+    float cx, cy, cw, ex, ey, ew, nearest;
+    const CBoundingBox& bounds = CModelInfo::GetBoundingBox(pEntity->GetModelIndex());
+    const CVector& vecMin = bounds.GetBoundBoxMin();
+    const CVector& vecMax = bounds.GetBoundBoxMax();
+    // peds' and vehicles' animations and doors go outside their boxes, a sphere much bigger than the box is one
+    // around more than the collision
+    float fBoxRadius = (vecMax - vecMin).Magnitude() * 0.5f;
+    float fSphereReach = (bounds.GetBoundOffset() - (vecMin + vecMax) * 0.5f).Magnitude() + bounds.GetBoundRadius();
+    if (pEntity->GetIsTypePed() || pEntity->GetIsTypeVehicle() || fSphereReach > fBoxRadius * 1.1f + 0.5f)
+    {
+        CVector centre;
+        float radius;
+        pEntity->GetBoundSphere(centre, radius);
+        radius += margin;
+        CVector v = centre - camPos;
+        cx = m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12];
+        cy = m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13];
+        cw = m[3] * v.x + m[7] * v.y + m[11] * v.z + m[15];
+        ex = radius * (CMaths::Abs(m[0]) + CMaths::Abs(m[4]) + CMaths::Abs(m[8]));
+        ey = radius * (CMaths::Abs(m[1]) + CMaths::Abs(m[5]) + CMaths::Abs(m[9]));
+        ew = radius * (CMaths::Abs(m[3]) + CMaths::Abs(m[7]) + CMaths::Abs(m[11]));
+        nearest = cw - radius;
+    }
+    else
+    {
+        CVector v = pEntity->TransformIntoWorldSpace((vecMin + vecMax) * 0.5f) - camPos;
+        cx = m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12];
+        cy = m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13];
+        cw = m[3] * v.x + m[7] * v.y + m[11] * v.z + m[15];
+        CVector axes[3] = {
+            pEntity->GetRight() * ((vecMax.x - vecMin.x) * 0.5f + margin),
+            pEntity->GetForward() * ((vecMax.y - vecMin.y) * 0.5f + margin),
+            pEntity->GetUp() * ((vecMax.z - vecMin.z) * 0.5f + margin),
+        };
+        ex = ey = ew = 0.0f;
+        for (int32 i = 0; i < 3; i++)
+        {
+            const CVector& a = axes[i];
+            ex += CMaths::Abs(m[0] * a.x + m[4] * a.y + m[8] * a.z);
+            ey += CMaths::Abs(m[1] * a.x + m[5] * a.y + m[9] * a.z);
+            ew += CMaths::Abs(m[3] * a.x + m[7] * a.y + m[11] * a.z);
+        }
+        nearest = cw - ew;
+    }
+    if (nearest < DEPTH_CULL_MIN_DEPTH)
+        return false;
+
+    // the clip space extents of the box around it
+    float wMin = cw - ew, wMax = cw + ew;
+    if (wMin < DEPTH_CULL_MIN_DEPTH)
+        return false;
+    float xMin = (cx - ex) / ((cx - ex) >= 0.0f ? wMax : wMin);
+    float xMax = (cx + ex) / ((cx + ex) >= 0.0f ? wMin : wMax);
+    float yMin = (cy - ey) / ((cy - ey) >= 0.0f ? wMax : wMin);
+    float yMax = (cy + ey) / ((cy + ey) >= 0.0f ? wMin : wMax);
+    // only what the depth saw all of
+    if (xMin < -1.0f || xMax > 1.0f || yMin < -1.0f || yMax > 1.0f)
+        return false;
+
+    const int32* rect = pDepth->rect;
+    float px0 = (xMin - pDepth->pixelToNdc[2]) / pDepth->pixelToNdc[0] - rect[0];
+    float px1 = (xMax - pDepth->pixelToNdc[2]) / pDepth->pixelToNdc[0] - rect[0];
+    float py0 = (yMin - pDepth->pixelToNdc[3]) / pDepth->pixelToNdc[1] - rect[1];
+    float py1 = (yMax - pDepth->pixelToNdc[3]) / pDepth->pixelToNdc[1] - rect[1];
+    if (py0 > py1)
+    {
+        float t = py0;
+        py0 = py1;
+        py1 = t;
+    }
+    int32 x0 = ClampPixel(px0, rect[2]) * rw::vk::OCCLUSION_W / rect[2];
+    int32 x1 = ClampPixel(px1, rect[2]) * rw::vk::OCCLUSION_W / rect[2];
+    int32 y0 = ClampPixel(py0, rect[3]) * rw::vk::OCCLUSION_H / rect[3];
+    int32 y1 = ClampPixel(py1, rect[3]) * rw::vk::OCCLUSION_H / rect[3];
+
+    int32 level = 0;
+    while (level < DEPTH_CULL_LEVELS - 1 && (x1 - x0 >= DEPTH_CULL_MAX_TEXELS || y1 - y0 >= DEPTH_CULL_MAX_TEXELS))
+    {
+        x0 >>= 1;
+        x1 >>= 1;
+        y0 >>= 1;
+        y1 >>= 1;
+        level++;
+    }
+    const float* pLevel = s_apLevels[level];
+    int32 width = LevelWidth(level);
+    for (int32 y = y0; y <= y1; y++)
+    {
+        for (int32 x = x0; x <= x1; x++)
+        {
+            if (pLevel[y * width + x] >= nearest)
+                return false;
+        }
+    }
+    return true;
+#else
+    return false;
+#endif
 }

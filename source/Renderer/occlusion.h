@@ -179,4 +179,12 @@ public:
     static void AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot, float YRot, float XRot, uint32 Flags, bool bInterior);
     static void ProcessBeforeRendering();
     static bool OccluderHidesBehind(CActiveOccluder* pTestOcc, CActiveOccluder* pHideOcc);
+
+    // hi-z from the gpu's depth of a few frames ago
+    static bool IsDepthCullingOn();
+    static void SetupDepthCulling();
+    static void CaptureDepth();
+    static bool IsBehindDepth(CEntity* pEntity);
+    // -1 off, -2 without a depth, else its age in ms
+    static int32 GetDepthAge();
 };

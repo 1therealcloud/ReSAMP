@@ -41,6 +41,7 @@
 #include "../Renderer/specialfx.h"
 #include "../Renderer/sprite2d.h"
 #include "../Renderer/watercannon.h"
+#include "../Renderer/occlusion.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/TexDb.h"
@@ -349,6 +350,8 @@ void RenderScene()
     bool bWet = IsRtWetActive();
     // with the sky last the peds' soft edges are blended over it, not drawn over by it
     CRenderer::RenderEverythingBarRoads(bWet || bSkyLast);
+    if (!CMirrors::bRenderingReflection)
+        COcclusion::CaptureDepth();
 #ifdef RW_VULKAN
     if (bSkyLast)
         RenderSkyBehindWorld();
