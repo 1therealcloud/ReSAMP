@@ -29,6 +29,9 @@ variants = [
 	("pipe_rt_noAT_frag", "pipe.frag", ["-DRT", "-DNO_ALPHATEST"]),
 	("pipe_rt_stochastic_frag", "pipe.frag", ["-DRT", "-DSTOCHASTIC"]),
 	("pipe_rt_stochastic_noAT_frag", "pipe.frag", ["-DRT", "-DSTOCHASTIC", "-DNO_ALPHATEST"]),
+	# the opaque buildings batched, with ray queries and multi draw indirect
+	("pipe_batch_vert", "pipe_batch.vert", []),
+	("pipe_batch_noAT_frag", "pipe_batch.frag", ["-DNO_ALPHATEST"]),
 ]
 
 for name, src, defs in variants:

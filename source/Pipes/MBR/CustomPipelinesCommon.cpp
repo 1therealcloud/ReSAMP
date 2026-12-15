@@ -22,6 +22,8 @@
 // lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
 #ifdef RW_VULKAN
 // built from vk/pipe.vert and vk/pipe.frag by vk/gen.py
+#include "vk/spv/pipe_batch_noAT_frag.spv.inc"
+#include "vk/spv/pipe_batch_vert.spv.inc"
 #include "vk/spv/pipe_frag.spv.inc"
 #include "vk/spv/pipe_fullLight_vert.spv.inc"
 #include "vk/spv/pipe_noAT_frag.spv.inc"
@@ -65,6 +67,13 @@ static bool s_bRtShaders;
 static rwpipe::Shader* s_pipeTessShaders[NUM_PIPE_REFLECTS][2][2][2];
 static const int32 NUM_PIPE_TESS_SHADERS = sizeof(s_pipeTessShaders) / sizeof(rwpipe::Shader*);
 static bool s_bTessShaders;
+// the batched opaque meshes' (rw::vk::batchBegin), with ray queries
+static rwpipe::Shader* s_pBatchShader;
+static bool s_bBatching;
+static bool s_bBatchStochastic;
+static bool s_bBatchWind;
+static bool s_bBatchTrace;
+static CustomPipeMeshParamsCB s_batchGetParams;
 #endif
 static int32 s_pipeOpenCount;
 
@@ -207,6 +216,9 @@ bool CustomPipeOpen()
                             s_bTessShaders = false;
                     }
     }
+    // the textures' set may come later, rw::vk::batchBegin waits for it
+    if (rw::vk::rtSupported())
+        s_pBatchShader = rwpipe::Shader::create(pipe_batch_vert_spv, sizeof(pipe_batch_vert_spv), pipe_batch_noAT_frag_spv, sizeof(pipe_batch_noAT_frag_spv));
 #else
     static const char* vsDefines[2][2] = {
         {"", "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
@@ -283,6 +295,12 @@ void CustomPipeClose()
         }
     }
     s_bTessShaders = false;
+    if (s_pBatchShader)
+    {
+        s_pBatchShader->destroy();
+        s_pBatchShader = NULL;
+    }
+    s_bBatching = false;
     // the camera may go with the engine
     rw::vk::setTessellation(NULL, TESS_MAX_FACTOR, TESS_ERROR_PIXELS, TESS_FADE_START, TESS_FADE_END);
 #endif
@@ -290,6 +308,7 @@ void CustomPipeClose()
 
 void CustomPipeUpdateWind()
 {
+    ZoneScopedN("CustomPipeUpdateWind");
     const float freq = 0.01f;
     s_windPos[0] = fmodf(s_windPos[0] + (freq + freq * CWeather::WindDir.x) * CTimer::ms_fTimeStep, WIND_PERIOD);
     s_windPos[1] = fmodf(s_windPos[1] + (freq + freq * CWeather::WindDir.y) * CTimer::ms_fTimeStep, WIND_PERIOD);
@@ -408,9 +427,99 @@ static bool IsMeshAlpha(const rwpipe::InstanceData* pInst, uint32 flags, bool no
     return !noLighting && (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) && pTexture && pTexture->raster && rwpipe::rasterHasAlpha(pTexture->raster);
 }
 
+void CustomPipeBatchBegin()
+{
+#ifdef RW_VULKAN
+    s_bBatching = s_pBatchShader && CExtraSettings::Get(EXTRA_SETTING_BATCH_DRAWS) != 0 && rw::vk::batchBegin(s_pBatchShader);
+    s_bBatchStochastic = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
+    s_bBatchWind = CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;
+    s_bBatchTrace = CustomPipeCanTraceReflections();
+    if (s_bBatching)
+        SetCameraNormalMatrix();
+#endif
+}
+
+void CustomPipeBatchEnd()
+{
+#ifdef RW_VULKAN
+    if (s_bBatching)
+        rw::vk::batchEnd();
+    s_bBatching = false;
+#endif
+}
+
+#ifdef RW_VULKAN
+// pipe_batch.frag's record flags
+#define BATCH_STOCHASTIC 1
+
+// how a building's mesh is batched: the blended ones wait, what has specular light or another env map than
+// PIPE_ENV_NORMAL isn't batched. nor are env maps when glass near the camera is traced, it's by distance
+static int32 BatchMeshCB(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, rwpipe::InstanceData* pInst, rwpipe::BatchMesh* pMesh)
+{
+    static const rw::RGBA white = {255, 255, 255, 255};
+
+    const uint32 flags = pAtomic->geometry->flags;
+    if (IsMeshAlpha(pInst, flags, false, false))
+        return rwpipe::BATCH_MESH_SKIP;
+    rw::Material* pMaterial = pInst->material;
+
+    CPipeMeshParams params;
+    memset(&params, 0, sizeof(params));
+    s_batchGetParams(pAtomic, pInst, &params, &pMesh->color);
+    if ((flags & rw::Geometry::LIGHT) && params.fSpecular > 0.0f)
+        return rwpipe::BATCH_MESH_NONE;
+    if (params.envMode != PIPE_ENV_NONE)
+    {
+        if (params.envMode != PIPE_ENV_NORMAL || s_bBatchTrace)
+            return rwpipe::BATCH_MESH_NONE;
+        pMesh->envTexture = params.pEnvTexture;
+        pMesh->envFactor[0] = params.envFactor[0];
+        pMesh->envFactor[1] = params.envFactor[1];
+        pMesh->envFactor[2] = params.envFactor[2];
+        pMesh->envFactor[3] = params.envFactorDiffuse ? 1.0f : 0.0f;
+    }
+
+    if (!(flags & rw::Geometry::MODULATE))
+        pMesh->color = white;
+    pMesh->texture = (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pMaterial->texture : NULL;
+    if (s_bBatchStochastic && IsTextureStochastic(pMaterial->texture))
+        pMesh->flags = BATCH_STOCHASTIC;
+    return rwpipe::BATCH_MESH_DRAW;
+}
+
+// optimisation: a plain building's opaque meshes as records of an indirect draw, made once for its geometry, without
+// the uniforms and textures CustomPipeRender sets for each. what sways or BatchMeshCB turns down is drawn as usual
+static bool BatchAtomic(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
+{
+    const uint32 pipeId = pAtomic->pipeline->pluginID;
+    if (pipeId != CUSTOM_BUILDING_PIPE_ID && pipeId != CUSTOM_BUILDING_DN_PIPE_ID)
+        return false;
+    // unlit ones are black
+    const uint32 flags = pAtomic->geometry->flags;
+    if (!(flags & (rw::Geometry::LIGHT | rw::Geometry::PRELIT)) || (s_bBatchWind && IsAtomicWindShaded(pAtomic)))
+        return false;
+    rwpipe::lightingCB(pAtomic);
+    s_batchGetParams = getParams;
+    // what BatchMeshCB chose with
+    const uint32 gen = (s_bBatchStochastic ? 1 : 0) | (s_bBatchTrace ? 2 : 0);
+    rw::bool32 bSkippedAlpha = FALSE;
+    if (!rw::vk::batchAtomic(pAtomic, pHeader, BatchMeshCB, gen, &bSkippedAlpha))
+        return false;
+    s_bSkippedAlpha |= bSkippedAlpha != FALSE;
+    return true;
+}
+#endif
+
 void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
 {
+    ZoneScopedN("CustomPipeRender");
     static const rw::RGBA black = {0, 0, 0, 255};
+
+#ifdef RW_VULKAN
+    // only what waits for the blended ones, all that's solid
+    if (s_bBatching && s_meshes == PIPE_MESHES_OPAQUE && BatchAtomic(pAtomic, pHeader, getParams))
+        return;
+#endif
 
     const uint32 flags = pAtomic->geometry->flags;
     rwpipe::setWorldMatrix(pAtomic->getFrame()->getLTM());

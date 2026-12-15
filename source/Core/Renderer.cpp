@@ -404,6 +404,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
     if (CGame::currArea == AREA_MAIN_MAP)
         rw::SetRenderState(rw::ALPHATESTREF, 140);
 
+    CustomPipeBatchBegin();
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
     {
         PrefetchRenderData(ms_aVisibleEntityPtrs, i, ms_nNoOfVisibleEntities);
@@ -452,6 +453,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
         // roadsigns are drawn with it and a clump's atomics aren't all the custom pipes'
         RenderOneNonRoadOpaque(pEntity, s_aAlphaDeferredPtrs, s_nNoOfAlphaDeferred);
     }
+    CustomPipeBatchEnd();
     CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes();
 
     float oldZShift = Scene.camera->zShift;
@@ -459,11 +461,13 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
     Scene.camera->zShift += gfLodZShift;
     Scene.camera->beginUpdate();
 
+    CustomPipeBatchBegin();
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
     {
         PrefetchRenderData(ms_aVisibleLodPtrs, i, ms_nNoOfVisibleLods);
         RenderOneNonRoadOpaque(ms_aVisibleLodPtrs[i], s_aLodAlphaDeferredPtrs, s_nNoOfLodAlphaDeferred);
     }
+    CustomPipeBatchEnd();
 
     Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
