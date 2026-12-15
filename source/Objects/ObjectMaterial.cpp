@@ -410,6 +410,11 @@ bool NetHook_ObjectRenderBegin(CObject* pObject)
     return true;
 }
 
+bool NetHook_ObjectHasMaterials(CObject* pObject)
+{
+    return !s_objects.empty() && s_objects.find(pObject) != s_objects.end();
+}
+
 void NetHook_ObjectRenderEnd(CObject* pObject)
 {
     for (size_t i = s_savedMaterials.size(); i-- > 0;)

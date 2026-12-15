@@ -28,6 +28,7 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/GpuScene.h"
 #include "../Renderer/CustomRoadsignMgr.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
@@ -110,6 +111,8 @@ CEntity::CEntity()
     numLodChildren = 0;
     numLodChildrenRendered = 0;
     m_pLod = NULL;
+    m_gpuSlot = -1;
+    m_gpuFrame = 0;
 }
 
 CEntity::~CEntity()
@@ -446,6 +449,7 @@ void CEntity::DeleteRwObject()
 
         m_pRwObject = NULL;
         CModelInfo::GetModelInfo(m_nModelIndex)->RemoveRef();
+        CGpuScene::Remove(this);
 
         CStreaming::RemoveEntity(m_pLastRenderedLink);
         m_pLastRenderedLink = NULL;
@@ -884,6 +888,11 @@ void CEntity::Render()
         rw::SetRenderState(rw::ALPHATESTREF, currAlphaRef);
 
     m_nFlags.bImBeingRendered = false;
+}
+
+void CEntity::RenderedOnGpu()
+{
+    CStreaming::RenderEntity(m_pLastRenderedLink);
 }
 
 bool CEntity::GetIsTouching(CEntity* pEntity) const

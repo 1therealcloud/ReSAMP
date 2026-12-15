@@ -1,0 +1,252 @@
+#version 460
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference_uvec2 : require
+// the gpu culled buildings and objects (GpuScene.cpp): each candidate's bound sphere against the main camera's and the
+// mirror's frustum as CCamera::IsSphereVisible, its box against the hi-z as COcclusion::IsBehindDepth, then its
+// model's meshes as pipe_batch.vert's records and indirect draws in their bucket's room (rw::vk::sceneDispatch)
+
+layout(local_size_x = 64) in;
+
+// keep in sync with librw's rwvkpipe.h
+struct Instance
+{
+	vec4 rows[3];	// the world matrix's x, y and z rows
+	uvec4 info;	// model, flags, lights, app
+	vec4 appData[4];	// GpuScene.cpp's: bound sphere, box centre, box half size
+};
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Instances { Instance i[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Models { uvec4 m[]; };	// first mesh, meshes, bucket, flags
+struct Mesh
+{
+	uvec4 draw;	// indices, first index, vertex offset, flags <<24
+	vec4 matColor;
+	vec4 surfProps;
+	uvec4 slots;	// texture, samplers, env map, pad
+	vec4 envFactor;
+};
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Meshes { Mesh m[]; };
+// pipe_batch.vert's
+struct BatchDraw
+{
+	mat4 world;
+	vec4 matColor;
+	vec4 surfProps;
+	uvec4 slots;
+	vec4 envFactor;
+};
+layout(buffer_reference, std430, buffer_reference_align = 16) writeonly buffer Records { BatchDraw d[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Cmds { uint c[]; };	// five a draw
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer Counts { uint n[]; };
+layout(buffer_reference, std430, buffer_reference_align = 8) readonly buffer Pairs { uvec2 p[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer Floats { float f[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Feedback { uint f[]; };	// the dispatch an instance was last seen in
+
+// keep in sync with GpuScene.cpp's tGpuSceneParams
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Params
+{
+	vec4 mainRows[3];	// the camera's inverse matrix
+	vec4 mirrorRows[3];
+	vec4 frustum;	// the left and right normals' xy
+	vec4 frustum2;	// the bottom and top normals' yz
+	vec4 clip;	// near, far, the mirror's on, the hi-z's on
+	vec4 viewProj[4];	// the hi-z's, columns
+	vec4 depthCam;	// its camera's position, the margin
+	vec4 pixelToNdc;
+	ivec4 rect;
+	uvec4 levels[3];	// where the hi-z's levels start in the app data, in floats
+	uvec4 sets;	// the light set of unlit geometry
+};
+
+layout(push_constant) uniform Push
+{
+	uvec2 candidates;	// the instance, the light set
+	uvec2 instances, models, meshes, records, cmds, counts;
+	uvec2 bases;	// a bucket's first draw, its room
+	uvec2 params;
+	uvec2 appData;
+	uvec2 feedback;
+	uint numCandidates;
+	uint frame;
+} pc;
+
+const int OCCLUSION_W = 256;
+const int OCCLUSION_H = 144;
+const int DEPTH_CULL_LEVELS = 9;
+const int DEPTH_CULL_MAX_TEXELS = 4;
+const float DEPTH_CULL_MIN_DEPTH = 1.0;
+
+bool
+SphereVisible(vec4 rows[3], vec3 p, float r, Params prm)
+{
+	vec3 c = vec3(dot(rows[0], vec4(p, 1.0)), dot(rows[1], vec4(p, 1.0)), dot(rows[2], vec4(p, 1.0)));
+	if(c.y + r < prm.clip.x)
+		return false;
+	if(c.y - r > prm.clip.y)
+		return false;
+	if(c.x*prm.frustum.x + c.y*prm.frustum.y > r)
+		return false;
+	if(c.x*prm.frustum.z + c.y*prm.frustum.w > r)
+		return false;
+	if(c.y*prm.frustum2.x + c.z*prm.frustum2.y > r)
+		return false;
+	if(c.y*prm.frustum2.z + c.z*prm.frustum2.w > r)
+		return false;
+	return true;
+}
+
+int
+ClampPixel(float p, int size)
+{
+	int i = int(floor(p));
+	return i < 0 ? 0 : i >= size ? size - 1 : i;
+}
+
+int
+LevelWidth(int level)
+{
+	return ((OCCLUSION_W - 1) >> level) + 1;
+}
+
+uint
+LevelStart(Params prm, int level)
+{
+	return prm.levels[level >> 2][level & 3];
+}
+
+// COcclusion::IsBehindDepth's, the box's world centre and axes with the margin in
+bool
+BehindDepth(Params prm, vec3 centre, vec3 axes[3], bool sphere, float radius)
+{
+	vec4 r0 = vec4(prm.viewProj[0].x, prm.viewProj[1].x, prm.viewProj[2].x, prm.viewProj[3].x);
+	vec4 r1 = vec4(prm.viewProj[0].y, prm.viewProj[1].y, prm.viewProj[2].y, prm.viewProj[3].y);
+	vec4 r3 = vec4(prm.viewProj[0].w, prm.viewProj[1].w, prm.viewProj[2].w, prm.viewProj[3].w);
+	vec4 v = vec4(centre - prm.depthCam.xyz, 1.0);
+	float cx = dot(r0, v);
+	float cy = dot(r1, v);
+	float cw = dot(r3, v);
+	float ex, ey, ew, nearest;
+	if(sphere){
+		ex = radius*(abs(r0.x) + abs(r0.y) + abs(r0.z));
+		ey = radius*(abs(r1.x) + abs(r1.y) + abs(r1.z));
+		ew = radius*(abs(r3.x) + abs(r3.y) + abs(r3.z));
+		nearest = cw - radius;
+	}else{
+		ex = ey = ew = 0.0;
+		for(int i = 0; i < 3; i++){
+			ex += abs(dot(r0.xyz, axes[i]));
+			ey += abs(dot(r1.xyz, axes[i]));
+			ew += abs(dot(r3.xyz, axes[i]));
+		}
+		nearest = cw - ew;
+	}
+	if(nearest < DEPTH_CULL_MIN_DEPTH)
+		return false;
+	float wMin = cw - ew, wMax = cw + ew;
+	if(wMin < DEPTH_CULL_MIN_DEPTH)
+		return false;
+	float xMin = (cx - ex) / ((cx - ex) >= 0.0 ? wMax : wMin);
+	float xMax = (cx + ex) / ((cx + ex) >= 0.0 ? wMin : wMax);
+	float yMin = (cy - ey) / ((cy - ey) >= 0.0 ? wMax : wMin);
+	float yMax = (cy + ey) / ((cy + ey) >= 0.0 ? wMin : wMax);
+	if(xMin < -1.0 || xMax > 1.0 || yMin < -1.0 || yMax > 1.0)
+		return false;
+
+	ivec4 rect = prm.rect;
+	float px0 = (xMin - prm.pixelToNdc.z) / prm.pixelToNdc.x - rect.x;
+	float px1 = (xMax - prm.pixelToNdc.z) / prm.pixelToNdc.x - rect.x;
+	float py0 = (yMin - prm.pixelToNdc.w) / prm.pixelToNdc.y - rect.y;
+	float py1 = (yMax - prm.pixelToNdc.w) / prm.pixelToNdc.y - rect.y;
+	if(py0 > py1){
+		float t = py0;
+		py0 = py1;
+		py1 = t;
+	}
+	int x0 = ClampPixel(px0, rect.z) * OCCLUSION_W / rect.z;
+	int x1 = ClampPixel(px1, rect.z) * OCCLUSION_W / rect.z;
+	int y0 = ClampPixel(py0, rect.w) * OCCLUSION_H / rect.w;
+	int y1 = ClampPixel(py1, rect.w) * OCCLUSION_H / rect.w;
+	int level = 0;
+	while(level < DEPTH_CULL_LEVELS - 1 && (x1 - x0 >= DEPTH_CULL_MAX_TEXELS || y1 - y0 >= DEPTH_CULL_MAX_TEXELS)){
+		x0 >>= 1;
+		x1 >>= 1;
+		y0 >>= 1;
+		y1 >>= 1;
+		level++;
+	}
+	Floats depth = Floats(pc.appData);
+	uint start = LevelStart(prm, level);
+	int width = LevelWidth(level);
+	for(int y = y0; y <= y1; y++)
+		for(int x = x0; x <= x1; x++)
+			if(depth.f[start + uint(y*width + x)] >= nearest)
+				return false;
+	return true;
+}
+
+void
+main(void)
+{
+	uint id = gl_GlobalInvocationID.x;
+	if(id >= pc.numCandidates)
+		return;
+	uvec2 cand = Pairs(pc.candidates).p[id];
+	Instance inst = Instances(pc.instances).i[cand.x];
+	Params prm = Params(pc.params);
+
+	// the scale's in the rows
+	vec3 colX = vec3(inst.rows[0].x, inst.rows[1].x, inst.rows[2].x);
+	vec3 colY = vec3(inst.rows[0].y, inst.rows[1].y, inst.rows[2].y);
+	vec3 colZ = vec3(inst.rows[0].z, inst.rows[1].z, inst.rows[2].z);
+	vec3 pos = vec3(inst.rows[0].w, inst.rows[1].w, inst.rows[2].w);
+	float scale = sqrt(max(dot(colX, colX), max(dot(colY, colY), dot(colZ, colZ))));
+
+	vec4 sphere = inst.appData[0];
+	vec3 centre = pos + colX*sphere.x + colY*sphere.y + colZ*sphere.z;
+	float radius = sphere.w*scale;
+	bool visible = SphereVisible(prm.mainRows, centre, radius, prm);
+	if(!visible && prm.clip.z != 0.0)
+		visible = SphereVisible(prm.mirrorRows, centre, radius, prm);
+	if(!visible)
+		return;
+
+	if(prm.clip.w != 0.0){
+		float margin = prm.depthCam.w;
+		bool useSphere = (inst.info.w & 1u) != 0u;
+		vec3 boxCentre = pos + colX*inst.appData[1].x + colY*inst.appData[1].y + colZ*inst.appData[1].z;
+		vec3 ext = inst.appData[2].xyz;
+		vec3 axes[3];
+		axes[0] = colX*ext.x + normalize(colX)*margin;
+		axes[1] = colY*ext.y + normalize(colY)*margin;
+		axes[2] = colZ*ext.z + normalize(colZ)*margin;
+		if(BehindDepth(prm, useSphere ? centre : boxCentre, axes, useSphere, radius + margin))
+			return;
+	}
+
+	Feedback(pc.feedback).f[cand.x] = pc.frame;
+	uvec4 model = Models(pc.models).m[inst.info.x];
+	uint b = model.z*8u + (inst.info.y & 7u);
+	uvec2 room = Pairs(pc.bases).p[b];
+	uint first = atomicAdd(Counts(pc.counts).n[b], model.y);
+	// the host counted the room from the candidates, this is only a guard
+	if(first + model.y > room.y)
+		return;
+	uint lights = (model.w & 1u) != 0u ? cand.y : prm.sets.x;
+	mat4 world = mat4(vec4(colX, 0.0), vec4(colY, 0.0), vec4(colZ, 0.0), vec4(pos, 1.0));
+	Meshes meshes = Meshes(pc.meshes);
+	Records records = Records(pc.records);
+	Cmds cmds = Cmds(pc.cmds);
+	for(uint k = 0u; k < model.y; k++){
+		Mesh m = meshes.m[model.x + k];
+		uint index = room.x + first + k;
+		records.d[index].world = world;
+		records.d[index].matColor = m.matColor;
+		records.d[index].surfProps = m.surfProps;
+		records.d[index].slots = uvec4(lights | m.draw.w, m.slots.x, m.slots.y, m.slots.z);
+		records.d[index].envFactor = m.envFactor;
+		cmds.c[index*5u + 0u] = m.draw.x;
+		cmds.c[index*5u + 1u] = 1u;
+		cmds.c[index*5u + 2u] = m.draw.y;
+		cmds.c[index*5u + 3u] = m.draw.z;
+		cmds.c[index*5u + 4u] = index;
+	}
+}

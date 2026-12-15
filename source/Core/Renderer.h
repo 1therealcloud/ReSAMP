@@ -43,6 +43,8 @@ public:
         int32 numPeds;
         int32 numVehicles;
         int32 numFading;
+        // left to the gpu to cull
+        int32 numGpu;
     };
     static const CullStats& GetCullStats()
     {
@@ -71,8 +73,8 @@ protected:
     static CEntity* ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
     static bool m_loadingPriority;
     static CullStats ms_cullStats;
-    // off the screen or behind an occluder, counted
-    static bool IsEntityCulled(CEntity* pEntity);
+    // off the screen or behind an occluder, counted. bGpu: CGpuScene's candidates aren't
+    static bool IsEntityCulled(CEntity* pEntity, bool bGpu = true);
     static bool ms_bInTheSky;
     static CEntity* m_pFirstPersonVehicle;
     static float ms_lowLodDistScale;
@@ -106,6 +108,8 @@ public:
     static void RenderOneNonRoad(CEntity* pEntity);
     // fetches the render data of the entities after the i'th ahead, NULL ones are skipped
     static void PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n);
+    // a CGpuScene candidate the cpu draws after all
+    static void AddGpuFallback(CEntity* pEntity, bool bLod);
     static bool SetupVehiclePedLights(CPhysical* pEntity);
     static void RemoveVehiclePedLights(CPhysical* pEntity, bool ResetColours);
     static void RequestObjectsInDirection(const CVector& posn, float heading, int32 flags);

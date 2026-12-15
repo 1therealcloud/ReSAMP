@@ -22,6 +22,7 @@
 // lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
 #ifdef RW_VULKAN
 // built from vk/pipe.vert and vk/pipe.frag by vk/gen.py
+#include "vk/spv/gpuscene_comp.spv.inc"
 #include "vk/spv/pipe_batch_noAT_frag.spv.inc"
 #include "vk/spv/pipe_batch_vert.spv.inc"
 #include "vk/spv/pipe_frag.spv.inc"
@@ -74,6 +75,14 @@ static bool s_bBatchStochastic;
 static bool s_bBatchWind;
 static bool s_bBatchTrace;
 static CustomPipeMeshParamsCB s_batchGetParams;
+// the buildings' pipelines' getParams, for the scene's models
+static CustomPipeMeshParamsCB s_buildingParams;
+static CustomPipeMeshParamsCB s_buildingDNParams;
+// what CustomPipeSceneBegin chose with
+static bool s_bSceneOn;
+static bool s_bSceneStochastic;
+static bool s_bSceneWind;
+static bool s_bSceneTrace;
 #endif
 static int32 s_pipeOpenCount;
 
@@ -509,6 +518,78 @@ static bool BatchAtomic(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader
     return true;
 }
 #endif
+
+void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams)
+{
+#ifdef RW_VULKAN
+    if (pipeId == CUSTOM_BUILDING_PIPE_ID)
+        s_buildingParams = getParams;
+    else if (pipeId == CUSTOM_BUILDING_DN_PIPE_ID)
+        s_buildingDNParams = getParams;
+#endif
+}
+
+bool CustomPipeSceneBegin()
+{
+#ifdef RW_VULKAN
+    s_bSceneOn = false;
+    if (!s_pBatchShader || !CExtraSettings::Get(EXTRA_SETTING_BATCH_DRAWS) || !CExtraSettings::Get(EXTRA_SETTING_GPU_CULLING) ||
+        !CExtraSettings::IsAvailable(EXTRA_SETTING_GPU_CULLING))
+        return false;
+    if (!rw::vk::sceneInit(gpuscene_comp_spv, sizeof(gpuscene_comp_spv)))
+        return false;
+    // as the main camera's CustomPipeBatchBegin chooses
+    s_bSceneStochastic = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
+    s_bSceneWind = CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;
+    s_bSceneTrace = s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::vk::rtReflectionsReady();
+    s_bSceneOn = true;
+    return true;
+#else
+    return false;
+#endif
+}
+
+int32 CustomPipeSceneModel(rw::Atomic* pAtomic)
+{
+#ifdef RW_VULKAN
+    if (!s_bSceneOn || !pAtomic->pipeline || !pAtomic->geometry)
+        return -1;
+    const uint32 pipeId = pAtomic->pipeline->pluginID;
+    CustomPipeMeshParamsCB getParams = pipeId == CUSTOM_BUILDING_PIPE_ID ? s_buildingParams : pipeId == CUSTOM_BUILDING_DN_PIPE_ID ? s_buildingDNParams : NULL;
+    if (!getParams)
+        return -1;
+    // as BatchAtomic's
+    const uint32 flags = pAtomic->geometry->flags;
+    if (!(flags & (rw::Geometry::LIGHT | rw::Geometry::PRELIT)) || (flags & rw::Geometry::NATIVE) || (s_bSceneWind && IsAtomicWindShaded(pAtomic)))
+        return -1;
+    rwpipe::InstanceDataHeader* pHeader = (rwpipe::InstanceDataHeader*)pAtomic->geometry->instData;
+    if (!pHeader)
+        return -1;
+    const bool bStochastic = s_bBatchStochastic, bTrace = s_bBatchTrace;
+    const CustomPipeMeshParamsCB oldParams = s_batchGetParams;
+    s_bBatchStochastic = s_bSceneStochastic;
+    s_bBatchTrace = s_bSceneTrace;
+    s_batchGetParams = getParams;
+    const uint32 gen = (s_bSceneStochastic ? 1 : 0) | (s_bSceneTrace ? 2 : 0);
+    const int32 model = rw::vk::sceneModel(pAtomic, pHeader, BatchMeshCB, gen);
+    s_bBatchStochastic = bStochastic;
+    s_bBatchTrace = bTrace;
+    s_batchGetParams = oldParams;
+    return model;
+#else
+    return -1;
+#endif
+}
+
+void CustomPipeSceneDraw(int32 group)
+{
+#ifdef RW_VULKAN
+    if (!s_bSceneOn || !s_pBatchShader)
+        return;
+    SetCameraNormalMatrix();
+    rw::vk::sceneDraw(group, s_pBatchShader);
+#endif
+}
 
 void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
 {

@@ -713,7 +713,7 @@ static const int32 DEPTH_CULL_MAX_TEXELS = 4;
 // optimisation: the gpu's capture costs more than the culling saves every frame at high fps
 static const uint32 DEPTH_CULL_CAPTURE_INTERVAL = 8;
 // the gpu's levels, then down to 1x1 from its last
-static const int32 DEPTH_CULL_LEVELS = 9;
+static const int32 DEPTH_CULL_LEVELS = OCCLUSION_DEPTH_LEVELS;
 
 static const rw::vk::OcclusionDepth* s_pDepth;
 static float s_fDepthMargin;
@@ -821,6 +821,15 @@ int32 COcclusion::GetDepthAge()
     return -1;
 #endif
 }
+
+#ifdef RW_VULKAN
+const rw::vk::OcclusionDepth* COcclusion::GetDepthCulling(const float* const** pppLevels, float* pMargin)
+{
+    *pppLevels = s_apLevels;
+    *pMargin = s_fDepthMargin;
+    return s_pDepth;
+}
+#endif
 
 bool COcclusion::IsBehindDepth(CEntity* pEntity)
 {

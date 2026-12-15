@@ -66,6 +66,7 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::I
 
 rwpipe::ObjPipeline* CCustomBuildingDNPipeline::CreateCustomObjPipe()
 {
+    CustomPipeSetBatchParams(CUSTOM_BUILDING_DN_PIPE_ID, DNPipeMeshParams);
     return CustomPipeCreate(CUSTOM_BUILDING_DN_PIPE_ID, CustomPipeRenderCB);
 }
 

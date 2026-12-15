@@ -65,6 +65,8 @@ char* NetHook_MenuText(const char* szKey);
 // Objects/Object.cpp CObject::Render: swap in SetObjectMaterial overrides around the render; true when swapped and
 // NetHook_ObjectRenderEnd must be called (Objects/ObjectMaterial.cpp)
 bool NetHook_ObjectRenderBegin(CObject* pObject);
+// whether the server gave it materials, NetHook_ObjectRenderBegin swaps them in
+bool NetHook_ObjectHasMaterials(CObject* pObject);
 void NetHook_ObjectRenderEnd(CObject* pObject);
 // Animation/AnimManager.cpp AddAnimation/BlendAnimation by group and id: the local ped's last queued anim,
 // packed by sa-mp when no named anim task runs (Animation/PedAnims.cpp); fDelta < 0 keeps the last blend

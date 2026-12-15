@@ -101,6 +101,14 @@ bool CustomPipeSkippedAlpha();
 // with the render state then, the cull mode each one's
 void CustomPipeBatchBegin();
 void CustomPipeBatchEnd();
+// the getParams a pipeline's atomics are batched with, the buildings' register theirs
+void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams);
+// the gpu culled draws (CGpuScene): whether they're on this frame, once before the scan
+bool CustomPipeSceneBegin();
+// an atomic's model as BatchAtomic batches it whole, -1 if it can't be
+int32 CustomPipeSceneModel(rw::Atomic* pAtomic);
+// the frame's culled draws of a group in the current pass
+void CustomPipeSceneDraw(int32 group);
 // a librw object pipeline with the default instancing and the render callback
 rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*));
 // moves the wind's noise along with the weather's wind, once a frame

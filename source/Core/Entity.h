@@ -120,6 +120,12 @@ protected:
     void UpdateBoundCache() const;
 
 public:
+    // CGpuScene's instance (-1 none) and the frame it's a candidate in
+    int32 m_gpuSlot;
+    uint32 m_gpuFrame;
+    // the streaming's as Render's, for what the gpu draws
+    void RenderedOnGpu();
+
     void GetBoundSphere(CVector& centre, float& radius) const;
     // padded world aabb of the col box, for non-physical entities only
     const CBox& GetWorldBoundBox() const

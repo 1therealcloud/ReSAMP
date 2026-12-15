@@ -99,6 +99,8 @@ static const sGraphicsSetting aPerformance[] = {
      GRAPHICS_MENU_NO_DEVICE},
     {EXTRA_SETTING_BATCH_DRAWS, "Batched Draws", "Buildings and ground are drawn with less work for the CPU. Needs ray tracing support.",
      GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_GPU_CULLING, "GPU Culling", "The GPU finds which buildings and objects are in view, the CPU does less. Needs Batched Draws.",
+     GRAPHICS_MENU_NO_DEVICE},
 };
 
 static const sGraphicsSetting aAudio[] = {

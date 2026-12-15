@@ -11,6 +11,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
+#include "../Renderer/GpuScene.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/Shadows.h"
@@ -172,9 +173,14 @@ void CRenderer::ConstructRenderList()
 
     ResetLodRenderLists();
 
+    CGpuScene::BeginScan();
+
     ScanWorld();
 
     ProcessLodRenderLists();
+
+    CGpuScene::EndScan();
+    ms_cullStats.numGpu = CGpuScene::GetNumCandidates();
 
     SortFrontToBack(ms_aVisibleEntityPtrs, s_aVisibleEntityDists, ms_nNoOfVisibleEntities);
     SortFrontToBack(ms_aVisibleLodPtrs, s_aVisibleLodDists, ms_nNoOfVisibleLods);
@@ -199,6 +205,8 @@ void CRenderer::ConstructRenderList()
 void CRenderer::PreRender()
 {
     ZoneScopedN("CRenderer::PreRender");
+    CGpuScene::PreRender();
+
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
         ms_aVisibleLodPtrs[i]->PreRender();
 
@@ -240,6 +248,8 @@ void CRenderer::RenderRoads()
 
     DeActivateDirectional();
     SetAmbientColours();
+
+    CGpuScene::Draw(GPU_SCENE_ROADS);
 
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
     {
@@ -405,6 +415,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
         rw::SetRenderState(rw::ALPHATESTREF, 140);
 
     CustomPipeBatchBegin();
+    CGpuScene::Draw(GPU_SCENE_MAIN);
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
     {
         PrefetchRenderData(ms_aVisibleEntityPtrs, i, ms_nNoOfVisibleEntities);
@@ -462,6 +473,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
     Scene.camera->beginUpdate();
 
     CustomPipeBatchBegin();
+    CGpuScene::Draw(GPU_SCENE_LODS);
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
     {
         PrefetchRenderData(ms_aVisibleLodPtrs, i, ms_nNoOfVisibleLods);
@@ -814,6 +826,9 @@ void CRenderer::AddEntityToRenderList(CEntity* pEntity, float dist)
         return;
     }
 
+    if (CGpuScene::Add(pEntity))
+        return;
+
     // the lists were unbounded, an object heavy server overran them
     if (pEntity->GetNumLodChildren() > 0 && !pEntity->m_nFlags.bUnderwater)
     {
@@ -830,7 +845,24 @@ void CRenderer::AddEntityToRenderList(CEntity* pEntity, float dist)
     }
 }
 
-bool CRenderer::IsEntityCulled(CEntity* pEntity)
+void CRenderer::AddGpuFallback(CEntity* pEntity, bool bLod)
+{
+    if (bLod)
+    {
+        if (ms_nNoOfVisibleLods < MAX_VISIBLE_LOD_PTRS)
+        {
+            s_aVisibleLodDists[ms_nNoOfVisibleLods] = 0.0f;
+            ms_aVisibleLodPtrs[ms_nNoOfVisibleLods++] = pEntity;
+        }
+    }
+    else if (ms_nNoOfVisibleEntities < MAX_VISIBLE_ENTITY_PTRS)
+    {
+        s_aVisibleEntityDists[ms_nNoOfVisibleEntities] = 0.0f;
+        ms_aVisibleEntityPtrs[ms_nNoOfVisibleEntities++] = pEntity;
+    }
+}
+
+bool CRenderer::IsEntityCulled(CEntity* pEntity, bool bGpu)
 {
     ms_cullStats.numTested++;
     if (!pEntity->GetIsOnScreen())
@@ -838,6 +870,9 @@ bool CRenderer::IsEntityCulled(CEntity* pEntity)
         ms_cullStats.numFrustum++;
         return true;
     }
+    // optimisation: the gpu only gets what's on screen, it culls the occluded ones
+    if (bGpu && CGpuScene::IsCandidate(pEntity))
+        return false;
     if (pEntity->IsEntityOccluded())
     {
         ms_cullStats.numOccluded++;
@@ -936,7 +971,7 @@ CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity* pEntity,
         }
         if (!pEntity->m_nFlags.bIsVisible)
             return ENTITY_INVISIBLE;
-        else if (!IsEntityCulled(pEntity))
+        else if (!IsEntityCulled(pEntity, false))
         {
             pEntity->m_nFlags.bDistanceFade = true;
             if (pEntity->GetLod() && pEntity->GetLod()->GetNumLodChildren() > 1)

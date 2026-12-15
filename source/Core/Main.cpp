@@ -20,6 +20,7 @@
 #include "../Renderer/CloudLayer.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/GpuScene.h"
 #include "../Renderer/RealSkybox.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/MotionVectors.h"
@@ -678,6 +679,9 @@ void Idle(void* param)
         NetGameProcessPedsAfterPreRender();
 
         g_realTimeShadowMan.Update();
+
+        // before the mirror's pass, it draws them too
+        CGpuScene::Dispatch();
 
         CMirrors::BeforeMainRender();
 

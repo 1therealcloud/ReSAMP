@@ -1520,9 +1520,9 @@ static void DrawDebug(float k)
 
     const CRenderer::CullStats& cull = CRenderer::GetCullStats();
     int32 numCulled = cull.numFrustum + cull.numOccluded + cull.numBehindDepth;
-    snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%), hi-z %d (%d%%)", numCulled, cull.numTested,
+    snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%), hi-z %d (%d%%), gpu %d", numCulled, cull.numTested,
              Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested),
-             cull.numBehindDepth, Percent(cull.numBehindDepth, cull.numTested));
+             cull.numBehindDepth, Percent(cull.numBehindDepth, cull.numTested), cull.numGpu);
     int32 depthAge = COcclusion::GetDepthAge();
     if (depthAge == -2)
         snprintf(lines[numLines++], sizeof(lines[0]), "hi-z: no depth");

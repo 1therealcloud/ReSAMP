@@ -92,6 +92,7 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::Ins
 
 rwpipe::ObjPipeline* CCustomBuildingPipeline::CreateCustomObjPipe()
 {
+    CustomPipeSetBatchParams(CUSTOM_BUILDING_PIPE_ID, BuildingPipeMeshParams);
     return CustomPipeCreate(CUSTOM_BUILDING_PIPE_ID, CustomPipeRenderCB);
 }
 
