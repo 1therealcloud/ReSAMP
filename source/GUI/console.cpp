@@ -684,6 +684,7 @@ static std::deque<uint64> s_frameTimes;
 static const uint64 CONSOLE_FPS_SHOW_NS = SDL_NS_PER_SECOND / 4;
 static int s_nShownFps = -1;
 static uint64 s_nFpsShownTime;
+static uint64 s_nDebugShownTime;
 
 static void SampleFps()
 {
@@ -1469,7 +1470,6 @@ static void DrawDebug(float k)
     char a[16], b[16];
 
     snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %s ms", GetFps(), FormatFloat(a, sizeof(a), GetFrameTime()));
-    UpdateDebugRates();
     const DebugTimes& times = s_debugRates.times;
     // the waits for the gpu aren't the cpu's work
     float cpu = times.update + times.scene + times.ui + times.net + times.present - times.wait;
@@ -1830,8 +1830,18 @@ bool CConsole::UpdateOverlay()
     PrintSwapchain();
 #endif
 
-    bool bChanged = s_aOptions[CONSOLE_DEBUG];
+    bool bChanged = false;
     uint64 now = SDL_GetTicksNS();
+    // optimisation: the debug lines are drawn again 4 times a second, an imgui frame each frame cost 0.2 ms
+    if (s_aOptions[CONSOLE_DEBUG])
+    {
+        UpdateDebugRates();
+        if (now - s_nDebugShownTime >= CONSOLE_FPS_SHOW_NS)
+        {
+            bChanged = true;
+            s_nDebugShownTime = now;
+        }
+    }
     if (s_nShownFps < 0 || now - s_nFpsShownTime >= CONSOLE_FPS_SHOW_NS)
     {
         int fps = GetFps();
