@@ -33,6 +33,8 @@ static const float GPU_SCENE_BASE_LIGHTING = 0.05f;
 // what the gpu saw in its last dispatches is what's on screen, a new candidate is until it can tell
 #define GPU_SCENE_SEEN_DISPATCHES 2
 #define GPU_SCENE_NEW_FRAMES 6
+// how often a model's atomic is checked again, its materials and textures
+#define GPU_SCENE_MODEL_CHECK_FRAMES 8
 
 // keep in sync with vk/gpuscene.comp's Params
 struct tGpuSceneParams
@@ -64,6 +66,8 @@ struct tGpuSlot
     int32 model;
     uint32 flags;
     uint32 boundsGen;
+    // the entity's position when the rows were set
+    float pos[3];
     // the frames it's been a candidate since
     uint32 firstFrame;
     uint32 lastFrame;
@@ -82,9 +86,20 @@ struct tGpuCandidate
     bool bSeen;
 };
 
+// a model info's scene model this frame, for the atomics of its geometry
+struct tGpuModel
+{
+    const rw::Geometry* pGeometry;
+    const rw::ObjPipeline* pPipeline;
+    uint32 frame;
+    uint32 checkFrame;
+    int32 model;
+};
+
 static bool s_bEnabled;
 static uint32 s_nFrame = 1;
 static tGpuSlot* s_aSlots;
+static tGpuModel* s_aModels;
 static tGpuCandidate* s_aCandidates;
 static uint32* s_aPairs;
 static int32* s_aPairCandidates;
@@ -127,6 +142,7 @@ void CGpuScene::BeginScan()
     if (s_bEnabled && !s_aSlots)
     {
         s_aSlots = new tGpuSlot[rw::vk::SCENE_INSTANCES];
+        s_aModels = new tGpuModel[NUM_MODEL_INFOS]();
         s_aCandidates = new tGpuCandidate[GPU_SCENE_MAX_CANDIDATES];
         s_aPairs = new uint32[GPU_SCENE_MAX_CANDIDATES * 2];
         s_aPairCandidates = new int32[GPU_SCENE_MAX_CANDIDATES];
@@ -223,7 +239,34 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     if (pModelInfo->GetAlpha() != 255 || pModelInfo->GetModelType() == MI_TYPE_TIME || CGlass::IsObjectGlass(pEntity))
         return false;
     rw::Atomic* pAtomic = (rw::Atomic*)pObject;
-    const int32 model = CustomPipeSceneModel(pAtomic);
+    // optimisation: once a frame for a model, its entities share the geometry
+    tGpuModel* pModel = &s_aModels[mi];
+    const bool bSame = pModel->pGeometry == pAtomic->geometry && pModel->pPipeline == pAtomic->pipeline;
+    if (pModel->frame != s_nFrame || !bSame)
+    {
+        // optimisation: its atomic's checked every few frames, the handle's kept for the dispatch in between
+        int32 model = -1;
+        bool bChecked = false;
+        if (bSame && s_nFrame - pModel->checkFrame < GPU_SCENE_MODEL_CHECK_FRAMES)
+        {
+            bChecked = pModel->model < 0;
+            if (!bChecked)
+            {
+                model = rw::vk::sceneKeepModel(pModel->model);
+                bChecked = model >= 0;
+            }
+        }
+        if (!bChecked)
+        {
+            model = CustomPipeSceneModel(pAtomic);
+            pModel->pGeometry = pAtomic->geometry;
+            pModel->pPipeline = pAtomic->pipeline;
+            pModel->checkFrame = s_nFrame;
+        }
+        pModel->model = model;
+        pModel->frame = s_nFrame;
+    }
+    const int32 model = pModel->model;
     if (model < 0)
         return false;
 
@@ -236,12 +279,9 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         group = GPU_SCENE_ROADS;
     const uint32 flags = (pEntity->m_nFlags.bBackfaceCulled ? 0 : rw::vk::SCENE_CULL_NONE) | (uint32)group << rw::vk::SCENE_GROUP_SHIFT;
 
-    const rw::Matrix* pLtm = pAtomic->getFrame()->getLTM();
-    float rows[12];
-    SetRows(rows, pLtm);
     int32 slot = pEntity->m_gpuSlot;
-    bool bMoved = false;
-    if (slot < 0)
+    const bool bNew = slot < 0;
+    if (bNew)
     {
         slot = rw::vk::sceneNewInstance();
         if (slot < 0)
@@ -251,12 +291,27 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         s_aSlots[slot].lastFrame = 0;
         s_aSlots[slot].fLightMult = -1.0f;
     }
-    else if (memcmp(rows, s_aSlots[slot].rows, sizeof(rows)) != 0)
-        bMoved = true;
-
     tGpuSlot* pSlot = &s_aSlots[slot];
+
+    // optimisation: a building doesn't turn, its position tells if it moved
+    const CVector& vecPos = pEntity->GetPosition();
+    const rw::Matrix* pLtm = NULL;
+    float rows[12];
+    bool bMoved = false;
+    if (bNew || !pEntity->GetIsTypeBuilding() || vecPos.x != pSlot->pos[0] || vecPos.y != pSlot->pos[1] || vecPos.z != pSlot->pos[2])
+    {
+        pLtm = pAtomic->getFrame()->getLTM();
+        SetRows(rows, pLtm);
+        bMoved = !bNew && memcmp(rows, pSlot->rows, sizeof(rows)) != 0;
+    }
+
     if (pSlot->model != model || pSlot->flags != flags || pSlot->boundsGen != CEntity::ms_nBoundsGeneration || bMoved)
     {
+        if (!pLtm)
+        {
+            pLtm = pAtomic->getFrame()->getLTM();
+            SetRows(rows, pLtm);
+        }
         // the bounds IsSphereVisible and IsBehindDepth test, in model space
         const CBoundingBox& bounds = CModelInfo::GetBoundingBox(mi);
         const CVector& vecOffset = bounds.GetBoundOffset();
@@ -273,6 +328,9 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         const uint32 app = fSphereReach > vecHalf.Magnitude() * 1.1f + 0.5f ? 1 : 0;
         rw::vk::sceneSetInstance(slot, model, pLtm, flags, 0, app, appData);
         memcpy(pSlot->rows, rows, sizeof(rows));
+        pSlot->pos[0] = vecPos.x;
+        pSlot->pos[1] = vecPos.y;
+        pSlot->pos[2] = vecPos.z;
         pSlot->model = model;
         pSlot->flags = flags;
         pSlot->boundsGen = CEntity::ms_nBoundsGeneration;
@@ -330,15 +388,13 @@ void CGpuScene::PreRender()
         CEntity* pEntity = c->pEntity;
         if (!c->bSeen)
         {
-            // a model's first prerender sets its colours up, a scaled object's matrix gets its scale
-            bool bPreRender = !CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetHasBeenPreRendered();
-            if (!bPreRender && pEntity->GetIsTypeObject())
+            // a scaled object's matrix gets its scale, the rest is for what's seen. a new one's seen, so its model's set up
+            if (pEntity->GetIsTypeObject())
             {
                 CObject* pObj = (CObject*)pEntity;
-                bPreRender = pObj->m_fScale != 1.0f || pObj->m_nObjectFlags.bScaled;
+                if (pObj->m_fScale != 1.0f || pObj->m_nObjectFlags.bScaled)
+                    pEntity->PreRender();
             }
-            if (bPreRender)
-                pEntity->PreRender();
             continue;
         }
         pEntity->PreRender();
