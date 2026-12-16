@@ -3,14 +3,11 @@
 #include "../Collision/ColPoint.h"
 #include "script.h"
 #include "commands.h"
-#include "darkel.h"
-#include "carctrl.h"
 #include "garages.h"
 #include "pathfind.h"
 #include "pickups.h"
 #include "restart.h"
 #include "../Animation/AnimManager.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -25,18 +22,13 @@
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
-#include "../Peds/copped.h"
-#include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskBasic.h"
-#include "../Peds/PedGroup.h"
-#include "../Peds/population.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
@@ -122,19 +114,22 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
         }
         return 0;
     case COMMAND_START_KILL_FRENZY:
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        if (!strcasecmp(TextLabel, "DUMMY"))
-            pString = NULL;
-        else
-            pString = TheText.Get(TextLabel);
+    {
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
         CollectParameters(8);
-        CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3], (GxtChar *)pString,
-                             ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7] != 0, false);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_READ_KILL_FRENZY_STATUS:
-        ScriptParams[0] = CDarkel::ReadStatus();
+    {
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SQRT:
         CollectParameters(1);
         NumberToSquareRoot = *(float *)&ScriptParams[0];
@@ -372,9 +367,11 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
         CollectParameters(2);
         return 0;
     case COMMAND_SET_GANG_WEAPONS:
+    {
         CollectParameters(4);
-        CGangs::SetGangWeapons(ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3]);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CHAR_TOUCHING_OBJECT_ON_FOOT:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -414,10 +411,11 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_SET_CUTSCENE_OFFSET:
+    {
         CollectParameters(3);
-        CCutsceneMgr::SetCutsceneOffset(
-            CVector(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1], *(float *)&ScriptParams[2]));
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_ANIM_GROUP_FOR_CHAR:
     {
         char AnimGroupName[16];
@@ -548,15 +546,19 @@ int8 CRunningScript::ProcessCommands600To699(int32 CurrCommand)
             CStreaming::SetMissionDoesntRequireSpecialChar(ScriptParams[0]);
         return 0;
     case COMMAND_RESET_NUM_OF_MODELS_KILLED_BY_PLAYER:
+    {
         CollectParameters(1);
-        CDarkel::ResetModelsKilledByPlayer(ScriptParams[0]);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_NUM_OF_MODELS_KILLED_BY_PLAYER:
+    {
         CollectParameters(2);
-        TotalKills = CDarkel::QueryModelsKilledByPlayer(ScriptParams[1], ScriptParams[0]);
-        ScriptParams[0] = TotalKills;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_ACTIVATE_GARAGE:
         ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
@@ -843,23 +845,11 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
         return 0;
     }
     case COMMAND_CAR_GOTO_COORDINATES_ACCURATE:
+    {
         CollectParameters(4);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        NewX = *(float *)&ScriptParams[1];
-        NewY = *(float *)&ScriptParams[2];
-        NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-        if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, CVector(NewX, NewY, NewZ), false, false))
-            pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE);
-        else
-            pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE);
-        pVehicle->SetStatus(STATUS_PHYSICS);
-        pVehicle->SetEngineOn(true);
-        pVehicle->AutoPilot.CruiseSpeed = MAX(pVehicle->AutoPilot.CruiseSpeed, 1);
-        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CAR_ON_SCREEN:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -981,57 +971,17 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
         pVehicle->AutoPilot.CruiseSpeed = CarSpeed;
         return 0;
     case COMMAND_GET_RANDOM_CHAR_IN_ZONE:
-        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        FindZoneInt = 0;
-        strcpy((char *)&FindZoneInt, ZoneLabel);
-        CollectParameters(3);
-        PedPoolIndex = CPools::GetPedPool().GetSize();
-        RandomPedIndex = -1;
-        PlayerZ = FindPlayerCoors().z;
-        while (PedPoolIndex-- && RandomPedIndex == -1)
+    {
         {
-            pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);
-            if (pPed)
-            {
-                if (CPools::GetPedPool().GetIndex(pPed) != CTheScripts::LastRandomPedId)
-                {
-                    if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->m_nFlags.bRemoveFromWorld &&
-                        !pPed->m_nPedFlags.bFadeOut && !IsPedDead(pPed) && pPed->m_pMyVehicle == NULL &&
-                        !pPed->m_nPedFlags.bInVehicle)
-                    {
-                        if (ThisIsAValidRandomPed(pPed->GetPedType(), ScriptParams[0], ScriptParams[1],
-                                                  ScriptParams[2]))
-                        {
-                            if (CPedGroups::GetPedsGroup(pPed) == NULL)
-                            {
-                                TempCoors = pPed->GetPosition();
-                                PedZ = TempCoors.z;
-                                if (CTheZones::DoesPointLieWithinZoneWithGivenName(&TempCoors, FindZoneInt,
-                                                                                   ZONE_NAVIGATION) &&
-                                    PedZ >= PlayerZ - 5.0f && PedZ <= PlayerZ + 5.0f)
-                                {
-                                    bool RoofFound = false;
-                                    float RoofPosZ =
-                                        CWorld::FindRoofZFor3DCoord(TempCoors.x, TempCoors.y, TempCoors.z, &RoofFound);
-                                    if (!RoofFound)
-                                    {
-                                        RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
-                                        CTheScripts::LastRandomPedId = RandomPedIndex;
-                                        pPed->SetCharCreatedBy(MISSION_CHAR);
-                                        CPopulation::ms_nTotalMissionPeds++;
-                                        if (IsThisAMissionScript)
-                                            CTheScripts::MissionCleanUp.AddEntityToList(RandomPedIndex, CLEANUP_CHAR);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
-        ScriptParams[0] = RandomPedIndex;
+        CollectParameters(3);
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CHAR_SHOOTING:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -1069,29 +1019,40 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_LOAD_CUTSCENE:
-        ReadTextLabelFromScript(FileName, SCRIPT_TEXT_LABEL_LENGTH);
-        CCutsceneMgr::LoadCutsceneData(FileName);
+    {
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CREATE_CUTSCENE_OBJECT:
     case COMMAND_SET_CUTSCENE_ANIM:
         return 0;
     case COMMAND_START_CUTSCENE:
-        CCutsceneMgr::StartCutscene();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_CUTSCENE_TIME:
-        ScriptParams[0] = CCutsceneMgr::GetCutsceneTimeInMilleseconds();
+    {
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_HAS_CUTSCENE_FINISHED:
-        if (CCutsceneMgr::HasCutsceneFinished())
-            LatestCmpFlagResult = TRUE;
-        else
-            LatestCmpFlagResult = FALSE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+    {
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_CLEAR_CUTSCENE:
-        CCutsceneMgr::DeleteCutsceneData();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_RESTORE_CAMERA_JUMPCUT:
         TheCamera.RestoreWithJumpCut();
         return 0;
@@ -1253,37 +1214,19 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
         gFireManager.RemoveAllScriptFires();
         return 0;
     case COMMAND_HAS_CHAR_BEEN_DAMAGED_BY_WEAPON:
+    {
         CollectParameters(2);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = false;
-        if (pPed)
-        {
-            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
-            {
-                if (CDarkel::CheckDamagedWeaponType(pPed->LastDamagedWeaponType, ScriptParams[1]))
-                    LatestCmpFlagResult = true;
-            }
-            else if (pPed->LastDamagedWeaponType == ScriptParams[1])
-                LatestCmpFlagResult = true;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_HAS_CAR_BEEN_DAMAGED_BY_WEAPON:
+    {
         CollectParameters(2);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = false;
-        if (pVehicle)
-        {
-            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
-            {
-                if (CDarkel::CheckDamagedWeaponType(pVehicle->LastDamagedWeaponType, ScriptParams[1]))
-                    LatestCmpFlagResult = true;
-            }
-            else if (pVehicle->LastDamagedWeaponType == ScriptParams[1])
-                LatestCmpFlagResult = true;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     }
     return -1;
 }

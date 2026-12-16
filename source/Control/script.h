@@ -1,7 +1,6 @@
 // CRunningScript, CTheScripts and their helpers, from Android's script.h, with this binary's offsets and array sizes.
 #pragma once
 
-#include <rwcore.h>
 #include <string.h>
 
 #include "../Renderer/color.h"
@@ -10,6 +9,7 @@
 #include "../Maths/Vector.h"
 // Android's script.h includes it (Android script.h:3), as libGTASA's DWARF has it (script.h:4)
 #include "../Core/Debug.h"
+#include "../Task/TaskCarUtils.h"
 
 class CBuilding;
 class CCheckpoint;
@@ -22,7 +22,7 @@ class CSprite2d;
 class CTask;
 class CVehicle;
 class FxSystem_c;
-struct RwStream;
+namespace rw { struct Stream; }
 
 // the script machine's sizes, as the original's .bss lays out its arrays. Real names unknown: Android has the literals
 #define NUM_SCRIPTS 96  // real name unknown: CTheScripts::ScriptsArray, the scripts that can run at once
@@ -58,7 +58,6 @@ struct RwStream;
 #define SCRIPT_TEXT_LABEL16_LENGTH 16  // real name unknown: an ARGLIST_TEXT_LABEL16's characters
 #define NUM_MISSION_CLEANUP_ENTITIES 75  // real name unknown: CMissionCleanup::cleanup_entities
 #define NUM_SCRIPT_BRAINS 70  // real name unknown: CScriptsForBrains::ScriptBrainArray
-#define NUM_UPSIDEDOWN_CARS 6  // real name unknown: CUpsideDownCarCheck::Cars
 #define NUM_STUCK_CARS 16  // real name unknown: CStuckCarCheck::Cars
 #define NUM_USED_OBJECTS 395  // real name unknown: CTheScripts::UsedObjectArray, the script's object models
 #define USED_OBJECT_NAME_LENGTH 24  // real name unknown: UsedObjects::Name
@@ -117,7 +116,6 @@ struct RwStream;
 // CUpsideDownCarCheck: a car whose up vector's z is under UPSIDEDOWN_CAR_MAX_UP_Z, without all four wheels down, is
 // upside down, and counts once it has been for UPSIDEDOWN_CAR_TIME milliseconds. Real names unknown: Android has the
 // literals
-#define UPSIDEDOWN_CAR_MAX_UP_Z 0.3f  // real name unknown
 #define UPSIDEDOWN_CAR_TIME 2000  // real name unknown
 // IS_CAR_UPSIDEDOWN asks the same of a car's up vector (UPSIDEDOWN_CAR_MAX_UP_Z or under), whatever its wheels
 
@@ -290,26 +288,6 @@ public:
     bool IsObjectWithinBrainActivationRange(CObject *pObject, const CVector &vecCentrePoint);
 };
 
-struct upsidedown_car_data
-{
-    int32 CarID;
-    uint32 UpsideDownTimer;
-};
-
-class CUpsideDownCarCheck
-{
-    upsidedown_car_data Cars[NUM_UPSIDEDOWN_CARS];
-    bool IsCarUpsideDown(int32 CarToCheckID);
-public:
-    bool IsCarUpsideDown(const CVehicle *pVehicleToCheck);
-    void Init();
-    void UpdateTimers();
-    bool AreAnyCarsUpsideDown();
-    void AddCarToCheck(int32 NewCarID);
-    void RemoveCarFromCheck(int32 RemoveCarID);
-    bool HasCarBeenUpsideDownForAWhile(int32 CheckCarID);
-};
-
 // 0x24 bytes: CTheScripts::StuckCars is 0x240
 struct stuck_car_data
 {
@@ -444,6 +422,8 @@ public:
     void SetCharCoordinates(CPed *pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset);
     void GetCorrectPedModelIndexForEmergencyServiceType(int32 PedType, int32 *pPedModelIndex);
     void ScriptTaskPickUpObject(int32 CurrCommand);
+    // a command whose system is gone: its arguments are read, the console told once
+    void CommandNotSupported(int32 CurrCommand);
 };
 
 // 0x1c bytes: UsedObjectArray runs for 395 of them
@@ -664,7 +644,7 @@ public:
     int16 GetProperIndexFromIndexUsedByScript(int16 IndexFromScriptFile);
     int32 FindStreamedScriptQuiet(const char *pName);
     int32 FindStreamedScript(const char *pName);
-    bool LoadStreamedScript(RwStream *pStream, int32 StreamedScriptIndex);
+    bool LoadStreamedScript(rw::Stream *pStream, int32 StreamedScriptIndex);
     CRunningScript *StartNewStreamedScript(int32 StreamedScriptIndex);
     void RemoveStreamedScriptFromMemory(int32 StreamedScriptIndex);
     const char *GetStreamedScriptFilename(uint16 StreamedScriptIndex);
@@ -885,7 +865,7 @@ public:
     static void AddToSwitchJumpTable(int32 NewValue, int32 NewAddress);
     static void UseSwitchJumpTable(int32 *pJumpAddress);
     static bool CheckScriptVersion(int32 nFileID, char *strFileName);
-    static bool CheckStreamedScriptVersion(RwStream *pStream, char *strFileName);
+    static bool CheckStreamedScriptVersion(rw::Stream *pStream, char *strFileName);
     static void AddToWaitingForScriptBrainArray(CEntity *pEntity, int16 ScriptBrainToLoad);
     static void RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, int16 ScriptBrainToLoad);
     static void ProcessWaitingForScriptBrainArray();

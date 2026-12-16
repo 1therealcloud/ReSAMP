@@ -2,9 +2,7 @@
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
-#include "carctrl.h"
 #include "garages.h"
-#include "onsctime.h"
 #include "pathfind.h"
 #include "pickups.h"
 #include "../Animation/AnimBlendAssociation.h"
@@ -30,19 +28,13 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
-#include "../Peds/population.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
-#include "../Renderer/rubbish.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
@@ -736,31 +728,11 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_REMOVE_CHAR_ELEGANTLY:
+    {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (pPed && pPed->GetCharCreatedBy() == MISSION_CHAR)
-        {
-            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-            {
-                CTheScripts::RemoveThisPed(pPed);
-            }
-            else
-            {
-                pPed->SetCharCreatedBy(RANDOM_CHAR);
-                pPedGroup = CPedGroups::GetPedsGroup(pPed);
-                if (pPedGroup)
-                {
-                    if (pPedGroup->GetGroupMembership()->IsFollower(pPed))
-                        pPedGroup->GetGroupMembership()->RemoveMember(pPed);
-                }
-                CPopulation::ms_nTotalMissionPeds--;
-                pPed->m_nPedFlags.bFadeOut = true;
-                CWorld::RemoveReferencesToDeletedObject(pPed);
-            }
-        }
-        if (IsThisAMissionScript)
-            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_CHAR_STAY_IN_SAME_PLACE:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -965,46 +937,13 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
         return 0;
     case COMMAND_CREATE_RANDOM_CHAR:
+    {
         CollectParameters(3);
-        NewPedType = PEDTYPE_COP;
-        Tries = 0;
-        while ((NewPedType != PEDTYPE_CIVMALE) && (NewPedType != PEDTYPE_CIVFEMALE) && (Tries < 5))
-        {
-            NewPedOccupation =
-                CPopulation::ChooseCivilianOccupation(false, false, -1, -1, -1, false, false, false, NULL);
-            if (CModelInfo::GetModelInfo(NewPedOccupation)->GetRwObject())
-                NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
-            Tries++;
-        }
-        if (!CModelInfo::GetModelInfo(NewPedOccupation)->GetRwObject())
-        {
-            NewPedOccupation = 7;  // ModelIds.h's MODEL_MALE01, which this file doesn't include
-            NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
-        }
-        pPed = new CCivilianPed(NewPedType, NewPedOccupation);
-        pPed->GetPedIntelligence()->AddTaskDefault(
-            new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
-        pPed->SetCharCreatedBy(MISSION_CHAR);
-        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        NewZ += 1.0f;
-        TempCoors = CVector(NewX, NewY, NewZ);
-        pPed->SetPosition(TempCoors);
-        pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-        CTheScripts::ClearSpaceForMissionEntity(TempCoors, pPed);
-        if (IsThisAMissionScript)
-            pPed->m_nFlags.bIsStaticWaitingForCollision = true;
-        CWorld::Add(pPed);
-        CPopulation::ms_nTotalMissionPeds++;
-        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
-        if (IsThisAMissionScript)
-            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_SNIPER_BULLET_IN_AREA:
         return 0;
     case COMMAND_SET_OBJECT_VELOCITY:
@@ -1421,7 +1360,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         ReadTextLabelFromScript(AnimName, sizeof(AnimName));
-        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, AnimName);
+        pAnim = RpAnimBlendClumpGetAssociation((rw::Clump *)pPed->m_pRwObject, AnimName);
         CollectParameters(1);
         if (pAnim)
             pAnim->SetSpeed(*(float *)&ScriptParams[0]);
@@ -1445,12 +1384,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
                                            ScriptParams[4]);
         return 0;
     case COMMAND_FREEZE_ONSCREEN_TIMER:
+    {
         CollectParameters(1);
-        if (ScriptParams[0])
-            CUserDisplay::OnscnTimer.FreezeTimers = true;
-        else
-            CUserDisplay::OnscnTimer.FreezeTimers = false;
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SWITCH_CAR_SIREN:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -1509,21 +1447,18 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
                                    COLMISSIONMARKER.blue, BLIP_MARKER_SET_ALPHA, BLIP_MARKER_SET_PERIOD, 0.1f, 0);
         return 0;
     case COMMAND_SET_CAR_STATUS:
+    {
         CollectParameters(2);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        if (pVehicle->GetStatus() == STATUS_SIMPLE && ScriptParams[1] != STATUS_SIMPLE)
-            CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
-        pVehicle->SetStatus(ScriptParams[1]);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CHAR_MALE:
+    {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (CPedType::IsFemaleType(pPed->GetPedType()))
-            LatestCmpFlagResult = FALSE;
-        else
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_SCRIPT_NAME:
         ReadTextLabelFromScript(FileName, SCRIPT_TEXT_LABEL_LENGTH);
         for (CharLoop = 0; CharLoop < SCRIPT_TEXT_LABEL_LENGTH; CharLoop++)
@@ -1551,12 +1486,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             pVehicle->m_nVehicleFlags.bTakeLessDamage = false;
         return 0;
     case COMMAND_SWITCH_RUBBISH:
+    {
         CollectParameters(1);
-        if (ScriptParams[0])
-            CRubbish::SetVisibility(true);
-        else
-            CRubbish::SetVisibility(false);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SWITCH_STREAMING:
         CollectParameters(1);
         if (ScriptParams[0])

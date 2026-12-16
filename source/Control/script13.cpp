@@ -2,10 +2,8 @@
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
-#include "conversations.h"
 #include "entryexits.h"
 #include "gamelogic.h"
-#include "gangwars.h"
 #include "garages.h"
 #include "pickups.h"
 #include "restart.h"
@@ -24,17 +22,11 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Task/TaskPlayer.h"
-#include "../Core/LoadMonitor.h"
-#include "../Peds/PedAttractor.h"
-#include "../Peds/copped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
@@ -45,7 +37,6 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
-#include "../Task/TaskGangs.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
@@ -54,8 +45,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/cargen.h"
-#include "cheat.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
@@ -146,28 +135,11 @@ int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
         CTheScripts::bDrawOddJobTitleBeforeFade = ScriptParams[0];
         return 0;
     case COMMAND_TASK_FOLLOW_PATH_NODES_TO_COORD_WITH_RADIUS:
+    {
         CollectParameters(7);
-        {
-            const int iPedID = ScriptParams[0];
-            const float x = *(float *)&ScriptParams[1];
-            const float y = *(float *)&ScriptParams[2];
-            const float z = *(float *)&ScriptParams[3];
-            CVector vTarget(x, y, z);
-            const int iMoveState = ScriptParams[4];
-            int iTime = ScriptParams[5];
-            const float fRadius = *(float *)&ScriptParams[6];
-            if (iTime == SCRIPT_TIME_DEFAULT)
-                iTime = CTaskComplexFollowNodeRoute::ms_iDefaultTime;
-            else if (iTime == SCRIPT_TIME_FOREVER)
-                iTime = -1;
-
-            CTask *pTask = new CTaskComplexFollowNodeRoute(
-                iMoveState, vTarget, fRadius, CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
-                CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange, true, iTime, true);
-
-            GivePedScriptedTask(iPedID, pTask, CurrCommand);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_PHOTO_CAMERA_EFFECT:
         CollectParameters(1);
         CTheScripts::bDrawCrossHair = ScriptParams[0] ? SCRIPT_CROSSHAIR_CAMERA : SCRIPT_CROSSHAIR_OFF;
@@ -261,71 +233,28 @@ int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
         return 0;
     case COMMAND_SET_UP_CONVERSATION_END_NODE_WITH_SCRIPTED_SPEECH:
     {
-        char ThisNode[8];
-        ReadTextLabelFromScript(ThisNode, SCRIPT_TEXT_LABEL_LENGTH);
-
-        CollectParameters(1);
-        CConversations::SetUpConversationNode(ThisNode, NULL, NULL, -ScriptParams[0], 0, 0);
-    }
-        return 0;
-    case COMMAND_ACTIVATE_PIMP_CHEAT:
-        CollectParameters(1);
-        if (ScriptParams[0])
-            CCheat::ActivateCheat(CCheat::PIMP_CHEAT);
-        else
-            CCheat::ClearCheat(CCheat::PIMP_CHEAT);
-        return 0;
-    case COMMAND_GET_RANDOM_CHAR_IN_AREA_OFFSET_NO_SAVE:
-        CollectParameters(6);
-        vec.x = *(float *)&ScriptParams[0];
-        vec.y = *(float *)&ScriptParams[1];
-        vec.z = *(float *)&ScriptParams[2];
         {
-            CVector vec2;
-            vec2.x = *(float *)&ScriptParams[3];
-            vec2.y = *(float *)&ScriptParams[4];
-            vec2.z = *(float *)&ScriptParams[5];
-
-            CVector vecTemp = vec;
-            vecTemp -= vec2;
-            // RV (#3296): libGTASA adds vec2 into vec (its vadd order; Android's `vec += vec2`) and bounds the search
-            // with vec; that form gives other bytes here (15 at +5bc; rvn2, lds9, 2026-11-21)
-            vec2 += vec;
-
-            // libGTASA's DWARF: PedPoolIndex is declared on GetSize's line (2264), and CharPos (2267) holds the ped's
-            // position (the bound tests' columns, 2281:33 and 2282/2283:30, read a seven-letter name)
-            int32 PedPoolIndex = CPools::GetPedPool().GetSize();
-
-            int32 RandomPedIndex = -1;
-            CVector CharPos;
-
-            while (PedPoolIndex--)
-            {
-                pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);
-                if (pPed)
-                {
-                    if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->m_nFlags.bRemoveFromWorld &&
-                        !pPed->m_nPedFlags.bFadeOut && !IsPedDead(pPed) && !pPed->m_nPedFlags.bInVehicle)
-                    {
-                        if (CPedGroups::GetPedsGroup(pPed) == NULL)
-                        {
-                            CharPos = pPed->GetPosition();
-
-                            if (CharPos.x >= vecTemp.x && CharPos.x <= vec2.x && CharPos.y >= vecTemp.y &&
-                                CharPos.y <= vec2.y && CharPos.z >= vecTemp.z && CharPos.z <= vec2.z)
-                            {
-                                RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            ScriptParams[0] = RandomPedIndex;
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
-        StoreParameters(1);
+        CollectParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
+    case COMMAND_ACTIVATE_PIMP_CHEAT:
+    {
+        CollectParameters(1);
+        CommandNotSupported(CurrCommand);
+        return 0;
+    }
+    case COMMAND_GET_RANDOM_CHAR_IN_AREA_OFFSET_NO_SAVE:
+    {
+        CollectParameters(6);
+        memset(ScriptParams, 0, sizeof(ScriptParams));
+        StoreParameters(1);
+        CommandNotSupported(CurrCommand);
+        return 0;
+    }
     case COMMAND_SET_SCRIPT_COOP_GAME:
         CollectParameters(1);
         CGameLogic::bScriptCoopGameGoingOn = ScriptParams[0];
@@ -351,8 +280,10 @@ int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
     case COMMAND_REMOVE_ALL_USER_3D_MARKERS:
         return 0;
     case COMMAND_GET_RID_OF_PLAYER_PROSTITUTE:
-        CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_DISPLAY_NON_MINIGAME_HELP_MESSAGES:
         CollectParameters(1);
         CTheScripts::bDisplayNonMiniGameHelpMessages = (ScriptParams[0] != 0);
@@ -385,8 +316,10 @@ int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
         }
         return 0;
     case COMMAND_FINISH_SETTING_UP_CONVERSATION_NO_SUBTITLES:
-        CConversations::DoneSettingUpConversation(true);
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_ALLOW_PAUSE_IN_WIDESCREEN:
         CollectParameters(1);
         FrontEndMenuManager.bPauseWhenInWidescreen = (ScriptParams[0] != 0);
@@ -453,12 +386,12 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         pVehicle->m_nVehicleFlags.bPetrolTankIsWeakPoint = ScriptParams[1];
         return 0;
     case COMMAND_IS_CHAR_USING_MAP_ATTRACTOR:
+    {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-
-        LatestCmpFlagResult = GetPedAttractorManager()->IsPedRegisteredWithEffect(pPed);
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_SET_ALL_CARS_IN_AREA_VISIBLE:
         return 0;
     case COMMAND_SET_PLAYER_MODEL:
@@ -555,12 +488,11 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_ENABLE_AMBIENT_CRIME:
+    {
         CollectParameters(1);
-        if (ScriptParams[0])
-            g_LoadMonitor.EnableAmbientCrime();
-        else
-            g_LoadMonitor.DisableAmbientCrime();
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_AMBIENT_CRIME_ENABLED:
         return 0;
     case COMMAND_CLEAR_WANTED_LEVEL_IN_GARAGE:
@@ -632,17 +564,11 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
     case COMMAND_SET_CHAR_CAN_CLIMB_OUT_WATER:
         return 0;
     case COMMAND_MAKE_ROOM_IN_PLAYER_GANG_FOR_MISSION_PEDS:
+    {
         CollectParameters(1);
-        {
-            int32 PlayerGroup = FindPlayerPed()->GetPlayerData()->m_PlayerGroup;
-            int32 ToBeRemoved = CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() -
-                                FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize - ScriptParams[0];
-            if (ToBeRemoved > 0)
-            {
-                CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->RemoveNFollowers(ToBeRemoved);
-            }
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CHAR_GETTING_IN_TO_A_CAR:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -683,43 +609,14 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_CAR_GENERATOR_WITH_PLATE:
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-        // libGTASA's DWARF declares CustomPlateString (606) in the inner block, after the
-        // CreateCarGenerator call, as Android's text has it; declared there, cl 13's frame is 36 bytes off from +17
-        char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator
         CollectParameters(12);
         {
-            int32 CarGeneratorIndex;
-
-            float NewX = *(float *)&ScriptParams[0];
-            float NewY = *(float *)&ScriptParams[1];
-            float NewZ = *(float *)&ScriptParams[2];
-
-            if (NewZ > SCRIPT_FIND_GROUND_Z)
-            {
-                NewZ += 0.015f;
-            }
-
-            CarGeneratorIndex = CTheCarGenerators::CreateCarGenerator(
-                NewX, NewY, NewZ, *(float *)&ScriptParams[3], ScriptParams[4], ScriptParams[5], ScriptParams[6],
-                ScriptParams[7], ScriptParams[8], ScriptParams[9], ScriptParams[10], ScriptParams[11], 0, 1);
-
-            ReadTextLabelFromScript(CustomPlateString, sizeof(CustomPlateString));
-
-            for (int32 loop = 0; loop < 8; loop++)
-            {
-                if (CustomPlateString[loop] == '_' || CustomPlateString[loop] == 0)
-                {
-                    CustomPlateString[loop] = ' ';
-                }
-            }
-            CustomPlateString[8] = 0;
-
-            CTheCarGenerators::AddSpecialPlate(CarGeneratorIndex, CustomPlateString);
-
-            ScriptParams[0] = CarGeneratorIndex;
+            char Label[9 + 1];
+            ReadTextLabelFromScript(Label, 9);
         }
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_FIND_TRAIN_DIRECTION:
@@ -854,14 +751,12 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         }
         return 0;
     case COMMAND_DOES_DECISION_MAKER_EXIST:
+    {
         CollectParameters(1);
-        LatestCmpFlagResult = FALSE;
-        iDecisionMakerIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_DECISION_MAKER);
-        if (iDecisionMakerIndex >= 0 && iDecisionMakerIndex < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES &&
-            CDecisionMakerTypes::GetDecisionMakerTypes()->m_bIsActive[iDecisionMakerIndex])
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_GET_RANDOM_TRAIN_IN_SPHERE_NO_SAVE:
         return 0;
     case COMMAND_IGNORE_HEIGHT_DIFFERENCE_FOLLOWING_NODES:
@@ -970,11 +865,11 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         }
         return 0;
     case COMMAND_IS_GANG_WAR_FIGHTING_GOING_ON:
-        LatestCmpFlagResult = FALSE;
-        if (CGangWars::GangWarFightingGoingOn())
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+    {
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_SET_VEHICLE_FIRING_RATE_MULTIPLIER:
         return 0;
     case COMMAND_GET_VEHICLE_FIRING_RATE_MULTIPLIER:
@@ -1091,8 +986,10 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         StoreParameters(2);
         return 0;
     case COMMAND_MANAGE_ALL_POPULATION:
-        CPopulation::ManageAllPopulation();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_NO_RESPRAYS:
         CollectParameters(1);
         CGarages::NoResprays = ScriptParams[0];
@@ -1117,27 +1014,29 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         AudioEngine.AttachMissionAudioToPhysical(ScriptParams[0] - 1, pVehicle);
         return 0;
     case COMMAND_SET_HAS_BEEN_OWNED_FOR_CAR_GENERATOR:
+    {
         CollectParameters(2);
-        {
-            CCarGenerator *CurrCarGen = CTheCarGenerators::GetCarGenerator(ScriptParams[0]);
-
-            CurrCarGen->SetPlayerHasAlreadyOwnedCar(ScriptParams[1]);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_UP_CONVERSATION_NODE_WITH_SCRIPTED_SPEECH:
     {
-        char ThisNode[8], YesNode[8], NoNode[8];
-
-        ReadTextLabelFromScript(ThisNode, SCRIPT_TEXT_LABEL_LENGTH);
-        ReadTextLabelFromScript(YesNode, SCRIPT_TEXT_LABEL_LENGTH);
-        ReadTextLabelFromScript(NoNode, SCRIPT_TEXT_LABEL_LENGTH);
-
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
         CollectParameters(3);
-
-        CConversations::SetUpConversationNode(ThisNode, YesNode, NoNode, -ScriptParams[0], -ScriptParams[1],
-                                              -ScriptParams[2]);
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_AREA_NAME:
     {
         char ZoneLabel[8];
@@ -1199,15 +1098,11 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         }
         return 0;
     case COMMAND_TASK_HAND_GESTURE:
+    {
         CollectParameters(2);
-        {
-            const int nPedID = ScriptParams[0];
-            pPed = CPools::GetPedPool().GetAt(ScriptParams[1]);
-
-            CTask *pTask = new CTaskComplexSignalAtPed(pPed, -1, false);
-            GivePedScriptedTask(nPedID, pTask, CurrCommand);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_TAKE_PHOTO:
         CollectParameters(1);
         CWeapon::ms_bTakePhoto = true;

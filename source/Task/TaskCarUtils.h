@@ -12,10 +12,26 @@ class CVehicle;
 // or tandem seat's both sides (front, rear) and QuitEnteringCar clears for a car without passenger seats (left side).
 #define UPSIDEDOWN_CAR_MAX_UP_Z 0.3f
 
+#define NUM_UPSIDEDOWN_CARS 6
+
+struct upsidedown_car_data
+{
+    int32 CarID;
+    uint32 UpsideDownTimer;
+};
+
 class CUpsideDownCarCheck
 {
+    upsidedown_car_data Cars[NUM_UPSIDEDOWN_CARS];
+    bool IsCarUpsideDown(int32 CarToCheckID);
 public:
     bool IsCarUpsideDown(const CVehicle* pVehicleToCheck);
+    void Init();
+    void UpdateTimers();
+    bool AreAnyCarsUpsideDown();
+    void AddCarToCheck(int32 NewCarID);
+    void RemoveCarFromCheck(int32 RemoveCarID);
+    bool HasCarBeenUpsideDownForAWhile(int32 CheckCarID);
 };
 
 #define CAR_DOOR_FLAG_LF 1

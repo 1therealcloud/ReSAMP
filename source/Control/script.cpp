@@ -1,19 +1,12 @@
-#include "../Peds/copped.h"
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
-#include "carctrl.h"
 #include "gamelogic.h"
-#include "gangwars.h"
 #include "garages.h"
 #include "pathfind.h"
 #include "pickups.h"
-#include "record.h"
-#include "replay.h"
 #include "restart.h"
-#include "roadblocks.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Debug.h"
@@ -35,16 +28,13 @@
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedTaskRecord.h"
-#include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Effects/fxSystem.h"
 #include "../Event/Events.h"
 // PedGroup.h after Events.h: CAutoPilot::SetMission (463490), then CPedGroupMembership::SetMaxSeparation (4634b0)
-#include "../Peds/PedGroup.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/2DEffect.h"
@@ -57,6 +47,7 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/text.h"
+#include "../GUI/console.h"
 #include "../skeleton/skeleton.h"
 // 463530: the original's layout places EmptyScriptFunction2 here, as cl writes a function where its body is parsed (untagged:
 // maintainer's ruling 2026-11-28 12:43Z, #3750). Its copy run has it after Streaming.h's EnableStreaming (463520) and ahead of
@@ -76,13 +67,10 @@ void EmptyScriptFunction2() // real name unknown: an empty function nothing call
 // LoadMonitor.h after TaskCarAccessories.h (Android has it at its script.cpp:30), as the original's copy run has
 // CLoadMonitor::EnableAmbientCrime (463720) after CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0) and
 // ahead of stuck_car_data's constructor (463730) (an include fitted to the original's layout, #3751 wp5)
-#include "../Core/LoadMonitor.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"
 #include "../Text/messages.h"
 #include "../Peds/CivilianPed.h"
-#include "../Peds/EmergencyPed.h"
-#include "../Peds/population.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
@@ -1591,7 +1579,7 @@ bool CTheScripts::CheckScriptVersion(int32 nFileID, char *strFileName)
     return true;
 }
 
-bool CTheScripts::CheckStreamedScriptVersion(RwStream *pStream, char *strFileName)
+bool CTheScripts::CheckStreamedScriptVersion(rw::Stream *pStream, char *strFileName)
 {
     return true;
 }
@@ -4096,4 +4084,15 @@ void CTheScripts::Process()
         if (pPed && pPed->GetCharCreatedBy() == MISSION_CHAR)
             pPed->GetPedIntelligence()->RecordEventForScript(CEventTypes::EVENT_NONE, 0);
     }
+}
+
+void CRunningScript::CommandNotSupported(int32 CurrCommand)
+{
+    // once per opcode, the high bit (a negated condition) left out
+    static uint8 aReported[0x8000 / 8];
+    uint32 Command = CurrCommand & 0x7fff;
+    if (aReported[Command / 8] & (1 << (Command % 8)))
+        return;
+    aReported[Command / 8] |= 1 << (Command % 8);
+    CConsole::Print("script %s: opcode %04X is not supported", ScriptName, Command);
 }

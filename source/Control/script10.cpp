@@ -1,4 +1,3 @@
-#include "../Objects/CutsceneObject.h"
 #include "../Vehicles/Automobile.h"
 #include <stdlib.h>
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
@@ -6,11 +5,6 @@
 #include "script.h"
 #include "../Core/Camera.h"
 #include "commands.h"
-#include "conversations.h"
-#include "record.h"
-#include "remote.h"
-#include "replay.h"
-#include "tag.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -19,7 +13,6 @@
 #include "../Event/EventSources.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"
-#include "../Core/PS2Keyboard.h"
 #include "../Core/Pad.h"
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
@@ -29,12 +22,9 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/BreakObject.h"
 #include "../Objects/ObjectData.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedTaskRecord.h"
-#include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"
-#include "../Peds/population.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"
 #include "../Task/TaskAnims.h"
@@ -53,10 +43,8 @@
 #include "../Renderer/Streaming.h"
 #include "shopping.h"
 #include "../Task/TaskCarUtils.h"
-#include "../Task/TaskFlee.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskSecondary.h"
-#include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Core/ropes.h"
 #include "../Renderer/glass.h"
@@ -74,7 +62,6 @@
 #include "../Core/player.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/copped.h"
 #include "../skeleton/skeleton.h"
 #include "../Core/ModelIds.h"
 
@@ -779,32 +766,13 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
     case COMMAND_CLEAR_CHAR_DECISION_MAKER_EVENT_RESPONSE:
     {
         CollectParameters(2);
-        const int iDecisionMakerIndex =
-            CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_DECISION_MAKER);
-        const int iEventType = ScriptParams[1];
-        if (iDecisionMakerIndex >= 0 && iDecisionMakerIndex < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES)
-            CDecisionMakerTypes::GetDecisionMakerTypes()->FlushDecisionMakerEventResponse(iDecisionMakerIndex,
-                                                                                          iEventType);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_ADD_CHAR_DECISION_MAKER_EVENT_RESPONSE:
     {
         CollectParameters(9);
-        const int iDecisionMakerIndex =
-            CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_DECISION_MAKER);
-        const int iEventType = ScriptParams[1];
-        const int iTaskType = ScriptParams[2];
-        float probs[CEventSource::MAX_NUM_EVENT_SOURCES];
-        probs[CEventSource::EVENT_SOURCE_FRIEND] = *(float *)&ScriptParams[3];
-        probs[CEventSource::EVENT_SOURCE_THREAT] = *(float *)&ScriptParams[4];
-        probs[CEventSource::EVENT_SOURCE_PLAYER] = *(float *)&ScriptParams[5];
-        probs[CEventSource::EVENT_SOURCE_UNDEFINED] = *(float *)&ScriptParams[6];
-        int bools[2];
-        bools[1] = ScriptParams[7];
-        bools[0] = ScriptParams[8];
-        if (iDecisionMakerIndex >= 0 && iDecisionMakerIndex < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES)
-            CDecisionMakerTypes::GetDecisionMakerTypes()->AddEventResponse(iDecisionMakerIndex, iEventType, iTaskType,
-                                                                           probs, bools);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_TASK_PICK_UP_OBJECT:
@@ -828,11 +796,11 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
         pVehicle->BlowUpCar(NULL, true);
         return 0;
     case COMMAND_BUILD_PLAYER_MODEL:
+    {
         CollectParameters(1);
-        CClothes::RebuildPlayer(CWorld::Players[ScriptParams[0]].pPed, false);
-        // PC starts the replay buffer again
-        CReplay::Init();
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_PLANE_ATTACK_PLAYER:
         CollectParameters(3);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -925,9 +893,11 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             pVehicle->AutoPilot.bAlwaysInSlowLane = false;
         return 0;
     case COMMAND_TAKE_REMOTE_CONTROL_OF_CAR:
+    {
         CollectParameters(2);
-        CRemote::TakeRemoteControlOfCar(CPools::GetVehiclePool().GetAt(ScriptParams[1]));
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CLOSEST_OBJECT_OF_TYPE_SMASHED_OR_DAMAGED:
     {
         CollectParameters(7);
@@ -954,24 +924,27 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
         return 0;
     }
     case COMMAND_START_SETTING_UP_CONVERSATION:
+    {
         CollectParameters(1);
-        CConversations::StartSettingUpConversation(CPools::GetPedPool().GetAt(ScriptParams[0]));
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_UP_CONVERSATION_NODE:
         return 0;
     case COMMAND_FINISH_SETTING_UP_CONVERSATION:
-        CConversations::DoneSettingUpConversation(false);
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CONVERSATION_AT_NODE:
     {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        char TestNode[8];
-        ReadTextLabelFromScript(TestNode, SCRIPT_TEXT_LABEL_LENGTH);
-        LatestCmpFlagResult = FALSE;
-        if (CConversations::IsConversationAtNode(TestNode, pPed))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
     }
     case COMMAND_CLEAR_ALL_CONVERSATIONS:
@@ -1011,9 +984,9 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             vel.y = pObj->m_pObjectInfo->m_breakVelY;
             vel.z = pObj->m_pObjectInfo->m_breakVelZ;
             if (ScriptParams[1])
-                g_breakMan.Add(pObj, (RwV3d *)&vel, pObj->m_pObjectInfo->m_breakVelRand, 1);
+                g_breakMan.Add(pObj, (rw::V3d *)&vel, pObj->m_pObjectInfo->m_breakVelRand, 1);
             else
-                g_breakMan.Add(pObj, (RwV3d *)&vel, pObj->m_pObjectInfo->m_breakVelRand, 0);
+                g_breakMan.Add(pObj, (rw::V3d *)&vel, pObj->m_pObjectInfo->m_breakVelRand, 0);
             }
             pObj->m_nFlags.bUsesCollision = false;
             pObj->m_nFlags.bIsVisible = false;
@@ -1190,20 +1163,19 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
         CTheScripts::ClearAllSuppressedCarModels();
         return 0;
     case COMMAND_IS_PS2_KEYBOARD_KEY_PRESSED:
+    {
         CollectParameters(1);
-        // PC has no script bypass cheat here, as Android has
-        LatestCmpFlagResult = FALSE;
-        if (PS2Keyboard.GetKeyDown(ScriptParams[0], KEYBOARD_MODE_LEVELS, "Used in script"))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_IS_PS2_KEYBOARD_KEY_JUST_PRESSED:
+    {
         CollectParameters(1);
-        LatestCmpFlagResult = FALSE;
-        if (PS2Keyboard.GetKeyJustDown(ScriptParams[0], KEYBOARD_MODE_LEVELS, "Used in script"))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_IS_CHAR_HOLDING_OBJECT:
         CollectParameters(2);
         if (ScriptParams[0] >= 0)
@@ -1325,47 +1297,13 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
         return 0;
     }
     case COMMAND_GET_RANDOM_CHAR_IN_SPHERE:
+    {
         CollectParameters(7);
-        CentreVec.x = *(float *)&ScriptParams[0];
-        CentreVec.y = *(float *)&ScriptParams[1];
-        CentreVec.z = *(float *)&ScriptParams[2];
-        Radius = *(float *)&ScriptParams[3];
-        RandomPedIndex = -1;
-        ClosestDistance = 9999.9f;
-        PedPoolIndex = CPools::GetPedPool().GetSize();
-        while (PedPoolIndex--)
-        {
-            pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);
-            if (pPed == NULL)
-                continue;
-            if (pPed->GetCharCreatedBy() != RANDOM_CHAR)
-                continue;
-            if (pPed->m_nFlags.bRemoveFromWorld || pPed->m_nPedFlags.bFadeOut || IsPedDead(pPed))
-                continue;
-            if (!ThisIsAValidRandomPed(pPed->GetPedType(), ScriptParams[4], ScriptParams[5], ScriptParams[6]))
-                continue;
-            if (CPedGroups::GetPedsGroup(pPed))
-                continue;
-            TempVec = pPed->GetPosition();
-            VecDiff = TempVec - CentreVec;
-            Distance = VecDiff.Magnitude();
-            if (Distance < Radius && Distance < ClosestDistance)
-            {
-                RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
-                ClosestDistance = Distance;
-            }
-        }
-        if (RandomPedIndex >= 0)
-        {
-            pPed = CPools::GetPedPool().GetAt(RandomPedIndex);
-            pPed->SetCharCreatedBy(MISSION_CHAR);
-            CPopulation::ms_nTotalMissionPeds++;
-            if (IsThisAMissionScript)
-                CTheScripts::MissionCleanUp.AddEntityToList(RandomPedIndex, CLEANUP_CHAR);
-        }
-        ScriptParams[0] = RandomPedIndex;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_COORDS_OF_CLOSEST_COLLECTABLE1:
         return 0;
     case COMMAND_HAS_CHAR_BEEN_ARRESTED:
@@ -1402,19 +1340,13 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
     case COMMAND_SET_RELATIONSHIP:
     {
         CollectParameters(3);
-        const int iRelationshipType = ScriptParams[0];
-        const int iPedType = ScriptParams[1];
-        const int iAcquaintancePedType = ScriptParams[2];
-        CPedType::SetPedTypeAsAcquaintance(iRelationshipType, iPedType, CPedType::GetPedFlag(iAcquaintancePedType));
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_CLEAR_RELATIONSHIP:
     {
         CollectParameters(3);
-        const int iRelationshipType = ScriptParams[0];
-        const int iPedType = ScriptParams[1];
-        const int iAcquaintancePedType = ScriptParams[2];
-        CPedType::ClearPedTypeAsAcquaintance(iRelationshipType, iPedType, CPedType::GetPedFlag(iAcquaintancePedType));
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_CLEAR_ALL_RELATIONSHIPS:
@@ -1422,32 +1354,13 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
     case COMMAND_CLEAR_GROUP_DECISION_MAKER_EVENT_RESPONSE:
     {
         CollectParameters(2);
-        const int iDecisionMakerIndex =
-            CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_DECISION_MAKER);
-        const int iEventType = ScriptParams[1];
-        if (iDecisionMakerIndex >= 0 && iDecisionMakerIndex < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES)
-            CDecisionMakerTypes::GetDecisionMakerTypes()->FlushDecisionMakerEventResponse(iDecisionMakerIndex,
-                                                                                          iEventType);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_ADD_GROUP_DECISION_MAKER_EVENT_RESPONSE:
     {
         CollectParameters(9);
-        const int iDecisionMakerIndex =
-            CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_DECISION_MAKER);
-        const int iEventType = ScriptParams[1];
-        const int iTaskType = ScriptParams[2];
-        float probs[CEventSource::MAX_NUM_EVENT_SOURCES];
-        probs[CEventSource::EVENT_SOURCE_FRIEND] = *(float *)&ScriptParams[3];
-        probs[CEventSource::EVENT_SOURCE_THREAT] = *(float *)&ScriptParams[4];
-        probs[CEventSource::EVENT_SOURCE_PLAYER] = *(float *)&ScriptParams[5];
-        probs[CEventSource::EVENT_SOURCE_UNDEFINED] = *(float *)&ScriptParams[6];
-        int bools[2];
-        bools[1] = ScriptParams[7];
-        bools[0] = ScriptParams[8];
-        if (iDecisionMakerIndex >= 0 && iDecisionMakerIndex < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES)
-            CDecisionMakerTypes::GetDecisionMakerTypes()->AddEventResponse(iDecisionMakerIndex, iEventType, iTaskType,
-                                                                           probs, bools);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_DRAW_SPRITE_WITH_ROTATION:
@@ -1478,24 +1391,13 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
     case COMMAND_TASK_USE_ATTRACTOR:
     {
         CollectParameters(2);
-        const int iPedID = ScriptParams[0];
-        ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[1], SCRIPT_THING_2D_EFFECT);
-        if (ActualIndex >= 0 && ActualIndex < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS)
-        {
-            pTask = new CTaskComplexUseEffect(&CScripted2dEffects::ms_effects[ActualIndex], NULL);
-            GivePedScriptedTask(iPedID, pTask, CurrCommand);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_TASK_SHOOT_AT_CHAR:
     {
         CollectParameters(3);
-        const int iPedID = ScriptParams[0];
-        const int iOtherPedID = ScriptParams[1];
-        const int iTime = ScriptParams[2];
-        pPed = CPools::GetPedPool().GetAt(iOtherPedID);
-        pTask = new CTaskSimpleGunControl(pPed, NULL, NULL, FTASK_FIRE_RANDOM_BURSTS, 1, iTime);
-        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_SET_INFORM_RESPECTED_FRIENDS:
@@ -1528,45 +1430,29 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
     case COMMAND_TASK_FLEE_CHAR_ANY_MEANS:
     {
         CollectParameters(8);
-        const int iPedID = ScriptParams[0];
-        const int iOtherPedID = ScriptParams[1];
-        const float fSafeDistance = *(float *)&ScriptParams[2];
-        const int iTime = ScriptParams[3];
-        const int iAttack = ScriptParams[4];
-        const int iShootTime = ScriptParams[5];
-        const int iShootRecoverTime = ScriptParams[6];
-        const float fStealCarDist = *(float *)&ScriptParams[7];
-        pSecondPed = CPools::GetPedPool().GetAt(iOtherPedID);
-        pTask = new CTaskComplexFleeAnyMeans(pSecondPed, iAttack != 0, fSafeDistance, iTime, iShootTime, iShootRecoverTime,
-                                             fStealCarDist, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod);
-        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_STOP_RECORDING_CAR:
         CollectParameters(1);
         return 0;
     case COMMAND_FLUSH_PATROL_ROUTE:
-        CTaskComplexFollowPatrolRoute::ms_patrolRoute.Clear();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_EXTEND_PATROL_ROUTE:
     {
         CollectParameters(3);
-        const float x = *(float *)&ScriptParams[0];
-        const float y = *(float *)&ScriptParams[1];
-        const float z = *(float *)&ScriptParams[2];
-        CVector vTarget(x, y, z);
-        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
-        ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
-        if (strcmp(AnimName, "NONE") != 0)
         {
-            CAnimNameDescriptor animNameDescriptor(AnimName, AnimGroupName);
-            CTaskComplexFollowPatrolRoute::ms_patrolRoute.Add(vTarget, animNameDescriptor);
+            char Label[sizeof(AnimName) + 1];
+            ReadTextLabelFromScript(Label, sizeof(AnimName));
         }
-        else
         {
-            CAnimNameDescriptor animNameDescriptor;
-            CTaskComplexFollowPatrolRoute::ms_patrolRoute.Add(vTarget, animNameDescriptor);
+            char Label[SCRIPT_TEXT_LABEL16_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL16_LENGTH);
         }
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_SET_CHAR_SPECIAL_EVENT:
@@ -1590,9 +1476,9 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             Flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
         if (pObj->m_pRwObject)
         {
-            if (!RpAnimBlendClumpIsInitialized((RpClump *)pObj->m_pRwObject))
-                RpAnimBlendClumpInit((RpClump *)pObj->GetRwObject());
-            CAnimManager::BlendAnimation((RpClump *)pObj->m_pRwObject, pAnimHierarchy, Flags, fBlendDelta);
+            if (!RpAnimBlendClumpIsInitialized((rw::Clump *)pObj->m_pRwObject))
+                RpAnimBlendClumpInit((rw::Clump *)pObj->GetRwObject());
+            CAnimManager::BlendAnimation((rw::Clump *)pObj->m_pRwObject, pAnimHierarchy, Flags, fBlendDelta);
             LatestCmpFlagResult = TRUE;
         }
         else
@@ -1748,8 +1634,8 @@ int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     CQuaternion temp_quat(0.0f, 0.0f, 0.0f, 0.0f);
-    RwMatrix *pRwMatrix;
-    RwMatrix temp_matrix;
+    rw::Matrix *pRwMatrix;
+    rw::Matrix temp_matrix;
 
     bool bFoundBeatInfo = false;
 

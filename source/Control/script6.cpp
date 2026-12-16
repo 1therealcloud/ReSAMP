@@ -1,14 +1,11 @@
 #include "script.h"
 #include "commands.h"
-#include "../Peds/PedType.h"
 #include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84ade0-84ae80, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
-#include "cheat.h"
 #include "gamelogic.h"
 #include "pickups.h"
-#include "remote.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/RadioStations.h"
 #include "../Core/Debug.h"
@@ -25,19 +22,14 @@
 #include "../Core/player.h"
 #include "../FrontEnd/Frontend.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/copped.h"
 #include "../Peds/PedGeometryAnalyser.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 // CutsceneMgr.h ahead of credits.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run has
 // CCutsceneMgr::SetProcessingCutscene (489400) after PedIntelligence.h's GetMaxNumPedsInRange (4893f0) and ahead of
 // CCredits::AreCreditsDone (489410) (an include fitted to the original's layout, #3751 fpa)
-#include "../Animation/CutsceneMgr.h"
-#include "../Renderer/credits.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
@@ -163,12 +155,11 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_MAKE_PLAYER_SAFE_FOR_CUTSCENE:
+    {
         CollectParameters(1);
-        pPlayer = &CWorld::Players[ScriptParams[0]];
-        CPad::GetPad(ScriptParams[0])->DisableControlsCutscenes();
-        pPlayer->MakePlayerSafe(true, PLAYER_SAFE_EXTINGUISH_RANGE);
-        CCutsceneMgr::SetProcessingCutscene();
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_USE_TEXT_COMMANDS:
         CollectParameters(1);
         if (ScriptParams[0])
@@ -493,17 +484,21 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 CurrCommand)
             pPed->m_nPedFlags.bChrisCriminal = false;
         return 0;
     case COMMAND_START_CREDITS:
-        CCredits::Start();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_STOP_CREDITS:
-        CCredits::Stop();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_ARE_CREDITS_FINISHED:
-        LatestCmpFlagResult = FALSE;
-        if (CCredits::AreCreditsDone())
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+    {
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_SET_MUSIC_DOES_FADE:
         CollectParameters(1);
         if (ScriptParams[0])
@@ -523,12 +518,11 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_ARE_ANY_CAR_CHEATS_ACTIVATED:
-        LatestCmpFlagResult = FALSE;
-        if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT) || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) ||
-            CCheat::IsCheatActive(CCheat::FLYINGFISH_CHEAT))
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+    {
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_SET_CHAR_SUFFERS_CRITICAL_HITS:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -795,25 +789,17 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
     case COMMAND_GET_NUMBER_OF_FOLLOWERS:
     {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        NumberOfFollowers = 0;
-        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
-        if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
-            NumberOfFollowers = pPedGroup->GetGroupMembership()->CountMembersExcludingLeader();
-        ScriptParams[0] = NumberOfFollowers;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_GIVE_REMOTE_CONTROLLED_MODEL_TO_PLAYER:
+    {
         CollectParameters(6);
-        NewX = *(float *)&ScriptParams[1];
-        NewY = *(float *)&ScriptParams[2];
-        NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRemote::GivePlayerRemoteControlledCar(NewX, NewY, NewZ, DEGTORAD(*(float *)&ScriptParams[4]),
-                                               ScriptParams[5]);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_CURRENT_CHAR_WEAPON:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);

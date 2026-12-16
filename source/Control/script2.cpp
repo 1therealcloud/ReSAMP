@@ -2,9 +2,7 @@
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
 #include "commands.h"
-#include "carctrl.h"
 #include "restart.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -15,14 +13,10 @@
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
 #include "../Maths/Maths.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/CivilianPed.h"
-#include "../Peds/EmergencyPed.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/copped.h"
-#include "../Peds/population.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/weather.h"
 #include "../Task/TaskCarAccessories.h"
@@ -31,7 +25,6 @@
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/cargen.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
 // the heading commands go through Maths.h's DEGTORAD and RADTODEG: libGTASA's rows 1975:31, 2036:25 and 2096:21 put
@@ -71,66 +64,37 @@ int8 CRunningScript::ProcessCommands300To399(int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_CAR_GENERATOR:
     {
-        int32 CarGeneratorIndex;
-
         CollectParameters(12);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        if (NewZ > SCRIPT_FIND_GROUND_Z)
-            NewZ += 0.015f;
-        CarGeneratorIndex = CTheCarGenerators::CreateCarGenerator(
-            NewX, NewY, NewZ, *(float *)&ScriptParams[3], ScriptParams[4],
-            ScriptParams[5], ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9], ScriptParams[10],
-            ScriptParams[11], 0, true);
-        ScriptParams[0] = CarGeneratorIndex;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_SWITCH_CAR_GENERATOR:
     {
-        CCarGenerator *CurrCarGen;
-
         CollectParameters(2);
-        CurrCarGen = CTheCarGenerators::GetCarGenerator(ScriptParams[0]);
-        if (ScriptParams[1] == 0)
-            CurrCarGen->SwitchOff();
-        else if (ScriptParams[1] > 100)
-            CurrCarGen->SwitchOn();
-        else
-            CurrCarGen->GenerateNumber(ScriptParams[1]);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_DISPLAY_ONSCREEN_TIMER:
     {
-        uint16 VarIndex;
-
-        VarIndex = GetIndexOfGlobalVariable();
+        GetIndexOfGlobalVariable();
         CollectParameters(1);
-        if (ScriptParams[0])
-            CUserDisplay::OnscnTimer.AddClock(VarIndex, NULL, true);
-        else
-            CUserDisplay::OnscnTimer.AddClock(VarIndex, NULL, false);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_CLEAR_ONSCREEN_TIMER:
     {
-        uint16 VarIndex;
-
-        VarIndex = GetIndexOfGlobalVariable();
-        CUserDisplay::OnscnTimer.ClearClock(VarIndex);
+        GetIndexOfGlobalVariable();
+        CommandNotSupported(CurrCommand);
         return 0;
     }
-    // an empty case (lines 977-1010 are free between 335 and 337): SimplifyCFG drops it and moves the last case (399)
-    // into its slot, which gives the original's literal pool order; unconfirmed which value it was
     case COMMAND_DISPLAY_ONSCREEN_COUNTER:
         break;
     case COMMAND_CLEAR_ONSCREEN_COUNTER:
     {
-        uint16 VarIndex;
-
-        VarIndex = GetIndexOfGlobalVariable();
-        CUserDisplay::OnscnTimer.ClearCounter(VarIndex);
+        GetIndexOfGlobalVariable();
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_IS_CHAR_IN_ZONE:
@@ -698,38 +662,13 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
         return 0;
     case COMMAND_CREATE_CHAR_AS_PASSENGER:
+    {
         CollectParameters(4);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        GetCorrectPedModelIndexForEmergencyServiceType(ScriptParams[1], &ScriptParams[2]);
-        if (ScriptParams[1] == PEDTYPE_COP)
-            pPed = new CCopPed((eCopType)ScriptParams[2]);
-        else if (ScriptParams[1] == PEDTYPE_MEDIC || ScriptParams[1] == PEDTYPE_FIRE)
-            pPed = new CEmergencyPed(ScriptParams[1], ScriptParams[2]);
-        else
-            pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
-        pPed->SetCharCreatedBy(MISSION_CHAR);
-        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
-        if (pVehicle->m_nVehicleFlags.bIsBus)
-            pPed->m_nPedFlags.bRenderPedInCar = false;
-        {
-            // The zero is the declaration's, not Android's else arm: libGTASA's location list for iTargetDoor holds
-            // `DW_OP_consts 0` from the seat's load to the call, which r15c gives only for the initialiser.
-            int iTargetDoor = 0;
-            const int iSeat = ScriptParams[3];
-
-            if (iSeat >= 0)
-                iTargetDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, iSeat);
-            CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iTargetDoor, NULL);
-            task.SetIsWarpingPedIntoCar();
-            task.ProcessPed(pPed);
-        }
-        CPopulation::ms_nTotalMissionPeds++;
-        CWorld::Add(pPed);
-        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
-        if (IsThisAMissionScript)
-            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_PRINT_WITH_NUMBER_BIG:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
@@ -823,9 +762,11 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_SET_CAR_DENSITY_MULTIPLIER:
+    {
         CollectParameters(1);
-        CCarCtrl::CarDensityMultiplier = *(float *)&ScriptParams[0];
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_CAR_HEAVY:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);

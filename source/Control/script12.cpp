@@ -4,11 +4,8 @@
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
 #include "commands.h"
-#include "conversations.h"
-#include "darkel.h"
 #include "entryexits.h"
 #include "gamelogic.h"
-#include "record.h"
 #include "garages.h"
 #include "pickups.h"
 #include "restart.h"
@@ -44,12 +41,9 @@
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "gangwars.h"
 // CutsceneMgr.h and tag.h after gangwars.h: the unit parses them itself (build.SHORT_PCH_UNITS), and the original's
 // copy run ends with CCutsceneMgr::GetCutsceneOffset and CTagManager::GetNumTagged (4746f0, 474700), after
 // CGangWars::GetTerritoryUnderControlPercentage (4746e0) (includes fitted to the original's layout, #3751 fpa)
-#include "../Animation/CutsceneMgr.h"
-#include "tag.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/hud_colour.h"
@@ -59,14 +53,8 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedAttractor.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/PopCycle.h"
-#include "../Peds/copped.h"
-#include "../Peds/population.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"
 #include "../Renderer/PostEffects.h"
@@ -223,70 +211,28 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
     case COMMAND_GET_CLOSEST_ATTRACTOR_WITH_THIS_SCRIPT:
         return 0;
     case COMMAND_IS_PLAYER_IN_POSITION_FOR_CONVERSATION:
+    {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = CConversations::IsPlayerInPositionForConversation(pPed, false);
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_ENABLE_CONVERSATION:
+    {
         CollectParameters(2);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (ScriptParams[1])
-            CConversations::EnableConversation(pPed, true);
-        else
-            CConversations::EnableConversation(pPed, false);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_CONVERSATION_STATUS:
         return 0;
     case COMMAND_GET_RANDOM_CHAR_IN_SPHERE_ONLY_DRUGS_BUYERS:
+    {
         CollectParameters(4);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        CentreVec = CVector(NewX, NewY, NewZ);
-        fRadius = *(float *)&ScriptParams[3];
-        {
-            int32 PedPoolIndex = CPools::GetPedPool().GetSize();
-            int32 RandomPedIndex = -1;
-            int32 ClosestDistance = 9999;
-            while (PedPoolIndex--)
-            {
-                pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);
-                if (pPed)
-                {
-                    if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->m_nFlags.bRemoveFromWorld &&
-                        !pPed->m_nPedFlags.bFadeOut && !IsPedDead(pPed))
-                    {
-                        if (((CPedModelInfo *)CModelInfo::GetModelInfo(pPed->GetModelIndex()))
-                                ->GetFlag(PED_MINFO_FLAG_BUYSDRUGS))
-                        {
-                            if (!CPedGroups::GetPedsGroup(pPed))
-                            {
-                                TempVec = pPed->GetPosition();
-                                VecDiff = TempVec - CentreVec;
-                                float Distance = VecDiff.Magnitude();
-                                if (Distance < fRadius && Distance < ClosestDistance)
-                                {
-                                    RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
-                                    ClosestDistance = Distance;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (RandomPedIndex >= 0)
-            {
-                pPed = CPools::GetPedPool().GetAt(RandomPedIndex);
-                pPed->SetCharCreatedBy(MISSION_CHAR);
-                CPopulation::ms_nTotalMissionPeds++;
-                if (IsThisAMissionScript)
-                    CTheScripts::MissionCleanUp.AddEntityToList(RandomPedIndex, CLEANUP_CHAR);
-            }
-            ScriptParams[0] = RandomPedIndex;
-        }
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_PED_TYPE:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -295,72 +241,13 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         return 0;
     case COMMAND_TASK_USE_CLOSEST_MAP_ATTRACTOR:
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-        // libGTASA's DWARF declares pNearestEffect/pNearestEntity in vPos's block (636/637), and its
-        // rows there are the NULL stores: Android's `C2dEffect *pNearestEffect = NULL;` at the stores below. Declared
-        // there, cl 13's frame changes (1232 bytes off from +17)
-        C2dEffect *pNearestEffect;
-        CEntity *pNearestEntity;
         CollectParameters(6);
-        iPedID = ScriptParams[0];
-        fRadius = *(float *)&ScriptParams[1];
-        ModelIndex = ScriptParams[2];
-        NewX = *(float *)&ScriptParams[3];
-        NewY = *(float *)&ScriptParams[4];
-        NewZ = *(float *)&ScriptParams[5];
-        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
         {
-            CVector vPos;
-            if (iPedID == -1)
-            {
-                vPos = CVector(NewX, NewY, NewZ);
-                pPed = NULL;
-            }
-            else
-            {
-                pPed = CPools::GetPedPool().GetAt(iPedID);
-                vPos = pPed->GetPosition();
-            }
-
-            C2dEffect *pEffectToAvoid = NULL;
-            if (pPed)
-                pEffectToAvoid = pPed->GetPedIntelligence()->GetEffectInUse();
-
-            if (ModelIndex == 0)
-                ModelIndex = -1;
-            else if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
-
-            pNearestEffect = NULL;
-            pNearestEntity = NULL;
-
-            CAttractorScanner::GetClosestAttractorOfType(vPos, fRadius, ModelIndex, QT_TRIGGER_SCRIPT, ScriptBrainName,
-                                                         true, pEffectToAvoid, pNearestEffect, pNearestEntity);
-            if (pNearestEffect)
-            {
-                if (ScriptBrainType != -1)
-                {
-                    RemoveScriptFromList(&CTheScripts::pActiveScripts);
-                    AddScriptToList(&CTheScripts::pIdleScripts);
-                    ShutdownThisScript();
-
-                    CEventAttractor event(pNearestEffect, pNearestEntity, true);
-                    event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_USE_EFFECT);
-                    pPed->GetPedIntelligence()->AddEvent(event, true);
-                    pPed->GetPedIntelligence()->SetEffectInUse(pNearestEffect);
-                    return 1;
-                }
-                pTask = new CTaskComplexUseEffect(pNearestEffect, pNearestEntity);
-                GivePedScriptedTask(iPedID, pTask, CurrCommand);
-                LatestCmpFlagResult = TRUE;
-            }
-            else
-                LatestCmpFlagResult = FALSE;
-            UpdateCompareFlag(LatestCmpFlagResult);
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
     }
     case COMMAND_GET_CHAR_MAP_ATTRACTOR_STATUS:
@@ -375,9 +262,11 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         }
         return 0;
     case COMMAND_CAN_TRIGGER_GANG_WAR_WHEN_ON_A_MISSION:
+    {
         CollectParameters(1);
-        CGangWars::bCanTriggerGangWarWhenOnAMission = ScriptParams[0];
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CONTROL_MOVABLE_VEHICLE_PART:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -440,9 +329,11 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_SET_GANG_WARS_TRAINING_MISSION:
+    {
         CollectParameters(1);
-        CGangWars::bTrainingMission = ScriptParams[0];
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_CHAR_HAS_USED_ENTRY_EXIT:
         CollectParameters(4);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -507,12 +398,14 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         }
         return 0;
     case COMMAND_SET_ZONE_FOR_GANG_WARS_TRAINING:
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
+    {
         {
-            int32 index = CTheZones::FindZoneByLabelAndReturnIndex(TextLabel, ZONE_INFORMATION);
-            CGangWars::ZoneInfoForTraining = CTheZones::NavigationZoneArray[index].ZoneInfoIndex;
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_GLOBAL_VAR_BIT_SET_CONST:
     case COMMAND_IS_GLOBAL_VAR_BIT_SET_VAR:
     case COMMAND_IS_GLOBAL_VAR_BIT_SET_LVAR:
@@ -618,19 +511,18 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
     case COMMAND_STORE_CAR_IN_NEAREST_IMPOUNDING_GARAGE:
         return 0;
     case COMMAND_IS_SKIP_CUTSCENE_BUTTON_PRESSED:
-        if (CCutsceneMgr::IsCutsceneSkipButtonBeingPressed())
-            LatestCmpFlagResult = TRUE;
-        else
-            LatestCmpFlagResult = FALSE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+    {
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_GET_CUTSCENE_OFFSET:
-        TempVec = CCutsceneMgr::GetCutsceneOffset();
-        ScriptParams[0] = *(int32 *)&TempVec.x;
-        ScriptParams[1] = *(int32 *)&TempVec.y;
-        ScriptParams[2] = *(int32 *)&TempVec.z;
+    {
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(3);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_OBJECT_SCALE:
         CollectParameters(2);
         {
@@ -639,9 +531,12 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         }
         return 0;
     case COMMAND_GET_CURRENT_POPULATION_ZONE_TYPE:
-        ScriptParams[0] = CPopCycle::m_nCurrentZoneType;
+    {
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CREATE_MENU:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         {
@@ -795,65 +690,31 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         CRestart::ExtraPoliceStationRestartHeading = fHeading;
         return 0;
     case COMMAND_FIND_NUMBER_TAGS_TAGGED:
-        ScriptParams[0] = CTagManager::GetNumTagged();
+    {
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_TERRITORY_UNDER_CONTROL_PERCENTAGE:
-        ScriptParams[0] = CGangWars::GetTerritoryUnderControlPercentage() * 100.0f;
+    {
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_OBJECT_IN_ANGLED_AREA_2D:
     case COMMAND_IS_OBJECT_IN_ANGLED_AREA_3D:
         ObjectInAngledAreaCheckCommand(CurrCommand);
         return 0;
     case COMMAND_GET_RANDOM_CHAR_IN_SPHERE_NO_BRAIN:
+    {
         CollectParameters(4);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        CentreVec = CVector(NewX, NewY, NewZ);
-        fRadius = *(float *)&ScriptParams[3];
-        {
-            int32 PedPoolIndex = CPools::GetPedPool().GetSize();
-            int32 RandomPedIndex = -1;
-            int32 ClosestDistance = 9999;
-            while (PedPoolIndex--)
-            {
-                pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);
-                if (pPed)
-                {
-                    if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->m_nFlags.bRemoveFromWorld &&
-                        !pPed->m_nPedFlags.bFadeOut && !IsPedDead(pPed))
-                    {
-                        if (CPedGroups::GetPedsGroup(pPed) == NULL && !pPed->m_nPedFlags.bHasAScriptBrain)
-                        {
-                            TempVec = pPed->GetPosition();
-                            VecDiff = TempVec - CentreVec;
-                            float Distance = VecDiff.Magnitude();
-                            if (Distance < fRadius)
-                            {
-                                if (Distance < ClosestDistance)
-                                {
-                                    RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
-                                    ClosestDistance = Distance;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (RandomPedIndex >= 0)
-            {
-                pPed = CPools::GetPedPool().GetAt(RandomPedIndex);
-                pPed->SetCharCreatedBy(MISSION_CHAR);
-                CPopulation::ms_nTotalMissionPeds++;
-                if (IsThisAMissionScript)
-                    CTheScripts::MissionCleanUp.AddEntityToList(RandomPedIndex, CLEANUP_CHAR);
-            }
-            ScriptParams[0] = RandomPedIndex;
-        }
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_PLANE_UNDERCARRIAGE_UP:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -888,9 +749,11 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         }
         return 0;
     case COMMAND_SET_CREATE_RANDOM_GANG_MEMBERS:
+    {
         CollectParameters(1);
-        CPopulation::m_bDontCreateRandomGangMembers = !ScriptParams[0];
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_ADD_SPARKS:
         CollectParameters(7);
         CentreVec.x = *(float *)&ScriptParams[0];
@@ -914,11 +777,11 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_CLEAR_CONVERSATION_FOR_CHAR:
+    {
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (pPed)
-            CConversations::RemoveConversationForPed(pPed);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_MENU_ITEM_WITH_NUMBER:
     case COMMAND_SET_MENU_ITEM_WITH_2_NUMBERS:
         CollectParameters(3);
@@ -942,10 +805,18 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         }
         return 0;
     case COMMAND_APPEND_TO_NEXT_CUTSCENE:
-        ReadTextLabelFromScript(ModelName, SCRIPT_TEXT_LABEL_LENGTH);
-        ReadTextLabelFromScript(AnimName, SCRIPT_TEXT_LABEL_LENGTH);
-        CCutsceneMgr::AppendToNextCutscene(ModelName, AnimName);
+    {
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_NAME_OF_INFO_ZONE:
         CollectParameters(3);
         TempVec.x = *(float *)&ScriptParams[0];
@@ -974,16 +845,11 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
             pVehicle->m_nVehicleFlags.bFreebies = FALSE;
         return 0;
     case COMMAND_SET_SCRIPT_LIMIT_TO_GANG_SIZE:
+    {
         CollectParameters(1);
-        FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize = ScriptParams[0];
-        {
-            int32 PlayerGroup = FindPlayerPed()->GetPlayerData()->m_PlayerGroup;
-            int32 ToBeRemoved = CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() -
-                                FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize;
-            if (ToBeRemoved > 0)
-                CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->RemoveNFollowers(ToBeRemoved);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_MAKE_PLAYER_GANG_DISAPPEAR:
         FindPlayerPed()->MakePlayerGroupDisappear();
         return 0;
@@ -1082,21 +948,12 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_HAS_OBJECT_BEEN_DAMAGED_BY_WEAPON:
+    {
         CollectParameters(2);
-        pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = FALSE;
-        if (pObject)
-        {
-            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
-            {
-                if (CDarkel::CheckDamagedWeaponType(pObject->LastDamagedWeaponType, ScriptParams[1]))
-                    LatestCmpFlagResult = TRUE;
-            }
-            else if (pObject->LastDamagedWeaponType == ScriptParams[1])
-                LatestCmpFlagResult = TRUE;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_CLEAR_OBJECT_LAST_WEAPON_DAMAGE:
         CollectParameters(1);
         pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
@@ -1165,15 +1022,19 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
     case COMMAND_TRIGGER_PED_BOUNCE:
         return 0;
     case COMMAND_SET_SPECIFIC_ZONE_TO_TRIGGER_GANG_WAR:
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
+    {
         {
-            int32 index = CTheZones::FindZoneByLabelAndReturnIndex(TextLabel, ZONE_INFORMATION);
-            CGangWars::SetSpecificZoneToTriggerGangWar(index);
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CLEAR_SPECIFIC_ZONES_TO_TRIGGER_GANG_WAR:
-        CGangWars::ClearSpecificZonesToTriggerGangWar();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_ACTIVE_MENU_ITEM:
         CollectParameters(2);
         {
@@ -1249,38 +1110,17 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
     case COMMAND_RESET_LATEST_CONSOLE_COMMAND:
         return 0;
     case COMMAND_GET_USER_OF_CLOSEST_MAP_ATTRACTOR:
+    {
         CollectParameters(5);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        fRadius = *(float *)&ScriptParams[3];
-        ModelIndex = ScriptParams[4];
-        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
-        TempVec = CVector(NewX, NewY, NewZ);
-        if (ModelIndex == 0)
-            ModelIndex = -1;
-        else if (ModelIndex < 0)
         {
-            ArrayIndex = -ModelIndex;
-
-            ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
-        {
-            C2dEffect *pNearestEffect = NULL;
-            CEntity *pNearestEntity = NULL;
-
-            CAttractorScanner::GetClosestAttractorOfType(TempVec, fRadius, ModelIndex, QT_TRIGGER_SCRIPT,
-                                                         ScriptBrainName, false, NULL, pNearestEffect, pNearestEntity);
-            ScriptParams[0] = -1;
-            if (pNearestEffect)
-            {
-                pPed = GetPedAttractorManager()->GetPedUsingEffect(pNearestEffect, pNearestEntity);
-                if (pPed)
-                    ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
-            }
-        }
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SWITCH_ROADS_BACK_TO_ORIGINAL:
         CollectParameters(6);
         {
@@ -1432,19 +1272,13 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
     case COMMAND_SET_PLAYER_CAN_BE_DAMAGED:
         return 0;
     case COMMAND_GET_GROUP_MEMBER:
+    {
         CollectParameters(2);
-        {
-            int32 nGroupID = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_PED_GROUP);
-            int32 nMember = ScriptParams[1];
-            CPedGroup &pedGroup = CPedGroups::ms_groups[nGroupID];
-            CPed *pMember = pedGroup.GetGroupMembership()->GetMember(nMember);
-            int32 nPedID = -1;
-            if (pMember)
-                nPedID = CPools::GetPedPool().GetIndex(pMember);
-            ScriptParams[0] = nPedID;
-        }
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_PLAYERS_GANG_IN_CAR_ACTIVE:
         return 0;
     case COMMAND_SET_PLAYERS_GANG_IN_CAR_ACTIVE:
@@ -1591,13 +1425,11 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
     case COMMAND_IS_FIRE_BUTTON_PRESSED:
         return 0;
     case COMMAND_SET_GROUP_FOLLOW_STATUS:
+    {
         CollectParameters(2);
-        {
-            const int iGroupID = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_PED_GROUP);
-            if (iGroupID >= 0 && iGroupID < CPedGroups::MAX_NUM_GROUPS)
-                CPedGroups::ms_groups[iGroupID].m_followLeader = ScriptParams[1] != 0;
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_SEARCHLIGHT_CLIP_IF_COLLIDING:
         CollectParameters(2);
         {
@@ -1809,7 +1641,7 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
             float life = *(float *)&ScriptParams[11];
 
             FxPrtMult_c fxMults(r, g, b, a, size, 1.0f, life);
-            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d *)&CentreVec, (RwV3d *)&TempVec, 0.0f, &fxMults, FX_NO_ZROT,
+            g_fx.m_fxSysSmokeHuge->AddParticle((rw::V3d *)&CentreVec, (rw::V3d *)&TempVec, 0.0f, &fxMults, FX_NO_ZROT,
                                                FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
         }
         return 0;
@@ -2557,8 +2389,8 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
         {
             if (pObject->GetRwObject())
             {
-                RpClumpForAllAtomics((RpClump *)pObject->m_pRwObject, CClumpModelInfo::SetAtomicRendererCB,
-                                     (void *)CVisibilityPlugins::RenderFadingClumpCB);
+                FORLIST(lnk, ((rw::Clump *)pObject->m_pRwObject)->atomics)
+                    CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void *)CVisibilityPlugins::RenderFadingClumpCB);
             }
             pObject->m_nObjectFlags.bFadeOut = TRUE;
         }

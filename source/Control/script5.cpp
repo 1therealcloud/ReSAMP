@@ -1,7 +1,5 @@
 #include "script.h"
 #include "commands.h"
-#include "carctrl.h"
-#include "record.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColModel.h"
@@ -14,12 +12,8 @@
 #include "../Maths/Maths.h"
 // its Camera.h ahead of Vehicle.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84ad20)
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedType.h"
-#include "../Peds/copped.h"
-#include "../Peds/population.h"
 #include "../Renderer/Shadows.h"
 #include "../RwStuff/handy.h"
 #include "../Text/messages.h"
@@ -28,7 +22,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Event/Events.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PedGroup.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
@@ -168,15 +161,20 @@ void CTheScripts::ScriptDebugCircle2D(float x, float y, float radiusX, float rad
     float x1, y1, x2, y2;
     int16 DarkLine;
 
-    RwIm2DVertex vertexbuffer[2];
+    rw::RWDEVICE::Im2DVertex vertexbuffer[2];
+    for (int32 v = 0; v < 2; v++)
+    {
+        vertexbuffer[v].setScreenZ(rw::im2d::GetNearZ());
+        vertexbuffer[v].setRecipCameraZ(CSprite2d::RecipNearClip);
+    }
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
     DarkLine = (CTimer::GetTimeInMilliseconds() / 64) % 16;
 
@@ -186,31 +184,31 @@ void CTheScripts::ScriptDebugCircle2D(float x, float y, float radiusX, float rad
         y1 = CMaths::Cos(i * (TWOPI / 16.0f)) * radiusY + y;
         x2 = CMaths::Sin((i + 1) * (TWOPI / 16.0f)) * radiusX + x;
         y2 = CMaths::Cos((i + 1) * (TWOPI / 16.0f)) * radiusY + y;
-        RwIm2DVertexSetScreenX(&vertexbuffer[0], x1);
-        RwIm2DVertexSetScreenY(&vertexbuffer[0], y1);
-        RwIm2DVertexSetScreenX(&vertexbuffer[1], x2);
-        RwIm2DVertexSetScreenY(&vertexbuffer[1], y2);
+        vertexbuffer[0].setScreenX(x1);
+        vertexbuffer[0].setScreenY(y1);
+        vertexbuffer[1].setScreenX(x2);
+        vertexbuffer[1].setScreenY(y2);
         if (DarkLine == i)
         {
-            RwIm2DVertexSetIntRGBA(&vertexbuffer[0], ((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
+            vertexbuffer[0].setColor(((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
                                    ((color >> 8) & 0xff) * 3 / 4, (color & 0xff) * 3 / 4);
-            RwIm2DVertexSetIntRGBA(&vertexbuffer[1], ((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
+            vertexbuffer[1].setColor(((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
                                    ((color >> 8) & 0xff) * 3 / 4, (color & 0xff) * 3 / 4);
         }
         else
         {
-            RwIm2DVertexSetIntRGBA(&vertexbuffer[0], (color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
+            vertexbuffer[0].setColor((color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
                                    color & 0xff);
-            RwIm2DVertexSetIntRGBA(&vertexbuffer[1], (color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
+            vertexbuffer[1].setColor((color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
                                    color & 0xff);
         }
 
-        RwIm2DRenderLine_BUGFIX(vertexbuffer, 2, 0, 1);
+        rw::im2d::RenderLine(vertexbuffer, 2, 0, 1);
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 }
 
 void CTheScripts::ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, uint32 Colour1,
@@ -377,16 +375,16 @@ bool CTheScripts::IsPedStopped(CPed *pPedToCheck)
         {
             CAnimBlendAssociation *pTempAnim;
 
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
+            pTempAnim = RpAnimBlendClumpGetAssociation((rw::Clump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
             if (pTempAnim)
                 return FALSE;
         }

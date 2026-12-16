@@ -1,10 +1,6 @@
 #include "script.h"
 #include "commands.h"
 #include "pickups.h"
-#include "carctrl.h"
-#include "record.h"
-#include "tag.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Core/Fire.h"
 #include "../FrontEnd/Radar.h"
 // Camera.h ahead of train.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84b020). And
@@ -12,7 +8,6 @@
 // RenderAllSearchLights are held (493900, 493960, 493e30), which the original doesn't do
 #include "../Core/Camera.h"
 #include "../Task/TaskAnims.h"
-#include "../Task/TaskPolice.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
 #include "../Core/Pools.h"
@@ -24,7 +19,6 @@
 #include "../Effects/fxManager.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Peds/PedAttractor.h"
 // PlayerPed.h, 2DEffect.h and PedIntelligence.h in the order of the original's copies (492c90, 492cb0, 492cf0)
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/2DEffect.h"
@@ -32,29 +26,24 @@
 #include "../Peds/PedTaskRecord.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Task/TaskAttack.h"
-#include "../Task/TaskPartner.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/DamageMgr.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/Entity.h"
 #include "../Core/Timer.h"
 #include "../Maths/matrix.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/pedplacement.h"
-#include "../Peds/copped.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskBasic.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskCollisionResponse.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
-#include "../Task/TaskSeekEntity.h"
 // AtomicModelInfo.h after TaskSeekEntity.h: the original's copies of GetIsReplacementUpgrade and GetUpgradeId
 // (492f70, 492f80) come after CEntitySeekPosCalculatorRadiusAngleOffset's (492f20-492f60)
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -756,106 +745,30 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_IS_CHAR_AT_SCRIPTED_ATTRACTOR:
     {
         CollectParameters(2);
-        const int iPedID = ScriptParams[0];
-
-        const int iEffectID = CTheScripts::GetActualScriptThingIndex(ScriptParams[1], SCRIPT_THING_2D_EFFECT);
-
-        LatestCmpFlagResult = FALSE;
-        if ((iEffectID >= 0) && (iEffectID < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS))
-        {
-            const C2dEffect &effect = CScripted2dEffects::ms_effects[iEffectID];
-
-            CPed *pPedUsingEffect = GetPedAttractorManager()->GetPedUsingEffect(&effect, NULL);
-            if (-1 == iPedID)
-            {
-                LatestCmpFlagResult = (pPedUsingEffect != NULL);
-            }
-            else
-            {
-                pPed = CPools::GetPedPool().GetAt(iPedID);
-                LatestCmpFlagResult = (pPed == pPedUsingEffect);
-            }
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
-    }
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_SET_SEQUENCE_TO_REPEAT:
     {
         CollectParameters(2);
-        const int iSequenceTaskID = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_SEQUENCE_TASK);
-        const int iRepeatMode = ScriptParams[1];
-
-        // original bug (unconfirmed): checks the script's sequence but sets the repeat mode of the one open for
-        // adding tasks (ms_iActiveSequence)
-        if ((iSequenceTaskID >= 0) && (iSequenceTaskID < CTaskSequences::MAX_NUM_SEQUENCE_TASKS))
-        {
-            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].SetRepeatMode(iRepeatMode);
-        }
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_SEQUENCE_PROGRESS:
     {
         CollectParameters(1);
-        const int iPedID = ScriptParams[0];
-        pPed = CPools::GetPedPool().GetAt(iPedID);
-
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-        // libGTASA's location list starts iProgress at a constant -1 right after its declaration
-        // (1634, +0x16b6), which Android's `int iProgress = -1;` with a single `iStage !=` test reproduces under r15c;
-        // this if/else gives no constant range there. That form (without mobile's null test) is 4848 bytes off from
-        // +0x33 under cl 13
-        int iProgress;
-        const int iStage = CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK);
-        // past the event stage, the ped's primary task is the sequence; original bug (unconfirmed): a ped with no
-        // record (-1) passes too, and its primary task is read as a sequence unchecked
-        if (iStage == CPedScriptedTaskRecordData::EVENT_STAGE)
-        {
-            iProgress = -1;
-        }
-        else
-        {
-            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
-
-            CTaskComplexUseSequence *pTaskSequence = (CTaskComplexUseSequence *)pTask;
-
-            // PC has no null test here
-            iProgress = pTaskSequence->GetProgress1();
-        }
-
-        ScriptParams[0] = iProgress;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CLEAR_LOOK_AT:
     {
         CollectParameters(1);
-        const int iPedID = ScriptParams[0];
-
-        if (-1 != iPedID)
-        {
-            pPed = CPools::GetPedPool().GetAt(iPedID);
-
-            if (g_ikChainMan.IsLooking(pPed))
-            {
-                g_ikChainMan.AbortLookAt(pPed, 500);
-            }
-        }
-        else
-        {
-            pTask = new CTaskSimpleClearLookAt;
-
-#if defined(GTA_FIXES)
-            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
-            if (CTaskSequences::ms_iActiveSequence >= 0)
-                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
-            else
-                delete pTask;
-#else
-            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
-#endif
-        }
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_FOLLOW_NODE_THRESHOLD_DISTANCE:
     {
         CollectParameters(2);
@@ -892,7 +805,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
 
-        RwV3d FXPosition;
+        rw::V3d FXPosition;
         FXPosition.x = NewX;
         FXPosition.y = NewY;
         FXPosition.z = NewZ;
@@ -1018,46 +931,9 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_TASK_LOOK_AT_OBJECT:
     {
         CollectParameters(3);
-        const int iPedID = ScriptParams[0];
-        const int iObjectID = ScriptParams[1];
-        int iLookTime = ScriptParams[2];
-
-        // -1: the default 20 seconds, -2: for good
-        if (iLookTime == SCRIPT_TIME_DEFAULT)
-        {
-            iLookTime = SCRIPT_LOOK_AT_TIME;
-        }
-        else if (iLookTime == SCRIPT_TIME_FOREVER)
-        {
-            iLookTime = SCRIPT_LOOK_AT_FOREVER;  // the PC looks for good, where Android stops at 999999 ms
-        }
-
-        pObj = CPools::GetObjectPool().GetAt(iObjectID);
-
-        if (-1 != iPedID)
-        {
-            pPed = CPools::GetPedPool().GetAt(iPedID);
-            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_OBJECT", pPed, pObj, iLookTime, -1, NULL, false,
-                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
-        }
-        else
-        {
-            RwV3d offset = {0.0f, 0.0f, 0.0f};
-            pTask = new CTaskSimpleTriggerLookAt(pObj, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
-                                                 LOOK_AT_DEFAULT_PRIORITY);
-
-#if defined(GTA_FIXES)
-            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
-            if (CTaskSequences::ms_iActiveSequence >= 0)
-                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
-            else
-                delete pTask;
-#else
-            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
-#endif
-        }
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_LIMIT_ANGLE:
         CollectParameters(1);
 
@@ -1120,25 +996,9 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_REMOVE_DECISION_MAKER:
     {
         CollectParameters(1);
-        const int UniqueID = ScriptParams[0];
-
-        const int iDecisionMakerIndex = CTheScripts::GetActualScriptThingIndex(UniqueID, SCRIPT_THING_DECISION_MAKER);
-
-        if ((iDecisionMakerIndex >= 0) && (iDecisionMakerIndex < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES))
-        {
-            if (CTheScripts::ScriptResourceManager.RemoveFromResourceManager(UniqueID, SCRIPT_RESOURCE_DECISION_MAKER,
-                                                                             this))
-            {
-                CDecisionMakerTypesFileLoader::UnloadDecisionMaker(iDecisionMakerIndex);
-            }
-        }
-
-        if (IsThisAMissionScript)
-        {
-            CTheScripts::MissionCleanUp.RemoveEntityFromList(UniqueID, CLEANUP_DECISION_MAKER);
-        }
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_VIEW_INTEGER_VARIABLE:
         GlobalVarIndex = GetIndexOfGlobalVariable();
         ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
@@ -1180,44 +1040,15 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_TASK_AIM_GUN_AT_COORD:
     {
         CollectParameters(5);
-        const int iPedID = ScriptParams[0];
-        NewX = *(float *)&ScriptParams[1];
-        NewY = *(float *)&ScriptParams[2];
-        NewZ = *(float *)&ScriptParams[3];
-
-        CVector vecAimTarget(NewX, NewY, NewZ);
-        pTask = new CTaskSimpleGunControl(NULL, &vecAimTarget, NULL, FTASK_AIM, 500, ScriptParams[4]);
-
-        GivePedScriptedTask(iPedID, pTask, CurrCommand);
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_TASK_SHOOT_AT_COORD:
     {
         CollectParameters(5);
-        const int iPedID = ScriptParams[0];
-
-        TempCoors.x = *(float *)&ScriptParams[1];
-        TempCoors.y = *(float *)&ScriptParams[2];
-        TempCoors.z = *(float *)&ScriptParams[3];
-
-        pTask = NULL;
-
-        if (-1 != iPedID)
-        {
-            pPed = CPools::GetPedPool().GetAt(iPedID);
-            if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsThrowWeapon())
-            {
-                pTask = new CTaskSimpleThrowControl(NULL, &TempCoors);
-            }
-        }
-
-        if (!pTask)
-        {
-            pTask = new CTaskSimpleGunControl(NULL, &TempCoors, NULL, FTASK_FIRE_RANDOM_BURSTS, 5, ScriptParams[4]);
-        }
-        GivePedScriptedTask(iPedID, pTask, CurrCommand);
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CREATE_FX_SYSTEM_ON_CHAR:
     {
         char FXName[32];
@@ -1241,7 +1072,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
 
-        RwV3d FXPosition;
+        rw::V3d FXPosition;
         FXPosition.x = NewX;
         FXPosition.y = NewY;
         FXPosition.z = NewZ;
@@ -1250,7 +1081,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         {
             pPed->CreateRwObject();
         }
-        RwMatrix *pParentMat = pPed->GetRwMatrix();
+        rw::Matrix *pParentMat = pPed->GetRwMatrix();
 
         if (pParentMat)
         {
@@ -1279,7 +1110,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     {
         char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
-        RwMatrix EffectOrientationMatrix;
+        rw::Matrix EffectOrientationMatrix;
 
         ReadTextLabelFromScript(FXName, sizeof(FXName));
 
@@ -1312,7 +1143,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         {
             pPed->CreateRwObject();
         }
-        RwMatrix *pParentMat = pPed->GetRwMatrix();
+        rw::Matrix *pParentMat = pPed->GetRwMatrix();
 
         if (pParentMat)
         {
@@ -1360,7 +1191,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
 
-        RwV3d FXPosition;
+        rw::V3d FXPosition;
         FXPosition.x = NewX;
         FXPosition.y = NewY;
         FXPosition.z = NewZ;
@@ -1369,7 +1200,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         {
             pVehicle->CreateRwObject();
         }
-        RwMatrix *pParentMat = pVehicle->GetRwMatrix();
+        rw::Matrix *pParentMat = pVehicle->GetRwMatrix();
 
         if (pParentMat)
         {
@@ -1398,7 +1229,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     {
         char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
-        RwMatrix EffectOrientationMatrix;
+        rw::Matrix EffectOrientationMatrix;
 
         ReadTextLabelFromScript(FXName, sizeof(FXName));
 
@@ -1431,7 +1262,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         {
             pVehicle->CreateRwObject();
         }
-        RwMatrix *pParentMat = pVehicle->GetRwMatrix();
+        rw::Matrix *pParentMat = pVehicle->GetRwMatrix();
 
         if (pParentMat)
         {
@@ -1479,7 +1310,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
 
-        RwV3d FXPosition;
+        rw::V3d FXPosition;
         FXPosition.x = NewX;
         FXPosition.y = NewY;
         FXPosition.z = NewZ;
@@ -1488,7 +1319,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         {
             pObj->CreateRwObject();
         }
-        RwMatrix *pParentMat = pObj->GetRwMatrix();
+        rw::Matrix *pParentMat = pObj->GetRwMatrix();
 
         if (pParentMat)
         {
@@ -1517,7 +1348,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     {
         char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
-        RwMatrix EffectOrientationMatrix;
+        rw::Matrix EffectOrientationMatrix;
 
         ReadTextLabelFromScript(FXName, sizeof(FXName));
 
@@ -1550,7 +1381,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         {
             pObj->CreateRwObject();
         }
-        RwMatrix *pParentMat = pObj->GetRwMatrix();
+        rw::Matrix *pParentMat = pObj->GetRwMatrix();
 
         if (pParentMat)
         {
@@ -2247,13 +2078,13 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
         {
             pPed = CPools::GetPedPool().GetAt(iPedID);
 
-            RwV3d offset = {NewX, NewY, NewZ};
+            rw::V3d offset = {NewX, NewY, NewZ};
             g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_COORD", pPed, NULL, iLookTime, -1, &offset, false,
                                 LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
         }
         else
         {
-            RwV3d offset = {NewX, NewY, NewZ};
+            rw::V3d offset = {NewX, NewY, NewZ};
             pTask = new CTaskSimpleTriggerLookAt(NULL, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
                                                  LOOK_AT_DEFAULT_PRIORITY);
 #if defined(GTA_FIXES)
