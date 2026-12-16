@@ -190,9 +190,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y upx-ucl
           cd artifacts
+          chmod +x RelWithDebInfo-*/gta_sa RelWithDebInfo-*/samp
           upx --best RelWithDebInfo-*/samp RelWithDebInfo-*/samp.exe
           for d in RelWithDebInfo-*; do
-            for f in gta_sa samp; do [ -f "$d/$f" ] && chmod +x "$d/$f"; done
             (cd "$d" && zip -9 -r "../$d.zip" .)
           done
 
