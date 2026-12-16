@@ -46,6 +46,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../Renderer/Im2dCache.h"
 #include "../Renderer/RenderZone.h"
 #include <tracy/Tracy.hpp>
 
@@ -899,7 +900,12 @@ void CHud::Draw()
     if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn && !NetHook_HudHidden())
     {
         // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
+        // optimisation: the radar's tiles, areas and blips go out batched
+        static CIm2dCache s_radarBatch;
+        s_radarBatch.BeginRecord(false);
         DrawRadar();
+        s_radarBatch.EndRecord();
+        s_radarBatch.Replay();
     }
 
     if (m_Wants_To_Draw_3dMarkers == true && !TheCamera.m_WideScreenOn)

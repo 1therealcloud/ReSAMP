@@ -13,6 +13,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CChatWindow* pChatWindow;
 
@@ -470,6 +471,7 @@ bool CChatWindow::UpdateCache()
         return true;
     memcpy(m_cacheKey, key, sizeof(key));
     m_bCacheValid = true;
+    ZoneScopedN("chat redraw");
 
     // a z-less camera on the surface, the game's camera goes back on afterwards
     m_pCacheCamera->frameBuffer = m_pCacheRaster;

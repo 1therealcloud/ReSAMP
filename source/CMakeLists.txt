@@ -249,6 +249,7 @@ add_executable(gta_sa WIN32
 	Renderer/font.cpp
 	Renderer/glass.cpp
 	Renderer/GpuScene.cpp
+	Renderer/Im2dCache.cpp
 	Renderer/mblur.cpp
 	Renderer/MotionVectors.cpp
 	Renderer/Upscaler.cpp

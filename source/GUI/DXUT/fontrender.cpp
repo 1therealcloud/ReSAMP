@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
+#include <tracy/Tracy.hpp>
 
 CFonts* pDefaultFont;
 
@@ -94,7 +95,16 @@ bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 qu
     m_nHeight = height;
     m_nCharset = charset;
     // deviation: cleartype qualities get gdi's grayscale glyphs, as before
-    return m_face.Create(height, width, weight, charset == FONT_CHARSET_SYMBOL, m_bAntialiased, face);
+    if (!m_face.Create(height, width, weight, charset == FONT_CHARSET_SYMBOL, m_bAntialiased, face))
+        return false;
+    // optimisation: ascii and cyrillic are rendered up front, a new glyph mid game rerenders it and uploads its page
+    for (uint32 ch = 0x20; ch < 0x7f; ch++)
+        GetGlyph(ch);
+    for (uint32 ch = 0x400; ch < 0x460; ch++)
+        GetGlyph(ch);
+    GetGlyph(0x490);
+    GetGlyph(0x491);
+    return true;
 }
 
 bool CGuiFont::AllocGlyph(int w, int h, Glyph& glyph)
@@ -146,6 +156,7 @@ const CGuiFont::Glyph& CGuiFont::GetGlyph(uint32 ch)
         return glyph;
     glyph.loaded = true;
     glyph.page = -1;
+    ZoneScopedN("CGuiFont::GetGlyph render");
 
     FontFaceGlyph rendered;
     if (!m_face.RenderGlyph(ch, rendered))
@@ -333,6 +344,7 @@ void CGuiFont::Flush()
         }
         if (!page.dirty || !page.raster)
             continue;
+        ZoneScopedN("CGuiFont page upload");
         uint8* pixels = page.raster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         if (pixels)
         {

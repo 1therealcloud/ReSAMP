@@ -18,6 +18,7 @@
 #include "cmdprocs.h"
 #include "model_preview.h"
 #include "screenshot.h"
+#include "../Renderer/Im2dCache.h"
 #include "../Renderer/RenderZone.h"
 #include <tracy/Tracy.hpp>
 
@@ -289,6 +290,57 @@ bool NetHook_HudHidden()
     return pPed && pPed->IsDancing();
 }
 
+// optimisation: the textdraws are laid out and drawn once, then their triangles are replayed until one of them changes
+static CIm2dCache s_textDrawCache;
+static uint64 s_textDrawKey;
+
+static uint64 HashBytes(uint64 h, const void* data, size_t size)
+{
+    const uint8* p = (const uint8*)data;
+    for (; size >= 8; size -= 8, p += 8)
+    {
+        uint64 w;
+        memcpy(&w, p, 8);
+        h = (h ^ w) * 0x100000001b3ull;
+        h ^= h >> 29;
+    }
+    for (; size; size--, p++)
+        h = (h ^ *p) * 0x100000001b3ull;
+    return h;
+}
+
+// what the textdraws show, 0 when one can't be kept (key names in the text follow the controls)
+static uint64 TextDrawKey(CTextDrawPool* textDraws)
+{
+    uint64 h = 0xcbf29ce484222325ull;
+    int32 screen[2] = {RsGlobal.screenWidth, RsGlobal.screenHeight};
+    float hud[2] = {gfHudScaleX, gfHudScaleY};
+    bool scoreBoard = pScoreBoard && pScoreBoard->m_bToggle;
+    h = HashBytes(h, screen, sizeof(screen));
+    h = HashBytes(h, hud, sizeof(hud));
+    h = HashBytes(h, &scoreBoard, sizeof(scoreBoard));
+    for (int i = 0; i != MAX_TEXT_DRAWS_TOTAL; i++)
+    {
+        if (!textDraws->active[i])
+            continue;
+        const TextDrawState& data = textDraws->draws[i]->data;
+        if (data.hasKeyCodes)
+            return 0;
+        h = HashBytes(h, &i, sizeof(i));
+        h = HashBytes(h, data.text, strlen(data.text) + 1);
+        h = HashBytes(h, &data.format, sizeof(data.format));
+        h = HashBytes(h, &data.hovered, sizeof(data.hovered));
+        h = HashBytes(h, &data.hoverColor, sizeof(data.hoverColor));
+        if (data.format.textureSlot >= 0 && data.format.textureSlot < MAX_TEXT_DRAW_TEXTURES)
+        {
+            rw::Texture* texture = g_textDrawTextures[data.format.textureSlot];
+            void* ptrs[2] = {texture, texture ? texture->raster : nullptr};
+            h = HashBytes(h, ptrs, sizeof(ptrs));
+        }
+    }
+    return h ? h : 1;
+}
+
 void GuiRender2d()
 {
     CRenderZone zone("GuiRender2d");
@@ -306,8 +358,23 @@ void GuiRender2d()
     if (textDraws)
     {
         ZoneScopedN("gui textdraws");
+        // what earlier text left in the font buffer isn't theirs
+        CFont::RenderFontBuffer();
+        uint64 key = TextDrawKey(textDraws);
+        if (key && key == s_textDrawKey && s_textDrawCache.IsValid())
+        {
+            s_textDrawCache.Replay();
+            return;
+        }
+        s_textDrawKey = key;
+        if (key)
+            s_textDrawCache.BeginRecord();
         textDraws->Draw();
         CFont::RenderFontBuffer();
+        if (key)
+            s_textDrawCache.EndRecord();
+        else
+            s_textDrawCache.Invalidate();
     }
 }
 
