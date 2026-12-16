@@ -783,7 +783,7 @@ static int8 CmdGosubIfFalse(CRunningScript* pScript)
         return 0;
     if (pScript->StackDepth >= MAX_STACK_DEPTH)
     {
-        CConsole::Print("script %s: gosub stack overflow, the script ends", pScript->ScriptName);
+        CConsole::Print("script %.8s: gosub stack overflow, the script ends", pScript->ScriptName);
         pScript->PCPointer = CTheScripts::GetMainScriptAddress(0);
         return 0;
     }
@@ -989,7 +989,7 @@ static int8 CmdReturnFromScmFunction(CRunningScript* pScript)
     auto it = s_ScmFunctions.find(pScript);
     if (it == s_ScmFunctions.end() || it->second.empty())
     {
-        CConsole::Print("script %s: ret without cleo_call, the script ends", pScript->ScriptName);
+        CConsole::Print("script %.8s: ret without cleo_call, the script ends", pScript->ScriptName);
         pScript->PCPointer = CTheScripts::GetMainScriptAddress(0);
         return 0;
     }
