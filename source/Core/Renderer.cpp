@@ -5,7 +5,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../GUI/cmdprocs.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -666,7 +666,7 @@ bool CObject::SetupLighting()
         WorldReplaceNormalLightsWithScorched(Scene.world, 0.18f);
         return true;
     }
-    if (m_nFlags.bLightObject && NetHook_ObjectLighting(this))
+    if (m_nFlags.bLightObject && ObjectLightingEnabled(this))
     {
         ActivateDirectional();
         return CRenderer::SetupVehiclePedLights(this);

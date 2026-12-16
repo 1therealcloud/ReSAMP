@@ -184,6 +184,10 @@ public:
 
     // shared settings toggled by rpcs
     bool m_bDisableVehicleCollisions;
+    // sa-mp's CGame::SetMaxStats: the skill stats stay as set at startup, also offline
+    static bool ms_bStatsLocked;
+    // PlayerPlaySound 1 silences the wind and city noise as an interior would, until sound 0
+    static bool ms_bOutdoorAmbienceDisabled;
     bool m_bZoneNames;
     bool m_bInstagib;
     bool m_bNameTagLOS;

@@ -13,7 +13,7 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
 #include "../Objects/Object.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Coronas.h"
@@ -333,8 +333,8 @@ void CEscalator::Update()
 {
     int32 C;
     // sa-mp: steps spawn within 40 and go past 50 in a net game
-    float ActivateDist = NetHook_IsConnected() ? 40.0f : ESCALATOR_ACTIVATE_DIST;
-    float DeactivateDist = NetHook_IsConnected() ? 50.0f : ESCALATOR_DEACTIVATE_DIST;
+    float ActivateDist = pNetGame ? 40.0f : ESCALATOR_ACTIVATE_DIST;
+    float DeactivateDist = pNetGame ? 50.0f : ESCALATOR_DEACTIVATE_DIST;
 
     if (!bActive)
     {

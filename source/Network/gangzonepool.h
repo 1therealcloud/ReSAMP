@@ -21,7 +21,7 @@ public:
     void StopFlash(uint16 wZone);
     void Delete(uint16 wZone);
 
-    // called from the radar draw (see nethooks.h)
+    // called from the radar draw, under the blips
     void Draw(bool bFullMap = false);
 
 private:

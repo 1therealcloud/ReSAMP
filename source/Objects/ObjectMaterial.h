@@ -14,3 +14,9 @@ void ObjectMaterialRelease(NetObject* pNetObject, NetObjectMaterial* pMaterial);
 // renders the text materials of streamed in objects, before the main camera update
 void ObjectMaterialsPreRender();
 void ObjectMaterialsShutdown();
+
+// around CObject::Render: SetObjectMaterial overrides swapped in, true when End must be called
+bool ObjectMaterialRenderBegin(CObject* pObject);
+void ObjectMaterialRenderEnd(CObject* pObject);
+// whether the server gave it materials
+bool ObjectHasMaterials(CObject* pObject);

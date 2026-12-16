@@ -33,7 +33,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Network/netgame.h"  // sa-mp
-#include "../Network/nethooks.h" // sa-mp
 #include "../Objects/BreakObject.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"

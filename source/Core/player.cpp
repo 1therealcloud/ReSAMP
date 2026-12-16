@@ -10,7 +10,7 @@
 #include "../FrontEnd/menusystem.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/localplayer.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
@@ -737,7 +737,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
                 if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                 {
                     // sa-mp: exit notification
-                    if (NetHook_LocalPlayerExitVehicle(pPed->m_pMyVehicle))
+                    if (NetLocalPlayer() && NetLocalPlayer()->OnExitVehicle(pPed->m_pMyVehicle))
                     {
                         // warped out of a train, no leave task
                     }
@@ -795,7 +795,7 @@ void CPlayerInfo::Process(int32 PlayerNumber)
                         pTargetVehicle = pTargetVehicle->m_pTowingVehicle;
 
                     // sa-mp: server may refuse the entry (locked etc.)
-                    if (pTargetVehicle && pTargetVehicle->CanBeDriven() && NetHook_LocalPlayerEnterVehicle(pTargetVehicle, false))
+                    if (pTargetVehicle && pTargetVehicle->CanBeDriven() && (!NetLocalPlayer() || NetLocalPlayer()->OnEnterVehicle(pTargetVehicle, false)))
                     {
                         if (pPed->GetPedIntelligence()->GetTaskJetPack())
                             pPed->GetPedIntelligence()->GetTaskJetPack()->DropJetPack(pPed);

@@ -3,7 +3,7 @@
 #include "../Core/KeyGen.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "PedAnims.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
@@ -165,7 +165,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, AssocGroupI
 {
     ZoneScopedN("CAnimManager::AddAnimation");
 
-    NetHook_PedAnimationQueued(pClump, groupId, animId, -1.0f);
+    PedAnimationQueued(pClump, groupId, animId, -1.0f);
     CAnimBlendAssociation* pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendAssociation* pSyncAnim;
 
@@ -335,7 +335,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(rw::Clump* pClump, AssocGrou
 {
     ZoneScopedN("CAnimManager::BlendAnimation");
 
-    NetHook_PedAnimationQueued(pClump, groupId, animId, delta);
+    PedAnimationQueued(pClump, groupId, animId, delta);
     int32 numAnims = 0;
     CAnimBlendAssociation* pAnim;
     CAnimBlendAssociation* pNewAnim = NULL;

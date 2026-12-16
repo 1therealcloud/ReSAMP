@@ -31,7 +31,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "PedShots.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
@@ -264,7 +265,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
         case WEAPONTYPE_SAWNOFF_SHOTGUN:
         case WEAPONTYPE_SPAS12_SHOTGUN:
             // sa-mp's shot hook takes the call over
-            if (NetHook_WeaponFire(pEntity))
+            if (ShotWeaponFire(pEntity))
                 bWeaponFired = true;
             else
                 bWeaponFired = FireInstantHit(pEntity, pStartPosn, pBarrelPosn, pTargetEnt, pTargetPosn, pAltPosn, false, true);
@@ -273,12 +274,12 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
         case WEAPONTYPE_SNIPERRIFLE:
             if (pThisPed && pThisPed->GetPedType() == PEDTYPE_PLAYER1 && TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER)
             {
-                if (NetHook_WeaponFire(pEntity))
+                if (ShotWeaponFire(pEntity))
                     bWeaponFired = true;
                 else
                     bWeaponFired = FireSniper((CPed*)pEntity, pTargetEnt, pTargetPosn);
             }
-            else if (NetHook_WeaponFire(pEntity))
+            else if (ShotWeaponFire(pEntity))
                 bWeaponFired = true;
             else
                 bWeaponFired = FireInstantHit(pEntity, pStartPosn, pBarrelPosn, pTargetEnt, pTargetPosn, NULL, false, true);
@@ -304,7 +305,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
             }
             else
             {
-                if (NetHook_WeaponFire(pEntity))
+                if (ShotWeaponFire(pEntity))
                     bWeaponFired = true;
                 else
                     bWeaponFired = FireInstantHit(pEntity, pStartPosn, pBarrelPosn, pTargetEnt, pTargetPosn, pAltPosn, false, true);
@@ -603,9 +604,9 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
             if (pThisPed->IsPlayer())
                 CWorld::bIncludeDeadPeds = true;
             CWorld::bIncludeBikers = true;
-            NetHook_ShotLineBegin(vecShotOrigin, vecShotVector);
+            ShotLineBegin(vecShotOrigin, vecShotVector);
             ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, m_eWeaponType, pEntity, true, true, true, true, true, false, false);
-            NetHook_ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
+            ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
         }
     }
     else if (pThisPed && pThisPed->IsPlayer() &&
@@ -658,9 +659,9 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
         CWorld::bIncludeDeadPeds = true;
         CWorld::bIncludeCarTyres = true;
         CWorld::bIncludeBikers = true;
-        NetHook_ShotLineBegin(vecStartPos, vecShotVector);
+        ShotLineBegin(vecStartPos, vecShotVector);
         ProcessLineOfSight(vecStartPos, vecShotVector, colPoint, pHitEntity, m_eWeaponType, pEntity, true, true, true, true, true, false, false);
-        NetHook_ShotLineEnd(vecStartPos, colPoint, pHitEntity);
+        ShotLineEnd(vecStartPos, colPoint, pHitEntity);
 
         if (pHitEntity)
         {
@@ -702,9 +703,9 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
         vecShotVector += vecShotOrigin;
 
         CWorld::pIgnoreEntity = pEntity;
-        NetHook_ShotLineBegin(vecShotOrigin, vecShotVector);
+        ShotLineBegin(vecShotOrigin, vecShotVector);
         ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, m_eWeaponType, pEntity, true, true, true, true, true, false, false);
-        NetHook_ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
+        ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
     }
     else
     {
@@ -722,9 +723,9 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
             CWorld::pIgnoreEntity = pEntity;
 
         CWorld::bIncludeBikers = true;
-        NetHook_ShotLineBegin(vecShotOrigin, vecShotVector);
+        ShotLineBegin(vecShotOrigin, vecShotVector);
         ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, m_eWeaponType, pEntity, true, true, true, true, true, false, false);
-        NetHook_ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
+        ShotLineEnd(vecShotOrigin, colPoint, pHitEntity);
     }
 
     vecShotOrigin = *pStartPosn;
@@ -1492,7 +1493,7 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
         vecShotVelocity *= SNIPER_BULLET_SPEED;
 
     // sa-mp's shot hook runs the bullet its whole way at once
-    if (!NetHook_SniperBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity))
+    if (!ShotSniperBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity))
         CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
 
     // ray traced lights: the muzzle's flash, a little in front of the scope
@@ -1502,7 +1503,7 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
     {
         CPad::GetPad(pEntity->GetPedType())->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
-        if (!NetHook_IsConnected()) // sa-mp: no sniper camera shake
+        if (!pNetGame) // sa-mp: no sniper camera shake
             CamShakeNoPos(&TheCamera, 0.2f);
     }
 
@@ -1529,7 +1530,7 @@ bool CWeapon::TakePhotograph(CEntity* pEntity, CVector* cameraPos)
         return false;
 
     // sa-mp: a remote player's photo doesn't flash our screen
-    if (!NetHook_IsConnected() || pEntity == FindPlayerPed())
+    if (!pNetGame || pEntity == FindPlayerPed())
         ms_bTakePhoto = true;
 
     // sa-mp: no photo collectables or photo missions to mark peds and objects for

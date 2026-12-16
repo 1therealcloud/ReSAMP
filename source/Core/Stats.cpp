@@ -9,7 +9,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
 #include "../Text/text.h"
@@ -59,7 +59,7 @@ float CStats::GetStatValue(uint16 index)
 void CStats::SetStatValue(uint16 index, float NewValue)
 {
     // sa-mp: SetMaxStats locks the stats
-    if (NetHook_StatsLocked())
+    if (CNetGame::ms_bStatsLocked)
         return;
     if (index < MAX_FLOAT_STATS)
         StatTypesFloat[index] = NewValue;

@@ -9,7 +9,8 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Objects/ObjectMaterial.h"
+#include "../GUI/cmdprocs.h"
 #include "../Objects/Object.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../RwStuff/lights.h"
@@ -240,9 +241,9 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     {
         CObject* pObj = (CObject*)pEntity;
         if (pObj->m_pAttachToEntity || pObj->m_nPhysicalFlags.bRenderScorched || pObj->m_nObjectFlags.bDoPreRenderButDontRender || pObj->ObjectCreatedBy == TEMP_OBJECT ||
-            NetHook_ObjectHasMaterials(pObj))
+            ObjectHasMaterials(pObj))
             return false;
-        if (pEntity->m_nFlags.bLightObject && NetHook_ObjectLighting(pObj))
+        if (pEntity->m_nFlags.bLightObject && ObjectLightingEnabled(pObj))
             lights = GPU_LIGHTS_OBJECT;
     }
     else

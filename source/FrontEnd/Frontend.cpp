@@ -23,7 +23,7 @@
 #include "../Maths/Rect.h"
 #include "../ModLoader/ModLoaderMenu.h"
 #include "../Network/gangzonepool.h"
-#include "../Network/nethooks.h"
+#include "../GUI/DXUT/guibase.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Streaming.h"
@@ -1599,7 +1599,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 if (isCurrentModeFullscreen())
                 {
                     DIReleaseMouse();
-                    DInput_InitMouseDevice(!NetHook_GuiCursorVisible()); // sa-mp: not under the gui cursor
+                    DInput_InitMouseDevice(!GuiCursorVisible()); // sa-mp: not under the gui cursor
                 }
                 SaveSettings();
                 pControlEdit = NULL;

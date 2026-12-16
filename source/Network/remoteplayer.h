@@ -11,6 +11,17 @@ class CPad;
 class CRemotePlayer
 {
 public:
+    // the remote player owning pPed, null when none or not connected
+    static CRemotePlayer* FindFromPed(CPed* pPed);
+    // around CPlayerPed::ProcessControl: a remote player's synced pad and aim, or the local pad's cuffed and carry
+    // blocks. true when End must be called
+    static bool BeginPedControl(CPlayerPed* pPed);
+    static void EndPedControl(CPlayerPed* pPed);
+    // around a remote driver's vehicle processing and a remote player's shot: its synced pad without the focus.
+    // true when End must be called
+    static bool BeginControl(CPed* pPed);
+    static void EndControl(CPed* pPed);
+
     CRemotePlayer();
     ~CRemotePlayer();
 

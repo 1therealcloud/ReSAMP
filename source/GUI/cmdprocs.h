@@ -31,3 +31,8 @@ void ClientDrawDebugLabels();
 
 // registers the commands above, plain text goes to NetSendChat and unknown commands to NetSendCommand
 void SetupCommands();
+
+class CObject;
+
+// false when /togobjlight turned script object lighting off
+bool ObjectLightingEnabled(CObject* pObject);

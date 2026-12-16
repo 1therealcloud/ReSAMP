@@ -69,7 +69,7 @@
 #include "../Animation/AnimManagerData.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Rect.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/localplayer.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../skeleton/skeleton.h"
 #include "Globals.h"
@@ -2329,7 +2329,7 @@ void CCamera::DrawBordersForWideScreen()
 
 void CCamera::Fade(float FadeOutTime, int16 OutOrIn)
 {
-    if (NetHook_CameraFadeDisabled()) // sa-mp
+    if (CLocalPlayer::ms_bCameraFadeDisabled) // sa-mp
         return;
     m_bFading = true;
     m_iFadingDirection = OutOrIn;

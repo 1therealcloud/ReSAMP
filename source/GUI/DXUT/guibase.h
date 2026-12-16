@@ -94,3 +94,6 @@ void GuiDrawCursor();
 void GuiReleaseCursor();
 bool GuiMouseIn(float x, float y, float w, float h);
 void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, uint32 argb);
+
+// the gui cursor is up, the mouse goes through windows messages
+bool GuiCursorVisible();

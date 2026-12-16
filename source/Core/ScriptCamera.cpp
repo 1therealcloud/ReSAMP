@@ -1,6 +1,7 @@
 #include "ScriptCamera.h"
 
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "../Network/objectpool.h"
 #include "../Objects/Object.h"
 #include "Camera.h"
 
@@ -68,7 +69,7 @@ void ProcessScriptCamera()
 {
     if (s_wCameraObject == 0xFFFF)
         return;
-    CObject* pObject = NetHook_GetObjectByID(s_wCameraObject);
+    CObject* pObject = pNetGame && pNetGame->GetObjectPool() ? pNetGame->GetObjectPool()->GetAt(s_wCameraObject) : nullptr;
     if (!pObject)
     {
         s_wCameraObject = 0xFFFF;

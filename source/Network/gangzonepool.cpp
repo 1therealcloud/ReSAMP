@@ -4,7 +4,7 @@
 #include "../Maths/Rect.h"
 #include "../Renderer/color.h"
 #include "../platform/platform.h"
-#include "nethooks.h"
+#include "netgame.h"
 
 #define GANG_ZONE_FLASH_TIME 500
 
@@ -87,9 +87,4 @@ void NetDrawGangZones(bool bFullMap)
 {
     if (pNetGame && pNetGame->GetGangZonePool())
         pNetGame->GetGangZonePool()->Draw(bFullMap);
-}
-
-void NetHook_DrawRadarAreas()
-{
-    NetDrawGangZones(false);
 }

@@ -3,7 +3,8 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "../GUI/DXUT/guibase.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -176,7 +177,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
     if (!PSGLOBAL(m_field1c))
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !NetHook_GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
     }
@@ -207,7 +208,7 @@ void CPad::UpdateMouse()
     if (!PsGlobal.m_field1c)
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !NetHook_GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
         if (!PsGlobal.m_field1c)
@@ -662,7 +663,7 @@ int16 CPad::CarGunJustDown()
 int16 CPad::GetHandBrake()
 {
     // sa-mp: the handbrake still works with the controls disabled
-    if (DisablePlayerControls && !NetHook_IsConnected())
+    if (DisablePlayerControls && !pNetGame)
         return 0;
 
     switch (Mode)

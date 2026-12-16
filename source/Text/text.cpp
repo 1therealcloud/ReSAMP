@@ -8,7 +8,8 @@
 #include "../FrontEnd/Frontend.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
+#include "../Network/menupool.h"
 #include "../Vehicles/handlingMgr.h"
 #include "messages.h"
 
@@ -380,8 +381,11 @@ char* CText::Get(const char* Ident)
         return (char*)pFxtText;
 
     // sa-mp: SAMPxxx keys are the shown server menu's raw text
-    if (char* pMenuText = NetHook_MenuText(Ident))
-        return pMenuText;
+    if (pNetGame && pNetGame->GetMenuPool() && !strncmp(Ident, "SAMP", 4))
+    {
+        if (char* pMenuText = pNetGame->GetMenuPool()->GetTextPointer(Ident + 4))
+            return pMenuText;
+    }
 
     pReturnText = KeyArray.Search(Ident, &Found);
 

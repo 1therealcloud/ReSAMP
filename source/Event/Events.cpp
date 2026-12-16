@@ -17,7 +17,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/remoteplayer.h"
+#include "../Network/localplayer.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
@@ -184,7 +185,8 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed* pVictim, CPedDama
     damageResponse.m_bDamageCalculated = true;
     damageResponse.m_bAffectsPed = true;
     // sa-mp: damage is reported to / decided by the server
-    if (NetHook_PedDamage(pVictim, (CEntity*)m_pInflictor, m_eWeaponUsed, m_fRawDamage, m_eHitZone))
+    CLocalPlayer* pLocal = NetLocalPlayer();
+    if (pLocal && pLocal->OnPedDamage(pVictim, (CEntity*)m_pInflictor, m_eWeaponUsed, m_fRawDamage, m_eHitZone))
         return;
     AccountForPedDamageStats(pVictim, damageResponse);
     AccountForPedArmour(pVictim, damageResponse);
@@ -242,7 +244,7 @@ void CPedDamageResponseCalculator::ComputeWillKillPed(CPed* pVictim, CPedDamageR
 {
     float fOldHealth = pVictim->m_nHealth;
     // sa-mp: a remote player only reacts, its health is synced and the server decides its death
-    if (NetHook_IsRemotePlayerPed(pVictim))
+    if (CRemotePlayer::FindFromPed(pVictim))
     {
         damageResponse.m_bKilled = false;
         damageResponse.m_fHealthLost = MIN(m_fRawDamage, fOldHealth);

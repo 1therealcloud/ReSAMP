@@ -3,7 +3,7 @@
 #include "../Control/pickups.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
-#include "nethooks.h"
+#include "netgame.h"
 #include <tracy/Tracy.hpp>
 
 #define PICKUP_WEAPON_TYPE 4      // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
@@ -136,10 +136,4 @@ void CPickupPool::Process()
             m_iPickupCount--;
         }
     }
-}
-
-void NetHook_PickupCollected(int iIndex)
-{
-    if (pNetGame && pNetGame->GetPickupPool())
-        pNetGame->GetPickupPool()->PickedUp(iIndex);
 }

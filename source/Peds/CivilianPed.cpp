@@ -1,6 +1,6 @@
 #include "CivilianPed.h"
 
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
 #include "../Vehicles/handlingMgr.h"
 
 CCivilianPed::CCivilianPed(ePedType PedType, uint32 PedModelIndex) : CPed(PedType)
@@ -14,7 +14,7 @@ CCivilianPed::~CCivilianPed() {}
 void CCivilianPed::ProcessControl()
 {
     // sa-mp: a bullet, melee and explosion proof ped (an invulnerable actor) can't be pushed
-    bool bPinned = NetHook_IsConnected() && m_nPhysicalFlags.bNotDamagedByBullets && m_nPhysicalFlags.bNotDamagedByMelee && m_nPhysicalFlags.bIgnoresExplosions;
+    bool bPinned = pNetGame && m_nPhysicalFlags.bNotDamagedByBullets && m_nPhysicalFlags.bNotDamagedByMelee && m_nPhysicalFlags.bIgnoresExplosions;
     CVector vecPinnedPos = GetPosition();
     if (bPinned)
     {

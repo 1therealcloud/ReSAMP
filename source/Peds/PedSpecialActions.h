@@ -24,3 +24,6 @@ void ProcessDrunk(CPed* pPed);
 // weapon skill stats 0..10 (pistol .. sniper), as SetPlayerSkillLevel; the local ped's go to CStats, remote
 // player peds keep their own (sa-mp's per player skill swap), read back by CPed::GetWeaponSkill
 #define NUM_WEAPON_SKILLS 11
+
+// CPed::GetWeaponSkill: a remote player ped's own skill stat, false uses CStats
+bool GetPedWeaponSkillStat(CPed* pPed, int iStatIndex, float* pfValue);

@@ -7,7 +7,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
@@ -60,7 +60,7 @@ void CAEWeatherAudioEntity::Service()
     CAESound newSound;
 
     // the update stops them at once while the server mutes outdoor ambience
-    if (CGame::currArea == AREA_MAIN_MAP && !NetHook_OutdoorAmbienceDisabled())
+    if (CGame::currArea == AREA_MAIN_MAP && !(pNetGame && CNetGame::ms_bOutdoorAmbienceDisabled))
     {
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_WEATHER_SOUND_CITY_NOISE, this))
         {
@@ -210,7 +210,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
     static float fCityNoiseVolumeBoostResidueLeft = 0.0f;
     static float fCityNoiseVolumeBoostResidueRight = 0.0f;
     // sa-mp: PlayerPlaySound 1 runs this as if in an interior
-    bool bOutside = CGame::currArea == AREA_MAIN_MAP && !NetHook_OutdoorAmbienceDisabled();
+    bool bOutside = CGame::currArea == AREA_MAIN_MAP && !(pNetGame && CNetGame::ms_bOutdoorAmbienceDisabled);
     CVector vLeft65(-0.906f, 0.423f, 0.0f);
     CVector vRight65;
     CVector vPlayerMoveSpeed(0.0f, 0.0f, 0.0f);

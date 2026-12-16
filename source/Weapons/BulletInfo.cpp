@@ -16,7 +16,7 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Network/nethooks.h"
+#include "PedShots.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
@@ -107,9 +107,9 @@ void CBulletInfo::Update()
         CWorld::bIncludeCarTyres = true;
         CWorld::bIncludeBikers = true;
         CWorld::pIgnoreEntity = pBullet->m_pEntBulletOwner;
-        NetHook_ShotLineBegin(vecStartCoord, vecEndCoord);
+        ShotLineBegin(vecStartCoord, vecEndCoord);
         bHit = CWorld::ProcessLineOfSight(vecStartCoord, vecEndCoord, colPoint, pHitEntity, true, true, true, true, true, false, false, true);
-        if (NetHook_ShotLineEnd(vecStartCoord, colPoint, pHitEntity))
+        if (ShotLineEnd(vecStartCoord, colPoint, pHitEntity))
             bHit = false;
         if (bHit)
         {

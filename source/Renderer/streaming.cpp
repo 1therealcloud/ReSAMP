@@ -4,7 +4,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
 #include "../platform/platform.h"
 
 #include <stdio.h>
@@ -1541,7 +1541,7 @@ CLink<CEntity*>* CStreaming::AddEntity(CEntity* pEntity)
 
     CLink<CEntity*>* pLink = ms_rwObjectInstances.Insert(pEntity);
     // sa-mp: an object never evicts another entity's rw object when the instance list is full
-    if (pLink == NULL && pEntity->GetIsTypeObject() && NetHook_IsConnected())
+    if (pLink == NULL && pEntity->GetIsTypeObject() && pNetGame)
         return NULL;
     if (pLink == NULL)
     {

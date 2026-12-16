@@ -12,7 +12,7 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Objects/ObjectMaterial.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
@@ -1028,7 +1028,7 @@ void CVisibilityPlugins::RenderEntity(void* pObj, float dist)
         bResetColours = pEntity->SetupLighting();
 
         // sa-mp: object materials, this path draws the rw object without CObject::Render
-        bool bNetMaterials = pEntity->GetIsTypeObject() && NetHook_ObjectRenderBegin((CObject*)pEntity);
+        bool bNetMaterials = pEntity->GetIsTypeObject() && ObjectMaterialRenderBegin((CObject*)pEntity);
 
         if (pEntity->GetRwObject()->type == rw::Atomic::ID)
             RenderFadingAtomic(pModelInfo, (rw::Atomic*)pEntity->GetRwObject(), alpha);
@@ -1036,7 +1036,7 @@ void CVisibilityPlugins::RenderEntity(void* pObj, float dist)
             RenderFadingClump(pModelInfo, (rw::Clump*)pEntity->GetRwObject(), alpha);
 
         if (bNetMaterials)
-            NetHook_ObjectRenderEnd((CObject*)pEntity);
+            ObjectMaterialRenderEnd((CObject*)pEntity);
 
         pEntity->RemoveLighting(bResetColours);
 

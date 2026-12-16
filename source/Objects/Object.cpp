@@ -28,7 +28,7 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "ObjectMaterial.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CustomBuildingRenderer.h"
@@ -651,10 +651,10 @@ void CObject::Render()
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     }
 
-    bool bNetMaterials = NetHook_ObjectRenderBegin(this); // sa-mp: object materials
+    bool bNetMaterials = ObjectMaterialRenderBegin(this); // sa-mp: object materials
     CEntity::Render();
     if (bNetMaterials)
-        NetHook_ObjectRenderEnd(this);
+        ObjectMaterialRenderEnd(this);
 
     if (bCarPart)
     {

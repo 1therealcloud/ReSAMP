@@ -31,7 +31,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../platform/platform.h"
-#include "nethooks.h"
+#include "netgame.h"
 #include "objectpool.h"
 #include "playerpool.h"
 #include "vehiclepool.h"
@@ -1218,7 +1218,7 @@ void CRemotePlayer::RestoreControlState()
     m_bControlStateApplied = false;
 }
 
-bool NetHook_PlayerPedProcessControlBegin(CPlayerPed* pPed)
+bool CRemotePlayer::BeginPedControl(CPlayerPed* pPed)
 {
     if (!pNetGame || !pPed)
         return false;
@@ -1235,7 +1235,7 @@ bool NetHook_PlayerPedProcessControlBegin(CPlayerPed* pPed)
     return true;
 }
 
-void NetHook_PlayerPedProcessControlEnd(CPlayerPed* pPed)
+void CRemotePlayer::EndPedControl(CPlayerPed* pPed)
 {
     if (!pNetGame || !pPed)
         return;
@@ -1244,24 +1244,25 @@ void NetHook_PlayerPedProcessControlEnd(CPlayerPed* pPed)
         pRemote->RestoreControlState();
 }
 
-// sa-mp hooks.cpp remote vehicle hook: the vehicle reads its remote driver's synced pad (bike ai, drive-by,
-// player engine audio); focus stays local so the remote car isn't treated as the local player's
-bool NetHook_VehicleProcessControlBegin(CVehicle* pVehicle)
+CRemotePlayer* CRemotePlayer::FindFromPed(CPed* pPed)
 {
-    if (!pNetGame || !pVehicle || !pVehicle->pDriver)
-        return false;
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pVehicle->pDriver);
+    if (!pNetGame || !pNetGame->GetPlayerPool() || !pPed)
+        return nullptr;
+    return pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
+}
+
+// sa-mp's remote vehicle and shot hooks: the remote player's synced pad, without the focus, around a call
+bool CRemotePlayer::BeginControl(CPed* pPed)
+{
+    CRemotePlayer* pRemote = FindFromPed(pPed);
     if (!pRemote || pRemote->IsControlStateApplied())
         return false;
     pRemote->ApplyControlState(false);
     return true;
 }
 
-void NetHook_VehicleProcessControlEnd(CVehicle* pVehicle)
+void CRemotePlayer::EndControl(CPed* pPed)
 {
-    if (!pNetGame || !pVehicle || !pVehicle->pDriver)
-        return;
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pVehicle->pDriver);
-    if (pRemote)
+    if (CRemotePlayer* pRemote = FindFromPed(pPed))
         pRemote->RestoreControlState();
 }

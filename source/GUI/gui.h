@@ -44,3 +44,6 @@ void GuiShutdown();
 void GuiInitialise();
 void GuiRecreateFonts();
 bool GuiIsMenuVisible();
+
+// the hud and the radar are off while sa-mp's EnableHUD(FALSE) state holds
+bool GuiHudHidden();

@@ -14,7 +14,7 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Network/nethooks.h"
+#include "RemovedBuildings.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
@@ -220,7 +220,7 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
                 }
 
                 // RemoveBuildingForPlayer keeps a covered entity out of the world
-                if (NetHook_IplEntityAdding(pEntity))
+                if (CanAddIplEntity(pEntity))
                     pEntity->Add();
                 IncludeEntity(index, pEntity);
             }
@@ -269,7 +269,7 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
                             }
 
                             // RemoveBuildingForPlayer keeps a covered entity out of the world
-                            if (NetHook_IplEntityAdding(pEntity))
+                            if (CanAddIplEntity(pEntity))
                                 pEntity->Add();
                             IncludeEntity(index, pEntity);
                             break;
@@ -347,7 +347,7 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
                     pIplDef->largeIpl = true;
 
                 // RemoveBuildingForPlayer keeps a covered entity out of the world
-                if (NetHook_IplEntityAdding(pEntity))
+                if (CanAddIplEntity(pEntity))
                     pEntity->Add();
                 IncludeEntity(index, pEntity);
 
@@ -408,7 +408,7 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
                                 pIplDef->largeIpl = true;
 
                             // RemoveBuildingForPlayer keeps a covered entity out of the world
-                            if (NetHook_IplEntityAdding(pEntity))
+                            if (CanAddIplEntity(pEntity))
                                 pEntity->Add();
                             IncludeEntity(index, pEntity);
 
@@ -440,7 +440,7 @@ void CIplStore::RemoveIpl(int32 index)
         if (pEntity && pEntity->GetIplIndex() == index)
         {
             CWorld::Remove(pEntity);
-            NetHook_EntityDeleting(pEntity);
+            ForgetRemovedBuilding(pEntity);
             delete pEntity;
         }
     }
@@ -451,7 +451,7 @@ void CIplStore::RemoveIpl(int32 index)
         if (pEntity && pEntity->GetIplIndex() == index)
         {
             CObject* pObject = (CObject*)pEntity;
-            if (pObject->GetRelatedDummy() && !NetHook_IsEntityRemoved(pObject->GetRelatedDummy()))
+            if (pObject->GetRelatedDummy() && !IsRemovedBuilding(pObject->GetRelatedDummy()))
                 CWorld::Add(pObject->GetRelatedDummy());
             CWorld::Remove(pObject);
             delete pObject;
@@ -464,7 +464,7 @@ void CIplStore::RemoveIpl(int32 index)
         if (pEntity && pEntity->GetIplIndex() == index)
         {
             CWorld::Remove(pEntity);
-            NetHook_EntityDeleting(pEntity);
+            ForgetRemovedBuilding(pEntity);
             delete pEntity;
         }
     }

@@ -3,7 +3,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "localplayer.h"
-#include "nethooks.h"
+#include "netgame.h"
 #include "remoteplayer.h"
 #include <tracy/Tracy.hpp>
 
@@ -45,14 +45,6 @@ uint32 NetGetPlayerColor(uint32 dwIndex)
     if (dwIndex < 1000)
         return s_dwPlayerColors[dwIndex];
     return dwIndex;
-}
-
-bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int* pColour)
-{
-    if (!pNetGame)
-        return false;
-    *pColour = NetGetPlayerColor(nColourIndex);
-    return true;
 }
 
 CNetPlayerInfo::CNetPlayerInfo(const char* szName, bool bIsNPC)
@@ -247,63 +239,8 @@ void CPlayerPool::DeactivateAll()
     }
 }
 
-bool NetHook_IsConnected()
+CPed* CPlayerPool::GetRemotePlayerPed(uint16 wPlayerID)
 {
-    return pNetGame != nullptr;
-}
-
-bool NetHook_PlayerPoolActive()
-{
-    return pNetGame && pNetGame->GetPlayerPool();
-}
-
-unsigned short NetHook_GetLocalPlayerID()
-{
-    return pNetGame->GetPlayerPool()->GetLocalPlayerID();
-}
-
-int NetHook_GetLastPlayerID()
-{
-    return pNetGame->GetPlayerPool()->GetLastPlayerId();
-}
-
-bool NetHook_IsPlayerSlotUsed(unsigned short wPlayerID)
-{
-    return pNetGame->GetPlayerPool()->GetSlotState(wPlayerID) != 0;
-}
-
-CPed* NetHook_GetRemotePlayerPed(unsigned short wPlayerID)
-{
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
+    CRemotePlayer* pRemote = GetAt(wPlayerID);
     return pRemote ? pRemote->GetPlayerPed() : nullptr;
-}
-
-bool NetHook_RemoteShotBegin(CPed* pPed)
-{
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
-    if (!pRemote || pRemote->IsControlStateApplied())
-        return false;
-    pRemote->ApplyControlState(false);
-    return true;
-}
-
-bool NetHook_IsRemotePlayerPed(CPed* pPed)
-{
-    return pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
-}
-
-void NetHook_RemoteShotEnd(CPed* pPed)
-{
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
-    if (pRemote)
-        pRemote->RestoreControlState();
-}
-
-bool NetHook_SendBullet(CEntity* pHit, const CVector& vecOrigin, const CVector& vecTarget, const CVector& vecOffset)
-{
-    CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
-    if (!pLocal)
-        return false;
-    pLocal->SendBullet(pHit, vecOrigin, vecTarget, vecOffset);
-    return true;
 }

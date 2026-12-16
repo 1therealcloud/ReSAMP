@@ -5,7 +5,8 @@
 #include "../Core/World.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
 #include "../Network/objectpool.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectMaterial.h"
@@ -27,11 +28,11 @@ static int s_iHighestPlayer = -1;
 
 static CPed* GetPlayerPed(uint16 wPlayerID)
 {
-    if (!NetHook_PlayerPoolActive())
+    if (!(pNetGame && pNetGame->GetPlayerPool()))
         return nullptr;
-    if (wPlayerID == NetHook_GetLocalPlayerID())
+    if (wPlayerID == pNetGame->GetPlayerPool()->GetLocalPlayerID())
         return GetLocalPed();
-    return NetHook_GetRemotePlayerPed(wPlayerID);
+    return pNetGame->GetPlayerPool()->GetRemotePlayerPed(wPlayerID);
 }
 
 static void DestroyAttachment(NetPedAttachment* pAttach)
@@ -170,7 +171,7 @@ static void PlaceOnBone(CPed* pPed, rw::HAnimHierarchy* pHierarchy, NetPedAttach
 // the render list is built, here it runs with the network so a deleted object isn't left in it
 void RemoveStaleAttachedObjects()
 {
-    if (!NetHook_PlayerPoolActive())
+    if (!(pNetGame && pNetGame->GetPlayerPool()))
         return;
     for (int p = 0; p <= s_iHighestPlayer; p++)
     {
@@ -182,7 +183,7 @@ void RemoveStaleAttachedObjects()
         if (!bAny)
             continue;
         // a player that left takes its objects with it
-        if (wPlayerID != NetHook_GetLocalPlayerID() && !NetHook_IsPlayerSlotUsed(wPlayerID))
+        if (wPlayerID != pNetGame->GetPlayerPool()->GetLocalPlayerID() && !pNetGame->GetPlayerPool()->GetSlotState(wPlayerID))
         {
             PlayerRemoveAllAttachedObjects(wPlayerID);
             continue;
@@ -201,7 +202,7 @@ void RemoveStaleAttachedObjects()
 // as sa-mp's CPed::ProcessAccessories, run for each player from CPlayerPool::ProcessPlayerPosesAndAccessories
 void ProcessAttachedObjects()
 {
-    if (!NetHook_PlayerPoolActive())
+    if (!(pNetGame && pNetGame->GetPlayerPool()))
         return;
     for (int p = 0; p <= s_iHighestPlayer; p++)
     {
@@ -242,9 +243,9 @@ void ProcessAttachedObjects()
 
 NET_ATTACHED_OBJECT* GetLocalAttachedObject(int iIndex, CObject** ppObject, CMatrix* pBoneMatrix)
 {
-    if (!NetHook_PlayerPoolActive() || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
+    if (!(pNetGame && pNetGame->GetPlayerPool()) || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return nullptr;
-    uint16 wPlayerID = NetHook_GetLocalPlayerID();
+    uint16 wPlayerID = pNetGame->GetPlayerPool()->GetLocalPlayerID();
     if (wPlayerID >= MAX_PLAYERS)
         return nullptr;
     NetPedAttachment* pAttach = s_pAttachments[wPlayerID][iIndex];

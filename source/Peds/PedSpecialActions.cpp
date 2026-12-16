@@ -16,7 +16,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
 #include "../Objects/Object.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/mblur.h"
@@ -415,15 +416,15 @@ static void ProcessPedPose(CPed* pPed)
 // sa-mp's CPlayerPool::ProcessPlayerPosesAndAccessories, the poses of every player ped
 void ProcessPedPoses()
 {
-    if (!NetHook_PlayerPoolActive())
+    if (!(pNetGame && pNetGame->GetPlayerPool()))
         return;
     if (CPed* pLocal = GetLocalPed())
         ProcessPedPose(pLocal);
     for (uint16 w = 0; w < MAX_PLAYERS; w++)
     {
-        if (!NetHook_IsPlayerSlotUsed(w) || w == NetHook_GetLocalPlayerID())
+        if (!pNetGame->GetPlayerPool()->GetSlotState(w) || w == pNetGame->GetPlayerPool()->GetLocalPlayerID())
             continue;
-        if (CPed* pPed = NetHook_GetRemotePlayerPed(w))
+        if (CPed* pPed = pNetGame->GetPlayerPool()->GetRemotePlayerPed(w))
             ProcessPedPose(pPed);
     }
 }
@@ -792,7 +793,7 @@ void CPed::SetWeaponSkillLevel(int iSkill, uint16 wValue)
     s->fSkills[iSkill] = (float)wValue;
 }
 
-bool NetHook_PedWeaponSkillStat(CPed* pPed, int iStatIndex, float* pfValue)
+bool GetPedWeaponSkillStat(CPed* pPed, int iStatIndex, float* pfValue)
 {
     int iSkill = iStatIndex - WEAPONTYPE_PISTOL_SKILL;
     if (iSkill < 0 || iSkill >= NUM_WEAPON_SKILLS || pPed == GetLocalPed())

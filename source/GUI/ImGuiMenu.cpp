@@ -13,7 +13,7 @@
 #include <imgui_impl_opengl3.h>
 #endif
 #include "../FrontEnd/Frontend.h"
-#include "../Network/nethooks.h"
+#include "DXUT/guibase.h"
 #include "../app/keyboard.h"
 #include "DXUT/fontrender.h"
 
@@ -667,7 +667,7 @@ static bool ProcessMouse(const SDL_Event& event)
         return false;
 
     ImGui_ImplSDL3_ProcessEvent(&event);
-    if (ImGui::GetIO().WantCaptureMouse || !NetHook_GuiCursorVisible())
+    if (ImGui::GetIO().WantCaptureMouse || !GuiCursorVisible())
         return true;
 
     if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)

@@ -22,6 +22,11 @@ struct PLAYER_SPAWN_INFO
 #pragma pack(pop)
 static_assert(sizeof(PLAYER_SPAWN_INFO) == 46, "PLAYER_SPAWN_INFO wire size");
 
+class CLocalPlayer;
+
+// null without a net game or before the player pool
+CLocalPlayer* NetLocalPlayer();
+
 class CLocalPlayer
 {
 public:
@@ -133,6 +138,10 @@ public:
         return !m_bFirstSpawn;
     }
     bool OnExitVehicle(CVehicle* pVehicle);
+    // the local player asks to enter a vehicle, false cancels it (locked, a model with no entry, cuffed...)
+    bool OnEnterVehicle(CVehicle* pVehicle, bool bPassenger);
+    // sa-mp's first spawn turns every later camera fade off for good, so death goes straight to the respawn
+    static bool ms_bCameraFadeDisabled;
     bool OnPedDamage(CPed* pVictim, CEntity* pAttacker, int iWeapon, float fDamage, int iBodyPart);
     void SendBullet(CEntity* pEntity, const CVector& vecOrigin, const CVector& vecTarget, CVector vecOffset);
 

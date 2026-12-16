@@ -7,7 +7,6 @@
 #include "../Network/actorpool.h"
 #include "../Network/localplayer.h"
 #include "../Network/netgame.h"
-#include "../Network/nethooks.h"
 #include "../Network/objectpool.h"
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
@@ -227,7 +226,7 @@ void cmdToggleObjectLight(char*)
     g_bObjectLighting = !g_bObjectLighting;
 }
 
-bool NetHook_ObjectLighting(CObject* pObject)
+bool ObjectLightingEnabled(CObject* pObject)
 {
     // script objects are the server's
     return g_bObjectLighting || !pNetGame || pObject->ObjectCreatedBy != MISSION_OBJECT;

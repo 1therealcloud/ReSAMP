@@ -8,7 +8,7 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -2385,7 +2385,7 @@ bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox* pBox, CC
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
             // sa-mp: attached objects never block the camera (0x41ab78)
-            if (NetHook_IsConnected() && ((CPhysical*)pEntity)->m_pAttachToEntity)
+            if (pNetGame && ((CPhysical*)pEntity)->m_pAttachToEntity)
                 continue;
 
             if (!CWorld::CameraToIgnoreThisObject(pEntity))
@@ -2530,7 +2530,7 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere* pA, CColSphere* pB)
                 gbTryDoubleSidedCollision = false;
             }
 
-            if (bCollideVehicles && !NetHook_VehicleCollisionsDisabled()) // sa-mp: camera ignores vehicles too
+            if (bCollideVehicles && !(pNetGame && pNetGame->m_bDisableVehicleCollisions)) // sa-mp: camera ignores vehicles too
             {
                 if (CheckCameraCollisionVehicles(X, Y, &bBox, &bSph, pA, pB, pPlayerVel))
                     bCollided = true;

@@ -1,7 +1,6 @@
 #include "PedAnims.h"
 
 #include "../Core/KeyGen.h"
-#include "../Network/nethooks.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedSpecialActions.h"
@@ -1860,7 +1859,7 @@ static bool s_bHaveQueued;
 static uint32 s_dwAnimKeys[NUM_SAMP_ANIMATIONS];
 static bool s_bKeysReady;
 
-void NetHook_PedAnimationQueued(rw::Clump* pClump, int iGroup, int iAnim, float fDelta)
+void PedAnimationQueued(rw::Clump* pClump, int iGroup, int iAnim, float fDelta)
 {
     CPlayerPed* pLocal = GetLocalPed();
     if (!pLocal || !pClump || (rw::Clump*)pLocal->GetRwObject() != pClump)

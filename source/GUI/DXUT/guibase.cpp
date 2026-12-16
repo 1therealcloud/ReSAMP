@@ -3,7 +3,6 @@
 #include "../../Archive/ArchiveFiles.h"
 #include "../../Core/Pad.h"
 #include "../../Maths/Rect.h"
-#include "../../Network/nethooks.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/sprite2d.h"
 #include "../../app/app.h"
@@ -170,7 +169,7 @@ void GuiShowCursor(bool show)
     g_guiMouse.visible = show;
 }
 
-bool NetHook_GuiCursorVisible()
+bool GuiCursorVisible()
 {
     return g_guiMouse.visible;
 }

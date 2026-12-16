@@ -3,7 +3,7 @@
 #include "../Core/Pad.h"
 #include "../FrontEnd/menusystem.h"
 #include "../skeleton/skeleton.h"
-#include "nethooks.h"
+#include "netgame.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -94,7 +94,7 @@ void CMenuPool::ShowMenu(uint8 byteMenuID)
         HideMenu(m_byteCurrentMenu);
 
     // COMMAND_CREATE_MENU, positions are on the 640x448 screen
-    // the engine menu holds gxt keys; as sa-mp, it gets SAMP keys that NetHook_MenuText resolves to the raw text
+    // the engine menu holds gxt keys; as sa-mp, it gets SAMP keys that CText::Get resolves to the raw text
     // sa-mp's CMenu::Show: width (w1 + w2) / columns, input only for an interactive menu, border on, left aligned
     float fScaleX = RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH;
     float fScaleY = RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT;
@@ -154,14 +154,6 @@ char* CMenuPool::GetTextPointer(const char* szSuffix)
             return pMenu->szItems[row][col];
     }
     return nullptr;
-}
-
-char* NetHook_MenuText(const char* szKey)
-{
-    if (!pNetGame || strncmp(szKey, "SAMP", 4))
-        return nullptr;
-    CMenuPool* pMenuPool = pNetGame->GetMenuPool();
-    return pMenuPool ? pMenuPool->GetTextPointer(szKey + 4) : nullptr;
 }
 
 // as sa-mp's CMenuPool::Hide, which deletes menus[id]'s engine menu and drops the current one, so any live id

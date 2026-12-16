@@ -11,3 +11,7 @@ class CPed;
 uint16 FindAnimation(const char* szLibrary, const char* szName);
 // "LIB:NAME" for a 1-based id, null when out of range
 const char* GetAnimationName(short sIndex);
+
+// AddAnimation/BlendAnimation by group and id: the local ped's last queued anim, packed by sa-mp when no named
+// anim task runs; fDelta < 0 keeps the last blend
+void PedAnimationQueued(rw::Clump* pClump, int iGroup, int iAnim, float fDelta);

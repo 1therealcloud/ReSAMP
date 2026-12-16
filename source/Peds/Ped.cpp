@@ -41,7 +41,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
+#include "PedSpecialActions.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Renderer/HierarchyIds.h"
@@ -1407,7 +1408,7 @@ void CPed::ProcessControl()
         CalculateNewVelocity();
 
     // sa-mp: a remote player's heading and speed come from its sync
-    if (!NetHook_IsConnected() || !IsPlayer() || this == FindPlayerPed())
+    if (!pNetGame || !IsPlayer() || this == FindPlayerPed())
         UpdatePosition();
 
     SetMoveAnim();
@@ -2709,7 +2710,7 @@ int8 CPed::GetWeaponSkill(eWeaponType weaponType)
         {
             int32 nWeaponStatIndex = CWeaponInfo::GetSkillStatIndex(weaponType);
             float fStat;
-            if (!NetHook_PedWeaponSkillStat(this, nWeaponStatIndex, &fStat)) // sa-mp
+            if (!GetPedWeaponSkillStat(this, nWeaponStatIndex, &fStat)) // sa-mp
                 fStat = CStats::GetStatValue(nWeaponStatIndex);
 
             if (fStat >= CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_PRO))

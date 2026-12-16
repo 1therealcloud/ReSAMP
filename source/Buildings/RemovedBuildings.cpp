@@ -3,7 +3,6 @@
 #include "../Core/Dummy.h"
 #include "../Core/Pools.h"
 #include "../Core/World.h"
-#include "../Network/nethooks.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "Building.h"
@@ -110,7 +109,7 @@ void RemoveBuilding(int iModel, const CVector& vecPos, float fRadius)
     ApplyRemoval(r);
 }
 
-bool NetHook_IplEntityAdding(CEntity* pEntity)
+bool CanAddIplEntity(CEntity* pEntity)
 {
     if (!s_iNumRemovedBuildings || !AnyRemovalMatches(pEntity))
         return true;
@@ -118,12 +117,12 @@ bool NetHook_IplEntityAdding(CEntity* pEntity)
     return false;
 }
 
-bool NetHook_IsEntityRemoved(CEntity* pEntity)
+bool IsRemovedBuilding(CEntity* pEntity)
 {
     return s_iNumRemovedEntities && IsEntityRemoved(pEntity);
 }
 
-void NetHook_EntityDeleting(CEntity* pEntity)
+void ForgetRemovedBuilding(CEntity* pEntity)
 {
     for (int i = 0; i < s_iNumRemovedEntities; i++)
     {

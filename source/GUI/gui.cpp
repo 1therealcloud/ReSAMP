@@ -246,9 +246,6 @@ void GuiRecreateFonts()
     pScoreBoard->Recalc();
 }
 
-// set from rw's restore callback, the previews are let go on the next frame instead of inside the reset
-static bool s_bDeviceRestored;
-
 void GuiPreRender()
 {
     CRenderZone zone("GuiPreRender");
@@ -257,23 +254,13 @@ void GuiPreRender()
     CTextDrawPool* textDraws = pNetGame->GetTextDrawPool();
     if (!textDraws)
         return;
-    if (s_bDeviceRestored)
-    {
-        s_bDeviceRestored = false;
-        textDraws->OnLostDevice();
-    }
     textDraws->PrepareModelPreviews();
-}
-
-void NetHook_DeviceRestored()
-{
-    s_bDeviceRestored = true;
 }
 
 // samp's present hook (IDirect3DDevice9Hook::Present) in its order, the order decides the cursor mode
 // sa-mp's CGame::EnableHUD calls (present hook, spawn screen, class selection, spectating, dancing, textdraw
 // selection) rewrite the hud and radar flags every frame, here the hud asks for the same state instead
-bool NetHook_HudHidden()
+bool GuiHudHidden()
 {
     if (!pNetGame)
         return false;

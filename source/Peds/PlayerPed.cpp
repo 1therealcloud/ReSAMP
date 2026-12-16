@@ -27,7 +27,8 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
+#include "../Network/remoteplayer.h"
 #include "../Objects/Object.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
@@ -241,9 +242,9 @@ void CPlayerPed::ProcessControl()
         ~NetControlScope()
         {
             if (b)
-                NetHook_PlayerPedProcessControlEnd(p);
+                CRemotePlayer::EndPedControl(p);
         }
-    } netScope = {this, NetHook_PlayerPedProcessControlBegin(this)};
+    } netScope = {this, CRemotePlayer::BeginPedControl(this)};
     // native PLAYER_PARACHUTE, ahead of the physics as the script ran; only peds with a pad (remote peds have none)
     if (GetPadFromPlayer())
         CPedParachute::Update(this, GetPadFromPlayer());
@@ -1077,7 +1078,7 @@ void CPlayerPed::ProcessAnimGroups()
         requiredMotionGroup = AssocGroupId(requiredMotionGroup + motionGroup - ANIM_PLAYER_PED);
     }
     // sa-mp skips this store unless the server set UsePlayerPedAnims, the ped then walks as its skin
-    if (!NetHook_UsePlayerPedAnims())
+    if (pNetGame && !pNetGame->GetSettings()->bUseCJWalk)
         requiredMotionGroup = ((CPedModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup();
     if (m_motionAnimGroup != requiredMotionGroup)
     {

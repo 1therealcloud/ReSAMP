@@ -16,7 +16,9 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/gangzonepool.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -977,9 +979,8 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uin
 
 uint32 CRadar::GetRadarTraceColour(uint32 nColourIndex, bool bBrightness, bool bFriend)
 {
-    unsigned int nNetColour;
-    if (NetHook_RadarTraceColour(nColourIndex, &nNetColour)) // sa-mp: player colour table
-        return nNetColour;
+    if (pNetGame) // sa-mp: player colour table
+        return NetGetPlayerColor(nColourIndex);
     switch (nColourIndex)
     {
         case BLIP_COLOUR_RED:
@@ -1703,7 +1704,7 @@ void CRadar::DrawRadarMap()
 
     {
         ZoneScopedN("radar gang zones");
-        NetHook_DrawRadarAreas(); // sa-mp: gang zones under the blips
+        NetDrawGangZones(false); // sa-mp: gang zones under the blips
     }
 
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
@@ -1732,7 +1733,7 @@ void CRadar::DrawMap()
             speed = FindPlayerSpeed().Magnitude();
             // sa-mp: a passenger's radar doesn't zoom out with speed
             CPlayerPed* pRadarPed = FindPlayerPed();
-            if (NetHook_IsConnected() && pRadarPed && pRadarPed->IsInVehicle() && pRadarPed->IsPassenger())
+            if (pNetGame && pRadarPed && pRadarPed->IsInVehicle() && pRadarPed->IsPassenger())
                 speed = 0.0f;
             if (speed < RADAR_ZOOM_OUT_START)
                 m_radarRange = RADAR_MIN_RANGE;

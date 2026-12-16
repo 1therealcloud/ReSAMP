@@ -18,3 +18,11 @@ void SetShotCompMode(int iLagComp);
 bool ShotHooksInstalled();
 // the hand the local player's next shot goes from, its twin weapons' left one's too, around CWeapon::Fire
 void SetLocalShotHand(bool bLHand);
+
+// sa-mp's shot hooks: CWeapon::Fire's instant hit and sniper calls, true when they were taken over
+bool ShotWeaponFire(CEntity* pShooter);
+// around the shot line of sight in FireInstantHit and CBulletInfo::Update, true clears the result
+void ShotLineBegin(const CVector& vecOrigin, CVector& vecTarget);
+bool ShotLineEnd(const CVector& vecOrigin, CColPoint& colPoint, CEntity*& pHit);
+// FireSniper's AddBullet, true when the bullet was added and run
+bool ShotSniperBullet(CEntity* pOwner, int iWeaponType, const CVector& vecPos, const CVector& vecVelocity);

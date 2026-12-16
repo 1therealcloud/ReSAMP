@@ -8,7 +8,8 @@
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
+#include "../Network/vehiclepool.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
@@ -1390,7 +1391,7 @@ void CAEVehicleAudioEntity::Initialise(CEntity* pVehicle)
     m_fFadeOut = 0.0f;
 
     m_VehicleAudioSetting = GetVehicleAudioSettings(pVehicle->GetModelIndex());
-    m_bUsesSiren = ((CVehicle*)pVehicle)->UsesSiren() || NetHook_VehicleHasSiren((CVehicle*)pVehicle);
+    m_bUsesSiren = ((CVehicle*)pVehicle)->UsesSiren() || CNetVehiclePool::VehicleHasSiren((CVehicle*)pVehicle);
 
     switch (m_VehicleAudioSetting.RadioType)
     {
@@ -1637,7 +1638,7 @@ void CAEVehicleAudioEntity::Service()
     pVehicle = (CVehicle*)m_pGameEntity;
 
     // sa-mp: a remote player's vehicle sounds as an ai one, with a civilian driver and physics status
-    CPed* pNetDriver = NetHook_IsConnected() && pVehicle->pDriver && pVehicle->pDriver->IsPlayer() && pVehicle->pDriver != FindPlayerPed() ? pVehicle->pDriver : NULL;
+    CPed* pNetDriver = pNetGame && pVehicle->pDriver && pVehicle->pDriver->IsPlayer() && pVehicle->pDriver != FindPlayerPed() ? pVehicle->pDriver : NULL;
     int32 nSavedPedType = 0, nSavedStatus = 0;
     if (pNetDriver)
     {
@@ -5825,7 +5826,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(cVehicleParams& Vehicle
     // sa-mp: horn and siren run as a player vehicle while a ped sits at the wheel, as a physics one otherwise
     CVehicle* pHornVehicle = VehicleParams.pVehicle;
     int32 nSavedStatus = pHornVehicle->GetStatus();
-    if (NetHook_IsConnected() && nSavedStatus != STATUS_WRECKED)
+    if (pNetGame && nSavedStatus != STATUS_WRECKED)
         pHornVehicle->SetStatus(pHornVehicle->pDriver && pHornVehicle->pDriver->m_nPedFlags.bInVehicle ? STATUS_PLAYER : STATUS_PHYSICS);
 
     GetSirenState(&bSirenOn, &bFastSirenOn, VehicleParams);
@@ -5853,7 +5854,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(cVehicleParams& Vehicle
     m_bSirenOn = bSirenOn;
     m_bFastSirenOn = bFastSirenOn;
 
-    if (NetHook_IsConnected())
+    if (pNetGame)
         pHornVehicle->SetStatus(nSavedStatus);
 }
 

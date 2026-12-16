@@ -61,6 +61,15 @@ struct NetVehicle
 class CNetVehiclePool
 {
 public:
+    // as sa-mp's siren override: a vehicle added with a siren gets one whatever its model
+    static bool VehicleHasSiren(const CVehicle* pVehicle);
+    // a towed car keeps its link while the tow truck is a server vehicle with a remote driver
+    static bool BlockBreakTowLink(CVehicle* pTowed);
+    // /DisableVehicleCollisions: two vehicles that both have a driver pass through each other
+    static bool BlockVehicleCollision(CEntity* pThis, CEntity* pOther);
+    // vehicle friendly fire: a teammate can't hurt the vehicle the local player drives
+    static bool BlockVehicleDamage(CVehicle* pVehicle, CEntity* pInflictor);
+
     CNetVehiclePool();
     ~CNetVehiclePool();
 

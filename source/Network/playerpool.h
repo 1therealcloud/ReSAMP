@@ -115,6 +115,8 @@ public:
         return wPlayerID < MAX_PLAYERS && m_bPlayerSlotState[wPlayerID];
     }
     CRemotePlayer* GetAt(uint16 wPlayerID);
+    // the ped of remote player wPlayerID, null when there is none
+    CPed* GetRemotePlayerPed(uint16 wPlayerID);
 
     const char* GetPlayerName(uint16 wPlayerID);
     void SetPlayerName(uint16 wPlayerID, const char* szName);

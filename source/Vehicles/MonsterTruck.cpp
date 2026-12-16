@@ -10,7 +10,7 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/vehiclepool.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "handlingMgr.h"
 
@@ -298,7 +298,7 @@ void CMonsterTruck::ProcessSuspension()
 
 int32 CMonsterTruck::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
-    if (NetHook_BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
+    if (CNetVehiclePool::BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
         return 0;
 
     m_nVehicleFlags.bVehicleColProcessed = true;

@@ -39,7 +39,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
+#include "../Network/vehiclepool.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
@@ -1355,7 +1356,7 @@ void CVehicle::InflictDamage(CEntity* pInflictor, eWeaponType WeaponUsed, float 
     float OldHealth;
 
     // sa-mp vehicle friendly fire
-    if (NetHook_BlockVehicleDamage(this, pInflictor))
+    if (CNetVehiclePool::BlockVehicleDamage(this, pInflictor))
         return;
     if (!CanVehicleBeDamaged(pInflictor, WeaponUsed, &bBeingShotAt))
         return;
@@ -5653,7 +5654,7 @@ void CVehicle::ReactToVehicleDamage(CPed* pInflictor)
 // released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn
 void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
 {
-    if (UsesSiren() || NetHook_VehicleHasSiren(this))
+    if (UsesSiren() || CNetVehiclePool::VehicleHasSiren(this))
     {
         // the original reads the pad's 5-frame horn history (a tap of up to 3 frames toggles the siren, a
         // hold of 3 frames sounds the horn), too short to tap in at high fps: the same in time, as at 30 fps
@@ -6074,7 +6075,7 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
     }
 
     // sa-mp: with manual engine and lights the lights no longer depend on the engine, nor does the zr350's pop-up
-    bool bManual = NetHook_ManualVehicleControl();
+    bool bManual = pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;
 
     if (GetModelIndex() == MODEL_ZR350 && GetStatus() != STATUS_WRECKED && (m_nVehicleFlags.bEngineOn || bManual))
     {

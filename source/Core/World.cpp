@@ -19,7 +19,9 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Network/netgame.h"
+#include "../Network/remoteplayer.h"
+#include "../Network/localplayer.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
@@ -882,7 +884,7 @@ bool CWorld::ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint&
                                  bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
     // sa-mp: a ground test hits objects too
-    if (bCheckBuildings && NetHook_IsConnected())
+    if (bCheckBuildings && pNetGame)
         bCheckObjects = true;
 
     AdvanceCurrentScanCode();
@@ -1237,10 +1239,11 @@ void CWorld::CastShadowSectorList(CPtrList& list, float xmin, float ymin, float 
 // sa-mp: a remote-driven vehicle processes with its driver's synced pad
 static void ProcessEntityControl(CEntity* pEntity)
 {
-    bool bNet = pEntity->GetIsTypeVehicle() && NetHook_VehicleProcessControlBegin((CVehicle*)pEntity);
+    CPed* pDriver = pEntity->GetIsTypeVehicle() ? ((CVehicle*)pEntity)->pDriver : nullptr;
+    bool bNet = pDriver && CRemotePlayer::BeginControl(pDriver);
     pEntity->ProcessControl();
     if (bNet)
-        NetHook_VehicleProcessControlEnd((CVehicle*)pEntity);
+        CRemotePlayer::EndControl(pDriver);
 }
 
 void CWorld::Process()
@@ -1436,7 +1439,9 @@ void CWorld::Process()
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());
 
     ProcessAttachedEntities();
-    NetHook_WorldAttachedEntitiesProcessed();
+    // sa-mp: the local player's surfing physics, after the attached entities
+    if (CLocalPlayer* pLocal = NetLocalPlayer())
+        pLocal->ApplySurfingPhysics();
 
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)

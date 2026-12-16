@@ -23,7 +23,7 @@
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../GUI/gui.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
@@ -464,7 +464,7 @@ void CHud::DrawAreaName()
             switch (m_ZoneState)
             {
                 case ZONE_OFF:
-                    if ((!CRadar::ms_bPlayerIsOffTheMap && !NetHook_HudHidden()) || CEntryExitManager::GetEnterState() == EE_ENTERING ||
+                    if ((!CRadar::ms_bPlayerIsOffTheMap && !GuiHudHidden()) || CEntryExitManager::GetEnterState() == EE_ENTERING ||
                         CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
                     {
                         m_ZoneState = ZONE_FADEIN;
@@ -694,7 +694,7 @@ void CHud::DrawVehicleName()
                 CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, VehicleNameTextAlpha));
                 CFont::SetDropColor(CRGBA(0, 0, 0, VehicleNameTextAlpha));
 
-                if (!NetHook_HudHidden())
+                if (!GuiHudHidden())
                     CFont::PrintString(RsGlobal.screenWidth - HUD_SCALE_X(32.0f), RsGlobal.screenHeight - HUD_SCALE_Y(104.0f), m_pVehicleNameToPrint);
 
                 CFont::SetSlant(0.0f);
@@ -887,7 +887,7 @@ void CHud::Draw()
     {
         DrawCrossHairs();
 
-        if (FrontEndMenuManager.m_PrefsDisplayHud && !NetHook_HudHidden())
+        if (FrontEndMenuManager.m_PrefsDisplayHud && !GuiHudHidden())
         {
             DrawPlayerInfo();
             DrawWanted();
@@ -897,7 +897,7 @@ void CHud::Draw()
             DrawVehicleName();
     }
 
-    if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn && !NetHook_HudHidden())
+    if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn && !GuiHudHidden())
     {
         // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
         // optimisation: the radar's tiles, areas and blips go out batched

@@ -3,7 +3,10 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Core/World.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/remoteplayer.h"
+#include "../Network/localplayer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "BulletInfo.h"
@@ -39,7 +42,7 @@ void SetShotCompMode(int iLagComp)
 
 bool ShotHooksInstalled()
 {
-    return s_bShotHooks && NetHook_IsConnected();
+    return s_bShotHooks && pNetGame;
 }
 
 void SetLocalShotHand(bool bLHand)
@@ -50,9 +53,9 @@ void SetLocalShotHand(bool bLHand)
 // CPlayerPool::ForceCollision / RestoreCollision: remote peds on foot can be hit by the local shot
 static void ForceCollision()
 {
-    for (int i = 0; i <= NetHook_GetLastPlayerID() && i < MAX_PLAYERS; i++)
+    for (int i = 0; i <= pNetGame->GetPlayerPool()->GetLastPlayerId() && i < MAX_PLAYERS; i++)
     {
-        CPed* pPed = NetHook_IsPlayerSlotUsed((uint16)i) ? NetHook_GetRemotePlayerPed((uint16)i) : nullptr;
+        CPed* pPed = pNetGame->GetPlayerPool()->GetSlotState((uint16)i) ? pNetGame->GetPlayerPool()->GetRemotePlayerPed((uint16)i) : nullptr;
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
         {
             s_bSavedCollision[i] = pPed->GetUsesCollision();
@@ -63,9 +66,9 @@ static void ForceCollision()
 
 static void RestoreCollision()
 {
-    for (int i = 0; i <= NetHook_GetLastPlayerID() && i < MAX_PLAYERS; i++)
+    for (int i = 0; i <= pNetGame->GetPlayerPool()->GetLastPlayerId() && i < MAX_PLAYERS; i++)
     {
-        CPed* pPed = NetHook_IsPlayerSlotUsed((uint16)i) ? NetHook_GetRemotePlayerPed((uint16)i) : nullptr;
+        CPed* pPed = pNetGame->GetPlayerPool()->GetSlotState((uint16)i) ? pNetGame->GetPlayerPool()->GetRemotePlayerPed((uint16)i) : nullptr;
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
             pPed->SetUsesCollision(s_bSavedCollision[i]);
     }
@@ -87,7 +90,7 @@ static void GetWeaponAimOffsets(CPed* pPed, bool bLHand, CVector& vecOrigin, CVe
 void CPed::FireWeapon(const ShotData* pData, bool bLHand)
 {
     // remote peds fire with their synced camera, aim and skills
-    bool bRemoteState = this != GetLocalPed() && NetHook_RemoteShotBegin(this);
+    bool bRemoteState = this != GetLocalPed() && CRemotePlayer::BeginControl(this);
     s_pFiringPed = this;
     s_pFiringData = pData;
     CWeapon* pWeapon = GetWeapon();
@@ -102,10 +105,10 @@ void CPed::FireWeapon(const ShotData* pData, bool bLHand)
     s_pFiringPed = nullptr;
     s_pFiringData = nullptr;
     if (bRemoteState)
-        NetHook_RemoteShotEnd(this);
+        CRemotePlayer::EndControl(this);
 }
 
-bool NetHook_WeaponFire(CEntity* pShooter)
+bool ShotWeaponFire(CEntity* pShooter)
 {
     if (!ShotHooksInstalled())
         return false;
@@ -120,7 +123,7 @@ bool NetHook_WeaponFire(CEntity* pShooter)
     return true;
 }
 
-void NetHook_ShotLineBegin(const CVector& vecOrigin, CVector& vecTarget)
+void ShotLineBegin(const CVector& vecOrigin, CVector& vecTarget)
 {
     if (!ShotHooksInstalled() || s_iShotCompMode == 2 || !s_pFiringPed || s_pFiringPed == GetLocalPed())
         return;
@@ -146,10 +149,11 @@ static void RecordBulletHit(const CVector& vecOrigin, CColPoint& colPoint, CEnti
         else
             vecOffset = vecTarget - pHit->GetPosition();
     }
-    NetHook_SendBullet(pHit, vecOrigin, vecTarget, vecOffset);
+    if (CLocalPlayer* pLocal = NetLocalPlayer())
+        pLocal->SendBullet(pHit, vecOrigin, vecTarget, vecOffset);
 }
 
-bool NetHook_ShotLineEnd(const CVector& vecOrigin, CColPoint& colPoint, CEntity*& pHit)
+bool ShotLineEnd(const CVector& vecOrigin, CColPoint& colPoint, CEntity*& pHit)
 {
     if (!ShotHooksInstalled() || !s_pFiringPed)
         return false;
@@ -170,7 +174,7 @@ bool NetHook_ShotLineEnd(const CVector& vecOrigin, CColPoint& colPoint, CEntity*
     return false;
 }
 
-bool NetHook_SniperBullet(CEntity* pOwner, int iWeaponType, const CVector& vecPos, const CVector& vecVelocity)
+bool ShotSniperBullet(CEntity* pOwner, int iWeaponType, const CVector& vecPos, const CVector& vecVelocity)
 {
     if (!ShotHooksInstalled())
         return false;

@@ -23,7 +23,8 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
-#include "../Network/nethooks.h"
+#include "../Network/netgame.h"
+#include "../Network/pickuppool.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -500,7 +501,8 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
 
                 if (bPickedUp)
                 {
-                    NetHook_PickupCollected((int32)(this - CPickups::aPickUps)); // sa-mp: report pickup to server
+                    if (pNetGame && pNetGame->GetPickupPool()) // sa-mp: report pickup to server
+                        pNetGame->GetPickupPool()->PickedUp((int32)(this - CPickups::aPickUps));
                     if (Type != PICKUP_COLLECTABLE1 && Type != PICKUP_MONEY && Type != PICKUP_MINE_INACTIVE && Type != PICKUP_MINE_ARMED && Type != PICKUP_NAUTICAL_MINE_INACTIVE &&
                         Type != PICKUP_FLOATINGPACKAGE && Type != PICKUP_FLOATINGPACKAGE_FLOATING && Type != PICKUP_ASSET_REVENUE && Type != PICKUP_PROPERTY_LOCKED &&
                         Type != PICKUP_PROPERTY_FORSALE && Type != PICKUP_MONEY_DOESNTDISAPPEAR)

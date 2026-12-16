@@ -42,7 +42,7 @@
 #include "../app/keyboard.h"
 #include "../platform/platform.h"
 #include "actorpool.h"
-#include "nethooks.h"
+#include "netgame.h"
 #include "objectpool.h"
 #include "playerpool.h"
 #include "remoteplayer.h"
@@ -1213,12 +1213,7 @@ void CLocalPlayer::SetSpawnInfo(PLAYER_SPAWN_INFO* pSpawn)
     m_bHasSpawnInfo = true;
 }
 
-static bool s_bCameraFadeDisabled;
-
-bool NetHook_CameraFadeDisabled()
-{
-    return s_bCameraFadeDisabled;
-}
+bool CLocalPlayer::ms_bCameraFadeDisabled;
 
 bool CLocalPlayer::Spawn()
 {
@@ -1261,7 +1256,7 @@ bool CLocalPlayer::Spawn()
             pPed->GiveAndArmWeapon(m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i]);
     }
     // sa-mp disables random trains here (opcode 06d7), this build has no random train generation
-    s_bCameraFadeDisabled = true;
+    ms_bCameraFadeDisabled = true;
 
     CVector vecPos = m_SpawnInfo.vecPos;
     vecPos.z += 0.5f;
@@ -1743,13 +1738,6 @@ void CLocalPlayer::ApplySurfingPhysics()
         m_vecSurfOffset = pPed->GetOffsetFromEntity(pEnt);
 }
 
-// called after CWorld::ProcessAttachedEntities, sa-mp's hook at the same place
-void NetHook_WorldAttachedEntitiesProcessed()
-{
-    if (pNetGame && pNetGame->GetPlayerPool())
-        pNetGame->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
-}
-
 void CLocalPlayer::ProcessPassengerEntry()
 {
     CPlayerPed* pPed = GetPed();
@@ -2191,19 +2179,16 @@ void CLocalPlayer::SendBullet(CEntity* pEntity, const CVector& vecOrigin, const 
     SendBulletSyncData(&bullet);
 }
 
-// engine hooks (nethooks.h)
-
-static CLocalPlayer* NetLocal()
+CLocalPlayer* NetLocalPlayer()
 {
     if (!pNetGame || !pNetGame->GetPlayerPool())
         return nullptr;
     return pNetGame->GetPlayerPool()->GetLocalPlayer();
 }
 
-bool NetHook_LocalPlayerEnterVehicle(CVehicle* pVehicle, bool bPassenger)
+bool CLocalPlayer::OnEnterVehicle(CVehicle* pVehicle, bool bPassenger)
 {
-    CLocalPlayer* pLocal = NetLocal();
-    if (!pLocal || !pVehicle)
+    if (!pVehicle)
         return true;
 
     uint16 wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
@@ -2214,10 +2199,10 @@ bool NetHook_LocalPlayerEnterVehicle(CVehicle* pVehicle, bool bPassenger)
         return false;
     if (pVehicle->GetModelIndex() == MODEL_NO_ENTRY)
         return false;
-    if (pLocal->GetPed() && pLocal->GetPed()->IsCuffed())
+    if (GetPed() && GetPed()->IsCuffed())
         return false;
     // sa-mp: no entering while carrying, nor taking a car whose driver isn't PLAYER1
-    if (pLocal->GetPed() && pLocal->GetPed()->IsCarrying())
+    if (GetPed() && GetPed()->IsCarrying())
         return false;
     if (pVehicle->pDriver && !bPassenger)
     {
@@ -2228,26 +2213,10 @@ bool NetHook_LocalPlayerEnterVehicle(CVehicle* pVehicle, bool bPassenger)
             return false;
     }
 
-    CPlayerPed* pPed = pLocal->GetPed();
+    CPlayerPed* pPed = GetPed();
     if (pPed && pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
 
-    pLocal->SendEnterVehicleNotification(wID, bPassenger);
+    SendEnterVehicleNotification(wID, bPassenger);
     return true;
-}
-
-bool NetHook_LocalPlayerExitVehicle(CVehicle* pVehicle)
-{
-    CLocalPlayer* pLocal = NetLocal();
-    if (pLocal && pVehicle)
-        return pLocal->OnExitVehicle(pVehicle);
-    return false;
-}
-
-bool NetHook_PedDamage(CPed* pVictim, CEntity* pAttacker, int iWeapon, float fDamage, int iBodyPart)
-{
-    CLocalPlayer* pLocal = NetLocal();
-    if (!pLocal || !pVictim)
-        return false;
-    return pLocal->OnPedDamage(pVictim, pAttacker, iWeapon, fDamage, iBodyPart);
 }

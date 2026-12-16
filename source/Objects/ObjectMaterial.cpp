@@ -1,6 +1,5 @@
 #include "ObjectMaterial.h"
 
-#include "../Network/nethooks.h"
 #include "../Network/objectpool.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
@@ -393,7 +392,7 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
 
 #pragma todo(                                                                                                                                                                      \
     "server-retextured ground (snow maps) turns see-through at some camera angles since librw, fine in the original: not z-fighting (invariant position didn't help), not mip alpha")
-bool NetHook_ObjectRenderBegin(CObject* pObject)
+bool ObjectMaterialRenderBegin(CObject* pObject)
 {
     if (s_objects.empty() || s_pRendering)
         return false;
@@ -410,12 +409,12 @@ bool NetHook_ObjectRenderBegin(CObject* pObject)
     return true;
 }
 
-bool NetHook_ObjectHasMaterials(CObject* pObject)
+bool ObjectHasMaterials(CObject* pObject)
 {
     return !s_objects.empty() && s_objects.find(pObject) != s_objects.end();
 }
 
-void NetHook_ObjectRenderEnd(CObject* pObject)
+void ObjectMaterialRenderEnd(CObject* pObject)
 {
     for (size_t i = s_savedMaterials.size(); i-- > 0;)
     {

@@ -118,7 +118,7 @@ static void ScrInitGame(RPCParameters* p)
 
     bs.Read((char*)byteModels, 212);
     SetRequiredVehicleModels(byteModels);
-    // checked by NetHook_BlockVehicleDamage
+    // checked by CNetVehiclePool::BlockVehicleDamage
     bs.Read(s->bVehicleFriendlyFire);
 
     // a nan or inf one keeps what it was, the rest of the game init can't be dropped

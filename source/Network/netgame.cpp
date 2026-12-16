@@ -42,7 +42,6 @@
 #include "labelpool.h"
 #include "localplayer.h"
 #include "menupool.h"
-#include "nethooks.h"
 #include "netrpc.h"
 #include "objectpool.h"
 #include "pickuppool.h"
@@ -1195,11 +1194,6 @@ bool NetIsNetworkLaunch()
     return s_iNetwork != 0;
 }
 
-bool NetHook_UsePlayerPedAnims()
-{
-    return !pNetGame || pNetGame->GetSettings()->bUseCJWalk;
-}
-
 bool NetCheckClientFiles()
 {
     static const char* s_aszFiles[] = {
@@ -1222,12 +1216,7 @@ bool NetCheckClientFiles()
     return false;
 }
 
-static bool s_bStatsLocked = false;
-
-bool NetHook_StatsLocked()
-{
-    return s_bStatsLocked;
-}
+bool CNetGame::ms_bStatsLocked;
 
 void NetGameStartup()
 {
@@ -1240,7 +1229,7 @@ void NetGameStartup()
         CStats::SetStatValue(stat, 1000.0f);
     for (uint16 stat = WEAPONTYPE_PISTOL_SKILL; stat <= WEAPONTYPE_SNIPERRIFLE_SKILL; stat++)
         CStats::SetStatValue(stat, 1000.0f);
-    s_bStatsLocked = true;
+    CNetGame::ms_bStatsLocked = true;
     if (!IsNetworkLaunch(args))
     {
         OfflineStartup();
@@ -1448,12 +1437,7 @@ void NetGetStatisticsString(char* buffer, int size)
     StrCopy(buffer, size, szBuf);
 }
 
-static bool s_bOutdoorAmbienceDisabled = false;
-
-bool NetHook_OutdoorAmbienceDisabled()
-{
-    return s_bOutdoorAmbienceDisabled && NetHook_IsConnected();
-}
+bool CNetGame::ms_bOutdoorAmbienceDisabled;
 
 void NetPlaySound(int iSound, const CVector& vecPos)
 {
@@ -1467,12 +1451,12 @@ void NetPlaySound(int iSound, const CVector& vecPos)
             s_iSoundState = SOUND_NONE;
         }
         AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
-        s_bOutdoorAmbienceDisabled = false;
+        CNetGame::ms_bOutdoorAmbienceDisabled = false;
     }
     else if (iSound == 1)
     {
         // sa-mp: read by the weather audio's UpdateParameters hook
-        s_bOutdoorAmbienceDisabled = true;
+        CNetGame::ms_bOutdoorAmbienceDisabled = true;
     }
     else if (iSound < 1000)
         AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(iSound);

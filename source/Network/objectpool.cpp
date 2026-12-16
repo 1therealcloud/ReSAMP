@@ -12,7 +12,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../platform/platform.h"
 #include "localplayer.h"
-#include "nethooks.h"
+#include "netgame.h"
 #include "playerpool.h"
 #include "vehiclepool.h"
 
@@ -394,10 +394,4 @@ void CNetObjectPool::Process()
         if (pNet->bIsMoving)
             ProcessMovement(pNet);
     }
-}
-
-CObject* NetHook_GetObjectByID(unsigned short wObjectID)
-{
-    CNetObjectPool* pObjectPool = pNetGame ? pNetGame->GetObjectPool() : nullptr;
-    return pObjectPool ? pObjectPool->GetAt(wObjectID) : nullptr;
 }
