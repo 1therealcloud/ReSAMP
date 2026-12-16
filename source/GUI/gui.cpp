@@ -19,6 +19,7 @@
 #include "model_preview.h"
 #include "screenshot.h"
 #include "../Renderer/RenderZone.h"
+#include <tracy/Tracy.hpp>
 
 static bool s_initialised;
 static int s_fontScreenWidth;
@@ -304,6 +305,7 @@ void GuiRender2d()
     CTextDrawPool* textDraws = pNetGame->GetTextDrawPool();
     if (textDraws)
     {
+        ZoneScopedN("gui textdraws");
         textDraws->Draw();
         CFont::RenderFontBuffer();
     }
@@ -314,8 +316,11 @@ static void GuiDrawOverlay()
 {
     if (pNetGame)
     {
-        ClientDrawPlayerTags();
-        ClientDrawDebugLabels();
+        {
+            ZoneScopedN("gui player tags");
+            ClientDrawPlayerTags();
+            ClientDrawDebugLabels();
+        }
 
         // the scoreboard, or the stats while F5 or F10 is held, is all that gets drawn
         const bool bScoreBoard = pScoreBoard->m_bToggle;
@@ -339,15 +344,19 @@ static void GuiDrawOverlay()
         if (AsyncKeyState(VK_F1))
             pHelpDialog->Show();
 
+        ZoneScopedN("gui bubbles and labels");
         pChatBubble->Draw();
         CLabelPool* labels = pNetGame->GetLabelPool();
         if (labels)
             labels->Draw();
     }
 
-    pChatWindow->Draw();
-    pCmdWindow->EnableCursor();
-    pDeathWindow->Draw();
+    {
+        ZoneScopedN("gui chat and death window");
+        pChatWindow->Draw();
+        pCmdWindow->EnableCursor();
+        pDeathWindow->Draw();
+    }
     if (pNetGame)
     {
         pDialog->Draw();

@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 rw::Texture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
 uint32 g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
@@ -285,6 +286,7 @@ void CTextDraw::OnLostDevice()
 
 void CTextDraw::DrawTexture()
 {
+    ZoneScopedN("CTextDraw::DrawTexture");
     const uint8 highlighted = data.hovered;
     const float scaleX = (float)((double)RsGlobal.screenWidth * gfHudScaleX);
     const float scaleY = (float)((double)RsGlobal.screenHeight * gfHudScaleY);
@@ -307,6 +309,7 @@ void CTextDraw::DrawTexture()
 
 void CTextDraw::DrawText()
 {
+    ZoneScopedN("CTextDraw::DrawText");
     char* text = data.text;
     if (!text[0])
         return;

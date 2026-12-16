@@ -1647,7 +1647,10 @@ void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
 
 void CRadar::DrawRadarMap()
 {
-    DrawRadarMask();
+    {
+        ZoneScopedN("radar mask");
+        DrawRadarMask();
+    }
 
     CVector2D posn;
     posn.x = vec2DRadarOrigin.x + 3000.0f;
@@ -1668,15 +1671,18 @@ void CRadar::DrawRadarMap()
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
-    DrawRadarSection(tileX - 1, tileY - 1);
-    DrawRadarSection(tileX, tileY - 1);
-    DrawRadarSection(tileX + 1, tileY - 1);
-    DrawRadarSection(tileX - 1, tileY);
-    DrawRadarSection(tileX, tileY);
-    DrawRadarSection(tileX + 1, tileY);
-    DrawRadarSection(tileX - 1, tileY + 1);
-    DrawRadarSection(tileX, tileY + 1);
-    DrawRadarSection(tileX + 1, tileY + 1);
+    {
+        ZoneScopedN("radar tiles");
+        DrawRadarSection(tileX - 1, tileY - 1);
+        DrawRadarSection(tileX, tileY - 1);
+        DrawRadarSection(tileX + 1, tileY - 1);
+        DrawRadarSection(tileX - 1, tileY);
+        DrawRadarSection(tileX, tileY);
+        DrawRadarSection(tileX + 1, tileY);
+        DrawRadarSection(tileX - 1, tileY + 1);
+        DrawRadarSection(tileX, tileY + 1);
+        DrawRadarSection(tileX + 1, tileY + 1);
+    }
 
     if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE && FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
     {
@@ -1695,7 +1701,10 @@ void CRadar::DrawRadarMap()
         gTransformCos = tempCos;
     }
 
-    NetHook_DrawRadarAreas(); // sa-mp: gang zones under the blips
+    {
+        ZoneScopedN("radar gang zones");
+        NetHook_DrawRadarAreas(); // sa-mp: gang zones under the blips
+    }
 
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
 }
@@ -2109,6 +2118,7 @@ void CRadar::ClearActualBlip(int32 ActualIndex)
 
 void CRadar::DrawBlips()
 {
+    ZoneScopedN("CRadar::DrawBlips");
     CVector2D radarPt;
     CVector2D screenPt;
     float PlayerHeading;
