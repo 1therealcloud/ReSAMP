@@ -4725,8 +4725,7 @@ static int8 CmdKeyJustPressed(CRunningScript* pScript)
 static void UpdateKeys()
 {
     memcpy(s_abKeysDownBefore, s_abKeysDown, sizeof(s_abKeysDown));
-    for (int32 key = 1; key < 256; key++)
-        s_abKeysDown[key] = IsKeyDown(key);
+    GetKeysDown(s_abKeysDown);
 }
 
 // clipboard

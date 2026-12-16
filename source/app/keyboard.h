@@ -11,6 +11,8 @@ void NoteKeyPressed(int vk);
 void SetInputBlocked(bool keys, bool mouseButtons);
 // AsyncKeyState's down bit, without taking the pressed one
 bool IsKeyDown(int vk);
+// IsKeyDown of every code at once, down[0] unused
+void GetKeysDown(bool down[256]);
 // a key held or let go as if typed (sampfuncs' SendInput): down in the state until let go, a key's press and
 // release go to the game and the gui
 void EmulateVirtualKey(int vk, bool down);

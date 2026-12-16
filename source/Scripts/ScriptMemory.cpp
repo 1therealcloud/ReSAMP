@@ -333,6 +333,14 @@ uint32 ScriptMemoryRead(uint32 address, int32 size)
     if (size > 4)
         size = 4;
     uint32 value = 0;
+    if (size <= 0)
+        return 0;
+    // optimisation: one lookup when it's all in one plain block, byte by byte across blocks or in a script's fields
+    if (const uint8* p = ScriptMemoryGet(address, size))
+    {
+        memcpy(&value, p, size);
+        return value;
+    }
     for (int32 i = 0; i < size; i++)
     {
         uint8 byte = 0;
@@ -356,6 +364,11 @@ void ScriptMemoryWrite(uint32 address, int32 size, uint32 value)
             for (int32 i = 0; i < size; i++)
                 WriteByte(address + i, (uint8)value);
         }
+        return;
+    }
+    if (uint8* p = ScriptMemoryGet(address, size, NULL, true))
+    {
+        memcpy(p, &value, size);
         return;
     }
     for (int32 i = 0; i < size; i++)

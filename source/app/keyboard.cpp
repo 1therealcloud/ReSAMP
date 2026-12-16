@@ -258,6 +258,32 @@ bool IsKeyDown(int vk)
     return IsVirtualKeyDown(vk);
 }
 
+void GetKeysDown(bool down[256])
+{
+    // optimisation: one pass over the table, not one per code
+    const bool* keys = SDL_GetKeyboardState(NULL);
+    SDL_memset(down, 0, 256 * sizeof(bool));
+    for (size_t i = 0; i < SDL_arraysize(s_keys); i++)
+    {
+        if (keys[s_keys[i].scancode])
+            down[s_keys[i].vk] = true;
+    }
+    SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL);
+    down[VKEY_LBUTTON] = (buttons & SDL_BUTTON_LMASK) != 0;
+    down[VKEY_RBUTTON] = (buttons & SDL_BUTTON_RMASK) != 0;
+    down[VKEY_MBUTTON] = (buttons & SDL_BUTTON_MMASK) != 0;
+    down[VKEY_XBUTTON1] = (buttons & SDL_BUTTON_X1MASK) != 0;
+    down[VKEY_XBUTTON2] = (buttons & SDL_BUTTON_X2MASK) != 0;
+    for (int vk = 1; vk < 256; vk++)
+    {
+        if (IsMouseButton(vk) ? s_mouseButtonsBlocked : s_keysBlocked)
+            down[vk] = false;
+        else if (s_emulated[vk])
+            down[vk] = true;
+    }
+    down[0] = false;
+}
+
 void EmulateVirtualKey(int vk, bool down)
 {
     if (vk <= 0 || vk >= 256)
