@@ -13,9 +13,9 @@
 #include <imgui_impl_opengl3.h>
 #endif
 #include "../FrontEnd/Frontend.h"
-#include "DXUT/guibase.h"
 #include "../app/keyboard.h"
 #include "DXUT/fontrender.h"
+#include "DXUT/guibase.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -180,8 +180,7 @@ static bool CreateCacheImage(const rw::vk::OverlayInfo& info)
     VkMemoryAllocateInfo ainfo = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
     ainfo.allocationSize = req.size;
     ainfo.memoryTypeIndex = type;
-    if (type == UINT32_MAX || vkAllocateMemory(device, &ainfo, NULL, &s_cache.memory) != VK_SUCCESS ||
-        vkBindImageMemory(device, s_cache.image, s_cache.memory, 0) != VK_SUCCESS)
+    if (type == UINT32_MAX || vkAllocateMemory(device, &ainfo, NULL, &s_cache.memory) != VK_SUCCESS || vkBindImageMemory(device, s_cache.image, s_cache.memory, 0) != VK_SUCCESS)
         return false;
 
     VkImageViewCreateInfo vinfo = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
@@ -335,8 +334,8 @@ static void DestroyCache()
     s_bCacheValid = false;
 }
 
-static void ImageBarrier(VkCommandBuffer cmd, VkImage image, VkImageLayout from, VkImageLayout to, VkPipelineStageFlags2 srcStage,
-                         VkAccessFlags2 srcAccess, VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess)
+static void ImageBarrier(VkCommandBuffer cmd, VkImage image, VkImageLayout from, VkImageLayout to, VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
+                         VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess)
 {
     VkImageMemoryBarrier2 barrier = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
     barrier.srcStageMask = srcStage;
@@ -410,9 +409,8 @@ static void PrepareOverlay(VkCommandBuffer cmd)
     vkCmdBeginRendering(cmd, &rinfo);
     ImGui_ImplVulkan_RenderDrawData(pData, cmd);
     vkCmdEndRendering(cmd);
-    ImageBarrier(cmd, s_cache.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                 VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                 VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
+    ImageBarrier(cmd, s_cache.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                 VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
     s_bCacheDirty = false;
     s_bCacheValid = true;
 }

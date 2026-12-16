@@ -362,7 +362,8 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
     if (Door[DoorID].IsClosed())
     {
         FORLIST(lnk, m_aTrainNodes[index]->objectList)
-        if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+        if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL))
+            break;
         bClosedAtStart = true;
     }
 
@@ -373,7 +374,8 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
             FORLIST(lnk, m_aTrainNodes[index]->objectList)
-            if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+            if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL))
+                break;
         }
     }
 
@@ -1105,7 +1107,6 @@ void CTrain::ReleaseMissionTrains()
         }
     }
 }
-
 
 CTrain* CTrain::FindCarriage(CTrain* pEngine, uint8 CarriageNumber)
 {

@@ -1,13 +1,12 @@
 #pragma once
 
-#include <string.h>
-
-#include "../Renderer/color.h"
-
+#include "../Core/Debug.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
-#include "../Core/Debug.h"
+#include "../Renderer/color.h"
 #include "../Task/TaskCarUtils.h"
+
+#include <string.h>
 
 #define DEFAULT_HUD_WIDTH 640.0f
 #define DEFAULT_HUD_HEIGHT 448.0f
@@ -155,14 +154,18 @@ class CMissionCleanup
 {
     cleanup_entity_struct cleanup_entities[NUM_MISSION_CLEANUP_ENTITIES];
     uint8 Count;
-    cleanup_entity_struct *FindFree();
+    cleanup_entity_struct* FindFree();
+
 public:
     void Init();
     void Process();
     void CheckIfCollisionHasLoadedForMissionObjects();
     void AddEntityToList(int32 Id, uint8 Type);
     void RemoveEntityFromList(int32 Id, uint8 Type);
-    cleanup_entity_struct *GetMissionEntities() { return cleanup_entities; }
+    cleanup_entity_struct* GetMissionEntities()
+    {
+        return cleanup_entities;
+    }
     void DoFadeScrewUpCheck();
 };
 
@@ -185,11 +188,11 @@ class CStuckCarCheck
 {
     stuck_car_data Cars[NUM_STUCK_CARS];
     void ResetArrayElement(uint16 Index);
+
 public:
     void Init();
     void Process();
-    void AddCarToCheck(int32 NewCarID, float StuckRad, uint32 CheckEvery, bool bWarpCar, bool bStuckFlag,
-                       bool bUpsideDownFlag, bool bInWaterFlag, int8 NumberOfNodesToCheck);
+    void AddCarToCheck(int32 NewCarID, float StuckRad, uint32 CheckEvery, bool bWarpCar, bool bStuckFlag, bool bUpsideDownFlag, bool bInWaterFlag, int8 NumberOfNodesToCheck);
     void RemoveCarFromCheck(int32 RemoveCarID);
     bool HasCarBeenStuckForAWhile(int32 CheckCarID);
     bool IsCarInStuckCarArray(int32 CheckCarID);
@@ -205,12 +208,12 @@ enum
 class CRunningScript
 {
 public:
-    CRunningScript *pNext;
-    CRunningScript *pPrevious;
+    CRunningScript* pNext;
+    CRunningScript* pPrevious;
     char ScriptName[SCRIPT_TEXT_LABEL_LENGTH];
-    uint8 *BaseAddressOfThisScript;
-    uint8 *PCPointer;
-    uint8 *PCStack[MAX_STACK_DEPTH];
+    uint8* BaseAddressOfThisScript;
+    uint8* PCPointer;
+    uint8* PCStack[MAX_STACK_DEPTH];
     uint16 StackDepth;
     int32 Locals[NUM_LOCAL_VARIABLES];
     bool bActive;
@@ -227,12 +230,12 @@ public:
     // a cleo custom script (CCustomScript), not one of ScriptsArray's
     bool IsCustomScript;
     uint16 GetIndexOfGlobalVariable();
-    int32 *GetPointerToScriptVariable(uint8 VariableScope);
+    int32* GetPointerToScriptVariable(uint8 VariableScope);
     void UpdatePC(int32 NewPCValue);
     void Init();
     bool Process();
     int8 ProcessOneCommand();
-    static void ProcessCommands(void *pScript);
+    static void ProcessCommands(void* pScript);
     // the command being run, for a crash's message
     static int16 LastCommand;
     int8 ProcessCommands0To99(int32 CurrCommand);
@@ -263,16 +266,16 @@ public:
     int8 ProcessCommands2500To2599(int32 CurrCommand);
     int8 ProcessCommands2600To2699(int32 CurrCommand);
     void ShutdownThisScript();
-    void RemoveScriptFromList(CRunningScript **ppList);
-    void AddScriptToList(CRunningScript **ppList);
-    int32 *GetPointerToLocalVariable(uint32 VarIndex);
-    int32 *GetPointerToLocalArrayElement(uint32 BaseAddress, uint16 ElementNumber, uint8 SizeOfEachElement);
-    void ReadArrayInformation(int32 bUpdatePC, uint16 *pReturnArrayBaseAddress, int32 *pReturnArrayIndex);
-    void ReadTextLabelFromScript(char *pStringToFill, uint8 MaxStringLength);
+    void RemoveScriptFromList(CRunningScript** ppList);
+    void AddScriptToList(CRunningScript** ppList);
+    int32* GetPointerToLocalVariable(uint32 VarIndex);
+    int32* GetPointerToLocalArrayElement(uint32 BaseAddress, uint16 ElementNumber, uint8 SizeOfEachElement);
+    void ReadArrayInformation(int32 bUpdatePC, uint16* pReturnArrayBaseAddress, int32* pReturnArrayIndex);
+    void ReadTextLabelFromScript(char* pStringToFill, uint8 MaxStringLength);
     void CollectParameters(int16 Number);
     int32 CollectNextParameterWithoutIncreasingPC();
     void StoreParameters(int16 Number);
-    void ReadParametersForNewlyStartedScript(CRunningScript *pNewScript);
+    void ReadParametersForNewlyStartedScript(CRunningScript* pNewScript);
     void UpdateCompareFlag(bool LatestResult);
     void LocateCharCommand(int32 CurrCommand);
     void LocateCharCharCommand(int32 CurrCommand);
@@ -288,11 +291,11 @@ public:
     void FlameInAngledAreaCheckCommand(int32 CurrCommand);
     void DoDeatharrestCheck();
     int16 GetPadState(uint16 PadNumber, uint16 ButtonNumber);
-    bool IsPedDead(CPed *pPed);
-    void GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrCommand);
+    bool IsPedDead(CPed* pPed);
+    void GivePedScriptedTask(int32 iPedID, CTask* pTask, int32 CurrCommand);
     void PlayAnimScriptCommand(int32 CurrCommand);
-    void SetCharCoordinates(CPed *pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset);
-    void GetCorrectPedModelIndexForEmergencyServiceType(int32 PedType, int32 *pPedModelIndex);
+    void SetCharCoordinates(CPed* pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset);
+    void GetCorrectPedModelIndexForEmergencyServiceType(int32 PedType, int32* pPedModelIndex);
     void ScriptTaskPickUpObject(int32 CurrCommand);
     // a command whose system is gone: its arguments are read, the console told once
     void CommandNotSupported(int32 CurrCommand);
@@ -370,14 +373,14 @@ struct intro_script_rectangle
 
 struct building_swap_struct
 {
-    CBuilding *pBuilding;
+    CBuilding* pBuilding;
     int32 NewModelIndex;
     int32 OldModelIndex;
 };
 
 struct invisibility_setting_struct
 {
-    CEntity *pEntity;
+    CEntity* pEntity;
 };
 
 struct script_effect_struct
@@ -385,7 +388,7 @@ struct script_effect_struct
     bool bUsed;
     uint8 Pad;
     uint16 ReferenceIndex;
-    FxSystem_c *pFXSystem;
+    FxSystem_c* pFXSystem;
 };
 
 enum
@@ -411,11 +414,11 @@ struct script_searchlight_struct
     CVector SearchLightPoint1;
     CVector SearchLightPoint2;
     float MoveSpeed;
-    CEntity *pSearchLightSourceEntity;
-    CEntity *pSearchLightTargetEntity;
-    CObject *pSearchLightBase;
-    CObject *pSearchLightHousing;
-    CObject *pSearchLightBulb;
+    CEntity* pSearchLightSourceEntity;
+    CEntity* pSearchLightTargetEntity;
+    CObject* pSearchLightBase;
+    CObject* pSearchLightHousing;
+    CObject* pSearchLightBulb;
     CVector vecEllipseCentre;
     CVector vecEllipseForward;
     CVector vecEllipseSide;
@@ -425,7 +428,7 @@ struct script_checkpoint_struct
 {
     bool bUsed;
     uint16 ReferenceIndex;
-    CCheckpoint *pCheckpoint;
+    CCheckpoint* pCheckpoint;
 };
 
 struct jump_table_entry
@@ -445,7 +448,7 @@ struct script_unique_thing_struct
 #define SCRIPT_THING_SEARCHLIGHT 2
 #define SCRIPT_THING_CHECKPOINT 3
 #define SCRIPT_THING_SEQUENCE_TASK 4
-#define SCRIPT_THING_FIRE 5  // gFireManager.m_Fires
+#define SCRIPT_THING_FIRE 5 // gFireManager.m_Fires
 #define SCRIPT_THING_2D_EFFECT 6
 #define SCRIPT_THING_DECISION_MAKER 7
 #define SCRIPT_THING_PED_GROUP 8
@@ -458,19 +461,20 @@ struct script_unique_thing_struct
 struct script_resource_struct
 {
     int32 ResourceIndex;
-    CRunningScript *pUsedBy;
+    CRunningScript* pUsedBy;
     uint16 ResourceType;
 };
 
 class CScriptResourceManager
 {
     script_resource_struct ScriptResources[NUM_SCRIPT_RESOURCES];
+
 public:
     void Initialise();
     void Save();
     void Load();
-    void AddToResourceManager(int32 Index, uint32 Type, CRunningScript *pScriptUsingThisResource);
-    bool RemoveFromResourceManager(int32 Index, uint32 Type, CRunningScript *pScriptFreeingThisResource);
+    void AddToResourceManager(int32 Index, uint32 Type, CRunningScript* pScriptUsingThisResource);
+    bool RemoveFromResourceManager(int32 Index, uint32 Type, CRunningScript* pScriptFreeingThisResource);
 };
 
 struct anim_group_attached_to_char
@@ -489,8 +493,8 @@ class CTheScripts
 {
 public:
     static CRunningScript ScriptsArray[NUM_SCRIPTS];
-    static CRunningScript *pActiveScripts;
-    static CRunningScript *pIdleScripts;
+    static CRunningScript* pActiveScripts;
+    static CRunningScript* pIdleScripts;
     static uint8 ScriptSpace[SIZE_SCRIPT_SPACE];
     static int32 LocalVariablesForCurrentMission[NUM_MISSION_LOCAL_VARIABLES];
     static CMissionCleanup MissionCleanUp;
@@ -554,78 +558,75 @@ public:
     static void Shutdown();
     static void WipeLocalVariableMemoryForMissionScript();
     static void Process();
-    static CRunningScript *StartNewScript(uint8 *pStartPC);
-    static CRunningScript *StartNewScript(uint8 *pStartPC, uint16 ScriptIndex);
-    static uint16 GetScriptIndexFromPointer(CRunningScript *pScript);
+    static CRunningScript* StartNewScript(uint8* pStartPC);
+    static CRunningScript* StartNewScript(uint8* pStartPC, uint16 ScriptIndex);
+    static uint16 GetScriptIndexFromPointer(CRunningScript* pScript);
     // no main.scm: any address in it ends the script that goes there
-    static uint8 *GetMainScriptAddress(int32 Offset);
+    static uint8* GetMainScriptAddress(int32 Offset);
     static void Save();
     static void Load();
     static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
-    static void HighlightImportantAngledArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float X3,
-                                             float Y3, float X4, float Y4, float CentreZ);
-    static bool IsPedStopped(CPed *pPedToCheck);
-    static bool IsVehicleStopped(CVehicle *pVehicleToCheck);
-    static void CleanUpThisPed(CPed *pPed);
-    static void CleanUpThisVehicle(CVehicle *pVehicle);
+    static void HighlightImportantAngledArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4, float CentreZ);
+    static bool IsPedStopped(CPed* pPedToCheck);
+    static bool IsVehicleStopped(CVehicle* pVehicleToCheck);
+    static void CleanUpThisPed(CPed* pPed);
+    static void CleanUpThisVehicle(CVehicle* pVehicle);
     static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse);
     static int32 GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse);
     static void DrawScriptSpheres();
     static int32 AddScriptSphere(uint32 SphereId, CVector CentreCoords, float Radius);
     static void RemoveScriptSphere(int32 ScriptSphereIndex);
-    static int32 AddScriptEffectSystem(FxSystem_c *pNewFXSystem);
+    static int32 AddScriptEffectSystem(FxSystem_c* pNewFXSystem);
     static void RemoveScriptEffectSystem(int32 ScriptEffectSystemIndex);
-    static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity *pSourceEntity,
-                                      float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
-                                      float NewSourceRadius);
+    static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
+                                      float NewRadius, float NewSourceRadius);
     static void RemoveScriptSearchLight(int32 ScriptSearchLightIndex);
-    static bool IsPointWithinSearchLight(CVector &Position, int32 ActualSearchlightIndex);
-    static bool IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck);
-    static bool IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, int32 *pSearchLightIndex);
-    static void MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2,
-                                                float Y2, float Z2, float Speed);
-    static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity *pNewSearchLightTargetEntity,
-                                        float Speed);
+    static bool IsPointWithinSearchLight(CVector& Position, int32 ActualSearchlightIndex);
+    static bool IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity* pEntityToCheck);
+    static bool IsEntityWithinAnySearchLight(CEntity* pEntityToCheck, int32* pSearchLightIndex);
+    static void MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2, float Y2, float Z2, float Speed);
+    static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity* pNewSearchLightTargetEntity, float Speed);
     static void MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed);
     static void ProcessAllSearchLights();
     static void RenderAllSearchLights();
-    static uint16 GetNumberOfSearchLights() { return NumberOfScriptSearchLights; }
-    static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject *pBaseObject,
-                                                     CObject *pHousingObject, CObject *pBulbObject, float OffsetX,
+    static uint16 GetNumberOfSearchLights()
+    {
+        return NumberOfScriptSearchLights;
+    }
+    static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject* pBaseObject, CObject* pHousingObject, CObject* pBulbObject, float OffsetX,
                                                      float OffsetY, float OffsetZ);
-    static int32 AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY, float PointAtZ,
-                                     float Size, int32 CheckpointType);
+    static int32 AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY, float PointAtZ, float Size, int32 CheckpointType);
     static void RemoveScriptCheckpoint(int32 ScriptCheckpointIndex);
-    static void AddToBuildingSwapArray(CBuilding *pBildng, int32 OldModIndx, int32 NewModIndx);
-    static void AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible);
+    static void AddToBuildingSwapArray(CBuilding* pBildng, int32 OldModIndx, int32 NewModIndx);
+    static void AddToInvisibilitySwapArray(CEntity* pEnt, bool bVisible);
     static void InitialiseConnectLodObjects(uint16 ArrayIndex);
     static void InitialiseAllConnectLodObjects();
-    static void AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2);
+    static void AddToListOfConnectedLodObjects(CObject* pObject1, CObject* pObject2);
     static void ScriptConnectLodsFunction(int32 ObjectId1, int32 ObjectId2);
     static void InitialiseSpecialAnimGroup(uint16 ArrayIndex);
     static void InitialiseSpecialAnimGroupsAttachedToCharModels();
-    static void AddToListOfSpecialAnimGroupsAttachedToCharModels(int32 modelId, char *pAnimGroupName);
-    static bool ScriptAttachAnimGroupToCharModel(int32 PedModelIndex, char *pAnimGroupName);
-    static int32 ReadInt32FromScript(uint8 *&PC);
-    static uint16 ReadUInt16FromScript(uint8 *&PC);
-    static int16 ReadInt16FromScript(uint8 *&PC);
-    static int8 ReadInt8FromScript(uint8 *&PC);
+    static void AddToListOfSpecialAnimGroupsAttachedToCharModels(int32 modelId, char* pAnimGroupName);
+    static bool ScriptAttachAnimGroupToCharModel(int32 PedModelIndex, char* pAnimGroupName);
+    static int32 ReadInt32FromScript(uint8*& PC);
+    static uint16 ReadUInt16FromScript(uint8*& PC);
+    static int16 ReadInt16FromScript(uint8*& PC);
+    static int8 ReadInt8FromScript(uint8*& PC);
     static void ReinitialiseSwitchStatementData();
     static void AddToSwitchJumpTable(int32 NewValue, int32 NewAddress);
-    static void UseSwitchJumpTable(int32 *pJumpAddress);
+    static void UseSwitchJumpTable(int32* pJumpAddress);
 };
 
-inline void CopyUnalignedInt32(void *pDest, void *pSrc)
+inline void CopyUnalignedInt32(void* pDest, void* pSrc)
 {
     memcpy(pDest, pSrc, 4);
 }
 
-inline void CopyUnalignedInt16(void *pDest, void *pSrc)
+inline void CopyUnalignedInt16(void* pDest, void* pSrc)
 {
     memcpy(pDest, pSrc, 2);
 }
 
-inline int32 CTheScripts::ReadInt32FromScript(uint8 *&PC)
+inline int32 CTheScripts::ReadInt32FromScript(uint8*& PC)
 {
     int32 NewVar;
     CopyUnalignedInt32(&NewVar, PC);
@@ -633,14 +634,14 @@ inline int32 CTheScripts::ReadInt32FromScript(uint8 *&PC)
     return NewVar;
 }
 
-inline uint16 CTheScripts::ReadUInt16FromScript(uint8 *&PC)
+inline uint16 CTheScripts::ReadUInt16FromScript(uint8*& PC)
 {
-    uint16 NewVar = *(uint16 *)PC;
+    uint16 NewVar = *(uint16*)PC;
     PC += 2;
     return NewVar;
 }
 
-inline int16 CTheScripts::ReadInt16FromScript(uint8 *&PC)
+inline int16 CTheScripts::ReadInt16FromScript(uint8*& PC)
 {
     int16 NewVar;
     CopyUnalignedInt16(&NewVar, PC);
@@ -648,9 +649,9 @@ inline int16 CTheScripts::ReadInt16FromScript(uint8 *&PC)
     return NewVar;
 }
 
-inline int8 CTheScripts::ReadInt8FromScript(uint8 *&PC)
+inline int8 CTheScripts::ReadInt8FromScript(uint8*& PC)
 {
-    int8 OneByte = *(int8 *)PC;
+    int8 OneByte = *(int8*)PC;
     PC += 1;
     return OneByte;
 }

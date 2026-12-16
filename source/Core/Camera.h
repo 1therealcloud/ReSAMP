@@ -486,12 +486,12 @@ public:
     CVector m_vecAttachedCamOffset;
     CVector m_vecAttachedCamLookAt;
     float m_fAttachedCamAngle;
-    rw::Camera* m_pRwCamera;                                // 0x8e4
-    CEntity* pTargetEntity;                                 // 0x8e8
+    rw::Camera* m_pRwCamera; // 0x8e4
+    CEntity* pTargetEntity;  // 0x8e8
     CEntity* pAttachedEntity;
-    bool m_bMirrorActive;                                   // 0x8f0
-    bool m_bResetOldMatrix;                                 // 0x8f1
-    CMatrix m_cameraMatrix;                                 // 0x8f4
+    bool m_bMirrorActive;   // 0x8f0
+    bool m_bResetOldMatrix; // 0x8f1
+    CMatrix m_cameraMatrix; // 0x8f4
 protected:
     CMatrix m_cameraMatrixOld;                  // 0x93c
     CMatrix m_viewMatrix;                       // 0x984
@@ -526,26 +526,26 @@ public:
     CEntity* m_pExtrasEntitysToIgnore[2]; // 0xb9c
     float m_duckZMod;                     // 0xba4
     float m_duckZMod_Aim;                 // 0xba8
-    double m_vectorTrackStartTime;         // 0xbac
-    double m_vectorTrackEndTime;           // 0xbb0
+    double m_vectorTrackStartTime;        // 0xbac
+    double m_vectorTrackEndTime;          // 0xbb0
     CVector m_vectorTrackFrom;            // 0xbb4
     CVector m_vectorTrackTo;              // 0xbc0
     bool m_bVectorTrackSmoothEnds;        // 0xbcc
     CVector m_VectorTrackScript;          // 0xbd0
     bool m_bVectorTrackScript;            // 0xbdc
     float m_DegreeHandShake;              // 0xbe0
-    double m_shakeStartTime;               // 0xbe4
-    double m_shakeEndTime;                 // 0xbe8
+    double m_shakeStartTime;              // 0xbe4
+    double m_shakeEndTime;                // 0xbe8
     int32 m_CurShakeCam;                  // 0xbec
-    double m_FOVLerpStartTime;             // 0xbf0
-    double m_FOVLerpEndTime;               // 0xbf4
+    double m_FOVLerpStartTime;            // 0xbf0
+    double m_FOVLerpEndTime;              // 0xbf4
     float m_FOVLerpStart;                 // 0xbf8
     float m_FOVLerpEnd;                   // 0xbfc
     bool m_bFOVLerpSmoothEnds;            // 0xc00
     bool m_bFOVScript;                    // 0xc01
     float m_MyFOV;                        // 0xc04
-    double m_vectorMoveStartTime;          // 0xc08
-    double m_vectorMoveEndTime;            // 0xc0c
+    double m_vectorMoveStartTime;         // 0xc08
+    double m_vectorMoveEndTime;           // 0xc0c
     CVector m_vectorMoveFrom;             // 0xc10
     CVector m_vectorMoveTo;               // 0xc1c
     bool m_bVectorMoveSmoothEnds;         // 0xc28
@@ -775,11 +775,11 @@ public:
     };
 #define NUM_VEHICLE_CAM_TWEAKS 5
     CCamera::CVehicleCamTweak m_VehicleTweaks[NUM_VEHICLE_CAM_TWEAKS]; // 0xc40
-    bool m_bInitedVehicleCamTweaks;               // 0xc90
-    float m_VehicleTweakLenMod;                   // 0xc94
-    float m_VehicleTweakTargetZMod;               // 0xc98
-    float m_VehicleTweakPitchMod;                 // 0xc9c
-    int32 m_VehicleTweakLastModelId;              // 0xca0
+    bool m_bInitedVehicleCamTweaks;                                    // 0xc90
+    float m_VehicleTweakLenMod;                                        // 0xc94
+    float m_VehicleTweakTargetZMod;                                    // 0xc98
+    float m_VehicleTweakPitchMod;                                      // 0xc9c
+    int32 m_VehicleTweakLastModelId;                                   // 0xca0
     void InitCameraVehicleTweaks();
     void ApplyVehicleCameraTweaks(class CVehicle* pVehicle);
     void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* pPed);

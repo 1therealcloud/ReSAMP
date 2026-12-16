@@ -2,7 +2,6 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Control/gamelogic.h"
-#include "../Scripts/script.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
@@ -18,6 +17,7 @@
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/pointlights.h"
+#include "../Scripts/script.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
@@ -30,9 +30,10 @@
 #include "World.h"
 #include "player.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <float.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CFireManager gFireManager;
 

@@ -1,11 +1,10 @@
-// cleo's IniFiles plugin: ini values (0AF0-0AF5), read and written as GetPrivateProfileString and
-// WritePrivateProfileString do, without them
-#include "Cleo.h"
-
+// cleo's IniFiles plugin, behaves like GetPrivateProfileString/WritePrivateProfileString
 #include "../../platform/platform.h"
 #include "../CustomScript.h"
+#include "Cleo.h"
 
 #include <SDL3/SDL_stdinc.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

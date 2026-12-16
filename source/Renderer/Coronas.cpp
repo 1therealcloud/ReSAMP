@@ -25,14 +25,14 @@
 #include "2DEffect.h"
 #include "CloudLayer.h"
 #include "Draw.h"
+#include "RenderZone.h"
 #include "RtShadows.h"
 #include "Shadows.h"
 #include "Sprite.h"
 #include "pointlights.h"
 #include "weather.h"
-#include <tracy/Tracy.hpp>
-#include "RenderZone.h"
 
+#include <tracy/Tracy.hpp>
 
 // ray traced lights: how far round it a light with only a pool on the ground lights, by the pool's size
 static const float RT_POOL_LIGHT_RANGE = 1.5f;
@@ -375,8 +375,8 @@ void CCoronas::Render()
                                 if (bFlareVisible)
                                 {
                                     CSprite::RenderBufferedOneXLUSprite2D(pFlareDef->Position * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
-                                                                          pFlareDef->Position * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight, SCREEN_SCALE_X(pFlareDef->Size * 4.0f),
-                                                                          SCREEN_SCALE_Y(pFlareDef->Size * 4.0f), TempCol, 255, 255);
+                                                                          pFlareDef->Position * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
+                                                                          SCREEN_SCALE_X(pFlareDef->Size * 4.0f), SCREEN_SCALE_Y(pFlareDef->Size * 4.0f), TempCol, 255, 255);
                                 }
 
                                 pFlareDef++;
@@ -398,7 +398,8 @@ void CCoronas::Render()
 
                                     CSprite::RenderBufferedOneXLUSprite2D((pFlareDef->Position + 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
                                                                           (pFlareDef->Position + 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
-                                                                          SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol, (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
+                                                                          SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol,
+                                                                          (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
 
                                     TempCol.red = 0;
                                     TempCol.green = 0;
@@ -407,7 +408,8 @@ void CCoronas::Render()
 
                                     CSprite::RenderBufferedOneXLUSprite2D((pFlareDef->Position - 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
                                                                           (pFlareDef->Position - 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
-                                                                          SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol, (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
+                                                                          SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol,
+                                                                          (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
 
                                     pFlareDef++;
                                 }

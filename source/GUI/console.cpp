@@ -142,8 +142,7 @@ static const float CONSOLE_BUTTON_HEIGHT = 18.0f;
 static const float CONSOLE_LIST_X = 19.0f;
 static const float CONSOLE_LIST_WIDTH = 240.0f;
 
-// sampfuncs' fonts: small fonts 8 (a raster font, tahoma stands in) and consolas 8 bold for the title, gdi's em of 11
-// pixels, imgui's line of 13. bigger, tahoma's that small was hard to read next to the menu's
+// sampfuncs' small fonts 8 (tahoma stands in) and consolas 8 bold for the title, a bit bigger to be readable
 static const float CONSOLE_FONT_SIZE = 16.0f;
 // the fps counter's lucida console 9, an em of 12 pixels, its line as high, half as big again
 static const float CONSOLE_FPS_FONT_SIZE = 18.0f;
@@ -1540,8 +1539,7 @@ static void DrawDebug(float k)
     else if (vramTotal == 0)
         snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d mb free", ram, SDL_GetSystemRAM(), (int)(vramAvailable / MB));
     else
-        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d/%d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB),
-                 (int)(vramTotal / MB));
+        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d/%d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB), (int)(vramTotal / MB));
 #endif
 
     snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d/%d mb, %s mb/s", CStreaming::GetMemoryUsed() / MB, (int)(CStreaming::ms_memoryAvailable / MB),
@@ -1688,8 +1686,7 @@ static void PrintSwapchain()
         return;
 
     const char* format = rw::vk::getSwapchainFormatName();
-    if (frameStats.numImages == s_numImages && s_pPresentMode && strcmp(frameStats.presentMode, s_pPresentMode) == 0 &&
-        s_pFormat && strcmp(format, s_pFormat) == 0)
+    if (frameStats.numImages == s_numImages && s_pPresentMode && strcmp(frameStats.presentMode, s_pPresentMode) == 0 && s_pFormat && strcmp(format, s_pFormat) == 0)
         return;
 
     s_pPresentMode = frameStats.presentMode;

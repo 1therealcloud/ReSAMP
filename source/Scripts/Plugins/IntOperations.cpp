@@ -1,4 +1,4 @@
-// cleo's IntOperations plugin: integer bit operations (0B10-0B1D)
+// cleo's IntOperations plugin
 #include "Cleo.h"
 
 #include <stdint.h>

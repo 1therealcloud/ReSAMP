@@ -30,6 +30,7 @@
 
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
+
 #include <tracy/Tracy.hpp>
 
 // the CJ strains' loud ends, which nothing writes, so they're 0

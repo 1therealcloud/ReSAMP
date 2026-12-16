@@ -4,6 +4,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "netgame.h"
+
 #include <tracy/Tracy.hpp>
 
 #define PICKUP_WEAPON_TYPE 4      // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons

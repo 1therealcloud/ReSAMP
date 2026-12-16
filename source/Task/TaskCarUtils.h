@@ -24,6 +24,7 @@ class CUpsideDownCarCheck
 {
     upsidedown_car_data Cars[NUM_UPSIDEDOWN_CARS];
     bool IsCarUpsideDown(int32 CarToCheckID);
+
 public:
     bool IsCarUpsideDown(const CVehicle* pVehicleToCheck);
     void Init();

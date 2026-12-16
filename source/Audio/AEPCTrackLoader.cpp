@@ -8,9 +8,10 @@
 #include "AEDataStream.h"
 #include "AETrackLoader.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 // GetFileSize's for a file just opened
 static uint32 GetConfigFileSize(FILE* file)

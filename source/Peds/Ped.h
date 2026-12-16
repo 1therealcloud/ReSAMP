@@ -649,12 +649,9 @@ public:
     // low word anim id, bits 16-23 blend delta, bits 24-31 loop/lockx/locky/freeze/time direction
     uint32 GetPackedAnimation();
     void ApplyPackedAnimation(uint32 dwPacked);
-    // as sa-mp's CPed::ApplyAnimation (COMMAND_TASK_PLAY_ANIM), loads the anim block synchronously; one its block
-    // isn't in for plays once it is
+    // as sa-mp's CPed::ApplyAnimation (COMMAND_TASK_PLAY_ANIM)
     void ApplyAnimation(const char* szLibrary, const char* szName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
-    // the one waiting for its block isn't played
     void CancelPendingAnimation();
-    // per frame: those waiting whose blocks have come in
     static void ProcessPendingAnimations();
 
     // sa-mp's CPed::FireWeapon (Weapons/PedShots.cpp), pData for a remote ped's synced shot, from the left hand for

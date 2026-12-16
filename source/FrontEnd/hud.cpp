@@ -5,7 +5,6 @@
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
-#include "../Scripts/script.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"
@@ -19,21 +18,24 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/user.h"
-#include "../Scripts/onsctime.h"
 #include "../Core/zones.h"
+#include "../GUI/gui.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../GUI/gui.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/Im2dCache.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
+#include "../Scripts/onsctime.h"
+#include "../Scripts/script.h"
 #include "../Task/TaskAttack.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -45,12 +47,11 @@
 #include "hud_colour.h"
 #include "menusystem.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../Renderer/Im2dCache.h"
-#include "../Renderer/RenderZone.h"
-#include <tracy/Tracy.hpp>
 
 CSprite2d CHud::Sprites[HUD_END];
 int16 OddJob2On;
@@ -351,8 +352,7 @@ void CHud::DrawHelpText()
             break;
         case ZONE_ON:
             m_HelpMessageTimer = HUD_HELP_FADE_TIME;
-            if (!m_HelpMessagePermanence &&
-                (m_HelpMessageQuick > m_HelpMessageDisplayTime * 1000.0f || (m_HelpMessageSound && m_HelpMessageQuick > HUD_HELP_QUICK_TIME)))
+            if (!m_HelpMessagePermanence && (m_HelpMessageQuick > m_HelpMessageDisplayTime * 1000.0f || (m_HelpMessageSound && m_HelpMessageQuick > HUD_HELP_QUICK_TIME)))
                 m_HelpMessageState = ZONE_FADEOUT;
             break;
     }
@@ -375,9 +375,7 @@ void CHud::DrawHelpText()
     CFont::SetDropShadowPosition(0);
     CFont::SetBackgroundColor(CRGBA(0, 0, 0, fAlpha));
     CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
-    CFont::PrintString(HUD_SCALE_X(HUD_HELP_BOX_X),
-                       HUD_SCALE_Y(HUD_HELP_BOX_Y + nWideScreenOffset * HUD_HELP_BOX_OFFSET_SCALE),
-                       m_HelpMessageToPrint);
+    CFont::PrintString(HUD_SCALE_X(HUD_HELP_BOX_X), HUD_SCALE_Y(HUD_HELP_BOX_Y + nWideScreenOffset * HUD_HELP_BOX_OFFSET_SCALE), m_HelpMessageToPrint);
     CFont::SetWrapx(RsGlobal.screenWidth);
     CFont::SetAlphaFade(255.0f);
     CFont::SetBackground(false, false);
@@ -856,8 +854,8 @@ void CHud::DrawMissionTimers()
         else
         {
             int16 value = atoi(entry.CounterString);
-            CSprite2d::DrawBarChart(x - HUD_SCALE_X(61.0f), y + HUD_SCALE_Y(6.0f), HUD_SCALE_X(61.0f), HUD_SCALE_Y(9.0f), value, 0, false, true,
-                                    HudColour.GetRGBA(entry.ColourID), CRGBA(0, 0, 0, 0));
+            CSprite2d::DrawBarChart(x - HUD_SCALE_X(61.0f), y + HUD_SCALE_Y(6.0f), HUD_SCALE_X(61.0f), HUD_SCALE_Y(9.0f), value, 0, false, true, HudColour.GetRGBA(entry.ColourID),
+                                    CRGBA(0, 0, 0, 0));
         }
 
         if (entry.CounterTextKey[0])

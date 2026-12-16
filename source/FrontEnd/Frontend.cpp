@@ -19,11 +19,11 @@
 #include "../Core/user.h"
 #include "../Core/zones.h"
 #include "../Effects/fx.h"
+#include "../GUI/DXUT/guibase.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
 #include "../ModLoader/ModLoaderMenu.h"
 #include "../Network/gangzonepool.h"
-#include "../GUI/DXUT/guibase.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Streaming.h"
@@ -33,22 +33,23 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
+#include "../Scripts/script.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
 #include "../platform/wintypes.h"
 #include "../skeleton/skeleton.h"
-#include "../Scripts/script.h"
 #include "Menus.h"
 #include "Radar.h"
 #include "hud.h"
 #include "hud_colour.h"
 #include "menusystem.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
 #endif

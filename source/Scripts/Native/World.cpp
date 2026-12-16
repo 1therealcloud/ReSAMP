@@ -35,8 +35,9 @@
 #include "../../Vehicles/Vehicle.h"
 #include "../script.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // on until the server turns it off
 bool CScriptWorld::ms_bStuntBonusEnabled = true;
@@ -535,8 +536,8 @@ void CScriptWorld::InitInitil2()
     for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_searchLights); i++)
     {
         const tSearchLight& light = s_searchLights[i];
-        int32 lightIndex = CTheScripts::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL, light.pointAt.x, light.pointAt.y,
-                                                             light.pointAt.z, light.radius, 0.5f);
+        int32 lightIndex =
+            CTheScripts::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL, light.pointAt.x, light.pointAt.y, light.pointAt.z, light.radius, 0.5f);
         CObject* pBulb = CreateObject("A51_SPOTBULB", light.object, false);
         CObject* pHousing = CreateObject("A51_SPOTHOUSING", light.object, false);
         CObject* pBase = CreateObject("A51_SPOTBASE", light.object, false);

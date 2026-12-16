@@ -1,10 +1,10 @@
 #include "Pad.h"
 
 #include "../FrontEnd/Frontend.h"
+#include "../GUI/DXUT/guibase.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/netgame.h"
-#include "../GUI/DXUT/guibase.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -17,6 +17,7 @@
 #include "Timer.h"
 #include "controllerconfig.h"
 #include "player.h"
+
 #include <tracy/Tracy.hpp>
 
 #define MAX_PADS 2

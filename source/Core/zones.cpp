@@ -10,8 +10,9 @@
 #include "../Text/text.h"
 #include "Camera.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 CZone CTheZones::NavigationZoneArray[MAX_NAVIGATION_ZONES];
 uint16 CTheZones::TotalNumberOfNavigationZones;

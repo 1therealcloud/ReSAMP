@@ -11,12 +11,13 @@
 #include "ScriptMemory.h"
 
 #include <SDL3/SDL_stdinc.h>
+#include <unordered_map>
+
 #include <algorithm>
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include <string>
-#include <unordered_map>
 
 // the last keys typed, as the cheat string kept them
 #define CHEAT_STRING_LENGTH 30
@@ -82,9 +83,7 @@ static std::vector<std::string> ListFiles(const std::string& dir, const char* co
         }
     }
     CloseDirectory(pDir);
-    std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) {
-        return SDL_strcasecmp(a.c_str(), b.c_str()) < 0;
-    });
+    std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return SDL_strcasecmp(a.c_str(), b.c_str()) < 0; });
     return names;
 }
 

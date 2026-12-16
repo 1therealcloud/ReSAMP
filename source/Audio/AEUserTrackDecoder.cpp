@@ -9,9 +9,9 @@
 #include <dr_mp3.h>
 #define DR_WAV_IMPLEMENTATION
 #include <dr_wav.h>
+#include <tracy/Tracy.hpp>
 
 #include <stdio.h>
-#include <tracy/Tracy.hpp>
 
 // as CAEVorbisDecoder's: a shorter track doesn't initialise
 #define MIN_STREAM_LENGTH_MS 7000

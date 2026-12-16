@@ -1,6 +1,4 @@
 #include "netgame.h"
-#include "offline.h"
-#include "rakhook.h"
 
 #include "../Archive/ArchiveFiles.h"
 #include "../Audio/AEAmbienceTrackManager.h"
@@ -31,7 +29,6 @@
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
-#include "checkpoints.h"
 #include "../Scripts/Native/CarMod.h"
 #include "../Text/charset.h"
 #include "../Vehicles/Vehicle.h"
@@ -39,14 +36,17 @@
 #include "../app/keyboard.h"
 #include "../platform/platform.h"
 #include "actorpool.h"
+#include "checkpoints.h"
 #include "gangzonepool.h"
 #include "labelpool.h"
 #include "localplayer.h"
 #include "menupool.h"
 #include "netrpc.h"
 #include "objectpool.h"
+#include "offline.h"
 #include "pickuppool.h"
 #include "playerpool.h"
+#include "rakhook.h"
 #include "remoteplayer.h"
 #include "scriptrpc.h"
 #include "textdrawpool.h"
@@ -58,13 +58,13 @@
 #include <RakNetworkFactory.h>
 #include <SHA1.h>
 #include <SocketLayer.h>
+#include <tracy/Tracy.hpp>
 
 #include <algorithm>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CNetGame* pNetGame = nullptr;
 

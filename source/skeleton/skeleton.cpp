@@ -8,9 +8,9 @@
 #include "platform.h"
 
 #include <SDL3/SDL.h>
+#include <tracy/Tracy.hpp>
 
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 // the original's tables are bytes, each key code cut to its low byte: kept whole here and cut where read
 static const int32 KeysNormal[256] = {

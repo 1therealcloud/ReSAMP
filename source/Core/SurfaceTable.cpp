@@ -91,11 +91,11 @@ void SurfaceInfos_c::LoadSurfaceInfos()
         int32 createsWheelMud, createsWheelDust, createsWheelSand, createsWheelSpray;
         int32 createsPlants, createsObjects, canClimb;
 
-        sscanf(pLine, "%63s %31s %f %f %31s %31s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %31s", surfaceName, adhesionGroup, &typeGrip,
-               &wetMult, skidmarkType, frictionEffect, &isSoftLanding, &isSeeThrough, &isShootThrough, &isSand, &isWater, &isShallowWater, &isBeach, &isSteepSlope, &isGlass,
-               &isStairs, &isSkateable, &isPavement, &roughness, &flammability, &createsSparks, &cantSprintOn, &leavesFootsteps, &producesFootDust, &makesCarDirty, &makesCarClean,
-               &createsWheelGrass, &createsWheelGravel, &createsWheelMud, &createsWheelDust, &createsWheelSand, &createsWheelSpray, &createsPlants, &createsObjects, &canClimb,
-               bulletFx);
+        sscanf(pLine, "%63s %31s %f %f %31s %31s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %31s", surfaceName, adhesionGroup,
+               &typeGrip, &wetMult, skidmarkType, frictionEffect, &isSoftLanding, &isSeeThrough, &isShootThrough, &isSand, &isWater, &isShallowWater, &isBeach, &isSteepSlope,
+               &isGlass, &isStairs, &isSkateable, &isPavement, &roughness, &flammability, &createsSparks, &cantSprintOn, &leavesFootsteps, &producesFootDust, &makesCarDirty,
+               &makesCarClean, &createsWheelGrass, &createsWheelGravel, &createsWheelMud, &createsWheelDust, &createsWheelSand, &createsWheelSpray, &createsPlants, &createsObjects,
+               &canClimb, bulletFx);
 
         uint32 surfaceId = GetSurfaceIdFromName(surfaceName);
 

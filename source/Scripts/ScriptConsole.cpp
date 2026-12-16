@@ -1,13 +1,14 @@
 #include "ScriptConsole.h"
 
-#include "script.h"
-#include "commands.h"
 #include "../GUI/console.h"
-#include "Plugins/Cleo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../platform/platform.h"
+#include "Plugins/Cleo.h"
+#include "commands.h"
+#include "script.h"
 
 #include <SDL3/SDL.h>
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -109,8 +110,7 @@ static bool ParseNumber(const std::string& token, bool* pbFloat, int32* pInt, fl
 {
     const char* text = token.c_str();
     char* end;
-    if (token.find_first_of(".eE") != std::string::npos && token.find("0x") == std::string::npos &&
-        token.find("0X") == std::string::npos)
+    if (token.find_first_of(".eE") != std::string::npos && token.find("0x") == std::string::npos && token.find("0X") == std::string::npos)
     {
         *pFloat = strtof(text, &end);
         if (*end == 'f')
@@ -129,8 +129,8 @@ static bool ParseNumber(const std::string& token, bool* pbFloat, int32* pInt, fl
 // the game's, cleo's and sampfuncs' commands that take any number of arguments to a terminator
 static bool IsVariadic(int32 command)
 {
-    static const uint16 aVariadic[] = {COMMAND_START_NEW_SCRIPT, 0x0913, 0x0A92, 0x0A94, 0x0AA5, 0x0AA6, 0x0AA7, 0x0AA8, 0x0AB1, 0x0AB2,
-                                       0x0ACE, 0x0ACF, 0x0AD0, 0x0AD1, 0x0AD3, 0x0AD4, 0x0AD9, 0x0ADA, 0x0E6F};
+    static const uint16 aVariadic[] = {
+        COMMAND_START_NEW_SCRIPT, 0x0913, 0x0A92, 0x0A94, 0x0AA5, 0x0AA6, 0x0AA7, 0x0AA8, 0x0AB1, 0x0AB2, 0x0ACE, 0x0ACF, 0x0AD0, 0x0AD1, 0x0AD3, 0x0AD4, 0x0AD9, 0x0ADA, 0x0E6F};
     for (uint16 variadic : aVariadic)
     {
         if (command == variadic)
@@ -382,8 +382,8 @@ static void PrintThreads(CRunningScript* pList)
     CConsole::Print(" name       |   pointer   |   base ip   |     ip     |   is active");
     for (CRunningScript* pScript = pList; pScript; pScript = pScript->pNext)
     {
-        CConsole::Print(" %-8s       %p      %p     %p         %s", pScript->ScriptName, pScript,
-                        pScript->BaseAddressOfThisScript, pScript->PCPointer, pScript->bActive ? "true" : "false");
+        CConsole::Print(" %-8s       %p      %p     %p         %s", pScript->ScriptName, pScript, pScript->BaseAddressOfThisScript, pScript->PCPointer,
+                        pScript->bActive ? "true" : "false");
     }
 }
 

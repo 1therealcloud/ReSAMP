@@ -1,8 +1,7 @@
 #pragma once
 
-// cleo 4's opcodes (0A8C-0AEF) and its plugins' (IniFiles, FileSystemOperations, IntOperations), dispatched past sa's
-// own commands. Pointers are addresses in the scripts' memory (ScriptMemory.h); native libraries and calls into
-// them have no 64-bit form: their commands read their arguments and say once that they aren't supported
+// cleo 4's and its plugins' opcodes. pointers are script memory addresses (ScriptMemory.h), native library
+// opcodes aren't supported
 
 #include "../script.h"
 

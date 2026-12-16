@@ -1,4 +1,5 @@
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+
 #include <tracy/Tracy.hpp>
 
 inline void UpdateAtomicDNColours(rw::Atomic* pAtomic, rw::bool32 bForce)
@@ -28,8 +29,8 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"
-#include "../Renderer/GpuScene.h"
 #include "../Renderer/CustomRoadsignMgr.h"
+#include "../Renderer/GpuScene.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"

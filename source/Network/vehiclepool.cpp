@@ -22,9 +22,10 @@
 #include "playerpool.h"
 #include "remoteplayer.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <math.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 #define VEHICLE_RESPAWN_DELAY 15000
 #define VEHICLE_MARKER_RANGE 200.0f

@@ -6,6 +6,7 @@
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/handlingMgr.h"
+
 #include <tracy/Tracy.hpp>
 
 bool CCullZones::bMilitaryZonesDisabled;

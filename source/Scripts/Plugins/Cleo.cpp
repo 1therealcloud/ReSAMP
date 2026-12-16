@@ -1,5 +1,4 @@
-// cleo 4's opcodes (Cleo.h), ported from its CCustomOpcodeSystem. Its handles (files, searches, audio streams) were
-// pointers kept in script variables, here they're ids into tables
+// cleo 4's opcodes, from its CCustomOpcodeSystem. handles are table ids, not pointers
 #include "Cleo.h"
 
 #include "../../Audio/ScriptAudioStream.h"
@@ -27,14 +26,15 @@
 #include "../commands.h"
 
 #include <SDL3/SDL_stdinc.h>
+#include <stdint.h>
+#include <unordered_map>
+
 #include <ctype.h>
 #include <math.h>
 #include <memory>
-#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 #define NUM_CLEO_COMMANDS (0x8000 - CLEO_FIRST_COMMAND)
@@ -102,19 +102,19 @@ static bool IsVariableType(uint8 type)
 {
     switch (type)
     {
-    case ARGLIST_GLOBAL:
-    case ARGLIST_LOCAL:
-    case ARGLIST_GLOBAL_ARRAY:
-    case ARGLIST_LOCAL_ARRAY:
-    case ARGLIST_GLOBAL_TEXT_LABEL_VARIABLE:
-    case ARGLIST_LOCAL_TEXT_LABEL_VARIABLE:
-    case ARGLIST_GLOBAL_TEXT_LABEL_ARRAY:
-    case ARGLIST_LOCAL_TEXT_LABEL_ARRAY:
-    case ARGLIST_GLOBAL_TEXT_LABEL16_VARIABLE:
-    case ARGLIST_LOCAL_TEXT_LABEL16_VARIABLE:
-    case ARGLIST_GLOBAL_TEXT_LABEL16_ARRAY:
-    case ARGLIST_LOCAL_TEXT_LABEL16_ARRAY:
-        return true;
+        case ARGLIST_GLOBAL:
+        case ARGLIST_LOCAL:
+        case ARGLIST_GLOBAL_ARRAY:
+        case ARGLIST_LOCAL_ARRAY:
+        case ARGLIST_GLOBAL_TEXT_LABEL_VARIABLE:
+        case ARGLIST_LOCAL_TEXT_LABEL_VARIABLE:
+        case ARGLIST_GLOBAL_TEXT_LABEL_ARRAY:
+        case ARGLIST_LOCAL_TEXT_LABEL_ARRAY:
+        case ARGLIST_GLOBAL_TEXT_LABEL16_VARIABLE:
+        case ARGLIST_LOCAL_TEXT_LABEL16_VARIABLE:
+        case ARGLIST_GLOBAL_TEXT_LABEL16_ARRAY:
+        case ARGLIST_LOCAL_TEXT_LABEL16_ARRAY:
+            return true;
     }
     return false;
 }
@@ -210,8 +210,7 @@ char* CleoGetVariable(CRunningScript* pScript, size_t* pSize)
     uint8* pEnd;
     if (pVariable >= CTheScripts::ScriptSpace && pVariable < CTheScripts::ScriptSpace + SIZE_SCRIPT_SPACE)
         pEnd = CTheScripts::ScriptSpace + SIZE_SCRIPT_SPACE;
-    else if (pVariable >= (uint8*)CTheScripts::LocalVariablesForCurrentMission &&
-             pVariable < (uint8*)(CTheScripts::LocalVariablesForCurrentMission + NUM_MISSION_LOCAL_VARIABLES))
+    else if (pVariable >= (uint8*)CTheScripts::LocalVariablesForCurrentMission && pVariable < (uint8*)(CTheScripts::LocalVariablesForCurrentMission + NUM_MISSION_LOCAL_VARIABLES))
         pEnd = (uint8*)(CTheScripts::LocalVariablesForCurrentMission + NUM_MISSION_LOCAL_VARIABLES);
     else
         pEnd = (uint8*)(pScript->Locals + NUM_LOCAL_VARIABLES);
@@ -368,37 +367,37 @@ static int Format(CRunningScript* pScript, char* pOut, size_t size, const char* 
         const char* pText = buffer;
         switch (*iter)
         {
-        case 's':
-        {
-            const char* pString = CleoReadString(pScript);
-            pText = pString ? pString : "(null)";
-            break;
-        }
-        case 'c':
-            buffer[0] = (char)CleoReadInt(pScript);
-            buffer[1] = '\0';
-            break;
-        case 'p':
-        case 'P':
-            snprintf(buffer, sizeof(buffer), "%08X", (uint32)CleoReadInt(pScript));
-            break;
-        case 'a':
-        case 'A':
-        case 'e':
-        case 'E':
-        case 'f':
-        case 'F':
-        case 'g':
-        case 'G':
-            *pSpec++ = *iter;
-            *pSpec = '\0';
-            snprintf(buffer, sizeof(buffer), spec, (double)CleoReadFloat(pScript));
-            break;
-        default:
-            *pSpec++ = *iter;
-            *pSpec = '\0';
-            snprintf(buffer, sizeof(buffer), spec, CleoReadInt(pScript));
-            break;
+            case 's':
+            {
+                const char* pString = CleoReadString(pScript);
+                pText = pString ? pString : "(null)";
+                break;
+            }
+            case 'c':
+                buffer[0] = (char)CleoReadInt(pScript);
+                buffer[1] = '\0';
+                break;
+            case 'p':
+            case 'P':
+                snprintf(buffer, sizeof(buffer), "%08X", (uint32)CleoReadInt(pScript));
+                break;
+            case 'a':
+            case 'A':
+            case 'e':
+            case 'E':
+            case 'f':
+            case 'F':
+            case 'g':
+            case 'G':
+                *pSpec++ = *iter;
+                *pSpec = '\0';
+                snprintf(buffer, sizeof(buffer), spec, (double)CleoReadFloat(pScript));
+                break;
+            default:
+                *pSpec++ = *iter;
+                *pSpec = '\0';
+                snprintf(buffer, sizeof(buffer), spec, CleoReadInt(pScript));
+                break;
         }
         iter++;
         while (*pText)
@@ -1417,10 +1416,9 @@ static int32 CollectScanTargets(CRunningScript* pScript, void** ppTargets, int32
     return count;
 }
 
-#define SCAN_ARGS(p)                                                                                                   \
-    p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15], p[16], p[17], \
-        p[18], p[19], p[20], p[21], p[22], p[23], p[24], p[25], p[26], p[27], p[28], p[29], p[30], p[31], p[32], p[33], \
-        p[34]
+#define SCAN_ARGS(p)                                                                                                                                                               \
+    p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15], p[16], p[17], p[18], p[19], p[20], p[21], p[22], p[23], p[24], p[25],    \
+        p[26], p[27], p[28], p[29], p[30], p[31], p[32], p[33], p[34]
 
 // 0AD4=-1,%3d% = scan_string %1d% format %2d%  //IF and SET
 static int8 CmdScanString(CRunningScript* pScript)

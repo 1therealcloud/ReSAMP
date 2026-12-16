@@ -3,6 +3,7 @@
 #include "../Core/KeyGen.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "AnimManager.h"
+
 #include <tracy/Tracy.hpp>
 
 CAnimBlendHierarchy::CAnimBlendHierarchy() :

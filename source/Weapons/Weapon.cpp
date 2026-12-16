@@ -32,7 +32,6 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/netgame.h"
-#include "PedShots.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
@@ -54,14 +53,16 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../skeleton/skeleton.h"
 #include "BulletInfo.h"
+#include "PedShots.h"
 #include "ProjectileInfo.h"
 #include "ShotInfo.h"
 #include "WeaponEffects.h"
 #include "WeaponInfo.h"
 #include "explosion.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 bool CWeapon::ms_bTakePhoto;
 CColModel CWeapon::ms_PelletTestCol;
@@ -906,7 +907,6 @@ void CWeapon::AddGunshell(CEntity* pEntity, const CVector& posGunshell, const CV
     gunshellSpeed.x = dirGunshell.x * 20.0f * 0.05f;
     gunshellSpeed.y = dirGunshell.y * 20.0f * 0.05f;
     gunshellSpeed.z = 20.0f * CGeneral::GetRandomNumberInRange(0.02f, 0.08f);
-
 
     FxPrtMult_c fxMults(0.5f, 0.5f, 0.5f, 1.0f, fGunshellSize, 1.0f, 1.0f);
     if (m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_SPAS12_SHOTGUN)

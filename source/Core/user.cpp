@@ -12,8 +12,9 @@
 #include "player.h"
 #include "zones.h"
 
-#include <stddef.h>
 #include <tracy/Tracy.hpp>
+
+#include <stddef.h>
 
 CPlaceName CUserDisplay::PlaceName;
 CCurrentVehicle CUserDisplay::CurrentVehicle;

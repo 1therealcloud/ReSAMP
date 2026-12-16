@@ -60,7 +60,6 @@ private:
     static CCustomScript* Launch(CCustomScript* pScript, const char* pName, size_t start, bool bMission);
 
 public:
-
     // the file opcodes' folder (cleo's working directory): the game's at first. A relative path is under it
     static const char* ResolvePath(const char* pPath, char* pBuffer, size_t size);
     static void SetDirectory(const char* pPath);

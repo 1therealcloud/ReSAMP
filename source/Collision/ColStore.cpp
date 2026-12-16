@@ -5,7 +5,6 @@
 #include "../Core/FileLoader.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
-#include "../Scripts/script.h"
 #include "../Core/QuadTree.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -16,14 +15,16 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
+#include "../Scripts/script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "ColAccel.h"
 #include "ColModel.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <new>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 // strncasecmp under its old crt name (General.h has strcasecmp)
 #if defined(_MSC_VER)

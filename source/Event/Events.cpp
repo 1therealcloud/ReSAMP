@@ -17,8 +17,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/remoteplayer.h"
 #include "../Network/localplayer.h"
+#include "../Network/remoteplayer.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
@@ -443,8 +443,7 @@ bool CEventDamage::AffectsPed(CPed* pPed) const
         return false;
     if (m_eWeaponUsed == WEAPONTYPE_DROWNING && !pPed->m_nPedFlags.bDrownsInWater)
         return false;
-    if (pPed == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FireProof &&
-        (m_eWeaponUsed == WEAPONTYPE_MOLOTOV || m_eWeaponUsed == WEAPONTYPE_FLAMETHROWER))
+    if (pPed == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FireProof && (m_eWeaponUsed == WEAPONTYPE_MOLOTOV || m_eWeaponUsed == WEAPONTYPE_FLAMETHROWER))
         return false;
     if (pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer && GetSourceEntity() != FindPlayerPed() && m_eWeaponUsed != WEAPONTYPE_DROWNING && m_eWeaponUsed != WEAPONTYPE_EXPLOSION &&
         pPed->m_nHealth > 0.0f)

@@ -5,6 +5,7 @@
 #include <string.h>
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
+
 #include <tracy/Tracy.hpp>
 
 CAudioSphere CAudioZones::m_aSpheres[3];

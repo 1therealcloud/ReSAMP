@@ -46,6 +46,7 @@
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
+
 #include <tracy/Tracy.hpp>
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;

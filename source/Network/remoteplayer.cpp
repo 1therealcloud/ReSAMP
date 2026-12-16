@@ -36,9 +36,10 @@
 #include "playerpool.h"
 #include "vehiclepool.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <math.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 #define FIRST_WEAPON_SKILL_STAT 69
 #define NUM_WEAPON_SKILL_STATS 11

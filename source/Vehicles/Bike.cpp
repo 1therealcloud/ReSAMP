@@ -280,7 +280,6 @@ void CBike::SetModelIndex(uint32 index)
 
 void CBike::SetupModelNodes()
 {
-
     for (int32 i = 0; i < MAX_BIKE_NODES; i++)
         m_aBikeNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((rw::Clump*)m_pRwObject, m_aBikeNodes);
@@ -898,8 +897,7 @@ void CBike::ProcessControl()
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
                 if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
-                    m_nNoOfStaticFrames =
-                        PHYSICAL_MAX_STATIC_FRAMES + 1; // capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
+                    m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES + 1; // capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
 
                 bSkipPhysics = true;
 
@@ -1728,7 +1726,6 @@ void CBike::ProcessControl()
 
 bool CBike::ProcessAI(uint32& nProcContFlags)
 {
-
     switch (GetStatus())
     {
         case STATUS_PLAYER:

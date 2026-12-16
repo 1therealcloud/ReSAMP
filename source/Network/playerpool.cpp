@@ -5,6 +5,7 @@
 #include "localplayer.h"
 #include "netgame.h"
 #include "remoteplayer.h"
+
 #include <tracy/Tracy.hpp>
 
 // sa-mp's 1000 entry default table is these 100 colours ten times over

@@ -9,9 +9,10 @@
 #include "AEMP3BankLoader.h"
 #include "AESoundManager.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <string.h>
 #include <vector>
-#include <tracy/Tracy.hpp>
 
 // mod loader: how long ReloadModBanks waits for the bank reads on their way, in ms
 static constexpr int32 MOD_BANK_FLUSH_TIMEOUT = 5000;

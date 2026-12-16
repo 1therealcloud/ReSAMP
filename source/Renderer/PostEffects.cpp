@@ -30,6 +30,7 @@
 #include "../jpeg/jpeg.h"
 #include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
+#include "RenderZone.h"
 #include "Sprite.h"
 #include "clouds.h"
 #include "color.h"
@@ -37,12 +38,12 @@
 #include "weather.h"
 #include "zonecull.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <tracy/Tracy.hpp>
-#include "RenderZone.h"
 
 // the globals set at startup (their static initialisers)
 float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;

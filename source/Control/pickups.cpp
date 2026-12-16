@@ -47,9 +47,10 @@
 #include "gamelogic.h"
 #include "garages.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 typedef struct
 {

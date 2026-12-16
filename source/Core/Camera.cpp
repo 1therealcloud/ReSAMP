@@ -1,5 +1,4 @@
 #include "Camera.h"
-#include "../Scripts/script.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Clothes/clothes.h"
@@ -31,6 +30,7 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
+#include "../Scripts/script.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
@@ -72,14 +72,15 @@
 #include "../Maths/Rect.h"
 #include "../Network/localplayer.h"
 #include "../Renderer/HierarchyIds.h"
+#include "../Renderer/RenderZone.h"
 #include "../skeleton/skeleton.h"
 #include "Globals.h"
 #include "ModelIds.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <math.h>
 #include <stdio.h>
-#include <tracy/Tracy.hpp>
-#include "../Renderer/RenderZone.h"
 
 extern uint8 gCurCamColVars;
 extern float gCurDistForCam;
@@ -1376,7 +1377,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
             if (fDiff < 0.0f)
                 fDiff += TWOPI;
             float fDiff2 = TWOPI - fDiff;
-    
+
             // the script's step a frame at 25 fps, a frame being 2.0 of time step
             float fStep = CTheScripts::fCameraHeadingStepWhenPlayerIsAttached * CTimer::GetTimeStep() * 0.5f;
             if (fDiff < fStep || fDiff2 < fStep)
@@ -2843,9 +2844,7 @@ void CCamera::ProcessWideScreenOn()
     }
 }
 
-void CCamera::RenderMotionBlur()
-{
-}
+void CCamera::RenderMotionBlur() {}
 
 void CCamera::Restore()
 {
@@ -3566,7 +3565,8 @@ void CCamera::TakeControlNoEntity(const CVector& TargetCoors, int16 CamSwitchSty
     }
 }
 
-void CCamera::TakeControlAttachToEntity(CEntity* NewTarget, CEntity* AttachEntity, CVector& vecOffset, CVector& vecLookAt, float fTilt, int16 CamSwitchStyle, int WhoIsTakingControl)
+void CCamera::TakeControlAttachToEntity(CEntity* NewTarget, CEntity* AttachEntity, CVector& vecOffset, CVector& vecLookAt, float fTilt, int16 CamSwitchStyle,
+                                        int WhoIsTakingControl)
 {
     if (WhoIsTakingControl == OBBE_CAM_CONTROL && WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL)
         return;
@@ -3642,8 +3642,8 @@ void CCam::Process_AttachedCam()
         if (fWaterColourMag > BOAT_UNDERWATER_CAM_COLORMAG_LIMIT)
         {
             fWaterColourMag = BOAT_UNDERWATER_CAM_COLORMAG_LIMIT / fWaterColourMag;
-            TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed() * fWaterColourMag, CTimeCycle::GetWaterGreen() * fWaterColourMag,
-                                    CTimeCycle::GetWaterBlue() * fWaterColourMag, BOAT_UNDERWATER_CAM_BLUR, 2);
+            TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed() * fWaterColourMag, CTimeCycle::GetWaterGreen() * fWaterColourMag, CTimeCycle::GetWaterBlue() * fWaterColourMag,
+                                    BOAT_UNDERWATER_CAM_BLUR, 2);
         }
         else
             TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed(), CTimeCycle::GetWaterGreen(), CTimeCycle::GetWaterBlue(), BOAT_UNDERWATER_CAM_BLUR, 2);
@@ -8711,7 +8711,7 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     if (pVehicle->pDriver != FindPlayerPed())
         bFixAlphaAngle = false;
     else if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER || ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM ||
-        ModelIndex == MODEL_HYDRA || ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR)
+             ModelIndex == MODEL_HYDRA || ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR)
         StickAlphaOffset = 0.0f;
     else if (ModelIndex == MODEL_RCTIGER || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && (pVehicle->hFlagsLocal & HF_HYDRAULICS_INSTALLED))
     {
@@ -11226,7 +11226,6 @@ void CCamera::SetZoomValueCamStringScript(int16 ZoomVal)
 
     m_bUseScriptZoomValueCar = true;
 }
-
 
 void CCamera::AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake)
 {

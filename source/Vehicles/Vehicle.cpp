@@ -78,8 +78,9 @@
 #include "WaterLevel.h"
 #include "train.h"
 
-#include <new>
 #include <tracy/Tracy.hpp>
+
+#include <new>
 
 static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;

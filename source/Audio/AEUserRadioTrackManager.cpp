@@ -12,8 +12,8 @@
 #include <shlobj.h>
 #endif
 #include "../Core/Camera.h"
-#include "../app/app.h"
 #include "../RwStuff/MemoryMgr.h"
+#include "../app/app.h"
 #include "../platform/platform.h"
 #include "AEAudioUtility.h"
 #include "AEDataStream.h"
@@ -44,6 +44,7 @@ tUserTrackFileType audioFileTypes[4] = {
 // windows.h's GetCurrentDirectory macro would turn CFileMgr::GetCurrentDirectory into GetCurrentDirectoryA
 #undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
+
 #include <tracy/Tracy.hpp>
 
 // a file in the user files folder: other threads use these, so no changing dir

@@ -1,10 +1,6 @@
-// sampfuncs 5.7.1's opcodes (0AF6-0C92, 1337) on our sa-mp client, after its 0.3.DL build. Its callbacks (chat and
-// console commands, raknet hooks, timers, global functions) run the script from their label until the return
-// command, there and then, the script's place and condition kept around them. What hands out samp's or the
-// game's own memory (base addresses, pools, info structs, rakclient) has nothing to give here: those read
-// their arguments, store 0 and say once that they aren't supported
-#include "Cleo.h"
-
+// sampfuncs 5.7.1's opcodes on our sa-mp client, after its 0.3.DL build.
+// callbacks run the script from their label until the return command
+// opcodes handing out samp's or game memory store 0 and say once they aren't supported
 #include "../../Animation/PedAnims.h"
 #include "../../Collision/ColPoint.h"
 #include "../../Core/Camera.h"
@@ -28,8 +24,8 @@
 #include "../../Network/netgame.h"
 #include "../../Network/objectpool.h"
 #include "../../Network/pickuppool.h"
-#include "../../Network/rakhook.h"
 #include "../../Network/playerpool.h"
+#include "../../Network/rakhook.h"
 #include "../../Network/remoteplayer.h"
 #include "../../Network/rpcids.h"
 #include "../../Network/synchronization.h"
@@ -46,34 +42,37 @@
 #include "../CustomScript.h"
 #include "../ScriptMemory.h"
 #include "../commands.h"
+#include "Cleo.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
-#include <StringCompressor.h>
 #include <SDL3/SDL_clipboard.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
-#include <algorithm>
+#include <StringCompressor.h>
 #include <atomic>
+
+#include <algorithm>
 #ifdef _WIN32
 // curl.h skips winsock2 under the project's _WINSOCKAPI_
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #endif
 #include <curl/curl.h>
+#include <deque>
 #include <filesystem>
 #include <thread>
+#include <unordered_map>
+
 #include <ctype.h>
-#include <deque>
-#include <math.h>
 #include <map>
+#include <math.h>
 #include <memory>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 // sampfuncs' cleo library version (0C92), 5.7.1
@@ -289,15 +288,14 @@ static int32 GetPlayerId(CPed* pPed)
     return id == 0xffff ? -1 : id;
 }
 
-static void SendRpc(int32 id, RakNet::BitStream* pBitStream, PacketPriority priority = HIGH_PRIORITY,
-                    PacketReliability reliability = RELIABLE_ORDERED, char channel = 0, bool bShiftTimestamp = false)
+static void SendRpc(int32 id, RakNet::BitStream* pBitStream, PacketPriority priority = HIGH_PRIORITY, PacketReliability reliability = RELIABLE_ORDERED, char channel = 0,
+                    bool bShiftTimestamp = false)
 {
     if (RakClientInterface* pRak = GetRakClient())
         pRak->RPC(&id, pBitStream, priority, reliability, channel, bShiftTimestamp);
 }
 
-static void SendPacket(RakNet::BitStream* pBitStream, PacketPriority priority = HIGH_PRIORITY,
-                       PacketReliability reliability = UNRELIABLE_SEQUENCED, char channel = 1)
+static void SendPacket(RakNet::BitStream* pBitStream, PacketPriority priority = HIGH_PRIORITY, PacketReliability reliability = UNRELIABLE_SEQUENCED, char channel = 1)
 {
     if (RakClientInterface* pRak = GetRakClient())
         pRak->Send(pBitStream, priority, reliability, channel);
@@ -449,7 +447,6 @@ static std::string Lower(const char* pText)
         c = (char)tolower((uint8)c);
     return out;
 }
-
 
 // samp
 
@@ -629,16 +626,16 @@ static int32 ToSfGameState(int32 state)
 {
     switch (state)
     {
-    case GAMESTATE_WAIT_CONNECT:
-        return 1;
-    case GAMESTATE_AWAIT_JOIN:
-        return 2;
-    case GAMESTATE_CONNECTED:
-        return 3;
-    case GAMESTATE_RESTARTING:
-        return 4;
-    case GAMESTATE_CONNECTING:
-        return 5;
+        case GAMESTATE_WAIT_CONNECT:
+            return 1;
+        case GAMESTATE_AWAIT_JOIN:
+            return 2;
+        case GAMESTATE_CONNECTED:
+            return 3;
+        case GAMESTATE_RESTARTING:
+            return 4;
+        case GAMESTATE_CONNECTING:
+            return 5;
     }
     return 0;
 }
@@ -647,16 +644,16 @@ static int32 FromSfGameState(int32 state)
 {
     switch (state)
     {
-    case 1:
-        return GAMESTATE_WAIT_CONNECT;
-    case 2:
-        return GAMESTATE_AWAIT_JOIN;
-    case 3:
-        return GAMESTATE_CONNECTED;
-    case 4:
-        return GAMESTATE_RESTARTING;
-    case 5:
-        return GAMESTATE_CONNECTING;
+        case 1:
+            return GAMESTATE_WAIT_CONNECT;
+        case 2:
+            return GAMESTATE_AWAIT_JOIN;
+        case 3:
+            return GAMESTATE_CONNECTED;
+        case 4:
+            return GAMESTATE_RESTARTING;
+        case 5:
+            return GAMESTATE_CONNECTING;
     }
     return GAMESTATE_NONE;
 }
@@ -1090,26 +1087,26 @@ static int8 StorePlayerData(CRunningScript* pScript, int32 which)
         size_t size = 0;
         switch (which)
         {
-        case 0:
-            pData = &pRemote->m_ofSync;
-            size = sizeof(ONFOOT_SYNC_DATA);
-            break;
-        case 1:
-            pData = &pRemote->m_icSync;
-            size = sizeof(INCAR_SYNC_DATA);
-            break;
-        case 2:
-            pData = &pRemote->m_psSync;
-            size = sizeof(PASSENGER_SYNC_DATA);
-            break;
-        case 3:
-            pData = &pRemote->m_trSync;
-            size = sizeof(TRAILER_SYNC_DATA);
-            break;
-        case 4:
-            pData = &pRemote->m_aimSync;
-            size = sizeof(AIM_SYNC_DATA);
-            break;
+            case 0:
+                pData = &pRemote->m_ofSync;
+                size = sizeof(ONFOOT_SYNC_DATA);
+                break;
+            case 1:
+                pData = &pRemote->m_icSync;
+                size = sizeof(INCAR_SYNC_DATA);
+                break;
+            case 2:
+                pData = &pRemote->m_psSync;
+                size = sizeof(PASSENGER_SYNC_DATA);
+                break;
+            case 3:
+                pData = &pRemote->m_trSync;
+                size = sizeof(TRAILER_SYNC_DATA);
+                break;
+            case 4:
+                pData = &pRemote->m_aimSync;
+                size = sizeof(AIM_SYNC_DATA);
+                break;
         }
         size_t available;
         if (uint8* pDest = ScriptMemoryGet(address, size, &available, true))
@@ -1508,8 +1505,7 @@ static int8 CmdShowDialog(CRunningScript* pScript)
     std::string button2 = ReadString(pScript);
     int32 style = CleoReadInt(pScript);
     if (pDialog)
-        pDialog->Show(id, style, ToUtf8(caption.c_str()).c_str(), ToUtf8(text.c_str()).c_str(), ToUtf8(button1.c_str()).c_str(),
-                      ToUtf8(button2.c_str()).c_str(), false);
+        pDialog->Show(id, style, ToUtf8(caption.c_str()).c_str(), ToUtf8(text.c_str()).c_str(), ToUtf8(button1.c_str()).c_str(), ToUtf8(button2.c_str()).c_str(), false);
     return 0;
 }
 
@@ -1529,8 +1525,7 @@ static int8 CmdHasDialogResponded(CRunningScript* pScript)
 
 static bool IsListDialog()
 {
-    return pDialog && pDialog->m_pList && (pDialog->m_nType == DIALOG_STYLE_LIST || pDialog->m_nType == DIALOG_STYLE_TABLIST ||
-                                           pDialog->m_nType == DIALOG_STYLE_TABLIST_HEADERS);
+    return pDialog && pDialog->m_pList && (pDialog->m_nType == DIALOG_STYLE_LIST || pDialog->m_nType == DIALOG_STYLE_TABLIST || pDialog->m_nType == DIALOG_STYLE_TABLIST_HEADERS);
 }
 
 static bool IsInputDialog()
@@ -1874,8 +1869,7 @@ static int8 CmdHexToArgb(CRunningScript* pScript)
 static int8 CmdArgbToHex(CRunningScript* pScript)
 {
     pScript->CollectParameters(4);
-    uint32 color = ((uint32)(uint8)ScriptParams[0] << 24) | ((uint32)(uint8)ScriptParams[1] << 16) |
-                   ((uint32)(uint8)ScriptParams[2] << 8) | (uint8)ScriptParams[3];
+    uint32 color = ((uint32)(uint8)ScriptParams[0] << 24) | ((uint32)(uint8)ScriptParams[1] << 16) | ((uint32)(uint8)ScriptParams[2] << 8) | (uint8)ScriptParams[3];
     CleoWriteInt(pScript, (int32)color);
     return 0;
 }
@@ -2214,7 +2208,6 @@ static const tNetName s_aPacketNames[] = {
     {206, "BULLET_SYNC"},
 };
 
-
 // 3d texts
 
 static CLabelPool* GetLabelPool()
@@ -2268,8 +2261,7 @@ static bool CreateLabel(int32 id, const tLabelArgs& args)
     CLabelPool* pPool = GetLabelPool();
     if (!pPool || id < 0 || id >= SAMP_MAX_LABELS)
         return false;
-    pPool->New((uint16)id, ToUtf8(args.text.c_str()).c_str(), ArgbToRgba(args.color), args.pos, args.distance, !args.bIgnoreWalls,
-               (uint16)args.player, (uint16)args.vehicle);
+    pPool->New((uint16)id, ToUtf8(args.text.c_str()).c_str(), ArgbToRgba(args.color), args.pos, args.distance, !args.bIgnoreWalls, (uint16)args.player, (uint16)args.vehicle);
     return pPool->GetSlotState((uint16)id);
 }
 
@@ -2360,8 +2352,8 @@ static int8 CmdSetLabelText(CRunningScript* pScript)
     if (pLabel)
     {
         TEXT_LABELS copy = *pLabel;
-        pPool->New((uint16)id, ToUtf8(text.c_str()).c_str(), ArgbToRgba(copy.color), copy.pos, copy.drawDistance, copy.useLineOfSight,
-                   copy.attachedToPlayerID, copy.attachedToVehicleID);
+        pPool->New((uint16)id, ToUtf8(text.c_str()).c_str(), ArgbToRgba(copy.color), copy.pos, copy.drawDistance, copy.useLineOfSight, copy.attachedToPlayerID,
+                   copy.attachedToVehicleID);
     }
     CleoSetCondResult(pScript, pLabel != NULL);
     return 0;
@@ -2380,8 +2372,8 @@ static void GetTextDrawTransmit(const CTextDraw* pTextDraw, TextDrawTransmit* pI
 {
     const TextDrawData& format = pTextDraw->data.format;
     memset(pInfo, 0, sizeof(*pInfo));
-    pInfo->flags = (format.box ? TD_FLAG_BOX : 0) | (format.alignLeft ? TD_FLAG_LEFT : 0) | (format.alignRight ? TD_FLAG_RIGHT : 0) |
-                   (format.centered ? TD_FLAG_CENTER : 0) | (format.proportional ? TD_FLAG_PROPORTIONAL : 0);
+    pInfo->flags = (format.box ? TD_FLAG_BOX : 0) | (format.alignLeft ? TD_FLAG_LEFT : 0) | (format.alignRight ? TD_FLAG_RIGHT : 0) | (format.centered ? TD_FLAG_CENTER : 0) |
+                   (format.proportional ? TD_FLAG_PROPORTIONAL : 0);
     pInfo->letterWidth = format.letterWidth;
     pInfo->letterHeight = format.letterHeight;
     pInfo->letterColor = format.letterColor;
@@ -2975,8 +2967,7 @@ static int8 CmdProcessLineOfSight(CRunningScript* pScript)
     uint32 colPoint = (uint32)CleoReadInt(pScript);
     CColPoint point;
     CEntity* pEntity = NULL;
-    bool bResult = CWorld::ProcessLineOfSight(start, end, point, pEntity, abFlags[0], abFlags[1], abFlags[2], abFlags[3], abFlags[4],
-                                              abFlags[5], abFlags[6], false);
+    bool bResult = CWorld::ProcessLineOfSight(start, end, point, pEntity, abFlags[0], abFlags[1], abFlags[2], abFlags[3], abFlags[4], abFlags[5], abFlags[6], false);
     if (bResult && colPoint)
     {
         if (uint8* pDest = ScriptMemoryGet(colPoint, SDL_min(sizeof(point), (size_t)0x2C), NULL, true))
@@ -3525,7 +3516,8 @@ static int8 CmdItoa(CRunningScript* pScript)
             uint32 digit = number % radix;
             digits[count++] = (char)(digit < 10 ? '0' + digit : 'a' + digit - 10);
             number /= radix;
-        } while (number);
+        }
+        while (number);
         int32 length = 0;
         if (bNegative)
             buffer[length++] = '-';
@@ -3842,7 +3834,6 @@ static int8 CmdIsConsoleCommandRegistered(CRunningScript* pScript)
     CleoSetCondResult(pScript, CConsole::HasCommand(ToUtf8(ReadString(pScript).c_str()).c_str()));
     return 0;
 }
-
 
 // raknet: a bitstream is a handle, an address of its own in the scripts' memory
 
@@ -4374,8 +4365,8 @@ static const char* FindNetName(const tNetName* pNames, size_t count, int32 id)
 static int8 CmdGetNetName(CRunningScript* pScript)
 {
     int32 id = CleoReadInt(pScript);
-    const char* pName = CRunningScript::LastCommand == 0x0BF8 ? FindNetName(s_aRpcNames, SDL_arraysize(s_aRpcNames), id)
-                                                              : FindNetName(s_aPacketNames, SDL_arraysize(s_aPacketNames), id);
+    const char* pName =
+        CRunningScript::LastCommand == 0x0BF8 ? FindNetName(s_aRpcNames, SDL_arraysize(s_aRpcNames), id) : FindNetName(s_aPacketNames, SDL_arraysize(s_aPacketNames), id);
     WriteAny(pScript, pName ? (int32)StringPointer(pName) : 0, pName ? pName : "");
     CleoSetCondResult(pScript, pName != NULL);
     return 0;
@@ -5963,7 +5954,7 @@ static void Render(bool bDraw)
                 case DRAW_END:
                     if (bPrimitive)
                     {
-                        static const rw::PrimitiveType aTypes[7] = {rw::PRIMTYPENONE,  rw::PRIMTYPEPOINTLIST, rw::PRIMTYPELINELIST, rw::PRIMTYPEPOLYLINE,
+                        static const rw::PrimitiveType aTypes[7] = {rw::PRIMTYPENONE,    rw::PRIMTYPEPOINTLIST, rw::PRIMTYPELINELIST, rw::PRIMTYPEPOLYLINE,
                                                                     rw::PRIMTYPETRILIST, rw::PRIMTYPETRISTRIP,  rw::PRIMTYPETRIFAN};
                         DrawVertices(aTypes[primitiveType], vertices.data(), (int32)vertices.size(), pPrimitiveRaster);
                     }
@@ -6395,7 +6386,8 @@ void SampFuncsProcess()
     ProcessTimers();
 }
 
-template <typename T> static void EraseScript(std::map<std::string, T>& items, CRunningScript* pScript)
+template <typename T>
+static void EraseScript(std::map<std::string, T>& items, CRunningScript* pScript)
 {
     for (auto it = items.begin(); it != items.end();)
     {

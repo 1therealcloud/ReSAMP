@@ -42,6 +42,7 @@
 #include "pickups.h"
 #include "restart.h"
 #include "shopping.h"
+
 #include <tracy/Tracy.hpp>
 
 uint8 CGameLogic::GameState;

@@ -19,9 +19,9 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/localplayer.h"
 #include "../Network/netgame.h"
 #include "../Network/remoteplayer.h"
-#include "../Network/localplayer.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
@@ -55,8 +55,9 @@
 #include "player.h"
 #include "references.h"
 
-#include <stdio.h>
 #include <tracy/Tracy.hpp>
+
+#include <stdio.h>
 
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
@@ -3270,4 +3271,3 @@ CEntity* CWorld::FindNearestObjectOfType(int32 ModelIndex, const CVector& Coors,
 
     return pResult;
 }
-

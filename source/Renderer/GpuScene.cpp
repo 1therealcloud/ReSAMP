@@ -6,12 +6,12 @@
 #include "../Core/ModelIndices.h"
 #include "../Core/Physical.h"
 #include "../Core/Renderer.h"
+#include "../GUI/cmdprocs.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/ObjectMaterial.h"
-#include "../GUI/cmdprocs.h"
 #include "../Objects/Object.h"
+#include "../Objects/ObjectMaterial.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../RwStuff/lights.h"
 #include "Draw.h"
@@ -20,8 +20,9 @@
 #include "occlusion.h"
 #include "pointlights.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 #ifdef RW_VULKAN
 extern int32 NumExtraDirLightsInWorld;
@@ -326,7 +327,8 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     else if (!bNew)
     {
         const CObject* pObj = (const CObject*)pEntity;
-        bCheck = pObj->m_fScale != 1.0f || pObj->m_nObjectFlags.bScaled || (s_nFrame + (uint32)slot) % GPU_SCENE_OBJECT_CHECK_FRAMES == 0 || !IsMatrixAtRows(pEntity->GetMatrix(), pSlot->rows);
+        bCheck = pObj->m_fScale != 1.0f || pObj->m_nObjectFlags.bScaled || (s_nFrame + (uint32)slot) % GPU_SCENE_OBJECT_CHECK_FRAMES == 0 ||
+                 !IsMatrixAtRows(pEntity->GetMatrix(), pSlot->rows);
     }
     if (bCheck)
     {

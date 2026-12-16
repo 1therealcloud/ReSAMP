@@ -1004,7 +1004,6 @@ bool CMenuManager::CheckRedefineControlInput()
                 {
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
 
-
                     CanBeDefined = false;
                     m_DeleteAllNextDefine = true;
                     m_DeleteAllBoundControls = false;
@@ -1808,7 +1807,6 @@ void CMenuManager::UserInput()
         if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENUOPT_NONE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE &&
             !IsOptionSkipped(OptionLoop))
         {
-
             if (MousePosY > ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) &&
                 MousePosY < ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + MENU_OPTION_HOVER_HEIGHT))
             {

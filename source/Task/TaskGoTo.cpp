@@ -1279,19 +1279,12 @@ CTask* CTaskComplexGotoDoorAndOpen::ControlSubTask(CPed* pPed)
 
 const int CTaskComplexGoToPointAndStandStillTimed::ms_iTime = 20000;
 
-CTaskComplexGoToPointAndStandStillTimed::CTaskComplexGoToPointAndStandStillTimed(const int iMoveState,
-                                                                                 const CVector& vTarget,
-                                                                                 const float fTargetRadius,
-                                                                                 const float fSlowDownDistance,
-                                                                                 const int iTime)
-    : CTaskComplexGoToPointAndStandStill(iMoveState, vTarget, fTargetRadius, fSlowDownDistance, false, false),
-      m_iTime(iTime)
-{
-}
+CTaskComplexGoToPointAndStandStillTimed::CTaskComplexGoToPointAndStandStillTimed(const int iMoveState, const CVector& vTarget, const float fTargetRadius,
+                                                                                 const float fSlowDownDistance, const int iTime) :
+    CTaskComplexGoToPointAndStandStill(iMoveState, vTarget, fTargetRadius, fSlowDownDistance, false, false), m_iTime(iTime)
+{}
 
-CTaskComplexGoToPointAndStandStillTimed::~CTaskComplexGoToPointAndStandStillTimed()
-{
-}
+CTaskComplexGoToPointAndStandStillTimed::~CTaskComplexGoToPointAndStandStillTimed() {}
 
 bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
@@ -1310,8 +1303,7 @@ CTask* CTaskComplexGoToPointAndStandStillTimed::CreateFirstSubTask(CPed* pPed)
 
 CTask* CTaskComplexGoToPointAndStandStillTimed::ControlSubTask(CPed* pPed)
 {
-    if (m_timer.IsOutOfTime() && m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL &&
-        CPedPlacement::FindZCoorForPed(&m_vTarget))
+    if (m_timer.IsOutOfTime() && m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL && CPedPlacement::FindZCoorForPed(&m_vTarget))
         pPed->SetPosition(m_vTarget);
     return CTaskComplexGoToPointAndStandStill::ControlSubTask(pPed);
 }
@@ -1322,12 +1314,8 @@ void CTaskComplexGoToPointAndStandStillTimed::StopTimer(const CEvent* pEvent)
         m_timer.Stop();
 }
 
-CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity* pEntity,
-                                                                         const float fHeadingChangeRateFrac,
-                                                                         const float fHeadingTolerance)
-    : CTaskComplex(),
-      m_pEntity(pEntity),
-      m_bFacingEntity(true)
+CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity* pEntity, const float fHeadingChangeRateFrac, const float fHeadingTolerance) :
+    CTaskComplex(), m_pEntity(pEntity), m_bFacingEntity(true)
 {
     if (m_pEntity)
         REGREF(m_pEntity, &m_pEntity);
@@ -1335,13 +1323,8 @@ CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity
     m_fHeadingTolerance = fHeadingTolerance;
 }
 
-CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(const CVector& vTarget,
-                                                                         const float fHeadingChangeRateFrac,
-                                                                         const float fHeadingTolerance)
-    : CTaskComplex(),
-      m_pEntity(NULL),
-      m_bFacingEntity(false),
-      m_vTarget(vTarget)
+CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(const CVector& vTarget, const float fHeadingChangeRateFrac, const float fHeadingTolerance) :
+    CTaskComplex(), m_pEntity(NULL), m_bFacingEntity(false), m_vTarget(vTarget)
 {
     m_fHeadingChangeRateFrac = fHeadingChangeRateFrac;
     m_fHeadingTolerance = fHeadingTolerance;
@@ -1373,14 +1356,12 @@ CTask* CTaskComplexTurnToFaceEntityOrCoord::ControlSubTask(CPed* pPed)
         if (m_pEntity)
         {
             const float fTargetHeading = ComputeTargetHeading(pPed);
-            ((CTaskSimpleAchieveHeading *)m_pSubTask)
-                ->SetHeading(fTargetHeading, m_fHeadingChangeRateFrac, m_fHeadingTolerance, false);
+            ((CTaskSimpleAchieveHeading*)m_pSubTask)->SetHeading(fTargetHeading, m_fHeadingChangeRateFrac, m_fHeadingTolerance, false);
         }
         else
         {
             // the entity is gone: stop turning
-            ((CTaskSimpleAchieveHeading *)m_pSubTask)
-                ->SetHeading(pPed->GetCurrentHeading(), m_fHeadingChangeRateFrac, m_fHeadingTolerance, false);
+            ((CTaskSimpleAchieveHeading*)m_pSubTask)->SetHeading(pPed->GetCurrentHeading(), m_fHeadingChangeRateFrac, m_fHeadingTolerance, false);
         }
     }
     return m_pSubTask;
@@ -1401,13 +1382,8 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed* pPed) cons
     return fTargetHeading;
 }
 
-CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector& vPos, const float fHeading, const float fSpeed)
-    : CTaskSimpleRunNamedAnim(),
-      m_vPos(vPos),
-      m_fHeading(fHeading),
-      m_fSpeed(fSpeed),
-      m_bRunningAnim(false),
-      m_bFirstTime(true)
+CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector& vPos, const float fHeading, const float fSpeed) :
+    CTaskSimpleRunNamedAnim(), m_vPos(vPos), m_fHeading(fHeading), m_fSpeed(fSpeed), m_bRunningAnim(false), m_bFirstTime(true)
 {
     m_iTimer = -1;
 }
@@ -1416,23 +1392,13 @@ const float CTaskSimpleSlideToCoord::ms_fPosAccuracy = 0.05f;
 
 const float CTaskSimpleSlideToCoord::ms_fHeadingAccuracy = 0.1f;
 
-CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector& vPos, const float fHeading, const float fSpeed,
-                                                 const char* pAnimName, const char* pAnimGroupName, const int32 flags,
-                                                 const float fBlendDelta, const bool bRunInSequence, const int iTime)
-    : CTaskSimpleRunNamedAnim(pAnimName, pAnimGroupName, flags, fBlendDelta, iTime, false, bRunInSequence, false,
-                              false),
-      m_vPos(vPos),
-      m_fHeading(fHeading),
-      m_fSpeed(fSpeed),
-      m_bRunningAnim(true),
-      m_bFirstTime(true),
-      m_iTimer(-1)
-{
-}
+CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector& vPos, const float fHeading, const float fSpeed, const char* pAnimName, const char* pAnimGroupName,
+                                                 const int32 flags, const float fBlendDelta, const bool bRunInSequence, const int iTime) :
+    CTaskSimpleRunNamedAnim(pAnimName, pAnimGroupName, flags, fBlendDelta, iTime, false, bRunInSequence, false, false), m_vPos(vPos), m_fHeading(fHeading), m_fSpeed(fSpeed),
+    m_bRunningAnim(true), m_bFirstTime(true), m_iTimer(-1)
+{}
 
-CTaskSimpleSlideToCoord::~CTaskSimpleSlideToCoord()
-{
-}
+CTaskSimpleSlideToCoord::~CTaskSimpleSlideToCoord() {}
 
 bool CTaskSimpleSlideToCoord::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {

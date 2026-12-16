@@ -16,9 +16,9 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/gangzonepool.h"
 #include "../Network/netgame.h"
 #include "../Network/playerpool.h"
-#include "../Network/gangzonepool.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -29,17 +29,18 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
+#include "../Scripts/script.h"
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
-#include "../Scripts/script.h"
 #include "Frontend.h"
 #include "hud.h"
 #include "hud_colour.h"
 
-#include <stdio.h>
 #include <tracy/Tracy.hpp>
+
+#include <stdio.h>
 
 uint16 CRadar::MapLegendCounter;
 // slots in the txd store
@@ -1879,13 +1880,12 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
     CVector WorldPosition;
 
     // a zoomed in script radar draws every entity blip as an arrow in the shape pass
-    bool bZoomedBlip = CTheScripts::RadarZoomValue && !FindPlayerVehicle() && ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_OBJECT &&
-                       ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_PICKUP;
+    bool bZoomedBlip =
+        CTheScripts::RadarZoomValue && !FindPlayerVehicle() && ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_OBJECT && ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_PICKUP;
 
     // optimisation: a blip draws in only one of DrawBlips' two passes (a sprite or a shape), so the other pass skips
     // it before any lookup; the airstrip runs in both, its light steps in the sprite pass
-    if (!bZoomedBlip && ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_AIRSTRIP &&
-        bDrawSpriteBlip == (ms_RadarTrace[BlipIndex].nBlipSprite == RADAR_SPRITE_NONE))
+    if (!bZoomedBlip && ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_AIRSTRIP && bDrawSpriteBlip == (ms_RadarTrace[BlipIndex].nBlipSprite == RADAR_SPRITE_NONE))
         return;
 
     switch (ms_RadarTrace[BlipIndex].BlipType)

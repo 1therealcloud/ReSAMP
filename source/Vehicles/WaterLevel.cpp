@@ -96,8 +96,8 @@ extern "C"
 
 bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane);
 
-#include "../RwStuff/handy.h"
 #include "../ModLoader/DataMerge.h"
+#include "../RwStuff/handy.h"
 
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;
@@ -229,8 +229,8 @@ void CWaterLevel::WaterLevelInitialise()
             }
             else
             {
-                sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &X1, &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2,
-                       &flowX2, &flowY2, &Big2, &Small2, &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &Flags);
+                sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &X1, &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2, &flowX2, &flowY2,
+                       &Big2, &Small2, &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &Flags);
 
                 CWaterLevel::AddWaterLevelTriangle(X1, Y1, CRenPar(Z1, Big1, Small1, flowX1, flowY1), X2, Y2, CRenPar(Z2, Big2, Small2, flowX2, flowY2), X3, Y3,
                                                    CRenPar(Z3, Big3, Small3, flowX3, flowY3), Flags);

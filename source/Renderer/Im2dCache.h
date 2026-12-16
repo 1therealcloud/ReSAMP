@@ -11,8 +11,14 @@ public:
     void BeginRecord(bool bDraw = true);
     void EndRecord();
     void Replay();
-    void Invalidate() { m_bValid = false; }
-    bool IsValid() const { return m_bValid; }
+    void Invalidate()
+    {
+        m_bValid = false;
+    }
+    bool IsValid() const
+    {
+        return m_bValid;
+    }
 
 private:
     struct Batch

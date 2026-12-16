@@ -15,8 +15,9 @@
 #include "Frontend.h"
 #include "hud_colour.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 int8 CMenuSystem::CurrentMenuInUse;
 bool CMenuSystem::MenuInUse[MAX_NUM_MENUS];
@@ -476,7 +477,6 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool selected)
 
     if (MenuNumber[id]->border)
     {
-
         FrontEndMenuManager.DrawWindow(CRect(MenuNumber[id]->x_pos, MenuNumber[id]->y_pos,
                                              MenuNumber[id]->x_pos + MenuNumber[id]->ColumnSize[0] * MenuNumber[id]->TotalColumnsInThisMenu,
                                              MenuNumber[id]->y_pos + MenuNumber[id]->ColumnSize[0] * MenuNumber[id]->TotalColumnsInThisMenu),

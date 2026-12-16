@@ -2,25 +2,24 @@
 // ahead on the game's thread, each frame, a url on the sa-mp stream's worker
 #include "ScriptAudioStream.h"
 
-#include "AudioStream.h"
-
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../platform/platform.h"
 #include "AEAudioEnvironment.h"
+#include "AudioStream.h"
 
 #include <AL/al.h>
 #include <AL/alext.h>
 #include <dr_flac.h>
 #include <dr_mp3.h>
 #include <dr_wav.h>
+#include <unordered_map>
 #include <vorbis/vorbisfile.h>
 
 #include <string.h>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 // a frame's worth is decoded ahead into each, so a low frame rate still keeps up
@@ -45,9 +44,15 @@ public:
     virtual void Rewind() = 0;
     virtual uint64 GetLengthFrames() = 0;
     // a 0 read was the end
-    virtual bool IsEnded() { return true; }
+    virtual bool IsEnded()
+    {
+        return true;
+    }
     // played something, so it can start over
-    virtual bool CanLoop() { return true; }
+    virtual bool CanLoop()
+    {
+        return true;
+    }
     uint32 m_nChannels = 0;
     uint32 m_nSampleRate = 0;
 };
@@ -65,9 +70,18 @@ public:
         m_nSampleRate = m_Mp3.sampleRate;
         return true;
     }
-    ~CMp3FileDecoder() override { drmp3_uninit(&m_Mp3); }
-    uint32 Read(float* pOut, uint32 numFrames) override { return (uint32)drmp3_read_pcm_frames_f32(&m_Mp3, numFrames, pOut); }
-    void Rewind() override { drmp3_seek_to_pcm_frame(&m_Mp3, 0); }
+    ~CMp3FileDecoder() override
+    {
+        drmp3_uninit(&m_Mp3);
+    }
+    uint32 Read(float* pOut, uint32 numFrames) override
+    {
+        return (uint32)drmp3_read_pcm_frames_f32(&m_Mp3, numFrames, pOut);
+    }
+    void Rewind() override
+    {
+        drmp3_seek_to_pcm_frame(&m_Mp3, 0);
+    }
     uint64 GetLengthFrames() override
     {
         // counting walks the whole file and leaves the decoder at its start
@@ -91,10 +105,22 @@ public:
         m_nSampleRate = m_Wav.sampleRate;
         return true;
     }
-    ~CWavFileDecoder() override { drwav_uninit(&m_Wav); }
-    uint32 Read(float* pOut, uint32 numFrames) override { return (uint32)drwav_read_pcm_frames_f32(&m_Wav, numFrames, pOut); }
-    void Rewind() override { drwav_seek_to_pcm_frame(&m_Wav, 0); }
-    uint64 GetLengthFrames() override { return m_Wav.totalPCMFrameCount; }
+    ~CWavFileDecoder() override
+    {
+        drwav_uninit(&m_Wav);
+    }
+    uint32 Read(float* pOut, uint32 numFrames) override
+    {
+        return (uint32)drwav_read_pcm_frames_f32(&m_Wav, numFrames, pOut);
+    }
+    void Rewind() override
+    {
+        drwav_seek_to_pcm_frame(&m_Wav, 0);
+    }
+    uint64 GetLengthFrames() override
+    {
+        return m_Wav.totalPCMFrameCount;
+    }
 };
 
 class CFlacFileDecoder : public CFileDecoder
@@ -116,9 +142,18 @@ public:
         if (m_pFlac)
             drflac_close(m_pFlac);
     }
-    uint32 Read(float* pOut, uint32 numFrames) override { return (uint32)drflac_read_pcm_frames_f32(m_pFlac, numFrames, pOut); }
-    void Rewind() override { drflac_seek_to_pcm_frame(m_pFlac, 0); }
-    uint64 GetLengthFrames() override { return m_pFlac->totalPCMFrameCount; }
+    uint32 Read(float* pOut, uint32 numFrames) override
+    {
+        return (uint32)drflac_read_pcm_frames_f32(m_pFlac, numFrames, pOut);
+    }
+    void Rewind() override
+    {
+        drflac_seek_to_pcm_frame(m_pFlac, 0);
+    }
+    uint64 GetLengthFrames() override
+    {
+        return m_pFlac->totalPCMFrameCount;
+    }
 };
 
 static size_t OggFileRead(void* pBuffer, size_t size, size_t count, void* pFile)
@@ -188,7 +223,10 @@ public:
         }
         return total;
     }
-    void Rewind() override { ov_pcm_seek(&m_File, 0); }
+    void Rewind() override
+    {
+        ov_pcm_seek(&m_File, 0);
+    }
     uint64 GetLengthFrames() override
     {
         ogg_int64_t frames = ov_pcm_total(&m_File, -1);
@@ -238,9 +276,18 @@ public:
         m_pSource = NetAudioSourceOpen(m_URL.c_str());
         m_bRead = false;
     }
-    uint64 GetLengthFrames() override { return 0; }
-    bool IsEnded() override { return !m_pSource || NetAudioSourceEnded(m_pSource); }
-    bool CanLoop() override { return m_bRead; }
+    uint64 GetLengthFrames() override
+    {
+        return 0;
+    }
+    bool IsEnded() override
+    {
+        return !m_pSource || NetAudioSourceEnded(m_pSource);
+    }
+    bool CanLoop() override
+    {
+        return m_bRead;
+    }
 };
 
 static bool IsURL(const char* path)
@@ -327,18 +374,18 @@ public:
                 return false;
             switch (DetectFormat(path))
             {
-            case FORMAT_WAV:
-                m_pDecoder = OpenDecoder<CWavFileDecoder>(path);
-                break;
-            case FORMAT_FLAC:
-                m_pDecoder = OpenDecoder<CFlacFileDecoder>(path);
-                break;
-            case FORMAT_OGG:
-                m_pDecoder = OpenDecoder<COggFileDecoder>(path);
-                break;
-            default:
-                m_pDecoder = OpenDecoder<CMp3FileDecoder>(path);
-                break;
+                case FORMAT_WAV:
+                    m_pDecoder = OpenDecoder<CWavFileDecoder>(path);
+                    break;
+                case FORMAT_FLAC:
+                    m_pDecoder = OpenDecoder<CFlacFileDecoder>(path);
+                    break;
+                case FORMAT_OGG:
+                    m_pDecoder = OpenDecoder<COggFileDecoder>(path);
+                    break;
+                default:
+                    m_pDecoder = OpenDecoder<CMp3FileDecoder>(path);
+                    break;
             }
         }
         if (!m_pDecoder)
@@ -417,8 +464,8 @@ public:
                 m_Output[f * 2 + 1] = pIn[channels > 1 ? 1 : 0];
             }
         }
-        alBufferData(buffer, outChannels == 1 ? AL_FORMAT_MONO_FLOAT32 : AL_FORMAT_STEREO_FLOAT32, m_Output.data(),
-                     (ALsizei)(m_Output.size() * sizeof(float)), (ALsizei)m_pDecoder->m_nSampleRate);
+        alBufferData(buffer, outChannels == 1 ? AL_FORMAT_MONO_FLOAT32 : AL_FORMAT_STEREO_FLOAT32, m_Output.data(), (ALsizei)(m_Output.size() * sizeof(float)),
+                     (ALsizei)m_pDecoder->m_nSampleRate);
         alSourceQueueBuffers(m_nSource, 1, &buffer);
         return 1;
     }
@@ -602,18 +649,18 @@ void ScriptAudioStreamAction(int32 handle, int32 action)
         return;
     switch (action)
     {
-    case 0:
-        pStream->Stop();
-        break;
-    case 1:
-        pStream->Start();
-        break;
-    case 2:
-        pStream->Pause();
-        break;
-    case 3:
-        pStream->Resume();
-        break;
+        case 0:
+            pStream->Stop();
+            break;
+        case 1:
+            pStream->Start();
+            break;
+        case 2:
+            pStream->Pause();
+            break;
+        case 3:
+            pStream->Resume();
+            break;
     }
 }
 

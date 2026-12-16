@@ -16,7 +16,6 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "PedShots.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
@@ -24,6 +23,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
+#include "PedShots.h"
 #include "Weapon.h"
 
 static CBulletInfo gaBulletInfo[MAX_BULLETS];

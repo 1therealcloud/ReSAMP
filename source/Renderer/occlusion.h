@@ -13,7 +13,7 @@ namespace vk
 {
 struct OcclusionDepth;
 }
-}
+} // namespace rw
 #endif
 
 class COccluder

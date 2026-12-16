@@ -10,10 +10,11 @@
 #include "cmdwindow.h"
 #include "gui.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CChatWindow* pChatWindow;
 

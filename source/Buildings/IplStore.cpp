@@ -7,7 +7,6 @@
 #include "../Core/FileLoader.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
-#include "../Scripts/script.h"
 #include "../Core/QuadTree.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -15,22 +14,24 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "RemovedBuildings.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
+#include "../Scripts/script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "Building.h"
+#include "RemovedBuildings.h"
 
 #include <new>
 // the original defined dinput.h's GUIDs here; the input is sdl's, so they're gone
 #include "../FrontEnd/Frontend.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // a binary IPL's header has 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's read field by field
 static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
@@ -679,7 +680,8 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
         if (pMissionEntity->Type == CLEANUP_CAR)
         {
             pEntity = CPools::GetVehiclePool().GetAt(pMissionEntity->Id);
-            if (pEntity && (pEntity->m_pAttachToEntity || (pEntity->GetStatus() != STATUS_PHYSICS && pEntity->GetStatus() != STATUS_SIMPLE && pEntity->GetStatus() != STATUS_ABANDONED)))
+            if (pEntity &&
+                (pEntity->m_pAttachToEntity || (pEntity->GetStatus() != STATUS_PHYSICS && pEntity->GetStatus() != STATUS_SIMPLE && pEntity->GetStatus() != STATUS_ABANDONED)))
                 continue;
         }
         else if (pMissionEntity->Type == CLEANUP_CHAR)
@@ -766,7 +768,6 @@ void CIplStore::EnsureIplsAreInMemory(const CVector& posn)
         }
     }
 }
-
 
 bool CIplStore::HaveIplsLoaded(const CVector& posn, int32 areaCode)
 {

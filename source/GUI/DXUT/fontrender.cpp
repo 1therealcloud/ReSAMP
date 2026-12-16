@@ -3,10 +3,11 @@
 #include "../clientconfig.h"
 #include "guibase.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
-#include <tracy/Tracy.hpp>
 
 CFonts* pDefaultFont;
 

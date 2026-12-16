@@ -9,8 +9,9 @@
 #include "AnimBlendHierarchy.h"
 #include "RpAnimBlend.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // defined in AnimManagerData.cpp
 const char* ConvertBoneTag2BoneName(int32 boneTag);

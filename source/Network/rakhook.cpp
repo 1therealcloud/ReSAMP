@@ -2,6 +2,7 @@
 
 #include <array>
 #include <deque>
+
 #include <stdlib.h>
 #include <string.h>
 #include <utility>
@@ -81,10 +82,7 @@ class CHookedRakClient : public RakClientInterface
 public:
     RakClientInterface* m_pClient;
 
-    CHookedRakClient(RakClientInterface* pClient)
-        : m_pClient(pClient)
-    {
-    }
+    CHookedRakClient(RakClientInterface* pClient) : m_pClient(pClient) {}
 
     bool Send(const char* data, const int length, PacketPriority priority, PacketReliability reliability, char orderingChannel) override
     {
@@ -163,8 +161,8 @@ public:
             s_aRpcHandlers[*uniqueID] = nullptr;
         m_pClient->UnregisterAsRemoteProcedureCall(uniqueID);
     }
-    bool RPC(int* uniqueID, const char* data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel,
-             bool shiftTimestamp, NetworkID networkID, RakNet::BitStream* replyFromTarget) override
+    bool RPC(int* uniqueID, const char* data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp,
+             NetworkID networkID, RakNet::BitStream* replyFromTarget) override
     {
         if (!s_pHandler)
             return m_pClient->RPC(uniqueID, data, bitLength, priority, reliability, orderingChannel, shiftTimestamp, networkID, replyFromTarget);
@@ -172,8 +170,8 @@ public:
         bitStream.SetWriteOffset(bitLength);
         return RPC(uniqueID, &bitStream, priority, reliability, orderingChannel, shiftTimestamp, networkID, replyFromTarget);
     }
-    bool RPC(int* uniqueID, RakNet::BitStream* bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp,
-             NetworkID networkID, RakNet::BitStream* replyFromTarget) override
+    bool RPC(int* uniqueID, RakNet::BitStream* bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp, NetworkID networkID,
+             RakNet::BitStream* replyFromTarget) override
     {
         RakNet::BitStream empty;
         tRakHookData data = {bitStream ? bitStream : &empty, *uniqueID, priority, reliability, orderingChannel, shiftTimestamp};
@@ -200,11 +198,11 @@ public:
     {
         m_pClient->Disconnect(blockDuration, orderingChannel);
     }
-    void InitializeSecurity(const char *privKeyP, const char *privKeyQ) override
+    void InitializeSecurity(const char* privKeyP, const char* privKeyQ) override
     {
         m_pClient->InitializeSecurity(privKeyP, privKeyQ);
     }
-    void SetPassword(const char *_password) override
+    void SetPassword(const char* _password) override
     {
         m_pClient->SetPassword(_password);
     }
@@ -212,7 +210,7 @@ public:
     {
         return m_pClient->HasPassword();
     }
-    void DeallocatePacket(Packet *packet) override
+    void DeallocatePacket(Packet* packet) override
     {
         m_pClient->DeallocatePacket(packet);
     }
@@ -256,7 +254,7 @@ public:
     {
         return m_pClient->GetSynchronizedRandomInteger();
     }
-    bool GenerateCompressionLayer(unsigned int inputFrequencyTable[ 256 ], bool inputLayer) override
+    bool GenerateCompressionLayer(unsigned int inputFrequencyTable[256], bool inputLayer) override
     {
         return m_pClient->GenerateCompressionLayer(inputFrequencyTable, inputLayer);
     }
@@ -264,7 +262,7 @@ public:
     {
         return m_pClient->DeleteCompressionLayer(inputLayer);
     }
-    void RegisterClassMemberRPC(int* uniqueID, void *functionPointer) override
+    void RegisterClassMemberRPC(int* uniqueID, void* functionPointer) override
     {
         m_pClient->RegisterClassMemberRPC(uniqueID, functionPointer);
     }
@@ -272,7 +270,7 @@ public:
     {
         m_pClient->SetTrackFrequencyTable(b);
     }
-    bool GetSendFrequencyTable(unsigned int outputFrequencyTable[ 256 ]) override
+    bool GetSendFrequencyTable(unsigned int outputFrequencyTable[256]) override
     {
         return m_pClient->GetSendFrequencyTable(outputFrequencyTable);
     }
@@ -284,27 +282,27 @@ public:
     {
         return m_pClient->GetDecompressionRatio();
     }
-    void AttachPlugin(PluginInterface *messageHandler) override
+    void AttachPlugin(PluginInterface* messageHandler) override
     {
         m_pClient->AttachPlugin(messageHandler);
     }
-    void DetachPlugin(PluginInterface *messageHandler) override
+    void DetachPlugin(PluginInterface* messageHandler) override
     {
         m_pClient->DetachPlugin(messageHandler);
     }
-    RakNet::BitStream * GetStaticServerData() override
+    RakNet::BitStream* GetStaticServerData() override
     {
         return m_pClient->GetStaticServerData();
     }
-    void SetStaticServerData(const char *data, const int length) override
+    void SetStaticServerData(const char* data, const int length) override
     {
         m_pClient->SetStaticServerData(data, length);
     }
-    RakNet::BitStream * GetStaticClientData(const PlayerID playerId) override
+    RakNet::BitStream* GetStaticClientData(const PlayerID playerId) override
     {
         return m_pClient->GetStaticClientData(playerId);
     }
-    void SetStaticClientData(const PlayerID playerId, const char *data, const int length) override
+    void SetStaticClientData(const PlayerID playerId, const char* data, const int length) override
     {
         m_pClient->SetStaticClientData(playerId, data, length);
     }
@@ -328,15 +326,15 @@ public:
     {
         return m_pClient->PlayerIDToDottedIP(playerId);
     }
-    void PushBackPacket(Packet *packet, bool pushAtHead) override
+    void PushBackPacket(Packet* packet, bool pushAtHead) override
     {
         m_pClient->PushBackPacket(packet, pushAtHead);
     }
-    void SetRouterInterface(RouterInterface *routerInterface) override
+    void SetRouterInterface(RouterInterface* routerInterface) override
     {
         m_pClient->SetRouterInterface(routerInterface);
     }
-    void RemoveRouterInterface(RouterInterface *routerInterface) override
+    void RemoveRouterInterface(RouterInterface* routerInterface) override
     {
         m_pClient->RemoveRouterInterface(routerInterface);
     }
@@ -356,11 +354,11 @@ public:
     {
         m_pClient->AllowConnectionResponseIPMigration(allow);
     }
-    void AdvertiseSystem(const char *host, unsigned short remotePort, const char *data, int dataLength) override
+    void AdvertiseSystem(const char* host, unsigned short remotePort, const char* data, int dataLength) override
     {
         m_pClient->AdvertiseSystem(host, remotePort, data, dataLength);
     }
-    RakNetStatisticsStruct * const GetStatistics() override
+    RakNetStatisticsStruct* const GetStatistics() override
     {
         return m_pClient->GetStatistics();
     }

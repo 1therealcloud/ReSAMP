@@ -37,8 +37,9 @@
 #include "../../skeleton/skeleton.h"
 #include "../script.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // is_button_pressed's buttons
 #define CARMOD_BUTTON_TRIANGLE 15

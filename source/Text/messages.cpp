@@ -1,17 +1,18 @@
 #include "messages.h"
 
 #include "../Core/Camera.h"
-#include "../Scripts/script.h"
 #include "../Core/Timer.h"
 #include "../Core/controllerconfig.h"
 #include "../FrontEnd/hud.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
+#include "../Scripts/script.h"
+
+#include <tracy/Tracy.hpp>
 
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include "../Renderer/RenderZone.h"
-#include <tracy/Tracy.hpp>
 
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 uint32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
@@ -794,4 +795,3 @@ void CMessages::AddBigMessageQ(char* pText, uint32 Duration, uint16 Row)
         BIGMessages[Row][Index].pShortMessage = NULL;
     }
 }
-

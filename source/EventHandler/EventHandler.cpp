@@ -415,7 +415,6 @@ void CEventHandler::ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTask
     CTask* pTaskActive = m_pPed->GetPedIntelligence()->GetTaskActive();
     CTask* pTaskActiveSimplest = pTaskActive ? m_pPed->GetPedIntelligence()->GetTaskActiveSimplest() : NULL;
 
-
     switch (pEvent->GetEventType())
     {
         case CEventTypes::EVENT_VEHICLE_COLLISION:
@@ -644,7 +643,8 @@ void CEventHandler::ComputeDamageResponse(CEvent* pEvent, CTask* pTaskActive, CT
             }
 
             if ((eWeaponUsed == WEAPONTYPE_SPRAYCAN || eWeaponUsed == WEAPONTYPE_EXTINGUISHER || eWeaponUsed == WEAPONTYPE_TEARGAS) &&
-                (!pInflictorPed || !pInflictorPed->GetPedIntelligence()->GetTaskUseGun() || pInflictorPed->GetPedIntelligence()->GetTaskUseGun()->GetCurrentCommand() != GCOMMAND_PISTOLWHIP))
+                (!pInflictorPed || !pInflictorPed->GetPedIntelligence()->GetTaskUseGun() ||
+                 pInflictorPed->GetPedIntelligence()->GetTaskUseGun()->GetCurrentCommand() != GCOMMAND_PISTOLWHIP))
             {
                 if (m_pPed->GetPedIntelligence()->GetTaskPhysResponse() && m_pPed->GetPedIntelligence()->GetTaskPhysResponse()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CHOKING)
                 {

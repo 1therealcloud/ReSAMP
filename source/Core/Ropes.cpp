@@ -1,5 +1,4 @@
 #include "ropes.h"
-#include "../Scripts/script.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -10,8 +9,10 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/Sprite.h"
 #include "../RwStuff/handy.h"
+#include "../Scripts/script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "Camera.h"
@@ -22,8 +23,8 @@
 #include "Pools.h"
 #include "Timer.h"
 #include "World.h"
+
 #include <tracy/Tracy.hpp>
-#include "../Renderer/RenderZone.h"
 
 CRope CRopes::aRopes[MAX_ROPES];
 int32 CRopes::PlayerControlsCrane;

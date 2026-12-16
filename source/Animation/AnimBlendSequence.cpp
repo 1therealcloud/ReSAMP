@@ -241,4 +241,3 @@ bool CAnimBlendSequence::MoveMemory()
 
     return false;
 }
-

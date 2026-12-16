@@ -9,7 +9,6 @@
 
 class CMemoryMgr
 {
-
 public:
     static void* Malloc(size_t size, uint32);
     static void* Calloc(size_t numObj, size_t sizeObj, uint32);

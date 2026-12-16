@@ -1,7 +1,7 @@
 #include "AEAudioEnvironment.h"
 
-#include "../Core/Camera.h"
 #include "../Collision/ColPoint.h"
+#include "../Core/Camera.h"
 #include "../Core/Placeable.h"
 #include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
@@ -11,6 +11,7 @@
 #include "../Maths/Vector.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/handlingMgr.h"
+
 #include <tracy/Tracy.hpp>
 
 static const float AE_COS_CONE_ANGLE = 0.707f;

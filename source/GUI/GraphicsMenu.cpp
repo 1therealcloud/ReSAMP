@@ -97,10 +97,8 @@ static const sGraphicsSetting aPerformance[] = {
      {"The usual one on Windows.", "May fix low FPS on some laptops. BGRA8 if the GPU can't."}},
     {EXTRA_SETTING_OCCLUSION_CULLING, "Occlusion Culling", "What's hidden behind walls and hills isn't drawn, from the depth the GPU drew a frame or two ago.",
      GRAPHICS_MENU_NO_DEVICE},
-    {EXTRA_SETTING_BATCH_DRAWS, "Batched Draws", "Buildings and ground are drawn with less work for the CPU. Needs ray tracing support.",
-     GRAPHICS_MENU_NO_DEVICE},
-    {EXTRA_SETTING_GPU_CULLING, "GPU Culling", "The GPU finds which buildings and objects are in view, the CPU does less. Needs Batched Draws.",
-     GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_BATCH_DRAWS, "Batched Draws", "Buildings and ground are drawn with less work for the CPU. Needs ray tracing support.", GRAPHICS_MENU_NO_DEVICE},
+    {EXTRA_SETTING_GPU_CULLING, "GPU Culling", "The GPU finds which buildings and objects are in view, the CPU does less. Needs Batched Draws.", GRAPHICS_MENU_NO_DEVICE},
 };
 
 static const sGraphicsSetting aAudio[] = {

@@ -212,7 +212,6 @@ void CPedModelInfo::SetClump(rw::Clump* pClump)
         CreateHitColModelSkinned(pClump);
 
     FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderPedCB)) break;
-
 }
 
 static const char* aPedTypeNames[PEDTYPE_LAST_PEDTYPE] = {

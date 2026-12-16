@@ -62,6 +62,7 @@
 #include "Planes.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
+
 #include <tracy/Tracy.hpp>
 
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
@@ -441,7 +442,6 @@ void CAutomobile::SetModelIndex(uint32 index)
 
 void CAutomobile::SetupModelNodes()
 {
-
     for (int32 i = 0; i < MAX_CAR_NODES; i++)
         m_aCarNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((rw::Clump*)m_pRwObject, m_aCarNodes);
@@ -1202,7 +1202,8 @@ void CAutomobile::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRat
     if (Door[DoorID].IsClosed())
     {
         FORLIST(lnk, m_aCarNodes[index]->objectList)
-        if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+        if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL))
+            break;
         bClosedAtStart = true;
     }
 
@@ -1213,7 +1214,8 @@ void CAutomobile::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRat
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
             FORLIST(lnk, m_aCarNodes[index]->objectList)
-            if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
+            if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL))
+                break;
 
             if (bPlaySoundSample)
             {
@@ -2019,7 +2021,8 @@ void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
     else if (Status == DT_DOOR_SWINGING_FREE || Status == DT_DOOR_BASHED_AND_SWINGING_FREE)
     {
         FORLIST(lnk, m_aCarNodes[index]->objectList)
-        if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)1024 /* VEHICLE_ATOMIC_DONTCULL */)) break;
+        if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)1024 /* VEHICLE_ATOMIC_DONTCULL */))
+            break;
         if (DoorID == BONNET)
             Door[DoorID].m_fAngVel = 0.2f;
     }

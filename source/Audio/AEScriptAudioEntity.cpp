@@ -18,6 +18,7 @@
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 #include "ScriptAudioEvents.h"
+
 #include <tracy/Tracy.hpp>
 
 uint8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(uint8 Slot)
@@ -329,8 +330,8 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
             if ((uint32)CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 4800 && !m_bMiniGameOneShotTriggered)
             {
                 PlayMissionBankSound(SOUND_ROULETTE_BALL_BOUNCING, vNull, NULL,
-                                     CAEAudioUtility::GetRandomNumberInRange(SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE1, SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE3), 3,
-                                     false, 0.0f, 2.0f, 1.0f);
+                                     CAEAudioUtility::GetRandomNumberInRange(SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE1, SND_SCRIPT_ROULETTE__ROULETTE_BALL_BOUNCE3), 3, false,
+                                     0.0f, 2.0f, 1.0f);
                 m_bMiniGameOneShotTriggered = true;
             }
             break;

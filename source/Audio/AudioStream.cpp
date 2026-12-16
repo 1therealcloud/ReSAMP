@@ -23,13 +23,14 @@
 #include <AL/alext.h>
 #include <atomic>
 #include <chrono>
-#include <deque>
 #include <curl/curl.h>
+#include <deque>
 #include <dr_flac.h>
 #include <dr_mp3.h>
 #include <dr_wav.h>
 #include <mutex>
 #include <thread>
+#include <tracy/Tracy.hpp>
 #include <vorbis/vorbisfile.h>
 
 #include <memory>
@@ -37,7 +38,6 @@
 #include <string.h>
 #include <string>
 #include <vector>
-#include <tracy/Tracy.hpp>
 
 // sa-mp's bass settings: BASS_CONFIG_NET_AGENT and BASS_CONFIG_NET_TIMEOUT
 #define STREAM_USER_AGENT "SA-MP/0.3"

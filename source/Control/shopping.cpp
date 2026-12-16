@@ -500,4 +500,3 @@ void CShopping::RestoreVehicleMods()
         }
     }
 }
-

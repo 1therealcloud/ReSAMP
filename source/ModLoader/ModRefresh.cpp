@@ -29,13 +29,13 @@
 #include <atomic>
 #include <mutex>
 #include <thread>
+#include <tracy/Tracy.hpp>
 #include <unordered_map>
 
 #include <algorithm>
 #include <string.h>
 #include <string>
 #include <vector>
-#include <tracy/Tracy.hpp>
 
 // a burst of changes is taken once nothing came for this long, in ms, as the original waits 1000 ms after the last one
 static constexpr uint64 WATCH_QUIET_TIME = 1000;

@@ -8,6 +8,7 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/Sprite.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Vehicles/Vehicle.h"
@@ -15,7 +16,6 @@
 #include "../skeleton/skeleton.h"
 #include "Weapon.h"
 #include "WeaponInfo.h"
-#include "../Renderer/RenderZone.h"
 
 CWeaponEffects gCrossHair[NUM_CROSSHAIRS];
 rw::Texture* gpCrossHairTex;
@@ -144,12 +144,13 @@ void CWeaponEffects::Render()
                     float faBorderMult[2] = {0.95f, 1.05f};
                     for (i = 0; i < 2; i++)
                     {
-                        CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)) * faBorderMult[i],
+                        CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x, ScreenCoords.y, ScreenCoords.z,
+                                                                  SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)) * faBorderMult[i],
                                                                   SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)) * faBorderMult[i], 0, 0, 0, 255, 0.01f, 0.0f, 255);
                     }
                     CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)),
-                                                              SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue, 255, 0.01f,
-                                                              0.0f, gCrossHair[C].m_alpha);
+                                                              SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)), gCrossHair[C].m_red, gCrossHair[C].m_green,
+                                                              gCrossHair[C].m_blue, 255, 0.01f, 0.0f, gCrossHair[C].m_alpha);
 
                     rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCrossHairTexFlight[1]->raster);
                     static float newx, newy;
@@ -167,12 +168,12 @@ void CWeaponEffects::Render()
                     for (i = 0; i < 2; i++)
                     {
                         CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z,
-                                                                  SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)) * faBorderMult[i], SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)) * faBorderMult[i],
-                                                                  0, 0, 0, 255, 0.01f, rotate, 255);
+                                                                  SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)) * faBorderMult[i],
+                                                                  SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)) * faBorderMult[i], 0, 0, 0, 255, 0.01f, rotate, 255);
                     }
                     CSprite::RenderOneXLUSprite_Rotate_Aspect(ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z, SizeMult * SCREEN_SCALE_X(CMaths::Min(28.0f, ScaleX)),
-                                                              SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)), gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue,
-                                                              gCrossHair[C].m_alpha, 0.01f, rotate, 255);
+                                                              SizeMult * SCREEN_SCALE_Y(CMaths::Min(20.0f, ScaleY)), gCrossHair[C].m_red, gCrossHair[C].m_green,
+                                                              gCrossHair[C].m_blue, gCrossHair[C].m_alpha, 0.01f, rotate, 255);
                 }
                 rw::SetRenderState(rw::ZWRITEENABLE, true);
                 rw::SetRenderState(rw::ZTESTENABLE, true);

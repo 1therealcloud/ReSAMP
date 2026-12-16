@@ -3,6 +3,7 @@
 #include "../Maths/Maths.h"
 #include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
+
 #include <tracy/Tracy.hpp>
 
 struct TimerDefinition

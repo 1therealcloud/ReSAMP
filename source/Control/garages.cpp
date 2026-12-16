@@ -47,8 +47,9 @@
 #include "../skeleton/skeleton.h"
 #include "gamelogic.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 CGarage CGarages::aGarages[MAX_NUM_GARAGES];
 uint32 CGarages::NumGarages;
@@ -468,7 +469,8 @@ void CGarage::Update(int32 MyIndex)
                                     }
 
                                     CVehicle* pPlayerVehicle = FindPlayerVehicle();
-                                    bool bKeepColour = pPlayerVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile*)pPlayerVehicle)->m_nAutomobileFlags.bShouldNotChangeColour;
+                                    bool bKeepColour =
+                                        pPlayerVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile*)pPlayerVehicle)->m_nAutomobileFlags.bShouldNotChangeColour;
                                     if (!bKeepColour && pPlayerVehicle->GetRemapIndex() < 0)
                                     {
                                         CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex());

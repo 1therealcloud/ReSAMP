@@ -3,11 +3,12 @@
 #include "../Core/World.h"
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/Shadows.h"
-#include "../Scripts/script.h"
 #include "../Renderer/specialfx.h"
+#include "../Scripts/script.h"
+
+#include <tracy/Tracy.hpp>
 
 #include <math.h>
-#include <tracy/Tracy.hpp>
 
 // ids handed to the engine, out of the script's unique id range
 #define NETCP_AREA_ID 0x5A4D5001
@@ -93,7 +94,7 @@ void CheckpointsProcess()
     {
         // what LOCATE_CHAR_ANY_MEANS_3D draws with its highlight flag
         CTheScripts::HighlightImportantArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize, s_Normal.vecPos.y - s_Normal.fSize, s_Normal.vecPos.x + s_Normal.fSize,
-                                 s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
+                                            s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
         if (!s_Normal.iBlip)
             s_Normal.iBlip = CreateBlip(s_Normal.vecPos);
     }

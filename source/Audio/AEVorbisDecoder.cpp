@@ -2,6 +2,7 @@
 #include "AEVorbisDecoder.h"
 
 #include "AEDataStream.h"
+
 #include <tracy/Tracy.hpp>
 
 size_t vorbisReadCB(void* ptr, size_t size, size_t nmemb, void* datasource);

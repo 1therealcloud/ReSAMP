@@ -5,8 +5,8 @@
 typedef rw::RWDEVICE::Im2DVertex Im2dVertex;
 
 static const int32 s_aStates[] = {
-    rw::TEXTUREADDRESSU, rw::TEXTUREADDRESSV, rw::TEXTUREFILTER, rw::VERTEXALPHA, rw::SRCBLEND,      rw::DESTBLEND,     rw::ZTESTENABLE,
-    rw::ZWRITEENABLE,    rw::FOGENABLE,       rw::FOGCOLOR,      rw::CULLMODE,    rw::ALPHATESTFUNC, rw::ALPHATESTREF,  rw::STENCILENABLE,
+    rw::TEXTUREADDRESSU, rw::TEXTUREADDRESSV, rw::TEXTUREFILTER, rw::VERTEXALPHA, rw::SRCBLEND,      rw::DESTBLEND,    rw::ZTESTENABLE,
+    rw::ZWRITEENABLE,    rw::FOGENABLE,       rw::FOGCOLOR,      rw::CULLMODE,    rw::ALPHATESTFUNC, rw::ALPHATESTREF, rw::STENCILENABLE,
 };
 static const int32 NUM_STATES = sizeof(s_aStates) / sizeof(s_aStates[0]);
 static_assert(NUM_STATES <= 16, "CIm2dCache::Batch::states");
@@ -100,8 +100,8 @@ void CIm2dCache::Add(int32 primType, void* vertices, int32 numVertices, const ui
     bool bTriangles = IsTriangles(primType);
 
     Batch* pBatch = m_batches.empty() ? nullptr : &m_batches.back();
-    bool bMerge = bTriangles && pBatch && pBatch->primType == rw::PRIMTYPETRILIST && pBatch->raster == pRaster &&
-                  memcmp(pBatch->states, aStates, sizeof(aStates)) == 0 && pBatch->numVertices + numVertices <= 0xffff;
+    bool bMerge = bTriangles && pBatch && pBatch->primType == rw::PRIMTYPETRILIST && pBatch->raster == pRaster && memcmp(pBatch->states, aStates, sizeof(aStates)) == 0 &&
+                  pBatch->numVertices + numVertices <= 0xffff;
     if (!bMerge)
     {
         Batch batch;

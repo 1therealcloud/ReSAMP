@@ -814,7 +814,6 @@ rw::Atomic* CVehicleModelInfo::HideDamagedAtomicCB(rw::Atomic* pAtomic, void* pD
 
 rw::Atomic* CVehicleModelInfo::HideAllComponentsAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)(u_native)pData)
         pAtomic->setFlags(0);
     else
@@ -1224,8 +1223,8 @@ void CVehicleModelInfo::PreprocessHierarchy()
                         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
 
                         // silentpatch: a trailer's wheels are all rear ones
-                        bool bRearWheel = m_vehicleType == VEHICLE_TYPE_TRAILER ||
-                                          (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF && pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF);
+                        bool bRearWheel =
+                            m_vehicleType == VEHICLE_TYPE_TRAILER || (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF && pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF);
                         if (bRearWheel && (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
                         {
                             pAtomic = pParentWheelAtomic->clone();

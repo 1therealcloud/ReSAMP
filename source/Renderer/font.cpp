@@ -1,6 +1,5 @@
 #include "font.h"
 
-#include "../Scripts/script.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/FileLoader.h"
@@ -10,16 +9,18 @@
 #include "../Maths/Rect.h"
 #include "../ModLoader/DataMerge.h"
 #include "../RwStuff/TxdStore.h"
+#include "../Scripts/script.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
+#include "RenderZone.h"
 #include "Sprite.h"
 #include "sprite2d.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <string.h>
-#include "RenderZone.h"
-#include <tracy/Tracy.hpp>
 
 bool CFont::NewLine;
 uint8 CFont::PS2Symbol;

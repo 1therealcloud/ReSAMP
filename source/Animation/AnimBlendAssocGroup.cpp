@@ -8,8 +8,9 @@
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
 
-#include <ctype.h>
 #include <tracy/Tracy.hpp>
+
+#include <ctype.h>
 
 CAnimBlendAssocGroup::CAnimBlendAssocGroup()
 {

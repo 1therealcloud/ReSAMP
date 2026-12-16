@@ -3,10 +3,11 @@
 
 #include "script.h"
 
+#include <unordered_map>
+
 #include <map>
 #include <new>
 #include <string.h>
-#include <unordered_map>
 #include <vector>
 
 // the addresses handed out, away from 0 and below the sign bit (scripts test pointers against 0 and > 0)

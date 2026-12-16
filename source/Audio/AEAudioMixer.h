@@ -87,8 +87,8 @@ class CAESoundBuffer
     bool m_b3D;
     int32 m_nVolume;
     float m_aPosition[3]; // as last set, openal's
-    uint32 m_nSource; // ALuint
-    uint32 m_nBuffer; // ALuint
+    uint32 m_nSource;     // ALuint
+    uint32 m_nBuffer;     // ALuint
 
     // the callback's state
     std::mutex m_Lock;
@@ -151,13 +151,13 @@ class CAEAudioMixer
 
     std::mutex m_Mutex;
     std::vector<CAESoundBuffer*> m_Buffers;
-    void* m_pDevice;  // ALCdevice
-    void* m_pContext; // ALCcontext
-    uint32 m_nReverbEffect; // ALuint
-    uint32 m_nReverbSlot;   // ALuint
+    void* m_pDevice;         // ALCdevice
+    void* m_pContext;        // ALCcontext
+    uint32 m_nReverbEffect;  // ALuint
+    uint32 m_nReverbSlot;    // ALuint
     uint32 m_nLowPassFilter; // ALuint, its settings copied into a source as it's set
-    uint32 m_nEchoEffect;   // ALuint
-    uint32 m_nEchoSlot;     // ALuint, the sources' second send
+    uint32 m_nEchoEffect;    // ALuint
+    uint32 m_nEchoSlot;      // ALuint, the sources' second send
     float m_fEchoGain;
     bool m_bMuted;
     int32 m_aAttributes[7]; // ALCint, the context's, to reopen the device with

@@ -52,7 +52,6 @@ void CPools::Initialise()
 
 void CPools::ShutDown()
 {
-
     printf("Shutdown pool started\n");
 
     delete ms_pPtrNodeSingleLinkPool;

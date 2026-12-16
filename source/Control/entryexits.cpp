@@ -46,6 +46,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
+
 #include <tracy/Tracy.hpp>
 
 CEntryExit* CEntryExit::ms_spawnPoint;

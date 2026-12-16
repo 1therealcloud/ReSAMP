@@ -1960,7 +1960,7 @@ void CPed::ApplyPackedAnimation(uint32 dwPacked)
         ProcessParachuteEvent(szName);
 }
 
-// an anim whose block wasn't in yet, played when it is
+// anims whose block isn't loaded yet, played once it is
 struct PendingAnimation
 {
     CPed* pPed;
@@ -1974,7 +1974,6 @@ struct PendingAnimation
     uint32 requested;
 };
 
-// how long one waits for its block before it's dropped
 #define PENDING_ANIMATION_TIMEOUT 5000
 
 static std::vector<PendingAnimation> s_pendingAnimations;
@@ -2003,7 +2002,6 @@ void CPed::ProcessPendingAnimations()
     for (size_t i = 0; i < s_pendingAnimations.size();)
     {
         PendingAnimation& pending = s_pendingAnimations[i];
-        // gone, or the slot has another ped now
         CPed* pPed = CPools::GetPedPool().GetAt(pending.handle);
         bool bDrop = pPed != pending.pPed || !pPed->GetRwObject() || now - pending.requested > PENDING_ANIMATION_TIMEOUT;
         if (!bDrop && !CAnimManager::GetAnimationBlock(pending.iBlock)->m_loaded)
@@ -2026,7 +2024,6 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLibrary);
     if (iBlock < 0)
         return;
-    // a newer one replaces what was waiting
     CancelPendingAnimation();
 
     // same flags as COMMAND_TASK_PLAY_ANIM
@@ -2040,8 +2037,7 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
     if (!bFreeze)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
 
-    // sa-mp only requests the block and waits up to 15ms for the streaming thread, then drops the anim; a forced
-    // load could retry forever, so one still out then waits for it
+    // sa-mp waits up to 15ms for the block and drops the anim, here it's played once the block is in
     CAnimBlock* pBlock = CAnimManager::GetAnimationBlock(iBlock);
     if (!pBlock->m_loaded)
     {
@@ -2050,8 +2046,7 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
         {
             if (i == 14)
             {
-                s_pendingAnimations.push_back(
-                    {this, CPools::GetPedPool().GetIndex(this), iBlock, szLibrary, szName, flags, fDelta, iTime, CTimer::GetTimeInMilliseconds()});
+                s_pendingAnimations.push_back({this, CPools::GetPedPool().GetIndex(this), iBlock, szLibrary, szName, flags, fDelta, iTime, CTimer::GetTimeInMilliseconds()});
                 return;
             }
             SDL_Delay(1);

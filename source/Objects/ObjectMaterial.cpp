@@ -1,6 +1,7 @@
 #include "ObjectMaterial.h"
 
 #include "../Network/objectpool.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
@@ -13,7 +14,6 @@
 #include <ctype.h>
 #include <string.h>
 #include <vector>
-#include "../Renderer/RenderZone.h"
 
 #define MATERIAL_TEXT_MAX_SIZE 512
 

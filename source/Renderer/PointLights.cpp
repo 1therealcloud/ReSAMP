@@ -7,11 +7,11 @@
 #include "../Maths/Maths.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+#include "RenderZone.h"
 #include "RtShadows.h"
 #include "Sprite.h"
 #include "clouds.h"
 #include "weather.h"
-#include "RenderZone.h"
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];

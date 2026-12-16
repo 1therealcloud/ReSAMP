@@ -3,6 +3,7 @@
 #include "../Core/Clock.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "MBR/CustomBuildingPipeline.h"
+
 #include <tracy/Tracy.hpp>
 
 CCustomBuildingRenderer::CCustomBuildingRenderer() {}

@@ -85,7 +85,6 @@ void CExplosion::ClearAllExplosions()
     }
 }
 
-
 bool CExplosion::TestForExplosionInArea(int32 TestExplosionType, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
 {
     for (int32 i = 0; i < MAX_EXPLOSIONS; i++)

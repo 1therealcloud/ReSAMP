@@ -3,7 +3,6 @@
 #include "../Core/KeyGen.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "PedAnims.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
@@ -12,11 +11,13 @@
 #include "AnimBlendClumpData.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimBlendSequence.h"
+#include "PedAnims.h"
 #include "RpAnimBlend.h"
+
+#include <tracy/Tracy.hpp>
 
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CAnimBlendHierarchy CAnimManager::ms_aAnimations[NUM_ANIMATIONS];
 CAnimBlock CAnimManager::ms_aAnimBlocks[NUM_ANIM_BLOCKS];

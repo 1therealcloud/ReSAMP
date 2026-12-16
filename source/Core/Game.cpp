@@ -13,7 +13,6 @@
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
-#include "../Scripts/script.h"
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
 #include "../Control/shopping.h"
@@ -33,7 +32,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
-#include "../Network/netgame.h"  // sa-mp
+#include "../Network/netgame.h" // sa-mp
 #include "../Objects/BreakObject.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
@@ -77,6 +76,7 @@
 #include "../RwStuff/setup.h"
 #include "../Scripts/Native/CarMod.h"
 #include "../Scripts/Native/World.h"
+#include "../Scripts/script.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskJumpFall.h"
@@ -123,12 +123,13 @@
 #include "user.h"
 #include "zones.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
-#include <tracy/Tracy.hpp>
 
 int32 CGame::currArea = 0;
 int32 gameTxdSlot;
@@ -1611,7 +1612,6 @@ void CPedStats::LoadPedStats()
     int32 nFear, nTemper, nLawfulness, nSexiness, nFlags;
     float fFleeDist, fHeadingRate, fAttackMult, fDefendMult;
 
-
     fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\PEDSTATS.DAT"), "r");
 
     uint32 i = 0;
@@ -1669,14 +1669,15 @@ void CTimeCycle::Initialise(bool bPalFile)
             // silentpatch: the pc file has no directional multiplier
             fDirLightMult = 1.0f;
 
-            int32 nParsed = sscanf(pLine,
-                   "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
-                   "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
-                   &nAmbR, &nAmbG, &nAmbB, &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR, &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB, &nSunCoreR,
-                   &nSunCoreG, &nSunCoreB, &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness, &nShadowStrength, &nLightShadowStrength,
-                   &nPoleShadowStrength, &fFarClip, &fFogStart, &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG, &nFluffBotB, &fWaterRed,
-                   &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green, &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red, &fPostFx2Green,
-                   &fPostFx2Blue, &fCloudAlpha, &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+            int32 nParsed =
+                sscanf(pLine,
+                       "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
+                       "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
+                       &nAmbR, &nAmbG, &nAmbB, &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR, &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB,
+                       &nSunCoreR, &nSunCoreG, &nSunCoreB, &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness, &nShadowStrength,
+                       &nLightShadowStrength, &nPoleShadowStrength, &fFarClip, &fFogStart, &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG,
+                       &nFluffBotB, &fWaterRed, &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green, &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red,
+                       &fPostFx2Green, &fPostFx2Blue, &fCloudAlpha, &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
 
             // silentpatch: the pc file's rainy countryside line misses its first two values and has the third corrupted, it's read past them with
             // the ambient of the last good line
@@ -2230,8 +2231,8 @@ void CWeaponInfo::LoadWeaponData()
 
         if (*pLine == '\xa3')
         {
-            sscanf(pLine, "%7s %31s %31s %f %f %d %d %d %31s %d %x %31s", aIdent, aWeaponName, aFireType, &fRange1, &fRange2, &nModelId, &nModelId2, &nSlot, aComboName, &nNumCombos,
-                   &nFlags, aAnimGroupName);
+            sscanf(pLine, "%7s %31s %31s %f %f %d %d %d %31s %d %x %31s", aIdent, aWeaponName, aFireType, &fRange1, &fRange2, &nModelId, &nModelId2, &nSlot, aComboName,
+                   &nNumCombos, &nFlags, aAnimGroupName);
 
             WeaponType = FindWeaponType(aWeaponName);
 

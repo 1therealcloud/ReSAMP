@@ -42,7 +42,6 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/netgame.h"
-#include "PedSpecialActions.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Renderer/HierarchyIds.h"
@@ -76,8 +75,10 @@
 #include "../Weapons/WeaponInfo.h"
 #include "PedIK.h"
 #include "PedIntelligence.h"
+#include "PedSpecialActions.h"
 #include "PlayerPed.h"
 #include "pedplacement.h"
+
 #include <tracy/Tracy.hpp>
 
 uint16 CPed::m_sGunFlashBlendStart = 10000;
@@ -3142,8 +3143,7 @@ void CPed::PreRenderAfterTest()
     }
 
     // bleed from the neck four ticks in eight once the head is off
-    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck && CTimer::GetTicks30() &&
-        (CTimer::m_FrameCounter30 & 7) > 3)
+    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck && CTimer::GetTicks30() && (CTimer::m_FrameCounter30 & 7) > 3)
     {
         rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
         int32 nBone = pHierarchy->getIndex(BONETAG_HEAD);
@@ -4072,4 +4072,3 @@ CEntity* CPed::AttachPedToBike(CEntity* pEnt, CVector vecPos, uint16 nHeading, f
 
     return pEnt;
 }
-

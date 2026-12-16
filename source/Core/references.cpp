@@ -7,6 +7,7 @@
 #include "Entity.h"
 #include "Pools.h"
 #include "player.h"
+
 #include <tracy/Tracy.hpp>
 
 CReference* CReferences::pEmptyList;

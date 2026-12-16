@@ -27,25 +27,32 @@
 #include "../Renderer/MotionVectors.h"
 #include "../Renderer/Upscaler.h"
 #endif
+#include "../Animation/RpAnimBlend.h"
+#include "../Network/netgame.h"        // sa-mp
+#include "../Objects/ObjectMaterial.h" // sa-mp
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Sprite.h"
+#include "../Renderer/StencilShadows.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/clouds.h"
 #include "../Renderer/color.h"
 #include "../Renderer/fluff.h"
 #include "../Renderer/font.h"
 #include "../Renderer/glass.h"
+#include "../Renderer/occlusion.h"
 #include "../Renderer/pointlights.h"
 #include "../Renderer/skidmarks.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/sprite2d.h"
 #include "../Renderer/watercannon.h"
-#include "../Renderer/occlusion.h"
 #include "../Renderer/weather.h"
+#include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/PipelinePlugin.h"
+#include "../RwStuff/RwCam.h"
 #include "../RwStuff/TexDb.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -53,10 +60,13 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+#include "../Scripts/script.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../app/app.h"
+#include "../skeleton/event.h"
 #include "../skeleton/skeleton.h"
 #include "Camera.h"
 #include "Debug.h"
@@ -76,17 +86,6 @@
 
 #include <stdio.h>
 #include <string.h>
-
-#include "../Animation/RpAnimBlend.h"
-#include "../Network/netgame.h"        // sa-mp
-#include "../Objects/ObjectMaterial.h" // sa-mp
-#include "../Renderer/StencilShadows.h"
-#include "../RwStuff/NodeNamePlugin.h"
-#include "../RwStuff/RwCam.h"
-#include "../Scripts/script.h"
-#include "../app/app.h"
-#include "../skeleton/event.h"
-#include "../Renderer/RenderZone.h"
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom

@@ -1454,14 +1454,9 @@ CTask* CTaskComplexInWater::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(const bool bStayInSamePlace)
-    : m_bStayInSamePlace(bStayInSamePlace)
-{
-}
+CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(const bool bStayInSamePlace) : m_bStayInSamePlace(bStayInSamePlace) {}
 
-CTaskSimpleSetStayInSamePlace::~CTaskSimpleSetStayInSamePlace()
-{
-}
+CTaskSimpleSetStayInSamePlace::~CTaskSimpleSetStayInSamePlace() {}
 
 bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* pPed)
 {
@@ -1469,14 +1464,9 @@ bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* pPed)
     return true;
 }
 
-CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(const bool bKindaStayInSamePlace)
-    : m_bKindaStayInSamePlace(bKindaStayInSamePlace)
-{
-}
+CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(const bool bKindaStayInSamePlace) : m_bKindaStayInSamePlace(bKindaStayInSamePlace) {}
 
-CTaskSimpleSetKindaStayInSamePlace::~CTaskSimpleSetKindaStayInSamePlace()
-{
-}
+CTaskSimpleSetKindaStayInSamePlace::~CTaskSimpleSetKindaStayInSamePlace() {}
 
 bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(CPed* pPed)
 {
@@ -1484,19 +1474,13 @@ bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(CPed* pPed)
     return true;
 }
 
-CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int nSwitchOn)
-    : m_nToggleType(nSwitchOn)
-{
-}
+CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int nSwitchOn) : m_nToggleType(nSwitchOn) {}
 
-CTaskSimpleDuckToggle::~CTaskSimpleDuckToggle()
-{
-}
+CTaskSimpleDuckToggle::~CTaskSimpleDuckToggle() {}
 
 bool CTaskSimpleDuckToggle::ProcessPed(CPed* pPed)
 {
-    if ((m_nToggleType == TOGGLE_DUCK_OFF || m_nToggleType == TOGGLE_DUCK_AUTO) &&
-        pPed->GetPedIntelligence()->GetTaskDuck(false))
+    if ((m_nToggleType == TOGGLE_DUCK_OFF || m_nToggleType == TOGGLE_DUCK_AUTO) && pPed->GetPedIntelligence()->GetTaskDuck(false))
     {
         pPed->GetPedIntelligence()->GetTaskDuck(false)->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
         if (pPed->GetPedIntelligence()->GetTaskUseGun())
@@ -1505,9 +1489,8 @@ bool CTaskSimpleDuckToggle::ProcessPed(CPed* pPed)
     else if (m_nToggleType == TOGGLE_DUCK_ON || m_nToggleType == TOGGLE_DUCK_AUTO)
     {
         CTaskSimpleDuck* pUncontrolledDuck = NULL;
-        if (pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
-            pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_DUCK)
-            pUncontrolledDuck = (CTaskSimpleDuck *)pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+        if (pPed->GetPedIntelligence()->GetTaskActiveSimplest() && pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_DUCK)
+            pUncontrolledDuck = (CTaskSimpleDuck*)pPed->GetPedIntelligence()->GetTaskActiveSimplest();
 
         if (pPed->GetPedIntelligence()->GetTaskDuck(true) == NULL)
         {
@@ -1527,8 +1510,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(CPed* pPed)
                 if (!pPed->GetPedIntelligence()->GetTaskDuck(true)->SetControlType(DUCK_SCRIPT_CONTROLLED))
                 {
                     pPed->GetPedIntelligence()->GetTaskDuck(true)->AbortBecauseOfOtherDuck(pPed);
-                    pPed->GetPedIntelligence()->AddTaskSecondaryDuck(
-                        new CTaskSimpleDuck(DUCK_SCRIPT_CONTROLLED, 0, -1));
+                    pPed->GetPedIntelligence()->AddTaskSecondaryDuck(new CTaskSimpleDuck(DUCK_SCRIPT_CONTROLLED, 0, -1));
                 }
             }
         }
@@ -1537,16 +1519,9 @@ bool CTaskSimpleDuckToggle::ProcessPed(CPed* pPed)
     return true;
 }
 
-CTaskSimpleTired::CTaskSimpleTired(const int iDuration)
-    : CTaskSimple(),
-      m_iDuration(iDuration),
-      m_pAnim(NULL)
-{
-}
+CTaskSimpleTired::CTaskSimpleTired(const int iDuration) : CTaskSimple(), m_iDuration(iDuration), m_pAnim(NULL) {}
 
-CTaskSimpleTired::~CTaskSimpleTired()
-{
-}
+CTaskSimpleTired::~CTaskSimpleTired() {}
 
 bool CTaskSimpleTired::ProcessPed(CPed* pPed)
 {
@@ -1566,26 +1541,19 @@ void CTaskSimpleTired::StartAnim(CPed* pPed)
     pPed->SetMoveAnim();
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
     if (pPed == FindPlayerPed() && CClothes::GetDefaultPlayerMotionGroup() == ANIM_PLAYER_FAT_PED)
-        m_pAnim = CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED,
-                                               ANIM_STD_IDLE_TIRED, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED, ANIM_STD_IDLE_TIRED, 4.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
 }
 
 bool CTaskSimpleTired::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    if (m_pAnim && m_pAnim == RpAnimBlendClumpGetAssociation((rw::Clump *)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED))
+    if (m_pAnim && m_pAnim == RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED))
         m_pAnim->SetBlendDelta(-4.0f);
     return true;
 }
 
-CTaskSimpleSitDown::CTaskSimpleSitDown(bool sitOnStep)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_pAnim(NULL),
-      m_sitOnStep(sitOnStep)
-{
-}
+CTaskSimpleSitDown::CTaskSimpleSitDown(bool sitOnStep) : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
 
 CTaskSimpleSitDown::~CTaskSimpleSitDown()
 {
@@ -1634,31 +1602,22 @@ bool CTaskSimpleSitDown::ProcessPed(CPed* pPed)
 void CTaskSimpleSitDown::StartAnim(CPed* pPed)
 {
     if (m_sitOnStep)
-        m_pAnim =
-            CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_DOWN, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_DOWN, 4.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_DOWN, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_DOWN, 4.0f);
     m_pAnim->SetFinishCallback(FinishAnimSitDownCB, this);
 }
 
 void CTaskSimpleSitDown::FinishAnimSitDownCB(CAnimBlendAssociation* pAnim, void* pData)
 {
-    CTaskSimpleSitDown* p = (CTaskSimpleSitDown *)pData;
+    CTaskSimpleSitDown* p = (CTaskSimpleSitDown*)pData;
     p->m_pAnim = NULL;
     p->m_bIsFinished = true;
 }
 
-CTaskSimpleSitIdle::CTaskSimpleSitIdle(const int iDuration, bool sitOnStep)
-    : CTaskSimple(),
-      m_iDuration(iDuration),
-      m_pAnim(NULL),
-      m_sitOnStep(sitOnStep)
-{
-}
+CTaskSimpleSitIdle::CTaskSimpleSitIdle(const int iDuration, bool sitOnStep) : CTaskSimple(), m_iDuration(iDuration), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
 
-CTaskSimpleSitIdle::~CTaskSimpleSitIdle()
-{
-}
+CTaskSimpleSitIdle::~CTaskSimpleSitIdle() {}
 
 void CTaskSimpleSitIdle::SetTimer(const int iDuration)
 {
@@ -1700,22 +1659,19 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* pPed)
             {
                 CVector pedToPed = pClosestPed->GetPosition() - pPed->GetPosition();
                 float dot = DotProduct(pedToPed, pPed->GetForward());
-                if (dot > SIT_IDLE_LOOK_PED_MIN_DOT &&
-                    CGeneral::GetRandomNumberInRange(0, 100) < SIT_IDLE_LOOK_PED_PERCENT)
+                if (dot > SIT_IDLE_LOOK_PED_MIN_DOT && CGeneral::GetRandomNumberInRange(0, 100) < SIT_IDLE_LOOK_PED_PERCENT)
                 {
                     triggeredLookAt = true;
-                    g_ikChainMan.LookAt("TaskSitIdle", pPed, pClosestPed, (int32)timeToLook, BONETAG_HEAD, NULL, false,
-                                        LOOK_AT_DEFAULT_SPEED, 750, LOOK_AT_DEFAULT_PRIORITY, false);
+                    g_ikChainMan.LookAt("TaskSitIdle", pPed, pClosestPed, (int32)timeToLook, BONETAG_HEAD, NULL, false, LOOK_AT_DEFAULT_SPEED, 750, LOOK_AT_DEFAULT_PRIORITY,
+                                        false);
                 }
             }
             if (!triggeredLookAt)
             {
                 CVector lookAtPos = pPed->GetPosition();
                 lookAtPos += pPed->GetForward() * CGeneral::GetRandomNumberInRange(1.0f, SIT_IDLE_LOOK_MAX_FWD);
-                lookAtPos += pPed->GetRight() *
-                             CGeneral::GetRandomNumberInRange(-SIT_IDLE_LOOK_MAX_SIDE, SIT_IDLE_LOOK_MAX_SIDE);
-                g_ikChainMan.LookAt("TaskSitIdle", pPed, NULL, (int32)timeToLook, -1, &lookAtPos, false,
-                                    LOOK_AT_DEFAULT_SPEED, 750, LOOK_AT_DEFAULT_PRIORITY, false);
+                lookAtPos += pPed->GetRight() * CGeneral::GetRandomNumberInRange(-SIT_IDLE_LOOK_MAX_SIDE, SIT_IDLE_LOOK_MAX_SIDE);
+                g_ikChainMan.LookAt("TaskSitIdle", pPed, NULL, (int32)timeToLook, -1, &lookAtPos, false, LOOK_AT_DEFAULT_SPEED, 750, LOOK_AT_DEFAULT_PRIORITY, false);
             }
         }
     }
@@ -1733,21 +1689,14 @@ void CTaskSimpleSitIdle::StartAnim(CPed* pPed)
 {
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
     if (m_sitOnStep)
-        m_pAnim =
-            CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_IDLE, 256.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_IDLE, 256.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_IDLE, 256.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_IDLE, 256.0f);
     if (m_pAnim)
         m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(SIT_IDLE_ANIM_MIN_SPEED, SIT_IDLE_ANIM_MAX_SPEED));
 }
 
-CTaskSimpleStandUp::CTaskSimpleStandUp(bool sitOnStep)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_pAnim(NULL),
-      m_sitOnStep(sitOnStep)
-{
-}
+CTaskSimpleStandUp::CTaskSimpleStandUp(bool sitOnStep) : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
 
 CTaskSimpleStandUp::~CTaskSimpleStandUp()
 {
@@ -1795,7 +1744,7 @@ bool CTaskSimpleStandUp::ProcessPed(CPed* pPed)
 
 void CTaskSimpleStandUp::FinishAnimStandUpCB(CAnimBlendAssociation* pAnim, void* pData)
 {
-    CTaskSimpleStandUp* p = (CTaskSimpleStandUp *)pData;
+    CTaskSimpleStandUp* p = (CTaskSimpleStandUp*)pData;
     p->m_pAnim = NULL;
     p->m_bIsFinished = true;
 }
@@ -1803,21 +1752,16 @@ void CTaskSimpleStandUp::FinishAnimStandUpCB(CAnimBlendAssociation* pAnim, void*
 void CTaskSimpleStandUp::StartAnim(CPed* pPed)
 {
     if (m_sitOnStep)
-        m_pAnim =
-            CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_UP, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_ATTR_PED, ANIM_ATTR_SEATSTEP_UP, 4.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((rw::Clump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_UP, 4.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_UP, 4.0f);
     m_pAnim->SetFinishCallback(FinishAnimStandUpCB, this);
 }
 
 const int CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration = 20000;
 
-CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(const int iDuration, bool sitOnStep,
-                                                                               bool doInstantly)
-    : CTaskComplex(),
-      m_iDuration(iDuration),
-      m_sitOnStep(sitOnStep),
-      m_doInstantly(doInstantly)
+CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(const int iDuration, bool sitOnStep, bool doInstantly) :
+    CTaskComplex(), m_iDuration(iDuration), m_sitOnStep(sitOnStep), m_doInstantly(doInstantly)
 {
     m_animsReferenced = false;
 }
@@ -1846,36 +1790,36 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(CPed* pPed)
     CTask* pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
-    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (m_sitOnStep)
-        {
-            if (m_animsReferenced)
+        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            if (m_sitOnStep)
+            {
+                if (m_animsReferenced)
+                {
+                    if (m_doInstantly)
+                        return CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_IDLE);
+                    else
+                        return CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_DOWN);
+                }
+                else
+                    return new CTaskSimpleStandStill(SIT_DOWN_WAIT_TIME, false, false, 8.0f);
+            }
+            else
             {
                 if (m_doInstantly)
                     return CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_IDLE);
                 else
                     return CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_DOWN);
             }
-            else
-                return new CTaskSimpleStandStill(SIT_DOWN_WAIT_TIME, false, false, 8.0f);
-        }
-        else
-        {
-            if (m_doInstantly)
-                return CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_IDLE);
-            else
-                return CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_DOWN);
-        }
-        break;
-    case CTaskTypes::TASK_SIMPLE_SIT_DOWN:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_IDLE);
-        break;
-    case CTaskTypes::TASK_SIMPLE_SIT_IDLE:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_UP);
-        break;
-    case CTaskTypes::TASK_SIMPLE_STAND_UP:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
-        break;
+            break;
+        case CTaskTypes::TASK_SIMPLE_SIT_DOWN:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_IDLE);
+            break;
+        case CTaskTypes::TASK_SIMPLE_SIT_IDLE:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_UP);
+            break;
+        case CTaskTypes::TASK_SIMPLE_STAND_UP:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+            break;
     }
     return pNextSubTask;
 }
@@ -1885,18 +1829,18 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateSubTask(const int iSubTaskT
     CTask* pSubTask = NULL;
     switch (iSubTaskType)
     {
-    case CTaskTypes::TASK_SIMPLE_SIT_DOWN:
-        pSubTask = new CTaskSimpleSitDown(m_sitOnStep);
-        break;
-    case CTaskTypes::TASK_SIMPLE_SIT_IDLE:
-        pSubTask = new CTaskSimpleSitIdle(m_iDuration, m_sitOnStep);
-        break;
-    case CTaskTypes::TASK_SIMPLE_STAND_UP:
-        pSubTask = new CTaskSimpleStandUp(m_sitOnStep);
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        pSubTask = NULL;
-        break;
+        case CTaskTypes::TASK_SIMPLE_SIT_DOWN:
+            pSubTask = new CTaskSimpleSitDown(m_sitOnStep);
+            break;
+        case CTaskTypes::TASK_SIMPLE_SIT_IDLE:
+            pSubTask = new CTaskSimpleSitIdle(m_iDuration, m_sitOnStep);
+            break;
+        case CTaskTypes::TASK_SIMPLE_STAND_UP:
+            pSubTask = new CTaskSimpleStandUp(m_sitOnStep);
+            break;
+        case CTaskTypes::TASK_FINISHED:
+            pSubTask = NULL;
+            break;
     }
     return pSubTask;
 }
@@ -1925,8 +1869,8 @@ CTask* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d offsetPos,
-                                                   bool useTorso, float speed, int32 blendTime, int32 priority)
+CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d offsetPos, bool useTorso, float speed, int32 blendTime,
+                                                   int32 priority)
 {
     m_pEntity = pEntity;
     m_time = time;
@@ -1964,8 +1908,7 @@ CTask* CTaskSimpleTriggerLookAt::Clone() const
             time = 100;
         }
     }
-    return new CTaskSimpleTriggerLookAt(m_pEntity, time, offsetBoneTag, m_offsetPos, m_useTorso, m_speed, m_blendTime,
-                                        m_priority);
+    return new CTaskSimpleTriggerLookAt(m_pEntity, time, offsetBoneTag, m_offsetPos, m_useTorso, m_speed, m_blendTime, m_priority);
 }
 
 bool CTaskSimpleTriggerLookAt::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
@@ -1977,18 +1920,13 @@ bool CTaskSimpleTriggerLookAt::ProcessPed(CPed* pPed)
 {
     if (m_nonNullEntity && !m_pEntity)
         return true;
-    g_ikChainMan.LookAt("TaskTriggerLookAt", pPed, m_pEntity, m_time, m_offsetBoneTag, &m_offsetPos, m_useTorso,
-                        m_speed, m_blendTime, m_priority, false);
+    g_ikChainMan.LookAt("TaskTriggerLookAt", pPed, m_pEntity, m_time, m_offsetBoneTag, &m_offsetPos, m_useTorso, m_speed, m_blendTime, m_priority, false);
     return true;
 }
 
-CTaskSimpleClearLookAt::CTaskSimpleClearLookAt()
-{
-}
+CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
 
-CTaskSimpleClearLookAt::~CTaskSimpleClearLookAt()
-{
-}
+CTaskSimpleClearLookAt::~CTaskSimpleClearLookAt() {}
 
 bool CTaskSimpleClearLookAt::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
@@ -2061,12 +1999,7 @@ int32 CTaskSequences::GetAvailableSlot(bool bSequenceForMission)
     return iSequenceID;
 }
 
-CTaskComplexUseSequence::CTaskComplexUseSequence(const int id)
-    : CTaskComplex(),
-      m_id(id),
-      m_iProgress1(0),
-      m_iProgress2(-1),
-      m_iRepeatProgress(0)
+CTaskComplexUseSequence::CTaskComplexUseSequence(const int id) : CTaskComplex(), m_id(id), m_iProgress1(0), m_iProgress2(-1), m_iRepeatProgress(0)
 {
     CTaskSequences::ms_taskSequence[m_id].Register();
 }
@@ -2080,7 +2013,7 @@ CTaskComplexUseSequence::~CTaskComplexUseSequence()
 bool CTaskComplexUseSequence::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
     const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-    if (b && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage *)pEvent)->HasKilledPed())
+    if (b && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage*)pEvent)->HasKilledPed())
     {
         CTaskSequences::ms_taskSequence[m_id].DeRegister();
         m_id = -1;
@@ -2105,7 +2038,7 @@ CTask* CTaskComplexUseSequence::CreateFirstSubTask(CPed* pPed)
     {
         if (p->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
         {
-            CTaskComplexUseSequence* pTaskUseSequence = (CTaskComplexUseSequence *)p;
+            CTaskComplexUseSequence* pTaskUseSequence = (CTaskComplexUseSequence*)p;
             pTaskUseSequence->SetProgress(m_iProgress2, -1);
         }
     }

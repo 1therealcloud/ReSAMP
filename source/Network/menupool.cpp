@@ -5,9 +5,10 @@
 #include "../skeleton/skeleton.h"
 #include "netgame.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CMenuPool::CMenuPool()
 {

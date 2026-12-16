@@ -358,6 +358,7 @@ private:
     bool m_bAimImmediate;
     bool m_bLHandNext; // a twin's continuous fire's next shot from the left hand
     bool m_bBlockedLOS;
+
 public:
     CTaskSimpleUseGun(CEntity*, CVector, int8, int16, bool);
     virtual ~CTaskSimpleUseGun();
@@ -651,39 +652,51 @@ class CTaskSimpleGunControl : public CTaskSimple
     bool m_bBlockedLOS;
     bool m_bAimImmediate;
     static uint32 DEFAULT_GUN_ATTACK_PERIOD;
+
 public:
-    CTaskSimpleGunControl(CEntity *, const CVector *, const CVector *, int8, int16, int32);
+    CTaskSimpleGunControl(CEntity*, const CVector*, const CVector*, int8, int16, int32);
     virtual ~CTaskSimpleGunControl();
     virtual CTask* Clone() const
     {
-        CTaskSimpleGunControl* p = new CTaskSimpleGunControl(m_pTargetEntity, &m_vecTargetPos, &m_vecMoveTarget,
-                                                             m_nFiringTask, m_nBurstLength, m_nDuration);
+        CTaskSimpleGunControl* p = new CTaskSimpleGunControl(m_pTargetEntity, &m_vecTargetPos, &m_vecMoveTarget, m_nFiringTask, m_nBurstLength, m_nDuration);
         p->m_bAimImmediate = m_bAimImmediate;
         return p;
     }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GUN_CTRL; }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_GUN_CTRL;
+    }
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
-    void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
-    bool IsLineOfSightBlocked() { return m_bBlockedLOS; }
+    void SetAimImmediate(const bool b)
+    {
+        m_bAimImmediate = b;
+    }
+    bool IsLineOfSightBlocked()
+    {
+        return m_bBlockedLOS;
+    }
     void ChangeFiringTask(int8 nFiringTask, CEntity* pTargetEntity, CVector* pTargetPos, CVector* pMoveTarget);
 };
 
 class CTaskSimpleSetCharIgnoreWeaponRangeFlag : public CTaskSimple
 {
     bool m_bIgnoreRange;
+
 public:
-    CTaskSimpleSetCharIgnoreWeaponRangeFlag(const bool bIgnoreRange)
-        : CTaskSimple(),
-          m_bIgnoreRange(bIgnoreRange)
+    CTaskSimpleSetCharIgnoreWeaponRangeFlag(const bool bIgnoreRange) : CTaskSimple(), m_bIgnoreRange(bIgnoreRange) {}
+    virtual CTask* Clone() const
     {
+        return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(m_bIgnoreRange);
     }
-    virtual CTask* Clone() const { return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(m_bIgnoreRange); }
     virtual int GetTaskType() const
     {
         return CTaskTypes::TASK_SIMPLE_SET_CHAR_IGNORE_WEAPON_RANGE_FLAG;
     }
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent) { return false; }
+    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
+    {
+        return false;
+    }
     virtual bool ProcessPed(CPed* pPed);
 };
 
@@ -693,11 +706,18 @@ class CTaskSimpleThrowControl : public CTaskSimple
     bool m_bStartedThrowTask;
     CEntity* m_pTargetEntity;
     CVector m_vecTargetPos;
+
 public:
-    CTaskSimpleThrowControl(CEntity *, const CVector *);
-    virtual ~CTaskSimpleThrowControl();  // vtable 0
-    virtual CTask* Clone() const { return new CTaskSimpleThrowControl(m_pTargetEntity, &m_vecTargetPos); }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_THROW_CTRL; }  // vtable 5
-    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);  // vtable 7
-    virtual bool ProcessPed(CPed* pPed);  // vtable 9
+    CTaskSimpleThrowControl(CEntity*, const CVector*);
+    virtual ~CTaskSimpleThrowControl(); // vtable 0
+    virtual CTask* Clone() const
+    {
+        return new CTaskSimpleThrowControl(m_pTargetEntity, &m_vecTargetPos);
+    } // vtable 2
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_THROW_CTRL;
+    }                                                                                  // vtable 5
+    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent); // vtable 7
+    virtual bool ProcessPed(CPed* pPed);                                               // vtable 9
 };

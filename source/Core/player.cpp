@@ -48,8 +48,9 @@
 #include "Wanted.h"
 #include "World.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 static CVector NullVec(0.0f, 0.0f, 0.0f);
 
@@ -878,4 +879,3 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     Score = MIN(Score, PLAYER_MAX_SCORE);
     DisplayScore = MIN(DisplayScore, PLAYER_MAX_SCORE);
 }
-

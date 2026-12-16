@@ -13,13 +13,14 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/PostEffects.h"
+#include "../Renderer/RenderZone.h"
 #include "../RwStuff/lights.h"
 #include "Object.h"
 #include "ObjectData.h"
 
-#include <math.h>
 #include <tracy/Tracy.hpp>
-#include "../Renderer/RenderZone.h"
+
+#include <math.h>
 
 // BreakInfo_t as a breakable geometry's plugin data stores it, the pointers as 32-bit values
 typedef struct
@@ -206,7 +207,6 @@ int32 BreakableStreamGetSize(void* pData, int32 offset, int32 size)
 
 rw::bool32 BreakablePluginAttach()
 {
-
     g_BreakablePlugin = rw::Geometry::registerPlugin(sizeof(BreakInfo_t*), rwID_BREAKABLEPLUGIN, BreakableConstructor, BreakableDestructor, NULL);
 
     if (g_BreakablePlugin != -1)

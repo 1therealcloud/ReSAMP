@@ -2022,8 +2022,8 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
         vehicleTxdSlot = CTxdStore::AddTxdSlot("vehicle");
 
     // the spawn class and frequency are skipped
-    sscanf(pLine, "%d %23s %23s %7s %15s %31s %15s %*s %*d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, &flags, &rules, &wheelId,
-           &wheelScale, &wheelScaleRear, &wheelClass);
+    sscanf(pLine, "%d %23s %23s %7s %15s %31s %15s %*s %*d %d %x %d %f %f %d", &vehicleId, name, txdName, typeString, handlingString, gameName, animFileName, &flags, &rules,
+           &wheelId, &wheelScale, &wheelScaleRear, &wheelClass);
 
     pModel = CModelInfo::AddVehicleModel(vehicleId);
     pModel->SetModelName(name);
@@ -2125,8 +2125,8 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     char firstVoice[60];
     char lastVoice[60];
 
-    sscanf(pLine, "%d %23s %23s %23s %23s %23s %x %x %15s %d %d %19s %59s %59s", &id, name, txdname, pedtype, pedstats, animtype, &bDrivesCars, &Flags, animFileName, &radio1, &radio2, audioPedType,
-           firstVoice, lastVoice);
+    sscanf(pLine, "%d %23s %23s %23s %23s %23s %x %x %15s %d %d %19s %59s %59s", &id, name, txdname, pedtype, pedstats, animtype, &bDrivesCars, &Flags, animFileName, &radio1,
+           &radio2, audioPedType, firstVoice, lastVoice);
 
     pModel = CModelInfo::AddPedModel(id);
     pModel->SetModelName(name);
@@ -2207,8 +2207,8 @@ void CFileLoader::Load2dEffect(const char* pLine)
             char text3[33] = {' '};
             char text4[33] = {' '};
 
-            sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %d %32s %32s %32s %32s", &id, &x, &y, &z, &type, &rsWidth, &rsHeight, &rsRotX, &rsRotY, &rsRotZ, &flags32, text1, text2, text3,
-                   text4);
+            sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %d %32s %32s %32s %32s", &id, &x, &y, &z, &type, &rsWidth, &rsHeight, &rsRotX, &rsRotY, &rsRotZ, &flags32, text1, text2,
+                   text3, text4);
 
             pEffect->attr.rs.width = rsWidth;
             pEffect->attr.rs.height = rsHeight;
@@ -2575,8 +2575,8 @@ void CFileLoader::LoadEntryExit(const char* pLine)
     // dead stores
     posX = posY = posZ = normX = normY = normZ = 0.0f;
 
-    sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %31s %d %d %d %d", &px, &py, &pz, &prot, &wx, &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode,
-                  &flags, cTemp, &extracol, &numRandomPeds, &openTime, &shutTime);
+    sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %31s %d %d %d %d", &px, &py, &pz, &prot, &wx, &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode, &flags, cTemp,
+           &extracol, &numRandomPeds, &openTime, &shutTime);
 
     p_cIndex = strrchr(cTemp, '"');
     if (p_cIndex)

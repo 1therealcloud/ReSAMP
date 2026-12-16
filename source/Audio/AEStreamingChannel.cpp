@@ -4,8 +4,9 @@
 #include "AESmoothFadeThread.h"
 #include "AEStreamingDecoder.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // the only bit of the track flags this code tests
 #define STREAM_FLAG_LOOP 0x1

@@ -8,12 +8,12 @@
 #include <AL/alc.h>
 #include <AL/alext.h>
 #include <AL/efx-presets.h>
-
 #include <atomic>
+#include <tracy/Tracy.hpp>
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 CAEAudioMixer AEAudioMixer;
 
@@ -28,8 +28,8 @@ static float VolumeToGain(int32 volume)
 }
 
 CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D, const void* pData) :
-    m_nRefs(1), m_nBytes(numBytes), m_nChannels(numChannels), m_nSampleRate(sampleRate), m_b3D(b3D), m_nVolume(AE_BUFFER_VOLUME_MAX), m_nSource(0), m_nBuffer(0),
-    m_nCursor(0), m_bLooping(false), m_bEnded(false), m_bEQEnabled(false), m_fLowPassGain(1.0f), m_fLowPassGainHF(1.0f), m_fRadius(0.0f)
+    m_nRefs(1), m_nBytes(numBytes), m_nChannels(numChannels), m_nSampleRate(sampleRate), m_b3D(b3D), m_nVolume(AE_BUFFER_VOLUME_MAX), m_nSource(0), m_nBuffer(0), m_nCursor(0),
+    m_bLooping(false), m_bEnded(false), m_bEQEnabled(false), m_fLowPassGain(1.0f), m_fLowPassGainHF(1.0f), m_fRadius(0.0f)
 {
     m_nLoopBytes = numBytes / (numChannels * 2) * (numChannels * 2);
     m_nLoopStart = 0;
@@ -404,8 +404,7 @@ static void PrintDevice(ALCdevice* pDevice)
 
 CAEAudioMixer::CAEAudioMixer() :
     m_pDevice(NULL), m_pContext(NULL), m_nReverbEffect(0), m_nReverbSlot(0), m_nLowPassFilter(0), m_nEchoEffect(0), m_nEchoSlot(0), m_fEchoGain(0.0f), m_bMuted(false)
-{
-}
+{}
 
 // at exit without CAEAudioHardware::Terminate only the device is closed: the smooth fade thread, destroyed in another
 // unit's order, may still hold buffers, their openal calls then do nothing

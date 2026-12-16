@@ -241,6 +241,7 @@ class CTaskSimpleEvasiveDive : public CTaskSimple
     CVehicle* m_pTargetVehicle;
     bool m_bIsFinished;
     CAnimBlendAssociation* m_pAnim;
+
 public:
     virtual ~CTaskSimpleEvasiveDive();
     virtual CTask* Clone() const
@@ -254,8 +255,9 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation* pAnim, void* pData);
+
 private:
-    CTaskSimpleEvasiveDive(CVehicle *);
+    CTaskSimpleEvasiveDive(CVehicle*);
     void StartAnim(CPed* pPed);
 };
 
@@ -266,13 +268,13 @@ protected:
     int m_iUnconsciousTime;
     CVector m_vDiveDir;
     bool m_bAchieveHeadingFirst;
+
 public:
-    CTaskComplexEvasiveDiveAndGetUp(CVehicle *, const int, const CVector &, bool);
+    CTaskComplexEvasiveDiveAndGetUp(CVehicle*, const int, const CVector&, bool);
     virtual ~CTaskComplexEvasiveDiveAndGetUp();
     virtual CTask* Clone() const
     {
-        return new CTaskComplexEvasiveDiveAndGetUp(m_pTargetVehicle, m_iUnconsciousTime, m_vDiveDir,
-                                                   m_bAchieveHeadingFirst);
+        return new CTaskComplexEvasiveDiveAndGetUp(m_pTargetVehicle, m_iUnconsciousTime, m_vDiveDir, m_bAchieveHeadingFirst);
     }
     virtual int GetTaskType() const
     {
@@ -282,6 +284,7 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
+
 private:
     friend class CTaskComplexDiveFromAttachedEntityAndGetUp;
     CTask* CreateSubTask(const int iSubTaskType) const;
@@ -291,10 +294,7 @@ private:
 class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
 {
 public:
-    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime)
-        : CTaskComplexEvasiveDiveAndGetUp(NULL, iUnconsciousTime, CVector(0.0f, 0.0f, 0.0f), true)
-    {
-    }
+    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime) : CTaskComplexEvasiveDiveAndGetUp(NULL, iUnconsciousTime, CVector(0.0f, 0.0f, 0.0f), true) {}
     virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp() {}
     virtual CTask* Clone() const
     {

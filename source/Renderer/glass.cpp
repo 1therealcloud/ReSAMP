@@ -21,11 +21,12 @@
 #include "../Objects/Object.h"
 #include "../Templates/Pool.h"
 #include "../Vehicles/Vehicle.h"
+#include "RenderZone.h"
 #include "Shadows.h"
 #include "Sprite.h"
 #include "color.h"
+
 #include <tracy/Tracy.hpp>
-#include "RenderZone.h"
 
 uint32 CGlass::NumGlassEntities;
 CEntity* CGlass::apEntitiesToBeRendered[NUM_GLASS_ENTITIES];

@@ -24,9 +24,10 @@
 #include "../Vehicles/handlingMgr.h"
 #include "FurnitureManager.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 InteriorManager_c g_interiorMan;
 
@@ -406,4 +407,3 @@ bool InteriorManager_c::IsGroupActive(int32 groupId)
 
     return false;
 }
-

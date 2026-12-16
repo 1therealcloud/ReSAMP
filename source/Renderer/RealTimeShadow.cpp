@@ -18,8 +18,9 @@
 #include "Shadows.h"
 #include "color.h"
 
-#include <stdlib.h>
 #include <tracy/Tracy.hpp>
+
+#include <stdlib.h>
 
 CRealTimeShadowManager g_realTimeShadowMan;
 
@@ -199,7 +200,7 @@ rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed, bool bInvert)
     {
         // silentpatch: the flags were only cleared on the first atomic's geometry
         FORLIST(lnk, pClump->atomics)
-            ShCamRenderAtomic(rw::Atomic::fromClump(lnk));
+        ShCamRenderAtomic(rw::Atomic::fromClump(lnk));
 
         // silentpatch: the weapon and the jetpack cast shadows too
         if (pPed)
@@ -207,8 +208,7 @@ rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed, bool bInvert)
             bool bRenderWeapon = !pPed->GetPlayerData() || pPed->GetPlayerData()->m_bRenderWeapon;
             if (bRenderWeapon && (!pPed->m_nPhysicalFlags.bIsInWater || !pPed->GetPedIntelligence()->GetTaskSwim()))
             {
-                bool bTwinPistol =
-                    CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL);
+                bool bTwinPistol = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL);
                 for (int32 i = 0; i < (bTwinPistol ? 2 : 1); i++)
                 {
                     rw::Clump* pWeaponClump = pPed->PlaceWeapon(i != 0);
@@ -227,7 +227,7 @@ rw::Camera* CShadowCamera::Update(rw::Clump* pClump, CPed* pPed, bool bInvert)
             if (rw::Clump* pJetPackClump = pJetPackTask ? pJetPackTask->PlaceJetPack(pPed) : NULL)
             {
                 FORLIST(lnk, pJetPackClump->atomics)
-                    ShCamRenderAtomic(rw::Atomic::fromClump(lnk));
+                ShCamRenderAtomic(rw::Atomic::fromClump(lnk));
             }
         }
 
@@ -1122,7 +1122,6 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
 
 void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow* pRealTimeShadow)
 {
-
     if (m_initialised)
     {
         pRealTimeShadow->m_pPhysical->m_pRealTimeShadow = NULL;

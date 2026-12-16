@@ -10,6 +10,7 @@
 // IsForeground
 #include "../app/app.h"
 #include "../platform/platform.h"
+
 #include <tracy/Tracy.hpp>
 
 CAEStreamThread::CAEStreamThread() {}

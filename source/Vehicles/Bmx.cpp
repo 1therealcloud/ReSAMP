@@ -151,7 +151,6 @@ void CBmx::ProcessControl()
 
 bool CBmx::ProcessAI(uint32& nProcContFlags)
 {
-
     m_bIsFreewheeling = false;
 
     switch (GetStatus())

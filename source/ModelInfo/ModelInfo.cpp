@@ -234,7 +234,6 @@ bool CModelInfo::IsCarModel(int32 index)
     return false;
 }
 
-
 bool CModelInfo::IsHeliModel(int32 index)
 {
     CVehicleModelInfo* pVehicleInfo;

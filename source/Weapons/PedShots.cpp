@@ -3,10 +3,10 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Core/World.h"
+#include "../Network/localplayer.h"
 #include "../Network/netgame.h"
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
-#include "../Network/localplayer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "BulletInfo.h"

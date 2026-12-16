@@ -316,8 +316,7 @@ static void BlendFrame(AnimBlendFrameData* pFrameData, AnimBlendUpdateData* pAni
     bool hasLooped = false;
 
     // 2d extraction moves only along y, and along x if the animation allows it
-    auto addExtracted = [b3d](CVector& dst, const CVector& src, CAnimBlendAssociation* pAssoc)
-    {
+    auto addExtracted = [b3d](CVector& dst, const CVector& src, CAnimBlendAssociation* pAssoc) {
         if (b3d)
             dst += src;
         else
@@ -331,8 +330,8 @@ static void BlendFrame(AnimBlendFrameData* pFrameData, AnimBlendUpdateData* pAni
     for (ppAnimBlendNode = pAnimBlendUpdateData->apAnimBlendNodeArrays; *ppAnimBlendNode; ppAnimBlendNode++)
     {
         CAnimBlendAssociation* pAssoc = (*ppAnimBlendNode)->GetAssociation();
-        if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetSequence()->IsFlagSet(ABS_FLAG_HASTRANSLATION) &&
-            !pAssoc->IsFlagSet(ABA_FLAG_IGNORE_ROOT_TRANSLATION) && pAssoc->IsFlagSet(ABA_FLAG_CANEXTRACTVELOCITY))
+        if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetSequence()->IsFlagSet(ABS_FLAG_HASTRANSLATION) && !pAssoc->IsFlagSet(ABA_FLAG_IGNORE_ROOT_TRANSLATION) &&
+            pAssoc->IsFlagSet(ABA_FLAG_CANEXTRACTVELOCITY))
         {
             NodeGetCurrentTranslation<bCompressed>(*ppAnimBlendNode, vec, 1.0f - partialBlend);
             addExtracted(translationBefore, vec, pAssoc);

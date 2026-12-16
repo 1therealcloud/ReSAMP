@@ -28,8 +28,9 @@
 #include "ColTriangle.h"
 #include "StoredCollPoly.h"
 
-#include <new>
 #include <tracy/Tracy.hpp>
+
+#include <new>
 #if defined(__SSE2__) || defined(_M_X64)
 #include <emmintrin.h>
 #endif

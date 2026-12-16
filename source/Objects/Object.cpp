@@ -28,7 +28,6 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "ObjectMaterial.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CustomBuildingRenderer.h"
@@ -48,6 +47,8 @@
 #include "BreakObject.h"
 #include "DummyObject.h"
 #include "ObjectData.h"
+#include "ObjectMaterial.h"
+
 #include <tracy/Tracy.hpp>
 
 typedef const float TweakFloat;

@@ -8,6 +8,7 @@
 #include "AnimManager.h"
 #include "List.h"
 #include "RpAnimBlend.h"
+
 #include <tracy/Tracy.hpp>
 
 CAnimBlendStaticAssociation::CAnimBlendStaticAssociation() : m_bitsFlag(0), m_animId(-1), m_animGrp(-1), m_pAnimBlendSequences(NULL), m_pAnimBlendHierarchy(NULL) {}

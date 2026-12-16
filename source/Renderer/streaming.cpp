@@ -7,10 +7,11 @@
 #include "../Network/netgame.h"
 #include "../platform/platform.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 inline void CStreaming::RequestTxd(int32 index, int32 flags)
 {
     RequestModel(index + RESOURCE_ID_TXD, flags);
@@ -1391,7 +1392,6 @@ void CStreaming::FlushRequestList()
 
 void CStreaming::LoadScene(const CVector& posn)
 {
-
     bLoadingScene = true;
 
     CStreamingInfo *pToDelete, *pPrev;
@@ -1514,7 +1514,6 @@ void CStreaming::RemoveBuildingsNotInArea(int32 area)
 
 void CStreaming::RemoveAllUnusedModels()
 {
-
     for (int32 i = 0; i < 50; i++)
         RemoveLoadedVehicle();
 
@@ -2389,4 +2388,3 @@ void CStreaming::SetMissionDoesntRequireSpecialChar(int32 index)
 {
     SetMissionDoesntRequireModel(index + 290);
 }
-

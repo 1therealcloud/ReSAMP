@@ -1,8 +1,9 @@
 #include "AESmoothFadeThread.h"
 #include "AEStaticChannel.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // fills the mixer's buffer (AEAudioMixer.h) in place of the original's DirectSound buffer
 

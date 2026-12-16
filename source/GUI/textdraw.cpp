@@ -11,10 +11,11 @@
 #include "../skeleton/skeleton.h"
 #include "model_preview.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <tracy/Tracy.hpp>
 
 rw::Texture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
 uint32 g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];

@@ -21,12 +21,11 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../skeleton/skeleton.h"
+#include "RenderZone.h"
 #include "RtShadows.h"
 #include "Sprite.h"
 #include "color.h"
 #include "sprite2d.h"
-#include "RenderZone.h"
-
 
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
 #define MAX_STENCIL_SHADOW_OBJECTS 64

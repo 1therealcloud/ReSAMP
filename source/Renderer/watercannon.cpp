@@ -19,8 +19,9 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
-#include <tracy/Tracy.hpp>
 #include "RenderZone.h"
+
+#include <tracy/Tracy.hpp>
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 static uint16 WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];

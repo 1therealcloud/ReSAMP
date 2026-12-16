@@ -13,18 +13,19 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/ObjectMaterial.h"
-#include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
+#include "../Pipes/MBR/CustomPipelinesCommon.h"
+#include "../Renderer/RenderZone.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
 #include "handy.h"
 #include "lights.h"
 
-#include <new>
-#include "../Renderer/RenderZone.h"
 #include <tracy/Tracy.hpp>
+
+#include <new>
 
 // the file's own square macro
 #define SQR(x) ((x) * (x))
@@ -1100,9 +1101,7 @@ static void RenderEntityAlphaMeshes(void* pObj, float dist)
 }
 
 // one that had no others
-static void RenderEntityNothing(void* pObj, float dist)
-{
-}
+static void RenderEntityNothing(void* pObj, float dist) {}
 
 void CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes()
 {

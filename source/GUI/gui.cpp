@@ -9,6 +9,8 @@
 #include "../Network/textdrawpool.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/Im2dCache.h"
+#include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../app/keyboard.h"
 #include "../platform/platform.h"
@@ -18,8 +20,7 @@
 #include "cmdprocs.h"
 #include "model_preview.h"
 #include "screenshot.h"
-#include "../Renderer/Im2dCache.h"
-#include "../Renderer/RenderZone.h"
+
 #include <tracy/Tracy.hpp>
 
 static bool s_initialised;

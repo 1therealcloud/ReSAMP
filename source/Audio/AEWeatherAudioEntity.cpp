@@ -21,6 +21,7 @@
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
+
 #include <tracy/Tracy.hpp>
 
 // the weather's own tags for its sounds (CAESound::SetAudioEvent), which UpdateParameters tests: GameAudioEvents'
@@ -330,7 +331,8 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                     if (fCityNoiseVolumeBoostResidueLeft > 0.0f)
                     {
                         pSound->SetEmittedVolume(
-                            MAX(fOldEmittedVolume - 0.3f * CTimer::GetTimeStepRatio30() - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueLeft), fMaxCityNoiseVolume - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueLeft)));
+                            MAX(fOldEmittedVolume - 0.3f * CTimer::GetTimeStepRatio30() - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueLeft),
+                                fMaxCityNoiseVolume - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueLeft)));
                         fCityNoiseVolumeBoostResidueLeft -= MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueLeft);
                     }
                     else
@@ -379,7 +381,8 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
                     if (fCityNoiseVolumeBoostResidueRight > 0.0f)
                     {
                         pSound->SetEmittedVolume(
-                            MAX(fOldEmittedVolume - 0.3f * CTimer::GetTimeStepRatio30() - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueRight), fMaxCityNoiseVolume - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueRight)));
+                            MAX(fOldEmittedVolume - 0.3f * CTimer::GetTimeStepRatio30() - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueRight),
+                                fMaxCityNoiseVolume - MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueRight)));
                         fCityNoiseVolumeBoostResidueRight -= MIN(1.3f * CTimer::GetTimeStepRatio30(), fCityNoiseVolumeBoostResidueRight);
                     }
                     else

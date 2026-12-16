@@ -4,7 +4,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioEvents.h"
-#include "../Scripts/commands.h"
 #include "../Control/gamelogic.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
@@ -17,6 +16,7 @@
 #include "../Objects/Object.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
+#include "../Scripts/commands.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskTypes.h"
@@ -401,7 +401,8 @@ void CPedParachute::DeleteObjects()
         CObject::CleanUpThisObject(m_pChute);
         if (m_pChute->GetRwObject())
             FORLIST(lnk, ((rw::Clump*)m_pChute->m_pRwObject)->atomics)
-            if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB)) break;
+        if (!CClumpModelInfo::SetAtomicRendererCB(rw::Atomic::fromClump(lnk), (void*)CVisibilityPlugins::RenderFadingClumpCB))
+            break;
         m_pChute->m_nObjectFlags.bFadeOut = TRUE;
         m_pChute->CleanUpOldReference((CEntity**)&m_pChute);
         m_pChute = NULL;

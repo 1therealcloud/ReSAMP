@@ -39,8 +39,9 @@
 #include "../Weapons/explosion.h"
 #include "WaterLevel.h"
 
-#include <new>
 #include <tracy/Tracy.hpp>
+
+#include <new>
 
 bool CHeli::bHeliControlsCheat = false;
 uint32 CHeli::NumberOfSearchLights;
@@ -408,7 +409,6 @@ void CHeli::PreRender()
             AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f, m_LightBrightness, (u_native)this + 11, true, true);
         }
     }
-
 
     if (m_nVehicleFlags.bVehicleColProcessed)
     {

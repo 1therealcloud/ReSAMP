@@ -14,8 +14,9 @@
 #include "../Vehicles/handlingMgr.h"
 #include "Globals.h"
 
-#include <string.h>
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 CTimeCycleTables CTimeCycle::ms_Tables;
 static_assert(sizeof(CTimeCycleTables) == 0x24a8, "the tables lie back to back, as the original's do");

@@ -1,9 +1,7 @@
-// cleo's FileSystemOperations plugin: deleting, moving and copying files and folders (0B00-0B05), on
-// std::filesystem in place of the win32 calls
-#include "Cleo.h"
-
+// cleo's FileSystemOperations plugin, on std::filesystem
 #include "../../platform/platform.h"
 #include "../CustomScript.h"
+#include "Cleo.h"
 
 #include <filesystem>
 #include <system_error>
