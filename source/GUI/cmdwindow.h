@@ -6,6 +6,8 @@ class CDXUTDialog;
 class CDXUTIMEEditBox;
 
 typedef void (*CMDPROC)(char* params);
+// takes a /command ahead of the registered ones (sampfuncs' script commands), true when it did
+typedef bool (*CMDHOOK)(const char* name, const char* params);
 typedef CMDPROC InputCommand;
 
 #define MAX_CMDS 144
@@ -33,6 +35,7 @@ public:
     CMDPROC m_pDefaultCommand;
     // sends an unknown /command to the server (RPC_ServerCommand), set by the netcode
     CMDPROC m_pSendCommand;
+    CMDHOOK m_pCommandHook;
 
     CCmdWindow();
     ~CCmdWindow();
@@ -61,10 +64,16 @@ public:
         m_pSendCommand = command;
     }
     void AddCommand(const char* name, CMDPROC command);
+    void SetCommandHook(CMDHOOK hook)
+    {
+        m_pCommandHook = hook;
+    }
     // samp's input dialog MsgProc while open, true when the edit box used the message
     bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Send(const char* text);
     void ProcessInput();
+    // a line as if typed: a /command or chat
+    void ProcessText(const char* text);
     // the box is open, samp tests m_bEnabled for this
     bool IsActive()
     {

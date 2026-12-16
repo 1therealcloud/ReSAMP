@@ -40,6 +40,7 @@ CDialog::CDialog()
     memset(m_szColumnTitles, 0, sizeof(m_szColumnTitles));
     memset(m_nColumnWidths, 0, sizeof(m_nColumnWidths));
     m_pResponseProc = nullptr;
+    m_pClientResponseProc = nullptr;
 }
 
 CDialog::~CDialog()
@@ -503,6 +504,8 @@ void CDialog::Close(char response)
     }
     if (m_bServerSide && m_pResponseProc)
         m_pResponseProc((uint16)m_nId, (uint8)response, (uint16)selection, reply);
+    else if (!m_bServerSide && m_pClientResponseProc)
+        m_pClientResponseProc((uint16)m_nId, (uint8)response, (uint16)selection, reply);
     Hide();
 }
 

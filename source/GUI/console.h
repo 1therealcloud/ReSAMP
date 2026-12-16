@@ -20,6 +20,8 @@ enum eConsoleOption
 typedef void (*ConsoleCommandProc)(const char* params);
 // a line that's no command's, true if it took it
 typedef bool (*ConsoleUnknownCommandProc)(const char* line);
+// one proc for many commands (sampfuncs' script commands)
+typedef void (*ConsoleNamedCommandProc)(const char* name, const char* params);
 
 class CConsole
 {
@@ -48,6 +50,11 @@ public:
     // utf-8 with sa-mp's {RRGGBB} colours, from any thread
     static void Print(const char* format, ...);
     static void AddCommand(const char* name, const char* description, ConsoleCommandProc proc);
+    static void AddNamedCommand(const char* name, const char* description, ConsoleNamedCommandProc proc);
+    // false for a built in one or none
+    static bool RemoveCommand(const char* name);
+    static bool HasCommand(const char* name);
+    static void SetCommandDescription(const char* name, const char* description);
     static void Execute(const char* text);
     static void SetUnknownCommandHandler(ConsoleUnknownCommandProc proc);
 

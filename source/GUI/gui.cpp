@@ -425,6 +425,15 @@ static void GuiDrawOverlay()
     pTextDrawSelection->Process();
 }
 
+static void (*s_scriptRender)(bool draw);
+static bool (*s_scriptMsgProc)(UINT message, WPARAM wparam, LPARAM lparam);
+
+void GuiSetScriptHooks(void (*render)(bool draw), bool (*msgProc)(UINT message, WPARAM wparam, LPARAM lparam))
+{
+    s_scriptRender = render;
+    s_scriptMsgProc = msgProc;
+}
+
 void GuiRender()
 {
     CRenderZone zone("GuiRender");
@@ -433,7 +442,11 @@ void GuiRender()
 
     GuiUpdateMouse();
     if (GuiIsMenuVisible())
+    {
+        if (s_scriptRender)
+            s_scriptRender(false);
         return;
+    }
 
     // the fade and the menu run between Render2dStuff and here, their states are set again
     uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);
@@ -450,6 +463,8 @@ void GuiRender()
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     GuiDrawOverlay();
+    if (s_scriptRender)
+        s_scriptRender(true);
     GuiDrawCursor();
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
@@ -581,6 +596,8 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
     }
     if (pSpawnScreen->IsVisible() && !menu)
         pSpawnScreen->MsgProc(message, wparam, dialogLparam);
+    if (s_scriptMsgProc && !menu && !pCmdWindow->IsActive() && s_scriptMsgProc(message, wparam, dialogLparam))
+        return true;
     if (pDialog->IsActive() && !pScoreBoard->m_bToggle && !pCmdWindow->IsActive() && !menu && pDialog->MsgProc(message, wparam, dialogLparam))
     {
         // the input box takes escape's character, the dialog closes on it here

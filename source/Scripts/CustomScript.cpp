@@ -8,6 +8,7 @@
 #include "../app/app.h"
 #include "../platform/platform.h"
 #include "Plugins/Cleo.h"
+#include "ScriptMemory.h"
 
 #include <SDL3/SDL_stdinc.h>
 #include <algorithm>
@@ -127,6 +128,7 @@ static std::string GetCleoDirectory()
 void CCustomScripts::Init()
 {
     CleoInit();
+    ScriptMemoryInit();
     memset(Variables, 0, sizeof(Variables));
     s_szCheat[0] = '\0';
     SetDirectoryToGame();
@@ -160,6 +162,7 @@ void CCustomScripts::Shutdown()
     s_Ended.clear();
     s_Texts.clear();
     CleoShutdown();
+    ScriptMemoryShutdown();
 }
 
 void CCustomScripts::Process()
@@ -182,6 +185,8 @@ void CCustomScripts::Process()
         s_szCheat[len] = (char)toupper(key);
         s_szCheat[len + 1] = '\0';
     }
+
+    SampFuncsProcess();
 }
 
 CCustomScript* CCustomScripts::Start(const char* pFileName, bool bMission)
@@ -213,10 +218,6 @@ CCustomScript* CCustomScripts::Start(const char* pFileName, bool bMission)
         return NULL;
     }
 
-    pScript->IsCustomScript = true;
-    pScript->LastSearchPed = pScript->LastSearchVehicle = pScript->LastSearchObject = 0;
-    pScript->BaseAddressOfThisScript = pScript->PCPointer = pScript->Code.data();
-
     // the file's name, cut as cleo's memcpy into the name did
     const char* pName = pFileName;
     for (const char* p = pFileName; *p; p++)
@@ -224,6 +225,25 @@ CCustomScript* CCustomScripts::Start(const char* pFileName, bool bMission)
         if (*p == '\\' || *p == '/')
             pName = p + 1;
     }
+    return Launch(pScript, pName, 0, bMission);
+}
+
+CCustomScript* CCustomScripts::StartCode(const uint8* pCode, size_t size, size_t start, const char* pName)
+{
+    if (!size || start >= size)
+        return NULL;
+    CCustomScript* pScript = new CCustomScript;
+    pScript->Init();
+    pScript->Code.assign(pCode, pCode + size);
+    return Launch(pScript, pName, start, false);
+}
+
+CCustomScript* CCustomScripts::Launch(CCustomScript* pScript, const char* pName, size_t start, bool bMission)
+{
+    pScript->IsCustomScript = true;
+    pScript->LastSearchPed = pScript->LastSearchVehicle = pScript->LastSearchObject = 0;
+    pScript->BaseAddressOfThisScript = pScript->Code.data();
+    pScript->PCPointer = pScript->Code.data() + start;
     memset(pScript->ScriptName, 0, sizeof(pScript->ScriptName));
     strncpy(pScript->ScriptName, pName, CUSTOM_SCRIPT_NAME_LENGTH);
 
@@ -237,6 +257,7 @@ CCustomScript* CCustomScripts::Start(const char* pFileName, bool bMission)
     else
         s_Scripts.push_back(pScript);
 
+    ScriptMemoryAddScript(pScript, pScript->Code.data(), pScript->Code.size());
     pScript->AddScriptToList(&CTheScripts::pActiveScripts);
     pScript->bActive = true;
     return pScript;

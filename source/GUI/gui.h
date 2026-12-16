@@ -40,6 +40,8 @@ void GuiRender();    // samp's present hook: the frame's last draws, before the 
 // MainWndProc, true when the message was consumed by the gui
 bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void GuiShutdown();
+// the scripts' drawing (false while the menu is up: the frame's draws are dropped) and their dialogs' messages
+void GuiSetScriptHooks(void (*render)(bool draw), bool (*msgProc)(UINT message, WPARAM wparam, LPARAM lparam));
 
 void GuiInitialise();
 void GuiRecreateFonts();

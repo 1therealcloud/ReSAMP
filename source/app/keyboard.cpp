@@ -147,6 +147,8 @@ static const VirtualKeyScancode s_keypadNoNumLock[] = {
 
 // bit 0 of AsyncKeyState
 static bool s_pressed[256];
+// EmulateVirtualKey's
+static bool s_emulated[256];
 // SetInputBlocked's
 static bool s_keysBlocked;
 static bool s_mouseButtonsBlocked;
@@ -208,6 +210,9 @@ static bool IsVirtualKeyDown(int vk)
     const bool* keys = SDL_GetKeyboardState(NULL);
     SDL_MouseButtonFlags buttons;
 
+    if (vk > 0 && vk < 256 && s_emulated[vk])
+        return true;
+
     switch (vk)
     {
         case VKEY_LBUTTON:
@@ -244,6 +249,47 @@ static bool IsVirtualKeyDown(int vk)
 static bool IsMouseButton(int vk)
 {
     return vk == VKEY_LBUTTON || vk == VKEY_RBUTTON || vk == VKEY_MBUTTON || vk == VKEY_XBUTTON1 || vk == VKEY_XBUTTON2;
+}
+
+bool IsKeyDown(int vk)
+{
+    if (IsMouseButton(vk) ? s_mouseButtonsBlocked : s_keysBlocked)
+        return false;
+    return IsVirtualKeyDown(vk);
+}
+
+void EmulateVirtualKey(int vk, bool down)
+{
+    if (vk <= 0 || vk >= 256)
+        return;
+    if (down && !s_emulated[vk])
+        s_pressed[vk] = true;
+    s_emulated[vk] = down;
+
+    // the generic modifiers as their left keys
+    int key = vk == VKEY_SHIFT ? VKEY_LSHIFT : vk == VKEY_CONTROL ? VKEY_LCONTROL : vk == VKEY_MENU ? VKEY_LMENU : vk;
+    SDL_Scancode scancode = SDL_SCANCODE_UNKNOWN;
+    for (size_t i = 0; i < SDL_arraysize(s_keys); i++)
+    {
+        if (s_keys[i].vk == key)
+        {
+            scancode = s_keys[i].scancode;
+            break;
+        }
+    }
+    if (scancode == SDL_SCANCODE_UNKNOWN)
+        return;
+    SDL_Window* window = SDL_GetKeyboardFocus();
+    SDL_Event event;
+    SDL_zero(event);
+    event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    event.key.timestamp = SDL_GetTicksNS();
+    event.key.windowID = window ? SDL_GetWindowID(window) : 0;
+    event.key.scancode = scancode;
+    event.key.mod = SDL_GetModState();
+    event.key.key = SDL_GetKeyFromScancode(scancode, event.key.mod, false);
+    event.key.down = down;
+    SDL_PushEvent(&event);
 }
 
 void SetInputBlocked(bool keys, bool mouseButtons)

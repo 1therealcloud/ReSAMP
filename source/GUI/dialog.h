@@ -40,6 +40,8 @@ public:
     char m_szColumnTitles[4][128 * UTF8_MAX_CHAR + 1];
     int m_nColumnWidths[4];
     DialogResponseProc m_pResponseProc;
+    // a client side dialog's (sampfuncs' show_dialog)
+    DialogResponseProc m_pClientResponseProc;
 
     CDialog();
     ~CDialog();
@@ -63,6 +65,10 @@ public:
     void SetResponseHandler(DialogResponseProc proc)
     {
         m_pResponseProc = proc;
+    }
+    void SetClientResponseHandler(DialogResponseProc proc)
+    {
+        m_pClientResponseProc = proc;
     }
 
 private:

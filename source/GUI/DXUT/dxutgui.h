@@ -129,10 +129,13 @@ enum DXUT_CONTROL_STATE
 
 #define EVENT_BUTTON_CLICKED 0x0101
 #define EVENT_BUTTON_PRESSED 0x0102
+#define EVENT_CHECKBOX_CHANGED 0x0401
+#define EVENT_SLIDER_VALUE_CHANGED 0x0501
 #define EVENT_EDITBOX_STRING 0x0601
 #define EVENT_EDITBOX_CHANGE 0x0602
 #define EVENT_LISTBOX_ITEM_DBLCLK 0x0701
 #define EVENT_LISTBOX_SELECTION 0x0702
+#define EVENT_LISTBOX_SELECTION_END 0x0703
 
 // D3DXCOLOR
 struct DXUTColor
@@ -277,6 +280,23 @@ public:
         m_x = x;
         m_y = y;
     }
+    POINT GetLocation() const
+    {
+        POINT location = {m_x, m_y};
+        return location;
+    }
+    bool GetCaptionEnabled() const
+    {
+        return m_bCaption;
+    }
+    void SetMinimized(bool bMinimized)
+    {
+        m_bMinimized = bMinimized;
+    }
+    bool GetMinimized() const
+    {
+        return m_bMinimized;
+    }
     // where the controls' coordinates start on screen, below the caption
     POINT GetClientOrigin() const
     {
@@ -300,6 +320,7 @@ public:
     static CDXUTControl* GetNextControl(CDXUTControl* pControl);
     static CDXUTControl* GetPrevControl(CDXUTControl* pControl);
     void RemoveAllControls();
+    void RemoveControl(int ID);
 
     void SetCallback(PCALLBACKDXUTGUIEVENT pCallback, void* pUserContext = nullptr);
     void EnableKeyboardInput(bool bEnable)
@@ -902,6 +923,73 @@ public:
     virtual bool ContainsPoint(POINT point);
 };
 
+// dxut's check box and slider, what sampfuncs' dialogs add next to samp's controls
+class CDXUTCheckBox : public CDXUTButtonDL
+{
+public:
+    CDXUTCheckBox(CDXUTDialog* parent);
+    virtual bool HandleKeyboard(UINT message, WPARAM wparam, LPARAM lparam);
+    virtual bool HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM lparam);
+    virtual void OnHotkey();
+    virtual bool ContainsPoint(POINT point);
+    virtual void UpdateRects();
+    virtual void Render(float elapsed);
+
+    bool GetChecked() const
+    {
+        return m_bChecked;
+    }
+    void SetChecked(bool checked)
+    {
+        SetCheckedInternal(checked, false);
+    }
+
+protected:
+    void SetCheckedInternal(bool checked, bool fromInput);
+
+    bool m_bChecked;
+    RECT m_rcButton;
+    RECT m_rcText;
+};
+
+class CDXUTSlider : public CDXUTControl
+{
+public:
+    CDXUTSlider(CDXUTDialog* parent);
+    virtual bool ContainsPoint(POINT point);
+    virtual bool CanHaveFocus()
+    {
+        return m_bVisible && m_bEnabled;
+    }
+    virtual bool HandleKeyboard(UINT message, WPARAM wparam, LPARAM lparam);
+    virtual bool HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM lparam);
+    virtual void UpdateRects();
+    virtual void Render(float elapsed);
+
+    void SetValue(int value)
+    {
+        SetValueInternal(value, false);
+    }
+    int GetValue() const
+    {
+        return m_nValue;
+    }
+    void SetRange(int min, int max);
+
+protected:
+    void SetValueInternal(int value, bool fromInput);
+    int ValueFromPos(int x);
+
+    int m_nValue;
+    int m_nMin;
+    int m_nMax;
+    int m_nDragX;
+    int m_nDragOffset;
+    int m_nButtonX;
+    bool m_bPressed;
+    RECT m_rcButton;
+};
+
 struct DXUTListBoxItemDL
 {
     // utf-8, samp's 256 and 128 characters
@@ -946,6 +1034,8 @@ public:
     virtual bool CanHaveFocus();
 
     HRESULT AddItem(const char* text, void* data, int row);
+    // before index, at the end past the last
+    HRESULT InsertItem(int index, const char* text, void* data);
     void SetSubItemText(int row, int column, const char* text);
     DXUTListBoxItemDL* GetItem(int row);
     void RemoveAllItems();

@@ -56,6 +56,10 @@ public:
     void SendSpectatorData();
     void SendStatsUpdate();
     void SendWastedNotification();
+    bool IsWasted()
+    {
+        return m_bIsWasted;
+    }
     void SendBulletSyncData(BULLET_SYNC_DATA* pData);
     void SendTakeDamage(uint16 wPlayerID, float fDamage, int iWeapon, int iBodyPart);
     void SendGiveDamage(uint16 wPlayerID, float fDamage, int iWeapon, int iBodyPart);

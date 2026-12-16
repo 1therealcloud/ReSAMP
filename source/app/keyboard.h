@@ -9,6 +9,11 @@ int16_t AsyncKeyState(int vk);
 void NoteKeyPressed(int vk);
 // keys and mouse buttons read as up in AsyncKeyState while the imgui menu has them
 void SetInputBlocked(bool keys, bool mouseButtons);
+// AsyncKeyState's down bit, without taking the pressed one
+bool IsKeyDown(int vk);
+// a key held or let go as if typed (sampfuncs' SendInput): down in the state until let go, a key's press and
+// release go to the game and the gui
+void EmulateVirtualKey(int vk, bool down);
 // the virtual-key code of an sdl scancode, 0 if none
 int ScancodeToVirtualKey(int scancode);
 // whether the scancode is one windows flags as extended (lParam bit 24)

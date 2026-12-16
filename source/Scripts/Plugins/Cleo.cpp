@@ -23,6 +23,7 @@
 #include "../../app/keyboard.h"
 #include "../../platform/platform.h"
 #include "../CustomScript.h"
+#include "../ScriptMemory.h"
 #include "../commands.h"
 
 #include <SDL3/SDL_stdinc.h>
@@ -41,8 +42,11 @@
 #define MAX_SCAN_ARGS 35
 #define CLEO_CALL_ARGS 32
 #define NUM_BIG_MESSAGE_STYLES 7
-// cleo_call's string arguments: ids an integer argument reads a string through
-#define STRING_HANDLE_BASE 0x7C1E0000
+// 0A96-0A98's pointers, past the scripts' memory: only 0AEA-0AEC take them back
+#define PED_STRUCT_BASE 0x7F100000
+#define VEHICLE_STRUCT_BASE 0x7F200000
+#define OBJECT_STRUCT_BASE 0x7F300000
+#define ENTITY_STRUCT_RANGE 0x00100000
 
 static CleoCommandHandler s_aHandlers[NUM_CLEO_COMMANDS];
 
@@ -59,15 +63,6 @@ struct tFileSearch
 static std::unordered_map<int32, tFileSearch> s_Searches;
 static int32 s_nNextSearch = 1;
 
-struct tStringHandle
-{
-    char* pString;
-    // bytes it can take, 0 when it can't be written
-    size_t size;
-};
-static std::unordered_map<int32, tStringHandle> s_StringHandles;
-static int32 s_nNextStringHandle = STRING_HANDLE_BASE;
-
 // cleo_call's frames, per script
 struct tScmFunction
 {
@@ -76,9 +71,9 @@ struct tScmFunction
     bool bSavedCmpFlag;
     uint16 SavedAndOrState;
     bool bSavedNot;
-    // the literal strings passed and the ids of everything passed as a string
+    // the literal strings passed, and what was mapped for the arguments
     std::vector<std::unique_ptr<std::string>> strings;
-    std::vector<int32> stringHandles;
+    std::vector<uint32> mapped;
 };
 static std::unordered_map<CRunningScript*, std::vector<std::unique_ptr<tScmFunction>>> s_ScmFunctions;
 
@@ -225,21 +220,6 @@ char* CleoGetVariable(CRunningScript* pScript, size_t* pSize)
     return (char*)pVariable;
 }
 
-static tStringHandle* GetStringHandle(int32 handle)
-{
-    auto it = s_StringHandles.find(handle);
-    return it != s_StringHandles.end() ? &it->second : NULL;
-}
-
-static int32 AddStringHandle(char* pString, size_t size)
-{
-    int32 handle = s_nNextStringHandle++;
-    if (s_nNextStringHandle < STRING_HANDLE_BASE)
-        s_nNextStringHandle = STRING_HANDLE_BASE;
-    s_StringHandles[handle] = {pString, size};
-    return handle;
-}
-
 const char* CleoReadString(CRunningScript* pScript, char* pBuffer, size_t size)
 {
     static char s_aBuffers[4][CLEO_MAX_STRING + 1];
@@ -259,12 +239,8 @@ const char* CleoReadString(CRunningScript* pScript, char* pBuffer, size_t size)
         return NULL;
     if (IsNumberType(type))
     {
-        // a pointer to the string: only cleo_call's string arguments are known
-        int32 handle = CleoReadInt(pScript);
-        if (tStringHandle* pHandle = GetStringHandle(handle))
-            SDL_strlcpy(pBuffer, pHandle->pString, pHandle->size ? SDL_min(size, pHandle->size + 1) : size);
-        else if (handle != 0)
-            CleoNotSupported(pScript, CRunningScript::LastCommand);
+        // the string's address
+        ScriptMemoryReadString((uint32)CleoReadInt(pScript), pBuffer, size);
         return pBuffer;
     }
     if (type == ARGLIST_LONG_TEXT_LABEL)
@@ -293,12 +269,9 @@ void CleoWriteString(CRunningScript* pScript, const char* pString)
         length = SCRIPT_TEXT_LABEL16_LENGTH;
     else if (IsNumberType(type))
     {
-        int32 handle = CleoReadInt(pScript);
-        tStringHandle* pHandle = GetStringHandle(handle);
-        if (pHandle && pHandle->size)
-            SDL_strlcpy(pHandle->pString, pString, pHandle->size);
-        else
-            CleoNotSupported(pScript, CRunningScript::LastCommand);
+        size_t available;
+        if (char* pDest = (char*)ScriptMemoryGet((uint32)CleoReadInt(pScript), 1, &available, true))
+            SDL_strlcpy(pDest, pString, available);
         return;
     }
     else
@@ -311,16 +284,12 @@ void CleoWriteString(CRunningScript* pScript, const char* pString)
     strncpy(pVariable, pString, length - 1);
 }
 
-// a destination for a whole string: a variable (up to its array's end) or a writable string id; NULL if neither
+// a destination for a whole string: a variable (up to its array's end) or an address; NULL if neither
 static char* GetStringDestination(CRunningScript* pScript, size_t* pSize)
 {
-    // a number (or a number variable) was a pointer to the string
+    // a number (or a number variable) is the string's address
     if (IsNumberType(CleoGetArgType(pScript)))
-    {
-        tStringHandle* pHandle = GetStringHandle(CleoReadInt(pScript));
-        *pSize = pHandle ? pHandle->size : 0;
-        return pHandle && pHandle->size ? pHandle->pString : NULL;
-    }
+        return (char*)ScriptMemoryGet((uint32)CleoReadInt(pScript), 1, pSize, true);
     return CleoGetVariable(pScript, pSize);
 }
 
@@ -449,6 +418,38 @@ static void FormatOrTruncate(CRunningScript* pScript, char* pOut, size_t size, c
         pOut[size - 1] = '\0';
 }
 
+int CleoFormat(CRunningScript* pScript, char* pOut, size_t size, const char* pFormat)
+{
+    int written = Format(pScript, pOut, size, pFormat);
+    if (written < 0)
+        pOut[size - 1] = '\0';
+    return written;
+}
+
+uint32 CleoEntityStructAddress(CEntity* pEntity)
+{
+    if (!pEntity)
+        return 0;
+    int32 handle = -1;
+    uint32 base = 0;
+    if (pEntity->GetIsTypePed())
+    {
+        handle = CPools::GetPedPool().GetIndex((CPed*)pEntity);
+        base = PED_STRUCT_BASE;
+    }
+    else if (pEntity->GetIsTypeVehicle())
+    {
+        handle = CPools::GetVehiclePool().GetIndex((CVehicle*)pEntity);
+        base = VEHICLE_STRUCT_BASE;
+    }
+    else if (pEntity->GetIsTypeObject())
+    {
+        handle = CPools::GetObjectPool().GetIndex((CObject*)pEntity);
+        base = OBJECT_STRUCT_BASE;
+    }
+    return handle >= 0 && handle < ENTITY_STRUCT_RANGE ? base + handle : 0;
+}
+
 static void ThreadJump(CRunningScript* pScript, int32 offset)
 {
     pScript->UpdatePC(offset);
@@ -551,13 +552,17 @@ static int8 NotSupported(CRunningScript* pScript, int32 numIn, int32 numOut, int
 // 0A8C=4,write_memory %1d% size %2d% value %3d% virtual_protect %4d%
 static int8 CmdWriteMemory(CRunningScript* pScript)
 {
-    return NotSupported(pScript, 4, 0, 0);
+    pScript->CollectParameters(4);
+    ScriptMemoryWrite(ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+    return 0;
 }
 
 // 0A8D=4,%4d% = read_memory %1d% size %2d% virtual_protect %3d%
 static int8 CmdReadMemory(CRunningScript* pScript)
 {
-    return NotSupported(pScript, 3, 1, 0);
+    pScript->CollectParameters(3);
+    CleoWriteInt(pScript, ScriptMemoryRead(ScriptParams[0], ScriptParams[1]));
+    return 0;
 }
 
 // 0A8E=3,%3d% = %1d% + %2d% ; int
@@ -656,10 +661,23 @@ static int8 CmdEnableThreadSaving(CRunningScript* pScript)
     return 0;
 }
 
-// 0A96=2,%2d% = actor %1d% struct (0A97 car, 0A98 object)
+// 0A96=2,%2d% = actor %1d% struct (0A97 car, 0A98 object): the game's memory isn't there, the pointer only goes
+// back to the handle through 0AEA-0AEC
 static int8 CmdEntityStruct(CRunningScript* pScript)
 {
-    return NotSupported(pScript, 1, 1, 0);
+    int32 handle = CleoReadInt(pScript);
+    uint32 pointer = 0;
+    if (handle >= 0 && handle < ENTITY_STRUCT_RANGE)
+    {
+        if (CRunningScript::LastCommand == 0x0A96 && GetPed(handle))
+            pointer = PED_STRUCT_BASE + handle;
+        else if (CRunningScript::LastCommand == 0x0A97 && GetVehicle(handle))
+            pointer = VEHICLE_STRUCT_BASE + handle;
+        else if (CRunningScript::LastCommand == 0x0A98 && GetObject(handle))
+            pointer = OBJECT_STRUCT_BASE + handle;
+    }
+    CleoWriteInt(pScript, pointer);
+    return 0;
 }
 
 // 0A99=1,chdir %1b:userdir/rootdir%
@@ -772,7 +790,8 @@ static int8 CmdWriteFile(CRunningScript* pScript)
 // 0A9F=1,%1d% = current_thread_pointer
 static int8 CmdCurrentThreadPointer(CRunningScript* pScript)
 {
-    return NotSupported(pScript, 0, 1, 0);
+    CleoWriteInt(pScript, ScriptMemoryScriptAddress(pScript));
+    return 0;
 }
 
 // 0AA0=1,gosub_if_false %1p%
@@ -856,8 +875,7 @@ static int8 CmdThreadPointer(CRunningScript* pScript)
         if (SDL_strncasecmp(pCurrent->ScriptName, name, SCRIPT_TEXT_LABEL_LENGTH) == 0)
             pFound = pCurrent;
     }
-    // no pointer: the scripts test it against 0 for whether the thread runs
-    CleoWriteInt(pScript, pFound ? 1 : 0);
+    CleoWriteInt(pScript, ScriptMemoryScriptAddress(pFound));
     CleoSetCondResult(pScript, pFound != NULL);
     return 0;
 }
@@ -948,24 +966,25 @@ static int8 CmdCallScmFunction(CRunningScript* pScript)
             aArguments[i] = CleoReadInt(pScript);
         else if (IsVariableType(type))
         {
-            // a string variable goes as its pointer; one of the caller's locals is the saved copy once inside
-            size_t size;
-            char* pVariable = CleoGetVariable(pScript, &size);
+            // a string variable goes as its address; one of the caller's locals is the saved copy once inside
+            ScriptMemoryScriptAddress(pScript);
+            char* pVariable = CleoGetVariable(pScript, NULL);
             if (pVariable >= (char*)pLocals && pVariable < (char*)(pLocals + CLEO_CALL_ARGS))
             {
-                size_t offset = pVariable - (char*)pLocals;
-                pVariable = (char*)pFunction->aSavedLocals + offset;
-                size = sizeof(pFunction->aSavedLocals) - offset;
+                uint32 saved = ScriptMemoryMap(pFunction->aSavedLocals, sizeof(pFunction->aSavedLocals), true);
+                pFunction->mapped.push_back(saved);
+                aArguments[i] = saved ? saved + (uint32)(pVariable - (char*)pLocals) : 0;
             }
-            aArguments[i] = AddStringHandle(pVariable, size);
-            pFunction->stringHandles.push_back(aArguments[i]);
+            else
+                aArguments[i] = ScriptMemoryAddressOf(pVariable);
         }
         else
         {
             // a literal: the script's text has no terminator, so a copy
             pFunction->strings.emplace_back(new std::string(CleoReadString(pScript)));
-            aArguments[i] = AddStringHandle(&(*pFunction->strings.back())[0], 0);
-            pFunction->stringHandles.push_back(aArguments[i]);
+            std::string& copy = *pFunction->strings.back();
+            aArguments[i] = ScriptMemoryMap(&copy[0], copy.size() + 1, false);
+            pFunction->mapped.push_back(aArguments[i]);
         }
     }
     if (numParams > CLEO_CALL_ARGS)
@@ -1029,8 +1048,8 @@ static int8 CmdReturnFromScmFunction(CRunningScript* pScript)
         pScript->StoreParameters(numReturns);
     CleoSkipUnusedArgs(pScript);
 
-    for (int32 handle : pFunction->stringHandles)
-        s_StringHandles.erase(handle);
+    for (uint32 address : pFunction->mapped)
+        ScriptMemoryUnmap(address);
     return 0;
 }
 
@@ -1220,19 +1239,40 @@ static int8 CmdLink3dAudioStreamToVehicle(CRunningScript* pScript)
     return 0;
 }
 
-// 0AC6=2,%2d% = label %1p% offset (0AC7 var offset, 0AC8 allocate_memory_size)
-static int8 CmdGetPointer(CRunningScript* pScript)
+// 0AC6=2,%2d% = label %1p% offset
+static int8 CmdGetLabelPointer(CRunningScript* pScript)
 {
-    NotSupported(pScript, 1, 1, 0);
-    if (CRunningScript::LastCommand == 0x0AC8)
-        CleoSetCondResult(pScript, false);
+    int32 label = CleoReadInt(pScript);
+    // a main.scm label (positive) has no code here
+    CleoWriteInt(pScript, label < 0 ? ScriptMemoryCodeAddress(pScript, pScript->BaseAddressOfThisScript - label) : 0);
+    return 0;
+}
+
+// 0AC7=2,%2d% = var %1d% offset
+static int8 CmdGetVarPointer(CRunningScript* pScript)
+{
+    // the script's locals are mapped with its struct
+    ScriptMemoryScriptAddress(pScript);
+    char* pVariable = CleoGetVariable(pScript, NULL);
+    CleoWriteInt(pScript, pVariable ? ScriptMemoryAddressOf(pVariable) : 0);
+    return 0;
+}
+
+// 0AC8=2,%2d% = allocate_memory_size %1d%
+static int8 CmdAllocateMemory(CRunningScript* pScript)
+{
+    int32 size = CleoReadInt(pScript);
+    uint32 address = size > 0 ? ScriptMemoryAllocate(size) : 0;
+    CleoWriteInt(pScript, address);
+    CleoSetCondResult(pScript, address != 0);
     return 0;
 }
 
 // 0AC9=1,free_allocated_memory %1d%
 static int8 CmdFreeAllocatedMemory(CRunningScript* pScript)
 {
-    return NotSupported(pScript, 1, 0, 0);
+    ScriptMemoryFree((uint32)CleoReadInt(pScript));
+    return 0;
 }
 
 // 0ACA=1,show_text_box %1d%
@@ -1759,10 +1799,13 @@ static int8 CmdPopFloat(CRunningScript* pScript)
     return 0;
 }
 
-// 0AEA=2,%2d% = actor_struct %1d% handle (0AEB car, 0AEC object)
+// 0AEA=2,%2d% = actor_struct %1d% handle (0AEB car, 0AEC object): only 0A96-0A98's pointers
 static int8 CmdStructHandle(CRunningScript* pScript)
 {
-    return NotSupported(pScript, 1, 1, -1);
+    uint32 pointer = (uint32)CleoReadInt(pScript);
+    uint32 base = CRunningScript::LastCommand == 0x0AEA ? PED_STRUCT_BASE : CRunningScript::LastCommand == 0x0AEB ? VEHICLE_STRUCT_BASE : OBJECT_STRUCT_BASE;
+    CleoWriteInt(pScript, pointer >= base && pointer - base < ENTITY_STRUCT_RANGE ? (int32)(pointer - base) : -1);
+    return 0;
 }
 
 // 0AED=3,%3d% = float %1d% to_string_format %2d%
@@ -1880,9 +1923,9 @@ void CleoInit()
         {0x0AC3, CmdLink3dAudioStreamToObject},
         {0x0AC4, CmdLink3dAudioStreamToPed},
         {0x0AC5, CmdLink3dAudioStreamToVehicle},
-        {0x0AC6, CmdGetPointer},
-        {0x0AC7, CmdGetPointer},
-        {0x0AC8, CmdGetPointer},
+        {0x0AC6, CmdGetLabelPointer},
+        {0x0AC7, CmdGetVarPointer},
+        {0x0AC8, CmdAllocateMemory},
         {0x0AC9, CmdFreeAllocatedMemory},
         {0x0ACA, CmdShowTextBox},
         {0x0ACB, CmdShowStyledText},
@@ -1929,6 +1972,7 @@ void CleoInit()
     RegisterIniFilesCommands();
     RegisterFileSystemOperationsCommands();
     RegisterIntOperationsCommands();
+    RegisterSampFuncsCommands();
 }
 
 void CleoShutdown()
@@ -1940,19 +1984,22 @@ void CleoShutdown()
         CloseDirectory(it.second.pDirectory);
     s_Searches.clear();
     s_ScmFunctions.clear();
-    s_StringHandles.clear();
     ScriptAudioStreamsReleaseAll();
+    SampFuncsShutdown();
 }
 
 void CleoScriptEnded(CRunningScript* pScript)
 {
     auto it = s_ScmFunctions.find(pScript);
-    if (it == s_ScmFunctions.end())
-        return;
-    for (auto& pFunction : it->second)
+    if (it != s_ScmFunctions.end())
     {
-        for (int32 handle : pFunction->stringHandles)
-            s_StringHandles.erase(handle);
+        for (auto& pFunction : it->second)
+        {
+            for (uint32 address : pFunction->mapped)
+                ScriptMemoryUnmap(address);
+        }
+        s_ScmFunctions.erase(it);
     }
-    s_ScmFunctions.erase(it);
+    SampFuncsScriptEnded(pScript);
+    ScriptMemoryRemoveScript(pScript);
 }

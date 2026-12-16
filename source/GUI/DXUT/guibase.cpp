@@ -351,8 +351,15 @@ bool GuiLoadImage(const char* file, GuiImage& image)
     fclose(f);
     if (data.empty())
         return false;
+    return GuiLoadImageFromMemory(data.data(), (int)data.size(), image);
+}
+
+bool GuiLoadImageFromMemory(const uint8* data, int size, GuiImage& image)
+{
+    if (!data || size <= 0)
+        return false;
     int w = 0, h = 0, channels = 0;
-    uint8* pixels = stbi_load_from_memory(data.data(), (int)data.size(), &w, &h, &channels, 4);
+    uint8* pixels = stbi_load_from_memory(data, size, &w, &h, &channels, 4);
     if (!pixels)
         return false;
     image.width = w;

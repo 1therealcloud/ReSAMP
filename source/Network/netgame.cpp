@@ -1,5 +1,6 @@
 #include "netgame.h"
 #include "offline.h"
+#include "rakhook.h"
 
 #include "../Archive/ArchiveFiles.h"
 #include "../Audio/AEAmbienceTrackManager.h"
@@ -209,7 +210,8 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     StrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
 
-    m_pRakClient = RakNetworkFactory::GetRakClientInterface();
+    // the scripts' raknet hooks go in front
+    m_pRakClient = RakHookCreate(RakNetworkFactory::GetRakClientInterface());
     m_pPlayerPool = nullptr;
     m_pVehiclePool = nullptr;
     m_pObjectPool = nullptr;
@@ -261,7 +263,7 @@ CNetGame::~CNetGame()
     m_pRakClient->Disconnect(0, 0);
     UnRegisterRPCs(m_pRakClient);
     UnRegisterScriptRPCs(m_pRakClient);
-    RakNetworkFactory::DestroyRakClientInterface(m_pRakClient);
+    RakNetworkFactory::DestroyRakClientInterface(RakHookDestroy(m_pRakClient));
     m_pRakClient = nullptr;
 
     ResetMapIcons();
@@ -523,6 +525,20 @@ static void ResetLocalWorldChanges()
     for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
         CStats::StatTypesFloat[i] = 999.0f;
     RestoreRemovedBuildings();
+}
+
+// to another server, or this one again
+void CNetGame::Reconnect(const char* szHostOrIp, int iPort)
+{
+    StrCopy(m_szHostOrIp, szHostOrIp);
+    m_iPort = iPort;
+    m_pRakClient->Disconnect(500, 0);
+    ShutdownForGameModeRestart();
+    for (int i = 0; i < MAX_PLAYERS; i++)
+        if (m_pPlayerPool->GetSlotState((uint16)i))
+            m_pPlayerPool->Delete((uint16)i, 0);
+    AudioStreamStop();
+    m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
 void CNetGame::Packet_ConnectionLost(Packet* p)

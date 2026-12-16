@@ -40,6 +40,11 @@ public:
     // markers (packet 208)
     void ShowGlobalMarker(short sX, short sY, short sZ);
     void HideGlobalMarker();
+    bool GetGlobalMarkerPos(CVector* pPos)
+    {
+        *pPos = CVector(m_sGlobalMarkerPos[0], m_sGlobalMarkerPos[1], m_sGlobalMarkerPos[2]);
+        return m_bShowGlobalMarker;
+    }
 
     // lifetime
     bool Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRotation, uint32 dwColor, uint8 byteFightingStyle);

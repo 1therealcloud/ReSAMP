@@ -45,6 +45,7 @@ struct GuiImage
     std::vector<uint32> pixels;
 };
 bool GuiLoadImage(const char* file, GuiImage& image);
+bool GuiLoadImageFromMemory(const uint8* data, int size, GuiImage& image);
 // an 0xAARRGGBB colour as the 32 bits a C8888 raster lock holds: rgba bytes on gl3, bgra on d3d9
 uint32 GuiRasterPixel(uint32 argb);
 // the locked row holding image row y: gl3 keeps rows bottom up and samples 1-v, d3d top down

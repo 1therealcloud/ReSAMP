@@ -198,6 +198,7 @@ struct Command
     std::string description;
     ConsoleCommandProc proc;
     bool bBuiltIn;
+    ConsoleNamedCommandProc namedProc;
 };
 
 struct Suggestion
@@ -610,14 +611,45 @@ static void AddCommand(const char* name, const char* description, ConsoleCommand
         command->description = description ? description : "";
         command->proc = proc;
         command->bBuiltIn = bBuiltIn;
+        command->namedProc = NULL;
         return;
     }
-    s_commands.push_back({name, description ? description : "", proc, bBuiltIn});
+    s_commands.push_back({name, description ? description : "", proc, bBuiltIn, NULL});
 }
 
 void CConsole::AddCommand(const char* name, const char* description, ConsoleCommandProc proc)
 {
     ::AddCommand(name, description, proc, false);
+}
+
+void CConsole::AddNamedCommand(const char* name, const char* description, ConsoleNamedCommandProc proc)
+{
+    ::AddCommand(name, description, NULL, false);
+    FindCommand(name)->namedProc = proc;
+}
+
+bool CConsole::RemoveCommand(const char* name)
+{
+    for (auto it = s_commands.begin(); it != s_commands.end(); ++it)
+    {
+        if (it->name == name && !it->bBuiltIn)
+        {
+            s_commands.erase(it);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CConsole::HasCommand(const char* name)
+{
+    return FindCommand(name) != NULL;
+}
+
+void CConsole::SetCommandDescription(const char* name, const char* description)
+{
+    if (Command* command = FindCommand(name))
+        command->description = description ? description : "";
 }
 
 static void PrintCommand(const Command& command)
@@ -803,7 +835,10 @@ void CConsole::Execute(const char* text)
         Print("Unknown command '%s'", name.c_str());
         return;
     }
-    command->proc(params.c_str());
+    if (command->namedProc)
+        command->namedProc(name.c_str(), params.c_str());
+    else
+        command->proc(params.c_str());
 }
 
 void CConsole::SetUnknownCommandHandler(ConsoleUnknownCommandProc proc)

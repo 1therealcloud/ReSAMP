@@ -37,6 +37,8 @@ public:
 
     // pFileName is under the cleo folder, NULL if it doesn't load (or a custom mission already runs)
     static CCustomScript* Start(const char* pFileName, bool bMission);
+    // a copy of the code run from start, a script of its own (sampfuncs' 0C6A, 0C6B)
+    static CCustomScript* StartCode(const uint8* pCode, size_t size, size_t start, const char* pName);
     // takes it out of the active list, it's freed after this frame's scripts ran
     static void Terminate(CCustomScript* pScript);
     static CCustomScript* FindNamed(const char* pName);
@@ -52,6 +54,12 @@ public:
 
     // whether the last keys typed spell it, which then starts over
     static bool TestCheat(const char* pCheat);
+
+private:
+    // into the active list, run from start
+    static CCustomScript* Launch(CCustomScript* pScript, const char* pName, size_t start, bool bMission);
+
+public:
 
     // the file opcodes' folder (cleo's working directory): the game's at first. A relative path is under it
     static const char* ResolvePath(const char* pPath, char* pBuffer, size_t size);

@@ -158,6 +158,27 @@ void CDXUTDialog::RemoveAllControls()
     m_Controls.RemoveAll();
 }
 
+void CDXUTDialog::RemoveControl(int ID)
+{
+    for (int i = 0; i < m_Controls.GetSize(); i++)
+    {
+        CDXUTControl* pControl = m_Controls.GetAt(i);
+        if (pControl->GetID() != ID)
+            continue;
+        if (s_pControlFocus == pControl)
+            ClearFocus();
+        if (s_pControlPressed == pControl)
+            s_pControlPressed = nullptr;
+        if (m_pControlMouseOver == pControl)
+            m_pControlMouseOver = nullptr;
+        delete pControl;
+        m_Controls.Remove(i);
+        for (int j = i; j < m_Controls.GetSize(); j++)
+            m_Controls.GetAt(j)->m_Index = j;
+        return;
+    }
+}
+
 void CDXUTDialog::Refresh()
 {
     if (s_pControlFocus)
@@ -2337,6 +2358,296 @@ HRESULT CDXUTDialogDL::AddButton(CDXUTDialog* dialog, int id, const char* text, 
     return S_OK;
 }
 
+// CDXUTCheckBox
+
+CDXUTCheckBox::CDXUTCheckBox(CDXUTDialog* parent) : CDXUTButtonDL(parent)
+{
+    m_Type = DXUT_CONTROL_CHECKBOX;
+    m_bChecked = false;
+    memset(&m_rcButton, 0, sizeof(m_rcButton));
+    memset(&m_rcText, 0, sizeof(m_rcText));
+}
+
+bool CDXUTCheckBox::HandleKeyboard(UINT message, WPARAM wparam, LPARAM)
+{
+    if (!m_bEnabled || !m_bVisible || wparam != VK_SPACE)
+        return false;
+    if (message == WM_KEYDOWN)
+    {
+        pressed = true;
+        return true;
+    }
+    if (message == WM_KEYUP)
+    {
+        if (pressed)
+        {
+            pressed = false;
+            SetCheckedInternal(!m_bChecked, true);
+        }
+        return true;
+    }
+    return false;
+}
+
+bool CDXUTCheckBox::HandleMouse(UINT message, POINT point, WPARAM, LPARAM)
+{
+    if (!m_bEnabled || !m_bVisible)
+        return false;
+    if (message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK)
+    {
+        if (!ContainsPoint(point))
+            return false;
+        pressed = true;
+        DXUTSetCapture();
+        if (!m_bHasFocus)
+            m_pDialog->RequestFocus(this);
+        return true;
+    }
+    if (message == WM_LBUTTONUP && pressed)
+    {
+        pressed = false;
+        DXUTReleaseCapture();
+        if (ContainsPoint(point))
+            SetCheckedInternal(!m_bChecked, true);
+        return true;
+    }
+    return false;
+}
+
+void CDXUTCheckBox::OnHotkey()
+{
+    if (m_pDialog->m_bKeyboardInput)
+        m_pDialog->RequestFocus(this);
+    SetCheckedInternal(!m_bChecked, true);
+}
+
+bool CDXUTCheckBox::ContainsPoint(POINT point)
+{
+    return PtInRect(&m_rcBoundingBox, point) || PtInRect(&m_rcButton, point);
+}
+
+void CDXUTCheckBox::UpdateRects()
+{
+    CDXUTControl::UpdateRects();
+    m_rcButton = m_rcBoundingBox;
+    m_rcButton.right = m_rcButton.left + (m_rcButton.bottom - m_rcButton.top);
+    m_rcText = m_rcBoundingBox;
+    m_rcText.left += (int)(1.25f * (m_rcButton.right - m_rcButton.left));
+}
+
+void CDXUTCheckBox::Render(float elapsed)
+{
+    UINT state = DXUT_STATE_NORMAL;
+    if (!m_bVisible)
+        state = DXUT_STATE_HIDDEN;
+    else if (!m_bEnabled)
+        state = DXUT_STATE_DISABLED;
+    else if (pressed)
+        state = DXUT_STATE_PRESSED;
+    else if (m_bMouseOver)
+        state = DXUT_STATE_MOUSEOVER;
+    else if (m_bHasFocus)
+        state = DXUT_STATE_FOCUS;
+
+    float rate = state == DXUT_STATE_PRESSED ? 0.0f : 0.8f;
+    CDXUTElement* element = m_Elements.GetAt(0);
+    element->TextureColor.Blend(state, elapsed, rate);
+    element->FontColor.Blend(state, elapsed, rate);
+    m_pDialog->DrawSprite(element, &m_rcButton);
+    m_pDialog->DrawTextA(text, element, &m_rcText, true, -1);
+
+    if (!m_bChecked)
+        state = DXUT_STATE_HIDDEN;
+    element = m_Elements.GetAt(1);
+    element->TextureColor.Blend(state, elapsed, rate);
+    m_pDialog->DrawSprite(element, &m_rcButton);
+}
+
+void CDXUTCheckBox::SetCheckedInternal(bool checked, bool fromInput)
+{
+    m_bChecked = checked;
+    m_pDialog->SendEvent(EVENT_CHECKBOX_CHANGED, fromInput, this);
+}
+
+// CDXUTSlider
+
+CDXUTSlider::CDXUTSlider(CDXUTDialog* parent) : CDXUTControl(nullptr)
+{
+    m_pDialog = parent;
+    m_Type = DXUT_CONTROL_SLIDER;
+    m_nMin = 0;
+    m_nMax = 100;
+    m_nValue = 50;
+    m_nDragX = 0;
+    m_nDragOffset = 0;
+    m_nButtonX = 0;
+    m_bPressed = false;
+    memset(&m_rcButton, 0, sizeof(m_rcButton));
+}
+
+bool CDXUTSlider::ContainsPoint(POINT point)
+{
+    return PtInRect(&m_rcBoundingBox, point) || PtInRect(&m_rcButton, point);
+}
+
+void CDXUTSlider::UpdateRects()
+{
+    CDXUTControl::UpdateRects();
+    m_rcButton = m_rcBoundingBox;
+    m_rcButton.right = m_rcButton.left + (m_rcButton.bottom - m_rcButton.top);
+    OffsetRect(&m_rcButton, -(m_rcButton.right - m_rcButton.left) / 2, 0);
+    int range = m_nMax - m_nMin;
+    m_nButtonX = range ? (int)((m_nValue - m_nMin) * (float)(m_rcBoundingBox.right - m_rcBoundingBox.left) / range) : 0;
+    OffsetRect(&m_rcButton, m_nButtonX, 0);
+}
+
+int CDXUTSlider::ValueFromPos(int x)
+{
+    int width = m_rcBoundingBox.right - m_rcBoundingBox.left;
+    float valuePerPixel = width ? (float)(m_nMax - m_nMin) / width : 0.0f;
+    return (int)(0.5f + m_nMin + valuePerPixel * (x - m_rcBoundingBox.left));
+}
+
+bool CDXUTSlider::HandleKeyboard(UINT message, WPARAM wparam, LPARAM)
+{
+    if (!m_bEnabled || !m_bVisible || message != WM_KEYDOWN)
+        return false;
+    int page = (m_nMax - m_nMin) / 10 > 10 ? (m_nMax - m_nMin) / 10 : 10;
+    switch (wparam)
+    {
+        case VK_HOME:
+            SetValueInternal(m_nMin, true);
+            return true;
+        case VK_END:
+            SetValueInternal(m_nMax, true);
+            return true;
+        case VK_LEFT:
+        case VK_DOWN:
+            SetValueInternal(m_nValue - 1, true);
+            return true;
+        case VK_RIGHT:
+        case VK_UP:
+            SetValueInternal(m_nValue + 1, true);
+            return true;
+        case VK_NEXT:
+            SetValueInternal(m_nValue - page, true);
+            return true;
+        case VK_PRIOR:
+            SetValueInternal(m_nValue + page, true);
+            return true;
+    }
+    return false;
+}
+
+bool CDXUTSlider::HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM)
+{
+    if (!m_bEnabled || !m_bVisible)
+        return false;
+    switch (message)
+    {
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
+            if (PtInRect(&m_rcButton, point))
+            {
+                m_bPressed = true;
+                DXUTSetCapture();
+                m_nDragX = point.x;
+                m_nDragOffset = m_nButtonX - m_nDragX;
+                if (!m_bHasFocus)
+                    m_pDialog->RequestFocus(this);
+                return true;
+            }
+            if (PtInRect(&m_rcBoundingBox, point))
+            {
+                m_nDragX = point.x;
+                m_nDragOffset = 0;
+                m_bPressed = true;
+                if (!m_bHasFocus)
+                    m_pDialog->RequestFocus(this);
+                if (point.x > m_nButtonX + m_x)
+                    SetValueInternal(m_nValue + 1, true);
+                else if (point.x < m_nButtonX + m_x)
+                    SetValueInternal(m_nValue - 1, true);
+                return true;
+            }
+            break;
+        case WM_LBUTTONUP:
+            if (m_bPressed)
+            {
+                m_bPressed = false;
+                DXUTReleaseCapture();
+                m_pDialog->SendEvent(EVENT_SLIDER_VALUE_CHANGED, true, this);
+                return true;
+            }
+            break;
+        case WM_MOUSEMOVE:
+            if (m_bPressed)
+            {
+                SetValueInternal(ValueFromPos(m_x + point.x + m_nDragOffset), true);
+                return true;
+            }
+            break;
+        case WM_MOUSEWHEEL:
+        {
+            int scroll = (short)HIWORD(wparam) / WHEEL_DELTA;
+            SetValueInternal(m_nValue - scroll, true);
+            return true;
+        }
+    }
+    return false;
+}
+
+void CDXUTSlider::SetRange(int min, int max)
+{
+    m_nMin = min;
+    m_nMax = max;
+    SetValueInternal(m_nValue, false);
+}
+
+void CDXUTSlider::SetValueInternal(int value, bool fromInput)
+{
+    value = value < m_nMin ? m_nMin : value > m_nMax ? m_nMax : value;
+    if (value == m_nValue)
+        return;
+    m_nValue = value;
+    UpdateRects();
+    m_pDialog->SendEvent(EVENT_SLIDER_VALUE_CHANGED, fromInput, this);
+}
+
+void CDXUTSlider::Render(float elapsed)
+{
+    int offsetX = 0, offsetY = 0;
+    UINT state = DXUT_STATE_NORMAL;
+    if (!m_bVisible)
+        state = DXUT_STATE_HIDDEN;
+    else if (!m_bEnabled)
+        state = DXUT_STATE_DISABLED;
+    else if (m_bPressed)
+    {
+        state = DXUT_STATE_PRESSED;
+        offsetX = 1;
+        offsetY = 2;
+    }
+    else if (m_bMouseOver)
+    {
+        state = DXUT_STATE_MOUSEOVER;
+        offsetX = -1;
+        offsetY = -2;
+    }
+    else if (m_bHasFocus)
+        state = DXUT_STATE_FOCUS;
+
+    float rate = state == DXUT_STATE_PRESSED ? 0.0f : 0.8f;
+    CDXUTElement* element = m_Elements.GetAt(0);
+    element->TextureColor.Blend(state, elapsed, rate);
+    m_pDialog->DrawSprite(element, &m_rcBoundingBox);
+    element = m_Elements.GetAt(1);
+    element->TextureColor.Blend(state, elapsed, rate);
+    RECT button = m_rcButton;
+    OffsetRect(&button, offsetX, offsetY);
+    m_pDialog->DrawSprite(element, &button);
+}
+
 // CDXUTListBoxDL
 
 CDXUTListBoxDL::CDXUTListBoxDL(CDXUTDialog* parent) : CDXUTControl(nullptr), scrollBar(parent)
@@ -2700,6 +3011,26 @@ HRESULT CDXUTListBoxDL::AddItem(const char* value, void* data, int row)
         delete item;
         return result;
     }
+    scrollBar.SetTrackRange(0, items.GetSize());
+    return result;
+}
+
+HRESULT CDXUTListBoxDL::InsertItem(int index, const char* value, void* data)
+{
+    if (index < 0 || index >= items.GetSize())
+        return AddItem(value, data, 0);
+    DXUTListBoxItemDL* item = new DXUTListBoxItemDL;
+    memset(item, 0, sizeof(*item));
+    Utf8Copy(item->text, sizeof(item->text), value, 256);
+    item->data = data;
+    HRESULT result = items.Insert(index, item);
+    if (FAILED(result))
+    {
+        delete item;
+        return result;
+    }
+    if (selected >= index)
+        selected++;
     scrollBar.SetTrackRange(0, items.GetSize());
     return result;
 }

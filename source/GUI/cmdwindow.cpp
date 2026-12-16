@@ -20,6 +20,7 @@ CCmdWindow::CCmdWindow()
     m_nCurrentRecall = -1;
     m_pDefaultCommand = nullptr;
     m_pSendCommand = nullptr;
+    m_pCommandHook = nullptr;
     memset(m_szRecallBuffer, 0, sizeof(m_szRecallBuffer));
     memset(m_szInput, 0, sizeof(m_szInput));
     memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
@@ -178,6 +179,37 @@ void CCmdWindow::Send(const char* text)
         m_pSendCommand((char*)text);
 }
 
+void CCmdWindow::ProcessText(const char* text)
+{
+    char input[MAX_CMD_INPUT_BYTES + 1];
+    StrCopy(input, text);
+    if (input[0] != '/')
+    {
+        if (m_pDefaultCommand)
+            m_pDefaultCommand(input);
+        return;
+    }
+    char* name = input + 1;
+    char* space = name;
+    while (*space && *space != ' ')
+        ++space;
+    char* params = (char*)"";
+    if (*space)
+    {
+        *space = 0;
+        params = space + 1;
+    }
+    if (m_pCommandHook && m_pCommandHook(name, params))
+        return;
+    CMDPROC command = GetCommandHandler(name);
+    if (command)
+        command(params);
+    else if (m_pSendCommand)
+        Send(text);
+    else if (pChatWindow)
+        pChatWindow->AddDebugMessage("I don't know that command.");
+}
+
 void CCmdWindow::ProcessInput()
 {
     if (!m_pEditbox)
@@ -187,33 +219,7 @@ void CCmdWindow::ProcessInput()
     {
         AddRecall(m_szInput);
         m_nCurrentRecall = -1;
-        if (m_szInput[0] != '/')
-        {
-            if (m_pDefaultCommand)
-                m_pDefaultCommand(m_szInput);
-        }
-        else
-        {
-            char full[MAX_CMD_INPUT_BYTES + 1];
-            StrCopy(full, m_szInput);
-            char* name = m_szInput + 1;
-            char* space = name;
-            while (*space && *space != ' ')
-                ++space;
-            char* params = (char*)"";
-            if (*space)
-            {
-                *space = 0;
-                params = space + 1;
-            }
-            CMDPROC command = GetCommandHandler(name);
-            if (command)
-                command(params);
-            else if (m_pSendCommand)
-                Send(full);
-            else if (pChatWindow)
-                pChatWindow->AddDebugMessage("I don't know that command.");
-        }
+        ProcessText(m_szInput);
         m_szInput[0] = 0;
         m_pEditbox->SetText("", false);
     }

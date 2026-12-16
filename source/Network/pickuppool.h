@@ -36,6 +36,10 @@ public:
     // engine notification, CPickups slot index that the local player collected
     void PickedUp(int iEnginePickupIndex);
 
+    int GetHandle(int iPickup)
+    {
+        return m_dwHnd[iPickup];
+    }
     int GetCount()
     {
         return m_iPickupCount;

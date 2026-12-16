@@ -148,6 +148,15 @@ public:
     {
         return m_szHostName;
     }
+    const char* GetHostOrIp()
+    {
+        return m_szHostOrIp;
+    }
+    int GetPort()
+    {
+        return m_iPort;
+    }
+    void Reconnect(const char* szHostOrIp, int iPort);
     void SetHostName(const char* szName);
     bool GetLanMode()
     {

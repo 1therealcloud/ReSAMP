@@ -28,6 +28,7 @@ add_executable(gta_sa WIN32
 	Network/pickuppool.cpp
 	Network/playerpool.cpp
 	Network/remoteplayer.cpp
+	Network/rakhook.cpp
 	Network/rpcids.cpp
 	Network/scriptrpc.cpp
 	Network/textdrawpool.cpp
@@ -352,10 +353,12 @@ add_executable(gta_sa WIN32
 	platform/platform.cpp
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp
+	Scripts/ScriptMemory.cpp
 	Scripts/Plugins/Cleo.cpp
 	Scripts/Plugins/FileSystemOperations.cpp
 	Scripts/Plugins/IniFiles.cpp
 	Scripts/Plugins/IntOperations.cpp
+	Scripts/Plugins/SAMPFUNCS.cpp
 	Audio/ScriptAudioStream.cpp
 	GUI/chatbubble.cpp
 	GUI/chatwindow.cpp
