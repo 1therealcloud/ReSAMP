@@ -52,6 +52,7 @@ public:
     bool Update();
     bool GetBoundingBox(CEntity* pEntity, CVector* pCorners);
     void SetEntryExitPtr(CEntryExit* pEntryExit);
+    bool IsGroupActive(int32 groupId);
     Interior_c* GetInteriorFromPool();
     void ReturnInteriorToPool(Interior_c* pInterior);
 

@@ -325,6 +325,7 @@ public:
     CPedStats* m_pPedStats;
     CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS];
     eWeaponType m_eStoredWeapon;
+    int32 m_nOriginalWeaponAmmo;
     eWeaponType m_eDelayedWeapon;
     uint32 m_delayedAmmo;
     int8 m_nCurrentWeapon;
@@ -388,6 +389,7 @@ public:
     static void Initialise();
     void SetPedStats(ePedStats nIndex);
     bool IsPointerValid();
+    bool OurPedCanSeeThisEntity(CEntity* pEntity, bool bForTargetingPurposes);
     int32 GetLocalDirection(const CVector2D& dir);
     bool IsPedInControl();
     bool IsPedShootable();
@@ -432,10 +434,13 @@ public:
     void GiveDelayedWeapon(eWeaponType weaponType, uint32 ammo);
     int32 GetWeaponSlot(eWeaponType weaponType);
     void GrantAmmo(eWeaponType weaponType, uint32 ammoQuantity);
+    void SetAmmo(eWeaponType weaponType, uint32 ammoQuantity);
     void ClearWeapon(eWeaponType weaponType);
     void ClearWeapons();
     void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
     void ReplaceWeaponWhenExitingVehicle();
+    void RemoveWeaponForScriptedCutscene();
+    void ReplaceWeaponForScriptedCutscene();
     bool DoGunFlash(int32 nDuration, bool bLHand);
     void SetGunFlashAlpha(bool bLHand);
     void ResetGunFlashAlpha();
@@ -501,6 +506,9 @@ public:
     void MakeTyresMuddySectorList(CPtrList& list);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     bool PositionPedOutOfCollision(int nDoor, CVehicle* pVehicle, bool bUseNodes);
+    CEntity* AttachPedToEntity(CEntity* pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, eWeaponType nWeaponType);
+    void DettachPedFromEntity();
+    CEntity* AttachPedToBike(CEntity* pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, float fVerticalLimit, eWeaponType nWeaponType);
     CEntity* GetEntityThatThisPedIsHolding();
     void DropEntityThatThisPedIsHolding(bool deleteObj);
     bool PedCanPickUpPickUp();

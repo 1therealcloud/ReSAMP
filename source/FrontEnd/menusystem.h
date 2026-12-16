@@ -88,6 +88,7 @@ public:
     static void ActivateItems(uint8 id, bool active1, bool active2, bool active3, bool active4, bool active5, bool active6, bool active7, bool active8, bool active9, bool active10,
                               bool active11, bool active12);
     static void ActivateOneItem(uint8 id, uint8 item, bool active);
+    static void HighlightOneItem(uint8 id, uint8 item, bool highlight);
     static void SetColumnHeader(uint8 id, uint8 column, char* Item);
     static void InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* Item);
     static void InsertOneMenuItemWithNumber(uint8 MenuIndex, uint8 ColumnIndex, uint8 RowIndex, char* String, int32 FirstNumber, int32 SecondNumber);

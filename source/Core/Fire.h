@@ -119,9 +119,14 @@ public:
     CFire* GetNextFreeFire(bool bCanOverwriteAnExistingFire);
     CFire* StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, uint32 ArgBurnTime, int8 NumGenerationsAllowed, bool bReportFire);
     CFire* StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, uint32 ArgBurnTime, int8 NumGenerationsAllowed);
+    int32 StartScriptFire(const CVector& Coors, CEntity* pEntity, float fFireSize, bool bExtinguishEnabled, int8 NumGenerationsAllowed, int32 Strength);
     void Update();
     void ExtinguishPoint(CVector Coors, float Radius);
     bool ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength);
+    bool IsScriptFireExtinguished(int16 FireNum);
+    void RemoveScriptFire(int16 FireNum);
+    void RemoveAllScriptFires();
+    void ClearAllScriptFireFlags();
     int32 GetNumFiresInRange(CVector* pos, float range);
     bool PlentyFiresAvailable();
 };

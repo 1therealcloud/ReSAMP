@@ -84,6 +84,8 @@ public:
     CVector* GetMissionAudioPosition(uint8 Slot);
     void ClearMissionAudio(uint8 Slot);
     void SetMissionAudioPosition(uint8 Slot, CVector& vPosition);
+    void AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical);
+    void AttachMissionAudioToPed(uint8 Slot, CPed* pPed);
     void ReportMissionAudioEvent(uint16 Event, CVector& vPosition);
     void ReportMissionAudioEvent(uint16 Event, CObject* pObject);
     void ReportMissionAudioEvent(uint16 Event, CPed* pPed);

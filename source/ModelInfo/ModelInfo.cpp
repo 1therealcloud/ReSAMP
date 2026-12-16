@@ -216,6 +216,61 @@ bool CModelInfo::IsBoatModel(int32 index)
     return false;
 }
 
+bool CModelInfo::IsCarModel(int32 index)
+{
+    CVehicleModelInfo* pVehicleInfo;
+    CBaseModelInfo* pBaseInfo = GetModelInfo(index);
+
+    if (pBaseInfo == NULL)
+        return false;
+
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
+    {
+        pVehicleInfo = (CVehicleModelInfo*)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_CAR)
+            return true;
+    }
+
+    return false;
+}
+
+
+bool CModelInfo::IsHeliModel(int32 index)
+{
+    CVehicleModelInfo* pVehicleInfo;
+    CBaseModelInfo* pBaseInfo = GetModelInfo(index);
+
+    if (pBaseInfo == NULL)
+        return false;
+
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
+    {
+        pVehicleInfo = (CVehicleModelInfo*)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_HELI)
+            return true;
+    }
+
+    return false;
+}
+
+bool CModelInfo::IsPlaneModel(int32 index)
+{
+    CVehicleModelInfo* pVehicleInfo;
+    CBaseModelInfo* pBaseInfo = GetModelInfo(index);
+
+    if (pBaseInfo == NULL)
+        return false;
+
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
+    {
+        pVehicleInfo = (CVehicleModelInfo*)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_PLANE)
+            return true;
+    }
+
+    return false;
+}
+
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int32 index)
 {
     CAtomicModelInfo* pModel = ms_atomicModelStore.GetNextItem();

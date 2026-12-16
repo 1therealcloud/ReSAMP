@@ -79,5 +79,6 @@ public:
     static bool AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionOwner, eExplosionType ExplosionType, CVector vecExplosionPosition, uint32 ActivationDelay,
                              bool bMakeSound, float fCamShake, bool noDamage);
     static void Update();
+    static bool TestForExplosionInArea(int32 TestExplosionType, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);
     static void RemoveAllExplosionsInArea(CVector Centre, float Radius);
 };

@@ -84,6 +84,9 @@ public:
                            char* pTextLabel);
     static void AssignZoneInfoForThisZone(uint16 NewZoneIndex);
     static bool PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
+    static bool DoesPointLieWithinZoneWithGivenName(const CVector* pPoint, uint64 FindZoneInt, eZoneType ZType);
+    static int16 FindZoneByLabelAndReturnIndex(char* FindLabel, eZoneType ZType);
     static eLevelName GetLevelFromPosition(const CVector* pPoint);
     static CZone* FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly);
+    static CZone* GetNavigationZone(const uint16 Index);
 };

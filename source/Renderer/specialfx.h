@@ -12,6 +12,7 @@ class CEntity;
 #define MAX_NUM_BULLET_TRACES 16
 #define MAX_NUM_MOTIONBLUR_STREAKS 4
 #define MOTIONBLUR_STREAK_POINTS 3
+#define MAX_NUM_USER_3DMARKERS 5
 #define MAX_NUM_DIRECTION_ARROWS 5
 #define MAX_NUM_3DMARKERS 32
 #define MAX_NUM_CHECKPOINTS 32
@@ -232,7 +233,19 @@ private:
     static bool IgnoreRenderLimit;
 
 public:
+    struct user3dMarkers
+    {
+        bool bActive;
+        CVector pos;
+        int32 r;
+        int32 g;
+        int32 b;
+    };
+    static user3dMarkers ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
     static rw::RGBA m_user3dMarkerColor;
+    static int32 User3dMarkerFindFirstFreeSlot();
+    static void User3dMarkerDeleteAll();
+    static void User3dMarkersDraw();
     static rw::Atomic* User3dMarkerAtomicCB(rw::Atomic* pAtomic, void* pData);
     struct directionArrows
     {
@@ -260,12 +273,15 @@ public:
     static void Update();
     static void Render();
     static rw::Clump* LoadMarker(const char* name);
+    static void ForceRender(bool value);
     static void PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                 bool useCollision);
     static C3dMarker* PlaceMarker(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
                                   int16 nRotRate, float normalX, float normalY, float normalZ, bool zCheck);
     static C3dMarker* PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
                                      int16 nRotRate);
+    static int32 User3dMarkerSet(float x, float y, float z, int32 colID);
+    static void User3dMarkerDelete(int32 n);
 };
 
 // CCheckpoint::m_nType's values; a free checkpoint has type 257
@@ -309,6 +325,7 @@ public:
     static int32 NumActiveCPts;
     static void Init();
     static void Update();
+    static void UpdatePos(uint32 nIdentifier, CVector& newPos);
     static void SetHeading(uint32 nIdentifier, float fHeading);
     static void Render();
     static CCheckpoint* PlaceMarker(uint32 nIdentifier, uint16 nType, CVector& vecPosition, CVector& pointDir, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,

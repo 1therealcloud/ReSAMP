@@ -73,6 +73,8 @@ public:
     static float fWeaponSpreadRate;
     static void ResetLineTestOptions();
     static void Initialise();
+    static void FindObjectsIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
+                                            bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                    bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
@@ -87,6 +89,19 @@ public:
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static bool GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static void FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults);
+    static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults);
+    static void FindNearestObjectOfTypeSectorList(int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist);
+    static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, int16* pNum,
+                                                                    int16 MaxNum, CEntity** ppResults);
+    static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
+                                                              bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects);
+    static CEntity* FindNearestObjectOfType(int32 ModelIndex, const CVector& Coors, float Range, bool Dist2D, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                            bool bCheckObjects, bool bCheckDummies);
+    static void FindMissionEntitiesIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckVehicles,
+                                                    bool bCheckPeds, bool bCheckObjects);
+    static void FindObjectsIntersectingAngledCollisionBox(const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, float MinX, float MinY, float MaxX,
+                                                          float MaxY, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                          bool bCheckObjects, bool bCheckDummies);
     static void TriggerExplosion(const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity, CEntity* pExplosionOwner, bool BlowUpQuick,
                                  float DamagePercentage);
     static void TriggerExplosionSectorList(CPtrList& list, const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity,
@@ -185,6 +200,8 @@ public:
     static void SetAllCarsCanBeDamaged(bool DmgeFlag);
     static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
     static void ClearExcitingStuffFromArea(const CVector& Centre, float Radius, bool bRemoveProjectiles);
+    static void ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
+    static void ClearPedsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
     static void CastShadowSectorList(CPtrList& list, float xmin, float ymin, float xmax, float ymax);
     static void ProcessAttachedEntities();
     static void RemoveFallenPeds();

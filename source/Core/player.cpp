@@ -329,6 +329,11 @@ float FindPlayerHeight()
     return CWorld::Players[CWorld::PlayerInFocus].pPed->GetPosition().z;
 }
 
+bool CPlayerInfo::IsRestartingAfterDeath()
+{
+    return PlayerState == PLAYERSTATE_HASDIED;
+}
+
 void CPlayerInfo::KillPlayer()
 {
     if (PlayerState != PLAYERSTATE_PLAYING)
@@ -870,3 +875,4 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     Score = MIN(Score, PLAYER_MAX_SCORE);
     DisplayScore = MIN(DisplayScore, PLAYER_MAX_SCORE);
 }
+

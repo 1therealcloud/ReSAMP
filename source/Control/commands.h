@@ -2668,5 +2668,14 @@ enum
     ARGLIST_LOCAL_TEXT_LABEL16_ARRAY,
 };
 
+// a command word: the top bit negates the condition's result
+#define COMMAND_NOT_FLAG 0x8000
+#define COMMAND_ID_MASK 0x7fff
+// each ProcessCommandsNTo(N + 99) handles this many commands
+#define NUM_COMMANDS_PER_PROCESS_FUNCTION 100
+
+// an array argument's third word: its top bit says the index variable is a global
+#define ARRAY_INDEX_IS_GLOBAL 0x8000
+
 // the last command, after COMMAND_IS_JAPANESE_VERSION
 #define COMMAND_DO_DEBUG_STUFF 2638

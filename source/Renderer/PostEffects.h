@@ -79,6 +79,10 @@ public:
     static void Close();
     static void SetupBackBufferVertex();
     static void EffectsOff();
+    static void ScriptNightVisionSwitch(bool n);
+    static void ScriptInfraredVisionSwitch(bool n);
+    static void ScriptHeatHazeFXSwitch(bool n);
+    static void ScriptDarknessFilterSwitch(bool n, int32 alpha);
     static void Render();
     static void ColourFilter(rw::RGBA col1, rw::RGBA col2);
     static void NightVision(rw::RGBA colour);
@@ -98,6 +102,9 @@ public:
     static void DrawQuadSetDefaultUVs();
     static rw::Raster* RasterCreatePostEffects(rw::Rect rect);
 
+    static bool m_bDarknessFilter;
+    static int32 m_DarknessFilterAlpha;
+    static int32 m_DarknessFilterAlphaDefault;
     static float m_fNightVisionSwitchOnFXTime;
     static float m_fNightVisionSwitchOnFXCount;
     static float m_VisionFXDayNightBalance;

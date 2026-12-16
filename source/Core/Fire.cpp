@@ -2,6 +2,7 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Control/gamelogic.h"
+#include "../Control/script.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
@@ -379,6 +380,38 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
     return foundFireToExtinguish;
 }
 
+bool CFireManager::IsScriptFireExtinguished(int16 FireNum)
+{
+    return !m_Fires[FireNum].m_bActive;
+}
+
+void CFireManager::RemoveScriptFire(int16 FireNum)
+{
+    if (m_Fires[FireNum].m_bCreatedByScript)
+    {
+        m_Fires[FireNum].m_bCreatedByScript = false;
+        m_Fires[FireNum].Extinguish();
+    }
+}
+
+void CFireManager::RemoveAllScriptFires()
+{
+    for (int32 FireNum = 0; FireNum < MAX_NUM_FIRES; FireNum++)
+    {
+        if (m_Fires[FireNum].m_bCreatedByScript)
+        {
+            m_Fires[FireNum].m_bCreatedByScript = false;
+            m_Fires[FireNum].Extinguish();
+        }
+    }
+}
+
+void CFireManager::ClearAllScriptFireFlags()
+{
+    for (int32 FireNum = 0; FireNum < MAX_NUM_FIRES; FireNum++)
+        m_Fires[FireNum].m_bCreatedByScript = false;
+}
+
 uint8 CCreepingFire::m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
 
 int32 CFireManager::GetNumFiresInRange(CVector* pos, float range)
@@ -422,6 +455,90 @@ void CCreepingFire::Update()
                 break;
         }
     }
+}
+
+int32 CFireManager::StartScriptFire(const CVector& Coors, CEntity* pEntity, float fFireSize, bool bExtinguishEnabled, int8 NumGenerationsAllowed, int32 Strength)
+{
+    CFire* pNewFire;
+    CPed* pBurningPed;
+    CVehicle* pBurningVehicle;
+    int32 FireIndex, UniqueID;
+
+    if (pEntity)
+    {
+        if (pEntity->GetIsTypePed())
+        {
+            pBurningPed = (CPed*)pEntity;
+            if (pBurningPed->m_pFire)
+            {
+                pBurningPed->m_pFire->m_bCreatedByScript = false;
+                pBurningPed->m_pFire->Extinguish();
+            }
+        }
+        else if (pEntity->GetIsTypeVehicle())
+        {
+            pBurningVehicle = (CVehicle*)pEntity;
+            if (pBurningVehicle->m_pFire)
+            {
+                pBurningVehicle->m_pFire->m_bCreatedByScript = false;
+                pBurningVehicle->m_pFire->Extinguish();
+            }
+
+            if (pBurningVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            {
+                if (((CAutomobile*)pBurningVehicle)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
+                    ((CAutomobile*)pBurningVehicle)->Damage.SetEngineStatus(215);
+            }
+        }
+    }
+
+    pNewFire = GetNextFreeFire(true);
+    if (pNewFire == NULL)
+        return -1;
+
+    pNewFire->m_bActive = true;
+    pNewFire->m_bCreatedByScript = true;
+    pNewFire->m_bMakesNoise = true;
+    pNewFire->m_vLocation = Coors;
+    pNewFire->m_bBeingExtinguished = false;
+    pNewFire->m_bFirstGeneration = true;
+    pNewFire->m_nNumGenerationsAllowed = NumGenerationsAllowed < gFireManager.m_nMaxGenerationsAllowed ? NumGenerationsAllowed : gFireManager.m_nMaxGenerationsAllowed;
+
+    CLEAR_REFERENCE(pNewFire->m_pEntityOnFire);
+    pNewFire->m_pEntityOnFire = pEntity;
+    if (pEntity)
+        REGISTER_REFERENCE(pEntity, &pNewFire->m_pEntityOnFire);
+
+    CLEAR_REFERENCE(pNewFire->m_pEntityStartedFire);
+    pNewFire->m_pEntityStartedFire = NULL;
+
+    pNewFire->m_Strength = Strength;
+
+    if (pEntity)
+    {
+        CVector posFire;
+        posFire.x = posFire.y = posFire.z = 0.0f;
+
+        if (pEntity->GetIsTypePed())
+        {
+            ((CPed*)pEntity)->m_pFire = pNewFire;
+            posFire = pEntity->GetPosition();
+            pNewFire->CreateFxSysForStrength(&posFire, NULL);
+        }
+        else if (pEntity->GetIsTypeVehicle())
+        {
+            ((CVehicle*)pEntity)->m_pFire = pNewFire;
+            posFire = pEntity->GetPosition();
+            pNewFire->CreateFxSysForStrength(&posFire, NULL);
+        }
+    }
+    else
+        pNewFire->CreateFxSysForStrength((rw::V3d*)&Coors, NULL);
+
+    FireIndex = (int32)(pNewFire - m_Fires);
+    UniqueID = CTheScripts::GetNewUniqueScriptThingIndex(FireIndex, SCRIPT_THING_FIRE);
+
+    return UniqueID;
 }
 
 bool CCreepingFire::TryToStartFireAtCoors(CVector NewFireCoors, int8 NewNumGenerationsAllowed, bool bIgnoreMaterial, bool bCreatedByScript, float MaxDownDist)

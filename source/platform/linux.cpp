@@ -7,6 +7,7 @@
 #include <execinfo.h>
 #include <link.h>
 #include <poll.h>
+#include <setjmp.h>
 #include <signal.h>
 #include <ucontext.h>
 #include <unistd.h>
@@ -368,6 +369,38 @@ size_t GetProcessMemoryUsage()
 }
 
 void SetDebugOutputHandler(DebugOutputProc proc) {}
+
+static thread_local sigjmp_buf* s_pGuardJump;
+
+static void GuardHandler(int signal)
+{
+    siglongjmp(*s_pGuardJump, 1);
+}
+
+bool RunGuarded(void (*proc)(void*), void* data)
+{
+    struct sigaction action, oldSegv, oldBus;
+    memset(&action, 0, sizeof(action));
+    action.sa_handler = GuardHandler;
+    action.sa_flags = SA_ONSTACK | SA_NODEFER;
+    sigemptyset(&action.sa_mask);
+    sigaction(SIGSEGV, &action, &oldSegv);
+    sigaction(SIGBUS, &action, &oldBus);
+
+    sigjmp_buf jump;
+    sigjmp_buf* pOldJump = s_pGuardJump;
+    s_pGuardJump = &jump;
+    bool bOk = true;
+    if (sigsetjmp(jump, 1) == 0)
+        proc(data);
+    else
+        bOk = false;
+    s_pGuardJump = pOldJump;
+
+    sigaction(SIGSEGV, &oldSegv, NULL);
+    sigaction(SIGBUS, &oldBus, NULL);
+    return bOk;
+}
 
 void InstallCrashHandler(const char* path)
 {

@@ -318,6 +318,15 @@ void CPickups::RemovePickUp(int32 PickUpNum)
     aPickUps[ActualIndex].Remove();
 }
 
+void CPickups::UpdateMoneyPerDay(int32 PickUpNum, uint16 NewVal)
+{
+    int32 ActualIndex;
+    ActualIndex = GetActualPickupIndex(PickUpNum);
+    if (ActualIndex == -1)
+        return;
+    aPickUps[ActualIndex].MoneyPerDay = NewVal;
+}
+
 bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 PlayerNum)
 {
     float DistanceSqr, TempZ;
@@ -1282,7 +1291,6 @@ void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
 {
     *ppObject = NULL;
 
-
     if (CModelInfo::GetModelInfo(MI)->GetModelType() == MI_TYPE_WEAPON)
     {
     }
@@ -1428,4 +1436,13 @@ bool CPed::PedCanPickUpPickUp()
 {
     return !CWorld::Players[0].pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER) &&
            !CWorld::Players[0].pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
+}
+
+void CPickups::RemoveMissionPickUps()
+{
+    for (int32 C = 0; C < NUMPICKUPS; C++)
+    {
+        if (aPickUps[C].Type == PICKUP_ONCE_FOR_MISSION)
+            aPickUps[C].Remove();
+    }
 }

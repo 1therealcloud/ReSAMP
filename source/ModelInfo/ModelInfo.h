@@ -73,6 +73,9 @@ public:
     {
         ms_modelInfoPtrs[index] = pModelInfo;
     }
+    static bool IsCarModel(int32 index);
+    static bool IsHeliModel(int32 index);
+    static bool IsPlaneModel(int32 index);
     static bool IsBoatModel(int32 index);
     static void ShutDown();
     static CColModel& GetColModel(int32 i)

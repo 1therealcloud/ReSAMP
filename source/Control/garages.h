@@ -208,6 +208,8 @@ public:
     int32 FindMaxNumStoredCarsForGarage();
     void ThrowCarsNearDoorOutOfGarage(CVehicle* pException);
     static void BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount);
+    void OpenThisGarage();
+    void CloseThisGarage();
     float CalcDistToGarageRectangleSquared(float X, float Y);
     void TidyUpGarage();
     void TidyUpGarageClose();
@@ -280,9 +282,11 @@ public:
     static int16 FindGarageIndex(char* pName);
     static void ChangeGarageType(int16 NumGarage, uint8 NewType, uint32 ModelIndexToBeCollected);
     static void PrintMessages();
+    static void ActivateGarage(int16 NumGarage);
     static void TriggerMessage(const char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2);
     static void DeActivateGarage(int16 NumGarage);
     static bool IsGarageOpen(int16 NumGarage);
+    static bool IsGarageClosed(int16 NumGarage);
     static bool IsPointInAGarageCameraZone(CVector Coors);
     static bool CameraShouldBeOutside();
     static void GivePlayerDetonator();
@@ -292,4 +296,5 @@ public:
     static void CloseHideOutGaragesBeforeSave();
     static bool IsPointWithinAnyGarage(CVector& Point);
     static int32 FindGarageForObject(CObject* pObject);
+    static void AllRespraysCloseOrOpen(bool bOpen);
 };

@@ -13,6 +13,7 @@
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
+#include "../Control/script.h"
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
 #include "../Control/shopping.h"
@@ -228,6 +229,7 @@ void CGame::Process()
 
         CWeather::Update();
 
+        CTheScripts::Process();
         CSearchLights::Process();
         CScriptWorld::Process();
         CCarMod::Update();
@@ -445,6 +447,7 @@ bool CGame::Shutdown()
 
     CTaskSimpleFight::Shutdown();
     CTaskSimpleClimb::Shutdown();
+    CTheScripts::Shutdown();
 
     CMBlur::MotionBlurClose();
     CdStreamRemoveImages();
@@ -729,6 +732,7 @@ bool CGame::Init2()
     CRadar::ms_bPlayerIsOffTheMap = false;
     CScriptWorld::SetStuntBonusEnabled(true);
     CSearchLights::Init();
+    CTheScripts::Init();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
 

@@ -131,6 +131,7 @@ public:
     static void Shutdown();
     static void CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 TrainConfig, CTrain** ppEngine, CTrain** ppLastCarriage, int32 Node, int32 TrackType,
                                    bool bIsMissionTrain);
+    static void ReleaseMissionTrains();
     static void RemoveOneMissionTrain(CTrain* pEngine);
     static int32 FindClosestTrackNode(CVector Coors, int32* pTrackType);
     static CTrain* FindNearestTrain(CVector Coors, bool bOnlyEngine);

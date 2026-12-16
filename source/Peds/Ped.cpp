@@ -299,6 +299,7 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
     pLastDamageEntity = NULL;
     LastDamagedTime = 0;
     m_pAttachToEntity = NULL;
+    m_nOriginalWeaponAmmo = 0;
 
     m_storedCollPoly.bValidPolyStored = false;
 
@@ -2536,6 +2537,22 @@ void CPed::GrantAmmo(eWeaponType weaponType, uint32 ammoQuantity)
     }
 }
 
+void CPed::SetAmmo(eWeaponType weaponType, uint32 ammoQuantity)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1)
+    {
+        m_WeaponSlots[slot].m_nAmmoTotal = ammoQuantity;
+        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, WEAPON_MAX_AMMO);
+
+        m_WeaponSlots[slot].m_nAmmoInClip = MIN(m_WeaponSlots[slot].m_nAmmoTotal, m_WeaponSlots[slot].m_nAmmoInClip);
+
+        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
+            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
+    }
+}
+
 void CPed::ClearWeapon(eWeaponType weaponType)
 {
     int32 slot = GetWeaponSlot(weaponType);
@@ -2628,6 +2645,21 @@ void CPed::ReplaceWeaponWhenExitingVehicle()
     else
     {
         AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
+    }
+}
+
+void CPed::RemoveWeaponForScriptedCutscene()
+{
+    m_eStoredWeapon = GetWeapon()->GetWeaponType();
+    SetCurrentWeapon(WEAPONSLOT_TYPE_UNARMED);
+}
+
+void CPed::ReplaceWeaponForScriptedCutscene()
+{
+    if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+    {
+        SetCurrentWeapon(m_eStoredWeapon);
+        m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
     }
 }
 
@@ -3674,6 +3706,102 @@ void CPed::SetRadioStation()
     }
 }
 
+CEntity* CPed::AttachPedToEntity(CEntity* pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, eWeaponType nWeaponType)
+{
+    if (!pEnt)
+        return NULL;
+
+    if (m_nPedFlags.bInVehicle)
+        return NULL;
+
+    m_pAttachToEntity = pEnt;
+    REGISTER_REFERENCE(m_pAttachToEntity, &m_pAttachToEntity);
+
+    m_vecAttachOffset = vecPos;
+    m_nAttachLookDirn = nHeading;
+    m_fAttachHeadingLimit = fHeadingLimit;
+
+    if (IsPlayer())
+        m_nFlags.bUsesCollision = false;
+    else if (pEnt->GetIsTypeVehicle())
+        m_pNOCollisionVehicle = pEnt;
+
+    if (m_eStoredWeapon == WEAPONTYPE_UNIDENTIFIED)
+    {
+        m_eStoredWeapon = GetWeapon()->GetWeaponType();
+        m_nOriginalWeaponAmmo = GetWeapon()->GetWeaponAmmoTotal();
+    }
+
+    if (IsPlayer())
+    {
+        if (nWeaponType != WEAPONTYPE_UNARMED)
+            GiveWeapon(nWeaponType, 30000, true);
+        GetPlayerData()->m_nChosenWeapon = nWeaponType;
+        ((CPlayerPed*)this)->MakeChangesForNewWeapon(nWeaponType);
+
+        if (nWeaponType == WEAPONTYPE_CAMERA)
+        {
+            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
+        }
+        // 338: a model index
+        else if (pEnt->GetModelIndex() == MODEL_POOLCUE && !CWeaponInfo::GetWeaponInfo(nWeaponType, WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
+        {
+            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_ATTACHED, 0, 0);
+            GetPlayerData()->m_bFreeAiming = true;
+        }
+        else
+        {
+            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_HELICANNON_1STPERSON, 0, 0);
+        }
+
+        SetPedState(PED_SNIPER_MODE);
+    }
+    else
+    {
+        GiveWeapon(nWeaponType, 30000, true);
+        SetCurrentWeapon(nWeaponType);
+    }
+
+    PositionAttachedPed();
+
+    return pEnt;
+}
+
+void CPed::DettachPedFromEntity()
+{
+    CEntity* pTempEnt = m_pAttachToEntity;
+    m_pAttachToEntity = NULL;
+
+    if (GetPedState() == PED_DIE)
+    {
+        m_pNOCollisionVehicle = pTempEnt;
+        ApplyMoveForce(-4.0f * pTempEnt->GetMatrix().GetForward() + CVector(0.0f, 0.0f, 4.0f));
+        SetIsStanding(false);
+    }
+    else if (GetPedState() == PED_DEAD)
+    {
+        return;
+    }
+    else
+    {
+        CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+
+        m_nFlags.bUsesCollision = true;
+
+        if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+        {
+            GetWeapon()->SetWeaponAmmoInClip(0);
+            GetWeapon()->SetWeaponAmmoTotal(0);
+            SetCurrentWeapon(m_eStoredWeapon);
+            GetWeapon()->SetWeaponAmmoTotal(m_nOriginalWeaponAmmo);
+            m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
+        }
+
+        if (IsPlayer())
+            ((CPlayerPed*)this)->ClearWeaponTarget();
+    }
+}
+
 void CPed::PositionAttachedPed()
 {
     if (!m_pAttachToEntity)
@@ -3886,3 +4014,56 @@ int16 CPed::Say(uint16 Phrase, uint32 StartTimeDelay, float Probability, bool bO
 
     return -1;
 }
+
+bool CPed::OurPedCanSeeThisEntity(CEntity* pEntity, bool bForTargetingPurposes)
+{
+    float fDotProduct;
+    CVector2D vec2DTargetEntity;
+    CVector vecMyPos, vecTargetPos;
+
+    vec2DTargetEntity.x = pEntity->GetPosition().x - GetPosition().x;
+    vec2DTargetEntity.y = pEntity->GetPosition().y - GetPosition().y;
+
+    fDotProduct = vec2DTargetEntity.x * m_pMat->GetForward().x + vec2DTargetEntity.y * m_pMat->GetForward().y;
+
+    if (bForTargetingPurposes || (fDotProduct >= 0.0f) && vec2DTargetEntity.Magnitude() < 40.0f)
+    {
+        CColPoint colPoint;
+        CEntity* pHitEntity;
+
+        vecMyPos = GetPosition();
+        vecMyPos.z += 1.0f;
+
+        vecTargetPos = pEntity->GetPosition();
+        if (pEntity->GetType() == ENTITY_TYPE_PED)
+        {
+            vecTargetPos.z += 1.0f;
+        }
+
+        if (bForTargetingPurposes)
+        {
+            if (CWorld::ProcessLineOfSight(vecMyPos, vecTargetPos, colPoint, pHitEntity, true, false, false, true, false, false, false, true))
+                return false;
+        }
+        else
+        {
+            if (CWorld::ProcessLineOfSight(vecMyPos, vecTargetPos, colPoint, pHitEntity, true, false, false, false, false, false, false, false))
+                return false;
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+CEntity* CPed::AttachPedToBike(CEntity* pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, float fVerticalLimit, eWeaponType nWeaponType)
+{
+    if (!AttachPedToEntity(pEnt, vecPos, nHeading, fHeadingLimit, nWeaponType))
+        return NULL;
+
+    m_fAttachVerticalLimit = fVerticalLimit;
+
+    return pEnt;
+}
+

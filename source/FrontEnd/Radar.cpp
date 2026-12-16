@@ -942,6 +942,35 @@ void CRadar::SetBlipSprite(int32 nIndex, int32 BlipSprite)
         ms_RadarTrace[ActualIndex].nBlipSprite = BlipSprite;
 }
 
+void CRadar::SetCoordBlipAppearance(int32 nIndex, uint8 Appearance)
+{
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
+    if (ActualIndex != -1)
+    {
+        if (ms_RadarTrace[ActualIndex].BlipType == BLIPTYPE_COORDS && Appearance <= COORD_BLIP_APPEARANCE_ENEMY)
+        {
+            ms_RadarTrace[ActualIndex].nCoordBlipAppearance = Appearance;
+        }
+    }
+}
+
+void CRadar::SetBlipFriendly(int32 nIndex, bool bBlipIsFriendly)
+{
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
+    if (ActualIndex != -1)
+        ms_RadarTrace[ActualIndex].bFriendly = bBlipIsFriendly;
+}
+
+void CRadar::SetBlipEntryExit(int32 nIndex, CEntryExit* pEntryExit)
+{
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
+    if (ActualIndex != -1)
+        ms_RadarTrace[ActualIndex].pEntryExit = pEntryExit;
+}
+
 void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uint8 R, uint8 G, uint8 B, uint8 A, uint8 h)
 {
     if (FrontEndMenuManager.DisplayingMap)

@@ -1788,6 +1788,18 @@ void CShadows::UpdatePermanentShadows()
     }
 }
 
+void CShadows::RemoveOilInArea(float MinX, float MaxX, float MinY, float MaxY)
+{
+    for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
+    {
+        if ((aPermanentShadows[C].Type == SHAD_TYPE_SCRIPT_OIL || aPermanentShadows[C].Type == SHAD_TYPE_OIL) && aPermanentShadows[C].Coors.x > MinX &&
+            aPermanentShadows[C].Coors.x < MaxX && aPermanentShadows[C].Coors.y > MinY && aPermanentShadows[C].Coors.y < MaxY)
+        {
+            aPermanentShadows[C].Type = SHAD_TYPE_NONE;
+        }
+    }
+}
+
 void CShadows::GunShotSetsOilOnFire(const CVector* pShotStart, const CVector* pShotEnd)
 {
     float SmallestDist = 1.0f;

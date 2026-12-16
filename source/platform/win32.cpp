@@ -614,6 +614,19 @@ size_t GetProcessMemoryUsage()
     return counters.WorkingSetSize;
 }
 
+bool RunGuarded(void (*proc)(void*), void* data)
+{
+    __try
+    {
+        proc(data);
+    }
+    __except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
+    {
+        return false;
+    }
+    return true;
+}
+
 void InstallCrashHandler(const char* path)
 {
     if (!path || s_crashPath[0])

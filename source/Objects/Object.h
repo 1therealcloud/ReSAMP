@@ -187,6 +187,7 @@ public:
     bool TryToExplode();
     void Explode();
     void ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed);
+    void SetObjectTargettable(bool bTargettable);
     void RefModelInfo(int32 nModelIdx);
     static void TryToFreeUpTempObjects(int32 num);
     static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);

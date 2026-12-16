@@ -87,3 +87,26 @@ void CAudioZones::RegisterAudioBox(char* pName, int32 Sound, bool bActive, float
     m_aBoxes[m_NumBoxes].SetMaxCoors(CVector(MaxCoorsX, MaxCoorsY, MaxCoorsZ));
     m_NumBoxes++;
 }
+
+void CAudioZones::SwitchAudioZone(char* pName, bool bNewActive)
+{
+    bool bChangeMade = false;
+
+    for (int32 s = 0; s < m_NumSpheres; s++)
+    {
+        if (!_stricmp(pName, m_aSpheres[s].m_Name))
+        {
+            m_aSpheres[s].m_bActive = bNewActive;
+            bChangeMade = true;
+        }
+    }
+
+    for (int32 b = 0; b < m_NumBoxes; b++)
+    {
+        if (!_stricmp(pName, m_aBoxes[b].m_Name))
+        {
+            m_aBoxes[b].m_bActive = bNewActive;
+            bChangeMade = true;
+        }
+    }
+}

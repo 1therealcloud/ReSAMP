@@ -194,6 +194,7 @@ public:
                                     uint8 Blue, float ShadowDepth, float TextureScale, CPolyBunch** ppBunch, CRealTimeShadow* pRealTimeShadow, uint8* lightingMult);
     static void UpdateStaticShadows();
     static void UpdatePermanentShadows();
+    static void RemoveOilInArea(float MinX, float MaxX, float MinY, float MaxY);
     static void CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX, float* pShadowFrontY, float* pShadowSideX, float* pShadowSideY, float* pShadowDisplacementX,
                                     float* pShadowDisplacementY);
     static void RenderExtraPlayerShadows();

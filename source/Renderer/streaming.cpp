@@ -592,6 +592,12 @@ void CStreaming::InstanceLoadedModelsInSectorList(CPtrList& list)
     }
 }
 
+bool CStreaming::IsObjectInCdImage(int32 index)
+{
+    uint32 posn, size;
+    return ms_aInfoForModel[index].GetCdPosnAndSize(posn, size);
+}
+
 void CStreaming::RequestModel(int32 index, int32 flags)
 {
     if (0)
@@ -2363,3 +2369,24 @@ void CStreaming::RemoveCarModel(int32 modelId)
 {
     ms_vehiclesLoaded.RemoveMember(modelId);
 }
+
+void CStreaming::DisableCopBikes(bool disable)
+{
+    gDisableCopsOnBikes = disable;
+}
+
+void CStreaming::RequestSpecialChar(int32 index, const char* pName, int32 flags)
+{
+    RequestSpecialModel(index + 290, pName, flags);
+}
+
+bool CStreaming::HasSpecialCharLoaded(int32 index)
+{
+    return HasModelLoaded(index + 290);
+}
+
+void CStreaming::SetMissionDoesntRequireSpecialChar(int32 index)
+{
+    SetMissionDoesntRequireModel(index + 290);
+}
+

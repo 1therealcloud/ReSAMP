@@ -615,6 +615,24 @@ void CWeather::ForceWeatherNow(int16 Type)
     NewWeatherType = OldWeatherType = Type;
 }
 
+void CWeather::SetWeatherToAppropriateTypeNow()
+{
+    int8* pWeatherList;
+
+    CVector Coors = FindPlayerCoors();
+    UpdateWeatherRegion(&Coors);
+
+    pWeatherList = FindWeatherTypesList();
+
+    ForcedWeatherType = -1;
+    NewWeatherType = OldWeatherType = pWeatherList[0];
+}
+
+void CWeather::ReleaseWeather()
+{
+    ForcedWeatherType = -1;
+}
+
 int8* CWeather::FindWeatherTypesList()
 {
     switch (WeatherRegion)

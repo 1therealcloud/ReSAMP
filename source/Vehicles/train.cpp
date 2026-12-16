@@ -1086,3 +1086,23 @@ void CTrain::ProcessControl()
         MarkSurroundingEntitiesForCollisionWithTrain(vecFrontPos, 3.0f, this, false);
     }
 }
+
+void CTrain::ReleaseMissionTrains()
+{
+    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+    CVehicle* pVeh;
+    CTrain* pTrain;
+    int32 i = VehiclePool.GetSize();
+
+    while (i--)
+    {
+        pVeh = VehiclePool.GetSlot(i);
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        {
+            pTrain = (CTrain*)pVeh;
+            if (pTrain != FindPlayerVehicle())
+                pTrain->m_nTrainFlags.bMissionTrain = false;
+        }
+    }
+}
+

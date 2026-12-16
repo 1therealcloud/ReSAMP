@@ -1,5 +1,6 @@
 #include "font.h"
 
+#include "../Control/script.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/FileLoader.h"
@@ -701,7 +702,51 @@ void CFont::GetTextRect(CRect* pRect, float x, float y, char* pCharacters)
     pRect->bottom = y + (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING) * NumberLines + FONT_TEXT_RECT_MARGIN;
 }
 
-float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces)
+float CFont::GetCharacterSizeFromScript(uint8 Character)
+{
+    if (Character == '?')
+        Character = 0;
+
+    uint8 new_font;
+    uint8 extrafont;
+    float scale;
+    int8 edge;
+    bool proportional;
+
+    proportional = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextProportional;
+    scale = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextXScale;
+    edge = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextEdge;
+    switch (CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle)
+    {
+        case FO_FONT_STYLE_HEADING:
+            new_font = FO_FONT_STYLE_STANDARD;
+            extrafont = SUBFONT_STANDARD;
+            break;
+        case FO_FONT_STYLE_SPACEAGE:
+            new_font = FO_FONT_STYLE_BANK;
+            extrafont = SUBFONT_LETTERS_ONLY;
+            break;
+        default:
+            new_font = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
+            extrafont = SUBFONT_NOT_USED;
+            break;
+    }
+
+    if (extrafont)
+        Character = FindSubFontCharacter(Character, extrafont);
+    else
+        Character = RemapCharacterWithoutGraphic(Character);
+
+    if (proportional)
+    {
+        float fWidth = Size[new_font].x[Character];
+        return (fWidth + edge) * scale;
+    }
+    float fWidth = Size[new_font].NonProportionalWidth;
+    return (fWidth + edge) * scale;
+}
+
+float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, bool bUsingWithScriptValues)
 {
     char* pCharacters = pInCharacters;
 
@@ -741,7 +786,10 @@ float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces)
             if (!bIncludeSpaces && *pCharacters == ' ' && FoundTilda)
                 return Width;
 
-            Width += GetCharacterSize(*pCharacters - ' ');
+            if (!bUsingWithScriptValues)
+                Width += GetCharacterSize(*pCharacters - ' ');
+            else
+                Width += GetCharacterSizeFromScript(*pCharacters - ' ');
 
             pCharacters++;
             FoundWord = true;

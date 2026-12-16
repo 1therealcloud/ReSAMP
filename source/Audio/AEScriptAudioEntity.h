@@ -7,6 +7,8 @@
 #include "AEDoorAudioEntity.h"
 #include "AEExplosionAudioEntity.h"
 
+#define NUM_MISSION_AUDIO_SLOTS 4
+
 class CAESound;
 class CPhysical;
 class CVector;
@@ -30,7 +32,7 @@ class CAEScriptAudioEntity : public CAEAudioEntity
     float m_fCraneVolume;
     float m_fCraneFrequencyScaling;
     float m_fMissionSoundEnvelopePhase;
-    tMissionSlotSettings m_MissionSlotSettings[4];
+    tMissionSlotSettings m_MissionSlotSettings[NUM_MISSION_AUDIO_SLOTS];
     CPhysical* m_pCrane;
     CAEDoorAudioEntity m_DoorAudioEntity;
     CAEExplosionAudioEntity m_ExplosionAudioEntity;
@@ -60,6 +62,7 @@ public:
     CVector* GetMissionAudioPosition(uint8 Slot);
     void ClearMissionAudio(uint8 Slot);
     void SetMissionAudioPosition(uint8 Slot, CVector& vPosition);
+    void AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical);
     void ReportMissionAudioEvent(uint16 Event, CVector& vPosition);
     void ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
 

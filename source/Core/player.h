@@ -132,6 +132,7 @@ public:
     void EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle);
     CVector GetSpeed();
     CVector GetPos();
+    bool IsRestartingAfterDeath();
     void KillPlayer();
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
     void SetLastTargetVehicle(CVehicle* pTargetVehicle);

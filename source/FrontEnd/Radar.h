@@ -62,8 +62,14 @@
 #define BLIP_COLOUR_BLUE 2
 #define BLIP_COLOUR_WHITE 3
 #define BLIP_COLOUR_YELLOW 4
+#define BLIP_COLOUR_RED_ALT 5
+#define BLIP_COLOUR_BLUE_ALT 6
 #define BLIP_COLOUR_THREAT 7 // red, or blue for a friendly blip
 #define BLIP_COLOUR_DESTINATION 8
+// the scripts' blips and their 3d markers
+#define BLIP_SCALE_SCRIPT 3
+#define BLIP_MARKER_SET_ALPHA 228
+#define BLIP_MARKER_SET_PERIOD 2048
 
 // the radar's blip sprites (RadarBlipSprites's indices)
 enum
@@ -255,6 +261,9 @@ public:
     static void ChangeBlipScale(int32 nIndex, int32 NewScale);
     static void ChangeBlipDisplay(int32 nIndex, eBlipDisplay DispFlag);
     static void SetBlipSprite(int32 nIndex, int32 BlipSprite);
+    static void SetCoordBlipAppearance(int32 nIndex, uint8 Appearance);
+    static void SetBlipFriendly(int32 nIndex, bool bBlipIsFriendly);
+    static void SetBlipEntryExit(int32 nIndex, CEntryExit* pEntryExit);
     static void SetupRadarRect(int32 x, int32 y);
     static void StreamRadarSections(int32 x, int32 y);
     static void StreamRadarSections(const CVector& posn);

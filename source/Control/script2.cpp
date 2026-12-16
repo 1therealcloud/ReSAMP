@@ -1,5 +1,4 @@
 #include "script.h"
-// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
 #include "commands.h"
 #include "restart.h"
@@ -27,13 +26,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
-// the heading commands go through Maths.h's DEGTORAD and RADTODEG: libGTASA's rows 1975:31, 2036:25 and 2096:21 put
-// the multiply and the divide in one column, and RADTODEG's multiply sits at the macro's column at 1994:15 and 2052:15
-// (its divide is in a merged tail) (was written out, `x * PI / 180.0f` and `x * 180.0f / PI`)
-
-// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
-// used once with no meaning beyond it. Android's script2.cpp has 26 of their 26 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
 
 int8 CRunningScript::ProcessCommands300To399(int32 CurrCommand)
 {
@@ -229,26 +221,17 @@ int8 CRunningScript::ProcessCommands300To399(int32 CurrCommand)
         CRestart::AddHospitalRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
         return 0;
     case COMMAND_ADD_POLICE_RESTART:
+    {
         CollectParameters(5);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        NewHeading = *(float *)&ScriptParams[3];
-        ActualIndex = ScriptParams[4];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRestart::AddPoliceRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_OVERRIDE_NEXT_RESTART:
+    {
         CollectParameters(4);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        NewHeading = *(float *)&ScriptParams[3];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRestart::OverrideNextRestart(CVector(NewX, NewY, NewZ), NewHeading);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_DRAW_SHADOW:
         CollectParameters(10);
         TempCoors.x = *(float *)&ScriptParams[1];
@@ -496,11 +479,8 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
     char *pString;
     char TextLabel[10];
     float NewX, NewY, NewZ;
-    float MinX, MaxX, MinY, MaxY, MinZ, MaxZ;
-    float temp_float;
     uint32 loop;
     uint32 CurrentTime;
-    bool WeaponAlreadyAdded;
     int32 WeaponSlot;
 
     switch (CurrCommand)
@@ -621,7 +601,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         return 0;
     case COMMAND_STORE_WANTED_LEVEL:
         CollectParameters(1);
-        ScriptParams[0] = CWorld::Players[ScriptParams[0]].pPed->GetWantedLevel();
+        ScriptParams[0] = FindPlayerWanted(ScriptParams[0])->GetWantedLevel();
         StoreParameters(1);
         return 0;
     case COMMAND_IS_CAR_STOPPED:
@@ -681,8 +661,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(3);
-        CMessages::AddMessageWithNumber(pString, ScriptParams[1], ScriptParams[2], ScriptParams[0], -1, -1, -1, -1, -1,
-                                        CTheScripts::bAddNextMessageToPreviousBriefs);
+        CMessages::AddMessageWithNumber(pString, ScriptParams[1], ScriptParams[2], ScriptParams[0], -1, -1, -1, -1, -1);
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_WITH_NUMBER_NOW:
@@ -690,65 +669,21 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         pString = TheText.Get(TextLabel);
         CollectParameters(3);
         CMessages::AddMessageJumpQWithNumber(pString, ScriptParams[1], ScriptParams[2], ScriptParams[0], -1, -1, -1, -1,
-                                             -1, CTheScripts::bAddNextMessageToPreviousBriefs);
+                                             -1);
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_SWITCH_ROADS_ON:
+    {
         CollectParameters(6);
-        MinX = *(float *)&ScriptParams[0];
-        MinY = *(float *)&ScriptParams[1];
-        MinZ = *(float *)&ScriptParams[2];
-        MaxX = *(float *)&ScriptParams[3];
-        MaxY = *(float *)&ScriptParams[4];
-        MaxZ = *(float *)&ScriptParams[5];
-        if (MinX > MaxX)
-        {
-            temp_float = MinX;
-            MinX = MaxX;
-            MaxX = temp_float;
-        }
-        if (MinY > MaxY)
-        {
-            temp_float = MinY;
-            MinY = MaxY;
-            MaxY = temp_float;
-        }
-        if (MinZ > MaxZ)
-        {
-            temp_float = MinZ;
-            MinZ = MaxZ;
-            MaxZ = temp_float;
-        }
-        ThePaths.SwitchRoadsOffInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, false, true, false);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SWITCH_ROADS_OFF:
+    {
         CollectParameters(6);
-        MinX = *(float *)&ScriptParams[0];
-        MinY = *(float *)&ScriptParams[1];
-        MinZ = *(float *)&ScriptParams[2];
-        MaxX = *(float *)&ScriptParams[3];
-        MaxY = *(float *)&ScriptParams[4];
-        MaxZ = *(float *)&ScriptParams[5];
-        if (MinX > MaxX)
-        {
-            temp_float = MinX;
-            MinX = MaxX;
-            MaxX = temp_float;
-        }
-        if (MinY > MaxY)
-        {
-            temp_float = MinY;
-            MinY = MaxY;
-            MaxY = temp_float;
-        }
-        if (MinZ > MaxZ)
-        {
-            temp_float = MinZ;
-            MinZ = MaxZ;
-            MaxZ = temp_float;
-        }
-        ThePaths.SwitchRoadsOffInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, true, true, false);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_NUMBER_OF_PASSENGERS:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -789,9 +724,11 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         }
         return 0;
     case COMMAND_SET_MAX_WANTED_LEVEL:
+    {
         CollectParameters(1);
-        CWanted::SetMaximumWantedLevel(ScriptParams[0]);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CAR_IN_AIR_PROPER:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);

@@ -565,6 +565,12 @@ void CMenuSystem::ActivateOneItem(uint8 id, uint8 item, bool active)
         MenuNumber[id]->CurrentSelectedItem = 0;
 }
 
+void CMenuSystem::HighlightOneItem(uint8 id, uint8 item, bool highlight)
+{
+    MenuNumber[id]->ItemHighlight[item] = highlight;
+    MenuNumber[id]->ItemActive[item] = true;
+}
+
 void CMenuSystem::SetColumnHeader(uint8 id, uint8 column, char* Item)
 {
     if (Item)

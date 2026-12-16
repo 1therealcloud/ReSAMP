@@ -5,6 +5,7 @@
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
+#include "../Control/script.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"
@@ -703,6 +704,56 @@ void CHud::DrawVehicleName()
     }
 }
 
+void CHud::DrawScriptText(bool bBeforeFade)
+{
+    char TempString[400];
+
+    CTheScripts::DrawScriptSpritesAndRectangles(bBeforeFade);
+
+    for (uint16 loop = 0; loop < NUM_INTRO_TEXT_LINES; loop++)
+    {
+        intro_text_line& line = CTheScripts::IntroTextLines[loop];
+        if (line.ScriptTextLabel[0] && line.ScriptTextBeforeFade == bBeforeFade)
+        {
+            CFont::SetScale(line.ScriptTextXScale * HUD_SCALE_X(1.0f), line.ScriptTextYScale * HUD_SCALE_Y(1.0f) * 0.5f);
+            CFont::SetColor(line.ScriptTextColor);
+
+            CFont::SetJustify(line.ScriptTextJustify);
+
+            if (line.ScriptTextRightJustify)
+                CFont::SetOrientation(FO_RIGHT);
+            else if (line.ScriptTextCentre)
+                CFont::SetOrientation(FO_CENTRE);
+            else
+                CFont::SetOrientation(FO_LEFT);
+
+            // the scripts' text keeps its aspect, centred on the screen
+            CFont::SetWrapx(ScreenCentreX(line.ScriptTextWrapX));
+            CFont::SetCentreSize(line.ScriptTextCentreSize * HUD_SCALE_X(1.0f));
+            CFont::SetBackground(line.ScriptTextBackgrnd, false);
+            CFont::SetBackgroundColor(line.ScriptTextBackgrndColor);
+            CFont::SetProportional(line.ScriptTextProportional);
+            CFont::SetDropColor(line.ScriptTextDropShadowColour);
+
+            if (line.ScriptTextEdge)
+                CFont::SetEdge(line.ScriptTextEdge);
+            else
+                CFont::SetDropShadowPosition(line.ScriptTextDropShadow);
+
+            CFont::SetFontStyle(line.ScriptTextFontStyle);
+
+            char* pString = TheText.Get(line.ScriptTextLabel);
+
+            CMessages::InsertNumberInString(pString, line.NumberToInsert1, line.NumberToInsert2, -1, -1, -1, -1, TempString);
+            CMessages::InsertPlayerControlKeysInString(TempString);
+
+            CFont::PrintString(ScreenCentreX(line.ScriptTextAtX), ScreenCentreY(line.ScriptTextAtY), TempString);
+
+            CFont::SetEdge(0);
+        }
+    }
+}
+
 void CHud::DrawSubtitles()
 {
     ZoneScopedN("CHud::DrawSubtitles");
@@ -914,10 +965,16 @@ void CHud::Draw()
     if (CTimer::m_UserPause)
         return;
 
-    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0] && CMenuSystem::NumMenusInUse())
-        CMenuSystem::Process(-99);
+    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0])
+    {
+        if (CMenuSystem::NumMenusInUse())
+            CMenuSystem::Process(-99);
 
-    DrawSubtitles();
+        DrawScriptText(true);
+    }
+
+    if (CTheScripts::bDrawSubtitlesBeforeFade)
+        DrawSubtitles();
 
     DrawOddJobMessage();
     DrawSuccessFailedMessage();
@@ -1113,6 +1170,12 @@ void CHud::DrawAfterFade()
     if ((!FindPlayerVehicle() || (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_PLANE && FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_HELI)) &&
         !FrontEndMenuManager.m_field5c && !TheCamera.m_WideScreenOn && !bScriptDontDisplayAreaName)
         DrawAreaName();
+
+    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0])
+        DrawScriptText(false);
+
+    if (!CTheScripts::bDrawSubtitlesBeforeFade)
+        DrawSubtitles();
 
     DrawMissionTitle();
 }

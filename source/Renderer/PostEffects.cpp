@@ -71,6 +71,8 @@ int32 CPostEffects::m_HeatHazeFXTypeLast = -1;
 int32 CPostEffects::m_HeatHazeFXIntensity = 150;
 int32 CPostEffects::m_HeatHazeFXSpeedMin = 6;
 int32 CPostEffects::m_HeatHazeFXSpeedMax = 10;
+
+int32 CPostEffects::m_DarknessFilterAlphaDefault = 170;
 bool CPostEffects::m_bRadiosityLinearFilter = true;
 bool CPostEffects::m_bRadiosityStripCopyMode = true;
 int32 CPostEffects::m_RadiosityFilterPasses = 2;
@@ -103,6 +105,8 @@ bool CPostEffects::m_bHeatHazeFX = false;
 bool CPostEffects::m_bHeatHazeMaskModeTest = false;
 int32 CPostEffects::m_HeatHazeFXType = 0;
 int32 CPostEffects::m_HeatHazeFXRandomShift = 0;
+
+bool CPostEffects::m_bDarknessFilter = false;
 bool CPostEffects::m_bRadiosity = false;
 bool CPostEffects::m_bRadiosityDebug = false;
 bool CPostEffects::m_bRadiosityBypassTimeCycleIntensityLimit = false;
@@ -173,6 +177,8 @@ static float GetSpeedFXSpeedForThisFrame()
         return 0.0f;
     return FindPlayerSpeed().Magnitude();
 }
+
+int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
 static int32 hpX[NUM_HEAT_HAZE_PARTICLES];
 static int32 hpY[NUM_HEAT_HAZE_PARTICLES];
@@ -486,6 +492,48 @@ void CPostEffects::EffectsOff()
     m_bInfraredVision = false;
     m_bHeatHazeFX = false;
     CWaterLevel::ScriptWaterFogToggle(true);
+}
+
+void CPostEffects::ScriptNightVisionSwitch(bool n)
+{
+    if (n != false)
+    {
+        m_bNightVision = true;
+        m_bInfraredVision = false;
+    }
+    else
+        m_bNightVision = false;
+}
+
+void CPostEffects::ScriptInfraredVisionSwitch(bool n)
+{
+    if (n != false)
+    {
+        m_bInfraredVision = true;
+        m_bNightVision = false;
+    }
+    else
+        m_bInfraredVision = false;
+}
+
+void CPostEffects::ScriptHeatHazeFXSwitch(bool n)
+{
+    m_bHeatHazeFX = n;
+}
+
+void CPostEffects::ScriptDarknessFilterSwitch(bool n, int32 alpha)
+{
+    m_bDarknessFilter = n;
+    if (alpha == -1)
+        m_DarknessFilterAlpha = m_DarknessFilterAlphaDefault;
+    else
+    {
+        if (alpha < 0)
+            alpha = 0;
+        else if (alpha > 255)
+            alpha = 255;
+        m_DarknessFilterAlpha = alpha;
+    }
 }
 
 void CPostEffects::Render()

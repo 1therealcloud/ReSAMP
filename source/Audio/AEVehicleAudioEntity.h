@@ -207,6 +207,8 @@ public:
         return m_ACPlayPercentWhenStopped;
     }
     void PlayerAboutToExitVehicleAsDriver();
+    void DisableHelicoptor();
+    void EnableHelicoptor();
     void TurnOnRadioForVehicle();
     void TurnOffRadioForVehicle();
     bool IsPlayerDriverInAnotherVehicle();

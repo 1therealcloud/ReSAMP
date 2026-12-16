@@ -169,7 +169,8 @@ public:
     static void GetTextRect(CRect* pRect, float x, float y, char* pCharacters);
     static float GetRenderedCharacterWidth(uint8 Character);
     static float GetCharacterSize(uint8 Character);
-    static float GetStringWidth(char* pCharacters, bool bIncludeSpaces);
+    static float GetCharacterSizeFromScript(uint8 Character);
+    static float GetStringWidth(char* pCharacters, bool bIncludeSpaces, bool bUsingWithScriptValues = false);
     static float GetHeight()
     {
         return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;

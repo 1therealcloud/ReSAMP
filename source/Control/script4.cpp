@@ -1,4 +1,3 @@
-// ahead of AudioEngine.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84ac60)
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
@@ -55,35 +54,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/explosion.h"
 #include <string.h>
-// Maths.h's DEGTORAD and RADTODEG: libGTASA's rows 1398:26 and 5385:30 (DEGTORAD) and GET_OBJECT_HEADING's 1333:15
-// (RADTODEG) put the multiply and the divide in one column (was `(float)(temp_float * (PI / 180.0f))` and Maths.h's old
-// constant, `pObj->GetHeading() * RADTODEG`)
 
-// declared in the file, as Android's script4.cpp:67 declares it (no Android header declares it). An extern in
-// Camera.h would number it ahead of Camera.cpp's gHandShaker, and Process_DW_BirdyCam (51b850) differs (cmk)
-// Camera.cpp
 extern bool gPlayerPedVisible;
-
-// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
-// used once with no meaning beyond it. Android's script4.cpp has 5 of their 5 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
-// Its ints left are Android's literals too: the local text buffers' sizes, LOAD_SPRITE's 15-character file names and
-// the txd path's 11 characters ("models\\txd\\"), CREATE_RANDOM_CHAR's 5 tries and a car park car's cruise speed of
-// 9, a pickup blip's scale of 3 (as script2.cpp's ADD_BLIP_FOR_* commands), and the two commented in place.
-
-// 0x4810C0: only Android's ped group case, as the original tests ArrayToUse against SCRIPT_THING_PED_GROUP alone
-int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse)
-{
-    int32 UniqueId = -1;
-
-    switch (ArrayToUse)
-    {
-    case SCRIPT_THING_PED_GROUP:
-        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-        break;
-    }
-    return UniqueId;
-}
 
 void CTheScripts::DrawScriptSpheres()
 {
@@ -101,9 +73,6 @@ void CTheScripts::DrawScriptSpheres()
     }
 }
 
-// Equivalent: the same instructions as the original's, but its loop padding before the second loop is a 2-byte `lea ebx, [ebx]` where
-// cl emits a 6-byte one, so everything after it sits 4 bytes later here. The original's fill after its `ret` isn't padding
-// (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*): the bytes look rewritten after compiling.
 void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, int32 OldModIndx, int32 NewModIndx)
 {
     uint16 loop;
@@ -160,7 +129,6 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
     uint16 loop;
     bool Found;
 
-    // PC clears both before the IPL check: the original's xors come before its test
     loop = 0;
     Found = FALSE;
     if (pEnt->GetIplIndex() != 0)
@@ -198,66 +166,24 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
     }
 }
 
-void CTheScripts::UndoBuildingSwaps()
-{
-    uint16 loop;
-    uint32 CurrentModelIndex;
-
-    for (loop = 0; loop < NUM_BUILDING_SWAPS; loop++)
-    {
-        if (BuildingSwapArray[loop].pBuilding)
-        {
-            BuildingSwapArray[loop].pBuilding->ReplaceWithNewModel(BuildingSwapArray[loop].OldModelIndex);
-            BuildingSwapArray[loop].pBuilding = NULL;
-            BuildingSwapArray[loop].NewModelIndex = -1;
-            BuildingSwapArray[loop].OldModelIndex = -1;
-        }
-    }
-}
-
-void CTheScripts::UndoEntityInvisibilitySettings()
-{
-    uint16 loop;
-
-    for (loop = 0; loop < NUM_INVISIBILITY_SETTINGS; loop++)
-    {
-        if (InvisibilitySettingArray[loop].pEntity)
-        {
-            InvisibilitySettingArray[loop].pEntity->m_nFlags.bIsVisible = true;
-            InvisibilitySettingArray[loop].pEntity->m_nFlags.bUsesCollision = true;
-            InvisibilitySettingArray[loop].pEntity = NULL;
-        }
-    }
-}
-// Android's, with PC's differences: 830 (DISPLAY_TEXT) has no line limit, label checks or aspect correction and stores
-// the script's coordinates as they are; 845 and 897 convert with single constants; the flag of 825, 845, 854, 868 and 870
-// is cleared first and set when true; 816 and 817 go through pPlayer. 845 steps fHeading itself (`+=`/`-=`), where
-// Android sets temp_float: libGTASA's location list has each arm's result in fHeading (D9), none in temp_float, which
-// holds only the 825/854 swaps (an r15c compile of that form gives libGTASA's code and lists)
 int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
 {
     bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CPed *pPed, *pSecondPed;
     CObject *pObj;
-    CPlayerInfo *pPlayer;
-    int32 PlayerSlot;
-    CPedGroup *pPedGroup;
     float NewX, NewY, NewZ;
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     float temp_float;
     int16 NumberOfEnts;
-    int32 PickupIndex, ActualIndex;
+    int32 PickupIndex;
     int16 GarageIndex;
     char GarageName[10];
     char *pString;
     char TextLabel[10];
     CVector TempCoors;
     CVector PlayerPos;
-    ePedType NewPedType;
-    uint32 NewPedOccupation;
-    uint16 Tries;
     int32 CarPoolIndex, RandomCarIndex;
     CRGBA tempRGBA;
     float fHeading;
@@ -266,7 +192,6 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
     float XDest, YDest, ZDest;
     float XDiff, YDiff, ZDiff;
     float XIncrement, YIncrement, ZIncrement;
-    float XComponent, YComponent, ZComponent;
     int32 ModelIndex, ArrayIndex;
     bool ObjectHasCollided;
     CVector BBoxVMin, BBoxVMax;
@@ -375,21 +300,17 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
     case COMMAND_SET_CAR_RAM_CAR:
         return 0;
     case COMMAND_SET_PLAYER_NEVER_GETS_TIRED:
+    {
         CollectParameters(2);
-        pPlayer = &CWorld::Players[ScriptParams[0]];
-        if (ScriptParams[1])
-            pPlayer->DoesNotGetTired = true;
-        else
-            pPlayer->DoesNotGetTired = false;
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_PLAYER_FAST_RELOAD:
+    {
         CollectParameters(2);
-        pPlayer = &CWorld::Players[ScriptParams[0]];
-        if (ScriptParams[1])
-            pPlayer->FastReload = true;
-        else
-            pPlayer->FastReload = false;
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_CHAR_BLEEDING:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -533,14 +454,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
             fHeading += 360.0f;
         TargetRotation = *(float *)&ScriptParams[1];
         RotationStep = *(float *)&ScriptParams[2];
-#if defined(GTA_FIXES)
-        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), SLIDE_OBJECT's twin
-        // below. PC turns the object by the step once a call, and its callers in main.scm call it once a frame from a
-        // WAIT 0 loop until it says it's there, so objects turned faster the higher the frame rate: WUZI5's and
-        // HEIST9's (2 degrees a call) at 50 degrees a second at 25 fps, 280 at 140 and 600 at 300. The step is now per
-        // time step, 25 fps's a frame, so they turn at 25 fps's speed at every rate; at 25 fps nothing changes
         RotationStep *= CTimer::GetTimeStep() * SCRIPT_ROTATE_PER_TIME_STEP;
-#endif
         LatestCmpFlagResult = FALSE;
         if (fHeading == TargetRotation)
         {
@@ -600,8 +514,6 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
             }
             else
             {
-                // no row of its own in libGTASA: clang reuses the value of the SetRotateZ conversion above (row
-                // 1398:26, one column), which it can only do for the same expression
                 pObj->SetHeading(DEGTORAD(fHeading));
                 pObj->UpdateRwMatrix();
                 pObj->UpdateRwFrame();
@@ -630,16 +542,9 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
             XIncrement = *(float *)&ScriptParams[4];
             YIncrement = *(float *)&ScriptParams[5];
             ZIncrement = *(float *)&ScriptParams[6];
-#if defined(GTA_FIXES)
-            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC moves the object
-            // by the increments once a call, and all 75 calls in main.scm and script.img run once a frame from a WAIT 0
-            // loop, so doors, gates and lifts slid faster the higher the frame rate: Robbing Uncle Sam's warehouse door
-            // (0.1 m a frame) rose at 2.5 m/s at 25 fps, 14 at 140 and 30 at 300. The increments are now per time
-            // step, 25 fps's a frame, so they slide at 25 fps's speed at every rate; at 25 fps nothing changes
             XIncrement *= CTimer::GetTimeStep() * SCRIPT_SLIDE_PER_TIME_STEP;
             YIncrement *= CTimer::GetTimeStep() * SCRIPT_SLIDE_PER_TIME_STEP;
             ZIncrement *= CTimer::GetTimeStep() * SCRIPT_SLIDE_PER_TIME_STEP;
-#endif
             if (XDiff >= 0.0f)
             {
                 if (XDiff > XIncrement)
@@ -798,20 +703,11 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         }
         return 0;
     case COMMAND_ADD_ARMOUR_TO_CHAR:
+    {
         CollectParameters(2);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        pPed->m_nArmour += ScriptParams[1];
-        if (pPed->IsPlayer())
-        {
-            PlayerSlot = CWorld::FindPlayerSlotWithPedPointer(pPed);
-            pPed->m_nArmour = MIN(pPed->m_nArmour, CWorld::Players[PlayerSlot].MaxArmour);
-        }
-        else
-        {
-            pPed->m_nArmour = MIN(pPed->m_nArmour, 100.0f);
-        }
-        pPed->m_nArmour = MAX(pPed->m_nArmour, 0.0f);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_OPEN_GARAGE:
         ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
@@ -906,13 +802,12 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_HAS_OBJECT_BEEN_DAMAGED:
+    {
         CollectParameters(1);
-        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = FALSE;
-        if (pObj->IsObjectDamaged())
-            LatestCmpFlagResult = TRUE;
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_WARP_CHAR_INTO_CAR:
         CollectParameters(2);
         {
@@ -1017,29 +912,6 @@ int32 CTheScripts::GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToU
             gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex = 1;
         UniqueId = (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
-    case SCRIPT_THING_2D_EFFECT:
-        if (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
-            CScripted2dEffects::ScriptReferenceIndex[ArrayIndex]++;
-        else
-            CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-        break;
-    case SCRIPT_THING_DECISION_MAKER:
-        if (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
-            CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex]++;
-        else
-            CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex]
-                    << SCRIPT_THING_REFERENCE_SHIFT) |
-                   ArrayIndex;
-        break;
-    case SCRIPT_THING_PED_GROUP:
-        if (CPedGroups::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
-            CPedGroups::ScriptReferenceIndex[ArrayIndex]++;
-        else
-            CPedGroups::ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-        break;
     }
     return UniqueId;
 }
@@ -1055,7 +927,6 @@ int32 CTheScripts::GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse)
     ArrayIndex = Index & SCRIPT_THING_INDEX_MASK;
     ReferenceIndexOfThisThing = (uint32)Index >> SCRIPT_THING_REFERENCE_SHIFT;
 
-    // a miss breaks out to the one `return -1`: the original has a single exit for every miss, and its own return for each hit
     switch (ArrayToUse)
     {
     case SCRIPT_THING_SPHERE:
@@ -1094,45 +965,15 @@ int32 CTheScripts::GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse)
         if (gFireManager.m_Fires[ArrayIndex].m_bCreatedByScript == FALSE)
             break;
         return ArrayIndex;
-    case SCRIPT_THING_2D_EFFECT:
-        if (ReferenceIndexOfThisThing != CScripted2dEffects::ScriptReferenceIndex[ArrayIndex])
-            break;
-        if (CScripted2dEffects::ms_activated[ArrayIndex] == FALSE)
-            break;
-        return ArrayIndex;
-    case SCRIPT_THING_DECISION_MAKER:
-        if (ReferenceIndexOfThisThing != CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex])
-            break;
-        if (CDecisionMakerTypes::GetDecisionMakerTypes()->m_bIsActive[ArrayIndex] == FALSE)
-            break;
-        return ArrayIndex;
-    case SCRIPT_THING_PED_GROUP:
-        if (ReferenceIndexOfThisThing != CPedGroups::ScriptReferenceIndex[ArrayIndex])
-            break;
-        if (CPedGroups::ms_activeGroups[ArrayIndex] == FALSE)
-            break;
-        return ArrayIndex;
     }
     return -1;
 }
 
-// Equivalent: the same instructions as the original's, but its loop padding is a 2-byte `lea ecx, [ecx]` where cl emits a 3-byte one,
-// so everything after it sits a byte later here; the original's stray 0x36 after its `ret` is that byte
-// (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*).
 int32 CTheScripts::AddScriptSphere(uint32 SphereId, CVector CentreCoords, float Radius)
 {
     uint32 Index = 0;
 
-    // original bug: no check that a free slot was found (Index 16 writes past the array)
-#if defined(GTA_FIXES)
-    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The entry is read before the bound is tested, so
-    // with every sphere in use the loop reads ScriptSphereArray[NUM_SCRIPT_SPHERES], past the table. That read is
-    // undefined behaviour, which newer compilers (clang 22 and 23, gcc) may take as proof that a free slot is always
-    // found and so drop the bound. The bound first; a full table still writes at its end, as PC does
     while (Index < NUM_SCRIPT_SPHERES && ScriptSphereArray[Index].bUsed)
-#else
-    while (ScriptSphereArray[Index].bUsed && Index < NUM_SCRIPT_SPHERES)
-#endif
         Index++;
     ScriptSphereArray[Index].bUsed = TRUE;
     ScriptSphereArray[Index].UniqueId = SphereId + Index;
@@ -1152,17 +993,12 @@ void CTheScripts::RemoveScriptSphere(int32 ScriptSphereIndex)
     }
 }
 
-// Android's, with PC's differences: 909 and 910 scale to the screen where Android corrects the aspect, and 909 has no
-// rhythm-sprite check; 911's SetCurrentTxd and 912's AddTxdSlot take one argument; 932 only sets the name; 984 and 985
-// use the front end menu (FrontEndMenuManager's 0x5c and 0x5f) where Android has its mobile menu; 997 has no HELP_42 hook
-// and 998 none of its own, and both call PC's four-argument SetHelpMessage.
 int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
 {
     bool LatestCmpFlagResult;
     CObject *pObj;
     CPed *pPed;
     CVehicle *pVehicle;
-    CPlayerInfo *pPlayer;
     CVector TempCoors, Diff;
     CAnimBlendAssociation *pAnim;
     char AnimName[24];
@@ -1198,8 +1034,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString2 = TheText.Get(TextLabel);
         CollectParameters(2);
-        CMessages::AddMessageJumpQWithString(pString, ScriptParams[0], ScriptParams[1], pString2,
-                                             CTheScripts::bAddNextMessageToPreviousBriefs);
+        CMessages::AddMessageJumpQWithString(pString, ScriptParams[0], ScriptParams[1], pString2);
         CTheScripts::bAddNextMessageToPreviousBriefs = TRUE;
         return 0;
     case COMMAND_IS_POINT_OBSCURED_BY_A_MISSION_ENTITY:
@@ -1366,13 +1201,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             pAnim->SetSpeed(*(float *)&ScriptParams[0]);
         return 0;
     case COMMAND_PLAY_MISSION_PASSED_TUNE:
+    {
         CollectParameters(1);
-        if (ScriptParams[0] == 1 || ScriptParams[0] == 2)
-        {
-            AudioEngine.PreloadBeatTrack(ScriptParams[0] + 10);  // tune 1 or 2 is beat track 11 or 12
-            AudioEngine.PlayPreloadedBeatTrack(true);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CLEAR_AREA:
         CollectParameters(5);
         CentreX = *(float *)&ScriptParams[0];
@@ -1492,12 +1325,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         return 0;
     }
     case COMMAND_SWITCH_STREAMING:
+    {
         CollectParameters(1);
-        if (ScriptParams[0])
-            CStreaming::EnableStreaming();
-        else
-            CStreaming::DisableStreaming();
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_GARAGE_OPEN:
         ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
@@ -1573,12 +1405,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         }
         return 0;
     case COMMAND_SWITCH_WORLD_PROCESSING:
+    {
         CollectParameters(1);
-        if (ScriptParams[0])
-            CWorld::bProcessCutsceneOnly = FALSE;
-        else
-            CWorld::bProcessCutsceneOnly = TRUE;
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CLEAR_AREA_OF_CARS:
         CollectParameters(6);
         MinX = *(float *)&ScriptParams[0];
@@ -1626,18 +1457,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         CTheScripts::RemoveScriptSphere(ScriptParams[0]);
         return 0;
     case COMMAND_SET_EVERYONE_IGNORE_PLAYER:
+    {
         CollectParameters(2);
-        pPlayer = &CWorld::Players[ScriptParams[0]];
-        if (ScriptParams[1])
-        {
-            pPlayer->pPed->GetPlayerWanted()->m_EverybodyBackOff = true;
-            CWorld::StopAllLawEnforcersInTheirTracks();
-        }
-        else
-        {
-            pPlayer->pPed->GetPlayerWanted()->m_EverybodyBackOff = false;
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_STORE_CAR_CHAR_IS_IN_NO_SAVE:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -1650,96 +1474,43 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_ONSCREEN_TIMER_WITH_STRING:
     {
-        uint16 VarIndex = GetIndexOfGlobalVariable();
-        bool Countdown;
-
+        GetIndexOfGlobalVariable();
         CollectParameters(1);
-        Countdown = ScriptParams[0] != 0;
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        pString = TheText.Get(TextLabel);
-        CUserDisplay::OnscnTimer.AddClock(VarIndex, TextLabel, Countdown);
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_DISPLAY_ONSCREEN_COUNTER_WITH_STRING:
     {
-        uint16 VarIndex = GetIndexOfGlobalVariable();
-
+        GetIndexOfGlobalVariable();
         CollectParameters(1);
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        pString = TheText.Get(TextLabel);
-        CUserDisplay::OnscnTimer.AddCounter(VarIndex, ScriptParams[0], TextLabel, 0);
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_CREATE_RANDOM_CAR_FOR_CAR_PARK:
+    {
         CollectParameters(4);
-        if (CCarCtrl::NumRandomCars < CAR_GEN_MAX_RANDOM_CARS)
-        {
-            int32 RandomModel;
-            CVehicle *pNewVehicle;
-
-            RandomModel = CPopulation::m_AppropriateLoadedCars.PickRandomCar(false, true);
-            if (RandomModel != -1)
-            {
-                switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(RandomModel))->GetVehicleClass())
-                {
-                case VEHICLE_TYPE_MONSTERTRUCK:
-                    pNewVehicle = new CMonsterTruck(RandomModel, RANDOM_VEHICLE);
-                    break;
-                case VEHICLE_TYPE_QUADBIKE:
-                    pNewVehicle = new CQuadBike(RandomModel, RANDOM_VEHICLE);
-                    break;
-                case VEHICLE_TYPE_HELI:
-                    pNewVehicle = new CHeli(RandomModel, RANDOM_VEHICLE);
-                    break;
-                case VEHICLE_TYPE_PLANE:
-                    pNewVehicle = new CPlane(RandomModel, RANDOM_VEHICLE);
-                    break;
-                case VEHICLE_TYPE_BIKE:
-                    pNewVehicle = new CBike(RandomModel, RANDOM_VEHICLE);
-                    ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
-                    break;
-                case VEHICLE_TYPE_BMX:
-                    pNewVehicle = new CBmx(RandomModel, RANDOM_VEHICLE);
-                    ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
-                    break;
-                case VEHICLE_TYPE_TRAILER:
-                    pNewVehicle = new CTrailer(RandomModel, RANDOM_VEHICLE);
-                    break;
-                default:
-                    pNewVehicle = new CAutomobile(RandomModel, RANDOM_VEHICLE, true);
-                    break;
-                }
-                NewX = *(float *)&ScriptParams[0];
-                NewY = *(float *)&ScriptParams[1];
-                NewZ = *(float *)&ScriptParams[2];
-                NewZ += pNewVehicle->GetHeightAboveRoad();
-                TempCoors = CVector(NewX, NewY, NewZ);
-                pNewVehicle->SetPosition(TempCoors);
-                pNewVehicle->SetHeading(DEGTORAD(*(float *)&ScriptParams[3]));
-                CTheScripts::ClearSpaceForMissionEntity(TempCoors, pNewVehicle);
-                pNewVehicle->SetStatus(STATUS_ABANDONED);
-                pNewVehicle->m_nVehicleFlags.bIsLocked = false;
-                pNewVehicle->m_nVehicleFlags.bIsCarParkVehicle = true;
-                CCarCtrl::JoinCarWithRoadSystem(pNewVehicle);
-                pNewVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_NONE);
-                pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-                pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
-                pNewVehicle->AutoPilot.ActualSpeed = 9.0f;
-                pNewVehicle->AutoPilot.CruiseSpeed = 9;
-                pNewVehicle->AutoPilot.OldLane = 0;
-                pNewVehicle->AutoPilot.NewLane = 0;
-                pNewVehicle->m_nVehicleFlags.bEngineOn = false;
-                CWorld::Add(pNewVehicle);
-            }
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_WANTED_MULTIPLIER:
+    {
         CollectParameters(1);
-        FindPlayerWanted()->m_fMultiplier = *(float *)&ScriptParams[0];
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_CAMERA_IN_FRONT_OF_PLAYER:
-        TheCamera.SetCameraDirectlyInFrontForFollowPed_CamOnAString();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_IS_CAR_VISIBLY_DAMAGED:
         CollectParameters(1);
         LatestCmpFlagResult = FALSE;
@@ -1806,39 +1577,14 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_GET_CLOSEST_CAR_NODE_WITH_HEADING:
+    {
         CollectParameters(3);
-        NewX = *(float *)&ScriptParams[0];
-        NewY = *(float *)&ScriptParams[1];
-        NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= SCRIPT_FIND_GROUND_Z)
-            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, PF_HUGE_DIST, false,
-                                                     true, false, false, false);
-        {
-            bool bSuccess;
-            CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
-
-            if (bSuccess)
-            {
-                ScriptParams[0] = *(int32 *)&Temp.x;
-                ScriptParams[1] = *(int32 *)&Temp.y;
-                ScriptParams[2] = *(int32 *)&Temp.z;
-                *(float *)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
-                LatestCmpFlagResult = TRUE;
-            }
-            else
-            {
-                temp_float = 0.0f;
-                ScriptParams[0] = *(int32 *)&temp_float;
-                ScriptParams[1] = *(int32 *)&temp_float;
-                ScriptParams[2] = *(int32 *)&temp_float;
-                ScriptParams[3] = *(int32 *)&temp_float;
-                LatestCmpFlagResult = FALSE;
-            }
-            StoreParameters(4);
-            UpdateCompareFlag(LatestCmpFlagResult);
-        }
+        memset(ScriptParams, 0, sizeof(ScriptParams));
+        StoreParameters(4);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_HAS_IMPORT_GARAGE_SLOT_BEEN_FILLED:
         return 0;
     case COMMAND_CLEAR_THIS_PRINT:
@@ -1890,9 +1636,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_SET_PED_DENSITY_MULTIPLIER:
+    {
         CollectParameters(1);
-        CPopulation::PedDensityMultiplier = *(float *)&ScriptParams[0];
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_FORCE_RANDOM_PED_TYPE:
         return 0;
     case COMMAND_SET_TEXT_DRAW_BEFORE_FADE:
@@ -1919,21 +1667,19 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextRightJustify = false;
         return 0;
     case COMMAND_PRINT_HELP:
-        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        pString = TheText.Get(TextLabel);
-        if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)
+    {
         {
-            CHud::SetHelpMessage(pString, false, false, false);
-            if (CTheScripts::bAddNextMessageToPreviousBriefs)
-                CMessages::AddToPreviousBriefArray(pString, -1, -1, -1, -1, -1, -1, NULL);
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
-        CTheScripts::bAddNextMessageToPreviousBriefs = TRUE;
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CLEAR_HELP:
-        // ME (#3296): libGTASA's pHelpText is mobile's help-widget hook here (strap3 and heist9, Android's text); PC
-        // clears the help message at once (rvn2, 2026-11-21)
-        CHud::SetHelpMessage(NULL, true, false, false);
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_FLASH_HUD_OBJECT:
         CollectParameters(1);
         CHud::m_ItemToFlash = ScriptParams[0];

@@ -71,6 +71,12 @@ void CAEScriptAudioEntity::SetMissionAudioPosition(uint8 Slot, CVector& vPositio
     m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
 }
 
+void CAEScriptAudioEntity::AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical)
+{
+    m_MissionSlotSettings[Slot].pAttachedPhysical = pPhysical;
+    m_MissionSlotSettings[Slot].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
+}
+
 void CAEScriptAudioEntity::Reset()
 {
     for (int i = 0; i < 4; i++)

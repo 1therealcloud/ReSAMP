@@ -67,6 +67,23 @@ void CStats::SetStatValue(uint16 index, float NewValue)
         StatTypesInt[index - FIRST_INT_STAT] = (int16)NewValue;
 }
 
+void CStats::IncrementStat(uint16 index, float amount)
+{
+    if (amount > 0.0f)
+        SetStatValue(index, GetStatValue(index) + amount);
+}
+
+void CStats::DecrementStat(uint16 index, float amount)
+{
+    if (amount > 0.0f)
+        SetStatValue(index, CMaths::Max(GetStatValue(index) - amount, 0.0f));
+}
+
+void CStats::SetNewRecordStat(uint16 index, float NewLevel)
+{
+    SetStatValue(index, CMaths::Max(GetStatValue(index), NewLevel));
+}
+
 float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 {
     static const float BASE_FAT_LEVEL = 200.0f;

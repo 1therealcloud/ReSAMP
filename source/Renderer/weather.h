@@ -124,7 +124,9 @@ public:
     static void UpdateInTunnelness();
     static void ForceWeather(int16 Type);
     static void ForceWeatherNow(int16 Type);
+    static void ReleaseWeather();
     static int8* FindWeatherTypesList();
+    static void SetWeatherToAppropriateTypeNow();
     static void AddSandStormParticles();
     static void AddRain();
     static void RenderRainStreaks();

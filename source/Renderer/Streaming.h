@@ -194,6 +194,7 @@ public:
     {
         return ms_aInfoForModel[index].GetFlags();
     }
+    static bool IsObjectInCdImage(int32 index);
     static int32 GetNumberModelsRequested()
     {
         return ms_numModelsRequested;
@@ -226,7 +227,11 @@ public:
     static void RemoveBuildingsNotInArea(int32 area);
     static void RequestModelStream(int32 ch);
     static void PurgeRequestList();
+    static void DisableCopBikes(bool disable);
     static void LoadInitialPeds();
+    static void RequestSpecialChar(int32 index, const char* pName, int32 flags);
+    static bool HasSpecialCharLoaded(int32 index);
+    static void SetMissionDoesntRequireSpecialChar(int32 index);
     static bool CarIsCandateForRemoval(int32 MI);
     static bool RemoveLoadedVehicle();
     static void RemoveCarModel(int32 modelId);

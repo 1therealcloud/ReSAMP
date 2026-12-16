@@ -1861,6 +1861,160 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& 
     }
 }
 
+void CWorld::FindNearestObjectOfTypeSectorList(int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist)
+{
+    float Distance;
+
+    CPtrNode* pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(GetCurrentScanCode());
+
+            if (pEntity->GetModelIndex() == ModelIndex || ModelIndex < 0)
+            {
+                CVector Diff = Coors - pEntity->GetPosition();
+
+                if (Dist2D)
+                    Distance = Diff.Magnitude2D();
+                else
+                    Distance = Diff.Magnitude();
+
+                if (Distance < *pNearestDist)
+                {
+                    *pNearestDist = Distance;
+                    *ppResult = pEntity;
+                }
+            }
+        }
+    }
+}
+
+void CWorld::FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults)
+{
+    CVector Diff;
+    CEntity* pEntity;
+
+    CPtrNode* pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity*)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(GetCurrentScanCode());
+
+            if (pEntity->GetPosition().x + pEntity->GetBoundRadius() >= CoorsMin.x && pEntity->GetPosition().x - pEntity->GetBoundRadius() <= CoorsMax.x &&
+                pEntity->GetPosition().y + pEntity->GetBoundRadius() >= CoorsMin.y && pEntity->GetPosition().y - pEntity->GetBoundRadius() <= CoorsMax.y &&
+                pEntity->GetPosition().z + pEntity->GetBoundRadius() >= CoorsMin.z && pEntity->GetPosition().z - pEntity->GetBoundRadius() <= CoorsMax.z)
+            {
+                if (*pNum < MaxNum)
+                {
+                    if (ppResults)
+                        ppResults[*pNum] = pEntity;
+
+                    (*pNum)++;
+                }
+            }
+        }
+    }
+}
+
+void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, int16* pNum,
+                                                                 int16 MaxNum, CEntity** ppResults)
+{
+    CEntity* pEntity;
+    CColSphere Sphere;
+
+    CPtrNode* pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity*)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(GetCurrentScanCode());
+
+            // The entity's bounding sphere, in the box's axes
+            Sphere.m_vecCentre = pEntity->GetPosition();
+            Sphere.m_fRadius = pEntity->GetBoundRadius();
+            Sphere.m_vecCentre -= BoxCentre;
+
+            Sphere.m_vecCentre = Multiply3x3(Sphere.m_vecCentre, RotationOfBoxMatrix);
+
+            if (CCollision::TestSphereBox(Sphere, Box))
+            {
+                if (*pNum < MaxNum)
+                {
+                    if (ppResults)
+                        ppResults[*pNum] = pEntity;
+
+                    (*pNum)++;
+                }
+            }
+        }
+    }
+}
+
+// Diff is unused
+void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
+                                                           bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects)
+{
+    CVector Diff;
+    CEntity* pEntity;
+    bool IsAMissionEntity;
+
+    CPtrNode* pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity*)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(GetCurrentScanCode());
+
+            IsAMissionEntity = FALSE;
+            if (EntitiesAreVehicles)
+            {
+                if (((CVehicle*)pEntity)->GetVehicleCreatedBy() == MISSION_VEHICLE)
+                    IsAMissionEntity = TRUE;
+            }
+            else if (EntitiesArePeds)
+            {
+                IsAMissionEntity = TRUE; // sa-mp: every ped is a mission char
+            }
+            else
+            {
+                if (((CObject*)pEntity)->ObjectCreatedBy == MISSION_OBJECT || ((CObject*)pEntity)->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
+                    IsAMissionEntity = TRUE;
+            }
+
+            if (IsAMissionEntity)
+            {
+                if (pEntity->GetPosition().x + pEntity->GetBoundRadius() >= CoorsMin.x && pEntity->GetPosition().x - pEntity->GetBoundRadius() <= CoorsMax.x &&
+                    pEntity->GetPosition().y + pEntity->GetBoundRadius() >= CoorsMin.y && pEntity->GetPosition().y - pEntity->GetBoundRadius() <= CoorsMax.y &&
+                    pEntity->GetPosition().z + pEntity->GetBoundRadius() >= CoorsMin.z && pEntity->GetPosition().z - pEntity->GetBoundRadius() <= CoorsMax.z)
+                {
+                    if (*pNum < MaxNum)
+                    {
+                        if (ppResults)
+                            ppResults[*pNum] = pEntity;
+
+                        (*pNum)++;
+                    }
+                }
+            }
+        }
+    }
+}
+
 float CWorld::FindGroundZForCoord(float x, float y)
 {
     CVector TestCoors;
@@ -2362,6 +2516,90 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
     }
 
     CPickups::RemoveUnnecessaryPickups(Centre, Radius);
+}
+
+void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+{
+    int32 nPoolSize;
+    int32 loop;
+    CVector vecPos;
+    CVehicle* pVehicle;
+    CVehiclePool& pVehPool = CPools::GetVehiclePool();
+
+    nPoolSize = pVehPool.GetSize();
+
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pVehicle = pVehPool.GetSlot(loop);
+
+        if (pVehicle)
+        {
+            // A boat the player's standing on stays
+            if (pVehicle != FindPlayerPed()->m_pEntityStandingOn || pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+            {
+                vecPos = pVehicle->GetPosition();
+
+                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ && vecPos.z <= MaxZ)
+                {
+                    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
+                    {
+                        if (pVehicle->pDriver)
+                        {
+                            CPed* pDriver = pVehicle->pDriver;
+                            CLEAR_REFERENCE(pVehicle->pDriver);
+                            pVehicle->pDriver = NULL;
+                            Remove(pDriver);
+                            delete pDriver;
+                        }
+
+                        for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                        {
+                            if (pVehicle->pPassengers[i])
+                            {
+                                CPed* pTempPed = pVehicle->pPassengers[i];
+                                pVehicle->RemovePassenger(pTempPed);
+                                Remove(pTempPed);
+                                delete pTempPed;
+                            }
+                        }
+
+                        Remove(pVehicle);
+                        delete pVehicle;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CWorld::ClearPedsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+{
+    int32 nPoolSize;
+    int32 loop;
+    CVector vecPos;
+    CPed* pPed;
+    CPedPool& pPedPool = CPools::GetPedPool();
+
+    nPoolSize = pPedPool.GetSize();
+
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pPed = pPedPool.GetSlot(loop);
+
+        if (pPed)
+        {
+            if (!pPed->IsPlayer() && pPed->CanBeDeleted())
+            {
+                vecPos = pPed->GetPosition();
+
+                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ && vecPos.z <= MaxZ)
+                {
+                    Remove(pPed);
+                    delete pPed;
+                }
+            }
+        }
+    }
 }
 
 void CWorld::SetAllCarsCanBeDamaged(bool DmgeFlag)
@@ -2868,3 +3106,156 @@ void CWorld::RemoveThisPed(CPed* pPed)
         delete pPed;
     }
 }
+
+void CWorld::FindObjectsIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
+                                         bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
+{
+    int32 nLeft = SECTOR_FROM_COORD(CoorsMin.x);
+    int32 nBottom = SECTOR_FROM_COORD(CoorsMin.y);
+    int32 nRight = SECTOR_FROM_COORD(CoorsMax.x);
+    int32 nTop = SECTOR_FROM_COORD(CoorsMax.y);
+
+    AdvanceCurrentScanCode();
+
+    *pNum = 0;
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
+
+            if (bCheckBuildings)
+                FindObjectsIntersectingCubeSectorList(sector.GetOverlapBuildingPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults);
+            if (bCheckVehicles)
+                FindObjectsIntersectingCubeSectorList(rsector.GetOverlapVehiclePtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults);
+            if (bCheckPeds)
+                FindObjectsIntersectingCubeSectorList(rsector.GetOverlapPedPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults);
+            if (bCheckObjects)
+                FindObjectsIntersectingCubeSectorList(rsector.GetOverlapObjectPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults);
+            if (bCheckDummies)
+                FindObjectsIntersectingCubeSectorList(sector.GetOverlapDummyPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults);
+        }
+    }
+}
+
+void CWorld::FindObjectsIntersectingAngledCollisionBox(const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, float MinX, float MinY, float MaxX,
+                                                       float MaxY, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                       bool bCheckObjects, bool bCheckDummies)
+{
+    int32 nLeft, nBottom, nRight, nTop;
+    int32 x, y;
+
+    nLeft = SECTOR_FROM_COORD(MinX);
+    nBottom = SECTOR_FROM_COORD(MinY);
+    nRight = SECTOR_FROM_COORD(MaxX);
+    nTop = SECTOR_FROM_COORD(MaxY);
+
+    AdvanceCurrentScanCode();
+
+    *pNum = 0;
+
+    for (y = nBottom; y <= nTop; y++)
+    {
+        for (x = nLeft; x <= nRight; x++)
+        {
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
+
+            if (bCheckBuildings)
+                FindObjectsIntersectingAngledCollisionBoxSectorList(sector.GetOverlapBuildingPtrList(), Box, RotationOfBoxMatrix, BoxCentre, pNum, MaxNum, ppResults);
+            if (bCheckVehicles)
+                FindObjectsIntersectingAngledCollisionBoxSectorList(rsector.GetOverlapVehiclePtrList(), Box, RotationOfBoxMatrix, BoxCentre, pNum, MaxNum, ppResults);
+            if (bCheckPeds)
+                FindObjectsIntersectingAngledCollisionBoxSectorList(rsector.GetOverlapPedPtrList(), Box, RotationOfBoxMatrix, BoxCentre, pNum, MaxNum, ppResults);
+            if (bCheckObjects)
+                FindObjectsIntersectingAngledCollisionBoxSectorList(rsector.GetOverlapObjectPtrList(), Box, RotationOfBoxMatrix, BoxCentre, pNum, MaxNum, ppResults);
+            if (bCheckDummies)
+                FindObjectsIntersectingAngledCollisionBoxSectorList(sector.GetOverlapDummyPtrList(), Box, RotationOfBoxMatrix, BoxCentre, pNum, MaxNum, ppResults);
+        }
+    }
+}
+
+void CWorld::FindMissionEntitiesIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckVehicles,
+                                                 bool bCheckPeds, bool bCheckObjects)
+{
+    int32 nLeft = SECTOR_FROM_COORD(CoorsMin.x);
+    int32 nBottom = SECTOR_FROM_COORD(CoorsMin.y);
+    int32 nRight = SECTOR_FROM_COORD(CoorsMax.x);
+    int32 nTop = SECTOR_FROM_COORD(CoorsMax.y);
+
+    AdvanceCurrentScanCode();
+
+    *pNum = 0;
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CRepeatSector& rsector = GetRepeatSector(x, y);
+
+            if (bCheckVehicles)
+            {
+                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapVehiclePtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults, true, false, false);
+            }
+            if (bCheckPeds)
+            {
+                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapPedPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults, false, true, false);
+            }
+            if (bCheckObjects)
+            {
+                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapObjectPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults, false, false, true);
+            }
+        }
+    }
+}
+
+CEntity* CWorld::FindNearestObjectOfType(int32 ModelIndex, const CVector& Coors, float Range, bool Dist2D, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                         bool bCheckObjects, bool bCheckDummies)
+{
+    int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
+    int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
+    int32 nRight = SECTOR_FROM_COORD(Coors.x + Range);
+    int32 nTop = SECTOR_FROM_COORD(Coors.y + Range);
+
+    AdvanceCurrentScanCode();
+
+    CEntity* pResult = NULL;
+    float NearestDist = Range;
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
+
+            if (bCheckBuildings)
+            {
+                // the buildings' search is the one that passes the nearest distance so far as its range (the original
+                // pushes NearestDist here, Range in the other four)
+                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, NearestDist, Dist2D, &pResult, &NearestDist);
+            }
+            if (bCheckVehicles)
+            {
+                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapVehiclePtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
+            }
+            if (bCheckPeds)
+            {
+                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapPedPtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
+            }
+            if (bCheckObjects)
+            {
+                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapObjectPtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
+            }
+            if (bCheckDummies)
+            {
+                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapDummyPtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
+            }
+        }
+    }
+
+    return pResult;
+}
+

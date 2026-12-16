@@ -375,6 +375,9 @@ public:
     static float StatTypesFloat[MAX_FLOAT_STATS];
     static int32 StatTypesInt[MAX_INT_STATS];
     static float GetStatValue(uint16 index);
+    static void IncrementStat(uint16 index, float amount);
+    static void DecrementStat(uint16 index, float amount);
+    static void SetNewRecordStat(uint16 index, float NewLevel);
     static void SetStatValue(uint16 index, float NewValue);
     static void Init();
     static float GetFatAndMuscleModifier(eStatModAbilities nAbility);

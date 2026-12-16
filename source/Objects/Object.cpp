@@ -1344,3 +1344,9 @@ void CObject::CleanUpThisObject(CObject* pObj)
         }
     }
 }
+
+void CObject::SetObjectTargettable(bool bTargettable)
+{
+    m_nObjectFlags.bCanBeTargettedByPlayer = bTargettable;
+}
+

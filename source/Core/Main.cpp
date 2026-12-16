@@ -83,6 +83,7 @@
 #include "../Renderer/StencilShadows.h"
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/RwCam.h"
+#include "../Control/script.h"
 #include "../app/app.h"
 #include "../skeleton/event.h"
 #include "../Renderer/RenderZone.h"
@@ -461,11 +462,12 @@ void RenderEffects()
     CClouds::MovingFogRender();
     CClouds::VolumetricCloudsRender();
 
-    if (CHeli::GetNumberOfHeliSearchLights() || CSearchLights::GetNumber())
+    if (CHeli::GetNumberOfHeliSearchLights() || CSearchLights::GetNumber() || CTheScripts::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
         CSearchLights::Render();
+        CTheScripts::RenderAllSearchLights();
         CHeli::Post_SearchLightCone();
     }
 

@@ -429,6 +429,16 @@ void CAudioEngine::SetMissionAudioPosition(uint8 Slot, CVector& vPosition)
     m_ScriptAudioEntity.SetMissionAudioPosition(Slot, vPosition);
 }
 
+void CAudioEngine::AttachMissionAudioToPed(uint8 Slot, CPed* pPed)
+{
+    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, (CPhysical*)pPed);
+}
+
+void CAudioEngine::AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical)
+{
+    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, pPhysical);
+}
+
 void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CVector& vPosition)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, vPosition);

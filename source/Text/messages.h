@@ -62,13 +62,22 @@ public:
     static void AddMessage(char* pText, uint32 Duration, uint16 Colour);
     static void AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour);
     static void ClearMessages(bool bIgnoreMissionTitle);
+    static void ClearSmallMessagesOnly();
     static void AddBigMessage(char* pText, uint32 Duration, uint16 Row);
+    static void AddBigMessageQ(char* pText, uint32 Duration, uint16 Row);
     static void InsertNumberInString(char* pOriginalString, int32 NumberToInsert, int32 NumberToInsert2, int32 NumberToInsert3, int32 NumberToInsert4, int32 NumberToInsert5,
                                      int32 NumberToInsert6, char* pNewString);
     static void InsertStringInString(char* pBigString, char* pSmallString);
     static void InsertPlayerControlKeysInString(char* pString);
     static void AddMessageWithNumber(char* pText, uint32 Duration, uint16 Colour, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5,
                                      int32 NumToInsert6);
+    static void AddMessageJumpQWithNumber(char* pText, uint32 Duration, uint16 Colour, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4,
+                                          int32 NumToInsert5, int32 NumToInsert6);
+    static void AddBigMessageWithNumber(char* pText, uint32 Duration, uint16 Row, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5,
+                                        int32 NumToInsert6);
+    static void AddMessageJumpQWithString(char* pText, uint32 Duration, uint16 Colour, char* pShortText);
     static void ClearThisPrint(char* pText);
+    static void ClearThisBigPrint(char* pText);
+    static void ClearThisBigPrintNow(uint32 Row);
     static void ClearAllMessagesDisplayedByGame(bool bIgnoreMissionTitle);
 };

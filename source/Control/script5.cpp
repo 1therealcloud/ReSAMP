@@ -10,7 +10,6 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
-// its Camera.h ahead of Vehicle.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84ad20)
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
@@ -29,19 +28,6 @@
 #include "../Vehicles/Planes.h"
 #include "../Collision/ColPoint.h"
 
-// Android's (its :43-46; libGTASA's DWARF puts it in this file): ScriptDebugLine3D is empty, so its reads drop out, but the
-// original's .data keeps it (8a61d4)
-extern "C"
-{
-    uint16 DbgLineColour = 0xFFFF;
-}
-
-// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
-// used once with no meaning beyond it. Android's script5.cpp has 30 of their 30 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
-
-// AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
-// 21-28 while an OR does (the last one, 21, ends it)
 void CRunningScript::UpdateCompareFlag(bool LatestResult)
 {
     bool UseResult;
@@ -75,14 +61,12 @@ void CRunningScript::UpdateCompareFlag(bool LatestResult)
     }
 }
 
-// PC's has no AllowMissionReplay test
 void CRunningScript::DoDeatharrestCheck()
 {
     if (DeatharrestCheckEnabled && CTheScripts::OnAMissionFlag &&
         *(int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] == 1)
     {
-        if (CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterDeath() ||
-            CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterArrest())
+        if (CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterDeath())
         {
             // return to where the outermost gosub was called from, and leave the mission
             while (StackDepth > 1)
@@ -108,7 +92,6 @@ int16 CRunningScript::GetPadState(uint16 PadNumber, uint16 ButtonNumber)
 
     pPad = CPad::GetPad(PadNumber);
 
-    // the scripts' button numbers, one per control, as Android writes them
     switch (ButtonNumber)
     {
     case 0:
@@ -154,71 +137,6 @@ int16 CRunningScript::GetPadState(uint16 PadNumber, uint16 ButtonNumber)
     }
 
     return 0;
-}
-
-void CTheScripts::ScriptDebugCircle2D(float x, float y, float radiusX, float radiusY, int32 color)
-{
-    float x1, y1, x2, y2;
-    int16 DarkLine;
-
-    rw::RWDEVICE::Im2DVertex vertexbuffer[2];
-    for (int32 v = 0; v < 2; v++)
-    {
-        vertexbuffer[v].setScreenZ(rw::im2d::GetNearZ());
-        vertexbuffer[v].setRecipCameraZ(CSprite2d::RecipNearClip);
-    }
-
-    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-
-    DarkLine = (CTimer::GetTimeInMilliseconds() / 64) % 16;
-
-    for (int32 i = 0; i < 16; i++)
-    {
-        x1 = CMaths::Sin(i * (TWOPI / 16.0f)) * radiusX + x;
-        y1 = CMaths::Cos(i * (TWOPI / 16.0f)) * radiusY + y;
-        x2 = CMaths::Sin((i + 1) * (TWOPI / 16.0f)) * radiusX + x;
-        y2 = CMaths::Cos((i + 1) * (TWOPI / 16.0f)) * radiusY + y;
-        vertexbuffer[0].setScreenX(x1);
-        vertexbuffer[0].setScreenY(y1);
-        vertexbuffer[1].setScreenX(x2);
-        vertexbuffer[1].setScreenY(y2);
-        if (DarkLine == i)
-        {
-            vertexbuffer[0].setColor(((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
-                                   ((color >> 8) & 0xff) * 3 / 4, (color & 0xff) * 3 / 4);
-            vertexbuffer[1].setColor(((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
-                                   ((color >> 8) & 0xff) * 3 / 4, (color & 0xff) * 3 / 4);
-        }
-        else
-        {
-            vertexbuffer[0].setColor((color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
-                                   color & 0xff);
-            vertexbuffer[1].setColor((color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
-                                   color & 0xff);
-        }
-
-        rw::im2d::RenderLine(vertexbuffer, 2, 0, 1);
-    }
-
-    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-}
-
-void CTheScripts::ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, uint32 Colour1,
-                                    uint32 Colour2)
-{
-}
-
-void CTheScripts::RenderTheScriptDebugLines()
-{
-    int16 C;
 }
 
 void CTheScripts::HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ)
@@ -407,18 +325,15 @@ bool CTheScripts::IsPedStopped(CPed *pPedToCheck)
 
 bool CTheScripts::IsVehicleStopped(CVehicle *pVehicleToCheck)
 {
-    if (pVehicleToCheck->GetDistanceTravelled() <= 0.01f * CMaths::Min(CTimer::GetTimeStep(), CTimer::GetOldTimeStep()))
+    if (pVehicleToCheck->GetDistanceTravelled() <= 0.01f * CTimer::GetTimeStep())
         return TRUE;
     return FALSE;
 }
 
-// PC's has no loop over ScriptEffectSystemArray
 void CTheScripts::RemoveThisPed(CPed *pPed)
 {
     if (pPed)
     {
-        bool bIsMissionPed = (pPed->GetCharCreatedBy() == MISSION_CHAR);
-
         if (pPed->m_nPedFlags.bInVehicle)
         {
             if (pPed->m_pMyVehicle)
@@ -426,11 +341,6 @@ void CTheScripts::RemoveThisPed(CPed *pPed)
                 if (pPed->m_pMyVehicle->pDriver == pPed)
                 {
                     pPed->m_pMyVehicle->RemoveDriver(false);
-#if !defined(GTA_FIXES)
-                    // Fix from SilentPatch (MIT, by Silent), off under GTA_FIXES: RemoveDriver sets the status, and
-                    // this set a wreck abandoned again (CVehicle::RemoveDriver)
-                    pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-#endif
                     if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
                         pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
                     if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
@@ -446,128 +356,17 @@ void CTheScripts::RemoveThisPed(CPed *pPed)
         CWorld::RemoveReferencesToDeletedObject(pPed);
 
         delete pPed;
-
-        if (bIsMissionPed)
-            CPopulation::ms_nTotalMissionPeds--;
     }
 }
 
 void CTheScripts::CleanUpThisPed(CPed *pPed)
 {
-    CPedGroup *pPedGroup;
-    bool bTellPedToWander = true;
-
-    if (pPed)
+    // no population, ai drivers or wander tasks: the ped is only let go
+    if (pPed && pPed->GetCharCreatedBy() == MISSION_CHAR)
     {
-        if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-        {
-            pPed->SetCharCreatedBy(RANDOM_CHAR);
-
-            if (!pPed->m_nPedFlags.bKeepTasksAfterCleanUp)
-            {
-                if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-                {
-                    if (pPed == pPed->m_pMyVehicle->pDriver)
-                    {
-                        bTellPedToWander = false;
-                        if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
-                        {
-                            // send it away high over the edge of the map
-                            CHeli *pHeli = (CHeli *)pPed->m_pMyVehicle;
-                            pHeli->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_FLYTOCOORS);
-                            pHeli->AutoPilot.TargetCoors = CVector(10000.0f, -10000.0f, 1000.0f);
-                            pHeli->m_LowestFlightHeight = pHeli->m_MinHeightAboveTerrain = 1000.0f;
-                        }
-                        else if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
-                        {
-                            CPlane *pPlane = (CPlane *)pPed->m_pMyVehicle;
-                            pPlane->AutoPilot.SetMission(CAutoPilot::MISSION_PLANE_FLYTOCOORS);
-                            pPlane->AutoPilot.TargetCoors = CVector(10000.0f, 10000.0f, 1000.0f);
-                            pPlane->m_LowestFlightHeight = pPlane->m_MinHeightAboveTerrain = 1000.0f;
-                        }
-                        else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-                                 pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-                        {
-                            CCarCtrl::JoinCarWithRoadSystem(pPed->m_pMyVehicle);
-                            pPed->m_pMyVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_CRUISE);
-                        }
-                    }
-                }
-
-                pPed->SetStayInSamePlaceFlag(false);
-
-                pPedGroup = CPedGroups::GetPedsGroup(pPed);
-                if (pPedGroup)
-                {
-                    if (pPedGroup->GetGroupMembership()->IsFollower(pPed))
-                        pPedGroup->GetGroupMembership()->RemoveMember(pPed);
-                }
-
-                if (bTellPedToWander)
-                {
-                    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-                    {
-                        bool bAlreadyAdded = false;
-
-                        CEvent *pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
-                        if (pEvent)
-                        {
-                            CEventScriptCommand *pEventScript = (CEventScriptCommand *)pEvent;
-                            CTask *pTask = pEventScript->GetTask();
-                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEQUENCE)
-                                bAlreadyAdded = true;
-                        }
-
-                        if (!bAlreadyAdded)
-                        {
-                            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
-                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEQUENCE)
-                                bAlreadyAdded = true;
-                        }
-
-                        if (!bAlreadyAdded)
-                        {
-                            CTaskComplexSequence *pTaskSequence = new CTaskComplexSequence;
-                            CTaskComplexLeaveAnyCar *pTaskLeaveAnyCar = new CTaskComplexLeaveAnyCar(0, true, false);
-                            CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
-                            pTaskSequence->AddTask(pTaskLeaveAnyCar);
-                            pTaskSequence->AddTask(pTaskWander);
-                            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskSequence, false);
-                            pPed->GetPedIntelligence()->AddEvent(event, false);
-                        }
-                    }
-                    else
-                    {
-                        bool bAlreadyAdded = false;
-
-                        CEvent *pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
-                        if (pEvent)
-                        {
-                            CEventScriptCommand *pEventScript = (CEventScriptCommand *)pEvent;
-                            CTask *pTask = pEventScript->GetTask();
-                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
-                                bAlreadyAdded = true;
-                        }
-
-                        if (!bAlreadyAdded)
-                        {
-                            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
-                            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
-                                bAlreadyAdded = true;
-                        }
-
-                        if (!bAlreadyAdded)
-                        {
-                            CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
-                            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskWander, false);
-                            pPed->GetPedIntelligence()->AddEvent(event, false);
-                        }
-                    }
-                }
-            }
-
-            CPopulation::ms_nTotalMissionPeds--;
-        }
+        pPed->SetCharCreatedBy(RANDOM_CHAR);
+        if (!pPed->m_nPedFlags.bKeepTasksAfterCleanUp)
+            pPed->SetStayInSamePlaceFlag(false);
     }
 }
 
@@ -580,9 +379,6 @@ void CTheScripts::CleanUpThisVehicle(CVehicle *pVehicle)
             pVehicle->m_nVehicleFlags.bIsLocked = FALSE;
             pVehicle->m_nPhysicalFlags.bInfiniteMass = FALSE;
             pVehicle->m_nPhysicalFlags.bCoorsFrozenByScript = FALSE;
-            CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-
-            CVehicleRecording::StopPlaybackRecordedCar(pVehicle);
 
             pVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
         }
@@ -604,111 +400,6 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
     }
 }
 
-// The two GOTO addresses are read straight through the program counter, `*(int32 *)pc` (colour, 2026-11-13), as in
-// CStreamedScripts::ReadStreamedScriptData. Through Android's ReadInt32FromScript the first jump was the inline's
-// NewVar, a live range of its own (prio 16) coloured after NumberOfUsedObjects's (22): both took eax, and cl formed
-// the pointer from it and read the count through the pointer. Read directly, the jump has no live range and takes
-// ecx, the count is read through [ecx + ScriptSpace + 8] into ax, and the pointer reuses ecx (`lea ecx`), as the
-// original. Only the first jump's read matters; the second, a dead read, can be either. SecuROM moved it (a stray
-// 0xee after the ret), so it's recorded dual: cl 13 is equivalent and VC10 matches Steam's 48bc30.
-void CTheScripts::ReadObjectNamesFromScript()
-{
-    uint8 *pCurrentProgramCounter;
-    int16 CurrentCommand;
-    int8 CurrentInt8;
-    int16 CurrentInt16;
-    int32 JumpTo;
-    uint16 ObjectLoop, CharLoop;
-
-    // the main script opens with a GOTO (command, argument type, address) over each header segment: past the global
-    // variables to the object names, which follow the second GOTO and a segment byte
-    pCurrentProgramCounter = ScriptSpace;
-
-    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
-    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
-    // libGTASA's DWARF inlines ReadInt32FromScript for this read (7130); with it cl differs from +0
-    JumpTo = *(int32 *)pCurrentProgramCounter;
-    pCurrentProgramCounter += 4;
-
-    pCurrentProgramCounter = &ScriptSpace[JumpTo];
-
-    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
-    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    JumpTo = *(int32 *)pCurrentProgramCounter;
-    pCurrentProgramCounter += 4;
-    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-
-    NumberOfUsedObjects = ReadInt16FromScript(pCurrentProgramCounter);
-    CurrentInt16 = ReadInt16FromScript(pCurrentProgramCounter);
-
-    for (ObjectLoop = 0; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
-    {
-        for (CharLoop = 0; CharLoop < USED_OBJECT_NAME_LENGTH; CharLoop++)
-            UsedObjectArray[ObjectLoop].Name[CharLoop] = ReadInt8FromScript(pCurrentProgramCounter);
-
-        UsedObjectArray[ObjectLoop].Index = 0;
-    }
-}
-
-void CTheScripts::UpdateObjectIndices()
-{
-    uint16 ObjectLoop, ModelLoop = 0;  // ModelLoop, Found unused: libGTASA's DWARF (7175, 7176, const 0)
-    bool Found = FALSE;
-
-    for (ObjectLoop = 1; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
-    {
-        UsedObjectArray[ObjectLoop].Index = -1;
-        CModelInfo::GetModelInfo(UsedObjectArray[ObjectLoop].Name, &UsedObjectArray[ObjectLoop].Index);
-    }
-}
-
-// Equivalent: the code matches: only the loop's padding differs, three nops in the original where cl puts lea ecx, [ecx]
-// (protection-rewritten, as in CStreamedScripts::ReadStreamedScriptData)
-void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
-{
-    uint8 *pCurrentProgramCounter;
-    int16 CurrentCommand;
-    int8 CurrentInt8;
-    int32 JumpTo;
-    uint16 loop;
-
-    // follow the header's GOTOs past the global variables and the object names to the mission scripts' segment
-    pCurrentProgramCounter = ScriptSpace;
-
-    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
-    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
-
-    pCurrentProgramCounter = &ScriptSpace[JumpTo];
-
-    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
-    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
-
-    pCurrentProgramCounter = &ScriptSpace[JumpTo];
-
-    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
-    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
-    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-
-    MainScriptSize = ReadInt32FromScript(pCurrentProgramCounter);
-    LargestMissionScriptSize = ReadInt32FromScript(pCurrentProgramCounter);
-    NumberOfMissionScripts = ReadInt16FromScript(pCurrentProgramCounter);
-    NumberOfExclusiveMissionScripts = ReadInt16FromScript(pCurrentProgramCounter);
-    LargestNumberOfMissionScriptLocalVariables = ReadInt32FromScript(pCurrentProgramCounter);
-
-    for (loop = 0; loop < NumberOfMissionScripts; loop++)
-        MultiScriptArray[loop].StartOfScriptIndex = ReadInt32FromScript(pCurrentProgramCounter);
-}
-
-// Ahead of the DrawDebug functions for the emission order's score (#4179). The evidence has it after them: libGTASA's
-// DWARF defines it there, and PC's own passes agree, with it at 486b00 right after the four DrawDebug functions and
-// ahead of the Locate* commands. Compiling libGTASA's whole order gives that, but the two empty DrawDebug cubes come
-// out early, which isn't explained (an unbacked lead: they'd wait if they called the later ScriptDebugLine3D). No
-// libGTASA-order form reaches 0 (1 out at best), so the order is the maintainer's call (aud77's audit, #3750 comment
-// 7188587419)
 void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt)
 {
     static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -723,7 +414,6 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
     CVehicle *pVehicle;
     uint16 loop;
 
-    CBaseModelInfo *pModelInfo;  // unused
 
     Range = pEnt->GetBoundRadius();
 
@@ -740,9 +430,6 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
 
             if (pCurrentEnt != pEnt)
             {
-                // the original spelled the entity types as numbers here (the unit's DWARF has no entity type enum),
-                // ENTITY_TYPE_PED as 3. A switch: libGTASA's compare is at the keyword's column (6065:5) and the body
-                // one level deeper (6071:11, 6073:29)
                 switch (pCurrentEnt->GetType())
                 {
                 case ENTITY_TYPE_PED:
@@ -781,16 +468,18 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
                     {
                         switch (pCurrentEnt->GetType())
                         {
-                        case 2:  // ENTITY_TYPE_VEHICLE
+                        case 2:
                             pVehicle = (CVehicle *)pCurrentEnt;
 
                             if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
                             {
                                 if (pVehicle->pDriver)
                                 {
-                                    CPopulation::RemovePed(pVehicle->pDriver);
+                                    CPed *pDriver = pVehicle->pDriver;
                                     TIDYREF(pVehicle->pDriver, (CEntity **)&pVehicle->pDriver);
                                     pVehicle->pDriver = NULL;
+                                    CWorld::Remove(pDriver);
+                                    delete pDriver;
                                 }
 
                                 for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
@@ -800,11 +489,10 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
                                         CPed *pTempPed = pVehicle->pPassengers[i];
 
                                         pVehicle->RemovePassenger(pTempPed);
-                                        CPopulation::RemovePed(pTempPed);
+                                        CWorld::Remove(pTempPed);
+                                        delete pTempPed;
                                     }
                                 }
-
-                                CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
 
                                 CWorld::Remove(pVehicle);
                                 delete pVehicle;
@@ -815,7 +503,10 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
                             pPed = (CPed *)pCurrentEnt;
 
                             if (!pPed->IsPlayer() && pPed->CanBeDeleted())
-                                CPopulation::RemovePed(pPed);
+                            {
+                                CWorld::Remove(pPed);
+                                delete pPed;
+                            }
                             break;
                         }
                     }
@@ -825,133 +516,6 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
     }
 }
 
-void CTheScripts::DrawDebugSquare(float X1, float Y1, float X2, float Y2)
-{
-    CVector LinePoint1;
-    CVector LinePoint2;
-    CVector LinePoint3;
-    CVector LinePoint4;
-    CColPoint TestColPoint;
-    CEntity *TestEntity;
-
-    LinePoint1.x = X1;
-    LinePoint1.y = Y1;
-    LinePoint1.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint1, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint1.z = TestColPoint.GetPosition().z + 2.0f;
-
-    LinePoint2.x = X2;
-    LinePoint2.y = Y1;
-    LinePoint2.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint2, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint2.z = TestColPoint.GetPosition().z + 2.0f;
-
-    LinePoint3.x = X2;
-    LinePoint3.y = Y2;
-    LinePoint3.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint3, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint3.z = TestColPoint.GetPosition().z + 2.0f;
-
-    LinePoint4.x = X1;
-    LinePoint4.y = Y2;
-    LinePoint4.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint4, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint4.z = TestColPoint.GetPosition().z + 2.0f;
-
-    ScriptDebugLine3D(LinePoint1.x, LinePoint1.y, LinePoint1.z, LinePoint2.x, LinePoint2.y, LinePoint2.z, DbgLineColour,
-                      DbgLineColour);
-    ScriptDebugLine3D(LinePoint2.x, LinePoint2.y, LinePoint2.z, LinePoint3.x, LinePoint3.y, LinePoint3.z, DbgLineColour,
-                      DbgLineColour);
-    ScriptDebugLine3D(LinePoint3.x, LinePoint3.y, LinePoint3.z, LinePoint4.x, LinePoint4.y, LinePoint4.z, DbgLineColour,
-                      DbgLineColour);
-    ScriptDebugLine3D(LinePoint4.x, LinePoint4.y, LinePoint4.z, LinePoint1.x, LinePoint1.y, LinePoint1.z, DbgLineColour,
-                      DbgLineColour);
-}
-
-void CTheScripts::DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4)
-{
-    CVector LinePoint1;
-    CVector LinePoint2;
-    CVector LinePoint3;
-    CVector LinePoint4;
-    CColPoint TestColPoint;
-    CEntity *TestEntity;
-
-    LinePoint1.x = X1;
-    LinePoint1.y = Y1;
-    LinePoint1.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint1, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint1.z = TestColPoint.GetPosition().z + 2.0f;
-
-    LinePoint2.x = X2;
-    LinePoint2.y = Y2;
-    LinePoint2.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint2, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint2.z = TestColPoint.GetPosition().z + 2.0f;
-
-    LinePoint3.x = X3;
-    LinePoint3.y = Y3;
-    LinePoint3.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint3, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint3.z = TestColPoint.GetPosition().z + 2.0f;
-
-    LinePoint4.x = X4;
-    LinePoint4.y = Y4;
-    LinePoint4.z = -1000.0f;
-    CWorld::ProcessVerticalLine(LinePoint4, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
-                                NULL);
-    LinePoint4.z = TestColPoint.GetPosition().z + 2.0f;
-
-    ScriptDebugLine3D(LinePoint1.x, LinePoint1.y, LinePoint1.z, LinePoint2.x, LinePoint2.y, LinePoint2.z, DbgLineColour,
-                      DbgLineColour);
-    ScriptDebugLine3D(LinePoint2.x, LinePoint2.y, LinePoint2.z, LinePoint3.x, LinePoint3.y, LinePoint3.z, DbgLineColour,
-                      DbgLineColour);
-    ScriptDebugLine3D(LinePoint3.x, LinePoint3.y, LinePoint3.z, LinePoint4.x, LinePoint4.y, LinePoint4.z, DbgLineColour,
-                      DbgLineColour);
-    ScriptDebugLine3D(LinePoint4.x, LinePoint4.y, LinePoint4.z, LinePoint1.x, LinePoint1.y, LinePoint1.z, DbgLineColour,
-                      DbgLineColour);
-}
-
-// the drawing code left no code, only its locals in the DWARF (nullsub_86)
-void CTheScripts::DrawDebugCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2)
-{
-    CVector LinePointTop1;
-    CVector LinePointTop2;
-    CVector LinePointTop3;
-    CVector LinePointTop4;
-
-    CVector LinePointBottom1;
-    CVector LinePointBottom2;
-    CVector LinePointBottom3;
-    CVector LinePointBottom4;
-}
-
-// the drawing code left no code, only its locals in the DWARF (nullsub_241)
-void CTheScripts::DrawDebugAngledCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2, float X3, float Y3,
-                                      float X4, float Y4)
-{
-    CVector LinePointTop1;
-    CVector LinePointTop2;
-    CVector LinePointTop3;
-    CVector LinePointTop4;
-
-    CVector LinePointBottom1;
-    CVector LinePointBottom2;
-    CVector LinePointBottom3;
-    CVector LinePointBottom4;
-}
-
-// PC's has neither of Android's desert5 checks, and highlights the area with the script's address plus its program
-// counter. LatestCmpFlagResult is cleared on each path, as the original stores it there, and the 3D range check's else
-// clears IsWithinRange again: without it, cl merges that check's last compare with the 2D one's, where the original
-// ends the 3D one with its own je to the switch and a jmp to the failure.
 void CRunningScript::LocateCharCommand(int32 CurrCommand)
 {
     CPed *pPed;
@@ -1092,19 +656,8 @@ void CRunningScript::LocateCharCommand(int32 CurrCommand)
                                                 SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetX - TargetWidth, TargetY - TargetDepth, TargetZ - TargetHeight,
-                                       TargetX + TargetWidth, TargetY + TargetDepth, TargetZ + TargetHeight);
-        else
-            CTheScripts::DrawDebugSquare(TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
-                                         TargetY + TargetDepth);
-    }
 }
 
-// PC's has no desert5 check, and LatestCmpFlagResult is cleared just before the range checks and IsWithinRange again
-// in the 3D one's else, as in LocateCharCommand.
 void CRunningScript::LocateCharCharCommand(int32 CurrCommand)
 {
     CPed *pFirstPed;
@@ -1221,21 +774,8 @@ void CRunningScript::LocateCharCharCommand(int32 CurrCommand)
                                                 (TargetCharPos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
-                                       TargetCharPos.z - HeightFromTarget, TargetCharPos.x + WidthFromTarget,
-                                       TargetCharPos.y + DepthFromTarget, TargetCharPos.z + HeightFromTarget);
-        else
-            CTheScripts::DrawDebugSquare(TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
-                                         TargetCharPos.x + WidthFromTarget, TargetCharPos.y + DepthFromTarget);
-    }
 }
 
-// PC's has no desert5 check, and the 3D range check's else clears IsWithinRange again: without it, cl merges that
-// check's last compare with the 2D one's. LatestCmpFlagResult is cleared just before the range checks, as the original
-// stores it there.
 void CRunningScript::LocateCharCarCommand(int32 CurrCommand)
 {
     CPed *pFirstPed;
@@ -1352,19 +892,8 @@ void CRunningScript::LocateCharCarCommand(int32 CurrCommand)
                 (TargetVehiclePos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetVehiclePos.x - WidthFromTarget, TargetVehiclePos.y - DepthFromTarget,
-                                       TargetVehiclePos.z - HeightFromTarget, TargetVehiclePos.x + WidthFromTarget,
-                                       TargetVehiclePos.y + DepthFromTarget, TargetVehiclePos.z + HeightFromTarget);
-        else
-            CTheScripts::DrawDebugSquare(TargetVehiclePos.x - WidthFromTarget, TargetVehiclePos.y - DepthFromTarget,
-                                         TargetVehiclePos.x + WidthFromTarget, TargetVehiclePos.y + DepthFromTarget);
-    }
 }
 
-// The same code as LocateCharCarCommand.
 void CRunningScript::LocateCharObjectCommand(int32 CurrCommand)
 {
     CPed *pFirstPed;
@@ -1481,20 +1010,8 @@ void CRunningScript::LocateCharObjectCommand(int32 CurrCommand)
                 (TargetObjectPos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetObjectPos.x - WidthFromTarget, TargetObjectPos.y - DepthFromTarget,
-                                       TargetObjectPos.z - HeightFromTarget, TargetObjectPos.x + WidthFromTarget,
-                                       TargetObjectPos.y + DepthFromTarget, TargetObjectPos.z + HeightFromTarget);
-        else
-            CTheScripts::DrawDebugSquare(TargetObjectPos.x - WidthFromTarget, TargetObjectPos.y - DepthFromTarget,
-                                         TargetObjectPos.x + WidthFromTarget, TargetObjectPos.y + DepthFromTarget);
-    }
 }
 
-// LatestCmpFlagResult is cleared where the car isn't stopped and again before the range checks, as the original stores
-// it in both places.
 void CRunningScript::LocateCarCommand(int32 CurrCommand)
 {
     CVehicle *pVehicle;
@@ -1592,15 +1109,6 @@ void CRunningScript::LocateCarCommand(int32 CurrCommand)
                                                 SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetX - TargetWidth, TargetY - TargetDepth, TargetZ - TargetHeight,
-                                       TargetX + TargetWidth, TargetY + TargetDepth, TargetZ + TargetHeight);
-        else
-            CTheScripts::DrawDebugSquare(TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
-                                         TargetY + TargetDepth);
-    }
 }
 
 void CRunningScript::LocateObjectCommand(int32 CurrCommand)
@@ -1683,21 +1191,8 @@ void CRunningScript::LocateObjectCommand(int32 CurrCommand)
                                                 SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetX - TargetWidth, TargetY - TargetDepth, TargetZ - TargetHeight,
-                                       TargetX + TargetWidth, TargetY + TargetDepth, TargetZ + TargetHeight);
-        else
-            CTheScripts::DrawDebugSquare(TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
-                                         TargetY + TargetDepth);
-    }
 }
 
-// An angled area is the rectangle on the side from point 1 to point 2, DistanceFrom1To4 deep (points 3 and 4 are
-// derived); a position is inside when its projections onto both sides fall within them.
-// Points 3 and 4 add -DistanceFrom1To4 times the cosine: the original negates the product once and adds it to both.
-// LatestCmpFlagResult is cleared where the ped isn't stopped and again after its position is read.
 void CRunningScript::CharInAngledAreaCheckCommand(int32 CurrCommand)
 {
     CPed *pPed;
@@ -1725,7 +1220,7 @@ void CRunningScript::CharInAngledAreaCheckCommand(int32 CurrCommand)
 
     CVector2D vec1To2, vec1To4, vec1ToPed;
 
-    float DistanceFrom1To2, DistanceFrom1To4Test, DistanceFrom1ToPed;
+    float DistanceFrom1To2, DistanceFrom1To4Test;
 
     switch (CurrCommand)
     {
@@ -1889,19 +1384,8 @@ void CRunningScript::CharInAngledAreaCheckCommand(int32 CurrCommand)
                                                       SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugAngledCube(TargetX1, TargetY1, TargetZ1, TargetX2, TargetY2, TargetZ2, TargetX3,
-                                             TargetY3, TargetX4, TargetY4);
-        else
-            CTheScripts::DrawDebugAngledSquare(TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4,
-                                               TargetY4);
-    }
 }
 
-// As CharInAngledAreaCheckCommand: the negated cosine, and LatestCmpFlagResult cleared after the object's position is
-// read. The parentheses round vec1To2's y and vec1To4's x get the original's x87 order for the two temporaries
 void CRunningScript::ObjectInAngledAreaCheckCommand(int32 CurrCommand)
 {
     CObject *pObject;
@@ -1927,7 +1411,7 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(int32 CurrCommand)
 
     CVector2D vec1To2, vec1To4, vec1ToObject;
 
-    float DistanceFrom1To2, DistanceFrom1To4Test, DistanceFrom1ToObject;
+    float DistanceFrom1To2, DistanceFrom1To4Test;
 
     switch (CurrCommand)
     {
@@ -2037,15 +1521,6 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(int32 CurrCommand)
                                                       SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugAngledCube(TargetX1, TargetY1, TargetZ1, TargetX2, TargetY2, TargetZ2, TargetX3,
-                                             TargetY3, TargetX4, TargetY4);
-        else
-            CTheScripts::DrawDebugAngledSquare(TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4,
-                                               TargetY4);
-    }
 }
 
 void CRunningScript::FlameInAngledAreaCheckCommand(int32 CurrCommand)
@@ -2073,7 +1548,7 @@ void CRunningScript::FlameInAngledAreaCheckCommand(int32 CurrCommand)
 
     CVector2D vec1To2, vec1To4, vec1ToFlame;
 
-    float DistanceFrom1To2, DistanceFrom1To4Test, DistanceFrom1ToFlame;
+    float DistanceFrom1To2, DistanceFrom1To4Test;
 
     switch (CurrCommand)
     {
@@ -2188,15 +1663,6 @@ void CRunningScript::FlameInAngledAreaCheckCommand(int32 CurrCommand)
                                                       SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugAngledCube(TargetX1, TargetY1, TargetZ1, TargetX2, TargetY2, TargetZ2, TargetX3,
-                                             TargetY3, TargetX4, TargetY4);
-        else
-            CTheScripts::DrawDebugAngledSquare(TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4,
-                                               TargetY4);
-    }
 }
 
 void CRunningScript::CharInAreaCheckCommand(int32 CurrCommand)
@@ -2359,13 +1825,6 @@ void CRunningScript::CharInAreaCheckCommand(int32 CurrCommand)
                                                 TargetY2, SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetX1, TargetY1, TargetZ1, TargetX2, TargetY2, TargetZ2);
-        else
-            CTheScripts::DrawDebugSquare(TargetX1, TargetY1, TargetX2, TargetY2);
-    }
 }
 
 void CRunningScript::CarInAreaCheckCommand(int32 CurrCommand)
@@ -2488,13 +1947,6 @@ void CRunningScript::CarInAreaCheckCommand(int32 CurrCommand)
                                                 TargetY2, SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetX1, TargetY1, TargetZ1, TargetX2, TargetY2, TargetZ2);
-        else
-            CTheScripts::DrawDebugSquare(TargetX1, TargetY1, TargetX2, TargetY2);
-    }
 }
 
 void CRunningScript::ObjectInAreaCheckCommand(int32 CurrCommand)
@@ -2571,7 +2023,6 @@ void CRunningScript::ObjectInAreaCheckCommand(int32 CurrCommand)
 
     ObjectPos = pObj->GetPosition();
 
-    // set here, not where Android's declares it: the original stores it after the position
     LatestCmpFlagResult = FALSE;
     if (Do3dCheck)
     {
@@ -2600,11 +2051,4 @@ void CRunningScript::ObjectInAreaCheckCommand(int32 CurrCommand)
                                                 SCRIPT_FIND_GROUND_Z);
     }
 
-    if (CTheScripts::DbgFlag)
-    {
-        if (Do3dCheck)
-            CTheScripts::DrawDebugCube(TargetX1, TargetY1, TargetZ1, TargetX2, TargetY2, TargetZ2);
-        else
-            CTheScripts::DrawDebugSquare(TargetX1, TargetY1, TargetX2, TargetY2);
-    }
 }

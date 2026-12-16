@@ -271,6 +271,22 @@ public:
     {
         return NewState.RightStickY;
     }
+    int16 GetLeftShoulder1()
+    {
+        return NewState.LeftShoulder1;
+    }
+    int16 GetRightShoulder1()
+    {
+        return NewState.RightShoulder1;
+    }
+    int32 GetShockButtonL()
+    {
+        return NewState.ShockButtonL;
+    }
+    int32 GetShockButtonR()
+    {
+        return NewState.ShockButtonR;
+    }
     int16 GetLeftShoulder2()
     {
         return NewState.LeftShoulder2;

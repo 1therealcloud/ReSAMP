@@ -1687,6 +1687,21 @@ int32 CPhysical::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
     return nNoOfCollisions;
 }
 
+void CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical* pBasePhysical, CPhysical* pToBePlacedPhysical, CVector Offset)
+{
+    CVector NewCoors;
+    NewCoors = pBasePhysical->GetMatrix() * Offset;
+    NewCoors += pBasePhysical->GetMoveSpeed() * (CTimer::GetTimeStep() * 0.9f);
+
+    CWorld::Remove(pToBePlacedPhysical);
+    pToBePlacedPhysical->GetMatrix() = pBasePhysical->GetMatrix();
+    pToBePlacedPhysical->SetPosition(NewCoors);
+    pToBePlacedPhysical->SetMoveSpeed(pBasePhysical->GetMoveSpeed());
+    pToBePlacedPhysical->UpdateRwMatrix();
+    pToBePlacedPhysical->UpdateRwFrame();
+    CWorld::Add(pToBePlacedPhysical);
+}
+
 void CPhysical::PositionAttachedEntity()
 {
     if (m_pAttachToEntity == NULL)

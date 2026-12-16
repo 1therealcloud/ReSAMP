@@ -634,6 +634,10 @@ public:
     {
         return VehicleCreatedBy;
     }
+    void SetVehicleCreatedBy(int32 NewVehicleCreatedBy)
+    {
+        VehicleCreatedBy = NewVehicleCreatedBy;
+    }
     bool GetIsLawEnforcer() const
     {
         return m_nVehicleFlags.bIsLawEnforcer;

@@ -1834,6 +1834,11 @@ void CAutomobile::SetHeliOrientation(float Orientation)
     HeliRequestedOrientation = Orientation;
 }
 
+void CAutomobile::ClearHeliOrientation()
+{
+    HeliRequestedOrientation = -1.0f;
+}
+
 void CAutomobile::ProcessFlyingCarStuff() {}
 
 void CAutomobile::SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff)
@@ -2190,7 +2195,6 @@ void CAutomobile::ProcessBuoyancy()
     CVector BuoyancyForce;
 
     const float COLOR_SCALE = 0.45f;
-
 
     if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {
@@ -5305,6 +5309,36 @@ void CAutomobile::FixDoor(int32 index, eDoors iDoor)
     }
 }
 
+void CAutomobile::PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff)
+{
+    uint8 Status = Damage.GetDoorStatus(iDoor);
+
+    if (Status == DT_DOOR_MISSING)
+    {
+        return;
+    }
+
+    if (bSpawnStuff)
+    {
+        // the original compares the frame index with eDoors values
+        switch (index)
+        {
+            case BOOT:
+                SpawnFlyingComponent(index, CG_BOOT);
+                break;
+            case BONNET:
+                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_BONNET_FLUBBER_FLUBBER, SpawnFlyingComponent(index, CG_BONNET));
+                break;
+            default:
+                SpawnFlyingComponent(index, CG_DOOR);
+                break;
+        }
+    }
+
+    Damage.SetDoorStatus(iDoor, DT_DOOR_MISSING);
+    SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_NONE);
+}
+
 void CAutomobile::FixPanel(int32 index, ePanels iPanel)
 {
     Damage.SetPanelStatus(iPanel, DT_PANEL_INTACT);
@@ -5325,6 +5359,32 @@ void CAutomobile::FixPanel(int32 index, ePanels iPanel)
         matrix.SetTranslate(matrix.GetTranslate());
         matrix.UpdateRW();
     }
+}
+
+void CAutomobile::PopPanel(int32 index, ePanels iPanel, bool bSpawnStuff)
+{
+    uint8 Status = Damage.GetPanelStatus(iPanel);
+
+    if (Status == DT_PANEL_MISSING)
+    {
+        return;
+    }
+
+    if (bSpawnStuff)
+    {
+        // the original compares the frame index with ePanels values
+        if (index >= FRONT_BUMPER && index <= REAR_BUMPER)
+        {
+            SpawnFlyingComponent(index, CG_BUMPER);
+        }
+        else
+        {
+            SpawnFlyingComponent(index, CG_PANEL);
+        }
+    }
+
+    Damage.SetPanelStatus(iPanel, DT_PANEL_MISSING);
+    SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_NONE);
 }
 
 void CAutomobile::SetupDamageAfterLoad()
@@ -5349,6 +5409,11 @@ void CAutomobile::SetupDamageAfterLoad()
         SetPanelDamage(FRONT_LEFT_PANEL, false);
     if (m_aCarNodes[CAR_WING_RF])
         SetPanelDamage(FRONT_RIGHT_PANEL, false);
+}
+
+void CAutomobile::SetTaxiLight(bool State)
+{
+    m_nAutomobileFlags.bTaxiLight = State;
 }
 
 void CAutomobile::PlayCarHorn()
@@ -6274,6 +6339,52 @@ void CAutomobile::PlaceOnRoadProperly()
     SetPosition(ResultCoors);
 }
 
+void CAutomobile::PopBoot()
+{
+    switch (Damage.GetDoorStatus(BOOT))
+    {
+        case DT_DOOR_INTACT:
+        case DT_DOOR_BASHED:
+        {
+            Door[BOOT].m_fAngle = Door[BOOT].m_fOpenAngle;
+
+            CMatrix matrix((&m_aCarNodes[CAR_BOOT]->matrix), false);
+            CVector posn = matrix.GetTranslate();
+            float orien[3] = {0.0f, 0.0f, 0.0f};
+
+            orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
+
+            matrix.SetRotate(orien[0], orien[1], orien[2]);
+            matrix.Translate(posn);
+            matrix.UpdateRW();
+            break;
+        }
+    }
+}
+
+void CAutomobile::CloseAllDoors()
+{
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+
+    if (!IsDoorMissing(FRONT_LEFT_DOOR))
+        OpenDoor(NULL, CAR_DOOR_LF, FRONT_LEFT_DOOR, 0.0f, true);
+
+    if (pModelInfo->GetNumberOfDoors() > 1)
+    {
+        if (!IsDoorMissing(FRONT_RIGHT_DOOR))
+            OpenDoor(NULL, CAR_DOOR_RF, FRONT_RIGHT_DOOR, 0.0f, true);
+
+        if (pModelInfo->GetNumberOfDoors() > 2)
+        {
+            if (!IsDoorMissing(REAR_LEFT_DOOR))
+                OpenDoor(NULL, CAR_DOOR_LR, REAR_LEFT_DOOR, 0.0f, true);
+
+            if (!IsDoorMissing(REAR_RIGHT_DOOR))
+                OpenDoor(NULL, CAR_DOOR_RR, REAR_RIGHT_DOOR, 0.0f, true);
+        }
+    }
+}
+
 void CAutomobile::DoHoverSuspensionRatios()
 {
     if (GetMatrix().GetUp().z < 0.3f || m_nVehicleFlags.bIsDrowning)
@@ -6812,6 +6923,19 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
     }
 }
 #pragma optimize("", on)
+
+float CAutomobile::GetCarRoll()
+{
+    float fRoll = GetMatrix().GetRight().Magnitude2D();
+
+    if (GetMatrix().GetUp().z < 0.0f)
+        fRoll *= -1.0f;
+
+    fRoll = CMaths::ATan2(GetMatrix().GetRight().z, fRoll);
+    fRoll = RADTODEG(fRoll);
+
+    return fRoll;
+}
 
 float CAutomobile::FindWheelWidth(bool bRear)
 {

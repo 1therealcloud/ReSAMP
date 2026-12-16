@@ -125,6 +125,11 @@ CZone* CTheZones::FindSmallestZoneForPosition(const CVector* pPoint, bool bCheck
     return pSmallestZone;
 }
 
+CZone* CTheZones::GetNavigationZone(const uint16 Index)
+{
+    return &NavigationZoneArray[Index];
+}
+
 void CTheZones::Init()
 {
     uint16 loop;
@@ -290,6 +295,63 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
             TotalNumberOfMapZones++;
             break;
     }
+}
+
+bool CTheZones::DoesPointLieWithinZoneWithGivenName(const CVector* pPoint, uint64 FindZoneInt, eZoneType ZType)
+{
+    CZone* CurrZone;
+    uint16 FindIndex;
+
+    switch (ZType)
+    {
+        case ZONE_NAVIGATION:
+            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
+            {
+                CurrZone = GetNavigationZone(FindIndex);
+                if (CurrZone->TextLabel == FindZoneInt)
+                {
+                    if (PointLiesWithinZone(pPoint, CurrZone))
+                        return true;
+                }
+            }
+            break;
+        case ZONE_INFORMATION:
+            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
+            {
+                CurrZone = GetNavigationZone(FindIndex);
+                if (CurrZone->InfoLabel == FindZoneInt)
+                {
+                    if (PointLiesWithinZone(pPoint, CurrZone))
+                        return true;
+                }
+            }
+            break;
+    }
+
+    return false;
+}
+
+int16 CTheZones::FindZoneByLabelAndReturnIndex(char* FindLabel, eZoneType ZType)
+{
+    CZone* CurrZone;
+    uint64 FindInt = 0;
+    uint16 FindIndex;
+
+    strcpy((char*)&FindInt, FindLabel);
+
+    switch (ZType)
+    {
+        case ZONE_INFORMATION:
+            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
+            {
+                CurrZone = GetNavigationZone(FindIndex);
+                if (CurrZone->InfoLabel == FindInt)
+                    return FindIndex;
+            }
+            break;
+    }
+
+    return -1;
 }
 
 void CTheZones::Update()

@@ -737,6 +737,34 @@ void CIplStore::EnsureIplsAreInMemory(const CVector& posn)
     }
 }
 
+
+bool CIplStore::HaveIplsLoaded(const CVector& posn, int32 areaCode)
+{
+    SetIplsRequired(posn, areaCode);
+
+    for (int32 i = 1; i < MAX_IPLDEFS; i++)
+    {
+        IplDef* pIplDef = ms_pPool->GetSlot(i);
+
+        if (pIplDef && pIplDef->required)
+        {
+            if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f) && !pIplDef->loaded && !pIplDef->ignore)
+            {
+                while (i < MAX_IPLDEFS)
+                {
+                    pIplDef = ms_pPool->GetSlot(i++);
+                    if (pIplDef)
+                        pIplDef->required = false;
+                }
+                return false;
+            }
+            pIplDef->required = false;
+        }
+    }
+
+    return true;
+}
+
 void CIplStore::RemoveAllIpls()
 {
     for (int32 i = 1; i < MAX_IPLDEFS; i++)

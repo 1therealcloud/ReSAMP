@@ -103,6 +103,7 @@ class CCam
 {
 public:
     bool Using3rdPersonMouseCam();
+    void DoCamBump(float fBumpHorz, float fBumpVert);
     bool GetWeaponFirstPersonOn();
     // the camera modes
     enum
@@ -575,6 +576,7 @@ public:
     {
         return m_CameraAverageSpeed;
     }
+    void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp, uint32 TimeForInterPolation);
     void ProcessWideScreenOn();
     void ProcessVectorTrackLinear();
     void ProcessVectorTrackLinear(float t);
@@ -588,6 +590,7 @@ public:
     void SetMotionBlur(int Red, int Green, int Blue, int blur, int Type);
     bool Using1stPersonWeaponMode();
     void SetCameraDirectlyBehindForFollowPed_CamOnAString();
+    void SetZoomValueFollowPedScript(int16 ZoomVal);
     int GetFadingDirection();
     void StartTransition(int16 Mode);
     void StartTransitionWhenNotFinishedInter(int16 Mode);
@@ -675,6 +678,7 @@ public:
     {
         return m_fGaitSwayBuffer;
     }
+    void SetZoomValueCamStringScript(int16 ZoomVal);
     int GetScreenFadeStatus();
     int GetBlurType()
     {
@@ -712,6 +716,7 @@ public:
     void VectorTrackLinear(CVector* pTo, CVector* pFrom, float time, bool bSetSmoothEnds);
     void ProcessShake();
     void ProcessShake(float time);
+    void LerpFOV(float from, float to, float time, bool bSetSmoothEnds);
     void VectorMoveLinear(CVector* pTo, CVector* pFrom, float time, bool bSetSmoothEnds);
     void DontProcessObbeCinemaCamera();
     void GetScreenRect(class CRect& rect);
@@ -752,6 +757,7 @@ public:
     int32 m_VehicleTweakLastModelId;              // 0xca0
     void InitCameraVehicleTweaks();
     void ApplyVehicleCameraTweaks(class CVehicle* pVehicle);
+    void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* pPed);
     void StoreValuesDuringInterPol(CVector& TheSource, CVector& TheTarget, CVector& TheUp, float& TheFOV);
     void CalculateFrustumPlanes(bool bMirrored);
     bool TryToStartNewCamMode(int32 MovieCamMode);
@@ -859,5 +865,6 @@ extern "C" float gLastRadiusUsedInCollisionPreventionOfCamera;
 
 // Camera.cpp's globals that other units read or set
 extern bool gbFirstPersonRunThisFrame;
+extern bool gAllowScriptedFixedCameraCollision;
 extern uint8 gCurCamColVars;
 extern float gCurDistForCam;

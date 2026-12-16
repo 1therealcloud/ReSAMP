@@ -3315,6 +3315,16 @@ void CAEVehicleAudioEntity::PlayerAboutToExitVehicleAsDriver()
     }
 }
 
+void CAEVehicleAudioEntity::DisableHelicoptor()
+{
+    m_bHelicoptorDisabled = true;
+}
+
+void CAEVehicleAudioEntity::EnableHelicoptor()
+{
+    m_bHelicoptorDisabled = false;
+}
+
 void CAEVehicleAudioEntity::JustWreckedVehicle()
 {
     int16 i;

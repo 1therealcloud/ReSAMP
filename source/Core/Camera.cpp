@@ -99,7 +99,7 @@ static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK = 0;
 static uint32 gLastTime2PlayerCameraCollided = 0;
 CVector gTargetCoordsForLookingBehind;
-static const bool gAllowScriptedFixedCameraCollision = false;
+bool gAllowScriptedFixedCameraCollision = false;
 static bool bDidWeProcessAnyCinemaCam = false;
 bool CCamera::m_bUseMouse3rdPerson = false;
 float fRangePlayerRadius = 0.5f;
@@ -1047,7 +1047,6 @@ void CCam::Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float Targe
 
     if (!CamTargetEntity->GetIsTypePed())
         return;
-
 
     if (ResetStatics)
     {
@@ -2943,6 +2942,22 @@ void CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString()
     }
 }
 
+void CCamera::SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* pPed)
+{
+    if (pPed)
+    {
+        m_bLookingAtPlayer = false;
+
+        TheCamera.pTargetEntity = pPed;
+        CLEAR_REFERENCE(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+        TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = pPed;
+        REGISTER_REFERENCE(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity, &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+
+        m_bCamDirectlyInFront = true;
+        m_PedOrientForBehindOrInFront = CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
+    }
+}
+
 void CCamera::SetCamPositionForFixedMode(const CVector& CamPosToGoTo, const CVector& UpOffsets)
 {
     m_vecFixedModeSource = CamPosToGoTo;
@@ -3007,6 +3022,14 @@ void CCamera::SetRwCamera(rw::Camera* pRwCamera)
     CMBlur::MotionBlurOpen(m_pRwCamera);
 }
 
+void CCamera::SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp, uint32 TimeForInterPolation)
+{
+    m_fScriptPercentageInterToStopMoving = PercentageInterToStopMoving / 100.0f;
+    m_fScriptPercentageInterToCatchUp = PercentageInterToCatchUp / 100.0f;
+    m_fScriptTimeForInterPolation = TimeForInterPolation;
+    m_bScriptParametersSetForInterPol = true;
+}
+
 void CCamera::SetWideScreenOn()
 {
     m_WideScreenOn = true;
@@ -3016,6 +3039,19 @@ void CCamera::SetWideScreenOn()
 void CCamera::SetWideScreenOff()
 {
     m_bWantsToSwitchWidescreenOff = m_WideScreenOn == true;
+}
+
+void CCamera::SetZoomValueFollowPedScript(int16 ZoomVal)
+{
+    // an if and else ifs, where Android's has a switch
+    if (ZoomVal == SCRIPT_ZOOM_ONE)
+        m_fPedZoomValueScript = 0.25f;
+    else if (ZoomVal == SCRIPT_ZOOM_TWO)
+        m_fPedZoomValueScript = 1.5f;
+    else if (ZoomVal == SCRIPT_ZOOM_THREE)
+        m_fPedZoomValueScript = 2.9f;
+
+    m_bUseScriptZoomValuePed = true;
 }
 
 void CCamera::StartTransition(int16 Mode)
@@ -3508,6 +3544,13 @@ void CCamera::UpdateAimingCoors(const CVector& NewAimingCoors)
     m_cvecAimingTargetCoors = NewAimingCoors;
 }
 
+void CCam::DoCamBump(float fBumpHorz, float fBumpVert)
+{
+    m_fCamBumpedHorz = fBumpHorz;
+    m_fCamBumpedVert = fBumpVert;
+    m_nCamBumpedTime = CTimer::GetTimeInMilliseconds();
+}
+
 void CCamera::SetCamCollisionVarDataSet(int32 id)
 {
     if (id == gCurCamColVars)
@@ -3787,6 +3830,15 @@ void CCamera::VectorTrackLinear(CVector* pTo, CVector* pFrom, float time, bool b
     m_vectorTrackFrom = *pFrom;
     m_vectorTrackTo = *pTo;
     m_bVectorTrackSmoothEnds = bSetSmoothEnds;
+}
+
+void CCamera::LerpFOV(float from, float to, float time, bool bSetSmoothEnds)
+{
+    m_FOVLerpStartTime = CTimer::GetTimeInMilliseconds();
+    m_FOVLerpEndTime = m_FOVLerpStartTime + time;
+    m_FOVLerpStart = from;
+    m_FOVLerpEnd = to;
+    m_bFOVLerpSmoothEnds = bSetSmoothEnds;
 }
 
 void CCamera::InitialiseScriptableComponents()
@@ -11013,3 +11065,27 @@ void CCamera::ProcessObbeCinemaCameraBoat()
 
     bDidWeProcessAnyCinemaCam = true;
 }
+
+void CCamera::SetZoomValueCamStringScript(int16 ZoomVal)
+{
+    if (!Cams[0].CamTargetEntity->GetIsTypeVehicle())
+    {
+        SetZoomValueFollowPedScript(ZoomVal);
+        return;
+    }
+
+    eVehicleAppearance VehicleApperance = ((CVehicle*)Cams[0].CamTargetEntity)->GetVehicleAppearance();
+    int PositionInArray = 0;
+    GetArrPosForVehicleType(VehicleApperance, PositionInArray);
+
+    // an if chain on PC, where Android has a switch
+    if (ZoomVal == SCRIPT_ZOOM_ONE)
+        m_fCarZoomValueScript = ZOOM_ONE_DISTANCE[PositionInArray];
+    else if (ZoomVal == SCRIPT_ZOOM_TWO)
+        m_fCarZoomValueScript = ZOOM_TWO_DISTANCE[PositionInArray];
+    else if (ZoomVal == SCRIPT_ZOOM_THREE)
+        m_fCarZoomValueScript = ZOOM_THREE_DISTANCE[PositionInArray];
+
+    m_bUseScriptZoomValueCar = true;
+}
+

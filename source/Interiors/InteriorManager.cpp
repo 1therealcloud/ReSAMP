@@ -313,7 +313,6 @@ bool InteriorManager_c::Update()
         pInteriorGroup = pNextItem;
     }
 
-
     for (int32 i = 0; i < numVisible2dEffects; i++)
     {
         if (visibleEffects[i].culled)
@@ -392,3 +391,19 @@ bool InteriorManager_c::Init()
 
     return true;
 }
+
+bool InteriorManager_c::IsGroupActive(int32 groupId)
+{
+    InteriorGroup_c* pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetHead();
+
+    while (pInteriorGroup)
+    {
+        if (pInteriorGroup->m_groupType == groupId)
+            return true;
+
+        pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetNext(pInteriorGroup);
+    }
+
+    return false;
+}
+

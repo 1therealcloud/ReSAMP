@@ -22,9 +22,7 @@
 #include "../Core/zones.h"
 #include "../Effects/fxSystem.h"
 #include "../Event/EventGroup.h"
-// Ped.h and PedIntelligence.h ahead of Events.h, and PedGroup.h right after it: the original has
-// CPed::SetKindaStayInSamePlaceFlag (470070), then CPedIntelligence::GetRecordedEventForScript (470090), then
-// CPedGroupIntelligence::SetGroupSequenceTaskID (4700a0), then TaskCar.h's (4700b0)
+#include "../Peds/PedTaskRecord.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Event/Events.h"
@@ -35,8 +33,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Renderer/Streaming.h"
-// stuntjump.h after Streaming.h: the original's copies have CBoundBox's constructor (470100) after
-// CStreaming::SetMissionDoesntRequireScript (4700e0) and ahead of TaskPlayer.h's CTaskSimpleSwim::SetTargetPos (470130)
 #include "../Renderer/Shadows.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/specialfx.h"
@@ -54,20 +50,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 
-// Maths.h's DEGTORAD: its outer brackets change how cl schedules the product, and the original's conversions in this
-// file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
-// column (was `x * (PI / 180.0f)` in 2000To2099's heading)
-
-// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
-// used once with no meaning beyond it. Android's script11.cpp has 7 of their 7 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
-// Its ints left are Android's literals too: the local text buffers' sizes, the program counter's steps in
-// ReadStreamedScriptData (past each GOTO's 2-byte command and 1-byte type, 3, then its 4-byte address), a char blip's
-// scale of 3 (as script2.cpp's ADD_BLIP_FOR_* commands), the special hydraulics' four script controls, and
-// GIVE_MELEE_ATTACK_TO_CHAR's attacks: 1 none, 2-5 one bit each (0x1-0x8), 6 all four (0xf, the player's default).
-
-// From Android's source. PC's TASK_PLAY_ANIM and TASK_PLAY_ANIM_SECONDARY only collect their parameters,
-// NON_INTERRUPTABLE clears its flag first, and the sequence test is >= 0. SecuROM moved it, hence equivalent.
 void CRunningScript::PlayAnimScriptCommand(int32 CurrCommand)
 {
     char AnimName[24], AnimGroupName[16];
@@ -97,7 +79,6 @@ void CRunningScript::PlayAnimScriptCommand(int32 CurrCommand)
         break;
     }
 
-    // ScriptParams: blend delta, loop, lock x, lock y, hold the last frame, time
     const float fBlendDelta = *(float *)&ScriptParams[0];
     const int iTime = ScriptParams[5];
 
@@ -123,11 +104,8 @@ void CRunningScript::PlayAnimScriptCommand(int32 CurrCommand)
         flags |= ABA_FLAG_USER3;
     }
 
+    // no sequences
     bool bRunInSequence = false;
-    if (CTaskSequences::ms_iActiveSequence >= 0)
-    {
-        bRunInSequence = true;
-    }
 
     if (iTime > 0)
     {
@@ -142,10 +120,17 @@ void CRunningScript::PlayAnimScriptCommand(int32 CurrCommand)
 
     if (CurrCommand == COMMAND_TASK_PLAY_ANIM_SECONDARY)
     {
-        // run the anim as the ped's secondary partial anim task
-        CTask *pTaskSecond =
-            new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTask);
-        pTask = pTaskSecond;
+        // run the anim as the ped's secondary partial anim task, straight on the ped
+        CPed *pPed = iPedID != -1 ? CPools::GetPedPool().GetAt(iPedID) : NULL;
+        if (pPed == NULL)
+        {
+            delete pTask;
+            return;
+        }
+        pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTask);
+        const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
+        return;
     }
 
     GivePedScriptedTask(iPedID, pTask, CurrCommand);
@@ -167,8 +152,6 @@ void CTheScripts::AddToSwitchJumpTable(int32 NewValue, int32 NewAddress)
     NumberOfEntriesInSwitchTable++;
 }
 
-// cl puts a nop before the loop's head to align it, where the original goes straight in and leaves a stray 0xFF after its
-// ret: bytes the copy protection put back (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
 void CTheScripts::UseSwitchJumpTable(int32 *pJumpAddress)
 {
     bool bFound;
@@ -217,7 +200,6 @@ void CTheScripts::UseSwitchJumpTable(int32 *pJumpAddress)
     ReinitialiseSwitchStatementData();
 }
 
-// the loop's padding is a 2-byte lea ebx, [ebx] where cl's is 6 bytes, with junk after the ret: protection-rewritten
 void CScriptResourceManager::Initialise()
 {
     int32 loop;
@@ -257,10 +239,6 @@ void CScriptResourceManager::AddToResourceManager(int32 Index, uint32 Type, CRun
     }
 }
 
-// SecuROM moved it: the original tests found_index with push eax / mov eax, -1 / cmp esi, eax / lea ecx, [ecx] /
-// pop eax where cl has cmp esi, -1 (--equivalent takes that), and VC10 gives Steam's 475d10, so it's dual. The count
-// is tested `<= 0`, which gives the original's xor ecx, ecx / cmp ecx, edx / sbb al, al / inc al (Android's `== 0`
-// gives test / sete).
 bool CScriptResourceManager::RemoveFromResourceManager(int32 Index, uint32 Type,
                                                         CRunningScript *pScriptFreeingThisResource)
 {
@@ -299,235 +277,12 @@ bool CScriptResourceManager::RemoveFromResourceManager(int32 Index, uint32 Type,
     return FALSE;
 }
 
-bool CScriptResourceManager::HasResourceBeenRequested(int32 Index, uint32 Type)
-{
-    uint32 loop;
-
-    for (loop = 0; loop < NUM_SCRIPT_RESOURCES; loop++)
-    {
-        if (ScriptResources[loop].ResourceIndex == Index && ScriptResources[loop].ResourceType == Type)
-        {
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-// the loop's padding is three nops where cl has lea ecx, [ecx]: protection-rewritten
-void CStreamedScripts::Initialise()
-{
-    int32 i;
-
-    for (i = 0; i < NUM_STREAMED_SCRIPTS; i++)
-    {
-        ScriptStructures[i].pStreamedScriptMemory = NULL;
-        ScriptStructures[i].NumberOfUsers = 0;
-        ScriptStructures[i].IndexUsedByScriptFile = -1;
-        ScriptStructures[i].Filename[0] = '\0';
-        ScriptStructures[i].SizeInBytes = 0;
-    }
-
-    SizeOfLargestStreamedScript = 0;
-    NumberOfStreamedScripts = 0;
-}
-
-void CStreamedScripts::ReInitialise()
-{
-    int32 i;
-
-    for (i = 0; i < NUM_STREAMED_SCRIPTS; i++)
-    {
-        ScriptStructures[i].NumberOfUsers = 0;
-    }
-}
-
-// lea esi, [ecx + eax + 8] where cl has [eax + ecx + 8]: a base and index the copy protection turned round
-int32 CStreamedScripts::RegisterScript(const char *pName)
-{
-    strcpy(ScriptStructures[NumberOfStreamedScripts].Filename, pName);
-    NumberOfStreamedScripts++;
-    return NumberOfStreamedScripts - 1;
-}
-
-int32 CStreamedScripts::FindStreamedScriptQuiet(const char *pName)
-{
-    int32 i;
-
-    for (i = 0; i < NumberOfStreamedScripts; i++)
-    {
-        if (!strcasecmp(ScriptStructures[i].Filename, pName))
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int32 CStreamedScripts::FindStreamedScript(const char *pName)
-{
-    int32 i = FindStreamedScriptQuiet(pName);
-    return i;
-}
-
-// The header's words are read straight through the program counter, `*(int32 *)pc` (colour, 2026-11-13). Android's
-// CTheScripts::ReadInt32FromScript gives each read its inline's NewVar as a live range of its own (prio 32, each
-// preferring the register of the one before), so cl followed the three jumps all in eax; read directly, the jumps have
-// no live range (no colour line) and take the scratch rotation's registers, eax, ecx, then esi (the program
-// counter's), and the size edx, as the original. Measured: the first three jumps through the inline, or all four
-// through CopyUnalignedInt32, bring the ranges back; CopyUnalignedInt32 for some of them otherwise gives these bytes too.
-// SecuROM moved it (padding `lea ecx, [ecx]` and `lea esp, [esp]`), so it's recorded dual: cl 13 is equivalent and VC10
-// matches Steam's 475f50. The fourth jump (dead) reads through the inline as Android's does, same bytes; the size through
-// it takes eax for edx (2026-11-19), so libGTASA's rows for the first three jumps and the size (inline rows only) are
-// still unmet.
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
-// the direct reads of the first three jumps and the size are contradicted: libGTASA's DWARF has
-// CTheScripts::ReadInt32FromScript inlined at each of them (516, 530, 544, 564), as Android's text has it
-void CStreamedScripts::ReadStreamedScriptData()
-{
-    uint8 *pCurrentProgramCounter;
-    int16 CurrentCommand;
-    int8 CurrentInt8;
-    int16 Pad16;
-    int32 Pad32;
-    int32 JumpTo;
-    uint16 loop, loop2;
-
-    pCurrentProgramCounter = CTheScripts::ScriptSpace;
-    pCurrentProgramCounter += 3;
-    JumpTo = *(int32 *)pCurrentProgramCounter;
-    pCurrentProgramCounter += 4;
-    pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
-
-    pCurrentProgramCounter += 3;
-    JumpTo = *(int32 *)pCurrentProgramCounter;
-    pCurrentProgramCounter += 4;
-    pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
-
-    pCurrentProgramCounter += 3;
-    JumpTo = *(int32 *)pCurrentProgramCounter;
-    pCurrentProgramCounter += 4;
-    pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
-
-    pCurrentProgramCounter += 3;
-    JumpTo = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
-    pCurrentProgramCounter++;
-    SizeOfLargestStreamedScript = *(int32 *)pCurrentProgramCounter;
-    pCurrentProgramCounter += 4;
-
-    int32 num;
-    num = CTheScripts::ReadInt16FromScript(pCurrentProgramCounter);
-    Pad16 = CTheScripts::ReadInt16FromScript(pCurrentProgramCounter);
-
-    for (loop = 0; loop < NumberOfStreamedScripts; loop++)
-    {
-        char name[STREAMED_SCRIPT_NAME_LENGTH];
-        int32 index;
-
-        for (loop2 = 0; loop2 < STREAMED_SCRIPT_NAME_LENGTH; loop2++)
-        {
-            name[loop2] = CTheScripts::ReadInt8FromScript(pCurrentProgramCounter);
-        }
-
-        index = FindStreamedScript(name);
-        Pad32 = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
-        ScriptStructures[index].SizeInBytes = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
-        ScriptStructures[index].IndexUsedByScriptFile = loop;
-    }
-}
-
-int16 CStreamedScripts::GetProperIndexFromIndexUsedByScript(int16 IndexFromScriptFile)
-{
-    int16 streamed_index;
-
-    for (streamed_index = 0; streamed_index < NUM_STREAMED_SCRIPTS; streamed_index++)
-    {
-        if (ScriptStructures[streamed_index].IndexUsedByScriptFile == IndexFromScriptFile)
-        {
-            return streamed_index;
-        }
-    }
-    return -1;
-}
-
-// Equivalent, and dual: [esi + eax + 1Ch] where cl has [eax + esi + 1Ch], a base and index the copy protection turned
-// round. The new memory goes to RwStreamRead from a local, which is what puts the store after its arguments
-bool CStreamedScripts::LoadStreamedScript(rw::Stream *pStream, int32 StreamedScriptIndex)
-{
-    if (!CTheScripts::CheckStreamedScriptVersion(pStream, "UnKown"))
-    {
-        return false;
-    }
-
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's DWARF has `streamed_script_struct *pScript` (no location) and no pMemory, and an
-    // exact r15c splice of Android's `pScript = &ScriptStructures[StreamedScriptIndex]` form (pScript->SizeInBytes,
-    // pScript->pStreamedScriptMemory) gives libGTASA's bytes and DIE set, but under cl 13 it changes this function's
-    // bytes, which don't rule it out
-    uint8 *pMemory = new uint8[ScriptStructures[StreamedScriptIndex].SizeInBytes];
-    ScriptStructures[StreamedScriptIndex].pStreamedScriptMemory = pMemory;
-    pStream->read8(pMemory, ScriptStructures[StreamedScriptIndex].SizeInBytes);
-    return true;
-}
-
-// lea esi, [ecx + edx] where cl has [edx + ecx]: a base and index the copy protection turned round
-// PC has no IsMissionSave path, which Android's requests and loads the script by
-CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptIndex)
-{
-    uint8 *pStartOfStreamedScript;
-    CRunningScript *pNewOne = NULL;
-    pStartOfStreamedScript = GetPointerToStreamedScriptMemory(StreamedScriptIndex);
-
-    if (pStartOfStreamedScript)
-    {
-        pNewOne = CTheScripts::StartNewScript(pStartOfStreamedScript);
-        pNewOne->BaseAddressOfThisScript = pStartOfStreamedScript;
-        pNewOne->bIsThisAStreamedScript = TRUE;
-        SetNumUsersOfStreamedScript(StreamedScriptIndex, GetNumUsersOfStreamedScript(StreamedScriptIndex) + 1);
-        CStreaming::SetMissionDoesntRequireScript(StreamedScriptIndex);
-    }
-    return pNewOne;
-}
-
-// [ecx + esi] where cl has [esi + ecx]: a base and index the copy protection turned round
-void CStreamedScripts::RemoveStreamedScriptFromMemory(int32 StreamedScriptIndex)
-{
-    streamed_script_struct *pScript = &ScriptStructures[StreamedScriptIndex];
-
-    delete[] pScript->pStreamedScriptMemory;
-    pScript->pStreamedScriptMemory = NULL;
-}
-
-const char *CStreamedScripts::GetStreamedScriptFilename(uint16 StreamedScriptIndex)
-{
-    return ScriptStructures[StreamedScriptIndex].Filename;
-}
-
-int32 CStreamedScripts::GetStreamedScriptWithThisStartAddress(uint8 *pStartAddress)
-{
-    bool bFound = FALSE;
-    uint16 streamed_script_loop = 0;
-
-    while (!bFound && streamed_script_loop < NUM_STREAMED_SCRIPTS)
-    {
-        if (ScriptStructures[streamed_script_loop].pStreamedScriptMemory == pStartAddress)
-        {
-            bFound = TRUE;
-        }
-        else
-        {
-            streamed_script_loop++;
-        }
-    }
-    return streamed_script_loop;
-}
-
 void CTheScripts::InitialiseConnectLodObjects(uint16 ArrayIndex)
 {
     ScriptConnectLodsObjects[ArrayIndex].Object1ID = -1;
     ScriptConnectLodsObjects[ArrayIndex].Object2ID = -1;
 }
 
-// the loop's padding is a 2-byte lea ecx, [ecx] where cl's is 3 bytes, and a second ret follows: protection-rewritten
 void CTheScripts::InitialiseAllConnectLodObjects()
 {
     uint16 loop;
@@ -538,11 +293,6 @@ void CTheScripts::InitialiseAllConnectLodObjects()
     }
 }
 
-// one loop on PC, where Android looks for the pair and for a free slot in two. loop and free_index get their values
-// before the two indices are read (the original's stores come later only by scheduling): their live ranges then cross
-// the pool reads, so loop gets ebp and free_index stays in memory, where a `for (loop = 0; ...)` gives both registers
-// (colour log, scr2); Steam's VC10 copy stores loop first. Dual: the protection's bytes are [edx + edi] for cl's
-// [edi + edx] and a 2-byte lea ebx, [ebx] pad
 void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2)
 {
     int32 loop = 0;
@@ -571,8 +321,6 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
     }
 }
 
-// cmp [edx + eax], cl where cl has [eax + edx]: a base and index the copy protection turned round
-// PC tests neither object and returns nothing, where Android returns whether both exist
 void CTheScripts::ScriptConnectLodsFunction(int32 ObjectId1, int32 ObjectId2)
 {
     CObject *pObj, *pSecondObj;
@@ -587,43 +335,27 @@ void CTheScripts::ScriptConnectLodsFunction(int32 ObjectId1, int32 ObjectId2)
     CWorld::Add(pSecondObj);
 }
 
-// Android's, with PC's differences: the compare flags of 2116 to 2119, 2138, 2145, 2151, 2170 and 2199 are cleared
-// first and set when true; 2161 and 2162 leave the parameter count alone for any other command; 2111 copies the up
-// vector, 2115 reads the variable's address before the copy, 2173's sequence defaults to -1, and 2187 divides by a
-// constant variable (cl turns a division by a literal into a product)
 int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
 {
-    int16 ZoneIndex;
-    char ZoneLabel[10];
-    CPed *pPed, *pSecondPed;
+    CPed *pPed;
     CVehicle *pVehicle, *pTrailer;
     CObject *pObj;
-    CPlayerInfo *pPlayer;
     float NewX, NewY, NewZ;
     float XComponent, YComponent, ZComponent;
     bool LatestCmpFlagResult;
     CVector TempVec, vCarUp, vecTarget;
     int32 *pGlobalVar;
-    int32 *pLocalVar;
     CZone *pZone;
-    CTask *pTask;
     float FloatDamage;
-    float fRadius;
     uint8 MaxPossibleParametersForThisCommand;
     uint32 loop;
     int32 JumpAddress;
     int32 ModelIndex;
-    int32 EntryExitID;
-    CEntryExit *pEntryExit;
     uint16 GlobalVarIndex;
     CVector TempCoors;
-    char ScriptBrainName[10];
     char AnimName[24];
     CAnimBlendAssociation *pAnim;
-    char ClothesTextureName[16];
-    char ClothesModelName[16];
     float temp_float;
-    int32 FXSystemIndex, ActualIndex;
 
     switch (CurrCommand)
     {
@@ -796,16 +528,11 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
     case COMMAND_BREAK:
         return 0;
     case COMMAND_ACTIVATE_INTERIOR_PEDS:
+    {
         CollectParameters(1);
-        if (ScriptParams[0])
-        {
-            g_interiorMan.ActivatePeds(TRUE);
-        }
-        else
-        {
-            g_interiorMan.ActivatePeds(FALSE);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_VEHICLE_CAN_BE_TARGETTED:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -866,27 +593,19 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
         }
         return 0;
     case COMMAND_SET_HELI_REACHED_TARGET_DISTANCE:
+    {
         CollectParameters(2);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        pVehicle->AutoPilot.TargetReachedDist = ScriptParams[1];
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_SOUND_LEVEL_AT_COORDS:
+    {
         CollectParameters(4);
-        if (ScriptParams[0] == -1)
-        {
-            pPed = NULL;
-        }
-        else
-        {
-            pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        }
-        NewX = *(float *)&ScriptParams[1];
-        NewY = *(float *)&ScriptParams[2];
-        NewZ = *(float *)&ScriptParams[3];
-        TempVec = CVector(NewX, NewY, NewZ);
-        *(float *)&ScriptParams[0] = GetEventGlobalGroup()->GetSoundLevel(pPed, TempVec);
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_CHAR_ALLOWED_TO_DUCK:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -966,30 +685,11 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
     case COMMAND_TASK_USE_NEARBY_ENTRY_EXIT:
         return 0;
     case COMMAND_ENABLE_ENTRY_EXIT_PLAYER_GROUP_WARPING:
+    {
         CollectParameters(4);
-        // libGTASA's row 4662 has the radius read inside the call's statement (no line of its own), and PC's original
-        // stores it to fRadius's slot all the same (cl keeps the dead store; reading it straight into the call doesn't)
-        EntryExitID = CEntryExitManager::FindNearestEntryExit(
-            CVector2D(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1]),
-            fRadius = *(float *)&ScriptParams[2], -1);
-        pEntryExit = CEntryExitManager::GetEntryExit(EntryExitID);
-        if (ScriptParams[3])
-        {
-            pEntryExit->flags |= EEFLAG_WARP_GANG;
-            if (pEntryExit->pLink)
-            {
-                pEntryExit->pLink->flags |= EEFLAG_WARP_GANG;
-            }
-        }
-        else
-        {
-            pEntryExit->flags &= ~EEFLAG_WARP_GANG;
-            if (pEntryExit->pLink)
-            {
-                pEntryExit->pLink->flags &= ~EEFLAG_WARP_GANG;
-            }
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_CLOSEST_STEALABLE_OBJECT:
     {
         int16 NumOfEntities;
@@ -1068,9 +768,6 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
         return 0;
     case COMMAND_SWITCH_START:
     case COMMAND_SWITCH_CONTINUED:
-        // a script switch: SWITCH_START gives the value, the number of cases, whether there's a default and its
-        // address, then up to 7 (value, address) pairs; each SWITCH_CONTINUED up to 9 more. Once all are read, jump
-        // to the matching case's address
         if (CurrCommand == COMMAND_SWITCH_START)
         {
             CollectParameters(4);
@@ -1121,16 +818,15 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
         return 0;
     }
     case COMMAND_SET_ZONE_POPULATION_RACE:
-        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        CollectParameters(1);
-        ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
-        if (0 > ZoneIndex)
+    {
         {
-            return 0;
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
         }
-        CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex].ZonePopulationRace =
-            ScriptParams[0];
+        CollectParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_OBJECT_ONLY_DAMAGED_BY_PLAYER:
         CollectParameters(2);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
@@ -1145,24 +841,12 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_BIRDS:
         CollectParameters(8);
-#if defined(GTA_FIXES)
-        // Fix from SilentPatch (MIT, by Silent): the six coordinates are floats in the script, as every other
-        // command's, but PC converted their bits as integers (fild), so the birds were made millions of units away
-        // and never seen (no birds in "Ice Cold Killa", main.scm's only user)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
         XComponent = *(float *)&ScriptParams[3];
         YComponent = *(float *)&ScriptParams[4];
         ZComponent = *(float *)&ScriptParams[5];
-#else
-        NewX = ScriptParams[0];
-        NewY = ScriptParams[1];
-        NewZ = ScriptParams[2];
-        XComponent = ScriptParams[3];
-        YComponent = ScriptParams[4];
-        ZComponent = ScriptParams[5];
-#endif
         TempVec = CVector(NewX, NewY, NewZ);
         vecTarget = CVector(XComponent, YComponent, ZComponent);
         CBirds::CreateNumberOfBirds(TempVec, vecTarget, ScriptParams[6], ScriptParams[7], false);
@@ -1187,14 +871,20 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
         return 0;
     }
     case COMMAND_GIVE_PLAYER_CLOTHES_OUTSIDE_SHOP:
+    {
         CollectParameters(1);
-        pPlayer = &CWorld::Players[ScriptParams[0]];
-        ReadTextLabelFromScript(ClothesTextureName, SCRIPT_TEXT_LABEL16_LENGTH);
-        ReadTextLabelFromScript(ClothesModelName, SCRIPT_TEXT_LABEL16_LENGTH);
+        {
+            char Label[SCRIPT_TEXT_LABEL16_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL16_LENGTH);
+        }
+        {
+            char Label[SCRIPT_TEXT_LABEL16_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL16_LENGTH);
+        }
         CollectParameters(1);
-        pPlayer->PlayerPedData.m_pClothes->SetTextureAndModel(ClothesTextureName, ClothesModelName, ScriptParams[0]);
-        CShopping::SetPlayerHasBought(CKeyGen::GetUppercaseKey(ClothesTextureName));
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CLEAR_LOADED_SHOP:
         CShopping::RemoveLoadedShop();
         return 0;
@@ -1244,25 +934,21 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
     case COMMAND_SET_ATTRACTOR_RADIUS:
         return 0;
     case COMMAND_ATTACH_FX_SYSTEM_TO_CHAR_BONE:
+    {
         CollectParameters(3);
-        FXSystemIndex = ScriptParams[0];
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[1]);
-        ActualIndex = CTheScripts::GetActualScriptThingIndex(FXSystemIndex, SCRIPT_THING_EFFECT_SYSTEM);
-        if (ActualIndex >= 0)
-        {
-            if (CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem)
-            {
-                CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem->AttachToBone(pPed, ScriptParams[2]);
-            }
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_REGISTER_ATTRACTOR_SCRIPT_BRAIN_FOR_CODE_USE:
+    {
         CollectParameters(1);
-        ScriptParams[0] = CTheScripts::StreamedScripts.GetProperIndexFromIndexUsedByScript(ScriptParams[0]);
-        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
-        CTheScripts::ScriptsForBrains.AddNewStreamedScriptBrainForCodeUse(ScriptParams[0], ScriptBrainName,
-                                                                          CScriptsForBrains::CODE_ATTRACTOR_PED);
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_CONST_INT:
         return 0;
     case COMMAND_CONST_FLOAT:
@@ -1437,19 +1123,10 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
     return -1;
 }
 
-// ADD_STUNT_JUMP's end box only sums in the original's order (radius copied, end added) with DISPLAY_TEXT_WITH_FLOAT
-// reading its position into Android's x and y locals: valued locals the whole function counts (1 to 12 more work).
-// Android's, with PC's differences: 2044 has no line limit or aspect correction and keeps the screen coordinates as
-// they are; 2015 and 2064 swap their bounds in place (2064 with Z too, where Android uses MIN and MAX); the compare
-// flags of 2007, 2014, 2045, 2048, 2072, 2078 to 2080 and 2099 are set and cleared around the test; 2024 goes through
-// the flag; 2037 tests m_nSpecialColModel > -1; 2069 clamps each member with two ifs; 2085 is an if-else chain;
-// 2021 and 2022 default the index to -1 first and read the next parameter into a local; 2065 sets the vehicle in ifs,
-// the in-car one tested on its own (a test that only changes the code), which keeps it in edi for a test before
-// the join.
 int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
 {
     bool LatestCmpFlagResult;
-    CPed *pPed, *pSecondPed;
+    CPed *pPed;
     CVehicle *pVehicle;
     float NewX, NewY, NewZ;
     CVector TempCoors, vecDiff, TempVec;
@@ -1463,14 +1140,13 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
     CPlayerInfo *pPlayer;
     char *pString;
     char TextLabel[10];
-    char ScriptBrainName[10];
     char LongTextLabel[18];
     int32 *pGlobalVar;
     int32 *pLocalVar;
     float fraction, temp_float;
     int32 temp_int, fraction_int;
     char AnimName[24], AnimGroupName[16];
-    CTask *pTask, *pTask2;
+    CTask *pTask;
     CRGBA tempRGBA;
 
     switch (CurrCommand)
@@ -1484,12 +1160,15 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
     case COMMAND_ACTIVATE_INTERIORS:
         return 0;
     case COMMAND_REGISTER_SCRIPT_BRAIN_FOR_CODE_USE:
+    {
         CollectParameters(1);
-        ScriptParams[0] = CTheScripts::StreamedScripts.GetProperIndexFromIndexUsedByScript(ScriptParams[0]);
-        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
-        CTheScripts::ScriptsForBrains.AddNewStreamedScriptBrainForCodeUse(ScriptParams[0], ScriptBrainName,
-                                                                          CScriptsForBrains::CODE_PED);
+        {
+            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_REGISTER_OBJECT_SCRIPT_BRAIN_FOR_CODE_USE:
         return 0;
     case COMMAND_APPLY_FORCE_TO_CAR:
@@ -1530,8 +1209,6 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
     case COMMAND_ADD_TO_CAR_ROTATION_VELOCITY:
         CollectParameters(4);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        // GetTurnSpeed() where Android reads the member: the original has CPhysical::GetTurnSpeed's copy (470030)
-        // among this file's, after SetTurnSpeed's, and this is the file's one read of a turn speed (#3751)
         TempVec = pVehicle->GetTurnSpeed();
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
@@ -1539,16 +1216,9 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         XComponent /= TIMER_STEPS_PER_SECOND;
         YComponent /= TIMER_STEPS_PER_SECOND;
         ZComponent /= TIMER_STEPS_PER_SECOND;
-#if defined(GTA_FIXES)
-        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC adds the spin once a
-        // frame, and LA1FIN2 ("End of the Line") calls this every frame for 800 ms to flip the Ballas' backup van
-        // when it's shot, so the faster the frame rate, the harder it tumbles: peak 4.9 rad/s at 25 fps, 38 at 140 and
-        // 79 at 300 (14 turns of yaw). It's main.scm's only use of the command. Here the spin is added per time step,
-        // 25 fps's a frame, so the van rolls over the same at every rate; at 25 fps nothing changes
         XComponent *= CTimer::GetTimeStep() * SCRIPT_CAR_SPIN_PER_TIME_STEP;
         YComponent *= CTimer::GetTimeStep() * SCRIPT_CAR_SPIN_PER_TIME_STEP;
         ZComponent *= CTimer::GetTimeStep() * SCRIPT_CAR_SPIN_PER_TIME_STEP;
-#endif
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pVehicle->GetMatrix(), VelocityVector);
         TempVec.x += VelocityVector.x;
@@ -1567,20 +1237,9 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
-#if defined(GTA_FIXES)
-        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC scales the rotation
-        // speed it sets by the frame's time step, so the faster the frame rate, the slower the car spins: 2.0 times
-        // the asked speed at 25 fps, 1.7 at 30, 0.35 at 140, 0.15 at 300. Every use in main.scm sets it once, as a
-        // car is let go of its recorded path (DRUGS1, DRUGS4, DESERT9, FINALEC; CAT2 stops one with 0). Here it is
-        // 25 fps's at every rate
         XComponent *= SCRIPT_ONE_OFF_TIME_STEP;
         YComponent *= SCRIPT_ONE_OFF_TIME_STEP;
         ZComponent *= SCRIPT_ONE_OFF_TIME_STEP;
-#else
-        XComponent *= CTimer::GetTimeStep();
-        YComponent *= CTimer::GetTimeStep();
-        ZComponent *= CTimer::GetTimeStep();
-#endif
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pVehicle->GetMatrix(), VelocityVector);
         if (pVehicle->m_nFlags.bIsStatic)
@@ -1865,25 +1524,11 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         return 0;
     }
     case COMMAND_SET_OBJECT_COLLISION_DAMAGE_EFFECT:
+    {
         CollectParameters(2);
-        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        if (ScriptParams[1])
-        {
-            if (pObj->m_nStoredCollisionDamageEffect)
-            {
-                pObj->m_nCollisionDamageEffect = pObj->m_nStoredCollisionDamageEffect;
-                pObj->m_nStoredCollisionDamageEffect = D_EFFECT_NONE;
-            }
-        }
-        else
-        {
-            if (pObj->m_nCollisionDamageEffect)
-            {
-                pObj->m_nStoredCollisionDamageEffect = pObj->m_nCollisionDamageEffect;
-                pObj->m_nCollisionDamageEffect = D_EFFECT_NONE;
-            }
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SET_CAR_FOLLOW_CAR:
     {
         CollectParameters(3);
@@ -1891,12 +1536,15 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         return 0;
     }
     case COMMAND_PLAYER_ENTERED_QUARRY_CRANE:
-        CRopes::GetPlayerToControlQuarryCrane();
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_PLAYER_ENTERED_LAS_VEGAS_CRANE:
-        CRopes::GetPlayerToControlLasVegasCrane();
-        CWaterLevel::ScriptWaterFogToggle(false);
+    {
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SWITCH_ENTRY_EXIT:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
@@ -1914,7 +1562,6 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         {
-            // Android's locals, without its aspect correction
             float x = *(float *)&ScriptParams[0];
             float y = *(float *)&ScriptParams[1];
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtX = x;
@@ -1981,13 +1628,11 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         }
         return 0;
     case COMMAND_IS_2PLAYER_GAME_GOING_ON:
-        LatestCmpFlagResult = FALSE;
-        if (CGameLogic::IsCoopGameGoingOn())
-        {
-            LatestCmpFlagResult = TRUE;
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+    {
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     case COMMAND_GET_CAMERA_FOV:
         *(float *)&ScriptParams[0] = TheCamera.Cams[TheCamera.ActiveCam].FOV;
         StoreParameters(1);
@@ -2037,14 +1682,13 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
     case COMMAND_SET_TWO_PLAYER_CAM_MODE_NOT_BOTH_IN_CAR:
         return 0;
     case COMMAND_GET_LEVEL_DESIGN_COORDS_FOR_OBJECT:
+    {
         CollectParameters(2);
-        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        TempCoors = pObj->FindTriggerPointCoors(ScriptParams[1]);
-        ScriptParams[0] = *(int32 *)&TempCoors.x;
-        ScriptParams[1] = *(int32 *)&TempCoors.y;
-        ScriptParams[2] = *(int32 *)&TempCoors.z;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(3);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_SAVE_TEXT_LABEL_TO_DEBUG_FILE:
         ReadTextLabelFromScript(LongTextLabel, SCRIPT_TEXT_LABEL16_LENGTH);
         return 0;
@@ -2055,91 +1699,29 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
     case COMMAND_GET_CHAR_HIGHEST_PRIORITY_EVENT:
     {
         CollectParameters(1);
-        const int iPedID = ScriptParams[0];
-        pPed = CPools::GetPedPool().GetAt(iPedID);
-        const int iEventType = pPed->GetPedIntelligence()->GetRecordedEventForScript();
-        ScriptParams[0] = iEventType;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
+        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_ARE_PATHS_LOADED_FOR_CAR:
         return 0;
     case COMMAND_GET_PARKING_NODE_IN_AREA:
+    {
         CollectParameters(6);
-        MinX = *(float *)&ScriptParams[0];
-        MinY = *(float *)&ScriptParams[1];
-        MinZ = *(float *)&ScriptParams[2];
-        MaxX = *(float *)&ScriptParams[3];
-        MaxY = *(float *)&ScriptParams[4];
-        MaxZ = *(float *)&ScriptParams[5];
-        if (MinX > MaxX)
-        {
-            temp_float = MinX;
-            MinX = MaxX;
-            MaxX = temp_float;
-        }
-        if (MinY > MaxY)
-        {
-            temp_float = MinY;
-            MinY = MaxY;
-            MaxY = temp_float;
-        }
-        if (MinZ > MaxZ)
-        {
-            temp_float = MinZ;
-            MinZ = MaxZ;
-            MaxZ = temp_float;
-        }
-        TempVec = ThePaths.FindParkingNodeInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ);
-        ScriptParams[0] = *(int32 *)&TempVec.x;
-        ScriptParams[1] = *(int32 *)&TempVec.y;
-        ScriptParams[2] = *(int32 *)&TempVec.z;
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(3);
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_GET_CAR_CHAR_IS_USING:
     {
-        CVehicle *pVehicle;
         CollectParameters(1);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (pPed->m_nPedFlags.bInVehicle)
-        {
-            if (pPed->m_pMyVehicle)
-            {
-                pVehicle = pPed->m_pMyVehicle;
-            }
-            else
-            {
-                pVehicle = NULL;
-            }
-        }
-        else
-        {
-            pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
-            if (pTask == NULL)
-            {
-                pTask =
-                    pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
-            }
-            if (pTask)
-            {
-                pVehicle = ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
-            }
-            else
-            {
-                pVehicle = NULL;
-            }
-        }
-        if (pVehicle)
-        {
-            ScriptParams[0] = CPools::GetVehiclePool().GetIndex(pVehicle);
-        }
-        else
-        {
-            ScriptParams[0] = -1;
-        }
+        memset(ScriptParams, 0, sizeof(ScriptParams));
         StoreParameters(1);
-    }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE:
         PlayAnimScriptCommand(CurrCommand);
         return 0;
@@ -2191,17 +1773,11 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObj);
         return 0;
     case COMMAND_SET_CHAR_KINDA_STAY_IN_SAME_PLACE:
+    {
         CollectParameters(2);
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (ScriptParams[1])
-        {
-            pPed->SetKindaStayInSamePlaceFlag(true);
-        }
-        else
-        {
-            pPed->SetKindaStayInSamePlaceFlag(false);
-        }
+        CommandNotSupported(CurrCommand);
         return 0;
+    }
     case COMMAND_TASK_FOLLOW_PATROL_ROUTE:
     {
         CollectParameters(3);
@@ -2384,19 +1960,12 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
     case COMMAND_CLEAR_QUEUED_DIALOGUE:
         return 0;
     case COMMAND_HAS_OBJECT_BEEN_PHOTOGRAPHED:
+    {
         CollectParameters(1);
-        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        LatestCmpFlagResult = FALSE;
-        if (pObj)
-        {
-            if (pObj->m_nObjectFlags.bHasBeenPhotographed)
-            {
-                LatestCmpFlagResult = TRUE;
-                pObj->m_nObjectFlags.bHasBeenPhotographed = FALSE;
-            }
-        }
-        UpdateCompareFlag(LatestCmpFlagResult);
+        CommandNotSupported(CurrCommand);
+        UpdateCompareFlag(false);
         return 0;
+    }
     }
     return -1;
 }

@@ -201,6 +201,17 @@ public:
     {
         return m_nPhysicalFlags.bUsesCollisionRecords;
     }
+    bool GetHasCollidedWith(CEntity* pEntity) const
+    {
+        if (!GetUsesCollisionRecords())
+            return false;
+        for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+        {
+            if (m_aCollisionRecordPtrs[i] == pEntity)
+                return true;
+        }
+        return false;
+    }
     void SkipPhysics();
     void FlushCollisionRecords()
     {
@@ -250,6 +261,7 @@ public:
         return m_fTrueDistanceTravelled;
     }
     void RemoveRefsToEntity(CEntity* pEntity);
+    static void PlacePhysicalRelativeToOtherPhysical(CPhysical* pBasePhysical, CPhysical* pToBePlacedPhysical, CVector Offset);
     CEntity* AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, rw::Quat* pQuat);
     CEntity* AttachEntityToEntity(CEntity* pEnt, CVector vecPos, CVector vecTilt);
     void DettachEntityFromEntity(float height, float direction, float strength, bool bMakeSpin);

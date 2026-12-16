@@ -139,6 +139,7 @@ public:
     static eWeaponType WeaponForModel(int32 MI);
     static bool IsPickUpPickedUp(int32 PickUpNum);
     static void RemovePickUp(int32 PickUpNum);
+    static void UpdateMoneyPerDay(int32 PickUpNum, uint16 NewVal);
     static void DoPickUpEffects(CEntity* pEntity);
     static void DoMoneyEffects(CEntity* pEntity);
     static void DoMineEffects(CEntity* pEntity);
@@ -155,4 +156,5 @@ public:
     static CPickup* FindPickUpForThisObject(CObject* pObj);
     static void RemoveUnnecessaryPickups(const CVector& Centre, float Radius);
     static bool PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType);
+    static void RemoveMissionPickUps();
 };

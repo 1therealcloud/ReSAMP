@@ -48,7 +48,6 @@ CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
 C3dMarker C3dMarkers::m_aMarkerArray[MAX_NUM_3DMARKERS];
 CCheckpoint CCheckpoints::m_aCheckPtArray[MAX_NUM_CHECKPOINTS];
 
-
 bool bFudgeNow;
 bool CMirrors::d3dRestored;
 bool CMirrors::bRenderingReflection;
@@ -75,6 +74,8 @@ static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 #include "../Text/text.h"
 #include "StencilShadows.h"
 
+C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
+
 float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 uint16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
@@ -83,6 +84,75 @@ CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.4
                                       {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f, -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
 
 static uint16 MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
+
+int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
+{
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
+    {
+        if (!ms_user3dMarkers[i].bActive)
+            return i;
+    }
+    return -1;
+}
+
+void C3dMarkers::User3dMarkerDeleteAll()
+{
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
+        ms_user3dMarkers[i].bActive = false;
+}
+
+void C3dMarkers::User3dMarkersDraw()
+{
+    float fSize = 0.8f; // 0.8f, unused
+
+    bool bRenderStatesWereChanged = false;
+
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
+    {
+        if (ms_user3dMarkers[i].bActive)
+        {
+            if (!bRenderStatesWereChanged)
+            {
+                CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
+                CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
+                CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+
+                rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+
+                bRenderStatesWereChanged = true;
+            }
+
+            rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
+
+            rw::V3d pos = ms_user3dMarkers[i].pos;
+            rw::Frame* pFrame = pClump->getFrame();
+
+            pos.z += 0.25f * CMaths::Sin(DEGTORAD(m_angleDiamond));
+
+            pFrame->matrix.setIdentity();
+            pFrame->updateObjects();
+            pFrame->translate(&pos, rw::COMBINEREPLACE);
+
+            m_user3dMarkerColor.red = ms_user3dMarkers[i].r;
+            m_user3dMarkerColor.green = ms_user3dMarkers[i].g;
+            m_user3dMarkerColor.blue = ms_user3dMarkers[i].b;
+            m_user3dMarkerColor.alpha = 255;
+
+            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
+
+            pClump->render();
+        }
+    }
+
+    if (bRenderStatesWereChanged)
+    {
+        rw::SetRenderState(rw::CULLMODE, CPostEffects::ms_imf.cullMode);
+        rw::SetRenderState(rw::ZTESTENABLE, CPostEffects::ms_imf.bZTest);
+        rw::SetRenderState(rw::ZWRITEENABLE, CPostEffects::ms_imf.bZWrite);
+    }
+}
 
 rw::Atomic* C3dMarkers::User3dMarkerAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
@@ -111,6 +181,33 @@ int32 C3dMarkers::DirectionArrowFindFirstFreeSlot()
             return i;
     }
     return -1;
+}
+
+int32 C3dMarkers::User3dMarkerSet(float x, float y, float z, int32 colID)
+{
+    int32 n = User3dMarkerFindFirstFreeSlot();
+    if (n == -1)
+        return -1;
+
+    ms_user3dMarkers[n].pos.x = x;
+    ms_user3dMarkers[n].pos.y = y;
+    ms_user3dMarkers[n].pos.z = z;
+
+    ms_user3dMarkers[n].r = HudColour.GetRGBA(colID).red;
+    ms_user3dMarkers[n].g = HudColour.GetRGBA(colID).green;
+    ms_user3dMarkers[n].b = HudColour.GetRGBA(colID).blue;
+
+    ms_user3dMarkers[n].bActive = true;
+
+    return n;
+}
+
+void C3dMarkers::User3dMarkerDelete(int32 n)
+{
+    if (n < 0 || n > 4)
+        return;
+
+    ms_user3dMarkers[n].bActive = false;
 }
 
 void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, int32 r, int32 g, int32 b, int32 a, float normalX, float normalY, float normalZ)
@@ -255,6 +352,7 @@ void CSpecialFX::Init()
 {
     CBulletTraces::Init();
 
+    C3dMarkers::User3dMarkerDeleteAll();
     C3dMarkers::DirectionArrowsInit();
 
     StreakIndexList[0] = 0;
@@ -1325,6 +1423,8 @@ void C3dMarkers::Render()
     SetAmbientColours(&AmbientL);
     SetDirectionalColours(&DirectL);
 
+    User3dMarkersDraw();
+
     for (int32 i = 0; i < MAX_NUM_3DMARKERS; i++)
     {
         C3dMarker* pMarker = &m_aMarkerArray[i];
@@ -1379,6 +1479,11 @@ rw::Clump* C3dMarkers::LoadMarker(const char* name)
     pClump->setFrame(pFrame);
 
     return pClump;
+}
+
+void C3dMarkers::ForceRender(bool value)
+{
+    IgnoreRenderLimit = value;
 }
 
 void C3dMarkers::PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
@@ -1789,6 +1894,23 @@ void CCheckpoints::Init()
     }
 
     NumActiveCPts = 0;
+}
+
+void CCheckpoints::UpdatePos(uint32 nIdentifier, CVector& newPos)
+{
+    for (int32 i = 0; i < MAX_NUM_CHECKPOINTS; i++)
+    {
+        if (m_aCheckPtArray[i].m_nIdentifier == nIdentifier)
+        {
+            m_aCheckPtArray[i].m_pos.x = newPos.x;
+            m_aCheckPtArray[i].m_pos.y = newPos.y;
+            if (m_aCheckPtArray[i].m_nType == 7)
+                m_aCheckPtArray[i].m_pos.z = newPos.z + m_aCheckPtArray[i].m_multiSize;
+            else if (m_aCheckPtArray[i].m_nType != 8)
+                m_aCheckPtArray[i].m_pos.z = newPos.z;
+            return;
+        }
+    }
 }
 
 void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)

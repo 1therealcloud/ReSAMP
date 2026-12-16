@@ -105,6 +105,19 @@ add_executable(gta_sa WIN32
 	Control/pathfind.cpp
 	Control/pickups.cpp
 	Control/restart.cpp
+	Control/script.cpp
+	Control/script2.cpp
+	Control/script3.cpp
+	Control/script4.cpp
+	Control/script5.cpp
+	Control/script6.cpp
+	Control/script7.cpp
+	Control/script8.cpp
+	Control/script9.cpp
+	Control/script10.cpp
+	Control/script11.cpp
+	Control/script12.cpp
+	Control/script13.cpp
 	Control/Route.cpp
 	Control/shopping.cpp
 	Scripts/World.cpp

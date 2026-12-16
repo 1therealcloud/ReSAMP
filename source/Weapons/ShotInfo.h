@@ -32,4 +32,5 @@ public:
     static void Initialise();
     static bool AddShot(CEntity* pEntShotOwner, eWeaponType eShotType, CVector vecInitialPosition, CVector vecTargetPosition);
     static void Update();
+    static bool GetPositionOfPossibleFlame(uint8 ShotIndex, CVector& vecFlamePosition);
 };

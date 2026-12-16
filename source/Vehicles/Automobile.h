@@ -305,10 +305,14 @@ public:
         return m_fRearHeightAboveRoad;
     }
     void SetHeliOrientation(float Orientation);
+    void ClearHeliOrientation();
     void ReduceHornCounter();
+    void SetTaxiLight(bool State);
     void StopNitroEffect();
+    void CloseAllDoors();
     void ProcessSwingingDoor(int32 index, eDoors DoorID);
     void DoSoftGroundResistance(uint32& nProcContFlags);
+    void PopBoot();
     void ProcessAutoBusDoors();
     void BoostJumpControl();
     void NitrousControl(int8 nGiveBoosts);
@@ -318,7 +322,10 @@ public:
     void LoseMissingWheels(bool bSpawn);
     void SetRotorAlpha(int32 nStaticNode, int32 nMovingNode, float fSpeedRatio);
     CPhysical* RemoveBonnetInPedCollision();
+    void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);
+    void PopPanel(int32 index, ePanels iPanel, bool bSpawnStuff);
     void ScanForCrimes();
+    float GetCarRoll();
     bool IsInAir();
 };
 
