@@ -59,6 +59,11 @@ foreach(option ALSOFT_UTILS ALSOFT_EXAMPLES ALSOFT_TESTS ALSOFT_INSTALL ALSOFT_I
 	set(${option} OFF CACHE BOOL "" FORCE)
 endforeach()
 add_subdirectory(openal-soft EXCLUDE_FROM_ALL)
+# its mixer thread has to keep up in real time, hrtf especially, so optimised in debug too
+target_compile_options(OpenAL PRIVATE
+	$<$<CONFIG:Debug>:$<$<CXX_COMPILER_ID:MSVC>:/O2>>
+	$<$<CONFIG:Debug>:$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>>
+)
 
 set(LIBRW_PLATFORM ${GTA_RENDERER} CACHE STRING "" FORCE)
 set(LIBRW_GL3_GFXLIB SDL3 CACHE STRING "" FORCE)
