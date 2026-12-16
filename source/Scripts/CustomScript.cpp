@@ -245,6 +245,7 @@ CCustomScript* CCustomScripts::Launch(CCustomScript* pScript, const char* pName,
     pScript->PCPointer = pScript->Code.data() + start;
     memset(pScript->ScriptName, 0, sizeof(pScript->ScriptName));
     strncpy(pScript->ScriptName, pName, CUSTOM_SCRIPT_NAME_LENGTH);
+    pScript->FileName = pName;
 
     if (bMission)
     {

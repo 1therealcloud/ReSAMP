@@ -7,6 +7,7 @@
 #include "script.h"
 
 #include <stddef.h>
+#include <string>
 #include <vector>
 
 #define CLEO_DIRECTORY "cleo"
@@ -18,6 +19,8 @@ class CCustomScript : public CRunningScript
 {
 public:
     std::vector<uint8> Code;
+    // the whole file name, ScriptName is cut to 7
+    std::string FileName;
     // find_*_near_point's next index
     uint32 LastSearchPed;
     uint32 LastSearchVehicle;

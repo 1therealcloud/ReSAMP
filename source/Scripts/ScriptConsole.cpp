@@ -3,6 +3,7 @@
 #include "../GUI/console.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../platform/platform.h"
+#include "CustomScript.h"
 #include "Plugins/Cleo.h"
 #include "commands.h"
 #include "script.h"
@@ -379,11 +380,13 @@ static void CmdGetResult(const char* params)
 
 static void PrintThreads(CRunningScript* pList)
 {
-    CConsole::Print(" name       |   pointer   |   base ip   |     ip     |   is active");
+    CConsole::Print(" name       |   pointer   |   base ip   |     ip     |   is active   |   file");
     for (CRunningScript* pScript = pList; pScript; pScript = pScript->pNext)
     {
-        CConsole::Print(" %-8s       %p      %p     %p         %s", pScript->ScriptName, pScript, pScript->BaseAddressOfThisScript, pScript->PCPointer,
-                        pScript->bActive ? "true" : "false");
+        // a name set by 03A4 fills all 8 chars, no terminator
+        CCustomScript* pCustom = CCustomScripts::AsCustom(pScript);
+        CConsole::Print(" %-8.8s       %p      %p     %p         %-5s         %s", pScript->ScriptName, pScript, pScript->BaseAddressOfThisScript, pScript->PCPointer,
+                        pScript->bActive ? "true" : "false", pCustom ? pCustom->FileName.c_str() : "");
     }
 }
 
