@@ -615,7 +615,7 @@ static int8 CmdCreateCustomThread(CRunningScript* pScript)
         pScript->ReadParametersForNewlyStartedScript(pNew);
     else
     {
-        CConsole::Print("cleo: %s couldn't start %s", pScript->ScriptName, name);
+        CConsole::Print("! cleo: %s couldn't start %s", pScript->ScriptName, name);
         CleoSkipUnusedArgs(pScript);
     }
     return 0;
@@ -647,7 +647,7 @@ static int8 CmdCreateCustomMission(CRunningScript* pScript)
     }
     else
     {
-        CConsole::Print("cleo: %s couldn't start mission %s", pScript->ScriptName, name);
+        CConsole::Print("! cleo: %s couldn't start mission %s", pScript->ScriptName, name);
         CleoSkipUnusedArgs(pScript);
     }
     return 0;
@@ -801,7 +801,7 @@ static int8 CmdGosubIfFalse(CRunningScript* pScript)
         return 0;
     if (pScript->StackDepth >= MAX_STACK_DEPTH)
     {
-        CConsole::Print("script %.8s: gosub stack overflow, the script ends", pScript->ScriptName);
+        CConsole::Print("! script %.8s: gosub stack overflow, the script ends", pScript->ScriptName);
         pScript->PCPointer = CTheScripts::GetMainScriptAddress(0);
         return 0;
     }
@@ -1007,7 +1007,7 @@ static int8 CmdReturnFromScmFunction(CRunningScript* pScript)
     auto it = s_ScmFunctions.find(pScript);
     if (it == s_ScmFunctions.end() || it->second.empty())
     {
-        CConsole::Print("script %.8s: ret without cleo_call, the script ends", pScript->ScriptName);
+        CConsole::Print("! script %.8s: ret without cleo_call, the script ends", pScript->ScriptName);
         pScript->PCPointer = CTheScripts::GetMainScriptAddress(0);
         return 0;
     }

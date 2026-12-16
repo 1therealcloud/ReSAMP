@@ -149,7 +149,7 @@ static bool Compile(const char* line, std::vector<uint8>& code, uint16* pCommand
     uint32 command = strtoul(p, &end, 16);
     if (end - p != 4 || *end != ':')
     {
-        CConsole::Print("expected an opcode first, as 0109:");
+        CConsole::Print("! expected an opcode first, as 0109:");
         return false;
     }
     p = end + 1;
@@ -210,7 +210,7 @@ static bool Compile(const char* line, std::vector<uint8>& code, uint16* pCommand
             int32 modelIndex;
             if (!CModelInfo::GetModelInfo(token.c_str() + 1, &modelIndex))
             {
-                CConsole::Print("unknown model '%s'", token.c_str() + 1);
+                CConsole::Print("! unknown model '%s'", token.c_str() + 1);
                 return false;
             }
             Write8(code, ARGLIST_VALUE);
@@ -226,7 +226,7 @@ static bool Compile(const char* line, std::vector<uint8>& code, uint16* pCommand
         }
         else if (token.find('(') != std::string::npos || token.find('[') != std::string::npos)
         {
-            CConsole::Print("arrays aren't supported: '%s'", token.c_str());
+            CConsole::Print("! arrays aren't supported: '%s'", token.c_str());
             return false;
         }
         else
@@ -236,7 +236,7 @@ static bool Compile(const char* line, std::vector<uint8>& code, uint16* pCommand
         }
         if (++numParams > SCRIPT_CONSOLE_MAX_PARAMS)
         {
-            CConsole::Print("too many parameters");
+            CConsole::Print("! too many parameters");
             return false;
         }
     }
@@ -268,7 +268,7 @@ static void RunLine(const std::string& line)
         return;
     if ((command & COMMAND_ID_MASK) == COMMAND_TERMINATE_THIS_SCRIPT)
     {
-        CConsole::Print("the console's thread can't be ended");
+        CConsole::Print("! the console's thread can't be ended");
         return;
     }
     // past the command, should it jump on or read too far
@@ -282,7 +282,7 @@ static void RunLine(const std::string& line)
     s_script.ActivateTime = 0;
     s_script.bActive = true;
     if (!RunGuarded(RunOneCommand, &s_script))
-        CConsole::Print("opcode %04X crashed (a bad handle?)", command & COMMAND_ID_MASK);
+        CConsole::Print("! opcode %04X crashed (a bad handle?)", command & COMMAND_ID_MASK);
     s_script.BaseAddressOfThisScript = NULL;
     s_script.PCPointer = NULL;
 }
@@ -299,7 +299,7 @@ static int32* GetVariable(const char* name, int32* pIndex)
         token += '@';
     if (token.empty() || !ParseVariable(token, &type, &index))
     {
-        CConsole::Print("expected a variable, as 0 or $5");
+        CConsole::Print("! expected a variable, as 0 or $5");
         return NULL;
     }
     InitScript();
@@ -323,7 +323,7 @@ static void CmdCs(const char* params)
 {
     if (!*params)
     {
-        CConsole::Print("Command syntax: cs <filename> [params ...]");
+        CConsole::Print("! Command syntax: cs <filename> [params ...]");
         return;
     }
     if (*params == '"')
@@ -356,7 +356,7 @@ static void CmdPrintV(const char* params)
 {
     int32 index;
     if (int32* pValue = GetVariable(params, &index))
-        CConsole::Print("%d = d: %d u: %u f: %f p: %08X", index, *pValue, (uint32)*pValue, *(float*)pValue, *pValue);
+        CConsole::Print("* %d = d: %d u: %u f: %f p: %08X", index, *pValue, (uint32)*pValue, *(float*)pValue, *pValue);
 }
 
 // sampfuncs' variable holds a pointer to the text, ours the text itself (a pointer doesn't fit in 32 bits)
@@ -368,13 +368,13 @@ static void CmdPrintS(const char* params)
         char text[SCRIPT_TEXT_LABEL16_LENGTH + 1];
         memcpy(text, pValue, SCRIPT_TEXT_LABEL16_LENGTH);
         text[SCRIPT_TEXT_LABEL16_LENGTH] = 0;
-        CConsole::Print("%d = p: %08X s: %s", index, *pValue, text);
+        CConsole::Print("* %d = p: %08X s: %s", index, *pValue, text);
     }
 }
 
 static void CmdGetResult(const char* params)
 {
-    CConsole::Print("Result: %d", s_bScriptInited && s_script.CmpFlag ? 1 : 0);
+    CConsole::Print("* Result: %d", s_bScriptInited && s_script.CmpFlag ? 1 : 0);
 }
 
 static void PrintThreads(CRunningScript* pList)
@@ -391,12 +391,12 @@ static void CmdThreads(const char* params)
 {
     if (!*params || !strcmp(params, "active") || !strcmp(params, "all"))
     {
-        CConsole::Print("active:");
+        CConsole::Print("* active:");
         PrintThreads(CTheScripts::pActiveScripts);
     }
     if (!strcmp(params, "inactive") || !strcmp(params, "all"))
     {
-        CConsole::Print("inactive:");
+        CConsole::Print("* inactive:");
         PrintThreads(CTheScripts::pIdleScripts);
     }
 }
@@ -412,13 +412,13 @@ static void CmdRun(const char* params)
         p++;
     if (path.empty())
     {
-        CConsole::Print("Command syntax: run <filename> [params ...]");
+        CConsole::Print("! Command syntax: run <filename> [params ...]");
         return;
     }
     FILE* file = fopen(path.c_str(), "r");
     if (!file)
     {
-        CConsole::Print("Can't open file.");
+        CConsole::Print("! Can't open file");
         return;
     }
 
@@ -451,7 +451,7 @@ static void CmdRun(const char* params)
         }
         else
         {
-            CConsole::Print("only numbers and variables can be passed");
+            CConsole::Print("! only numbers and variables can be passed");
             break;
         }
     }

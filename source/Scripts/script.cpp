@@ -3248,7 +3248,7 @@ bool CRunningScript::Process()
         if (!RunGuarded(ProcessCommands, this))
         {
             // a bad handle most likely
-            CConsole::Print("script %.8s: opcode %04X crashed, the script ends", ScriptName, LastCommand);
+            CConsole::Print("! script %.8s: opcode %04X crashed, the script ends", ScriptName, LastCommand);
             PCPointer = CTheScripts::GetMainScriptAddress(0);
             ProcessOneCommand();
         }
@@ -3376,5 +3376,5 @@ void CRunningScript::CommandNotSupported(int32 CurrCommand)
     if (aReported[Command / 8] & (1 << (Command % 8)))
         return;
     aReported[Command / 8] |= 1 << (Command % 8);
-    CConsole::Print("script %.8s: opcode %04X is not supported", ScriptName, Command);
+    CConsole::Print("! script %.8s: opcode %04X is not supported", ScriptName, Command);
 }

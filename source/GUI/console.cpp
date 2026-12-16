@@ -663,7 +663,7 @@ static void CmdList(const char* params)
         sorted.push_back(&command);
     std::sort(sorted.begin(), sorted.end(), [](const Command* a, const Command* b) { return a->name < b->name; });
 
-    CConsole::Print("Console commands:");
+    CConsole::Print("* Console commands:");
     for (const Command* command : sorted)
     {
         if (command->bBuiltIn)
@@ -676,7 +676,7 @@ static void CmdList(const char* params)
             continue;
         if (!bHeader)
         {
-            CConsole::Print("\nCustom console commands:");
+            CConsole::Print("\n* Custom console commands:");
             bHeader = true;
         }
         PrintCommand(*command);
@@ -685,7 +685,7 @@ static void CmdList(const char* params)
 
 static void CmdChatCommands(const char* params)
 {
-    CConsole::Print("Chat commands:");
+    CConsole::Print("* Chat commands:");
     if (!pCmdWindow)
         return;
     std::vector<const char*> sorted;
@@ -706,7 +706,7 @@ static void CmdHelp(const char* params)
     if (const Command* command = FindCommand(params))
         PrintCommand(*command);
     else
-        CConsole::Print("Unknown command '%s'", params);
+        CConsole::Print("! Unknown command '%s'", params);
 }
 
 // the fps over the last second's frames, steadier than the timer's
@@ -752,14 +752,14 @@ static void CmdFps(const char* params)
 {
     bool bFps = !CConsole::GetOption(CONSOLE_FPS);
     CConsole::SetOption(CONSOLE_FPS, bFps);
-    CConsole::Print(bFps ? "fps counter enabled." : "fps counter disabled.");
+    CConsole::Print(bFps ? "* fps counter enabled" : "* fps counter disabled");
 }
 
 static void CmdDebug(const char* params)
 {
     bool bDebug = !CConsole::GetOption(CONSOLE_DEBUG);
     CConsole::SetOption(CONSOLE_DEBUG, bDebug);
-    CConsole::Print(bDebug ? "debug enabled" : "debug disabled");
+    CConsole::Print(bDebug ? "* debug enabled" : "* debug disabled");
 }
 
 #ifdef USE_AMD_FSR
@@ -767,13 +767,13 @@ static void CmdMotionDebug(const char* params)
 {
     bool bDebug = !MotionVectorsGetDebug();
     MotionVectorsSetDebug(bDebug);
-    CConsole::Print(bDebug ? "motion vectors shown" : "motion vectors hidden");
+    CConsole::Print(bDebug ? "* motion vectors shown" : "* motion vectors hidden");
 }
 #endif
 
 static void CmdGetFps(const char* params)
 {
-    CConsole::Print("fps: %d", GetFps());
+    CConsole::Print("* fps: %d", GetFps());
 }
 
 static bool IsWordChar(char c)

@@ -144,10 +144,10 @@ void CCustomScripts::Init()
     for (const std::string& name : names)
     {
         if (!Start(name.c_str(), false))
-            CConsole::Print("cleo: %s didn't load", name.c_str());
+            CConsole::Print("! cleo: %s didn't load", name.c_str());
     }
     if (!names.empty())
-        CConsole::Print("cleo: %d scripts loaded", (int)s_Scripts.size());
+        CConsole::Print("* cleo: %d scripts loaded", (int)s_Scripts.size());
 }
 
 void CCustomScripts::Shutdown()
