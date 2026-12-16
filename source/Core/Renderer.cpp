@@ -586,10 +586,14 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
     if (pEntity->GetIsTypePed() && ((CPed*)pEntity)->GetPedState() == PED_DRIVING)
         return;
 
-    ResetColours = pEntity->SetupLighting();
+    {
+        ZoneScopedN("rnr lighting");
+        ResetColours = pEntity->SetupLighting();
+    }
 
     if (pEntity->GetIsTypeVehicle())
     {
+        ZoneScopedN("rnr vehicle setup");
         CVisibilityPlugins::SetupVehicleVariables((rw::Clump*)pEntity->GetRwObject());
         CVisibilityPlugins::InitAlphaAtomicList();
         CVehicle* pVehicle = (CVehicle*)pEntity;
@@ -613,11 +617,13 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
     }
     else
     {
+        ZoneScopedN("rnr render");
         pEntity->Render();
     }
 
     if (pEntity->GetIsTypeVehicle())
     {
+        ZoneScopedN("rnr vehicle alpha");
         pEntity->m_nFlags.bImBeingRendered = true;
         CVisibilityPlugins::RenderAlphaAtomics();
         pEntity->m_nFlags.bImBeingRendered = false;

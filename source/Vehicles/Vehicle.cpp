@@ -534,13 +534,22 @@ void CVehicle::PreRender()
 {
     ZoneScopedN("CVehicle::PreRender");
     if (m_baseVehicleType != VEHICLE_TYPE_TRAIN)
+    {
+        ZoneScopedN("veh lighting from col");
         CalculateLightingFromCollision();
+    }
 
-    PreRenderDriverAndPassengers();
+    {
+        ZoneScopedN("veh prerender occupants");
+        PreRenderDriverAndPassengers();
+    }
 
     CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
     if (pBaseModel->GetNum2dEffects() != 0)
+    {
+        ZoneScopedN("veh 2dfx lights");
         ProcessLightsForEntity();
+    }
 
     m_bLightOnFR = false;
     m_bLightOnFL = false;

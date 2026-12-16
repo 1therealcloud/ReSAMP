@@ -2809,6 +2809,7 @@ void CPed::PreRender()
 
 void CPed::PreRenderAfterTest()
 {
+    ZoneScopedN("CPed::PreRenderAfterTest");
     if (GetPedIntelligence()->GetTaskSwim())
     {
         GetPedIntelligence()->GetTaskSwim()->ApplyRollAndPitch(this);

@@ -3981,7 +3981,10 @@ void CAutomobile::PreRender()
         }
     }
 
-    AddDamagedVehicleParticles();
+    {
+        ZoneScopedN("car damage particles");
+        AddDamagedVehicleParticles();
+    }
 
     switch (GetModelIndex())
     {
@@ -4149,6 +4152,7 @@ void CAutomobile::PreRender()
     // silentpatch: the rhino has working lights, its exclusion was left over from iii/vc
     if (GetModelIndex() != MODEL_RCBANDIT && !m_nVehicleFlags.bIsRCVehicle && GetVehicleAppearance() != APR_HELI)
     {
+        ZoneScopedN("car lights");
         if (GetModelIndex() == MODEL_COMBINE || GetModelIndex() == MODEL_QUAD)
             DoVehicleLights(GetMatrix(), 0);
         else
@@ -4157,6 +4161,7 @@ void CAutomobile::PreRender()
 
     if (this != FindPlayerVehicle() || !TheCamera.GetLookingForwardFirstPerson())
     {
+        ZoneScopedN("car shadow");
         if (m_nVehicleFlags.bIsRCVehicle && GetVehicleType() != VEHICLE_TYPE_CAR)
             CShadows::StoreShadowForVehicle(this, VEHICLE_SHADOW_RCBARON);
         else
@@ -4227,6 +4232,7 @@ void CAutomobile::PreRender()
 
     if (GetModelIndex() != MODEL_RHINO)
     {
+        ZoneScopedN("car doors and panels");
         ProcessSwingingDoor(CAR_DOOR_LF, FRONT_LEFT_DOOR);
         ProcessSwingingDoor(CAR_DOOR_RF, FRONT_RIGHT_DOOR);
         ProcessSwingingDoor(CAR_DOOR_LR, REAR_LEFT_DOOR);
