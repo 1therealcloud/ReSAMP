@@ -37,6 +37,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Scripts/MoonLoader/MoonLoader.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Pipes/PC_GrassRenderer.h"
@@ -212,6 +213,9 @@ void CGame::Process()
 
     CStreaming::Update();
     CPed::ProcessPendingAnimations();
+
+    // moonloader's spot: pads read, world not processed yet
+    CMoonLoader::Process();
 
     if (!CTimer::m_CodePause)
         FrontEndMenuManager.Process();

@@ -195,6 +195,11 @@ add_executable(gta_sa WIN32
 	ModLoader/ModStreaming.cpp
 	ModLoader/ModLoaderIni.cpp
 	ModLoader/ModLoaderMenu.cpp
+	Scripts/MoonLoader/LuaCore.cpp
+	Scripts/MoonLoader/LuaJson.cpp
+	Scripts/MoonLoader/LuaOpcodes.cpp
+	Scripts/MoonLoader/LuaScript.cpp
+	Scripts/MoonLoader/MoonLoader.cpp
 	Interiors/FurnitureManager.cpp
 	Interiors/Interior.cpp
 	Interiors/InteriorBedroom.cpp
@@ -419,7 +424,7 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
-target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui)
+target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui luajit)
 
 # dlls librw loads at runtime (amd fsr's), next to the exe
 get_target_property(librw_runtime_files librw LIBRW_RUNTIME_FILES)
