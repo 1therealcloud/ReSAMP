@@ -4,3 +4,4 @@
 .claude/
 CMakeUserPresets.json
 docs/todo.md
+/tools/__pycache__
