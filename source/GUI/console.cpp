@@ -222,6 +222,7 @@ static bool s_bNewLines;
 
 static std::vector<Command> s_commands;
 static CModLoaderIni::KeyList s_macros;
+static ConsoleUnknownCommandProc s_pUnknownCommandProc;
 
 static bool s_bOpen;
 static ImFont* s_pTextFont;
@@ -797,10 +798,17 @@ void CConsole::Execute(const char* text)
     const Command* command = FindCommand(name.c_str());
     if (!command)
     {
+        if (s_pUnknownCommandProc && s_pUnknownCommandProc(line.c_str()))
+            return;
         Print("Unknown command '%s'", name.c_str());
         return;
     }
     command->proc(params.c_str());
+}
+
+void CConsole::SetUnknownCommandHandler(ConsoleUnknownCommandProc proc)
+{
+    s_pUnknownCommandProc = proc;
 }
 
 // the console

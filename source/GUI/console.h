@@ -18,6 +18,8 @@ enum eConsoleOption
 
 // a command's handler, params is what follows its name and the space
 typedef void (*ConsoleCommandProc)(const char* params);
+// a line that's no command's, true if it took it
+typedef bool (*ConsoleUnknownCommandProc)(const char* line);
 
 class CConsole
 {
@@ -47,6 +49,7 @@ public:
     static void Print(const char* format, ...);
     static void AddCommand(const char* name, const char* description, ConsoleCommandProc proc);
     static void Execute(const char* text);
+    static void SetUnknownCommandHandler(ConsoleUnknownCommandProc proc);
 
     // each frame the menu's run for the console or the overlay, before Draw: whether the overlay's to be drawn again
     static bool UpdateOverlay();

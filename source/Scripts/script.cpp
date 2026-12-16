@@ -49,6 +49,7 @@
 #include "../Text/text.h"
 #include "../GUI/console.h"
 #include "../platform/platform.h"
+#include "ScriptConsole.h"
 #include "../skeleton/skeleton.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
@@ -2642,6 +2643,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
 void CTheScripts::Init()
 {
     int32 Counter, Counter2;
+    CScriptConsole::Init();
 
     for (Counter = 0; Counter < SIZE_SCRIPT_SPACE; Counter++)
     {
@@ -3297,6 +3299,7 @@ void CTheScripts::Process()
         ((int32 *)ScriptSpace)[SCRIPT_VAR_PLAYER_CHAR] = 0;
         ((int32 *)ScriptSpace)[SCRIPT_VAR_PLAYER_ACTOR] = pPlayerPed ? CPools::GetPedPool().GetIndex(pPlayerPed) : -1;
     }
+    CScriptConsole::Process();
     {
         static double TimeStepFraction;
         double Milliseconds = CTimer::GetTimeStepInSecondsNonClipped() * 1000.0 + TimeStepFraction;

@@ -350,6 +350,7 @@ add_executable(gta_sa WIN32
 	app/events.cpp
 	app/keyboard.cpp
 	platform/platform.cpp
+	Scripts/ScriptConsole.cpp
 	GUI/chatbubble.cpp
 	GUI/chatwindow.cpp
 	GUI/cmdprocs.cpp
