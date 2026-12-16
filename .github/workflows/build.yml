@@ -152,6 +152,7 @@ jobs:
       # setup-lazarus' sourceforge debs don't install here, ubuntu's own lazarus does
       - name: launcher
         run: |
+          mkdir -p tools/exgui/release/win64
           lazbuild --build-mode=Release64 --os=linux --cpu=x86_64 --ws=gtk2 tools/exgui/samp.lpi
           cp tools/exgui/release/win64/samp build/binaries/${{ matrix.out }}/RelWithDebInfo/
 
