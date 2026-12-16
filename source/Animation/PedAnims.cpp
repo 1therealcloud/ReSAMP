@@ -1,6 +1,8 @@
 #include "PedAnims.h"
 
 #include "../Core/KeyGen.h"
+#include "../Core/Pools.h"
+#include "../Core/Timer.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedSpecialActions.h"
@@ -17,6 +19,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <string>
+#include <vector>
 
 static const char s_szAnimationNames[NUM_SAMP_ANIMATIONS][36] = {"AIRPORT:THRW_BARL_THRW",
                                                                  "ATTRACTORS:STEPSIT_IN",
@@ -1956,6 +1960,63 @@ void CPed::ApplyPackedAnimation(uint32 dwPacked)
         ProcessParachuteEvent(szName);
 }
 
+// an anim whose block wasn't in yet, played when it is
+struct PendingAnimation
+{
+    CPed* pPed;
+    int32 handle;
+    int iBlock;
+    std::string library;
+    std::string name;
+    int32 flags;
+    float fDelta;
+    int iTime;
+    uint32 requested;
+};
+
+// how long one waits for its block before it's dropped
+#define PENDING_ANIMATION_TIMEOUT 5000
+
+static std::vector<PendingAnimation> s_pendingAnimations;
+
+static void PlayNamedAnim(CPed* pPed, const char* szLibrary, const char* szName, int32 flags, float fDelta, int iTime)
+{
+    CTask* pTask = new CTaskSimpleRunNamedAnim(szName, szLibrary, flags, fDelta, iTime > 0 ? iTime : -1, true, false, false, false);
+    pPed->GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+}
+
+void CPed::CancelPendingAnimation()
+{
+    for (size_t i = 0; i < s_pendingAnimations.size(); i++)
+    {
+        if (s_pendingAnimations[i].pPed == this)
+        {
+            s_pendingAnimations.erase(s_pendingAnimations.begin() + i);
+            return;
+        }
+    }
+}
+
+void CPed::ProcessPendingAnimations()
+{
+    uint32 now = CTimer::GetTimeInMilliseconds();
+    for (size_t i = 0; i < s_pendingAnimations.size();)
+    {
+        PendingAnimation& pending = s_pendingAnimations[i];
+        // gone, or the slot has another ped now
+        CPed* pPed = CPools::GetPedPool().GetAt(pending.handle);
+        bool bDrop = pPed != pending.pPed || !pPed->GetRwObject() || now - pending.requested > PENDING_ANIMATION_TIMEOUT;
+        if (!bDrop && !CAnimManager::GetAnimationBlock(pending.iBlock)->m_loaded)
+        {
+            i++;
+            continue;
+        }
+        if (!bDrop)
+            PlayNamedAnim(pPed, pending.library.c_str(), pending.name.c_str(), pending.flags, pending.fDelta, pending.iTime);
+        s_pendingAnimations.erase(s_pendingAnimations.begin() + i);
+    }
+}
+
 void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
     if (!GetRwObject() || !szLibrary || !szName)
@@ -1965,18 +2026,8 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLibrary);
     if (iBlock < 0)
         return;
-    // sa-mp only requests the block and waits up to 15ms for the streaming thread, a forced load could retry forever
-    CAnimBlock* pBlock = CAnimManager::GetAnimationBlock(iBlock);
-    if (!pBlock->m_loaded)
-    {
-        CStreaming::RequestAnimations(iBlock, STRFLAG_MISSION_REQUIRED);
-        for (int i = 0; !pBlock->m_loaded; i++)
-        {
-            if (i == 14)
-                return;
-            SDL_Delay(1);
-        }
-    }
+    // a newer one replaces what was waiting
+    CancelPendingAnimation();
 
     // same flags as COMMAND_TASK_PLAY_ANIM
     int32 flags = ABA_FLAG_ISPARTIAL;
@@ -1988,6 +2039,23 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
         flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
     if (!bFreeze)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-    CTask* pTask = new CTaskSimpleRunNamedAnim(szName, szLibrary, flags, fDelta, iTime > 0 ? iTime : -1, true, false, false, false);
-    GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+
+    // sa-mp only requests the block and waits up to 15ms for the streaming thread, then drops the anim; a forced
+    // load could retry forever, so one still out then waits for it
+    CAnimBlock* pBlock = CAnimManager::GetAnimationBlock(iBlock);
+    if (!pBlock->m_loaded)
+    {
+        CStreaming::RequestAnimations(iBlock, STRFLAG_MISSION_REQUIRED);
+        for (int i = 0; !pBlock->m_loaded; i++)
+        {
+            if (i == 14)
+            {
+                s_pendingAnimations.push_back(
+                    {this, CPools::GetPedPool().GetIndex(this), iBlock, szLibrary, szName, flags, fDelta, iTime, CTimer::GetTimeInMilliseconds()});
+                return;
+            }
+            SDL_Delay(1);
+        }
+    }
+    PlayNamedAnim(this, szLibrary, szName, flags, fDelta, iTime);
 }

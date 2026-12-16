@@ -210,6 +210,7 @@ void CGame::Process()
     CPad::UpdatePads();
 
     CStreaming::Update();
+    CPed::ProcessPendingAnimations();
 
     if (!CTimer::m_CodePause)
         FrontEndMenuManager.Process();

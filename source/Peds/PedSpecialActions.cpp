@@ -96,6 +96,7 @@ static bool IsFemale(CPed* pPed)
 // sa-mp stops a scripted state by teleporting the ped in place, which drops its anim
 static void ResetInPlace(CPed* pPed)
 {
+    pPed->CancelPendingAnimation();
     if (!pPed->m_nPedFlags.bInVehicle)
         pPed->TeleportTo(pPed->GetPosition());
 }
