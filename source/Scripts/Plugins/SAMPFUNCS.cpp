@@ -5035,9 +5035,10 @@ static int8 CmdAddTextControl(CRunningScript* pScript)
             CDXUTEditBox* pEditBox = new CDXUTEditBox(pDxut);
             AddControl(pDialog, pEditBox, id, x, y, w, h);
             pEditBox->SetText(text.c_str());
-            pEditBox->SetTextColor(0xC8000000);
-            pEditBox->SetSelectedTextColor(0xC8FFFFFF);
-            pEditBox->SetSelectedBackColor(0xC8C8C8C8);
+            pEditBox->SetTextColor(0xC8FFFFFF);
+            pEditBox->SetSelectedTextColor(0xC8000000);
+            pEditBox->SetSelectedBackColor(0xC8FFFFFF);
+            pEditBox->SetCaretColor(0xC8C8C8C8);
             break;
         }
         case 0x0B91:
@@ -5572,9 +5573,12 @@ static int8 CmdGetTextWidth(CRunningScript* pScript)
     return 0;
 }
 
+// a line's height, what d3dfont keeps
 static int32 GetFontHeight(tFont* pFont)
 {
-    return pFont->font.GetHeight() + (pFont->flags & FONT_BORDER ? 2 : 0);
+    RECT rect = {0, 0, 0, 0};
+    pFont->font.DrawTextPlain("A", -1, &rect, DT_CALCRECT | DT_NOCLIP, 0xff000000);
+    return rect.bottom - rect.top + (pFont->flags & FONT_BORDER ? 2 : 0);
 }
 
 // 0B6C=2,render %2d% = font %1d% draw_height
