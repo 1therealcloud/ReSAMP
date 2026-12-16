@@ -31,6 +31,8 @@ typedef struct
 class CIplStore
 {
 public:
+    static void RemoveIplAndIgnore(int32 index);
+    static void RemoveIplWhenFarAway(int32 index);
     static CPool<IplDef, IplDef>* ms_pPool;
 
 private:

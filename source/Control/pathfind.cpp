@@ -54,7 +54,10 @@ void CPathFind::Init()
     {
         pNodes[C] = NULL;
         pAdjacentNodes[C] = NULL;
+        pLinks[C] = NULL;
+        pAdjacentLinks[C] = NULL;
     }
+    bActiveRequestForRegions = false;
 }
 
 void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
@@ -82,17 +85,28 @@ void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
         pNodes[Region] = (CPathNode*)CMemoryMgr::Malloc(sizeof(CPathNode), 0);
     }
 
-    // only the nodes and their adjacent nodes are kept: the rest of the file is the links' data
-    pStream->seek(NumCarPathLinks * PF_FILE_CAR_PATH_LINK_SIZE);
+    if (NumCarPathLinks)
+    {
+        pLinks[Region] = (CCarPathLink*)CMemoryMgr::Malloc(NumCarPathLinks * sizeof(CCarPathLink), 0);
+        pStream->read8(pLinks[Region], NumCarPathLinks * sizeof(CCarPathLink));
+    }
+    else
+    {
+        pLinks[Region] = NULL;
+    }
 
+    // the dists and flags after the adjacent links aren't kept
     if (NumAdjNodesOnList)
     {
-        pAdjacentNodes[Region] = (CNodeAddress*)CMemoryMgr::Malloc(NumAdjNodesOnList * sizeof(CNodeAddress), 0);
-        pStream->read8(pAdjacentNodes[Region], NumAdjNodesOnList * sizeof(CNodeAddress));
+        pAdjacentNodes[Region] = (CNodeAddress*)CMemoryMgr::Malloc((NumAdjNodesOnList + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress), 0);
+        pStream->read8(pAdjacentNodes[Region], (NumAdjNodesOnList + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress));
+        pAdjacentLinks[Region] = (CLinkAddress*)CMemoryMgr::Malloc(NumAdjNodesOnList * sizeof(CLinkAddress), 0);
+        pStream->read8(pAdjacentLinks[Region], NumAdjNodesOnList * sizeof(CLinkAddress));
     }
     else
     {
         pAdjacentNodes[Region] = NULL;
+        pAdjacentLinks[Region] = NULL;
     }
 }
 
@@ -102,6 +116,12 @@ void CPathFind::UnLoadPathFindData(int32 Region)
         CMemoryMgr::Free(pNodes[Region]);
     if (pAdjacentNodes[Region])
         CMemoryMgr::Free(pAdjacentNodes[Region]);
+    if (pLinks[Region])
+        CMemoryMgr::Free(pLinks[Region]);
+    if (pAdjacentLinks[Region])
+        CMemoryMgr::Free(pAdjacentLinks[Region]);
+    pLinks[Region] = NULL;
+    pAdjacentLinks[Region] = NULL;
 
     pNodes[Region] = NULL;
     pAdjacentNodes[Region] = NULL;
@@ -347,6 +367,13 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
             gNeedExtraPaths = false;
         }
 
+        if (bActiveRequestForRegions)
+        {
+            for (RegionX = FindXRegionForCoors(RequestMinX); RegionX <= FindXRegionForCoors(RequestMaxX); RegionX++)
+                for (RegionY = FindYRegionForCoors(RequestMinY); RegionY <= FindYRegionForCoors(RequestMaxY); RegionY++)
+                    ToBeStreamed[RegionX][RegionY] = true;
+        }
+
         CVehiclePool& VehPool = CPools::GetVehiclePool();
         CVehicle* pVehicle;
         int32 i = VehPool.GetSize();
@@ -428,4 +455,173 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
             }
         }
     }
+}
+
+CNodeAddress CPathFind::FindNthNodeClosestToCoors(CVector SearchCoors, uint8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, int32 N,
+                                                  bool bWaterNode, bool bIgnoreInteriors, CNodeAddress* pNMinus1th)
+{
+    CNodeAddress NodeFound;
+
+    for (int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    {
+        if (pNodes[Region])
+        {
+            int32 StartNode = GraphType == PFGRAPH_CARS ? 0 : NumNodesCarNodes[Region];
+            int32 EndNode = GraphType == PFGRAPH_CARS ? NumNodesCarNodes[Region] : NumNodes[Region];
+            for (int32 Node = StartNode; Node < EndNode; Node++)
+                pNodes[Region][Node].AlreadyFound = false;
+        }
+    }
+
+    while (N > 0)
+    {
+        NodeFound = FindNodeClosestToCoors(SearchCoors, GraphType, CutoffDist, bIgnoreSwitchedOff, bIgnoreBetweenLevels, true, bWaterNode, bIgnoreInteriors);
+        if (pNMinus1th)
+            *pNMinus1th = NodeFound;
+        if (NodeFound.IsEmpty())
+            return NodeFound;
+        FindNodePointer(NodeFound)->AlreadyFound = true;
+        N--;
+    }
+
+    return FindNodeClosestToCoors(SearchCoors, GraphType, CutoffDist, bIgnoreSwitchedOff, bIgnoreBetweenLevels, true, bWaterNode, false);
+}
+
+float CPathFind::FindNodeOrientationForCarPlacement(CNodeAddress CarNode)
+{
+    if (CarNode.IsEmpty() || !pNodes[CarNode.GetRegion()])
+        return 0.0f;
+
+    CPathNode* pNode = FindNodePointer(CarNode);
+    if (pNode->NumberAdjNodes == 0)
+        return 0.0f;
+
+    // first link with a lane going away from this node
+    int32 NodeToUse;
+    for (NodeToUse = 0; NodeToUse < pNode->NumberAdjNodes - 1; NodeToUse++)
+    {
+        CLinkAddress AdjLink = pAdjacentLinks[CarNode.GetRegion()][pNode->IndexAdjacentNodes + NodeToUse];
+        if (pNodes[AdjLink.GetRegion()] && pLinks[AdjLink.GetRegion()])
+        {
+            CCarPathLink* pLink = &pLinks[AdjLink.GetRegion()][AdjLink.GetIndex()];
+            if (pLink->Node1Region == CarNode.GetRegion() && pLink->Node1Index == CarNode.GetIndex() ? pLink->LanesFro : pLink->LanesTo)
+                break;
+        }
+    }
+
+    CNodeAddress AdjNode = pAdjacentNodes[CarNode.GetRegion()][pNode->IndexAdjacentNodes + NodeToUse];
+    if (!pNodes[AdjNode.GetRegion()])
+        return 0.0f;
+
+    CVector Diff = FindNodePointer(AdjNode)->GetCoors() - pNode->GetCoors();
+    Diff.z = 0.0f;
+    Diff.Normalise();
+    return RADTODEG(CMaths::ATan2(-Diff.x, Diff.y));
+}
+
+CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool* pSuccess)
+{
+    if (Node.IsEmpty() || !IsRegionLoaded(Node))
+    {
+        if (pSuccess)
+            *pSuccess = false;
+        return CVector(0.0f, 0.0f, 0.0f);
+    }
+    if (pSuccess)
+        *pSuccess = true;
+
+    CPathNode* pNode = FindNodePointer(Node);
+    if (pNode->Width == 0 || pNode->NumberAdjNodes == 0)
+        return pNode->GetCoors();
+
+    CNodeAddress AdjNode = pAdjacentNodes[Node.GetRegion()][pNode->IndexAdjacentNodes];
+    if (!IsRegionLoaded(AdjNode))
+        return pNode->GetCoors();
+
+    CPathNode* pAdjNode = FindNodePointer(AdjNode);
+    CVector2D Dir(pAdjNode->GetCoors().x - pNode->GetCoors().x, pAdjNode->GetCoors().y - pNode->GetCoors().y);
+    Dir.Normalise();
+    if (Dir.x < 0.0f)
+    {
+        Dir.x = -Dir.x;
+        Dir.y = -Dir.y;
+    }
+    return pNode->GetCoors() + CVector(-Dir.y, Dir.x, 0.0f) * (PF_SCRIPT_NODE_SIDE_OFFSET + pNode->Width / PF_HALF_WIDTH_SCALE);
+}
+
+CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float* pOrientation, bool* pSuccess)
+{
+    if (CurrentNode.IsEmpty() || NewNode.IsEmpty() || !IsRegionLoaded(CurrentNode) || !IsRegionLoaded(NewNode))
+    {
+        if (pSuccess)
+            *pSuccess = false;
+        return CVector(0.0f, 0.0f, 0.0f);
+    }
+    if (pSuccess)
+        *pSuccess = true;
+
+    CPathNode* pCurrentNode = FindNodePointer(CurrentNode);
+    CPathNode* pNewNode = FindNodePointer(NewNode);
+
+    *pOrientation = RADTODEG(CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x), pNewNode->GetCoors().y - pCurrentNode->GetCoors().y));
+
+    if (pCurrentNode->Width == 0)
+        return pCurrentNode->GetCoors();
+
+    CVector Dir(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x, pNewNode->GetCoors().y - pCurrentNode->GetCoors().y, 0.0f);
+    Dir.Normalise();
+    return pCurrentNode->GetCoors() + CVector(Dir.y, -Dir.x, 0.0f) * (PF_SCRIPT_NODE_SIDE_OFFSET + pCurrentNode->Width / PF_HALF_WIDTH_SCALE);
+}
+
+CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+{
+    static int32 LookingForIndex = 0;
+    CVector Found0, FoundIndex;
+    bool bFound0 = false, bFoundIndex = false;
+    int32 Index = 0;
+
+    for (int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    {
+        if (!pNodes[Region])
+            continue;
+        for (int32 Node = 0; Node < NumNodesCarNodes[Region]; Node++)
+        {
+            CPathNode* pNode = &pNodes[Region][Node];
+            CVector Coors = pNode->GetCoors();
+            if (Coors.x > MinX && Coors.x < MaxX && Coors.y > MinY && Coors.y < MaxY && Coors.z > MinZ && Coors.z < MaxZ &&
+                pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
+            {
+                if (Index == 0)
+                {
+                    Found0 = Coors;
+                    bFound0 = true;
+                }
+                if (Index == LookingForIndex)
+                {
+                    FoundIndex = Coors;
+                    bFoundIndex = true;
+                }
+                Index++;
+            }
+        }
+    }
+
+    LookingForIndex++;
+    if (LookingForIndex >= Index)
+        LookingForIndex = 0;
+
+    if (!bFound0)
+        return CVector(0.0f, 0.0f, 0.0f);
+    return bFoundIndex ? FoundIndex : Found0;
+}
+
+void CPathFind::MakeRequestForNodesToBeLoaded(float MinX, float MaxX, float MinY, float MaxY)
+{
+    bActiveRequestForRegions = true;
+    RequestMinX = MinX;
+    RequestMaxX = MaxX;
+    RequestMinY = MinY;
+    RequestMaxY = MaxY;
+
+    UpdateStreaming(true);
 }

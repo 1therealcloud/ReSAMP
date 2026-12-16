@@ -63,11 +63,17 @@ int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
     switch (CurrCommand)
     {
     case COMMAND_SET_SWIM_SPEED:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        {
+            float fSpeed = *(float *)&ScriptParams[1];
+
+            if (pPed && pPed->GetPedIntelligence()->GetTaskSwim())
+            {
+                pPed->GetPedIntelligence()->GetTaskSwim()->SetSwimSpeed(fSpeed);
+            }
+        }
         return 0;
-    }
     case COMMAND_IS_PLAYER_CLIMBING:
         CollectParameters(1);
         pPed = CWorld::Players[ScriptParams[0]].pPed;
@@ -77,12 +83,18 @@ int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
         return 0;
     case COMMAND_IS_THIS_HELP_MESSAGE_BEING_DISPLAYED:
     {
+        char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+        char TestMessage[400];
+        ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        LatestCmpFlagResult = false;
+        char* pString = TheText.Get(Label);
+        if (CHud::HelpMessageShown() && pString)
         {
-            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
-            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+            CMessages::GxtStringCopy(TestMessage, pString, sizeof(TestMessage));
+            CMessages::InsertPlayerControlKeysInString(TestMessage);
+            LatestCmpFlagResult = CMessages::GxtStringCompare(TestMessage, CHud::m_HelpMessageToPrint, CMessages::GetGxtStringLength(TestMessage));
         }
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     }
     case COMMAND_IS_WIDESCREEN_ON_IN_OPTIONS:
@@ -239,11 +251,20 @@ int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
         CTheScripts::bDisplayNonMiniGameHelpMessages = (ScriptParams[0] != 0);
         return 0;
     case COMMAND_SET_RAILTRACK_RESISTANCE_MULT:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        {
+            float fMult = *(float *)&ScriptParams[0];
+
+            if (fMult > 0.0)
+            {
+                CVehicle::ms_fRailTrackResistance = fMult * CVehicle::ms_fRailTrackResistanceDefault;
+            }
+            else
+            {
+                CVehicle::ms_fRailTrackResistance = CVehicle::ms_fRailTrackResistanceDefault;
+            }
+        }
         return 0;
-    }
     case COMMAND_SWITCH_OBJECT_BRAINS:
     {
         CollectParameters(2);
@@ -515,13 +536,16 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         return 0;
     }
     case COMMAND_GET_CAR_MODEL_VALUE:
-    {
         CollectParameters(1);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        {
+            CVehicleModelInfo* pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(ScriptParams[0]);
+            int32 nHandlingIndex = pModelInfo->GetHandlingId();
+            tHandlingData* pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
+
+            ScriptParams[0] = pHandling->nMonetaryValue;
+        }
         StoreParameters(1);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_CREATE_CAR_GENERATOR_WITH_PLATE:
     {
         CollectParameters(12);
@@ -601,11 +625,28 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
     case COMMAND_PLAYER_PUT_ON_GOGGLES:
         return 0;
     case COMMAND_PLAYER_TAKE_OFF_GOGGLES:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pPed = CWorld::Players[ScriptParams[0]].pPed;
+
+        if (ScriptParams[1])
+        {
+            if (pPed->IsWearingGoggles())
+            {
+                if (pPed->GetPedIntelligence()->GetTaskPrimary() == NULL)
+                {
+                    pPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexUseGoggles(), false);
+                    if (pPed->GetPlayerData())
+                    {
+                        pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
+                    }
+                }
+            }
+        }
+        else
+        {
+            pPed->TakeOffGoggles();
+        }
         return 0;
-    }
     case COMMAND_ALLOW_FIXED_CAMERA_COLLISION:
         CollectParameters(1);
         gAllowScriptedFixedCameraCollision = ScriptParams[0];
@@ -621,22 +662,26 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         }
         return 0;
     case COMMAND_FORCE_BIG_MESSAGE_AND_COUNTER:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        CHud::bScriptForceDisplayWithCounters = ScriptParams[0] != 0;
         return 0;
-    }
     case COMMAND_SET_VEHICLE_CAMERA_TWEAK:
-    {
         CollectParameters(4);
-        CommandNotSupported(CurrCommand);
+        {
+            int32 nModelId = ScriptParams[0];
+
+            float fLen = *(float *)&ScriptParams[1];
+
+            float fHeight = *(float *)&ScriptParams[2];
+
+            float fPitch = *(float *)&ScriptParams[3];
+
+            TheCamera.m_VehicleTweaks[SCRIPT_VEHICLE_CAM_TWEAK].Set(nModelId, fLen, fHeight, fPitch);
+        }
         return 0;
-    }
     case COMMAND_RESET_VEHICLE_CAMERA_TWEAK:
-    {
-        CommandNotSupported(CurrCommand);
+        TheCamera.m_VehicleTweaks[SCRIPT_VEHICLE_CAM_TWEAK].Reset();
         return 0;
-    }
     case COMMAND_REPORT_MISSION_AUDIO_EVENT_AT_CHAR:
         CollectParameters(2);
         {
@@ -661,11 +706,9 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         pPed->m_nPedFlags.bIgnoreHeightDifferenceFollowingNodes = (bool)ScriptParams[1];
         return 0;
     case COMMAND_SHUT_ALL_CHARS_UP:
-    {
+        // ped speech is cut
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_SET_CHAR_GET_OUT_UPSIDE_DOWN_CAR:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -796,11 +839,9 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_SHUT_CHAR_UP_FOR_SCRIPTED_SPEECH:
-    {
+        // ped speech is cut
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_ENABLE_DISABLED_ATTACTORS_ON_OBJECT:
         CollectParameters(2);
         pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);

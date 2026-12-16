@@ -1,4 +1,5 @@
 #include "Camera.h"
+#include "../Scripts/script.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Clothes/clothes.h"
@@ -1287,7 +1288,7 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
             if (!CCamera::m_bUseMouse3rdPerson || ((CPed*)CamTargetEntity)->GetWeaponLockOnTarget() || bAttachedToEntity)
             {
                 if (bAttachedToEntity)
-                    Beta = 0.0f;
+                    Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
                 else
                     Beta = ((CPed*)CamTargetEntity)->m_fCurrentHeading - HALFPI;
 
@@ -1367,6 +1368,26 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
         else
         {
             FOV = DEFAULT_FOV;
+        }
+
+        if (bAttachedToEntity && CTheScripts::fCameraHeadingStepWhenPlayerIsAttached > 0.0f)
+        {
+            float fDiff = Beta - CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+            if (fDiff < 0.0f)
+                fDiff += TWOPI;
+            float fDiff2 = TWOPI - fDiff;
+    
+            // the script's step a frame at 25 fps, a frame being 2.0 of time step
+            float fStep = CTheScripts::fCameraHeadingStepWhenPlayerIsAttached * CTimer::GetTimeStep() * 0.5f;
+            if (fDiff < fStep || fDiff2 < fStep)
+            {
+                Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+                CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+            }
+            else if (fDiff > fDiff2)
+                Beta += fStep;
+            else
+                Beta -= fStep;
         }
 
         float fStickX;
@@ -2871,6 +2892,12 @@ void CCamera::Restore()
         REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
     }
 
+    if (pAttachedEntity)
+    {
+        CLEAN_UP_REFERENCE(pAttachedEntity, &pAttachedEntity);
+        pAttachedEntity = NULL;
+    }
+
     m_bEnable1rstPersonCamCntrlsScript = false;
     m_bAllow1rstPersonWeaponsCamera = false;
 
@@ -3537,6 +3564,94 @@ void CCamera::TakeControlNoEntity(const CVector& TargetCoors, int16 CamSwitchSty
         m_iTypeOfSwitch = CamSwitchStyle;
         m_bStartInterScript = true;
     }
+}
+
+void CCamera::TakeControlAttachToEntity(CEntity* NewTarget, CEntity* AttachEntity, CVector& vecOffset, CVector& vecLookAt, float fTilt, int16 CamSwitchStyle, int WhoIsTakingControl)
+{
+    if (WhoIsTakingControl == OBBE_CAM_CONTROL && WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL)
+        return;
+
+    WhoIsInControlOfTheCamera = WhoIsTakingControl;
+
+    if (AttachEntity == NULL)
+    {
+        if (FindPlayerVehicle())
+            AttachEntity = FindPlayerVehicle();
+        else
+            AttachEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    }
+
+    if (NewTarget)
+    {
+        CLEAR_REFERENCE(pTargetEntity);
+        pTargetEntity = NewTarget;
+        REGISTER_REFERENCE(NewTarget, &pTargetEntity);
+        m_bLookingAtVector = false;
+    }
+    else
+    {
+        m_bLookingAtVector = true;
+        m_vecAttachedCamLookAt = vecLookAt != vecOffset ? vecLookAt : CVector(0.0f, 0.0f, 0.0f);
+    }
+
+    m_vecAttachedCamOffset = vecOffset != CVector(0.0f, 0.0f, 0.0f) ? vecOffset : CVector(0.0f, 0.0f, 2.0f);
+    m_fAttachedCamAngle = fTilt;
+    CLEAR_REFERENCE(pAttachedEntity);
+    pAttachedEntity = AttachEntity;
+    REGISTER_REFERENCE(AttachEntity, &pAttachedEntity);
+    m_iModeToGoTo = CCam::MODE_ATTACHCAM;
+    m_iTypeOfSwitch = CamSwitchStyle;
+    m_bLookingAtPlayer = false;
+    m_bStartInterScript = true;
+}
+
+void CCam::Process_AttachedCam()
+{
+    // entity can be streamed out while attached, keep the last view
+    if (!TheCamera.pAttachedEntity || (!TheCamera.m_bLookingAtVector && !TheCamera.pTargetEntity))
+        return;
+
+    FOV = DEFAULT_FOV;
+    float tiltAngle = DEGTORAD(TheCamera.m_fAttachedCamAngle);
+
+    Source = Multiply3x3(TheCamera.pAttachedEntity->GetMatrix(), TheCamera.m_vecAttachedCamOffset);
+    Source += TheCamera.pAttachedEntity->GetPosition();
+
+    if (TheCamera.m_bLookingAtVector)
+    {
+        Front = Multiply3x3(TheCamera.pAttachedEntity->GetMatrix(), TheCamera.m_vecAttachedCamLookAt);
+        Front += TheCamera.pAttachedEntity->GetPosition();
+        Front -= Source;
+    }
+    else
+        Front = TheCamera.pTargetEntity->GetPosition() - Source;
+
+    Front.Normalise();
+
+    CVector TempUp(0.0f, 0.0f, 1.0f);
+    CVector TempRight = CrossProduct(Front, TempUp);
+    TempRight.Normalise();
+    TempUp = CrossProduct(TempRight, Front);
+    TempUp.Normalise();
+
+    float fCamWaterLevel = 0.0f;
+    if (CWaterLevel::GetWaterLevel(Source.x, Source.y, Source.z, &fCamWaterLevel, true, NULL) && Source.z < fCamWaterLevel - 0.3f)
+    {
+        float fWaterColourMag = CMaths::Sqrt(CTimeCycle::GetWaterRed() * CTimeCycle::GetWaterRed() + CTimeCycle::GetWaterGreen() * CTimeCycle::GetWaterGreen() +
+                                             CTimeCycle::GetWaterBlue() * CTimeCycle::GetWaterBlue());
+        if (fWaterColourMag > BOAT_UNDERWATER_CAM_COLORMAG_LIMIT)
+        {
+            fWaterColourMag = BOAT_UNDERWATER_CAM_COLORMAG_LIMIT / fWaterColourMag;
+            TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed() * fWaterColourMag, CTimeCycle::GetWaterGreen() * fWaterColourMag,
+                                    CTimeCycle::GetWaterBlue() * fWaterColourMag, BOAT_UNDERWATER_CAM_BLUR, 2);
+        }
+        else
+            TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed(), CTimeCycle::GetWaterGreen(), CTimeCycle::GetWaterBlue(), BOAT_UNDERWATER_CAM_BLUR, 2);
+    }
+
+    Up = TempUp * CMaths::Cos(tiltAngle) + TempRight * CMaths::Sin(tiltAngle);
+
+    CWorld::pIgnoreEntity = NULL;
 }
 
 void CCamera::UpdateAimingCoors(const CVector& NewAimingCoors)
@@ -6916,6 +7031,9 @@ void CCam::Process()
         case MODE_DW_PLANECAM3:
             Process_DW_PlaneCam3(false);
             break;
+        case MODE_ATTACHCAM:
+            Process_AttachedCam();
+            break;
         default:
             Source = CVector(0.0f, 0.0f, 0.0f);
             Front = CVector(0.0f, 1.0f, 0.0f);
@@ -7445,6 +7563,26 @@ void CCam::Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientat
                 }
             }
         }
+    }
+
+    if (CTheScripts::fCameraHeadingStepWhenPlayerIsAttached > 0.0f)
+    {
+        float fDiff = Beta - CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+        if (fDiff < 0.0f)
+            fDiff += TWOPI;
+        float fDiff2 = TWOPI - fDiff;
+
+        // the script's step a frame at 25 fps, a frame being 2.0 of time step
+        float fStep = CTheScripts::fCameraHeadingStepWhenPlayerIsAttached * CTimer::GetTimeStep() * 0.5f;
+        if (fDiff < fStep || fDiff2 < fStep)
+        {
+            Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+            CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+        }
+        else if (fDiff > fDiff2)
+            Beta += fStep;
+        else
+            Beta -= fStep;
     }
 
     vecTargetCoords = ThisCamsTarget;
@@ -11089,3 +11227,20 @@ void CCamera::SetZoomValueCamStringScript(int16 ZoomVal)
     m_bUseScriptZoomValueCar = true;
 }
 
+
+void CCamera::AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake)
+{
+    m_DegreeHandShake = degreeOfShake;
+    m_CurShakeCam = shakeCamId;
+    m_shakeStartTime = CTimer::GetTimeInMilliseconds();
+    m_shakeEndTime = m_shakeStartTime + durationMs;
+}
+
+void CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString()
+{
+    m_bCamDirectlyInFront = true;
+
+    CPlayerPed* ThePlayer = FindPlayerPed();
+    if (ThePlayer)
+        m_PedOrientForBehindOrInFront = CGeneral::GetATanOfXY(ThePlayer->GetMatrix().GetForward().x, ThePlayer->GetMatrix().GetForward().y);
+}

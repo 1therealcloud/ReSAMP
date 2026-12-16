@@ -1106,3 +1106,98 @@ void CTrain::ReleaseMissionTrains()
     }
 }
 
+
+CTrain* CTrain::FindCarriage(CTrain* pEngine, uint8 CarriageNumber)
+{
+    uint8 CurrentCarriageNumber = 0;
+    CTrain* pTrain = pEngine;
+
+    while (CurrentCarriageNumber < CarriageNumber)
+    {
+        pTrain = pTrain->pLinkedToBackward;
+        if (pTrain == NULL)
+            return NULL;
+        CurrentCarriageNumber++;
+    }
+    return pTrain;
+}
+
+CTrain* CTrain::FindCaboose(CTrain* pEngine)
+{
+    CTrain* pTrain = pEngine;
+
+    while (pTrain->pLinkedToBackward)
+        pTrain = pTrain->pLinkedToBackward;
+    return pTrain;
+}
+
+void CTrain::ReleaseOneMissionTrain(CTrain* pEngine)
+{
+    while (pEngine)
+    {
+        pEngine->m_nTrainFlags.bMissionTrain = false;
+        pEngine = pEngine->pLinkedToBackward;
+    }
+}
+
+void CTrain::RemoveMissionTrains()
+{
+    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+    int32 i = VehiclePool.GetSize();
+
+    while (i--)
+    {
+        CVehicle* pVeh = VehiclePool.GetSlot(i);
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN && pVeh != FindPlayerVehicle())
+        {
+            if (((CTrain*)pVeh)->m_nTrainFlags.bMissionTrain)
+            {
+                CWorld::Remove(pVeh);
+                delete pVeh;
+            }
+        }
+    }
+}
+
+void CTrain::RemoveAllTrains()
+{
+    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+    int32 i = VehiclePool.GetSize();
+
+    while (i--)
+    {
+        CVehicle* pVeh = VehiclePool.GetSlot(i);
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        {
+            bool bPartOfPlayerTrain = false;
+            CTrain* pTrain;
+            for (pTrain = (CTrain*)pVeh; pTrain; pTrain = pTrain->pLinkedToForward)
+            {
+                if (pTrain == FindPlayerVehicle())
+                    bPartOfPlayerTrain = true;
+            }
+            for (pTrain = (CTrain*)pVeh; pTrain; pTrain = pTrain->pLinkedToBackward)
+            {
+                if (pTrain == FindPlayerVehicle())
+                    bPartOfPlayerTrain = true;
+            }
+            if (!bPartOfPlayerTrain)
+            {
+                CWorld::Remove(pVeh);
+                delete pVeh;
+            }
+        }
+    }
+}
+
+void CTrain::SetTrainSpeed(CTrain* pTrain, float NewSpeed)
+{
+    pTrain->LinearSpeed = NewSpeed / 50.0f;
+    if (!pTrain->m_nTrainFlags.bDirection)
+        pTrain->LinearSpeed = -pTrain->LinearSpeed;
+}
+
+void CTrain::SetTrainCruiseSpeed(CTrain* pTrain, float NewSpeed)
+{
+    pTrain->AutoPilot.CruiseSpeed = NewSpeed;
+}

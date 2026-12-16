@@ -40,6 +40,8 @@ rw::Object* GetCurrentAtomicObjectCB(rw::Object* pObject, void* data);
 class CAutomobile : public CVehicle
 {
 public:
+    float GetCarPitch();
+    float GetMovingCollisionOffset();
     struct CAutomobileFlags
     {
         uint8 bTaxiLight : 1;

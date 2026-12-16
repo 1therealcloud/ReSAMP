@@ -191,6 +191,11 @@ private:
     int32 m_vehicleType;
 
 public:
+    static void SetComponentsToUse(int8 comp1, int8 comp2)
+    {
+        ms_compsToUse[0] = comp1;
+        ms_compsToUse[1] = comp2;
+    }
     float m_wheelScale;
     float m_wheelScaleRear;
 

@@ -10,6 +10,7 @@
 #include "../Core/World.h"
 #include "../Core/user.h"
 #include "../Core/zones.h"
+#include "../Control/pathfind.h"
 #include "../FrontEnd/Radar.h"
 #include "../Maths/Maths.h"
 #include "../Objects/Object.h"
@@ -70,25 +71,19 @@ int8 CRunningScript::ProcessCommands300To399(int32 CurrCommand)
     }
     case COMMAND_DISPLAY_ONSCREEN_TIMER:
     {
-        GetIndexOfGlobalVariable();
+        uint16 VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        CUserDisplay::OnscnTimer.AddClock(VarIndex, NULL, ScriptParams[0] != 0);
         return 0;
     }
     case COMMAND_CLEAR_ONSCREEN_TIMER:
-    {
-        GetIndexOfGlobalVariable();
-        CommandNotSupported(CurrCommand);
+        CUserDisplay::OnscnTimer.ClearClock(GetIndexOfGlobalVariable());
         return 0;
-    }
     case COMMAND_DISPLAY_ONSCREEN_COUNTER:
         break;
     case COMMAND_CLEAR_ONSCREEN_COUNTER:
-    {
-        GetIndexOfGlobalVariable();
-        CommandNotSupported(CurrCommand);
+        CUserDisplay::OnscnTimer.ClearCounter(GetIndexOfGlobalVariable());
         return 0;
-    }
     case COMMAND_IS_CHAR_IN_ZONE:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -482,6 +477,13 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
     uint32 loop;
     uint32 CurrentTime;
     int32 WeaponSlot;
+    float MaxX;
+    float MaxY;
+    float MaxZ;
+    float MinX;
+    float MinY;
+    float MinZ;
+    float temp_float;
 
     switch (CurrCommand)
     {
@@ -592,7 +594,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         pObj->Teleport(CVector(NewX, NewY, NewZ), false);
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObj);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObj);
         return 0;
     case COMMAND_GET_GAME_TIMER:
         CurrentTime = CTimer::GetTimeInMilliseconds();
@@ -629,7 +631,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
     case COMMAND_MARK_OBJECT_AS_NO_LONGER_NEEDED:
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        CTheScripts::CleanUpThisObject(pObj);
+        CObject::CleanUpThisObject(pObj);
         if (IsThisAMissionScript)
             CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
         return 0;
@@ -642,13 +644,31 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
         CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
         return 0;
     case COMMAND_CREATE_CHAR_AS_PASSENGER:
-    {
         CollectParameters(4);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        GetCorrectPedModelIndexForEmergencyServiceType(ScriptParams[1], &ScriptParams[2]);
+        // no cop or emergency peds: every type is a civilian one
+        pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
+        pPed->SetCharCreatedBy(MISSION_CHAR);
+        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
+        if (pVehicle->m_nVehicleFlags.bIsBus)
+            pPed->m_nPedFlags.bRenderPedInCar = false;
+        {
+            int iTargetDoor = 0;
+            const int iSeat = ScriptParams[3];
+
+            if (iSeat >= 0)
+                iTargetDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, iSeat);
+            CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iTargetDoor, NULL);
+            task.SetIsWarpingPedIntoCar();
+            task.ProcessPed(pPed);
+        }
+        CWorld::Add(pPed);
+        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
         StoreParameters(1);
-        CommandNotSupported(CurrCommand);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
         return 0;
-    }
     case COMMAND_PRINT_WITH_NUMBER_BIG:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);

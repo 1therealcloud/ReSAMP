@@ -10,6 +10,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
+#include "../Control/pathfind.h"
 #include "../Core/World.h"
 #include "../Control/gamelogic.h"
 #include "../Renderer/Streaming.h"
@@ -617,6 +618,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     CPed *pPed;
     CVehicle *pVehicle;
     CVehicle *pSecondVehicle;
+    CTask *pTask;
 
     CObject *pObj, *pSecondObj;
 
@@ -658,23 +660,48 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_SET_SEQUENCE_TO_REPEAT:
     {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        const int iSequenceTaskID = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_SEQUENCE_TASK);
+        const int iRepeatMode = ScriptParams[1];
+        if (iSequenceTaskID >= 0 && iSequenceTaskID < CTaskSequences::MAX_NUM_SEQUENCE_TASKS)
+            CTaskSequences::ms_taskSequence[iSequenceTaskID].SetRepeatMode(iRepeatMode);
         return 0;
     }
     case COMMAND_GET_SEQUENCE_PROGRESS:
     {
         CollectParameters(1);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        const int iPedID = ScriptParams[0];
+        pPed = CPools::GetPedPool().GetAt(iPedID);
+        int iProgress = -1;
+        const CTask* pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+        if (CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK) != CPedScriptedTaskRecordData::EVENT_STAGE &&
+            pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
+            iProgress = ((const CTaskComplexUseSequence*)pTask)->GetProgress1();
+        ScriptParams[0] = iProgress;
         StoreParameters(1);
-        CommandNotSupported(CurrCommand);
         return 0;
     }
     case COMMAND_CLEAR_LOOK_AT:
     {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
-        return 0;
+        const int iPedID = ScriptParams[0];
+
+        if (-1 != iPedID)
+        {
+            pPed = CPools::GetPedPool().GetAt(iPedID);
+
+            if (g_ikChainMan.IsLooking(pPed))
+            {
+                g_ikChainMan.AbortLookAt(pPed, 500);
+            }
+        }
+        else
+        {
+            pTask = new CTaskSimpleClearLookAt;
+
+            GivePedScriptedTask(-1, pTask, CurrCommand);
+        }
     }
+        return 0;
     case COMMAND_SET_FOLLOW_NODE_THRESHOLD_DISTANCE:
     {
         CollectParameters(2);
@@ -830,9 +857,38 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_TASK_LOOK_AT_OBJECT:
     {
         CollectParameters(3);
-        CommandNotSupported(CurrCommand);
-        return 0;
+        const int iPedID = ScriptParams[0];
+        const int iObjectID = ScriptParams[1];
+        int iLookTime = ScriptParams[2];
+
+        // -1: the default 20 seconds, -2: for good
+        if (iLookTime == SCRIPT_TIME_DEFAULT)
+        {
+            iLookTime = SCRIPT_LOOK_AT_TIME;
+        }
+        else if (iLookTime == SCRIPT_TIME_FOREVER)
+        {
+            iLookTime = SCRIPT_LOOK_AT_FOREVER;
+        }
+
+        pObj = CPools::GetObjectPool().GetAt(iObjectID);
+
+        if (-1 != iPedID)
+        {
+            pPed = CPools::GetPedPool().GetAt(iPedID);
+            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_OBJECT", pPed, pObj, iLookTime, -1, NULL, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
+        }
+        else
+        {
+            rw::V3d offset = {0.0f, 0.0f, 0.0f};
+            pTask = new CTaskSimpleTriggerLookAt(pObj, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
+                                                 LOOK_AT_DEFAULT_PRIORITY);
+
+            GivePedScriptedTask(-1, pTask, CurrCommand);
+        }
     }
+        return 0;
     case COMMAND_LIMIT_ANGLE:
         CollectParameters(1);
 
@@ -938,15 +994,44 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_TASK_AIM_GUN_AT_COORD:
     {
         CollectParameters(5);
-        CommandNotSupported(CurrCommand);
-        return 0;
+        const int iPedID = ScriptParams[0];
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+
+        CVector vecAimTarget(NewX, NewY, NewZ);
+        pTask = new CTaskSimpleGunControl(NULL, &vecAimTarget, NULL, FTASK_AIM, 500, ScriptParams[4]);
+
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
     }
+        return 0;
     case COMMAND_TASK_SHOOT_AT_COORD:
     {
         CollectParameters(5);
-        CommandNotSupported(CurrCommand);
-        return 0;
+        const int iPedID = ScriptParams[0];
+
+        TempCoors.x = *(float *)&ScriptParams[1];
+        TempCoors.y = *(float *)&ScriptParams[2];
+        TempCoors.z = *(float *)&ScriptParams[3];
+
+        pTask = NULL;
+
+        if (-1 != iPedID)
+        {
+            pPed = CPools::GetPedPool().GetAt(iPedID);
+            if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsThrowWeapon())
+            {
+                pTask = new CTaskSimpleThrowControl(NULL, &TempCoors);
+            }
+        }
+
+        if (!pTask)
+        {
+            pTask = new CTaskSimpleGunControl(NULL, &TempCoors, NULL, FTASK_FIRE_RANDOM_BURSTS, 5, ScriptParams[4]);
+        }
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
     }
+        return 0;
     case COMMAND_CREATE_FX_SYSTEM_ON_CHAR:
     {
         char FXName[32];
@@ -1315,11 +1400,17 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         return 0;
     }
     case COMMAND_TASK_DIVE_AND_GET_UP:
-    {
         CollectParameters(4);
-        CommandNotSupported(CurrCommand);
+        {
+            const int iPedID = ScriptParams[0];
+            NewX = *(float *)&ScriptParams[1];
+            NewY = *(float *)&ScriptParams[2];
+            CVector vecDive(NewX, NewY, 0.0f);
+            vecDive.Normalise();
+            pTask = new CTaskComplexEvasiveDiveAndGetUp(NULL, ScriptParams[3], vecDive, true);
+            GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        }
         return 0;
-    }
     case COMMAND_CUSTOM_PLATE_FOR_NEXT_CAR:
     {
         char CustomPlateString[9];
@@ -1358,11 +1449,11 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_CREATE_PED_GENERATOR_AT_ATTRACTOR:
         return 0;
     case COMMAND_TASK_SHUFFLE_TO_NEXT_CAR_SEAT:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
+        pTask = new CTaskComplexShuffleSeats(pVehicle);
+        GivePedScriptedTask(ScriptParams[0], pTask, CurrCommand);
         return 0;
-    }
     case COMMAND_TASK_CHAT_WITH_CHAR:
     {
         CollectParameters(4);
@@ -1372,41 +1463,111 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
     case COMMAND_GET_CHAR_AT_SCRIPTED_ATTRACTOR:
         return 0;
     case COMMAND_ATTACH_CAMERA_TO_VEHICLE:
-    {
         CollectParameters(9);
-        CommandNotSupported(CurrCommand);
+        {
+            const int iVehicleID = ScriptParams[0];
+            CVector Offset;
+            CVector LookAt;
+            float Tilt;
+            int16 iSwitchMode = ScriptParams[8];
+
+            Offset = CVector(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3]);
+            LookAt = CVector(*(float *)&ScriptParams[4], *(float *)&ScriptParams[5], *(float *)&ScriptParams[6]);
+            Tilt = *(float *)&ScriptParams[7];
+
+            TheCamera.TakeControlAttachToEntity(NULL, CPools::GetVehiclePool().GetAt(iVehicleID), Offset, LookAt, Tilt,
+                                                iSwitchMode, 1);
+        }
         return 0;
-    }
     case COMMAND_ATTACH_CAMERA_TO_VEHICLE_LOOK_AT_VEHICLE:
-    {
         CollectParameters(7);
-        CommandNotSupported(CurrCommand);
+        {
+            const int iVehicleID = ScriptParams[0];
+            const int iVehicleID2 = ScriptParams[4];
+            CVector Offset;
+            CVector LookAt;
+            float Tilt;
+            int16 iSwitchMode = ScriptParams[6];
+
+            Offset = CVector(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3]);
+            Tilt = *(float *)&ScriptParams[5];
+
+            pVehicle = CPools::GetVehiclePool().GetAt(iVehicleID);
+            TheCamera.TakeControlAttachToEntity(CPools::GetVehiclePool().GetAt(iVehicleID2), pVehicle, Offset, LookAt,
+                                                Tilt, iSwitchMode, 1);
+        }
         return 0;
-    }
     case COMMAND_ATTACH_CAMERA_TO_VEHICLE_LOOK_AT_CHAR:
-    {
         CollectParameters(7);
-        CommandNotSupported(CurrCommand);
+        {
+            const int iVehicleID = ScriptParams[0];
+            const int iCharID = ScriptParams[4];
+            CVector Offset;
+            CVector LookAt;
+            float Tilt;
+            int16 iSwitchMode = ScriptParams[6];
+
+            Offset = CVector(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3]);
+            Tilt = *(float *)&ScriptParams[5];
+
+            pVehicle = CPools::GetVehiclePool().GetAt(iVehicleID);
+            TheCamera.TakeControlAttachToEntity(CPools::GetPedPool().GetAt(iCharID), pVehicle, Offset, LookAt, Tilt,
+                                                iSwitchMode, 1);
+        }
         return 0;
-    }
     case COMMAND_ATTACH_CAMERA_TO_CHAR:
-    {
         CollectParameters(9);
-        CommandNotSupported(CurrCommand);
+        {
+            const int iCharID = ScriptParams[0];
+            CVector Offset;
+            CVector LookAt;
+            float Tilt;
+            int16 iSwitchMode = ScriptParams[8];
+
+            Offset = CVector(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3]);
+            LookAt = CVector(*(float *)&ScriptParams[4], *(float *)&ScriptParams[5], *(float *)&ScriptParams[6]);
+            Tilt = *(float *)&ScriptParams[7];
+
+            TheCamera.TakeControlAttachToEntity(NULL, CPools::GetPedPool().GetAt(iCharID), Offset, LookAt, Tilt,
+                                                iSwitchMode, 1);
+        }
         return 0;
-    }
     case COMMAND_ATTACH_CAMERA_TO_CHAR_LOOK_AT_VEHICLE:
-    {
         CollectParameters(7);
-        CommandNotSupported(CurrCommand);
+        {
+            const int iCharID = ScriptParams[0];
+            const int iVehicleID = ScriptParams[4];
+            CVector Offset;
+            CVector LookAt;
+            float Tilt;
+            int16 iSwitchMode = ScriptParams[6];
+
+            Offset = CVector(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3]);
+            Tilt = *(float *)&ScriptParams[5];
+
+            TheCamera.TakeControlAttachToEntity(CPools::GetVehiclePool().GetAt(iVehicleID),
+                                                CPools::GetPedPool().GetAt(iCharID), Offset, LookAt, Tilt, iSwitchMode,
+                                                1);
+        }
         return 0;
-    }
     case COMMAND_ATTACH_CAMERA_TO_CHAR_LOOK_AT_CHAR:
-    {
         CollectParameters(7);
-        CommandNotSupported(CurrCommand);
+        {
+            const int iCharID = ScriptParams[0];
+            const int iCharID2 = ScriptParams[4];
+            CVector Offset;
+            CVector LookAt;
+            float Tilt;
+            int16 iSwitchMode = ScriptParams[6];
+
+            Offset = CVector(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3]);
+            Tilt = *(float *)&ScriptParams[5];
+
+            TheCamera.TakeControlAttachToEntity(CPools::GetPedPool().GetAt(iCharID2),
+                                                CPools::GetPedPool().GetAt(iCharID), Offset, LookAt, Tilt, iSwitchMode,
+                                                1);
+        }
         return 0;
-    }
     case COMMAND_FORCE_CAR_LIGHTS:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -1557,11 +1718,27 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         }
         return 0;
     case COMMAND_TASK_EVERYONE_LEAVE_CAR:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+
+        if (pVehicle->pDriver)
+        {
+            pTask = new CTaskComplexLeaveAnyCar(0, true, false);
+            const int iPedID = CPools::GetPedPool().GetIndex(pVehicle->pDriver);
+            GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        }
+
+        for (loop = 0; loop < pVehicle->m_nMaxPassengers; loop++)
+        {
+            if (pVehicle->pPassengers[loop])
+            {
+                const int iDelay = (loop + 1) * 500 + CGeneral::GetRandomNumberInRange(-250, 250);
+                pTask = new CTaskComplexLeaveAnyCar(iDelay, true, false);
+                const int iPedID = CPools::GetPedPool().GetIndex(pVehicle->pPassengers[loop]);
+                GivePedScriptedTask(iPedID, pTask, CurrCommand);
+            }
+        }
         return 0;
-    }
     case COMMAND_IS_PLAYER_TARGETTING_ANYTHING:
         CollectParameters(1);
         pPlayer = &CWorld::Players[ScriptParams[0]];
@@ -1661,13 +1838,12 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         StoreParameters(3);
         return 0;
     case COMMAND_GET_CAR_MASS:
-    {
         CollectParameters(1);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        *(float *)&ScriptParams[0] = pVehicle->GetMass();
         StoreParameters(1);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
+        // [CASES 1651-1699 END]
     }
     return -1;
 }
@@ -1720,6 +1896,8 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
     CRect TempRect;
 
     int32 TempID;
+    CPlayerInfo* pPlayer;
+    CTrain* pTrainCaboose;
 
     switch (CurrCommand)
     {
@@ -1728,7 +1906,13 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
     case COMMAND_TASK_DIVE_FROM_ATTACHMENT_AND_GET_UP:
     {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+
+        const int iPedID = ScriptParams[0];
+        const int iDownTime = ScriptParams[1];
+
+        pTask = new CTaskComplexDiveFromAttachedEntityAndGetUp(iDownTime);
+
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
         return 0;
     }
     case COMMAND_TASK_PLAY_ANIM_WITH_VELOCITY_EXTRACTION:
@@ -1759,7 +1943,32 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
     case COMMAND_TASK_LOOK_AT_COORD:
     {
         CollectParameters(5);
-        CommandNotSupported(CurrCommand);
+        const int iPedID = ScriptParams[0];
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        int iLookTime = ScriptParams[4];
+
+        if (iLookTime == SCRIPT_TIME_DEFAULT)
+            iLookTime = SCRIPT_LOOK_AT_TIME;
+        else if (iLookTime == SCRIPT_TIME_FOREVER)
+            iLookTime = 999999;
+
+        if (iPedID != -1)
+        {
+            pPed = CPools::GetPedPool().GetAt(iPedID);
+
+            rw::V3d offset = {NewX, NewY, NewZ};
+            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_COORD", pPed, NULL, iLookTime, -1, &offset, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
+        }
+        else
+        {
+            rw::V3d offset = {NewX, NewY, NewZ};
+            pTask = new CTaskSimpleTriggerLookAt(NULL, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
+                                                 LOOK_AT_DEFAULT_PRIORITY);
+            GivePedScriptedTask(-1, pTask, CurrCommand);
+        }
         return 0;
     }
     case COMMAND_IS_RECORDING_GOING_ON_FOR_CAR:
@@ -1835,15 +2044,37 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
         return 0;
     }
     case COMMAND_DISABLE_PLAYER_SPRINT:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+
+        pPlayer = &CWorld::Players[ScriptParams[0]];
+
+        // PC reads the player's ped in each branch
+        if (ScriptParams[1])
+        {
+            pPlayer->pPed->SetDisablePlayerSprint(true);
+        }
+        else
+        {
+            pPlayer->pPed->SetDisablePlayerSprint(false);
+        }
         return 0;
-    }
     case COMMAND_TASK_SIT_DOWN:
     {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        const int iPedID = ScriptParams[0];
+        const int iSitTime = ScriptParams[1];
+
+        if (iSitTime == SCRIPT_TIME_DEFAULT)
+        {
+            pTask = new CTaskComplexSitDownThenIdleThenStandUp(CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration,
+                                                               false, false);
+        }
+        else
+        {
+            pTask = new CTaskComplexSitDownThenIdleThenStandUp(iSitTime, false, false);
+        }
+
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
         return 0;
     }
     case COMMAND_CREATE_SEARCHLIGHT:
@@ -1940,11 +2171,18 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
         return 0;
     }
     case COMMAND_TASK_TURN_CHAR_TO_FACE_COORD:
-    {
         CollectParameters(4);
-        CommandNotSupported(CurrCommand);
+
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+
+        pTask = new CTaskComplexTurnToFaceEntityOrCoord(CVector(NewX, NewY, NewZ),
+                                                        CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                        CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+
+        GivePedScriptedTask(ScriptParams[0], pTask, CurrCommand);
         return 0;
-    }
     case COMMAND_TASK_DRIVE_POINT_ROUTE:
     {
         CollectParameters(3);
@@ -2205,38 +2443,42 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_DELETE_MISSION_TRAINS:
-    {
-        CommandNotSupported(CurrCommand);
+        CTrain::RemoveMissionTrains();
         return 0;
-    }
     case COMMAND_MARK_MISSION_TRAINS_AS_NO_LONGER_NEEDED:
         CTrain::ReleaseMissionTrains();
         return 0;
     case COMMAND_DELETE_ALL_TRAINS:
-    {
-        CommandNotSupported(CurrCommand);
+        CTrain::RemoveAllTrains();
         return 0;
-    }
     case COMMAND_SET_TRAIN_SPEED:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+
+        pTrainEngine = (CTrain *)CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+
+        temp_float = *(float *)&ScriptParams[1];
+
+        CTrain::SetTrainSpeed(pTrainEngine, temp_float);
         return 0;
-    }
     case COMMAND_SET_TRAIN_CRUISE_SPEED:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+
+        pTrainEngine = (CTrain *)CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+
+        temp_float = *(float *)&ScriptParams[1];
+
+        CTrain::SetTrainCruiseSpeed(pTrainEngine, temp_float);
         return 0;
-    }
     case COMMAND_GET_TRAIN_CABOOSE:
-    {
         CollectParameters(1);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+
+        pTrainEngine = (CTrain *)CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+
+        pTrainCaboose = CTrain::FindCaboose(pTrainEngine);
+
+        ScriptParams[0] = CPools::GetVehiclePool().GetIndex(pTrainCaboose);
         StoreParameters(1);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_DELETE_PLAYER:
         CollectParameters(1);
 
@@ -2518,25 +2760,72 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
     case COMMAND_CREATE_SCRIPT_GANG_ROADBLOCK:
         return 0;
     case COMMAND_GET_SCRIPT_FIRE_COORDS:
-    {
         CollectParameters(1);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+
+        ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_FIRE);
+
+        if (ActualIndex >= 0 && ActualIndex < MAX_NUM_FIRES)
+        {
+            TempCoors = gFireManager.GetScriptFireCoords(ActualIndex);
+
+            ScriptParams[0] = *(int32 *)&TempCoors.x;
+            ScriptParams[1] = *(int32 *)&TempCoors.y;
+            ScriptParams[2] = *(int32 *)&TempCoors.z;
+        }
+        else
+        {
+            ScriptParams[0] = 0;
+            ScriptParams[1] = 0;
+            ScriptParams[2] = 0;
+        }
+
         StoreParameters(3);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_CLEAR_TWO_PLAYER_CAMERA_MODE:
     case COMMAND_SET_PLAYER_PASSENGER_CAN_SHOOT:
         return 0;
     case COMMAND_GET_NTH_CLOSEST_CAR_NODE_WITH_HEADING:
-    {
         CollectParameters(4);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
+        {
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        }
+
+        // the script counts the nodes from 1
+        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, PF_HUGE_DIST,
+                                                        false, true, ScriptParams[3] - 1, false, false, NULL);
+        {
+            bool bSuccess;
+            CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
+            if (bSuccess)
+            {
+                ScriptParams[0] = *(int32 *)&Temp.x;
+                ScriptParams[1] = *(int32 *)&Temp.y;
+                ScriptParams[2] = *(int32 *)&Temp.z;
+
+                *(float *)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
+                LatestCmpFlagResult = TRUE;
+            }
+            else
+            {
+                temp_float = 0.0f;
+                ScriptParams[0] = *(int32 *)&temp_float;
+                ScriptParams[1] = *(int32 *)&temp_float;
+                ScriptParams[2] = *(int32 *)&temp_float;
+                ScriptParams[3] = *(int32 *)&temp_float;
+                LatestCmpFlagResult = FALSE;
+            }
+        }
+
         StoreParameters(4);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
-    }
     case COMMAND_GET_HEIGHT_OF_CAR_WHEELS_FROM_GROUND:
         return 0;
     case COMMAND_SET_PLAYERS_CAN_BE_IN_SEPARATE_CARS:

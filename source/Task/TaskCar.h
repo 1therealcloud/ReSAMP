@@ -140,6 +140,9 @@ public:
 
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex
 {
+public:
+    static const int ms_iTime;
+
 private:
     CVehicle* m_pTargetVehicle;
     int m_iTime;
@@ -172,6 +175,9 @@ public:
 
 class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex
 {
+public:
+    static const int ms_iTime;
+
 private:
     CVehicle* m_pTargetVehicle;
     int m_iTime;
@@ -384,4 +390,49 @@ public:
             return true;
         return CTaskSimpleCarDrive::ProcessPed(pPed);
     }
+};
+
+class CTaskComplexLeaveAnyCar : public CTaskComplex
+{
+    int m_iDelayTime;
+    bool m_bSensibleLeaveCar;
+    bool m_bForcePedOut;
+public:
+    CTaskComplexLeaveAnyCar(const int iDelayTime, const bool bLeaveSensibly, const bool bForcePedOut)
+        : m_iDelayTime(iDelayTime),
+          m_bSensibleLeaveCar(bLeaveSensibly),
+          m_bForcePedOut(bForcePedOut)
+    {
+    }
+    virtual ~CTaskComplexLeaveAnyCar() {}
+    virtual CTask* Clone() const
+    {
+        return new CTaskComplexLeaveAnyCar(m_iDelayTime, m_bSensibleLeaveCar, m_bForcePedOut);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_LEAVE_ANY_CAR; }
+    virtual CTask* CreateNextSubTask(CPed* pPed);
+    virtual CTask* CreateFirstSubTask(CPed* pPed);
+    virtual CTask* ControlSubTask(CPed* pPed);
+};
+
+class CTaskComplexShuffleSeats : public CTaskComplex
+{
+    CVehicle* m_pTargetVehicle;
+    int m_iStartDoor;
+    int m_iDestinationDoor;
+    CVector m_vTargetDoorPos;
+    CTaskUtilityLineUpPedWithCar* m_pTaskUtilityLineUpPedWithCar;
+    bool m_bIsAborting;
+public:
+    CTaskComplexShuffleSeats(CVehicle *);
+    virtual ~CTaskComplexShuffleSeats();
+    virtual CTask* Clone() const { return new CTaskComplexShuffleSeats(m_pTargetVehicle); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_SHUFFLE_SEATS; }
+    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
+    virtual CTask* CreateNextSubTask(CPed* pPed);
+    virtual CTask* CreateFirstSubTask(CPed* pPed);
+    virtual CTask* ControlSubTask(CPed* pPed);
+private:
+    CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
+    void CreateTaskUtilityLineUpPedWithCar(CPed* pPed);
 };

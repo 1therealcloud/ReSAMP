@@ -79,6 +79,21 @@ typedef enum
 #define HUD_SHOW_TIME 10000.0f
 #define HUD_FADE_OUT_START 3000
 
+// the help box: top left, its default width (scripts change it), fade time (ms, at twice the speed), how long it
+// stays (its lines plus HUD_HELP_EXTRA_SECONDS, or HUD_HELP_QUICK_TIME ms for a quick one)
+#define HUD_HELP_BOX_X 34.0f
+#define HUD_HELP_BOX_Y 28.0f
+#define HUD_HELP_BOX_WIDTH 200.0f
+#define HUD_HELP_BOX_OFFSET_SCALE 0.6f
+#define HUD_HELP_BOX_MARGIN 4.0f
+#define HUD_HELP_WIDESCREEN_DROP 56
+#define HUD_HELP_ALPHA 200.0f
+#define HUD_HELP_FADE_TIME 600
+#define HUD_HELP_EXTRA_SECONDS 3
+#define HUD_HELP_QUICK_TIME 3000.0f
+#define HUD_HELP_SCALE_X 0.52f
+#define HUD_HELP_SCALE_Y 1.1f
+
 class CHud
 {
 public:
@@ -99,6 +114,9 @@ public:
     static void GetRidOfAllHudMessages(bool bIgnoreMissionTitle);
     static float GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster);
     static void SetZoneName(char* pZoneName, bool forced);
+    static void SetHelpMessage(const char* pString, bool bQuick, bool bPermanent);
+    static void SetHelpMessageWithNumber(char* pText, int32 Number, bool bQuick, bool bPermanent);
+    static bool HelpMessageShown();
     static void SetVehicleName(char* pVehName);
     static void SetMessage(char* pMessage);
     static void SetBigMessage(char* pMessage, uint16 Row);
@@ -114,12 +132,14 @@ public:
     static void DrawCrossHairs();
     static void DrawAreaName();
     static void DrawVehicleName();
+    static void DrawMissionTimers();
     static void DrawRadar();
+    static void DrawHelpText();
     static void DrawScriptText(bool bBeforeFade);
     static void DrawSubtitles();
     static void DrawSuccessFailedMessage();
     static void DrawBustedWastedMessage();
-    static void DrawOddJobMessage();
+    static void DrawOddJobMessage(bool bBeforeFade);
     static void DrawMissionTitle();
     static void DrawPlayerInfo();
     static void DrawWanted();
@@ -163,5 +183,17 @@ public:
     static CSprite2d Sprites[HUD_END];
     static bool bScriptDontDisplayRadar;
     static bool bScriptDontDisplayVehicleName;
+    static bool bScriptForceDisplayWithCounters;
     static bool bScriptDontDisplayAreaName;
+
+    static char m_HelpMessage[400];
+    static char m_LastHelpMessage[400];
+    static char m_HelpMessageToPrint[400];
+    static int32 m_HelpMessageState;
+    static int32 m_HelpMessageTimer;
+    static int32 m_HelpMessageQuick;
+    static bool m_HelpMessageSound;
+    static bool m_HelpMessagePermanence;
+    static float m_HelpMessageDisplayTime;
+    static float m_HelpBoxWidth;
 };

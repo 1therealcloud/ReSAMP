@@ -118,6 +118,7 @@ add_executable(gta_sa WIN32
 	Scripts/script11.cpp
 	Scripts/script12.cpp
 	Scripts/script13.cpp
+	Scripts/onsctime.cpp
 	Control/Route.cpp
 	Control/shopping.cpp
 	Scripts/Native/World.cpp

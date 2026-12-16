@@ -191,6 +191,7 @@ void CObject::Init()
     SetTypeObject();
     m_pObjectInfo = &CObjectData::ms_aObjectInfo[0];
     m_nCollisionDamageEffect = D_EFFECT_NONE;
+    m_nStoredCollisionDamageEffect = D_EFFECT_NONE;
 
     ObjectCreatedBy = RANDOM_OBJECT;
 
@@ -1350,3 +1351,29 @@ void CObject::SetObjectTargettable(bool bTargettable)
     m_nObjectFlags.bCanBeTargettedByPlayer = bTargettable;
 }
 
+// objects with ropes are cranes, the rope's id is the object
+float CObject::GetRopeHeight()
+{
+    int32 RopeIndex = CRopes::FindRope((u_native)this);
+    return RopeIndex >= 0 ? CRopes::aRopes[RopeIndex].m_fWinchHeight : 0.0f;
+}
+
+void CObject::SetRopeHeight(float Val)
+{
+    int32 RopeIndex = CRopes::FindRope((u_native)this);
+    if (RopeIndex >= 0)
+        CRopes::aRopes[RopeIndex].m_fWinchHeight = Val;
+}
+
+CPhysical* CObject::GetObjectCarriedWithRope()
+{
+    int32 RopeIndex = CRopes::FindRope((u_native)this);
+    return RopeIndex >= 0 ? CRopes::aRopes[RopeIndex].m_pWinchCarriedObject : NULL;
+}
+
+void CObject::ReleaseObjectCarriedWithRope()
+{
+    int32 RopeIndex = CRopes::FindRope((u_native)this);
+    if (RopeIndex >= 0)
+        CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
+}

@@ -7090,3 +7090,31 @@ bool CAutomobile::IsInAir()
 
     return true;
 }
+
+float CAutomobile::GetCarPitch()
+{
+    float fPitch = GetMatrix().GetForward().Magnitude2D();
+
+    if (GetMatrix().GetUp().z < 0.0f)
+        fPitch *= -1.0f;
+
+    return CMaths::ATan2(GetMatrix().GetForward().z, fPitch);
+}
+
+float CAutomobile::GetMovingCollisionOffset()
+{
+    if (m_nSuspensionHydraulics > 0)
+    {
+        if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[CAR_MISC_C])
+            return CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics;
+        else if (GetModelIndex() == MODEL_PACKER)
+            return PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics;
+        else if (GetModelIndex() == MODEL_DOZER && m_aCarNodes[CAR_MISC_A])
+            return DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics;
+        else if (GetModelIndex() == MODEL_ANDROM && m_aCarNodes[CAR_MISC_E])
+            return CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics;
+        else if (GetModelIndex() == MODEL_FORKLIFT)
+            return FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics;
+    }
+    return 0.0f;
+}

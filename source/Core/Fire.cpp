@@ -873,3 +873,20 @@ void CFireManager::Update()
         }
     }
 }
+
+int32 CFireManager::GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+{
+    int32 numFiresInRange = 0;
+
+    for (int32 i = 0; i < MAX_NUM_FIRES; i++)
+    {
+        if (m_Fires[i].m_bActive && !m_Fires[i].m_bCreatedByScript)
+        {
+            const CVector& pos = m_Fires[i].m_vLocation;
+            if (pos.x >= MinX && pos.x <= MaxX && pos.y >= MinY && pos.y <= MaxY && pos.z >= MinZ && pos.z <= MaxZ)
+                numFiresInRange++;
+        }
+    }
+
+    return numFiresInRange;
+}

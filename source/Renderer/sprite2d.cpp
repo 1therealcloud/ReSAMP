@@ -157,6 +157,37 @@ void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, 
     rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, maVertices, 4);
 }
 
+void CSprite2d::DrawCircleAtNearClip(const CVector2D& Centre, float Radius, const CRGBA& rgba, int32 NumSections)
+{
+    rw::RWDEVICE::Im2DVertex verts[64 + 2];
+    if (NumSections > 64)
+        NumSections = 64;
+
+    for (int32 i = 0; i <= NumSections + 1; i++)
+    {
+        float x = Centre.x, y = Centre.y, u = 0.5f, v = 0.5f;
+        if (i > 0)
+        {
+            float angle = (i - 1) * TWOPI / NumSections;
+            u = (CMaths::Cos(angle) + 1.0f) * 0.5f;
+            v = (CMaths::Sin(angle) + 1.0f) * 0.5f;
+            x += CMaths::Cos(angle) * Radius;
+            y += CMaths::Sin(angle) * Radius;
+        }
+        verts[i].setScreenX(x);
+        verts[i].setScreenY(y);
+        verts[i].setScreenZ(NearScreenZ);
+        verts[i].setRecipCameraZ(RecipNearClip);
+        verts[i].setU(u, RecipNearClip);
+        verts[i].setV(v, RecipNearClip);
+        verts[i].setColor(rgba.red, rgba.green, rgba.blue, rgba.alpha);
+    }
+
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, verts, NumSections + 2);
+}
+
 #define BAR_END (x + (value * 0.01f) * w)
 // only the hud's bars draw bar charts: their border keeps the hud's aspect
 #define BORDER_HEIGHT ScreenSizeY(2.0f)

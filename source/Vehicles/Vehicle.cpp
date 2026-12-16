@@ -141,6 +141,7 @@ float CVehicle::WHEELSPIN_RISE_RATE = 0.95f;
 float CVehicle::WHEELSPIN_FALL_RATE = 0.7f;
 float CVehicle::m_fAirResistanceMult = 2.5f;
 float CVehicle::ms_fRailTrackResistance = 0.003f;
+float CVehicle::ms_fRailTrackResistanceDefault = 0.003f;
 
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
@@ -4730,6 +4731,19 @@ void CVehicle::UpdateWinch()
     }
     CVector RopeBase = GetMatrix() * CVector(0.0f, 0.0f, RopeZOffset);
     CRopes::RegisterRope(RopeID, WinchType, RopeBase, false, FixedAtNode, true, this, 20000);
+}
+
+void CVehicle::ReleasePickedUpEntityWithWinch()
+{
+    int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
+    if (RopeIndex >= 0)
+        CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
+}
+
+CPhysical* CVehicle::QueryPickedUpEntityWithWinch()
+{
+    int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
+    return RopeIndex >= 0 ? CRopes::aRopes[RopeIndex].m_pWinchCarriedObject : NULL;
 }
 
 bool CVehicle::GetTowHitchPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh)

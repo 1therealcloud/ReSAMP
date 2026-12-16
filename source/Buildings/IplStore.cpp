@@ -7,6 +7,7 @@
 #include "../Core/FileLoader.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
+#include "../Scripts/script.h"
 #include "../Core/QuadTree.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -669,6 +670,35 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
     if (gCheckIplPosn)
         SetIplsRequired(gIplPosn, CGame::currArea);
 
+    // the script's cars and peds keep their surroundings loaded
+    cleanup_entity_struct* pMissionEntities = CTheScripts::MissionCleanUp.GetMissionEntities();
+    for (int32 j = 0; j < NUM_MISSION_CLEANUP_ENTITIES; j++)
+    {
+        cleanup_entity_struct* pMissionEntity = &pMissionEntities[j];
+        CPhysical* pEntity = NULL;
+        if (pMissionEntity->Type == CLEANUP_CAR)
+        {
+            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntity->Id);
+            if (pEntity && (pEntity->m_pAttachToEntity || (pEntity->GetStatus() != STATUS_PHYSICS && pEntity->GetStatus() != STATUS_SIMPLE && pEntity->GetStatus() != STATUS_ABANDONED)))
+                continue;
+        }
+        else if (pMissionEntity->Type == CLEANUP_CHAR)
+        {
+            CPed* pPed = CPools::GetPedPool().GetAt(pMissionEntity->Id);
+            if (pPed && (pPed->m_pAttachToEntity || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD))
+                continue;
+            pEntity = pPed;
+        }
+        else
+            continue;
+
+        if (pEntity && !pEntity->m_nPhysicalFlags.bCoorsFrozenByScript && !pEntity->m_nPhysicalFlags.bDontLoadCollision)
+        {
+            entityAreaCode = pEntity->GetAreaCode();
+            ms_pQuadTree->ForAllMatching(CVector2D(pEntity->GetPosition()), SetIfIplIsRequiredReducedBB);
+        }
+    }
+
     for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {
         if (IsValidSlot(i))
@@ -819,4 +849,19 @@ int32 CIplStore::GetNewIplEntityIndexArray(int32 size)
 CEntity** CIplStore::GetIplEntityIndexArray(int32 ipl)
 {
     return ppEntityIndexArray[ipl];
+}
+
+void CIplStore::RemoveIplAndIgnore(int32 index)
+{
+    IplDef* pIplDef = ms_pPool->GetSlot(index);
+    CStreaming::RemoveIpl(index);
+    pIplDef->ignore = true;
+    pIplDef->ignoreWhenDeleted = false;
+}
+
+void CIplStore::RemoveIplWhenFarAway(int32 index)
+{
+    IplDef* pIplDef = ms_pPool->GetSlot(index);
+    pIplDef->ignore = false;
+    pIplDef->ignoreWhenDeleted = true;
 }

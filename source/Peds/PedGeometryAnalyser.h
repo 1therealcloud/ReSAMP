@@ -1,5 +1,10 @@
 #pragma once
 
+#define ENTITY_SIDE_FRONT 0
+#define ENTITY_SIDE_LEFT 1
+#define ENTITY_SIDE_BACK 2
+#define ENTITY_SIDE_RIGHT 3
+
 class CColSphere;
 class CEntity;
 class CPed;
@@ -10,7 +15,10 @@ class CVector;
 class CPedGeometryAnalyser
 {
 public:
+    static bool CanPedTargetPoint(const CPed& ped, const CVector& vTarget, const bool bUseDirectionTest);
+    static bool CanPedTargetPed(CPed& targetter, CPed& targettee, const bool bUseDirectionTest);
     static const float ms_fInAirOffset;
+    static const float ms_fTargetRange;
     static const float ms_fClearTargetSearchDistance;
     static float ms_fPedNominalRadius;
     CPedGeometryAnalyser();

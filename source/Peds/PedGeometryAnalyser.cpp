@@ -29,6 +29,7 @@
 #include <float.h>
 
 const float CPedGeometryAnalyser::ms_fInAirOffset = 1.5f;
+const float CPedGeometryAnalyser::ms_fTargetRange = 40.0f;
 const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
 
@@ -966,4 +967,24 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed& ped, const CVector&
 int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed& ped, CEntity& entity, const CVector& vTargetPos, CPointRoute& route, int iForceDirection)
 {
     return ComputeRouteRoundEntityBoundingBox(ped, ped.GetPosition(), entity, vTargetPos, route, iForceDirection);
+}
+
+bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed& ped, const CVector& vTarget, const bool bUseDirectionTest)
+{
+    CVector vDiff = vTarget - ped.GetPosition();
+    if (bUseDirectionTest && DotProduct(vDiff, ped.GetMatrix().GetForward()) < 0.0f)
+        return false;
+    if (vDiff.MagnitudeSqr() > ms_fTargetRange * ms_fTargetRange)
+        return false;
+
+    CVector vEye = ped.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
+    return CWorld::GetIsLineOfSightClear(vEye, vTarget, true, false, false, true, false, true, false);
+}
+
+bool CPedGeometryAnalyser::CanPedTargetPed(CPed& targetter, CPed& targettee, const bool bUseDirectionTest)
+{
+    CVector vEye = targettee.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
+    if (targettee.GetPedIntelligence()->GetTaskSecondaryDuck())
+        vEye.z -= 1.0f;
+    return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
 }

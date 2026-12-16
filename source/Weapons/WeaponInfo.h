@@ -243,6 +243,10 @@ public:
     {
         return (m_nFlags & flag) ? true : false;
     }
+    bool IsThrowWeapon()
+    {
+        return IsWeaponFlagSet(WEAPONINFO_THROW);
+    }
     AssocGroupId GetAnimGroup()
     {
         return m_animGroup;

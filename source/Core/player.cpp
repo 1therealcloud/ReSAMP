@@ -91,6 +91,9 @@ void CPlayerInfo::Clear()
     nBestBikeStoppieTimeMs = 0;
     fBestBikeStoppieDistM = 0.0f;
 
+    DoesNotGetTired = false;
+    FastReload = false;
+    FireProof = false;
     MaxHealth = MaxArmour = 100;
     bCanDoDriveBy = true;
 

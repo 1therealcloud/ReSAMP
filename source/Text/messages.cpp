@@ -1,6 +1,7 @@
 #include "messages.h"
 
 #include "../Core/Camera.h"
+#include "../Scripts/script.h"
 #include "../Core/Timer.h"
 #include "../Core/controllerconfig.h"
 #include "../FrontEnd/hud.h"
@@ -167,7 +168,7 @@ void CMessages::Display(bool bBeforeFade)
         }
     }
 
-    if (bBeforeFade)
+    if (bBeforeFade == CTheScripts::bDrawSubtitlesBeforeFade)
     {
         InsertNumberInString(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
                              BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, StringToDisplay);

@@ -151,6 +151,10 @@ class CStreaming
     friend class CModStreaming;
 
 public:
+    static void SetMissionDoesntRequireAnimations(int32 index)
+    {
+        SetMissionDoesntRequireModel(index + RESOURCE_ID_IFP);
+    }
     enum Status
     {
         STATUS_IDLE,
@@ -178,6 +182,14 @@ public:
     static void InitImageList();
     static int32 AddImageToList(const char* pImageName, bool bRegisterFiles);
     static void Shutdown();
+    static void EnableStreaming()
+    {
+        ms_disableStreaming = false;
+    }
+    static void DisableStreaming()
+    {
+        ms_disableStreaming = true;
+    }
     static bool IsStreamingDisabled()
     {
         return ms_disableStreaming;

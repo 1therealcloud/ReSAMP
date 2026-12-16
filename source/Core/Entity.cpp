@@ -1263,3 +1263,18 @@ CColModel& CEntity::GetColModel()
 
     return CModelInfo::GetColModel(m_nModelIndex);
 }
+
+CVector CEntity::FindTriggerPointCoors(int32 ArgIndex)
+{
+    CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
+    int32 numEffects = pBaseModel->GetNum2dEffects();
+
+    for (int32 C = 0; C < numEffects; C++)
+    {
+        C2dEffect* pEffect = pBaseModel->Get2dEffect(C);
+        if (pEffect->m_type == ET_TRIGGERPOINT && pEffect->attr.t.Index == ArgIndex)
+            return GetMatrix() * pEffect->m_posn;
+    }
+
+    return CVector(0.0f, 0.0f, 0.0f);
+}

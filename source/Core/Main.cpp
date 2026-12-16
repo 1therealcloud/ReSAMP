@@ -544,6 +544,7 @@ void Render2dStuff()
 
     CHud::Draw();
 
+    CUserDisplay::OnscnTimer.ProcessForDisplay();
     CMessages::Display(true);
     CGarages::PrintMessages();
     RenderFontBuffer();
@@ -564,7 +565,7 @@ void Render2dStuffAfterFade()
     CRenderZone zone("Render2dStuffAfterFade");
     CHud::DrawAfterFade();
 
-    // suppress the single-player brief-message window, big mission messages remain
+    CMessages::Display(false);
     RenderFontBuffer();
 }
 

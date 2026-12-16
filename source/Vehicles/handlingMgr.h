@@ -348,6 +348,7 @@ struct tHandlingData
     float fSuspensionBias;
     float fSuspensionAntiDive;
     float fCollisionDamageMultiplier;
+    uint32 nMonetaryValue;
     // a bit is tested through a bool here (CCarEnterExit::ComputeTargetDoorToExit's shr); these go by VehModelFlags
     union
     {

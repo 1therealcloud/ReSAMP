@@ -979,6 +979,9 @@ CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* pTarg
 
 CTaskComplexEnterCarAsPassenger::~CTaskComplexEnterCarAsPassenger() {}
 
+const int CTaskComplexEnterCarAsDriverTimed::ms_iTime = 20000;
+const int CTaskComplexEnterCarAsPassengerTimed::ms_iTime = 20000;
+
 CTaskComplexEnterCarAsDriverTimed::CTaskComplexEnterCarAsDriverTimed(CVehicle* pTargetVehicle, const int iTime) :
     CTaskComplex(), m_pTargetVehicle(pTargetVehicle), m_iTime(iTime), m_iMoveState(PEDMOVE_RUN)
 {
@@ -1912,4 +1915,196 @@ static bool RollHeadBopToggle30()
 {
     const float fChance30 = (999 - CAR_DRIVE_BOP_TOGGLE_ROLL) / 1000.0f;
     return CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 1.0f - CMaths::Pow(1.0f - fChance30, CTimer::GetTimeStepRatio30());
+}
+
+CTask* CTaskComplexLeaveAnyCar::CreateNextSubTask(CPed* pPed)
+{
+    return NULL;
+}
+
+CTask* CTaskComplexLeaveAnyCar::CreateFirstSubTask(CPed* pPed)
+{
+    if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+        return new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, m_iDelayTime, m_bSensibleLeaveCar, m_bForcePedOut);
+    return new CTaskSimpleNone();
+}
+
+CTask* CTaskComplexLeaveAnyCar::ControlSubTask(CPed* pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexShuffleSeats::CTaskComplexShuffleSeats(CVehicle* pTargetVehicle)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
+      m_pTaskUtilityLineUpPedWithCar(NULL),
+      m_bIsAborting(false)
+{
+    if (m_pTargetVehicle)
+        REGREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexShuffleSeats::~CTaskComplexShuffleSeats()
+{
+    TIDYREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+    delete m_pTaskUtilityLineUpPedWithCar;
+}
+
+bool CTaskComplexShuffleSeats::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+        return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return false;
+}
+
+CTask* CTaskComplexShuffleSeats::CreateSubTask(const int iSubTaskType, CPed* pPed)
+{
+    CTask* pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE:
+        pSubTask = new CTaskSimpleCarShuffle(m_pTargetVehicle, m_iStartDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
+        m_pTargetVehicle->RemovePassenger(pPed);
+        pSubTask = new CTaskSimpleCarSetPedInAsDriver(m_pTargetVehicle, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER:
+        if (m_pTargetVehicle->pDriver == pPed)
+            m_pTargetVehicle->RemoveDriver(true);
+        else
+            m_pTargetVehicle->RemovePassenger(pPed);
+        pSubTask =
+            new CTaskSimpleCarSetPedInAsPassenger(m_pTargetVehicle, m_iDestinationDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
+    {
+        const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*pPed->m_pMyVehicle, *pPed);
+        pSubTask = new CTaskSimpleCarSetPedOut(pPed->m_pMyVehicle, iTargetDoor, true);
+        break;
+    }
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        if (pPed && !pPed->m_nPedFlags.bInVehicle)
+            pPed->SetUsesCollision(true);
+        break;
+    }
+    return pSubTask;
+}
+
+CTask* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* pPed)
+{
+    CTask* pNextSubTask = NULL;
+    if (m_bIsAborting)
+    {
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_NONE:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        }
+    }
+    else
+    {
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE:
+            switch (m_iStartDoor)
+            {
+            case CAR_DOOR_LF:
+                m_iDestinationDoor = CAR_DOOR_RF;
+                break;
+            case CAR_DOOR_RF:
+                m_iDestinationDoor = CAR_DOOR_LF;
+                break;
+            case CAR_DOOR_LR:
+                m_iDestinationDoor = CAR_DOOR_RR;
+                break;
+            case CAR_DOOR_RR:
+                m_iDestinationDoor = CAR_DOOR_LR;
+                break;
+            }
+            if (m_iDestinationDoor == CAR_DOOR_LF)
+            {
+                if (m_pTargetVehicle->pDriver == NULL)
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER, pPed);
+                else
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            }
+            else
+            {
+                if (CCarEnterExit::ComputePassengerFromCarDoor(*m_pTargetVehicle, m_iDestinationDoor) == NULL)
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER, pPed);
+                else
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            }
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_NONE:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        }
+    }
+    return pNextSubTask;
+}
+
+CTask* CTaskComplexShuffleSeats::CreateFirstSubTask(CPed* pPed)
+{
+    if (m_pTargetVehicle && CCarEnterExit::IsVehicleHealthy(*m_pTargetVehicle) &&
+        CCarEnterExit::IsPedHealthy(*pPed))
+    {
+        CreateTaskUtilityLineUpPedWithCar(pPed);
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE, pPed);
+    }
+    return CreateSubTask(CTaskTypes::TASK_NONE, pPed);
+}
+
+CTask* CTaskComplexShuffleSeats::ControlSubTask(CPed* pPed)
+{
+    CTask* pReturnSubTask = m_pSubTask;
+    m_pSubTask->GetTaskType();
+    if (!m_pTargetVehicle || !CCarEnterExit::IsVehicleHealthy(*m_pTargetVehicle) ||
+        !CCarEnterExit::IsPedHealthy(*pPed))
+    {
+        m_bIsAborting = true;
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+    }
+    return pReturnSubTask;
+}
+
+void CTaskComplexShuffleSeats::CreateTaskUtilityLineUpPedWithCar(CPed* pPed)
+{
+    CVector vInitialBlendVector;
+    if (m_pTargetVehicle->pDriver == pPed)
+        m_iStartDoor = CAR_DOOR_LF;
+    else if (m_pTargetVehicle->pPassengers[0] == pPed)
+        m_iStartDoor = CAR_DOOR_RF;
+    else if (m_pTargetVehicle->pPassengers[1] == pPed)
+        m_iStartDoor = CAR_DOOR_LR;
+    else
+        m_iStartDoor = CAR_DOOR_RR;
+    vInitialBlendVector.FromSubtract(CCarEnterExit::GetPositionToOpenCarDoor(*m_pTargetVehicle, m_iStartDoor),
+                                     pPed->GetPosition());
+    const int iBlendTime = 600;
+    m_pTaskUtilityLineUpPedWithCar = new CTaskUtilityLineUpPedWithCar(vInitialBlendVector, iBlendTime, 0, m_iStartDoor);
 }

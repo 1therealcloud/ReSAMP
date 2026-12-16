@@ -10,6 +10,7 @@
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
 #include "../Control/shopping.h"
+#include "../Control/pathfind.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/audiozones.h"
@@ -146,6 +147,7 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
 
 
     int32 RowIndex, ColumnIndex, MenuIndex;
+    char TextLabel2[10];
 
 
     switch (CurrCommand)
@@ -562,23 +564,39 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
         }
         return 0;
     case COMMAND_SET_MENU_COLUMN:
-    {
         CollectParameters(2);
         {
-            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
-            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+            int32 nMenuID = ScriptParams[0];
+            int32 nColumn = ScriptParams[1];
+
+            char pText[10];
+            pText[0] = 0;
+            ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
+            if (strcasecmp(TextLabel, "DUMMY") != 0)
+                strcpy(pText, TextLabel);
+
+            char pText2[10];
+            pText2[0] = 0;
+            ReadTextLabelFromScript(TextLabel1, SCRIPT_TEXT_LABEL_LENGTH);
+            if (strcasecmp(TextLabel1, "DUMMY") != 0)
+                strcpy(pText2, TextLabel1);
+
+            const int num_optional_labels = 11;
+            char aTextLabels[num_optional_labels][10];
+            for (uint32 i = 0; i < num_optional_labels; i++)
+                aTextLabels[i][0] = 0;
+            for (uint32 i = 0; i < num_optional_labels; i++)
+            {
+                ReadTextLabelFromScript(TextLabel2, SCRIPT_TEXT_LABEL_LENGTH);
+                if (strcasecmp(TextLabel2, "DUMMY") != 0)
+                    strcpy(aTextLabels[i], TextLabel2);
+            }
+
+            CMenuSystem::InsertItems(nMenuID, nColumn, pText, pText2, aTextLabels[0], aTextLabels[1], aTextLabels[2],
+                                    aTextLabels[3], aTextLabels[4], aTextLabels[5], aTextLabels[6], aTextLabels[7],
+                                    aTextLabels[8], aTextLabels[9], aTextLabels[10]);
         }
-        {
-            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
-            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
-        }
-        {
-            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
-            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
-        }
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_SET_BLIP_ENTRY_EXIT:
         CollectParameters(4);
         fRadius = *(float *)&ScriptParams[3];
@@ -859,18 +877,24 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
         CPostEffects::ScriptHeatHazeFXSwitch(ScriptParams[0]);
         return 0;
     case COMMAND_IS_HELP_MESSAGE_BEING_DISPLAYED:
-    {
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        UpdateCompareFlag(CHud::HelpMessageShown());
         return 0;
-    }
     case COMMAND_HAS_OBJECT_BEEN_DAMAGED_BY_WEAPON:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = FALSE;
+        if (pObject)
+        {
+            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
+            {
+                if (CTheScripts::CheckDamagedWeaponType(pObject->LastDamagedWeaponType, ScriptParams[1]))
+                    LatestCmpFlagResult = TRUE;
+            }
+            else if (pObject->LastDamagedWeaponType == ScriptParams[1])
+                LatestCmpFlagResult = TRUE;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
-    }
     case COMMAND_CLEAR_OBJECT_LAST_WEAPON_DAMAGE:
         CollectParameters(1);
         pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
@@ -929,13 +953,11 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
         pObject->SetTurnMass(*(float *)&ScriptParams[1]);
         return 0;
     case COMMAND_GET_OBJECT_TURN_MASS:
-    {
         CollectParameters(1);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        *(float *)&ScriptParams[0] = pObject->GetTurnMass();
         StoreParameters(1);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_IS_PLAYBACK_FOR_CAR_PAUSED:
         return 0;
     case COMMAND_TRIGGER_PED_BOUNCE:
@@ -1162,25 +1184,17 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
         TheCamera.PersistPosition(ScriptParams[0]);
         return 0;
     case COMMAND_CAMERA_PERSIST_FOV:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        TheCamera.PersistFOV(ScriptParams[0]);
         return 0;
-    }
     case COMMAND_CAMERA_IS_FOV_RUNNING:
         return 0;
     case COMMAND_CAMERA_IS_VECTOR_MOVE_RUNNING:
-    {
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        UpdateCompareFlag(TheCamera.IsCamMoveScriptRunning());
         return 0;
-    }
     case COMMAND_CAMERA_IS_VECTOR_TRACK_RUNNING:
-    {
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        UpdateCompareFlag(TheCamera.IsCamTrackScriptRunning());
         return 0;
-    }
     case COMMAND_CAMERA_IS_SHAKE_RUNNING:
         return 0;
     case COMMAND_CAMERA_SET_VECTOR_MOVE:
@@ -1277,11 +1291,9 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
     case COMMAND_SET_ONSCREEN_COUNTER_COLOUR:
         return 0;
     case COMMAND_SET_CINEMA_CAMERA:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        TheCamera.ForceCinemaCam(ScriptParams[0]);
         return 0;
-    }
     case COMMAND_SET_CHAR_FIRE_DAMAGE_MULTIPLIER:
         CollectParameters(2);
         return 0;
@@ -1392,12 +1404,10 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
         StoreParameters(4);
         return 0;
     case COMMAND_IS_CHAR_TALKING:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        // ped speech is cut, nobody talks
         UpdateCompareFlag(false);
         return 0;
-    }
     case COMMAND_DISABLE_CHAR_SPEECH:
     {
         CollectParameters(2);
@@ -1639,6 +1649,7 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
     bool LatestCmpFlagResult;
     int32 ModelIndex;
     int32 FXSystemIndex, ActualIndex;
+    CTask *pTask;
 
     int32 *pGlobalVar, *pGlobalVar2, *pResultString;
     int32 string_length, string_length2;
@@ -1648,6 +1659,8 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
     CVector CentreVec, TempVec;
 
     int32 EntryExitID;
+    float temp_float;
+    float temp_float2;
 
     switch (CurrCommand)
     {
@@ -2053,11 +2066,9 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_SET_HELP_MESSAGE_BOX_SIZE:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        CHud::m_HelpBoxWidth = ScriptParams[0];
         return 0;
-    }
     case COMMAND_SET_GUNSHOT_SENSE_RANGE_FOR_RIOT2:
     {
         CollectParameters(1);
@@ -2095,11 +2106,12 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
     case COMMAND_GET_CAR_MOVING_COMPONENT_OFFSET:
     {
         CollectParameters(1);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        float fOffset = ((CAutomobile *)pVehicle)->GetMovingCollisionOffset();
+        ScriptParams[0] = *(int32 *)&fOffset;
         StoreParameters(1);
-        CommandNotSupported(CurrCommand);
-        return 0;
     }
+        return 0;
     case COMMAND_SET_NAMED_ENTRY_EXIT_FLAG:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(2);
@@ -2179,11 +2191,12 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
         return 0;
     }
     case COMMAND_CAMERA_SET_SHAKE_SIMULATION_SIMPLE:
-    {
         CollectParameters(3);
-        CommandNotSupported(CurrCommand);
+        temp_float = *(float *)&ScriptParams[1];
+        temp_float2 = *(float *)&ScriptParams[2];
+
+        TheCamera.AddShakeSimple(temp_float, ScriptParams[0], temp_float2);
         return 0;
-    }
     case COMMAND_IS_NIGHT_VISION_ACTIVE:
         UpdateCompareFlag(CPostEffects::m_bNightVision);
         return 0;
@@ -2196,9 +2209,19 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
     case COMMAND_TASK_SET_IGNORE_WEAPON_RANGE_FLAG:
     {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
-        return 0;
+        const int iPedID = ScriptParams[0];
+        if (iPedID != -1)
+        {
+            pPed = CPools::GetPedPool().GetAt(iPedID);
+            pPed->m_nPedFlags.bIgnoreWeaponRange = (bool)ScriptParams[1];
+        }
+        else
+        {
+            pTask = new CTaskSimpleSetCharIgnoreWeaponRangeFlag(ScriptParams[1]);
+            GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        }
     }
+        return 0;
     case COMMAND_TASK_PICK_UP_SECOND_OBJECT:
         ScriptTaskPickUpObject(CurrCommand);
         return 0;
@@ -2225,7 +2248,7 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
     case COMMAND_REMOVE_OBJECT_ELEGANTLY:
         CollectParameters(1);
         pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        CTheScripts::CleanUpThisObject(pObject);
+        CObject::CleanUpThisObject(pObject);
         if (pObject)
         {
             if (pObject->GetRwObject())

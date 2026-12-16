@@ -110,6 +110,11 @@ public:
 class CFireManager
 {
 public:
+    int32 GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
+    CVector& GetScriptFireCoords(int16 FireNum)
+    {
+        return m_Fires[FireNum].m_vLocation;
+    }
     CFire m_Fires[MAX_NUM_FIRES];
     int32 m_nMaxGenerationsAllowed;
     CFireManager();

@@ -230,3 +230,49 @@ public:
         return false;
     }
 };
+
+class CTaskSimpleCower : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleCower()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HANDSCOWER, 4.0f, CTaskTypes::TASK_SIMPLE_COWER, "Cower", false)
+    {
+    }
+    virtual CTask* Clone() const { return new CTaskSimpleCower(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
+};
+
+class CTaskSimpleScratchHead : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleScratchHead()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_XPRESS_SCRATCH, 4.0f, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD,
+                             "ScratchHead", false)
+    {
+    }
+    virtual CTask* Clone() const { return new CTaskSimpleScratchHead(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
+};
+
+class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
+{
+public:
+    CTaskSimpleLookAbout(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_IDLE_HBHB, 4.0f, -4.0f, iDuration,
+                                  CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
+    {
+    }
+    virtual CTask* Clone() const { return new CTaskSimpleLookAbout(m_iDuration); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
+};
+
+class CTaskSimpleUseAtm : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleUseAtm()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_ATM, 4.0f, CTaskTypes::TASK_SIMPLE_USE_ATM, "UseAtm", false)
+    {
+    }
+    virtual CTask* Clone() const { return new CTaskSimpleUseAtm(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
+};

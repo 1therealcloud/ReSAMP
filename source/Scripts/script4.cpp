@@ -197,6 +197,8 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
     CVector BBoxVMin, BBoxVMax;
     CMatrix temp_mat;
     CVector Point1, Point2, Point3, Point4;
+    int32 PlayerSlot;
+    CPlayerInfo* pPlayer;
 
     switch (CurrCommand)
     {
@@ -300,17 +302,21 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
     case COMMAND_SET_CAR_RAM_CAR:
         return 0;
     case COMMAND_SET_PLAYER_NEVER_GETS_TIRED:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pPlayer = &CWorld::Players[ScriptParams[0]];
+        if (ScriptParams[1])
+            pPlayer->DoesNotGetTired = true;
+        else
+            pPlayer->DoesNotGetTired = false;
         return 0;
-    }
     case COMMAND_SET_PLAYER_FAST_RELOAD:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pPlayer = &CWorld::Players[ScriptParams[0]];
+        if (ScriptParams[1])
+            pPlayer->FastReload = true;
+        else
+            pPlayer->FastReload = false;
         return 0;
-    }
     case COMMAND_SET_CHAR_BLEEDING:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -633,11 +639,24 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_REMOVE_CHAR_ELEGANTLY:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed && pPed->GetCharCreatedBy() == MISSION_CHAR)
+        {
+            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+            {
+                CWorld::RemoveThisPed(pPed);
+            }
+            else
+            {
+                pPed->SetCharCreatedBy(RANDOM_CHAR);
+                pPed->m_nPedFlags.bFadeOut = true;
+                CWorld::RemoveReferencesToDeletedObject(pPed);
+            }
+        }
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
         return 0;
-    }
     case COMMAND_SET_CHAR_STAY_IN_SAME_PLACE:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -703,11 +722,20 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         }
         return 0;
     case COMMAND_ADD_ARMOUR_TO_CHAR:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        pPed->m_nArmour += ScriptParams[1];
+        if (pPed->IsPlayer())
+        {
+            PlayerSlot = CWorld::FindPlayerSlotWithPedPointer(pPed);
+            pPed->m_nArmour = MIN(pPed->m_nArmour, CWorld::Players[PlayerSlot].MaxArmour);
+        }
+        else
+        {
+            pPed->m_nArmour = MIN(pPed->m_nArmour, 100.0f);
+        }
+        pPed->m_nArmour = MAX(pPed->m_nArmour, 0.0f);
         return 0;
-    }
     case COMMAND_OPEN_GARAGE:
         ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
@@ -731,7 +759,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         pPed->GetPedIntelligence()->FlushImmediately(true);
         NewZ += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
         pPed->Teleport(CVector(NewX, NewY, NewZ), false);
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pPed);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pPed);
         return 0;
     case COMMAND_SET_VISIBILITY_OF_CLOSEST_OBJECT_OF_TYPE:
         CollectParameters(6);
@@ -802,12 +830,13 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_HAS_OBJECT_BEEN_DAMAGED:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = FALSE;
+        if (pObj->IsObjectDamaged())
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
-    }
     case COMMAND_WARP_CHAR_INTO_CAR:
         CollectParameters(2);
         {
@@ -1217,11 +1246,9 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
                                            ScriptParams[4]);
         return 0;
     case COMMAND_FREEZE_ONSCREEN_TIMER:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        CUserDisplay::OnscnTimer.FreezeTimers = ScriptParams[0] != 0;
         return 0;
-    }
     case COMMAND_SWITCH_CAR_SIREN:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -1280,18 +1307,19 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
                                    COLMISSIONMARKER.blue, BLIP_MARKER_SET_ALPHA, BLIP_MARKER_SET_PERIOD, 0.1f, 0);
         return 0;
     case COMMAND_SET_CAR_STATUS:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->SetStatus(ScriptParams[1]);
         return 0;
-    }
     case COMMAND_IS_CHAR_MALE:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (CPedModelInfo::IsFemaleType(pPed->GetPedType()))
+            LatestCmpFlagResult = FALSE;
+        else
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
-    }
     case COMMAND_SCRIPT_NAME:
         ReadTextLabelFromScript(FileName, SCRIPT_TEXT_LABEL_LENGTH);
         for (CharLoop = 0; CharLoop < SCRIPT_TEXT_LABEL_LENGTH; CharLoop++)
@@ -1325,11 +1353,12 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         return 0;
     }
     case COMMAND_SWITCH_STREAMING:
-    {
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        if (ScriptParams[0])
+            CStreaming::EnableStreaming();
+        else
+            CStreaming::DisableStreaming();
         return 0;
-    }
     case COMMAND_IS_GARAGE_OPEN:
         ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
@@ -1474,24 +1503,20 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_ONSCREEN_TIMER_WITH_STRING:
     {
-        GetIndexOfGlobalVariable();
+        uint16 VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(1);
-        {
-            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
-            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
-        }
-        CommandNotSupported(CurrCommand);
+        char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+        ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        CUserDisplay::OnscnTimer.AddClock(VarIndex, Label, ScriptParams[0] != 0);
         return 0;
     }
     case COMMAND_DISPLAY_ONSCREEN_COUNTER_WITH_STRING:
     {
-        GetIndexOfGlobalVariable();
+        uint16 VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(1);
-        {
-            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
-            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
-        }
-        CommandNotSupported(CurrCommand);
+        char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+        ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        CUserDisplay::OnscnTimer.AddCounter(VarIndex, ScriptParams[0], Label, 0);
         return 0;
     }
     case COMMAND_CREATE_RANDOM_CAR_FOR_CAR_PARK:
@@ -1507,10 +1532,8 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         return 0;
     }
     case COMMAND_SET_CAMERA_IN_FRONT_OF_PLAYER:
-    {
-        CommandNotSupported(CurrCommand);
+        TheCamera.SetCameraDirectlyInFrontForFollowPed_CamOnAString();
         return 0;
-    }
     case COMMAND_IS_CAR_VISIBLY_DAMAGED:
         CollectParameters(1);
         LatestCmpFlagResult = FALSE;
@@ -1577,14 +1600,39 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_GET_CLOSEST_CAR_NODE_WITH_HEADING:
-    {
         CollectParameters(3);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
-        StoreParameters(4);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, PF_HUGE_DIST, false,
+                                                     true, false, false, false);
+        {
+            bool bSuccess;
+            CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
+
+            if (bSuccess)
+            {
+                ScriptParams[0] = *(int32 *)&Temp.x;
+                ScriptParams[1] = *(int32 *)&Temp.y;
+                ScriptParams[2] = *(int32 *)&Temp.z;
+                *(float *)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
+                LatestCmpFlagResult = TRUE;
+            }
+            else
+            {
+                temp_float = 0.0f;
+                ScriptParams[0] = *(int32 *)&temp_float;
+                ScriptParams[1] = *(int32 *)&temp_float;
+                ScriptParams[2] = *(int32 *)&temp_float;
+                ScriptParams[3] = *(int32 *)&temp_float;
+                LatestCmpFlagResult = FALSE;
+            }
+            StoreParameters(4);
+            UpdateCompareFlag(LatestCmpFlagResult);
+        }
         return 0;
-    }
     case COMMAND_HAS_IMPORT_GARAGE_SLOT_BEEN_FILLED:
         return 0;
     case COMMAND_CLEAR_THIS_PRINT:
@@ -1668,18 +1716,16 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
         return 0;
     case COMMAND_PRINT_HELP:
     {
-        {
-            char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
-            ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
-        }
-        CommandNotSupported(CurrCommand);
+        char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
+        ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
+        if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)
+            CHud::SetHelpMessage(TheText.Get(Label), false, false);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     }
     case COMMAND_CLEAR_HELP:
-    {
-        CommandNotSupported(CurrCommand);
+        CHud::SetHelpMessage(NULL, true, false);
         return 0;
-    }
     case COMMAND_FLASH_HUD_OBJECT:
         CollectParameters(1);
         CHud::m_ItemToFlash = ScriptParams[0];

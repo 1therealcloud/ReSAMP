@@ -2675,6 +2675,18 @@ bool CWorld::CameraToIgnoreThisObject(CEntity* pObject)
     return true;
 }
 
+int32 CWorld::FindPlayerSlotWithPedPointer(void* pPlayersPed)
+{
+    int32 C;
+
+    for (C = 0; C < 2; C++)
+    {
+        if (Players[C].pPed == pPlayersPed)
+            return C;
+    }
+    return -1;
+}
+
 int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity* pVehicle)
 {
     int32 C;

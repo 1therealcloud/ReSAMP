@@ -1703,3 +1703,10 @@ bool CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
     }
     return false;
 }
+
+// a door with no passenger seat gives -1, that is the driver's door
+CPed* CCarEnterExit::ComputePassengerFromCarDoor(const CVehicle& vehicle, const int iDoor)
+{
+    const int iPassengerIndex = ComputePassengerIndexFromCarDoor(vehicle, iDoor);
+    return iPassengerIndex >= 0 ? vehicle.pPassengers[iPassengerIndex] : vehicle.pDriver;
+}

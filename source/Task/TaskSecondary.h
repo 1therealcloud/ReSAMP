@@ -27,6 +27,7 @@ class CVehicle;
 
 // CTaskSimpleHoldEntity's m_nOrientateFlags: only 0x10 is tested (the entity takes the bone's whole matrix and turns
 // with the hand); without it, it keeps the ped's matrix turned by m_fHeadingOffset
+#define HOLD_ENTITY_ORIENTATE_PED 1
 #define HOLD_ENTITY_ORIENTATE_BONE 0x10
 
 // DropEntity: a thrown entity's extra speed, along the ped's forward (a random range), right (either way) and up
@@ -193,10 +194,77 @@ public:
     {
         return m_nBoneId;
     }
+    bool CanThrowEntity();
     void ChoosePutDownHeight(CPed* pPed);
 
 private:
     void StartAnim(CPed* pPed);
+};
+
+class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity
+{
+protected:
+    float m_fTimeToAttach;
+    CVector m_vecTargetOffset;
+
+public:
+    CTaskSimplePickUpEntity(CEntity*, const CVector*, uint8, uint8, AnimationId, AssocGroupId, float);
+    CTaskSimplePickUpEntity(CEntity*, const CVector*, uint8, uint8, const char*, const char*, int32, float);
+    CTaskSimplePickUpEntity(CEntity*, const CVector*, uint8, uint8, CAnimBlock*, CAnimBlendHierarchy*, int32, float);
+    virtual CTask* Clone() const
+    {
+        if (m_pAnimHierarchy)
+            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags, m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags, m_fTimeToAttach);
+        else
+            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags, m_nAnimId, m_nAnimGroup, m_fTimeToAttach);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY;
+    }
+    float GetTimeToAttach()
+    {
+        return m_fTimeToAttach;
+    }
+    CVector* GetTargetOffset()
+    {
+        return &m_vecTargetOffset;
+    }
+    void SetTargetOffset(CVector vecTargetOffset)
+    {
+        m_vecTargetOffset = vecTargetOffset;
+    }
+};
+
+class CTaskComplexGoPickUpEntity : public CTaskComplex
+{
+    CEntity* m_pHoldEntity;
+    CVector m_vecAttachOffset;
+    CVector m_vecGoTargetOffset;
+    uint32 m_nStartTime;
+    static uint32 MAX_GOTO_TIME;
+    static uint32 MAX_PICKUP_TIME;
+    AssocGroupId m_nAnimGroup;
+    bool m_bAnimsReferenced;
+
+public:
+    CTaskComplexGoPickUpEntity(CEntity*, AssocGroupId);
+    virtual ~CTaskComplexGoPickUpEntity();
+    virtual CTask* Clone() const
+    {
+        return new CTaskComplexGoPickUpEntity(m_pHoldEntity, m_nAnimGroup);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY;
+    }
+    virtual CTask* CreateFirstSubTask(CPed* pPed);
+    virtual CTask* CreateNextSubTask(CPed* pPed);
+    virtual CTask* ControlSubTask(CPed* pPed);
+    CEntity* GetEntityBeingHeld()
+    {
+        return m_pHoldEntity;
+    }
 };
 
 class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity
@@ -241,6 +309,9 @@ enum eDuckControlTypes
 
 class CTaskSimpleDuck : public CTaskSimple
 {
+public:
+    static const uint16 ms_nLengthOfDuck;
+
 protected:
     uint32 m_nStartTime;
     uint16 m_nLengthOfDuck;
@@ -271,6 +342,17 @@ public:
     uint8 GetControlType() const
     {
         return m_nDuckControlType;
+    }
+    bool SetControlType(const uint8 nType)
+    {
+        if (m_bIsFinished || m_bIsAborting)
+            return false;
+        if (nType == DUCK_SCRIPT_CONTROLLED)
+            m_nLengthOfDuck = 0;
+        m_nStartTime = CTimer::GetTimeInMilliseconds();
+        m_nDuckControlType = nType;
+        m_bIsInControl = true;
+        return true;
     }
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     bool AcceptShotsWhizzing()

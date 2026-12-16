@@ -92,6 +92,14 @@ enum
 class CObject : public CPhysical
 {
 public:
+    float GetRopeHeight();
+    void SetRopeHeight(float Val);
+    CPhysical* GetObjectCarriedWithRope();
+    void ReleaseObjectCarriedWithRope();
+    bool IsObjectDamaged()
+    {
+        return m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible;
+    }
     enum
     {
         OBJECT_DOESNT_USE_SCRIPT_BRAIN,
@@ -132,6 +140,7 @@ public:
     };
     CObject::CObjectFlags m_nObjectFlags;
     uint8 m_nCollisionDamageEffect;
+    uint8 m_nStoredCollisionDamageEffect;
     uint8 KeepieUppyCounter;
     int8 m_Garage;
     int8 LastDamagedWeaponType;

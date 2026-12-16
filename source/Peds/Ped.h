@@ -257,6 +257,10 @@ class CPed : public CPhysical
     friend class CTaskComplexLeaveCarAndDie;
 
 public:
+    bool IsWearingGoggles()
+    {
+        return m_pGogglesClump != NULL;
+    }
     void SetIsStanding(bool bIsStanding)
     {
         m_nPedFlags.bIsStanding = bIsStanding;
@@ -493,6 +497,10 @@ public:
     void SetStayInSamePlaceFlag(bool bValue)
     {
         m_nPedFlags.bStayInSamePlace = bValue;
+    }
+    void SetKindaStayInSamePlaceFlag(bool bValue)
+    {
+        m_nPedFlags.bKindaStayInSamePlace = bValue;
     }
     void RemoveBodyPart(int32 index, int8 dirn);
     uint8 IsPedHeadAbovePos(float fTestHeight);

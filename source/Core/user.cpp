@@ -17,6 +17,7 @@
 
 CPlaceName CUserDisplay::PlaceName;
 CCurrentVehicle CUserDisplay::CurrentVehicle;
+COnscreenTimer CUserDisplay::OnscnTimer;
 
 void CPlaceName::Init()
 {
@@ -80,6 +81,7 @@ void CUserDisplay::Init()
 {
     PlaceName.Init();
     CurrentVehicle.Init();
+    OnscnTimer.Init();
 }
 
 CPlaceName::CPlaceName()
@@ -141,4 +143,5 @@ void CUserDisplay::Process()
     ZoneScopedN("CUserDisplay::Process");
     PlaceName.Process();
     CurrentVehicle.Process();
+    OnscnTimer.Process();
 }

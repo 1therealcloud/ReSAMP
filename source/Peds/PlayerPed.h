@@ -19,6 +19,10 @@ enum eSprintType
 class CPlayerPed : public CPed
 {
 public:
+    void SetDisablePlayerSprint(bool bSprintFlag)
+    {
+        m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag;
+    }
     static bool bHasDisplayedPlayerQuitEnterCarHelpText;
     CPed* m_pMouseLockOnRecruitPed;
     int m_iMouseLockOnRecruitTimer;

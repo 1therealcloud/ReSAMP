@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dma.h"
+#include "../Scripts/onsctime.h"
 
 class CVehicle;
 class CZone;
@@ -34,6 +35,7 @@ class CUserDisplay
 public:
     static CPlaceName PlaceName;
     static CCurrentVehicle CurrentVehicle;
+    static COnscreenTimer OnscnTimer;
     static void Init();
     static void Process();
 };

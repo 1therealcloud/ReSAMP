@@ -121,6 +121,7 @@ struct CPickupMessage
 class CPickups
 {
 public:
+    static int32 ModelForWeapon(eWeaponType WeaponType);
     static CPickup aPickUps[NUMPICKUPS];
     static CPickupMessage aMessages[NUMPICKUPMESSAGES];
     static uint16 NumMessages;

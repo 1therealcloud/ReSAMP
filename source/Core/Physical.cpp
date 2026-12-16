@@ -131,6 +131,7 @@ CPhysical::CPhysical()
     m_nPhysicalFlags.bTrainForceCol = false;
     m_nPhysicalFlags.bSkipLineCol = false;
     m_nPhysicalFlags.bCoorsFrozenByScript = false;
+    m_nPhysicalFlags.bDontLoadCollision = false;
     m_nPhysicalFlags.bHalfSpeedCollision = false;
     m_fTrueDistanceTravelled = 0.0f;
     m_nPhysicalFlags.bForceHitReturnFalse = false;

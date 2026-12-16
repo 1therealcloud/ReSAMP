@@ -61,6 +61,14 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
     int32 ModelIndex, ArrayIndex;
     bool bFound;
     uint32 UniqueID;
+    int32 PlayerSlot;
+    float MaxX;
+    float MaxY;
+    float MaxZ;
+    float MinX;
+    float MinY;
+    float MinZ;
+    float temp_float;
 
     switch (CurrCommand)
     {
@@ -228,11 +236,27 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
             CPad::GetPad(ScriptParams[0])->bApplyBrakes = false;
         return 0;
     case COMMAND_SET_CHAR_HEALTH:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (ScriptParams[1] == 0)
+        {
+            CTask* pTask = new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f, false,
+                                               false, 0, false);
+            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+        }
+        else if (pPed->IsPlayer())
+        {
+            PlayerSlot = CWorld::FindPlayerSlotWithPedPointer(pPed);
+            pPed->m_nHealth = MIN(CWorld::Players[PlayerSlot].MaxHealth, ScriptParams[1]);
+        }
+        else
+        {
+            pPed->m_nHealth = ScriptParams[1];
+            if (pPed->m_nMaxHealth == 100.0f)
+                pPed->m_nMaxHealth = ScriptParams[1];
+        }
         return 0;
-    }
     case COMMAND_SET_CAR_HEALTH:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
@@ -500,7 +524,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 CurrCommand)
         pObject->UpdateRwFrame();
         if (pModel->AsLodAtomicModelInfoPtr())
             pObject->SetupBigBuilding();
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObject);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObject);
         CWorld::Add(pObject);
         ScriptParams[0] = CPools::GetObjectPool().GetIndex(pObject);
         StoreParameters(1);
@@ -708,10 +732,33 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
     case COMMAND_GET_CLOSEST_CAR_NODE:
     {
         CollectParameters(3);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_CARS,
+                                                     PF_HUGE_DIST, false, true, false, false, false);
+        bool bSuccess;
+        CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
+        if (bSuccess)
+        {
+            ScriptParams[0] = *(int32 *)&Temp.x;
+            ScriptParams[1] = *(int32 *)&Temp.y;
+            ScriptParams[2] = *(int32 *)&Temp.z;
+            LatestCmpFlagResult = true;
+        }
+        else
+        {
+            // temp_float's zero, as in case 704 (libGTASA's DW_AT_const_value 0 for temp_float)
+            temp_float = 0.0f;
+            ScriptParams[0] = *(int32 *)&temp_float;
+            ScriptParams[1] = *(int32 *)&temp_float;
+            ScriptParams[2] = *(int32 *)&temp_float;
+            LatestCmpFlagResult = false;
+        }
         StoreParameters(3);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     }
     case COMMAND_CAR_GOTO_COORDINATES_ACCURATE:
@@ -1063,19 +1110,37 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
         gFireManager.RemoveAllScriptFires();
         return 0;
     case COMMAND_HAS_CHAR_BEEN_DAMAGED_BY_WEAPON:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pPed)
+        {
+            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
+            {
+                if (CTheScripts::CheckDamagedWeaponType(pPed->LastDamagedWeaponType, ScriptParams[1]))
+                    LatestCmpFlagResult = true;
+            }
+            else if (pPed->LastDamagedWeaponType == ScriptParams[1])
+                LatestCmpFlagResult = true;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
-    }
     case COMMAND_HAS_CAR_BEEN_DAMAGED_BY_WEAPON:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pVehicle)
+        {
+            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
+            {
+                if (CTheScripts::CheckDamagedWeaponType(pVehicle->LastDamagedWeaponType, ScriptParams[1]))
+                    LatestCmpFlagResult = true;
+            }
+            else if (pVehicle->LastDamagedWeaponType == ScriptParams[1])
+                LatestCmpFlagResult = true;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
-    }
     }
     return -1;
 }

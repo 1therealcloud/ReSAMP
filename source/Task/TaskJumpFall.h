@@ -699,3 +699,15 @@ public:
 private:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
 };
+
+class CTaskComplexClimb : public CTaskComplexJump
+{
+public:
+    CTaskComplexClimb()
+        : CTaskComplexJump(1)
+    {
+    }
+    virtual ~CTaskComplexClimb() {}
+    virtual CTask* Clone() const { return new CTaskComplexClimb(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CLIMB; }
+};

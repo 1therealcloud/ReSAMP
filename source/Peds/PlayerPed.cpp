@@ -1491,7 +1491,7 @@ bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
     float ts = CTimer::GetTimeStep() * fRate;
     if (bSprint)
     {
-        if (GetPlayerData()->m_bAdrenaline || fRate == 0.0f)
+        if (CWorld::Players[CWorld::PlayerInFocus].DoesNotGetTired || GetPlayerData()->m_bAdrenaline || fRate == 0.0f)
             return true;
 
         if (GetPlayerData()->m_fSprintEnergy > -150.0f)

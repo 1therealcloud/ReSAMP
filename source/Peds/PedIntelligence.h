@@ -187,6 +187,7 @@ class CPedIntelligence
     CVector m_vPedPositionAtFirstCollision;
 
 public:
+    static int ms_iDesiredMoveState;
     CPedIntelligence(CPed* pPed);
     ~CPedIntelligence();
     static void* operator new(size_t nSize);

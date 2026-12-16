@@ -656,3 +656,9 @@ void FxSystem_c::DoFxAudio(CVector fxPos)
     if (m_bpPtr->m_hashName == hash_heliDust)
         m_FireAudioEntity.AddAudioEvent(AUDIO_EVENT_HELI_DUST, fxPos);
 }
+
+void FxSystem_c::AttachToBone(CEntity* pEntity, int32 boneTag)
+{
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pEntity->m_pRwObject);
+    m_parentMat = &pHierarchy->matrices[pHierarchy->getIndex(boneTag)];
+}

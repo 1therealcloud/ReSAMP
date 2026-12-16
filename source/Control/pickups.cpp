@@ -1446,3 +1446,8 @@ void CPickups::RemoveMissionPickUps()
             aPickUps[C].Remove();
     }
 }
+
+int32 CPickups::ModelForWeapon(eWeaponType WeaponType)
+{
+    return CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD)->GetModelId();
+}

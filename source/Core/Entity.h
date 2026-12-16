@@ -53,6 +53,7 @@ enum
 class CEntity : public CPlaceable
 {
 public:
+    CVector FindTriggerPointCoors(int32 ArgIndex);
     rw::Object* m_pRwObject; // 0x18
     // 32 bits here; RandomSeed follows at 0x20
     struct CFlags
@@ -467,6 +468,12 @@ inline float CEntity::GetBoundRadius() const
 // registers / cleans up a reference
 #define REGISTER_REFERENCE(p, pp) (p)->RegisterReference(pp)
 #define CLEAN_UP_REFERENCE(p, pp) (p)->CleanUpOldReference(pp)
+#define TIDYREF(ent, ref)                \
+    if (ent)                             \
+    {                                    \
+        (ent)->CleanUpOldReference(ref); \
+    }
+#define REGREF(ent, ref) ((ent)->RegisterReference(ref))
 
 // whether an entity pointer points at a live object in one of the pools, and the wind sway table the plant manager
 // reads too

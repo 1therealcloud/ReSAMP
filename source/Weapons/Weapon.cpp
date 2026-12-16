@@ -417,6 +417,8 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
             }
             m_eState = WEAPONSTATE_RELOADING;
             m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime();
+            if (pEntity == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FastReload)
+                m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime() / 4;
             return true;
         }
 
@@ -2047,7 +2049,7 @@ void CWeapon::Update(CPed* pOwnerPed)
                 bool bForceUseAnim = false;
                 CAnimBlendAssociation* pReloadAnim = NULL;
 
-                if (pWeaponInfo->GetReloadAnim())
+                if (pWeaponInfo->GetReloadAnim() && !(CWorld::Players[CWorld::PlayerInFocus].FastReload && pOwnerPed->IsPlayer()))
                 {
                     pReloadAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pOwnerPed->m_pRwObject, pWeaponInfo->GetReloadAnim());
                     if (pReloadAnim == NULL)

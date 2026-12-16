@@ -261,6 +261,7 @@ public:
     static void ChangeBlipScale(int32 nIndex, int32 NewScale);
     static void ChangeBlipDisplay(int32 nIndex, eBlipDisplay DispFlag);
     static void SetBlipSprite(int32 nIndex, int32 BlipSprite);
+    static void SetBlipAlwaysDisplayInZoom(int32 nIndex, bool bAlwaysDisplay);
     static void SetCoordBlipAppearance(int32 nIndex, uint8 Appearance);
     static void SetBlipFriendly(int32 nIndex, bool bBlipIsFriendly);
     static void SetBlipEntryExit(int32 nIndex, CEntryExit* pEntryExit);

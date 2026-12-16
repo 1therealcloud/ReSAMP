@@ -289,6 +289,7 @@ public:
     bool Process_DW_PlaneCam1(bool bCheckValid);
     bool Process_DW_PlaneCam2(bool bCheckValid);
     bool Process_DW_PlaneCam3(bool bCheckValid);
+    void Process_AttachedCam();
     void GetCoreDataForDWCineyCamMode(CEntity** pEntity, class CVehicle** pVehicle, CVector* dst, CVector* src, CVector* targetUp, CVector* targetRight, CVector* targetForward,
                                       CVector* targetMotion, float* targetVel, CVector* targetAngMotion, float* targetAngVel, class CColSphere* sph);
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector* pSrc, CVector* pDst, float t, bool bLineOfSightCheck);
@@ -318,6 +319,24 @@ class CCamera : public CPlaceable
     friend class CEntity;
 
 public:
+    void PersistFOV(bool bSet)
+    {
+        m_bPersistFOV = bSet;
+    }
+    void ForceCinemaCam(bool bSet)
+    {
+        m_bForceCinemaCam = bSet;
+    }
+    bool IsCamMoveScriptRunning()
+    {
+        return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime;
+    }
+    bool IsCamTrackScriptRunning()
+    {
+        return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime;
+    }
+    void AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake);
+    void SetCameraDirectlyInFrontForFollowPed_CamOnAString();
     void CamShake(float Power, float xCoor, float yCoor, float zCoor);
     void ResetCamShakeForce()
     {
@@ -464,8 +483,12 @@ public:
     CVector SourceDuringInter;                              // 0x8a4
     CVector TargetDuringInter;                              // 0x8b0
     CVector UpDuringInter;                                  // 0x8bc
+    CVector m_vecAttachedCamOffset;
+    CVector m_vecAttachedCamLookAt;
+    float m_fAttachedCamAngle;
     rw::Camera* m_pRwCamera;                                // 0x8e4
     CEntity* pTargetEntity;                                 // 0x8e8
+    CEntity* pAttachedEntity;
     bool m_bMirrorActive;                                   // 0x8f0
     bool m_bResetOldMatrix;                                 // 0x8f1
     CMatrix m_cameraMatrix;                                 // 0x8f4
@@ -597,6 +620,7 @@ public:
     void UpdateAimingCoors(const CVector& NewAimingCoors);
     void TakeControl(CEntity* NewTarget, int16 CamMode, int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector& TargetCoors, int16 CamSwitchStyle, int WhoIsTakingControl);
+    void TakeControlAttachToEntity(CEntity* NewTarget, CEntity* AttachEntity, CVector& vecOffset, CVector& vecLookAt, float fTilt, int16 CamSwitchStyle, int WhoIsTakingControl);
     const CMatrix& GetInverseMatrix() const
     {
         return m_matInverse;
@@ -749,7 +773,8 @@ public:
             m_PitchMod = pitchMod;
         }
     };
-    CCamera::CVehicleCamTweak m_VehicleTweaks[5]; // 0xc40
+#define NUM_VEHICLE_CAM_TWEAKS 5
+    CCamera::CVehicleCamTweak m_VehicleTweaks[NUM_VEHICLE_CAM_TWEAKS]; // 0xc40
     bool m_bInitedVehicleCamTweaks;               // 0xc90
     float m_VehicleTweakLenMod;                   // 0xc94
     float m_VehicleTweakTargetZMod;               // 0xc98

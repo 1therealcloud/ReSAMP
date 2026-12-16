@@ -179,6 +179,11 @@ typedef struct
 class CVehicle : public CPhysical
 {
 public:
+    static float ms_fRailTrackResistanceDefault;
+    CVehicle* GetVehicleTowedByThisOne()
+    {
+        return m_pVehicleBeingTowed;
+    }
     static bool ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
@@ -479,6 +484,12 @@ public:
     void KillPedsInVehicle();
     void KillPedsGettingInVehicle();
     void UpdateWinch();
+    void InitWinch(int32 ArgWinchType)
+    {
+        WinchType = ArgWinchType;
+    }
+    void ReleasePickedUpEntityWithWinch();
+    CPhysical* QueryPickedUpEntityWithWinch();
     void ProcessWeapons();
     void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl, float fThrottleControl);
     float HeightAboveCeiling(float Height, eFlightModel nType);

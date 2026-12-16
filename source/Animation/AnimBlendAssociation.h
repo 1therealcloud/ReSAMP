@@ -109,6 +109,7 @@ enum
 
 // UpdateTime's fade-out of an ABA_FLAG_ISFINISHAUTOREMOVE animation that has finished
 #define ANIM_FINISHED_BLEND_OUT_DELTA 4.0f
+#define ANIM_INSTANT_BLEND_DELTA 1000.0f
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;

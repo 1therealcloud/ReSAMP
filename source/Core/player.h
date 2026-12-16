@@ -120,6 +120,9 @@ public:
     float fBestBikeWheelieDistM;
     uint32 nBestBikeStoppieTimeMs;
     float fBestBikeStoppieDistM;
+    bool DoesNotGetTired;
+    bool FastReload;
+    bool FireProof;
     uint8 MaxHealth;
     uint8 MaxArmour;
     bool bCanDoDriveBy;

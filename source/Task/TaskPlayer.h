@@ -139,6 +139,10 @@ enum eSwimStates
 class CTaskSimpleSwim : public CTaskSimple
 {
 public:
+    void SetSwimSpeed(float fSpeed)
+    {
+        m_fControlSpeed = fSpeed;
+    }
     bool m_bAddedIdleAnim;
     bool m_bAnimsReferenced;
     int16 m_nSwimState;

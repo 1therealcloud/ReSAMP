@@ -9,12 +9,6 @@
 #include "../Core/Debug.h"
 #include "../Task/TaskCarUtils.h"
 
-#define TIDYREF(ent, ref)                \
-    if (ent)                             \
-    {                                    \
-        (ent)->CleanUpOldReference(ref); \
-    }
-#define REGREF(ent, ref) ((ent)->RegisterReference(ref))
 #define DEFAULT_HUD_WIDTH 640.0f
 #define DEFAULT_HUD_HEIGHT 448.0f
 #define HUD_MULT_X ((float)RsGlobal.screenWidth / DEFAULT_HUD_WIDTH)
@@ -519,7 +513,6 @@ public:
     static anim_group_attached_to_char ScriptAttachedAnimGroups[NUM_ATTACHED_ANIM_GROUPS];
     static bool StoreVehicleWasRandom;
     static int32 StoreVehicleIndex;
-    static bool bPlayerIsOffTheMap;
     static uint8 RadarZoomValue;
     static bool RadarShowBlipOnAllLevels;
     static bool HideAllFrontEndMapBlips;
@@ -553,6 +546,7 @@ public:
     static uint16 NumberOfEntriesInSwitchTable;
     static jump_table_entry SwitchJumpTable[NUM_SWITCH_JUMP_TABLE_ENTRIES];
     static void RemoveScriptTextureDictionary();
+    static bool CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType);
     static void DrawScriptSpritesAndRectangles(bool bBeforeFade);
     static void Init();
     static void Shutdown() { RemoveScriptTextureDictionary(); }
@@ -565,16 +559,13 @@ public:
     static uint8 *GetMainScriptAddress(int32 Offset);
     static void Save();
     static void Load();
-    static void ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt);
     static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
     static void HighlightImportantAngledArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float X3,
                                              float Y3, float X4, float Y4, float CentreZ);
     static bool IsPedStopped(CPed *pPedToCheck);
     static bool IsVehicleStopped(CVehicle *pVehicleToCheck);
-    static void RemoveThisPed(CPed *pPed);
     static void CleanUpThisPed(CPed *pPed);
     static void CleanUpThisVehicle(CVehicle *pVehicle);
-    static void CleanUpThisObject(CObject *pObj);
     static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse);
     static int32 GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse);
     static void DrawScriptSpheres();

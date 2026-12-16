@@ -73,6 +73,8 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
     const float CoronaFadeSpeed = 15.0f;
     const int32 StandStillTime = SCRIPT_STAND_STILL_FOREVER;
     const float StandStillBlendDelta = 8.0f;
+    int32 AmmoTotal;
+    float temp_float;
 
     switch (CurrCommand)
     {
@@ -117,13 +119,14 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
         UpdateCompareFlag(ScriptParams[0] >= *pLocalVar);
         return 0;
     case COMMAND_GET_CHAR_WEAPON_IN_SLOT:
-    {
         CollectParameters(2);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        ScriptParams[0] = pPed->m_WeaponSlots[ScriptParams[1] - 1].m_eWeaponType;
+        AmmoTotal = pPed->m_WeaponSlots[ScriptParams[1] - 1].m_nAmmoTotal;
+        ScriptParams[1] = AmmoTotal;
+        ScriptParams[2] = CPickups::ModelForWeapon((eWeaponType)ScriptParams[0]);
         StoreParameters(3);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_GET_CLOSEST_STRAIGHT_ROAD:
     {
         CollectParameters(5);
@@ -247,10 +250,32 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
     case COMMAND_GET_NTH_CLOSEST_CAR_NODE:
     {
         CollectParameters(4);
-        memset(ScriptParams, 0, sizeof(ScriptParams));
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= NoGroundZ)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, NodeSearchDist, false,
+                                                        true, ScriptParams[3] - 1, false, false, NULL);
+        bool bSuccess;
+        CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
+        if (bSuccess)
+        {
+            ScriptParams[0] = *(int32 *)&Temp.x;
+            ScriptParams[1] = *(int32 *)&Temp.y;
+            ScriptParams[2] = *(int32 *)&Temp.z;
+            LatestCmpFlagResult = true;
+        }
+        else
+        {
+            temp_float = 0.0f;
+            ScriptParams[0] = *(int32 *)&temp_float;
+            ScriptParams[1] = *(int32 *)&temp_float;
+            ScriptParams[2] = *(int32 *)&temp_float;
+            LatestCmpFlagResult = false;
+        }
         StoreParameters(3);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     }
     case COMMAND_DRAW_WEAPONSHOP_CORONA:
@@ -368,7 +393,8 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
     case COMMAND_TASK_TOGGLE_DUCK:
     {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        CTask* pTask = new CTaskSimpleDuckToggle(ScriptParams[1]);
+        GivePedScriptedTask(ScriptParams[0], pTask, CurrCommand);
         return 0;
     }
     case COMMAND_REQUEST_ANIMATION:
@@ -386,14 +412,11 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_REMOVE_ANIMATION:
-    {
-        {
-            char Label[AnimBlockNameLength + 1];
-            ReadTextLabelFromScript(Label, AnimBlockNameLength);
-        }
-        CommandNotSupported(CurrCommand);
+        ReadTextLabelFromScript(AnimBlockName, AnimBlockNameLength);
+        AnimBlockIndex = CAnimManager::GetAnimationBlockIndex(AnimBlockName);
+        if (CTheScripts::ScriptResourceManager.RemoveFromResourceManager(AnimBlockIndex, SCRIPT_RESOURCE_ANIMATION, this))
+            CStreaming::SetMissionDoesntRequireAnimations(AnimBlockIndex);
         return 0;
-    }
     case COMMAND_IS_CHAR_WAITING_FOR_WORLD_COLLISION:
         CollectParameters(1);
         LatestCmpFlagResult = false;
@@ -422,13 +445,11 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING:
     {
-        GetIndexOfGlobalVariable();
+        uint16 VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(2);
-        {
-            char Label[TextLabelLength + 1];
-            ReadTextLabelFromScript(Label, TextLabelLength);
-        }
-        CommandNotSupported(CurrCommand);
+        char Label[TextLabelLength + 1];
+        ReadTextLabelFromScript(Label, TextLabelLength);
+        CUserDisplay::OnscnTimer.AddCounter(VarIndex, ScriptParams[0], Label, ScriptParams[1] - 1);
         return 0;
     }
     case COMMAND_ADD_SET_PIECE:
@@ -514,11 +535,9 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
         return 0;
     }
     case COMMAND_SET_CAR_MODEL_COMPONENTS:
-    {
         CollectParameters(3);
-        CommandNotSupported(CurrCommand);
+        CVehicleModelInfo::SetComponentsToUse(ScriptParams[1], ScriptParams[2]);
         return 0;
-    }
     case COMMAND_SWITCH_LIFT_CAMERA:
         return 0;
     case COMMAND_CLOSE_ALL_CAR_DOORS:
@@ -571,21 +590,20 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
     }
     case COMMAND_PRINT_HELP_FOREVER:
     {
-        {
-            char Label[TextLabelLength + 1];
-            ReadTextLabelFromScript(Label, TextLabelLength);
-        }
-        CommandNotSupported(CurrCommand);
+        char Label[TextLabelLength + 1];
+        ReadTextLabelFromScript(Label, TextLabelLength);
+        if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)
+            CHud::SetHelpMessage(TheText.Get(Label), false, true);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     }
     case COMMAND_PRINT_HELP_FOREVER_WITH_NUMBER:
     {
-        {
-            char Label[TextLabelLength + 1];
-            ReadTextLabelFromScript(Label, TextLabelLength);
-        }
+        char Label[TextLabelLength + 1];
+        ReadTextLabelFromScript(Label, TextLabelLength);
         CollectParameters(1);
-        CommandNotSupported(CurrCommand);
+        if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)
+            CHud::SetHelpMessageWithNumber(TheText.Get(Label), ScriptParams[0], false, true);
         return 0;
     }
     }
@@ -900,11 +918,13 @@ int8 CRunningScript::ProcessCommands1300To1399(int32 CurrCommand)
     case COMMAND_CREATE_CLOTHES_PICKUP:
         return 0;
     case COMMAND_MAKE_PLAYER_FIRE_PROOF:
-    {
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
+        pPlayer = &CWorld::Players[ScriptParams[0]];
+        if (ScriptParams[1])
+            pPlayer->FireProof = true;
+        else
+            pPlayer->FireProof = false;
         return 0;
-    }
     case COMMAND_INCREASE_PLAYER_MAX_HEALTH:
         CollectParameters(2);
         pPlayer = &CWorld::Players[ScriptParams[0]];

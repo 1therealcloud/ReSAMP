@@ -36,6 +36,51 @@
 
 // nodes*.dat's car path links, skipped: 14 bytes each
 #define PF_FILE_CAR_PATH_LINK_SIZE 14
+#define PF_NUM_SPARE_ADJ_NODES (16 * 12) // dynamic link slots after each region's adjacent nodes
+#define PF_SCRIPT_NODE_SIDE_OFFSET 2.7f
+#define PF_HALF_WIDTH_SCALE 16.0f
+
+#define EMPTY_LINK_ADDRESS 0xffff
+#define PF_LINK_INDEX_BITS 10
+#define PF_LINK_INDEX_MASK 0x3ff
+
+class CLinkAddress
+{
+    uint16 Address;
+
+public:
+    CLinkAddress()
+    {
+        Address = EMPTY_LINK_ADDRESS;
+    }
+    uint32 GetRegion() const
+    {
+        return Address >> PF_LINK_INDEX_BITS;
+    }
+    uint32 GetIndex() const
+    {
+        return Address & PF_LINK_INDEX_MASK;
+    }
+};
+
+class CCarPathLink
+{
+public:
+    int16 CoorsX;
+    int16 CoorsY;
+    uint16 Node1Region;
+    uint16 Node1Index;
+    int8 DirXb;
+    int8 DirYb;
+    uint8 Width;
+    uint8 LanesTo : 3;
+    uint8 LanesFro : 3;
+    uint8 TrafficLightsNode1HasMoreNeighbours : 1;
+    uint8 Dummy1 : 1;
+    uint8 TrafficLightsCycle : 2;
+    uint8 BridgeLights : 1;
+};
+static_assert(sizeof(CCarPathLink) == PF_FILE_CAR_PATH_LINK_SIZE, "nodes*.dat link size");
 
 class CNodeAddress
 {
@@ -82,6 +127,14 @@ public:
 class CPathNode
 {
 public:
+    enum
+    {
+        SPECIAL_NONE,
+        SPECIAL_PARKING_PARALLEL,
+        SPECIAL_PARKING_PERPENDICULAR,
+    };
+
+public:
     int16 CoorsX;
     int16 CoorsY;
     int16 CoorsZ;
@@ -114,6 +167,10 @@ class CPathFind
 public:
     CPathNode* pNodes[NUM_PATH_MAP_AREAS];
     CNodeAddress* pAdjacentNodes[NUM_PATH_MAP_AREAS];
+    CCarPathLink* pLinks[NUM_PATH_MAP_AREAS];
+    CLinkAddress* pAdjacentLinks[NUM_PATH_MAP_AREAS];
+    bool bActiveRequestForRegions;
+    float RequestMinX, RequestMaxX, RequestMinY, RequestMaxY;
     int32 NumNodes[NUM_PATH_MAP_AREAS];
     int32 NumNodesCarNodes[NUM_PATH_MAP_AREAS];
     CPathFind() {}
@@ -135,6 +192,17 @@ public:
     void Shutdown();
     void UpdateStreaming(bool bForceLoad);
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
+    CNodeAddress FindNthNodeClosestToCoors(CVector SearchCoors, uint8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, int32 N, bool bWaterNode,
+                                           bool bIgnoreInteriors, CNodeAddress* pNMinus1th);
+    float FindNodeOrientationForCarPlacement(CNodeAddress CarNode);
+    CVector FindNodeCoorsForScript(CNodeAddress Node, bool* pSuccess);
+    CVector FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float* pOrientation, bool* pSuccess);
+    CVector FindParkingNodeInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);
+    void MakeRequestForNodesToBeLoaded(float MinX, float MaxX, float MinY, float MaxY);
+    void ReleaseRequestedNodes()
+    {
+        bActiveRequestForRegions = false;
+    }
     bool IsRegionLoaded(CNodeAddress Node)
     {
         return pNodes[Node.GetRegion()] != NULL;

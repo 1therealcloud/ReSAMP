@@ -185,6 +185,7 @@ class CTaskSimpleAchieveHeading : public CTaskSimple
 {
 public:
     static const float ms_fHeadingTolerance;
+    static const float ms_fHeadingChangeRateFrac;
 
 private:
     float m_fDesiredHeading;
@@ -294,6 +295,7 @@ class CPointRoute;
 class CTaskComplexFollowPointRoute : public CTaskComplex
 {
 public:
+    static CPointRoute ms_pointRoute;
     // m_iMode's values: follow the route once, there and back once, there and back for ever, or round in a loop
     enum
     {
@@ -381,3 +383,82 @@ public:
 };
 
 class CEntryExit;
+
+class CTaskComplexGoToPointAndStandStillTimed : public CTaskComplexGoToPointAndStandStill
+{
+public:
+    static const int ms_iTime;
+private:
+    int m_iTime;
+    CTaskTimer m_timer;
+public:
+    CTaskComplexGoToPointAndStandStillTimed(const int, const CVector &, const float, const float, const int);
+    virtual ~CTaskComplexGoToPointAndStandStillTimed();
+    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
+    virtual CTask* Clone() const
+    {
+        return new CTaskComplexGoToPointAndStandStillTimed(m_iMoveState, m_vTarget, m_fTargetRadius,
+                                                           m_fSlowDownDistance, m_iTime);
+    }
+    virtual CTask* CreateFirstSubTask(CPed* pPed);
+    virtual CTask* ControlSubTask(CPed* pPed);
+    virtual void StopTimer(const CEvent* pEvent);
+};
+
+class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
+{
+    CEntity* m_pEntity;
+    bool m_bFacingEntity;
+    CVector m_vTarget;
+    float m_fHeadingChangeRateFrac;
+    float m_fHeadingTolerance;
+public:
+    CTaskComplexTurnToFaceEntityOrCoord(CEntity *, const float, const float);
+    CTaskComplexTurnToFaceEntityOrCoord(const CVector &, const float, const float);
+    virtual ~CTaskComplexTurnToFaceEntityOrCoord();
+    virtual CTask* Clone() const
+    {
+        if (m_bFacingEntity)
+            return new CTaskComplexTurnToFaceEntityOrCoord(m_pEntity, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+        return new CTaskComplexTurnToFaceEntityOrCoord(m_vTarget, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY; }
+    virtual CTask* CreateNextSubTask(CPed* pPed);
+    virtual CTask* CreateFirstSubTask(CPed* pPed);
+    virtual CTask* ControlSubTask(CPed* pPed);
+private:
+    float ComputeTargetHeading(CPed* pPed) const;
+};
+
+class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim
+{
+public:
+    static const float ms_fPosAccuracy;
+    static const float ms_fHeadingAccuracy;
+private:
+    CVector m_vPos;
+    float m_fHeading;
+    float m_fSpeed;
+    uint8 m_bFirstTime : 1;
+    uint8 m_bRunningAnim : 1;
+    int m_iTimer;
+public:
+    CTaskSimpleSlideToCoord(const CVector &, const float, const float);
+    CTaskSimpleSlideToCoord(const CVector &, const float, const float, const char *, const char *, const int32,
+                            const float, const bool, const int);
+    virtual ~CTaskSimpleSlideToCoord();
+    virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
+    virtual CTask* Clone() const
+    {
+        if (m_bRunningAnim)
+            return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed, m_animName, m_animGroupName, m_flags,
+                                               m_fBlendDelta, m_bRunInSequence, m_iTime);
+        else
+            return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_SLIDE_TO_COORD;
+    }
+    virtual bool ProcessPed(CPed* pPed);
+};

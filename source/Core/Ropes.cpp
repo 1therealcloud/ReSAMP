@@ -1,4 +1,5 @@
 #include "ropes.h"
+#include "../Scripts/script.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -426,12 +427,13 @@ void CRope::Update()
                 if (RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_WINCHPEOPLEPICKUP || RopeType == ROPETYPE_RCHELI)
                 {
                     int16 PadPosition = CPad::GetPad(0)->GetCarGunUpDown();
-                    if (PadPosition != 0)
+                    if ((PadPosition < 0 && CTheScripts::bEnableCraneRaise) || (PadPosition > 0 && CTheScripts::bEnableCraneLower))
                         m_fWinchHeight -= CTimer::GetTimeStep() * PadPosition * 0.00001f;
                     m_fWinchHeight = CMaths::Min(0.84f, m_fWinchHeight);
                 }
                 else
                 {
+                    if (CTheScripts::bEnableCraneRaise)
                     {
                         fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonSquare() * 0.00001f;
                         if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
@@ -442,6 +444,7 @@ void CRope::Update()
                         }
                         m_fWinchHeight += fMoveDistance;
                     }
+                    if (CTheScripts::bEnableCraneLower)
                     {
                         fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonCross() * 0.00001f;
                         if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
@@ -529,7 +532,7 @@ void CRope::Update()
 
             if (m_pWinchCarriedObject)
             {
-                if (DoControlsApply() && CPad::GetPad(0)->CarGunJustDown())
+                if (DoControlsApply() && CTheScripts::bEnableCraneRelease && CPad::GetPad(0)->CarGunJustDown())
                     ReleasePickedUpObject();
                 if (m_pWinchCarriedObject && m_pWinchCarriedObject->m_nPhysicalFlags.bRenderScorched)
                     ReleasePickedUpObject();

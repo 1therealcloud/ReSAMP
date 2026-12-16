@@ -422,6 +422,8 @@ bool CGame::Shutdown()
     CSkidmarks::Shutdown();
     CWeaponEffects::Shutdown();
 
+    CTaskSequences::CleanUpForShutdown();
+
     CPools::ShutDown();
 
     CCarFXRenderer::Shutdown();
@@ -1556,6 +1558,7 @@ void cHandlingDataMgr::LoadHandlingData()
                         pHand->fCollisionDamageMultiplier = atof(token);
                         break;
                     case 30:
+                        pHand->nMonetaryValue = atoi(token);
                         break;
                     case 31:
                         sscanf(token, "%x", &pHand->mFlags);

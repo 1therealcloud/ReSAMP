@@ -82,6 +82,13 @@ enum
 class CTrain : public CVehicle
 {
 public:
+    static CTrain* FindCarriage(CTrain* pEngine, uint8 CarriageNumber);
+    static CTrain* FindCaboose(CTrain* pEngine);
+    static void ReleaseOneMissionTrain(CTrain* pEngine);
+    static void RemoveMissionTrains();
+    static void RemoveAllTrains();
+    static void SetTrainSpeed(CTrain* pTrain, float NewSpeed);
+    static void SetTrainCruiseSpeed(CTrain* pTrain, float NewSpeed);
     // DoorState
     enum
     {

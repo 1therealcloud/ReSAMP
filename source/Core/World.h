@@ -85,6 +85,7 @@ public:
                                                    CEntity** ppResults);
     static bool CameraToIgnoreThisObject(CEntity* pObject);
     static int32 FindPlayerSlotWithVehiclePointer(CEntity* pVehicle);
+    static int32 FindPlayerSlotWithPedPointer(void* pPlayersPed);
     static bool GetIsLineOfSightSectorClear(CSector& sector, CRepeatSector& rsector, const CColLine& line, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static bool GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);

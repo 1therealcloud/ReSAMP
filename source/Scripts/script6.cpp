@@ -672,9 +672,32 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
         return 0;
     case COMMAND_CAN_CHAR_SEE_DEAD_CHAR:
     {
+        ePedType PedType;
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
-        UpdateCompareFlag(false);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        PedType = (ePedType)ScriptParams[1];
+        // Android has CEntityScanner::MAX_NUM_ENTITIES here; the getter (PedIntelligence.cpp's form) brings out this
+        // file's copy of it (4893f0), right after GetNearbyPeds' as in the header
+        const int N = pPed->GetPedIntelligence()->GetMaxNumPedsInRange();
+        CEntity **ppNearbyEntities = pPed->GetPedIntelligence()->GetNearbyPeds();
+        LatestCmpFlagResult = FALSE;
+        for (loop = 0; loop < N; loop++)
+        {
+            CEntity* pNearbyEntity = ppNearbyEntities[loop];
+            if (pNearbyEntity)
+            {
+                CPed* pNearbyPed = (CPed *)pNearbyEntity;
+                if (!pNearbyPed->IsAlive())
+                {
+                    if (CPedGeometryAnalyser::CanPedTargetPed(*pPed, *pNearbyPed, true))
+                    {
+                        LatestCmpFlagResult = TRUE;
+                        break;
+                    }
+                }
+            }
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     }
     case COMMAND_SET_ENTER_CAR_RANGE_MULTIPLIER:
@@ -702,11 +725,9 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_SHUT_CHAR_UP:
-    {
+        // ped speech is cut
         CollectParameters(2);
-        CommandNotSupported(CurrCommand);
         return 0;
-    }
     case COMMAND_SET_ENABLE_RC_DETONATE:
     {
         CollectParameters(1);

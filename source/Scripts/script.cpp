@@ -99,7 +99,6 @@ int32 CTheScripts::StoreVehicleIndex;
 uint8 CTheScripts::FailCurrentMission;
 bool CTheScripts::bMiniGameInProgress;
 bool CTheScripts::bDisplayNonMiniGameHelpMessages;
-bool CTheScripts::bPlayerIsOffTheMap;
 uint8 CTheScripts::RadarZoomValue;
 bool CTheScripts::RadarShowBlipOnAllLevels;
 bool CTheScripts::HideAllFrontEndMapBlips;
@@ -263,7 +262,7 @@ void CMissionCleanup::Process()
                 pObject = CPools::GetObjectPool().GetAt(Curr->Id);
                 if (pObject)
                 {
-                    CTheScripts::CleanUpThisObject(pObject);
+                    CObject::CleanUpThisObject(pObject);
                 }
                 break;
             case CLEANUP_EFFECT_SYSTEM:
@@ -293,6 +292,15 @@ void CMissionCleanup::Process()
                 break;
             case CLEANUP_TEXTURE_DICTIONARY:
                 CTheScripts::RemoveScriptTextureDictionary();
+                break;
+            case CLEANUP_SEQUENCE_TASK:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEQUENCE_TASK);
+                if (ActualIndex >= 0)
+                {
+                    CTaskSequences::ms_taskSequence[ActualIndex].SetCanBeEmptied(true);
+                    CTaskSequences::ms_bIsOpened[ActualIndex] = false;
+                    CTheScripts::ScriptSequenceTaskArray[ActualIndex].bUsed = false;
+                }
                 break;
             }
             RemoveEntityFromList(Curr->Id, Curr->Type);
@@ -1168,13 +1176,13 @@ void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, floa
         else
             pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
 
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
     }
     else
     {
         if (bOffset)
             NewZ += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pPed);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pPed);
 
         pPed->Teleport(CVector(NewX, NewY, NewZ), false);
     }
@@ -1473,6 +1481,19 @@ void CStuckCarCheck::AddCarToCheck(int32 NewCarID, float StuckRad, uint32 CheckE
     }
 }
 
+// WEAPONTYPE_ANYMELEE or WEAPONTYPE_ANYWEAPON
+bool CTheScripts::CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType)
+{
+    if (DamagedBy == -1)
+        return false;
+    if (GeneralWeaponType == WEAPONTYPE_ANYMELEE)
+        return DamagedBy >= WEAPONTYPE_UNARMED && DamagedBy <= WEAPONTYPE_CANE;
+    if (GeneralWeaponType == WEAPONTYPE_ANYWEAPON)
+        return (DamagedBy >= WEAPONTYPE_UNARMED && DamagedBy <= WEAPONTYPE_INFRARED) ||
+               DamagedBy == WEAPONTYPE_EXPLOSION || DamagedBy == WEAPONTYPE_UZI_DRIVEBY;
+    return false;
+}
+
 void CTheScripts::RemoveScriptTextureDictionary()
 {
     uint16 loop;
@@ -1501,8 +1522,16 @@ void CRunningScript::ShutdownThisScript()
 
 void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrCommand)
 {
-    // no sequences, groups or brains: a task for no ped is dropped, a ped gets it through the event
-    CPed *pPed = iPedID != -1 ? CPools::GetPedPool().GetAt(iPedID) : NULL;
+    // no groups or brains: -1 adds the task to the open sequence, a ped gets it through the event
+    if (iPedID == -1)
+    {
+        if (CTaskSequences::ms_iActiveSequence >= 0)
+            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+        else
+            delete pTask;
+        return;
+    }
+    CPed *pPed = CPools::GetPedPool().GetAt(iPedID);
     if (pPed == NULL)
     {
         delete pTask;
@@ -1989,7 +2018,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 CurrCommand)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         NewZ += CWorld::Players[PlayerIndex].pPed->GetDistanceFromCentreOfMassToBaseOfModel();
         CWorld::Players[PlayerIndex].pPed->SetPosition(NewX, NewY, NewZ);
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), CWorld::Players[PlayerIndex].pPed);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), CWorld::Players[PlayerIndex].pPed);
         CPlayerPed::ReactivatePlayerPed(PlayerIndex);
         ScriptParams[0] = PlayerIndex;
         StoreParameters(1);
@@ -2361,7 +2390,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
         TempCoors = CVector(NewX, NewY, NewZ);
         pPed->SetPosition(TempCoors);
         pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-        CTheScripts::ClearSpaceForMissionEntity(TempCoors, pPed);
+        CWorld::ClearSpaceForMissionEntity(TempCoors, pPed);
         if (IsThisAMissionScript)
             pPed->m_nFlags.bIsStaticWaitingForCollision = true;
         CWorld::Add(pPed);
@@ -2373,7 +2402,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
     case COMMAND_DELETE_CHAR:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        CTheScripts::RemoveThisPed(pPed);
+        CWorld::RemoveThisPed(pPed);
         if (IsThisAMissionScript)
             CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
         return 0;
@@ -2658,9 +2687,10 @@ void CTheScripts::Init()
     bMiniGameInProgress = false;
     bDisplayNonMiniGameHelpMessages = true;
 
-    bPlayerIsOffTheMap = false;
     RadarZoomValue = 0;
     RadarShowBlipOnAllLevels = false;
+    CHud::bScriptForceDisplayWithCounters = false;
+    CUserDisplay::OnscnTimer.FreezeTimers = false;
     HideAllFrontEndMapBlips = false;
     bDisplayHud = true;
     fCameraHeadingWhenPlayerIsAttached = 0.0f;
@@ -2801,6 +2831,13 @@ void CTheScripts::Init()
     }
 
     NumberOfScriptCheckpoints = 0;
+
+    for (Counter = 0; Counter < NUM_SCRIPT_SEQUENCE_TASKS; Counter++)
+    {
+        ScriptSequenceTaskArray[Counter].bUsed = false;
+        ScriptSequenceTaskArray[Counter].ReferenceIndex = 1;
+    }
+    CTaskSequences::Init();
 }
 
 int8 CRunningScript::ProcessCommands200To299(int32 CurrCommand)
@@ -3004,7 +3041,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 CurrCommand)
         pObject->UpdateRwFrame();
         if (pModel->AsLodAtomicModelInfoPtr())
             pObject->SetupBigBuilding();
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObject);
+        CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObject);
         CWorld::Add(pObject);
         ScriptParams[0] = CPools::GetObjectPool().GetIndex(pObject);
         StoreParameters(1);

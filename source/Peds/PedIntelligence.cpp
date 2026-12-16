@@ -1020,6 +1020,7 @@ void CPedIntelligence::ProcessAfterPreRender()
     }
 }
 
+int CPedIntelligence::ms_iDesiredMoveState = PEDMOVE_RUN;
 const float CPedIntelligence::ms_fSenseRange = 15.0f;
 const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
 const int CPedIntelligence::ms_iStaticCounterStuckCount = 30;

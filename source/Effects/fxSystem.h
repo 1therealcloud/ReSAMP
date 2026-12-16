@@ -163,6 +163,7 @@ class FxSystem_c : public ListItem_c
     CAEFireAudioEntity m_FireAudioEntity;
 
 public:
+    void AttachToBone(CEntity* pEntity, int32 boneTag);
     FxSystem_c();
     ~FxSystem_c();
     void Play();
