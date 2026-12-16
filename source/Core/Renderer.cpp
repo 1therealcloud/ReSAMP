@@ -894,7 +894,7 @@ CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity* pEntity,
     // optimisation: the col model only when the lod distance is past the far plane, it can't be nearer otherwise
     float lodDist = pModelInfo->GetLodDistance();
     if (lodDist > ms_fFarClipPlane)
-        lodDist = CMaths::Min(lodDist, ms_fFarClipPlane + pModelInfo->GetColModel().GetBoundRadius());
+        lodDist = CMaths::Min(lodDist, ms_fFarClipPlane + pModelInfo->GetBoundRadius(CEntity::ms_nBoundsGeneration));
 
     if (!pEntity->m_nFlags.bTunnelTransition)
     {

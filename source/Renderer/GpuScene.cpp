@@ -35,6 +35,8 @@ static const float GPU_SCENE_BASE_LIGHTING = 0.05f;
 #define GPU_SCENE_NEW_FRAMES 6
 // how often a model's atomic is checked again, its materials and textures
 #define GPU_SCENE_MODEL_CHECK_FRAMES 8
+// an object's frame is checked every few frames too, in case it changed without its matrix
+#define GPU_SCENE_OBJECT_CHECK_FRAMES 64
 
 // keep in sync with vk/gpuscene.comp's Params
 struct tGpuSceneParams
@@ -126,6 +128,17 @@ static void SetRows(float* pRows, const rw::Matrix* m)
     pRows[9] = m->up.z;
     pRows[10] = m->at.z;
     pRows[11] = m->pos.z;
+}
+
+// whether the entity's matrix is what SetRows made the rows
+static bool IsMatrixAtRows(const CMatrix& m, const float* pRows)
+{
+    const CVector& r = m.GetRight();
+    const CVector& f = m.GetForward();
+    const CVector& u = m.GetUp();
+    const CVector& p = m.GetTranslate();
+    return pRows[0] == r.x && pRows[1] == f.x && pRows[2] == u.x && pRows[3] == p.x && pRows[4] == r.y && pRows[5] == f.y && pRows[6] == u.y && pRows[7] == p.y &&
+           pRows[8] == r.z && pRows[9] == f.z && pRows[10] == u.z && pRows[11] == p.z;
 }
 
 static void Fallback(const tGpuCandidate* c)
@@ -300,12 +313,21 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     }
     tGpuSlot* pSlot = &s_aSlots[slot];
 
-    // optimisation: a building doesn't turn, its position tells if it moved
+    // optimisation: a building doesn't turn, its position tells if it moved. an unscaled object's frame is its matrix,
+    // the matrix it was set to tells
     const CVector& vecPos = pEntity->GetPosition();
     const rw::Matrix* pLtm = NULL;
     float rows[12];
     bool bMoved = false;
-    if (bNew || !pEntity->GetIsTypeBuilding() || vecPos.x != pSlot->pos[0] || vecPos.y != pSlot->pos[1] || vecPos.z != pSlot->pos[2])
+    bool bCheck = bNew;
+    if (!bNew && pEntity->GetIsTypeBuilding())
+        bCheck = vecPos.x != pSlot->pos[0] || vecPos.y != pSlot->pos[1] || vecPos.z != pSlot->pos[2];
+    else if (!bNew)
+    {
+        const CObject* pObj = (const CObject*)pEntity;
+        bCheck = pObj->m_fScale != 1.0f || pObj->m_nObjectFlags.bScaled || (s_nFrame + (uint32)slot) % GPU_SCENE_OBJECT_CHECK_FRAMES == 0 || !IsMatrixAtRows(pEntity->GetMatrix(), pSlot->rows);
+    }
+    if (bCheck)
     {
         pLtm = pAtomic->getFrame()->getLTM();
         SetRows(rows, pLtm);

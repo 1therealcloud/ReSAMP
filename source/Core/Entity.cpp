@@ -501,7 +501,7 @@ CVector CEntity::GetBoundCentre() const
 
 void CEntity::GetBoundCentre(CVector& centre) const
 {
-    TransformIntoWorldSpace(centre, CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundOffset());
+    TransformIntoWorldSpace(centre, CModelInfo::GetModelInfo(m_nModelIndex)->GetBoundOffset(ms_nBoundsGeneration));
 }
 
 void CEntity::UpdateRwFrame()

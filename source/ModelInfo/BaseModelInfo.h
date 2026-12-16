@@ -59,6 +59,11 @@ protected:
     CColModel* m_pColModel;
     float m_lodDistance;
     rw::Object* m_pRwObject;
+    // optimisation: the col model's bound sphere without going to it, while CEntity's bounds generation matches
+    CVector m_vecBoundOffset;
+    float m_fBoundRadius;
+    uint32 m_nBoundsGen;
+    void CacheBounds(uint32 gen);
 
 public:
     CBaseModelInfo();
@@ -208,6 +213,19 @@ public:
     CBoundingBox& GetBoundingBox()
     {
         return *m_pColModel;
+    }
+    // GetBoundingBox's, gen is CEntity::ms_nBoundsGeneration
+    const CVector& GetBoundOffset(uint32 gen)
+    {
+        if (m_nBoundsGen != gen)
+            CacheBounds(gen);
+        return m_vecBoundOffset;
+    }
+    float GetBoundRadius(uint32 gen)
+    {
+        if (m_nBoundsGen != gen)
+            CacheBounds(gen);
+        return m_fBoundRadius;
     }
     void SetColModel(CColModel* pColModel, bool bOwnColModel);
     void DeleteCollisionModel();

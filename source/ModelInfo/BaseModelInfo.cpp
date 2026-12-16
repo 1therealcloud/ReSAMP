@@ -7,6 +7,7 @@
 #include "ModelInfo.h"
 #include "TimeModelInfo.h"
 
+#include <atomic>
 #include <unordered_map>
 
 #include <string>
@@ -14,13 +15,14 @@
 // the models' names by their keys, which is all the game keeps of them, for the debug overlay
 static std::unordered_map<uint32, std::string> s_modelNames;
 
-CBaseModelInfo::CBaseModelInfo() : m_numRefs(0), m_txdIndex(-1) {}
+CBaseModelInfo::CBaseModelInfo() : m_numRefs(0), m_txdIndex(-1), m_nBoundsGen(0) {}
 
 void CBaseModelInfo::Init()
 {
     m_numRefs = 0;
     m_txdIndex = -1;
     m_pColModel = NULL;
+    m_nBoundsGen = 0;
     m_n2dEffects = -1;
     m_num2dEffects = 0;
     m_dynamicIndex = -1;
@@ -77,9 +79,27 @@ void CBaseModelInfo::RemoveRef()
     RemoveTexDictionaryRef();
 }
 
+void CBaseModelInfo::CacheBounds(uint32 gen)
+{
+    if (m_pColModel)
+    {
+        m_vecBoundOffset = m_pColModel->GetBoundOffset();
+        m_fBoundRadius = m_pColModel->GetBoundRadius();
+    }
+    else
+    {
+        m_vecBoundOffset = CVector(0.0f, 0.0f, 0.0f);
+        m_fBoundRadius = 0.0f;
+    }
+    // the bounds before the generation, for a reader on another thread
+    std::atomic_signal_fence(std::memory_order_release);
+    m_nBoundsGen = gen;
+}
+
 void CBaseModelInfo::SetColModel(CColModel* pColModel, bool bOwnColModel)
 {
     m_pColModel = pColModel;
+    m_nBoundsGen = 0;
     SetOwnsColModel(bOwnColModel);
     CEntity::InvalidateAllBounds();
 
@@ -106,6 +126,7 @@ void CBaseModelInfo::DeleteCollisionModel()
     }
 
     m_pColModel = NULL;
+    m_nBoundsGen = 0;
 }
 
 C2dEffect* CBaseModelInfo::Get2dEffect(int32 i)

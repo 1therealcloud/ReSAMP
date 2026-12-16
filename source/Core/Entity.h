@@ -454,7 +454,7 @@ public:
 
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetBoundRadius(ms_nBoundsGeneration);
 }
 
 // clears a reference registered with RegisterReference
