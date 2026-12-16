@@ -927,7 +927,7 @@ void CBike::ProcessControl()
         }
     }
 
-    if (m_nVehicleFlags.bRestingOnPhysical)
+    if (IsOnMovingPhysical())
     {
         bSkipPhysics = false;
         m_nNoOfStaticFrames = 0;

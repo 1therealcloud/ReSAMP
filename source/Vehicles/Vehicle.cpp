@@ -6415,3 +6415,66 @@ bool CVehicle::CanPedLeanOut(CPed* pPed) const
         return false;
     return true;
 }
+
+// a car's or a bike's wheels' ground
+static CPhysical** GetGroundPhysicals(CVehicle* pVehicle, int32& nNum)
+{
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        nNum = MAX_WHEELS;
+        return ((CAutomobile*)pVehicle)->m_aGroundPhysicalPtrs;
+    }
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        nNum = NUM_BIKE_WHEEL_LINES;
+        return ((CBike*)pVehicle)->m_aGroundPhysicalPtrs;
+    }
+    nNum = 0;
+    return NULL;
+}
+
+// optimisation: an object the server placed stays where it is, what rests on it sleeps as on the map's ground. one
+// that moves or is attached keeps it awake, the object pool wakes it when the object's placed elsewhere or deleted
+bool CVehicle::IsOnMovingPhysical()
+{
+    if (!m_nVehicleFlags.bRestingOnPhysical)
+        return false;
+    int32 nNum;
+    CPhysical** apGround = GetGroundPhysicals(this, nNum);
+    if (!apGround)
+        return true;
+    for (int32 i = 0; i < nNum; i++)
+    {
+        const CPhysical* pGround = apGround[i];
+        if (!pGround)
+            continue;
+        if (!pGround->GetIsTypeObject() || pGround->m_wNetPoolID == 0xFFFF || pGround->m_pAttachToEntity)
+            return true;
+        const CVector& vecMove = pGround->m_vecMoveSpeed;
+        const CVector& vecTurn = pGround->m_vecTurnSpeed;
+        if (vecMove.x != 0.0f || vecMove.y != 0.0f || vecMove.z != 0.0f || vecTurn.x != 0.0f || vecTurn.y != 0.0f || vecTurn.z != 0.0f)
+            return true;
+    }
+    return false;
+}
+
+void CVehicle::WakeOnObject(CEntity* pObject)
+{
+    CVehiclePool& VehPool = CPools::GetVehiclePool();
+    for (int32 i = VehPool.GetSize() - 1; i >= 0; i--)
+    {
+        CVehicle* pVehicle = VehPool.GetSlot(i);
+        if (!pVehicle)
+            continue;
+        int32 nNum;
+        CPhysical** apGround = GetGroundPhysicals(pVehicle, nNum);
+        for (int32 w = 0; w < nNum; w++)
+        {
+            if (apGround[w] == pObject)
+            {
+                pVehicle->m_nNoOfStaticFrames = 0;
+                break;
+            }
+        }
+    }
+}

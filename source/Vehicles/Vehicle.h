@@ -699,6 +699,9 @@ public:
     void ApplyBoatWaterResistance(struct tBoatHandlingData* pBoatHandling, float fVolumeUnderWater);
     bool AddWheelDirtAndWater(CColPoint& WheelColPoint, bool bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater);
     bool BladeColSectorList(class CPtrList& list, CColModel& TestColModel, CMatrix& mat, int16 nAxis, float fImpactMult);
+    // resting on something that moves it, and waking what sleeps on an object the server moves or deletes
+    bool IsOnMovingPhysical();
+    static void WakeOnObject(CEntity* pObject);
 
     // sa-mp's CVehicle wrappers (VehicleScript.cpp)
     static CVehicle* GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy);

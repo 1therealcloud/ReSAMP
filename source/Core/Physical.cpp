@@ -3942,7 +3942,7 @@ void CPhysical::ProcessCollision()
     m_nPhysicalFlags.bSkipLineCol = false;
 
     if (m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f && m_vecMoveSpeed.z == 0.0f && m_vecTurnSpeed.x == 0.0f && m_vecTurnSpeed.y == 0.0f && m_vecTurnSpeed.z == 0.0f &&
-        !m_nPhysicalFlags.bTrainForceCol && GetStatus() != STATUS_PLAYER && !(GetIsTypeVehicle() && ((CVehicle*)this)->m_nVehicleFlags.bRestingOnPhysical) &&
+        !m_nPhysicalFlags.bTrainForceCol && GetStatus() != STATUS_PLAYER && !(GetIsTypeVehicle() && ((CVehicle*)this)->IsOnMovingPhysical()) &&
         !(GetIsTypePed() && (((CPed*)this)->IsPlayer() || ((CPed*)this)->m_nPedFlags.bTestForBlockedPositions || !((CPed*)this)->m_nPedFlags.bIsStanding)))
     {
         if (GetIsTypePed())

@@ -9,6 +9,7 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectMaterial.h"
+#include "../Vehicles/Vehicle.h"
 #include "../platform/platform.h"
 #include "localplayer.h"
 #include "nethooks.h"
@@ -89,7 +90,11 @@ bool CNetObjectPool::Delete(uint16 wObjectID)
     CObject* pObject = pNet->pObject;
     ScriptCameraDetachFromObject(wObjectID);
     if (pObject)
+    {
+        // what sleeps on it falls
+        CVehicle::WakeOnObject(pObject);
         CObject::DestroyScriptObject(pObject);
+    }
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         delete[] pNet->Materials[i].szText;
     memset(pNet, 0, sizeof(NetObject));
@@ -117,6 +122,7 @@ void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
         return;
     // COMMAND_SET_OBJECT_COORDINATES
     pNet->pObject->Teleport(vecPos, false);
+    CVehicle::WakeOnObject(pNet->pObject);
 }
 
 void CNetObjectPool::SetRotation(uint16 wObjectID, CVector vecRot)
@@ -126,6 +132,7 @@ void CNetObjectPool::SetRotation(uint16 wObjectID, CVector vecRot)
         return;
     pNet->vecTargetRot = vecRot;
     pNet->pObject->PlaceAt(pNet->pObject->GetPosition(), vecRot);
+    CVehicle::WakeOnObject(pNet->pObject);
 }
 
 // as sa-mp's CObject::Stop
