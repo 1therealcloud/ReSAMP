@@ -18,17 +18,22 @@ bool CharsetExists(const char* charset)
     return true;
 }
 
-// what samp servers speak, whatever the system's ansi code page
-static char s_serverCharset[64] = "CP1251";
+// empty for the system's
+static char s_serverCharset[64];
 
 const char* GetServerCharset()
 {
-    return s_serverCharset;
+    return s_serverCharset[0] ? s_serverCharset : GetSystemCharset();
 }
 
 bool SetServerCharset(const char* charset)
 {
-    if (!charset || !*charset || strlen(charset) >= sizeof(s_serverCharset) || !CharsetExists(charset))
+    if (!charset || !*charset)
+    {
+        s_serverCharset[0] = '\0';
+        return true;
+    }
+    if (strlen(charset) >= sizeof(s_serverCharset) || !CharsetExists(charset))
         return false;
     StrCopy(s_serverCharset, charset);
     return true;

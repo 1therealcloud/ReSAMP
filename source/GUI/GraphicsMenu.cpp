@@ -113,7 +113,8 @@ static const sGraphicsSetting aAudio[] = {
 static const sGraphicsSetting aMisc[] = {
     {EXTRA_SETTING_CHARSET,
      "Charset",
-     "What the servers' text is in: chat, dialogs, names, text draws and scripts. Most Russian and Ukrainian servers use Cyrillic.",
+     "What the servers' text is in: chat, dialogs, names, text draws and scripts. System default is Windows' language for "
+     "non-Unicode programs, most Russian and Ukrainian servers use Cyrillic.",
      GRAPHICS_MENU_NO_DEVICE,
      {},
      {},

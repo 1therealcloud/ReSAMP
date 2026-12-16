@@ -6,9 +6,9 @@
 // the client's ui keeps its text in utf-8; servers send and expect bytes in their own charset, converted where the
 // strings cross the network. Charsets are iconv names
 
-// the charset of the servers' strings, the extra settings', cp1251 by default
+// the charset of the servers' strings, the extra settings', the system's by default
 const char* GetServerCharset();
-// false when iconv doesn't know it, the charset stays as it was
+// NULL for the system's; false when iconv doesn't know it, the charset stays as it was
 bool SetServerCharset(const char* charset);
 // converts a terminated string between charsets; what the target can't represent and invalid input become '?'.
 // Returns the length written, out is always terminated when outSize > 0 and never ends in a cut character

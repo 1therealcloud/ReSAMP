@@ -15,12 +15,13 @@
 
 #define EXTRA_SETTINGS_FILE "extrasettings.ini"
 
-// EXTRA_SETTING_CHARSET's: iconv's name, the file's too, and the list's
+// EXTRA_SETTING_CHARSET's: iconv's name, the file's too, NULL for the system's, and the list's
 static const struct
 {
     const char* pCharset;
     const char* pName;
 } aCharsets[] = {
+    {NULL, "System default"},
     {"CP1251", "Cyrillic (1251)"},
     {"CP1252", "Western European (1252)"},
     {"CP1250", "Central European (1250)"},
@@ -116,6 +117,13 @@ static const struct
 
 static float s_afMultipliers[NUM_EXTRA_MULTIPLIERS];
 
+#define CHARSET_SYSTEM_KEY "system"
+
+static const char* GetCharsetKey(int32 value)
+{
+    return aCharsets[value].pCharset ? aCharsets[value].pCharset : CHARSET_SYSTEM_KEY;
+}
+
 static void ApplyCharset()
 {
     SetServerCharset(aCharsets[s_aValues[EXTRA_SETTING_CHARSET]].pCharset);
@@ -150,7 +158,7 @@ void CExtraSettings::Load()
         {
             for (int32 j = 0; j < aSettingInfo[i].numValues; j++)
             {
-                if (SDL_strcasecmp(pValue->c_str(), aCharsets[j].pCharset) == 0)
+                if (SDL_strcasecmp(pValue->c_str(), GetCharsetKey(j)) == 0)
                     s_aValues[i] = j;
             }
             continue;
@@ -203,7 +211,7 @@ void CExtraSettings::Save()
     {
         char value[16];
         snprintf(value, sizeof(value), "%d", s_aValues[i]);
-        ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, i == EXTRA_SETTING_CHARSET ? aCharsets[s_aValues[i]].pCharset : value);
+        ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, i == EXTRA_SETTING_CHARSET ? GetCharsetKey(s_aValues[i]) : value);
     }
     for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
     {
