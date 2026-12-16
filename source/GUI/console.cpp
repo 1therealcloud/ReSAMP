@@ -143,8 +143,8 @@ static const float CONSOLE_LIST_X = 19.0f;
 static const float CONSOLE_LIST_WIDTH = 240.0f;
 
 // sampfuncs' fonts: small fonts 8 (a raster font, tahoma stands in) and consolas 8 bold for the title, gdi's em of 11
-// pixels: imgui's size is the line's, 13
-static const float CONSOLE_FONT_SIZE = 13.0f;
+// pixels, imgui's line of 13. bigger, tahoma's that small was hard to read next to the menu's
+static const float CONSOLE_FONT_SIZE = 16.0f;
 // the fps counter's lucida console 9, an em of 12 pixels, its line as high, half as big again
 static const float CONSOLE_FPS_FONT_SIZE = 18.0f;
 
