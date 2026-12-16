@@ -1,4 +1,4 @@
-// The imgui menu's graphics and audio settings window
+// The imgui menu's graphics, audio and misc settings window
 #include "GraphicsMenu.h"
 
 #include "../Core/ExtraSettings.h"
@@ -110,6 +110,16 @@ static const sGraphicsSetting aAudio[] = {
     {EXTRA_SETTING_HRTF, "HRTF", "3D sound for headphones: what's above, below and behind can be told apart.", GRAPHICS_MENU_NO_DEVICE},
 };
 
+static const sGraphicsSetting aMisc[] = {
+    {EXTRA_SETTING_CHARSET,
+     "Charset",
+     "What the servers' text is in: chat, dialogs, names, text draws and scripts. Most Russian and Ukrainian servers use Cyrillic.",
+     GRAPHICS_MENU_NO_DEVICE,
+     {},
+     {},
+     CExtraSettings::GetCharsetName},
+};
+
 #ifdef USE_AMD_FSR
 static const sGraphicsSetting aUpscaling[] = {
     {EXTRA_SETTING_UPSCALING,
@@ -158,6 +168,7 @@ static const struct
 #endif
     {"Performance", aPerformance, (int32)IM_ARRAYSIZE(aPerformance)},
     {"Audio", aAudio, (int32)IM_ARRAYSIZE(aAudio)},
+    {"Misc", aMisc, (int32)IM_ARRAYSIZE(aMisc)},
 };
 
 // the setting another has no effect without, -1 for none

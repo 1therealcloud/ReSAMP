@@ -186,11 +186,11 @@ void CChatWindow::Log(int type, const char* text, const char* prefix)
     fopen_s(&file, m_szLogPath, "a");
     if (!file)
         return;
-    // the log keeps the system's charset like samp's, the window's text is utf-8
+    // the log keeps the server's bytes like samp's, the window's text is utf-8
     char systemText[MAX_MESSAGE_LENGTH * UTF8_MAX_CHAR + 1];
     char systemPrefix[sizeof(ChatEntry::prefix)];
-    ConvertCharset("UTF-8", GetSystemCharset(), text, systemText, sizeof(systemText));
-    ConvertCharset("UTF-8", GetSystemCharset(), prefix ? prefix : "", systemPrefix, sizeof(systemPrefix));
+    Utf8ToServer(text, systemText, sizeof(systemText));
+    Utf8ToServer(prefix ? prefix : "", systemPrefix, sizeof(systemPrefix));
     char stamp[32] = {0};
     time_t now = time(nullptr);
     tm info;

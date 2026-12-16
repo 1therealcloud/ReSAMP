@@ -18,10 +18,20 @@ bool CharsetExists(const char* charset)
     return true;
 }
 
+// what samp servers speak, whatever the system's ansi code page
+static char s_serverCharset[64] = "CP1251";
+
 const char* GetServerCharset()
 {
-#pragma todo("server charset: a config or per-server override")
-    return GetSystemCharset();
+    return s_serverCharset;
+}
+
+bool SetServerCharset(const char* charset)
+{
+    if (!charset || !*charset || strlen(charset) >= sizeof(s_serverCharset) || !CharsetExists(charset))
+        return false;
+    StrCopy(s_serverCharset, charset);
+    return true;
 }
 
 // one iconv descriptor per direction, opened on first use

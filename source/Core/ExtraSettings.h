@@ -1,5 +1,5 @@
-// The extra settings, the imgui menu's graphics and audio settings (GUI/GraphicsMenu.cpp): kept in extrasettings.ini in the user
-// files, beside gta_sa.set, as "[section]" and "key = value" lines
+// The extra settings, the imgui menu's graphics, audio and misc settings (GUI/GraphicsMenu.cpp): kept in extrasettings.ini
+// in the user files, beside gta_sa.set, as "[section]" and "key = value" lines
 #pragma once
 
 #include "dma.h"
@@ -30,6 +30,7 @@ enum eExtraSetting
     EXTRA_SETTING_OCCLUSION_CULLING, // what's hidden behind the depth the gpu drew a frame or few ago isn't drawn: off, on
     EXTRA_SETTING_BATCH_DRAWS,       // the plain opaque meshes drawn as records and indirect draws: off, on
     EXTRA_SETTING_GPU_CULLING,       // the batched buildings and objects culled on the gpu, with the batched draws: off, on
+    EXTRA_SETTING_CHARSET,           // the servers' strings: CExtraSettings::GetCharsetName's, kept by name in the file
 #ifdef USE_AMD_FSR
     EXTRA_SETTING_UPSCALING,        // amd fsr over the scene, replaces msaa: off, on
     EXTRA_SETTING_UPSCALE_QUALITY,  // its render size: rw::vk::UpscaleQuality
@@ -112,4 +113,7 @@ public:
     static void GetMultiplierRange(int32 multiplier, float* pMin, float* pMax);
     // clamped. no save while a slider's dragged, the file would be written every frame
     static void SetMultiplier(int32 multiplier, float value, bool bSave);
+
+    // EXTRA_SETTING_CHARSET's values, as the list shows them
+    static const char* GetCharsetName(int32 value);
 };

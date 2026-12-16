@@ -5,6 +5,7 @@
 #include "../Renderer/RealSkybox.h"
 #include "../Renderer/Upscaler.h"
 #include "../RwStuff/TexDb.h"
+#include "../Text/charset.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
 
@@ -13,6 +14,29 @@
 #include <stdlib.h>
 
 #define EXTRA_SETTINGS_FILE "extrasettings.ini"
+
+// EXTRA_SETTING_CHARSET's: iconv's name, the file's too, and the list's
+static const struct
+{
+    const char* pCharset;
+    const char* pName;
+} aCharsets[] = {
+    {"CP1251", "Cyrillic (1251)"},
+    {"CP1252", "Western European (1252)"},
+    {"CP1250", "Central European (1250)"},
+    {"CP1253", "Greek (1253)"},
+    {"CP1254", "Turkish (1254)"},
+    {"CP1255", "Hebrew (1255)"},
+    {"CP1256", "Arabic (1256)"},
+    {"CP1257", "Baltic (1257)"},
+    {"CP1258", "Vietnamese (1258)"},
+    {"CP874", "Thai (874)"},
+    {"CP932", "Japanese (932)"},
+    {"CP936", "Chinese Simplified (936)"},
+    {"CP949", "Korean (949)"},
+    {"CP950", "Chinese Traditional (950)"},
+    {"UTF-8", "Unicode (UTF-8)"},
+};
 
 // where each is in the file, how many values it has and its default
 static const struct
@@ -44,6 +68,7 @@ static const struct
     {"graphics", "occlusionculling", 2, 0},
     {"graphics", "batchdraws", 2, 1},
     {"graphics", "gpuculling", 2, 1},
+    {"misc", "charset", (int32)(sizeof(aCharsets) / sizeof(aCharsets[0])), 0},
 #ifdef USE_AMD_FSR
     {"graphics", "upscaling", 2, 0},
     {"graphics", "upscalequality", 5, rw::vk::UPSCALE_QUALITY},
@@ -91,6 +116,16 @@ static const struct
 
 static float s_afMultipliers[NUM_EXTRA_MULTIPLIERS];
 
+static void ApplyCharset()
+{
+    SetServerCharset(aCharsets[s_aValues[EXTRA_SETTING_CHARSET]].pCharset);
+}
+
+const char* CExtraSettings::GetCharsetName(int32 value)
+{
+    return value >= 0 && value < aSettingInfo[EXTRA_SETTING_CHARSET].numValues ? aCharsets[value].pName : "";
+}
+
 static void GetPath(char* pPath, size_t size)
 {
     snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, InitUserDirectories());
@@ -111,6 +146,15 @@ void CExtraSettings::Load()
         const std::string* pValue = ini.Get(aSettingInfo[i].pSection, aSettingInfo[i].pKey);
         if (!pValue)
             continue;
+        if (i == EXTRA_SETTING_CHARSET)
+        {
+            for (int32 j = 0; j < aSettingInfo[i].numValues; j++)
+            {
+                if (SDL_strcasecmp(pValue->c_str(), aCharsets[j].pCharset) == 0)
+                    s_aValues[i] = j;
+            }
+            continue;
+        }
         char* pEnd;
         long value = strtol(pValue->c_str(), &pEnd, 10);
         if (pEnd != pValue->c_str() && *pEnd == '\0' && value >= 0 && value < aSettingInfo[i].numValues)
@@ -145,6 +189,7 @@ void CExtraSettings::Load()
         if (pEnd != pValue->c_str() && *pEnd == '\0' && isfinite(value) && value >= aMultiplierInfo[i].fMin && value <= aMultiplierInfo[i].fMax)
             s_afMultipliers[i] = value;
     }
+    ApplyCharset();
 }
 
 void CExtraSettings::Save()
@@ -158,7 +203,7 @@ void CExtraSettings::Save()
     {
         char value[16];
         snprintf(value, sizeof(value), "%d", s_aValues[i]);
-        ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, value);
+        ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, i == EXTRA_SETTING_CHARSET ? aCharsets[s_aValues[i]].pCharset : value);
     }
     for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
     {
@@ -301,6 +346,8 @@ void CExtraSettings::Set(int32 setting, int32 value)
     if (!IsAvailable(setting) || value < 0 || value >= GetNumValues(setting) || !IsValueAvailable(setting, value) || value == s_aValues[setting])
         return;
     s_aValues[setting] = value;
+    if (setting == EXTRA_SETTING_CHARSET)
+        ApplyCharset();
     Save();
 }
 
@@ -310,6 +357,7 @@ void CExtraSettings::Reset()
         s_aValues[i] = aSettingInfo[i].defaultValue;
     for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
         s_afMultipliers[i] = 1.0f;
+    ApplyCharset();
     Save();
 }
 
