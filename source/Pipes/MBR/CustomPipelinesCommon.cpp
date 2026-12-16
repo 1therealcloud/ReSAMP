@@ -137,6 +137,10 @@ static rw::Texture* s_pSceneLevels;
 static bool s_bSceneCopyValid;
 // a car asked for it since the last copy
 static bool s_bSceneCopyWanted;
+// optimisation: the settings an atomic's meshes read, once for CustomPipeRender's atomic
+static bool s_bAtomicCached;
+static int32 s_nAtomicReflectMode;
+static bool s_bAtomicTrace;
 static float s_sceneViewProj[16];
 static float s_sceneCamPos[4];
 static float s_sceneSkyTop[4];
@@ -605,6 +609,10 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     const uint32 flags = pAtomic->geometry->flags;
     rwpipe::setWorldMatrix(pAtomic->getFrame()->getLTM());
     const int32 vsBits = rwpipe::lightingCB(pAtomic);
+    const bool bStochasticOn = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
+    s_nAtomicReflectMode = CustomPipeGetReflectionMode();
+    s_bAtomicTrace = CustomPipeCanTraceReflections();
+    s_bAtomicCached = true;
     // the original reads d3d's lighting state, which rw's lighting callback turns on for geometry with normals and lights
     const bool lighting = (flags & rw::Geometry::LIGHT) != 0;
     const bool noLighting = !lighting && !(flags & rw::Geometry::PRELIT);
@@ -713,7 +721,7 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
 
         // the specular light is a directional, so it needs the shader with all lights
         const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
-        const bool stochastic = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0 && IsTextureStochastic(pMaterial->texture);
+        const bool stochastic = bStochasticOn && IsTextureStochastic(pMaterial->texture);
         const int32 alphaTest = rwpipe::getAlphaTest() ? 1 : 0;
         const int32 reflect = params.envMode == PIPE_ENV_RT ? PIPE_REFLECT_RT : params.envMode == PIPE_ENV_SSR ? PIPE_REFLECT_SSR : PIPE_REFLECT_ENV;
 #ifdef RW_VULKAN
@@ -736,6 +744,7 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     }
 
     rwpipe::teardownVertexInput(pHeader);
+    s_bAtomicCached = false;
 }
 
 rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*))
@@ -830,7 +839,8 @@ void CustomPipeTakeSceneCopy()
 rw::Texture* CustomPipeGetSceneCopy()
 {
     // other cameras (the mirrors', the model previews') don't see what the copy saw
-    if (rw::engine->currentCamera != Scene.camera || CustomPipeGetReflectionMode() != 1)
+    const int32 mode = s_bAtomicCached ? s_nAtomicReflectMode : CustomPipeGetReflectionMode();
+    if (rw::engine->currentCamera != Scene.camera || mode != 1)
         return NULL;
     s_bSceneCopyWanted = true;
     if (!s_bSceneCopyValid)
@@ -846,6 +856,8 @@ int32 CustomPipeGetReflectionMode()
 bool CustomPipeCanTraceReflections()
 {
 #ifdef RW_VULKAN
+    if (s_bAtomicCached)
+        return s_bAtomicTrace;
     // the other cameras (the mirrors', the model previews') come before the build or aren't the world's
     return s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::engine->currentCamera == Scene.camera && rw::vk::rtReflectionsReady();
 #else
