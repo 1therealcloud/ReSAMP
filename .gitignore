@@ -5,3 +5,7 @@
 CMakeUserPresets.json
 docs/todo.md
 /tools/__pycache__
+/tools/exgui/lib/
+/tools/exgui/release/
+/tools/exgui/samp.res
+/tools/exgui/backup/

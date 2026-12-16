@@ -40,5 +40,3 @@ set(GTA_SRC_DIR ${CMAKE_SOURCE_DIR}/source)
 
 add_subdirectory(third-party)
 add_subdirectory(source)
-# the launcher leaves itself out where Qt isn't installed
-add_subdirectory(tools/exgui)
