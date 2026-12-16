@@ -117,7 +117,8 @@ jobs:
             libcurl4-openssl-dev libfreetype-dev libfontconfig-dev libvorbis-dev \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev \
             libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev libegl-dev libgl-dev libdrm-dev libgbm-dev \
-            libpulse-dev libasound2-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
+            libpulse-dev libasound2-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev \
+            lazarus
 
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -148,11 +149,7 @@ jobs:
       - name: build
         run: cmake --build build/ci --target gta_sa
 
-      - uses: gcarreno/setup-lazarus@v3
-        with:
-          lazarus-version: stable
-          with-cache: true
-
+      # setup-lazarus' sourceforge debs don't install here, ubuntu's own lazarus does
       - name: launcher
         run: |
           lazbuild --build-mode=Release64 --os=linux --cpu=x86_64 --ws=gtk2 tools/exgui/samp.lpi
