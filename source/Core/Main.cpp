@@ -1,4 +1,5 @@
 #include "../Audio/AudioEngine.h"
+#include "../Audio/ScriptAudioStream.h"
 #include "../Collision/CollisionPlugin.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
@@ -201,6 +202,7 @@ void DoRWStuffEndOfFrame()
     // sa-mp's Present hook, so the menu's frames run it too
     uint64 netStart = SDL_GetTicksNS();
     NetGameProcessFrame();
+    ScriptAudioStreamsProcess();
     s_netTime = SDL_GetTicksNS() - netStart;
 
     RsCameraShowRaster(Scene.camera);

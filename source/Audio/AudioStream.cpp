@@ -23,6 +23,7 @@
 #include <AL/alext.h>
 #include <atomic>
 #include <chrono>
+#include <deque>
 #include <curl/curl.h>
 #include <dr_flac.h>
 #include <dr_mp3.h>
@@ -57,17 +58,15 @@
 #define PREBUFFER_BUFFERS 10
 #define DECODE_FRAMES 2048
 #define DECODER_MAX_CHANNELS 8
+// a cleo stream's pcm decoded ahead of the game's thread
+#define NET_SOURCE_AHEAD_FRAMES (96 * 1024)
 // the least an mp3 read waits for: dr_mp3 asks for 64 kB at once, seconds of a live stream
 #define MP3_MIN_READ 4096
 
 static bool s_bInitialised;
 static std::atomic<bool> s_bActive;
-static std::atomic<bool> s_bStopRequested;
 // the stream's volume as bass' BASS_CONFIG_GVOL_STREAM / 10000, written by the game thread each frame
 static std::atomic<float> s_fGain;
-// the worker's curl multi handle, for the stop to wake its poll
-static std::mutex s_WakeMutex;
-static CURLM* s_pWakeMulti;
 static char s_szURL[257];
 static CVector s_vecPos;
 static float s_fRadius = 50.0f;
@@ -110,9 +109,29 @@ static float GetRadioVolume()
     return FrontEndMenuManager.m_PrefsMusicVolume / (float)VOLUME_MAX;
 }
 
+// a worker's stop, and its curl multi handle for the stop to wake the poll
+struct CStreamControl
+{
+    std::atomic<bool> m_bStopRequested{false};
+    std::mutex m_WakeMutex;
+    CURLM* m_pWakeMulti = nullptr;
+
+    void Stop()
+    {
+        m_bStopRequested = true;
+        std::lock_guard<std::mutex> lock(m_WakeMutex);
+        if (m_pWakeMulti)
+            curl_multi_wakeup(m_pWakeMulti);
+    }
+};
+
+// sa-mp's stream
+static CStreamControl s_Control;
+
 // the http download, on the worker thread: curl's multi interface, pumped while the decoder waits for data
 class CStreamConnection
 {
+    CStreamControl& m_Control;
     CURL* m_pEasy;
     CURLM* m_pMulti;
     std::vector<uint8> m_Data;
@@ -298,7 +317,7 @@ class CStreamConnection
     }
 
 public:
-    CStreamConnection()
+    explicit CStreamConnection(CStreamControl& control) : m_Control(control)
     {
         Reset();
     }
@@ -355,8 +374,8 @@ public:
         m_bDone = false;
         m_StartTime = std::chrono::steady_clock::now();
         {
-            std::lock_guard<std::mutex> lock(s_WakeMutex);
-            s_pWakeMulti = m_pMulti;
+            std::lock_guard<std::mutex> lock(m_Control.m_WakeMutex);
+            m_Control.m_pWakeMulti = m_pMulti;
         }
         return true;
     }
@@ -365,8 +384,8 @@ public:
     {
         if (m_pMulti)
         {
-            std::lock_guard<std::mutex> lock(s_WakeMutex);
-            s_pWakeMulti = nullptr;
+            std::lock_guard<std::mutex> lock(m_Control.m_WakeMutex);
+            m_Control.m_pWakeMulti = nullptr;
         }
         if (m_pMulti && m_pEasy)
             curl_multi_remove_handle(m_pMulti, m_pEasy);
@@ -400,7 +419,7 @@ public:
         if (!m_bDone && !m_nReceived && std::chrono::steady_clock::now() - m_StartTime > std::chrono::milliseconds(STREAM_TIMEOUT_MS))
             m_bDone = true;
 
-        if (!m_bDone && !s_bStopRequested)
+        if (!m_bDone && !m_Control.m_bStopRequested)
             curl_multi_poll(m_pMulti, nullptr, 0, timeoutMs, nullptr);
     }
 
@@ -435,7 +454,7 @@ public:
     // waits for numBytes without reading them, returns what's buffered
     size_t Peek(size_t numBytes)
     {
-        while (GetBuffered() < numBytes && !m_bDone && !s_bStopRequested)
+        while (GetBuffered() < numBytes && !m_bDone && !m_Control.m_bStopRequested)
             Pump(50);
         return GetBuffered();
     }
@@ -444,9 +463,9 @@ public:
     size_t Read(void* pBuffer, size_t numBytes, size_t minFill)
     {
         size_t need = Min(numBytes, minFill);
-        while (GetBuffered() < need && !m_bDone && !s_bStopRequested)
+        while (GetBuffered() < need && !m_bDone && !m_Control.m_bStopRequested)
             Pump(50);
-        if (s_bStopRequested)
+        if (m_Control.m_bStopRequested)
             return 0;
         size_t n = Min(numBytes, GetBuffered());
         if (n)
@@ -899,7 +918,7 @@ class CStreamOutput
         Service(false);
         while (m_FreeBuffers.empty())
         {
-            if (s_bStopRequested)
+            if (s_Control.m_bStopRequested)
                 return false;
             conn.Idle(10);
             Service(false);
@@ -969,7 +988,7 @@ public:
             if (m_Pending.size() >= bufferFrames * 2 && !Queue(conn))
                 return false;
         }
-        return !s_bStopRequested;
+        return !s_Control.m_bStopRequested;
     }
 
     // the stream ended, or changed its rate: plays out what's queued. False on a stop
@@ -979,7 +998,7 @@ public:
             return false;
         for (;;)
         {
-            if (s_bStopRequested)
+            if (s_Control.m_bStopRequested)
                 return false;
             Service(true);
             if (m_FreeBuffers.size() == QUEUE_BUFFERS)
@@ -989,42 +1008,44 @@ public:
     }
 };
 
-// connects (through any playlist), decodes into the mixer until the stream ends or a stop
+// connects through any playlist, null if nothing plays
+static CStreamDecoder* Connect(std::string url, CStreamConnection& conn, CStreamControl& control)
+{
+    for (int depth = 0; depth <= PLAYLIST_MAX_DEPTH && !control.m_bStopRequested; depth++)
+    {
+        if (!conn.Open(url.c_str()))
+            break;
+        eStreamFormat format = DetectFormat(conn);
+        if (format != STREAM_FORMAT_PLAYLIST)
+            return CreateDecoder(format, conn);
+
+        std::string text;
+        char buffer[4096];
+        size_t n;
+        while (text.size() < PLAYLIST_MAX_BYTES && (n = conn.Read(buffer, sizeof(buffer), sizeof(buffer))) != 0)
+            text.append(buffer, n);
+        url = ParsePlaylist(text, conn.GetEffectiveURL());
+        conn.Close();
+        if (url.empty())
+            break;
+    }
+    return nullptr;
+}
+
+// decodes into the mixer until the stream ends or a stop
 static void Worker(std::string url)
 {
     {
-        CStreamConnection conn;
-        std::unique_ptr<CStreamDecoder> pDecoder;
+        CStreamConnection conn(s_Control);
+        std::unique_ptr<CStreamDecoder> pDecoder(Connect(url, conn, s_Control));
 
-        for (int depth = 0; depth <= PLAYLIST_MAX_DEPTH && !s_bStopRequested; depth++)
-        {
-            if (!conn.Open(url.c_str()))
-                break;
-            eStreamFormat format = DetectFormat(conn);
-            if (format != STREAM_FORMAT_PLAYLIST)
-            {
-                pDecoder.reset(CreateDecoder(format, conn));
-                break;
-            }
-
-            std::string text;
-            char buffer[4096];
-            size_t n;
-            while (text.size() < PLAYLIST_MAX_BYTES && (n = conn.Read(buffer, sizeof(buffer), sizeof(buffer))) != 0)
-                text.append(buffer, n);
-            url = ParsePlaylist(text, conn.GetEffectiveURL());
-            conn.Close();
-            if (url.empty())
-                break;
-        }
-
-        if (pDecoder && !s_bStopRequested)
+        if (pDecoder && !s_Control.m_bStopRequested)
         {
             CStreamOutput output;
             if (output.Init())
             {
                 std::vector<float> pcm(DECODE_FRAMES * DECODER_MAX_CHANNELS);
-                while (!s_bStopRequested)
+                while (!s_Control.m_bStopRequested)
                 {
                     uint32 frames = pDecoder->Read(pcm.data(), DECODE_FRAMES);
                     if (!frames || pDecoder->m_nChannels < 1 || pDecoder->m_nChannels > DECODER_MAX_CHANNELS)
@@ -1032,7 +1053,7 @@ static void Worker(std::string url)
                     if (!output.Write(pcm.data(), frames, pDecoder->m_nChannels, pDecoder->m_nSampleRate, conn))
                         break;
                 }
-                if (!s_bStopRequested)
+                if (!s_Control.m_bStopRequested)
                     output.Drain(conn);
             }
         }
@@ -1070,7 +1091,7 @@ void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bo
     // sa-mp.cfg audiomsgoff, toggled by /audiomsg
     if (!(g_pConfig && g_pConfig->GetIntValue("audiomsgoff")) && pChatWindow)
         pChatWindow->AddInfoMessage("Audio stream: %s", s_szURL);
-    s_bStopRequested = false;
+    s_Control.m_bStopRequested = false;
     s_fGain = 0.0f;
     s_bActive = true;
     try
@@ -1083,17 +1104,133 @@ void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bo
     }
 }
 
+struct SNetPcmChunk
+{
+    std::vector<float> m_Samples;
+    uint32 m_nFrames;
+    uint32 m_nPos;
+    uint32 m_nChannels;
+    uint32 m_nSampleRate;
+};
+
+class CNetAudioSource
+{
+public:
+    CStreamControl m_Control;
+    std::mutex m_Mutex;
+    std::deque<SNetPcmChunk> m_Chunks;
+    uint32 m_nQueuedFrames = 0;
+    std::atomic<bool> m_bWorkerDone{false};
+    // the game's thread and the worker
+    std::atomic<int> m_nRefs{2};
+
+    void Release()
+    {
+        if (--m_nRefs == 0)
+            delete this;
+    }
+};
+
+static void NetWorker(CNetAudioSource* pSource, std::string url)
+{
+    {
+        CStreamConnection conn(pSource->m_Control);
+        std::unique_ptr<CStreamDecoder> pDecoder(Connect(url, conn, pSource->m_Control));
+        while (pDecoder && !pSource->m_Control.m_bStopRequested)
+        {
+            // the download goes on while the game's thread is behind, or paused
+            for (;;)
+            {
+                {
+                    std::lock_guard<std::mutex> lock(pSource->m_Mutex);
+                    if (pSource->m_nQueuedFrames < NET_SOURCE_AHEAD_FRAMES)
+                        break;
+                }
+                if (pSource->m_Control.m_bStopRequested)
+                    break;
+                conn.Idle(10);
+            }
+            if (pSource->m_Control.m_bStopRequested)
+                break;
+
+            SNetPcmChunk chunk;
+            chunk.m_Samples.resize(DECODE_FRAMES * DECODER_MAX_CHANNELS);
+            uint32 frames = pDecoder->Read(chunk.m_Samples.data(), DECODE_FRAMES);
+            if (!frames || pDecoder->m_nChannels < 1 || pDecoder->m_nChannels > DECODER_MAX_CHANNELS)
+                break;
+            chunk.m_Samples.resize(frames * pDecoder->m_nChannels);
+            chunk.m_nFrames = frames;
+            chunk.m_nPos = 0;
+            chunk.m_nChannels = pDecoder->m_nChannels;
+            chunk.m_nSampleRate = pDecoder->m_nSampleRate;
+            std::lock_guard<std::mutex> lock(pSource->m_Mutex);
+            pSource->m_Chunks.push_back(std::move(chunk));
+            pSource->m_nQueuedFrames += frames;
+        }
+    }
+    pSource->m_bWorkerDone = true;
+    pSource->Release();
+}
+
+CNetAudioSource* NetAudioSourceOpen(const char* szURL)
+{
+    if (!Init())
+        return nullptr;
+    CNetAudioSource* pSource = new CNetAudioSource;
+    try
+    {
+        std::thread(NetWorker, pSource, std::string(szURL)).detach();
+    }
+    catch (...)
+    {
+        delete pSource;
+        return nullptr;
+    }
+    return pSource;
+}
+
+void NetAudioSourceClose(CNetAudioSource* pSource)
+{
+    pSource->m_Control.Stop();
+    pSource->Release();
+}
+
+uint32 NetAudioSourceRead(CNetAudioSource* pSource, float* pOut, uint32 numFrames, uint32& channels, uint32& sampleRate)
+{
+    std::lock_guard<std::mutex> lock(pSource->m_Mutex);
+    if (pSource->m_Chunks.empty() || (pSource->m_nQueuedFrames < numFrames && !pSource->m_bWorkerDone))
+        return 0;
+    channels = pSource->m_Chunks.front().m_nChannels;
+    sampleRate = pSource->m_Chunks.front().m_nSampleRate;
+    uint32 total = 0;
+    while (total < numFrames && !pSource->m_Chunks.empty())
+    {
+        SNetPcmChunk& chunk = pSource->m_Chunks.front();
+        if (chunk.m_nChannels != channels || chunk.m_nSampleRate != sampleRate)
+            break;
+        uint32 n = Min(numFrames - total, chunk.m_nFrames - chunk.m_nPos);
+        memcpy(pOut + total * channels, chunk.m_Samples.data() + chunk.m_nPos * channels, n * channels * sizeof(float));
+        chunk.m_nPos += n;
+        total += n;
+        pSource->m_nQueuedFrames -= n;
+        if (chunk.m_nPos == chunk.m_nFrames)
+            pSource->m_Chunks.pop_front();
+    }
+    return total;
+}
+
+bool NetAudioSourceEnded(CNetAudioSource* pSource)
+{
+    std::lock_guard<std::mutex> lock(pSource->m_Mutex);
+    return pSource->m_bWorkerDone && pSource->m_Chunks.empty();
+}
+
 // as sa-mp's CAudioStream::Stop, without waiting the worker drops the stream within a tick
 void AudioStreamStop(bool bWait)
 {
     if (!s_bInitialised || !s_bActive)
         return;
-    s_bStopRequested = true;
-    {
-        std::lock_guard<std::mutex> lock(s_WakeMutex);
-        if (s_pWakeMulti)
-            curl_multi_wakeup(s_pWakeMulti);
-    }
+    s_Control.Stop();
     if (bWait)
     {
         while (s_bActive)

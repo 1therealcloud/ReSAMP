@@ -39,6 +39,7 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
+#include "CustomScript.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -519,6 +520,12 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
             pNextOne = pCurrent->pNext;
             if (strcmp(pCurrent->ScriptName, FileName) == 0)
             {
+                if (CCustomScript* pCustom = CCustomScripts::AsCustom(pCurrent))
+                {
+                    CCustomScripts::Terminate(pCustom);
+                    pCurrent = pNextOne;
+                    continue;
+                }
                 pCurrent->RemoveScriptFromList(&CTheScripts::pActiveScripts);
                 pCurrent->AddScriptToList(&CTheScripts::pIdleScripts);
                 pCurrent->ShutdownThisScript();

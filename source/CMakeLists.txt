@@ -351,6 +351,12 @@ add_executable(gta_sa WIN32
 	app/keyboard.cpp
 	platform/platform.cpp
 	Scripts/ScriptConsole.cpp
+	Scripts/CustomScript.cpp
+	Scripts/Plugins/Cleo.cpp
+	Scripts/Plugins/FileSystemOperations.cpp
+	Scripts/Plugins/IniFiles.cpp
+	Scripts/Plugins/IntOperations.cpp
+	Audio/ScriptAudioStream.cpp
 	GUI/chatbubble.cpp
 	GUI/chatwindow.cpp
 	GUI/cmdprocs.cpp

@@ -8,6 +8,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
+#include "../Scripts/CustomScript.h"
 #include "../Network/netgame.h"
 #include "../Network/menupool.h"
 #include "../Vehicles/handlingMgr.h"
@@ -375,6 +376,10 @@ char* CText::Get(const char* Ident)
         memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
         return GxtErrorString;
     }
+
+    // cleo's texts: cleo_text's fxt and the scripts' own, its hook went ahead of the rest
+    if (const char* pCleoText = CCustomScripts::GetText(Ident))
+        return (char*)pCleoText;
 
     // mod loader: the mods' fxt texts, ahead of sa-mp's as the original's text hook went in after sa-mp's
     if (const char* pFxtText = CModFiles::GetText(Ident))

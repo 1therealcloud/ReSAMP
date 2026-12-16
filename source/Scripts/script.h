@@ -224,6 +224,8 @@ public:
     bool DoneDeatharrest;
     int32 EndOfScriptedCutscenePC;
     bool ThisMustBeTheOnlyMissionRunning;
+    // a cleo custom script (CCustomScript), not one of ScriptsArray's
+    bool IsCustomScript;
     uint16 GetIndexOfGlobalVariable();
     int32 *GetPointerToScriptVariable(uint8 VariableScope);
     void UpdatePC(int32 NewPCValue);
@@ -549,7 +551,7 @@ public:
     static bool CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType);
     static void DrawScriptSpritesAndRectangles(bool bBeforeFade);
     static void Init();
-    static void Shutdown() { RemoveScriptTextureDictionary(); }
+    static void Shutdown();
     static void WipeLocalVariableMemoryForMissionScript();
     static void Process();
     static CRunningScript *StartNewScript(uint8 *pStartPC);

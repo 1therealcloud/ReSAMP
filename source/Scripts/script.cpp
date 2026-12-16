@@ -50,6 +50,8 @@
 #include "../GUI/console.h"
 #include "../platform/platform.h"
 #include "ScriptConsole.h"
+#include "CustomScript.h"
+#include "Plugins/Cleo.h"
 #include "../skeleton/skeleton.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
@@ -974,6 +976,7 @@ void CRunningScript::Init()
 
     AndOrState = 0;
     NotForLatestExpression = false;
+    IsCustomScript = false;
     DeatharrestCheckEnabled = true;
     DoneDeatharrest = false;
     EndOfScriptedCutscenePC = 0;
@@ -1973,9 +1976,15 @@ int8 CRunningScript::ProcessCommands0To99(int32 CurrCommand)
             UpdatePC(ScriptParams[0]);
         return 0;
     case COMMAND_TERMINATE_THIS_SCRIPT:
+        if (CCustomScript* pCustom = CCustomScripts::AsCustom(this))
+        {
+            CCustomScripts::Terminate(pCustom);
+            return 1;
+        }
         RemoveScriptFromList(&CTheScripts::pActiveScripts);
         AddScriptToList(&CTheScripts::pIdleScripts);
         ShutdownThisScript();
+        CleoScriptEnded(this);
         return 1;
     case COMMAND_START_NEW_SCRIPT:
     {
@@ -2644,6 +2653,7 @@ void CTheScripts::Init()
 {
     int32 Counter, Counter2;
     CScriptConsole::Init();
+    CCustomScripts::Shutdown();
 
     for (Counter = 0; Counter < SIZE_SCRIPT_SPACE; Counter++)
     {
@@ -2840,6 +2850,8 @@ void CTheScripts::Init()
         ScriptSequenceTaskArray[Counter].ReferenceIndex = 1;
     }
     CTaskSequences::Init();
+
+    CCustomScripts::Init();
 }
 
 int8 CRunningScript::ProcessCommands200To299(int32 CurrCommand)
@@ -3229,7 +3241,11 @@ int8 CRunningScript::ProcessOneCommand()
 
     if (CurrentCommand / NUM_COMMANDS_PER_PROCESS_FUNCTION >= (int16)(sizeof(processCommandFuncs) / sizeof(processCommandFuncs[0])))
     {
-        // past sa's own (cleo's, sampfuncs'): their arguments can't be skipped, so the script ends
+        // past sa's own: cleo's and its plugins'
+        ReturnValue = CleoProcessCommand(this, CurrentCommand);
+        if (ReturnValue >= 0)
+            return ReturnValue;
+        // anything else's (sampfuncs'): the arguments can't be skipped, so the script ends
         CommandNotSupported(CurrentCommand);
         PCPointer = CTheScripts::GetMainScriptAddress(0);
         return 0;
@@ -3383,7 +3399,15 @@ void CTheScripts::Process()
             break;
     }
 
+    CCustomScripts::Process();
+
     CLoadingScreen::NewChunkLoaded();
+}
+
+void CTheScripts::Shutdown()
+{
+    CCustomScripts::Shutdown();
+    RemoveScriptTextureDictionary();
 }
 
 void CRunningScript::CommandNotSupported(int32 CurrCommand)
