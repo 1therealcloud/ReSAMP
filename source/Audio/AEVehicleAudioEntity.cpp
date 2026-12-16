@@ -1342,6 +1342,7 @@ void CAEVehicleAudioEntity::Initialise(CEntity* pVehicle)
     m_State = AE_STATE_CAR_OFF;
     m_AudioGear = 0;
     m_CrzCount = 0.0f;
+    m_fTickSpeed = 0.0f;
     m_DummySlot = -1;
     m_nRainHitCount = 0;
     m_nStallCounter = 0;
@@ -1719,6 +1720,18 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
 
     VehicleParams.nBaseVehicleType = VehicleParams.pVehicle->GetBaseVehicleType();
 
+    // the engine compares speeds 30 hz tick to tick, as at 30 fps: a frame's change is too small at a high frame rate
+    // and leaves it labouring as if up a hill
+    if (CTimer::GetTicks30() && (m_VehicleAudioSetting.VehicleAudioType == AE_CAR || m_VehicleAudioSetting.VehicleAudioType == AE_BIKE))
+    {
+        if (VehicleParams.nBaseVehicleType == VEHICLE_TYPE_CAR)
+            ((CAutomobile*)pObject)->fPrevSpeed = m_fTickSpeed;
+        else if (VehicleParams.nBaseVehicleType == VEHICLE_TYPE_BIKE)
+            ((CBike*)pObject)->fPrevSpeed = m_fTickSpeed;
+        m_fTickSpeed = VehicleParams.fSpeed;
+    }
+    VehicleParams.fTickSpeed = m_fTickSpeed;
+
     switch (m_VehicleAudioSetting.VehicleAudioType)
     {
         case AE_SPECIAL:
@@ -1764,7 +1777,6 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
             ProcessEngineDamage(VehicleParams);
             ProcessVehicleFlatTyre(VehicleParams);
             ProcessRainOnVehicle(VehicleParams);
-            ((CBike*)pObject)->fPrevSpeed = VehicleParams.fSpeed;
             break;
 
         case AE_BMX:
@@ -1838,7 +1850,6 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
             {
                 ProcessPlayerCombine(VehicleParams);
             }
-            ((CAutomobile*)pObject)->fPrevSpeed = VehicleParams.fSpeed;
             break;
     }
 }
@@ -2101,7 +2112,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
                 }
                 else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
                 {
-                    if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE && vp.fZOverSpeed > AE_STEEP_HILL)
+                    if (vp.RealGear < vp.NumGears && vp.fTickSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE && vp.fZOverSpeed > AE_STEEP_HILL)
                     {
                         vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
                         fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
@@ -2200,7 +2211,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
                 }
                 else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
                 {
-                    if (vp.fSpeed > vp.fPrevSpeed + AE_CRZ_TO_ACC_SPEED_CHANGE && vp.RealGear < vp.NumGears && !IsAccInhibitedForTime() &&
+                    if (vp.fTickSpeed > vp.fPrevSpeed + AE_CRZ_TO_ACC_SPEED_CHANGE && vp.RealGear < vp.NumGears && !IsAccInhibitedForTime() &&
                         !CCullZones::DoExtraAirResistanceForPlayer())
                     {
                         m_CrzCount = 0.0f;
@@ -2217,10 +2228,12 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
                     }
                     else
                     {
-                        if (vp.fSpeed > vp.fPrevSpeed - AE_ACC_FOR_CRZ_COUNT)
-                            m_CrzCount = MIN(m_CrzCount + 1.0f, AE_CRZ_MODE_FRAMES_TO_MAX_OUT);
+                        // per 30 hz tick, as the frames it counted at 30 fps
+                        float fTicks = (float)CTimer::GetTicks30();
+                        if (vp.fTickSpeed > vp.fPrevSpeed - AE_ACC_FOR_CRZ_COUNT)
+                            m_CrzCount = MIN(m_CrzCount + fTicks, AE_CRZ_MODE_FRAMES_TO_MAX_OUT);
                         else
-                            m_CrzCount = MAX(m_CrzCount - 0.25f, 0.0f);
+                            m_CrzCount = MAX(m_CrzCount - 0.25f * fTicks, 0.0f);
                         fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
                         fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
                         UpdateVehicleEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
@@ -2312,7 +2325,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
                 }
                 else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
                 {
-                    if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE && vp.fZOverSpeed > AE_STEEP_HILL)
+                    if (vp.RealGear < vp.NumGears && vp.fTickSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE && vp.fZOverSpeed > AE_STEEP_HILL)
                     {
                         vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
                         CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
@@ -2420,7 +2433,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
                 }
                 else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
                 {
-                    if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                    if (vp.RealGear < vp.NumGears && vp.fTickSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
                         (vp.fZOverSpeed > AE_STEEP_HILL || CCullZones::DoExtraAirResistanceForPlayer()) && !IsCrzInhibitedForTime())
                     {
                         vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
@@ -2556,7 +2569,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
                 }
                 else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
                 {
-                    if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE && vp.fZOverSpeed > AE_STEEP_HILL)
+                    if (vp.RealGear < vp.NumGears && vp.fTickSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE && vp.fZOverSpeed > AE_STEEP_HILL)
                     {
                         vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
                         CancelVehicleEngineSound(AE_SOUND_CAR_REV);

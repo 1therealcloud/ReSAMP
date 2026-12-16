@@ -84,6 +84,8 @@ public:
     float fZOverSpeed;
     float fSpeedRatio;
     float fPrevSpeed;
+    // the speed at the last 30 hz tick, fPrevSpeed the one before
+    float fTickSpeed;
     uint8 RealGear;
     bool bHandbrakeOn;
     float fRealRevsRatio;
@@ -104,6 +106,7 @@ public:
         fAbsSpeed = 0.0f;
         fSpeedRatio = 0.0f;
         fPrevSpeed = 0.0f;
+        fTickSpeed = 0.0f;
         RealGear = 0;
         bHandbrakeOn = FALSE;
         fRealRevsRatio = 0.0f;
@@ -132,6 +135,7 @@ private:
     int8 m_State;
     uint8 m_AudioGear;
     float m_CrzCount;
+    float m_fTickSpeed;
     bool m_bSingleGear;
     int16 m_nRainHitCount;
     int16 m_nStalledCount;
