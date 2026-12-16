@@ -59,3 +59,5 @@ void RegisterSampFuncsCommands();
 void SampFuncsProcess();
 void SampFuncsScriptEnded(CRunningScript* pScript);
 void SampFuncsShutdown();
+// whether a sampfuncs command takes any number of arguments to a terminator
+bool SampFuncsIsVariadic(int32 command);

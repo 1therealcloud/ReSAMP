@@ -3,6 +3,7 @@
 #include "script.h"
 #include "commands.h"
 #include "../GUI/console.h"
+#include "Plugins/Cleo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../platform/platform.h"
 
@@ -125,6 +126,19 @@ static bool ParseNumber(const std::string& token, bool* pbFloat, int32* pInt, fl
 }
 
 // the line's command as bytecode
+// the game's, cleo's and sampfuncs' commands that take any number of arguments to a terminator
+static bool IsVariadic(int32 command)
+{
+    static const uint16 aVariadic[] = {COMMAND_START_NEW_SCRIPT, 0x0913, 0x0A92, 0x0A94, 0x0AA5, 0x0AA6, 0x0AA7, 0x0AA8, 0x0AB1, 0x0AB2,
+                                       0x0ACE, 0x0ACF, 0x0AD0, 0x0AD1, 0x0AD3, 0x0AD4, 0x0AD9, 0x0ADA, 0x0E6F};
+    for (uint16 variadic : aVariadic)
+    {
+        if (command == variadic)
+            return true;
+    }
+    return SampFuncsIsVariadic(command);
+}
+
 static bool Compile(const char* line, std::vector<uint8>& code, uint16* pCommand)
 {
     const char* p = line;
@@ -226,8 +240,8 @@ static bool Compile(const char* line, std::vector<uint8>& code, uint16* pCommand
             return false;
         }
     }
-    // the one that takes any number of them
-    if ((command & COMMAND_ID_MASK) == COMMAND_START_NEW_SCRIPT)
+    // those that take any number of them
+    if (IsVariadic(command & COMMAND_ID_MASK))
         Write8(code, ARGLIST_END);
     return true;
 }
@@ -302,6 +316,25 @@ static void CmdOp(const char* params)
 {
     if (*params)
         s_pending.push_back(params);
+}
+
+// sampfuncs' cs: 0A92 run as op, the file's name quoted unless it is
+static void CmdCs(const char* params)
+{
+    if (!*params)
+    {
+        CConsole::Print("Command syntax: cs <filename> [params ...]");
+        return;
+    }
+    if (*params == '"')
+    {
+        s_pending.push_back(std::string("0A92: ") + params);
+        return;
+    }
+    const char* p = params;
+    while (*p && *p != ' ')
+        p++;
+    s_pending.push_back(std::string("0A92: \"") + std::string(params, p) + "\"" + p);
 }
 
 static bool OnUnknownCommand(const char* line)
@@ -444,6 +477,7 @@ void CScriptConsole::Init()
     CConsole::AddCommand("getresult", "print result of last called scm-opcode", CmdGetResult);
     CConsole::AddCommand("threads", "print list of scm threads (available params: all, active, inactive)", CmdThreads);
     CConsole::AddCommand("run", "run opcodes sequence from file", CmdRun);
+    CConsole::AddCommand("cs", "load cleo-script from file", CmdCs);
     CConsole::SetUnknownCommandHandler(OnUnknownCommand);
 }
 

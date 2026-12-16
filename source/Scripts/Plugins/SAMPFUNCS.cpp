@@ -137,6 +137,12 @@ static void WriteAny(CRunningScript* pScript, int32 value, const char* pText = "
         CleoWriteInt(pScript, value);
 }
 
+bool SampFuncsIsVariadic(int32 command)
+{
+    const tOpcodeInfo* pInfo = FindOpcode(command);
+    return pInfo && pInfo->bVariadic;
+}
+
 static int8 NotSupported(CRunningScript* pScript)
 {
     int32 command = CRunningScript::LastCommand;
