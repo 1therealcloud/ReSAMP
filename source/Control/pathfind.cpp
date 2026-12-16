@@ -1,7 +1,6 @@
 #include "pathfind.h"
 
 #include "../Collision/Collision.h"
-#include "../Core/Arch64Serialize.h"
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -15,10 +14,10 @@
 #include <stdio.h>
 #include <string.h>
 
-// CPathNode as nodes*.dat stores it
+// CPathNode as nodes*.dat stores it, the pointers as 32-bit values
 struct CPathNodeSerialize
 {
-    fakePtr pNext, pPrevious;
+    uint32 pNext, pPrevious;
     int16 CoorsX, CoorsY, CoorsZ;
     int16 DistanceToTarget;
     int16 IndexAdjacentNodes;
@@ -40,7 +39,7 @@ struct CPathNodeSerialize
     uint8 SpecialFunction : 4;
 };
 static_assert(sizeof(CPathNodeSerialize) == 28, "nodes*.dat's nodes are 28 bytes");
-static_assert(sizeof(CPathNode) == sizeof(CPathNodeSerialize) - 2 * sizeof(fakePtr), "CPathNode is a file node less its pointers");
+static_assert(sizeof(CPathNode) == sizeof(CPathNodeSerialize) - 2 * sizeof(uint32), "CPathNode is a file node less its pointers");
 
 CPathFind ThePaths;
 

@@ -2,7 +2,6 @@
 
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
-#include "../Core/Arch64Serialize.h"
 #include "../Core/General.h"
 #include "../Core/World.h"
 #include "../Effects/fx.h"
@@ -22,22 +21,22 @@
 #include <tracy/Tracy.hpp>
 #include "../Renderer/RenderZone.h"
 
-// BreakInfo_t as a breakable geometry's plugin data stores it
+// BreakInfo_t as a breakable geometry's plugin data stores it, the pointers as 32-bit values
 typedef struct
 {
     uint32 version;
     uint16 numVerts;
-    fakePtr verts;
-    fakePtr texCoords;
-    fakePtr preLitCols;
+    uint32 verts;
+    uint32 texCoords;
+    uint32 preLitCols;
     uint16 numTris;
-    fakePtr vtxIndices;
-    fakePtr groupId;
+    uint32 vtxIndices;
+    uint32 groupId;
     uint16 numGroups;
-    fakePtr pTexture;
-    fakePtr texNames;
-    fakePtr texMaskNames;
-    fakePtr matCols;
+    uint32 pTexture;
+    uint32 texNames;
+    uint32 texMaskNames;
+    uint32 matCols;
 } BreakInfo_tSerialize;
 static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's header is 0x34 bytes");
 
@@ -80,7 +79,7 @@ rw::Stream* BreakableStreamWrite(rw::Stream* pStream, int32 len, void* pData, in
 {
     BreakInfo_t** ppInfo = PLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
 
-    fakePtr Present = *ppInfo != NULL;
+    uint32 Present = *ppInfo != NULL;
     pStream->write8(&Present, sizeof(Present));
 
     BreakInfo_t* pInfo = *ppInfo;
@@ -112,7 +111,7 @@ rw::Stream* BreakableStreamRead(rw::Stream* pStream, int32 len, void* pData, int
 {
     BreakInfo_t** ppInfo = PLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
 
-    fakePtr Present = 0;
+    uint32 Present = 0;
     pStream->read8(&Present, sizeof(Present));
     *ppInfo = (BreakInfo_t*)(u_native)Present;
 

@@ -654,24 +654,6 @@ public:
     void ClearTasksImmediately();
 };
 
-#include "../Core/Arch64Serialize.h"
-
-// 0x18c bytes, the size CPed::Save writes
-class CPedSaveStructure
-{
-public:
-    CVector m_Position; // 0x00
-    float m_nHealth;    // 0x0c
-    float m_nArmour;    // 0x10
-    // the ports save PC's 32-bit CWeapon (Arch64Serialize.h)
-    CWeaponSaveStructure m_WeaponSlots[NUM_WEAPON_SLOTS];
-    int8 m_nCurrentWeapon;         // 0x180
-    int32 m_lastEntryExit;         // 0x184
-    uint8 m_nExtraMeleeCombo;      // 0x188
-    uint8 m_nExtraMeleeComboFlags; // 0x189
-
-};
-
 bool IsPedPointerValid(CPed* pPed);
 bool IsPedPointerValid_NotInWorld(CPed* pPed);
 
