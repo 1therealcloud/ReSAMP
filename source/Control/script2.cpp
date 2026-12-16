@@ -42,17 +42,17 @@
 // used once with no meaning beyond it. Android's script2.cpp has 26 of their 26 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
 
-Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands300To399(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CPed *pPed;
     CVector TempCoors;
     CObject *pObj;
-    Char ZoneLabel[10];
-    UInt64 FindZoneInt;
-    Int32 BlipIndex;
-    Int32 ActualIndex;
+    char ZoneLabel[10];
+    uint64 FindZoneInt;
+    int32 BlipIndex;
+    int32 ActualIndex;
     float NewX, NewY, NewZ;
     float CosOfRot, SinOfRot;
     float fHeading;
@@ -71,7 +71,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_CAR_GENERATOR:
     {
-        Int32 CarGeneratorIndex;
+        int32 CarGeneratorIndex;
 
         CollectParameters(12);
         NewX = *(float *)&ScriptParams[0];
@@ -103,7 +103,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     }
     case COMMAND_DISPLAY_ONSCREEN_TIMER:
     {
-        UInt16 VarIndex;
+        uint16 VarIndex;
 
         VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(1);
@@ -115,7 +115,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     }
     case COMMAND_CLEAR_ONSCREEN_TIMER:
     {
-        UInt16 VarIndex;
+        uint16 VarIndex;
 
         VarIndex = GetIndexOfGlobalVariable();
         CUserDisplay::OnscnTimer.ClearClock(VarIndex);
@@ -127,7 +127,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         break;
     case COMMAND_CLEAR_ONSCREEN_COUNTER:
     {
-        UInt16 VarIndex;
+        uint16 VarIndex;
 
         VarIndex = GetIndexOfGlobalVariable();
         CUserDisplay::OnscnTimer.ClearCounter(VarIndex);
@@ -138,7 +138,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         FindZoneInt = 0;
-        strcpy((Char *)&FindZoneInt, ZoneLabel);
+        strcpy((char *)&FindZoneInt, ZoneLabel);
         if (pPed->IsPlayer())
         {
         }
@@ -319,7 +319,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
             fHeading -= 360.0f;
-        ScriptParams[0] = *(Int32 *)&fHeading;
+        ScriptParams[0] = *(int32 *)&fHeading;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_CHAR_HEADING:
@@ -351,7 +351,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
             fHeading -= 360.0f;
-        ScriptParams[0] = *(Int32 *)&fHeading;
+        ScriptParams[0] = *(int32 *)&fHeading;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_CAR_HEADING:
@@ -374,7 +374,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
             fHeading -= 360.0f;
-        ScriptParams[0] = *(Int32 *)&fHeading;
+        ScriptParams[0] = *(int32 *)&fHeading;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_OBJECT_HEADING:
@@ -416,8 +416,8 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         return 0;
     case COMMAND_DECLARE_MISSION_FLAG:
     {
-        Int8 ArgType;
-        UInt16 VarIndex;
+        int8 ArgType;
+        uint16 VarIndex;
 
         ArgType = CTheScripts::ReadInt8FromScript(PCPointer);
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
@@ -520,9 +520,9 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     return -1;
 }
 
-Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CPed *pPed;
     CObject *pObj;
@@ -530,14 +530,14 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
     CVector TempCoors;
     CVector Diff;
     char *pString;
-    Char TextLabel[10];
+    char TextLabel[10];
     float NewX, NewY, NewZ;
     float MinX, MaxX, MinY, MaxY, MinZ, MaxZ;
     float temp_float;
-    UInt32 loop;
-    UInt32 CurrentTime;
-    Bool8 WeaponAlreadyAdded;
-    Int32 WeaponSlot;
+    uint32 loop;
+    uint32 CurrentTime;
+    bool WeaponAlreadyAdded;
+    int32 WeaponSlot;
 
     switch (CurrCommand)
     {
@@ -634,9 +634,9 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         TempCoors = pObj->GetPosition();
-        ScriptParams[0] = *(Int32 *)&TempCoors.x;
-        ScriptParams[1] = *(Int32 *)&TempCoors.y;
-        ScriptParams[2] = *(Int32 *)&TempCoors.z;
+        ScriptParams[0] = *(int32 *)&TempCoors.x;
+        ScriptParams[1] = *(int32 *)&TempCoors.y;
+        ScriptParams[2] = *(int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case COMMAND_SET_OBJECT_COORDINATES:

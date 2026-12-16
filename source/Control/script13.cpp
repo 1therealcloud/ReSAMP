@@ -76,20 +76,20 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 // known for them, so they stay numbers (#4452).
 // Its ints left are the local text buffers' sizes and the custom plate's 8 characters (commented where they're read).
 
-Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed;
     CVehicle *pVehicle;
     CVector vec;
     CPlayerInfo *pPlayer;
-    Char *pString;
+    char *pString;
 
-    Char TextLabel[10];
-    Char TextLabel1[10];
-    Char TextLabel2[10];
+    char TextLabel[10];
+    char TextLabel1[10];
+    char TextLabel2[10];
 
-    Int32 ModelIndex, ArrayIndex;
+    int32 ModelIndex, ArrayIndex;
 
     float temp_float;
 
@@ -116,10 +116,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_THIS_HELP_MESSAGE_BEING_DISPLAYED:
     {
-        Char TestMessage[400];
+        char TestMessage[400];
 
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        Char *pString = TheText.Get(TextLabel);
+        char *pString = TheText.Get(TextLabel);
 
         // ME (#3296): libGTASA's pWidgetHelpText is mobile's help-widget queue test here (Android's text); PC compares
         // the text with CHud's help message (rvn2, 2026-11-21)
@@ -432,17 +432,17 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
 // address-taken array's lifetime starts with its block, and only then is the plate string live with NewX, NewY and
 // NewZ, so that it opens the 12-byte slot the original shares with vStartPos, vecDiff and the text labels instead of
 // joining NewX's (frame-model.py live sets). 2533 converts each colour int to float in a statement of its own.
-Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle = NULL;
     CPed *pPed;
     CObject *pObject;
     CVector vec;
 
-    UInt8 new_car_colour;
+    uint8 new_car_colour;
 
-    Int32 iDecisionMakerIndex;
+    int32 iDecisionMakerIndex;
 
     switch (CurrCommand)
     {
@@ -599,8 +599,8 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
             vec.y = *(float *)&ScriptParams[1];
             vec.z = *(float *)&ScriptParams[2];
 
-            Bool8 bPickupFound = FALSE;
-            UInt32 PickupIndex = 0;
+            bool bPickupFound = FALSE;
+            uint32 PickupIndex = 0;
 
             while (PickupIndex < NUMPICKUPS && !bPickupFound)
             {
@@ -634,8 +634,8 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     case COMMAND_MAKE_ROOM_IN_PLAYER_GANG_FOR_MISSION_PEDS:
         CollectParameters(1);
         {
-            Int32 PlayerGroup = FindPlayerPed()->GetPlayerData()->m_PlayerGroup;
-            Int32 ToBeRemoved = CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() -
+            int32 PlayerGroup = FindPlayerPed()->GetPlayerData()->m_PlayerGroup;
+            int32 ToBeRemoved = CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() -
                                 FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize - ScriptParams[0];
             if (ToBeRemoved > 0)
             {
@@ -686,10 +686,10 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
         // libGTASA's DWARF declares CustomPlateString (606) in the inner block, after the
         // CreateCarGenerator call, as Android's text has it; declared there, cl 13's frame is 36 bytes off from +17
-        Char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator
+        char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator
         CollectParameters(12);
         {
-            Int32 CarGeneratorIndex;
+            int32 CarGeneratorIndex;
 
             float NewX = *(float *)&ScriptParams[0];
             float NewY = *(float *)&ScriptParams[1];
@@ -921,7 +921,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         char TextLabel[10];
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
 
-        Char *pString = TheText.Get(TextLabel);
+        char *pString = TheText.Get(TextLabel);
 
         ScriptParams[0] = CFont::GetStringWidth(pString, true, true);
     }
@@ -997,12 +997,12 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         char TextLabel[10];
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
 
-        Char *pString = TheText.Get(TextLabel);
+        char *pString = TheText.Get(TextLabel);
 
         CollectParameters(1);
         int32 nNum = ScriptParams[0];
 
-        Char GxtString[256];
+        char GxtString[256];
         CMessages::InsertNumberInString(pString, nNum, -1, -1, -1, -1, -1, GxtString);
 
         ScriptParams[0] = CFont::GetStringWidth(GxtString, true, true);
@@ -1143,7 +1143,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         char ZoneLabel[8];
         ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
 
-        Char *pZoneName = TheText.Get(ZoneLabel);
+        char *pZoneName = TheText.Get(ZoneLabel);
 
         CHud::SetZoneName(pZoneName, true);
     }
@@ -1252,7 +1252,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         {
             int32 nMenuID = ScriptParams[0];
             int32 nItemNum = ScriptParams[1];
-            bool8 bHighlight = ScriptParams[2];
+            bool bHighlight = ScriptParams[2];
 
             CMenuSystem::HighlightOneItem(nMenuID, nItemNum, bHighlight);
         }

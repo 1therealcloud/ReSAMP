@@ -73,7 +73,7 @@
 // one of the copy protection's rewrites, so every later byte is one off. The rest is the same
 int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)
 {
-    UInt32 Index = 0;
+    uint32 Index = 0;
 
     // the slot search has no found test: a full array writes past its end
 #if defined(GTA_FIXES)
@@ -114,7 +114,7 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
                                         float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
                                         float NewSourceRadius)
 {
-    UInt32 Index = 0;
+    uint32 Index = 0;
 
     // as in AddScriptEffectSystem, no found test: a full array writes past its end
 #if defined(GTA_FIXES)
@@ -206,13 +206,13 @@ void CTheScripts::RemoveScriptSearchLight(int32 ScriptSearchLightIndex)
     }
 }
 
-Bool8 CTheScripts::IsPointWithinSearchLight(CVector &Position, Int32 ActualSearchlightIndex)
+bool CTheScripts::IsPointWithinSearchLight(CVector &Position, int32 ActualSearchlightIndex)
 {
     CVector ForwardEllipseUnitVector, SideEllipseUnitVector, vecCentreOfEllipseToPoint;
     float fLengthOfForwardVector, fLengthOfSideVector;
     float ComponentOfVectorAlongForward, ComponentOfVectorAlongSide;
 
-    Bool8 ReturnValue = FALSE;
+    bool ReturnValue = FALSE;
 
     ForwardEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseForward;
     SideEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseSide;
@@ -240,7 +240,7 @@ Bool8 CTheScripts::IsPointWithinSearchLight(CVector &Position, Int32 ActualSearc
 // Equivalent: the original encodes [esp] without a displacement byte where cl writes [esp + 0], in a function the crack
 // moved. try-func.py --equivalent compares it instruction by instruction and finds the rest the same, so this draft's old
 // note that cl stored y before loading z no longer holds
-Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck)
+bool CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck)
 {
     int32 ActualIndex;
     CVector EntityPos;
@@ -260,9 +260,9 @@ Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEnti
     return FALSE;
 }
 
-Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex)
+bool CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, int32 *pSearchLightIndex)
 {
-    Int32 ArrayIndex;
+    int32 ArrayIndex;
     CVector EntityPos;
 
     *pSearchLightIndex = -1;
@@ -416,7 +416,7 @@ void CTheScripts::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIn
 
 void CTheScripts::ProcessAllSearchLights()
 {
-    UInt8 loop;
+    uint8 loop;
     script_searchlight_struct *pSearchLight;
     CVector vecDiff, vecTranslation;
     float DistanceToPoint;
@@ -574,7 +574,7 @@ void CTheScripts::ProcessAllSearchLights()
 // first; written that way it's 335 bytes off)
 void CTheScripts::RenderAllSearchLights()
 {
-    UInt8 loop;
+    uint8 loop;
     CEntity *pLightSource;
     CVector vecSearchLightSource;
 
@@ -618,9 +618,9 @@ void CTheScripts::RenderAllSearchLights()
 int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY,
                                        float PointAtZ, float Size, int32 CheckpointType)
 {
-    UInt32 Index = 0, UniqueIndex;
+    uint32 Index = 0, UniqueIndex;
     CVector vecSource, vecPointAt;
-    UInt8 red, green, blue, alpha;
+    uint8 red, green, blue, alpha;
 
     // as in AddScriptEffectSystem, no found test: a full array writes past its end
 #if defined(GTA_FIXES)
@@ -712,9 +712,9 @@ void CTheScripts::RemoveScriptCheckpoint(int32 ScriptCheckpointIndex)
 // DEGTORAD, whose outer brackets have cl load it before ScriptParams[4]'s test as the original does (Android writes
 // y's conversion differently from x's too, as -TempVec.y * PI / 180.0f); the GivePedScriptedTask calls pass
 // CurrCommand; a look time of -2 is 0x7fffffff ms, not 999999
-Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
 
     CPed *pPed;
     CPed *pSecondPed;
@@ -732,12 +732,12 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
     CVector ObjRightVec, ObjUpVec, ObjForwardVec;
     CVector rightVec, upVec, forwardVec;
 
-    Int32 FXSystemIndex, ActualIndex;
+    int32 FXSystemIndex, ActualIndex;
 
     float temp_float;
 
-    UInt16 GlobalVarIndex;
-    Char ScriptDebugLabel[40];
+    uint16 GlobalVarIndex;
+    char ScriptDebugLabel[40];
 
     float NewX, NewY, NewZ;
     float DirX, DirY, DirZ;
@@ -746,7 +746,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 
     CRGBA tempRGBA;
     float fHeading;
-    Int32 loop;
+    int32 loop;
 
     CTask *pTask;
 
@@ -871,7 +871,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_FX_SYSTEM:
     {
-        Char FXName[32];
+        char FXName[32];
         FxSystem_c *pNewFxSystem;
 
         ReadTextLabelFromScript(FXName, sizeof(FXName));
@@ -1073,7 +1073,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
             fHeading -= 360.0f;
         }
 
-        ScriptParams[0] = *(Int32 *)&fHeading;
+        ScriptParams[0] = *(int32 *)&fHeading;
         StoreParameters(1);
         return 0;
     case COMMAND_OPEN_CAR_DOOR:
@@ -1103,7 +1103,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         CollectParameters(1);
         const int iPickupID = ScriptParams[0];
 
-        Int32 PickupIndex = CPickups::GetActualPickupIndex(iPickupID);
+        int32 PickupIndex = CPickups::GetActualPickupIndex(iPickupID);
         // no such pickup: a z of -100, the scripts' "no position" (PC sets it first, Android in an else)
         CVector coordVec(0.0f, 0.0f, -100.0f);
         if (PickupIndex != -1)
@@ -1111,9 +1111,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
             coordVec = CPickups::aPickUps[PickupIndex].GetCoors();
         }
 
-        ScriptParams[0] = *(Int32 *)&coordVec.x;
-        ScriptParams[1] = *(Int32 *)&coordVec.y;
-        ScriptParams[2] = *(Int32 *)&coordVec.z;
+        ScriptParams[0] = *(int32 *)&coordVec.x;
+        ScriptParams[1] = *(int32 *)&coordVec.y;
+        ScriptParams[2] = *(int32 *)&coordVec.z;
         StoreParameters(3);
     }
         return 0;
@@ -1220,7 +1220,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_FX_SYSTEM_ON_CHAR:
     {
-        Char FXName[32];
+        char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
 
         ReadTextLabelFromScript(FXName, sizeof(FXName));
@@ -1277,7 +1277,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_FX_SYSTEM_ON_CHAR_WITH_DIRECTION:
     {
-        Char FXName[32];
+        char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
         RwMatrix EffectOrientationMatrix;
 
@@ -1339,7 +1339,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_FX_SYSTEM_ON_CAR:
     {
-        Char FXName[32];
+        char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
 
         ReadTextLabelFromScript(FXName, sizeof(FXName));
@@ -1396,7 +1396,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_FX_SYSTEM_ON_CAR_WITH_DIRECTION:
     {
-        Char FXName[32];
+        char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
         RwMatrix EffectOrientationMatrix;
 
@@ -1458,7 +1458,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_FX_SYSTEM_ON_OBJECT:
     {
-        Char FXName[32];
+        char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
 
         ReadTextLabelFromScript(FXName, sizeof(FXName));
@@ -1515,7 +1515,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_FX_SYSTEM_ON_OBJECT_WITH_DIRECTION:
     {
-        Char FXName[32];
+        char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
         RwMatrix EffectOrientationMatrix;
 
@@ -1607,7 +1607,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CUSTOM_PLATE_FOR_NEXT_CAR:
     {
-        Char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator
+        char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator
         CBaseModelInfo *pModelInfo;
         CVehicleModelInfo *pVehicleModelInfo;
 
@@ -2070,9 +2070,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewCoors = pVehicle->m_vecMoveSpeed;
         NewCoors *= TIMER_STEPS_PER_SECOND;
 
-        ScriptParams[0] = *(Int32 *)&NewCoors.x;
-        ScriptParams[1] = *(Int32 *)&NewCoors.y;
-        ScriptParams[2] = *(Int32 *)&NewCoors.z;
+        ScriptParams[0] = *(int32 *)&NewCoors.x;
+        ScriptParams[1] = *(int32 *)&NewCoors.y;
+        ScriptParams[2] = *(int32 *)&NewCoors.z;
         StoreParameters(3);
         return 0;
     case COMMAND_GET_CAR_MASS:
@@ -2100,9 +2100,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 // their angles with DEGTORAD, whose outer brackets have cl multiply straight after the fld as the original does;
 // GET_NUMBER_OF_FIRES_IN_RANGE reads its range into Radius, not temp_float (frame-model.py original puts that store in
 // Radius's slot; with temp_float every 4-byte slot of the search-light and checkpoint commands moved).
-Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
 
     CPed *pPed, *pSecondPed;
     CVehicle *pVehicle;
@@ -2110,7 +2110,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     CVehicleModelInfo *pVehicleModelInfo;
     CAtomicModelInfo *pUpgradeInfo;
     uint32 UpgradeID;
-    Int32 otherModelId;
+    int32 otherModelId;
 
     CPlayerInfo *pPlayer;
 
@@ -2123,27 +2123,27 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 
     float temp_float;
 
-    Int32 SearchLightIndex, ActualIndex, CheckpointIndex;
+    int32 SearchLightIndex, ActualIndex, CheckpointIndex;
     float SourceX, SourceY, SourceZ;
     float PointAtX, PointAtY, PointAtZ;
     float Radius, SourceRadius, RadiusSqr, fSize;
 
-    Int32 BlipIndex;
+    int32 BlipIndex;
 
-    Char TextString16[18];
+    char TextString16[18];
 
     float NewX, NewY, NewZ;
 
     float NewHeading;
-    Int32 PedPoolIndex;
+    int32 PedPoolIndex;
 
-    Int32 *pGlobalVar;
-    Int32 *pLocalVar;
+    int32 *pGlobalVar;
+    int32 *pLocalVar;
 
     float MinX, MinY;
     float MaxX, MaxY;
 
-    Int32 ModelIndex, ArrayIndex;
+    int32 ModelIndex, ArrayIndex;
 
     float HeadingLimit, VerticalLimit;
     CTask *pTask;
@@ -2153,7 +2153,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
     CNodeAddress ResultNode;
     CRect TempRect;
 
-    Int32 TempID;
+    int32 TempID;
 
     switch (CurrCommand)
     {
@@ -2188,7 +2188,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         HeadingLimit = DEGTORAD(*(float *)&ScriptParams[6]);
         VerticalLimit = DEGTORAD(*(float *)&ScriptParams[7]);
 
-        pPed->AttachPedToBike(pVehicle, CVector(NewX, NewY, NewZ), (UInt16)ScriptParams[5], HeadingLimit, VerticalLimit,
+        pPed->AttachPedToBike(pVehicle, CVector(NewX, NewY, NewZ), (uint16)ScriptParams[5], HeadingLimit, VerticalLimit,
                               (eWeaponType)ScriptParams[8]);
         return 0;
     case COMMAND_TASK_GOTO_CHAR_OFFSET:
@@ -2926,7 +2926,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         CollectParameters(2);
         {
             const int iPedID = ScriptParams[0];
-            const Bool bRight = ScriptParams[1];
+            const bool bRight = ScriptParams[1];
             if (bRight)
                 pTask = new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_WEAPON_CROUCH_RIGHT, 4.0f, false);
             else
@@ -3220,9 +3220,9 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         {
             TempCoors = gFireManager.GetScriptFireCoords(ActualIndex);
 
-            ScriptParams[0] = *(Int32 *)&TempCoors.x;
-            ScriptParams[1] = *(Int32 *)&TempCoors.y;
-            ScriptParams[2] = *(Int32 *)&TempCoors.z;
+            ScriptParams[0] = *(int32 *)&TempCoors.x;
+            ScriptParams[1] = *(int32 *)&TempCoors.y;
+            ScriptParams[2] = *(int32 *)&TempCoors.z;
         }
         else
         {
@@ -3256,9 +3256,9 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
             CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
             if (bSuccess)
             {
-                ScriptParams[0] = *(Int32 *)&Temp.x;
-                ScriptParams[1] = *(Int32 *)&Temp.y;
-                ScriptParams[2] = *(Int32 *)&Temp.z;
+                ScriptParams[0] = *(int32 *)&Temp.x;
+                ScriptParams[1] = *(int32 *)&Temp.y;
+                ScriptParams[2] = *(int32 *)&Temp.z;
 
                 *(float *)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
                 LatestCmpFlagResult = TRUE;
@@ -3266,10 +3266,10 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
             else
             {
                 temp_float = 0.0f;
-                ScriptParams[0] = *(Int32 *)&temp_float;
-                ScriptParams[1] = *(Int32 *)&temp_float;
-                ScriptParams[2] = *(Int32 *)&temp_float;
-                ScriptParams[3] = *(Int32 *)&temp_float;
+                ScriptParams[0] = *(int32 *)&temp_float;
+                ScriptParams[1] = *(int32 *)&temp_float;
+                ScriptParams[2] = *(int32 *)&temp_float;
+                ScriptParams[3] = *(int32 *)&temp_float;
                 LatestCmpFlagResult = FALSE;
             }
         }

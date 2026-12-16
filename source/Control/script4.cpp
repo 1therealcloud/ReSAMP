@@ -80,7 +80,7 @@ extern bool gPlayerPedVisible;
 // 9, a pickup blip's scale of 3 (as script2.cpp's ADD_BLIP_FOR_* commands), and the two commented in place.
 
 // 0x4810C0: only Android's ped group case, as the original tests ArrayToUse against SCRIPT_THING_PED_GROUP alone
-int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
+int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse)
 {
     int32 UniqueId = -1;
 
@@ -95,7 +95,7 @@ int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
 
 void CTheScripts::DrawScriptSpheres()
 {
-    UInt32 loop;
+    uint32 loop;
 
     for (loop = 0; loop < NUM_SCRIPT_SPHERES; loop++)
     {
@@ -112,10 +112,10 @@ void CTheScripts::DrawScriptSpheres()
 // Equivalent: the same instructions as the original's, but its loop padding before the second loop is a 2-byte `lea ebx, [ebx]` where
 // cl emits a 6-byte one, so everything after it sits 4 bytes later here. The original's fill after its `ret` isn't padding
 // (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*): the bytes look rewritten after compiling.
-void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, Int32 NewModIndx)
+void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, int32 OldModIndx, int32 NewModIndx)
 {
-    UInt16 loop;
-    Bool8 Found;
+    uint16 loop;
+    bool Found;
 
     if (pBildng->GetIplIndex() != 0)
         return;
@@ -165,8 +165,8 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, I
 
 void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
 {
-    UInt16 loop;
-    Bool8 Found;
+    uint16 loop;
+    bool Found;
 
     // PC clears both before the IPL check: the original's xors come before its test
     loop = 0;
@@ -208,7 +208,7 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
 
 void CTheScripts::UndoBuildingSwaps()
 {
-    UInt16 loop;
+    uint16 loop;
     uint32 CurrentModelIndex;
 
     for (loop = 0; loop < NUM_BUILDING_SWAPS; loop++)
@@ -225,7 +225,7 @@ void CTheScripts::UndoBuildingSwaps()
 
 void CTheScripts::UndoEntityInvisibilitySettings()
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_INVISIBILITY_SETTINGS; loop++)
     {
@@ -242,31 +242,31 @@ void CTheScripts::UndoEntityInvisibilitySettings()
 // is cleared first and set when true; 816 and 817 go through pPlayer. 845 steps fHeading itself (`+=`/`-=`), where
 // Android sets temp_float: libGTASA's location list has each arm's result in fHeading (D9), none in temp_float, which
 // holds only the 825/854 swaps (an r15c compile of that form gives libGTASA's code and lists)
-Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CPed *pPed, *pSecondPed;
     CObject *pObj;
     CPlayerInfo *pPlayer;
-    Int32 PlayerSlot;
+    int32 PlayerSlot;
     CPedGroup *pPedGroup;
     float NewX, NewY, NewZ;
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     float temp_float;
-    Int16 NumberOfEnts;
-    Int32 PickupIndex, ActualIndex;
-    Int16 GarageIndex;
-    Char GarageName[10];
+    int16 NumberOfEnts;
+    int32 PickupIndex, ActualIndex;
+    int16 GarageIndex;
+    char GarageName[10];
     char *pString;
-    Char TextLabel[10];
+    char TextLabel[10];
     CVector TempCoors;
     CVector PlayerPos;
     ePedType NewPedType;
-    UInt32 NewPedOccupation;
-    UInt16 Tries;
-    Int32 CarPoolIndex, RandomCarIndex;
+    uint32 NewPedOccupation;
+    uint16 Tries;
+    int32 CarPoolIndex, RandomCarIndex;
     CRGBA tempRGBA;
     float fHeading;
     float TargetRotation, RotationStep;
@@ -275,8 +275,8 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
     float XDiff, YDiff, ZDiff;
     float XIncrement, YIncrement, ZIncrement;
     float XComponent, YComponent, ZComponent;
-    Int32 ModelIndex, ArrayIndex;
-    Bool8 ObjectHasCollided;
+    int32 ModelIndex, ArrayIndex;
+    bool ObjectHasCollided;
     CVector BBoxVMin, BBoxVMax;
     CMatrix temp_mat;
     CVector Point1, Point2, Point3, Point4;
@@ -873,13 +873,13 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         {
-            Int16 NumOfEntities;
+            int16 NumOfEntities;
             CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
             CEntity *pClosestObj;
             float ClosestDist;
             CVector ObjPos, DiffVector;
             float Radius;
-            UInt16 loop;
+            uint16 loop;
             float ObjDistance;
 
             Radius = *(float *)&ScriptParams[3];
@@ -1029,7 +1029,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
     return -1;
 }
 
-int32 CTheScripts::GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
+int32 CTheScripts::GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse)
 {
     int32 UniqueId = -1;
 
@@ -1105,16 +1105,16 @@ int32 CTheScripts::GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToU
     return UniqueId;
 }
 
-int32 CTheScripts::GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse)
+int32 CTheScripts::GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse)
 {
-    UInt32 ReferenceIndexOfThisThing;
+    uint32 ReferenceIndexOfThisThing;
     int32 ArrayIndex;
 
     if (Index == -1)
         return -1;
 
     ArrayIndex = Index & SCRIPT_THING_INDEX_MASK;
-    ReferenceIndexOfThisThing = (UInt32)Index >> SCRIPT_THING_REFERENCE_SHIFT;
+    ReferenceIndexOfThisThing = (uint32)Index >> SCRIPT_THING_REFERENCE_SHIFT;
 
     // a miss breaks out to the one `return -1`: the original has a single exit for every miss, and its own return for each hit
     switch (ArrayToUse)
@@ -1180,9 +1180,9 @@ int32 CTheScripts::GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse)
 // Equivalent: the same instructions as the original's, but its loop padding is a 2-byte `lea ecx, [ecx]` where cl emits a 3-byte one,
 // so everything after it sits a byte later here; the original's stray 0x36 after its `ret` is that byte
 // (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*).
-int32 CTheScripts::AddScriptSphere(UInt32 SphereId, CVector CentreCoords, float Radius)
+int32 CTheScripts::AddScriptSphere(uint32 SphereId, CVector CentreCoords, float Radius)
 {
-    UInt32 Index = 0;
+    uint32 Index = 0;
 
     // original bug: no check that a free slot was found (Index 16 writes past the array)
 #if defined(GTA_FIXES)
@@ -1217,25 +1217,25 @@ void CTheScripts::RemoveScriptSphere(int32 ScriptSphereIndex)
 // rhythm-sprite check; 911's SetCurrentTxd and 912's AddTxdSlot take one argument; 932 only sets the name; 984 and 985
 // use the front end menu (FrontEndMenuManager's 0x5c and 0x5f) where Android has its mobile menu; 997 has no HELP_42 hook
 // and 998 none of its own, and both call PC's four-argument SetHelpMessage.
-Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CObject *pObj;
     CPed *pPed;
     CVehicle *pVehicle;
     CPlayerInfo *pPlayer;
     CVector TempCoors, Diff;
     CAnimBlendAssociation *pAnim;
-    Char AnimName[24];
+    char AnimName[24];
     char *pString, *pString2;
-    Char TextLabel[10];
-    Char FileName[50];
-    UInt8 CharLoop;
+    char TextLabel[10];
+    char FileName[50];
+    uint8 CharLoop;
     float NewX, NewY, NewZ;
     float Radius;
     float NewHeading;
-    Int16 GarageIndex;
-    Char GarageName[10];
+    int16 GarageIndex;
+    char GarageName[10];
     CNodeAddress ResultNode;
     CVector CurrentObjectSpeed;
     float CentreX, CentreY, CentreZ;
@@ -1243,13 +1243,13 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     float temp_float;
-    Int16 NumberOfEnts;
+    int16 NumberOfEnts;
     float XComponent, YComponent, ZComponent;
-    Int32 ModelIndex, ArrayIndex;
-    Int32 NewModelIndex, NewArrayIndex;
-    Int32 SphereIndex, ActualIndex;
-    Int32 BlipIndex;
-    Int32 txdIndex;
+    int32 ModelIndex, ArrayIndex;
+    int32 NewModelIndex, NewArrayIndex;
+    int32 SphereIndex, ActualIndex;
+    int32 BlipIndex;
+    int32 txdIndex;
 
     switch (CurrCommand)
     {
@@ -1594,13 +1594,13 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         {
-            Int16 NumOfEntities;
+            int16 NumOfEntities;
             CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
             CEntity *pClosestObj;
             float ClosestDist;
             CVector ObjPos, DiffVector;
             float Radius;
-            UInt16 loop;
+            uint16 loop;
             float ObjDistance;
 
             Radius = *(float *)&ScriptParams[3];
@@ -1716,8 +1716,8 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_ONSCREEN_TIMER_WITH_STRING:
     {
-        UInt16 VarIndex = GetIndexOfGlobalVariable();
-        Bool Countdown;
+        uint16 VarIndex = GetIndexOfGlobalVariable();
+        bool Countdown;
 
         CollectParameters(1);
         Countdown = ScriptParams[0] != 0;
@@ -1728,7 +1728,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
     }
     case COMMAND_DISPLAY_ONSCREEN_COUNTER_WITH_STRING:
     {
-        UInt16 VarIndex = GetIndexOfGlobalVariable();
+        uint16 VarIndex = GetIndexOfGlobalVariable();
 
         CollectParameters(1);
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
@@ -1740,7 +1740,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CollectParameters(4);
         if (CCarCtrl::NumRandomCars < CAR_GEN_MAX_RANDOM_CARS)
         {
-            Int32 RandomModel;
+            int32 RandomModel;
             CVehicle *pNewVehicle;
 
             RandomModel = CPopulation::m_AppropriateLoadedCars.PickRandomCar(false, true);
@@ -1886,19 +1886,19 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
 
             if (bSuccess)
             {
-                ScriptParams[0] = *(Int32 *)&Temp.x;
-                ScriptParams[1] = *(Int32 *)&Temp.y;
-                ScriptParams[2] = *(Int32 *)&Temp.z;
+                ScriptParams[0] = *(int32 *)&Temp.x;
+                ScriptParams[1] = *(int32 *)&Temp.y;
+                ScriptParams[2] = *(int32 *)&Temp.z;
                 *(float *)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
                 LatestCmpFlagResult = TRUE;
             }
             else
             {
                 temp_float = 0.0f;
-                ScriptParams[0] = *(Int32 *)&temp_float;
-                ScriptParams[1] = *(Int32 *)&temp_float;
-                ScriptParams[2] = *(Int32 *)&temp_float;
-                ScriptParams[3] = *(Int32 *)&temp_float;
+                ScriptParams[0] = *(int32 *)&temp_float;
+                ScriptParams[1] = *(int32 *)&temp_float;
+                ScriptParams[2] = *(int32 *)&temp_float;
+                ScriptParams[3] = *(int32 *)&temp_float;
                 LatestCmpFlagResult = FALSE;
             }
             StoreParameters(4);

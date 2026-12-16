@@ -78,9 +78,9 @@
 // beside them say what they hold), SET_CAR_FORWARD_SPEED's speed over 60 and a heli rotor's full speed (0.22f), the
 // heli heading's quarter turn (90 degrees), the weapon shop corona's full alpha and 0.2f pull towards the camera, BURST_CAR_TYRE's
 // rear wheels (2 and 3) folded onto a bike's two, and FIRE_HUNTER_GUN's 150 ms between shots, its ammo and shells
-Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed;
     CVehicle *pVehicle;
     CObject *pObj;
@@ -95,16 +95,16 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     float Generate1X, Generate1Y;
     float Generate2X, Generate2Y;
     char *pString;
-    Char TextLabel[10];
+    char TextLabel[10];
     float HeadingLimit;
     float CarSpeed;
-    Char AnimBlockName[16];
+    char AnimBlockName[16];
     CBaseModelInfo *pBaseInfo;
-    Int32 *pGlobalVar, *pLocalVar;
-    Int32 BlipIndex, ActualIndex;
+    int32 *pGlobalVar, *pLocalVar;
+    int32 BlipIndex, ActualIndex;
     CNodeAddress Node1, Node2;
     float Orientation;
-    Int32 AmmoTotal;
+    int32 AmmoTotal;
     CNodeAddress ResultNode;
     CAnimBlock *pAnimBlock;
     int32 AnimBlockIndex;
@@ -113,12 +113,12 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     // two squares round (y's first, as in the original); 8 to 10 match. There were nine until case 1208 set and read
     // AmmoTotal, which libGTASA's location list backs (r1 at the ammo load)
     const float NoGroundZ = SCRIPT_FIND_GROUND_Z;
-    const Int32 AnimBlockNameLength = 16;
-    const Int32 TextLabelLength = SCRIPT_TEXT_LABEL_LENGTH;
+    const int32 AnimBlockNameLength = 16;
+    const int32 TextLabelLength = SCRIPT_TEXT_LABEL_LENGTH;
     const float NodeSearchDist = PF_HUGE_DIST;
     const float CoronaRange = 150.0f;
     const float CoronaFadeSpeed = 15.0f;
-    const Int32 StandStillTime = SCRIPT_STAND_STILL_FOREVER;
+    const int32 StandStillTime = SCRIPT_STAND_STILL_FOREVER;
     const float StandStillBlendDelta = 8.0f;
 
     switch (CurrCommand)
@@ -180,41 +180,41 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         if (Node1.IsEmpty())
         {
             NewX = 0.0f;
-            ScriptParams[0] = *(Int32 *)&NewX;
-            ScriptParams[1] = *(Int32 *)&NewX;
-            ScriptParams[2] = *(Int32 *)&NewX;
-            ScriptParams[3] = *(Int32 *)&NewX;
-            ScriptParams[4] = *(Int32 *)&NewX;
-            ScriptParams[5] = *(Int32 *)&NewX;
-            ScriptParams[6] = *(Int32 *)&NewX;
+            ScriptParams[0] = *(int32 *)&NewX;
+            ScriptParams[1] = *(int32 *)&NewX;
+            ScriptParams[2] = *(int32 *)&NewX;
+            ScriptParams[3] = *(int32 *)&NewX;
+            ScriptParams[4] = *(int32 *)&NewX;
+            ScriptParams[5] = *(int32 *)&NewX;
+            ScriptParams[6] = *(int32 *)&NewX;
             LatestCmpFlagResult = false;
         }
         else
         {
             CVector Temp = ThePaths.FindNodeCoorsForScript(Node1, NULL);
-            ScriptParams[0] = *(Int32 *)&Temp.x;
-            ScriptParams[1] = *(Int32 *)&Temp.y;
-            ScriptParams[2] = *(Int32 *)&Temp.z;
+            ScriptParams[0] = *(int32 *)&Temp.x;
+            ScriptParams[1] = *(int32 *)&Temp.y;
+            ScriptParams[2] = *(int32 *)&Temp.z;
             bool bSuccess;
             Temp = ThePaths.FindNodeCoorsForScript(Node2, &bSuccess);
             if (bSuccess)
             {
-                ScriptParams[3] = *(Int32 *)&Temp.x;
-                ScriptParams[4] = *(Int32 *)&Temp.y;
-                ScriptParams[5] = *(Int32 *)&Temp.z;
+                ScriptParams[3] = *(int32 *)&Temp.x;
+                ScriptParams[4] = *(int32 *)&Temp.y;
+                ScriptParams[5] = *(int32 *)&Temp.z;
                 *(float *)&ScriptParams[6] = Orientation;
                 LatestCmpFlagResult = true;
             }
             else
             {
                 NewX = 0.0f;
-                ScriptParams[0] = *(Int32 *)&NewX;
-                ScriptParams[1] = *(Int32 *)&NewX;
-                ScriptParams[2] = *(Int32 *)&NewX;
-                ScriptParams[3] = *(Int32 *)&NewX;
-                ScriptParams[4] = *(Int32 *)&NewX;
-                ScriptParams[5] = *(Int32 *)&NewX;
-                ScriptParams[6] = *(Int32 *)&NewX;
+                ScriptParams[0] = *(int32 *)&NewX;
+                ScriptParams[1] = *(int32 *)&NewX;
+                ScriptParams[2] = *(int32 *)&NewX;
+                ScriptParams[3] = *(int32 *)&NewX;
+                ScriptParams[4] = *(int32 *)&NewX;
+                ScriptParams[5] = *(int32 *)&NewX;
+                ScriptParams[6] = *(int32 *)&NewX;
                 LatestCmpFlagResult = false;
             }
         }
@@ -365,17 +365,17 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
         if (bSuccess)
         {
-            ScriptParams[0] = *(Int32 *)&Temp.x;
-            ScriptParams[1] = *(Int32 *)&Temp.y;
-            ScriptParams[2] = *(Int32 *)&Temp.z;
+            ScriptParams[0] = *(int32 *)&Temp.x;
+            ScriptParams[1] = *(int32 *)&Temp.y;
+            ScriptParams[2] = *(int32 *)&Temp.z;
             LatestCmpFlagResult = true;
         }
         else
         {
             temp_float = 0.0f;
-            ScriptParams[0] = *(Int32 *)&temp_float;
-            ScriptParams[1] = *(Int32 *)&temp_float;
-            ScriptParams[2] = *(Int32 *)&temp_float;
+            ScriptParams[0] = *(int32 *)&temp_float;
+            ScriptParams[1] = *(int32 *)&temp_float;
+            ScriptParams[2] = *(int32 *)&temp_float;
             LatestCmpFlagResult = false;
         }
         StoreParameters(3);
@@ -440,7 +440,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     case COMMAND_GET_CHAR_ARMOUR:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ScriptParams[0] = (Int32)pPed->m_nArmour;
+        ScriptParams[0] = (int32)pPed->m_nArmour;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_HELI_STABILISER:
@@ -545,7 +545,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING:
     {
-        UInt16 VarIndex = GetIndexOfGlobalVariable();
+        uint16 VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(2);
         ReadTextLabelFromScript(TextLabel, TextLabelLength);
         pString = TheText.Get(TextLabel);
@@ -618,7 +618,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_PLAYER_WEARING:
     {
-        Char TextureName[SCRIPT_TEXT_LABEL16_LENGTH];
+        char TextureName[SCRIPT_TEXT_LABEL16_LENGTH];
         CollectParameters(2);
         int32 clothesId = ScriptParams[1];
         uint32 texKey = CWorld::Players[ScriptParams[0]].PlayerPedData.m_pClothes->GetTexture(clothesId);
@@ -741,19 +741,19 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     return -1;
 }
 
-Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1300To1399(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed, *pSecondPed;
     CVehicle *pVehicle, *pSecondVehicle;
     CObject *pObj;
     CPlayerInfo *pPlayer;
     float NewX, NewY, NewZ;
-    Char TextLabel[10];
-    Int32 PickupIndex, BlipIndex, ActualIndex;
+    char TextLabel[10];
+    int32 PickupIndex, BlipIndex, ActualIndex;
     CVector TempCoors;
     char *pString;
-    Int32 CarPoolIndex, RandomCarIndex;
+    int32 CarPoolIndex, RandomCarIndex;
     CVector PlayerPos;
 
     switch (CurrCommand)

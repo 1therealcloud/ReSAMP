@@ -40,7 +40,7 @@
 // original's .data keeps it (8a61d4)
 extern "C"
 {
-    UInt16 DbgLineColour = 0xFFFF;
+    uint16 DbgLineColour = 0xFFFF;
 }
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
@@ -49,9 +49,9 @@ extern "C"
 
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
 // 21-28 while an OR does (the last one, 21, ends it)
-void CRunningScript::UpdateCompareFlag(Bool8 LatestResult)
+void CRunningScript::UpdateCompareFlag(bool LatestResult)
 {
-    Bool8 UseResult;
+    bool UseResult;
 
     if (NotForLatestExpression)
         UseResult = (LatestResult == FALSE);
@@ -86,7 +86,7 @@ void CRunningScript::UpdateCompareFlag(Bool8 LatestResult)
 void CRunningScript::DoDeatharrestCheck()
 {
     if (DeatharrestCheckEnabled && CTheScripts::OnAMissionFlag &&
-        *(Int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] == 1)
+        *(int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] == 1)
     {
         if (CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterDeath() ||
             CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterArrest())
@@ -100,7 +100,7 @@ void CRunningScript::DoDeatharrestCheck()
 
             CMessages::ClearSmallMessagesOnly();
 
-            *(Int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] = 0;
+            *(int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] = 0;
 
             DoneDeatharrest = TRUE;
 
@@ -109,7 +109,7 @@ void CRunningScript::DoDeatharrestCheck()
     }
 }
 
-Int16 CRunningScript::GetPadState(UInt16 PadNumber, UInt16 ButtonNumber)
+int16 CRunningScript::GetPadState(uint16 PadNumber, uint16 ButtonNumber)
 {
     CPad *pPad;
 
@@ -166,7 +166,7 @@ Int16 CRunningScript::GetPadState(UInt16 PadNumber, UInt16 ButtonNumber)
 void CTheScripts::ScriptDebugCircle2D(float x, float y, float radiusX, float radiusY, int32 color)
 {
     float x1, y1, x2, y2;
-    Int16 DarkLine;
+    int16 DarkLine;
 
     RwIm2DVertex vertexbuffer[2];
 
@@ -213,14 +213,14 @@ void CTheScripts::ScriptDebugCircle2D(float x, float y, float radiusX, float rad
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
 }
 
-void CTheScripts::ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, UInt32 Colour1,
-                                    UInt32 Colour2)
+void CTheScripts::ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, uint32 Colour1,
+                                    uint32 Colour2)
 {
 }
 
 void CTheScripts::RenderTheScriptDebugLines()
 {
-    Int16 C;
+    int16 C;
 }
 
 void CTheScripts::HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ)
@@ -362,7 +362,7 @@ void CTheScripts::HighlightImportantAngledArea(u_native AreaID, float X1, float 
                                     0);
 }
 
-Bool8 CTheScripts::IsPedStopped(CPed *pPedToCheck)
+bool CTheScripts::IsPedStopped(CPed *pPedToCheck)
 {
     eMoveState PedMoveState;
 
@@ -407,7 +407,7 @@ Bool8 CTheScripts::IsPedStopped(CPed *pPedToCheck)
     return FALSE;
 }
 
-Bool8 CTheScripts::IsVehicleStopped(CVehicle *pVehicleToCheck)
+bool CTheScripts::IsVehicleStopped(CVehicle *pVehicleToCheck)
 {
     if (pVehicleToCheck->GetDistanceTravelled() <= 0.01f * CMaths::Min(CTimer::GetTimeStep(), CTimer::GetOldTimeStep()))
         return TRUE;
@@ -457,7 +457,7 @@ void CTheScripts::RemoveThisPed(CPed *pPed)
 void CTheScripts::CleanUpThisPed(CPed *pPed)
 {
     CPedGroup *pPedGroup;
-    Bool8 bTellPedToWander = true;
+    bool bTellPedToWander = true;
 
     if (pPed)
     {
@@ -606,7 +606,7 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
     }
 }
 
-// The two GOTO addresses are read straight through the program counter, `*(Int32 *)pc` (colour, 2026-11-13), as in
+// The two GOTO addresses are read straight through the program counter, `*(int32 *)pc` (colour, 2026-11-13), as in
 // CStreamedScripts::ReadStreamedScriptData. Through Android's ReadInt32FromScript the first jump was the inline's
 // NewVar, a live range of its own (prio 16) coloured after NumberOfUsedObjects's (22): both took eax, and cl formed
 // the pointer from it and read the count through the pointer. Read directly, the jump has no live range and takes
@@ -615,12 +615,12 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 // 0xee after the ret), so it's recorded dual: cl 13 is equivalent and VC10 matches Steam's 48bc30.
 void CTheScripts::ReadObjectNamesFromScript()
 {
-    UInt8 *pCurrentProgramCounter;
-    Int16 CurrentCommand;
-    Int8 CurrentInt8;
-    Int16 CurrentInt16;
-    Int32 JumpTo;
-    UInt16 ObjectLoop, CharLoop;
+    uint8 *pCurrentProgramCounter;
+    int16 CurrentCommand;
+    int8 CurrentInt8;
+    int16 CurrentInt16;
+    int32 JumpTo;
+    uint16 ObjectLoop, CharLoop;
 
     // the main script opens with a GOTO (command, argument type, address) over each header segment: past the global
     // variables to the object names, which follow the second GOTO and a segment byte
@@ -630,14 +630,14 @@ void CTheScripts::ReadObjectNamesFromScript()
     CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
     // libGTASA's DWARF inlines ReadInt32FromScript for this read (7130); with it cl differs from +0
-    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    JumpTo = *(int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
 
     pCurrentProgramCounter = &ScriptSpace[JumpTo];
 
     CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
     CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    JumpTo = *(int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
     CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
 
@@ -655,8 +655,8 @@ void CTheScripts::ReadObjectNamesFromScript()
 
 void CTheScripts::UpdateObjectIndices()
 {
-    UInt16 ObjectLoop, ModelLoop = 0;  // ModelLoop, Found unused: libGTASA's DWARF (7175, 7176, const 0)
-    Bool8 Found = FALSE;
+    uint16 ObjectLoop, ModelLoop = 0;  // ModelLoop, Found unused: libGTASA's DWARF (7175, 7176, const 0)
+    bool Found = FALSE;
 
     for (ObjectLoop = 1; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
     {
@@ -669,11 +669,11 @@ void CTheScripts::UpdateObjectIndices()
 // (protection-rewritten, as in CStreamedScripts::ReadStreamedScriptData)
 void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
 {
-    UInt8 *pCurrentProgramCounter;
-    Int16 CurrentCommand;
-    Int8 CurrentInt8;
-    Int32 JumpTo;
-    UInt16 loop;
+    uint8 *pCurrentProgramCounter;
+    int16 CurrentCommand;
+    int8 CurrentInt8;
+    int32 JumpTo;
+    uint16 loop;
 
     // follow the header's GOTOs past the global variables and the object names to the mission scripts' segment
     pCurrentProgramCounter = ScriptSpace;
@@ -716,14 +716,14 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
     static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
 
     float Range;
-    Int16 NumberOfCollisions;
-    Int32 NumOfCollisionsForCurrentEnt;
+    int16 NumberOfCollisions;
+    int32 NumOfCollisionsForCurrentEnt;
     CEntity *pCollidingEnts[SCRIPT_MAX_ENTITIES_FOUND];
     CEntity *pCurrentEnt;
 
     CPed *pPed;
     CVehicle *pVehicle;
-    UInt16 loop;
+    uint16 loop;
 
     CBaseModelInfo *pModelInfo;  // unused
 
@@ -954,17 +954,17 @@ void CTheScripts::DrawDebugAngledCube(float X1, float Y1, float Z1, float X2, fl
 // counter. LatestCmpFlagResult is cleared on each path, as the original stores it there, and the 3D range check's else
 // clears IsWithinRange again: without it, cl merges that check's last compare with the 2D one's, where the original
 // ends the 3D one with its own je to the switch and a jmp to the failure.
-void CRunningScript::LocateCharCommand(Int32 CurrCommand)
+void CRunningScript::LocateCharCommand(int32 CurrCommand)
 {
     CPed *pPed;
     CVector CharPos;
     float TargetX, TargetY, TargetZ;
     float TargetWidth, TargetDepth, TargetHeight;
-    Bool8 LatestCmpFlagResult;
-    Bool8 Do3dCheck;
-    Bool8 IsWithinRange = FALSE;
-    Bool8 SkipRestOfCheck = FALSE;
-    Int32 HighlightArea;
+    bool LatestCmpFlagResult;
+    bool Do3dCheck;
+    bool IsWithinRange = FALSE;
+    bool SkipRestOfCheck = FALSE;
+    int32 HighlightArea;
 
     switch (CurrCommand)
     {
@@ -1107,17 +1107,17 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
 
 // PC's has no desert5 check, and LatestCmpFlagResult is cleared just before the range checks and IsWithinRange again
 // in the 3D one's else, as in LocateCharCommand.
-void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
+void CRunningScript::LocateCharCharCommand(int32 CurrCommand)
 {
     CPed *pFirstPed;
     CVector FirstCharPos;
     CPed *pTargetPed;
     CVector TargetCharPos;
     float WidthFromTarget, DepthFromTarget, HeightFromTarget;
-    Bool8 LatestCmpFlagResult;
-    Bool8 Do3dCheck;
-    Bool8 IsWithinRange = FALSE;
-    Int32 HighlightArea;
+    bool LatestCmpFlagResult;
+    bool Do3dCheck;
+    bool IsWithinRange = FALSE;
+    int32 HighlightArea;
 
     switch (CurrCommand)
     {
@@ -1238,17 +1238,17 @@ void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
 // PC's has no desert5 check, and the 3D range check's else clears IsWithinRange again: without it, cl merges that
 // check's last compare with the 2D one's. LatestCmpFlagResult is cleared just before the range checks, as the original
 // stores it there.
-void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
+void CRunningScript::LocateCharCarCommand(int32 CurrCommand)
 {
     CPed *pFirstPed;
     CVector FirstCharPos;
     CVehicle *pTargetVehicle;
     CVector TargetVehiclePos;
     float WidthFromTarget, DepthFromTarget, HeightFromTarget;
-    Bool8 LatestCmpFlagResult;
-    Bool8 Do3dCheck;
-    Bool8 IsWithinRange = FALSE;
-    Int32 HighlightArea;
+    bool LatestCmpFlagResult;
+    bool Do3dCheck;
+    bool IsWithinRange = FALSE;
+    int32 HighlightArea;
 
     switch (CurrCommand)
     {
@@ -1367,17 +1367,17 @@ void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
 }
 
 // The same code as LocateCharCarCommand.
-void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
+void CRunningScript::LocateCharObjectCommand(int32 CurrCommand)
 {
     CPed *pFirstPed;
     CVector FirstCharPos;
     CObject *pTargetObj;
     CVector TargetObjectPos;
     float WidthFromTarget, DepthFromTarget, HeightFromTarget;
-    Bool8 LatestCmpFlagResult;
-    Bool8 Do3dCheck;
-    Bool8 IsWithinRange = FALSE;
-    Int32 HighlightArea;
+    bool LatestCmpFlagResult;
+    bool Do3dCheck;
+    bool IsWithinRange = FALSE;
+    int32 HighlightArea;
 
     switch (CurrCommand)
     {
@@ -1497,16 +1497,16 @@ void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
 
 // LatestCmpFlagResult is cleared where the car isn't stopped and again before the range checks, as the original stores
 // it in both places.
-void CRunningScript::LocateCarCommand(Int32 CurrCommand)
+void CRunningScript::LocateCarCommand(int32 CurrCommand)
 {
     CVehicle *pVehicle;
     CVector VehiclePos;
     float TargetX, TargetY, TargetZ;
     float TargetWidth, TargetDepth, TargetHeight;
-    Bool8 LatestCmpFlagResult;
-    Bool8 Do3dCheck;
-    Bool8 SkipRestOfCheck = FALSE;
-    Int32 HighlightArea;
+    bool LatestCmpFlagResult;
+    bool Do3dCheck;
+    bool SkipRestOfCheck = FALSE;
+    int32 HighlightArea;
 
     switch (CurrCommand)
     {
@@ -1605,15 +1605,15 @@ void CRunningScript::LocateCarCommand(Int32 CurrCommand)
     }
 }
 
-void CRunningScript::LocateObjectCommand(Int32 CurrCommand)
+void CRunningScript::LocateObjectCommand(int32 CurrCommand)
 {
     CObject *pObj;
     CVector ObjectPos;
     float TargetX, TargetY, TargetZ;
     float TargetWidth, TargetDepth, TargetHeight;
-    Bool8 LatestCmpFlagResult;
-    Bool8 Do3dCheck;
-    Int32 HighlightArea;
+    bool LatestCmpFlagResult;
+    bool Do3dCheck;
+    int32 HighlightArea;
 
     switch (CurrCommand)
     {
@@ -1700,7 +1700,7 @@ void CRunningScript::LocateObjectCommand(Int32 CurrCommand)
 // derived); a position is inside when its projections onto both sides fall within them.
 // Points 3 and 4 add -DistanceFrom1To4 times the cosine: the original negates the product once and adds it to both.
 // LatestCmpFlagResult is cleared where the ped isn't stopped and again after its position is read.
-void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
+void CRunningScript::CharInAngledAreaCheckCommand(int32 CurrCommand)
 {
     CPed *pPed;
     CVector CharPos;
@@ -1712,12 +1712,12 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
 
     float temp_float;
 
-    Bool8 SkipRestOfCheck = FALSE;
-    Bool8 Do3dCheck;
-    Bool8 LatestCmpFlagResult;
-    Bool8 IsWithinRange = FALSE;
+    bool SkipRestOfCheck = FALSE;
+    bool Do3dCheck;
+    bool LatestCmpFlagResult;
+    bool IsWithinRange = FALSE;
 
-    Int32 HighlightArea;
+    int32 HighlightArea;
     float CentreZ;
 
     float DistanceFrom1To4;
@@ -1904,7 +1904,7 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
 
 // As CharInAngledAreaCheckCommand: the negated cosine, and LatestCmpFlagResult cleared after the object's position is
 // read. The parentheses round vec1To2's y and vec1To4's x get the original's x87 order for the two temporaries
-void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
+void CRunningScript::ObjectInAngledAreaCheckCommand(int32 CurrCommand)
 {
     CObject *pObject;
     CVector ObjectPos;
@@ -1916,10 +1916,10 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
 
     float temp_float;
 
-    Bool8 Do3dCheck;
-    Bool8 LatestCmpFlagResult;
+    bool Do3dCheck;
+    bool LatestCmpFlagResult;
 
-    Int32 HighlightArea;
+    int32 HighlightArea;
     float CentreZ;
 
     float DistanceFrom1To4;
@@ -2050,10 +2050,10 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
     }
 }
 
-void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
+void CRunningScript::FlameInAngledAreaCheckCommand(int32 CurrCommand)
 {
     CVector FlamePos;
-    UInt16 FlameLoop;
+    uint16 FlameLoop;
 
     float TargetX1, TargetY1, TargetZ1;
     float TargetX2, TargetY2, TargetZ2;
@@ -2062,10 +2062,10 @@ void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
 
     float temp_float;
 
-    Bool8 Do3dCheck;
-    Bool8 LatestCmpFlagResult = FALSE;
+    bool Do3dCheck;
+    bool LatestCmpFlagResult = FALSE;
 
-    Int32 HighlightArea;
+    int32 HighlightArea;
     float CentreZ;
 
     float DistanceFrom1To4;
@@ -2201,7 +2201,7 @@ void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
     }
 }
 
-void CRunningScript::CharInAreaCheckCommand(Int32 CurrCommand)
+void CRunningScript::CharInAreaCheckCommand(int32 CurrCommand)
 {
     CPed *pPed;
     CVector CharPos;
@@ -2210,12 +2210,12 @@ void CRunningScript::CharInAreaCheckCommand(Int32 CurrCommand)
     float TargetX2, TargetY2, TargetZ2;
     float temp_float;
 
-    Bool8 SkipRestOfCheck = FALSE;
-    Bool8 Do3dCheck;
-    Bool8 LatestCmpFlagResult;
-    Bool8 IsWithinRange = FALSE;
+    bool SkipRestOfCheck = FALSE;
+    bool Do3dCheck;
+    bool LatestCmpFlagResult;
+    bool IsWithinRange = FALSE;
 
-    Int32 HighlightArea;
+    int32 HighlightArea;
     float CentreZ;
 
     switch (CurrCommand)
@@ -2370,7 +2370,7 @@ void CRunningScript::CharInAreaCheckCommand(Int32 CurrCommand)
     }
 }
 
-void CRunningScript::CarInAreaCheckCommand(Int32 CurrCommand)
+void CRunningScript::CarInAreaCheckCommand(int32 CurrCommand)
 {
     CVehicle *pVehicle;
     CVector VehiclePos;
@@ -2379,11 +2379,11 @@ void CRunningScript::CarInAreaCheckCommand(Int32 CurrCommand)
     float TargetX2, TargetY2, TargetZ2;
     float temp_float;
 
-    Bool8 SkipRestOfCheck = FALSE;
-    Bool8 Do3dCheck;
-    Bool8 LatestCmpFlagResult;
+    bool SkipRestOfCheck = FALSE;
+    bool Do3dCheck;
+    bool LatestCmpFlagResult;
 
-    Int32 HighlightArea;
+    int32 HighlightArea;
     float CentreZ;
 
     switch (CurrCommand)
@@ -2499,7 +2499,7 @@ void CRunningScript::CarInAreaCheckCommand(Int32 CurrCommand)
     }
 }
 
-void CRunningScript::ObjectInAreaCheckCommand(Int32 CurrCommand)
+void CRunningScript::ObjectInAreaCheckCommand(int32 CurrCommand)
 {
     CObject *pObj;
     CVector ObjectPos;
@@ -2508,10 +2508,10 @@ void CRunningScript::ObjectInAreaCheckCommand(Int32 CurrCommand)
     float TargetX2, TargetY2, TargetZ2;
     float temp_float;
 
-    Bool8 Do3dCheck;
-    Bool8 LatestCmpFlagResult;
+    bool Do3dCheck;
+    bool LatestCmpFlagResult;
 
-    Int32 HighlightArea;
+    int32 HighlightArea;
     float CentreZ;
 
     switch (CurrCommand)

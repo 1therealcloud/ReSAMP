@@ -80,12 +80,12 @@
 
 // From Android's source. PC's TASK_PLAY_ANIM and TASK_PLAY_ANIM_SECONDARY only collect their parameters,
 // NON_INTERRUPTABLE clears its flag first, and the sequence test is >= 0. SecuROM moved it, hence equivalent.
-void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
+void CRunningScript::PlayAnimScriptCommand(int32 CurrCommand)
 {
-    Char AnimName[24], AnimGroupName[16];
+    char AnimName[24], AnimGroupName[16];
     CTask *pTask;
-    Bool8 bRepositionWhenFinished = FALSE;
-    Bool8 bInterruptable = TRUE;
+    bool bRepositionWhenFinished = FALSE;
+    bool bInterruptable = TRUE;
 
     CollectParameters(1);
     const int iPedID = ScriptParams[0];
@@ -113,7 +113,7 @@ void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
     const float fBlendDelta = *(float *)&ScriptParams[0];
     const int iTime = ScriptParams[5];
 
-    Int32 flags = ABA_FLAG_ISPARTIAL;
+    int32 flags = ABA_FLAG_ISPARTIAL;
     if (ScriptParams[1] || (iTime > 0 && ScriptParams[4] == 0))
     {
         flags |= ABA_FLAG_ISLOOPED;
@@ -172,7 +172,7 @@ void CTheScripts::ReinitialiseSwitchStatementData()
     NumberOfEntriesInSwitchTable = 0;
 }
 
-void CTheScripts::AddToSwitchJumpTable(Int32 NewValue, Int32 NewAddress)
+void CTheScripts::AddToSwitchJumpTable(int32 NewValue, int32 NewAddress)
 {
     SwitchJumpTable[NumberOfEntriesInSwitchTable].Value = NewValue;
     SwitchJumpTable[NumberOfEntriesInSwitchTable].Address = NewAddress;
@@ -181,10 +181,10 @@ void CTheScripts::AddToSwitchJumpTable(Int32 NewValue, Int32 NewAddress)
 
 // cl puts a nop before the loop's head to align it, where the original goes straight in and leaves a stray 0xFF after its
 // ret: bytes the copy protection put back (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
-void CTheScripts::UseSwitchJumpTable(Int32 *pJumpAddress)
+void CTheScripts::UseSwitchJumpTable(int32 *pJumpAddress)
 {
-    Bool8 bFound;
-    UInt8 Lowest, Highest, CurrentCheckIndex;
+    bool bFound;
+    uint8 Lowest, Highest, CurrentCheckIndex;
 
     *pJumpAddress = 0;
 
@@ -242,7 +242,7 @@ void CScriptResourceManager::Initialise()
     }
 }
 
-void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRunningScript *pScriptUsingThisResource)
+void CScriptResourceManager::AddToResourceManager(int32 Index, uint32 Type, CRunningScript *pScriptUsingThisResource)
 {
     int32 loop = 0, free_index = -1;
 
@@ -273,12 +273,12 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
 // pop eax where cl has cmp esi, -1 (--equivalent takes that), and VC10 gives Steam's 475d10, so it's dual. The count
 // is tested `<= 0`, which gives the original's xor ecx, ecx / cmp ecx, edx / sbb al, al / inc al (Android's `== 0`
 // gives test / sete).
-Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type,
+bool CScriptResourceManager::RemoveFromResourceManager(int32 Index, uint32 Type,
                                                         CRunningScript *pScriptFreeingThisResource)
 {
-    UInt32 loop;
-    Int32 found_index = -1;
-    UInt32 number_of_other_scripts_using_this_resource = 0;
+    uint32 loop;
+    int32 found_index = -1;
+    uint32 number_of_other_scripts_using_this_resource = 0;
 
     loop = 0;
     while (loop < NUM_SCRIPT_RESOURCES)
@@ -311,9 +311,9 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
     return FALSE;
 }
 
-Bool8 CScriptResourceManager::HasResourceBeenRequested(Int32 Index, UInt32 Type)
+bool CScriptResourceManager::HasResourceBeenRequested(int32 Index, uint32 Type)
 {
-    UInt32 loop;
+    uint32 loop;
 
     for (loop = 0; loop < NUM_SCRIPT_RESOURCES; loop++)
     {
@@ -381,7 +381,7 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
     return i;
 }
 
-// The header's words are read straight through the program counter, `*(Int32 *)pc` (colour, 2026-11-13). Android's
+// The header's words are read straight through the program counter, `*(int32 *)pc` (colour, 2026-11-13). Android's
 // CTheScripts::ReadInt32FromScript gives each read its inline's NewVar as a live range of its own (prio 32, each
 // preferring the register of the one before), so cl followed the three jumps all in eax; read directly, the jumps have
 // no live range (no colour line) and take the scratch rotation's registers, eax, ecx, then esi (the program
@@ -396,34 +396,34 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 // CTheScripts::ReadInt32FromScript inlined at each of them (516, 530, 544, 564), as Android's text has it
 void CStreamedScripts::ReadStreamedScriptData()
 {
-    UInt8 *pCurrentProgramCounter;
-    Int16 CurrentCommand;
-    Int8 CurrentInt8;
-    Int16 Pad16;
-    Int32 Pad32;
-    Int32 JumpTo;
-    UInt16 loop, loop2;
+    uint8 *pCurrentProgramCounter;
+    int16 CurrentCommand;
+    int8 CurrentInt8;
+    int16 Pad16;
+    int32 Pad32;
+    int32 JumpTo;
+    uint16 loop, loop2;
 
     pCurrentProgramCounter = CTheScripts::ScriptSpace;
     pCurrentProgramCounter += 3;
-    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    JumpTo = *(int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
     pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
 
     pCurrentProgramCounter += 3;
-    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    JumpTo = *(int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
     pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
 
     pCurrentProgramCounter += 3;
-    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    JumpTo = *(int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
     pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
 
     pCurrentProgramCounter += 3;
     JumpTo = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
     pCurrentProgramCounter++;
-    SizeOfLargestStreamedScript = *(Int32 *)pCurrentProgramCounter;
+    SizeOfLargestStreamedScript = *(int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
 
     int32 num;
@@ -447,9 +447,9 @@ void CStreamedScripts::ReadStreamedScriptData()
     }
 }
 
-Int16 CStreamedScripts::GetProperIndexFromIndexUsedByScript(Int16 IndexFromScriptFile)
+int16 CStreamedScripts::GetProperIndexFromIndexUsedByScript(int16 IndexFromScriptFile)
 {
-    Int16 streamed_index;
+    int16 streamed_index;
 
     for (streamed_index = 0; streamed_index < NUM_STREAMED_SCRIPTS; streamed_index++)
     {
@@ -475,7 +475,7 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
     // exact r15c splice of Android's `pScript = &ScriptStructures[StreamedScriptIndex]` form (pScript->SizeInBytes,
     // pScript->pStreamedScriptMemory) gives libGTASA's bytes and DIE set, but under cl 13 it changes this function's
     // bytes, which don't rule it out
-    UInt8 *pMemory = new UInt8[ScriptStructures[StreamedScriptIndex].SizeInBytes];
+    uint8 *pMemory = new uint8[ScriptStructures[StreamedScriptIndex].SizeInBytes];
     ScriptStructures[StreamedScriptIndex].pStreamedScriptMemory = pMemory;
     RwStreamRead(pStream, pMemory, ScriptStructures[StreamedScriptIndex].SizeInBytes);
     return true;
@@ -485,7 +485,7 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
 // PC has no IsMissionSave path, which Android's requests and loads the script by
 CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptIndex)
 {
-    UInt8 *pStartOfStreamedScript;
+    uint8 *pStartOfStreamedScript;
     CRunningScript *pNewOne = NULL;
     pStartOfStreamedScript = GetPointerToStreamedScriptMemory(StreamedScriptIndex);
 
@@ -509,15 +509,15 @@ void CStreamedScripts::RemoveStreamedScriptFromMemory(int32 StreamedScriptIndex)
     pScript->pStreamedScriptMemory = NULL;
 }
 
-const char *CStreamedScripts::GetStreamedScriptFilename(UInt16 StreamedScriptIndex)
+const char *CStreamedScripts::GetStreamedScriptFilename(uint16 StreamedScriptIndex)
 {
     return ScriptStructures[StreamedScriptIndex].Filename;
 }
 
-Int32 CStreamedScripts::GetStreamedScriptWithThisStartAddress(UInt8 *pStartAddress)
+int32 CStreamedScripts::GetStreamedScriptWithThisStartAddress(uint8 *pStartAddress)
 {
-    Bool8 bFound = FALSE;
-    UInt16 streamed_script_loop = 0;
+    bool bFound = FALSE;
+    uint16 streamed_script_loop = 0;
 
     while (!bFound && streamed_script_loop < NUM_STREAMED_SCRIPTS)
     {
@@ -533,7 +533,7 @@ Int32 CStreamedScripts::GetStreamedScriptWithThisStartAddress(UInt8 *pStartAddre
     return streamed_script_loop;
 }
 
-void CTheScripts::InitialiseConnectLodObjects(UInt16 ArrayIndex)
+void CTheScripts::InitialiseConnectLodObjects(uint16 ArrayIndex)
 {
     ScriptConnectLodsObjects[ArrayIndex].Object1ID = -1;
     ScriptConnectLodsObjects[ArrayIndex].Object2ID = -1;
@@ -542,7 +542,7 @@ void CTheScripts::InitialiseConnectLodObjects(UInt16 ArrayIndex)
 // the loop's padding is a 2-byte lea ecx, [ecx] where cl's is 3 bytes, and a second ret follows: protection-rewritten
 void CTheScripts::InitialiseAllConnectLodObjects()
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_CONNECT_LODS_OBJECTS; loop++)
     {
@@ -560,8 +560,8 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
     int32 loop = 0;
     int32 free_index = -1;
 
-    Int32 Obj1Id = CPools::GetObjectPool().GetIndex(pObject1);
-    Int32 Obj2Id = CPools::GetObjectPool().GetIndex(pObject2);
+    int32 Obj1Id = CPools::GetObjectPool().GetIndex(pObject1);
+    int32 Obj2Id = CPools::GetObjectPool().GetIndex(pObject2);
 
     while (loop < NUM_CONNECT_LODS_OBJECTS)
     {
@@ -585,7 +585,7 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
 
 // cmp [edx + eax], cl where cl has [eax + edx]: a base and index the copy protection turned round
 // PC tests neither object and returns nothing, where Android returns whether both exist
-void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
+void CTheScripts::ScriptConnectLodsFunction(int32 ObjectId1, int32 ObjectId2)
 {
     CObject *pObj, *pSecondObj;
 
@@ -603,39 +603,39 @@ void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
 // first and set when true; 2161 and 2162 leave the parameter count alone for any other command; 2111 copies the up
 // vector, 2115 reads the variable's address before the copy, 2173's sequence defaults to -1, and 2187 divides by a
 // constant variable (cl turns a division by a literal into a product)
-Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
 {
-    Int16 ZoneIndex;
-    Char ZoneLabel[10];
+    int16 ZoneIndex;
+    char ZoneLabel[10];
     CPed *pPed, *pSecondPed;
     CVehicle *pVehicle, *pTrailer;
     CObject *pObj;
     CPlayerInfo *pPlayer;
     float NewX, NewY, NewZ;
     float XComponent, YComponent, ZComponent;
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVector TempVec, vCarUp, vecTarget;
-    Int32 *pGlobalVar;
-    Int32 *pLocalVar;
+    int32 *pGlobalVar;
+    int32 *pLocalVar;
     CZone *pZone;
     CTask *pTask;
     float FloatDamage;
     float fRadius;
-    UInt8 MaxPossibleParametersForThisCommand;
-    UInt32 loop;
-    Int32 JumpAddress;
-    Int32 ModelIndex;
-    Int32 EntryExitID;
+    uint8 MaxPossibleParametersForThisCommand;
+    uint32 loop;
+    int32 JumpAddress;
+    int32 ModelIndex;
+    int32 EntryExitID;
     CEntryExit *pEntryExit;
-    UInt16 GlobalVarIndex;
+    uint16 GlobalVarIndex;
     CVector TempCoors;
-    Char ScriptBrainName[10];
-    Char AnimName[24];
+    char ScriptBrainName[10];
+    char AnimName[24];
     CAnimBlendAssociation *pAnim;
-    Char ClothesTextureName[16];
-    Char ClothesModelName[16];
+    char ClothesTextureName[16];
+    char ClothesModelName[16];
     float temp_float;
-    Int32 FXSystemIndex, ActualIndex;
+    int32 FXSystemIndex, ActualIndex;
 
     switch (CurrCommand)
     {
@@ -689,7 +689,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
             temp_float = pAnim->GetCurrentTime();
             temp_float = temp_float / pAnim->GetTotalTime();
         }
-        ScriptParams[0] = *(Int32 *)&temp_float;
+        ScriptParams[0] = *(int32 *)&temp_float;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_OBJECT_ANIM_CURRENT_TIME:
@@ -733,7 +733,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         vCarUp = pVehicle->GetMatrix().GetUp();
-        ScriptParams[0] = *(Int32 *)&vCarUp.z;
+        ScriptParams[0] = *(int32 *)&vCarUp.z;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_VEHICLE_AREA_VISIBLE:
@@ -759,12 +759,12 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         TempVec = CVector(NewX, NewY, NewZ);
         pZone = CTheZones::FindSmallestZoneForPosition(&TempVec, TRUE);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        strncpy((Char *)pGlobalVar, (Char *)&pZone->TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
+        strncpy((char *)pGlobalVar, (char *)&pZone->TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         return 0;
     case COMMAND_IS_VAR_TEXT_LABEL_EMPTY:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         LatestCmpFlagResult = FALSE;
-        if (strcmp((Char *)pGlobalVar, "") == 0)
+        if (strcmp((char *)pGlobalVar, "") == 0)
         {
             LatestCmpFlagResult = TRUE;
         }
@@ -773,7 +773,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_IS_LVAR_TEXT_LABEL_EMPTY:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         LatestCmpFlagResult = FALSE;
-        if (strcmp((Char *)pGlobalVar, "") == 0)
+        if (strcmp((char *)pGlobalVar, "") == 0)
         {
             LatestCmpFlagResult = TRUE;
         }
@@ -782,7 +782,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_IS_VAR_TEXT_LABEL16_EMPTY:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         LatestCmpFlagResult = FALSE;
-        if (strcmp((Char *)pGlobalVar, "") == 0)
+        if (strcmp((char *)pGlobalVar, "") == 0)
         {
             LatestCmpFlagResult = TRUE;
         }
@@ -791,7 +791,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_IS_LVAR_TEXT_LABEL16_EMPTY:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         LatestCmpFlagResult = FALSE;
-        if (strcmp((Char *)pGlobalVar, "") == 0)
+        if (strcmp((char *)pGlobalVar, "") == 0)
         {
             LatestCmpFlagResult = TRUE;
         }
@@ -1029,7 +1029,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_GET_CLOSEST_STEALABLE_OBJECT:
     {
-        Int16 NumOfEntities;
+        int16 NumOfEntities;
         CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
         CEntity *pClosestObj;
         float ClosestDist;
@@ -1355,9 +1355,9 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         {
             pPed->GetBonePosition(TempCoors, BONETAG_PELVIS, false);
         }
-        ScriptParams[0] = *(Int32 *)&TempCoors.x;
-        ScriptParams[1] = *(Int32 *)&TempCoors.y;
-        ScriptParams[2] = *(Int32 *)&TempCoors.z;
+        ScriptParams[0] = *(int32 *)&TempCoors.x;
+        ScriptParams[1] = *(int32 *)&TempCoors.y;
+        ScriptParams[2] = *(int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case COMMAND_TASK_PLAY_ANIM_WITH_FLAGS:
@@ -1388,13 +1388,13 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_USES_COLLISION_OF_CLOSEST_OBJECT_OF_TYPE:
     {
-        Int16 NumOfEntities;
+        int16 NumOfEntities;
         CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
         CEntity *pClosestObj;
         float ClosestDist;
         CVector ObjPos, DiffVector;
         float Radius;
-        UInt16 loop;
+        uint16 loop;
         float ObjDistance;
 
         CollectParameters(6);
@@ -1447,7 +1447,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_TIMER_BEEP_COUNTDOWN_TIME:
     {
-        UInt16 VarIndex = GetIndexOfGlobalVariable();
+        uint16 VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(1);
         CUserDisplay::OnscnTimer.SetClockBeepCountdownSecs(VarIndex, ScriptParams[0]);
     }
@@ -1498,9 +1498,9 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 // 2021 and 2022 default the index to -1 first and read the next parameter into a local; 2065 sets the vehicle in ifs,
 // the in-car one tested on its own (a test that only changes the code), which keeps it in edi for a test before
 // the join.
-Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed, *pSecondPed;
     CVehicle *pVehicle;
     float NewX, NewY, NewZ;
@@ -1509,19 +1509,19 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
     float fRadius;
     float XComponent, YComponent, ZComponent;
     float MinX, MaxX, MinY, MaxY, MinZ, MaxZ;
-    Int32 ModelIndex;
-    Int32 ActualIndex;
+    int32 ModelIndex;
+    int32 ActualIndex;
     CObject *pObj, *pSecondObj;
     CPlayerInfo *pPlayer;
     char *pString;
-    Char TextLabel[10];
-    Char ScriptBrainName[10];
-    Char LongTextLabel[18];
-    Int32 *pGlobalVar;
-    Int32 *pLocalVar;
+    char TextLabel[10];
+    char ScriptBrainName[10];
+    char LongTextLabel[18];
+    int32 *pGlobalVar;
+    int32 *pLocalVar;
     float fraction, temp_float;
-    Int32 temp_int, fraction_int;
-    Char AnimName[24], AnimGroupName[16];
+    int32 temp_int, fraction_int;
+    char AnimName[24], AnimGroupName[16];
     CTask *pTask, *pTask2;
     CRGBA tempRGBA;
 
@@ -1730,13 +1730,13 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         }
         CColModel &ColMod = CModelInfo::GetColModel(ModelIndex);
         TempVec = ColMod.GetBoundBox().m_vecMin;
-        ScriptParams[0] = *(Int32 *)&TempVec.x;
-        ScriptParams[1] = *(Int32 *)&TempVec.y;
-        ScriptParams[2] = *(Int32 *)&TempVec.z;
+        ScriptParams[0] = *(int32 *)&TempVec.x;
+        ScriptParams[1] = *(int32 *)&TempVec.y;
+        ScriptParams[2] = *(int32 *)&TempVec.z;
         TempVec = ColMod.GetBoundBox().m_vecMax;
-        ScriptParams[3] = *(Int32 *)&TempVec.x;
-        ScriptParams[4] = *(Int32 *)&TempVec.y;
-        ScriptParams[5] = *(Int32 *)&TempVec.z;
+        ScriptParams[3] = *(int32 *)&TempVec.x;
+        ScriptParams[4] = *(int32 *)&TempVec.y;
+        ScriptParams[5] = *(int32 *)&TempVec.z;
         StoreParameters(6);
         return 0;
     }
@@ -2032,9 +2032,9 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         }
         CollectParameters(2);
         temp_float = *(float *)&ScriptParams[0];
-        temp_int = (Int32)temp_float;
+        temp_int = (int32)temp_float;
         fraction = temp_float - temp_int;
-        fraction_int = (Int32)(fraction * CMaths::Pow(10.0f, ScriptParams[1]));
+        fraction_int = (int32)(fraction * CMaths::Pow(10.0f, ScriptParams[1]));
         strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel,
                 SCRIPT_TEXT_LABEL_LENGTH);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = temp_int;
@@ -2138,7 +2138,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CollectParameters(6);
         const float fBlendDelta = *(float *)&ScriptParams[0];
         const int iTime = ScriptParams[5];
-        Int32 flags = ABA_FLAG_ISPARTIAL;
+        int32 flags = ABA_FLAG_ISPARTIAL;
         if (ScriptParams[1] || iTime > 0)
         {
             flags |= ABA_FLAG_ISLOOPED;
@@ -2199,9 +2199,9 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CollectParameters(2);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         TempCoors = pObj->FindTriggerPointCoors(ScriptParams[1]);
-        ScriptParams[0] = *(Int32 *)&TempCoors.x;
-        ScriptParams[1] = *(Int32 *)&TempCoors.y;
-        ScriptParams[2] = *(Int32 *)&TempCoors.z;
+        ScriptParams[0] = *(int32 *)&TempCoors.x;
+        ScriptParams[1] = *(int32 *)&TempCoors.y;
+        ScriptParams[2] = *(int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case COMMAND_SAVE_TEXT_LABEL_TO_DEBUG_FILE:
@@ -2250,9 +2250,9 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             MaxZ = temp_float;
         }
         TempVec = ThePaths.FindParkingNodeInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ);
-        ScriptParams[0] = *(Int32 *)&TempVec.x;
-        ScriptParams[1] = *(Int32 *)&TempVec.y;
-        ScriptParams[2] = *(Int32 *)&TempVec.z;
+        ScriptParams[0] = *(int32 *)&TempVec.x;
+        ScriptParams[1] = *(int32 *)&TempVec.y;
+        ScriptParams[2] = *(int32 *)&TempVec.z;
         StoreParameters(3);
         return 0;
     case COMMAND_GET_CAR_CHAR_IS_USING:
@@ -2527,7 +2527,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(2);
         const float fBlendDelta = *(float *)&ScriptParams[0];
-        Int32 flags = ABA_FLAG_ISPARTIAL;
+        int32 flags = ABA_FLAG_ISPARTIAL;
         if (ScriptParams[1])
         {
             flags |= ABA_FLAG_CANEXTRACTVELOCITY | ABA_FLAG_CANEXTRACTXVELOCITY;

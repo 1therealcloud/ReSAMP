@@ -72,9 +72,9 @@
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
 // denominators with if/else and works out its determinants through a and b, and the compare-flag cases go through
 // LatestCmpFlagResult with an if.
-Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1400To1499(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
 
     CPed *pPed;
     CVehicle *pVehicle;
@@ -90,11 +90,11 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
     CVector forwardVec, rightVec, upVec;
     CVector VelocityVector;
 
-    Char ZoneLabel[10];
+    char ZoneLabel[10];
 
     char debug_string[130];
 
-    UInt64 FindZoneInt;
+    uint64 FindZoneInt;
     float XComponent, YComponent, ZComponent;
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
@@ -108,18 +108,18 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
 
     float NewX, NewY;
 
-    Int16 CardStackAddresses[NUM_CARDS_IN_STACK];
-    Int16 CardStackSpacesAvailable;
+    int16 CardStackAddresses[NUM_CARDS_IN_STACK];
+    int16 CardStackSpacesAvailable;
     float fResult;
 
     float left1, right1, top1, bottom1;
     float left2, right2, top2, bottom2;
     CVector CurrentObjectSpeed;
 
-    Char TextLabel[10];
+    char TextLabel[10];
 
-    Int32 *pGlobalVar;
-    Int32 *pLocalVar;
+    int32 *pGlobalVar;
+    int32 *pLocalVar;
 
     float m1, m2;
     float c1, c2;
@@ -154,7 +154,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         pPlayer = &CWorld::Players[ScriptParams[0]];
         ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         FindZoneInt = 0;
-        strcpy((Char *)&FindZoneInt, ZoneLabel);
+        strcpy((char *)&FindZoneInt, ZoneLabel);
         TempCoors = pPlayer->GetPos();
         LatestCmpFlagResult =
             CTheZones::DoesPointLieWithinZoneWithGivenName(&TempCoors, FindZoneInt, ZONE_INFORMATION) != FALSE;
@@ -275,7 +275,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_ONSCREEN_COUNTER_FLASH_WHEN_FIRST_DISPLAYED:
     {
-        UInt16 VarIndex;
+        uint16 VarIndex;
 
         VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(1);
@@ -515,18 +515,18 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
     case COMMAND_SET_VAR_TEXT_LABEL:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        strncpy((Char *)pGlobalVar, TextLabel, 8);
+        strncpy((char *)pGlobalVar, TextLabel, 8);
         return 0;
     case COMMAND_SET_LVAR_TEXT_LABEL:
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-        strncpy((Char *)pLocalVar, TextLabel, 8);
+        strncpy((char *)pLocalVar, TextLabel, 8);
         return 0;
     case COMMAND_IS_VAR_TEXT_LABEL_EQUAL_TO_TEXT_LABEL:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         LatestCmpFlagResult = FALSE;
-        if (strncmp((Char *)pGlobalVar, TextLabel, 8) == 0)
+        if (strncmp((char *)pGlobalVar, TextLabel, 8) == 0)
             LatestCmpFlagResult = TRUE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
@@ -534,7 +534,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         LatestCmpFlagResult = FALSE;
-        if (strncmp((Char *)pLocalVar, TextLabel, 8) == 0)
+        if (strncmp((char *)pLocalVar, TextLabel, 8) == 0)
             LatestCmpFlagResult = TRUE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
@@ -635,8 +635,8 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
             }
         }
         UpdateCompareFlag(LatestCmpFlagResult);
-        ScriptParams[0] = *(Int32 *)&NewX;
-        ScriptParams[1] = *(Int32 *)&NewY;
+        ScriptParams[0] = *(int32 *)&NewX;
+        ScriptParams[1] = *(int32 *)&NewY;
         StoreParameters(2);
         return 0;
     case COMMAND_IS_2D_POINT_IN_TRIANGLE:
@@ -648,7 +648,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
     case COMMAND_APPLY_COLLISION_ON_OBJECT:
         return 0;
     case COMMAND_SAVE_STRING_TO_DEBUG_FILE:
-        for (UInt16 CharLoop = 0; CharLoop < 128; CharLoop++)
+        for (uint16 CharLoop = 0; CharLoop < 128; CharLoop++)
             debug_string[CharLoop] = CTheScripts::ReadInt8FromScript(PCPointer);
         return 0;
     case COMMAND_TASK_PLAYER_ON_FOOT:
@@ -1176,9 +1176,9 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
     return -1;
 }
 
-Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1500To1599(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed, *pSecondPed;
     CVehicle *pVehicle, *pSecondVehicle;
     CVector TempCoors;
@@ -1191,10 +1191,10 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     float temp_float;
     CVector CurrentObjectSpeed;
     CRGBA tempRGBA;
-    Char AnimName[24];
+    char AnimName[24];
     CAnimBlendAssociation *pAnim;
     CTask *pTask;
-    Int32 SequenceTaskID, UniqueID, ActualIndex;
+    int32 SequenceTaskID, UniqueID, ActualIndex;
 
     switch (CurrCommand)
     {
@@ -1375,7 +1375,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         temp_float = temp_float - 90.0f;
         while (temp_float < 0.0f)
             temp_float += 360.0f;
-        ScriptParams[0] = *(Int32 *)&temp_float;
+        ScriptParams[0] = *(int32 *)&temp_float;
         StoreParameters(1);
         return 0;
     case COMMAND_TASK_PLAY_ANIM:
@@ -1507,7 +1507,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         temp_float = 0.0f;
         if (pAnim)
             temp_float = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-        ScriptParams[0] = *(Int32 *)&temp_float;
+        ScriptParams[0] = *(int32 *)&temp_float;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_CHAR_ANIM_CURRENT_TIME:
@@ -1583,7 +1583,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         temp_float = 0.0f;
         if (pAnim)
             temp_float = pAnim->GetTotalTime() * 1000.0;
-        ScriptParams[0] = *(Int32 *)&temp_float;
+        ScriptParams[0] = *(int32 *)&temp_float;
         StoreParameters(1);
         return 0;
     case COMMAND_CLEAR_SEQUENCE_TASK:

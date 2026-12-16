@@ -58,35 +58,35 @@
 // Its ints left are the local text buffers' sizes (the label lengths beside them say what they hold) and the corona's
 // and the model's full alpha, 255.
 
-Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CPlayerInfo *pPlayer;
     CPed *pPed;
     CObject *pObj;
-    Int32 PlayerSlot;
-    Char *pString;
-    Char TextLabel[10];
-    Char ModelFilename[15];
+    int32 PlayerSlot;
+    char *pString;
+    char TextLabel[10];
+    char ModelFilename[15];
     CVector vCarUp;
     CVector FirstPedCoors, SecondPedCoors;
     CVector Diff;
-    Int32 ActualIndex, PickupIndex;
-    Int16 GarageIndex;
-    Char GarageName[10];
+    int32 ActualIndex, PickupIndex;
+    int16 GarageIndex;
+    char GarageName[10];
     float NumberToSquareRoot, FloatResult;
     float NewX, NewY, NewZ;
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     float temp_float;
     float RandomFloat;
-    Int32 RandomInt;
-    UInt8 CharLoop;
-    UInt16 loop;
-    Int32 ModelIndex, ArrayIndex;
-    Bool8 bFound;
-    UInt32 UniqueID;
+    int32 RandomInt;
+    uint8 CharLoop;
+    uint16 loop;
+    int32 ModelIndex, ArrayIndex;
+    bool bFound;
+    uint32 UniqueID;
 
     switch (CurrCommand)
     {
@@ -420,7 +420,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_ANIM_GROUP_FOR_CHAR:
     {
-        Char AnimGroupName[16];
+        char AnimGroupName[16];
 
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
@@ -483,10 +483,10 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
 #if defined(GTA_PORT)
         // the ports (#4670): cl converts a float to an unsigned through __ftol2's 64-bit integer, so a corona west or
         // south of -3000 (a negative value) wraps; clang leaves it undefined, and arm64 makes it 0
-        UniqueID = (UInt32)(Int64)((NewY - -WORLD_HALF_SIZE) * SCRIPT_CORONA_ID_ROW_SIZE);
-        UniqueID = (UInt32)(Int64)(UniqueID + (NewX - -WORLD_HALF_SIZE));
+        UniqueID = (uint32)(int64)((NewY - -WORLD_HALF_SIZE) * SCRIPT_CORONA_ID_ROW_SIZE);
+        UniqueID = (uint32)(int64)(UniqueID + (NewX - -WORLD_HALF_SIZE));
 #else
-        UniqueID = (UInt32)((NewY - -WORLD_HALF_SIZE) * SCRIPT_CORONA_ID_ROW_SIZE);
+        UniqueID = (uint32)((NewY - -WORLD_HALF_SIZE) * SCRIPT_CORONA_ID_ROW_SIZE);
         UniqueID += NewX - -WORLD_HALF_SIZE;
 #endif
         UniqueID += (u_native)this + (u_native)PCPointer;
@@ -515,17 +515,17 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
     return -1;
 }
 
-Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands600To699(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CPed *pPed;
-    Int32 GarageIndex;
+    int32 GarageIndex;
     float NewX, NewY, NewZ;
-    Int32 BlipIndex, ActualIndex;
-    Int16 TotalKills;
-    Char GarageName[10];
-    Int32 ArrayIndex;
+    int32 BlipIndex, ActualIndex;
+    int16 TotalKills;
+    char GarageName[10];
+    int32 ArrayIndex;
 
     switch (CurrCommand)
     {
@@ -565,7 +565,7 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_OBJECT_NO_OFFSET:
     {
-        Int32 ModelIndex;
+        int32 ModelIndex;
 
         CollectParameters(4);
 
@@ -725,9 +725,9 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
     return -1;
 }
 
-Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CPed *pPed;
     CObject *pObj;
@@ -735,22 +735,22 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     float temp_float;
-    Int32 ActualIndex, PickupIndex;
-    Int16 GarageIndex;
-    Char GarageName[10];
-    Char ZoneLabel[10];
-    UInt64 FindZoneInt;
-    Char *pString;
-    Char TextLabel[10];
+    int32 ActualIndex, PickupIndex;
+    int16 GarageIndex;
+    char GarageName[10];
+    char ZoneLabel[10];
+    uint64 FindZoneInt;
+    char *pString;
+    char TextLabel[10];
     CVector TempCoors;
     CNodeAddress ResultNode;
     float GroundZ;
     bool FoundGround;
     float WaterHeight = 0.0f;
-    Int32 PedPoolIndex, RandomPedIndex;
+    int32 PedPoolIndex, RandomPedIndex;
     float CarSpeed;
-    Char FileName[15];
-    Char MissionName[10];
+    char FileName[15];
+    char MissionName[10];
     float XComp, YComp;
     float Length;
     float fResult;
@@ -794,9 +794,9 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
             // nothing in the function assigns it a 0 but these two arms. The original stores the zero once into a
             // 4-byte float slot and copies its bits three times, as a float variable gives and literal stores don't
             temp_float = 0.0f;
-            ScriptParams[0] = *(Int32 *)&temp_float;
-            ScriptParams[1] = *(Int32 *)&temp_float;
-            ScriptParams[2] = *(Int32 *)&temp_float;
+            ScriptParams[0] = *(int32 *)&temp_float;
+            ScriptParams[1] = *(int32 *)&temp_float;
+            ScriptParams[2] = *(int32 *)&temp_float;
             LatestCmpFlagResult = false;
         }
         else
@@ -824,18 +824,18 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
         if (bSuccess)
         {
-            ScriptParams[0] = *(Int32 *)&Temp.x;
-            ScriptParams[1] = *(Int32 *)&Temp.y;
-            ScriptParams[2] = *(Int32 *)&Temp.z;
+            ScriptParams[0] = *(int32 *)&Temp.x;
+            ScriptParams[1] = *(int32 *)&Temp.y;
+            ScriptParams[2] = *(int32 *)&Temp.z;
             LatestCmpFlagResult = true;
         }
         else
         {
             // temp_float's zero, as in case 704 (libGTASA's DW_AT_const_value 0 for temp_float)
             temp_float = 0.0f;
-            ScriptParams[0] = *(Int32 *)&temp_float;
-            ScriptParams[1] = *(Int32 *)&temp_float;
-            ScriptParams[2] = *(Int32 *)&temp_float;
+            ScriptParams[0] = *(int32 *)&temp_float;
+            ScriptParams[1] = *(int32 *)&temp_float;
+            ScriptParams[2] = *(int32 *)&temp_float;
             LatestCmpFlagResult = false;
         }
         StoreParameters(3);

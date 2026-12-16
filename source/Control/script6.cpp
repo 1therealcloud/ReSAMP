@@ -57,8 +57,8 @@
 // written out, `x * PI / 180.0f`)
 
 // MiamiViceFlag is unused: San Andreas has no Miami Vice cops
-bool CRunningScript::ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, Int32 SwatFlag, Int32 FBIFlag,
-                                           Int32 ArmyFlag, Int32 MiamiViceFlag)
+bool CRunningScript::ThisIsAValidRandomCop(uint32 PedModelIndex, int32 CopFlag, int32 SwatFlag, int32 FBIFlag,
+                                           int32 ArmyFlag, int32 MiamiViceFlag)
 {
     // ped model ids: 280-282 the city cops, 284 the bike cop, 285 SWAT, 286 FBI, 287 army (the rural cop, 283,
     // isn't a random cop)
@@ -87,7 +87,7 @@ bool CRunningScript::ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, 
     return false;
 }
 
-bool CRunningScript::ThisIsAValidRandomPed(uint32 PedType, Int32 CivilianFlag, Int32 GangFlag, Int32 CriminalFlag)
+bool CRunningScript::ThisIsAValidRandomPed(uint32 PedType, int32 CivilianFlag, int32 GangFlag, int32 CriminalFlag)
 {
     switch (PedType)
     {
@@ -121,9 +121,9 @@ bool CRunningScript::ThisIsAValidRandomPed(uint32 PedType, Int32 CivilianFlag, I
 // round the player where SET_ALL_CARS_CAN_BE_DAMAGED puts the fires out, the mission pack's missions numbered down
 // from 65535 (an index past 65532), the camera interpolation's 100 percent, and a bike's two wheels
 
-Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1000To1099(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed;
     CVehicle *pVehicle;
     CObject *pObj;
@@ -137,7 +137,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
     int loop;
     float NewTraction;
     float Distance;
-    Int32 IntegerDistance;
+    int32 IntegerDistance;
 
     switch (CurrCommand)
     {
@@ -261,7 +261,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         // LoadMissionScript's work, reading from the mission pack's SCR.SCM first when one is running. The mission
         // goes after the PC's SIZE_MAIN_SCRIPT (200000) bytes of main script, where Android's is 270000
         CRunningScript *pNewOne;
-        Int32 SeekPosition;
+        int32 SeekPosition;
 
         CollectParameters(1);
 
@@ -280,7 +280,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
 
         if (CGame::bMissionPackGame)
         {
-            Int32 SizeRead = 0;
+            int32 SizeRead = 0;
 
             while (SizeRead < 1 && FrontEndMenuManager.CheckMissionPackValidMenu())
             {
@@ -585,9 +585,9 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
 // (one over what inlines whatever the weight; an argument is worth 5, 2 or 0, so no form gives 13), so it inlines only
 // by weight: its block has to be hotter than 0.0323 of the function's entry, which only a loop C2 doesn't take for an
 // irreducible one gives it (docs/symptoms/2026-11-14-*-cl-13s-block-frequency-*)
-Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed;
     CVehicle *pVehicle;
     CObject *pObj;
@@ -596,20 +596,20 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
     CVector TempVec;
     float temp_float;
     float NewX, NewY, NewZ;
-    Char FileName[50];
-    UInt8 CharLoop;
+    char FileName[50];
+    uint8 CharLoop;
     char *pString;
-    Char TextLabel[10];
-    UInt32 loop;
+    char TextLabel[10];
+    uint32 loop;
     float HeadingLimit;
     CRunningScript *pCurrent, *pNextOne;
     float PercentageToStopMoving, PercentageToCatchUp;
-    UInt8 NumberOfFollowers;
+    uint8 NumberOfFollowers;
     CBaseModelInfo *pBaseInfo;
-    Bool8 bPickupFound;
+    bool bPickupFound;
     CPad *pPad;
-    Int32 *pGlobalVar, *pLocalVar;
-    Int32 ActualIndex, PickupIndex;
+    int32 *pGlobalVar, *pLocalVar;
+    int32 ActualIndex, PickupIndex;
     float fLowestFlightHeight, fMinHeightAboveTerrain;
 
     switch (CurrCommand)
@@ -929,7 +929,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
     case COMMAND_IS_ANY_PICKUP_AT_COORDS:
     {
         CVector vecFirst, vecDiff;
-        UInt32 PickupIndex;
+        uint32 PickupIndex;
 
         CollectParameters(3);
         NewX = *(float *)&ScriptParams[0];

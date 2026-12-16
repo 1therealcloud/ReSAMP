@@ -113,8 +113,8 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 CRunningScript CTheScripts::ScriptsArray[NUM_SCRIPTS];
 CRunningScript *CTheScripts::pActiveScripts;
 CRunningScript *CTheScripts::pIdleScripts;
-UInt8 CTheScripts::ScriptSpace[SIZE_SCRIPT_SPACE];
-Int32 CTheScripts::LocalVariablesForCurrentMission[NUM_MISSION_LOCAL_VARIABLES];
+uint8 CTheScripts::ScriptSpace[SIZE_SCRIPT_SPACE];
+int32 CTheScripts::LocalVariablesForCurrentMission[NUM_MISSION_LOCAL_VARIABLES];
 CMissionCleanup CTheScripts::MissionCleanUp;
 CUpsideDownCarCheck CTheScripts::UpsideDownCars;
 CStuckCarCheck CTheScripts::StuckCars;
@@ -122,80 +122,80 @@ CScriptsForBrains CTheScripts::ScriptsForBrains;
 CScriptResourceManager CTheScripts::ScriptResourceManager;
 CStreamedScripts CTheScripts::StreamedScripts;
 entity_waiting_for_script_brain CTheScripts::EntitiesWaitingForScriptBrain[NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN];
-UInt32 CTheScripts::OnAMissionFlag;
-UInt32 CTheScripts::LastMissionPassedTime;
-Int32 CTheScripts::LastRandomPedId;
+uint32 CTheScripts::OnAMissionFlag;
+uint32 CTheScripts::LastMissionPassedTime;
+int32 CTheScripts::LastRandomPedId;
 UsedObjects CTheScripts::UsedObjectArray[NUM_USED_OBJECTS];
-UInt16 CTheScripts::NumberOfUsedObjects;
+uint16 CTheScripts::NumberOfUsedObjects;
 script_sphere_struct CTheScripts::ScriptSphereArray[NUM_SCRIPT_SPHERES];
 intro_text_line CTheScripts::IntroTextLines[NUM_INTRO_TEXT_LINES];
-UInt16 CTheScripts::NumberOfIntroTextLinesThisFrame;
-UInt8 CTheScripts::UseTextCommands;
-Bool8 CTheScripts::bUseMessageFormatting;
-UInt16 CTheScripts::MessageCentre;
-UInt16 CTheScripts::MessageWidth;
+uint16 CTheScripts::NumberOfIntroTextLinesThisFrame;
+uint8 CTheScripts::UseTextCommands;
+bool CTheScripts::bUseMessageFormatting;
+uint16 CTheScripts::MessageCentre;
+uint16 CTheScripts::MessageWidth;
 intro_script_rectangle CTheScripts::IntroRectangles[NUM_INTRO_RECTANGLES];
-UInt16 CTheScripts::NumberOfIntroRectanglesThisFrame;
+uint16 CTheScripts::NumberOfIntroRectanglesThisFrame;
 CSprite2d CTheScripts::ScriptSprites[NUM_SCRIPT_SPRITES];
 building_swap_struct CTheScripts::BuildingSwapArray[NUM_BUILDING_SWAPS];
 invisibility_setting_struct CTheScripts::InvisibilitySettingArray[NUM_INVISIBILITY_SETTINGS];
-Int32 CTheScripts::SuppressedVehicleModels[NUM_SUPPRESSED_VEHICLE_MODELS];
-Int32 CTheScripts::VehicleModelsBlockedByScript[NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT];
+int32 CTheScripts::SuppressedVehicleModels[NUM_SUPPRESSED_VEHICLE_MODELS];
+int32 CTheScripts::VehicleModelsBlockedByScript[NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT];
 anim_group_attached_to_char CTheScripts::ScriptAttachedAnimGroups[NUM_ATTACHED_ANIM_GROUPS];
 connect_lods_objects CTheScripts::ScriptConnectLodsObjects[NUM_CONNECT_LODS_OBJECTS];
-Int16 CTheScripts::ScriptsUpdated;
-Int16 CTheScripts::CommandsExecuted;
+int16 CTheScripts::ScriptsUpdated;
+int16 CTheScripts::CommandsExecuted;
 // Android's (its script.cpp:158), the file's .rdata after the header constants (859cf8)
-const Bool8 CTheScripts::DbgFlag = false;
-Bool8 CTheScripts::StoreVehicleWasRandom;
-Int32 CTheScripts::StoreVehicleIndex;
-Bool8 CTheScripts::bUsingAMultiScriptFile;
+const bool CTheScripts::DbgFlag = false;
+bool CTheScripts::StoreVehicleWasRandom;
+int32 CTheScripts::StoreVehicleIndex;
+bool CTheScripts::bUsingAMultiScriptFile;
 multi_script_struct CTheScripts::MultiScriptArray[NUM_MULTI_SCRIPTS];
-UInt32 CTheScripts::MainScriptSize;
-UInt32 CTheScripts::LargestMissionScriptSize;
-Int16 CTheScripts::NumberOfMissionScripts;
-Int16 CTheScripts::NumberOfExclusiveMissionScripts;
-UInt32 CTheScripts::LargestNumberOfMissionScriptLocalVariables;
-Bool8 CTheScripts::bAlreadyRunningAMissionScript;
-UInt8 CTheScripts::FailCurrentMission;
-UInt32 CTheScripts::ScriptPickupCycleIndex;
-Bool8 CTheScripts::bMiniGameInProgress;
-Bool8 CTheScripts::bDisplayNonMiniGameHelpMessages;
-Bool8 CTheScripts::bPlayerHasMetDebbieHarry;
-UInt8 CTheScripts::RiotIntensity;
-Bool8 CTheScripts::bPlayerIsOffTheMap;
-UInt8 CTheScripts::RadarZoomValue;
-bool8 CTheScripts::RadarShowBlipOnAllLevels;
-bool8 CTheScripts::HideAllFrontEndMapBlips;
-Bool8 CTheScripts::bDisplayHud;
+uint32 CTheScripts::MainScriptSize;
+uint32 CTheScripts::LargestMissionScriptSize;
+int16 CTheScripts::NumberOfMissionScripts;
+int16 CTheScripts::NumberOfExclusiveMissionScripts;
+uint32 CTheScripts::LargestNumberOfMissionScriptLocalVariables;
+bool CTheScripts::bAlreadyRunningAMissionScript;
+uint8 CTheScripts::FailCurrentMission;
+uint32 CTheScripts::ScriptPickupCycleIndex;
+bool CTheScripts::bMiniGameInProgress;
+bool CTheScripts::bDisplayNonMiniGameHelpMessages;
+bool CTheScripts::bPlayerHasMetDebbieHarry;
+uint8 CTheScripts::RiotIntensity;
+bool CTheScripts::bPlayerIsOffTheMap;
+uint8 CTheScripts::RadarZoomValue;
+bool CTheScripts::RadarShowBlipOnAllLevels;
+bool CTheScripts::HideAllFrontEndMapBlips;
+bool CTheScripts::bDisplayHud;
 float CTheScripts::fCameraHeadingWhenPlayerIsAttached;
 float CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
-Bool8 CTheScripts::bEnableCraneRaise;
-Bool8 CTheScripts::bEnableCraneLower;
-Bool8 CTheScripts::bEnableCraneRelease;
+bool CTheScripts::bEnableCraneRaise;
+bool CTheScripts::bEnableCraneLower;
+bool CTheScripts::bEnableCraneRelease;
 EScriptCrossHair CTheScripts::bDrawCrossHair;
-Int32 CTheScripts::ForceRandomCarModel;
-Bool8 CTheScripts::bAddNextMessageToPreviousBriefs;
-Bool8 CTheScripts::bScriptHasFadedOut;
-Bool8 CTheScripts::bDrawOddJobTitleBeforeFade;
-Bool8 CTheScripts::bDrawSubtitlesBeforeFade;
-Int16 CTheScripts::CardStack[NUM_CARDS_IN_STACK];
-Int16 CTheScripts::CardStackPosition;
+int32 CTheScripts::ForceRandomCarModel;
+bool CTheScripts::bAddNextMessageToPreviousBriefs;
+bool CTheScripts::bScriptHasFadedOut;
+bool CTheScripts::bDrawOddJobTitleBeforeFade;
+bool CTheScripts::bDrawSubtitlesBeforeFade;
+int16 CTheScripts::CardStack[NUM_CARDS_IN_STACK];
+int16 CTheScripts::CardStackPosition;
 script_effect_struct CTheScripts::ScriptEffectSystemArray[NUM_SCRIPT_EFFECT_SYSTEMS];
 script_searchlight_struct CTheScripts::ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
-UInt16 CTheScripts::NumberOfScriptSearchLights;
+uint16 CTheScripts::NumberOfScriptSearchLights;
 script_checkpoint_struct CTheScripts::ScriptCheckpointArray[NUM_SCRIPT_CHECKPOINTS];
-UInt16 CTheScripts::NumberOfScriptCheckpoints;
+uint16 CTheScripts::NumberOfScriptCheckpoints;
 script_unique_thing_struct CTheScripts::ScriptSequenceTaskArray[NUM_SCRIPT_SEQUENCE_TASKS];
-UInt16 CTheScripts::NumberOfEntriesStillToReadForSwitch;
-Int32 CTheScripts::ValueToCheckInSwitchStatement;
-Bool8 CTheScripts::SwitchDefaultExists;
-Int32 CTheScripts::SwitchDefaultAddress;
-UInt16 CTheScripts::NumberOfEntriesInSwitchTable;
+uint16 CTheScripts::NumberOfEntriesStillToReadForSwitch;
+int32 CTheScripts::ValueToCheckInSwitchStatement;
+bool CTheScripts::SwitchDefaultExists;
+int32 CTheScripts::SwitchDefaultAddress;
+uint16 CTheScripts::NumberOfEntriesInSwitchTable;
 jump_table_entry CTheScripts::SwitchJumpTable[NUM_SWITCH_JUMP_TABLE_ENTRIES];
 uint8 CTheScripts::m_nMenuIndex = 0xff;
 
-Int32 ScriptParams[NUM_SCRIPT_PARAMS];
+int32 ScriptParams[NUM_SCRIPT_PARAMS];
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
 // EmptyScriptFunction2 (above, among the include lines) is written as a free function with an invented name: nothing in
@@ -205,14 +205,14 @@ Int32 ScriptParams[NUM_SCRIPT_PARAMS];
 
 void CMissionCleanup::Process()
 {
-    UInt16 loop;
+    uint16 loop;
     cleanup_entity_struct *Curr;
     CVehicle *pVehicle;
     CPed *pPed;
     CObject *pObject;
     CPlayerInfo *pPlayer;
-    Int32 PlayersGroup;
-    Int32 ActualIndex;
+    int32 PlayersGroup;
+    int32 ActualIndex;
 
     DoFadeScrewUpCheck();
 
@@ -545,7 +545,7 @@ CMissionCleanup::CMissionCleanup()
 
 void CMissionCleanup::Init()
 {
-    UInt16 loop;
+    uint16 loop;
 
     Count = 0;
 
@@ -558,7 +558,7 @@ void CMissionCleanup::Init()
 
 cleanup_entity_struct *CMissionCleanup::FindFree()
 {
-    UInt16 Index = 0;
+    uint16 Index = 0;
     cleanup_entity_struct *Curr = cleanup_entities;
 
     while (Index < NUM_MISSION_CLEANUP_ENTITIES)
@@ -574,7 +574,7 @@ cleanup_entity_struct *CMissionCleanup::FindFree()
     return NULL;
 }
 
-void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
+void CMissionCleanup::AddEntityToList(int32 Id, uint8 Type)
 {
     cleanup_entity_struct *Curr = FindFree();
 
@@ -588,7 +588,7 @@ void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
 
 void CUpsideDownCarCheck::Init()
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
@@ -597,7 +597,7 @@ void CUpsideDownCarCheck::Init()
     }
 }
 
-Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
+bool CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
 {
     uint32 nNumWheelsOnGround = 0;
 
@@ -615,9 +615,9 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
     return false;
 }
 
-Bool8 CUpsideDownCarCheck::AreAnyCarsUpsideDown()
+bool CUpsideDownCarCheck::AreAnyCarsUpsideDown()
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
@@ -632,9 +632,9 @@ Bool8 CUpsideDownCarCheck::AreAnyCarsUpsideDown()
 
 // Equivalent: the protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
 // CDarkel's drafts), and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
-void CUpsideDownCarCheck::AddCarToCheck(Int32 NewCarID)
+void CUpsideDownCarCheck::AddCarToCheck(int32 NewCarID)
 {
-    UInt16 loop = 0;
+    uint16 loop = 0;
 
     while (loop < NUM_UPSIDEDOWN_CARS && Cars[loop].CarID >= 0)
         loop++;
@@ -649,9 +649,9 @@ void CUpsideDownCarCheck::AddCarToCheck(Int32 NewCarID)
 // Equivalent: the protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
 // bytes saved are junk after the `ret`; the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same,
 // 4 bytes earlier.
-void CUpsideDownCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
+void CUpsideDownCarCheck::RemoveCarFromCheck(int32 RemoveCarID)
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
@@ -665,9 +665,9 @@ void CUpsideDownCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
 
 // Equivalent: the protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
 // CDarkel's drafts), and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
-Bool8 CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(Int32 CheckCarID)
+bool CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(int32 CheckCarID)
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
@@ -684,7 +684,7 @@ Bool8 CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(Int32 CheckCarID)
 // Equivalent, and compiled as Init and RemoveCarFromCheck inline it. The protection rewrote the original: its `mov dword
 // ptr [esp], ...` and `mov edx, dword ptr [esp]` have no displacement byte where cl writes `[esp + 0]`, the bytes saved
 // are junk after the `ret`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
-void CStuckCarCheck::ResetArrayElement(UInt16 Index)
+void CStuckCarCheck::ResetArrayElement(uint16 Index)
 {
     Cars[Index].CarID = -1;
     Cars[Index].LastPos = CVector(STUCK_CAR_NO_LAST_POS, STUCK_CAR_NO_LAST_POS, STUCK_CAR_NO_LAST_POS);
@@ -701,7 +701,7 @@ void CStuckCarCheck::ResetArrayElement(UInt16 Index)
 
 void CStuckCarCheck::Init()
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_STUCK_CARS; loop++)
         ResetArrayElement(loop);
@@ -712,7 +712,7 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     float fRadiusForOffScreenChecks = 4.0f;
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
-    Int16 NumberOfEnts;
+    int16 NumberOfEnts;
 
     if (TheCamera.IsSphereVisible(NewCoords, fRadiusForOffScreenChecks))
         return false;
@@ -740,9 +740,9 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     return false;
 }
 
-void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
+void CStuckCarCheck::RemoveCarFromCheck(int32 RemoveCarID)
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
@@ -751,9 +751,9 @@ void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
     }
 }
 
-Bool8 CStuckCarCheck::HasCarBeenStuckForAWhile(Int32 CheckCarID)
+bool CStuckCarCheck::HasCarBeenStuckForAWhile(int32 CheckCarID)
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
@@ -770,9 +770,9 @@ Bool8 CStuckCarCheck::HasCarBeenStuckForAWhile(Int32 CheckCarID)
 // Equivalent: the protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
 // bytes saved are junk after the `ret`; the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same,
 // 4 bytes earlier.
-void CStuckCarCheck::ClearStuckFlagForCar(Int32 CheckCarID)
+void CStuckCarCheck::ClearStuckFlagForCar(int32 CheckCarID)
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
@@ -781,9 +781,9 @@ void CStuckCarCheck::ClearStuckFlagForCar(Int32 CheckCarID)
     }
 }
 
-Bool8 CStuckCarCheck::IsCarInStuckCarArray(Int32 CheckCarID)
+bool CStuckCarCheck::IsCarInStuckCarArray(int32 CheckCarID)
 {
-    UInt16 loop;
+    uint16 loop;
 
     for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
@@ -793,7 +793,7 @@ Bool8 CStuckCarCheck::IsCarInStuckCarArray(Int32 CheckCarID)
     return false;
 }
 
-Int32 *CRunningScript::GetPointerToLocalVariable(UInt32 VarIndex)
+int32 *CRunningScript::GetPointerToLocalVariable(uint32 VarIndex)
 {
     if (ThisMustBeTheOnlyMissionRunning)
     {
@@ -805,9 +805,9 @@ Int32 *CRunningScript::GetPointerToLocalVariable(UInt32 VarIndex)
     }
 }
 
-Int32 *CRunningScript::GetPointerToLocalArrayElement(UInt32 BaseAddress, UInt16 ElementNumber, UInt8 SizeOfEachElement)
+int32 *CRunningScript::GetPointerToLocalArrayElement(uint32 BaseAddress, uint16 ElementNumber, uint8 SizeOfEachElement)
 {
-    UInt32 VarIndex;
+    uint32 VarIndex;
 
     VarIndex = BaseAddress + ElementNumber * SizeOfEachElement;
 
@@ -821,21 +821,21 @@ Int32 *CRunningScript::GetPointerToLocalArrayElement(UInt32 BaseAddress, UInt16 
     }
 }
 
-void CRunningScript::ReadArrayInformation(Int32 bUpdatePC, UInt16 *pReturnArrayBaseAddress, Int32 *pReturnArrayIndex)
+void CRunningScript::ReadArrayInformation(int32 bUpdatePC, uint16 *pReturnArrayBaseAddress, int32 *pReturnArrayIndex)
 {
-    UInt8 *TempPCPointer = PCPointer;
-    UInt16 VarIndex;
-    UInt16 ArrayInfo;
-    UInt16 TypeOfArrayElements, SizeOfThisArray;
-    Int32 ArrayIndex;
-    Int32 *pLocalVariable;
+    uint8 *TempPCPointer = PCPointer;
+    uint16 VarIndex;
+    uint16 ArrayInfo;
+    uint16 TypeOfArrayElements, SizeOfThisArray;
+    int32 ArrayIndex;
+    int32 *pLocalVariable;
 
     *pReturnArrayBaseAddress = CTheScripts::ReadUInt16FromScript(TempPCPointer);
     VarIndex = CTheScripts::ReadUInt16FromScript(TempPCPointer);
     ArrayInfo = CTheScripts::ReadUInt16FromScript(TempPCPointer);
     if (ArrayInfo & ARRAY_INDEX_IS_GLOBAL)
     {
-        ArrayIndex = *(Int32 *)&CTheScripts::ScriptSpace[VarIndex];
+        ArrayIndex = *(int32 *)&CTheScripts::ScriptSpace[VarIndex];
     }
     else
     {
@@ -850,15 +850,15 @@ void CRunningScript::ReadArrayInformation(Int32 bUpdatePC, UInt16 *pReturnArrayB
     }
 }
 
-void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStringLength)
+void CRunningScript::ReadTextLabelFromScript(char *pStringToFill, uint8 MaxStringLength)
 {
-    Int8 ArgType;
-    UInt16 VarIndex;
-    UInt16 ArrayBaseAddress;
-    Int32 ArrayIndex;
-    Int16 LengthOfString;
-    UInt8 CharLoop;
-    Int32 *pLocalVariable;
+    int8 ArgType;
+    uint16 VarIndex;
+    uint16 ArrayBaseAddress;
+    int32 ArrayIndex;
+    int16 LengthOfString;
+    uint8 CharLoop;
+    int32 *pLocalVariable;
 
     ArgType = CTheScripts::ReadInt8FromScript(PCPointer);
     switch (ArgType)
@@ -871,11 +871,11 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
         break;
     case ARGLIST_GLOBAL_TEXT_LABEL_VARIABLE:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-        strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], SCRIPT_TEXT_LABEL_LENGTH);
+        strncpy(pStringToFill, (char *)&CTheScripts::ScriptSpace[VarIndex], SCRIPT_TEXT_LABEL_LENGTH);
         break;
     case ARGLIST_LOCAL_TEXT_LABEL_VARIABLE:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-        strncpy(pStringToFill, (Char *)GetPointerToLocalVariable(VarIndex), SCRIPT_TEXT_LABEL_LENGTH);
+        strncpy(pStringToFill, (char *)GetPointerToLocalVariable(VarIndex), SCRIPT_TEXT_LABEL_LENGTH);
         break;
     case ARGLIST_GLOBAL_TEXT_LABEL_ARRAY:
     case ARGLIST_GLOBAL_TEXT_LABEL16_ARRAY:
@@ -883,7 +883,7 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
         if (ArgType == ARGLIST_GLOBAL_TEXT_LABEL_ARRAY)
         {
             strncpy(pStringToFill,
-                    (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL_LENGTH * ArrayIndex],
+                    (char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL_LENGTH * ArrayIndex],
                     SCRIPT_TEXT_LABEL_LENGTH);
         }
         else
@@ -891,13 +891,13 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
             if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
             {
                 strncpy(pStringToFill,
-                        (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex],
+                        (char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex],
                         MaxStringLength);
             }
             else
             {
                 strncpy(pStringToFill,
-                        (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex],
+                        (char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex],
                         SCRIPT_TEXT_LABEL16_LENGTH);
             }
         }
@@ -908,18 +908,18 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
         if (ArgType == ARGLIST_LOCAL_TEXT_LABEL_ARRAY)
         {
             pLocalVariable = GetPointerToLocalArrayElement(ArrayBaseAddress, ArrayIndex, 2);
-            strncpy(pStringToFill, (Char *)pLocalVariable, SCRIPT_TEXT_LABEL_LENGTH);
+            strncpy(pStringToFill, (char *)pLocalVariable, SCRIPT_TEXT_LABEL_LENGTH);
         }
         else
         {
             pLocalVariable = GetPointerToLocalArrayElement(ArrayBaseAddress, ArrayIndex, 4);
             if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
             {
-                strncpy(pStringToFill, (Char *)pLocalVariable, MaxStringLength);
+                strncpy(pStringToFill, (char *)pLocalVariable, MaxStringLength);
             }
             else
             {
-                strncpy(pStringToFill, (Char *)pLocalVariable, SCRIPT_TEXT_LABEL16_LENGTH);
+                strncpy(pStringToFill, (char *)pLocalVariable, SCRIPT_TEXT_LABEL16_LENGTH);
             }
         }
         break;
@@ -958,35 +958,35 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
         if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
         {
-            strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], MaxStringLength);
+            strncpy(pStringToFill, (char *)&CTheScripts::ScriptSpace[VarIndex], MaxStringLength);
         }
         else
         {
-            strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], SCRIPT_TEXT_LABEL16_LENGTH);
+            strncpy(pStringToFill, (char *)&CTheScripts::ScriptSpace[VarIndex], SCRIPT_TEXT_LABEL16_LENGTH);
         }
         break;
     case ARGLIST_LOCAL_TEXT_LABEL16_VARIABLE:
         pLocalVariable = GetPointerToLocalVariable(CTheScripts::ReadUInt16FromScript(PCPointer));
         if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
         {
-            strncpy(pStringToFill, (Char *)pLocalVariable, MaxStringLength);
+            strncpy(pStringToFill, (char *)pLocalVariable, MaxStringLength);
         }
         else
         {
-            strncpy(pStringToFill, (Char *)pLocalVariable, SCRIPT_TEXT_LABEL16_LENGTH);
+            strncpy(pStringToFill, (char *)pLocalVariable, SCRIPT_TEXT_LABEL16_LENGTH);
         }
         break;
     }
 }
 
-void CRunningScript::CollectParameters(Int16 Number)
+void CRunningScript::CollectParameters(int16 Number)
 {
-    Int8 ArgType;
-    UInt16 VarIndex;
-    Int32 *pScriptParams = ScriptParams;
-    UInt16 ArrayBaseAddress;
-    Int32 ArrayIndex;
-    Int32 *pLocalVariable;
+    int8 ArgType;
+    uint16 VarIndex;
+    int32 *pScriptParams = ScriptParams;
+    uint16 ArrayBaseAddress;
+    int32 ArrayIndex;
+    int32 *pLocalVariable;
 
     while (Number--)
     {
@@ -998,7 +998,7 @@ void CRunningScript::CollectParameters(Int16 Number)
             break;
         case ARGLIST_GLOBAL:
             VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-            *pScriptParams = *(Int32 *)&CTheScripts::ScriptSpace[VarIndex];
+            *pScriptParams = *(int32 *)&CTheScripts::ScriptSpace[VarIndex];
             break;
         case ARGLIST_LOCAL:
             VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
@@ -1016,7 +1016,7 @@ void CRunningScript::CollectParameters(Int16 Number)
             break;
         case ARGLIST_GLOBAL_ARRAY:
             ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
-            *pScriptParams = *(Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
+            *pScriptParams = *(int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
             break;
         case ARGLIST_LOCAL_ARRAY:
             ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
@@ -1028,17 +1028,17 @@ void CRunningScript::CollectParameters(Int16 Number)
     }
 }
 
-Int32 CRunningScript::CollectNextParameterWithoutIncreasingPC()
+int32 CRunningScript::CollectNextParameterWithoutIncreasingPC()
 {
-    Int8 ArgType;
-    UInt16 VarIndex;
-    Int32 ArgValue = -1;
-    Int16 ArgValue16;
-    Int8 ArgValue8;
-    UInt16 ArrayBaseAddress;
-    Int32 ArrayIndex;
-    Int32 *pLocalVariable;
-    UInt8 *TempPCPointer = PCPointer;
+    int8 ArgType;
+    uint16 VarIndex;
+    int32 ArgValue = -1;
+    int16 ArgValue16;
+    int8 ArgValue8;
+    uint16 ArrayBaseAddress;
+    int32 ArrayIndex;
+    int32 *pLocalVariable;
+    uint8 *TempPCPointer = PCPointer;
 
     ArgType = CTheScripts::ReadInt8FromScript(PCPointer);
     switch (ArgType)
@@ -1049,7 +1049,7 @@ Int32 CRunningScript::CollectNextParameterWithoutIncreasingPC()
         break;
     case ARGLIST_GLOBAL:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-        ArgValue = *(Int32 *)&CTheScripts::ScriptSpace[VarIndex];
+        ArgValue = *(int32 *)&CTheScripts::ScriptSpace[VarIndex];
         break;
     case ARGLIST_LOCAL:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
@@ -1066,7 +1066,7 @@ Int32 CRunningScript::CollectNextParameterWithoutIncreasingPC()
         break;
     case ARGLIST_GLOBAL_ARRAY:
         ReadArrayInformation(false, &ArrayBaseAddress, &ArrayIndex);
-        ArgValue = *(Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
+        ArgValue = *(int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
         break;
     case ARGLIST_LOCAL_ARRAY:
         ReadArrayInformation(false, &ArrayBaseAddress, &ArrayIndex);
@@ -1080,14 +1080,14 @@ Int32 CRunningScript::CollectNextParameterWithoutIncreasingPC()
     return ArgValue;
 }
 
-void CRunningScript::StoreParameters(Int16 Number)
+void CRunningScript::StoreParameters(int16 Number)
 {
-    Int16 C;
-    Int8 ArgType;
-    UInt16 VarIndex;
-    UInt16 ArrayBaseAddress;
-    Int32 ArrayIndex;
-    Int32 *pLocalVariable;
+    int16 C;
+    int8 ArgType;
+    uint16 VarIndex;
+    uint16 ArrayBaseAddress;
+    int32 ArrayIndex;
+    int32 *pLocalVariable;
 
     for (C = 0; C < Number; C++)
     {
@@ -1101,7 +1101,7 @@ void CRunningScript::StoreParameters(Int16 Number)
             break;
         case ARGLIST_GLOBAL:
             VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-            *(Int32 *)&CTheScripts::ScriptSpace[VarIndex] = ScriptParams[C];
+            *(int32 *)&CTheScripts::ScriptSpace[VarIndex] = ScriptParams[C];
             break;
         case ARGLIST_LOCAL:
             VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
@@ -1110,7 +1110,7 @@ void CRunningScript::StoreParameters(Int16 Number)
             break;
         case ARGLIST_GLOBAL_ARRAY:
             ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
-            *(Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex] = ScriptParams[C];
+            *(int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex] = ScriptParams[C];
             break;
         case ARGLIST_LOCAL_ARRAY:
             ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
@@ -1123,12 +1123,12 @@ void CRunningScript::StoreParameters(Int16 Number)
 
 void CRunningScript::ReadParametersForNewlyStartedScript(CRunningScript *pNewScript)
 {
-    Int32 *pLocals = pNewScript->Locals;
-    Int8 ArgType;
-    UInt16 VarIndex;
-    UInt16 ArrayBaseAddress;
-    Int32 ArrayIndex;
-    Int32 *pLocalVariable;
+    int32 *pLocals = pNewScript->Locals;
+    int8 ArgType;
+    uint16 VarIndex;
+    uint16 ArrayBaseAddress;
+    int32 ArrayIndex;
+    int32 *pLocalVariable;
 
     ArgType = CTheScripts::ReadInt8FromScript(PCPointer);
     while (ArgType != ARGLIST_END)
@@ -1140,7 +1140,7 @@ void CRunningScript::ReadParametersForNewlyStartedScript(CRunningScript *pNewScr
             break;
         case ARGLIST_GLOBAL:
             VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-            *pLocals = *(Int32 *)&CTheScripts::ScriptSpace[VarIndex];
+            *pLocals = *(int32 *)&CTheScripts::ScriptSpace[VarIndex];
             break;
         case ARGLIST_LOCAL:
             VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
@@ -1158,7 +1158,7 @@ void CRunningScript::ReadParametersForNewlyStartedScript(CRunningScript *pNewScr
             break;
         case ARGLIST_GLOBAL_ARRAY:
             ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
-            *pLocals = *(Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
+            *pLocals = *(int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
             break;
         case ARGLIST_LOCAL_ARRAY:
             ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
@@ -1173,8 +1173,8 @@ void CRunningScript::ReadParametersForNewlyStartedScript(CRunningScript *pNewScr
 
 void CTheScripts::PrintListSizes()
 {
-    Int16 Actives = 0;
-    Int16 Idles = 0;
+    int16 Actives = 0;
+    int16 Idles = 0;
     CRunningScript *pNode;
 
     pNode = pActiveScripts;
@@ -1194,12 +1194,12 @@ void CTheScripts::PrintListSizes()
 
 // Equivalent: the protection rewrote the original: reading the uninitialised VarIndex is `mov ax, [esp]` with no displacement there,
 // where cl writes [esp+0], and the byte it saved is filled with junk after the `ret`. Everything else is the same.
-UInt16 CRunningScript::GetIndexOfGlobalVariable()
+uint16 CRunningScript::GetIndexOfGlobalVariable()
 {
-    Int8 ArgType;
-    UInt16 VarIndex;
-    UInt16 ArrayBaseAddress;
-    Int32 ArrayIndex;
+    int8 ArgType;
+    uint16 VarIndex;
+    uint16 ArrayBaseAddress;
+    int32 ArrayIndex;
 
     ArgType = CTheScripts::ReadInt8FromScript(PCPointer);
     switch (ArgType)
@@ -1216,13 +1216,13 @@ UInt16 CRunningScript::GetIndexOfGlobalVariable()
     return VarIndex;
 }
 
-Int32 *CRunningScript::GetPointerToScriptVariable(UInt8 VariableScope)
+int32 *CRunningScript::GetPointerToScriptVariable(uint8 VariableScope)
 {
-    Int8 ArgType;
-    UInt16 VarIndex;
-    UInt16 ArrayBaseAddress;
-    Int32 ArrayIndex;
-    Int32 *pLocalVariable;
+    int8 ArgType;
+    uint16 VarIndex;
+    uint16 ArrayBaseAddress;
+    int32 ArrayIndex;
+    int32 *pLocalVariable;
 
     ArgType = CTheScripts::ReadInt8FromScript(PCPointer);
     switch (ArgType)
@@ -1231,7 +1231,7 @@ Int32 *CRunningScript::GetPointerToScriptVariable(UInt8 VariableScope)
     case ARGLIST_GLOBAL_TEXT_LABEL_VARIABLE:
     case ARGLIST_GLOBAL_TEXT_LABEL16_VARIABLE:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-        return (Int32 *)&CTheScripts::ScriptSpace[VarIndex];
+        return (int32 *)&CTheScripts::ScriptSpace[VarIndex];
     case ARGLIST_LOCAL:
     case ARGLIST_LOCAL_TEXT_LABEL_VARIABLE:
     case ARGLIST_LOCAL_TEXT_LABEL16_VARIABLE:
@@ -1244,15 +1244,15 @@ Int32 *CRunningScript::GetPointerToScriptVariable(UInt8 VariableScope)
         ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
         if (ArgType == ARGLIST_GLOBAL_TEXT_LABEL16_ARRAY)
         {
-            return (Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex];
+            return (int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex];
         }
         else if (ArgType == ARGLIST_GLOBAL_TEXT_LABEL_ARRAY)
         {
-            return (Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL_LENGTH * ArrayIndex];
+            return (int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL_LENGTH * ArrayIndex];
         }
         else
         {
-            return (Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
+            return (int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 4 * ArrayIndex];
         }
     case ARGLIST_LOCAL_ARRAY:
     case ARGLIST_LOCAL_TEXT_LABEL_ARRAY:
@@ -1278,7 +1278,7 @@ Int32 *CRunningScript::GetPointerToScriptVariable(UInt8 VariableScope)
 
 void CRunningScript::Init()
 {
-    UInt16 loop;
+    uint16 loop;
 
     strcpy(ScriptName, "noname");
 
@@ -1316,9 +1316,9 @@ void CRunningScript::Init()
     ThisMustBeTheOnlyMissionRunning = false;
 }
 
-void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
+void CTheScripts::DrawScriptSpritesAndRectangles(bool bBeforeFade)
 {
-    UInt16 loop;
+    uint16 loop;
     float CentreX, CentreY, Width, Height;
     float x1, y1, x2, y2, x3, y3, x4, y4;
     float sin_float, cos_float;
@@ -1404,7 +1404,7 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
 
 void CTheScripts::WipeLocalVariableMemoryForMissionScript()
 {
-    UInt32 loop;
+    uint32 loop;
 
     for (loop = 0; loop < NUM_MISSION_LOCAL_VARIABLES; loop++)
     {
@@ -1434,7 +1434,7 @@ void CRunningScript::AddScriptToList(CRunningScript **ppList)
     *ppList = this;
 }
 
-CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)
+CRunningScript *CTheScripts::StartNewScript(uint8 *pStartPC)
 {
     CRunningScript *pNewOne;
 
@@ -1449,7 +1449,7 @@ CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)
 
 // Equivalent: the protection rewrote the original: the 3-byte padding before the loop is gone, leaving its `jmp` going nowhere, and
 // the 3 bytes saved are junk after the `ret`. Everything else is the same, 3 bytes earlier.
-CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex)
+CRunningScript *CTheScripts::StartNewScript(uint8 *pStartPC, uint16 ScriptIndex)
 {
     CRunningScript *pNewOne, *pScriptToUse;
 
@@ -1469,9 +1469,9 @@ CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex)
     return pNewOne;
 }
 
-UInt16 CTheScripts::GetScriptIndexFromPointer(CRunningScript *pScript)
+uint16 CTheScripts::GetScriptIndexFromPointer(CRunningScript *pScript)
 {
-    UInt16 ScriptIndex = pScript - ScriptsArray;
+    uint16 ScriptIndex = pScript - ScriptsArray;
 
     return ScriptIndex;
 }
@@ -1481,15 +1481,15 @@ void CTheScripts::StartTestScript()
     StartNewScript(ScriptSpace);
 }
 
-bool8 CTheScripts::IsPlayerOnAMission()
+bool CTheScripts::IsPlayerOnAMission()
 {
-    if (OnAMissionFlag && *(Int32 *)&ScriptSpace[OnAMissionFlag] == 1)
+    if (OnAMissionFlag && *(int32 *)&ScriptSpace[OnAMissionFlag] == 1)
         return TRUE;
 
     return FALSE;
 }
 
-Bool8 CRunningScript::IsPedDead(CPed *pPed)
+bool CRunningScript::IsPedDead(CPed *pPed)
 {
     if (pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DIE_BY_STEALTH)
         return TRUE;
@@ -1497,7 +1497,7 @@ Bool8 CRunningScript::IsPedDead(CPed *pPed)
     return FALSE;
 }
 
-void CRunningScript::UpdatePC(Int32 NewPCValue)
+void CRunningScript::UpdatePC(int32 NewPCValue)
 {
     if (NewPCValue < 0)
         PCPointer = BaseAddressOfThisScript - NewPCValue;
@@ -1545,7 +1545,7 @@ void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, floa
     }
 }
 
-void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedType, Int32 *pPedModelIndex)
+void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(int32 PedType, int32 *pPedModelIndex)
 {
     switch (*pPedModelIndex)
     {
@@ -1621,7 +1621,7 @@ void CMissionCleanup::DoFadeScrewUpCheck()
 // what gives the original's `test al, al` ahead of the switch's `dec` chain.
 void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
 {
-    UInt16 loop;
+    uint16 loop;
     cleanup_entity_struct *Curr;
     CVehicle *pVehicle;
     CPed *pPed;
@@ -1706,9 +1706,9 @@ void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
 // flag test is `cmp byte ptr [esi + eax], cl` with base and index swapped from cl's `[eax + esi]`. Everything else is the
 // same. The test of CLEANUP_UNUSED before the switch, where Android has a case, gives the original's `test al, al`, and
 // with it the out-of-line GetIsStatic calls.
-void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
+void CMissionCleanup::RemoveEntityFromList(int32 Id, uint8 Type)
 {
-    UInt16 loop;
+    uint16 loop;
     cleanup_entity_struct *Curr;
     CVehicle *pVehicle;
     CPed *pPed;
@@ -1772,7 +1772,7 @@ void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
     }
 }
 
-Bool8 CUpsideDownCarCheck::IsCarUpsideDown(Int32 CarToCheckID)
+bool CUpsideDownCarCheck::IsCarUpsideDown(int32 CarToCheckID)
 {
     CVehicle *pVehicleToCheck = CPools::GetVehiclePool().GetAt(CarToCheckID);
 
@@ -1781,8 +1781,8 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(Int32 CarToCheckID)
 
 void CUpsideDownCarCheck::UpdateTimers()
 {
-    UInt16 loop;
-    UInt32 TimeStep;
+    uint16 loop;
+    uint32 TimeStep;
     CVehicle *pVehicle;
 
     TimeStep = CTimer::GetTimeElapsedInMilliseconds();
@@ -1811,19 +1811,19 @@ void CUpsideDownCarCheck::UpdateTimers()
 // Camera.h inline, as in Android's header (docs/symptoms/2026-11-12-1651)
 void CStuckCarCheck::Process()
 {
-    UInt32 TimeStep;
-    UInt32 loop;
+    uint32 TimeStep;
+    uint32 loop;
 
     CVehicle *pVehicle;
     CVector DiffVec;
     float DistanceMoved;
 
-    Bool8 bAttemptToWarpThisCarNow;
+    bool bAttemptToWarpThisCarNow;
     CVector NewCoords;
     float NewHeading;
 
-    Bool8 bFound;
-    UInt8 ClosestNodeIndex;
+    bool bFound;
+    uint8 ClosestNodeIndex;
     CNodeAddress ResultNode;
 
     TimeStep = CTimer::GetTimeInMilliseconds();
@@ -1947,10 +1947,10 @@ void CStuckCarCheck::Process()
 
 // Equivalent: the protection rewrote the original: the pool's flag test is `cmp byte ptr [edx + eax], bl` with base and index
 // swapped from cl's `[eax + edx]`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
-void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckEvery, Bool8 bWarpCar, Bool8 bStuckFlag,
-                                   Bool8 bUpsideDownFlag, Bool8 bInWaterFlag, Int8 NumberOfNodesToCheck)
+void CStuckCarCheck::AddCarToCheck(int32 NewCarID, float StuckRad, uint32 CheckEvery, bool bWarpCar, bool bStuckFlag,
+                                   bool bUpsideDownFlag, bool bInWaterFlag, int8 NumberOfNodesToCheck)
 {
-    UInt16 loop;
+    uint16 loop;
 
     CVehicle *pVehicle;
 
@@ -1982,8 +1982,8 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
 
 void CTheScripts::RemoveScriptTextureDictionary()
 {
-    UInt16 loop;
-    Int32 txdIndex;
+    uint16 loop;
+    int32 txdIndex;
 
     for (loop = 0; loop < NUM_SCRIPT_SPRITES; loop++)
     {
@@ -2003,8 +2003,8 @@ void CTheScripts::RemoveScriptTextureDictionary()
 
 void CRunningScript::ShutdownThisScript()
 {
-    Int32 StreamedScriptIndex;
-    UInt8 CurrentNumberOfUsers;
+    int32 StreamedScriptIndex;
+    uint8 CurrentNumberOfUsers;
     int32 *pLocalVariable;
 
     bActive = FALSE;
@@ -2116,14 +2116,14 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
 // PC has no 1234 test in WAIT, no mission replay in TERMINATE_THIS_SCRIPT, and START_NEW_SCRIPT only takes a
 // non-negative address. Its float compares go through LatestCmpFlagResult, set by an if/else, where the int ones
 // pass the compare straight to UpdateCompareFlag.
-Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands0To99(int32 CurrCommand)
 {
-    Int32 PlayerIndex;
-    Bool8 LatestCmpFlagResult;
+    int32 PlayerIndex;
+    bool LatestCmpFlagResult;
     CVector TempCoors;
     float NewX, NewY, NewZ;
-    Int32 *pGlobalVar, *pGlobalVar2;
-    Int32 *pLocalVar, *pLocalVar2;
+    int32 *pGlobalVar, *pGlobalVar2;
+    int32 *pLocalVar, *pLocalVar2;
 
     switch (CurrCommand)
     {
@@ -2550,7 +2550,7 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     case COMMAND_START_NEW_SCRIPT:
     {
         CRunningScript *pNewOne;
-        Int32 NewScriptStartIndex;
+        int32 NewScriptStartIndex;
 
         CollectParameters(1);
         if (ScriptParams[0] >= 0)
@@ -2661,19 +2661,19 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     return -1;
 }
 
-Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed;
     CVehicle *pVehicle;
     CVector TempCoors;
     char *pString;
-    Char TextLabel[10];
+    char TextLabel[10];
     CVehicle *pNewVehicle;
     float NewX, NewY, NewZ;
     float CentreZ;
-    Int32 *pGlobalVar, *pGlobalVar2;
-    Int32 *pLocalVar, *pLocalVar2;
+    int32 *pGlobalVar, *pGlobalVar2;
+    int32 *pLocalVar, *pLocalVar2;
 
     switch (CurrCommand)
     {
@@ -2880,7 +2880,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
     case COMMAND_CSET_VAR_INT_TO_VAR_FLOAT:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        *pGlobalVar = (Int32) * (float *)pGlobalVar2;
+        *pGlobalVar = (int32) * (float *)pGlobalVar2;
         return 0;
     case COMMAND_CSET_VAR_FLOAT_TO_VAR_INT:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -2890,7 +2890,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
     case COMMAND_CSET_LVAR_INT_TO_VAR_FLOAT:
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        *pLocalVar = (Int32) * (float *)pGlobalVar;
+        *pLocalVar = (int32) * (float *)pGlobalVar;
         return 0;
     case COMMAND_CSET_LVAR_FLOAT_TO_VAR_INT:
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
@@ -2900,7 +2900,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
     case COMMAND_CSET_VAR_INT_TO_LVAR_FLOAT:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        *pGlobalVar = (Int32) * (float *)pLocalVar;
+        *pGlobalVar = (int32) * (float *)pLocalVar;
         return 0;
     case COMMAND_CSET_VAR_FLOAT_TO_LVAR_INT:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -2910,7 +2910,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
     case COMMAND_CSET_LVAR_INT_TO_LVAR_FLOAT:
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
-        *pLocalVar = (Int32) * (float *)pLocalVar2;
+        *pLocalVar = (int32) * (float *)pLocalVar2;
         return 0;
     case COMMAND_CSET_LVAR_FLOAT_TO_LVAR_INT:
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
@@ -3002,9 +3002,9 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
             TempCoors = pPed->m_pMyVehicle->GetPosition();
         else
             TempCoors = pPed->GetPosition();
-        ScriptParams[0] = *(Int32 *)&TempCoors.x;
-        ScriptParams[1] = *(Int32 *)&TempCoors.y;
-        ScriptParams[2] = *(Int32 *)&TempCoors.z;
+        ScriptParams[0] = *(int32 *)&TempCoors.x;
+        ScriptParams[1] = *(int32 *)&TempCoors.y;
+        ScriptParams[2] = *(int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case COMMAND_SET_CHAR_COORDINATES:
@@ -3118,9 +3118,9 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         TempCoors = pVehicle->GetPosition();
-        ScriptParams[0] = *(Int32 *)&TempCoors.x;
-        ScriptParams[1] = *(Int32 *)&TempCoors.y;
-        ScriptParams[2] = *(Int32 *)&TempCoors.z;
+        ScriptParams[0] = *(int32 *)&TempCoors.x;
+        ScriptParams[1] = *(int32 *)&TempCoors.y;
+        ScriptParams[2] = *(int32 *)&TempCoors.z;
         StoreParameters(3);
         return 0;
     case COMMAND_SET_CAR_COORDINATES:
@@ -3248,7 +3248,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
 
 void CTheScripts::Init()
 {
-    Int32 Counter, Counter2;
+    int32 Counter, Counter2;
 
     for (Counter = 0; Counter < SIZE_SCRIPT_SPACE; Counter++)
     {
@@ -3281,7 +3281,7 @@ void CTheScripts::Init()
 
     if (CGame::bMissionPackGame)
     {
-        Int32 SizeRead = 0;
+        int32 SizeRead = 0;
 
         while (SizeRead < 1 && FrontEndMenuManager.CheckMissionPackValidMenu())
         {
@@ -3535,19 +3535,19 @@ void CTheScripts::Init()
 // store per arm it keeps IS_PLAYER_DEAD's, as the original does (blocks log `merge tail ... kept jmp@`, scr2). PC's
 // LAUNCH_MISSION keeps no pointer to the script, SetVehicleCreatedBy takes one argument, and ADD_SCORE goes through
 // pPlayer, which Android declares and never uses. The crack rewrote the shared epilogue's `mov fs:[0], ecx` (469dc7).
-Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands200To299(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CVehicle *pVehicle;
     CVehicle *pVehicle2;
     CPlayerInfo *pPlayer;
     CVector TempCoors;
     CPed *pPed;
     CObject *pObj;
-    Int16 ButtonState;
+    int16 ButtonState;
     float NewX, NewY, NewZ;
-    Int32 ArrayIndex;
-    Int32 NewStoreVehicleIndex;
+    int32 ArrayIndex;
+    int32 NewStoreVehicleIndex;
     CVehicle *pOldStoreVehicle;
 
     switch (CurrCommand)
@@ -3711,7 +3711,7 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_OBJECT:
     {
-        Int32 ModelIndex;
+        int32 ModelIndex;
 
         CollectParameters(4);
 
@@ -3769,7 +3769,7 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_SCORE_GREATER:
     {
-        Int32 PlayerScore;
+        int32 PlayerScore;
 
         CollectParameters(2);
         PlayerScore = CWorld::Players[ScriptParams[0]].Score;
@@ -3900,10 +3900,10 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
     return -1;
 }
 
-Int8 CRunningScript::ProcessOneCommand()
+int8 CRunningScript::ProcessOneCommand()
 {
     // the type and the table, declared here as libGTASA's DWARF has them (script.cpp:4547-4548)
-    typedef Int8 (CRunningScript::*ScriptFunction)(Int32);
+    typedef int8 (CRunningScript::*ScriptFunction)(int32);
     static ScriptFunction processCommandFuncs[] = {
         &CRunningScript::ProcessCommands0To99,      &CRunningScript::ProcessCommands100To199,
         &CRunningScript::ProcessCommands200To299,   &CRunningScript::ProcessCommands300To399,
@@ -3920,8 +3920,8 @@ Int8 CRunningScript::ProcessOneCommand()
         &CRunningScript::ProcessCommands2400To2499, &CRunningScript::ProcessCommands2500To2599,
         &CRunningScript::ProcessCommands2600To2699,
     };
-    Int16 CurrentCommand;
-    Int8 ReturnValue = -1;  // unused: libGTASA's DWARF (4603, const -1)
+    int16 CurrentCommand;
+    int8 ReturnValue = -1;  // unused: libGTASA's DWARF (4603, const -1)
     ScriptFunction fn;
 
     CTheScripts::CommandsExecuted++;
@@ -3933,7 +3933,7 @@ Int8 CRunningScript::ProcessOneCommand()
     return (this->*fn)(CurrentCommand);
 }
 
-Bool8 CRunningScript::Process()
+bool CRunningScript::Process()
 {
     if (EndOfScriptedCutscenePC)
     {
@@ -3973,9 +3973,9 @@ Bool8 CRunningScript::Process()
 void CTheScripts::Process()
 {
     CRunningScript *pCurrent, *pNextOne;
-    UInt32 Timer;
-    UInt32 TimeStep;
-    UInt16 loop, loop2;
+    uint32 Timer;
+    uint32 TimeStep;
+    uint16 loop, loop2;
 
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
@@ -3989,7 +3989,7 @@ void CTheScripts::Process()
         // fraction and ran slow at high frame rates. The fraction is carried to the next frame
         static double TimeStepFraction;
         double Milliseconds = (CTimer::GetTimeStepNonClipped() / TIMER_STEPS_PER_SECOND) * 1000.0 + TimeStepFraction;
-        TimeStep = (UInt32)Milliseconds;
+        TimeStep = (uint32)Milliseconds;
         TimeStepFraction = Milliseconds - TimeStep;
     }
 #else
@@ -4052,7 +4052,7 @@ void CTheScripts::Process()
             UseTextCommands = 0;
     }
 
-    Bool8 bBreakOutDueToSingleStep = FALSE;
+    bool bBreakOutDueToSingleStep = FALSE;
 
     // ME (#3296): libGTASA's statics TimeToWaitTill and RestoredHealth belong to mobile's mission-retry switch on
     // AllowMissionReplay here (Android's text), which PC doesn't have (rvn, 2026-11-21)

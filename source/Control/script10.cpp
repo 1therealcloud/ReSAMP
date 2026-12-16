@@ -91,13 +91,13 @@ const float default_object_activation_range = 5.0f;
 // Its ints left are Android's literals too: the local text buffers' sizes, a brain's percentage chance (0-100), a
 // heli's cruise speed of 100 and a seek task's 1000 ms.
 
-void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
+void CRunningScript::ScriptTaskPickUpObject(int32 CurrCommand)
 {
     CObject *pObj;
     CPed *pPed;
     float NewX, NewY, NewZ;
     CVector TempVec;
-    Char AnimName[24], AnimGroupName[16];
+    char AnimName[24], AnimGroupName[16];
     CTask *pTask, *pTaskSecond;
 
     CollectParameters(7);
@@ -121,7 +121,7 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
     else if (strcmp(AnimGroupName, "NULL") == 0)
         bUseBlankId = true;
 
-    Int32 flags;
+    int32 flags;
     CollectParameters(1);
     // PC sets it and then overrides it, where Android has an if/else
     flags = ABA_FLAG_ISPARTIAL;
@@ -166,15 +166,15 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
 
 void CTheScripts::ClearAllSuppressedCarModels()
 {
-    UInt8 loop;
+    uint8 loop;
     for (loop = 0; loop < NUM_SUPPRESSED_VEHICLE_MODELS; loop++)
         SuppressedVehicleModels[loop] = -1;
 }
 
-void CTheScripts::AddToSuppressedCarModelArray(Int32 NewCarModel)
+void CTheScripts::AddToSuppressedCarModelArray(int32 NewCarModel)
 {
-    UInt8 loop;
-    Bool8 bFound;
+    uint8 loop;
+    bool bFound;
     if (HasCarModelBeenSuppressed(NewCarModel))
         return;
 
@@ -197,9 +197,9 @@ void CTheScripts::AddToSuppressedCarModelArray(Int32 NewCarModel)
     SuppressedVehicleModels[loop] = NewCarModel;
 }
 
-void CTheScripts::RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove)
+void CTheScripts::RemoveFromSuppressedCarModelArray(int32 CarModelToRemove)
 {
-    UInt8 loop;
+    uint8 loop;
 
     loop = 0;
     while (loop < NUM_SUPPRESSED_VEHICLE_MODELS)
@@ -210,9 +210,9 @@ void CTheScripts::RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove)
     }
 }
 
-Bool8 CTheScripts::HasCarModelBeenSuppressed(Int32 CarModel)
+bool CTheScripts::HasCarModelBeenSuppressed(int32 CarModel)
 {
-    UInt8 loop;
+    uint8 loop;
 
     loop = 0;
     while (loop < NUM_SUPPRESSED_VEHICLE_MODELS)
@@ -226,15 +226,15 @@ Bool8 CTheScripts::HasCarModelBeenSuppressed(Int32 CarModel)
 
 void CTheScripts::ClearAllVehicleModelsBlockedByScript()
 {
-    UInt8 loop;
+    uint8 loop;
     for (loop = 0; loop < NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT; loop++)
         VehicleModelsBlockedByScript[loop] = -1;
 }
 
-void CTheScripts::AddToVehicleModelsBlockedByScript(Int32 NewVehicleModel)
+void CTheScripts::AddToVehicleModelsBlockedByScript(int32 NewVehicleModel)
 {
-    UInt8 loop;
-    Bool8 bFound;
+    uint8 loop;
+    bool bFound;
     if (HasVehicleModelBeenBlockedByScript(NewVehicleModel))
         return;
 
@@ -262,9 +262,9 @@ CScriptsForBrains::CScriptsForBrains()
     Init();
 }
 
-void CTheScripts::RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRemove)
+void CTheScripts::RemoveFromVehicleModelsBlockedByScript(int32 VehicleModelToRemove)
 {
-    UInt8 loop;
+    uint8 loop;
     for (loop = 0; loop < NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT; loop++)
     {
         if (VehicleModelsBlockedByScript[loop] == VehicleModelToRemove)
@@ -272,9 +272,9 @@ void CTheScripts::RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRem
     }
 }
 
-Bool8 CTheScripts::HasVehicleModelBeenBlockedByScript(Int32 VehicleModel)
+bool CTheScripts::HasVehicleModelBeenBlockedByScript(int32 VehicleModel)
 {
-    UInt8 loop;
+    uint8 loop;
     for (loop = 0; loop < NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT; loop++)
     {
         if (VehicleModelsBlockedByScript[loop] == VehicleModel)
@@ -285,7 +285,7 @@ Bool8 CTheScripts::HasVehicleModelBeenBlockedByScript(Int32 VehicleModel)
 
 void CScriptsForBrains::Init()
 {
-    UInt8 loop;
+    uint8 loop;
 
     for (loop = 0; loop < NUM_SCRIPT_BRAINS; loop++)
     {
@@ -303,9 +303,9 @@ void CScriptsForBrains::Init()
     }
 }
 
-void CScriptsForBrains::SwitchAllObjectBrainsWithThisID(Int8 object_grouping_id, bool bBrainOn)
+void CScriptsForBrains::SwitchAllObjectBrainsWithThisID(int8 object_grouping_id, bool bBrainOn)
 {
-    UInt8 loop;
+    uint8 loop;
 
     if (object_grouping_id < 0)
         return;
@@ -317,13 +317,13 @@ void CScriptsForBrains::SwitchAllObjectBrainsWithThisID(Int8 object_grouping_id,
     }
 }
 
-void CScriptsForBrains::AddNewScriptBrain(Int16 StreamedScriptIndex, Int16 PedModelOrPedGeneratorIndex,
-                                          UInt16 Percentage, Int8 BrainType, Int8 object_grouping_id,
+void CScriptsForBrains::AddNewScriptBrain(int16 StreamedScriptIndex, int16 PedModelOrPedGeneratorIndex,
+                                          uint16 Percentage, int8 BrainType, int8 object_grouping_id,
                                           float ObjectActivationRange)
 {
-    Bool8 bFound;
-    UInt8 loop;
-    UInt8 TotalPercentage = 0;  // unused
+    bool bFound;
+    uint8 loop;
+    uint8 TotalPercentage = 0;  // unused
 
     bFound = false;
     loop = 0;
@@ -353,11 +353,11 @@ void CScriptsForBrains::AddNewScriptBrain(Int16 StreamedScriptIndex, Int16 PedMo
 
 // Equivalent: the original swaps base and index in the strcpy's two addresses (lea ecx, [ecx + eax + 0xc] and mov [edx + ecx], al):
 // bytes the copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
-void CScriptsForBrains::AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScriptIndex, Char *pScriptName,
-                                                            Int8 BrainType)
+void CScriptsForBrains::AddNewStreamedScriptBrainForCodeUse(int16 StreamedScriptIndex, char *pScriptName,
+                                                            int8 BrainType)
 {
-    Bool8 bFound;
-    UInt8 loop;
+    bool bFound;
+    uint8 loop;
 
     bFound = false;
     loop = 0;
@@ -380,13 +380,13 @@ void CScriptsForBrains::AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScript
     }
 }
 
-void CScriptsForBrains::CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen)
+void CScriptsForBrains::CheckIfNewEntityNeedsScript(CEntity *pNewEntity, int8 BrainType, CPedGenerator *pPedGen)
 {
-    UInt8 loop = 0;
-    Bool8 bFound = false;
-    Bool8 bMatch = false;
+    uint8 loop = 0;
+    bool bFound = false;
+    bool bMatch = false;
     int32 RandomInt;
-    Int32 PedGeneratorIndex = -1;
+    int32 PedGeneratorIndex = -1;
     if (BrainType == PED_STREAMED)
     {
         if (((CPed *)pNewEntity)->m_nPedFlags.bHasAScriptBrain ||
@@ -422,8 +422,8 @@ void CScriptsForBrains::CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 Br
     }
 }
 
-void CScriptsForBrains::StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Int8 BrainType,
-                                                             Bool8 bFirstTime)
+void CScriptsForBrains::StartOrRequestNewStreamedScriptBrain(uint8 ScriptBrainIndex, CEntity *pEntity, int8 BrainType,
+                                                             bool bFirstTime)
 {
     if (bFirstTime)
     {
@@ -484,8 +484,8 @@ void CScriptsForBrains::StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIn
     }
 }
 
-void CScriptsForBrains::StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity,
-                                                    Bool8 bPedCreatedAtAttractor)
+void CScriptsForBrains::StartNewStreamedScriptBrain(uint8 ScriptBrainIndex, CEntity *pEntity,
+                                                    bool bPedCreatedAtAttractor)
 {
 #if defined(GTA_FIXES)
     // A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). An object's brain starts as soon as the object
@@ -525,9 +525,9 @@ void CScriptsForBrains::StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEnt
 
 // Equivalent: the original encodes cmp cl, bl as 38 d9 and or ax, 0xffff as 66 83 c8 ff, where cl emits 3a cb and 66 0d ff ff: bytes
 // the copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
-Int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const Char *pScriptName, const Int8 BrainType)
+int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const char *pScriptName, const int8 BrainType)
 {
-    UInt16 loop;
+    uint16 loop;
     loop = 0;
     while (loop < NUM_SCRIPT_BRAINS)
     {
@@ -543,10 +543,10 @@ Int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const Char *pScriptNa
     return -1;
 }
 
-void CScriptsForBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity,
-                                                                         Int8 BrainType)
+void CScriptsForBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const char *pScriptName, CEntity *pEntity,
+                                                                         int8 BrainType)
 {
-    Int16 ScriptBrainIndex;
+    int16 ScriptBrainIndex;
 
     ScriptBrainIndex = GetIndexOfScriptBrainWithThisName(pScriptName, BrainType);
     if (ScriptBrainIndex >= 0)
@@ -555,9 +555,9 @@ void CScriptsForBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const C
 
 // Equivalent: the original pushes STRFLAG_PRIORITY_LOAD with the 5-byte push imm32, which cl never emits for a small constant: bytes the
 // copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
-void CScriptsForBrains::RequestAttractorScriptBrainWithThisName(const Char *pScriptName)
+void CScriptsForBrains::RequestAttractorScriptBrainWithThisName(const char *pScriptName)
 {
-    Int16 ScriptBrainIndex;
+    int16 ScriptBrainIndex;
 
     ScriptBrainIndex = GetIndexOfScriptBrainWithThisName(pScriptName, CODE_ATTRACTOR_PED);
     if (ScriptBrainIndex < 0)
@@ -572,11 +572,11 @@ void CScriptsForBrains::RequestAttractorScriptBrainWithThisName(const Char *pScr
                 ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex));
 }
 
-void CScriptsForBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName)
+void CScriptsForBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char *pScriptName)
 {
-    UInt8 CurrentNumberOfUsers;
+    uint8 CurrentNumberOfUsers;
 
-    Int16 ScriptBrainIndex;
+    int16 ScriptBrainIndex;
 
     ScriptBrainIndex = GetIndexOfScriptBrainWithThisName(pScriptName, CODE_ATTRACTOR_PED);
     if (ScriptBrainIndex < 0)
@@ -591,9 +591,9 @@ void CScriptsForBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(con
 
 // Equivalent: the original encodes cmp cl, al as 38 c1, where cl emits 3a c8: bytes the copy protection rewrote
 // (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
-Bool8 CScriptsForBrains::HasAttractorScriptBrainWithThisNameLoaded(const Char *pScriptName)
+bool CScriptsForBrains::HasAttractorScriptBrainWithThisNameLoaded(const char *pScriptName)
 {
-    Int16 ScriptBrainIndex;
+    int16 ScriptBrainIndex;
 
     ScriptBrainIndex = GetIndexOfScriptBrainWithThisName(pScriptName, CODE_ATTRACTOR_PED);
     if (ScriptBrainIndex >= 0)
@@ -604,22 +604,22 @@ Bool8 CScriptsForBrains::HasAttractorScriptBrainWithThisNameLoaded(const Char *p
     return false;
 }
 
-void CScriptsForBrains::StartAttractorScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity,
-                                                              Bool8 bPedCreatedAtAttractor)
+void CScriptsForBrains::StartAttractorScriptBrainWithThisName(const char *pScriptName, CEntity *pEntity,
+                                                              bool bPedCreatedAtAttractor)
 {
-    Int16 loop = 0;  // unused: libGTASA's DWARF (786, const 0)
+    int16 loop = 0;  // unused: libGTASA's DWARF (786, const 0)
     CPed *pPed = (CPed *)pEntity;
     if (pPed->m_nPedFlags.bHasAScriptBrain || pPed->m_nPedFlags.bWaitingForScriptBrainToLoad)
         return;
 
-    Int16 Index = GetIndexOfScriptBrainWithThisName(pScriptName, CODE_ATTRACTOR_PED);
+    int16 Index = GetIndexOfScriptBrainWithThisName(pScriptName, CODE_ATTRACTOR_PED);
     if (Index >= 0)
         StartNewStreamedScriptBrain(Index, pEntity, bPedCreatedAtAttractor);
 }
 
-Bool8 CScriptsForBrains::IsObjectWithinBrainActivationRange(CObject *pObject, const CVector &vecCentrePoint)
+bool CScriptsForBrains::IsObjectWithinBrainActivationRange(CObject *pObject, const CVector &vecCentrePoint)
 {
-    Int16 ScriptBrainIndex = pObject->StreamedScriptBrainToLoad;
+    int16 ScriptBrainIndex = pObject->StreamedScriptBrainToLoad;
 
     if (ScriptBrainArray[ScriptBrainIndex].TypeOfBrain == OBJECT_STREAMED)
     {
@@ -638,9 +638,9 @@ Bool8 CScriptsForBrains::IsObjectWithinBrainActivationRange(CObject *pObject, co
 // Equivalent: the original aligns the loop's head with a 2-byte lea ebx, [ebx] where cl uses the 6-byte form, so the rest sits 4 bytes
 // earlier: bytes the copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same.
 // free_index >= 0 is PC's test (test si, si; jl), where Android has free_index > -1
-void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad)
+void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, int16 ScriptBrainToLoad)
 {
-    Int16 loop, free_index = -1;
+    int16 loop, free_index = -1;
 
     // a while, not Android's for: libGTASA has the step on its own line at the body's end (859:7), the test at 841:2
     loop = 0;
@@ -661,9 +661,9 @@ void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 Script
     }
 }
 
-void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad)
+void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, int16 ScriptBrainToLoad)
 {
-    Int16 loop;
+    int16 loop;
 
     for (loop = 0; loop < NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN; loop++)
     {
@@ -684,8 +684,8 @@ void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 S
 
 void CTheScripts::ProcessWaitingForScriptBrainArray()
 {
-    Int16 loop;
-    Int8 BrainType;
+    int16 loop;
+    int8 BrainType;
     CEntity *pEntity;
     CPed *pPed;
     CObject *pObject;
@@ -745,9 +745,9 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
 // member; 1833 tests state > 0; 1845 and 1846 have no script bypass cheat; 1854 has its own CentreVec, and both sphere
 // searches go through VecDiff and store the index before the distance; 1870 and 1871 read their last parameter first;
 // 1891 switches on who created the car; 1895 and 1898 store under ZoneIndex >= 0.
-Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
+    bool LatestCmpFlagResult;
     CPed *pPed, *pSecondPed;
     CVehicle *pVehicle, *pSecondVehicle;
     CEntity *pTargetEntity;
@@ -756,23 +756,23 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     CVector TempVec, CentreVec, VecDiff;
     CPlayerInfo *pPlayer;
     float temp_float, fDirection, Radius;
-    Int32 ActualIndex;
+    int32 ActualIndex;
     float NewX, NewY, NewZ;
-    Int32 PedPoolIndex;
-    Int16 ZoneIndex;
-    Char ZoneLabel[10];
-    Int32 RandomPedIndex;
+    int32 PedPoolIndex;
+    int16 ZoneIndex;
+    char ZoneLabel[10];
+    int32 RandomPedIndex;
     float CentreX, CentreY;
     float Width, Height;
-    Int32 RandomCarIndex, CarPoolIndex;
+    int32 RandomCarIndex, CarPoolIndex;
     float fHeading;
-    Int32 loop;
-    Int32 ModelIndex;
+    int32 loop;
+    int32 ModelIndex;
     CTask *pTask;
     float fMinHeightAboveTerrain, fLowestFlightHeight;
     float ClosestDistance, Distance;
-    UInt32 ItemID;
-    Char AnimName[24], AnimGroupName[16];
+    uint32 ItemID;
+    char AnimName[24], AnimGroupName[16];
 
     switch (CurrCommand)
     {
@@ -1139,8 +1139,8 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     {
         CollectParameters(7);
 
-        Bool8 bStuckFlag, bUpsideDownFlag, bInWaterFlag;
-        Int32 NumberOfNodesToCheck;
+        bool bStuckFlag, bUpsideDownFlag, bInWaterFlag;
+        int32 NumberOfNodesToCheck;
 
         bStuckFlag = FALSE;
         if (ScriptParams[3])
@@ -1583,7 +1583,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         float fBlendDelta = *(float *)&ScriptParams[0];
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(AnimGroupName);
         CAnimBlendHierarchy *pAnimHierarchy = CAnimManager::GetAnimation(AnimName, pAnimBlock);
-        Int32 Flags = 0;
+        int32 Flags = 0;
         if (ScriptParams[1])
             Flags |= ABA_FLAG_ISLOOPED;
         if (ScriptParams[2] == 0)
@@ -1614,14 +1614,14 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         return 0;
     case COMMAND_LOAD_PRICES:
     {
-        Char PriceSectionName[16];
+        char PriceSectionName[16];
         ReadTextLabelFromScript(PriceSectionName, SCRIPT_TEXT_LABEL16_LENGTH);
         CShopping::LoadPrices(PriceSectionName);
         return 0;
     }
     case COMMAND_LOAD_SHOP:
     {
-        Char ShopName[16];
+        char ShopName[16];
         ReadTextLabelFromScript(ShopName, SCRIPT_TEXT_LABEL16_LENGTH);
         CShopping::LoadShop(ShopName);
         return 0;
@@ -1716,11 +1716,11 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
 // each arm, so its two StoreParameters(3) aren't sunk into one.
 // Compiled outside NONMATCHING as its new is what emits CTaskComplexSeekEntity<Standard>'s copies (as setpieces.cpp
 // does with CSetPiece::Update).
-Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
+int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
 {
-    Bool8 LatestCmpFlagResult;
-    Int16 ZoneIndex;
-    Char ZoneLabel[10];
+    bool LatestCmpFlagResult;
+    int16 ZoneIndex;
+    char ZoneLabel[10];
     CPed *pPed;
     CVehicle *pVehicle, *pTrailer, *pSecondVehicle;
     CObject *pObj;
@@ -1733,18 +1733,18 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     CTask *pTask;
     float NewX, NewY, NewZ, NewW;
     float tempfloat;
-    Int32 ActualIndex;
+    int32 ActualIndex;
     CVector TempCoors;
-    Int32 IPLSlotIndex;
-    Char IPLName[18];
+    int32 IPLSlotIndex;
+    char IPLName[18];
     float temp_float, fDistance, fMinHeightAboveTerrain;
-    UInt32 ItemID;
+    uint32 ItemID;
     CTrain *pTrainEngine, *pTrainCarriage;
-    Int32 *pGlobalVar;
+    int32 *pGlobalVar;
     float fRopeHeight;
-    Int32 SearchLightIndex;
+    int32 SearchLightIndex;
     tBeatInfo *pBeatInfo;
-    Int32 TimeTillNextBeat, TimeSinceLastBeat;
+    int32 TimeTillNextBeat, TimeSinceLastBeat;
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     CQuaternion temp_quat(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1866,7 +1866,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
             temp_float += 360.0f;
         if (temp_float > 360.0f)
             temp_float -= 360.0f;
-        ScriptParams[0] = *(Int32 *)&temp_float;
+        ScriptParams[0] = *(int32 *)&temp_float;
         StoreParameters(1);
         return 0;
     case COMMAND_GET_AREA_VISIBLE:
@@ -2165,18 +2165,18 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         if (pTagEntity)
         {
             TempCoors = pTagEntity->GetPosition();
-            ScriptParams[0] = *(Int32 *)&TempCoors.x;
-            ScriptParams[1] = *(Int32 *)&TempCoors.y;
-            ScriptParams[2] = *(Int32 *)&TempCoors.z;
+            ScriptParams[0] = *(int32 *)&TempCoors.x;
+            ScriptParams[1] = *(int32 *)&TempCoors.y;
+            ScriptParams[2] = *(int32 *)&TempCoors.z;
             StoreParameters(3);
             return 0;
         }
         else
         {
             tempfloat = -4000.0f;
-            ScriptParams[0] = *(Int32 *)&tempfloat;
-            ScriptParams[1] = *(Int32 *)&tempfloat;
-            ScriptParams[2] = *(Int32 *)&tempfloat;
+            ScriptParams[0] = *(int32 *)&tempfloat;
+            ScriptParams[1] = *(int32 *)&tempfloat;
+            ScriptParams[2] = *(int32 *)&tempfloat;
             StoreParameters(3);
             return 0;
         }
