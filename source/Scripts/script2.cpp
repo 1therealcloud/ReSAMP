@@ -1,7 +1,7 @@
 #include "script.h"
 #include "../Core/Camera.h"
 #include "commands.h"
-#include "restart.h"
+#include "../Control/restart.h"
 #include "../Audio/AudioEngine.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"

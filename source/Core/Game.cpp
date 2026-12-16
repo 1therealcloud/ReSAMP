@@ -13,7 +13,7 @@
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
-#include "../Control/script.h"
+#include "../Scripts/script.h"
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
 #include "../Control/shopping.h"
@@ -75,9 +75,8 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
-#include "../Scripts/SearchLights.h"
-#include "../Scripts/Shops/CarMod.h"
-#include "../Scripts/World.h"
+#include "../Scripts/Native/CarMod.h"
+#include "../Scripts/Native/World.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskJumpFall.h"
@@ -230,7 +229,6 @@ void CGame::Process()
         CWeather::Update();
 
         CTheScripts::Process();
-        CSearchLights::Process();
         CScriptWorld::Process();
         CCarMod::Update();
 
@@ -731,7 +729,6 @@ bool CGame::Init2()
 
     CRadar::ms_bPlayerIsOffTheMap = false;
     CScriptWorld::SetStuntBonusEnabled(true);
-    CSearchLights::Init();
     CTheScripts::Init();
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);

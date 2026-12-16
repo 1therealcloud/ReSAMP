@@ -1,6 +1,6 @@
 #include "font.h"
 
-#include "../Control/script.h"
+#include "../Scripts/script.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/FileLoader.h"

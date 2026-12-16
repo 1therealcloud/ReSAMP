@@ -1,7 +1,7 @@
-#include "../Scripts/Shops/CarMod.h"
+#include "Native/CarMod.h"
 #include "script.h"
 #include "commands.h"
-#include "pickups.h"
+#include "../Control/pickups.h"
 #include "../Core/Fire.h"
 #include "../FrontEnd/Radar.h"
 #include "../Core/Camera.h"
@@ -11,7 +11,7 @@
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/World.h"
-#include "gamelogic.h"
+#include "../Control/gamelogic.h"
 #include "../Renderer/Streaming.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
@@ -44,6 +44,7 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
+#include "../Renderer/RtShadows.h"
 
 int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)
 {
@@ -473,6 +474,23 @@ void CTheScripts::ProcessAllSearchLights()
                 }
             }
         }
+    }
+
+    // ray traced lights: they light what they reach instead of their pools on the ground, before the frame's build
+    if (!AreRtLightsEnabled())
+        return;
+    for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
+    {
+        pSearchLight = &ScriptSearchLightArray[loop];
+        if (!pSearchLight->bUsed)
+            continue;
+        CEntity *pLightSource = pSearchLight->pSearchLightSourceEntity;
+        if (pLightSource == NULL)
+            pLightSource = pSearchLight->pSearchLightBulb;
+        CVector vecSource = pSearchLight->SearchLightSource;
+        if (pLightSource)
+            vecSource = Multiply3x3(pLightSource->GetMatrix(), vecSource) + pLightSource->GetPosition();
+        RtShadowsAddSearchLight(vecSource, pSearchLight->SearchLightPointAt, pSearchLight->Radius / 100.0f, 1.0f);
     }
 }
 

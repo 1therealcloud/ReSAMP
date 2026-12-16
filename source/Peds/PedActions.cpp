@@ -2,7 +2,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/PedAnims.h"
 #include "../Collision/ColPoint.h"
-#include "../Control/commands.h"
+#include "../Scripts/commands.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/World.h"

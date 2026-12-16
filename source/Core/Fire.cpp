@@ -2,7 +2,7 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Control/gamelogic.h"
-#include "../Control/script.h"
+#include "../Scripts/script.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"

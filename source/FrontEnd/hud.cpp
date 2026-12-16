@@ -5,7 +5,7 @@
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
-#include "../Control/script.h"
+#include "../Scripts/script.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"

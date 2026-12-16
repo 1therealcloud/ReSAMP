@@ -163,7 +163,6 @@ class CMissionCleanup
     uint8 Count;
     cleanup_entity_struct *FindFree();
 public:
-    CMissionCleanup();
     void Init();
     void Process();
     void CheckIfCollisionHasLoadedForMissionObjects();

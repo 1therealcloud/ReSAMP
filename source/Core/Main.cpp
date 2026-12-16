@@ -52,7 +52,6 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
-#include "../Scripts/SearchLights.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
@@ -83,7 +82,7 @@
 #include "../Renderer/StencilShadows.h"
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/RwCam.h"
-#include "../Control/script.h"
+#include "../Scripts/script.h"
 #include "../app/app.h"
 #include "../skeleton/event.h"
 #include "../Renderer/RenderZone.h"
@@ -462,11 +461,10 @@ void RenderEffects()
     CClouds::MovingFogRender();
     CClouds::VolumetricCloudsRender();
 
-    if (CHeli::GetNumberOfHeliSearchLights() || CSearchLights::GetNumber() || CTheScripts::GetNumberOfSearchLights())
+    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
     {
         CHeli::Pre_SearchLightCone();
         CHeli::RenderAllHeliSearchLights();
-        CSearchLights::Render();
         CTheScripts::RenderAllSearchLights();
         CHeli::Post_SearchLightCone();
     }

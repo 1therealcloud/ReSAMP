@@ -4,7 +4,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioEvents.h"
-#include "../Control/commands.h"
+#include "../Scripts/commands.h"
 #include "../Control/gamelogic.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"

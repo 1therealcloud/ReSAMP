@@ -25,7 +25,7 @@
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/mblur.h"
-#include "../Scripts/World.h"
+#include "../Scripts/Native/World.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Text/charset.h"

@@ -35,8 +35,7 @@
 #include "../../Vehicles/Automobile.h"
 #include "../../Vehicles/handlingMgr.h"
 #include "../../skeleton/skeleton.h"
-#include "../Checkpoints.h"
-#include "../ScriptDraw.h"
+#include "../script.h"
 
 #include <string.h>
 #include <tracy/Tracy.hpp>
@@ -57,6 +56,14 @@
 static int NitroHelpState;
 
 CarModEventHandler CCarMod::ms_EventHandler;
+
+// print_now
+static void PrintNow(const char* pKey, int Time, int Flag)
+{
+    char* pString = TheText.Get(pKey);
+    if (!pString || pString[0] != '~' || pString[1] != 'z' || pString[2] != '~' || FrontEndMenuManager.m_PrefsShowSubtitles)
+        CMessages::AddMessageJumpQ(pString, Time, Flag);
+}
 static CCarMod* pCarMod;
 
 // each camera: position, then the point it looks at. The cameras are picked by mod type
@@ -188,7 +195,7 @@ static bool LocateCharInCar(CPed* pPed, float x, float y, float z, float dx, flo
             bResult = pPed->m_nPedFlags.bInVehicle != 0;
     }
     if (HighlightID)
-        CheckpointsHighlightArea(HighlightID, x - dx, y - dy, x + dx, y + dy, z);
+        CTheScripts::HighlightImportantArea(HighlightID, x - dx, y - dy, x + dx, y + dy, z);
     return bResult;
 }
 
@@ -918,7 +925,7 @@ bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
         // loco low's refusal here prints every frame, as the script forgets its flag
         if (!m_bRefusalShown)
         {
-            CScriptDraw::PrintNow("MODNO2", 5000, 1);
+            PrintNow("MODNO2", 5000, 1);
             if (Garage != 2)
                 m_bRefusalShown = true;
             m_Stage = 0;
@@ -931,7 +938,7 @@ bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
     {
         if (!m_bRefusalShown)
         {
-            CScriptDraw::PrintNow("MODNO2", 5000, 1);
+            PrintNow("MODNO2", 5000, 1);
             m_bRefusalShown = true;
             m_Stage = 0;
         }
@@ -949,7 +956,7 @@ bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
     {
         if (!m_bRefusalShown)
         {
-            CScriptDraw::PrintNow("MODNO", 5000, 1);
+            PrintNow("MODNO", 5000, 1);
             m_bRefusalShown = true;
             m_Stage = 0;
         }
@@ -1073,7 +1080,7 @@ void CCarMod::Buy()
             else if (!m_bSameColourShown)
             {
                 ReportAudioEvent(CARMOD_SOUND_REFUSED);
-                CScriptDraw::PrintNow("COLORNO", 3000, 1);
+                PrintNow("COLORNO", 3000, 1);
                 m_Step = 2;
                 m_bSameColourShown = true;
             }
@@ -1081,7 +1088,7 @@ void CCarMod::Buy()
         else if (!m_bNoMoneyShown)
         {
             ReportAudioEvent(CARMOD_SOUND_REFUSED);
-            CScriptDraw::PrintNow("SHOPNO", 3000, 1);
+            PrintNow("SHOPNO", 3000, 1);
             m_Step = 2;
             m_bNoMoneyShown = true;
         }
@@ -1095,7 +1102,7 @@ void CCarMod::Buy()
                 if (!m_bAlreadyOwnedShown)
                 {
                     ReportAudioEvent(CARMOD_SOUND_REFUSED);
-                    CScriptDraw::PrintNow("CLTHNO2", 3000, 1);
+                    PrintNow("CLTHNO2", 3000, 1);
                     m_Step = 2;
                     m_bAlreadyOwnedShown = true;
                 }
@@ -1117,7 +1124,7 @@ void CCarMod::Buy()
         else if (!m_bNoMoneyShown)
         {
             ReportAudioEvent(CARMOD_SOUND_REFUSED);
-            CScriptDraw::PrintNow("SHOPNO", 3000, 1);
+            PrintNow("SHOPNO", 3000, 1);
             m_Step = 2;
             m_bNoMoneyShown = true;
         }
@@ -1143,7 +1150,7 @@ void CCarMod::Buy()
             else if (!m_bAlreadyOwnedShown)
             {
                 ReportAudioEvent(CARMOD_SOUND_REFUSED);
-                CScriptDraw::PrintNow("CLTHNO2", 3000, 1);
+                PrintNow("CLTHNO2", 3000, 1);
                 m_Step = 2;
                 m_bAlreadyOwnedShown = true;
             }
@@ -1151,7 +1158,7 @@ void CCarMod::Buy()
         else if (!m_bNoMoneyShown)
         {
             ReportAudioEvent(CARMOD_SOUND_REFUSED);
-            CScriptDraw::PrintNow("SHOPNO", 3000, 1);
+            PrintNow("SHOPNO", 3000, 1);
             m_Step = 2;
             m_bNoMoneyShown = true;
         }

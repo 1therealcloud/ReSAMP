@@ -1,9 +1,9 @@
 #include <new>
 #include <string.h>
 #include "commands.h"
-#include "entryexits.h"
-#include "gamelogic.h"
-#include "shopping.h"
+#include "../Control/entryexits.h"
+#include "../Control/gamelogic.h"
+#include "../Control/shopping.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "script.h"
 #include "../Animation/RpAnimBlend.h"

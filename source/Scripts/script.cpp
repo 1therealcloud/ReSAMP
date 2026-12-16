@@ -3,11 +3,11 @@
 #include "commands.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEScriptAudioEntity.h"
-#include "gamelogic.h"
-#include "garages.h"
-#include "pathfind.h"
-#include "pickups.h"
-#include "restart.h"
+#include "../Control/gamelogic.h"
+#include "../Control/garages.h"
+#include "../Control/pathfind.h"
+#include "../Control/pickups.h"
+#include "../Control/restart.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Debug.h"
@@ -52,8 +52,8 @@
 #include "../skeleton/skeleton.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
-#include "entryexits.h"
-#include "shopping.h"
+#include "../Control/entryexits.h"
+#include "../Control/shopping.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"
 #include "../Text/messages.h"
@@ -299,11 +299,6 @@ void CMissionCleanup::Process()
         }
         Curr++;
     }
-}
-
-CMissionCleanup::CMissionCleanup()
-{
-    Init();
 }
 
 void CMissionCleanup::Init()

@@ -1,5 +1,5 @@
 add_executable(gta_sa WIN32
-	Scripts/Checkpoints.cpp
+	Network/checkpoints.cpp
 	Archive/ArchiveFiles.cpp
 	Archive/ArchiveFS.cpp
 	Archive/CryptoContext.cpp
@@ -105,22 +105,22 @@ add_executable(gta_sa WIN32
 	Control/pathfind.cpp
 	Control/pickups.cpp
 	Control/restart.cpp
-	Control/script.cpp
-	Control/script2.cpp
-	Control/script3.cpp
-	Control/script4.cpp
-	Control/script5.cpp
-	Control/script6.cpp
-	Control/script7.cpp
-	Control/script8.cpp
-	Control/script9.cpp
-	Control/script10.cpp
-	Control/script11.cpp
-	Control/script12.cpp
-	Control/script13.cpp
+	Scripts/script.cpp
+	Scripts/script2.cpp
+	Scripts/script3.cpp
+	Scripts/script4.cpp
+	Scripts/script5.cpp
+	Scripts/script6.cpp
+	Scripts/script7.cpp
+	Scripts/script8.cpp
+	Scripts/script9.cpp
+	Scripts/script10.cpp
+	Scripts/script11.cpp
+	Scripts/script12.cpp
+	Scripts/script13.cpp
 	Control/Route.cpp
 	Control/shopping.cpp
-	Scripts/World.cpp
+	Scripts/Native/World.cpp
 	Control/trafficlights.cpp
 	Core/Camera.cpp
 	Core/Clock.cpp
@@ -219,9 +219,7 @@ add_executable(gta_sa WIN32
 	ModelInfo/WeaponModelInfo.cpp
 	ModelInfo/ModelUtil.cpp
 	Objects/BreakObject.cpp
-	Scripts/ScriptDraw.cpp
-	Scripts/SearchLights.cpp
-	Scripts/Shops/CarMod.cpp
+	Scripts/Native/CarMod.cpp
 	Objects/DummyObject.cpp
 	Objects/Object.cpp
 	Objects/ObjectData.cpp

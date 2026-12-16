@@ -1,39 +1,39 @@
 #include "World.h"
 
-#include "../Buildings/IplStore.h"
-#include "../Clothes/clothes.h"
-#include "../Control/entryexits.h"
-#include "../Control/garages.h"
-#include "../Control/restart.h"
-#include "../Core/Camera.h"
-#include "../Core/Clock.h"
-#include "../Core/Pad.h"
-#include "../Core/Pools.h"
-#include "../Core/Stats.h"
-#include "../Core/Timer.h"
-#include "../Core/Wanted.h"
-#include "../Core/World.h"
-#include "../Core/localisation.h"
-#include "../Core/player.h"
-#include "../Effects/fxManager.h"
-#include "../FrontEnd/hud.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Rect.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/netgame.h"
-#include "../Objects/Object.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Peds/PlayerPed.h"
-#include "../Renderer/Streaming.h"
-#include "../Renderer/weather.h"
-#include "../Renderer/zonecull.h"
-#include "../Task/TaskPlayer.h"
-#include "../Text/messages.h"
-#include "../Text/text.h"
-#include "../Vehicles/Heli.h"
-#include "../Vehicles/Vehicle.h"
-#include "SearchLights.h"
+#include "../../Buildings/IplStore.h"
+#include "../../Clothes/clothes.h"
+#include "../../Control/entryexits.h"
+#include "../../Control/garages.h"
+#include "../../Control/restart.h"
+#include "../../Core/Camera.h"
+#include "../../Core/Clock.h"
+#include "../../Core/Pad.h"
+#include "../../Core/Pools.h"
+#include "../../Core/Stats.h"
+#include "../../Core/Timer.h"
+#include "../../Core/Wanted.h"
+#include "../../Core/World.h"
+#include "../../Core/localisation.h"
+#include "../../Core/player.h"
+#include "../../Effects/fxManager.h"
+#include "../../FrontEnd/hud.h"
+#include "../../Maths/Maths.h"
+#include "../../Maths/Rect.h"
+#include "../../ModelInfo/ModelInfo.h"
+#include "../../ModelInfo/VehicleModelInfo.h"
+#include "../../Network/netgame.h"
+#include "../../Objects/Object.h"
+#include "../../Peds/PedIntelligence.h"
+#include "../../Peds/PlayerPed.h"
+#include "../../Renderer/Streaming.h"
+#include "../../Renderer/weather.h"
+#include "../../Renderer/zonecull.h"
+#include "../../Task/TaskPlayer.h"
+#include "../../Text/messages.h"
+#include "../../Text/text.h"
+#include "../../Vehicles/Heli.h"
+#include "../../Vehicles/Vehicle.h"
+#include "../script.h"
 
 #include <string.h>
 #include <tracy/Tracy.hpp>
@@ -535,14 +535,15 @@ void CScriptWorld::InitInitil2()
     for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_searchLights); i++)
     {
         const tSearchLight& light = s_searchLights[i];
-        int32 lightIndex = CSearchLights::Add(light.source, light.pointAt, light.radius, 0.5f);
+        int32 lightIndex = CTheScripts::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL, light.pointAt.x, light.pointAt.y,
+                                                             light.pointAt.z, light.radius, 0.5f);
         CObject* pBulb = CreateObject("A51_SPOTBULB", light.object, false);
         CObject* pHousing = CreateObject("A51_SPOTHOUSING", light.object, false);
         CObject* pBase = CreateObject("A51_SPOTBASE", light.object, false);
         if (!pBulb || !pHousing || !pBase)
             continue;
 
-        CSearchLights::AttachToObjects(lightIndex, pHousing, pBulb, CVector(0.0f, 1.181f, 0.768f));
+        CTheScripts::AttachSearchlightToSearchlightObject(lightIndex, pBase, pHousing, pBulb, 0.0f, 1.181f, 0.768f);
         pBulb->m_fHealth = 5000.0f;
         pBulb->m_nPhysicalFlags.bOnlyDamagedByPlayer = TRUE;
 
