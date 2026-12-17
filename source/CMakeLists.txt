@@ -208,6 +208,7 @@ add_executable(gta_sa WIN32
 	Scripts/MoonLoader/LuaSprite.cpp
 	Scripts/MoonLoader/MoonLoader.cpp
 	Scripts/MoonLoader/libraries/iconv/iconv.cpp
+	Scripts/MoonLoader/libraries/ssl/https.cpp
 	Interiors/FurnitureManager.cpp
 	Interiors/Interior.cpp
 	Interiors/InteriorBedroom.cpp
@@ -432,7 +433,8 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
-target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui luajit)
+add_subdirectory(Scripts/MoonLoader/libraries)
+target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui luajit moonloader_libraries)
 
 # dlls librw loads at runtime (amd fsr's), next to the exe
 get_target_property(librw_runtime_files librw LIBRW_RUNTIME_FILES)

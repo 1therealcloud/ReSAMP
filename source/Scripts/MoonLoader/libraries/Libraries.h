@@ -1,4 +1,4 @@
-// the built-in libraries' openers, what scripts would load as x86 dlls
+// the built-in libraries' openers, what scripts would load as x86 dlls. Upstream's as they are, but ssl.https
 #pragma once
 
 #include <lua.hpp>
@@ -6,4 +6,14 @@
 extern "C"
 {
 int luaopen_iconv(lua_State* L);
+int luaopen_socket_core(lua_State* L);
+int luaopen_mime_core(lua_State* L);
+int luaopen_ssl_https(lua_State* L);
+int luaopen_cjson(lua_State* L);
+int luaopen_cjson_safe(lua_State* L);
+int luaopen_md5_core(lua_State* L);
+int luaopen_des56(lua_State* L);
+int luaopen_base64(lua_State* L);
+int luaopen_lfs(lua_State* L);
+int luaopen_lpeg(lua_State* L);
 }
