@@ -759,9 +759,10 @@ static int isSampfuncsLoaded(lua_State* L)
     return 1;
 }
 
+// cleo's opcodes are built in too
 static int isCleoLoaded(lua_State* L)
 {
-    lua_pushboolean(L, false);
+    lua_pushboolean(L, true);
     return 1;
 }
 
