@@ -30,6 +30,7 @@ void RegisterLibraries(lua_State* L)
         {"base64", luaopen_base64},
         {"lfs", luaopen_lfs},
         {"lpeg", luaopen_lpeg},
+        {"MoonMonet", luaopen_moonmonet},
         {"xml", luaopen_xml},
     };
     lua_getglobal(L, "package");

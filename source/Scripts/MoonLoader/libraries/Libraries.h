@@ -1,4 +1,5 @@
 // the built-in libraries' openers, what scripts would load as x86 dlls. Upstream's as they are, but ssl.https
+// and moonmonet
 #pragma once
 
 #include <lua.hpp>
@@ -16,4 +17,5 @@ int luaopen_des56(lua_State* L);
 int luaopen_base64(lua_State* L);
 int luaopen_lfs(lua_State* L);
 int luaopen_lpeg(lua_State* L);
+int luaopen_moonmonet(lua_State* L);
 }

@@ -208,6 +208,7 @@ add_executable(gta_sa WIN32
 	Scripts/MoonLoader/LuaSprite.cpp
 	Scripts/MoonLoader/MoonLoader.cpp
 	Scripts/MoonLoader/libraries/iconv/iconv.cpp
+	Scripts/MoonLoader/libraries/moonmonet/moonmonet.cpp
 	Scripts/MoonLoader/libraries/ssl/https.cpp
 	Interiors/FurnitureManager.cpp
 	Interiors/Interior.cpp
