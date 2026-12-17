@@ -27,8 +27,21 @@ add_library(moonloader_libraries STATIC
 	lpeg/lpcset.c
 	lpeg/lpprint.c
 	lpeg/lptree.c
-	lpeg/lpvm.c)
+	lpeg/lpvm.c
+	effil/channel.cpp
+	effil/function.cpp
+	effil/garbage-collector.cpp
+	effil/gc-data.cpp
+	effil/logger.cpp
+	effil/lua-helpers.cpp
+	effil/lua-module.cpp
+	effil/shared-table.cpp
+	effil/stored-object.cpp
+	effil/threading.cpp)
 target_link_libraries(moonloader_libraries PRIVATE luajit)
+set_target_properties(moonloader_libraries PROPERTIES CXX_STANDARD 17)
+target_include_directories(moonloader_libraries PRIVATE effil/sol)
+target_compile_definitions(moonloader_libraries PRIVATE SOL_EXCEPTIONS_SAFE_PROPAGATION)
 target_compile_definitions(moonloader_libraries PRIVATE LUASOCKET_API= LFS_EXPORT=)
 if(WIN32)
 	target_sources(moonloader_libraries PRIVATE luasocket/wsocket.c)
@@ -37,6 +50,8 @@ if(WIN32)
 	target_link_libraries(moonloader_libraries PRIVATE ws2_32)
 else()
 	target_sources(moonloader_libraries PRIVATE luasocket/usocket.c)
+	find_package(Threads REQUIRED)
+	target_link_libraries(moonloader_libraries PRIVATE Threads::Threads)
 endif()
 if(MSVC)
 	target_compile_options(moonloader_libraries PRIVATE /w)

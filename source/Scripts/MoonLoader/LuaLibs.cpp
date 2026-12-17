@@ -31,6 +31,7 @@ void RegisterLibraries(lua_State* L)
         {"lfs", luaopen_lfs},
         {"lpeg", luaopen_lpeg},
         {"MoonMonet", luaopen_moonmonet},
+        {"effil", luaopen_effil},
         {"xml", luaopen_xml},
     };
     lua_getglobal(L, "package");
@@ -41,4 +42,9 @@ void RegisterLibraries(lua_State* L)
         lua_setfield(L, -2, lib.name);
     }
     lua_pop(L, 2);
+}
+
+void moonloader_register_libraries(lua_State* L)
+{
+    RegisterLibraries(L);
 }
