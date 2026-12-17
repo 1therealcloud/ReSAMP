@@ -1,7 +1,6 @@
 // the samp natives that need lua: the scripts' chat and console commands, the raknet events
 #include "../../GUI/console.h"
 #include "../../Network/rakhook.h"
-#include "../ScriptMemory.h"
 #include "../../Text/charset.h"
 #include "../Plugins/Cleo.h"
 #include "LuaNatives.h"
@@ -144,20 +143,12 @@ static int sampfuncsUnregisterConsoleCommand(lua_State* L)
 }
 
 // samp.events passes its ffi buffers: an address in the scripts' memory, else the process'
-static uint8* BufferAddress(lua_State* L, int index, size_t size, bool bWrite)
-{
-    uintptr_t address = (uintptr_t)luaL_checknumber(L, index);
-    if (address <= UINT32_MAX)
-        if (uint8* p = ScriptMemoryGet((uint32)address, size, nullptr, bWrite))
-            return p;
-    return (uint8*)address;
-}
-
 static int raknetBitStreamReadBuffer(lua_State* L)
 {
     RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
     int size = (int)luaL_checkinteger(L, 3);
-    bool bResult = pBitStream && size > 0 && luaL_checknumber(L, 2) != 0 && pBitStream->Read((char*)BufferAddress(L, 2, size, true), size);
+    uint8* pBuffer = size > 0 ? MemoryPointer(L, 2, size, true) : nullptr;
+    bool bResult = pBitStream && pBuffer && pBitStream->Read((char*)pBuffer, size);
     lua_pushboolean(L, bResult);
     return 1;
 }
@@ -166,9 +157,10 @@ static int raknetBitStreamWriteBuffer(lua_State* L)
 {
     RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
     int size = (int)luaL_checkinteger(L, 3);
-    bool bResult = pBitStream && size > 0 && luaL_checknumber(L, 2) != 0;
+    uint8* pBuffer = size > 0 ? MemoryPointer(L, 2, size, false) : nullptr;
+    bool bResult = pBitStream && pBuffer;
     if (bResult)
-        pBitStream->Write((const char*)BufferAddress(L, 2, size, false), size);
+        pBitStream->Write((const char*)pBuffer, size);
     lua_pushboolean(L, bResult);
     return 1;
 }

@@ -15,6 +15,10 @@ void InitSampNatives();
 void ShutdownSampNatives();
 void RegisterAudioNatives(lua_State* L);
 void RegisterSpriteNatives(lua_State* L);
+// a script's address: under 4 gb the scripts' memory (null if nothing's mapped), above it a host pointer
+uint8* MemoryPointer(lua_State* L, int index, size_t size, bool bWrite);
+// the memory library, in package.preload
+int luaopen_memory(lua_State* L);
 // the built-in libraries in package.preload
 void RegisterLibraries(lua_State* L);
 
