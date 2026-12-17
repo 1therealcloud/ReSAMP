@@ -81,7 +81,7 @@ sol::table luaThreadConfig(sol::this_state state, const sol::stack_object& obj) 
 } // namespace
 
 extern "C"
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(EFFIL_NO_EXPORT)
  __declspec(dllexport)
 #endif
 int luaopen_effil(lua_State* L) {

@@ -9,11 +9,13 @@
 
 #include "lua.h"
 
+#ifndef LANES_API
 #if (defined PLATFORM_WIN32) || (defined PLATFORM_POCKETPC)
 #define LANES_API __declspec(dllexport)
 #else
 #define LANES_API
 #endif // (defined PLATFORM_WIN32) || (defined PLATFORM_POCKETPC)
+#endif // LANES_API
 
 enum eDeepOp
 {

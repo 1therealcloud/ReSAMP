@@ -48,7 +48,7 @@ target_link_libraries(moonloader_libraries PRIVATE luajit)
 set_target_properties(moonloader_libraries PROPERTIES CXX_STANDARD 17)
 target_include_directories(moonloader_libraries PRIVATE effil/sol)
 target_compile_definitions(moonloader_libraries PRIVATE SOL_EXCEPTIONS_SAFE_PROPAGATION)
-target_compile_definitions(moonloader_libraries PRIVATE LUASOCKET_API= LFS_EXPORT= LANES_API=)
+target_compile_definitions(moonloader_libraries PRIVATE LUASOCKET_API= LFS_EXPORT= LANES_API= EFFIL_NO_EXPORT)
 if(WIN32)
 	target_sources(moonloader_libraries PRIVATE luasocket/wsocket.c)
 	target_compile_definitions(moonloader_libraries PRIVATE _WIN32_WINNT=0x0601 _CRT_SECURE_NO_WARNINGS _WINSOCK_DEPRECATED_NO_WARNINGS
