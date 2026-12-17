@@ -131,6 +131,12 @@ bool CLuaScript::Load()
     RegisterCoreNatives(L);
     RegisterJsonNatives(L);
     RegisterOpcodeNatives(L);
+    RegisterInputNatives(L);
+    RegisterMemoryNatives(L);
+    RegisterGameNatives(L);
+    RegisterSampNatives(L);
+    RegisterAudioNatives(L);
+    RegisterSpriteNatives(L);
 
     lua_pushcfunction(L, TracebackHandler);
     if (luaL_loadfile(L, m_path.c_str()) != 0)

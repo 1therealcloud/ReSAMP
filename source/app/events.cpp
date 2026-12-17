@@ -10,6 +10,8 @@
 #include "../GUI/ImGuiMenu.h"
 #include "../GUI/console.h"
 #include "../GUI/gui.h"
+#include "../Scripts/MoonLoader/MoonLoader.h"
+#include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 #include "../skeleton/skeleton.h"
@@ -38,8 +40,16 @@ static rw::bool32 s_resizedInSizeMove;
 // inside ProcessEvents' pump
 static rw::bool32 s_inPump;
 
+static bool GuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
+}
+
+// moonloader's scripts see it first, what they consume for the game reaches neither the gui nor the game
 static bool SendGuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
+    if (CMoonLoader::WindowMessage(message, wParam, lParam))
+        return true;
     return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
 }
 
@@ -294,14 +304,22 @@ static void HandleText(const SDL_TextInputEvent& text)
         Uint32 codepoint = SDL_StepUTF8(&input, &left);
         if (codepoint == 0)
             break;
+
+        // the scripts get the ansi window's WM_CHAR, in the server's charset
+        char utf8[UTF8_MAX_CHAR + 1] = {};
+        char ansi[8] = {};
+        *SDL_UCS4ToUTF8(codepoint, utf8) = '\0';
+        if (Utf8ToServer(utf8, ansi, sizeof(ansi)) == 1 && CMoonLoader::WindowMessage(WM_CHAR, (unsigned char)ansi[0], 1))
+            continue;
+
         if (codepoint >= 0x10000)
         {
             codepoint -= 0x10000;
-            SendGuiMessage(WM_CHAR, 0xD800 + (codepoint >> 10), 1);
-            SendGuiMessage(WM_CHAR, 0xDC00 + (codepoint & 0x3FF), 1);
+            GuiMessage(WM_CHAR, 0xD800 + (codepoint >> 10), 1);
+            GuiMessage(WM_CHAR, 0xDC00 + (codepoint & 0x3FF), 1);
         }
         else
-            SendGuiMessage(WM_CHAR, codepoint, 1);
+            GuiMessage(WM_CHAR, codepoint, 1);
     }
 }
 
@@ -342,6 +360,14 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
             break;
     }
 
+    LPARAM point = PointParam(button.x, button.y);
+    if (message && CMoonLoader::WindowMessage(message, MouseMessageFlags() | extra, point))
+    {
+        if (!button.down)
+            gMouseButtonsHeldOver &= ~SDL_BUTTON_MASK(button.button);
+        return;
+    }
+
     if (button.down)
     {
         gMouseButtonsPressed |= SDL_BUTTON_MASK(button.button);
@@ -357,7 +383,7 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
 
     // the window keeps the mouse through a drag out of it (SetCapture's): sdl's auto capture does it
     if (message)
-        SendGuiMessage(message, MouseMessageFlags() | extra, PointParam(button.x, button.y));
+        GuiMessage(message, MouseMessageFlags() | extra, point);
 }
 
 static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
@@ -404,12 +430,16 @@ static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
     float y = wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -wheel.y : wheel.y;
     short delta = (short)(y * WHEEL_DELTA);
 
-    gMouseWheel += y * WHEEL_DELTA;
-
     // WM_MOUSEWHEEL's point is on the screen
     float x = 0.0f, cursorY = 0.0f;
     SDL_GetGlobalMouseState(&x, &cursorY);
-    SendGuiMessage(WM_MOUSEWHEEL, MAKEWPARAM(MouseMessageFlags(), delta), PointParam(x, cursorY));
+    WPARAM wParam = MAKEWPARAM(MouseMessageFlags(), delta);
+    LPARAM point = PointParam(x, cursorY);
+    if (CMoonLoader::WindowMessage(WM_MOUSEWHEEL, wParam, point))
+        return;
+
+    gMouseWheel += y * WHEEL_DELTA;
+    GuiMessage(WM_MOUSEWHEEL, wParam, point);
 }
 
 // the imgui menu was open after the last pump

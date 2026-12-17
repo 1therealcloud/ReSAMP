@@ -195,10 +195,16 @@ add_executable(gta_sa WIN32
 	ModLoader/ModStreaming.cpp
 	ModLoader/ModLoaderIni.cpp
 	ModLoader/ModLoaderMenu.cpp
+	Scripts/MoonLoader/LuaAudio.cpp
 	Scripts/MoonLoader/LuaCore.cpp
+	Scripts/MoonLoader/LuaGame.cpp
+	Scripts/MoonLoader/LuaInput.cpp
 	Scripts/MoonLoader/LuaJson.cpp
+	Scripts/MoonLoader/LuaMemory.cpp
 	Scripts/MoonLoader/LuaOpcodes.cpp
+	Scripts/MoonLoader/LuaSamp.cpp
 	Scripts/MoonLoader/LuaScript.cpp
+	Scripts/MoonLoader/LuaSprite.cpp
 	Scripts/MoonLoader/MoonLoader.cpp
 	Interiors/FurnitureManager.cpp
 	Interiors/Interior.cpp

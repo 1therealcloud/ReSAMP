@@ -32,14 +32,18 @@ typedef bool (*MoonEventResultsProc)(lua_State* L, int nresults, void* user);
 class CMoonLoader
 {
 public:
-    // at startup, where the original hooks CGamma::Init: scripts load, onSystemInitialized
+    // at startup, where the original hooks CGamma::Init: the log and the folders, the scripts load on the first Process
     static void Initialise();
     // in CGame::Process after the pads, before the world
     static void Process();
+    // in CTheScripts::Process once it cleared the texts and rectangles: the scripts' go back
+    static void SubmitDraws();
     // DoSettingsBeforeStartingAGame: a restart reloads the scripts, then onStartNewGame
     static void StartGame();
     // the game quits: onExitScript and onQuitGame, then every state closes
     static void Shutdown();
+    // a window message, ahead of sa-mp's gui: onWindowMessage, then the keys. True if a script consumed it for the game
+    static bool WindowMessage(uint32_t message, uintptr_t wparam, intptr_t lparam);
 
     static void Log(eMoonLogType type, CLuaScript* pScript, const char* format, ...);
 

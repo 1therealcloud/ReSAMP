@@ -812,6 +812,9 @@ struct tChatCommand
     CRunningScript* pScript;
     int32 label;
     std::string description;
+    // a moonloader script's instead
+    void* pOwner;
+    SampFuncsChatCommandProc pProc;
 };
 
 static std::map<std::string, tChatCommand> s_ChatCommands;
@@ -824,10 +827,44 @@ static bool OnChatCommand(const char* pName, const char* pParams)
     auto it = s_ChatCommands.find(Lower(FromUtf8(pName).c_str()));
     if (it == s_ChatCommands.end())
         return false;
-    SDL_strlcpy(s_szCommandParams, FromUtf8(pParams).c_str(), sizeof(s_szCommandParams));
     tChatCommand command = it->second;
+    if (command.pProc)
+    {
+        command.pProc(command.pOwner, it->first.c_str(), FromUtf8(pParams).c_str());
+        return true;
+    }
+    SDL_strlcpy(s_szCommandParams, FromUtf8(pParams).c_str(), sizeof(s_szCommandParams));
     RunCallback(command.pScript, command.label);
     return true;
+}
+
+bool SampFuncsAddChatCommand(const char* pName, void* pOwner, SampFuncsChatCommandProc pProc)
+{
+    std::string name = Lower(pName);
+    if (name.empty() || name.size() >= MAX_CMD_STRLEN || s_ChatCommands.find(name) != s_ChatCommands.end())
+        return false;
+    s_ChatCommands[name] = {NULL, 0, "", pOwner, pProc};
+    return true;
+}
+
+bool SampFuncsRemoveChatCommand(const char* pName, void* pOwner)
+{
+    auto it = s_ChatCommands.find(Lower(pName));
+    if (it == s_ChatCommands.end() || it->second.pOwner != pOwner)
+        return false;
+    s_ChatCommands.erase(it);
+    return true;
+}
+
+void SampFuncsRemoveChatCommands(void* pOwner)
+{
+    for (auto it = s_ChatCommands.begin(); it != s_ChatCommands.end();)
+    {
+        if (it->second.pOwner == pOwner)
+            it = s_ChatCommands.erase(it);
+        else
+            ++it;
+    }
 }
 
 // 0B34=2,samp register_client_command %1s% to_label %2p%
@@ -837,7 +874,7 @@ static int8 CmdRegisterChatCommand(CRunningScript* pScript)
     int32 label = CleoReadInt(pScript);
     bool bResult = !name.empty() && s_ChatCommands.find(name) == s_ChatCommands.end();
     if (bResult)
-        s_ChatCommands[name] = {pScript, label, ""};
+        s_ChatCommands[name] = {pScript, label, "", NULL, NULL};
     CleoSetCondResult(pScript, bResult);
     return 0;
 }

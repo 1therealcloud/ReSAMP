@@ -17,6 +17,8 @@ enum eScriptAudioStreamState
 
 // 0 if the file can't be opened or decoded. A url connects in the background, one that fails doesn't play
 int32 ScriptAudioStreamLoad(const char* pPath, bool b3D);
+// a file's data, copied
+int32 ScriptAudioStreamLoadMemory(const void* pData, size_t size, bool b3D);
 void ScriptAudioStreamRelease(int32 handle);
 bool ScriptAudioStreamExists(int32 handle);
 // cleo's actions: 0 stop (back to the start), 1 play from the start, 2 pause, 3 resume

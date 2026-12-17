@@ -5,6 +5,7 @@
 #include "../../GUI/console.h"
 #include "../../app/app.h"
 #include "../../platform/platform.h"
+#include "../script.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
 
@@ -46,6 +47,8 @@ static int32_t ms_nextScriptId = 1;
 static bool ms_bInitialised;
 static bool ms_bReloadRequested;
 static bool ms_bGameStarted;
+// the scripts load on the first frame: CTheScripts::Init resets cleo's and sampfuncs' things and the script memory
+static bool ms_bScriptsLoaded;
 static FILE* ms_logFile;
 static std::string ms_directory;
 static std::string ms_gameDirectory;
@@ -309,6 +312,9 @@ static void UnloadScript(size_t index, bool bQuitGame)
     }
     CMoonLoader::Log(MOON_LOG_SYSTEM, pScript, "Script terminated. (%p)", (void*)pScript);
     ReleaseOpcodeThread(pScript);
+    ReleaseGameNatives(pScript);
+    ReleaseSampNatives(pScript);
+    ReleaseSpriteNatives(pScript);
     // the scripts unloaded meanwhile shifted it
     auto it = std::find_if(ms_scripts.begin(), ms_scripts.end(), [&](auto& script) { return script.get() == pScript; });
     ms_scripts.erase(it);
@@ -329,17 +335,32 @@ void CMoonLoader::Initialise()
     ms_realClock = 1;
     ms_gameClock = 1;
 
-    LoadAllScripts();
-    CMoonLoader::DispatchEvent("onSystemInitialized", nullptr, nullptr);
 }
+
+// the scripts' texts and rectangles: CTheScripts::Process clears them after us, so they go back after that
+static std::vector<intro_text_line> ms_introTexts;
+static std::vector<intro_script_rectangle> ms_introRectangles;
 
 void CMoonLoader::Process()
 {
     Initialise();
+    if (!ms_bScriptsLoaded)
+    {
+        ms_bScriptsLoaded = true;
+        LoadAllScripts();
+        DispatchEvent("onSystemInitialized", nullptr, nullptr);
+    }
     UpdateClocks();
+    InputProcess();
 
+    uint16 numTexts = CTheScripts::NumberOfIntroTextLinesThisFrame;
+    uint16 numRectangles = CTheScripts::NumberOfIntroRectanglesThisFrame;
     for (size_t i = 0; i < ms_scripts.size(); i++)
         ms_scripts[i]->Process();
+    ms_introTexts.assign(CTheScripts::IntroTextLines + numTexts, CTheScripts::IntroTextLines + CTheScripts::NumberOfIntroTextLinesThisFrame);
+    ms_introRectangles.assign(CTheScripts::IntroRectangles + numRectangles, CTheScripts::IntroRectangles + CTheScripts::NumberOfIntroRectanglesThisFrame);
+    CTheScripts::NumberOfIntroTextLinesThisFrame = numTexts;
+    CTheScripts::NumberOfIntroRectanglesThisFrame = numRectangles;
 
     // the scripts that ended this frame, each one's reload after
     for (size_t i = 0; i < ms_scripts.size();)
@@ -366,6 +387,20 @@ void CMoonLoader::Process()
             UnloadScript(ms_scripts.size() - 1, false);
         LoadAllScripts();
     }
+
+    InputEndFrame();
+}
+
+void CMoonLoader::SubmitDraws()
+{
+    for (const intro_text_line& text : ms_introTexts)
+        if (CTheScripts::NumberOfIntroTextLinesThisFrame < NUM_INTRO_TEXT_LINES)
+            CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame++] = text;
+    for (const intro_script_rectangle& rectangle : ms_introRectangles)
+        if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+            CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame++] = rectangle;
+    ms_introTexts.clear();
+    ms_introRectangles.clear();
 }
 
 void CMoonLoader::StartGame()
@@ -407,4 +442,5 @@ void CMoonLoader::Shutdown()
     ms_logFile = nullptr;
     ms_bInitialised = false;
     ms_bGameStarted = false;
+    ms_bScriptsLoaded = false;
 }

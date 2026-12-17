@@ -55,6 +55,9 @@ public:
     }
     uint32 m_nChannels = 0;
     uint32 m_nSampleRate = 0;
+    // a file in memory instead of the path's, the decoder's own copy
+    std::vector<uint8> m_Memory;
+    size_t m_nMemoryPos = 0;
 };
 
 class CMp3FileDecoder : public CFileDecoder
@@ -64,7 +67,8 @@ class CMp3FileDecoder : public CFileDecoder
 public:
     bool Open(const char* path)
     {
-        if (!drmp3_init_file(&m_Mp3, path, NULL))
+        bool bOk = m_Memory.empty() ? drmp3_init_file(&m_Mp3, path, NULL) : drmp3_init_memory(&m_Mp3, m_Memory.data(), m_Memory.size(), NULL);
+        if (!bOk)
             return false;
         m_nChannels = m_Mp3.channels;
         m_nSampleRate = m_Mp3.sampleRate;
@@ -99,7 +103,8 @@ class CWavFileDecoder : public CFileDecoder
 public:
     bool Open(const char* path)
     {
-        if (!drwav_init_file(&m_Wav, path, NULL))
+        bool bOk = m_Memory.empty() ? drwav_init_file(&m_Wav, path, NULL) : drwav_init_memory(&m_Wav, m_Memory.data(), m_Memory.size(), NULL);
+        if (!bOk)
             return false;
         m_nChannels = m_Wav.channels;
         m_nSampleRate = m_Wav.sampleRate;
@@ -130,7 +135,7 @@ class CFlacFileDecoder : public CFileDecoder
 public:
     bool Open(const char* path)
     {
-        m_pFlac = drflac_open_file(path, NULL);
+        m_pFlac = m_Memory.empty() ? drflac_open_file(path, NULL) : drflac_open_memory(m_Memory.data(), m_Memory.size(), NULL);
         if (!m_pFlac)
             return false;
         m_nChannels = m_pFlac->channels;
@@ -176,6 +181,32 @@ static long OggFileTell(void* pFile)
     return ftell((FILE*)pFile);
 }
 
+static size_t OggMemoryRead(void* pBuffer, size_t size, size_t count, void* pDecoder)
+{
+    CFileDecoder* pThis = (CFileDecoder*)pDecoder;
+    if (size == 0)
+        return 0;
+    size_t num = SDL_min(count, (pThis->m_Memory.size() - pThis->m_nMemoryPos) / size);
+    memcpy(pBuffer, pThis->m_Memory.data() + pThis->m_nMemoryPos, num * size);
+    pThis->m_nMemoryPos += num * size;
+    return num;
+}
+
+static int OggMemorySeek(void* pDecoder, ogg_int64_t offset, int origin)
+{
+    CFileDecoder* pThis = (CFileDecoder*)pDecoder;
+    ogg_int64_t base = origin == SEEK_SET ? 0 : origin == SEEK_CUR ? (ogg_int64_t)pThis->m_nMemoryPos : (ogg_int64_t)pThis->m_Memory.size();
+    if (base + offset < 0 || base + offset > (ogg_int64_t)pThis->m_Memory.size())
+        return -1;
+    pThis->m_nMemoryPos = (size_t)(base + offset);
+    return 0;
+}
+
+static long OggMemoryTell(void* pDecoder)
+{
+    return (long)((CFileDecoder*)pDecoder)->m_nMemoryPos;
+}
+
 class COggFileDecoder : public CFileDecoder
 {
     OggVorbis_File m_File;
@@ -184,6 +215,17 @@ class COggFileDecoder : public CFileDecoder
 public:
     bool Open(const char* path)
     {
+        if (!m_Memory.empty())
+        {
+            ov_callbacks callbacks = {OggMemoryRead, OggMemorySeek, NULL, OggMemoryTell};
+            if (ov_open_callbacks(this, &m_File, NULL, 0, callbacks) != 0)
+                return false;
+            m_bOpen = true;
+            vorbis_info* pInfo = ov_info(&m_File, -1);
+            m_nChannels = pInfo->channels;
+            m_nSampleRate = pInfo->rate;
+            return true;
+        }
         FILE* fp = GameFOpen(path, "rb");
         if (!fp)
             return false;
@@ -295,11 +337,12 @@ static bool IsURL(const char* path)
     return SDL_strncasecmp(path, "http://", 7) == 0 || SDL_strncasecmp(path, "https://", 8) == 0;
 }
 
-static eStreamFormat DetectFormat(const char* path)
+static eStreamFormat DetectFormat(const char* path, const std::vector<uint8>& memory)
 {
     uint8 header[4] = {};
-    FILE* fp = GameFOpen(path, "rb");
-    if (fp)
+    if (!memory.empty())
+        memcpy(header, memory.data(), SDL_min(memory.size(), sizeof(header)));
+    else if (FILE* fp = GameFOpen(path, "rb"))
     {
         fread(header, 1, sizeof(header), fp);
         fclose(fp);
@@ -314,9 +357,11 @@ static eStreamFormat DetectFormat(const char* path)
 }
 
 template <typename T>
-static CFileDecoder* OpenDecoder(const char* path)
+static CFileDecoder* OpenDecoder(const char* path, std::vector<uint8>* pMemory = NULL)
 {
     T* pDecoder = new T;
+    if (pMemory)
+        pDecoder->m_Memory.swap(*pMemory);
     if (pDecoder->Open(path) && pDecoder->m_nChannels > 0 && pDecoder->m_nChannels <= MAX_CHANNELS && pDecoder->m_nSampleRate > 0)
         return pDecoder;
     delete pDecoder;
@@ -359,32 +404,37 @@ public:
         delete m_pDecoder;
     }
 
-    bool Init(const char* path, bool b3D)
+    // memory, if there's some, is the file's and taken
+    bool Init(const char* path, bool b3D, std::vector<uint8>& memory)
     {
         char resolved[MAX_RESOLVED_PATH];
-        if (IsURL(path))
+        if (memory.empty() && IsURL(path))
         {
             m_bURL = true;
             m_pDecoder = OpenDecoder<CNetDecoder>(path);
         }
         else
         {
-            path = ResolveGamePath(path, resolved, sizeof(resolved));
-            if (GetPathType(path) != PATH_FILE)
-                return false;
-            switch (DetectFormat(path))
+            if (memory.empty())
+            {
+                path = ResolveGamePath(path, resolved, sizeof(resolved));
+                if (GetPathType(path) != PATH_FILE)
+                    return false;
+            }
+            std::vector<uint8>* pMemory = memory.empty() ? NULL : &memory;
+            switch (DetectFormat(path, memory))
             {
                 case FORMAT_WAV:
-                    m_pDecoder = OpenDecoder<CWavFileDecoder>(path);
+                    m_pDecoder = OpenDecoder<CWavFileDecoder>(path, pMemory);
                     break;
                 case FORMAT_FLAC:
-                    m_pDecoder = OpenDecoder<CFlacFileDecoder>(path);
+                    m_pDecoder = OpenDecoder<CFlacFileDecoder>(path, pMemory);
                     break;
                 case FORMAT_OGG:
-                    m_pDecoder = OpenDecoder<COggFileDecoder>(path);
+                    m_pDecoder = OpenDecoder<COggFileDecoder>(path, pMemory);
                     break;
                 default:
-                    m_pDecoder = OpenDecoder<CMp3FileDecoder>(path);
+                    m_pDecoder = OpenDecoder<CMp3FileDecoder>(path, pMemory);
                     break;
             }
         }
@@ -613,10 +663,10 @@ static CScriptAudioStream* GetStream(int32 handle)
     return it != s_Streams.end() ? it->second : NULL;
 }
 
-int32 ScriptAudioStreamLoad(const char* pPath, bool b3D)
+static int32 AddStream(const char* pPath, bool b3D, std::vector<uint8>& memory)
 {
     CScriptAudioStream* pStream = new CScriptAudioStream;
-    if (!pStream->Init(pPath, b3D))
+    if (!pStream->Init(pPath, b3D, memory))
     {
         delete pStream;
         return 0;
@@ -626,6 +676,20 @@ int32 ScriptAudioStreamLoad(const char* pPath, bool b3D)
         s_nNextHandle = 1;
     s_Streams[handle] = pStream;
     return handle;
+}
+
+int32 ScriptAudioStreamLoad(const char* pPath, bool b3D)
+{
+    std::vector<uint8> memory;
+    return AddStream(pPath, b3D, memory);
+}
+
+int32 ScriptAudioStreamLoadMemory(const void* pData, size_t size, bool b3D)
+{
+    if (!pData || !size)
+        return 0;
+    std::vector<uint8> memory((const uint8*)pData, (const uint8*)pData + size);
+    return AddStream("", b3D, memory);
 }
 
 void ScriptAudioStreamRelease(int32 handle)

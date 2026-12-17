@@ -1,6 +1,7 @@
 // the natives over script commands: each runs its command through the interpreter, as the original does
 #include "../../platform/platform.h"
 #include "../commands.h"
+#include "../ScriptMemory.h"
 #include "../script.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
@@ -15,8 +16,7 @@ struct SScriptNative
 {
     const char* name;
     uint16 command;
-    const char* inputs;
-    const char* outputs;
+    const char* slots;
     const char* order;
     bool bCondition;
 };
@@ -74,13 +74,37 @@ static int32 ToInt(lua_State* L, int index)
     return (int32)(int64)lua_tonumber(L, index);
 }
 
+// the copies and buffers a call hands out by address, freed after it
+static std::vector<uint32> ms_allocations;
+
+static uint32 Allocate(size_t size)
+{
+    uint32 address = ScriptMemoryAllocate(size);
+    if (address)
+        ms_allocations.push_back(address);
+    return address;
+}
+
+static uint32 CopyString(const char* text, size_t length)
+{
+    uint32 address = Allocate(length + 1);
+    if (uint8* p = ScriptMemoryGet(address, length + 1, NULL, true))
+        memcpy(p, text, length);
+    return address;
+}
+
+static void WriteValue(uint32 value)
+{
+    Write8(ARGLIST_VALUE);
+    Write32(value);
+}
+
 static void WriteInput(lua_State* L, char type, int index)
 {
     switch (type)
     {
         case 'i':
-            Write8(ARGLIST_VALUE);
-            Write32((uint32)ToInt(L, index));
+            WriteValue((uint32)ToInt(L, index));
             break;
         case 'b':
             Write8(ARGLIST_VALUE8);
@@ -105,21 +129,49 @@ static void WriteInput(lua_State* L, char type, int index)
             break;
         }
         case 'S':
+        case 'p':
         {
             size_t length = 0;
             const char* text = lua_tolstring(L, index, &length);
             if (!text)
                 text = "";
-            if (length > 255)
-                length = 255;
-            Write8(ARGLIST_LONG_TEXT_LABEL);
-            Write8((uint8)length);
-            Write(text, length);
+            // longer ones by address, as the original passes its pointer
+            if (type == 'S' && length <= 255)
+            {
+                Write8(ARGLIST_LONG_TEXT_LABEL);
+                Write8((uint8)length);
+                Write(text, length);
+            }
+            else
+                WriteValue(CopyString(text, length));
             break;
         }
-        case 'G':
+        case 'g':
             Write8(ARGLIST_GLOBAL);
             Write16((uint16)ToInt(L, index));
+            break;
+    }
+}
+
+// a value of any type: whole numbers as ints, the rest as floats
+static void WriteAny(lua_State* L, int index)
+{
+    switch (lua_type(L, index))
+    {
+        case LUA_TNUMBER:
+        {
+            lua_Number value = lua_tonumber(L, index);
+            WriteInput(L, value == (lua_Number)(int64)value ? 'i' : 'f', index);
+            break;
+        }
+        case LUA_TBOOLEAN:
+            WriteInput(L, 'b', index);
+            break;
+        case LUA_TSTRING:
+            WriteInput(L, 'S', index);
+            break;
+        default:
+            WriteValue(0);
             break;
     }
 }
@@ -129,6 +181,14 @@ static void RunCommand(void* pThread)
     ((CRunningScript*)pThread)->ProcessOneCommand();
 }
 
+// a string in the scripts' memory, "" if nothing's there
+static void PushString(lua_State* L, uint32 address)
+{
+    size_t available = 0;
+    const char* p = (const char*)ScriptMemoryGet(address, 1, &available);
+    lua_pushlstring(L, p ? p : "", p ? strnlen(p, available) : 0);
+}
+
 static int CallNative(lua_State* L)
 {
     const SScriptNative* pNative = (const SScriptNative*)lua_touserdata(L, lua_upvalueindex(1));
@@ -136,24 +196,104 @@ static int CallNative(lua_State* L)
     if (!pScript)
         return 0;
     CRunningScript* pThread = GetThread(pScript);
+    const char* slots = pNative->slots;
 
     ms_code.clear();
+    ms_allocations.clear();
     Write16(pNative->command);
-    for (int i = 0; pNative->inputs[i]; i++)
-        WriteInput(L, pNative->inputs[i], pNative->order[0] ? pNative->order[i] - '0' : i + 1);
-    // the outputs into the thread's locals, a text label takes two
+    // the lua arguments go to the inputs in order, the outputs to the thread's locals (a text label takes two)
+    uint32 aBuffers[8] = {};
+    int numBuffers = 0;
+    int input = 0;
     int local = 0;
-    for (int i = 0; pNative->outputs[i]; i++)
+    for (int i = 0; slots[i]; i++)
     {
-        Write8(pNative->outputs[i] == 's' ? ARGLIST_LOCAL_TEXT_LABEL_VARIABLE : ARGLIST_LOCAL);
-        Write16((uint16)local);
-        local += pNative->outputs[i] == 's' ? 2 : 1;
+        switch (slots[i])
+        {
+            case 'i':
+            case 'b':
+            case 'f':
+            case 's':
+            case 'S':
+            case 'p':
+            case 'g':
+            {
+                int index = pNative->order[0] ? pNative->order[input] - '0' : input + 1;
+                input++;
+                WriteInput(L, slots[i], index);
+                break;
+            }
+            case 'a':
+            case 't':
+            {
+                int index = pNative->order[0] ? pNative->order[input] - '0' : input + 1;
+                input++;
+                if (slots[i] == 'a')
+                {
+                    WriteAny(L, index);
+                    break;
+                }
+                // a table's values as the new thread's locals
+                if (lua_istable(L, index))
+                {
+                    lua_pushnil(L);
+                    while (lua_next(L, index))
+                    {
+                        WriteAny(L, lua_gettop(L));
+                        lua_pop(L, 1);
+                    }
+                }
+                Write8(ARGLIST_END);
+                break;
+            }
+            case 'l':
+                WriteValue((uint32)lua_objlen(L, input));
+                break;
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+            case '6':
+            case '7':
+            case '8':
+            case '9':
+                WriteValue((uint32)(slots[i] - '0'));
+                break;
+            case 'm':
+                WriteValue(UINT32_MAX);
+                break;
+            case 'e':
+                Write8(ARGLIST_END);
+                break;
+            case 'z':
+            {
+                // a size after it is the buffer's
+                size_t size = 4096;
+                if (slots[i + 1] == 'i')
+                    size = SDL_max(size, (size_t)SDL_max(ToInt(L, input + 1), 0) + 1);
+                aBuffers[numBuffers] = Allocate(size);
+                WriteValue(aBuffers[numBuffers++]);
+                break;
+            }
+            case 'L':
+                Write8(ARGLIST_LOCAL_TEXT_LABEL_VARIABLE);
+                Write16((uint16)local);
+                local += 2;
+                break;
+            default:
+                Write8(ARGLIST_LOCAL);
+                Write16((uint16)local++);
+                break;
+        }
     }
     if (pNative->command == COMMAND_START_NEW_STREAMED_SCRIPT)
         Write8(ARGLIST_END);
     // should it jump on or read too far
     Write16(COMMAND_TERMINATE_THIS_SCRIPT);
 
+    memset(pThread->Locals, 0, sizeof(pThread->Locals));
     pThread->BaseAddressOfThisScript = ms_code.data();
     pThread->PCPointer = ms_code.data();
     pThread->StackDepth = 0;
@@ -164,7 +304,11 @@ static int CallNative(lua_State* L)
     pThread->BaseAddressOfThisScript = NULL;
     pThread->PCPointer = NULL;
     if (!bOk)
+    {
+        for (uint32 address : ms_allocations)
+            ScriptMemoryFree(address);
         return luaL_error(L, "opcode %04X crashed (a bad handle?)", pNative->command);
+    }
 
     int numResults = 0;
     if (pNative->bCondition)
@@ -172,15 +316,31 @@ static int CallNative(lua_State* L)
         lua_pushboolean(L, pThread->CmpFlag);
         numResults++;
     }
+    numBuffers = 0;
     local = 0;
-    for (int i = 0; pNative->outputs[i]; i++)
+    for (int i = 0; slots[i]; i++)
     {
-        switch (pNative->outputs[i])
+        switch (slots[i])
         {
-            case 'f':
+            case 'I':
+                lua_pushinteger(L, pThread->Locals[local++]);
+                break;
+            case 'U':
+                lua_pushnumber(L, (uint32)pThread->Locals[local++]);
+                break;
+            case 'F':
                 lua_pushnumber(L, *(float*)&pThread->Locals[local++]);
                 break;
-            case 's':
+            case 'B':
+                lua_pushboolean(L, pThread->Locals[local++] != 0);
+                break;
+            case 'Z':
+                PushString(L, (uint32)pThread->Locals[local++]);
+                break;
+            case 'z':
+                PushString(L, aBuffers[numBuffers++]);
+                break;
+            case 'L':
             {
                 char label[SCRIPT_TEXT_LABEL_LENGTH + 1] = {};
                 memcpy(label, &pThread->Locals[local], SCRIPT_TEXT_LABEL_LENGTH);
@@ -189,11 +349,12 @@ static int CallNative(lua_State* L)
                 break;
             }
             default:
-                lua_pushinteger(L, pThread->Locals[local++]);
-                break;
+                continue;
         }
         numResults++;
     }
+    for (uint32 address : ms_allocations)
+        ScriptMemoryFree(address);
     return numResults;
 }
 
