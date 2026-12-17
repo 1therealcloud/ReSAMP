@@ -15,10 +15,9 @@ Goals: cross-platform, fixes and improvements, a base for modding and scripts.
 ## Status
 
 The multiplayer is complete (0.3.7-R5).\
-Scripts and plugins made for the original
-(CLEO, SAMPFUNCS, `.asi`, MoonLoader) don't load:\
-they patch and hook the 32-bit `gta_sa.exe` and `samp.dll`, which
-aren't here.
+CLEO 4.4.4, SAMPFUNCS 5.7.1 and MoonLoader 0.26.5 are built in:\
+their scripts run as they are, with the opcodes and functions that touch the original's 32-bit memory or the cut single player left out, see
+[unsupported opcodes](docs/unsupported-opcodes.md).
 
 ## Changes
 
@@ -28,13 +27,14 @@ aren't here.
 - Most high frame rate bugs fixed: the game logic runs at any frame rate as it does at 30 fps.
 - Aspect ratios from 4:3 to 32:9 in the settings (like exdisp.asi), the HUD isn't stretched.
 - Collision reworked and optimised (a triangle BVH for col models, a finer ped grid, SSE sphere tests, cached bounds).
-- Sound on OpenAL Soft instead of DirectSound and BASS; server audio streams on libcurl.
+- Sound on OpenAL Soft instead of DirectSound and BASS, with reverb; server audio streams on libcurl.
 - All text in UTF-8, converted where it enters and leaves the network.
 - Frame limiter at the monitor's refresh rate, `/fpslimit` up to 1000.
 - Proper windowed mode: `-w` starts in a window, alt+tab no longer gives a black screen.
 - F7 hides the chat, then the HUD too.
 - Sky fix (skygrad).
 - Mod Loader built in, reading the `modloader` folder.
+- CLEO 4.4.4, SAMPFUNCS 5.7.1 and MoonLoader 0.26.5 built in, without the [unsupported opcodes](docs/unsupported-opcodes.md).
 - A SAMPFUNCS-like console and a debug overlay.
 
 ## Graphics
