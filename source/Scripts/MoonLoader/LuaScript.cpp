@@ -72,23 +72,26 @@ void CLuaScript::SetGlobals()
     lua_newtable(L);
     lua_setfield(L, LUA_REGISTRYINDEX, EVENT_HANDLERS_KEY);
 
-    // the moonloader folder's lib first, then the folder, then the game's
+    // the moonloader folder's lib first, libstd's standard modules, then the folder, then the game's
     std::string ml = CMoonLoader::GetDirectory();
     std::string path;
     std::string cpath;
     for (const char* ext : {".lua", ".luac"})
     {
-        path += ml + PATH_SEPARATOR_STRING "lib" PATH_SEPARATOR_STRING "?" + ext + ";";
-        path += ml + PATH_SEPARATOR_STRING "lib" PATH_SEPARATOR_STRING "?" PATH_SEPARATOR_STRING "init" + ext + ";";
+        for (const char* lib : {"lib", "libstd"})
+        {
+            path += ml + PATH_SEPARATOR_STRING + lib + PATH_SEPARATOR_STRING "?" + ext + ";";
+            path += ml + PATH_SEPARATOR_STRING + lib + PATH_SEPARATOR_STRING "?" PATH_SEPARATOR_STRING "init" + ext + ";";
+        }
         path += ml + PATH_SEPARATOR_STRING "?" + ext + ";";
         path += ml + PATH_SEPARATOR_STRING "?" PATH_SEPARATOR_STRING "init" + ext + ";";
         path += std::string("." PATH_SEPARATOR_STRING "?") + ext + ";";
     }
     path.pop_back();
 #ifdef _WIN32
-    cpath = ml + "\\lib\\?.dll";
+    cpath = ml + "\\lib\\?.dll;" + ml + "\\libstd\\?.dll";
 #else
-    cpath = ml + "/lib/?.so";
+    cpath = ml + "/lib/?.so;" + ml + "/libstd/?.so";
 #endif
     lua_getglobal(L, "package");
     lua_pushstring(L, path.c_str());
