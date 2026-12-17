@@ -355,9 +355,4 @@ void RegisterMemoryNatives(lua_State* L)
         lua_setglobal(L, name);
     }
 
-    lua_getglobal(L, "package");
-    lua_getfield(L, -1, "preload");
-    lua_pushcfunction(L, luaopen_memory);
-    lua_setfield(L, -2, "memory");
-    lua_pop(L, 2);
 }

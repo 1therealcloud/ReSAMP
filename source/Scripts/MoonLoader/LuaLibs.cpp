@@ -32,6 +32,8 @@ void RegisterLibraries(lua_State* L)
         {"lpeg", luaopen_lpeg},
         {"MoonMonet", luaopen_moonmonet},
         {"effil", luaopen_effil},
+        {"lanes.core", luaopen_lanes_core},
+        {"memory", luaopen_memory},
         {"xml", luaopen_xml},
     };
     lua_getglobal(L, "package");
