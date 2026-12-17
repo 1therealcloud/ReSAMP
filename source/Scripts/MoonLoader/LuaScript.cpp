@@ -140,6 +140,7 @@ bool CLuaScript::Load()
     RegisterSampNatives(L);
     RegisterAudioNatives(L);
     RegisterSpriteNatives(L);
+    RegisterDownloadNatives(L);
     RegisterLibraries(L);
 
     lua_pushcfunction(L, TracebackHandler);

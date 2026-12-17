@@ -15,6 +15,11 @@ void InitSampNatives();
 void ShutdownSampNatives();
 void RegisterAudioNatives(lua_State* L);
 void RegisterSpriteNatives(lua_State* L);
+// downloadUrlToFile
+void RegisterDownloadNatives(lua_State* L);
+// the finished downloads' callbacks, each frame
+void ProcessDownloads();
+void ShutdownDownloads();
 // a script's address: in the scripts' range their memory (null if nothing's mapped), past it a host pointer
 uint8* MemoryPointer(lua_State* L, int index, size_t size, bool bWrite);
 // the memory library, in package.preload
@@ -35,6 +40,8 @@ void ReleaseGameNatives(CLuaScript* pScript);
 void ReleaseSampNatives(CLuaScript* pScript);
 // and its dictionary and sprites
 void ReleaseSpriteNatives(CLuaScript* pScript);
+// and its downloads' callbacks
+void ReleaseDownloads(CLuaScript* pScript);
 // the frame's presses and wheel the scripts read are gone
 void InputEndFrame();
 // lockPlayerControl holds the pad

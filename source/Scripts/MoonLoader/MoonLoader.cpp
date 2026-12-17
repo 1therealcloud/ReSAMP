@@ -316,6 +316,7 @@ static void UnloadScript(size_t index, bool bQuitGame)
     ReleaseGameNatives(pScript);
     ReleaseSampNatives(pScript);
     ReleaseSpriteNatives(pScript);
+    ReleaseDownloads(pScript);
     // the scripts unloaded meanwhile shifted it
     auto it = std::find_if(ms_scripts.begin(), ms_scripts.end(), [&](auto& script) { return script.get() == pScript; });
     ms_scripts.erase(it);
@@ -355,6 +356,7 @@ void CMoonLoader::Process()
     }
     UpdateClocks();
     InputProcess();
+    ProcessDownloads();
 
     uint16 numTexts = CTheScripts::NumberOfIntroTextLinesThisFrame;
     uint16 numRectangles = CTheScripts::NumberOfIntroRectanglesThisFrame;
@@ -446,6 +448,7 @@ void CMoonLoader::Shutdown()
     while (!ms_scripts.empty())
         UnloadScript(ms_scripts.size() - 1, true);
     ShutdownSampNatives();
+    ShutdownDownloads();
     Log(MOON_LOG_SYSTEM, nullptr, "Session terminated.");
     if (ms_logFile)
         fclose(ms_logFile);

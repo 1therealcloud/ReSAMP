@@ -86,6 +86,9 @@ public:
     void TerminateThread(CLuaThread& thread);
     bool IsThreadRunningNow(const CLuaThread& thread) const;
 
+    // the function on top of L called with args' values, an error dies the script. False if results says to stop
+    bool CallHandler(lua_State* L, MoonEventArgsProc args, void* argsUser, MoonEventResultsProc results, void* resultsUser);
+
     // the script whose state L is (or one of its coroutines)
     static CLuaScript* FromState(lua_State* L);
 
@@ -120,7 +123,6 @@ private:
     CLuaThread::eStatus Step(CLuaThread& thread);
     void ReleaseThread(CLuaThread& thread);
     void SetGlobals();
-    bool CallHandler(lua_State* L, MoonEventArgsProc args, void* argsUser, MoonEventResultsProc results, void* resultsUser);
 
     lua_State* m_L = nullptr;
     std::shared_ptr<CLuaThread> m_main;
