@@ -19,6 +19,8 @@ void RegisterSpriteNatives(lua_State* L);
 uint8* MemoryPointer(lua_State* L, int index, size_t size, bool bWrite);
 // the memory library, in package.preload
 int luaopen_memory(lua_State* L);
+// inicfg, in package.preload too
+int luaopen_inicfg(lua_State* L);
 // the built-in libraries in package.preload
 void RegisterLibraries(lua_State* L);
 

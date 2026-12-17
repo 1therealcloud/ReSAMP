@@ -35,6 +35,7 @@ void RegisterLibraries(lua_State* L)
         {"lanes.core", luaopen_lanes_core},
         {"MoonImGui", luaopen_MoonImGui},
         {"memory", luaopen_memory},
+        {"inicfg", luaopen_inicfg},
         {"xml", luaopen_xml},
     };
     lua_getglobal(L, "package");
