@@ -1,5 +1,7 @@
-// the samp natives that need lua: the scripts' chat and console commands
+// the samp natives that need lua: the scripts' chat and console commands, the raknet events
 #include "../../GUI/console.h"
+#include "../../Network/rakhook.h"
+#include "../ScriptMemory.h"
 #include "../../Text/charset.h"
 #include "../Plugins/Cleo.h"
 #include "LuaNatives.h"
@@ -141,9 +143,92 @@ static int sampfuncsUnregisterConsoleCommand(lua_State* L)
     return Unregister(L, ms_consoleCommands, ToUtf8(luaL_checkstring(L, 1)), false);
 }
 
+// samp.events passes its ffi buffers: an address in the scripts' memory, else the process'
+static uint8* BufferAddress(lua_State* L, int index, size_t size, bool bWrite)
+{
+    uintptr_t address = (uintptr_t)luaL_checknumber(L, index);
+    if (address <= UINT32_MAX)
+        if (uint8* p = ScriptMemoryGet((uint32)address, size, nullptr, bWrite))
+            return p;
+    return (uint8*)address;
+}
+
+static int raknetBitStreamReadBuffer(lua_State* L)
+{
+    RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
+    int size = (int)luaL_checkinteger(L, 3);
+    bool bResult = pBitStream && size > 0 && luaL_checknumber(L, 2) != 0 && pBitStream->Read((char*)BufferAddress(L, 2, size, true), size);
+    lua_pushboolean(L, bResult);
+    return 1;
+}
+
+static int raknetBitStreamWriteBuffer(lua_State* L)
+{
+    RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
+    int size = (int)luaL_checkinteger(L, 3);
+    bool bResult = pBitStream && size > 0 && luaL_checknumber(L, 2) != 0;
+    if (bResult)
+        pBitStream->Write((const char*)BufferAddress(L, 2, size, false), size);
+    lua_pushboolean(L, bResult);
+    return 1;
+}
+
+// ---- the raknet events ----
+
+struct SRakEvent
+{
+    int type;
+    tRakHookData* pData;
+    uint32 handle;
+};
+
+static int PushRakEventArgs(lua_State* L, void* user)
+{
+    SRakEvent* pEvent = (SRakEvent*)user;
+    // each handler reads it from the start
+    if (RakNet::BitStream* pBitStream = SampFuncsGetBitStream(pEvent->handle))
+        pBitStream->ResetReadPointer();
+    lua_pushinteger(L, pEvent->pData->id);
+    lua_pushinteger(L, pEvent->handle);
+    if (pEvent->type == RAKHOOK_INCOMING_RPC || pEvent->type == RAKHOOK_INCOMING_PACKET)
+        return 2;
+    lua_pushinteger(L, pEvent->pData->priority);
+    lua_pushinteger(L, pEvent->pData->reliability);
+    lua_pushinteger(L, pEvent->pData->orderingChannel);
+    if (pEvent->type == RAKHOOK_OUTGOING_PACKET)
+        return 5;
+    lua_pushboolean(L, pEvent->pData->bShiftTimestamp);
+    return 6;
+}
+
+// false drops it
+static bool TakeRakEventResult(lua_State* L, int numResults, void* user)
+{
+    return numResults < 1 || !lua_isboolean(L, -numResults) || lua_toboolean(L, -numResults);
+}
+
+static bool OnRakHook(int type, tRakHookData* pData, uint32 handle)
+{
+    static const char* const names[NUM_RAKHOOKS] = {"onSendRpc", "onSendPacket", "onReceiveRpc", "onReceivePacket"};
+    SRakEvent event = {type, pData, handle};
+    return CMoonLoader::DispatchEvent(names[type], PushRakEventArgs, &event, TakeRakEventResult, nullptr);
+}
+
+void InitSampNatives()
+{
+    SampFuncsSetMoonRakHook(OnRakHook);
+}
+
+void ShutdownSampNatives()
+{
+    SampFuncsSetMoonRakHook(nullptr);
+}
+
 void RegisterSampNatives(lua_State* L)
 {
     static const luaL_Reg natives[] = {
+        {"raknetBitStreamReadBuffer", raknetBitStreamReadBuffer},
+        {"raknetBitStreamWriteBuffer", raknetBitStreamWriteBuffer},
         {"sampRegisterChatCommand", sampRegisterChatCommand},
         {"sampUnregisterChatCommand", sampUnregisterChatCommand},
         {"sampfuncsRegisterConsoleCommand", sampfuncsRegisterConsoleCommand},

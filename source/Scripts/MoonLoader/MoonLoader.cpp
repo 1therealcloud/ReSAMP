@@ -326,6 +326,7 @@ void CMoonLoader::Initialise()
         return;
     ms_bInitialised = true;
     InitDirectories();
+    InitSampNatives();
     MakeDirectory(ms_directory.c_str());
     std::string logPath = ms_directory + PATH_SEPARATOR_STRING "moonloader.log";
     ms_logFile = fopen(logPath.c_str(), "w");
@@ -436,6 +437,7 @@ void CMoonLoader::Shutdown()
     DispatchEvent("onQuitGame", nullptr, nullptr);
     while (!ms_scripts.empty())
         UnloadScript(ms_scripts.size() - 1, true);
+    ShutdownSampNatives();
     Log(MOON_LOG_SYSTEM, nullptr, "Session terminated.");
     if (ms_logFile)
         fclose(ms_logFile);

@@ -3925,6 +3925,18 @@ struct tHookFrame
 
 static std::vector<tHookFrame> s_HookFrames;
 
+static SampFuncsRakHookProc s_pMoonRakHook;
+
+void SampFuncsSetMoonRakHook(SampFuncsRakHookProc pProc)
+{
+    s_pMoonRakHook = pProc;
+}
+
+RakNet::BitStream* SampFuncsGetBitStream(uint32 handle)
+{
+    return GetBitStream(handle);
+}
+
 static bool OnRakHook(int type, tRakHookData* pData)
 {
     std::vector<std::pair<CRunningScript*, int32>> hooks;
@@ -3933,13 +3945,16 @@ static bool OnRakHook(int type, tRakHookData* pData)
         if (it.second.abHooks[type])
             hooks.push_back({it.first, it.second.aHookLabels[type]});
     }
-    if (hooks.empty())
+    if (hooks.empty() && !s_pMoonRakHook)
         return true;
     uint32 handle = NewBitStreamHandle(pData->pBitStream, false);
     s_HookFrames.push_back({pData, handle});
-    bool bResult = true;
+    // moonloader's scripts first
+    bool bResult = !s_pMoonRakHook || s_pMoonRakHook(type, pData, handle);
     for (auto& hook : hooks)
     {
+        if (!bResult)
+            break;
         // a hook before it may have ended the script
         auto it = s_ScriptData.find(hook.first);
         if (it == s_ScriptData.end() || !it->second.abHooks[type])
@@ -6407,7 +6422,10 @@ void RegisterSampFuncsCommands()
     CleoRegisterCommand(0x0C43, CmdGetTextureSize);
     CleoRegisterCommand(0x0C44, CmdSetRenderState);
     CleoRegisterCommand(0x0C8C, CmdLoadTextureFromMemory);
+}
 
+void SampFuncsInit()
+{
     RakHookSetHandler(OnRakHook);
     GuiSetScriptHooks(Render, DialogsMsgProc);
 }

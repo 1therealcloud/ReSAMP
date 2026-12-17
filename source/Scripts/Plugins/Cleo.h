@@ -57,6 +57,7 @@ void RegisterSampFuncsCommands();
 // sampfuncs' per frame (timers, keys) and what it keeps of a script and of all
 void SampFuncsProcess();
 void SampFuncsScriptEnded(CRunningScript* pScript);
+void SampFuncsInit();
 void SampFuncsShutdown();
 // whether a sampfuncs command takes any number of arguments to a terminator
 bool SampFuncsIsVariadic(int32 command);
@@ -65,3 +66,13 @@ typedef void (*SampFuncsChatCommandProc)(void* pOwner, const char* pName, const 
 bool SampFuncsAddChatCommand(const char* pName, void* pOwner, SampFuncsChatCommandProc pProc);
 bool SampFuncsRemoveChatCommand(const char* pName, void* pOwner);
 void SampFuncsRemoveChatCommands(void* pOwner);
+// moonloader's raknet events, before the cleo scripts' hooks: the bitstream's a sampfuncs handle while it runs. False
+// drops it
+struct tRakHookData;
+namespace RakNet
+{
+class BitStream;
+}
+typedef bool (*SampFuncsRakHookProc)(int type, tRakHookData* pData, uint32 bitStreamHandle);
+void SampFuncsSetMoonRakHook(SampFuncsRakHookProc pProc);
+RakNet::BitStream* SampFuncsGetBitStream(uint32 handle);

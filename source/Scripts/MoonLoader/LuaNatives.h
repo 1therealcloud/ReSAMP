@@ -10,6 +10,9 @@ void RegisterInputNatives(lua_State* L);
 void RegisterMemoryNatives(lua_State* L);
 void RegisterGameNatives(lua_State* L);
 void RegisterSampNatives(lua_State* L);
+// the raknet events' hook in sampfuncs
+void InitSampNatives();
+void ShutdownSampNatives();
 void RegisterAudioNatives(lua_State* L);
 void RegisterSpriteNatives(lua_State* L);
 // the built-in libraries in package.preload

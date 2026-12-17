@@ -127,6 +127,7 @@ static std::string GetCleoDirectory()
 void CCustomScripts::Init()
 {
     CleoInit();
+    SampFuncsInit();
     ScriptMemoryInit();
     memset(Variables, 0, sizeof(Variables));
     s_szCheat[0] = '\0';
