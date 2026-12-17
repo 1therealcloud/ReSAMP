@@ -39,7 +39,7 @@ LPDIRECT3DTEXTURE9 ImGui_ImplDX9_CreateTextureFromFile(LPDIRECT3DDEVICE9 device,
 LPDIRECT3DTEXTURE9 ImGui_ImplDX9_CreateTextureFromFileInMemory(LPDIRECT3DDEVICE9 device, LPCVOID src, UINT size);
 void ImGui_ImplDX9_ReleaseTexture(LPDIRECT3DTEXTURE9 tex);
 
-int __stdcall MultiByteToWideChar(UINT CodePage, unsigned long dwFlags, const char* lpMultiByteStr, int cbMultiByte, wchar_t* lpWideCharStr, int cchWideChar);
+unsigned int ImGui_ImplWin32_CharToUnicode(unsigned int character);
 ]]
 
 local ImplDX9 = {}
@@ -104,13 +104,8 @@ jit.off(ImplDX9.EndFrame)
 function ImplDX9:WindowMessage(msg, wparam, lparam)
     self:SwitchContext()
     if msg == 0x0102 then -- WM_CHAR
-        if wparam < 256 then
-            local char = ffi.new('char[1]', wparam)
-            local wchar = ffi.new('wchar_t[1]', 0)
-            if ffi.C.MultiByteToWideChar(0, 0, char, 1, wchar, 1) > 0 then
-                wparam = wchar[0]
-            end
-        end
+        -- moonloader: the server's charset, without kernel32
+        wparam = lib.ImGui_ImplWin32_CharToUnicode(wparam)
     end
     -- LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
     return lib.ImGui_ImplWin32_WndProcHandler(self.hwnd, msg, wparam, lparam)

@@ -1,6 +1,8 @@
 // mimgui's d3d9 and win32 back-ends under their names and signatures (what dx9.lua declares), on the game's im2d and
 // window messages: textures are rasters, the device and the window handles are unused
 #include "../../../../GUI/DXUT/guibase.h"
+#include "../../../../Text/charset.h"
+#include "../../../../app/app.h"
 #include "../../../../platform/platform.h"
 #include "mimgui.h"
 
@@ -98,6 +100,31 @@ MIMGUI_EXPORT void ImGui_ImplWin32_NewFrame(void* hwnd, int64_t ticksPerSecond, 
         GuiGetCursorPos(&point);
         io.MousePos = ImVec2((float)point.x, (float)point.y);
     }
+}
+
+// what win32.lua read from user32 and shcore: the window's display scale
+MIMGUI_EXPORT float ImGui_ImplWin32_GetDpiScale(void* hwnd)
+{
+    float scale = gWindow ? SDL_GetWindowDisplayScale(gWindow) : 0.0f;
+    return scale > 0.0f ? scale : 1.0f;
+}
+
+// what dx9.lua's MultiByteToWideChar did: a WM_CHAR byte, in the server's charset, as unicode
+MIMGUI_EXPORT uint32_t ImGui_ImplWin32_CharToUnicode(uint32_t character)
+{
+    if (character < 0x80 || character > 0xFF)
+        return character;
+    char ansi[2] = {(char)character, 0};
+    unsigned char utf8[8] = {};
+    if (!ServerToUtf8(ansi, (char*)utf8, sizeof(utf8)))
+        return character;
+    if (utf8[0] < 0x80)
+        return utf8[0];
+    if ((utf8[0] & 0xE0) == 0xC0)
+        return ((utf8[0] & 0x1F) << 6) | (utf8[1] & 0x3F);
+    if ((utf8[0] & 0xF0) == 0xE0)
+        return ((utf8[0] & 0x0F) << 12) | ((utf8[1] & 0x3F) << 6) | (utf8[2] & 0x3F);
+    return character;
 }
 
 MIMGUI_EXPORT int32_t ImGui_ImplWin32_WndProcHandler(void* hwnd, uint32_t msg, uint32_t wparam, int32_t lparam)
