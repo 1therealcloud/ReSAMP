@@ -173,6 +173,7 @@ inline int PtInRect(const RECT* rect, POINT point)
 #define WM_MOUSEWHEEL 0x020A
 #define WM_XBUTTONDOWN 0x020B
 #define WM_XBUTTONUP 0x020C
+#define WM_XBUTTONDBLCLK 0x020D
 #define WM_MOUSELAST 0x020E
 #define WHEEL_DELTA 120
 
