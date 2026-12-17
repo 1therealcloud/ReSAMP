@@ -752,9 +752,10 @@ static int isSampLoaded(lua_State* L)
     return 1;
 }
 
+// sampfuncs' natives are the plugin's opcodes, built in
 static int isSampfuncsLoaded(lua_State* L)
 {
-    lua_pushboolean(L, false);
+    lua_pushboolean(L, true);
     return 1;
 }
 
