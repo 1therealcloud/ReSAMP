@@ -8,6 +8,7 @@
 #include "../../app/app.h"
 #include "../../platform/platform.h"
 #include "../../skeleton/skeleton.h"
+#include "../ImGuiMenu.h"
 #include "fontrender.h"
 
 #include <SDL3/SDL.h>
@@ -494,6 +495,9 @@ rw::Raster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
 
 static rw::Raster* s_cursorRaster;
 static bool s_cursorLoaded;
+static bool s_cursorClaimed;
+static int s_cursorShape;
+static bool s_systemCursorShown;
 
 void GuiReleaseCursor()
 {
@@ -503,9 +507,55 @@ void GuiReleaseCursor()
     s_cursorLoaded = false;
 }
 
+bool GuiClaimCursor()
+{
+    if (!g_guiMouse.visible || s_cursorClaimed)
+        return false;
+    s_cursorClaimed = true;
+    s_cursorShape = 0;
+    return true;
+}
+
+void GuiSetCursorShape(int shape)
+{
+    s_cursorShape = shape;
+}
+
+// what imgui_impl_win32 did with SetCursor, the claimed frame's shape as the system cursor
+static void GuiUpdateSystemCursor(bool bClaimed)
+{
+    // the imgui menu runs the cursor itself
+    if (CImGuiMenu::IsOpen())
+    {
+        s_systemCursorShown = false;
+        return;
+    }
+    static SDL_Cursor* s_cursors[9];
+    static const SDL_SystemCursor systemCursors[] = {SDL_SYSTEM_CURSOR_DEFAULT, SDL_SYSTEM_CURSOR_TEXT,
+        SDL_SYSTEM_CURSOR_MOVE, SDL_SYSTEM_CURSOR_NS_RESIZE, SDL_SYSTEM_CURSOR_EW_RESIZE, SDL_SYSTEM_CURSOR_NESW_RESIZE,
+        SDL_SYSTEM_CURSOR_NWSE_RESIZE, SDL_SYSTEM_CURSOR_POINTER, SDL_SYSTEM_CURSOR_NOT_ALLOWED};
+    if (bClaimed && s_cursorShape >= 0 && SDL_GetKeyboardFocus())
+    {
+        int shape = s_cursorShape < 9 ? s_cursorShape : 0;
+        if (!s_cursors[shape])
+            s_cursors[shape] = SDL_CreateSystemCursor(systemCursors[shape]);
+        SDL_SetCursor(s_cursors[shape]);
+        SDL_ShowCursor();
+        s_systemCursorShown = true;
+    }
+    else if (s_systemCursorShown)
+    {
+        SDL_HideCursor();
+        s_systemCursorShown = false;
+    }
+}
+
 void GuiDrawCursor()
 {
-    if (!g_guiMouse.visible)
+    bool bClaimed = s_cursorClaimed;
+    s_cursorClaimed = false;
+    GuiUpdateSystemCursor(bClaimed);
+    if (!g_guiMouse.visible || bClaimed)
         return;
     if (!s_cursorLoaded)
     {

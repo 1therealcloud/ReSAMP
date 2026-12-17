@@ -63,6 +63,9 @@ MIMGUI_EXPORT bool ImGui_ImplWin32_Init(void* hwnd, int64_t* pTicksPerSecond, in
     return true;
 }
 
+// the context that has the system cursor this frame
+static ImGuiContext* s_pCursorContext;
+
 MIMGUI_EXPORT void ImGui_ImplWin32_NewFrame(void* hwnd, int64_t ticksPerSecond, int64_t* pTime)
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -83,6 +86,11 @@ MIMGUI_EXPORT void ImGui_ImplWin32_NewFrame(void* hwnd, int64_t ticksPerSecond, 
 
     if (io.WantSetMousePos)
         GuiSetMousePos((int)io.MousePos.x, (int)io.MousePos.y);
+    // the system cursor in imgui's shapes over samp's, as the original's SetCursor
+    if (GuiClaimCursor())
+        s_pCursorContext = ImGui::GetCurrentContext();
+    else if (s_pCursorContext == ImGui::GetCurrentContext())
+        s_pCursorContext = nullptr;
     io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
     if (SDL_GetKeyboardFocus())
     {
@@ -282,6 +290,8 @@ static void SetupRenderState()
 
 MIMGUI_EXPORT void ImGui_ImplDX9_RenderDrawData(MimguiContext* pContext, ImDrawData* pData)
 {
+    if (s_pCursorContext && s_pCursorContext == ImGui::GetCurrentContext())
+        GuiSetCursorShape(ImGui::GetMouseCursor());
     if (!pData || pData->DisplaySize.x <= 0.0f || pData->DisplaySize.y <= 0.0f)
         return;
 

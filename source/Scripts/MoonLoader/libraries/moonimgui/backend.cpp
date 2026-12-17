@@ -79,6 +79,9 @@ static void CreateFontsTexture(Backend* pBackend)
     io.Fonts->TexID = pBackend->pFontRaster;
 }
 
+// the context that has the system cursor this frame
+static ImGuiContext* s_pCursorContext;
+
 void BackendNewFrame(Backend* pBackend)
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -102,6 +105,11 @@ void BackendNewFrame(Backend* pBackend)
 
     if (io.WantMoveMouse)
         GuiSetMousePos((int)io.MousePos.x, (int)io.MousePos.y);
+    // the system cursor in imgui's shapes over samp's, as the original's SetCursor
+    if (GuiClaimCursor())
+        s_pCursorContext = ImGui::GetCurrentContext();
+    else if (s_pCursorContext == ImGui::GetCurrentContext())
+        s_pCursorContext = nullptr;
     io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
     if (SDL_GetKeyboardFocus())
     {
@@ -202,6 +210,8 @@ static void SetupRenderState()
 
 void BackendRender(Backend* pBackend, ImDrawData* pData)
 {
+    if (s_pCursorContext && s_pCursorContext == ImGui::GetCurrentContext())
+        GuiSetCursorShape(ImGui::GetMouseCursor());
     if (!pData || !pData->Valid || pData->CmdListsCount == 0)
         return;
 

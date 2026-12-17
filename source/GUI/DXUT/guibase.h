@@ -92,6 +92,10 @@ POINT GuiMessagePoint(LPARAM lparam);
 HWND GuiGetWindow();
 // samp's hardware cursor: mouse.png in a 32x32 surface, hotspot 0,0
 void GuiDrawCursor();
+// an imgui frame has the system cursor instead of samp's this frame. False if it's hidden or another frame has it
+bool GuiClaimCursor();
+// the claimed cursor's imgui shape, -1 hides it
+void GuiSetCursorShape(int shape);
 void GuiReleaseCursor();
 bool GuiMouseIn(float x, float y, float w, float h);
 void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, uint32 argb);
