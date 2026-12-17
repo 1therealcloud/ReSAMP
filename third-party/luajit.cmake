@@ -13,6 +13,9 @@ set(LUAJIT_LIBS lib_base.c lib_math.c lib_bit.c lib_string.c lib_table.c lib_io.
 list(TRANSFORM LUAJIT_LIBS PREPEND ${LUAJIT_SRC}/ OUTPUT_VARIABLE LUAJIT_LIB_PATHS)
 
 set(LUAJIT_DASM_FLAGS -D JIT -D FFI -D ENDIAN_LE -D FPU -D P64)
+# not gc64 (msvcbuild's nogc64): moonloader's .luac files are the original 32-bit vm's bytecode, its call frames
+# gc64 doesn't load. the lua heap stays in the low 2gb then
+set(LUAJIT_DASC ${LUAJIT_SRC}/vm_x86.dasc)
 if(WIN32)
 	list(APPEND LUAJIT_DASM_FLAGS -D WIN)
 	set(LUAJIT_VM ${LUAJIT_GEN}/lj_vm.obj)
@@ -29,8 +32,8 @@ endif()
 
 add_custom_command(OUTPUT ${LUAJIT_GEN}/buildvm_arch.h
 	COMMAND luajit_minilua ${CMAKE_CURRENT_SOURCE_DIR}/luajit/dynasm/dynasm.lua -LN ${LUAJIT_DASM_FLAGS}
-		-o ${LUAJIT_GEN}/buildvm_arch.h ${LUAJIT_SRC}/vm_x64.dasc
-	DEPENDS luajit_minilua ${LUAJIT_SRC}/vm_x64.dasc
+		-o ${LUAJIT_GEN}/buildvm_arch.h ${LUAJIT_DASC}
+	DEPENDS luajit_minilua ${LUAJIT_DASC}
 	VERBATIM)
 
 # the rolling release's version is the commit's time
@@ -53,7 +56,7 @@ add_custom_command(OUTPUT ${LUAJIT_GEN}/luajit.h
 file(GLOB LUAJIT_BUILDVM_SOURCES ${LUAJIT_SRC}/host/buildvm*.c)
 add_executable(luajit_buildvm ${LUAJIT_BUILDVM_SOURCES} ${LUAJIT_GEN}/buildvm_arch.h ${LUAJIT_GEN}/luajit.h)
 target_include_directories(luajit_buildvm PRIVATE ${LUAJIT_GEN} ${LUAJIT_SRC} ${CMAKE_CURRENT_SOURCE_DIR}/luajit/dynasm)
-target_compile_definitions(luajit_buildvm PRIVATE _CRT_SECURE_NO_DEPRECATE)
+target_compile_definitions(luajit_buildvm PRIVATE _CRT_SECURE_NO_DEPRECATE LUAJIT_DISABLE_GC64)
 
 set(LUAJIT_HEADERS)
 foreach(mode bcdef ffdef libdef recdef)
@@ -76,6 +79,7 @@ file(GLOB LUAJIT_CORE_SOURCES ${LUAJIT_SRC}/lj_*.c)
 add_library(luajit STATIC ${LUAJIT_CORE_SOURCES} ${LUAJIT_LIB_PATHS} ${LUAJIT_SRC}/lib_aux.c ${LUAJIT_SRC}/lib_init.c ${LUAJIT_VM} ${LUAJIT_HEADERS}
 	${LUAJIT_GEN}/lj_folddef.h ${LUAJIT_GEN}/luajit.h)
 target_include_directories(luajit PUBLIC ${LUAJIT_GEN} ${LUAJIT_SRC})
+target_compile_definitions(luajit PUBLIC LUAJIT_DISABLE_GC64)
 if(WIN32)
 	target_compile_definitions(luajit PRIVATE _CRT_SECURE_NO_DEPRECATE)
 else()

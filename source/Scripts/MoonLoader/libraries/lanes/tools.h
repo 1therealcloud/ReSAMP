@@ -17,7 +17,8 @@
 #endif
 
 // For some reason, LuaJIT 64bits doesn't support lua_newstate()
-#if defined(LUA_LJDIR) && (defined(__x86_64__) || defined(_M_X64))
+// moonloader: luaconf.h defines LUA_LJDIR only off windows, without gc64 lua_newstate is refused everywhere
+#if (defined(LUA_LJDIR) || defined(LUAJIT_DISABLE_GC64)) && (defined(__x86_64__) || defined(_M_X64))
 #define PROPAGATE_ALLOCF 0
 #else // LuaJIT x64
 #define PROPAGATE_ALLOCF 1
