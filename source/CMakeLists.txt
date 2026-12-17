@@ -209,6 +209,7 @@ add_executable(gta_sa WIN32
 	Scripts/MoonLoader/MoonLoader.cpp
 	Scripts/MoonLoader/libraries/iconv/iconv.cpp
 	Scripts/MoonLoader/libraries/mimgui/backend.cpp
+	Scripts/MoonLoader/libraries/moonimgui/backend.cpp
 	Scripts/MoonLoader/libraries/moonmonet/moonmonet.cpp
 	Scripts/MoonLoader/libraries/ssl/https.cpp
 	Interiors/FurnitureManager.cpp

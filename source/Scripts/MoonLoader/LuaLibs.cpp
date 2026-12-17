@@ -33,6 +33,7 @@ void RegisterLibraries(lua_State* L)
         {"MoonMonet", luaopen_moonmonet},
         {"effil", luaopen_effil},
         {"lanes.core", luaopen_lanes_core},
+        {"MoonImGui", luaopen_MoonImGui},
         {"memory", luaopen_memory},
         {"xml", luaopen_xml},
     };

@@ -44,7 +44,11 @@ add_library(moonloader_libraries STATIC
 	lanes/lanes.c
 	lanes/threading.c
 	lanes/tools.c
-	mimgui/mimgui.cpp)
+	mimgui/mimgui.cpp
+	moonimgui/moonimgui_core.cpp
+	moonimgui/moonimgui_draw.cpp
+	moonimgui/moonimgui_demo.cpp
+	moonimgui/moonimgui.cpp)
 target_link_libraries(moonloader_libraries PRIVATE luajit)
 set_target_properties(moonloader_libraries PROPERTIES CXX_STANDARD 17)
 target_include_directories(moonloader_libraries PRIVATE effil/sol)

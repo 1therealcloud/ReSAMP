@@ -1,5 +1,5 @@
-// the built-in libraries' openers, what scripts would load as x86 dlls. Upstream's as they are, but ssl.https
-// and moonmonet
+// the built-in libraries' openers, what scripts would load as x86 dlls. Upstream's as they are, but ssl.https,
+// moonmonet and MoonImGui
 #pragma once
 
 #include <lua.hpp>
@@ -20,6 +20,7 @@ int luaopen_lpeg(lua_State* L);
 int luaopen_moonmonet(lua_State* L);
 int luaopen_effil(lua_State* L);
 int luaopen_lanes_core(lua_State* L);
+int luaopen_MoonImGui(lua_State* L);
 // effil's and lanes' threads' states get them too
 void moonloader_register_libraries(lua_State* L);
 }
