@@ -430,6 +430,12 @@ void CMoonLoader::StartGame()
     DispatchEvent("onStartNewGame", nullptr, nullptr);
 }
 
+void CMoonLoader::Present()
+{
+    if (ms_bInitialised)
+        DispatchEvent("onD3DPresent", nullptr, nullptr);
+}
+
 void CMoonLoader::Shutdown()
 {
     if (!ms_bInitialised)

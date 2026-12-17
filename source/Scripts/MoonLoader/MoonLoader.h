@@ -44,6 +44,8 @@ public:
     static void Shutdown();
     // a window message, ahead of sa-mp's gui: onWindowMessage, then the keys. True if a script consumed it for the game
     static bool WindowMessage(uint32_t message, uintptr_t wparam, intptr_t lparam);
+    // the frame's end after sa-mp's drawing, where d3d9's Present was hooked: onD3DPresent
+    static void Present();
 
     static void Log(eMoonLogType type, CLuaScript* pScript, const char* format, ...);
 

@@ -43,7 +43,8 @@ add_library(moonloader_libraries STATIC
 	lanes/keeper.c
 	lanes/lanes.c
 	lanes/threading.c
-	lanes/tools.c)
+	lanes/tools.c
+	mimgui/mimgui.cpp)
 target_link_libraries(moonloader_libraries PRIVATE luajit)
 set_target_properties(moonloader_libraries PROPERTIES CXX_STANDARD 17)
 target_include_directories(moonloader_libraries PRIVATE effil/sol)

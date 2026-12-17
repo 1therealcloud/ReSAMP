@@ -61,6 +61,7 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/script.h"
+#include "../Scripts/MoonLoader/MoonLoader.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
@@ -203,6 +204,7 @@ void DoRWStuffEndOfFrame()
     NetGameProcessFrame();
     ScriptAudioStreamsProcess();
     s_netTime = SDL_GetTicksNS() - netStart;
+    CMoonLoader::Present();
 
     RsCameraShowRaster(Scene.camera);
     FrameMark;

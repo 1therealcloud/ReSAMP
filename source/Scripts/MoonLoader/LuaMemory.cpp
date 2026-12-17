@@ -327,9 +327,17 @@ int luaopen_memory(lua_State* L)
     return 1;
 }
 
+// there's no d3d9 device: mimgui's renderer takes the 0 and doesn't look at it
+static int getD3DDevicePtr(lua_State* L)
+{
+    lua_pushinteger(L, 0);
+    return 1;
+}
+
 void RegisterMemoryNatives(lua_State* L)
 {
     static const luaL_Reg natives[] = {
+        {"getD3DDevicePtr", getD3DDevicePtr},
         {"getGameGlobal", getGameGlobal},
         {"setGameGlobal", setGameGlobal},
         {"getGameGlobalFloat", getGameGlobalFloat},
@@ -346,8 +354,8 @@ void RegisterMemoryNatives(lua_State* L)
         lua_setglobal(L, reg.name);
     }
 
-#pragma todo("moonloader: callFunction, callMethod, getModuleHandle, getModuleProcAddress, getD3DDevicePtr through a shim")
-    static const char* const notSupported[] = {"callFunction", "callMethod", "getModuleHandle", "getModuleProcAddress", "getD3DDevicePtr"};
+#pragma todo("moonloader: callFunction, callMethod, getModuleHandle, getModuleProcAddress through a shim")
+    static const char* const notSupported[] = {"callFunction", "callMethod", "getModuleHandle", "getModuleProcAddress"};
     for (const char* name : notSupported)
     {
         lua_pushstring(L, name);
