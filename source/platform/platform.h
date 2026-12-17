@@ -33,6 +33,9 @@ void ShowMessageBox(const char* title, const char* text, eMessageBox type);
 
 // files and paths
 
+// address space at exactly address that nothing else gets, never backed. False if any of it is taken
+bool ReserveAddressSpace(uintptr_t address, size_t size);
+
 // the game's path buffers, windows' MAX_PATH
 #define GAME_MAX_PATH 260
 bool PathExists(const char* path);

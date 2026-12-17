@@ -11,6 +11,10 @@
 
 class CRunningScript;
 
+// the addresses' part of the process' address space kept free, before any lua state is made
+void ScriptMemoryReserve();
+// past the scripts' addresses (and gta's own): a real pointer, ffi's and luajit's
+bool ScriptMemoryIsHostPointer(uint64 address);
 // the globals and the mission locals mapped, everything else gone
 void ScriptMemoryInit();
 void ScriptMemoryShutdown();

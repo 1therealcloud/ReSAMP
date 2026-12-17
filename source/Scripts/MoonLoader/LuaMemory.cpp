@@ -100,10 +100,10 @@ static int NotSupported(lua_State* L)
 
 // ---- the memory library ----
 
-// under 4 gb the scripts' memory, above it a host pointer (ffi's, strptr's)
+// the scripts' memory at their addresses, past them a host pointer (ffi's, strptr's)
 static uint8* PointerAt(uint64 address, size_t size, bool bWrite, size_t* pAvailable)
 {
-    if (address > UINT32_MAX)
+    if (ScriptMemoryIsHostPointer(address))
     {
         if (pAvailable)
             *pAvailable = SIZE_MAX;

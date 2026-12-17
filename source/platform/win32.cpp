@@ -663,3 +663,8 @@ void SetDebugOutputHandler(DebugOutputProc proc)
         s_debugOutputHandler = NULL;
     }
 }
+
+bool ReserveAddressSpace(uintptr_t address, size_t size)
+{
+    return VirtualAlloc((void*)address, size, MEM_RESERVE, PAGE_NOACCESS) == (void*)address;
+}

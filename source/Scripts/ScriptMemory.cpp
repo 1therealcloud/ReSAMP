@@ -2,6 +2,7 @@
 #include "ScriptMemory.h"
 
 #include "script.h"
+#include "../platform/platform.h"
 
 #include <unordered_map>
 
@@ -12,7 +13,11 @@
 
 // the addresses handed out, away from 0 and below the sign bit (scripts test pointers against 0 and > 0)
 #define ADDRESS_FIRST 0x01000000u
-#define ADDRESS_END 0x7F000000u
+#define ADDRESS_END 0x11000000u
+// reserved in the process from the first page up to ADDRESS_END: gta's own addresses and the handed out ones are
+// never a host pointer then (luajit's are all under 2 gb)
+#define RESERVE_FIRST 0x00010000u
+#define RESERVE_CHUNK 0x00010000u
 #define ADDRESS_ALIGN 16
 // gta's CRunningScript as cleo's scripts read it
 #define SCRIPT_STRUCT_SIZE 0xE0
@@ -251,8 +256,28 @@ static bool WriteByte(uint32 address, uint8 value)
 
 // interface
 
+void ScriptMemoryReserve()
+{
+    static bool s_bReserved = false;
+    if (s_bReserved)
+        return;
+    s_bReserved = true;
+    // in chunks: what the process mapped there before stays, none of it is a script's pointer
+    if (!ReserveAddressSpace(RESERVE_FIRST, ADDRESS_END - RESERVE_FIRST))
+    {
+        for (uintptr_t address = RESERVE_FIRST; address < ADDRESS_END; address += RESERVE_CHUNK)
+            ReserveAddressSpace(address, RESERVE_CHUNK);
+    }
+}
+
+bool ScriptMemoryIsHostPointer(uint64 address)
+{
+    return address >= ADDRESS_END;
+}
+
 void ScriptMemoryInit()
 {
+    ScriptMemoryReserve();
     ScriptMemoryShutdown();
     ScriptMemoryMap(CTheScripts::ScriptSpace, SIZE_SCRIPT_SPACE, true);
     ScriptMemoryMap(CTheScripts::LocalVariablesForCurrentMission, sizeof(CTheScripts::LocalVariablesForCurrentMission), true);

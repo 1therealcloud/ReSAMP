@@ -165,6 +165,14 @@ static int raknetBitStreamWriteBuffer(lua_State* L)
     return 1;
 }
 
+// samp.events casts it with ffi: the data itself, not a mapping in the scripts' memory
+static int raknetBitStreamGetDataPtr(lua_State* L)
+{
+    RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
+    lua_pushnumber(L, pBitStream ? (lua_Number)(uintptr_t)pBitStream->GetData() : 0);
+    return 1;
+}
+
 // ---- the raknet events ----
 
 struct SRakEvent
@@ -221,6 +229,7 @@ void RegisterSampNatives(lua_State* L)
     static const luaL_Reg natives[] = {
         {"raknetBitStreamReadBuffer", raknetBitStreamReadBuffer},
         {"raknetBitStreamWriteBuffer", raknetBitStreamWriteBuffer},
+        {"raknetBitStreamGetDataPtr", raknetBitStreamGetDataPtr},
         {"sampRegisterChatCommand", sampRegisterChatCommand},
         {"sampUnregisterChatCommand", sampUnregisterChatCommand},
         {"sampfuncsRegisterConsoleCommand", sampfuncsRegisterConsoleCommand},

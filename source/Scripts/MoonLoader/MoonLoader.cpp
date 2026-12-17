@@ -5,6 +5,7 @@
 #include "../../GUI/console.h"
 #include "../../app/app.h"
 #include "../../platform/platform.h"
+#include "../ScriptMemory.h"
 #include "../script.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
@@ -325,6 +326,7 @@ void CMoonLoader::Initialise()
     if (ms_bInitialised)
         return;
     ms_bInitialised = true;
+    ScriptMemoryReserve();
     InitDirectories();
     InitSampNatives();
     MakeDirectory(ms_directory.c_str());

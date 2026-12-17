@@ -16,6 +16,7 @@
 #include <string.h>
 #include <string>
 #include <sys/file.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 
 uint32_t GetWheelScrollLines()
@@ -439,4 +440,15 @@ char** GetCommandLineArgs(int* argc)
 {
     *argc = s_argc;
     return s_argv;
+}
+
+bool ReserveAddressSpace(uintptr_t address, size_t size)
+{
+    void* p = mmap((void*)address, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    if (p == MAP_FAILED)
+        return false;
+    if (p == (void*)address)
+        return true;
+    munmap(p, size);
+    return false;
 }
