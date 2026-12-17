@@ -1,6 +1,6 @@
 // loadTextureDictionary and loadSprite: a txd slot of the script's own, its sprites in the scripts' sprites from the top
 #include "../../RwStuff/TxdStore.h"
-#include "../../Renderer/Sprite2d.h"
+#include "../../Renderer/sprite2d.h"
 #include "../../platform/platform.h"
 #include "../script.h"
 #include "LuaNatives.h"

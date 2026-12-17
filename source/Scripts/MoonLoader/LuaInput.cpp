@@ -3,7 +3,7 @@
 #include "../../Core/Pad.h"
 #include "../../Core/Timer.h"
 #include "../../GUI/DXUT/guibase.h"
-#include "../../Maths/Matrix.h"
+#include "../../Maths/matrix.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Text/charset.h"
 #include "../../skeleton/skeleton.h"
