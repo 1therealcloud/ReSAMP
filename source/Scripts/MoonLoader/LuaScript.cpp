@@ -137,6 +137,7 @@ bool CLuaScript::Load()
     RegisterSampNatives(L);
     RegisterAudioNatives(L);
     RegisterSpriteNatives(L);
+    RegisterLibraries(L);
 
     lua_pushcfunction(L, TracebackHandler);
     if (luaL_loadfile(L, m_path.c_str()) != 0)

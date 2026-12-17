@@ -12,6 +12,8 @@ void RegisterGameNatives(lua_State* L);
 void RegisterSampNatives(lua_State* L);
 void RegisterAudioNatives(lua_State* L);
 void RegisterSpriteNatives(lua_State* L);
+// the built-in libraries in package.preload
+void RegisterLibraries(lua_State* L);
 
 class CLuaScript;
 // a LuaScript userdata of the script on L

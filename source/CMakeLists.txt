@@ -200,6 +200,7 @@ add_executable(gta_sa WIN32
 	Scripts/MoonLoader/LuaGame.cpp
 	Scripts/MoonLoader/LuaInput.cpp
 	Scripts/MoonLoader/LuaJson.cpp
+	Scripts/MoonLoader/LuaLibs.cpp
 	Scripts/MoonLoader/LuaMemory.cpp
 	Scripts/MoonLoader/LuaOpcodes.cpp
 	Scripts/MoonLoader/LuaSamp.cpp
