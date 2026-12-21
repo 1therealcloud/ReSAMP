@@ -58,7 +58,14 @@ foreach(option ALSOFT_UTILS ALSOFT_EXAMPLES ALSOFT_TESTS ALSOFT_INSTALL ALSOFT_I
 		ALSOFT_ENABLE_MODULES)
 	set(${option} OFF CACHE BOOL "" FORCE)
 endforeach()
+# msvc refuses /O2 with the debug flags' /RTC1, so openal is added without it
+set(_debug_c_flags "${CMAKE_C_FLAGS_DEBUG}")
+set(_debug_cxx_flags "${CMAKE_CXX_FLAGS_DEBUG}")
+string(REGEX REPLACE "/RTC[1csu]+" "" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
+string(REGEX REPLACE "/RTC[1csu]+" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
 add_subdirectory(openal-soft EXCLUDE_FROM_ALL)
+set(CMAKE_C_FLAGS_DEBUG "${_debug_c_flags}")
+set(CMAKE_CXX_FLAGS_DEBUG "${_debug_cxx_flags}")
 # its mixer thread has to keep up in real time, hrtf especially, so optimised in debug too
 target_compile_options(OpenAL PRIVATE
 	$<$<CONFIG:Debug>:$<$<CXX_COMPILER_ID:MSVC>:/O2>>
