@@ -298,8 +298,15 @@ static void SaveIni()
 static void OpenLog(const char* mode)
 {
     std::lock_guard<std::mutex> lock(s_mutex);
-    if (!s_pLog)
-        s_pLog = fopen(s_logPath, mode);
+    if (s_pLog)
+        return;
+    // emptied, then written in append mode: every line goes to the end, after what the crash report wrote meanwhile
+    if (mode[0] == 'w')
+    {
+        if (FILE* file = fopen(s_logPath, "w"))
+            fclose(file);
+    }
+    s_pLog = fopen(s_logPath, "a");
 }
 
 static void CloseLog()
