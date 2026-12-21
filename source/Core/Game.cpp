@@ -23,6 +23,7 @@
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../FrontEnd/menusystem.h"
+#include "../GUI/console.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Maths/Maths.h"
@@ -182,16 +183,22 @@ void CGame::FinalShutdown()
 
 bool CGame::Initialise(const char* pDatFile)
 {
-    Init1();
+    CConsole::Print("* init: pools, streaming, models");
+    if (!Init1())
+        CConsole::Print("! init: Init1 failed");
 
     CColAccel::startCache();
 
+    CConsole::Print("* init: loading DEFAULT.DAT");
     CFileLoader::LoadLevel("DATA\\DEFAULT.DAT");
+    CConsole::Print("* init: loading %s", pDatFile);
     CFileLoader::LoadLevel(pDatFile);
 
     CColAccel::endCache();
 
-    Init2();
+    CConsole::Print("* init: world");
+    if (!Init2())
+        CConsole::Print("! init: Init2 failed");
 
     CCarMod::Shutdown();
 
@@ -201,6 +208,7 @@ bool CGame::Initialise(const char* pDatFile)
 
     TheCamera.Process();
 
+    CConsole::Print("* init: streaming the world");
     Init3();
 
     return true;
@@ -523,7 +531,10 @@ bool CGame::InitialiseRenderWare()
 
     Scene.camera = CameraCreate(RsGlobal.screenWidth, RsGlobal.screenHeight, TRUE);
     if (Scene.camera == NULL)
+    {
+        CConsole::Print("! renderware: the main camera couldn't be created");
         return false;
+    }
 
     TheCamera.Init();
     TheCamera.SetRwCamera(Scene.camera);
@@ -539,6 +550,7 @@ bool CGame::InitialiseRenderWare()
     Scene.world = rw::World::create(&bbox);
     if (Scene.world == NULL)
     {
+        CConsole::Print("! renderware: the world couldn't be created");
         CameraDestroy(Scene.camera);
         Scene.camera = NULL;
         return false;
@@ -569,11 +581,20 @@ bool CGame::InitialiseEssentialsAfterRW()
     TheText.Load();
 
     if (!CCarFXRenderer::Initialise())
+    {
+        CConsole::Print("! init: CCarFXRenderer failed");
         return false;
+    }
     if (!CGrassRenderer::Initialise())
+    {
+        CConsole::Print("! init: CGrassRenderer failed");
         return false;
+    }
     if (!CCustomBuildingRenderer::Initialise())
+    {
+        CConsole::Print("! init: CCustomBuildingRenderer failed");
         return false;
+    }
 
     CTimer::Initialise();
     return true;
@@ -606,10 +627,16 @@ bool CGame::Init1()
     CQuadTreeNode::InitPool();
 
     if (!CPlantMgr::Initialise())
+    {
+        CConsole::Print("! init: CPlantMgr failed");
         return false;
+    }
 
     if (!CCustomRoadsignMgr::Initialise())
+    {
+        CConsole::Print("! init: CCustomRoadsignMgr failed");
         return false;
+    }
 
     CReferences::Init();
 
@@ -662,14 +689,26 @@ bool CGame::InitialiseCoreDataAfterRW()
     CTimeCycle::Initialise(false);
 
     if (!AudioEngine.Initialise())
+    {
+        CConsole::Print("! init: audio engine failed");
         return false;
+    }
     if (!g_breakMan.Init())
+    {
+        CConsole::Print("! init: break manager failed");
         return false;
+    }
     if (!g_boneNodeMan.Init())
+    {
+        CConsole::Print("! init: bone node manager failed");
         return false;
+    }
     // returns true only when the ik chain manager fails to initialise
     if (!g_ikChainMan.Init())
+    {
+        CConsole::Print("! init: ik chain manager failed");
         return true;
+    }
 
     return false;
 }
@@ -696,7 +735,10 @@ bool CGame::Init2()
     CDraw::SetLODDistance(INITIAL_LOD_DISTANCE);
 
     if (!CCustomCarPlateMgr::Initialise())
+    {
+        CConsole::Print("! init: CCustomCarPlateMgr failed");
         return false;
+    }
 
     LoadingScreen("Loading the Game", "Setup streaming", NULL);
     CStreaming::LoadInitialPeds();

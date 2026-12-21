@@ -265,6 +265,7 @@ bool IsMemoryReadable(const void* memory, size_t size)
 // the crash report
 
 static char s_crashPath[GAME_MAX_PATH];
+static CrashReportProc s_crashProc;
 // a stack overflow leaves none for the handler
 static char s_crashStack[64 * 1024];
 
@@ -316,12 +317,15 @@ static void CrashHandler(int signal, siginfo_t* info, void* userContext)
             fprintf(file, "> Exception record:\n");
             fprintf(file, "Cause: %s, code: %d\n", name, info->si_code);
             fprintf(file, "Address: %p\n", info->si_addr);
+            char location[sizeof(address)];
+            location[0] = '\0';
 
             const ucontext_t* context = (const ucontext_t*)userContext;
 #if defined(__x86_64__)
             const greg_t* r = context->uc_mcontext.gregs;
             CrashFormatAddress(address, sizeof(address), (const void*)r[REG_RIP]);
             fprintf(file, "Module: %s\n", address);
+            SDL_strlcpy(location, address, sizeof(location));
             fprintf(file, "> Exception context:\n");
             fprintf(file, "RAX: %016llx    RBX: %016llx    RCX: %016llx\n", r[REG_RAX], r[REG_RBX], r[REG_RCX]);
             fprintf(file, "RDX: %016llx    RSI: %016llx    RDI: %016llx\n", r[REG_RDX], r[REG_RSI], r[REG_RDI]);
@@ -346,6 +350,10 @@ static void CrashHandler(int signal, siginfo_t* info, void* userContext)
             fprintf(file, "> Modules:\n");
             dl_iterate_phdr(CrashWriteModule, file);
             fclose(file);
+
+            // not async signal safe, the report is written already if it hangs
+            if (s_crashProc)
+                s_crashProc(name, location[0] ? location : "unknown");
         }
     }
 
@@ -402,11 +410,12 @@ bool RunGuarded(void (*proc)(void*), void* data)
     return bOk;
 }
 
-void InstallCrashHandler(const char* path)
+void InstallCrashHandler(const char* path, CrashReportProc proc)
 {
     if (!path || s_crashPath[0])
         return;
     SDL_strlcpy(s_crashPath, path, sizeof(s_crashPath));
+    s_crashProc = proc;
 
     // the first backtrace loads libgcc, which mustn't happen in the handler
     void* frame;
@@ -425,4 +434,9 @@ void InstallCrashHandler(const char* path)
     sigemptyset(&action.sa_mask);
     for (size_t i = 0; i < SDL_arraysize(s_crashSignals); i++)
         sigaction(s_crashSignals[i].signal, &action, NULL);
+}
+
+void RaiseFatalError()
+{
+    abort();
 }

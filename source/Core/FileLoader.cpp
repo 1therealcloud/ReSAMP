@@ -18,6 +18,7 @@
 #include "../Control/pickups.h"
 #include "../Effects/fxManager.h"
 #include "../FrontEnd/loadingscreen.h"
+#include "../GUI/console.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../Maths/Quaternion.h"
 #include "../ModLoader/DataMerge.h"
@@ -1110,6 +1111,8 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
 
     s_native id;
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
+    if (!id)
+        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pFilename));
 
     char strFilename[255];
     StrCopy(strFilename, pFilename);
@@ -1480,6 +1483,8 @@ void CFileLoader::LoadCollisionFile(const char* pFilename, uint8 level)
 
     // mod loader: a mod's file of that name
     fileId = CFileMgr::OpenFile(CModStreaming::FindLevelFile(pFilename), "rb");
+    if (!fileId)
+        CConsole::Print("! file couldn't be opened: %s", CModStreaming::FindLevelFile(pFilename));
 
     while (CFileMgr::Read(fileId, (char*)&tag, sizeof(ColTag)))
     {
@@ -1726,6 +1731,8 @@ void CObjectData::Initialise(const char* pFilename, bool bReload)
 
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
+    if (!fid)
+        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pFilename));
 
     int32 nObjectIndex = 5;
 
@@ -2450,6 +2457,8 @@ void CFileLoader::LoadScene(const char* pFilename)
     gNumLoadedBuildings = 0;
 
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
+    if (!id)
+        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pFilename));
 
     while ((pLine = LoadLine(id)) != NULL)
     {
@@ -2798,6 +2807,8 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
     int32 i;
 
     fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CARMODS.DAT"), "r");
+    if (!fd)
+        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath("DATA\\CARMODS.DAT"));
 
     for (i = 0; i < 4; i++)
         ms_numWheelUpgrades[i] = 0;
@@ -2920,6 +2931,8 @@ void CVehicleModelInfo::LoadVehicleColours()
     int32 i;
 
     fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CARCOLS.DAT"), "r");
+    if (!fd)
+        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath("DATA\\CARCOLS.DAT"));
 
     while (CFileMgr::ReadLine(fd, line, 1024))
     {
@@ -3164,6 +3177,8 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
     }
 
     fd = CFileMgr::OpenFile(CModData::GetPath(pDatFilename), "r");
+    if (!fd)
+        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pDatFilename));
 
     while ((pLine = LoadLine(fd)) != NULL)
     {

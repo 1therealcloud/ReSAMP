@@ -15,6 +15,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <tlhelp32.h>
+// after windows.h
+#include <dbghelp.h>
 
 #pragma comment(lib, "psapi.lib")
 
@@ -421,6 +423,13 @@ bool IsMemoryReadable(const void* memory, size_t size)
 
 static char s_crashPath[GAME_MAX_PATH];
 static LPTOP_LEVEL_EXCEPTION_FILTER s_previousFilter;
+static CrashReportProc s_crashProc;
+static bool s_bSymbols;
+
+// RaiseFatalError's, an application code (bit 29) no system exception has
+#define EXCEPTION_FATAL_ERROR 0xE0464154
+// msvc's throw
+#define EXCEPTION_CPP 0xE06D7363
 
 static const struct
 {
@@ -449,6 +458,8 @@ static const struct
     {EXCEPTION_INVALID_DISPOSITION, "EXCEPTION_INVALID_DISPOSITION"},
     {EXCEPTION_GUARD_PAGE, "EXCEPTION_GUARD_PAGE"},
     {EXCEPTION_INVALID_HANDLE, "EXCEPTION_INVALID_HANDLE"},
+    {EXCEPTION_FATAL_ERROR, "FATAL_ERROR"},
+    {EXCEPTION_CPP, "UNHANDLED_CPP_EXCEPTION"},
 };
 
 // "module+offset" of an address, its address alone outside the modules
@@ -461,7 +472,29 @@ static void CrashFormatAddress(char* buffer, size_t size, DWORD64 address)
         GetModuleFileNameA(module, path, sizeof(path)))
     {
         const char* name = strrchr(path, '\\');
-        snprintf(buffer, size, "%s+%llx", name ? name + 1 : path, (unsigned long long)(address - (DWORD64)module));
+        int length = snprintf(buffer, size, "%s+%llx", name ? name + 1 : path, (unsigned long long)(address - (DWORD64)module));
+        // the function and line from the pdb, where there is one
+        if (s_bSymbols && length > 0 && (size_t)length < size)
+        {
+            alignas(SYMBOL_INFO) char symbolBuffer[sizeof(SYMBOL_INFO) + 256];
+            SYMBOL_INFO* symbol = (SYMBOL_INFO*)symbolBuffer;
+            symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+            symbol->MaxNameLen = 256;
+            DWORD64 displacement = 0;
+            if (SymFromAddr(GetCurrentProcess(), address, &displacement, symbol))
+            {
+                IMAGEHLP_LINE64 line = {sizeof(IMAGEHLP_LINE64)};
+                DWORD lineDisplacement = 0;
+                if (SymGetLineFromAddr64(GetCurrentProcess(), address, &lineDisplacement, &line))
+                {
+                    const char* file = strrchr(line.FileName, '\\');
+                    snprintf(buffer + length, size - length, " (%s+%llx, %s:%lu)", symbol->Name, (unsigned long long)displacement, file ? file + 1 : line.FileName,
+                             line.LineNumber);
+                }
+                else
+                    snprintf(buffer + length, size - length, " (%s+%llx)", symbol->Name, (unsigned long long)displacement);
+            }
+        }
     }
     else
         snprintf(buffer, size, "%016llx", (unsigned long long)address);
@@ -542,16 +575,21 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     fprintf(file, "Exception at address: %p, Flags: %08lx\n", record->ExceptionAddress, record->ExceptionFlags);
     CrashFormatAddress(address, sizeof(address), (DWORD64)record->ExceptionAddress);
     fprintf(file, "Module: %s\n", address);
+    char location[sizeof(address)];
+    StrCopy(location, address);
     const char* cause = NULL;
     for (size_t i = 0; i < SDL_arraysize(s_exceptionNames); i++)
     {
         if (s_exceptionNames[i].code == record->ExceptionCode)
             cause = s_exceptionNames[i].name;
     }
-    if (cause)
-        fprintf(file, "Cause: %s\n", cause);
-    else
-        fprintf(file, "Cause: %08lx\n", record->ExceptionCode);
+    char causeCode[16];
+    if (!cause)
+    {
+        snprintf(causeCode, sizeof(causeCode), "%08lx", record->ExceptionCode);
+        cause = causeCode;
+    }
+    fprintf(file, "Cause: %s\n", cause);
     if ((record->ExceptionCode == EXCEPTION_ACCESS_VIOLATION || record->ExceptionCode == EXCEPTION_IN_PAGE_ERROR) && record->NumberParameters >= 2)
     {
         void* target = (void*)record->ExceptionInformation[1];
@@ -603,6 +641,9 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     }
     fclose(file);
 
+    if (s_crashProc)
+        s_crashProc(cause, location);
+
     return s_previousFilter ? s_previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
 }
 
@@ -627,12 +668,25 @@ bool RunGuarded(void (*proc)(void*), void* data)
     return true;
 }
 
-void InstallCrashHandler(const char* path)
+void InstallCrashHandler(const char* path, CrashReportProc proc)
 {
     if (!path || s_crashPath[0])
         return;
     SDL_strlcpy(s_crashPath, path, sizeof(s_crashPath));
+    s_crashProc = proc;
+    // now, the symbols can't be loaded in the filter; the pdb next to the exe gives the functions and lines
+    SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES | SYMOPT_FAIL_CRITICAL_ERRORS);
+    s_bSymbols = SymInitialize(GetCurrentProcess(), NULL, TRUE) != FALSE;
     s_previousFilter = SetUnhandledExceptionFilter(CrashFilter);
+}
+
+void RaiseFatalError()
+{
+    RaiseException(EXCEPTION_FATAL_ERROR, EXCEPTION_NONCONTINUABLE, 0, NULL);
+    // a debugger's continue on it
+    TerminateProcess(GetCurrentProcess(), 3);
+    for (;;)
+        ;
 }
 
 // OutputDebugString raises the string as an exception, OutputDebugStringW's comes as this one too once it's converted

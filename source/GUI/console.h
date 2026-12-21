@@ -7,7 +7,7 @@ enum eConsoleOption
     CONSOLE_LOGGING,          // what it prints goes to console.log too
     CONSOLE_ALTERNATE_KEY,    // 2 + ` opens it, ` alone types
     CONSOLE_MULTIPROCESS,     // more than one copy of the game can run, from the next start
-    CONSOLE_CRASH_HANDLER,    // a crash's report goes to console.log
+    CONSOLE_CRASH_HANDLER,    // a crash's report goes to console.log and a window shows it
     CONSOLE_WINDOW_MODE,      // windowed, from the start
     CONSOLE_WINDOW_TOPMOST,   // windowed on top of the others
     CONSOLE_WINDOW_NO_BORDER, // windowed without the frame

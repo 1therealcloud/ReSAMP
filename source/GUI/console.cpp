@@ -12,6 +12,7 @@
 #include "../Core/Clock.h"
 #include "../Core/Dummy.h"
 #include "../Core/EntryInfoNode.h"
+#include "../Core/Exceptions.h"
 #include "../Core/Main.h"
 #include "../Core/Pools.h"
 #include "../Core/Renderer.h"
@@ -856,7 +857,8 @@ void CConsole::Init()
     for (int32 i = 0; i < NUM_CONSOLE_OPTIONS; i++)
     {
         const std::string* value = s_ini.Get(CONSOLE_SECTION, aOptionInfo[i].pKey);
-        s_aOptions[i] = value && atoi(value->c_str()) != 0;
+        // logging and the crash handler are on until console.ini says otherwise, the rest off
+        s_aOptions[i] = value ? atoi(value->c_str()) != 0 : i == CONSOLE_LOGGING || i == CONSOLE_CRASH_HANDLER;
     }
     for (int32 i = 0; i < 4; i++)
     {
@@ -884,7 +886,7 @@ void CConsole::Start()
     if (s_aOptions[CONSOLE_LOGGING])
         OpenLog("w");
     if (s_aOptions[CONSOLE_CRASH_HANDLER])
-        InstallCrashHandler(s_logPath);
+        ExceptionsInstall(s_logPath);
     HookStreams();
 }
 

@@ -1,6 +1,7 @@
 #include "skeleton.h"
 
 #include "../Archive/ArchiveFiles.h"
+#include "../GUI/console.h"
 #include "../RwStuff/setup.h"
 #include "../app/app.h"
 #include "../app/startuplog.h"
@@ -375,17 +376,26 @@ rw::bool32 RsRwInitialize(void* displayID)
 
     // librw has no resource arena, the original asked for 4 mb
     if (!rw::Engine::init(psGetMemoryFunctions()))
+    {
+        CConsole::Print("! renderware: engine init failed: %s", rw::getErrorText());
         return FALSE;
+    }
 
     RsEventHandler(rsINITDEBUG, NULL);
 
     psInstallFileSystem();
 
     if (RsEventHandler(rsPLUGINATTACH, NULL) == rsEVENTERROR)
+    {
+        CConsole::Print("! renderware: plugins didn't attach");
         return FALSE;
+    }
 
     if (RsEventHandler(rsINPUTDEVICEATTACH, NULL) == rsEVENTERROR)
+    {
+        CConsole::Print("! renderware: input devices didn't attach");
         return FALSE;
+    }
 
     // the platform's sdl window in place of the win32 handle (displayID), librw's gl3 device makes its
     // context in it and leaves its size and fullscreen to the platform
@@ -399,6 +409,7 @@ rw::bool32 RsRwInitialize(void* displayID)
 
     if (!rw::Engine::open(&openParams))
     {
+        CConsole::Print("! renderware: engine open failed: %s", rw::getErrorText());
         rw::Engine::term();
         return FALSE;
     }
@@ -408,6 +419,7 @@ rw::bool32 RsRwInitialize(void* displayID)
 
     if (RsEventHandler(rsSELECTDEVICE, displayID) == rsEVENTERROR)
     {
+        CConsole::Print("! renderware: no video mode could be selected");
         rw::Engine::close();
         rw::Engine::term();
         return FALSE;
@@ -415,6 +427,7 @@ rw::bool32 RsRwInitialize(void* displayID)
 
     if (!rw::Engine::start())
     {
+        CConsole::Print("! renderware: device start failed: %s", rw::getErrorText());
         rw::Engine::close();
         rw::Engine::term();
         return FALSE;

@@ -156,9 +156,13 @@ bool GetProcessMemory(uint64_t* committed, uint64_t* resident);
 void RequestQuit();
 // whether size bytes at memory can be read without a fault
 bool IsMemoryReadable(const void* memory, size_t size);
-// sampfuncs' exception handler: a crash appends its cause, the registers, the stack and the modules to path, then
-// goes on as it would have (windows' error reporting, the signal's default). Not on every platform
-void InstallCrashHandler(const char* path);
+// sampfuncs' exception handler: a crash appends its cause, the registers, the stack and the modules to path, calls
+// proc with the cause and the faulting address (function and line where the symbols are), then goes on as it would
+// have (windows' error reporting, the signal's default). Not on every platform
+typedef void (*CrashReportProc)(const char* cause, const char* location);
+void InstallCrashHandler(const char* path, CrashReportProc proc);
+// a fatal error the code found itself (abort, std::terminate, a pure virtual call), reported as a crash
+[[noreturn]] void RaiseFatalError();
 // runs proc, false if it faulted on a bad pointer (it's left where it was, the crash handler isn't called)
 bool RunGuarded(void (*proc)(void*), void* data);
 // the process's memory in ram, in bytes, 0 where it isn't known

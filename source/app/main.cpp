@@ -357,6 +357,7 @@ rw::bool32 psInitialize()
 #endif
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
+        CConsole::Print("! sdl video didn't start: %s", SDL_GetError());
         ShowMessageBox(RsGlobal.appName, SDL_GetError(), MESSAGEBOX_ERROR);
         return FALSE;
     }
@@ -367,6 +368,7 @@ rw::bool32 psInitialize()
 
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
     {
+        CConsole::Print("! sdl gamepad didn't start: %s", SDL_GetError());
         ShowMessageBox(RsGlobal.appName, SDL_GetError(), MESSAGEBOX_ERROR);
         return FALSE;
     }
@@ -478,12 +480,14 @@ static int GameMain(void* instance)
     // sampfuncs' multiprocess lets another copy run
     if (!CConsole::GetOption(CONSOLE_MULTIPROCESS) && isAlreadyRunning())
     {
+        CConsole::Print("! the game is already running, this copy quits");
         return FALSE;
     }
     CConsole::Start();
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
+        CConsole::Print("! the platform didn't initialise");
         return FALSE;
     }
 
@@ -505,12 +509,16 @@ static int GameMain(void* instance)
     }
 
     if (NetIsNetworkLaunch() && !NetCheckClientFiles())
+    {
+        CConsole::Print("! sa-mp's client files are missing or wrong");
         return FALSE;
+    }
 
     // sa-mp's dllmain loads samp.saa before the game starts, its files come ahead of the disk's from then on.
     // a message and out where the original stopped at a breakpoint (int 3)
     if (NetIsNetworkLaunch() && !ArchiveLoad())
     {
+        CConsole::Print("! samp.saa couldn't be loaded");
         ShowMessageBox("SA-MP", "samp.saa couldn't be loaded.", MESSAGEBOX_ERROR);
         return FALSE;
     }
@@ -522,6 +530,7 @@ static int GameMain(void* instance)
 
     if (!PSGLOBAL(m_field0))
     {
+        CConsole::Print("! the window couldn't be created: %s", SDL_GetError());
         return FALSE;
     }
 
@@ -547,6 +556,19 @@ static int GameMain(void* instance)
 #endif
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
+        // the driver's reason from librw, empty when the failure came after the device started
+        const char* reason = rw::getErrorText();
+#ifdef RW_VULKAN
+        const char* api = "Vulkan 1.3";
+#else
+        const char* api = "OpenGL 3.3";
+#endif
+        CConsole::Print("! renderer failed to start (%s): %s", api, *reason ? reason : "unknown error");
+        char message[1024];
+        snprintf(message, sizeof(message),
+                 "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
+                 *reason ? reason : "");
+        psErrorMessage(message);
         SDL_DestroyWindow(gWindow);
         gWindow = NULL;
         RsEventHandler(rsTERMINATE, NULL);
@@ -660,11 +682,14 @@ static int GameMain(void* instance)
 
                 case GS_INIT_ONCE:
                     // sa-mp: no loading title during startup
+                    CConsole::Print("* init: essentials");
                     if (!CGame::InitialiseEssentialsAfterRW())
                     {
+                        CConsole::Print("! init: essentials failed, the game quits");
                         RsGlobal.quit = TRUE;
                     }
 
+                    CConsole::Print("* init: core data");
                     CGame::InitialiseCoreDataAfterRW();
 
                     isAnisotropySupported();
@@ -683,7 +708,9 @@ static int GameMain(void* instance)
                     // sa-mp: show title only for game load; disable loading music
                     CLoadingScreen::Init(false, false);
                     CLoadingScreen::DoPCTitleFadeIn();
+                    CConsole::Print("* init: game");
                     InitialiseGame();
+                    CConsole::Print("* init: done");
                     gGameState = GS_PLAYING_GAME;
                     AudioEngine.InitialisePostLoading();
                     break;
