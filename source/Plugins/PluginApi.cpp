@@ -1,0 +1,686 @@
+#include "PluginApi.h"
+
+#include "../Audio/ScriptAudioStream.h"
+#include "../Core/Timer.h"
+#include "../FrontEnd/Frontend.h"
+#include "../GUI/console.h"
+#include "../Network/rakhook.h"
+#include "../Scripts/CustomScript.h"
+#include "../Scripts/Plugins/Cleo.h"
+#include "../Scripts/ScriptMemory.h"
+#include "../Scripts/commands.h"
+#include "../Scripts/script.h"
+#include "../Text/charset.h"
+#include "../Text/text.h"
+#include "../platform/platform.h"
+
+#include <SDL3/SDL.h>
+#include <deque>
+
+#include <map>
+#include <string.h>
+#include <string>
+#include <vector>
+
+// the last two are the timers, which run on
+#define PLUGIN_THREAD_LOCALS SCRIPT_TIMERA
+
+static_assert(RAKHOOK_OUTGOING_RPC == RESAMP_NET_SEND_RPC && RAKHOOK_OUTGOING_PACKET == RESAMP_NET_SEND_PACKET && RAKHOOK_INCOMING_RPC == RESAMP_NET_RECEIVE_RPC &&
+              RAKHOOK_INCOMING_PACKET == RESAMP_NET_RECEIVE_PACKET);
+
+static bool s_bScriptsStarted;
+
+static void RunCommand(void* pThread)
+{
+    ((CRunningScript*)pThread)->ProcessOneCommand();
+}
+
+class CPluginThread final : public IScriptThread
+{
+public:
+    CPluginThread(const char* name)
+    {
+        m_thread.Init();
+        SDL_strlcpy(m_thread.ScriptName, name ? name : "plugin", sizeof(m_thread.ScriptName));
+    }
+
+    eReSAMPCall Call(uint16_t opcode, const ReSAMPArg* args, uint32_t count) override
+    {
+        if ((opcode & COMMAND_ID_MASK) == COMMAND_TERMINATE_THIS_SCRIPT)
+            return RESAMP_CALL_FAILED;
+
+        // a command's event (what it sends) can get back here: the outer call's code and state wait
+        CRunningScript outer = m_thread;
+        if (m_depth == m_frames.size())
+            m_frames.emplace_back();
+        SFrame& frame = m_frames[m_depth];
+        m_depth++;
+        frame.code.clear();
+        frame.allocations.clear();
+        Write(frame, &opcode, 2);
+        bool bOk = WriteArgs(frame, args, count);
+        bool bCondition = false;
+        if (bOk)
+        {
+            // should it jump on or read too far
+            uint16 end = COMMAND_TERMINATE_THIS_SCRIPT;
+            Write(frame, &end, 2);
+            bOk = Run(frame);
+            bCondition = m_thread.CmpFlag;
+            if (bOk)
+                ReadResults(args, count);
+            else
+                CConsole::Print("! plugin: opcode %04X crashed (a bad handle?)", opcode & COMMAND_ID_MASK);
+        }
+        for (uint32 address : frame.allocations)
+            ScriptMemoryFree(address);
+        m_depth--;
+        if (m_depth > 0)
+            m_thread = outer;
+        if (!bOk)
+            return RESAMP_CALL_FAILED;
+        return bCondition ? RESAMP_CALL_TRUE : RESAMP_CALL_FALSE;
+    }
+
+    void Release() override
+    {
+        ScriptMemoryRemoveScript(&m_thread);
+        delete this;
+    }
+
+private:
+    struct SFrame
+    {
+        std::vector<uint8> code;
+        // the long strings', freed after the call
+        std::vector<uint32> allocations;
+    };
+
+    static void Write(SFrame& frame, const void* data, size_t size)
+    {
+        frame.code.insert(frame.code.end(), (const uint8*)data, (const uint8*)data + size);
+    }
+
+    static void Write8(SFrame& frame, uint8 value)
+    {
+        frame.code.push_back(value);
+    }
+
+    static bool WriteString(SFrame& frame, const ReSAMPArg& arg)
+    {
+        if (arg.size <= 255)
+        {
+            Write8(frame, ARGLIST_LONG_TEXT_LABEL);
+            Write8(frame, (uint8)arg.size);
+            Write(frame, arg.s, arg.size);
+            return true;
+        }
+        uint32 address = ScriptMemoryAllocate((size_t)arg.size + 1);
+        if (!address)
+            return false;
+        frame.allocations.push_back(address);
+        memcpy(ScriptMemoryGet(address, (size_t)arg.size + 1, NULL, true), arg.s, arg.size);
+        Write8(frame, ARGLIST_VALUE);
+        Write(frame, &address, 4);
+        return true;
+    }
+
+    // the results go to the thread's locals, a label takes two
+    static bool WriteArgs(SFrame& frame, const ReSAMPArg* args, uint32 count)
+    {
+        uint16 local = 0;
+        for (uint32 i = 0; i < count; i++)
+        {
+            const ReSAMPArg& arg = args[i];
+            switch (arg.type)
+            {
+                case RESAMP_ARG_INT:
+                    Write8(frame, ARGLIST_VALUE);
+                    Write(frame, &arg.i, 4);
+                    break;
+                case RESAMP_ARG_FLOAT:
+                    Write8(frame, ARGLIST_FLOAT);
+                    Write(frame, &arg.f, 4);
+                    break;
+                case RESAMP_ARG_LABEL:
+                {
+                    if (arg.size >= SCRIPT_TEXT_LABEL16_LENGTH || (!arg.s && arg.size))
+                        return false;
+                    char label[SCRIPT_TEXT_LABEL16_LENGTH] = {};
+                    if (arg.size)
+                        memcpy(label, arg.s, arg.size);
+                    bool bLong = arg.size >= SCRIPT_TEXT_LABEL_LENGTH;
+                    Write8(frame, bLong ? ARGLIST_TEXT_LABEL16 : ARGLIST_TEXT_LABEL);
+                    Write(frame, label, bLong ? SCRIPT_TEXT_LABEL16_LENGTH : SCRIPT_TEXT_LABEL_LENGTH);
+                    break;
+                }
+                case RESAMP_ARG_STRING:
+                    if ((!arg.s && arg.size) || !WriteString(frame, arg))
+                        return false;
+                    break;
+                case RESAMP_ARG_GLOBAL:
+                {
+                    if (arg.i < 0 || arg.i > UINT16_MAX)
+                        return false;
+                    uint16 offset = (uint16)arg.i;
+                    Write8(frame, ARGLIST_GLOBAL);
+                    Write(frame, &offset, 2);
+                    break;
+                }
+                case RESAMP_ARG_END:
+                    Write8(frame, ARGLIST_END);
+                    break;
+                case RESAMP_ARG_OUT:
+                case RESAMP_ARG_OUT_LABEL:
+                {
+                    bool bLabel = arg.type == RESAMP_ARG_OUT_LABEL;
+                    uint16 size = bLabel ? 2 : 1;
+                    if (!arg.out || local + size > PLUGIN_THREAD_LOCALS)
+                        return false;
+                    Write8(frame, bLabel ? ARGLIST_LOCAL_TEXT_LABEL_VARIABLE : ARGLIST_LOCAL);
+                    Write(frame, &local, 2);
+                    local += size;
+                    break;
+                }
+                default:
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    bool Run(SFrame& frame)
+    {
+        memset(m_thread.Locals, 0, sizeof(m_thread.Locals));
+        m_thread.BaseAddressOfThisScript = frame.code.data();
+        m_thread.PCPointer = frame.code.data();
+        m_thread.StackDepth = 0;
+        m_thread.AndOrState = 0;
+        m_thread.CmpFlag = false;
+        m_thread.bActive = true;
+        bool bOk = RunGuarded(RunCommand, &m_thread);
+        m_thread.BaseAddressOfThisScript = NULL;
+        m_thread.PCPointer = NULL;
+        return bOk;
+    }
+
+    void ReadResults(const ReSAMPArg* args, uint32 count)
+    {
+        int32 local = 0;
+        for (uint32 i = 0; i < count; i++)
+        {
+            if (args[i].type == RESAMP_ARG_OUT)
+                memcpy(args[i].out, &m_thread.Locals[local++], 4);
+            else if (args[i].type == RESAMP_ARG_OUT_LABEL)
+            {
+                char label[SCRIPT_TEXT_LABEL_LENGTH + 1] = {};
+                memcpy(label, &m_thread.Locals[local], SCRIPT_TEXT_LABEL_LENGTH);
+                SDL_strlcpy((char*)args[i].out, label, args[i].size);
+                local += 2;
+            }
+        }
+    }
+
+    CRunningScript m_thread;
+    // one for each call inside another, a deque so the outer ones stay in place
+    std::deque<SFrame> m_frames;
+    size_t m_depth = 0;
+};
+
+class CPluginScripts final : public IScripts
+{
+public:
+    IScriptThread* CreateThread(const char* name) override
+    {
+        return s_bScriptsStarted ? new CPluginThread(name) : NULL;
+    }
+
+    int32_t* GetGlobal(uint32_t index) override
+    {
+        return index < SIZE_SCRIPT_SPACE / 4 ? (int32_t*)&CTheScripts::ScriptSpace[index * 4] : NULL;
+    }
+};
+
+class CPluginScriptMemory final : public IScriptMemory
+{
+public:
+    uint32_t Allocate(uint32_t size) override
+    {
+        return ScriptMemoryAllocate(size);
+    }
+
+    bool Free(uint32_t address) override
+    {
+        return ScriptMemoryFree(address);
+    }
+
+    void* GetPointer(uint32_t address, uint32_t size, bool write) override
+    {
+        return ScriptMemoryGet(address, size, NULL, write);
+    }
+
+    uint32_t GetSize(uint32_t address) override
+    {
+        size_t available = 0;
+        ScriptMemoryGet(address, 1, &available);
+        return (uint32_t)available;
+    }
+
+    bool IsHostPointer(uint64_t address) override
+    {
+        return ScriptMemoryIsHostPointer(address);
+    }
+
+    uint32_t GetAddress(const void* pointer) override
+    {
+        return ScriptMemoryAddressOf(pointer);
+    }
+
+    uint32_t Read(uint32_t address, uint32_t size) override
+    {
+        return ScriptMemoryRead(address, (int32)SDL_min(size, 4u));
+    }
+
+    void Write(uint32_t address, uint32_t size, uint32_t value) override
+    {
+        ScriptMemoryWrite(address, (int32)SDL_min(size, 4u), value);
+    }
+};
+
+struct SPluginCommand
+{
+    ReSAMPCommandProc proc;
+    void* user;
+};
+static std::map<std::string, SPluginCommand> s_commands;
+
+static void RunPluginCommand(const char* name, const char* params)
+{
+    auto it = s_commands.find(name);
+    if (it == s_commands.end())
+        return;
+    // it may remove itself
+    SPluginCommand command = it->second;
+    command.proc(command.user, name, params);
+}
+
+class CPluginConsole final : public IConsole
+{
+public:
+    void Print(const char* text) override
+    {
+        CConsole::Print("%s", text);
+    }
+
+    bool AddCommand(const char* name, const char* description, ReSAMPCommandProc proc, void* user) override
+    {
+        if (!name || !*name || !proc || CConsole::HasCommand(name))
+            return false;
+        s_commands[name] = {proc, user};
+        CConsole::AddNamedCommand(name, description, RunPluginCommand);
+        return true;
+    }
+
+    bool RemoveCommand(const char* name) override
+    {
+        return name && s_commands.erase(name) && CConsole::RemoveCommand(name);
+    }
+};
+
+class CPluginFiles final : public IFiles
+{
+public:
+    bool ResolvePath(const char* path, char* buffer, uint32_t size) override
+    {
+        const char* resolved = ResolveGamePath(path, buffer, size);
+        if (resolved == buffer)
+            return true;
+        return SDL_strlcpy(buffer, resolved, size) < size;
+    }
+
+    eReSAMPPath GetPathType(const char* path) override
+    {
+        switch (::GetPathType(path))
+        {
+            case PATH_FILE:
+                return RESAMP_PATH_FILE;
+            case PATH_DIRECTORY:
+                return RESAMP_PATH_DIRECTORY;
+            default:
+                return RESAMP_PATH_NONE;
+        }
+    }
+
+    bool MakeDirectory(const char* path) override
+    {
+        return ::MakeDirectory(path);
+    }
+
+    void* OpenDirectory(const char* path) override
+    {
+        return ::OpenDirectory(path);
+    }
+
+    bool ReadDirectory(void* directory, char* name, uint32_t size, bool* isDirectory) override
+    {
+        DirectoryEntry entry;
+        if (!::ReadDirectory((Directory*)directory, &entry))
+            return false;
+        SDL_strlcpy(name, entry.name, size);
+        if (isDirectory)
+            *isDirectory = entry.isDirectory;
+        return true;
+    }
+
+    void CloseDirectory(void* directory) override
+    {
+        ::CloseDirectory((Directory*)directory);
+    }
+
+    const char* GetUserFolder(eReSAMPFolder folder) override
+    {
+        static const SDL_Folder folders[] = {SDL_FOLDER_HOME, SDL_FOLDER_DESKTOP, SDL_FOLDER_DOCUMENTS, SDL_FOLDER_MUSIC, SDL_FOLDER_PICTURES, SDL_FOLDER_VIDEOS};
+        if (folder < 0 || folder >= (int32)SDL_arraysize(folders))
+            return NULL;
+        return SDL_GetUserFolder(folders[folder]);
+    }
+};
+
+class CPluginText final : public IText
+{
+public:
+    uint32_t ToUtf8(const char* text, char* buffer, uint32_t size) override
+    {
+        return (uint32_t)ServerToUtf8(text, buffer, size);
+    }
+
+    uint32_t FromUtf8(const char* text, char* buffer, uint32_t size) override
+    {
+        return (uint32_t)Utf8ToServer(text, buffer, size);
+    }
+
+    const char* GetGameText(const char* key) override
+    {
+        return TheText.Get(key);
+    }
+
+    void SetGameText(const char* key, const char* text) override
+    {
+        CCustomScripts::AddText(key, text);
+    }
+};
+
+class CPluginAudio final : public IAudio
+{
+public:
+    int32_t Load(const char* path, bool is3d) override
+    {
+        return ScriptAudioStreamLoad(path, is3d);
+    }
+
+    int32_t LoadMemory(const void* data, uint32_t size, bool is3d) override
+    {
+        return ScriptAudioStreamLoadMemory(data, size, is3d);
+    }
+
+    void Release(int32_t stream) override
+    {
+        ScriptAudioStreamRelease(stream);
+    }
+
+    bool Exists(int32_t stream) override
+    {
+        return ScriptAudioStreamExists(stream);
+    }
+
+    void SetAction(int32_t stream, int32_t action) override
+    {
+        ScriptAudioStreamAction(stream, action);
+    }
+
+    int32_t GetState(int32_t stream) override
+    {
+        return ScriptAudioStreamGetState(stream);
+    }
+
+    int32_t GetLength(int32_t stream) override
+    {
+        return ScriptAudioStreamGetLength(stream);
+    }
+
+    float GetVolume(int32_t stream) override
+    {
+        return ScriptAudioStreamGetVolume(stream);
+    }
+
+    void SetVolume(int32_t stream, float volume) override
+    {
+        ScriptAudioStreamSetVolume(stream, volume);
+    }
+
+    void SetLooped(int32_t stream, bool looped) override
+    {
+        ScriptAudioStreamSetLooped(stream, looped);
+    }
+
+    void SetPosition(int32_t stream, const float* position) override
+    {
+        ScriptAudioStreamLink(stream, NULL);
+        ScriptAudioStreamSetPosition(stream, CVector(position[0], position[1], position[2]));
+    }
+
+    void SetEntity(int32_t stream, eReSAMPEntity type, int32_t handle) override
+    {
+        ScriptAudioStreamLink(stream, PluginApiGetEntity(type, handle));
+    }
+};
+
+class CPluginSamp final : public ISamp
+{
+public:
+    bool AddChatCommand(const char* name, void* owner, ReSAMPCommandProc proc) override
+    {
+        return SampFuncsAddChatCommand(name, owner, proc);
+    }
+
+    bool RemoveChatCommand(const char* name, void* owner) override
+    {
+        return SampFuncsRemoveChatCommand(name, owner);
+    }
+
+    void RemoveChatCommands(void* owner) override
+    {
+        SampFuncsRemoveChatCommands(owner);
+    }
+
+    bool ReadBitStream(uint32_t bitStream, void* data, uint32_t size) override
+    {
+        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
+        return pBitStream && pBitStream->Read((char*)data, (int)size);
+    }
+
+    bool WriteBitStream(uint32_t bitStream, const void* data, uint32_t size) override
+    {
+        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
+        if (pBitStream)
+            pBitStream->Write((const char*)data, (int)size);
+        return pBitStream != NULL;
+    }
+
+    bool ResetBitStream(uint32_t bitStream) override
+    {
+        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
+        if (pBitStream)
+            pBitStream->ResetReadPointer();
+        return pBitStream != NULL;
+    }
+
+    void* GetBitStreamData(uint32_t bitStream) override
+    {
+        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
+        return pBitStream ? pBitStream->GetData() : NULL;
+    }
+};
+
+class CPluginReSAMP final : public IReSAMP
+{
+public:
+    uint32_t GetApiVersion() override
+    {
+        return RESAMP_API_VERSION;
+    }
+
+    const char* GetGameDirectory() override
+    {
+        if (!m_directory[0] && !GetWorkingDirectory(m_directory, sizeof(m_directory)))
+            strcpy(m_directory, ".");
+        return m_directory;
+    }
+
+    bool IsPaused() override
+    {
+        return FrontEndMenuManager.m_field5c || TIMER_PAUSED;
+    }
+
+    bool IsMenuOpen() override
+    {
+        return FrontEndMenuManager.m_field5c;
+    }
+
+    float GetTimeStep() override
+    {
+        return CTimer::ms_fTimeStep;
+    }
+
+    IConsole* GetConsole() override
+    {
+        return &m_console;
+    }
+
+    IScripts* GetScripts() override
+    {
+        return &m_scripts;
+    }
+
+    IScriptMemory* GetScriptMemory() override
+    {
+        return &m_scriptMemory;
+    }
+
+    IFiles* GetFiles() override
+    {
+        return &m_files;
+    }
+
+    IText* GetText() override
+    {
+        return &m_text;
+    }
+
+    IEntities* GetEntities() override
+    {
+        return PluginApiGetEntities();
+    }
+
+    IWorld* GetWorld() override
+    {
+        return PluginApiGetWorld();
+    }
+
+    IAudio* GetAudio() override
+    {
+        return &m_audio;
+    }
+
+    IInput* GetInput() override
+    {
+        return PluginApiGetInput();
+    }
+
+    IRender* GetRender() override
+    {
+        return PluginApiGetRender();
+    }
+
+    ISamp* GetSamp() override
+    {
+        return &m_samp;
+    }
+
+private:
+    char m_directory[GAME_MAX_PATH] = {};
+    CPluginConsole m_console;
+    CPluginScripts m_scripts;
+    CPluginScriptMemory m_scriptMemory;
+    CPluginFiles m_files;
+    CPluginText m_text;
+    CPluginAudio m_audio;
+    CPluginSamp m_samp;
+};
+
+IReSAMP* GetPluginApi()
+{
+    static CPluginReSAMP s_api;
+    return &s_api;
+}
+
+// the texts and rectangles the plugins' commands made: CTheScripts::Process clears them after the plugins' frame, so
+// they go back after that
+static std::vector<intro_text_line> s_introTexts;
+static std::vector<intro_script_rectangle> s_introRectangles;
+static uint16 s_nNumTexts;
+static uint16 s_nNumRectangles;
+
+void PluginApiBeginFrame()
+{
+    s_bScriptsStarted = true;
+    s_nNumTexts = CTheScripts::NumberOfIntroTextLinesThisFrame;
+    s_nNumRectangles = CTheScripts::NumberOfIntroRectanglesThisFrame;
+}
+
+void PluginApiEndFrame()
+{
+    s_introTexts.assign(CTheScripts::IntroTextLines + s_nNumTexts, CTheScripts::IntroTextLines + CTheScripts::NumberOfIntroTextLinesThisFrame);
+    s_introRectangles.assign(CTheScripts::IntroRectangles + s_nNumRectangles, CTheScripts::IntroRectangles + CTheScripts::NumberOfIntroRectanglesThisFrame);
+    CTheScripts::NumberOfIntroTextLinesThisFrame = s_nNumTexts;
+    CTheScripts::NumberOfIntroRectanglesThisFrame = s_nNumRectangles;
+}
+
+void PluginApiSubmitDraws()
+{
+    for (const intro_text_line& text : s_introTexts)
+        if (CTheScripts::NumberOfIntroTextLinesThisFrame < NUM_INTRO_TEXT_LINES)
+            CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame++] = text;
+    for (const intro_script_rectangle& rectangle : s_introRectangles)
+        if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+            CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame++] = rectangle;
+    s_introTexts.clear();
+    s_introRectangles.clear();
+}
+
+static PluginNetProc s_pNetProc;
+
+static bool OnRakHook(int type, tRakHookData* pData, uint32 handle)
+{
+    ReSAMPNetMessage message = {};
+    message.type = (eReSAMPNet)type;
+    message.id = pData->id;
+    message.bitStream = handle;
+    message.priority = pData->priority;
+    message.reliability = pData->reliability;
+    message.orderingChannel = pData->orderingChannel;
+    message.shiftTimestamp = pData->bShiftTimestamp;
+    return s_pNetProc(message);
+}
+
+void PluginApiSetNetHandler(PluginNetProc proc)
+{
+    s_pNetProc = proc;
+    SampFuncsSetPluginRakHook(proc ? OnRakHook : NULL);
+}
+
+void PluginApiInitialise()
+{
+    // moonloader's lua takes low addresses, the scripts' are kept free before it's loaded
+    ScriptMemoryReserve();
+}

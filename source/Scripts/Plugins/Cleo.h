@@ -61,12 +61,12 @@ void SampFuncsInit();
 void SampFuncsShutdown();
 // whether a sampfuncs command takes any number of arguments to a terminator
 bool SampFuncsIsVariadic(int32 command);
-// moonloader's chat commands go in sampfuncs' list, name and params in the server's charset
+// the plugins' chat commands go in sampfuncs' list, name and params in the server's charset
 typedef void (*SampFuncsChatCommandProc)(void* pOwner, const char* pName, const char* pParams);
 bool SampFuncsAddChatCommand(const char* pName, void* pOwner, SampFuncsChatCommandProc pProc);
 bool SampFuncsRemoveChatCommand(const char* pName, void* pOwner);
 void SampFuncsRemoveChatCommands(void* pOwner);
-// moonloader's raknet events, before the cleo scripts' hooks: the bitstream's a sampfuncs handle while it runs. False
+// the plugins' raknet events, before the cleo scripts' hooks: the bitstream's a sampfuncs handle while it runs. False
 // drops it
 struct tRakHookData;
 namespace RakNet
@@ -74,5 +74,5 @@ namespace RakNet
 class BitStream;
 }
 typedef bool (*SampFuncsRakHookProc)(int type, tRakHookData* pData, uint32 bitStreamHandle);
-void SampFuncsSetMoonRakHook(SampFuncsRakHookProc pProc);
+void SampFuncsSetPluginRakHook(SampFuncsRakHookProc pProc);
 RakNet::BitStream* SampFuncsGetBitStream(uint32 handle);

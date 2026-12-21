@@ -196,25 +196,10 @@ add_executable(gta_sa WIN32
 	ModLoader/ModStreaming.cpp
 	ModLoader/ModLoaderIni.cpp
 	ModLoader/ModLoaderMenu.cpp
-	Scripts/MoonLoader/LuaAudio.cpp
-	Scripts/MoonLoader/LuaCore.cpp
-	Scripts/MoonLoader/LuaDownload.cpp
-	Scripts/MoonLoader/LuaGame.cpp
-	Scripts/MoonLoader/LuaIni.cpp
-	Scripts/MoonLoader/LuaInput.cpp
-	Scripts/MoonLoader/LuaJson.cpp
-	Scripts/MoonLoader/LuaLibs.cpp
-	Scripts/MoonLoader/LuaMemory.cpp
-	Scripts/MoonLoader/LuaOpcodes.cpp
-	Scripts/MoonLoader/LuaSamp.cpp
-	Scripts/MoonLoader/LuaScript.cpp
-	Scripts/MoonLoader/LuaSprite.cpp
-	Scripts/MoonLoader/MoonLoader.cpp
-	Scripts/MoonLoader/libraries/iconv/iconv.cpp
-	Scripts/MoonLoader/libraries/mimgui/backend.cpp
-	Scripts/MoonLoader/libraries/moonimgui/backend.cpp
-	Scripts/MoonLoader/libraries/moonmonet/moonmonet.cpp
-	Scripts/MoonLoader/libraries/ssl/https.cpp
+	Plugins/PluginApi.cpp
+	Plugins/PluginManager.cpp
+	Plugins/PluginScreen.cpp
+	Plugins/PluginWorld.cpp
 	Interiors/FurnitureManager.cpp
 	Interiors/Interior.cpp
 	Interiors/InteriorBedroom.cpp
@@ -436,11 +421,11 @@ target_precompile_headers(gta_sa PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${GTA_SRC_DIR
 
 target_include_directories(gta_sa PRIVATE
 	${GTA_SRC_DIR}
+	${CMAKE_SOURCE_DIR}/include
 	${THIRDPARTY_DIR}
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
-add_subdirectory(Scripts/MoonLoader/libraries)
-target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui luajit moonloader_libraries)
+target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui)
 
 # dlls librw loads at runtime (amd fsr's), next to the exe
 get_target_property(librw_runtime_files librw LIBRW_RUNTIME_FILES)
@@ -465,7 +450,4 @@ else()
 	find_package(Threads REQUIRED)
 	target_compile_definitions(gta_sa PRIVATE HAVE_FONTCONFIG)
 	target_link_libraries(gta_sa PRIVATE Fontconfig::Fontconfig Threads::Threads ${CMAKE_DL_LIBS})
-	# mimgui's ffi looks its functions up in the exe, only they are exported: the rest could take the place of the
-	# system libraries' own
-	target_link_options(gta_sa PRIVATE "-Wl,--export-dynamic-symbol=ig[A-Z]*" "-Wl,--export-dynamic-symbol=Im[A-Z]*")
 endif()

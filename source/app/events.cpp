@@ -10,7 +10,7 @@
 #include "../GUI/ImGuiMenu.h"
 #include "../GUI/console.h"
 #include "../GUI/gui.h"
-#include "../Scripts/MoonLoader/MoonLoader.h"
+#include "../Plugins/PluginManager.h"
 #include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
@@ -45,10 +45,10 @@ static bool GuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
     return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
 }
 
-// moonloader's scripts see it first, what they consume for the game reaches neither the gui nor the game
+// the plugins see it first, what they keep reaches neither the gui nor the game
 static bool SendGuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
-    if (CMoonLoader::WindowMessage(message, wParam, lParam))
+    if (CPluginManager::WindowMessage(message, wParam, lParam))
         return true;
     return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
 }
@@ -309,7 +309,7 @@ static void HandleText(const SDL_TextInputEvent& text)
         char utf8[UTF8_MAX_CHAR + 1] = {};
         char ansi[8] = {};
         *SDL_UCS4ToUTF8(codepoint, utf8) = '\0';
-        if (Utf8ToServer(utf8, ansi, sizeof(ansi)) == 1 && CMoonLoader::WindowMessage(WM_CHAR, (unsigned char)ansi[0], 1))
+        if (Utf8ToServer(utf8, ansi, sizeof(ansi)) == 1 && CPluginManager::WindowMessage(WM_CHAR, (unsigned char)ansi[0], 1))
             continue;
 
         if (codepoint >= 0x10000)
@@ -361,7 +361,7 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
     }
 
     LPARAM point = PointParam(button.x, button.y);
-    if (message && CMoonLoader::WindowMessage(message, MouseMessageFlags() | extra, point))
+    if (message && CPluginManager::WindowMessage(message, MouseMessageFlags() | extra, point))
     {
         if (!button.down)
             gMouseButtonsHeldOver &= ~SDL_BUTTON_MASK(button.button);
@@ -435,7 +435,7 @@ static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
     SDL_GetGlobalMouseState(&x, &cursorY);
     WPARAM wParam = MAKEWPARAM(MouseMessageFlags(), delta);
     LPARAM point = PointParam(x, cursorY);
-    if (CMoonLoader::WindowMessage(WM_MOUSEWHEEL, wParam, point))
+    if (CPluginManager::WindowMessage(WM_MOUSEWHEEL, wParam, point))
         return;
 
     gMouseWheel += y * WHEEL_DELTA;

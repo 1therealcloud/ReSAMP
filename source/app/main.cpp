@@ -23,7 +23,7 @@
 #include "../GUI/console.h"
 #include "../GUI/screenshot.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Scripts/MoonLoader/MoonLoader.h"
+#include "../Plugins/PluginManager.h"
 #include "../Network/netgame.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/PostEffects.h"
@@ -643,7 +643,7 @@ static int GameMain(void* instance)
     RsMouseSetPos(&pos);
 
     GammaTable.init();
-    CMoonLoader::Initialise();
+    CPluginManager::Initialise();
 
     // boot goes straight from engine init to the world, no frontend or restart
     while (!RsGlobal.quit)
@@ -697,7 +697,7 @@ static int GameMain(void* instance)
                     FrontEndMenuManager.m_field33 = false;
                     FrontEndMenuManager.m_field5c = false;
                     FrontEndMenuManager.DoSettingsBeforeStartingAGame();
-                    CMoonLoader::StartGame();
+                    CPluginManager::NewGame();
 
                     CTimer::Stop();
 
@@ -775,7 +775,7 @@ static int GameMain(void* instance)
 
     FrontEndMenuManager.UnloadTextures();
 
-    CMoonLoader::Shutdown();
+    CPluginManager::Shutdown();
 
     if (gGameState == GS_PLAYING_GAME)
     {

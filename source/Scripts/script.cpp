@@ -67,7 +67,7 @@
 #include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
 #include "CustomScript.h"
-#include "MoonLoader/MoonLoader.h"
+#include "../Plugins/PluginManager.h"
 #include "Plugins/Cleo.h"
 #include "ScriptConsole.h"
 #include "commands.h"
@@ -3335,7 +3335,7 @@ void CTheScripts::Process()
         if (UseTextCommands == 1)
             UseTextCommands = 0;
     }
-    CMoonLoader::SubmitDraws();
+    CPluginManager::SubmitDraws();
 
     bool bBreakOutDueToSingleStep = FALSE;
 

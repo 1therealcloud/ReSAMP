@@ -812,7 +812,7 @@ struct tChatCommand
     CRunningScript* pScript;
     int32 label;
     std::string description;
-    // a moonloader script's instead
+    // a plugin's instead
     void* pOwner;
     SampFuncsChatCommandProc pProc;
 };
@@ -3925,11 +3925,11 @@ struct tHookFrame
 
 static std::vector<tHookFrame> s_HookFrames;
 
-static SampFuncsRakHookProc s_pMoonRakHook;
+static SampFuncsRakHookProc s_pPluginRakHook;
 
-void SampFuncsSetMoonRakHook(SampFuncsRakHookProc pProc)
+void SampFuncsSetPluginRakHook(SampFuncsRakHookProc pProc)
 {
-    s_pMoonRakHook = pProc;
+    s_pPluginRakHook = pProc;
 }
 
 RakNet::BitStream* SampFuncsGetBitStream(uint32 handle)
@@ -3945,12 +3945,12 @@ static bool OnRakHook(int type, tRakHookData* pData)
         if (it.second.abHooks[type])
             hooks.push_back({it.first, it.second.aHookLabels[type]});
     }
-    if (hooks.empty() && !s_pMoonRakHook)
+    if (hooks.empty() && !s_pPluginRakHook)
         return true;
     uint32 handle = NewBitStreamHandle(pData->pBitStream, false);
     s_HookFrames.push_back({pData, handle});
-    // moonloader's scripts first
-    bool bResult = !s_pMoonRakHook || s_pMoonRakHook(type, pData, handle);
+    // the plugins first
+    bool bResult = !s_pPluginRakHook || s_pPluginRakHook(type, pData, handle);
     for (auto& hook : hooks)
     {
         if (!bResult)
