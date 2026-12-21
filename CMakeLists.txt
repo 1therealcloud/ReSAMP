@@ -40,3 +40,10 @@ set(GTA_SRC_DIR ${CMAKE_SOURCE_DIR}/source)
 
 add_subdirectory(third-party)
 add_subdirectory(source)
+
+# luajit, so moonloader, is x64 only
+if(TARGET luajit)
+	add_subdirectory(plugins/moonloader)
+	# built and put next to the game with it
+	add_dependencies(gta_sa moonloader)
+endif()

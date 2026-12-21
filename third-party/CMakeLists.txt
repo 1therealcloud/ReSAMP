@@ -97,7 +97,9 @@ set(RAKNET_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(RakNet EXCLUDE_FROM_ALL)
 
 # luajit, moonloader's lua scripts
-include(luajit.cmake)
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+	include(luajit.cmake)
+endif()
 
 # tracy profiler, connect with the tracy gui; off: its zones compile to nothing
 option(GTA_TRACY "build with the tracy profiler client" OFF)

@@ -1,21 +1,24 @@
 // the memory natives: the scripts' memory as cleo maps it (its globals, allocations, the entities' stand-in
 // pointers). The game's own memory isn't there
-#include "../../platform/platform.h"
-#include "../ScriptMemory.h"
-#include "../script.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
 #include "MoonLoader.h"
 
-#include <string.h>
-
-#include <string>
 #include <type_traits>
 #include <unordered_set>
 
+#include <algorithm>
+#include <string.h>
+#include <string>
+
 static int32* GlobalVariable(lua_State* L)
 {
-    return (int32*)&CTheScripts::ScriptSpace[(luaL_checkinteger(L, 1) & 0xffff) * 4];
+    static int32 s_past;
+    int32* pVariable = g_resamp->GetScripts()->GetGlobal((uint32)(luaL_checkinteger(L, 1) & 0xffff));
+    if (pVariable)
+        return pVariable;
+    s_past = 0;
+    return &s_past;
 }
 
 static int getGameGlobal(lua_State* L)
@@ -44,7 +47,7 @@ static int setGameGlobalFloat(lua_State* L)
 
 static int getGameGlobalPtr(lua_State* L)
 {
-    lua_pushnumber(L, ScriptMemoryAddressOf(GlobalVariable(L)));
+    lua_pushnumber(L, g_resamp->GetScriptMemory()->GetAddress(GlobalVariable(L)));
     return 1;
 }
 
@@ -57,21 +60,26 @@ static uint32 StructAddress(lua_State* L)
 static int getStructElement(lua_State* L)
 {
     int32 size = (int32)luaL_checkinteger(L, 3);
-    lua_pushinteger(L, size > 0 ? (int32)ScriptMemoryRead(StructAddress(L), SDL_min(size, 4)) : 0);
+    lua_pushinteger(L, size > 0 ? (int32)g_resamp->GetScriptMemory()->Read(StructAddress(L), std::min(size, 4)) : 0);
     return 1;
 }
 
 static int setStructElement(lua_State* L)
 {
     int32 size = (int32)luaL_checkinteger(L, 3);
-    if (size > 0)
-        ScriptMemoryWrite(StructAddress(L), size, (uint32)(int64)luaL_checknumber(L, 4));
+    uint32 value = (uint32)(int64)luaL_checknumber(L, 4);
+    if (size > 0 && size <= 4)
+        g_resamp->GetScriptMemory()->Write(StructAddress(L), size, value);
+    // past 4 bytes the low one fills them, as cleo's write_memory
+    else if (size > 4)
+        if (void* p = g_resamp->GetScriptMemory()->GetPointer(StructAddress(L), size, true))
+            memset(p, (uint8)value, size);
     return 0;
 }
 
 static int getStructFloatElement(lua_State* L)
 {
-    uint32 value = ScriptMemoryRead(StructAddress(L), 4);
+    uint32 value = g_resamp->GetScriptMemory()->Read(StructAddress(L), 4);
     float result;
     memcpy(&result, &value, 4);
     lua_pushnumber(L, result);
@@ -83,7 +91,7 @@ static int setStructFloatElement(lua_State* L)
     float value = (float)luaL_checknumber(L, 3);
     uint32 bits;
     memcpy(&bits, &value, 4);
-    ScriptMemoryWrite(StructAddress(L), 4, bits);
+    g_resamp->GetScriptMemory()->Write(StructAddress(L), 4, bits);
     return 0;
 }
 
@@ -103,13 +111,19 @@ static int NotSupported(lua_State* L)
 // the scripts' memory at their addresses, past them a host pointer (ffi's, strptr's)
 static uint8* PointerAt(uint64 address, size_t size, bool bWrite, size_t* pAvailable)
 {
-    if (ScriptMemoryIsHostPointer(address))
+    IScriptMemory* pMemory = g_resamp->GetScriptMemory();
+    if (pMemory->IsHostPointer(address))
     {
         if (pAvailable)
             *pAvailable = SIZE_MAX;
         return (uint8*)(uintptr_t)address;
     }
-    return ScriptMemoryGet((uint32)address, size, pAvailable, bWrite);
+    // past 4 gb there are no blocks
+    if (size > UINT32_MAX)
+        return nullptr;
+    if (pAvailable)
+        *pAvailable = pMemory->GetSize((uint32)address);
+    return (uint8*)pMemory->GetPointer((uint32)address, (uint32)size, bWrite);
 }
 
 static uint64 CheckAddress(lua_State* L, int index)
@@ -268,7 +282,7 @@ static int memoryHex2Bin(lua_State* L)
             lua_pushnil(L);
         return 1;
     }
-    size_t size = SDL_min(bytes.size(), (size_t)luaL_checkinteger(L, 3));
+    size_t size = std::min(bytes.size(), (size_t)luaL_checkinteger(L, 3));
     uint8* p = bValid && size ? MemoryPointer(L, 2, size, true) : nullptr;
     if (p)
         memcpy(p, bytes.data(), size);
@@ -362,5 +376,4 @@ void RegisterMemoryNatives(lua_State* L)
         lua_pushcclosure(L, NotSupported, 1);
         lua_setglobal(L, name);
     }
-
 }

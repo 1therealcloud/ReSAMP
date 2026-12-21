@@ -1,16 +1,15 @@
 #include "MoonLoader.h"
 
-#include "../../Core/Timer.h"
-#include "../../FrontEnd/Frontend.h"
-#include "../../GUI/console.h"
-#include "../../app/app.h"
-#include "../../platform/platform.h"
-#include "../ScriptMemory.h"
-#include "../script.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
 
+#ifdef _WIN32
+// curl.h skips winsock2 under the project's _WINSOCKAPI_
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#endif
 #include <chrono>
+#include <curl/curl.h>
 
 #include <algorithm>
 #include <memory>
@@ -20,6 +19,26 @@
 #include <string>
 #include <time.h>
 #include <vector>
+
+#define MAX_RESOLVED_PATH 1024
+
+IReSAMP* g_resamp;
+
+uint64_t ClockNanoseconds()
+{
+    return (uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+uint32_t TickCount()
+{
+    return (uint32_t)(ClockNanoseconds() / 1000000);
+}
+
+FILE* GameFOpen(const char* path, const char* mode)
+{
+    char resolved[MAX_RESOLVED_PATH];
+    return fopen(g_resamp->GetFiles()->ResolvePath(path, resolved, sizeof(resolved)) ? resolved : path, mode);
+}
 
 static const char* const EVENT_NAMES[] = {
     "main",
@@ -84,10 +103,7 @@ static void InitDirectories()
 {
     if (!ms_gameDirectory.empty())
         return;
-    char buffer[GAME_MAX_PATH];
-    if (!GetWorkingDirectory(buffer, sizeof(buffer)))
-        strcpy(buffer, ".");
-    ms_gameDirectory = buffer;
+    ms_gameDirectory = g_resamp->GetGameDirectory();
     while (ms_gameDirectory.size() > 1 && (ms_gameDirectory.back() == '\\' || ms_gameDirectory.back() == '/'))
         ms_gameDirectory.pop_back();
     ms_directory = ms_gameDirectory + PATH_SEPARATOR_STRING "moonloader";
@@ -107,10 +123,10 @@ void CMoonLoader::Log(eMoonLogType type, CLuaScript* pScript, const char* format
     // the debug lines are the log's only
     if (type != MOON_LOG_DEBUG)
     {
+        std::string line = std::string("[ml] (") + tag + ") ";
         if (name)
-            CConsole::Print("[ml] (%s) %s: %s", tag, name, message);
-        else
-            CConsole::Print("[ml] (%s) %s", tag, message);
+            line += std::string(name) + ": ";
+        g_resamp->GetConsole()->Print((line + message).c_str());
     }
 
     if (!ms_logFile)
@@ -145,7 +161,7 @@ const char* CMoonLoader::GetGameDirectory()
 
 bool CMoonLoader::IsGamePaused()
 {
-    return FrontEndMenuManager.m_field5c || TIMER_PAUSED;
+    return g_resamp->IsPaused();
 }
 
 uint32_t CMoonLoader::GetClock(bool bRealTime)
@@ -253,7 +269,7 @@ bool CMoonLoader::FindScriptFile(const char* name, std::string& path)
         for (const char* ext : {"", ".lua", ".luac"})
         {
             path = base + ext;
-            if (GetPathType(path.c_str()) == PATH_FILE)
+            if (g_resamp->GetFiles()->GetPathType(path.c_str()) == RESAMP_PATH_FILE)
                 return true;
         }
     }
@@ -270,18 +286,20 @@ CLuaScript* CMoonLoader::LoadScript(const char* name)
 static void LoadAllScripts()
 {
     std::vector<std::string> names;
-    if (Directory* directory = OpenDirectory(ms_directory.c_str()))
+    IFiles* files = g_resamp->GetFiles();
+    if (void* directory = files->OpenDirectory(ms_directory.c_str()))
     {
-        DirectoryEntry entry;
-        while (ReadDirectory(directory, &entry))
+        char entry[GAME_MAX_PATH];
+        bool bDirectory = false;
+        while (files->ReadDirectory(directory, entry, sizeof(entry), &bDirectory))
         {
-            if (entry.isDirectory)
+            if (bDirectory)
                 continue;
-            const char* ext = strrchr(entry.name, '.');
+            const char* ext = strrchr(entry, '.');
             if (ext && (strcmp(ext, ".lua") == 0 || strcmp(ext, ".luac") == 0))
-                names.push_back(entry.name);
+                names.push_back(entry);
         }
-        CloseDirectory(directory);
+        files->CloseDirectory(directory);
     }
     std::sort(names.begin(), names.end());
     for (const std::string& name : names)
@@ -327,10 +345,9 @@ void CMoonLoader::Initialise()
     if (ms_bInitialised)
         return;
     ms_bInitialised = true;
-    ScriptMemoryReserve();
     InitDirectories();
-    InitSampNatives();
-    MakeDirectory(ms_directory.c_str());
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+    g_resamp->GetFiles()->MakeDirectory(ms_directory.c_str());
     std::string logPath = ms_directory + PATH_SEPARATOR_STRING "moonloader.log";
     ms_logFile = fopen(logPath.c_str(), "w");
     CMoonLoader::Log(MOON_LOG_SYSTEM, nullptr, "Session started.");
@@ -338,16 +355,10 @@ void CMoonLoader::Initialise()
     ms_lastTick = TickCount();
     ms_realClock = 1;
     ms_gameClock = 1;
-
 }
-
-// the scripts' texts and rectangles: CTheScripts::Process clears them after us, so they go back after that
-static std::vector<intro_text_line> ms_introTexts;
-static std::vector<intro_script_rectangle> ms_introRectangles;
 
 void CMoonLoader::Process()
 {
-    Initialise();
     if (!ms_bScriptsLoaded)
     {
         ms_bScriptsLoaded = true;
@@ -358,14 +369,8 @@ void CMoonLoader::Process()
     InputProcess();
     ProcessDownloads();
 
-    uint16 numTexts = CTheScripts::NumberOfIntroTextLinesThisFrame;
-    uint16 numRectangles = CTheScripts::NumberOfIntroRectanglesThisFrame;
     for (size_t i = 0; i < ms_scripts.size(); i++)
         ms_scripts[i]->Process();
-    ms_introTexts.assign(CTheScripts::IntroTextLines + numTexts, CTheScripts::IntroTextLines + CTheScripts::NumberOfIntroTextLinesThisFrame);
-    ms_introRectangles.assign(CTheScripts::IntroRectangles + numRectangles, CTheScripts::IntroRectangles + CTheScripts::NumberOfIntroRectanglesThisFrame);
-    CTheScripts::NumberOfIntroTextLinesThisFrame = numTexts;
-    CTheScripts::NumberOfIntroRectanglesThisFrame = numRectangles;
 
     // the scripts that ended this frame, each one's reload after
     for (size_t i = 0; i < ms_scripts.size();)
@@ -394,18 +399,6 @@ void CMoonLoader::Process()
     }
 
     InputEndFrame();
-}
-
-void CMoonLoader::SubmitDraws()
-{
-    for (const intro_text_line& text : ms_introTexts)
-        if (CTheScripts::NumberOfIntroTextLinesThisFrame < NUM_INTRO_TEXT_LINES)
-            CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame++] = text;
-    for (const intro_script_rectangle& rectangle : ms_introRectangles)
-        if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
-            CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame++] = rectangle;
-    ms_introTexts.clear();
-    ms_introRectangles.clear();
 }
 
 void CMoonLoader::StartGame()
@@ -447,7 +440,6 @@ void CMoonLoader::Shutdown()
     DispatchEvent("onQuitGame", nullptr, nullptr);
     while (!ms_scripts.empty())
         UnloadScript(ms_scripts.size() - 1, true);
-    ShutdownSampNatives();
     ShutdownDownloads();
     Log(MOON_LOG_SYSTEM, nullptr, "Session terminated.");
     if (ms_logFile)
@@ -457,3 +449,51 @@ void CMoonLoader::Shutdown()
     ms_bGameStarted = false;
     ms_bScriptsLoaded = false;
 }
+
+class CMoonPlugin final : public IPlugin
+{
+public:
+    const char* GetName() override
+    {
+        return "MoonLoader 0.26.5";
+    }
+
+    bool OnLoad(IReSAMP* resamp) override
+    {
+        g_resamp = resamp;
+        CMoonLoader::Initialise();
+        return true;
+    }
+
+    void OnNewGame() override
+    {
+        CMoonLoader::StartGame();
+    }
+
+    void OnFrame() override
+    {
+        CMoonLoader::Process();
+    }
+
+    void OnPresent() override
+    {
+        CMoonLoader::Present();
+    }
+
+    bool OnMessage(uint32_t message, uintptr_t wparam, intptr_t lparam) override
+    {
+        return CMoonLoader::WindowMessage(message, wparam, lparam);
+    }
+
+    bool OnNetMessage(const ReSAMPNetMessage& message) override
+    {
+        return CMoonLoader::NetMessage(message);
+    }
+
+    void OnShutdown() override
+    {
+        CMoonLoader::Shutdown();
+    }
+};
+
+RESAMP_PLUGIN(CMoonPlugin)

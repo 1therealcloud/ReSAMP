@@ -1,10 +1,11 @@
-// moonloader: blast.hk's lua script loader built into the game
+// moonloader: blast.hk's lua script loader as a plugin
 #pragma once
 
 #include <stdint.h>
 
 #include <string>
 
+struct ReSAMPNetMessage;
 struct lua_State;
 class CLuaScript;
 
@@ -36,8 +37,6 @@ public:
     static void Initialise();
     // in CGame::Process after the pads, before the world
     static void Process();
-    // in CTheScripts::Process once it cleared the texts and rectangles: the scripts' go back
-    static void SubmitDraws();
     // DoSettingsBeforeStartingAGame: a restart reloads the scripts, then onStartNewGame
     static void StartGame();
     // the game quits: onExitScript and onQuitGame, then every state closes
@@ -46,6 +45,8 @@ public:
     static bool WindowMessage(uint32_t message, uintptr_t wparam, intptr_t lparam);
     // the frame's end after sa-mp's drawing, where d3d9's Present was hooked: onD3DPresent
     static void Present();
+    // onSendRpc and the rest, false drops the message
+    static bool NetMessage(const ReSAMPNetMessage& message);
 
     static void Log(eMoonLogType type, CLuaScript* pScript, const char* format, ...);
 

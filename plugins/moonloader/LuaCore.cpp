@@ -1,6 +1,4 @@
 // moonloader's own natives: the directives, print, the scripts, the threads, the events, import, the files
-#include "../../FrontEnd/Frontend.h"
-#include "../../platform/platform.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
 #include "MoonLoader.h"
@@ -742,7 +740,7 @@ static int isGamePaused(lua_State* L)
 
 static int isPauseMenuActive(lua_State* L)
 {
-    lua_pushboolean(L, FrontEndMenuManager.m_field5c);
+    lua_pushboolean(L, g_resamp->IsMenuOpen());
     return 1;
 }
 
@@ -806,13 +804,13 @@ static int getGameDirectory(lua_State* L)
 
 static int doesFileExist(lua_State* L)
 {
-    lua_pushboolean(L, GetPathType(luaL_checkstring(L, 1)) == PATH_FILE);
+    lua_pushboolean(L, g_resamp->GetFiles()->GetPathType(luaL_checkstring(L, 1)) == RESAMP_PATH_FILE);
     return 1;
 }
 
 static int doesDirectoryExist(lua_State* L)
 {
-    lua_pushboolean(L, GetPathType(luaL_checkstring(L, 1)) == PATH_DIRECTORY);
+    lua_pushboolean(L, g_resamp->GetFiles()->GetPathType(luaL_checkstring(L, 1)) == RESAMP_PATH_DIRECTORY);
     return 1;
 }
 
@@ -825,16 +823,16 @@ static int createDirectory(lua_State* L)
         if (i < path.size() && path[i] != '\\' && path[i] != '/')
             continue;
         std::string part = path.substr(0, i);
-        if (GetPathType(part.c_str()) == PATH_NONE)
-            MakeDirectory(part.c_str());
+        if (g_resamp->GetFiles()->GetPathType(part.c_str()) == RESAMP_PATH_NONE)
+            g_resamp->GetFiles()->MakeDirectory(part.c_str());
     }
-    lua_pushboolean(L, GetPathType(path.c_str()) == PATH_DIRECTORY);
+    lua_pushboolean(L, g_resamp->GetFiles()->GetPathType(path.c_str()) == RESAMP_PATH_DIRECTORY);
     return 1;
 }
 
 struct SFileSearch
 {
-    Directory* directory;
+    void* directory;
     char pattern[GAME_MAX_PATH];
 };
 
@@ -865,12 +863,12 @@ static bool MatchMask(const char* mask, const char* name)
 
 static bool NextMatch(SFileSearch* pSearch, std::string& name)
 {
-    DirectoryEntry entry;
-    while (pSearch->directory && ReadDirectory(pSearch->directory, &entry))
+    char entry[GAME_MAX_PATH];
+    while (pSearch->directory && g_resamp->GetFiles()->ReadDirectory(pSearch->directory, entry, sizeof(entry), nullptr))
     {
-        if (MatchMask(pSearch->pattern, entry.name))
+        if (MatchMask(pSearch->pattern, entry))
         {
-            name = entry.name;
+            name = entry;
             return true;
         }
     }
@@ -880,7 +878,7 @@ static bool NextMatch(SFileSearch* pSearch, std::string& name)
 static void CloseSearch(SFileSearch* pSearch)
 {
     if (pSearch->directory)
-        CloseDirectory(pSearch->directory);
+        g_resamp->GetFiles()->CloseDirectory(pSearch->directory);
     pSearch->directory = nullptr;
 }
 
@@ -894,7 +892,7 @@ static int findFirstFile(lua_State* L)
         folder = PATH_SEPARATOR_STRING;
 
     SFileSearch* pSearch = (SFileSearch*)lua_newuserdata(L, sizeof(SFileSearch));
-    pSearch->directory = OpenDirectory(folder.c_str());
+    pSearch->directory = g_resamp->GetFiles()->OpenDirectory(folder.c_str());
     snprintf(pSearch->pattern, sizeof(pSearch->pattern), "%s", pattern.c_str());
     luaL_getmetatable(L, FILE_SEARCH_META);
     lua_setmetatable(L, -2);

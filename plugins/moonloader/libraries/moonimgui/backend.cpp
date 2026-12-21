@@ -1,12 +1,7 @@
-// moonimgui's renderer on the game's im2d, as mimgui's: textures are rasters, the clip rectangles are cut on the cpu
-#include "../../../../GUI/DXUT/guibase.h"
-#include "../../../../platform/platform.h"
-#include "../../../../Text/charset.h"
+// moonimgui's renderer on the game's im2d, as mimgui's: textures are the game's, the clip rectangles are cut on the cpu
+#include "../../MoonPlugin.h"
 #include "moonimgui.h"
 
-#include <SDL3/SDL.h>
-
-#include <string>
 #include <vector>
 
 namespace moonimgui
@@ -14,22 +9,19 @@ namespace moonimgui
 
 struct Backend
 {
-    rw::Raster* pFontRaster;
+    void* pFontTexture;
     uint64_t time;
 };
 
 static const char* GetClipboardText(void*)
 {
-    static std::string text;
-    char* p = SDL_GetClipboardText();
-    text = p ? p : "";
-    SDL_free(p);
-    return text.c_str();
+    const char* text = g_resamp->GetInput()->GetClipboard();
+    return text ? text : "";
 }
 
 static void SetClipboardText(void*, const char* text)
 {
-    SDL_SetClipboardText(text);
+    g_resamp->GetInput()->SetClipboard(text);
 }
 
 Backend* BackendCreate()
@@ -39,16 +31,16 @@ Backend* BackendCreate()
     io.SetClipboardTextFn = SetClipboardText;
     io.ClipboardUserData = nullptr;
     Backend* pBackend = new Backend{};
-    pBackend->time = SDL_GetPerformanceCounter();
+    pBackend->time = ClockNanoseconds();
     return pBackend;
 }
 
 void BackendInvalidateFonts(Backend* pBackend)
 {
-    if (!pBackend->pFontRaster)
+    if (!pBackend->pFontTexture)
         return;
-    pBackend->pFontRaster->destroy();
-    pBackend->pFontRaster = nullptr;
+    g_resamp->GetRender()->ReleaseTexture(pBackend->pFontTexture);
+    pBackend->pFontTexture = nullptr;
     ImGui::GetIO().Fonts->TexID = nullptr;
 }
 
@@ -66,17 +58,14 @@ static void CreateFontsTexture(Backend* pBackend)
     int width, height;
     io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
 
-    GuiImage image;
-    image.width = width;
-    image.height = height;
-    image.pixels.resize((size_t)width * height);
-    for (size_t i = 0; i < image.pixels.size(); i++)
+    std::vector<uint32> argb((size_t)width * height);
+    for (size_t i = 0; i < argb.size(); i++)
     {
         const unsigned char* p = &pixels[i * 4];
-        image.pixels[i] = ((uint32)p[3] << 24) | ((uint32)p[0] << 16) | ((uint32)p[1] << 8) | p[2];
+        argb[i] = ((uint32)p[3] << 24) | ((uint32)p[0] << 16) | ((uint32)p[1] << 8) | p[2];
     }
-    pBackend->pFontRaster = GuiCreateRaster(image, false);
-    io.Fonts->TexID = pBackend->pFontRaster;
+    pBackend->pFontTexture = g_resamp->GetRender()->CreateTexture(width, height, argb.data());
+    io.Fonts->TexID = pBackend->pFontTexture;
 }
 
 // the context that has the system cursor this frame
@@ -86,36 +75,39 @@ void BackendNewFrame(Backend* pBackend)
 {
     ImGuiIO& io = ImGui::GetIO();
     // a font added since the texture was made cleared the atlas' pixels
-    if (!pBackend->pFontRaster || !io.Fonts->TexPixelsRGBA32 || io.Fonts->TexID != pBackend->pFontRaster)
+    if (!pBackend->pFontTexture || !io.Fonts->TexPixelsRGBA32 || io.Fonts->TexID != pBackend->pFontTexture)
         CreateFontsTexture(pBackend);
 
-    io.DisplaySize = ImVec2((float)GuiScreenWidth(), (float)GuiScreenHeight());
-    uint64_t time = SDL_GetPerformanceCounter();
-    io.DeltaTime = (float)((double)(time - pBackend->time) / (double)SDL_GetPerformanceFrequency());
+    IInput* pInput = g_resamp->GetInput();
+    int32 width, height;
+    g_resamp->GetRender()->GetScreenSize(&width, &height);
+    io.DisplaySize = ImVec2((float)width, (float)height);
+    uint64_t time = ClockNanoseconds();
+    io.DeltaTime = (float)((double)(time - pBackend->time) / 1000000000.0);
     // imgui asserts on a zero step
     if (io.DeltaTime <= 0.0f)
         io.DeltaTime = 1.0f / 1000.0f;
     pBackend->time = time;
 
-    SDL_Keymod mod = SDL_GetModState();
-    io.KeyCtrl = (mod & SDL_KMOD_CTRL) != 0;
-    io.KeyShift = (mod & SDL_KMOD_SHIFT) != 0;
-    io.KeyAlt = (mod & SDL_KMOD_ALT) != 0;
+    uint32 modifiers = pInput->GetModifiers();
+    io.KeyCtrl = (modifiers & RESAMP_MODIFIER_CTRL) != 0;
+    io.KeyShift = (modifiers & RESAMP_MODIFIER_SHIFT) != 0;
+    io.KeyAlt = (modifiers & RESAMP_MODIFIER_ALT) != 0;
     io.KeySuper = false;
 
     if (io.WantMoveMouse)
-        GuiSetMousePos((int)io.MousePos.x, (int)io.MousePos.y);
+        pInput->SetCursorPos((int)io.MousePos.x, (int)io.MousePos.y);
     // the system cursor in imgui's shapes over samp's, as the original's SetCursor
-    if (GuiClaimCursor())
+    if (pInput->ClaimCursor())
         s_pCursorContext = ImGui::GetCurrentContext();
     else if (s_pCursorContext == ImGui::GetCurrentContext())
         s_pCursorContext = nullptr;
     io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
-    if (SDL_GetKeyboardFocus())
+    if (g_resamp->GetRender()->IsFocused())
     {
-        POINT point;
-        GuiGetCursorPos(&point);
-        io.MousePos = ImVec2((float)point.x, (float)point.y);
+        int32 x, y;
+        pInput->GetCursorPos(&x, &y);
+        io.MousePos = ImVec2((float)x, (float)y);
     }
 }
 
@@ -129,7 +121,7 @@ void BackendInputCharacter(unsigned int character)
     }
     char ansi[2] = {(char)character, 0};
     char utf8[8];
-    if (ServerToUtf8(ansi, utf8, sizeof(utf8)))
+    if (g_resamp->GetText()->ToUtf8(ansi, utf8, sizeof(utf8)))
         io.AddInputCharactersUTF8(utf8);
 }
 
@@ -179,12 +171,10 @@ static int ClipPolygon(const ClipVertex* in, int count, ClipVertex* out, int axi
     return n;
 }
 
-static void SetVertex(rw::RWDEVICE::Im2DVertex& out, float x, float y, float u, float v, uint32 abgr)
+static void SetVertex(ReSAMPVertex& out, float x, float y, float u, float v, uint32 abgr)
 {
     // imgui's colours are r in the low byte
-    uint32 argb = (abgr & 0xff00ff00) | ((abgr & 0xff) << 16) | ((abgr >> 16) & 0xff);
-    float offset = GuiPixelOffset();
-    GuiSetVertex(out, x + offset, y + offset, u, v, argb);
+    out = {x, y, u, v, (abgr & 0xff00ff00) | ((abgr & 0xff) << 16) | ((abgr >> 16) & 0xff)};
 }
 
 static uint32 ClipVertexColor(const ClipVertex& vertex)
@@ -195,37 +185,19 @@ static uint32 ClipVertexColor(const ClipVertex& vertex)
     return color;
 }
 
-static void SetupRenderState()
-{
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-    rw::SetRenderState(rw::FOGENABLE, FALSE);
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
-    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
-}
-
 void BackendRender(Backend* pBackend, ImDrawData* pData)
 {
     if (s_pCursorContext && s_pCursorContext == ImGui::GetCurrentContext())
-        GuiSetCursorShape(ImGui::GetMouseCursor());
+        g_resamp->GetInput()->SetCursorShape(ImGui::GetMouseCursor());
     if (!pData || !pData->Valid || pData->CmdListsCount == 0)
         return;
 
-    static const int32 states[] = {rw::VERTEXALPHA, rw::SRCBLEND, rw::DESTBLEND, rw::ZTESTENABLE, rw::ZWRITEENABLE,
-        rw::CULLMODE, rw::FOGENABLE, rw::TEXTUREFILTER, rw::TEXTUREADDRESS};
-    uint32 saved[sizeof(states) / sizeof(states[0])];
-    for (size_t i = 0; i < sizeof(states) / sizeof(states[0]); i++)
-        saved[i] = rw::GetRenderState(states[i]);
-    void* pSavedRaster = rw::GetRenderStatePtr(rw::TEXTURERASTER);
-    SetupRenderState();
+    IRender* pRender = g_resamp->GetRender();
+    pRender->Begin();
 
-    static std::vector<rw::RWDEVICE::Im2DVertex> vertices;
+    static std::vector<ReSAMPVertex> vertices;
     static std::vector<uint16> indices;
-    static std::vector<rw::RWDEVICE::Im2DVertex> clipped;
+    static std::vector<ReSAMPVertex> clipped;
 
     for (int l = 0; l < pData->CmdListsCount; l++)
     {
@@ -251,7 +223,6 @@ void BackendRender(Backend* pBackend, ImDrawData* pData)
             float x0 = cmd.ClipRect.x, y0 = cmd.ClipRect.y, x1 = cmd.ClipRect.z, y1 = cmd.ClipRect.w;
             if (x1 <= x0 || y1 <= y0 || cmd.ElemCount == 0)
                 continue;
-            rw::SetRenderStatePtr(rw::TEXTURERASTER, cmd.TextureId);
 
             uint32 first = 0xffffffff, last = 0;
             for (unsigned int i = 0; i < cmd.ElemCount; i++)
@@ -271,8 +242,7 @@ void BackendRender(Backend* pBackend, ImDrawData* pData)
                 indices.resize(cmd.ElemCount);
                 for (unsigned int i = 0; i < cmd.ElemCount; i++)
                     indices[i] = (uint16)(pCmdIndices[i] - first);
-                rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &vertices[first], last - first + 1,
-                    indices.data(), cmd.ElemCount);
+                pRender->DrawTriangles(cmd.TextureId, &vertices[first], last - first + 1, indices.data(), cmd.ElemCount);
                 continue;
             }
 
@@ -298,21 +268,16 @@ void BackendRender(Backend* pBackend, ImDrawData* pData)
                 }
             }
             if (!clipped.empty())
-                rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, clipped.data(), (int32)clipped.size());
+                pRender->DrawTriangles(cmd.TextureId, clipped.data(), (uint32)clipped.size(), nullptr, 0);
         }
     }
 
-    for (size_t i = 0; i < sizeof(states) / sizeof(states[0]); i++)
-        rw::SetRenderState(states[i], saved[i]);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, pSavedRaster);
+    pRender->End();
 }
 
 void* BackendCreateTextureFromMemory(const void* pData, size_t size)
 {
-    GuiImage image;
-    if (!pData || !GuiLoadImageFromMemory((const uint8*)pData, (int)size, image))
-        return nullptr;
-    return GuiCreateRaster(image, false);
+    return pData ? g_resamp->GetRender()->LoadTexture(pData, (uint32)size) : nullptr;
 }
 
 void* BackendCreateTextureFromFile(const char* path)
@@ -339,8 +304,7 @@ void* BackendCreateTextureFromFile(const char* path)
 
 void BackendReleaseTexture(void* pTexture)
 {
-    if (pTexture)
-        ((rw::Raster*)pTexture)->destroy();
+    g_resamp->GetRender()->ReleaseTexture(pTexture);
 }
 
 } // namespace moonimgui

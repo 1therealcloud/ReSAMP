@@ -1,45 +1,28 @@
-// loadTextureDictionary and loadSprite: a txd slot of the script's own, its sprites in the scripts' sprites from the top
-#include "../../RwStuff/TxdStore.h"
-#include "../../Renderer/sprite2d.h"
-#include "../../platform/platform.h"
-#include "../script.h"
+// loadTextureDictionary and loadSprite: a dictionary of the script's own and its sprites
 #include "LuaNatives.h"
 #include "LuaScript.h"
 #include "MoonLoader.h"
 
-#include <string>
 #include <unordered_map>
+
+#include <string>
 #include <vector>
 
 struct SScriptTextures
 {
-    int32 txdSlot = -1;
-    std::vector<int32> sprites; // ScriptSprites' indices
+    int32 dictionary = -1;
+    std::vector<int32> sprites;
 };
 
 static std::unordered_map<CLuaScript*, SScriptTextures> ms_textures;
 
-static bool IsSpriteUsed(int32 index)
-{
-    if (CTheScripts::ScriptSprites[index].mpTexture)
-        return true;
-    for (auto& it : ms_textures)
-        for (int32 sprite : it.second.sprites)
-            if (sprite == index)
-                return true;
-    return false;
-}
-
 static void FreeTextures(SScriptTextures& textures)
 {
     for (int32 sprite : textures.sprites)
-        CTheScripts::ScriptSprites[sprite].Delete();
+        g_resamp->GetRender()->ReleaseSprite(sprite);
     textures.sprites.clear();
-    if (textures.txdSlot != -1)
-    {
-        CTxdStore::RemoveTxdSlot(textures.txdSlot);
-        textures.txdSlot = -1;
-    }
+    g_resamp->GetRender()->ReleaseDictionary(textures.dictionary);
+    textures.dictionary = -1;
 }
 
 // moonloader's resource\txd, then the game's models\txd and models
@@ -52,10 +35,9 @@ static bool FindTxd(const char* name, std::string& path)
     };
     for (const std::string& candidate : candidates)
     {
-        char resolved[MAX_RESOLVED_PATH];
-        if (GetPathType(ResolveGamePath(candidate.c_str(), resolved, sizeof(resolved))) == PATH_FILE)
+        if (g_resamp->GetFiles()->GetPathType(candidate.c_str()) == RESAMP_PATH_FILE)
         {
-            path = resolved;
+            path = candidate;
             return true;
         }
     }
@@ -73,14 +55,10 @@ static int loadTextureDictionary(lua_State* L)
         return 1;
     }
     SScriptTextures& textures = ms_textures[pScript];
-    if (textures.txdSlot != -1)
-        CTxdStore::RemoveTxdSlot(textures.txdSlot);
-    std::string slotName = "moon" + std::to_string(pScript->m_id);
-    textures.txdSlot = CTxdStore::AddTxdSlot(slotName.c_str());
-    bool bLoaded = textures.txdSlot != -1 && CTxdStore::LoadTxd(textures.txdSlot, path.c_str());
-    if (bLoaded)
-        CTxdStore::AddRef(textures.txdSlot);
-    lua_pushboolean(L, bLoaded);
+    // the sprites of the last one stay
+    g_resamp->GetRender()->ReleaseDictionary(textures.dictionary);
+    textures.dictionary = g_resamp->GetRender()->LoadDictionary(("moon" + std::to_string(pScript->m_id)).c_str(), path.c_str());
+    lua_pushboolean(L, textures.dictionary != -1);
     return 1;
 }
 
@@ -90,28 +68,10 @@ static int loadSprite(lua_State* L)
     const char* name = luaL_checkstring(L, 1);
     CLuaScript* pScript = CLuaScript::FromState(L);
     auto it = pScript ? ms_textures.find(pScript) : ms_textures.end();
-    if (it == ms_textures.end() || it->second.txdSlot == -1)
-    {
-        lua_pushinteger(L, 0);
-        return 1;
-    }
-    int32 index = NUM_SCRIPT_SPRITES - 1;
-    while (index >= 0 && IsSpriteUsed(index))
-        index--;
-    if (index < 0)
-    {
-        lua_pushinteger(L, 0);
-        return 1;
-    }
-    std::string lower = name;
-    for (char& c : lower)
-        c = (char)SDL_tolower((unsigned char)c);
-    CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(it->second.txdSlot);
-    CTheScripts::ScriptSprites[index].SetTexture(lower.c_str());
-    CTxdStore::PopCurrentTxd();
-    it->second.sprites.push_back(index);
-    lua_pushinteger(L, index + 1);
+    int32 sprite = it != ms_textures.end() ? g_resamp->GetRender()->LoadSprite(it->second.dictionary, name) : 0;
+    if (sprite)
+        it->second.sprites.push_back(sprite);
+    lua_pushinteger(L, sprite);
     return 1;
 }
 

@@ -50,7 +50,8 @@ add_library(moonloader_libraries STATIC
 	moonimgui/moonimgui_demo.cpp
 	moonimgui/moonimgui.cpp)
 target_link_libraries(moonloader_libraries PRIVATE luajit)
-set_target_properties(moonloader_libraries PROPERTIES CXX_STANDARD 17)
+set_target_properties(moonloader_libraries PROPERTIES CXX_STANDARD 17 POSITION_INDEPENDENT_CODE ON
+	C_VISIBILITY_PRESET hidden CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 target_include_directories(moonloader_libraries PRIVATE effil/sol)
 target_compile_definitions(moonloader_libraries PRIVATE SOL_EXCEPTIONS_SAFE_PROPAGATION)
 target_compile_definitions(moonloader_libraries PRIVATE LUASOCKET_API= LFS_EXPORT= LANES_API= EFFIL_NO_EXPORT)

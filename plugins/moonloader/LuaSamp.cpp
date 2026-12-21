@@ -1,14 +1,9 @@
 // the samp natives that need lua: the scripts' chat and console commands, the raknet events
-#include "../../GUI/console.h"
-#include "../../Network/rakhook.h"
-#include "../../Text/charset.h"
-#include "../Plugins/Cleo.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
 #include "MoonLoader.h"
 
 #include <string.h>
-
 #include <string>
 #include <vector>
 
@@ -26,21 +21,22 @@ static std::string Lower(const char* text)
 {
     std::string lower = text;
     for (char& c : lower)
-        c = (char)SDL_tolower((unsigned char)c);
+        if (c >= 'A' && c <= 'Z')
+            c += 'a' - 'A';
     return lower;
 }
 
 static std::string ToUtf8(const char* text)
 {
-    std::string utf8(strlen(text) * UTF8_MAX_CHAR + 1, '\0');
-    utf8.resize(ServerToUtf8(text, &utf8[0], utf8.size()));
+    std::string utf8(strlen(text) * 4 + 1, '\0');
+    g_resamp->GetText()->ToUtf8(text, &utf8[0], (uint32)utf8.size());
     return utf8.c_str();
 }
 
 static std::string FromUtf8(const char* text)
 {
     std::string server(strlen(text) + 1, '\0');
-    Utf8ToServer(text, &server[0], server.size());
+    g_resamp->GetText()->FromUtf8(text, &server[0], (uint32)server.size());
     return server.c_str();
 }
 
@@ -56,7 +52,7 @@ static void RunCommand(const SLuaCommand& command, const char* params)
     lua_pop(L, 1);
 }
 
-static void OnChatCommand(void* pOwner, const char* name, const char* params)
+static void RESAMP_CALL OnChatCommand(void* pOwner, const char* name, const char* params)
 {
     for (const SLuaCommand& command : ms_chatCommands)
     {
@@ -68,7 +64,7 @@ static void OnChatCommand(void* pOwner, const char* name, const char* params)
     }
 }
 
-static void OnConsoleCommand(const char* name, const char* params)
+static void RESAMP_CALL OnConsoleCommand(void*, const char* name, const char* params)
 {
     for (const SLuaCommand& command : ms_consoleCommands)
     {
@@ -88,9 +84,9 @@ static int Register(lua_State* L, std::vector<SLuaCommand>& commands, const std:
     if (bResult)
     {
         if (bChat)
-            bResult = SampFuncsAddChatCommand(name.c_str(), pScript, OnChatCommand);
-        else if ((bResult = name.find(' ') == std::string::npos && !CConsole::HasCommand(name.c_str())))
-            CConsole::AddNamedCommand(name.c_str(), "", OnConsoleCommand);
+            bResult = g_resamp->GetSamp()->AddChatCommand(name.c_str(), pScript, OnChatCommand);
+        else
+            bResult = name.find(' ') == std::string::npos && g_resamp->GetConsole()->AddCommand(name.c_str(), "", OnConsoleCommand, nullptr);
     }
     if (bResult)
     {
@@ -109,9 +105,9 @@ static int Unregister(lua_State* L, std::vector<SLuaCommand>& commands, const st
         if (commands[i].pScript == pScript && commands[i].name == name)
         {
             if (bChat)
-                SampFuncsRemoveChatCommand(name.c_str(), pScript);
+                g_resamp->GetSamp()->RemoveChatCommand(name.c_str(), pScript);
             else
-                CConsole::RemoveCommand(name.c_str());
+                g_resamp->GetConsole()->RemoveCommand(name.c_str());
             luaL_unref(L, LUA_REGISTRYINDEX, commands[i].functionRef);
             commands.erase(commands.begin() + i);
             lua_pushboolean(L, true);
@@ -145,22 +141,20 @@ static int sampfuncsUnregisterConsoleCommand(lua_State* L)
 // samp.events passes its ffi buffers: an address in the scripts' memory, else the process'
 static int raknetBitStreamReadBuffer(lua_State* L)
 {
-    RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
+    uint32 bitStream = (uint32)luaL_checknumber(L, 1);
     int size = (int)luaL_checkinteger(L, 3);
     uint8* pBuffer = size > 0 ? MemoryPointer(L, 2, size, true) : nullptr;
-    bool bResult = pBitStream && pBuffer && pBitStream->Read((char*)pBuffer, size);
+    bool bResult = pBuffer && g_resamp->GetSamp()->ReadBitStream(bitStream, pBuffer, size);
     lua_pushboolean(L, bResult);
     return 1;
 }
 
 static int raknetBitStreamWriteBuffer(lua_State* L)
 {
-    RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
+    uint32 bitStream = (uint32)luaL_checknumber(L, 1);
     int size = (int)luaL_checkinteger(L, 3);
     uint8* pBuffer = size > 0 ? MemoryPointer(L, 2, size, false) : nullptr;
-    bool bResult = pBitStream && pBuffer;
-    if (bResult)
-        pBitStream->Write((const char*)pBuffer, size);
+    bool bResult = pBuffer && g_resamp->GetSamp()->WriteBitStream(bitStream, pBuffer, size);
     lua_pushboolean(L, bResult);
     return 1;
 }
@@ -168,36 +162,28 @@ static int raknetBitStreamWriteBuffer(lua_State* L)
 // samp.events casts it with ffi: the data itself, not a mapping in the scripts' memory
 static int raknetBitStreamGetDataPtr(lua_State* L)
 {
-    RakNet::BitStream* pBitStream = SampFuncsGetBitStream((uint32)luaL_checknumber(L, 1));
-    lua_pushnumber(L, pBitStream ? (lua_Number)(uintptr_t)pBitStream->GetData() : 0);
+    uint32 bitStream = (uint32)luaL_checknumber(L, 1);
+    lua_pushnumber(L, (lua_Number)(uintptr_t)g_resamp->GetSamp()->GetBitStreamData(bitStream));
     return 1;
 }
 
 // ---- the raknet events ----
 
-struct SRakEvent
-{
-    int type;
-    tRakHookData* pData;
-    uint32 handle;
-};
-
 static int PushRakEventArgs(lua_State* L, void* user)
 {
-    SRakEvent* pEvent = (SRakEvent*)user;
+    const ReSAMPNetMessage* pMessage = (const ReSAMPNetMessage*)user;
     // each handler reads it from the start
-    if (RakNet::BitStream* pBitStream = SampFuncsGetBitStream(pEvent->handle))
-        pBitStream->ResetReadPointer();
-    lua_pushinteger(L, pEvent->pData->id);
-    lua_pushinteger(L, pEvent->handle);
-    if (pEvent->type == RAKHOOK_INCOMING_RPC || pEvent->type == RAKHOOK_INCOMING_PACKET)
+    g_resamp->GetSamp()->ResetBitStream(pMessage->bitStream);
+    lua_pushinteger(L, pMessage->id);
+    lua_pushinteger(L, pMessage->bitStream);
+    if (pMessage->type == RESAMP_NET_RECEIVE_RPC || pMessage->type == RESAMP_NET_RECEIVE_PACKET)
         return 2;
-    lua_pushinteger(L, pEvent->pData->priority);
-    lua_pushinteger(L, pEvent->pData->reliability);
-    lua_pushinteger(L, pEvent->pData->orderingChannel);
-    if (pEvent->type == RAKHOOK_OUTGOING_PACKET)
+    lua_pushinteger(L, pMessage->priority);
+    lua_pushinteger(L, pMessage->reliability);
+    lua_pushinteger(L, pMessage->orderingChannel);
+    if (pMessage->type == RESAMP_NET_SEND_PACKET)
         return 5;
-    lua_pushboolean(L, pEvent->pData->bShiftTimestamp);
+    lua_pushboolean(L, pMessage->shiftTimestamp);
     return 6;
 }
 
@@ -207,21 +193,11 @@ static bool TakeRakEventResult(lua_State* L, int numResults, void* user)
     return numResults < 1 || !lua_isboolean(L, -numResults) || lua_toboolean(L, -numResults);
 }
 
-static bool OnRakHook(int type, tRakHookData* pData, uint32 handle)
+bool CMoonLoader::NetMessage(const ReSAMPNetMessage& message)
 {
-    static const char* const names[NUM_RAKHOOKS] = {"onSendRpc", "onSendPacket", "onReceiveRpc", "onReceivePacket"};
-    SRakEvent event = {type, pData, handle};
-    return CMoonLoader::DispatchEvent(names[type], PushRakEventArgs, &event, TakeRakEventResult, nullptr);
-}
-
-void InitSampNatives()
-{
-    SampFuncsSetMoonRakHook(OnRakHook);
-}
-
-void ShutdownSampNatives()
-{
-    SampFuncsSetMoonRakHook(nullptr);
+    // in eReSAMPNet's order
+    static const char* const names[] = {"onSendRpc", "onSendPacket", "onReceiveRpc", "onReceivePacket"};
+    return DispatchEvent(names[message.type], PushRakEventArgs, (void*)&message, TakeRakEventResult, nullptr);
 }
 
 void RegisterSampNatives(lua_State* L)
@@ -242,7 +218,7 @@ void RegisterSampNatives(lua_State* L)
 // its state's closed, the refs went with it
 void ReleaseSampNatives(CLuaScript* pScript)
 {
-    SampFuncsRemoveChatCommands(pScript);
+    g_resamp->GetSamp()->RemoveChatCommands(pScript);
     for (size_t i = 0; i < ms_chatCommands.size();)
     {
         if (ms_chatCommands[i].pScript == pScript)
@@ -254,7 +230,7 @@ void ReleaseSampNatives(CLuaScript* pScript)
     {
         if (ms_consoleCommands[i].pScript == pScript)
         {
-            CConsole::RemoveCommand(ms_consoleCommands[i].name.c_str());
+            g_resamp->GetConsole()->RemoveCommand(ms_consoleCommands[i].name.c_str());
             ms_consoleCommands.erase(ms_consoleCommands.begin() + i);
         }
         else

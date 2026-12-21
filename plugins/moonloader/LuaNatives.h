@@ -1,6 +1,8 @@
 // moonloader's natives, each group registered on a script's state
 #pragma once
 
+#include "MoonPlugin.h"
+
 #include <lua.hpp>
 
 void RegisterCoreNatives(lua_State* L);
@@ -10,9 +12,6 @@ void RegisterInputNatives(lua_State* L);
 void RegisterMemoryNatives(lua_State* L);
 void RegisterGameNatives(lua_State* L);
 void RegisterSampNatives(lua_State* L);
-// the raknet events' hook in sampfuncs
-void InitSampNatives();
-void ShutdownSampNatives();
 void RegisterAudioNatives(lua_State* L);
 void RegisterSpriteNatives(lua_State* L);
 // downloadUrlToFile

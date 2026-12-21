@@ -1,14 +1,11 @@
 // inicfg: built into moonloader, boost's property_tree ini under it. A file's [section] key=value as a table of
 // tables, read into the default given and written from one
-#include "../../platform/platform.h"
-#include "../../platform/platcrt.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
 #include "MoonLoader.h"
 
 #include <stdio.h>
 #include <string.h>
-
 #include <string>
 #include <utility>
 #include <vector>
@@ -175,7 +172,7 @@ bool FindIni(const std::string& name, std::string& found)
         if (end == std::string::npos)
             end = paths.size();
         std::string path = paths.substr(begin, end - begin);
-        if (!path.empty() && GetPathType(path.c_str()) == PATH_FILE)
+        if (!path.empty() && g_resamp->GetFiles()->GetPathType(path.c_str()) == RESAMP_PATH_FILE)
         {
             found = path;
             return true;
@@ -304,8 +301,8 @@ void MakeDirectories(const std::string& path)
         if (i < path.size() && path[i] != '\\' && path[i] != '/')
             continue;
         std::string part = path.substr(0, i);
-        if (GetPathType(part.c_str()) == PATH_NONE)
-            MakeDirectory(part.c_str());
+        if (g_resamp->GetFiles()->GetPathType(part.c_str()) == RESAMP_PATH_NONE)
+            g_resamp->GetFiles()->MakeDirectory(part.c_str());
     }
 }
 

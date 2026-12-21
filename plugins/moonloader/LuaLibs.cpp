@@ -19,24 +19,15 @@ static int luaopen_xml(lua_State* L)
 void RegisterLibraries(lua_State* L)
 {
     static const luaL_Reg libraries[] = {
-        {"iconv", luaopen_iconv},
-        {"socket.core", luaopen_socket_core},
-        {"mime.core", luaopen_mime_core},
-        {"ssl.https", luaopen_ssl_https},
-        {"cjson", luaopen_cjson},
-        {"cjson.safe", luaopen_cjson_safe},
-        {"md5.core", luaopen_md5_core},
-        {"des56", luaopen_des56},
-        {"base64", luaopen_base64},
-        {"lfs", luaopen_lfs},
-        {"lpeg", luaopen_lpeg},
-        {"MoonMonet", luaopen_moonmonet},
-        {"effil", luaopen_effil},
-        {"lanes.core", luaopen_lanes_core},
-        {"MoonImGui", luaopen_MoonImGui},
-        {"memory", luaopen_memory},
-        {"inicfg", luaopen_inicfg},
-        {"xml", luaopen_xml},
+        {"iconv", luaopen_iconv},         {"socket.core", luaopen_socket_core},
+        {"mime.core", luaopen_mime_core}, {"ssl.https", luaopen_ssl_https},
+        {"cjson", luaopen_cjson},         {"cjson.safe", luaopen_cjson_safe},
+        {"md5.core", luaopen_md5_core},   {"des56", luaopen_des56},
+        {"base64", luaopen_base64},       {"lfs", luaopen_lfs},
+        {"lpeg", luaopen_lpeg},           {"MoonMonet", luaopen_moonmonet},
+        {"effil", luaopen_effil},         {"lanes.core", luaopen_lanes_core},
+        {"MoonImGui", luaopen_MoonImGui}, {"memory", luaopen_memory},
+        {"inicfg", luaopen_inicfg},       {"xml", luaopen_xml},
     };
     lua_getglobal(L, "package");
     lua_getfield(L, -1, "preload");

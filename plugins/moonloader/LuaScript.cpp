@@ -1,8 +1,5 @@
 #include "LuaScript.h"
 
-#include "../../Core/Pools.h"
-#include "../../Core/player.h"
-#include "../../platform/platform.h"
 #include "LuaNatives.h"
 
 #include <string.h>
@@ -14,8 +11,7 @@ static const char EVENT_HANDLERS_KEY[] = ".moonloader.event_handlers";
 
 static int32_t GetPlayerPedHandle()
 {
-    CPed* pPed = (CPed*)FindPlayerPed();
-    return pPed ? CPools::GetPedRef(pPed) : -1;
+    return g_resamp->GetEntities()->GetPlayerPed();
 }
 
 // the clock passed the wake time, the wrap-around's taken into account

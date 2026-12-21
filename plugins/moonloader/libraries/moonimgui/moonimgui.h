@@ -18,7 +18,7 @@
 #include <alloca.h>
 #endif
 
-// the clipboard is sdl's, set by the back-end
+// the clipboard is the game's, set by the back-end
 #define IMGUI_DISABLE_WIN32_DEFAULT_CLIPBOARD_FUNCTIONS
 #define IMGUI_DISABLE_WIN32_DEFAULT_IME_FUNCTIONS
 #define MOONIMGUI_NAMESPACE
@@ -35,7 +35,7 @@ namespace moonimgui
 {
 #include "imgui/imgui.h"
 
-// the game's side: textures are rasters
+// the game's side: textures are the game's
 struct Backend;
 Backend* BackendCreate();
 void BackendDestroy(Backend* pBackend);

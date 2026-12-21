@@ -1,8 +1,6 @@
 // downloadUrlToFile: urlmon's URLDownloadToFile on a worker in the original, curl on one here. The callback gets
 // urlmon's BINDSTATUS codes (moonloader.lua's download_status) on the main thread, the file's written once it's all
 // there and ENDDOWNLOADDATA comes only then
-#include "../../platform/platform.h"
-#include "../../platform/platcrt.h"
 #include "LuaNatives.h"
 #include "LuaScript.h"
 #include "MoonLoader.h"
@@ -12,16 +10,16 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #endif
-#include <curl/curl.h>
-
 #include <condition_variable>
+#include <curl/curl.h>
 #include <deque>
-#include <memory>
 #include <mutex>
-#include <string>
 #include <thread>
-#include <vector>
+
 #include <algorithm>
+#include <memory>
+#include <string>
+#include <vector>
 
 enum eDownloadStatus
 {
