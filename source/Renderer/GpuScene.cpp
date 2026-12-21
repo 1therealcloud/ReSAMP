@@ -14,6 +14,7 @@
 #include "../Objects/ObjectMaterial.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../RwStuff/lights.h"
+#include "../RwStuff/setup.h"
 #include "Draw.h"
 #include "PostEffects.h"
 #include "glass.h"
@@ -450,6 +451,8 @@ void CGpuScene::Dispatch()
         // as RenderRoads and RemoveLighting leave them
         DeActivateDirectional();
         SetAmbientColours();
+        // the lights are the world's: a camera outside it (the real time shadows') left none current
+        rw::engine->currentWorld = Scene.world;
         worldSet = rw::vk::batchLightSet(TRUE);
         unlitSet = rw::vk::batchLightSet(FALSE);
         bOk = worldSet >= 0 && unlitSet >= 0;
