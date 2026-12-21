@@ -62,6 +62,9 @@ public:
     INT DrawTextPlain(const char* text, INT count, RECT* rect, uint32 format, uint32 color);
     // lays the tag-less text out into an 8 bit coverage image in place of the screen
     INT DrawTextToCoverage(const char* text, RECT* rect, uint32 format, uint8* coverage, int width, int height);
+    // DrawTextA through a sprite into an argb image, {RRGGBB} tags coloured, blended as d3d does with src alpha
+    // and inv src alpha or, with destOne, one as the dest factor
+    INT DrawTextToImage(const char* text, RECT* rect, uint32 format, uint32 color, uint32* argb, int width, int height, bool destOne);
     // the pen advance DrawText gives a code point, what the edit box measures its caret with
     int GetAdvance(uint32 codepoint);
 

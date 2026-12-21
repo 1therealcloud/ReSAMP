@@ -492,6 +492,49 @@ INT CGuiFont::DrawTextToCoverage(const char* text, RECT* rect, uint32 format, ui
     return result;
 }
 
+INT CGuiFont::DrawTextToImage(const char* text, RECT* rect, uint32 format, uint32 color, uint32* argb, int width, int height, bool destOne)
+{
+    INT length = FontDecode(text, -1, true, true, color);
+    m_nBatchDepth++;
+    size_t first = m_quads.size();
+    INT result = Layout(s_fontCodes.data(), s_fontColors.data(), length, rect, format, color);
+    for (size_t i = first; i < m_quads.size(); i++)
+    {
+        const GlyphQuad& q = m_quads[i];
+        const Page& page = m_pages[q.page];
+        int x0 = (int)q.x0, y0 = (int)q.y0, x1 = (int)q.x1, y1 = (int)q.y1;
+        int u0 = (int)(q.u0 * PAGE_SIZE + 0.5f), v0 = (int)(q.v0 * PAGE_SIZE + 0.5f);
+        uint32 r = (q.color >> 16) & 0xff, g = (q.color >> 8) & 0xff, b = q.color & 0xff, ca = q.color >> 24;
+        for (int y = y0; y < y1; y++)
+        {
+            if (y < 0 || y >= height)
+                continue;
+            for (int x = x0; x < x1; x++)
+            {
+                if (x < 0 || x >= width)
+                    continue;
+                uint32 a = page.alpha[(v0 + y - y0) * PAGE_SIZE + u0 + x - x0] * ca / 255;
+                if (!a)
+                    continue;
+                uint32& out = argb[y * width + x];
+                uint32 keep = destOne ? 255 : 255 - a;
+                // no separate alpha blend: the alpha channel goes through the same factors
+                uint32 src[4] = {b, g, r, a};
+                uint32 res = 0;
+                for (int c = 0; c < 4; c++)
+                {
+                    uint32 v = (src[c] * a + ((out >> (c * 8)) & 0xff) * keep + 127) / 255;
+                    res |= (v > 255 ? 255 : v) << (c * 8);
+                }
+                out = res;
+            }
+        }
+    }
+    m_quads.resize(first);
+    m_nBatchDepth--;
+    return result;
+}
+
 void CGuiFont::LayoutQuads(bool plain, const char* text, uint32 color, std::vector<GlyphQuad>& quads)
 {
     bool tags = !plain && m_bColorTags;

@@ -8,14 +8,13 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
 #include "Object.h"
+#include "ObjectMaterialText.h"
 
 #include <unordered_map>
 
 #include <ctype.h>
 #include <string.h>
 #include <vector>
-
-#define MATERIAL_TEXT_MAX_SIZE 512
 
 // objects holding any material, looked up from their render
 static std::unordered_map<CObject*, NetObject*> s_objects;
@@ -36,9 +35,6 @@ static std::vector<SavedMaterial> s_savedMaterials;
 static std::vector<SavedGeometry> s_savedGeometries;
 static NetObject* s_pRendering;
 
-static rw::Camera* s_pTextCamera;
-static rw::Raster* s_pTextZRaster;
-
 static bool HasMaterials(NetObject* pNet)
 {
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
@@ -57,69 +53,9 @@ static void UpdateRegistration(NetObject* pNet)
         s_objects.erase(pNet->pObject);
 }
 
-// sa-mp's OBJECT_MATERIAL_SIZE_* (10 to 140 in steps of 10)
-static bool GetMaterialSize(uint8 byteSize, int* w, int* h)
-{
-    static const int sizes[14][2] = {{32, 32},  {64, 32},   {64, 64},   {128, 32}, {128, 64},  {128, 128}, {256, 32},
-                                     {256, 64}, {256, 128}, {256, 256}, {512, 64}, {512, 128}, {512, 256}, {512, 512}};
-    int i = byteSize / 10 - 1;
-    if (byteSize % 10 || i < 0 || i >= 14)
-        return false;
-    *w = sizes[i][0];
-    *h = sizes[i][1];
-    return true;
-}
-
-// windows font faces onto the game's four fonts
-static uint8 GetFontStyle(const char* szFont)
-{
-    char face[64];
-    size_t i;
-    for (i = 0; szFont[i] && i < sizeof(face) - 1; i++)
-        face[i] = (char)tolower((unsigned char)szFont[i]);
-    face[i] = 0;
-    if (strstr(face, "pricedown") || strstr(face, "impact"))
-        return FO_FONT_STYLE_HEADING;
-    if (strstr(face, "gothic") || strstr(face, "diploma") || strstr(face, "times") || strstr(face, "georgia") || strstr(face, "serif") && !strstr(face, "sans"))
-        return FO_FONT_STYLE_BANK;
-    if (strstr(face, "courier") || strstr(face, "mono") || strstr(face, "lucida console") || strstr(face, "consol"))
-        return FO_FONT_STYLE_SPACEAGE;
-    return FO_FONT_STYLE_STANDARD;
-}
-
 static CRGBA ArgbToRGBA(uint32 argb)
 {
     return CRGBA((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF);
-}
-
-// sa-mp text: {RRGGBB} embeds become cfont colour tokens where they match one, newlines become ~n~
-static void ConvertText(const char* szIn, char* szOut, size_t size)
-{
-    size_t o = 0;
-    for (const char* p = szIn; *p && o + 4 < size; p++)
-    {
-        if (*p == '\n')
-        {
-            memcpy(szOut + o, "~n~", 3);
-            o += 3;
-            continue;
-        }
-        if (*p == '\r')
-            continue;
-        if (*p == '{' && strlen(p) >= 8 && p[7] == '}')
-        {
-            bool hex = true;
-            for (int i = 1; i < 7; i++)
-                hex = hex && isxdigit((unsigned char)p[i]);
-            if (hex)
-            {
-                p += 7;
-                continue;
-            }
-        }
-        szOut[o++] = *p;
-    }
-    szOut[o] = 0;
 }
 
 static void ReleaseTexture(NetObjectMaterial* pMat)
@@ -173,15 +109,18 @@ static void LoadTexture(NetObjectMaterial* pMat)
     pMat->pTexture = pTex;
 }
 
-static void CreateTextTexture(NetObjectMaterial* pMat)
+// sa-mp's SetMaterialText: a blank 2x2 texture is the material until the text is made, and stays when it isn't
+static void CreateBlankTexture(NetObjectMaterial* pMat)
 {
-    int w, h;
-    // an unknown size gets no text texture, as sa-mp's ConstructMaterialText
-    if (!GetMaterialSize(pMat->byteMaterialSize, &w, &h))
-        return;
-    rw::Raster* pRaster = rw::Raster::create(w, h, 32, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+    rw::Raster* pRaster = rw::Raster::create(2, 2, 32, rw::Raster::TEXTURE | rw::Raster::C8888);
     if (!pRaster)
         return;
+    if (uint8* pixels = pRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH))
+    {
+        for (int y = 0; y < 2; y++)
+            memset(pixels + y * pRaster->stride, 0, 2 * 4);
+        pRaster->unlock(0);
+    }
     pMat->pTexture = rw::Texture::create(pRaster);
     if (!pMat->pTexture)
     {
@@ -189,6 +128,20 @@ static void CreateTextTexture(NetObjectMaterial* pMat)
         return;
     }
     pMat->pTexture->setFilter(rw::Texture::LINEAR);
+}
+
+// sa-mp's ConstructMaterialText, the text texture takes the blank one's place
+static void CreateTextTexture(NetObjectMaterial* pMat)
+{
+    int w, h;
+    if (!pMat->pTexture || !CObjectMaterialText::GetMaterialSize(pMat->byteMaterialSize, &w, &h))
+        return;
+    rw::Texture* pText = CObjectMaterialText::Create(pMat->szText ? pMat->szText : "", pMat->szFont, pMat->byteFontSize, w, h, pMat->dwFontColor,
+                                                     pMat->dwBackgroundColor, pMat->byteBold, pMat->byteAlignment);
+    if (!pText)
+        return;
+    pMat->pTexture->destroy();
+    pMat->pTexture = pText;
 }
 
 void ObjectMaterialApply(NetObject* pNet, NetObjectMaterial* pMat)
@@ -199,7 +152,7 @@ void ObjectMaterialApply(NetObject* pNet, NetObjectMaterial* pMat)
     if (pMat->byteType == 1)
         LoadTexture(pMat);
     else if (pMat->byteType == 2)
-        CreateTextTexture(pMat);
+        CreateBlankTexture(pMat);
     UpdateRegistration(pNet);
 }
 
@@ -219,130 +172,24 @@ void ObjectMaterialRelease(NetObject* pNet, NetObjectMaterial* pMat)
     }
 }
 
-static bool CreateTextCamera()
-{
-    if (s_pTextCamera)
-        return true;
-    s_pTextCamera = rw::Camera::create();
-    if (!s_pTextCamera)
-        return false;
-    s_pTextCamera->setFrame(rw::Frame::create());
-    // one depth buffer as big as the largest material serves them all
-    s_pTextZRaster = rw::Raster::create(MATERIAL_TEXT_MAX_SIZE, MATERIAL_TEXT_MAX_SIZE, 0, rw::Raster::ZBUFFER);
-    s_pTextCamera->zBuffer = s_pTextZRaster;
-    s_pTextCamera->setNearPlane(Scene.camera->nearPlane);
-    s_pTextCamera->setFarPlane(Scene.camera->farPlane);
-    s_pTextCamera->setProjection(rw::Camera::PARALLEL);
-    return true;
-}
-
-void ObjectMaterialsShutdown()
-{
-    if (!s_pTextCamera)
-        return;
-    rw::Frame* pFrame = s_pTextCamera->getFrame();
-    s_pTextCamera->setFrame(nullptr);
-    if (pFrame)
-        pFrame->destroy();
-    s_pTextCamera->zBuffer = nullptr;
-    s_pTextCamera->frameBuffer = nullptr;
-    if (s_pTextZRaster)
-        s_pTextZRaster->destroy();
-    s_pTextCamera->destroy();
-    s_pTextCamera = nullptr;
-    s_pTextZRaster = nullptr;
-}
-
-// draws one text material with cfont into its raster
-static void RenderText(NetObjectMaterial* pMat)
-{
-    rw::Raster* pRaster = pMat->pTexture->raster;
-    float w = (float)pRaster->width, h = (float)pRaster->height;
-
-    s_pTextCamera->frameBuffer = pRaster;
-    CRGBA bg = ArgbToRGBA(pMat->dwBackgroundColor);
-    rw::RGBA clear = {bg.red, bg.green, bg.blue, bg.alpha};
-    s_pTextCamera->clear(&clear, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ);
-    s_pTextCamera->beginUpdate();
-    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-
-    static char szText[2048 + 512];
-    ConvertText(pMat->szText ? pMat->szText : "", szText, sizeof(szText));
-
-    // font size is the pixel height sa-mp's d3dx font had, a cfont glyph is ScaleY * 16 pixels high
-    float fScaleY = (pMat->byteFontSize ? pMat->byteFontSize : 24) / 16.0f;
-    float fScaleX = fScaleY * 0.5f;
-    CFont::SetFontStyle(GetFontStyle(pMat->szFont));
-    CFont::SetScale(fScaleX, fScaleY);
-    CFont::SetColor(ArgbToRGBA(pMat->dwFontColor));
-    CFont::SetProportional(true);
-    CFont::SetJustify(false);
-    CFont::SetBackground(false, false);
-    CFont::SetDropShadowPosition(0);
-    CFont::SetAlphaFade(255.0f);
-    // bold through the font's own edge, drawn in the text colour
-    CFont::SetEdge(pMat->byteBold ? 1 : 0);
-    CFont::SetDropColor(ArgbToRGBA(pMat->dwFontColor));
-
-    float x;
-    switch (pMat->byteAlignment)
-    {
-        case 0: // left
-            CFont::SetOrientation(FO_LEFT);
-            CFont::SetWrapx(w);
-            x = 0.0f;
-            break;
-        case 2: // right
-            CFont::SetOrientation(FO_RIGHT);
-            CFont::SetRightJustifyWrap(0.0f);
-            x = w;
-            break;
-        default: // centre
-            CFont::SetOrientation(FO_CENTRE);
-            CFont::SetCentreSize(w);
-            x = w * 0.5f;
-            break;
-    }
-    // centred vertically as sa-mp's DT_VCENTER
-    int lines = CFont::GetNumberLines(x, 0.0f, szText);
-    float y = (h - lines * CFont::GetHeight()) * 0.5f;
-    CFont::PrintString(x, y, szText);
-    CFont::RenderFontBuffer();
-    CFont::SetEdge(0);
-
-    s_pTextCamera->endUpdate();
-    s_pTextCamera->frameBuffer = nullptr;
-}
+void ObjectMaterialsShutdown() {}
 
 void ObjectMaterialsPreRender()
 {
     CRenderZone zone("ObjectMaterialsPreRender");
-    if (s_objects.empty() || !Scene.camera)
-        return;
-    bool bCamera = false;
     for (auto& it : s_objects)
     {
         NetObject* pNet = it.second;
-        // only streamed in objects draw
+        // only streamed in objects get their text, as sa-mp's ConstructMaterialText
         if (!pNet->pObject || !pNet->pObject->m_pRwObject)
             continue;
         for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         {
             NetObjectMaterial* pMat = &pNet->Materials[i];
-            // drawn once as sa-mp's material text, a gl render target keeps its contents
-            if (pMat->byteType != 2 || !pMat->pTexture || pMat->bTextDrawn)
+            if (pMat->byteType != 2 || pMat->bTextDrawn)
                 continue;
-            if (!bCamera)
-            {
-                if (!CreateTextCamera())
-                    return;
-                bCamera = true;
-            }
-            RenderText(pMat);
+            CreateTextTexture(pMat);
+            // the attempt counts even when it made nothing
             pMat->bTextDrawn = true;
         }
     }

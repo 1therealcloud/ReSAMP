@@ -9,16 +9,18 @@ enum
     OBJECT_MATERIAL_TEXT_ALIGN_RIGHT = 2
 };
 
-// SetObjectMaterialText: text rasterised with freetype into an rw texture the object pool binds to the material
+// SetObjectMaterialText: sa-mp's CObjectMaterialText, the d3dx font drawn with freetype into an rw texture
 class CObjectMaterialText
 {
 public:
     CObjectMaterialText();
     ~CObjectMaterialText();
 
-    // colors are argb; materialSize is samp's OBJECT_MATERIAL_SIZE_* (10..140)
-    rw::Texture* Create(const char* text, const char* fontFace, uint8 fontSize, uint8 materialSize, uint32 fontColor, uint32 backgroundColor, uint8 bold, uint8 align);
-    static void GetMaterialSize(uint8 materialSize, int* width, int* height);
+    // CObjectMaterialText::Create's arguments, colours argb, size from GetMaterialSize; the text is utf-8
+    static rw::Texture* Create(const char* text, const char* fontFace, uint8 fontSize, int width, int height, uint32 fontColor, uint32 backgroundColor, uint8 bold,
+                               uint8 align);
+    // samp's OBJECT_MATERIAL_SIZE_* (10 to 140 in steps of 10), false for any other value
+    static bool GetMaterialSize(uint8 materialSize, int* width, int* height);
 };
 
 extern CObjectMaterialText* pObjectMaterialText;
