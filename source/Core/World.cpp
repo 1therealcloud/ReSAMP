@@ -6,6 +6,7 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
+#include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
@@ -17,6 +18,7 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/localplayer.h"
@@ -38,6 +40,7 @@
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
+#include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/ProjectileInfo.h"
@@ -49,6 +52,7 @@
 #include "Entity.h"
 #include "Fire.h"
 #include "ModelIndices.h"
+#include "Pad.h"
 #include "Physical.h"
 #include "Pools.h"
 #include "Timer.h"
@@ -1237,14 +1241,108 @@ void CWorld::CastShadowSectorList(CPtrList& list, float xmin, float ymin, float 
     }
 }
 
-// sa-mp: a remote-driven vehicle processes with its driver's synced pad
+static const float NET_VEHICLE_PROCESS_RANGE = 200.0f;
+
+// sa-mp: near the local player, with the ground under it loaded
+static bool IsVehicleInProcessRange(CVehicle* pVehicle)
+{
+    CPed* pLocalPed = CWorld::Players[0].pPed;
+    if (!pLocalPed)
+        return false;
+    CVector2D vecDist(pLocalPed->GetPosition() - pVehicle->GetPosition());
+    return vecDist.MagnitudeSqr() <= CMaths::Sqr(NET_VEHICLE_PROCESS_RANGE) && CColStore::HasCollisionLoaded(pVehicle->GetPosition(), 0);
+}
+
+static void ReleasePedals(CControllerState& state)
+{
+    state.ButtonCross = 0;
+    state.ButtonSquare = 0;
+}
+
+// sa-mp: no gas or brake with the engine off, a heli isn't flown at all
+static void ApplyEngineState(CVehicle* pVehicle)
+{
+    if (pVehicle->m_nVehicleFlags.bEngineOn)
+    {
+        if (pVehicle->GetStatus() == STATUS_ABANDONED)
+            pVehicle->SetStatus(STATUS_PLAYER);
+        return;
+    }
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI && pVehicle->GetStatus() == STATUS_PLAYER)
+        pVehicle->SetStatus(STATUS_ABANDONED);
+    ReleasePedals(CPad::GetPad(0)->NewState);
+    ReleasePedals(CPad::GetPad(0)->OldState);
+}
+
+// sa-mp: a remote-driven vehicle processes with its driver's synced pad, its height and lean stay as synced
+static void ProcessRemoteVehicleControl(CVehicle* pVehicle)
+{
+    int32 nType = pVehicle->GetVehicleType();
+    bool bBike = nType == VEHICLE_TYPE_BIKE || nType == VEHICLE_TYPE_BMX;
+    float fLean = 0.0f, fDesiredLean = 0.0f;
+    if (bBike)
+    {
+        fLean = ((CBike*)pVehicle)->RideAnimData.m_fLeanAngle;
+        fDesiredLean = ((CBike*)pVehicle)->RideAnimData.m_fDesiredLeanAngle;
+    }
+    float fPosZ = pVehicle->GetPosition().z;
+    float fSpeedZ = pVehicle->m_vecMoveSpeed.z;
+
+    pVehicle->ProcessControl();
+
+    bool bKeepHeight = nType == VEHICLE_TYPE_BOAT || nType == VEHICLE_TYPE_PLANE || nType == VEHICLE_TYPE_HELI;
+    if (bKeepHeight || (!IsTrainPartModel(pVehicle->GetModelIndex()) && !IsVehicleInProcessRange(pVehicle)))
+    {
+        pVehicle->GetMatrix().GetTranslate().z = fPosZ;
+        pVehicle->m_vecMoveSpeed.z = fSpeedZ;
+    }
+    if (bBike)
+    {
+        // half the way a frame at sa-mp's 100 fps
+        float fShare = pVehicle->GetWasPostponed() ? 0.0f : 1.0f - CMaths::Pow(0.5f, CTimer::GetTimeStep() / 0.5f);
+        ((CBike*)pVehicle)->RideAnimData.m_fLeanAngle = fLean + (fDesiredLean - fLean) * fShare;
+        ((CBike*)pVehicle)->RideAnimData.m_fDesiredLeanAngle = fDesiredLean;
+    }
+}
+
 static void ProcessEntityControl(CEntity* pEntity)
 {
-    CPed* pDriver = pEntity->GetIsTypeVehicle() ? ((CVehicle*)pEntity)->pDriver : nullptr;
-    bool bNet = pDriver && CRemotePlayer::BeginControl(pDriver);
-    pEntity->ProcessControl();
-    if (bNet)
+    if (!pNetGame || !pEntity->GetIsTypeVehicle())
+    {
+        pEntity->ProcessControl();
+        return;
+    }
+
+    CVehicle* pVehicle = (CVehicle*)pEntity;
+    CPed* pDriver = pVehicle->pDriver;
+    if (pDriver && CRemotePlayer::BeginControl(pDriver))
+    {
+        ApplyEngineState(pVehicle);
+        ProcessRemoteVehicleControl(pVehicle);
         CRemotePlayer::EndControl(pDriver);
+    }
+    else if (pDriver && pDriver == CWorld::Players[0].pPed)
+    {
+        CPad* pPad = CPad::GetPad(0);
+        CControllerState savedNew = pPad->NewState;
+        CControllerState savedOld = pPad->OldState;
+        bool bReleased = !pVehicle->m_nVehicleFlags.bEngineOn;
+        ApplyEngineState(pVehicle);
+        pVehicle->ProcessControl();
+        if (bReleased)
+        {
+            pPad->NewState = savedNew;
+            pPad->OldState = savedOld;
+        }
+    }
+    else
+    {
+        // sa-mp: one without a driver waits where it is until its ground is loaded, it would fall through
+        CVehicle* pTowing = pVehicle->m_pTowingVehicle;
+        bool bTowed = pTowing && pTowing->pDriver && pTowing->pDriver->m_nPedFlags.bInVehicle;
+        if (bTowed || IsTrainPartModel(pVehicle->GetModelIndex()) || IsVehicleInProcessRange(pVehicle))
+            pVehicle->ProcessControl();
+    }
 }
 
 void CWorld::Process()

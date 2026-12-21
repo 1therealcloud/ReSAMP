@@ -1732,14 +1732,11 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
             nProcContFlags += 2;
             m_nBikeFlags.bGettingPickedUp = false;
 
-            // sa-mp: the driver's state, not the local player's; remote drivers read pad 1 (swapped in by the netcode)
+            // sa-mp: the driver's state, not the local player's; a remote driver's pad is swapped in as pad 0
             if (pDriver == NULL || (pDriver->GetPedState() != PED_EXIT_CAR && pDriver->GetPedState() != PED_DRAGGED_FROM_CAR))
             {
                 if (pDriver)
-                {
-                    if (CWorld::Players[0].pPed == pDriver)
-                        ProcessControlInputs(0);
-                }
+                    ProcessControlInputs(0);
 
                 float fLeanForce = 0.0f;
                 if (RideAnimData.m_fLeanFwd < 0.0f)

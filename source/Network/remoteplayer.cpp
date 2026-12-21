@@ -56,6 +56,7 @@ struct NetSavedControl
     float aspect;
     float skills[NUM_WEAPON_SKILL_STATS];
     uint16 pad0Disable, pad1Disable;
+    bool bMouseSteering, bMouseFlying;
 };
 static_assert(sizeof(NetSavedControl) <= 0x130, "NetSavedControl");
 
@@ -1085,6 +1086,10 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     s->pad0Disable = pad0->DisablePlayerControls;
     s->pad1Disable = pad1->DisablePlayerControls;
     pad0->DisablePlayerControls = pad1->DisablePlayerControls = 0;
+    // the local mouse doesn't steer a remote player's vehicle
+    s->bMouseSteering = CVehicle::m_bEnableMouseSteering;
+    s->bMouseFlying = CVehicle::m_bEnableMouseFlying;
+    CVehicle::m_bEnableMouseSteering = CVehicle::m_bEnableMouseFlying = false;
 
     // sa-mp: no keys while the state doesn't match the ped (spawned, wasted, on foot still in a vehicle)
     uint16 lr = 0, ud = 0, keys = 0;
@@ -1155,6 +1160,8 @@ void CRemotePlayer::RestoreControlState()
     pad1->OldState = s->pad1Old;
     pad0->DisablePlayerControls = s->pad0Disable;
     pad1->DisablePlayerControls = s->pad1Disable;
+    CVehicle::m_bEnableMouseSteering = s->bMouseSteering;
+    CVehicle::m_bEnableMouseFlying = s->bMouseFlying;
     CWorld::PlayerInFocus = m_SavedPlayerInFocus;
 
     CCam& cam = TheCamera.Cams[0];
