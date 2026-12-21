@@ -153,8 +153,6 @@ public:
 private:
     void UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateOnFootTargetPosition();
-    void PullToOnFootTarget(int iElapsed);
-    void UpdateRunAnimSpeed(const CVector& vecPedPos);
     void ClearSyncedKeys();
     void UpdateOnFootRotation();
     void UpdateInCarMatrixAndSpeed(CGameQuaternion* quat, CVector* vecPos, CVector* vecMoveSpeed);
@@ -198,9 +196,6 @@ private:
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;
-    // the ped's position at the last packet and how far the pull moved it since
-    CVector m_vecRunMeasurePos;
-    CVector m_vecRunPulled;
     CVector m_vecInCarTargetPos;
     CVector m_vecInCarTargetSpeed;
     CGameQuaternion m_InCarQuaternion;

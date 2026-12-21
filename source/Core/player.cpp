@@ -491,7 +491,6 @@ void CPlayerPedData::SetInitialState()
     m_wetness = 0;
     m_fSprintEnergy = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_SPRINT_ENERGY);
     m_fSprintControlCounter = 0.0f;
-    m_fRemoteRunAnimSpeed = 1.0f;
     m_fBreath = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
     m_bRequireHandleBreath = false;
     m_FireHSMissilePressedTime = 0;
