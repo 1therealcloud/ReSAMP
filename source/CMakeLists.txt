@@ -465,4 +465,7 @@ else()
 	find_package(Threads REQUIRED)
 	target_compile_definitions(gta_sa PRIVATE HAVE_FONTCONFIG)
 	target_link_libraries(gta_sa PRIVATE Fontconfig::Fontconfig Threads::Threads ${CMAKE_DL_LIBS})
+	# mimgui's ffi looks its functions up in the exe, only they are exported: the rest could take the place of the
+	# system libraries' own
+	target_link_options(gta_sa PRIVATE "-Wl,--export-dynamic-symbol=ig[A-Z]*" "-Wl,--export-dynamic-symbol=Im[A-Z]*")
 endif()
