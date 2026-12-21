@@ -60,10 +60,11 @@ jobs:
           "-DCMAKE_C_FLAGS_RELWITHDEBINFO=/O2 /Ob3 /Oi /Ot /Gy /Gw /GS- /GL ${{ matrix.arch }} /DNDEBUG"
           "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=/O2 /Ob3 /Oi /Ot /Gy /Gw /GS- /GL ${{ matrix.arch }} /DNDEBUG"
           "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=/LTCG /OPT:REF /OPT:ICF /DEBUG:FULL /INCREMENTAL:NO"
+          "-DCMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO=/LTCG /OPT:REF /OPT:ICF /DEBUG:FULL /INCREMENTAL:NO"
           "-DCMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO=/LTCG"
 
       - name: build
-        run: cmake --build build/ci --target gta_sa
+        run: cmake --build build/ci --target gta_sa moonloader
 
       - uses: gcarreno/setup-lazarus@v3
         with:
@@ -77,11 +78,17 @@ jobs:
           lazbuild --build-mode=Release64 tools/exgui/samp.lpi
           cp tools/exgui/release/win64/samp.exe build/binaries/${{ matrix.out }}/RelWithDebInfo/
 
+      # moonloader's lua libraries, it looks for them next to the game
+      - name: moonloader folder
+        shell: bash
+        run: cp -r resource/moonloader build/binaries/${{ matrix.out }}/RelWithDebInfo/
+
       - uses: actions/upload-artifact@v4
         with:
           name: RelWithDebInfo-Windows-${{ matrix.name }}-x64
           path: |
             build/binaries/${{ matrix.out }}/RelWithDebInfo/**
+            !build/binaries/${{ matrix.out }}/RelWithDebInfo/luajit_*
 
   linux:
     runs-on: ubuntu-24.04
@@ -145,9 +152,10 @@ jobs:
           "-DCMAKE_C_FLAGS_RELWITHDEBINFO=$FLAGS"
           "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=$FLAGS"
           "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=-Wl,-O1 -Wl,--gc-sections -Wl,--as-needed"
+          "-DCMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO=-Wl,-O1 -Wl,--gc-sections -Wl,--as-needed"
 
       - name: build
-        run: cmake --build build/ci --target gta_sa
+        run: cmake --build build/ci --target gta_sa moonloader
 
       # setup-lazarus' sourceforge debs don't install here, ubuntu's own lazarus does
       - name: launcher
@@ -156,13 +164,20 @@ jobs:
           lazbuild --build-mode=Release64 --os=linux --cpu=x86_64 --ws=gtk2 tools/exgui/samp.lpi
           cp tools/exgui/release/win64/samp build/binaries/${{ matrix.out }}/RelWithDebInfo/
 
-      # the symbols go to gta_sa.debug, which gdb finds through the binary's debuglink
+      # the symbols go to a .debug next to each binary, which gdb finds through its debuglink
       - name: symbols
         run: |
           cd build/binaries/${{ matrix.out }}/RelWithDebInfo
           objcopy --only-keep-debug --compress-debug-sections=zlib gta_sa gta_sa.debug
           objcopy --strip-debug --add-gnu-debuglink=gta_sa.debug gta_sa
           chmod +x gta_sa
+          cd plugins
+          objcopy --only-keep-debug --compress-debug-sections=zlib moonloader.so2 moonloader.debug
+          objcopy --strip-debug --add-gnu-debuglink=moonloader.debug moonloader.so2
+
+      # moonloader's lua libraries, it looks for them next to the game
+      - name: moonloader folder
+        run: cp -r resource/moonloader build/binaries/${{ matrix.out }}/RelWithDebInfo/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -170,6 +185,8 @@ jobs:
           path: |
             build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa
             build/binaries/${{ matrix.out }}/RelWithDebInfo/gta_sa.debug
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/moonloader
+            build/binaries/${{ matrix.out }}/RelWithDebInfo/plugins
             build/binaries/${{ matrix.out }}/RelWithDebInfo/samp
 
   # every master build that passes replaces the nightly release
