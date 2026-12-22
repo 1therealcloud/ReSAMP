@@ -11,7 +11,9 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/netgame.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Renderer/font.h"
+#include "../Text/localisation.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
@@ -24,8 +26,6 @@
 #include "Pad.h"
 #include "Timer.h"
 #include "World.h"
-#include "localisation.h"
-#include "player.h"
 
 #include <stdio.h>
 #include <string.h>

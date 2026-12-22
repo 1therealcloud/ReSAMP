@@ -1,6 +1,6 @@
+#include "../Collision/SurfaceTable.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
-#include "../Core/SurfaceTable.h"
 #include "../ModLoader/DataMerge.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"

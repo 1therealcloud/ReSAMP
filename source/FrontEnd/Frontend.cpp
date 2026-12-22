@@ -11,12 +11,8 @@
 #include "../Core/Game.h"
 #include "../Core/Main.h"
 #include "../Core/Pad.h"
-#include "../Core/Renderer.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/localisation.h"
-#include "../Core/player.h"
-#include "../Core/user.h"
 #include "../Core/zones.h"
 #include "../Effects/fx.h"
 #include "../GUI/DXUT/guibase.h"
@@ -25,7 +21,9 @@
 #include "../ModLoader/ModLoaderMenu.h"
 #include "../Network/gangzonepool.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/Renderer.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
@@ -34,6 +32,7 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/script.h"
+#include "../Text/localisation.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
@@ -45,6 +44,7 @@
 #include "hud.h"
 #include "hud_colour.h"
 #include "menusystem.h"
+#include "user.h"
 
 #include <tracy/Tracy.hpp>
 

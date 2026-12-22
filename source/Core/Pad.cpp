@@ -8,6 +8,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
@@ -16,7 +17,6 @@
 #include "Camera.h"
 #include "Timer.h"
 #include "controllerconfig.h"
-#include "player.h"
 
 #include <tracy/Tracy.hpp>
 

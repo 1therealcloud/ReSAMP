@@ -28,16 +28,21 @@
 #include "../Renderer/Upscaler.h"
 #endif
 #include "../Animation/RpAnimBlend.h"
+#include "../Effects/ropes.h"
+#include "../FrontEnd/user.h"
 #include "../Network/netgame.h"        // sa-mp
 #include "../Objects/ObjectMaterial.h" // sa-mp
+#include "../Peds/player.h"
 #include "../Plugins/PluginManager.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/RenderZone.h"
+#include "../Renderer/Renderer.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/StencilShadows.h"
+#include "../Renderer/TimeCycle.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/clouds.h"
 #include "../Renderer/color.h"
@@ -74,13 +79,8 @@
 #include "Game.h"
 #include "Main.h"
 #include "Pad.h"
-#include "Renderer.h"
-#include "TimeCycle.h"
 #include "Timer.h"
 #include "World.h"
-#include "player.h"
-#include "ropes.h"
-#include "user.h"
 
 #include <SDL3/SDL_timer.h>
 #include <tracy/Tracy.hpp>

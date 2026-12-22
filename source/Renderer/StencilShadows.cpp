@@ -5,7 +5,6 @@
 #include "../Core/Pools.h"
 #include "../Core/PtrList.h"
 #include "../Core/Sector.h"
-#include "../Core/TimeCycle.h"
 #include "../Core/World.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
@@ -24,6 +23,7 @@
 #include "RenderZone.h"
 #include "RtShadows.h"
 #include "Sprite.h"
+#include "TimeCycle.h"
 #include "color.h"
 #include "sprite2d.h"
 

@@ -24,7 +24,6 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
-#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../ModLoader/ModFiles.h"
@@ -36,6 +35,7 @@
 #include "../platform/platform.h"
 #include "Coronas.h"
 #include "RenderZone.h"
+#include "TimeCycle.h"
 #include "weather.h"
 
 #include <tracy/Tracy.hpp>

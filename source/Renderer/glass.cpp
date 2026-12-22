@@ -7,13 +7,12 @@
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
 #include "../Collision/CompressedFloat.h"
+#include "../Collision/SurfaceTable.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../Core/Sector.h"
-#include "../Core/SurfaceTable.h"
-#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Effects/fx.h"
@@ -24,6 +23,7 @@
 #include "RenderZone.h"
 #include "Shadows.h"
 #include "Sprite.h"
+#include "TimeCycle.h"
 #include "color.h"
 
 #include <tracy/Tracy.hpp>

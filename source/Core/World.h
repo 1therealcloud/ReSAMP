@@ -1,10 +1,10 @@
 #pragma once
 
 #include "../Maths/Vector.h"
+#include "../Peds/player.h"
 #include "Game.h"
 #include "Sector.h"
 #include "dma.h"
-#include "player.h"
 
 // a world coordinate in sectors and in LOD sectors
 #define WORLD_TO_SECTOR(x) (((x) / 50.0f) + 60.0f)

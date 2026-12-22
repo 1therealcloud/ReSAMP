@@ -1,9 +1,9 @@
 #pragma once
 
 #include "../Animation/AnimManagerData.h"
+#include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
-#include "dma.h"
 
 class CAutomobile;
 class CEntity;

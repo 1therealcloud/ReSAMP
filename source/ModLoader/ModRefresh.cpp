@@ -1,10 +1,9 @@
 // Mod Loader built into the game: the refresh, what changed in the modloader folder taken while the game runs (the
 // original's watcher.cpp, its journal and the plugins' reinstalls). The watcher only tells; the refresh runs at the
 // frame's start, from Idle
+#include "../Collision/SurfaceTable.h"
 #include "../Control/shopping.h"
 #include "../Core/FileMgr.h"
-#include "../Core/SurfaceTable.h"
-#include "../Core/TimeCycle.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
@@ -12,6 +11,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/ObjectData.h"
 #include "../Pipes/PC_PlantsMgr.h"
+#include "../Renderer/TimeCycle.h"
 #include "../Renderer/font.h"
 #include "../Task/TaskAttack.h"
 #include "../Text/text.h"

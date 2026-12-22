@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dma.h"
+#include "../Core/dma.h"
 
 class CColPoint;
 

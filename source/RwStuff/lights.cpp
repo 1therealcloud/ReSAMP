@@ -2,12 +2,12 @@
 
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
-#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/PostEffects.h"
+#include "../Renderer/TimeCycle.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/handlingMgr.h"
 

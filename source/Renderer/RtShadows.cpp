@@ -10,16 +10,15 @@
 #include "../Core/Game.h"
 #include "../Core/PtrList.h"
 #include "../Core/Sector.h"
-#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
-#include "../Core/player.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/player.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Pipes/MBR/CustomPipelinesCommon.h"
 #include "../Renderer/Draw.h"
@@ -32,6 +31,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "RenderZone.h"
+#include "TimeCycle.h"
 
 #include <tracy/Tracy.hpp>
 

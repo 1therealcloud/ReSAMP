@@ -2,11 +2,11 @@
 
 #include "../Core/ExtraSettings.h"
 #include "../Core/Game.h"
-#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/setup.h"
 #include "RenderZone.h"
+#include "TimeCycle.h"
 
 #include <tracy/Tracy.hpp>
 

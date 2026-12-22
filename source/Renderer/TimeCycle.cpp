@@ -1,18 +1,18 @@
 #include "TimeCycle.h"
 
+#include "../Core/Camera.h"
+#include "../Core/Clock.h"
+#include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
-#include "../Renderer/Coronas.h"
-#include "../Renderer/PostEffects.h"
-#include "../Renderer/Shadows.h"
-#include "../Renderer/weather.h"
-#include "../Renderer/zonecull.h"
-#include "Camera.h"
-#include "Clock.h"
-#include "Timer.h"
+#include "Coronas.h"
+#include "PostEffects.h"
+#include "Shadows.h"
+#include "weather.h"
+#include "zonecull.h"
 // for handling.cfg's units
+#include "../Core/Globals.h"
 #include "../Vehicles/handlingMgr.h"
-#include "Globals.h"
 
 #include <tracy/Tracy.hpp>
 

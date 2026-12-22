@@ -2,9 +2,9 @@
 
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
-#include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Vehicles/handlingMgr.h"
 
 #include <tracy/Tracy.hpp>

@@ -2,6 +2,7 @@
 
 #include "../FrontEnd/Frontend.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Renderer/font.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -11,7 +12,6 @@
 #include "Camera.h"
 #include "FileMgr.h"
 #include "Pad.h"
-#include "player.h"
 
 #include <tracy/Tracy.hpp>
 

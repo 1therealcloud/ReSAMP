@@ -1,9 +1,9 @@
 #pragma once
 
 #include "../Collision/ColBox.h"
+#include "../Core/dma.h"
 #include "../Maths/Vector.h"
-#include "../Renderer/color.h"
-#include "dma.h"
+#include "color.h"
 
 class CTimeCycleBox
 {

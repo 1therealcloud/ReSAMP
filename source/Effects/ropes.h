@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/dma.h"
 #include "../Maths/Vector.h"
-#include "dma.h"
 
 class CEntity;
 class CObject;

@@ -1,16 +1,16 @@
 #include "user.h"
 
 #include "../Control/entryexits.h"
-#include "../FrontEnd/hud.h"
+#include "../Core/Game.h"
+#include "../Core/World.h"
+#include "../Core/zones.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
-#include "Game.h"
-#include "World.h"
-#include "player.h"
-#include "zones.h"
+#include "hud.h"
 
 #include <tracy/Tracy.hpp>
 

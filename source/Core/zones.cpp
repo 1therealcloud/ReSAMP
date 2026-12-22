@@ -3,9 +3,9 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "../Peds/player.h"
 #include "Game.h"
 #include "Timer.h"
-#include "player.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../Text/text.h"
 #include "Camera.h"

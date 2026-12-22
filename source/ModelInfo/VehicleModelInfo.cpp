@@ -2,8 +2,7 @@
 
 #include "../Animation/AnimManager.h"
 #include "../Core/General.h"
-#include "../Core/ModelIds.h"
-#include "../Core/player.h"
+#include "../Peds/player.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
@@ -14,6 +13,7 @@
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
+#include "ModelIds.h"
 #include "ModelInfo.h"
 
 #include <ctype.h>

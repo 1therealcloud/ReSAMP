@@ -4,9 +4,9 @@
 
 #include "../../Core/Camera.h"
 #include "../../Core/ExtraSettings.h"
-#include "../../Core/TimeCycle.h"
 #include "../../Core/Timer.h"
 #include "../../Renderer/RenderZone.h"
+#include "../../Renderer/TimeCycle.h"
 #include "../../Renderer/weather.h"
 #include "../../RwStuff/TexDb.h"
 #include "../../RwStuff/WindPlugin.h"

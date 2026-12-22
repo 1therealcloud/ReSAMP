@@ -2,10 +2,10 @@
 
 #include "../Core/Camera.h"
 #include "../Core/General.h"
-#include "../Core/ModelIds.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "Automobile.h"
 #include "Vehicle.h"

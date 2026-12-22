@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../Core/Wanted.h"
-#include "../Core/player.h"
 #include "Ped.h"
+#include "Wanted.h"
+#include "player.h"
 
 class CColPoint;
 class CEventDamage;

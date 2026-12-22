@@ -13,9 +13,7 @@
 #include "../Core/Placeable.h"
 #include "../Core/PtrList.h"
 #include "../Core/QuadTree.h"
-#include "../Core/TimeCycle.h"
 #include "../Core/World.h"
-#include "../Core/player.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/hud.h"
 #include "../Interiors/InteriorManager.h"
@@ -27,7 +25,9 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/TimeCycle.h"
 #include "../Task/Task.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
@@ -39,7 +39,7 @@
 #include <string.h>
 
 // Maths.h's DEGTORAD
-#include "../Core/Renderer.h"
+#include "../Renderer/Renderer.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskSecondary.h"
 #include "../Text/text.h"

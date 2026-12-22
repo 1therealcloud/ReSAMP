@@ -2,7 +2,6 @@
 
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
-#include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Network/actorpool.h"
 #include "../Network/localplayer.h"
@@ -13,6 +12,7 @@
 #include "../Network/vehiclepool.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/StreamingUtil.h"
 #include "../Vehicles/Vehicle.h"

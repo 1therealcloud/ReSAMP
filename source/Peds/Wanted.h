@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dma.h"
+#include "../Core/dma.h"
 
 // the player's wanted state, reduced to the stars the hud draws: sa-mp sets them itself, nothing else reads them
 class CWanted

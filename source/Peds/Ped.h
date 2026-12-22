@@ -675,7 +675,7 @@ public:
 bool IsPedPointerValid(CPed* pPed);
 bool IsPedPointerValid_NotInWorld(CPed* pPed);
 
-#include "../Core/player.h"
+#include "player.h"
 
 inline CWanted* CPed::GetPlayerWanted() const
 {

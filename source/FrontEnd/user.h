@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/dma.h"
 #include "../Scripts/onsctime.h"
-#include "dma.h"
 
 class CVehicle;
 class CZone;

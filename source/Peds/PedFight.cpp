@@ -1,8 +1,8 @@
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
-#include "../Core/localisation.h"
 #include "../Task/TaskAttack.h"
+#include "../Text/localisation.h"
 #include "Ped.h"
 
 #include <stdio.h>
@@ -13,7 +13,6 @@
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
-#include "../Core/player.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -23,6 +22,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "PedIntelligence.h"
+#include "player.h"
 
 rw::Clump* pNastyClump;
 // nothing reads these two arrays

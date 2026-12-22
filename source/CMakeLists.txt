@@ -136,31 +136,31 @@ add_executable(gta_sa WIN32
 	Core/ExtraSettings.cpp
 	Core/FileLoader.cpp
 	Core/FileMgr.cpp
-	Core/Fire.cpp
+	Effects/Fire.cpp
 	Core/Game.cpp
 	Core/General.cpp
 	Core/Globals.cpp
 	Core/inifile.cpp
 	Core/KeyGen.cpp
-	Core/localisation.cpp
+	Text/localisation.cpp
 	Core/Main.cpp
-	Core/ModelIndices.cpp
+	ModelInfo/ModelIndices.cpp
 	Core/Pad.cpp
 	Core/CollisionGrid.cpp
 	Core/Physical.cpp
 	Core/Placeable.cpp
-	Core/player.cpp
+	Peds/player.cpp
 	Core/Pools.cpp
 	Core/PtrList.cpp
 	Core/QuadTree.cpp
 	Core/references.cpp
-	Core/Renderer.cpp
-	Core/Ropes.cpp
+	Renderer/Renderer.cpp
+	Effects/Ropes.cpp
 	Core/Stats.cpp
-	Core/SurfaceTable.cpp
-	Core/TimeCycle.cpp
+	Collision/SurfaceTable.cpp
+	Renderer/TimeCycle.cpp
 	Core/Timer.cpp
-	Core/user.cpp
+	FrontEnd/user.cpp
 	Core/World.cpp
 	Core/zones.cpp
 	Core/ScriptCamera.cpp

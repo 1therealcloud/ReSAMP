@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dma.h"
+#include "../Core/dma.h"
 
 extern uint16 MI_HARVESTERBODYPART1;
 extern uint16 MI_HARVESTERBODYPART2;

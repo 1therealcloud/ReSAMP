@@ -1,7 +1,6 @@
 #include "Collision.h"
 
 #include "../Core/Camera.h"
-#include "../Core/SurfaceTable.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
@@ -27,6 +26,7 @@
 #include "ColStore.h"
 #include "ColTriangle.h"
 #include "StoredCollPoly.h"
+#include "SurfaceTable.h"
 
 #include <tracy/Tracy.hpp>
 

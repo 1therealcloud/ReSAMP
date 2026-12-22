@@ -1,9 +1,9 @@
 #include "handy.h"
 
 #include "../Core/KeyGen.h"
-#include "../Core/TimeCycle.h"
 #include "../Maths/Vector.h"
 #include "../Renderer/2DEffect.h"
+#include "../Renderer/TimeCycle.h"
 
 #include <string.h>
 
