@@ -84,7 +84,7 @@ bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 qu
         m_bAntialiased = true;
     else
     {
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
         // default quality follows the desktop smoothing setting like gdi does for d3dx
         BOOL smoothing = TRUE;
         SystemParametersInfoA(SPI_GETFONTSMOOTHING, 0, &smoothing, 0);

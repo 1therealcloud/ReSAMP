@@ -403,12 +403,12 @@ void NetCarModEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 
 
 // ClientCheck hashes these gta_sa objects (server offset + length) as the 32-bit original lays them out, so they
 // are hashed from images built in that layout
-#ifdef __GNUC__
+#if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof" // ccolmodel has a constructor, its layout is still the plain one
 #endif
 static_assert(offsetof(CColModel, m_level) == 0x28, "CColModel::m_level gta_sa offset");
-#ifdef __GNUC__
+#if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 #pragma GCC diagnostic pop
 #endif
 static_assert(sizeof(CPhysical::CPhysicalFlags) == 4, "CPhysical flags are one dword");

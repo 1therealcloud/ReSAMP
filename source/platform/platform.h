@@ -44,7 +44,7 @@ bool MakeDirectory(const char* path);
 bool GetWorkingDirectory(char* buffer, size_t size);
 bool SetWorkingDirectory(const char* path);
 // the separator the game's paths are built with
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 #define PATH_SEPARATOR '\\'
 #define PATH_SEPARATOR_STRING "\\"
 #else

@@ -76,7 +76,7 @@ void* InitInstance(void* instance)
     // WM_GETMINMAXINFO's minimum
     SDL_SetWindowMinimumSize(gWindow, 320, 240);
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     // the win32 handle, which the gui takes
     return SDL_GetPointerProperty(SDL_GetWindowProperties(gWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 #else
@@ -178,7 +178,7 @@ void ApplyVideoMode(int32 Mode)
 
     if (vm.flags & rw::VIDEOMODEEXCLUSIVE)
     {
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
         SDL_DisplayMode mode;
         const SDL_DisplayID display = SDL_GetDisplayForWindow(gWindow);
 
@@ -457,7 +457,7 @@ void ToggleWindowedMode()
             return;
         }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
         // d3d9's exclusive mode left the window topmost, which sdl doesn't know about
         SetWindowPos((HWND)PSGLOBAL(m_field0), HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 #endif
@@ -493,11 +493,11 @@ void ToggleWindowedMode()
         CSettings__SetCurrentVideoMode(fullscreenMode);
     }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     if (IsWindowedMode())
 #endif
         ResizeCameraToClient();
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     else
     {
         rw::Rect rect;
@@ -552,7 +552,7 @@ void RememberDeviceSelection(bool bDoNotShowAgain)
 // the device dialog, false if it was cancelled
 static rw::bool32 ShowDeviceDialog(void* instance, void* window)
 {
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     // silentpatch: dpi unaware, so windows scales the dialog up
     DPI_AWARENESS_CONTEXT oldDpiContext = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
     rw::bool32 result = DialogBoxParamA((HINSTANCE)instance, MAKEINTRESOURCE(104), (HWND)window, DialogFunc, 0) != 0;

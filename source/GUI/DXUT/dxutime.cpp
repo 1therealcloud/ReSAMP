@@ -8,7 +8,7 @@
 #define LANG_CHT MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL)
 #define LANG_CHS MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED)
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 
 #include <immdev.h>
 #include <strsafe.h>
@@ -125,7 +125,7 @@ CDXUTIMEEditBox::CDXUTIMEEditBox(CDXUTDialog* pDialog)
 
 CDXUTIMEEditBox::~CDXUTIMEEditBox() {}
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 void CDXUTIMEEditBox::SendKey(uint8 nVirtKey)
 {
     keybd_event(nVirtKey, 0, 0, 0);
@@ -157,7 +157,7 @@ void CDXUTIMEEditBox::ResetCompositionString()
     memset(s_abCompStringAttr, 0, sizeof(s_abCompStringAttr));
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 // 0 for non chinese / old chinese ime, else version | language (index 0) or dwFileVersionLS (index 1)
 uint32 CDXUTIMEEditBox::GetImeId(UINT uIndex)
 {
@@ -1547,7 +1547,7 @@ void CDXUTIMEEditBox::Render(float fElapsedTime)
         else if (s_CandList.bShowWindow)
             RenderCandidateReadingWindow(fElapsedTime, false);
 
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
         // where the system's own ime popups go when it draws them itself
         if (m_bHasFocus)
         {
@@ -1583,7 +1583,7 @@ void CDXUTIMEEditBox::Initialize()
     s_CompString.SetBufferSize(MAX_COMPSTRING_SIZE);
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 void CDXUTIMEEditBox::Uninitialize()
 {
     if (s_hDllIme)

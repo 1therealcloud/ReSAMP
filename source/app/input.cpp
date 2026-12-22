@@ -29,7 +29,7 @@ float gCursorX;
 
 float gCursorY;
 
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
 // the relative mode was just taken
 rw::bool32 gDropNextMotion;
 #endif
@@ -105,7 +105,7 @@ void UpdateRelativeMouse()
     // a refused grab is tried again on the next call (each frame's psMouseSetPos, focus)
     if (!SDL_SetWindowRelativeMouseMode(gWindow, relative))
         return;
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
     gDropNextMotion = relative;
     gMouseDeltaX = 0.0f;
     gMouseDeltaY = 0.0f;
@@ -137,7 +137,7 @@ void psMouseSetPos(rw::V2d* pos)
             UpdateRelativeMouse();
         }
         // in a drag put where the game wants it, else held by the relative mode
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
         if (gInSizeMove || !SDL_GetWindowRelativeMouseMode(gWindow))
 #else
         // no warp while the relative mode is refused or waits, as async warps (x11) undo the movement

@@ -109,7 +109,7 @@ static void MakeMenuText(const std::string& text, char* pOut, size_t size)
     for (size_t i = 0; i < text.size() && length + 1 < size; i++)
     {
         unsigned char c = (unsigned char)text[i];
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
         if ((c & 0xc0) == 0x80)
             continue;
 #endif

@@ -11,7 +11,7 @@
 #include <vector>
 
 // names of their own: a mod's other libraries in the folder are never opened
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 #define PLUGIN_EXTENSION ".dll2"
 #else
 #define PLUGIN_EXTENSION ".so2"

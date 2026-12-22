@@ -108,7 +108,7 @@ inline char* StrUpper(char* text)
 // the local time of t, false if there is none
 inline bool LocalTime(time_t t, struct tm* out)
 {
-#if defined(_MSC_VER)
+#if defined(COMPILER_MSVC) || defined(COMPILER_CLANG_CL)
     return localtime_s(out, &t) == 0;
 #else
     return localtime_r(&t, out) != NULL;
@@ -117,7 +117,7 @@ inline bool LocalTime(time_t t, struct tm* out)
 
 // msvc's crt names for the code still calling them (the stricmp family everywhere, being the original's), on the
 // helpers above elsewhere
-#if !defined(_MSC_VER)
+#if !defined(COMPILER_MSVC) && !defined(COMPILER_CLANG_CL)
 #include <errno.h>
 
 #define _TRUNCATE ((size_t)-1)

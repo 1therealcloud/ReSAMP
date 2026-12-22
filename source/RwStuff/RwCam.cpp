@@ -19,7 +19,7 @@ void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspe
         if (!rect)
         {
             // off windows fullscreen has no mode change (x11, wayland), the camera keeps the window's size
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
             if (videoMode.flags & rw::VIDEOMODEEXCLUSIVE)
             {
                 r.w = videoMode.width;

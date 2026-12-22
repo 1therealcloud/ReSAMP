@@ -5,7 +5,7 @@
 
 #include "../../platform/wintypes.h"
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 #include <imm.h>
 #endif
 
@@ -736,7 +736,7 @@ public:
     static void EnableImeSystem(bool bEnable);
 
     virtual void Render(float fElapsedTime);
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     virtual bool MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam);
     virtual bool HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam);
 #endif
@@ -756,7 +756,7 @@ public:
     {
         return s_bShowReadingWindow;
     }
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     static void ResetDefaultContext(HWND window);
 #else
     static bool CompositionOpen()
@@ -770,7 +770,7 @@ public:
 #endif
 
 protected:
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     static uint16 GetLanguage()
     {
         return LOWORD(s_hklCurrent);
@@ -791,7 +791,7 @@ protected:
     }
     static void ResetCompositionString();
     static uint32 GetImeId(UINT uIndex = 0);
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     static void SendKey(uint8 nVirtKey);
     static void CheckInputLocale();
     static void CheckToggleState();
@@ -833,7 +833,7 @@ protected:
         RECT rcCandidate;
     };
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     struct CInputLocale
     {
         HKL m_hKL;
@@ -1057,7 +1057,7 @@ extern uint32 g_inputImeActivityTick;
 bool ChatImeActive();
 void InputEnableIme(bool enable);
 void InputResetIme();
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
 // sdl's SDL_EVENT_TEXT_EDITING / _CANDIDATES / SDL_EVENT_KEYMAP_CHANGED into the ime box
 void InputImeEditing(const char* text, int start, int length);
 void InputImeCandidates(const char* const* candidates, int count, int selected, bool horizontal);

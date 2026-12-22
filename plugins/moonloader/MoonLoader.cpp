@@ -3,7 +3,7 @@
 #include "LuaNatives.h"
 #include "LuaScript.h"
 
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 // curl.h skips winsock2 under the project's _WINSOCKAPI_
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -135,7 +135,7 @@ void CMoonLoader::Log(eMoonLogType type, CLuaScript* pScript, const char* format
     time_t seconds = std::chrono::system_clock::to_time_t(now);
     int32_t micro = (int32_t)(std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count() % 1000000);
     struct tm local;
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
     localtime_s(&local, &seconds);
 #else
     localtime_r(&seconds, &local);

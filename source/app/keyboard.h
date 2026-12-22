@@ -22,6 +22,6 @@ int ScancodeToVirtualKey(int scancode);
 bool IsExtendedScancode(int scancode);
 
 // the virtual-key codes, where windows.h doesn't give them
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
 #include "../platform/vkcodes.h"
 #endif

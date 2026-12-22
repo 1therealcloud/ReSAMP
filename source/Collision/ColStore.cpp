@@ -27,7 +27,7 @@
 #include <string.h>
 
 // strncasecmp under its old crt name (General.h has strcasecmp)
-#if defined(_MSC_VER)
+#if defined(COMPILER_MSVC) || defined(COMPILER_CLANG_CL)
 #define strncasecmp strnicmp
 #endif
 

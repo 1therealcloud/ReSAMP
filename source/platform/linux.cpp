@@ -321,7 +321,7 @@ static void CrashHandler(int signal, siginfo_t* info, void* userContext)
             location[0] = '\0';
 
             const ucontext_t* context = (const ucontext_t*)userContext;
-#if defined(__x86_64__)
+#if defined(ARCH_X64)
             const greg_t* r = context->uc_mcontext.gregs;
             CrashFormatAddress(address, sizeof(address), (const void*)r[REG_RIP]);
             fprintf(file, "Module: %s\n", address);

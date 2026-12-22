@@ -37,7 +37,7 @@ class CVehicle;
 #define NUM_PEDINTELLIGENCES NUM_PEDS
 
 // the slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them on 64-bit)
-#if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
+#if defined(ARCH_32BIT)
 #define TASK_POOL_SLOT_SIZE 128
 #define EVENT_POOL_SLOT_SIZE 68
 #else
@@ -58,7 +58,7 @@ typedef class CPool<CPed, CPlayerPed> CPedPool;
 
 // each pool's second argument is its largest class, which 64-bit pointers change. On 64-bit the vehicle slot is sized
 // by hand: CPlane as the argument would need its header in every unit that reads the pool
-#if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
+#if defined(ARCH_32BIT)
 typedef class CPool<CVehicle, CHeli> CVehiclePool;
 #else
 typedef class CPool<CVehicle, char[VEHICLE_POOL_SLOT_SIZE_64]> CVehiclePool;

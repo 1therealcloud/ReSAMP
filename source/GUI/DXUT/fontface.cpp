@@ -16,7 +16,7 @@
 #include <string.h>
 #include <string>
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 #include <windows.h>
 #else
 #include <dirent.h>
@@ -161,7 +161,7 @@ static FT_Library FontLibrary()
 // paths are utf-8, freetype's own stream would open them in the ansi codepage on windows
 static FILE* FontOpenFile(const char* path)
 {
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     std::wstring wide;
     for (const char *p = path, *end = path + strlen(path); p < end;)
     {
@@ -337,7 +337,7 @@ static bool FontHasFamily(const FontFaceInfo& info, const std::string& family)
     return false;
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 static std::string FontWideToUtf8(const wchar_t* text)
 {
     std::string out;
@@ -616,7 +616,7 @@ static bool FontResolve(const char* faceName, int weight, FontMatch& match)
     std::string family = FontLower(faceName);
     if (FontPickFace(FontFindFamily(family), weight, match))
         return true;
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     std::string substitute;
     if (FontSubstitute(family, substitute) && FontPickFace(FontFindFamily(substitute), weight, match))
         return true;

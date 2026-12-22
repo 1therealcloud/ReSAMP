@@ -31,7 +31,7 @@
 #include <tracy/Tracy.hpp>
 
 #include <new>
-#if defined(__SSE2__) || defined(_M_X64)
+#if defined(__SSE2__) || defined(ARCH_X64)
 #include <emmintrin.h>
 #endif
 
@@ -1585,7 +1585,7 @@ static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMa
 {
     int32 n = 0;
     int32 i = 0;
-#if defined(__SSE2__) || defined(_M_X64)
+#if defined(__SSE2__) || defined(ARCH_X64)
     const __m128 vLooseMul = _mm_set1_ps(1.7321f);
     for (; i + 4 <= nSpheres; i += 4)
     {

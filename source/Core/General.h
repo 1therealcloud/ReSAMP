@@ -6,7 +6,7 @@
 #include <string.h>
 
 // the crt's old name; posix has its own
-#if defined(_MSC_VER)
+#if defined(COMPILER_MSVC) || defined(COMPILER_CLANG_CL)
 #define strcasecmp stricmp
 #endif
 

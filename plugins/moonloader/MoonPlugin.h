@@ -1,6 +1,7 @@
 // what every file of the plugin uses: the game's api and a few helpers over it
 #pragma once
 
+#include <common.h>
 #include <resamp_plugin.h>
 #include <stdint.h>
 
@@ -21,7 +22,7 @@ typedef uint64_t uint64;
 #define todo(msg) message(__FILE__ "(" MOON_STR(__LINE__) ") : TODO: " msg)
 
 #define GAME_MAX_PATH 260
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 #define PATH_SEPARATOR_STRING "\\"
 #else
 #define PATH_SEPARATOR_STRING "/"

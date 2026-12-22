@@ -36,7 +36,7 @@ bool ShouldSkipDeviceSelection();
 void RememberDeviceSelection(bool bDoNotShowAgain);
 
 // devicedialog.cpp
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 #endif
 
@@ -45,7 +45,7 @@ extern rw::bool32 gAwaitClientClick;
 extern SDL_MouseButtonFlags gMouseButtonsHeldOver;
 extern float gCursorX;
 extern float gCursorY;
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
 extern rw::bool32 gDropNextMotion;
 #endif
 extern rw::bool32 gMouseClipped;
@@ -67,7 +67,7 @@ void diRelease();
 
 // events.cpp
 extern rw::bool32 gInSizeMove;
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 bool SDLCALL SizeMoveHook(void* userdata, MSG* msg);
 #endif
 bool SDLCALL EventWatch(void* userdata, SDL_Event* event);

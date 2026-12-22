@@ -4,7 +4,7 @@
 
 #include <thread>
 // shell links are windows'
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 #include <windows.h>
 
 #include <initguid.h>
@@ -151,7 +151,7 @@ char* CUserTracksStuff::GetTrackPath(int32 TrackID)
 // where a shortcut goes, a new[] copy, or NULL
 char* CUserTracksStuff::RetrievePathFromShortcutFile(const char* pShortcut)
 {
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
     // no shell links off windows, a symbolic link in "User Tracks" stands for a shortcut and the scan
     // follows it as a file or folder (ReadDirectory and GetPathType see through it)
     (void)pShortcut;
@@ -395,7 +395,7 @@ static void writeUtraxThread(void* pParam)
     CUserTracksStuff* pUserTracks = (CUserTracksStuff*)pParam;
     int32 offset = 0;
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     // for the shell links' com objects
     CoInitialize(NULL);
 #endif
@@ -410,7 +410,7 @@ static void writeUtraxThread(void* pParam)
     if (!file)
     {
         pUserTracks->m_nScanState = USER_TRACKS_SCAN_FAILED;
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
         CoUninitialize();
 #endif
         return;
@@ -431,7 +431,7 @@ static void writeUtraxThread(void* pParam)
         CFileMgr::CloseFile(file);
     FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
     pUserTracks->m_nScanState = file ? USER_TRACKS_SCAN_DONE : USER_TRACKS_SCAN_FAILED;
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     CoUninitialize();
 #endif
 }

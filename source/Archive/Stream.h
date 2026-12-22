@@ -117,7 +117,7 @@ public:
         {
             case TypeText:
                 // no 't' off windows, the c library's text mode is its default
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
                 szMode[nPos++] = 't';
 #endif
                 break;

@@ -84,7 +84,7 @@ void CLuaScript::SetGlobals()
         path += std::string("." PATH_SEPARATOR_STRING "?") + ext + ";";
     }
     path.pop_back();
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
     cpath = ml + "\\lib\\?.dll;" + ml + "\\libstd\\?.dll";
 #else
     cpath = ml + "/lib/?.so;" + ml + "/libstd/?.so";

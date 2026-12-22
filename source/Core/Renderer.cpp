@@ -42,7 +42,7 @@
 #include "player.h"
 
 #include <algorithm>
-#if defined(_MSC_VER)
+#if defined(COMPILER_MSVC)
 #include <xmmintrin.h>
 #endif
 #include <tracy/Tracy.hpp>
@@ -283,7 +283,7 @@ void CRenderer::RenderFadingInUnderwaterEntities()
 
 static inline void Prefetch(const void* p)
 {
-#if defined(_MSC_VER)
+#if defined(COMPILER_MSVC)
     _mm_prefetch((const char*)p, _MM_HINT_T0);
 #else
     __builtin_prefetch(p);

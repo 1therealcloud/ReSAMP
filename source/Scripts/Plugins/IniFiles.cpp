@@ -31,7 +31,7 @@ static std::string Trim(const std::string& s)
 
 static bool LoadIni(const char* pPath, tIniFile& ini)
 {
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     ini.newline = "\r\n";
 #else
     ini.newline = "\n";

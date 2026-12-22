@@ -505,7 +505,7 @@ static void CrashWriteStack(FILE* file, const CONTEXT* faultContext)
     char address[MAX_PATH + 32];
 
     fprintf(file, "> Stack:\n");
-#if defined(_M_X64)
+#if defined(ARCH_X64)
     // the unwind tables walk it, a frame without one is a leaf with its return address on top
     CONTEXT context = *faultContext;
     for (int i = 0; i < 64 && context.Rip; i++)
@@ -529,7 +529,7 @@ static void CrashWriteStack(FILE* file, const CONTEXT* faultContext)
             context.Rsp += sizeof(DWORD64);
         }
     }
-#elif defined(_M_IX86)
+#elif defined(ARCH_X86)
     // the ebp chain, as far as the frames keep one
     CrashFormatAddress(address, sizeof(address), faultContext->Eip);
     fprintf(file, "%s, %08lx\n", address, faultContext->Esp);
@@ -613,14 +613,14 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     }
 
     fprintf(file, "> Exception context:\n");
-#if defined(_M_X64)
+#if defined(ARCH_X64)
     fprintf(file, "RAX: %016llx    RBX: %016llx    RCX: %016llx\n", context->Rax, context->Rbx, context->Rcx);
     fprintf(file, "RDX: %016llx    RSI: %016llx    RDI: %016llx\n", context->Rdx, context->Rsi, context->Rdi);
     fprintf(file, "RBP: %016llx    RSP: %016llx    RIP: %016llx\n", context->Rbp, context->Rsp, context->Rip);
     fprintf(file, "R8:  %016llx    R9:  %016llx    R10: %016llx\n", context->R8, context->R9, context->R10);
     fprintf(file, "R11: %016llx    R12: %016llx    R13: %016llx\n", context->R11, context->R12, context->R13);
     fprintf(file, "R14: %016llx    R15: %016llx    EFlags: %08lx\n", context->R14, context->R15, context->EFlags);
-#elif defined(_M_IX86)
+#elif defined(ARCH_X86)
     fprintf(file, "EAX: %08lx    ESI: %08lx\n", context->Eax, context->Esi);
     fprintf(file, "EBX: %08lx    EDX: %08lx\n", context->Ebx, context->Edx);
     fprintf(file, "ECX: %08lx    EDI: %08lx\n", context->Ecx, context->Edi);

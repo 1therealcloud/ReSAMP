@@ -73,7 +73,7 @@ static void OnTerminate()
     FatalError("std::terminate was called");
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 static void OnAbort(int)
 {
     FatalError("abort was called");
@@ -108,7 +108,7 @@ void ExceptionsInstall(const char* path)
     snprintf(s_logPath, sizeof(s_logPath), "%s", path);
     InstallCrashHandler(s_logPath, OnCrashReported);
     std::set_terminate(OnTerminate);
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     // the crt's own abort message and error reporting give way to the report
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
     signal(SIGABRT, OnAbort);

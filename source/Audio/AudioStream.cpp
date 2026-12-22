@@ -13,7 +13,7 @@
 #include "AudioEngine.h"
 #include "RadioStations.h"
 
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 // curl.h skips winsock2 under the project's _WINSOCKAPI_ (which keeps windows.h off winsock.h)
 #include <winsock2.h>
 #include <ws2tcpip.h>

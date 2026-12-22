@@ -2,7 +2,9 @@
 // windows, the same layouts elsewhere
 #pragma once
 
-#if defined(_WIN32)
+#include "common.h"
+
+#if defined(PLATFORM_WINDOWS)
 #include <windows.h>
 #else
 #include <stdint.h>

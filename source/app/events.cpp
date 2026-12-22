@@ -127,7 +127,7 @@ static void WindowFocused(bool focused)
             // the normal arrow over an unfocused window (WM_SETCURSOR's)
             SDL_ShowCursor();
         }
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
         else
         {
             // the super key's launcher or another window takes a fullscreen game to the taskbar, as d3d9's
@@ -388,7 +388,7 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
 
 static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
 {
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     if (SDL_GetWindowRelativeMouseMode(gWindow))
     {
         gMouseDeltaX += motion.xrel;
@@ -502,7 +502,7 @@ static void HandleEvent(const SDL_Event& event)
             SendGuiMessage(WM_ACTIVATEAPP, TRUE, 0);
             SendGuiMessage(WM_SETFOCUS, 0, 0);
             s_focusLostTicks = 0;
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
             // a click on the frame (no size move callback here) mustn't grab the mouse
             gAwaitClientClick = !IsCursorInClientArea();
 #endif
@@ -516,7 +516,7 @@ static void HandleEvent(const SDL_Event& event)
             SendGuiMessage(WM_ACTIVATE, WA_INACTIVE, 0);
             SendGuiMessage(WM_ACTIVATEAPP, FALSE, 0);
             SendGuiMessage(WM_KILLFOCUS, 0, 0);
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
             WindowFocused(false);
 #else
             // the game is told only if the focus stays lost, as grabs make it flap on x11 and wayland
@@ -535,7 +535,7 @@ static void HandleEvent(const SDL_Event& event)
             HandleText(event.text);
             break;
 
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
         case SDL_EVENT_TEXT_EDITING:
             InputImeEditing(event.edit.text, event.edit.start, event.edit.length);
             break;
@@ -548,7 +548,7 @@ static void HandleEvent(const SDL_Event& event)
 
         // the input language changed: sdl takes WM_INPUTLANGCHANGE, so the ime box learns it from here
         case SDL_EVENT_KEYMAP_CHANGED:
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
             SendGuiMessage(WM_INPUTLANGCHANGE, 0, (LPARAM)GetKeyboardLayout(0));
 #else
             InputImeKeymapChanged();
@@ -598,7 +598,7 @@ static void SizeMoveStarted()
     UpdateRelativeMouse();
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 // windows runs a drag of the window's frame in a modal loop of its own
 bool SDLCALL SizeMoveHook(void* userdata, MSG* msg)
 {

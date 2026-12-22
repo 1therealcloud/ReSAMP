@@ -1,5 +1,7 @@
 #pragma once
 
+#include "platform/common.h"
+
 // #pragma todo("text") | fixme("text")
 #define _STR(x) #x
 #define STR(x) _STR(x)
@@ -12,7 +14,7 @@
 
 // gcc and clang don't expand an unknown pragma, so they skip these: quietly (gcc before 13 also needs
 // -Wno-unknown-pragmas, its preprocessor ignores this)
-#if defined(__GNUC__)
+#if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #endif
 

@@ -12,9 +12,9 @@
 #include <ctime>
 #include <string>
 
-#if defined(_M_X64) || defined(_M_IX86) || defined(__x86_64__) || defined(__i386__)
+#if defined(ARCH_X64) || defined(ARCH_X86)
 #define HAVE_CPUID
-#ifdef _MSC_VER
+#ifdef COMPILER_MSVC
 #include <intrin.h>
 #else
 #include <cpuid.h>
@@ -54,7 +54,7 @@ static void GetCpuName(char* name, size_t size)
     snprintf(name, size, "unknown");
 #ifdef HAVE_CPUID
     uint32 regs[13] = {};
-#ifdef _MSC_VER
+#ifdef COMPILER_MSVC
     int info[4];
     __cpuid(info, 0x80000000);
     if ((uint32)info[0] < 0x80000004)
@@ -83,7 +83,7 @@ void LogStartup(int argc, char** argv)
 #else
     const char* config = "Debug";
 #endif
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
     const char* system = "Windows";
 #else
     const char* system = "Linux";

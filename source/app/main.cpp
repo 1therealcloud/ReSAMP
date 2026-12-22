@@ -294,7 +294,7 @@ rw::bool32 isAlreadyRunning()
     if (AcquireSingleInstance(AppClassName))
         return FALSE;
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     // the other copy's window to the front (sdl's window class is registered under AppClassName)
     if (HWND window = FindWindowA(AppClassName, "GTA:SA:MP"))
         SetForegroundWindow(window);
@@ -309,7 +309,7 @@ void isAnisotropySupported()
     anisotropySupported = TRUE;
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 // optimisation: sdl lists a display's modes the first time they're asked for, close to a second on windows (a dxgi
 // lookup per mode), the engine's open asks for the first display's. this thread asks for them as soon as sdl's video is
 // up and the engine waits on it, nothing else reads the display's modes meanwhile
@@ -340,7 +340,7 @@ rw::bool32 psInitialize()
 
     // the window, input and timers are sdl's (the original's were win32 and directinput)
     SDL_SetMainReady();
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     // the window class keeps the original's name (isAlreadyRunning finds the other copy by it) and its icon
     SDL_RegisterApp(AppClassName, 0, NULL); // sdl takes the exe's module for NULL
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "100");
@@ -348,7 +348,7 @@ rw::bool32 psInitialize()
 #endif
     // letters keep their latin keycodes on other layouts (MapVirtualKey's), the french number row keeps its own
     SDL_SetHint(SDL_HINT_KEYCODE_OPTIONS, "latin_letters");
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     // fullscreen goes away on focus loss as d3d9's exclusive mode did, sdl gives the desktop its mode back meanwhile
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "1");
 #else
@@ -362,7 +362,7 @@ rw::bool32 psInitialize()
         return FALSE;
     }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     s_displayModesThread = SDL_CreateThread(ListDisplayModes, "ListDisplayModes", NULL);
 #endif
 
@@ -392,7 +392,7 @@ rw::bool32 psInitialize()
     return TRUE;
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 static STICKYKEYS s_savedStickyKeys;
 
 // the screen saver, the monitor's power saving and the sticky keys hotkey off while the game runs
@@ -458,7 +458,7 @@ static bool ReflexSleep()
 #endif
 }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 #else
 // WinMain off windows (main is below): no instance, the command line is main's arguments
@@ -470,7 +470,7 @@ static int GameMain(void* instance)
     rw::V2d pos;
     int i;
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     SystemParametersInfoA(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, 0, SPIF_SENDCHANGE);
 #endif
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
@@ -541,7 +541,7 @@ static int GameMain(void* instance)
 
     DInput_InitMouseDevice(false);
     diPadInit();
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     SDL_SetWindowsMessageHook(SizeMoveHook, NULL);
 #endif
     SDL_AddEventWatch(EventWatch, NULL);
@@ -550,7 +550,7 @@ static int GameMain(void* instance)
 
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     SDL_WaitThread(s_displayModesThread, NULL);
     s_displayModesThread = NULL;
 #endif
@@ -608,7 +608,7 @@ static int GameMain(void* instance)
         RsEventHandler(rsCAMERASIZE, &rect);
     }
 
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     DisableSystemSettings();
 #endif
 
@@ -735,7 +735,7 @@ static int GameMain(void* instance)
                             // frames that don't centre the cursor (menu, chat, dialogs) let it go
                             // only after a few, so a single one doesn't drop and retake the grab
                             gFramesNotCentred = gMouseCentred ? 0 : gFramesNotCentred + 1;
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
                             if (gMouseClipped && gFramesNotCentred >= 1)
 #else
                             if (gMouseClipped && gFramesNotCentred >= 3)
@@ -791,19 +791,19 @@ static int GameMain(void* instance)
     gWindow = NULL;
     RsEventHandler(rsTERMINATE, NULL);
     SDL_ShowCursor();
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     RestoreSystemSettings();
 #endif
     CModLoader::Shutdown(); // mod loader
     SDL_Quit();
-#if defined(_WIN32)
+#if defined(PLATFORM_WINDOWS)
     SDL_UnregisterApp();
 #endif
 
     return 0;
 }
 
-#if !defined(_WIN32)
+#if !defined(PLATFORM_WINDOWS)
 int main(int argc, char** argv)
 {
     SetCommandLineArgs(argc, argv);

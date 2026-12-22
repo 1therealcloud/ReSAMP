@@ -54,7 +54,7 @@
 #include <atomic>
 
 #include <algorithm>
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 // curl.h skips winsock2 under the project's _WINSOCKAPI_
 #include <winsock2.h>
 #include <ws2tcpip.h>

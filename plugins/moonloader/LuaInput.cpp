@@ -6,7 +6,7 @@
 #include <string.h>
 #include <string>
 
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 #include <shlobj.h>
 #endif
 
@@ -393,7 +393,7 @@ static int getTimeStepValue(lua_State* L)
 static int getFolderPath(lua_State* L)
 {
     int csidl = (int)luaL_checkinteger(L, 1);
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
     char path[MAX_PATH];
     if (FAILED(SHGetFolderPathA(NULL, csidl, NULL, SHGFP_TYPE_CURRENT, path)))
         return 0;
