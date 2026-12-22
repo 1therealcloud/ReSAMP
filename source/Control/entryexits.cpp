@@ -570,7 +570,7 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
                 CEntryExit* pNameEE = GetEntryExitToDisplayNameOf();
                 if (pNameEE)
-                    CHud::SetZoneName(TheText.Get(pNameEE->cTitle), true);
+                    CHud::SetZoneName(TheText.Get(pNameEE->cTitle));
                 return false;
             }
             case EE_CAMERA_FADE:
@@ -619,7 +619,7 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
                 CEntryExit* pNameEE = GetEntryExitToDisplayNameOf();
                 if (pNameEE)
-                    CHud::SetZoneName(TheText.Get(pNameEE->cTitle), true);
+                    CHud::SetZoneName(TheText.Get(pNameEE->cTitle));
                 return false;
             }
             case EE_CAMERA_FADE:

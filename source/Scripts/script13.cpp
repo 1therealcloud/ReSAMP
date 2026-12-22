@@ -955,7 +955,7 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
 
             char* pZoneName = TheText.Get(ZoneLabel);
 
-            CHud::SetZoneName(pZoneName, true);
+            CHud::SetZoneName(pZoneName);
         }
             return 0;
         case COMMAND_TASK_PLAY_ANIM_SECONDARY:

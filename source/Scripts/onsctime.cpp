@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <string.h>
 
+COnscreenTimer OnscreenTimer;
+
 static int32& ScriptVar(uint32 Index)
 {
     return *(int32*)&CTheScripts::ScriptSpace[Index];

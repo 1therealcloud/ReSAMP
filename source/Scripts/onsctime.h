@@ -63,3 +63,5 @@ public:
     void SetCounterFlashWhenFirstDisplayed(uint32 CounterIndex, bool bFlash);
     void SetClockBeepCountdownSecs(uint32 TimerIndex, uint32 Secs);
 };
+
+extern COnscreenTimer OnscreenTimer;

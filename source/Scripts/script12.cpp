@@ -2401,7 +2401,7 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
             return 0;
         case COMMAND_DISPLAY_CAR_NAMES:
             CollectParameters(1);
-            CHud::bScriptDontDisplayVehicleName = (ScriptParams[0] == 0);
+            // the names are cut, as in sa-mp
             return 0;
         case COMMAND_DISPLAY_ZONE_NAMES:
             CollectParameters(1);

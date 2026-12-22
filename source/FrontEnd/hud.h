@@ -98,7 +98,7 @@ class CHud
 {
 public:
     CHud();
-    // m_ZoneState's values, also m_VehicleState's and the fading HUD items'
+    // m_ZoneState's values, also the fading HUD items'
     enum
     {
         ZONE_OFF,
@@ -113,11 +113,10 @@ public:
     static void ReInitialise();
     static void GetRidOfAllHudMessages(bool bIgnoreMissionTitle);
     static float GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster);
-    static void SetZoneName(char* pZoneName, bool forced);
+    static void SetZoneName(char* pZoneName);
     static void SetHelpMessage(const char* pString, bool bQuick, bool bPermanent);
     static void SetHelpMessageWithNumber(char* pText, int32 Number, bool bQuick, bool bPermanent);
     static bool HelpMessageShown();
-    static void SetVehicleName(char* pVehName);
     static void SetMessage(char* pMessage);
     static void SetBigMessage(char* pMessage, uint16 Row);
     static void ResetWastedText();
@@ -131,7 +130,6 @@ public:
     static void DrawAfterFade();
     static void DrawCrossHairs();
     static void DrawAreaName();
-    static void DrawVehicleName();
     static void DrawMissionTimers();
     static void DrawRadar();
     static void DrawHelpText();
@@ -156,12 +154,6 @@ public:
     static bool m_Wants_To_Draw_Hud;
     static bool m_Wants_To_Draw_3dMarkers;
     static int16 m_ItemToFlash;
-    static char* m_pVehicleName;
-    static char* m_pLastVehicleName;
-    static int32 m_VehicleNameTimer;
-    static int32 m_VehicleFadeTimer;
-    static int32 m_VehicleState;
-    static char* m_pVehicleNameToPrint;
     static int32 m_LastTimeEnergyLost;
     static int32 m_EnergyLostTimer;
     static int32 m_EnergyLostFadeTimer;
@@ -182,7 +174,6 @@ public:
     static uint32 m_LastBreathTime;
     static CSprite2d Sprites[HUD_END];
     static bool bScriptDontDisplayRadar;
-    static bool bScriptDontDisplayVehicleName;
     static bool bScriptForceDisplayWithCounters;
     static bool bScriptDontDisplayAreaName;
 

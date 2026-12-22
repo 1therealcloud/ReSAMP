@@ -45,7 +45,6 @@
 #include "Radar.h"
 #include "hud_colour.h"
 #include "menusystem.h"
-#include "user.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -67,12 +66,6 @@ int32 CHud::m_ZoneFadeTimer;
 int32 CHud::m_ZoneState;
 bool CHud::m_Wants_To_Draw_Hud;
 bool CHud::m_Wants_To_Draw_3dMarkers;
-char* CHud::m_pVehicleName;
-char* CHud::m_pLastVehicleName;
-int32 CHud::m_VehicleNameTimer;
-int32 CHud::m_VehicleFadeTimer;
-int32 CHud::m_VehicleState;
-char* CHud::m_pVehicleNameToPrint;
 int32 CHud::m_LastTimeEnergyLost;
 int32 CHud::m_EnergyLostTimer;
 int32 CHud::m_EnergyLostFadeTimer;
@@ -92,7 +85,6 @@ int32 CHud::m_WeaponState;
 int32 CHud::m_ClockState;
 uint32 CHud::m_LastBreathTime;
 bool CHud::bScriptDontDisplayRadar;
-bool CHud::bScriptDontDisplayVehicleName;
 bool CHud::bScriptDontDisplayAreaName;
 bool CHud::bScriptForceDisplayWithCounters;
 char CHud::m_HelpMessage[400];
@@ -136,14 +128,6 @@ void CHud::ReInitialise()
     m_pLastZoneName = NULL;
     m_ZoneState = ZONE_OFF;
 
-    m_pVehicleName = NULL;
-    m_pLastVehicleName = NULL;
-    m_pVehicleNameToPrint = NULL;
-
-    m_VehicleNameTimer = 0;
-    m_VehicleFadeTimer = 0;
-    m_VehicleState = ZONE_OFF;
-
     memset(m_Message, 0, sizeof(m_Message));
     memset(m_BigMessage, 0, sizeof(m_BigMessage));
 
@@ -162,7 +146,6 @@ void CHud::ReInitialise()
     m_HelpBoxWidth = HUD_HELP_BOX_WIDTH;
 
     bScriptDontDisplayRadar = false;
-    bScriptDontDisplayVehicleName = false;
     bScriptDontDisplayAreaName = false;
     bScriptForceDisplayWithCounters = false;
     m_ItemToFlash = -1;
@@ -200,13 +183,6 @@ void CHud::GetRidOfAllHudMessages(bool bIgnoreMissionTitle)
     m_pZoneName = NULL;
     m_ZoneState = ZONE_OFF;
 
-    m_pVehicleName = NULL;
-    m_pVehicleNameToPrint = NULL;
-
-    m_VehicleNameTimer = 0;
-    m_VehicleFadeTimer = 0;
-    m_VehicleState = ZONE_OFF;
-
     for (Counter = 0; Counter < 400; Counter++)
         m_Message[Counter] = 0;
 
@@ -230,10 +206,12 @@ float CHud::GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster)
     return y_position;
 }
 
-void CHud::SetZoneName(char* pZoneName, bool forced)
+void CHud::SetZoneName(char* pZoneName)
 {
-    if (forced || (CGame::currArea == AREA_MAIN_MAP && m_ZoneState == ZONE_OFF))
-        m_pZoneName = pZoneName;
+    // the same name shows again once the last one is gone
+    if (m_ZoneState == ZONE_OFF)
+        m_pLastZoneName = NULL;
+    m_pZoneName = pZoneName;
 }
 
 bool CHud::HelpMessageShown()
@@ -379,11 +357,6 @@ void CHud::DrawHelpText()
     CFont::SetWrapx(RsGlobal.screenWidth);
     CFont::SetAlphaFade(255.0f);
     CFont::SetBackground(false, false);
-}
-
-void CHud::SetVehicleName(char* pVehName)
-{
-    m_pVehicleName = pVehName;
 }
 
 void CHud::SetMessage(char* pMessage)
@@ -629,7 +602,7 @@ void CHud::DrawAreaName()
     if (m_pZoneName)
     {
         // A new name: fade it in, or first fade out the one on screen (ZONE_FADEOUT_NEW_WAITING, which then shows
-        // m_pLastZoneName, the new one). A zone name coming up fades the vehicle name out.
+        // m_pLastZoneName, the new one).
         if (m_pZoneName != m_pLastZoneName)
         {
             switch (m_ZoneState)
@@ -642,9 +615,6 @@ void CHud::DrawAreaName()
                         m_ZoneNameTimer = 0;
                         m_ZoneFadeTimer = 0;
                         m_ZoneToPrint = m_pZoneName;
-
-                        if (m_VehicleState == ZONE_ON || m_VehicleState == ZONE_FADEIN)
-                            m_VehicleState = ZONE_FADEOUT;
                     }
                     break;
                 case ZONE_ON:
@@ -777,7 +747,7 @@ static bool IsFlashedOut(uint32 FlashStart)
 void CHud::DrawMissionTimers()
 {
     char string[200];
-    COnscreenTimer& timers = CUserDisplay::OnscnTimer;
+    COnscreenTimer& timers = OnscreenTimer;
 
     if (m_BigMessage[BIG_MESSAGE_5][0] && !bScriptForceDisplayWithCounters)
         return;
@@ -866,119 +836,6 @@ void CHud::DrawMissionTimers()
     }
 }
 
-void CHud::DrawVehicleName()
-{
-    ZoneScopedN("CHud::DrawVehicleName");
-    float VehicleNameTextAlpha;
-
-    if (m_pVehicleName == NULL)
-    {
-        m_VehicleState = ZONE_OFF;
-        m_VehicleNameTimer = 0;
-        m_VehicleFadeTimer = 0;
-        m_pLastVehicleName = NULL;
-    }
-    else
-    {
-        // a vehicle name coming up fades the zone name out
-        if (m_pVehicleName != m_pLastVehicleName)
-        {
-            switch (m_VehicleState)
-            {
-                case ZONE_OFF:
-                    m_VehicleState = ZONE_FADEIN;
-                    m_VehicleNameTimer = 0;
-                    m_VehicleFadeTimer = 0;
-                    m_pVehicleNameToPrint = m_pVehicleName;
-
-                    if (m_ZoneState == ZONE_ON || m_ZoneState == ZONE_FADEIN)
-                        m_ZoneState = ZONE_FADEOUT;
-                    break;
-                case ZONE_ON:
-                case ZONE_FADEIN:
-                case ZONE_FADEOUT:
-                case ZONE_FADEOUT_NEW_WAITING:
-                    m_VehicleState = ZONE_FADEOUT_NEW_WAITING;
-                    m_VehicleNameTimer = 0;
-                    break;
-            }
-
-            m_pLastVehicleName = m_pVehicleName;
-        }
-
-        if (m_VehicleState != ZONE_OFF)
-        {
-            switch (m_VehicleState)
-            {
-                case ZONE_FADEIN:
-                    m_VehicleFadeTimer += CTimer::GetTimeElapsedInMilliseconds();
-
-                    if (m_VehicleFadeTimer > 1000.0f)
-                    {
-                        m_VehicleFadeTimer = 1000;
-                        m_VehicleState = ZONE_ON;
-                    }
-
-                    VehicleNameTextAlpha = 255.0f * (m_VehicleFadeTimer / 1000.0f);
-                    break;
-                case ZONE_FADEOUT:
-                    m_VehicleFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
-
-                    if (m_VehicleFadeTimer < 0)
-                    {
-                        m_VehicleFadeTimer = 0;
-                        m_VehicleState = ZONE_OFF;
-                    }
-
-                    VehicleNameTextAlpha = 255.0f * (m_VehicleFadeTimer / 1000.0f);
-                    break;
-                case ZONE_FADEOUT_NEW_WAITING:
-                    m_VehicleFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
-
-                    if (m_VehicleFadeTimer < 0)
-                    {
-                        m_VehicleFadeTimer = 0;
-                        m_VehicleNameTimer = 0;
-                        m_VehicleState = ZONE_FADEIN;
-                        m_pVehicleNameToPrint = m_pLastVehicleName;
-                    }
-
-                    VehicleNameTextAlpha = 255.0f * (m_VehicleFadeTimer / 1000.0f);
-                    break;
-                case ZONE_ON:
-                    if (m_VehicleNameTimer > 3000.0f)
-                    {
-                        m_VehicleState = ZONE_FADEOUT;
-                        m_VehicleFadeTimer = 1000;
-                    }
-
-                    VehicleNameTextAlpha = 255.0f;
-                    break;
-            }
-
-            if (!m_Message[0])
-            {
-                m_VehicleNameTimer += CTimer::GetTimeElapsedInMilliseconds();
-
-                CFont::SetProportional(true);
-                CFont::SetBackground(false, false);
-                CFont::SetScaleLang(HUD_SCALE_X(1.0f), HUD_SCALE_Y(1.5f));
-                CFont::SetOrientation(FO_RIGHT);
-                CFont::SetRightJustifyWrap(0.0f);
-                CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-                CFont::SetEdge(2);
-                CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, VehicleNameTextAlpha));
-                CFont::SetDropColor(CRGBA(0, 0, 0, VehicleNameTextAlpha));
-
-                if (CTheScripts::bDisplayHud && !GuiHudHidden())
-                    CFont::PrintString(RsGlobal.screenWidth - HUD_SCALE_X(32.0f), RsGlobal.screenHeight - HUD_SCALE_Y(104.0f), m_pVehicleNameToPrint);
-
-                CFont::SetSlant(0.0f);
-            }
-        }
-    }
-}
-
 void CHud::DrawScriptText(bool bBeforeFade)
 {
     char TempString[400];
@@ -1034,8 +891,6 @@ void CHud::DrawSubtitles()
     ZoneScopedN("CHud::DrawSubtitles");
     if (m_Message[0] && !m_BigMessage[BIG_MESSAGE_WASTED][0])
     {
-        if (m_VehicleState != ZONE_OFF)
-            m_VehicleState = ZONE_FADEOUT;
         if (m_ZoneState != ZONE_OFF)
             m_ZoneState = ZONE_FADEOUT;
 
@@ -1164,8 +1019,6 @@ void CHud::DrawBustedWastedMessage()
             BigMessageInUse[BIG_MESSAGE_WASTED] = 1.0f;
             BigMessageAlpha[BIG_MESSAGE_WASTED] = 0.0f;
 
-            if (m_VehicleState != ZONE_OFF)
-                m_VehicleState = ZONE_OFF;
             if (m_ZoneState != ZONE_OFF)
                 m_ZoneState = ZONE_OFF;
 
@@ -1226,9 +1079,6 @@ void CHud::Draw()
             DrawPlayerInfo();
             DrawWanted();
         }
-
-        if (!bScriptDontDisplayVehicleName)
-            DrawVehicleName();
 
         DrawMissionTimers();
     }

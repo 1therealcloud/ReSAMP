@@ -28,7 +28,6 @@
 #include "../Event/Events.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
-#include "../FrontEnd/user.h"
 #include "../GUI/console.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelIds.h"
@@ -70,6 +69,7 @@
 #include "Plugins/Cleo.h"
 #include "ScriptConsole.h"
 #include "commands.h"
+#include "onsctime.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -176,7 +176,6 @@ void CMissionCleanup::Process()
 
     CHud::m_ItemToFlash = -1;
     CHud::bScriptDontDisplayRadar = false;
-    CHud::bScriptDontDisplayVehicleName = false;
     CHud::bScriptDontDisplayAreaName = false;
 
     FrontEndMenuManager.bPauseWhenInWidescreen = false;
@@ -2669,7 +2668,7 @@ void CTheScripts::Init()
     RadarZoomValue = 0;
     RadarShowBlipOnAllLevels = false;
     CHud::bScriptForceDisplayWithCounters = false;
-    CUserDisplay::OnscnTimer.FreezeTimers = false;
+    OnscreenTimer.FreezeTimers = false;
     HideAllFrontEndMapBlips = false;
     bDisplayHud = true;
     fCameraHeadingWhenPlayerIsAttached = 0.0f;

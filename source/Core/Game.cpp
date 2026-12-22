@@ -25,7 +25,6 @@
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/menusystem.h"
-#include "../FrontEnd/user.h"
 #include "../GUI/console.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Maths/Maths.h"
@@ -84,6 +83,7 @@
 #include "../RwStuff/setup.h"
 #include "../Scripts/Native/CarMod.h"
 #include "../Scripts/Native/World.h"
+#include "../Scripts/onsctime.h"
 #include "../Scripts/script.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
@@ -264,7 +264,7 @@ void CGame::Process()
         CMovingThings::Update();
         CWaterCannons::Update();
 
-        CUserDisplay::Process();
+        OnscreenTimer.Process();
 
         CWorld::Process();
 
@@ -647,7 +647,7 @@ bool CGame::Init1()
     CBirds::Init();
     CEntryExitManager::Init();
     CTheZones::Init();
-    CUserDisplay::Init();
+    OnscreenTimer.Init();
     CMessages::Init();
 
     CMessages::ClearAllMessagesDisplayedByGame(false);

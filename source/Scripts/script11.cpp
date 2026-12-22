@@ -18,7 +18,6 @@
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/Radar.h"
-#include "../FrontEnd/user.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -48,6 +47,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "commands.h"
+#include "onsctime.h"
 #include "script.h"
 
 #include <new>
@@ -1099,7 +1099,7 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
         {
             uint16 VarIndex = GetIndexOfGlobalVariable();
             CollectParameters(1);
-            CUserDisplay::OnscnTimer.SetClockBeepCountdownSecs(VarIndex, ScriptParams[0]);
+            OnscreenTimer.SetClockBeepCountdownSecs(VarIndex, ScriptParams[0]);
             return 0;
         }
         case COMMAND_TASK_SIT_IN_RESTAURANT:

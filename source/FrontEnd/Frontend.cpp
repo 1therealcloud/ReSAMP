@@ -5,6 +5,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/RadioStations.h"
+#include "../Control/entryexits.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
@@ -13,6 +14,7 @@
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
 #include "../Core/zones.h"
 #include "../Effects/fx.h"
 #include "../GUI/DXUT/guibase.h"
@@ -44,7 +46,6 @@
 #include "hud.h"
 #include "hud_colour.h"
 #include "menusystem.h"
-#include "user.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -1234,6 +1235,23 @@ void CMenuManager::PrintRadioStationList()
 
 // until the menu is open (InOptionsMenu) the map is a small frame round the player; then the whole map, with the
 // zones not yet visited shaded, the blips, the place under the cursor and the legend. Z hides the menu
+// the zone at a point of the map, at the player's height
+static char* GetZoneNameForMap(float x, float y)
+{
+    CPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    CVector PlayerPos;
+    if (pPlayerPed->m_nPedFlags.bInVehicle)
+        PlayerPos = pPlayerPed->m_pMyVehicle->GetPosition();
+    else
+    {
+        PlayerPos = pPlayerPed->GetPosition();
+        CEntryExitManager::GetPositionRelativeToOutsideWorld(PlayerPos);
+    }
+
+    CVector CursorPos(x, y, PlayerPos.z);
+    return (char*)CTheZones::FindSmallestZoneForPosition(&CursorPos, false)->GetTranslatedName();
+}
+
 void CMenuManager::PrintMap()
 {
     static bool status;
@@ -1359,7 +1377,7 @@ void CMenuManager::PrintMap()
 
     if (InOptionsMenu)
     {
-        char* AreaName = (char*)CUserDisplay::PlaceName.GetForMap(m_field70, m_field74);
+        char* AreaName = GetZoneNameForMap(m_field70, m_field74);
         uint8 BorderX = StretchX(MAP_BORDER_SIZE);
         uint8 BorderY = StretchY(MAP_BORDER_SIZE);
 
@@ -1667,7 +1685,7 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
         CRadar::ClearBlip(m_field2c);
         m_field2c = 0;
     }
-    CHud::SetZoneName(NULL, true);
+    CHud::SetZoneName(NULL);
     TheCamera.SetFadeColour(0, 0, 0);
     TheCamera.Fade(0.0f, CCamera::FADE_OUT);
     TheCamera.ProcessFade();

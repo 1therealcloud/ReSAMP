@@ -17,7 +17,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
-#include "../FrontEnd/user.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -52,6 +51,7 @@
 #include "../Weapons/explosion.h"
 #include "../app/skeleton.h"
 #include "commands.h"
+#include "onsctime.h"
 #include "script.h"
 
 #include <string.h>
@@ -1215,7 +1215,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             return 0;
         case COMMAND_FREEZE_ONSCREEN_TIMER:
             CollectParameters(1);
-            CUserDisplay::OnscnTimer.FreezeTimers = ScriptParams[0] != 0;
+            OnscreenTimer.FreezeTimers = ScriptParams[0] != 0;
             return 0;
         case COMMAND_SWITCH_CAR_SIREN:
             CollectParameters(2);
@@ -1474,7 +1474,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             CollectParameters(1);
             char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
             ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
-            CUserDisplay::OnscnTimer.AddClock(VarIndex, Label, ScriptParams[0] != 0);
+            OnscreenTimer.AddClock(VarIndex, Label, ScriptParams[0] != 0);
             return 0;
         }
         case COMMAND_DISPLAY_ONSCREEN_COUNTER_WITH_STRING:
@@ -1483,7 +1483,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             CollectParameters(1);
             char Label[SCRIPT_TEXT_LABEL_LENGTH + 1];
             ReadTextLabelFromScript(Label, SCRIPT_TEXT_LABEL_LENGTH);
-            CUserDisplay::OnscnTimer.AddCounter(VarIndex, ScriptParams[0], Label, 0);
+            OnscreenTimer.AddCounter(VarIndex, ScriptParams[0], Label, 0);
             return 0;
         }
         case COMMAND_CREATE_RANDOM_CAR_FOR_CAR_PARK:

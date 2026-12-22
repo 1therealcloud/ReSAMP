@@ -28,7 +28,6 @@
 #endif
 #include "../Animation/RpAnimBlend.h"
 #include "../Effects/ropes.h"
-#include "../FrontEnd/user.h"
 #include "../Network/netgame.h"        // sa-mp
 #include "../Objects/ObjectMaterial.h" // sa-mp
 #include "../Peds/player.h"
@@ -65,6 +64,7 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+#include "../Scripts/onsctime.h"
 #include "../Scripts/script.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
@@ -567,7 +567,7 @@ void Render2dStuff()
 
     CHud::Draw();
 
-    CUserDisplay::OnscnTimer.ProcessForDisplay();
+    OnscreenTimer.ProcessForDisplay();
     CMessages::Display(true);
     CGarages::PrintMessages();
     RenderFontBuffer();

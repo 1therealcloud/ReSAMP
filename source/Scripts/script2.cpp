@@ -8,7 +8,6 @@
 #include "../Core/World.h"
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
-#include "../FrontEnd/user.h"
 #include "../Maths/Maths.h"
 #include "../Objects/Object.h"
 #include "../Peds/CivilianPed.h"
@@ -25,6 +24,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "commands.h"
+#include "onsctime.h"
 #include "script.h"
 
 #include <string.h>
@@ -74,16 +74,16 @@ int8 CRunningScript::ProcessCommands300To399(int32 CurrCommand)
         {
             uint16 VarIndex = GetIndexOfGlobalVariable();
             CollectParameters(1);
-            CUserDisplay::OnscnTimer.AddClock(VarIndex, NULL, ScriptParams[0] != 0);
+            OnscreenTimer.AddClock(VarIndex, NULL, ScriptParams[0] != 0);
             return 0;
         }
         case COMMAND_CLEAR_ONSCREEN_TIMER:
-            CUserDisplay::OnscnTimer.ClearClock(GetIndexOfGlobalVariable());
+            OnscreenTimer.ClearClock(GetIndexOfGlobalVariable());
             return 0;
         case COMMAND_DISPLAY_ONSCREEN_COUNTER:
             break;
         case COMMAND_CLEAR_ONSCREEN_COUNTER:
-            CUserDisplay::OnscnTimer.ClearCounter(GetIndexOfGlobalVariable());
+            OnscreenTimer.ClearCounter(GetIndexOfGlobalVariable());
             return 0;
         case COMMAND_IS_CHAR_IN_ZONE:
             CollectParameters(1);

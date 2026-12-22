@@ -977,7 +977,7 @@ bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
     }
     if (m_Step == 1 && !TheCamera.GetFading())
     {
-        CHud::SetZoneName(TheText.Get(Garages[g].pName), true);
+        CHud::SetZoneName(TheText.Get(Garages[g].pName));
         m_Step = 2;
     }
     if (m_Step == 2)

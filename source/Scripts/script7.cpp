@@ -15,7 +15,6 @@
 #include "../Effects/ropes.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
-#include "../FrontEnd/user.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
@@ -43,6 +42,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 #include "commands.h"
+#include "onsctime.h"
 #include "script.h"
 
 #include <limits>
@@ -445,7 +445,7 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
             CollectParameters(2);
             char Label[TextLabelLength + 1];
             ReadTextLabelFromScript(Label, TextLabelLength);
-            CUserDisplay::OnscnTimer.AddCounter(VarIndex, ScriptParams[0], Label, ScriptParams[1] - 1);
+            OnscreenTimer.AddCounter(VarIndex, ScriptParams[0], Label, ScriptParams[1] - 1);
             return 0;
         }
         case COMMAND_ADD_SET_PIECE:

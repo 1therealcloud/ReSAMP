@@ -160,7 +160,6 @@ add_executable(gta_sa WIN32
 	Collision/SurfaceTable.cpp
 	Renderer/TimeCycle.cpp
 	Core/Timer.cpp
-	FrontEnd/user.cpp
 	Core/World.cpp
 	Core/zones.cpp
 	Core/ScriptCamera.cpp

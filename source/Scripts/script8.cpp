@@ -16,7 +16,6 @@
 #include "../Event/Events.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
-#include "../FrontEnd/user.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelIds.h"
@@ -43,6 +42,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "commands.h"
+#include "onsctime.h"
 #include "script.h"
 
 #include <string.h>
@@ -250,7 +250,7 @@ int8 CRunningScript::ProcessCommands1400To1499(int32 CurrCommand)
         {
             uint16 VarIndex = GetIndexOfGlobalVariable();
             CollectParameters(1);
-            CUserDisplay::OnscnTimer.SetCounterFlashWhenFirstDisplayed(VarIndex, ScriptParams[0] != 0);
+            OnscreenTimer.SetCounterFlashWhenFirstDisplayed(VarIndex, ScriptParams[0] != 0);
             return 0;
         }
         case COMMAND_SHUFFLE_CARD_DECKS:
