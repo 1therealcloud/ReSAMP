@@ -5,7 +5,7 @@
 #include "../Maths/matrix.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "Draw.h"
 #include "sprite2d.h"
 

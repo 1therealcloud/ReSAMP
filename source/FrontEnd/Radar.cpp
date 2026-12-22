@@ -33,7 +33,7 @@
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "Frontend.h"
 #include "hud.h"
 #include "hud_colour.h"

@@ -41,7 +41,7 @@
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "Frontend.h"
 #include "Radar.h"
 #include "hud_colour.h"

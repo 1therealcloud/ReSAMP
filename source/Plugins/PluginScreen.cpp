@@ -9,7 +9,7 @@
 #include "../Scripts/script.h"
 #include "../app/app.h"
 #include "../app/keyboard.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "PluginApi.h"
 
 #include <SDL3/SDL.h>

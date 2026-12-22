@@ -7,7 +7,7 @@
 #include "../Text/text.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../app/app.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "Camera.h"
 #include "FileMgr.h"
 #include "Pad.h"

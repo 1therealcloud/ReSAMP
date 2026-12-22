@@ -24,9 +24,9 @@
 #include "../Renderer/weather.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
-#include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include "MBR/CustomBuildingDNPipeline.h"
 #include "PC_GrassRenderer.h"
+#include "PlantSurfPropMgr.h"
 
 #include <tracy/Tracy.hpp>
 

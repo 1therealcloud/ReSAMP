@@ -2,7 +2,7 @@
 
 #include "../Core/dma.h"
 #include "../Event/EventGroup.h"
-#include "../EventHandler/EventHandler.h"
+#include "../Event/EventHandler.h"
 #include "../Maths/Vector.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskTimer.h"

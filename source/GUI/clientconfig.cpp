@@ -5,8 +5,8 @@
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
 #include "../app/app.h"
+#include "../app/skeleton.h"
 #include "../platform/platform.h"
-#include "../skeleton/skeleton.h"
 #include "DXUT/guibase.h"
 
 #include <ctype.h>

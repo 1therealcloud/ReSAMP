@@ -1,6 +1,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Renderer/Draw.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 
 void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspectRatio)
 {

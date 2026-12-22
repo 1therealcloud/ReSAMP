@@ -4,7 +4,7 @@
 #include "../Maths/Maths.h"
 #include "../Renderer/weather.h"
 #include "../app/app.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "AEAudioChannel.h"
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"

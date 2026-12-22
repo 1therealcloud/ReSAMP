@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "dma.h"
 
 #include <stdint.h>

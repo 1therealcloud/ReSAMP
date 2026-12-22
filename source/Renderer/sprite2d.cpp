@@ -4,7 +4,7 @@
 #include "../Maths/Maths.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "Sprite.h"
 #include "font.h"
 

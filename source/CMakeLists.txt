@@ -175,7 +175,7 @@ add_executable(gta_sa WIN32
 	Effects/fxPrim.cpp
 	Effects/fxSystem.cpp
 	Effects/fxUtils.cpp
-	EventHandler/EventHandler.cpp
+	Event/EventHandler.cpp
 	Event/EventGroup.cpp
 	Event/Events.cpp
 	Event/EventSources.cpp
@@ -209,7 +209,7 @@ add_executable(gta_sa WIN32
 	Interiors/InteriorManager.cpp
 	Interiors/InteriorOffice.cpp
 	Interiors/InteriorShop.cpp
-	IOP/cdstream/eecdstream_osw.cpp
+	Core/CdStream.cpp
 	jpeg/jpeg.cpp
 	Maths/EulerAng.cpp
 	Maths/Maths.cpp
@@ -302,7 +302,6 @@ add_executable(gta_sa WIN32
 	RwStuff/TxdStore.cpp
 	RwStuff/VisibilityPlugins.cpp
 	RwStuff/WindPlugin.cpp
-	skeleton/skeleton.cpp
 	Task/Task.cpp
 	Task/TaskAnims.cpp
 	Task/TaskAttack.cpp
@@ -340,7 +339,7 @@ add_executable(gta_sa WIN32
 	Vehicles/WaterCreatures.cpp
 	Vehicles/WaterLevel.cpp
 	Vehicles/VehicleScript.cpp
-	VU/CustomGrassPipe/PlantSurfPropMgr.cpp
+	Pipes/PlantSurfPropMgr.cpp
 	Weapons/BulletInfo.cpp
 	Weapons/Explosion.cpp
 	Weapons/ProjectileInfo.cpp
@@ -348,13 +347,14 @@ add_executable(gta_sa WIN32
 	Weapons/Weapon.cpp
 	Weapons/WeaponEffects.cpp
 	Weapons/WeaponInfo.cpp
-	skeleton/event.cpp
 	app/main.cpp
 	app/startuplog.cpp
 	app/window.cpp
 	app/input.cpp
 	app/events.cpp
 	app/keyboard.cpp
+	app/padstate.cpp
+	app/skeleton.cpp
 	platform/platform.cpp
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp

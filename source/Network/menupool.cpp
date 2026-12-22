@@ -2,7 +2,7 @@
 
 #include "../Core/Pad.h"
 #include "../FrontEnd/menusystem.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "netgame.h"
 
 #include <tracy/Tracy.hpp>

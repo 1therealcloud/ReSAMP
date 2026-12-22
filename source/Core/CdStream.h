@@ -1,7 +1,7 @@
-// the CD image streaming layer's interface (eecdstream_osw.cpp)
+// the CD image streaming layer's interface (CdStream.cpp)
 #pragma once
 
-#include "../../Core/dma.h"
+#include "dma.h"
 
 struct SDL_IOStream;
 

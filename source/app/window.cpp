@@ -13,10 +13,9 @@
 #include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
-#include "../skeleton/platform.h"
-#include "../skeleton/skeleton.h"
 #include "app.h"
 #include "internal.h"
+#include "skeleton.h"
 
 #include <SDL3/SDL.h>
 
@@ -46,14 +45,6 @@ SDL_Window* gWindow;
 
 CGamma GammaTable;
 
-void psWindowSetText(const char* text)
-{
-    char title[256];
-
-    ConvertCharset(GetSystemCharset(), "UTF-8", text, title, sizeof(title));
-    SDL_SetWindowTitle(gWindow, title);
-}
-
 // sdl makes the window (hidden until librw has its context, as the original's had no WS_VISIBLE), and librw
 // gets it through EngineOpenParams
 void* InitInstance(void* instance)
@@ -82,11 +73,6 @@ void* InitInstance(void* instance)
 #else
     return gWindow;
 #endif
-}
-
-rw::bool32 psAlwaysOnTop(rw::bool32 alwaysOnTop)
-{
-    return (rw::bool32)SDL_SetWindowAlwaysOnTop(gWindow, alwaysOnTop != FALSE);
 }
 
 int32 j__RwEngineGetNumVideoModes()
@@ -577,7 +563,7 @@ bool isForegroundWindow()
 
 // picks the adapter (with the dialog when there's more than one) and the video mode, falling back to the
 // first 800x600x32 exclusive mode when the saved one doesn't exist
-rw::bool32 psSelectDevice()
+rw::bool32 RsSelectDevice()
 {
     rw::VideoMode vm;
     int32 subSysNum;

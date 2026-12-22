@@ -7,10 +7,9 @@
 #include "../GUI/ImGuiMenu.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
-#include "../skeleton/platform.h"
-#include "../skeleton/skeleton.h"
 #include "app.h"
 #include "internal.h"
+#include "skeleton.h"
 
 #include <SDL3/SDL.h>
 
@@ -34,7 +33,7 @@ float gCursorY;
 rw::bool32 gDropNextMotion;
 #endif
 
-// psMouseSetPos held the cursor, and whether it centred it in this frame
+// RsMouseSetPos held the cursor, and whether it centred it in this frame
 rw::bool32 gMouseClipped;
 
 rw::bool32 gMouseCentred;
@@ -102,7 +101,7 @@ void UpdateRelativeMouse()
 
     if (!gWindow || SDL_GetWindowRelativeMouseMode(gWindow) == relative)
         return;
-    // a refused grab is tried again on the next call (each frame's psMouseSetPos, focus)
+    // a refused grab is tried again on the next call (each frame's RsMouseSetPos, focus)
     if (!SDL_SetWindowRelativeMouseMode(gWindow, relative))
         return;
 #if !defined(PLATFORM_WINDOWS)
@@ -115,17 +114,14 @@ void UpdateRelativeMouse()
         WarpMouse(PSGLOBAL(lastMousePos).x, PSGLOBAL(lastMousePos).y);
 }
 
-void psMouseSetVisibility(rw::bool32 visible)
-{
-    if (visible)
-        SDL_ShowCursor();
-    else
-        SDL_HideCursor();
-}
+bool gbMouseSetPosDisabled;
 
-void psMouseSetPos(rw::V2d* pos)
+void RsMouseSetPos(rw::V2d* pos)
 {
     POINT lastPos;
+
+    if (gbMouseSetPosDisabled)
+        return;
 
     // sa-mp: the game centres the cursor every frame, which mustn't take it from another window, nor from the imgui menu
     if (WindowHasFocus() && !CImGuiMenu::IsOpen())

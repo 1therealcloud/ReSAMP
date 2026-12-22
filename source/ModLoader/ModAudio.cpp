@@ -2,7 +2,7 @@
 #include "ModAudio.h"
 
 #include "../Audio/AEAudioHardware.h"
-#include "../IOP/cdstream/CdStream.h"
+#include "../Core/CdStream.h"
 #include "../platform/platform.h"
 #include "ModFiles.h"
 #include "ModLoader.h"

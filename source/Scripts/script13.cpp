@@ -45,7 +45,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "commands.h"
 #include "script.h"
 

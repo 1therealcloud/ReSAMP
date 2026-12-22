@@ -36,7 +36,7 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "CustomScript.h"
 #include "commands.h"
 #include "script.h"

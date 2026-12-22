@@ -12,7 +12,7 @@
 #include "../Scripts/script.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "RenderZone.h"
 #include "Sprite.h"
 #include "sprite2d.h"

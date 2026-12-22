@@ -33,7 +33,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/explosion.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "Camera.h"
 #include "Clock.h"
 #include "Fire.h"

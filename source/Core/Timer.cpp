@@ -1,8 +1,8 @@
 #include "Timer.h"
 
 #include "../Maths/Maths.h"
+#include "../app/skeleton.h"
 #include "../platform/platform.h"
-#include "../skeleton/skeleton.h"
 
 #include <tracy/Tracy.hpp>
 

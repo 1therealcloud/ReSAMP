@@ -1,14 +1,15 @@
-#pragma hdrstop
+#include "padstate.h"
+
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/controllerconfig.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../skeleton/skeleton.h"
+#include "skeleton.h"
 
 // a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter keys drive pad two's
 // PCTempKeyState
-RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)
+static RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)
 {
     CPad* pad1 = CPad::GetPad(1);
     int32 c = pKeyStatus->keyCharCode;
@@ -297,7 +298,7 @@ RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)
     return rsEVENTPROCESSED;
 }
 
-RsEventStatus HandleKeyUp(RsKeyStatus* pKeyStatus)
+static RsEventStatus HandleKeyUp(RsKeyStatus* pKeyStatus)
 {
     CPad* pad1 = CPad::GetPad(1);
     int32 c = pKeyStatus->keyCharCode;

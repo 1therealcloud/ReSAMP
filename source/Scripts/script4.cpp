@@ -50,7 +50,7 @@
 #include "../Vehicles/Trailer.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/explosion.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "commands.h"
 #include "script.h"
 

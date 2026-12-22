@@ -28,7 +28,7 @@
 #include "../Renderer/worldscan.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "Boat.h"
 #include "handlingMgr.h"
 

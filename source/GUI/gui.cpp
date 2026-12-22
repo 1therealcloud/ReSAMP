@@ -13,6 +13,7 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../app/keyboard.h"
+#include "../app/screenscale.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"

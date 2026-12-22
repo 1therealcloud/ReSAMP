@@ -30,6 +30,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Network/netgame.h"        // sa-mp
 #include "../Objects/ObjectMaterial.h" // sa-mp
+#include "../Plugins/PluginManager.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/RenderZone.h"
@@ -61,14 +62,13 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/script.h"
-#include "../Plugins/PluginManager.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../app/app.h"
-#include "../skeleton/event.h"
-#include "../skeleton/skeleton.h"
+#include "../app/padstate.h"
+#include "../app/screenscale.h"
 #include "Camera.h"
 #include "Debug.h"
 #include "Game.h"
@@ -817,9 +817,6 @@ RsEventStatus AppEventHandler(RsEvent event, void* param)
 
         case rsIDLE:
             Idle(param);
-            return rsEVENTPROCESSED;
-
-        case rsACTIVATE:
             return rsEVENTPROCESSED;
 
         default:

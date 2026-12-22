@@ -13,7 +13,6 @@
 #include "../Core/World.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
-#include "../EventHandler/EventHandler.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -40,6 +39,7 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "EventGroup.h"
+#include "EventHandler.h"
 #include "EventSources.h"
 #include "EventTypes.h"
 

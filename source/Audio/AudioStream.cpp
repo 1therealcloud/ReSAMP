@@ -8,7 +8,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "../app/app.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "AEAudioMixer.h"
 #include "AudioEngine.h"
 #include "RadioStations.h"

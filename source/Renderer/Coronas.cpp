@@ -21,7 +21,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "2DEffect.h"
 #include "CloudLayer.h"
 #include "Draw.h"

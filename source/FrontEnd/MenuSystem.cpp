@@ -11,7 +11,7 @@
 #include "../Renderer/sprite2d.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "Frontend.h"
 #include "hud_colour.h"
 

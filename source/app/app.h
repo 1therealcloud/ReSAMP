@@ -1,7 +1,7 @@
 #pragma once
 
 // for gtaTranslateShiftKey's RsKeyCodes
-#include "../skeleton/skeleton.h"
+#include "skeleton.h"
 
 bool isForegroundWindow();
 
@@ -86,7 +86,7 @@ typedef struct
 
 #define PSGLOBAL(var) (((psGlobalType*)(RsGlobal.ps))->var)
 
-// psInitialize points RsGlobal.ps at it
+// RsInitialize points RsGlobal.ps at it
 extern psGlobalType PsGlobal;
 
 struct JoyStruct

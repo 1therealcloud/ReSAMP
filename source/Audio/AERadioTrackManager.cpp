@@ -15,7 +15,7 @@
 #include "../Renderer/weather.h"
 #include "../Text/text.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

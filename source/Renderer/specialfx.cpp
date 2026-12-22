@@ -5,7 +5,7 @@
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Maths/Rect.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "PostEffects.h"
 #include "Shadows.h"
 #include "Sprite.h"

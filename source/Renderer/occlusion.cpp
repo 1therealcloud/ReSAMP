@@ -10,7 +10,7 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "Draw.h"
 #include "RenderZone.h"
 

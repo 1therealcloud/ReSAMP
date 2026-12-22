@@ -2,7 +2,7 @@
 #pragma once
 
 #include "../platform/wintypes.h"
-#include "../skeleton/skeleton.h"
+#include "skeleton.h"
 
 #include <SDL3/SDL.h>
 

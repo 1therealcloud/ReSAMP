@@ -1,10 +1,11 @@
 // the CD image streaming layer: a reader thread fed through semaphores
 // on sdl, reads are always the thread's synchronous ones; the original opened the images overlapped and
 // unbuffered and fell back to this when a test read failed
-#include "../../Archive/ArchiveFiles.h"
-#include "../../Core/dma.h"
-#include "../../platform/platform.h"
 #include "CdStream.h"
+
+#include "../Archive/ArchiveFiles.h"
+#include "../platform/platform.h"
+#include "dma.h"
 
 #include <SDL3/SDL.h>
 

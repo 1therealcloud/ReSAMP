@@ -2,9 +2,8 @@
 
 #include "../RwStuff/setup.h"
 #include "../app/app.h"
+#include "../app/skeleton.h"
 #include "../platform/platform.h"
-#include "../skeleton/platform.h"
-#include "../skeleton/skeleton.h"
 #include "chatwindow.h"
 #include "clientconfig.h"
 
@@ -120,10 +119,10 @@ static void WriteScreenshots()
 }
 
 // deviation: sa-mp saves the front buffer's client area through D3DXSaveSurfaceToFile, here stb writes the frame
-// being presented (psGrabScreen reads it back)
+// being presented (RsGrabScreen reads it back)
 static bool GrabClientArea(Screenshot& shot)
 {
-    rw::Image* pImage = psGrabScreen(Scene.camera);
+    rw::Image* pImage = RsGrabScreen(Scene.camera);
     if (!pImage)
         return false;
     shot.width = pImage->width;

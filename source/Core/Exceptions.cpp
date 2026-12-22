@@ -3,7 +3,7 @@
 #include "../GUI/console.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 
 #include <SDL3/SDL.h>
 

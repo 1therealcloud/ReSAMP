@@ -6,9 +6,9 @@
 #include "../Renderer/color.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
-#include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include "PC_GrassRenderer.h"
 #include "PC_PlantsMgr.h"
+#include "PlantSurfPropMgr.h"
 
 #include <stdio.h>
 #include <stdlib.h>

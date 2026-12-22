@@ -14,10 +14,10 @@
 #include "../Text/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
-#include "../skeleton/skeleton.h"
 #include "app.h"
 #include "internal.h"
 #include "keyboard.h"
+#include "skeleton.h"
 
 #include <SDL3/SDL.h>
 
@@ -146,7 +146,6 @@ static void WindowFocused(bool focused)
             gSoundsPaused = TRUE;
         }
         ForegroundApp = FALSE;
-        RsEventHandler(rsACTIVATE, (void*)FALSE);
         // fullscreen stops the loop, so the stream is silenced here (sa-mp's mutes it on its next foreground check)
         AudioStreamProcess();
     }
@@ -161,7 +160,6 @@ static void WindowFocused(bool focused)
         // the imgui menu keeps its cursor
         if (!CImGuiMenu::IsOpen())
             SDL_HideCursor();
-        RsEventHandler(rsACTIVATE, (void*)TRUE);
         ForegroundApp = TRUE;
     }
 

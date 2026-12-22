@@ -7,8 +7,8 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/messages.h"
+#include "../app/screenscale.h"
 #include "../platform/platform.h"
-#include "../skeleton/skeleton.h"
 #include "model_preview.h"
 
 #include <tracy/Tracy.hpp>

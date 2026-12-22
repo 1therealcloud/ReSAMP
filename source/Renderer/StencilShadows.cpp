@@ -20,7 +20,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "RenderZone.h"
 #include "RtShadows.h"
 #include "Sprite.h"

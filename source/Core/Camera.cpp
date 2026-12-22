@@ -73,7 +73,7 @@
 #include "../Network/localplayer.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/RenderZone.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "Globals.h"
 #include "ModelIds.h"
 

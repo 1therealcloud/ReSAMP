@@ -1,8 +1,8 @@
 #include "ModFiles.h"
 
+#include "../Core/CdStream.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
-#include "../IOP/cdstream/CdStream.h"
 #include "../platform/platform.h"
 #include "ModLoader.h"
 

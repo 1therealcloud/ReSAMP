@@ -3,7 +3,7 @@
 #include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 
 #include <stdio.h>
 

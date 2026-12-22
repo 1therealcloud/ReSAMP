@@ -44,7 +44,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "gamelogic.h"
 
 #include <tracy/Tracy.hpp>

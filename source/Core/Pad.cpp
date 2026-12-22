@@ -12,7 +12,7 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "Camera.h"
 #include "Timer.h"
 #include "controllerconfig.h"

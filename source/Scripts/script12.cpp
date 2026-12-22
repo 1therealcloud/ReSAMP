@@ -63,7 +63,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/explosion.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "Native/CarMod.h"
 #include "commands.h"
 #include "script.h"

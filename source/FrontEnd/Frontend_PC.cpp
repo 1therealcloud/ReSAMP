@@ -25,9 +25,9 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
+#include "../app/screenscale.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
-#include "../skeleton/skeleton.h"
 #include "hud_colour.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"

@@ -13,7 +13,7 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../skeleton/skeleton.h"
+#include "../app/screenscale.h"
 #include "Weapon.h"
 #include "WeaponInfo.h"
 

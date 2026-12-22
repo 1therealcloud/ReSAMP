@@ -1,9 +1,9 @@
 #include "ClothesBuilder.h"
 
+#include "../Core/CdStream.h"
 #include "../Core/Directory.h"
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIds.h"
-#include "../IOP/cdstream/CdStream.h"
 #include "../ModLoader/ModStreaming.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"

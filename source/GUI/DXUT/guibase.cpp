@@ -6,8 +6,8 @@
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/sprite2d.h"
 #include "../../app/app.h"
+#include "../../app/skeleton.h"
 #include "../../platform/platform.h"
-#include "../../skeleton/skeleton.h"
 #include "../ImGuiMenu.h"
 #include "fontrender.h"
 
@@ -531,9 +531,9 @@ static void GuiUpdateSystemCursor(bool bClaimed)
         return;
     }
     static SDL_Cursor* s_cursors[9];
-    static const SDL_SystemCursor systemCursors[] = {SDL_SYSTEM_CURSOR_DEFAULT, SDL_SYSTEM_CURSOR_TEXT,
-        SDL_SYSTEM_CURSOR_MOVE, SDL_SYSTEM_CURSOR_NS_RESIZE, SDL_SYSTEM_CURSOR_EW_RESIZE, SDL_SYSTEM_CURSOR_NESW_RESIZE,
-        SDL_SYSTEM_CURSOR_NWSE_RESIZE, SDL_SYSTEM_CURSOR_POINTER, SDL_SYSTEM_CURSOR_NOT_ALLOWED};
+    static const SDL_SystemCursor systemCursors[] = {SDL_SYSTEM_CURSOR_DEFAULT,     SDL_SYSTEM_CURSOR_TEXT,      SDL_SYSTEM_CURSOR_MOVE,
+                                                     SDL_SYSTEM_CURSOR_NS_RESIZE,   SDL_SYSTEM_CURSOR_EW_RESIZE, SDL_SYSTEM_CURSOR_NESW_RESIZE,
+                                                     SDL_SYSTEM_CURSOR_NWSE_RESIZE, SDL_SYSTEM_CURSOR_POINTER,   SDL_SYSTEM_CURSOR_NOT_ALLOWED};
     if (bClaimed && s_cursorShape >= 0 && SDL_GetKeyboardFocus())
     {
         int shape = s_cursorShape < 9 ? s_cursorShape : 0;

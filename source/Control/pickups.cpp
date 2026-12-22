@@ -43,7 +43,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Weapons/explosion.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "gamelogic.h"
 #include "garages.h"
 

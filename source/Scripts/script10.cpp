@@ -53,7 +53,7 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "commands.h"
 #include "script.h"
 

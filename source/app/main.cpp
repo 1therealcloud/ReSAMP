@@ -1,4 +1,4 @@
-// the game's start, its main loop and what renderware's skeleton asks of the platform (ps*)
+// the game's start, its main loop and what renderware's skeleton asks of the platform
 // windows' types and messages, which the gui takes (windows.h itself on windows)
 #include "../platform/wintypes.h"
 
@@ -31,19 +31,17 @@
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
 #include "../platform/platform.h"
-#include "../skeleton/platform.h"
-#include "../skeleton/skeleton.h"
+#include "skeleton.h"
 #include "app.h"
 #include "internal.h"
 #include "startuplog.h"
 
 #include <SDL3/SDL_main.h>
+#include <tracy/Tracy.hpp>
 
 #include <string.h>
 
 extern bool anisotropySupported;
-
-rw::MemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Realloc, CMemoryMgr::Free, NULL, NULL};
 
 rw::bool32 gbSaveDialogMode; // the device dialog chose a new mode
 static const char* AppClassName = "Grand theft auto San Andreas";
@@ -99,17 +97,7 @@ char* InitUserDirectories()
     return gUserFilesDir;
 }
 
-void psErrorMessage(const char* message)
-{
-    ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
-}
-
-void psWarningMessage(const char* message)
-{
-    ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_WARNING);
-}
-
-rw::bool32 psCameraBeginUpdate(rw::Camera* pCamera)
+rw::bool32 RsCameraBeginUpdate(rw::Camera* pCamera)
 {
     // librw's begin update can't fail, so the original's deactivation on a lost device never happens
     Scene.camera->beginUpdate();
@@ -117,8 +105,9 @@ rw::bool32 psCameraBeginUpdate(rw::Camera* pCamera)
     return TRUE;
 }
 
-void psCameraShowRaster(rw::Camera* camera)
+void RsCameraShowRaster(rw::Camera* camera)
 {
+    ZoneScopedN("RsCameraShowRaster");
     // sa-mp takes the f8 screenshot at the start of Present
     ClientProcessScreenshot();
     // the imgui menu's frame, the show draws it over this one
@@ -127,7 +116,7 @@ void psCameraShowRaster(rw::Camera* camera)
     camera->showRaster(0);
 }
 
-uint32 psTimer()
+uint32 RsTimer()
 {
     // sdl's millisecond clock in place of timeGetTime (sdl holds the 1ms timer period itself)
     return (uint32)SDL_GetTicks();
@@ -135,7 +124,7 @@ uint32 psTimer()
 
 // the frame being drawn, read back through librw's camera raster (gl's back buffer, bottom up rgb), in
 // place of d3d9's front buffer; windowed, the original grabs the window's frame too
-rw::Image* psGrabScreen(rw::Camera* camera)
+rw::Image* RsGrabScreen(rw::Camera* camera)
 {
     rw::Raster* raster = camera ? camera->frameBuffer : NULL;
     if (raster == NULL)
@@ -174,57 +163,6 @@ rw::Image* psGrabScreen(rw::Camera* camera)
     raster->unlock(0);
     return image;
 }
-
-char* psPathnameCreate(const char* srcBuffer)
-{
-    char* dstBuffer;
-    char* charToConvert;
-
-    dstBuffer = (char*)CMemoryMgr::Malloc(strlen(srcBuffer) + 1, 0);
-
-    if (dstBuffer)
-    {
-        strcpy(dstBuffer, srcBuffer);
-
-        while (PATH_SEPARATOR != '/' && (charToConvert = strchr(dstBuffer, '/')))
-        {
-            *charToConvert = PATH_SEPARATOR;
-        }
-    }
-
-    return dstBuffer;
-}
-
-void psPathnameDestroy(char* buffer)
-{
-    if (buffer)
-    {
-        rwFree(buffer);
-    }
-}
-
-char psPathGetSeparator()
-{
-    return PATH_SEPARATOR;
-}
-
-rw::MemoryFunctions* psGetMemoryFunctions()
-{
-    return &memFuncs;
-}
-
-rw::bool32 psInstallFileSystem()
-{
-    return TRUE;
-}
-
-rw::bool32 psNativeTextureSupport()
-{
-    // librw's gl3 device decompresses dxt itself where the driver lacks it
-    return TRUE;
-}
-
-void psTerminate() {}
 
 void InitialiseLanguage()
 {
@@ -328,8 +266,19 @@ static int SDLCALL ListDisplayModes(void*)
 }
 #endif
 
-rw::bool32 psInitialize()
+// the window size and frame limit before the video mode changes them
+#define RS_DEFAULT_SCREEN_WIDTH 640
+#define RS_DEFAULT_SCREEN_HEIGHT 480
+#define RS_DEFAULT_MAX_FPS 30
+
+rw::bool32 RsInitialize()
 {
+    RsGlobal.appName = "GTA: San Andreas";
+    RsGlobal.screenWidth = RS_DEFAULT_SCREEN_WIDTH;
+    RsGlobal.screenHeight = RS_DEFAULT_SCREEN_HEIGHT;
+    RsGlobal.maxFPS = RS_DEFAULT_MAX_FPS;
+    RsGlobal.quit = FALSE;
+
     PsGlobal.lastMousePos.y = 0.0f;
     PsGlobal.lastMousePos.x = 0.0f;
     PsGlobal.fullScreen = FALSE;
@@ -503,11 +452,6 @@ static int GameMain(void* instance)
     if (CConsole::GetOption(CONSOLE_WINDOW_MODE))
         gbStartWindowed = TRUE;
 
-    for (i = 1; i < argc; i++)
-    {
-        RsEventHandler(rsPREINITCOMMANDLINE, argv[i]);
-    }
-
     if (NetIsNetworkLaunch() && !NetCheckClientFiles())
     {
         CConsole::Print("! sa-mp's client files are missing or wrong");
@@ -568,7 +512,7 @@ static int GameMain(void* instance)
         snprintf(message, sizeof(message),
                  "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
                  *reason ? reason : "");
-        psErrorMessage(message);
+        ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
         SDL_DestroyWindow(gWindow);
         gWindow = NULL;
         RsEventHandler(rsTERMINATE, NULL);
@@ -591,11 +535,6 @@ static int GameMain(void* instance)
     // windowed, the display's mode change there and back took near a second
     if (PSGLOBAL(fullScreen) && !bStartWindowed)
         ApplyVideoMode(GcurSelVM);
-
-    for (i = 1; i < argc; i++)
-    {
-        RsEventHandler(rsCOMMANDLINE, argv[i]);
-    }
 
     {
         rw::Rect rect;

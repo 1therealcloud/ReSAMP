@@ -7,7 +7,7 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
-#include "../skeleton/skeleton.h"
+#include "../app/skeleton.h"
 #include "hud_colour.h"
 
 #include <stdio.h>

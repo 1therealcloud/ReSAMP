@@ -34,7 +34,7 @@
 #include "../../Text/text.h"
 #include "../../Vehicles/Automobile.h"
 #include "../../Vehicles/handlingMgr.h"
-#include "../../skeleton/skeleton.h"
+#include "../../app/screenscale.h"
 #include "../script.h"
 
 #include <tracy/Tracy.hpp>
