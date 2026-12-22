@@ -130,15 +130,21 @@ bool CTxdStore::LoadTxd(int32 index, const char* pFilename)
 
     StrPrintf(path, "%s", pFilename);
 
-    do
+    // the original tried a missing file again forever
+    pStream = StreamOpenFileRead(path);
+
+    bool bResult = false;
+    if (pStream)
     {
-        pStream = StreamOpenFileRead(path);
+        bResult = LoadTxd(index, pStream);
+        if (!bResult)
+            CFileMgr::LogError("txd couldn't be read: %s", path);
+        StreamClose(pStream);
     }
-    while (pStream == NULL);
 
-    bool bResult = LoadTxd(index, pStream);
-
-    StreamClose(pStream);
+    // an empty one, the callers make it current and look for textures in it
+    if (!bResult)
+        ms_pTxdPool->GetSlot(index)->pTxd = rw::TexDictionary::create();
 
     return bResult;
 }

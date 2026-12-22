@@ -233,7 +233,7 @@ void CMenuManager::LoadSettings()
 
     CFileMgr::SetDirMyDocuments();
 
-    s_native fid = CFileMgr::OpenFile("gta_sa.set", "rb");
+    s_native fid = CFileMgr::OpenFile("gta_sa.set", "rb", true);
 
     if (fid)
     {

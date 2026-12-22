@@ -1,4 +1,5 @@
 #include "guibase.h"
+#include "../../Core/FileMgr.h"
 
 #include "../../Archive/ArchiveFiles.h"
 #include "../../Core/Pad.h"
@@ -338,7 +339,10 @@ bool GuiLoadImage(const char* file, GuiImage& image)
     // the archive first, as d3dx went through samp's file hook
     FILE* f = ArchiveFOpen(file, "rb");
     if (!f)
+    {
+        CFileMgr::LogOpenError(file);
         return false;
+    }
     std::vector<uint8> data;
     fseek(f, 0, SEEK_END);
     long size = ftell(f);

@@ -989,6 +989,8 @@ rw::TexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
         if (rw::findChunk(pStream, rw::ID_TEXDICTIONARY, NULL, NULL))
             pTxd = RwTexDictionaryGtaStreamRead(pStream);
         StreamClose(pStream);
+        if (pTxd == NULL)
+            CFileMgr::LogError("txd couldn't be read: %s", pFilename);
     }
 
     if (pTxd == NULL)
@@ -1049,16 +1051,22 @@ void CFileLoader::LoadAtomicFile(const char* pFilename)
 
     // mod loader: a mod's file of that name
     pStream = StreamOpenFileRead(CModStreaming::FindLevelFile(pFilename));
+    if (pStream == NULL)
+        return;
 
+    bool bRead = false;
     if (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
     {
         pClump = rw::Clump::streamRead(pStream);
         if (pClump)
         {
+            bRead = true;
             FORLIST(lnk, pClump->atomics) if (!FindRelatedModelInfoCB(rw::Atomic::fromClump(lnk), pClump)) break;
             pClump->destroy();
         }
     }
+    if (!bRead)
+        CFileMgr::LogError("dff couldn't be read: %s", pFilename);
     StreamClose(pStream);
 }
 
@@ -1069,11 +1077,15 @@ void CFileLoader::LoadClumpFile(const char* pFilename)
 
     // mod loader: a mod's file of that name
     pStream = StreamOpenFileRead(CModStreaming::FindLevelFile(pFilename));
+    if (pStream == NULL)
+        return;
+    bool bRead = false;
     while (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
     {
         pClump = rw::Clump::streamRead(pStream);
         if (pClump)
         {
+            bRead = true;
             rw::Frame* pFrame = pClump->getFrame();
             CClumpModelInfo* pModel = (CClumpModelInfo*)CModelInfo::GetModelInfo(GetFrameNodeName(pFrame), NULL);
             if (pModel)
@@ -1082,6 +1094,8 @@ void CFileLoader::LoadClumpFile(const char* pFilename)
                 pClump->destroy();
         }
     }
+    if (!bRead)
+        CFileMgr::LogError("dff couldn't be read: %s", pFilename);
     StreamClose(pStream);
 }
 
@@ -1111,8 +1125,6 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
 
     s_native id;
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
-    if (!id)
-        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pFilename));
 
     char strFilename[255];
     StrCopy(strFilename, pFilename);
@@ -1483,8 +1495,6 @@ void CFileLoader::LoadCollisionFile(const char* pFilename, uint8 level)
 
     // mod loader: a mod's file of that name
     fileId = CFileMgr::OpenFile(CModStreaming::FindLevelFile(pFilename), "rb");
-    if (!fileId)
-        CConsole::Print("! file couldn't be opened: %s", CModStreaming::FindLevelFile(pFilename));
 
     while (CFileMgr::Read(fileId, (char*)&tag, sizeof(ColTag)))
     {
@@ -1731,8 +1741,6 @@ void CObjectData::Initialise(const char* pFilename, bool bReload)
 
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
-    if (!fid)
-        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pFilename));
 
     int32 nObjectIndex = 5;
 
@@ -2457,8 +2465,6 @@ void CFileLoader::LoadScene(const char* pFilename)
     gNumLoadedBuildings = 0;
 
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
-    if (!id)
-        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pFilename));
 
     while ((pLine = LoadLine(id)) != NULL)
     {
@@ -2678,15 +2684,24 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
     if (fid > 0)
     {
         char tag[5] = "";
-        int32 numEntries;
+        int32 numEntries = 0;
         CDirectory::DirectoryInfo info;
 
         CFileMgr::Read(fid, tag, 4);
         CFileMgr::Read(fid, (char*)&numEntries, 4);
-
-        while (numEntries--)
+        if (strcmp(tag, "VER2") != 0)
         {
-            CFileMgr::Read(fid, (char*)&info, sizeof(info));
+            CFileMgr::LogError("image isn't a VER2 archive: %s", pDirName);
+            numEntries = 0;
+        }
+
+        while (numEntries-- > 0)
+        {
+            if (CFileMgr::Read(fid, (char*)&info, sizeof(info)) != sizeof(info))
+            {
+                CFileMgr::LogError("image's directory is cut short: %s", pDirName);
+                break;
+            }
 
             if (info.size > ms_streamingBufferSize)
                 ms_streamingBufferSize = info.size;
@@ -2807,8 +2822,6 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
     int32 i;
 
     fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CARMODS.DAT"), "r");
-    if (!fd)
-        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath("DATA\\CARMODS.DAT"));
 
     for (i = 0; i < 4; i++)
         ms_numWheelUpgrades[i] = 0;
@@ -2931,8 +2944,6 @@ void CVehicleModelInfo::LoadVehicleColours()
     int32 i;
 
     fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CARCOLS.DAT"), "r");
-    if (!fd)
-        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath("DATA\\CARCOLS.DAT"));
 
     while (CFileMgr::ReadLine(fd, line, 1024))
     {
@@ -3177,8 +3188,6 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
     }
 
     fd = CFileMgr::OpenFile(CModData::GetPath(pDatFilename), "r");
-    if (!fd)
-        CConsole::Print("! file couldn't be opened: %s", CModData::GetPath(pDatFilename));
 
     while ((pLine = LoadLine(fd)) != NULL)
     {

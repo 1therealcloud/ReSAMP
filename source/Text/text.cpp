@@ -340,6 +340,15 @@ void CText::Load()
         }
     }
 
+    if (!bReadKeyChunk || !bReadTextChunk)
+    {
+        // no texts at all, keys without their texts point nowhere
+        if (FileId)
+            CFileMgr::LogError("text file is broken: TEXT\\%s", Filename);
+        KeyArray.Unload();
+        Data.Unload();
+    }
+
     KeyArray.Update(Data.pBuffer);
 
     CFileMgr::CloseFile(FileId);

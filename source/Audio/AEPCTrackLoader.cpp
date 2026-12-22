@@ -67,7 +67,10 @@ bool CAETrackLoader::LoadStreamPackTable()
     FILE* file = GameFOpen(CModAudio::GetConfigPath("AUDIO\\CONFIG\\STRMPAKS.DAT"), "rb");
 
     if (!file)
+    {
+        CFileMgr::LogOpenError("AUDIO\\CONFIG\\STRMPAKS.DAT");
         return false;
+    }
 
     dwSize = GetConfigFileSize(file);
 
@@ -87,7 +90,10 @@ bool CAETrackLoader::LoadTrackLookupTable()
     FILE* file = GameFOpen(CModAudio::GetConfigPath("AUDIO\\CONFIG\\TRAKLKUP.DAT"), "rb");
 
     if (!file)
+    {
+        CFileMgr::LogOpenError("AUDIO\\CONFIG\\TRAKLKUP.DAT");
         return false;
+    }
 
     uint32 dwSize = GetConfigFileSize(file);
 

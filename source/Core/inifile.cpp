@@ -12,7 +12,7 @@ void CIniFile::LoadIniFile()
     s_native fid;
 
     CFileMgr::SetDir("");
-    fid = CFileMgr::OpenFile("gta3.ini", "r");
+    fid = CFileMgr::OpenFile("gta3.ini", "r", true);
 
     if (fid)
     {

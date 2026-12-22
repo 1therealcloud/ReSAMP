@@ -1,4 +1,5 @@
 #include "fontface.h"
+#include "../../Core/FileMgr.h"
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -550,7 +551,10 @@ static const std::vector<FontFaceInfo>& FontFindFamily(const std::string& family
 
 void FontAddPrivateFile(const char* path)
 {
+    size_t count = s_fontPrivateFaces.size();
     FontScanFile(path, s_fontPrivateFaces);
+    if (s_fontPrivateFaces.size() == count)
+        CFileMgr::LogError("font couldn't be loaded: %s", path);
     s_fontFamilyCache.clear();
 }
 

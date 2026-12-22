@@ -516,6 +516,7 @@ void ValidateVersion()
         }
     }
 
+    CConsole::Print("! init: models\\coll\\peds.col is missing or wrong, the game stops here");
     LoadingScreen("Invalid version", NULL, NULL);
     while (true)
         ;

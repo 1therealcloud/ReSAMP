@@ -55,9 +55,18 @@ void CDirectory::ReadDirFile(const char* pFilename)
     int32 numEntries = 0;
     CFileMgr::Read(fid, tag, 4);
     CFileMgr::Read(fid, (char*)&numEntries, sizeof(numEntries));
-    while (numEntries--)
+    if (fid && strcmp(tag, "VER2") != 0)
     {
-        CFileMgr::Read(fid, (char*)&info, sizeof(info));
+        CFileMgr::LogError("image isn't a VER2 archive: %s", pFilename);
+        numEntries = 0;
+    }
+    while (numEntries-- > 0)
+    {
+        if (CFileMgr::Read(fid, (char*)&info, sizeof(info)) != sizeof(info))
+        {
+            CFileMgr::LogError("image's directory is cut short: %s", pFilename);
+            break;
+        }
         AddItem(info);
     }
     CFileMgr::CloseFile(fid);

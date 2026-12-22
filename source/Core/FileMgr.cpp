@@ -1,10 +1,15 @@
 #include "FileMgr.h"
 
 #include "../Archive/ArchiveFiles.h"
+#include "../GUI/console.h"
 #include "../platform/platform.h"
 
+#include <mutex>
+#include <set>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 
 // InitUserDirectories
 #include "../app/app.h"
@@ -62,7 +67,10 @@ int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize
     // sa-mp: samp.saa's file first, as its hooked CreateFileA served the game's fopen
     FILE* fp = ArchiveFOpen(pFilename, pReadString);
     if (fp == NULL)
+    {
+        LogOpenError(pFilename);
         return -1;
+    }
 
     int32 total = 0;
     int32 numRead;
@@ -80,11 +88,14 @@ int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize
     return total;
 }
 
-s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString)
+s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString, bool bOptional)
 {
     // off windows the game's backslashed, any-case names are looked up (GameFOpen)
     // sa-mp: samp.saa's file first, as its hooked CreateFileA served the game's fopen
-    return (s_native)ArchiveFOpen(pFilename, pReadString);
+    FILE* fp = ArchiveFOpen(pFilename, pReadString);
+    if (!fp && !bOptional)
+        LogOpenError(pFilename);
+    return (s_native)fp;
 }
 
 s_native CFileMgr::OpenFileForWriting(const char* pFilename)
@@ -147,4 +158,34 @@ int32 CFileMgr::GetTotalSize(s_native id)
     int32 size = rw::engine->filefuncs.rwftell((void*)id);
     rw::engine->filefuncs.rwfseek((void*)id, pos, SEEK_SET);
     return size;
+}
+
+void CFileMgr::LogError(const char* pFormat, ...)
+{
+    static std::mutex s_mutex;
+    static std::set<std::string> s_logged;
+
+    char text[1024];
+    va_list args;
+    va_start(args, pFormat);
+    vsnprintf(text, sizeof(text), pFormat, args);
+    va_end(args);
+
+    {
+        std::lock_guard<std::mutex> lock(s_mutex);
+        if (!s_logged.insert(text).second)
+            return;
+    }
+    CConsole::Print("! %s", text);
+}
+
+void CFileMgr::LogOpenError(const char* pFilename)
+{
+    // the folder SetDir set, the names under it don't have it
+    bool bFull = pFilename[0] == '\\' || pFilename[0] == '/' || (pFilename[0] && pFilename[1] == ':');
+    const char* pDir = bFull ? "" : ms_dirName;
+    size_t rootLength = strlen(ms_rootDirName);
+    if (strncmp(pDir, ms_rootDirName, rootLength) == 0)
+        pDir += rootLength;
+    LogError("file couldn't be opened: %s%s (%s)", pDir, pFilename, PathExists(pFilename) ? "it's there but can't be read" : "not found");
 }

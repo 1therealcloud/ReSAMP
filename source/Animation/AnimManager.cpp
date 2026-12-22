@@ -914,6 +914,8 @@ void CAnimManager::LoadAnimFile(const char* pShortName)
     StrPrintf(pFilename, "%s", pShortName);
 
     pStream = StreamOpenFileRead(pFilename);
+    if (pStream == NULL)
+        return;
 
     LoadAnimFile(pStream, true, NULL);
 

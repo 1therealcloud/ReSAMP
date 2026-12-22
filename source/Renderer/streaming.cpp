@@ -210,7 +210,6 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
         if (!_stricmp(ms_files[i].m_name, pImageName))
             return i;
     }
-    char szMsg[128];
     for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
     {
         if (ms_files[i].m_name[0] == '\0')
@@ -219,8 +218,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
             int32 lsn = CdStreamOpen(pImageName, false);
             if (lsn < 0)
             {
-                snprintf(szMsg, sizeof(szMsg), "streaming: can't open image %s\n", pImageName);
-                DebugOutput(szMsg);
+                CFileMgr::LogError("image couldn't be opened: %s", pImageName);
                 return 0;
             }
             StrCopy(ms_files[i].m_name, pImageName);
@@ -230,8 +228,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
             return i;
         }
     }
-    snprintf(szMsg, sizeof(szMsg), "streaming: no image slot left for %s\n", pImageName);
-    DebugOutput(szMsg);
+    CFileMgr::LogError("no image slot left for %s", pImageName);
     return 0;
 }
 
@@ -790,6 +787,8 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             {
                 rt = CFileLoader::LoadClumpFile(pStream, index);
             }
+            if (!rt)
+                CFileMgr::LogError("streaming: model %d couldn't be read", index);
 
             if (ms_aInfoForModel[index].GetStatus() != STRINFO_LOADING_LARGEFILE)
             {
@@ -840,6 +839,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 
             if (!rt)
             {
+                CFileMgr::LogError("streaming: txd %d couldn't be read", txd);
                 RemoveModel(index);
                 RequestModel(index, ms_aInfoForModel[index].GetFlags());
                 pStream->close();
@@ -858,6 +858,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
     {
         if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8*)pBuffer, size * CDSTREAM_SECTOR_SIZE))
         {
+            CFileMgr::LogError("streaming: %s %d couldn't be read", index < RESOURCE_ID_IPL ? "col" : "ipl", index - (index < RESOURCE_ID_IPL ? RESOURCE_ID_COL : RESOURCE_ID_IPL));
             RemoveModel(index);
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             pStream->close();
@@ -868,6 +869,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
     {
         if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8*)pBuffer, size * CDSTREAM_SECTOR_SIZE))
         {
+            CFileMgr::LogError("streaming: %s %d couldn't be read", index < RESOURCE_ID_IPL ? "col" : "ipl", index - (index < RESOURCE_ID_IPL ? RESOURCE_ID_COL : RESOURCE_ID_IPL));
             RemoveModel(index);
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             pStream->close();
@@ -953,6 +955,7 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 
     if (!rt)
     {
+        CFileMgr::LogError("streaming: txd %d couldn't be read", index - RESOURCE_ID_TXD);
         RemoveModel(index);
         RequestModel(index, ms_aInfoForModel[index].GetFlags());
         return false;
@@ -1034,6 +1037,8 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
     if (ms_channelError != -1)
         return false;
     ms_channelError = ch;
+    CFileMgr::LogError("streaming: an image read failed, trying again (image %d, sector %u, %u sectors)", ms_channel[ch].loadStart >> CDSTREAM_IMAGE_SHIFT,
+                       ms_channel[ch].loadStart & CDSTREAM_SECTOR_MASK, ms_channel[ch].loadSize);
     RetryLoadFile(ch);
     return true;
 }

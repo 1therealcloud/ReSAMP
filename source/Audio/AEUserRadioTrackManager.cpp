@@ -94,7 +94,7 @@ bool CUserTracksStuff::readSaUtraxDat()
 
     char path[512];
     GetUserFilePath(path, sizeof(path), "sa-utrax.dat");
-    s_native file = CFileMgr::OpenFile(path, "rb");
+    s_native file = CFileMgr::OpenFile(path, "rb", true);
     tUserTrackInfo* pTrackInfo = NULL;
     uint16 numTracks = 0;
 
@@ -135,7 +135,7 @@ char* CUserTracksStuff::GetTrackPath(int32 TrackID)
 
     char path[512];
     GetUserFilePath(path, sizeof(path), "sa-ufiles.dat");
-    s_native file = CFileMgr::OpenFile(path, "rb");
+    s_native file = CFileMgr::OpenFile(path, "rb", true);
     if (!file) // as in readSaUtraxDat
         return NULL;
 

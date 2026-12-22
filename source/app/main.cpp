@@ -567,7 +567,7 @@ static int GameMain(void* instance)
 
     CFileMgr::SetDirMyDocuments();
 
-    s_native file = CFileMgr::OpenFile("gta_sa.set", "rb");
+    s_native file = CFileMgr::OpenFile("gta_sa.set", "rb", true);
 
     if (file)
     {

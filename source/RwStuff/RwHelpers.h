@@ -1,6 +1,7 @@
 // small helpers for what librw lacks next to the rw 3.x sdk. Included from stdafx.h, after rw.h
 #pragma once
 
+#include "../Core/FileMgr.h"
 #include "../Core/dma.h"
 
 #ifndef TRUE
@@ -28,12 +29,13 @@ inline float V3dNormalize(rw::V3d* out, const rw::V3d* in)
     return length;
 }
 
-// rw's RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, path): NULL when the file can't be opened
+// rw's RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, path): NULL (and a line in the log) when the file can't be opened
 inline rw::Stream* StreamOpenFileRead(const char* path)
 {
     rw::StreamFile* pStream = new rw::StreamFile;
     if (!pStream->open(path, "rb"))
     {
+        CFileMgr::LogOpenError(path);
         delete pStream;
         return NULL;
     }

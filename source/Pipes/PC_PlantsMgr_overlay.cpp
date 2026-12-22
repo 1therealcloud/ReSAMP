@@ -24,6 +24,8 @@ static rw::Clump* ReadGrassClump(const char* pPath)
 
     if (pStream && rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
         pClump = rw::Clump::streamRead(pStream);
+    if (pStream && !pClump)
+        CFileMgr::LogError("dff couldn't be read: %s", pPath);
 
     StreamClose(pStream);
 

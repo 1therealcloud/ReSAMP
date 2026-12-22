@@ -808,7 +808,10 @@ bool FxManager_c::LoadFxProject(const char* filename)
 
     s_native fileId;
     if ((fileId = OpenFile(filename, "r")) <= 0)
+    {
+        CTxdStore::PopCurrentTxd();
         return false;
+    }
 
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];

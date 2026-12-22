@@ -75,6 +75,7 @@ bool CAEBankLoader::LoadBankLookupFile()
 
     if (dwFileSize <= 0)
     {
+        CFileMgr::LogError("file is empty: AUDIO\\CONFIG\\BANKLKUP.DAT");
         CFileMgr::CloseFile(hFile);
         return false;
     }
@@ -86,6 +87,7 @@ bool CAEBankLoader::LoadBankLookupFile()
 
     if (dwFileSize != dwBytesRead)
     {
+        CFileMgr::LogError("file couldn't be read: AUDIO\\CONFIG\\BANKLKUP.DAT");
         delete[] m_pBankLookupData;
         m_pBankLookupData = NULL;
         CFileMgr::CloseFile(hFile);
@@ -110,6 +112,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
     dwFileSize = CFileMgr::GetTotalSize(hFile);
     if (dwFileSize <= 0)
     {
+        CFileMgr::LogError("file is empty: AUDIO\\CONFIG\\PAKFILES.DAT");
         CFileMgr::CloseFile(hFile);
         return false;
     }
@@ -123,6 +126,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
 
     if (dwFileSize != dwBytesRead)
     {
+        CFileMgr::LogError("file couldn't be read: AUDIO\\CONFIG\\PAKFILES.DAT");
         delete[] m_pSfxPakLookupData;
         m_pSfxPakLookupData = NULL;
         return false;
@@ -144,6 +148,8 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
             StrCat(Filename, m_pSfxPakLookupData[i].BaseFilename);
             // a pack that can't be opened reads from the first image, as it did
             int32 lsn = CdStreamOpen(Filename, false);
+            if (lsn < 0)
+                CFileMgr::LogError("sound pack couldn't be opened: %s", Filename);
             field_20[i] = lsn < 0 ? 0 : lsn;
         }
     }
@@ -486,6 +492,7 @@ bool CAEBankLoader::LoadBankSlotFile()
 
     if (dwFileSize <= 2)
     {
+        CFileMgr::LogError("file is empty: AUDIO\\CONFIG\\BANKSLOT.DAT");
         CFileMgr::CloseFile(hFile);
         return false;
     }

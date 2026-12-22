@@ -88,7 +88,7 @@ static void ReadLine(char* pLine)
 
 static bool ReadTexDb()
 {
-    s_native fid = CFileMgr::OpenFile("models\\texdb.txt", "r");
+    s_native fid = CFileMgr::OpenFile("models\\texdb.txt", "r", true);
     if (!fid)
         return false;
 

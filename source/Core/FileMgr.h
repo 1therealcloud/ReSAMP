@@ -16,7 +16,8 @@ public:
     static void SetDirMyDocuments();
     // file ids are pointer-wide: a FILE *
     static int32 LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString);
-    static s_native OpenFile(const char* pFilename, const char* pReadString);
+    // a file that doesn't open is logged, unless the game does without it (bOptional)
+    static s_native OpenFile(const char* pFilename, const char* pReadString, bool bOptional = false);
     static s_native OpenFileForWriting(const char* pFilename);
     static int32 Read(s_native id, char* pData, int32 size);
     static int32 Write(s_native id, char* pData, int32 size);
@@ -24,6 +25,10 @@ public:
     static bool ReadLine(s_native id, char* pLine, int32 maxLen);
     static int32 CloseFile(s_native id);
     static int32 GetTotalSize(s_native id);
+    // a "! " line in the console, each text once as some files are tried again and again
+    static void LogError(const char* pFormat, ...);
+    // that a file didn't open, and whether it's there
+    static void LogOpenError(const char* pFilename);
 
     static int32 IsDVDDualLayer()
     {

@@ -1,4 +1,5 @@
 #include "AEDataStream.h"
+#include "../Core/FileMgr.h"
 
 #include "../Maths/Maths.h"
 #include "../platform/platform.h"
@@ -110,8 +111,10 @@ bool CAEDataStream::Initialise()
         ret = true;
         m_bInitialised = true;
     }
+    else
+        CFileMgr::LogOpenError(m_pFileName);
 
-    if (m_size == 0)
+    if (m_File && m_size == 0)
         m_size = GetStreamFileSize(m_File);
 
     return ret;

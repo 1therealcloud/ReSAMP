@@ -790,6 +790,7 @@ bool CAudioEngine::Initialise()
     BytesRead = CFileMgr::Read(hFile, (char*)CAEAudioEntity::m_pAudioEventVolumes, AUDIO_EVENT_VOLUMES_SIZE);
     if (BytesRead != AUDIO_EVENT_VOLUMES_SIZE)
     {
+        CFileMgr::LogError("file is cut short: AUDIO\\CONFIG\\EVENTVOL.DAT");
         CFileMgr::CloseFile(hFile);
         return false;
     }
