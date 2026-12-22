@@ -77,6 +77,10 @@ bool AcquireSingleInstance(const char* name);
 // the process and the system
 
 bool DebuggerAttached();
+#if defined(PLATFORM_MACOS)
+// before sdl starts: no accents menu on held keys, no app nap
+void SetAppDefaults();
+#endif
 
 // windows' language ids (primary | sub << 10) of the system, the user and the keyboard layout. Off windows all three are
 // the locale's, in windows' numbers for the languages the game knows, else english

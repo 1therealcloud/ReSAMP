@@ -182,7 +182,11 @@ static bool KeyToGui(const SDL_KeyboardEvent& key)
 {
     int vk = ScancodeToVirtualKey(key.scancode);
     bool alt = (key.mod & SDL_KMOD_ALT) != 0;
+#if defined(PLATFORM_MACOS)
+    bool ctrl = (key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)) != 0;
+#else
     bool ctrl = (key.mod & SDL_KMOD_CTRL) != 0;
+#endif
 
     if (!vk)
         return false;

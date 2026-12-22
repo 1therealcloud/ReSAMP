@@ -233,6 +233,11 @@ static bool IsVirtualKeyDown(int vk)
         case VKEY_SHIFT:
             return keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
         case VKEY_CONTROL:
+#if defined(PLATFORM_MACOS)
+            // cmd+c and cmd+v
+            if (keys[SDL_SCANCODE_LGUI] || keys[SDL_SCANCODE_RGUI])
+                return true;
+#endif
             return keys[SDL_SCANCODE_LCTRL] || keys[SDL_SCANCODE_RCTRL];
         case VKEY_MENU:
             return keys[SDL_SCANCODE_LALT] || keys[SDL_SCANCODE_RALT];

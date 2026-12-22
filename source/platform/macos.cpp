@@ -38,6 +38,16 @@ bool DebuggerAttached()
     return sysctl(name, 4, &info, &size, NULL, 0) == 0 && (info.kp_proc.p_flag & P_TRACED) != 0;
 }
 
+void SetAppDefaults()
+{
+#if defined(HAVE_FSEVENTS)
+    // sdl turns the accents menu on, with text input always on it came up over held wasd
+    CFPreferencesSetAppValue(CFSTR("ApplePressAndHoldEnabled"), kCFBooleanFalse, kCFPreferencesCurrentApplication);
+    // the network has to run while the window is covered
+    CFPreferencesSetAppValue(CFSTR("NSAppSleepDisabled"), kCFBooleanTrue, kCFPreferencesCurrentApplication);
+#endif
+}
+
 #if defined(HAVE_FSEVENTS)
 
 struct DirectoryWatcher

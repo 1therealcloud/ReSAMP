@@ -757,6 +757,7 @@ int main(int argc, char** argv)
 {
     SetCommandLineArgs(argc, argv);
 #if defined(PLATFORM_MACOS)
+    SetAppDefaults();
     // the finder starts it in the home folder, the game's files are next to it
     const char* folder = SDL_GetBasePath();
     if (folder && !PathExists("models/gta3.img"))
