@@ -8,7 +8,7 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/ObjectMaterial.h"
@@ -924,7 +924,7 @@ bool CVisibilityPlugins::InsertEntityIntoSortedList(CEntity* pEntity, float dist
     info.RenderFn = RenderEntity;
     info.dist = dist;
 
-    if (pEntity->GetModelIndex() == MI_GRASSHOUSE)
+    if (pEntity->GetModelIndex() == MODEL_GRASSHOUSE)
     {
         if (InsertEntityIntoReallyDrawLastList(pEntity, dist))
             return true;

@@ -70,7 +70,7 @@ public:
 // the escalators (CEscalators::aArray) and the steps one can have
 #define NUM_ESCALATORS 32
 #define MAX_NUM_ESCALATOR_STEPS 42
-// a normal step's length; a bigger step (MI_ESCALATORSTEP8) is eight of them
+// a normal step's length; a bigger step (MODEL_ESC_STEP8) is eight of them
 #define ESCALATOR_STEP_LENGTH 0.4f
 #define ESCALATOR_BIG_STEP_LENGTH 3.2f // 8 * ESCALATOR_STEP_LENGTH
 // CEscalator::Update: the steps move this fraction of a step per time step (their speed is that times the length),

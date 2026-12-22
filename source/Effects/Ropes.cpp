@@ -11,7 +11,6 @@
 #include "../Core/World.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
@@ -88,16 +87,17 @@ void CRope::CreateHookObjectForRope()
         case ROPETYPE_CRANEDOCKS:
         case ROPETYPE_CRANEQUARRY:
         case ROPETYPE_CRANELASVEGAS:
-            MI = MI_CRANE_MAGNET;
+            MI = MODEL_INDUS_MAGNET;
             break;
         case ROPETYPE_WINCHPEOPLEPICKUP:
-            MI = MI_CRANE_HARNESS;
+            // the game has no CJ_PLAYER_HARNESS, its lookup gave model 0
+            MI = MODEL_NULL;
             break;
         case ROPETYPE_CRANEBUILDINGSITE:
-            MI = MI_WRECKING_BALL;
+            MI = MODEL_DYN_WREKING_BALL;
             break;
         case ROPETYPE_RCHELI:
-            MI = MI_MINI_MAGNET;
+            MI = MODEL_MINI_MAGNET;
             break;
         default:
             return;
@@ -396,9 +396,9 @@ void CRope::Update()
         if (bSitOnGround && CTimer::IsTick30Period(8, 2))
             GroundHeight = CWorld::FindGroundZFor3DCoord(aCoors[0].x, aCoors[0].y, aCoors[0].z, NULL, NULL);
         if (bSitOnGround && m_pWinchCarriedObject &&
-            (m_pWinchCarriedObject->GetIsTypeVehicle() || m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 ||
-             m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 || m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 ||
-             m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5))
+            (m_pWinchCarriedObject->GetIsTypeVehicle() || m_pWinchCarriedObject->GetModelIndex() == MODEL_KMB_CONTAINER_RED ||
+             m_pWinchCarriedObject->GetModelIndex() == MODEL_KMB_CONTAINER_YEL || m_pWinchCarriedObject->GetModelIndex() == MODEL_KMB_CONTAINER_BLUE ||
+             m_pWinchCarriedObject->GetModelIndex() == MODEL_KMB_CONTAINER_OPEN))
             GroundHeight = m_pWinchHookObject->GetPosition().z - 0.5f;
 
         // the rope is 32 points hanging from aCoors[0] (the points up to FixedAtNode don't move): each free point gets
@@ -557,11 +557,8 @@ void CRope::Update()
                     bool bPickUpObjects2 = false;
                     bool bPickUpObjects3 = false;
                     bool bPickUpObjects4 = false;
-                    bool bPickUpObjects5 = false;
-                    bool bPickUpObjects6 = false;
-                    bool bPickUpObjects7 = false;
 
-                    // what each rope can pick up: bPickUpObjects1-7 are the object models tested below
+                    // what each rope can pick up: bPickUpObjects1-4 are the object models tested below
                     switch (RopeType)
                     {
                         case ROPETYPE_WINCHMAGNET:
@@ -585,9 +582,6 @@ void CRope::Update()
                             break;
                         case ROPETYPE_RCHELI:
                             bPickUpObjects4 = true;
-                            bPickUpObjects5 = true;
-                            bPickUpObjects6 = true;
-                            bPickUpObjects7 = true;
                             bPickUpRCTiger = true;
                             break;
                     }
@@ -666,8 +660,7 @@ void CRope::Update()
                         }
                     }
 
-                    if ((bPickUpObjects1 || bPickUpObjects2 || bPickUpObjects3 || bPickUpObjects4 || bPickUpObjects5 || bPickUpObjects6 || bPickUpObjects7) &&
-                        !m_pWinchCarriedObject)
+                    if ((bPickUpObjects1 || bPickUpObjects2 || bPickUpObjects3 || bPickUpObjects4) && !m_pWinchCarriedObject)
                     {
                         CObjectPool& ObjectPool = CPools::GetObjectPool();
                         CObject* pObject;
@@ -677,24 +670,23 @@ void CRope::Update()
                             pObject = ObjectPool.GetSlot(i);
                             if (pObject && pObject->m_nObjectFlags.bWinchCanPickMeUp)
                             {
-                                if ((bPickUpObjects1 && (pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
-                                                         pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE4 ||
-                                                         pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5)) ||
-                                    (bPickUpObjects2 && pObject->GetModelIndex() == MI_OBJECTFORBUILDINGSITECRANE1) ||
+                                if ((bPickUpObjects1 && (pObject->GetModelIndex() == MODEL_KMB_CONTAINER_RED || pObject->GetModelIndex() == MODEL_KMB_CONTAINER_YEL ||
+                                                         pObject->GetModelIndex() == MODEL_KMB_CONTAINER_BLUE || pObject->GetModelIndex() == MODEL_BARREL4 ||
+                                                         pObject->GetModelIndex() == MODEL_KMB_CONTAINER_OPEN)) ||
+                                    (bPickUpObjects2 && pObject->GetModelIndex() == MODEL_BLOCKPALLET) ||
                                     (bPickUpObjects3 &&
-                                     (pObject->GetModelIndex() == MI_QUARY_ROCK1 || pObject->GetModelIndex() == MI_QUARY_ROCK2 || pObject->GetModelIndex() == MI_QUARY_ROCK3 ||
-                                      pObject->GetModelIndex() == MI_DEAD_TIED_COP) &&
+                                     (pObject->GetModelIndex() == MODEL_DYN_QUARRYROCK01 || pObject->GetModelIndex() == MODEL_DYN_QUARRYROCK02 ||
+                                      pObject->GetModelIndex() == MODEL_DYN_QUARRYROCK03 || pObject->GetModelIndex() == MODEL_DEAD_TIED_COP) &&
                                      !pObject->m_pAttachToEntity) ||
-                                    (bPickUpObjects4 && (pObject->GetModelIndex() == MI_WONG_DISH)) || (bPickUpObjects5 && (pObject->GetModelIndex() == MI_KMB_ROCK)) ||
-                                    (bPickUpObjects6 && (pObject->GetModelIndex() == MI_KMB_PLANK)) || (bPickUpObjects7 && (pObject->GetModelIndex() == MI_KMB_BOMB)))
+                                    (bPickUpObjects4 && (pObject->GetModelIndex() == MODEL_WONG_DISH)))
                                 {
                                     RoofCoors = pObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pObject));
                                     // the magnet crane's crates can be grabbed by whichever side is uppermost:
                                     // Orientation counts the quarter turns about their forward axis (applied once
                                     // picked up) that bring that side to the top
                                     int32 Orientation = 0;
-                                    if (pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
-                                        pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5)
+                                    if (pObject->GetModelIndex() == MODEL_KMB_CONTAINER_RED || pObject->GetModelIndex() == MODEL_KMB_CONTAINER_YEL ||
+                                        pObject->GetModelIndex() == MODEL_KMB_CONTAINER_BLUE || pObject->GetModelIndex() == MODEL_KMB_CONTAINER_OPEN)
                                     {
                                         CVector RoofCoors2 = pObject->GetMatrix() * CVector(0.0f, 0.0f, -CRopes::FindPickUpHeight(pObject));
                                         if (RoofCoors2.z > RoofCoors.z)

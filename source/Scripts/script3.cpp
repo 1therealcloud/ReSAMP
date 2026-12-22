@@ -20,7 +20,6 @@
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/Text.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
@@ -886,9 +885,9 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
             PickupIndex = CollectNextParameterWithoutIncreasingPC();
             ActualIndex = CPickups::GetActualPickupIndex(PickupIndex);
             if (ScriptParams[4])
-                ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MI_MONEY, PICKUP_MONEY_DOESNTDISAPPEAR, ScriptParams[3], 0, false, NULL);
+                ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MODEL_MONEY, PICKUP_MONEY_DOESNTDISAPPEAR, ScriptParams[3], 0, false, NULL);
             else
-                ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MI_MONEY, PICKUP_MONEY, ScriptParams[3], 0, false, NULL);
+                ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MODEL_MONEY, PICKUP_MONEY, ScriptParams[3], 0, false, NULL);
             StoreParameters(1);
             return 0;
         case COMMAND_SET_CHAR_ACCURACY:

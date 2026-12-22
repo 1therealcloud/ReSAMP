@@ -21,7 +21,6 @@
 #include "../FrontEnd/Text.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Network/netgame.h"
@@ -277,11 +276,11 @@ eWeaponType CPickups::WeaponForModel(int32 MI)
 {
     CBaseModelInfo* pModelInfo;
 
-    if (MI == MI_PICKUP_BODYARMOUR)
+    if (MI == MODEL_BODYARMOUR)
         return WEAPONTYPE_ARMOUR;
-    if (MI == MI_PICKUP_HEALTH)
+    if (MI == MODEL_HEALTH)
         return WEAPONTYPE_LAST_WEAPONTYPE;
-    if (MI == MI_PICKUP_ADRENALINE)
+    if (MI == MODEL_ADRENALINE)
         return WEAPONTYPE_ARMOUR;
     // the jetpack's model
     if (MI == MODEL_JETPACK)
@@ -469,7 +468,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
             {
                 bool bPickedUp = false;
 
-                if (pObject->GetModelIndex() == MI_PICKUP_BRIBE)
+                if (pObject->GetModelIndex() == MODEL_BRIBE)
                 {
                     if (pPlayerVehicle)
                     {
@@ -485,12 +484,11 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                             bPickedUp = true;
                     }
                 }
-                else if (pObject->GetModelIndex() == MI_PICKUP_CAMERA)
+                else if (pObject->GetModelIndex() == MODEL_CAMERAPICKUP)
                 {
                     bPickedUp = false;
                 }
-                else if ((pObject->GetModelIndex() != MI_PICKUP_SAVEGAME && pObject->GetModelIndex() != MI_PICKUP_2P_KILLFRENZY && pObject->GetModelIndex() != mi2player) ||
-                         pPlayerPed->CanPlayerStartMission())
+                else if ((pObject->GetModelIndex() != MODEL_PICKUPSAVE && pObject->GetModelIndex() != MODEL_KILLFRENZY2PLYR) || pPlayerPed->CanPlayerStartMission())
                 {
                     if (pPlayerVehicle == NULL && pPlayerPed->IsAlive())
                     {
@@ -578,12 +576,12 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
 
                 if (bPickedUp)
                 {
-                    if (!((pObject->GetModelIndex() == MI_PICKUP_BODYARMOUR && pPlayerPed->m_nArmour > CWorld::Players[PlayerNum].MaxArmour - 0.2f) ||
-                          (pObject->GetModelIndex() == MI_PICKUP_HEALTH && pPlayerPed->m_nHealth > CWorld::Players[PlayerNum].MaxHealth - 0.2f) ||
-                          pObject->GetModelIndex() == MI_PICKUP_BRIBE || (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
+                    if (!((pObject->GetModelIndex() == MODEL_BODYARMOUR && pPlayerPed->m_nArmour > CWorld::Players[PlayerNum].MaxArmour - 0.2f) ||
+                          (pObject->GetModelIndex() == MODEL_HEALTH && pPlayerPed->m_nHealth > CWorld::Players[PlayerNum].MaxHealth - 0.2f) ||
+                          pObject->GetModelIndex() == MODEL_BRIBE || (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
                           (Type == PICKUP_ASSET_REVENUE && CurrentValue < 10.0f)))
                     {
-                        if (pObject->GetModelIndex() != MI_PICKUP_PROPERTY && pObject->GetModelIndex() != MI_PICKUP_PROPERTY_FORSALE && Type != PICKUP_2P)
+                        if (pObject->GetModelIndex() != MODEL_PROPERTY_LOCKED && pObject->GetModelIndex() != MODEL_PROPERTY_FSALE && Type != PICKUP_2P)
                             CPad::GetPad(0)->StartShake(120, 100, 0);
 
                         eWeaponType weaponType = CPickups::WeaponForModel(pObject->GetModelIndex());
@@ -618,7 +616,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                                         }
                                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
                                     }
-                                    else if (pObject->GetModelIndex() == MI_PICKUP_CAMERA && pPlayerVehicle)
+                                    else if (pObject->GetModelIndex() == MODEL_CAMERAPICKUP && pPlayerVehicle)
                                     {
                                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
 
@@ -635,7 +633,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                                         RegenerationTime = CTimer::GetTimeInMilliseconds() + 30000;
                                         break;
                                     case PICKUP_ON_STREET_SLOW:
-                                        if (pObject->GetModelIndex() == MI_PICKUP_BRIBE)
+                                        if (pObject->GetModelIndex() == MODEL_BRIBE)
                                             RegenerationTime = CTimer::GetTimeInMilliseconds() + 300000;
                                         else
                                             RegenerationTime = CTimer::GetTimeInMilliseconds() + 360000;
@@ -674,7 +672,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                                             pPlayerPed->GetPlayerData()->m_nChosenWeapon = pPlayerPed->GetWeaponSlot(weaponType);
                                     }
 
-                                    if (pObject->GetModelIndex() != MI_PICKUP_SAVEGAME)
+                                    if (pObject->GetModelIndex() != MODEL_PICKUPSAVE)
                                     {
                                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
                                     }
@@ -822,7 +820,7 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
 
     CPickup* pPickUp = FindPickUpForThisObject((CObject*)pEntity);
 
-    if (pEntity->GetModelIndex() == MI_PICKUP_CAMERA)
+    if (pEntity->GetModelIndex() == MODEL_CAMERAPICKUP)
     {
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
         {
@@ -853,12 +851,12 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
 
     // the pickups that aren't weapons keep the first slot past the weapons
     int32 mi = pEntity->GetModelIndex();
-    if (mi == MI_PICKUP_BODYARMOUR)
+    if (mi == MODEL_BODYARMOUR)
         Index = WEAPONTYPE_ARMOUR;
-    else if (mi == MI_PICKUP_REVENUE)
+    else if (mi == MODEL_BIGDOLLAR)
         Index = 53; // aWeaponDisplay's last slot
-    else if (mi != MI_PICKUP_ADRENALINE && mi != MI_PICKUP_BRIBE && mi != MI_PICKUP_INFO && mi != MI_PICKUP_KILLFRENZY && mi != MI_PICKUP_HEALTH && mi != MI_PICKUP_BONUS &&
-             mi != MI_PICKUP_PROPERTY && mi != MI_PICKUP_PROPERTY_FORSALE && mi != MI_PICKUP_SAVEGAME && mi != MI_PICKUP_CLOTHES)
+    else if (mi != MODEL_ADRENALINE && mi != MODEL_BRIBE && mi != MODEL_INFO && mi != MODEL_KILLFRENZY && mi != MODEL_HEALTH && mi != MODEL_BONUS && mi != MODEL_PROPERTY_LOCKED &&
+             mi != MODEL_PROPERTY_FSALE && mi != MODEL_PICKUPSAVE && mi != MODEL_CLOTHESP)
         Index = WeaponForModel(mi);
 
     if (((CObject*)pEntity)->m_nObjectFlags.bPickUpCostsMoney || ((CObject*)pEntity)->m_nObjectFlags.bPickUpOutOfStock || ((CObject*)pEntity)->ObjectMessage ||
@@ -900,12 +898,12 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
                     aMessages[NumMessages].MessageNumber = ((CObject*)pEntity)->ObjectMessage;
                     aMessages[NumMessages].Amount = ((CObject*)pEntity)->ObjectMessageAmount * 5;
 
-                    if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY)
+                    if (pEntity->GetModelIndex() == MODEL_PROPERTY_LOCKED)
                     {
                         aMessages[NumMessages].pGxtString = TheText.Get(CPickup::FindStringForTextIndex(FindPickUpForThisObject((CObject*)pEntity)->TextIndex));
                         aMessages[NumMessages].bInsertAmountInString = false;
                     }
-                    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY_FORSALE)
+                    else if (pEntity->GetModelIndex() == MODEL_PROPERTY_FSALE)
                     {
                         aMessages[NumMessages].pGxtString = TheText.Get(CPickup::FindStringForTextIndex(FindPickUpForThisObject((CObject*)pEntity)->TextIndex));
                         aMessages[NumMessages].bInsertAmountInString = true;
@@ -1142,7 +1140,7 @@ void CPickups::CreateSomeMoney(CVector PickUpCoors, int32 Amount)
 
         if (bOnGround)
         {
-            GenerateNewOne(PickUpCoors, MI_MONEY, PICKUP_MONEY, Amount + (CGeneral::GetRandomNumber() & 3), 0, false, NULL);
+            GenerateNewOne(PickUpCoors, MODEL_MONEY, PICKUP_MONEY, Amount + (CGeneral::GetRandomNumber() & 3), 0, false, NULL);
         }
     }
 }
@@ -1220,7 +1218,7 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(uint16 MI, int32 Player)
     else
         pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
 
-    if (MI == MI_PICKUP_ADRENALINE)
+    if (MI == MODEL_ADRENALINE)
     {
         pPlayerPed->GetPlayerData()->m_bAdrenaline = true;
         pPlayerPed->GetPlayerData()->m_AdrenalineEndTime = CTimer::GetTimeInMilliseconds() + 20000;
@@ -1228,34 +1226,34 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(uint16 MI, int32 Player)
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_ADRENALINE, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == MI_PICKUP_BODYARMOUR)
+    else if (MI == MODEL_BODYARMOUR)
     {
         pPlayerPed->m_nArmour = CWorld::Players[Player].MaxArmour;
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_BODY_ARMOUR, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == MI_PICKUP_INFO)
+    else if (MI == MODEL_INFO)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == MI_PICKUP_HEALTH)
+    else if (MI == MODEL_HEALTH)
     {
         pPlayerPed->m_nHealth = CWorld::Players[Player].MaxHealth;
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_HEALTH, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == MI_PICKUP_BONUS)
+    else if (MI == MODEL_BONUS)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == MI_PICKUP_BRIBE)
+    else if (MI == MODEL_BRIBE)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == MI_PICKUP_KILLFRENZY)
+    else if (MI == MODEL_KILLFRENZY)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
@@ -1295,7 +1293,7 @@ void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
     {
         (*ppObject)->ObjectCreatedBy = GAME_OBJECT;
         (*ppObject)->SetPosition(GetCoors());
-        if ((*ppObject)->GetModelIndex() == MI_OYSTER)
+        if ((*ppObject)->GetModelIndex() == MODEL_CJ_OYSTER)
             (*ppObject)->m_nFlags.bUnderwater = true;
         (*ppObject)->SetOrientation(0.0f, 0.0f, -HALFPI);
         (*ppObject)->UpdateRwMatrix();
@@ -1311,9 +1309,9 @@ void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
 
         REGISTER_REFERENCE(*ppObject, (CEntity**)ppObject);
 
-        if (MI == MI_PICKUP_BONUS)
+        if (MI == MODEL_BONUS)
             (*ppObject)->ObjectMessage = MonetaryValue;
-        else if (MI == MI_PICKUP_CLOTHES)
+        else if (MI == MODEL_CLOTHESP)
             (*ppObject)->ObjectMessage = MonetaryValue;
         else
             (*ppObject)->ObjectMessage = 0;

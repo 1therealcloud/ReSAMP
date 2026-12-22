@@ -24,7 +24,6 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
@@ -549,12 +548,12 @@ bool CEntity::HasPreRenderEffects()
     if (((CAtomicModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree() || ((CAtomicModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsCrane())
         return true;
 
-    if (m_nModelIndex == MI_COLLECTABLE1 || m_nModelIndex == MI_MONEY || m_nModelIndex == MI_CARMINE || m_nModelIndex == MI_NAUTICALMINE || m_nModelIndex == MI_BRIEFCASE ||
-        m_nModelIndex == MODEL_MISSILE || m_nModelIndex == MODEL_GRENADE || m_nModelIndex == MODEL_MOLOTOV || m_nModelIndex == MI_BEACHBALL || m_nModelIndex == miMagnocrane5SFS ||
-        m_nModelIndex == MI_WRECKING_BALL || m_nModelIndex == MI_CRANE_MAGNET || m_nModelIndex == MI_MINI_MAGNET || m_nModelIndex == MI_CRANE_HARNESS ||
-        m_nModelIndex == miBonyrdwindsock || m_nModelIndex == MI_FLARE || CGlass::IsObjectGlass(this) || (GetIsTypeObject() && ((CObject*)this)->m_nObjectFlags.bIsPickUp) ||
-        CTrafficLights::IsMITrafficLight(m_nModelIndex) || m_nModelIndex == miLamppost1 || m_nModelIndex == miLamppost2 || m_nModelIndex == miLamppost3 ||
-        m_nModelIndex == miDoublestreetlight1)
+    if (m_nModelIndex == MODEL_PACKAGE1 || m_nModelIndex == MODEL_MONEY || m_nModelIndex == MODEL_BARREL1 || m_nModelIndex == MODEL_BARREL2 || m_nModelIndex == MODEL_BRIEFCASE ||
+        m_nModelIndex == MODEL_MISSILE || m_nModelIndex == MODEL_GRENADE || m_nModelIndex == MODEL_MOLOTOV || m_nModelIndex == MODEL_BEACHBALL ||
+        m_nModelIndex == MODEL_DYN_WREKING_BALL || m_nModelIndex == MODEL_INDUS_MAGNET || m_nModelIndex == MODEL_MINI_MAGNET || m_nModelIndex == MODEL_BONYRD_WINDSOCK ||
+        m_nModelIndex == MODEL_FLARE || CGlass::IsObjectGlass(this) || (GetIsTypeObject() && ((CObject*)this)->m_nObjectFlags.bIsPickUp) ||
+        CTrafficLights::IsMITrafficLight(m_nModelIndex) || m_nModelIndex == MODEL_LAMPPOST1 || m_nModelIndex == MODEL_LAMPPOST2 || m_nModelIndex == MODEL_LAMPPOST3 ||
+        m_nModelIndex == MODEL_DOUBLESTREETLGHT1)
         return true;
 
     CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
@@ -640,19 +639,19 @@ void CEntity::PreRender()
             break;
 
         case ENTITY_TYPE_OBJECT:
-            if (m_nModelIndex == MI_COLLECTABLE1)
+            if (m_nModelIndex == MODEL_PACKAGE1)
             {
                 CPickups::DoCollectableEffects(this);
                 UpdateRwMatrix();
                 UpdateRwFrame();
             }
-            else if (m_nModelIndex == MI_MONEY)
+            else if (m_nModelIndex == MODEL_MONEY)
             {
                 CPickups::DoMoneyEffects(this);
                 UpdateRwMatrix();
                 UpdateRwFrame();
             }
-            else if (m_nModelIndex == MI_CARMINE || m_nModelIndex == MI_NAUTICALMINE || m_nModelIndex == MI_BRIEFCASE)
+            else if (m_nModelIndex == MODEL_BARREL1 || m_nModelIndex == MODEL_BARREL2 || m_nModelIndex == MODEL_BRIEFCASE)
             {
                 if (((CObject*)this)->m_nObjectFlags.bIsPickUp)
                 {
@@ -681,7 +680,7 @@ void CEntity::PreRender()
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition(), CVector(0.0f, 0.0f, 0.0f), 5.0f, I, I * 0.6f, I * 0.2f, CPointLights::FOGEFF_OFF, true,
                                        NULL);
             }
-            else if (m_nModelIndex == MI_FLARE)
+            else if (m_nModelIndex == MODEL_FLARE)
             {
                 CVector TempCoors = GetPosition();
                 float I = CMaths::Max(GetFlicker(this), 0.5f);
@@ -732,7 +731,7 @@ void CEntity::PreRender()
                             CMotionBlurStreaks::RegisterStreak((s_native)this, 255, 160, 100, 255, PointLeft, PointRight);
                     }
                 }
-                else if (m_nModelIndex == MI_BEACHBALL)
+                else if (m_nModelIndex == MODEL_BEACHBALL)
                 {
                     if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 50.0f)
                     {
@@ -742,8 +741,7 @@ void CEntity::PreRender()
                                                           NULL, false);
                     }
                 }
-                else if (m_nModelIndex == miMagnocrane5SFS || m_nModelIndex == MI_WRECKING_BALL || m_nModelIndex == MI_CRANE_MAGNET || m_nModelIndex == MI_MINI_MAGNET ||
-                         m_nModelIndex == MI_CRANE_HARNESS)
+                else if (m_nModelIndex == MODEL_DYN_WREKING_BALL || m_nModelIndex == MODEL_INDUS_MAGNET || m_nModelIndex == MODEL_MINI_MAGNET)
                 {
                     if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 110.0f)
                     {
@@ -751,7 +749,7 @@ void CEntity::PreRender()
                         CShadows::StoreShadowToBeRendered(SHAD_TYPE_DARK, gpShadowPedTex, &Temp, 2.0f, 0.0f, 0.0f, -2.0f, 128, 128, 128, 128, 50.0f, false, 1.0f, NULL, false);
                     }
                 }
-                else if (m_nModelIndex == miBonyrdwindsock)
+                else if (m_nModelIndex == MODEL_BONYRD_WINDSOCK)
                 {
                     BuildWindSockMatrix();
                 }
@@ -759,54 +757,54 @@ void CEntity::PreRender()
             // fall through: objects can be traffic lights and street lights too
 
         case ENTITY_TYPE_DUMMY:
-            if (m_nModelIndex == MI_TRAFFICLIGHTS)
+            if (m_nModelIndex == MODEL_TRAFFICLIGHT1)
             {
                 CTrafficLights::DisplayActualLight(this);
                 CShadows::StoreShadowForPole(this, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
             }
-            else if (m_nModelIndex == MI_TRAFFICLIGHTS_VERTICAL)
+            else if (m_nModelIndex == MODEL_MTRAFFIC4)
             {
                 CTrafficLights::DisplayActualLight(this);
             }
-            else if (m_nModelIndex == MI_TRAFFICLIGHTS_MIAMI)
+            else if (m_nModelIndex == MODEL_MTRAFFIC1)
             {
                 CTrafficLights::DisplayActualLight(this);
                 CShadows::StoreShadowForPole(this, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
             }
-            else if (m_nModelIndex == MI_TRAFFICLIGHTS_TWOVERTICAL)
+            else if (m_nModelIndex == MODEL_MTRAFFIC2)
             {
                 CTrafficLights::DisplayActualLight(this);
                 CShadows::StoreShadowForPole(this, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
             }
-            else if (m_nModelIndex == MI_TRAFFICLIGHTS_3)
+            else if (m_nModelIndex == MODEL_CJ_TRAFFIC_LIGHT3)
             {
                 CTrafficLights::DisplayActualLight(this);
             }
-            else if (m_nModelIndex == MI_TRAFFICLIGHTS_4 || m_nModelIndex == MI_TRAFFICLIGHTS_GAY)
+            else if (m_nModelIndex == MODEL_CJ_TRAFFIC_LIGHT4 || m_nModelIndex == MODEL_GAY_TRAFFIC_LIGHT)
             {
                 CTrafficLights::DisplayActualLight(this);
             }
-            else if (m_nModelIndex == MI_TRAFFICLIGHTS_5)
+            else if (m_nModelIndex == MODEL_CJ_TRAFFIC_LIGHT5)
             {
                 CTrafficLights::DisplayActualLight(this);
             }
-            else if (m_nModelIndex == miLamppost1)
+            else if (m_nModelIndex == MODEL_LAMPPOST1)
             {
                 CShadows::StoreShadowForPole(this, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
             }
-            else if (m_nModelIndex == miLamppost2)
+            else if (m_nModelIndex == MODEL_LAMPPOST2)
             {
                 CShadows::StoreShadowForPole(this, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
             }
-            else if (m_nModelIndex == miLamppost3)
+            else if (m_nModelIndex == MODEL_LAMPPOST3)
             {
                 CShadows::StoreShadowForPole(this, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
             }
-            else if (m_nModelIndex == miDoublestreetlight1)
+            else if (m_nModelIndex == MODEL_DOUBLESTREETLGHT1)
             {
                 CShadows::StoreShadowForPole(this, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
             }
-            else if (m_nModelIndex == MI_TRAFFICLIGHTS_VEGAS)
+            else if (m_nModelIndex == MODEL_VGSSTRIPTLIGHTS1)
             {
                 CTrafficLights::DisplayActualLight(this);
                 CShadows::StoreShadowForPole(this, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
@@ -869,7 +867,7 @@ void CEntity::Render()
         return;
 
     uint32 currAlphaRef = 0;
-    if (GetModelIndex() == MI_JELLYFISH || GetModelIndex() == MI_JELLYFISH01)
+    if (GetModelIndex() == MODEL_JELLYFISH || GetModelIndex() == MODEL_JELLYFISH01)
     {
         currAlphaRef = rw::GetRenderState(rw::ALPHATESTREF);
         rw::SetRenderState(rw::ALPHATESTREF, 0);
@@ -885,7 +883,7 @@ void CEntity::Render()
 
     RenderEffects();
 
-    if (GetModelIndex() == MI_JELLYFISH || GetModelIndex() == MI_JELLYFISH01)
+    if (GetModelIndex() == MODEL_JELLYFISH || GetModelIndex() == MODEL_JELLYFISH01)
         rw::SetRenderState(rw::ALPHATESTREF, currAlphaRef);
 
     m_nFlags.bImBeingRendered = false;

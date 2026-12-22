@@ -21,7 +21,7 @@
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/Text.h"
 #include "../Interiors/InteriorManager.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
@@ -1640,11 +1640,11 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
             if (ScriptParams[1])
             {
-                pVehicle->AddVehicleUpgrade(MI_HYDRAULICS);
+                pVehicle->AddVehicleUpgrade(MODEL_HYDRALICS);
             }
             else
             {
-                pVehicle->RemoveVehicleUpgrade(MI_HYDRAULICS);
+                pVehicle->RemoveVehicleUpgrade(MODEL_HYDRALICS);
             }
             return 0;
         case COMMAND_IS_2PLAYER_GAME_GOING_ON:

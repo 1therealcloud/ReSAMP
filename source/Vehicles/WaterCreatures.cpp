@@ -8,7 +8,7 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
@@ -20,10 +20,10 @@
 WaterCreatureManager_c g_waterCreatureMan;
 
 WaterCreatureInfo_t WaterCreatureManager_c::ms_waterCreatureInfos[MAX_WATER_CREATURE_MODELS] = {
-    {&miFish1single, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}, {&miFish2single, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f},
-    {&miFish3single, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}, {&MI_JELLYFISH, 10, 25, 0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
-    {&MI_JELLYFISH01, 10, 25, 0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}, {&miTurtle, 1, 2, 6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f},
-    {&miDolphin, 1, 1, 8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f},
+    {MODEL_FISH1SINGLE, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}, {MODEL_FISH2SINGLE, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f},
+    {MODEL_FISH3SINGLE, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}, {MODEL_JELLYFISH, 10, 25, 0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
+    {MODEL_JELLYFISH01, 10, 25, 0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},  {MODEL_TURTLE, 1, 2, 6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f},
+    {MODEL_DOLPHIN, 1, 1, 8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f},
 };
 
 WaterCreature_c::WaterCreature_c()
@@ -52,7 +52,7 @@ bool WaterCreature_c::Init(int32 id, CVector* pos, WaterCreature_c* pLeader, flo
     }
 
     CPools::GetObjectPool().SetCanDealWithNoMemory(true);
-    m_pObject = new CObject(*creatureInfo.pModelIndex, false);
+    m_pObject = new CObject(creatureInfo.ModelIndex, false);
     CPools::GetObjectPool().SetCanDealWithNoMemory(false);
 
     if (m_pObject)

@@ -23,7 +23,6 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PedIntelligence.h"
@@ -265,14 +264,14 @@ void CObject::Init()
 
     m_pFire = NULL;
 
-    if (m_nModelIndex == MI_BUOY)
+    if (m_nModelIndex == MODEL_BOUY)
         m_nPhysicalFlags.bForceFullWaterCheck = true;
 
     if (m_nModelIndex != -1 && CModelInfo::GetModelInfo(m_nModelIndex)->GetModelType() == MI_TYPE_WEAPON)
         m_nFlags.bLightObject = true;
 
-    if (m_nModelIndex == MI_TRAFFICLIGHTS_MIAMI || m_nModelIndex == miMlamppost || m_nModelIndex == miLamppost1 || m_nModelIndex == miLamppost2 || m_nModelIndex == miLamppost3 ||
-        m_nModelIndex == miDoublestreetlight1 || m_nModelIndex == MI_TRAFFICLIGHTS_TWOVERTICAL || m_nModelIndex == MI_TRAFFICLIGHTS_VEGAS)
+    if (m_nModelIndex == MODEL_MTRAFFIC1 || m_nModelIndex == MODEL_MLAMPPOST || m_nModelIndex == MODEL_LAMPPOST1 || m_nModelIndex == MODEL_LAMPPOST2 ||
+        m_nModelIndex == MODEL_LAMPPOST3 || m_nModelIndex == MODEL_DOUBLESTREETLGHT1 || m_nModelIndex == MODEL_MTRAFFIC2 || m_nModelIndex == MODEL_VGSSTRIPTLIGHTS1)
     {
         m_nObjectFlags.bLampPostCollision = true;
     }
@@ -293,8 +292,8 @@ void CObject::Init()
     SetNeverGoStatic(false);
 
     m_pControlListNode = NULL;
-    if (GetModelIndex() == MI_TRAINCROSSING || m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 || m_nModelIndex == miTwrCraneM02 ||
-        m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex))
+    if (GetModelIndex() == MODEL_TRAINCROSS2 || m_nModelIndex == MODEL_TRAINCROSS1 || m_nModelIndex == MODEL_MAGNOCRANE_03 || m_nModelIndex == MODEL_TWRCRANE_M_02 ||
+        m_nModelIndex == MODEL_QUARRY_CRANEARM || CGarages::IsModelIndexADoor(m_nModelIndex))
     {
         AddToControlCodeList();
     }
@@ -339,6 +338,11 @@ void CObject::SetRelatedDummy(CDummyObject* pDummy)
     REGISTER_REFERENCE(pDummy, (CEntity**)&m_pRelatedDummy);
 }
 
+static bool IsMagnet(int32 MI)
+{
+    return MI == MODEL_INDUS_MAGNET || MI == MODEL_MINI_MAGNET || MI == MODEL_DYN_WREKING_BALL;
+}
+
 void CObject::ProcessControl()
 {
     ZoneScopedN("CObject::ProcessControl");
@@ -348,7 +352,7 @@ void CObject::ProcessControl()
     if (pModelInfo->GetRwModelType() == rw::Clump::ID && ((CClumpModelInfo*)pModelInfo)->GetIsAnimated() && GetRwObject())
         bIsAnimated = true;
 
-    if (GetDamageImpulseMagnitude() > 0.0f && m_nObjectFlags.bLandedOnMovingCol && m_pAttachToEntity == NULL && !IsMIMagnet(GetModelIndex()) && !m_nPhysicalFlags.bDoorPhysics &&
+    if (GetDamageImpulseMagnitude() > 0.0f && m_nObjectFlags.bLandedOnMovingCol && m_pAttachToEntity == NULL && !IsMagnet(GetModelIndex()) && !m_nPhysicalFlags.bDoorPhysics &&
         !m_nPhysicalFlags.bHangingPhysics && GetDamageEntity() &&
         (GetDamageEntity()->GetModelIndex() == MODEL_DUMPER ||
          (GetDamageEntity()->GetModelIndex() == MODEL_FORKLIFT && ((CAutomobile*)GetDamageEntity())->m_nSuspensionHydraulics > 0)) &&
@@ -421,7 +425,7 @@ void CObject::ProcessControl()
         m_vecMoveSpeed *= fPow;
         m_vecTurnSpeed *= fPow;
     }
-    else if (m_nModelIndex != MI_BUOY)
+    else if (m_nModelIndex != MODEL_BOUY)
     {
         m_nPhysicalFlags.bForceFullWaterCheck = false;
     }
@@ -444,7 +448,7 @@ void CObject::ProcessControl()
         }
     }
 
-    if (GetModelIndex() == miRcbomb)
+    if (GetModelIndex() == MODEL_RCBOMB)
     {
         ApplyTurnForce(m_fTurnMass * BOMB_TAIL_FORCEMULT * m_vecMoveSpeed, -GetMatrix().GetForward());
         m_vecMoveSpeed *= CMaths::Pow(1.0f - m_vecMoveSpeed.MagnitudeSqr() * BOMB_TAIL_DAMPMULT, CTimer::GetTimeStep());
@@ -500,10 +504,10 @@ void CObject::ProcessControl()
 void CObject::ProcessControlLogic()
 {
     ZoneScopedN("CObject::ProcessControlLogic");
-    if (GetModelIndex() == MI_TRAINCROSSING || GetModelIndex() == miTraincross1)
+    if (GetModelIndex() == MODEL_TRAINCROSS2 || GetModelIndex() == MODEL_TRAINCROSS1)
         ProcessTrainCrossingBehaviour();
 
-    if (GetModelIndex() == miMagnoCrane03 || GetModelIndex() == miTwrCraneM02 || GetModelIndex() == miQuarryCranearm)
+    if (GetModelIndex() == MODEL_MAGNOCRANE_03 || GetModelIndex() == MODEL_TWRCRANE_M_02 || GetModelIndex() == MODEL_QUARRY_CRANEARM)
     {
         float RopeZOffset = 0.0f;
         uint32 FixedAtNode = 0;
@@ -517,12 +521,12 @@ void CObject::ProcessControlLogic()
             FixedAtNode = CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f;
         }
 
-        if (GetModelIndex() == miMagnoCrane03)
+        if (GetModelIndex() == MODEL_MAGNOCRANE_03)
         {
             RopeType = ROPETYPE_CRANEDOCKS;
             RopeOffset = CVector(0.0f, 36.64f, -1.69f);
         }
-        else if (GetModelIndex() == miTwrCraneM02)
+        else if (GetModelIndex() == MODEL_TWRCRANE_M_02)
         {
             if (GetPosition().x < 0.0f)
                 RopeType = ROPETYPE_CRANEBUILDINGSITE;
@@ -870,7 +874,7 @@ void CObject::ProcessTrainCrossingBehaviour()
         }
     }
 
-    if (GetModelIndex() == miTraincross1)
+    if (GetModelIndex() == MODEL_TRAINCROSS1)
         return;
 
     float Angle = CMaths::ACos(GetMatrix().zz);
@@ -912,7 +916,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
         return;
     }
 
-    if (GetModelIndex() == miImySmashWall)
+    if (GetModelIndex() == MODEL_IMY_SHASH_WALL)
     {
         CPed* pPedResponsible;
         CVehicle* pVehicleResponsible = NULL;
@@ -1122,7 +1126,7 @@ void CObject::Explode()
 
 void CObject::ObjectFireDamage(float Amount, CEntity* pEntityResponsible)
 {
-    if (GetModelIndex() == MI_GRASSPLANT || GetModelIndex() == MI_GRASSHOUSE)
+    if (GetModelIndex() == MODEL_GRASSPLANT || GetModelIndex() == MODEL_GRASSHOUSE)
     {
         m_fHealth -= Amount;
         if (m_fHealth < 0.0f)
@@ -1135,7 +1139,7 @@ void CObject::ObjectFireDamage(float Amount, CEntity* pEntityResponsible)
                 return;
             }
 
-            if (GetModelIndex() == MI_GRASSPLANT)
+            if (GetModelIndex() == MODEL_GRASSPLANT)
             {
                 m_burnTimer = CTimer::GetTimeInMilliseconds() + OBJECT_BURN_TIME;
                 m_burnMult = 1.0f - m_fHealth / 2000.0f;

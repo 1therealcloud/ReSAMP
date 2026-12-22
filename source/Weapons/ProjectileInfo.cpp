@@ -19,7 +19,6 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
@@ -227,7 +226,7 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
             mat.GetTranslate() = vecInitialPosition;
             break;
         case WEAPONTYPE_FLARE:
-            CStreaming::RequestModel(MI_FLARE, 0);
+            CStreaming::RequestModel(MODEL_FLARE, 0);
             TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_FLARE_LIFETIME;
             if (pEntProjOwner->GetIsPhysical())
                 vecMoveSpeed = ((CPhysical*)pEntProjOwner)->m_vecMoveSpeed;
@@ -284,7 +283,7 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
                 ms_apProjectile[i] = new CProjectile(CWeaponInfo::GetWeaponInfo(ProjType, WEAPONSKILL_STD)->GetModelId());
                 break;
             case WEAPONTYPE_FLARE:
-                ms_apProjectile[i] = new CProjectile(MI_FLARE);
+                ms_apProjectile[i] = new CProjectile(MODEL_FLARE);
                 if (ms_apProjectile[i])
                     ms_apProjectile[i]->SetAirResistance(0.9f);
                 break;

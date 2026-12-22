@@ -44,7 +44,6 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
@@ -2266,20 +2265,20 @@ void CStreaming::StreamVehiclesAndPeds()
 
     if (m_bStreamHarvesterModelsThisFrame)
     {
-        RequestModel(MI_HARVESTERBODYPART1, STRFLAG_DONTDELETE);
-        RequestModel(MI_HARVESTERBODYPART2, STRFLAG_DONTDELETE);
-        RequestModel(MI_HARVESTERBODYPART3, STRFLAG_DONTDELETE);
-        RequestModel(MI_HARVESTERBODYPART4, STRFLAG_DONTDELETE);
+        RequestModel(MODEL_KMB_DEADARM, STRFLAG_DONTDELETE);
+        RequestModel(MODEL_KMB_DEADLEG, STRFLAG_DONTDELETE);
+        RequestModel(MODEL_KMB_DEADHEAD, STRFLAG_DONTDELETE);
+        RequestModel(MODEL_KMB_DEADTORSO, STRFLAG_DONTDELETE);
         m_bHarvesterModelsRequested = true;
     }
     else
     {
         if (m_bHarvesterModelsRequested)
         {
-            RemoveModel(MI_HARVESTERBODYPART1);
-            RemoveModel(MI_HARVESTERBODYPART2);
-            RemoveModel(MI_HARVESTERBODYPART3);
-            RemoveModel(MI_HARVESTERBODYPART4);
+            RemoveModel(MODEL_KMB_DEADARM);
+            RemoveModel(MODEL_KMB_DEADLEG);
+            RemoveModel(MODEL_KMB_DEADHEAD);
+            RemoveModel(MODEL_KMB_DEADTORSO);
             m_bHarvesterModelsRequested = false;
         }
     }

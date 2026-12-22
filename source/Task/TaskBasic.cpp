@@ -21,7 +21,7 @@
 #include "../Event/EventHandler.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
@@ -110,7 +110,7 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* pPed)
 bool CTaskSimpleOnEscalator::ProcessPed(CPed* pPed)
 {
     CTaskSimpleStandStill::ProcessPed(pPed);
-    if (pPed->m_pEntityStandingOn && (pPed->m_pEntityStandingOn->GetModelIndex() == MI_ESCALATORSTEP || pPed->m_pEntityStandingOn->GetModelIndex() == MI_ESCALATORSTEP8))
+    if (pPed->m_pEntityStandingOn && (pPed->m_pEntityStandingOn->GetModelIndex() == MODEL_ESC_STEP || pPed->m_pEntityStandingOn->GetModelIndex() == MODEL_ESC_STEP8))
     {
         // face the way the step moves
         CPhysical* pPhysical = (CPhysical*)pPed->m_pEntityStandingOn;

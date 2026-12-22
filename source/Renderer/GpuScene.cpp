@@ -7,7 +7,7 @@
 #include "../GUI/cmdprocs.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectMaterial.h"
@@ -279,7 +279,7 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
             const bool bTime = pModelInfo->GetModelType() == MI_TYPE_TIME;
             pModel->bGlass = pAtomicInfo && (pAtomicInfo->GetIsCodeGlass() || pAtomicInfo->GetIsArtistGlass());
             pModel->bRoad = pAtomicInfo && pAtomicInfo->GetWetRoadReflection();
-            model = bTime || mi == MI_JELLYFISH || mi == MI_JELLYFISH01 ? -1 : CustomPipeSceneModel(pAtomic);
+            model = bTime || mi == MODEL_JELLYFISH || mi == MODEL_JELLYFISH01 ? -1 : CustomPipeSceneModel(pAtomic);
             pModel->pGeometry = pAtomic->geometry;
             pModel->pPipeline = pAtomic->pipeline;
             pModel->checkFrame = s_nFrame;

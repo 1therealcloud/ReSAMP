@@ -32,7 +32,6 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -4184,7 +4183,7 @@ int32 CVehicle::AddVehicleUpgrade(int32 modelId)
                 if (GetVehicleType() == VEHICLE_TYPE_CAR)
                 {
                     CAutomobile* pCar = (CAutomobile*)this;
-                    if (modelId == MI_OFFROAD_WHEEL)
+                    if (modelId == MODEL_WHEEL_OR1)
                         pCar->hFlagsLocal |= HF_OFFROAD_ABILITIES;
                     else if (!(pCar->pHandling->hFlags & HF_OFFROAD_ABILITIES))
                         pCar->hFlagsLocal &= ~HF_OFFROAD_ABILITIES;
@@ -4298,12 +4297,12 @@ bool CVehicle::SetVehicleUpgradeFlags(int32 modelId, int32 upgrade, int32& repla
     if (upgrade == VEH_UPGRADE_NITRO && GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         int8 nBoosts = 2;
-        if (modelId == MI_NITRO_BOTTLE_LARGE)
+        if (modelId == MODEL_NTO_B_L)
             nBoosts = 5;
-        else if (modelId == MI_NITRO_BOTTLE_DOUBLE)
+        else if (modelId == MODEL_NTO_B_TW)
             nBoosts = 10;
         if (hFlagsLocal & HF_NOS_INSTALLED)
-            replacing = MI_NITRO_BOTTLE_SMALL;
+            replacing = MODEL_NTO_B_S;
         ((CAutomobile*)this)->NitrousControl(nBoosts);
         CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
         UpgradePosnDesc* pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_NITRO);
@@ -4544,15 +4543,15 @@ int32 CVehicle::GetUpgrade(int32 upgrade)
     {
         case VEH_UPGRADE_HYDRAULICS:
             if (hFlagsLocal & HF_HYDRAULICS_INSTALLED)
-                return MI_HYDRAULICS;
+                return MODEL_HYDRALICS;
             break;
         case VEH_UPGRADE_STEREO:
             if (m_nVehicleFlags.bUpgradedStereo)
-                return MI_STEREO_UPGRADE;
+                return MODEL_STEREO;
             break;
         case VEH_UPGRADE_NITRO:
             if (hFlagsLocal & HF_NOS_INSTALLED)
-                return MI_NITRO_BOTTLE_SMALL;
+                return MODEL_NTO_B_S;
             break;
     }
     return -1;

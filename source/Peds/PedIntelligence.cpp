@@ -20,7 +20,7 @@
 #include "../Event/EventSources.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -604,7 +604,7 @@ void CEventScanner::ScanForEvents(CPed& ped)
         if (ped.m_pEntityStandingOn)
         {
             const int iModelIndex = ped.m_pEntityStandingOn->GetModelIndex();
-            if (MI_ESCALATORSTEP == iModelIndex || MI_ESCALATORSTEP8 == iModelIndex)
+            if (MODEL_ESC_STEP == iModelIndex || MODEL_ESC_STEP8 == iModelIndex)
             {
                 CEventEscalator event;
                 ped.GetPedIntelligence()->AddEvent(event, false);

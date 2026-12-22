@@ -31,7 +31,6 @@
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -1464,17 +1463,17 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
                 switch (CurrCommand)
                 {
                     case COMMAND_CREATE_SNAPSHOT_PICKUP:
-                        ModelIndex = MI_PICKUP_CAMERA;
+                        ModelIndex = MODEL_CAMERAPICKUP;
                         PickUpType = PICKUP_SNAPSHOT;
                         CStats::IncrementStat(TOTAL_SNAPSHOTS, 1.0f);
                         break;
                     case COMMAND_CREATE_HORSESHOE_PICKUP:
-                        ModelIndex = MI_HORSESHOE;
+                        ModelIndex = MODEL_CJ_HORSE_SHOE;
                         PickUpType = PICKUP_ONCE;
                         CStats::IncrementStat(TOTAL_HORSESHOES, 1.0f);
                         break;
                     default:
-                        ModelIndex = MI_OYSTER;
+                        ModelIndex = MODEL_CJ_OYSTER;
                         PickUpType = PICKUP_ONCE;
                         CStats::IncrementStat(TOTAL_OYSTERS, 1.0f);
                         break;

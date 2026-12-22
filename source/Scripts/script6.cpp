@@ -16,7 +16,6 @@
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Text.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
@@ -889,7 +888,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
             }
             PickupIndex = CollectNextParameterWithoutIncreasingPC();
             ActualIndex = CPickups::GetActualPickupIndex(PickupIndex);
-            ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MI_PICKUP_REVENUE, PICKUP_ASSET_REVENUE, ScriptParams[3], ScriptParams[4], false, NULL);
+            ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MODEL_BIGDOLLAR, PICKUP_ASSET_REVENUE, ScriptParams[3], ScriptParams[4], false, NULL);
             StoreParameters(1);
             return 0;
         case COMMAND_IS_CHAR_IN_ANY_BOAT:

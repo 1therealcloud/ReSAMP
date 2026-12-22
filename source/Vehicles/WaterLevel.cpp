@@ -13,7 +13,6 @@
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"

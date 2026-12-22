@@ -9,7 +9,7 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -1554,7 +1554,7 @@ bool CEventEscalator::AffectsPed(CPed* pPed) const
         return false;
     if (pPed->IsPlayer())
         return false;
-    return pPed->m_pEntityStandingOn && (pPed->m_pEntityStandingOn->GetModelIndex() == MI_ESCALATORSTEP || pPed->m_pEntityStandingOn->GetModelIndex() == MI_ESCALATORSTEP8);
+    return pPed->m_pEntityStandingOn && (pPed->m_pEntityStandingOn->GetModelIndex() == MODEL_ESC_STEP || pPed->m_pEntityStandingOn->GetModelIndex() == MODEL_ESC_STEP8);
 }
 
 bool CEventEscalator::TakesPriorityOver(const CEvent& otherEvent) const

@@ -33,7 +33,6 @@
 #include "../Maths/Maths.h"
 #include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/AtomicModelInfo.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -471,7 +470,6 @@ static sFilename WeaponFilenames[] = {
 
 rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer);
 rw::World* LightsCreate(rw::World* world);
-void InitModelIndices();
 extern bool gPlayerPedVisible;
 
 rw::bool32 Initialise3D(void* param)
@@ -656,7 +654,6 @@ bool CGame::Init1()
 
     CAnimManager::Initialise();
 
-    InitModelIndices();
     CModelInfo::Initialise();
 
     CPickups::Init();
@@ -717,8 +714,6 @@ bool CGame::Init2()
     {
         CWorld::Players[C].Clear();
     }
-
-    TestModelIndices();
 
     CClothes::Init();
     CWaterLevel::WaterLevelInitialise();
@@ -1978,126 +1973,6 @@ void CAnimManager::ReadAnimAssociationDefinitions()
     }
 
     CFileMgr::CloseFile(fid);
-}
-
-void InitModelIndices()
-{
-    MI_TRAFFICLIGHTS = -1;
-    MI_TRAFFICLIGHTS_VERTICAL = -1;
-    MI_TRAFFICLIGHTS_MIAMI = -1;
-    MI_TRAFFICLIGHTS_VEGAS = -1;
-    MI_TRAFFICLIGHTS_TWOVERTICAL = -1;
-    miLamppost1 = -1;
-    miLamppost2 = -1;
-    miLamppost3 = -1;
-    miDoublestreetlight1 = -1;
-    miStreetlamp1 = -1;
-    miStreetlamp2 = -1;
-    miDocCraneCab0 = -1;
-    miDocCraneCab01 = -1;
-    miDocCraneCab02 = -1;
-    miDocCraneCab03 = -1;
-    miBoatcraneleg0 = -1;
-    miLODnetopa0 = -1;
-    MI_PARKINGMETER = -1;
-    miParkingmeterG = -1;
-    miMallFans = -1;
-    miHtlFanRotateNt = -1;
-    miHtlFanRotateDy = -1;
-    miHotroomfan = -1;
-    MI_PHONEBOOTH1 = -1;
-    miWastebin = -1;
-    miBin1 = -1;
-    miPostbox1 = -1;
-    miNewsstand1 = -1;
-    miTrafficcone = -1;
-    miDump1 = -1;
-    MI_ROADWORKBARRIER1 = -1;
-    MI_ROADBLOCKFUCKEDCAR1 = -1;
-    MI_ROADBLOCKFUCKEDCAR2 = -1;
-    miBussign1 = -1;
-    miNoparkingsign = -1;
-    miPhonesign = -1;
-    miFireHydrant = -1;
-    MI_COLLECTABLE1 = -1;
-    MI_MONEY = -1;
-    MI_CARMINE = -1;
-    MI_NAUTICALMINE = -1;
-    MI_TELLY = -1;
-    MI_BRIEFCASE = -1;
-    MI_GLASS1 = -1;
-    MI_GLASS8 = -1;
-    MI_EXPLODINGBARREL = -1;
-    MI_PICKUP_ADRENALINE = -1;
-    MI_PICKUP_BODYARMOUR = -1;
-    MI_PICKUP_INFO = -1;
-    MI_PICKUP_HEALTH = -1;
-    MI_PICKUP_PROPERTY = -1;
-    MI_PICKUP_PROPERTY_FORSALE = -1;
-    MI_PICKUP_BONUS = -1;
-    MI_PICKUP_BRIBE = -1;
-    MI_PICKUP_KILLFRENZY = -1;
-    MI_PICKUP_CAMERA = -1;
-    miGunPara = -1;
-    MI_PICKUP_REVENUE = -1;
-    MI_PICKUP_SAVEGAME = -1;
-    MI_PICKUP_CLOTHES = -1;
-    MI_PICKUP_2P_KILLFRENZY = -1;
-    mi2player = -1;
-    miBollardlight = -1;
-    miParaPack = -1;
-    MI_OYSTER = -1;
-    MI_HORSESHOE = -1;
-    miLamppost1_1 = -1;
-    miMlamppost = -1;
-    miRoadworkbarrier = -1;
-    miLittlehaPolice = -1;
-    miTelgrphpole02 = -1;
-    miTrafficlight1_0 = -1;
-    MI_PARKBENCH = -1;
-    miOdLightbeam = -1;
-    miApRadar101 = -1;
-    miRcbomb = -1;
-    MI_BEACHBALL = -1;
-    miSandcastle1 = -1;
-    miSandcastle2 = -1;
-    MI_JELLYFISH = -1;
-    MI_JELLYFISH01 = -1;
-    miFish1single = -1;
-    miFish1s = -1;
-    miFish2single = -1;
-    miFish2s = -1;
-    miFish3single = -1;
-    miFish3s = -1;
-    miTurtle = -1;
-    miDolphin = -1;
-    miShark = -1;
-    miSubmarine = -1;
-    MI_ESCALATORSTEP = -1;
-    MI_ESCALATORSTEP8 = -1;
-    miLoungeWoodUp = -1;
-    miLoungeTowelUp = -1;
-    miLoungeWoodDn = -1;
-    miLotion = -1;
-    MI_BEACHTOWEL01 = -1;
-    miBeachtowel02 = -1;
-    miBeachtowel03 = -1;
-    MI_BEACHTOWEL04 = -1;
-    miBlimpNight = -1;
-    miBlimpDay = -1;
-    miYtMainBody = -1;
-    miYtMainBody2 = -1;
-    MI_TRAFFICLIGHTS_3 = -1;
-    MI_TRAFFICLIGHTS_4 = -1;
-    MI_TRAFFICLIGHTS_5 = -1;
-    MI_TRAFFICLIGHTS_GAY = -1;
-    miImySmashWall = -1;
-    MI_HYDRAULICS = -1;
-    MI_STEREO_UPGRADE = -1;
-    miBballCol = -1;
-    MI_POOL_CUE_BALL = -1;
-    miPunchbagnu = -1;
-    miImyBbox = -1;
 }
 
 void CStreaming::ReadIniFile()

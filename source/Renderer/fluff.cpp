@@ -10,7 +10,7 @@
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Network/netgame.h"
 #include "../Objects/Object.h"
@@ -289,7 +289,7 @@ void CEscalator::AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, 
     Point3 = ArgPoint3;
     Point4 = ArgPoint4;
 
-    ZShift = CModelInfo::GetColModel(MI_ESCALATORSTEP).GetBoundBoxMax().z;
+    ZShift = CModelInfo::GetColModel(MODEL_ESC_STEP).GetBoundBoxMax().z;
     Point1.z -= ZShift;
     Point2.z -= ZShift;
     Point3.z -= ZShift;
@@ -347,7 +347,7 @@ void CEscalator::Update()
                 StepShift = 0.0f;
                 for (C = 0; C < NumNormalStepsNeeded; C++)
                 {
-                    pSteps[C] = new CObject(MI_ESCALATORSTEP, true);
+                    pSteps[C] = new CObject(MODEL_ESC_STEP, true);
                     if (pSteps[C])
                     {
                         pSteps[C]->SetPosition(Point2.x, Point2.y, Point2.z);
@@ -357,7 +357,7 @@ void CEscalator::Update()
                 }
                 for (C = 0; C < NumBiggerStepsNeeded2 + NumBiggerStepsNeeded1; C++)
                 {
-                    pSteps[NumNormalStepsNeeded + C] = new CObject(MI_ESCALATORSTEP8, true);
+                    pSteps[NumNormalStepsNeeded + C] = new CObject(MODEL_ESC_STEP8, true);
                     if (pSteps[NumNormalStepsNeeded + C])
                     {
                         pSteps[NumNormalStepsNeeded + C]->SetPosition(Point2.x, Point2.y, Point2.z);

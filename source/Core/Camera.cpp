@@ -13,7 +13,6 @@
 #include "../FrontEnd/Text.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -373,9 +372,9 @@ float gMovieCamMaxDist[9] = {185.0f, 100.0f, 100.0f, 100.0f, 30.0f, 30.0f, 100.0
 
 bool bIsLampPost(int32 idx)
 {
-    return idx == miLamppost1 || idx == miLamppost2 || idx == miLamppost3 || idx == miBollardlight || idx == miMlamppost || idx == miStreetlamp1 || idx == miStreetlamp2 ||
-           idx == miTelgrphpole02 || idx == MI_TRAFFICLIGHTS_MIAMI || idx == MI_TRAFFICLIGHTS_TWOVERTICAL || idx == MI_TRAFFICLIGHTS_3 || idx == MI_TRAFFICLIGHTS_4 ||
-           idx == MI_TRAFFICLIGHTS_GAY || idx == MI_TRAFFICLIGHTS_5;
+    return idx == MODEL_LAMPPOST1 || idx == MODEL_LAMPPOST2 || idx == MODEL_LAMPPOST3 || idx == MODEL_BOLLARDLIGHT || idx == MODEL_MLAMPPOST || idx == MODEL_STREETLAMP1 ||
+           idx == MODEL_STREETLAMP2 || idx == MODEL_TELGRPHPOLE02 || idx == MODEL_MTRAFFIC1 || idx == MODEL_MTRAFFIC2 || idx == MODEL_CJ_TRAFFIC_LIGHT3 ||
+           idx == MODEL_CJ_TRAFFIC_LIGHT4 || idx == MODEL_GAY_TRAFFIC_LIGHT || idx == MODEL_CJ_TRAFFIC_LIGHT5;
 }
 
 void WellBufferMe(float TheTarget, float* TheValueToChange, float* ValueSpeedSoFar, float TopSpeed, float SpeedStep, bool IsAnAngle)

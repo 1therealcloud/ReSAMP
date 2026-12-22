@@ -19,7 +19,7 @@
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/AtomicModelInfo.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/PedModelInfo.h"
@@ -1026,8 +1026,9 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
                     {
                         if (pPhysical->GetIsTypeObject())
                         {
-                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass && (fImpulseMagnitude > ((CObject*)pPhysical)->m_pObjectInfo->m_fUprootLimit ||
-                                                                               pPhysical->GetModelIndex() == miBarBarrier10 || pPhysical->GetModelIndex() == miBarBarrier12))
+                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass &&
+                                (fImpulseMagnitude > ((CObject*)pPhysical)->m_pObjectInfo->m_fUprootLimit || pPhysical->GetModelIndex() == MODEL_BAR_BARRIER10 ||
+                                 pPhysical->GetModelIndex() == MODEL_BAR_BARRIER12))
                             {
                                 if (CGlass::IsObjectGlass(pPhysical))
                                 {
@@ -1038,7 +1039,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
                                     pPhysical->SetIsStatic(false);
                                     pPhysical->AddToMovingList();
 
-                                    if (pPhysical->GetModelIndex() == miFireHydrant && !((CObject*)pPhysical)->m_nObjectFlags.bHasExploded)
+                                    if (pPhysical->GetModelIndex() == MODEL_FIRE_HYDRANT && !((CObject*)pPhysical)->m_nObjectFlags.bHasExploded)
                                     {
                                         g_fx.TriggerWaterHydrant(pPhysical->GetPosition());
                                         ((CObject*)pPhysical)->m_nObjectFlags.bHasExploded = true;
@@ -1050,7 +1051,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPositi
                                 }
                             }
 
-                            if (pPhysical->GetModelIndex() == miKmbAtm3 && pExplosionOwner == FindPlayerPed())
+                            if (pPhysical->GetModelIndex() == MODEL_KMB_ATM3 && pExplosionOwner == FindPlayerPed())
                             {
                                 ((CObject*)pPhysical)->m_fHealth -= 2.0f * LocalStrength;
                             }
@@ -2911,7 +2912,7 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
 // the objects near the player are real, the ones further off dummies
 static float FindDummyDistForModel(int32 ModelIndex)
 {
-    if (ModelIndex == MI_SAMSITE || ModelIndex == MI_SAMSITE2)
+    if (ModelIndex == MODEL_MIL_SAMSITE || ModelIndex == MODEL_SAMSITE_SFXRF)
         return 750.0f;
     return 80.0f;
 }
@@ -2995,7 +2996,7 @@ static void ConvertToRealObject(CDummyObject* pDummyObject)
             {
                 pObject->m_nFlags.bIsVisible = false;
             }
-            else if (pObject->GetModelIndex() == MI_BUOY || pObject->GetNeverGoStatic())
+            else if (pObject->GetModelIndex() == MODEL_BOUY || pObject->GetNeverGoStatic())
             {
                 pObject->SetIsStatic(false);
                 pObject->SetMoveSpeed(0.0f, 0.0f, -0.001f);
@@ -3043,8 +3044,8 @@ static void ManageObject(CObject* pObj, const CVector& vecCentre)
 
         if (pObj->ObjectCreatedBy == TEMP_OBJECT)
         {
-            if (pObj->GetModelIndex() == MI_ROADWORKBARRIER1 || pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR1 || pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR2 ||
-                pObj->GetModelIndex() == MI_BEACHBALL)
+            if (pObj->GetModelIndex() == MODEL_DYN_ROADBARRIER_6 || pObj->GetModelIndex() == MODEL_LA_FUCKCAR1 || pObj->GetModelIndex() == MODEL_LA_FUCKCAR2 ||
+                pObj->GetModelIndex() == MODEL_BEACHBALL)
             {
                 if (fDistance > 120.0f)
                 {
@@ -3052,7 +3053,7 @@ static void ManageObject(CObject* pObj, const CVector& vecCentre)
                     delete pObj;
                 }
             }
-            else if (pObj->GetModelIndex() >= MI_BEACHTOWEL01 && pObj->GetModelIndex() <= MI_BEACHTOWEL04)
+            else if (pObj->GetModelIndex() >= MODEL_BEACHTOWEL04 && pObj->GetModelIndex() <= MODEL_BEACHTOWEL01)
             {
                 if (fDistance > 64.5f || (fDistance > 35.0f && !pObj->GetIsOnScreen()))
                 {

@@ -12,7 +12,6 @@
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/BaseModelInfo.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"

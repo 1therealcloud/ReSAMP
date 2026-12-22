@@ -10,7 +10,6 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
@@ -535,7 +534,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CEntity* pEntity)
 
     if (pEntity->GetModelIndex() == MODEL_MOLOTOV)
         Surface = SURFACE_TYPE_GLASS;
-    else if (pEntity->GetModelIndex() == MI_GRASSHOUSE)
+    else if (pEntity->GetModelIndex() == MODEL_GRASSHOUSE)
     {
         ReportGlassCollisionEvent(AUDIO_EVENT_GLASS_BREAK_SLOW, pEntity->GetPosition(), 0);
         ReportGlassCollisionEvent(AUDIO_EVENT_GLASS_HIT_GROUND_SLOW, pEntity->GetPosition(), 600);
@@ -934,28 +933,28 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* pEntityA, CEntity* pEntit
             else
                 SurfaceB = AE_SURFACE_TYPE_GRENADE;
         }
-        else if (pEntity->GetModelIndex() == miBballCol)
+        else if (pEntity->GetModelIndex() == MODEL_BBALL_COL)
         {
             if (i == 0)
                 SurfaceA = AE_SURFACE_TYPE_BASKETBALL;
             else
                 SurfaceB = AE_SURFACE_TYPE_BASKETBALL;
         }
-        else if (pEntity->GetModelIndex() == miPunchbagnu)
+        else if (pEntity->GetModelIndex() == MODEL_PUNCHBAGNU)
         {
             if (i == 0)
                 SurfaceA = AE_SURFACE_TYPE_PUNCHBAG;
             else
                 SurfaceB = AE_SURFACE_TYPE_PUNCHBAG;
         }
-        else if (pEntity->GetModelIndex() == MI_GRASSHOUSE)
+        else if (pEntity->GetModelIndex() == MODEL_GRASSHOUSE)
         {
             if (i == 0)
                 SurfaceA = SURFACE_TYPE_UNBREAKABLE_GLASS;
             else
                 SurfaceB = SURFACE_TYPE_UNBREAKABLE_GLASS;
         }
-        else if (pEntity->GetModelIndex() == miImyBbox)
+        else if (pEntity->GetModelIndex() == MODEL_IMY_BBOX)
         {
             if (i == 0)
                 SurfaceA = SURFACE_TYPE_WOOD_SOLID;

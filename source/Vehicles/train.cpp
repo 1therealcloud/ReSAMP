@@ -22,7 +22,6 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -453,8 +452,8 @@ void TrainHitStuff(CPtrList& list, CEntity* pException)
         {
             pPhysical->m_nPhysicalFlags.bTrainForceCol = true;
             if (pPhysical->GetIsTypeObject() && pPhysical->GetIsStatic() &&
-                (pPhysical->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 || pPhysical->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
-                 pPhysical->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3))
+                (pPhysical->GetModelIndex() == MODEL_KMB_CONTAINER_RED || pPhysical->GetModelIndex() == MODEL_KMB_CONTAINER_YEL ||
+                 pPhysical->GetModelIndex() == MODEL_KMB_CONTAINER_BLUE))
             {
                 pPhysical->SetIsStatic(false);
                 pPhysical->AddToMovingList();

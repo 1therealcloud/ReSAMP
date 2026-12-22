@@ -166,17 +166,6 @@ CBaseModelInfo* CModelInfo::GetModelInfoFromHashKey(uint32 key, int32* pIndex)
     return NULL;
 }
 
-CBaseModelInfo* CModelInfo::GetModelInfoUInt16(const char* pName, uint16* pIndex)
-{
-    int32 val = 0;
-    CBaseModelInfo* pData = GetModelInfo(pName, &val);
-
-    if (pIndex)
-        *pIndex = val;
-
-    return pData;
-}
-
 CBaseModelInfo* CModelInfo::GetModelInfo(const char* pName, int32 start, int32 end)
 {
     uint32 hashKey = CKeyGen::GetUppercaseKey(pName);

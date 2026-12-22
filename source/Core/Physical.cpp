@@ -12,7 +12,6 @@
 #include "../Maths/Rect.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/vehiclepool.h"
@@ -308,7 +307,7 @@ void CPhysical::SetDamagedPieceRecord(float fImpulseMagnitude, CEntity* pEntity,
             ((CObject*)pEntity)->m_nObjectFlags.bLandedOnMovingCol = true;
     }
 
-    if (m_nPhysicalFlags.bPoolBallPhysics && pEntity->GetModelIndex() == MI_POOL_CUE_BALL && GetIsTypeObject())
+    if (m_nPhysicalFlags.bPoolBallPhysics && pEntity->GetModelIndex() == MODEL_K_POOLBALLCUE && GetIsTypeObject())
         ((CObject*)this)->LastDamagedWeaponType = ((CObject*)this)->LastDamagedWeaponType == -1 ? WEAPONTYPE_DROWNING : WEAPONTYPE_RUNOVERBYCAR;
 }
 
@@ -2277,12 +2276,12 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
                         else
                             pPhysical->SetIsStatic(false);
 
-                        if (pObject->GetModelIndex() == miFireHydrant && !pObject->m_nObjectFlags.bHasExploded)
+                        if (pObject->GetModelIndex() == MODEL_FIRE_HYDRANT && !pObject->m_nObjectFlags.bHasExploded)
                         {
                             g_fx.TriggerWaterHydrant(pObject->GetPosition());
                             pObject->m_nObjectFlags.bHasExploded = true;
                         }
-                        else if ((pObject->GetModelIndex() == MI_PARKINGMETER || pObject->GetModelIndex() == miParkingmeterG) && !pObject->m_nObjectFlags.bHasExploded)
+                        else if ((pObject->GetModelIndex() == MODEL_PARKINGMETER || pObject->GetModelIndex() == MODEL_PARKINGMETERG) && !pObject->m_nObjectFlags.bHasExploded)
                         {
                             CPickups::CreateSomeMoney(pObject->GetPosition(), CGeneral::GetRandomNumber() % 100);
                             pObject->m_nObjectFlags.bHasExploded = true;
@@ -2751,12 +2750,12 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
                     else if (!pPhysical->m_nPhysicalFlags.bInfiniteMass)
                         pPhysical->SetIsStatic(false);
 
-                    if (pObject->GetModelIndex() == miFireHydrant && !pObject->m_nObjectFlags.bHasExploded)
+                    if (pObject->GetModelIndex() == MODEL_FIRE_HYDRANT && !pObject->m_nObjectFlags.bHasExploded)
                     {
                         g_fx.TriggerWaterHydrant(pObject->GetPosition());
                         pObject->m_nObjectFlags.bHasExploded = true;
                     }
-                    else if ((pObject->GetModelIndex() == MI_PARKINGMETER || pObject->GetModelIndex() == miParkingmeterG) && !pObject->m_nObjectFlags.bHasExploded)
+                    else if ((pObject->GetModelIndex() == MODEL_PARKINGMETER || pObject->GetModelIndex() == MODEL_PARKINGMETERG) && !pObject->m_nObjectFlags.bHasExploded)
                     {
                         CPickups::CreateSomeMoney(pObject->GetPosition(), CGeneral::GetRandomNumber() % 100);
                         pObject->m_nObjectFlags.bHasExploded = true;

@@ -20,7 +20,6 @@
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Text.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
@@ -1819,7 +1818,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
     }
 
     CEntity* pHoldingEntity = pPed->GetEntityThatThisPedIsHolding();
-    if (pHoldingEntity && pHoldingEntity->m_nModelIndex == miCjCiggy && !g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, CAR_DRIVE_SMOKE_ODDS) == 15)
+    if (pHoldingEntity && pHoldingEntity->m_nModelIndex == MODEL_CJ_CIGGY && !g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, CAR_DRIVE_SMOKE_ODDS) == 15)
     {
         CTaskSimpleHoldEntity* pTask = (CTaskSimpleHoldEntity*)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
         if (pTask)

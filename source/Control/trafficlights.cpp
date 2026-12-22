@@ -8,7 +8,7 @@
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
-#include "../ModelInfo/ModelIndices.h"
+#include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Coronas.h"
@@ -99,8 +99,8 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
     if (pEntity->m_nFlags.bRenderDamaged)
         return;
 
-    if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_3 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5 ||
-        pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_GAY || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_MIAMI)
+    if (pEntity->GetModelIndex() == MODEL_CJ_TRAFFIC_LIGHT3 || pEntity->GetModelIndex() == MODEL_CJ_TRAFFIC_LIGHT4 || pEntity->GetModelIndex() == MODEL_CJ_TRAFFIC_LIGHT5 ||
+        pEntity->GetModelIndex() == MODEL_GAY_TRAFFIC_LIGHT || pEntity->GetModelIndex() == MODEL_MTRAFFIC1)
         BrightLightBase = CBrightLight::TRAFFICLIGHT_GREEN_SMALL;
 
     if (FindTrafficLightType(pEntity) == DIR_NORTH_SOUTH)
@@ -193,13 +193,13 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
     CVector V1, V2;
     bool bPedLights = false;
 
-    if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_GAY)
+    if (pEntity->GetModelIndex() == MODEL_CJ_TRAFFIC_LIGHT4 || pEntity->GetModelIndex() == MODEL_GAY_TRAFFIC_LIGHT)
     {
         V1 = CVector(-0.141f, -0.157f, 1.607f);
         V2 = CVector(0.189f, -0.157f, 1.848f);
         bPedLights = true;
     }
-    else if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5)
+    else if (pEntity->GetModelIndex() == MODEL_CJ_TRAFFIC_LIGHT5)
     {
         static CVector tV1(-0.044f, -0.261f, 1.561f);
         static CVector tV2(0.222f, -0.261f, 1.867f);
@@ -207,7 +207,7 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
         V2 = tV2;
         bPedLights = true;
     }
-    else if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS)
+    else if (pEntity->GetModelIndex() == MODEL_TRAFFICLIGHT1)
     {
         static CVector ttV1(2.673f, 1.262f, -0.539f);
         static CVector ttV2(2.673f, 0.713f, -0.127f);
@@ -257,8 +257,8 @@ int32 CTrafficLights::FindTrafficLightType(CEntity* pEntity)
 
 bool CTrafficLights::IsMITrafficLight(int32 MI)
 {
-    if (MI == MI_TRAFFICLIGHTS || MI == MI_TRAFFICLIGHTS_VERTICAL || MI == MI_TRAFFICLIGHTS_MIAMI || MI == MI_TRAFFICLIGHTS_VEGAS || MI == MI_TRAFFICLIGHTS_TWOVERTICAL ||
-        MI == MI_TRAFFICLIGHTS_3 || MI == MI_TRAFFICLIGHTS_4 || MI == MI_TRAFFICLIGHTS_GAY || MI == MI_TRAFFICLIGHTS_5)
+    if (MI == MODEL_TRAFFICLIGHT1 || MI == MODEL_MTRAFFIC4 || MI == MODEL_MTRAFFIC1 || MI == MODEL_VGSSTRIPTLIGHTS1 || MI == MODEL_MTRAFFIC2 || MI == MODEL_CJ_TRAFFIC_LIGHT3 ||
+        MI == MODEL_CJ_TRAFFIC_LIGHT4 || MI == MODEL_GAY_TRAFFIC_LIGHT || MI == MODEL_CJ_TRAFFIC_LIGHT5)
         return true;
     return false;
 }

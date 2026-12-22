@@ -22,7 +22,7 @@ enum
 // 0x2c bytes
 typedef struct
 {
-    uint16* pModelIndex;
+    uint16 ModelIndex;
     uint8 minNum;
     uint8 maxNum;
     float minDepth;

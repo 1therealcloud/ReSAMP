@@ -31,7 +31,6 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
-#include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/vehiclepool.h"
@@ -201,7 +200,7 @@ CAutomobile::CAutomobile(int nModelIndex, uint8 CreatedBy, uint8 DoSuspensionLin
 
     if ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (CGeneral::GetRandomNumber() & 3) == 0)
     {
-        AddVehicleUpgrade(MI_HYDRAULICS);
+        AddVehicleUpgrade(MODEL_HYDRALICS);
     }
 
     pFlyingHandling = mod_HandlingManager.GetFlyingPointer(nHandlingIndex);
@@ -3437,7 +3436,7 @@ void CAutomobile::ProcessHarvester()
             while (i--)
             {
                 pObject = pool.GetSlot(i);
-                if (pObject && (pObject->GetModelIndex() == MI_GRASSHOUSE || pObject->GetModelIndex() == MI_GRASSPLANT) && pObject->m_nFlags.bIsVisible &&
+                if (pObject && (pObject->GetModelIndex() == MODEL_GRASSHOUSE || pObject->GetModelIndex() == MODEL_GRASSPLANT) && pObject->m_nFlags.bIsVisible &&
                     !pObject->m_nFlags.bRenderDamaged)
                 {
                     CVector RelCoors = pObject->GetPosition() - GetPosition();
@@ -3471,22 +3470,22 @@ void CAutomobile::ProcessHarvester()
         switch (m_HarvesterTimer)
         {
             case 1:
-                MI = MI_HARVESTERBODYPART1;
+                MI = MODEL_KMB_DEADARM;
                 break;
             case 2:
-                MI = MI_HARVESTERBODYPART2;
+                MI = MODEL_KMB_DEADLEG;
                 break;
             case 3:
-                MI = MI_HARVESTERBODYPART3;
+                MI = MODEL_KMB_DEADHEAD;
                 break;
             case 4:
-                MI = MI_HARVESTERBODYPART2;
+                MI = MODEL_KMB_DEADLEG;
                 break;
             case 6:
-                MI = MI_HARVESTERBODYPART4;
+                MI = MODEL_KMB_DEADTORSO;
                 break;
             case 7:
-                MI = MI_HARVESTERBODYPART1;
+                MI = MODEL_KMB_DEADARM;
                 break;
         }
 

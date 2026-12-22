@@ -143,7 +143,6 @@ add_executable(gta_sa WIN32
 	Core/inifile.cpp
 	Core/KeyGen.cpp
 	Core/Main.cpp
-	ModelInfo/ModelIndices.cpp
 	Core/Pad.cpp
 	Core/CollisionGrid.cpp
 	Core/Physical.cpp
