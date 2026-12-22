@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../../Collision/CompressedFloat.h"
 #include "../../Core/dma.h"
+#include "../../Maths/CompressedFloat.h"
 #include "../../Templates/Pool.h"
 #include "CustomPipelinesCommon.h"
 

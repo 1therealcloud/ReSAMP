@@ -1,11 +1,11 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/CompressedFloat.h"
 #include "../Maths/Vector.h"
 #include "ColBox.h"
 #include "ColLine.h"
 #include "ColSphere.h"
-#include "CompressedFloat.h"
 
 #include <stddef.h>
 

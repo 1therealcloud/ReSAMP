@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Core/dma.h"
-#include "../Maths/Quaternion.h"
-#include "../Maths/Vector.h"
+#include "Quaternion.h"
+#include "Vector.h"
 
 typedef int16 CompressedFloat;
 typedef int8 CompressedFloat8;

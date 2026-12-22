@@ -1,11 +1,11 @@
 #include "ColBvh.h"
 
+#include "../Maths/CompressedFloat.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "ColLine.h"
 #include "ColModel.h"
 #include "ColSphere.h"
 #include "ColTriangle.h"
-#include "CompressedFloat.h"
 
 #include <algorithm>
 #include <vector>

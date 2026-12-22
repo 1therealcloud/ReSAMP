@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Collision/CompressedFloat.h"
+#include "../Maths/CompressedFloat.h"
 #include "../Maths/Quaternion.h"
 #include "../Maths/Vector.h"
 
