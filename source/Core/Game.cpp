@@ -24,7 +24,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
-#include "../FrontEnd/loadingscreen.h"
 #include "../FrontEnd/menusystem.h"
 #include "../FrontEnd/user.h"
 #include "../GUI/console.h"
@@ -152,7 +151,6 @@ void CGame::ShutdownRenderWare()
     m_pWorkingMatrix1->destroy();
     m_pWorkingMatrix2->destroy();
 
-    CLoadingScreen::Shutdown(false);
     CHud::Shutdown();
     CFont::Shutdown();
 
@@ -517,7 +515,6 @@ void ValidateVersion()
     }
 
     CConsole::Print("! init: models\\coll\\peds.col is missing or wrong, the game stops here");
-    LoadingScreen("Invalid version", NULL, NULL);
     while (true)
         ;
 }
@@ -716,8 +713,6 @@ bool CGame::InitialiseCoreDataAfterRW()
 
 bool CGame::Init2()
 {
-    LoadingScreen("Loading the Game", "Add Particles", NULL);
-
     CEntryExitManager::PostEntryExitsCreation();
 
     for (int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
@@ -726,8 +721,6 @@ bool CGame::Init2()
     }
 
     TestModelIndices();
-
-    LoadingScreen("Loading the Game", "Setup water", NULL);
 
     CClothes::Init();
     CWaterLevel::WaterLevelInitialise();
@@ -741,84 +734,58 @@ bool CGame::Init2()
         return false;
     }
 
-    LoadingScreen("Loading the Game", "Setup streaming", NULL);
     CStreaming::LoadInitialPeds();
     CStreaming::LoadAllRequestedModels(false);
 
-    LoadingScreen("Loading the Game", "Load animations", NULL);
     CAnimManager::LoadAnimFiles();
 
-    LoadingScreen("Loading the Game", "Setup streaming", NULL);
     CStreaming::LoadInitialWeapons();
     CStreaming::LoadAllRequestedModels(false);
 
-    LoadingScreen("Loading the Game", "Ped Init", NULL);
     CPed::Initialise();
 
-    LoadingScreen("Loading the Game", "Setup game variables", NULL);
     CRadar::Initialise();
     CRadar::LoadTextures();
 
-    LoadingScreen(NULL, NULL, NULL);
     CWeapon::InitialiseWeapons();
 
-    LoadingScreen(NULL, NULL, NULL);
-
-    LoadingScreen(NULL, NULL, NULL);
     CWorld::PlayerInFocus = 0;
     CCoronas::Init();
     CShadows::Init();
 
-    LoadingScreen(NULL, NULL, NULL);
     CWeaponEffects::Init();
     CSkidmarks::Init();
 
     CGlass::Init();
     CGarages::Init_AfterRestart();
 
-    LoadingScreen("Loading the Game", "Init script state", NULL);
-
     CRadar::ms_bPlayerIsOffTheMap = false;
     CScriptWorld::SetStuntBonusEnabled(true);
     CTheScripts::Init();
 
-    LoadingScreen("Loading the Game", "Setup game variables", NULL);
-
     CClock::Initialise(CLOCK_DEFAULT_MS_PER_GAME_MINUTE);
     CHeli::InitHelis();
 
-    LoadingScreen(NULL, NULL, NULL);
-
     CMovingThings::Init();
-
-    LoadingScreen(NULL, NULL, NULL);
 
     CStats::Init();
 
     CClouds::Init();
     CSpecialFX::Init();
 
-    LoadingScreen(NULL, NULL, NULL);
-
     CRopes::Init();
     CWaterCannons::Init();
 
-    LoadingScreen(NULL, NULL, NULL);
-
     CShopping::Init();
-    LoadingScreen(NULL, NULL, NULL);
 
     return true;
 }
 
 bool CGame::Init3()
 {
-    LoadingScreen("Loading the Game", "Load scene", NULL);
-
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
 
-    LoadingScreen("Loading the Game", "Procedural Interiors", NULL);
     g_interiorMan.Init();
 
     g_waterCreatureMan.Init();

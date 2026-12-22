@@ -7,7 +7,6 @@
 #include "../Core/Physical.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 #include "../ModLoader/ModAudio.h"
 #include "../Peds/player.h"
@@ -810,8 +809,6 @@ bool CAudioEngine::Initialise()
     CAEPoliceScannerAudioEntity::StaticInitialise();
     m_ScriptAudioEntity.Initialise();
     m_CollisionAudioEntity.Initialise();
-
-    CLoadingScreen::Continue();
 
     return true;
 }

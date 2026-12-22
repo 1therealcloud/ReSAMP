@@ -28,7 +28,6 @@
 #include "../Event/Events.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
-#include "../FrontEnd/loadingscreen.h"
 #include "../FrontEnd/user.h"
 #include "../GUI/console.h"
 #include "../Maths/Maths.h"
@@ -3344,8 +3343,6 @@ void CTheScripts::Process()
 
     pCurrent = pActiveScripts;
 
-    CLoadingScreen::NewChunkLoaded();
-
     while (pCurrent && !bBreakOutDueToSingleStep)
     {
         pNextOne = pCurrent->pNext;
@@ -3360,8 +3357,6 @@ void CTheScripts::Process()
     }
 
     CCustomScripts::Process();
-
-    CLoadingScreen::NewChunkLoaded();
 }
 
 void CTheScripts::Shutdown()

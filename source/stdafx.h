@@ -30,7 +30,6 @@
 #include "Core/Clock.h"
 #include "Core/FileMgr.h"
 #include "Core/Timer.h"
-#include "FrontEnd/loadingscreen.h"
 #include "Maths/Quaternion.h"
 #include "Maths/matrix.h"
 #include "Pipes/MBR/CustomCarEnvMapPipeline.h"

@@ -183,7 +183,6 @@ add_executable(gta_sa WIN32
 	FrontEnd/Frontend_PC.cpp
 	FrontEnd/hud.cpp
 	FrontEnd/hud_colour.cpp
-	FrontEnd/loadingscreen.cpp
 	FrontEnd/Menus.cpp
 	FrontEnd/MenuSystem.cpp
 	FrontEnd/Radar.cpp

@@ -6,7 +6,6 @@
 #include "../Effects/fx.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
-#include "../FrontEnd/loadingscreen.h"
 #include "../GUI/gui.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
@@ -273,12 +272,33 @@ void Terminate3D(void* param)
     RsRwTerminate();
 }
 
-void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName)
+void LoadingScreen()
 {
-    if (pMsg)
-        CLoadingScreen::SetLoadingBarMsg(pMsg, pMsg2);
+    CSprite2d title;
 
-    CLoadingScreen::NewChunkLoaded();
+    int32 txdId = CTxdStore::AddTxdSlot("loadscs");
+    CTxdStore::LoadTxd(txdId, "MODELS\\TXD\\LOADSCS.TXD");
+    CTxdStore::AddRef(txdId);
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(txdId);
+    title.SetTexture("title");
+    CTxdStore::PopCurrentTxd();
+
+    // black if there's no title
+    rw::RGBA black = {0, 0, 0, 255};
+    Scene.camera->clear(&black, rw::Camera::CLEARIMAGE | rw::Camera::CLEARZ);
+    Scene.camera->beginUpdate();
+    DefinedState2d();
+    CSprite2d::InitPerFrame();
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    if (title.mpTexture)
+        title.Draw(CRect(-5.0f, -5.0f, RsGlobal.screenWidth + 5, RsGlobal.screenHeight + 5), CRGBA(255, 255, 255, 255));
+    Scene.camera->endUpdate();
+    RsCameraShowRaster(Scene.camera);
+
+    title.Delete();
+    CTxdStore::RemoveTxd(txdId);
+    CTxdStore::RemoveTxdSlot(txdId);
 }
 
 // the alpha the dual pass's solid part starts at

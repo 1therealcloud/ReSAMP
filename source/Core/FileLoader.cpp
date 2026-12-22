@@ -17,7 +17,6 @@
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Effects/fxManager.h"
-#include "../FrontEnd/loadingscreen.h"
 #include "../GUI/console.h"
 #include "../Maths/Quaternion.h"
 #include "../ModLoader/DataMerge.h"
@@ -970,12 +969,6 @@ const char* GetFilename(const char* pPath)
         return pLastSlash + 1;
     else
         return pPath;
-}
-
-void LoadingScreenLoadingFile(const char* pFilename)
-{
-    StrPrintf(gString, "Loading %s", GetFilename(pFilename));
-    LoadingScreen("Loading the Game", gString, NULL);
 }
 
 rw::TexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
@@ -3140,13 +3133,10 @@ void CStreaming::Init2()
 void CVehicleModelInfo::SetupCommonData()
 {
     LoadVehicleColours();
-    CLoadingScreen::NewChunkLoaded();
 
     LoadVehicleUpgrades();
-    CLoadingScreen::NewChunkLoaded();
 
     LoadEnvironmentMaps();
-    CLoadingScreen::NewChunkLoaded();
 
     int32 txdSlot = CTxdStore::FindTxdSlot("vehicle");
     if (txdSlot == -1)
@@ -3158,8 +3148,6 @@ void CVehicleModelInfo::SetupCommonData()
         vehicleTxd = CTxdStore::GetTxd(txdSlot);
     ms_pLightsTexture = vehicleTxd->find("vehiclelights128");
     ms_pLightsOnTexture = vehicleTxd->find("vehiclelightson128");
-
-    CLoadingScreen::NewChunkLoaded();
 
     CVehicleStructure::m_pInfoPool = new CPool<CVehicleStructure, CVehicleStructure>(NUM_VEHICLE_STRUCTURES, "VehicleStruct");
 
@@ -3200,7 +3188,6 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
         if (!strncmp("TEXDICTION", pLine, 10))
         {
             StrCopy(filename, pLine + 11);
-            LoadingScreenLoadingFile(filename);
             pTxd = LoadTexDictionary(filename);
             AddTexDictionaries(pCurrentTxd, pTxd);
             pTxd->destroy();
@@ -3214,25 +3201,21 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
         else if (!strncmp("COLFILE", pLine, 7))
         {
             pFilename = pLine + 10;
-            LoadingScreenLoadingFile(pFilename);
             LoadCollisionFile(pFilename, LEVEL_GENERIC);
         }
         else if (!strncmp("MODELFILE", pLine, 9))
         {
             pFilename = pLine + 10;
-            LoadingScreenLoadingFile(pFilename);
             LoadAtomicFile(pFilename);
         }
         else if (!strncmp("HIERFILE", pLine, 8))
         {
             pFilename = pLine + 9;
-            LoadingScreenLoadingFile(pFilename);
             LoadClumpFile(pFilename);
         }
         else if (!strncmp("IDE", pLine, 3))
         {
             pFilename = pLine + 4;
-            LoadingScreenLoadingFile(pFilename);
             LoadObjectTypes(pFilename);
         }
         else if (!strncmp("IPL", pLine, 3))
@@ -3244,14 +3227,9 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
 
             if (!startedLoadingIPLs)
             {
-                LoadingScreenLoadingFile("Object Data");
                 CObjectData::Initialise("DATA\\OBJECT.DAT", false);
-                LoadingScreenLoadingFile("Setup vehicle info data");
                 CVehicleModelInfo::SetupCommonData();
-                LoadingScreenLoadingFile("Streaming Init");
                 CStreaming::Init();
-                CLoadingScreen::NewChunkLoaded();
-                LoadingScreenLoadingFile("Collision");
                 CColStore::LoadAllBoundingBoxes();
 
                 for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
@@ -3264,7 +3242,6 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
                 startedLoadingIPLs = true;
             }
 
-            LoadingScreenLoadingFile(filename);
             LoadScene(filename);
         }
         else if (!strncmp("SPLASH", pLine, 6))

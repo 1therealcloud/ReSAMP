@@ -39,7 +39,6 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Core/World.h"
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
-#include "../FrontEnd/loadingscreen.h"
 #include "../GUI/console.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -377,8 +376,6 @@ void CStreaming::RetryLoadFile(int32 ch)
                 break;
         }
     }
-
-    CLoadingScreen::Continue();
 }
 
 void CStreaming::AddModelsToRequestList(const CVector& posn, uint32 reqFlag)

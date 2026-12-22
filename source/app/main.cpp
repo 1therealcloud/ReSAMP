@@ -17,7 +17,6 @@
 #include "../Core/Pad.h"
 #include "../Core/controllerconfig.h"
 #include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/loadingscreen.h"
 #include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/ImGuiMenu.h"
 #include "../GUI/console.h"
@@ -654,9 +653,7 @@ static int GameMain(void* instance)
                     break;
 
                 case GS_INIT_PLAYING_GAME:
-                    // sa-mp: show title only for game load; disable loading music
-                    CLoadingScreen::Init(false, false);
-                    CLoadingScreen::DoPCTitleFadeIn();
+                    LoadingScreen();
                     CConsole::Print("* init: game");
                     InitialiseGame();
                     CConsole::Print("* init: done");
