@@ -408,6 +408,13 @@ static bool ReflexSleep()
 #endif
 }
 
+// a start that failed, the mod loader's watcher thread mustn't outlive it
+static int StartFailed()
+{
+    CModLoader::Shutdown();
+    return FALSE;
+}
+
 #if defined(PLATFORM_WINDOWS)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 #else
@@ -438,7 +445,7 @@ static int GameMain(void* instance)
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
         CConsole::Print("! the platform didn't initialise");
-        return FALSE;
+        return StartFailed();
     }
 
     argv = GetCommandLineArgs(&argc);
@@ -456,7 +463,7 @@ static int GameMain(void* instance)
     if (NetIsNetworkLaunch() && !NetCheckClientFiles())
     {
         CConsole::Print("! sa-mp's client files are missing or wrong");
-        return FALSE;
+        return StartFailed();
     }
 
     // sa-mp's dllmain loads samp.saa before the game starts, its files come ahead of the disk's from then on.
@@ -465,7 +472,7 @@ static int GameMain(void* instance)
     {
         CConsole::Print("! samp.saa couldn't be loaded");
         ShowMessageBox("SA-MP", "samp.saa couldn't be loaded.", MESSAGEBOX_ERROR);
-        return FALSE;
+        return StartFailed();
     }
 
     // mod loader: a merged data file starts from samp.saa's version (its gta.dat has sa-mp's images, ides and ipl)
@@ -475,8 +482,10 @@ static int GameMain(void* instance)
 
     if (!PSGLOBAL(m_field0))
     {
-        CConsole::Print("! the window couldn't be created: %s", SDL_GetError());
-        return FALSE;
+        std::string error = SDL_GetError();
+        CConsole::Print("! the window couldn't be created: %s", error.c_str());
+        ShowMessageBox(RsGlobal.appName, ("Couldn't create the game's window.\n\n" + error).c_str(), MESSAGEBOX_ERROR);
+        return StartFailed();
     }
 
     PSGLOBAL(m_field4) = instance;
@@ -517,7 +526,7 @@ static int GameMain(void* instance)
         SDL_DestroyWindow(gWindow);
         gWindow = NULL;
         RsEventHandler(rsTERMINATE, NULL);
-        return FALSE;
+        return StartFailed();
     }
 
     CImGuiMenu::Init(gWindow);
