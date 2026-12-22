@@ -74,8 +74,8 @@ command line; `-DGTA_TRACY=ON` builds with the Tracy profiler.
 On macOS (12 or newer) Xcode's command line tools, CMake and Ninja are enough. The Vulkan build needs `libMoltenVK.dylib` (from
 [MoltenVK's releases](https://github.com/KhronosGroup/MoltenVK/releases)) next to the executable, or an installed Vulkan SDK.
 
-CI builds every configuration (Debug, Release, RelWithDebInfo, MinSizeRel) with both renderers for Windows and Linux (x64) and macOS
-(arm64), and publishes them as a nightly release from `master`.
+CI builds Release with both renderers for Windows and Linux (x64) and macOS (arm64), and publishes it as a nightly
+release from `master`. The other configurations are built by hand: Actions, build, Run workflow.
 
 ## Running
 

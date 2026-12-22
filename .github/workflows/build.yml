@@ -5,13 +5,20 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      config:
+        description: configuration
+        type: choice
+        options: [Release, Debug, RelWithDebInfo, MinSizeRel, all]
+        default: Release
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
-# every configuration and renderer on every system, 24 in all. the ones with symbols have windows' pdb, linux's split
-# .debug and macos' .dSYM next to the binary. gl runs on sse4.2 cpus, vulkan wants avx2 (macos as clang picks)
+# release with both renderers on every system, the other configurations only by hand (run workflow).
+# the ones with symbols have windows' pdb, linux's split .debug and macos' .dSYM next to the binary.
+# gl runs on sse4.2 cpus, vulkan wants avx2 (macos as clang picks)
 jobs:
   windows:
     name: Windows ${{ matrix.renderer }} ${{ matrix.arch }} ${{ matrix.config }}
@@ -19,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [Debug, Release, RelWithDebInfo, MinSizeRel]
+        config: ${{ fromJSON(inputs.config == 'all' && '["Debug","Release","RelWithDebInfo","MinSizeRel"]' || format('["{0}"]', inputs.config || 'Release')) }}
         renderer: [GL3, VULKAN]
         arch: [x64]
     env:
@@ -108,7 +115,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [Debug, Release, RelWithDebInfo, MinSizeRel]
+        config: ${{ fromJSON(inputs.config == 'all' && '["Debug","Release","RelWithDebInfo","MinSizeRel"]' || format('["{0}"]', inputs.config || 'Release')) }}
         renderer: [GL3, VULKAN]
         arch: [x64]
     env:
@@ -152,7 +159,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [Debug, Release, RelWithDebInfo, MinSizeRel]
+        config: ${{ fromJSON(inputs.config == 'all' && '["Debug","Release","RelWithDebInfo","MinSizeRel"]' || format('["{0}"]', inputs.config || 'Release')) }}
         renderer: [GL3, VULKAN]
         arch: [arm64]
     env:
