@@ -312,7 +312,6 @@ add_executable(gta_sa WIN32
 	Task/TaskSecondary.cpp
 	Text/messages.cpp
 	Text/text.cpp
-	Text/GameText.cpp
 	Text/charset.cpp
 	Vehicles/Automobile.cpp
 	Vehicles/Bike.cpp

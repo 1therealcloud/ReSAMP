@@ -2558,11 +2558,5 @@ void CMenuManager::SmallMessageScreen(const char* pMsg)
     else
         y_position = ScreenCentreY(190.0f);
 
-    char* pMessageString = TheText.Get(pMsg);
-    if (!TheText.IsBasicTextLoaded())
-    {
-        if (_stricmp("NOCD", pMsg) || _stricmp("OPENCD", pMsg) || _stricmp("WRONGCD", pMsg) || _stricmp("CDERROR", pMsg))
-            AsciiToGxtChar(TheText.GetLoadedCDErrorText(), pMessageString);
-    }
-    CFont::PrintString(ScreenCentreX(320.0f), y_position, pMessageString);
+    CFont::PrintString(ScreenCentreX(320.0f), y_position, TheText.Get(pMsg));
 }

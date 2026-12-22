@@ -1623,7 +1623,7 @@ static void DrawDebug(float k)
         static const char* const aLevels[] = {"countryside", "los santos", "san fierro", "las venturas"};
         CZone* pZone = CTheZones::FindSmallestZoneForPosition(&camPos, false);
         if (pZone)
-            snprintf(lines[numLines++], sizeof(lines[0]), "zone: %s, %s, %s", GxtCharToAscii((char*)pZone->GetTranslatedName(), 0),
+            snprintf(lines[numLines++], sizeof(lines[0]), "zone: %s, %s, %s", GxtCharToAscii((char*)pZone->GetTranslatedName()),
                      pZone->ZoneType < SDL_arraysize(aZoneTypes) ? aZoneTypes[pZone->ZoneType] : "?", pZone->Level < SDL_arraysize(aLevels) ? aLevels[pZone->Level] : "?");
         else
             snprintf(lines[numLines++], sizeof(lines[0]), "zone: -");

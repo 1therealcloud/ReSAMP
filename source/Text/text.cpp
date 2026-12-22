@@ -1,172 +1,36 @@
 #include "text.h"
 
-#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
-#include "../Core/Game.h"
 #include "../Core/KeyGen.h"
-#include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/menupool.h"
 #include "../Network/netgame.h"
 #include "../Scripts/CustomScript.h"
-#include "../Vehicles/handlingMgr.h"
 #include "messages.h"
 
-#include <new>
 #include <stdio.h>
 #include <string.h>
 
+// the version and the character size, two uint16s
+#define GXT_HEADER_SIZE 4
+#define GXT_TABL_ENTRY_SIZE 12 // a table's 8 byte name and 32-bit offset
+
+struct ChunkHeader
+{
+    char Type[4];
+    uint32 Size;
+};
+
 CText TheText;
 char gGxtString[GXT_STRING_LENGTH];
-char gGxtString2[GXT_STRING_LENGTH];
-char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 
-static unsigned char UpperCaseTable[128] = {
-    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 128, 129, 130, 131, 132, 133, 134, 135, 136,
-    137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
-    192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
-    224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
-};
-
-static unsigned char FrenchUpperCaseTable[128] = {
-    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 65,  65,  65,  65,  132, 133, 69,  69,  69,
-    69,  73,  73,  73,  73,  79,  79,  79,  79,  85,  85,  85,  85,  173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
-    192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
-    224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
-};
-
-bool CKeyArray::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard)
+char* GxtCharToAscii(const char* pInString)
 {
-    int32 C;
-
-    // the file's entries are 8 bytes, a 32-bit offset and the key, where CKeyEntry is wider: widened entry by entry
-    uint32 Entry[2];
-
-    Count = Bytes / sizeof(Entry);
-
-    pBuffer = new CKeyEntry[Count];
-
-    for (C = 0; (uint32)C < Count; C++)
-    {
-        if (CFileMgr::Read(FileId, (char*)Entry, sizeof(Entry)) != sizeof(Entry))
-            return false;
-
-        pBuffer[C].pData = (char*)(u_native)Entry[0];
-        pBuffer[C].TextHashKey = Entry[1];
-        *pNumCharsRead += sizeof(Entry);
-    }
-
-    return true;
-}
-
-void CKeyArray::Unload()
-{
-    if (pBuffer)
-    {
-        delete[] pBuffer;
-        pBuffer = NULL;
-    }
-
-    Count = 0;
-}
-
-void CKeyArray::Update(char* pDataBuffer)
-{
-    uint32 I = 0;
-
-    CKeyEntry* p;
-    for (p = pBuffer; I < Count; I++, p++)
-    {
-        p->pData = (char*)((u_native)p->pData + (u_native)pDataBuffer);
-    }
-}
-
-char* CKeyArray::Search(const char* pSearchKey, bool* bFoundTheText)
-{
-    uint32 hash_key = CKeyGen::GetUppercaseKey(pSearchKey);
-    CKeyEntry* pFound = BinarySearch(hash_key, pBuffer, 0, Count - 1);
-
-    if (pFound == NULL)
-    {
-        *bFoundTheText = false;
-        return NULL;
-    }
-
-    *bFoundTheText = true;
-    return pFound->pData;
-}
-
-CKeyEntry* CKeyArray::BinarySearch(const uint32 hash_key, CKeyEntry* pBuffer, int16 StartIndex, int16 EndIndex)
-{
-    uint16 MiddleIndex;
-
-    while (StartIndex <= EndIndex)
-    {
-        MiddleIndex = (StartIndex + EndIndex) / 2;
-
-        if (pBuffer[MiddleIndex].TextHashKey == hash_key)
-        {
-            return &pBuffer[MiddleIndex];
-        }
-        else if (hash_key <= pBuffer[MiddleIndex].TextHashKey)
-        {
-            EndIndex = MiddleIndex - 1;
-        }
-        else
-        {
-            StartIndex = MiddleIndex + 1;
-        }
-    }
-
-    return NULL;
-}
-
-bool CData::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard)
-{
-    int32 C;
-    int32 SizeRead;
-    char CharacterFromFile;
-
-    Count = Bytes;
-
-    pBuffer = new char[Bytes];
-
-    for (C = 0; (uint32)C < Bytes; C++)
-    {
-        if (!LoadFromMemoryCard)
-            SizeRead = CFileMgr::Read(FileId, &CharacterFromFile, 1);
-
-        if (SizeRead != 1)
-            return false;
-
-        pBuffer[C] = CharacterFromFile;
-        (*pNumCharsRead)++;
-    }
-
-    return true;
-}
-
-void CData::Unload()
-{
-    if (pBuffer)
-    {
-        delete[] pBuffer;
-        pBuffer = NULL;
-    }
-
-    Count = 0;
-}
-
-char* GxtCharToAscii(char* pInString, uint8 amount_to_shift)
-{
-    char* pU = pInString;
+    const char* pU = pInString;
     static char aStr[GXT_ASCII_STRING_LENGTH];
     int32 I = 0;
-
-    if (amount_to_shift > 0)
-        pU += amount_to_shift;
 
     while (pU && I < GXT_ASCII_STRING_LENGTH - 1 && *pU != 0)
     {
@@ -209,185 +73,156 @@ char* GxtCharToAscii(char* pInString, uint8 amount_to_shift)
     return aStr;
 }
 
-char* GxtCharToAsciiForSaveLoad(char* pInString)
+// the callers get a char*, so it's emptied each time
+static char* EmptyText()
 {
-    char* pU = pInString;
-    static char aStr[GXT_ASCII_STRING_LENGTH];
-    int32 I = 0;
+    static char aText[25];
+    aText[0] = 0;
+    return aText;
+}
 
-    while (pU && I <= GXT_ASCII_STRING_LENGTH - 1 && *pU != 0)
+CText::~CText()
+{
+    delete[] m_pKeys;
+    delete[] m_pData;
+}
+
+bool CText::LoadKeys(s_native FileId, uint32 Size)
+{
+    delete[] m_pKeys;
+    m_NumKeys = Size / sizeof(CKeyEntry);
+    m_pKeys = new CKeyEntry[m_NumKeys];
+    int32 BytesToRead = m_NumKeys * (int32)sizeof(CKeyEntry);
+    return CFileMgr::Read(FileId, (char*)m_pKeys, BytesToRead) == BytesToRead;
+}
+
+bool CText::LoadData(s_native FileId, uint32 Size)
+{
+    delete[] m_pData;
+    m_pData = new char[Size + 1];
+    int32 BytesRead = CFileMgr::Read(FileId, m_pData, Size);
+    // a file that's cut keeps the texts it has
+    memset(m_pData + BytesRead, 0, Size + 1 - BytesRead);
+    return BytesRead > 0;
+}
+
+char* CText::Search(const char* pKey)
+{
+    uint32 HashKey = CKeyGen::GetUppercaseKey(pKey);
+    int32 Start = 0, End = m_NumKeys - 1;
+
+    while (Start <= End)
     {
-        if (*pU >= 127 || *pU == '/' || *pU == '*' || *pU == '?')
-            aStr[I] = ' ';
+        int32 Middle = (Start + End) / 2;
+        if (m_pKeys[Middle].TextHashKey == HashKey)
+            return m_pData + m_pKeys[Middle].Offset;
+        if (HashKey < m_pKeys[Middle].TextHashKey)
+            End = Middle - 1;
         else
-            aStr[I] = *pU;
-
-        pU++;
-        I++;
+            Start = Middle + 1;
     }
-
-    aStr[I] = 0;
-    return aStr;
+    return NULL;
 }
 
-void TextCopy(char* pOutStr, const char* pInStr)
+static const char* GetLanguageFile()
 {
-    while (*pInStr)
+    switch (FrontEndMenuManager.m_PrefsLanguage)
     {
-        *pOutStr = *pInStr;
-        pInStr++;
-        pOutStr++;
+        case LANGUAGE_FRENCH:
+            return "FRENCH.GXT";
+        case LANGUAGE_GERMAN:
+            return "GERMAN.GXT";
+        case LANGUAGE_ITALIAN:
+            return "ITALIAN.GXT";
+        case LANGUAGE_SPANISH:
+            return "SPANISH.GXT";
+        default:
+            return "AMERICAN.GXT";
     }
-
-    *pOutStr = 0;
-}
-
-bool CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard)
-{
-    char CharacterFromFile;
-    uint16 loop;
-    int32 SizeRead;
-
-    for (loop = 0; loop < sizeof(ChunkHeader); loop++)
-    {
-        if (!LoadFromMemoryCard)
-            SizeRead = CFileMgr::Read(FileId, &CharacterFromFile, 1);
-
-        if (SizeRead != 1)
-            return false;
-
-        ((char*)pHead)[loop] = CharacterFromFile;
-        (*pNumCharsRead)++;
-    }
-
-    return true;
 }
 
 void CText::Load()
 {
-    ChunkHeader Head;
-    char Filename[18];
-    bool bReadKeyChunk, bReadTextChunk;
-    uint16 IgnoreLoop;
-    uint32 NumOfCharactersRead;
-    char CharacterFromFile;
-    uint16 TempUInt16;
-
-    bReadKeyChunk = false;
-    bReadTextChunk = false;
-
     Unload();
 
     CFileMgr::SetDir("TEXT");
 
-    switch (FrontEndMenuManager.m_PrefsLanguage)
-    {
-        case LANGUAGE_ENGLISH:
-            StrPrintf(Filename, "AMERICAN.GXT");
-            break;
-        case LANGUAGE_FRENCH:
-            StrPrintf(Filename, "FRENCH.GXT");
-            break;
-        case LANGUAGE_GERMAN:
-            StrPrintf(Filename, "GERMAN.GXT");
-            break;
-        case LANGUAGE_ITALIAN:
-            StrPrintf(Filename, "ITALIAN.GXT");
-            break;
-        case LANGUAGE_SPANISH:
-            StrPrintf(Filename, "SPANISH.GXT");
-            break;
-    }
-
-    s_native FileId = CFileMgr::OpenFile(Filename, "rb");
+    const char* pFilename = GetLanguageFile();
+    s_native FileId = CFileMgr::OpenFile(pFilename, "rb");
     // an install without this language's file has english at least
     if (!FileId && FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH)
-        FileId = CFileMgr::OpenFile("AMERICAN.GXT", "rb");
-
-    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(uint16));
-    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(uint16));
-
-    NumOfCharactersRead = GXT_HEADER_SIZE;
-
-    while (!bReadKeyChunk || !bReadTextChunk)
     {
-        // a file that ends before its key and text chunks stops the load, the original read on forever
-        if (!ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false))
-            break;
+        pFilename = "AMERICAN.GXT";
+        FileId = CFileMgr::OpenFile(pFilename, "rb");
+    }
 
-        if (Head.Size != 0)
+    if (FileId)
+    {
+        ChunkHeader Head;
+        bool bKeysLoaded = false, bDataLoaded = false;
+
+        CFileMgr::Seek(FileId, GXT_HEADER_SIZE, SEEK_SET);
+
+        while (!bKeysLoaded || !bDataLoaded)
         {
-            // sa-mp: no mission text. the original read the TABL chunk's whole entries only, some edited files give it
-            // a size that isn't a multiple of them, and the main table follows the last whole entry
-            if (strncmp(Head.Type, "TABL", sizeof(Head.Type)) == 0)
-                Head.Size = Head.Size / GXT_TABL_ENTRY_SIZE * GXT_TABL_ENTRY_SIZE;
+            if (CFileMgr::Read(FileId, (char*)&Head, sizeof(Head)) != sizeof(Head))
+                break;
 
             if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
             {
-                KeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
-                bReadKeyChunk = true;
+                if (!LoadKeys(FileId, Head.Size))
+                    break;
+                bKeysLoaded = true;
             }
             else if (strncmp(Head.Type, "TDAT", sizeof(Head.Type)) == 0)
             {
-                Data.Load(Head.Size, FileId, &NumOfCharactersRead, false);
-                bReadTextChunk = true;
+                if (!LoadData(FileId, Head.Size))
+                    break;
+                bDataLoaded = true;
             }
             else
             {
-                for (IgnoreLoop = 0; IgnoreLoop < Head.Size; IgnoreLoop++)
-                {
-                    CFileMgr::Read(FileId, &CharacterFromFile, 1);
-                    NumOfCharactersRead++;
-                }
+                // sa-mp: no mission text. the original read the TABL chunk's whole entries only, some edited files give
+                // it a size that isn't a multiple of them, and the main table follows the last whole entry
+                if (strncmp(Head.Type, "TABL", sizeof(Head.Type)) == 0)
+                    Head.Size = Head.Size / GXT_TABL_ENTRY_SIZE * GXT_TABL_ENTRY_SIZE;
+                CFileMgr::Seek(FileId, Head.Size, SEEK_CUR);
             }
         }
+
+        if (!bKeysLoaded || !bDataLoaded)
+        {
+            // no texts at all, keys without their texts point nowhere
+            CFileMgr::LogError("text file is broken: TEXT\\%s", pFilename);
+            Unload();
+        }
+
+        CFileMgr::CloseFile(FileId);
     }
-
-    if (!bReadKeyChunk || !bReadTextChunk)
-    {
-        // no texts at all, keys without their texts point nowhere
-        if (FileId)
-            CFileMgr::LogError("text file is broken: TEXT\\%s", Filename);
-        KeyArray.Unload();
-        Data.Unload();
-    }
-
-    KeyArray.Update(Data.pBuffer);
-
-    CFileMgr::CloseFile(FileId);
-
-    StrCopy(LoadedCDErrorText, GxtCharToAscii(TheText.Get("CDERROR"), 0));
-    bTextIsLoaded = true;
 
     CFileMgr::SetDir("");
 }
 
 void CText::Unload()
 {
+    // the messages point into the texts
     CMessages::ClearAllMessagesDisplayedByGame(false);
 
-    KeyArray.Unload();
-    Data.Unload();
-
-    bTextIsLoaded = false;
+    delete[] m_pKeys;
+    m_pKeys = NULL;
+    m_NumKeys = 0;
+    delete[] m_pData;
+    m_pData = NULL;
 }
 
 char* CText::Get(const char* Ident)
 {
-    char* pReturnText;
-    bool Found = false;
-    char ErrorString[GXT_ERROR_STRING_LENGTH];
-
     // mod loader: its menu's ML_ texts, no gxt has them
     if (char* pModLoaderText = CModLoader::GetText(Ident))
         return pModLoaderText;
 
     if (Ident[0] == ' ' || Ident[0] == 0)
-    {
-        ErrorString[0] = '\0';
-        memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
-        return GxtErrorString;
-    }
+        return EmptyText();
 
     // cleo's texts: cleo_text's fxt and the scripts' own, its hook went ahead of the rest
     if (const char* pCleoText = CCustomScripts::GetText(Ident))
@@ -404,22 +239,7 @@ char* CText::Get(const char* Ident)
             return pMenuText;
     }
 
-    pReturnText = KeyArray.Search(Ident, &Found);
-
-    if (Found)
-        return pReturnText;
-
-    ErrorString[0] = '\0';
-    memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
-    return GxtErrorString;
+    if (char* pText = Search(Ident))
+        return pText;
+    return EmptyText();
 }
-
-CText::CText()
-{
-    LanguageCode = 'e';
-
-    for (int32 i = 0; i < GXT_ERROR_STRING_LENGTH; i++)
-        GxtErrorString[i] = 0;
-}
-
-CText::~CText() {}

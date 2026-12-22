@@ -32,8 +32,7 @@ enum
     NUM_BIG_MESSAGE_ROWS,
 };
 
-// the longest message CMessages builds (InsertNumberInString's and InsertStringInString's results, Display's string);
-// the Add functions test the text in a string twice as long
+// the longest message CMessages builds (InsertNumberInString's and InsertStringInString's results, Display's string)
 #define MAX_MESSAGE_LENGTH 400
 
 // the most lines CutString cuts a string into
@@ -81,3 +80,6 @@ public:
     static void ClearThisBigPrintNow(uint32 Row);
     static void ClearAllMessagesDisplayedByGame(bool bIgnoreMissionTitle);
 };
+
+// sa-mp's CGame::DisplayGameText: clears the messages, then shows the text in style row 0-6
+void DisplayGameText(const char* szText, int iTime, int iStyle);

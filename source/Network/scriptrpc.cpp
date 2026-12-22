@@ -1396,20 +1396,17 @@ static void ScrPlayerSpectateVehicle(RPCParameters* rpcParams)
 static void ScrDisplayGameText(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
-    static char szMessages[7][512];
+    char szMessage[201];
     int iStyle, iTime, iLength;
     bsData.Read(iStyle);
     bsData.Read(iTime);
     bsData.Read(iLength);
     if (iLength <= 0 || iLength > 200 || iStyle < 0 || iStyle > 6)
         return;
-    // AddBigMessage keeps the pointer, so one buffer per style row
-    char* szMessage = szMessages[iStyle];
     bsData.Read(szMessage, iLength);
     szMessage[iLength] = 0;
     // 0.3.7 only has the game's 7 styles and hands the text over as is; it clears prints first (COMMAND_CLEAR_PRINTS)
-    CMessages::ClearMessages(false);
-    CMessages::AddBigMessage(szMessage, iTime, (uint16)iStyle);
+    DisplayGameText(szMessage, iTime, iStyle);
 }
 
 static void ScrInitMenu(RPCParameters* rpcParams)

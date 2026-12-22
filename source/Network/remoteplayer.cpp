@@ -21,7 +21,7 @@
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
-#include "../Text/GameText.h"
+#include "../Text/messages.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Planes.h"
