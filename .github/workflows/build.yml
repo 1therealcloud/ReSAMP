@@ -10,9 +10,8 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-# every configuration, renderer and architecture on every system, 48 in all. the ones with symbols have windows' pdb,
-# linux's split .debug and macos' .dSYM next to the binary. gl runs on sse4.2 cpus, vulkan wants avx2 (32-bit gl sse2;
-# linux x86 sse2; macos as clang picks for its macs)
+# every configuration and renderer on every system, 24 in all. the ones with symbols have windows' pdb, linux's split
+# .debug and macos' .dSYM next to the binary. gl runs on sse4.2 cpus, vulkan wants avx2 (macos as clang picks)
 jobs:
   windows:
     name: Windows ${{ matrix.renderer }} ${{ matrix.arch }} ${{ matrix.config }}
@@ -22,12 +21,10 @@ jobs:
       matrix:
         config: [Debug, Release, RelWithDebInfo, MinSizeRel]
         renderer: [GL3, VULKAN]
-        arch: [x64, x86]
+        arch: [x64]
     env:
       SCCACHE_GHA_ENABLED: "true"
       OUT: build/binaries/${{ matrix.arch }}${{ matrix.renderer == 'VULKAN' && '-vulkan' || '' }}/${{ matrix.config }}
-      # moonloader is x64 only
-      TARGETS: gta_sa ${{ matrix.arch == 'x64' && 'moonloader' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,7 +37,7 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
-          arch: ${{ matrix.arch == 'x64' && 'x64' || 'amd64_x86' }}
+          arch: x64
 
       - uses: mozilla-actions/sccache-action@v0.0.9
 
@@ -49,10 +46,7 @@ jobs:
       - name: configure
         shell: bash
         run: |
-          simd=/arch:AVX2
-          if [ ${{ matrix.renderer }} = GL3 ]; then
-            simd=/arch:${{ matrix.arch == 'x64' && 'SSE4.2' || 'SSE2' }}
-          fi
+          simd=/arch:${{ matrix.renderer == 'VULKAN' && 'AVX2' || 'SSE4.2' }}
           speed="/O2 /Ob3 /Oi /Ot /Gy /Gw /GS- /GL $simd /DNDEBUG"
           link="/LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO"
           format=
@@ -82,14 +76,14 @@ jobs:
 
       - name: build
         shell: bash
-        run: cmake --build build/ci --target $TARGETS
+        run: cmake --build build/ci --target gta_sa moonloader
 
       - uses: gcarreno/setup-lazarus@v3
         with:
           lazarus-version: stable
           with-cache: true
 
-      # samp.exe, the server browser: 64-bit in every build, it starts a 32-bit game as well
+      # samp.exe, the server browser
       - name: launcher
         shell: bash
         run: |
@@ -98,7 +92,6 @@ jobs:
 
       # moonloader's lua libraries, it looks for them next to the game
       - name: moonloader folder
-        if: matrix.arch == 'x64'
         shell: bash
         run: cp -r resource/moonloader $OUT/
 
@@ -117,11 +110,10 @@ jobs:
       matrix:
         config: [Debug, Release, RelWithDebInfo, MinSizeRel]
         renderer: [GL3, VULKAN]
-        arch: [x64, x86]
+        arch: [x64]
     env:
       CONFIG: ${{ matrix.config }}
       RENDERER: ${{ matrix.renderer }}
-      ARCH: ${{ matrix.arch }}
       OUT: build/binaries/${{ matrix.arch }}${{ matrix.renderer == 'VULKAN' && '-vulkan' || '' }}/${{ matrix.config }}
     steps:
       - uses: actions/checkout@v4
@@ -139,21 +131,10 @@ jobs:
           max-size: 150M
 
       - name: build
-        if: matrix.arch == 'x64'
         run: bash .github/build-linux.sh
-
-      # ubuntu has no 32-bit packages for most of it, debian does. the container's root owns what it makes
-      - name: build in a 32-bit container
-        if: matrix.arch == 'x86'
-        run: |
-          docker run --rm -v "$PWD:/src" -w /src -e CONFIG -e RENDERER -e ARCH -e OUT \
-            -e CCACHE_DIR=/src/.ccache -e CCACHE_MAXSIZE=150M \
-            i386/debian:trixie bash .github/build-linux.sh
-          sudo chown -R "$(id -u):$(id -g)" .
 
       # moonloader's lua libraries, it looks for them next to the game
       - name: moonloader folder
-        if: matrix.arch == 'x64'
         run: cp -r resource/moonloader $OUT/
 
       - uses: actions/upload-artifact@v4
@@ -163,7 +144,7 @@ jobs:
             ${{ env.OUT }}/**
             !${{ env.OUT }}/luajit_*
 
-  # arm64 and x64, there are no 32-bit macs any more. no moonloader (its luajit is x64 windows and linux only) and no
+  # apple silicon only. no moonloader (its luajit is x64 windows and linux only) and no
   # launcher there
   macos:
     name: macOS ${{ matrix.renderer }} ${{ matrix.arch }} ${{ matrix.config }}
@@ -173,7 +154,7 @@ jobs:
       matrix:
         config: [Debug, Release, RelWithDebInfo, MinSizeRel]
         renderer: [GL3, VULKAN]
-        arch: [arm64, x64]
+        arch: [arm64]
     env:
       OUT: build/binaries/${{ matrix.arch }}${{ matrix.renderer == 'VULKAN' && '-vulkan' || '' }}/${{ matrix.config }}
       MOLTENVK: v1.4.2
@@ -208,7 +189,7 @@ jobs:
           cmake -S . -B build/ci -G Ninja \
             -DCMAKE_BUILD_TYPE=${{ matrix.config }} \
             -DGTA_RENDERER=${{ matrix.renderer }} \
-            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch == 'x64' && 'x86_64' || 'arm64' }} \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_MAKE_PROGRAM=$(which ninja) \
             "-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local" \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \

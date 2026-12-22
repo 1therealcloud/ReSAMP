@@ -3,7 +3,7 @@
 ![](docs/images/samp.svg)
 
 ReSAMP is a project that builds GTA San Andreas from source with the SA-MP 0.3.7-R5 client built directly into the engine: no hooks, no address patches, no loaders.\
-It ships as a single native executable for Windows (x64, x86), Linux (x64, x86) and macOS (arm64, x64), rendering through librw on Vulkan 1.3 or OpenGL 3.3
+It ships as a single native executable for Windows (x64, x86), Linux (x64) and macOS (arm64), rendering through librw on Vulkan 1.3 or OpenGL 3.3
 
 The single-player game was cut out, and sa-mp's client was ported into
 the engine in its place.
@@ -74,8 +74,8 @@ command line; `-DGTA_TRACY=ON` builds with the Tracy profiler.
 On macOS (12 or newer) Xcode's command line tools, CMake and Ninja are enough. The Vulkan build needs `libMoltenVK.dylib` (from
 [MoltenVK's releases](https://github.com/KhronosGroup/MoltenVK/releases)) next to the executable, or an installed Vulkan SDK.
 
-CI builds every configuration (Debug, Release, RelWithDebInfo, MinSizeRel) with both renderers for Windows and Linux (x64, x86) and
-macOS (arm64, x64), and publishes them as a nightly release from `master`. MoonLoader is in the x64 Windows and Linux builds only.
+CI builds every configuration (Debug, Release, RelWithDebInfo, MinSizeRel) with both renderers for Windows and Linux (x64) and macOS
+(arm64), and publishes them as a nightly release from `master`.
 
 ## Running
 
