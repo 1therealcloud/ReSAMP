@@ -22,8 +22,6 @@ static constexpr int32 DATA_CACHE_VERSION = 1;
 // std.data's limit, a readme past it isn't read
 static constexpr uint64 MAX_README_SIZE = 60000;
 
-namespace
-{
 // a mod's file, in the mods' load order
 struct SModInput
 {
@@ -64,7 +62,6 @@ struct SScan
     std::vector<size_t> ipls;
     std::vector<size_t> readmes;
 };
-} // namespace
 
 // the files to read, by normalised game path
 static std::unordered_map<std::string, std::string> s_paths;

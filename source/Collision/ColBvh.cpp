@@ -14,8 +14,6 @@
 #define COL_BVH_MIN_TRIANGLES 16
 #define COL_BVH_LEAF_TRIANGLES 4
 
-namespace
-{
 struct BuildTriangle
 {
     CVector min;
@@ -34,7 +32,7 @@ struct BuildNode
     uint32 count;
 };
 
-void Grow(CVector& min, CVector& max, const CVector& boxMin, const CVector& boxMax)
+static void Grow(CVector& min, CVector& max, const CVector& boxMin, const CVector& boxMax)
 {
     min.x = std::min(min.x, boxMin.x);
     min.y = std::min(min.y, boxMin.y);
@@ -44,7 +42,7 @@ void Grow(CVector& min, CVector& max, const CVector& boxMin, const CVector& boxM
     max.z = std::max(max.z, boxMax.z);
 }
 
-void BuildRange(std::vector<BuildNode>& nodes, std::vector<BuildTriangle>& tris, uint32 first, uint32 count)
+static void BuildRange(std::vector<BuildNode>& nodes, std::vector<BuildTriangle>& tris, uint32 first, uint32 count)
 {
     uint32 nodeIndex = (uint32)nodes.size();
     nodes.push_back(BuildNode());
@@ -78,7 +76,6 @@ void BuildRange(std::vector<BuildNode>& nodes, std::vector<BuildTriangle>& tris,
     nodes[nodeIndex].count = 0;
     BuildRange(nodes, tris, first + half, count - half);
 }
-} // namespace
 
 CColTriangleBvh* CColTriangleBvh::Build(CCollisionData* pColData)
 {

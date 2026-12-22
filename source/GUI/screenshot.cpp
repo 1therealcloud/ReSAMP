@@ -20,8 +20,6 @@
 
 #define MAX_SCREENSHOTS 1000
 
-namespace
-{
 struct Screenshot
 {
     std::string path;
@@ -48,15 +46,14 @@ struct ScreenshotWriter
     }
 };
 
-bool s_bRequested;
+static bool s_bRequested;
 // names below it are taken or being written
-int s_nFirstFree;
-std::mutex s_mutex;
-std::deque<Screenshot> s_pending;
-std::vector<SavedScreenshot> s_saved;
-bool s_bWriting;
-ScreenshotWriter s_writer;
-} // namespace
+static int s_nFirstFree;
+static std::mutex s_mutex;
+static std::deque<Screenshot> s_pending;
+static std::vector<SavedScreenshot> s_saved;
+static bool s_bWriting;
+static ScreenshotWriter s_writer;
 
 void ClientRequestScreenshot()
 {

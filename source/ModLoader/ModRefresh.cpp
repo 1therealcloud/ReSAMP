@@ -40,8 +40,6 @@
 // a burst of changes is taken once nothing came for this long, in ms, as the original waits 1000 ms after the last one
 static constexpr uint64 WATCH_QUIET_TIME = 1000;
 
-namespace
-{
 struct CWatchStamp
 {
     uint64_t size;
@@ -64,7 +62,6 @@ enum eWatchPath
     WATCH_PATH_MOD,
     WATCH_PATH_CONFIG,
 };
-} // namespace
 
 static std::thread s_watcher;
 static DirectoryWatcher* s_pWatcher;

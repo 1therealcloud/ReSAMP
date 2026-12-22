@@ -672,8 +672,6 @@ static void AddTxdUsers(std::set<int32>& refresh)
     }
 }
 
-namespace
-{
 struct CRefreshPed
 {
     CPed* pPed;
@@ -688,7 +686,6 @@ struct CRefreshVehicle
     CVehicle* pVehicle;
     CVehicle::CModRefresh saved;
 };
-} // namespace
 
 static void ReloadResources(const std::set<int32>& changed)
 {

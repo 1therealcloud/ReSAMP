@@ -23,8 +23,6 @@
 #endif
 #endif
 
-namespace
-{
 using Days = std::chrono::duration<int32, std::ratio<86400>>;
 
 // the first build's day, the number counts the days since
@@ -33,7 +31,6 @@ const int32 FIRST_BUILD_MONTH = 5;
 const int32 FIRST_BUILD_DAY = 9;
 
 const char* const aMonthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-} // namespace
 
 // the days since the first build's, noon keeps a daylight saving shift off the day
 static int32 GetBuildNumber()
