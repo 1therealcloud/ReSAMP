@@ -52,7 +52,7 @@ void CDirectory::ReadDirFile(const char* pFilename)
     fid = CFileMgr::OpenFile(pFilename, "rb");
 
     char tag[5] = "";
-    int32 numEntries;
+    int32 numEntries = 0;
     CFileMgr::Read(fid, tag, 4);
     CFileMgr::Read(fid, (char*)&numEntries, sizeof(numEntries));
     while (numEntries--)

@@ -94,22 +94,29 @@ s_native CFileMgr::OpenFileForWriting(const char* pFilename)
 
 int32 CFileMgr::Read(s_native id, char* pData, int32 size)
 {
+    // a file that didn't open is an empty one, the crt's calls crash on it
+    if (!id)
+        return 0;
     return (int32)fread(pData, 1, size, (FILE*)id);
 }
 
 int32 CFileMgr::Write(s_native id, char* pData, int32 size)
 {
+    if (!id)
+        return 0;
     return (int32)fwrite(pData, 1, size, (FILE*)id);
 }
 
 bool CFileMgr::Seek(s_native id, int32 offset, int32 origin)
 {
+    if (!id)
+        return true;
     return fseek((FILE*)id, offset, origin);
 }
 
 bool CFileMgr::ReadLine(s_native id, char* pLine, int32 maxLen)
 {
-    if (!fgets(pLine, maxLen, (FILE*)id))
+    if (!id || !fgets(pLine, maxLen, (FILE*)id))
         return false;
     // crlf ends as lf, as windows' text mode reads it; elsewhere the data's crlf lines kept a cr that
     // made blank lines count as lines
@@ -126,11 +133,15 @@ bool CFileMgr::ReadLine(s_native id, char* pLine, int32 maxLen)
 
 int32 CFileMgr::CloseFile(s_native id)
 {
+    if (!id)
+        return EOF;
     return fclose((FILE*)id);
 }
 
 int32 CFileMgr::GetTotalSize(s_native id)
 {
+    if (!id)
+        return 0;
     int32 pos = rw::engine->filefuncs.rwftell((void*)id);
     rw::engine->filefuncs.rwfseek((void*)id, 0, SEEK_END);
     int32 size = rw::engine->filefuncs.rwftell((void*)id);

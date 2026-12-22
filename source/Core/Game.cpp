@@ -494,7 +494,7 @@ void ValidateVersion()
     s_native id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
     int32 i = 0;
 
-    if (id != -1)
+    if (id)
     {
         CFileMgr::Seek(id, 100, 0);
 
