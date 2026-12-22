@@ -34,7 +34,6 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/script.h"
-#include "../Text/localisation.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
@@ -100,7 +99,6 @@ CMenuManager::CMenuManager()
     m_fieldec = NULL;
     pControlEdit = NULL;
     m_field1ae8 = false;
-    OS_Language = LANG_ENGLISH;
     m_PrefsLastUserTrackID = 0;
     m_ControlMethod = 0;
     CCamera::m_bUseMouse3rdPerson = true;
@@ -122,7 +120,6 @@ CMenuManager::CMenuManager()
     m_PrefsLanguage = LANGUAGE_ENGLISH;
     m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
     m_previousLanguage = LANGUAGE_ENGLISH;
-    m_SystemLanguage = LANGUAGE_ENGLISH;
     m_DisplayControllerOnFoot = false;
     m_field32 = false;
     m_field33 = false;
@@ -338,29 +335,6 @@ void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
         TheText.Load();
         CTimer::Update();
 
-        if (m_SystemLanguage != LANGUAGE_FRENCH && m_SystemLanguage != LANGUAGE_GERMAN)
-        {
-            switch (m_PrefsLanguage)
-            {
-                case LANGUAGE_ENGLISH:
-                    CLocalisation::SetNormalGame();
-                    break;
-                case LANGUAGE_FRENCH:
-                    CLocalisation::SetFrenchGame();
-                    break;
-                case LANGUAGE_GERMAN:
-                    CLocalisation::SetNormalGame();
-                    break;
-                case LANGUAGE_ITALIAN:
-                    CLocalisation::SetNormalGame();
-                    break;
-                case LANGUAGE_SPANISH:
-                    CLocalisation::SetNormalGame();
-                    break;
-            }
-        }
-        if (m_SystemLanguage == LANGUAGE_FRENCH)
-            CLocalisation::SetFrenchGame();
         if (ReInitControls)
             ControlsManager.ReinitControls();
     }

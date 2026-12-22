@@ -31,7 +31,6 @@
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/handy.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../Weapons/WeaponInfo.h"

@@ -198,7 +198,6 @@ inline int PtInRect(const RECT* rect, POINT point)
 #define LANG_SPANISH 0x0a
 #define LANG_FRENCH 0x0c
 #define LANG_ITALIAN 0x10
-#define SUBLANG_ENGLISH_AUS 0x03
 #define LANG_CHINESE 0x04
 #define LANG_JAPANESE 0x11
 #define LANG_KOREAN 0x12

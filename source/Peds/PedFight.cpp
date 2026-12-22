@@ -2,7 +2,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
 #include "../Task/TaskAttack.h"
-#include "../Text/localisation.h"
 #include "Ped.h"
 
 #include <stdio.h>
@@ -81,11 +80,8 @@ void CPed::RemoveBodyPart(int32 index, int8 dirn)
         return;
     }
 
-    if (CLocalisation::ShootLimbs())
-    {
-        m_nPedFlags.bRemoveHead = true;
-        m_nLimbRemoveIndex = index;
-    }
+    m_nPedFlags.bRemoveHead = true;
+    m_nLimbRemoveIndex = index;
 }
 
 void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
@@ -185,13 +181,11 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
             m_vecMoveSpeed.z = 0.0f;
             if (dirOffset == 1 || dirOffset == 3)
                 dirOffset = 2;
-            if (CLocalisation::KnockDownPeds())
-                pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
+            pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
         }
         else if (DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetMatrix().GetForward()) < 0.0f)
         {
-            if (CLocalisation::KnockDownPeds())
-                pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
+            pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
         }
         else
         {
@@ -211,8 +205,7 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
                         dirOffset = 2;
                 }
 
-                if (CLocalisation::KnockDownPeds())
-                    pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
+                pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
             }
             else if ((nForceUD == 0 || (fPedRelativeHeight > 0.1f && nForceUD > 1)) && !(pVehicle->pHandling->mFlags & 8))
             {
@@ -269,8 +262,7 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
                 }
 
                 vecDelta = GetPosition() - pVehicle->GetPosition();
-                if (CLocalisation::KnockDownPeds())
-                    pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_BOUNCE, 0.0f);
+                pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_BOUNCE, 0.0f);
             }
             else
             {
@@ -280,8 +272,7 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
                 m_vecMoveSpeed.z = 0.0f;
                 if (dirOffset == 1 || dirOffset == 3)
                     dirOffset = 2;
-                if (CLocalisation::KnockDownPeds())
-                    pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
+                pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
             }
         }
 
@@ -403,8 +394,7 @@ void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
             m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * 0.75f;
         m_vecMoveSpeed.z = 0.0f;
 
-        if (CLocalisation::KnockDownPeds())
-            pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_KNOCK_DOWN, 0.0f);
+        pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_KNOCK_DOWN, 0.0f);
 
         Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, false, false, false);
         bApplyForceToVehicle = true;

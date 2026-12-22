@@ -19,7 +19,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/player.h"
 #include "../Renderer/glass.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
@@ -130,28 +129,25 @@ void CBulletInfo::Update()
                     vecEndCoord = colPoint.GetPosition();
                 }
 
-                if (CLocalisation::Blood())
+                g_fx.AddBlood(colPoint.GetPosition(), colPoint.GetNormal(), 8, pHitPed->m_lightingFromCollision);
+
+                if (pHitPed->GetPedState() == PED_DEAD)
                 {
-                    g_fx.AddBlood(colPoint.GetPosition(), colPoint.GetNormal(), 8, pHitPed->m_lightingFromCollision);
+                    CAnimBlendAssociation* pNewAnim;
+                    if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pHitPed->m_pRwObject, ABA_FLAG_USER4))
+                        pNewAnim = CAnimManager::BlendAnimation((rw::Clump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+                    else
+                        pNewAnim = CAnimManager::BlendAnimation((rw::Clump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 8.0f);
 
-                    if (pHitPed->GetPedState() == PED_DEAD)
+                    if (pNewAnim)
                     {
-                        CAnimBlendAssociation* pNewAnim;
-                        if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pHitPed->m_pRwObject, ABA_FLAG_USER4))
-                            pNewAnim = CAnimManager::BlendAnimation((rw::Clump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
-                        else
-                            pNewAnim = CAnimManager::BlendAnimation((rw::Clump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 8.0f);
-
-                        if (pNewAnim)
-                        {
-                            pNewAnim->SetCurrentTime(0.0f);
-                            pNewAnim->SetFlag(ABA_FLAG_ISPLAYING);
-                            pNewAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
-                        }
+                        pNewAnim->SetCurrentTime(0.0f);
+                        pNewAnim->SetFlag(ABA_FLAG_ISPLAYING);
+                        pNewAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
                     }
-
-                    vecEndCoord = colPoint.GetPosition();
                 }
+
+                vecEndCoord = colPoint.GetPosition();
             }
             else if (pHitEntity->GetIsTypeVehicle())
             {

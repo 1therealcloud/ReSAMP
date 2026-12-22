@@ -47,7 +47,6 @@
 #include "../RwStuff/handy.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskTypes.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
@@ -926,7 +925,7 @@ bool CWeapon::GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType W
     CPedDamageResponseCalculator damageResponseCalculator(pEntity, (float)WeaponDamage, WeaponType, PieceType, false);
     CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WeaponType, PieceType, dir, false, pHitPed->m_nPedFlags.bInVehicle);
 
-    if (pHitPed->m_nHealth <= 0.0f && CLocalisation::Blood() && CLocalisation::KickingWhenDown() && pHitPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
+    if (pHitPed->m_nHealth <= 0.0f && pHitPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
         pHitPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_DEAD)
     {
         CAnimBlendAssociation* pNewAnim;
@@ -1090,7 +1089,7 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
                 damageEventAccepted = GenerateDamageEvent(pHitPed, pEntity, m_eWeaponType, DamageDone, (ePedPieceTypes)pColPoint->GetPieceTypeB(), dir);
             }
 
-            if (CLocalisation::Blood() && damageEventAccepted)
+            if (damageEventAccepted)
             {
                 uint8 magBlood = 8;
                 if (nIncrementalHit)

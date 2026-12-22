@@ -11,7 +11,6 @@
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/weather.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Vehicle.h"
 #include "fxManager.h"
 #include "fxSystem.h"
@@ -117,11 +116,6 @@ void Fx_c::ExitStaticSystems()
 
 void Fx_c::AddBlood(CVector& pos, CVector& dir, int32 num, float lightMult)
 {
-    if (!CLocalisation::Blood())
-    {
-        return;
-    }
-
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
     {

@@ -63,7 +63,6 @@
 #include "../Task/TaskPlayer.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
@@ -1420,7 +1419,7 @@ void CPed::ProcessControl()
     m_nPedFlags.bDuckRightArmBlocked = false;
     m_nPedFlags.bMidriffBlockedForJump = false;
 
-    if ((m_nPedFlags.bPedIsBleeding || BleedingFrames) && CLocalisation::Blood() && !m_nPedFlags.bInVehicle)
+    if ((m_nPedFlags.bPedIsBleeding || BleedingFrames) && !m_nPedFlags.bInVehicle)
     {
         if (BleedingFrames)
             BleedingFrames--;
@@ -1899,7 +1898,7 @@ void CPed::DoFootLanded(bool left, bool doWobble)
         vec.z -= 0.1f;
         vec += 0.2f * vecFwd;
 
-        if (m_nPedFlags.bDoBloodyFootprints && CLocalisation::Blood())
+        if (m_nPedFlags.bDoBloodyFootprints)
         {
             CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vec, vecFwd.x * 0.26f, vecFwd.y * 0.26f, vecRgt.x * 0.14f, vecRgt.y * 0.14f, 255, 200, 0, 0, 4.0f, 3000,
                                          1.0f);

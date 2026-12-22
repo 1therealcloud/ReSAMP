@@ -35,7 +35,6 @@
 #include "../Renderer/font.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskTypes.h"
-#include "../Text/localisation.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
@@ -581,8 +580,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
                 {
                     if (!((pObject->GetModelIndex() == MI_PICKUP_BODYARMOUR && pPlayerPed->m_nArmour > CWorld::Players[PlayerNum].MaxArmour - 0.2f) ||
                           (pObject->GetModelIndex() == MI_PICKUP_HEALTH && pPlayerPed->m_nHealth > CWorld::Players[PlayerNum].MaxHealth - 0.2f) ||
-                          pObject->GetModelIndex() == MI_PICKUP_BRIBE || (pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY && !CLocalisation::KillFrenzy()) ||
-                          (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
+                          pObject->GetModelIndex() == MI_PICKUP_BRIBE || (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
                           (Type == PICKUP_ASSET_REVENUE && CurrentValue < 10.0f)))
                     {
                         if (pObject->GetModelIndex() != MI_PICKUP_PROPERTY && pObject->GetModelIndex() != MI_PICKUP_PROPERTY_FORSALE && Type != PICKUP_2P)
@@ -808,20 +806,6 @@ void CPickup::GetRidOfObjects()
 
 bool CPickup::PickUpShouldBeInvisible()
 {
-    if (MI == MI_PICKUP_KILLFRENZY)
-    {
-        if (!CLocalisation::KillFrenzy())
-            return true;
-    }
-
-    if (MI == MI_PICKUP_2P_KILLFRENZY && CLocalisation::GermanGame())
-    {
-        if ((GetCoors() - CVector(1479.0f, -1658.0f, 0.0f)).Magnitude2D() < 10.0f)
-            return true;
-        if ((GetCoors() - CVector(2511.0f, 1208.0f, 0.0f)).Magnitude2D() < 10.0f)
-            return true;
-    }
-
     if (TheCamera.m_WideScreenOn && Type != PICKUP_ASSET_REVENUE && MI != MODEL_FIRE_EX)
         return true;
 

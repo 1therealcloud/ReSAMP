@@ -34,7 +34,6 @@
 #include "../Task/TaskCollisionResponse.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskTypes.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
@@ -354,7 +353,7 @@ bool CPedDamageResponseCalculator::ComputeWillForceDeath(CPed* pVictim, CPedDama
         case WEAPONTYPE_ROCKETLAUNCHER_HS:
         case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
         case WEAPONTYPE_EXPLOSION:
-            if (CLocalisation::KillPeds() && !pVictim->IsPlayer() && !pVictim->m_nPedFlags.bInVehicle && m_fRawDamage + 1.0f > pVictim->m_nHealth)
+            if (!pVictim->IsPlayer() && !pVictim->m_nPedFlags.bInVehicle && m_fRawDamage + 1.0f > pVictim->m_nHealth)
                 bWillForceDeath = true;
             break;
         default:

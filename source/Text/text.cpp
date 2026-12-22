@@ -300,6 +300,9 @@ void CText::Load()
     }
 
     s_native FileId = CFileMgr::OpenFile(Filename, "rb");
+    // an install without this language's file has english at least
+    if (!FileId && FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH)
+        FileId = CFileMgr::OpenFile("AMERICAN.GXT", "rb");
 
     CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(uint16));
     CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(uint16));

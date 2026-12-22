@@ -303,11 +303,8 @@ static uint16_t LocaleLanguageId()
     {
         if (SDL_strncasecmp(locale, languages[i].code, 2) == 0 && !SDL_isalpha((unsigned char)locale[2]))
         {
-            // SUBLANG_DEFAULT, but australia's english (SUBLANG_ENGLISH_AUS), which the game tests
-            uint16_t sub = 0x01;
-            if (languages[i].primary == 0x09 && SDL_strncasecmp(locale + 2, "_AU", 3) == 0)
-                sub = 0x03;
-            return (uint16_t)(languages[i].primary | sub << 10);
+            // SUBLANG_DEFAULT
+            return (uint16_t)(languages[i].primary | 0x01 << 10);
         }
     }
     return 0x0409;

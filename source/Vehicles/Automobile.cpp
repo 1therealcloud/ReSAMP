@@ -53,7 +53,6 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
-#include "../Text/localisation.h"
 #include "../Weapons/explosion.h"
 #include "Bike.h"
 #include "Floater.h"
@@ -3491,9 +3490,6 @@ void CAutomobile::ProcessHarvester()
                 break;
         }
 
-        if (!CLocalisation::ShootLimbs())
-            MI = -1;
-
         if (MI >= 0)
         {
             CObject* pObj = new CObject(MI, true);
@@ -3512,15 +3508,12 @@ void CAutomobile::ProcessHarvester()
         }
         m_HarvesterTimer--;
 
-        if (CLocalisation::Blood())
+        if ((m_HarvesterTimer % 3) == 0)
         {
-            if ((m_HarvesterTimer % 3) == 0)
-            {
-                FxPrtMult_c fxMults;
-                fxMults.SetUp(0.15f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+            FxPrtMult_c fxMults;
+            fxMults.SetUp(0.15f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
 
-                g_fx.m_fxSysSmoke2->AddParticle(&ObjectCoors, &ObjectSpeed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-            }
+            g_fx.m_fxSysSmoke2->AddParticle(&ObjectCoors, &ObjectSpeed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 }
@@ -5567,11 +5560,8 @@ void CPed::MakeTyresMuddySectorList(CPtrList& list)
                                                   (WheelOffsetXFormed.y - GetPosition().y) * (WheelOffsetXFormed.y - GetPosition().y);
                                         if (DistSqr < 1.0f)
                                         {
-                                            if (CLocalisation::Blood())
-                                            {
-                                                pCar->bWheelBloody[i] = true;
-                                                pCar->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_DRIVE_OVER, 0.0f);
-                                            }
+                                            pCar->bWheelBloody[i] = true;
+                                            pCar->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_DRIVE_OVER, 0.0f);
 
                                             if (pCar->m_fMass > 500.0f)
                                             {
@@ -5614,11 +5604,8 @@ void CPed::MakeTyresMuddySectorList(CPtrList& list)
                                                   (WheelOffsetXFormed.y - GetPosition().y) * (WheelOffsetXFormed.y - GetPosition().y);
                                         if (DistSqr < 1.0f)
                                         {
-                                            if (CLocalisation::Blood())
-                                            {
-                                                pBike->bWheelBloody[i] = true;
-                                                pBike->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_DRIVE_OVER, 0.0f);
-                                            }
+                                            pBike->bWheelBloody[i] = true;
+                                            pBike->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_DRIVE_OVER, 0.0f);
 
                                             if (pBike->m_fMass > 100.0f)
                                             {

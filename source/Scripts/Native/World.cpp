@@ -13,6 +13,7 @@
 #include "../../Core/Timer.h"
 #include "../../Core/World.h"
 #include "../../Effects/fxManager.h"
+#include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Hud.h"
 #include "../../Maths/Maths.h"
 #include "../../Maths/Rect.h"
@@ -28,7 +29,6 @@
 #include "../../Renderer/weather.h"
 #include "../../Renderer/zonecull.h"
 #include "../../Task/TaskPlayer.h"
-#include "../../Text/localisation.h"
 #include "../../Text/messages.h"
 #include "../../Text/text.h"
 #include "../../Vehicles/Heli.h"
@@ -661,7 +661,7 @@ static void ProcessWheelieStats(CPlayerInfo* pPlayer)
         int32 dist = (int32)twoWheelsDist;
         int32 bonus = (twoWheelsTime + dist) / 2;
         pPlayer->Score += bonus;
-        if (!CLocalisation::Metric())
+        if (!FrontEndMenuManager.IsMetric())
             s_hjTwoWheelFeet = (int32)(twoWheelsDist / 0.3f);
         PrintWithNumbers("WHEEL02", 3000, 1, bonus, s_hjTwoWheelFeet, twoWheelsTime);
     }
@@ -673,7 +673,7 @@ static void ProcessWheelieStats(CPlayerInfo* pPlayer)
         int32 frac = (int32)((wheelieDist - (float)dist) * 100.0f);
         int32 bonus = dist * 2 / 5 / 2;
         pPlayer->Score += bonus;
-        if (CLocalisation::Metric())
+        if (FrontEndMenuManager.IsMetric())
             PrintWithNumbers("WHEEL06", 3000, 1, bonus, dist, frac, wheelieTime);
         else
             PrintWithNumbers("WHEEL07", 3000, 1, bonus, (int32)(wheelieDist / 0.3f), wheelieTime);
@@ -686,7 +686,7 @@ static void ProcessWheelieStats(CPlayerInfo* pPlayer)
         int32 frac = (int32)((stoppieDist - (float)dist) * 100.0f);
         int32 bonus = dist / 2;
         pPlayer->Score += bonus;
-        if (CLocalisation::Metric())
+        if (FrontEndMenuManager.IsMetric())
             PrintWithNumbers("WHEEL11", 3000, 1, bonus, dist, frac, stoppieTime);
         else
             PrintWithNumbers("WHEEL12", 3000, 1, bonus, (int32)(stoppieDist / 0.3f), stoppieTime);
@@ -750,7 +750,7 @@ static void HJFinish(CPlayerInfo* pPlayer, CVehicle* pVehicle)
         PrintWithNumbers(s_labels[stunts - 1], 2000, 1, bonus);
     }
 
-    if (CLocalisation::Metric())
+    if (FrontEndMenuManager.IsMetric())
         PrintWithNumbers("HJSTAT", 5000, 5, distance, distanceFrac, height, heightFrac, s_hjFlips, s_hjSpins);
     else
         PrintWithNumbers("HJSTATF", 5000, 5, (int32)(distance / 0.3f), (int32)(height / 0.3f), s_hjFlips, s_hjSpins);

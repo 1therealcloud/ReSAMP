@@ -88,7 +88,6 @@
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskJumpFall.h"
-#include "../Text/localisation.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
@@ -139,7 +138,6 @@ rw::Matrix* CGame::m_pWorkingMatrix2 = NULL;
 
 bool CGame::InitialiseOnceBeforeRW()
 {
-    CLocalisation::Initialise();
     CFileMgr::Initialise();
     CdStreamInit(GAME_NUM_CD_STREAM_CHANNELS);
     CPad::Initialise();

@@ -19,7 +19,6 @@
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Wanted.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
 #include "TaskAnims.h"
@@ -422,8 +421,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* pPed)
             pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * KILL_PED_WITH_CAR_RUN_OVER_SPEED_FRACTION;
             pPed->m_vecMoveSpeed.z = 0.0f;
             eHitType = WEAPONTYPE_RUNOVERBYCAR;
-            if (CLocalisation::KnockDownPeds())
-                m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
+            m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
             if (iPedHitSide == 1 || iPedHitSide == 3)
                 iPedHitSide = 0;
         }
@@ -490,8 +488,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* pPed)
         pPed->m_vecMoveSpeed.z = 0.0f;
         if (iPedHitSide == 1 || iPedHitSide == 3)
             iPedHitSide = 0;
-        if (CLocalisation::KnockDownPeds())
-            m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
+        m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
     }
 
     CPedDamageResponseCalculator damageResponseCalculator(m_pVehicle, ms_fDamage, eHitType, PED_SPHERE_HEAD, false);

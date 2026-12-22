@@ -5,7 +5,6 @@
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
-#include "../Text/localisation.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
@@ -648,7 +647,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(uint16 Event, CVector& vPosi
                                    0, 1.0f);
             break;
         case SOUND_PED_DEATH_CRUNCH:
-            if (CLocalisation::Blood() && pPhysical && pPhysical->GetIsTypePed())
+            if (pPhysical && pPhysical->GetIsTypePed())
                 ((CPed*)pPhysical)->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f, 1.0f, pPhysical, 0, 0, 0);
             break;
         case SOUND_VERTICAL_BIRD_LIFT_START:

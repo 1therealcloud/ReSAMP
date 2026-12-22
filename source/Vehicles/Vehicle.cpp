@@ -63,7 +63,6 @@
 #include "../RwStuff/handy.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
-#include "../Text/localisation.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponEffects.h"
@@ -2679,22 +2678,19 @@ bool CVehicle::BladeColSectorList(CPtrList& list, CColModel& TestColModel, CMatr
                         event.m_pedDamageResponse.SetDamageCalculated();
                     pPed->GetPedIntelligence()->AddEvent(event, false);
 
-                    if (CLocalisation::Blood())
-                    {
-                        uint8 magBlood = 16;
-                        CVector vecBloodVel;
-                        vecBloodVel.x = vec2DPedDist.x * 0.01f;
-                        vecBloodVel.y = vec2DPedDist.y * 0.01f;
-                        vecBloodVel.z = 0.01f;
+                    uint8 magBlood = 16;
+                    CVector vecBloodVel;
+                    vecBloodVel.x = vec2DPedDist.x * 0.01f;
+                    vecBloodVel.y = vec2DPedDist.y * 0.01f;
+                    vecBloodVel.z = 0.01f;
 
-                        CVector vecBloodPos = pPed->GetPosition();
-                        vecBloodPos.x += vec2DPedDist.x * 0.35f;
-                        vecBloodPos.y += vec2DPedDist.y * 0.35f;
-                        vecBloodPos.z += 0.6f;
+                    CVector vecBloodPos = pPed->GetPosition();
+                    vecBloodPos.x += vec2DPedDist.x * 0.35f;
+                    vecBloodPos.y += vec2DPedDist.y * 0.35f;
+                    vecBloodPos.z += 0.6f;
 
-                        if (pPed->GetIsOnScreen())
-                            g_fx.AddBlood(vecBloodPos, vecBloodVel, magBlood, pPed->m_lightingFromCollision);
-                    }
+                    if (pPed->GetIsOnScreen())
+                        g_fx.AddBlood(vecBloodPos, vecBloodVel, magBlood, pPed->m_lightingFromCollision);
                 }
                 else if (nNoOfCollisions > 0 && pEntity8->GetModelIndex() != MODEL_MISSILE)
                 {

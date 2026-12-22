@@ -35,7 +35,6 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"
@@ -380,8 +379,7 @@ void CTaskComplexDie::SayDeathSample(CPed* pPed) const
             break;
         case WEAPONTYPE_FALL:
             pPed->Say(CONTEXT_GLOBAL_PAIN_DEATH_HIGH, 0, 1.0f, false, false, false);
-            if (CLocalisation::Blood())
-                pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f, 1.0f, pPed, 0, 0, 0);
+            pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f, 1.0f, pPed, 0, 0, 0);
             break;
         default:
             pPed->Say(CONTEXT_GLOBAL_PAIN_DEATH_LOW, 0, 1.0f, false, false, false);
@@ -526,7 +524,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
         pPed->m_ik.SetSlopeAngle(CMaths::ASin(MIN(1.0f, MAX(-1.0f, fGroundNormalFwd))));
     }
     pPed->DeadPedMakesTyresBloody();
-    if (CLocalisation::Blood() && !m_bHasDrowned)
+    if (!m_bHasDrowned)
     {
         uint32 TimeSinceDeath = CTimer::GetTimeInMilliseconds() - m_iTimeOfDeath;
         float fBloodRadius = 0.0f;
@@ -569,7 +567,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
                         m_bBloodPuddleCreated = true;
                 }
             }
-            if (!m_bBloodPuddleCreated && CLocalisation::Blood())
+            if (!m_bBloodPuddleCreated)
             {
                 if (TimeSinceDeath < BLOOD_POOL_GROW_TIME)
                     CShadows::StoreStaticShadow((u_native)this + BLOOD_POOL_SHADOW_ID_OFFSET, SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec, BLOOD_POOL_GROW_RATE * TimeSinceDeath, 0.0f,
@@ -757,8 +755,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* pPed)
         {
             if (!m_bAddedDamageEvent)
             {
-                if (CLocalisation::PedsOnFire())
-                    pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, ON_FIRE_SCREAM_PROBABILITY, false, false, false);
+                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, ON_FIRE_SCREAM_PROBABILITY, false, false, false);
                 CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FLAMETHROWER, PED_SPHERE_CHEST, 0, false, pPed->m_nPedFlags.bInVehicle);
                 event.m_pedDamageResponse = damageResponse;
                 pPed->GetPedIntelligence()->AddEvent(event, false);
@@ -770,8 +767,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* pPed)
         }
         else
         {
-            if (CLocalisation::PedsOnFire())
-                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, ON_FIRE_SCREAM_PROBABILITY, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, ON_FIRE_SCREAM_PROBABILITY, false, false, false);
         }
     }
     return false;

@@ -37,7 +37,6 @@
 #include "../Renderer/glass.h"
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/handy.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/PedShots.h"
@@ -1069,9 +1068,6 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed* pPed)
 
 bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
 {
-    if (!CLocalisation::KickingWhenDown())
-        return false;
-
     CVector vecTorsoPos(0.0f, 0.0f, 0.0f);
     float fGroundRangeFwd = m_aHitOffset[MHIT_LEVEL_GROUND].y + m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].aRadius[MATTACK_GROUND];
     float fGroundRangeSide = fGroundRangeFwd + FIGHT_GROUND_TARGET_SIDE_MARGIN;

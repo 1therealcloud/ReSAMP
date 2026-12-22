@@ -47,7 +47,6 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskManager.h"
-#include "../Text/localisation.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
@@ -1415,7 +1414,7 @@ void CTaskSimpleJump::Launch(CPed* pPed)
             CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_GLIDE, 8.0f);
     }
 
-    if (pPed->m_nPedFlags.bDoBloodyFootprints && CLocalisation::Blood())
+    if (pPed->m_nPedFlags.bDoBloodyFootprints)
     {
         CVector vec(0.0f, 0.0f, 0.0f);
         rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);

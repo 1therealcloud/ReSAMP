@@ -22,17 +22,17 @@
 #include "../GUI/console.h"
 #include "../GUI/screenshot.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Plugins/PluginManager.h"
 #include "../Network/netgame.h"
 #include "../Peds/Ped.h"
+#include "../Plugins/PluginManager.h"
 #include "../Renderer/PostEffects.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
 #include "../platform/platform.h"
-#include "skeleton.h"
 #include "app.h"
 #include "internal.h"
+#include "skeleton.h"
 #include "startuplog.h"
 
 #include <SDL3/SDL_main.h>
@@ -164,64 +164,30 @@ rw::Image* RsGrabScreen(rw::Camera* camera)
     return image;
 }
 
+static int8 LanguageFromId(uint16_t id)
+{
+    switch (PRIMARYLANGID(id))
+    {
+        case LANG_FRENCH:
+            return LANGUAGE_FRENCH;
+        case LANG_GERMAN:
+            return LANGUAGE_GERMAN;
+        case LANG_ITALIAN:
+            return LANGUAGE_ITALIAN;
+        case LANG_SPANISH:
+            return LANGUAGE_SPANISH;
+        default:
+            return LANGUAGE_ENGLISH;
+    }
+}
+
 void InitialiseLanguage()
 {
     uint16_t systemId, userId, layoutId;
-    // GetSystemDefaultLCID's, GetUserDefaultLCID's and GetKeyboardLayout's
     GetLanguageIds(&systemId, &userId, &layoutId);
-    int systemLanguage = PRIMARYLANGID(systemId);
-    int userLanguage = PRIMARYLANGID(userId);
-    int layoutLanguage = PRIMARYLANGID(layoutId);
-    int userSubLanguage = SUBLANGID(userId);
-    int language;
 
-    if (userLanguage == LANG_GERMAN)
-    {
-        language = userLanguage;
-    }
-    else if (userLanguage == LANG_FRENCH)
-    {
-        language = userLanguage;
-    }
-    else if (userLanguage == LANG_SPANISH)
-    {
-        language = userLanguage;
-    }
-    else if (userLanguage == LANG_ITALIAN)
-    {
-        language = userLanguage;
-    }
-    else
-    {
-        language = userSubLanguage == SUBLANG_ENGLISH_AUS ? -99 : LANG_ENGLISH;
-    }
-
-    FrontEndMenuManager.OS_Language = systemLanguage;
-
-    switch (layoutLanguage)
-    {
-        case LANG_FRENCH:
-            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_FRENCH;
-            break;
-
-        case LANG_GERMAN:
-            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_GERMAN;
-            break;
-
-        case LANG_ITALIAN:
-            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ITALIAN;
-            break;
-
-        case LANG_SPANISH:
-            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_SPANISH;
-            break;
-
-        default:
-            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
-            break;
-    }
-
-    FrontEndMenuManager.m_PrefsLanguage = language == LANG_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
+    FrontEndMenuManager.m_PrefsLanguage = LanguageFromId(userId);
+    FrontEndMenuManager.m_PrefsKeyboardLanguage = LanguageFromId(layoutId);
 
     TheText.Unload();
     TheText.Load();
@@ -518,8 +484,7 @@ static int GameMain(void* instance)
 #endif
         CConsole::Print("! renderer failed to start (%s): %s", api, *reason ? reason : "unknown error");
         char message[1024];
-        snprintf(message, sizeof(message),
-                 "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
+        snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
                  *reason ? reason : "");
         ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
         SDL_DestroyWindow(gWindow);

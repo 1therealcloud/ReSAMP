@@ -27,7 +27,6 @@
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskTypes.h"
-#include "../Text/localisation.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
@@ -158,10 +157,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 CurrCommand)
         case COMMAND_IS_FRENCH_GAME:
             return 0;
         case COMMAND_IS_GERMAN_GAME:
-            LatestCmpFlagResult = FALSE;
-            if (CLocalisation::GermanGame())
-                LatestCmpFlagResult = TRUE;
-            UpdateCompareFlag(LatestCmpFlagResult);
+            UpdateCompareFlag(FALSE);
             return 0;
         case COMMAND_CLEAR_MISSION_AUDIO:
             CollectParameters(1);
@@ -223,7 +219,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 CurrCommand)
                 ((CBike*)pVehicle)->m_fExtraTractionMult = NewTraction;
             return 0;
         case COMMAND_ARE_MEASUREMENTS_IN_METRES:
-            if (CLocalisation::Metric())
+            if (FrontEndMenuManager.IsMetric())
                 UpdateCompareFlag(TRUE);
             else
                 UpdateCompareFlag(FALSE);
