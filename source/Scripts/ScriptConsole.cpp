@@ -418,7 +418,7 @@ static void CmdRun(const char* params)
         CConsole::Print("! Command syntax: run <filename> [params ...]");
         return;
     }
-    FILE* file = fopen(path.c_str(), "r");
+    FILE* file = GameFOpen(path.c_str(), "r");
     if (!file)
     {
         CConsole::Print("! Can't open file");

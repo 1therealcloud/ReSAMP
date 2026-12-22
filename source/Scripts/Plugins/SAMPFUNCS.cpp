@@ -4611,7 +4611,8 @@ static int8 CmdDownloadFile(CRunningScript* pScript)
     std::string path = ReadString(pScript);
     // the file's folder made first, as sampfuncs did
     std::error_code error;
-    std::filesystem::path folder = std::filesystem::u8path(path).parent_path();
+    char resolved[MAX_RESOLVED_PATH];
+    std::filesystem::path folder = std::filesystem::u8path(ResolveGamePath(path.c_str(), resolved, sizeof(resolved))).parent_path();
     if (!folder.empty())
         std::filesystem::create_directories(folder, error);
     std::shared_ptr<tDownload> pDownload = std::make_shared<tDownload>();
