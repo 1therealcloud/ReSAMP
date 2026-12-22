@@ -1968,7 +1968,7 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         case COMMAND_IS_THIS_MODEL_A_BOAT:
             CollectParameters(1);
             LatestCmpFlagResult = FALSE;
-            if (CModelInfo::IsBoatModel(ScriptParams[0]))
+            if (CModelInfo::IsVehicleOfType(ScriptParams[0], VEHICLE_TYPE_BOAT))
             {
                 LatestCmpFlagResult = TRUE;
             }
@@ -1977,7 +1977,7 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         case COMMAND_IS_THIS_MODEL_A_PLANE:
             CollectParameters(1);
             LatestCmpFlagResult = FALSE;
-            if (CModelInfo::IsPlaneModel(ScriptParams[0]))
+            if (CModelInfo::IsVehicleOfType(ScriptParams[0], VEHICLE_TYPE_PLANE))
             {
                 LatestCmpFlagResult = TRUE;
             }
@@ -1986,7 +1986,7 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         case COMMAND_IS_THIS_MODEL_A_HELI:
             CollectParameters(1);
             LatestCmpFlagResult = FALSE;
-            if (CModelInfo::IsHeliModel(ScriptParams[0]))
+            if (CModelInfo::IsVehicleOfType(ScriptParams[0], VEHICLE_TYPE_HELI))
             {
                 LatestCmpFlagResult = TRUE;
             }

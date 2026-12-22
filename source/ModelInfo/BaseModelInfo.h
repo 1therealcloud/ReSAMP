@@ -282,10 +282,6 @@ public:
         return -1;
     }
     void SetModelName(const char* pName);
-    bool IsVisibleFromDistance(float dist)
-    {
-        return m_lodDistance * TheCamera.LODDistMultiplier > dist;
-    }
     void IncreaseAlpha()
     {
         if (m_alpha < MI_ALPHA_OPAQUE - MI_ALPHA_FADE_IN_STEP)

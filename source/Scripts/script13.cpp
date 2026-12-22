@@ -775,7 +775,7 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
         case COMMAND_IS_THIS_MODEL_A_CAR:
             CollectParameters(1);
             LatestCmpFlagResult = FALSE;
-            if (CModelInfo::IsCarModel(ScriptParams[0]))
+            if (CModelInfo::IsVehicleOfType(ScriptParams[0], VEHICLE_TYPE_CAR))
                 LatestCmpFlagResult = TRUE;
             UpdateCompareFlag(LatestCmpFlagResult);
             return 0;

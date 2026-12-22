@@ -74,7 +74,7 @@ CVehicle* CVehicle::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
     CBoat* pNewBoat;
     CVehicle* pNewVehicle;
 
-    if (CModelInfo::IsBoatModel(ModelIndex))
+    if (CModelInfo::IsVehicleOfType(ModelIndex, VEHICLE_TYPE_BOAT))
     {
         pNewBoat = new CBoat(ModelIndex, MISSION_VEHICLE);
 

@@ -43,45 +43,23 @@ void CModelInfo::Initialise()
     ms_pedModelStore.Init();
     ms_2dEffectStore.Init();
 
-    CAtomicModelInfo* pModelInfo1 = AddAtomicModel(MODELID_CAR_DOOR);
-    pModelInfo1->SetColModel(&CTempColModels::ms_colModelDoor1, false);
-    pModelInfo1->SetTexDictionary("generic");
-    pModelInfo1->SetLodDistance(CAR_PART_LOD_DISTANCE);
-
-    CAtomicModelInfo* pModelInfo2 = AddAtomicModel(MODELID_CAR_BUMPER);
-    pModelInfo2->SetColModel(&CTempColModels::ms_colModelBumper1, false);
-    pModelInfo2->SetTexDictionary("generic");
-    pModelInfo2->SetLodDistance(CAR_PART_LOD_DISTANCE);
-
-    CAtomicModelInfo* pModelInfo3 = AddAtomicModel(MODELID_CAR_PANEL);
-    pModelInfo3->SetColModel(&CTempColModels::ms_colModelPanel1, false);
-    pModelInfo3->SetTexDictionary("generic");
-    pModelInfo3->SetLodDistance(CAR_PART_LOD_DISTANCE);
-
-    CAtomicModelInfo* pModelInfo4 = AddAtomicModel(MODELID_CAR_BONNET);
-    pModelInfo4->SetColModel(&CTempColModels::ms_colModelBonnet1, false);
-    pModelInfo4->SetTexDictionary("generic");
-    pModelInfo4->SetLodDistance(CAR_PART_LOD_DISTANCE);
-
-    CAtomicModelInfo* pModelInfo5 = AddAtomicModel(MODELID_CAR_BOOT);
-    pModelInfo5->SetColModel(&CTempColModels::ms_colModelBoot1, false);
-    pModelInfo5->SetTexDictionary("generic");
-    pModelInfo5->SetLodDistance(CAR_PART_LOD_DISTANCE);
-
-    CAtomicModelInfo* pModelInfo6 = AddAtomicModel(MODELID_CAR_WHEEL);
-    pModelInfo6->SetColModel(&CTempColModels::ms_colModelWheel1, false);
-    pModelInfo6->SetTexDictionary("generic");
-    pModelInfo6->SetLodDistance(CAR_PART_LOD_DISTANCE);
-
-    CAtomicModelInfo* pModelInfo7 = AddAtomicModel(MODELID_BODYPART_1);
-    pModelInfo7->SetColModel(&CTempColModels::ms_colModelBodyPart1, false);
-    pModelInfo7->SetTexDictionary("generic");
-    pModelInfo7->SetLodDistance(CAR_PART_LOD_DISTANCE);
-
-    CAtomicModelInfo* pModelInfo8 = AddAtomicModel(MODELID_BODYPART_2);
-    pModelInfo8->SetColModel(&CTempColModels::ms_colModelBodyPart2, false);
-    pModelInfo8->SetTexDictionary("generic");
-    pModelInfo8->SetLodDistance(CAR_PART_LOD_DISTANCE);
+    static const struct
+    {
+        int32 Model;
+        CColModel* pColModel;
+    } aCarParts[] = {
+        {MODELID_CAR_DOOR, &CTempColModels::ms_colModelDoor1},       {MODELID_CAR_BUMPER, &CTempColModels::ms_colModelBumper1},
+        {MODELID_CAR_PANEL, &CTempColModels::ms_colModelPanel1},     {MODELID_CAR_BONNET, &CTempColModels::ms_colModelBonnet1},
+        {MODELID_CAR_BOOT, &CTempColModels::ms_colModelBoot1},       {MODELID_CAR_WHEEL, &CTempColModels::ms_colModelWheel1},
+        {MODELID_BODYPART_1, &CTempColModels::ms_colModelBodyPart1}, {MODELID_BODYPART_2, &CTempColModels::ms_colModelBodyPart2},
+    };
+    for (const auto& Part : aCarParts)
+    {
+        CAtomicModelInfo* pModelInfo = AddAtomicModel(Part.Model);
+        pModelInfo->SetColModel(Part.pColModel, false);
+        pModelInfo->SetTexDictionary("generic");
+        pModelInfo->SetLodDistance(CAR_PART_LOD_DISTANCE);
+    }
 }
 
 void CModelInfo::ShutDown()
@@ -187,76 +165,12 @@ CStore<C2dEffect, NUM_2DEFFECTS>& CModelInfo::Get2dEffectStore()
     return ms_2dEffectStore;
 }
 
-bool CModelInfo::IsBoatModel(int32 index)
+bool CModelInfo::IsVehicleOfType(int32 index, int32 VehicleType)
 {
-    CVehicleModelInfo* pVehicleInfo;
-    CBaseModelInfo* pBaseInfo = GetModelInfo(index);
-
-    if (pBaseInfo == NULL)
+    if (index < 0 || index >= NUM_MODEL_INFOS)
         return false;
-
-    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
-    {
-        pVehicleInfo = (CVehicleModelInfo*)GetModelInfo(index);
-        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_BOAT)
-            return true;
-    }
-
-    return false;
-}
-
-bool CModelInfo::IsCarModel(int32 index)
-{
-    CVehicleModelInfo* pVehicleInfo;
-    CBaseModelInfo* pBaseInfo = GetModelInfo(index);
-
-    if (pBaseInfo == NULL)
-        return false;
-
-    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
-    {
-        pVehicleInfo = (CVehicleModelInfo*)GetModelInfo(index);
-        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_CAR)
-            return true;
-    }
-
-    return false;
-}
-
-bool CModelInfo::IsHeliModel(int32 index)
-{
-    CVehicleModelInfo* pVehicleInfo;
-    CBaseModelInfo* pBaseInfo = GetModelInfo(index);
-
-    if (pBaseInfo == NULL)
-        return false;
-
-    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
-    {
-        pVehicleInfo = (CVehicleModelInfo*)GetModelInfo(index);
-        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_HELI)
-            return true;
-    }
-
-    return false;
-}
-
-bool CModelInfo::IsPlaneModel(int32 index)
-{
-    CVehicleModelInfo* pVehicleInfo;
-    CBaseModelInfo* pBaseInfo = GetModelInfo(index);
-
-    if (pBaseInfo == NULL)
-        return false;
-
-    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
-    {
-        pVehicleInfo = (CVehicleModelInfo*)GetModelInfo(index);
-        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_PLANE)
-            return true;
-    }
-
-    return false;
+    CBaseModelInfo* pModelInfo = GetModelInfo(index);
+    return pModelInfo && pModelInfo->GetModelType() == MI_TYPE_VEHICLE && ((CVehicleModelInfo*)pModelInfo)->GetVehicleClass() == VehicleType;
 }
 
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int32 index)
