@@ -182,7 +182,6 @@ add_executable(gta_sa WIN32
 	FrontEnd/Frontend.cpp
 	FrontEnd/Frontend_PC.cpp
 	FrontEnd/hud.cpp
-	FrontEnd/hud_colour.cpp
 	FrontEnd/Menus.cpp
 	FrontEnd/MenuSystem.cpp
 	FrontEnd/Radar.cpp
@@ -257,7 +256,6 @@ add_executable(gta_sa WIN32
 	Renderer/2dEffect.cpp
 	Renderer/birds.cpp
 	Renderer/clouds.cpp
-	Renderer/color.cpp
 	Renderer/Coronas.cpp
 	Renderer/CustomCarPlateMgr.cpp
 	Renderer/CustomRoadsignMgr.cpp

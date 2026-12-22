@@ -6,7 +6,13 @@ class CRGBA : public rw::RGBA
 {
 public:
     CRGBA() {}
-    CRGBA(uint8 r, uint8 g, uint8 b, uint8 a);
+    CRGBA(uint8 r, uint8 g, uint8 b, uint8 a)
+    {
+        red = r;
+        green = g;
+        blue = b;
+        alpha = a;
+    }
     ~CRGBA() {}
     CRGBA& operator=(const CRGBA& r)
     {
