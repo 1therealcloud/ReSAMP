@@ -124,12 +124,12 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(int32 Slot)
 }
 
 // the pools sized by hand in Pools.h must hold their largest classes, or a class that outgrew its slot would be
-// written past it; checked on 64-bit only
+// written past it
 #include "../Event/Events.h"
 #include "../Peds/CivilianPed.h"
 #include "../Task/TaskGoTo.h"
 #include "../Vehicles/Planes.h"
 static_assert(sizeof(CCivilianPed) <= sizeof(CPedPool::StorageType), "CPedPool's slot is too small");
-static_assert(sizeof(void*) != 8 || sizeof(CEventDamage) <= sizeof(CEventPool::StorageType), "CEventPool's slot is too small");
-static_assert(sizeof(void*) != 8 || sizeof(CPlane) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");
-static_assert(sizeof(void*) != 8 || sizeof(CHeli) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");
+static_assert(sizeof(CEventDamage) <= sizeof(CEventPool::StorageType), "CEventPool's slot is too small");
+static_assert(sizeof(CPlane) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");
+static_assert(sizeof(CHeli) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");
