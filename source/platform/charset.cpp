@@ -1,6 +1,6 @@
 #include "charset.h"
 
-#include "../platform/platform.h"
+#include "platform.h"
 
 #include <SDL3/SDL.h>
 #include <iconv.h>

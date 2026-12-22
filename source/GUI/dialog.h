@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Text/charset.h"
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 

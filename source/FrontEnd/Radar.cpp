@@ -30,13 +30,13 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
 #include "../Scripts/script.h"
-#include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "Frontend.h"
 #include "Hud.h"
 #include "HudColour.h"
 #include "ScreenScale.h"
+#include "Text.h"
 
 #include <tracy/Tracy.hpp>
 

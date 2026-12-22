@@ -34,8 +34,6 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/script.h"
-#include "../Text/messages.h"
-#include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
 #include "../platform/wintypes.h"
@@ -43,8 +41,10 @@
 #include "HudColour.h"
 #include "MenuSystem.h"
 #include "Menus.h"
+#include "Messages.h"
 #include "Radar.h"
 #include "ScreenScale.h"
+#include "Text.h"
 
 #include <tracy/Tracy.hpp>
 

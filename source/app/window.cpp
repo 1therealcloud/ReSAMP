@@ -10,7 +10,7 @@
 #include "../Renderer/PostEffects.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
-#include "../Text/charset.h"
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 #include "app.h"

@@ -7,7 +7,7 @@
 #include "Game.h"
 #include "Timer.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../Text/text.h"
+#include "../FrontEnd/Text.h"
 #include "Camera.h"
 
 #include <tracy/Tracy.hpp>

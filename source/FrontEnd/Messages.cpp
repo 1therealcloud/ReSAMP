@@ -1,11 +1,11 @@
-#include "messages.h"
+#include "Messages.h"
 
 #include "../Core/Timer.h"
 #include "../Core/controllerconfig.h"
-#include "../FrontEnd/Hud.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../Scripts/script.h"
+#include "Hud.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -167,7 +167,7 @@ void CMessages::Display(bool bBeforeFade)
 {
     CRenderZone zone("CMessages::Display");
     uint16 BigMessageRow;
-    char StringToDisplay[MAX_MESSAGE_LENGTH];
+    char StringToDisplay[MAX_GXT_MESSAGE_LENGTH];
 
     if (bBeforeFade)
     {
@@ -322,7 +322,7 @@ void CMessages::InsertNumberInString(char* pOriginalString, int32 NumberToInsert
 
 void CMessages::InsertStringInString(char* pBigString, char* pSmallString)
 {
-    char TotalString[MAX_MESSAGE_LENGTH];
+    char TotalString[MAX_GXT_MESSAGE_LENGTH];
     uint8 NumberOfSubstringsInserted;
     uint16 BigStringLength, SmallStringLength, TotalLength;
     uint16 CharLoop, NewCharLoop, SmallStringCharLoop;
@@ -377,7 +377,7 @@ void CMessages::InsertStringInString(char* pBigString, char* pSmallString)
         pBigString[NewCharLoop] = TotalString[NewCharLoop];
     }
 
-    while (NewCharLoop < MAX_MESSAGE_LENGTH)
+    while (NewCharLoop < MAX_GXT_MESSAGE_LENGTH)
     {
         pBigString[NewCharLoop] = 0;
         NewCharLoop++;
@@ -386,8 +386,8 @@ void CMessages::InsertStringInString(char* pBigString, char* pSmallString)
 
 void CMessages::InsertPlayerControlKeysInString(char* pString)
 {
-    char TotalString[MAX_MESSAGE_LENGTH];
-    char KeyString[MAX_MESSAGE_LENGTH];
+    char TotalString[MAX_GXT_MESSAGE_LENGTH];
+    char KeyString[MAX_GXT_MESSAGE_LENGTH];
     uint16 StringLength, TotalLength, KeyLength, NameLength;
     uint16 CharLoop, NewCharLoop, Action, KeyLoop;
     bool Found;
@@ -428,20 +428,20 @@ void CMessages::InsertPlayerControlKeysInString(char* pString)
                 if (NameLength > 0 && GxtStringCompare(&pString[CharLoop], ControlsManager.m_arrControllerActionName[Action], NameLength) && pString[CharLoop + NameLength] == '~')
                 {
                     Found = true;
-                    ControlsManager.GetGxtStringOfCommandKeys(Action, KeyString, MAX_MESSAGE_LENGTH);
+                    ControlsManager.GetGxtStringOfCommandKeys(Action, KeyString, MAX_GXT_MESSAGE_LENGTH);
                     CharLoop += NameLength + 1;
                     KeyLength = GetGxtStringLength(KeyString);
 
                     for (KeyLoop = 0; KeyLoop < KeyLength; KeyLoop++)
                     {
-                        if (NewCharLoop < MAX_MESSAGE_LENGTH - 1)
+                        if (NewCharLoop < MAX_GXT_MESSAGE_LENGTH - 1)
                             TotalString[NewCharLoop++] = KeyString[KeyLoop];
                         KeyString[KeyLoop] = 0;
                     }
                 }
             }
         }
-        else if (NewCharLoop < MAX_MESSAGE_LENGTH - 1)
+        else if (NewCharLoop < MAX_GXT_MESSAGE_LENGTH - 1)
         {
             TotalString[NewCharLoop++] = pString[CharLoop++];
         }
@@ -457,7 +457,7 @@ void CMessages::InsertPlayerControlKeysInString(char* pString)
         pString[NewCharLoop] = TotalString[NewCharLoop];
     }
 
-    while (NewCharLoop < MAX_MESSAGE_LENGTH)
+    while (NewCharLoop < MAX_GXT_MESSAGE_LENGTH)
     {
         pString[NewCharLoop] = 0;
         NewCharLoop++;

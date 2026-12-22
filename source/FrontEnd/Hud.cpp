@@ -35,16 +35,16 @@
 #include "../RwStuff/handy.h"
 #include "../Scripts/script.h"
 #include "../Task/TaskAttack.h"
-#include "../Text/messages.h"
-#include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "Frontend.h"
 #include "HudColour.h"
 #include "MenuSystem.h"
+#include "Messages.h"
 #include "OnscreenTimer.h"
 #include "Radar.h"
 #include "ScreenScale.h"
+#include "Text.h"
 
 #include <tracy/Tracy.hpp>
 

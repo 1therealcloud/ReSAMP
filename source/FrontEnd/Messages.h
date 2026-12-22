@@ -33,7 +33,7 @@ enum
 };
 
 // the longest message CMessages builds (InsertNumberInString's and InsertStringInString's results, Display's string)
-#define MAX_MESSAGE_LENGTH 400
+#define MAX_GXT_MESSAGE_LENGTH 400
 
 // the most lines CutString cuts a string into
 #define MAX_CUT_STRINGS 8

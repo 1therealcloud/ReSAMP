@@ -11,7 +11,7 @@
 #include "../GUI/console.h"
 #include "../GUI/gui.h"
 #include "../Plugins/PluginManager.h"
-#include "../Text/charset.h"
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 #include "app.h"

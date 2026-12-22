@@ -39,10 +39,10 @@
 #include <string.h>
 
 // Maths.h's DEGTORAD
+#include "../FrontEnd/Text.h"
 #include "../Renderer/Renderer.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskSecondary.h"
-#include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"

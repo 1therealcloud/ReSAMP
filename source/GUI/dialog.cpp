@@ -1,6 +1,6 @@
 #include "dialog.h"
 
-#include "../Text/charset.h"
+#include "../platform/charset.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "clientconfig.h"

@@ -1,5 +1,5 @@
 // the platform layer on unix-likes, what linux and the others share
-#include "../Text/charset.h"
+#include "charset.h"
 #include "internal.h"
 #include "platform.h"
 

@@ -3,6 +3,7 @@
 #include "../Audio/ScriptAudioStream.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/Text.h"
 #include "../GUI/console.h"
 #include "../Network/rakhook.h"
 #include "../Scripts/CustomScript.h"
@@ -10,8 +11,7 @@
 #include "../Scripts/ScriptMemory.h"
 #include "../Scripts/commands.h"
 #include "../Scripts/script.h"
-#include "../Text/charset.h"
-#include "../Text/text.h"
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 
 #include <SDL3/SDL.h>

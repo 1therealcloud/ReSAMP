@@ -7,7 +7,7 @@
 #include "../Network/remoteplayer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Text/charset.h"
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "label.h"
 

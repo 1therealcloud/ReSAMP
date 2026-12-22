@@ -1,7 +1,7 @@
 // the platform layer on windows
 #include <windows.h>
 
-#include "../Text/charset.h"
+#include "charset.h"
 #include "internal.h"
 #include "platform.h"
 

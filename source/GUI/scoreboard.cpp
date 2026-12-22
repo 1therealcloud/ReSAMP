@@ -4,7 +4,7 @@
 #include "../Network/netgame.h"
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
-#include "../Text/charset.h"
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"

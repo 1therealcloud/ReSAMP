@@ -1,14 +1,14 @@
-#include "text.h"
+#include "Text.h"
 
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
-#include "../FrontEnd/Frontend.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/menupool.h"
 #include "../Network/netgame.h"
 #include "../Scripts/CustomScript.h"
-#include "messages.h"
+#include "Frontend.h"
+#include "Messages.h"
 
 #include <stdio.h>
 #include <string.h>

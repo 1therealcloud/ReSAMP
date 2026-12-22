@@ -5,8 +5,8 @@
 #include "../Renderer/RealSkybox.h"
 #include "../Renderer/Upscaler.h"
 #include "../RwStuff/TexDb.h"
-#include "../Text/charset.h"
 #include "../app/app.h"
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 
 #include <math.h>

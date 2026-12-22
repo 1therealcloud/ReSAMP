@@ -1,11 +1,11 @@
 #include "controllerconfig.h"
 
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/Messages.h"
+#include "../FrontEnd/Text.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Renderer/font.h"
-#include "../Text/messages.h"
-#include "../Text/text.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"

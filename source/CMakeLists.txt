@@ -310,9 +310,9 @@ add_executable(gta_sa WIN32
 	Task/TaskManager.cpp
 	Task/TaskPlayer.cpp
 	Task/TaskSecondary.cpp
-	Text/messages.cpp
-	Text/text.cpp
-	Text/charset.cpp
+	FrontEnd/Messages.cpp
+	FrontEnd/Text.cpp
+	platform/charset.cpp
 	Vehicles/Automobile.cpp
 	Vehicles/Bike.cpp
 	Vehicles/Bmx.cpp

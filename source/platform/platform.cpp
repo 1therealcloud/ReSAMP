@@ -1,7 +1,7 @@
 // the platform layer's code every system shares, on sdl
 #include "platform.h"
 
-#include "../Text/charset.h"
+#include "charset.h"
 #include "internal.h"
 
 #include <SDL3/SDL.h>

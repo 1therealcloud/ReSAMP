@@ -1,9 +1,9 @@
 #include "dxutgui.h"
 
-#include "../../Text/charset.h"
 #include "../../app/app.h"
 #include "../../app/keyboard.h"
 #include "../../app/skeleton.h"
+#include "../../platform/charset.h"
 #include "../../platform/platform.h"
 #include "fontrender.h"
 #include "guibase.h"

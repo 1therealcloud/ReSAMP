@@ -28,6 +28,7 @@
 #endif
 #include "../Animation/RpAnimBlend.h"
 #include "../Effects/ropes.h"
+#include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/ScreenScale.h"
 #include "../Network/netgame.h"        // sa-mp
@@ -67,7 +68,6 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Scripts/script.h"
-#include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"

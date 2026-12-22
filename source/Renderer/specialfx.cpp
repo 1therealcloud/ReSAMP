@@ -72,7 +72,7 @@ uint32 CMirrors::MirrorFlags;
 static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
 #include "../Core/Main.h"
-#include "../Text/text.h"
+#include "../FrontEnd/Text.h"
 #include "StencilShadows.h"
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];

@@ -9,11 +9,11 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
-#include "../Text/messages.h"
-#include "../Text/text.h"
 #include "Frontend.h"
 #include "HudColour.h"
+#include "Messages.h"
 #include "ScreenScale.h"
+#include "Text.h"
 
 #include <tracy/Tracy.hpp>
 

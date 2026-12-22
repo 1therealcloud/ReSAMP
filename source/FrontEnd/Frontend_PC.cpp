@@ -22,13 +22,13 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Renderer/Renderer.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
-#include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 #include "HudColour.h"
 #include "ScreenScale.h"
+#include "Text.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
 #endif
