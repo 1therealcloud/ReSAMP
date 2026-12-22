@@ -9,18 +9,20 @@
 
 #include <SDL3/SDL.h>
 
+#include <atomic>
 #include <stdio.h>
 #include <string.h>
 
+// size, loading and error are read without the semaphores, atomic for arm's memory order
 typedef struct
 {
     unsigned int posn;
-    unsigned int size;
+    std::atomic<unsigned int> size;
     void* pBuffer;
     char dmaToEE;
     SDL_AtomicInt sync; // a char in the original, see CdStreamSync
-    char loading;
-    int error;
+    std::atomic<char> loading;
+    std::atomic<int> error;
     SDL_Semaphore* semaphore;
     SDL_IOStream* hImgFile;
 } CdStreamReadInfo;
@@ -74,7 +76,7 @@ void CdStreamShutdown()
 
 int CdStreamGetStatus(int cid)
 {
-    volatile CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
+    CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
     int error;
 
     if (streamingInitialized)
@@ -103,7 +105,7 @@ int CdStreamGetLastPosn()
 
 int CdStreamSync(int cid)
 {
-    volatile CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
+    CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
 
     if (streamingInitialized)
     {
@@ -111,7 +113,7 @@ int CdStreamSync(int cid)
         {
             // original bug: it tested size and then set sync, so a read ending between the two never signalled and
             // this waited for good. here the flag is set first and whichever side takes it back answers for the signal
-            SDL_AtomicInt* pSync = (SDL_AtomicInt*)&pReadInfo->sync;
+            SDL_AtomicInt* pSync = &pReadInfo->sync;
             SDL_SetAtomicInt(pSync, 1);
             if (pReadInfo->size || !SDL_CompareAndSwapAtomicInt(pSync, 1, 0))
                 SDL_WaitSemaphore(pReadInfo->semaphore);
@@ -159,7 +161,7 @@ static bool ReadSectors(SDL_IOStream* hFile, void* pBuffer, unsigned int posn, u
 
 static int SDLCALL CdStreamThread(void* data)
 {
-    volatile CdStreamReadInfo* pReadInfo;
+    CdStreamReadInfo* pReadInfo;
     int32 i;
 
     while (true)
@@ -178,7 +180,7 @@ static int SDLCALL CdStreamThread(void* data)
         RemoveFirstInQueue(&gChannelRequestQ);
 
         pReadInfo->size = 0;
-        if (SDL_CompareAndSwapAtomicInt((SDL_AtomicInt*)&pReadInfo->sync, 1, 0))
+        if (SDL_CompareAndSwapAtomicInt(&pReadInfo->sync, 1, 0))
             SDL_SignalSemaphore(pReadInfo->semaphore);
         pReadInfo->loading = false;
     }
@@ -283,7 +285,7 @@ void CdStreamInitThread()
 
 int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
 {
-    volatile CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
+    CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
 
     lastPosnRead = posn + size;
 
@@ -301,7 +303,7 @@ int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
         pReadInfo->posn = posn;
         pReadInfo->size = size;
         pReadInfo->pBuffer = pBuffer;
-        SDL_SetAtomicInt((SDL_AtomicInt*)&pReadInfo->sync, 0);
+        SDL_SetAtomicInt(&pReadInfo->sync, 0);
 
         AddToQueue(&gChannelRequestQ, cid);
         SDL_SignalSemaphore(cdSemaphore);
