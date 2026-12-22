@@ -13,7 +13,7 @@
 #include "../../Core/Timer.h"
 #include "../../Core/World.h"
 #include "../../Effects/fxManager.h"
-#include "../../FrontEnd/hud.h"
+#include "../../FrontEnd/Hud.h"
 #include "../../Maths/Maths.h"
 #include "../../Maths/Rect.h"
 #include "../../ModelInfo/ModelInfo.h"

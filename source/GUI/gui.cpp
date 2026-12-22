@@ -1,7 +1,8 @@
 #include "gui.h"
 
 #include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/ScreenScale.h"
 #include "../Network/labelpool.h"
 #include "../Network/localplayer.h"
 #include "../Network/netgame.h"
@@ -13,7 +14,6 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../app/keyboard.h"
-#include "../app/screenscale.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"

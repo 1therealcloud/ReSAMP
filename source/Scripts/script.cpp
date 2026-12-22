@@ -27,7 +27,8 @@
 #include "../Effects/fxSystem.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/OnscreenTimer.h"
 #include "../GUI/console.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelIds.h"
@@ -69,7 +70,6 @@
 #include "Plugins/Cleo.h"
 #include "ScriptConsole.h"
 #include "commands.h"
-#include "onsctime.h"
 
 #include <stdio.h>
 #include <string.h>

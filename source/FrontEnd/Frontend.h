@@ -172,7 +172,7 @@ enum
 #define UNBOUND_WARNING_MIN_TIME 1000
 #define USER_TRACK_SCAN_MIN_TIME 3000
 
-// the front end's "none" (as menusystem.h's MENU_NONE, which m_field30 holds with no CMenuSystem menu open): no language
+// the front end's "none" (as MenuSystem.h's MENU_NONE, which m_field30 holds with no CMenuSystem menu open): no language
 // yet (m_previousLanguage, so that HasLanguageChanged reports a change), and no screen or option seen yet (the statics
 // that remember the last one)
 #define FRONTEND_NONE (-99)

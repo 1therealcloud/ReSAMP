@@ -7,6 +7,7 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/zones.h"
+#include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/Radar.h"
 #include "../Maths/Maths.h"
 #include "../Objects/Object.h"
@@ -24,7 +25,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "commands.h"
-#include "onsctime.h"
 #include "script.h"
 
 #include <string.h>

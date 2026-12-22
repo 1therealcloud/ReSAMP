@@ -5,7 +5,7 @@
 #include "../Control/pickups.h"
 #include "../Effects/fx.h"
 #include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../GUI/gui.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
@@ -28,6 +28,8 @@
 #endif
 #include "../Animation/RpAnimBlend.h"
 #include "../Effects/ropes.h"
+#include "../FrontEnd/OnscreenTimer.h"
+#include "../FrontEnd/ScreenScale.h"
 #include "../Network/netgame.h"        // sa-mp
 #include "../Objects/ObjectMaterial.h" // sa-mp
 #include "../Peds/player.h"
@@ -64,7 +66,6 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
-#include "../Scripts/onsctime.h"
 #include "../Scripts/script.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
@@ -72,7 +73,6 @@
 #include "../Weapons/WeaponEffects.h"
 #include "../app/app.h"
 #include "../app/padstate.h"
-#include "../app/screenscale.h"
 #include "Camera.h"
 #include "Debug.h"
 #include "Game.h"

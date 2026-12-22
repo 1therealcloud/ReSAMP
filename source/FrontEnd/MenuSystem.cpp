@@ -1,4 +1,4 @@
-#include "menusystem.h"
+#include "MenuSystem.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -11,9 +11,9 @@
 #include "../Renderer/sprite2d.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
-#include "../app/screenscale.h"
 #include "Frontend.h"
-#include "hud_colour.h"
+#include "HudColour.h"
+#include "ScreenScale.h"
 
 #include <tracy/Tracy.hpp>
 

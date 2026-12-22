@@ -25,10 +25,10 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
-#include "../app/screenscale.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
-#include "hud_colour.h"
+#include "HudColour.h"
+#include "ScreenScale.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/Upscaler.h"
 #endif

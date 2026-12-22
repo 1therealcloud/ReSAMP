@@ -1,6 +1,6 @@
 #include "textdrawselection.h"
 
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../Network/netgame.h"
 #include "../Network/textdrawpool.h"
 #include "DXUT/guibase.h"

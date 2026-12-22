@@ -14,8 +14,9 @@
 #include "../Effects/fx.h"
 #include "../Effects/fxEmitter.h"
 #include "../Event/Events.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/Radar.h"
-#include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelIds.h"
@@ -42,7 +43,6 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "commands.h"
-#include "onsctime.h"
 #include "script.h"
 
 #include <string.h>

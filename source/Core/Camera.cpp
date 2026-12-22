@@ -8,7 +8,7 @@
 #include "../Collision/Collision.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelIndices.h"
@@ -69,12 +69,12 @@
 // for the model IDs this file compares with
 #include "../Animation/AnimManagerData.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/ScreenScale.h"
 #include "../Maths/Rect.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../Network/localplayer.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/RenderZone.h"
-#include "../app/screenscale.h"
 #include "Globals.h"
 
 #include <tracy/Tracy.hpp>

@@ -15,7 +15,7 @@
 #include "../Core/World.h"
 #include "../Core/references.h"
 #include "../Effects/Fire.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"

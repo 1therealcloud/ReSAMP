@@ -15,7 +15,7 @@
 #include "../Core/QuadTree.h"
 #include "../Core/World.h"
 #include "../Event/Events.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"

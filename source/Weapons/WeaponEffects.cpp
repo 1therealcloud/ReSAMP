@@ -4,6 +4,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
+#include "../FrontEnd/ScreenScale.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../Peds/PlayerPed.h"
@@ -13,7 +14,6 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../app/screenscale.h"
 #include "Weapon.h"
 #include "WeaponInfo.h"
 

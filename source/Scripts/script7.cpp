@@ -13,8 +13,9 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Effects/ropes.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/Radar.h"
-#include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
@@ -42,7 +43,6 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 #include "commands.h"
-#include "onsctime.h"
 #include "script.h"
 
 #include <limits>

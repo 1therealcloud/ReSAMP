@@ -1,8 +1,8 @@
 #include "menupool.h"
 
 #include "../Core/Pad.h"
-#include "../FrontEnd/menusystem.h"
-#include "../app/screenscale.h"
+#include "../FrontEnd/MenuSystem.h"
+#include "../FrontEnd/ScreenScale.h"
 #include "netgame.h"
 
 #include <tracy/Tracy.hpp>

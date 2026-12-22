@@ -119,7 +119,7 @@ add_executable(gta_sa WIN32
 	Scripts/script11.cpp
 	Scripts/script12.cpp
 	Scripts/script13.cpp
-	Scripts/onsctime.cpp
+	FrontEnd/OnscreenTimer.cpp
 	Control/Route.cpp
 	Control/shopping.cpp
 	Scripts/Native/World.cpp
@@ -180,7 +180,7 @@ add_executable(gta_sa WIN32
 	Event/EventSources.cpp
 	FrontEnd/Frontend.cpp
 	FrontEnd/Frontend_PC.cpp
-	FrontEnd/hud.cpp
+	FrontEnd/Hud.cpp
 	FrontEnd/Menus.cpp
 	FrontEnd/MenuSystem.cpp
 	FrontEnd/Radar.cpp

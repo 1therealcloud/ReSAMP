@@ -15,8 +15,9 @@
 #include "../Effects/Fire.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/Radar.h"
-#include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -51,7 +52,6 @@
 #include "../Weapons/explosion.h"
 #include "../app/skeleton.h"
 #include "commands.h"
-#include "onsctime.h"
 #include "script.h"
 
 #include <string.h>

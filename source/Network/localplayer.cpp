@@ -11,7 +11,7 @@
 #include "../Core/Pools.h"
 #include "../Core/ScriptCamera.h"
 #include "../Core/World.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../GUI/DXUT/guibase.h"
 #include "../GUI/gui.h"
 #include "../ModelInfo/ModelUtil.h"

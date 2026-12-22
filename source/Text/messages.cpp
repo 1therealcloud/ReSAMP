@@ -3,7 +3,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
 #include "../Core/controllerconfig.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../Scripts/script.h"

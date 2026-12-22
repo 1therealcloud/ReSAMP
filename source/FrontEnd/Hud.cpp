@@ -1,4 +1,4 @@
-#include "hud.h"
+#include "Hud.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -33,18 +33,18 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
-#include "../Scripts/onsctime.h"
 #include "../Scripts/script.h"
 #include "../Task/TaskAttack.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../app/screenscale.h"
 #include "Frontend.h"
+#include "HudColour.h"
+#include "MenuSystem.h"
+#include "OnscreenTimer.h"
 #include "Radar.h"
-#include "hud_colour.h"
-#include "menusystem.h"
+#include "ScreenScale.h"
 
 #include <tracy/Tracy.hpp>
 

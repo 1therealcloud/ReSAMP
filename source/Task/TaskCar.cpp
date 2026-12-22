@@ -17,7 +17,7 @@
 #include "../Event/EventGroup.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
-#include "../FrontEnd/hud.h"
+#include "../FrontEnd/Hud.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelIndices.h"
 #include "../ModelInfo/ModelInfo.h"

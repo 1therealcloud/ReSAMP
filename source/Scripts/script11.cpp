@@ -17,6 +17,7 @@
 #include "../Effects/ropes.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/Radar.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelIndices.h"
@@ -47,7 +48,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "commands.h"
-#include "onsctime.h"
 #include "script.h"
 
 #include <new>

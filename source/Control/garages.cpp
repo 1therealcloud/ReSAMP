@@ -14,8 +14,9 @@
 #include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
-#include "../FrontEnd/hud.h"
-#include "../FrontEnd/hud_colour.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/HudColour.h"
+#include "../FrontEnd/ScreenScale.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
@@ -44,7 +45,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../app/screenscale.h"
 #include "gamelogic.h"
 
 #include <tracy/Tracy.hpp>

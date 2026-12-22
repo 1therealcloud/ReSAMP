@@ -39,13 +39,13 @@
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/app.h"
-#include "../app/screenscale.h"
 #include "../platform/wintypes.h"
+#include "Hud.h"
+#include "HudColour.h"
+#include "MenuSystem.h"
 #include "Menus.h"
 #include "Radar.h"
-#include "hud.h"
-#include "hud_colour.h"
-#include "menusystem.h"
+#include "ScreenScale.h"
 
 #include <tracy/Tracy.hpp>
 

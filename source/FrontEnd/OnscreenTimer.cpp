@@ -1,12 +1,12 @@
-#include "onsctime.h"
+#include "OnscreenTimer.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
-#include "../FrontEnd/hud.h"
-#include "../FrontEnd/hud_colour.h"
-#include "script.h"
+#include "../Scripts/script.h"
+#include "Hud.h"
+#include "HudColour.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -1,7 +1,7 @@
 // places and sizes on the 640 x 448 screen scaled to the real one
 #pragma once
 
-#include "skeleton.h"
+#include "../app/skeleton.h"
 
 // the screen the HUD's, the front end's and the scripts' coordinates are written for (the PS2's 640 x 448)
 #define DEFAULT_SCREEN_WIDTH 640.0f

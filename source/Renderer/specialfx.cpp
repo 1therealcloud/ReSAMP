@@ -20,7 +20,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/World.h"
 #include "../Effects/fx.h"
-#include "../FrontEnd/hud_colour.h"
+#include "../FrontEnd/HudColour.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"

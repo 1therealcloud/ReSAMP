@@ -1,5 +1,6 @@
 #include "textdraw.h"
 
+#include "../FrontEnd/ScreenScale.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -7,7 +8,6 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/messages.h"
-#include "../app/screenscale.h"
 #include "../platform/platform.h"
 #include "model_preview.h"
 

@@ -15,9 +15,10 @@
 #include "../../Core/Timer.h"
 #include "../../Core/World.h"
 #include "../../FrontEnd/Frontend.h"
+#include "../../FrontEnd/Hud.h"
+#include "../../FrontEnd/MenuSystem.h"
 #include "../../FrontEnd/Radar.h"
-#include "../../FrontEnd/hud.h"
-#include "../../FrontEnd/menusystem.h"
+#include "../../FrontEnd/ScreenScale.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -34,7 +35,6 @@
 #include "../../Text/text.h"
 #include "../../Vehicles/Automobile.h"
 #include "../../Vehicles/handlingMgr.h"
-#include "../../app/screenscale.h"
 #include "../script.h"
 
 #include <tracy/Tracy.hpp>
