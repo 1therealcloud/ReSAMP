@@ -1,8 +1,8 @@
 # Plugins
 
-The game loads every `*.dll2` (Windows) or `*.so2` (Linux) in the game's own folder, then in its `plugins` folder, each in the order of their names. Subfolders and other files are left alone. If both have a file of the same name, only the one in the game's folder is loaded. `.asi` plugins don't work: they are built for the original's 32-bit memory.
+The game loads every `*.dll2` (Windows) or `*.so2` (Linux, macOS) in the game's own folder, then in its `plugins` folder, each in the order of their names. Subfolders and other files are left alone. If both have a file of the same name, only the one in the game's folder is loaded. `.asi` plugins don't work: they are built for the original's 32-bit memory.
 
-MoonLoader is such a plugin. Without `moonloader.dll2` (`.so2`) the Lua scripts don't run; the rest of the game doesn't need it.
+MoonLoader is such a plugin. It isn't there on macOS yet: its LuaJIT is built for x64 Windows and Linux only. Without `moonloader.dll2` (`.so2`) the Lua scripts don't run; the rest of the game doesn't need it.
 
 ## Writing one
 
@@ -36,7 +36,7 @@ It has to be of the game's architecture: an x64 game loads x64 plugins only. Fro
 cl /std:c++17 /O2 /EHsc /LD /I include plugins\example.cpp /Fe:example.dll2
 ```
 
-On Linux:
+On Linux and macOS:
 
 ```
 g++ -std=c++17 -O2 -shared -fPIC -fvisibility=hidden -I include plugins/example.cpp -o example.so2

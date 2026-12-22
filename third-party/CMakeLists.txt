@@ -1,7 +1,7 @@
 set(CMAKE_FOLDER third-party)
 set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL ON)
 
-if(WIN32)
+if(WIN32 OR APPLE)
 	set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 	set(SDL_STATIC ON CACHE BOOL "" FORCE)
 	set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
@@ -26,7 +26,9 @@ if(WIN32)
 	endforeach()
 	add_subdirectory(freetype EXCLUDE_FROM_ALL)
 	add_library(Freetype::Freetype ALIAS freetype)
+endif()
 
+if(WIN32)
 	foreach(option BUILD_CURL_EXE BUILD_LIBCURL_DOCS BUILD_MISC_DOCS ENABLE_CURL_MANUAL BUILD_EXAMPLES CURL_ENABLE_EXPORT_TARGET
 			CURL_USE_LIBPSL CURL_USE_LIBSSH2 CURL_USE_GSSAPI CURL_ZLIB CURL_BROTLI CURL_ZSTD USE_NGHTTP2 USE_LIBIDN2 ENABLE_ARES CURL_USE_OPENSSL)
 		set(${option} OFF CACHE BOOL "" FORCE)
@@ -42,6 +44,10 @@ if(WIN32)
 		iconv/libcharset/lib/localcharset.c)
 	target_compile_definitions(iconv PRIVATE BUILDING_LIBICONV BUILDING_LIBCHARSET LIBDIR="" _CRT_SECURE_NO_WARNINGS)
 	target_include_directories(iconv PUBLIC iconv PRIVATE iconv/lib iconv/libcharset/include)
+elseif(APPLE)
+	# the system's
+	find_package(CURL REQUIRED)
+	find_package(Iconv REQUIRED)
 else()
 	find_package(SDL3 CONFIG REQUIRED)
 	find_package(CURL REQUIRED)
@@ -72,11 +78,16 @@ target_compile_options(OpenAL PRIVATE
 	$<$<CONFIG:Debug>:$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>>
 )
 
+if(APPLE)
+	# efx.h takes FLT_MIN and FLT_MAX from it, the c++ library there brings none
+	target_compile_options(OpenAL PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include cfloat>")
+endif()
+
 set(LIBRW_PLATFORM ${GTA_RENDERER} CACHE STRING "" FORCE)
 set(LIBRW_GL3_GFXLIB SDL3 CACHE STRING "" FORCE)
 set(LIBRW_TOOLS OFF CACHE BOOL "" FORCE)
 set(LIBRW_INSTALL OFF CACHE BOOL "" FORCE)
-if(WIN32)
+if(WIN32 OR APPLE)
 	# satisfies librw's find_package(SDL3) with the sdl target above
 	file(WRITE ${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/sdl3-config.cmake "")
 endif()
@@ -96,8 +107,8 @@ target_link_libraries(librwgta PUBLIC librw)
 set(RAKNET_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(RakNet EXCLUDE_FROM_ALL)
 
-# luajit, moonloader's lua scripts
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+# luajit, moonloader's lua scripts. Its vm is x64's without gc64, macos has no memory in the low 2 gb for that
+if(GTA_ARCH STREQUAL "x64" AND NOT APPLE)
 	include(luajit.cmake)
 endif()
 

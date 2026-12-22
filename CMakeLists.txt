@@ -1,11 +1,20 @@
 cmake_minimum_required(VERSION 3.24)
+# macos: the oldest moltenvk runs on
+set(CMAKE_OSX_DEPLOYMENT_TARGET 12.0 CACHE STRING "")
 project(gta_sa C CXX)
 
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
 	set(CMAKE_BUILD_TYPE Debug CACHE STRING "" FORCE)
 endif()
 
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+# macos may build for the other architecture than the machine's
+set(target_processor ${CMAKE_SYSTEM_PROCESSOR})
+if(APPLE AND CMAKE_OSX_ARCHITECTURES)
+	set(target_processor ${CMAKE_OSX_ARCHITECTURES})
+endif()
+if(NOT WIN32 AND target_processor MATCHES "^(arm64|aarch64)$")
+	set(GTA_ARCH arm64)
+elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
 	set(GTA_ARCH x64)
 else()
 	set(GTA_ARCH x86)
@@ -41,7 +50,7 @@ set(GTA_SRC_DIR ${CMAKE_SOURCE_DIR}/source)
 add_subdirectory(third-party)
 add_subdirectory(source)
 
-# luajit, so moonloader, is x64 only
+# luajit, so moonloader, is x64 windows and linux only
 if(TARGET luajit)
 	add_subdirectory(plugins/moonloader)
 	# built and put next to the game with it

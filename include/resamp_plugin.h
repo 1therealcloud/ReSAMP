@@ -1,4 +1,4 @@
-// ReSAMP's plugin api: a plugin is a .dll2 (.so2 on linux) in the game's folder or its plugins folder with a class derived from IPlugin
+// ReSAMP's plugin api: a plugin is a .dll2 (.so2 on linux and macos) in the game's folder or its plugins folder with a class derived from IPlugin
 // and RESAMP_PLUGIN(its name) in one of its files
 #pragma once
 

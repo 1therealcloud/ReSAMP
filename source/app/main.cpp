@@ -40,6 +40,7 @@
 #include <tracy/Tracy.hpp>
 
 #include <string.h>
+#include <string>
 
 extern bool anisotropySupported;
 
@@ -746,6 +747,18 @@ static int GameMain(void* instance)
 int main(int argc, char** argv)
 {
     SetCommandLineArgs(argc, argv);
+#if defined(PLATFORM_MACOS)
+    // the finder starts it in the home folder, the game's files are next to it
+    const char* folder = SDL_GetBasePath();
+    if (folder && !PathExists("models/gta3.img"))
+        SetWorkingDirectory(folder);
+#ifdef RW_VULKAN
+    // vulkan is moltenvk's, next to the game; without it sdl looks for an installed one
+    std::string vulkan = std::string(folder ? folder : "./") + "libMoltenVK.dylib";
+    if (PathExists(vulkan.c_str()))
+        SDL_SetHint(SDL_HINT_VULKAN_LIBRARY, vulkan.c_str());
+#endif
+#endif
     return GameMain(NULL);
 }
 #endif

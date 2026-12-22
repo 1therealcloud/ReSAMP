@@ -454,6 +454,13 @@ static void FontListFolder(const std::string& folder, int depth, std::vector<Fon
 
 static void FontListSystemFiles(std::vector<FontSystemFile>& out)
 {
+#if defined(PLATFORM_MACOS)
+    // arial, tahoma and the other microsoft's are in Supplemental
+    FontListFolder("/System/Library/Fonts", 0, out);
+    FontListFolder("/Library/Fonts", 0, out);
+    if (const char* home = getenv("HOME"))
+        FontListFolder(std::string(home) + "/Library/Fonts", 0, out);
+#else
     FontListFolder("/usr/share/fonts", 0, out);
     FontListFolder("/usr/local/share/fonts", 0, out);
     if (const char* home = getenv("HOME"))
@@ -461,6 +468,7 @@ static void FontListSystemFiles(std::vector<FontSystemFile>& out)
         FontListFolder(std::string(home) + "/.local/share/fonts", 0, out);
         FontListFolder(std::string(home) + "/.fonts", 0, out);
     }
+#endif
 }
 #endif
 

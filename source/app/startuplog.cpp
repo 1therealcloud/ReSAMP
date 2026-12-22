@@ -12,7 +12,9 @@
 #include <ctime>
 #include <string>
 
-#if defined(ARCH_X64) || defined(ARCH_X86)
+#if defined(PLATFORM_MACOS)
+#include <sys/sysctl.h>
+#elif defined(ARCH_X64) || defined(ARCH_X86)
 #define HAVE_CPUID
 #ifdef COMPILER_MSVC
 #include <intrin.h>
@@ -52,7 +54,13 @@ static int32 GetBuildNumber()
 static void GetCpuName(char* name, size_t size)
 {
     snprintf(name, size, "unknown");
-#ifdef HAVE_CPUID
+#if defined(PLATFORM_MACOS)
+    // cpuid is x86's only, this one names apple's too
+    char brand[64];
+    size_t length = sizeof(brand);
+    if (sysctlbyname("machdep.cpu.brand_string", brand, &length, NULL, 0) == 0)
+        snprintf(name, size, "%s", brand);
+#elif defined(HAVE_CPUID)
     uint32 regs[13] = {};
 #ifdef COMPILER_MSVC
     int info[4];
@@ -85,6 +93,10 @@ void LogStartup(int argc, char** argv)
 #endif
 #ifdef PLATFORM_WINDOWS
     const char* system = "Windows";
+#elif defined(PLATFORM_MACOS)
+    const char* system = "macOS";
+#elif defined(PLATFORM_ANDROID)
+    const char* system = "Android";
 #else
     const char* system = "Linux";
 #endif

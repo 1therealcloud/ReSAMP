@@ -1,14 +1,10 @@
 // the platform layer's linux only parts: /proc and inotify
+#include "internal.h"
 #include "platform.h"
 
-#include <SDL3/SDL.h>
 #include <dirent.h>
-#include <dlfcn.h>
-#include <execinfo.h>
 #include <link.h>
 #include <poll.h>
-#include <setjmp.h>
-#include <signal.h>
 #include <ucontext.h>
 #include <unistd.h>
 #include <unordered_map>
@@ -262,106 +258,6 @@ bool IsMemoryReadable(const void* memory, size_t size)
     return true;
 }
 
-// the crash report
-
-static char s_crashPath[GAME_MAX_PATH];
-static CrashReportProc s_crashProc;
-// a stack overflow leaves none for the handler
-static char s_crashStack[64 * 1024];
-
-static const struct
-{
-    int signal;
-    const char* name;
-} s_crashSignals[] = {
-    {SIGSEGV, "SIGSEGV"}, {SIGBUS, "SIGBUS"}, {SIGILL, "SIGILL"}, {SIGFPE, "SIGFPE"}, {SIGABRT, "SIGABRT"},
-};
-
-// "module+offset" of an address, its address alone outside the modules
-static void CrashFormatAddress(char* buffer, size_t size, const void* address)
-{
-    Dl_info info;
-    if (dladdr(address, &info) && info.dli_fname && info.dli_fname[0])
-    {
-        const char* name = strrchr(info.dli_fname, '/');
-        snprintf(buffer, size, "%s+%zx", name ? name + 1 : info.dli_fname, (size_t)((const char*)address - (const char*)info.dli_fbase));
-    }
-    else
-        snprintf(buffer, size, "%p", address);
-}
-
-static int CrashWriteModule(struct dl_phdr_info* info, size_t size, void* data)
-{
-    fprintf((FILE*)data, "%s    %p\n", info->dlpi_name[0] ? info->dlpi_name : program_invocation_short_name, (void*)info->dlpi_addr);
-    return 0;
-}
-
-static void CrashHandler(int signal, siginfo_t* info, void* userContext)
-{
-    static volatile sig_atomic_t s_entered;
-    if (!s_entered)
-    {
-        s_entered = 1;
-        FILE* file = fopen(s_crashPath, "a");
-        if (file)
-        {
-            const char* name = "signal";
-            for (size_t i = 0; i < SDL_arraysize(s_crashSignals); i++)
-            {
-                if (s_crashSignals[i].signal == signal)
-                    name = s_crashSignals[i].name;
-            }
-            char address[GAME_MAX_PATH + 32];
-
-            fprintf(file, "\n%s caught an exception.\n", program_invocation_short_name);
-            fprintf(file, "> Exception record:\n");
-            fprintf(file, "Cause: %s, code: %d\n", name, info->si_code);
-            fprintf(file, "Address: %p\n", info->si_addr);
-            char location[sizeof(address)];
-            location[0] = '\0';
-
-            const ucontext_t* context = (const ucontext_t*)userContext;
-#if defined(ARCH_X64)
-            const greg_t* r = context->uc_mcontext.gregs;
-            CrashFormatAddress(address, sizeof(address), (const void*)r[REG_RIP]);
-            fprintf(file, "Module: %s\n", address);
-            SDL_strlcpy(location, address, sizeof(location));
-            fprintf(file, "> Exception context:\n");
-            fprintf(file, "RAX: %016llx    RBX: %016llx    RCX: %016llx\n", r[REG_RAX], r[REG_RBX], r[REG_RCX]);
-            fprintf(file, "RDX: %016llx    RSI: %016llx    RDI: %016llx\n", r[REG_RDX], r[REG_RSI], r[REG_RDI]);
-            fprintf(file, "RBP: %016llx    RSP: %016llx    RIP: %016llx\n", r[REG_RBP], r[REG_RSP], r[REG_RIP]);
-            fprintf(file, "R8:  %016llx    R9:  %016llx    R10: %016llx\n", r[REG_R8], r[REG_R9], r[REG_R10]);
-            fprintf(file, "R11: %016llx    R12: %016llx    R13: %016llx\n", r[REG_R11], r[REG_R12], r[REG_R13]);
-            fprintf(file, "R14: %016llx    R15: %016llx    EFlags: %08llx\n", r[REG_R14], r[REG_R15], r[REG_EFL]);
-#else
-            (void)context;
-#endif
-
-            // the handler's own frames and the signal's trampoline come first
-            void* frames[64];
-            int count = backtrace(frames, SDL_arraysize(frames));
-            fprintf(file, "> Stack:\n");
-            for (int i = 0; i < count; i++)
-            {
-                CrashFormatAddress(address, sizeof(address), frames[i]);
-                fprintf(file, "%s\n", address);
-            }
-
-            fprintf(file, "> Modules:\n");
-            dl_iterate_phdr(CrashWriteModule, file);
-            fclose(file);
-
-            // not async signal safe, the report is written already if it hangs
-            if (s_crashProc)
-                s_crashProc(name, location[0] ? location : "unknown");
-        }
-    }
-
-    // SA_RESETHAND put the default back: a fault comes again on the return, a sent signal is sent again
-    if (info->si_code <= 0)
-        raise(signal);
-}
-
 size_t GetProcessMemoryUsage()
 {
     // statm's second number: the resident pages
@@ -376,67 +272,44 @@ size_t GetProcessMemoryUsage()
     return (size_t)resident * (size_t)sysconf(_SC_PAGESIZE);
 }
 
-void SetDebugOutputHandler(DebugOutputProc proc) {}
-
-static thread_local sigjmp_buf* s_pGuardJump;
-
-static void GuardHandler(int signal)
+const char* CrashProcessName()
 {
-    siglongjmp(*s_pGuardJump, 1);
+    return program_invocation_short_name;
 }
 
-bool RunGuarded(void (*proc)(void*), void* data)
+const void* CrashInstruction(const void* userContext)
 {
-    struct sigaction action, oldSegv, oldBus;
-    memset(&action, 0, sizeof(action));
-    action.sa_handler = GuardHandler;
-    action.sa_flags = SA_ONSTACK | SA_NODEFER;
-    sigemptyset(&action.sa_mask);
-    sigaction(SIGSEGV, &action, &oldSegv);
-    sigaction(SIGBUS, &action, &oldBus);
-
-    sigjmp_buf jump;
-    sigjmp_buf* pOldJump = s_pGuardJump;
-    s_pGuardJump = &jump;
-    bool bOk = true;
-    if (sigsetjmp(jump, 1) == 0)
-        proc(data);
-    else
-        bOk = false;
-    s_pGuardJump = pOldJump;
-
-    sigaction(SIGSEGV, &oldSegv, NULL);
-    sigaction(SIGBUS, &oldBus, NULL);
-    return bOk;
+#if defined(ARCH_X64)
+    return (const void*)((const ucontext_t*)userContext)->uc_mcontext.gregs[REG_RIP];
+#else
+    (void)userContext;
+    return NULL;
+#endif
 }
 
-void InstallCrashHandler(const char* path, CrashReportProc proc)
+void CrashWriteRegisters(FILE* file, const void* userContext)
 {
-    if (!path || s_crashPath[0])
-        return;
-    SDL_strlcpy(s_crashPath, path, sizeof(s_crashPath));
-    s_crashProc = proc;
-
-    // the first backtrace loads libgcc, which mustn't happen in the handler
-    void* frame;
-    backtrace(&frame, 1);
-
-    stack_t stack;
-    stack.ss_sp = s_crashStack;
-    stack.ss_size = sizeof(s_crashStack);
-    stack.ss_flags = 0;
-    sigaltstack(&stack, NULL);
-
-    struct sigaction action;
-    memset(&action, 0, sizeof(action));
-    action.sa_sigaction = CrashHandler;
-    action.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESETHAND;
-    sigemptyset(&action.sa_mask);
-    for (size_t i = 0; i < SDL_arraysize(s_crashSignals); i++)
-        sigaction(s_crashSignals[i].signal, &action, NULL);
+#if defined(ARCH_X64)
+    const greg_t* r = ((const ucontext_t*)userContext)->uc_mcontext.gregs;
+    fprintf(file, "RAX: %016llx    RBX: %016llx    RCX: %016llx\n", r[REG_RAX], r[REG_RBX], r[REG_RCX]);
+    fprintf(file, "RDX: %016llx    RSI: %016llx    RDI: %016llx\n", r[REG_RDX], r[REG_RSI], r[REG_RDI]);
+    fprintf(file, "RBP: %016llx    RSP: %016llx    RIP: %016llx\n", r[REG_RBP], r[REG_RSP], r[REG_RIP]);
+    fprintf(file, "R8:  %016llx    R9:  %016llx    R10: %016llx\n", r[REG_R8], r[REG_R9], r[REG_R10]);
+    fprintf(file, "R11: %016llx    R12: %016llx    R13: %016llx\n", r[REG_R11], r[REG_R12], r[REG_R13]);
+    fprintf(file, "R14: %016llx    R15: %016llx    EFlags: %08llx\n", r[REG_R14], r[REG_R15], r[REG_EFL]);
+#else
+    (void)file;
+    (void)userContext;
+#endif
 }
 
-void RaiseFatalError()
+static int CrashWriteModule(struct dl_phdr_info* info, size_t size, void* data)
 {
-    abort();
+    fprintf((FILE*)data, "%s    %p\n", info->dlpi_name[0] ? info->dlpi_name : program_invocation_short_name, (void*)info->dlpi_addr);
+    return 0;
+}
+
+void CrashWriteModules(FILE* file)
+{
+    dl_iterate_phdr(CrashWriteModule, file);
 }

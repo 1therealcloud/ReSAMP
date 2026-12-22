@@ -51,8 +51,8 @@ bool SetWorkingDirectory(const char* path);
 #define PATH_SEPARATOR '/'
 #define PATH_SEPARATOR_STRING "/"
 #endif
-// where the user's files go: the documents folder on windows (the original's "My Documents"), $XDG_DATA_HOME or
-// ~/.local/share elsewhere; without a trailing separator, false if there is none
+// where the user's files go: the documents folder on windows (the original's "My Documents"), ~/Library/Application Support
+// on macos, $XDG_DATA_HOME or ~/.local/share elsewhere; without a trailing separator, false if there is none
 bool GetUserDataDirectory(char* buffer, size_t size);
 
 // the game names its files as windows' file system takes them: with backslashes, in any case. Off windows a game
@@ -115,8 +115,8 @@ ePathType GetPathType(const char* path);
 // a file's size and last write as ReadDirectory gives them, false if it isn't there
 bool GetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime);
 
-// a folder's changes, its subfolders' included: ReadDirectoryChangesW on windows, inotify on linux (nothing
-// elsewhere). Files and folders coming, going, renamed or written are reported; a folder's own times aren't
+// a folder's changes, its subfolders' included: ReadDirectoryChangesW on windows, inotify on linux, fsevents on
+// macos. Files and folders coming, going, renamed or written are reported; a folder's own times aren't
 struct DirectoryWatcher;
 enum eWatchResult
 {

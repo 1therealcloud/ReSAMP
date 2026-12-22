@@ -5,8 +5,12 @@
 
 #include <SDL3/SDL.h>
 #include <dirent.h>
+#include <dlfcn.h>
+#include <execinfo.h>
 #include <fcntl.h>
 #include <mutex>
+#include <setjmp.h>
+#include <signal.h>
 #include <unistd.h>
 #include <unordered_map>
 
@@ -19,6 +23,33 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 
+// the locale's name (language_territory.charset@modifier) for a category, NULL if it isn't set
+static const char* GetLocaleName(const char* category)
+{
+    const char* locale = getenv("LC_ALL");
+    if (!locale || !*locale)
+        locale = getenv(category);
+    if (!locale || !*locale)
+        locale = getenv("LANG");
+#if defined(PLATFORM_MACOS)
+    // started from the finder there's no environment, only the user's languages
+    if (!locale || !*locale)
+    {
+        static char name[32];
+        if (!name[0])
+        {
+            int count = 0;
+            SDL_Locale** locales = SDL_GetPreferredLocales(&count);
+            if (locales && count > 0)
+                snprintf(name, sizeof(name), "%s%s%s", locales[0]->language, locales[0]->country ? "_" : "", locales[0]->country ? locales[0]->country : "");
+            SDL_free(locales);
+        }
+        locale = name;
+    }
+#endif
+    return locale;
+}
+
 uint32_t GetWheelScrollLines()
 {
     return 3;
@@ -30,12 +61,7 @@ const char* GetSystemCharset()
 
     if (charset[0])
         return charset;
-    // LC_ALL, LC_CTYPE or LANG as language_territory.charset@modifier
-    const char* locale = getenv("LC_ALL");
-    if (!locale || !*locale)
-        locale = getenv("LC_CTYPE");
-    if (!locale || !*locale)
-        locale = getenv("LANG");
+    const char* locale = GetLocaleName("LC_CTYPE");
     const char* dot = locale ? strchr(locale, '.') : NULL;
     if (dot)
     {
@@ -127,7 +153,11 @@ bool GetUserDataDirectory(char* buffer, size_t size)
     if (data && data[0] == '/')
         written = snprintf(buffer, size, "%s", data);
     else if (home && home[0])
+#if defined(PLATFORM_MACOS)
+        written = snprintf(buffer, size, "%s/Library/Application Support", home);
+#else
         written = snprintf(buffer, size, "%s/.local/share", home);
+#endif
     else
         return false;
     if (written < 0 || (size_t)written >= size)
@@ -265,12 +295,7 @@ static uint16_t LocaleLanguageId()
     } languages[] = {
         {"en", 0x09}, {"de", 0x07}, {"fr", 0x0c}, {"es", 0x0a}, {"it", 0x10},
     };
-    const char* locale = getenv("LC_ALL");
-
-    if (!locale || !*locale)
-        locale = getenv("LC_MESSAGES");
-    if (!locale || !*locale)
-        locale = getenv("LANG");
+    const char* locale = GetLocaleName("LC_MESSAGES");
     if (!locale)
         locale = "";
 
@@ -292,6 +317,17 @@ void GetLanguageIds(uint16_t* system, uint16_t* user, uint16_t* keyboard)
 {
     // the keyboard's layout is the locale's language too
     *system = *user = *keyboard = LocaleLanguageId();
+}
+
+// a file's last write in nanoseconds
+static uint64_t GetWriteTime(const struct stat& info)
+{
+#if defined(PLATFORM_MACOS)
+    const struct timespec& time = info.st_mtimespec;
+#else
+    const struct timespec& time = info.st_mtim;
+#endif
+    return (uint64_t)time.tv_sec * 1000000000 + (uint64_t)time.tv_nsec;
 }
 
 struct Directory
@@ -326,7 +362,7 @@ bool ReadDirectory(Directory* directory, DirectoryEntry* entry)
     bool bFound = stat(full, &info) == 0;
     entry->isDirectory = bFound && S_ISDIR(info.st_mode);
     entry->size = bFound && !entry->isDirectory ? (uint64_t)info.st_size : 0;
-    entry->writeTime = bFound ? (uint64_t)info.st_mtim.tv_sec * 1000000000 + (uint64_t)info.st_mtim.tv_nsec : 0;
+    entry->writeTime = bFound ? GetWriteTime(info) : 0;
     return true;
 }
 
@@ -352,7 +388,7 @@ bool GetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime)
     if (stat(ResolveGamePath(path, resolved, sizeof(resolved)), &info) != 0)
         return false;
     *size = S_ISDIR(info.st_mode) ? 0 : (uint64_t)info.st_size;
-    *writeTime = (uint64_t)info.st_mtim.tv_sec * 1000000000 + (uint64_t)info.st_mtim.tv_nsec;
+    *writeTime = GetWriteTime(info);
     return true;
 }
 
@@ -444,6 +480,11 @@ char** GetCommandLineArgs(int* argc)
 
 bool ReserveAddressSpace(uintptr_t address, size_t size)
 {
+#if defined(PLATFORM_MACOS)
+    // the first 4 gb are the binary's __PAGEZERO: nothing is ever there, and nothing can be mapped
+    if (address + size <= 0x100000000)
+        return true;
+#endif
     void* p = mmap((void*)address, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     if (p == MAP_FAILED)
         return false;
@@ -451,4 +492,169 @@ bool ReserveAddressSpace(uintptr_t address, size_t size)
         return true;
     munmap(p, size);
     return false;
+}
+
+// the crash report
+
+static char s_crashPath[GAME_MAX_PATH];
+static CrashReportProc s_crashProc;
+// a stack overflow leaves none for the handler
+static char s_crashStack[64 * 1024];
+
+static const struct
+{
+    int signal;
+    const char* name;
+} s_crashSignals[] = {
+    {SIGSEGV, "SIGSEGV"}, {SIGBUS, "SIGBUS"}, {SIGILL, "SIGILL"}, {SIGFPE, "SIGFPE"}, {SIGABRT, "SIGABRT"},
+#if defined(PLATFORM_MACOS)
+    {SIGTRAP, "SIGTRAP"}, // clang's trap on arm64
+#endif
+};
+
+// "module+offset" of an address, its address alone outside the modules
+static void CrashFormatAddress(char* buffer, size_t size, const void* address)
+{
+    Dl_info info;
+    if (dladdr(address, &info) && info.dli_fname && info.dli_fname[0])
+    {
+        const char* name = strrchr(info.dli_fname, '/');
+        snprintf(buffer, size, "%s+%zx", name ? name + 1 : info.dli_fname, (size_t)((const char*)address - (const char*)info.dli_fbase));
+    }
+    else
+        snprintf(buffer, size, "%p", address);
+}
+
+// sent by a process (abort, kill) rather than by a fault
+static bool IsSignalSent(const siginfo_t* info)
+{
+#if defined(PLATFORM_MACOS)
+    // SI_USER and the others are positive there
+    return info->si_code <= 0 || info->si_code >= SI_USER;
+#else
+    return info->si_code <= 0;
+#endif
+}
+
+static void CrashHandler(int signal, siginfo_t* info, void* userContext)
+{
+    static volatile sig_atomic_t s_entered;
+    if (!s_entered)
+    {
+        s_entered = 1;
+        FILE* file = fopen(s_crashPath, "a");
+        if (file)
+        {
+            const char* name = "signal";
+            for (size_t i = 0; i < SDL_arraysize(s_crashSignals); i++)
+            {
+                if (s_crashSignals[i].signal == signal)
+                    name = s_crashSignals[i].name;
+            }
+            char address[GAME_MAX_PATH + 32];
+
+            fprintf(file, "\n%s caught an exception.\n", CrashProcessName());
+            fprintf(file, "> Exception record:\n");
+            fprintf(file, "Cause: %s, code: %d\n", name, info->si_code);
+            fprintf(file, "Address: %p\n", info->si_addr);
+            char location[sizeof(address)];
+            location[0] = '\0';
+
+            const void* instruction = CrashInstruction(userContext);
+            if (instruction)
+            {
+                CrashFormatAddress(location, sizeof(location), instruction);
+                fprintf(file, "Module: %s\n", location);
+                fprintf(file, "> Exception context:\n");
+                CrashWriteRegisters(file, userContext);
+            }
+
+            // the handler's own frames and the signal's trampoline come first
+            void* frames[64];
+            int count = backtrace(frames, SDL_arraysize(frames));
+            fprintf(file, "> Stack:\n");
+            for (int i = 0; i < count; i++)
+            {
+                CrashFormatAddress(address, sizeof(address), frames[i]);
+                fprintf(file, "%s\n", address);
+            }
+
+            fprintf(file, "> Modules:\n");
+            CrashWriteModules(file);
+            fclose(file);
+
+            // not async signal safe, the report is written already if it hangs
+            if (s_crashProc)
+                s_crashProc(name, location[0] ? location : "unknown");
+        }
+    }
+
+    // SA_RESETHAND put the default back: a fault comes again on the return, a sent signal is sent again
+    if (IsSignalSent(info))
+        raise(signal);
+}
+
+void InstallCrashHandler(const char* path, CrashReportProc proc)
+{
+    if (!path || s_crashPath[0])
+        return;
+    SDL_strlcpy(s_crashPath, path, sizeof(s_crashPath));
+    s_crashProc = proc;
+
+    // the first backtrace loads libgcc, which mustn't happen in the handler
+    void* frame;
+    backtrace(&frame, 1);
+
+    stack_t stack;
+    stack.ss_sp = s_crashStack;
+    stack.ss_size = sizeof(s_crashStack);
+    stack.ss_flags = 0;
+    sigaltstack(&stack, NULL);
+
+    struct sigaction action;
+    memset(&action, 0, sizeof(action));
+    action.sa_sigaction = CrashHandler;
+    action.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESETHAND;
+    sigemptyset(&action.sa_mask);
+    for (size_t i = 0; i < SDL_arraysize(s_crashSignals); i++)
+        sigaction(s_crashSignals[i].signal, &action, NULL);
+}
+
+void RaiseFatalError()
+{
+    abort();
+}
+
+void SetDebugOutputHandler(DebugOutputProc proc) {}
+
+static thread_local sigjmp_buf* s_pGuardJump;
+
+static void GuardHandler(int signal)
+{
+    siglongjmp(*s_pGuardJump, 1);
+}
+
+bool RunGuarded(void (*proc)(void*), void* data)
+{
+    struct sigaction action, oldSegv, oldBus;
+    memset(&action, 0, sizeof(action));
+    action.sa_handler = GuardHandler;
+    action.sa_flags = SA_ONSTACK | SA_NODEFER;
+    sigemptyset(&action.sa_mask);
+    sigaction(SIGSEGV, &action, &oldSegv);
+    sigaction(SIGBUS, &action, &oldBus);
+
+    sigjmp_buf jump;
+    sigjmp_buf* pOldJump = s_pGuardJump;
+    s_pGuardJump = &jump;
+    bool bOk = true;
+    if (sigsetjmp(jump, 1) == 0)
+        proc(data);
+    else
+        bOk = false;
+    s_pGuardJump = pOldJump;
+
+    sigaction(SIGSEGV, &oldSegv, NULL);
+    sigaction(SIGBUS, &oldBus, NULL);
+    return bOk;
 }
