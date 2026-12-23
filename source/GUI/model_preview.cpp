@@ -11,7 +11,7 @@
 #include "../Renderer/World/VisibilityPlugins.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 
 #include <string.h>

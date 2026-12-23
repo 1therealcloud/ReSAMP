@@ -5,7 +5,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/handlingMgr.h"
-#include "Camera.h"
+#include "Camera/Camera.h"
 
 #include <tracy/Tracy.hpp>
 

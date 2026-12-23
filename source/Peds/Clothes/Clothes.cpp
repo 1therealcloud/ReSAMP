@@ -11,7 +11,7 @@
 #include "../../ModelInfo/PedModelInfo.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Vehicles/handlingMgr.h"
-#include "../../World/Streaming.h"
+#include "../../World/Streaming/Streaming.h"
 #include "../Stats.h"
 #include "ClothesBuilder.h"
 

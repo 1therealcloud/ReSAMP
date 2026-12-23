@@ -1,8 +1,8 @@
 #include "Clock.h"
 
-#include "../Core/Timer.h"
-#include "../Vehicles/handlingMgr.h"
-#include "Camera.h"
+#include "../../Core/Timer.h"
+#include "../../Vehicles/handlingMgr.h"
+#include "../Camera/Camera.h"
 
 #include <tracy/Tracy.hpp>
 

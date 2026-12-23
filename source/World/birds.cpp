@@ -11,12 +11,12 @@
 #include "../Renderer/Sprite.h"
 #include "../Renderer/World/Effects/specialfx.h"
 #include "../Renderer/World/clouds.h"
-#include "../Vehicles/WaterLevel.h"
 #include "../app/Game.h"
-#include "Camera.h"
-#include "Clock.h"
+#include "Camera/Camera.h"
+#include "Water/WaterLevel.h"
+#include "Weather/Clock.h"
+#include "Weather/weather.h"
 #include "World.h"
-#include "weather.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -5,7 +5,7 @@
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../app/skeleton.h"
 #include "DXUT/guibase.h"
 

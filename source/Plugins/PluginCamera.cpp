@@ -1,7 +1,7 @@
 // the plugins' camera
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
+#include "../World/Camera/ScriptCamera.h"
 #include "../World/Entity/Entity.h"
-#include "../World/ScriptCamera.h"
 #include "PluginApi.h"
 
 #define PLUGIN_CAMERA_SCRIPT_CONTROL 1

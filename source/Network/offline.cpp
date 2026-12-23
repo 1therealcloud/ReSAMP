@@ -9,10 +9,10 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Clock.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
+#include "../World/Weather/Clock.h"
+#include "../World/Weather/weather.h"
 #include "../World/World.h"
-#include "../World/weather.h"
 
 #include <stdlib.h>
 

@@ -1,9 +1,9 @@
 #include "ScriptCamera.h"
 
-#include "../Network/netgame.h"
-#include "../Network/objectpool.h"
+#include "../../Network/netgame.h"
+#include "../../Network/objectpool.h"
+#include "../Objects/Object.h"
 #include "Camera.h"
-#include "Objects/Object.h"
 
 // ---- scripted camera (sa-mp's CCamera wrapper) ----
 static uint16 s_wCameraObject = 0xFFFF; // AttachCameraToObject target

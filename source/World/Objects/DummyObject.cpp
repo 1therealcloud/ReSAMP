@@ -2,7 +2,7 @@
 
 #include "../../Vehicles/handlingMgr.h"
 #include "../Buildings/IplStore.h"
-#include "../Camera.h"
+#include "../Camera/Camera.h"
 #include "Object.h"
 
 CDummyObject::CDummyObject() {}

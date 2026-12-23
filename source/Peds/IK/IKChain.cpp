@@ -8,7 +8,7 @@
 #include "../../Renderer/World/Effects/fxManager.h"
 #include "../../Task/TaskBasic.h"
 #include "../../Vehicles/handlingMgr.h"
-#include "../../World/Camera.h"
+#include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/World.h"
 #include "../Ped.h"

@@ -3,7 +3,7 @@
 #include "../Core/General.h"
 #include "../Core/MemoryMgr.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Pools.h"
 #include "ColBvh.h"
 #include "ColTriangle.h"

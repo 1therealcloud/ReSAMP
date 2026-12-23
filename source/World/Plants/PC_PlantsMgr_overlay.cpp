@@ -1,13 +1,13 @@
-#include "../Collision/SurfaceTable.h"
-#include "../Core/FileMgr.h"
-#include "../ModLoader/DataMerge.h"
-#include "../Renderer/Pipes/PC_GrassRenderer.h"
-#include "../Renderer/RwStuff/TxdStore.h"
-#include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/color.h"
+#include "../../Collision/SurfaceTable.h"
+#include "../../Core/FileMgr.h"
+#include "../../ModLoader/DataMerge.h"
+#include "../../Renderer/Pipes/PC_GrassRenderer.h"
+#include "../../Renderer/RwStuff/TxdStore.h"
+#include "../../Renderer/RwStuff/handy.h"
+#include "../../Renderer/color.h"
+#include "../Streaming/Streaming.h"
 #include "PC_PlantsMgr.h"
 #include "PlantSurfPropMgr.h"
-#include "Streaming.h"
 
 #include <stdio.h>
 #include <stdlib.h>

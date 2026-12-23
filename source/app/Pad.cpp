@@ -13,7 +13,7 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "ControllerConfig.h"
 #include "app.h"
 #include "skeleton.h"

@@ -8,7 +8,7 @@
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"
 #include "../../Weapons/WeaponInfo.h"
-#include "../../World/Camera.h"
+#include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Objects/ObjectMaterial.h"
 #include "../../app/Game.h"

@@ -10,7 +10,7 @@
 #include "../SoundBanks.h"
 #include "../Sounds.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../../World/Camera.h"
+#include "../../World/Camera/Camera.h"
 
 void CAEDoorAudioEntity::StaticInitialise()
 {

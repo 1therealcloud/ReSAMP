@@ -14,10 +14,10 @@
 #include "../Renderer/World/Effects/fx.h"
 #include "../Renderer/World/Effects/fxSystem.h"
 #include "../Renderer/World/Effects/fxUtils.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Entity/Physical.h"
+#include "../World/Water/WaterLevel.h"
 #include "Vehicle.h"
-#include "WaterLevel.h"
 #include "handlingMgr.h"
 
 float fVolMultiplier = 1.0f;

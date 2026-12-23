@@ -18,9 +18,9 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Pools.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 
 CActorPool::CActorPool()

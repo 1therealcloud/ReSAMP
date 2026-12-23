@@ -16,7 +16,7 @@
 #include "../Renderer/World/Effects/fxSystem.h"
 #include "../Renderer/World/VisibilityPlugins.h"
 #include "../Weapons/explosion.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
@@ -28,7 +28,7 @@
 #include <string.h>
 
 // gpWaterRaster, the water's raster
-#include "WaterLevel.h"
+#include "../World/Water/WaterLevel.h"
 
 // Beyond this distance from the player an abandoned or wrecked boat stops dead
 static const float SECOND_LOD_DISTANCE = 150.0f;

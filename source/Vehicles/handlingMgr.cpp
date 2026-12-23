@@ -3,7 +3,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
 #include "../ModLoader/DataMerge.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "VehicleAnimGroupData.h"
 
 #include <stdio.h>

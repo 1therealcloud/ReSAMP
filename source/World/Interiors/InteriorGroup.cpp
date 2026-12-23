@@ -9,9 +9,9 @@
 #include "../../Peds/Ped.h"
 #include "../../Vehicles/handlingMgr.h"
 #include "../2dEffect.h"
-#include "../Clock.h"
 #include "../Entity/Entity.h"
-#include "../Streaming.h"
+#include "../Streaming/Streaming.h"
+#include "../Weather/Clock.h"
 #include "Interior.h"
 #include "InteriorManager.h"
 

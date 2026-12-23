@@ -18,11 +18,11 @@
 #include "../Renderer/World/Shadows.h"
 #include "../Renderer/color.h"
 #include "../Vehicles/Vehicle.h"
-#include "Camera.h"
+#include "Camera/Camera.h"
 #include "Objects/Object.h"
 #include "Pools.h"
 #include "Sector.h"
-#include "TimeCycle.h"
+#include "Weather/TimeCycle.h"
 #include "World.h"
 
 #include <tracy/Tracy.hpp>

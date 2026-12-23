@@ -35,7 +35,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/2dEffect.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"

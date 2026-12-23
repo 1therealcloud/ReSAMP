@@ -15,7 +15,7 @@
 #include "../../Vehicles/handlingMgr.h"
 #include "../../app/Game.h"
 #include "../2dEffect.h"
-#include "../Camera.h"
+#include "../Camera/Camera.h"
 #include "../Entity/Entity.h"
 #include "../Pools.h"
 #include "../World.h"

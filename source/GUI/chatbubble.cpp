@@ -9,7 +9,7 @@
 #include "../Network/remoteplayer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "label.h"
 
 #include <string.h>

@@ -2,7 +2,7 @@
 
 #include "../FrontEnd/Frontend.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "ControllerConfig.h"
 #include "Pad.h"
 #include "skeleton.h"

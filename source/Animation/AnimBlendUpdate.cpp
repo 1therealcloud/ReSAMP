@@ -3,7 +3,7 @@
 #include "../Renderer/RwStuff/handy.h"
 #include "../Task/TaskAnims.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendHierarchy.h"

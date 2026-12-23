@@ -28,7 +28,7 @@
 #include "../World/Interiors/Interior.h"
 #include "../World/Interiors/InteriorManager.h"
 #include "../World/Objects/Object.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../World/entryexits.h"
 #include "../app/Pad.h"

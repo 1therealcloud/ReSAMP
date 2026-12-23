@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/_types.h"
+#include "../../Core/_types.h"
 
 // the surface types that can have plant properties: 178, one short of NUM_SURFACE_TYPES, so the last surface
 // (SURFACE_TYPE_RAILTRACK) never has any; and the properties there's room for

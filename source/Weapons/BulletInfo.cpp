@@ -16,7 +16,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Fire.h"
 #include "../World/Objects/Object.h"
 #include "../World/Objects/ObjectData.h"

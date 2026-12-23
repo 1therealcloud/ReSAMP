@@ -3,7 +3,7 @@
 #include "../Collision/ColModel.h" // GetBoundingBox's body needs CColModel
 #include "../Core/KeyGen.h"
 #include "../Core/_types.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 
 class C2dEffect;
 class CAtomicModelInfo;

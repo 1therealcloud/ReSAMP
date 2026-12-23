@@ -1,7 +1,7 @@
 #include "skidmarks.h"
 
 #include "../../../Core/Timer.h"
-#include "../../../World/Camera.h"
+#include "../../../World/Camera/Camera.h"
 #include "../../Pipes/CustomBuildingRenderer.h"
 #include "../../RenderZone.h"
 #include "../../RwStuff/TxdStore.h"

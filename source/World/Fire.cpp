@@ -23,10 +23,10 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/WaterLevel.h"
-#include "Camera.h"
+#include "Camera/Camera.h"
 #include "Objects/Object.h"
 #include "Pools.h"
+#include "Water/WaterLevel.h"
 #include "World.h"
 
 #include <tracy/Tracy.hpp>

@@ -12,15 +12,15 @@
 #include "../Renderer/World/Coronas.h"
 #include "../Renderer/World/PointLights.h"
 #include "../Vehicles/handlingMgr.h"
-#include "Camera.h"
-#include "Clock.h"
+#include "Camera/Camera.h"
 #include "Entity/Entity.h"
 #include "Entity/Physical.h"
 #include "Objects/Object.h"
 #include "Pools.h"
-#include "TimeCycle.h"
+#include "Weather/Clock.h"
+#include "Weather/TimeCycle.h"
+#include "Weather/weather.h"
 #include "World.h"
-#include "weather.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -11,7 +11,7 @@
 #include "../../Peds/player.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/Weapon.h"
-#include "../../World/Camera.h"
+#include "../../World/Camera/Camera.h"
 #include "../AESoundManager.h"
 #include "../AudioEngine.h"
 #include "../GameAudioEvents.h"

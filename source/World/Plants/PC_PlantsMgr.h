@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../Core/Maths/Vector.h"
-#include "../Core/_types.h"
-#include "../Renderer/color.h"
+#include "../../Core/Maths/Vector.h"
+#include "../../Core/_types.h"
+#include "../../Renderer/color.h"
 
 // the triangle skip mask that processes every triangle (else only those whose index & 7 equals the mask)
 #define PLANTMGR_PROCESS_ALL_TRIS 0xFAFAFAFA

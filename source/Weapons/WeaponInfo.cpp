@@ -9,7 +9,7 @@
 #include "../Peds/Stats.h"
 #include "../Task/TaskAttack.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 
 #include <stdio.h>

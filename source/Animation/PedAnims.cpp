@@ -12,7 +12,7 @@
 #include "../Task/TaskManager.h"
 #include "../Task/TaskTypes.h"
 #include "../World/Pools.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimManager.h"

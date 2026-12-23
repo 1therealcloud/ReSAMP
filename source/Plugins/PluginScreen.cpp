@@ -5,7 +5,7 @@
 #include "../Renderer/Sprite.h"
 #include "../Renderer/sprite2d.h"
 #include "../Scripts/script.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../app/Pad.h"
 #include "../app/app.h"
 #include "../app/keyboard.h"

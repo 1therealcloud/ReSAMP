@@ -3,7 +3,7 @@
 #include "../Core/MemoryMgr.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Vehicles/handlingMgr.h"
-#include "Camera.h"
+#include "Camera/Camera.h"
 
 #include <string.h>
 

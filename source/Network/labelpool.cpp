@@ -5,7 +5,7 @@
 #include "../GUI/gui.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "localplayer.h"
 #include "playerpool.h"
 #include "remoteplayer.h"

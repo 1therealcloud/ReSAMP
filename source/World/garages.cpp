@@ -39,11 +39,11 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../app/Pad.h"
 #include "../app/skeleton.h"
-#include "Camera.h"
+#include "Camera/Camera.h"
 #include "Objects/DummyObject.h"
 #include "Objects/Object.h"
 #include "Pools.h"
-#include "Streaming.h"
+#include "Streaming/Streaming.h"
 #include "World.h"
 
 #include <tracy/Tracy.hpp>

@@ -15,7 +15,7 @@
 #include "../../Weapons/WeaponInfo.h"
 #include "../2dEffect.h"
 #include "../Buildings/Building.h"
-#include "../Camera.h"
+#include "../Camera/Camera.h"
 #include "../Objects/Object.h"
 #include "../World.h"
 #include "../entryexits.h"

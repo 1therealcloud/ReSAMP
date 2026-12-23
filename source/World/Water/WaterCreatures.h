@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../Core/Maths/Vector.h"
-#include "../Core/Templates/ItemList.h"
-#include "../Core/_types.h"
+#include "../../Core/Maths/Vector.h"
+#include "../../Core/Templates/ItemList.h"
+#include "../../Core/_types.h"
 
 class CObject;
 

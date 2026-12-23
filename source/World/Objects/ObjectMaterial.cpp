@@ -6,7 +6,7 @@
 #include "../../Renderer/RwStuff/setup.h"
 #include "../../Renderer/font.h"
 #include "../../Renderer/sprite2d.h"
-#include "../Streaming.h"
+#include "../Streaming/Streaming.h"
 #include "Object.h"
 #include "ObjectMaterialText.h"
 

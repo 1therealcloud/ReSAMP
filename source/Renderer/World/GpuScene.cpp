@@ -6,7 +6,7 @@
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
-#include "../../World/Camera.h"
+#include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
 #include "../../World/Objects/Object.h"

@@ -10,7 +10,7 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/World.h"
 #include "handlingMgr.h"
 

@@ -1,34 +1,34 @@
 #include "WaterLevel.h"
 
-#include "../Collision/ColPoint.h"
-#include "../Core/FileMgr.h"
-#include "../Core/General.h"
-#include "../Core/Maths/Maths.h"
-#include "../Core/Maths/Vector.h"
-#include "../Core/Maths/Vector2D.h"
-#include "../Core/Maths/matrix.h"
-#include "../Core/Timer.h"
-#include "../ModelInfo/ModelIds.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
-#include "../Renderer/Pipes/CustomPipelinesCommon.h"
-#include "../Renderer/RenderZone.h"
-#include "../Renderer/RwStuff/TxdStore.h"
-#include "../Renderer/RwStuff/setup.h"
-#include "../Renderer/Sprite.h"
-#include "../Renderer/World/Effects/specialfx.h"
-#include "../Renderer/World/PostEffects.h"
-#include "../Renderer/World/RtShadows.h"
-#include "../Renderer/World/worldscan.h"
-#include "../World/Camera.h"
-#include "../World/Objects/Object.h"
-#include "../World/TimeCycle.h"
-#include "../World/World.h"
-#include "../World/weather.h"
-#include "../app/Game.h"
-#include "../app/skeleton.h"
-#include "Boat.h"
-#include "handlingMgr.h"
+#include "../../Collision/ColPoint.h"
+#include "../../Core/FileMgr.h"
+#include "../../Core/General.h"
+#include "../../Core/Maths/Maths.h"
+#include "../../Core/Maths/Vector.h"
+#include "../../Core/Maths/Vector2D.h"
+#include "../../Core/Maths/matrix.h"
+#include "../../Core/Timer.h"
+#include "../../ModelInfo/ModelIds.h"
+#include "../../Peds/PlayerPed.h"
+#include "../../Peds/player.h"
+#include "../../Renderer/Pipes/CustomPipelinesCommon.h"
+#include "../../Renderer/RenderZone.h"
+#include "../../Renderer/RwStuff/TxdStore.h"
+#include "../../Renderer/RwStuff/setup.h"
+#include "../../Renderer/Sprite.h"
+#include "../../Renderer/World/Effects/specialfx.h"
+#include "../../Renderer/World/PostEffects.h"
+#include "../../Renderer/World/RtShadows.h"
+#include "../../Renderer/World/worldscan.h"
+#include "../../Vehicles/Boat.h"
+#include "../../Vehicles/handlingMgr.h"
+#include "../../app/Game.h"
+#include "../../app/skeleton.h"
+#include "../Camera/Camera.h"
+#include "../Objects/Object.h"
+#include "../Weather/TimeCycle.h"
+#include "../Weather/weather.h"
+#include "../World.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -94,8 +94,8 @@ extern "C"
 
 bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane);
 
-#include "../ModLoader/DataMerge.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../../ModLoader/DataMerge.h"
+#include "../../Renderer/RwStuff/handy.h"
 
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;
@@ -1108,15 +1108,15 @@ void CWaterLevel::RenderDetailedSeaBedSegment(int32 BlockX, int32 BlockY, float 
 // the water is drawn with skygfx extended's stochastic sampling, so its texture doesn't tile in squares
 #ifdef RW_VULKAN
 // built from librw's im3d.vert and ../Renderer/shaders/vk/water.frag by ../Renderer/shaders/gen.py
-#include "../Renderer/shaders/vk/spv/im3d_vert.spv.inc"
-#include "../Renderer/shaders/vk/spv/water_frag.spv.inc"
+#include "../../Renderer/shaders/vk/spv/im3d_vert.spv.inc"
+#include "../../Renderer/shaders/vk/spv/water_frag.spv.inc"
 namespace rwwater = rw::vk;
 #else
 namespace rwwater = rw::gl3;
 // built from ../Renderer/shaders/gl/im3d.vert, water.frag and ../Renderer/shaders/stochastic.glsl by ../Renderer/shaders/gen.py
-#include "../Renderer/shaders/gl/inc/im3d_vert.inc"
-#include "../Renderer/shaders/gl/inc/stochastic_glsl.inc"
-#include "../Renderer/shaders/gl/inc/water_frag.inc"
+#include "../../Renderer/shaders/gl/inc/im3d_vert.inc"
+#include "../../Renderer/shaders/gl/inc/stochastic_glsl.inc"
+#include "../../Renderer/shaders/gl/inc/water_frag.inc"
 #endif
 
 static rwwater::Shader* GetWaterShader()
@@ -1139,8 +1139,8 @@ static rwwater::Shader* GetWaterShader()
 
 #ifdef RW_VULKAN
 // built from ../Renderer/shaders/vk/water.vert and water.frag with RT by ../Renderer/shaders/gen.py
-#include "../Renderer/shaders/vk/spv/water_rt_frag.spv.inc"
-#include "../Renderer/shaders/vk/spv/water_rt_vert.spv.inc"
+#include "../../Renderer/shaders/vk/spv/water_rt_frag.spv.inc"
+#include "../../Renderer/shaders/vk/spv/water_rt_vert.spv.inc"
 #endif
 
 // the water's shader with the ray traced reflections on its second layer, NULL where the device has no ray queries

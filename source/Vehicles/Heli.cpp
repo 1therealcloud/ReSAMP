@@ -25,17 +25,17 @@
 #include "../Task/TaskGoTo.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
-#include "../World/Camera.h"
-#include "../World/Clock.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Fire.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
+#include "../World/Water/WaterLevel.h"
+#include "../World/Weather/Clock.h"
+#include "../World/Weather/weather.h"
+#include "../World/Weather/windmodifiers.h"
 #include "../World/World.h"
-#include "../World/weather.h"
-#include "../World/windmodifiers.h"
 #include "../World/zonecull.h"
 #include "../app/Game.h"
 #include "../app/Pad.h"
-#include "WaterLevel.h"
 
 #include <tracy/Tracy.hpp>
 

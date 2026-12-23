@@ -37,7 +37,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "../World/Buildings/Building.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/World.h"
 
 CEventHandlerHistory::~CEventHandlerHistory()

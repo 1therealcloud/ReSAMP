@@ -27,7 +27,7 @@
 #include "../Weapons/PedShots.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
 #include "../app/Pad.h"

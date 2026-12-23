@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../Core/Timer.h"
-#include "../Core/_types.h"
-#include "../Renderer/Draw.h"
-#include "Entity/Placeable.h"
+#include "../../Core/Timer.h"
+#include "../../Core/_types.h"
+#include "../../Renderer/Draw.h"
+#include "../Entity/Placeable.h"
 
 class CEntity;
 class CPed;

@@ -13,7 +13,7 @@
 #include "../Peds/player.h"
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/WeaponInfo.h"
-#include "Streaming.h"
+#include "Streaming/Streaming.h"
 #include "World.h"
 #include "Zones.h"
 

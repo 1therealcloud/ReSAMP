@@ -16,7 +16,7 @@
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "TaskBasic.h"
 

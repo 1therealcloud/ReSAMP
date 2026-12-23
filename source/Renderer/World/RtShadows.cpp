@@ -1,6 +1,6 @@
 #include "RtShadows.h"
 
-#include "../../World/weather.h"
+#include "../../World/Weather/weather.h"
 
 #ifdef RW_VULKAN
 #include "../../Core/Timer.h"
@@ -14,12 +14,12 @@
 #include "../../Task/TaskJumpFall.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/WeaponInfo.h"
-#include "../../World/Camera.h"
-#include "../../World/Clock.h"
+#include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/PtrList.h"
 #include "../../World/Sector.h"
-#include "../../World/TimeCycle.h"
+#include "../../World/Weather/Clock.h"
+#include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
 #include "../../app/Game.h"
 #include "../Draw.h"

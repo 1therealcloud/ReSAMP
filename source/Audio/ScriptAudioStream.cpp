@@ -5,7 +5,7 @@
 #include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 #include "AEAudioEnvironment.h"
 #include "AudioStream.h"

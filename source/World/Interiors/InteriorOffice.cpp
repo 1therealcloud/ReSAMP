@@ -1,7 +1,7 @@
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Vehicles/handlingMgr.h"
-#include "../Camera.h"
+#include "../Camera/Camera.h"
 #include "FurnitureManager.h"
 #include "Interior.h"
 

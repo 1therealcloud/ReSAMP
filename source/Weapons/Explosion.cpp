@@ -20,11 +20,11 @@
 #include "../Renderer/World/Shadows.h"
 #include "../Renderer/color.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Fire.h"
+#include "../World/Water/WaterLevel.h"
 #include "../World/World.h"
 #include "../app/Pad.h"
 

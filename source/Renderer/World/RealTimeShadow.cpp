@@ -10,7 +10,7 @@
 #include "../../Weapons/Weapon.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../../World/Entity/Physical.h"
-#include "../../World/TimeCycle.h"
+#include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
 #include "../RwStuff/handy.h"
 #include "../color.h"

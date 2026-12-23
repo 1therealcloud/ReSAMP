@@ -13,7 +13,7 @@
 #include "../../World/Pools.h"
 #include "../../World/PtrList.h"
 #include "../../World/Sector.h"
-#include "../../World/TimeCycle.h"
+#include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
 #include "../../app/skeleton.h"
 #include "../RenderZone.h"

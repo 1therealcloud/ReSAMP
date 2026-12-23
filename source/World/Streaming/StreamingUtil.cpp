@@ -1,7 +1,7 @@
 #include "StreamingUtil.h"
 
-#include "../Core/Platform/platform.h"
-#include "../ModelInfo/ModelInfo.h"
+#include "../../Core/Platform/platform.h"
+#include "../../ModelInfo/ModelInfo.h"
 #include "Streaming.h"
 
 // as sa-mp's CGame::SetRequiredVehicleModels: the 80 most used vehicle models (count per model from InitGame)

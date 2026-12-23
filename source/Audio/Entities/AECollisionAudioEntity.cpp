@@ -12,7 +12,7 @@
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Vehicles/Vehicle.h"
-#include "../../World/Camera.h"
+#include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
 #include "../AESoundManager.h"

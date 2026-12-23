@@ -18,7 +18,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../app/Pad.h"
-#include "Camera.h"
+#include "Camera/Camera.h"
 #include "Objects/Object.h"
 #include "Pools.h"
 #include "World.h"

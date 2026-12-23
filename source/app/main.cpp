@@ -28,7 +28,7 @@
 #include "../Plugins/PluginManager.h"
 #include "../Renderer/RwStuff/setup.h"
 #include "../Renderer/World/PostEffects.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "ControllerConfig.h"
 #include "Frame.h"
 #include "Game.h"

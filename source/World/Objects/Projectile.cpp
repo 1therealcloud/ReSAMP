@@ -1,6 +1,6 @@
 #include "Projectile.h"
 
-#include "../Camera.h"
+#include "../Camera/Camera.h"
 
 CProjectile::CProjectile(int32 nModelIndex)
 {

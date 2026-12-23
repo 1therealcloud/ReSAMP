@@ -8,7 +8,7 @@
 #include "../Peds/player.h"
 #include "../Renderer/font.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "Pad.h"
 #include "app.h"
 #include "skeleton.h"

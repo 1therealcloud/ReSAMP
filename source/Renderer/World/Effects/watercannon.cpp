@@ -11,7 +11,7 @@
 #include "../../../Peds/PlayerPed.h"
 #include "../../../Peds/player.h"
 #include "../../../Vehicles/Automobile.h"
-#include "../../../World/Camera.h"
+#include "../../../World/Camera/Camera.h"
 #include "../../../World/Fire.h"
 #include "../../../World/Pools.h"
 #include "../../../World/World.h"

@@ -14,10 +14,10 @@
 #include "../Renderer/World/Shadows.h"
 #include "../Vehicles/Vehicle.h"
 #include "2dEffect.h"
-#include "Camera.h"
+#include "Camera/Camera.h"
 #include "Entity/Entity.h"
-#include "TimeCycle.h"
-#include "weather.h"
+#include "Weather/TimeCycle.h"
+#include "Weather/weather.h"
 
 #define LIGHT_GREEN 0
 #define LIGHT_YELLOW 1

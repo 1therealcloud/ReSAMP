@@ -8,10 +8,10 @@
 #include "../GUI/ExtraSettings.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/Entity/Placeable.h"
+#include "../World/Weather/weather.h"
 #include "../World/World.h"
-#include "../World/weather.h"
 #include "Hardware/AEAudioUtility.h"
 
 #include <tracy/Tracy.hpp>

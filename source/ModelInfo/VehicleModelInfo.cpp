@@ -13,7 +13,7 @@
 #include "../Renderer/World/VisibilityPlugins.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/weather.h"
+#include "../World/Weather/weather.h"
 #include "AtomicModelInfo.h"
 #include "ClumpModelInfo.h"
 #include "HierarchyIds.h"

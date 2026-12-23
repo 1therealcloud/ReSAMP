@@ -4,7 +4,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Vehicles/handlingMgr.h"
 #include "../Pools.h"
-#include "../Streaming.h"
+#include "../Streaming/Streaming.h"
 
 CBuilding::CBuilding()
 {

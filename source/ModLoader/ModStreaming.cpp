@@ -23,7 +23,7 @@
 #include "../World/Buildings/IplStore.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
 #include "ModFiles.h"
 #include "ModLoader.h"
 

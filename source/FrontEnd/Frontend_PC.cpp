@@ -19,7 +19,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../app/ControllerConfig.h"
 #include "../app/Frame.h"
 #include "../app/Game.h"

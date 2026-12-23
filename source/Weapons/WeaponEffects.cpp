@@ -11,7 +11,7 @@
 #include "../Renderer/Sprite.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/Camera.h"
+#include "../World/Camera/Camera.h"
 #include "../World/World.h"
 #include "../app/skeleton.h"
 #include "Weapon.h"

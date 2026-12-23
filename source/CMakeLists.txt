@@ -123,8 +123,8 @@ add_executable(gta_sa WIN32
 	World/shopping.cpp
 	Scripts/Native/World.cpp
 	World/trafficlights.cpp
-	World/Camera.cpp
-	World/Clock.cpp
+	World/Camera/Camera.cpp
+	World/Weather/Clock.cpp
 	app/ControllerConfig.cpp
 	Core/Directory.cpp
 	Core/Exceptions.cpp
@@ -132,7 +132,7 @@ add_executable(gta_sa WIN32
 	World/Entity/Entity.cpp
 	World/EntryInfoList.cpp
 	GUI/ExtraSettings.cpp
-	World/FileLoader.cpp
+	World/Streaming/FileLoader.cpp
 	Core/FileMgr.cpp
 	World/Fire.cpp
 	app/Game.cpp
@@ -153,11 +153,11 @@ add_executable(gta_sa WIN32
 	World/Ropes.cpp
 	Peds/Stats.cpp
 	Collision/SurfaceTable.cpp
-	World/TimeCycle.cpp
+	World/Weather/TimeCycle.cpp
 	Core/Timer.cpp
 	World/World.cpp
 	World/Zones.cpp
-	World/ScriptCamera.cpp
+	World/Camera/ScriptCamera.cpp
 	Renderer/World/Effects/fx.cpp
 	Renderer/World/Effects/fxEmitter.cpp
 	Renderer/World/Effects/fxInfo.cpp
@@ -250,8 +250,8 @@ add_executable(gta_sa WIN32
 	Renderer/Pipes/CustomCarEnvMapPipeline.cpp
 	Renderer/Pipes/CustomPipelinesCommon.cpp
 	Renderer/Pipes/PC_GrassRenderer.cpp
-	World/PC_PlantsMgr.cpp
-	World/PC_PlantsMgr_overlay.cpp
+	World/Plants/PC_PlantsMgr.cpp
+	World/Plants/PC_PlantsMgr_overlay.cpp
 	Peds/IK/BoneNode.cpp
 	Peds/IK/IKChain.cpp
 	World/2dEffect.cpp
@@ -278,12 +278,12 @@ add_executable(gta_sa WIN32
 	Renderer/Sprite.cpp
 	Renderer/sprite2d.cpp
 	Renderer/World/StencilShadows.cpp
-	World/Streaming.cpp
-	World/weather.cpp
-	World/windmodifiers.cpp
+	World/Streaming/Streaming.cpp
+	World/Weather/weather.cpp
+	World/Weather/windmodifiers.cpp
 	Renderer/World/worldscan.cpp
 	World/zonecull.cpp
-	World/StreamingUtil.cpp
+	World/Streaming/StreamingUtil.cpp
 	Renderer/RwStuff/handy.cpp
 	Renderer/RwStuff/lights.cpp
 	Core/MemoryMgr.cpp
@@ -328,10 +328,10 @@ add_executable(gta_sa WIN32
 	Vehicles/Transmission.cpp
 	Vehicles/Vehicle.cpp
 	Vehicles/VehicleAnimGroupData.cpp
-	Vehicles/WaterCreatures.cpp
-	Vehicles/WaterLevel.cpp
+	World/Water/WaterCreatures.cpp
+	World/Water/WaterLevel.cpp
 	Vehicles/VehicleScript.cpp
-	World/PlantSurfPropMgr.cpp
+	World/Plants/PlantSurfPropMgr.cpp
 	Weapons/BulletInfo.cpp
 	Weapons/Explosion.cpp
 	Weapons/ProjectileInfo.cpp

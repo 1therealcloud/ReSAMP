@@ -20,7 +20,7 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../World/Objects/Object.h"
-#include "../World/Streaming.h"
+#include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../app/Pad.h"
 #include "Ped.h"
