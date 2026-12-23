@@ -80,6 +80,13 @@ release from `master`. The other configurations are built by hand: Actions, buil
 
 Put the executable in your GTA San Andreas folder together with SA-MP's client files.
 
+The game's files are taken from the working folder, so a build runs without copying it, its plugins are found next to it:
+
+```sh
+cd "GTA San Andreas"
+/path/to/ReSAMP/build/binaries/x64-vulkan/RelWithDebInfo/gta_sa.exe
+```
+
 macOS: the builds aren't notarized, so a downloaded one has to be let through once, in the game's folder:
 
 ```sh

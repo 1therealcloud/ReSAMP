@@ -1,6 +1,6 @@
 # Plugins
 
-The game loads every `*.dll2` (Windows) or `*.so2` (Linux, macOS) in the game's own folder, then in its `plugins` folder, each in the order of their names. Subfolders and other files are left alone. If both have a file of the same name, only the one in the game's folder is loaded. `.asi` plugins don't work: they are built for the original's 32-bit memory.
+The game loads every `*.dll2` (Windows) or `*.so2` (Linux, macOS) in the game's own folder, then in its `plugins` folder, then in `plugins` next to the executable if that is elsewhere, each in the order of their names. Subfolders and other files are left alone. Of files with the same name only the first is loaded. `.asi` plugins don't work: they are built for the original's 32-bit memory.
 
 Three come with the game, in `plugins`. None needs another, and the game runs without them:
 

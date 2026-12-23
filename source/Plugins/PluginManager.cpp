@@ -89,8 +89,12 @@ void CPluginManager::Initialise()
     std::string root = current ? current : "";
     SDL_free(current);
 
+    // the build's own, for a game started from its folder with an executable that's elsewhere
+    const char* base = SDL_GetBasePath();
+    std::string built = std::string(base ? base : root) + "plugins" + PATH_SEPARATOR_STRING;
+
     std::vector<std::string> loaded;
-    for (const std::string& directory : {root, root + "plugins" + PATH_SEPARATOR_STRING})
+    for (const std::string& directory : {root, root + "plugins" + PATH_SEPARATOR_STRING, built})
     {
         for (const std::string& name : FindPlugins(directory))
         {
@@ -98,7 +102,8 @@ void CPluginManager::Initialise()
             auto isSame = [&](const std::string& other) { return SDL_strcasecmp(other.c_str(), name.c_str()) == 0; };
             if (std::any_of(loaded.begin(), loaded.end(), isSame))
             {
-                CLog::Print("! plugin: plugins/%s skipped, the game's folder has one too", name.c_str());
+                if (directory != built)
+                    CLog::Print("! plugin: plugins/%s skipped, the game's folder has one too", name.c_str());
                 continue;
             }
             loaded.push_back(name);
