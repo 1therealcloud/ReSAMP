@@ -332,10 +332,10 @@ static CBaseModelInfo* GetModelById(const tColRecord& record)
     return pModel && pModel->GetHashKey() == CKeyGen::GetUppercaseKey(record.name) ? pModel : NULL;
 }
 
-static void LoadRecord(const tColRecord& record, CColModel& colModel, uint8 level)
+static void LoadRecord(const tColRecord& record, CColModel& colModel, int32 slot)
 {
     CColLoader::LoadModel(record.header.tag, record.pData, record.dataSize, colModel);
-    colModel.SetLevel(level);
+    colModel.SetLevel(slot);
 }
 
 static CColModel& GetOrAddColModel(CBaseModelInfo* pModel)
@@ -345,26 +345,26 @@ static CColModel& GetOrAddColModel(CBaseModelInfo* pModel)
     return pModel->GetColModel();
 }
 
-void CColLoader::LoadFile(uint8* pBuffer, uint32 size, uint8 level)
+void CColLoader::LoadFile(uint8* pBuffer, uint32 size, int32 slot)
 {
     tColRecord record;
     while (ReadRecord(pBuffer, size, record))
     {
         CBaseModelInfo* pModel = GetModelById(record);
         if (!pModel)
-            pModel = CModelInfo::GetModelInfo(record.name, CColStore::GetFirstModel(level), CColStore::GetLastModel(level));
+            pModel = CModelInfo::GetModelInfo(record.name, CColStore::GetFirstModel(slot), CColStore::GetLastModel(slot));
 
         if (!pModel || !pModel->DoesItOwnTheColModel())
             continue;
 
-        LoadRecord(record, GetOrAddColModel(pModel), level);
+        LoadRecord(record, GetOrAddColModel(pModel), slot);
 
         if (pModel->GetModelType() == MI_TYPE_ATOMIC)
             CPlantMgr::SetPlantFriendlyFlagInAtomicMI((CAtomicModelInfo*)pModel);
     }
 }
 
-void CColLoader::LoadFileFirstTime(uint8* pBuffer, uint32 size, uint8 level)
+void CColLoader::LoadFileFirstTime(uint8* pBuffer, uint32 size, int32 slot)
 {
     tColRecord record;
     while (ReadRecord(pBuffer, size, record))
@@ -377,18 +377,18 @@ void CColLoader::LoadFileFirstTime(uint8* pBuffer, uint32 size, uint8 level)
         if (!pModel)
             continue;
 
-        CColStore::IncludeModelIndex(level, modelId);
+        CColStore::IncludeModelIndex(slot, modelId);
 
         if (!pModel->DoesItOwnTheColModel())
             continue;
 
         CColModel* pColModel = new CColModel;
-        LoadRecord(record, *pColModel, level);
+        LoadRecord(record, *pColModel, slot);
         pModel->SetColModel(pColModel, true);
     }
 }
 
-void CColLoader::LoadFile(const char* pFilename, uint8 level)
+void CColLoader::LoadFile(const char* pFilename, int32 slot)
 {
     static uint8 tempBuffer[COLFILE_MAX_MODEL_SIZE];
 
@@ -408,7 +408,7 @@ void CColLoader::LoadFile(const char* pFilename, uint8 level)
 
         CBaseModelInfo* pModel = CModelInfo::GetModelInfo(record.name, NULL);
         if (pModel && pModel->DoesItOwnTheColModel())
-            LoadRecord(record, GetOrAddColModel(pModel), level);
+            LoadRecord(record, GetOrAddColModel(pModel), slot);
     }
 
     CFileMgr::CloseFile(fileId);

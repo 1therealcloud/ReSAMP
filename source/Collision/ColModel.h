@@ -168,17 +168,17 @@ public:
 class CColModel : public CBoundingBox
 {
 public:
-    uint8 m_level;
+    uint16 m_level; // the col slot, there can be more than 255
     uint8 m_hasCollisionVolumes : 1;
     uint8 m_useSingleAlloc : 1;
     // the constructor sets it and the destructor frees the data only when it's set
     uint8 m_deleteUncompressed : 1;
     CCollisionData* m_pColData;
-    void SetLevel(uint8 level)
+    void SetLevel(uint16 level)
     {
         m_level = level;
     }
-    uint8 GetLevel()
+    uint16 GetLevel()
     {
         return m_level;
     }

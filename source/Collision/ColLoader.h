@@ -30,8 +30,8 @@ public:
     static bool IsColTag(uint32 tag);
     // pData: the record past its header
     static void LoadModel(uint32 tag, uint8* pData, uint32 size, CColModel& colModel);
-    static void LoadFile(const char* pFilename, uint8 level);
-    static void LoadFile(uint8* pBuffer, uint32 size, uint8 level);
+    static void LoadFile(const char* pFilename, int32 slot);
+    static void LoadFile(uint8* pBuffer, uint32 size, int32 slot);
     // finds the slot's models too
-    static void LoadFileFirstTime(uint8* pBuffer, uint32 size, uint8 level);
+    static void LoadFileFirstTime(uint8* pBuffer, uint32 size, int32 slot);
 };
