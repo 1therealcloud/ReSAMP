@@ -5,7 +5,7 @@
 #include <vector>
 
 class CDXUTDialog;
-class CDXUTListBoxDL;
+class CDXUTListBox;
 
 // custom model / texture download progress (artwork downloads)
 struct DownloadRecord
@@ -24,7 +24,7 @@ public:
     std::vector<DownloadRecord> m_records;
     int m_nX, m_nY, m_nWidth, m_nHeight, m_nListHeight;
     CDXUTDialog* m_pDialog;
-    CDXUTListBoxDL* m_pList;
+    CDXUTListBox* m_pList;
     bool m_bVisible;
     int m_nColumnCount;
     char m_szColumnTitles[3][129];

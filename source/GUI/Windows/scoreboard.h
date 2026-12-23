@@ -3,7 +3,7 @@
 #include "../wintypes.h"
 
 class CDXUTDialog;
-class CDXUTListBoxDL;
+class CDXUTListBox;
 
 // RPC_ClickPlayer and the periodic RPC_UpdateScoresPingsIPs request, set by the netcode
 typedef void (*ScoreBoardClickProc)(uint16 playerId, uint8 source);
@@ -28,7 +28,7 @@ public:
     float m_fX, m_fY, m_fScale, m_fWidth, m_fHeight, m_fHeaderHeight;
     float m_fIdWidthRatio, m_fScoreWidthRatio, m_fNameWidthRatio;
     CDXUTDialog* m_pDialog;
-    CDXUTListBoxDL* m_pList;
+    CDXUTListBox* m_pList;
     int m_nSortMode; // 0 id, 1 name, 2 score
     ScoreBoardClickProc m_pClickProc;
     ScoreBoardUpdateProc m_pUpdateProc;

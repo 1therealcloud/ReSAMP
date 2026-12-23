@@ -53,17 +53,17 @@ void CDialog::ResetDialogControls(CDXUTDialog* dialog)
     m_pDialog = dialog;
     if (!dialog)
         return;
-    m_pList = new CDXUTListBoxDL(dialog);
+    m_pList = new CDXUTListBox(dialog);
     dialog->AddControl(m_pList);
     m_pList->SetLocation(10, 10);
     m_pList->SetSize(m_nWidth, m_nHeight - 100);
     m_pList->OnInit();
     m_pList->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
-    m_pList->columnCount = 0;
+    m_pList->m_nColumnCount = 0;
     m_pList->SetEnabled(false);
     m_pList->SetVisible(false);
-    CDXUTDialogDL::AddButton(dialog, ID_BUTTON1, "BUTTON1", 10, 5, m_nButtonWidth, m_nButtonHeight, 0, false);
-    CDXUTDialogDL::AddButton(dialog, ID_BUTTON2, "BUTTON2", 110, 5, m_nButtonWidth, m_nButtonHeight, 0, false);
+    dialog->AddButton(ID_BUTTON1, "BUTTON1", 10, 5, m_nButtonWidth, m_nButtonHeight, 0, false);
+    dialog->AddButton(ID_BUTTON2, "BUTTON2", 110, 5, m_nButtonWidth, m_nButtonHeight, 0, false);
     dialog->AddIMEEditBox(ID_INPUT, "", 10, 175, 570, 40, true, &m_pInput);
     if (g_pConfig && g_pConfig->GetIntValue("ime"))
     {
@@ -214,7 +214,7 @@ void CDialog::Draw()
 bool CDialog::PopulateList(const char* text, SIZE* size)
 {
     m_pList->RemoveAllItems();
-    m_pList->columnCount = 0;
+    m_pList->m_nColumnCount = 0;
     int widest = 0, totalHeight = 0, row = 0;
     while (text && *text)
     {
@@ -245,7 +245,7 @@ bool CDialog::PopulateList(const char* text, SIZE* size)
 int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
 {
     m_pList->RemoveAllItems();
-    m_pList->columnCount = 0;
+    m_pList->m_nColumnCount = 0;
     int widths[4] = {0, 0, 0, 0};
     char cell[128 * UTF8_MAX_CHAR + 1];
     char line[255 * UTF8_MAX_CHAR + 1] = {0};
@@ -276,7 +276,7 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
     }
     while (column);
     m_nColumnCount = columns;
-    m_pList->columnCount = columns - 1;
+    m_pList->m_nColumnCount = columns - 1;
     int row = 0;
     while (cursor && *cursor)
     {
@@ -318,7 +318,7 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
     }
     for (int i = 0; i < 3; i++)
     {
-        m_pList->columnWidths[i] = widths[i] + 20;
+        m_pList->m_nColumnWidth[i] = widths[i] + 20;
         m_nColumnWidths[i] = widths[i] + 20;
     }
     if (size)
@@ -408,7 +408,7 @@ void CDialog::Show(int id, int type, const char* title, const char* text, const 
                 m_nWidth = 800;
             if (m_nWidth < m_nButtonWidth * 2 + 30)
                 m_nWidth = m_nButtonWidth * 2 + 30;
-            int listHeight = size.cy + m_pList->border * 2;
+            int listHeight = size.cy + m_pList->m_nBorder * 2;
             if (listHeight < 200)
                 listHeight = 200;
             else if (listHeight > 400)
@@ -432,20 +432,20 @@ void CDialog::Show(int id, int type, const char* title, const char* text, const 
             if (m_nWidth < 400)
             {
                 m_nWidth = 400;
-                int columns = m_pList->columnCount;
+                int columns = m_pList->m_nColumnCount;
                 if (columns > 0)
                 {
                     int extra = (360 - size.cx) / columns;
                     for (int i = 0; i < columns && i < 3; i++)
                     {
                         m_nColumnWidths[i] += extra;
-                        m_pList->columnWidths[i] += extra;
+                        m_pList->m_nColumnWidth[i] += extra;
                     }
                 }
             }
             if (m_nWidth < m_nButtonWidth * 2 + 30)
                 m_nWidth = m_nButtonWidth * 2 + 30;
-            int listHeight = size.cy + m_pList->border * 2;
+            int listHeight = size.cy + m_pList->m_nBorder * 2;
             if (listHeight < 200)
                 listHeight = 200;
             else if (listHeight > 400)
@@ -472,8 +472,8 @@ void CDialog::Show(int id, int type, const char* title, const char* text, const 
     }
 
     bool second = button2[0] != 0;
-    ((CDXUTStaticDL*)m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON))->SetText(button1);
-    ((CDXUTStaticDL*)m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON))->SetText(second ? button2 : "");
+    ((CDXUTStatic*)m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON))->SetText(button1);
+    ((CDXUTStatic*)m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON))->SetText(second ? button2 : "");
     m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)->SetVisible(second);
     m_pDialog->SetVisible(true);
     if (type == DIALOG_STYLE_INPUT || type == DIALOG_STYLE_PASSWORD)
@@ -498,9 +498,9 @@ void CDialog::Close(char response)
     else if (m_nType == DIALOG_STYLE_LIST || m_nType == DIALOG_STYLE_TABLIST || m_nType == DIALOG_STYLE_TABLIST_HEADERS)
     {
         selection = m_pList->GetSelectedIndex(-1);
-        DXUTListBoxItemDL* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
+        DXUTListBoxItem* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
         if (item)
-            Utf8Copy(reply, sizeof(reply), item->text, 128);
+            Utf8Copy(reply, sizeof(reply), item->strText, 128);
         ChatStripColorTags(reply);
     }
     if (m_bServerSide && m_pResponseProc)

@@ -216,13 +216,13 @@ public:
 
     int32_t GetNumDialogItems() override
     {
-        return HasList() ? pDialog->m_pList->items.GetSize() : -1;
+        return HasList() ? pDialog->m_pList->m_Items.GetSize() : -1;
     }
 
     const char* GetDialogItem(int32_t item) override
     {
-        DXUTListBoxItemDL* pItem = HasList() ? pDialog->m_pList->GetItem(item) : NULL;
-        return pItem ? Return(pItem->text) : NULL;
+        DXUTListBoxItem* pItem = HasList() ? pDialog->m_pList->GetItem(item) : NULL;
+        return pItem ? Return(pItem->strText) : NULL;
     }
 
     int32_t GetDialogSelection() override
@@ -585,7 +585,7 @@ public:
         switch (type)
         {
             case RESAMP_CONTROL_BUTTON:
-                CDXUTDialogDL::AddButton(&dialog, id, text ? text : "", x, y, width, height);
+                dialog.AddButton(id, text ? text : "", x, y, width, height);
                 return;
             case RESAMP_CONTROL_CHECKBOX:
                 pControl = new CDXUTCheckBox(&dialog);
@@ -594,13 +594,13 @@ public:
                 pControl = new CDXUTEditBox(&dialog);
                 break;
             case RESAMP_CONTROL_STATIC:
-                pControl = new CDXUTStaticDL(&dialog);
+                pControl = new CDXUTStatic(&dialog);
                 break;
             case RESAMP_CONTROL_SLIDER:
                 pControl = new CDXUTSlider(&dialog);
                 break;
             case RESAMP_CONTROL_LISTBOX:
-                pControl = new CDXUTListBoxDL(&dialog);
+                pControl = new CDXUTListBox(&dialog);
                 break;
             default:
                 return;
@@ -697,7 +697,7 @@ public:
         if (pControl && IsEditBox(pControl))
             m_text = ((CDXUTEditBox*)pControl)->GetText();
         else if (pControl && HasText(pControl))
-            m_text = ((CDXUTStaticDL*)pControl)->text;
+            m_text = ((CDXUTStatic*)pControl)->GetText();
         return m_text.c_str();
     }
 
@@ -717,7 +717,7 @@ public:
             case RESAMP_CONTROL_SLIDER:
                 return ((CDXUTSlider*)pControl)->GetValue();
             case RESAMP_CONTROL_LISTBOX:
-                return ((CDXUTListBoxDL*)pControl)->GetSelectedIndex();
+                return ((CDXUTListBox*)pControl)->GetSelectedIndex();
             default:
                 return 0;
         }
@@ -735,7 +735,7 @@ public:
                 ((CDXUTSlider*)pControl)->SetValue(value);
                 break;
             case RESAMP_CONTROL_LISTBOX:
-                ((CDXUTListBoxDL*)pControl)->SelectItem(value);
+                ((CDXUTListBox*)pControl)->SelectItem(value);
                 break;
             default:
                 break;
@@ -759,30 +759,30 @@ public:
 
     int32_t GetNumItems(void* window, int32_t id) override
     {
-        CDXUTListBoxDL* pList = GetList(window, id);
-        return pList ? pList->items.GetSize() : 0;
+        CDXUTListBox* pList = GetList(window, id);
+        return pList ? pList->m_Items.GetSize() : 0;
     }
 
     void InsertItem(void* window, int32_t id, int32_t index, const char* text, uintptr_t data) override
     {
-        if (CDXUTListBoxDL* pList = GetList(window, id))
+        if (CDXUTListBox* pList = GetList(window, id))
             pList->InsertItem(index, text, (void*)data);
     }
 
     void RemoveItem(void* window, int32_t id, int32_t index) override
     {
-        CDXUTListBoxDL* pList = GetList(window, id);
-        if (pList && index >= 0 && index < pList->items.GetSize())
+        CDXUTListBox* pList = GetList(window, id);
+        if (pList && index >= 0 && index < pList->m_Items.GetSize())
             pList->RemoveItem(index);
     }
 
     const char* GetItem(void* window, int32_t id, int32_t index, uintptr_t* data) override
     {
-        CDXUTListBoxDL* pList = GetList(window, id);
-        DXUTListBoxItemDL* pItem = pList && index >= 0 && index < pList->items.GetSize() ? pList->GetItem(index) : NULL;
+        CDXUTListBox* pList = GetList(window, id);
+        DXUTListBoxItem* pItem = pList && index >= 0 && index < pList->m_Items.GetSize() ? pList->GetItem(index) : NULL;
         if (data)
-            *data = pItem ? (uintptr_t)pItem->data : 0;
-        return pItem ? pItem->text : NULL;
+            *data = pItem ? (uintptr_t)pItem->pData : 0;
+        return pItem ? pItem->strText : NULL;
     }
 
 private:
@@ -791,9 +791,9 @@ private:
         return ((SWindow*)window)->dialog;
     }
 
-    static CDXUTListBoxDL* GetList(void* window, int32 id)
+    static CDXUTListBox* GetList(void* window, int32 id)
     {
-        return (CDXUTListBoxDL*)GetDialog(window).GetControl(id, DXUT_CONTROL_LISTBOX);
+        return (CDXUTListBox*)GetDialog(window).GetControl(id, DXUT_CONTROL_LISTBOX);
     }
 
     static bool IsEditBox(CDXUTControl* pControl)
@@ -815,7 +815,7 @@ private:
         if (IsEditBox(pControl))
             ((CDXUTEditBox*)pControl)->SetText(text);
         else if (HasText(pControl))
-            ((CDXUTStaticDL*)pControl)->SetText(text);
+            ((CDXUTStatic*)pControl)->SetText(text);
     }
 
     std::string m_text;

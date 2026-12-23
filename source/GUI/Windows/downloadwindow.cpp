@@ -44,7 +44,7 @@ void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
     m_pDialog = dialog;
     if (!dialog)
         return;
-    m_pList = new CDXUTListBoxDL(dialog);
+    m_pList = new CDXUTListBox(dialog);
     dialog->AddControl(m_pList);
     m_pList->SetLocation(2, 2);
     m_pList->SetSize(m_nWidth - 4, m_nHeight - 35);
@@ -52,9 +52,9 @@ void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
     m_pList->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
     m_pList->SetEnabled(false);
     m_pList->SetVisible(false);
-    m_pList->columnCount = 2;
-    m_pList->columnWidths[0] = m_nColumnWidths[0];
-    m_pList->columnWidths[1] = m_nColumnWidths[1];
+    m_pList->m_nColumnCount = 2;
+    m_pList->m_nColumnWidth[0] = m_nColumnWidths[0];
+    m_pList->m_nColumnWidth[1] = m_nColumnWidths[1];
 }
 
 void CDownloadWindow::ResetFonts()

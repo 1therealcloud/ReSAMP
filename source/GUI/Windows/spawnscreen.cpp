@@ -22,9 +22,9 @@ void CSpawnScreen::ResetDialogControls(CDXUTDialog* dialog)
     m_pDialog = dialog;
     if (!dialog)
         return;
-    CDXUTDialogDL::AddButton(dialog, ID_PREV, "<<", 10, 5, 90, 30, 0, false);
-    CDXUTDialogDL::AddButton(dialog, ID_NEXT, ">>", 110, 5, 90, 30, 0, false);
-    CDXUTDialogDL::AddButton(dialog, ID_SPAWN, "Spawn", 210, 5, 90, 30, 0, false);
+    dialog->AddButton(ID_PREV, "<<", 10, 5, 90, 30, 0, false);
+    dialog->AddButton(ID_NEXT, ">>", 110, 5, 90, 30, 0, false);
+    dialog->AddButton(ID_SPAWN, "Spawn", 210, 5, 90, 30, 0, false);
 }
 
 void CSpawnScreen::OnButton(int id)

@@ -5,7 +5,7 @@
 #include "../wintypes.h"
 
 class CDXUTDialog;
-class CDXUTListBoxDL;
+class CDXUTListBox;
 class CDXUTIMEEditBox;
 
 enum
@@ -27,7 +27,7 @@ class CDialog
 public:
     int m_nX, m_nY, m_nWidth, m_nHeight, m_nButtonWidth, m_nButtonHeight;
     CDXUTDialog* m_pDialog;
-    CDXUTListBoxDL* m_pList;
+    CDXUTListBox* m_pList;
     CDXUTIMEEditBox* m_pInput;
     bool m_bActive;
     int m_nType, m_nId;

@@ -1,6 +1,6 @@
 #pragma once
 
-// port of the dxut gui samp 0.3.7 ships (third-party/dxut/DXUTgui.cpp with samp's DL controls),
+// port of the dxut gui samp 0.3.7 ships (third-party/dxut/DXUTgui.cpp with samp's changes),
 // drawn through rw im2d: sprites from sampgui.png, text through CGuiFont, rects untextured
 
 #include "../wintypes.h"
@@ -15,6 +15,7 @@
 class CGuiFont;
 class CDXUTDialogResourceManager;
 class CDXUTControl;
+class CDXUTButton;
 class CDXUTEditBox;
 class CDXUTIMEEditBox;
 class CDXUTScrollBar;
@@ -231,6 +232,7 @@ public:
     bool MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
     HRESULT AddIMEEditBox(int ID, const char* strText, int x, int y, int width, int height, bool bIsDefault = false, CDXUTIMEEditBox** ppCreated = nullptr);
+    HRESULT AddButton(int id, const char* text, int x, int y, int width, int height, UINT hotkey = 0, bool isDefault = false, CDXUTButton** created = nullptr);
     HRESULT AddControl(CDXUTControl* pControl);
     HRESULT InitControl(CDXUTControl* pControl);
 
@@ -537,7 +539,7 @@ struct DXUTElementHolder
 
 class CDXUTScrollBar : public CDXUTControl
 {
-    friend class CDXUTListBoxDL;
+    friend class CDXUTListBox;
 
 public:
     CDXUTScrollBar(CDXUTDialog* pDialog = nullptr);
@@ -888,43 +890,42 @@ protected:
     RECT m_rcIndicator;
 };
 
-// samp's DL controls (DXUTgui.h tail)
-class CDXUTDialogDL
+class CDXUTStatic : public CDXUTControl
 {
 public:
-    static HRESULT AddButton(CDXUTDialog* dialog, int id, const char* text, int x, int y, int width, int height, UINT hotkey = 0, bool isDefault = false,
-                             class CDXUTButtonDL** created = nullptr);
-};
-
-struct CDXUTStaticDL : CDXUTControl
-{
-    // utf-8, samp's 259 characters
-    char text[259 * 4 + 1];
-
-    CDXUTStaticDL(CDXUTDialog* parent);
-    virtual ~CDXUTStaticDL();
+    CDXUTStatic(CDXUTDialog* parent);
+    virtual ~CDXUTStatic();
     virtual void Render(float elapsed);
     virtual bool ContainsPoint(POINT point);
+    const char* GetText()
+    {
+        return m_strText;
+    }
     HRESULT SetText(const char* text);
+
+protected:
+    // utf-8, samp's 259 characters
+    char m_strText[259 * 4 + 1];
 };
 
-class CDXUTButtonDL : public CDXUTStaticDL
+class CDXUTButton : public CDXUTStatic
 {
 public:
-    bool pressed;
-
-    CDXUTButtonDL(CDXUTDialog* parent);
-    virtual ~CDXUTButtonDL();
+    CDXUTButton(CDXUTDialog* parent);
+    virtual ~CDXUTButton();
     virtual void Render(float elapsed);
     virtual bool HandleKeyboard(UINT message, WPARAM wparam, LPARAM lparam);
     virtual bool HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM lparam);
     virtual bool CanHaveFocus();
     virtual void OnHotkey();
     virtual bool ContainsPoint(POINT point);
+
+protected:
+    bool m_bPressed;
 };
 
 // dxut's check box and slider, what sampfuncs' dialogs add next to samp's controls
-class CDXUTCheckBox : public CDXUTButtonDL
+class CDXUTCheckBox : public CDXUTButton
 {
 public:
     CDXUTCheckBox(CDXUTDialog* parent);
@@ -990,42 +991,42 @@ protected:
     RECT m_rcButton;
 };
 
-struct DXUTListBoxItemDL
+struct DXUTListBoxItem
 {
     // utf-8, samp's 256 and 128 characters
-    char text[256 * 4 + 1];
-    char subitems[3][128 * 4 + 1];
-    void* data;
-    RECT activeRect;
-    bool selected;
-    uint32 color;
-    bool flag;
+    char strText[256 * 4 + 1];
+    char strSubItems[3][128 * 4 + 1];
+    void* pData;
+    RECT rcActive;
+    bool bSelected;
+    uint32 dwColor;
+    bool bNoHighlight;
 };
 
 extern bool g_dxutScrollDragging;
 extern int g_dxutScrollThumbOffsetY;
 extern bool g_dxutListScrollInitialized;
 
-class CDXUTListBoxDL : public CDXUTControl
+class CDXUTListBox : public CDXUTControl
 {
 public:
-    int columnCount;
-    int columnWidths[3];
-    CDXUTScrollBar scrollBar;
-    RECT textRect, selectionRect;
-    int scrollBarWidth, border, margin, textHeight;
-    uint32 style;
-    int selected, selectionStart;
-    bool drag;
-    CGrowableArray<DXUTListBoxItemDL*> items;
+    int m_nColumnCount;
+    int m_nColumnWidth[3];
+    CDXUTScrollBar m_ScrollBar;
+    RECT m_rcText, m_rcSelection;
+    int m_nSBWidth, m_nBorder, m_nMargin, m_nTextHeight;
+    uint32 m_dwStyle;
+    int m_nSelected, m_nSelStart;
+    bool m_bDrag;
+    CGrowableArray<DXUTListBoxItem*> m_Items;
 
     void SetColumnWidth(int column, int value)
     {
-        columnWidths[column] = value;
+        m_nColumnWidth[column] = value;
     }
 
-    CDXUTListBoxDL(CDXUTDialog* parent);
-    virtual ~CDXUTListBoxDL();
+    CDXUTListBox(CDXUTDialog* parent);
+    virtual ~CDXUTListBox();
     virtual void Render(float elapsed);
     virtual bool HandleKeyboard(UINT message, WPARAM wparam, LPARAM lparam);
     virtual bool HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM lparam);
@@ -1033,11 +1034,11 @@ public:
     virtual HRESULT OnInit();
     virtual bool CanHaveFocus();
 
-    HRESULT AddItem(const char* text, void* data, int row);
+    HRESULT AddItem(const char* text, void* data, uint32 color);
     // before index, at the end past the last
     HRESULT InsertItem(int index, const char* text, void* data);
     void SetSubItemText(int row, int column, const char* text);
-    DXUTListBoxItemDL* GetItem(int row);
+    DXUTListBoxItem* GetItem(int row);
     void RemoveAllItems();
     void RemoveItem(int index);
     void SelectItem(int index);

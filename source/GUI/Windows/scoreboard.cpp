@@ -51,16 +51,16 @@ void CScoreBoard::ResetDialogControls(CDXUTDialog* dialog)
     if (!dialog)
         return;
     dialog->SetSize((int)m_fWidth, (int)m_fHeight);
-    m_pList = new CDXUTListBoxDL(dialog);
+    m_pList = new CDXUTListBox(dialog);
     dialog->AddControl(m_pList);
     m_pList->SetLocation(0, (int)m_fHeaderHeight);
     m_pList->SetSize((int)m_fWidth, (int)(m_fHeight - m_fHeaderHeight));
     m_pList->OnInit();
     m_pList->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
-    m_pList->columnCount = 3;
-    m_pList->columnWidths[0] = (int)(m_fIdWidthRatio * m_fWidth);
-    m_pList->columnWidths[2] = (int)(m_fScoreWidthRatio * m_fWidth);
-    m_pList->columnWidths[1] = (int)(m_fNameWidthRatio * m_fWidth);
+    m_pList->m_nColumnCount = 3;
+    m_pList->m_nColumnWidth[0] = (int)(m_fIdWidthRatio * m_fWidth);
+    m_pList->m_nColumnWidth[2] = (int)(m_fScoreWidthRatio * m_fWidth);
+    m_pList->m_nColumnWidth[1] = (int)(m_fNameWidthRatio * m_fWidth);
     m_pList->SetEnabled(false);
     m_pList->SetVisible(false);
     Recalc();
@@ -122,9 +122,9 @@ void CScoreBoard::SendNotification()
 {
     if (!m_bToggle || !m_pDialog)
         return;
-    DXUTListBoxItemDL* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
+    DXUTListBoxItem* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
     if (item && m_pClickProc)
-        m_pClickProc((uint16)atoi(item->text), 0);
+        m_pClickProc((uint16)atoi(item->strText), 0);
     Close(true);
 }
 
@@ -134,7 +134,7 @@ void CScoreBoard::UpdateList()
     if (!players || !m_pDialog)
         return;
     int selected = m_pList->GetSelectedIndex(-1);
-    CDXUTScrollBar* scroll = &m_pList->scrollBar;
+    CDXUTScrollBar* scroll = &m_pList->m_ScrollBar;
     int position = scroll->GetTrackPos();
     m_pList->RemoveAllItems();
 
