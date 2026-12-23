@@ -2,7 +2,6 @@
 // original's watcher.cpp, its journal and the plugins' reinstalls). The watcher only tells; the refresh runs at the
 // frame's start, from Idle
 #include "../Collision/SurfaceTable.h"
-#include "../Control/shopping.h"
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
@@ -18,6 +17,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../World/Objects/ObjectData.h"
+#include "../World/shopping.h"
 #include "../platform/platform.h"
 #include "DataMerge.h"
 #include "ModAudio.h"

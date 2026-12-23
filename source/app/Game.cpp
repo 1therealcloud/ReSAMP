@@ -8,8 +8,6 @@
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
 #include "../Collision/TempColModels.h"
-#include "../Peds/Stats.h"
-#include "../Control/shopping.h"
 #include "../Core/CdStream.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
@@ -42,6 +40,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Respawn.h"
+#include "../Peds/Stats.h"
 #include "../Peds/player.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
@@ -113,6 +112,7 @@
 #include "../World/garages.h"
 #include "../World/pathfind.h"
 #include "../World/pickups.h"
+#include "../World/shopping.h"
 #include "Frame.h"
 #include "Pad.h"
 #include "app.h"
@@ -716,8 +716,6 @@ bool CGame::Init2()
 
     CRopes::Init();
     CWaterCannons::Init();
-
-    CShopping::Init();
 
     return true;
 }

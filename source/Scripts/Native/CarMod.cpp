@@ -4,7 +4,6 @@
 #include "../../Audio/AudioEngine.h"
 #include "../../Audio/RadioStations.h"
 #include "../../Collision/ColStore.h"
-#include "../../Control/shopping.h"
 #include "../../Core/General.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
@@ -32,6 +31,7 @@
 #include "../../World/World.h"
 #include "../../World/entryexits.h"
 #include "../../World/garages.h"
+#include "../../World/shopping.h"
 #include "../../app/Game.h"
 #include "../../app/Pad.h"
 #include "../script.h"
@@ -1137,7 +1137,7 @@ void CCarMod::Buy()
             {
                 ReportAudioEvent(CARMOD_SOUND_BUY_MOD);
                 // the shop takes the money and does the stats
-                CShopping::Buy(m_ModModel, 0);
+                CShopping::Buy(m_ModModel);
                 m_pCar->SetBodyDirtLevel(0.0f);
                 CShopping::StoreVehicleMods();
                 m_CurrentMod = m_ModModel;

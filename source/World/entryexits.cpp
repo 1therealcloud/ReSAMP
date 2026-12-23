@@ -2,7 +2,6 @@
 
 #include "../Audio/audiozones.h"
 #include "../Collision/ColStore.h"
-#include "../Control/shopping.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Rect.h"
@@ -33,6 +32,7 @@
 #include "QuadTree.h"
 #include "World.h"
 #include "garages.h"
+#include "shopping.h"
 
 #include <new>
 #include <string.h>

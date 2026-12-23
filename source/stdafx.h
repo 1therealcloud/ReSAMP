@@ -25,7 +25,6 @@
 
 #include "Animation/AnimManager.h"
 #include "Collision/ColStore.h"
-#include "Control/shopping.h"
 #include "Core/FileMgr.h"
 #include "Core/Maths/Quaternion.h"
 #include "Core/Maths/matrix.h"

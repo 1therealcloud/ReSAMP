@@ -9,19 +9,15 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Peds/Clothes/Clothes.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/Wanted.h"
 #include "../Peds/player.h"
-#include "../Renderer/Camera.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../World/World.h"
-#include "../World/Zones.h"
-#include "../Peds/Stats.h"
+#include "World.h"
+#include "Zones.h"
 
+#include <iterator>
 #include <stdlib.h>
 #include <string.h>
 
@@ -44,12 +40,7 @@ int32 CShopping::GetPriceSectionFromName(const char* pSectionName)
         if (!stricmp(pSectionName, ms_sectionNames[i]))
             return i;
     }
-    return -1;
-}
-
-void CShopping::Init()
-{
-    ms_numPrices = 0;
+    return NoPrices;
 }
 
 uint32 CShopping::GetKey(const char* pTag, int32 section)
@@ -86,14 +77,14 @@ void CShopping::LoadPrices(const char* pSectionName)
 
     s_native fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
 
-    FindSectionInSection(fid, "prices", pSectionName);
+    const bool bFound = FindSectionInSection(fid, "prices", pSectionName);
 
     char* pLine;
     char* pItem;
     char* pPrice;
     char* pNameTag;
 
-    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
+    while (bFound && ms_numPrices < (int32)std::size(ms_prices) && (pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -127,7 +118,7 @@ void CShopping::LoadPrices(const char* pSectionName)
 
     CFileMgr::CloseFile(fid);
 
-    int32 animBlockId = CAnimManager::GetAnimationBlockIndex(GetPriceSectionName(ms_priceSectionLoaded));
+    int32 animBlockId = CAnimManager::GetAnimationBlockIndex(ms_sectionNames[ms_priceSectionLoaded]);
     if (animBlockId != -1)
     {
         CStreaming::RequestAnimations(animBlockId, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD | STRFLAG_DONTDELETE);
@@ -135,6 +126,40 @@ void CShopping::LoadPrices(const char* pSectionName)
     }
 
     CTimer::Resume();
+}
+
+static bool IsValidModForVehicle(uint32 modelId, CVehicle* pVehicle)
+{
+    CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+    CAtomicModelInfo* pModelInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(modelId);
+
+    if (pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == CAR_WHEEL_RF)
+    {
+        int32 wheelClass = pVehicleModelInfo->GetWheelUpgradeClass();
+
+        for (int32 i = 0; i < CVehicleModelInfo::GetNumWheelUpgrades(wheelClass); i++)
+        {
+            if (CVehicleModelInfo::GetWheelUpgrade(wheelClass, i) == modelId)
+                return true;
+        }
+    }
+    else if (!pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == VEH_UPGRADE_STEREO)
+    {
+        if (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 &&
+            (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting != BASS_BOOST || pVehicle->m_nVehicleFlags.bUpgradedStereo))
+            return true;
+        return false;
+    }
+    else
+    {
+        for (int32 i = 0; i < VEH_UPGRADE_MAX; i++)
+        {
+            if (pVehicleModelInfo->GetVehicleUpgrade(i) == modelId)
+                return true;
+        }
+    }
+
+    return false;
 }
 
 void CShopping::LoadShop(const char* pShopName)
@@ -151,14 +176,14 @@ void CShopping::LoadShop(const char* pShopName)
     // sa-mp: no "bought" wardrobe shop
     s_native fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
 
-    FindSectionInSection(fid, "shops", pShopName);
+    const bool bFound = FindSectionInSection(fid, "shops", pShopName);
 
     char* pToken;
     char sectionName[32];
     int32 key;
     char* pLine;
 
-    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
+    while (bFound && ms_numItemsInShop < (int32)std::size(ms_shopContents) && (pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -184,7 +209,8 @@ void CShopping::LoadShop(const char* pShopName)
             {
                 CVehicle* pVehicle = FindPlayerVehicle();
 
-                if (!IsValidModForVehicle(key, pVehicle))
+                // the server can name a mod shop for a player on foot
+                if (!pVehicle || key == -1 || !IsValidModForVehicle(key, pVehicle))
                     continue;
             }
 
@@ -200,7 +226,7 @@ void CShopping::LoadShop(const char* pShopName)
 
 void CShopping::RemoveLoadedPrices()
 {
-    int32 animBlockId = CAnimManager::GetAnimationBlockIndex(GetPriceSectionName(ms_priceSectionLoaded));
+    int32 animBlockId = CAnimManager::GetAnimationBlockIndex(ms_sectionNames[ms_priceSectionLoaded]);
     if (animBlockId != -1)
         CStreaming::SetAnimationsAreDeletable(animBlockId);
 
@@ -221,6 +247,9 @@ int32 CShopping::FindItem(uint32 key)
 int32 CShopping::GetPrice(uint32 key)
 {
     int32 item = FindItem(key);
+    if (item == -1)
+        return 0;
+
     int32 level = CTheZones::GetLevelPlayerIsIn();
     int32 price = ms_prices[item].price;
 
@@ -231,7 +260,7 @@ const char* CShopping::GetNameTag(uint32 key)
 {
     int32 item = FindItem(key);
 
-    return ms_prices[item].nameTag;
+    return item == -1 ? "" : ms_prices[item].nameTag;
 }
 
 void CShopping::RemoveLoadedShop()
@@ -284,40 +313,6 @@ bool CShopping::FindSectionInSection(s_native fid, const char* pParentSectionNam
     return false;
 }
 
-bool IsValidModForVehicle(uint32 modelId, CVehicle* pVehicle)
-{
-    CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-    CAtomicModelInfo* pModelInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(modelId);
-
-    if (pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == CAR_WHEEL_RF)
-    {
-        int32 wheelClass = pVehicleModelInfo->GetWheelUpgradeClass();
-
-        for (int32 i = 0; i < CVehicleModelInfo::GetNumWheelUpgrades(wheelClass); i++)
-        {
-            if (CVehicleModelInfo::GetWheelUpgrade(wheelClass, i) == modelId)
-                return true;
-        }
-    }
-    else if (!pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == VEH_UPGRADE_STEREO)
-    {
-        if (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 &&
-            (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting != BASS_BOOST || pVehicle->m_nVehicleFlags.bUpgradedStereo))
-            return true;
-        return false;
-    }
-    else
-    {
-        for (int32 i = 0; i < VEH_UPGRADE_MAX; i++)
-        {
-            if (pVehicleModelInfo->GetVehicleUpgrade(i) == modelId)
-                return true;
-        }
-    }
-
-    return false;
-}
-
 static void BuyCarMod(uint32 modelId)
 {
     CVehicle* pVehicle = FindPlayerVehicle();
@@ -360,7 +355,7 @@ static void BuyCarMod(uint32 modelId)
     }
 }
 
-void CShopping::Buy(uint32 key, int32 extraInfo)
+void CShopping::Buy(uint32 key)
 {
     int32 price = GetPrice(key);
     CWorld::Players[CWorld::PlayerInFocus].Score -= price;
@@ -373,6 +368,9 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
 void CShopping::StoreVehicleMods()
 {
     CVehicle* pVehicle = FindPlayerVehicle();
+    if (!pVehicle)
+        return;
+
     int32 i;
 
     for (i = 0; i < 15; i++)
@@ -421,6 +419,9 @@ void CShopping::StoreVehicleMods()
 void CShopping::RestoreVehicleMods()
 {
     CVehicle* pVehicle = FindPlayerVehicle();
+    if (!pVehicle)
+        return;
+
     int32 i;
 
     for (i = 0; i < 15; i++)
@@ -437,7 +438,7 @@ void CShopping::RestoreVehicleMods()
 
     pVehicle->SetupUpgradesAfterLoad();
 
-    for (int32 i = 0; i < 15; i++)
+    for (i = 0; i < 15; i++)
     {
         if (gStoredVehicleMods[i] != -1)
             CStreaming::SetModelIsDeletable(gStoredVehicleMods[i]);
@@ -447,53 +448,40 @@ void CShopping::RestoreVehicleMods()
     {
         CAutomobile* pCar = (CAutomobile*)pVehicle;
 
-        for (int32 i = 0; i < MAX_CAR_NODES; i++)
+        for (i = 0; i < MAX_CAR_NODES; i++)
         {
+            if (gComponentDamageState[i] <= 0)
+                continue;
+
             switch (i)
             {
                 case CAR_WHEEL_LF:
-                    if (gComponentDamageState[i] > 0)
-                        pCar->Damage.SetWheelStatus(FRONT_LEFT_WHEEL, gComponentDamageState[i]);
+                    pCar->Damage.SetWheelStatus(FRONT_LEFT_WHEEL, gComponentDamageState[i]);
                     break;
                 case CAR_WHEEL_LR:
-                    if (gComponentDamageState[i] > 0)
-                        pCar->Damage.SetWheelStatus(REAR_LEFT_WHEEL, gComponentDamageState[i]);
+                    pCar->Damage.SetWheelStatus(REAR_LEFT_WHEEL, gComponentDamageState[i]);
                     break;
                 case CAR_WHEEL_RF:
-                    if (gComponentDamageState[i] > 0)
-                        pCar->Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, gComponentDamageState[i]);
+                    pCar->Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, gComponentDamageState[i]);
                     break;
                 case CAR_WHEEL_RR:
-                    if (gComponentDamageState[i] > 0)
-                        pCar->Damage.SetWheelStatus(REAR_RIGHT_WHEEL, gComponentDamageState[i]);
+                    pCar->Damage.SetWheelStatus(REAR_RIGHT_WHEEL, gComponentDamageState[i]);
                     break;
                 case CAR_BUMPFRONT:
-                    if (gComponentDamageState[i] > 0)
-                    {
-                        pCar->Damage.SetPanelStatus(FRONT_BUMPER, gComponentDamageState[i]);
-                        pCar->SetPanelDamage(FRONT_BUMPER, true);
-                    }
+                    pCar->Damage.SetPanelStatus(FRONT_BUMPER, gComponentDamageState[i]);
+                    pCar->SetPanelDamage(FRONT_BUMPER, true);
                     break;
                 case CAR_BUMPREAR:
-                    if (gComponentDamageState[i] > 0)
-                    {
-                        pCar->Damage.SetPanelStatus(REAR_BUMPER, gComponentDamageState[i]);
-                        pCar->SetPanelDamage(REAR_BUMPER, true);
-                    }
+                    pCar->Damage.SetPanelStatus(REAR_BUMPER, gComponentDamageState[i]);
+                    pCar->SetPanelDamage(REAR_BUMPER, true);
                     break;
                 case CAR_BONNET:
-                    if (gComponentDamageState[i] > 0)
-                    {
-                        pCar->Damage.SetDoorStatus(BONNET, gComponentDamageState[i]);
-                        pCar->SetDoorDamage(BONNET, true);
-                    }
+                    pCar->Damage.SetDoorStatus(BONNET, gComponentDamageState[i]);
+                    pCar->SetDoorDamage(BONNET, true);
                     break;
                 case CAR_BOOT:
-                    if (gComponentDamageState[i] > 0)
-                    {
-                        pCar->Damage.SetDoorStatus(BOOT, gComponentDamageState[i]);
-                        pCar->SetDoorDamage(BOOT, true);
-                    }
+                    pCar->Damage.SetDoorStatus(BOOT, gComponentDamageState[i]);
+                    pCar->SetDoorDamage(BOOT, true);
                     break;
             }
         }

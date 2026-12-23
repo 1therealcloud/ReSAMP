@@ -1,7 +1,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Control/shopping.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Quaternion.h"
@@ -51,6 +50,7 @@
 #include "../World/Pools.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
+#include "../World/shopping.h"
 #include "../app/Game.h"
 #include "../app/Pad.h"
 #include "../app/skeleton.h"
@@ -1143,7 +1143,7 @@ int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
         case COMMAND_BUY_ITEM:
             CollectParameters(1);
             ItemID = ScriptParams[0];
-            CShopping::Buy(ItemID, 0);
+            CShopping::Buy(ItemID);
             return 0;
         case COMMAND_CLEAR_CHAR_TASKS_IMMEDIATELY:
             CollectParameters(1);

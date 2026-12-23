@@ -1,6 +1,5 @@
 #include "Respawn.h"
 
-#include "../Control/shopping.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../Effects/Fire.h"
@@ -17,6 +16,7 @@
 #include "../World/World.h"
 #include "../World/entryexits.h"
 #include "../World/garages.h"
+#include "../World/shopping.h"
 #include "../app/Game.h"
 #include "../app/Pad.h"
 #include "PlayerPed.h"
