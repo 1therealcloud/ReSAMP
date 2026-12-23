@@ -87,7 +87,6 @@ add_executable(gta_sa WIN32
 	Buildings/RemovedBuildings.cpp
 	Clothes/clothes.cpp
 	Clothes/ClothesBuilder.cpp
-	Collision/ColAccel.cpp
 	Collision/ColBox.cpp
 	Collision/ColBvh.cpp
 	Collision/ColLine.cpp

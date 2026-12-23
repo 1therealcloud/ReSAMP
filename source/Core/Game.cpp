@@ -5,7 +5,6 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/audiozones.h"
 #include "../Clothes/clothes.h"
-#include "../Collision/ColAccel.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
@@ -182,14 +181,10 @@ bool CGame::Initialise(const char* pDatFile)
     if (!Init1())
         CConsole::Print("! init: Init1 failed");
 
-    CColAccel::startCache();
-
     CConsole::Print("* init: loading DEFAULT.DAT");
     CFileLoader::LoadLevel("DATA\\DEFAULT.DAT");
     CConsole::Print("* init: loading %s", pDatFile);
     CFileLoader::LoadLevel(pDatFile);
-
-    CColAccel::endCache();
 
     CConsole::Print("* init: world");
     if (!Init2())

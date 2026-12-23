@@ -18,7 +18,6 @@
 #include "../Scripts/script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "ColAccel.h"
 #include "ColModel.h"
 
 #include <tracy/Tracy.hpp>
@@ -418,10 +417,7 @@ void CColStore::RemoveAllCollision()
 
 void CColStore::LoadAllBoundingBoxes()
 {
-    if (CColAccel::isCacheLoading())
-        CColAccel::cacheLoadCol();
-    else
-        LoadAllCollision();
+    LoadAllCollision();
 }
 
 void CColStore::LoadAllCollision()
@@ -444,17 +440,7 @@ void CColStore::BoundingBoxesPostProcess()
         if (IsValidSlot(i))
         {
             ColDef* pColDef = ms_pColPool->GetSlot(i);
-
-            if (CColAccel::isCacheLoading())
-            {
-                CColAccel::getColDef(*pColDef);
-            }
-            else
-            {
-                pColDef->bb.Grow(COLDEF_BOX_GROWTH, COLDEF_BOX_GROWTH);
-                CColAccel::addColDef(*pColDef);
-            }
-
+            pColDef->bb.Grow(COLDEF_BOX_GROWTH, COLDEF_BOX_GROWTH);
             ms_pQuadTree->AddItem(pColDef, pColDef->bb);
         }
     }

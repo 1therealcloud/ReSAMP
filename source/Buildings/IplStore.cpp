@@ -1,6 +1,5 @@
 #include "IplStore.h"
 
-#include "../Collision/ColAccel.h"
 #include "../Core/Camera.h"
 #include "../Core/Dummy.h"
 #include "../Core/Entity.h"
@@ -167,7 +166,6 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
             else
                 pIplDef->bb.Grow(200.0f, 200.0f);
 
-            CColAccel::setIplDef(index, *pIplDef);
             ms_pQuadTree->AddItem(pIplDef, pIplDef->bb);
         }
 
@@ -541,43 +539,22 @@ int32 CIplStore::SetupRelatedIpls(const char* pFilename, int32 index, CEntity** 
 
     ppEntityArrayToUpdate = ppLoadedBuildingsArray;
 
-    if (CColAccel::isCacheLoading())
+    for (int32 i = 0; i < ms_pPool->GetSize(); i++)
     {
-        for (int32 i = 0; i < ms_pPool->GetSize(); i++)
+        IplDef* pIplDef = ms_pPool->GetSlot(i);
+        if (pIplDef)
         {
-            IplDef* pIplDef = ms_pPool->GetSlot(i);
-            if (pIplDef)
+            if (!strnicmp(name, pIplDef->name, strlen(name)))
             {
-                if (!strnicmp(name, pIplDef->name, strlen(name)))
-                {
-                    *pIplDef = CColAccel::getIplDef(i);
-                    pIplDef->staticIplIndex = index;
-                    pIplDef->interior = bInterior;
-                    pIplDef->loaded = false;
-                    ms_pQuadTree->AddItem(pIplDef, pIplDef->bb);
-                }
+                pIplDef->staticIplIndex = index;
+                pIplDef->interior = bInterior;
+                EnableDynamicStreaming(i, true);
+                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD);
             }
         }
     }
-    else
-    {
-        for (int32 i = 0; i < ms_pPool->GetSize(); i++)
-        {
-            IplDef* pIplDef = ms_pPool->GetSlot(i);
-            if (pIplDef)
-            {
-                if (!strnicmp(name, pIplDef->name, strlen(name)))
-                {
-                    pIplDef->staticIplIndex = index;
-                    pIplDef->interior = bInterior;
-                    EnableDynamicStreaming(i, true);
-                    CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD);
-                }
-            }
-        }
 
-        CStreaming::LoadAllRequestedModels(false);
-    }
+    CStreaming::LoadAllRequestedModels(false);
 
     int32 num = (int32)(ppEntityArrayToUpdate - ppLoadedBuildingsArray);
     ppEntityArrayToUpdate = NULL;
@@ -816,18 +793,9 @@ void CIplStore::LoadAllRemainingIpls()
 
         if (pIplDef && pIplDef->bb.IsInvalid())
         {
-            if (CColAccel::isCacheLoading())
-            {
-                *pIplDef = CColAccel::getIplDef(i);
-                pIplDef->loaded = false;
-                ms_pQuadTree->AddItem(pIplDef, pIplDef->bb);
-            }
-            else
-            {
-                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
-                CStreaming::LoadAllRequestedModels(true);
-                CStreaming::RemoveIpl(i);
-            }
+            CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
+            CStreaming::LoadAllRequestedModels(true);
+            CStreaming::RemoveIpl(i);
         }
     }
 }

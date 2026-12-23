@@ -10,6 +10,8 @@ class CVector;
 
 // an IPL's name (IplDef's name), the 0 included
 #define IPLDEF_NAME_LENGTH 18
+// the IPL pool's size
+#define MAX_IPLDEFS 256
 
 typedef struct
 {
@@ -42,10 +44,9 @@ private:
 public:
     static void Initialise();
     static void Shutdown();
-    // MAX_IPLDEFS (ColAccel.h, which this header doesn't include)
     static int32 GetSize()
     {
-        return 256;
+        return MAX_IPLDEFS;
     }
     static int32 AddIplSlot(const char* pName);
     static void RemoveIplSlot(int32 index);

@@ -6,7 +6,6 @@
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
 #include "../Clothes/ClothesBuilder.h"
-#include "../Collision/ColAccel.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/ColTriangle.h"
@@ -1617,7 +1616,6 @@ bool CFileLoader::LoadCollisionFileFirstTime(uint8* pBuffer, uint32 size, uint8 
 
                 pColModel->SetLevel(level);
                 pModel->SetColModel(pColModel, true);
-                CColAccel::addCacheCol(index, *pColModel);
             }
         }
 
@@ -1650,46 +1648,38 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     // extra: the related IPLs' instances SetupRelatedIpls put after this file's
     for (i = 0; (uint32)i < gNumLoadedBuildings + extra; i++)
     {
-        if (!CColAccel::isCacheLoading() || i < gNumLoadedBuildings)
+        pEntity = gpLoadedBuildings[i];
+
+        if (pEntity->GetNumLodChildren() > 0 || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > 300.0f)
+            pEntity->SetupBigBuilding();
+
+        pLod = pEntity->GetLod();
+        if (pLod)
         {
-            if (i >= gNumLoadedBuildings)
-                CColAccel::addIPLEntity(gpLoadedBuildings, gNumLoadedBuildings, i);
+            CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+            CBaseModelInfo* pLodModelInfo = CModelInfo::GetModelInfo(pLod->GetModelIndex());
 
-            pEntity = gpLoadedBuildings[i];
-
-            if (pEntity->GetNumLodChildren() > 0 || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > 300.0f)
-                pEntity->SetupBigBuilding();
-
-            pLod = pEntity->GetLod();
-            if (pLod)
+            // a LOD standing for one building takes on its water flag and its collision
+            if (pLod->GetNumLodChildren() == 1)
             {
-                CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-                CBaseModelInfo* pLodModelInfo = CModelInfo::GetModelInfo(pLod->GetModelIndex());
+                if (pEntity->m_nFlags.bUnderwater)
+                    pLod->m_nFlags.bUnderwater = true;
 
-                // a LOD standing for one building takes on its water flag and its collision
-                if (pLod->GetNumLodChildren() == 1)
+                if (&pLodModelInfo->GetColModel() != &pModelInfo->GetColModel() && pModelInfo->HasColModel())
                 {
-                    if (pEntity->m_nFlags.bUnderwater)
-                        pLod->m_nFlags.bUnderwater = true;
-
-                    if (&pLodModelInfo->GetColModel() != &pModelInfo->GetColModel() && pModelInfo->HasColModel())
-                    {
-                        pLodModelInfo->DeleteCollisionModel();
-                        pLodModelInfo->SetColModel(&pModelInfo->GetColModel(), false);
-                    }
+                    pLodModelInfo->DeleteCollisionModel();
+                    pLodModelInfo->SetColModel(&pModelInfo->GetColModel(), false);
                 }
-                else if (pModelInfo->GetIsLod())
-                    pModelInfo->SetLodDistance(400.0f);
-                else
-                {
-                    pLod->RemoveLodChild();
-                    pEntity->SetLod(NULL);
-                }
+            }
+            else if (pModelInfo->GetIsLod())
+                pModelInfo->SetLodDistance(400.0f);
+            else
+            {
+                pLod->RemoveLodChild();
+                pEntity->SetLod(NULL);
             }
         }
     }
-
-    CColAccel::cacheIPLSection(gpLoadedBuildings, gNumLoadedBuildings);
 
     for (i = 0; i < gNumLoadedBuildings; i++)
     {
