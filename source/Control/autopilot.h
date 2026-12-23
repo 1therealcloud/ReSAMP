@@ -45,14 +45,15 @@ public:
         MISSION_PLANE_CRASH_AND_BURN,
         MISSION_HELI_CRASH_AND_BURN,
     };
+    // the numbers are the scripts' (SET_CAR_TEMP_ACTION), the missing ones were the traffic's
     enum
     {
-        TEMPACT_NONE,
-        TEMPACT_WAIT,
-        TEMPACT_REVERSE,
-        TEMPACT_HANDBRAKESTRAIGHT,
-        TEMPACT_REVERSE_LEFT,
-        TEMPACT_REVERSE_RIGHT,
+        TEMPACT_NONE = 0,
+        TEMPACT_WAIT = 1,
+        TEMPACT_REVERSE = 3,
+        TEMPACT_HANDBRAKESTRAIGHT = 6,
+        TEMPACT_REVERSE_LEFT = 13,
+        TEMPACT_REVERSE_RIGHT = 14,
     };
     uint32 LastTimeNotStuck;
     int8 Mission;
