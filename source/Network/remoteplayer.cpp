@@ -128,6 +128,10 @@ void CRemotePlayer::ResetAllSyncAttributes()
     m_byteSeatID = 0;
     m_bPassengerDriveByMode = false;
     m_byteUpdateFromNetwork = 0;
+    m_byteSpecialAction = SPECIAL_ACTION_NONE;
+    m_dwAppliedAnimation = 0;
+    m_fReportedHealth = 0.0f;
+    m_fReportedArmour = 0.0f;
     m_byteStatus = 2;
     m_dwLastNetworkTimestamp = pNetGame ? pNetGame->GetTime() : 0;
 }
