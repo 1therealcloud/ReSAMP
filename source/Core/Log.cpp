@@ -44,7 +44,7 @@ void CLog::SetListener(LogListener listener)
     s_pListener = listener;
 }
 
-static bool IsColourTag(const char* text)
+static inline bool IsColourTag(const char* text)
 {
     return text[0] == '{' && strspn(text + 1, "0123456789abcdefABCDEF") == COLOUR_TAG_LENGTH - 2 && text[COLOUR_TAG_LENGTH - 1] == '}';
 }
