@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Core/Templates/NetPool.h"
 #include "netgame.h"
 
 #pragma pack(push, 1)
@@ -44,12 +45,9 @@ struct TextDrawTransmit;
 // ids 0..2047 global, 2048..2303 per-player
 #define MAX_TEXT_DRAWS_TOTAL (MAX_TEXT_DRAWS + MAX_PLAYER_TEXT_DRAWS)
 
-class CTextDrawPool
+class CTextDrawPool : public CNetPool<CTextDraw*, MAX_TEXT_DRAWS_TOTAL>
 {
 public:
-    uint32 active[MAX_TEXT_DRAWS_TOTAL];
-    CTextDraw* draws[MAX_TEXT_DRAWS_TOTAL];
-
     CTextDrawPool();
     ~CTextDrawPool();
 
@@ -59,9 +57,8 @@ public:
     void PrepareModelPreviews();
     void OnLostDevice();
 
-    // ScrTextDrawSetString's active and draws checks
     CTextDraw* GetAt(uint16 id)
     {
-        return id < MAX_TEXT_DRAWS_TOTAL && active[id] ? draws[id] : nullptr;
+        return GetSlotState(id) ? m_aSlots[id] : nullptr;
     }
 };

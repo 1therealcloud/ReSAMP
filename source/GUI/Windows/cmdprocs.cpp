@@ -246,7 +246,7 @@ static void DrawVehicleInfoLabels()
     for (int i = 0; i < MAX_VEHICLES; i++)
     {
         CVehicle* vehicle = vehicles->GetAt((uint16)i);
-        NetVehicle* net = vehicles->GetNetVehicle((uint16)i);
+        NetVehicle* net = vehicles->GetSlot((uint16)i);
         if (!vehicle || !net)
             continue;
         CVector position = vehicle->GetPosition();

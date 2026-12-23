@@ -149,7 +149,7 @@ void CScoreBoard::UpdateList()
     rows[0].ping = players->GetLocalPlayerPing();
     rows[0].id = localId;
     int count = 1;
-    for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
+    for (int id = 0; id <= players->GetLastId() && id < MAX_PLAYERS; id++)
     {
         if (!players->GetSlotState((uint16)id) || id == localId || players->IsNPC((uint16)id))
             continue;
@@ -213,7 +213,7 @@ void CScoreBoard::Draw()
     int count = 0;
     if (players)
     {
-        for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
+        for (int id = 0; id <= players->GetLastId() && id < MAX_PLAYERS; id++)
             if (players->GetSlotState((uint16)id) && !players->IsNPC((uint16)id))
                 ++count;
         ++count;

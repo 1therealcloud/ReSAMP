@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Core/Templates/NetPool.h"
 #include "netgame.h"
 
 class CVehicle;
@@ -54,11 +55,12 @@ struct NetVehicle
     bool bLightsOn;
     int iEngineState; // -1 auto, 0 off, 1 on (SetVehicleParamsEx)
     int iLightsState; // -1 auto, 0 off, 1 on
+    bool bWasted;     // blown up, it goes a while after
     uint32 dwWastedTick;
     CVector vecSpawnPos; // where the server created it, /dl's sPos
 };
 
-class CNetVehiclePool
+class CNetVehiclePool : public CNetPool<NetVehicle, MAX_VEHICLES>
 {
 public:
     // as sa-mp's siren override: a vehicle added with a siren gets one whatever its model
@@ -80,24 +82,12 @@ public:
 
     CVehicle* GetAt(uint16 VehicleID)
     {
-        return VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID] ? m_Vehicles[VehicleID].pVehicle : nullptr;
-    }
-    NetVehicle* GetNetVehicle(uint16 VehicleID)
-    {
-        return VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID] ? &m_Vehicles[VehicleID] : nullptr;
-    }
-    bool GetSlotState(uint16 VehicleID)
-    {
-        return VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID];
+        return GetSlotState(VehicleID) ? m_aSlots[VehicleID].pVehicle : nullptr;
     }
     uint16 FindIDFromGtaPtr(CEntity* pGtaVehicle);
     // sa-mp's DetachTrailer: breaks the link even while a remote driver tows it
     static void DetachTowed(CVehicle* pTowed);
     uint16 FindNearestToLocalPlayerPed();
-    int GetLastVehicleId()
-    {
-        return m_iLastVehicleId;
-    }
     void AssignSpecialParams(uint16 VehicleID, uint8 byteObjective, uint8 byteDoorsLocked);
     void LinkToInterior(uint16 VehicleID, int iInterior);
     void SetNumberPlate(uint16 VehicleID, const char* szPlate);
@@ -108,15 +98,8 @@ public:
     // vehicles queued while their model streams in
 
 private:
-    void UpdateLastVehicleId();
     bool Create(NEW_VEHICLE* pNew);
     void SendDestroyNotification(uint16 VehicleID);
     void ProcessMarkers(uint16 VehicleID);
     CVehicle* m_pLastTrain; // cursor for carriages 569/570
-
-    NetVehicle m_Vehicles[MAX_VEHICLES];
-    bool m_bVehicleSlotState[MAX_VEHICLES];
-    bool m_bIsActive[MAX_VEHICLES];
-    bool m_bIsWasted[MAX_VEHICLES];
-    int m_iLastVehicleId;
 };

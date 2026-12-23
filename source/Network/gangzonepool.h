@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Core/Templates/NetPool.h"
 #include "netgame.h"
 
 struct GANG_ZONE
@@ -10,12 +11,9 @@ struct GANG_ZONE
     bool bFlashing;
 };
 
-class CGangZonePool
+class CGangZonePool : public CNetPool<GANG_ZONE, MAX_GANG_ZONES>
 {
 public:
-    CGangZonePool();
-    ~CGangZonePool();
-
     void New(uint16 wZone, float fMinX, float fMinY, float fMaxX, float fMaxY, uint32 dwColor);
     void Flash(uint16 wZone, uint32 dwColor);
     void StopFlash(uint16 wZone);
@@ -23,10 +21,6 @@ public:
 
     // called from the radar draw, under the blips
     void Draw(bool bFullMap = false);
-
-private:
-    GANG_ZONE* m_pGangZone[MAX_GANG_ZONES];
-    bool m_bSlotState[MAX_GANG_ZONES];
 };
 
 // draws the net game's gang zones, on the radar or the full map (Frontend.cpp)

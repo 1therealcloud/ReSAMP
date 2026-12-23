@@ -13,11 +13,6 @@
 
 CMenuPool::CMenuPool()
 {
-    for (int i = 0; i < MAX_MENUS; i++)
-    {
-        m_pMenus[i] = nullptr;
-        m_bMenuSlotState[i] = false;
-    }
     m_byteCurrentMenu = MAX_MENUS;
     m_bPendingClose = false;
     m_iEngineMenu = -1;
@@ -33,11 +28,10 @@ NetMenu* CMenuPool::New(uint8 byteMenuID, const char* szTitle, float fX, float f
 {
     if (byteMenuID >= MAX_MENUS)
         return nullptr;
-    if (m_bMenuSlotState[byteMenuID])
+    if (GetSlotState(byteMenuID))
         Delete(byteMenuID);
 
-    NetMenu* pMenu = new NetMenu;
-    memset(pMenu, 0, sizeof(NetMenu));
+    NetMenu* pMenu = TakeSlot(byteMenuID);
     pMenu->byteMenuID = byteMenuID;
     strncpy(pMenu->szTitle, szTitle ? szTitle : "", MAX_MENU_LINE - 1);
     pMenu->fXPos = fX;
@@ -49,27 +43,22 @@ NetMenu* CMenuPool::New(uint8 byteMenuID, const char* szTitle, float fX, float f
         memcpy(&pMenu->interaction, pInteraction, sizeof(MENU_INT));
     for (int i = 0; i < MAX_MENU_ITEMS; i++)
         pMenu->bItemEnabled[i] = pInteraction ? pInteraction->bRow[i] != 0 : true;
-
-    m_pMenus[byteMenuID] = pMenu;
-    m_bMenuSlotState[byteMenuID] = true;
     return pMenu;
 }
 
 bool CMenuPool::Delete(uint8 byteMenuID)
 {
-    if (byteMenuID >= MAX_MENUS || !m_bMenuSlotState[byteMenuID])
+    if (!GetSlotState(byteMenuID))
         return false;
     if (m_byteCurrentMenu == byteMenuID)
         HideMenu(byteMenuID);
-    delete m_pMenus[byteMenuID];
-    m_pMenus[byteMenuID] = nullptr;
-    m_bMenuSlotState[byteMenuID] = false;
+    FreeSlot(byteMenuID);
     return true;
 }
 
 void CMenuPool::SetColumnTitle(uint8 byteMenuID, uint8 byteColumn, const char* szTitle)
 {
-    NetMenu* pMenu = GetAt(byteMenuID);
+    NetMenu* pMenu = GetSlot(byteMenuID);
     if (!pMenu || byteColumn >= MAX_COLUMNS)
         return;
     strncpy(pMenu->szHeaders[byteColumn], szTitle ? szTitle : "", MAX_MENU_LINE - 1);
@@ -77,7 +66,7 @@ void CMenuPool::SetColumnTitle(uint8 byteMenuID, uint8 byteColumn, const char* s
 
 void CMenuPool::AddMenuItem(uint8 byteMenuID, uint8 byteColumn, const char* szText)
 {
-    NetMenu* pMenu = GetAt(byteMenuID);
+    NetMenu* pMenu = GetSlot(byteMenuID);
     if (!pMenu || byteColumn >= MAX_COLUMNS)
         return;
     uint8 row = pMenu->byteColCount[byteColumn];
@@ -89,7 +78,7 @@ void CMenuPool::AddMenuItem(uint8 byteMenuID, uint8 byteColumn, const char* szTe
 
 void CMenuPool::ShowMenu(uint8 byteMenuID)
 {
-    NetMenu* pMenu = GetAt(byteMenuID);
+    NetMenu* pMenu = GetSlot(byteMenuID);
     if (!pMenu)
         return;
     if (m_byteCurrentMenu != MAX_MENUS)
@@ -138,7 +127,7 @@ void CMenuPool::ShowMenu(uint8 byteMenuID)
 // as sa-mp's CMenuPool::GetTextPointer, szSuffix is the key past "SAMP"
 char* CMenuPool::GetTextPointer(const char* szSuffix)
 {
-    NetMenu* pMenu = m_byteCurrentMenu != MAX_MENUS ? GetAt(m_byteCurrentMenu) : nullptr;
+    NetMenu* pMenu = m_byteCurrentMenu != MAX_MENUS ? GetSlot(m_byteCurrentMenu) : nullptr;
     if (!pMenu)
         return nullptr;
     if (!strcmp(szSuffix, "HED"))
@@ -177,7 +166,7 @@ void CMenuPool::Process()
     ZoneScopedN("CMenuPool::Process");
     if (m_byteCurrentMenu == MAX_MENUS)
         return;
-    NetMenu* pMenu = GetAt(m_byteCurrentMenu);
+    NetMenu* pMenu = GetSlot(m_byteCurrentMenu);
     CPad* pPad = CPad::GetPad(0);
     if (pPad->ButtonCrossJustDown())
     {

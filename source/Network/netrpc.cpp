@@ -326,7 +326,7 @@ static void ScmEvent(RPCParameters* p)
             {
                 pVehicle->m_colour1 = (uint8)dwParam1;
                 pVehicle->m_colour2 = (uint8)dwParam2;
-                if (NetVehicle* nv = pVehiclePool->GetNetVehicle((uint16)dwVehicle))
+                if (NetVehicle* nv = pVehiclePool->GetSlot((uint16)dwVehicle))
                 {
                     nv->byteColor1 = (uint8)dwParam1;
                     nv->byteColor2 = (uint8)dwParam2;
@@ -376,7 +376,7 @@ void NetCarModEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 
     bs.Write((uint32)Param2);
     bs.Write((uint32)Event);
     pNetGame->GetRakClient()->RPC(&RPC_ScmEvent, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-    NetVehicle* nv = pVehiclePool->GetNetVehicle(wID);
+    NetVehicle* nv = pVehiclePool->GetSlot(wID);
     if (!nv)
         return;
     if (Event == CARMOD_EVENT_COLOURS)

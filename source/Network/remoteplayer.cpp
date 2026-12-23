@@ -802,7 +802,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData)
     if (!wID || wID == 0xffff || !pNetGame)
         return;
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
-    NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wID);
+    NetVehicle* pNet = pNetGame->GetVehiclePool()->GetSlot(wID);
     if (pNet)
         pNet->wUnoccupiedSyncer = m_wPlayerID;
     if (!pVehicle || pVehicle->pDriver || pVehicle->m_pTowingVehicle)

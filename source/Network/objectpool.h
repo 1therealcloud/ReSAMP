@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Core/Templates/NetPool.h"
 #include "../World/Objects/ObjectData.h"
 #include "netgame.h"
 
@@ -65,10 +66,9 @@ struct NetObject
     NetObjectMaterial Materials[MAX_OBJECT_MATERIALS];
 };
 
-class CNetObjectPool
+class CNetObjectPool : public CNetPool<NetObject, MAX_OBJECTS>
 {
 public:
-    CNetObjectPool();
     ~CNetObjectPool();
 
     void Process();
@@ -78,21 +78,9 @@ public:
 
     CObject* GetAt(uint16 wObjectID)
     {
-        return wObjectID < MAX_OBJECTS && m_bObjectSlotState[wObjectID] ? m_Objects[wObjectID].pObject : nullptr;
-    }
-    NetObject* GetNetObject(uint16 wObjectID)
-    {
-        return wObjectID < MAX_OBJECTS && m_bObjectSlotState[wObjectID] ? &m_Objects[wObjectID] : nullptr;
-    }
-    bool GetSlotState(uint16 wObjectID)
-    {
-        return wObjectID < MAX_OBJECTS && m_bObjectSlotState[wObjectID];
+        return GetSlotState(wObjectID) ? m_aSlots[wObjectID].pObject : nullptr;
     }
     uint16 FindIDFromGtaPtr(CEntity* pGtaObject);
-    int GetLastObjectId()
-    {
-        return m_iLastObjectId;
-    }
 
     void SetPosition(uint16 wObjectID, CVector vecPos);
     void SetRotation(uint16 wObjectID, CVector vecRot);
@@ -106,13 +94,8 @@ public:
     void SetNoCameraCol(uint16 wObjectID);
 
 private:
-    void UpdateLastObjectId();
     void ProcessMovement(NetObject* pNetObject);
     void ProcessAttachment(NetObject* pNetObject);
-
-    NetObject m_Objects[MAX_OBJECTS];
-    bool m_bObjectSlotState[MAX_OBJECTS];
-    int m_iLastObjectId;
 };
 
 // sa-mp's GameNormalizeAngle: one 360 step towards -180..180

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Core/Templates/NetPool.h"
 #include "netgame.h"
 
 #define MAX_MENU_ITEMS 12
@@ -33,7 +34,7 @@ struct NetMenu
     uint8 byteColCount[MAX_COLUMNS];
 };
 
-class CMenuPool
+class CMenuPool : public CNetPool<NetMenu, MAX_MENUS>
 {
 public:
     CMenuPool();
@@ -45,22 +46,11 @@ public:
     void HideMenu(uint8 byteMenuID);
     void Process();
 
-    NetMenu* GetAt(uint8 byteMenuID)
-    {
-        return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID] ? m_pMenus[byteMenuID] : nullptr;
-    }
-    bool GetSlotState(uint8 byteMenuID)
-    {
-        return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID];
-    }
-
     void SetColumnTitle(uint8 byteMenuID, uint8 byteColumn, const char* szTitle);
     void AddMenuItem(uint8 byteMenuID, uint8 byteColumn, const char* szText);
     char* GetTextPointer(const char* szSuffix);
 
 private:
-    NetMenu* m_pMenus[MAX_MENUS];
-    bool m_bMenuSlotState[MAX_MENUS];
     uint8 m_byteCurrentMenu; // MAX_MENUS when none
     bool m_bPendingClose;    // a row was picked or the menu quit, it hides next frame
     int m_iEngineMenu;       // CMenuSystem panel id, -1 when none

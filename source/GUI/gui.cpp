@@ -309,11 +309,12 @@ static uint64 TextDrawKey(CTextDrawPool* textDraws)
     h = HashBytes(h, screen, sizeof(screen));
     h = HashBytes(h, hud, sizeof(hud));
     h = HashBytes(h, &scoreBoard, sizeof(scoreBoard));
-    for (int i = 0; i != MAX_TEXT_DRAWS_TOTAL; i++)
+    for (int i = 0; i <= textDraws->GetLastId(); i++)
     {
-        if (!textDraws->active[i])
+        CTextDraw* draw = textDraws->GetAt((uint16)i);
+        if (!draw)
             continue;
-        const TextDrawState& data = textDraws->draws[i]->data;
+        const TextDrawState& data = draw->data;
         if (data.hasKeyCodes)
             return 0;
         h = HashBytes(h, &i, sizeof(i));

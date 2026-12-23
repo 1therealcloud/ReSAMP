@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Core/Templates/NetPool.h"
 #include "netgame.h"
 
 #include <string>
@@ -62,7 +63,7 @@ private:
     bool m_bIsNPC;
 };
 
-class CPlayerPool
+class CPlayerPool : public CNetPool<CNetPlayerInfo*, MAX_PLAYERS>
 {
 public:
     CPlayerPool();
@@ -110,10 +111,6 @@ public:
         m_dwLocalPlayerPing = dwPing;
     }
 
-    bool GetSlotState(uint16 wPlayerID)
-    {
-        return wPlayerID < MAX_PLAYERS && m_bPlayerSlotState[wPlayerID];
-    }
     CRemotePlayer* GetAt(uint16 wPlayerID);
     // the ped of remote player wPlayerID, null when there is none
     CPed* GetRemotePlayerPed(uint16 wPlayerID);
@@ -130,20 +127,18 @@ public:
     uint16 FindRemotePlayerIDFromPed(CPed* pPed);
     CRemotePlayer* FindRemotePlayerFromPed(CPed* pPed);
 
-    int GetLastPlayerId()
-    {
-        return m_iLastPlayerId;
-    }
-    void UpdateLastPlayerId();
     void DeactivateAll();
 
 private:
+    // NULL when the id isn't in use
+    CNetPlayerInfo* GetInfo(uint16 wPlayerID)
+    {
+        return GetSlotState(wPlayerID) ? m_aSlots[wPlayerID] : nullptr;
+    }
+
     uint16 m_wLocalPlayerID;
     std::string m_strLocalPlayerName;
     CLocalPlayer* m_pLocalPlayer;
     int m_iLocalPlayerScore;
     uint32 m_dwLocalPlayerPing;
-    int m_iLastPlayerId;
-    CNetPlayerInfo* m_pPlayers[MAX_PLAYERS];
-    bool m_bPlayerSlotState[MAX_PLAYERS];
 };

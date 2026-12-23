@@ -11,28 +11,21 @@
 #include "remoteplayer.h"
 #include "vehiclepool.h"
 
-CLabelPool::CLabelPool()
-{
-    memset(m_Labels, 0, sizeof(m_Labels));
-    for (int i = 0; i < MAX_LABELS_TOTAL; i++)
-        m_bSlotState[i] = false;
-}
-
 CLabelPool::~CLabelPool()
 {
-    for (int i = 0; i < MAX_LABELS_TOTAL; i++)
+    for (int i = 0; i < MAX_LABELS; i++)
         Delete((uint16)i);
 }
 
 void CLabelPool::New(uint16 wLabelID, const char* szText, uint32 dwColor, CVector vecPos, float fDrawDistance, bool bUseLOS, uint16 wAttachedToPlayerID,
                      uint16 wAttachedToVehicleID)
 {
-    if (wLabelID >= MAX_LABELS_TOTAL)
+    if (wLabelID >= MAX_LABELS)
         return;
-    if (m_bSlotState[wLabelID])
+    if (GetSlotState(wLabelID))
         Delete(wLabelID);
 
-    TEXT_LABELS* pLabel = &m_Labels[wLabelID];
+    TEXT_LABELS* pLabel = TakeSlot(wLabelID);
     // sa-mp: room for 399 characters, ~k~ key tokens expanded as in the chat
     size_t len = szText ? strlen(szText) : 0;
     size_t size = len + 1 < 400 * UTF8_MAX_CHAR ? 400 * UTF8_MAX_CHAR : len + 1;
@@ -46,16 +39,14 @@ void CLabelPool::New(uint16 wLabelID, const char* szText, uint32 dwColor, CVecto
     pLabel->useLineOfSight = bUseLOS;
     pLabel->attachedToPlayerID = wAttachedToPlayerID;
     pLabel->attachedToVehicleID = wAttachedToVehicleID;
-    m_bSlotState[wLabelID] = true;
 }
 
 bool CLabelPool::Delete(uint16 wLabelID)
 {
-    if (wLabelID >= MAX_LABELS_TOTAL || !m_bSlotState[wLabelID])
+    if (!GetSlotState(wLabelID))
         return false;
-    delete[] m_Labels[wLabelID].text;
-    m_Labels[wLabelID].text = nullptr;
-    m_bSlotState[wLabelID] = false;
+    delete[] m_aSlots[wLabelID].text;
+    FreeSlot(wLabelID);
     return true;
 }
 
@@ -72,12 +63,10 @@ void CLabelPool::Draw()
     // distance reference is the camera while spectating or in rc mode
     CVector vecRef = (pLocal->IsSpectating() || pLocal->IsInRCMode()) ? vecCam : pLocalPed->GetPosition();
 
-    for (int i = 0; i < MAX_LABELS_TOTAL; i++)
+    for (int i = 0; i <= GetLastId(); i++)
     {
-        if (!m_bSlotState[i])
-            continue;
-        TEXT_LABELS* pText = &m_Labels[i];
-        if (!pText->text || !*pText->text)
+        TEXT_LABELS* pText = GetSlot(i);
+        if (!pText || !pText->text || !*pText->text)
             continue;
         // sa-mp only shadows fully opaque labels
         bool bShadow = (pText->color & 0xff000000) == 0xff000000;

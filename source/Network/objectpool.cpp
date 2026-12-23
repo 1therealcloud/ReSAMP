@@ -19,37 +19,17 @@
 // MoveObject rotation is only used when all three components are above this
 #define OBJECT_MOTION_ROTATION_SENTINEL (-999.0f)
 
-CNetObjectPool::CNetObjectPool()
-{
-    memset(m_Objects, 0, sizeof(m_Objects));
-    for (int i = 0; i < MAX_OBJECTS; i++)
-    {
-        m_bObjectSlotState[i] = false;
-        m_Objects[i].wAttachedVehicleID = INVALID_VEHICLE_ID;
-        m_Objects[i].wAttachedObjectID = INVALID_OBJECT_ID;
-    }
-    m_iLastObjectId = 0;
-}
-
 CNetObjectPool::~CNetObjectPool()
 {
     for (int i = 0; i < MAX_OBJECTS; i++)
         Delete((uint16)i);
 }
 
-void CNetObjectPool::UpdateLastObjectId()
-{
-    m_iLastObjectId = 0;
-    for (int i = 0; i < MAX_OBJECTS; i++)
-        if (m_bObjectSlotState[i])
-            m_iLastObjectId = i;
-}
-
 bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance)
 {
     if (wObjectID >= MAX_OBJECTS)
         return false;
-    if (m_bObjectSlotState[wObjectID])
+    if (GetSlotState(wObjectID))
         Delete(wObjectID);
     // sa-mp creates a question mark (18631) for models without model info
     if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
@@ -64,8 +44,7 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     // collide with it from their side, without it every moving one ran up to six collision passes a frame
     pObject->m_nPhysicalFlags.bDontProcessCollisionOurSelves = true;
 
-    NetObject* pNet = &m_Objects[wObjectID];
-    memset(pNet, 0, sizeof(NetObject));
+    NetObject* pNet = TakeSlot(wObjectID);
     pNet->pObject = pObject;
     pObject->m_wNetPoolID = wObjectID;
     pNet->iModel = iModel;
@@ -73,18 +52,15 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     pNet->wAttachedVehicleID = INVALID_VEHICLE_ID;
     pNet->wAttachedObjectID = INVALID_OBJECT_ID;
     pNet->vecTargetRot = vecRot;
-
-    m_bObjectSlotState[wObjectID] = true;
-    UpdateLastObjectId();
     return true;
 }
 
 bool CNetObjectPool::Delete(uint16 wObjectID)
 {
-    if (wObjectID >= MAX_OBJECTS || !m_bObjectSlotState[wObjectID])
+    NetObject* pNet = GetSlot(wObjectID);
+    if (!pNet)
         return false;
 
-    NetObject* pNet = &m_Objects[wObjectID];
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         ObjectMaterialRelease(pNet, &pNet->Materials[i]);
     CObject* pObject = pNet->pObject;
@@ -97,12 +73,7 @@ bool CNetObjectPool::Delete(uint16 wObjectID)
     }
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         delete[] pNet->Materials[i].szText;
-    memset(pNet, 0, sizeof(NetObject));
-    pNet->wAttachedVehicleID = INVALID_VEHICLE_ID;
-    pNet->wAttachedObjectID = INVALID_OBJECT_ID;
-
-    m_bObjectSlotState[wObjectID] = false;
-    UpdateLastObjectId();
+    FreeSlot(wObjectID);
     return true;
 }
 
@@ -117,7 +88,7 @@ uint16 CNetObjectPool::FindIDFromGtaPtr(CEntity* pGtaObject)
 
 void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || !pNet->pObject)
         return;
     // COMMAND_SET_OBJECT_COORDINATES
@@ -127,7 +98,7 @@ void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
 
 void CNetObjectPool::SetRotation(uint16 wObjectID, CVector vecRot)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || !pNet->pObject)
         return;
     pNet->vecTargetRot = vecRot;
@@ -164,7 +135,7 @@ static float GetAngleDifference(float fFrom, float fTo)
 // as sa-mp's CObject::Move
 void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || !pNet->pObject)
         return;
     CObject* pObject = pNet->pObject;
@@ -216,14 +187,14 @@ void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpee
 
 void CNetObjectPool::StopObject(uint16 wObjectID)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (pNet)
         StopMotion(pNet);
 }
 
 void CNetObjectPool::AttachToVehicle(uint16 wObjectID, uint16 wVehicleID, CVector vecOffset, CVector vecRot)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet)
         return;
     pNet->wAttachedVehicleID = wVehicleID;
@@ -235,7 +206,7 @@ void CNetObjectPool::AttachToVehicle(uint16 wObjectID, uint16 wVehicleID, CVecto
 
 void CNetObjectPool::AttachToObject(uint16 wObjectID, uint16 wParentID, CVector vecOffset, CVector vecRot, bool bSyncRotation)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet)
         return;
     pNet->wAttachedObjectID = wParentID;
@@ -248,7 +219,7 @@ void CNetObjectPool::AttachToObject(uint16 wObjectID, uint16 wParentID, CVector 
 
 void CNetObjectPool::SetMaterial(uint16 wObjectID, uint8 byteIndex, int iModel, const char* szTxd, const char* szTexture, uint32 dwColor)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     // as sa-mp's CObject::SetMaterial, a model without model info leaves the slot alone
@@ -274,7 +245,7 @@ void CNetObjectPool::SetMaterial(uint16 wObjectID, uint8 byteIndex, int iModel, 
 void CNetObjectPool::SetMaterialText(uint16 wObjectID, uint8 byteIndex, uint8 byteMaterialSize, const char* szFont, uint8 byteFontSize, uint8 byteBold, uint32 dwFontColor,
                                      uint32 dwBackgroundColor, uint8 byteAlignment, const char* szText)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     NetObjectMaterial* pMat = &pNet->Materials[byteIndex];
@@ -296,7 +267,7 @@ void CNetObjectPool::SetMaterialText(uint16 wObjectID, uint8 byteIndex, uint8 by
 
 void CNetObjectPool::SetNoCameraCol(uint16 wObjectID)
 {
-    NetObject* pNet = GetNetObject(wObjectID);
+    NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || !pNet->pObject)
         return;
     pNet->bNoCameraCol = true;
@@ -380,11 +351,11 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
 // as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
-    for (int i = 0; i <= m_iLastObjectId; i++)
+    for (int i = 0; i <= GetLastId(); i++)
     {
-        if (!m_bObjectSlotState[i])
+        NetObject* pNet = GetSlot(i);
+        if (!pNet)
             continue;
-        NetObject* pNet = &m_Objects[i];
         // an attached object only follows its parent
         if (pNet->wAttachedVehicleID != INVALID_VEHICLE_ID || pNet->wAttachedObjectID != INVALID_OBJECT_ID)
         {

@@ -130,7 +130,7 @@ static uint16 ResolveDamagePlayer(CEntity* pEntity)
     if (wVehicle == INVALID_VEHICLE_ID)
         return INVALID_PLAYER_ID;
     CPlayerPool* pPool = pNetGame->GetPlayerPool();
-    for (int i = 0; i <= pPool->GetLastPlayerId(); i++)
+    for (int i = 0; i <= pPool->GetLastId(); i++)
     {
         CRemotePlayer* pRemote = pPool->GetSlotState((uint16)i) ? pPool->GetAt((uint16)i) : nullptr;
         if (pRemote && pRemote->GetVehicleID() == wVehicle)
@@ -723,7 +723,7 @@ void CLocalPlayer::SendUnoccupiedData(uint16 wVehicleID, uint8 byteSeat)
     bs.Write((char*)&unSync, sizeof(unSync));
     Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
 
-    if (NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
+    if (NetVehicle* pNet = pNetGame->GetVehiclePool()->GetSlot(wVehicleID))
     {
         pNet->wUnoccupiedSyncer = pNetGame->GetPlayerPool()->GetLocalPlayerID();
         pNet->bLocalUnoccupiedSync = true;
@@ -747,7 +747,7 @@ bool CLocalPlayer::ProcessUnoccupiedSync(uint16 wVehicleID, CVehicle* pVehicle)
     }
     if (bClear)
     {
-        if (NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
+        if (NetVehicle* pNet = pNetGame->GetVehiclePool()->GetSlot(wVehicleID))
             pNet->bLocalUnoccupiedSync = pNet->bRemoteUnoccupiedSync = false;
         return false;
     }
@@ -766,7 +766,7 @@ bool CLocalPlayer::ProcessUnoccupiedSync(uint16 wVehicleID, CVehicle* pVehicle)
     // closest player, ties go to the lower id; id 0 always sets the first distance
     CPlayerPool* pPool = pNetGame->GetPlayerPool();
     int iLocal = pPool->GetLocalPlayerID();
-    int iLargest = pPool->GetLastPlayerId() < iLocal ? iLocal : pPool->GetLastPlayerId();
+    int iLargest = pPool->GetLastId() < iLocal ? iLocal : pPool->GetLastId();
     int iClosest = 0;
     float fBest = 100000.0f;
     for (int i = 0; i <= iLargest; i++)
@@ -1102,7 +1102,7 @@ static uint16 FindEntityInRay(int iLastId, uint16 wInvalid, float fScale, float 
 static uint16 FindVehicleInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
     CNetVehiclePool* pPool = pNetGame->GetVehiclePool();
-    return FindEntityInRay(pPool->GetLastVehicleId(), INVALID_VEHICLE_ID, 1.0f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* {
+    return FindEntityInRay(pPool->GetLastId(), INVALID_VEHICLE_ID, 1.0f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* {
         // only empty vehicles
         CVehicle* pVehicle = pPool->GetAt(wId);
         return pVehicle && !pVehicle->pDriver ? pVehicle : nullptr;
@@ -1112,7 +1112,7 @@ static uint16 FindVehicleInRay(float fMaxCameraDistance, const CVector& vecOrigi
 static uint16 FindPlayerInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
     CPlayerPool* pPool = pNetGame->GetPlayerPool();
-    return FindEntityInRay(pPool->GetLastPlayerId(), INVALID_PLAYER_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* {
+    return FindEntityInRay(pPool->GetLastId(), INVALID_PLAYER_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* {
         CRemotePlayer* pRemote = pPool->GetSlotState(wId) ? pPool->GetAt(wId) : nullptr;
         return pRemote ? pRemote->GetPlayerPed() : nullptr;
     });
@@ -1121,7 +1121,7 @@ static uint16 FindPlayerInRay(float fMaxCameraDistance, const CVector& vecOrigin
 static uint16 FindActorInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
     CActorPool* pPool = pNetGame->GetActorPool();
-    return FindEntityInRay(pPool->GetLastActorId(), INVALID_ACTOR_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* { return pPool->GetAt(wId); });
+    return FindEntityInRay(pPool->GetLastId(), INVALID_ACTOR_ID, 1.5f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* { return pPool->GetAt(wId); });
 }
 
 static uint16 FindObjectInRay(float fMaxDistance, const CVector& vecOrigin, const CVector& vecEnd)
@@ -1129,7 +1129,7 @@ static uint16 FindObjectInRay(float fMaxDistance, const CVector& vecOrigin, cons
     CNetObjectPool* pPool = pNetGame->GetObjectPool();
     uint16 wSelected = INVALID_OBJECT_ID;
     float fClosest = fMaxDistance;
-    for (int i = 0; i <= pPool->GetLastObjectId(); i++)
+    for (int i = 0; i <= pPool->GetLastId(); i++)
     {
         CObject* pObject = pPool->GetAt((uint16)i);
         if (!pObject)
@@ -1624,13 +1624,13 @@ void CLocalPlayer::ProcessSurfing()
             wObjectID = pObjects->FindIDFromGtaPtr(pFloor);
             if (wObjectID && wObjectID != INVALID_OBJECT_ID)
             {
-                NetObject* pNet = pObjects->GetNetObject(wObjectID);
+                NetObject* pNet = pObjects->GetSlot(wObjectID);
                 if (pNet && pNet->pObject)
                 {
                     bool bMoving = pNet->bIsMoving || pNet->wAttachedVehicleID != INVALID_VEHICLE_ID;
                     if (pNet->wAttachedObjectID != INVALID_OBJECT_ID)
                     {
-                        NetObject* pAttached = pObjects->GetNetObject(pNet->wAttachedObjectID);
+                        NetObject* pAttached = pObjects->GetSlot(pNet->wAttachedObjectID);
                         bMoving = pAttached && pAttached->bIsMoving;
                     }
                     if (bMoving)
@@ -2195,7 +2195,7 @@ bool CLocalPlayer::OnEnterVehicle(CVehicle* pVehicle, bool bPassenger)
     uint16 wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
     if (wID == INVALID_VEHICLE_ID)
         return false;
-    NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wID);
+    NetVehicle* pNet = pNetGame->GetVehiclePool()->GetSlot(wID);
     if (pNet && pNet->bLocked)
         return false;
     if (pVehicle->GetModelIndex() == MODEL_NO_ENTRY)

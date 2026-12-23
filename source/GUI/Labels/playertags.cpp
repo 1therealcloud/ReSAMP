@@ -134,7 +134,7 @@ static int FindTaggedPlayers(TaggedPlayer* tagged)
     float drawDistance = pNetGame->GetSettings()->fNameTagDrawDistance;
     uint32 walk = ++s_tagWalk;
     int count = 0;
-    for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
+    for (int id = 0; id <= players->GetLastId() && id < MAX_PLAYERS; id++)
     {
         CRemotePlayer* remote = players->GetSlotState((uint16)id) ? players->GetAt((uint16)id) : nullptr;
         // sa-mp: ShowPlayerNameTagForPlayer hides the label and the bars, npcs never have them

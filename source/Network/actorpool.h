@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Core/Templates/NetPool.h"
 #include "netgame.h"
 
 class CPed;
@@ -26,10 +27,9 @@ struct NetActor
     bool bInvulnerable;
 };
 
-class CActorPool
+class CActorPool : public CNetPool<NetActor, MAX_ACTORS>
 {
 public:
-    CActorPool();
     ~CActorPool();
 
     bool New(NEW_ACTOR* pNewActor);
@@ -37,32 +37,13 @@ public:
 
     CPed* GetAt(uint16 wActorID)
     {
-        return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? m_Actors[wActorID].pPed : nullptr;
-    }
-    NetActor* GetNetActor(uint16 wActorID)
-    {
-        return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? &m_Actors[wActorID] : nullptr;
-    }
-    bool GetSlotState(uint16 wActorID)
-    {
-        return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID];
+        return GetSlotState(wActorID) ? m_aSlots[wActorID].pPed : nullptr;
     }
     uint16 FindIDFromGtaPtr(CPed* pGtaPed);
-    int GetLastActorId()
-    {
-        return m_iLastActorId;
-    }
 
     void ApplyAnimation(uint16 wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
     void ClearAnimations(uint16 wActorID);
     void SetFacingAngle(uint16 wActorID, float fAngle);
     void SetPos(uint16 wActorID, CVector vecPos);
     void SetHealth(uint16 wActorID, float fHealth);
-
-private:
-    void UpdateLastActorId();
-
-    NetActor m_Actors[MAX_ACTORS];
-    bool m_bActorSlotState[MAX_ACTORS];
-    int m_iLastActorId;
 };

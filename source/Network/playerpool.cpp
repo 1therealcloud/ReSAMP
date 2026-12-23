@@ -65,16 +65,10 @@ CNetPlayerInfo::~CNetPlayerInfo()
 
 CPlayerPool::CPlayerPool()
 {
-    for (int i = 0; i < MAX_PLAYERS; i++)
-    {
-        m_pPlayers[i] = nullptr;
-        m_bPlayerSlotState[i] = false;
-    }
     m_pLocalPlayer = new CLocalPlayer();
     m_iLocalPlayerScore = 0;
     m_dwLocalPlayerPing = 0;
     m_wLocalPlayerID = 0;
-    m_iLastPlayerId = 0;
 }
 
 CPlayerPool::~CPlayerPool()
@@ -88,10 +82,10 @@ CPlayerPool::~CPlayerPool()
 bool CPlayerPool::Process()
 {
     ZoneScopedN("CPlayerPool::Process");
-    for (int i = 0; i <= m_iLastPlayerId; i++)
+    for (int i = 0; i <= GetLastId(); i++)
     {
-        if (m_bPlayerSlotState[i] && m_pPlayers[i])
-            m_pPlayers[i]->GetRemotePlayer()->Process();
+        if (CNetPlayerInfo* pInfo = GetInfo((uint16)i))
+            pInfo->GetRemotePlayer()->Process();
     }
     if (m_pLocalPlayer)
         m_pLocalPlayer->Process();
@@ -102,63 +96,58 @@ bool CPlayerPool::New(uint16 wPlayerID, const char* szPlayerName, bool bIsNPC)
 {
     if (wPlayerID >= MAX_PLAYERS)
         return false;
-    if (m_pPlayers[wPlayerID])
+    if (GetSlotState(wPlayerID))
         Delete(wPlayerID, 0);
-    m_pPlayers[wPlayerID] = new CNetPlayerInfo(szPlayerName, bIsNPC);
+    CNetPlayerInfo* pInfo = new CNetPlayerInfo(szPlayerName, bIsNPC);
+    *TakeSlot(wPlayerID) = pInfo;
     // the id's last player's colour doesn't carry over to a new one the server sends no colour for
     if (wPlayerID < 1000)
         s_dwPlayerColors[wPlayerID] = s_dwDefaultPlayerColors[wPlayerID % 100];
-    CRemotePlayer* pRemote = m_pPlayers[wPlayerID]->GetRemotePlayer();
+    CRemotePlayer* pRemote = pInfo->GetRemotePlayer();
     pRemote->SetID(wPlayerID);
     if (bIsNPC)
         pRemote->SetNPC(true);
-    m_bPlayerSlotState[wPlayerID] = true;
-    UpdateLastPlayerId();
     return true;
 }
 
 bool CPlayerPool::Delete(uint16 wPlayerID, uint8 byteReason)
 {
     (void)byteReason;
-    if (wPlayerID >= MAX_PLAYERS || !m_bPlayerSlotState[wPlayerID] || !m_pPlayers[wPlayerID])
+    CNetPlayerInfo* pInfo = GetInfo(wPlayerID);
+    if (!pInfo)
         return false;
     // sa-mp doesn't check the spectate type, a spectated vehicle with this id stops it too
     if (m_pLocalPlayer && m_pLocalPlayer->IsSpectating() && m_pLocalPlayer->m_dwSpectateID == wPlayerID)
         m_pLocalPlayer->ToggleSpectating(false);
-    m_bPlayerSlotState[wPlayerID] = false;
-    delete m_pPlayers[wPlayerID];
-    m_pPlayers[wPlayerID] = nullptr;
-    UpdateLastPlayerId();
+    delete pInfo;
+    FreeSlot(wPlayerID);
     return true;
 }
 
 CRemotePlayer* CPlayerPool::GetAt(uint16 wPlayerID)
 {
-    if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
-        return nullptr;
-    return m_pPlayers[wPlayerID]->GetRemotePlayer();
+    CNetPlayerInfo* pInfo = GetInfo(wPlayerID);
+    return pInfo ? pInfo->GetRemotePlayer() : nullptr;
 }
 
 const char* CPlayerPool::GetPlayerName(uint16 wPlayerID)
 {
     if (wPlayerID == m_wLocalPlayerID)
         return m_strLocalPlayerName.c_str();
-    if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
-        return nullptr;
-    return m_pPlayers[wPlayerID]->GetName();
+    CNetPlayerInfo* pInfo = GetInfo(wPlayerID);
+    return pInfo ? pInfo->GetName() : nullptr;
 }
 
 void CPlayerPool::SetPlayerName(uint16 wPlayerID, const char* szName)
 {
-    if (wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID])
-        m_pPlayers[wPlayerID]->SetName(szName);
+    if (CNetPlayerInfo* pInfo = GetInfo(wPlayerID))
+        pInfo->SetName(szName);
 }
 
 int CPlayerPool::GetPlayerScore(uint16 wPlayerID)
 {
-    if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
-        return 0;
-    return m_pPlayers[wPlayerID]->GetScore();
+    CNetPlayerInfo* pInfo = GetInfo(wPlayerID);
+    return pInfo ? pInfo->GetScore() : 0;
 }
 
 void CPlayerPool::SetPlayerScore(uint16 wPlayerID, int iScore)
@@ -168,15 +157,14 @@ void CPlayerPool::SetPlayerScore(uint16 wPlayerID, int iScore)
         m_iLocalPlayerScore = iScore;
         return;
     }
-    if (wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID])
-        m_pPlayers[wPlayerID]->SetScore(iScore);
+    if (CNetPlayerInfo* pInfo = GetInfo(wPlayerID))
+        pInfo->SetScore(iScore);
 }
 
 uint32 CPlayerPool::GetPlayerPing(uint16 wPlayerID)
 {
-    if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
-        return 0;
-    return m_pPlayers[wPlayerID]->GetPing();
+    CNetPlayerInfo* pInfo = GetInfo(wPlayerID);
+    return pInfo ? pInfo->GetPing() : 0;
 }
 
 void CPlayerPool::SetPlayerPing(uint16 wPlayerID, uint32 dwPing)
@@ -186,13 +174,14 @@ void CPlayerPool::SetPlayerPing(uint16 wPlayerID, uint32 dwPing)
         m_dwLocalPlayerPing = dwPing;
         return;
     }
-    if (wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID])
-        m_pPlayers[wPlayerID]->SetPing(dwPing);
+    if (CNetPlayerInfo* pInfo = GetInfo(wPlayerID))
+        pInfo->SetPing(dwPing);
 }
 
 bool CPlayerPool::IsNPC(uint16 wPlayerID)
 {
-    return wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID] && m_pPlayers[wPlayerID]->IsNPC();
+    CNetPlayerInfo* pInfo = GetInfo(wPlayerID);
+    return pInfo && pInfo->IsNPC();
 }
 
 uint16 CPlayerPool::FindRemotePlayerIDFromPed(CPed* pPed)
@@ -210,30 +199,18 @@ CRemotePlayer* CPlayerPool::FindRemotePlayerFromPed(CPed* pPed)
     if (!pPed)
         return nullptr;
     uint16 id = pPed->m_wNetPoolID;
-    if (id >= MAX_PLAYERS || !m_bPlayerSlotState[id] || !m_pPlayers[id])
-        return nullptr;
-    CRemotePlayer* pRemote = m_pPlayers[id]->GetRemotePlayer();
-    return (CPed*)pRemote->GetPlayerPed() == pPed ? pRemote : nullptr;
-}
-
-void CPlayerPool::UpdateLastPlayerId()
-{
-    int iLast = 0;
-    for (int i = 0; i < MAX_PLAYERS; i++)
-        if (m_bPlayerSlotState[i])
-            iLast = i;
-    m_iLastPlayerId = iLast;
+    CRemotePlayer* pRemote = GetAt(id);
+    return pRemote && (CPed*)pRemote->GetPlayerPed() == pPed ? pRemote : nullptr;
 }
 
 void CPlayerPool::DeactivateAll()
 {
     m_pLocalPlayer->SetActive(false);
     m_pLocalPlayer->m_iSelectedClass = 0;
-    for (int i = 0; i < MAX_PLAYERS; i++)
+    for (int i = 0; i <= GetLastId(); i++)
     {
-        if (m_bPlayerSlotState[i] && m_pPlayers[i])
+        if (CRemotePlayer* pRemote = GetAt((uint16)i))
         {
-            CRemotePlayer* pRemote = m_pPlayers[i]->GetRemotePlayer();
             pRemote->SetState(PLAYER_STATE_NONE);
             pRemote->ShowNameTag(true);
         }

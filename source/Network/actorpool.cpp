@@ -23,26 +23,10 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 
-CActorPool::CActorPool()
-{
-    memset(m_Actors, 0, sizeof(m_Actors));
-    for (int i = 0; i < MAX_ACTORS; i++)
-        m_bActorSlotState[i] = false;
-    m_iLastActorId = 0;
-}
-
 CActorPool::~CActorPool()
 {
     for (int i = 0; i < MAX_ACTORS; i++)
         Delete((uint16)i);
-}
-
-void CActorPool::UpdateLastActorId()
-{
-    m_iLastActorId = 0;
-    for (int i = 0; i < MAX_ACTORS; i++)
-        if (m_bActorSlotState[i])
-            m_iLastActorId = i;
 }
 
 bool CActorPool::New(NEW_ACTOR* pNewActor)
@@ -50,7 +34,7 @@ bool CActorPool::New(NEW_ACTOR* pNewActor)
     uint16 wActorID = pNewActor->wActorID;
     if (wActorID >= MAX_ACTORS)
         return false;
-    if (m_bActorSlotState[wActorID])
+    if (GetSlotState(wActorID))
     {
         if (pChatWindow)
             pChatWindow->AddDebugMessage("Warning: actor %u was not deleted", wActorID);
@@ -64,30 +48,26 @@ bool CActorPool::New(NEW_ACTOR* pNewActor)
     pPed->SetActorHealth(pNewActor->fHealth);
     pPed->SetActorProofs(pNewActor->bInvulnerable != 0);
 
-    NetActor* pNet = &m_Actors[wActorID];
+    NetActor* pNet = TakeSlot(wActorID);
     pNet->pPed = pPed;
     pPed->m_wNetPoolID = wActorID;
     pNet->iSkin = pNewActor->iSkinID;
     pNet->fHealth = pNewActor->fHealth;
     pNet->bInvulnerable = pNewActor->bInvulnerable != 0;
 
-    m_bActorSlotState[wActorID] = true;
-    UpdateLastActorId();
     return true;
 }
 
 bool CActorPool::Delete(uint16 wActorID)
 {
-    if (wActorID >= MAX_ACTORS || !m_bActorSlotState[wActorID])
+    if (!GetSlotState(wActorID))
         return false;
 
     // CWorld::RemoveThisPed, actors never sit in vehicles
-    CPed* pPed = m_Actors[wActorID].pPed;
+    CPed* pPed = m_aSlots[wActorID].pPed;
     if (pPed)
         CPed::DestroyScriptActor(pPed);
-    memset(&m_Actors[wActorID], 0, sizeof(NetActor));
-    m_bActorSlotState[wActorID] = false;
-    UpdateLastActorId();
+    FreeSlot(wActorID);
     return true;
 }
 
@@ -132,7 +112,7 @@ void CActorPool::SetPos(uint16 wActorID, CVector vecPos)
 
 void CActorPool::SetHealth(uint16 wActorID, float fHealth)
 {
-    NetActor* pNet = GetNetActor(wActorID);
+    NetActor* pNet = GetSlot(wActorID);
     if (!pNet || !pNet->pPed)
         return;
     pNet->fHealth = fHealth;

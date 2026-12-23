@@ -252,7 +252,7 @@ public:
     bool GetLabel(int32_t id, ReSAMPLabel* label) override
     {
         CLabelPool* pPool = GetLabelPool();
-        TEXT_LABELS* pLabel = pPool && id >= 0 && id < MAX_LABELS_TOTAL ? pPool->GetAt((uint16)id) : NULL;
+        TEXT_LABELS* pLabel = pPool && id >= 0 && id < MAX_LABELS ? pPool->GetSlot((uint16)id) : NULL;
         if (!pLabel)
             return false;
         label->text = Return(pLabel->text);
@@ -270,11 +270,11 @@ public:
     int32_t SetLabel(int32_t id, const ReSAMPLabel* label) override
     {
         CLabelPool* pPool = GetLabelPool();
-        if (!pPool || id >= MAX_LABELS_TOTAL)
+        if (!pPool || id >= MAX_LABELS)
             return -1;
         if (id < 0)
         {
-            id = MAX_LABELS_TOTAL - 1;
+            id = MAX_LABELS - 1;
             while (id >= 0 && pPool->GetSlotState((uint16)id))
                 id--;
             if (id < 0)
@@ -288,7 +288,7 @@ public:
     bool RemoveLabel(int32_t id) override
     {
         CLabelPool* pPool = GetLabelPool();
-        return pPool && id >= 0 && id < MAX_LABELS_TOTAL && pPool->Delete((uint16)id);
+        return pPool && id >= 0 && id < MAX_LABELS && pPool->Delete((uint16)id);
     }
 
     bool GetTextDraw(int32_t id, ReSAMPTextDraw* textDraw) override

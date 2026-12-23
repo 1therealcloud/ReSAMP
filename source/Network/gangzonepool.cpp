@@ -9,29 +9,12 @@
 
 #define GANG_ZONE_FLASH_TIME 500
 
-CGangZonePool::CGangZonePool()
-{
-    for (int i = 0; i < MAX_GANG_ZONES; i++)
-    {
-        m_pGangZone[i] = nullptr;
-        m_bSlotState[i] = false;
-    }
-}
-
-CGangZonePool::~CGangZonePool()
-{
-    for (int i = 0; i < MAX_GANG_ZONES; i++)
-        Delete((uint16)i);
-}
-
 void CGangZonePool::New(uint16 wZone, float fMinX, float fMinY, float fMaxX, float fMaxY, uint32 dwColor)
 {
     if (wZone >= MAX_GANG_ZONES)
         return;
-    if (m_bSlotState[wZone])
-        Delete(wZone);
 
-    GANG_ZONE* pZone = new GANG_ZONE;
+    GANG_ZONE* pZone = TakeSlot(wZone);
     pZone->fRect[0] = fMinX;
     pZone->fRect[1] = fMinY;
     pZone->fRect[2] = fMaxX;
@@ -39,43 +22,40 @@ void CGangZonePool::New(uint16 wZone, float fMinX, float fMinY, float fMaxX, flo
     pZone->dwColor = dwColor;
     pZone->dwAltColor = dwColor;
     pZone->bFlashing = false;
-    m_pGangZone[wZone] = pZone;
-    m_bSlotState[wZone] = true;
 }
 
 void CGangZonePool::Flash(uint16 wZone, uint32 dwColor)
 {
-    if (wZone >= MAX_GANG_ZONES || !m_bSlotState[wZone])
+    GANG_ZONE* pZone = GetSlot(wZone);
+    if (!pZone)
         return;
-    m_pGangZone[wZone]->dwAltColor = dwColor;
-    m_pGangZone[wZone]->bFlashing = true;
+    pZone->dwAltColor = dwColor;
+    pZone->bFlashing = true;
 }
 
 void CGangZonePool::StopFlash(uint16 wZone)
 {
-    if (wZone >= MAX_GANG_ZONES || !m_bSlotState[wZone])
+    GANG_ZONE* pZone = GetSlot(wZone);
+    if (!pZone)
         return;
-    m_pGangZone[wZone]->dwAltColor = m_pGangZone[wZone]->dwColor;
-    m_pGangZone[wZone]->bFlashing = false;
+    pZone->dwAltColor = pZone->dwColor;
+    pZone->bFlashing = false;
 }
 
 void CGangZonePool::Delete(uint16 wZone)
 {
-    if (wZone >= MAX_GANG_ZONES || !m_bSlotState[wZone])
-        return;
-    delete m_pGangZone[wZone];
-    m_pGangZone[wZone] = nullptr;
-    m_bSlotState[wZone] = false;
+    if (GetSlotState(wZone))
+        FreeSlot(wZone);
 }
 
 void CGangZonePool::Draw(bool bFullMap)
 {
     bool bAlt = (TickCount() / GANG_ZONE_FLASH_TIME) & 1;
-    for (int i = 0; i < MAX_GANG_ZONES; i++)
+    for (int i = 0; i <= GetLastId(); i++)
     {
-        if (!m_bSlotState[i])
+        GANG_ZONE* pZone = GetSlot(i);
+        if (!pZone)
             continue;
-        GANG_ZONE* pZone = m_pGangZone[i];
         uint32 c = pZone->bFlashing && bAlt ? pZone->dwAltColor : pZone->dwColor;
         // sa-mp hands over min x, max y, max x, min y as the rect's memory (left, top, right, bottom) and the
         // colour dword as the CRGBA's bytes, so red is the low byte

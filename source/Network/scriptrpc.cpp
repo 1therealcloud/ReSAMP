@@ -1258,7 +1258,7 @@ static void ScrAttachTrailerToVehicle(RPCParameters* rpcParams)
     CVehicle* pTractor = pVehiclePool->GetAt(wVehicleID);
     if (!pTrailer || !pTractor)
         return;
-    pVehiclePool->GetNetVehicle(wVehicleID)->wTrailerID = wTrailerID;
+    pVehiclePool->GetSlot(wVehicleID)->wTrailerID = wTrailerID;
     pTrailer->SetTowLink(pTractor, true);
 }
 
@@ -1271,7 +1271,7 @@ static void ScrDetachTrailerFromVehicle(RPCParameters* rpcParams)
     CVehicle* pTractor = pVehiclePool->GetAt(wVehicleID);
     if (!pTractor)
         return;
-    pVehiclePool->GetNetVehicle(wVehicleID)->wTrailerID = INVALID_VEHICLE_ID;
+    pVehiclePool->GetSlot(wVehicleID)->wTrailerID = INVALID_VEHICLE_ID;
     if (pTractor->m_pVehicleBeingTowed)
         CNetVehiclePool::DetachTowed(pTractor->m_pVehicleBeingTowed);
 }

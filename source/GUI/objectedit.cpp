@@ -102,7 +102,7 @@ static uint16 FindObjectInRay(float maxDistance, const CVector& origin, const CV
 
     uint16 selected = INVALID_OBJECT_ID;
     float closest = maxDistance;
-    for (int i = 0; i <= pool->GetLastObjectId(); i++)
+    for (int i = 0; i <= pool->GetLastId(); i++)
     {
         CObject* object = pool->GetAt((uint16)i);
         if (!object || !object->m_pRwObject || object->GetModelIndex() == 19300)
@@ -282,7 +282,7 @@ void CObjectEdit::EnterEditObject(uint16 id, bool playerObject)
     GuiSetCursorMode(0, true);
     GuiForceInputEnabling();
     CNetObjectPool* pool = GetObjectPool();
-    NetObject* net = pool ? pool->GetNetObject(id) : nullptr;
+    NetObject* net = pool ? pool->GetSlot(id) : nullptr;
     if (net && net->pObject)
     {
         m_fRotation[0] = net->vecTargetRot.x;
