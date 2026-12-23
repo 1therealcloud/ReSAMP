@@ -1,7 +1,7 @@
 #include "FileLoader.h"
 
 #include "../Animation/AnimManager.h"
-#include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/Entities/AEPedSpeechAudioEntity.h"
 #include "../Audio/audiozones.h"
 #include "../Collision/ColLoader.h"
 #include "../Collision/ColModel.h"

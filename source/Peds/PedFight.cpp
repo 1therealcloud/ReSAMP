@@ -6,8 +6,8 @@
 
 #include <stdio.h>
 // for KillPedWithCar
-#include "../Audio/PC/GameAudioEvents.h"
-#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Audio/GameAudioEvents.h"
+#include "../Audio/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"

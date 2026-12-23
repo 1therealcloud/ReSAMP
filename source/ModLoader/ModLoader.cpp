@@ -647,7 +647,7 @@ void CModLoader::Init()
 
     // mod loader: subsystems, the data files' merge waits for samp.saa (InitData)
     CModFiles::Init();
-    CModAudio::Init();
+    ModAudio.Init();
     UpdateWatcher();
 
     Log("\nMod Loader has started up!\n");

@@ -3,7 +3,7 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/GameAudioEvents.h"
 #include "../Collision/ColModel.h"
 #include "../Core/General.h"
 #include "../Core/Maths/matrix.h"

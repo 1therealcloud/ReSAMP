@@ -7,10 +7,10 @@
 #include "../World/Entity/Entity.h"
 #include "../World/World.h"
 #include "../World/weather.h"
-#include "AEAudioEntity.h"
 #include "AEAudioEnvironment.h"
-#include "AEAudioHardware.h"
-#include "AEAudioUtility.h"
+#include "Entities/AEAudioEntity.h"
+#include "Hardware/AEAudioHardware.h"
+#include "Hardware/AEAudioUtility.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -914,6 +914,7 @@ void CAESoundManager::Service()
         }
     }
 
+    CAEAudioEnvironment::UpdateMixer();
     AEAudioHardware.Service();
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)

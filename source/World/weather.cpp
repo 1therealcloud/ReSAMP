@@ -1,7 +1,7 @@
 #include "weather.h"
 
-#include "../Audio/AEWeatherAudioEntity.h"
-#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/Entities/AEWeatherAudioEntity.h"
+#include "../Audio/GameAudioEvents.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Core/General.h"

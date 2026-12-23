@@ -9,9 +9,9 @@
 #include "../Peds/PlayerSlots.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
-#include "AEAudioMixer.h"
 #include "AudioEngine.h"
-#include "RadioStations.h"
+#include "Hardware/AEAudioMixer.h"
+#include "Radio/RadioStations.h"
 
 #ifdef PLATFORM_WINDOWS
 // curl.h skips winsock2 under the project's _WINSOCKAPI_ (which keeps windows.h off winsock.h)

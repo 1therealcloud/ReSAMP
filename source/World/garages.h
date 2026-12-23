@@ -2,7 +2,7 @@
 // gone: mission garages and the stored cars (sa-mp's cars are server vehicles)
 #pragma once
 
-#include "../Audio/AEDoorAudioEntity.h"
+#include "../Audio/Entities/AEDoorAudioEntity.h"
 #include "../Core/_types.h"
 
 class CAutomobile;

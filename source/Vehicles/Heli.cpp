@@ -1,7 +1,7 @@
 #include "Heli.h"
 
-#include "../Audio/AEVehicleAudioEntity.h"
-#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/Entities/AEVehicleAudioEntity.h"
+#include "../Audio/GameAudioEvents.h"
 #include "../Collision/Collision.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"

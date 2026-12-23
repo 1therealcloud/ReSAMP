@@ -2,7 +2,7 @@
 #include "ModLoaderMenu.h"
 
 #include "../Audio/AudioEngine.h"
-#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/GameAudioEvents.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../Core/_stl_extensions.h"

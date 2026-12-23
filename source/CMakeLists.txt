@@ -21,8 +21,8 @@ add_executable(gta_sa WIN32
 	Weapons/PedShots.cpp
 	World/Objects/ObjectMaterial.cpp
 	Peds/PedAttachments.cpp
-	Audio/AEAudioMixer.cpp
-	Audio/AEUserTrackDecoder.cpp
+	Audio/Hardware/AEAudioMixer.cpp
+	Audio/Hardware/AEUserTrackDecoder.cpp
 	Audio/AudioStream.cpp
 	Network/objectpool.cpp
 	Network/pickuppool.cpp
@@ -44,41 +44,41 @@ add_executable(gta_sa WIN32
 	Animation/AnimManagerData.cpp
 	Animation/RpAnimBlend.cpp
 	Animation/RpAnimBlendClump.cpp
-	Audio/AEAmbienceTrackManager.cpp
-	Audio/AEAudioChannel.cpp
-	Audio/AEAudioEntity.cpp
+	Audio/Radio/AEAmbienceTrackManager.cpp
+	Audio/Hardware/AEAudioChannel.cpp
+	Audio/Entities/AEAudioEntity.cpp
 	Audio/AEAudioEnvironment.cpp
-	Audio/AEAudioHardwarePC.cpp
-	Audio/AEAudioUtility.cpp
-	Audio/AECollisionAudioEntity.cpp
-	Audio/AEDataStream.cpp
-	Audio/AEDoorAudioEntity.cpp
-	Audio/AEExplosionAudioEntity.cpp
-	Audio/AEFireAudioEntity.cpp
-	Audio/AEFrontendAudioEntity.cpp
-	Audio/AEGlobalWeaponAudioEntity.cpp
-	Audio/AEPCBankLoader.cpp
-	Audio/AEPCTrackLoader.cpp
-	Audio/AEPedAudioEntity.cpp
-	Audio/AEPedSpeechAudioEntity.cpp
-	Audio/AEPoliceScannerAudioEntity.cpp
-	Audio/AEPedWeaponAudioEntity.cpp
-	Audio/AERadioTrackManager.cpp
-	Audio/AEScriptAudioEntity.cpp
-	Audio/AESmoothFadeThread.cpp
+	Audio/Hardware/AEAudioHardware.cpp
+	Audio/Hardware/AEAudioUtility.cpp
+	Audio/Entities/AECollisionAudioEntity.cpp
+	Audio/Hardware/AEDataStream.cpp
+	Audio/Entities/AEDoorAudioEntity.cpp
+	Audio/Entities/AEExplosionAudioEntity.cpp
+	Audio/Entities/AEFireAudioEntity.cpp
+	Audio/Entities/AEFrontendAudioEntity.cpp
+	Audio/Entities/AEGlobalWeaponAudioEntity.cpp
+	Audio/Hardware/AEBankLoader.cpp
+	Audio/Hardware/AETrackLoader.cpp
+	Audio/Entities/AEPedAudioEntity.cpp
+	Audio/Entities/AEPedSpeechAudioEntity.cpp
+	Audio/Entities/AEPoliceScannerAudioEntity.cpp
+	Audio/Entities/AEPedWeaponAudioEntity.cpp
+	Audio/Radio/AERadioTrackManager.cpp
+	Audio/Entities/AEScriptAudioEntity.cpp
+	Audio/Hardware/AESmoothFadeThread.cpp
 	Audio/AESoundManager.cpp
-	Audio/AEStaticChannel_PC.cpp
-	Audio/AEStreamingChannel.cpp
-	Audio/AEStreamingDecoder.cpp
-	Audio/AEStreamThread.cpp
-	Audio/AEStreamTransformer.cpp
-	Audio/AETwinLoopSoundManager.cpp
-	Audio/AEUserRadioTrackManager.cpp
-	Audio/AEVehicleAudioEntity.cpp
-	Audio/AEVorbisDecoder.cpp
-	Audio/AEWaterCannonAudioEntity.cpp
-	Audio/AEWeaponAudioEntity.cpp
-	Audio/AEWeatherAudioEntity.cpp
+	Audio/Hardware/AEStaticChannel.cpp
+	Audio/Hardware/AEStreamingChannel.cpp
+	Audio/Hardware/AEStreamingDecoder.cpp
+	Audio/Hardware/AEStreamThread.cpp
+	Audio/Hardware/AEStreamTransformer.cpp
+	Audio/Entities/AETwinLoopSoundManager.cpp
+	Audio/Radio/AEUserRadioTrackManager.cpp
+	Audio/Entities/AEVehicleAudioEntity.cpp
+	Audio/Hardware/AEVorbisDecoder.cpp
+	Audio/Entities/AEWaterCannonAudioEntity.cpp
+	Audio/Entities/AEWeaponAudioEntity.cpp
+	Audio/Entities/AEWeatherAudioEntity.cpp
 	Audio/AudioEngine.cpp
 	Audio/audiozones.cpp
 	World/Buildings/Building.cpp

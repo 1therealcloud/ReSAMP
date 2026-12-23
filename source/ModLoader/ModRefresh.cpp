@@ -403,7 +403,7 @@ void CModLoader::Refresh(bool bConfig)
     CModFiles::Rescan();
     CModData::Rescan();
     CModStreaming::Refresh();
-    CModAudio::Rescan();
+    ModAudio.Rescan();
 
     CModFiles::GetStamps(filesAfter);
     CModData::GetStamps(dataAfter);

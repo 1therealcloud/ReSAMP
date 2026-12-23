@@ -1,7 +1,7 @@
 #include "ProjectileInfo.h"
 
 #include "../Audio/AudioEngine.h"
-#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/GameAudioEvents.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/SurfaceTable.h"

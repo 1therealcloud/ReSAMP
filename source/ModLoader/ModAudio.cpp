@@ -1,7 +1,8 @@
 // mod loader: std.bank and std.tracks, natively
 #include "ModAudio.h"
 
-#include "../Audio/AEAudioHardware.h"
+#include "../Audio/AESoundManager.h"
+#include "../Audio/Hardware/AEAudioHardware.h"
 #include "../Core/CdStream.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/_stl_extensions.h"
@@ -501,15 +502,18 @@ static void LogChangedFiles(const std::map<std::string, tModAudioFile>& before, 
     }
 }
 
+CModAudio ModAudio;
+
 void CModAudio::Init()
 {
     if (!CModLoader::IsPresent())
         return;
 
     CollectModFiles();
+    g_pAEModFiles = this;
 
     // mod loader: the reader stands in with the folder there at all, so the waves a refresh adds are read as well
-    ms_bBankFiles = true;
+    m_bBankFiles = true;
 }
 
 void CModAudio::Rescan()
@@ -530,7 +534,7 @@ void CModAudio::Rescan()
 
     // the banks are built once the audio starts; before that it takes the waves as they are
     if (gpBankLookup)
-        AEAudioHardware.ReloadModBanks();
+        AEAudioHardware.ReloadModBanks([](int16 BankSlotID) { AESoundManager.CancelSoundsInBankSlot(BankSlotID, true); });
 }
 
 const char* CModAudio::GetConfigPath(const char* pGamePath)

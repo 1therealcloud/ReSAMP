@@ -1,6 +1,6 @@
 #include "fxSystem.h"
 
-#include "../../../Audio/PC/GameAudioEvents.h"
+#include "../../../Audio/GameAudioEvents.h"
 #include "../../../Core/General.h"
 #include "../../../Core/KeyGen.h"
 #include "../../../Core/Maths/Vector.h"

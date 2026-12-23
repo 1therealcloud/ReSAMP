@@ -1,7 +1,7 @@
 #include "explosion.h"
 
-#include "../Audio/AEExplosionAudioEntity.h"
-#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/Entities/AEExplosionAudioEntity.h"
+#include "../Audio/GameAudioEvents.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"

@@ -3,7 +3,7 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Audio/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"

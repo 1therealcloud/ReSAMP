@@ -1,6 +1,6 @@
 #include "Boat.h"
 
-#include "../Audio/AEVehicleAudioEntity.h"
+#include "../Audio/Entities/AEVehicleAudioEntity.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../Event/EventGroup.h"

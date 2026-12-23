@@ -5,7 +5,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/AnimManagerData.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/GameAudioEvents.h"
 #include "../Collision/ColLine.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Animation/AnimManagerData.h"
-#include "../Audio/AEVehicleAudioEntity.h"
+#include "../Audio/Entities/AEVehicleAudioEntity.h"
 #include "../Collision/ColPoint.h"
 #include "../World/Entity/Physical.h"
 #include "DamageMgr.h"

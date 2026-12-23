@@ -1,4 +1,4 @@
-#include "AEFrontendAudioEntity.h"
+#include "Entities/AEFrontendAudioEntity.h"
 
 #include <new>
 // for MIN_HORIZONTAL_ACCEL
@@ -6,37 +6,39 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
-#include "../ModLoader/ModAudio.h"
+#include "../FrontEnd/Frontend.h"
 #include "../Peds/player.h"
 #include "../World/Camera.h"
 #include "../World/Entity/Physical.h"
-#include "AEAmbienceTrackManager.h"
-#include "AEAudioHardware.h"
-#include "AEAudioUtility.h"
-#include "AECollisionAudioEntity.h"
-#include "AEDoorAudioEntity.h"
-#include "AEExplosionAudioEntity.h"
-#include "AEFireAudioEntity.h"
-#include "AEGlobalWeaponAudioEntity.h"
-#include "AEPedAudioEntity.h"
-#include "AEPedSpeechAudioEntity.h"
-#include "AEPoliceScannerAudioEntity.h"
-#include "AERadioTrackManager.h"
-#include "AEScriptAudioEntity.h"
+#include "../app/app.h"
 #include "AESoundManager.h"
-#include "AEStreamingChannel.h"
-#include "AETwinLoopSoundManager.h"
-#include "AEUserRadioTrackManager.h"
-#include "AEVehicleAudioEntity.h"
-#include "AEWaterCannonAudioEntity.h"
-#include "AEWeaponAudioEntity.h"
-#include "AEWeatherAudioEntity.h"
-#include "AudioCollisionTypes.h"
 #include "AudioEngine.h"
-#include "PC/GameAudioEvents.h"
-#include "PC/SoundBankSlots.h"
-#include "PC/SoundBanks.h"
-#include "RadioStations.h"
+#include "Entities/AECollisionAudioEntity.h"
+#include "Entities/AEDoorAudioEntity.h"
+#include "Entities/AEExplosionAudioEntity.h"
+#include "Entities/AEFireAudioEntity.h"
+#include "Entities/AEGlobalWeaponAudioEntity.h"
+#include "Entities/AEPedAudioEntity.h"
+#include "Entities/AEPedSpeechAudioEntity.h"
+#include "Entities/AEPoliceScannerAudioEntity.h"
+#include "Entities/AEScriptAudioEntity.h"
+#include "Entities/AETwinLoopSoundManager.h"
+#include "Entities/AEVehicleAudioEntity.h"
+#include "Entities/AEWaterCannonAudioEntity.h"
+#include "Entities/AEWeaponAudioEntity.h"
+#include "Entities/AEWeatherAudioEntity.h"
+#include "Entities/AudioCollisionTypes.h"
+#include "GameAudioEvents.h"
+#include "Hardware/AEAudioHardware.h"
+#include "Hardware/AEAudioUtility.h"
+#include "Hardware/AEModFiles.h"
+#include "Hardware/AEStreamingChannel.h"
+#include "Radio/AEAmbienceTrackManager.h"
+#include "Radio/AERadioTrackManager.h"
+#include "Radio/AEUserRadioTrackManager.h"
+#include "Radio/RadioStations.h"
+#include "SoundBankSlots.h"
+#include "SoundBanks.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -619,13 +621,6 @@ bool CAESoundManager::Initialise()
     return true;
 }
 
-void CAEAudioUtility::StaticInitialise()
-{
-    Frequency = SDL_GetPerformanceFrequency();
-    StartTimeInMilliseconds = 0;
-    StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
-}
-
 void CAEPedAudioEntity::StaticInitialise()
 {
     AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
@@ -756,6 +751,11 @@ void CAECollisionAudioEntity::Initialise()
     m_nLastBulletHitSoundID = -1;
 }
 
+static CAEStreamingDecoder* CreateUserTrackDecoder(int32 TrackID)
+{
+    return userTracksStuff.CreateDecoder(TrackID);
+}
+
 bool CAudioEngine::Initialise()
 {
     FILE* hFile = NULL;
@@ -764,7 +764,15 @@ bool CAudioEngine::Initialise()
     // the hardware's stream thread asks for the time already
     CAEAudioUtility::StaticInitialise();
 
-    if (!AEAudioHardware.Initialise())
+    if (FrontEndMenuManager.m_PrefsAutoMediaScan)
+    {
+        userTracksStuff.startUtraxThread();
+        while (userTracksStuff.GetScanResult() == 1)
+            SDL_Delay(100);
+    }
+    userTracksStuff.InitializeUtrax();
+
+    if (!AEAudioHardware.Initialise({CreateUserTrackDecoder, IsAudioForeground}))
         return false;
 
     m_nAudioStreamClientHandle = AEAudioHardware.AllocateChannels(1);
@@ -780,7 +788,7 @@ bool CAudioEngine::Initialise()
 
     CAEAudioEntity::m_pAudioEventVolumes = new signed char[AUDIO_EVENT_VOLUMES_SIZE];
 
-    hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\EVENTVOL.DAT"), "r");
+    hFile = CFileMgr::OpenFile(g_pAEModFiles->GetConfigPath("AUDIO\\CONFIG\\EVENTVOL.DAT"), "r");
     if (!hFile)
         return false;
 

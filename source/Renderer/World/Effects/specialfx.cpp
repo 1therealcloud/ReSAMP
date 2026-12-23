@@ -10,7 +10,7 @@
 #include "../Shadows.h"
 // ahead of Vehicle.h's handlingMgr.h
 #include "../../../Audio/AudioEngine.h"
-#include "../../../Audio/PC/GameAudioEvents.h"
+#include "../../../Audio/GameAudioEvents.h"
 #include "../../../Collision/ColPoint.h"
 #include "../../../Collision/ColStore.h"
 #include "../../../FrontEnd/HudColour.h"

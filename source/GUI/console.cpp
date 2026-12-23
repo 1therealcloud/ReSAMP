@@ -2,8 +2,8 @@
 #include "console.h"
 
 #include "../Audio/AEAudioEnvironment.h"
-#include "../Audio/AEAudioMixer.h"
 #include "../Audio/AESoundManager.h"
+#include "../Audio/Hardware/AEAudioMixer.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Exceptions.h"

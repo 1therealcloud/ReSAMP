@@ -4,9 +4,9 @@
 
 class CAnimBlendAssociation;
 #include "../Animation/AnimManagerData.h"
-#include "../Audio/AEPedAudioEntity.h"
-#include "../Audio/AEPedSpeechAudioEntity.h"
-#include "../Audio/AEPedWeaponAudioEntity.h"
+#include "../Audio/Entities/AEPedAudioEntity.h"
+#include "../Audio/Entities/AEPedSpeechAudioEntity.h"
+#include "../Audio/Entities/AEPedWeaponAudioEntity.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../ModelInfo/PedModelInfo.h"

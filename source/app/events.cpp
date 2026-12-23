@@ -1,9 +1,9 @@
 // the window's events, which were MainWndProc's messages
 // windows' types and messages, which the gui takes (windows.h itself on windows)
-#include "../Audio/AEAudioHardware.h"
-#include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
+#include "../Audio/Hardware/AEAudioHardware.h"
+#include "../Audio/Hardware/AEAudioMixer.h"
 #include "../Core/Charset.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
