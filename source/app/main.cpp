@@ -5,10 +5,10 @@
 #include <SDL3/SDL.h>
 // WinMain is the game's own, sdl only registers the window class
 #define SDL_MAIN_HANDLED
-#include "../Archive/ArchiveFiles.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
+#include "../Core/Archive/ArchiveFiles.h"
 #include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"

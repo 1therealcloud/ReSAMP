@@ -3,7 +3,7 @@
 // unbuffered and fell back to this when a test read failed
 #include "CdStream.h"
 
-#include "../Archive/ArchiveFiles.h"
+#include "Archive/ArchiveFiles.h"
 #include "../platform/platform.h"
 #include "dma.h"
 

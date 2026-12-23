@@ -11,7 +11,7 @@
 // and provides implementations for a filebased stream
 // as well as as a memory based stream.
 
-#include "../platform/platform.h"
+#include "../../platform/platform.h"
 
 #include <stdio.h>
 #include <string.h>

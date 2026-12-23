@@ -7,7 +7,7 @@
 
 #include "ArchiveFS.h"
 
-#include "../platform/platform.h"
+#include "../../platform/platform.h"
 #include "CryptoContext.h"
 #include "Hasher.h"
 #include "KeyPair.h"

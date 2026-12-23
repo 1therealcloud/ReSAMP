@@ -1,6 +1,5 @@
 #include "netgame.h"
 
-#include "../Archive/ArchiveFiles.h"
 #include "../Audio/AEAmbienceTrackManager.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
@@ -10,6 +9,7 @@
 #include "../Control/Stats.h"
 #include "../Control/entryexits.h"
 #include "../Control/shopping.h"
+#include "../Core/Archive/ArchiveFiles.h"
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"

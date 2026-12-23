@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "../platform/wintypes.h"
+#include "../../platform/wintypes.h"
 
 #define TEA_KEY_SIZE 16
 

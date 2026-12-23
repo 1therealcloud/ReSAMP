@@ -1,7 +1,7 @@
 #include "FileMgr.h"
 
-#include "../Archive/ArchiveFiles.h"
 #include "../platform/platform.h"
+#include "Archive/ArchiveFiles.h"
 #include "Log.h"
 
 #include <mutex>

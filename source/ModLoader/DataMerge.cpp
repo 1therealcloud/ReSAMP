@@ -1,6 +1,6 @@
 #include "DataMerge.h"
 
-#include "../Archive/ArchiveFiles.h"
+#include "../Core/Archive/ArchiveFiles.h"
 #include "../platform/platform.h"
 #include "DataTraits.h"
 #include "ModFiles.h"

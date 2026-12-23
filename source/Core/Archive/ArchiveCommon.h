@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "../platform/wintypes.h"
+#include "../../platform/wintypes.h"
 #include "Stream.h"
 
 // the client's reader only, the archive tool's writer side (ARCTOOL) isn't ported
