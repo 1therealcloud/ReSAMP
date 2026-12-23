@@ -23,7 +23,6 @@
 #include "RenderZone.h"
 #include "RtShadows.h"
 #include "RwStuff/TxdStore.h"
-#include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
 

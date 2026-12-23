@@ -2,9 +2,6 @@
 
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
-#include "../../Core/Timer.h"
-#include "../../Vehicles/handlingMgr.h"
-#include "../../World/Camera.h"
 #include "../../World/TimeCycle.h"
 #include "../../World/weather.h"
 #include "../../app/Game.h"

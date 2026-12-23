@@ -1,6 +1,5 @@
 #include "../../Core/FileMgr.h"
 #include "../../Core/KeyGen.h"
-#include "../../World/Camera.h"
 #include "../RwStuff/TxdStore.h"
 #include "fxEmitter.h"
 #include "fxInfo.h"

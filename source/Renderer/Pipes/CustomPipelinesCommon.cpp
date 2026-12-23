@@ -4,7 +4,6 @@
 
 #include "../../Core/Timer.h"
 #include "../../GUI/ExtraSettings.h"
-#include "../../World/Camera.h"
 #include "../../World/TimeCycle.h"
 #include "../../World/weather.h"
 #include "../RenderZone.h"

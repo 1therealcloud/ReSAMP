@@ -3,7 +3,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
-#include "../Core/Maths/matrix.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/ScreenScale.h"
 #include "../ModelInfo/BaseModelInfo.h"

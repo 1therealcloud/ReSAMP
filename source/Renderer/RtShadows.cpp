@@ -8,7 +8,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Peds/IK/PedIK.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/player.h"
@@ -30,7 +29,6 @@
 #include "Pipes/CustomPipelinesCommon.h"
 #include "RenderZone.h"
 #include "RwStuff/VisibilityPlugins.h"
-#include "RwStuff/handy.h"
 #include "RwStuff/lights.h"
 
 #include <tracy/Tracy.hpp>

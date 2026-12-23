@@ -10,7 +10,6 @@
 // for MIN_HORIZONTAL_ACCEL
 #include "../../Core/KeyGen.h"
 #include "../../Core/Maths/Maths.h"
-#include "../../World/Camera.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RwStuff/TxdStore.h"
 

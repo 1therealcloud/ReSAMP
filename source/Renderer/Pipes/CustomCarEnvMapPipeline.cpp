@@ -3,7 +3,6 @@
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../World/Camera.h"
 #include "../../World/weather.h"
 #include "../Effects/fx.h"
 #include "../RtShadows.h"

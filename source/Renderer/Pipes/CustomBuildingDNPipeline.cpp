@@ -1,10 +1,8 @@
 #include "CustomBuildingDNPipeline.h"
 
 #include "../../Core/MemoryMgr.h"
-#include "../../World/Camera.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/WindPlugin.h"
-#include "../RwStuff/lights.h"
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
 

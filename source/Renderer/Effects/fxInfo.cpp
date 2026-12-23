@@ -3,7 +3,6 @@
 #include "../../Collision/ColPoint.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
-#include "../../World/Camera.h"
 #include "../../World/World.h"
 
 #include <tracy/Tracy.hpp>

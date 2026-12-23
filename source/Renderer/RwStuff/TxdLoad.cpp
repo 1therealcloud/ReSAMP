@@ -1,12 +1,9 @@
-#include "../../Core/Directory.h"
 #include "../../Core/Timer.h"
 #include "../../Core/_types.h"
-#include "../../World/Camera.h"
 #include "../Effects/fx.h"
 
 // gGameState
 #include "../../app/app.h"
-#include "handy.h"
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 

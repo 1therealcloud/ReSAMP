@@ -1,12 +1,9 @@
 #include "Sprite.h"
 
 #include "../Core/Maths/Maths.h"
-#include "../Core/Maths/matrix.h"
 #include "../World/Camera.h"
 #include "../app/skeleton.h"
 #include "Draw.h"
-#include "RwStuff/handy.h"
-#include "RwStuff/setup.h"
 #include "sprite2d.h"
 
 bool CSprite::m_bFlushSpriteBufferSwitchZTest;

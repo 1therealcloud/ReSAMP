@@ -4,7 +4,6 @@
 #include "../World/weather.h"
 #include "RwStuff/TxdStore.h"
 #include "RwStuff/handy.h"
-#include "color.h"
 
 #include <stdlib.h>
 #include <string.h>

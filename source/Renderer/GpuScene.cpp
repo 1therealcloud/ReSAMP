@@ -11,7 +11,6 @@
 #include "../World/Entity/Physical.h"
 #include "../World/Objects/Object.h"
 #include "../World/Objects/ObjectMaterial.h"
-#include "../World/glass.h"
 #include "Draw.h"
 #include "Pipes/CustomPipelinesCommon.h"
 #include "PostEffects.h"

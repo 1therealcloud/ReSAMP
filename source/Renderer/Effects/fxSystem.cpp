@@ -5,8 +5,6 @@
 #include "../../Core/KeyGen.h"
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/MemoryMgr.h"
-#include "../../Vehicles/handlingMgr.h"
-#include "../../World/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../RwStuff/handy.h"
 #include "fx.h"

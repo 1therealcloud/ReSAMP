@@ -2,7 +2,6 @@
 
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
-#include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/ScreenScale.h"
@@ -23,16 +22,12 @@
 #include "../app/Game.h"
 #include "Effects/fx.h"
 #include "Effects/fxManager.h"
-#include "Effects/specialfx.h"
-#include "Pipes/CustomBuildingDNPipeline.h"
 #include "Pipes/CustomBuildingRenderer.h"
 #include "RenderZone.h"
 #include "RwStuff/VisibilityPlugins.h"
-#include "RwStuff/handy.h"
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
-#include "clouds.h"
 #include "color.h"
 
 #include <tracy/Tracy.hpp>

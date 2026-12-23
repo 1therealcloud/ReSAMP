@@ -2,7 +2,6 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../World/Camera.h"
 
 float CMBlur::Drunkness;
 rw::Raster* CMBlur::pFrontBuffer;

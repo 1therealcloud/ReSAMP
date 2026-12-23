@@ -2,7 +2,6 @@
 
 #include "../FrontEnd/Frontend.h"
 #include "../World/Camera.h"
-#include "../app/skeleton.h" // RsGlobal
 
 uint8 CDraw::FadeValue;
 uint8 CDraw::FadeBlue;

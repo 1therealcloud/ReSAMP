@@ -2,8 +2,6 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../FrontEnd/ScreenScale.h"
-#include "../World/Camera.h"
-#include "RwStuff/handy.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
 #include "font.h"

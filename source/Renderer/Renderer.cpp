@@ -12,7 +12,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/Bike.h"
-#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Camera.h"
 #include "../World/Clock.h"

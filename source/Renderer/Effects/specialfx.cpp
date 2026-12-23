@@ -8,14 +8,11 @@
 #include "../PostEffects.h"
 #include "../Shadows.h"
 #include "../Sprite.h"
-#include "../font.h"
-#include "../sprite2d.h"
 // ahead of Vehicle.h's handlingMgr.h
 #include "../../Audio/AudioEngine.h"
 #include "../../Audio/PC/GameAudioEvents.h"
 #include "../../Collision/ColPoint.h"
 #include "../../Collision/ColStore.h"
-#include "../../Core/FileMgr.h"
 #include "../../FrontEnd/HudColour.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
@@ -23,7 +20,6 @@
 #include "../../Peds/player.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../Vehicles/WaterLevel.h"
-#include "../../Weapons/WeaponInfo.h"
 #include "../../World/Camera.h"
 #include "../../World/Streaming.h"
 #include "../../World/World.h"
@@ -70,7 +66,6 @@ float CMirrors::MirrorV;
 uint32 CMirrors::MirrorFlags;
 static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
-#include "../../FrontEnd/Text.h"
 #include "../../app/Frame.h"
 #include "../StencilShadows.h"
 

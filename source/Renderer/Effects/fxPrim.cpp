@@ -1,8 +1,5 @@
 #include "fxPrim.h"
 
-#include "fxManager.h"
-#include "fxUtils.h"
-
 #include <stdio.h>
 
 rw::BlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS] = {
