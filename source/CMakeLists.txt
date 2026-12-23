@@ -175,7 +175,6 @@ add_executable(gta_sa WIN32
 	Peds/Events/EventHandler.cpp
 	Peds/Events/EventGroup.cpp
 	Peds/Events/Events.cpp
-	Peds/Events/EventSources.cpp
 	FrontEnd/Frontend.cpp
 	FrontEnd/Frontend_PC.cpp
 	FrontEnd/Hud.cpp

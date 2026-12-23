@@ -11,7 +11,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Clothes/Clothes.h"
-#include "../Peds/Events/EventSources.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"

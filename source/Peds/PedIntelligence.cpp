@@ -25,7 +25,6 @@
 #include "../World/World.h"
 #include "Clothes/Clothes.h"
 #include "Events/EventHandler.h"
-#include "Events/EventSources.h"
 #include "Events/EventTypes.h"
 #include "Events/Events.h"
 #include "IK/IKChain.h"

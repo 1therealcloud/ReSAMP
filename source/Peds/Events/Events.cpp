@@ -39,7 +39,6 @@
 #include "../Wanted.h"
 #include "EventGroup.h"
 #include "EventHandler.h"
-#include "EventSources.h"
 #include "EventTypes.h"
 
 #include <math.h>
