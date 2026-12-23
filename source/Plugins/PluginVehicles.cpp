@@ -4,8 +4,8 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Game.h"
 #include "../World/Pools.h"
-#include "../app/Game.h"
 #include "PluginApi.h"
 
 #define PLUGIN_VEHICLE_FULL_HEALTH 1000.0f

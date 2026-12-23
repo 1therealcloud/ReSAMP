@@ -31,11 +31,11 @@
 #include "../Weapons/Explosion.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Fire.h"
+#include "../World/Game.h"
 #include "../World/Pools.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
-#include "../app/Game.h"
 #include "Heli.h"
 
 #include <new>

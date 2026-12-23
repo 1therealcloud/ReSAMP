@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/_types.h"
-#include "../app/Game.h"
+#include "Game.h"
 
 class CVector;
 class CZone;

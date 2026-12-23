@@ -28,12 +28,12 @@
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/EntryExits.h"
+#include "../../World/Game.h"
 #include "../../World/Garages.h"
 #include "../../World/Shopping.h"
 #include "../../World/Streaming/Streaming.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
-#include "../../app/Game.h"
 #include "../../app/Skeleton.h"
 #include "../Script.h"
 

@@ -5,7 +5,7 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/Player.h"
-#include "../app/Game.h"
+#include "Game.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../FrontEnd/Text.h"
 #include "Camera/Camera.h"

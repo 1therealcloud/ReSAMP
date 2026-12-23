@@ -5,7 +5,7 @@
 #include "../../Core/_types.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
-#include "../../app/Game.h"
+#include "../Game.h"
 #include "Placeable.h"
 
 // constants the original could tune

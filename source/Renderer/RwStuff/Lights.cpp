@@ -55,6 +55,59 @@ void SetLightsWithTimeOfDayColour(rw::World* world)
     }
 }
 
+rw::World* LightsCreate(rw::World* world)
+{
+    rw::Frame* frame;
+    int16 ExtraDirNum;
+
+    if (world)
+    {
+        rw::RGBAf color;
+        rw::V3d axis;
+
+        pAmbient = rw::Light::create(rw::Light::AMBIENT);
+        pAmbient->setFlags(rw::Light::LIGHTATOMICS);
+        color.red = 0.25f;
+        color.green = 0.25f;
+        color.blue = 0.2f;
+        pAmbient->setColor(color.red, color.green, color.blue);
+
+        pDirect = rw::Light::create(rw::Light::DIRECTIONAL);
+        pDirect->setFlags(rw::Light::LIGHTATOMICS);
+        color.red = 1.0f;
+        color.green = 0.85f;
+        color.blue = 0.45f;
+        pDirect->setColor(color.red, color.green, color.blue);
+        pDirect->radius = 2.0f;
+        frame = rw::Frame::create();
+        pDirect->setFrame(frame);
+        axis.x = 1.0f;
+        axis.y = 1.0f;
+        axis.z = 0.0f;
+        frame->rotate(&axis, 160.0f, rw::COMBINEPRECONCAT);
+
+        world->addLight(pAmbient);
+        world->addLight(pDirect);
+
+        for (ExtraDirNum = 0; ExtraDirNum < 6; ExtraDirNum++)
+        {
+            pExtraDirectionals[ExtraDirNum] = rw::Light::create(rw::Light::DIRECTIONAL);
+            pExtraDirectionals[ExtraDirNum]->setFlags(0);
+            color.red = 1.0f;
+            color.green = 0.5f;
+            color.blue = 0.0f;
+            pExtraDirectionals[ExtraDirNum]->setColor(color.red, color.green, color.blue);
+            pExtraDirectionals[ExtraDirNum]->radius = 2.0f;
+            frame = rw::Frame::create();
+            pExtraDirectionals[ExtraDirNum]->setFrame(frame);
+            world->addLight(pExtraDirectionals[ExtraDirNum]);
+        }
+        return world;
+    }
+
+    return NULL;
+}
+
 rw::World* LightsDestroy(rw::World* world)
 {
     int16 ExtraDirNum;

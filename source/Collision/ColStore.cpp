@@ -14,10 +14,10 @@
 #include "../Vehicles/Vehicle.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
+#include "../World/Game.h"
 #include "../World/Pools.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
-#include "../app/Game.h"
 #include "ColLoader.h"
 #include "ColModel.h"
 

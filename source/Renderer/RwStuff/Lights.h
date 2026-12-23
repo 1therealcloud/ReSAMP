@@ -10,6 +10,7 @@ extern rw::RGBAf AmbientLightColourForFrame_PedsCarsAndObjects;
 extern rw::RGBAf DirectionalLightColourForFrame;
 
 void SetLightsWithTimeOfDayColour(rw::World* world);
+rw::World* LightsCreate(rw::World* world);
 rw::World* LightsDestroy(rw::World* world);
 void WorldReplaceNormalLightsWithScorched(rw::World* world, float Darkness);
 void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float DirZ, float R, float G, float B);

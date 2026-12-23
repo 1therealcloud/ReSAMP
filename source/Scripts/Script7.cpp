@@ -32,6 +32,7 @@
 #include "../Weapons/Explosion.h"
 #include "../Weapons/Weapon.h"
 #include "../World/Camera/Camera.h"
+#include "../World/Game.h"
 #include "../World/Objects/Object.h"
 #include "../World/PathFind.h"
 #include "../World/Pickups.h"
@@ -40,7 +41,6 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/Weather/TimeCycle.h"
 #include "../World/World.h"
-#include "../app/Game.h"
 #include "Commands.h"
 #include "Script.h"
 

@@ -6,7 +6,7 @@
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/World/VisibilityPlugins.h"
-#include "../app/Game.h"
+#include "../World/Game.h"
 #include "HierarchyIds.h"
 
 #include <string.h>

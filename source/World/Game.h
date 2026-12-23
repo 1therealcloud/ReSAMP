@@ -2,8 +2,6 @@
 
 #include "../Core/_types.h"
 
-rw::bool32 Initialise3D(void* param);
-
 enum eLevelName
 {
     LEVEL_GENERIC,

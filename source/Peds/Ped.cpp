@@ -55,6 +55,7 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Fire.h"
+#include "../World/Game.h"
 #include "../World/Objects/Object.h"
 #include "../World/Objects/ObjectData.h"
 #include "../World/PathFind.h"
@@ -66,7 +67,6 @@
 #include "../World/Weather/WindModifiers.h"
 #include "../World/World.h"
 #include "../World/ZoneCull.h"
-#include "../app/Game.h"
 #include "Clothes/Clothes.h"
 #include "IK/PedIK.h"
 #include "Input/Pad.h"
@@ -115,8 +115,6 @@ static const float FALL_HURT_MULT_H = 100.0f;
 static const float FALL_HURT_MULT_V = 400.0f;
 static const float FALL_HURT_SPEED_DIE = -0.6f;
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
-
-#include "../app/Frame.h"
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
@@ -1871,10 +1869,7 @@ static void particleProduceFootDust(CPed* ThePed, const CVector& Position, float
             speed.y = CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_SPEED, FOOTDUST_VAR_SPEED);
             speed.z = 0.0f;
 
-            if (!g_bUsingAnimViewer)
-            {
-                g_fx.m_fxSysSmoke2->AddParticle((rw::V3d*)&pos, (rw::V3d*)&speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-            }
+            g_fx.m_fxSysSmoke2->AddParticle((rw::V3d*)&pos, (rw::V3d*)&speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 }

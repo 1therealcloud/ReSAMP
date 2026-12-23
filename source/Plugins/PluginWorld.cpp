@@ -14,13 +14,13 @@
 #include "../Scripts/ScriptMemory.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Explosion.h"
+#include "../World/Game.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/Weather/Clock.h"
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
-#include "../app/Game.h"
 #include "PluginApi.h"
 
 #include <algorithm>

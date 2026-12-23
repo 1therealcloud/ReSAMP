@@ -69,35 +69,34 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponEffects.h"
-#include "../World/Birds.h"
-#include "../World/Camera/Camera.h"
-#include "../World/Entity/Placeable.h"
-#include "../World/EntryExits.h"
-#include "../World/Fire.h"
-#include "../World/Fluff.h"
-#include "../World/Garages.h"
-#include "../World/Glass.h"
-#include "../World/Interiors/InteriorManager.h"
-#include "../World/Objects/BreakObject.h"
-#include "../World/PathFind.h"
-#include "../World/Pickups.h"
-#include "../World/Plants/PC_PlantsMgr.h"
-#include "../World/Pools.h"
-#include "../World/References.h"
-#include "../World/Ropes.h"
-#include "../World/Streaming/FileLoader.h"
-#include "../World/Streaming/Streaming.h"
-#include "../World/Water/WaterCreatures.h"
-#include "../World/Water/WaterLevel.h"
-#include "../World/Weather/Clock.h"
-#include "../World/Weather/TimeCycle.h"
-#include "../World/Weather/Weather.h"
-#include "../World/Weather/WindModifiers.h"
-#include "../World/World.h"
-#include "../World/ZoneCull.h"
-#include "../World/Zones.h"
-#include "Frame.h"
-#include "Skeleton.h"
+#include "../app/Skeleton.h"
+#include "Birds.h"
+#include "Camera/Camera.h"
+#include "Entity/Placeable.h"
+#include "EntryExits.h"
+#include "Fire.h"
+#include "Fluff.h"
+#include "Garages.h"
+#include "Glass.h"
+#include "Interiors/InteriorManager.h"
+#include "Objects/BreakObject.h"
+#include "PathFind.h"
+#include "Pickups.h"
+#include "Plants/PC_PlantsMgr.h"
+#include "Pools.h"
+#include "References.h"
+#include "Ropes.h"
+#include "Streaming/FileLoader.h"
+#include "Streaming/Streaming.h"
+#include "Water/WaterCreatures.h"
+#include "Water/WaterLevel.h"
+#include "Weather/Clock.h"
+#include "Weather/TimeCycle.h"
+#include "Weather/Weather.h"
+#include "Weather/WindModifiers.h"
+#include "World.h"
+#include "ZoneCull.h"
+#include "Zones.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -397,20 +396,9 @@ bool CGame::Shutdown()
     return true;
 }
 
-rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer);
-rw::World* LightsCreate(rw::World* world);
 extern bool gPlayerPedVisible;
 
-rw::bool32 Initialise3D(void* param)
-{
-    if (RsRwInitialize(param))
-    {
-        return CGame::InitialiseRenderWare();
-    }
-    return FALSE;
-}
-
-void ValidateVersion()
+static void ValidateVersion()
 {
     char buffer[128];
     const char* pGta3 = "grandtheftauto3";
@@ -433,7 +421,6 @@ void ValidateVersion()
 
         if (strncmp(buffer, pGta3, 15) == 0)
         {
-            strncpy(version_name, &buffer[15], 64);
             CFileMgr::CloseFile(id);
             return;
         }
@@ -710,78 +697,4 @@ bool CGame::Init3()
     g_realTimeShadowMan.Init();
 
     return true;
-}
-
-rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer)
-{
-    rw::Camera* camera;
-
-    camera = rw::Camera::create();
-    if (camera)
-    {
-        camera->setFrame(rw::Frame::create());
-        camera->frameBuffer = rw::Raster::create(width, height, 0, rw::Raster::CAMERA);
-        if (zBuffer)
-            camera->zBuffer = rw::Raster::create(width, height, 0, rw::Raster::ZBUFFER);
-
-        if (camera->getFrame() && camera->frameBuffer && camera->frameBuffer->parent && (!zBuffer || (camera->zBuffer && camera->zBuffer->parent)))
-        {
-            return camera;
-        }
-    }
-    CameraDestroy(camera);
-    return NULL;
-}
-
-rw::World* LightsCreate(rw::World* world)
-{
-    rw::Frame* frame;
-    int16 ExtraDirNum;
-
-    if (world)
-    {
-        rw::RGBAf color;
-        rw::V3d axis;
-
-        pAmbient = rw::Light::create(rw::Light::AMBIENT);
-        pAmbient->setFlags(rw::Light::LIGHTATOMICS);
-        color.red = 0.25f;
-        color.green = 0.25f;
-        color.blue = 0.2f;
-        pAmbient->setColor(color.red, color.green, color.blue);
-
-        pDirect = rw::Light::create(rw::Light::DIRECTIONAL);
-        pDirect->setFlags(rw::Light::LIGHTATOMICS);
-        color.red = 1.0f;
-        color.green = 0.85f;
-        color.blue = 0.45f;
-        pDirect->setColor(color.red, color.green, color.blue);
-        pDirect->radius = 2.0f;
-        frame = rw::Frame::create();
-        pDirect->setFrame(frame);
-        axis.x = 1.0f;
-        axis.y = 1.0f;
-        axis.z = 0.0f;
-        frame->rotate(&axis, 160.0f, rw::COMBINEPRECONCAT);
-
-        world->addLight(pAmbient);
-        world->addLight(pDirect);
-
-        for (ExtraDirNum = 0; ExtraDirNum < 6; ExtraDirNum++)
-        {
-            pExtraDirectionals[ExtraDirNum] = rw::Light::create(rw::Light::DIRECTIONAL);
-            pExtraDirectionals[ExtraDirNum]->setFlags(0);
-            color.red = 1.0f;
-            color.green = 0.5f;
-            color.blue = 0.0f;
-            pExtraDirectionals[ExtraDirNum]->setColor(color.red, color.green, color.blue);
-            pExtraDirectionals[ExtraDirNum]->radius = 2.0f;
-            frame = rw::Frame::create();
-            pExtraDirectionals[ExtraDirNum]->setFrame(frame);
-            world->addLight(pExtraDirectionals[ExtraDirNum]);
-        }
-        return world;
-    }
-
-    return NULL;
 }

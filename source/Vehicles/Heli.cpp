@@ -28,6 +28,7 @@
 #include "../Weapons/Weapon.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Fire.h"
+#include "../World/Game.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/Water/WaterLevel.h"
 #include "../World/Weather/Clock.h"
@@ -35,7 +36,6 @@
 #include "../World/Weather/WindModifiers.h"
 #include "../World/World.h"
 #include "../World/ZoneCull.h"
-#include "../app/Game.h"
 
 #include <tracy/Tracy.hpp>
 

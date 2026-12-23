@@ -66,6 +66,7 @@
 #include "../World/Birds.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Fluff.h"
+#include "../World/Game.h"
 #include "../World/Garages.h"
 #include "../World/Glass.h"
 #include "../World/Objects/BreakObject.h"
@@ -78,7 +79,6 @@
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "App.h"
-#include "Game.h"
 #include "Skeleton.h"
 
 #include <SDL3/SDL_timer.h>
@@ -96,13 +96,8 @@
 // DoFade: the fade rectangle's overlap past each screen edge
 #define FADE_RECT_MARGIN 5
 
-extern "C" uint8 g_bUsingAnimViewer;
-uint8 g_bUsingAnimViewer;
-float gHorZ;
 CRGBA gColourTop;
 CRGBA gColourBottom;
-uint16 version_number;
-char version_name[64];
 bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
 
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
@@ -262,7 +257,16 @@ rw::bool32 PluginAttach()
     return TRUE;
 }
 
-void Terminate3D(void* param)
+static rw::bool32 Initialise3D(void* param)
+{
+    if (RsRwInitialize(param))
+    {
+        return CGame::InitialiseRenderWare();
+    }
+    return FALSE;
+}
+
+static void Terminate3D(void* param)
 {
     CGame::ShutdownRenderWare();
 
@@ -580,11 +584,8 @@ void Render2dStuffAfterFade()
     RenderFontBuffer();
 }
 
-// unused
 void InitialiseGame()
 {
-    version_number = 78;
-
     CGame::Initialise("DATA\\GTA.DAT");
 
     AudioEngine.Restart();

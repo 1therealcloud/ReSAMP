@@ -3,9 +3,6 @@
 
 #include "../Core/_types.h"
 
-extern "C" uint8 g_bUsingAnimViewer;
-extern char version_name[64];
-
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
 void DoRWStuffEndOfFrame();
 // the title, drawn once and left on the window while the game loads

@@ -8,7 +8,7 @@
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
-#include "../../app/Game.h"
+#include "../../World/Game.h"
 #include "../../app/Skeleton.h"
 #include "../Draw.h"
 #include "../RenderZone.h"

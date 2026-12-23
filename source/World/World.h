@@ -3,7 +3,7 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/_types.h"
 #include "../Peds/Player.h"
-#include "../app/Game.h"
+#include "Game.h"
 #include "Sector.h"
 
 // a world coordinate in sectors and in LOD sectors

@@ -2,9 +2,9 @@
 
 #include "../../Core/Timer.h"
 #include "../../GUI/Menu/ExtraSettings.h"
+#include "../../World/Game.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
-#include "../../app/Game.h"
 #include "../RenderZone.h"
 #include "../RwStuff/Setup.h"
 

@@ -3,7 +3,7 @@
 #include "../Core/Maths/CompressedFloat.h"
 #include "../Core/Templates/LinkList.h"
 #include "../Core/_types.h"
-#include "../app/Game.h"
+#include "../World/Game.h"
 
 class CColLine;
 class CColPoint;

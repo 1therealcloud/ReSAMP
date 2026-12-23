@@ -8,7 +8,7 @@
 #include "../../Peds/PlayerPed.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/Camera/Camera.h"
-#include "../../app/Game.h"
+#include "../../World/Game.h"
 #include "../AEAudioEnvironment.h"
 #include "../AESoundManager.h"
 #include "../AudioEngine.h"
