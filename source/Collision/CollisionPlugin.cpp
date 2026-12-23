@@ -1,9 +1,9 @@
 #include "CollisionPlugin.h"
 
-#include "../Core/FileLoader.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/handlingMgr.h"
+#include "ColLoader.h"
 #include "ColModel.h"
 
 // PC_Scratch
@@ -83,16 +83,16 @@ static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void
     switch (iCollType)
     {
         case COLLTYPE1:
-            CFileLoader::LoadCollisionModel((uint8*)&PC_Scratch[8], *pColModel, NULL);
+            CColLoader::LoadCollisionModel((uint8*)&PC_Scratch[8], *pColModel, NULL);
             break;
         case COLLTYPE2:
-            CFileLoader::LoadCollisionModelVer2(pBuffer, pColTag->size - COL_TAG_NAME_SIZE, *pColModel, NULL);
+            CColLoader::LoadCollisionModelVer2(pBuffer, pColTag->size - COL_TAG_NAME_SIZE, *pColModel, NULL);
             break;
         case COLLTYPE3:
-            CFileLoader::LoadCollisionModelVer3(pBuffer, pColTag->size - COL_TAG_NAME_SIZE, *pColModel, NULL);
+            CColLoader::LoadCollisionModelVer3(pBuffer, pColTag->size - COL_TAG_NAME_SIZE, *pColModel, NULL);
             break;
         default:
-            CFileLoader::LoadCollisionModel((uint8*)PC_Scratch, *pColModel, NULL);
+            CColLoader::LoadCollisionModel((uint8*)PC_Scratch, *pColModel, NULL);
             break;
     }
 

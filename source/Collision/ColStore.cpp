@@ -2,7 +2,6 @@
 
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
-#include "../Core/FileLoader.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
 #include "../Core/QuadTree.h"
@@ -18,6 +17,7 @@
 #include "../Scripts/script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "ColLoader.h"
 #include "ColModel.h"
 
 #include <tracy/Tracy.hpp>
@@ -127,7 +127,7 @@ void CColStore::LoadCol(int32 index, const char* pFilename)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
 
-    CFileLoader::LoadCollisionFile(pFilename, index);
+    CColLoader::LoadCollisionFile(pFilename, index);
     pColDef->loaded = true;
 }
 
@@ -139,9 +139,9 @@ bool CColStore::LoadCol(int32 index, uint8* pBuffer, int32 size)
         bool rt;
 
         if (pColDef->firstModel > pColDef->lastModel)
-            rt = CFileLoader::LoadCollisionFileFirstTime(pBuffer, size, index);
+            rt = CColLoader::LoadCollisionFileFirstTime(pBuffer, size, index);
         else
-            rt = CFileLoader::LoadCollisionFile(pBuffer, size, index);
+            rt = CColLoader::LoadCollisionFile(pBuffer, size, index);
 
         if (rt)
         {

@@ -40,9 +40,6 @@ public:
     int32 lodIndex;
 };
 
-class CBoundingBox;
-class CColModel;
-
 struct CIPLFileBinaryHeader
 {
     int16 iNumObjectInstance;
@@ -89,14 +86,7 @@ public:
     static void AddTexDictionaries(rw::TexDictionary* pMasterTxd, rw::TexDictionary* pTxd);
     static bool LoadAtomicFile(rw::Stream* pStream, uint32 index);
     static bool LoadClumpFile(rw::Stream* pStream, uint32 index);
-    static bool LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level);
-    static void LoadCollisionFile(const char* pFilename, uint8 level);
-    static bool LoadCollisionFileFirstTime(uint8* pBuffer, uint32 size, uint8 level);
     static char* LoadLine(uint8** ppData, int32& size);
-    static void LoadCollisionModel(uint8* p, CColModel& colModel, const char* pColModelName);
-    static void LoadCollisionModelVer2(uint8* pData, uint32 size, CColModel& colModel, const char* pColModelName);
-    static void LoadCollisionModelVer3(uint8* pData, uint32 size, CColModel& colModel, const char* pColModelName);
-    static void LoadCollisionModelVer4(uint8* pData, uint32 size, CColModel& colModel, const char* pColModelName);
     static char* LoadLine(s_native fid);
 
 private:

@@ -90,7 +90,9 @@ add_executable(gta_sa WIN32
 	Collision/ColBox.cpp
 	Collision/ColBvh.cpp
 	Collision/ColLine.cpp
+	Collision/ColLoader.cpp
 	Collision/Collision.cpp
+	Collision/CollisionGrid.cpp
 	Collision/CollisionPlugin.cpp
 	Collision/ColModel.cpp
 	Collision/ColPoint.cpp
@@ -143,7 +145,6 @@ add_executable(gta_sa WIN32
 	Core/KeyGen.cpp
 	Core/Main.cpp
 	Core/Pad.cpp
-	Core/CollisionGrid.cpp
 	Core/Physical.cpp
 	Core/Placeable.cpp
 	Peds/player.cpp
