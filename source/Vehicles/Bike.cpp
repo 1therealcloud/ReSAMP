@@ -11,6 +11,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
+#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Quaternion.h"
@@ -49,8 +50,6 @@
 #include "Automobile.h"
 #include "Bmx.h"
 #include "Floater.h"
-
-#include <stdio.h>
 
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float BURST_GRIP_MULTIPLIER = 0.4f;
@@ -518,7 +517,7 @@ void CBike::GetComponentWorldPosition(int32 component, CVector& posn)
         posn = pMatrix->pos;
     }
     else
-        printf("BikeNode missing: %d %d\n", m_nModelIndex, component);
+        CFileMgr::LogError("bike model %d has no component %d", m_nModelIndex, component);
 }
 
 bool CBike::IsComponentPresent(int32 component) const

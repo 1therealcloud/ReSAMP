@@ -104,7 +104,6 @@ struct CPickupMessage
 {
     float ScreenX;
     float ScreenY;
-    eWeaponType WeaponType;
     float ScaleX;
     float ScaleY;
     uint8 R;

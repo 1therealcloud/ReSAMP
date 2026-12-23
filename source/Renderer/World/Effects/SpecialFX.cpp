@@ -35,7 +35,6 @@
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
-#include <stdio.h>
 
 CBulletTrace CBulletTraces::aTraces[MAX_NUM_BULLET_TRACES];
 CRegisteredMotionBlurStreak CMotionBlurStreaks::aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
@@ -2004,8 +2003,6 @@ void CCheckpoints::Update()
 
             if (m_aCheckPtArray[i].m_pos.z > (playerPos.z - 0.75f))
                 m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
-            else
-                printf("Done");
         }
     }
 }

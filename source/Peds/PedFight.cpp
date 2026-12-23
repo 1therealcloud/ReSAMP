@@ -4,7 +4,6 @@
 #include "Ped.h"
 #include "Tasks/TaskAttack.h"
 
-#include <stdio.h>
 // for KillPedWithCar
 #include "../Audio/GameAudioEvents.h"
 #include "../Audio/GlobalSpeechContexts.h"
@@ -75,10 +74,7 @@ rw::Frame* RecurseFrameChildrenToCloneCB(rw::Frame* pFrame, void* pData)
 void CPed::RemoveBodyPart(int32 index, int8 dirn)
 {
     if (m_aPedFrames[index]->pFrame == NULL)
-    {
-        printf("Trying to remove ped component");
         return;
-    }
 
     m_nPedFlags.bRemoveHead = true;
     m_nLimbRemoveIndex = index;

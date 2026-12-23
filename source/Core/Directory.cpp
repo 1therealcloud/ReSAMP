@@ -40,7 +40,7 @@ void CDirectory::AddItem(const CDirectory::DirectoryInfo& dirInfo)
     if (m_number < m_size)
         m_pDirInfo[m_number++] = dirInfo;
     else
-        printf("Too many objects without modelinfo structures\n");
+        CFileMgr::LogError("directory is full (%d entries), the rest are left out", m_size);
 }
 
 // A .dir/.img directory: a 4-byte tag, the entry count, then the entries

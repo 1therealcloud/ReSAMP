@@ -45,7 +45,6 @@
 #include "TaskSecondary.h"
 
 #include <float.h>
-#include <stdio.h>
 
 // how the camera turns while the player gets in (m_nCamMovementChoice): slowly, to the front (braking), behind
 // (accelerating), or not at all (aiming)
@@ -1519,10 +1518,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* pPed)
 CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* pPed)
 {
     if (!pPed->m_nPedFlags.bInVehicle)
-    {
-        printf("CTaskComplexLeaveCar - ped not in car");
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
-    }
     if (m_pTargetVehicle->pDriver == pPed)
     {
         if (pPed->m_pMyVehicle)

@@ -43,7 +43,6 @@
 
 #include <tracy/Tracy.hpp>
 
-#include <stdio.h>
 #include <string.h>
 
 typedef struct
@@ -877,7 +876,6 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
                     aMessages[NumMessages].ScreenY = ScreenCoors.y;
                     aMessages[NumMessages].ScaleX = ScaleX;
                     aMessages[NumMessages].ScaleY = ScaleY;
-                    aMessages[NumMessages].WeaponType = WeaponForModel(pEntity->GetModelIndex());
                     aMessages[NumMessages].R = aWeaponDisplay[Index].r;
                     aMessages[NumMessages].G = aWeaponDisplay[Index].g;
                     aMessages[NumMessages].B = aWeaponDisplay[Index].b;
@@ -1032,15 +1030,11 @@ void CPickups::DoMineEffects(CEntity* pEntity)
     pEntity->GetMatrix().GetUp().z = 1.0f;
 }
 
-// bDebug and its reader stand in for dead code the original had
 void CPickups::RenderPickUpText()
 {
     int16 Index;
     char* StringToPrint;
     CPickupMessage* pPickUpMsg;
-    eWeaponType WeaponType;
-    bool bDebug = false;
-    int32 s;
 
     if (NumMessages >= 1)
     {
@@ -1066,19 +1060,7 @@ void CPickups::RenderPickUpText()
                     StringToPrint = pPickUpMsg->pGxtString;
             }
             if (!StringToPrint)
-            {
-                if (!pPickUpMsg->MessageNumber)
-                {
-                    WeaponType = aMessages[Index].WeaponType;
-                    if (WeaponType)
-                        s = aMessages[WeaponType].Amount;
-                    else
-                        s = NumMessages;
-                    if (bDebug)
-                        printf("%d", s);
-                }
                 continue;
-            }
 
             CFont::SetProportional(true);
             CFont::SetBackground(false, false);

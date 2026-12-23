@@ -16,7 +16,6 @@
 #include "World.h"
 
 #include <new>
-#include <stdio.h>
 #include <string.h>
 
 CEntryInfoNodePool* CPools::ms_pEntryInfoNodePool = NULL;
@@ -50,8 +49,6 @@ void CPools::Initialise()
 
 void CPools::ShutDown()
 {
-    printf("Shutdown pool started\n");
-
     CPtrNodeSingleLink::ShutdownPool();
     CPtrNodeDoubleLink::ShutdownPool();
     delete ms_pEntryInfoNodePool;
@@ -76,8 +73,6 @@ void CPools::ShutDown()
     ms_pPointRoutePool = NULL;
     delete ms_pPedIntelligencePool;
     ms_pPedIntelligencePool = NULL;
-
-    printf("Shutdown pool done\n");
 }
 
 int32 CPools::GetPedRef(CPed* pPed)

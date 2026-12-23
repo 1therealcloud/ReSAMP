@@ -541,8 +541,6 @@ bool CAESoundManager::Initialise()
     m_TimeLastCalledUnpaused = 0;
     m_bManualPause = false;
 
-    printf("Initialised SoundManager\n");
-
     return true;
 }
 

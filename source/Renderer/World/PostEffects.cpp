@@ -1,6 +1,7 @@
 #include "PostEffects.h"
 
 #include "../../App/Skeleton.h"
+#include "../../Core/FileMgr.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
@@ -34,7 +35,6 @@
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
@@ -166,7 +166,7 @@ void CPostEffects::SetupBackBufferVertex()
         rect.y = 0;
         pRasterFrontBuffer = RasterCreatePostEffects(rect);
         if (!pRasterFrontBuffer)
-            printf("Error subrastering\n");
+            CFileMgr::LogError("post effects: %dx%d raster couldn't be created", rect.w, rect.h);
     }
 
     float w = rect.w;

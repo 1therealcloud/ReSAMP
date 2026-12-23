@@ -60,8 +60,6 @@
 
 #include <tracy/Tracy.hpp>
 
-#include <stdio.h>
-
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
 bool CWorld::bDoingCarCollisions;
@@ -2168,9 +2166,7 @@ float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool* pBool)
 
     if (ReturnValue == false)
     {
-        if (pBool == NULL)
-            printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", TestCoors.x, TestCoors.y, TestCoors.z);
-        else
+        if (pBool)
             *pBool = false;
         return WORLD_DEFAULT_GROUND_Z;
     }

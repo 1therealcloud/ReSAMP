@@ -4,13 +4,13 @@
 #include "CdStream.h"
 
 #include "Archive/ArchiveFiles.h"
+#include "Log.h"
 #include "Platform/platform.h"
 #include "_types.h"
 
 #include <SDL3/SDL.h>
 #include <atomic>
 
-#include <stdio.h>
 #include <string.h>
 
 // size, loading and error are read without the semaphores, atomic for arm's memory order
@@ -224,15 +224,15 @@ int CdStream::OpenStream(SDL_IOStream* pStream)
     return -1;
 }
 
-static void InitThread()
+static bool InitThread()
 {
     for (int i = 0; i < gNumChannels; i++)
     {
         gpReadInfo[i].semaphore = SDL_CreateSemaphore(0);
         if (gpReadInfo[i].semaphore == NULL)
         {
-            printf("%s: failed to create sync semaphore\n", "cdvd_stream");
-            return;
+            CLog::Print("! cd stream: channel semaphore couldn't be created: %s", SDL_GetError());
+            return false;
         }
     }
 
@@ -244,8 +244,8 @@ static void InitThread()
     cdSemaphore = SDL_CreateSemaphore(0);
     if (cdSemaphore == NULL)
     {
-        printf("%s: failed to create stream semaphore\n", "cdvd_stream");
-        return;
+        CLog::Print("! cd stream: thread semaphore couldn't be created: %s", SDL_GetError());
+        return false;
     }
 
     SDL_PropertiesID props = SDL_CreateProperties();
@@ -256,9 +256,10 @@ static void InitThread()
     SDL_DestroyProperties(props);
     if (cdThread == NULL)
     {
-        printf("%s: failed to create streaming thread\n", "cdvd_stream");
-        return;
+        CLog::Print("! cd stream: thread couldn't be created: %s", SDL_GetError());
+        return false;
     }
+    return true;
 }
 
 int CdStream::Read(int cid, void* pBuffer, unsigned int posn, unsigned int size)
@@ -295,14 +296,12 @@ int CdStream::Read(int cid, void* pBuffer, unsigned int posn, unsigned int size)
 void CdStream::Init(int numChannels)
 {
     for (int i = 0; i < MAX_CDIMAGES; i++)
-    {
         gImgHandleArray[i] = NULL;
-    }
 
     gNumChannels = numChannels;
     gpReadInfo = (CdStreamReadInfo*)SDL_calloc(numChannels, sizeof(CdStreamReadInfo));
 
     // the original's test read of models\gta3.img, which picked overlapped or plain reads, is gone
-    InitThread();
-    streamingInitialized = true;
+    // fix: without the thread the reads are synchronous, the original went on as if it ran
+    streamingInitialized = InitThread();
 }
