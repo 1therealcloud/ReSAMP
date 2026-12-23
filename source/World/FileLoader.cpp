@@ -16,7 +16,6 @@
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Core/CdStream.h"
-#include "../Core/Debug.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"

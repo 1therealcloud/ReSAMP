@@ -6,7 +6,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Control/Stats.h"
-#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Timer.h"
 #include "../Effects/fx.h"

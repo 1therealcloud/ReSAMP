@@ -19,7 +19,6 @@
 #include "../Control/restart.h"
 #include "../Control/shopping.h"
 #include "../Core/CdStream.h"
-#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/MemoryMgr.h"
@@ -626,8 +625,6 @@ bool CGame::Init1()
     }
 
     CReferences::Init();
-
-    CDebug::DebugInitTextBuffer();
 
     CWeather::Init();
     CCullZones::Init();

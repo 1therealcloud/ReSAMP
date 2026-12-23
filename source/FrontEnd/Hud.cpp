@@ -8,7 +8,6 @@
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
-#include "../Core/Debug.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Timer.h"
 #include "../GUI/gui.h"
@@ -469,20 +468,21 @@ void CHud::DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha)
     int32 nAmmo = pPed->GetWeapon()->m_nAmmoTotal;
     int32 nClipSize = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->m_nAmmo;
 
+    char ammo[32];
     // "spare-clip" for weapons with a real clip (the flamethrower's in tenths), else the total
     if (nClipSize > 1 && nClipSize < 1000)
     {
         if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-            StrPrintf(gString, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, (nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) / 10), pPed->GetWeapon()->GetWeaponAmmoInClip() / 10);
+            StrPrintf(ammo, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, (nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) / 10), pPed->GetWeapon()->GetWeaponAmmoInClip() / 10);
         else
-            StrPrintf(gString, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()), pPed->GetWeapon()->GetWeaponAmmoInClip());
+            StrPrintf(ammo, "%d-%d", MIN(HUD_MAX_AMMO_SHOWN, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()), pPed->GetWeapon()->GetWeaponAmmoInClip());
     }
     else
     {
-        StrPrintf(gString, "%d", nAmmo);
+        StrPrintf(ammo, "%d", nAmmo);
     }
 
-    AsciiToGxtChar(gString, gGxtString);
+    AsciiToGxtChar(ammo, gGxtString);
 
     CFont::SetBackground(false, false);
     CFont::SetScale(0.3f * HUD_SCALE_X(1.0f), 0.7f * HUD_SCALE_Y(1.0f));

@@ -1,6 +1,5 @@
 #include "specialfx.h"
 
-#include "../Core/Debug.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Maths/Rect.h"

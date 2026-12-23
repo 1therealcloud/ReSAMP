@@ -1,6 +1,5 @@
 #include "font.h"
 
-#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/HudColour.h"
@@ -596,9 +595,10 @@ int16 CFont::ProcessCurrentString(bool PrintTheString, float x, float y, char* N
 
             if (PreviousColourTokenUsed)
             {
-                StrPrintf(gString, "~%c~", PreviousColourTokenUsed);
+                char colourToken[4];
+                StrPrintf(colourToken, "~%c~", PreviousColourTokenUsed);
 
-                AsciiToGxtChar(gString, NewTempChars);
+                AsciiToGxtChar(colourToken, NewTempChars);
 
                 if (NewLine)
                     LastCharOfLine += 3;

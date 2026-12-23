@@ -128,7 +128,6 @@ add_executable(gta_sa WIN32
 	Renderer/Camera.cpp
 	Control/Clock.cpp
 	app/ControllerConfig.cpp
-	Core/Debug.cpp
 	Core/Directory.cpp
 	Core/Exceptions.cpp
 	Objects/Dummy.cpp

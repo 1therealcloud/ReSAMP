@@ -24,7 +24,6 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Control/Zones.h"
 #include "../Control/pathfind.h"
 #include "../Core/CdStream.h"
-#include "../Core/Debug.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"

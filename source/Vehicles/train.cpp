@@ -7,7 +7,6 @@
 #include "../Control/Stats.h"
 #include "../Control/Zones.h"
 #include "../Control/gamelogic.h"
-#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -205,20 +204,20 @@ void CTrain::ReadAndInterpretTrackFile(const char* pFileName, CTrainNode** ppTra
         *pTotalLengthOfTrack = 0.0f;
 
         // Read a bounded line, accepting EOF as the end of the final unterminated line.
-        // gString is 352 bytes, so never allow an input line to overrun it.
+        char line[352];
         auto ReadLine = [&]() -> bool {
             pos = 0;
             while (fpos < nFileSize && pFileBuffer[fpos] != '\n')
             {
-                if (pos >= 351)
+                if (pos >= (int32)sizeof(line) - 1)
                     return false;
-                gString[pos++] = pFileBuffer[fpos++];
+                line[pos++] = pFileBuffer[fpos++];
             }
             if (fpos < nFileSize && pFileBuffer[fpos] == '\n')
                 fpos++;
-            if (pos > 0 && gString[pos - 1] == '\r')
+            if (pos > 0 && line[pos - 1] == '\r')
                 pos--;
-            gString[pos] = 0;
+            line[pos] = 0;
             return true;
         };
 
@@ -229,7 +228,7 @@ void CTrain::ReadAndInterpretTrackFile(const char* pFileName, CTrainNode** ppTra
             return;
         }
 
-        if (!strcmp("processed", gString))
+        if (!strcmp("processed", line))
         {
             if (!ReadLine())
             {
@@ -239,8 +238,8 @@ void CTrain::ReadAndInterpretTrackFile(const char* pFileName, CTrainNode** ppTra
         }
 
         char* pEnd = NULL;
-        long numNodes = strtol(gString, &pEnd, 10);
-        if (pEnd == gString || numNodes < 0 || numNodes > nFileSize)
+        long numNodes = strtol(line, &pEnd, 10);
+        if (pEnd == line || numNodes < 0 || numNodes > nFileSize)
         {
             delete[] pFileBuffer;
             return;
@@ -268,7 +267,7 @@ void CTrain::ReadAndInterpretTrackFile(const char* pFileName, CTrainNode** ppTra
 
             float X, Y, Z;
             int32 Station;
-            if (sscanf(gString, "%f %f %f %d", &X, &Y, &Z, &Station) != 4)
+            if (sscanf(line, "%f %f %f %d", &X, &Y, &Z, &Station) != 4)
             {
                 delete[] *ppTrackNodes;
                 *ppTrackNodes = NULL;

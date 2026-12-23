@@ -8,7 +8,6 @@
 #include "../Control/Stats.h"
 #include "../Control/Zones.h"
 #include "../Control/entryexits.h"
-#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/Timer.h"

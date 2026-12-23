@@ -1,6 +1,5 @@
 #include "PostEffects.h"
 
-#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -757,15 +756,16 @@ void CPostEffects::Render()
             CVisibilityPlugins::ResetWeaponPedsForPC();
             CFileMgr::SetDirMyDocuments();
             uint32 file_count = 1;
-            StrPrintf(gString, "Gallery\\gallery%d.jpg", file_count);
+            char fileName[64];
+            StrPrintf(fileName, "Gallery\\gallery%d.jpg", file_count);
             FILE* fp;
-            while ((fp = GameFOpen(gString, "r")))
+            while ((fp = GameFOpen(fileName, "r")))
             {
                 file_count++;
-                StrPrintf(gString, "Gallery\\gallery%d.jpg", file_count);
+                StrPrintf(fileName, "Gallery\\gallery%d.jpg", file_count);
                 fclose(fp);
             }
-            JPegCompressScreenToFile(TheCamera, gString);
+            JPegCompressScreenToFile(TheCamera, fileName);
             CFileMgr::SetDir("");
         }
         CTimer::Resume();

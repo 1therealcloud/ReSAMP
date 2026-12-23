@@ -5,7 +5,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColLine.h"
 #include "../Collision/Collision.h"
-#include "../Core/Debug.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
@@ -1054,8 +1053,9 @@ void CPickups::RenderPickUpText()
             StringToPrint = NULL;
             if (pPickUpMsg->Amount)
             {
-                StrPrintf(gString, "$%d", pPickUpMsg->Amount);
-                AsciiToGxtChar(gString, gGxtString);
+                char amount[16];
+                StrPrintf(amount, "$%d", pPickUpMsg->Amount);
+                AsciiToGxtChar(amount, gGxtString);
                 StringToPrint = gGxtString;
             }
             else if (pPickUpMsg->pGxtString)
