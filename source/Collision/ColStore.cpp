@@ -127,7 +127,7 @@ void CColStore::LoadCol(int32 index, const char* pFilename)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
 
-    CColLoader::LoadCollisionFile(pFilename, index);
+    CColLoader::LoadFile(pFilename, index);
     pColDef->loaded = true;
 }
 
@@ -135,23 +135,14 @@ bool CColStore::LoadCol(int32 index, uint8* pBuffer, int32 size)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
 
-    {
-        bool rt;
+    if (pColDef->firstModel > pColDef->lastModel)
+        CColLoader::LoadFileFirstTime(pBuffer, size, index);
+    else
+        CColLoader::LoadFile(pBuffer, size, index);
 
-        if (pColDef->firstModel > pColDef->lastModel)
-            rt = CColLoader::LoadCollisionFileFirstTime(pBuffer, size, index);
-        else
-            rt = CColLoader::LoadCollisionFile(pBuffer, size, index);
-
-        if (rt)
-        {
-            CEntity::InvalidateAllBounds();
-            pColDef->loaded = true;
-            return true;
-        }
-    }
-
-    return false;
+    CEntity::InvalidateAllBounds();
+    pColDef->loaded = true;
+    return true;
 }
 
 void CColStore::RemoveCol(int32 index)

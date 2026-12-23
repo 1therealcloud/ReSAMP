@@ -2292,7 +2292,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
         else if (!strncmp("COLFILE", pLine, 7))
         {
             pFilename = pLine + 10;
-            CColLoader::LoadCollisionFile(pFilename, LEVEL_GENERIC);
+            CColLoader::LoadFile(pFilename, LEVEL_GENERIC);
         }
         else if (!strncmp("MODELFILE", pLine, 9))
         {

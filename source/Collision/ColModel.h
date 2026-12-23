@@ -13,10 +13,6 @@ class CColTriangle;
 class CColTrianglePlane;
 class CColTriangleBvh;
 
-// a collision record's four-character tag, read as a little-endian word: its version
-#define COL_FILE_TAG_COLL 0x4C4C4F43 // "COLL"
-#define COL_FILE_TAG_COL2 0x324C4F43 // "COL2"
-#define COL_FILE_TAG_COL3 0x334C4F43 // "COL3"
 template <class T>
 class CLink;
 
