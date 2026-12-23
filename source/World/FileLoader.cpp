@@ -932,7 +932,6 @@ void CObjectData::Initialise(const char* pFilename, bool bReload)
     s_native fid;
     char* pLine;
 
-    CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
 
     int32 nObjectIndex = 5;

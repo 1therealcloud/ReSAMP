@@ -2,10 +2,7 @@
 
 #include "dma.h"
 
-// windows.h defines this as a macro, and a file can include it before this header
-#ifdef GetCurrentDirectory
-#undef GetCurrentDirectory
-#endif
+#include <string>
 
 // the longest line LoadLine gives
 #define FILE_LINE_LEN 512
@@ -17,9 +14,7 @@ class CFileMgr
 {
 public:
     static void Initialise();
-    static void ChangeDir(const char* pDirName);
-    static void SetDir(const char* pDirName);
-    static void SetDirMyDocuments();
+    // names are relative to the game's folder, which stays the working directory, or absolute
     // file ids are pointer-wide: a FILE *
     static int32 LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString);
     // a file that doesn't open is logged, unless the game does without it (bOptional)
@@ -40,11 +35,7 @@ public:
     // that a file didn't open, and whether it's there
     static void LogOpenError(const char* pFilename);
 
-    static char* GetCurrentDirectory()
-    {
-        return ms_dirName;
-    }
-    // mod loader: the game's folder, what SetDir's names are under (with a trailing separator)
+    // the game's folder, with a trailing separator
     static const char* GetRootDirectory()
     {
         return ms_rootDirName;
@@ -52,8 +43,9 @@ public:
 
     // the user's files (settings, gallery, user tracks), its folders are made at the first call
     static const char* GetUserDirectory();
+    // the full path of a file in it
+    static std::string GetUserPath(const char* pFilename);
 
 private:
-    static char ms_rootDirName[128];
-    static char ms_dirName[128];
+    static char ms_rootDirName[];
 };

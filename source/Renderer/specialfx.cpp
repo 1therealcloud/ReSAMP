@@ -1346,8 +1346,6 @@ void C3dMarkers::Init()
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(particleTxdId);
 
-    CFileMgr::ChangeDir("\\");
-
     m_pRpClumpArray[MARKER3D_CYLINDER2] = LoadMarker("cylinder");
 
     m_pRpClumpArray[MARKER3D_TORUS] = LoadMarker("hoop");

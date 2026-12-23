@@ -195,9 +195,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
 {
     char gamePath[64];
     snprintf(gamePath, sizeof(gamePath), "DATA\\%s", pFilename);
-    CFileMgr::SetDir("DATA");
-    s_native fd = CFileMgr::OpenFile(CModData::GetPath(gamePath, pFilename), "r");
-    CFileMgr::SetDir("");
+    s_native fd = CFileMgr::OpenFile(CModData::GetPath(gamePath), "r");
 
     // a missing file fails the load, the original read from it anyway
     if (!fd)

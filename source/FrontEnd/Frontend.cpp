@@ -166,7 +166,6 @@ void CMenuManager::Initialise()
     }
     m_PrefsRadioStation = AudioEngine.GetCurrentRadioStationID();
     m_field30 = MENU_NONE;
-    CFileMgr::SetDir("");
     CTimer::StartUserPause();
 }
 

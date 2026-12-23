@@ -40,13 +40,11 @@ tUserTrackFileType audioFileTypes[4] = {
     {".flac", USER_TRACK_FLAC},
 };
 
-// windows.h's GetCurrentDirectory macro would turn CFileMgr::GetCurrentDirectory into GetCurrentDirectoryA
-#undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
 
 #include <tracy/Tracy.hpp>
 
-// a file in the user files folder: other threads use these, so no changing dir
+// a file in the user files folder
 static void GetUserFilePath(char* pPath, size_t size, const char* pName)
 {
     snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING "%s", CFileMgr::GetUserDirectory(), pName);

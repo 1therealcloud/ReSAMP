@@ -323,8 +323,6 @@ void CModLoader::Process()
 // std.data's reloads of what the game reads after it's loaded, false for a file that takes a restart
 static bool ReloadDataFile(const std::string& gamePath)
 {
-    CFileMgr::SetDir("");
-
     if (gamePath == "data/handling.cfg")
         mod_HandlingManager.Initialise();
     else if (gamePath == "data/carcols.dat")

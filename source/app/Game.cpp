@@ -134,7 +134,6 @@ rw::Matrix* CGame::m_pWorkingMatrix2 = NULL;
 
 bool CGame::InitialiseOnceBeforeRW()
 {
-    CFileMgr::Initialise();
     CdStreamInit(GAME_NUM_CD_STREAM_CHANNELS);
     CPad::Initialise();
     return true;
@@ -890,9 +889,7 @@ void cHandlingDataMgr::LoadHandlingData()
 {
     s_native fid;
 
-    CFileMgr::SetDir("DATA");
-    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\HANDLING.CFG", "HANDLING.CFG"), "rb");
-    CFileMgr::SetDir("");
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\HANDLING.CFG"), "rb");
 
     int veh;
     char* pLine;
@@ -1480,9 +1477,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     int16 Weathers;
     char* pLine;
 
-    CFileMgr::SetDir("DATA");
-    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\TIMECYC.DAT", "TIMECYC.DAT"), "rb");
-    CFileMgr::SetDir("");
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\TIMECYC.DAT"), "rb");
 
     for (i = 0; i < NUM_TIMECYCLE_WEATHERS; i++)
     {
@@ -1764,7 +1759,6 @@ void CAnimManager::ReadAnimAssociationDefinitions()
     int32 numAnims;
     CAnimManager::AnimAssocDefinition* pDef;
 
-    CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\ANIMGRP.DAT"), "rb");
 
     while ((pLine = CFileMgr::LoadLine(fid)) != NULL)

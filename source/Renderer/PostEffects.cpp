@@ -754,19 +754,16 @@ void CPostEffects::Render()
         {
             CVisibilityPlugins::RenderWeaponPedsForPC();
             CVisibilityPlugins::ResetWeaponPedsForPC();
-            CFileMgr::SetDirMyDocuments();
             uint32 file_count = 1;
-            char fileName[64];
-            StrPrintf(fileName, "Gallery\\gallery%d.jpg", file_count);
-            FILE* fp;
-            while ((fp = GameFOpen(fileName, "r")))
+            std::string fileName;
+            do
             {
-                file_count++;
-                StrPrintf(fileName, "Gallery\\gallery%d.jpg", file_count);
-                fclose(fp);
+                char name[32];
+                StrPrintf(name, "Gallery\\gallery%d.jpg", file_count++);
+                fileName = CFileMgr::GetUserPath(name);
             }
-            JPegCompressScreenToFile(TheCamera, fileName);
-            CFileMgr::SetDir("");
+            while (PathExists(fileName.c_str()));
+            JPegCompressScreenToFile(TheCamera, fileName.c_str());
         }
         CTimer::Resume();
         m_SavePhotoInGallery = false;

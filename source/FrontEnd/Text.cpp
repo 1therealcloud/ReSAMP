@@ -129,15 +129,15 @@ static const char* GetLanguageFile()
     switch (FrontEndMenuManager.m_PrefsLanguage)
     {
         case LANGUAGE_FRENCH:
-            return "FRENCH.GXT";
+            return "TEXT\\FRENCH.GXT";
         case LANGUAGE_GERMAN:
-            return "GERMAN.GXT";
+            return "TEXT\\GERMAN.GXT";
         case LANGUAGE_ITALIAN:
-            return "ITALIAN.GXT";
+            return "TEXT\\ITALIAN.GXT";
         case LANGUAGE_SPANISH:
-            return "SPANISH.GXT";
+            return "TEXT\\SPANISH.GXT";
         default:
-            return "AMERICAN.GXT";
+            return "TEXT\\AMERICAN.GXT";
     }
 }
 
@@ -145,14 +145,12 @@ void CText::Load()
 {
     Unload();
 
-    CFileMgr::SetDir("TEXT");
-
     const char* pFilename = GetLanguageFile();
     s_native FileId = CFileMgr::OpenFile(pFilename, "rb");
     // an install without this language's file has english at least
     if (!FileId && FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH)
     {
-        pFilename = "AMERICAN.GXT";
+        pFilename = "TEXT\\AMERICAN.GXT";
         FileId = CFileMgr::OpenFile(pFilename, "rb");
     }
 
@@ -193,14 +191,12 @@ void CText::Load()
         if (!bKeysLoaded || !bDataLoaded)
         {
             // no texts at all, keys without their texts point nowhere
-            CFileMgr::LogError("text file is broken: TEXT\\%s", pFilename);
+            CFileMgr::LogError("text file is broken: %s", pFilename);
             Unload();
         }
 
         CFileMgr::CloseFile(FileId);
     }
-
-    CFileMgr::SetDir("");
 }
 
 void CText::Unload()

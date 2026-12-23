@@ -58,7 +58,7 @@ public:
     // let other subsystems install a replacement (e.g. a merged file written to a cache dir); overrides mod files
     static void RegisterOverride(const char* gamePath, const char* realPath);
 
-    // the game's own opens: path is relative to CFileMgr's current folder (or absolute). the path to open from disk,
+    // the game's own opens: path is relative to the game's folder (or absolute). the path to open from disk,
     // ahead of samp.saa (path itself for a file in modloader/), or NULL for a write, a path outside the game's folder
     // or one no mod replaces
     static const char* ResolveOpen(const char* path, const char* mode)

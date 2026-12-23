@@ -12,50 +12,13 @@
 #include <string.h>
 #include <string>
 
-char CFileMgr::ms_rootDirName[128];
-char CFileMgr::ms_dirName[128];
+char CFileMgr::ms_rootDirName[GAME_MAX_PATH];
 
 void CFileMgr::Initialise()
 {
-    GetWorkingDirectory(ms_rootDirName, 128);
+    // room for the separator
+    GetWorkingDirectory(ms_rootDirName, sizeof(ms_rootDirName) - 1);
     StrCat(ms_rootDirName, "\\");
-}
-
-void CFileMgr::ChangeDir(const char* pDirName)
-{
-    if (*pDirName == '\\')
-    {
-        StrCopy(ms_dirName, ms_rootDirName);
-        pDirName++;
-    }
-
-    if (*pDirName != '\0')
-    {
-        StrCat(ms_dirName, pDirName);
-        if (pDirName[strlen(pDirName) - 1] != '\\')
-            StrCat(ms_dirName, "\\");
-    }
-
-    SetWorkingDirectory(ms_dirName);
-}
-
-void CFileMgr::SetDir(const char* pDirName)
-{
-    StrCopy(ms_dirName, ms_rootDirName);
-    if (*pDirName != '\0')
-    {
-        StrCat(ms_dirName, pDirName);
-        if (pDirName[strlen(pDirName) - 1] != '\\')
-            StrCat(ms_dirName, "\\");
-    }
-
-    SetWorkingDirectory(ms_dirName);
-}
-
-void CFileMgr::SetDirMyDocuments()
-{
-    StrCopy(ms_dirName, GetUserDirectory());
-    SetWorkingDirectory(ms_dirName);
 }
 
 static void MakeUserDirectory(const char* pPath)
@@ -67,8 +30,7 @@ static void MakeUserDirectory(const char* pPath)
 const char* CFileMgr::GetUserDirectory()
 {
     // built once, other threads call this too
-    static const std::string s_path = []() -> std::string
-    {
+    static const std::string s_path = []() -> std::string {
         // the documents folder from sdl, the original read the shell folders' registry key; off windows the
         // user's data folder (~/.local/share)
         char documents[224];
@@ -82,6 +44,11 @@ const char* CFileMgr::GetUserDirectory()
         return path;
     }();
     return s_path.c_str();
+}
+
+std::string CFileMgr::GetUserPath(const char* pFilename)
+{
+    return std::string(GetUserDirectory()) + PATH_SEPARATOR_STRING + pFilename;
 }
 
 int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString)
@@ -239,11 +206,5 @@ void CFileMgr::LogError(const char* pFormat, ...)
 
 void CFileMgr::LogOpenError(const char* pFilename)
 {
-    // the folder SetDir set, the names under it don't have it
-    bool bFull = pFilename[0] == '\\' || pFilename[0] == '/' || (pFilename[0] && pFilename[1] == ':');
-    const char* pDir = bFull ? "" : ms_dirName;
-    size_t rootLength = strlen(ms_rootDirName);
-    if (strncmp(pDir, ms_rootDirName, rootLength) == 0)
-        pDir += rootLength;
-    LogError("file couldn't be opened: %s%s (%s)", pDir, pFilename, PathExists(pFilename) ? "it's there but can't be read" : "not found");
+    LogError("file couldn't be opened: %s (%s)", pFilename, PathExists(pFilename) ? "it's there but can't be read" : "not found");
 }

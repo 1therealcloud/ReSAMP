@@ -27,7 +27,6 @@ void SurfaceInfos_c::LoadAdhesiveLimits()
     char* pLine;
     s_native fid;
 
-    CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile(CModData::GetPath("data\\surface.dat"), "rb");
 
     int32 j = 0;

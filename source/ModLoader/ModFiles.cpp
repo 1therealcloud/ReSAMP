@@ -624,21 +624,9 @@ const char* CModFiles::ResolveOpenPath(const char* path, const char* mode)
     if (!path || !path[0] || !mode || mode[0] != 'r' || strchr(mode, '+'))
         return NULL;
 
-    std::string key;
-    if (IsAbsolutePath(path))
-        key = NormalisePath(path);
-    else
-    {
-        // CFileMgr's current folder, the game folder until it's first set
-        const char* dir = CFileMgr::GetCurrentDirectory();
-        key = NormalisePath(dir[0] ? dir : CFileMgr::GetRootDirectory());
-        if (!key.empty() && key.back() != '/')
-            key.push_back('/');
-        key += NormalisePath(path);
-    }
-
-    // the user's folder (SetDirMyDocuments) and anything else outside the game's isn't the mods'
-    if (!MakeRelative(key))
+    // the user's folder and anything else outside the game's isn't the mods'
+    std::string key = NormalisePath(path);
+    if (IsAbsolutePath(path) && !MakeRelative(key))
         return NULL;
     // the mods' own files (and the merged ones in the cache) are opened as they are, samp.saa doesn't come first
     if (StartsWith(key, "modloader/"))

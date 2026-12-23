@@ -87,7 +87,6 @@ void CFont::LoadFontValues()
     int32 num[8];
     char* pLine;
 
-    CFileMgr::SetDir("");
     s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\FONTS.DAT"), "rb");
 
     while ((pLine = CFileMgr::LoadLine(fid)) != NULL)

@@ -488,9 +488,7 @@ static int GameMain(void* instance)
         SDL_ShowWindow(gWindow);
     SDL_HideCursor();
 
-    CFileMgr::SetDirMyDocuments();
-
-    s_native file = CFileMgr::OpenFile("gta_sa.set", "rb", true);
+    s_native file = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "rb", true);
 
     if (file)
     {
@@ -501,8 +499,6 @@ static int GameMain(void* instance)
 
         CFileMgr::CloseFile(file);
     }
-
-    CFileMgr::SetDir("");
 
     if (gbSaveDialogMode)
         FrontEndMenuManager.SaveSettings();

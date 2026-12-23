@@ -159,9 +159,7 @@ static_assert(sizeof(CMenuManager::m_PrefsLastUserTrackID) == 4, "gta_sa.set");
 
 void CMenuManager::SaveSettings()
 {
-    CFileMgr::SetDirMyDocuments();
-
-    s_native fid = CFileMgr::OpenFile("gta_sa.set", "w+b");
+    s_native fid = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "w+b");
 
     // three bytes spread through the file, which LoadSettings checks
     uint8 Check1 = SETTINGS_CHECK1;
@@ -217,8 +215,6 @@ void CMenuManager::SaveSettings()
         CFileMgr::Write(fid, (char*)&Check3, sizeof(Check3));
         CFileMgr::CloseFile(fid);
     }
-
-    CFileMgr::SetDir("");
 }
 
 void CMenuManager::LoadSettings()
@@ -230,9 +226,7 @@ void CMenuManager::LoadSettings()
     uint8 Check2;
     uint8 Check3;
 
-    CFileMgr::SetDirMyDocuments();
-
-    s_native fid = CFileMgr::OpenFile("gta_sa.set", "rb", true);
+    s_native fid = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "rb", true);
 
     if (fid)
     {
@@ -335,8 +329,6 @@ void CMenuManager::LoadSettings()
 
         CFileMgr::CloseFile(fid);
     }
-
-    CFileMgr::SetDir("");
 }
 
 void CMenuManager::SetHelperText(int helper_type)

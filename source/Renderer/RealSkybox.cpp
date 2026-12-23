@@ -216,7 +216,6 @@ static bool LoadTextures()
     for (int32 i = 0; i < SKYBOX_NUM_SLOTS; i++)
         s_aWeatherTexture[i] = -1;
 
-    CFileMgr::SetDir("");
     s_native file = CFileMgr::OpenFile(SKYBOX_DAT_FILE, "r");
     if (!file)
         return false;
