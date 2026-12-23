@@ -1740,7 +1740,7 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
 
     fid = CFileMgr::OpenFile(pDirName, "rb");
 
-    if (fid > 0)
+    if (fid)
     {
         char tag[5] = "";
         int32 numEntries = 0;

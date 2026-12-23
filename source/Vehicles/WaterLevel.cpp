@@ -166,7 +166,7 @@ extern "C"
     CVector VecForWaterNormalCalculation;
 }
 
-// retries opening the file until it succeeds, and keeps each texture's raster
+// keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
     FILE* FileID;
@@ -197,11 +197,7 @@ void CWaterLevel::WaterLevelInitialise()
             break;
     }
 
-    do
-    {
-        FileID = CFileMgr::OpenFile(CModData::GetPath(FileName), "rb");
-    }
-    while (FileID < 0);
+    FileID = CFileMgr::OpenFile(CModData::GetPath(FileName), "rb");
 
     m_nNumOfWaterTriangles = 0;
     m_nNumOfWaterQuads = 0;

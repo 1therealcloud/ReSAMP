@@ -52,7 +52,7 @@ bool CAETrackLoader::Initialise()
 
     delete[] fileName;
 
-    if (hFile <= 0)
+    if (hFile == NULL)
         return false;
 
     CFileMgr::CloseFile(hFile);

@@ -68,7 +68,7 @@ bool CAEBankLoader::LoadBankLookupFile()
     uint32 dwBytesRead, dwFileSize;
     FILE* hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\BANKLKUP.DAT"), "rb");
 
-    if (hFile <= 0)
+    if (hFile == NULL)
         return false;
 
     dwFileSize = CFileMgr::GetTotalSize(hFile);
@@ -106,7 +106,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
 
     FILE* hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\PAKFILES.DAT"), "rb");
 
-    if (hFile <= 0)
+    if (hFile == NULL)
         return false;
 
     dwFileSize = CFileMgr::GetTotalSize(hFile);
@@ -485,7 +485,7 @@ bool CAEBankLoader::LoadBankSlotFile()
 
     FILE* hFile = CFileMgr::OpenFile(CModAudio::GetConfigPath("AUDIO\\CONFIG\\BANKSLOT.DAT"), "rb");
 
-    if (hFile <= 0)
+    if (hFile == NULL)
         return false;
 
     dwFileSize = CFileMgr::GetTotalSize(hFile);
