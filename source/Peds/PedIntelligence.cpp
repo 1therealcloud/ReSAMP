@@ -899,12 +899,15 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
         AddTaskSecondaryFacialComplex(pTaskFacial);
 
     if (bRestartDefaultTasks)
-    {
-        if (m_pPed->IsPlayer())
-            AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
-        else // sa-mp: every other ped is a mission char
-            AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
-    }
+        RestartDefaultTask();
+}
+
+void CPedIntelligence::RestartDefaultTask()
+{
+    if (m_pPed->IsPlayer())
+        AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
+    else // sa-mp: every other ped is a mission char
+        AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
 }
 
 void CPedIntelligence::ProcessFirst()

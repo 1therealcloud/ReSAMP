@@ -463,9 +463,12 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     m_iTargetDoorOppositeToFlag = ComputeTargetDoorOppositeToFlag();
                     if (CCarEnterExit::IsCarDoorInUse(*m_pTargetVehicle, m_iTargetDoor, m_iTargetDoorOppositeToFlag))
                     {
-                        pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
                         pPed->SetMoveState(PEDMOVE_STILL);
-                        ((CPlayerPed*)pPed)->SetRealMoveAnim();
+                        if (pPed->IsPlayer())
+                        {
+                            pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+                            ((CPlayerPed*)pPed)->SetRealMoveAnim();
+                        }
                         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE, pPed);
                         break;
                     }

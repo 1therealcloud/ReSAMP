@@ -1338,8 +1338,11 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed* pPed)
     REGISTER_REFERENCE(pPed->m_pMyVehicle, (CEntity**)&pPed->m_pMyVehicle);
     pPed->m_nPedFlags.bInVehicle = true;
     pPed->SetDesiredHeading(pPed->GetCurrentHeading());
-    ((CPlayerPed*)pPed)->ClearAdrenaline();
-    m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+    if (pPed->IsPlayer())
+    {
+        ((CPlayerPed*)pPed)->ClearAdrenaline();
+        m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+    }
     int32 iSeat = -1;
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus)
         iSeat = -1;
@@ -1418,8 +1421,11 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
         pPed->SetPosition(m_pTargetVehicle->GetPosition());
     m_pTargetVehicle->SetDriver(pPed);
     pPed->m_nPedFlags.bInVehicle = true;
-    ((CPlayerPed*)pPed)->ClearAdrenaline();
-    m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+    if (pPed->IsPlayer())
+    {
+        ((CPlayerPed*)pPed)->ClearAdrenaline();
+        m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+    }
     pPed->SetMoveState(PEDMOVE_NONE);
     pPed->SetMoveAnim();
     pPed->SetUsesCollision(false);
@@ -1428,7 +1434,8 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
         m_pTargetVehicle->CarAlarmState = 15000;
     m_pTargetVehicle->SetEngineOn(true);
     pPed->SetPedState(PED_DRIVING);
-    m_pTargetVehicle->SetStatus(STATUS_PLAYER);
+    // a script's ped drives by the car's autopilot
+    m_pTargetVehicle->SetStatus(pPed->IsPlayer() ? STATUS_PLAYER : STATUS_PHYSICS);
     if (m_nDoorFlagsToClear)
         m_pTargetVehicle->ClearGettingInFlags(m_nDoorFlagsToClear);
     CCarEnterExit::RemoveGetInAnims(*pPed);
@@ -1903,7 +1910,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pPed)
             CMaths::Abs(pPed->m_pMyVehicle->m_vecMoveSpeed.y) < CAR_SET_PED_OUT_SIDE_STAND_SPEED)
             ((CBike*)pPed->m_pMyVehicle)->m_nBikeFlags.bOnSideStand = true;
     }
-    pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
+    pPed->GetPedIntelligence()->RestartDefaultTask();
     pPed->ReplaceWeaponWhenExitingVehicle();
     pPed->m_nPedFlags.bHasJustLeftCar = true;
     pPed->m_nPedState = PED_IDLE;
@@ -2199,7 +2206,7 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* pPed)
         }
     }
     pPed->m_nPedFlags.bInVehicle = false;
-    pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
+    pPed->GetPedIntelligence()->RestartDefaultTask();
     pPed->RestartNonPartialAnims();
     pPed->SetUsesCollision(true);
     pPed->ReplaceWeaponWhenExitingVehicle();

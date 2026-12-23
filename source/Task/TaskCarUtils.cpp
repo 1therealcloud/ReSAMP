@@ -642,6 +642,8 @@ int CCarEnterExit::ComputePassengerIndexFromCarDoor(const CVehicle& vehicle, con
 bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed& ped, const CVehicle& vehicle, const int iEnterCarStartTime, CTask* pSubTask)
 {
     CPad* pPad = ((CPlayerPed*)&ped)->GetPadFromPlayer();
+    if (!pPad)
+        return false;
     float fTaskHeading = ped.GetCurrentHeading();
     bool bResult = false;
     bool bAtTheCar = false;
@@ -1552,7 +1554,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, 
 
             if (CMaths::Abs(f2PedHeading) < PI / 6.0f)
             {
-                if ((ped.GetPlayerData()->m_moveBlendRatio > NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND && iDoor == 0) || iDoor == CAR_WINDSCREEN)
+                if ((ped.IsPlayer() && ped.GetPlayerData()->m_moveBlendRatio > NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND && iDoor == 0) || iDoor == CAR_WINDSCREEN)
                 {
                     if (IsRoomForPedToLeaveCar(vehicle, CAR_WINDSCREEN, pvecJackingDriverDoor))
                     {

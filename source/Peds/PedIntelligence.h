@@ -361,6 +361,8 @@ public:
     }
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     void FlushImmediately(const bool bRestartDefaultTasks);
+    // what a ped does on foot when it has nothing else to do
+    void RestartDefaultTask();
     CEvent* AddEvent(CEvent& rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
