@@ -276,13 +276,16 @@ void CRemotePlayer::Process()
         m_pPlayerPed->DestroyParachute();
         m_byteSeatID = m_byteState == PLAYER_STATE_PASSENGER ? m_psSync.GetSeatID() : 0;
 
-        if (!m_pPlayerPed->IsInVehicle() || m_pPlayerPed->m_pMyVehicle != pVehicle)
+        // only a packet puts it in, one that has just got out stays out
+        bool bUpdate = m_byteUpdateFromNetwork != 0;
+        m_byteUpdateFromNetwork = 0;
+        if (bUpdate && (!m_pPlayerPed->IsInVehicle() || m_pPlayerPed->m_pMyVehicle != pVehicle))
             HandleVehicleEntryExit();
+        bool bDriving = m_byteState == PLAYER_STATE_DRIVER && m_pPlayerPed->IsInVehicle();
 
         bool bTrain = IsTrainVehicleModel(pVehicle->GetModelIndex());
-        if (m_byteState == PLAYER_STATE_DRIVER && m_byteUpdateFromNetwork)
+        if (bDriving && bUpdate)
         {
-            m_byteUpdateFromNetwork = 0;
             float fExtra;
             memcpy(&fExtra, &m_icSync.fTrainSpeed, 4);
             if (bTrain)
@@ -295,11 +298,11 @@ void CRemotePlayer::Process()
             ApplyVehicleExtras(pVehicle, fExtra);
             ArmSyncedWeapon(m_icSync.byteCurrentWeapon & 0x3f);
         }
-        if (m_byteState == PLAYER_STATE_DRIVER && !bTrain)
+        if (bDriving && !bTrain)
             UpdateVehicleRotation();
         // npc drivers stop dead on a zero synced speed
         const CVector& vecIcSpeed = m_icSync.vecMoveSpeed;
-        if (m_byteState == PLAYER_STATE_DRIVER && m_bIsNPC && vecIcSpeed.x == 0.0f && vecIcSpeed.y == 0.0f && vecIcSpeed.z == 0.0f)
+        if (bDriving && m_bIsNPC && vecIcSpeed.x == 0.0f && vecIcSpeed.y == 0.0f && vecIcSpeed.z == 0.0f)
             pVehicle->SetMoveSpeed(vecIcSpeed);
         if (m_pPlayerPed->IsInVehicle())
         {
@@ -308,7 +311,7 @@ void CRemotePlayer::Process()
             if (m_byteState == PLAYER_STATE_PASSENGER ? iElapsed >= 3000 : iElapsed > (bStill ? 3000 : 1500))
                 m_byteStatus = 2;
         }
-        if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && m_pPlayerPed->IsInVehicle())
+        if (m_byteState == PLAYER_STATE_PASSENGER && bUpdate && m_pPlayerPed->IsInVehicle())
         {
             ArmSyncedWeapon(m_psSync.byteCurrentWeapon & 0x3f);
             if (m_psSync.GetDriveBy() && !m_pPlayerPed->HasDriveBy())
@@ -317,8 +320,6 @@ void CRemotePlayer::Process()
                 m_pPlayerPed->StopDriveBy();
             m_pPlayerPed->SetCuffed(m_psSync.GetCuffed());
         }
-        if (m_byteState != PLAYER_STATE_DRIVER)
-            m_byteUpdateFromNetwork = 0;
     }
 
     // sa-mp: held still while the state doesn't match the ped (spawned, wasted, on foot still in a vehicle)
