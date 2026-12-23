@@ -2514,8 +2514,9 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
         case COMMAND_SET_CAR_CRUISE_SPEED:
             CollectParameters(2);
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-            pVehicle->AutoPilot.CruiseSpeed = *(float*)&ScriptParams[1];
-            pVehicle->AutoPilot.CruiseSpeed = MIN((float)pVehicle->AutoPilot.CruiseSpeed, pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f);
+            // only a train drives by itself
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN)
+                CTrain::SetTrainCruiseSpeed((CTrain*)pVehicle, MIN(*(float*)&ScriptParams[1], pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f));
             return 0;
         case COMMAND_SET_CAR_DRIVING_STYLE:
         {

@@ -646,8 +646,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
         case COMMAND_SET_CAR_TEMP_ACTION:
             CollectParameters(3);
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-            pVehicle->AutoPilot.TempAction = ScriptParams[1];
-            pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + ScriptParams[2];
+            pVehicle->DriverlessControl.SetTempAction(ScriptParams[1], ScriptParams[2]);
             return 0;
         case COMMAND_IS_CHAR_ON_ANY_BIKE:
             CollectParameters(1);

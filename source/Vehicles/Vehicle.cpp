@@ -306,7 +306,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     GetOutOfCarTimer = 0;
     OverrideLights = NO_CAR_LIGHT_OVERRIDE;
     m_cHorn = 0;
-    m_NoHornCount = 0;
 
     m_GunsCycleIndex = 0;
     m_OrdnanceCycleIndex = 0;
@@ -346,10 +345,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
 
     pHandling = NULL;
     hFlagsLocal = 0;
-
-    AutoPilot.Mission = 0;
-    AutoPilot.TempAction = 0;
-    AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
 
     m_newRemapTxdIndex = -1;
     m_remapTxdIndex = -1;

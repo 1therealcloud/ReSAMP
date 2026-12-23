@@ -140,7 +140,7 @@ CTrain::CTrain(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     pLinkedToBackward = NULL;
 
     SetStatus(STATUS_TRAIN_MOVING);
-    AutoPilot.CruiseSpeed = 0;
+    CruiseSpeed = 0.0f;
 
     m_VehicleAudioEntity.Initialise(this);
 }
@@ -761,6 +761,8 @@ void CTrain::ProcessControl()
 
             if (GetStatus() == STATUS_PLAYER)
             {
+                // it stops once the player gets off
+                CruiseSpeed = 0.0f;
                 if (ABS(LinearSpeed) < 0.001f)
                 {
                     Brake = 0.0f;
@@ -779,7 +781,7 @@ void CTrain::ProcessControl()
             }
             else
             {
-                float DesiredSpeed = AutoPilot.CruiseSpeed;
+                float DesiredSpeed = CruiseSpeed;
                 // no station stops, the timer that held unmanned engines for the first 22 s of game
                 // time is gone with them
                 float SpeedDiff = (DesiredSpeed / 50.0f) - LinearSpeed;
@@ -1198,5 +1200,5 @@ void CTrain::SetTrainSpeed(CTrain* pTrain, float NewSpeed)
 
 void CTrain::SetTrainCruiseSpeed(CTrain* pTrain, float NewSpeed)
 {
-    pTrain->AutoPilot.CruiseSpeed = NewSpeed;
+    pTrain->CruiseSpeed = MAX(NewSpeed, 0.0f);
 }

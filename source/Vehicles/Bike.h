@@ -86,7 +86,6 @@ public:
 
     CBike(int, uint8);
     // the virtuals are in the original's vtable order; all but ProcessAI override CVehicle's, so their slots don't move
-    virtual void PlayCarHorn();
     virtual int GetNumContactWheels()
     {
         return nNoOfContactWheels;

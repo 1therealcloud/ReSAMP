@@ -226,10 +226,8 @@ CTaskComplexDieInCar::~CTaskComplexDieInCar() {}
 
 void CTaskComplexDieInCar::PreparePedVehicleForPedDeath(CVehicle* pVehicle) const
 {
-    pVehicle->AutoPilot.CruiseSpeed = 0;
-    pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_HANDBRAKESTRAIGHT;
-    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + DIE_IN_CAR_HANDBRAKE_TIME;
+    pVehicle->DriverlessControl.Mission = CDriverlessControl::MISSION_NONE;
+    pVehicle->DriverlessControl.SetTempAction(CDriverlessControl::TEMPACT_HANDBRAKESTRAIGHT, DIE_IN_CAR_HANDBRAKE_TIME);
 }
 
 CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* pPed)

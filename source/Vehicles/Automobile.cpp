@@ -2413,7 +2413,7 @@ void CAutomobile::ProcessControl()
 
     if (GetVehicleType() == VEHICLE_TYPE_PLANE || GetVehicleType() == VEHICLE_TYPE_HELI)
     {
-        if (AutoPilot.Mission == CAutoPilot::MISSION_PLANE_CRASH_AND_BURN || AutoPilot.Mission == CAutoPilot::MISSION_HELI_CRASH_AND_BURN ||
+        if (DriverlessControl.Mission == CDriverlessControl::MISSION_PLANE_CRASH_AND_BURN || DriverlessControl.Mission == CDriverlessControl::MISSION_HELI_CRASH_AND_BURN ||
             (GetStatus() == STATUS_PLAYER && m_nHealth < VEHICLE_HEALTH_ON_FIRE && m_statusWhenEngineBlown == 2 /* in the air */))
         {
             if (GetStatus() != STATUS_WRECKED)
@@ -3111,7 +3111,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
     {
         if (hFlagsLocal & HF_HYDRAULICS_GEOMETRY)
         {
-            if (AutoPilot.Mission != CAutoPilot::MISSION_NONE && pColModel->GetCollisionData() && pColModel->GetCollisionData()->m_nNoOfLines > 0)
+            if (DriverlessControl.Mission != CDriverlessControl::MISSION_NONE && pColModel->GetCollisionData() && pColModel->GetCollisionData()->m_nNoOfLines > 0)
             {
                 m_vecCOM.y = 0.5f * (pColModel->GetCollisionData()->m_pLineArray[0].m_vecStart.y + pColModel->GetCollisionData()->m_pLineArray[1].m_vecStart.y);
                 hFlagsLocal |= HF_NPC_NEUTRAL_HANDLING;
@@ -3234,7 +3234,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             break;
         }
         case STATUS_PHYSICS:
-            CAutoPilot::Process(this);
+            CDriverlessControl::Process(this);
 
             if (m_nVehicleFlags.bIsBeingCarJacked)
             {
@@ -5406,34 +5406,6 @@ void CAutomobile::SetupDamageAfterLoad()
 void CAutomobile::SetTaxiLight(bool State)
 {
     m_nAutomobileFlags.bTaxiLight = State;
-}
-
-void CAutomobile::PlayCarHorn()
-{
-    uint32 r;
-
-    if (IsAlarmActivated())
-    {
-        return;
-    }
-
-    if (m_cHorn != 0)
-    {
-        return;
-    }
-
-    if (m_NoHornCount > 0)
-    {
-        m_NoHornCount--;
-        return;
-    }
-
-    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;
-
-    r = m_NoHornCount & 7;
-
-    if (r < 4)
-        m_cHorn = 45;
 }
 
 void CAutomobile::ScanForCrimes()

@@ -99,6 +99,7 @@ public:
     };
     uint16 CurrentNode;     // 0x5a0
     float LinearSpeed;      // 0x5a4
+    float CruiseSpeed;      // what it keeps to without a player, SET_TRAIN_CRUISE_SPEED
     float PositionOnTrack;  // 0x5a8
     float OffsetFromLeader; // 0x5ac
     float Gas;              // 0x5b0

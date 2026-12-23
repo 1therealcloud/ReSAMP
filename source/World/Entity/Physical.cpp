@@ -3602,8 +3602,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                             if (pEntity->GetIsTypeVehicle())
                             {
                                 CVehicle* pVeh = (CVehicle*)pEntity;
-                                pVeh->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-                                pVeh->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds() + SWITCH_TO_PHYSICS_NOT_STUCK_TIME;
+                                pVeh->DriverlessControl.TempAction = CDriverlessControl::TEMPACT_NONE;
                                 pVeh->m_nNoOfStaticFrames = 0;
                             }
                         }

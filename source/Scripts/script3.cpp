@@ -666,7 +666,6 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
     float GroundZ;
     bool FoundGround;
     float WaterHeight = 0.0f;
-    float CarSpeed;
     float XComp, YComp;
     float Length;
     float fResult;
@@ -850,10 +849,8 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
             UpdateCompareFlag(LatestCmpFlagResult);
             return 0;
         case COMMAND_SET_BOAT_CRUISE_SPEED:
+            // a boat without a player doesn't sail
             CollectParameters(2);
-            pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-            CarSpeed = *(float*)&ScriptParams[1];
-            pVehicle->AutoPilot.CruiseSpeed = CarSpeed;
             return 0;
         case COMMAND_GET_RANDOM_CHAR_IN_ZONE:
         {

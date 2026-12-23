@@ -2,8 +2,8 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
-#include "../Control/autopilot.h"
 #include "../Core/Maths/Vector.h"
+#include "../Vehicles/DriverlessControl.h"
 #include "Task.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
@@ -67,7 +67,6 @@ private:
     bool m_bIsAborting;
     CPed* m_pDraggedPed;
     uint8 m_nDoorFlagsSet;
-    float m_fCruiseSpeed;
     int m_iEnterCarStartTime;
 
 public:
@@ -99,7 +98,6 @@ protected:
 private:
     int ComputeTargetDoorOppositeToFlag();
     void SetVehicleFlags(CPed* pPed);
-    void PrepareVehicleForPedEnter(CPed* pPed);
     void PreparePedForVehicleEnter(CPed* pPed);
     void CreateTaskUtilityLineUpPedWithCar(CPed* pPed);
 };

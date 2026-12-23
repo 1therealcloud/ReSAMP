@@ -1406,9 +1406,9 @@ void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     if (GetStatus() != STATUS_PLAYER)
     {
-        if (AutoPilot.Mission != CAutoPilot::MISSION_PLANE_CRASH_AND_BURN && GetModelIndex() != MODEL_RCBARON)
+        if (DriverlessControl.Mission != CDriverlessControl::MISSION_PLANE_CRASH_AND_BURN && GetModelIndex() != MODEL_RCBARON)
         {
-            AutoPilot.Mission = CAutoPilot::MISSION_PLANE_CRASH_AND_BURN;
+            DriverlessControl.Mission = CDriverlessControl::MISSION_PLANE_CRASH_AND_BURN;
             m_nHealth = 0.0f;
             return;
         }

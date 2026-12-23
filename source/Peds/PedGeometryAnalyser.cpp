@@ -6,7 +6,6 @@
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
-#include "Route.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector.h"
 #include "../Core/Maths/Vector2D.h"
@@ -25,6 +24,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
+#include "Route.h"
 
 #include <float.h>
 

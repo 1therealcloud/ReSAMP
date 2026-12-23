@@ -21,10 +21,6 @@
 
 #define VEHICLE_CREATE_LIFT 0.25f
 
-// the scripted boats' and cars' cruise speeds
-#define SCRIPT_BOAT_CRUISE_SPEED 20
-#define SCRIPT_CAR_CRUISE_SPEED 13
-
 // was CCarCtrl's: a new vehicle of the model's class
 CVehicle* CVehicle::GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy)
 {
@@ -92,16 +88,13 @@ CVehicle* CVehicle::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
         pNewBoat->SetStatus(STATUS_ABANDONED);
         pNewBoat->m_nVehicleFlags.bIsLocked = true;
         pNewBoat->m_nVehicleFlags.bEngineOn = false;
-        pNewBoat->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-        pNewBoat->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-        pNewBoat->AutoPilot.CruiseSpeed = SCRIPT_BOAT_CRUISE_SPEED;
 
         if (bAddToMissionCleanup)
         {
             pNewBoat->m_nFlags.bIsStaticWaitingForCollision = true;
         }
 
-        pNewBoat->AutoPilot.bWaitForValidNodes = true;
+        pNewBoat->DriverlessControl.bWaitForValidNodes = true;
 
         CWorld::Add(pNewBoat);
 
@@ -145,10 +138,6 @@ CVehicle* CVehicle::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
         pNewVehicle->SetStatus(STATUS_ABANDONED);
         pNewVehicle->m_nVehicleFlags.bIsLocked = true;
 
-        pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-        pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-        pNewVehicle->AutoPilot.CruiseSpeed = SCRIPT_CAR_CRUISE_SPEED;
-
         pNewVehicle->m_nVehicleFlags.bEngineOn = false;
         pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
 
@@ -161,7 +150,7 @@ CVehicle* CVehicle::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
 
         if (pNewVehicle->GetVehicleType() != VEHICLE_TYPE_HELI && pNewVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE && pNewVehicle->GetVehicleType() != VEHICLE_TYPE_TRAIN)
         {
-            pNewVehicle->AutoPilot.bWaitForValidNodes = true;
+            pNewVehicle->DriverlessControl.bWaitForValidNodes = true;
         }
 
         return pNewVehicle;
@@ -210,7 +199,7 @@ void CVehicle::SetCoordsOfScriptCar(float NewX, float NewY, float NewZ, bool bCl
 
         CWorld::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), this);
     }
-    AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+    DriverlessControl.TempAction = CDriverlessControl::TEMPACT_NONE;
 }
 
 // sa-mp's CVehicle ctor: COMMAND_CREATE_CAR and the script setup that follows it

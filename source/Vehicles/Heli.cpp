@@ -786,9 +786,10 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;
 
-    if (GetStatus() != STATUS_PLAYER && AutoPilot.Mission != CAutoPilot::MISSION_HELI_CRASH_AND_BURN && GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN)
+    if (GetStatus() != STATUS_PLAYER && DriverlessControl.Mission != CDriverlessControl::MISSION_HELI_CRASH_AND_BURN && GetModelIndex() != MODEL_RCRAIDER &&
+        GetModelIndex() != MODEL_RCGOBLIN)
     {
-        AutoPilot.Mission = CAutoPilot::MISSION_HELI_CRASH_AND_BURN;
+        DriverlessControl.Mission = CDriverlessControl::MISSION_HELI_CRASH_AND_BURN;
         m_nHealth = 0.0f;
         return;
     }

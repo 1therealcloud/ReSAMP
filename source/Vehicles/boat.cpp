@@ -346,7 +346,7 @@ void CBoat::ProcessControl()
             m_nBoatFlags.bLockedToXY = false;
             fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
-            CAutoPilot::Process(this);
+            CDriverlessControl::Process(this);
             break;
         case STATUS_ABANDONED:
         case STATUS_WRECKED:

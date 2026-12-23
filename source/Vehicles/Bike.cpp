@@ -249,9 +249,6 @@ CBike::CBike(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
 
     SetupSuspensionLines();
 
-    AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-    AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-    AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
     SetStatus(STATUS_SIMPLE);
 
     m_nNumPassengers = 0;
@@ -1778,7 +1775,7 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
             nProcContFlags += 2;
             break;
         case STATUS_PHYSICS:
-            CAutoPilot::Process(this);
+            CDriverlessControl::Process(this);
 
             nProcContFlags += 2;
             m_nBikeFlags.bWheelieForCamera = false;
@@ -2685,28 +2682,6 @@ void CBike::Fix()
 }
 
 void CBike::SetupDamageAfterLoad() {}
-
-void CBike::PlayCarHorn()
-{
-    uint32 r;
-
-    if (IsAlarmActivated())
-        return;
-    if (m_cHorn != 0)
-        return;
-    if (m_NoHornCount > 0)
-    {
-        m_NoHornCount--;
-        return;
-    }
-
-    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;
-
-    r = m_NoHornCount & 7;
-
-    if (r < 4)
-        m_cHorn = 45;
-}
 
 void CBike::PlaceOnRoadProperly()
 {

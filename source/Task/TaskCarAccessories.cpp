@@ -6,7 +6,6 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
-#include "../Peds/Route.h"
 #include "../Core/General.h"
 #include "../Core/Maths/matrix.h"
 #include "../Core/Timer.h"
@@ -20,6 +19,7 @@
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Route.h"
 #include "../Peds/pedplacement.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
@@ -1434,7 +1434,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
         m_pTargetVehicle->CarAlarmState = 15000;
     m_pTargetVehicle->SetEngineOn(true);
     pPed->SetPedState(PED_DRIVING);
-    // a script's ped drives by the car's autopilot
+    // with a script's ped the car just stands, CDriverlessControl
     m_pTargetVehicle->SetStatus(pPed->IsPlayer() ? STATUS_PLAYER : STATUS_PHYSICS);
     if (m_nDoorFlagsToClear)
         m_pTargetVehicle->ClearGettingInFlags(m_nDoorFlagsToClear);

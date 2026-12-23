@@ -243,7 +243,7 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
             nProcContFlags += 2;
             break;
         case STATUS_PHYSICS:
-            CAutoPilot::Process(this);
+            CDriverlessControl::Process(this);
             nProcContFlags += 2;
             m_nBikeFlags.bWheelieForCamera = false;
 

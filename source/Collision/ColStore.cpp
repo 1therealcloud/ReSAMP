@@ -1,5 +1,6 @@
 #include "ColStore.h"
 
+#include "../Core/General.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"

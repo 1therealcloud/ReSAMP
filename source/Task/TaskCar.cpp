@@ -6,8 +6,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
-#include "../Peds/Route.h"
-#include "../Control/autopilot.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -24,12 +22,14 @@
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Route.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/DriverlessControl.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/handlingMgr.h"
@@ -63,7 +63,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* pTargetVehicle, const bool 
                                            const bool bCarryOnAfterFallingOff) :
     CTaskComplex(), m_pTargetVehicle(pTargetVehicle), m_bAsDriver(bAsDriver), m_bQuitAfterOpeningDoor(bQuitAfterOpeningDoor), m_bQuitAfterDraggingPedOut(bQuitAfterDraggingPedOut),
     m_bCarryOnAfterFallingOff(bCarryOnAfterFallingOff), m_iTargetDoor(0), m_iTargetDoorOppositeToFlag(0), m_iTargetSeat(0), m_iDraggedPedDownTime(0), m_iMoveState(PEDMOVE_RUN),
-    m_pTaskUtilityLineUpPedWithCar(NULL), m_bIsAborting(false), m_pDraggedPed(NULL), m_nDoorFlagsSet(0), m_nCamMovementChoice(GETIN_ROT_SLOW), m_fCruiseSpeed(-1.0f)
+    m_pTaskUtilityLineUpPedWithCar(NULL), m_bIsAborting(false), m_pDraggedPed(NULL), m_nDoorFlagsSet(0), m_nCamMovementChoice(GETIN_ROT_SLOW)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
@@ -387,12 +387,6 @@ CTask* CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed* pPed)
                             CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(pPed, m_pTargetVehicle, m_iTargetDoor);
                     }
                 }
-
-                if (!pPed->m_nPedFlags.bInVehicle && m_pTargetVehicle && m_pTargetVehicle->pDriver && !m_bQuitAfterOpeningDoor)
-                {
-                    if (m_fCruiseSpeed >= 0.0f)
-                        m_pTargetVehicle->AutoPilot.CruiseSpeed = m_fCruiseSpeed;
-                }
             }
             break;
         case CTaskTypes::TASK_NONE:
@@ -475,7 +469,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     if (CCarEnterExit::IsCarDoorReady(*m_pTargetVehicle, m_iTargetDoor) || CCarEnterExit::CarHasPartiallyOpenDoor(*m_pTargetVehicle, m_iTargetDoor))
                     {
                         SetVehicleFlags(pPed);
-                        PrepareVehicleForPedEnter(pPed);
                         PreparePedForVehicleEnter(pPed);
                         CreateTaskUtilityLineUpPedWithCar(pPed);
                         if (m_pTargetVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE && !bSkipAlignAndGoOn)
@@ -504,7 +497,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                 if (CCarEnterExit::IsCarDoorReady(*m_pTargetVehicle, m_iTargetDoor) || CCarEnterExit::CarHasPartiallyOpenDoor(*m_pTargetVehicle, m_iTargetDoor))
                 {
                     SetVehicleFlags(pPed);
-                    PrepareVehicleForPedEnter(pPed);
                     PreparePedForVehicleEnter(pPed);
                     CreateTaskUtilityLineUpPedWithCar(pPed);
                     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
@@ -516,11 +508,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     pNextSubTask = NULL;
                 break;
             case CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE:
-                if (m_pTargetVehicle)
-                {
-                    if (m_fCruiseSpeed >= 0.0f)
-                        m_pTargetVehicle->AutoPilot.CruiseSpeed = m_fCruiseSpeed;
-                }
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
                 break;
             case CTaskTypes::TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT:
@@ -942,16 +929,6 @@ void CTaskComplexEnterCar::SetVehicleFlags(CPed* pPed)
             m_nDoorFlagsSet |= nOppositeDoorFlag;
         }
     }
-}
-
-void CTaskComplexEnterCar::PrepareVehicleForPedEnter(CPed* pPed)
-{
-    if (m_pTargetVehicle->AutoPilot.CruiseSpeed > 0)
-        m_fCruiseSpeed = m_pTargetVehicle->AutoPilot.CruiseSpeed;
-    if (CCarEnterExit::CarHasDoorToOpen(*m_pTargetVehicle, m_iTargetDoor) && !CCarEnterExit::CarHasOpenableDoor(*m_pTargetVehicle, m_iTargetDoor, *pPed))
-        m_pTargetVehicle->AutoPilot.CruiseSpeed = m_pTargetVehicle->AutoPilot.CruiseSpeed;
-    else
-        m_pTargetVehicle->AutoPilot.CruiseSpeed = 0;
 }
 
 void CTaskComplexEnterCar::PreparePedForVehicleEnter(CPed* pPed)

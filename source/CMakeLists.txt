@@ -99,7 +99,7 @@ add_executable(gta_sa WIN32
 	Collision/ColStore.cpp
 	Collision/ColTriangle.cpp
 	Collision/TempColModels.cpp
-	Control/autopilot.cpp
+	Vehicles/DriverlessControl.cpp
 	World/entryexits.cpp
 	Control/gamelogic.cpp
 	World/garages.cpp

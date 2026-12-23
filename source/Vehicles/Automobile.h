@@ -269,7 +269,6 @@ public:
     virtual void Fix();
     virtual void SetupDamageAfterLoad();
     virtual void DoBurstAndSoftGroundRatios();
-    virtual void PlayCarHorn();
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType);
     virtual bool GetTowHitchPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh);
     virtual bool GetTowBarPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh);
