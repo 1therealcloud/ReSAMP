@@ -11,7 +11,6 @@
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/MemoryMgr.h"
@@ -576,7 +575,7 @@ void CAutomobile::HydraulicControl()
         if (pDriver && pDriver->IsPlayer())
             pPlayerPed = (CPlayerPed*)pDriver;
 
-        if (CGameLogic::GameState != CGameLogic::GAMESTATE_PLAYING)
+        if (CWorld::Players[0].PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING)
             return;
     }
 
@@ -936,7 +935,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
     }
     else
     {
-        if (pDriver == NULL || !pDriver->IsPlayer() || CGameLogic::GameState != CGameLogic::GAMESTATE_PLAYING)
+        if (pDriver == NULL || !pDriver->IsPlayer() || CWorld::Players[0].PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING)
             return false;
 
         pPad = ((CPlayerPed*)pDriver)->GetPadFromPlayer();
@@ -5648,7 +5647,7 @@ void CAutomobile::ProcessAutoBusDoors()
 
 void CAutomobile::TankControl()
 {
-    if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_RHINO && CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING) // rhino
+    if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_RHINO && CWorld::Players[0].PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING) // rhino
     {
         if (pDriver && pDriver->IsPlayer())
         {

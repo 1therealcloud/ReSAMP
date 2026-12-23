@@ -1,7 +1,6 @@
 #include "AEAmbienceTrackManager.h"
 
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"

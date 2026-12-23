@@ -1,8 +1,6 @@
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AudioEngine.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
-#include "../Control/restart.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
@@ -402,10 +400,8 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
             }
             return 0;
         case COMMAND_SET_TRAIN_FORCED_TO_SLOW_DOWN:
+            // it was for the crossings to the cities not open yet
             CollectParameters(2);
-            pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-
-            ((CTrain*)pVehicle)->m_nTrainFlags.bIsForcedToSlowDown = (ScriptParams[1] != 0);
             return 0;
         case COMMAND_IS_VEHICLE_ON_ALL_WHEELS:
             CollectParameters(1);

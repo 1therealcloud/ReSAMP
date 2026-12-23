@@ -101,11 +101,10 @@ add_executable(gta_sa WIN32
 	Collision/TempColModels.cpp
 	Vehicles/DriverlessControl.cpp
 	World/entryexits.cpp
-	Control/gamelogic.cpp
+	Peds/Respawn.cpp
 	World/garages.cpp
 	World/pathfind.cpp
 	World/pickups.cpp
-	Control/restart.cpp
 	Scripts/script.cpp
 	Scripts/script2.cpp
 	Scripts/script3.cpp

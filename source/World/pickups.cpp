@@ -6,7 +6,6 @@
 #include "../Collision/ColLine.h"
 #include "../Collision/Collision.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"

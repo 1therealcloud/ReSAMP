@@ -1,6 +1,5 @@
 #include "WeaponEffects.h"
 
-#include "../Control/gamelogic.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"

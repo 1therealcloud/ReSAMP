@@ -2,7 +2,6 @@
 
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -336,14 +335,6 @@ float FindPlayerHeight()
 bool CPlayerInfo::IsRestartingAfterDeath()
 {
     return PlayerState == PLAYERSTATE_HASDIED;
-}
-
-void CPlayerInfo::KillPlayer()
-{
-    if (PlayerState != PLAYERSTATE_PLAYING)
-        return;
-
-    PlayerState = PLAYERSTATE_HASDIED;
 }
 
 // turns replays off while the player is safe

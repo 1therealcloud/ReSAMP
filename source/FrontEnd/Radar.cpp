@@ -1,6 +1,5 @@
 #include "Radar.h"
 
-#include "../Control/gamelogic.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"

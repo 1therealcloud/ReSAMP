@@ -1,6 +1,5 @@
 #include "trafficlights.h"
 
-#include "../Control/gamelogic.h"
 #include "pathfind.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/General.h"

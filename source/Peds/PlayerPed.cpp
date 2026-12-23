@@ -8,7 +8,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -215,7 +214,7 @@ CPad* CPlayerPed::GetPadFromPlayer()
 
 bool CPlayerPed::CanPlayerStartMission()
 {
-    if (CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING)
+    if (CWorld::Players[0].PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING)
     {
         if (IsPedInControl() || GetPedState() == PED_DRIVING)
         {

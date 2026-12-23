@@ -1,7 +1,6 @@
 #include "Coronas.h"
 
 #include "../Collision/ColPoint.h"
-#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/matrix.h"

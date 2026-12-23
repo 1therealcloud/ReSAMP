@@ -5,7 +5,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
@@ -108,7 +107,6 @@ CTrain::CTrain(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     m_nTrainFlags.bDoorsReady = true;
     m_nTrainFlags.bMissionTrain = false;
     m_nTrainFlags.bDerailed = false;
-    m_nTrainFlags.bIsForcedToSlowDown = true;
 
     m_nMaxPassengers = 5;
     DoorState = DOORS_CLOSED;
@@ -799,22 +797,7 @@ void CTrain::ProcessControl()
                 }
             }
 
-            if (m_nTrainFlags.bIsForcedToSlowDown)
-            {
-                CVector VecToBarrier;
-                if (CGameLogic::CalcDistanceToForbiddenTrainCrossing(GetPosition(), m_vecMoveSpeed, true, &VecToBarrier) < 230.0f)
-                {
-                    if (DotProduct(VecToBarrier, GetForward()) > 0.0f)
-                        Gas = CMaths::Min(0.0f, Gas);
-                    else
-                        Gas = CMaths::Max(0.0f, Gas);
-
-                    if (CGameLogic::CalcDistanceToForbiddenTrainCrossing(GetPosition(), m_vecMoveSpeed, false, &VecToBarrier) < 230.0f)
-                        Brake = 512.0f;
-                }
-            }
-
-            // Gas and Brake run 0-255 (512 for a forced stop at a crossing), scaled by 1/256
+            // Gas and Brake run 0-255, scaled by 1/256
             LinearSpeed += ((Gas * 0.00390625f) * CTimer::GetTimeStep()) * 0.002f / (NumWagons + 3);
             if (Brake != 0.0f)
             {

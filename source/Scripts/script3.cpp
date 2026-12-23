@@ -2,7 +2,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/SurfaceTable.h"
 #include "../Control/Stats.h"
-#include "../Control/restart.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Effects/Fire.h"

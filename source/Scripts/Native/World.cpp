@@ -1,7 +1,6 @@
 #include "World.h"
 
 #include "../../Control/Stats.h"
-#include "../../Control/restart.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Rect.h"
 #include "../../Core/Timer.h"
@@ -16,6 +15,7 @@
 #include "../../Peds/Clothes/Clothes.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
+#include "../../Peds/Respawn.h"
 #include "../../Peds/Wanted.h"
 #include "../../Peds/player.h"
 #include "../../Renderer/Camera.h"
@@ -425,7 +425,7 @@ void CScriptWorld::InitInitial()
     if (garageIndex >= 0)
         CGarages::DeActivateGarage(garageIndex);
 
-    CRestart::AddHospitalRestartPoint(CVector(2488.56f, -1666.86f, 12.8757f), 200.0f, 0);
+    CRespawn::SetPoint(CVector(2488.56f, -1666.86f, 12.8757f), 200.0f);
 
     CObject* pObj;
     for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_initialObjects); i++)

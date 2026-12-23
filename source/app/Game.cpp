@@ -9,8 +9,6 @@
 #include "../Collision/SurfaceTable.h"
 #include "../Collision/TempColModels.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
-#include "../Control/restart.h"
 #include "../Control/shopping.h"
 #include "../Core/CdStream.h"
 #include "../Core/FileMgr.h"
@@ -43,6 +41,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Respawn.h"
 #include "../Peds/player.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
@@ -277,7 +276,7 @@ void CGame::Process()
 
         CCullZones::Update();
 
-        CGameLogic::Update();
+        CRespawn::Update();
 
         CCoronas::DoSunAndMoon();
         CCoronas::Update();
@@ -571,8 +570,6 @@ bool CGame::Init1()
 
     CTxdStore::SetCurrentTxd(gameTxdSlot);
 
-    CGameLogic::InitAtStartOfGame();
-
     CQuadTreeNode::InitPool();
 
     if (!CPlantMgr::Initialise())
@@ -600,8 +597,6 @@ bool CGame::Init1()
     CMessages::Init();
 
     CMessages::ClearAllMessagesDisplayedByGame(false);
-
-    CRestart::Initialise();
 
     CWorld::Initialise();
 

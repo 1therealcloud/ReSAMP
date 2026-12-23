@@ -5,7 +5,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColSphere.h"
-#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Effects/Fire.h"

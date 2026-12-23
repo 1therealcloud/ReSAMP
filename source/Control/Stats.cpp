@@ -21,7 +21,6 @@
 #include "../World/World.h"
 #include "../app/Game.h"
 #include "../app/Pad.h"
-#include "gamelogic.h"
 
 #include <stdio.h>
 #include <string.h>

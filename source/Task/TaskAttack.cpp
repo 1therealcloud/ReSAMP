@@ -11,7 +11,6 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Control/Stats.h"
-#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"

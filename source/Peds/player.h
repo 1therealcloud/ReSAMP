@@ -134,7 +134,6 @@ public:
     CVector GetSpeed();
     CVector GetPos();
     bool IsRestartingAfterDeath();
-    void KillPlayer();
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
     void SetLastTargetVehicle(CVehicle* pTargetVehicle);
     CVehicle* GetLastTargetVehicle() const

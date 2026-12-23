@@ -1,5 +1,4 @@
 #include "../Audio/AudioEngine.h"
-#include "../Control/restart.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Messages.h"
@@ -9,6 +8,7 @@
 #include "../Peds/CivilianPed.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Respawn.h"
 #include "../Peds/Wanted.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/Shadows.h"
@@ -207,10 +207,9 @@ int8 CRunningScript::ProcessCommands300To399(int32 CurrCommand)
             NewY = *(float*)&ScriptParams[1];
             NewZ = *(float*)&ScriptParams[2];
             NewHeading = *(float*)&ScriptParams[3];
-            ActualIndex = ScriptParams[4];
             if (NewZ <= SCRIPT_FIND_GROUND_Z)
                 NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-            CRestart::AddHospitalRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
+            CRespawn::SetPoint(CVector(NewX, NewY, NewZ), NewHeading);
             return 0;
         case COMMAND_ADD_POLICE_RESTART:
         {

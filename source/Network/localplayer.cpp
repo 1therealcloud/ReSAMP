@@ -4,7 +4,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
-#include "../Control/restart.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../GUI/DXUT/guibase.h"
@@ -17,6 +16,7 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
+#include "../Peds/Respawn.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/Draw.h"
@@ -1233,7 +1233,7 @@ bool CLocalPlayer::Spawn()
     // sa-mp's CGame::RefreshRenderer: COMMAND_REQUEST_COLLISION at the spawn
     CColStore::RequestCollision(CVector(m_SpawnInfo.vecPos.x, m_SpawnInfo.vecPos.y, 0.0f), CGame::currArea);
     // sa-mp's CPed::SetSpawnInfo (opcode 016c): the engine's death restart puts the ped back here
-    CRestart::AddHospitalRestartPoint(m_SpawnInfo.vecPos, m_SpawnInfo.fRotation, 0);
+    CRespawn::SetPoint(m_SpawnInfo.vecPos, m_SpawnInfo.fRotation);
     if (pPed->IsCuffed())
         pPed->SetCuffed(false);
 

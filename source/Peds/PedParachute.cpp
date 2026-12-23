@@ -4,7 +4,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioEvents.h"
-#include "../Control/gamelogic.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"

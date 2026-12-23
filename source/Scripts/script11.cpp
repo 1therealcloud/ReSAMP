@@ -1,6 +1,5 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Control/gamelogic.h"
 #include "../Control/shopping.h"
 #include "../Core/KeyGen.h"
 #include "../Effects/Fire.h"

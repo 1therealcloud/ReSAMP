@@ -112,7 +112,6 @@ public:
         uint8 bMissionTrain : 1;
         uint8 bDirection : 1;
         uint8 bDerailed : 1;
-        uint8 bIsForcedToSlowDown : 1;
     };
     CTrainFlags m_nTrainFlags;    // 0x5b8
     uint8 TrainType;              // 0x5c0
