@@ -14,7 +14,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/player.h"
 #include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/Shadows.h"
+#include "../Renderer/World/Shadows.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"

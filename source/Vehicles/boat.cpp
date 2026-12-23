@@ -15,7 +15,7 @@
 #include "../Renderer/Effects/fxManager.h"
 #include "../Renderer/Effects/fxSystem.h"
 #include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/VisibilityPlugins.h"
+#include "../Renderer/World/VisibilityPlugins.h"
 #include "../Weapons/explosion.h"
 #include "../World/Camera.h"
 #include "../World/Objects/Object.h"

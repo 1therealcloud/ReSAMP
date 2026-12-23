@@ -16,7 +16,7 @@
 #include "../Peds/player.h"
 #include "../Renderer/Effects/fxSystem.h"
 #include "../Renderer/Effects/specialfx.h"
-#include "../Renderer/Shadows.h"
+#include "../Renderer/World/Shadows.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"

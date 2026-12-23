@@ -10,7 +10,7 @@
 #include "../Renderer/Effects/specialfx.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/Sprite.h"
-#include "../Renderer/clouds.h"
+#include "../Renderer/World/clouds.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../app/Game.h"
 #include "Camera.h"

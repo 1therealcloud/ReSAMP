@@ -40,7 +40,7 @@
 // Maths.h's DEGTORAD
 #include "../FrontEnd/Text.h"
 #include "../Renderer/Effects/specialfx.h"
-#include "../Renderer/Renderer.h"
+#include "../Renderer/World/Renderer.h"
 #include "../Task/TaskSecondary.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"

@@ -20,7 +20,7 @@
 #include "../Network/netgame.h"
 #include "../Network/remoteplayer.h"
 #include "../Renderer/Sprite.h"
-#include "../Renderer/VisibilityPlugins.h"
+#include "../Renderer/World/VisibilityPlugins.h"
 #include "../Renderer/mblur.h"
 #include "../Task/Task.h"
 #include "../Task/TaskAttack.h"

@@ -22,7 +22,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
-#include "../Renderer/Coronas.h"
+#include "../Renderer/World/Coronas.h"
 #include "../Renderer/mblur.h"
 #include "../Task/TaskBasic.h"
 #include "../Vehicles/Automobile.h"

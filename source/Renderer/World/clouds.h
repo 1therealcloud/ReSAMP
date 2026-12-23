@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../Core/Maths/Vector.h"
-#include "../Core/_types.h"
-#include "color.h"
+#include "../../Core/Maths/Vector.h"
+#include "../../Core/_types.h"
+#include "../color.h"
 
 // defined in clouds.cpp
 extern rw::Texture* gpMoonMask;

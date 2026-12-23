@@ -1,7 +1,7 @@
 #include "worldscan.h"
 
-#include "../Core/General.h"
-#include "../Core/Maths/Maths.h"
+#include "../../Core/General.h"
+#include "../../Core/Maths/Maths.h"
 
 #include <tracy/Tracy.hpp>
 

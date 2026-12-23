@@ -1,21 +1,21 @@
 #include "RealTimeShadow.h"
 
-#include "../Core/Maths/Maths.h"
-#include "../Core/Timer.h"
-#include "../Peds/Ped.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Peds/player.h"
-#include "../Task/TaskJumpFall.h"
-#include "../Vehicles/Vehicle.h"
-#include "../Weapons/Weapon.h"
-#include "../Weapons/WeaponInfo.h"
-#include "../World/Entity/Physical.h"
-#include "../World/TimeCycle.h"
-#include "../World/World.h"
-#include "Effects/fx.h"
-#include "RwStuff/handy.h"
+#include "../../Core/Maths/Maths.h"
+#include "../../Core/Timer.h"
+#include "../../Peds/Ped.h"
+#include "../../Peds/PedIntelligence.h"
+#include "../../Peds/player.h"
+#include "../../Task/TaskJumpFall.h"
+#include "../../Vehicles/Vehicle.h"
+#include "../../Weapons/Weapon.h"
+#include "../../Weapons/WeaponInfo.h"
+#include "../../World/Entity/Physical.h"
+#include "../../World/TimeCycle.h"
+#include "../../World/World.h"
+#include "../Effects/fx.h"
+#include "../RwStuff/handy.h"
+#include "../color.h"
 #include "Shadows.h"
-#include "color.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -434,13 +434,13 @@ rw::Texture* CShadowCamera::GetRwRenderTexture()
 
 #ifdef RW_VULKAN
 // built from librw's im2d.vert and shaders/vk/shadowblur.frag by shaders/gen.py
-#include "shaders/vk/spv/im2d_vert.spv.inc"
-#include "shaders/vk/spv/shadowblur_frag.spv.inc"
+#include "../shaders/vk/spv/im2d_vert.spv.inc"
+#include "../shaders/vk/spv/shadowblur_frag.spv.inc"
 namespace rwshadow = rw::vk;
 #else
 // built from shaders/gl/im2d.vert and shaders/gl/shadowblur.frag by shaders/gen.py
-#include "shaders/gl/inc/im2d_vert.inc"
-#include "shaders/gl/inc/shadowblur_frag.inc"
+#include "../shaders/gl/inc/im2d_vert.inc"
+#include "../shaders/gl/inc/shadowblur_frag.inc"
 namespace rwshadow = rw::gl3;
 #endif
 

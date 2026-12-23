@@ -5,8 +5,8 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Platform/platform.h"
 #include "../ModLoader/ModLoaderIni.h"
-#include "../Renderer/RealSkybox.h"
 #include "../Renderer/RwStuff/TexDb.h"
+#include "../Renderer/World/RealSkybox.h"
 
 #include <math.h>
 #include <stdio.h>

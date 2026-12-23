@@ -2,7 +2,7 @@
 
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/Effects/specialfx.h"
-#include "../Renderer/Shadows.h"
+#include "../Renderer/World/Shadows.h"
 #include "../Scripts/script.h"
 #include "../World/World.h"
 

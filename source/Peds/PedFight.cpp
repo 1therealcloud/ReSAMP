@@ -15,7 +15,7 @@
 #include "../Event/Events.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/VisibilityPlugins.h"
+#include "../Renderer/World/VisibilityPlugins.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"

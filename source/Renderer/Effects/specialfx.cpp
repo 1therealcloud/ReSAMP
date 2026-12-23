@@ -5,9 +5,9 @@
 #include "../../Core/Timer.h"
 #include "../../World/TimeCycle.h"
 #include "../../app/skeleton.h"
-#include "../PostEffects.h"
-#include "../Shadows.h"
 #include "../Sprite.h"
+#include "../World/PostEffects.h"
+#include "../World/Shadows.h"
 // ahead of Vehicle.h's handlingMgr.h
 #include "../../Audio/AudioEngine.h"
 #include "../../Audio/PC/GameAudioEvents.h"
@@ -29,7 +29,7 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
-#include "../VisibilityPlugins.h"
+#include "../World/VisibilityPlugins.h"
 #include "fx.h"
 
 #include <tracy/Tracy.hpp>
@@ -67,7 +67,7 @@ uint32 CMirrors::MirrorFlags;
 static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
 #include "../../app/Frame.h"
-#include "../StencilShadows.h"
+#include "../World/StencilShadows.h"
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
 

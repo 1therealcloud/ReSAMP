@@ -3,7 +3,7 @@
 #include "../ModelInfo/HierarchyIds.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/VisibilityPlugins.h"
+#include "../Renderer/World/VisibilityPlugins.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendHierarchy.h"

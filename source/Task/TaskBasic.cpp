@@ -22,7 +22,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Renderer/Shadows.h"
+#include "../Renderer/World/Shadows.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"

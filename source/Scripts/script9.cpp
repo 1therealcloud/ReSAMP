@@ -18,7 +18,7 @@
 #include "../Renderer/Effects/fx.h"
 #include "../Renderer/Effects/fxManager.h"
 #include "../Renderer/Effects/specialfx.h"
-#include "../Renderer/RtShadows.h"
+#include "../Renderer/World/RtShadows.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"

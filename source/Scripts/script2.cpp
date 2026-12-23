@@ -10,7 +10,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Respawn.h"
 #include "../Peds/Wanted.h"
-#include "../Renderer/Shadows.h"
+#include "../Renderer/World/Shadows.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Vehicles/Heli.h"

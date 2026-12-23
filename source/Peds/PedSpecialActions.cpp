@@ -18,7 +18,7 @@
 #include "../Renderer/Effects/fxManager.h"
 #include "../Renderer/Effects/fxSystem.h"
 #include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/VisibilityPlugins.h"
+#include "../Renderer/World/VisibilityPlugins.h"
 #include "../Renderer/mblur.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"

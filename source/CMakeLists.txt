@@ -149,7 +149,7 @@ add_executable(gta_sa WIN32
 	World/PtrList.cpp
 	World/QuadTree.cpp
 	World/References.cpp
-	Renderer/Renderer.cpp
+	Renderer/World/Renderer.cpp
 	World/Ropes.cpp
 	Peds/Stats.cpp
 	Collision/SurfaceTable.cpp
@@ -256,32 +256,32 @@ add_executable(gta_sa WIN32
 	Peds/IK/IKChain.cpp
 	World/2dEffect.cpp
 	World/birds.cpp
-	Renderer/clouds.cpp
-	Renderer/Coronas.cpp
+	Renderer/World/clouds.cpp
+	Renderer/World/Coronas.cpp
 	Renderer/CustomCarPlateMgr.cpp
 	Renderer/CustomRoadsignMgr.cpp
 	Renderer/Draw.cpp
 	World/fluff.cpp
 	Renderer/font.cpp
 	World/glass.cpp
-	Renderer/GpuScene.cpp
+	Renderer/World/GpuScene.cpp
 	Renderer/Im2dCache.cpp
 	Renderer/mblur.cpp
-	Renderer/occlusion.cpp
-	Renderer/PointLights.cpp
-	Renderer/PostEffects.cpp
-	Renderer/CloudLayer.cpp
-	Renderer/RealSkybox.cpp
-	Renderer/RealTimeShadow.cpp
-	Renderer/RtShadows.cpp
-	Renderer/Shadows.cpp
+	Renderer/World/occlusion.cpp
+	Renderer/World/PointLights.cpp
+	Renderer/World/PostEffects.cpp
+	Renderer/World/CloudLayer.cpp
+	Renderer/World/RealSkybox.cpp
+	Renderer/World/RealTimeShadow.cpp
+	Renderer/World/RtShadows.cpp
+	Renderer/World/Shadows.cpp
 	Renderer/Sprite.cpp
 	Renderer/sprite2d.cpp
-	Renderer/StencilShadows.cpp
+	Renderer/World/StencilShadows.cpp
 	World/Streaming.cpp
 	World/weather.cpp
 	World/windmodifiers.cpp
-	Renderer/worldscan.cpp
+	Renderer/World/worldscan.cpp
 	World/zonecull.cpp
 	World/StreamingUtil.cpp
 	Renderer/RwStuff/handy.cpp
@@ -293,7 +293,7 @@ add_executable(gta_sa WIN32
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
 	Renderer/RwStuff/TxdStore.cpp
-	Renderer/VisibilityPlugins.cpp
+	Renderer/World/VisibilityPlugins.cpp
 	Renderer/RwStuff/WindPlugin.cpp
 	Task/Task.cpp
 	Task/TaskAnims.cpp

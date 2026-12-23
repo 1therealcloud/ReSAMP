@@ -1,30 +1,30 @@
 #include "clouds.h"
 
-#include "../Core/General.h"
-#include "../Core/Maths/Maths.h"
-#include "../Core/Timer.h"
-#include "../GUI/ExtraSettings.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
-#include "../Vehicles/Vehicle.h"
-#include "../World/Camera.h"
-#include "../World/Clock.h"
-#include "../World/TimeCycle.h"
-#include "../World/weather.h"
-#include "../World/zonecull.h"
-#include "../app/Game.h"
+#include "../../Core/General.h"
+#include "../../Core/Maths/Maths.h"
+#include "../../Core/Timer.h"
+#include "../../GUI/ExtraSettings.h"
+#include "../../Peds/PlayerPed.h"
+#include "../../Peds/player.h"
+#include "../../Vehicles/Vehicle.h"
+#include "../../World/Camera.h"
+#include "../../World/Clock.h"
+#include "../../World/TimeCycle.h"
+#include "../../World/weather.h"
+#include "../../World/zonecull.h"
+#include "../../app/Game.h"
+#include "../Draw.h"
+#include "../Effects/fx.h"
+#include "../Effects/specialfx.h"
+#include "../RenderZone.h"
+#include "../RwStuff/TxdStore.h"
+#include "../RwStuff/setup.h"
+#include "../Sprite.h"
 #include "CloudLayer.h"
 #include "Coronas.h"
-#include "Draw.h"
-#include "Effects/fx.h"
-#include "Effects/specialfx.h"
 #include "PostEffects.h"
 #include "RealSkybox.h"
-#include "RenderZone.h"
 #include "RtShadows.h"
-#include "RwStuff/TxdStore.h"
-#include "RwStuff/setup.h"
-#include "Sprite.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -370,14 +370,14 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 // the sky gradient is dithered (as skygrad), the 8-bit gradients between close colours band
 #ifdef RW_VULKAN
 // built from shaders/vk/sky.frag and librw's im3d.vert by shaders/gen.py
-#include "shaders/vk/spv/im3d_vert.spv.inc"
-#include "shaders/vk/spv/sky_frag.spv.inc"
+#include "../shaders/vk/spv/im3d_vert.spv.inc"
+#include "../shaders/vk/spv/sky_frag.spv.inc"
 namespace rwsky = rw::vk;
 #else
 namespace rwsky = rw::gl3;
 // built from shaders/gl/im3d.vert and shaders/gl/sky.frag by shaders/gen.py
-#include "shaders/gl/inc/im3d_vert.inc"
-#include "shaders/gl/inc/sky_frag.inc"
+#include "../shaders/gl/inc/im3d_vert.inc"
+#include "../shaders/gl/inc/sky_frag.inc"
 #endif
 
 static rwsky::Shader* GetSkyShader()
@@ -413,12 +413,12 @@ static const float SKY_TWILIGHT_END = -0.2f;
 
 #ifdef RW_VULKAN
 // built from shaders/vk/skyatmo.vert and shaders/vk/skyatmo.frag by shaders/gen.py
-#include "shaders/vk/spv/skyatmo_frag.spv.inc"
-#include "shaders/vk/spv/skyatmo_vert.spv.inc"
+#include "../shaders/vk/spv/skyatmo_frag.spv.inc"
+#include "../shaders/vk/spv/skyatmo_vert.spv.inc"
 #else
 // built from shaders/gl/skyatmo.vert and shaders/gl/skyatmo.frag by shaders/gen.py
-#include "shaders/gl/inc/skyatmo_frag.inc"
-#include "shaders/gl/inc/skyatmo_vert.inc"
+#include "../shaders/gl/inc/skyatmo_frag.inc"
+#include "../shaders/gl/inc/skyatmo_vert.inc"
 #endif
 
 static float SkySmoothStep(float fEdge0, float fEdge1, float fValue)

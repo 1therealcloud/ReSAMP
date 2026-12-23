@@ -13,7 +13,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Stats.h"
-#include "../Renderer/Coronas.h"
+#include "../Renderer/World/Coronas.h"
 #include "../Task/TaskBasic.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
