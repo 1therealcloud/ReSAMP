@@ -10,6 +10,28 @@
 #include "../SoundBanks.h"
 #include "../Sounds.h"
 
+void CAEFrontendAudioEntity::Initialise()
+{
+    m_LastPickupEventFrame = 0;
+    m_LastPartMissionCompleteEventFrame = 0;
+    m_LastBulletPassEventFrame = 0;
+    m_BulletPassCount = 0;
+    m_BulletPassBank = SND_BANK_GENRL_BULLET_PASS_1;
+    m_nResprayStartTimeMs = 0;
+    m_nLastFrontendTimerCountTimeMs = 0;
+    m_bWakeupAmplifierEventTriggered = false;
+    m_pWakeupAmplifierSound = NULL;
+
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_MENU, SND_BANK_SLOT_FRONTEND_MENU);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_BULLET_PASS_1, SND_BANK_SLOT_BULLET_PASS);
+
+    m_nLoadingTrackIndex = CAEAudioUtility::GetRandomNumberInRange(0, 3);
+    // the loading screen music borrows the collision and weapon slots
+    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, m_nLoadingTrackIndex * 2, SND_BANK_SLOT_COLLISIONS);
+    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nLoadingTrackIndex + 1, SND_BANK_SLOT_WEAPON_GEN);
+}
+
 void CAEFrontendAudioEntity::Terminate()
 {
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, false);

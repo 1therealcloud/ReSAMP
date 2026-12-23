@@ -34,6 +34,11 @@
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundL;
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundR;
 
+void CAEWeatherAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER);
+}
+
 void CAEWeatherAudioEntity::StaticReset()
 {
     m_sfRainVolume = AE_VOLUME_SILENT;

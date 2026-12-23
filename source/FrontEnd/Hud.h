@@ -125,6 +125,8 @@ public:
     static void PrintHealthForPlayer(int32 player, int32 x, int32 y);
     static void DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha);
     static void Initialise();
+    // the fonts, with the hud's colours
+    static void InitialiseFont();
     static void Draw();
     static float DrawFadeState(DRAW_FADE_STATE flag, rw::bool32 change);
     static void DrawAfterFade();

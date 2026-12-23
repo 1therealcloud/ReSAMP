@@ -75,6 +75,12 @@ static float AUDIO_FLAP_SPEED_RANGE_ON_FOOT = 1.0f - MIN_AUDIO_FLAP_SPEED_ON_FOO
 static const float AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME = -20.0f;
 static const float AE_MAX_PED_SPEED = 0.7f;
 
+void CAEPedAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING);
+}
+
 void CAEPedAudioEntity::Initialise(CEntity* pPed)
 {
     m_pParentPed = (CPed*)pPed;

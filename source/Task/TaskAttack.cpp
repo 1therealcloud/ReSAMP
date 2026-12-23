@@ -10,10 +10,12 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
+#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
+#include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/HierarchyIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
@@ -49,6 +51,8 @@
 #include "TaskSecondary.h"
 
 #include <float.h>
+#include <stdio.h>
+#include <string.h>
 
 #define GUN_CONTROL_ABORT_COUNTDOWN_FRAMES 10
 #define GUN_CONTROL_URGENT_COUNTDOWN_FRAMES 2
@@ -102,6 +106,215 @@ static const uint32 GANG_DRIVEBY_LOS_CHECK_TIME = 2000;
 static const float STEALTH_KILL_RANGE_OFFSET = 1.0f;
 static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
+
+void CTaskSimpleFight::LoadMeleeData()
+{
+    for (int32 i = 0; i < MCOMBO_NUM - MCOMBO_UNARMED_1; i++)
+    {
+        m_aComboData[i].nAnimGroup = ANIM_MELEE_UNARMED_1;
+        m_aComboData[i].fGroupRange = 1.5f;
+        for (int32 j = 0; j < 5; j++)
+        {
+            m_aComboData[i].aFireTime[j] = 100.0f;
+            m_aComboData[i].aComboTime[j] = 100.0f;
+            m_aComboData[i].aRadius[j] = 1.0f;
+            m_aComboData[i].aHitLevel[j] = MHIT_LEVEL_NUM;
+            m_aComboData[i].aDamage[j] = 0;
+
+            m_aComboData[i].aHitSound[j] = 0;
+            m_aComboData[i].aAltHitSound[j] = 0;
+        }
+        m_aComboData[i].aGroundLoopStart = 0.0f;
+        m_aComboData[i].aBlockLoopStart = 100.0f;
+        m_aComboData[i].aBlockLoopEnd = 100.0f;
+        m_aComboData[i].nFlags = 0;
+    }
+
+    for (int32 i = 0; i < 7; i++)
+    {
+        m_aHitOffset[i] = CVector(0.0f, 0.75f, 0.0f);
+    }
+
+    uint8 lineNo = 0;
+
+    char aDataType[32], aTempName[32];
+    float fRange;
+    float fHitTime, fChainTime, fRadius;
+    int32 nDamage, nFlags;
+    int32 nHitSound, nAltHitSound;
+    float fGroundLoop;
+    CVector vecHitLevel;
+
+    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\melee.dat"), "rb");
+    char* pLine;
+
+    int32 nCurrentCombo = 0;
+    int32 nCurrentLine = 0;
+    int32 nCurrentAttack = 0;
+    bool bReadingCombo = false;
+    bool bReadingLevels = false;
+
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        if (!strncmp(pLine, "END_MELEE_DATA", 14))
+            break;
+
+        if (bReadingCombo || bReadingLevels)
+        {
+            if (!strncmp(pLine, "END_COMBO", 9))
+            {
+                if (bReadingCombo)
+                    nCurrentCombo++;
+                nCurrentLine = 0;
+                bReadingCombo = false;
+                bReadingLevels = false;
+            }
+            else if (bReadingLevels)
+            {
+                sscanf(pLine, "%31s %f %f %f", aDataType, &vecHitLevel.x, &vecHitLevel.y, &vecHitLevel.z);
+                m_aHitOffset[nCurrentLine] = vecHitLevel;
+                nCurrentLine++;
+            }
+            else
+            {
+                nCurrentLine++;
+                switch (nCurrentLine)
+                {
+                    case 1:
+                        sscanf(pLine, "%31s %31s", aDataType, aTempName);
+                        for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
+                        {
+                            if (!strcmp(aTempName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+                            {
+                                m_aComboData[nCurrentCombo].nAnimGroup = (AssocGroupId)i;
+                                break;
+                            }
+                        }
+                        break;
+                    case 2:
+                        sscanf(pLine, "%31s %f", aDataType, &fRange);
+                        m_aComboData[nCurrentCombo].fGroupRange = fRange;
+                        break;
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                        fGroundLoop = 0.0f;
+                        sscanf(pLine, "%31s %f %f %f %31s %d %d %d %f", aDataType, &fHitTime, &fChainTime, &fRadius, aTempName, &nDamage, &nHitSound, &nAltHitSound, &fGroundLoop);
+                        switch (nCurrentLine)
+                        {
+                            case 3:
+                                nCurrentAttack = 0;
+                                break;
+                            case 4:
+                                nCurrentAttack = 1;
+                                break;
+                            case 5:
+                                nCurrentAttack = 2;
+                                break;
+                            case 6:
+                                nCurrentAttack = 3;
+                                break;
+                            case 7:
+                                nCurrentAttack = 4;
+                                break;
+                        }
+
+                        m_aComboData[nCurrentCombo].aFireTime[nCurrentAttack] = fHitTime * (1.0f / 30.0f);
+                        m_aComboData[nCurrentCombo].aComboTime[nCurrentAttack] = fChainTime * (1.0f / 30.0f);
+                        m_aComboData[nCurrentCombo].aRadius[nCurrentAttack] = fRadius;
+                        m_aComboData[nCurrentCombo].aHitLevel[nCurrentAttack] = GetHitLevel(aTempName);
+                        m_aComboData[nCurrentCombo].aDamage[nCurrentAttack] = nDamage;
+                        m_aComboData[nCurrentCombo].aHitSound[nCurrentAttack] = GetHitSound(nHitSound);
+                        m_aComboData[nCurrentCombo].aAltHitSound[nCurrentAttack] = GetHitSound(nAltHitSound);
+
+                        if (fGroundLoop > 0.0f)
+                        {
+                            m_aComboData[nCurrentCombo].aGroundLoopStart = fGroundLoop * (1.0f / 30.0f);
+                        }
+                        break;
+                    case 8:
+                        sscanf(pLine, "%31s %f %f", aDataType, &fHitTime, &fChainTime);
+                        m_aComboData[nCurrentCombo].aBlockLoopStart = fHitTime * (1.0f / 30.0f);
+                        m_aComboData[nCurrentCombo].aBlockLoopEnd = fChainTime * (1.0f / 30.0f);
+                        break;
+                    case 9:
+                        sscanf(pLine, "%31s %x", aDataType, &nFlags);
+                        m_aComboData[nCurrentCombo].nFlags = nFlags;
+                        break;
+                }
+            }
+        }
+        else
+        {
+            if (!strncmp(pLine, "START_COMBO", 11))
+                bReadingCombo = true;
+            else if (!strncmp(pLine, "START_LEVELS", 12))
+                bReadingLevels = true;
+        }
+
+        lineNo++;
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+uint8 CTaskSimpleFight::GetHitLevel(const char* pString)
+{
+    if (pString[0] == 'H')
+        return MHIT_LEVEL_HIGH;
+    else if (pString[0] == 'L')
+        return MHIT_LEVEL_LOW;
+    else if (pString[0] == 'G')
+        return MHIT_LEVEL_GROUND;
+    else if (pString[0] == 'B')
+        return MHIT_LEVEL_BEHIND;
+    // the original's HL, LL and GL never matched (multi-character constants), so no move has the long levels: kept,
+    // they'd give those moves more reach than other sa-mp clients
+
+    return MHIT_LEVEL_NUM;
+}
+
+int16 CTaskSimpleFight::GetHitSound(const int32 nHitSound)
+{
+    tAudioEvent AudioEvent;
+    switch (nHitSound)
+    {
+        case 1:
+            AudioEvent = AUDIO_EVENT_PED_HIT_HIGH;
+            break;
+        case 2:
+            AudioEvent = AUDIO_EVENT_PED_HIT_LOW;
+            break;
+        case 3:
+            AudioEvent = AUDIO_EVENT_PED_HIT_GROUND;
+            break;
+        case 4:
+            AudioEvent = AUDIO_EVENT_PED_HIT_GROUND_KICK;
+            break;
+        case 5:
+            AudioEvent = AUDIO_EVENT_PED_HIT_HIGH_UNARMED;
+            break;
+        case 6:
+            AudioEvent = AUDIO_EVENT_PED_HIT_LOW_UNARMED;
+            break;
+        case 7:
+            AudioEvent = AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH;
+            break;
+        case 8:
+            AudioEvent = AUDIO_EVENT_PED_HIT_MARTIAL_KICK;
+            break;
+        default:
+            AudioEvent = AUDIO_EVENT_PED_HIT_LOW;
+            break;
+    }
+
+    return AudioEvent;
+}
 
 CTaskSimpleFight::CTaskSimpleFight(CEntity* pTargetEntity, int nCommand, uint32 nIdlePeriod) :
     CTaskSimple(), m_bIsFinished(false), m_bIsInControl(true), m_bAnimsReferenced(false), m_nRequiredAnimGroup(ANIM_MELEE_UNARMED_1), m_nComboSet(-1), m_nCurrentMove(-1),

@@ -14,6 +14,11 @@
 
 float gfExplosionFrequencyVariations[3] = {1.12f, 1.0f, 0.88f};
 
+void CAEExplosionAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
+}
+
 void CAEExplosionAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB)
 {
     int8 ExplosionFrequencyIndex;

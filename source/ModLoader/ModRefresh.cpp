@@ -445,7 +445,7 @@ void CModLoader::Refresh(bool bConfig)
     if (bFonts)
     {
         CFont::Shutdown();
-        CFont::Initialise();
+        CHud::InitialiseFont();
         Log("Reloaded the fonts");
     }
     if (bFrontend)

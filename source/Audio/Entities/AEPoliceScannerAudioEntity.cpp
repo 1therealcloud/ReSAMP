@@ -74,6 +74,15 @@ CAESound* CAEPoliceScannerAudioEntity::s_pSound;
 bool CAEPoliceScannerAudioEntity::s_bStoppingScanner;
 float CAEPoliceScannerAudioEntity::s_fVolumeOffset;
 
+void CAEPoliceScannerAudioEntity::StaticInitialise()
+{
+    s_NextNewScannerDialogueTime = 0;
+    s_nScannerPlaybackState = 0;
+    s_pPSControlling = NULL;
+    s_pCurrentSlots = NULL;
+    s_fVolumeOffset = 0.0f;
+}
+
 CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity()
 {
     if (s_pPSControlling == this)

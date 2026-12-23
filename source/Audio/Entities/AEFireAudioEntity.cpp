@@ -16,6 +16,11 @@ float gfFireFrequencyVariations[5] = {1.16f, 1.08f, 1.0f, 0.92f, 0.84f};
 
 int8 CAEFireAudioEntity::m_snLastFireFrequencyIndex;
 
+void CAEFireAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
+}
+
 void CAEFireAudioEntity::Initialise(FxSystem_c* pParent)
 {
     m_pParentEffectSystem = pParent;

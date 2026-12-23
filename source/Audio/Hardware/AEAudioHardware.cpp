@@ -18,6 +18,29 @@
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
 
+int16 CAEAudioHardware::AllocateChannels(uint16 NumChannels)
+{
+    int ChannelsAllocated;
+
+    // an early return when there aren't enough channels
+    if (NumChannels > m_nAvailableChannels || NumChannels < 1)
+        return -1;
+
+    for (int Channel = 0; Channel < 64;)
+    {
+        ChannelsAllocated = m_ClientChannelAllocationList[Channel];
+        if (ChannelsAllocated <= 0)
+        {
+            m_ClientChannelAllocationList[Channel] = NumChannels;
+            m_nAvailableChannels -= NumChannels;
+            return Channel;
+        }
+        Channel += ChannelsAllocated;
+    }
+
+    return -1;
+}
+
 CAEAudioHardware::CAEAudioHardware()
 {
     for (int i = 0; i < 64; i++)

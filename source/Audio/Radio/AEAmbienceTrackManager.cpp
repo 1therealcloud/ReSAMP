@@ -28,6 +28,18 @@ enum eAmbienceStreams
 
 CAEAmbienceTrackManager AEAmbienceTrackManager;
 
+bool CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
+{
+    m_nHardwareClientHandle = HardwareClientHandle;
+    m_nAmbienceStatus = AMBIENCE_STOPPED;
+    m_fAmbienceVolume = AE_VOLUME_SILENT;
+    m_fAmbienceFrequencyScalingFactor = 1.0f;
+    m_RequestedSettings.TrackFlags = 3; // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
+    m_RequestedSettings.TrackID = -1;
+    m_RequestedSettings.PlayingTrackID = -1;
+    return true;
+}
+
 void CAEAmbienceTrackManager::Service(int TrackPlayTime)
 {
     ZoneScopedN("CAEAmbienceTrackManager::Service");

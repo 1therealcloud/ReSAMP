@@ -2,6 +2,7 @@
 
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Rect.h"
+#include "Draw.h"
 #include "RenderZone.h"
 #include "RwStuff/TxdStore.h"
 #include "ScreenScale.h"
@@ -47,6 +48,52 @@ void AsciiToGxtChar(const char* aStr, char* pOutput)
     while (*aStr)
         *pOutput++ = *aStr++;
     *pOutput = 0;
+}
+
+void CFont::Initialise(const char* pValuesPath, const CFontTokenColours& Colours, void (*pInsertControlKeys)(char* pString))
+{
+    TokenColours = Colours;
+    InsertControlKeys = pInsertControlKeys;
+
+    int32 fontTxdId = CTxdStore::AddTxdSlot("fonts");
+    CTxdStore::LoadTxd(fontTxdId, "MODELS\\FONTS.TXD");
+    CTxdStore::AddRef(fontTxdId);
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(fontTxdId);
+
+    Sprite[0].SetTexture("font2", "font2m");
+    Sprite[1].SetTexture("font1", "font1m");
+
+    LoadFontValues(pValuesPath);
+
+    SetScale(1.0f, 1.0f);
+    SetSlantRefPoint(CDraw::GetScreenWidth(), 0.0f);
+    SetSlant(0.0f);
+    SetColor(CRGBA(255, 255, 255, 0));
+    SetOrientation(FO_LEFT);
+    SetJustify(false);
+    SetWrapx(CDraw::GetScreenWidth());
+    SetCentreSize(CDraw::GetScreenWidth());
+    SetBackground(false, false);
+    SetBackgroundColor(CRGBA(128, 128, 128, 128));
+    SetProportional(true);
+    SetFontStyle(FO_FONT_STYLE_BANK);
+    SetRightJustifyWrap(0.0f);
+    SetAlphaFade(255.0f);
+    SetDropShadowPosition(0);
+
+    CTxdStore::PopCurrentTxd();
+
+    fontTxdId = CTxdStore::AddTxdSlot("ps2btns");
+    CTxdStore::LoadTxd(fontTxdId, "MODELS\\PCBTNS.TXD");
+    CTxdStore::AddRef(fontTxdId);
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(fontTxdId);
+    PS2Sprite[1].SetTexture("up", "upA");
+    PS2Sprite[2].SetTexture("down", "downA");
+    PS2Sprite[3].SetTexture("left", "leftA");
+    PS2Sprite[4].SetTexture("right", "rightA");
+    CTxdStore::PopCurrentTxd();
 }
 
 float CFont::GetRenderedCharacterWidth(uint8 Character)

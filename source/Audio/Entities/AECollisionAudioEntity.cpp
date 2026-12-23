@@ -236,6 +236,27 @@ int gCollisionLookup[195][4] = {
 };
 // clang-format on
 
+void CAECollisionAudioEntity::Initialise()
+{
+    int i;
+
+    m_nActiveCollisionSounds = 0;
+    for (i = 0; i < 300; i++)
+    {
+        m_CollisionSoundList[i].pEntityA = NULL;
+        m_CollisionSoundList[i].pEntityB = NULL;
+        m_CollisionSoundList[i].SurfaceA = AE_SURFACE_TYPE_LAST;
+        m_CollisionSoundList[i].SurfaceB = AE_SURFACE_TYPE_LAST;
+        m_CollisionSoundList[i].pSound = NULL;
+        m_CollisionSoundList[i].SoundStatus = COLLISION_SOUND_INACTIVE;
+        m_CollisionSoundList[i].LoopStopTimeMs = 0;
+    }
+
+    for (i = 0; i < AE_SURFACE_TYPE_LAST; i++)
+        m_CollisionSoundIDHistory[i] = -1;
+    m_nLastBulletHitSoundID = -1;
+}
+
 void CAECollisionAudioEntity::InitialisePostLoading()
 {
     AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS);

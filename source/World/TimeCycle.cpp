@@ -11,10 +11,13 @@
 #include "weather.h"
 #include "zonecull.h"
 // for handling.cfg's units
+#include "../Core/FileMgr.h"
+#include "../ModLoader/DataMerge.h"
 #include "../Vehicles/handlingMgr.h"
 
 #include <tracy/Tracy.hpp>
 
+#include <stdio.h>
 #include <string.h>
 
 float gfLaRiotsLightMult = 1.0f;
@@ -273,6 +276,139 @@ void CColourSet::Interpolate(CColourSet* pSet1, CColourSet* pSet2, float Mult1, 
     m_fWaterGreen = InterpColorFloat(pSet1->m_fWaterGreen, Mult1, pSet2->m_fWaterGreen, Mult2);
     m_fWaterBlue = InterpColorFloat(pSet1->m_fWaterBlue, Mult1, pSet2->m_fWaterBlue, Mult2);
     m_fWaterAlpha = InterpColorFloat(pSet1->m_fWaterAlpha, Mult1, pSet2->m_fWaterAlpha, Mult2);
+}
+
+// the values on a timecyc.dat line
+#define TIMECYC_LINE_VALUES 52
+
+// no colorcycle.dat part; the sun's direction is worked out from two angles
+void CTimeCycle::Initialise(bool bPalFile)
+{
+    int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG, nSkyBotB;
+    int32 nDirR, nDirG, nDirB, nSunCoreR, nSunCoreG, nSunCoreB, nSunCoronaR, nSunCoronaG, nSunCoronaB;
+    float fSunSize, fSpriteSize, fSpriteBrightness, fFarClip, fFogStart, fLightsOnGroundBrightness;
+    int32 nShadowStrength, nLightShadowStrength, nPoleShadowStrength, nCloudR, nCloudG, nCloudB;
+    int32 nFluffBotR, nFluffBotG, nFluffBotB, nHighLightMinIntensity, nWaterFogAlpha;
+    float fWaterRed, fWaterGreen, fWaterBlue, fWaterAlpha;
+    float fPostFx1Red, fPostFx1Green, fPostFx1Blue, fPostFx1Alpha;
+    float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
+    float fCloudAlpha;
+    float fDirLightMult;
+    int32 nLastAmbR = 0, nLastAmbG = 0, nLastAmbB = 0;
+    FILE* fid;
+    int16 i;
+    int16 Weathers;
+    char* pLine;
+
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\TIMECYC.DAT"), "rb");
+
+    for (i = 0; i < NUM_TIMECYCLE_WEATHERS; i++)
+    {
+        for (Weathers = 0; Weathers < NUM_TIMECYCLE_HOURS; Weathers++)
+        {
+            for (pLine = CFileMgr::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0'); pLine = CFileMgr::LoadLine(fid))
+                ;
+
+            // silentpatch: the pc file has no directional multiplier
+            fDirLightMult = 1.0f;
+
+            int32 nParsed =
+                sscanf(pLine,
+                       "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
+                       "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
+                       &nAmbR, &nAmbG, &nAmbB, &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR, &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB,
+                       &nSunCoreR, &nSunCoreG, &nSunCoreB, &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness, &nShadowStrength,
+                       &nLightShadowStrength, &nPoleShadowStrength, &fFarClip, &fFogStart, &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG,
+                       &nFluffBotB, &fWaterRed, &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green, &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red,
+                       &fPostFx2Green, &fPostFx2Blue, &fCloudAlpha, &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+
+            // silentpatch: the pc file's rainy countryside line misses its first two values and has the third corrupted, it's read past them with
+            // the ambient of the last good line
+            if (nParsed <= TIMECYC_LINE_VALUES - 3)
+            {
+                sscanf(pLine,
+                       "%*d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
+                       "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
+                       &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR, &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB, &nSunCoreR, &nSunCoreG,
+                       &nSunCoreB, &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness, &nShadowStrength, &nLightShadowStrength,
+                       &nPoleShadowStrength, &fFarClip, &fFogStart, &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG, &nFluffBotB, &fWaterRed,
+                       &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green, &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red, &fPostFx2Green,
+                       &fPostFx2Blue, &fCloudAlpha, &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+                nAmbR = nLastAmbR;
+                nAmbG = nLastAmbG;
+                nAmbB = nLastAmbB;
+            }
+            else
+            {
+                nLastAmbR = nAmbR;
+                nLastAmbG = nAmbG;
+                nLastAmbB = nAmbB;
+            }
+
+            m_nAmbientRed[Weathers][i] = nAmbR;
+            m_nAmbientGreen[Weathers][i] = nAmbG;
+            m_nAmbientBlue[Weathers][i] = nAmbB;
+            m_nAmbientRed_Obj[Weathers][i] = nAmbR_Obj;
+            m_nAmbientGreen_Obj[Weathers][i] = nAmbG_Obj;
+            m_nAmbientBlue_Obj[Weathers][i] = nAmbB_Obj;
+            m_nSkyTopRed[Weathers][i] = nSkyTopR;
+            m_nSkyTopGreen[Weathers][i] = nSkyTopG;
+            m_nSkyTopBlue[Weathers][i] = nSkyTopB;
+            m_nSkyBottomRed[Weathers][i] = nSkyBotR;
+            m_nSkyBottomGreen[Weathers][i] = nSkyBotG;
+            m_nSkyBottomBlue[Weathers][i] = nSkyBotB;
+            m_nSunCoreRed[Weathers][i] = nSunCoreR;
+            m_nSunCoreGreen[Weathers][i] = nSunCoreG;
+            m_nSunCoreBlue[Weathers][i] = nSunCoreB;
+            m_nSunCoronaRed[Weathers][i] = nSunCoronaR;
+            m_nSunCoronaGreen[Weathers][i] = nSunCoronaG;
+            m_nSunCoronaBlue[Weathers][i] = nSunCoronaB;
+            m_fSunSize[Weathers][i] = fSunSize * 10.0f + 0.5f;
+            m_fSpriteSize[Weathers][i] = fSpriteSize * 10.0f + 0.5f;
+            m_fSpriteBrightness[Weathers][i] = fSpriteBrightness * 10.0f + 0.5f;
+            m_nShadowStrength[Weathers][i] = nShadowStrength;
+            m_nLightShadowStrength[Weathers][i] = nLightShadowStrength;
+            m_nPoleShadowStrength[Weathers][i] = nPoleShadowStrength;
+            m_fFarClip[Weathers][i] = fFarClip;
+            m_fFogStart[Weathers][i] = fFogStart;
+            m_fLightsOnGroundBrightness[Weathers][i] = fLightsOnGroundBrightness * 10.0f + 0.5f;
+            m_nLowCloudsRed[Weathers][i] = nCloudR;
+            m_nLowCloudsGreen[Weathers][i] = nCloudG;
+            m_nLowCloudsBlue[Weathers][i] = nCloudB;
+            m_nFluffyCloudsBottomRed[Weathers][i] = nFluffBotR;
+            m_nFluffyCloudsBottomGreen[Weathers][i] = nFluffBotG;
+            m_nFluffyCloudsBottomBlue[Weathers][i] = nFluffBotB;
+            m_fWaterRed[Weathers][i] = fWaterRed;
+            m_fWaterGreen[Weathers][i] = fWaterGreen;
+            m_fWaterBlue[Weathers][i] = fWaterBlue;
+            m_fWaterAlpha[Weathers][i] = fWaterAlpha;
+            m_fPostFx1Red[Weathers][i] = fPostFx1Red;
+            m_fPostFx1Green[Weathers][i] = fPostFx1Green;
+            m_fPostFx1Blue[Weathers][i] = fPostFx1Blue;
+            m_fPostFx2Red[Weathers][i] = fPostFx2Red;
+            m_fPostFx2Green[Weathers][i] = fPostFx2Green;
+            m_fPostFx2Blue[Weathers][i] = fPostFx2Blue;
+            m_fPostFx1Alpha[Weathers][i] = fPostFx1Alpha * 2.0f;
+            m_fPostFx2Alpha[Weathers][i] = fPostFx2Alpha * 2.0f;
+            m_fCloudAlpha[Weathers][i] = fCloudAlpha;
+            m_nHighLightMinIntensity[Weathers][i] = nHighLightMinIntensity;
+            m_nWaterFogAlpha[Weathers][i] = nWaterFogAlpha;
+            // silentpatch: scaled before it's stored, the byte truncated it to 0 or 1 first
+            m_nDirectionalMult[Weathers][i] = fDirLightMult * 100.0f;
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+
+    // -3 * PI / 4 rounded to float
+    m_vecDirnLightToSun.x = cos(-2.3561945f) * cos(PI / 4.0f);
+    m_vecDirnLightToSun.y = sin(-2.3561945f) * cos(PI / 4.0f);
+    m_vecDirnLightToSun.z = sin(PI / 4.0f);
+    m_vecDirnLightToSun.Normalise();
+
+    m_FogReduction = 0;
+
+    m_bExtraColourOn = false;
 }
 
 void CTimeCycle::StartExtraColour(int32 ExtraColour, bool bFade)

@@ -68,6 +68,19 @@ static bool GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent* pScriptSlotAudi
     return true;
 }
 
+void CAEScriptAudioEntity::Initialise()
+{
+    for (int i = 0; i < 4; i++)
+    {
+        m_MissionSlotSettings[i].AudioEvent = -1;
+        m_MissionSlotSettings[i].BankID = -1;
+        m_MissionSlotSettings[i].SoundID = -1;
+        m_MissionSlotSettings[i].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
+        m_MissionSlotSettings[i].pAttachedPhysical = NULL;
+        m_MissionSlotSettings[i].pSound = NULL;
+    }
+}
+
 uint8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(uint8 Slot)
 {
     uint8 LoadingStatus = 1;

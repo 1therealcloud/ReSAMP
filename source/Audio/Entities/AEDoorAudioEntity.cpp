@@ -12,6 +12,11 @@
 // for MIN_HORIZONTAL_ACCEL
 #include "../../World/Camera.h"
 
+void CAEDoorAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS);
+}
+
 void CAEDoorAudioEntity::Reset()
 {
     m_nLastGarageDoorEventTimeMs = 0;

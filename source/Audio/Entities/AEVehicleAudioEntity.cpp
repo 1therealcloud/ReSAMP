@@ -662,6 +662,27 @@ bool CAEVehicleAudioEntity::s_HelicoptorsDisabled;
 CPlayerPed* CAEVehicleAudioEntity::s_pPlayerDriver;
 CVehicle* CAEVehicleAudioEntity::s_pPlayerAttachedForRadio;
 
+void CAEVehicleAudioEntity::StaticInitialise()
+{
+    int16 i;
+
+    for (i = 0; i < 10; i++)
+    {
+        s_DummyEngineSlots[i].BankId = -1;
+        s_DummyEngineSlots[i].NumberOfUsers = 0;
+    }
+
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_HORN, SND_BANK_SLOT_HORN_AND_SIREN);
+
+    s_pVehicleAudioSettingsForRadio = NULL;
+    s_pPlayerAttachedForRadio = NULL;
+    s_pPlayerDriver = NULL;
+    s_NextDummyEngineSlot = 0;
+    s_HelicoptorsDisabled = false;
+}
+
 CAEVehicleAudioEntity::CAEVehicleAudioEntity()
 {
     m_bInitialised = FALSE;

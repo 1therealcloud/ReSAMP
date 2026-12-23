@@ -7,6 +7,7 @@
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"
 #include "../GUI/gui.h"
+#include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -102,6 +103,43 @@ float BigMessageAlpha[NUM_BIG_MESSAGE_ROWS];
 int16 OddJob2Timer;
 float OddJob2XOffset;
 float OddJob2OffTimer;
+
+// the hud's sprites and their masks
+static sFilename WeaponFilenames[] = {
+    {"fist", "fistm"}, {"siteM16", "siteM16m"}, {"siterocket", "siterocketm"}, {"radardisc", "radardiscA"}, {"radarRingPlane", "radarRingPlaneA"}, {"SkipIcon", "SkipIconA"},
+};
+
+void CHud::InitialiseFont()
+{
+    CFontTokenColours Colours;
+    Colours.Red = HudColour.GetRGBA(HUD_COLOUR_RED);
+    Colours.Green = HudColour.GetRGBA(HUD_COLOUR_GREEN);
+    Colours.Blue = HudColour.GetRGBA(HUD_COLOUR_DARKBLUE);
+    Colours.White = HudColour.GetRGBA(HUD_COLOUR_WHITE);
+    Colours.Yellow = HudColour.GetRGBA(HUD_COLOUR_LIGHTYELLOW);
+    Colours.Purple = HudColour.GetRGBA(HUD_COLOUR_PURPLE);
+    Colours.Black = HudColour.GetRGBA(HUD_COLOUR_BLACK);
+
+    CFont::Initialise(CModData::GetPath("DATA\\FONTS.DAT"), Colours, CMessages::InsertPlayerControlKeysInString);
+}
+
+void CHud::Initialise()
+{
+    int32 hudTxdId;
+    hudTxdId = CTxdStore::AddTxdSlot("hud");
+    CTxdStore::LoadTxd(hudTxdId, "MODELS\\HUD.TXD");
+    CTxdStore::AddRef(hudTxdId);
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(hudTxdId);
+
+    for (uint8 Counter = 0; Counter < 6; Counter++)
+    {
+        Sprites[Counter].SetTexture(WeaponFilenames[Counter].pBitmapFileName, WeaponFilenames[Counter].pMaskFileName);
+    }
+
+    CTxdStore::PopCurrentTxd();
+    ReInitialise();
+}
 
 void CHud::Shutdown()
 {

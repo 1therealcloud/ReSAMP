@@ -55,6 +55,24 @@ const char* aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN", "PED_TYPE_EMG", 
 // and breathing
 float aSpeechContextVolumeOffsets[5] = {-18.0f, -21.0f, -6.0f, 3.0f, -12.0f};
 
+void CAEPedSpeechAudioEntity::StaticInitialise()
+{
+    int16 i;
+
+    for (i = 0; i < 6; i++)
+        s_PedSpeechSlots[i].Initialise();
+
+    for (i = 0; i < 150; i++)
+    {
+        s_PhraseMemory[i][0] = -1;
+        s_PhraseMemory[i][1] = -1;
+    }
+
+    s_NextSpeechSlot = 0;
+    s_bAPlayerSpeaking = false;
+    s_bForceAudible = false;
+}
+
 // sa-mp: pain sounds only, so no other context gets past the first test, and nothing here deals with the rest
 int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalSpeechContext, uint32 StartTimeDelay, float Probability, bool bForceAudible, bool bFrontEnd)
 {

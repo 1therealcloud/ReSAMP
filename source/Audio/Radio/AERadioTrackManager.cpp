@@ -101,6 +101,84 @@ int32 CAERadioTrackManager::m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
 int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
 int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
 
+bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
+{
+    int i, i2;
+
+    m_nHardwareClientHandle = HardwareClientHandle;
+    m_nRadioStatus = RADIO_STOPPED;
+    m_bStationChangePending = false;
+    m_bDisplayNewStationName = false;
+
+    for (i = 0; i < NUM_RADIO_STATIONS; i++)
+    {
+        for (i2 = 0; i2 < 20; i2++)
+            m_nMusicTrackIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 8; i2++)
+            m_nIdentIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 40; i2++)
+            m_nAdvertIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 15; i2++)
+            m_nDJBanterIndexHistory[i][i2] = -1;
+
+        m_StationTrackingList[i].GameTimeWhenStoppedMs = -1;
+        m_StationTrackingList[i].GameClockDaysWhenStopped = -1;
+        m_StationTrackingList[i].GameClockHoursWhenStopped = -1;
+        m_StationTrackingList[i].OldPlayTimeMs = -1;
+        for (i2 = 0; i2 < 3; i2++)
+        {
+            m_StationTrackingList[i].TrackingPeriodsMs[i2] = 0;
+            m_StationTrackingList[i].OldTrackIDs[i2] = -1;
+            m_StationTrackingList[i].OldTrackTypes[i2] = RADIO_TRACK_TYPE_NONE;
+        }
+
+        m_nTracksSinceLastAdvertOrDJList[i] = 0;
+    }
+
+    m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
+    m_RequestedSettings.BassSetting = BASS_NORMAL;
+    m_RequestedSettings.TrackFlags = 2; // not looped (STREAM_FLAG_LOOP)
+    for (i2 = 0; i2 < 5; i2++)
+    {
+        m_RequestedSettings.MusicTrackIndices[i2] = -1;
+        m_RequestedSettings.TrackIDs[i2] = -1;
+        m_RequestedSettings.TrackTypes[i2] = RADIO_TRACK_TYPE_NONE;
+    }
+    m_RequestedSettings.PlayingTrackID = -1;
+    m_RequestedSettings.PreviousTrackID = -1;
+    m_RequestedSettings.PlayingTrackType = RADIO_TRACK_TYPE_NONE;
+    m_RequestedSettings.PlayingTrackMusicTrackIndex = -1;
+    m_RequestedSettings.PreviousTrackType = RADIO_TRACK_TYPE_NONE;
+    m_RequestedSettings.PreviousMusicTrackIndex = -1;
+    m_RequestedSettings.PlayTime = 0;
+    m_RequestedSettings.TrackLengthMs = 0;
+
+    m_ActiveSettings = m_RequestedSettings;
+
+    m_nRetunesPending = 0;
+    m_nPreviousRetunesPending = 0;
+    m_nLastRetuneTimeMs = 0;
+    m_nStationNameDisplayEndTimeMs = 0;
+    m_nLastVehicleExitTimeMs = 0;
+    m_nLastVehicleExitGameClockDays = -1;
+    m_nLastVehicleExitGameClockHours = -1;
+    m_nLastVehicleStationID = -1;
+    m_nLastPlayStartTimeMs = 0;
+    m_nRetuneTimeMs = 0;
+    m_nRetuneStationID = -1;
+    m_bPlayRadioDuringPause = false;
+    m_nScriptRetuneStationID = -1;
+    m_bUseRadioAutoRetune = true;
+    m_bUseBassEnhance = true;
+    m_bRetuneStartedThisFrame = false;
+    m_fDialogueRadioDuckingVolume = 0.0f;
+    m_fDialogueRadioDuckingReleaseStep = 0.0f;
+
+    m_lastRadioMode = userTracksStuff.GetPlayMode();
+
+    return true;
+}
+
 void CAERadioTrackManager::Service(int TrackPlayTime)
 {
     ZoneScopedN("CAERadioTrackManager::Service");

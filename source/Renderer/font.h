@@ -203,7 +203,7 @@ public:
     static uint8 character_code(uint8 a);
     static void SetProportional(bool prop);
     static void SetBackground(bool bground, bool outline);
-    static void Initialise();
+    static void Initialise(const char* pValuesPath, const CFontTokenColours& Colours, void (*pInsertControlKeys)(char* pString));
     static void SetScale(float fWidth, float fHeight);
     static void SetSlant(float angle);
     static void SetSlantRefPoint(float x, float y);

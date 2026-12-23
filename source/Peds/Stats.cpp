@@ -1,11 +1,59 @@
 #include "Stats.h"
 
+#include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
+#include "../ModLoader/DataMerge.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Network/netgame.h"
+
+#include <stdio.h>
 
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 int32 CStats::StatTypesInt[MAX_INT_STATS];
+
+void CPedStats::Initialise()
+{
+    ms_apPedStats = new CPedStats[PEDSTAT_NUM];
+
+    for (uint16 i = 0; i < PEDSTAT_NUM; i++)
+    {
+        ms_apPedStats[i].m_fMaxHeadingChange = 15.0f;
+        ms_apPedStats[i].m_nTemper = 50;
+        ms_apPedStats[i].m_fDefendMult = 1.0f;
+    }
+
+    LoadPedStats();
+}
+
+void CPedStats::LoadPedStats()
+{
+    char* pLine;
+    FILE* fid;
+    char aString[32];
+    int32 nFear, nTemper, nLawfulness, nSexiness, nFlags;
+    float fFleeDist, fHeadingRate, fAttackMult, fDefendMult;
+
+    fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\PEDSTATS.DAT"), "r");
+
+    uint32 i = 0;
+    for (pLine = CFileMgr::LoadLine(fid); pLine; pLine = CFileMgr::LoadLine(fid))
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        sscanf(pLine, "%31s %f %f %d %d %d %d %f %f %d", aString, &fFleeDist, &fHeadingRate, &nFear, &nTemper, &nLawfulness, &nSexiness, &fAttackMult, &fDefendMult, &nFlags);
+
+        StrCopy(ms_apPedStats[i].m_sPedStatName, aString);
+        ms_apPedStats[i].m_fMaxHeadingChange = fHeadingRate;
+        ms_apPedStats[i].m_nTemper = nTemper;
+        ms_apPedStats[i].m_fDefendMult = fDefendMult;
+
+        i++;
+    }
+
+    CFileMgr::CloseFile(fid);
+}
 
 void CStats::Init()
 {
