@@ -803,6 +803,11 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
     pTrailer->SetMoveSpeed(vecSpeed);
 }
 
+static bool IsWithin(const CVector& vec, float fLimit)
+{
+    return fabsf(vec.x) <= fLimit && fabsf(vec.y) <= fLimit && fabsf(vec.z) <= fLimit;
+}
+
 void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData)
 {
     uint16 wID = pData->VehicleID;
@@ -813,6 +818,10 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData)
     if (pNet)
         pNet->wUnoccupiedSyncer = m_wPlayerID;
     if (!pVehicle || pVehicle->pDriver || pVehicle->m_pTowingVehicle)
+        return;
+    const CVector& vecPos = pData->vecPos;
+    if (!IsWithin(pData->vecRoll, 1.0f) || !IsWithin(pData->vecDirection, 1.0f) || !IsWithin(pData->vecMoveSpeed, 100.0f) || !IsWithin(pData->vecTurnSpeed, 100.0f) ||
+        fabsf(vecPos.x) >= 20000.0f || fabsf(vecPos.y) >= 20000.0f || vecPos.z <= -10000.0f || vecPos.z >= 100000.0f)
         return;
     CVector vecCur = pVehicle->GetPosition();
     CVector vecDelta = pData->vecPos - vecCur;
