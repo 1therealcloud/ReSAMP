@@ -3,12 +3,12 @@
 #include "../../Core/Archive/ArchiveFiles.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/Maths/Rect.h"
+#include "../../Core/Platform/platform.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/sprite2d.h"
 #include "../../app/Pad.h"
 #include "../../app/app.h"
 #include "../../app/skeleton.h"
-#include "../../platform/platform.h"
 #include "../ImGuiMenu.h"
 #include "fontrender.h"
 

@@ -1,8 +1,8 @@
-// the platform layer on windows
+// windows
 #include <windows.h>
 
-#include "../Core/Charset.h"
-#include "internal.h"
+#include "../Charset.h"
+#include "../_crt_extensions.h"
 #include "platform.h"
 
 #include <SDL3/SDL.h>
@@ -48,24 +48,50 @@ void DebugOutput(const char* text)
     OutputDebugStringA(text);
 }
 
-bool SystemToUtf8(const char* ansi, char* out, int outSize)
+void ShowMessageBox(const char* title, const char* text, eMessageBox type)
 {
-    WCHAR wide[MAX_PATH * 2];
-    if (!MultiByteToWideChar(CP_ACP, 0, ansi, -1, wide, MAX_PATH * 2))
-        return false;
-    return WideCharToMultiByte(CP_UTF8, 0, wide, -1, out, outSize, NULL, NULL) != 0;
+    UINT icon = MB_ICONINFORMATION;
+    if (type == MESSAGEBOX_ERROR)
+        icon = MB_ICONERROR;
+    else if (type == MESSAGEBOX_WARNING)
+        icon = MB_ICONWARNING;
+    MessageBoxA(NULL, text, title, MB_OK | icon | MB_TOPMOST | MB_TASKMODAL | MB_SETFOREGROUND);
 }
 
-bool Utf8ToSystem(const char* utf8, char* out, int outSize)
+// a path to the ansi codepage, false if it doesn't fit or has characters it lacks: the ansi apis couldn't open it
+static bool WideToAnsiPath(const WCHAR* wide, char* out, size_t size)
 {
-    WCHAR wide[MAX_PATH * 2];
-    if (!MultiByteToWideChar(CP_UTF8, 0, utf8, -1, wide, MAX_PATH * 2))
-        return false;
     BOOL lossy = FALSE;
-    if (!WideCharToMultiByte(CP_ACP, 0, wide, -1, out, outSize, NULL, &lossy))
-        return false;
-    // a path the ansi apis can't open is no path
-    return !lossy;
+    return WideCharToMultiByte(CP_ACP, 0, wide, -1, out, (int)size, NULL, &lossy) != 0 && !lossy;
+}
+
+bool GetWorkingDirectory(char* buffer, size_t size)
+{
+    WCHAR wide[GAME_MAX_PATH * 2];
+    DWORD length = GetCurrentDirectoryW(GAME_MAX_PATH * 2, wide);
+    return length != 0 && length < GAME_MAX_PATH * 2 && WideToAnsiPath(wide, buffer, size);
+}
+
+bool MakeDirectory(const char* path)
+{
+    if (CreateDirectoryA(path, NULL))
+        return true;
+    if (GetLastError() == ERROR_PATH_NOT_FOUND)
+    {
+        // the parents first
+        char parent[GAME_MAX_PATH];
+        size_t length = StrCopy(parent, path);
+        while (length > 0 && (parent[length - 1] == '\\' || parent[length - 1] == '/'))
+            length--;
+        while (length > 0 && parent[length - 1] != '\\' && parent[length - 1] != '/')
+            length--;
+        // a lone name or a drive has none
+        if (length <= 1)
+            return false;
+        parent[length - 1] = '\0';
+        return MakeDirectory(parent) && CreateDirectoryA(path, NULL);
+    }
+    return GetPathType(path) == PATH_DIRECTORY;
 }
 
 bool SetWorkingDirectory(const char* path)
@@ -83,7 +109,8 @@ bool AcquireSingleInstance(const char* name)
 bool GetUserDataDirectory(char* buffer, size_t size)
 {
     const char* folder = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-    if (!folder || size == 0 || !Utf8ToSystem(folder, buffer, (int)size))
+    WCHAR wide[GAME_MAX_PATH * 2];
+    if (!folder || size == 0 || !MultiByteToWideChar(CP_UTF8, 0, folder, -1, wide, GAME_MAX_PATH * 2) || !WideToAnsiPath(wide, buffer, size))
         return false;
     size_t length = strlen(buffer);
     while (length > 0 && (buffer[length - 1] == '\\' || buffer[length - 1] == '/'))
@@ -96,6 +123,11 @@ const char* ResolveGamePath(const char* path, char* buffer, size_t size)
     (void)buffer;
     (void)size;
     return path;
+}
+
+FILE* GameFOpen(const char* path, const char* mode)
+{
+    return fopen(path, mode);
 }
 
 FILE* MemFOpen(const void* data, size_t size, bool text)

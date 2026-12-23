@@ -1,6 +1,7 @@
 #include "remoteplayer.h"
 
 #include "../Animation/PedAnims.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Radar.h"
@@ -30,7 +31,6 @@
 #include "../World/Pools.h"
 #include "../World/World.h"
 #include "../app/Pad.h"
-#include "../platform/platform.h"
 #include "netgame.h"
 #include "objectpool.h"
 #include "playerpool.h"

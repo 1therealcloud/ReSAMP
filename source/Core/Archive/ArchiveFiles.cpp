@@ -1,7 +1,7 @@
 #include "ArchiveFiles.h"
 
-#include "../../platform/platform.h"
 #include "../Log.h"
+#include "../Platform/platform.h"
 
 #include <SDL3/SDL.h>
 

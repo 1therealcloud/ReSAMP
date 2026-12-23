@@ -1,12 +1,12 @@
 #include "clientconfig.h"
 
 #include "../Core/FileMgr.h"
+#include "../Core/Platform/platform.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
 #include "../app/skeleton.h"
-#include "../platform/platform.h"
 #include "DXUT/guibase.h"
 
 #include <ctype.h>

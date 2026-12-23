@@ -3,7 +3,7 @@
 #include "../Core/CdStream.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
-#include "../platform/platform.h"
+#include "../Core/Platform/platform.h"
 #include "ModLoader.h"
 
 #include <SDL3/SDL.h>

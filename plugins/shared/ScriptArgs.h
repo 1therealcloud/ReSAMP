@@ -1,7 +1,7 @@
 // what the plugins with script commands share: the arguments as cleo's plugin sdk reads them, over the game's api
 #pragma once
 
-#include <common.h>
+#include <Core/Platform/common.h>
 #include <resamp_plugin.h>
 #include <stdint.h>
 

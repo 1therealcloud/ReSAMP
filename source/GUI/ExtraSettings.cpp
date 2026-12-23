@@ -3,11 +3,11 @@
 
 #include "../Core/Charset.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Platform/platform.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Renderer/RealSkybox.h"
 #include "../Renderer/Upscaler.h"
 #include "../RwStuff/TexDb.h"
-#include "../platform/platform.h"
 
 #include <math.h>
 #include <stdio.h>

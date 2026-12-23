@@ -1,7 +1,7 @@
 #include "DataMerge.h"
 
 #include "../Core/Archive/ArchiveFiles.h"
-#include "../platform/platform.h"
+#include "../Core/Platform/platform.h"
 #include "DataTraits.h"
 #include "ModFiles.h"
 #include "ModLoader.h"

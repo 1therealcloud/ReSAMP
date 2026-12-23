@@ -2,7 +2,7 @@
 
 // samp's sa-mp.cfg, key=value lines in <user files>\SAMP
 
-#include "../platform/platform.h"
+#include "../Core/Platform/platform.h"
 
 class CConfig
 {

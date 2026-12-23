@@ -1,6 +1,8 @@
 #include "objectedit.h"
 
 #include "../Collision/ColPoint.h"
+#include "../Core/Platform/platform.h"
+#include "../Core/Timer.h"
 #include "../Network/netgame.h"
 #include "../Network/objectpool.h"
 #include "../Peds/PedAttachments.h"
@@ -8,7 +10,6 @@
 #include "../World/Objects/Object.h"
 #include "../World/World.h"
 #include "../app/Pad.h"
-#include "../platform/platform.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "cmdwindow.h"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Charset.h"
-#include "../platform/platform.h"
+#include "../Core/Platform/platform.h"
 #include "wintypes.h"
 
 #include <stdint.h>

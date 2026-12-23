@@ -1,6 +1,6 @@
 #include "Exceptions.h"
 
-#include "../platform/platform.h"
+#include "Platform/platform.h"
 
 #include <SDL3/SDL.h>
 #include <signal.h>

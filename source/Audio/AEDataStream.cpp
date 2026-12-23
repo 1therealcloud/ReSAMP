@@ -1,8 +1,8 @@
 #include "AEDataStream.h"
-#include "../Core/FileMgr.h"
 
+#include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
-#include "../platform/platform.h"
+#include "../Core/Platform/platform.h"
 #include "AEStreamTransformer.h"
 
 CAEStreamTransformer AEStreamTransformer;

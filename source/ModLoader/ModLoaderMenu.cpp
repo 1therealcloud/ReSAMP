@@ -3,10 +3,11 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Core/Platform/platform.h"
+#include "../Core/Timer.h"
 #include "../Core/_stl_extensions.h"
 #include "../FrontEnd/Menus.h"
 #include "../app/Pad.h"
-#include "../platform/platform.h"
 #include "ModLoader.h"
 
 #include <algorithm>

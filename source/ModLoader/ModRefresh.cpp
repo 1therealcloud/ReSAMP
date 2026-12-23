@@ -3,6 +3,7 @@
 // frame's start, from Idle
 #include "../Collision/SurfaceTable.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Radar.h"
@@ -18,7 +19,6 @@
 #include "../World/Objects/ObjectData.h"
 #include "../World/PC_PlantsMgr.h"
 #include "../World/shopping.h"
-#include "../platform/platform.h"
 #include "DataMerge.h"
 #include "ModAudio.h"
 #include "ModFiles.h"

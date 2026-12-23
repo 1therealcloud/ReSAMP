@@ -4,12 +4,12 @@
 #include "CdStream.h"
 
 #include "Archive/ArchiveFiles.h"
-#include "../platform/platform.h"
+#include "Platform/platform.h"
 #include "dma.h"
 
 #include <SDL3/SDL.h>
-
 #include <atomic>
+
 #include <stdio.h>
 #include <string.h>
 

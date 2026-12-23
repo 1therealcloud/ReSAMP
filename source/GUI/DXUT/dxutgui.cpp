@@ -1,10 +1,10 @@
 #include "dxutgui.h"
 
 #include "../../Core/Charset.h"
+#include "../../Core/Platform/platform.h"
 #include "../../app/app.h"
 #include "../../app/keyboard.h"
 #include "../../app/skeleton.h"
-#include "../../platform/platform.h"
 #include "fontrender.h"
 #include "guibase.h"
 
@@ -1824,14 +1824,21 @@ void CDXUTEditBox::CopyToClipboard()
     {
         int nFirst = MIN(m_nCaret, m_nSelStart);
         int nLast = MAX(m_nCaret, m_nSelStart);
-        SetClipboardTextWide(m_Buffer.GetBuffer() + nFirst, (size_t)(nLast - nFirst));
+        char* pszText = SDL_iconv_string("UTF-8", "WCHAR_T", (const char*)(m_Buffer.GetBuffer() + nFirst), (size_t)(nLast - nFirst) * sizeof(wchar_t));
+        if (pszText)
+            SDL_SetClipboardText(pszText);
+        SDL_free(pszText);
     }
 }
 
 void CDXUTEditBox::PasteFromClipboard()
 {
     DeleteSelectionText();
-    wchar_t* pwszText = GetClipboardTextWide();
+    if (!SDL_HasClipboardText())
+        return;
+    char* pszText = SDL_GetClipboardText();
+    wchar_t* pwszText = pszText ? (wchar_t*)SDL_iconv_string("WCHAR_T", "UTF-8", pszText, strlen(pszText) + 1) : NULL;
+    SDL_free(pszText);
     if (pwszText)
     {
         if (m_Buffer.InsertString(m_nCaret, pwszText))

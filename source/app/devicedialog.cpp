@@ -1,9 +1,9 @@
 // the device selection dialog (gta_sa.rc's 104), windows only
 // windows' types and messages, which the gui takes (windows.h itself on windows)
+#include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/wintypes.h"
-#include "../platform/platform.h"
 #include "app.h"
 #include "internal.h"
 

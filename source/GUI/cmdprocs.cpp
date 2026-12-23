@@ -1,6 +1,7 @@
 #include "cmdprocs.h"
 
 #include "../Core/Maths/Maths.h"
+#include "../Core/Platform/platform.h"
 #include "../Network/actorpool.h"
 #include "../Network/localplayer.h"
 #include "../Network/netgame.h"
@@ -17,7 +18,6 @@
 #include "../World/Entity/Entity.h"
 #include "../World/Objects/Object.h"
 #include "../app/skeleton.h"
-#include "../platform/platform.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "chatwindow.h"
@@ -26,6 +26,8 @@
 #include "deathwindow.h"
 #include "gui.h"
 #include "label.h"
+
+#include <SDL3/SDL_events.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,7 +41,9 @@ void cmdQuit(char*)
 {
     // deviation: sa-mp's PostQuitMessage, whose WM_QUIT sdl's event loop drops; the quit event ends the game as
     // closing the window does
-    RequestQuit();
+    SDL_Event event = {};
+    event.type = SDL_EVENT_QUIT;
+    SDL_PushEvent(&event);
 }
 
 static float HeadingDegrees(CEntity* entity)

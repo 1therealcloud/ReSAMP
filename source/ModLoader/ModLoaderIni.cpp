@@ -1,8 +1,8 @@
 // Mod Loader's ini files, kept line by line
 #include "ModLoaderIni.h"
 
+#include "../Core/Platform/platform.h"
 #include "../Core/_stl_extensions.h"
-#include "../platform/platform.h"
 
 #include <stdio.h>
 #include <string.h>

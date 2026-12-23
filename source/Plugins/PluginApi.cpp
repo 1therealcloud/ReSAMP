@@ -4,6 +4,7 @@
 #include "../Core/Charset.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
@@ -14,7 +15,6 @@
 #include "../Scripts/ScriptMemory.h"
 #include "../Scripts/commands.h"
 #include "../Scripts/script.h"
-#include "../platform/platform.h"
 
 #include <SDL3/SDL.h>
 #include <deque>

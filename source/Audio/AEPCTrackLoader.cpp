@@ -1,10 +1,10 @@
 // stream track loader
 #include "../Core/FileMgr.h"
 #include "../Core/MemoryMgr.h"
+#include "../Core/Platform/platform.h"
 #include "../ModLoader/ModAudio.h"
 #include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../platform/platform.h"
 #include "AEDataStream.h"
 #include "AETrackLoader.h"
 

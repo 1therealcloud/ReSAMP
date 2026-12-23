@@ -2,12 +2,12 @@
 
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
+#include "../Core/Platform/platform.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../World/Entity/Physical.h"
 #include "../World/World.h"
-#include "../platform/platform.h"
 #include "PC/SoundBanks.h"
 
 int gScriptBanksLookup[30] = {

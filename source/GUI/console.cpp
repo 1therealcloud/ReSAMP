@@ -42,13 +42,13 @@
 #ifdef USE_AMD_FSR
 #include "../Renderer/MotionVectors.h"
 #endif
+#include "../Core/Platform/platform.h"
 #include "../FrontEnd/Text.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Vehicles/Vehicle.h"
-#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"
 #include "chatwindow.h"

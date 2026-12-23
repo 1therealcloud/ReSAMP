@@ -1,5 +1,4 @@
 // the platform layer's linux only parts: /proc and inotify
-#include "internal.h"
 #include "platform.h"
 
 #include <dirent.h>

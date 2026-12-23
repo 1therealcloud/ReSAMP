@@ -7,6 +7,15 @@
 
 #include <math.h>
 
+// GetTickCount counts from boot, sdl from its start; an hour on top keeps tests like `now - last > n`
+// against a zero-initialised last true from the start, as they are with the system's uptime
+#define TICK_COUNT_BASE 3600000u
+
+uint32 TickCount()
+{
+    return (uint32)SDL_GetTicks() + TICK_COUNT_BASE;
+}
+
 bool CTimer::bSkipProcessThisFrame;
 uint32 CTimer::m_snTimeInMilliseconds;
 uint32 CTimer::m_snTimeInMillisecondsNonClipped;

@@ -1,6 +1,4 @@
 // the platform layer's macos only parts: mach, sysctl and fsevents
-#include "common.h"
-#include "internal.h"
 #include "platform.h"
 
 #include <chrono>
@@ -23,10 +21,7 @@
 // apple's sdk has it, a cross compiler's own headers don't
 #if __has_include(<CoreServices/CoreServices.h>)
 #define HAVE_FSEVENTS
-// carbon has a TickCount of its own
-#define TickCount CarbonTickCount
 #include <CoreServices/CoreServices.h>
-#undef TickCount
 #endif
 
 bool DebuggerAttached()

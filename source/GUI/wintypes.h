@@ -2,7 +2,7 @@
 // windows, the same layouts elsewhere
 #pragma once
 
-#include "../platform/common.h"
+#include "../Core/Platform/common.h"
 
 #if defined(PLATFORM_WINDOWS)
 #include <windows.h>

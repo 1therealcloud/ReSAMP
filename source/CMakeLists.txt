@@ -349,7 +349,6 @@ add_executable(gta_sa WIN32
 	app/keyboard.cpp
 	app/padstate.cpp
 	app/skeleton.cpp
-	platform/platform.cpp
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp
 	Scripts/ScriptMemory.cpp
@@ -387,16 +386,17 @@ add_executable(gta_sa WIN32
 )
 
 if(WIN32)
-	target_sources(gta_sa PRIVATE app/gta_sa.rc app/devicedialog.cpp platform/win32.cpp)
+	target_sources(gta_sa PRIVATE app/gta_sa.rc app/devicedialog.cpp Core/Platform/windows.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-	target_sources(gta_sa PRIVATE platform/posix.cpp platform/linux.cpp)
+	target_sources(gta_sa PRIVATE Core/Platform/posix.cpp Core/Platform/linux.cpp)
 elseif(APPLE)
-	target_sources(gta_sa PRIVATE platform/posix.cpp platform/macos.cpp)
-	# apple's headers have names of the game's
-	set_source_files_properties(platform/macos.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+	target_sources(gta_sa PRIVATE Core/Platform/posix.cpp Core/Platform/macos.cpp)
 else()
 	message(FATAL_ERROR "no platform layer for ${CMAKE_SYSTEM_NAME}")
 endif()
+# the system's headers have names of the game's
+set_source_files_properties(Core/Platform/windows.cpp Core/Platform/posix.cpp Core/Platform/linux.cpp Core/Platform/macos.cpp
+	PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 # the commit, branch and day of the build for the console's start, looked at on each build
 find_package(Git QUIET)

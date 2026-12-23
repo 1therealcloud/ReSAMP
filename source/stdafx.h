@@ -1,6 +1,6 @@
 #pragma once
 
-#include "platform/common.h"
+#include "Core/Platform/common.h"
 
 // #pragma todo("text") | fixme("text")
 #define _STR(x) #x

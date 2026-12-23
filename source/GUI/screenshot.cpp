@@ -2,10 +2,10 @@
 
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
+#include "../Core/Platform/platform.h"
 #include "../RwStuff/setup.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
-#include "../platform/platform.h"
 #include "chatwindow.h"
 #include "clientconfig.h"
 

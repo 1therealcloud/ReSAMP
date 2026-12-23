@@ -1,11 +1,11 @@
 #include "scoreboard.h"
 
 #include "../Core/Charset.h"
+#include "../Core/Platform/platform.h"
 #include "../Network/localplayer.h"
 #include "../Network/netgame.h"
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
-#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "gui.h"

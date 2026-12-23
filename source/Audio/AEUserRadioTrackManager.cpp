@@ -12,8 +12,8 @@
 #include <shlobj.h>
 #endif
 #include "../Core/MemoryMgr.h"
+#include "../Core/Platform/platform.h"
 #include "../Renderer/Camera.h"
-#include "../platform/platform.h"
 #include "AEAudioUtility.h"
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"

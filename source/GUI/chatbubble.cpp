@@ -2,13 +2,14 @@
 
 #include "../Animation/AnimManagerData.h"
 #include "../Core/Charset.h"
+#include "../Core/Platform/platform.h"
+#include "../Core/Timer.h"
 #include "../Network/netgame.h"
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
-#include "../platform/platform.h"
 #include "label.h"
 
 #include <string.h>

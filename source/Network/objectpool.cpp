@@ -1,6 +1,7 @@
 #include "objectpool.h"
 
 #include "../Core/Maths/Maths.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
@@ -10,7 +11,6 @@
 #include "../World/Objects/ObjectMaterial.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../platform/platform.h"
 #include "localplayer.h"
 #include "netgame.h"
 #include "playerpool.h"

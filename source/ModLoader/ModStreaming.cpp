@@ -8,6 +8,7 @@
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../Core/MemoryMgr.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/_stl_extensions.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -23,7 +24,6 @@
 #include "../World/Buildings/IplStore.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
-#include "../platform/platform.h"
 #include "ModFiles.h"
 #include "ModLoader.h"
 

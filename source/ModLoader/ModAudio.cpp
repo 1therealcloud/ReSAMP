@@ -3,8 +3,8 @@
 
 #include "../Audio/AEAudioHardware.h"
 #include "../Core/CdStream.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/_stl_extensions.h"
-#include "../platform/platform.h"
 #include "ModFiles.h"
 #include "ModLoader.h"
 

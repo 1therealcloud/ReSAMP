@@ -1,8 +1,8 @@
 #include "PluginManager.h"
 
 #include "../Core/Log.h"
+#include "../Core/Platform/platform.h"
 #include "../Scripts/CustomScript.h"
-#include "../platform/platform.h"
 #include "PluginApi.h"
 
 #include <SDL3/SDL.h>

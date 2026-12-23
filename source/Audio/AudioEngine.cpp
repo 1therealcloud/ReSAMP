@@ -4,12 +4,12 @@
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../ModLoader/ModAudio.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
 #include "../World/Entity/Physical.h"
-#include "../platform/platform.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

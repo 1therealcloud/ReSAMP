@@ -1,10 +1,10 @@
 #include "Streaming.h"
 
 #include "../Collision/ColModel.h"
+#include "../Core/Platform/platform.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Network/netgame.h"
 #include "../World/Entity/Entity.h"
-#include "../platform/platform.h"
 #include "Camera.h"
 
 #include <tracy/Tracy.hpp>

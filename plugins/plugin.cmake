@@ -1,8 +1,8 @@
 # a plugin of the game's: plugins/<name>.dll2 (.so2) next to it, all it takes from it is include/resamp_plugin.h
 function(add_resamp_plugin name)
 	add_library(${name} MODULE ${ARGN})
-	# the game's sources only for the standalone headers: common.h and Core's _crt_extensions.h, _stl_extensions.h
-	target_include_directories(${name} PRIVATE ${CMAKE_SOURCE_DIR}/include ${GTA_SRC_DIR} ${GTA_SRC_DIR}/platform)
+	# the game's sources only for the standalone headers: Core's extensions and Platform/common.h
+	target_include_directories(${name} PRIVATE ${CMAKE_SOURCE_DIR}/include ${GTA_SRC_DIR})
 	target_compile_definitions(${name} PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 	set_target_properties(${name} PROPERTIES
 		CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF

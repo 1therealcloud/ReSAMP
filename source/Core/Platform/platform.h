@@ -1,15 +1,14 @@
-// the platform layer: what the game needs from the os, on top of sdl3
+// what the game needs from the system. windows.cpp has it for windows, posix.cpp with linux.cpp or macos.cpp for the
+// others: only the built system's files are compiled
 #pragma once
+
+#include "common.h"
 
 #include <stdint.h>
 
 #include <stddef.h>
 #include <stdio.h>
 
-// time
-
-// milliseconds, wrapping at 32 bits as GetTickCount does (the network code compares these by subtraction)
-uint32_t TickCount();
 // lines the mouse wheel scrolls a notch (the system setting where there is one)
 uint32_t GetWheelScrollLines();
 
@@ -32,8 +31,7 @@ void ShowMessageBox(const char* title, const char* text, eMessageBox type);
 
 // the game's path buffers, windows' MAX_PATH
 #define GAME_MAX_PATH 260
-bool PathExists(const char* path);
-// one level; true if it exists afterwards
+// with its parents; true if it exists afterwards
 bool MakeDirectory(const char* path);
 bool GetWorkingDirectory(char* buffer, size_t size);
 bool SetWorkingDirectory(const char* path);
@@ -71,11 +69,6 @@ FILE* MemFOpen(const void* data, size_t size, bool text);
 // the locale's, in windows' numbers for the languages the game knows, else english
 void GetLanguageIds(uint16_t* system, uint16_t* user, uint16_t* keyboard);
 
-// clipboard, as utf-16 (the gui's edit boxes keep wide text). The result of GetClipboardTextWide is freed with
-// SDL_free, NULL if the clipboard has no text
-wchar_t* GetClipboardTextWide();
-bool SetClipboardTextWide(const wchar_t* text, size_t length);
-
 // folders
 
 // a folder's entries as FindFirstFileA gives them, names in the system's charset
@@ -101,6 +94,10 @@ enum ePathType
 };
 // what a path names, links followed (GetFileAttributesA's directory bit)
 ePathType GetPathType(const char* path);
+inline bool PathExists(const char* path)
+{
+    return GetPathType(path) != PATH_NONE;
+}
 // a file's size and last write as ReadDirectory gives them, false if it isn't there
 bool GetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime);
 
@@ -132,8 +129,6 @@ void CloseDirectoryWatcher(DirectoryWatcher* watcher);
 void SetCommandLineArgs(int argc, char** argv);
 // the command line's arguments in utf-8, argv[0] included, kept for the process's life; NULL if there are none
 char** GetCommandLineArgs(int* argc);
-// asks the event loop to quit, as closing the window does
-void RequestQuit();
 // single instance: false if another copy of the game holds name
 bool AcquireSingleInstance(const char* name);
 #if defined(PLATFORM_MACOS)
@@ -168,3 +163,12 @@ void DebugOutput(const char* text);
 // every platform
 typedef void (*DebugOutputProc)(const char* text, size_t length);
 void SetDebugOutputHandler(DebugOutputProc proc);
+
+#if defined(PLATFORM_POSIX)
+// what posix.cpp's crash report takes from linux.cpp or macos.cpp, userContext is the signal handler's
+const char* CrashProcessName();
+// where it crashed, NULL if unknown
+const void* CrashInstruction(const void* userContext);
+void CrashWriteRegisters(FILE* file, const void* userContext);
+void CrashWriteModules(FILE* file);
+#endif

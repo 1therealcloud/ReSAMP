@@ -1,6 +1,6 @@
 #include "Charset.h"
 
-#include "../platform/platform.h"
+#include "Platform/platform.h"
 #include "_crt_extensions.h"
 
 #include <iconv.h>

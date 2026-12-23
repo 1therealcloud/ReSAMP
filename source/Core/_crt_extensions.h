@@ -1,6 +1,8 @@
 // what we add to the c runtime: string helpers that are the same on every compiler
 #pragma once
 
+#include "Platform/common.h"
+
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>

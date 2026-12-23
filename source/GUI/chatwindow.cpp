@@ -1,9 +1,9 @@
 #include "chatwindow.h"
 
 #include "../Core/Charset.h"
+#include "../Core/Platform/platform.h"
 #include "../FrontEnd/Messages.h"
 #include "../RwStuff/setup.h"
-#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"

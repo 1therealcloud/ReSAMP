@@ -8,8 +8,8 @@
 #include "AEVorbisDecoder.h"
 
 // IsForeground
+#include "../Core/Platform/platform.h"
 #include "../app/app.h"
-#include "../platform/platform.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -1,6 +1,6 @@
-// the platform layer on unix-likes, what linux and the others share
-#include "../Core/Charset.h"
-#include "internal.h"
+// what linux and macos share
+#include "../Charset.h"
+#include "../_crt_extensions.h"
 #include "platform.h"
 
 #include <SDL3/SDL.h>
@@ -106,14 +106,31 @@ void DebugOutput(const char* text)
     fputs(text, stderr);
 }
 
-bool SystemToUtf8(const char* ansi, char* out, int outSize)
+void ShowMessageBox(const char* title, const char* text, eMessageBox type)
 {
-    return SDL_strlcpy(out, ansi, (size_t)outSize) < (size_t)outSize;
+    char utf8Title[512];
+    char utf8Text[4096];
+    SDL_MessageBoxFlags flags = SDL_MESSAGEBOX_INFORMATION;
+
+    if (type == MESSAGEBOX_ERROR)
+        flags = SDL_MESSAGEBOX_ERROR;
+    else if (type == MESSAGEBOX_WARNING)
+        flags = SDL_MESSAGEBOX_WARNING;
+    ConvertCharset(GetSystemCharset(), "UTF-8", title, utf8Title, sizeof(utf8Title));
+    ConvertCharset(GetSystemCharset(), "UTF-8", text, utf8Text, sizeof(utf8Text));
+    SDL_ShowSimpleMessageBox(flags, utf8Title, utf8Text, NULL);
 }
 
-bool Utf8ToSystem(const char* utf8, char* out, int outSize)
+bool GetWorkingDirectory(char* buffer, size_t size)
 {
-    return SDL_strlcpy(out, utf8, (size_t)outSize) < (size_t)outSize;
+    return getcwd(buffer, size) != NULL;
+}
+
+bool MakeDirectory(const char* path)
+{
+    char resolved[MAX_RESOLVED_PATH];
+    // sdl's makes the parents as well
+    return SDL_CreateDirectory(ResolveGamePath(path, resolved, sizeof(resolved)));
 }
 
 bool SetWorkingDirectory(const char* path)
@@ -274,6 +291,12 @@ const char* ResolveGamePath(const char* path, char* buffer, size_t size)
         return path;
     memcpy(buffer, result.c_str(), result.size() + 1);
     return buffer;
+}
+
+FILE* GameFOpen(const char* path, const char* mode)
+{
+    char resolved[MAX_RESOLVED_PATH];
+    return fopen(ResolveGamePath(path, resolved, sizeof(resolved)), mode);
 }
 
 FILE* MemFOpen(const void* data, size_t size, bool text)

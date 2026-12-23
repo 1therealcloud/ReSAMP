@@ -1,7 +1,7 @@
 // what every file of the plugin uses: the game's api and a few helpers over it
 #pragma once
 
-#include <common.h>
+#include <Core/Platform/common.h>
 #include <resamp_plugin.h>
 #include <stdint.h>
 

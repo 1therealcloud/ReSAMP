@@ -2,6 +2,7 @@
 
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
@@ -24,7 +25,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "../app/Game.h"
-#include "../platform/platform.h"
 #include "Camera.h"
 #include "RenderZone.h"
 #include "Sprite.h"

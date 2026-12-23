@@ -1,5 +1,6 @@
 #include "gui.h"
 
+#include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/ScreenScale.h"
@@ -14,7 +15,6 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../app/keyboard.h"
-#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"
 #include "clientconfig.h"

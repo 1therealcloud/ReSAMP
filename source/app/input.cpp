@@ -1,10 +1,10 @@
 // the mouse and the pads, read from sdl the way directinput was, and the keys' translation to the game's
 // windows' types and messages, which the gui takes (windows.h itself on windows)
+#include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/ImGuiMenu.h"
 #include "../GUI/wintypes.h"
-#include "../platform/platform.h"
 #include "ControllerConfig.h"
 #include "Pad.h"
 #include "app.h"
