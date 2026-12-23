@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "color.h"
 
 // defined in clouds.cpp

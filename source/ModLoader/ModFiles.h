@@ -2,7 +2,7 @@
 // std.sprites, std.text and the files no plugin claims), and the lookup the game's opens make in them
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #include <unordered_map>
 

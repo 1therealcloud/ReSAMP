@@ -5,7 +5,7 @@
 // what the commands map for them (strings, buffers). Anything else reads as 0 and isn't written: the game's and
 // sa-mp's memory isn't there
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #include <stddef.h>
 

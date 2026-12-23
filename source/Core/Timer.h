@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dma.h"
+#include "_types.h"
 
 // the time step is a 50th of a second (20 ms): a speed per step times this is per second
 #define TIMER_STEPS_PER_SECOND 50.0f

@@ -3,7 +3,7 @@
 #pragma once
 
 #ifdef USE_AMD_FSR
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // the settings' upscaling is on and the device can
 bool UpscalerIsOn();

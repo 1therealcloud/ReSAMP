@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Vector.h"
 #include "../Core/MemoryMgr.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../RwStuff/handy.h"
 
 // the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a

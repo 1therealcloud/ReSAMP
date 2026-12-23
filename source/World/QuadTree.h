@@ -3,7 +3,7 @@
 #include "../Core/Maths/Rect.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Templates/Pool.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "PtrList.h"
 
 #include <stddef.h>

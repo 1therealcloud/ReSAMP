@@ -4,7 +4,7 @@
 // sounds are. Their handles are what scripts keep
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CEntity;
 

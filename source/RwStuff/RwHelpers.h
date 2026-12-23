@@ -2,7 +2,7 @@
 #pragma once
 
 #include "../Core/FileMgr.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #ifndef TRUE
 #define TRUE 1

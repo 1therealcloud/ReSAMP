@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // the strings are char *, not GxtChar *, and messages have no labels
 class CQueuedMessage

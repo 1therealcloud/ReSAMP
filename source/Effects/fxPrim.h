@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Templates/ItemList.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "fxInfo.h"
 #include "fxSystem.h"
 

@@ -1,7 +1,7 @@
 // the CD image streaming layer's interface (CdStream.cpp)
 #pragma once
 
-#include "dma.h"
+#include "_types.h"
 
 struct SDL_IOStream;
 

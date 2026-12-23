@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../Event/EventGroup.h"
 #include "../Event/EventHandler.h"
 #include "../Task/TaskManager.h"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // SetPlayerCheckpoint / SetPlayerRaceCheckpoint state, drawn every frame
 void CheckpointsSetNormal(const CVector& vecPos, float fSize);

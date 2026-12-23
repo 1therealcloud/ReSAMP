@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // the menus that can be open at once (MenuInUse's size), a menu's columns and items, the length of an item's and a
 // header's GXT key, a car colour grid's columns and colours, and the "none" that CheckForAccept and CheckForSelected

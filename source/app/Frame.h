@@ -1,7 +1,7 @@
 // Frame.cpp's functions and globals that other units use
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 extern "C" uint8 g_bUsingAnimViewer;
 extern char version_name[64];

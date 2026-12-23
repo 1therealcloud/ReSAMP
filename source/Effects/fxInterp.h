@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // a time or key stored as 8.8 fixed point
 #define FX_DIV256(x) ((x) / 256.0f)

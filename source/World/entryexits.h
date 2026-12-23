@@ -3,7 +3,7 @@
 #include "../Core/Maths/Rect.h"
 #include "../Core/Maths/Vector.h"
 #include "../Core/Templates/Pool.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CEntity;
 class CEntryExit;

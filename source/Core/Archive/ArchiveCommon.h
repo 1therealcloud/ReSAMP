@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "../dma.h"
+#include "../_types.h"
 #include "Stream.h"
 
 // the client's reader only, the archive tool's writer side (ARCTOOL) isn't ported

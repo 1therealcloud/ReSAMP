@@ -2,7 +2,7 @@
 
 #include "../Audio/AEFireAudioEntity.h"
 #include "../Core/Templates/ItemList.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #include <stddef.h>
 

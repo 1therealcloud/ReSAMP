@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../../Core/Maths/Vector.h"
-#include "../../Core/dma.h"
+#include "../../Core/_types.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../EntryInfoList.h"
 #include "Entity.h"

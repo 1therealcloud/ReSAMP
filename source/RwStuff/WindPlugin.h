@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // skygfx extended's 0xEDED plugin: the atomics a model marks to sway in the wind, their day vertex alpha the mask
 rw::bool32 WindPluginAttach();

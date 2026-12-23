@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "../dma.h"
+#include "../_types.h"
 
 #define TEA_KEY_SIZE 16
 

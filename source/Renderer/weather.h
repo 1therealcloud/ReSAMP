@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // forward declared, so the audio headers stay out of the precompiled header; weather.cpp includes the header
 class CAEWeatherAudioEntity;

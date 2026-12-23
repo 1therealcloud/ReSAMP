@@ -4,7 +4,7 @@
 // the gpu saw lately is prerendered and lit as the visible ones are
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CEntity;
 

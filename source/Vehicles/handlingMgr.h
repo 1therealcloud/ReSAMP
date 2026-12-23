@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "Transmission.h"
 
 static const uint8 MAX_KEYWORD_LENGTH = 14; // a handling.cfg vehicle name's size (VehicleNames' rows)

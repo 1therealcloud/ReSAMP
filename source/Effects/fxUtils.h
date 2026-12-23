@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // ids are s_native, as CFileMgr's are
 s_native OpenFile(const char* pFilename, const char* pReadString);

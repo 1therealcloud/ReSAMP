@@ -3,7 +3,7 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Core/Maths/Vector.h"
 #include "../Core/Maths/Vector2D.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CAutomobile;
 class CEntity;

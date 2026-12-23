@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #define NUM_ONSCREEN_TIMERS 1
 #define NUM_ONSCREEN_COUNTERS 4

@@ -15,5 +15,3 @@ typedef uint16 GxtChar;
 #include <stdint.h>
 typedef uintptr_t u_native;
 typedef intptr_t s_native;
-
-#include "_crt_extensions.h"

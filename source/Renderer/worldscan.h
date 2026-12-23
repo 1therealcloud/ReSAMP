@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // ScanWorld's points: at most the frustum's five (the camera and its far plane's corners)
 #define MAX_WORLDSCAN_POINTS 5

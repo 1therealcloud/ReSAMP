@@ -3,7 +3,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Ped.h"

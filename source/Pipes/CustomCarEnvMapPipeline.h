@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/CompressedFloat.h"
 #include "../Core/Templates/Pool.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "CustomPipelinesCommon.h"
 
 #include <string.h>

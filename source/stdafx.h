@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Platform/common.h"
+#include "Core/_crt_extensions.h"
 
 // #pragma todo("text") | fixme("text")
 #define _STR(x) #x

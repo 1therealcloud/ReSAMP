@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #define NUM_WINDMODIFIERS 16
 // RegisterOne keeps only modifiers this near the camera

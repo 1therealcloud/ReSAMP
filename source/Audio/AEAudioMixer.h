@@ -11,7 +11,7 @@
 // (SetAudioData's fill); a playing buffer's data goes through Write
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #include <mutex>
 

@@ -3,7 +3,7 @@
 #pragma once
 
 #include "../Audio/AEDoorAudioEntity.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CAutomobile;
 class CEntity;

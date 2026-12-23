@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "AESoundManager.h"
 
 #define AUDIO_EVENT_VOLUMES_SIZE 45401

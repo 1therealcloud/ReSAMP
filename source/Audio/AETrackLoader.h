@@ -1,7 +1,7 @@
 // the stream track loader (AEPCTrackLoader.cpp)
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "IOPAudioRPC.h"
 
 class CAEDataStream;

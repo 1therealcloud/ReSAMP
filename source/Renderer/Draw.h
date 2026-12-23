@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // the field of view the screen scales of CSprite::CalcScreenCoors and the occlusion's are for (they're scaled by
 // DEFAULT_FOV / CDraw::GetFOV())

@@ -2,7 +2,7 @@
 // QuickTime, Windows Media and wave decoders. Ogg Vorbis tracks keep CAEVorbisDecoder
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "AEStreamingDecoder.h"
 
 #include <vector>

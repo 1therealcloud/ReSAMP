@@ -2,7 +2,7 @@
 
 #include "../Collision/ColBox.h"
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "color.h"
 
 class CTimeCycleBox

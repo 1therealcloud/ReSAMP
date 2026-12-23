@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Templates/LinkList.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CDirectory;
 class CEntity;

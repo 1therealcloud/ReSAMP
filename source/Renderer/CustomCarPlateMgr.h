@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // the plate designs (plateback1-3), by the region whose plates they are
 enum

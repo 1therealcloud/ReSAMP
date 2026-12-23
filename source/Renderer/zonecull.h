@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // the attribute zones' flags (cull.ipl's flags column); 0x20 has no known user
 #define ATTRZONE_CAMCLOSEIN 0x1

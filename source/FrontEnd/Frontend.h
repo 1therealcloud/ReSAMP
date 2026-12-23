@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Timer.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../Renderer/color.h"
 
 inline uint32 GETTIMEINMILLISECONDS()

@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/CompressedFloat.h"
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "ColBox.h"
 #include "ColLine.h"
 #include "ColSphere.h"

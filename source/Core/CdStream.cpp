@@ -5,7 +5,7 @@
 
 #include "Archive/ArchiveFiles.h"
 #include "Platform/platform.h"
-#include "dma.h"
+#include "_types.h"
 
 #include <SDL3/SDL.h>
 #include <atomic>

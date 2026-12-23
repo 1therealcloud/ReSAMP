@@ -2,7 +2,7 @@
 
 #include "../Collision/ColModel.h" // GetBoundingBox's body needs CColModel
 #include "../Core/KeyGen.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../Renderer/Camera.h"
 
 class C2dEffect;

@@ -2,7 +2,7 @@
 
 #include "../Animation/AnimManagerData.h"
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CVector;
 class CWeaponInfo;

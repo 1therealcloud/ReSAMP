@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/CompressedFloat.h"
 #include "../Core/Templates/LinkList.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../app/Game.h"
 
 class CColLine;

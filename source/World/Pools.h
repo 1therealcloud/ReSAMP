@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Templates/Pool.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CBuilding;
 class CColModel;

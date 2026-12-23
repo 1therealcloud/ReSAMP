@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../Vehicles/handlingMgr.h"
 #include "AEAudioEntity.h"
 #include "AEBasicDefinitions.h"

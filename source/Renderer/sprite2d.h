@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Rect.h"
 #include "../Core/Maths/Vector2D.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "color.h"
 
 // DrawBarChart's legend (the value in %): its scale per pixel of the bar's height, and where it goes. It's drawn right

@@ -2,7 +2,7 @@
 
 #include "../../Collision/ColModel.h"
 #include "../../Core/Maths/Vector.h"
-#include "../../Core/dma.h"
+#include "../../Core/_types.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../app/Game.h"

@@ -2,7 +2,7 @@
 // in the user files, beside gta_sa.set, as "[section]" and "key = value" lines
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // the settings, CExtraSettings's indices
 enum eExtraSetting

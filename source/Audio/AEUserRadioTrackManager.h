@@ -2,7 +2,7 @@
 // decoder for one of them
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 #include <mutex>
 

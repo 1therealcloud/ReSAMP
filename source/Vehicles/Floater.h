@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Vector.h"
 #include "../Core/Maths/matrix.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CPhysical;
 class CVehicle;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 // skygfx extended's texture database (models\texdb.txt): the textures drawn with stochastic sampling. Without the
 // file the plugin isn't attached and no texture is

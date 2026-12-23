@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "AnimBlendKeyFrame.h"
 
 // m_bitsFlag bits; defines, as an enum constant costs each including unit a symbol

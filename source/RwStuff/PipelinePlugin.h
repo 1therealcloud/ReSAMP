@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 rw::bool32 PipelinePluginAttach();
 const uint32 GetPipelineID(rw::Atomic* pAtomic);

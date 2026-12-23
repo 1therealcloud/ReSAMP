@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 
 class CActiveOccluder;
 class CMatrix;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Core/dma.h"
+#include "../../Core/_types.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../Entity/Physical.h"
 

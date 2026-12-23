@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Timer.h"
-#include "../Core/dma.h"
+#include "../Core/_types.h"
 #include "../World/Entity/Placeable.h"
 #include "Draw.h"
 
