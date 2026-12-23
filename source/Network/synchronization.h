@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Maths/GameQuaternion.h"
-#include "../Maths/Vector.h"
+#include "../Core/Maths/GameQuaternion.h"
+#include "../Core/Maths/Vector.h"
 
 #include <cmath>
 

@@ -1,7 +1,7 @@
 #include "VisibilityPlugins.h"
 
 #include "../Animation/AnimManagerData.h"
-#include "../Maths/Maths.h"
+#include "../Core/Maths/Maths.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"

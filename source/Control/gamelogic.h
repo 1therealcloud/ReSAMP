@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 
 // the restart after a death (Update, RestorePlayerStuffDuringResurrection): waits in ms, fades in seconds
 #define RESTART_WAIT_BEFORE_FADE 3000 // from the death to the fade out

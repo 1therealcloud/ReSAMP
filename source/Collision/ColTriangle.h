@@ -1,8 +1,8 @@
 #pragma once
 
+#include "../Core/Maths/CompressedFloat.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/CompressedFloat.h"
-#include "../Maths/Vector.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
 // the day level in the low nibble and the night level in the high one, each 0-15

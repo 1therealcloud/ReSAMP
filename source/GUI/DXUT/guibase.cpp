@@ -2,7 +2,7 @@
 
 #include "../../Core/Archive/ArchiveFiles.h"
 #include "../../Core/FileMgr.h"
-#include "../../Maths/Rect.h"
+#include "../../Core/Maths/Rect.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/sprite2d.h"
 #include "../../app/Pad.h"

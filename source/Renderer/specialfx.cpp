@@ -1,8 +1,8 @@
 #include "specialfx.h"
 
 #include "../Core/General.h"
+#include "../Core/Maths/Rect.h"
 #include "../Core/Timer.h"
-#include "../Maths/Rect.h"
 #include "../app/skeleton.h"
 #include "PostEffects.h"
 #include "Shadows.h"

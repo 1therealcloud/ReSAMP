@@ -1,9 +1,9 @@
 #pragma once
 
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
 #include "../Event/EventGroup.h"
 #include "../Event/EventHandler.h"
-#include "../Maths/Vector.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskTimer.h"
 #include "../Task/TaskTypes.h"

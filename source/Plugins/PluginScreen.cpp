@@ -1,6 +1,6 @@
 // the plugins' input and drawing
+#include "../Core/Maths/matrix.h"
 #include "../GUI/DXUT/guibase.h"
-#include "../Maths/matrix.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/sprite2d.h"

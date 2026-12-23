@@ -1,7 +1,7 @@
 #include "windmodifiers.h"
 
 #include "../Core/General.h"
-#include "../Maths/Maths.h"
+#include "../Core/Maths/Maths.h"
 #include "Camera.h"
 
 int32 CWindModifiers::Number;

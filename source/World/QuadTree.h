@@ -1,8 +1,8 @@
 #pragma once
 
+#include "../Core/Maths/Rect.h"
+#include "../Core/Maths/Vector2D.h"
 #include "../Core/dma.h"
-#include "../Maths/Rect.h"
-#include "../Maths/Vector2D.h"
 #include "../Templates/Pool.h"
 #include "PtrList.h"
 

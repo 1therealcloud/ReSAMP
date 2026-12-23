@@ -1,8 +1,8 @@
 #include "Zones.h"
 
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/player.h"
 #include "../app/Game.h"

@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 
 #define MAX_RESTART_POINTS 10
 

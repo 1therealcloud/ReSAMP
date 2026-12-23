@@ -1,9 +1,9 @@
 #pragma once
 
 #include "../Animation/AnimManager.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/IK/IKChain.h"

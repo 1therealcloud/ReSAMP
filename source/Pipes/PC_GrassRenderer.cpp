@@ -1,8 +1,8 @@
 #include "PC_GrassRenderer.h"
 
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
 #include "../Effects/fx.h"
-#include "../Maths/Maths.h"
 
 #include <tracy/Tracy.hpp>
 

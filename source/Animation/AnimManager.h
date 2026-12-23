@@ -1,8 +1,8 @@
 #pragma once
 
+#include "../Core/Maths/Quaternion.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Quaternion.h"
-#include "../Maths/Vector.h"
 #include "../Templates/LinkList.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendHierarchy.h"

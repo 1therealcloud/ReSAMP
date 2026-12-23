@@ -2,8 +2,8 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Weapons/WeaponInfo.h"

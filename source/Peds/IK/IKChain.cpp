@@ -2,9 +2,9 @@
 
 #include "../../Animation/AnimBlendClumpData.h"
 #include "../../Animation/RpAnimBlend.h"
+#include "../../Core/Maths/Maths.h"
+#include "../../Core/Maths/Vector.h"
 #include "../../Effects/fxManager.h"
-#include "../../Maths/Maths.h"
-#include "../../Maths/Vector.h"
 #include "../../Objects/Entity.h"
 #include "../../Renderer/Camera.h"
 #include "../../RwStuff/handy.h"

@@ -4,7 +4,7 @@
 // stencil, real-time and blob shadows
 #pragma once
 
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Vector.h"
 
 // true when the sun's shadows are ray traced, the old shadows aren't stored or drawn then
 bool AreRtShadowsEnabled();

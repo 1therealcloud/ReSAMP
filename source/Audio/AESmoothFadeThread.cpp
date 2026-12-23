@@ -1,6 +1,6 @@
 #include "AESmoothFadeThread.h"
 
-#include "../Maths/Maths.h"
+#include "../Core/Maths/Maths.h"
 #include "AEAudioChannel.h"
 #include "AEAudioMixer.h"
 #include "AEAudioUtility.h"

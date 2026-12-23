@@ -1,9 +1,9 @@
 #include "fxEmitter.h"
 
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/weather.h"

@@ -17,7 +17,7 @@ add_executable(gta_sa WIN32
 	Network/netrpc.cpp
 	Animation/PedAnims.cpp
 	Peds/PedSpecialActions.cpp
-	Maths/GameQuaternion.cpp
+	Core/Maths/GameQuaternion.cpp
 	Weapons/PedShots.cpp
 	Objects/ObjectMaterial.cpp
 	Peds/PedAttachments.cpp
@@ -203,11 +203,11 @@ add_executable(gta_sa WIN32
 	Interiors/InteriorShop.cpp
 	Core/CdStream.cpp
 	jpeg/jpeg.cpp
-	Maths/EulerAng.cpp
-	Maths/Maths.cpp
-	Maths/Matrix.cpp
-	Maths/Quaternion.cpp
-	Maths/Vector.cpp
+	Core/Maths/EulerAng.cpp
+	Core/Maths/Maths.cpp
+	Core/Maths/Matrix.cpp
+	Core/Maths/Quaternion.cpp
+	Core/Maths/Vector.cpp
 	ModelInfo/AtomicModelInfo.cpp
 	ModelInfo/BaseModelInfo.cpp
 	ModelInfo/ClumpModelInfo.cpp

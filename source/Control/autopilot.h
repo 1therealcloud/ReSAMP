@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Core/General.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
-#include "../Maths/Vector.h"
 
 class CVehicle;
 

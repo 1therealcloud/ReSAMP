@@ -1,8 +1,8 @@
 #include "AESoundManager.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../Collision/SurfaceTable.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/netgame.h"

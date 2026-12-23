@@ -1,8 +1,8 @@
 #include "autopilot.h"
 
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Automobile.h"

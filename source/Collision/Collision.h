@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Maths/CompressedFloat.h"
 #include "../Core/dma.h"
-#include "../Maths/CompressedFloat.h"
 #include "../Templates/LinkList.h"
 #include "../app/Game.h"
 

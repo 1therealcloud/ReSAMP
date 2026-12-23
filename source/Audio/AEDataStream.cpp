@@ -1,7 +1,7 @@
 #include "AEDataStream.h"
 #include "../Core/FileMgr.h"
 
-#include "../Maths/Maths.h"
+#include "../Core/Maths/Maths.h"
 #include "../platform/platform.h"
 #include "AEStreamTransformer.h"
 

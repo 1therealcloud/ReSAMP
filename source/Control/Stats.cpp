@@ -2,11 +2,11 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/RadioStations.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/MenuSystem.h"
 #include "../FrontEnd/Text.h"
-#include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"

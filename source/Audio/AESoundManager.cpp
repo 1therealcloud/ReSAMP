@@ -1,8 +1,8 @@
 #include "AESoundManager.h"
 
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../GUI/ExtraSettings.h"
-#include "../Maths/Maths.h"
 #include "../Objects/Entity.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/weather.h"

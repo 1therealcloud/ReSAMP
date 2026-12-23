@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Maths/Quaternion.h"
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Quaternion.h"
+#include "../Core/Maths/Vector.h"
 #include "../Templates/Pool.h"
 #include "ClumpModelInfo.h"
 

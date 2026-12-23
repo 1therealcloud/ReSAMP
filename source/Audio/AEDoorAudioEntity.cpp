@@ -1,7 +1,7 @@
 #include "AEDoorAudioEntity.h"
 
+#include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
-#include "../Maths/Vector.h"
 #include "../Objects/Physical.h"
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"

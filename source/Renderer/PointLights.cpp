@@ -1,8 +1,8 @@
 #include "pointlights.h"
 
 #include "../Collision/ColPoint.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../World/World.h"

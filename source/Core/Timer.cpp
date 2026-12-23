@@ -1,6 +1,6 @@
 #include "Timer.h"
 
-#include "../Maths/Maths.h"
+#include "Maths/Maths.h"
 
 #include <SDL3/SDL_timer.h>
 #include <tracy/Tracy.hpp>

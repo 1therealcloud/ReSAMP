@@ -1,8 +1,8 @@
 #include "AEWeatherAudioEntity.h"
 
 #include "../Collision/ColPoint.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../Network/netgame.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"

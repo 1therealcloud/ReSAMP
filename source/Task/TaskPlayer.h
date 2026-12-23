@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Animation/AnimManager.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 #include "Task.h"
 #include "TaskTypes.h"
 

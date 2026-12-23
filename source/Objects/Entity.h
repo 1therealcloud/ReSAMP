@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Collision/ColModel.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../app/Game.h"

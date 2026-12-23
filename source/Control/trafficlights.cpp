@@ -4,8 +4,8 @@
 #include "pathfind.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Entity.h"

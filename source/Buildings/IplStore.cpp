@@ -1,8 +1,8 @@
 #include "IplStore.h"
 
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector2D.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Dummy.h"
 #include "../Objects/DummyObject.h"

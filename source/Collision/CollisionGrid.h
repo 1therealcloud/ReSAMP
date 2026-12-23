@@ -4,7 +4,7 @@
 // entities in the same order as the walk
 #pragma once
 
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Vector.h"
 
 class CEntity;
 class CPhysical;

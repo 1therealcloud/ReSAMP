@@ -1,8 +1,8 @@
 #include "fxInfo.h"
 
 #include "../Collision/ColPoint.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/Vector.h"
 #include "../Renderer/Camera.h"
 #include "../World/World.h"
 

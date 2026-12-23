@@ -1,6 +1,6 @@
 #include "cmdprocs.h"
 
-#include "../Maths/Maths.h"
+#include "../Core/Maths/Maths.h"
 #include "../Network/actorpool.h"
 #include "../Network/localplayer.h"
 #include "../Network/netgame.h"

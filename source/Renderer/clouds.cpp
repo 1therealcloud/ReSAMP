@@ -2,10 +2,10 @@
 
 #include "../Control/Clock.h"
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../Effects/fx.h"
 #include "../GUI/ExtraSettings.h"
-#include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../RwStuff/TxdStore.h"

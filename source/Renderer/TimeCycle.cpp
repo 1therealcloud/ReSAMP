@@ -1,9 +1,9 @@
 #include "TimeCycle.h"
 
 #include "../Control/Clock.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
-#include "../Maths/Maths.h"
 #include "Camera.h"
 #include "Coronas.h"
 #include "PostEffects.h"

@@ -1,7 +1,7 @@
 #include "ColBvh.h"
 
+#include "../Core/Maths/CompressedFloat.h"
 #include "../Core/MemoryMgr.h"
-#include "../Maths/CompressedFloat.h"
 #include "ColLine.h"
 #include "ColModel.h"
 #include "ColSphere.h"

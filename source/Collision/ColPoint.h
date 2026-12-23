@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 
 // the size of the CColPoint arrays that CCollision::ProcessColModels fills: it adds a point only while it has fewer
 // than MAX_COLLISION_POINTS - 1

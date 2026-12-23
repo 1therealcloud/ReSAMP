@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../dma.h"
 #include "Quaternion.h"
 #include "Vector.h"
 

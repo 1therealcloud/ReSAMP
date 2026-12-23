@@ -1,8 +1,8 @@
 #include "AEExplosionAudioEntity.h"
 
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector.h"
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

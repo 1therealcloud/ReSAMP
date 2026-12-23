@@ -2,8 +2,8 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Core/Maths/Rect.h"
 #include "../Core/Timer.h"
-#include "../Maths/Rect.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/font.h"

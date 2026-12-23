@@ -1,8 +1,8 @@
 #pragma once
 
+#include "../Core/Maths/CompressedFloat.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/CompressedFloat.h"
-#include "../Maths/Vector.h"
 #include "ColBox.h"
 #include "ColLine.h"
 #include "ColSphere.h"

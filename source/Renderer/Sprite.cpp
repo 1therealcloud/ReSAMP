@@ -1,7 +1,7 @@
 #include "Sprite.h"
 
-#include "../Maths/Maths.h"
-#include "../Maths/matrix.h"
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/matrix.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../app/skeleton.h"

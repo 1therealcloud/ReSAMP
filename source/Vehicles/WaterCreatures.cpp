@@ -2,8 +2,8 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"

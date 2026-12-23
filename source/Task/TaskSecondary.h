@@ -2,9 +2,9 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManagerData.h"
+#include "../Core/Maths/Vector.h"
+#include "../Core/Maths/Vector2D.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
-#include "../Maths/Vector2D.h"
 #include "../Peds/Ped.h"
 #include "Task.h"
 #include "TaskTimer.h"

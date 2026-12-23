@@ -1,7 +1,7 @@
 #include "sprite2d.h"
 
+#include "../Core/Maths/Maths.h"
 #include "../FrontEnd/ScreenScale.h"
-#include "../Maths/Maths.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "Camera.h"

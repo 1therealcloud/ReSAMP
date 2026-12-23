@@ -1,9 +1,9 @@
 #pragma once
 
+#include "../Core/Maths/Rect.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
 #include "../Effects/fxList.h"
-#include "../Maths/Rect.h"
-#include "../Maths/Vector.h"
 #include "Interior.h"
 #include "InteriorGroup.h"
 

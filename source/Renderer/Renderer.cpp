@@ -2,8 +2,8 @@
 
 #include "../Control/Clock.h"
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
 #include "../GUI/cmdprocs.h"
-#include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"

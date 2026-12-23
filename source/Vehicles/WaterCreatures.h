@@ -1,8 +1,8 @@
 #pragma once
 
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
 #include "../Effects/fxList.h"
-#include "../Maths/Vector.h"
 
 class CObject;
 

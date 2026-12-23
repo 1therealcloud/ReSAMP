@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Maths/Rect.h"
 #include "../Core/dma.h"
-#include "../Maths/Rect.h"
 #include "../Templates/Pool.h"
 
 class CEntity;

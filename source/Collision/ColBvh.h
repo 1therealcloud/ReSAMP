@@ -3,8 +3,8 @@
 // the same triangles in the same order and keep their results. Built with the triangle planes and freed with them
 #pragma once
 
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Vector.h"
 
 class CCollisionData;
 class CColLine;

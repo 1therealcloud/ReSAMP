@@ -3,7 +3,7 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Control/autopilot.h"
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Vector.h"
 #include "Task.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"

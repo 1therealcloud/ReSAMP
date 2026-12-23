@@ -1,10 +1,10 @@
 #include "WeaponEffects.h"
 
 #include "../Control/gamelogic.h"
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/ScreenScale.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector2D.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"

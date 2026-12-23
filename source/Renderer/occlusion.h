@@ -1,8 +1,8 @@
 #pragma once
 
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector.h"
 
 class CActiveOccluder;
 class CMatrix;

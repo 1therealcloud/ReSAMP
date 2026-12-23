@@ -1,6 +1,6 @@
 #include "label.h"
 
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Vector.h"
 #include "../Renderer/Camera.h"
 #include "../World/World.h"
 #include "../platform/wintypes.h"

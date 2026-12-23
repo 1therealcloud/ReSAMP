@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Control/pathfind.h"
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Vector.h"
 #include "../Peds/Ped.h"
 #include "Task.h"
 #include "TaskAnims.h"

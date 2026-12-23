@@ -4,8 +4,8 @@
 // for MIN_HORIZONTAL_ACCEL
 #include "../Control/Stats.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../ModLoader/ModAudio.h"
 #include "../Objects/Physical.h"
 #include "../Peds/player.h"

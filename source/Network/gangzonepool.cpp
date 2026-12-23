@@ -1,7 +1,7 @@
 #include "gangzonepool.h"
 
+#include "../Core/Maths/Rect.h"
 #include "../FrontEnd/Radar.h"
-#include "../Maths/Rect.h"
 #include "../Renderer/color.h"
 #include "../platform/platform.h"
 #include "netgame.h"

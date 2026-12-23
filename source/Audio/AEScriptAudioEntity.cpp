@@ -1,7 +1,7 @@
 #include "AEScriptAudioEntity.h"
 
+#include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
 #include "../Objects/Physical.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/Camera.h"

@@ -1,9 +1,9 @@
 #include "door.h"
 
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
+#include "../Core/Maths/matrix.h"
 #include "../Core/Timer.h"
-#include "../Maths/Maths.h"
-#include "../Maths/matrix.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/Camera.h"

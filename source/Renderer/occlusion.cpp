@@ -1,9 +1,9 @@
 #include "occlusion.h"
 
 #include "../Collision/ColModel.h"
+#include "../Core/Maths/matrix.h"
 #include "../Core/Timer.h"
 #include "../GUI/ExtraSettings.h"
-#include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Entity.h"
 #include "../Objects/Physical.h"

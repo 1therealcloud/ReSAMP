@@ -1,5 +1,5 @@
-#include "../Maths/Quaternion.h"
-#include "../Maths/Vector.h"
+#include "../Core/Maths/Quaternion.h"
+#include "../Core/Maths/Vector.h"
 #include "../Renderer/Camera.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskAnims.h"

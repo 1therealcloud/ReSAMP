@@ -1,12 +1,12 @@
 #include "font.h"
 
 #include "../Core/FileMgr.h"
+#include "../Core/Maths/Rect.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/HudColour.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/ScreenScale.h"
 #include "../FrontEnd/Text.h"
-#include "../Maths/Rect.h"
 #include "../ModLoader/DataMerge.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Scripts/script.h"

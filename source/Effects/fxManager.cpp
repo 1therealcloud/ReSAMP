@@ -9,7 +9,7 @@
 #include <stdlib.h>
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/KeyGen.h"
-#include "../Maths/Maths.h"
+#include "../Core/Maths/Maths.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Camera.h"
 #include "../RwStuff/TxdStore.h"
