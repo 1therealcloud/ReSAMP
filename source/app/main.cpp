@@ -116,12 +116,6 @@ void RsCameraShowRaster(rw::Camera* camera)
     camera->showRaster(0);
 }
 
-uint32 RsTimer()
-{
-    // sdl's millisecond clock in place of timeGetTime (sdl holds the 1ms timer period itself)
-    return (uint32)SDL_GetTicks();
-}
-
 // the frame being drawn, read back through librw's camera raster (gl's back buffer, bottom up rgb), in
 // place of d3d9's front buffer; windowed, the original grabs the window's frame too
 rw::Image* RsGrabScreen(rw::Camera* camera)

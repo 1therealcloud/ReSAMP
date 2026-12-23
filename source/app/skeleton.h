@@ -132,7 +132,6 @@ void RsRwTerminate();
 
 // main.cpp
 rw::bool32 RsInitialize();
-uint32 RsTimer();
 rw::bool32 RsCameraBeginUpdate(rw::Camera* camera);
 void RsCameraShowRaster(rw::Camera* camera);
 rw::Image* RsGrabScreen(rw::Camera* camera);
