@@ -5,7 +5,7 @@
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
-#include "../World/Weather/weather.h"
+#include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "AEAudioEnvironment.h"
 #include "Entities/AEAudioEntity.h"

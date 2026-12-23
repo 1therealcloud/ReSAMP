@@ -12,7 +12,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/Pools/VehiclePool.h"
 #include "../World/Camera/Camera.h"
-#include "handlingMgr.h"
+#include "HandlingMgr.h"
 
 float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
 float fWheelExtensionRate = 0.1f;

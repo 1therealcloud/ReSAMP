@@ -1,8 +1,8 @@
 #include "References.h"
 
 #include "../Peds/Ped.h"
+#include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
 #include "../Vehicles/Heli.h"
 #include "Entity/Entity.h"
 #include "Objects/Object.h"

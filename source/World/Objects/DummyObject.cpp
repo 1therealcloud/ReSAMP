@@ -1,6 +1,6 @@
 #include "DummyObject.h"
 
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../Buildings/IplStore.h"
 #include "../Camera/Camera.h"
 #include "Object.h"

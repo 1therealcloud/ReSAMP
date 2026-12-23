@@ -1,8 +1,8 @@
 // The imgui menu: dear imgui's context, its sdl3 input and its renderer on librw's device
 #include "ImGuiMenu.h"
 
-#include "../Windows/cmdwindow.h"
-#include "../Windows/console.h"
+#include "../Windows/CmdWindow.h"
+#include "../Windows/Console.h"
 #include "GraphicsMenu.h"
 
 #include <imgui.h>
@@ -13,9 +13,9 @@
 #include <imgui_impl_opengl3.h>
 #endif
 #include "../../FrontEnd/Frontend.h"
-#include "../../app/Input/keyboard.h"
-#include "../DXUT/fontrender.h"
-#include "../DXUT/guibase.h"
+#include "../../app/Input/Keyboard.h"
+#include "../DXUT/FontRender.h"
+#include "../DXUT/GuiBase.h"
 
 #include <tracy/Tracy.hpp>
 

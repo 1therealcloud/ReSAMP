@@ -11,7 +11,7 @@
 #include "../World/Camera/Camera.h"
 #include "../app/Input/Pad.h"
 #include "Bike.h"
-#include "handlingMgr.h"
+#include "HandlingMgr.h"
 
 CQuadBike::CQuadBike(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {

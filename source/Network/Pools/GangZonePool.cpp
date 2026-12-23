@@ -4,7 +4,7 @@
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Radar.h"
-#include "../../Renderer/color.h"
+#include "../../Renderer/Color.h"
 #include "../NetGame.h"
 
 #define GANG_ZONE_FLASH_TIME 500

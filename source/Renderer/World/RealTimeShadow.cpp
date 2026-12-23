@@ -4,7 +4,7 @@
 #include "../../Core/Timer.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
-#include "../../Peds/player.h"
+#include "../../Peds/Player.h"
 #include "../../Task/TaskJumpFall.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/Weapon.h"
@@ -12,9 +12,9 @@
 #include "../../World/Entity/Physical.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
-#include "../RwStuff/handy.h"
-#include "../color.h"
-#include "Effects/fx.h"
+#include "../Color.h"
+#include "../RwStuff/Handy.h"
+#include "Effects/Fx.h"
 #include "Shadows.h"
 
 #include <tracy/Tracy.hpp>

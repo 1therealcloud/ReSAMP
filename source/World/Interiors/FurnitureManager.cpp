@@ -5,7 +5,7 @@
 #include "../../Core/General.h"
 #include "../../ModLoader/DataMerge.h"
 #include "../../ModelInfo/ModelInfo.h"
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../2dEffect.h"
 #include "InteriorManager.h"
 

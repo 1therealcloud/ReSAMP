@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../../Core/_types.h"
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../AEBasicDefinitions.h"
 #include "AEAudioEntity.h"
 #include "AETwinLoopSoundManager.h"

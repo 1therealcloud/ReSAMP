@@ -2,8 +2,8 @@
 
 #include "../Core/FileMgr.h"
 #include "../ModLoader/DataMerge.h"
-#include "../Renderer/World/Effects/skidmarks.h"
-#include "../World/Weather/weather.h"
+#include "../Renderer/World/Effects/Skidmarks.h"
+#include "../World/Weather/Weather.h"
 #include "ColPoint.h"
 
 #include <stdio.h>

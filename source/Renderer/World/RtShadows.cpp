@@ -1,6 +1,6 @@
 #include "RtShadows.h"
 
-#include "../../World/Weather/weather.h"
+#include "../../World/Weather/Weather.h"
 
 #ifdef RW_VULKAN
 #include "../../Core/Templates/PtrList.h"
@@ -11,7 +11,7 @@
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
-#include "../../Peds/player.h"
+#include "../../Peds/Player.h"
 #include "../../Task/TaskJumpFall.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/WeaponInfo.h"
@@ -26,8 +26,8 @@
 #include "../Pipes/CustomBuildingDNPipeline.h"
 #include "../Pipes/CustomPipelinesCommon.h"
 #include "../RenderZone.h"
-#include "../RwStuff/lights.h"
-#include "Effects/specialfx.h"
+#include "../RwStuff/Lights.h"
+#include "Effects/SpecialFX.h"
 #include "PointLights.h"
 #include "VisibilityPlugins.h"
 

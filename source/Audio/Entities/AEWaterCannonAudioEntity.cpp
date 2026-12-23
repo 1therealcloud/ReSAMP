@@ -1,6 +1,6 @@
 #include "AEWaterCannonAudioEntity.h"
 
-#include "../../Renderer/World/Effects/watercannon.h"
+#include "../../Renderer/World/Effects/WaterCannon.h"
 #include "../AESoundManager.h"
 #include "../Hardware/AEAudioHardware.h"
 #include "../Hardware/AEAudioUtility.h"

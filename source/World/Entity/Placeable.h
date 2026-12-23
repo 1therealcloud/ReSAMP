@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../../Core/Maths/Maths.h"
+#include "../../Core/Maths/Matrix.h"
 #include "../../Core/Maths/Vector.h"
-#include "../../Core/Maths/matrix.h"
 
 class CSimpleTransform
 {

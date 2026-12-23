@@ -17,7 +17,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/RwStuff/Handy.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Objects/Object.h"

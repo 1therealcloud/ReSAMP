@@ -1,7 +1,7 @@
 #include "CivilianPed.h"
 
 #include "../Network/NetGame.h"
-#include "../Vehicles/handlingMgr.h"
+#include "../Vehicles/HandlingMgr.h"
 
 CCivilianPed::CCivilianPed(ePedType PedType, uint32 PedModelIndex) : CPed(PedType)
 {

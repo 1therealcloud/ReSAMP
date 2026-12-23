@@ -7,9 +7,9 @@
 #include "../../ModelInfo/ClumpModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
+#include "../../Renderer/RwStuff/Handy.h"
 #include "../../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
-#include "../../Renderer/RwStuff/handy.h"
 #include "../../World/Streaming/Streaming.h"
 #include "Clothes.h"
 

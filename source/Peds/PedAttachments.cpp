@@ -6,7 +6,7 @@
 #include "../Network/NetGame.h"
 #include "../Network/Pools/ObjectPool.h"
 #include "../Network/Pools/PlayerPool.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/RwStuff/Handy.h"
 #include "../World/Objects/Object.h"
 #include "../World/Objects/ObjectMaterial.h"
 #include "../World/Pools.h"

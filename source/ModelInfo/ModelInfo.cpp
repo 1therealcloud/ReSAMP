@@ -3,7 +3,7 @@
 #include "../Collision/TempColModels.h"
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/RwStuff/Handy.h"
 #include "../World/2dEffect.h"
 #include "BaseModelInfo.h"
 #include "PedModelInfo.h"

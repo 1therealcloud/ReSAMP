@@ -2,7 +2,7 @@
 
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../Pools.h"
 #include "../Streaming/Streaming.h"
 

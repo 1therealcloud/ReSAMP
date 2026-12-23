@@ -3,7 +3,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
 #include "../Core/Timer.h"
-#include "../Scripts/script.h"
+#include "../Scripts/Script.h"
 #include "../World/Camera/Camera.h"
 #include "Hud.h"
 #include "HudColour.h"

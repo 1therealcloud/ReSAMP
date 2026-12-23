@@ -3,18 +3,18 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/_types.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/RwStuff/Handy.h"
 
 // the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a
 // ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters)
 #define EFFECT_TEXTURE_NAME_LENGTH 24
 #define EFFECT_PARTICLE_NAME_LENGTH 24
 #define PEDQUEUE_SCRIPT_NAME_LENGTH 8
-#define ENTRYEXIT_TITLE_LENGTH 8 // control/entryexits.h defines it too, identically
+#define ENTRYEXIT_TITLE_LENGTH 8 // control/EntryExits.h defines it too, identically
 #define ROADSIGN_TEXT_SIZE 64
 // the older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths)
 #define EFFECT_LIGHT_DEFAULT_DIR_Z 100
-// CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). World/entryexits.h
+// CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). World/EntryExits.h
 // defines it too, identically
 #define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24
 

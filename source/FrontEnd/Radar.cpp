@@ -9,30 +9,30 @@
 #include "../Network/Pools/GangZonePool.h"
 #include "../Network/Pools/PlayerPool.h"
 #include "../Peds/Ped.h"
+#include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
+#include "../Renderer/Color.h"
+#include "../Renderer/Font.h"
+#include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/RwStuff/TxdStore.h"
-#include "../Renderer/RwStuff/handy.h"
 #include "../Renderer/ScreenScale.h"
-#include "../Renderer/World/Effects/specialfx.h"
-#include "../Renderer/color.h"
-#include "../Renderer/font.h"
-#include "../Renderer/sprite2d.h"
-#include "../Scripts/script.h"
+#include "../Renderer/Sprite2d.h"
+#include "../Renderer/World/Effects/SpecialFX.h"
+#include "../Scripts/Script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
+#include "../World/EntryExits.h"
 #include "../World/Objects/Object.h"
+#include "../World/Pickups.h"
 #include "../World/Pools.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../World/entryexits.h"
-#include "../World/pickups.h"
 #include "../app/Game.h"
 #include "../app/Input/Pad.h"
-#include "../app/skeleton.h"
+#include "../app/Skeleton.h"
 #include "Frontend.h"
 #include "Hud.h"
 #include "HudColour.h"
@@ -185,7 +185,7 @@ int32 CRadar::airstrip_blip;
 uint8 CRadar::airstrip_location;
 CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
 
-// the radar's size and position are given for a 640 x 448 screen (skeleton.h's SCREEN_SCALE_X and SCREEN_SCALE_Y)
+// the radar's size and position are given for a 640 x 448 screen (Skeleton.h's SCREEN_SCALE_X and SCREEN_SCALE_Y)
 
 void CRadar::DrawRadarMask()
 {

@@ -22,7 +22,7 @@
 class CMaths
 {
 public:
-    // public so that sprite2d.cpp's and WaterLevel.cpp's own table lookups can read it
+    // public so that Sprite2d.cpp's and WaterLevel.cpp's own table lookups can read it
     static float ms_SinTable[SIN_TABLE_SIZE];
 
     static void InitMathsTables();

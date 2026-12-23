@@ -3,9 +3,9 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/_types.h"
+#include "Door.h"
+#include "HandlingMgr.h"
 #include "Vehicle.h"
-#include "door.h"
-#include "handlingMgr.h"
 
 class CEntity;
 class CPed;

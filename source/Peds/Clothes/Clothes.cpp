@@ -10,7 +10,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/PedModelInfo.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Streaming/Streaming.h"
 #include "../Stats.h"
 #include "ClothesBuilder.h"

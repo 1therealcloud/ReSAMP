@@ -8,7 +8,7 @@
 #include "DriverlessControl.h"
 // no VehicleModelInfo.h: each unit includes it itself
 #include "../Weapons/WeaponInfo.h"
-#include "handlingMgr.h"
+#include "HandlingMgr.h"
 
 class CColModel;
 class CColPoint;

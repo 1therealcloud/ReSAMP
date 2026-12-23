@@ -4,13 +4,13 @@
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Messages.h"
 #include "../../FrontEnd/Text.h"
+#include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
-#include "../../Peds/player.h"
-#include "../../Renderer/font.h"
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Renderer/Font.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
-#include "../app.h"
-#include "../skeleton.h"
+#include "../App.h"
+#include "../Skeleton.h"
 #include "Pad.h"
 
 #include <tracy/Tracy.hpp>
@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// AllValidWinJoys (app.h) and gtaTranslateShiftKey
+// AllValidWinJoys (App.h) and gtaTranslateShiftKey
 
 static const char EmptySettingsFileMarker[] = "THIS FILE IS NOT VALID YET";
 CControllerConfigManager ControlsManager;

@@ -1,7 +1,7 @@
 #include "Collision.h"
 
 #include "../Core/Maths/Maths.h"
-#include "../Core/Maths/matrix.h"
+#include "../Core/Maths/Matrix.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"

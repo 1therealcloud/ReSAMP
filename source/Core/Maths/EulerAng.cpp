@@ -1,5 +1,5 @@
 // Euler angles in any order, after Ken Shoemake's "Euler Angle Conversion" (Graphics Gems IV).
-#include "matrix.h"
+#include "Matrix.h"
 
 #include <float.h>
 

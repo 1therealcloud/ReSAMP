@@ -1,8 +1,8 @@
 #include "CustomRoadsignMgr.h"
 
 #include "../Core/Maths/Vector.h"
+#include "Color.h"
 #include "RwStuff/TxdStore.h"
-#include "color.h"
 
 #include <string.h>
 

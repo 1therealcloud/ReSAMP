@@ -1,7 +1,7 @@
 #include "ObjectMaterialText.h"
 
-#include "../../GUI/DXUT/fontrender.h"
-#include "../../GUI/DXUT/guibase.h"
+#include "../../GUI/DXUT/FontRender.h"
+#include "../../GUI/DXUT/GuiBase.h"
 
 #include <vector>
 

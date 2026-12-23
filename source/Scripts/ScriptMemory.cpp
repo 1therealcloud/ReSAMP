@@ -6,7 +6,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
-#include "script.h"
+#include "Script.h"
 
 #include <unordered_map>
 

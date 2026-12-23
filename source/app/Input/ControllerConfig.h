@@ -1,11 +1,11 @@
 #pragma once
 
 #include "../../Core/_types.h"
-#include "../skeleton.h"
+#include "../Skeleton.h"
 
 #include <stdint.h>
 
-// directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (app/Input/input.cpp)
+// directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (app/Input/Input.cpp)
 struct JoyState
 {
     int32_t lX;

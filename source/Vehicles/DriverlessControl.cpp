@@ -5,7 +5,7 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../World/pathfind.h"
+#include "../World/PathFind.h"
 #include "Automobile.h"
 #include "Heli.h"
 #include "Planes.h"

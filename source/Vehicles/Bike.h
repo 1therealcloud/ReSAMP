@@ -1,10 +1,10 @@
 #pragma once
 
 #include "../Collision/ColPoint.h"
-#include "../Core/Maths/matrix.h"
-#include "../Renderer/World/Effects/skidmarks.h"
+#include "../Core/Maths/Matrix.h"
+#include "../Renderer/World/Effects/Skidmarks.h"
+#include "HandlingMgr.h"
 #include "Vehicle.h"
-#include "handlingMgr.h"
 
 class CColModel;
 class CEntity;

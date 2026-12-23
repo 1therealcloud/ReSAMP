@@ -15,8 +15,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/World/Effects/fxSystem.h"
+#include "../Renderer/RwStuff/Handy.h"
+#include "../Renderer/World/Effects/FxSystem.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
@@ -33,15 +33,15 @@
 #include "../World/Fire.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
-#include "../World/Weather/weather.h"
+#include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "Clothes/Clothes.h"
 #include "IK/IKChain.h"
 #include "Ped.h"
 #include "PedGeometryAnalyser.h"
 #include "PedTaskRecord.h"
+#include "Player.h"
 #include "PlayerPed.h"
-#include "player.h"
 
 #include <float.h>
 #include <stdio.h>

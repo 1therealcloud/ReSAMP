@@ -6,7 +6,7 @@
 #include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/RwStuff/Handy.h"
 #include "../World/Streaming/Streaming.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendAssociation.h"

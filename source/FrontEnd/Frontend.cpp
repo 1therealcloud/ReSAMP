@@ -10,32 +10,32 @@
 #include "../Core/Maths/Rect.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/Timer.h"
-#include "../GUI/DXUT/guibase.h"
-#include "../GUI/wintypes.h"
+#include "../GUI/DXUT/GuiBase.h"
+#include "../GUI/WinTypes.h"
 #include "../ModLoader/ModLoaderMenu.h"
 #include "../Network/Pools/GangZonePool.h"
+#include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/Font.h"
+#include "../Renderer/RwStuff/Handy.h"
+#include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/RwStuff/TxdStore.h"
-#include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/RwStuff/setup.h"
 #include "../Renderer/ScreenScale.h"
-#include "../Renderer/World/Effects/fx.h"
+#include "../Renderer/Sprite2d.h"
+#include "../Renderer/World/Effects/Fx.h"
 #include "../Renderer/World/Renderer.h"
-#include "../Renderer/font.h"
-#include "../Renderer/sprite2d.h"
-#include "../Scripts/script.h"
+#include "../Scripts/Script.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Camera/Camera.h"
+#include "../World/EntryExits.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../World/entryexits.h"
+#include "../app/App.h"
 #include "../app/Frame.h"
 #include "../app/Input/Pad.h"
-#include "../app/app.h"
-#include "../app/skeleton.h"
+#include "../app/Skeleton.h"
 #include "Hud.h"
 #include "HudColour.h"
 #include "MenuSystem.h"
@@ -1649,7 +1649,7 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
     TheCamera.Fade(2.0f, CCamera::FADE_IN);
 }
 
-// only the full-screen map keeps these stretched scales, the menu's own layout uses skeleton.h's
+// only the full-screen map keeps these stretched scales, the menu's own layout uses Skeleton.h's
 // ScreenCentreX / ScreenCentreY / ScreenSizeX / ScreenSizeY (drawing and mouse tests alike)
 float CMenuManager::StretchX(float x)
 {

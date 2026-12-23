@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Maths/Matrix.h"
 #include "../Core/Maths/Vector.h"
-#include "../Core/Maths/matrix.h"
 #include "../Core/_types.h"
 
 class CPhysical;

@@ -4,7 +4,7 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Peds/player.h"
+#include "../Peds/Player.h"
 #include "../app/Game.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../FrontEnd/Text.h"

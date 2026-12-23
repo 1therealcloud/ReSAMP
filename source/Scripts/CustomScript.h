@@ -3,7 +3,7 @@
 // what the plugins add to the scm: commands past sa's own and scripts with a code buffer of their own, their labels
 // negative as a mission's are, run in the active list with the rest
 
-#include "script.h"
+#include "Script.h"
 
 #include <stddef.h>
 #include <string>

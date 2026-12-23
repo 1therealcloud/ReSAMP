@@ -14,14 +14,14 @@
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/World/VisibilityPlugins.h"
 #include "../Vehicles/Automobile.h"
+#include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../app/Input/Pad.h"
 #include "PedIntelligence.h"
-#include "player.h"
+#include "Player.h"
 
 rw::Clump* pNastyClump;
 // nothing reads these two arrays

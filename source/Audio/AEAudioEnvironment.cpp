@@ -6,11 +6,11 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
 #include "../GUI/Menu/ExtraSettings.h"
+#include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Placeable.h"
-#include "../World/Weather/weather.h"
+#include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "Hardware/AEAudioUtility.h"
 

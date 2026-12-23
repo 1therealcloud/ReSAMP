@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Vector.h"
 #include "../Peds/Ped.h"
-#include "../World/pathfind.h"
+#include "../World/PathFind.h"
 #include "Task.h"
 #include "TaskAnims.h"
 #include "TaskTimer.h"

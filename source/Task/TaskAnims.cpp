@@ -6,7 +6,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
-#include "../Core/Maths/matrix.h"
+#include "../Core/Maths/Matrix.h"
 #include "../Core/Timer.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"

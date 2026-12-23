@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Rect.h"
 #include "../Core/_types.h"
-#include "color.h"
+#include "Color.h"
 
 class CMatrix;
 

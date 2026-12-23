@@ -6,8 +6,8 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PedSpecialActions.h"
+#include "Player.h"
 #include "PlayerPed.h"
-#include "player.h"
 
 static bool bSlotUsed[MAX_PLAYER_SLOTS];
 

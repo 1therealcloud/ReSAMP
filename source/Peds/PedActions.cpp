@@ -5,7 +5,7 @@
 #include "../Event/Events.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Scripts/commands.h"
+#include "../Scripts/Commands.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"

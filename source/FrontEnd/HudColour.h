@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/_types.h"
-#include "../Renderer/color.h"
+#include "../Renderer/Color.h"
 
 enum
 {

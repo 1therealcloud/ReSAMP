@@ -9,7 +9,7 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../Event/Events.h"
-#include "../../GUI/gui.h"
+#include "../../GUI/Gui.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/ModelUtil.h"
 #include "../../Peds/CivilianPed.h"

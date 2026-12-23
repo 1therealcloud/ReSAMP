@@ -12,7 +12,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../World/Camera/Camera.h"
 #include "../World/World.h"
-#include "handlingMgr.h"
+#include "HandlingMgr.h"
 
 // this file's own copy of BILLS_EXTENSION_LIMIT
 const float TRAILER_BILLS_EXTENSION_LIMIT = 1.0f;

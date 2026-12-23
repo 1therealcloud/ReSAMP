@@ -4,14 +4,14 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../World/Camera/Camera.h"
-#include "../../World/Weather/weather.h"
+#include "../../World/Weather/Weather.h"
 #include "../../World/World.h"
 #include "../RenderZone.h"
-#include "../RwStuff/lights.h"
-#include "../RwStuff/setup.h"
+#include "../RwStuff/Lights.h"
+#include "../RwStuff/Setup.h"
 #include "../Sprite.h"
+#include "Clouds.h"
 #include "RtShadows.h"
-#include "clouds.h"
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];

@@ -1,9 +1,9 @@
 #include "Messages.h"
 
 #include "../Core/Timer.h"
+#include "../Renderer/Font.h"
 #include "../Renderer/RenderZone.h"
-#include "../Renderer/font.h"
-#include "../Scripts/script.h"
+#include "../Scripts/Script.h"
 #include "../app/Input/ControllerConfig.h"
 #include "Hud.h"
 

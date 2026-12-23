@@ -10,11 +10,11 @@
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Text.h"
-#include "../GUI/Windows/console.h"
+#include "../GUI/Windows/Console.h"
+#include "../Scripts/Commands.h"
 #include "../Scripts/CustomScript.h"
+#include "../Scripts/Script.h"
 #include "../Scripts/ScriptMemory.h"
-#include "../Scripts/commands.h"
-#include "../Scripts/script.h"
 
 #include <SDL3/SDL.h>
 #include <deque>

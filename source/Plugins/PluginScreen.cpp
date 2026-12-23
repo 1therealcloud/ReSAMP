@@ -1,15 +1,15 @@
 // the plugins' input and drawing
-#include "../Core/Maths/matrix.h"
-#include "../GUI/DXUT/guibase.h"
+#include "../Core/Maths/Matrix.h"
+#include "../GUI/DXUT/GuiBase.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/Sprite.h"
-#include "../Renderer/sprite2d.h"
-#include "../Scripts/script.h"
+#include "../Renderer/Sprite2d.h"
+#include "../Scripts/Script.h"
 #include "../World/Camera/Camera.h"
+#include "../app/App.h"
+#include "../app/Input/Keyboard.h"
 #include "../app/Input/Pad.h"
-#include "../app/Input/keyboard.h"
-#include "../app/app.h"
-#include "../app/skeleton.h"
+#include "../app/Skeleton.h"
 #include "PluginApi.h"
 
 #include <SDL3/SDL.h>

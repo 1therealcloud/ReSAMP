@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../GUI/wintypes.h"
+#include "../../GUI/WinTypes.h"
 
 enum
 {

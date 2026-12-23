@@ -15,12 +15,12 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
+#include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
-#include "../Renderer/World/Effects/fx.h"
-#include "../Renderer/World/Effects/fxManager.h"
-#include "../Renderer/World/Effects/fxSystem.h"
-#include "../Renderer/World/Effects/fxUtils.h"
+#include "../Renderer/World/Effects/Fx.h"
+#include "../Renderer/World/Effects/FxManager.h"
+#include "../Renderer/World/Effects/FxSystem.h"
+#include "../Renderer/World/Effects/FxUtils.h"
 #include "../Renderer/World/PointLights.h"
 #include "../Renderer/World/RtShadows.h"
 #include "../Vehicles/Vehicle.h"
@@ -32,8 +32,8 @@
 #include "../World/Pools.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
+#include "Explosion.h"
 #include "Weapon.h"
-#include "explosion.h"
 
 CProjectileInfo gaProjectileInfo[MAX_PROJECTILES];
 CProjectile* CProjectileInfo::ms_apProjectile[MAX_PROJECTILES];

@@ -1,7 +1,7 @@
 // the plugins' peds
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/PlayerPed.h"
-#include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/RwStuff/Handy.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Pools.h"
 #include "../app/Game.h"

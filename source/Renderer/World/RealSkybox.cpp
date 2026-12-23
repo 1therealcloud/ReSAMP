@@ -30,12 +30,12 @@
 #include "../../World/Camera/Camera.h"
 #include "../../World/Weather/Clock.h"
 #include "../../World/Weather/TimeCycle.h"
-#include "../../World/Weather/weather.h"
+#include "../../World/Weather/Weather.h"
 #include "../../app/Game.h"
 #include "../RenderZone.h"
+#include "../RwStuff/Handy.h"
+#include "../RwStuff/Setup.h"
 #include "../RwStuff/TxdLoad.h"
-#include "../RwStuff/handy.h"
-#include "../RwStuff/setup.h"
 #include "Coronas.h"
 
 #include <tracy/Tracy.hpp>

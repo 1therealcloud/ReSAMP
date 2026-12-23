@@ -1,6 +1,6 @@
 // the game's start, its main loop and what renderware's skeleton asks of the platform
 // windows' types and messages, which the gui takes (windows.h itself on windows)
-#include "../GUI/wintypes.h"
+#include "../GUI/WinTypes.h"
 
 #include <SDL3/SDL.h>
 // WinMain is the game's own, sdl only registers the window class
@@ -16,27 +16,27 @@
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Text.h"
-#include "../GUI/DXUT/dxutgui.h"
+#include "../GUI/DXUT/DXUTGui.h"
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/Menu/ImGuiMenu.h"
-#include "../GUI/Windows/console.h"
-#include "../GUI/screenshot.h"
+#include "../GUI/Screenshot.h"
+#include "../GUI/Windows/Console.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/NetGame.h"
 #include "../Peds/Ped.h"
 #include "../Plugins/PluginManager.h"
-#include "../Renderer/RwStuff/setup.h"
+#include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/World/PostEffects.h"
 #include "../World/Camera/Camera.h"
+#include "App.h"
 #include "Frame.h"
 #include "Game.h"
 #include "Input/ControllerConfig.h"
 #include "Input/Pad.h"
-#include "app.h"
-#include "internal.h"
-#include "skeleton.h"
-#include "startuplog.h"
+#include "Internal.h"
+#include "Skeleton.h"
+#include "StartupLog.h"
 
 #include <SDL3/SDL_main.h>
 #include <tracy/Tracy.hpp>

@@ -121,7 +121,7 @@ enum eSwimStates
 // hand's or foot's height from the ped's that splashes, an AI ped's bubble chance (%) and the divisor of the player's
 // (the breath used, in %), the skin hierarchy node the bubbles start at, and the bubbles' alpha, size, life and rise
 // speed.
-// The particles' light multiplier and its limit are fxSystem.h's FX_LIGHT_MULT_FULL and FX_LIGHT_MULT_LIMIT
+// The particles' light multiplier and its limit are FxSystem.h's FX_LIGHT_MULT_FULL and FX_LIGHT_MULT_LIMIT
 #define SWIM_RIPPLE_FWD_OFFSET 0.4f
 #define SWIM_AI_RIPPLE_HEIGHT 0.5f
 #define SWIM_WAKE_ALPHA 0.2f

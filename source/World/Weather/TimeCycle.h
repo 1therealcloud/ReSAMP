@@ -3,7 +3,7 @@
 #include "../../Collision/ColBox.h"
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/_types.h"
-#include "../../Renderer/color.h"
+#include "../../Renderer/Color.h"
 
 class CTimeCycleBox
 {

@@ -80,7 +80,7 @@ add_executable(gta_sa WIN32
 	Audio/Entities/AEWeaponAudioEntity.cpp
 	Audio/Entities/AEWeatherAudioEntity.cpp
 	Audio/AudioEngine.cpp
-	Audio/audiozones.cpp
+	Audio/AudioZones.cpp
 	World/Buildings/Building.cpp
 	World/Buildings/IplStore.cpp
 	World/Buildings/RemovedBuildings.cpp
@@ -100,29 +100,29 @@ add_executable(gta_sa WIN32
 	Collision/ColTriangle.cpp
 	Collision/TempColModels.cpp
 	Vehicles/DriverlessControl.cpp
-	World/entryexits.cpp
+	World/EntryExits.cpp
 	Peds/Respawn.cpp
-	World/garages.cpp
-	World/pathfind.cpp
-	World/pickups.cpp
-	Scripts/script.cpp
-	Scripts/script2.cpp
-	Scripts/script3.cpp
-	Scripts/script4.cpp
-	Scripts/script5.cpp
-	Scripts/script6.cpp
-	Scripts/script7.cpp
-	Scripts/script8.cpp
-	Scripts/script9.cpp
-	Scripts/script10.cpp
-	Scripts/script11.cpp
-	Scripts/script12.cpp
-	Scripts/script13.cpp
+	World/Garages.cpp
+	World/PathFind.cpp
+	World/Pickups.cpp
+	Scripts/Script.cpp
+	Scripts/Script2.cpp
+	Scripts/Script3.cpp
+	Scripts/Script4.cpp
+	Scripts/Script5.cpp
+	Scripts/Script6.cpp
+	Scripts/Script7.cpp
+	Scripts/Script8.cpp
+	Scripts/Script9.cpp
+	Scripts/Script10.cpp
+	Scripts/Script11.cpp
+	Scripts/Script12.cpp
+	Scripts/Script13.cpp
 	FrontEnd/OnscreenTimer.cpp
 	Peds/Route.cpp
-	World/shopping.cpp
+	World/Shopping.cpp
 	Scripts/Native/World.cpp
-	World/trafficlights.cpp
+	World/TrafficLights.cpp
 	World/Camera/Camera.cpp
 	World/Weather/Clock.cpp
 	app/Input/ControllerConfig.cpp
@@ -144,7 +144,7 @@ add_executable(gta_sa WIN32
 	app/Input/Pad.cpp
 	World/Entity/Physical.cpp
 	World/Entity/Placeable.cpp
-	Peds/player.cpp
+	Peds/Player.cpp
 	World/Pools.cpp
 	Core/Templates/PtrList.cpp
 	Core/Templates/QuadTree.cpp
@@ -158,20 +158,20 @@ add_executable(gta_sa WIN32
 	World/World.cpp
 	World/Zones.cpp
 	World/Camera/ScriptCamera.cpp
-	Renderer/World/Effects/fx.cpp
-	Renderer/World/Effects/fxEmitter.cpp
-	Renderer/World/Effects/fxInfo.cpp
-	Renderer/World/Effects/fxInterp.cpp
+	Renderer/World/Effects/Fx.cpp
+	Renderer/World/Effects/FxEmitter.cpp
+	Renderer/World/Effects/FxInfo.cpp
+	Renderer/World/Effects/FxInterp.cpp
 	Core/Templates/ItemList.cpp
-	Renderer/World/Effects/fxLoad.cpp
-	Renderer/World/Effects/fxManager.cpp
-	Renderer/World/Effects/fxMem.cpp
-	Renderer/World/Effects/fxPrim.cpp
-	Renderer/World/Effects/fxSystem.cpp
-	Renderer/World/Effects/fxUtils.cpp
-	Renderer/World/Effects/skidmarks.cpp
-	Renderer/World/Effects/specialfx.cpp
-	Renderer/World/Effects/watercannon.cpp
+	Renderer/World/Effects/FxLoad.cpp
+	Renderer/World/Effects/FxManager.cpp
+	Renderer/World/Effects/FxMem.cpp
+	Renderer/World/Effects/FxPrim.cpp
+	Renderer/World/Effects/FxSystem.cpp
+	Renderer/World/Effects/FxUtils.cpp
+	Renderer/World/Effects/Skidmarks.cpp
+	Renderer/World/Effects/SpecialFX.cpp
+	Renderer/World/Effects/WaterCannon.cpp
 	Event/EventHandler.cpp
 	Event/EventGroup.cpp
 	Event/Events.cpp
@@ -236,7 +236,7 @@ add_executable(gta_sa WIN32
 	Peds/PedGeometryAnalyser.cpp
 	Peds/IK/PedIK.cpp
 	Peds/PedIntelligence.cpp
-	Peds/pedplacement.cpp
+	Peds/PedPlacement.cpp
 	Peds/PedParachute.cpp
 	Peds/PedTaskRecord.cpp
 	Peds/PlayerPed.cpp
@@ -255,19 +255,19 @@ add_executable(gta_sa WIN32
 	Peds/IK/BoneNode.cpp
 	Peds/IK/IKChain.cpp
 	World/2dEffect.cpp
-	World/birds.cpp
-	Renderer/World/clouds.cpp
+	World/Birds.cpp
+	Renderer/World/Clouds.cpp
 	Renderer/World/Coronas.cpp
 	Renderer/CustomCarPlateMgr.cpp
 	Renderer/CustomRoadsignMgr.cpp
 	Renderer/Draw.cpp
-	World/fluff.cpp
-	Renderer/font.cpp
-	World/glass.cpp
+	World/Fluff.cpp
+	Renderer/Font.cpp
+	World/Glass.cpp
 	Renderer/World/GpuScene.cpp
 	Renderer/Im2dCache.cpp
-	Renderer/mblur.cpp
-	Renderer/World/occlusion.cpp
+	Renderer/MBlur.cpp
+	Renderer/World/Occlusion.cpp
 	Renderer/World/PointLights.cpp
 	Renderer/World/PostEffects.cpp
 	Renderer/World/CloudLayer.cpp
@@ -276,16 +276,16 @@ add_executable(gta_sa WIN32
 	Renderer/World/RtShadows.cpp
 	Renderer/World/Shadows.cpp
 	Renderer/Sprite.cpp
-	Renderer/sprite2d.cpp
+	Renderer/Sprite2d.cpp
 	Renderer/World/StencilShadows.cpp
 	World/Streaming/Streaming.cpp
-	World/Weather/weather.cpp
-	World/Weather/windmodifiers.cpp
-	Renderer/World/worldscan.cpp
-	World/zonecull.cpp
+	World/Weather/Weather.cpp
+	World/Weather/WindModifiers.cpp
+	Renderer/World/WorldScan.cpp
+	World/ZoneCull.cpp
 	World/Streaming/StreamingUtil.cpp
-	Renderer/RwStuff/handy.cpp
-	Renderer/RwStuff/lights.cpp
+	Renderer/RwStuff/Handy.cpp
+	Renderer/RwStuff/Lights.cpp
 	Core/MemoryMgr.cpp
 	Renderer/RwStuff/NodeNamePlugin.cpp
 	Renderer/RwStuff/PipelinePlugin.cpp
@@ -314,17 +314,17 @@ add_executable(gta_sa WIN32
 	Vehicles/Automobile.cpp
 	Vehicles/Bike.cpp
 	Vehicles/Bmx.cpp
-	Vehicles/boat.cpp
+	Vehicles/Boat.cpp
 	Vehicles/DamageMgr.cpp
-	Vehicles/door.cpp
+	Vehicles/Door.cpp
 	Vehicles/Floater.cpp
-	Vehicles/handlingMgr.cpp
+	Vehicles/HandlingMgr.cpp
 	Vehicles/Heli.cpp
 	Vehicles/MonsterTruck.cpp
 	Vehicles/Planes.cpp
 	Vehicles/QuadBike.cpp
 	Vehicles/Trailer.cpp
-	Vehicles/train.cpp
+	Vehicles/Train.cpp
 	Vehicles/Transmission.cpp
 	Vehicles/Vehicle.cpp
 	Vehicles/VehicleAnimGroupData.cpp
@@ -340,51 +340,51 @@ add_executable(gta_sa WIN32
 	Weapons/WeaponEffects.cpp
 	Weapons/WeaponInfo.cpp
 	app/main.cpp
-	app/startuplog.cpp
-	app/window.cpp
-	app/Input/input.cpp
-	app/events.cpp
-	app/Input/keyboard.cpp
-	app/Input/padstate.cpp
-	app/skeleton.cpp
+	app/StartupLog.cpp
+	app/Window.cpp
+	app/Input/Input.cpp
+	app/Events.cpp
+	app/Input/Keyboard.cpp
+	app/Input/PadState.cpp
+	app/Skeleton.cpp
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp
 	Scripts/ScriptMemory.cpp
 	Audio/ScriptAudioStream.cpp
-	GUI/Labels/chatbubble.cpp
-	GUI/Windows/chatwindow.cpp
-	GUI/Windows/cmdprocs.cpp
-	GUI/clientconfig.cpp
-	GUI/Windows/cmdwindow.cpp
-	GUI/Windows/deathwindow.cpp
-	GUI/Windows/dialog.cpp
-	GUI/DXUT/dxutgui.cpp
-	GUI/DXUT/dxutime.cpp
-	GUI/Windows/downloadwindow.cpp
-	GUI/DXUT/fontface.cpp
-	GUI/DXUT/fontrender.cpp
+	GUI/Labels/ChatBubble.cpp
+	GUI/Windows/ChatWindow.cpp
+	GUI/Windows/CmdProcs.cpp
+	GUI/ClientConfig.cpp
+	GUI/Windows/CmdWindow.cpp
+	GUI/Windows/DeathWindow.cpp
+	GUI/Windows/Dialog.cpp
+	GUI/DXUT/DXUTGui.cpp
+	GUI/DXUT/DXUTIME.cpp
+	GUI/Windows/DownloadWindow.cpp
+	GUI/DXUT/FontFace.cpp
+	GUI/DXUT/FontRender.cpp
 	GUI/Menu/GraphicsMenu.cpp
-	GUI/gui.cpp
+	GUI/Gui.cpp
 	GUI/Menu/ImGuiMenu.cpp
-	GUI/Windows/console.cpp
-	GUI/DXUT/guibase.cpp
-	GUI/Windows/helpdialog.cpp
-	GUI/Labels/label.cpp
-	GUI/Windows/netstats.cpp
+	GUI/Windows/Console.cpp
+	GUI/DXUT/GuiBase.cpp
+	GUI/Windows/HelpDialog.cpp
+	GUI/Labels/Label.cpp
+	GUI/Windows/NetStats.cpp
 	World/Objects/ObjectMaterialText.cpp
 	World/Objects/ObjectScript.cpp
-	GUI/Labels/playertags.cpp
-	GUI/Windows/scoreboard.cpp
-	GUI/screenshot.cpp
-	GUI/Windows/spawnscreen.cpp
-	GUI/TextDraw/textdraw.cpp
-	GUI/TextDraw/model_preview.cpp
-	GUI/TextDraw/textdrawselection.cpp
-	GUI/objectedit.cpp
+	GUI/Labels/PlayerTags.cpp
+	GUI/Windows/ScoreBoard.cpp
+	GUI/Screenshot.cpp
+	GUI/Windows/SpawnScreen.cpp
+	GUI/TextDraw/TextDraw.cpp
+	GUI/TextDraw/ModelPreview.cpp
+	GUI/TextDraw/TextDrawSelection.cpp
+	GUI/ObjectEdit.cpp
 )
 
 if(WIN32)
-	target_sources(gta_sa PRIVATE app/gta_sa.rc app/devicedialog.cpp Core/Platform/windows.cpp)
+	target_sources(gta_sa PRIVATE app/gta_sa.rc app/DeviceDialog.cpp Core/Platform/windows.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	target_sources(gta_sa PRIVATE Core/Platform/posix.cpp Core/Platform/linux.cpp)
 elseif(APPLE)

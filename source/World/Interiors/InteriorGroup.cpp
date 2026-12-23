@@ -7,7 +7,7 @@
 #include "../../ModelInfo/ClumpModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Peds/Ped.h"
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../2dEffect.h"
 #include "../Entity/Entity.h"
 #include "../Streaming/Streaming.h"

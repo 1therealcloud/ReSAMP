@@ -1,8 +1,8 @@
 #include "LabelPool.h"
 
 #include "../../Core/Charset.h"
-#include "../../GUI/Windows/chatwindow.h"
-#include "../../GUI/gui.h"
+#include "../../GUI/Gui.h"
+#include "../../GUI/Windows/ChatWindow.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/Camera/Camera.h"

@@ -8,7 +8,7 @@
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Peds/Stats.h"
 #include "../Task/TaskAttack.h"
-#include "../Vehicles/handlingMgr.h"
+#include "../Vehicles/HandlingMgr.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 

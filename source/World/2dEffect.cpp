@@ -2,7 +2,7 @@
 
 #include "../Core/MemoryMgr.h"
 #include "../Renderer/RwStuff/TxdStore.h"
-#include "../Vehicles/handlingMgr.h"
+#include "../Vehicles/HandlingMgr.h"
 #include "Camera/Camera.h"
 
 #include <string.h>

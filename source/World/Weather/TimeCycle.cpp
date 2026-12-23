@@ -7,13 +7,13 @@
 #include "../../Renderer/World/PostEffects.h"
 #include "../../Renderer/World/Shadows.h"
 #include "../Camera/Camera.h"
-#include "../zonecull.h"
+#include "../ZoneCull.h"
 #include "Clock.h"
-#include "weather.h"
+#include "Weather.h"
 // for handling.cfg's units
 #include "../../Core/FileMgr.h"
 #include "../../ModLoader/DataMerge.h"
-#include "../../Vehicles/handlingMgr.h"
+#include "../../Vehicles/HandlingMgr.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -20,9 +20,9 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
@@ -33,7 +33,7 @@
 #include "TaskTypes.h"
 // for CTaskUtilityLineUpPedWithCar::ProcessPed
 #include "../Collision/Collision.h"
-#include "../Peds/pedplacement.h"
+#include "../Peds/PedPlacement.h"
 
 const float CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut = 0.2f;
 float CCarEnterExit::ms_fPlayerMinQuitTime = 500.0f;

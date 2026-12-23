@@ -1,9 +1,9 @@
 #include "Sprite.h"
 
 #include "../Core/Maths/Maths.h"
-#include "../Core/Maths/matrix.h"
+#include "../Core/Maths/Matrix.h"
 #include "Draw.h"
-#include "sprite2d.h"
+#include "Sprite2d.h"
 
 bool CSprite::m_bFlushSpriteBufferSwitchZTest;
 static int32 nSpriteBufferIndex;

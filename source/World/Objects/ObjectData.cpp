@@ -7,7 +7,7 @@
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ClumpModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
-#include "../../Renderer/World/Effects/fxManager.h"
+#include "../../Renderer/World/Effects/FxManager.h"
 #include "Object.h"
 
 #include <stdio.h>

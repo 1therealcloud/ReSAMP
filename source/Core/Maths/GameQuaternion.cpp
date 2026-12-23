@@ -1,6 +1,6 @@
 #include "GameQuaternion.h"
 
-#include "matrix.h"
+#include "Matrix.h"
 
 #include <math.h>
 

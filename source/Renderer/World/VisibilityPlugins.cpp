@@ -14,7 +14,7 @@
 #include "../../app/Game.h"
 #include "../Pipes/CustomPipelinesCommon.h"
 #include "../RenderZone.h"
-#include "../RwStuff/lights.h"
+#include "../RwStuff/Lights.h"
 #include "Renderer.h"
 
 #include <tracy/Tracy.hpp>

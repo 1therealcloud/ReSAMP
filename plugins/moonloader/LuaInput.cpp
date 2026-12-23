@@ -2,7 +2,7 @@
 #include "LuaNatives.h"
 #include "MoonLoader.h"
 
-#include <GUI/wintypes.h>
+#include <GUI/WinTypes.h>
 
 #include <string.h>
 #include <string>

@@ -2,16 +2,16 @@
 
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
-#include "../GUI/Windows/chatwindow.h"
-#include "../GUI/Windows/cmdwindow.h"
-#include "../GUI/gui.h"
+#include "../GUI/Gui.h"
+#include "../GUI/Windows/ChatWindow.h"
+#include "../GUI/Windows/CmdWindow.h"
 #include "../ModelInfo/ModelUtil.h"
+#include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/Weather/Clock.h"
-#include "../World/Weather/weather.h"
+#include "../World/Weather/Weather.h"
 #include "../World/World.h"
 
 #include <stdlib.h>

@@ -2,7 +2,7 @@
 
 #include "../Core/MemoryMgr.h"
 #include "../ModelInfo/ClumpModelInfo.h"
-#include "../Vehicles/handlingMgr.h"
+#include "../Vehicles/HandlingMgr.h"
 #include "ColLoader.h"
 #include "ColModel.h"
 

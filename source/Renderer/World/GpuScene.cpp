@@ -2,7 +2,7 @@
 
 #include "../../Collision/ColModel.h"
 #include "../../Core/Maths/Maths.h"
-#include "../../GUI/Windows/cmdprocs.h"
+#include "../../GUI/Windows/CmdProcs.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -13,12 +13,12 @@
 #include "../../World/Objects/ObjectMaterial.h"
 #include "../Draw.h"
 #include "../Pipes/CustomPipelinesCommon.h"
-#include "../RwStuff/lights.h"
-#include "../RwStuff/setup.h"
+#include "../RwStuff/Lights.h"
+#include "../RwStuff/Setup.h"
+#include "Occlusion.h"
 #include "PointLights.h"
 #include "PostEffects.h"
 #include "Renderer.h"
-#include "occlusion.h"
 
 #include <tracy/Tracy.hpp>
 

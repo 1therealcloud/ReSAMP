@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/_types.h"
-#include "component.h"
+#include "Component.h"
 
 class CAutomobile;
 

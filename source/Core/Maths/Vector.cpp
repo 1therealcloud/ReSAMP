@@ -1,6 +1,6 @@
 #include "Vector.h"
 
-#include "matrix.h"
+#include "Matrix.h"
 
 CVector CrossProduct(const CVector& v1, const CVector& v2)
 {

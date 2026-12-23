@@ -2,14 +2,14 @@
 
 #include "../Core/Timer.h"
 #include "../Core/_types.h"
-#include "../Renderer/color.h"
+#include "../Renderer/Color.h"
 
 inline uint32 GETTIMEINMILLISECONDS()
 {
     return CTimer::GetCurrentTimeInPauseMode();
 }
 
-#include "../Renderer/sprite2d.h"
+#include "../Renderer/Sprite2d.h"
 #include "../app/Input/ControllerConfig.h"
 
 class CRect;

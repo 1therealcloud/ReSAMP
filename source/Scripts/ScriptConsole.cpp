@@ -2,11 +2,11 @@
 
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
-#include "../GUI/Windows/console.h"
+#include "../GUI/Windows/Console.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "Commands.h"
 #include "CustomScript.h"
-#include "commands.h"
-#include "script.h"
+#include "Script.h"
 
 #include <SDL3/SDL.h>
 

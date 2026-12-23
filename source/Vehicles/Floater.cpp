@@ -10,15 +10,15 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/player.h"
-#include "../Renderer/World/Effects/fx.h"
-#include "../Renderer/World/Effects/fxSystem.h"
-#include "../Renderer/World/Effects/fxUtils.h"
+#include "../Peds/Player.h"
+#include "../Renderer/World/Effects/Fx.h"
+#include "../Renderer/World/Effects/FxSystem.h"
+#include "../Renderer/World/Effects/FxUtils.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Physical.h"
 #include "../World/Water/WaterLevel.h"
+#include "HandlingMgr.h"
 #include "Vehicle.h"
-#include "handlingMgr.h"
 
 float fVolMultiplier = 1.0f;
 

@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "handlingMgr.h"
+#include "HandlingMgr.h"
 
 #include <stdio.h>
 #include <string.h>

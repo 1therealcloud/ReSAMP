@@ -2,9 +2,9 @@
 
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/Timer.h"
+#include "../RwStuff/Lights.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/RenderEnv.h"
-#include "../RwStuff/lights.h"
 #include "CustomPipelinesCommon.h"
 
 #include <tracy/Tracy.hpp>
