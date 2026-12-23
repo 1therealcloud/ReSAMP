@@ -5,7 +5,6 @@
 #include "../Renderer/color.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
-#include "../World/FileLoader.h"
 #include "PC_GrassRenderer.h"
 #include "PC_PlantsMgr.h"
 #include "PlantSurfPropMgr.h"
@@ -206,7 +205,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
 
     bool bLoaded = true;
     char* pLine;
-    while ((pLine = CFileLoader::LoadLine(fd)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fd)) != NULL)
     {
         if (!strcmp(pLine, ";the end"))
             break;

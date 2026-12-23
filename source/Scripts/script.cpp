@@ -14,7 +14,6 @@
 #include "../Control/pickups.h"
 #include "../Control/restart.h"
 #include "../Control/shopping.h"
-#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Log.h"
 #include "../Core/Timer.h"

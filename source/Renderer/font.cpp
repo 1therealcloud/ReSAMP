@@ -10,7 +10,6 @@
 #include "../ModLoader/DataMerge.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Scripts/script.h"
-#include "../World/FileLoader.h"
 #include "Camera.h"
 #include "RenderZone.h"
 #include "Sprite.h"
@@ -91,7 +90,7 @@ void CFont::LoadFontValues()
     CFileMgr::SetDir("");
     s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\FONTS.DAT"), "rb");
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == 0)
             continue;
@@ -100,18 +99,18 @@ void CFont::LoadFontValues()
 
         if (!strcmp(title, "[TOTAL_FONTS]"))
         {
-            pLine = CFileLoader::LoadLine(fid);
+            pLine = CFileMgr::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
         }
         else if (!strcmp(title, "[FONT_ID]"))
         {
-            pLine = CFileLoader::LoadLine(fid);
+            pLine = CFileMgr::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
             font_number_in_use = num[0];
         }
         else if (!strcmp(title, "[REPLACEMENT_SPACE_CHAR]"))
         {
-            pLine = CFileLoader::LoadLine(fid);
+            pLine = CFileMgr::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
             Size[font_number_in_use].x[FONT_REPLACEMENT_SPACE_CHAR] = num[0];
         }
@@ -119,7 +118,7 @@ void CFont::LoadFontValues()
         {
             for (uint16 char_num = 0; char_num < FONT_NUM_PROP_CHARACTERS; char_num += 8)
             {
-                pLine = CFileLoader::LoadLine(fid);
+                pLine = CFileMgr::LoadLine(fid);
                 sscanf(pLine, "%d  %d  %d  %d  %d  %d  %d  %d", &num[0], &num[1], &num[2], &num[3], &num[4], &num[5], &num[6], &num[7]);
                 for (uint8 c = 0; c < 8; c++)
                     Size[font_number_in_use].x[char_num + c] = num[c];
@@ -127,7 +126,7 @@ void CFont::LoadFontValues()
         }
         else if (!strcmp(title, "[UNPROP]"))
         {
-            pLine = CFileLoader::LoadLine(fid);
+            pLine = CFileMgr::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
             Size[font_number_in_use].NonProportionalWidth = num[0];
         }

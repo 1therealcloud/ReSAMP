@@ -54,65 +54,13 @@
 #include "../Vehicles/train.h"
 #include "../app/Frame.h"
 #include "../app/Game.h"
-#include "../app/app.h"
 #include "World.h"
 
 #include <new>
 #include <stdio.h>
 #include <string.h>
 
-char CFileLoader::ms_line[FILELOADER_LINE_LEN];
-
 static int32 gpRelatedModelInfoIndex;
-
-char* CFileLoader::LoadLine(s_native fid)
-{
-    int32 linePosn;
-    char* pLineStart = ms_line;
-
-    if (!CFileMgr::ReadLine(fid, ms_line, FILELOADER_LINE_LEN))
-        return NULL;
-
-    for (linePosn = 0; ms_line[linePosn] != '\0'; linePosn++)
-    {
-        if ((unsigned char)ms_line[linePosn] < ' ' || ms_line[linePosn] == ',')
-            ms_line[linePosn] = ' ';
-    }
-
-    while ((unsigned char)*pLineStart <= ' ' && *pLineStart != '\0')
-        pLineStart++;
-
-    return pLineStart;
-}
-
-char* CFileLoader::LoadLine(uint8** ppData, int32& size)
-{
-    char* pLineStart = (char*)PC_Scratch;
-    uint8* pData = *ppData;
-
-    if (size <= 0 || *pData == '\0')
-        return NULL;
-
-    while (size > 0 && *pData != '\n' && *pData != '\0')
-    {
-        if (*pData < ' ' || *pData == ',')
-            *pLineStart = ' ';
-        else
-            *pLineStart = *pData;
-        pLineStart++;
-        pData++;
-        size--;
-    }
-    pData++;
-    *ppData = pData;
-    *pLineStart = '\0';
-
-    pLineStart = (char*)PC_Scratch;
-    while ((unsigned char)*pLineStart <= ' ' && *pLineStart != '\0')
-        pLineStart++;
-
-    return pLineStart;
-}
 
 void GetNameAndDamage(const char* pName, char* pObjName, size_t objNameSize, bool& bIsDamageModel)
 {
@@ -533,7 +481,7 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
     char strFilename[255];
     StrCopy(strFilename, pFilename);
 
-    while ((pLine = LoadLine(id)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(id)) != NULL)
     {
         if (LINE_IS_EMPTY_OR_COMMENT(pLine))
             continue;
@@ -989,7 +937,7 @@ void CObjectData::Initialise(const char* pFilename, bool bReload)
 
     int32 nObjectIndex = 5;
 
-    for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
+    for (pLine = CFileMgr::LoadLine(fid); pLine; pLine = CFileMgr::LoadLine(fid))
     {
         if (*pLine == ';' || *pLine == '\0')
             continue;
@@ -1548,7 +1496,7 @@ void CFileLoader::LoadScene(const char* pFilename)
 
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
 
-    while ((pLine = LoadLine(id)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(id)) != NULL)
     {
         if (LINE_IS_EMPTY_OR_COMMENT(pLine))
             continue;
@@ -1908,7 +1856,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
     for (i = 0; i < 4; i++)
         ms_numWheelUpgrades[i] = 0;
 
-    for (pLine = CFileLoader::LoadLine(fd); pLine; pLine = CFileLoader::LoadLine(fd))
+    for (pLine = CFileMgr::LoadLine(fd); pLine; pLine = CFileMgr::LoadLine(fd))
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -2266,7 +2214,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
 
     fd = CFileMgr::OpenFile(CModData::GetPath(pDatFilename), "r");
 
-    while ((pLine = LoadLine(fd)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fd)) != NULL)
     {
         if (*pLine == '#')
             continue;

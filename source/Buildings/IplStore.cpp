@@ -228,7 +228,7 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
     }
     else
     {
-        while ((pLine = CFileLoader::LoadLine(&pData, size)) != NULL)
+        while ((pLine = CFileMgr::LoadLine(&pData, size)) != NULL)
         {
             if (LINE_IS_EMPTY_OR_COMMENT(pLine))
                 continue;
@@ -357,7 +357,7 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
     }
     else
     {
-        while ((pLine = CFileLoader::LoadLine(&pData, size)) != NULL)
+        while ((pLine = CFileMgr::LoadLine(&pData, size)) != NULL)
         {
             if (LINE_IS_EMPTY_OR_COMMENT(pLine))
                 continue;

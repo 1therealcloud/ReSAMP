@@ -11,6 +11,7 @@
 #include "../Control/Clock.h"
 #include "../Control/Zones.h"
 #include "../Core/Exceptions.h"
+#include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Timer.h"
 #include "../ModLoader/ModLoaderIni.h"
@@ -47,7 +48,6 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Vehicles/Vehicle.h"
-#include "../app/app.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"
@@ -276,7 +276,7 @@ static bool ParseColourTag(const char* text, const char* end, ImU32& colour)
 
 static void MakePath(char* buffer, size_t size, const char* name)
 {
-    snprintf(buffer, size, "%s" PATH_SEPARATOR_STRING "%s", InitUserDirectories(), name);
+    snprintf(buffer, size, "%s" PATH_SEPARATOR_STRING "%s", CFileMgr::GetUserDirectory(), name);
 }
 
 static void SaveIni()

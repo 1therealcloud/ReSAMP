@@ -2,7 +2,6 @@
 #include "Cleo.h"
 
 #include "../../Audio/ScriptAudioStream.h"
-#include "../../Core/FileMgr.h"
 #include "../../Core/Log.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Hud.h"

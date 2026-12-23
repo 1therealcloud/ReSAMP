@@ -13,7 +13,6 @@
 #endif
 #include "../Core/MemoryMgr.h"
 #include "../Renderer/Camera.h"
-#include "../app/app.h"
 #include "../platform/platform.h"
 #include "AEAudioUtility.h"
 #include "AEDataStream.h"
@@ -50,7 +49,7 @@ tUserTrackFileType audioFileTypes[4] = {
 // a file in the user files folder: other threads use these, so no changing dir
 static void GetUserFilePath(char* pPath, size_t size, const char* pName)
 {
-    snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING "%s", InitUserDirectories(), pName);
+    snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING "%s", CFileMgr::GetUserDirectory(), pName);
 }
 
 CUserTracksStuff::CUserTracksStuff()

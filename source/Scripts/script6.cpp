@@ -3,7 +3,6 @@
 #include "../Control/Stats.h"
 #include "../Control/gamelogic.h"
 #include "../Control/pickups.h"
-#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"

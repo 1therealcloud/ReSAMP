@@ -4,7 +4,6 @@
 #include "../ModLoader/DataMerge.h"
 #include "../Renderer/skidmarks.h"
 #include "../Renderer/weather.h"
-#include "../World/FileLoader.h"
 #include "ColPoint.h"
 
 #include <stdio.h>
@@ -32,7 +31,7 @@ void SurfaceInfos_c::LoadAdhesiveLimits()
     fid = CFileMgr::OpenFile(CModData::GetPath("data\\surface.dat"), "rb");
 
     int32 j = 0;
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == ';' || *pLine == '\0')
             continue;
@@ -71,7 +70,7 @@ void SurfaceInfos_c::LoadSurfaceInfos()
     s_native fileId = CFileMgr::OpenFile(CModData::GetPath("data\\surfinfo.dat"), "r");
 
     char* pLine;
-    while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fileId)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -181,7 +180,7 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
     s_native fileId = CFileMgr::OpenFile(CModData::GetPath("data\\surfaud.dat"), "r");
 
     char* pLine;
-    while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fileId)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;

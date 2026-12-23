@@ -10,6 +10,7 @@
 #include "../Control/Stats.h"
 #include "../Control/entryexits.h"
 #include "../Control/shopping.h"
+#include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Radar.h"
@@ -31,7 +32,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../World/World.h"
 #include "../app/Game.h"
-#include "../app/app.h"
 #include "../app/keyboard.h"
 #include "../platform/charset.h"
 #include "../platform/platform.h"
@@ -499,7 +499,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* p)
     Utf8ToServer(m_pPlayerPool->GetLocalPlayerName(), szName, sizeof(szName));
     char szGpci[101] = {0};
     // sa-mp seeds with the user files path from its 5th char
-    const char* szUserDir = InitUserDirectories();
+    const char* szUserDir = CFileMgr::GetUserDirectory();
     GenerateGpci(szGpci, strlen(szUserDir) > 4 ? szUserDir + 4 : szUserDir, 1001);
 
     RakNet::BitStream bsOut;

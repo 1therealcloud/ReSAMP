@@ -5,7 +5,6 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../app/Pad.h"
-#include "../app/app.h"
 #include "../platform/platform.h"
 #include "Plugins/Cleo.h"
 #include "ScriptMemory.h"
@@ -342,5 +341,5 @@ void CCustomScripts::SetDirectoryToGame()
 
 void CCustomScripts::SetDirectoryToUser()
 {
-    s_Directory = InitUserDirectories();
+    s_Directory = CFileMgr::GetUserDirectory();
 }

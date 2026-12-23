@@ -3,7 +3,6 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../ModLoader/ModLoader.h"
-#include "app.h"
 
 #include <SDL3/SDL.h>
 #include <buildinfo.h>
@@ -119,7 +118,7 @@ void LogStartup(int argc, char** argv)
     CLog::Print("");
 
     CLog::Print("* game folder: %s", CFileMgr::GetRootDirectory());
-    CLog::Print("* user files: %s", InitUserDirectories());
+    CLog::Print("* user files: %s", CFileMgr::GetUserDirectory());
     if (CModLoader::IsPresent())
         CLog::Print("* mod loader: %s, %d mods", CModLoader::GetRootPath().c_str(), (int)CModLoader::GetActiveMods().size());
 }

@@ -1,10 +1,10 @@
 #include "clientconfig.h"
 
+#include "../Core/FileMgr.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
-#include "../app/app.h"
 #include "../app/skeleton.h"
 #include "../platform/platform.h"
 #include "DXUT/guibase.h"
@@ -262,7 +262,7 @@ const char* ClientGetDataDirectory()
 
 static void InitialisePaths()
 {
-    const char* userFiles = InitUserDirectories();
+    const char* userFiles = CFileMgr::GetUserDirectory();
     if (!userFiles || !*userFiles)
     {
         GetWorkingDirectory(s_dataDirectory, sizeof(s_dataDirectory));

@@ -1,10 +1,8 @@
 #include "CustomCarPlateMgr.h"
 
-#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
-#include "../World/FileLoader.h"
 #include "color.h"
 #include "weather.h"
 

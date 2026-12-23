@@ -18,7 +18,6 @@
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../World/FileLoader.h"
 #include "../World/World.h"
 #include "Stats.h"
 #include "Zones.h"
@@ -94,7 +93,7 @@ void CShopping::LoadPrices(const char* pSectionName)
     char* pPrice;
     char* pNameTag;
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -159,7 +158,7 @@ void CShopping::LoadShop(const char* pShopName)
     int32 key;
     char* pLine;
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -248,7 +247,7 @@ bool CShopping::FindSection(s_native fid, const char* pSectionName)
     int32 inSection = 0;
     char* pLine;
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;

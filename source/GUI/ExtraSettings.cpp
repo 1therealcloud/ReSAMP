@@ -1,11 +1,11 @@
 // The extra settings and extrasettings.ini
 #include "ExtraSettings.h"
 
+#include "../Core/FileMgr.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Renderer/RealSkybox.h"
 #include "../Renderer/Upscaler.h"
 #include "../RwStuff/TexDb.h"
-#include "../app/app.h"
 #include "../platform/charset.h"
 #include "../platform/platform.h"
 
@@ -136,7 +136,7 @@ const char* CExtraSettings::GetCharsetName(int32 value)
 
 static void GetPath(char* pPath, size_t size)
 {
-    snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, InitUserDirectories());
+    snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, CFileMgr::GetUserDirectory());
 }
 
 void CExtraSettings::Load()

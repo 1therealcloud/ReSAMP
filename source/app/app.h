@@ -19,12 +19,9 @@ public:
 extern CGamma GammaTable;
 
 // the app's globals that other units read
-// 16384 bytes
-extern int32 PC_Scratch[4096];
 extern uint32 gGameState; // GS_*, below
 
 // the app's functions that other units call
-char* InitUserDirectories();
 // it only jumps to RwEngineGetNumVideoModes
 int32 j__RwEngineGetNumVideoModes();
 extern "C" char** GetVideoModeStringArray_();

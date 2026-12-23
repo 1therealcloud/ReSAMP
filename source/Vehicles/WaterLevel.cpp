@@ -24,7 +24,6 @@
 #include "../Renderer/worldscan.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
-#include "../World/FileLoader.h"
 #include "../World/World.h"
 #include "../app/Game.h"
 #include "../app/skeleton.h"
@@ -209,7 +208,7 @@ void CWaterLevel::WaterLevelInitialise()
     m_nNumOfWaterVertices = 0;
 
     char* pLine;
-    while ((pLine = CFileLoader::LoadLine(FileID)))
+    while ((pLine = CFileMgr::LoadLine(FileID)))
     {
         if (*pLine != ';' && *pLine != '\0' && *pLine != '*' && *pLine != 'p')
         {

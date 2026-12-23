@@ -20,6 +20,10 @@ AFS_FILE_INDEX ArchiveFindFile(const char* path);
 const BYTE* ArchiveGetFile(const char* path, DWORD* pdwSize);
 const BYTE* ArchiveGetFile(DWORD dwFileHash, DWORD* pdwSize);
 
+// gives another file to open in place of path, ahead of the archive and the disk, or NULL (the mod loader's)
+typedef const char* (*FileReplaceFunc)(const char* path, const char* mode);
+void ArchiveSetFileReplace(FileReplaceFunc pFunc);
+
 // the game's stdio open: the archive's file first, as the hooked CreateFileA served it, the disk (GameFOpen) after.
 // only a read opens from the archive, the hook served writes from it too
 FILE* ArchiveFOpen(const char* path, const char* mode);

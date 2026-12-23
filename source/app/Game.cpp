@@ -901,7 +901,7 @@ void cHandlingDataMgr::LoadHandlingData()
     tFlyingHandlingData* pFlyingHand = NULL;
     tBoatHandlingData* pBoatHand = NULL;
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (!strcmp(pLine, ";the end"))
             break;
@@ -1440,7 +1440,7 @@ void CPedStats::LoadPedStats()
     fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\PEDSTATS.DAT"), "r");
 
     uint32 i = 0;
-    for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
+    for (pLine = CFileMgr::LoadLine(fid); pLine; pLine = CFileMgr::LoadLine(fid))
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -1488,7 +1488,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     {
         for (Weathers = 0; Weathers < NUM_TIMECYCLE_HOURS; Weathers++)
         {
-            for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0'); pLine = CFileLoader::LoadLine(fid))
+            for (pLine = CFileMgr::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0'); pLine = CFileMgr::LoadLine(fid))
                 ;
 
             // silentpatch: the pc file has no directional multiplier
@@ -1767,7 +1767,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\ANIMGRP.DAT"), "rb");
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -1802,7 +1802,7 @@ void CStreaming::ReadIniFile()
 
     s_native fid = CFileMgr::OpenFile(CModData::GetPath("stream.ini"), "r");
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;
@@ -1924,7 +1924,7 @@ void CWeaponInfo::LoadWeaponData()
 
     s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\WEAPON.DAT"), "rb");
 
-    for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
+    for (pLine = CFileMgr::LoadLine(fid); pLine; pLine = CFileMgr::LoadLine(fid))
     {
         if (*pLine == '\0' || *pLine == '#')
             continue;
@@ -2161,7 +2161,7 @@ void CTaskSimpleFight::LoadMeleeData()
     bool bReadingCombo = false;
     bool bReadingLevels = false;
 
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;

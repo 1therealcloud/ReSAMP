@@ -7,7 +7,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/2DEffect.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../World/FileLoader.h"
 #include "InteriorManager.h"
 
 #include <stdio.h>
@@ -219,7 +218,7 @@ void FurnitureManager_c::LoadFurniture()
     int32 groupId = -1;
     int32 subGroupId = -1;
 
-    while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fileId)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;

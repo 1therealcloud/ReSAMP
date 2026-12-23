@@ -1,7 +1,6 @@
 #include "ArchiveFiles.h"
 
 #include "../Core/Log.h"
-#include "../ModLoader/ModFiles.h"
 #include "../platform/platform.h"
 
 #include <SDL3/SDL.h>
@@ -13,6 +12,8 @@ CArchiveFS* g_pArchive;
 // lookups are serialised, the hooks ran on whichever thread opened a file with nothing to keep two from
 // reading the archive's stream at once
 static SDL_Mutex* s_pArchiveMutex;
+
+static FileReplaceFunc s_pReplaceFile;
 
 bool ArchiveLoad()
 {
@@ -115,10 +116,20 @@ static bool ArchiveIsReadMode(const char* mode)
     return mode && mode[0] == 'r' && !strchr(mode, '+');
 }
 
+void ArchiveSetFileReplace(FileReplaceFunc pFunc)
+{
+    s_pReplaceFile = pFunc;
+}
+
+static const char* GetReplacement(const char* path, const char* mode)
+{
+    return s_pReplaceFile ? s_pReplaceFile(path, mode) : NULL;
+}
+
 FILE* ArchiveFOpen(const char* path, const char* mode)
 {
     // mod loader: priority is disk, then the archive, then mods, so a mod's file wins over both
-    if (const char* modPath = CModFiles::ResolveOpen(path, mode))
+    if (const char* modPath = GetReplacement(path, mode))
         return GameFOpen(modPath, mode);
     if (ArchiveIsReadMode(mode))
     {
@@ -133,7 +144,7 @@ FILE* ArchiveFOpen(const char* path, const char* mode)
 SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode)
 {
     // mod loader: a mod's file wins over the archive's and the disk's
-    if (const char* modPath = CModFiles::ResolveOpen(path, mode))
+    if (const char* modPath = GetReplacement(path, mode))
         path = modPath;
     else if (ArchiveIsReadMode(mode))
     {

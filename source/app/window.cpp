@@ -1,6 +1,7 @@
 // the window: its creation, the video modes, alt+enter's windowed mode, focus and gamma
 // windows' types and messages, which the gui takes (windows.h itself on windows)
 #include "../Core/Exceptions.h"
+#include "../Core/FileMgr.h"
 #include "../Core/MemoryMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
@@ -511,7 +512,7 @@ void ToggleWindowedMode()
 bool ShouldSkipDeviceSelection()
 {
     char path[512];
-    snprintf(path, sizeof(path), "%s" PATH_SEPARATOR_STRING DEVICE_REMEMBERED_FILE, InitUserDirectories());
+    snprintf(path, sizeof(path), "%s" PATH_SEPARATOR_STRING DEVICE_REMEMBERED_FILE, CFileMgr::GetUserDirectory());
 
     bool bSkip = false;
     FILE* file = fopen(path, "r");
@@ -527,7 +528,7 @@ bool ShouldSkipDeviceSelection()
 void RememberDeviceSelection(bool bDoNotShowAgain)
 {
     char path[512];
-    snprintf(path, sizeof(path), "%s" PATH_SEPARATOR_STRING DEVICE_REMEMBERED_FILE, InitUserDirectories());
+    snprintf(path, sizeof(path), "%s" PATH_SEPARATOR_STRING DEVICE_REMEMBERED_FILE, CFileMgr::GetUserDirectory());
 
     FILE* file = fopen(path, "w");
     if (file)

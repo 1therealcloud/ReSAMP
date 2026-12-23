@@ -20,6 +20,7 @@
 #include "../GUI/ImGuiMenu.h"
 #include "../GUI/console.h"
 #include "../GUI/screenshot.h"
+#include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/netgame.h"
 #include "../Peds/Ped.h"
@@ -54,50 +55,9 @@ psGlobalType PsGlobal;
 
 uint32 gGameState;
 
-// 16384 bytes, the size of MemoryMgr's scratch heap over it
-int32 PC_Scratch[4096];
-
 rw::bool32 bRWInitialised;
 
 rw::bool32 bWindowActive;
-
-char* InitUserDirectories()
-{
-    static char gUserTracksDir[256];
-    static char gGalleryDir[256];
-    static char gUserFilesDir[256];
-    // built once, other threads read it while the main thread keeps calling this
-    if (gUserFilesDir[0])
-        return gUserFilesDir;
-
-    // the documents folder from sdl, the original read the shell folders' registry key; off windows the
-    // user's data folder (~/.local/share)
-    if (GetUserDataDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
-    {
-        StrCat(gUserFilesDir, PATH_SEPARATOR_STRING "GTA San Andreas User Files");
-
-        if (!PathExists(gUserFilesDir))
-            MakeDirectory(gUserFilesDir);
-
-        StrCopy(gGalleryDir, gUserFilesDir);
-        StrCat(gGalleryDir, PATH_SEPARATOR_STRING "Gallery");
-
-        if (!PathExists(gGalleryDir))
-            MakeDirectory(gGalleryDir);
-
-        StrCopy(gUserTracksDir, gUserFilesDir);
-        StrCat(gUserTracksDir, PATH_SEPARATOR_STRING "User Tracks");
-
-        if (!PathExists(gUserTracksDir))
-            MakeDirectory(gUserTracksDir);
-
-        return gUserFilesDir;
-    }
-
-    StrCopy(gUserFilesDir, "data");
-
-    return gUserFilesDir;
-}
 
 rw::bool32 RsCameraBeginUpdate(rw::Camera* pCamera)
 {
@@ -287,7 +247,9 @@ rw::bool32 RsInitialize()
     CFileMgr::Initialise();
     // mod loader: before the game loads anything, its files can come from the mods
     CModLoader::Init();
-    InitUserDirectories();
+    ArchiveSetFileReplace(CModFiles::ResolveOpen);
+    // makes the folders
+    CFileMgr::GetUserDirectory();
     InitialiseLanguage();
 
     gGameState = GS_START_UP;

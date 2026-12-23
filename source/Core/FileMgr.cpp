@@ -12,11 +12,6 @@
 #include <string.h>
 #include <string>
 
-// InitUserDirectories
-#include "../app/app.h"
-
-uint32 CFileMgr::ms_layerStart;
-int32 CFileMgr::ms_dualLayer;
 char CFileMgr::ms_rootDirName[128];
 char CFileMgr::ms_dirName[128];
 
@@ -59,8 +54,34 @@ void CFileMgr::SetDir(const char* pDirName)
 
 void CFileMgr::SetDirMyDocuments()
 {
-    StrCopy(ms_dirName, InitUserDirectories());
+    StrCopy(ms_dirName, GetUserDirectory());
     SetWorkingDirectory(ms_dirName);
+}
+
+static void MakeUserDirectory(const char* pPath)
+{
+    if (!PathExists(pPath))
+        MakeDirectory(pPath);
+}
+
+const char* CFileMgr::GetUserDirectory()
+{
+    // built once, other threads call this too
+    static const std::string s_path = []() -> std::string
+    {
+        // the documents folder from sdl, the original read the shell folders' registry key; off windows the
+        // user's data folder (~/.local/share)
+        char documents[224];
+        if (!GetUserDataDirectory(documents, sizeof(documents)))
+            return "data";
+
+        std::string path = std::string(documents) + PATH_SEPARATOR_STRING "GTA San Andreas User Files";
+        MakeUserDirectory(path.c_str());
+        MakeUserDirectory((path + PATH_SEPARATOR_STRING "Gallery").c_str());
+        MakeUserDirectory((path + PATH_SEPARATOR_STRING "User Tracks").c_str());
+        return path;
+    }();
+    return s_path.c_str();
 }
 
 int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString)
@@ -97,11 +118,6 @@ s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString, bool
     if (!fp && !bOptional)
         LogOpenError(pFilename);
     return (s_native)fp;
-}
-
-s_native CFileMgr::OpenFileForWriting(const char* pFilename)
-{
-    return OpenFile(pFilename, "wb");
 }
 
 int32 CFileMgr::Read(s_native id, char* pData, int32 size)
@@ -143,6 +159,47 @@ bool CFileMgr::ReadLine(s_native id, char* pLine, int32 maxLen)
     return true;
 }
 
+// data files' separators: control characters and commas
+static char* CleanLine(char* pLine)
+{
+    for (char* p = pLine; *p; p++)
+    {
+        if ((unsigned char)*p < ' ' || *p == ',')
+            *p = ' ';
+    }
+    while (*pLine == ' ')
+        pLine++;
+    return pLine;
+}
+
+char* CFileMgr::LoadLine(s_native id)
+{
+    static char s_line[FILE_LINE_LEN];
+
+    if (!ReadLine(id, s_line, sizeof(s_line)))
+        return NULL;
+    return CleanLine(s_line);
+}
+
+char* CFileMgr::LoadLine(uint8** ppData, int32& size)
+{
+    static char s_line[FILE_LINE_LEN];
+    uint8* pData = *ppData;
+    size_t length = 0;
+
+    if (size <= 0 || *pData == '\0')
+        return NULL;
+
+    for (; size > 0 && *pData != '\n' && *pData != '\0'; pData++, size--)
+    {
+        if (length < sizeof(s_line) - 1)
+            s_line[length++] = *pData;
+    }
+    s_line[length] = '\0';
+    *ppData = pData + 1;
+    return CleanLine(s_line);
+}
+
 int32 CFileMgr::CloseFile(s_native id)
 {
     if (!id)
@@ -154,10 +211,10 @@ int32 CFileMgr::GetTotalSize(s_native id)
 {
     if (!id)
         return 0;
-    int32 pos = rw::engine->filefuncs.rwftell((void*)id);
-    rw::engine->filefuncs.rwfseek((void*)id, 0, SEEK_END);
-    int32 size = rw::engine->filefuncs.rwftell((void*)id);
-    rw::engine->filefuncs.rwfseek((void*)id, pos, SEEK_SET);
+    int32 pos = (int32)ftell((FILE*)id);
+    fseek((FILE*)id, 0, SEEK_END);
+    int32 size = (int32)ftell((FILE*)id);
+    fseek((FILE*)id, pos, SEEK_SET);
     return size;
 }
 

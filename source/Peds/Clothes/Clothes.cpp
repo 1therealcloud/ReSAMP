@@ -13,7 +13,6 @@
 #include "../../Renderer/Streaming.h"
 #include "../../RwStuff/TxdStore.h"
 #include "../../Vehicles/handlingMgr.h"
-#include "../../World/FileLoader.h"
 #include "ClothesBuilder.h"
 
 #include <string.h>
@@ -115,7 +114,7 @@ void CClothes::LoadClothesFile()
     ms_numRuleTags = 0;
     fd = CFileMgr::OpenFile(CModData::GetPath("DATA\\CLOTHES.DAT"), "r");
 
-    while ((pLine = CFileLoader::LoadLine(fd)) != NULL)
+    while ((pLine = CFileMgr::LoadLine(fd)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
             continue;

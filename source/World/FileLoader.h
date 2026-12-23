@@ -2,9 +2,6 @@
 
 #include "../Core/dma.h"
 
-// a line LoadLine gave that's to be skipped: empty or a comment
-#define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
-
 class CEntity;
 
 class CFileObjectInstance
@@ -68,14 +65,8 @@ struct CIPLFileBinaryHeader
     void* pPaths;
 };
 
-// the longest line LoadLine reads from a data file (ms_line)
-#define FILELOADER_LINE_LEN 512
-
 class CFileLoader
 {
-private:
-    static char ms_line[FILELOADER_LINE_LEN];
-
 public:
     static void LoadObjectTypes(const char* pFilename);
     static void LoadScene(const char* pFilename);
@@ -86,8 +77,6 @@ public:
     static void AddTexDictionaries(rw::TexDictionary* pMasterTxd, rw::TexDictionary* pTxd);
     static bool LoadAtomicFile(rw::Stream* pStream, uint32 index);
     static bool LoadClumpFile(rw::Stream* pStream, uint32 index);
-    static char* LoadLine(uint8** ppData, int32& size);
-    static char* LoadLine(s_native fid);
 
 private:
     static rw::Atomic* FindRelatedModelInfoCB(rw::Atomic* pAtomic, void* data);
