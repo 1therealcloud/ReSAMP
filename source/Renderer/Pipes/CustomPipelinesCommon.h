@@ -80,7 +80,7 @@ void CustomPipeRegisterUniforms();
 // creates and destroys the shared shaders, with the gl context up (CreatePipe and DestroyPipe)
 bool CustomPipeOpen();
 void CustomPipeClose();
-// the world space direction of the car pipeline's specular light (CClouds::RenderHorizon)
+// the world space direction of the car pipeline's specular light
 void CustomPipeSetSpecularLight(const rw::V3d& dir);
 // a mesh's passes, filled in by each pipeline. The colour lighting uses can be changed through pColour
 typedef void (*CustomPipeMeshParamsCB)(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour);

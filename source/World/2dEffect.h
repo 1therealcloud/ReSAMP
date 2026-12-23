@@ -296,6 +296,9 @@ inline void C2dEffect::Shutdown()
 
 extern int32 g2dEffectPluginOffset;
 
+// the clump's first atomic with 2d effects
+rw::Atomic* Get2DEffectAtomic(rw::Clump* pClump);
+
 inline uint32 RpGeometryGetNum2dEffects(rw::Geometry* pGeom)
 {
     if (*PLUGINOFFSET(uint32*, pGeom, g2dEffectPluginOffset))

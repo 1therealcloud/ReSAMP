@@ -1,5 +1,5 @@
 #include "../../Core/_types.h"
-#include "../Effects/fx.h"
+#include "RenderEnv.h"
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 
@@ -53,7 +53,7 @@ rw::Texture* RwTextureGtaStreamRead(rw::Stream* stream)
 
     if (anisotropySupported)
     {
-        if (pTexture->getMaxAnisotropy() >= 1 && g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
+        if (pTexture->getMaxAnisotropy() >= 1 && g_renderSettings.bHighQuality)
         {
             pTexture->setMaxAnisotropy(rw::getMaxSupportedMaxAnisotropy());
         }

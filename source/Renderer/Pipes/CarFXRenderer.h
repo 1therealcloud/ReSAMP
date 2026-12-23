@@ -2,7 +2,7 @@
 
 #include "../../Core/_types.h"
 
-class CVehicleModelInfo;
+#include <vector>
 
 // the dirt levels, from clean to the full grunge texture
 #define NUM_DIRT_TEXTURES 16
@@ -12,7 +12,8 @@ class CCarFXRenderer
     static rw::Texture* ms_aDirtTextures[NUM_DIRT_TEXTURES];
 
 public:
-    static rw::bool32 Initialise();
+    // pHasNoExtraPasses: whether an atomic goes without the env maps (the lods, what's far)
+    static rw::bool32 Initialise(bool (*pHasNoExtraPasses)(rw::Atomic*));
     static rw::bool32 RegisterPlugins();
     static void Shutdown();
     static rw::Clump* CustomCarPipeClumpSetup(rw::Clump* pClump);
@@ -21,7 +22,5 @@ public:
     static rw::Atomic* SetCustomFXAtomicRenderPipelinesVMICB(rw::Atomic* pAtomic, void* pData);
     static void SetFxEnvMapLightMult(float m);
     static rw::bool32 InitialiseDirtTexture();
-    static void RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel);
+    static void RemapDirt(const std::vector<rw::Material*>& materials, uint32 dirtLevel);
 };
-
-void DoRWRenderHorizon();

@@ -26,7 +26,8 @@ private:
     static int32 ms_lastSlotFound;
 
 public:
-    static void Initialise();
+    // pUnusedCB: a txd's last reference is gone
+    static void Initialise(void (*pUnusedCB)(int32 index));
     static void Shutdown();
     static void GameShutdown();
     static bool PluginAttach();

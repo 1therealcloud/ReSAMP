@@ -61,7 +61,6 @@ public:
     static void Shutdown();
     static void Update();
     static void Render();
-    static void RenderHorizon();
     static void SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, uint8 R_1and2, uint8 G_1and2, uint8 B_1and2, uint8 R_3and4, uint8 G_3and4,
                                 uint8 B_3and4);
     static void RenderSkyPolys();

@@ -54,7 +54,6 @@
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/Renderer.h"
-#include "../Renderer/RwStuff/RwCam.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/RwStuff/handy.h"
 #include "../Renderer/RwStuff/lights.h"
@@ -115,6 +114,7 @@
 #include "../World/zonecull.h"
 #include "Frame.h"
 #include "Pad.h"
+#include "RwCam.h"
 #include "app.h"
 #include "skeleton.h"
 
@@ -473,7 +473,7 @@ bool CGame::InitialiseRenderWare()
     rw::BBox bbox;
 
     ValidateVersion();
-    CTxdStore::Initialise();
+    CTxdStore::Initialise([](int32 txd) { CStreaming::RemoveModel(txd + RESOURCE_ID_TXD); });
     CVisibilityPlugins::Initialise();
 
     Scene.camera = CameraCreate(RsGlobal.screenWidth, RsGlobal.screenHeight, TRUE);
@@ -521,11 +521,16 @@ bool CGame::InitialiseRenderWare()
     return true;
 }
 
+static bool HasNoExtraPasses(rw::Atomic* pAtomic)
+{
+    return (CVisibilityPlugins::GetAtomicId(pAtomic) & (VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES_LOD | VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES)) != 0;
+}
+
 bool CGame::InitialiseEssentialsAfterRW()
 {
     TheText.Load();
 
-    if (!CCarFXRenderer::Initialise())
+    if (!CCarFXRenderer::Initialise(HasNoExtraPasses))
     {
         CLog::Print("! init: CCarFXRenderer failed");
         return false;

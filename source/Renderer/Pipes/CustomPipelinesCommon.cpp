@@ -3,7 +3,6 @@
 #include "CustomPipelinesCommon.h"
 
 #include "../../Core/Timer.h"
-#include "../../GUI/ExtraSettings.h"
 #include "../RenderZone.h"
 #include "../RwStuff/RenderEnv.h"
 #include "../RwStuff/TexDb.h"
@@ -330,7 +329,7 @@ void CustomPipeUpdateWind()
 static void GetWindParams(rw::Atomic* pAtomic, const rw::V3d* pCamPos, float* pParams)
 {
     const rw::V3d& pos = pAtomic->getFrame()->getLTM()->pos;
-    float strength = (2.0f + 1.5f * g_renderEnv.wind) * CExtraSettings::GetMultiplier(EXTRA_MULT_VEGETATION_SWAY);
+    float strength = (2.0f + 1.5f * g_renderEnv.wind) * g_renderSettings.vegetationSway;
     if (pCamPos)
     {
         const rw::V3d& cam = *pCamPos;
@@ -356,7 +355,7 @@ static void SetWindParams(rw::Atomic* pAtomic)
 
 static bool IsAtomicSwaying(rw::Atomic* pAtomic)
 {
-    return CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0 && IsAtomicWindShaded(pAtomic);
+    return g_renderSettings.bVegetationWind && IsAtomicWindShaded(pAtomic);
 }
 
 void CustomPipeUpdateTessellation()
@@ -364,7 +363,7 @@ void CustomPipeUpdateTessellation()
 #ifdef RW_VULKAN
     ZoneScopedN("CustomPipeUpdateTessellation");
     // the main camera's only, the mirrors' and the shadows' stay flat
-    const bool on = CExtraSettings::Get(EXTRA_SETTING_TESSELLATION) != 0;
+    const bool on = g_renderSettings.bTessellation;
     rw::vk::setTessellation(on ? Scene.camera : NULL, TESS_MAX_FACTOR, TESS_ERROR_PIXELS, TESS_FADE_START, TESS_FADE_END);
 #endif
 }
@@ -437,9 +436,9 @@ static bool IsMeshAlpha(const rwpipe::InstanceData* pInst, uint32 flags, bool no
 void CustomPipeBatchBegin()
 {
 #ifdef RW_VULKAN
-    s_bBatching = s_pBatchShader && CExtraSettings::Get(EXTRA_SETTING_BATCH_DRAWS) != 0 && rw::vk::batchBegin(s_pBatchShader);
-    s_bBatchStochastic = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
-    s_bBatchWind = CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;
+    s_bBatching = s_pBatchShader && g_renderSettings.bBatchDraws && rw::vk::batchBegin(s_pBatchShader);
+    s_bBatchStochastic = g_renderSettings.bTextureVariation;
+    s_bBatchWind = g_renderSettings.bVegetationWind;
     s_bBatchTrace = CustomPipeCanTraceReflections();
     if (s_bBatching)
         SetCameraNormalMatrix();
@@ -531,14 +530,13 @@ bool CustomPipeSceneBegin()
 {
 #ifdef RW_VULKAN
     s_bSceneOn = false;
-    if (!s_pBatchShader || !CExtraSettings::Get(EXTRA_SETTING_BATCH_DRAWS) || !CExtraSettings::Get(EXTRA_SETTING_GPU_CULLING) ||
-        !CExtraSettings::IsAvailable(EXTRA_SETTING_GPU_CULLING))
+    if (!s_pBatchShader || !g_renderSettings.bBatchDraws || !g_renderSettings.bGpuCulling)
         return false;
     if (!rw::vk::sceneInit(gpuscene_comp_spv, sizeof(gpuscene_comp_spv)))
         return false;
     // as the main camera's CustomPipeBatchBegin chooses
-    s_bSceneStochastic = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
-    s_bSceneWind = CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;
+    s_bSceneStochastic = g_renderSettings.bTextureVariation;
+    s_bSceneWind = g_renderSettings.bVegetationWind;
     s_bSceneTrace = s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::vk::rtReflectionsReady();
     s_bSceneOn = true;
     return true;
@@ -603,7 +601,7 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     const uint32 flags = pAtomic->geometry->flags;
     rwpipe::setWorldMatrix(pAtomic->getFrame()->getLTM());
     const int32 vsBits = rwpipe::lightingCB(pAtomic);
-    const bool bStochasticOn = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
+    const bool bStochasticOn = g_renderSettings.bTextureVariation;
     s_nAtomicReflectMode = CustomPipeGetReflectionMode();
     s_bAtomicTrace = CustomPipeCanTraceReflections();
     s_bAtomicCached = true;
@@ -844,7 +842,7 @@ rw::Texture* CustomPipeGetSceneCopy()
 
 int32 CustomPipeGetReflectionMode()
 {
-    return CExtraSettings::Get(EXTRA_SETTING_REFLECTIONS);
+    return g_renderSettings.reflections;
 }
 
 bool CustomPipeCanTraceReflections()
@@ -870,7 +868,7 @@ void CustomPipeTraceGlass(rw::Atomic* pAtomic, CPipeMeshParams* pParams, float f
     if (sqrtf(dist.x * dist.x + dist.y * dist.y + dist.z * dist.z) - pSphere->radius >= RT_GLASS_RANGE)
         return;
     pParams->envMode = PIPE_ENV_RT;
-    pParams->rtStrength = MIN(fShininess * RT_GLASS_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_GLASS_REFLECTIONS), 1.0f);
+    pParams->rtStrength = MIN(fShininess * RT_GLASS_STRENGTH * g_renderSettings.glassReflections, 1.0f);
     pParams->rtF0 = RT_GLASS_F0 + RT_GLASS_F0_SHININESS * fShininess;
     pParams->rtFade[0] = RT_GLASS_FADE_START;
     pParams->rtFade[1] = RT_GLASS_RANGE;

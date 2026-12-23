@@ -193,6 +193,13 @@ inline rw::Raster* RasterCopyAs8888(rw::Raster* pSrc)
     return pDest;
 }
 
+inline rw::Texture* TextureCopyAs8888(rw::Texture* pSrc)
+{
+    rw::Texture* pDest = rw::Texture::create(RasterCopyAs8888(pSrc->raster));
+    pDest->setFilter(rw::Texture::LINEAR);
+    return pDest;
+}
+
 // replaces a texture's raster with its 32-bit copy
 inline void TextureMake8888(rw::Texture* pTexture)
 {

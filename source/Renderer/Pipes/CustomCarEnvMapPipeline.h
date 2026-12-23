@@ -155,7 +155,7 @@ private:
 public:
     CCustomCarEnvMapPipeline();
     ~CCustomCarEnvMapPipeline();
-    static rw::bool32 CreatePipe();
+    static rw::bool32 CreatePipe(bool (*pHasNoExtraPasses)(rw::Atomic*));
     static void DestroyPipe();
     static rw::bool32 RegisterPlugin();
     static CustomEnvMapPipeAtomicData* AllocEnvMapPipeAtomicData(rw::Atomic* pAtomic);
@@ -177,6 +177,7 @@ public:
     static rw::Atomic* CustomPipeAtomicSetup(rw::Atomic* pAtomic);
     // the body dirt (0 to 15) of the vehicle drawn next, its reflections fade with it. 0 after it (CVehicle::Render and
     // CVehicle::ResetAfterRender)
+    static void UpdateSpecularLight();
     static void SetDirtLevel(uint32 dirtLevel);
 };
 

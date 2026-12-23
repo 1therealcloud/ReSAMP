@@ -29,7 +29,6 @@ public:
                                                rw::Geometry** pGeometrys, rw::Material** pMaterials);
     static void DestroySkinArrays(float* pWeights, uint32* pBones);
     static void BuildBoneIndexConversionTable(uint8* pTable, rw::HAnimHierarchy* pSkinHier, int32 index);
-    static rw::Texture* CopyTexture(rw::Texture* pSrc);
     static void PlaceTextureOnTopOfTexture(rw::Texture* pDest, rw::Texture* pSrc);
     static void ConstructTextures(rw::TexDictionary* pTargetTxd, uint32* pTextureKeys);
     static rw::Clump* CreateSkinnedClump(rw::Clump* pBones, rw::TexDictionary* pTxd, CPedClothesDesc& clothesDesc);

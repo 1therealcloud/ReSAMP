@@ -289,7 +289,7 @@ add_executable(gta_sa WIN32
 	Core/MemoryMgr.cpp
 	Renderer/RwStuff/NodeNamePlugin.cpp
 	Renderer/RwStuff/PipelinePlugin.cpp
-	Renderer/RwStuff/RwCam.cpp
+	app/RwCam.cpp
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
 	Renderer/RwStuff/TxdStore.cpp

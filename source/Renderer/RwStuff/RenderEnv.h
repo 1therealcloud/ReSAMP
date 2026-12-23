@@ -25,3 +25,21 @@ struct SRenderEnv
 };
 
 inline SRenderEnv g_renderEnv;
+
+// the graphics settings it needs, those that can't be used are off
+struct SRenderSettings
+{
+    bool bHighQuality; // the visual fx quality is high or very high, kept by Fx_c::SetFxQuality
+
+    // the rest once a frame, before anything's drawn (UpdateRenderSettings)
+    bool bBatchDraws;
+    bool bGpuCulling;
+    bool bTessellation;
+    bool bTextureVariation;
+    bool bVegetationWind;
+    int32 reflections; // 0 off, 1 screen space, 2 ray traced
+    float vegetationSway;
+    float glassReflections;
+};
+
+inline SRenderSettings g_renderSettings;

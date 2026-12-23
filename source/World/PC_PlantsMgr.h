@@ -30,26 +30,6 @@ class CAtomicModelInfo;
 class CEntity;
 class CPlantLocTri;
 
-struct PPTriPlant
-{
-    CVector V1;
-    CVector V2;
-    CVector V3;
-    CVector center;
-    uint16 model_id;
-    uint16 num_plants;
-    rw::V2d scale;
-    rw::Texture* texture_ptr;
-    rw::RGBA color;
-    uint8 intensity;
-    uint8 intensity_var;
-    float seed;
-    float scale_var_xy;
-    float scale_var_z;
-    float wind_bend_scale;
-    float wind_bend_var;
-};
-
 class CPlantColEntEntry
 {
 public:

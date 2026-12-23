@@ -469,3 +469,22 @@ uint16 C2dEffect::Roadsign_GetPaletteIDFromFlags(CRoadsignAttrFlags rsFlags)
 
     return palID;
 }
+
+static rw::Atomic* Get2DEffectAtomicCallback(rw::Atomic* pAtomic, void* pData)
+{
+    if (RpGeometryGetNum2dEffects(pAtomic->geometry) > 0)
+    {
+        *(rw::Atomic**)pData = pAtomic;
+        return NULL;
+    }
+
+    return pAtomic;
+}
+
+rw::Atomic* Get2DEffectAtomic(rw::Clump* pClump)
+{
+    rw::Atomic* pAtomic = NULL;
+
+    FORLIST(lnk, pClump->atomics) if (!Get2DEffectAtomicCallback(rw::Atomic::fromClump(lnk), &pAtomic)) break;
+    return pAtomic;
+}

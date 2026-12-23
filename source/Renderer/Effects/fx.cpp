@@ -11,6 +11,7 @@
 #include "../../World/Camera.h"
 #include "../../World/weather.h"
 #include "../RtShadows.h"
+#include "../RwStuff/RenderEnv.h"
 #include "../Shadows.h"
 #include "fxManager.h"
 #include "fxSystem.h"
@@ -793,6 +794,7 @@ void Fx_c::CreateMatFromVec(rw::Matrix* resMat, CVector* pos, CVector* dir)
 void Fx_c::SetFxQuality(FxQuality_e fxQuality)
 {
     m_fxQuality = fxQuality;
+    g_renderSettings.bHighQuality = fxQuality >= FX_QUALITY_HIGH;
 }
 
 FxQuality_e Fx_c::GetFxQuality()

@@ -12,6 +12,7 @@
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/ScreenScale.h"
+#include "../GUI/ExtraSettings.h"
 #include "../GUI/gui.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/netgame.h" // sa-mp
@@ -28,6 +29,7 @@
 #include "../Renderer/GpuScene.h"
 #include "../Renderer/Pipes/CarFXRenderer.h"
 #include "../Renderer/Pipes/CustomBuildingRenderer.h"
+#include "../Renderer/Pipes/CustomCarEnvMapPipeline.h"
 #include "../Renderer/Pipes/CustomPipelinesCommon.h"
 #include "../Renderer/PointLights.h"
 #include "../Renderer/PostEffects.h"
@@ -39,7 +41,6 @@
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/PipelinePlugin.h"
 #include "../Renderer/RwStuff/RenderEnv.h"
-#include "../Renderer/RwStuff/RwCam.h"
 #include "../Renderer/RwStuff/TexDb.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/RwStuff/WindPlugin.h"
@@ -75,6 +76,7 @@
 #include "../World/weather.h"
 #include "Game.h"
 #include "Pad.h"
+#include "RwCam.h"
 #include "app.h"
 #include "padstate.h"
 
@@ -363,7 +365,7 @@ void RenderScene()
     rw::SetRenderState(rw::GSALPHATEST, TRUE);
     rw::SetRenderState(rw::GSALPHATESTREF, DUAL_PASS_ALPHA_REF);
 
-    DoRWRenderHorizon();
+    CCustomCarEnvMapPipeline::UpdateSpecularLight();
 
     CRenderer::RenderRoads();
 
@@ -625,6 +627,19 @@ void DoFade()
     }
 }
 
+static void UpdateRenderSettings()
+{
+    SRenderSettings& settings = g_renderSettings;
+    settings.bBatchDraws = CExtraSettings::Get(EXTRA_SETTING_BATCH_DRAWS) != 0;
+    settings.bGpuCulling = CExtraSettings::Get(EXTRA_SETTING_GPU_CULLING) != 0;
+    settings.bTessellation = CExtraSettings::Get(EXTRA_SETTING_TESSELLATION) != 0;
+    settings.bTextureVariation = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
+    settings.bVegetationWind = CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;
+    settings.reflections = CExtraSettings::Get(EXTRA_SETTING_REFLECTIONS);
+    settings.vegetationSway = CExtraSettings::GetMultiplier(EXTRA_MULT_VEGETATION_SWAY);
+    settings.glassReflections = CExtraSettings::GetMultiplier(EXTRA_MULT_GLASS_REFLECTIONS);
+}
+
 // the world's state for the low level renderer, after it's processed
 static void UpdateRenderEnv()
 {
@@ -676,6 +691,7 @@ void Idle(void* param)
     // mod loader: the refresh asked for, before the world's processed and its render lists are built
     CModLoader::Process();
 
+    UpdateRenderSettings();
     CustomPipeUpdateWind();
     CustomPipeUpdateTessellation();
 

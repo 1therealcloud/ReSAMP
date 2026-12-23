@@ -1,18 +1,15 @@
 #include "CarFXRenderer.h"
 
-#include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Peds/Clothes/ClothesBuilder.h"
-#include "../RenderZone.h"
 #include "../RwStuff/PipelinePlugin.h"
+#include "../RwStuff/RwHelpers.h"
 #include "../RwStuff/TxdStore.h"
-#include "../clouds.h"
 #include "CustomCarEnvMapPipeline.h"
 
 rw::Texture* CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
 
-rw::bool32 CCarFXRenderer::Initialise()
+rw::bool32 CCarFXRenderer::Initialise(bool (*pHasNoExtraPasses)(rw::Atomic*))
 {
-    if (!CCustomCarEnvMapPipeline::CreatePipe())
+    if (!CCustomCarEnvMapPipeline::CreatePipe(pHasNoExtraPasses))
         return FALSE;
 
     return TRUE;
@@ -38,12 +35,6 @@ rw::bool32 CCarFXRenderer::RegisterPlugins()
         return FALSE;
 
     return TRUE;
-}
-
-void DoRWRenderHorizon()
-{
-    CRenderZone zone("DoRWRenderHorizon");
-    CClouds::RenderHorizon();
 }
 
 rw::Atomic* CCarFXRenderer::CustomCarPipeAtomicSetup(rw::Atomic* pAtomic)
@@ -101,7 +92,7 @@ rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
 
     for (int32 i = 0; i < NUM_DIRT_TEXTURES; i++)
     {
-        ms_aDirtTextures[i] = CClothesBuilder::CopyTexture(pDirtTex);
+        ms_aDirtTextures[i] = TextureCopyAs8888(pDirtTex);
         strncpy(ms_aDirtTextures[i]->name, "vehiclegrunge256", sizeof(ms_aDirtTextures[i]->name));
 
         rw::Raster* pDirtRaster = ms_aDirtTextures[i]->raster;
@@ -133,8 +124,8 @@ rw::bool32 CCarFXRenderer::InitialiseDirtTexture()
     return TRUE;
 }
 
-void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel)
+void CCarFXRenderer::RemapDirt(const std::vector<rw::Material*>& materials, uint32 dirtLevel)
 {
-    for (rw::Material* pMaterial : pModelInfo->GetDirtMaterials())
+    for (rw::Material* pMaterial : materials)
         pMaterial->setTexture(ms_aDirtTextures[dirtLevel]);
 }

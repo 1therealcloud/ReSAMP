@@ -2,7 +2,7 @@
 
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
-#include "../Effects/fx.h"
+#include "../RwStuff/RenderEnv.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -106,7 +106,7 @@ bool CGrassRenderer::DrawTriPlants(PPTriPlant* triPlants, int32 numTriPlants, rw
         const float dist = diff.Magnitude();
 
         float farDist = 0.0f;
-        if (g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
+        if (g_renderSettings.bHighQuality)
         {
             farDist = m_farDist;
         }

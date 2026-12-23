@@ -5,7 +5,6 @@
 void DefinedState();
 void DefinedState2d();
 rw::Atomic* GetFirstAtomic(rw::Clump* pClump);
-rw::Atomic* Get2DEffectAtomic(rw::Clump* pClump);
 rw::Object* GetFirstObject(rw::Frame* pFrame);
 rw::Frame* GetFirstChild(rw::Frame* pFrame);
 rw::Texture* GetFirstTexture(rw::TexDictionary* pTxd);

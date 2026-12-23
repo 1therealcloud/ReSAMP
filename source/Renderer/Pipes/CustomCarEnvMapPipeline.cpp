@@ -2,14 +2,9 @@
 
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/Timer.h"
-#include "../../ModelInfo/VehicleModelInfo.h"
-#include "../Effects/fx.h"
-#include "../RtShadows.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/RenderEnv.h"
 #include "../RwStuff/lights.h"
-#include "../VisibilityPlugins.h"
-#include "../clouds.h"
 #include "CustomPipelinesCommon.h"
 
 #include <tracy/Tracy.hpp>
@@ -37,6 +32,7 @@ static const float RT_WET_F0 = 0.02f;
 
 // the body dirt of the vehicle being drawn, 0 for the rest the pipeline draws
 static uint32 s_nDirtLevel;
+static bool (*s_pHasNoExtraPasses)(rw::Atomic*);
 
 // a material's slot in the specular map plugin
 #define SPECMAPPIPEDATAPTRPTR(_material) ((CustomSpecMapPipeMaterialData**)((uint8*)(_material) + CCustomCarEnvMapPipeline::ms_specularMapPluginOffset))
@@ -227,7 +223,7 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
 {
     float fLightingMult = CCustomCarEnvMapPipeline::GetEnvMapLightingMult() * 1.85f;
     const uint32 geometryFlags = atomic->geometry->flags;
-    const bool bNoExtraPasses = (CVisibilityPlugins::GetAtomicId(atomic) & (VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES_LOD | VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES)) != 0;
+    const bool bNoExtraPasses = s_pHasNoExtraPasses(atomic);
 
     rw::Material* pMaterial = pInst->material;
     uint32 passMask = CARFX_GET_PASS_CFG(pMaterial);
@@ -236,7 +232,7 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
     bool bEnvMap2 = (passMask & CARFX_ENVMAP2_PASS_BIT) && !bNoExtraPasses && ((geometryFlags & rw::Geometry::TEXTURED2) ? true : false);
     bool bSpecMap;
 
-    if (g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
+    if (g_renderSettings.bHighQuality)
         bSpecMap = (passMask >> 2) & 1;
     else
         bSpecMap = (passMask & CARFX_SPECMAP_PASS_BIT) && !bNoExtraPasses;
@@ -321,7 +317,7 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
             // the same strength, the colour from a ray. it doesn't fade out, the far cars are small
             pParams->envMode = PIPE_ENV_RT;
             pParams->pEnvTexture = NULL;
-            if (IsRtWetActive())
+            if (!g_renderEnv.bInterior)
             {
                 float fWet = MIN(g_renderEnv.wetRoads, 1.0f);
                 fStrength += (1.0f - fStrength) * fWet * RT_WET_GLOSS;
@@ -376,8 +372,9 @@ rwpipe::ObjPipeline* CCustomCarEnvMapPipeline::CreateCustomObjPipe()
     return CustomPipeCreate(CUSTOM_CAR_ENVMAP_PIPE_ID, CustomPipeRenderCB);
 }
 
-rw::bool32 CCustomCarEnvMapPipeline::CreatePipe()
+rw::bool32 CCustomCarEnvMapPipeline::CreatePipe(bool (*pHasNoExtraPasses)(rw::Atomic*))
 {
+    s_pHasNoExtraPasses = pHasNoExtraPasses;
     ObjPipeline = CreateCustomObjPipe();
     if (!ObjPipeline)
         return FALSE;
@@ -409,7 +406,7 @@ void CCustomCarEnvMapPipeline::DestroyPipe()
 }
 
 // the car pipeline's specular light follows the sun's directional light
-void CClouds::RenderHorizon()
+void CCustomCarEnvMapPipeline::UpdateSpecularLight()
 {
     rw::Matrix* pMatrix = (&pDirect->getFrame()->matrix);
     CVector dir = pMatrix->at;

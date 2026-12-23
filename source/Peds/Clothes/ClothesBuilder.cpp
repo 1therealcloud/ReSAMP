@@ -63,7 +63,7 @@ static rw::Texture* CopyClothesTexture(int32 txd, const char* pName)
     rw::Texture* pSrc = pName ? pTxd->find(pName) : NULL;
     if (pSrc == NULL)
         pSrc = GetFirstTexture(pTxd);
-    rw::Texture* pTexture = pSrc ? CClothesBuilder::CopyTexture(pSrc) : NULL;
+    rw::Texture* pTexture = pSrc ? TextureCopyAs8888(pSrc) : NULL;
     CStreaming::RemoveModel(txd + RESOURCE_ID_TXD);
     return pTexture;
 }
@@ -596,19 +596,6 @@ void CClothesBuilder::BuildBoneIndexConversionTable(uint8* pTable, rw::HAnimHier
             index = 0;
         pTable[i] = index;
     }
-}
-
-rw::Texture* CClothesBuilder::CopyTexture(rw::Texture* pSrc)
-{
-    rw::Raster* pSrcRaster = pSrc->raster;
-
-    // always a 32-bit copy through an image: the gl3 rasters can be dxt or palettized, which the callers'
-    // 4 bytes a pixel would run past
-    rw::Raster* pDestRaster = RasterCopyAs8888(pSrcRaster);
-
-    rw::Texture* pDestTexture = rw::Texture::create(pDestRaster);
-    pDestTexture->setFilter(rw::Texture::LINEAR);
-    return pDestTexture;
 }
 
 void CClothesBuilder::PlaceTextureOnTopOfTexture(rw::Texture* pDest, rw::Texture* pSrc)

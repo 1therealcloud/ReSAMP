@@ -1,7 +1,6 @@
 #include "TxdStore.h"
 
 #include "../../Core/KeyGen.h"
-#include "../../World/Streaming.h"
 
 #include <stdio.h>
 
@@ -15,6 +14,7 @@ int32 CTxdStore::ms_lastSlotFound;
 rw::TexDictionary* CTxdStore::ms_pStoredTxd;
 CPool<TxdDef, TxdDef>* CTxdStore::ms_pTxdPool;
 static int16 gSpecialSlots[4];
+static void (*s_pUnusedCB)(int32 index);
 
 void* TxdParentConstructor(void* pTxd, int32 offset, int32 size)
 {
@@ -35,8 +35,9 @@ void* TxdParentCopyConstructor(void* pDestTxd, void* pSrcTxd, int32 offset, int3
 
 rw::Texture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName);
 
-void CTxdStore::Initialise()
+void CTxdStore::Initialise(void (*pUnusedCB)(int32 index))
 {
+    s_pUnusedCB = pUnusedCB;
     if (ms_pTxdPool == NULL)
         ms_pTxdPool = new CPool<TxdDef, TxdDef>(TXDSTORE_SIZE, "TexDictionary");
 
@@ -288,7 +289,7 @@ void CTxdStore::RemoveRef(int32 index)
     pTxdDef->refCount--;
 
     if (pTxdDef->refCount <= 0)
-        CStreaming::RemoveModel(index + RESOURCE_ID_TXD);
+        s_pUnusedCB(index);
 }
 
 void CTxdStore::RemoveRefWithoutDelete(int32 index)

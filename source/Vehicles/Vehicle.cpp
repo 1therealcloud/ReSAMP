@@ -609,7 +609,7 @@ void CVehicle::Render()
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    CCarFXRenderer::RemapDirt(pModelInfo, GetBodyDirtLevelUInt8() & 0xf);
+    CCarFXRenderer::RemapDirt(pModelInfo->GetDirtMaterials(), GetBodyDirtLevelUInt8() & 0xf);
     CCustomCarEnvMapPipeline::SetDirtLevel(GetBodyDirtLevelUInt8() & 0xf);
     CEntity::Render();
 }
