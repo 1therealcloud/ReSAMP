@@ -131,10 +131,6 @@ public:
     CollisionVector* m_pTriCompressedShadVectorArray;
     CColTriangle* m_pShadTriangleArray;
     CCollisionData();
-    int32 GetNoOfLines()
-    {
-        return m_useDisksNotLines ? 0 : m_nNoOfLines;
-    }
     CColLine& GetLine(int32 index)
     {
         return m_pLineArray[index];

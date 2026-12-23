@@ -190,7 +190,6 @@ public:
     static void ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool* pBool, CEntity** ppEnt);
     static float FindRoofZFor3DCoord(float x, float y, float z, bool* pBool);
-    static uint32 ms_iProcessLineNumCrossings;
     static CPtrListDoubleLink ms_listObjectsWithControlCode;
     static CPtrListDoubleLink ms_listMovingEntityPtrs;
     static CEntity* TestSphereAgainstWorld(CVector Coors, float Radius, CEntity* pException, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,

@@ -25,7 +25,6 @@
 #include "ColSphere.h"
 #include "ColStore.h"
 #include "ColTriangle.h"
-#include "StoredCollPoly.h"
 #include "SurfaceTable.h"
 
 #include <tracy/Tracy.hpp>
@@ -59,7 +58,6 @@ static bool gbTryDoubleSidedCollision;
 bool gTopSphereCastTest = false;
 int32 gNumEntitiesSetInvisible;
 int32 gNumColCacheEntries;
-uint32 CCollision::ms_iProcessLineNumCrossings;
 CColCacheEntry* gpColCache;
 CColCacheEntry* gpColCache2;
 CEntity* gpMadeInvisibleEntities[MAX_MADE_INVISIBLE_ENTITIES];
@@ -848,16 +846,14 @@ bool CCollision::ProcessLineSphere(const CColLine& line, const CColSphere& spher
         colPoint.SetLightingA(0);
         colPoint.SetDepth(0.0f);
         fCollisionRatio = fRatio;
-        ms_iProcessLineNumCrossings += 2;
         return true;
     }
     return false;
 }
 
-bool CCollision::TestLineBox_DW(const CColLine& line, const CBox& box)
+bool CCollision::TestLineBox(const CColLine& line, const CBox& box)
 {
     CVector d[4] = {box.m_vecMax - line.m_vecStart, line.m_vecStart - box.m_vecMin, box.m_vecMax - line.m_vecEnd, line.m_vecEnd - box.m_vecMin};
-    // clang-format on
 
     // An outcode per point from the differences' sign bits: a bit per box face the point is outside (bit 0: x below
     // the minimum, bit 1: above the maximum, then y and z). Both points outside one face: no hit; either inside the
@@ -937,12 +933,6 @@ bool CCollision::TestLineBox_DW(const CColLine& line, const CBox& box)
     return false;
 }
 
-bool CCollision::TestLineBox(const CColLine& line, const CBox& box)
-{
-    bool res = TestLineBox_DW(line, box);
-    return res;
-}
-
 bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPoint& colPoint, float& fCollisionRatio)
 {
     CVector vecFinalPosition;
@@ -952,10 +942,6 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
     if (line.m_vecStart.x > box.m_vecMin.x && line.m_vecStart.y > box.m_vecMin.y && line.m_vecStart.z > box.m_vecMin.z && line.m_vecStart.x < box.m_vecMax.x &&
         line.m_vecStart.y < box.m_vecMax.y && line.m_vecStart.z < box.m_vecMax.z)
     {
-        if (line.m_vecEnd.x < box.m_vecMin.x || line.m_vecEnd.y < box.m_vecMin.y || line.m_vecEnd.z < box.m_vecMin.z || line.m_vecEnd.x > box.m_vecMax.x ||
-            line.m_vecEnd.y > box.m_vecMax.y || line.m_vecEnd.z > box.m_vecMax.z)
-            ms_iProcessLineNumCrossings++;
-
         CalculateColPointInsideBox(box, line.m_vecStart, colPoint);
         colPoint.SetSurfaceTypeA(0);
         colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
@@ -1091,12 +1077,6 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
         colPoint.SetLightingA(0);
         colPoint.SetDepth(0.0f);
         fCollisionRatio = fFinalRatio;
-
-        if (line.m_vecEnd.x < box.m_vecMin.x || line.m_vecEnd.y < box.m_vecMin.y || line.m_vecEnd.z < box.m_vecMin.z || line.m_vecEnd.x > box.m_vecMax.x ||
-            line.m_vecEnd.y > box.m_vecMax.y || line.m_vecEnd.z > box.m_vecMax.z)
-            ms_iProcessLineNumCrossings += 2;
-        else
-            ms_iProcessLineNumCrossings++;
         return true;
     }
     return false;
@@ -1418,9 +1398,6 @@ bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CC
     if (pColData == NULL)
         return false;
 
-    // the crossings are this line's, nothing cleared them and every line and col model test added to them
-    ms_iProcessLineNumCrossings = 0;
-
     Invert(mat, matTransform);
 
     CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
@@ -1463,8 +1440,7 @@ bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CC
         if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
             continue;
 
-        if (ProcessLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i], pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, NULL))
-            ms_iProcessLineNumCrossings++;
+        ProcessLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i], pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, NULL);
     }
 
     if (fRatio < fCollisionRatio)

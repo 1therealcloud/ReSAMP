@@ -7,7 +7,7 @@ class CAnimBlendAssociation;
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AEPedWeaponAudioEntity.h"
-#include "../Collision/StoredCollPoly.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
 #include "../ModelInfo/PedModelInfo.h"

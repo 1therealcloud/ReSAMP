@@ -74,7 +74,6 @@ bool CWorld::bForceProcessControl;
 bool CWorld::bSecondShift;
 CEntity* CWorld::pIgnoreEntity;
 float CWorld::fWeaponSpreadRate;
-uint32 CWorld::ms_iProcessLineNumCrossings;
 uint16 CWorld::ms_nCurrentScanCode;
 CSector CWorld::ms_aSectors[NUM_SECTORS_X * NUM_SECTORS_Y];
 CRepeatSector CWorld::ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y];
@@ -458,7 +457,6 @@ bool CWorld::ProcessLineOfSight(const CVector& vecStart, const CVector& vecEnd, 
     ZoneScopedN("CWorld::ProcessLineOfSight");
     AdvanceCurrentScanCode();
 
-    ms_iProcessLineNumCrossings = 0;
     refEntityPtr = NULL;
 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
@@ -820,10 +818,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
                     }
 
                     if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio, bSeeThroughStuff, bShootThroughStuff))
-                    {
                         refEntityPtr = pEntity8;
-                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
-                    }
 
                     if (fConeRadius > 0.0f)
                     {
@@ -844,8 +839,6 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
                 {
                     if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), TempCol, TempColPoint, fStoredRatio, false, bShootThroughStuff))
                     {
-                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
-
                         if (fStoredRatio < fRatio)
                         {
                             fRatio = fStoredRatio;
@@ -893,8 +886,6 @@ bool CWorld::ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint&
         bCheckObjects = true;
 
     AdvanceCurrentScanCode();
-
-    ms_iProcessLineNumCrossings = 0;
 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
     int32 nStartY = SECTOR_FROM_COORD(vecStart.y);
@@ -956,10 +947,7 @@ bool CWorld::ProcessVerticalLineSectorList(CPtrList& list, const CColLine& Line,
             pEntity9->SetScanCode(GetCurrentScanCode());
 
             if (CCollision::ProcessVerticalLine(Line, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint, fRatio, bSeeThroughStuff, false, pStoredPoly))
-            {
                 refEntityPtr = pEntity9;
-                ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
-            }
         }
     }
 

@@ -210,366 +210,206 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
     CFileMgr::CloseFile(fileId);
 }
 
-uint32 SurfaceInfos_c::GetSurfaceIdFromName(char* surfaceName)
+struct tSurfaceName
 {
-    if (strcmp(surfaceName, "DEFAULT") == 0)
-        return SURFACE_TYPE_DEFAULT;
-    if (strcmp(surfaceName, "TARMAC") == 0)
-        return SURFACE_TYPE_TARMAC;
-    if (strcmp(surfaceName, "TARMAC_FUCKED") == 0)
-        return SURFACE_TYPE_TARMAC_FUCKED;
-    if (strcmp(surfaceName, "TARMAC_REALLYFUCKED") == 0)
-        return SURFACE_TYPE_TARMAC_REALLYFUCKED;
-    if (strcmp(surfaceName, "PAVEMENT") == 0)
-        return SURFACE_TYPE_PAVEMENT;
-    if (strcmp(surfaceName, "PAVEMENT_FUCKED") == 0)
-        return SURFACE_TYPE_PAVEMENT_FUCKED;
-    if (strcmp(surfaceName, "GRAVEL") == 0)
-        return SURFACE_TYPE_GRAVEL;
-    if (strcmp(surfaceName, "FUCKED_CONCRETE") == 0)
-        return SURFACE_TYPE_FUCKED_CONCRETE;
-    if (strcmp(surfaceName, "PAINTED_GROUND") == 0)
-        return SURFACE_TYPE_PAINTED_GROUND;
-    if (strcmp(surfaceName, "GRASS_SHORT_LUSH") == 0)
-        return SURFACE_TYPE_GRASS_SHORT_LUSH;
-    if (strcmp(surfaceName, "GRASS_MEDIUM_LUSH") == 0)
-        return SURFACE_TYPE_GRASS_MEDIUM_LUSH;
-    if (strcmp(surfaceName, "GRASS_LONG_LUSH") == 0)
-        return SURFACE_TYPE_GRASS_LONG_LUSH;
-    if (strcmp(surfaceName, "GRASS_SHORT_DRY") == 0)
-        return SURFACE_TYPE_GRASS_SHORT_DRY;
-    if (strcmp(surfaceName, "GRASS_MEDIUM_DRY") == 0)
-        return SURFACE_TYPE_GRASS_MEDIUM_DRY;
-    if (strcmp(surfaceName, "GRASS_LONG_DRY") == 0)
-        return SURFACE_TYPE_GRASS_LONG_DRY;
-    if (strcmp(surfaceName, "GOLFGRASS_ROUGH") == 0)
-        return SURFACE_TYPE_GOLFGRASS_ROUGH;
-    if (strcmp(surfaceName, "GOLFGRASS_SMOOTH") == 0)
-        return SURFACE_TYPE_GOLFGRASS_SMOOTH;
-    if (strcmp(surfaceName, "STEEP_SLIDYGRASS") == 0)
-        return SURFACE_TYPE_STEEP_SLIDYGRASS;
-    if (strcmp(surfaceName, "STEEP_CLIFF") == 0)
-        return SURFACE_TYPE_STEEP_CLIFF;
-    if (strcmp(surfaceName, "FLOWERBED") == 0)
-        return SURFACE_TYPE_FLOWERBED;
-    if (strcmp(surfaceName, "MEADOW") == 0)
-        return SURFACE_TYPE_MEADOW;
-    if (strcmp(surfaceName, "WASTEGROUND") == 0)
-        return SURFACE_TYPE_WASTEGROUND;
-    if (strcmp(surfaceName, "WOODLANDGROUND") == 0)
-        return SURFACE_TYPE_WOODLANDGROUND;
-    if (strcmp(surfaceName, "VEGETATION") == 0)
-        return SURFACE_TYPE_VEGETATION;
-    if (strcmp(surfaceName, "MUD_WET") == 0)
-        return SURFACE_TYPE_MUD_WET;
-    if (strcmp(surfaceName, "MUD_DRY") == 0)
-        return SURFACE_TYPE_MUD_DRY;
-    if (strcmp(surfaceName, "DIRT") == 0)
-        return SURFACE_TYPE_DIRT;
-    if (strcmp(surfaceName, "DIRTTRACK") == 0)
-        return SURFACE_TYPE_DIRTTRACK;
-    if (strcmp(surfaceName, "SAND_DEEP") == 0)
-        return SURFACE_TYPE_SAND_DEEP;
-    if (strcmp(surfaceName, "SAND_MEDIUM") == 0)
-        return SURFACE_TYPE_SAND_MEDIUM;
-    if (strcmp(surfaceName, "SAND_COMPACT") == 0)
-        return SURFACE_TYPE_SAND_COMPACT;
-    if (strcmp(surfaceName, "SAND_ARID") == 0)
-        return SURFACE_TYPE_SAND_ARID;
-    if (strcmp(surfaceName, "SAND_MORE") == 0)
-        return SURFACE_TYPE_SAND_MORE;
-    if (strcmp(surfaceName, "SAND_BEACH") == 0)
-        return SURFACE_TYPE_SAND_BEACH;
-    if (strcmp(surfaceName, "CONCRETE_BEACH") == 0)
-        return SURFACE_TYPE_CONCRETE_BEACH;
-    if (strcmp(surfaceName, "ROCK_DRY") == 0)
-        return SURFACE_TYPE_ROCK_DRY;
-    if (strcmp(surfaceName, "ROCK_WET") == 0)
-        return SURFACE_TYPE_ROCK_WET;
-    if (strcmp(surfaceName, "ROCK_CLIFF") == 0)
-        return SURFACE_TYPE_ROCK_CLIFF;
-    if (strcmp(surfaceName, "WATER_RIVERBED") == 0)
-        return SURFACE_TYPE_WATER_RIVERBED;
-    if (strcmp(surfaceName, "WATER_SHALLOW") == 0)
-        return SURFACE_TYPE_WATER_SHALLOW;
-    if (strcmp(surfaceName, "CORNFIELD") == 0)
-        return SURFACE_TYPE_CORNFIELD;
-    if (strcmp(surfaceName, "HEDGE") == 0)
-        return SURFACE_TYPE_HEDGE;
-    if (strcmp(surfaceName, "WOOD_CRATES") == 0)
-        return SURFACE_TYPE_WOOD_CRATES;
-    if (strcmp(surfaceName, "WOOD_SOLID") == 0)
-        return SURFACE_TYPE_WOOD_SOLID;
-    if (strcmp(surfaceName, "WOOD_THIN") == 0)
-        return SURFACE_TYPE_WOOD_THIN;
-    if (strcmp(surfaceName, "GLASS") == 0)
-        return SURFACE_TYPE_GLASS;
-    if (strcmp(surfaceName, "GLASS_WINDOWS_LARGE") == 0)
-        return SURFACE_TYPE_GLASS_WINDOWS_LARGE;
-    if (strcmp(surfaceName, "GLASS_WINDOWS_SMALL") == 0)
-        return SURFACE_TYPE_GLASS_WINDOWS_SMALL;
-    if (strcmp(surfaceName, "EMPTY1") == 0)
-        return SURFACE_TYPE_EMPTY1;
-    if (strcmp(surfaceName, "EMPTY2") == 0)
-        return SURFACE_TYPE_EMPTY2;
-    if (strcmp(surfaceName, "GARAGE_DOOR") == 0)
-        return SURFACE_TYPE_GARAGE_DOOR;
-    if (strcmp(surfaceName, "THICK_METAL_PLATE") == 0)
-        return SURFACE_TYPE_THICK_METAL_PLATE;
-    if (strcmp(surfaceName, "SCAFFOLD_POLE") == 0)
-        return SURFACE_TYPE_SCAFFOLD_POLE;
-    if (strcmp(surfaceName, "LAMP_POST") == 0)
-        return SURFACE_TYPE_LAMP_POST;
-    if (strcmp(surfaceName, "METAL_GATE") == 0)
-        return SURFACE_TYPE_METAL_GATE;
-    if (strcmp(surfaceName, "METAL_CHAIN_FENCE") == 0)
-        return SURFACE_TYPE_METAL_CHAIN_FENCE;
-    if (strcmp(surfaceName, "GIRDER") == 0)
-        return SURFACE_TYPE_GIRDER;
-    if (strcmp(surfaceName, "FIRE_HYDRANT") == 0)
-        return SURFACE_TYPE_FIRE_HYDRANT;
-    if (strcmp(surfaceName, "CONTAINER") == 0)
-        return SURFACE_TYPE_CONTAINER;
-    if (strcmp(surfaceName, "NEWS_VENDOR") == 0)
-        return SURFACE_TYPE_NEWS_VENDOR;
-    if (strcmp(surfaceName, "WHEELBASE") == 0)
-        return SURFACE_TYPE_WHEELBASE;
-    if (strcmp(surfaceName, "CARDBOARDBOX") == 0)
-        return SURFACE_TYPE_CARDBOARDBOX;
-    if (strcmp(surfaceName, "PED") == 0)
-        return SURFACE_TYPE_PED;
-    if (strcmp(surfaceName, "CAR") == 0)
-        return SURFACE_TYPE_CAR;
-    if (strcmp(surfaceName, "CAR_PANEL") == 0)
-        return SURFACE_TYPE_CAR_PANEL;
-    if (strcmp(surfaceName, "CAR_MOVINGCOMPONENT") == 0)
-        return SURFACE_TYPE_CAR_MOVINGCOMPONENT;
-    if (strcmp(surfaceName, "TRANSPARENT_CLOTH") == 0)
-        return SURFACE_TYPE_TRANSPARENT_CLOTH;
-    if (strcmp(surfaceName, "RUBBER") == 0)
-        return SURFACE_TYPE_RUBBER;
-    if (strcmp(surfaceName, "PLASTIC") == 0)
-        return SURFACE_TYPE_PLASTIC;
-    if (strcmp(surfaceName, "TRANSPARENT_STONE") == 0)
-        return SURFACE_TYPE_TRANSPARENT_STONE;
-    if (strcmp(surfaceName, "WOOD_BENCH") == 0)
-        return SURFACE_TYPE_WOOD_BENCH;
-    if (strcmp(surfaceName, "CARPET") == 0)
-        return SURFACE_TYPE_CARPET;
-    if (strcmp(surfaceName, "FLOORBOARD") == 0)
-        return SURFACE_TYPE_FLOORBOARD;
-    if (strcmp(surfaceName, "STAIRSWOOD") == 0)
-        return SURFACE_TYPE_STAIRSWOOD;
-    if (strcmp(surfaceName, "P_SAND") == 0)
-        return SURFACE_TYPE_P_SAND;
-    if (strcmp(surfaceName, "P_SAND_DENSE") == 0)
-        return SURFACE_TYPE_P_SAND_DENSE;
-    if (strcmp(surfaceName, "P_SAND_ARID") == 0)
-        return SURFACE_TYPE_P_SAND_ARID;
-    if (strcmp(surfaceName, "P_SAND_COMPACT") == 0)
-        return SURFACE_TYPE_P_SAND_COMPACT;
-    if (strcmp(surfaceName, "P_SAND_ROCKY") == 0)
-        return SURFACE_TYPE_P_SAND_ROCKY;
-    if (strcmp(surfaceName, "P_SANDBEACH") == 0)
-        return SURFACE_TYPE_P_SANDBEACH;
-    if (strcmp(surfaceName, "P_GRASS_SHORT") == 0)
-        return SURFACE_TYPE_P_GRASS_SHORT;
-    if (strcmp(surfaceName, "P_GRASS_MEADOW") == 0)
-        return SURFACE_TYPE_P_GRASS_MEADOW;
-    if (strcmp(surfaceName, "P_GRASS_DRY") == 0)
-        return SURFACE_TYPE_P_GRASS_DRY;
-    if (strcmp(surfaceName, "P_WOODLAND") == 0)
-        return SURFACE_TYPE_P_WOODLAND;
-    if (strcmp(surfaceName, "P_WOODDENSE") == 0)
-        return SURFACE_TYPE_P_WOODDENSE;
-    if (strcmp(surfaceName, "P_ROADSIDE") == 0)
-        return SURFACE_TYPE_P_ROADSIDE;
-    if (strcmp(surfaceName, "P_ROADSIDEDES") == 0)
-        return SURFACE_TYPE_P_ROADSIDEDES;
-    if (strcmp(surfaceName, "P_FLOWERBED") == 0)
-        return SURFACE_TYPE_P_FLOWERBED;
-    if (strcmp(surfaceName, "P_WASTEGROUND") == 0)
-        return SURFACE_TYPE_P_WASTEGROUND;
-    if (strcmp(surfaceName, "P_CONCRETE") == 0)
-        return SURFACE_TYPE_P_CONCRETE;
-    if (strcmp(surfaceName, "P_OFFICEDESK") == 0)
-        return SURFACE_TYPE_P_OFFICEDESK;
-    if (strcmp(surfaceName, "P_711SHELF1") == 0)
-        return SURFACE_TYPE_P_711SHELF1;
-    if (strcmp(surfaceName, "P_711SHELF2") == 0)
-        return SURFACE_TYPE_P_711SHELF2;
-    if (strcmp(surfaceName, "P_711SHELF3") == 0)
-        return SURFACE_TYPE_P_711SHELF3;
-    if (strcmp(surfaceName, "P_RESTUARANTTABLE") == 0)
-        return SURFACE_TYPE_P_RESTUARANTTABLE;
-    if (strcmp(surfaceName, "P_BARTABLE") == 0)
-        return SURFACE_TYPE_P_BARTABLE;
-    if (strcmp(surfaceName, "P_UNDERWATERLUSH") == 0)
-        return SURFACE_TYPE_P_UNDERWATERLUSH;
-    if (strcmp(surfaceName, "P_UNDERWATERBARREN") == 0)
-        return SURFACE_TYPE_P_UNDERWATERBARREN;
-    if (strcmp(surfaceName, "P_UNDERWATERCORAL") == 0)
-        return SURFACE_TYPE_P_UNDERWATERCORAL;
-    if (strcmp(surfaceName, "P_UNDERWATERDEEP") == 0)
-        return SURFACE_TYPE_P_UNDERWATERDEEP;
-    if (strcmp(surfaceName, "P_RIVERBED") == 0)
-        return SURFACE_TYPE_P_RIVERBED;
-    if (strcmp(surfaceName, "P_RUBBLE") == 0)
-        return SURFACE_TYPE_P_RUBBLE;
-    if (strcmp(surfaceName, "P_BEDROOMFLOOR") == 0)
-        return SURFACE_TYPE_P_BEDROOMFLOOR;
-    if (strcmp(surfaceName, "P_KIRCHENFLOOR") == 0)
-        return SURFACE_TYPE_P_KIRCHENFLOOR;
-    if (strcmp(surfaceName, "P_LIVINGRMFLOOR") == 0)
-        return SURFACE_TYPE_P_LIVINGRMFLOOR;
-    if (strcmp(surfaceName, "P_CORRIDORFLOOR") == 0)
-        return SURFACE_TYPE_P_CORRIDORFLOOR;
-    if (strcmp(surfaceName, "P_711FLOOR") == 0)
-        return SURFACE_TYPE_P_711FLOOR;
-    if (strcmp(surfaceName, "P_FASTFOODFLOOR") == 0)
-        return SURFACE_TYPE_P_FASTFOODFLOOR;
-    if (strcmp(surfaceName, "P_SKANKYFLOOR") == 0)
-        return SURFACE_TYPE_P_SKANKYFLOOR;
-    if (strcmp(surfaceName, "P_MOUNTAIN") == 0)
-        return SURFACE_TYPE_P_MOUNTAIN;
-    if (strcmp(surfaceName, "P_MARSH") == 0)
-        return SURFACE_TYPE_P_MARSH;
-    if (strcmp(surfaceName, "P_BUSHY") == 0)
-        return SURFACE_TYPE_P_BUSHY;
-    if (strcmp(surfaceName, "P_BUSHYMIX") == 0)
-        return SURFACE_TYPE_P_BUSHYMIX;
-    if (strcmp(surfaceName, "P_BUSHYDRY") == 0)
-        return SURFACE_TYPE_P_BUSHYDRY;
-    if (strcmp(surfaceName, "P_BUSHYMID") == 0)
-        return SURFACE_TYPE_P_BUSHYMID;
-    if (strcmp(surfaceName, "P_GRASSWEEFLOWERS") == 0)
-        return SURFACE_TYPE_P_GRASSWEEFLOWERS;
-    if (strcmp(surfaceName, "P_GRASSDRYTALL") == 0)
-        return SURFACE_TYPE_P_GRASSDRYTALL;
-    if (strcmp(surfaceName, "P_GRASSLUSHTALL") == 0)
-        return SURFACE_TYPE_P_GRASSLUSHTALL;
-    if (strcmp(surfaceName, "P_GRASSGRNMIX") == 0)
-        return SURFACE_TYPE_P_GRASSGRNMIX;
-    if (strcmp(surfaceName, "P_GRASSBRNMIX") == 0)
-        return SURFACE_TYPE_P_GRASSBRNMIX;
-    if (strcmp(surfaceName, "P_GRASSLOW") == 0)
-        return SURFACE_TYPE_P_GRASSLOW;
-    if (strcmp(surfaceName, "P_GRASSROCKY") == 0)
-        return SURFACE_TYPE_P_GRASSROCKY;
-    if (strcmp(surfaceName, "P_GRASSSMALLTREES") == 0)
-        return SURFACE_TYPE_P_GRASSSMALLTREES;
-    if (strcmp(surfaceName, "P_DIRTROCKY") == 0)
-        return SURFACE_TYPE_P_DIRTROCKY;
-    if (strcmp(surfaceName, "P_DIRTWEEDS") == 0)
-        return SURFACE_TYPE_P_DIRTWEEDS;
-    if (strcmp(surfaceName, "P_GRASSWEEDS") == 0)
-        return SURFACE_TYPE_P_GRASSWEEDS;
-    if (strcmp(surfaceName, "P_RIVEREDGE") == 0)
-        return SURFACE_TYPE_P_RIVEREDGE;
-    if (strcmp(surfaceName, "P_POOLSIDE") == 0)
-        return SURFACE_TYPE_P_POOLSIDE;
-    if (strcmp(surfaceName, "P_FORESTSTUMPS") == 0)
-        return SURFACE_TYPE_P_FORESTSTUMPS;
-    if (strcmp(surfaceName, "P_FORESTSTICKS") == 0)
-        return SURFACE_TYPE_P_FORESTSTICKS;
-    if (strcmp(surfaceName, "P_FORRESTLEAVES") == 0)
-        return SURFACE_TYPE_P_FORRESTLEAVES;
-    if (strcmp(surfaceName, "P_DESERTROCKS") == 0)
-        return SURFACE_TYPE_P_DESERTROCKS;
-    if (strcmp(surfaceName, "P_FORRESTDRY") == 0)
-        return SURFACE_TYPE_P_FORRESTDRY;
-    if (strcmp(surfaceName, "P_SPARSEFLOWERS") == 0)
-        return SURFACE_TYPE_P_SPARSEFLOWERS;
-    if (strcmp(surfaceName, "P_BUILDINGSITE") == 0)
-        return SURFACE_TYPE_P_BUILDINGSITE;
-    if (strcmp(surfaceName, "P_DOCKLANDS") == 0)
-        return SURFACE_TYPE_P_DOCKLANDS;
-    if (strcmp(surfaceName, "P_INDUSTRIAL") == 0)
-        return SURFACE_TYPE_P_INDUSTRIAL;
-    if (strcmp(surfaceName, "P_INDUSTJETTY") == 0)
-        return SURFACE_TYPE_P_INDUSTJETTY;
-    if (strcmp(surfaceName, "P_CONCRETELITTER") == 0)
-        return SURFACE_TYPE_P_CONCRETELITTER;
-    if (strcmp(surfaceName, "P_ALLEYRUBISH") == 0)
-        return SURFACE_TYPE_P_ALLEYRUBISH;
-    if (strcmp(surfaceName, "P_JUNKYARDPILES") == 0)
-        return SURFACE_TYPE_P_JUNKYARDPILES;
-    if (strcmp(surfaceName, "P_JUNKYARDGRND") == 0)
-        return SURFACE_TYPE_P_JUNKYARDGRND;
-    if (strcmp(surfaceName, "P_DUMP") == 0)
-        return SURFACE_TYPE_P_DUMP;
-    if (strcmp(surfaceName, "P_CACTUSDENSE") == 0)
-        return SURFACE_TYPE_P_CACTUSDENSE;
-    if (strcmp(surfaceName, "P_AIRPORTGRND") == 0)
-        return SURFACE_TYPE_P_AIRPORTGRND;
-    if (strcmp(surfaceName, "P_CORNFIELD") == 0)
-        return SURFACE_TYPE_P_CORNFIELD;
-    if (strcmp(surfaceName, "P_GRASSLIGHT") == 0)
-        return SURFACE_TYPE_P_GRASSLIGHT;
-    if (strcmp(surfaceName, "P_GRASSLIGHTER") == 0)
-        return SURFACE_TYPE_P_GRASSLIGHTER;
-    if (strcmp(surfaceName, "P_GRASSLIGHTER2") == 0)
-        return SURFACE_TYPE_P_GRASSLIGHTER2;
-    if (strcmp(surfaceName, "P_GRASSMID1") == 0)
-        return SURFACE_TYPE_P_GRASSMID1;
-    if (strcmp(surfaceName, "P_GRASSMID2") == 0)
-        return SURFACE_TYPE_P_GRASSMID2;
-    if (strcmp(surfaceName, "P_GRASSDARK") == 0)
-        return SURFACE_TYPE_P_GRASSDARK;
-    if (strcmp(surfaceName, "P_GRASSDARK2") == 0)
-        return SURFACE_TYPE_P_GRASSDARK2;
-    if (strcmp(surfaceName, "P_GRASSDIRTMIX") == 0)
-        return SURFACE_TYPE_P_GRASSDIRTMIX;
-    if (strcmp(surfaceName, "P_RIVERBEDSTONE") == 0)
-        return SURFACE_TYPE_P_RIVERBEDSTONE;
-    if (strcmp(surfaceName, "P_RIVERBEDSHALLOW") == 0)
-        return SURFACE_TYPE_P_RIVERBEDSHALLOW;
-    if (strcmp(surfaceName, "P_RIVERBEDWEEDS") == 0)
-        return SURFACE_TYPE_P_RIVERBEDWEEDS;
-    if (strcmp(surfaceName, "P_SEAWEED") == 0)
-        return SURFACE_TYPE_P_SEAWEED;
-    if (strcmp(surfaceName, "DOOR") == 0)
-        return SURFACE_TYPE_DOOR;
-    if (strcmp(surfaceName, "PLASTICBARRIER") == 0)
-        return SURFACE_TYPE_PLASTICBARRIER;
-    if (strcmp(surfaceName, "PARKGRASS") == 0)
-        return SURFACE_TYPE_PARKGRASS;
-    if (strcmp(surfaceName, "STAIRSSTONE") == 0)
-        return SURFACE_TYPE_STAIRSSTONE;
-    if (strcmp(surfaceName, "STAIRSMETAL") == 0)
-        return SURFACE_TYPE_STAIRSMETAL;
-    if (strcmp(surfaceName, "STAIRSCARPET") == 0)
-        return SURFACE_TYPE_STAIRSCARPET;
-    if (strcmp(surfaceName, "FLOORMETAL") == 0)
-        return SURFACE_TYPE_FLOORMETAL;
-    if (strcmp(surfaceName, "FLOORCONCRETE") == 0)
-        return SURFACE_TYPE_FLOORCONCRETE;
-    if (strcmp(surfaceName, "BIN_BAG") == 0)
-        return SURFACE_TYPE_BIN_BAG;
-    if (strcmp(surfaceName, "THIN_METAL_SHEET") == 0)
-        return SURFACE_TYPE_THIN_METAL_SHEET;
-    if (strcmp(surfaceName, "METAL_BARREL") == 0)
-        return SURFACE_TYPE_METAL_BARREL;
-    if (strcmp(surfaceName, "PLASTIC_CONE") == 0)
-        return SURFACE_TYPE_PLASTIC_CONE;
-    if (strcmp(surfaceName, "PLASTIC_DUMPSTER") == 0)
-        return SURFACE_TYPE_PLASTIC_DUMPSTER;
-    if (strcmp(surfaceName, "METAL_DUMPSTER") == 0)
-        return SURFACE_TYPE_METAL_DUMPSTER;
-    if (strcmp(surfaceName, "WOOD_PICKET_FENCE") == 0)
-        return SURFACE_TYPE_WOOD_PICKET_FENCE;
-    if (strcmp(surfaceName, "WOOD_SLATTED_FENCE") == 0)
-        return SURFACE_TYPE_WOOD_SLATTED_FENCE;
-    if (strcmp(surfaceName, "WOOD_RANCH_FENCE") == 0)
-        return SURFACE_TYPE_WOOD_RANCH_FENCE;
-    if (strcmp(surfaceName, "UNBREAKABLE_GLASS") == 0)
-        return SURFACE_TYPE_UNBREAKABLE_GLASS;
-    if (strcmp(surfaceName, "HAY_BALE") == 0)
-        return SURFACE_TYPE_HAY_BALE;
-    if (strcmp(surfaceName, "GORE") == 0)
-        return SURFACE_TYPE_GORE;
-    if (strcmp(surfaceName, "RAILTRACK") == 0)
-        return SURFACE_TYPE_RAILTRACK;
+    const char* pName;
+    uint32 surfaceId;
+};
+
+// surface.dat's name is the enum's one without SURFACE_TYPE_
+#define SURFACE_NAME(name) {#name, SURFACE_TYPE_##name}
+static const tSurfaceName aSurfaceNames[] = {
+    SURFACE_NAME(DEFAULT),
+    SURFACE_NAME(TARMAC),
+    SURFACE_NAME(TARMAC_FUCKED),
+    SURFACE_NAME(TARMAC_REALLYFUCKED),
+    SURFACE_NAME(PAVEMENT),
+    SURFACE_NAME(PAVEMENT_FUCKED),
+    SURFACE_NAME(GRAVEL),
+    SURFACE_NAME(FUCKED_CONCRETE),
+    SURFACE_NAME(PAINTED_GROUND),
+    SURFACE_NAME(GRASS_SHORT_LUSH),
+    SURFACE_NAME(GRASS_MEDIUM_LUSH),
+    SURFACE_NAME(GRASS_LONG_LUSH),
+    SURFACE_NAME(GRASS_SHORT_DRY),
+    SURFACE_NAME(GRASS_MEDIUM_DRY),
+    SURFACE_NAME(GRASS_LONG_DRY),
+    SURFACE_NAME(GOLFGRASS_ROUGH),
+    SURFACE_NAME(GOLFGRASS_SMOOTH),
+    SURFACE_NAME(STEEP_SLIDYGRASS),
+    SURFACE_NAME(STEEP_CLIFF),
+    SURFACE_NAME(FLOWERBED),
+    SURFACE_NAME(MEADOW),
+    SURFACE_NAME(WASTEGROUND),
+    SURFACE_NAME(WOODLANDGROUND),
+    SURFACE_NAME(VEGETATION),
+    SURFACE_NAME(MUD_WET),
+    SURFACE_NAME(MUD_DRY),
+    SURFACE_NAME(DIRT),
+    SURFACE_NAME(DIRTTRACK),
+    SURFACE_NAME(SAND_DEEP),
+    SURFACE_NAME(SAND_MEDIUM),
+    SURFACE_NAME(SAND_COMPACT),
+    SURFACE_NAME(SAND_ARID),
+    SURFACE_NAME(SAND_MORE),
+    SURFACE_NAME(SAND_BEACH),
+    SURFACE_NAME(CONCRETE_BEACH),
+    SURFACE_NAME(ROCK_DRY),
+    SURFACE_NAME(ROCK_WET),
+    SURFACE_NAME(ROCK_CLIFF),
+    SURFACE_NAME(WATER_RIVERBED),
+    SURFACE_NAME(WATER_SHALLOW),
+    SURFACE_NAME(CORNFIELD),
+    SURFACE_NAME(HEDGE),
+    SURFACE_NAME(WOOD_CRATES),
+    SURFACE_NAME(WOOD_SOLID),
+    SURFACE_NAME(WOOD_THIN),
+    SURFACE_NAME(GLASS),
+    SURFACE_NAME(GLASS_WINDOWS_LARGE),
+    SURFACE_NAME(GLASS_WINDOWS_SMALL),
+    SURFACE_NAME(EMPTY1),
+    SURFACE_NAME(EMPTY2),
+    SURFACE_NAME(GARAGE_DOOR),
+    SURFACE_NAME(THICK_METAL_PLATE),
+    SURFACE_NAME(SCAFFOLD_POLE),
+    SURFACE_NAME(LAMP_POST),
+    SURFACE_NAME(METAL_GATE),
+    SURFACE_NAME(METAL_CHAIN_FENCE),
+    SURFACE_NAME(GIRDER),
+    SURFACE_NAME(FIRE_HYDRANT),
+    SURFACE_NAME(CONTAINER),
+    SURFACE_NAME(NEWS_VENDOR),
+    SURFACE_NAME(WHEELBASE),
+    SURFACE_NAME(CARDBOARDBOX),
+    SURFACE_NAME(PED),
+    SURFACE_NAME(CAR),
+    SURFACE_NAME(CAR_PANEL),
+    SURFACE_NAME(CAR_MOVINGCOMPONENT),
+    SURFACE_NAME(TRANSPARENT_CLOTH),
+    SURFACE_NAME(RUBBER),
+    SURFACE_NAME(PLASTIC),
+    SURFACE_NAME(TRANSPARENT_STONE),
+    SURFACE_NAME(WOOD_BENCH),
+    SURFACE_NAME(CARPET),
+    SURFACE_NAME(FLOORBOARD),
+    SURFACE_NAME(STAIRSWOOD),
+    SURFACE_NAME(P_SAND),
+    SURFACE_NAME(P_SAND_DENSE),
+    SURFACE_NAME(P_SAND_ARID),
+    SURFACE_NAME(P_SAND_COMPACT),
+    SURFACE_NAME(P_SAND_ROCKY),
+    SURFACE_NAME(P_SANDBEACH),
+    SURFACE_NAME(P_GRASS_SHORT),
+    SURFACE_NAME(P_GRASS_MEADOW),
+    SURFACE_NAME(P_GRASS_DRY),
+    SURFACE_NAME(P_WOODLAND),
+    SURFACE_NAME(P_WOODDENSE),
+    SURFACE_NAME(P_ROADSIDE),
+    SURFACE_NAME(P_ROADSIDEDES),
+    SURFACE_NAME(P_FLOWERBED),
+    SURFACE_NAME(P_WASTEGROUND),
+    SURFACE_NAME(P_CONCRETE),
+    SURFACE_NAME(P_OFFICEDESK),
+    SURFACE_NAME(P_711SHELF1),
+    SURFACE_NAME(P_711SHELF2),
+    SURFACE_NAME(P_711SHELF3),
+    SURFACE_NAME(P_RESTUARANTTABLE),
+    SURFACE_NAME(P_BARTABLE),
+    SURFACE_NAME(P_UNDERWATERLUSH),
+    SURFACE_NAME(P_UNDERWATERBARREN),
+    SURFACE_NAME(P_UNDERWATERCORAL),
+    SURFACE_NAME(P_UNDERWATERDEEP),
+    SURFACE_NAME(P_RIVERBED),
+    SURFACE_NAME(P_RUBBLE),
+    SURFACE_NAME(P_BEDROOMFLOOR),
+    SURFACE_NAME(P_KIRCHENFLOOR),
+    SURFACE_NAME(P_LIVINGRMFLOOR),
+    SURFACE_NAME(P_CORRIDORFLOOR),
+    SURFACE_NAME(P_711FLOOR),
+    SURFACE_NAME(P_FASTFOODFLOOR),
+    SURFACE_NAME(P_SKANKYFLOOR),
+    SURFACE_NAME(P_MOUNTAIN),
+    SURFACE_NAME(P_MARSH),
+    SURFACE_NAME(P_BUSHY),
+    SURFACE_NAME(P_BUSHYMIX),
+    SURFACE_NAME(P_BUSHYDRY),
+    SURFACE_NAME(P_BUSHYMID),
+    SURFACE_NAME(P_GRASSWEEFLOWERS),
+    SURFACE_NAME(P_GRASSDRYTALL),
+    SURFACE_NAME(P_GRASSLUSHTALL),
+    SURFACE_NAME(P_GRASSGRNMIX),
+    SURFACE_NAME(P_GRASSBRNMIX),
+    SURFACE_NAME(P_GRASSLOW),
+    SURFACE_NAME(P_GRASSROCKY),
+    SURFACE_NAME(P_GRASSSMALLTREES),
+    SURFACE_NAME(P_DIRTROCKY),
+    SURFACE_NAME(P_DIRTWEEDS),
+    SURFACE_NAME(P_GRASSWEEDS),
+    SURFACE_NAME(P_RIVEREDGE),
+    SURFACE_NAME(P_POOLSIDE),
+    SURFACE_NAME(P_FORESTSTUMPS),
+    SURFACE_NAME(P_FORESTSTICKS),
+    SURFACE_NAME(P_FORRESTLEAVES),
+    SURFACE_NAME(P_DESERTROCKS),
+    SURFACE_NAME(P_FORRESTDRY),
+    SURFACE_NAME(P_SPARSEFLOWERS),
+    SURFACE_NAME(P_BUILDINGSITE),
+    SURFACE_NAME(P_DOCKLANDS),
+    SURFACE_NAME(P_INDUSTRIAL),
+    SURFACE_NAME(P_INDUSTJETTY),
+    SURFACE_NAME(P_CONCRETELITTER),
+    SURFACE_NAME(P_ALLEYRUBISH),
+    SURFACE_NAME(P_JUNKYARDPILES),
+    SURFACE_NAME(P_JUNKYARDGRND),
+    SURFACE_NAME(P_DUMP),
+    SURFACE_NAME(P_CACTUSDENSE),
+    SURFACE_NAME(P_AIRPORTGRND),
+    SURFACE_NAME(P_CORNFIELD),
+    SURFACE_NAME(P_GRASSLIGHT),
+    SURFACE_NAME(P_GRASSLIGHTER),
+    SURFACE_NAME(P_GRASSLIGHTER2),
+    SURFACE_NAME(P_GRASSMID1),
+    SURFACE_NAME(P_GRASSMID2),
+    SURFACE_NAME(P_GRASSDARK),
+    SURFACE_NAME(P_GRASSDARK2),
+    SURFACE_NAME(P_GRASSDIRTMIX),
+    SURFACE_NAME(P_RIVERBEDSTONE),
+    SURFACE_NAME(P_RIVERBEDSHALLOW),
+    SURFACE_NAME(P_RIVERBEDWEEDS),
+    SURFACE_NAME(P_SEAWEED),
+    SURFACE_NAME(DOOR),
+    SURFACE_NAME(PLASTICBARRIER),
+    SURFACE_NAME(PARKGRASS),
+    SURFACE_NAME(STAIRSSTONE),
+    SURFACE_NAME(STAIRSMETAL),
+    SURFACE_NAME(STAIRSCARPET),
+    SURFACE_NAME(FLOORMETAL),
+    SURFACE_NAME(FLOORCONCRETE),
+    SURFACE_NAME(BIN_BAG),
+    SURFACE_NAME(THIN_METAL_SHEET),
+    SURFACE_NAME(METAL_BARREL),
+    SURFACE_NAME(PLASTIC_CONE),
+    SURFACE_NAME(PLASTIC_DUMPSTER),
+    SURFACE_NAME(METAL_DUMPSTER),
+    SURFACE_NAME(WOOD_PICKET_FENCE),
+    SURFACE_NAME(WOOD_SLATTED_FENCE),
+    SURFACE_NAME(WOOD_RANCH_FENCE),
+    SURFACE_NAME(UNBREAKABLE_GLASS),
+    SURFACE_NAME(HAY_BALE),
+    SURFACE_NAME(GORE),
+    SURFACE_NAME(RAILTRACK),
+};
+#undef SURFACE_NAME
+
+static_assert(sizeof(aSurfaceNames) / sizeof(aSurfaceNames[0]) == NUM_SURFACE_TYPES, "a surface without a name");
+
+uint32 SurfaceInfos_c::GetSurfaceIdFromName(const char* surfaceName)
+{
+    for (const tSurfaceName& surface : aSurfaceNames)
+    {
+        if (strcmp(surfaceName, surface.pName) == 0)
+            return surface.surfaceId;
+    }
     return SURFACE_TYPE_DEFAULT;
 }
 

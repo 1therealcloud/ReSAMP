@@ -275,7 +275,7 @@ public:
     SurfaceInfos_c();
     ~SurfaceInfos_c();
     void Init();
-    uint32 GetSurfaceIdFromName(char* surfaceName);
+    uint32 GetSurfaceIdFromName(const char* surfaceName);
     int32 GetAdhesionGroup(uint32 surfaceId);
     float GetWetMultiplier(uint32 surfaceId);
     uint32 GetSkidmarkType(uint32 surfaceId);

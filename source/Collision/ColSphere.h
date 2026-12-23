@@ -2,7 +2,7 @@
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
-#include "ColData.h"
+#include "ColPoint.h"
 
 class CColSphere;
 class CVector;

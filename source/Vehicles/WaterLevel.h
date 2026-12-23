@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Collision/ColData.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/dma.h"
 
 class CVector;

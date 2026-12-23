@@ -2,7 +2,7 @@
 
 #include "../Animation/AnimManagerData.h"
 #include "../Audio/AEVehicleAudioEntity.h"
-#include "../Collision/StoredCollPoly.h"
+#include "../Collision/ColPoint.h"
 #include "../Control/autopilot.h"
 #include "../Core/Physical.h"
 #include "DamageMgr.h"
