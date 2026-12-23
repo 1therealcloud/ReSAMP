@@ -9,6 +9,7 @@ typedef struct
     int16 refCount;
     int16 parentId;
     uint32 m_hashKey;
+    char name[24]; // for the log, cut to an image entry's length
 } TxdDef;
 
 // the texture dictionary slots (RESOURCE_ID_COL - RESOURCE_ID_TXD)
@@ -52,7 +53,13 @@ public:
     static int32 FindTxdSlot(const char* pName);
     // the name key of the slot the dictionary is loaded in
     static bool GetTxdKey(rw::TexDictionary* pTxd, uint32* pKey);
+    static const char* GetTxdName(int32 index)
+    {
+        return ms_pTxdPool->GetSlot(index)->name;
+    }
     static void Create(int32 index);
+    // in place of a file that isn't there: no textures of its own, its parent's are found
+    static void CreateEmpty(int32 index);
     static bool LoadTxd(int32 index, const char* pFilename);
     static bool LoadTxd(int32 index, rw::Stream* pStream);
     static bool StartLoadTxd(int32 index, rw::Stream* pStream);

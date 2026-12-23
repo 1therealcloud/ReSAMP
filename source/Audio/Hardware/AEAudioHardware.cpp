@@ -1,5 +1,6 @@
 #include "AEAudioHardware.h"
 
+#include "../../Core/Exceptions.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "AEAudioChannel.h"
@@ -588,7 +589,7 @@ bool CAEAudioHardware::Initialise(const tStreamThreadCallbacks& callbacks)
     // no CoInitialize: sdl's video init already made this thread a single-threaded apartment
 
     if (!AEAudioMixer.Initialise(48000))
-        return false;
+        FatalError("no sound device could be opened");
 
     m_pStreamingChannel = new CAEStreamingChannel(0);
     m_pStreamingChannel->Initialise();

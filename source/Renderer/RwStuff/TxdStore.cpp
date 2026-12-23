@@ -1,6 +1,7 @@
 #include "TxdStore.h"
 
 #include "../../Core/KeyGen.h"
+#include "../../Core/Log.h"
 
 #include <stdio.h>
 
@@ -79,6 +80,7 @@ int32 CTxdStore::AddTxdSlot(const char* pName)
     pTxdDef->parentId = -1;
 
     pTxdDef->m_hashKey = CKeyGen::GetUppercaseKey(pName);
+    StrCopy(pTxdDef->name, pName);
 
     return ms_pTxdPool->GetJustIndex(pTxdDef);
 }
@@ -212,6 +214,12 @@ void CTxdStore::Create(int32 index)
     pTxdDef->pTxd = rw::TexDictionary::create();
 }
 
+void CTxdStore::CreateEmpty(int32 index)
+{
+    Create(index);
+    SetupTxdParent(index);
+}
+
 rw::Texture* RemoveIfRefCountIsGreaterThanOne(rw::Texture* pTexture, void* pData)
 {
     if (pTexture->refCount > 1)
@@ -323,6 +331,17 @@ rw::TexDictionary* CTxdStore::GetTxdParent(rw::TexDictionary* pTxd)
 
 rw::Texture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName)
 {
+    rw::TexDictionary* pCurrent = rw::TexDictionary::getCurrent();
+    for (int32 i = 0; CLog::IsDebug() && pCurrent && *pTexname && i < TXDSTORE_SIZE; i++)
+    {
+        // an empty one stands for a missing file, that's logged already
+        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) == pCurrent)
+        {
+            if (!pCurrent->textures.isEmpty())
+                CFileMgr::LogError("no texture \"%s\" in txd \"%s\"", pTexname, CTxdStore::GetTxdName(i));
+            break;
+        }
+    }
     return NULL;
 }
 

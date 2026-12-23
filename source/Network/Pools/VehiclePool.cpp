@@ -137,10 +137,15 @@ bool CNetVehiclePool::New(NEW_VEHICLE* pNewVehicle)
     int iModel = pNewVehicle->iVehicleType;
     if (!IsValidVehicleModel(iModel))
         return false;
-    // sa-mp's CVehicle ctor waits until the model is in
+    // sa-mp's CVehicle ctor waits until the model is in. fix: for good when its file is missing or broken
     if (!IsTrainPartModel(iModel))
-        while (!LoadModel(iModel))
-            ;
+    {
+        bool bLoaded = false;
+        for (int i = 0; i < 16 && !bLoaded; i++) // one try can stop before it, the request list is long
+            bLoaded = LoadModel(iModel);
+        if (!bLoaded)
+            return false;
+    }
     return Create(pNewVehicle);
 }
 

@@ -241,11 +241,11 @@ CVehicle* CVehicle::CreateScriptTrain(int iModel, const CVector& vecPos, float f
     }
     else
     {
-        LoadModel(538);
-        LoadModel(570);
-        LoadModel(537);
-        LoadModel(569);
-        LoadModel(449);
+        for (int iTrainModel : {538, 570, 537, 569, 449})
+        {
+            if (!LoadModel(iTrainModel))
+                return nullptr;
+        }
         uint32 config = iModel == 538 ? 5 : (iModel == 537 ? 3 : 9);
         CTrain* pEngine = nullptr;
         CTrain::CreateMissionTrain(vecPos, fRotation > 180.0f, config, &pEngine, nullptr, -1, -1, true);

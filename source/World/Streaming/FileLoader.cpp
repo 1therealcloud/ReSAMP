@@ -1084,6 +1084,20 @@ void CFileLoader::LoadTXDParent(const char* pLine)
     CTxdStore::SetParentTxdSlot(txdSlot, txdParentSlot);
 }
 
+// the next "quoted" text of a line, *ppLine goes past it. false and empty without one
+template <size_t N>
+static bool ReadQuoted(const char** ppLine, char (&text)[N])
+{
+    text[0] = '\0';
+    const char* pStart = strchr(*ppLine, '"');
+    const char* pEnd = pStart ? strchr(pStart + 1, '"') : NULL;
+    if (!pEnd)
+        return false;
+    StrCopyN(text, pStart + 1, pEnd - pStart - 1);
+    *ppLine = pEnd + 1;
+    return true;
+}
+
 void CFileLoader::Load2dEffect(const char* pLine)
 {
     int32 id;
@@ -1154,27 +1168,15 @@ void CFileLoader::Load2dEffect(const char* pLine)
         case ET_LIGHT:
         {
             char coronaName[32];
-            char shadowName[32];
-            char* pName;
-            int32 shadowAlpha, flashiness, reflectionType, lensFlareType, flags;
-            int32 colR, colG, colB, colA, shadowDepth, lightDirX, lightDirY, lightDirZ;
+            char shadowName[32] = "";
+            int32 shadowAlpha = 0, flashiness = 0, reflectionType = 0, lensFlareType = 0, flags = 0;
+            int32 colR = 0, colG = 0, colB = 0, colA = 0, shadowDepth = 0, lightDirX = 0, lightDirY = 0, lightDirZ = 0;
 
             sscanf(pLine, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &type, &colR, &colG, &colB, &colA);
 
-            while (*pLine++ != '"')
-                ;
-            pName = coronaName;
-            while (*pLine != '"')
-                *pName++ = *pLine++;
-            *pName = '\0';
-            pLine++;
-            while (*pLine++ != '"')
-                ;
-            pName = shadowName;
-            while (*pLine != '"')
-                *pName++ = *pLine++;
-            *pName = '\0';
-            pLine++;
+            // fix: a line without its quotes ran past its end
+            if (!ReadQuoted(&pLine, coronaName) || !ReadQuoted(&pLine, shadowName))
+                CFileMgr::LogError("2d effect of model %d has no texture names", id);
 
             sscanf(pLine, "%f %f %f %f %d %d %d %d %d %d %d %d %d", &pEffect->attr.l.m_lodDistance, &pEffect->attr.l.m_size, &pEffect->attr.l.m_coronaSize,
                    &pEffect->attr.l.m_shadowSize, &shadowAlpha, &flashiness, &reflectionType, &lensFlareType, &flags, &shadowDepth, &lightDirX, &lightDirY, &lightDirZ);

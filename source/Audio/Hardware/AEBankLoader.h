@@ -72,6 +72,7 @@ protected:
     uint32 field_18;
     char* field_1c;
     int32* field_20;
+    int64* m_pSfxPakSizes; // 0 for a pack that isn't there
     tBankRequest field_24[50];
     int16 field_664;
     int16 field_668;
@@ -90,6 +91,10 @@ protected:
     tBankLookup* GetBankLookup(uint16 BankID);
     // a bank slot's memory, NumBytes of it: its part of field_1c, or with the mods' banks a larger block of its own
     char* GetBankSlotMemory(int16 BankSlotID, uint32 NumBytes);
+    // false when the request's pack is missing or cut short
+    bool IsBankInPack(const tBankRequest* pRequest);
+    // ends a request whose bank or sound can't be read: loaded, but without sounds
+    void FinishEmptyRequest(tBankRequest* pRequest);
     bool LoadBankSlotFile();
     bool LoadBankLookupFile();
     bool LoadSFXPakLookupFile();

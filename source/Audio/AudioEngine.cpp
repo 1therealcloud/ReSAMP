@@ -3,7 +3,9 @@
 #include <new>
 // for MIN_HORIZONTAL_ACCEL
 #include "../App/App.h"
+#include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Log.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Peds/Player.h"
@@ -95,6 +97,8 @@ void CAudioEngine::InitialisePostLoading()
     m_pGlobalWeaponAudioEntity = new CAEGlobalWeaponAudioEntity;
     m_pGlobalWeaponAudioEntity->Initialise();
 
+    // fix: not for good, a bank BANKLKUP.DAT doesn't have never loads
+    const uint64 timeout = SDL_GetTicks() + 10000;
     while (
         !(AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS) &&
           AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS) &&
@@ -106,6 +110,11 @@ void CAudioEngine::InitialisePostLoading()
           AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER) && AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_HORN, SND_BANK_SLOT_HORN_AND_SIREN) &&
           AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING) && AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI)))
     {
+        if (SDL_GetTicks() > timeout)
+        {
+            CLog::Print("! audio: some of the sound banks didn't load");
+            break;
+        }
         AEAudioHardware.Service();
     }
 }
@@ -502,15 +511,11 @@ bool CAudioEngine::Initialise()
 
     hFile = CFileMgr::OpenFile(g_pAEModFiles->GetConfigPath("AUDIO\\CONFIG\\EVENTVOL.DAT"), "r");
     if (!hFile)
-        return false;
+        FatalError("AUDIO\\CONFIG\\EVENTVOL.DAT is missing");
 
     BytesRead = CFileMgr::Read(hFile, (char*)CAEAudioEntity::m_pAudioEventVolumes, AUDIO_EVENT_VOLUMES_SIZE);
     if (BytesRead != AUDIO_EVENT_VOLUMES_SIZE)
-    {
-        CFileMgr::LogError("file is cut short: AUDIO\\CONFIG\\EVENTVOL.DAT");
-        CFileMgr::CloseFile(hFile);
-        return false;
-    }
+        FatalError("AUDIO\\CONFIG\\EVENTVOL.DAT is cut short");
     CFileMgr::CloseFile(hFile);
 
     m_FrontendAudioEntity.Initialise();

@@ -224,6 +224,15 @@ int CdStream::OpenStream(SDL_IOStream* pStream)
     return -1;
 }
 
+int64 CdStream::GetImageSize(int handle)
+{
+    int i = handle >> CDSTREAM_IMAGE_SHIFT;
+    if (i < 0 || i >= MAX_CDIMAGES || !gImgHandleArray[i])
+        return 0;
+    Sint64 size = SDL_GetIOSize(gImgHandleArray[i]);
+    return size > 0 ? size : 0;
+}
+
 static bool InitThread()
 {
     for (int i = 0; i < gNumChannels; i++)

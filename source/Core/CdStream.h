@@ -24,6 +24,8 @@ int Open(const char* pFilename);
 // mod loader: an image that isn't a file (the mods' streamed files), the stream stays open until RemoveImages.
 // -1 if no slot is left
 int OpenStream(SDL_IOStream* pStream);
+// an image's size in bytes, 0 for a handle that isn't open
+int64 GetImageSize(int handle);
 int Read(int cid, void* pBuffer, unsigned int posn, unsigned int size);
 int GetStatus(int cid);
 int GetLastPosn();

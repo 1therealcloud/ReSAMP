@@ -305,6 +305,9 @@ void CConsole::SetOption(eConsoleOption option, bool bValue)
 
     switch (option)
     {
+        case CONSOLE_DEBUG:
+            CLog::SetDebug(bValue);
+            break;
         case CONSOLE_LOGGING:
             if (bValue)
                 CLog::Open(s_logPath, false);
@@ -816,6 +819,7 @@ void CConsole::Init()
         // logging and the crash handler are on until console.ini says otherwise, the rest off
         s_aOptions[i] = value ? atoi(value->c_str()) != 0 : i == CONSOLE_LOGGING || i == CONSOLE_CRASH_HANDLER;
     }
+    CLog::SetDebug(s_aOptions[CONSOLE_DEBUG]);
     for (int32 i = 0; i < 4; i++)
     {
         const std::string* value = s_ini.Get(CONSOLE_SECTION, aRectKeys[i]);

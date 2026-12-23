@@ -1,5 +1,6 @@
 // the bank loader (CAEBankLoader and CAEMP3BankLoader)
 #include "../../Core/CdStream.h"
+#include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/Log.h"
 #include "../../Core/MemoryMgr.h"
@@ -34,6 +35,7 @@ CAEBankLoader::~CAEBankLoader()
         CMemoryMgr::Free(field_1c);
         delete[] m_pBankLookupData;
         delete[] field_20;
+        delete[] m_pSfxPakSizes;
     }
 }
 
@@ -45,6 +47,7 @@ void CAEBankLoader::InitialiseBankRequests()
         field_24[i].BankSlot = -1;
         field_24[i].Sound = -1;
         field_24[i].pBankSlot = NULL;
+        field_24[i].pBuffer = NULL;
         field_24[i].Status = 0;
     }
 
@@ -133,6 +136,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
     }
 
     field_20 = new int32[m_nSfxPakCount];
+    m_pSfxPakSizes = new int64[m_nSfxPakCount]();
 
     if (g_pAEModFiles->HasBankFiles())
     {
@@ -146,11 +150,12 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
         {
             StrCopy(Filename, "AUDIO\\SFX\\");
             StrCat(Filename, m_pSfxPakLookupData[i].BaseFilename);
-            // a pack that can't be opened reads from the first image, as it did
+            // fix: the original read a pack that can't be opened from the first image, gta3.img
             int32 lsn = CdStream::Open(Filename);
             if (lsn < 0)
                 CFileMgr::LogError("sound pack couldn't be opened: %s", Filename);
             field_20[i] = lsn < 0 ? 0 : lsn;
+            m_pSfxPakSizes[i] = lsn < 0 ? 0 : CdStream::GetImageSize(lsn);
         }
     }
 
@@ -158,6 +163,39 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
     m_pSfxPakLookupData = NULL;
 
     return true;
+}
+
+bool CAEBankLoader::IsBankInPack(const tBankRequest* pRequest)
+{
+    if (pRequest->PackFile >= m_nSfxPakCount)
+        return false;
+    int64 end = (int64)pRequest->Offset + sizeof(tBankHeader) + m_pBankLookupData[pRequest->Bank].NumBytes;
+    return end <= m_pSfxPakSizes[pRequest->PackFile];
+}
+
+void CAEBankLoader::FinishEmptyRequest(tBankRequest* pRequest)
+{
+    // a missing pack is in the log already
+    if (g_pAEModFiles->HasBankFiles() || (pRequest->PackFile < m_nSfxPakCount && m_pSfxPakSizes[pRequest->PackFile]))
+    {
+        if (pRequest->Sound == -1)
+            CFileMgr::LogError("audio: bank %d couldn't be read, it's silent", pRequest->Bank);
+        else
+            CFileMgr::LogError("audio: sound %d of bank %d couldn't be read, it's silent", pRequest->Sound, pRequest->Bank);
+    }
+
+    tBankSlot* pSlot = &m_pBankSlotData[pRequest->BankSlot];
+    memset(pSlot->Sounds, 0, sizeof(pSlot->Sounds));
+    pSlot->Bank = pRequest->Bank;
+    pSlot->NumSounds = 0;
+    field_66c[pRequest->BankSlot] = pRequest->Sound;
+
+    CMemoryMgr::Free(pRequest->pBuffer);
+    pRequest->Bank = -1;
+    pRequest->BankSlot = -1;
+    pRequest->Sound = -1;
+    pRequest->pBuffer = NULL;
+    pRequest->Status = 0;
 }
 
 void CAEBankLoader::readAudioStreams()
@@ -199,7 +237,10 @@ void CAEBankLoader::readAudioStreams()
             case 2:
                 if (ChannelStatus == 0)
                 {
-                    if (pRequest->Sound == -1)
+                    int16 NumSounds = ((tBankHeader*)pRequest->pData)->NumSounds;
+                    if (NumSounds <= 0 || NumSounds > SFX_BANK_MAX_SOUNDS || pRequest->Sound >= NumSounds)
+                        FinishEmptyRequest(pRequest);
+                    else if (pRequest->Sound == -1)
                     {
                         memcpy(GetBankSlotMemory(pRequest->BankSlot, pRequest->NumBytes), pRequest->pData + sizeof(tBankHeader), pRequest->NumBytes);
                         memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader*)pRequest->pData)->Sounds, sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
@@ -253,6 +294,11 @@ void CAEBankLoader::readAudioStreams()
             case 1:
                 if (ChannelStatus == 0)
                 {
+                    if (!bModBanks && !IsBankInPack(pRequest))
+                    {
+                        FinishEmptyRequest(pRequest);
+                        break;
+                    }
                     uint32 NumSectors;
 
                     if (pRequest->Sound == -1)
@@ -264,6 +310,8 @@ void CAEBankLoader::readAudioStreams()
 
                     pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                     pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
+                    // a failed read leaves the header empty
+                    memset(pRequest->pData, 0, sizeof(tBankHeader));
                     if (bModBanks)
                         g_pAEModFiles->ReadBank(pRequest->Bank, pRequest->Offset - m_pBankLookupData[pRequest->Bank].FileOffset, pRequest->pData,
                                                 pRequest->Sound == -1 ? pRequest->NumBytes + sizeof(tBankHeader) : sizeof(tBankHeader));
@@ -641,14 +689,15 @@ bool CAEBankLoader::Initialise()
 {
     InitialiseBankRequests();
 
+    // fix: the original went on without them and waited for the banks for good
     if (!LoadBankSlotFile())
-        return false;
+        FatalError("AUDIO\\CONFIG\\BANKSLOT.DAT is missing or wrong");
 
     if (!LoadBankLookupFile())
-        return false;
+        FatalError("AUDIO\\CONFIG\\BANKLKUP.DAT is missing or wrong");
 
     if (!LoadSFXPakLookupFile())
-        return false;
+        FatalError("AUDIO\\CONFIG\\PAKFILES.DAT is missing or wrong");
 
     m_bInitialised = true;
 

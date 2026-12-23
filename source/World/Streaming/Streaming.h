@@ -338,6 +338,7 @@ public:
     // removes loaded txds from the least used until memory is free
     static bool RemoveLeastUsedTxds(int32 memory);
     static int32 GetNextFileOnCd(int32 cdPosn, bool bUsePriority);
+    static bool HandleMissingFile(int32 index);
     static bool ProcessLoadingChannel(int32 ch);
     static bool ConvertBufferToObject(char* pBuffer, int32 index, int32 ch);
     static bool FinishLoadingLargeFile(char* pBuffer, int32 index);

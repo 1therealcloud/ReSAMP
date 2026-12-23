@@ -1335,6 +1335,46 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
     return true;
 }
 
+// a requested file no image has: a txd is loaded empty so its models still show, the rest are dropped.
+// true if it's loaded now
+bool CStreaming::HandleMissingFile(int32 index)
+{
+    if (index < RESOURCE_ID_TXD)
+    {
+        const char* pName = CModelInfo::GetModelInfo(index)->GetModelName();
+        CFileMgr::LogError("streaming: no dff \"%s\" for model %d", pName ? pName : "?", index);
+    }
+    else if (index < RESOURCE_ID_COL)
+    {
+        int32 txd = index - RESOURCE_ID_TXD;
+        int32 parent = CTxdStore::GetParentTxdSlot(txd);
+        if (parent != -1 && !CTxdStore::GetTxd(parent))
+            return false;
+
+        CFileMgr::LogError("streaming: no txd \"%s\", its models have no textures", CTxdStore::GetTxdName(txd));
+        uint32 flags = ms_aInfoForModel[index].GetFlags();
+        RemoveModel(index);
+        CTxdStore::CreateEmpty(txd);
+        ms_aInfoForModel[index].SetStatus(STRINFO_LOADED);
+        if (!(flags & (STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED)))
+            ms_aInfoForModel[index].AddToList(ms_pStartLoadedList);
+        return true;
+    }
+    else if (index < RESOURCE_ID_IPL)
+        CFileMgr::LogError("streaming: no col %d", index - RESOURCE_ID_COL);
+    else if (index < RESOURCE_ID_DAT)
+        CFileMgr::LogError("streaming: no ipl %d", index - RESOURCE_ID_IPL);
+    else if (index < RESOURCE_ID_IFP)
+        CFileMgr::LogError("streaming: no nodes%d.dat", index - RESOURCE_ID_DAT);
+    else if (index < RESOURCE_ID_RRR)
+        CFileMgr::LogError("streaming: no ifp \"%.*s\"", ANIM_BLOCK_NAME_LENGTH, CAnimManager::GetAnimationBlock(index - RESOURCE_ID_IFP)->m_name);
+    else
+        CFileMgr::LogError("streaming: no file for resource %d", index);
+
+    RemoveModel(index);
+    return false;
+}
+
 int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 {
     CStreamingInfo *pRequest, *pNextRequest;
@@ -1404,6 +1444,14 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
                 pRequest = pNextRequest;
                 continue;
             }
+        }
+
+        // fix: the original read a missing file from an uninitialised place and size
+        if (!IsObjectInCdImage(index))
+        {
+            // the models waiting for the txd may be behind already
+            pRequest = HandleMissingFile(index) ? ms_pStartRequestedList->GetNext() : pNextRequest;
+            continue;
         }
 
         posn = ms_aInfoForModel[index].GetCdPosn();
@@ -2411,9 +2459,8 @@ void CStreaming::SetMissionDoesntRequireModel(int32 index)
 void CStreaming::RequestSpecialModel(int32 index, const char* pName, int32 flags)
 {
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(index);
-    uint32 size, posn;
+    uint32 size = 0, posn = 0;
     int32 txdIndex;
-    bool rt;
     int32 PoolIndex;
     CPed* pPed;
     CObject* pObj;
@@ -2489,7 +2536,8 @@ void CStreaming::RequestSpecialModel(int32 index, const char* pName, int32 flags
     else
         RemoveModel(index);
 
-    rt = ms_pExtraObjectsDir->FindItem(pName, posn, size);
+    // not found: no size, the request logs it and drops it
+    ms_pExtraObjectsDir->FindItem(pName, posn, size);
 
     pModelInfo->ClearTexDictionary();
     if (CTxdStore::FindTxdSlot(pName) == -1)

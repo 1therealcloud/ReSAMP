@@ -13,6 +13,10 @@ public:
     // gets every line, whether the file is open or not
     static void SetListener(LogListener listener);
 
+    // the console's debug mode: lines only a developer needs are printed
+    static void SetDebug(bool bDebug);
+    static bool IsDebug();
+
     // utf-8 with sa-mp's {RRGGBB} colours, from any thread
     static void Print(const char* format, ...);
 };

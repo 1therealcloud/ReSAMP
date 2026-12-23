@@ -1,6 +1,7 @@
 #include "Log.h"
 
 #include <SDL3/SDL_time.h>
+#include <atomic>
 #include <mutex>
 
 #include <stdarg.h>
@@ -13,6 +14,7 @@ static const size_t COLOUR_TAG_LENGTH = 8;
 static std::mutex s_mutex;
 static FILE* s_pFile;
 static LogListener s_pListener;
+static std::atomic<bool> s_bDebug;
 
 void CLog::Open(const char* path, bool bNew)
 {
@@ -93,4 +95,14 @@ void CLog::Print(const char* format, ...)
             s_pListener(line);
         line = newLine;
     }
+}
+
+void CLog::SetDebug(bool bDebug)
+{
+    s_bDebug = bDebug;
+}
+
+bool CLog::IsDebug()
+{
+    return s_bDebug;
 }

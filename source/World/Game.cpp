@@ -8,6 +8,7 @@
 #include "../Collision/SurfaceTable.h"
 #include "../Collision/TempColModels.h"
 #include "../Core/CdStream.h"
+#include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Maths/Maths.h"
@@ -426,9 +427,8 @@ static void ValidateVersion()
         }
     }
 
-    CLog::Print("! init: models\\coll\\peds.col is missing or wrong, the game stops here");
-    while (true)
-        ;
+    // fix: the original stopped in an endless loop
+    FatalError("models\\coll\\peds.col is missing or wrong");
 }
 
 bool CGame::InitialiseRenderWare()

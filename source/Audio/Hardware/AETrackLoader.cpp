@@ -1,6 +1,7 @@
 // stream track loader
 #include "AETrackLoader.h"
 
+#include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/MemoryMgr.h"
 #include "../../Core/Platform/platform.h"
@@ -35,26 +36,12 @@ CAETrackLoader::~CAETrackLoader()
 bool CAETrackLoader::Initialise()
 {
     if (!LoadStreamPackTable())
-        return false;
+        FatalError("AUDIO\\CONFIG\\STRMPAKS.DAT is missing or wrong");
 
     if (!LoadTrackLookupTable())
-        return false;
+        FatalError("AUDIO\\CONFIG\\TRAKLKUP.DAT is missing or wrong");
 
-    char* fileName = new char[strlen(m_pStreamPackTable->BaseFilename) + 47];
-
-    strcpy(fileName, "AUDIO\\STREAMS\\");
-    strcat(fileName, m_pStreamPackTable->BaseFilename);
-
-    // mod loader: a mod's copy of the pack counts as the game's
-    const char* pModPack = g_pAEModFiles->GetStreamPackPath(m_pStreamPackTable->BaseFilename);
-    FILE* hFile = CFileMgr::OpenFile(pModPack ? pModPack : fileName, "r");
-
-    delete[] fileName;
-
-    if (hFile == NULL)
-        return false;
-
-    CFileMgr::CloseFile(hFile);
+    // fix: the original had no sound at all without the first pack, a missing one is only silent
     m_bInitialised = true;
 
     return true;
