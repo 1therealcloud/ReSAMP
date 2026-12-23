@@ -61,6 +61,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <mutex>
+#include <stdexcept>
 
 #include <algorithm>
 #include <iostream>
@@ -725,6 +726,19 @@ static void CmdMotionDebug(const char* params)
 }
 #endif
 
+// "crash [fault|fatal|throw|abort]": tries the handler out
+static void CmdCrash(const char* params)
+{
+    if (params && !strcmp(params, "fatal"))
+        FatalError("crash command: a fatal error");
+    if (params && !strcmp(params, "throw"))
+        throw std::runtime_error("crash command: a thrown exception");
+    if (params && !strcmp(params, "abort"))
+        abort();
+    volatile int* volatile pNull = nullptr;
+    *pNull = 0;
+}
+
 static void CmdGetFps(const char* params)
 {
     CLog::Print("* fps: %d", GetFps());
@@ -840,7 +854,10 @@ void CConsole::Start()
     if (s_aOptions[CONSOLE_LOGGING])
         CLog::Open(s_logPath, true);
     if (s_aOptions[CONSOLE_CRASH_HANDLER])
-        ExceptionsInstall(s_logPath);
+    {
+        ExceptionsInstall(s_logPath, "GTA: San Andreas");
+        ::AddCommand("crash", "crash the game to test the crash handler: crash [fault|fatal|throw|abort]", CmdCrash, true);
+    }
     HookStreams();
 }
 

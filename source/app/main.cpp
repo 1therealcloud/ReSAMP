@@ -9,6 +9,7 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
+#include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
@@ -482,6 +483,7 @@ static int GameMain(void* instance)
         snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
                  *reason ? reason : "");
         ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
+        ExceptionsSetWindow(NULL);
         SDL_DestroyWindow(gWindow);
         gWindow = NULL;
         RsEventHandler(rsTERMINATE, NULL);
@@ -693,6 +695,7 @@ static int GameMain(void* instance)
     CImGuiMenu::Shutdown();
     CConsole::Shutdown();
     RsEventHandler(rsRWTERMINATE, NULL);
+    ExceptionsSetWindow(NULL);
     SDL_DestroyWindow(gWindow);
     gWindow = NULL;
     RsEventHandler(rsTERMINATE, NULL);

@@ -1,21 +1,19 @@
 #include "Exceptions.h"
 
-#include "../GUI/console.h"
-#include "../app/app.h"
 #include "../platform/platform.h"
-#include "../app/skeleton.h"
 
 #include <SDL3/SDL.h>
+#include <signal.h>
 
 #include <exception>
-#include <signal.h>
-#include <stdexcept>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static char s_logPath[GAME_MAX_PATH];
+static char s_title[64];
+static SDL_Window* s_pWindow;
 // what the code said before it raised the error, empty for a fault
 static char s_reason[512];
 
@@ -32,12 +30,12 @@ static void OnCrashReported(const char* cause, const char* location)
     }
 
     char message[2048];
-    snprintf(message, sizeof(message), "The game crashed.\n\n%s%sCause: %s\nWhere: %s\n\nThe report is at the end of %s", s_reason, s_reason[0] ? "\n" : "", cause,
-             location, s_logPath);
+    snprintf(message, sizeof(message), "The game crashed.\n\n%s%sCause: %s\nWhere: %s\n\nThe report is at the end of %s", s_reason, s_reason[0] ? "\n" : "", cause, location,
+             s_logPath);
     // a fullscreen window would cover the message
-    if (gWindow)
-        SDL_HideWindow(gWindow);
-    ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
+    if (s_pWindow)
+        SDL_HideWindow(s_pWindow);
+    ShowMessageBox(s_title, message, MESSAGEBOX_ERROR);
 }
 
 void FatalError(const char* format, ...)
@@ -90,22 +88,15 @@ static void OnInvalidParameter(const wchar_t*, const wchar_t*, const wchar_t*, u
 }
 #endif
 
-// "crash [fault|fatal|throw|abort]": tries the handler out
-static void CmdCrash(const char* params)
+void ExceptionsSetWindow(SDL_Window* window)
 {
-    if (params && !strcmp(params, "fatal"))
-        FatalError("crash command: a fatal error");
-    if (params && !strcmp(params, "throw"))
-        throw std::runtime_error("crash command: a thrown exception");
-    if (params && !strcmp(params, "abort"))
-        abort();
-    volatile int* volatile pNull = nullptr;
-    *pNull = 0;
+    s_pWindow = window;
 }
 
-void ExceptionsInstall(const char* path)
+void ExceptionsInstall(const char* path, const char* title)
 {
     snprintf(s_logPath, sizeof(s_logPath), "%s", path);
+    snprintf(s_title, sizeof(s_title), "%s", title);
     InstallCrashHandler(s_logPath, OnCrashReported);
     std::set_terminate(OnTerminate);
 #if defined(PLATFORM_WINDOWS)
@@ -115,5 +106,4 @@ void ExceptionsInstall(const char* path)
     _set_purecall_handler(OnPureCall);
     _set_invalid_parameter_handler(OnInvalidParameter);
 #endif
-    CConsole::AddCommand("crash", "crash the game to test the crash handler: crash [fault|fatal|throw|abort]", CmdCrash);
 }

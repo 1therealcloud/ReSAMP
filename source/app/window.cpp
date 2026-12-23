@@ -1,5 +1,6 @@
 // the window: its creation, the video modes, alt+enter's windowed mode, focus and gamma
 // windows' types and messages, which the gui takes (windows.h itself on windows)
+#include "../Core/Exceptions.h"
 #include "../Core/MemoryMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
@@ -63,6 +64,7 @@ void* InitInstance(void* instance)
     gWindow = SDL_CreateWindow("GTA:SA:MP", RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | api);
     if (!gWindow)
         return NULL;
+    ExceptionsSetWindow(gWindow);
 
     // WM_GETMINMAXINFO's minimum
     SDL_SetWindowMinimumSize(gWindow, 320, 240);
