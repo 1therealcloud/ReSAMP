@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Templates/LinkList.h"
 #include "../Core/dma.h"
-#include "../Templates/LinkList.h"
 
 class CBaseModelInfo;
 class CClumpModelInfo;

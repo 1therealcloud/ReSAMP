@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../Core/Templates/Store.h"
 #include "../Core/dma.h"
-#include "../Templates/Store.h"
 #include "BaseModelInfo.h" // GetColModel's and GetBoundingBox's bodies in the class need CBaseModelInfo
 
 class C2dEffect;

@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Core/Maths/CompressedFloat.h"
+#include "../Core/Templates/LinkList.h"
 #include "../Core/dma.h"
-#include "../Templates/LinkList.h"
 #include "../app/Game.h"
 
 class CColLine;

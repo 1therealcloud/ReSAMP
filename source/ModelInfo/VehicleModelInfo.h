@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Quaternion.h"
 #include "../Core/Maths/Vector.h"
-#include "../Templates/Pool.h"
+#include "../Core/Templates/Pool.h"
 #include "ClumpModelInfo.h"
 
 #include <string.h>

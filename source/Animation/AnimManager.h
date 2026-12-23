@@ -2,8 +2,8 @@
 
 #include "../Core/Maths/Quaternion.h"
 #include "../Core/Maths/Vector.h"
+#include "../Core/Templates/LinkList.h"
 #include "../Core/dma.h"
-#include "../Templates/LinkList.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimManagerData.h"

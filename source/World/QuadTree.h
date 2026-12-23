@@ -2,8 +2,8 @@
 
 #include "../Core/Maths/Rect.h"
 #include "../Core/Maths/Vector2D.h"
+#include "../Core/Templates/Pool.h"
 #include "../Core/dma.h"
-#include "../Templates/Pool.h"
 #include "PtrList.h"
 
 #include <stddef.h>

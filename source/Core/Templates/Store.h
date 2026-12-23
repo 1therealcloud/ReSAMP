@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../dma.h"
 
 template <typename T, int SIZE>
 class CStore
