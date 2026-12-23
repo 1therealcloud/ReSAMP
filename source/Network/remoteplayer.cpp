@@ -772,6 +772,11 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
     if (pTractor->m_pVehicleBeingTowed != pTrailer)
         pTrailer->SetTowLink(pTractor, true);
 
+    CVector vecCur = pTrailer->GetPosition();
+    CVector vecDelta = pData->vecPos - vecCur;
+    if (fabsf(vecDelta.x) <= 0.5f && fabsf(vecDelta.y) <= 0.5f && fabsf(vecDelta.z) <= 0.5f)
+        return;
+
     CGameQuaternion q = pData->quat;
     CMatrix mat;
     q.Get(&mat);
@@ -780,10 +785,6 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
     tm.GetForward() = mat.GetForward();
     *(CVector*)&tm.xz = *(CVector*)&mat.xz;
 
-    CVector vecCur = pTrailer->GetPosition();
-    CVector vecDelta = pData->vecPos - vecCur;
-    if (fabsf(vecDelta.x) <= 0.5f && fabsf(vecDelta.y) <= 0.5f && fabsf(vecDelta.z) <= 0.5f)
-        return;
     if (fabsf(vecDelta.x) > 6.0f || fabsf(vecDelta.y) > 6.0f || fabsf(vecDelta.z) > 3.0f)
     {
         pTrailer->SetPosition(pData->vecPos);
