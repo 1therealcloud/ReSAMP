@@ -10,8 +10,6 @@
 #include <algorithm>
 #include <vector>
 
-// fewer triangles than this are walked as before
-#define COL_BVH_MIN_TRIANGLES 16
 #define COL_BVH_LEAF_TRIANGLES 4
 
 struct BuildTriangle
@@ -80,7 +78,7 @@ static void BuildRange(std::vector<BuildNode>& nodes, std::vector<BuildTriangle>
 CColTriangleBvh* CColTriangleBvh::Build(CCollisionData* pColData)
 {
     int32 nTriangles = pColData->m_nNoOfTriangles;
-    if (nTriangles < COL_BVH_MIN_TRIANGLES)
+    if (nTriangles <= 0)
         return NULL;
 
     std::vector<BuildTriangle> tris(nTriangles);
@@ -120,14 +118,6 @@ CColTriangleBvh* CColTriangleBvh::Build(CCollisionData* pColData)
     CColTriangleBvh* pBvh = (CColTriangleBvh*)pBlock;
     pBvh->m_nNodes = (int32)nodes.size();
     pBvh->m_nTriangles = nTriangles;
-    pBvh->m_bSectionsInOrder = true;
-    for (int32 i = 0; i < pColData->GetNoOfColModelSections(); i++)
-    {
-        const CColModelSection& section = pColData->GetColModelSection(i);
-        if (section.startIndex < 0 || section.startIndex > section.endIndex || section.endIndex >= nTriangles ||
-            (i > 0 && section.startIndex <= pColData->GetColModelSection(i - 1).endIndex))
-            pBvh->m_bSectionsInOrder = false;
-    }
     pBvh->m_pNodes = (Node*)(pBlock + nodesOffset);
     pBvh->m_pTriangles = (uint16*)(pBlock + trianglesOffset);
     pBvh->m_pTriangleBoxes = (TriangleBox*)(pBlock + boxesOffset);
@@ -158,9 +148,11 @@ int32 CColTriangleBvh::FindNearSphere(const CColSphere& sphere, uint16* aIndices
     // the same comparisons as TestSphereTriangle's box test, so a triangle it passes is never left out
     const CVector& centre = sphere.m_vecCentre;
     float fRadius = sphere.m_fRadius;
-    CVector min(centre.x - fRadius, centre.y - fRadius, centre.z - fRadius);
-    CVector max(centre.x + fRadius, centre.y + fRadius, centre.z + fRadius);
+    return FindNearBox(CVector(centre.x - fRadius, centre.y - fRadius, centre.z - fRadius), CVector(centre.x + fRadius, centre.y + fRadius, centre.z + fRadius), aIndices);
+}
 
+int32 CColTriangleBvh::FindNearBox(const CVector& min, const CVector& max, uint16* aIndices) const
+{
     uint32 aStack[64];
     int32 nStack = 0;
     int32 nFound = 0;
@@ -172,7 +164,7 @@ int32 CColTriangleBvh::FindNearSphere(const CColSphere& sphere, uint16* aIndices
         {
             if (node.count)
             {
-                // optimisation: a triangle whose own box the sphere's box misses fails TestSphereTriangle's box test,
+                // optimisation: a triangle whose own box a sphere's box misses fails TestSphereTriangle's box test,
                 // left out here before its vertices are unpacked
                 for (uint32 i = 0; i < node.count; i++)
                 {
