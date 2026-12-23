@@ -4,7 +4,6 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/Collision.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"

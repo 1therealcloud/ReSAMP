@@ -1,7 +1,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/audiozones.h"
-#include "../Control/Stats.h"
+#include "../Peds/Stats.h"
 #include "../Control/shopping.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"

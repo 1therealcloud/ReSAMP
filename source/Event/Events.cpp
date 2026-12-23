@@ -2,7 +2,6 @@
 
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
@@ -16,6 +15,7 @@
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Stats.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
 #include "../Renderer/2DEffect.h"

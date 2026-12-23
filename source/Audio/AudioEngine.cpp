@@ -2,7 +2,6 @@
 
 #include <new>
 // for MIN_HORIZONTAL_ACCEL
-#include "../Control/Stats.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"

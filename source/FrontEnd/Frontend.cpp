@@ -5,7 +5,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/RadioStations.h"
-#include "../Control/Stats.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Rect.h"

@@ -3,7 +3,6 @@
 #include "../Audio/AEExplosionAudioEntity.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColPoint.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"

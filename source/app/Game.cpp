@@ -8,7 +8,7 @@
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
 #include "../Collision/TempColModels.h"
-#include "../Control/Stats.h"
+#include "../Peds/Stats.h"
 #include "../Control/shopping.h"
 #include "../Core/CdStream.h"
 #include "../Core/FileMgr.h"

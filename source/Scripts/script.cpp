@@ -3,7 +3,6 @@
 #include "../Audio/AEScriptAudioEntity.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColStore.h"
-#include "../Control/Stats.h"
 #include "../Control/shopping.h"
 #include "../Core/General.h"
 #include "../Core/Log.h"

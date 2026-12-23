@@ -7,7 +7,6 @@
 #include "../../Collision/Collision.h"
 #include "../../Collision/CollisionGrid.h"
 #include "../../Collision/SurfaceTable.h"
-#include "../../Control/Stats.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Rect.h"

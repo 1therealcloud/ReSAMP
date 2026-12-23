@@ -4,7 +4,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
 #include "../Collision/ColStore.h"
-#include "../Control/Stats.h"
+#include "../Peds/Stats.h"
 #include "../Control/shopping.h"
 #include "../Core/Archive/ArchiveFiles.h"
 #include "../Core/FileMgr.h"

@@ -1,12 +1,7 @@
 #pragma once
 
-#include "../Core/dma.h"
-
-class CVehicle;
-
-// the integer stats' first index (StatTypesInt[0]) and StatTypesInt's size
+// the integer stats' first index (StatTypesInt[0])
 #define FIRST_INT_STAT 120
-#define MAX_INT_STATS 223
 
 // the float stats' indices
 enum
@@ -96,7 +91,7 @@ enum
     MAX_FLOAT_STATS,
 };
 
-// the integer stats' indices (120-343 with no gaps)
+// the integer stats' indices (no gaps)
 enum
 {
     PEOPLE_KILLED_BY_OTHERS = FIRST_INT_STAT,
@@ -323,31 +318,10 @@ enum
     STARTED_CAT2,
     STARTED_CRASH1,
     MAX_INT_FLOAT_STATS,
+    MAX_INT_STATS = MAX_INT_FLOAT_STATS - FIRST_INT_STAT,
 };
 
-// the stats screen's computed lines: they reuse the integer stats' indices from 320
-enum
-{
-    PLAYING_TIME = 320,
-    NOT_USED_BLANK_1,
-    NUMBER_TAGS,
-    LEAST_FAVORITE_GANG,
-    GANG_MEMBERS_WASTED,
-    CRIMINALS_WASTED,
-    MOST_FAVORITE_RADIO_STATION,
-    LEAST_FAVORITE_RADIO_STATION,
-    CURRENT_WEAPON_SKILL,
-    WEAPON_SKILLS,
-    PILOT_RANKING,
-    STRONGEST_GANG_1,
-    STRONGEST_GANG_2,
-    STRONGEST_GANG_3,
-    MONEY_LOST_GAMBLING,
-    HEALTH,
-    GANG_MEMBER_COUNT,
-    TERRITORY_UNDER_CONTROL,
-    MAX_BLANK_STATS,
-};
+static_assert(MAX_INT_STATS == 223, "scripts use the stats by number");
 
 enum eStatModAbilities
 {
@@ -366,7 +340,6 @@ enum eStatModAbilities
     STAT_MODIFIER_BIKE_BALANCE_FORCE,
     STAT_MODIFIER_BIKE_BALANCE_DAMPING,
     STAT_MODIFIER_CAR_INAIR_BALANCE,
-    STAT_MODIFIER_TAKE_DAMAGE_MULT,
 };
 
 class CStats

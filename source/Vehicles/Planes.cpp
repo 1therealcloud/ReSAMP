@@ -4,7 +4,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Quaternion.h"
 #include "../Core/Maths/Vector2D.h"

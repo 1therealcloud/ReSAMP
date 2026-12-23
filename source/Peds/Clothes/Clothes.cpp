@@ -1,7 +1,6 @@
 #include "Clothes.h"
 
 #include "../../Animation/AnimManager.h"
-#include "../../Control/Stats.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/KeyGen.h"
 #include "../../Core/Timer.h"
@@ -13,6 +12,7 @@
 #include "../../Renderer/Streaming.h"
 #include "../../RwStuff/TxdStore.h"
 #include "../../Vehicles/handlingMgr.h"
+#include "../Stats.h"
 #include "ClothesBuilder.h"
 
 #include <string.h>

@@ -735,8 +735,6 @@ public:
     bool IsOccupied();
 };
 
-#include "../Control/Stats.h"
-
 // Vehicle.cpp's
 bool IsVehiclePointerValid(CVehicle* pVeh);
 void DestroyVehicleAndDriverAndPassengers(CVehicle* pVehicle);

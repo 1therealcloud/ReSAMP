@@ -14,7 +14,6 @@
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
 #include "../Collision/TempColModels.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Maths/Maths.h"
@@ -75,6 +74,7 @@
 #include "PedIntelligence.h"
 #include "PedSpecialActions.h"
 #include "PlayerPed.h"
+#include "Stats.h"
 #include "pedplacement.h"
 #include "player.h"
 

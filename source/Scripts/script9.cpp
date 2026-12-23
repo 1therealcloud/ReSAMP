@@ -1,5 +1,4 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/matrix.h"
@@ -16,6 +15,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Stats.h"
 #include "../Peds/pedplacement.h"
 #include "../Peds/player.h"
 #include "../Renderer/2DEffect.h"

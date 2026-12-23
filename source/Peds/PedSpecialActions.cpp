@@ -5,7 +5,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioEvents.h"
-#include "../Control/Stats.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
@@ -36,6 +35,7 @@
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
+#include "Stats.h"
 
 #include <math.h>
 #include <stdlib.h>

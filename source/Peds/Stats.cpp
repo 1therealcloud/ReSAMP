@@ -1,29 +1,8 @@
 #include "Stats.h"
 
-#include "../Audio/AudioEngine.h"
-#include "../Audio/RadioStations.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../FrontEnd/Hud.h"
-#include "../FrontEnd/MenuSystem.h"
-#include "../FrontEnd/Text.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/PedModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/netgame.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
-#include "../Renderer/font.h"
-#include "../Vehicles/Automobile.h"
-#include "../Vehicles/Bike.h"
-#include "../Vehicles/Bmx.h"
-#include "../Weapons/WeaponInfo.h"
-#include "../World/World.h"
-#include "../app/Game.h"
-#include "../app/Pad.h"
-
-#include <stdio.h>
-#include <string.h>
 
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 int32 CStats::StatTypesInt[MAX_INT_STATS];
@@ -48,7 +27,9 @@ float CStats::GetStatValue(uint16 index)
 {
     if (index < MAX_FLOAT_STATS)
         return StatTypesFloat[index];
-    return (float)StatTypesInt[index - FIRST_INT_STAT];
+    if (index >= FIRST_INT_STAT && index < MAX_INT_FLOAT_STATS)
+        return (float)StatTypesInt[index - FIRST_INT_STAT];
+    return 0.0f;
 }
 
 void CStats::SetStatValue(uint16 index, float NewValue)
@@ -58,7 +39,7 @@ void CStats::SetStatValue(uint16 index, float NewValue)
         return;
     if (index < MAX_FLOAT_STATS)
         StatTypesFloat[index] = NewValue;
-    else
+    else if (index >= FIRST_INT_STAT && index < MAX_INT_FLOAT_STATS)
         StatTypesInt[index - FIRST_INT_STAT] = (int16)NewValue;
 }
 
@@ -209,17 +190,6 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
             fModifier += (GetStatValue(FAT) - BASE_FAT_LEVEL) * INAIR_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
             if (fModifier > 1.0f)
                 fModifier = 1.0f;
-            break;
-        }
-        case STAT_MODIFIER_TAKE_DAMAGE_MULT:
-        {
-            static const float TAKE_DAMAGE_FAT_MULT = -0.5f;
-            static const float TAKE_DAMAGE_MUSCLE_MULT = -0.25f;
-            fModifier += TAKE_DAMAGE_FAT_MULT * (GetStatValue(FAT) - BASE_FAT_LEVEL) / (1000.0f - BASE_FAT_LEVEL);
-            fModifier += TAKE_DAMAGE_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (1000.0f - BASE_MUSCLE_LEVEL);
-            static const float TAKE_DAMAGE_MIN_MOD = 0.5f;
-            if (fModifier < TAKE_DAMAGE_MIN_MOD)
-                fModifier = TAKE_DAMAGE_MIN_MOD;
             break;
         }
     }

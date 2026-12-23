@@ -1,6 +1,6 @@
 #include "WeaponInfo.h"
 
-#include "../Control/Stats.h"
+#include "../Peds/Stats.h"
 #include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../World/Entity/Entity.h"

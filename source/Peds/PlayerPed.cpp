@@ -7,7 +7,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -46,6 +45,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PedParachute.h"
+#include "Stats.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -1,6 +1,5 @@
 #include "netrpc.h"
 
-#include "../Control/Stats.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Hud.h"
 #include "../GUI/gui.h"

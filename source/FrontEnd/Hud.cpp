@@ -2,7 +2,6 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Control/Stats.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector2D.h"
@@ -13,6 +12,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Stats.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"

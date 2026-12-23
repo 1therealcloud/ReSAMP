@@ -1,6 +1,5 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/matrix.h"
@@ -19,6 +18,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/Route.h"
+#include "../Peds/Stats.h"
 #include "../Peds/player.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Camera.h"
@@ -225,8 +225,6 @@ int8 CRunningScript::ProcessCommands1400To1499(int32 CurrCommand)
             return 0;
         case COMMAND_REGISTER_ODDJOB_MISSION_PASSED:
             CStats::IncrementStat(MISSIONS_PASSED, 1.0f);
-            CStats::IncrementStat(TOTAL_LEGITIMATE_KILLS, CStats::GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
-            CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
             return 0;
         case COMMAND_IS_PLAYER_IN_SHORTCUT_TAXI:
             CollectParameters(1);

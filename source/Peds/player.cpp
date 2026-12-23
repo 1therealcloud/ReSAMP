@@ -1,7 +1,6 @@
 #include "player.h"
 
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -45,6 +44,7 @@
 #include "PedGeometryAnalyser.h"
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
+#include "Stats.h"
 #include "Wanted.h"
 
 #include <tracy/Tracy.hpp>

@@ -150,7 +150,7 @@ add_executable(gta_sa WIN32
 	World/References.cpp
 	Renderer/Renderer.cpp
 	Effects/Ropes.cpp
-	Control/Stats.cpp
+	Peds/Stats.cpp
 	Collision/SurfaceTable.cpp
 	Renderer/TimeCycle.cpp
 	Core/Timer.cpp

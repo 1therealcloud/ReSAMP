@@ -1,7 +1,6 @@
 #include "remoteplayer.h"
 
 #include "../Animation/PedAnims.h"
-#include "../Control/Stats.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Radar.h"
@@ -13,6 +12,7 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
+#include "../Peds/Stats.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/Draw.h"

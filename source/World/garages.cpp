@@ -4,7 +4,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColModel.h"
-#include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -413,8 +412,6 @@ void CGarage::Update(int32 MyIndex)
                             SetState(GSTATE_CLOSED);
                             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_RESPRAY, 0.0f, 1.0f);
                             TimeOfNextEvent = CTimer::GetTimeInMilliseconds() + GARAGE_REOPEN_DELAY;
-
-                            CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
                         }
 
                         if (CVehicle* pVehicle = FindPlayerVehicle())

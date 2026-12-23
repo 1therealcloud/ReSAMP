@@ -1,6 +1,5 @@
 #include "World.h"
 
-#include "../../Control/Stats.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Rect.h"
 #include "../../Core/Timer.h"
@@ -16,6 +15,7 @@
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/Respawn.h"
+#include "../../Peds/Stats.h"
 #include "../../Peds/Wanted.h"
 #include "../../Peds/player.h"
 #include "../../Renderer/Camera.h"
@@ -149,7 +149,7 @@ static const tGarageType s_garageTypes[] = {
 
 static uint32 s_nNextStatReset;
 
-// opcode helpers: each mirrors its handler in Control/script*.cpp
+// opcode helpers: each mirrors its handler in Scripts/script*.cpp
 
 static int32 GetModelIndex(const char* pName)
 {

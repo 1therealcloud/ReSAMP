@@ -1,6 +1,5 @@
 #include "AEPedSpeechAudioEntity.h"
 
-#include "../Control/Stats.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -9,6 +8,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Stats.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/HierarchyIds.h"

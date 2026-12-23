@@ -20,7 +20,7 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "Stats.h"
+#include "../Peds/Stats.h"
 
 #include <stdlib.h>
 #include <string.h>

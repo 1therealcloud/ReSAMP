@@ -14,7 +14,7 @@
 #define ROADSIGN_TEXT_SIZE 64
 // the older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths)
 #define EFFECT_LIGHT_DEFAULT_DIR_Z 100
-// CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). Control/entryexits.h
+// CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). World/entryexits.h
 // defines it too, identically
 #define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24
 
