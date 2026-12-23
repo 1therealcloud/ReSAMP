@@ -92,9 +92,9 @@ public:
     static void BreakGlassPhysically(CVector Coors, float Radius);
 };
 
-#include "../Core/Entity.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../Objects/Entity.h"
 
 inline bool CGlass::IsObjectGlass(CEntity* pEntity)
 {

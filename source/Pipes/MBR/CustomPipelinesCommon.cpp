@@ -2,9 +2,9 @@
 // the original's d3d9 fixed-function material, extra specular light and env map texture stages per vertex and pixel
 #include "CustomPipelinesCommon.h"
 
-#include "../../Core/Camera.h"
-#include "../../Core/ExtraSettings.h"
 #include "../../Core/Timer.h"
+#include "../../GUI/ExtraSettings.h"
+#include "../../Renderer/Camera.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/TimeCycle.h"
 #include "../../Renderer/weather.h"

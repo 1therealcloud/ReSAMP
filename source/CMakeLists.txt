@@ -125,41 +125,40 @@ add_executable(gta_sa WIN32
 	Control/shopping.cpp
 	Scripts/Native/World.cpp
 	Control/trafficlights.cpp
-	Core/Camera.cpp
-	Core/Clock.cpp
-	Core/ControllerConfig.cpp
+	Renderer/Camera.cpp
+	Control/Clock.cpp
+	app/ControllerConfig.cpp
 	Core/Debug.cpp
 	Core/Directory.cpp
 	Core/Exceptions.cpp
-	Core/Dummy.cpp
-	Core/Entity.cpp
-	Core/EntryInfoList.cpp
-	Core/ExtraSettings.cpp
-	Core/FileLoader.cpp
+	Objects/Dummy.cpp
+	Objects/Entity.cpp
+	World/EntryInfoList.cpp
+	GUI/ExtraSettings.cpp
+	World/FileLoader.cpp
 	Core/FileMgr.cpp
 	Effects/Fire.cpp
-	Core/Game.cpp
+	app/Game.cpp
 	Core/General.cpp
-	Core/Globals.cpp
 	Core/KeyGen.cpp
-	Core/Main.cpp
-	Core/Pad.cpp
-	Core/Physical.cpp
-	Core/Placeable.cpp
+	app/Frame.cpp
+	app/Pad.cpp
+	Objects/Physical.cpp
+	Objects/Placeable.cpp
 	Peds/player.cpp
-	Core/Pools.cpp
-	Core/PtrList.cpp
-	Core/QuadTree.cpp
-	Core/references.cpp
+	World/Pools.cpp
+	World/PtrList.cpp
+	World/QuadTree.cpp
+	World/References.cpp
 	Renderer/Renderer.cpp
 	Effects/Ropes.cpp
-	Core/Stats.cpp
+	Control/Stats.cpp
 	Collision/SurfaceTable.cpp
 	Renderer/TimeCycle.cpp
 	Core/Timer.cpp
-	Core/World.cpp
-	Core/zones.cpp
-	Core/ScriptCamera.cpp
+	World/World.cpp
+	Control/Zones.cpp
+	Renderer/ScriptCamera.cpp
 	Effects/fx.cpp
 	Effects/fxEmitter.cpp
 	Effects/fxInfo.cpp
@@ -286,7 +285,7 @@ add_executable(gta_sa WIN32
 	Renderer/StreamingUtil.cpp
 	RwStuff/handy.cpp
 	RwStuff/lights.cpp
-	RwStuff/MemoryMgr.cpp
+	Core/MemoryMgr.cpp
 	RwStuff/NodeNamePlugin.cpp
 	RwStuff/PipelinePlugin.cpp
 	RwStuff/RwCam.cpp

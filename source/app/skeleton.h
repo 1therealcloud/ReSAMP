@@ -120,7 +120,7 @@ struct RsKeyStatus
 };
 
 RsEventStatus RsEventHandler(RsEvent event, void* param);
-// defined in Core/Main.cpp
+// defined in Frame.cpp
 RsEventStatus AppEventHandler(RsEvent event, void* param);
 
 rw::bool32 RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);

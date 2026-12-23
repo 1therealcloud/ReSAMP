@@ -4,7 +4,7 @@
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Collision/ColPoint.h"
 #include "../Control/autopilot.h"
-#include "../Core/Physical.h"
+#include "../Objects/Physical.h"
 #include "DamageMgr.h"
 // no VehicleModelInfo.h: each unit includes it itself
 #include "../Weapons/WeaponInfo.h"
@@ -737,7 +737,7 @@ public:
     bool IsOccupied();
 };
 
-#include "../Core/Stats.h"
+#include "../Control/Stats.h"
 
 // Vehicle.cpp's
 bool IsVehiclePointerValid(CVehicle* pVeh);

@@ -2,14 +2,14 @@
 
 #include <new>
 // for MIN_HORIZONTAL_ACCEL
-#include "../Core/Camera.h"
+#include "../Control/Stats.h"
 #include "../Core/FileMgr.h"
-#include "../Core/Physical.h"
-#include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../ModLoader/ModAudio.h"
+#include "../Objects/Physical.h"
 #include "../Peds/player.h"
+#include "../Renderer/Camera.h"
 #include "../platform/platform.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"

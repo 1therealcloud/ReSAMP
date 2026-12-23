@@ -2,17 +2,17 @@
 
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Core/Camera.h"
-#include "../Core/Entity.h"
-#include "../Core/World.h"
 #include "../Effects/fxManager.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
+#include "../Objects/Entity.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Renderer/Camera.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskBasic.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/World.h"
 #include "BoneNode.h"
 
 #include <new>

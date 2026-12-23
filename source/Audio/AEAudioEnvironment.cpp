@@ -2,15 +2,15 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Collision/SurfaceTable.h"
-#include "../Core/Camera.h"
-#include "../Core/Placeable.h"
 #include "../Core/Timer.h"
-#include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
+#include "../Objects/Placeable.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/World.h"
 
 #include <tracy/Tracy.hpp>
 

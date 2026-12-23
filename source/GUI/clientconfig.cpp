@@ -1,9 +1,9 @@
 #include "clientconfig.h"
 
-#include "../Core/Camera.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/Camera.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
 #include "../platform/platform.h"

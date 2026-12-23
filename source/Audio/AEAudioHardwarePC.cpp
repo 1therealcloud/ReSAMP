@@ -1,6 +1,6 @@
-#include "../Core/ExtraSettings.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
+#include "../GUI/ExtraSettings.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/weather.h"
 #include "../app/app.h"

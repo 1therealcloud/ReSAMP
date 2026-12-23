@@ -1,7 +1,7 @@
 #include "TxdStore.h"
 
-#include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
+#include "../Renderer/Camera.h"
 #include "../Renderer/Streaming.h"
 
 #include <stdio.h>

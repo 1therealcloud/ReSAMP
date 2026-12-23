@@ -1,7 +1,5 @@
 // the plugins' entities and world
 #include "../Collision/ColPoint.h"
-#include "../Core/Pools.h"
-#include "../Core/World.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
 #include "../Maths/Quaternion.h"
@@ -11,6 +9,8 @@
 #include "../Peds/player.h"
 #include "../Scripts/Plugins/Cleo.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Pools.h"
+#include "../World/World.h"
 #include "PluginApi.h"
 
 static_assert(ENTITY_TYPE_NOTHING == RESAMP_ENTITY_NONE && ENTITY_TYPE_BUILDING == RESAMP_ENTITY_BUILDING && ENTITY_TYPE_VEHICLE == RESAMP_ENTITY_VEHICLE &&

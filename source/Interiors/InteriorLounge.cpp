@@ -1,5 +1,5 @@
-#include "../Core/Camera.h"
 #include "../Core/General.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "FurnitureManager.h"
 #include "Interior.h"

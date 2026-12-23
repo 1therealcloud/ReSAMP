@@ -15,16 +15,11 @@
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
 #include "../Collision/TempColModels.h"
+#include "../Control/Stats.h"
 #include "../Control/pathfind.h"
-#include "../Core/Camera.h"
-#include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/KeyGen.h"
-#include "../Core/Pad.h"
-#include "../Core/Pools.h"
-#include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/World.h"
 #include "../Effects/Fire.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
@@ -41,6 +36,7 @@
 #include "../Network/netgame.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
+#include "../Renderer/Camera.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
@@ -71,6 +67,10 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../World/Pools.h"
+#include "../World/World.h"
+#include "../app/Game.h"
+#include "../app/Pad.h"
 #include "PedIK.h"
 #include "PedIntelligence.h"
 #include "PedSpecialActions.h"
@@ -117,7 +117,7 @@ static const float FALL_HURT_MULT_V = 400.0f;
 static const float FALL_HURT_SPEED_DIE = -0.6f;
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
-#include "../Core/Main.h"
+#include "../app/Frame.h"
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 

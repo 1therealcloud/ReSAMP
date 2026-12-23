@@ -7,7 +7,7 @@
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../Core/Camera.h"
+#include "../Renderer/Camera.h"
 
 // the sounds' settings
 static const float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f;

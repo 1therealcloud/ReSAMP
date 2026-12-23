@@ -1,8 +1,8 @@
 #include "mblur.h"
 
-#include "../Core/Camera.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
+#include "Camera.h"
 
 float CMBlur::Drunkness;
 rw::Raster* CMBlur::pFrontBuffer;

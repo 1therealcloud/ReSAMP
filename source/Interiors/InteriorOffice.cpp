@@ -1,6 +1,6 @@
-#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "FurnitureManager.h"
 #include "Interior.h"

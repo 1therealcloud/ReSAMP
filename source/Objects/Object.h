@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../Core/Physical.h"
 #include "../Core/dma.h"
 #include "../Weapons/WeaponInfo.h"
+#include "Physical.h"
 
 #include <stddef.h>
 

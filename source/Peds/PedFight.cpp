@@ -10,7 +10,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
 #include "../Core/General.h"
-#include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
@@ -20,6 +19,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../app/Pad.h"
 #include "PedIntelligence.h"
 #include "player.h"
 

@@ -1,7 +1,7 @@
 #include "TempColModels.h"
 
-#include "../Core/Game.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "../app/Game.h"
 #include "ColModel.h"
 #include "SurfaceTable.h"
 

@@ -1,7 +1,7 @@
 #include "CollisionPlugin.h"
 
+#include "../Core/MemoryMgr.h"
 #include "../ModelInfo/ClumpModelInfo.h"
-#include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/handlingMgr.h"
 #include "ColLoader.h"
 #include "ColModel.h"

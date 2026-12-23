@@ -1,15 +1,15 @@
 #include "lights.h"
 
-#include "../Core/Camera.h"
-#include "../Core/Game.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
+#include "../Renderer/Camera.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/TimeCycle.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../app/Game.h"
 
 #include <tracy/Tracy.hpp>
 

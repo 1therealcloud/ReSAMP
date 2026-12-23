@@ -1,10 +1,10 @@
 #include "fxInfo.h"
 
 #include "../Collision/ColPoint.h"
-#include "../Core/Camera.h"
-#include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
+#include "../Renderer/Camera.h"
+#include "../World/World.h"
 
 #include <tracy/Tracy.hpp>
 

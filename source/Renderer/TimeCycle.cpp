@@ -1,22 +1,23 @@
 #include "TimeCycle.h"
 
-#include "../Core/Camera.h"
-#include "../Core/Clock.h"
+#include "../Control/Clock.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
+#include "Camera.h"
 #include "Coronas.h"
 #include "PostEffects.h"
 #include "Shadows.h"
 #include "weather.h"
 #include "zonecull.h"
 // for handling.cfg's units
-#include "../Core/Globals.h"
 #include "../Vehicles/handlingMgr.h"
 
 #include <tracy/Tracy.hpp>
 
 #include <string.h>
+
+float gfLaRiotsLightMult = 1.0f;
 
 CTimeCycleTables CTimeCycle::ms_Tables;
 static_assert(sizeof(CTimeCycleTables) == 0x24a8, "the tables lie back to back, as the original's do");

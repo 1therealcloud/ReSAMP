@@ -2,8 +2,8 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Core/Camera.h"
 #include "../Core/Timer.h"
+#include "../Renderer/Camera.h"
 #include "../Scripts/script.h"
 #include "Hud.h"
 #include "HudColour.h"

@@ -1,5 +1,5 @@
-#include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
+#include "../Renderer/Camera.h"
 #include "../RwStuff/TxdStore.h"
 #include "fxEmitter.h"
 #include "fxInfo.h"

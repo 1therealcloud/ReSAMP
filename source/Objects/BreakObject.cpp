@@ -3,7 +3,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/General.h"
-#include "../Core/World.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxEmitter.h"
 #include "../Effects/fxSystem.h"
@@ -15,6 +14,7 @@
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RenderZone.h"
 #include "../RwStuff/lights.h"
+#include "../World/World.h"
 #include "Object.h"
 #include "ObjectData.h"
 

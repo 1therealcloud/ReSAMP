@@ -1,8 +1,8 @@
 #include "MemoryHeap.h"
 
-#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Timer.h"
+#include "../Renderer/Camera.h"
 
 #include <stdio.h>
 #include <stdlib.h>

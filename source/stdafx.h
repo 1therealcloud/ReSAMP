@@ -25,9 +25,9 @@
 
 #include "Animation/AnimManager.h"
 #include "Collision/ColStore.h"
+#include "Control/Clock.h"
 #include "Control/entryexits.h"
 #include "Control/shopping.h"
-#include "Core/Clock.h"
 #include "Core/FileMgr.h"
 #include "Core/Timer.h"
 #include "Maths/Quaternion.h"

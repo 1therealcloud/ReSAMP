@@ -1,10 +1,10 @@
 #include "checkpoints.h"
 
-#include "../Core/World.h"
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/specialfx.h"
 #include "../Scripts/script.h"
+#include "../World/World.h"
 
 #include <tracy/Tracy.hpp>
 

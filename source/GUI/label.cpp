@@ -1,8 +1,8 @@
 #include "label.h"
 
-#include "../Core/Camera.h"
-#include "../Core/World.h"
 #include "../Maths/Vector.h"
+#include "../Renderer/Camera.h"
+#include "../World/World.h"
 #include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"

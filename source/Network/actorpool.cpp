@@ -6,10 +6,7 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
-#include "../Core/Camera.h"
-#include "../Core/Pools.h"
 #include "../Core/Timer.h"
-#include "../Core/World.h"
 #include "../Event/Events.h"
 #include "../GUI/gui.h"
 #include "../Maths/Maths.h"
@@ -17,11 +14,14 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Renderer/Camera.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../World/Pools.h"
+#include "../World/World.h"
 
 CActorPool::CActorPool()
 {

@@ -1,11 +1,11 @@
 #include "AEGlobalWeaponAudioEntity.h"
 
-#include "../Core/Camera.h"
 #include "../Core/General.h"
-#include "../Core/Physical.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
+#include "../Objects/Physical.h"
 #include "../Peds/player.h"
+#include "../Renderer/Camera.h"
 #include "../Renderer/weather.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

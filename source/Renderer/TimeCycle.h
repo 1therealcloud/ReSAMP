@@ -138,6 +138,9 @@ struct CTimeCycleTables
     uint8 m_nAmbientRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
 };
 
+// the riots dimmed the ambient light with it
+extern float gfLaRiotsLightMult;
+
 class CTimeCycle
 {
 public:

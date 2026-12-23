@@ -1,7 +1,6 @@
 #include "PedAnims.h"
 
 #include "../Core/KeyGen.h"
-#include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
@@ -12,6 +11,7 @@
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskTypes.h"
+#include "../World/Pools.h"
 #include "../platform/platform.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendHierarchy.h"

@@ -7,11 +7,9 @@
 #include "../Buildings/Building.h"
 #include "../Collision/ColModel.h"
 #include "../Control/Route.h"
-#include "../Core/Camera.h"
+#include "../Control/Stats.h"
 #include "../Core/General.h"
-#include "../Core/Stats.h"
 #include "../Core/Timer.h"
-#include "../Core/World.h"
 #include "../Effects/fx.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
@@ -26,6 +24,7 @@
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/Camera.h"
 #include "../Task/Task.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"
@@ -40,6 +39,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
+#include "../World/World.h"
 
 CEventHandlerHistory::~CEventHandlerHistory()
 {

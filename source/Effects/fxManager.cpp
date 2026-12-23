@@ -8,10 +8,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 // for MIN_HORIZONTAL_ACCEL
-#include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
 #include "../Maths/Maths.h"
 #include "../Pipes/CustomBuildingRenderer.h"
+#include "../Renderer/Camera.h"
 #include "../RwStuff/TxdStore.h"
 
 FxManager_c g_fxMan;

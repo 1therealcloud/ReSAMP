@@ -1,9 +1,9 @@
 // the bank loader (CAEBankLoader and CAEMP3BankLoader)
 #include "../Core/CdStream.h"
 #include "../Core/FileMgr.h"
+#include "../Core/MemoryMgr.h"
 #include "../ModLoader/ModAudio.h"
 #include "../ModLoader/ModLoader.h"
-#include "../RwStuff/MemoryMgr.h"
 #include "../platform/platform.h"
 #include "AEAudioUtility.h"
 #include "AEMP3BankLoader.h"

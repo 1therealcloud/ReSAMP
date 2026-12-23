@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../Core/Game.h"
 #include "../Core/dma.h"
 #include "../Maths/CompressedFloat.h"
 #include "../Templates/LinkList.h"
+#include "../app/Game.h"
 
 class CColLine;
 class CColPoint;

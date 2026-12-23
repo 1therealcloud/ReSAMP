@@ -1,8 +1,8 @@
 #include "worldscan.h"
 
-#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
+#include "Camera.h"
 
 #include <tracy/Tracy.hpp>
 

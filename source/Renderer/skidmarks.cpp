@@ -1,10 +1,10 @@
 #include "skidmarks.h"
 
-#include "../Core/Camera.h"
 #include "../Core/Timer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Vehicles/handlingMgr.h"
+#include "Camera.h"
 #include "RenderZone.h"
 #include "Sprite.h"
 #include "color.h"

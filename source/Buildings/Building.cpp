@@ -1,10 +1,10 @@
 #include "Building.h"
 
-#include "../Core/Pools.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Pools.h"
 
 CBuilding::CBuilding()
 {

@@ -16,9 +16,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColStore.h"
-#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
-#include "../Core/World.h"
 #include "../Effects/fx.h"
 #include "../FrontEnd/HudColour.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -33,6 +31,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../World/World.h"
+#include "Camera.h"
 #include "RenderZone.h"
 #include "Streaming.h"
 #include "zonecull.h"
@@ -71,8 +71,8 @@ float CMirrors::MirrorV;
 uint32 CMirrors::MirrorFlags;
 static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
-#include "../Core/Main.h"
 #include "../FrontEnd/Text.h"
+#include "../app/Frame.h"
 #include "StencilShadows.h"
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];

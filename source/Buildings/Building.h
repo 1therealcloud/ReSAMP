@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Core/Entity.h"
 #include "../Core/dma.h"
+#include "../Objects/Entity.h"
 
 #include <stddef.h>
 

@@ -2,11 +2,11 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
-#include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/World.h"
 #include "Ped.h"
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];

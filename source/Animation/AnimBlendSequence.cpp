@@ -1,7 +1,7 @@
 #include "AnimBlendSequence.h"
 
 #include "../Core/KeyGen.h"
-#include "../RwStuff/MemoryMgr.h"
+#include "../Core/MemoryMgr.h"
 
 CAnimBlendSequence::CAnimBlendSequence()
 {

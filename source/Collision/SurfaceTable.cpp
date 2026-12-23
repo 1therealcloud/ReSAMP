@@ -1,10 +1,10 @@
 #include "SurfaceTable.h"
 
-#include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../ModLoader/DataMerge.h"
 #include "../Renderer/skidmarks.h"
 #include "../Renderer/weather.h"
+#include "../World/FileLoader.h"
 #include "ColPoint.h"
 
 #include <stdio.h>

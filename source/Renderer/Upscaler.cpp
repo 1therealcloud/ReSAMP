@@ -2,8 +2,8 @@
 #include "Upscaler.h"
 
 #ifdef USE_AMD_FSR
-#include "../Core/ExtraSettings.h"
 #include "../Core/Timer.h"
+#include "../GUI/ExtraSettings.h"
 #include "MotionVectors.h"
 #include "RenderZone.h"
 

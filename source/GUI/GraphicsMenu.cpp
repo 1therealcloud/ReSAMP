@@ -1,8 +1,8 @@
 // The imgui menu's graphics, audio and misc settings window
 #include "GraphicsMenu.h"
 
-#include "../Core/ExtraSettings.h"
 #include "../Renderer/Upscaler.h"
+#include "ExtraSettings.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>

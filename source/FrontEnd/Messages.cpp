@@ -1,10 +1,10 @@
 #include "Messages.h"
 
 #include "../Core/Timer.h"
-#include "../Core/controllerconfig.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../Scripts/script.h"
+#include "../app/ControllerConfig.h"
 #include "Hud.h"
 
 #include <tracy/Tracy.hpp>

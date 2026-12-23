@@ -1,12 +1,12 @@
 #include "AEAudioUtility.h"
 
 #include "../Core/General.h"
-#include "../Core/Physical.h"
-#include "../Core/World.h"
 #include "../Maths/Maths.h"
+#include "../Objects/Physical.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/World.h"
 #include "../platform/platform.h"
 #include "PC/SoundBanks.h"
 

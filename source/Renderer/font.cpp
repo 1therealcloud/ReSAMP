@@ -1,8 +1,6 @@
 #include "font.h"
 
-#include "../Core/Camera.h"
 #include "../Core/Debug.h"
-#include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/HudColour.h"
@@ -13,6 +11,8 @@
 #include "../ModLoader/DataMerge.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Scripts/script.h"
+#include "../World/FileLoader.h"
+#include "Camera.h"
 #include "RenderZone.h"
 #include "Sprite.h"
 #include "sprite2d.h"

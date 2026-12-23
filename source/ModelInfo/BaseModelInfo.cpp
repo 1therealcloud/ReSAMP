@@ -1,7 +1,7 @@
 #include "BaseModelInfo.h"
 
 #include "../Collision/ColModel.h"
-#include "../Core/Entity.h"
+#include "../Objects/Entity.h"
 #include "../Renderer/2DEffect.h"
 #include "../RwStuff/TxdStore.h"
 #include "ModelInfo.h"

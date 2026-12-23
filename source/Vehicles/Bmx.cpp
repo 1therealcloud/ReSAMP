@@ -3,9 +3,7 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Core/Camera.h"
-#include "../Core/Pad.h"
-#include "../Core/Stats.h"
+#include "../Control/Stats.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Quaternion.h"
@@ -14,7 +12,9 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
+#include "../Renderer/Camera.h"
 #include "../Renderer/Shadows.h"
+#include "../app/Pad.h"
 #include "Automobile.h"
 
 CBmx::CBmx(int nModelIndex, uint8 CreatedBy) : CBike(nModelIndex, CreatedBy)

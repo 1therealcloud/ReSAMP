@@ -3,8 +3,8 @@
 #include "CustomScript.h"
 
 #include "../Core/FileMgr.h"
-#include "../Core/Pad.h"
 #include "../GUI/console.h"
+#include "../app/Pad.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
 #include "Plugins/Cleo.h"

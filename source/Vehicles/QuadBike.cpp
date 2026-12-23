@@ -1,7 +1,5 @@
 #include "QuadBike.h"
 
-#include "../Core/Camera.h"
-#include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -9,7 +7,9 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/Camera.h"
 #include "../Task/TaskTypes.h"
+#include "../app/Pad.h"
 #include "Bike.h"
 #include "handlingMgr.h"
 

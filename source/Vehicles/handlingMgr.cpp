@@ -1,7 +1,7 @@
 #include "handlingMgr.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../Core/Camera.h"
 #include "../Maths/Maths.h"
+#include "../Renderer/Camera.h"
 
 #include <string.h>
 

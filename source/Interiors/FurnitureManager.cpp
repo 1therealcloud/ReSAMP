@@ -1,13 +1,13 @@
 #include "FurnitureManager.h"
 
 #include "../Collision/ColModel.h"
-#include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/2DEffect.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/FileLoader.h"
 #include "InteriorManager.h"
 
 #include <stdio.h>

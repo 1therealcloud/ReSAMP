@@ -1,6 +1,6 @@
-#include "../Core/Camera.h"
 #include "../Maths/Quaternion.h"
 #include "../Maths/Vector.h"
+#include "../Renderer/Camera.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskAnims.h"
 #include "../Vehicles/handlingMgr.h"

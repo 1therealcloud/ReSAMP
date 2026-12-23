@@ -1,10 +1,10 @@
 #include "RemovedBuildings.h"
 
-#include "../Core/Dummy.h"
-#include "../Core/Pools.h"
-#include "../Core/World.h"
+#include "../Objects/Dummy.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
+#include "../World/Pools.h"
+#include "../World/World.h"
 #include "Building.h"
 
 #include <math.h>

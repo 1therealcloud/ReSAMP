@@ -11,8 +11,8 @@
 #include <shlguid.h>
 #include <shlobj.h>
 #endif
-#include "../Core/Camera.h"
-#include "../RwStuff/MemoryMgr.h"
+#include "../Core/MemoryMgr.h"
+#include "../Renderer/Camera.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
 #include "AEAudioUtility.h"

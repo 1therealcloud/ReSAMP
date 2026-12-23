@@ -1,10 +1,10 @@
 #include "CloudLayer.h"
 
-#include "../Core/ExtraSettings.h"
-#include "../Core/Game.h"
 #include "../Core/Timer.h"
+#include "../GUI/ExtraSettings.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/setup.h"
+#include "../app/Game.h"
 #include "RenderZone.h"
 #include "TimeCycle.h"
 

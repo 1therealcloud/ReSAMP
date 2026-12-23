@@ -1,7 +1,6 @@
 #include "model_preview.h"
 
 #include "../Animation/RpAnimBlend.h"
-#include "../Core/World.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -13,6 +12,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
+#include "../World/World.h"
 
 #include <string.h>
 

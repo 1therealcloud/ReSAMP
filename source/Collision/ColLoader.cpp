@@ -2,11 +2,11 @@
 
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
+#include "../Core/MemoryMgr.h"
 #include "../ModLoader/ModStreaming.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Pipes/PC_PlantsMgr.h"
-#include "../RwStuff/MemoryMgr.h"
 #include "ColModel.h"
 #include "ColStore.h"
 #include "ColTriangle.h"

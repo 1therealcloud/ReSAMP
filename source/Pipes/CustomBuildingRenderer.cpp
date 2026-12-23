@@ -1,6 +1,6 @@
 #include "CustomBuildingRenderer.h"
 
-#include "../Core/Clock.h"
+#include "../Control/Clock.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "MBR/CustomBuildingPipeline.h"
 

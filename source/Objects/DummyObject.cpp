@@ -1,7 +1,7 @@
 #include "DummyObject.h"
 
 #include "../Buildings/IplStore.h"
-#include "../Core/Camera.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Object.h"
 

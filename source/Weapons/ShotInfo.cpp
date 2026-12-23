@@ -4,7 +4,6 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
-#include "../Core/World.h"
 #include "../Effects/Fire.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
@@ -14,6 +13,7 @@
 #include "../Peds/player.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/pointlights.h"
+#include "../World/World.h"
 #include "Weapon.h"
 
 static CShotInfo gaShotInfo[MAX_SHOTS];

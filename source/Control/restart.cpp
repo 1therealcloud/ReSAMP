@@ -1,9 +1,9 @@
 #include "restart.h"
 
-#include "../Core/Stats.h"
-#include "../Core/zones.h"
+#include "Stats.h"
+#include "Zones.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../Core/Camera.h"
+#include "../Renderer/Camera.h"
 
 CVector CRestart::HospitalRestartPoints[MAX_RESTART_POINTS];
 float CRestart::HospitalRestartHeadings[MAX_RESTART_POINTS];

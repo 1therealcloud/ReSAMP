@@ -1,8 +1,8 @@
 // stream track loader
-#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
+#include "../Core/MemoryMgr.h"
 #include "../ModLoader/ModAudio.h"
-#include "../RwStuff/MemoryMgr.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../platform/platform.h"
 #include "AEDataStream.h"

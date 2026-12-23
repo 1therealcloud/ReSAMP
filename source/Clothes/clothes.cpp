@@ -1,10 +1,9 @@
 #include "clothes.h"
 
 #include "../Animation/AnimManager.h"
-#include "../Core/FileLoader.h"
+#include "../Control/Stats.h"
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
-#include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/ClumpModelInfo.h"
@@ -14,6 +13,7 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/FileLoader.h"
 #include "ClothesBuilder.h"
 
 #include <string.h>

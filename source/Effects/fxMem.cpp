@@ -1,6 +1,6 @@
 #include "fxMem.h"
 
-#include "../RwStuff/MemoryMgr.h"
+#include "../Core/MemoryMgr.h"
 
 #include <string.h>
 

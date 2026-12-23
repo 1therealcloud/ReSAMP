@@ -1,7 +1,5 @@
 #include "vehiclepool.h"
 
-#include "../Core/Pools.h"
-#include "../Core/World.h"
 #include "../FrontEnd/Radar.h"
 #include "../GUI/gui.h"
 #include "../ModelInfo/ModelUtil.h"
@@ -16,6 +14,8 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
+#include "../World/Pools.h"
+#include "../World/World.h"
 #include "../platform/platform.h"
 #include "localplayer.h"
 #include "netgame.h"

@@ -1,8 +1,8 @@
 #include "AEDoorAudioEntity.h"
 
-#include "../Core/Physical.h"
 #include "../Core/Timer.h"
 #include "../Maths/Vector.h"
+#include "../Objects/Physical.h"
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "PC/GameAudioEvents.h"
@@ -10,7 +10,7 @@
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../Core/Camera.h"
+#include "../Renderer/Camera.h"
 
 void CAEDoorAudioEntity::Reset()
 {

@@ -3,8 +3,8 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Core/Pad.h"
 #include "../FrontEnd/Menus.h"
+#include "../app/Pad.h"
 #include "../platform/platform.h"
 #include "ModLoader.h"
 

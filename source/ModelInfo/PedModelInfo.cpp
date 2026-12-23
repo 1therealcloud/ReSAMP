@@ -2,12 +2,12 @@
 
 #include "../Animation/AnimManagerData.h"
 #include "../Collision/SurfaceTable.h"
-#include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
+#include "../app/Game.h"
 
 #include <string.h>
 

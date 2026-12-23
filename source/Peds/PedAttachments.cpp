@@ -1,8 +1,6 @@
 #include "PedAttachments.h"
 
 #include "../Animation/AnimBlendClumpData.h"
-#include "../Core/Pools.h"
-#include "../Core/World.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Network/netgame.h"
@@ -11,6 +9,8 @@
 #include "../Objects/Object.h"
 #include "../Objects/ObjectMaterial.h"
 #include "../RwStuff/handy.h"
+#include "../World/Pools.h"
+#include "../World/World.h"
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
 

@@ -1,7 +1,7 @@
 #include "jpeg.h"
 
-#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../app/skeleton.h"
 

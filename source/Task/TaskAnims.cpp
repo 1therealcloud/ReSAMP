@@ -7,7 +7,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
-#include "../Core/World.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
 #include "../Maths/matrix.h"
@@ -18,6 +17,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Streaming.h"
+#include "../World/World.h"
 #include "TaskBasic.h"
 
 #include <string.h>

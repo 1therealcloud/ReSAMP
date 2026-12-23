@@ -1,11 +1,11 @@
 #include "Sprite.h"
 
-#include "../Core/Camera.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../app/skeleton.h"
+#include "Camera.h"
 #include "Draw.h"
 #include "sprite2d.h"
 

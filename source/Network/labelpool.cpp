@@ -1,9 +1,9 @@
 #include "labelpool.h"
 
-#include "../Core/Camera.h"
 #include "../GUI/chatwindow.h"
 #include "../GUI/gui.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/Vehicle.h"
 #include "../platform/charset.h"
 #include "localplayer.h"

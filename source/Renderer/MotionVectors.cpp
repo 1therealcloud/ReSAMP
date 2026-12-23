@@ -1,9 +1,9 @@
 #include "MotionVectors.h"
 
 #ifdef USE_AMD_FSR
-#include "../Core/Camera.h"
-#include "../Core/Game.h"
 #include "../RwStuff/setup.h"
+#include "../app/Game.h"
+#include "Camera.h"
 #include "RenderZone.h"
 
 // a camera that moved further in a frame was put somewhere: a teleport, a respawn

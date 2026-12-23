@@ -1,8 +1,8 @@
 #include "windmodifiers.h"
 
-#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
+#include "Camera.h"
 
 int32 CWindModifiers::Number;
 CWindModifier CWindModifiers::Array[NUM_WINDMODIFIERS];

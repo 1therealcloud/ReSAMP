@@ -1,10 +1,10 @@
 #include "ColModel.h"
 
-#include "../Core/Camera.h"
 #include "../Core/General.h"
-#include "../Core/Pools.h"
-#include "../RwStuff/MemoryMgr.h"
+#include "../Core/MemoryMgr.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Pools.h"
 #include "ColBvh.h"
 #include "ColTriangle.h"
 #include "Collision.h"

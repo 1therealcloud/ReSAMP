@@ -1,10 +1,10 @@
 #include "CustomCarEnvMapPipeline.h"
 
-#include "../../Core/Camera.h"
 #include "../../Core/Timer.h"
 #include "../../Effects/fx.h"
 #include "../../Maths/Vector.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
+#include "../../Renderer/Camera.h"
 #include "../../Renderer/RtShadows.h"
 #include "../../Renderer/clouds.h"
 #include "../../Renderer/weather.h"

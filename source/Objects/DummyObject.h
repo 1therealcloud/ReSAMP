@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/Dummy.h"
+#include "Dummy.h"
 
 class CObject;
 

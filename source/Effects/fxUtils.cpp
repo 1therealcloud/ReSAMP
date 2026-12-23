@@ -1,7 +1,7 @@
 #include "fxUtils.h"
 
-#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
+#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
 s_native OpenFile(const char* pFilename, const char* pReadString)

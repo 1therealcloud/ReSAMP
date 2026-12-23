@@ -1,10 +1,10 @@
 #include "sprite2d.h"
 
-#include "../Core/Camera.h"
 #include "../FrontEnd/ScreenScale.h"
 #include "../Maths/Maths.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
+#include "Camera.h"
 #include "Sprite.h"
 #include "font.h"
 

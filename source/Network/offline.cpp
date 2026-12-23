@@ -1,7 +1,6 @@
 #include "offline.h"
 
-#include "../Core/Clock.h"
-#include "../Core/World.h"
+#include "../Control/Clock.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
 #include "../GUI/chatwindow.h"
@@ -13,6 +12,7 @@
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/World.h"
 
 #include <stdlib.h>
 

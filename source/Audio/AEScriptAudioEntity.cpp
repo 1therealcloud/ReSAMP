@@ -1,10 +1,10 @@
 #include "AEScriptAudioEntity.h"
 
-#include "../Core/Camera.h"
-#include "../Core/Physical.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
+#include "../Objects/Physical.h"
 #include "../Peds/Ped.h"
+#include "../Renderer/Camera.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

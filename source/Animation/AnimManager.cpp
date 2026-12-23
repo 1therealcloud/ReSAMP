@@ -1,10 +1,10 @@
 #include "AnimManager.h"
 
 #include "../Core/KeyGen.h"
+#include "../Core/MemoryMgr.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
-#include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendAssociation.h"

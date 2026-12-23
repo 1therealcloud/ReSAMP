@@ -9,8 +9,8 @@ inline uint32 GETTIMEINMILLISECONDS()
     return CTimer::GetCurrentTimeInPauseMode();
 }
 
-#include "../Core/controllerconfig.h"
 #include "../Renderer/sprite2d.h"
+#include "../app/ControllerConfig.h"
 
 class CRect;
 

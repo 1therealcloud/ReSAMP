@@ -3,8 +3,6 @@
 
 #include "../../Audio/ScriptAudioStream.h"
 #include "../../Core/FileMgr.h"
-#include "../../Core/Pools.h"
-#include "../../Core/World.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Hud.h"
 #include "../../FrontEnd/Messages.h"
@@ -19,6 +17,8 @@
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/player.h"
 #include "../../Vehicles/Vehicle.h"
+#include "../../World/Pools.h"
+#include "../../World/World.h"
 #include "../../app/keyboard.h"
 #include "../../platform/platform.h"
 #include "../CustomScript.h"

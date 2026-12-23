@@ -1,9 +1,9 @@
 #include "skeleton.h"
 
 #include "../Archive/ArchiveFiles.h"
+#include "../Core/MemoryMgr.h"
 #include "../FrontEnd/ScreenScale.h"
 #include "../GUI/console.h"
-#include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "app.h"
 #include "startuplog.h"

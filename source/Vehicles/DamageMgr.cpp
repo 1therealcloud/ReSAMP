@@ -1,7 +1,7 @@
 #include "DamageMgr.h"
 
-#include "../Core/Camera.h"
 #include "../Core/General.h"
+#include "../Renderer/Camera.h"
 #include "../Renderer/HierarchyIds.h"
 #include "Automobile.h"
 
