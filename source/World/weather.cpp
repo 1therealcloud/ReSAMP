@@ -16,7 +16,6 @@
 #include "../Renderer/Effects/fxUtils.h"
 #include "../Renderer/Effects/specialfx.h"
 #include "../Renderer/PointLights.h"
-#include "../Renderer/PostEffects.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Sprite.h"
@@ -37,6 +36,11 @@
 
 #define WEATHER_LIST_LENGTH 64 // a region's weather list: one entry per game hour, so a cycle of 64 hours
 #define NUM_RAIN_STREAKS 32
+// the heat haze: the hours it's on and how much it fades a game minute
+#define HEAT_HAZE_HOUR_START 10
+#define HEAT_HAZE_HOUR_END 19
+#define HEAT_HAZE_FADE_SPEED 0.05f
+#define HEAT_HAZE_FADE_SPEED_INSIDE 0.5f
 
 float Windyness[WEATHER_LAST] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f, 0.0f, 0.0f, 0.0f};
 
@@ -433,8 +437,8 @@ void CWeather::Update()
 
     if (HeatHaze > 0.0f)
     {
-        int32 hStart = CPostEffects::m_HeatHazeFXHourOfDayStart;
-        int32 hEnd = CPostEffects::m_HeatHazeFXHourOfDayEnd;
+        int32 hStart = HEAT_HAZE_HOUR_START;
+        int32 hEnd = HEAT_HAZE_HOUR_END;
 
         int32 hCurrent = CClock::ms_nGameClockHours;
         int32 mCurrent = CClock::ms_nGameClockMinutes;
@@ -450,7 +454,7 @@ void CWeather::Update()
 
         bool bFadeIn = false;
         bool bFadeOut = false;
-        float fFadeSpeed = CPostEffects::m_fHeatHazeFXFadeSpeed;
+        float fFadeSpeed = HEAT_HAZE_FADE_SPEED;
 
         if (hCurrent >= hStart && hCurrent < hEnd)
             bFadeIn = true;
@@ -461,7 +465,7 @@ void CWeather::Update()
         {
             bFadeIn = false;
             bFadeOut = true;
-            fFadeSpeed = CPostEffects::m_fHeatHazeFXInsideBuildingFadeSpeed;
+            fFadeSpeed = HEAT_HAZE_FADE_SPEED_INSIDE;
         }
 
         if (bFadeIn)

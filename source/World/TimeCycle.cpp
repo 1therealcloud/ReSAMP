@@ -172,7 +172,6 @@ CColourSet::CColourSet(int32 Time, int32 Weather)
     m_fPostFx2Alpha = ReadTable(CTimeCycle::m_fPostFx2Alpha, Time, Weather);
 
     m_fCloudAlpha = ReadTable(CTimeCycle::m_fCloudAlpha, Time, Weather);
-    m_nHighLightMinIntensity = ReadTable(CTimeCycle::m_nHighLightMinIntensity, Time, Weather);
     m_nWaterFogAlpha = ReadTable(CTimeCycle::m_nWaterFogAlpha, Time, Weather);
 
     m_fDirectionalLightMultiplier = ReadTable(CTimeCycle::m_nDirectionalMult, Time, Weather) / 100.0f;
@@ -265,7 +264,6 @@ void CColourSet::Interpolate(CColourSet* pSet1, CColourSet* pSet2, float Mult1, 
 
     m_fLightsOnGroundBrightness = InterpValFloat(pSet1->m_fLightsOnGroundBrightness, Mult1, pSet2->m_fLightsOnGroundBrightness, Mult2);
     m_fCloudAlpha = InterpColorFloat(pSet1->m_fCloudAlpha, Mult1, pSet2->m_fCloudAlpha, Mult2);
-    m_nHighLightMinIntensity = InterpValInt(pSet1->m_nHighLightMinIntensity, Mult1, pSet2->m_nHighLightMinIntensity, Mult2);
     m_nWaterFogAlpha = InterpColorInt(pSet1->m_nWaterFogAlpha, Mult1, pSet2->m_nWaterFogAlpha, Mult2);
 
     m_fDirectionalLightMultiplier = InterpValFloat(pSet1->m_fDirectionalLightMultiplier, Mult1, pSet2->m_fDirectionalLightMultiplier, Mult2);
@@ -399,7 +397,6 @@ void CTimeCycle::SetConstantParametersForPostFX()
             m_CurrentColours.m_nLightShadowStrength = 0;
             m_CurrentColours.m_nPoleShadowStrength = 0;
             m_CurrentColours.m_fLightsOnGroundBrightness = 0.0f;
-            m_CurrentColours.m_nHighLightMinIntensity = 0;
             m_CurrentColours.m_nWaterFogAlpha = 0;
             m_CurrentColours.m_fAmbientRed = 0.0f;
             m_CurrentColours.m_fAmbientGreen = 0.0f;

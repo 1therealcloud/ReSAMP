@@ -68,7 +68,6 @@ public:
     float m_fPostFx2Blue;
     float m_fPostFx2Alpha;
     float m_fCloudAlpha;
-    int32 m_nHighLightMinIntensity;
     uint16 m_nWaterFogAlpha;
     float m_fDirectionalLightMultiplier;
     float m_fLODMultiplier;
@@ -331,10 +330,6 @@ public:
     static float GetPostFx2Alpha()
     {
         return m_CurrentColours.m_fPostFx2Alpha;
-    }
-    static int32 GetHighLightMinIntensity()
-    {
-        return m_CurrentColours.m_nHighLightMinIntensity;
     }
     static uint8 GetBelowHorizonGreyRed()
     {

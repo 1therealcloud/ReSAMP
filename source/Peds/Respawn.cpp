@@ -112,7 +112,6 @@ static void ResetGame()
     CMessages::ClearMessages(false);
     CHud::ResetWastedText();
     CWeaponEffects::ClearCrossHairs();
-    CPostEffects::m_waterEnable = false;
     CPostEffects::EffectsOff();
     CTimeCycle::StopExtraColour(false);
 

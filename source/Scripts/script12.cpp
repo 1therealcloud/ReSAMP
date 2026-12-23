@@ -1103,7 +1103,7 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
         }
         case COMMAND_SET_DARKNESS_EFFECT:
             CollectParameters(2);
-            CPostEffects::ScriptDarknessFilterSwitch(ScriptParams[0], ScriptParams[1]);
+            // cut, does nothing
             return 0;
         case COMMAND_CAMERA_RESET_NEW_SCRIPTABLES:
             TheCamera.InitialiseScriptableComponents();

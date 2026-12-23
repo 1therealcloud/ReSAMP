@@ -1817,10 +1817,6 @@ void CStreaming::ReadIniFile()
         {
             CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = atof(pToken2);
         }
-        else if (!CGeneral::faststricmp(pToken1, "pe_bRadiosity"))
-        {
-            CPostEffects::m_bRadiosity = atoi(pToken2) != 0;
-        }
         else if (!CGeneral::faststricmp(pToken1, "def_brightness_pal"))
         {
             FrontEndMenuManager.m_field3c = atoi(pToken2);
