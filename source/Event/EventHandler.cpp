@@ -5,7 +5,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
-#include "../Control/Route.h"
+#include "../Peds/Route.h"
 #include "../Control/Stats.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"

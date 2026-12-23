@@ -120,7 +120,7 @@ add_executable(gta_sa WIN32
 	Scripts/script12.cpp
 	Scripts/script13.cpp
 	FrontEnd/OnscreenTimer.cpp
-	Control/Route.cpp
+	Peds/Route.cpp
 	Control/shopping.cpp
 	Scripts/Native/World.cpp
 	World/trafficlights.cpp

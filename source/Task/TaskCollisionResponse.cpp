@@ -6,7 +6,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColSphere.h"
-#include "../Control/Route.h"
+#include "../Peds/Route.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Event/EventGroup.h"

@@ -6,7 +6,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
-#include "../Control/Route.h"
+#include "../Peds/Route.h"
 #include "../Control/autopilot.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"
