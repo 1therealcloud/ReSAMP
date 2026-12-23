@@ -99,10 +99,10 @@ int CDialog::GetTextWidth(const char* text)
 {
     CGuiFont* font = m_pDialog->GetFont(1)->pFont;
     RECT rect = {0, 0, 0, 0};
-    char buffer[128 * UTF8_MAX_CHAR + 1];
+    char buffer[256 * UTF8_MAX_CHAR + 1];
     if (text && *text && font)
     {
-        Utf8Copy(buffer, sizeof(buffer), text, 128);
+        Utf8Copy(buffer, sizeof(buffer), text, 256);
         ChatStripColorTags(buffer);
         font->DrawTextA(false, buffer, -1, &rect, DT_CALCRECT | DT_NOCLIP | DT_EXPANDTABS, 0xffffffff);
         return rect.right - rect.left;
@@ -218,8 +218,8 @@ bool CDialog::PopulateList(const char* text, SIZE* size)
     int widest = 0, totalHeight = 0, row = 0;
     while (text && *text)
     {
-        char line[255 * UTF8_MAX_CHAR + 1] = {0};
-        text = CopyLine(text, line, 255);
+        char line[256 * UTF8_MAX_CHAR + 1] = {0};
+        text = CopyLine(text, line, 256);
         if (line[0])
         {
             int measured = GetTextWidth(line);
@@ -248,10 +248,10 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
     m_pList->m_nColumnCount = 0;
     int widths[4] = {0, 0, 0, 0};
     char cell[128 * UTF8_MAX_CHAR + 1];
-    char line[255 * UTF8_MAX_CHAR + 1] = {0};
+    char line[256 * UTF8_MAX_CHAR + 1] = {0};
     int totalHeight = 0;
     const char* cursor = text;
-    const char* next = CopyLine(text, line, 255);
+    const char* next = CopyLine(text, line, 256);
     if (header)
         cursor = next;
     if (!line[0])
@@ -281,7 +281,7 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
     while (cursor && *cursor)
     {
         memset(line, 0, sizeof(line));
-        cursor = CopyLine(cursor, line, 255);
+        cursor = CopyLine(cursor, line, 256);
         bool added = false;
         if (line[0])
         {
@@ -289,8 +289,8 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
             column = line;
             do
             {
-                // samp lets a fifth cell alias its scratch buffer, extra cells are dropped here
-                if (col >= m_nColumnCount)
+                // one cell past the columns isn't shown but still widens the window, samp overruns widths on a fifth
+                if (col > m_nColumnCount || col >= 4)
                     break;
                 memset(cell, 0, sizeof(cell));
                 column = CopyColumn(column, cell, 128);
