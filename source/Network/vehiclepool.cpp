@@ -371,10 +371,8 @@ void CNetVehiclePool::Process()
 
         // unoccupied sync, at most 3 vehicles a frame, each every 100ms
         bool bTowedTrailer = IsTrailerVehicleModel(pVehicle->GetModelIndex()) && pVehicle->m_pTowingVehicle;
-        // sa-mp: every vehicle the local ped isn't in, a remote driven one clears the unoccupied flags
-        bool bLocalInside = pLocalPed && pLocalPed->m_nPedFlags.bInVehicle && pLocalPed->m_pMyVehicle == pVehicle;
-        if (pLocal && !bLocalInside && !bTowedTrailer && iUnoccupiedSent < 3 && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE &&
-            pLocal->ProcessUnoccupiedSync((uint16)i, pVehicle))
+        // a driven one only clears its unoccupied flags, one without a driver is synced by its passenger too
+        if (pLocal && !bTowedTrailer && iUnoccupiedSent < 3 && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE && pLocal->ProcessUnoccupiedSync((uint16)i, pVehicle))
         {
             nv->dwLastUnoccupiedSync = TickCount();
             iUnoccupiedSent++;
