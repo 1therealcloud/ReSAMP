@@ -1,6 +1,7 @@
 #include "Pools.h"
 
 #include "../Collision/ColModel.h"
+#include "../Core/Templates/PtrList.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -12,15 +13,12 @@
 #include "EntryInfoNode.h"
 #include "Objects/Dummy.h"
 #include "Objects/Object.h"
-#include "PtrList.h"
 #include "World.h"
 
 #include <new>
 #include <stdio.h>
 #include <string.h>
 
-CPtrNodeSingleLinkPool* CPools::ms_pPtrNodeSingleLinkPool = NULL;
-CPtrNodeDoubleLinkPool* CPools::ms_pPtrNodeDoubleLinkPool = NULL;
 CEntryInfoNodePool* CPools::ms_pEntryInfoNodePool = NULL;
 CPedPool* CPools::ms_pPedPool = NULL;
 CVehiclePool* CPools::ms_pVehiclePool = NULL;
@@ -35,8 +33,8 @@ CPedIntelligencePool* CPools::ms_pPedIntelligencePool = NULL;
 
 void CPools::Initialise()
 {
-    ms_pPtrNodeSingleLinkPool = new CPtrNodeSingleLinkPool(NUM_PTRNODE_SINGLES, "PtrNode Single");
-    ms_pPtrNodeDoubleLinkPool = new CPtrNodeDoubleLinkPool(NUM_PTRNODE_DOUBLES, "PtrNode Double");
+    CPtrNodeSingleLink::InitPool(NUM_PTRNODE_SINGLES);
+    CPtrNodeDoubleLink::InitPool(NUM_PTRNODE_DOUBLES);
     ms_pEntryInfoNodePool = new CEntryInfoNodePool(NUM_ENTRYINFONODES, "EntryInfoNode");
     ms_pPedPool = new CPedPool(NUM_PEDS, "Peds");
     ms_pVehiclePool = new CVehiclePool(NUM_VEHICLES, "Vehicles");
@@ -54,10 +52,8 @@ void CPools::ShutDown()
 {
     printf("Shutdown pool started\n");
 
-    delete ms_pPtrNodeSingleLinkPool;
-    ms_pPtrNodeSingleLinkPool = NULL;
-    delete ms_pPtrNodeDoubleLinkPool;
-    ms_pPtrNodeDoubleLinkPool = NULL;
+    CPtrNodeSingleLink::ShutdownPool();
+    CPtrNodeDoubleLink::ShutdownPool();
     delete ms_pEntryInfoNodePool;
     ms_pEntryInfoNodePool = NULL;
     delete ms_pPedPool;

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../Core/Maths/Rect.h"
-#include "../Core/Maths/Vector2D.h"
-#include "../Core/Templates/Pool.h"
-#include "../Core/_types.h"
+#include "../Maths/Rect.h"
+#include "../Maths/Vector2D.h"
+#include "../_types.h"
+#include "Pool.h"
 #include "PtrList.h"
 
 #include <stddef.h>

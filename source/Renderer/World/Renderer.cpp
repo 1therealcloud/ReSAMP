@@ -2,6 +2,7 @@
 
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
+#include "../../Core/Templates/PtrList.h"
 #include "../../GUI/Windows/cmdprocs.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
@@ -17,7 +18,6 @@
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
 #include "../../World/Objects/Object.h"
-#include "../../World/PtrList.h"
 #include "../../World/Sector.h"
 #include "../../World/Streaming/Streaming.h"
 #include "../../World/Weather/Clock.h"

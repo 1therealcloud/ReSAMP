@@ -1,6 +1,6 @@
 #pragma once
 
-#include "PtrList.h"
+#include "../Core/Templates/PtrList.h"
 
 // CWorld::ms_aSectors is 120 x 120 of them
 class CSector

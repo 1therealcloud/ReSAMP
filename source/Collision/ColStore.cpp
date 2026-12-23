@@ -2,6 +2,7 @@
 
 #include "../Core/General.h"
 #include "../Core/Maths/Vector2D.h"
+#include "../Core/Templates/QuadTree.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -14,7 +15,6 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Pools.h"
-#include "../World/QuadTree.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../app/Game.h"

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "../Core/_types.h"
+#include "../_types.h"
+#include "Pool.h"
 
 #include <stddef.h>
 
@@ -38,8 +39,14 @@ public:
 
 class CPtrNodeSingleLink : public CPtrNode
 {
+protected:
+    static CPool<CPtrNodeSingleLink, CPtrNodeSingleLink>* ms_pPool;
+
 public:
     CPtrNodeSingleLink(void* pVoid) : CPtrNode(pVoid) {}
+    // the nodes all come from one pool, made before the first list is used
+    static void InitPool(int32 nSize);
+    static void ShutdownPool();
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
     void Add(CPtrListSingleLink& list);
@@ -52,9 +59,12 @@ class CPtrNodeDoubleLink : public CPtrNode
 protected:
     friend class CPtrListDoubleLink;
     CPtrNodeDoubleLink* m_pPrevious;
+    static CPool<CPtrNodeDoubleLink, CPtrNodeDoubleLink>* ms_pPool;
 
 public:
     CPtrNodeDoubleLink(void* pVoid) : CPtrNode(pVoid) {}
+    static void InitPool(int32 nSize);
+    static void ShutdownPool();
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
     void Add(CPtrListDoubleLink& list);

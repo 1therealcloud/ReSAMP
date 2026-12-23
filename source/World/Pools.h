@@ -16,8 +16,6 @@ class CObjectPoolSlot;
 class CPed;
 class CPedIntelligence;
 class CPointRoute;
-class CPtrNodeDoubleLink;
-class CPtrNodeSingleLink;
 class CTask;
 class CVehicle;
 
@@ -47,10 +45,6 @@ class CVehicle;
 #define VEHICLE_POOL_SLOT_SIZE 3144 // CPlane
 #endif
 
-typedef class CPool<CPtrNodeSingleLink, CPtrNodeSingleLink> CPtrNodeSingleLinkPool;
-
-typedef class CPool<CPtrNodeDoubleLink, CPtrNodeDoubleLink> CPtrNodeDoubleLinkPool;
-
 typedef class CPool<CEntryInfoNode, CEntryInfoNode> CEntryInfoNodePool;
 
 // sa-mp: players and actors (civilians) are the only peds, so the slot is a player's, not a cop's
@@ -79,8 +73,6 @@ typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 class CPools
 {
 public:
-    static CPtrNodeSingleLinkPool* ms_pPtrNodeSingleLinkPool;
-    static CPtrNodeDoubleLinkPool* ms_pPtrNodeDoubleLinkPool;
     static CEntryInfoNodePool* ms_pEntryInfoNodePool;
     static CPedPool* ms_pPedPool;
     static CVehiclePool* ms_pVehiclePool;
@@ -95,14 +87,6 @@ public:
     static void MakeSureSlotInObjectPoolIsEmpty(int32 Slot);
     static void Initialise();
     static void ShutDown();
-    static CPtrNodeSingleLinkPool& GetPtrNodeSingleLinkPool()
-    {
-        return *ms_pPtrNodeSingleLinkPool;
-    }
-    static CPtrNodeDoubleLinkPool& GetPtrNodeDoubleLinkPool()
-    {
-        return *ms_pPtrNodeDoubleLinkPool;
-    }
     static CEntryInfoNodePool& GetEntryInfoNodePool()
     {
         return *ms_pEntryInfoNodePool;

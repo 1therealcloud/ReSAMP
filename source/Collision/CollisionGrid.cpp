@@ -1,11 +1,11 @@
 #include "CollisionGrid.h"
 
+#include "../Core/Templates/PtrList.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/EntryInfoNode.h"
 #include "../World/Pools.h"
-#include "../World/PtrList.h"
 
 #include <tracy/Tracy.hpp>
 #include <unordered_map>

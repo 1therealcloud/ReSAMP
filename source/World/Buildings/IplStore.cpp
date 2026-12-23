@@ -2,6 +2,7 @@
 
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector2D.h"
+#include "../../Core/Templates/QuadTree.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Peds/Ped.h"
@@ -17,7 +18,6 @@
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Pools.h"
-#include "../QuadTree.h"
 #include "../Streaming/FileLoader.h"
 #include "../Streaming/Streaming.h"
 #include "../World.h"

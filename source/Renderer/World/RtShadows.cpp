@@ -3,6 +3,7 @@
 #include "../../World/Weather/weather.h"
 
 #ifdef RW_VULKAN
+#include "../../Core/Templates/PtrList.h"
 #include "../../Core/Timer.h"
 #include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -16,7 +17,6 @@
 #include "../../Weapons/WeaponInfo.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
-#include "../../World/PtrList.h"
 #include "../../World/Sector.h"
 #include "../../World/Weather/Clock.h"
 #include "../../World/Weather/TimeCycle.h"

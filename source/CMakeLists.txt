@@ -146,8 +146,8 @@ add_executable(gta_sa WIN32
 	World/Entity/Placeable.cpp
 	Peds/player.cpp
 	World/Pools.cpp
-	World/PtrList.cpp
-	World/QuadTree.cpp
+	Core/Templates/PtrList.cpp
+	Core/Templates/QuadTree.cpp
 	World/References.cpp
 	Renderer/World/Renderer.cpp
 	World/Ropes.cpp

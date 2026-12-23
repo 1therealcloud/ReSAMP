@@ -2,6 +2,7 @@
 
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
+#include "../Core/Templates/PtrList.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/Hud.h"
@@ -29,7 +30,6 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Fire.h"
 #include "../World/Objects/Object.h"
-#include "../World/PtrList.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/Weather/Clock.h"
 #include "../World/World.h"
