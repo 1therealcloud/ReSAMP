@@ -21,16 +21,6 @@
 static std::vector<IPlugin*> s_plugins;
 static bool s_bInitialised;
 
-static bool OnNetMessage(const ReSAMPNetMessage& message)
-{
-    for (IPlugin* pPlugin : s_plugins)
-    {
-        if (!pPlugin->OnNetMessage(message))
-            return false;
-    }
-    return true;
-}
-
 static SDL_EnumerationResult SDLCALL AddPlugin(void* userdata, const char*, const char* file)
 {
     const char* extension = SDL_strrchr(file, '.');
@@ -115,13 +105,10 @@ void CPluginManager::Initialise()
             LoadPlugin(directory, name);
         }
     }
-    if (!s_plugins.empty())
-        PluginApiSetNetHandler(OnNetMessage);
 }
 
 void CPluginManager::Shutdown()
 {
-    PluginApiSetNetHandler(NULL);
     for (auto it = s_plugins.rbegin(); it != s_plugins.rend(); ++it)
         (*it)->OnShutdown();
     // while they still get its events
@@ -156,6 +143,11 @@ void CPluginManager::Present()
 
 void CPluginManager::ScriptsStart()
 {
+    if (!s_plugins.empty())
+    {
+        PluginApiHookNet(true);
+        PluginApiHookGui(true);
+    }
     for (IPlugin* pPlugin : s_plugins)
         pPlugin->OnScriptsStart();
 }
@@ -164,10 +156,16 @@ void CPluginManager::ScriptsStop()
 {
     for (IPlugin* pPlugin : s_plugins)
         pPlugin->OnScriptsStop();
+    PluginApiHookNet(false);
+    PluginApiHookGui(false);
+    PluginApiFreeBitStreams();
 }
 
 void CPluginManager::ScriptsProcessed()
 {
+    if (s_plugins.empty())
+        return;
+    PluginApiProcessSamp();
     for (IPlugin* pPlugin : s_plugins)
         pPlugin->OnScriptsProcessed();
 }
@@ -176,6 +174,28 @@ void CPluginManager::ScriptEnded(CRunningScript* pScript)
 {
     for (IPlugin* pPlugin : s_plugins)
         pPlugin->OnScriptEnded((ReSAMPScript*)pScript);
+}
+
+bool CPluginManager::NetMessage(ReSAMPNetMessage& message)
+{
+    for (IPlugin* pPlugin : s_plugins)
+    {
+        if (!pPlugin->OnNetMessage(message))
+            return false;
+    }
+    return true;
+}
+
+void CPluginManager::GuiDraw()
+{
+    for (IPlugin* pPlugin : s_plugins)
+        pPlugin->OnGuiDraw();
+}
+
+void CPluginManager::DialogResponse(int32_t id, int32_t button, int32_t item, const char* input)
+{
+    for (IPlugin* pPlugin : s_plugins)
+        pPlugin->OnDialogResponse(id, button, item, input);
 }
 
 bool CPluginManager::WindowMessage(uint32_t message, uintptr_t wparam, intptr_t lparam)

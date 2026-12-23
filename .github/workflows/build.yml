@@ -83,7 +83,7 @@ jobs:
 
       - name: build
         shell: bash
-        run: cmake --build build/ci --target gta_sa moonloader
+        run: cmake --build build/ci --target gta_sa cleo sampfuncs moonloader
 
       - uses: gcarreno/setup-lazarus@v3
         with:
@@ -203,10 +203,11 @@ jobs:
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             "-DCMAKE_C_FLAGS_$name=$flags" \
             "-DCMAKE_CXX_FLAGS_$name=$flags" \
-            "-DCMAKE_EXE_LINKER_FLAGS_$name=$link"
+            "-DCMAKE_EXE_LINKER_FLAGS_$name=$link" \
+            "-DCMAKE_MODULE_LINKER_FLAGS_$name=$link"
 
       - name: build
-        run: cmake --build build/ci --target gta_sa
+        run: cmake --build build/ci --target gta_sa cleo sampfuncs
 
       # vulkan on metal, the game takes it from its own folder
       - name: moltenvk
@@ -222,9 +223,11 @@ jobs:
         if: matrix.config == 'Debug' || matrix.config == 'RelWithDebInfo'
         run: |
           cd $OUT
-          dsymutil gta_sa -o gta_sa.dSYM
-          strip -S gta_sa
-          codesign --force --sign - gta_sa
+          for f in gta_sa plugins/cleo.so2 plugins/sampfuncs.so2; do
+            dsymutil $f -o ${f%.so2}.dSYM
+            strip -S $f
+            codesign --force --sign - $f
+          done
 
       - uses: actions/upload-artifact@v4
         with:

@@ -3,9 +3,9 @@
 
 #include <common.h>
 #include <resamp_plugin.h>
+#include <stdint.h>
 
 #include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
 
 typedef int8_t int8;

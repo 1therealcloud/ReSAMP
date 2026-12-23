@@ -485,7 +485,7 @@ public:
         return CMoonLoader::WindowMessage(message, wparam, lparam);
     }
 
-    bool OnNetMessage(const ReSAMPNetMessage& message) override
+    bool OnNetMessage(ReSAMPNetMessage& message) override
     {
         return CMoonLoader::NetMessage(message);
     }

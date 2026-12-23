@@ -294,6 +294,10 @@ public:
         hit->depth = colPoint.GetDepth();
         hit->surface = colPoint.GetSurfaceTypeB();
         hit->piece = colPoint.GetPieceTypeB();
+        hit->light = colPoint.GetLightingB();
+        hit->lineSurface = colPoint.GetSurfaceTypeA();
+        hit->linePiece = colPoint.GetPieceTypeA();
+        hit->lineLight = colPoint.GetDataA().m_lighting;
         hit->entityType = pEntity ? (eReSAMPEntity)pEntity->GetType() : RESAMP_ENTITY_NONE;
         hit->entityAddress = ScriptMemoryEntityAddress(pEntity);
         return true;

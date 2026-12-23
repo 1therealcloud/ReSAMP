@@ -52,8 +52,9 @@ add_subdirectory(source)
 
 include(plugins/plugin.cmake)
 add_subdirectory(plugins/cleo)
+add_subdirectory(plugins/sampfuncs)
 # built and put next to the game with it
-add_dependencies(gta_sa cleo)
+add_dependencies(gta_sa cleo sampfuncs)
 
 # luajit, so moonloader, is x64 windows and linux only
 if(TARGET luajit)

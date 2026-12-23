@@ -1115,7 +1115,7 @@ static int8 CmdRemoveDynamicGxtEntry(CScript* pScript)
 static tCleoScript s_OtherScripts;
 
 // the next entity in the radius from the slot on, which goes past it. Those with any of the skipped flags aren't it
-static int8 FindNearPoint(CScript* pScript, eReSAMPEntity type, int32 tCleoScript::*pLastSlot, bool bNext, uint32 skipFlags)
+static int8 FindNearPoint(CScript* pScript, eReSAMPEntity type, int32 tCleoScript::* pLastSlot, bool bNext, uint32 skipFlags)
 {
     const float* pCentre = (float*)&ScriptParams[0];
     float x = pCentre[0], y = pCentre[1], z = pCentre[2];

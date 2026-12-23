@@ -136,9 +136,9 @@ public:
             CPad::GetPad(0)->DisablePlayerControls &= ~DISABLE_CONTROLS_PLUGIN;
     }
 
-    void SetCursor(eReSAMPCursor mode) override
+    void SetCursor(eReSAMPCursor mode, bool now) override
     {
-        GuiSetCursorMode(mode, true);
+        GuiSetCursorMode(mode, now);
     }
 
     bool IsCursorShown() override
@@ -192,12 +192,51 @@ public:
         return character >= 0 && character < PAD_NUM_ASCII_KEYS && CPad::NewKeyState.kAscii[character] && !CPad::OldKeyState.kAscii[character];
     }
 
+    eReSAMPCursor GetCursorMode() override
+    {
+        return (eReSAMPCursor)GuiGetCursorMode();
+    }
+
+    void GetKeysDown(bool* down) override
+    {
+        ::GetKeysDown(down);
+    }
+
+    void HoldKey(int32_t key, bool down) override
+    {
+        EmulateVirtualKey(key, down);
+    }
+
 private:
     std::string m_clipboard;
 };
 
 static const int32 s_aStates[] = {rw::VERTEXALPHA, rw::SRCBLEND,  rw::DESTBLEND,     rw::ZTESTENABLE,   rw::ZWRITEENABLE,
                                   rw::CULLMODE,    rw::FOGENABLE, rw::TEXTUREFILTER, rw::TEXTUREADDRESS};
+
+// the d3d9 states librw has
+static int32 GetRwState(int32 state)
+{
+    switch (state)
+    {
+        case 7:
+            return rw::ZTESTENABLE;
+        case 14:
+            return rw::ZWRITEENABLE;
+        case 19:
+            return rw::SRCBLEND;
+        case 20:
+            return rw::DESTBLEND;
+        case 22:
+            return rw::CULLMODE;
+        case 27:
+            return rw::VERTEXALPHA;
+        case 28:
+            return rw::FOGENABLE;
+        default:
+            return -1;
+    }
+}
 
 class CPluginRender final : public IRender
 {
@@ -252,12 +291,12 @@ public:
         return GuiCreateRaster(image, false);
     }
 
-    void* LoadTexture(const void* data, uint32_t size) override
+    void* LoadTexture(const void* data, uint32_t size, int32_t* width, int32_t* height) override
     {
         GuiImage image;
         if (!data || !GuiLoadImageFromMemory((const uint8*)data, (int)size, image))
             return NULL;
-        return GuiCreateRaster(image, false);
+        return CreateRaster(image, width, height);
     }
 
     void ReleaseTexture(void* texture) override
@@ -304,14 +343,7 @@ public:
     {
         if (!numVertices || (indices && !numIndices))
             return;
-        float offset = GuiPixelOffset();
-        m_vertices.resize(numVertices);
-        for (uint32 i = 0; i < numVertices; i++)
-        {
-            const ReSAMPVertex& v = vertices[i];
-            GuiSetVertex(m_vertices[i], v.x + offset, v.y + offset, v.u, v.v, v.argb);
-        }
-        rw::SetRenderStatePtr(rw::TEXTURERASTER, texture);
+        SetVertices(texture, vertices, numVertices);
         if (indices)
             rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, m_vertices.data(), (int32)numVertices, (void*)indices, (int32)numIndices);
         else
@@ -365,7 +397,51 @@ public:
         m_abSprites[sprite - 1] = false;
     }
 
+    void* LoadTextureFile(const char* path, int32_t* width, int32_t* height) override
+    {
+        GuiImage image;
+        return GuiLoadImage(path, image) ? CreateRaster(image, width, height) : NULL;
+    }
+
+    void DrawPrimitive(eReSAMPPrimitive type, void* texture, const ReSAMPVertex* vertices, uint32_t numVertices) override
+    {
+        static const rw::PrimitiveType types[] = {rw::PRIMTYPEPOINTLIST, rw::PRIMTYPELINELIST, rw::PRIMTYPEPOLYLINE, rw::PRIMTYPETRILIST, rw::PRIMTYPETRISTRIP, rw::PRIMTYPETRIFAN};
+        if (!numVertices || type < RESAMP_POINTS || type > RESAMP_TRIANGLE_FAN)
+            return;
+        SetVertices(texture, vertices, numVertices);
+        rw::im2d::RenderPrimitive(types[type - RESAMP_POINTS], m_vertices.data(), (int32)numVertices);
+    }
+
+    bool SetState(int32_t state, uint32_t value) override
+    {
+        int32 rwState = GetRwState(state);
+        if (rwState != -1)
+            rw::SetRenderState(rwState, value);
+        return rwState != -1;
+    }
+
 private:
+    static rw::Raster* CreateRaster(const GuiImage& image, int32_t* width, int32_t* height)
+    {
+        if (width)
+            *width = image.width;
+        if (height)
+            *height = image.height;
+        return GuiCreateRaster(image, false);
+    }
+
+    void SetVertices(void* texture, const ReSAMPVertex* vertices, uint32 numVertices)
+    {
+        float offset = GuiPixelOffset();
+        m_vertices.resize(numVertices);
+        for (uint32 i = 0; i < numVertices; i++)
+        {
+            const ReSAMPVertex& v = vertices[i];
+            GuiSetVertex(m_vertices[i], v.x + offset, v.y + offset, v.u, v.v, v.argb);
+        }
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, texture);
+    }
+
     struct SSavedState
     {
         uint32 states[SDL_arraysize(s_aStates)];

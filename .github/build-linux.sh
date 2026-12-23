@@ -43,7 +43,7 @@ cmake -S . -B build/ci -G Ninja \
     "-DCMAKE_EXE_LINKER_FLAGS_$NAME=$LINK" \
     "-DCMAKE_MODULE_LINKER_FLAGS_$NAME=$LINK"
 
-cmake --build build/ci --target gta_sa moonloader
+cmake --build build/ci --target gta_sa cleo sampfuncs moonloader
 
 # setup-lazarus' sourceforge debs don't install on ubuntu, its own lazarus does
 mkdir -p tools/exgui/release/win64
@@ -60,7 +60,7 @@ cd "$OUT"
 case "$CONFIG" in
     Debug | RelWithDebInfo)
         split_symbols gta_sa gta_sa.debug
-        (cd plugins && split_symbols moonloader.so2 moonloader.debug)
+        for p in cleo sampfuncs moonloader; do (cd plugins && split_symbols $p.so2 $p.debug); done
         ;;
 esac
 chmod +x gta_sa

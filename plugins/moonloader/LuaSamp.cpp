@@ -193,7 +193,7 @@ static bool TakeRakEventResult(lua_State* L, int numResults, void* user)
     return numResults < 1 || !lua_isboolean(L, -numResults) || lua_toboolean(L, -numResults);
 }
 
-bool CMoonLoader::NetMessage(const ReSAMPNetMessage& message)
+bool CMoonLoader::NetMessage(ReSAMPNetMessage& message)
 {
     // in eReSAMPNet's order
     static const char* const names[] = {"onSendRpc", "onSendPacket", "onReceiveRpc", "onReceivePacket"};

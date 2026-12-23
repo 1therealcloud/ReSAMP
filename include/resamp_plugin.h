@@ -220,6 +220,9 @@ public:
     virtual ReSAMPScript* CreateScript(const char* name, const void* code, uint32_t size, uint32_t start, bool mission) = 0;
     // one CreateScript made. It's freed after the frame's scripts ran, its own command has to return 1
     virtual void EndScript(ReSAMPScript* script) = 0;
+    // the script from a label there and then, until one of its commands sets done. Its place, its condition and its wait
+    // are put back after. False if it ended, waited, crashed or never came to it, the console's told
+    virtual bool RunCallback(ReSAMPScript* script, int32_t label, const bool* done) = 0;
 
 protected:
     ~IScripts() {}
@@ -268,6 +271,11 @@ public:
     virtual bool AddCommand(const char* name, const char* description, ReSAMPCommandProc proc, void* user) = 0;
     // only those AddCommand added
     virtual bool RemoveCommand(const char* name) = 0;
+    virtual bool HasCommand(const char* name) = 0;
+    virtual void SetCommandDescription(const char* name, const char* description) = 0;
+    // a line as if typed
+    virtual void Execute(const char* text) = 0;
+    virtual bool IsOpen() = 0;
 
 protected:
     ~IConsole() {}
@@ -414,6 +422,11 @@ struct ReSAMPHit
     int32_t piece;
     eReSAMPEntity entityType;
     uint32_t entityAddress; // in the scripts' memory as cleo has it, 0 for a building
+    int32_t light;
+    // the line's own side
+    int32_t lineSurface;
+    int32_t linePiece;
+    int32_t lineLight;
 };
 
 class IWorld
@@ -463,8 +476,10 @@ protected:
 enum eReSAMPCursor : int32_t
 {
     RESAMP_CURSOR_HIDDEN = 0,
+    RESAMP_CURSOR_NONE_LOCKS_KEYS = 1, // no cursor, the keyboard's off
     RESAMP_CURSOR_LOCKS_CONTROLS = 2,
     RESAMP_CURSOR_LOCKS_CAMERA = 3,
+    RESAMP_CURSOR_NONE_LOCKS_CAMERA = 4,
 };
 
 enum eReSAMPModifiers : uint32_t
@@ -487,8 +502,8 @@ public:
     virtual void SetPadField(int32_t field, int32_t value) = 0;
     // the player's controls, call it each frame while they're locked: the game may let them go
     virtual void LockControls(bool lock) = 0;
-    // sa-mp's cursor
-    virtual void SetCursor(eReSAMPCursor mode) = 0;
+    // sa-mp's cursor. Hidden, the controls come back now or a few frames later, when the click's over
+    virtual void SetCursor(eReSAMPCursor mode, bool now = true) = 0;
     virtual bool IsCursorShown() = 0;
     // in the window's pixels
     virtual void GetCursorPos(int32_t* x, int32_t* y) = 0;
@@ -503,6 +518,11 @@ public:
     virtual bool IsKeyDown(int32_t key) = 0;
     // a letter's or digit's key as the game's pads have it, gone down this frame
     virtual bool IsCharPressed(int32_t character) = 0;
+    virtual eReSAMPCursor GetCursorMode() = 0;
+    // IsKeyDown of every key at once, 256 of them
+    virtual void GetKeysDown(bool* down) = 0;
+    // a key that stays down until it's let go
+    virtual void HoldKey(int32_t key, bool down) = 0;
 
 protected:
     ~IInput() {}
@@ -520,6 +540,16 @@ struct ReSAMPVertex
     uint32_t argb;
 };
 
+enum eReSAMPPrimitive : int32_t
+{
+    RESAMP_POINTS = 1,
+    RESAMP_LINES,
+    RESAMP_LINE_STRIP,
+    RESAMP_TRIANGLES,
+    RESAMP_TRIANGLE_STRIP,
+    RESAMP_TRIANGLE_FAN,
+};
+
 class IRender
 {
 public:
@@ -533,7 +563,7 @@ public:
 
     // textures of 0xAARRGGBB pixels or a png, bmp or jpeg file's data, null if it failed
     virtual void* CreateTexture(int32_t width, int32_t height, const uint32_t* pixels) = 0;
-    virtual void* LoadTexture(const void* data, uint32_t size) = 0;
+    virtual void* LoadTexture(const void* data, uint32_t size, int32_t* width = nullptr, int32_t* height = nullptr) = 0;
     virtual void ReleaseTexture(void* texture) = 0;
 
     // 2d drawing goes between the two, from OnPresent. End puts back the state Begin found
@@ -551,6 +581,13 @@ public:
     virtual int32_t LoadSprite(int32_t dictionary, const char* texture) = 0;
     virtual void ReleaseSprite(int32_t sprite) = 0;
 
+    // LoadTexture's from a file, samp.saa's have it first
+    virtual void* LoadTextureFile(const char* path, int32_t* width, int32_t* height) = 0;
+    // between Begin and End, as DrawTriangles
+    virtual void DrawPrimitive(eReSAMPPrimitive type, void* texture, const ReSAMPVertex* vertices, uint32_t numVertices) = 0;
+    // a d3d9 render state by its number until End, false for one the game hasn't
+    virtual bool SetState(int32_t state, uint32_t value) = 0;
+
 protected:
     ~IRender() {}
 };
@@ -567,14 +604,62 @@ struct ReSAMPNetMessage
 {
     eReSAMPNet type;
     int32_t id;
-    uint32_t bitStream; // sampfuncs' handle, while the event lasts
-    // the sent ones'
+    uint32_t bitStream; // its handle, while the event lasts. Another one's may go instead
+    // the sent ones', eReSAMPPriority and eReSAMPReliability
     int32_t priority;
     int32_t reliability;
     int32_t orderingChannel;
     bool shiftTimestamp;
 };
 
+enum eReSAMPPriority : int32_t
+{
+    RESAMP_PRIORITY_SYSTEM,
+    RESAMP_PRIORITY_HIGH,
+    RESAMP_PRIORITY_MEDIUM,
+    RESAMP_PRIORITY_LOW,
+};
+
+enum eReSAMPReliability : int32_t
+{
+    RESAMP_UNRELIABLE = 6,
+    RESAMP_UNRELIABLE_SEQUENCED,
+    RESAMP_RELIABLE,
+    RESAMP_RELIABLE_ORDERED,
+    RESAMP_RELIABLE_SEQUENCED,
+};
+
+enum eReSAMPGameState : int32_t
+{
+    RESAMP_GAME_NONE,
+    RESAMP_GAME_WAIT_CONNECT,
+    RESAMP_GAME_AWAIT_JOIN,
+    RESAMP_GAME_CONNECTED,
+    RESAMP_GAME_RESTARTING,
+    RESAMP_GAME_CONNECTING,
+};
+
+enum eReSAMPSync : int32_t
+{
+    RESAMP_SYNC_ONFOOT,
+    RESAMP_SYNC_INCAR,
+    RESAMP_SYNC_PASSENGER,
+    RESAMP_SYNC_TRAILER,
+    RESAMP_SYNC_AIM,
+    RESAMP_SYNC_UNOCCUPIED,
+    RESAMP_SYNC_STATS,
+    RESAMP_SYNC_WEAPONS,
+};
+
+enum eReSAMPSendRate : int32_t
+{
+    RESAMP_RATE_ONFOOT = 1,
+    RESAMP_RATE_INCAR,
+    RESAMP_RATE_FIRING,
+};
+
+// sa-mp's client. Players, vehicles, objects and pickups go by the server's ids, a bad one gives 0, false, null or -1.
+// Texts last until the next call that returns one
 class ISamp
 {
 public:
@@ -589,8 +674,269 @@ public:
     virtual bool ResetBitStream(uint32_t bitStream) = 0;
     virtual void* GetBitStreamData(uint32_t bitStream) = 0;
 
+    // any plugin's
+    virtual bool HasChatCommand(const char* name) = 0;
+
+    // a new one, 0 before OnScriptsStart. Those left are released after OnScriptsStop
+    virtual uint32_t CreateBitStream() = 0;
+    // false for an event's
+    virtual bool ReleaseBitStream(uint32_t bitStream) = 0;
+    // ResetBitStream only goes back to the start, this one drops what's in it
+    virtual bool ClearBitStream(uint32_t bitStream) = 0;
+    virtual bool ReadBit(uint32_t bitStream, bool* value) = 0;
+    virtual bool WriteBit(uint32_t bitStream, bool value) = 0;
+    // in bits, -1 for a bad one
+    virtual int32_t GetBitStreamSize(uint32_t bitStream) = 0;
+    virtual int32_t GetReadOffset(uint32_t bitStream) = 0;
+    virtual void SetReadOffset(uint32_t bitStream, int32_t offset) = 0;
+    // up to its size: what's after goes
+    virtual void SetWriteOffset(uint32_t bitStream, int32_t offset) = 0;
+    // raknet's compressed strings, size with the terminator
+    virtual bool ReadCompressed(uint32_t bitStream, char* buffer, int32_t size) = 0;
+    virtual bool WriteCompressed(uint32_t bitStream, const char* text, int32_t size) = 0;
+    // what other has left to read goes after bitStream's
+    virtual bool AppendBitStream(uint32_t bitStream, uint32_t other) = 0;
+
+    virtual bool SendRpc(int32_t id, uint32_t bitStream, eReSAMPPriority priority, eReSAMPReliability reliability, int32_t channel, bool shiftTimestamp) = 0;
+    // its first byte is the packet's id
+    virtual bool SendPacket(uint32_t bitStream, eReSAMPPriority priority, eReSAMPReliability reliability, int32_t channel) = 0;
+    // as if the server sent it
+    virtual bool ReceiveRpc(int32_t id, uint32_t bitStream) = 0;
+    virtual bool ReceivePacket(uint32_t bitStream) = 0;
+
+    // sa-mp's there with its local player
+    virtual bool IsAvailable() = 0;
+    virtual eReSAMPGameState GetGameState() = 0;
+    virtual void SetGameState(eReSAMPGameState state) = 0;
+    virtual void Connect(const char* host, int32_t port) = 0;
+    // time is what raknet may take to tell the server. resetGame: the players, vehicles and the rest go too
+    virtual void Disconnect(int32_t time, bool resetGame) = 0;
+    virtual const char* GetServerAddress(int32_t* port) = 0;
+    virtual const char* GetServerName() = 0;
+
+    virtual int32_t GetLocalPlayer() = 0;
+    // the local player's both
+    virtual bool IsPlayerConnected(int32_t player) = 0;
+    virtual bool IsPlayerStreamed(int32_t player) = 0;
+    virtual bool IsPlayerPaused(int32_t player) = 0;
+    virtual bool IsPlayerNpc(int32_t player) = 0;
+    virtual const char* GetPlayerName(int32_t player) = 0;
+    // 0xAARRGGBB
+    virtual uint32_t GetPlayerColor(int32_t player) = 0;
+    // these two ask the server for new ones, as the scoreboard does
+    virtual int32_t GetPlayerScore(int32_t player) = 0;
+    virtual int32_t GetPlayerPing(int32_t player) = 0;
+    // what a streamed one's last sync said
+    virtual float GetPlayerHealth(int32_t player) = 0;
+    virtual float GetPlayerArmour(int32_t player) = 0;
+    virtual int32_t GetPlayerSpecialAction(int32_t player) = 0;
+    // sa-mp's animation id
+    virtual int32_t GetPlayerAnimation(int32_t player) = 0;
+    // where the map's marker has a player, false if it isn't shown
+    virtual bool GetPlayerMarker(int32_t player, float* position) = 0;
+    // a remote player's last sync as it came, null for the types that aren't kept
+    virtual const void* GetPlayerSync(int32_t player, eReSAMPSync type, uint32_t* size) = 0;
+
+    // the server's ids and the script commands' handles: a ped is its player's
+    virtual int32_t GetHandle(eReSAMPEntity type, int32_t id) = 0;
+    virtual int32_t GetId(eReSAMPEntity type, int32_t handle) = 0;
+    virtual int32_t GetPickupHandle(int32_t pickup) = 0;
+    virtual int32_t GetPickupId(int32_t handle) = 0;
+    // "FILE:NAME"
+    virtual const char* GetAnimationName(int32_t animation) = 0;
+    virtual int32_t FindAnimation(const char* file, const char* name) = 0;
+
+    // the local player's
+    virtual bool IsSpawned() = 0;
+    virtual void SetName(const char* name) = 0;
+    virtual void Spawn() = 0;
+    virtual void RequestClass(int32_t classId) = 0;
+    virtual void RequestSpawn() = 0;
+    virtual void SetSpecialAction(int32_t action) = 0;
+    // to the chat, or a command
+    virtual void Say(const char* text) = 0;
+    virtual void SendEnterVehicle(int32_t vehicle, bool passenger) = 0;
+    virtual void SendExitVehicle(int32_t vehicle) = 0;
+    // given to a player or taken from one
+    virtual void SendDamage(int32_t player, float amount, int32_t weapon, int32_t bodyPart, bool taken) = 0;
+    virtual void SendInterior(int32_t interior) = 0;
+    // a sync now, id is the trailer's or the unoccupied vehicle's
+    virtual void SendSync(eReSAMPSync type, int32_t id, int32_t seat) = 0;
+    // in milliseconds
+    virtual void SetSendRate(eReSAMPSendRate type, int32_t time) = 0;
+
 protected:
     ~ISamp() {}
+};
+
+struct ReSAMPChatLine
+{
+    const char* text;
+    const char* prefix;
+    uint32_t argb;
+    uint32_t prefixArgb;
+};
+
+struct ReSAMPLabel
+{
+    const char* text;
+    uint32_t argb;
+    float position[3];
+    float distance;
+    bool throughWalls;
+    // what it hangs on, 0xFFFF for none
+    uint16_t player;
+    uint16_t vehicle;
+};
+
+struct ReSAMPTextDraw
+{
+    const char* text; // the game's tags in it are the server's
+    float x, y;
+    uint32_t style; // 0 to 3 a font, 4 a sprite, 5 a model
+    float letterWidth, letterHeight;
+    uint32_t argb;
+    float lineWidth, lineHeight; // the box's
+    uint32_t boxArgb;
+    uint32_t backgroundArgb;
+    uint8_t align; // 1 left, 2 centre, 3 right
+    uint8_t box;
+    uint8_t proportional;
+    uint8_t shadow;
+    uint8_t outline;
+    uint8_t selectable;
+    // style 5's
+    int16_t model;
+    float rotation[3];
+    float zoom;
+    int16_t vehicleColor1, vehicleColor2;
+};
+
+// what sa-mp draws over the game. Texts are ISamp's
+class ISampScreen
+{
+public:
+    virtual bool IsChatInputOpen() = 0;
+    virtual void OpenChatInput(bool open) = 0;
+    // null while there's no chat
+    virtual const char* GetChatInput() = 0;
+    virtual void SetChatInput(const char* text) = 0;
+    // a line as if typed: a /command or chat
+    virtual void ProcessChatInput(const char* text) = 0;
+    // 0xRRGGBB
+    virtual void AddChatMessage(const char* text, uint32_t rgb) = 0;
+    // 0 the oldest to 99
+    virtual bool GetChatLine(int32_t line, ReSAMPChatLine* data) = 0;
+    virtual bool SetChatLine(int32_t line, const ReSAMPChatLine* data) = 0;
+    // 0 off, 1 without shadows, 2 all
+    virtual int32_t GetChatMode() = 0;
+    virtual void SetChatMode(int32_t mode) = 0;
+    virtual bool IsScoreboardOpen() = 0;
+    virtual void OpenScoreboard(bool open) = 0;
+
+    // sa-mp's dialog, false and -1 before it's made. A client side one's answer goes to OnDialogResponse
+    virtual bool HasDialog() = 0;
+    virtual void ShowDialog(int32_t id, int32_t style, const char* title, const char* text, const char* button1, const char* button2) = 0;
+    virtual void CloseDialog(int32_t button) = 0;
+    virtual bool IsDialogOpen() = 0;
+    virtual int32_t GetDialogId() = 0;
+    virtual int32_t GetDialogStyle() = 0;
+    virtual const char* GetDialogTitle() = 0;
+    virtual const char* GetDialogText() = 0;
+    // null and false if it has no input
+    virtual const char* GetDialogInput() = 0;
+    virtual bool SetDialogInput(const char* text) = 0;
+    // -1, null and false if it has no list
+    virtual int32_t GetNumDialogItems() = 0;
+    virtual const char* GetDialogItem(int32_t item) = 0;
+    virtual int32_t GetDialogSelection() = 0;
+    virtual bool SelectDialogItem(int32_t item) = 0;
+    virtual bool IsDialogClientSide() = 0;
+    virtual void SetDialogClientSide(bool clientSide) = 0;
+
+    // 3d texts, 0 to 2047. SetLabel makes one too: with -1 on a free place from the end, away from the server's
+    virtual bool GetLabel(int32_t id, ReSAMPLabel* label) = 0;
+    virtual int32_t SetLabel(int32_t id, const ReSAMPLabel* label) = 0;
+    virtual bool RemoveLabel(int32_t id) = 0;
+
+    // textdraws, 0 to 2303, those from 2048 on are the player's own. SetTextDraw makes one too
+    virtual bool GetTextDraw(int32_t id, ReSAMPTextDraw* textDraw) = 0;
+    virtual bool SetTextDraw(int32_t id, const ReSAMPTextDraw* textDraw) = 0;
+    virtual bool RemoveTextDraw(int32_t id) = 0;
+
+protected:
+    ~ISampScreen() {}
+};
+
+enum eReSAMPWindowFlag : int32_t
+{
+    RESAMP_WINDOW_VISIBLE,
+    RESAMP_WINDOW_CAPTION,
+    RESAMP_WINDOW_MINIMIZED,
+};
+
+enum eReSAMPControl : int32_t
+{
+    RESAMP_CONTROL_NONE,
+    RESAMP_CONTROL_BUTTON,
+    RESAMP_CONTROL_CHECKBOX,
+    RESAMP_CONTROL_EDITBOX,
+    RESAMP_CONTROL_STATIC,
+    RESAMP_CONTROL_SLIDER,
+    RESAMP_CONTROL_LISTBOX,
+};
+
+// event is dxut's number, control the id
+typedef void(RESAMP_CALL* ReSAMPWindowProc)(void* user, int32_t event, int32_t control);
+
+// windows and fonts as sa-mp's own have them. The game draws the windows and gives them the mouse and the keys. Texts
+// are utf-8
+class IGui
+{
+public:
+    // an installed font or one of the game's folder, null if it failed. Weight 400 is normal, 700 bold
+    virtual void* LoadFont(const char* face, int32_t height, int32_t weight) = 0;
+    virtual void ReleaseFont(void* font) = 0;
+    // without its {RRGGBB} tags
+    virtual void MeasureString(void* font, const char* text, int32_t* width, int32_t* height) = 0;
+    // from OnGuiDraw or OnPresent. With tags they colour it, without they're left out
+    virtual void DrawString(void* font, const char* text, int32_t x, int32_t y, uint32_t argb, bool tags) = 0;
+
+    virtual void* NewWindow(const char* caption, ReSAMPWindowProc proc, void* user) = 0;
+    virtual void ReleaseWindow(void* window) = 0;
+    virtual void SetWindowRect(void* window, int32_t x, int32_t y, int32_t width, int32_t height) = 0;
+    virtual void GetWindowRect(void* window, int32_t* x, int32_t* y, int32_t* width, int32_t* height) = 0;
+    virtual void SetWindowFlag(void* window, eReSAMPWindowFlag flag, bool value) = 0;
+    virtual bool GetWindowFlag(void* window, eReSAMPWindowFlag flag) = 0;
+    virtual void SetWindowColor(void* window, uint32_t argb) = 0;
+
+    // the controls by their ids, a bad one does nothing
+    virtual void AddControl(void* window, eReSAMPControl type, int32_t id, const char* text, int32_t x, int32_t y, int32_t width, int32_t height) = 0;
+    virtual void RemoveControl(void* window, int32_t id) = 0;
+    virtual eReSAMPControl GetControlType(void* window, int32_t id) = 0;
+    virtual void SetControlRect(void* window, int32_t id, int32_t x, int32_t y, int32_t width, int32_t height) = 0;
+    virtual bool GetControlRect(void* window, int32_t id, int32_t* x, int32_t* y, int32_t* width, int32_t* height) = 0;
+    virtual void ShowControl(void* window, int32_t id, bool show) = 0;
+    virtual bool IsControlShown(void* window, int32_t id) = 0;
+    virtual void FocusControl(void* window, int32_t id) = 0;
+    // until the next call
+    virtual const char* GetControlText(void* window, int32_t id) = 0;
+    virtual void SetControlText(void* window, int32_t id, const char* text) = 0;
+    // a check box's 0 or 1, a slider's place, a list's selected item
+    virtual int32_t GetControlValue(void* window, int32_t id) = 0;
+    virtual void SetControlValue(void* window, int32_t id, int32_t value) = 0;
+    // a slider's, from 0
+    virtual void SetControlMax(void* window, int32_t id, int32_t value) = 0;
+    // a check box's
+    virtual void SetControlColor(void* window, int32_t id, uint32_t argb) = 0;
+    virtual int32_t GetNumItems(void* window, int32_t id) = 0;
+    virtual void InsertItem(void* window, int32_t id, int32_t index, const char* text, uintptr_t data) = 0;
+    virtual void RemoveItem(void* window, int32_t id, int32_t index) = 0;
+    // null past the last one
+    virtual const char* GetItem(void* window, int32_t id, int32_t index, uintptr_t* data) = 0;
+
+protected:
+    ~IGui() {}
 };
 
 class IReSAMP
@@ -617,6 +963,8 @@ public:
     virtual IInput* GetInput() = 0;
     virtual IRender* GetRender() = 0;
     virtual ISamp* GetSamp() = 0;
+    virtual ISampScreen* GetSampScreen() = 0;
+    virtual IGui* GetGui() = 0;
 
 protected:
     ~IReSAMP() {}
@@ -642,8 +990,8 @@ public:
         (void)lparam;
         return false;
     }
-    // an rpc or a packet, its bit stream may be read and changed. False drops it
-    virtual bool OnNetMessage(const ReSAMPNetMessage& message)
+    // an rpc or a packet, what's in it may be changed, its bit stream too. False drops it. Those sent from here don't come
+    virtual bool OnNetMessage(ReSAMPNetMessage& message)
     {
         (void)message;
         return true;
@@ -660,6 +1008,16 @@ public:
     virtual void OnScriptEnded(ReSAMPScript* script)
     {
         (void)script;
+    }
+    // sa-mp's screen is drawn, its cursor and the plugins' windows aren't yet. Not while the menu's open
+    virtual void OnGuiDraw() {}
+    // ShowDialog's was answered: button 1 or 0, the list's item and the input
+    virtual void OnDialogResponse(int32_t id, int32_t button, int32_t item, const char* input)
+    {
+        (void)id;
+        (void)button;
+        (void)item;
+        (void)input;
     }
 
 protected:

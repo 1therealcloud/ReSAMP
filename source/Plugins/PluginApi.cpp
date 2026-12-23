@@ -9,9 +9,7 @@
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Text.h"
 #include "../GUI/console.h"
-#include "../Network/rakhook.h"
 #include "../Scripts/CustomScript.h"
-#include "../Scripts/Plugins/Cleo.h"
 #include "../Scripts/ScriptMemory.h"
 #include "../Scripts/commands.h"
 #include "../Scripts/script.h"
@@ -29,12 +27,12 @@
 // the last two are the timers, which run on
 #define PLUGIN_THREAD_LOCALS SCRIPT_TIMERA
 #define PLUGIN_MESSAGE_LENGTH 256
-
-static_assert(RAKHOOK_OUTGOING_RPC == RESAMP_NET_SEND_RPC && RAKHOOK_OUTGOING_PACKET == RESAMP_NET_SEND_PACKET && RAKHOOK_INCOMING_RPC == RESAMP_NET_RECEIVE_RPC &&
-              RAKHOOK_INCOMING_PACKET == RESAMP_NET_RECEIVE_PACKET);
+#define MAX_CALLBACK_DEPTH 8
+// a callback that isn't done by then is cut off
+#define MAX_CALLBACK_COMMANDS 1000000
 
 // a plugin sees the start of the game's script
-#define ASSERT_SCRIPT_FIELD(field, original) \
+#define ASSERT_SCRIPT_FIELD(field, original)                                                                                                                                       \
     static_assert(offsetof(ReSAMPScript, field) == offsetof(CRunningScript, original) && sizeof(ReSAMPScript::field) == sizeof(CRunningScript::original))
 ASSERT_SCRIPT_FIELD(next, pNext);
 ASSERT_SCRIPT_FIELD(previous, pPrevious);
@@ -263,6 +261,32 @@ private:
     size_t m_depth = 0;
 };
 
+struct SCallback
+{
+    CRunningScript* pScript;
+    const bool* pDone;
+};
+
+static void RunCallbackCommands(void* data)
+{
+    const SCallback& callback = *(SCallback*)data;
+    for (int32 i = 0; !*callback.pDone; i++)
+    {
+        if (i == MAX_CALLBACK_COMMANDS)
+        {
+            CLog::Print("! script %.8s: a callback didn't return, cut off", callback.pScript->ScriptName);
+            return;
+        }
+        // a wait, or the script's end
+        if (callback.pScript->ProcessOneCommand())
+        {
+            if (!*callback.pDone && callback.pScript->bActive)
+                CLog::Print("! script %.8s: waited in a callback, cut off", callback.pScript->ScriptName);
+            return;
+        }
+    }
+}
+
 class CPluginScripts final : public IScripts
 {
 public:
@@ -363,6 +387,44 @@ public:
         if (CCustomScript* pCustom = CCustomScripts::AsCustom(ToGame(script)))
             CCustomScripts::Terminate(pCustom);
     }
+
+    bool RunCallback(ReSAMPScript* script, int32_t label, const bool* done) override
+    {
+        CRunningScript* pScript = ToGame(script);
+        if (!pScript->bActive || m_callbackDepth >= MAX_CALLBACK_DEPTH)
+            return false;
+        uint8* pPC = pScript->PCPointer;
+        uint8* aStack[MAX_STACK_DEPTH];
+        memcpy(aStack, pScript->PCStack, sizeof(aStack));
+        uint16 stackDepth = pScript->StackDepth;
+        bool bCondition = pScript->CmpFlag;
+        uint16 andOr = pScript->AndOrState;
+        bool bNegated = pScript->NotForLatestExpression;
+        uint32 wakeTime = pScript->ActivateTime;
+        int16 command = CRunningScript::LastCommand;
+
+        m_callbackDepth++;
+        SCallback callback = {pScript, done};
+        pScript->UpdatePC(label);
+        pScript->AndOrState = 0;
+        pScript->NotForLatestExpression = false;
+        if (!RunGuarded(RunCallbackCommands, &callback))
+            CLog::Print("! script %.8s: a callback crashed in opcode %04X", pScript->ScriptName, CRunningScript::LastCommand);
+        m_callbackDepth--;
+
+        pScript->PCPointer = pPC;
+        memcpy(pScript->PCStack, aStack, sizeof(aStack));
+        pScript->StackDepth = stackDepth;
+        pScript->CmpFlag = bCondition;
+        pScript->AndOrState = andOr;
+        pScript->NotForLatestExpression = bNegated;
+        pScript->ActivateTime = wakeTime;
+        CRunningScript::LastCommand = command;
+        return *done;
+    }
+
+private:
+    int32 m_callbackDepth = 0;
 };
 
 class CPluginScriptMemory final : public IScriptMemory
@@ -468,6 +530,26 @@ public:
     bool RemoveCommand(const char* name) override
     {
         return name && s_commands.erase(name) && CConsole::RemoveCommand(name);
+    }
+
+    bool HasCommand(const char* name) override
+    {
+        return CConsole::HasCommand(name);
+    }
+
+    void SetCommandDescription(const char* name, const char* description) override
+    {
+        CConsole::SetCommandDescription(name, description);
+    }
+
+    void Execute(const char* text) override
+    {
+        CConsole::Execute(text);
+    }
+
+    bool IsOpen() override
+    {
+        return CConsole::IsOpen();
     }
 };
 
@@ -662,53 +744,6 @@ public:
     }
 };
 
-class CPluginSamp final : public ISamp
-{
-public:
-    bool AddChatCommand(const char* name, void* owner, ReSAMPCommandProc proc) override
-    {
-        return SampFuncsAddChatCommand(name, owner, proc);
-    }
-
-    bool RemoveChatCommand(const char* name, void* owner) override
-    {
-        return SampFuncsRemoveChatCommand(name, owner);
-    }
-
-    void RemoveChatCommands(void* owner) override
-    {
-        SampFuncsRemoveChatCommands(owner);
-    }
-
-    bool ReadBitStream(uint32_t bitStream, void* data, uint32_t size) override
-    {
-        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
-        return pBitStream && pBitStream->Read((char*)data, (int)size);
-    }
-
-    bool WriteBitStream(uint32_t bitStream, const void* data, uint32_t size) override
-    {
-        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
-        if (pBitStream)
-            pBitStream->Write((const char*)data, (int)size);
-        return pBitStream != NULL;
-    }
-
-    bool ResetBitStream(uint32_t bitStream) override
-    {
-        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
-        if (pBitStream)
-            pBitStream->ResetReadPointer();
-        return pBitStream != NULL;
-    }
-
-    void* GetBitStreamData(uint32_t bitStream) override
-    {
-        RakNet::BitStream* pBitStream = SampFuncsGetBitStream(bitStream);
-        return pBitStream ? pBitStream->GetData() : NULL;
-    }
-};
-
 class CPluginReSAMP final : public IReSAMP
 {
 public:
@@ -791,7 +826,17 @@ public:
 
     ISamp* GetSamp() override
     {
-        return &m_samp;
+        return PluginApiGetSamp();
+    }
+
+    ISampScreen* GetSampScreen() override
+    {
+        return PluginApiGetSampScreen();
+    }
+
+    IGui* GetGui() override
+    {
+        return PluginApiGetGui();
     }
 
 private:
@@ -802,7 +847,6 @@ private:
     CPluginFiles m_files;
     CPluginText m_text;
     CPluginAudio m_audio;
-    CPluginSamp m_samp;
 };
 
 IReSAMP* GetPluginApi()
@@ -843,27 +887,6 @@ void PluginApiSubmitDraws()
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame++] = rectangle;
     s_introTexts.clear();
     s_introRectangles.clear();
-}
-
-static PluginNetProc s_pNetProc;
-
-static bool OnRakHook(int type, tRakHookData* pData, uint32 handle)
-{
-    ReSAMPNetMessage message = {};
-    message.type = (eReSAMPNet)type;
-    message.id = pData->id;
-    message.bitStream = handle;
-    message.priority = pData->priority;
-    message.reliability = pData->reliability;
-    message.orderingChannel = pData->orderingChannel;
-    message.shiftTimestamp = pData->bShiftTimestamp;
-    return s_pNetProc(message);
-}
-
-void PluginApiSetNetHandler(PluginNetProc proc)
-{
-    s_pNetProc = proc;
-    SampFuncsSetPluginRakHook(proc ? OnRakHook : NULL);
 }
 
 void PluginApiInitialise()

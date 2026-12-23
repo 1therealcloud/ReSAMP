@@ -20,9 +20,15 @@ What the plugin implements. Only `GetName` and `OnLoad` are required.
 | `OnLoad` | once, before the game is loaded. Keep the `IReSAMP*`. False refuses to work |
 | `OnNewGame` | a game is about to load, the first one too |
 | `OnFrame` | each frame, in the menu too: the pads are read, the world isn't processed yet |
+| `OnGuiDraw` | SA-MP's screen is drawn, its cursor and the plugins' windows aren't yet. Not while the menu is open |
 | `OnPresent` | the frame is drawn but not shown yet, the place to draw |
 | `OnMessage` | a window message in Windows' numbers, on Linux too. True keeps it from the game |
-| `OnNetMessage` | an RPC or a packet, sent or received. False drops it |
+| `OnNetMessage` | an RPC or a packet, sent or received, and may be changed. False drops it |
+| `OnDialogResponse` | a dialog of `ISampScreen::ShowDialog` was answered |
+| `OnScriptsStart` | a new game's scripts and their memory are ready |
+| `OnScriptsProcessed` | the frame's scripts ran |
+| `OnScriptEnded` | a script ended, its struct is still there |
+| `OnScriptsStop` | the scripts ended and their memory goes: before a new game, and after `OnShutdown` |
 | `OnShutdown` | the game quits |
 
 ## IReSAMP
@@ -32,20 +38,22 @@ The game, given to `OnLoad`. Besides the interfaces below it has `GetApiVersion`
 | Getter | Interface | What it's for |
 |---|---|---|
 | `GetConsole` | `IConsole` | printing, console commands |
-| `GetScripts` | `IScripts` | script commands (opcodes), global variables |
+| `GetScripts` | `IScripts` | script commands (opcodes), scripts, global variables |
 | `GetScriptMemory` | `IScriptMemory` | the 32-bit memory scripts see |
 | `GetFiles` | `IFiles` | the game's paths, folders |
-| `GetText` | `IText` | charsets, the game's texts (GXT) |
+| `GetText` | `IText` | charsets, the game's texts (GXT) and messages |
 | `GetEntities` | `IEntities` | peds, vehicles, objects |
 | `GetWorld` | `IWorld` | line of sight, the ground, the waypoint, blips |
 | `GetAudio` | `IAudio` | audio streams, 3D ones too |
 | `GetInput` | `IInput` | keys, the pad, the cursor, the clipboard |
 | `GetRender` | `IRender` | the screen, textures, 2D drawing |
-| `GetSamp` | `ISamp` | chat commands, bit streams |
+| `GetSamp` | `ISamp` | chat commands, players, the server, RPCs, packets and bit streams |
+| `GetSampScreen` | `ISampScreen` | the chat, the scoreboard, dialogs, 3D texts, textdraws |
+| `GetGui` | `IGui` | windows with controls, fonts |
 
 ## Script commands
 
-Most of what the game can do is reached through its script commands, CLEO's and SAMPFUNCS' included. `IScripts::CreateThread` makes a script of the plugin's own; it returns null before the first `OnFrame`. `Call` runs one command and tells `RESAMP_CALL_TRUE`, `RESAMP_CALL_FALSE` or `RESAMP_CALL_FAILED`.
+Most of what the game can do is reached through its script commands, CLEO's and SAMPFUNCS' included while their plugins are there. `IScripts::CreateThread` makes a script of the plugin's own; it returns null before the first `OnFrame`. `Call` runs one command and tells `RESAMP_CALL_TRUE`, `RESAMP_CALL_FALSE` or `RESAMP_CALL_FAILED`.
 
 ```cpp
 float x, y, z;
@@ -66,7 +74,30 @@ thread->Call(0x00A0, args, 4); // get_char_coordinates
 
 The commands that don't work are in [unsupported-opcodes.md](unsupported-opcodes.md).
 
-`IScriptMemory` is for the commands that take or return an address: `Allocate` gives one, `GetPointer` the memory behind it. A new game empties it.
+`IScriptMemory` is for the commands that take or return an address: `Allocate` gives one, `GetPointer` the memory behind it. `Map` gives an address to memory of the plugin's own. A new game empties it.
+
+### Commands of your own
+
+`IScripts::RegisterCommand` takes an opcode from 0A8C to 7FFF; if two plugins take the same one, the last has it. The handler gets the script that runs it, has to read all of the command's arguments and store all of its results:
+
+```cpp
+static IScripts* s_scripts;
+
+// 2000=2,%2d% = twice %1d%
+static int8_t RESAMP_CALL CmdTwice(ReSAMPScript* script)
+{
+    s_scripts->CollectParams(script, 1);
+    s_scripts->GetParams()[0] *= 2;
+    s_scripts->StoreParams(script, 1);
+    return 0; // 1 waits for the next frame
+}
+
+// in OnLoad
+s_scripts = resamp->GetScripts();
+s_scripts->RegisterCommand(0x2000, CmdTwice, false);
+```
+
+`CreateScript` starts a script from its compiled code, `RunCallback` runs a script from a label there and then. [plugins/cleo](../plugins/cleo) is built on these.
 
 ## Commands
 
@@ -89,11 +120,11 @@ for (int32_t i = 0; i < entities->GetNumSlots(RESAMP_ENTITY_VEHICLE); i++)
 
 ## Drawing
 
-From `OnPresent`, between `Begin` and `End`: `DrawTriangles` takes vertices in the window's pixels with 0xAARRGGBB colours, with a texture or without one. `CreateTexture` makes a texture from pixels and `LoadTexture` from a PNG, BMP or JPEG file's data; `ReleaseTexture` gives it back. `WorldToScreen` tells where a point of the world is on the screen.
+From `OnPresent`, between `Begin` and `End`: `DrawTriangles` takes vertices in the window's pixels with 0xAARRGGBB colours, with a texture or without one, and `DrawPrimitive` the other kinds of primitives. `IGui::DrawString` writes with a font `LoadFont` made. `CreateTexture` makes a texture from pixels and `LoadTexture` from a PNG, BMP or JPEG file's data; `ReleaseTexture` gives it back. `WorldToScreen` tells where a point of the world is on the screen.
 
 ## Network
 
-`OnNetMessage` gets the message's type (`RESAMP_NET_SEND_RPC`, `RESAMP_NET_SEND_PACKET`, `RESAMP_NET_RECEIVE_RPC`, `RESAMP_NET_RECEIVE_PACKET`), its id and the handle of its bit stream, good only while the event lasts. `ISamp` reads and writes the bit stream by bytes, SAMPFUNCS' commands take the same handle for the rest. Call `ResetBitStream` first to read from the start: another plugin may have read it.
+`OnNetMessage` gets the message's type (`RESAMP_NET_SEND_RPC`, `RESAMP_NET_SEND_PACKET`, `RESAMP_NET_RECEIVE_RPC`, `RESAMP_NET_RECEIVE_PACKET`), its id and the handle of its bit stream, good only while the event lasts. `ISamp` reads and writes the bit stream; `CreateBitStream`, `SendRpc` and `SendPacket` are for messages of the plugin's own, `ReceiveRpc` and `ReceivePacket` act as if the server sent one. A message sent from `OnNetMessage` doesn't come to it again. Call `ResetBitStream` first to read from the start: another plugin may have read it.
 
 ## Versions
 

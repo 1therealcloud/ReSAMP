@@ -1,7 +1,6 @@
 // cleo's IntOperations plugin
 #include "Cleo.h"
 
-
 // x86's shifts take the count's low five bits, which the plugin's compiled shifts did
 #define SHIFT_MASK 31
 

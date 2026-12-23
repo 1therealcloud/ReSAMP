@@ -15,7 +15,7 @@ Goals: cross-platform, fixes and improvements, a base for modding and scripts.
 ## Status
 
 The multiplayer is complete (0.3.7-R5).\
-CLEO 4.4.4 and SAMPFUNCS 5.7.1 are built in, MoonLoader 0.26.5 comes as a plugin (`plugins/moonloader.dll2`, `.so2` on Linux, none on macOS yet):\
+CLEO 4.4.4, SAMPFUNCS 5.7.1 and MoonLoader 0.26.5 come as plugins in `plugins` (`.dll2`, `.so2` on Linux and macOS, no MoonLoader on macOS yet):\
 their scripts run as they are, with the opcodes and functions that touch the original's 32-bit memory or the cut single player left out, see
 [unsupported opcodes](docs/unsupported-opcodes.md).
 
@@ -34,7 +34,7 @@ their scripts run as they are, with the opcodes and functions that touch the ori
 - F7 hides the chat, then the HUD too.
 - Sky fix (skygrad).
 - Mod Loader built in, reading the `modloader` folder.
-- CLEO 4.4.4 and SAMPFUNCS 5.7.1 built in, MoonLoader 0.26.5 as a plugin, without the [unsupported opcodes](docs/unsupported-opcodes.md).
+- CLEO 4.4.4, SAMPFUNCS 5.7.1 and MoonLoader 0.26.5 as plugins, without the [unsupported opcodes](docs/unsupported-opcodes.md).
 - A C++ plugin API for libraries in the game's folder or its `plugins`, see [plugins](docs/plugins.md) and [the API](docs/api.md).
 - A SAMPFUNCS-like console and a debug overlay.
 

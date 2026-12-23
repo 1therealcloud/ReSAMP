@@ -3,7 +3,6 @@
 #include "../Audio/ScriptAudioStream.h"
 #include "../FrontEnd/Text.h"
 #include "../Plugins/PluginManager.h"
-#include "Plugins/Cleo.h"
 #include "ScriptMemory.h"
 
 #include <algorithm>
@@ -24,7 +23,6 @@ static bool s_bInitialised;
 void CCustomScripts::Init()
 {
     ScriptMemoryInit();
-    SampFuncsInit();
     s_bInitialised = true;
     CPluginManager::ScriptsStart();
 }
@@ -41,7 +39,6 @@ void CCustomScripts::Shutdown()
         delete pScript;
     s_Ended.clear();
     CPluginManager::ScriptsStop();
-    SampFuncsShutdown();
     TheText.ClearCustom();
     ScriptAudioStreamsReleaseAll();
     ScriptMemoryShutdown();
@@ -54,7 +51,6 @@ void CCustomScripts::Process()
         delete pScript;
     s_Ended.clear();
     CPluginManager::ScriptsProcessed();
-    SampFuncsProcess();
 }
 
 CCustomScript* CCustomScripts::StartCode(const uint8* pCode, size_t size, size_t start, const char* pName, bool bMission)
@@ -108,7 +104,6 @@ void CCustomScripts::Terminate(CCustomScript* pScript)
 void CCustomScripts::ScriptEnded(CRunningScript* pScript)
 {
     CPluginManager::ScriptEnded(pScript);
-    SampFuncsScriptEnded(pScript);
     ScriptMemoryRemoveScript(pScript);
 }
 

@@ -46,7 +46,7 @@ public:
     // the frame's end after sa-mp's drawing, where d3d9's Present was hooked: onD3DPresent
     static void Present();
     // onSendRpc and the rest, false drops the message
-    static bool NetMessage(const ReSAMPNetMessage& message);
+    static bool NetMessage(ReSAMPNetMessage& message);
 
     static void Log(eMoonLogType type, CLuaScript* pScript, const char* format, ...);
 

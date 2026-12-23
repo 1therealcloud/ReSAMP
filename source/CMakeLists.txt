@@ -189,7 +189,9 @@ add_executable(gta_sa WIN32
 	ModLoader/ModLoaderIni.cpp
 	ModLoader/ModLoaderMenu.cpp
 	Plugins/PluginApi.cpp
+	Plugins/PluginGui.cpp
 	Plugins/PluginManager.cpp
+	Plugins/PluginSamp.cpp
 	Plugins/PluginScreen.cpp
 	Plugins/PluginWorld.cpp
 	Interiors/FurnitureManager.cpp
@@ -349,8 +351,6 @@ add_executable(gta_sa WIN32
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp
 	Scripts/ScriptMemory.cpp
-	Scripts/Plugins/CleoArgs.cpp
-	Scripts/Plugins/SAMPFUNCS.cpp
 	Audio/ScriptAudioStream.cpp
 	GUI/chatbubble.cpp
 	GUI/chatwindow.cpp
