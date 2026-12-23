@@ -24,7 +24,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/TimeModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Network/netgame.h"
+#include "../../Network/NetGame.h"
 #include "../../Peds/Clothes/ClothesBuilder.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PlayerPed.h"

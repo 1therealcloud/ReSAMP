@@ -1,15 +1,15 @@
-#include "labelpool.h"
+#include "LabelPool.h"
 
-#include "../Core/Charset.h"
-#include "../GUI/Windows/chatwindow.h"
-#include "../GUI/gui.h"
-#include "../Peds/PlayerPed.h"
-#include "../Vehicles/Vehicle.h"
-#include "../World/Camera/Camera.h"
-#include "localplayer.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "vehiclepool.h"
+#include "../../Core/Charset.h"
+#include "../../GUI/Windows/chatwindow.h"
+#include "../../GUI/gui.h"
+#include "../../Peds/PlayerPed.h"
+#include "../../Vehicles/Vehicle.h"
+#include "../../World/Camera/Camera.h"
+#include "../LocalPlayer.h"
+#include "../RemotePlayer.h"
+#include "PlayerPool.h"
+#include "VehiclePool.h"
 
 CLabelPool::~CLabelPool()
 {

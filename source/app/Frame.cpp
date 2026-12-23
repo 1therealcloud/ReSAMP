@@ -14,7 +14,7 @@
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/gui.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Network/netgame.h" // sa-mp
+#include "../Network/NetGame.h" // sa-mp
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Plugins/PluginManager.h"

@@ -13,7 +13,7 @@
 #include "../GUI/DXUT/guibase.h"
 #include "../GUI/wintypes.h"
 #include "../ModLoader/ModLoaderMenu.h"
-#include "../Network/gangzonepool.h"
+#include "../Network/Pools/GangZonePool.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Renderer/Draw.h"

@@ -1,5 +1,5 @@
 add_executable(gta_sa WIN32
-	Network/checkpoints.cpp
+	Network/Checkpoints.cpp
 	Core/Archive/ArchiveFiles.cpp
 	Core/Archive/ArchiveFS.cpp
 	Core/Archive/CryptoContext.cpp
@@ -7,14 +7,14 @@ add_executable(gta_sa WIN32
 	Core/Archive/KeyPair.cpp
 	Core/Archive/Signer.cpp
 	Core/Archive/TinyEncrypt.cpp
-	Network/actorpool.cpp
-	Network/gangzonepool.cpp
-	Network/labelpool.cpp
-	Network/localplayer.cpp
-	Network/menupool.cpp
-	Network/netgame.cpp
-	Network/offline.cpp
-	Network/netrpc.cpp
+	Network/Pools/ActorPool.cpp
+	Network/Pools/GangZonePool.cpp
+	Network/Pools/LabelPool.cpp
+	Network/LocalPlayer.cpp
+	Network/Pools/MenuPool.cpp
+	Network/NetGame.cpp
+	Network/Offline.cpp
+	Network/NetRPC.cpp
 	Animation/PedAnims.cpp
 	Peds/PedSpecialActions.cpp
 	Core/Maths/GameQuaternion.cpp
@@ -24,15 +24,15 @@ add_executable(gta_sa WIN32
 	Audio/Hardware/AEAudioMixer.cpp
 	Audio/Hardware/AEUserTrackDecoder.cpp
 	Audio/AudioStream.cpp
-	Network/objectpool.cpp
-	Network/pickuppool.cpp
-	Network/playerpool.cpp
-	Network/remoteplayer.cpp
-	Network/rakhook.cpp
-	Network/rpcids.cpp
-	Network/scriptrpc.cpp
-	Network/textdrawpool.cpp
-	Network/vehiclepool.cpp
+	Network/Pools/ObjectPool.cpp
+	Network/Pools/PickupPool.cpp
+	Network/Pools/PlayerPool.cpp
+	Network/RemotePlayer.cpp
+	Network/RakHook.cpp
+	Network/RPCIDs.cpp
+	Network/ScriptRPC.cpp
+	Network/Pools/TextDrawPool.cpp
+	Network/Pools/VehiclePool.cpp
 	Animation/AnimBlendAssocGroup.cpp
 	Animation/AnimBlendAssociation.cpp
 	Animation/AnimBlendClumpData.cpp

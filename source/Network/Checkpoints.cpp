@@ -1,4 +1,4 @@
-#include "checkpoints.h"
+#include "Checkpoints.h"
 
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/World/Effects/specialfx.h"

@@ -9,9 +9,9 @@
 #include "../GUI/Windows/dialog.h"
 #include "../GUI/Windows/scoreboard.h"
 #include "../GUI/gui.h"
-#include "../Network/labelpool.h"
-#include "../Network/netgame.h"
-#include "../Network/textdrawpool.h"
+#include "../Network/NetGame.h"
+#include "../Network/Pools/LabelPool.h"
+#include "../Network/Pools/TextDrawPool.h"
 #include "PluginApi.h"
 #include "PluginManager.h"
 

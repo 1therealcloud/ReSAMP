@@ -24,7 +24,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/vehiclepool.h"
+#include "../Network/Pools/VehiclePool.h"
 #include "../Peds/IK/PedIK.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"

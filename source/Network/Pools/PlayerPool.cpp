@@ -1,10 +1,10 @@
-#include "playerpool.h"
+#include "PlayerPool.h"
 
-#include "../Peds/PlayerPed.h"
-#include "../Peds/PlayerSlots.h"
-#include "localplayer.h"
-#include "netgame.h"
-#include "remoteplayer.h"
+#include "../../Peds/PlayerPed.h"
+#include "../../Peds/PlayerSlots.h"
+#include "../LocalPlayer.h"
+#include "../NetGame.h"
+#include "../RemotePlayer.h"
 
 #include <tracy/Tracy.hpp>
 

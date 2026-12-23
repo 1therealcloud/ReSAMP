@@ -1,4 +1,4 @@
-#include "localplayer.h"
+#include "LocalPlayer.h"
 
 #include "../Animation/PedAnims.h"
 #include "../Audio/AudioEngine.h"
@@ -42,12 +42,12 @@
 #include "../app/Game.h"
 #include "../app/Input/Pad.h"
 #include "../app/Input/keyboard.h"
-#include "actorpool.h"
-#include "netgame.h"
-#include "objectpool.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "vehiclepool.h"
+#include "NetGame.h"
+#include "Pools/ActorPool.h"
+#include "Pools/ObjectPool.h"
+#include "Pools/PlayerPool.h"
+#include "Pools/VehiclePool.h"
+#include "RemotePlayer.h"
 
 #include <math.h>
 #include <string.h>

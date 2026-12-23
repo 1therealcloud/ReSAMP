@@ -1,9 +1,9 @@
-#include "pickuppool.h"
+#include "PickupPool.h"
 
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/ModelUtil.h"
-#include "../World/pickups.h"
-#include "netgame.h"
+#include "../../ModelInfo/ModelInfo.h"
+#include "../../ModelInfo/ModelUtil.h"
+#include "../../World/pickups.h"
+#include "../NetGame.h"
 
 #include <tracy/Tracy.hpp>
 

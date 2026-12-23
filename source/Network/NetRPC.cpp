@@ -1,4 +1,4 @@
-#include "netrpc.h"
+#include "NetRPC.h"
 
 #include "../Core/Charset.h"
 #include "../Core/Platform/platform.h"
@@ -23,15 +23,15 @@
 #include "../World/World.h"
 #include "../World/entryexits.h"
 #include "../app/Game.h"
-#include "actorpool.h"
-#include "checkpoints.h"
-#include "labelpool.h"
-#include "localplayer.h"
-#include "netgame.h"
-#include "pickuppool.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "vehiclepool.h"
+#include "Checkpoints.h"
+#include "LocalPlayer.h"
+#include "NetGame.h"
+#include "Pools/ActorPool.h"
+#include "Pools/LabelPool.h"
+#include "Pools/PickupPool.h"
+#include "Pools/PlayerPool.h"
+#include "Pools/VehiclePool.h"
+#include "RemotePlayer.h"
 
 #include <BitStream.h>
 #include <GetTime.h>

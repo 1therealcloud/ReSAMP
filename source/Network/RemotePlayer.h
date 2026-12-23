@@ -1,6 +1,6 @@
 #pragma once
 
-#include "netgame.h"
+#include "NetGame.h"
 
 class CPed;
 class CPlayerPed;

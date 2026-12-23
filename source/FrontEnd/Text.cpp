@@ -4,8 +4,8 @@
 #include "../Core/KeyGen.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Network/menupool.h"
-#include "../Network/netgame.h"
+#include "../Network/NetGame.h"
+#include "../Network/Pools/MenuPool.h"
 #include "Frontend.h"
 #include "Messages.h"
 

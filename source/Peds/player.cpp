@@ -11,7 +11,7 @@
 #include "../FrontEnd/Text.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/localplayer.h"
+#include "../Network/LocalPlayer.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/World/Coronas.h"

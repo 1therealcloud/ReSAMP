@@ -5,7 +5,7 @@
 #include "../../FrontEnd/Frontend.h"
 #include "../../GUI/DXUT/guibase.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Network/netgame.h"
+#include "../../Network/NetGame.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"

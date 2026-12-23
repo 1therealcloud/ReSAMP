@@ -1,4 +1,4 @@
-#include "rpcids.h"
+#include "RPCIDs.h"
 
 int RPC_ScrSetPlayerName = 11;
 int RPC_ScrSetPlayerPosition = 12;

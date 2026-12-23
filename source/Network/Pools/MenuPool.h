@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Core/Templates/NetPool.h"
-#include "netgame.h"
+#include "../../Core/Templates/NetPool.h"
+#include "../NetGame.h"
 
 #define MAX_MENU_ITEMS 12
 #define MAX_MENU_LINE 32

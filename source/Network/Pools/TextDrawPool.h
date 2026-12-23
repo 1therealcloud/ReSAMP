@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Core/Templates/NetPool.h"
-#include "netgame.h"
+#include "../../Core/Templates/NetPool.h"
+#include "../NetGame.h"
 
 #pragma pack(push, 1)
 // wire layout of ShowTextDraw (0.3.7)

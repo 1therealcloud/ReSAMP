@@ -1,4 +1,4 @@
-#include "remoteplayer.h"
+#include "RemotePlayer.h"
 
 #include "../Animation/PedAnims.h"
 #include "../Core/Platform/platform.h"
@@ -31,10 +31,10 @@
 #include "../World/Pools.h"
 #include "../World/World.h"
 #include "../app/Input/Pad.h"
-#include "netgame.h"
-#include "objectpool.h"
-#include "playerpool.h"
-#include "vehiclepool.h"
+#include "NetGame.h"
+#include "Pools/ObjectPool.h"
+#include "Pools/PlayerPool.h"
+#include "Pools/VehiclePool.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "rpcids.h"
-#include "synchronization.h"
+#include "RPCIDs.h"
+#include "Synchronization.h"
 
 #include <BitStream.h>
 #include <NetworkTypes.h>

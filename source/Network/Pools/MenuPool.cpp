@@ -1,10 +1,10 @@
-#include "menupool.h"
+#include "MenuPool.h"
 
-#include "../FrontEnd/MenuSystem.h"
-#include "../Renderer/ScreenScale.h"
-#include "../app/Input/Pad.h"
-#include "../app/skeleton.h"
-#include "netgame.h"
+#include "../../FrontEnd/MenuSystem.h"
+#include "../../Renderer/ScreenScale.h"
+#include "../../app/Input/Pad.h"
+#include "../../app/skeleton.h"
+#include "../NetGame.h"
 
 #include <tracy/Tracy.hpp>
 

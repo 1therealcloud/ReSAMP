@@ -25,7 +25,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/netgame.h"
+#include "../Network/NetGame.h"
 #include "../Renderer/RwStuff/handy.h"
 #include "../Renderer/World/Effects/fx.h"
 #include "../Renderer/World/Effects/fxManager.h"

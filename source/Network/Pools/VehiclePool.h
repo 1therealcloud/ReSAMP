@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Core/Templates/NetPool.h"
-#include "netgame.h"
+#include "../../Core/Templates/NetPool.h"
+#include "../NetGame.h"
 
 class CVehicle;
 class CEntity;

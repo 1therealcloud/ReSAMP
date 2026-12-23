@@ -1,6 +1,6 @@
 #include "ObjectMaterial.h"
 
-#include "../../Network/objectpool.h"
+#include "../../Network/Pools/ObjectPool.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/RwStuff/setup.h"

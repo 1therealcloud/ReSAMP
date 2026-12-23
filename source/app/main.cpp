@@ -23,7 +23,7 @@
 #include "../GUI/screenshot.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Network/netgame.h"
+#include "../Network/NetGame.h"
 #include "../Peds/Ped.h"
 #include "../Plugins/PluginManager.h"
 #include "../Renderer/RwStuff/setup.h"

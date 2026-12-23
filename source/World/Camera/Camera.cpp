@@ -69,7 +69,7 @@
 #include "../../FrontEnd/Frontend.h"
 #include "../../ModelInfo/HierarchyIds.h"
 #include "../../ModelInfo/ModelIds.h"
-#include "../../Network/localplayer.h"
+#include "../../Network/LocalPlayer.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/ScreenScale.h"
 #include "../../app/skeleton.h"

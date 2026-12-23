@@ -1,6 +1,6 @@
 #pragma once
 
-#include "netgame.h"
+#include "../NetGame.h"
 
 #pragma pack(push, 1)
 // wire layout of CreatePickup (0.3.7)

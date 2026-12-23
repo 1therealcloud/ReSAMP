@@ -1,7 +1,7 @@
 #include "ScriptCamera.h"
 
-#include "../../Network/netgame.h"
-#include "../../Network/objectpool.h"
+#include "../../Network/NetGame.h"
+#include "../../Network/Pools/ObjectPool.h"
 #include "../Objects/Object.h"
 #include "Camera.h"
 

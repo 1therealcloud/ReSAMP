@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../Core/Templates/NetPool.h"
-#include "../World/Objects/ObjectData.h"
-#include "netgame.h"
+#include "../../Core/Templates/NetPool.h"
+#include "../../World/Objects/ObjectData.h"
+#include "../NetGame.h"
 
 class CObject;
 class CEntity;

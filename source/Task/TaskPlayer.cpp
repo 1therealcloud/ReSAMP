@@ -14,7 +14,7 @@
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
 #include "../ModelInfo/HierarchyIds.h"
-#include "../Network/netgame.h"
+#include "../Network/NetGame.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"

@@ -1,4 +1,4 @@
-#include "scriptrpc.h"
+#include "ScriptRPC.h"
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
@@ -35,16 +35,16 @@
 #include "../World/shopping.h"
 #include "../app/Game.h"
 #include "../app/Input/Pad.h"
-#include "actorpool.h"
-#include "gangzonepool.h"
-#include "localplayer.h"
-#include "menupool.h"
-#include "netgame.h"
-#include "objectpool.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "textdrawpool.h"
-#include "vehiclepool.h"
+#include "LocalPlayer.h"
+#include "NetGame.h"
+#include "Pools/ActorPool.h"
+#include "Pools/GangZonePool.h"
+#include "Pools/MenuPool.h"
+#include "Pools/ObjectPool.h"
+#include "Pools/PlayerPool.h"
+#include "Pools/TextDrawPool.h"
+#include "Pools/VehiclePool.h"
+#include "RemotePlayer.h"
 
 #include <StringCompressor.h>
 
