@@ -3,8 +3,6 @@
 // vulkan version of gl/pipe.vert
 #include "pipe.glsl"
 #include "header.vert"
-#define MOTION_VERT
-#include "motion.glsl"
 
 layout(location = ATTRIB_POS) in vec3 in_pos;
 
@@ -43,14 +41,13 @@ WindNoise(vec2 x)
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-// wind is u_pipeWind, or the last frame's (u_motionParams)
 vec3
-WindSway(vec3 pos, vec4 wind, float mask)
+WindSway(vec3 pos, float mask)
 {
 	// still vertices (the trunk, a far atomic's strength 0) skip the noise
-	float strength = wind.z * mask;
+	float strength = u_pipeWind.z * mask;
 	if(strength > 0.0){
-		float sway = (WindNoise(wind.xy + pos.xy) - 0.5) * strength;
+		float sway = (WindNoise(u_pipeWind.xy + pos.xy) - 0.5) * strength;
 		pos += vec3(sway, sway, sway * 0.3);
 	}
 	return pos;
@@ -65,18 +62,12 @@ main(void)
 #ifdef WIND
 	// skygfx extended's sway: the day vertex alpha is the mask (0 sways the most), not an alpha
 	float mask = 1.0 - color.a;
-	pos = WindSway(pos, u_pipeWind, mask);
+	pos = WindSway(pos, mask);
 	color.a = 1.0;
 #endif
 	// precise: a curved triangle's neighbour (pipe.tesc) gets the same points in another pipeline
 	precise vec4 Vertex = u_world * vec4(pos, 1.0);
 	gl_Position = u_proj * u_view * Vertex;
-#ifdef WIND
-	if(MOTION)
-		DoMotion(Vertex, u_prevWorld * vec4(WindSway(in_pos, u_motionParams, mask), 1.0));
-#else
-	DoMotion(Vertex, u_prevWorld * vec4(pos, 1.0));
-#endif
 	precise vec3 Normal = mat3(u_world) * in_normal;
 	v_worldPos = Vertex.xyz;
 	v_worldNormal = Normal;

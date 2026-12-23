@@ -369,7 +369,7 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     }
     pSlot->group = group;
     pSlot->lights = lights;
-    // what moves needs the cpu's motion, the slot's ready for when it stops
+    // what moved is drawn by the cpu, the slot's ready for when it stops
     if (bMoved)
         return false;
     if (pSlot->lastFrame != s_nFrame && pSlot->lastFrame + 1 != s_nFrame)

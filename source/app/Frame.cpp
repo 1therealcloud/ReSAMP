@@ -1,44 +1,37 @@
+#include "Frame.h"
+
+#include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioStream.h"
 #include "../Collision/CollisionPlugin.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Rect.h"
+#include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
+#include "../FrontEnd/Messages.h"
+#include "../FrontEnd/OnscreenTimer.h"
+#include "../FrontEnd/ScreenScale.h"
 #include "../GUI/gui.h"
 #include "../ModLoader/ModLoader.h"
+#include "../Network/netgame.h" // sa-mp
 #include "../Peds/PlayerPed.h"
+#include "../Peds/player.h"
+#include "../Plugins/PluginManager.h"
 #include "../Renderer/CloudLayer.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Effects/fx.h"
+#include "../Renderer/Effects/skidmarks.h"
+#include "../Renderer/Effects/specialfx.h"
+#include "../Renderer/Effects/watercannon.h"
 #include "../Renderer/GpuScene.h"
 #include "../Renderer/Pipes/CarFXRenderer.h"
 #include "../Renderer/Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Pipes/CustomPipelinesCommon.h"
-#include "../Renderer/RealSkybox.h"
-#include "../World/2dEffect.h"
-#include "../World/Objects/BreakObject.h"
-#include "../World/PC_PlantsMgr.h"
-#include "../World/garages.h"
-#include "../World/pickups.h"
-#ifdef USE_AMD_FSR
-#include "../Renderer/MotionVectors.h"
-#include "../Renderer/Upscaler.h"
-#endif
-#include "../Animation/RpAnimBlend.h"
-#include "../Core/Timer.h"
-#include "../FrontEnd/Messages.h"
-#include "../FrontEnd/OnscreenTimer.h"
-#include "../FrontEnd/ScreenScale.h"
-#include "../Network/netgame.h" // sa-mp
-#include "../Peds/player.h"
-#include "../Plugins/PluginManager.h"
-#include "../Renderer/Effects/skidmarks.h"
-#include "../Renderer/Effects/specialfx.h"
-#include "../Renderer/Effects/watercannon.h"
 #include "../Renderer/PointLights.h"
 #include "../Renderer/PostEffects.h"
+#include "../Renderer/RealSkybox.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/Renderer.h"
@@ -65,16 +58,20 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../World/2dEffect.h"
 #include "../World/Camera.h"
+#include "../World/Objects/BreakObject.h"
 #include "../World/Objects/ObjectMaterial.h" // sa-mp
+#include "../World/PC_PlantsMgr.h"
 #include "../World/Ropes.h"
 #include "../World/TimeCycle.h"
 #include "../World/World.h"
 #include "../World/birds.h"
 #include "../World/fluff.h"
+#include "../World/garages.h"
 #include "../World/glass.h"
+#include "../World/pickups.h"
 #include "../World/weather.h"
-#include "Frame.h"
 #include "Game.h"
 #include "Pad.h"
 #include "app.h"
@@ -428,11 +425,6 @@ void RenderScene()
 
     CPlantMgr::Render();
 
-#ifdef USE_AMD_FSR
-    // what's drawn from here is blended, the reactive mask is its difference to this
-    UpscalerSceneOpaque();
-#endif
-
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
@@ -502,11 +494,6 @@ void RenderEffects()
 
     // the scene the cars reflect next frame, not graded or blurred twice
     CustomPipeTakeSceneCopy();
-
-#ifdef USE_AMD_FSR
-    MotionVectorsResolve();
-    UpscalerUpscale();
-#endif
 
     CPostEffects::Render();
 }
@@ -716,12 +703,6 @@ void Idle(void* param)
         RtShadowsBuild();
 #endif
 
-#ifdef USE_AMD_FSR
-        // before the motion update, its jitter is for the render size
-        UpscalerUpdate();
-        MotionVectorsUpdate();
-#endif
-
         if (CWeather::LightningFlash)
         {
             CTimeCycle::SetFogRed(255);
@@ -757,10 +738,6 @@ void Idle(void* param)
 
         TheCamera.RenderMotionBlur();
 
-#ifdef USE_AMD_FSR
-        MotionVectorsRenderDebug();
-        UpscalerHudless();
-#endif
         Render2dStuff();
     }
     else

@@ -27,9 +27,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "HudColour.h"
 #include "ScreenScale.h"
 #include "Text.h"
-#ifdef USE_AMD_FSR
-#include "../Renderer/Upscaler.h"
-#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -456,10 +453,6 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             }
             break;
         case MENUOPT_ANTIALIASING:
-#ifdef USE_AMD_FSR
-            if (UpscalerIsOn())
-                break;
-#endif
             if (!EnterMenuOption)
             {
                 if (LeftRight > 0)

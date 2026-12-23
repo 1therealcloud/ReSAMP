@@ -9,7 +9,9 @@
 #include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
+#include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
+#include "../FrontEnd/Text.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Network/actorpool.h"
@@ -24,8 +26,11 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
+#include "../Renderer/Effects/specialfx.h"
 #include "../Renderer/Renderer.h"
+#include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/occlusion.h"
+#include "../Vehicles/Vehicle.h"
 #include "../World/Buildings/Building.h"
 #include "../World/Buildings/IplStore.h"
 #include "../World/Camera.h"
@@ -38,17 +43,9 @@
 #include "../World/TimeCycle.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Frame.h"
-#ifdef USE_AMD_FSR
-#include "../Renderer/MotionVectors.h"
-#endif
-#include "../Core/Platform/platform.h"
-#include "../FrontEnd/Text.h"
-#include "../Renderer/Effects/specialfx.h"
-#include "../Renderer/RwStuff/TxdStore.h"
-#include "../Vehicles/Vehicle.h"
 #include "../World/weather.h"
 #include "../World/zonecull.h"
+#include "../app/Frame.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"
 #include "chatwindow.h"
@@ -717,15 +714,6 @@ static void CmdDebug(const char* params)
     CLog::Print(bDebug ? "* debug enabled" : "* debug disabled");
 }
 
-#ifdef USE_AMD_FSR
-static void CmdMotionDebug(const char* params)
-{
-    bool bDebug = !MotionVectorsGetDebug();
-    MotionVectorsSetDebug(bDebug);
-    CLog::Print(bDebug ? "* motion vectors shown" : "* motion vectors hidden");
-}
-#endif
-
 // "crash [fault|fatal|throw|abort]": tries the handler out
 static void CmdCrash(const char* params)
 {
@@ -843,9 +831,6 @@ void CConsole::Init()
     ::AddCommand("fps", "toggle fps indicator", CmdFps, true);
     ::AddCommand("getfps", "print current fps to console output", CmdGetFps, true);
     ::AddCommand("debug", "toggle debug mode", CmdDebug, true);
-#ifdef USE_AMD_FSR
-    ::AddCommand("mvdebug", "toggle the upscaler's motion vectors over the scene", CmdMotionDebug, true);
-#endif
 }
 
 void CConsole::Start()

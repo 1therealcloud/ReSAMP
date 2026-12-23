@@ -54,7 +54,6 @@ Everything is optional and off by default. The settings menu opens on F11.
 - RealSkybox (by JuniorDjjr), adapted.
 - SkyGFX's wind plugin for models.
 - NVIDIA Reflex.
-- FSR upscaling and frame generation on Vulkan: build with `-DLIBRW_AMD_FSR=ON` (off by default).
 
 ## Building
 

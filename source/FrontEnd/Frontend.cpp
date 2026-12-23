@@ -47,9 +47,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#ifdef USE_AMD_FSR
-#include "../Renderer/Upscaler.h"
-#endif
 
 bool gbModelViewer;
 CMousePointerStateHelper MousePointerStateHelper;
@@ -947,16 +944,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 case MENUOPT_ANTIALIASING:
                 {
                     char aStr[16];
-#ifdef USE_AMD_FSR
-                    // fsr does the anti-aliasing, msaa's kept for when it's off
-                    if (UpscalerIsOn())
-                    {
-                        AsciiToGxtChar("FSR", PrintString);
-                        pExtraString = PrintString;
-                    }
-                    else
-#endif
-                        if (m_PrefsAntiAliasingDisp > 1)
+                    if (m_PrefsAntiAliasingDisp > 1)
                     {
                         StrPrintf(aStr, "%d", m_PrefsAntiAliasingDisp - 1);
                         AsciiToGxtChar(aStr, PrintString);

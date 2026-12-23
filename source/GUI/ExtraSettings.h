@@ -31,12 +31,6 @@ enum eExtraSetting
     EXTRA_SETTING_BATCH_DRAWS,       // the plain opaque meshes drawn as records and indirect draws: off, on
     EXTRA_SETTING_GPU_CULLING,       // the batched buildings and objects culled on the gpu, with the batched draws: off, on
     EXTRA_SETTING_CHARSET,           // the servers' strings: CExtraSettings::GetCharsetName's, kept by name in the file
-#ifdef USE_AMD_FSR
-    EXTRA_SETTING_UPSCALING,        // amd fsr over the scene, replaces msaa: off, on
-    EXTRA_SETTING_UPSCALE_QUALITY,  // its render size: rw::vk::UpscaleQuality
-    EXTRA_SETTING_FSR_VERSION,      // 0 the newest, else 1 + rw::vk::upscaleGetVersions's index
-    EXTRA_SETTING_FRAME_GENERATION, // amd fsr frame generation, with the upscaling: off, on
-#endif
     NUM_EXTRA_SETTINGS,
 };
 
@@ -82,9 +76,6 @@ enum eExtraMultiplier
     EXTRA_MULT_RAIN_RIPPLES,
     EXTRA_MULT_RAIN_SPLASHES,
     EXTRA_MULT_VEGETATION_SWAY,
-#ifdef USE_AMD_FSR
-    EXTRA_MULT_FSR_SHARPNESS, // twice fsr's sharpness
-#endif
     NUM_EXTRA_MULTIPLIERS,
 };
 

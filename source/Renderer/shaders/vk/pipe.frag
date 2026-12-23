@@ -9,8 +9,6 @@
 // vulkan version of gl/pipe.frag
 #include "pipe.glsl"
 #include "header.frag"
-#define MOTION_FRAG
-#include "motion.glsl"
 #ifdef STOCHASTIC
 #include "../stochastic.glsl"
 #endif
@@ -287,5 +285,4 @@ main(void)
 	// the alpha test is the texture's, not the reflection's
 	DoAlphaTest(alpha);
 	fragColor = color;
-	DoMotion();
 }
