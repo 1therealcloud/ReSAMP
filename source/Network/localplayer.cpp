@@ -1928,7 +1928,8 @@ bool CLocalPlayer::Process()
             ProcessSpectating();
             m_bPassengerDriveByMode = false;
         }
-        else if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !pPed->IsPassenger())
+        // a ped getting out isn't PED_DRIVING anymore, nothing is sent until it's on foot
+        else if (pPed->GetPedState() == PED_DRIVING && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !pPed->IsPassenger())
         {
             CVehicle* pVehicle = pPed->m_pMyVehicle;
             m_pSurfingEntity = nullptr;
@@ -1964,7 +1965,7 @@ bool CLocalPlayer::Process()
                 SendInCarFullSyncData();
             }
         }
-        else if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        else if (pPed->GetPedState() == PED_DRIVING && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         {
             // passenger
             m_pSurfingEntity = nullptr;
