@@ -25,7 +25,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../World/Camera/Camera.h"
 #include "../World/Game.h"
 #include "../app/App.h"
-#include "../app/Frame.h"
 #include "../app/Skeleton.h"
 #include "HudColour.h"
 #include "Text.h"

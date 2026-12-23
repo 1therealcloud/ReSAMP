@@ -26,6 +26,7 @@
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite2d.h"
 #include "../Renderer/World/Effects/Fx.h"
+#include "../Renderer/World/Frame.h"
 #include "../Renderer/World/Renderer.h"
 #include "../Scripts/Script.h"
 #include "../Vehicles/Vehicle.h"

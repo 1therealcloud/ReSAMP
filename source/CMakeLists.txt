@@ -179,6 +179,7 @@ add_executable(gta_sa WIN32
 	FrontEnd/Frontend.cpp
 	FrontEnd/Frontend_PC.cpp
 	FrontEnd/Hud.cpp
+	FrontEnd/LoadingScreen.cpp
 	FrontEnd/Menus.cpp
 	FrontEnd/MenuSystem.cpp
 	FrontEnd/Radar.cpp
@@ -264,6 +265,7 @@ add_executable(gta_sa WIN32
 	World/Fluff.cpp
 	Renderer/Font.cpp
 	World/Glass.cpp
+	Renderer/World/Frame.cpp
 	Renderer/World/GpuScene.cpp
 	Renderer/Im2dCache.cpp
 	Renderer/Gamma.cpp
@@ -291,6 +293,7 @@ add_executable(gta_sa WIN32
 	Renderer/RwStuff/NodeNamePlugin.cpp
 	Renderer/RwStuff/PipelinePlugin.cpp
 	Renderer/RwStuff/RwCam.cpp
+	Renderer/RwStuff/RwPlugins.cpp
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
 	Renderer/RwStuff/TxdStore.cpp

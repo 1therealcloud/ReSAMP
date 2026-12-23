@@ -66,7 +66,7 @@ float CMirrors::MirrorV;
 uint32 CMirrors::MirrorFlags;
 static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
-#include "../../../app/Frame.h"
+#include "../Frame.h"
 #include "../StencilShadows.h"
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];

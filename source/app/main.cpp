@@ -15,6 +15,7 @@
 #include "../Core/MemoryMgr.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/LoadingScreen.h"
 #include "../FrontEnd/Text.h"
 #include "../GUI/DXUT/DXUTGui.h"
 #include "../GUI/Menu/ExtraSettings.h"

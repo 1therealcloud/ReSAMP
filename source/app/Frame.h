@@ -3,11 +3,8 @@
 
 #include "../Core/_types.h"
 
-bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
+// sa-mp's network, the plugins and the present
 void DoRWStuffEndOfFrame();
-// the title, drawn once and left on the window while the game loads
-void LoadingScreen();
-void RenderScene();
 void InitialiseGame();
 
 // the last game frame's phases, in nanoseconds
