@@ -1,14 +1,14 @@
 #include "fxEmitter.h"
 
-#include "../../Core/General.h"
-#include "../../Core/Maths/Maths.h"
-#include "../../Core/Maths/Vector.h"
-#include "../../Core/Timer.h"
-#include "../../Vehicles/WaterLevel.h"
-#include "../../World/Camera.h"
-#include "../../World/weather.h"
-#include "../RwStuff/setup.h"
-#include "../Sprite.h"
+#include "../../../Core/General.h"
+#include "../../../Core/Maths/Maths.h"
+#include "../../../Core/Maths/Vector.h"
+#include "../../../Core/Timer.h"
+#include "../../../Vehicles/WaterLevel.h"
+#include "../../../World/Camera.h"
+#include "../../../World/weather.h"
+#include "../../RwStuff/setup.h"
+#include "../../Sprite.h"
 #include "fx.h"
 #include "fxManager.h"
 #include "fxSystem.h"
@@ -38,13 +38,13 @@ static float s_softDepth;
 
 #ifdef RW_VULKAN
 // built from Renderer/shaders/vk/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
-#include "../shaders/vk/spv/softparticle_frag.spv.inc"
-#include "../shaders/vk/spv/softparticle_vert.spv.inc"
+#include "../../shaders/vk/spv/softparticle_frag.spv.inc"
+#include "../../shaders/vk/spv/softparticle_vert.spv.inc"
 namespace rwsoft = rw::vk;
 #else
 // built from Renderer/shaders/gl/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
-#include "../shaders/gl/inc/softparticle_frag.inc"
-#include "../shaders/gl/inc/softparticle_vert.inc"
+#include "../../shaders/gl/inc/softparticle_frag.inc"
+#include "../../shaders/gl/inc/softparticle_vert.inc"
 namespace rwsoft = rw::gl3;
 #endif
 

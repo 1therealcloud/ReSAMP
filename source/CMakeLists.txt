@@ -158,20 +158,20 @@ add_executable(gta_sa WIN32
 	World/World.cpp
 	World/Zones.cpp
 	World/ScriptCamera.cpp
-	Renderer/Effects/fx.cpp
-	Renderer/Effects/fxEmitter.cpp
-	Renderer/Effects/fxInfo.cpp
-	Renderer/Effects/fxInterp.cpp
+	Renderer/World/Effects/fx.cpp
+	Renderer/World/Effects/fxEmitter.cpp
+	Renderer/World/Effects/fxInfo.cpp
+	Renderer/World/Effects/fxInterp.cpp
 	Core/Templates/ItemList.cpp
-	Renderer/Effects/fxLoad.cpp
-	Renderer/Effects/fxManager.cpp
-	Renderer/Effects/fxMem.cpp
-	Renderer/Effects/fxPrim.cpp
-	Renderer/Effects/fxSystem.cpp
-	Renderer/Effects/fxUtils.cpp
-	Renderer/Effects/skidmarks.cpp
-	Renderer/Effects/specialfx.cpp
-	Renderer/Effects/watercannon.cpp
+	Renderer/World/Effects/fxLoad.cpp
+	Renderer/World/Effects/fxManager.cpp
+	Renderer/World/Effects/fxMem.cpp
+	Renderer/World/Effects/fxPrim.cpp
+	Renderer/World/Effects/fxSystem.cpp
+	Renderer/World/Effects/fxUtils.cpp
+	Renderer/World/Effects/skidmarks.cpp
+	Renderer/World/Effects/specialfx.cpp
+	Renderer/World/Effects/watercannon.cpp
 	Event/EventHandler.cpp
 	Event/EventGroup.cpp
 	Event/Events.cpp

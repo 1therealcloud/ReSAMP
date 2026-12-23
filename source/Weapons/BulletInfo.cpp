@@ -12,7 +12,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/player.h"
-#include "../Renderer/Effects/fx.h"
+#include "../Renderer/World/Effects/fx.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"

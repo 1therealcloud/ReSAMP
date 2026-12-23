@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../../Audio/AEWaterCannonAudioEntity.h"
-#include "../../Core/Maths/Vector.h"
-#include "../../Core/_types.h"
+#include "../../../Audio/AEWaterCannonAudioEntity.h"
+#include "../../../Core/Maths/Vector.h"
+#include "../../../Core/_types.h"
 
 #define NUM_WATERCANNON_POINTS 32 // a cannon's jet: a ring buffer of drops
 #define NUM_WATERCANNONS 3

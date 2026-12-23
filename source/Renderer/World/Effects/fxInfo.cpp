@@ -1,9 +1,9 @@
 #include "fxInfo.h"
 
-#include "../../Collision/ColPoint.h"
-#include "../../Core/Maths/Maths.h"
-#include "../../Core/Maths/Vector.h"
-#include "../../World/World.h"
+#include "../../../Collision/ColPoint.h"
+#include "../../../Core/Maths/Maths.h"
+#include "../../../Core/Maths/Vector.h"
+#include "../../../World/World.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -12,7 +12,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../GUI/wintypes.h"
 #include "../ModLoader/ModLoaderMenu.h"
 #include "../Renderer/Draw.h"
-#include "../Renderer/Effects/fx.h"
+#include "../Renderer/World/Effects/fx.h"
 #include "../Renderer/World/PostEffects.h"
 #include "../Renderer/World/Renderer.h"
 #include "../Renderer/font.h"

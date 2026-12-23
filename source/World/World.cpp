@@ -29,7 +29,7 @@
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Renderer/Effects/fx.h"
+#include "../Renderer/World/Effects/fx.h"
 #include "../Renderer/World/Shadows.h"
 #include "../Renderer/World/VisibilityPlugins.h"
 #include "../Task/TaskAttack.h"

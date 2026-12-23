@@ -21,7 +21,7 @@
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/player.h"
-#include "../../Renderer/Effects/fx.h"
+#include "../../Renderer/World/Effects/fx.h"
 #include "../../Renderer/World/RealTimeShadow.h"
 #include "../../Renderer/World/RtShadows.h"
 #include "../../Task/TaskJumpFall.h"

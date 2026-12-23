@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../../Core/Maths/Vector.h"
-#include "../../Core/_types.h"
+#include "../../../Core/Maths/Vector.h"
+#include "../../../Core/_types.h"
 
 // the skidmark slots (CSkidmarks::aSkidmarks) and a skidmark's points
 #define NUM_SKIDMARKS 32

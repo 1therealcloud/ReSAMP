@@ -17,7 +17,7 @@
 #include "../../Peds/Stats.h"
 #include "../../Peds/Wanted.h"
 #include "../../Peds/player.h"
-#include "../../Renderer/Effects/fxManager.h"
+#include "../../Renderer/World/Effects/fxManager.h"
 #include "../../Task/TaskPlayer.h"
 #include "../../Vehicles/Heli.h"
 #include "../../Vehicles/Vehicle.h"

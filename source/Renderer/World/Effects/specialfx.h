@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../../Core/Maths/Vector.h"
-#include "../../Core/Maths/matrix.h"
-#include "../../Core/_types.h"
-#include "../color.h"
+#include "../../../Core/Maths/Vector.h"
+#include "../../../Core/Maths/matrix.h"
+#include "../../../Core/_types.h"
+#include "../../color.h"
 
 class CEntity;
 

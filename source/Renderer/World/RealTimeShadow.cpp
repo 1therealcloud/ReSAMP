@@ -12,9 +12,9 @@
 #include "../../World/Entity/Physical.h"
 #include "../../World/TimeCycle.h"
 #include "../../World/World.h"
-#include "../Effects/fx.h"
 #include "../RwStuff/handy.h"
 #include "../color.h"
+#include "Effects/fx.h"
 #include "Shadows.h"
 
 #include <tracy/Tracy.hpp>

@@ -15,7 +15,7 @@
 #include "../Peds/Stats.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
-#include "../Renderer/Effects/specialfx.h"
+#include "../Renderer/World/Effects/specialfx.h"
 #include "../Renderer/World/PointLights.h"
 #include "../Renderer/World/PostEffects.h"
 #include "../Renderer/World/Renderer.h"

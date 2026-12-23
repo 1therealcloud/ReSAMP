@@ -20,14 +20,14 @@
 #include "../../World/weather.h"
 #include "../../World/zonecull.h"
 #include "../../app/Game.h"
-#include "../Effects/fx.h"
-#include "../Effects/fxManager.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RenderZone.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Sprite.h"
 #include "../color.h"
+#include "Effects/fx.h"
+#include "Effects/fxManager.h"
 #include "VisibilityPlugins.h"
 
 #include <tracy/Tracy.hpp>

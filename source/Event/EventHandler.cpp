@@ -21,7 +21,7 @@
 #include "../Peds/Route.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
-#include "../Renderer/Effects/fx.h"
+#include "../Renderer/World/Effects/fx.h"
 #include "../Task/Task.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskAttack.h"

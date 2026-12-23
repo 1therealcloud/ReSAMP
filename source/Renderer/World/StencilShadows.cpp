@@ -16,12 +16,12 @@
 #include "../../World/TimeCycle.h"
 #include "../../World/World.h"
 #include "../../app/skeleton.h"
-#include "../Effects/fx.h"
 #include "../RenderZone.h"
 #include "../RwStuff/setup.h"
 #include "../Sprite.h"
 #include "../color.h"
 #include "../sprite2d.h"
+#include "Effects/fx.h"
 #include "RtShadows.h"
 
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
