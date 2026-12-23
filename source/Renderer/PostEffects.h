@@ -149,19 +149,9 @@ private:
 public:
     static int32 m_SpeedFXAlpha;
     static bool m_bSpeedFXUserFlagCurrentFrame;
-    static float m_fSpeedFXManualSpeedCurrentFrame;
     static void SpeedFXDisableForThisFrame()
     {
         m_bSpeedFXUserFlagCurrentFrame = false;
-    }
-    static void SpeedFXManualSpeedForThisFrame(float fSpeed)
-    {
-        if (fSpeed < 0.0f)
-            m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
-        else if (fSpeed > 1.0f)
-            m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
-        else
-            m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
     }
     static void SpeedFX(float speed);
     static rw::RGBA m_NightVisionMainCol;

@@ -175,9 +175,7 @@ public:
                             float Tex4U, float Tex4V, uint8 Type, uint8 Red, uint8 Green, uint8 Blue, float Range);
 };
 
-// nothing reads the arrow
 static const rw::RGBA COLMISSIONMARKER = {255, 0, 0, 255};
-static const rw::RGBA COLMISSIONARROW = {255, 255, 0, 255};
 static const rw::RGBA COLMISSIONTUBE = {255, 0, 0, 32};
 static const rw::RGBA COLMISSIONTORUS = {255, 0, 0, 255};
 

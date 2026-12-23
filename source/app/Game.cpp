@@ -146,7 +146,6 @@ void CGame::ShutdownRenderWare()
     CHud::Shutdown();
     CFont::Shutdown();
 
-    DestroyDebugFont();
     LightsDestroy(Scene.world);
 
     CVisibilityPlugins::Shutdown();
@@ -413,7 +412,6 @@ bool CGame::Shutdown()
     CTaskSimpleClimb::Shutdown();
     CTheScripts::Shutdown();
 
-    CMBlur::MotionBlurClose();
     CdStreamRemoveImages();
     return true;
 }
@@ -508,8 +506,6 @@ bool CGame::InitialiseRenderWare()
     Scene.world->addCamera(Scene.camera);
 
     LightsCreate(Scene.world);
-
-    CreateDebugFont();
 
     CFont::Initialise();
     CHud::Initialise();

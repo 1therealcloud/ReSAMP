@@ -7,12 +7,6 @@
 
 #include <string.h>
 
-void CreateDebugFont() {}
-
-void DestroyDebugFont() {}
-
-void FlushObrsPrintfs() {}
-
 void DefinedState()
 {
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
@@ -277,14 +271,6 @@ static void SkinGetBoneToSkinMatrix(rw::Matrix* target, rw::Skin* pSkin, int32 i
 
     rw::Matrix::invert(target, &SkinToBone);
 }
-
-struct _boneTranslation
-{
-    uint32 parent;
-    rw::V3d offset;
-};
-
-static _boneTranslation BoneTranslations[64];
 
 void SkinGetBonePositionsToTable(rw::Clump* pClump, rw::V3d* TransTable)
 {

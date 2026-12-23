@@ -17,8 +17,6 @@
 #include <math.h>
 #include <string.h>
 
-rw::bool32 IsEnvirinmentMappingSupprted();
-
 // the screen space reflections' strength: what the least shiny reflects, the shiniest all of it
 static const float SSR_MIN_STRENGTH = 0.5f;
 // the shininess of the second env map's materials, which have none of their own
@@ -384,9 +382,6 @@ rw::bool32 CCustomCarEnvMapPipeline::CreatePipe()
     if (!ObjPipeline)
         return FALSE;
 
-    if (!IsEnvirinmentMappingSupprted())
-        return FALSE;
-
     m_gEnvMapPipeMatDataPool = new CustomEnvMapPipeMaterialDataPool(NUM_ENVMAP_PIPE_MATERIAL_DATA, "CustomEnvMapPipeMatDataPool");
     m_gEnvMapPipeAtmDataPool = new CustomEnvMapPipeAtomicDataPool(NUM_ENVMAP_PIPE_ATOMIC_DATA, "CustomEnvMapPipeAtmDataPool");
     m_gSpecMapPipeMatDataPool = new CustomSpecMapPipeMaterialDataPool(NUM_SPECMAP_PIPE_MATERIAL_DATA, "CustomSpecMapPipeMaterialDataPool");
@@ -420,12 +415,6 @@ void CClouds::RenderHorizon()
     CVector dir = pMatrix->at;
     dir.Normalise();
     CustomPipeSetSpecularLight(dir);
-}
-
-// gl3 has all the d3d9 caps the original checks for
-rw::bool32 IsEnvirinmentMappingSupprted()
-{
-    return TRUE;
 }
 
 void CCustomCarEnvMapPipeline::SetFxEnvTexture(rw::Material* pMaterial, rw::Texture* fxTexture)

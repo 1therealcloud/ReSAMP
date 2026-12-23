@@ -1,9 +1,5 @@
-#include "../../Core/Timer.h"
 #include "../../Core/_types.h"
 #include "../Effects/fx.h"
-
-// gGameState
-#include "../../app/app.h"
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 
@@ -15,8 +11,6 @@ struct _rwStreamTexDictionary
 
 // whether anisotropic filtering is supported
 bool anisotropySupported = false;
-int32 texNumLoaded;
-float texLoadTime;
 
 static int32 numberTextures = -1;
 static int32 streamPosition;
@@ -38,8 +32,6 @@ rw::Texture* RwTextureGtaStreamRead(rw::Stream* stream)
         return NULL;
     }
 
-    float t = CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
-
     pTexture = rw::Texture::streamReadNative(stream);
     if (!pTexture)
     {
@@ -47,18 +39,6 @@ rw::Texture* RwTextureGtaStreamRead(rw::Stream* stream)
     }
     // the pc txds hold d3d rasters, which librw's gl3 can't draw, so they're converted as they load
     pTexture->raster = rw::Raster::convertTexToCurrentPlatform(pTexture->raster);
-
-    if (gGameState == 8)
-    {
-        t = CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond() - t;
-        texLoadTime = (texLoadTime * texNumLoaded + t) / (texNumLoaded + 1);
-        texNumLoaded++;
-    }
-
-    if (!pTexture)
-    {
-        return NULL;
-    }
 
     uint32 texFilterMode = pTexture->getFilter();
 

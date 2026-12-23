@@ -12,10 +12,6 @@ float CDraw::ms_fNearClipZ;
 float CDraw::ms_fFarClipZ;
 float CDraw::ms_fLODDistance;
 float CDraw::ms_fFOV = 45.0f;
-extern "C" int32 gnNumSimple;
-extern "C" int32 gnNumMLO;
-int32 gnNumSimple;
-int32 gnNumMLO;
 
 void CDraw::SetFOV(float fFOV)
 {

@@ -193,8 +193,6 @@ const FrameTimings& GetFrameTimings()
 void DoRWStuffEndOfFrame()
 {
     ZoneScopedN("DoRWStuffEndOfFrame");
-    FlushObrsPrintfs();
-
     Scene.camera->endUpdate();
 
     // sa-mp's Present hook, so the menu's frames run it too

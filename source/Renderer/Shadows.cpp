@@ -1482,7 +1482,6 @@ struct ProjectionParam
     rw::Matrix invShdMatrix;
     uint8 shadowValue;
     rw::bool32 fade;
-    uint32 numIm3DBatch;
     rw::Matrix AtomicLTM;
 };
 

@@ -269,12 +269,6 @@ void CVisibilityPlugins::ClearAtomicFlag(rw::Atomic* pAtomic, uint16 flag)
     ATOMICPLG(pAtomic, m_flags) &= ~flag;
 }
 
-static rw::Atomic* clearClumpForAllAtomicsFlagCB(rw::Atomic* pAtomic, void* data)
-{
-    CVisibilityPlugins::ClearAtomicFlag(pAtomic, (uint32)(uintptr_t)data);
-    return pAtomic;
-}
-
 int32 CVisibilityPlugins::GetAtomicId(rw::Atomic* pAtomic)
 {
     return ATOMICPLG(pAtomic, m_flags);

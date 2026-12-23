@@ -50,10 +50,6 @@ public:
     {
         return ms_cullStats;
     }
-    static int32 GetNoOfVisibleEntities()
-    {
-        return ms_nNoOfVisibleEntities + ms_nNoOfVisibleLods;
-    }
 
     static void SetLodDistanceScale(float scale)
     {

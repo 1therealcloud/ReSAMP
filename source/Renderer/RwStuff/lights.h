@@ -14,7 +14,6 @@ rw::World* LightsDestroy(rw::World* world);
 void WorldReplaceNormalLightsWithScorched(rw::World* world, float Darkness);
 void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float DirZ, float R, float G, float B);
 void RemoveExtraDirectionalLights(rw::World* world);
-void SetAmbientAndDirectionalColours(float Mult);
 void SetBrightMarkerColours(float Mult);
 void ReSetAmbientAndDirectionalColours();
 void DeActivateDirectional();

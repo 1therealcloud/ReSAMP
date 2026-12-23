@@ -3040,8 +3040,6 @@ void CCamera::SetRwCamera(rw::Camera* pRwCamera)
 {
     m_pRwCamera = pRwCamera;
     m_viewMatrix.Attach(&pRwCamera->viewMatrix, false);
-
-    CMBlur::MotionBlurOpen(m_pRwCamera);
 }
 
 void CCamera::SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp, uint32 TimeForInterPolation)

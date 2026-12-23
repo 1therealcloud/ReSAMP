@@ -117,7 +117,6 @@ bool CPostEffects::m_bColorEnable = true;
 
 int32 CPostEffects::m_SpeedFXAlpha = 36;
 bool CPostEffects::m_bSpeedFXUserFlagCurrentFrame = true;
-float CPostEffects::m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
 
 struct fxSpeedSettings
 {
@@ -131,14 +130,11 @@ fxSpeedSettings FX_SPEED_VARS[7] = {
     {0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
 };
 
-// the speed SpeedFX runs at this frame, 0 for none: the manual speed, a car's nos boost or the player vehicle's speed
+// the speed SpeedFX runs at this frame, 0 for none: a car's nos boost or the player vehicle's speed
 static float GetSpeedFXSpeedForThisFrame()
 {
     if (!CPostEffects::m_bSpeedFXUserFlagCurrentFrame)
         return 0.0f;
-
-    if (CPostEffects::m_fSpeedFXManualSpeedCurrentFrame != 0.0f)
-        return CPostEffects::m_fSpeedFXManualSpeedCurrentFrame;
 
     CVehicle* pVehicle = FindPlayerVehicle();
     if (!pVehicle)
@@ -178,9 +174,6 @@ static int32 hpY[NUM_HEAT_HAZE_PARTICLES];
 static int32 hpS[NUM_HEAT_HAZE_PARTICLES];
 
 static float fDayNightBalanceParamOld;
-
-static const float gfFogAngle = 0.0f;
-static const float gfFogRadius = 0.0f;
 
 rw::Raster* CPostEffects::RasterCreatePostEffects(rw::Rect rect)
 {
@@ -625,7 +618,6 @@ void CPostEffects::Render()
 
     if (bSpeedFX)
         SpeedFX(fSpeedFX);
-    m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
     m_bSpeedFXUserFlagCurrentFrame = true;
 
     if (m_bNightVision)

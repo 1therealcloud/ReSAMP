@@ -2,9 +2,6 @@
 
 #include "../../Core/_types.h"
 
-void CreateDebugFont();
-void DestroyDebugFont();
-void FlushObrsPrintfs();
 void DefinedState();
 void DefinedState2d();
 rw::Atomic* GetFirstAtomic(rw::Clump* pClump);

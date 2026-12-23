@@ -195,19 +195,6 @@ void RemoveExtraDirectionalLights(rw::World* world)
     NumExtraDirLightsInWorld = 0;
 }
 
-void SetAmbientAndDirectionalColours(float Mult)
-{
-    AmbientLightColour.red = CMaths::MultNorm(AmbientLightColourForFrame.red, Mult);
-    AmbientLightColour.green = CMaths::MultNorm(AmbientLightColourForFrame.green, Mult);
-    AmbientLightColour.blue = CMaths::MultNorm(AmbientLightColourForFrame.blue, Mult);
-    DirectionalLightColour.red = CMaths::MultNorm(DirectionalLightColourForFrame.red, Mult);
-    DirectionalLightColour.green = CMaths::MultNorm(DirectionalLightColourForFrame.green, Mult);
-    DirectionalLightColour.blue = CMaths::MultNorm(DirectionalLightColourForFrame.blue, Mult);
-
-    pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
-    pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
-}
-
 void SetBrightMarkerColours(float Mult)
 {
     AmbientLightColour.red = 0.6f;
