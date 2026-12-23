@@ -9,6 +9,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
@@ -26,7 +27,6 @@
 #include "../World/Fire.h"
 #include "../World/Water/WaterLevel.h"
 #include "../World/World.h"
-#include "../app/Input/Pad.h"
 
 CAEExplosionAudioEntity CExplosion::m_ExplosionAudioEntity;
 static CExplosion gaExplosion[MAX_EXPLOSIONS];

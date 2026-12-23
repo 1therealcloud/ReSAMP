@@ -17,6 +17,7 @@
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
+#include "../../Peds/Input/Pad.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
@@ -33,7 +34,6 @@
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
 #include "../../app/Game.h"
-#include "../../app/Input/Pad.h"
 #include "../../app/Skeleton.h"
 #include "../Script.h"
 

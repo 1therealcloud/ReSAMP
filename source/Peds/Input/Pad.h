@@ -25,8 +25,6 @@ enum
 #define PAD_STICK_RANGE 128.0f
 // what a pressed button reads (CControllerState's buttons run from 0 to 255)
 #define PAD_BUTTON_DOWN 255
-// a DirectInput button's byte has its high bit set while the button is down (DIJOYSTATE2/DIMOUSESTATE2's rgbButtons)
-#define PAD_DI_BUTTON_DOWN 0x80
 // CKeyboardState's F1-F12 and its ascii keys
 #define PAD_NUM_FUNCTION_KEYS 12
 #define PAD_NUM_ASCII_KEYS 256

@@ -12,10 +12,11 @@
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/WinTypes.h"
 #include "../GUI/Windows/Console.h"
+#include "../Peds/Input/ControllerConfig.h"
+#include "../Peds/Input/Pad.h"
 #include "../Plugins/PluginManager.h"
 #include "App.h"
 #include "Input/Keyboard.h"
-#include "Input/Pad.h"
 #include "Internal.h"
 #include "Skeleton.h"
 
@@ -573,7 +574,10 @@ static void HandleEvent(const SDL_Event& event)
         case SDL_EVENT_GAMEPAD_ADDED:
             // a pad plugged in while the game runs is taken too, directinput's were only enumerated at start
             if (OpenPad(event.gdevice.which))
+            {
                 FillPadInfo();
+                ControlsManager.m_bJoyJustInitialised = true;
+            }
             break;
 
         case SDL_EVENT_GAMEPAD_REMOVED:

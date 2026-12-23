@@ -9,6 +9,7 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/RwStuff/Handy.h"
@@ -20,7 +21,6 @@
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../app/Input/Pad.h"
 #include "Heli.h"
 #include "Planes.h"
 

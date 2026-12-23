@@ -10,6 +10,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Clothes/Clothes.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
@@ -45,7 +46,6 @@
 #include "../World/Weather/TimeCycle.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Input/Pad.h"
 #include "Commands.h"
 #include "Script.h"
 

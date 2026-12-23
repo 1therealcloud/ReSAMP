@@ -24,6 +24,8 @@
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/NetGame.h"
+#include "../Peds/Input/ControllerConfig.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Plugins/PluginManager.h"
 #include "../Renderer/RwStuff/Setup.h"
@@ -32,8 +34,6 @@
 #include "App.h"
 #include "Frame.h"
 #include "Game.h"
-#include "Input/ControllerConfig.h"
-#include "Input/Pad.h"
 #include "Internal.h"
 #include "Skeleton.h"
 #include "StartupLog.h"
@@ -417,6 +417,8 @@ static int GameMain(void* instance)
 
     DInput_InitMouseDevice(false);
     diPadInit();
+    if (PSGLOBAL(m_field20))
+        ControlsManager.InitDefaultControlConfigJoyPad(32);
 #if defined(PLATFORM_WINDOWS)
     SDL_SetWindowsMessageHook(SizeMoveHook, NULL);
 #endif

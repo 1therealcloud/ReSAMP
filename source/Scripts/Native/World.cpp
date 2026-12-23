@@ -11,6 +11,7 @@
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Network/NetGame.h"
 #include "../../Peds/Clothes/Clothes.h"
+#include "../../Peds/Input/Pad.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
@@ -32,7 +33,6 @@
 #include "../../World/Weather/Weather.h"
 #include "../../World/World.h"
 #include "../../World/ZoneCull.h"
-#include "../../app/Input/Pad.h"
 #include "../Script.h"
 
 #include <tracy/Tracy.hpp>

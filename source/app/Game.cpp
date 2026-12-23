@@ -26,6 +26,7 @@
 #include "../Peds/Clothes/Clothes.h"
 #include "../Peds/IK/BoneNode.h"
 #include "../Peds/IK/IKChain.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Respawn.h"
@@ -95,7 +96,6 @@
 #include "../World/ZoneCull.h"
 #include "../World/Zones.h"
 #include "Frame.h"
-#include "Input/Pad.h"
 #include "RwCam.h"
 #include "Skeleton.h"
 

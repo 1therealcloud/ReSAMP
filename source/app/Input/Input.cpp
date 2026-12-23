@@ -1,15 +1,12 @@
 // the mouse and the pads, read from sdl the way directinput was, and the keys' translation to the game's
 // windows' types and messages, which the gui takes (windows.h itself on windows)
 #include "../../Core/Platform/platform.h"
-#include "../../FrontEnd/Frontend.h"
 #include "../../GUI/DXUT/DXUTGui.h"
 #include "../../GUI/Menu/ImGuiMenu.h"
 #include "../../GUI/WinTypes.h"
 #include "../App.h"
 #include "../Internal.h"
 #include "../Skeleton.h"
-#include "ControllerConfig.h"
-#include "Pad.h"
 
 #include <SDL3/SDL.h>
 
@@ -53,14 +50,6 @@ static rw::bool32 s_mouseExclusive;
 
 // the buttons pressed since the last DInput8_GetMouseState
 SDL_MouseButtonFlags gMouseButtonsPressed;
-
-float padX2;
-
-float padY2;
-
-float padX1;
-
-float padY1;
 
 // sdl in place of directinput. PSGLOBAL(m_field1c) is non-null while the mouse is open, m_field20 and
 // m_field24 hold the pads' SDL_Gamepad, m_field18 is unused
@@ -261,139 +250,15 @@ static void ReadPadState(SDL_Gamepad* pad, JoyState* state)
     state->rgdwPOV[0] = hat[y + 1][x + 1];
 }
 
-int CapturePad(unsigned int padID)
+bool ReadPad(unsigned int padID, JoyState* state)
 {
-    JoyState state;
-    SDL_Gamepad** pad = NULL;
-
-    if (padID == 0 || padID == 1)
-    {
-        pad = PadSlot(padID);
-    }
-
-    if (!pad || !*pad)
-    {
-        return 0;
-    }
+    SDL_Gamepad* pad = padID < 2 ? *PadSlot(padID) : NULL;
+    if (!pad)
+        return false;
 
     // sdl updates the pads in its event pump
-    ReadPadState(*pad, &state);
-
-    if (ControlsManager.m_bJoyJustInitialised == true)
-    {
-        ControlsManager.m_OldJoyState = state;
-        ControlsManager.m_NewJoyState = state;
-        ControlsManager.m_bJoyJustInitialised = false;
-    }
-    else
-    {
-        ControlsManager.m_OldJoyState = ControlsManager.m_NewJoyState;
-        ControlsManager.m_NewJoyState = state;
-    }
-
-    RsPadEventHandler(rsPADBUTTONUP, &padID);
-
-    if (*pad)
-    {
-        padX1 = state.lX * 0.0005f;
-        padY1 = state.lY * 0.0005f;
-
-        uint32 pov = state.rgdwPOV[0];
-
-        if (LOWORD(pov) != 0xffff)
-        {
-            float degrees = pov * 0.01f;
-            float angle = degrees * 0.017453292f;
-
-            padX1 = sinf(angle);
-            padY1 = cosf(angle) * -1.0f;
-        }
-
-        if (AllValidWinJoys.JoyStickNum[padID].bZRotPresent && AllValidWinJoys.JoyStickNum[padID].bZAxisPresent)
-        {
-            padX2 = state.lZ * 0.0005f;
-            padY2 = state.lRz * 0.0005f;
-        }
-    }
-
-    padID = CPad::GetMapPadOneToPadTwo() != 0;
-
-    RsPadEventHandler(rsPADBUTTONUP, &padID);
-    RsPadEventHandler(rsPADBUTTONDOWN, &padID);
-
-    padID = CPad::GetMapPadOneToPadTwo() != 0;
-
-    CPad* pPad = CPad::GetPad(padID);
-
-    if (fabs(padX1) > 0.3f)
-    {
-        if (FrontEndMenuManager.m_PrefsJoyLeftXInvert)
-        {
-            padX1 = -padX1;
-        }
-
-        if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
-        {
-            pPad->PCTempJoyState.LeftStickX = padX1 * PAD_STICK_RANGE;
-        }
-        else
-        {
-            pPad->PCTempJoyState.LeftStickY = padX1 * PAD_STICK_RANGE;
-        }
-    }
-
-    if (fabs(padY1) > 0.3f)
-    {
-        if (FrontEndMenuManager.m_PrefsJoyLeftYInvert)
-        {
-            padY1 = -padY1;
-        }
-
-        if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
-        {
-            pPad->PCTempJoyState.LeftStickY = padY1 * PAD_STICK_RANGE;
-        }
-        else
-        {
-            pPad->PCTempJoyState.LeftStickX = padY1 * PAD_STICK_RANGE;
-        }
-    }
-
-    if (fabs(padX2) > 0.3f)
-    {
-        if (FrontEndMenuManager.m_PrefsJoyRightXInvert)
-        {
-            padX2 = -padX2;
-        }
-
-        if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
-        {
-            pPad->PCTempJoyState.RightStickX = padX2 * PAD_STICK_RANGE;
-        }
-        else
-        {
-            pPad->PCTempJoyState.RightStickY = padX2 * PAD_STICK_RANGE;
-        }
-    }
-
-    if (fabs(padY2) > 0.3f)
-    {
-        if (FrontEndMenuManager.m_PrefsJoyRightYInvert)
-        {
-            padY2 = -padY2;
-        }
-
-        if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
-        {
-            pPad->PCTempJoyState.RightStickY = padY2 * PAD_STICK_RANGE;
-        }
-        else
-        {
-            pPad->PCTempJoyState.RightStickX = padY2 * PAD_STICK_RANGE;
-        }
-    }
-
-    return 0;
+    ReadPadState(pad, state);
+    return true;
 }
 
 // the mouse's movement since the last call, the wheel in WHEEL_DELTA units and the buttons (left, right, middle, x1,
@@ -822,7 +687,6 @@ void FillPadInfo()
         AllValidWinJoys.JoyStickNum[i].wVendorID = SDL_GetGamepadVendor(pad);
         AllValidWinJoys.JoyStickNum[i].wProductID = SDL_GetGamepadProduct(pad);
     }
-    ControlsManager.m_bJoyJustInitialised = true;
 }
 
 void diPadInit()
@@ -846,8 +710,6 @@ void diPadInit()
         AllValidWinJoys.JoyStickNum[0].bZRotPresent = true;
         AllValidWinJoys.JoyStickNum[0].wVendorID = SDL_GetGamepadVendor(pad);
         AllValidWinJoys.JoyStickNum[0].wProductID = SDL_GetGamepadProduct(pad);
-
-        ControlsManager.InitDefaultControlConfigJoyPad(32);
     }
 
     if (PSGLOBAL(m_field24))
@@ -861,5 +723,3 @@ void diPadInit()
         AllValidWinJoys.JoyStickNum[1].bJoyAttachedToPort = true;
     }
 }
-
-// the cursor for the gui and the menu, in client coordinates

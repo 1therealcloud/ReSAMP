@@ -47,8 +47,30 @@ struct MouseState
     long lZ;
     unsigned char rgbButtons[8];
 };
+// directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (app/Input/Input.cpp)
+struct JoyState
+{
+    int32_t lX;
+    int32_t lY;
+    int32_t lZ;
+    int32_t lRx;
+    int32_t lRy;
+    int32_t lRz;
+    int32_t rglSlider[2];
+    uint32_t rgdwPOV[4];
+    uint8_t rgbButtons[128];
+    int32_t lVX, lVY, lVZ, lVRx, lVRy, lVRz;
+    int32_t rglVSlider[2];
+    int32_t lAX, lAY, lAZ, lARx, lARy, lARz;
+    int32_t rglASlider[2];
+    int32_t lFX, lFY, lFZ, lFRx, lFRy, lFRz;
+    int32_t rglFSlider[2];
+};
+// the high bit of rgbButtons
+#define PAD_DI_BUTTON_DOWN 0x80
 long DInput_InitMouseDevice(bool exclusive); // 0 on success
-int CapturePad(unsigned int padID);
+// false without a pad in the slot
+bool ReadPad(unsigned int padID, JoyState* state);
 long DInput8_GetMouseState(MouseState* state); // 0 on success
 void DIReleaseMouse();
 // the pads' button count, ReadPadState's layout as directinput's capabilities gave it

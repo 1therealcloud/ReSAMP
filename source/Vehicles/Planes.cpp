@@ -13,6 +13,7 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
@@ -35,7 +36,6 @@
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "../app/Game.h"
-#include "../app/Input/Pad.h"
 #include "Heli.h"
 
 #include <new>

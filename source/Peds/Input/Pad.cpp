@@ -6,17 +6,18 @@
 #include "../../GUI/DXUT/GuiBase.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Network/NetGame.h"
-#include "../../Peds/Ped.h"
-#include "../../Peds/PedIntelligence.h"
-#include "../../Peds/Player.h"
-#include "../../Peds/PlayerPed.h"
 #include "../../Task/Task.h"
 #include "../../Task/TaskTypes.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/Camera/Camera.h"
-#include "../App.h"
-#include "../Skeleton.h"
+#include "../../app/App.h"
+#include "../../app/Skeleton.h"
+#include "../Ped.h"
+#include "../PedIntelligence.h"
+#include "../Player.h"
+#include "../PlayerPed.h"
 #include "ControllerConfig.h"
+#include "PadState.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -35,8 +36,6 @@ CMouseControllerState CPad::PCTempMouseControllerState;
 CMouseControllerState CPad::NewMouseControllerState;
 CMouseControllerState CPad::OldMouseControllerState;
 CPad Pads[MAX_PADS];
-
-// IsForeground, isCurrentModeFullscreen, DInput_InitMouseDevice, DInput8_GetMouseState and CapturePad
 
 #include <string.h>
 

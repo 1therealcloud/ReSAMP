@@ -7,7 +7,7 @@
 #include "../Core/Timer.h"
 #include "../Core/_stl_extensions.h"
 #include "../FrontEnd/Menus.h"
-#include "../app/Input/Pad.h"
+#include "../Peds/Input/Pad.h"
 #include "ModLoader.h"
 
 #include <algorithm>

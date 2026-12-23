@@ -12,6 +12,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/IK/IKChain.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
@@ -41,7 +42,6 @@
 #include "../World/Pools.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Input/Pad.h"
 #include "Commands.h"
 #include "Script.h"
 

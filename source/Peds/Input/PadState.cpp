@@ -3,9 +3,12 @@
 #include "../../FrontEnd/Frontend.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
-#include "../Skeleton.h"
+#include "../../app/App.h"
+#include "../../app/Skeleton.h"
 #include "ControllerConfig.h"
 #include "Pad.h"
+
+#include <math.h>
 
 // a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter keys drive pad two's
 // PCTempKeyState
@@ -697,6 +700,132 @@ static RsEventStatus PadHandler(RsEvent event, void* param)
             return rsEVENTNOTPROCESSED;
         }
     }
+}
+
+static float padX2;
+static float padY2;
+static float padX1;
+static float padY1;
+
+int CapturePad(unsigned int padID)
+{
+    JoyState state;
+
+    if (!ReadPad(padID, &state))
+        return 0;
+
+    if (ControlsManager.m_bJoyJustInitialised == true)
+    {
+        ControlsManager.m_OldJoyState = state;
+        ControlsManager.m_NewJoyState = state;
+        ControlsManager.m_bJoyJustInitialised = false;
+    }
+    else
+    {
+        ControlsManager.m_OldJoyState = ControlsManager.m_NewJoyState;
+        ControlsManager.m_NewJoyState = state;
+    }
+
+    RsPadEventHandler(rsPADBUTTONUP, &padID);
+
+    padX1 = state.lX * 0.0005f;
+    padY1 = state.lY * 0.0005f;
+
+    uint32 pov = state.rgdwPOV[0];
+
+    if ((uint16)pov != 0xffff)
+    {
+        float degrees = pov * 0.01f;
+        float angle = degrees * 0.017453292f;
+
+        padX1 = sinf(angle);
+        padY1 = cosf(angle) * -1.0f;
+    }
+
+    if (AllValidWinJoys.JoyStickNum[padID].bZRotPresent && AllValidWinJoys.JoyStickNum[padID].bZAxisPresent)
+    {
+        padX2 = state.lZ * 0.0005f;
+        padY2 = state.lRz * 0.0005f;
+    }
+
+    padID = CPad::GetMapPadOneToPadTwo() != 0;
+
+    RsPadEventHandler(rsPADBUTTONUP, &padID);
+    RsPadEventHandler(rsPADBUTTONDOWN, &padID);
+
+    padID = CPad::GetMapPadOneToPadTwo() != 0;
+
+    CPad* pPad = CPad::GetPad(padID);
+
+    if (fabs(padX1) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyLeftXInvert)
+        {
+            padX1 = -padX1;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
+        {
+            pPad->PCTempJoyState.LeftStickX = padX1 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.LeftStickY = padX1 * PAD_STICK_RANGE;
+        }
+    }
+
+    if (fabs(padY1) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyLeftYInvert)
+        {
+            padY1 = -padY1;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
+        {
+            pPad->PCTempJoyState.LeftStickY = padY1 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.LeftStickX = padY1 * PAD_STICK_RANGE;
+        }
+    }
+
+    if (fabs(padX2) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyRightXInvert)
+        {
+            padX2 = -padX2;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
+        {
+            pPad->PCTempJoyState.RightStickX = padX2 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.RightStickY = padX2 * PAD_STICK_RANGE;
+        }
+    }
+
+    if (fabs(padY2) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyRightYInvert)
+        {
+            padY2 = -padY2;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
+        {
+            pPad->PCTempJoyState.RightStickY = padY2 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.RightStickX = padY2 * PAD_STICK_RANGE;
+        }
+    }
+
+    return 0;
 }
 
 rw::bool32 AttachInputDevices()

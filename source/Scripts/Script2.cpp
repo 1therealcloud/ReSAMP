@@ -6,6 +6,7 @@
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/Text.h"
 #include "../Peds/CivilianPed.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Respawn.h"
@@ -23,7 +24,6 @@
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Input/Pad.h"
 #include "Commands.h"
 #include "Script.h"
 

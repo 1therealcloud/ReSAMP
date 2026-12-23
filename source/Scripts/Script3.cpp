@@ -9,6 +9,7 @@
 #include "../FrontEnd/Text.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -33,7 +34,6 @@
 #include "../World/Weather/Clock.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Input/Pad.h"
 #include "Commands.h"
 #include "Script.h"
 

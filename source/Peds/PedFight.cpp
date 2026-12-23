@@ -19,7 +19,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"
-#include "../app/Input/Pad.h"
+#include "Input/Pad.h"
 #include "PedIntelligence.h"
 #include "Player.h"
 

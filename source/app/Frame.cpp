@@ -15,6 +15,8 @@
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/NetGame.h" // sa-mp
+#include "../Peds/Input/Pad.h"
+#include "../Peds/Input/PadState.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Plugins/PluginManager.h"
@@ -76,8 +78,6 @@
 #include "../World/World.h"
 #include "App.h"
 #include "Game.h"
-#include "Input/Pad.h"
-#include "Input/PadState.h"
 #include "RwCam.h"
 #include "Skeleton.h"
 

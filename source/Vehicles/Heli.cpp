@@ -9,6 +9,7 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
@@ -35,7 +36,6 @@
 #include "../World/World.h"
 #include "../World/ZoneCull.h"
 #include "../app/Game.h"
-#include "../app/Input/Pad.h"
 
 #include <tracy/Tracy.hpp>
 

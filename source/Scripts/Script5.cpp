@@ -10,6 +10,7 @@
 #include "../FrontEnd/Messages.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
@@ -25,7 +26,6 @@
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../app/Input/Pad.h"
 #include "Commands.h"
 #include "Script.h"
 

@@ -4,13 +4,13 @@
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Messages.h"
 #include "../../FrontEnd/Text.h"
-#include "../../Peds/Player.h"
-#include "../../Peds/PlayerPed.h"
 #include "../../Renderer/Font.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
-#include "../App.h"
-#include "../Skeleton.h"
+#include "../../app/App.h"
+#include "../../app/Skeleton.h"
+#include "../Player.h"
+#include "../PlayerPed.h"
 #include "Pad.h"
 
 #include <tracy/Tracy.hpp>

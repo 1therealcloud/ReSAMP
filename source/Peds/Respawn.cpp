@@ -18,7 +18,7 @@
 #include "../World/Weather/TimeCycle.h"
 #include "../World/World.h"
 #include "../app/Game.h"
-#include "../app/Input/Pad.h"
+#include "Input/Pad.h"
 #include "Player.h"
 #include "PlayerPed.h"
 

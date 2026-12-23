@@ -9,12 +9,12 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Input/Pad.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Stats.h"
 #include "../Renderer/World/Shadows.h"
 #include "../World/Camera/Camera.h"
-#include "../app/Input/Pad.h"
 #include "Automobile.h"
 
 CBmx::CBmx(int nModelIndex, uint8 CreatedBy) : CBike(nModelIndex, CreatedBy)
